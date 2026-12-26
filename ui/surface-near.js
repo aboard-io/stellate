@@ -12,6 +12,17 @@ const coarse = W.matchMedia('(pointer: coarse)');
 /** two knobs side by side, with their names */ const KNOBS = { w: 156, h: 88 };
 /** (what stands up as a fader where there is more room would stand over the picture here) */ const ROUND = { shape: 'cap' };
 
+/** The first change of a page under a mouse that is over it costs Chrome a frame or two, once (30 to 50 ms, whatever changes). Here
+ * that would be the first controls that appear, in the middle of a zoom. So something that nobody sees comes and goes before */
+function firstChange(e) {
+  if (e.pointerType !== 'mouse') return;
+  W.removeEventListener('pointermove', firstChange);
+  const none = h('i', { 'aria-hidden': 'true', style: 'position:fixed;width:1px;height:1px;visibility:hidden' });
+  W.setTimeout(() => document.body.append(none), 50);
+  W.setTimeout(() => none.remove(), 200);
+}
+W.addEventListener('pointermove', firstChange, { passive: true });
+
 W.S88SurfaceNear = g => {
 const { mute, solo, volume, place, meter } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
 const nameOf = t => g.nice(S().tracks[t].name);
@@ -26,8 +37,8 @@ const footOf = (w, h) => w >= KNOBS.w && h >= KNOBS.h + 56 ? KNOBS.h : 0;
 function knobs(at, x) {
   const color = at.t == null ? INK : g.color(at.t), o = { size: 'S', color };
   if (at.fx != null) {
-    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2), l = two();
-    return l.every(e => e.matches('.pl-knob')) ? l : two(ROUND);
+    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2);
+    return two();
   }
   const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = ['tracks', at.t, 'inserts', at.slot];
   const all = params.map((q, j) => ({ ...q, j, k: q.id })).filter(q => !q.list && M.insertUses(x, q.id));

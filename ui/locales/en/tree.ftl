@@ -1485,6 +1485,9 @@ tree-copy-abc = Copy abc
 # Arrange > Cell
 tree-copy-clip = Copy clip
 
+# Arrange > Cell
+tree-copy-clips = Copy clips
+
 # Track > Sound > Rack
 tree-copy-corner = Copy corner
 
@@ -4266,6 +4269,9 @@ tree-insert-3-p99 = Insert 3 P99
 # Design > Genre
 tree-insert-motion = Insert motion
 
+# Track > Sound > Rack
+tree-inside = Inside
+
 # Track > Sound > Layer
 tree-instrument = Instrument
 
@@ -4343,6 +4349,9 @@ tree-its-shape = Its shape
 
 # Track > Sound > Second filter
 tree-its-sweep = Its sweep
+
+# Track > Sound > Rack
+tree-its-tune-in-a-pattern = Its tune in a pattern
 
 # Track > Pattern > Note
 tree-j = J
@@ -5414,6 +5423,9 @@ tree-move-a-shape = Move a shape
 
 # Track > Clip
 tree-move-clip = Move clip
+
+# Arrange > Cell
+tree-move-clips = Move clips
 
 # Labs > Drones
 tree-move-effect = Move effect
@@ -6924,6 +6936,9 @@ tree-parts = Parts
 # Arrange > Cell
 tree-paste-clip = Paste clip
 
+# Arrange > Cell
+tree-paste-clips = Paste clips
+
 # Play > Jam
 tree-paste-invite = Paste invite
 
@@ -7760,6 +7775,9 @@ tree-remove-bus = Remove bus
 
 # Arrange > Cell
 tree-remove-clip = Remove clip
+
+# Arrange > Cell
+tree-remove-clips = Remove clips
 
 # Track > Free clip
 tree-remove-free-clip = Remove free clip
@@ -9914,6 +9932,9 @@ tree-ungroup = Ungroup
 
 # Choice for layer Harmony
 tree-unison = Unison
+
+# Track > Pattern
+tree-units = Units
 
 # Track > Sound
 tree-universal-gm = Universal gm

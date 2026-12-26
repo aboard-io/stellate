@@ -356,10 +356,14 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
     v.chip = ChipState(); // ---- CHIP (section 63): its macros from the top, tick 0 on this sample
     if (P.chip.on) chipNoteOn(v.chip);
-    if (v.pitch != v.pitchTarget) ++rt.glides;
+    if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = vi; rt.slidAt = sampleClock + uint64_t(std::max(0, blockPos)); }
     v.move = {};
     if (!drum && !layer) moveHand(v, P, v.pitch, true);
-    if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
+    if (!drum && !layer) {
+        const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
+        rt.inChord = rt.lastPitch >= 0 && now - rt.lastStartAt <= uint64_t(0.03 * sr);
+        rt.lastPitch = note; rt.lastStartAt = now; rt.lastVoice = vi;
+    }
     v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
@@ -729,7 +733,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (v.drv.nchord > 1) { v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by); v.drv.nchord = 1; } // (gone on to another key: the chord it was cycling through is over)
     const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
-    else if (v.pitch != v.pitchTarget) ++rt.glides;
+    else if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = int(&v - &voices[0]) - v.t * numVoices; rt.slidAt = at; }
     if (v.layer < 0) moveHand(v, P, v.pitch != v.pitchTarget ? was : v.pitchTarget, false);
     exprStart(v, true);
     v.vel = float(vel) / 127.f;

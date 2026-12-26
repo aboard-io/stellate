@@ -101,8 +101,8 @@ void Life::inhales(const Card& c, const Planner& plan, int near, double t, doubl
     const double late = std::max(0.8, std::min(2.2, 1.9 - 1.6 * (end - start) + 0.25 * double(chanceOf(seed, 90, which))));
     const double round = 1.7 + 0.29 * std::max(-1.7, std::min(1.7, double(chanceOf(seed, 91, which))));
     const double s = s88m::pow(std::max(0.0, s88m::sin(PI * s88m::pow((t - start) / (end - start), late))), round);
-    const float level = float(10 * s88m::log10(s + 1e-6) + loud);
-    for (int i = 0; i < BANDS; ++i) f.noise[i] = std::max(f.noise[i], c.intake[size_t((vowel - AA) * BANDS + i)] + level);
+    const float loudness = float(10 * s88m::log10(s + 1e-6) + loud);
+    for (int i = 0; i < BANDS; ++i) f.noise[i] = std::max(f.noise[i], c.intake[size_t((vowel - AA) * BANDS + i)] + loudness);
 }
 
 void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f) {

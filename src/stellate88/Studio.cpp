@@ -486,18 +486,93 @@ bool Studio::replaceSong(Json j) {
 bool Studio::paramFromHost(int i, float v) {
     if (!doc.isObject() || std::fabs(paramFromJson(doc, i) - v) < 1e-4f) return false;
     paramToJson(doc, i, v); // the engine already has it; this keeps the document (and the screen) in step
+    if (ownDoc.isObject()) paramToJson(ownDoc, i, v);
     return true;
 }
 
-std::string Studio::songJson(bool withRuntime) const {
-    if (!withRuntime || !doc.isObject()) return doc.dump();
-    Json j = doc;
+// ---------------------------------------------------------------- what is only heard
+bool Studio::ownSong(Json song) {
+    if (song.isNull()) { ownDoc = Json(); return true; }
+    if (!song.isObject() || !song["tracks"].isArray() || song["tracks"].size() < 1) return false;
+    ownDoc = std::move(song);
+    return true;
+}
+
+Json Studio::savedSong() const { return playingNow(ownDoc.isObject() ? ownDoc : doc); }
+
+bool Studio::backToOwn() {
+    if (!ownDoc.isObject()) return false;
+    Json song = savedSong();
+    ownDoc = Json();
+    return setSong(std::move(song));
+}
+
+bool Studio::restoreSong(const std::string& json) {
+    if (!setSong(json)) return false;
+    ownDoc = Json();
+    ownPage.clear();
+    ownPageOf.clear();
+    ++restoredVer;
+    return true;
+}
+
+// ---------------------------------------------------------------- the page's own song
+bool Studio::pageSong(std::string text, int seen) {
+    if (seen != songVer || !doc.isObject()) return false;
+    restorePage(std::move(text), {});
+    return true;
+}
+
+void Studio::restorePage(std::string text, std::string sent) {
+    ownPage = std::move(text);
+    ownPageOf = ownPage.empty() ? std::string() : !sent.empty() ? std::move(sent) : (ownDoc.isObject() ? ownDoc : doc).dump();
+}
+
+std::string Studio::pageSent() const {
+    return ownPage.empty() || (ownDoc.isObject() ? ownDoc : doc).dump() == ownPageOf ? std::string() : ownPageOf;
+}
+
+std::string Studio::pageSong() const {
+    if (ownPage.empty()) return "null";
+    const std::string sent = pageSent();
+    return "{\"song\":" + ownPage + (sent.empty() ? "" : ",\"sent\":" + sent) + "}";
+}
+
+std::set<int> Studio::pageMedia() const {
+    bool ok = false;
+    const Json page = ownPage.empty() ? Json() : Json::parse(ownPage, &ok);
+    return ok ? mediaOfSong(page) : std::set<int>();
+}
+
+template <class Write> void Studio::inBoth(const std::vector<Json>& path, Write&& write) {
+    const auto at = [&](Json& song) {
+        Json* j = &song;
+        for (const Json& k : path) {
+            if (k.isString()) j = j->find(k.str());
+            else j = j->isArray() && size_t(k.integer(0)) < j->size() ? &j->at(size_t(k.integer(0))) : nullptr;
+            if (j == nullptr) break;
+        }
+        return j;
+    };
+    Json* const heard = at(doc);
+    if (heard == nullptr) return;
+    Json* const saved = ownDoc.isObject() ? at(ownDoc) : nullptr;
+    const bool alike = saved != nullptr && saved->dump() == heard->dump();
+    write(*heard);
+    if (alike) *saved = *heard;
+}
+
+std::string Studio::songJson(bool withRuntime) const { return withRuntime ? playingNow(doc).dump() : doc.dump(); }
+
+Json Studio::playingNow(Json j) const {
+    if (!j.isObject()) return j;
     const Status s = eng->status();
     if (Json* tr = j.find("tracks"))
-        for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t) tr->at(t).set("cur", Json(s.cur[t]));
+        for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t)
+            if (size_t(std::max(0, s.cur[t])) < std::max<size_t>(1, tr->at(t)["patterns"].size())) tr->at(t).set("cur", Json(s.cur[t]));
     { Json lp = loopsJson(); if (lp.size() > 0 || j.has("loops")) j.set("loops", std::move(lp)); }
     if (Json* tt = j.find("tapeTable")) if (Json tp = tableTape(); tt->isObject() && tp.isObject()) tt->set("tape", std::move(tp)); // (61.5: the loops as they are)
-    return j.dump();
+    return j;
 }
 
 void Studio::setTransport(int m, int r, int me, int q) {
@@ -653,7 +728,6 @@ void Studio::applyRecord(const RecordEvent& e) {
         if (cardIn("GM")) gmProgram(e.t, e.n == 10 ? 128 : e.prog, false);
         return;
     }
-    const std::array<int, 4> place { e.t, e.pat, e.s, e.n };
     const std::array<int, 5> key { e.t, e.pat, e.s, e.n, e.src };
     if (e.dim >= 0) { if ((gestures.size() < 256 || gestures.count(key)) && e.dim < XD_COUNT) gestures[key][size_t(e.dim)].push_back({ e.at, e.x }); return; } // (written when its note ends)
     if (e.on) gestures.erase(key); // (its first values come after it)
@@ -661,8 +735,14 @@ void Studio::applyRecord(const RecordEvent& e) {
     if (tracks == nullptr || size_t(e.t) >= tracks->size()) return;
     Json* pats = tracks->at(size_t(e.t)).find("patterns");
     if (pats == nullptr || size_t(e.pat) >= pats->size()) return;
-    Json* notes = pats->at(size_t(e.pat)).find("notes");
-    if (notes == nullptr) notes = &pats->at(size_t(e.pat)).set("notes", Json::array());
+    inBoth({ "tracks", e.t, "patterns", e.pat }, [&](Json& pattern) { writeNote(e, pattern); });
+}
+
+void Studio::writeNote(const RecordEvent& e, Json& pattern) {
+    const std::array<int, 4> place { e.t, e.pat, e.s, e.n };
+    const std::array<int, 5> key { e.t, e.pat, e.s, e.n, e.src };
+    Json* notes = pattern.find("notes");
+    if (notes == nullptr) notes = &pattern.set("notes", Json::array());
     auto& items = notes->items();
     const auto here = [&](const Json& n) { return n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n; };
     if (e.on) {
@@ -701,6 +781,7 @@ void Studio::idle() {
         float v;
         if (!eng->takeParam(i, v)) continue;
         paramToJson(doc, i, v);
+        if (ownDoc.isObject()) paramToJson(ownDoc, i, v);
         if (i < numParams && onParamFromSong) onParamFromSong(i, v);
     }
     RecordEvent e;
@@ -711,7 +792,7 @@ void Studio::idle() {
     size_t len = 0;
     int track = -1;
     takeRecorded();
-    { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
+    { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); if (ownDoc.isObject()) ownDoc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
     syncTable();
     syncLoops(); // (61.5: a loop that settled, its take written)
     if (cubeJob) stepCube();
@@ -804,7 +885,7 @@ bool Studio::gmProgram(int t, int p, bool publishNow) {
     Json* tracks = doc.find("tracks");
     if (!cardIn("GM") || tracks == nullptr || t < 0 || size_t(t) >= tracks->size() || p < 0 || p > 128) return false;
     Json& tr = tracks->at(size_t(t));
-    const int mode_ = tr["mode_"].integer(0);
+    const int mode_ = tr["mode"].integer(0);
     if (mode_ == 3 || mode_ == 4) return false; // (a DRUMS track's pads and an AUDIO track's clips are not a program's)
     Json pa = gmPatch(p, tr["patch"]);
     if (!pa.isObject()) return false;
@@ -1014,14 +1095,21 @@ void Studio::takeRecorded() {
 
 void Studio::takeOnTrack(int id, int t, int in, double bpm) {
     if (id < 0) return;
-    Json* tr = &doc.find("tracks")->at(size_t(t));
-    if (!(*tr)["clips"].isArray()) tr->set("clips", Json::array());
     Json c = Json::object();
     c.set("media", id); c.set("at", double(in) * 16); c.set("lock", eng->audioRecBent() ? 0 : 1); c.set("bpm", bpm); // (under a tempo curve it has no one tempo: free)
     if (const auto p = eng->audioRecPasses(); !p.empty()) { Json l = Json::array(); for (uint32_t f : p) l.push(double(f)); c.set("passes", std::move(l)); } // (round a loop: where each pass after the first begins, 44.11)
-    tr->find("clips")->push(std::move(c));
+    addClip(t, c);
     ++songVer;
     publish();
+}
+
+void Studio::addClip(int t, const Json& clip) {
+    for (Json* song : { &doc, &ownDoc }) {
+        Json* tracks = song->find("tracks");
+        if (tracks == nullptr || size_t(t) >= tracks->size()) continue;
+        if (Json& tr = tracks->at(size_t(t)); !tr["clips"].isArray()) tr.set("clips", Json::array());
+    }
+    inBoth({ "tracks", t, "clips" }, [&](Json& clips) { clips.push(clip); });
 }
 
 // ---------------------------------------------------------------- THE LOOPER (section 60)
@@ -1266,12 +1354,10 @@ int Studio::keepLoop(int k, int t, int bar) {
     const double sr = eng->sampleRate(), bpm = std::clamp(steps / 4 * 60 / (double(frames) / sr), 20.0, 300.0); // (the tempo its bars were played at)
     const int id = addTake(long(frames) * 8 > takeRoom() ? nullptr : makeTake(x.data(), frames, 2, sr), "LOOP " + std::to_string(k + 1), bpm);
     if (id < 0) return -1;
-    Json* tr = &doc.find("tracks")->at(size_t(t));
-    if (!(*tr)["clips"].isArray()) tr->set("clips", Json::array());
-    if ((*tr)["clips"].size() >= 256) return -1;
+    if (doc["tracks"][size_t(t)]["clips"].size() >= 256) return -1;
     Json c = Json::object();
     c.set("media", id); c.set("at", double(std::max(0, bar)) * 16); c.set("lock", 1); c.set("bpm", bpm);
-    tr->find("clips")->push(std::move(c));
+    addClip(t, c);
     ++songVer;
     publish();
     return id;
@@ -2061,6 +2147,7 @@ std::string Studio::statusJson(bool withTape) const {
     o += "},\"resample\":"; num(s.resample);
     o += ",\"samplesVersion\":"; num(samplesVer);
     o += ",\"songVersion\":"; num(songVer);
+    o += ",\"restored\":"; num(restoredVer);
     o += ",\"params\":[";
     for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(paramFromJson(doc, i)); }
     o += ']';

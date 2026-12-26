@@ -12,7 +12,7 @@ Use the Library to find a sound for a track, a song to learn from, a studio to p
 
 ![The Library: 1 the words that you look for, 2 finds sounds like a file, 3 a shelf with what matches, 4 the chosen thing, 5 hears it, 6 puts it on the chosen track, 7 shows its place on the map](img/library-window.png)
 
-Click **Library** in the bar, or in the list of places. The Library opens at the left, where the list of places was. The song stays in view and goes on playing. Drag the edge of the Library to make it wider. A wide Library has two lists side by side. The cross closes it, and the list of places comes back.
+The Library is the browser at the left of the window. The button at the left of the bar shows it and hides it, and so does the key B. The song stays in view and goes on playing. Drag the edge of the browser to make it wider. A wide browser has two lists side by side. On a phone, press **Browser** at the top.
 
 Table: The controls of the Library
 
@@ -45,7 +45,7 @@ Table: The shelves
 
 To find a thing by its name or its subject:
 
-1. Click **Library** in the bar, or press the key /.
+1. Press the key /.
    The Library opens, ready for you to type.
 2. Type a word, such as `acid`.
    The list shows what matches, shelf by shelf.

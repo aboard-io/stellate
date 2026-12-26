@@ -8,40 +8,39 @@ Automation is a control that moves by itself while the song plays. A line moves 
 
 Use a line for a change that belongs to the form: a filter that opens over 16 bars, a fade, a louder chorus. Use a pattern lane for a change that belongs to a phrase, such as a filter that opens on every fourth note.
 
-For a movement that is part of the sound and repeats whatever the notes are, use [modulation](modulation.md). To change the loudness or the chance of single notes, use [the tab Notes](notes.md).
+For a movement that is part of the sound and repeats whatever the notes are, use [modulation](modulation.md). To change the loudness or the chance of single notes, use [the tab Clip](notes.md).
 
 ## Lines along the song
 
-The tab **Movement** of a track shows what moves its sound: its lines and its waves. They stand under the notes of the track, on the bars of the song. A line also has a row under its track in the song.
+The curve in the head of a track shows what moves its sound: its lines and its waves. Each has a row under the track, on the bars of the song. The curve has the colour of the track when something moves.
 
-![The tab Movement of a bass: 1 adds a line, 2 adds a wave, 3 the control that the line moves, 4 a ready shape, 5 the menu of the line, 6 a point, 7 the notes of the track](img/automation-lanes.png)
+![A line under the track of a bass: 1 shows what moves the track, 2 adds a line or a wave, 3 the control that the line moves, 4 the menu of the line, 5 a point](img/automation-lanes.png)
 
 A line has points at bars. The control moves in a straight line from one point to the next, and keeps its value after the last one. The left side of the picture is the start of the song.
 
 To open the filter of a bass until the middle of the song:
 
 1. Click the name of the track.
-2. Click the tab **Movement**.
-3. Click **Line**.
-   A menu shows what a line can move.
-4. Choose **Bright**.
-   A flat line appears under the notes of the track.
-5. Drag the first point down.
-6. Click the line high up, in the middle of the song.
+2. Click the curve in the head of the track, or press A.
+   A menu shows what a line can move. When the track has a line already, click **Add automation** under it.
+3. Choose **Bright**.
+   A flat line appears under the track.
+4. Drag the first point down.
+5. Click the line high up, in the middle of the song.
    A third point appears there.
-7. Press the play button.
+6. Press the play button.
    The sound gets brighter until the middle of the song.
 
 A click adds a point, and a double-click on a point removes it. A line keeps at least two points. **Change over the song…** in the menu of the track adds a line too.
 
-**Shape** draws the whole line for you: **Rises**, **Falls**, **Up and back**, **Builds, then drops** or **Two waves**. The three dots of the line open its menu, which can turn the line off, make it flat and remove it.
+The three dots of the line open its menu. It draws the whole line for you: **A rise**, **A fall**, **Up and back**, **Builds, then drops** or **Two waves**. It can also turn the line off, make it flat and remove it.
 
 Table: What a line can move
 
 | Setting | Range of the line |
 | --- | --- |
 | **Level** | 0 to 100 |
-| **Place** | Left to right |
+| **Pan** | Left to right |
 | **Bright**, **Edge** | 0 to 127 |
 | **Drive** | 0 to 127 |
 | **Length** | Shorter to longer |
@@ -50,20 +49,21 @@ Table: What a line can move
 
 > **Note:** A line sets the control itself. When the song stops, the control stays at the last value that the line gave it.
 
-A line can also move the level of the whole song: choose **The whole song’s level** in the menu **Rows**, at the top left of the song. The commands `auto.add track=-1 param="master"` and its like move the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
+A line can also move the level of the whole song: choose **The whole song’s level** in the menu **Lanes**, at the top left of the song. The commands `auto.add track=-1 param="master"` and its like move the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
 
 ## Adding a wave
 
-The tab **Movement** also has the waves of the sound. A wave repeats, and does not follow the form of the song.
+A sound can also have waves. A wave repeats, and does not follow the form of the song.
 
 To make a sound go from side to side:
 
 1. Click the name of the track.
-2. Click the tab **Movement**.
-3. Click **Wave**.
-4. Choose **Place**.
-   A wave appears on the same bars as the notes.
-5. Choose a length in the menu **In time**, such as 1 bar.
+2. Click the curve in the head of the track, or press A.
+3. Choose **A wave that keeps it moving…**.
+   When the track has a line or a wave already, this is in the menu of **Add automation** under it.
+4. Choose **Pan**.
+   A wave appears under the track, on the same bars.
+5. Click the three dots of the wave, and choose a length under **In time**, such as 1 bar.
    The wave now takes one bar.
 
 [Modulation](modulation.md) describes the waves and everything else that moves a sound.
@@ -76,7 +76,7 @@ To draw a lane by hand:
 
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Notes**, and press **More**.
+3. Click the tab **Clip**, and press **More**.
 4. Press **As it plays**.
 5. Choose a setting in the menu under **A setting, step by step**.
    The lane appears under the notes, in place of the loudness.

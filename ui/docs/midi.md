@@ -12,12 +12,12 @@ A browser must allow MIDI. Where it does not, the page has no button for a MIDI 
 
 ## Playing from the keys
 
-To play a track by hand, click **Perform** under **Whole song** in the list of places. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
+To play a track by hand, click the name of the song in the bar, and choose **Perform**. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
 
 To play the chosen track:
 
 1. Click the name of a track.
-2. Click **Perform** under **Whole song** in the list of places.
+2. Click the name of the song in the bar, and choose **Perform**.
 3. Press **Play from the keys**.
    The keys show letters. A is C, S is D, and W is the black key between them.
 4. Press A, D and G together.
@@ -106,7 +106,7 @@ A zone gives a range of keys to one track. Two zones side by side make a split, 
 To give the low keys to one track and the high keys to another:
 
 1. Click the name of the first track.
-2. Open the tab **Sound**, and move along it to the box **Which keys play it**.
+2. Open the tab **Devices**, and move along it to the box **Which keys play it**.
 3. Press **Add**.
    A bar for the track covers all the keys.
 4. Click the name of the second track, and press **Add** in the same box.
@@ -154,7 +154,7 @@ song.put value=s
 say song.tracks[1].patterns[0].notes[1].x
 ```
 
-> **Note:** The tab **Notes** does not show this expression. It keeps it when you move or copy a note.
+> **Note:** The tab **Clip** does not show this expression. It keeps it when you move or copy a note.
 
 ## In SPL
 
@@ -182,7 +182,7 @@ end
 
 - Middle C is C4, which is the MIDI note 60.
 - In a MIDI file, the pads of a drum track are the notes 36 and up.
-- **Playing** on the tab **Sound** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
+- **Playing** on the tab **Devices** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
 
 ## Related topics
 

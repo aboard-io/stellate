@@ -8,7 +8,7 @@ const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice
 const P = root.S88Plain, { h, valued } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), NS = 'http://www.w3.org/2000/svg';
 
 /** what a setting does to the sound, as a colour */
-const HUES = { level: '#22875a', tone: '#d9541e', pitch: '#3a63cc', time: '#7d4cc2', space: '#0f8193', grit: '#c02a45', move: '#a26c00', voice: '#bd3783', plain: '#59626a' };
+const HUES = { level: '#22875a', tone: '#b8420f', pitch: '#3a63cc', time: '#7d4cc2', space: '#0f8193', grit: '#c02a45', move: '#a26c00', voice: '#bd3783', plain: '#59626a' };
 const ICONS = {
   level: 'M4 14v-4M9 18V6M14 21V3M19 15V9', bright: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19', edge: 'M2 18h7l3-14 3 14h7', sweep: 'M3 18c5 0 5-12 9-12s4 7 9 7',
   keys: 'M4 5h16v14H4zM9.300 11v8M14.700 11v8M9.300 5v6M14.700 5v6', touch: 'M12 3v10M7.500 9l4.500 4.500L16.500 9M4 19h16', fork: 'M8 3v6a4 4 0 008 0V3M12 13v8', note: 'M9 18V5l10-2v12M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 15a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z',
@@ -28,37 +28,21 @@ const LOOKS = [
   [/feedback|^fb\b|regen|^feed\b/, 'loop', 'move', 'M', 'cap'], [/speed|^rate\b|\brate\b/, 'wave', 'move', 'M', 'dial'], [/^depth|depth|^amt|vibrato/, 'depth', 'move', 'M', 'cap'], [/^phase|^start|^delay|wait|time|length|decay|^menv|^pre\b/, 'clock', 'time', 'M', 'dial'],
   [/unison|copies$|voices|notes at once/, 'copies', 'space', 'S', 'cog'], [/^detune|apart|chorus/, 'apart', 'space', 'S', 'dial'], [/width|wide|spread/, 'wide', 'space', 'M', 'cap'], [/size|room|space|board|body/, 'room', 'space', 'M', 'cap'], [/^dens|density|people|scatter/, 'dots', 'move', 'M', 'dial'],
   [/^vel\b|touch|accent|punch/, 'touch', 'level', 'S', 'cap'], [/damp/, 'damp', 'tone', 'M', 'dial'], [/snap|bite|hammer|pick|strike|pluck|mallet|transient/, 'hammer', 'grit', 'M', 'cap'], [/choir|singers/, 'people', 'voice', 'M', 'cog'], [/breath|whisper|air\b|inhale/, 'breath', 'voice', 'M', 'cap'], [/vowel|open|tongue|nasal|nose|consonant|diction|formant|lip/, 'mouth', 'voice', 'M', 'cap'], [/^vsq|effort|growl|fry|creak|press|rd\b|ring|legato|scoop|overshoot|throat|len\b|style|whistle|harmonics|voice/, 'person', 'voice', 'S', 'dial'],
-  [/sub\b|octave/, 'note', 'level', 'M', 'cap'], [/\bx\b|^originx/, 'x', 'move', 'S', 'dial'], [/\by\b|^originy/, 'y', 'move', 'S', 'dial'], [/\bz\b|^originz/, 'z', 'move', 'S', 'dial'], [/human|loose|shuffle|groove|swing/, 'wave', 'time', 'M', 'dial'], [/pw|pulse|shape|fold|curve|morph/, 'shape', 'tone', 'M', 'dial'], [/.*/, 'dial', 'plain', 'S', 'dial'] ];
+  [/sub\b|octave/, 'note', 'level', 'M', 'cap'], [/\bx\b|^originx/, 'x', 'move', 'S', 'dial'], [/\by\b|^originy/, 'y', 'move', 'S', 'dial'], [/\bz\b|^originz/, 'z', 'move', 'S', 'dial'], [/human|loose|shuffle|groove|swing/, 'wave', 'time', 'M', 'dial'], [/pw|pulse|shape|fold|curve|morph/, 'shape', 'tone', 'M', 'dial'], // (short names, as the effects written in SPL have them. A number after one is its channel or band)
+  [/^(freq|frequency|corner|focus|low|lows|bass|mid|top|dull|smooth|warp|poles|centre|center|midcut|midtop|sidecut|sidetop)\d?\b/, 'edge', 'tone', 'M', 'dial'], [/^thresh\d?\b/, 'roof', 'level', 'M', 'dial'], [/^(range|gain|boost|gate|below|sense|side|duck)\d?\b/, 'level', 'level', 'M', 'dial'],
+  [/^(attack|release|follow|ahead|look|fade|every|stop|slice|ease|second|sync)\d?\b/, 'clock', 'time', 'M', 'dial'], [/^(bias|hiss|fuzz|symmetry|dropouts|chaos|stiff)\b/, 'grit', 'grit', 'M', 'dial'], [/^(lean|sway|turn|chance|stab|position|move|pattern)\b/, 'wave', 'move', 'M', 'dial'], [/^(diffuse|mono)\b/, 'wide', 'space', 'M', 'dial'], [/^(tracking|scale|keytop|base)\b/, 'note', 'pitch', 'M', 'dial'],
+  [/.*/, 'dial', 'plain', 'S', 'dial'] ];
 const look = o => { const t = (String(o.k ?? '').replace(/^\d+$/, '') + ' ' + o.label).trim().toLowerCase(), l = LOOKS.find(q => q[0].test(t)); return { icon: o.icon || l[1], hue: HUES[o.hue || l[2]], size: o.size || l[3], shape: o.shape || l[4] }; };
 const glyph = (n, size, x, y, c, w = 2.1) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${ICONS[n] || ICONS.dial}" fill="none" stroke="${c}" stroke-width="${n === 'dots' ? 4 : w}" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 const short = t => String(t).replace(/ percent$/, '%').replace(/^-/, '\u2212').replace(/^(Left|Right) (\d+).*/, (_, s, n) => s[0] + ' ' + n), read = o => o.format || (v => Math.round(v));
 
-let shaded = false;
-const shade = () => { if (shaded) return; shaded = true; document.body.append(h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pc-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"></stop><stop offset=".5" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".2"></stop></linearGradient><linearGradient id="pc-pale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#dfe3e4"></stop></linearGradient></defs></svg>' })); };
-const COG = Array.from({ length: 97 }, (_, i) => { const a = i / 96 * Math.PI * 2, r = 35.5 + Math.cos(a * 14) * 2.2; return (i ? 'L' : 'M') + (50 + Math.cos(a) * r).toFixed(1) + ' ' + (50 + Math.sin(a) * r).toFixed(1); }).join('') + 'Z';
+/** a setting as the one bar (ui/kit/plain.js), in the colour and with the picture of what it does to the sound. What is compared side by
+ *  side stands: a sound's times, an EQ's bands. o.shape 'fader' or 'slider', or o.up, says otherwise */
+const range = (o, l) => P.range({ ...o, up: o.up ?? l.shape === 'fader', color: l.hue, moves: o.moves || root.S88App?.movedAt?.(o.song || o.id), format: v => short(read(o)(v)),
+  icon: l.icon !== 'dial' && h('span', { html: `<svg width="16" height="16">${glyph(l.icon, 16, 0, 0, l.hue, 2.2)}</svg>` }) });
+/** one of many the same: partials, steps. n of all: its place in the row, which gives its shade */
+const bar = (o, n, all) => { const e = P.range({ ...o, up: true, color: `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` }); e.classList.add('many'); return e; };
 
-/** a knob with its picture and its value on its face. cap: solid; cog: ridged, for steps and tuning; dial: pale, with marks round it */
-function round(o, l) {
-  shade(); const px = { L: 100, M: 76, S: 60 }[l.size] || 76, c = l.hue, a0 = Math.PI * 0.75, at = (f, r) => { const a = a0 + f * Math.PI * 1.5; return (50 + Math.cos(a) * r).toFixed(2) + ' ' + (50 + Math.sin(a) * r).toFixed(2); }, arc = (a, b) => `M${at(a, 45)}A45 45 0 ${b - a > 2 / 3 ? 1 : 0} 1 ${at(b, 45)}`, pale = l.shape === 'dial', ink = pale ? c : '#fff';
-  const body = l.shape === 'cog' ? `<path d="${COG}" fill="${c}"></path><path d="${COG}" fill="url(#pc-lit)"></path><circle cx="50" cy="50" r="30.500" fill="${c}"></circle>` : pale ? `<circle cx="50" cy="50" r="36" fill="url(#pc-pale)"></circle><circle cx="50" cy="50" r="35" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.500"></circle>` : `<circle cx="50" cy="50" r="37" fill="${c}"></circle><circle cx="50" cy="50" r="37" fill="url(#pc-lit)"></circle><circle cx="50" cy="50" r="31" fill="${c}"></circle>`;
-  const marks = pale ? Array.from({ length: 11 }, (_, i) => `M${at(i / 10, 42)}L${at(i / 10, 47)}`).join('') : '';
-  const e = h('div', { class: 'pl-knob look s' + l.size, title: o.about || o.label, style: { width: px + 16 + 'px' } }), face = h('span', { html: `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><path d="${marks || arc(0, 1)}" fill="none" stroke="${c}" stroke-opacity="${pale ? 0.45 : 0.2}" stroke-width="${pale ? 2 : 6}" stroke-linecap="round"></path><path class="v" fill="none" stroke="${c}" stroke-width="${pale ? 4 : 6}" stroke-linecap="round"></path><ellipse cx="50" cy="55" rx="36" ry="36" fill="rgba(24,30,34,.2)"></ellipse>${body}${glyph(l.icon, 23, 38.5, 22, ink)}<text x="50" y="66" text-anchor="middle" fill="${pale ? '#1c1e21' : '#fff'}"></text><circle class="p" r="5" fill="#fff" stroke="${c}" stroke-width="3"></circle></svg>` });
-  const val = face.querySelector('.v'), dot = face.querySelector('.p'), num = face.querySelector('text'); e.append(face, h('b', null, o.label));
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY + (ev.clientX - from.x) * 0.5) / (ev.shiftKey ? 900 : 180) * (hi - lo) }, (f, text) => { const m = o.mid ? 0.5 : 0, t = short(text); val.setAttribute('d', arc(Math.min(m, f), Math.max(m, f) + 0.001)); const [x, y] = at(f, 45).split(' '); dot.setAttribute('cx', x); dot.setAttribute('cy', y); num.textContent = t; num.setAttribute('font-size', Math.min(l.size === 'S' ? 22 : 20, 104 / Math.max(1, t.replace(/\p{M}|\p{Cf}/gu, '').length))); });
-}
-/** a fader standing up: its cap carries the picture, its value is over it. With o.mid it fills from the middle */
-function stand(o, l) {
-  const e = h('div', { class: 'pc-fd', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } }, h('output'), h('div', { class: 'way' }, h('i'), o.meter && h('em'), h('u', { html: `<svg width="18" height="18">${glyph(l.icon, 18, 0, 0, '#fff', 2.3)}</svg>` })), h('b', null, o.label)), way = e.children[1];
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY) / Math.max(30, way.getBoundingClientRect().height - 26) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) }, (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.firstChild.textContent = short(text); });
-}
-/** a slider lying down, for left and right and for how much is sent on */
-function lie(o, l) {
-  const e = h('div', { class: 'pc-sl', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } }, h('span', null, h('b', null, o.label), h('output')), h('div', { class: 'way' }, h('i'), h('u', { html: `<svg width="18" height="18">${glyph(l.icon, 18, 0, 0, '#fff', 2.3)}</svg>` }))), way = e.children[1];
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (ev.clientX - from.x) / Math.max(30, way.getBoundingClientRect().width - 34) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) }, (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.querySelector('output').textContent = short(text); });
-}
-/** one of many the same, as a bar to pull up: partials, steps. n of all: its place in the row, which gives its shade */
-const bar = (o, n, all) => { const e = h('div', { class: 'pc-bar', title: o.about || o.label, style: { '--c': `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` } }, h('div', { class: 'way' }, h('i')), h('b', null, o.label)), way = e.firstChild; return valued(e, { ...o, jump: true, at: (ev, from, lo, hi) => { const r = way.getBoundingClientRect(); return lo + clamp((r.bottom - ev.clientY) / r.height, 0, 1) * (hi - lo); } }, f => e.style.setProperty('--n', f.toFixed(4))); };
-/** a press that is a finger's only once it is sure: ui/kit/hold.js. A tap is a press in one place */
 const held = (el, begin, tap) => (root.S88Hold?.over ? root.S88Hold.over(el, begin, tap) : el.addEventListener('pointerdown', begin));
 /** a pad for two settings at once. x, y: {label, value, min, max}; set([x, y], dragId) */
 function pad(o) {
@@ -104,6 +88,8 @@ function cube(o) {
     held(cv, ev => press(ev), ev => press(ev, true));
     cv.addEventListener('keydown', ev => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 1], ArrowDown: [1, -1], PageUp: [2, 1], PageDown: [2, -1] }[ev.key]; if (!d) return; ev.preventDefault(); ev.stopPropagation(); const n = [...v]; n[d[0]] = clamp(n[d[0]] + d[1] * (ev.shiftKey ? 10 : 1) / (hi - lo), 0, 1); put(n, 'cubekeys' + o.id); });
     e.held = () => hand; }
+  /** its point put at N by something else than this hand */
+  e.to = n => { const q = n.map(to); if (e.held && e.held() || q.every((x, i) => Math.abs(x - v[i]) < 1e-6)) return; v = q; show(); };
   /** follow the engine: the point where it reads now, with where it has been */
   e.follow = () => { if (!o.live || (e.held && e.held())) return; const n = o.live(); if (!n) { if (seen) { seen = null; trail = []; paint(); } return; } const q = n.map(to), key = q.map(a => a.toFixed(3)).join(); if (key === painted && seen) return; painted = key; seen = q; trail.push(q); if (trail.length > 26) trail.shift(); paint(); };
   const ro = new ResizeObserver(() => paint()); ro.observe(cv);
@@ -114,9 +100,58 @@ function cube(o) {
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
-const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
+const control = o => tag(make(o), o.k, o.label), make = o => range(o, look(o));
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
+/** SETTINGS THAT MAKE ONE SHAPE BECOME IT, one line high: attack, decay, hold and release an envelope; an EQ's bands its curve. list: controls
+ *  in their order; the shape stands where the first of them did. opened: which are laid out; flip(id) */
+const ENV = { a: 0.28, d: 0.27, r: 0.3 };
+const envelope = (parts, o) => {
+  const has = k => !!parts[k], w = { a: has('a') ? ENV.a : 0, d: has('d') ? ENV.d : 0, r: has('r') ? ENV.r : 0 }, rest = 1 - w.a - w.d - w.r;
+  const bend = f => { const xa = w.a * (f.a ?? 0), xd = xa + w.d * (f.d ?? 0), top = has('s') ? f.s : has('d') ? 0.35 : 1, xs = xd + rest, xr = xs + w.r * (f.r ?? 0); return { a: [xa, 1], d: [xd, top], s: [xs, top], r: [xr, 0] }; };
+  return P.strip({ ...o, parts, path: f => { const b = bend(f); return [[0, 0], b.a, b.d, b.s, b.r]; }, handles: [
+    has('a') && { label: parts.a.getAttribute('aria-label'), at: f => bend(f).a, x: ['a', w.a] },
+    has('d') && { label: parts.d.getAttribute('aria-label'), at: f => bend(f).d, x: ['d', w.d], y: has('s') ? 's' : null },
+    has('r') && { label: parts.r.getAttribute('aria-label'), at: f => bend(f).r, x: ['r', w.r] }].filter(Boolean) });
+};
+const EQS = ['low', 'lowF', 'high', 'highF', 'mid', 'midF', 'midQ', 'cut', 'mid2', 'mid2F', 'mid2Q', 'top'];
+const equal = (parts, o) => {
+  const M = root.S88, x = hz => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = d => clamp(0.5 + d / 40, 0.02, 0.98), eq = f => ({ on: 1, ...Object.fromEntries(EQS.map(k => [k, (f['eq' + k] ?? 0.5) * 127])) });
+  const at = (gain, freq, hz) => f => [x(M[hz](f['eq' + freq] * 127)), y(M.eqDb(f['eq' + gain] * 127))];
+  return P.strip({ ...o, parts, fill: 0.5, lines: [[x(100), '100'], [x(1000), '1k'], [x(10000), '10k']], path: f => { const g = M.eqCurve(eq(f)); return Array.from({ length: 61 }, (_, i) => [i / 60, y(g(20 * 1000 ** (i / 60)))]); },
+    handles: [['low', 'lowF', 'eqLowHz'], ['mid', 'midF', 'eqMidHz'], ['mid2', 'mid2F', 'eqMidHz'], ['high', 'highF', 'eqHighHz']].filter(q => parts['eq' + q[0]] && parts['eq' + q[1]]).map(([g, f, hz]) => ({ label: parts['eq' + g].getAttribute('aria-label'), at: at(g, f, hz), x: ['eq' + f, 1], y: 'eq' + g })) });
+};
+/** a filter's edge: how much of the top comes through, and the peak where it stops. kind(): its type and SHAPE, as the song has them now */
+const FILTER = { cut: ['cut', 'res', 'fshape', 'filter'], cut2: ['cut2', 'res2', 'fshape2', 'filter2'] };
+const filtered = (parts, o, kind) => {
+  const [cut, res] = o.keys, curve = f => { const [type, shape] = kind(); return root.S88D.filterCurve(type, f[cut] * 127, f[res] * 127, shape); };
+  return P.strip({ ...o, parts, path: f => { const c = curve(f); return Array.from({ length: 61 }, (_, i) => [i / 60, c(i / 60)]); },
+    handles: [{ label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: res }] });
+};
+/** one turn of a wave that moves a setting. parts: rate (none when it keeps the song's time) and depth; art(place) from -1 to 1 */
+const waved = (parts, o, art) => P.strip({ ...o, parts, fill: 0.5, path: f => Array.from({ length: 81 }, (_, i) => [i / 80, 0.5 + clamp(art(i / 80 * 2 % 1), -1, 1) * 0.46 * f.depth]),
+  handles: [{ label: parts.depth.getAttribute('aria-label'), at: f => [parts.rate ? f.rate : 0.5, 0.5 + 0.46 * f.depth], x: parts.rate ? ['rate', 1] : null, y: 'depth' }] });
+function gather(list, id, opened, flip) {
+  const key = e => e.matches?.('.rg') && e.pcFor?.k || '', whose = e => String(e.dataset.k || '').replace(/\.?\w+$/, ''), out = [], used = new Set();
+  for (const e of list) {
+    if (used.has(e)) continue;
+    const k = key(e), set = FILTER[k], edge = set && list.find(q => !used.has(q) && key(q) === set[1] && whose(q) === whose(e));
+    if (edge) {
+      const parts = { [set[0]]: e, [set[1]]: edge }, at = 'shape:' + id + ':' + whose(e) + k, open = opened.has(at), from = whose(e).split('.');
+      const held = () => from.reduce((v, n) => v?.[n], root.S88.song) || {}, kind = () => { const h = held(), t = root.S88.FILTERS.indexOf(h[set[3]]); return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
+      used.add(edge); e.stand(false); edge.stand(false);
+      const shape = filtered(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
+      if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
+      out.push(shape); if (open) out.push(e, edge); continue;
+    }
+    const env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }
+    const mine = list.filter(q => !used.has(q) && whose(q) === whose(e) && (env ? /^[adsr]$/ : /^eq\w/).test(key(q))), parts = Object.fromEntries(mine.map(q => [key(q), q]));
+    if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
+    mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
+    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
+  }
+  return out;
+}
 const FEW = 6;
 const jobs = () => ({
   level: msg('control-level'), tone: msg('control-tone'), pitch: msg('control-pitch'), time: msg('control-time'), space: msg('control-space'),
@@ -144,5 +179,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { instrument, modules, gather, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

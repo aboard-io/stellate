@@ -7,7 +7,7 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const nice = (/** @type {string} */ s) => { const t = String(s).toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
 root.S88LessonRoom.views.rhythm = (/** @type {any} */ c) => {
   const { h, A, U, live, ex, w } = c, R = root.S88TheoryRing, shelf = w.S88World, Room = A.rhythmRoom;
-  const ringBox = h('div.ry-ring', null), drums = h('div.ry-row', { role: 'group', 'aria-label': msg('lesson-beat-hear') }), picks = h('div.ry-row', { role: 'group', 'aria-label': msg('lesson-beat-rhythms') }), turns = h('div.ry-row', null), sets = h('div.ry-set', null);
+  const ringBox = h('div.ry-ring', null), drums = h('div.ry-row', { role: 'group', 'aria-label': msg('lesson-beat-hear') }), picks = h('div.ry-row', { role: 'group', 'aria-label': msg('lesson-beat-rhythms') }), turns = h('div.ry-row', null), sets = h('div.ry-set.rg-lines', null);
   const line = h('div.ry-line', { 'aria-hidden': 'true' }), said = h('b', null), near = h('div.ry-near', null, line, said), pads = h('div.ry-pads', null), words = h('div.ry-words', null), hint = h('p.lv-note', null, msg('lesson-beat-yours')), keep = h('div.ry-row', null);
   const el = h('div.ry', null, ringBox, h('div.ry-side', null, picks, drums, turns, sets, hint, h('div.ry-hands', null, near, pads), keep), words);
   /** @type {any} */ let pic = null, strip = null; /** @type {any[]} */ let dials = [], shown = 0;
@@ -48,7 +48,7 @@ root.S88LessonRoom.views.rhythm = (/** @type {any} */ c) => {
     live(sets, [U.room.step, fin, s.speed, s.swing, s.late, el.clientWidth < 500].join(), () => { dials = fin ? [] : [
       ...(s.speed ? [dial(msg('lesson-beat-tempo'), 40, 240, () => c.M.song.bpm, v => ex('song.bpm', { value: v }), v => String(v))] : []),
       ...(s.swing ? [dial(msg('lesson-beat-swing'), 50, 75, () => c.M.song.swing || 50, v => ex('song.swing', { value: v }), v => v <= 50 ? msg('lesson-beat-straight') : v + '%')] : []),
-      ...(s.late ? [dial(msg('lesson-beat-behind', { drum: nice(s.late) }), 0, 60, () => Math.max(0, Room.late(s.late)), v => ex('beat.late', { row: s.late, value: v }), v => msg('lesson-beat-ms', { ms: Math.round(v / 100 * 15000 / (c.M.song.bpm || 120) * (r.triple ? 4 / 3 : 1)) }))] : [])]; sets.replaceChildren(...dials.map(d => h('div', null, h('p.lv-lbl', { 'aria-hidden': 'true' }, d.lbl), d.f))); });
+      ...(s.late ? [dial(msg('lesson-beat-behind', { drum: nice(s.late) }), 0, 60, () => Math.max(0, Room.late(s.late)), v => ex('beat.late', { row: s.late, value: v }), v => msg('lesson-beat-ms', { ms: Math.round(v / 100 * 15000 / (c.M.song.bpm || 120) * (r.triple ? 4 / 3 : 1)) }))] : [])]; sets.replaceChildren(...dials.map(d => d.f)); });
     hide(sets, !dials.length); dials.forEach(d => d.paint()); hide(hint, !edit);
     // the pads, and how near the last taps were
     const hands = fin ? [] : Room.hands(); hide(pads, !hands.length); hide(near, !hands.length);

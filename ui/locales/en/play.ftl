@@ -125,7 +125,7 @@ playing-tape-room = Tape
 playing-tape-room-about = A loop of tape, a magnet and four heads
 playing-teach-knobs = Teach knobs
 playing-this-part-has-no-room-for = This part has no room for more notes
-playing-touch-a-knob-on-the-page = Touch a knob on the page, then move one on your MIDI controller. It
+playing-touch-a-knob-on-the-page = Touch a setting on the page, then move a knob on your MIDI controller. It
     follows from then on
 playing-two-songs-and-a-fader-between = Two songs, and a fader between them
 playing-undo = Undo

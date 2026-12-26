@@ -7,19 +7,20 @@ that opens (`ui/index.html`, [SURFACE.md](SURFACE.md)). [SHELLS.md](SHELLS.md) s
 
 There are three levels, told apart by height.
 
-1. **The bar** has the song's name (new, a style, rename, open), play, tempo, key, undo, the library, and Song or Map.
+1. **The bar** has the browser's button, the song's name (open, keep, rename, export; Chords, Perform and Video), the transport, one display (position, time, tempo, signature, key), undo, and Song or Map. It is one row and never changes.
 2. **The song** is the only large thing on the page.
-   - **Arrange** has the sounds down the side and the song's parts across. Press a region for its notes, a gap to add
-     something, and a part's name twice for its length, a repeat, a copy to vary, or its chords. Drag a part's right edge
-     to make it longer or shorter. **+** and **−** at the top left make the bars wider and narrower.
+   - **The tracks** have whole heads down the side and the song's parts across, under a ruler of bars. Drag the ruler for a loop. A clip
+     is dragged, copied with Option and trimmed at its edges; twice pressed it opens in Clip, and a head in Devices. The right
+     button opens the menu that the three dots open. The magnifying glasses make the bars wider and narrower, and Fit shows the whole song.
    - **Remix**, a room that Perform opens, has the same parts as buttons. Press a part, or one sound from another part, and it
      starts on the next bar. Record a remix keeps what you played as the arrangement. One undo brings the old one back.
-3. **The editor** under it has the one thing being worked on. Its tabs are those of the chosen sound (Notes, Sound, Effects,
-   Movement) or of the whole song (Chords, Mix, Perform, Video). Perform opens the [Tape Table](TAPE-TABLE.md) too.
+3. **The editor** under it has three tabs, always the same: **Clip** (the notes), **Devices** (the instrument, the effects and
+   the channel, left to right, with + between) and **Mixer** (tall strips; its menu has the Console). It keeps its height and can fill
+   the window. The browser is at the left (B). Chords, Perform and Video are in the song's menu. Perform opens the [Tape Table](TAPE-TABLE.md) too.
 
 ## The rows
 
-**Rows**, at the top left of Arrange, chooses what runs along the song over the sounds.
+**Lanes**, at the top left of the tracks, chooses what runs along the song over the sounds. A lane with something in it shows by itself. The Map uses the same names and order.
 
 | Row | What it does |
 | --- | --- |
@@ -29,8 +30,8 @@ There are three levels, told apart by height.
 | Tempo | The tempo's points. |
 | Video | The video's scenes, each with a length. Press one to change it under the song. |
 
-A sound's **…** menu has **Change over the song**, which adds a line under the sound for its level, place, brightness or
-another setting. The whole song's level is in Rows, and so are **Waves**, what keeps each sound moving, drawn under it. Press a line to add a point, drag the point, press it twice to remove it.
+The curve in a track's head, or the key A, shows its automation under it: lines and waves, with **Add automation** for more. The
+curve has the track's colour when something moves. The whole song's level is in Lanes. Press a line to add a point, drag the point, press it twice to remove it.
 The lines play in Arrange and in export. Remix leaves them out, because a part there can start at any time.
 
 ## How it opens up

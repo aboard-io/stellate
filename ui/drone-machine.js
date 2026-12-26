@@ -15,12 +15,14 @@
 // that beat are seen to. The first wheel goes on by a tooth for each of its cycles so slowed, and turns the others. A throttle's line
 // is as high as its band is in what comes out. Nothing sounding, the lines lie flat; not playing, nothing turns.
 // What the hand can take is found by place (grasp), and each has a slider of its own for the keyboard (keys).
-// Defines window.S88DroneMachine {mount(parent, api), state}.
+// Defines window.S88DroneMachine {mount(parent, api), state, make() -> another, picture(state, width)}.
 'use strict';
 (function (root) {
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const D = root.S88DroneVoices, T = root.S88DroneTunings, E = root.S88Engrave, TAU = 2 * Math.PI, N = 96, { INK, WHITE } = E, True = root.S88True;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, x) => a + (b - a) * x, ease = x => x * x * (3 - 2 * x), LONG = 600; // (the longest the weight here goes to; the panel's goes on to an hour)
+/** one machine: { mount, state, picture }. A page may have as many as it likes, each with its own (a rack's: ui/kit/classics/dronelab.js) */
+const make = () => {
 /** what the plate remembers between two drawings of the page */
 const m = { api: null, box: null, cvs: null, was: 0, soft: new Map(), wheels: [0, 1, 2, 3].map(() => ({ wave: new Float32Array(N), ver: 0, theta: 0, x: 0, y: 0, r: 1 })), beat: 0, run: 0, turned: 0, grit: [0, 0, 0, 0], phase: [0, 0, 0, 0], hz: [0, 0, 0, 0], high: [0, 0, 0, 0], loud: 0, bands: null, busy: false, calm: false, drawn: '', laid: false, drag: null, sel: 0, wide: null, still: null, keys: [], paths: new Map(), ghosts: [] };
 
@@ -239,8 +241,8 @@ let desk = null;
 /** nothing sounds, nothing is on its way and nothing was changed since the last picture, which stands */
 function unchanged(k, s, st) { const now = JSON.stringify([k, m.sel, root.S88.TABLE_ROM.length, m.api.bpm(), m.api.progress(), s === st ? 0 : s, st]), same = now === m.drawn; m.drawn = now; return same && m.laid && !m.busy && !m.drag && !m.wheels.some(w => w.move); }
 function draw(t) {
-  const api = m.api, cvs = m.cvs; if (!cvs || !cvs.isConnected || !cvs.clientWidth) return; const wide = m.box.clientWidth >= 760, L = m.L = wide ? WIDE : TALL; if (m.wide !== wide) { m.wide = wide; cvs.style.aspectRatio = `${L.W} / ${L.H}`; m.soft.clear(); }
-  const dpr = Math.min(2, root.devicePixelRatio || 1), k = cvs.clientWidth * dpr / L.W, W = Math.round(L.W * k), H = Math.round(L.H * k); if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; } m.scale = cvs.clientWidth / L.W;
+  const api = m.api, cvs = m.cvs; if (!m.lone && (!cvs || !cvs.isConnected || !cvs.clientWidth)) return; const wide = m.lone || m.box.clientWidth >= 760, L = m.L = wide ? WIDE : TALL; if (m.wide !== wide) { m.wide = wide; cvs.style.aspectRatio = `${L.W} / ${L.H}`; m.soft.clear(); }
+  const dpr = Math.min(2, root.devicePixelRatio || 1), own = m.lone || cvs.clientWidth, seen = m.lone || cvs.getBoundingClientRect().width || own, k = Math.abs(seen - own) < 1 ? own * dpr / L.W : clamp(Math.ceil(seen * dpr / L.W * 4) / 4, 0.25, 2), /* (in a rack it is as large as the rack is near: drawn again at four sizes, not at each) */ W = Math.round(L.W * k), H = Math.round(L.H * k); if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; } m.scale = own / L.W; m.near = seen / L.W;
   m.calm = True.still(); const dt = clamp((t - m.was) / 1000, 0, m.calm ? 1 : 0.1), live = api.now(), s = api.shown(), st = api.st(), M = root.S88; m.was = t; clock = dt; heavy = live && !st.travel ? st.weight : 0; 
   // (it comes up to speed and runs down again in a quarter of a second, and then it stands)
   m.run = m.calm ? (live ? 1 : 0) : clamp(m.run + (live ? 1 : -1) * dt / 0.25, 0, 1); if (!live && !m.run && unchanged(k, s, st)) return; m.busy = m.run > 0 || !!m.drag; m.ghosts = []; m.hits = [];
@@ -320,13 +322,13 @@ function grasp(x, y, fat = 0) {
 }
 const say = text => { if (m.said && m.said.textContent !== text) m.said.textContent = text; };
 const REST = 'Take hold of anything. A rim sets the pitch, a hole takes a peg, an effect grows longer. Dashed is where it is headed.';
-const pt = e => { const r = m.cvs.getBoundingClientRect(); return [(e.clientX - r.left) / m.scale, (e.clientY - r.top) / m.scale]; };
+const pt = e => { const r = m.cvs.getBoundingClientRect(), k = r.width / m.L.W; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
 function hands(cvs) {
-  const fat = e => (e.pointerType === 'touch' ? 6 / Math.max(0.5, m.scale) : 0);
+  const fat = e => (e.pointerType === 'touch' ? 6 / Math.max(0.5, m.near) : 0);
   cvs.addEventListener('pointerdown', e => { if (e.button) return; const [x, y] = pt(e), h = grasp(x, y, fat(e)); if (!h) return; e.preventDefault(); cvs.setPointerCapture(e.pointerId); if (h.sel != null && h.sel !== m.sel) { m.sel = h.sel; m.pick = true; } m.drag = { h, x, y, past: [[e.timeStamp, x, y]] }; if (h.abs) h.move(x, y); say(h.say()); cvs.style.cursor = h.cur === 'grab' ? 'grabbing' : h.cur; });
   cvs.addEventListener('pointermove', e => { const [x, y] = pt(e), d = m.drag; if (!d) { const h = grasp(x, y, 0); cvs.style.cursor = h ? h.cur : 'default'; say(h ? h.say() : REST); return; } d.past.push([e.timeStamp, x, y]); if (d.past.length > 12) d.past.shift(); if (!d.on && Math.hypot(x - d.x, y - d.y) < 4) return; d.on = true; if (d.h.move) d.h.move(x, y); say(d.h.say()); });
-  cvs.addEventListener('touchstart', e => { const q = e.touches[0], r = cvs.getBoundingClientRect(); if (e.touches.length === 1 && grasp((q.clientX - r.left) / m.scale, (q.clientY - r.top) / m.scale, fat({ pointerType: 'touch' }))) e.preventDefault(); }, { passive: false }); // (a part taken hold of moves; the paper between scrolls the page)
-  const up = e => { const d = m.drag; if (!d) return; if (e.type === 'pointerup') { if (!d.on) { if (d.h.tap && !d.h.abs) d.h.tap(d.x, d.y); } else if (d.h.drop) d.h.drop(...pt(e)); else if (d.h.flung) { const b = d.past[d.past.length - 1], a = d.past.find(q => b[0] - q[0] < 130), t = (b[0] - a[0]) / 1000; if (t > 0.012 && e.timeStamp - b[0] < 90) { const vx = (b[1] - a[1]) / t, vy = (b[2] - a[2]) / t; if (Math.hypot(vx, vy) > 25) d.h.flung(vx, vy, b[1], b[2]); } } if (!d.h.drop) say(d.h.say()); } m.drag = null; if (m.pick) { m.pick = false; m.api.voice(m.sel); } };
+  cvs.addEventListener('touchstart', e => { const q = e.touches[0]; if (e.touches.length === 1 && m.L && grasp(...pt(q), fat({ pointerType: 'touch' }))) e.preventDefault(); }, { passive: false }); // (a part taken hold of moves; the paper between scrolls the page)
+  const up = e => { const d = m.drag; if (!d) return; if (e.type === 'pointerup') { if (!d.on) { if (d.h.tap && !d.h.abs) d.h.tap(d.x, d.y); } else if (d.h.drop) d.h.drop(...pt(e)); else if (d.h.flung) { const b = d.past[d.past.length - 1], a = d.past.find(q => b[0] - q[0] < 130), t = (b[0] - a[0]) / 1000; if (t > 0.012 && e.timeStamp - b[0] < 90) { const vx = (b[1] - a[1]) / t, vy = (b[2] - a[2]) / t; if (Math.hypot(vx, vy) > 25) d.h.flung(vx, vy, b[1], b[2]); } } if (!d.h.drop) say(d.h.say()); } m.drag = null; if (m.pick) { m.pick = false; m.api.voice(m.sel); } if (m.api.done) m.api.done(); };
   cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up); cvs.addEventListener('pointerleave', () => { if (!m.drag) say(REST); });
 }
 /** the same by keyboard: a slider for each part, where it stands */
@@ -345,10 +347,18 @@ function keys(over) {
   add('Rod to a wheel', () => m.rod, () => ({ lo: 0, hi: 3, get: () => m.sel, set: q => { m.sel = Math.round(q); m.api.voice(m.sel); }, text: () => 'wheel ' + (m.sel + 1) }));
   ctl('space', 'The room', () => m.L && [m.L.room[0] + m.R, m.L.room[1]]); ctl('delay.time', 'The echo, how late', () => m.L && [m.L.room[0], m.L.room[1] + m.far]); ctl('delay.mix', 'The echo, how much', () => m.L && [m.L.room[0] + m.half, m.L.room[1] + m.far]); desk.keys(add, ctl);
 }
-/** api: { st(), shown() (on its way, during a move), now() (what the engine says), push() (its copy was changed), run(act, args) (one command), bpm(), voice(k) (its card), add(tray, x, y, k: whose), tell(text), progress() (0..1 of a move), again() (push, and the page drawn over) } */
+const tools = () => { desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); };
+/** api: { st(), shown() (on its way, during a move), now() (what the engine says), push() (its copy was changed), run(act, args) (one command), bpm(), voice(k) (its card), add(tray, x, y, k: whose), tell(text), progress() (0..1 of a move), again() (push, and the page drawn over), done() (the hand has let go) } */
 function mount(parent, api) {
-  m.api = api; m.drag = null; m.drawn = ''; desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-machine-the-drone-as-a-machine')); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
+  m.api = api; m.drag = null; m.drawn = ''; tools(); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-machine-the-drone-as-a-machine')); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
   parent.append(m.box); return draw;
 }
-root.S88DroneMachine = { mount, state: m };
+/** how state S looks, at rest: an image's address, W wide */
+function picture(s, W) {
+  m.lone = W; m.cvs = m.cvs || document.createElement('canvas'); m.api = { st: () => s, shown: () => s, now: () => null, bpm: () => 120, progress: () => 1, push() {}, voice() {}, tell() {}, run() {} }; m.drawn = ''; m.soft.clear(); tools();
+  for (const w of m.wheels) { w.key = ''; w.ver = 0; } for (let i = 0; i < 3; ++i) { m.busy = true; m.drawn = ''; draw(i * 1000); } return m.cvs.toDataURL('image/webp', 0.86);
+}
+return { mount, state: m, picture };
+};
+root.S88DroneMachine = { ...make(), make };
 })(typeof window !== 'undefined' ? window : globalThis);

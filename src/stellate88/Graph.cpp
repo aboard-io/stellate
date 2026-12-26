@@ -163,7 +163,7 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
         at[k] = int(P.slots.size()); P.slots.push_back(q); N.data.push_back(q.d->read ? q.d->read(s.config) : nullptr);
         if (int(P.slots.size()) > maxSlots) return fail(why, "The corners have more than " + std::to_string(maxSlots) + " different slots between them");
         if (!q.shared) P.cost += q.d->need.slots;
-        P.anyShared = P.anyShared || q.shared; P.anyOwn = P.anyOwn || q.own;
+        P.anyShared = P.anyShared || q.shared; P.anyOwn = P.anyOwn || q.own; P.anySelf = P.anySelf || q.d->self;
     }
     for (auto& s : P.slots) { s.num = P.nums; P.nums += int(s.d->in.size()) + 2; }
     auto split = [](const std::string& s, std::string& a, std::string& b) { const size_t d = s.find('.'); if (d == std::string::npos) { a = s; b.clear(); } else { a = s.substr(0, d); b = s.substr(d + 1); } };
@@ -612,8 +612,8 @@ void Runtime::control(const Context& c) {
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
     for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) {
         const bool own = P->slots[s].own, fx = side && (own || P->slots[s].d->spread); // (an effect knows what is played, and a voice of the patch's own: the instrument's others never did)
-        const bool none = own && shared->hz <= 0;
-        b.hz = none ? 261.6255653 : fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = none ? 100.f / 127 : fx ? shared->vel : c.vel;
+        const bool unplayed = own && shared->hz <= 0;
+        b.hz = unplayed ? 261.6255653 : fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = unplayed ? 100.f / 127 : fx ? shared->vel : c.vel;
         b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr;
         if (q.tuned || q.gated) { q.told = b; q.due = true; } else q.u->control(b); } }
     gone = 0;
@@ -646,13 +646,14 @@ void Runtime::ready(int slot) {
     const auto note_ = [&](unit::NoteOn m) { m.hz = q.told.hz * s88m::exp2(double(oct)); if (own) { m.vel = q.told.vel; m.key = std::min(127, std::max(0, int(std::lround(69 + 12 * s88m::log2(float(m.hz / 440)))))); } return m; };
     bool tell = q.due || std::fabs(oct - q.oct) > 1.f / 24;
     if (q.gated) {
+        q.told.song.struck = nullptr;
         q.high = open > (q.high ? .4f : .5f);
         const bool down = q.high && (own || q.told.held);
         if (down && !q.down) { NoteOn m = note_(note); m.slur = q.begun && P->slots[size_t(slot)].d->regates; q.u->start(m); q.begun = true; }
         tell = tell || down != q.down; q.down = down;
     } else if (q.pending) { q.u->start(note_(q.on)); q.pending = false; tell = true; }
     if (!tell) return;
-    Block b = q.told; b.hz *= s88m::exp2(double(oct)); if (q.gated) b.held = q.down;
+    Block b = q.told; b.hz *= s88m::exp2(double(oct)); b.oct = oct; if (q.gated) b.held = q.down;
     b.n = std::max(1, b.n - gone); b.song.time += gone / sr; b.song.beat += gone * b.song.step;
     q.u->control(b); q.due = false; q.oct = oct;
 }
@@ -692,6 +693,16 @@ void Runtime::setLook(RackLook* l) {
     if (l == look && l == nullptr) return;
     look = l;
     for (size_t s = 0; s < st.size(); ++s) if (st[s].u && P->slots[s].name == "rack") st[s].u->setLook(l);
+}
+void Runtime::watched(bool on) { for (St& q : st) if (q.mine && q.u) q.u->watched(on); }
+int Runtime::says(float* out, int most) const {
+    int n = 0;
+    for (size_t s = 0; s < st.size(); ++s) {
+        if (!st[s].mine || !st[s].u || n + 2 >= most) continue;
+        const int k = st[s].u->says(out + n + 2, most - n - 2); if (k <= 0) continue;
+        out[n] = float(RackLook::tagOf(P->slots[s].name.c_str()) & 0xffffff); out[n + 1] = float(k); n += 2 + k;
+    }
+    return n;
 }
 void Runtime::lookNow() {
     RackLook& l = *look;

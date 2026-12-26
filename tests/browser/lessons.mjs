@@ -35,7 +35,7 @@ let bad = 0;
 try {
   for (const name of names) {
     try {
-      if (page) await page.page.close(); page = await opened(context, 'studio:' + name, { errors: thrown }); await page.mouse.click(5, 895 - 40);
+      if (page) await page.page.close(); page = await opened(context, 'studio:' + name, { errors: thrown });
       await page.waitForFunction(n => window.S88LessonRoom.open === n && document.querySelector('.lr-body') || document.querySelector('.lr-say.is-bad'), name, { timeout: 60000 });
       assert.equal(await page.locator('.lr-say.is-bad').count(), 0, await page.locator('.lr-say').innerText());
       await page.waitForFunction(() => window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });

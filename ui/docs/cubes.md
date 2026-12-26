@@ -12,7 +12,7 @@ This chapter covers the cube of a track, the cube of a NEURON voice, paths that 
 
 ## The box Place in the waves
 
-The tab **Sound** of a track with a wave cube has the box **Place in the waves**. Each wave cube also has a box with its level and its pitch.
+The tab **Devices** of a track with a wave cube has the box **Place in the waves**. Each wave cube also has a box with its level and its pitch.
 
 ![A track with wave cubes: 1 the point in the cube, 2 the wave at the point, 3 the box of a cube, 4 the wave set, 5 what moves the point, 6 blended or in steps, 7 joins the ends of a direction](img/cubes-tab.png)
 
@@ -33,7 +33,7 @@ Table: The controls of a wave cube
 To give a voice of a sound a cube:
 
 1. Click the name of the track.
-2. Click the tab **Sound**.
+2. Click the tab **Devices**.
 3. Click **Shape it**.
    The sound opens in NEURON, with one card for each voice.
 4. Click **Change** on the card of the voice.
@@ -47,6 +47,8 @@ To give a voice of a sound a cube:
 9. Click **Close** to go back to the song.
 
 If the voice was a model or a recording, the cube takes its place, and Undo brings it back.
+
+A cube can also stand in a rack, with cables for X, Y and Z. See [Wave Cube](racks.md#wave-cube).
 
 ## Drag through one
 
@@ -89,7 +91,7 @@ A slow wave moves the point round and round at its own speed. A path is a list o
 
 To make the point follow a path:
 
-1. Click **Shape it** in the tab **Sound**.
+1. Click **Shape it** in the tab **Devices**.
 2. Click the name of a voice that has a cube.
 3. Click **Path** under **Movement**.
    A path of nine places appears, and the picture of the cube shows its way.

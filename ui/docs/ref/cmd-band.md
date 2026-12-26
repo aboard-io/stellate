@@ -513,7 +513,7 @@ band.slider value=75
 
 ```result
 song.bpm: was 155, now 94
-song.swing: was 50, now 61
+song.swing: was 50, now 62
 song.swingDiv: was 16, now 8
 song.scale: was "MAJOR", now "SHUR"
 and 53 more changes
@@ -573,7 +573,7 @@ band.sliderReset
 
 ```result
 song.bpm: was 99, now 155
-song.swing: was 60, now 50
+song.swing: was 61, now 50
 song.swingDiv: was 8, now 16
 song.tracks length: was 8, now 7
 and 45 more changes

@@ -502,9 +502,9 @@ end
 
 ```result
 INTRO/1
+INTRO/2
 DROP 1/1
 DROP 1/2
-DROP 1/3
 ```
 
 See also: [`section`](lib-genres.md#section), [`songlength`](lib-genres.md#songlength).
@@ -2049,7 +2049,7 @@ slide_to("JAZZ", 75)
 ```result
 song.name: was "UNTITLED", now "MINUET 3"
 song.bpm: was 120, now 209
-song.swing: was 50, now 63
+song.swing: was 50, now 59
 song.swingDiv: was 16, now 8
 and 197 more changes
 ```

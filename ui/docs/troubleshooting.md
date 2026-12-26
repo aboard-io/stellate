@@ -34,12 +34,12 @@ Table: No sound, while the song plays
 | The song is turned down. | Raise **Song level** in **Mix**. |
 | A track is on solo. | Click each **S** that is in colour. |
 | The track is silenced. | Click its **M**. |
-| The track has no notes in this part. | Click **Add notes here** in the tab **Notes**. |
+| The track has no notes in this part. | Click **Add notes here** in the tab **Clip**. |
 | The song has ended. | Click **Back to the start** in the bar. |
 
 To find the cause when the table does not help:
 
-1. Choose **Keep a copy** in the menu of the song.
+1. Choose **Save** in the menu of the song.
 2. Load the page again.
 3. Click **Play**.
 4. If there is still no sound, open River from **Demo songs** in the Library.
@@ -168,7 +168,7 @@ To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Click the name of the track that it is to play.
-3. Click **Perform** under **Whole song** in the list of places.
+3. Click the name of the song in the bar, and choose **Perform**.
 4. Turn on **MIDI keyboard**.
    The browser asks whether the page can use MIDI.
 5. Allow it.

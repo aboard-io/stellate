@@ -8,6 +8,7 @@ const U = window.S88State.U;
 const C = window.S88C;
 const O = window.S88Ops;
 const E = window.S88Edits;
+const Doc = window.S88Doc;
 const clamp = Host.clamp;
 const A = window.S88App;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -77,7 +78,16 @@ C.def({ id: 'track.eqOn', place: 'tracks.$t.eq.on', toggles: true, args: { t: 'i
   tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + "'s EQ on or off", gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
   run: (c, a) => { const eq = c.s.tracks[a.t].eq; return eq ? [O.set(['tracks', a.t, 'eq', 'on'], eq.on === 0 ? 1 : 0)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, EQ_DEF, { on: 0 }))]; } });
 /** a scene going round, from the next bar, or at once when stopped. Straight to the engine (light): no step of undo @param {number} i */
-const round = i => { const on = A.playing(); if (M.start) M.start(); M.launchScene(i); if (!on) M.play(); if (M.transport) M.transport.mode = 'PATTERN'; A.followEngine(); };
+const round = i => {
+  const on = A.playing(), inHand = E.sceneNow(M.song, i).filter(o => !on || o.path[0] === 'curScene');
+  // (M.launchScene writes these into the song itself, and what is written there is taken for a change somebody made)
+  if (inHand.length) Doc.dispatch(inHand, { label: 'SCENE', history: false, played: true });
+  if (M.start) M.start();
+  M.launchScene(i);
+  if (!on) M.play();
+  if (M.transport) M.transport.mode = 'PATTERN';
+  A.followEngine();
+};
 C.defs('arrange', [
   { id: 'perform.clearLane', args: { k: 'str', t: 'int' }, whyNot: 'No lane moves this control in this pattern', label: 'CLEAR THIS LANE', icon: 'del', when: (c, a) => laneIdx(c, a.t, a.k) >= 0,
     tip: (c, a) => { const pat = curPat(c, a.t) || /** @type {Partial<Pattern>} */ ({}); return 'Clear the ' + (laneOf(a.k) || 'control') + ' lane in ' + pat.name + ' and stop it'; },

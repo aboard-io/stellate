@@ -10,7 +10,7 @@ A song in STELLATE is a set of patterns, one or more for each track, and a list 
 
 To open the lesson:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Learn**.
 3. Click **Lessons**.
 4. Click **Write my first song**.
@@ -54,13 +54,13 @@ To start with an empty song:
 
 ## Writing the drums
 
-The tab **Notes** in the editor under the song shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
+The tab **Clip** in the editor under the song shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
 
 To make a beat:
 
 1. Click the name of the track Drums.
    Its editor opens under the song.
-2. Click the tab **Notes**.
+2. Click the tab **Clip**.
 3. Click **One bar**.
    The pattern has 16 steps, and repeats through the part.
 4. Click the three dots beside Room kick, and choose **Fill every beat**.
@@ -100,11 +100,11 @@ To choose another sound for the bass:
    The sound plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.
    The track takes the sound and its name.
-6. Click the cross beside **Library** to close it.
+6. Press B to hide the browser, when you want more room for the song.
 
 ## Writing chords
 
-The Notes tab can write three notes of the scale at once. The names of the chords stand over the tracks, one for each bar: Am, Em, F and Dm.
+The tab **Clip** can write three notes of the scale at once. The names of the chords stand over the tracks, one for each bar: Am, Em, F and Dm.
 
 To write four chords:
 
@@ -138,7 +138,7 @@ To add a part, and to take the bass out of the first:
 
 **Rename…** in the menu of a part gives it another name, such as Chorus.
 
-The browser keeps the song after each change. To have a copy that stays, choose **Keep a copy** in the menu of the song: see [Songs and files](files.md).
+The browser keeps the song after each change. To have it among your songs, choose **Save** in the menu of the song: see [Songs and files](files.md).
 
 ## Making a beat in SPL
 
@@ -234,6 +234,6 @@ To work on this song yourself, click **Use as the song** on the last cell. It ta
 
 - [The window](studio-window.md) names every part of the window.
 - [Making changes](making-changes.md) describes knobs, menus and Undo.
-- [Notes and the note editor](notes.md) describes the tools of the tab **Notes**.
+- [Notes and the note editor](notes.md) describes the tools of the tab **Clip**.
 - [Arranging a song](timeline.md) describes the parts and the form of a song.
 - [SPL](spl.md) starts the language from its first words.

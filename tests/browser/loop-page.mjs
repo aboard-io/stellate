@@ -36,7 +36,7 @@ export async function sounds(page,ms=15000) {
 export async function fits(page) {
   const {small,wide}=await page.evaluate(()=>{
     const small=[];
-    for (const el of document.querySelectorAll('.lp :is(button,select,summary,input,.lp-slider)')) {
+    for (const el of document.querySelectorAll('.lp :is(button,select,summary,input,.rg)')) {
       const r=el.getBoundingClientRect();
       if (!r.width || el.closest('.lab-piano') || getComputedStyle(el).visibility==='hidden') continue; // (black keys are narrow, as on a piano)
       if (r.height<43.5 || r.width<(el.matches('.lp-step')?41:43.5)) small.push((el.getAttribute('aria-label')||el.textContent)+' '+Math.round(r.width)+'x'+Math.round(r.height));

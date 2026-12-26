@@ -1,0 +1,11 @@
+# WAVE CUBE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube.spl
+# @icon T_OSC
+# @title Wave Cube
+# @about Vowels in three directions, and a point that goes slowly round among them.
+use "classics"
+
+track.select t=1
+wave_cube(rack("WAVE CUBE"), "SUNG VOWEL CUBE", {x: 0.42, y: 0.5, z: 0.5, wander: 0.55, round: 16, attack: 0.09, decay: 1.2, sustain: 0.85, release: 0.6})
+pattern.len value=32
+note.add notes=chords(48, [[0, 14, [0, 7, 15, 19]], [16, 14, [-4, 8, 12, 19]]])

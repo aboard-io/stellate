@@ -1,38 +1,51 @@
 /* The Fourth Hand (ui/fourth-hand.js): a section drawing on paper, over the plain controls (ui/kit/plain.css) */
-.fh { display: flex; flex-direction: column; gap: 8px; min-height: 100%; padding: 10px; background: #e6e9e8; }
+.fh { display: flex; flex-direction: column; gap: 6px; min-height: 100%; padding: 12px; background: #e6e9e8; }
 .fh [hidden] { display: none !important; }
-.fh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fh .fh-bar .pl-b, .fh .pl-seg button, .fh .pl-pop > button, .fh .pl-pick { min-height: 44px; min-width: 44px; }
+.fh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fh .fh-bar .pl-b, .fh .pl-seg button, .fh .pl-pop > button, .fh .pl-pick { min-height: var(--tap); min-width: var(--tap); }
 .fh .fh-go { min-width: 92px; background: #1c1e21; color: #fff; }
 .fh .fh-go:hover { background: #34383d; }
 .fh .fh-go[aria-pressed=true] { background: #d2330f; color: #fff; }
-.fh-paper { position: relative; width: 100%; max-width: 1180px; margin: 0 auto; border-radius: 14px; background: #f3f4f3; box-shadow: 0 1px 3px rgba(24, 30, 34, .2); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fh-paper { position: relative; width: 100%; max-width: 1180px; margin: 0 auto; border-radius: 12px; background: #f3f4f3; box-shadow: 0 1px 3px rgba(24, 30, 34, .2); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .fh-paper canvas { display: block; width: 100%; }
 .fh-paper canvas:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -2px; }
-.fh .fh-grip { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; touch-action: none; cursor: grab; }
+.fh .fh-grip { position: absolute; left: 0; top: 0; width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2); padding: 0; border-radius: 50%; touch-action: none; cursor: grab; }
 .fh .fh-grip:hover { background: rgba(21, 88, 232, .12); }
 .fh .fh-grip:active { cursor: grabbing; }
-.fh-name { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); margin: 0; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--pl-soft); text-align: center; pointer-events: none; white-space: nowrap; }
-.fh-value { position: absolute; left: 0; top: 0; z-index: 3; padding: 5px 10px; border-radius: 8px; background: #1c1e21; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
-.fh-both { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.fh-name { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); margin: 0; font-size: 14px; font-weight: 600; line-height: 18px; color: var(--pl-soft); text-align: center; pointer-events: none; white-space: nowrap; }
+.fh-value { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 12px; border-radius: 6px; background: #1c1e21; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+.fh-both { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 /* side by side where there is no height for both: the strip is as tall as the section */
 @media (min-width: 760px) and (orientation: landscape) { .fh-both { display: grid; grid-template-columns: 1fr 1fr; align-items: start; } .fh-head > span { flex-basis: 100% !important; } }
-.fh-line { min-height: 20px; margin: 0; padding: 0 12px 10px; font-size: 14px; color: var(--pl-soft); }
-.fh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 4px; }
-.fh .fh-head .pl-b { min-height: 44px; }
-.fh-head > span { flex: 1 1 200px; padding: 0 4px; font-size: 14px; color: var(--pl-soft); }
-.fh-plain { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1180px; margin: 0 auto; }
+.fh-line { min-height: 18px; margin: 0; padding: 0 12px 12px; font-size: 14px; color: var(--pl-soft); }
+.fh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 6px 3px; }
+.fh .fh-head .pl-b { min-height: var(--tap); }
+.fh-head > span { flex: 1 1 200px; padding: 0 3px; font-size: 14px; color: var(--pl-soft); }
+.fh-plain { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1180px; margin: 0 auto; }
 .fh-plain section { padding: 12px; border-radius: 12px; background: #f3f4f3; }
-.fh-plain h3 { margin: 0 0 10px; font-size: 16px; }
-.fh-dials { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; }
-.fh .fh-dials .pl-b, .fh .fh-plain .pl-b { min-height: 44px; }
-.fh-pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.fh-pins li { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px; border-radius: 10px; background: #fff; }
-.fh-pins label { display: grid; gap: 3px; flex: 1 1 74px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--pl-soft); }
-.fh-pins .pl-in, .fh-pins .pl-pick { width: 100%; min-height: 44px; font-size: 16px; color: var(--pl-ink); }
-.fh-pins .miss { flex: 1 1 100%; margin: 0; font-size: 13px; }
+.fh-plain h3 { margin: 0 0 12px; font-size: 18px; }
+.fh-dials { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fh .fh-dials .pl-b, .fh .fh-plain .pl-b { min-height: var(--tap); }
+.fh-pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fh-pins li { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; padding: 6px; border-radius: 6px; background: #fff; }
+.fh-pins label { display: grid; gap: 3px; flex: 1 1 74px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--pl-soft); }
+.fh-pins .pl-in, .fh-pins .pl-pick { width: 100%; min-height: var(--tap); font-size: var(--said); color: var(--pl-ink); }
+.fh-pins .miss { flex: 1 1 100%; margin: 0; font-size: 14px; }
 @media (max-width: 700px) {
-  .fh { padding: 8px; }
-  .fh .fh-bar .pl-b { flex: 1 1 auto; padding: 0 10px !important; }
-  .fh .fh-head .pl-seg button { padding: 0 9px; } .fh .fh-head .pl-b { padding: 0 9px !important; }
+  .fh { padding: 6px; }
+  .fh .fh-bar .pl-b { flex: 1 1 auto; padding: 0 12px !important; }
+  .fh .fh-head .pl-seg button { padding: 0 6px; } .fh .fh-head .pl-b { padding: 0 6px !important; }
 }
+/* in a rack (ui/kit/classics/fourthhand.js): the two pictures are the panel, one under the other, with its name and its two switches over them */
+.cl-fourthhand > .fh-in, .cl-fourthhand .fh { position: absolute; inset: 0; }
+.cl-fourthhand .fh { gap: 0; padding: 0; background: none; font-size: 15px; }
+.cl-fourthhand .fh-bar { flex-wrap: nowrap; height: 48px; padding-left: 128px; }
+.cl-fourthhand .fh .fh-bar .pl-b { flex: none; min-height: 42px; padding: 0 12px !important; }
+.cl-fourthhand .fh .fh-bar .pl-pick { width: 110px; height: 42px; min-height: 42px; }
+.cl-fourthhand .fh .fh-both { display: flex; gap: 1px; }
+.cl-fourthhand .fh-paper { max-width: none; border-radius: 0; box-shadow: none; }
+.cl-fourthhand .fh-paper:last-child { border-radius: 0 0 6px 6px; }
+.cl-fourthhand .fh .fh-head { flex-wrap: nowrap; } .cl-fourthhand .fh .fh-head > span { flex: 1 1 auto !important; }
+.cl-fourthhand .fh .fh-head .pl-seg button, .cl-fourthhand .fh .fh-head .pl-b { padding: 0 12px !important; }
+.cl-fourthhand .fh .fh-grip { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+.cl-fourthhand > .fh-still { position: absolute; left: 0; top: 48px; width: 760px; }

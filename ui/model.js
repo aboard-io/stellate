@@ -1487,8 +1487,8 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1])).map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
 // a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X, Y and Z 0..127, phase 0..1
-M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => {
-  const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
+M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => { // (NAME, or a set itself: { frames, dims })
+  const set = typeof name === 'object' ? name : M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
   const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
   const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);
   const fz = Math.max(0, Math.min(1, posZ / 127)) * (d[2] - 1), z0 = Math.floor(fz), az = fz - z0;
@@ -1795,7 +1795,7 @@ function demo() {
   T.forEach(t => { if (t.sends) t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
   return { name: 'RIVER', bpm: 104, swing: 56, swingDiv: 16, key: 2, scale: 'DORIAN', tracks: T, clips, loop: [0, 16], scenes, fx: [
     { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }], master: 85,
-    ...M.SONG_DEFAULTS(), id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } };
+    ...M.SONG_DEFAULTS(), v: 2, id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } }; // (its parts are made from the clips)
 }
 M.newSong = () => { M.song = demo(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);

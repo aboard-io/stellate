@@ -3,7 +3,7 @@
 .rk-page { position: relative; container: rack / inline-size; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; color: var(--ink); font: 600 13px/1.3 var(--sans); }
 .rk-mod { font: 700 11px/1.3 var(--sans); } .rk-mod button { font: inherit; }
 .rk-note .is-bad { color: #a3190c; }
-.rk-empty { padding: 30px 14px; }
+.rk-empty { padding: 30px 12px; }
 .rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }
 .rk-view.is-moving, .rk-view.is-moving * { cursor: grabbing !important; }
 .rk-size { margin: 0 auto; overflow: hidden; }
@@ -87,12 +87,12 @@
 .rk-loose { stroke: #ffffff; stroke-width: 3.4; }
 .is-small .rk-fall, .is-small .rk-shine { display: none; }
 
-.rk-keys { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; padding: 10px 14px; }
+.rk-keys { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; padding: 12px; }
 .rk-keys [aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none; }
-.rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 58px; touch-action: none; }
+.rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 60px; touch-action: none; }
 .rk-kbd button { padding: 0; border: 0; cursor: pointer; }
-.rk-w { flex: 1 1 0; margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--lift); }
-.rk-b { position: absolute; top: 0; height: 64%; width: calc(58% / var(--n)); left: calc(var(--x) * 100% / var(--n)); border-radius: 0 0 5px 5px; background: #3a3e43; }
+.rk-w { flex: 1 1 0; margin: 0 1px; border-radius: 0 0 6px 6px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--lift); }
+.rk-b { position: absolute; top: 0; height: 64%; width: calc(58% / var(--n)); left: calc(var(--x) * 100% / var(--n)); border-radius: 0 0 6px 6px; background: #3a3e43; }
 .rk-kbd .is-down { background: var(--blue); }
 .rk-page :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* a narrow place, a phone or a window over the song: one octave of keys a finger can play */
@@ -104,7 +104,7 @@
   max-height: 54%;
   overflow: auto;
   flex: 0 1 auto;
-  font: 600 13px/1.3 var(--sans);
+  font: 600 14px/18px var(--sans);
 }
 .rk-make :is(.mk-actions, .mk-controls, .mk-range) {
   display: flex;
@@ -124,9 +124,9 @@
 .rk-make .mk-fields, .rk-make .mk-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
 }
-.rk-make .mk-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 7px }
+.rk-make .mk-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 6px }
 @container rack (min-width: 760px) {
   .rk-make .mk-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)) }
 }
@@ -148,7 +148,7 @@
   color: #191919;
 }
 .mk-hint { margin-block: 6px; overflow-wrap: anywhere }
-.mk-range { padding-block: 4px; border-top: 1px solid currentColor }
+.mk-range { padding-block: 3px; border-top: 1px solid currentColor }
 .mk-range b { flex: 1 1 140px; overflow-wrap: anywhere }
 .rk-make ~ .rk-mid [data-rk-node] { cursor: crosshair }
 .rk-make .mk-replace[hidden] { display: none }
@@ -157,9 +157,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 3px 6px;
 }
-.mk-tools button { min-height: 32px; white-space: normal }
+.mk-tools button { min-height: 30px; white-space: normal }
 .mk-tools [hidden] { display: none }
 .mk-tools [data-make=zoom] { margin-left: auto }
 .rk-make ~ .rk-mid .rk-case * { touch-action: pan-x pan-y }
@@ -170,5 +170,22 @@
     align-items: end;
   }
   .mk-range b { grid-column: 1 / -1 }
-  .mk-range button { min-height: 32px }
+  .mk-range button { min-height: 30px }
 }
+/* the settings of an instrument that its drawing has no place for (ui/kit/rack-lab-face.js): the page's own controls, over the page, as large as they are anywhere */
+.rk-all { width: min(1000px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 12px; background: #e6e9e8; color: var(--pl-ink, #1c1e21); overflow: hidden; }
+.rk-all[open] { display: flex; flex-direction: column; }
+.rk-all::backdrop { background: rgba(20, 24, 28, .45); }
+.rk-all-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-bottom: 1px solid rgba(20, 24, 28, .16); }
+.rk-all-top h2 { margin: 0; font-size: 18px; } .rk-all .rk-all-top .pl-b { min-height: var(--tap); min-width: 72px; }
+.rk-all-body { flex: 1 1 auto; overflow: hidden auto; overscroll-behavior: contain; }
+.rk-set-say { margin: 0; padding: 6px 18px 0; min-height: 18px; font-size: 14px; } .rk-set-say:empty { padding: 0; min-height: 0; }
+.rk-set { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.rk-set details { border-radius: 12px; background: #f3f4f3; } .rk-set summary { display: flex; align-items: center; min-height: 48px; padding: 0 12px; font-size: 18px; font-weight: 700; cursor: pointer; border-radius: 12px; }
+.rk-set summary::before { content: '▸'; width: 20px; } .rk-set details[open] > summary::before { content: '▾'; } .rk-set summary:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -2px; }
+.rk-set-in { display: flex; flex-direction: column; gap: 12px; padding: 3px 12px 12px; } .rk-set-in:empty { padding: 0; }
+.rk-set-row, .rk-set-new { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.rk-set .pl-b, .rk-set .pl-pick { min-height: var(--tap); min-width: var(--tap); } .rk-set-pick { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; } .rk-set-pick .pl-pick { max-width: 100%; font-size: var(--said); }
+.rk-set-body { display: flex; flex-direction: column; gap: 12px; }
+.rk-set-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rk-set-lines li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px; border-radius: 6px; background: #fff; }

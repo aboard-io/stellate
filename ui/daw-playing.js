@@ -71,15 +71,49 @@ const pads = (t, W, c) => { const names = G.padsOf(S().tracks[t]).slice(0, 16), 
 
 // ======================================================================= recording into the part
 const recording = () => !!(M.transport && M.transport.rec);
+/** empty notes for a part that rests, to record into. Record itself is no step of undo: they are the beginning of what is played, and
+    with nothing played they are gone again */
+function emptyFor(k, t, cur) {
+  const Doc = window.S88Doc, made = Doc.ready(() => G.act('cell.newNotes', { k, t, open: false })), p = G.patAt(k, t);
+  if (!made) return;
+  const notes = () => S().tracks[t]?.patterns[p]?.notes.length;
+  const heard = (why, ops, recorded) => {
+    if (why !== 'engine' || !recorded?.some(o => o.path[0] === 'tracks' && o.path[1] === t && o.path[3] === p)) return;
+    const step = Doc.history.find(q => q.ops === recorded);
+    if (step) { made.under(step); done(); }
+  };
+  const done = () => { clearInterval(look); Doc.listeners.splice(Doc.listeners.indexOf(heard), 1); };
+  Doc.listeners.push(heard);
+  // (what was played last can still be on its way when recording has stopped)
+  const start = performance.now(), look = setInterval(() => {
+    if (recording() || M.unheard?.() || performance.now() - start < 1500) return;
+    done();
+    if (notes() !== 0) return;
+    if (S().tracks[t].cur === p) A.editBy([O.set(['tracks', t, 'cur'], cur)], 'PATTERN IN HAND', null, { played: true });
+    made.back();
+    G.paint();
+  }, 100);
+}
 /** the part goes round, with what is played written into it. The page's own repeat is put on, so its button says so too */
 async function record() { const { U, act, play, playing, say, paint } = G;
   if (recording()) { C.exec('transport.rec'); return paint(); }
-  if (G.patAt(U.k, U.t) < 0) act('cell.newNotes', { k: U.k, t: U.t, open: false }); const p = G.patAt(U.k, U.t); if (p < 0) return say(msg('playing-this-part-has-no-room-for'));
+  const was = S().tracks[U.t].cur;
+  if (G.patAt(U.k, U.t) < 0) emptyFor(U.k, U.t, was);
+  const p = G.patAt(U.k, U.t);
+  if (p < 0) return say(msg('playing-this-part-has-no-room-for'));
   // (the engine writes into the pattern in hand, so this part's is put there: no change to the song a person would undo)
   // An older word from the engine can put the last one back, so it waits until the engine says it has it
   const x = U.t, inHand = () => S().tracks[x].cur === p && (!M.status || !Array.isArray(M.status.cur) || M.status.cur[x] === p);
   for (let i = 0; i < 40 && !inHand(); ++i) { if (S().tracks[x].cur !== p) A.editBy([O.set(['tracks', x, 'cur'], p)], 'PATTERN IN HAND', null, { played: true }); await new Promise(r => setTimeout(r, 25)); }
-  if (playing()) play(); U.loop = true; play(); C.exec('transport.rec'); if (!recording()) say(msg('playing-it-can-t-record-here')); paint(); }
+  // (it stops first, and is heard to have: Play pressed before that is another Stop)
+  if (playing()) play();
+  for (let i = 0; i < 80 && playing(); ++i) await new Promise(r => setTimeout(r, 25));
+  U.loop = true;
+  play();
+  C.exec('transport.rec');
+  if (!recording()) say(msg('playing-it-can-t-record-here'));
+  paint();
+}
 
 /** for the bar's Record (ui/daw-tracks.js) */
 window.S88DawRecord = { on: recording, notes(g) { G = g; return record(); } };

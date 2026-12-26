@@ -18,7 +18,11 @@ const run = (id, args, label, merge) => root.S88C.exec(id, args, { at: { track: 
 /** places of the sound the rack is in, each [path, value] */
 const write = (label, ...fields) => run('patch.set', { fields }, label);
 const option = (v, name, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(name)}</option>`;
-const slide = (label, key, v, max, show) => `<label class="cu-row"><span>${esc(label)}</span><input type="range" min="0" max="${max}" step="1" value="${v}" data-cu-${key} aria-label="${esc(label)}"><output>${show}</output></label>`;
+/** a setting, 0 to 100: data-cu-KEY="I" says which, to HANDS below */
+const slide = (label, key, i, v, more) => root.S88HwControls.settingHtml({ label, value: v, unit: '%', attrs: { ['data-cu-' + key]: i }, ...more });
+const choose = (label, key, options) => `<label><b>${esc(label)}</b><select class="pl-pick" data-cu-${key}>${options}</select></label>`;
+/** settings and choices, as lines of the grid (docs/GRID.md, "In a room") */
+const lines = (...rows) => `<div class="pl"><div class="rg-lines fill">${rows.join('')}</div></div>`;
 
 const pathOf = (patch, op) => (op.drive > 0 && (patch.paths || [])[op.drive - 1]) || null;
 const pathName = path => { if (!path) return ''; const key = q => q.map(p => [p.x, p.y, p.z].join()).join(), i = PATHS.findIndex(([, l]) => key(l.map(k => { const a = C8().at(k); return { x: a[0], y: a[1], z: a[2] }; })) === key(path.places)); return i < 0 ? 'own' : String(i); };
@@ -29,8 +33,9 @@ function cubeHtml(now) {
   return `<div class="cu-pad" style="width:${W}px;height:${H}px"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${edges}<line class="cu-drop" x1="${foot[0]}" y1="${foot[1]}" x2="${dot[0]}" y2="${dot[1]}"/><circle class="cu-live" r="7" cx="-20" cy="-20"/></svg>
     ${Array.from({ length: 8 }, (_, i) => { const p = spot(...C8().at(i).map(q => q / 127)); return `<button type="button" class="cu-corner" data-cu-corner="${i}" aria-pressed="${S.corner === i}" aria-label="Corner ${i + 1}" style="left:${p[0]}px;top:${p[1]}px">${i + 1}</button>`; }).join('')}
     <span class="cu-dot" data-cu-dot style="left:${dot[0]}px;top:${dot[1]}px"></span></div>
-    ${path ? '' : ['X', 'Y', 'Z'].map((a, i) => slide(a, 'axis="' + i + '"', Math.round(at[i] * 100), 100, Math.round(at[i] * 100) + '%')).join('')}
-    <label class="cu-row"><span>Path</span><select data-cu-path>${option('', 'None', !path)}${PATHS.map(([n], i) => option(i, n, name === String(i))).join('')}${name === 'own' ? option('own', 'Its own', true) : ''}</select></label>${path ? `<label class="cu-row"><span>Each corner</span><select data-cu-step>${STEPS.map(([v, n]) => option(v, n, (path.places[1] || {}).sync === v)).join('')}</select></label>` : ''}
+    ${lines(...(path ? [] : ['X', 'Y', 'Z'].map((a, i) => slide(a, 'axis', i, Math.round(at[i] * 100)))),
+    choose('Path', 'path', option('', 'None', !path) + PATHS.map(([n], i) => option(i, n, name === String(i))).join('') + (name === 'own' ? option('own', 'Its own', true) : '')),
+    path ? choose('Each corner', 'step', STEPS.map(([v, n]) => option(v, n, (path.places[1] || {}).sync === v)).join('')) : '')}
     <h3>Corner ${S.corner + 1}</h3><p>The panels show this corner. A knob or a cord changed there is changed at this corner only. ${d.knobs} knob${d.knobs === 1 ? '' : 's'} and ${d.cords} cord${d.cords === 1 ? '' : 's'} differ now.</p>
     <div class="cu-acts"><button type="button" data-cu-act="vary">Vary the knobs</button><label>Copy to <select data-cu-copy>${option('', '', true)}${Array.from({ length: 8 }, (_, i) => (i === S.corner ? '' : option(i, 'Corner ' + (i + 1)))).join('')}</select></label><button type="button" data-cu-act="flat">Keep only this corner</button></div>`;
 }
@@ -46,13 +51,15 @@ function hang(i) {
 function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
   const add = (title, name) => `<button type="button" data-cu-add="${title}">Add ${name}</button>`;
-  return `<h3>From another track</h3><label class="cu-row"><span>Track</span><select data-cu-track>${option('', 'None', !row)}${s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')}</select></label>${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
+  return `<h3>From another track</h3>${lines(choose('Track', 'track', option('', 'None', !row) + s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')))}${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
     <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's NEURON.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
     ${[0, 1, 2, 3].filter(i => i !== k).map(i => { const op = patch.ops[i] || { type: 'OFF' }, kind = kindOf(op), into = link(patch, i, k), out = link(patch, k, i), a = into && into[2] === 1 ? Math.round(Math.abs(into[3]) / KEEP * 100) : 0;
-      return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend><label class="cu-row"><span>Sound</span><select data-cu-kind="${i}">${option('', 'Off', !kind)}${WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('')}${designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('')}${kind === 'own' ? option('own', op.type, true) : ''}</select></label>${kind ? slide('Heard', 'level="' + i + '"', Math.round(op.level), 100, Math.round(op.level) + '%') + slide('Into the rack', 'into="' + i + '"', clamp(a, 0, 100), 100, a + '%')
-        + `<label class="cu-row"><span>Rack does</span><select data-cu-mode="${i}">${MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join('')}</select>${out ? `<input type="range" min="1" max="100" value="${Math.abs(out[3])}" data-cu-amt="${i}" aria-label="How much">` : ''}</label>` : ''}</fieldset>`; }).join('')}
+      return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend>${lines(
+        choose('Sound', `kind="${i}"`, option('', 'Off', !kind) + WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('') + designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('') + (kind === 'own' ? option('own', op.type, true) : '')),
+        ...(kind ? [slide('Heard', 'level', i, Math.round(op.level), { k: 'level' }), slide('Into the rack', 'into', i, clamp(a, 0, 100), { k: 'send' }), choose('Rack does', `mode="${i}"`, MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join(''))] : []),
+        kind && out ? slide('How much', 'amt', i, Math.abs(out[3]), { min: 1, k: 'depth' }) : '')}</fieldset>`; }).join('')}
     <p><a href="#/?track=${t + 1}&view=sound">Open NEURON</a></p>
-    <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
+    <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p>${lines(choose('Put it on', 'hang', option('', 'Choose a track', true) + s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')))}` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
 // (a drum machine has one patch, not eight; and while one has the keys, the track's voice and its slots do not play)
@@ -69,8 +76,17 @@ const ACTS = {
   flat: () => { P.edit('ONE PATCH', 'rack.flat', {}, 'One patch again'); },
 };
 const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({})); const was = p.ops[i], base = was.type === 'OFF' ? { ...M().op({}), env: clone(own.env), level: 0 } : was; p.ops[i] = v === '' ? { ...base, type: 'OFF' } : v[0] === 'w' ? { ...base, type: 'OSC', wave: Number(v.slice(1)), live: 0 } : { ...base, type: 'TABLE', table: v.slice(1), live: 1 }; };
+/** a setting turned: one hand on it is one step of undo, whichever name it is given here */
+const HANDS = {
+  cuAxis(i, v) { const at = [null, null, null]; at[i] = v / 100; point(at); show(); },
+  cuLevel(i, v) { root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', i, 'level'], v)], 'SLOT LEVEL', 'slot level' + i); },
+  cuInto(i, v) { run('neuron.route', { src: i, dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, 'INTO THE RACK', 'slot into' + i); },
+  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (r) run('neuron.route', { src: k, dst: i, mode: r[2], amt: v }, 'RACK DOES', 'slot amt' + i); },
+};
 function bind(el, page) {
-  P = page; if (el._cuBound) return; el._cuBound = true;
+  P = page;
+  root.S88HwControls.bindControls(el.querySelector('.cu-drawer'), (at, v) => { const k = Object.keys(HANDS).find(q => at.dataset[q] != null); HANDS[k](Number(at.dataset[k]), v); });
+  if (el._cuBound) return; el._cuBound = true;
   el.addEventListener('pointerdown', ev => {
     const pad = ev.target.closest('.cu-pad'); if (!pad || ev.button > 0 || ev.target.closest('[data-cu-corner]') && !ev.target.closest('[data-cu-dot]')) return; ev.preventDefault();
     const { patch, k } = patchNow(), z = (patch.ops[k].posZ || 0) / 127, id = ev.pointerId, box = pad.getBoundingClientRect(), go = e => { if (e.pointerId !== id) return; const x = (e.clientX - box.left - 26 - z * 68) / 160, y = (200 - (e.clientY - box.top) - z * 48) / 126; point([x, y]); show(); };
@@ -88,13 +104,6 @@ function bind(el, page) {
     }
     else if (c) corner(Number(c.dataset.cuCorner)); else if (a) ACTS[a.dataset.cuAct]();
     else if (add) { const d = P.state.data.modules.find(m => m.title === add.dataset.cuAdd); if (d) P.addModule(d); }
-  });
-  el.addEventListener('input', ev => {
-    const d = ev.target.dataset, v = Number(ev.target.value), out = ev.target.parentElement && ev.target.parentElement.querySelector('output'); if (d.cuAxis != null) { const at = [null, null, null]; at[d.cuAxis] = v / 100; point(at); show(); }
-    else if (d.cuLevel != null) root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', Number(d.cuLevel), 'level'], v)], 'SLOT LEVEL', 'slot level' + d.cuLevel);
-    else if (d.cuInto != null) run('neuron.route', { src: Number(d.cuInto), dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, 'INTO THE RACK', 'slot into' + d.cuInto);
-    else if (d.cuAmt != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuAmt)); if (r) run('neuron.route', { src: k, dst: Number(d.cuAmt), mode: r[2], amt: v }, 'RACK DOES', 'slot amt' + d.cuAmt); } else return;
-    if (out) out.textContent = v + '%';
   });
   el.addEventListener('change', ev => {
     const e = ev.target, d = e.dataset, v = e.value, n = Number(v);
@@ -114,7 +123,7 @@ function bind(el, page) {
 /** the point where it is now, without drawing the page again */
 function show() {
   const el = P.state.el, dot = el && el.querySelector('.cu-dot'); if (!dot) return; const { patch, k } = patchNow(), at = AX.map(a => (patch.ops[k][a] || 0) / 127), p = spot(...at), f = spot(at[0], 0, at[2]), l = el.querySelector('.cu-drop'); dot.style.left = p[0] + 'px'; dot.style.top = p[1] + 'px';
-  for (const [a, v] of [['x1', f[0]], ['y1', f[1]], ['x2', p[0]], ['y2', p[1]]]) l.setAttribute(a, v); el.querySelectorAll('[data-cu-axis]').forEach(i => { if (i !== document.activeElement) i.value = Math.round(at[i.dataset.cuAxis] * 100); i.parentElement.querySelector('output').textContent = Math.round(at[i.dataset.cuAxis] * 100) + '%'; });
+  for (const [a, v] of [['x1', f[0]], ['y1', f[1]], ['x2', p[0]], ['y2', p[1]]]) l.setAttribute(a, v); el.querySelectorAll('[data-cu-axis]').forEach(i => i.sees(Math.round(at[i.dataset.cuAxis] * 100)));
 }
 /** the ring where the newest voice reads it: what a path, a lane or an LFO makes of the point */
 function drawn() {

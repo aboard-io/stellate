@@ -407,6 +407,7 @@ void pluckStart(Mem m, const Ctl& c) {
         s.nc *= float(s88m::exp2(.4 * double(hand.bi())));
         s.thump = .75f + .35f * hand.bi();
         along = .05f * hand.bi();
+        if (s.section == 1) s.gain *= 1.12f; // (a viola's was 7 to 8 dB under its bow, the furthest of the four)
     }
     s.kd = float(s88m::exp(-1 / (.0035 * c.sr)));
     const float apart = clip(c.op->detune / 12, 0, 4);

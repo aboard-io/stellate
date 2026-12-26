@@ -252,19 +252,16 @@ function mount(el, host) {
     const about = msg(HELP[key]);
     const distance = key === 'distance';
     const format = v => distance ? msg('weather-time', { count: v }) : root.S88Units.percent(v);
-    const label = h('span', { 'aria-hidden': 'true' });
-    const slider = P.slider({
+    const slider = P.range({
       id: key, label: name, about, format,
       min: distance ? 1 : 0, max: distance ? 2 : 100, step: 1,
       def: distance ? 2 : defaults.p[i] ?? defaults.mix,
       set: (value, drag) => run('weather.set', { key, value }, 'weather.' + t + key + drag),
     });
     slider.setAttribute('aria-description', about);
-    slider.append(label);
     slider.show = slot => {
       const v = key === 'mix' ? slot.mix : (slot.p[i] ?? defaults.p[i]) + Number(distance);
       slider.sees(v);
-      write(label, msg('weather-amount', { name, value: format(v) }));
     };
     controls[key] = slider;
   });
@@ -314,7 +311,7 @@ function mount(el, host) {
     run('insert.bypass', { slot: k });
     say(msg(wasOff ? 'weather-read-enable' : 'weather-read-bypass'));
   });
-  const extra = h('div', { class: 'wx-extra', id: 'wx-extra' },
+  const extra = h('div', { class: 'rg-lines rg-more', id: 'wx-extra' },
     controls.fog, controls.thunder, controls.distance, stepBtn, place, presets, bypass);
   const more = button('more', [msg('weather-more'), P.icon('down', 14)], () => {
     const open = extra.classList.toggle('open');
@@ -322,11 +319,11 @@ function mount(el, host) {
   });
   more.setAttribute('aria-controls', 'wx-extra');
   more.setAttribute('aria-expanded', 'false');
-  const bar = h('div', { class: 'wx-bar' },
-    controls.wind, controls.rain, controls.mix, more, extra);
   const use = button('use', msg('weather-use'), () => run('weather.use'));
+  const bar = h('div', { class: 'rg-lines wx-bar' },
+    use, controls.wind, controls.rain, controls.mix, more, extra);
   const box = h('section', { class: 'pl wx' },
-    P.defs(), h('div', { class: 'wx-top' }, use, bar, note), stage);
+    P.defs(), bar, note, stage);
   let read, speak = announcer(), boltSide = 0;
   function move(k) {
     read = reader();

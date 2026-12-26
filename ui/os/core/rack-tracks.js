@@ -30,6 +30,9 @@ const LOUD = (/** @type {any} */ p, /** @type {any} */ op) => 1 / (2 * .3 * (p.l
 
 const isTrack = (/** @type {any} */ n) => !!n && n.type === 'MODEL' && n.unit === 'track';
 const has = (/** @type {any} */ g) => !!g && g.nodes.some(isTrack);
+/** a STELLATE 85 in a rack: one instrument, whose four parts are tracks too, always lent (UnitEighty.cpp). They play its own piece
+ * (lab-s85.js), so nothing of them is kept on the track that has the rack */
+const is85 = (/** @type {any} */ n) => !!n && n.type === 'MODEL' && n.unit === 'eightyfive', FOUR = 4;
 const idOf = (/** @type {any} */ n) => n.id.slice(0, n.id.lastIndexOf('.'));
 /** the rack that track T has in the song, whether or not it plays it now: { at, e, g }, or null @param {any} song @param {number} t */
 const kept = (song, t) => { const at = R() && R().rackAt(song, t), e = at && song.micro[at.design]; return e ? { at, e, g: e.graph } : null; };
@@ -49,6 +52,11 @@ const list = (song, t) => {
   const k = kept(song, t); if (!k || !has(k.g)) return []; const tr = song.tracks[t], f = front(song, t); if (tr.mode === 3 && !holder(song, t)) return [];
   return k.g.nodes.filter(isTrack).map((/** @type {any} */ node) => ({ node, id: idOf(node), front: idOf(node) === f })).filter((/** @type {any} */ x) => x.front || (tr.units || {})[x.id]);
 };
+
+/** the STELLATE 85s of the rack that track T plays @param {any} song @param {number} t @returns {any[]} */
+const eighties = (song, t) => { const tr = song.tracks[t], k = tr && !studio(tr) && tr.patch ? kept(song, t) : null; return k && (tr.mode !== 3 || holder(song, t)) ? k.g.nodes.filter(is85) : []; };
+/** is anything of module N patched on from it @param {any} g @param {any} n */
+const goes = (g, n) => { const own = new Set(g.nodes.filter((/** @type {any} */ q) => q.mod === n.mod && q.type === 'MODEL OUT').map((/** @type {any} */ q) => q.id)); return g.wires.some((/** @type {any} */ w) => own.has(w.from)); };
 
 // ---- the rack a drum machine's track would stand in, before anything has been put beside it
 /** @type {Map<string, any>} */ const bares = new Map();
@@ -144,8 +152,8 @@ const change = (song, t, next, o = {}) => {
   if (holder(s, t) && !there(front(s, t))) { const mine = new Set(next.nodes.filter(isTrack).map((/** @type {any} */ n) => n.mod)), rest = next.nodes.filter(isTrack), own = next.nodes.some((/** @type {any} */ n) => n.mod && !mine.has(n.mod)); did(keys(s, t, !own && rest.length ? idOf(rest[0]) : RACK, true)); }
   const r = R().editOps(s, /** @type {any} */ (kept(s, t)).at, next, o); return { ...r, ops: ops.concat(r.ops) };
 };
-/** how many whole tracks the song's racks hold @param {any} song */
-const count = song => song.tracks.reduce((/** @type {number} */ s, /** @type {any} */ _, /** @type {number} */ t) => s + list(song, t).length, 0);
+/** how many machines the song's racks hold @param {any} song */
+const count = song => song.tracks.reduce((/** @type {number} */ s, /** @type {any} */ _, /** @type {number} */ t) => s + list(song, t).length + eighties(song, t).length, 0);
 /** why SONG cannot be played with all its machines, in words, or '' @param {any} song */
 const full = song => {
   if (!any(song)) return ''; if (count(song) > MOST) return msg('rack-tracks-most', { most: MOST });
@@ -173,23 +181,23 @@ const sorted = (/** @type {any} */ e) => {
 /** @type {WeakMap<object, any>} */ const sorts = new WeakMap();
 const sort = (/** @type {any} */ e) => { let s = sorts.get(e); if (!s) sorts.set(e, s = sorted(e)); return s; };
 /** design E without the machines that are heard as they are, and with the engine's tracks of the others in it: AT { mod: its track }
- * @param {any} e @param {Record<string, number>} at @param {number} gain */
+ * @param {any} e @param {Record<string, any>} at @param {number} gain */
 const design = (e, at, gain) => {
   const key = JSON.stringify([at, gain]); let l = made.get(e); if (!l) made.set(e, l = new Map()); let to = l.get(key); if (to) return to;
   const g = e.graph, drop = new Set(g.nodes.filter((/** @type {any} */ n) => isTrack(n) && at[n.mod] == null).map((/** @type {any} */ n) => n.mod)), gone = new Set(g.nodes.filter((/** @type {any} */ n) => drop.has(n.mod)).map((/** @type {any} */ n) => n.id));
-  const next = { ...g, nodes: g.nodes.filter((/** @type {any} */ n) => !gone.has(n.id)).map((/** @type {any} */ n) => (isTrack(n) ? { ...n, config: { track: at[n.mod], gain } } : n)), wires: g.wires.filter((/** @type {any} */ w) => !gone.has(w.from) && !gone.has(w.to)) };
+  const next = { ...g, nodes: g.nodes.filter((/** @type {any} */ n) => !gone.has(n.id)).map((/** @type {any} */ n) => (isTrack(n) ? { ...n, config: { track: at[n.mod], gain } } : is85(n) ? { ...n, config: { ...n.config, at: at[n.mod], gain } } : n)), wires: g.wires.filter((/** @type {any} */ w) => !gone.has(w.from) && !gone.has(w.to)) };
   to = R().entry(next, e.name, e.about, e.gain); l.set(key, to); return to;
 };
-const needs = (/** @type {any} */ song, /** @type {number} */ t) => { const tr = song.tracks[t]; return !!tr && !studio(tr) && !!tr.patch && (tr.mode === 3 ? !!holder(song, t) : list(song, t).length > 0); };
-const any = (/** @type {any} */ song) => !!(song && Array.isArray(song.tracks) && Array.isArray(song.micro) && song.micro.some((/** @type {any} */ e) => e && e.graph && has(e.graph)) && R() && N() && song.tracks.some((/** @type {any} */ _, /** @type {number} */ t) => needs(song, t)));
+const needs = (/** @type {any} */ song, /** @type {number} */ t) => { const tr = song.tracks[t]; return !!tr && !studio(tr) && !!tr.patch && (tr.mode === 3 ? !!holder(song, t) : list(song, t).length > 0 || eighties(song, t).length > 0); };
+const any = (/** @type {any} */ song) => !!(song && Array.isArray(song.tracks) && Array.isArray(song.micro) && song.micro.some((/** @type {any} */ e) => e && e.graph && (has(e.graph) || e.graph.nodes.some(is85))) && R() && N() && song.tracks.some((/** @type {any} */ _, /** @type {number} */ t) => needs(song, t)));
 /** @param {any} song @param {boolean} [current] is it the song that plays @param {any} [of] the song it was made from @returns {any} the same object when none of its racks has a whole track */
 const expand = (song, current = false, of = song) => {
-  short = 0;  if (!any(of)) { if (current && last.size) last = new Map(); return song; }
+  short = 0; let idle = 0; if (!any(of)) { if (current && last.size) last = new Map(); return song; }
   const max = (M() && M().MAX_TRACKS) || 32, map = new Map(), took = new Set(), out = { ...song, tracks: song.tracks.slice(), micro: song.micro.slice(), tables: (song.tables || []).slice(), scenes: (song.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: Array.from({ length: song.tracks.length }, (_, i) => (s.pats || [])[i] ?? -1) })) };
   of.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (!needs(of, t)) return;
-    const k = /** @type {any} */ (kept(of, t)), f = front(of, t), s = sort(k.e), op = tr.patch.ops[k.at.op], home = /** @type {Record<string, number>} */ ({ [f]: t }), lent = /** @type {Record<string, number>} */ ({}); map.set(t, home);
-    const room = () => out.tracks.length < max || !++short, add = (/** @type {any} */ x) => { out.tracks.push(x); for (const q of out.scenes) q.pats.push(q.pats[t]); return out.tracks.length - 1; };
+    const k = /** @type {any} */ (kept(of, t)), f = front(of, t), s = sort(k.e), op = tr.patch.ops[k.at.op], home = /** @type {Record<string, any>} */ ({ [f]: t }), lent = /** @type {Record<string, any>} */ ({}); map.set(t, home);
+    const room = () => out.tracks.length + idle < max || !++short, add = (/** @type {any} */ x) => { out.tracks.push(x); for (const q of out.scenes) q.pats.push(q.pats[t]); return out.tracks.length - 1; };
     const dress = (/** @type {any} */ x, /** @type {any} */ node) => { const l = s.lent.get(node.mod); if (l) Object.assign(x, { lent: 1, dac: 'CLEAN', console: 0 }, l.pads ? { lentPads: l.pads } : {}, l.struck ? { struck: 1 } : {}); return x; };
     /** what is played beside the track: no strip of its own, and shut and let go with it */
     const beside = (/** @type {any} */ x) => { const y = { ...x, joins: t, inserts: [], sends: [0, 0, 0], level: 80, pan: 0, midiCh: 0, vid: 0, follow: 'OFF' }; for (const q of ['units', 'eq', 'place', 'vca', 'freeze', 'insert', 'midiOutCh', 'midiKnobs', 'kindWas', 'mixWas', 'width', 'lossSends', 'sendPre', 'playsInto']) delete y[q]; return y; };
@@ -198,6 +206,16 @@ const expand = (song, current = false, of = song) => {
       const l = s.lent.get(x.node.mod); if (x.front) { dress(own, x.node); own.patch = quiet(tr.patch, k.at.op); if (l && l.heard) lent[x.node.mod] = t; continue; }
       if (l && !l.heard) { home[x.id] = -1; continue; } if (!room()) { home[x.id] = -1; continue; }
       const i = add(dress(beside(inside(tr, x.id)), x.node)); home[x.id] = i; if (l) lent[x.node.mod] = i;
+    }
+    for (const n of eighties(of, t)) { // (four, or none: they are one instrument)
+      if (out.tracks.length + idle + FOUR > max) { ++short; home[idOf(n)] = -1; continue; }
+      if (!goes(k.g, n)) { idle += FOUR; home[idOf(n)] = -1; continue; } // (nothing is patched to it: it takes none yet, and they are kept for it)
+      const s85 = root.S88RackLabs.s85.state({ node: n }), one = s85.plays === 'SONG', at = out.tracks.length;
+      for (const x of root.S88Lab85.tracks(s85)) {
+        const y = beside(x), all = y.patterns, i = one ? 0 : tr.cur || 0; add({ ...y, lent: 1, struck: 1, cur: i, patterns: one ? all : tr.patterns.map((/** @type {any} */ _, /** @type {number} */ k) => all[k % all.length]) });
+        if (one) for (const q of out.scenes) q.pats[q.pats.length - 1] = q.pats[t] >= 0 ? 0 : -1;
+      }
+      home[idOf(n)] = lent[n.mod] = [at, at + 1, at + 2, at + 3];
     }
     // the rack itself, without them: on its own track, or beside the machine that has it
     const e = s.rest ? design(k.e, lent, +LOUD(f === RACK ? tr.patch : D().initPatch(), op).toPrecision(8)) : null, good = !!e && !e.error && !!e.wave, hears = Object.keys(lent).length ? { hears: 1 } : {};
@@ -223,9 +241,11 @@ const shrink = (got, song) => {
 };
 /** the engine's track that plays unit ID of track T ('rack': the rack's own modules), or -1 @param {number} t @param {string} id */
 const where = (t, id) => { const m = last.get(t); return m ? m[id] ?? -1 : t; };
+/** the engine's four tracks that play STELLATE 85 ID of track T, in the order of its parts; or none @param {number} t @param {string} id @returns {number[]} */
+const four = (t, id) => { const m = last.get(t), l = m && m[id]; return Array.isArray(l) ? l : []; };
 /** the keys F presses on track T are unit ID's @template X @param {number} t @param {string} id @param {() => X} f @returns {X} */
 const aim = (t, id, f) => { const had = aimed; aimed = { t, i: where(t, id) }; try { return f(); } finally { aimed = had; } };
 /** @type {{ t: number, i: number } | null} */ let aimed = null;
 
-root.S88RackTracks = { MOST, RACK, isTrack, has, idOf, kept, holder, front, list, rackOf, bare, change, alone, seen, back, inside, fresh, prune, keys, count, full, expand, shrink, where, aim, aimed: () => aimed };
+root.S88RackTracks = { MOST, RACK, isTrack, has, idOf, kept, holder, front, list, rackOf, bare, change, alone, seen, back, inside, fresh, prune, keys, count, full, expand, shrink, where, four, eighties, aim, aimed: () => aimed };
 })();

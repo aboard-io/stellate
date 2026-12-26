@@ -1,0 +1,20 @@
+/* The Drone Lab as a machine (ui/drone-machine.js), on its own page and in a rack (ui/kit/classics/dronelab.js) */
+.dm { display: flex; flex-direction: column; gap: 6px; }
+.dm-frame { position: relative; border: var(--b1); border-radius: var(--r); max-width: min(1500px, max(960px, calc((100vh - 130px) * 1.19))); width: 100%; margin: 0 auto; box-sizing: border-box; }
+.dm-plate { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dm-keys { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dm-key { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; outline: none; }
+.dm-key:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #111; }
+.dm-say { margin: 0; min-height: 18px; font: 400 14px/18px var(--sans); color: var(--ink); }
+/* in a rack: the plate is the panel, what the hand is on is told in the strip over it, and an effect is chosen from a list of the page's own */
+.cl-dronelab .dm { position: absolute; inset: 0; gap: 0; }
+.cl-dronelab .dm-frame { position: absolute; left: 0; top: 46px; width: 1320px; max-width: none; margin: 0; border: 0; border-top: 1.5px solid #111; border-radius: 0; box-sizing: content-box; }
+.cl-dronelab .dm-plate { touch-action: pan-x pan-y; }
+.cl-dronelab .dm-say { position: absolute; left: 560px; top: 0; width: 744px; height: 48px; display: flex; align-items: center; font-size: 15px; line-height: 18px; color: #111; overflow: hidden; }
+.cl-dronelab > .dm-still { position: absolute; left: 0; top: 47px; width: 1320px; height: 1108px; }
+.dm-top { position: absolute; z-index: 2; left: 190px; top: 2px; display: flex; gap: 8px; }
+.dm-top select { width: 174px; height: 42px; margin: 0; padding: 0 8px; border: 1.5px solid #111; border-radius: 6px; background: #fff; color: #111; font: 600 15px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
+.dm-add { position: absolute; width: 44px; height: 44px; margin: -22px; padding: 0; opacity: 0; border: 0; font-size: 16px; pointer-events: auto; cursor: pointer; }
+.dm-add:focus-visible { opacity: 1; width: 160px; }
+.dm-top select:focus-visible, .dm-add:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }
+.dm-region { position: absolute; pointer-events: none; }

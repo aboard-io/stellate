@@ -5,6 +5,7 @@
 //   of(graph, rack)         its instruments, each { name, whole, node, module, spec, page or west, keys: its own keyboard }
 //   html(face, o)           one in a case; own(face, o) the panel by itself. O is what the rack page gives: { jack, dial, reading, track, rack, title, lamps, sel, look }
 //   bind(el, faces, hand)   every panel under the hand: HAND is { track, turn(name, set, grip, held), done(), note(n, velocity), off(), say(text) }
+//   eyes(faces)             what their panels follow of the sound as it is heard, beside the lamps
 //   build(whole, lib)       the rack it ships as, built, and its face: for a picture of it
 (function (root) {
 'use strict';
@@ -27,6 +28,9 @@ const own = (face, o) => face.west
   : face.page
   ? `<section class="wh-sheet sb-sheet" data-rk-module="${esc(face.name)}" data-wh-page="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${face.whole.w}px;height:${face.whole.h}px">${SH().svg(face.page, SH().stateOf(face.page, LB().faceOf(face)), plain)}</section>`
   : CL().html(face, face.place ? { ...o, ...CD().shown, place: face.place, rack: '' } : { ...o, rack: face.node.program || o.rack });
+
+/** what a panel's hands start from, some of which is on no part of its picture */
+const from = face => (face.spec ? JSON.stringify(face.node.config ?? '') : face.west ? JSON.stringify(root.S88WestLab.faceOf(face)) : face.page ? JSON.stringify(SH().stateOf(face.page, LB().faceOf(face))) : '');
 
 // ---- the plate: the name, what it takes, and at its foot what it gives
 /** the jacks that go on it, in the order of os/core/rack-whole.js, and any other that has a cord in it: [jack, label] */
@@ -79,23 +83,31 @@ const html = (face, o) => {
 
 // ---- under the hand
 let live = null;
-let ends = [];
-function stop() { for (const end of ends.splice(0)) end(); if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; }
+let kept = new Map(); // (each drawing that has its hands: what ends them, and what of it moves)
+const still = () => { if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; };
+function stop() { for (const q of kept.values()) q.end(); kept.clear(); still(); }
+/** FACES in EL under the hand. A drawing that is still the one it was keeps the hands it has */
 function bind(el, faces, hand) {
-  stop(); CL().bind(el, faces.filter(q => q.spec), hand.track); const list = [];
+  const was = kept; kept = new Map(); CL().bind(el, faces.filter(q => q.spec), hand.track, hand);
+  const put = (box, take) => kept.set(box, was.get(box) || take());
   for (const q of faces) if (q.west) {
     const box = el.querySelector(`[data-wh-west="${root.CSS.escape(q.name)}"]`); if (!box) continue;
-    ends.push(WD().make({ state: root.S88WestLab.faceOf(q), track: hand.track, turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: hand.note, off: hand.off, say: hand.say }).face(box));
+    put(box, () => ({ end: WD().make({ state: root.S88WestLab.faceOf(q), track: hand.track, turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: hand.note, off: hand.off, say: hand.say }).face(box) }));
   }
   for (const q of faces) if (q.page) {
     const box = el.querySelector(`[data-wh-page="${root.CSS.escape(q.name)}"]`), svg = box && box.querySelector('.sb-svg'); if (!svg) continue;
-    const st = SH().stateOf(q.page, LB().faceOf(q)); let held = null;
-    ends.push(SH().bind(svg, q.page, st, { turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say }));
-    list.push({ svg, page: q.page, st, held: () => held });
+    put(box, () => {
+      const st = SH().stateOf(q.page, LB().faceOf(q)); let held = null;
+      const end = SH().bind(svg, q.page, st, { turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say });
+      return { end, moves: { svg, page: q.page, st, held: () => held } };
+    });
   }
-  if (!list.length) return;
+  for (const [box, q] of was) if (!kept.has(box)) q.end();
+  const list = [...kept.values()].flatMap(q => q.moves || []);
+  if (live && live.list.length === list.length && list.every((q, i) => q === live.list[i])) return;
+  still(); if (!list.length) return;
   // (what moves on a drawing: its scope and its needle are the track's own sound)
-  const own = () => (T().sounds(hand.track) ? { t: hand.track } : null), L = live = { frame: 0, level: T().level(own), wave: T().wave(own), needle: T().needle(), pace: T().pace(el) };
+  const own = () => (T().sounds(hand.track) ? { t: hand.track } : null), L = live = { list, frame: 0, level: T().level(own), wave: T().wave(own), needle: T().needle(), pace: T().pace(el) };
   const run = ts => {
     if (live !== L) return; if (!list[0].svg.isConnected) { stop(); return; }
     const secs = L.pace.due(ts); if (secs) { const on = T().sounds(hand.track), loud = T().loud(L.level.rms()), vu = T().still() ? L.needle.at(loud) : L.needle.to(loud, secs), wave = on ? L.wave.samples() : null; for (const q of list) SH().show(q.svg, q.page, q.st, { on, vu, wave, held: q.held(), step: -1 }); }
@@ -113,5 +125,7 @@ const build = (whole, o) => {
   if (!built.has(whole.id)) built.set(whole.id, (async () => { const b = await R().run(await o.read('spl/racks/' + whole.rack + '.spl'), { lib: o.lib }); if (!b.ok || !b.built.length) throw new Error(b.error || whole.title); const g = b.built[0].graph; return { graph: g, face: of(g, R().rackOf(g))[0], about: b.built[0].about || '' }; })());
   return built.get(whole.id);
 };
-root.S88WholeFace = { of, alone, own, html, bind, stop: () => { stop(); CL().letGo(); }, build, plugs };
+/** what a face of FACES shows of the sound itself: readings of its unit's outputs, for ui/kit/rack-lamps.js. SEEN is each as the newest note has it, null in silence */
+const eyes = faces => faces.flatMap(q => ((q.spec || {}).eyes || []).map((o, i) => { q.seen = q.seen || q.spec.eyes.map(() => null); return { id: q.name + '|eye ' + o, at: [{ node: W().headOf(q.node) + '.o_' + o, port: 0 }], hear: v => { q.seen[i] = v; } }; }));
+root.S88WholeFace = { eyes, of, alone, own, from, html, bind, stop: () => { stop(); CL().letGo(); }, build, plugs };
 })(typeof window !== 'undefined' ? window : globalThis);

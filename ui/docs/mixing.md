@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The editor **Mix** holds the whole mix, from left to right in the order of the sound.
+Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mixer** has a strip for each channel, and the **Console** in its menu holds the whole mix, from left to right in the order of the sound.
 
 ## Purpose
 
@@ -22,15 +22,17 @@ The sound of a track goes through these stages in this order:
 
 The whole song adds the groups and the shared effects. Then it goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
 
-The editor **Mix** follows that path from left to right: the tracks, the groups, the shared effects and the whole song. The effects of one track have [a tab of their own](effects-rack.md).
+The **Console** follows that path from left to right: the tracks, the groups, the shared effects and the whole song. The effects of one track have [a place of their own](effects-rack.md), the tab **Devices**.
 
-## The editor Mix
+## The mixer
 
-To open the mix, click **Mix** under **Whole song** in the list of places. It opens under the song.
+To open the mixer, click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top. Each track has a strip with its effects, its sends, its place, its level, **M** and **S**. The groups, the shared effects and the whole song stand at the right. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+
+For the desk, the groups and the last stage, click the three dots at the right of the mixer's head and choose **Console**. On a phone, **Console** is under the last strip.
 
 ![The mix, opened at the groups: 1 the level of a track, 2 its place, 3 its equaliser, gate and compressor, 4 mute and solo, 5 a track in the box Where it goes, 6 a group, 7 the button for a new group, 8 the strip of the group](img/mixing-final.png)
 
-It has these boxes, and it scrolls to the side:
+The console has these boxes, and it scrolls to the side:
 
 - **Console** holds the sound of a mixing desk for every channel.
 - A strip for each track holds its level, its place, **EQ**, **Gate**, **Comp**, **M** and **S**. A click on the name of the track opens its effects.
@@ -65,7 +67,7 @@ A console is a way of mixing that belongs to a kind of record: a concert hall, a
 
 To choose a console:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Click **No console** in the box **Console**.
    A list opens, with the place and the years of each.
 3. Choose one while the song plays.
@@ -75,7 +77,7 @@ Choose **No console** in the same list to take it away.
 
 ## Using the equaliser
 
-The equaliser of a track is the first box of the tab **Effects**. Its curve shows how much each frequency is raised or lowered. The knobs beside it move the curve.
+The equaliser of a track is the first box of the tab **Devices**. Its curve shows how much each frequency is raised or lowered. The knobs beside it move the curve.
 
 Table: Bands of the equaliser
 
@@ -91,7 +93,7 @@ Table: Bands of the equaliser
 To make room for the bass in another track:
 
 1. Click the name of the other track.
-2. Open the tab **Effects**.
+2. Open the tab **Devices**.
 3. Turn **Low cut** up, to about 100 Hz.
    The curve falls at its left end.
 4. Turn **Middle** down.
@@ -108,13 +110,13 @@ The song has three shared effects that every track can use. A send is a copy of 
 
 To put two tracks in one room:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Click the arrow in the box of the third shared effect, near the right end.
    A list of the effects opens.
 3. Choose **Hall**.
 4. Click the name of the first track.
-5. Open the tab **Sound**.
-6. Turn up **Hall** in the box **Level**.
+5. Open the tab **Devices**.
+6. Turn up the knob for the **Hall** in the box **Channel**, after the last effect.
 7. Do the same for the second track.
    Both tracks sound in the same room.
 
@@ -128,7 +130,7 @@ A group, which other programs call a bus, adds several tracks together. It gives
 
 To group two tracks:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Drag the name of the first track, in the box **Where it goes**, onto **New group**.
    A strip for the group appears after the box, and a line joins the track to it.
 3. Drag the name of the second track onto the name of the group.
@@ -149,7 +151,7 @@ A piano has one set of strings, one soundboard and one pedal, whichever hand pla
 
 To play the left hand on the piano of the right hand:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Click the name of the left hand's track in the box **Where it goes**.
 3. Choose the instrument of the other track, under **It plays**.
    An arrow joins the two names.
@@ -175,7 +177,7 @@ A side chain is a second input of a compressor. The compressor then turns its ow
 To make the drums push a pad down:
 
 1. Click the name of the pad track.
-2. Open the tab **Effects**.
+2. Open the tab **Devices**.
 3. Click **Add effect**.
 4. Choose **Compressor** in the list, under **Level**.
    Its box appears, and a box before it shows the chain with the menu **Ducked by**.
@@ -186,7 +188,7 @@ To make the drums push a pad down:
 7. Raise **Ratio** and lower **Threshold**.
    The pad drops each time the drums play.
 
-The box **Where it goes** of **Mix** shows the link as a dotted line from the drums to the pad.
+The box **Where it goes** of the **Console** shows the link as a dotted line from the drums to the pad.
 
 ## Finishing on the master
 
@@ -203,7 +205,7 @@ The box **Whole song** holds the last stage. **Master** in it sets the desk, the
 
 To make a song louder:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Click **More** in the box **Whole song**, at the right end.
 3. Play the loudest part of the song.
 4. Turn **Trim** up by 1 dB at a time.

@@ -21,18 +21,25 @@ function mount(id, container, host) {
 const LK = root.S88LabKit;
 /** kind: 'hot' is the one main thing to do */
 const button = (label, onclick, kind='') => LK.button(label,onclick,{main:kind==='hot'});
-const range = (name,min,max,value,change,step=1) => {
-  const out = h('output',{},value);
-  return h('label',{class:'ws-field'},h('span',{},name),out,h('input',{type:'range','aria-label':name,min,max,value,step,oninput:e=>{
-    out.textContent=e.target.value; change(+e.target.value);
-  }}));
-};
-const pick = (name,items,value,change) => h('label',{class:'ws-pick'},name,
+const range = (name,min,max,value,change,step=1,format=v=>String(+v.toFixed(3))) => root.S88Controls.control({
+  label:name,min,max,value,step,mid:min<0?0:undefined,format,set:change });
+const pick = (name,items,value,change) => h('label',{class:'ws-pick'},h('b',{},name),
   h('select',{class:'p-field','aria-label':name,onchange:e=>change(e.target.value)},
     items.map(([id,label])=>h('option',{value:id,selected:id===value},label))));
 const canvas = (width=384,height=216) => Object.assign(document.createElement('canvas'),{width,height});
 const row = LK.bar;
-const panel = (name,...kids) => h('div',{class:'raw-card'},h('h3',{class:'lab-h'},name),...kids);
+/** a card with a name. Its ranges and picks that follow one another are lines of the grid (docs/GRID.md, "In a room") */
+const panel = (name,...kids) => {
+  const card = h('div',{class:'raw-card'},h('h3',{class:'lab-h'},name));
+  let lines;
+  for (const k of kids) {
+    if (!k.matches('.rg, .ws-pick')) { lines=null; card.append(k); continue; }
+    if (!lines) { lines=h('div',{class:'rg-lines fill'}); card.append(h('div',{class:'pl'},lines)); }
+    const list=k.querySelector('select'); if (list) list.className='pl-pick';
+    lines.append(k);
+  }
+  return card;
+};
 // The takes the benches share are ui/os/core/lab-takes.js: local to this tab.
 root.S88Workshop = { keepTake: root.S88LabTakes.keep, builders, mount, stop, h, button, range, pick, canvas, row, panel };
 })(window);

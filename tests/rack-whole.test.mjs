@@ -242,7 +242,8 @@ test('a drawing with steps on it ships with the pattern those steps are, so a st
 });
 
 test('a song from before they had jacks has them once it is read, and sounds as it did', async () => {
-  const raw = JSON.parse(readFileSync(new URL('../ui/songs/six-in-a-room.json', import.meta.url), 'utf8')), ins = e => e.graph.nodes.filter(n => n.type === 'MODEL IN' && (n.port === 'pitch' || n.port === 'gate')).length; assert(raw.micro.filter(e => W.list(e.graph).length).every(e => !ins(e)), 'the file has none');
+  const raw = JSON.parse(readFileSync(new URL('../ui/songs/six-in-a-room.json', import.meta.url), 'utf8')), jack = n => n.type === 'MODEL IN' && (n.port === 'pitch' || n.port === 'gate'), ins = e => e.graph.nodes.filter(jack).length;
+  for (const e of raw.micro) for (const x of W.list(e.graph)) if (!x.whole.own) e.graph.nodes = e.graph.nodes.filter(n => !jack(n)); // (as such a song was: the shipped one has them now)
   Doc.load(clone(raw)); const s = clone(M.song); for (const e of s.micro) for (const x of W.list(e.graph)) if (!x.whole.own) { assert.equal(ins(e), 2, e.name); const outs = e.graph.wires.filter(w => w.to === 'out'); assert(outs.length && outs.every(w => w.normal === 1), e.name); }
   Doc.load(clone(s)); assert.equal(JSON.stringify(M.song.micro), JSON.stringify(s.micro), 'read again it is the same'); assert.equal(window.S88Schema.validate(s).length, 0);
   const t = raw.tracks.findIndex(q => /WALNUT/.test(JSON.stringify(q.patch))); const take = async song => { const e = await engine(Hosts.expand(song)); e.call('noteOn', t, 48, 100); return e.stereo(.5); }; assert(t >= 0 && same(await take(raw), await take(s)));

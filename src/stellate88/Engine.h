@@ -1010,6 +1010,7 @@ private:
         explicit Near(Engine& of) : e(of) {}
         const float* sound(int track, int pad, int side) const override;
         void strike(int track, int pad, int at, bool down) override;
+        void held(int track, uint64_t* keys) const override;
     } near { *this };
     bool anyLent = false, anyStruck = false; // (of the song: with none, nothing here is done)
     bool lends(int t) const { return anyLent && (cur->song.tracks[size_t(t)].lent || cur->song.tracks[size_t(t)].joins >= 0); }

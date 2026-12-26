@@ -22,12 +22,12 @@ const CAN = window.S88L10n.table(() => ([
 ]));
 
 window.S88DawMoves = g => {
-const { nice, color, edit } = g, C = window.S88C, sayDst = d => (CAN.find(c => c[1] === d) || [])[0] || nice(String(d));
+const { nice, color, edit } = g, C = window.S88C, sayDst = d => { const v = /^VID (\d+) (.+)$/.exec(String(d)); return v ? msg('moves-video', { index: v[1], setting: nice(v[2]).toLowerCase() }) : (CAN.find(c => c[1] === d) || [])[0] || nice(String(d)); };
 /** a sound's lanes: {kind: 'line', l} or {kind: 'wave', i, on: what it moves}. A wave that moves nothing is not one */
-let laneCacheTick = -1; const laneCache = new Map();
+let laneSong = null; const laneCache = new Map(); // (kept while the song is the same one: every change makes another)
 function lanes(t) {
-  if (g.tick != null && laneCacheTick !== g.tick) {
-    laneCacheTick = g.tick;
+  if (laneSong !== S()) {
+    laneSong = S();
     laneCache.clear();
   }
   if (laneCache.has(t)) return laneCache.get(t);
@@ -89,7 +89,15 @@ const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'ari
 /** what moves a setting, in the words of the Sound tab (ui/daw-moving.js) */
 const source = x => window.S88Moving.source(x);
 /** a wave's first controls: its shape, its time, how fast and how far */
-function hands(t, i) { const D = ['tracks', t, 'patch', 'lfo', i], l = S().tracks[t].patch.lfo[i], c = color(t); return [h('div', { class: 'mvpick' }, pick(msg('moves-shape'), M.LFO_SHAPES, l.shape, v => edit([O.set(D.concat('shape'), v)], 'SHAPE'), D.concat('shape').join('.')), pick(msg('moves-in-time'), M.LFO_DIVS, l.div || 0, v => edit([O.set(D.concat('div'), v)], 'IN TIME'), D.concat('div').join('.'))), h('div', { class: 'kn' }, !l.div && g.K(msg('moves-speed'), D.concat('rate'), { min: Math.min(0, l.rate), max: 127, color: c, size: 'small' }), g.K(msg('moves-amount'), D.concat('depth'), { color: c, size: 'small' }))]; }
+function hands(t, i) {
+  const D = ['tracks', t, 'patch', 'lfo', i], now = () => S().tracks[t].patch.lfo[i] || {}, l = now(), c = color(t);
+  const box = h('div', { class: 'rg-lines mvlines' }), parts = () => ({ ...(!l.div && { rate: g.K(msg('moves-speed'), D.concat('rate'), { min: Math.min(0, l.rate), max: 127, color: c }) }), depth: g.K(msg('moves-amount'), D.concat('depth'), { color: c }) });
+  const lay = open => { const made = parts(), wave = window.S88Controls.waved(made, { label: msg('control-wave'), color: c, open, flip: () => lay(!open) }, p => window.S88D.lfoArt(now().shape, now())(p)); box.replaceChildren(wave, ...(open ? Object.values(made) : [])); };
+  lay(false);
+  const line = (name, el) => h('label', { class: 'fld' }, el, h('b', null, name)), put = (k, name) => v => edit([O.set(D.concat(k), v)], name), at = k => D.concat(k).join('.');
+  return [box, h('div', { class: 'rg-lines mvlines mvpick' }, line(msg('moves-shape'), pick(msg('moves-shape'), M.LFO_SHAPES, l.shape, put('shape', 'SHAPE'), at('shape'))),
+    line(msg('moves-in-time'), pick(msg('moves-in-time'), M.LFO_DIVS, l.div || 0, put('div', 'IN TIME'), at('div'))))];
+}
 /** a line drawn as one of the ready shapes, from the song's first bar to its last */
 const shapes = (el, l) => menu(el, [{ head: msg('moves-all-through-the-song') }, ...[['RISE', msg('moves-rises')], ['FALL', msg('moves-falls')], ['SWELL', msg('moves-up-and-back')], ['DROP', msg('moves-builds-then-drops')], ['WAVE', msg('moves-two-waves')]].map(([kind, label]) => ({ label, go: () => g.act('auto.preset', { id: l.id, kind }) }))], { label: msg('moves-shape') });
 /** a wave as a row of the DAW page */
@@ -105,7 +113,7 @@ function finer(t, i) {
     v => edit([O.set(P.concat('mod', k, f), v)], label.toUpperCase()), P.concat('mod', k, f).join('.')), h('b', null, label));
   const toggle = (label, k) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!p.lfo[i][k]), 'aria-label': label,
     'data-k': D.concat(k).join('.'), onclick: e => { const on = !S().tracks[t].patch.lfo[i][k]; e.currentTarget.setAttribute('aria-checked', String(on)); edit([O.set(D.concat(k), on ? 1 : 0)], label.toUpperCase()); } }, h('i')), h('b', null, label));
-  return h('div', { class: 'mvpop' }, h('div', { class: 'kn' }, knob(msg('moves-starts-at'), 'phase'), knob(msg('moves-comes-in'), 'delay'), knob(msg('moves-smooth'), 'glide'), toggle(msg('moves-with-each-note'), 'retrig'), toggle(msg('moves-only-up'), 'uni'),
+  return h('div', { class: 'mvpop' }, h('div', { class: 'rg-lines mvlines' }, knob(msg('moves-starts-at'), 'phase'), knob(msg('moves-comes-in'), 'delay'), knob(msg('moves-smooth'), 'glide'), toggle(msg('moves-with-each-note'), 'retrig'), toggle(msg('moves-only-up'), 'uni'),
     M.LFO_SHAPES[p.lfo[i].shape] === 'CUBE' && inCube(D, p.lfo[i], knob), routes.map(q => [strength(q), from(q.r, q.k, 'src', msg('moves-moved-by')), from(q.r, q.k, 'via', msg('moves-held-by'))])));
 }
 /** a wave read from a cube: which cube, and where in it */
@@ -136,7 +144,7 @@ function others(t) {
 }
 const options = (t, q) => { return [finer(t, q.i), '-', { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };
 function addWave(el, t) { const p = S().tracks[t].patch, lfo = p.lfo || [], mod = p.mod || []; let i = [0, 1, 2, 3].find(k => !mod.some(r => r.src === SRC[k])); const cube = (p.ops || []).some(o => o.type === 'TABLE');
-  menu(el, [{ head: msg('moves-a-wave-that-moves') }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => C.exec('mod.wire', { src: SRC[i], dst, amt, lfo: lfo[i] ? {} : Sch.def ? Sch.def(Sch.patch.fields.lfo.item) : { rate: 50, retrig: 1, depth: 100 } }, { label: 'ADD WAVE', at: { track: t, pad: null } }) }))], { label: msg('moves-add-a-wave') }); }
+  menu(el, [{ head: msg('moves-a-wave-that-moves') }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => C.exec('mod.wire', { src: SRC[i], dst, amt, lfo: lfo[i] ? {} : Sch.def ? Sch.def(Sch.patch.fields.lfo.item) : { rate: 50, retrig: 1, depth: 100 } }, { label: 'ADD WAVE', at: { track: t, pad: null } }) !== false && g.X.opened(t) }))], { label: msg('moves-add-a-wave') }); }
 const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().tracks[t].patch.mod || []).forEach((r, k) => { if (r.src === SRC[i]) C.exec('mod.remove', { k }, { label: 'REMOVE WAVE', merge, at: { track: t, pad: null } }); }); };
 
 // ======================================================================= the lanes, grown

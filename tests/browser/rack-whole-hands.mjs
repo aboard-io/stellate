@@ -22,7 +22,8 @@ try {
   const at = await mid(p, '[data-sb-midi="60"]'); await p.mouse.move(...at); await p.mouse.down(); await p.waitForTimeout(80); assert.equal(await key(p), 60);
   await p.evaluate(() => { document.querySelector('.wh-sheet .sb-svg').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 99 })); }); assert.equal(await key(p), 60, 'another finger lifted is not this one');
   await p.evaluate(() => { document.querySelector('.wh-sheet .sb-svg').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 })); }); assert.equal(await key(p), 0, 'a touch the page took away'); await p.mouse.up();
-  await p.mouse.down(); await p.waitForTimeout(80); assert.equal(await key(p), 60); await add(p, 'CABINET 901 LFO'); await p.waitForTimeout(300); assert.equal(await key(p), 0, 'drawn again under the finger'); await p.mouse.up();
+  await p.mouse.down(); await p.waitForTimeout(80); assert.equal(await key(p), 60); await add(p, 'CABINET 901 LFO'); await p.waitForTimeout(300); assert.equal(await key(p), 60, 'a module put beside it takes nothing from under the finger');
+  await p.evaluate(() => { const RS = window.S88RackStudio; RS.act('cables'); RS.act('cables'); }); await p.waitForTimeout(100); assert.equal(await key(p), 0, 'the whole page drawn again under the finger'); await p.mouse.up();
 
   // ---- a drag across the bars, slow and with a stop in it, is one step back; so is a tempo
   await p.enter('rack:sb-additive'); await p.waitForSelector('.wh-sheet'); await add(p, 'CABINET 901 LFO'); await p.waitForSelector('.wh-unit'); const k5 = (await names(p))[0], before = await model(p, k5);

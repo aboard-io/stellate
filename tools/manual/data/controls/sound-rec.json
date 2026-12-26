@@ -58,7 +58,7 @@
    "about": "Lists the recordings of the Library that are nearest to this one."
   },
   {
-   "part": "Closer",
+   "part": "Rooms",
    "name": "Model a recording",
    "range": "Button",
    "about": "Opens the room that makes an instrument from a recording."

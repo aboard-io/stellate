@@ -136,7 +136,7 @@ function mount(el, host) {
   const place = source({ ns: 'copier',
     now: () => { const q = now(); return q ? { t: q.t, bar: q.bar, name: q.track } : { t: first, bar: 1 }; },
     pick: a => put(a) });
-  const flaps = h('div', { class: 'tc-flap', id: 'tc-flap' }, machines, ...Object.values(sliders));
+  const flaps = h('div', { class: 'rg-lines one fill tc-flap', id: 'tc-flap' }, ...Object.values(sliders));
   const more = button('more', [h('span', null, msg('copier-more')), P.icon('down', 14)], () => {
     more.setAttribute('aria-expanded', String(flaps.classList.toggle('open')));
     whole.classList.toggle('opened', flaps.classList.contains('open'));
@@ -169,7 +169,7 @@ function mount(el, host) {
     h('div', { class: 'tc-bed' }, glass));
   const whole = h('section', { class: 'pl tc', 'aria-label': msg('copier-title') }, P.defs(),
     h('div', { class: 'tc-top' }, place, play, keep), machine,
-    h('div', { class: 'tc-panel' }, display, h('div', { class: 'tc-keys' }, sizes, copy), h('div', { class: 'tc-row' }, lamp, more), flaps),
+    h('div', { class: 'tc-panel' }, display, h('div', { class: 'tc-keys' }, sizes, copy), h('div', { class: 'tc-row' }, lamp, more, machines), flaps),
     h('div', { class: 'tc-out' }, tray, bin), account, speech);
   el.replaceChildren(whole);
 

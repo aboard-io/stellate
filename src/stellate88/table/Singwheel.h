@@ -58,7 +58,7 @@ class Singwheel : public Thing {
             // a string of so many partials, rubbed a ninth of the way along. What pulls on the box is the slope at its end
             const float where = k ? 0.115f : 0.108f;
             for (int j = 1; j <= MODES; ++j) {
-                const double f = hz * j * std::sqrt(1 + 0.00006 * j * j);
+                const double f = hz * float(j) * std::sqrt(1 + 0.00006 * j * j);
                 put(n, f, (0.9 + 0.0011 * f + 0.0000004 * f * f) / longer, 1.4142f * s88m::sin(3.14159265f * float(j) * where), (j & 1 ? 1.f : -1.f) / std::max(1.f, float(std::sqrt(f / 260))));
                 ++n;
             }

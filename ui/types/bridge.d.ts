@@ -26,7 +26,7 @@ interface EngineStatus {
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
   speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; playBefore?: number[]; cur: number[]; queued: number[];
   tablePos?: (number[] | null)[]; eq?: (number[] | null)[]; playPos?: any[]; drvRow?: any[]; chipTick?: any[]; scenePending: number; chordProg?: number; chordIndex?: number; stutter?: number;
-  resample?: number; tape?: number[]; tapeSecs?: number; params?: number[]; songVersion: number; samplesVersion: number;
+  resample?: number; tape?: number[]; tapeSecs?: number; params?: number[]; songVersion: number; samplesVersion: number; restored?: number;
   cube?: Partial<CubeJob>; audioRec?: AudioRec; slots?: number; slotsMax?: number; stolen?: number[];
   /** the TRANSITION (REMIX in the code): startIn, sixteenths until it starts (armed); left, until it ends */
   remix?: { state: 'IDLE' | 'ARMED' | 'RUNNING' | 'ENDING'; mode: string | null; target: number; progress: number; transition?: boolean; preview?: boolean; startIn?: number; left?: number };
@@ -90,6 +90,10 @@ interface S88Model {
   playedKey?(t:number, key:number, velocity:number, zones?:boolean): void;
   playFrozen?(song:Song): Song;
   songForEngine(source?: Song): string;
+  /** the song to save: without what is only looked at or tried (ui/os/doc/store.js) */
+  ownSong?(): Song;
+  /** is something heard that is not the song's own? */
+  heardOnly?(): boolean;
   previewing?: (owner?: string) => boolean;
   stopPreview?: () => void;
   previewPattern?: (song: Song) => Song;
@@ -111,6 +115,8 @@ interface S88Model {
 
   // set by the screen (the bridge calls them when it has them)
   onEngineSong?: (song: any, why?: string) => void;
+  /** the host has opened another song */
+  onHostSong?: (song: any) => void;
   /** which document the engine is asked about, and which look at it (S88Doc.standing) */
   standing?: () => { song: number; look: number };
   /** the notes that the engine has and the song has not yet, waited for */
@@ -254,7 +260,7 @@ interface S88Model {
   /** Engine taps (docs/PLUGIN-STANDARD.md): watch a track/slot, group/slot, fx send, or master. */
   watch(
     place: { t: number; slot?: number } | { group: number; slot?: number } | { fx: number } | { master: true },
-    kind: 'gain' | 'level' | 'spectrum' | 'hits' | 'pitch' | 'drone' | 'voices' | 'wave',
+    kind: 'gain' | 'level' | 'spectrum' | 'hits' | 'pitch' | 'drone' | 'voices' | 'wave' | 'rack' | 'units',
     fn: (data: any) => void,
     opts?: { hz?: number },
   ): () => void;

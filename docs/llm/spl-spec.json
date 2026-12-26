@@ -1204,14 +1204,18 @@
         "acid",
         "chords",
         "classic",
+        "drone_lab",
+        "eighty_five",
         "fieldcase",
+        "fourth_hand",
         "keys_play",
         "orrery",
         "orrery_moved",
         "orrery_movers",
         "quintet",
         "silverfish",
-        "walnut"
+        "walnut",
+        "wave_cube"
       ]
     },
     "modular/east": {

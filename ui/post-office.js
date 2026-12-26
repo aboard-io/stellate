@@ -127,11 +127,10 @@ function mount(el) {
     label: d.name, off: id === 'LOST' ? !view?.lost : id !== 'SNAIL' && !view?.letters.length, // (there must be something to do it to)
     go() { said.want(id); run('post.do', { id }); mistake.focus(); } })), { label: msg('post-office-make') }), { 'aria-haspopup': 'menu', title: msg('post-office-make-help') });
   const sliders = KNOBS.map(({ id, k, name, about }) => {
-    const words = h('span', { 'aria-hidden': 'true' });
-    const e = P.slider({ id, label: name, about, min: 0, max: 100, format: v => root.S88Units.percent(Math.round(v)),
+    const e = P.range({ id, label: name, about, min: 0, max: 100, format: v => root.S88Units.percent(Math.round(v)),
       set: (v, drag) => { const q = at(); if (q) run(k < 0 ? 'insert.mix' : 'insert.param', { ...q, ...(k < 0 ? {} : { k }), value: Math.round(v) }, 'post.' + id + '.' + drag); } });
-    aria(e, 'description', about); e.append(words);
-    e.show = v => { e.sees(v); words.textContent = msg('post-office-amount', { name, value: root.S88Units.percent(Math.round(v)) }); };
+    aria(e, 'description', about);
+    e.show = v => e.sees(v);
     e.now = x => (k < 0 ? x.mix : x.p[k]) ?? 0;
     return e;
   });
@@ -139,17 +138,19 @@ function mount(el) {
     label: label(), go() { const q = at(); if (q) run('preset.load', { for: 'insert', name, ...q }); start.focus(); } })),
   { label: msg('post-office-start') }), { 'aria-haspopup': 'menu', title: msg('post-office-start-help') });
   const may = Object.values(MISTAKES).map((d, i) => {
-    const k = SWITCHES + i, b = button('may' + i, d.may, () => { const q = at(); if (q) run('insert.param', { ...q, k, value: insert().p[k] === 0 ? 1 : 0 }); });
-    b.show = x => aria(b, 'pressed', x.p[k] !== 0); return b;
+    const k = SWITCHES + i, b = h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': 'may' + i, 'aria-label': d.may,
+      onclick() { const q = at(); if (q) run('insert.param', { ...q, k, value: insert().p[k] === 0 ? 1 : 0 }); } }, h('i'));
+    const e = h('div', { class: 'fld' }, b, h('b', null, d.may));
+    e.show = x => aria(b, 'checked', x.p[k] !== 0); return e;
   });
   // The bell, a mistake, and the two sliders that change it most stay out. The rest is behind one button; on a desk the
   // track and the round are out as well
   const more = button('more', [msg('post-office-more'), icon('down', 14)], () => { fold.hidden = !fold.hidden; aria(more, 'expanded', !fold.hidden); }, { 'aria-expanded': 'false', 'aria-controls': 'po-more' });
-  const first = h('div', null, bell, mistake), wide = root.matchMedia('(min-width: 700px)'), lists = h('div', null, start, door);
-  const fold = h('div', { class: 'po-more', id: 'po-more', hidden: true }, lists, h('div', null, sliders.filter(e => !FIRST.includes(e.dataset.k))),
-    h('div', { class: 'po-may', role: 'group', 'aria-labelledby': 'po-may' }, h('span', { id: 'po-may' }, msg('post-office-may')), may));
-  const bar = h('div', { class: 'rbar', role: 'group', 'aria-label': msg('post-office-controls') }, first, h('div', { class: 'po-two' }, sliders.filter(e => FIRST.includes(e.dataset.k))), fold);
-  const place = () => { if (wide.matches) first.append(track, round, more); else { first.append(more); lists.prepend(track, round); } };
+  const wide = root.matchMedia('(min-width: 700px)'), out = sliders.filter(e => FIRST.includes(e.dataset.k));
+  const fold = h('div', { class: 'rg-lines', id: 'po-more', hidden: true }, start, door, sliders.filter(e => !out.includes(e)),
+    h('div', { class: 'rg-lines', role: 'group', 'aria-labelledby': 'po-may' }, h('h4', { id: 'po-may' }, msg('post-office-may')), may));
+  const bar = h('div', { class: 'rbar rg-lines', role: 'group', 'aria-label': msg('post-office-controls') }, bell, mistake, out, more, fold);
+  const place = () => { if (wide.matches) mistake.after(track, round); else fold.prepend(track, round); };
   place(); wide.addEventListener('change', place);
 
   // ------------------------------------------------------------------ what the picture shows, for keys and for a reader

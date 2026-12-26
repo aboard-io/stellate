@@ -16,9 +16,9 @@ try {
     await p.evaluate(() => { const U = window.S88Daw.ui; U.tab = 'none'; U.shut = true; });
     if (await p.evaluate(k => window.S88C.can('go.' + k, {}), key) === false) { assert.equal(key, 'table'); continue; }
     await x('go.' + key);
-    const at = await p.evaluate(() => [window.S88Daw.ui.tab, document.querySelector('[data-k=find]')?.getAttribute('aria-pressed')]);
+    const at = await p.evaluate(() => [window.S88Daw.ui.tab]);
     if (tabs[key]) assert.equal(at[0], tabs[key], key); else if (key !== 'arrange') {
-      await p.waitForFunction(() => document.querySelector('[data-k=find]').getAttribute('aria-pressed') === 'true');
+      await p.waitForFunction(() => document.querySelector('[data-k=side]').getAttribute('aria-pressed') === 'true');
       const shelf = await p.evaluate(() => document.querySelector('.way')?.textContent || ''); assert.match(shelf, key === 'studios' ? /Studios/ : /Songs/, key);
     }
   }
@@ -26,11 +26,29 @@ try {
   await x('room.open', { name: 'dj-decks' }); await p.waitForFunction(() => /decks/.test(document.querySelector('.room')?.textContent + location.hash) && document.body.classList.contains('roomed'));
   await x('go.arrange'); await p.waitForFunction(() => !document.body.classList.contains('roomed'));
   await p.evaluate(() => { window.S88Daw.ui.tab = 'notes'; window.S88Daw.ui.shut = false; window.S88Daw.paint(); });
-  const f = (await x('go.places', { text: 'pad filter' })).items[0]; assert.equal(f.id, 't3.filter'); await x('go.to', { address: f.address }); for (let i = 0; i < 60 && (await x('go.where')).at !== 't3.filter'; i++) await rest(100); await rest(600); assert.equal((await x('go.where')).at, 't3.filter');
-  await x('go.to', { address: '#t2.p3' }); await rest(1800); let w = await x('go.where'); assert.deepEqual([w.at, w.open, w.view], ['t2.p3', true, 'song']); await x('go.back'); await rest(600); assert.equal((await x('go.where')).open, false);
-  const s = (await x('library.find', { text: 'acid', shelf: 'studios' })).items.find(i => i.id === 'studio:acid'); await x('go.to', { address: s.address }); await p.frameLocator('.room iframe').getByText('Bass filter').waitFor({ timeout: 30000 }); await p.evaluate(() => { window.S88C.ran.length = 0; }); await p.getByRole('button', { name: 'Close', exact: true }).click(); await rest(600); assert.equal((await x('go.where')).open, false); assert(await p.evaluate(() => window.S88C.ran.some(q => q.id === 'go.back')), 'its button runs the command');
-  await x('go.map'); await rest(900); await x('go.all'); await rest(900); w = await x('go.where'); assert.equal(w.view, 'map'); await x('go.zoom', { by: 2 }); await rest(500); assert((await x('go.where')).zoom > w.zoom * 1.5); await x('go.song'); await rest(500); assert.equal((await x('go.where')).view, 'song'); assert.equal(await song(), was);
-  // a press in the library is the same command
-  await p.keyboard.press('/'); const lib = p.getByRole('complementary', { name: 'Library' }); await lib.getByRole('searchbox').fill('marimba'); await rest(400); await p.evaluate(() => { window.S88C.ran.length = 0; }); await lib.locator('[data-id="' + one.id + '"]').click(); await rest(600); assert(await p.evaluate(id => window.S88C.ran.some(q => q.id === 'library.hear' && q.args.id === id), one.id));
+  const arrive = async (address, at) => {
+    await x('go.to', { address });
+    for (let i = 0; i < 60 && (await x('go.where')).at !== at; i++) await rest(100);
+    assert.equal((await x('go.where')).at, at, address);
+  };
+  const f = (await x('go.places', { text: 'pad sound' })).items[0];
+  assert.equal(f.id, 't3.sound');
+  await arrive(f.address, 't3.sound');
+  // (an address kept from before, of a box or of a clip, leads to what it is in)
+  await arrive('#t2.notes', 't2.notes');
+  await arrive('#t3.filter', 't3.sound');
+  await arrive('#t2.p3', 't2.notes');
+  let w = await x('go.where');
+  assert.deepEqual([w.open, w.view], [false, 'classic']);
+  const s = (await x('library.find', { text: 'acid', shelf: 'studios' })).items.find(i => i.id === 'studio:acid'); await x('go.to', { address: s.address }); await p.frameLocator('.room iframe').getByText('Bass filter').waitFor({ timeout: 30000 }); const logged = () => p.evaluate(() => JSON.stringify(window.S88Surface.app.log)), before = await logged(); await p.getByRole('button', { name: 'Close Acid', exact: true }).click(); await rest(600); assert.equal((await x('go.where')).open, false); assert.match(JSON.stringify(JSON.parse(await logged()).slice(JSON.parse(before).length)), /place\.close/, 'its button runs the command');
+  await x('go.map'); await rest(900); await x('go.all'); await rest(900); w = await x('go.where'); assert.equal(w.view, 'map'); await x('go.zoom', { by: 2 }); await rest(500); assert((await x('go.where')).zoom > w.zoom * 1.5); await x('go.song'); await rest(500); assert.equal((await x('go.where')).view, 'classic'); assert.equal(await song(), was);
+  // a press in the library plays the same sound, with the settings that its preview has, and leaves the song alone
+  await p.keyboard.press('/');
+  const lib = p.getByRole('complementary', { name: 'Library' });
+  await lib.getByRole('searchbox').fill('marimba');
+  await lib.locator('[data-id="lib/sounds/' + one.id + '"], [data-id="' + one.id + '"]').first().click();
+  await p.waitForFunction(id => window.S88App.shelves.on === id && window.S88Audition.page.peak() > 0.003, one.id, { timeout: 20000 });
+  await x('library.hush');
+  assert.equal(await song(), was);
   assert.deepEqual(errors, []); console.log('ways: ok');
 } finally { if (errors.length) console.log(errors); await b.close(); }

@@ -44,6 +44,10 @@ public:
     void prepare(double sr);                  // another sample rate, while the audio thread is not here
     void process(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
+    bool asleep() const;                      // nobody at the crank, and what rang has died away
+    struct Hit { int at = 0, lane = 0; float how = 0; };
+    static constexpr int HITS = 16;
+    int hits(Hit* out) const;                 // what the wheels plucked and the hammer struck in the last process(), in its order
     void reset();
     struct State;
 private:

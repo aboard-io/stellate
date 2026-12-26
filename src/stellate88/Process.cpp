@@ -979,6 +979,10 @@ void Engine::Near::strike(int track, int pad, int at, bool down) {
     if (track < 0 || track >= e.cur->song.nTracks || e.numLive + (down ? 2 : 1) > maxLive) return;
     e.pushLive(e.sampleClock + uint64_t(at), down ? ev::ON : ev::OFF, track, pad, down ? 100 : 64, NOTE_POSTED);
 }
+void Engine::Near::held(int track, uint64_t* keys) const {
+    if (track < 0 || track >= e.cur->song.nTracks) return;
+    for (int i = 0; i < numVoices; ++i) { const Voice& v = e.voices[size_t(track * numVoices + i)]; if (v.on && v.held && v.note >= 0 && v.note < 128) keys[v.note >> 6] |= 1ull << (v.note & 63); }
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
@@ -1177,7 +1181,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const TrackRt& rt = trk[size_t(t)];
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
-        const int og = S.outOf(tr);
         aMuted[t] = quiet(t);
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS && !lends(t)) {
@@ -1372,6 +1375,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (tWatch && t == rackLook.list().track && tapBank.frameDue(chanPl, TAP_RACK, n)) {
                 float said[RackLook::HEAD + RackLook::EACH * RackLook::MOST];
                 tapBank.pushFrame(chanPl, TAP_RACK, said, rackLook.frame(said));
+            }
+            const bool units = tWatch && tapBank.placeNeeds(chanPl, TAP_UNITS);
+            graph::TrackNets& nets = trk[size_t(t)].nets;
+            nets.watched(tr.nets, t, units);
+            if (units && tapBank.frameDue(chanPl, TAP_UNITS, n)) {
+                float said[1000]; // (a frame is no longer than a tap's ring: Taps.h, RING_CAP)
+                tapBank.pushFrame(chanPl, TAP_UNITS, said, nets.says(tr.nets, t, said, 1000));
             }
             if (tWatch && tapBank.frameDue(chanPl, TAP_VOICES, n)) { // (which slot has which note)
                 float said[3 * numVoices];

@@ -460,7 +460,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows all of it on one surface that you zoom.",
+  "about": "The window has a bar at the top, a browser at the left and the tracks of the song beside it. What you choose opens under the tracks, in a pane with three tabs: Clip, Devices and Mixer.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -471,8 +471,8 @@
     "text": "The bar"
    },
    {
-    "id": "the-list-of-places",
-    "text": "The list of places"
+    "id": "the-browser",
+    "text": "The browser"
    },
    {
     "id": "the-song",
@@ -739,7 +739,7 @@
  {
   "name": "notes",
   "title": "Notes and the note editor",
-  "about": "A pattern is a list of notes that a track plays. The tab Notes, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
+  "about": "A pattern is a list of notes that a track plays. The tab Clip, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
   "number": "2.6",
@@ -1392,7 +1392,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click Perform under Whole song in the list of places.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click the name of the song in the bar, and choose Perform.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.16",
@@ -1488,7 +1488,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The editor Mix holds the whole mix, from left to right in the order of the sound.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each channel, and the Console in its menu holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.18",
@@ -1503,8 +1503,8 @@
     "text": "The path of the sound"
    },
    {
-    "id": "the-editor-mix",
-    "text": "The editor Mix"
+    "id": "the-mixer",
+    "text": "The mixer"
    },
    {
     "id": "setting-levels",
@@ -1560,7 +1560,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects, in the editor under the song, holds the ones of the chosen track.",
+  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Devices, in the editor under the song, holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.19",
@@ -2712,6 +2712,26 @@
    {
     "id": "whole-instruments",
     "text": "Whole instruments"
+   },
+   {
+    "id": "wave-cube",
+    "text": "Wave Cube",
+    "sub": 1
+   },
+   {
+    "id": "drone-lab",
+    "text": "Drone Lab",
+    "sub": 1
+   },
+   {
+    "id": "fourth-hand",
+    "text": "Fourth Hand",
+    "sub": 1
+   },
+   {
+    "id": "stellate-85",
+    "text": "Stellate 85",
+    "sub": 1
    },
    {
     "id": "drum-machines",
@@ -6550,12 +6570,12 @@
  {
   "name": "lib-classics",
   "title": "The classics library",
-  "about": "The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.",
+  "about": "The classics library holds whole instruments, each a single module in a rack: a silver bass machine, three keyboards, a semi-modular synthesizer and a cube of waves. It also has two short ways to write their notes.",
   "part": "library",
   "group": "Libraries",
   "number": "7.11",
   "path": "ref/lib-classics",
-  "cells": 11,
+  "cells": 12,
   "heads": [
    {
     "id": "classic",
@@ -6582,6 +6602,10 @@
     "text": "fieldcase"
    },
    {
+    "id": "wave-cube",
+    "text": "wave_cube"
+   },
+   {
     "id": "orrery-movers",
     "text": "orrery_movers"
    },
@@ -6600,6 +6624,18 @@
    {
     "id": "acid",
     "text": "acid"
+   },
+   {
+    "id": "drone-lab",
+    "text": "drone_lab"
+   },
+   {
+    "id": "fourth-hand",
+    "text": "fourth_hand"
+   },
+   {
+    "id": "eighty-five",
+    "text": "eighty_five"
    },
    {
     "id": "related-topics",
@@ -22731,8 +22767,8 @@
     "text": "The menu of the song"
    },
    {
-    "id": "keeping-a-copy",
-    "text": "Keeping a copy"
+    "id": "saving",
+    "text": "Saving"
    },
    {
     "id": "saving-a-disk-and-opening-it",

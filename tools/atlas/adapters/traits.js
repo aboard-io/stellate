@@ -88,8 +88,6 @@ module.exports = {
   icon: show('Family outline', 'Item identity and status'),
   'sub-life': show('Rule stencil', 'Rule and seed selection'),
   'sub-life-grid': show('Cell lattice', 'Active cells in the pattern'),
-  'video-row': show('Frame ticks', 'Scene spans and cuts'),
-  'video-desk': show('Framed layers', 'Scene layers and current frame', time),
   net: show('Branching units', 'Active corner, joints and unit inputs', grid),
   stepper: show('Opposed ticks', 'Current step and limits'),
   stage: show('Crosshair', 'Last plotted points and cursor'),

@@ -24,7 +24,7 @@ window.S88Rooms.made.score = async (el, g) => {
   let lit = [], raf = 0, lines = [], shown = '';
 
   // ---- the notes of what is shown, each with the place it is written in
-  const span = () => { const n = S().sections.length, k = clamp(U.k, 0, n - 1); return st.all ? [0, n] : [k, k + 1]; };
+  const span = () => { const n = S().sections.length, k = clamp(U.k, 0, n - 1); return st.all ? [0, n] : [k, Math.min(n, k + 1)]; }; // (a song may have no parts yet)
   const from = () => g.secStart(span()[0]) * 16, long = () => { let n = 0; for (let k = span()[0]; k < span()[1]; ++k) n += g.secBars(S().sections[k]) * 16; return n; };
   function notes(t) { const tr = S().tracks[t], q = 16 / g.perBar(tr), out = [], base = from(); for (let k = span()[0]; k < span()[1]; ++k) { const pi = g.patAt(k, t), p = pi >= 0 && tr.patterns[pi], at = g.secStart(k) * 16 - base, len = g.secBars(S().sections[k]) * 16; if (!p) continue;
     for (let off = 0; off < len; off += Math.max(1, p.len * q)) p.notes.forEach((n, i) => { const s = Math.round(n.s * q + off); if (n.s < p.len && s < len) out.push({ s: at + s, n: n.n, l: Math.max(1, Math.min(Math.round(n.l * q), len - s)), v: n.v, w: n.w || '', k, t, p: pi, i }); }); }

@@ -14,7 +14,7 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 ![The filter of a track: 1 the cutoff, 2 the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the second filter, 8 the envelope of the filter](img/filters-row.png)
 
-The box **Filter** is on the tab **Sound**. **More** shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
+The box **Filter** is on the tab **Devices**. **More** shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
 
 Table: The controls of a filter
 
@@ -63,7 +63,7 @@ On a drum pad, a command sets the second filter: `patch.value key="filter2" valu
 To set the filter of a track:
 
 1. Click the name of the track.
-2. Open the tab **Sound**, and press **More** on the box **Filter**.
+2. Open the tab **Devices**, and press **More** on the box **Filter**.
 3. Choose a model in the list **Filter**.
 4. Drag **Bright** down until the sound is as dark as you want.
    The number on the knob is the cutoff.

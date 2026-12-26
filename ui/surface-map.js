@@ -304,13 +304,6 @@ function rowsOf(pen, names, room, rows, look) {
   return all.every(Boolean) ? Math.max(0, ...all.map(l => l.length)) : 0;
 }
 const write = (pen, lines, x, y, look, high = 14) => lines.forEach((q, i) => pen.text(q.trimEnd(), x, y + i * high, look));
-/** How the parts of the song are named: by the rule of the Song view, whole or shorter (Ch 1, C1). l: [name, the room it has]. Gives
- * what writes one so. Where one of them has no room even for the shortest, none is written, and it gives null: one here and none
- * there says that something is missing */
-function written(pen, look, l) {
-  const way = (name, room) => W.S88MusicLabels.nameIn(name, q => pen.measure(q, look) <= room);
-  return l.every(([name, room]) => !name || way(name, room)) ? way : null;
-}
 /** the rows of one kind have one size, though each is drawn to whole px: so all of them go by the first */
 const evened = new Map();
 function even(pen, id) {
@@ -380,56 +373,76 @@ function signed(pen, sign, name, x, y, wide, high) {
   if (rows) write(pen, lines, x + w + 9, y + (high - lines.length * 16) / 2, look, 16);
   else if (low) lines.forEach((q, i) => pen.text(q.trimEnd(), x + (wide - pen.measure(q.trimEnd(), note)) / 2, top + size + 4 + i * 14, note));
 }
+/** Things one after another on the bars, as one strip. One that its name goes in is parted from its neighbours. The others are only the
+ * strip, for a box without a name says nothing: nearer in, they have theirs. l: [{ x, w, name }] */
+function strip(pen, fill, l, look, y, left) {
+  if (!l.length) return;
+  const from = l[0].x, to = l.at(-1).x + l.at(-1).w, corner = Math.min(4, pen.h / 5);
+  pen.rect(from, 0, Math.max(1, to - from), pen.h, { fill, corner });
+  l.forEach((q, i) => {
+    if (i && (q.name || l[i - 1].name)) pen.rect(q.x - 1, 0, 1, pen.h, { fill: 'plate' });
+    if (q.name) pen.text(q.name, q.x + left, y, look);
+  });
+}
+/** a line along the bars, if there is one: { points: [{ bar, val, to }] }, val 0 to 1 */
+function curved(pen, l) {
+  pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
+  if (!l?.points.length || pen.h < 4) return;
+  const X = b => b / g.bars() * pen.w, Y = v => 2 + (1 - v) * (pen.h - 4), line = [0, Y(l.points[0].val)];
+  l.points.forEach((p, i) => {
+    if (l.points[i - 1]?.to === 'HOLD') line.push(X(p.bar), Y(l.points[i - 1].val));
+    line.push(X(p.bar), Y(p.val));
+  });
+  pen.line([...line, pen.w, Y(l.points.at(-1).val)], { ink: 'faint', width: 1.4 });
+}
 const pictured = {
-  /** the ruler: the parts, with the names that go in whole, and the numbers of their bars where there is room */
+  /** the ruler: the parts by their names, and the numbers of their bars where there is room */
   arrangement(pen) {
     const s = S(), bars = g.bars(), X = b => b / bars * pen.w, look = { size: 'text', weight: 'opens', ink: 'dark' };
     // (parts in a row with one name are one, as in the Song view)
     const runs = [];
     s.sections.forEach((q, k) => {
-      const name = g.secName(k), was = runs.at(-1), room = X(g.secBars(q));
-      if (was?.name === name) was.room += room; else runs.push({ k, name, room: room - 7 });
+      const name = g.secName(k), was = runs.at(-1), w = X(g.secBars(q));
+      if (was?.name === name) was.w += w; else runs.push({ x: X(g.secStart(k)), w, name });
     });
-    const say = pen.h < 13 ? null : written(pen, look, runs.map(q => [q.name, q.room]));
     const least = Math.min(...s.sections.map(q => X(g.secBars(q)))), numbers = pen.h >= 34 && least > 20;
-    s.sections.forEach((q, k) => {
-      const x = X(g.secStart(k)), w = X(g.secBars(q));
-      const run = runs.find(q => q.k === k);
-      if (run) pen.rect(x, 0, Math.max(1, run.room + 6), pen.h, { fill: 'part', corner: Math.min(4, pen.h / 5) });
-      if (say && run) pen.text(say(run.name, run.room), x + 4, numbers ? 4 : (pen.h - 14) / 2, look);
-      if (numbers) pen.text(String(g.secStart(k) + 1), x + 4, pen.h - 16, { size: 'note', ink: 'faint' });
-    });
+    strip(pen, 'part', runs.map(q => ({ ...q, name: pen.h < 13 ? '' : W.S88MusicLabels.nameIn(q.name, x => pen.measure(x, look) <= q.w - 7) })),
+      look, numbers ? 4 : (pen.h - 14) / 2, 4);
+    if (numbers) s.sections.forEach((q, k) => pen.text(String(g.secStart(k) + 1), X(g.secStart(k)) + 4, pen.h - 16, { size: 'note', ink: 'faint' }));
   },
   chords(pen) {
-    const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
+    const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' }, X = b => b / bars * pen.w;
     // (from far off, the chord that each part begins with)
     const all = g.X.chordsAlong(), first = S().sections.flatMap((q, k) => {
       const c = all.find(x => x.k === k);
       return c ? [{ ...c, long: g.secBars(q) }] : [];
     });
-    // (nearer, each of them: as they are called, or only their roots, or without a name)
-    const root = q => /^[A-G][#b♯♭]?(m(?!aj))?/.exec(q)?.[0] || q, whole = q => q, small = pen.h < 12;
-    const goes = (l, say) => l.every(({ long, c }) => long / bars * pen.w >= 2 && pen.measure(say(g.chordName(c)), look) <= long / bars * pen.w - 4);
-    const [l, say] = small ? [first, null] : [[all, whole], [all, root], [first, whole], [first, root]].find(q => goes(...q)) || [first, null];
-    for (const { at, long, c } of l) {
-      const x = at / bars * pen.w, w = long / bars * pen.w;
-      if (w < 2) continue;
-      pen.rect(x, 0, Math.max(1, w - 1), pen.h, { fill: 'chord', corner: Math.min(3, pen.h / 5) });
-      if (say) pen.text(say(g.chordName(c)), x + 3, (pen.h - 13) / 2, look);
-    }
+    // (nearer, each of them: as they are called, or only their roots)
+    const root = q => /^[A-G][#b♯♭]?(m(?!aj))?/.exec(q)?.[0] || q, whole = q => q;
+    const goes = (c, long, say) => pen.h >= 12 && pen.measure(say(g.chordName(c)), look) <= X(long) - 4;
+    const [l, say] = [[all, whole], [all, root], [first, whole]].find(([l, say]) => l.every(({ long, c }) => goes(c, long, say))) || [first, root];
+    strip(pen, 'chord', l.map(({ at, long, c }) => ({ x: X(at), w: X(long), name: goes(c, long, say) ? say(g.chordName(c)) : '' })),
+      look, (pen.h - 13) / 2, 3);
   },
-  /** what is done to the whole song as it plays: how each part goes over into the next */
-  moves(pen) {
+  /** how each part goes over into the next */
+  trans(pen) {
     const s = S(), bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
     const w = Math.max(5, 1 / bars * pen.w), over = s.sections.flatMap((q, k) => q.transition?.mode
       ? [{ end: (g.secStart(k) + g.secBars(q)) / bars * pen.w, name: g.nice(q.transition.mode), room: g.secBars(q) / bars * pen.w - w - 6 }] : []);
     // (one of these is only told by the whole of its name)
-    const say = pen.h >= 13 && over.every(q => pen.measure(q.name, look) <= q.room);
-    for (const { end, name } of over) {
+    for (const { end, name, room } of over) {
+      const wide = pen.measure(name, look);
       pen.rect(end - w, 0, w, pen.h, { fill: 'part', corner: 3 });
-      if (say) pen.text(name, end - w - pen.measure(name, look) - 4, (pen.h - 13) / 2, look);
+      if (pen.h >= 13 && wide <= room) pen.text(name, end - w - wide - 4, (pen.h - 13) / 2, look);
     }
+  },
+  feel(pen) { curved(pen, g.X.feelLine()); },
+  tempo(pen) {
+    const l = g.X.tempoLine(), look = { size: 'note', ink: 'dark' };
+    curved(pen, l.points.length > 1 ? l : null);
+    // (one that never changes is only said)
+    if (l.points.length < 2 && pen.h >= 13 && pen.measure(l.name, look) <= pen.w - 8) pen.text(l.name, 4, (pen.h - 13) / 2, look);
   },
   /** the scenes of its film, once that is open */
   video(pen) {
@@ -562,6 +575,8 @@ function studio(pen, thing) {
   if (src) pen.image(src, 0, 0, w, w / 1.6, thing.name);
   else if (e?.icon) pen.image(iconOf(e.icon), 0, 0, size, size, '');
 }
+/** a page that has no picture has its icon */
+const sign = (pen, name) => { const size = Math.min(48, pen.h, pen.w); pen.image(iconOf(name), 0, 0, size, size, ''); };
 function studios(pen, thing) {
   const ids = thing.data?.first || [], shown = ids.map(thumbOf).filter(Boolean), gap = 4;
   const pictures = shown.length ? shown : [...new Set(ids.map(id => iconOf(g.browse.get(id).icon)))], wide = shown.length ? 1.6 : 1;
@@ -793,6 +808,6 @@ const colors = () => Object.fromEntries([
 const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined
   : draw(/^(t\d+\.(notes|sound|effects|strip)|bus\d+)$/.test(thing.id) ? even(pen, thing.id) : pen, thing);
 for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
-return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, chapter, flow, barAt, colors, ink };
+return { layouts, turned, pictures: pictured, sign, studio, studios, shelf, folder, entry, chapter, flow, barAt, colors, ink };
 };
 })(window);

@@ -373,6 +373,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DRIVE](ref-effects.md#drive), Send effects
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
+- [Drone Lab](../racks.md#drone-lab), Modular racks
 - [Drone Lab](../studios.md#drone-lab), Studios and rooms
 - [Dropping a file on the window](../files.md#dropping-a-file-on-the-window), Songs and files
 - [DRUM](ref-operators.md#drum), Operators
@@ -510,6 +511,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
+- [Fourth Hand](../racks.md#fourth-hand), Modular racks
 - [Fourth Hand commands](cmd-fourth.md)
 - [free](ref-articulations.md#free), Articulations
 - [Freezing a track](../tracks.md#freezing-a-track), Tracks
@@ -618,7 +620,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## K
 
 - [Keep it](../model-recording.md#keep-it), Model a recording
-- [Keeping a copy](../files.md#keeping-a-copy), Songs and files
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
@@ -1061,6 +1062,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sampled](ref-wavetables.md#sampled), Wave sets
 - [Samples](../samples.md)
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
+- [Saving](../files.md#saving), Songs and files
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
 - [Saving a score](../score.md#saving-a-score), The score
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI
@@ -1178,6 +1180,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [States and lines of a copy](../effects.md#states-and-lines-of-a-copy), The effect block
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
+- [Stellate 85](../racks.md#stellate-85), Modular racks
 - [Stellate 85](../studios.md#stellate-85), Studios and rooms
 - [STELLATE on a phone](../phone.md)
 - [Step N checks nothing](../spl-errors.md#step-n-checks-nothing), Error messages
@@ -1238,6 +1241,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The box Place in the waves](../cubes.md#the-box-place-in-the-waves), Cubes
 - [The box Voice](../voices.md#the-box-voice), Voices and lyrics
 - [The broadcast library](lib-broadcast.md)
+- [The browser](../studio-window.md#the-browser), The window
 - [The cabinet library](lib-cabinet.md)
 - [The cabinet-control library](lib-cabinet-control.md)
 - [The cabinet-filters library](lib-cabinet-filters.md)
@@ -1278,7 +1282,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The editor](../studio-window.md#the-editor), The window
 - [The editor](ref-controls.md#the-editor), Controls
 - [The editor Chords](../chords.md#the-editor-chords), Chords and voices
-- [The editor Mix](../mixing.md#the-editor-mix), Mixing
 - [The editor Video](../video.md#the-editor-video), Video
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
@@ -1340,7 +1343,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Library window](../library.md#the-library-window), The Library
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
-- [The list of places](../studio-window.md#the-list-of-places), The window
 - [The lists library](lib-lists.md)
 - [The looper](../live.md#the-looper), Playing live
 - [The mangle block](../spl-mangles.md)
@@ -1354,6 +1356,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a part](../timeline.md#the-menu-of-a-part), Arranging a song
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
+- [The mixer](../mixing.md#the-mixer), Mixing
 - [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)
@@ -1580,6 +1583,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WANTED X](../spl-errors.md#wanted-x), Error messages
 - [Warming a sound](../drive.md#warming-a-sound), Drive
 - [Watching the film](../video.md#watching-the-film), Video
+- [Wave Cube](../racks.md#wave-cube), Modular racks
 - [Wave sets](ref-wavetables.md)
 - [Wavetable](../song-format.md#wavetable), The song format
 - [Wavetable commands](cmd-table.md)

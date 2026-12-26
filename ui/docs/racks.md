@@ -14,7 +14,7 @@ Some racks are cases in which you can move every module. Others are one [whole i
 
 To open a rack and play it:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Racks**.
    The groups appear, such as **Eurorack** and **Whole instruments**.
 3. Click a group.
@@ -26,7 +26,7 @@ To open a rack and play it:
 
 To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.
 
-The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Notes**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
+The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Clip**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
 
 ![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
@@ -133,6 +133,128 @@ Each instrument also has jacks for the settings that matter most to it: **CUTOFF
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
+### Wave Cube
+
+Wave Cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
+
+![Wave Cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
+
+To move the point:
+
+1. Open **Wave Cube** from the group **Whole instruments** in the Library.
+2. Drag the ball across the sheet.
+   X and Y change, and the knobs **X** and **Y** turn with them.
+3. Drag past the edge of the sheet.
+   The sheet goes up or down with the ball. This is Z.
+4. Drag the rail at the right to move the sheet by itself.
+
+To choose other waves, click the name over the cube. The arrows beside it go to the set before and the set after.
+
+Table: What else moves the point
+
+| Control | Function |
+| --- | --- |
+| **KEY TO X** | Higher keys move the point across. |
+| **TOUCH TO Y** | A harder key moves it up the sheet. |
+| **FALL TO Z**, **FALL TIME** | Each note starts above or below the sheet, and falls to it in this time. |
+| **HOW FAR**, **BEATS** | The point goes round by itself, so far, once in this many beats. |
+| **STEPS** | Plays the nearest wave alone, with no blend. |
+| The jacks **X**, **Y** and **Z** | A cable moves the point, on top of the knobs. |
+
+### Drone Lab
+
+Drone Lab is the [Drone Lab](studios.md#drone-lab) as an instrument in a rack. Hold a key: it is the root, and the four wheels sound over it. A drone in a rack has its own settings. They are not those of the Drone Lab of the song.
+
+![Drone Lab: 1 the program and the tuning, 2 the note, 3 the four voices, 4 the room, 5 where an effect goes in, 6 the filter bank](img/racks-drone.png)
+
+To change a voice:
+
+1. Open **Drone Lab** from the group **Whole instruments** in the Library.
+2. Hold a key, or play the pattern.
+3. Drag the rim of a wheel. A larger wheel is a lower note.
+4. Drag the round number on the rail under the wave to the wheel.
+   The wave at the top is now that voice's.
+5. Drag the small weights **x**, **y** and **z** to change the wave.
+6. Click a hole in the wheel to put a peg in it.
+   The voice then sounds each time the peg comes round.
+
+To put an effect in, click the plus on a tube, and choose one from the list. The four upper tubes have one voice each. The tube at the bottom has all of them.
+
+Some settings have no place on the machine: what the LFOs move, and the kind of each feedback. To let an LFO move a control:
+
+1. Click **More**.
+2. Click **All settings**.
+3. Choose the LFO and the control it moves under **What the LFOs move**.
+4. Click **Connect**.
+   A dial appears for the new connection.
+5. Drag the dial to change how far the control moves.
+
+To change what a feedback does, choose another kind in the group **Feedback circle**.
+
+Table: The jacks of Drone Lab
+
+| Jack | Function |
+| --- | --- |
+| **CUBE X**, **CUBE Y**, **CUBE Z** | Moves all four voices across their cubes of waves. |
+| **FEEDBACK** | More of the circle of feedback, or less. |
+| **DRIVE**, **SPACE**, **LEVEL** | Moves the drive, the size of the room, and the loudness. |
+
+A track runs four heavy effects at once, and Drone Lab and Fourth Hand each count as one of them.
+
+### Fourth Hand
+
+Fourth Hand is a watch that plays. Two wheels of pins turn with the song. The pins lift the tongues of a steel comb, and a hammer over a drum. It needs no notes: it plays wherever its track has a pattern, and stops when the song stops.
+
+![Fourth Hand: 1 where it starts from, 2 the clamp and the drive, 3 the two wheels, 4 the comb, 5 the drum and its hammer, 6 the flywheel, 7 the beat, 8 the pins of one wheel in a line](img/racks-fourth.png)
+
+To change what it plays:
+
+1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
+2. Click **Play**.
+   The wheels turn, and a red line goes across the strip at the bottom.
+3. Drag a pin in the strip at the bottom. Up is a higher note, and right is later.
+4. Click an empty place in the strip to put a pin in.
+5. Click **Right wheel** to see the pins of the other wheel.
+
+To remove a pin, click it, and click **Take out**.
+
+What is blue can be dragged. The comb gives a little each time it is lifted, so a low pin beside a high one can miss. Its dot in the strip is then an open ring. Click **Clamp the comb** to hold the comb still.
+
+Table: The jacks of Fourth Hand
+
+| Jack | Function |
+| --- | --- |
+| **CRANK** | With a cable here, the wheels turn only while the signal is high. |
+| **PITCH**, **GATE** | Plucks a tongue by hand. So does a key. |
+| **WOOD**, **LEVEL** | More or less of the sounding board, and the loudness. |
+| **PLUCK**, **TONGUE** | A gate each time a tongue is plucked, and the pitch of that tongue. Use them to play another module. |
+| **BLOW** | A gate each time the hammer strikes the drum. |
+
+To see every setting, with the felt, the drum's pitch and each pin as numbers, click **More**, then **All settings**.
+
+### Stellate 85
+
+[Stellate 85](#lab:stellate-85/in) is a small 8-bit studio with four tracks. In a rack it is one instrument, with its four screens on its front.
+
+![Stellate 85 in a rack: 1 plays the song, 2 the four screens, 3 the patterns of the piece in order, 4 the volume of a track, 5 mutes a track, 6 changes the order](img/racks-85.png)
+
+To put it in a song:
+
+1. Open **Stellate 85** from the group **Whole instruments** in the Library.
+2. Click **PLAY**.
+   The song starts, and the piece plays with it at the tempo of the song.
+3. Click **4 FILE**.
+4. Click the name of a demo, or **NEW PIECE**.
+5. Click **2 NOTES** to write notes, or **3 SOUND** to change a sound.
+
+The keys play one track of it. To play another, click **4 FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **A PATTERN FOR EACH OF THE TRACK'S** plays pattern A with the first pattern of the track, B with the second, and so on.
+
+The jacks **CHIP**, **FM**, **SPEECH** and **DRUMS** are the four tracks apart. A track with a cable in its jack is not in **OUT L** and **OUT R**.
+
+A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
+
+On a phone, click **More**, then **All settings**, to see the screens as wide as the phone.
+
 ### Drum machines
 
 Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.
@@ -176,7 +298,7 @@ To give each drum of a rack its own group:
 3. Choose **New group** beside **Out 2**.
 4. Choose **New group** beside **Out 3**.
 5. Click the cross at the top right.
-6. Click **Mix** under **Whole song** in the list of places.
+6. Press X to open the mixer.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
