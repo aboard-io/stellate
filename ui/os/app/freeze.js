@@ -172,5 +172,5 @@ C.defs('track', [
     args:{ t:'int?', from:'int?', to:'int?' },
     tip:'Render the track or a range of bars beside it and mute the original.',
     run:(c,a) => print(c,a,true) }
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (each renders the song, or needs one rendered: no random walk)
 })();

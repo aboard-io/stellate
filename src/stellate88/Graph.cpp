@@ -612,8 +612,8 @@ void Runtime::control(const Context& c) {
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
     for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) {
         const bool own = P->slots[s].own, fx = side && (own || P->slots[s].d->spread); // (an effect knows what is played, and a voice of the patch's own: the instrument's others never did)
-        const bool none = own && shared->hz <= 0;
-        b.hz = none ? 261.6255653 : fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = none ? 100.f / 127 : fx ? shared->vel : c.vel;
+        const bool unplayed = own && shared->hz <= 0;
+        b.hz = unplayed ? 261.6255653 : fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = unplayed ? 100.f / 127 : fx ? shared->vel : c.vel;
         b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr;
         if (q.tuned || q.gated) { q.told = b; q.due = true; } else q.u->control(b); } }
     gone = 0;

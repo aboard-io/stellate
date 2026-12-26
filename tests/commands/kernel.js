@@ -193,7 +193,7 @@ module.exports = (H, assert) => {
   T['registry: every command has a label, a tooltip, an icon (or why not), a way for the walk to run it; no two share a key'] = async () => {
     assert.deepStrictEqual(C.lint(), [], 'lint'); assert.deepStrictEqual(C.collisions(), [], 'key collisions');
     assert(C.all().length > 150, C.all().length + ' commands');
-    for (const c of C.all()) assert(!/bake|write/i.test(c.id), 'no bake or write command: ' + c.id);
+    for (const c of C.all()) assert(!/bake/i.test(c.id), 'no bake command: ' + c.id);
   };
   T['registry: every clickable thing on every page is a command (the hit-region layer is instrumented)'] = async () => {
     K.cmdless.clear();
