@@ -21,7 +21,7 @@
 .lcd > * { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 12px !important; font-size: 14px; font-weight: 600; white-space: nowrap }
 .lcd > button { border-inline-start: 1px solid #3a3f45 !important }
 .lcd small { font-size: 11px; font-weight: 600; color: #b9bfc3 }
-.lcd .pos { font-size: 18px; min-width: 76px }
+.lcd .pos { font-size: 18px; min-width: 88px }
 .lcd .clock { min-width: 78px; color: #cfd4d6 }
 .pl .lcd button:hover { background: #3a3f45 }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
@@ -33,6 +33,10 @@
 :is(.lr, .mxln) .lvl::before { inset-block: 0; right: auto; left: calc(var(--p, 0) * 100% - 1px); width: 2px; height: auto }
 :is(.lr, .mxln) .lvl.over::before { left: auto; right: 0; width: 4px }
 .lvl::after { transform-origin: 0 50%; transform: scaleX(var(--m, 0)); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+/* (a tablet: the same things, closer together) */
+#daw .bar.mid { gap: 4px } .bar.mid > div { gap: 1px } .bar.mid .lcd { margin-inline-start: 4px } .bar.mid .lcd > * { padding: 0 8px !important }
+.bar.mid .lcd .pos { min-width: 74px } .bar.mid .lcd .clock { min-width: 62px } .bar.mid .lr { width: 40px; margin: 0 4px }
+.pl .bar.mid .song { padding: 0 6px; gap: 3px }
 /* (a phone on its side with its camera in the corner: the bar steps aside, and nothing else does) */
 @media (orientation: landscape) { #daw .bar { padding-inline: max(8px, var(--cam-l, 0px)) max(8px, var(--cam-r, 0px)) } }
 @media (max-width: 1160px) { #daw .bar:not(.small) { gap: 6px } .bar:not(.small) .lcd { margin-inline-start: 2px } .bar:not(.small) .lcd > * { padding: 0 8px !important } .bar:not(.small) .lr { width: 44px } }
@@ -45,7 +49,7 @@
 .bar.small > div { gap: 0 }
 .bar.small > div:nth-child(2) { justify-content: center }
 .bar.small .lcd { flex: 0 1 60px; min-width: 0; height: 44px; margin: 0 }
-.bar.small .lcd .pos { font-size: 15px; min-width: 0; flex: 1; padding: 0 4px !important }
+.bar.small .lcd .pos { font-size: 14px; min-width: 0; flex: 1; padding: 0 4px !important }
 
 /* ---- a meter: how loud something is now */
 .lvl { position: relative; display: block; pointer-events: none; border-radius: 2px; background: #c9cdcb; overflow: hidden }
@@ -145,7 +149,7 @@
 /* (left and right go out from the middle) */
 .pl-sl.pan i { background: linear-gradient(90deg, #c3c8c8 min(var(--v), 50%), var(--c) min(var(--v), 50%) max(var(--v), 50%), #c3c8c8 max(var(--v), 50%)) }
 .pl-sl.pan i::after { content: ""; position: absolute; left: calc(50% - .5px); top: -4px; width: 1px; height: 12px; background: #8d9596 }
-.arr.small .head { grid-template: 18px 44px / 1fr 6px; gap: 0 4px; padding-inline: 9px 3px }
+.arr.small .head { grid-template: 20px 44px / 1fr 6px; gap: 0 4px; padding-inline: 9px 3px }
 .arr.small .tile, .arr.small .name small { display: none }
 .pl .arr.small .name { grid-area: 1 / 1 / 2 / 2; font-size: 13px }
 .arr.small .keys { grid-area: 2 / 1 / 3 / 2; gap: 4px }

@@ -21,7 +21,7 @@ try {
   assert.equal(await p.getByRole('menuitem',{ name:/^Keep what I just played/ }).count(),0,'nothing was played, so there is nothing to keep');
   await p.keyboard.press('Escape');
   const button = k => p.locator('.bar [data-k="' + k + '"]');
-  for (const k of ['play','record','undo','song','feedback']) {
+  for (const k of ['play','record','loop','song','feedback']) {
     const box = await button(k).first().boundingBox();
     assert.ok(box.height >= 44 && box.width >= 40 && box.x + box.width <= 390, k + ' under a finger');
   }

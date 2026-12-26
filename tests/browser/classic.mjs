@@ -52,15 +52,15 @@ try {
   // ---- play and stop, by the button and by the space bar; back to the start
   await k(p, 'play').click();
   await p.waitForFunction(() => S88.transport.playing);
-  await p.waitForFunction(() => document.querySelector('.pos').textContent !== '1.1');
+  await p.waitForFunction(() => document.querySelector('.pos').textContent !== '1.1.1');
   await p.keyboard.press('Space');
   await p.waitForFunction(() => !S88.transport.playing);
   await k(p, 'start').click();
-  await p.waitForFunction(() => document.querySelector('.pos').textContent === '1.1');
+  await p.waitForFunction(() => document.querySelector('.pos').textContent === '1.1.1');
 
   // ---- the ruler: a press goes there, and the loop is drawn, moved, made longer and turned off by hand
   await p.mouse.click(...await bar(p, '.nums', 9));
-  await p.waitForFunction(() => document.querySelector('.pos').textContent === '9.1');
+  await p.waitForFunction(() => document.querySelector('.pos').textContent === '9.1.1');
   await drag(p, await bar(p, '.loops', 13), await bar(p, '.loops', 16));
   assert.deepEqual(await loop(p), { on: true, from: 12, to: 16 });
   await drag(p, await bar(p, '.lp', 2), await bar(p, '.lp', 6));
