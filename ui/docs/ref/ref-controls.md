@@ -927,13 +927,13 @@ Table: Mix. Whole song: Out
 | **Bits** | 4 to 16 | Sets how fine the steps of the sound are. 16 is the finest. |
 | **Dither** | ON, OFF | Hides the steps under a very soft noise. |
 
-Table: Mix. VCA & Buses
+Table: Mix. Groups and buses
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Track VCA group** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
+| **The group that this track’s level follows** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
 | **Add send bus** | Button | Adds a shared effect that tracks can send to. |
-| **Pre** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
+| **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
 
 ## Perform
 
@@ -1147,7 +1147,7 @@ Table: The Export room. Sound
 | **Rate** | 44.1 kHz, 48 kHz, 96 kHz | Sets the sample rate of the sound file. |
 | **The end** | Cut, Rings 10 s, Rings 30 s | Sets how long the last notes and echoes go on after the last bar. |
 | **Master** | 8 choices | Chooses how the song is finished. It is part of the song, so you hear it here too. |
-| **WAV tags** | Standard, BWF | Chooses what a WAV file says about itself. BWF adds the time and the maker. |
+| **WAV tags** | Standard, Broadcast WAV | Chooses what a WAV file says about itself. Broadcast WAV adds the time and the maker. |
 
 Table: The Export room. Make it
 

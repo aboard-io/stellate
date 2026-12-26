@@ -24,7 +24,10 @@ for (const k of ['commands', 'libraries', 'tables']) { const d = join(DATA, k); 
 
 /** an example's result, as the reader is shown it */
 export async function outcome(src) {
-  const { run } = await machine(), last = src.split('\n').length, r = await run(src); if (!r.ok) return { ok: false, error: r.error, line: r.line };
+  const m = await machine(), dice = Math.floor(Math.random() * 2 ** 31), last = src.split('\n').length;
+  // (what a run is compared with has thrown the same dice, or a sound picked by chance is taken for the command's doing)
+  const run = async text => { const own = Math.random; let n = dice; Math.random = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647; try { return await m.run(text); } finally { Math.random = own; } };
+  const r = await run(src); if (!r.ok) return { ok: false, error: r.error, line: r.line };
   const out = r.out.slice(0, 12).map(x => String(x).slice(0, 200));
   let base = r.before; if (last > 1 && !out.length) { const lines = src.split('\n'), l = lines[last - 1]; if (/^[a-z]+(\.\w+)+( |$)/.test(l)) { const b = await run(lines.slice(0, -1).join('\n')); if (b.ok) base = b.after; } }
   const told = v => { const s = v === undefined ? 'nothing' : typeof v === 'number' && !Number.isInteger(v) ? String(+v.toFixed(4)) : JSON.stringify(v); return s.length > 56 ? (Array.isArray(v) ? 'a list of ' + v.length : v && typeof v === 'object' ? 'a map' : s.slice(0, 53) + '...') : s; };

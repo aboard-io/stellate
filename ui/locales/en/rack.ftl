@@ -93,7 +93,6 @@ lesson-rack-what-this-step-needs = What this step needs
 rack-studio-a-cable-goes-from-an-output = A cable goes from an output to an input, and both of those are outputs.
 rack-studio-a-cable-goes-from-an-output-2 = A cable goes from an output to an input, and both of those are inputs.
 rack-studio-a-square-jack-is-a-joint = A square jack is a joint. It takes a cable to another square one.
-rack-studio-add-a-module = Add a module
 # $far is the kind of socket the loose end can go to.
 rack-studio-cable-in-hand = The cable is in your hand. Click another { $far ->
     [output] output
@@ -179,7 +178,10 @@ rack-studio-lines-count = { $count ->
 
 ## Rack case
 
+rack-case-case = Case
 rack-case-copied = Copied
+rack-case-modules = Modules
+rack-case-save = Save
 rack-case-row-full = Row { $row } has no room for { $name }
 rack-case-saved = { $name } saved
 rack-case-that-is-a-studio-not-a = That is a studio, not a rack

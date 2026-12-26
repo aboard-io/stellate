@@ -85,7 +85,9 @@ function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : msg('moves-nothing-moves-yet'), tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
-const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x))));
+const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, list === M.MOD_SRCS && i ? source(x) : nice(x))));
+/** what moves a setting, in the words of the Sound tab (ui/daw-moving.js) */
+const source = x => window.S88Moving.source(x);
 /** a wave's first controls: its shape, its time, how fast and how far */
 function hands(t, i) { const D = ['tracks', t, 'patch', 'lfo', i], l = S().tracks[t].patch.lfo[i], c = color(t); return [h('div', { class: 'mvpick' }, pick(msg('moves-shape'), M.LFO_SHAPES, l.shape, v => edit([O.set(D.concat('shape'), v)], 'SHAPE'), D.concat('shape').join('.')), pick(msg('moves-in-time'), M.LFO_DIVS, l.div || 0, v => edit([O.set(D.concat('div'), v)], 'IN TIME'), D.concat('div').join('.'))), h('div', { class: 'kn' }, !l.div && g.K(msg('moves-speed'), D.concat('rate'), { min: Math.min(0, l.rate), max: 127, color: c, size: 'small' }), g.K(msg('moves-amount'), D.concat('depth'), { color: c, size: 'small' }))]; }
 /** a line drawn as one of the ready shapes, from the song's first bar to its last */
@@ -127,7 +129,7 @@ function others(t) {
   };
   const remove = k => C.exec('mod.remove', { k }, { label: 'REMOVE WHAT MOVES IT', at: { track: t, pad: null } });
   return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(q => mine(q.r)).map(({ r, k }) => {
-    const name = msg('moves-source-moves', { source: nice(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
+    const name = msg('moves-source-moves', { source: source(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
     const show = e => menu(e.currentTarget, [{ head: name }, settings(k), '-', { label: msg('app-remove'), bad: true, go: () => remove(k) }]);
     return h('button', { type: 'button', class: 'pl-b', 'data-k': 'mover' + k, 'aria-haspopup': 'menu', onclick: show }, name, h('b', null, String(r.amt)));
   });
@@ -140,10 +142,10 @@ const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().trac
 // ======================================================================= the lanes, grown
 /** el: the whole of it; show(p, r): p how far it has grown; r where the notes and the strip lie now; tidy(): drawn afresh */
 function grown(root) {
-  const headW = () => innerWidth < 700 ? 118 : 236, STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop', style: { width: headW() + 'px' } }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
+  const headW = () => g.headWide(root), STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop' }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
   let made = '', made0 = null, waves = [], lines = [], it = null, H = 100;
   const sized = (c, w, ht) => { const d = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
-  function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', msg('moves-movement', { value: it.of })); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px'); top.style.width = HEAD + 'px';
+  function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', msg('moves-movement', { value: it.of })); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD - 8 + 'px'); top.style.width = HEAD - 8 + 'px'; el.classList.toggle('small', HEAD < 200);
     top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), msg('moves-line')), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), msg('moves-wave'))));
     const also = others(t);
     H = clamp(Math.floor((full - (also.length ? 128 : 74)) / Math.max(1, list.length)) - 8, 118, 230);
@@ -157,7 +159,7 @@ function grown(root) {
     back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px)`; body.style.clipPath = bh < full - 0.5 ? `inset(0 0 ${full - bh}px 0)` : ''; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
     for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
     for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
-    const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
+    const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; let bar = 0; S().sections.forEach((q, k) => { const x = r.x + bar * r.U; bar += g.secBars(q); if (k && x > headW() && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
   return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
 return { lanes, path, far, grown, row, addWave, hands };

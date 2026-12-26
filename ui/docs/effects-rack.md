@@ -16,7 +16,7 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
 
-The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
+The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. Its picture is the shape of the settings. The bars **In** and **Out** show how loud the sound is before the effect and after it. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
 
 ![Drive, opened: 1 goes back to all the effects, 2 settings for a job, 3 the picture, 4 a handle in the picture, 5 a knob, 6 plays only what the effect changes, 7 its switch](img/effects-rack-face.png)
 
