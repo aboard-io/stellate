@@ -10,6 +10,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(String(e.stack)));
   let gone = true;
+  let his = 0;
+  page.on('request', r => { his += r.url().endsWith('/singer-man.bin'); });
   await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
   await page.goto(home());
   await whole(page);
@@ -49,7 +51,18 @@ try {
   await page.evaluate(() => S88C.exec('voice.singers', { value: 2 }));
   await line.waitFor({ timeout: 10000 });
   assert.match(await line.innerText(), /sings alone/);
+
+  // the man's card is fetched when a song first has him, and once
+  assert.equal(his, 0, 'nobody asked for him');
+  await page.evaluate(() => { S88C.exec('voice.singers', { value: 1 }); S88C.exec('voice.type', { value: 1 }); });
+  await page.waitForFunction(() => S88.hisCard?.state === 'in', null, { timeout: 30000 });
+  assert.deepEqual(await page.evaluate(async () => { const { man, men } = await S88.call('singer'); return { man, men }; }), { man: true, men: [0] });
+  await line.waitFor({ state: 'detached', timeout: 10000 });
+  await page.evaluate(() => { S88C.exec('voice.type', { value: 0 }); });
+  const both = await page.evaluate(async () => (await S88Web.exportRoms()).cards.map(c => c.name).filter(n => n.startsWith('singer')).sort());
+  assert.deepEqual(both, ['singer', 'singer-man'], 'an export has both');
+  assert.equal(his, 1, 'fetched once');
   assert.deepEqual(errors, []);
-  console.log('Her card: missed, fetched again, and in every engine');
-  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS });
+  console.log('Her card: missed, fetched again, and in every engine; his when he sings');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/singer-card.png` });
 } finally { await browser.close(); }

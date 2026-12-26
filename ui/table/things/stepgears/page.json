@@ -1,0 +1,27 @@
+{
+  "id": "table/stepgears",
+  "sentence": "Six arbors in one frame, each turned at its own speed by the same wheels.",
+  "chain": {
+    "makes": "Whatever turns any one of its six gears",
+    "shapes": "A small wheel driving a large one, six times over: at one, a half, a third, a quarter, a fifth and an eighth of the speed",
+    "stands": "Between a drive and the wheels it turns"
+  },
+  "play": {
+    "how": "Stand the spring drive at the gear with one hole. Stand a wheel at another. Then drag that wheel to a third, and hear it slow down.",
+    "range": [36, 72],
+    "riff": [[0, 48, 16]]
+  },
+  "question": "How long is it until all of them stand as they began?",
+  "defines": [
+    { "what": "Six speeds", "listen": "Two wheels at two of its gears swell at different times." },
+    { "what": "Holes in the collar", "listen": "Two holes is half as fast, three a third, eight an eighth." },
+    { "what": "Any gear may be turned", "listen": "Stand the drive at the gear with eight holes, and all the others go faster." }
+  ],
+  "strange": [],
+  "relatives": [
+    { "id": "table/mainspring", "why": "What turns it." },
+    { "id": "table/singwheel", "why": "A slow wheel sings longer." }
+  ],
+  "history": "Clocks have divided a fast wheel into slow ones since the fourteenth century. An orrery does it to show the planets.",
+  "care": "Two of its gears cannot turn one wheel. It jams."
+}

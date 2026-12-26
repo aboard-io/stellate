@@ -254,6 +254,33 @@ A.transitionChoices=k=>{
     lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
   };
 };
+/** the notes of those who sing words in a section @param {Song} s @param {number} k @returns {{ notes: Note[], len: number }[]} */
+const sungIn = (s, k) => {
+  const pats = (E.sceneOf(s, k) || { pats: [] }).pats;
+  return s.tracks.flatMap((tr, t) => {
+    const pat = tr.patterns[pats[t] ?? -1], voice = (tr.patch?.ops || []).some((/** @type {any} */ o) => o && o.type === 'VOICE' && o.level !== 0);
+    if (!pat || !voice || tr.mute || tr.mode === 3 || tr.mode === 4 || !(tr.lyric || pat.notes.some(n => n.w))) return [];
+    return [{ notes: pat.notes.filter(n => n.s < pat.len), len: Math.max(1, pat.len) }];
+  });
+};
+// What a transition plays again from before it starts, in sixteenths: a BUILD and a STUTTER the last beat, an ECHO OUT
+// its echo. The rest play on from where they are.
+const TX_BEHIND = /** @type {Record<string, number>} */ ({ BUILD: 4, STUTTER: 4, 'ECHO OUT': 3 });
+/** The transition wanted at the end of section k, kept off the words: after the last of them, shorter if it must be. Where that
+ * leaves no room, or the next section begins with a word (whose consonant comes before the beat), a FILTER DROP, which
+ * plays nothing twice and is open again by its end. Null where there is no room for that either.
+ * @param {Song} s @param {number} k @param {string} mode @param {string} length */
+A.clearOfWords = (s, k, mode, length) => {
+  const steps = s.sections[k].bars * (s.sections[k].repeat || 1) * 16, sung = sungIn(s, k);
+  // (a last consonant is a sixteenth more)
+  const ends = sung.flatMap(({ notes, len }) => notes.filter(n => n.s < steps).map(n => n.s + Math.floor((steps - 1 - n.s) / len) * len + (n.l || 1) + 1));
+  const free = steps - Math.max(0, ...ends), soon = k + 1 < s.sections.length && sungIn(s, k + 1).some(({ notes }) => notes.some(n => n.s < 2));
+  if (!ends.length && !soon) return { mode, length };
+  const wanted = M.REMIX_BARS[M.REMIX_LENGTHS.indexOf(length)] * 16;
+  const longest = (/** @type {string} */ m) => M.REMIX_BARS.reduce((best, bars, i) => bars * 16 <= Math.min(wanted, free - (ends.length ? TX_BEHIND[m] || 0 : 0)) ? i : best, -1);
+  for (const m of soon ? ['FILTER DROP'] : [mode, 'FILTER DROP']) if (longest(m) >= 0) return { mode: m, length: M.REMIX_LENGTHS[longest(m)] };
+  return null;
+};
 /** the tracks section.own gives patterns to: those given, or each one its scene plays @param {CommandCtx} c @param {CommandArgs} a @returns {number[]} */
 const ownTracks = (c, a) => a.tracks || c.s.tracks.flatMap((_, t) => (((E.sceneOf(c.s, a.k) || { pats: [] }).pats[t] ?? -1) >= 0 ? [t] : []));
 C.defs('arrange', [
@@ -277,9 +304,9 @@ C.defs('arrange', [
     } },
   // a transition for every section that leads somewhere, by the names of the scenes (a song the band wrote has none):
   // a BUILD into a chorus, a peak or a drop; a FILTER DROP into a bridge or a breakdown; a STUTTER into a solo; the
-  // last section slowing to a stop. One undo step; a section that has one keeps it
+  // last section slowing to a stop. None of them over words that are sung. One undo step; a section that has one keeps it
   { id: 'section.autoTx', args: {}, label: 'SUGGEST TRANSITIONS', icon: 'plus', when: c => c.s.sections.length > 1, whyNot: 'A song of two sections or more',
-    tip: 'A transition into each chorus, bridge, solo and the end, by the sections\' names', gen: () => ({}),
+    tip: 'A transition into each chorus, bridge, solo and the end, by the sections\' names. It keeps clear of sung words', gen: () => ({}),
     run: c => { const S = c.s.sections, nm = (/** @type {number} */ k) => String(sceneName(c.s, k)).toUpperCase(), ops = [];
       for (let k = 0; k < S.length; ++k) { if (S[k].transition) continue;
         const next = k + 1 < S.length ? nm(k + 1) : '', here = nm(k), same = next.split(/[ /]/)[0] === here.split(/[ /]/)[0];
@@ -290,7 +317,8 @@ C.defs('arrange', [
         else if (/^(BRIDGE|BREAK|BREAKDOWN|MIDDLE)/.test(next)) mode = 'FILTER DROP';
         else if (/^SOLO/.test(next)) { mode = 'STUTTER'; length = '1/2 BAR'; }
         else if (/^(VERSE|OUTRO|OUT)/.test(next) && /^(CHORUS|PEAK|DROP)/.test(here)) { mode = 'ECHO OUT'; length = '1/2 BAR'; }
-        if (mode) ops.push(O.set(['sections', k, 'transition'], { mode, length, mix: 100, seed: 1 + k }));
+        const clear = mode && A.clearOfWords(c.s, k, mode, length);
+        if (clear) ops.push(O.set(['sections', k, 'transition'], { ...clear, mix: 100, seed: 1 + k }));
       }
       Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
       return ops; } },

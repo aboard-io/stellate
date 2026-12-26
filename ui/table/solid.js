@@ -46,20 +46,24 @@ const flats = b => {
   const a = b.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); b.key = key;
   return (b.flat = b.solids.map(q => (q.p ? q : flatten(q, b.x, b.y, c, s))));
 };
-/** how far apart two flat shapes are: the most that any line of sight between them shows @param {Flat} a @param {Flat} b */
-function apart(a, b) {
+/** how far apart two flat shapes are: the most that any line of sight between them shows. Asked only whether it is `enough`, it stops at
+ *  the first line that shows it @param {Flat} a @param {Flat} b @param {number} [enough] */
+function apart(a, b, enough = Infinity) {
   if (a.lo >= b.hi - 0.05 || b.lo >= a.hi - 0.05) return Infinity;
-  let most = -Infinity;
+  const A = a.p, B = b.p, round = a.r + b.r; let most = -Infinity;
   const look = (/** @type {number} */ nx, /** @type {number} */ ny) => {
-    const l = Math.hypot(nx, ny); if (l < 1e-9) return; nx /= l; ny /= l;
+    const l = Math.sqrt(nx * nx + ny * ny); if (l < 1e-9) return false; nx /= l; ny /= l;
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const e of a.p) { const v = e[0] * nx + e[1] * ny; a0 = Math.min(a0, v); a1 = Math.max(a1, v); }
-    for (const e of b.p) { const v = e[0] * nx + e[1] * ny; b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
-    most = Math.max(most, b0 - a1, a0 - b1);
+    for (let i = 0; i < A.length; ++i) { const v = A[i][0] * nx + A[i][1] * ny; if (v < a0) a0 = v; if (v > a1) a1 = v; }
+    for (let i = 0; i < B.length; ++i) { const v = B[i][0] * nx + B[i][1] * ny; if (v < b0) b0 = v; if (v > b1) b1 = v; }
+    const m = Math.max(b0 - a1, a0 - b1); if (m > most) most = m;
+    return most - round >= enough;
   };
-  for (const e of [a.p, b.p]) if (e.length > 1) for (let i = 0; i < e.length; ++i) { const f = e[(i + 1) % e.length]; look(f[1] - e[i][1], e[i][0] - f[0]); }
-  for (const e of a.p) for (const f of b.p) look(f[0] - e[0], f[1] - e[1]);
-  return (most === -Infinity ? 0 : most) - a.r - b.r;
+  if (enough < Infinity && look(b.x - a.x, b.y - a.y)) return most - round; // (most often it shows along the line between their middles)
+  if (A.length > 1) for (let i = 0; i < A.length; ++i) { const f = A[(i + 1) % A.length]; if (look(f[1] - A[i][1], A[i][0] - f[0])) return most - round; }
+  if (B.length > 1) for (let i = 0; i < B.length; ++i) { const f = B[(i + 1) % B.length]; if (look(f[1] - B[i][1], B[i][0] - f[0])) return most - round; }
+  for (const e of A) for (const f of B) if (look(f[0] - e[0], f[1] - e[1])) return most - round;
+  return (most === -Infinity ? 0 : most) - round;
 }
 /** @param {Body} a @param {Body} b */
 const gap = (a, b) => { let least = Infinity; for (const p of flats(a)) for (const q of flats(b)) least = Math.min(least, apart(p, q)); return least; };
@@ -68,7 +72,7 @@ const gap = (a, b) => { let least = Infinity; for (const p of flats(a)) for (con
 /** @param {Body} a @param {Body[]} others @param {number} [air] */
 const clear = (a, others, air = -HAIR) => {
   const A = flats(a);
-  for (const b of others) { if (a.id === b.id) continue; const B = flats(b); for (const p of A) for (const q of B) if (Math.hypot(p.x - q.x, p.y - q.y) < p.far + q.far + air && apart(p, q) < air) return false; }
+  for (const b of others) { if (a.id === b.id) continue; const B = flats(b); for (const p of A) for (const q of B) { if (p.lo >= q.hi || q.lo >= p.hi) continue; const x = p.x - q.x, y = p.y - q.y, r = p.far + q.far + air; if (r > 0 && x * x + y * y < r * r && apart(p, q, air) < air) return false; } }
   return true;
 };
 /** the ties between bodies that are all here, but for those of one of them: each with the ids it may touch @param {Body[]} here @param {Tie[]} ties @param {any} [not] */
@@ -84,7 +88,7 @@ const near = (a, here, ties = [], clearance = -HAIR) => {
   const hits = (/** @type {Flat} */ q, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ air) => {
     if (Math.hypot(x - q.x, y - q.y) >= ring + q.far + air) return false;
     const dx = x - a.x, dy = y - a.y;
-    return own.some(p => !(p.lo >= q.hi || q.lo >= p.hi) && Math.hypot(p.x + dx - q.x, p.y + dy - q.y) < p.far + q.far + air && apart({ ...p, x: p.x + dx, y: p.y + dy, p: p.p.map(e => [e[0] + dx, e[1] + dy]) }, q) < air);
+    return own.some(p => !(p.lo >= q.hi || q.lo >= p.hi) && Math.hypot(p.x + dx - q.x, p.y + dy - q.y) < p.far + q.far + air && apart({ ...p, x: p.x + dx, y: p.y + dy, p: p.p.map(e => [e[0] + dx, e[1] + dy]) }, q, air) < air);
   };
   const ok = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ air) => {
     for (let i = 0; i < all.length; ++i) if (hits(all[i], x, y, air)) { if (i) all.unshift(all.splice(i, 1)[0]); return false; }

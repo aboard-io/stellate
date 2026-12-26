@@ -584,10 +584,10 @@ async function openPage() {
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ U, wideOf, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
-  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
+  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
-  // (her card may come after the page, or not at all)
-  M.onHerCard = () => { if (M.herCard.state !== 'loading') paint(); };
+  // (a singer's card may come after the page, or not at all)
+  M.onSingerCard = state => { if (state !== 'loading') paint(); };
   LENT = helpers(); TR = LENT.TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** the metre of the song, chosen from those there are names for */

@@ -56,7 +56,7 @@
   "voice.engine": {
    "about": "Chooses how the voices are made.",
    "args": {
-    "value": "0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman, learned from her recordings."
+    "value": "0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman or one man, learned from recordings. The voice type says which."
    },
    "needs": "a VOICE operator",
    "notes": "It clears the engines that `voice.singerEngine` gave to single singers.",

@@ -1,0 +1,40 @@
+# A needle on two arms that draws on smoked glass. Where it is, is where the sound is (src/stellate88/table/Needleplate.h).
+# @title Needle plate
+# @about Its wheel moves a needle over smoked glass. The sound led through it goes where the needle goes.
+thing needleplate v1
+  knob COUNT = 0
+  knob TIMES = 78.6
+  knob SECOND = 38
+  knob SLIP = 30
+  knob WIDE = 70
+  knob DEEP = 60
+  knob LEVEL = 80
+  native needleplate
+  stands 18 18 17
+  weighs 1600
+  gear COUNT 3.6 6
+  solid cylinder 0 0 6 8.8 10.6
+  price 0.2
+  control COUNT "Steps round" choice 16 32 "" "How many steps its wheel has. The first arm goes round once in as many."
+  control TIMES "Second arm" choice -7 7 "" "How often the second arm goes round for once of the first. Below nothing it goes the other way."
+  control SECOND "Its length" linear 0 60 "%" "How long the second arm is. At nothing the needle draws a circle."
+  control SLIP "Slips" linear 0 100 "%" "The figure turns a little each time round, and so never closes."
+  control WIDE "Side to side" linear 0 100 "%" "How far the sound goes left and right with the needle."
+  control DEEP "Near and far" linear 0 100 "%" "How much duller the sound is as the needle goes away from you."
+  control LEVEL "Loud" linear 0 100 "%" "How loud what comes out is."
+  main DEEP
+  group "Figure" COUNT TIMES SECOND SLIP
+  group "Sound" WIDE DEEP LEVEL
+  in "What it moves"
+  out "Where the needle is"
+  handle DEEP up
+  handle SECOND across
+  preset "Five petals" TIMES 78.6 SECOND 38 SLIP 30 WIDE 70 DEEP 60
+  preset "A slow circle" TIMES 57.1 SECOND 0 SLIP 0 WIDE 90 DEEP 40
+  preset "Backwards star" TIMES 21.4 SECOND 60 SLIP 20 WIDE 80 DEEP 80
+  preset "Two rooms" TIMES 0 SECOND 100 SLIP 70 WIDE 100 DEEP 100
+  when knocked "The needle jumps, and the sound with it."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "What is led in goes round with the needle."
+  when alone "The needle stays where it is, and so does the sound."

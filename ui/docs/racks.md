@@ -8,7 +8,7 @@ A modular rack is an instrument made of modules that cables join. Each module do
 
 Use a rack to build a sound whose parts and order you choose. A rack plays a track of the song. A rack can also be [written as a script](#in-spl).
 
-Some racks are cases in which you can move every module. Others are one machine with a fixed panel, such as Walnut, and you turn its knobs.
+Some racks are cases in which you can move every module. Others are one [whole instrument](#whole-instruments) with a panel of its own, such as Walnut, and you turn its knobs.
 
 ## Opening a rack
 
@@ -16,15 +16,17 @@ To open a rack and play it:
 
 1. Click **Library** in the bar.
 2. Click **Racks**.
-   The groups appear, such as **Eurorack** and **Walnut**.
+   The groups appear, such as **Eurorack** and **Whole instruments**.
 3. Click a group.
 4. Click a rack, for example **Acid case** in **Eurorack**.
 5. Click **Open**.
-   The rack opens on a new track of the song.
+   The rack opens on a new track, which is there only while you look.
 6. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
-The cross at the top right goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
+To keep the rack in the song, click **Use** at the top right. A change to the rack keeps it too: a control turned, a cable moved, a module added. A key that you play does not.
+
+The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Notes**. **Undo** takes the track out, with all that you changed in the rack. A rack that you only looked at leaves the song as it was.
 
 ![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
@@ -49,8 +51,6 @@ Table: The bar of a rack
 
 A rack without a case, such as West 208, has no **Case** and no **Save**. Its list of modules opens at those of its own maker. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
 
-A rack with one fixed panel has fewer of these buttons.
-
 ## Turning a knob
 
 Drag a knob up or down to turn it. Hold Shift for small steps. A double click puts it back, and a value that you type replaces the old one. The value appears over the knob while the pointer is on it.
@@ -59,7 +59,7 @@ A switch or a button of a sequencer changes with a click.
 
 ## Connecting modules with cables
 
-A jack is a hole for a cable. The name of an output stands on a small plate, and the name of an input does not. An output can have several cables. An input takes one.
+A jack is a hole for a cable. The name of an output stands on a small plate, and the name of an input does not. A jack can have several cables. What goes into one input is added together.
 
 To run a cable:
 
@@ -99,7 +99,43 @@ To move a module or to take it out:
 
 **Undo** brings a module back with its cables.
 
-A module takes room, power and work. Under each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+A module takes room, power and work. At the foot of the case, for each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+
+## Whole instruments
+
+A whole instrument, such as Walnut, Field Case, Orrery or the DX7, is one module. In a rack it has the same panel, keys and lamps as it has alone, and it sounds the same.
+
+![Walnut in a case: 1 its own panel, 2 its jacks, 3 a module added beside it](img/racks-whole.png)
+
+To put a module beside an instrument:
+
+1. Open the instrument from the group **Whole instruments** in the Library.
+2. Click **Modules**.
+3. Click a module.
+   A case appears around the instrument, with the module at its right. The instrument plays as before until you join the two with a cable.
+
+**Undo** takes the module and the case away.
+
+To put an instrument in a case that you have, click **Modules**, then **Whole instruments**, and choose one. A tall instrument uses two rows.
+
+The jacks are on a narrow plate at the right of the instrument.
+
+Table: The jacks of an instrument
+
+| Jack | Function |
+| --- | --- |
+| **PITCH** | Moves the pitch, one octave for each volt, on top of the note that is played. |
+| **GATE** | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
+| **LEVEL** | Moves the loudness. |
+| **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
+
+Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on the DX7. Field Case has the patch points of its own panel, and they take cables to any other module.
+
+On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
+
+### Taking an instrument apart
+
+An instrument made of a patch, such as the DX7, can be opened into its modules. Click its name, then **Take it apart**. The case then has an oscillator, an envelope and an amplifier for each part of it, and the panel of the instrument is gone. Cables that were in its jacks come out. **Undo** puts it together again.
 
 ## Sending parts of a rack to the mixer
 

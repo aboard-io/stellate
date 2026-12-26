@@ -411,7 +411,7 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
     c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
-    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.circuit = v.circuit; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
 }
 
 // One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE

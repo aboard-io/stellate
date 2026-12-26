@@ -86,6 +86,7 @@ void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int 
         double g = 0; for (int i = 0; i < s.nStroke; ++i) g += w[i] * s.g[i][j];
         const double f = s.hz[j]; // (the blow's spectrum against the mf one's the sizes were measured at)
         g *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * (1 + .05 * dice(h));
+        if (p.spot > 0) g *= .25 + .75 * s88m::cos(1.5 * double(p.spot) * std::min(f / s.hz[0], 14.));
         if (p.loose > 0) g *= s88m::pow(10., double(p.loose) * own.throw_() / 20);
         if (s.vary > 0) g *= s88m::pow(10., s.vary * double(bell(h)) / 20);
         if (s.ph[j] != 0) { h.zr[j] += float(g * s88m::sin(s.ph[j])); h.zi[j] -= float(g * s88m::cos(s.ph[j])); }

@@ -172,7 +172,15 @@ interface S88Model {
   /** a new song's voices are hers */
   sungIsHer(): boolean;
   /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
-  giveHer(patch: any, as?: number): any;
+  giveHer(patch: any, as?: number, his?: boolean): any;
+  /** a tenor's throat or a longer one: the man sings it */
+  singsLow(o: { voiceType?: number }): boolean;
+  /** the operator THE SINGER sings, of a patch's */
+  singerOf(patch: any): any;
+  /** who sings a track */
+  singerOn(tr: any): '' | 'man' | 'woman';
+  /** is a part his, by its voice type and its notes? */
+  isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
   bytesText(n: number): string;
   MEMORY: Record<'rom' | 'ram' | 'vram' | 'vse', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };

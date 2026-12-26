@@ -56,6 +56,11 @@ module.exports = (H, assert) => {
       try { await run('print'); } finally { M.call = call; }
       assert.equal(asked[0][0], 'tabletopHits'); const tr = M.song.tracks[n]; assert.deepEqual(tr.patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 0, 60], [4, -2, 60], [7, 25, 62]]); assert.deepEqual(window.S88Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n);
     },
+    async 'tabletop: of a round of sixty-four bars the first sixteen are written down'() {
+      run('use', { t: 1, preset: 'drums' }); run('bars', { value: 64 }); assert.equal(now().bars, 64); const n = M.song.tracks.length, call = M.call; if (n >= A.maxTracks()) return;
+      M.call = async (_what, _spec, slot) => (slot === 1 ? [0, 36, 1, 250, 36, 0.5, 300, 36, 1, 1020, 36, 1] : []); try { await run('printAll'); } finally { M.call = call; }
+      assert.equal(M.song.tracks.length, n + 1, 'a track was made'); assert.equal(M.song.tracks[n].patterns[0].notes.length, 2); assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
     'tabletop: the tape machine brings the tape with it, once, and nothing stands in its loop'() {
       run('use', { t: 1 }); assert(!M.song.tapeTable); const was = JSON.stringify(M.song); run('add', { kind: 'tape', x: 10, y: 10 }); assert(M.song.tapeTable.things.length > 2); assert(!C.can('tabletop.add', { kind: 'tape' }), 'one to a song');
       doc.undo(); assert.equal(JSON.stringify(M.song), was, 'the machine and its tape are one step'); doc.redo();
@@ -65,6 +70,31 @@ module.exports = (H, assert) => {
       run('move', { slot, x: now().things[1].x, y: now().things[1].y }); assert(apart(now()), 'and the whole loop is moved clear of the rest'); assert.deepEqual(window.S88Schema.validate(M.song), []);
       run('take', { slot }); assert.equal(A.tabletopTape(now()), null); assert(M.song.tapeTable, 'taken off the Table, the song keeps its tape');
       run('use', { t: 1, preset: 'tape' }); assert(now().things.some(t => t.kind === 'tape')); assert(A.tabletopTape(now()));
+    },
+    'tabletop: pegs put in, taken out, slid and raised, and why not'() {
+      run('use', { t: 1, preset: 'drums' }); assert.deepEqual(window.S88Schema.validate(M.song), []); assert(apart(now())); const pins = slot => T.at(now(), slot).pins;
+      run('pins', { slot: 1, list: [[4, 80], [0, 90], [4.05, 10], [99, 5]] }); assert.deepEqual(pins(1), [[0, 90], [4, 80]]); run('pin', { slot: 1, step: 6, high: 50 }); run('pin', { slot: 1, step: 4, high: 20 }); assert.deepEqual(pins(1), [[0, 90], [4, 20], [6, 50]]);
+      run('slide', { slot: 1, step: 6, to: 6.5 }); assert.deepEqual(pins(1)[2], [6.5, 50]); run('slide', { slot: 1, step: 0, to: -1 }); assert.deepEqual(pins(1)[2], [15, 90], 'back past the first hole it is the last'); run('unpin', { slot: 1, step: 15 }); assert.equal(pins(1).length, 2);
+      const no = (id, a) => { assert(!C.when('tabletop.' + id, a)); return C.whyNot('tabletop.' + id, a); }; assert(no('unpin', { slot: 1, step: 3 })); assert(no('pin', { slot: 1, step: 16 })); assert(no('pin', { slot: 0, step: 1 })); assert(no('slide', { slot: 1, step: 4, to: 6.5 }));
+      doc.undo(); assert.equal(pins(1).length, 3, 'each is one undo');
+    },
+    'tabletop: a wheel of another size keeps its place in the train, and nothing stands in anything'() {
+      run('use', { t: 1, preset: 'drums' }); for (const [slot, count] of [[1, 5], [4, 12], [6, 32], [1, 24], [3, 7]]) { const d = T.dial(T.kind('pegwheel'), 'COUNT'); run('set', { slot, key: 'COUNT', value: T.asked(d, count) }); assert.equal(T.steps(T.at(now(), slot)), count); const t = T.trains(now()); assert(Object.values(t).every(q => q.root === 0 && !q.jam), `${slot} to ${count}: ` + JSON.stringify(t)); }
+    },
+    'tabletop: a whole machine stood beside what is there, and moved as one'() {
+      run('use', { t: 1 }); const n = now().things.length; run('bring', { preset: 'drums' }); assert(now().things.length > n + 5); assert(apart(now())); const drive = now().things.find(t => t.kind === 'mainspring'), was = JSON.stringify(T.trains(now()));
+      run('shift', { slot: drive.slot, x: drive.x + 30, y: drive.y - 40 }); assert(T.at(now(), drive.slot).x > drive.x + 5); assert.equal(JSON.stringify(T.trains(now())), was); assert(apart(now())); assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
+    'tabletop: the program\'s own drummers on the wheels, in the time they are written in'() {
+      run('use', { t: 1, preset: 'drums' }); const on = lane => { const w = now().things.find(t => T.kind(t.kind).pins && T.WANTS[Math.round(T.meant(T.dial(T.kind(t.kind), 'STRIKES'), T.value(t, 'STRIKES')))][0] === lane); return w && w.pins.map(q => q[0]).join(); };
+      run('pattern', { name: 'house' }); assert.equal(on('K'), '0,4,8,12'); assert.equal(on('O'), '2,6,10,14'); assert.equal(on('S'), '4,7,12,15', 'no snare: the claps are on it'); assert(A.tabletopBeats().length > 200);
+      for (const g of A.tabletopBeats().filter((_, i) => i % 9 === 0)) { run('pattern', { name: g.name }); const t = T.trains(now()); assert(Object.values(t).every(q => q.root === 0 && !q.jam), g.name); assert(apart(now()), g.name); assert(now().things.some(x => x.pins?.length)); }
+      assert(!C.when('tabletop.pattern', { name: 'no such music' }));
+    },
+    async 'tabletop: from a drum track to the wheels, and from the wheels to a drum track'() {
+      run('use', { t: 1, preset: 'drums' }); const k = M.song.tracks.findIndex(t => t.mode === 3 && t.patterns.some(p => p.notes.length)); assert(k >= 0); run('learn', { track: k }); assert(now().things.some(t => t.pins?.length)); const n = M.song.tracks.length, call = M.call;
+      if (n >= A.maxTracks()) return; M.call = async (_what, _spec, slot) => (slot === 1 ? [0, 36, 1, 8.03, 36, 0.5] : slot === 2 ? [4, 38, 0.8] : []); try { await run('printAll'); } finally { M.call = call; }
+      const tr = M.song.tracks[n]; assert.equal(tr.mode, 3); assert.equal(tr.patterns[0].notes.length, 3); assert.equal(tr.patterns[0].notes[0].n, 0); assert.deepEqual(window.S88Schema.validate(M.song), []);
     },
     async 'tabletop: a script sets it up'() {
       const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);

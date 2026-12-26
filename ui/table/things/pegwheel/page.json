@@ -1,0 +1,35 @@
+{
+  "id": "table/pegwheel",
+  "sentence": "A ring of pegs that lift one hammer and let it drop.",
+  "chain": {
+    "makes": "A peg with a ramp and a cliff, which lifts a hammer's nose and lets it fall",
+    "shapes": "What stands under the hammer: a skin, a tin, wood or bronze",
+    "stands": "Lying flat, its teeth in the next wheel's"
+  },
+  "play": {
+    "how": "Stand it against the spring drive. Tap a hole to put a peg in, tap a peg to take it out, drag one to slide it.",
+    "range": [36, 60],
+    "riff": [[0, 36, 4]]
+  },
+  "question": "Which wheel comes round first?",
+  "defines": [
+    { "what": "Its count", "listen": "The figure comes round every sixteen steps.",
+      "remove": { "set": "COUNT", "to": 6.9 }, "then": "It comes round every five, and crosses the bar.",
+      "measure": { "of": "strikes in a bar", "goes": "up" } },
+    { "what": "The hammer falls", "listen": "Each blow lands at once, and is a little different.",
+      "remove": { "set": "HAMMER", "to": 0 }, "then": "The wheel turns and nothing is struck.",
+      "measure": { "of": "loudness", "goes": "down" } },
+    { "what": "Its pegs are worn", "listen": "Some blows are always late, by the same amount.",
+      "remove": { "set": "WORN", "to": 0 }, "then": "Every blow is on its step.",
+      "measure": { "of": "milliseconds from the step to the blow", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Knocks the table", "why": "The hammer hits the wood. Whatever feels a knock answers." },
+    { "name": "Slack tin", "why": "A big loose can, struck with bare wood by worn pegs." }
+  ],
+  "relatives": [
+    { "id": "table/mainspring", "why": "What turns it." }
+  ],
+  "history": "Pegs on a turning cylinder have rung church bells and played organs for centuries. Taking a peg out and putting it back elsewhere changes the tune.",
+  "care": "A peg very close behind another strikes softly. The hammer needs time to come down."
+}

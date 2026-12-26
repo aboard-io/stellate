@@ -1,0 +1,92 @@
+{
+  "id": "table/pendulum",
+  "sentence": "A weight that comes back.",
+  "chain": {
+    "makes": "A brass bob, which gravity brings back each time",
+    "shapes": "A small weight over its pivot: the higher, the slower",
+    "stands": "Between two things that it strikes, on a board that passes each knock to the table"
+  },
+  "play": {
+    "how": "Drag across it to make it swing wider and strike harder. Choose what stands on either side. Set two of them free on one table and listen for a minute.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        4
+      ],
+      [
+        4,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "When two of them swing on one table, how long is it until they strike together?",
+  "defines": [
+    {
+      "what": "It strikes at both ends",
+      "listen": "One side, then the other, evenly.",
+      "remove": {
+        "set": "SWING",
+        "to": 0
+      },
+      "then": "It hangs still and strikes nothing.",
+      "measure": {
+        "of": "strikes in a bar",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It keeps to the song",
+      "listen": "It takes four steps from side to side.",
+      "remove": {
+        "set": "KEEPS",
+        "to": 0
+      },
+      "then": "It goes at the speed its length gives it.",
+      "measure": {
+        "of": "milliseconds between strikes",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "What it strikes rings",
+      "listen": "A bell on the one side goes on under the block on the other.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "Both are stopped as soon as they are struck.",
+      "measure": {
+        "of": "how long the bell is heard",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "One of a pair",
+      "why": "It listens for knocks. Two of these fall in step with each other."
+    },
+    {
+      "name": "Knocks the table",
+      "why": "Everything else on the table feels it."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/mainspring",
+      "why": "A clock that ticks but does not swing."
+    },
+    {
+      "id": "table/springdrum",
+      "why": "It rumbles after each strike."
+    }
+  ],
+  "history": "Huygens was ill in bed in 1665 when he saw that his two clocks, on one beam, always swung against each other.",
+  "care": "Hang it level, or it limps."
+}

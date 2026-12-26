@@ -981,6 +981,9 @@ tree-bridge = Bridge
 # Track > Sound > Filter
 tree-bright = Bright
 
+# Labs > The Table
+tree-bring = Bring
+
 # Mix > Whole song
 tree-bring-to-target = Bring to target
 
@@ -5805,6 +5808,9 @@ tree-on-off = On/off
 # Choice for tracks.#.patterns.#.lanes.#.play
 tree-once = Once
 
+# Design
+tree-one-instrument = One instrument
+
 # Track > Sound > Rack
 tree-one-patch = One patch
 
@@ -7014,6 +7020,9 @@ tree-pedal-steel = Pedal steel
 # Labs > Drones
 tree-peg = Peg
 
+# Labs > The Table
+tree-pegs = Pegs
+
 # Choice for labs.mishear.line.#
 tree-pell = pell
 
@@ -7125,7 +7134,7 @@ tree-picture-preset = Picture preset
 # Choice for video.motion.#.shapes.#.chart
 tree-pie = Pie
 
-# Labs > The Fourth Hand
+# Labs > The Table
 tree-pin = Pin
 
 # Choice for tapeTable.things.#.kind
@@ -7148,6 +7157,9 @@ tree-pingpong = Pingpong
 
 # Choice for oscillator waveform
 tree-pink-noise = Pink noise
+
+# Labs > The Table
+tree-pins = Pins
 
 # Choice for Guitar model
 tree-pipa = Pipa
@@ -7409,6 +7421,9 @@ tree-prima-sow = Prima sow
 
 # Labs > The Table
 tree-print = Print
+
+# Labs > The Table
+tree-print-all = Print all
 
 # Labs > Film
 tree-print-movie = Print movie
@@ -8403,7 +8418,7 @@ tree-shehnai = Shehnai
 # Page > Go
 tree-shell = Shell
 
-# Song > Theory > Pitch
+# Labs > The Table
 tree-shift = Shift
 
 # Track > Pattern > Drums
@@ -8526,7 +8541,7 @@ tree-sleigh-bells = Sleigh bells
 # Track > Sound > Layer > Which recording
 tree-slice = Slice
 
-# Song > Theory > Words
+# Labs > The Table
 tree-slide = Slide
 
 # Song > Theory > Pitch
@@ -9200,6 +9215,9 @@ tree-take-cord-away = Take cord away
 
 # Labs > Drones
 tree-take-effect-out = Take effect out
+
+# Track > Sound > Rack
+tree-take-it-apart = Take it apart
 
 # Studios > Room > Chord
 tree-take-it-out = Take it out
@@ -9909,7 +9927,7 @@ tree-unmark = Unmark
 # Song > Meter
 tree-unmetered = Unmetered
 
-# Labs > The Fourth Hand
+# Labs > The Table
 tree-unpin = Unpin
 
 # Design

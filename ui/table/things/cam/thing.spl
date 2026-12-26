@@ -1,0 +1,52 @@
+# A wheel that is not round, and a rod that follows it (src/stellate88/table/Cam.h).
+# @title Cam and rod
+# @about A rod rides on a wheel that is not round, and pushes a control of whatever stands at its end.
+thing cam v1
+  knob COUNT = 33.3
+  knob SHAPE = 0
+  knob PLACE = 0
+  knob THROW = 75
+  knob PUSHES = 0
+  knob SPRING = 71.8
+  knob LEVEL = 40
+  native cam
+  stands 18 18 12
+  weighs 900
+  gear COUNT 3.6 12.6 reach 6.6
+  lever 15
+  solid box 4.6 0 0 3 5 11 rim
+  solid box 6.4 0 6.6 18.2 2.4 2.4 rim
+  price 0.2
+  control COUNT "Steps round" choice 8 32 "" "How many steps the cam takes to go round."
+  control SHAPE "Cam" choice 0 4 "" "What the rod does in one turn."
+  mark SHAPE 0 "Egg"
+  mark SHAPE 25 "Snail"
+  mark SHAPE 50 "Two lobes"
+  mark SHAPE 75 "Four lobes"
+  mark SHAPE 100 "Half and half"
+  control PLACE "Starts at" linear 0 100 "%" "Which part of the cam is under the rod when the song begins."
+  control THROW "Pushes" linear -100 100 "%" "How far it moves the control, up or down."
+  control PUSHES "What it moves" choice 0 2 "" "Which of the controls that the other thing is played by."
+  mark PUSHES 0 "The first"
+  mark PUSHES 50 "The second"
+  mark PUSHES 100 "The third"
+  control SPRING "Spring" exp 10 3000 "" "What holds the rod to the cam. A weak one cannot follow a fast cam, and the rod flies and lands late."
+  control LEVEL "Loud" linear 0 100 "%" "How loud the rod knocks when it lands."
+  main THROW
+  group "Cam" COUNT SHAPE PLACE
+  group "Rod" THROW PUSHES SPRING
+  group "Sound" LEVEL
+  out "The knock"
+  prints
+  belt 0 0 11 1.6
+  handle THROW up
+  handle PLACE across
+  preset "Slow swell" COUNT 100 SHAPE 0 THROW 80
+  preset "Snail" COUNT 33.3 SHAPE 25 THROW 85 SPRING 100
+  preset "On and off" COUNT 33.3 SHAPE 100 THROW 0 SPRING 100
+  preset "It flies" COUNT 0 SHAPE 75 THROW 80 SPRING 16.1 LEVEL 75
+  when knocked "The rod jumps off the cam and lands."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

@@ -26,7 +26,7 @@ export async function ready() {
     wasm: read('s88engine.wasm'),
     lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
-    cards: ['vox-ml', 'singer', 'player-brass', 'player-wind', 'player-bow'].map(card)
+    cards: ['vox-ml', 'singer', 'singer-man', 'player-brass', 'player-wind', 'player-bow'].map(card)
   };
   factory = require('../../ui/s88engine.js');
   kit = { M, Play: window.S88SynthbookPlay, Ear: window.S88SynthbookEar, Lib: window.S88Library, Form: window.S88SynthbookForm };

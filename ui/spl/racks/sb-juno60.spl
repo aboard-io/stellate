@@ -43,8 +43,8 @@ set("env.r", "v", 420)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="juno60" fx=["BBD"]
 play(r, 3000)
-insert.add t=1 type="BBD"
 patch.value key="gain" value=-1.00
 pattern.len value=32
 note.add notes=[{s: 0, n: 41, l: 7, v: 96}, {s: 0, n: 57, l: 7, v: 96}, {s: 0, n: 60, l: 7, v: 96}, {s: 0, n: 64, l: 7, v: 96}, {s: 0, n: 67, l: 7, v: 96}, {s: 16, n: 43, l: 7, v: 96}, {s: 16, n: 59, l: 7, v: 96}, {s: 16, n: 62, l: 7, v: 96}, {s: 16, n: 65, l: 7, v: 96}, {s: 16, n: 69, l: 7, v: 96}]

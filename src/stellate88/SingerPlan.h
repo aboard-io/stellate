@@ -164,7 +164,7 @@ private:
     struct Wave {
         double start, end; Vibrato v; int line;
         bool hers = false, longOne = false;  // the phrasing's own, and what it is
-        double rate = 0, depth = 0, delay = 0, stops = 0, dies = 0, turn = 0, much = 0, skew = 0;
+        double rate = 0, depth = 0, delay = 0, stops = 0, turn = 0, much = 0, skew = 0;
     };
     struct Scoop { double from, at, takes, under; };                // a note reached from under
     struct Drop { double from, to, by; };                           // a phrase's end that falls away
