@@ -71,6 +71,8 @@ fxface-follows-notes = Goes to the notes the other track plays
 fxface-hears-no-note = It hears no single note yet
 # $count is a number of seconds.
 fxface-seconds-ago = { $count } s ago
+fxface-in = In
+fxface-out = Out
 fxface-in-db = In (dB)
 fxface-out-db = Out (dB)
 fxface-nothing = Nothing

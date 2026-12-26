@@ -143,6 +143,7 @@
 .ff-position { stroke: white; stroke-width: 2; fill: var(--pl-ink); pointer-events: none }
 .ff-side, .ff-info { font-size: 13px; font-weight: 600; color: var(--pl-ink) }
 .ff-info { margin: 0 0 12px; font-variant-numeric: tabular-nums }
+.fs-meter { fill: #e3e6e6 }
 .fs-meter-in { fill: var(--pl-soft) }
 .fs-meter-out { fill: var(--f) }
 .fst .ff-listening { color: var(--pl-ink); background: transparent; padding: 0 3px }

@@ -2756,6 +2756,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.swing](cmd-song.md#song-swing), Song and file commands
 - [song.tapTempo](cmd-song.md#song-taptempo), Song and file commands
 - [song.tuning](cmd-song.md#song-tuning), Song and file commands
+- [song.zoom](cmd-song.md#song-zoom), Song and file commands
 - [songlength](lib-genres.md#songlength), The genres library
 - [sort](functions.md#sort), Built-in functions
 - [sound](lib-matrix.md#sound), The matrix library

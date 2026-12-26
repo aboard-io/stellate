@@ -11,7 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
-let g, B, app, data, finder, pictures;
+let g, B, app, data, finder, pictures, bars;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let world = null;       // the library's map, while it is open: { host, opening, atlas }
 let ready = false, whole = false;
@@ -113,9 +113,24 @@ function pane(box, name) {
   return el;
 }
 function song(region) {
-  const box = pane(region, ''), draw = () => box.replaceChildren(g.arrange(box));
-  return body(box, draw, { id: 'song', view: Where.song(g, box, draw), close: g.songPinch(box) });
+  const box = pane(region, ''), surface = () => box.querySelector('.surface');
+  const draw = () => {
+    g.U.from = Math.min(g.U.from, bars.last(box));
+    box.replaceChildren(...g.arrange(box));
+    surface().scrollLeft = g.U.from * g.barWide(box);
+    g.holdName(surface());
+  };
+  const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
+  box.addEventListener('scroll', e => {
+    if (e.target !== surface()) return;
+    // (what the browser rounds is not a move)
+    const wide = g.barWide(box), from = e.target.scrollLeft / wide;
+    if (Math.abs(from - g.U.from) * wide > 1) bars.moved(mine, from);
+  }, true);
+  return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
 }
+/** two fingers that come together make the bars narrower, and leave the place only when they are at their narrowest */
+const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 ? 'middle' : 'start';
 
 function work(region, thing) {
   const { tab } = Places.meaning(thing.id);
@@ -136,17 +151,22 @@ W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.regi
 function lines(box, thing) {
   const { t } = Places.meaning(thing.id), grown = g.moves.grown(box);
   let from = 0, wide = 0;
+  // (one thing, so that Movement is made again only when there is something else in it)
+  const item = { id: thing.id, t, c: '', of: '' };
   const draw = () => {
-    const w = box.clientWidth, bars = g.bars();
-    wide = Math.max(8, (w - grown.HEAD - 24) / bars);
-    from = Math.max(0, Math.min(from, bars * wide - (w - grown.HEAD - 24)));
-    grown.show({ id: thing.id, t, c: g.color(t), of: g.nice(S().tracks[t].name) }, 1,
-      { top: 0, x: grown.HEAD + 8 - from, U: wide, y: 0, h: 1, ny: 0, nh: 1, quiet: true, regions: notes });
+    wide = g.barWide(box);
+    from = Math.min(g.U.from, bars.last(box)) * wide;
+    Object.assign(item, { c: g.color(t), of: g.nice(S().tracks[t].name) });
+    grown.show(item, 1,
+      { top: 0, x: grown.HEAD - from, U: wide, y: 0, h: 1, ny: 0, nh: 1, quiet: true, regions: notes });
   };
   function notes(c, y, height) {
     const tr = S().tracks[t], w = box.clientWidth;
+    let start = 0;
     S().sections.forEach((q, k) => {
-      const x = grown.HEAD + 8 - from + g.secStart(k) * wide, long = g.secBars(q) * wide, p = g.patAt(k, t);
+      const x = grown.HEAD - from + start * wide;
+      start += g.secBars(q);
+      const long = g.secBars(q) * wide, p = g.patAt(k, t);
       if (x > w || x + long < 0) return;
       c.fillStyle = p < 0 ? 'rgba(30,36,40,.07)' : g.color(t);
       c.beginPath();
@@ -155,19 +175,30 @@ function lines(box, thing) {
       if (p >= 0) g.drawNotes(c, tr, tr.patterns[p], x, long, y + 8, height - 16, g.secBars(q) * g.perBar(tr), '#fff');
     });
   }
+  const mine = { box, draw, view: () => box.querySelector('.mv'), down: grown.scroll }, stop = bars.show(mine);
+  /** another bar is the first in view, here and in the song */
+  const move = bar => { g.U.from = Math.max(0, Math.min(bars.last(box), bar)); bars.moved(null, g.U.from); };
   const wheel = e => {
-    if (!e.deltaX || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    if (e.ctrlKey || e.metaKey || !e.deltaX || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    const to = Math.max(0, Math.min(bars.last(box), g.U.from + e.deltaX / wide));
+    // (at the end of the song the wheel is what is around it's)
+    if (Math.abs(to - g.U.from) * wide < 0.5) return;
     e.preventDefault();
-    from += e.deltaX;
-    draw();
+    move(to);
   };
   box.addEventListener('wheel', wheel, { passive: false });
-  const seen = () => (box.clientWidth - grown.HEAD - 24) / wide;
+  const seen = () => (box.clientWidth - grown.HEAD) / wide;
   const view = {
-    read: () => from > 2 ? Where.range(from / wide, from / wide + seen()) : '',
-    go(text) { const r = Where.ranged(text); if (r) { from = r.from * wide; draw(); } },
+    read: () => g.U.zoom !== 1 || from > 2 ? Where.range(from / wide, Math.min(g.bars(), from / wide + seen())) : '',
+    go(text) {
+      const r = Where.ranged(text);
+      if (!r) return;
+      g.U.zoom = g.zoomFor(box, r.to - r.from);
+      move(r.from);
+    },
   };
-  return body(box, draw, { id: thing.id, view, close() { box.removeEventListener('wheel', wheel); grown.hide(); } });
+  return body(box, draw, { id: thing.id, view, atEdge: edgeOf(box),
+    close() { stop(); box.removeEventListener('wheel', wheel); grown.hide(); } });
 }
 
 function library(box) {
@@ -220,7 +251,11 @@ async function fill(mine, el, e) {
   if (mine.gone) return;
   let on;
   if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);
-  else { el.replaceChildren(); on = await W.S88Rooms.mount(mine.id, el, g); }
+  else {
+    el.replaceChildren();
+    W.S88Rooms.under(app.thing(mine.id)?.name || '');
+    on = await W.S88Rooms.mount(mine.id, el, g);
+  }
   if (mine.gone) return void on.close?.();
   mine.on = on;
   if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
@@ -635,6 +670,7 @@ A.nav = {
     follow();
     app.go('all');
   },
+  bars: by => bars.zoom(by),
   zoom(by) {
     if (world) return world.opening.then(page => page?.zoom(by));
     const key = [...app.keys].find(([, n]) => n === (by > 1 ? 'map.nearer' : 'map.further'));
@@ -810,6 +846,8 @@ addEventListener('pointerdown', e => {
   clearTimeout(resting);
   if (late && e.pointerType !== 'touch') settle();
 }, true);
+// (and one whose place on the page has gone: that end is not heard here)
+W.S88Hold.up(() => { touching = false; if (gliding || late) settle(); });
 addEventListener('touchstart', () => { touching = true; }, { capture: true, passive: true });
 for (const e of ['touchend', 'touchcancel']) addEventListener(e, v => {
   if (v.touches.length) return;
@@ -930,6 +968,7 @@ const finderPage = () => ({
 
 async function start() {
   g = await W.S88Daw.lend(repaint);
+  bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
   const openSong = g.openSong;
@@ -1048,6 +1087,6 @@ const S88Surface = W.S88Surface = {
   known: id => !!Places.address(id),
   route: key => world?.atlas?.route(key),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, enter, leave },
+  page: { get g() { return g; }, get touching() { return touching; }, enter, leave },
 };
 })();

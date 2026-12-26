@@ -218,7 +218,7 @@ window.S88Rooms.made.theory = async (el, g) => {
   const paint = () => {
     if (hearing && !get(hearing)) hush();
     pics = [];
-    const top = h('div', { class: 'rbar' }, h('h2', null, msg('theory-title')), choice(msg('theory-title'), [['map', msg('theory-map')], ['rhythm', msg('theory-rhythms')], ['scale', msg('theory-scales')], ['tuning', msg('theory-tunings')], ['example', msg('theory-examples')], ['why', msg('theory-this-song')]], st.tab, v => { hush(); st.tab = v; st.find = ''; g.paint(); el.scrollTop = 0; }));
+    const top = h('div', { class: 'rbar' }, window.S88Rooms.title(msg('theory-title')), choice(msg('theory-title'), [['map', msg('theory-map')], ['rhythm', msg('theory-rhythms')], ['scale', msg('theory-scales')], ['tuning', msg('theory-tunings')], ['example', msg('theory-examples')], ['why', msg('theory-this-song')]], st.tab, v => { hush(); st.tab = v; st.find = ''; g.paint(); el.scrollTop = 0; }));
     if (st.tab === 'map') el.replaceChildren(top, ...[startEl(), mapEl()].filter(Boolean));
     else el.replaceChildren(top, st.tab === 'why' ? whyEl() : shelfEl(st.tab)); };
   window.S88Rooms.stand({

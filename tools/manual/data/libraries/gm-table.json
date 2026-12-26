@@ -1,6 +1,6 @@
 {
- "about": "The gm-table library exposes the single General MIDI table (generated from ui/os/doc/gm-table.js): for each of the 128 programs, whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, together with its loudness trim and measured reason.",
- "intro": "Every part of STELLATE that asks for a General MIDI program — the menu, library, MIDI and MusicXML import, repertoire, commands and SPL libraries — reads this one table.",
+ "about": "The gm-table library holds the General MIDI table. For each of the 128 programs the table says what plays it: a physical model, an ordinary synth patch or the neural network. It also gives the change in level and the reason for the choice.",
+ "intro": "Every part of STELLATE that asks for a General MIDI program reads this one table. The menu, the library, the import of MIDI and MusicXML files, the repertoire, the commands and the SPL libraries all use it.",
  "guide": [
   "models",
   "sound"
