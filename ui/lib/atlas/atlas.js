@@ -61,12 +61,16 @@ function create(el, o) {
   const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
   const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
+  /** on a control that a plug-in has in a thing. That keeps the press for itself, so the map hears of it first */
+  const inUse = (/** @type {PointerEvent} */ e) => !!(/** @type {HTMLElement} */ (e.target).closest('.atlas-uses'));
   const down = (/** @type {PointerEvent} */ e) => {
     stay = false;
-    const inn = m.isLocked();
-    if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return;
+    const inn = m.isLocked(), on = /** @type {HTMLElement} */ (e.target), used = inUse(e);
+    if (inn && e.pointerType !== 'touch' || on.closest('.atlas-x') || used && e.pointerType !== 'touch') return;
     const p = at(e);
     fingers.set(e.pointerId, p);
+    // (one finger on a control is the control's. With a second one it is a pinch, wherever they are)
+    if (used && fingers.size === 1) { m.stop(); return; }
     if (fingers.size === 2) {
       const [a, b] = [...fingers.values()];
       if (!inn) m.stop();
@@ -200,7 +204,7 @@ function create(el, o) {
     else { restoreView(false); run('eye.home'); }
   };
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
-  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
+  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', (/** @type {PointerEvent} */ e) => { if (!inUse(e)) down(e); }], ['pointerdown', (/** @type {PointerEvent} */ e) => { if (inUse(e)) down(e); }, true], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving) && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); };
   const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, watch, run, stats, draw,

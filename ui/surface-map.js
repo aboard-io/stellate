@@ -15,6 +15,7 @@ const inset = ({ x, y, w, h }, a, b = a) => [x + a, y + b, Math.max(.01, w - 2 *
 const quad = q => [q.x, q.y, q.w, q.h];
 
 W.S88SurfaceMap = function (g, { pictures, library, pictureOf, chapterOf, changed }) {
+const Near = W.S88SurfaceNear(g);
 // ======================================================================= where things are
 const NAMES = () => ({ song: msg('surface-stage-clips'), sound: msg('tabs-sound'), effects: msg('tabs-effects'),
   mix: msg('tabs-mix'), shared: msg('surface-stage-returns'), master: msg('daw-master') });
@@ -258,14 +259,14 @@ function even(pen, id) {
 /** An effect as a card: its picture, and its name in one line or two under it. All of the effects of the tracks have as many lines as
  * the longest of their names takes, and so have those that are shared: so all have the same picture or mark, and all a name or none */
 function card(pen, x, color, box, { send = false, plate = true, named = false } = {}) {
-  const { x: x0, y, w, h } = box;
-  if (plate) pen.rect(x0, y, w, h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
+  const { x: x0, y, w } = box, h = box.h - Near.footOf(w, box.h);
+  if (plate) pen.rect(x0, y, w, box.h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
   const name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' }, fits = q => pen.measure(q, look) <= w - 6;
   const kind = (send ? S().fx.map(q => [q, color, true]) : S().tracks.flatMap((tr, t) => (tr.inserts || []).map(q => [q, g.color(t)])))
     .filter(([q]) => busy(q)), all = kind.map(([q]) => g.nice(q.type));
   const one = all.every(fits), two = !one && h >= 56 && all.every(q => fits(q) || q.split(/(?<=[\s-])/).length > 1);
   // (named: it is a place of its own on the map, so it has its name, if not all of it)
-  const rows = h >= 40 && (w >= 40 || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
+  const rows = h >= 40 && (w >= (one || two ? 40 : 52) || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
   const src = shownAll(kind) && effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
   const small = src && wide >= READS ? 0 : Math.min(w - 2, 22, h - 4);
   if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
@@ -406,11 +407,9 @@ const pictured = {
     if (words) pen.wrap(name, w + 9, (pen.h - (two ? 32 : 16)) / 2, room, two ? 2 : 1, look);
   },
   effects(pen, thing) {
-    const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), gap = Math.min(4, pen.w * .02);
+    const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), { w, gap } = Plan.slots(pen.w);
     // (the sound goes straight through, with effects on its way or without)
     pen.rect(0, pen.h / 2 - 1, pen.w, 2, { fill: 'half' + t % COLORS });
-    // (each has its place, whether the next is there or not)
-    const w = (pen.w - gap * (M.MAX_INSERTS - 1)) / M.MAX_INSERTS;
     l.slice(0, M.MAX_INSERTS).forEach((x, i) => card(pen, x, g.color(t), { x: i * (w + gap), y: 0, w, h: pen.h }));
   },
   /** a channel: how loud, and nearer, where from left to right and how much goes to each shared effect */
@@ -552,6 +551,7 @@ const flow = {
   },
   /** the bars along the top, over the held names of the stages */
   ruler(pen, at) { time(pen, at); },
+  controls: (box, at) => Near.put(box, at, edgeOf(at) || namesOf(at)),
   live(pen, at) {
     lanes = at.of;
     names(pen, at);
@@ -572,6 +572,11 @@ function edgeOf(at) {
   if (!row || row.x >= -1) return 0;
   const { names } = Plan.along(shape(), row.w);
   return Math.min(names[1], Math.max(Math.min(132, at.w * .3), row.x + names[1]));
+}
+/** where the names of the tracks end while they stand in their own places */
+function namesOf(at) {
+  const row = S().tracks.map((_, t) => at.of('t' + t)).find(Boolean);
+  return row ? row.x + Plan.along(shape(), row.w).names[1] : 0;
 }
 /** a line around the clip that is chosen, as in the Song view */
 function hand(pen, at) {

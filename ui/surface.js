@@ -725,7 +725,9 @@ A.nav = {
   /** (on the map the library is there too) */
   places: q => mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
   where() {
-    const id = room?.id || app.state.front || editing() || app.chosen || 'song';
+    // (the library beside the song is not where one is)
+    const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
+    const id = room?.id || is(app.state.front) || editing() || is(app.chosen) || 'song';
     return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
   },
 };
