@@ -353,7 +353,7 @@ function cells(t, ppb, began) {
   const own = list.map(c => {
     const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
     seen.set(c.k, i + 1);
-    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on),
+    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on || hand.among(c)), 'data-main': on ? '' : null,
       'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
       style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
   });

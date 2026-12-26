@@ -124,6 +124,57 @@ try {
   for (let i = 0; i < 6; ++i) await p.keyboard.press('ControlOrMeta+z');
   assert.deepEqual(await clips(1), start, 'and all of it undone');
 
+  // ---- several clips: Shift adds one and takes one away, and the hand and the keys do the same to all, in one step of undo
+  { const steps = () => p.evaluate(() => S88Doc.history.length), chosen = n => p.waitForFunction(n => document.querySelectorAll('.cell.full[aria-pressed=true]').length === n, n, { timeout: 4000 }).catch(async () => { throw new Error(n + ' clips should be chosen, not ' + await p.locator('.cell.full[aria-pressed=true]').count()); }), undo = () => p.keyboard.press('ControlOrMeta+z');
+    const both = async () => [await clips(1), await clips(2)], was = await both(), n = await steps(), has = (l, a, b) => l.some(c => c[0] === a && c[1] === b);
+    await k(p, 'c1.1').click();
+    await k(p, 'c2.1').click({ modifiers: ['Shift'] });
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await k(p, 'c4.1').click({ modifiers: ['Shift'] });
+    await chosen(4);
+    await k(p, 'c4.1').click({ modifiers: ['Shift'] });
+    await chosen(3); // (pressed again with Shift, it is let go)
+    await drag(p, await at(1, 5), await at(1, 9));
+    let [bass, guitar] = await both();
+    assert.ok(!has(bass, 4, 8) && has(bass, 8, 12) && has(bass, 12, 16) && has(guitar, 8, 12) && !has(guitar, 4, 8), 'dragged by one of them, all have moved: ' + JSON.stringify([bass, guitar]));
+    assert.equal(await steps(), n + 1, 'in one step');
+    await chosen(3); // (and are chosen still)
+    await undo();
+    assert.deepEqual(await both(), was);
+    // the keys
+    await k(p, 'c1.1').click();
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await p.keyboard.press('ArrowRight');
+    assert.ok(!has(await clips(1), 4, 8) && !has(await clips(2), 4, 8), 'the arrow takes both along');
+    await undo();
+    assert.deepEqual(await both(), was);
+    await k(p, 'c1.1').click();
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await p.keyboard.press('ControlOrMeta+c');
+    await p.mouse.click(...await bar(p, '.nums', 37));
+    await p.keyboard.press('ControlOrMeta+v');
+    assert.ok(has(await clips(1), 36, 40) && has(await clips(2), 36, 40), 'both are put down at the playhead');
+    assert.equal(await steps(), n + 1);
+    await undo();
+    // all of them
+    await k(p, 'c1.1').click();
+    await p.keyboard.press('ControlOrMeta+a');
+    await chosen(await p.locator('.cell.full').count());
+    await k(p, 'c1.2').click({ button: 'right' });
+    await p.locator('.pl-pop h4').waitFor();
+    assert.equal(await p.locator('.pl-pop h4').innerText(), await p.locator('.cell.full').count() + ' clips');
+    await p.keyboard.press('Escape');
+    const before = Date.now();
+    await p.keyboard.press('Delete');
+    await p.waitForFunction(() => !document.querySelector('.cell.full'));
+    assert.ok(Date.now() - before < 4000, 'and it did not take long: ' + (Date.now() - before) + ' ms');
+    assert.equal(await steps(), n + 1);
+    await undo();
+    assert.deepEqual(await both(), was);
+    await k(p, 'c1.1').click();
+    await chosen(1); // (one press chooses one)
+  }
+
   // ---- the head of a track opens its devices; the third tab is the mixer; Close closes all three
   await p.locator('.head[data-t="3"] .tile').dblclick();
   await tabIs(p, 'devices');

@@ -65,6 +65,33 @@ const CLIPS = [
   { id: 'cell.paste', args: {}, label: 'PASTE CLIP', icon: 'dup', tip: 'The clip that was copied, put down at a bar of a track',
     can: (s, a) => (A.clipKept?.clip ? 'A recording was copied. Paste it on a track of recordings' : K.takes(s, a.t, A.clipKept)), make: (s, a) => K.paste(s, a.t, a.at, A.clipKept, A.clipKept.song !== window.S88Doc.loads), ask: () => ({}) },
 ];
+/** Several clips, each by its track and a bar it plays in: the same done to one after the other, or to none if one of them cannot. What
+ * is written is what is new at the end, once. @param {Song} s @param {[number, number][]} list
+ * @param {(s: Song, t: number, at: number) => { ops?: Op[], why?: string }} f @returns {{ ops?: Op[], why?: string }} */
+const eachClip = (s, list, f) => {
+  let now = s;
+  for (const [t, at] of list) { const x = f(now, t, at); if (x.why) return { why: x.why }; now = O.applyAll(now, x.ops || []); }
+  /** @type {Op[]} */ const ops = [], was = /** @type {any} */ (s), is = /** @type {any} */ (now);
+  is.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { for (const k of Object.keys(tr)) if (tr[k] !== was.tracks[t][k]) ops.push(O.set(['tracks', t, k], tr[k])); });
+  for (const k of Object.keys(is)) if (k !== 'tracks' && is[k] !== was[k]) ops.push(O.set([k], is[k]));
+  return { ops };
+};
+/** those in front go first, so that none lies down on one that is still to go @param {[number, number][]} list @param {number} by @param {number} down */
+const frontFirst = (list, by, down) => [...list].sort((a, b) => (b[0] - a[0]) * Math.sign(down) || (b[1] - a[1]) * (Math.sign(by) || 1));
+const isList = (/** @type {any} */ l) => Array.isArray(l) && l.length > 0 && l.every(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite));
+/** the clips of notes that were copied together, from the track and the bar they are put down at @param {CommandArgs} a */
+const keptAt = a => (A.clipKept?.several?.items || []).filter((/** @type {any} */ q) => !q.kept.clip).map((/** @type {any} */ q) => ({ t: a.t + q.down, at: a.at + q.along, kept: q.kept }));
+/** @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string } }[]} */
+const SEVERAL = [
+  { id: 'cell.moveAll', args: { list: 'list', by: 'num', down: 'int?', copy: 'bool?' }, label: 'MOVE CLIPS', icon: 'hand', tip: 'Move several clips together, so many bars along and so many tracks down. With copy, the first ones stay',
+    can: (s, a) => a.list.some((/** @type {number[]} */ q) => q[1] + a.by < 0 && Math.abs(q[1] + a.by) > 1e-6) ? 'There is no bar before the first' : a.list.map((/** @type {number[]} */ q) => s.tracks[q[0] + (a.down || 0)] ? K.fits(s, q[0], q[1], q[0] + (a.down || 0)) : 'There is no track there').find(Boolean) || '',
+    make: (s, a) => { const x = eachClip(s, frontFirst(a.list, a.by, a.down || 0), (now, t, at) => { const c = K.at(now, t, at); return c ? K.move(now, t, at, c.from / K.steps(now.tracks[t]) + a.by, t + (a.down || 0), !!a.copy) : { ops: [] }; }); return x; } },
+  { id: 'cell.clearAll', args: { list: 'list' }, label: 'REMOVE CLIPS', icon: 'trash', tip: 'Take several clips off the song together. Their notes are kept',
+    can: (s, a) => a.list.map((/** @type {number[]} */ q) => K.fits(s, q[0], q[1])).find(Boolean) || '', make: (s, a) => eachClip(s, a.list, K.clear) },
+  { id: 'cell.pasteAll', args: { t: 'int', at: 'num' }, label: 'PASTE CLIPS', icon: 'dup', tip: 'The clips that were copied together, put down as they stood: the first on this track, the earliest at this bar',
+    can: (s, a) => { const l = keptAt(a); return !l.length ? 'Copy several clips first' : l.map((/** @type {any} */ q) => s.tracks[q.t] ? K.takes(s, q.t, q.kept) : 'There is no track there').find(Boolean) || ''; },
+    make: (s, a) => { const l = keptAt(a); let i = 0; return eachClip(s, l.map((/** @type {any} */ q) => [q.t, q.at]), (now, t, at) => { const { kept } = l[i++]; return K.paste(now, t, at, kept, kept.song !== window.S88Doc.loads); }); } },
+];
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
 // Draw only the visible window. Hidden steps remain in the pattern for later resizing.
 /** @type {ArrangeParts['eachHit']} */
@@ -444,8 +471,18 @@ C.defs('arrange', [
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
+  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => args.list && !isList(a.list) ? 'Give the clips as a list, each its track and a bar it plays in' : can(c.s, a),
+    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map(x => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   { id: 'cell.copy', args: { t: 'int', at: 'num' }, label: 'COPY CLIP', icon: 'dup', tip: 'Keep this clip, to be pasted on any track of its kind', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
+  { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every((/** @type {number[]} */ q) => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: 'Choose the clips first',
+    gen: () => null, run: (c, a) => {
+      const all = a.list.map((/** @type {number[]} */ q) => { const spb = K.steps(c.s.tracks[q[0]]), x = K.at(c.s, q[0], q[1]); return { t: q[0], from: x.from / spb, to: x.to / spb, kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } }; });
+      const start = Math.min(...all.map((/** @type {any} */ x) => x.from)), end = Math.max(...all.map((/** @type {any} */ x) => x.to));
+      A.clipKept = { ...all[0].kept, several: { long: Math.ceil(end - start - 1e-6), items: all.map((/** @type {any} */ x) => ({ kept: x.kept, down: x.t - all[0].t, along: x.from - start })) } };
+    } },
   { id: 'section.append', args: { i: 'int' }, whyNot: 'The song holds 512 sections at most', label: 'ADD TO THE SONG', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => 'Scene ' + ((c.s.scenes[a.i] || {}).name || '') + ' at the end of the song, for four bars',
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { U.arrange.at = c.s.sections.length; return E.addSection(c.s, c.s.sections.length, c.s.scenes[a.i].id, 4); } },
   // the song played by hand, kept: what each track played, bar by bar (its pattern, -1 at rest), becomes the arrangement

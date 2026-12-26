@@ -9232,6 +9232,10 @@ mixer-output = Output
 mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 hands-bar = Bar { $at }
+hands-clips = { $count ->
+    [one] { $count } clip
+   *[other] { $count } clips
+}
 hands-copy = Copy
 hands-cut = Cut
 hands-double = Duplicate
