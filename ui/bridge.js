@@ -370,6 +370,8 @@ M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGroo
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
+/** the song that was sent, as the screen has it, and which document that is (M.standing) @type {{ song: Song, of: number | undefined } | null} */
+let sentOf = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
@@ -482,10 +484,11 @@ const songEdits = (a, b) => {
 };
 /** @type {any} */ (M).placesBetween = songEdits; // (for the tests)
 // A status queued before this edit still has the previous parameter values.
-let sentRevision = 0, receivedRevision = 0;
+let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** @param {string} cmd @param {unknown} data */
 async function sendEdit(cmd, data) {
   const revision = ++sentRevision;
+  if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
   try { return await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); }
 }
@@ -504,7 +507,9 @@ function cleanTape(back, length) {
   const clean = tapeClock()-cleanSince;
   return clean >= 30 || (back <= clean && length <= back);
 }
-const sendSong = () => {
+/** @param {boolean} [heard] the notes that the engine recorded are fetched already */
+const sendSong = heard => {
+  if (!heard && overNotes()) { void notesFirst(); return; }
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar && !sentPreview && !M.previewing?.();
@@ -520,6 +525,7 @@ const sendSong = () => {
     restoreRevision = sentRevision + 1;
   }
   const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
+  sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), of: M.standing?.().song } : null;
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const places = atBar ? null : songEdits(sent, song);
@@ -533,6 +539,26 @@ const sendSong = () => {
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
+// ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
+// before a song, or a pattern, is sent over them
+let recordedAt = -Infinity;
+/** may the engine have notes that the song has not yet? */
+const unheard = M.unheard = () => !!T.rec || performance.now() - recordedAt < 300;
+const overNotes = () => {
+  if (!unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentOf.of !== M.standing?.().song) return false;
+  const song = playedSong(M.song), places = patchEdits(sent, song) || songEdits(sent, song);
+  return !places || places.some(([path]) => path[0] === 'tracks' && (path.length < 3 || path[2] === 'patterns'));
+};
+let fetchingNotes = false;
+async function notesFirst() {
+  if (fetchingNotes) return;
+  fetchingNotes = true;
+  if (commitTimer) clearTimeout(commitTimer);
+  // (what changes meanwhile goes with this: M.commit waits)
+  commitTimer = setTimeout(() => {}, 0);
+  try { await fetchSong('RECORDED'); } catch (e) { console.error(e); }
+  finally { fetchingNotes = false; sendSong(true); }
+}
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
 M.replaceAtBar = false;
 M.replaceSoon = () => { M.replaceAtBar = true; };
@@ -548,47 +574,76 @@ const loadSong = M.loadSong, newSong = M.newSong;
 M.loadSong = json => { loadSong(json); M.commit(); };
 M.newSong = () => { newSong(); M.commit(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
-// the engine's song (recorded notes, slices to a kit): to the screen's kernel as ops when it is there
+// the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
+// there is now, as ops of the screen's kernel. So what the screen has changed meanwhile stays, and what the engine is never sent
+// is no difference. One after another: the next begins from what the last one found
+/** @type {Promise<unknown>} */ let fetched = Promise.resolve();
 /** @param {string} [why] */
-async function fetchSong(why) {
+function fetchSong(why) {
+  const next = fetched.then(() => fetchNow(why));
+  fetched = next.catch(() => {});
+  return next;
+}
+/** @param {string} [why] */
+async function fetchNow(why) {
   if (privatePlayback() || M.monitorSong?.()) return;
-  const revision = sentRevision, was = M.standing?.();
+  const H = /** @type {any} */ (M).hosts, strip = (/** @type {any} */ x, /** @type {any} */ song) => H ? H.strip(x, song) : x;
+  // (which document it is asked for: for another one it is nothing. ui/os/doc/store.js)
+  const revision = sentRevision, of = M.standing?.().song;
+  if (sent && sentOf && sentOf.of !== of) return;
+  // (where it is not known what it was sent, it is taken to be the song there is)
+  const known = sent && sentOf, base = known ? sentOf : M.song ? { song: M.song, of } : null;
+  const was = known ? JSON.stringify(sent, withGrooves) : base && M.songForEngine(base.song);
   const json = await call('getSong');
-  if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision) return;
-  // (it was made for the document, and for the look at it, that there was when it was asked for. For another document it is
-  // nothing. If only a look has come or gone, the engine is told of that first, and asked again: ui/os/doc/store.js)
-  const now = M.standing?.();
-  if (was && now && was.song !== now.song) return;
-  if (was && now && was.look !== now.look) { M.flush(); return fetchSong(why); }
+  if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || M.standing?.().song !== of) return;
   if (!json || json === 'null') return; // (it has none yet)
-  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
-    const current = /** @type {any} */ (M.song);
-    if (M.tappedBpm && !current.tempo?.length) {
-      if (current.tempo) next.tempo = current.tempo;
-      else delete next.tempo;
-    }
-    if (current.tracks.some((/** @type {Track} */ tr) => tr.freeze)) {
-      current.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
-        if (tr.freeze) next.tracks[t] = tr;
-      });
-      next.automation = current.automation;
-    }
-    if (current.labs) next.labs = current.labs;
-    if (current.film) {
-      next.film = current.film;
-      for (const key of ['scenes','sections']) (next[key] || []).forEach((/** @type {any} */ x, /** @type {number} */ i) => {
-        const prior = current[key][i];
-        if (!prior || (key === 'scenes' ? x.id !== prior.id : x.scene !== prior.scene)) return;
-        for (const field of ['picture','entrance']) if (prior[field] !== undefined) x[field] = prior[field];
-      });
-    }
-    M.onEngineSong(next, why); return; }
-  loadSong(json);
-  M.onSongChanged && M.onSongChanged(M.song);
+  if (!M.onEngineSong || !M.song) { loadSong(json); M.onSongChanged && M.onSongChanged(M.song); return; }
+  const got = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!why || !base) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
+  const before = JSON.parse(String(was)), mine = strip(before, base.song), its = strip(got, base.song);
+  // (what it was sent since has not taken these away again, unless that was a whole song: they are not sent back to it)
+  if (sent && sentOf && wholeRevision <= revision) {
+    sent = engineDid(before, got, sent);
+    sentOf = { song: engineDid(mine, its, sentOf.song), of };
+  }
+  M.onEngineSong(engineDid(mine, its, M.song, base.song), why);
+}
+/** what is done from WAS to ITS, done to NOW. Which pattern plays is told by the status. FROM: the song that was sent, by which a
+ * track is found that has moved since @param {any} was @param {any} its @param {any} now @param {any} [from] */
+function engineDid(was, its, now, from) {
+  const O = /** @type {any} */ (window).S88Ops;
+  /** @type {Map<string, Path>} */ const notes = new Map();
+  /** where track T is now, -1 when it is gone @param {number} t */
+  const moved = t => {
+    if (!from || now.tracks[t] === from.tracks[t]) return t;
+    const i = now.tracks.indexOf(from.tracks[t]);
+    if (i >= 0 || now.tracks[t]?.name === from.tracks[t]?.name) return i >= 0 ? i : t;
+    return now.tracks.findIndex((/** @type {any} */ x) => x.name === from.tracks[t]?.name);
+  };
+  /** a path of WAS, in NOW @param {Path} path @returns {Path} */
+  const there = path => path[0] === 'tracks' && path.length > 1 ? ['tracks', moved(+path[1]), ...path.slice(2)] : path;
+  for (const op of O.diff(was, its)) {
+    const { path } = op;
+    if (path[0] === 'tracks' && path[2] === 'cur') continue;
+    if (path[0] === 'tracks' && path[2] === 'patterns' && path[4] === 'notes') { notes.set(path.slice(0, 5).join(), path.slice(0, 5)); continue; }
+    // (what the screen has written there itself since stays)
+    if (!O.equal(O.get(was, path), O.get(now, there(path)))) continue;
+    try { now = O.apply(now, { ...op, path: there(path) }); } catch { /* its place is gone */ }
+  }
+  for (const path of notes.values()) {
+    const here = O.get(now, there(path)), a = O.get(was, path) || [], b = O.get(its, path) || [];
+    if (!Array.isArray(here)) continue;
+    // (note by note, where the pattern has been changed here too)
+    const text = (/** @type {any[]} */ l) => new Set(l.map(n => JSON.stringify(n))), old = text(a), young = text(b);
+    const next = O.equal(here, a) ? b : here.filter(n => !old.has(JSON.stringify(n)) || young.has(JSON.stringify(n)));
+    const have = text(next);
+    now = O.apply(now, O.set(there(path), next === b ? O.clone(b) : next.concat(b.filter((/** @type {any} */ n) => !old.has(JSON.stringify(n)) && !have.has(JSON.stringify(n))))));
+  }
+  return now;
 }
 
 /** the notes that the engine has and the song has not yet: waited for, before what they were played on goes */
-M.recorded = () => { M.flush(); return fetchSong('RECORDED'); };
+M.recorded = () => fetchSong('RECORDED');
 
 // ------------------------------------------------------------------ live state
 const MAXT = M.MAX_TRACKS || 16;
@@ -739,6 +794,7 @@ function onStatus(raw) {
   // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
   if (!commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
     applyParams(st.params);
+  if (T.rec) recordedAt = performance.now();
   if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())
     fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;

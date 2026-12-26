@@ -334,10 +334,10 @@ function roomBody(box, thing) {
       mine.on?.close?.();
       if (!own) el.contentWindow?.S88RoomHost?.leave();
       // (notes just played into a rack that is only looked at keep it, and may be on their way still)
-      if (g.recording() && Doc.looked()) {
-        const { look } = Doc.standing();
-        M.recorded().catch(console.error).then(() => { if (Doc.standing().look === look) unlook(); });
-      } else unlook();
+      // (however often it takes its look again until then, it is this room that is closed)
+      const looked = Doc.room();
+      if (M.unheard() && Doc.looked()) M.recorded().catch(console.error).then(() => unlook(looked));
+      else unlook(looked);
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
@@ -352,8 +352,8 @@ function roomBody(box, thing) {
   };
 }
 /** a rack that was only looked at goes from the song again, with its track. Nothing of it rings on */
-function unlook() {
-  if (Doc.lookDone() && !g.playing()) M.allOff();
+function unlook(room) {
+  if (Doc.lookDone(room) && !g.playing()) M.allOff();
 }
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }

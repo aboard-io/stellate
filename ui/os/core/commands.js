@@ -345,7 +345,7 @@ C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
   const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, o) : null;
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
-  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played ? { label, history: false, played: !!o.played } : { label, merge };
+  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial } : { label, merge };
   if (Array.isArray(r)) { checkWrites(c, r); return r.length ? Doc.dispatch(r, how) : true; }
   if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
