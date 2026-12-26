@@ -1097,6 +1097,25 @@ struct LossRoute {
     int nInserts = 0;
 };
 
+// A song's tracks: as many as it has, and no more (a Track is 20 KB, and a song is copied more than once as it is read).
+// Past them every slot reads as one track at rest that nobody writes.
+class Tracks {
+public:
+    Track& operator[](size_t i) { return i < at.size() ? at[i] : rest(); }
+    const Track& operator[](size_t i) const { return i < at.size() ? at[i] : rest(); }
+    size_t size() const { return at.size(); }
+    void size(int n) { at.resize(size_t(n)); }
+    Track* data() { return at.data(); }
+    const Track* data() const { return at.data(); }
+    Track* begin() { return at.data(); }
+    Track* end() { return at.data() + at.size(); }
+    const Track* begin() const { return at.data(); }
+    const Track* end() const { return at.data() + at.size(); }
+private:
+    static Track& rest();
+    std::vector<Track> at;
+};
+
 // ---- THE TAPE TABLE (docs/TAPE-TABLE.md): what its record heads hear (a track after its fader, -1 the mix, -2 nothing)
 // and what it sends to the effects
 struct TapeRoute {
@@ -1123,7 +1142,7 @@ struct Song {
     int swingDiv = 16, key = 0;
     std::string scale = "MAJOR";
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects
-    std::array<Track, numTracks> tracks; // slots; the song has nTracks of them
+    Tracks tracks; // the song's nTracks
     int nTracks = 8;
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<FxSlot, numFx> fx;

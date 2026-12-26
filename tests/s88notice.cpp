@@ -205,6 +205,7 @@ void song() {
     check(shade > none + 40 && shade < untold, "and what is added is the shadow");
     Song s;
     s.nTracks = 2;
+    s.tracks.size(2);
     s.tracks[0].nInserts = 1;
     s.tracks[0].inserts[0] = Test(48000, 8).slot;
     check(insertCanLate(s.tracks[0].inserts[0], s, 48000) && insertLatency(s.tracks[0].inserts[0], s, 48000) == Test(48000, 8).late(),

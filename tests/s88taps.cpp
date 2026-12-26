@@ -58,6 +58,7 @@ std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
     auto sp = std::make_unique<Song>();
     Song& s = *sp;
     s.nTracks = nTracks;
+    s.tracks.size(nTracks);
     s.nGroups = 2;
     s.bpm = 120;
     s.master = 100;

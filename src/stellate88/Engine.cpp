@@ -300,8 +300,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
-        Track& tr = S.tracks[size_t(t)];
         rt.barDirty = true; // the bar is built again from the new song, from where it is
+        if (t >= S.nTracks) { rt.cur = rt.songCur = 0; rt.word = rt.songWord = 0; rt.queued = -1; rt.padSeen = 0; continue; } // (as for a song just opened)
+        Track& tr = S.tracks[size_t(t)];
         // MIDI CC 5 and 65 (glide time, glide on/off) hold over the patch until reset (CC 121)
         if (rt.ccGlideOn == 0) tr.patch.glide = 0;
         else if (rt.ccGlide >= 0) tr.patch.glide = rt.ccGlide;
