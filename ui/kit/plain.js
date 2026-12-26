@@ -22,6 +22,7 @@ function h(tag, props, ...kids) {
 }
 
 const ICONS = {
+  play: { lines: 'M7 5l11 7-11 7z', solid: 'M7 5l11 7-11 7z' },
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
