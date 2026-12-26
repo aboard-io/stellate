@@ -221,6 +221,7 @@ function mountMap(box, app) {
     },
     /** things have come, or are elsewhere now */ news() { ways.clear(); if (app.overlays().length) map.wake(); },
     /** what is drawn or said on things is another */ again() { faces.clear(); ways.clear(); map.wake(); },
+    /** something else is in front of it, or it is seen again */ rest() { map.rest(true); }, wake() { map.rest(false); },
     close() { map.close(); el.remove(); legend.remove(); },
   };
 }

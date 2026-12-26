@@ -8,6 +8,7 @@ import * as GL from './gl.js';
 import * as A from './math.js';
 import * as Model from './model.js';
 const REST = 180;
+/** so long nobody has seen the map, in ms, and the graphics processor lets go of its pictures */ const LONG = 20000;
 /** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {any[]} list @param {any[]} over @param {number} names */
 const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
 /** @typedef {import('./index').View} View */
@@ -22,7 +23,8 @@ function create(el, o) {
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
   const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
   let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
-  const wake = () => { if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  /** nobody sees the map: nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
+  const wake = () => { if (resting) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
   const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, commands: o.commands, only: o.only, history: o.history, looks: o.looks, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   /** what the canvas has now @type {any} */ let worn = o.look;
@@ -216,9 +218,19 @@ function create(el, o) {
     lock: m.lock, commands: m.commands, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); return !shut && !!m.scene.of(id) || m.lock.id === id; },
     fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
+    /** Rest while something else is in front. After a while the graphics processor lets go of the pictures too @param {boolean} on */
+    rest(on) {
+      if (resting === on) return;
+      resting = on;
+      clearTimeout(letGo);
+      if (on) {
+        if (asked) { cancelAnimationFrame(next); asked = false; owed = true; }
+        letGo = +setTimeout(() => { draw.rest?.(); owed = true; }, LONG);
+      } else if (owed) { owed = false; wake(); }
+    },
     stay() { stay = true; }, get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
     find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
-    close() { shut = true; cancelAnimationFrame(next); clearTimeout(wheelT); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
+    close() { shut = true; cancelAnimationFrame(next); clearTimeout(wheelT); clearTimeout(letGo); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
   wake(); return api;
 }
 export { create };
