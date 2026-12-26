@@ -690,6 +690,9 @@ add_executable(s88zones tests/s88zones.cpp)
 target_link_libraries(s88zones PRIVATE s88_engine)
 add_test(NAME s88zones COMMAND s88zones WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # PLAYS INTO (Hands.cpp): two tracks on one instrument
+add_executable(s88slides tests/s88slides.cpp) # the hand that slides, and a cornett's run
+target_link_libraries(s88slides PRIVATE s88_engine)
+add_test(NAME s88slides COMMAND s88slides WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88hands tests/s88hands.cpp)
 target_link_libraries(s88hands PRIVATE s88_engine)
 add_test(NAME s88hands COMMAND s88hands WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

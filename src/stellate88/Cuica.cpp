@@ -2,6 +2,11 @@
 // takes the stick with it until the skin pulls it away, then catches it again: a bow's stick and slip (Bowed.cpp), with a
 // drumhead where the string would be. Only shapes that move at the middle answer, 1 : 2.3 : 3.6 : 4.9. The thumb of the
 // other hand presses the skin from outside, which is how it sings: the key says how hard.
+//
+// It talks in calls, and never holds a note still. The thumb slides from one note to the next, and into the first of a call from
+// under it or over it; the arm is only so long, so a long note is a rub out and a rub back and on, with the thumb bobbing at
+// each turn, which is the laugh. No two are alike: the dice are the note's. How far and how fast are guesses from how it is played.
+#include "BowPlayer.h"
 #include "Hand.h"
 #include "Model.h"
 #include <algorithm>
@@ -12,6 +17,8 @@ namespace {
 constexpr double PI = 3.14159265358979323846;
 constexpr int SHAPES = 4;
 constexpr double RATIO[SHAPES] = { 1, 2.295, 3.598, 4.903 }, WEIGHT[SHAPES] = { 1, .55, .3, .18 }, WIDE[SHAPES] = { 22, 15, 12, 10 }; // (its Q)
+constexpr int CALLING = 100 + HAND_CUICA;  // (what the hand between notes is marked with: BowPlayer.h)
+constexpr float BOB = .09f;                // (seconds either side of a turn that the thumb gives)
 constexpr int TUBE = 4;                    // the shell: a short open tube of brass or tin
 constexpr float TUBE_HZ[TUBE] = { 390, 860, 1650, 3100 }, TUBE_Q[TUBE] = { 3.5f, 4, 5, 4 }, TUBE_GAIN[TUBE] = { .7f, 1.f, .75f, .4f };
 struct Skin {
@@ -20,6 +27,8 @@ struct Skin {
     float b0[TUBE], a1[TUBE], a2[TUBE], s1[TUBE], s2[TUBE];
     double was, over;                     // over: how far the skin is set over the key, so that what is heard is the key
     float force, speed, way, wet, forth, life, breath, lp;
+    // the thumb: how far off the note it begins (semitones), how long it takes, how far it bobs as the arm turns; and the arm's strokes
+    float from, slide, bob, stroke, turned, falls;
     int since, slips;                      // samples since the cloth last lost it; how often it has
     bool slip;
     uint32_t dice;
@@ -28,8 +37,9 @@ struct Skin {
 float chance(uint32_t& d) { d ^= d << 13; d ^= d >> 17; d ^= d << 5; return float(int32_t(d)) * (1.f / 2147483648.f); }
 
 void set(Skin& k, const Ctl& c) {
-    // (the thumb arrives with the arm: each rub starts under its note, and falls away from it)
-    const double lean = -2.6 * s88m::exp(-k.life / .028) - 3 * std::min(1.f, k.breath * 12);
+    const float x = std::clamp(k.life / k.slide, 0.f, 1.f), there = x * x * (3 - 2 * x), turn = k.turned / (2 * BOB) - .5f;
+    const float bob = k.turned >= 0 && turn < 1 ? .5f + .5f * s88m::cos(2 * float(PI) * std::clamp(turn, -.5f, .5f)) : 0.f; // (down and up again about each turn)
+    const double lean = k.from * (1 - there) - k.bob * bob + k.falls * std::min(1.f, k.breath * 12);
     k.hz = std::clamp(c.hz * s88m::pow(2., lean / 12), 60., 2400.) * k.over;
     k.yield = 0;
     for (int i = 0; i < SHAPES; ++i) {
@@ -49,6 +59,19 @@ void begin(Mem m, const Ctl& c) {
         const double w = 2 * PI * TUBE_HZ[i] / c.sr, al = s88m::sin(w) / (2 * TUBE_Q[i]), a0 = 1 + al;
         k.b0[i] = float(al / a0) * TUBE_GAIN[i]; k.a1[i] = float(2 * s88m::cos(w) / a0); k.a2[i] = float(-(1 - al) / a0);
     }
+    // a call: a note soon after another is slid to from it; the first is come at from under, or now and then from over (a squeak)
+    uint32_t dice = c.gesture() * 2246822519u | 1u;
+    for (int i = 0; i < 4; ++i) (void)chance(dice);
+    const auto toss = [&dice] { return .5f + .5f * chance(dice); };
+    const float which = toss(), far_ = toss(), slow = toss();
+    k.from = which < .72f ? -(1.2f + 3.4f * far_) : 1 + 2.6f * far_; k.slide = .05f + .08f * slow;
+    if (c.hand != nullptr && c.hand->model == CALLING && c.hand->hz > 0 && c.now >= c.hand->when && double(c.now - c.hand->when) < .3 * c.sr) {
+        const float left = float(12 * s88m::log2(double(c.hand->hz) / c.hz));
+        if (std::fabs(left) > .5f) k.from = std::clamp(left, -9.f, 9.f) * (.75f + .25f * far_); // (the same note again is begun as a first one is, but nearer)
+        else k.from *= .6f;
+        k.slide = (.03f + .008f * std::fabs(k.from)) * (.8f + .7f * slow);
+    }
+    k.bob = .7f + 1.5f * toss(); k.stroke = .2f + .13f * toss(); k.falls = toss() < .75f ? -(1.5f + 3 * toss()) : 2 * toss(); k.turned = -1;
     set(k, c);
 }
 void block(Mem m, const Ctl& c) {
@@ -57,10 +80,19 @@ void block(Mem m, const Ctl& c) {
     k.life += dt;
     // the arm: off quickly, then a rub that slows a little; back and forth when it is asked to go on
     float reach = 1;
+    if (c.hand != nullptr && k.held) { c.hand->model = CALLING; c.hand->when = c.now + uint64_t(c.n); c.hand->hz = float(k.hz / k.over); }
     if (k.forth > .02f) {
         const float turns = k.life * (1.5f + 9 * k.forth), x = turns - float(int(turns));
         reach = s88m::sin(float(PI) * x); reach = std::sqrt(std::max(reach, 0.f)); k.way = int(turns) % 2 ? -1.f : 1.f;
-    } else reach = .82f + .18f * s88m::exp(-k.life * 3);
+    } else { // a stroke swells and is spent; then the arm turns, a little sooner or later each time
+        const float at = (k.life + .13f * k.stroke) / k.stroke;
+        const int turns = int(at);
+        const float x = at - float(turns);
+        reach = .25f + .8f * std::sqrt(std::max(0.f, s88m::sin(float(PI) * x)));
+        k.way = turns % 2 ? -1.f : 1.f;
+        const float early = (1 - x) * k.stroke, late = x * k.stroke;     // (seconds to the next turn, and since the last)
+        k.turned = early < BOB ? BOB - early : turns > 0 && late < BOB ? BOB + late : -1.f;
+    }
     const float want = k.held ? (.35f + .65f * c.vel) * reach : 0.f;
     k.speed += (want - k.speed) * (1 - s88m::exp(-dt / (k.held ? .007f : .022f)));
     if (!k.held) k.breath += dt;
@@ -94,7 +126,7 @@ float step(Mem m, float pm) {
     double out = 0;
     for (int i = 0; i < SHAPES; ++i) { k.v[i] += push * WEIGHT[i] / k.sr; out += k.v[i] * (i & 1 ? -.8 : 1); }
     if (!std::isfinite(out)) { for (int i = 0; i < SHAPES; ++i) k.x[i] = k.v[i] = 0; out = 0; }
-    float y = float(.45 * out + .8 * (out - k.was) * k.sr / k.w[0]) + (k.slip ? k.speed * .05f * chance(k.dice) : 0.f);
+    float y = float(.45 * out + .8 * (out - k.was) * k.sr / k.w[0]) + (k.slip ? k.speed * .035f * chance(k.dice) : 0.f);
     k.was = out;
     float shell = 0;
     for (int i = 0; i < TUBE; ++i) {

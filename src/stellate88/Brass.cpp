@@ -159,6 +159,12 @@ struct Brass {
     double refHz = 0, refTau = 0; // (the last full search of the bore: where, and the delay its filters add)
     int refSlot = 0;
     float side = 0; // (the horn's B-flat side: 1)
+    // a run (the cornett): its notes share a breath. run 1 in the quickest passage, 0 for a note by itself; flow the breath
+    // the phrase is blown with, which a single note hardly moves; late the samples the fingers are behind; off the pitch the
+    // new note begins at (a share) and how that goes; notes so far, and the dice
+    float run = 0, flow = 0, nudge = 1, settle = 0, settleK = 0;
+    int late = 0;
+    uint32_t notes = 0, seed = 1;
     // what leaves: the bell's high-pass, the mute (or the horn's hand), a DC blocker, the level
     float dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, o0 = 0, o1 = 0;
     Biquad bellHp, m1, m2, m3;
@@ -264,6 +270,29 @@ inline double tabAt(const float (&t)[5][TAB_N], int model, double d) {
 }
 inline float rate(double secs, double fs) { return float(1 - s88m::exp(-1 / (secs * fs))); }
 
+// A NOTE IN A RUN. A cornett's fast notes were each a whole new start: the same air lost, the same flick of the lips, the same
+// bloom, twelve times a second. A player blows through them. The quicker they come the less each is started, and they are
+// uneven the way a hand and a beat are: leant on where the beat falls, a little more going up than coming down, the fingers a
+// few thousandths of a second behind. How uneven is a guess, kept small.
+void inRun(Brass& S, const Ctl& c, int was) {
+    const auto dice = [&](uint32_t k) { // -1..1, off the note's seed and its place in the breath, so the same each time
+        uint32_t h = S.seed ^ (S.notes * 2654435761u + k * 2246822519u + uint32_t(c.note) * 3266489917u);
+        h ^= h >> 15; h *= 0x85EBCA77u; h ^= h >> 13; h *= 0xC2B2AE3Du; h ^= h >> 16;
+        return float(h >> 8) / float(1 << 23) - 1;
+    };
+    ++S.notes;
+    S.run = clip(float((.36 - S.tn) / .2), 0, 1);
+    const double in = c.beat - double(long(c.beat));     // (how far into the beat)
+    const auto by = [&](double at) { const double d = std::fabs(in - at); return d < .06 || d > .94; };
+    const float lean = !c.running ? 0.f : by(0) ? 1.f : by(.5) ? .3f : -.45f;
+    const float up = c.note > was ? 1.f : c.note < was ? -1.f : 0.f;
+    S.nudge = 1 + S.run * (.035f * lean + .018f * up + .03f * dice(1));
+    S.late = int(S.fs * S.run * .0045 * double(1 + .9f * dice(2) - .7f * lean));
+    if (S.late < 0) S.late = 0;
+    S.settle = S.run * (.0016f * -up + .0022f * dice(3)); // (up to 6 cents, gone in a tenth of a second)
+    S.settleK = float(s88m::exp(-1 / (.03 * S.fs)));
+}
+
 void control(Mem m, const Ctl& c, bool first, int model) {
     Brass& S = state<Brass>(m);
     const Op& o = *c.op;
@@ -321,6 +350,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
     tongueGesture(S, c.tongue, first, fsR);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
+    const bool light = !wasHeld && S.held && !first && model == CORNETT; // (tongued again on the same breath)
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it closes the lips' opening over its travel, 25 ms, not at
     // once, so the flow falls and the bore rings down; shut in 4 ms, as it was, the flow's step clicked: docs/WIND.md 10.0)
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (STOP_S * fsR)); }
@@ -342,6 +372,12 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.slot = n; S.vSemis = v; S.fOpen = fOpen;
         S.note = c.note;
     }
+    if (first) { S.seed = c.gesture(); S.flow = clip(c.vel, 0, 1); S.nudge = 1; }
+    else if (model == CORNETT && (slur || light)) {
+        inRun(S, c, was);
+        // (a crescendo takes the breath with it, over several notes: not each note its own brightness)
+        S.flow += (1 - .75f * S.run) * (clip(c.vel, 0, 1) - S.flow);
+    }
     // ---- the bell, the walls and the mouthpiece (set a block; their response is the tuning's)
     const double fp = fOpen;
     S.bellLp.lowpass(H.fBell, 0.7, fs);
@@ -359,8 +395,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.al = float(1 / (2 * fs * Cm));
     S.be = float(1 / (2 * fs * Mm));
     // ---- how hard it is blown
-    const float vel0 = clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
-    const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
+    const float vel0 = model == CORNETT ? S.flow : clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
+    const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel) * S.nudge;
     // Over a full fortissimo (a preset's BREATH 90, velocity 118) more breath drove the lips off their slot, a semitone
     // sharp and rough: a player's lips hold there and give no more, so past it the breath is heard as loudness and edge
     double effort = B * B * s88m::pow(0.7 + 0.3 * double(vel) / 0.79, fPmV), past = 1;
@@ -501,6 +537,19 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.lipHz = S.lipHzT;
         S.fl = S.flT;
         S.tn = 0;
+    } else if (light) {
+        // the tip of the tongue: it shuts the lips for a moment on air that is still moving. Out of a run, or once the breath
+        // has gone, it is nearer a start of its own
+        const float gone = 1 - S.env, own = std::max(gone, 1 - S.run);
+        S.tn = 0; S.earErr = 0; S.stage = 0; S.tongue = TG;
+        S.tau = .3f + .5f * own; S.tauT = 0; S.tauK = rate(.003 + .003 * double(1 - own), fsR);
+        S.lead = std::max(S.lead, (.8f + .2f * own) * clip(1.5f - 3 * std::abs(sOff), 0, 1)); S.leadW = float(target / size / fsR);
+        S.leadK = float(s88m::exp(-1 / ((.05 + .06 * double(own)) * fsR)));
+        // (and the fingers have moved under it, as in a slur)
+        if (slur) {
+            S.lose = .52f; S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
+            S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR);
+        }
     } else if (slur) {
         S.tn = 0;
         S.earErr = 0;
@@ -514,6 +563,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.kickK = rate(kT, fsR);
         S.lose = float(FITP("lose", 0.65)); S.loseK = rate(FITP("loset", 2.4 / H.fOpen), fsR); S.lostK = rate(FITP("lostt", .003), fsR);
         S.lead = float(FITP("slead", 1)) * clip(1.5f - 3 * std::abs(sOff), 0, 1); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .11) * (size > 1 ? size : 1) * fsR))); S.leadW = float(target / size / fsR);
+        if (model == CORNETT) { // (in a run the fingers lift and the air goes straight on; less lost than this and the old note hangs on, 60 ms of it)
+            S.lose *= 1 - .34f * S.run; S.kick *= 1 - .3f * S.run; S.lead *= 1 - .15f * S.run;
+        }
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
@@ -637,19 +689,21 @@ float core(Brass& S, float* b, float pmod) {
     S.pm += (S.pmT - S.pm) * k;
     S.fl += (S.flT - S.fl) * k;
     S.hv += (S.hvT - S.hv) * k;
-    S.lipHz += (S.lipHzT - S.lipHz) * S.kLip;
+    const bool wait = S.late > 0; // (the fingers have yet to move: a run's small unevenness)
+    if (wait) --S.late;
+    else S.lipHz += (S.lipHzT - S.lipHz) * S.kLip;
     // ---- the tongue: behind the lips at a struck note, away once the breath is built
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the lips' constants (their resonance moves under a slur + subtle organic human embouchure life)
-    S.kick -= S.kick * S.kickK;
+    if (!wait) S.kick -= S.kick * S.kickK;
     // what moves slowly (the lips' small life, the breath's bloom, the accent) is worked out every 16 samples and
     // walked to between: a sine and two exponentials a sample cost a tenth of the horn
     if ((S.slowN++ & 15) == 0) slow(S);
     S.life += S.lifeD; S.swell += S.swellD;
     const float lipLife = S.life;
     // (a step holds a lip up to 2; the second mode is r2 times as fast)
-    const float om = std::min(2 * float(PI) * S.lipHz * lipLife * (1 + S.kick) * dt, 1.85f / std::max(1.f, S.r2));
+    const float om = std::min(2 * float(PI) * S.lipHz * lipLife * (wait ? 1 : 1 + S.kick) * dt, 1.85f / std::max(1.f, S.r2));
     const float om2 = om * om, qh = om / (2 * S.lipQ);
     // ---- the mouth: the breath, its bloom and accent (slow, above), and the flutter (the tongue rolling at 25 Hz)
     float pm = S.pm * S.env * S.swell;
@@ -661,22 +715,24 @@ float core(Brass& S, float* b, float pmod) {
         open *= 1 - S.fl * r * r * r * r;
     }
     pm += pmod * 0.1f;
-    if (S.lead > 1e-3f) {
+    if (S.lead > 1e-3f && !wait) {
         S.leadP += S.leadW; if (S.leadP >= 1) S.leadP -= 1;
         pm *= 1 + S.lead * s88m::sin(2 * float(PI) * S.leadP);
         S.lead *= S.leadK;
     }
     // ---- the bore: the wave arriving at the throat, back from the bell
     double xb;
-    if (S.moving) {
+    if (S.moving && !wait) {
         S.hX += (1.05f - S.hX) * S.hXk;
         if (S.hX >= 1) { S.hX = 0; S.dA = S.dB; S.moving = false; }
     }
     if (!S.moving) S.dA += (S.dT - S.dA) * double(S.kSlide);
     {
-        const float xa = lagrange(b, BORE, S.w, S.dA);
+        double off = 1;
+        if (S.settle != 0 && !wait) { off += double(S.settle); S.settle *= S.settleK; if (std::fabs(S.settle) < 1e-6f) S.settle = 0; }
+        const float xa = lagrange(b, BORE, S.w, S.dA * off);
         float xv = xa;
-        if (S.moving) { const float h = S.hX > 1 ? 1 : S.hX; xv = xa + (lagrange(b, BORE, S.w, S.dB) - xa) * h; }
+        if (S.moving) { const float h = S.hX > 1 ? 1 : S.hX; xv = xa + (lagrange(b, BORE, S.w, S.dB * off) - xa) * h; }
         if (S.hv > 0.001f) xv += (lagrange(b, BORE, S.w, S.dH) - xv) * S.hv;
         xb = xv;
     }
@@ -685,7 +741,7 @@ float core(Brass& S, float* b, float pmod) {
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
-    S.lose -= S.lose * S.loseK; S.lost += (S.lose - S.lost) * S.lostK;
+    if (!wait) { S.lose -= S.lose * S.loseK; S.lost += (S.lose - S.lost) * S.lostK; }
     S.gain += (S.gainT - S.gain) * k; S.nlK += (S.nlKT - S.nlK) * k;
     S.off += ((S.held ? 0.f : 1.f) - S.off) * S.offK;
     r *= S.rel * (1 - S.lost) * (1 - S.off * (1 - S.offG));

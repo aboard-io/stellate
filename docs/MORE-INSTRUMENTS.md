@@ -28,7 +28,11 @@ Three things are new in the engine: a course whose second string is an octave aw
 
 **The noise of the hand.** What rubs along a string is measured against the note as it is heard (`Guitar.cpp`, `rubOf`), follows how fast it moves, and ends when it stops. It was once measured against the pluck's force, before the body, and held for the whole slide: on a dobro, whose body answers far under that force, it came out 15 dB louder than the note. Now, in the worst 30 ms of a phrase, the slide's noise is about 45 dB under a guqin's note, 54 under a dobro's and 60 under a pedal steel's. How loud each rubs is a guess: no recording of a long slide was to be had. A slide under a bar or on bare wood also no longer starts with a jump. The pluck's own noise is held 20 dB under the note or more (22 for the biwa, 25 for the guqin): a Martin has 23, a dan tranh 18, a sitar 20 in the first 40 ms.
 
-The pedal steel's patch eases each note in as a foot on the volume pedal does, and shakes the bar slowly once the note is under way.
+**The scrape of a thumb.** A guqin's wound strings scrape under the moving thumb. Each turn of the winding is a small catch of its own size, so the scrape has a pitch: the turns passed in a second, 0.9 to 3 kHz in the phrase that was measured. It is 11 to 19 dB under the note in the worst 30 ms of a slide, louder the faster the thumb goes, and silent when it stops. The number of turns (850 a metre on the thickest string to 1400 on the thinnest) and the loudness are guesses.
+
+**The hand that slides** (`SlideHand.h`). A slide used to be one curve with one time, whatever the distance: a dobro's lick played three times over was the same within 4 cents. Now each move is drawn afresh: when it sets off, how long it takes (longer for a longer way, shorter when the notes are close), where on the way it is quickest, whether it goes past the note by up to a quarter of a semitone or stops short, and how the hand rocks once it is there. Some plucked notes are come up to from under. Every move ends on the note itself. GLIDE is still how long it takes, on average. The dice are the song's seed, the track, and how many moves it has made, so a song plays the same each time. The dobro, the pedal steel, the guqin, every other GUITAR with a glide, and the sarangi, the jinghu and the erhu slide this way. How much each varies is a guess.
+
+**The pedal steel.** Many of its short moves are a pedal's: quick, with no overshoot, and two strings that move together have the same dice. A foot on the volume pedal swells each note in and goes on down as the string fades, never twice alike.
 
 Guessed: the slope of the box's voice above and below 1 kHz (`lean`, up to 3 dB an octave), the noise of the plectrum on the belly, and how much of a string's life the bridge takes.
 
@@ -64,6 +68,8 @@ The uilleann preset adds the engine's drones on the song's key. It has no regula
 
 **Breath.** The air over the edge of the ney, the kaval and the quena goes into the pipe, which colours it as it does the note; a little comes straight to the ear. It keeps step with the tone, so a loud note is no noisier than a soft one, and a little of it comes ahead of the tone. A held note's noise is 23 to 33 dB under its tone (`tools/listen/noise.py`); a recorded flute's is 21 to 37. White, straight to the ear and growing as the square of the breath, as it first was, it was static.
 
+**A cornett's run.** Fast notes are taken on one breath (`Brass.cpp`, `inRun`). Each used to be a new start: detached notes fell 47 dB and began again from nothing, twelve a second. Now a light tongue touches air that is still moving and the level dips 8 dB. The quicker the notes come, the less each is started. They lean on the beat, a little on the way up, and the fingers are a few thousandths of a second uneven. The breath follows the phrase, not each note's velocity. How uneven is a guess. The other winds and horns still start every detached note afresh.
+
 **Overtones.** `tools/model_lab/flue_kin.py` holds what each of the three was asked for and finds the jet, the edge and the radiation that give it. The quena's are read off a measured spectrum of A4 (Diaz and Mendes, DAFx-15: the second to the fifth 10, 22, 30 and 40 dB under the first). The ney's strong twelfth and the kaval's forward odd ones are guesses from how players describe them. The cornett's place between a flugelhorn and a trumpet is a guess too.
 
 ## In tune
@@ -72,7 +78,7 @@ The uilleann preset adds the engine's drones on the song's key. It has no regula
 
 ## What is not here
 
-The gaida and other bagpipes (the BAGPIPE model stands nearest), the sanxian, the yueqin, the ruan, the sheng apart from the sho and the khaen, the tambora and the zabumba, the slide on a wooden guitar as a model of its own (a glide on STEEL does it), and the kick of the pedals of a pedal steel, which bend one string while the others stay.
+The gaida and other bagpipes (the BAGPIPE model stands nearest), the sanxian, the yueqin, the ruan, the sheng apart from the sho and the khaen, the tambora and the zabumba, the slide on a wooden guitar as a model of its own (a glide on STEEL does it).
 
 ## Where they go
 

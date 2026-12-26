@@ -53,7 +53,7 @@ Up to six people clap (PEOPLE), each with other hands and another place between 
 Three things are new in the engine:
 
 - **A scrape** (`ridge`): a stick over some sixty ridges, each a small blow on the same body. The gaps, their unevenness and the swell of the arm were measured on the twelve scrapes.
-- **A cuica** (`Cuica.cpp`): the wet cloth holds the stick and lets it go, as a bow does a string, on a drumhead that moves only in the shapes that move at its middle. The thumb leans until what is heard is the key.
+- **A cuica** (`Cuica.cpp`): the wet cloth holds the stick and lets it go, as a bow does a string, on a drumhead that moves only in the shapes that move at its middle. The thumb leans until what is heard is the key. It never holds still: it slides from one note of a call to the next, into the first from under or over, and bobs as the arm turns, which is the laugh. A long note is several rubs, out and back.
 - **A jaw harp** (`JawHarp.cpp`): the tongue shuts a narrow gap twice a swing, and the mouth is a sharp resonance on one of the overtones.
 
 ## To hear and check it

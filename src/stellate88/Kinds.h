@@ -96,6 +96,10 @@ struct Ctl {
     int track = -1;                    // the track it plays on
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
+    // the player's own dice as a note starts: the song's seed, the track and the note's place since PLAY. seed is thrown for every
+    // control block an LFO runs, so it is another number at another block size: well enough for a pluck's grain, not for a gesture
+    uint32_t who = 0;
+    uint32_t gesture() const { return who ? who : seed; }
     // the note as a machine of its own hears it (Unit.h's NoteOn): the voice's place on its track; whether it is accented;
     // whether it slid here; and a count that goes up with each note a kept voice plays, STRUCK if that one starts afresh
     int voice = 0; bool accent = false, slid = false, struck = true; uint32_t played = 0;

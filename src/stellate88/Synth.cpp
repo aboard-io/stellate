@@ -328,7 +328,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}));
     v.gesture.neck=neck;
     v.age = ++ageCount;
-    rt.newestAge = v.age;
+    rt.newestAge = v.age; ++rt.starts;
     exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
     v.genStarted = false;
@@ -352,6 +352,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.chip = ChipState(); // ---- CHIP (section 63): its macros from the top, tick 0 on this sample
     if (P.chip.on) chipNoteOn(v.chip);
     if (v.pitch != v.pitchTarget) ++rt.glides;
+    v.move = {};
+    if (!drum && !layer) moveHand(v, P, v.pitch, true);
     if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
@@ -591,7 +593,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             const Op& o = P.ops[size_t(i)];
             if (!isSingingOp(o) || !v.choirs[i]) continue;
             ChoirSetup cs;
-            choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
+            choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
             v.choirs[i]->start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
@@ -622,7 +624,8 @@ int Engine::keyOf(const Voice& v, const Patch& P) {
     return k;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd) const {
-    if (!P.keep || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
+    // (a cornett's breath goes on under light tonguing: the next note is taken on the air still moving, Brass.cpp inRun)
+    if (!(P.keep || oneBreath(P)) || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
     return false;
 }
@@ -636,6 +639,29 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
     rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
 }
 
+void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
+    v.move = {};
+    bool open = false;
+    const hand::Manner* m = P.drv.on || v.pad >= 0 ? nullptr : hand::mannerOf(P, v.note, open);
+    if (m == nullptr) return;
+    TrackRt& rt = trk[size_t(v.t)];
+    const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
+    // two strings that move together are one hand's doing, or one foot's: the same dice
+    const bool together = rt.moves > 0 && now >= rt.movedAt && double(now - rt.movedAt) <= .03 * sr;
+    const float since = rt.moves > 0 && !together && now > rt.movedAt ? float(double(now - rt.movedAt) / sr) : 0.f;
+    if (!together) { rt.moveSeed = hash32(cur->song.seed, uint32_t(v.t), ++rt.moves, 0x51DEu); rt.movedAt = now; }
+    int others = 0;
+    for (int i = 0; i < numVoices; ++i) { const Voice& w = voices[size_t(v.t * numVoices + i)]; others += &w != &v && w.on && w.held && w.pad < 0; }
+    const hand::Asked a { float(from), float(v.pitchTarget), v.glideMs / 1000, float(std::fabs(rt.nextLen) * 15 / bpm), since, plucked, others > 0 };
+    const bool slides = std::fabs(from - v.pitchTarget) > .01;
+    if (!slides && plucked && open) return;                          // (an open string: no hand on it)
+    v.move = slides ? hand::slide(*m, a, rt.moveSeed) : plucked ? hand::land(*m, a, rt.moveSeed) : hand::Move {};
+    if (!slides && !plucked) { v.move.on = true; v.move.from = float(v.pitchTarget); v.move.seed = rt.moveSeed; }
+    v.move.t0 = now;
+    if (m->shake > 0) hand::rocking(v.move, *m, rt.moveSeed);
+    v.pitch = v.move.at(0, v.pitchTarget);
+}
+
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
@@ -647,8 +673,10 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.posted = false;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
+    const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
     else if (v.pitch != v.pitchTarget) ++rt.glides;
+    if (v.layer < 0) moveHand(v, P, v.pitch != v.pitchTarget ? was : v.pitchTarget, false);
     exprStart(v, true);
     v.vel = float(vel) / 127.f;
     v.relVel = 0;
@@ -704,7 +732,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 const Op& o = P.ops[size_t(vo)];
                 if (!isSingingOp(o) || !v.choirs[vo]) continue;
                 ChoirSetup cs;
-                choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
+                choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 v.choirs[vo]->start(v.segs, v.nsegs, v.hold, false, cs, sr);
@@ -937,11 +965,17 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     const float age = clampf((lanes[LD_AGE] >= 0 ? lanes[LD_AGE] : P.age - lagAge) + mAge + ageMod, 0, 127) / 127;
     // glide: an exponential approach in pitch with a fixed time, whatever the interval (the acid line's slide)
     if (v.pitch != v.pitchTarget && !(dOn && P.drv.porta > 0)) { // (a driver's portamento moves it a tick at a time)
-        if (v.glideMs > 0) {
+        if (v.move.on) {} // (a hand's way there: below)
+        else if (v.glideMs > 0) {
             const double g = 1 - s88m::exp(-n / (v.glideMs / 1000.0 / 3 * sr));
             v.pitch += (v.pitchTarget - v.pitch) * g;
             if (std::fabs(v.pitch - v.pitchTarget) < 1e-3) v.pitch = v.pitchTarget;
         } else v.pitch = v.pitchTarget;
+    }
+    if (v.move.on) {
+        const double t = (double(sampleClock + uint64_t(i + n)) - double(v.move.t0)) / sr;
+        v.pitch = v.move.at(t, v.pitchTarget);
+        if (v.move.over(t)) { v.move.on = false; v.pitch = v.pitchTarget; }
     }
     if (dOn) pitch += (dv.arpAbs ? keyPitch(v.t, dv.arp) - v.pitch : double(dv.arp)) + double(dv.vib); // the ARP table, the chord, the vibrato
     if (cOn) pitch += (cs.arpAbs ? keyPitch(v.t, cs.arp) - v.pitch : double(cs.arp)) + double(cs.cents) / 100; // (section 63: the ARP and PITCH macros)
