@@ -5,6 +5,7 @@ use "room"
 
 # deck 0 is A (playing to the room), deck 1 is B (the record coming in). One control a step, and the line under the
 # beats says what to do next
+# (crossed: counted while the fader is between a tenth and nine tenths, so eight beats from end to end are some six)
 let room = {
   title: "DJ",
   surface: "dj",
@@ -49,12 +50,12 @@ let room = {
       djstep("Cross over", ["xf"],
       [spin(0), tempomatched(1), offbeat(1, 0), spin(1), crossfader(0), lowcut(0, 0), lowcut(1, 0)], "cross",
       "The room hears only A. Slide the crossfader to B slowly, over eight beats or more.",
-      [crossed(8)],
+      [crossed(6)],
       "Slow enough and nobody hears the join. Now B is the record playing, and A is free for the next one.")),
     djstep("The whole mix", ["play1", "pitch1", "nudge1", "low0", "low1", "xf"],
       [spin(0), pitched(0, 0), cued(1), pitched(1, 0), lowcut(0, 0), lowcut(1, -26), crossfader(0)], "mix",
       "All of it, from A to B. Follow the line under the beats, it says what comes next.",
-      [sametempo(0.2), spinning(1), ontheone(0.5), locked(0.08), lowat(0, -26, -18), lowat(1, -4, 6), crossed(8)],
+      [sametempo(0.2), spinning(1), ontheone(0.5), locked(0.08), lowat(0, -26, -18), lowat(1, -4, 6), crossed(6)],
       "That was a mix: tempo, the one, the beat, the bass, the fade.")
   ]
 }

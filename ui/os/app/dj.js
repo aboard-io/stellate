@@ -342,7 +342,7 @@ const shows = /** @type {Record<string, () => Promise<void>>} */ ({
     await wait(1500);
   },
   bass: async () => { say("Two basslines at once is mud. A's LOW goes down as B's comes up: one bass at a time."); await glide(v => { D.decks[0].eq.low = v; D.decks[1].eq.low = EQ_MIN - v; levels(0); levels(1); }, 0, EQ_MIN, 16, 180); D.decks[1].eq.low = 0; levels(1); await wait(1500); },
-  cross: async () => { say('The crossfader, from A to B, slowly: eight beats or more. The room never hears a join.'); await glide(v => setXf(v), 0, 100, 24, 60000 / tempo(D.decks[0]) * 10 / 24); await wait(1200); },
+  cross: async () => { say('The crossfader, from A to B, slowly: eight beats or more. The room never hears a join.'); await glide(v => setXf(v), 0, 100, 24, 60000 / tempo(D.decks[0]) * 12 / 24); await wait(1200); },
   match: async () => { await shows.tempo(); await shows.nudge(); },
   mix: async () => { await shows.tempo(); await shows.drop(); await shows.nudge(); await shows.bass(); await shows.cross(); },
 });

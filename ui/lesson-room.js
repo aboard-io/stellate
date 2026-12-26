@@ -102,6 +102,16 @@ function build(n, what, host, say) {
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
   n.el.replaceChildren(head, card, bar, body, say);
 
+  // a new step is read first: where its words have gone off the top (a phone, after the hands were busy below), the page goes
+  // back to them, once the hand that finished the step before has let go
+  let held = false, told = U.room.step + ':' + !!U.room.finished;
+  n.el.addEventListener('pointerdown', () => { held = true; }, true);
+  for (const e of ['pointerup', 'pointercancel']) n.el.addEventListener(e, () => { held = false; }, true);
+  const tell = () => {
+    const at = U.room.step + ':' + !!U.room.finished; if (at === told || held || U.room.phase === 'show') return;
+    told = at; if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: root.S88Kit.reduced?.() ? 'auto' : 'smooth' });
+  };
+
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
     live(count, fin + ':' + R.step, () => {
@@ -139,7 +149,7 @@ function build(n, what, host, say) {
     if (!n.el.isConnected) return close();
     w.S88Host.nextFrame(); A.beat(w.S88Host.now()); // (what the commands keep for a frame is asked again)
     if (A.room() && A.room() !== spec) { if (view.close) view.close(); cancelAnimationFrame(n.raf); return build(n, what, host, say); } // (another genre: another lesson)
-    top(); view.paint();
+    top(); view.paint(); tell();
   };
   frame();
   // (which step it is, and of which genre, is in the address: HOUSE.3)

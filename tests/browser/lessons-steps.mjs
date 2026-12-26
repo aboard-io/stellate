@@ -6,6 +6,8 @@ import { chromium, devices } from './site.mjs';
 import { room as opened } from './room.mjs';
 const ALL = ['mix', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'];
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL, { SHOTS, PHONE, NOTES } = process.env;
+// (a few steps count what a hand did, and a showing is no hand: these are done by the commands the hand runs)
+const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['room.another', {}]] };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext(PHONE ? devices['iPhone 13'] : { viewport: { width: 1280, height: 860 } });
 let bad = 0;
@@ -26,6 +28,7 @@ const walk = async name => {
       await look(() => { window.STAY = true; const w = window.S88LessonRoom.kernel; w.S88C.exec('room.show'); });
       for (const t = Date.now(); Date.now() - t < 45000;) { await page.waitForTimeout(150); now = await state(); if (now.k !== i || (now.phase !== 'show' && !now.busy)) break; if (now.ok && !seen) { seen = true; if (SHOTS) await page.page.screenshot({ path: `${SHOTS}/${name}-${String(i + 1).padStart(2, '0')}-shown.png` }); } }
     }
+    if (now.k === i) for (const [id, a] of HANDS[name + ' ' + (i + 1)] || []) { await look(([c, q]) => { window.S88LessonRoom.kernel.S88C.exec(c, q); }, [id, a]); await page.waitForTimeout(400); }
     await look(() => { window.STAY = false; window.S88LessonRoom.kernel.S88State.U.room.touches ||= 1; });
     if (!s.show && !s.heard) { console.log('FAIL ' + said + ': it has no example'); bad++; await look(() => window.S88LessonRoom.kernel.S88C.exec('room.next')); await page.waitForTimeout(250); continue; }
     const passed = () => page.waitForFunction(k => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > k || R.won || R.finished; }, i, { timeout: 26000 }).then(() => true, () => false);

@@ -14,7 +14,7 @@ let room = {
   steps: true,
   root: 36,
   keys: [-2, 0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24],
-  parts: [voicepart(0, "808"), voicepart(1, "303 A"), voicepart(2, "303 B")],
+  parts: [voicepart(0, "Drums"), voicepart(1, "Bass 1"), voicepart(2, "Bass 2")],
   drums: [drumrow(0, "Kick"), drumrow(2, "Clap"), drumrow(3, "Hat"), drumrow(4, "Open")],
   # Each box starts half open, with a little ring and a middling decay, so every knob has somewhere to go.
   start: [turn("DIODE", "CUTOFF", 3.6), turn("DIODE", "REGEN", 0.3), turn("FILTER ENV", "DECAY", 400)],
