@@ -65,6 +65,7 @@ class Singer:
         with np.load(where.MADE / 'ways.npz') as f:
             self.movement = Movement(f['ways'])
             self.manner = f['manner']
+            self.pulse = f['pulse'] if 'pulse' in f.files else None
             self.bursts = json.loads(str(f['bursts']))
         self.much, self.slow = much, slow
         self.net = Net()
@@ -104,7 +105,10 @@ class Singer:
         env, noise, voice = self.net(t(names, torch.long), t(numbers), t(moves), t(manner), t(f0))
         voiced = decide(voice[0].numpy(), phones)
         noise = noise[0].numpy().clip(-120, None)
-        return narrow({'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP})
+        out = {'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP}
+        if self.pulse is not None:
+            out['pulse'] = self.pulse
+        return narrow(out)
 
     def breath(self):
         """The noise of her own H, before the plainest vowel: what a breath taken is made of."""
