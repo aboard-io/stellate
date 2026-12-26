@@ -166,12 +166,33 @@ const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE
   const roll = played({}, [n(2, 0.5, 3)], { swing: 75 }); assert.ok(roll.length === 3 && roll.every((x, i) => x[1] > 0 && (!i || x[0] > roll[i - 1][0])), 'a roll keeps its order: ' + JSON.stringify(roll));
   console.log('ok   swing, shuffle and groove are in the notes');
   // a bent slope and a swell go in as short straight ones
-  const bend = (tempo, swell) => of({ ...early, tempo, swell, sections: [{ scene: 's1', bars: 2 }, { scene: 's2', bars: 2 }] }).tempo, late = bend([{ bar: 0, bpm: 100, to: 'LATE' }, { bar: 4, bpm: 200, to: 'HOLD' }]);
-  assert.deepEqual([late[0], late.find(x => x[0] === 8), late.at(-1)], [[0, 100], [8, 125], [16, 200]]); assert.equal(late.length, 65);
-  const swells = bend([{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 2, bpm: 150, to: 'HOLD' }], 20), at = b => swells.filter(x => x[0] === b).map(x => x[1]);
-  assert.deepEqual([at(1), at(3), at(8), at(9)], [[125], [83.3333], [100, 150], [187.5]], 'ahead, then back, and the step kept');
+  const four = (tempo, swell) => ({ ...early, tempo, swell, sections: [{ scene: 's1', bars: 2 }, { scene: 's2', bars: 2 }] }), bend = (tempo, swell) => of(four(tempo, swell)).tempo;
+  // the seconds from the start to each beat, by the file: its steps and its straight lines, added up a little at a time. And by the engine's rule
+  const added = speed => { const out = [0]; let t = 0; for (let i = 0; i < 16 * 4 * 200; ++i) { t += 60 / speed((i + 0.5) / 800) / 800; if (i % 200 === 199) out.push(t); } return out; };
+  const byFile = l => added(beat => { let i = -1; while (i + 1 < l.length && l[i + 1].at <= beat) ++i; const a = l[i], b = l[i + 1]; return a.line && b ? a.bpm + (b.bpm - a.bpm) * (beat - a.at) / (b.at - a.at) : a.bpm; });
+  const byRule = song => added(beat => { const p = song.tempo.map(x => ({ ...x, at: Math.round(x.bar * 16) / 4 })); let i = -1; while (i + 1 < p.length && p[i + 1].at <= beat) ++i; const a = p[i], b = p[i + 1], x = b ? (beat - a.at) / (b.at - a.at) : 0;
+    return (!b || a.to === 'HOLD' ? a.bpm : a.bpm + (b.bpm - a.bpm) * (a.to === 'LATE' ? x * x : a.to === 'EARLY' ? x * (2 - x) : x)) / (1 - (song.swell || 0) / 100 * Math.sin(Math.PI * beat / 2)); });
+  const file = song => [...S88DawProject.toXml(song).projectXml.matchAll(/<RealPoint time="([^"]*)" value="([^"]*)" interpolation="([^"]*)"/g)].map(m => ({ at: +m[1], bpm: +m[2], line: m[3] === 'linear' }));
+  for (const [what, tempo, swell] of [
+    ['one slope bent late', [{ bar: 0, bpm: 100, to: 'LATE' }, { bar: 4, bpm: 200, to: 'HOLD' }]],
+    ['four times the speed in a sixteenth', [{ bar: 0, bpm: 60, to: 'HOLD' }, { bar: 1, bpm: 60, to: 'LATE' }, { bar: 1.0625, bpm: 240, to: 'HOLD' }]],
+    ['points between the sixteenths, and a line after a bend', [{ bar: 0, bpm: 90, to: 'EARLY' }, { bar: 1.52, bpm: 170, to: 'LINE' }, { bar: 2.97, bpm: 70, to: 'HOLD' }]],
+    ['a swell with a step in it', [{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 2, bpm: 150, to: 'HOLD' }], 20],
+    ['a swell faster than a song can be said to be', [{ bar: 0, bpm: 260, to: 'LINE' }, { bar: 3, bpm: 300, to: 'HOLD' }], 50]]) {
+    const song = four(tempo, swell), a = byFile(file(song)), b = byRule(song), off = Math.max(...a.map((x, i) => Math.abs(x - b[i])));
+    assert.ok(off < 5e-4, what + ': each beat is where the engine has it, ' + (off * 1000).toFixed(2) + ' ms off');
+  }
+  const fast = S88DawProject.toXml(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).projectXml, top = Math.max(...file(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).map(x => x.bpm)); assert.ok(top > 500 && +/<TempoAutomation[^>]* max="(\d+)"/.exec(fast)[1] >= top, 'the file says how fast it goes');
+  // back in a song, whose room is 256 points: the whole song has its tempo, and a beat is where it was
+  const long = { ...early, tempo: [{ bar: 0, bpm: 90, to: 'LATE' }, { bar: 30, bpm: 150, to: 'HOLD' }], swell: 10, sections: [{ scene: 's1', bars: 40 }] }, came = (await S88DawProject.importProject((await S88DawProject.exportProject(long)).bytes)).song, secs = l => l.reduce((t, p, i) => t + ((l[i + 1] || { bar: 40 }).bar - p.bar) * 240 / p.bpm, 0);
+  const sent = file(long).map(x => ({ bar: x.at / 4, bpm: Math.min(300, x.bpm) }));
+  assert.ok(sent.length > 600 && came.tempo.length <= 256 && came.tempo.at(-1).bar > 39 && Math.abs(secs(came.tempo) - secs(sent)) < 0.01, 'a dense map comes back whole: ' + [sent.length, came.tempo.length, came.tempo.at(-1).bar, secs(came.tempo) - secs(sent)]);
   assert.deepEqual(bend([{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 2, bpm: 150, to: 'HOLD' }]), [[0, 100], [8, 150]]);
-  console.log('ok   a bent slope and a swell are kept');
+  console.log('ok   a bent slope and a swell are kept, and last as long as the engine\'s');
+  // a track with a clock of its own goes on through a new section
+  const free = more => of({ ...early, tempo: [], swing: 50, tracks: [{ name: 'GTR', mode: 0, div: 1, ...more, patterns: [{ name: 'A', len: 12, notes: [{ s: 0, n: 40, l: 1, v: 90 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }] }).notes.map(x => x[0] * 4);
+  assert.deepEqual([free({}), free({ clock: 'FREE' })], [[0, 12, 0, 12], [0, 12, 8]], 'twelve steps in bars of sixteen');
+  console.log('ok   a FREE track keeps its own time');
 }
 
 console.log('dawproject: all checks passed');

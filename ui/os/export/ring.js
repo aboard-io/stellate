@@ -46,7 +46,16 @@ function on(clips, end, start = 0) {
   return out.filter(c => c.notes.length);
 }
 
-const api = { on, timing, onThird };
+/** each time a pattern of so many steps comes round in a section: [the times it has been played, the step it starts at, counted from
+ * the section's start]. first: the section's own first step in the song. A track with a clock of its own (FREE) goes by the song's
+ * steps, so it may be part way through as the section begins; any other starts afresh there (Sequencer.cpp, stepSource) */
+function rounds(tr, first, len, steps) {
+  const from = tr.clock === 'FREE' ? Math.round(first) : 0, out = [];
+  for (let n = Math.floor(from / len); n * len < from + steps; ++n) out.push([n, n * len - from]);
+  return out;
+}
+
+const api = { on, timing, onThird, rounds };
 root.S88Ring = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
