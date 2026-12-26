@@ -121,16 +121,18 @@ function found() {
       h('h3', { id: head }, name, h('small', {}, items.length)), rows);
   });
 }
-// The studios are one list, with the rooms of the song first: a press goes into one, so each is two presses from the song
-const HALLS = ROOT + '/studios', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
-const halls = () => !words && !chosen && node === HALLS;
+// The studios are one list, with the rooms of the song first, and so are the racks: a press goes into one, so each is two
+// presses from the song
+const HALLS = ROOT + '/studios', CASES = ROOT + '/racks', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
+const halls = () => !words && !chosen && (node === HALLS || node === CASES);
 function hallList() {
-  const kinds = B.shelves.find(s => s.id === 'studios')?.families || [];
-  const all = [{ name: msg('studio-rooms'), items: page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
+  const cases = node === CASES;
+  const kinds = B.shelves.find(s => s.id === (cases ? 'racks' : 'studios'))?.families || [];
+  const all = [{ name: msg('studio-rooms'), items: cases ? [] : page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
   // (the many lessons come after what one goes to play with)
-  all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
+  if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
-    const some = items.length > LONG && more !== name ? items.slice(0, FEW) : items;
+    const some = !cases && items.length > LONG && more !== name ? items.slice(0, FEW) : items;
     const rows = some.map(x => option({ ...x, says: '' }, () => x.go ? x.go() : page.open(null, x)));
     if (some !== items) rows.push(restOf(name, items.length));
     return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name, h('small', {}, items.length)), rows);
@@ -425,6 +427,8 @@ function choose(id, byHand) {
 function moveTo(id) {
   node = id;
   chosen = id.startsWith('lib/') && source.entry(id) || null;
+  // (into the list of studios, or out of it to the columns)
+  if (view && halls() === list.hidden) draw(); else heading();
   page.dirty();
 }
 /** pressed in what was found */
