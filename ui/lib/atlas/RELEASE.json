@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "c78e655d00f61945b630a1f4896bc694915cf8d2",
+ "commit": "51ec003163b4d88a6450ebf8a902f0b03612740e",
  "files": {
   "docs/LIBRARY.md": "3a5318c381f21b28",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -176,12 +176,12 @@
   "types/shell.d.ts": "c9cdfceb1056ac68",
   "types/theme.d.ts": "cfc8481851233a9e",
   "types/themes.d.ts": "722f7815711adda8",
-  "ui/atlas-page.css": "ded2644eba5336aa",
+  "ui/atlas-page.css": "19e0eeff96652d70",
   "ui/atlas-page.js": "1a78cdebdd9a490e",
   "ui/atlas-time.css": "425d9fcb4ca5f765",
-  "ui/atlas-time.html": "69bb99d16b72d885",
+  "ui/atlas-time.html": "7158843766e2f3fc",
   "ui/atlas-time.js": "06fd7df6566461a8",
-  "ui/atlas.html": "5586c4e918046f67",
+  "ui/atlas.html": "ec96efa93fe54b8b",
   "ui/lib/atlas/access.css": "eb7e89af9af910aa",
   "ui/lib/atlas/access.js": "9d2e5c0b5596fc6d",
   "ui/lib/atlas/atlas.css": "c2ddb73eecea7eb0",
