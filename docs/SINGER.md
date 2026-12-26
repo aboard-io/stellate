@@ -52,7 +52,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - A singer never does a thing twice the same, so the plan does not (`plan/life.py`, measured from twenty singers):
   vowels stray from their beats, consonants differ in length, held notes wander by about 8 cents, and each cycle of a
   vibrato has its own rate and depth. The chance in it starts from the words and notes, so one phrase always makes one
-  plan. The last consonant of a line is drawn out. `plan(..., life=False)` is exact. `beats` are the written ones. The wander is in `f0`: a voice adds none.
+  plan. The last consonant of a line is drawn out. `plan(..., life=False)` is exact.
+  `beats` are the written ones. The wander is in `f0`: a voice adds none.
 
 `tools/sing/phrases` has six phrases (`row.json`) and their plans (`row.plan.json`).
 
@@ -107,3 +108,107 @@ each copy is from its recording, which is not the same as how it sounds.
 where it holds still, and leaves a burst, and the way from one sound to the next, near their own speed
 (`ladder/retime.py`). Where the singer breathes, the plan rests. `python -I tools/sing/vocoder/edges.py` measures the
 copies of the speaker's sentences by the kind of edge.
+
+## How singers phrase
+
+`tools/sing/phrasing` measures how people sing, and phrases a plan the same way. Nobody's voice is copied. The
+repository has pooled numbers only (`habits.json`), and no recording, name or single take.
+
+    from phrasing.phrase import phrase
+    made = phrase(plan, strength=0.8, style='folk', seed=0)
+
+It is a pure function: a plan in, a new plan out. One seed is one performance. `strength` runs from 0 (the plan as it
+was) to 1. The styles are `song` (trained concert singing), `folk`, `patter` and `popular`.
+
+### What a voice must follow
+
+The new plan has three things more. A voice that ignores them gets the timing and pitch, and loses most of the gain.
+
+- `loud`: dB for each frame of `f0`. The voice adds it, in place of any wandering of level of its own.
+- `airy`: dB for each frame. How much more breath there is in the voice.
+- `intakes`: dB for each of `breaths`, against the voice's ordinary loudness.
+
+In the learned voice these take the place of what `life.effort` returns, and of the level in `life.taken`. The breath
+shape there is 34 dB under the voice, so its gain is the intake plus 34.
+
+### What was measured
+
+| Column of `habits.json` | Recordings | Notes | What |
+| --- | --- | --- | --- |
+| `song` | 115 | 14207 | concert singers on old records, trained singers' excerpts |
+| `folk` | 22 | 4165 | Irish melodies by one singer (7), carols by volunteers (15) |
+| `patter` | 46 | 4380 | comic songs by one singer, and music hall by two |
+| `popular` | 21 | 4528 | old popular and blues records, three singers |
+| `plain`, `long` | 81 | 2213 | trained singers told to sing straight, and long notes |
+| `words` | 30 | 810 | "Row, row, row your boat", twenty singers, each sound placed |
+| `words.fast` | 1 | 407 | one very fast list song, each sound placed (its syllables) |
+
+`patter` and `popular` lean on few people. Blues has one singer, who is no style, so it has none of its own.
+Accompanied songs were split first, and a split leaves some of the band in the quiet places. Trust breaths and note
+ends less than pitch and time. Carols with more than one voice, or not followed well, were left out.
+
+The trackers were tried on made signals whose answer is known (`test_hear.py`). Vibrato rate is right to 0.15 Hz and
+its depth to 8%. Its start is right to 0.1 s, a slide to 20 ms, a vowel's start to 20 ms, a breath to 60 ms.
+
+### The rules
+
+A range is the middle half of what was seen.
+
+| | Singers | What `phrase` does |
+| --- | --- | --- |
+| Same words again | four "merrily"s fall 0, 3, 6, 9 dB (5 to 12 in all). At one pitch, three "row"s differ by 0.6 dB and 8 cents | less each time, never the last one's level; most of the fall comes from pitch and phrase |
+| Level | up 0.1 to 0.7 dB a semitone, up 1.2 to 1.8 dB when twice as long, down 1.4 to 2.7 dB over a phrase | the same, half the pitch part, because the voice does the rest |
+| A note's level | swells 3 to 6 dB over its first third and eases off; patter starts loud and falls | one of four measured shapes for each note, no two long ones running alike |
+| Vibrato, how often | song: 38% of notes of 0.35 to 0.6 s, 94% over 1 s. Folk: 14%, 65%. Patter: 12%, 78% | the same odds |
+| Vibrato, where | begins 0.05 to 0.6 s in, ends about 0.1 s before the note (patter 0.27 s) | the same; one long note shakes early, the next late |
+| Vibrato, size | 5.8 to 7.1 Hz, 0.6 of a semitone either way, 0.4 in patter. The level goes with it by 1.7 dB | the same, each cycle different |
+| Slides | half take 40 to 125 ms, wide leaps up most. The new note is reached 40 ms **before** its vowel | the way is made inside the consonants |
+| Scoops | a quarter to a third of phrases begin over 0.8 of a semitone under, for 45 to 90 ms | the same odds, on stressed notes |
+| Inside a short note | it starts 0.3 under to 0.4 over its middle and leans by 0.3 either way | the same |
+| Beat | long notes 40 to 55 ms late, the small word before them 40 ms early, 24 ms of stray | the same; the phrase comes home by its end |
+| Breath, where | 90% breathe after "stream", 23% after "boat"; every 7 to 9 s | after a long note, not before a small word |
+| Breath, cost | the note before keeps 55% of its length; the next vowel is not late | the same, but takes less |
+| Breath, sound | 0.2 to 0.33 s, 23 to 26 dB under the voice, the rest 0.6 s | the same, 5 dB softer |
+| Ends | the level falls 20 dB in 0.12 s. Pitch holds, but 36% of patter endings drop over 1.5 semitones | the same |
+| Consonants | D 105 ms (the plan had 57), M 105 (75), JH 145 (100), last M 160 (135), first R 45 (50). L and R dip the pitch by 0.1, a quarter of them by 0.4 | lengths go to the singers', and vary by a fifth |
+| Consonants, inside | shut: B 65, JH 55, T 45, D 35 ms. Burst to voice: JH 55, T 25, B 5 ms | not used: the voice makes its own |
+| Patter | a stressed syllable 160 ms and 3 dB louder, an unstressed one 110 ms | the same, and no stressed stop is cut short |
+
+P, K and G do not come in "Row, row", so their lengths in slow singing are not measured. Of the fast
+song's five stretches three end slower than they began, by 15 to 40%. That is one song, so no rule was made of it.
+
+One person sang four songs twice (413 vowels). The vowels moved by 45 ms, their level by 1.4 dB
+and their lengths by 10%, in the middle of the differences. The pitch differences there are the tracker's as much as the singer's.
+
+### Does it sound better?
+
+A blind listener had each song plain and phrased, in both orders, with the learned voice at equal loudness.
+
+| Song | Plain or phrased | Sure, out of 10 |
+| --- | --- | --- |
+| Row your boat | phrased, both times | 9, 8 |
+| All through the night | phrased, both times | 10, 9 |
+| A slow song | phrased, both times | 7, 8 |
+| Clementine | phrased, both times | 9, 9 |
+| The major-general (patter) | the same, both times | 8, 9 |
+
+Slow songs at strength 0.8 won 8 times out of 8 with this seed, and 8 out of 8 with another, one
+small change earlier. The listener marks both
+low all the same: 4 or 5 out of 10 against 2 to 4. Patter gains nothing, at any strength tried: it hears the same, or
+the plain one a little better. There the quick vowels squeak and the consonants are swallowed, which is the voice and
+not the phrasing. Use `patter` at 0.4 or less until the voice says quick words well.
+
+Still weak:
+
+- The breath is too loud and always alike. It is one shape of noise: the voice needs several.
+- Long vibrato still sounds regular, though its cycles differ as singers' do. The vowel's colour does not move with it.
+- A note before a breath sounds cut short.
+- "Row" has a pinched, buzzing start. That is the voice.
+
+### Doing it again
+
+`gather.py` takes a recording to rows, `words.py` and `fast_words.py` place the sounds of known words, and `pool.py`
+makes `habits.json`. `again.py` sets two performances of a song side by side. The rows stay outside the repository.
+
+Sources, used for statistics only: VocalSet (CC BY 4.0), a collection of Irish melodies (CC BY-SA 3.0), LibriVox carols
+(public domain), old records in the public domain, and comic songs their author gave to the public.
