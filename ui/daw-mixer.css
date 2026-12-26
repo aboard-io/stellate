@@ -82,6 +82,7 @@
 .pl .phone > .dvplus .pl-b { width: 44px; min-height: 44px }
 .dvface { height: 100%; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; background: var(--tint, #eef1f1); color: var(--c); font-size: 13px; font-weight: 600; text-align: center }
 .phone .dvface { min-height: 96px }
+.dv .fst { box-shadow: none; padding-inline-start: 10px }
 .dvsung { display: flex; flex-direction: column; gap: 6px; height: 100% } .dvsung h4 { margin: 0; font-size: 13px; font-weight: 700 } .dvsung > div { flex: 1; min-height: 0 }
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
