@@ -24,7 +24,7 @@
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
 .mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
 .mxs { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 6px; height: 30px; font-size: 12px; font-weight: 600; color: var(--pl-soft) }
-.panr { height: 30px; display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 3px }
+.panr { height: 30px; margin-top: 3px; display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 3px }
 .panr small { font-size: 12px; font-weight: 600; color: var(--pl-soft); text-align: end; white-space: nowrap }
 .mxst .keys { display: flex; justify-content: center; align-items: center; gap: 3px; height: 30px }
 .mxst .keys small { font-size: 12px; font-weight: 600; color: var(--pl-soft) }
