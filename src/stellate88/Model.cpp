@@ -1945,6 +1945,12 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
     if (tr.wordsFrom == t) tr.wordsFrom = -1;
     tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
+    tr.joins = std::clamp(inum(tj, "joins", -1), -1, s.nTracks - 1);
+    if (tr.joins == t) tr.joins = -1;
+    tr.lent = inum(tj, "lent", 0) != 0;
+    tr.lentPads = tr.lent ? inum(tj, "lentPads", 0) & 0xFFFF : 0;
+    tr.struck = inum(tj, "struck", 0) != 0;
+    tr.hears = inum(tj, "hears", 0) != 0;
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
     tr.width = clampf(num(tj, "width", 100), 0, 200);

@@ -792,6 +792,7 @@ void Engine::renderSpan(int i0, int i1) {
                 renderTrackVoices(t, i, std::min(i1, i + eng::CTL), doTail);
             }
         }
+        if (lends(t)) lendTrack(t, i0, i1);
         prof.acc.voices[t] += profNowMs() - tq;
     };
     if (useParallel) {
@@ -811,10 +812,12 @@ void Engine::renderSpan(int i0, int i1) {
         int nTasks = 0;
         std::array<int, numTracks> serialTracks {};
         int nSerial = 0;
+        if (anyLent) for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].lent) serialTracks[size_t(nSerial++)] = t; // (before the racks that hear them)
         for (int t = 0; t < cur->song.nTracks; ++t) {
             const Track& tr = cur->song.tracks[size_t(t)];
+            if (tr.lent) continue;
             const bool hasMat = tr.patch.n9MatAny;
-            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || externalInstrumentSlot(t)) {
+            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || externalInstrumentSlot(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
             } else {
                 tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
@@ -846,14 +849,15 @@ void Engine::renderSpan(int i0, int i1) {
         if (nTasks > 0) graph.dispatch(tasks.data(), nTasks);
         for (int s = 0; s < nSerial; ++s) runOneTrack(serialTracks[size_t(s)], true);
     } else {
-        for (int t = 0; t < cur->song.nTracks; ++t) runOneTrack(t, !bus);
+        if (anyLent) for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].lent) runOneTrack(t, true);
+        for (int t = 0; t < cur->song.nTracks; ++t) if (!cur->song.tracks[size_t(t)].lent) runOneTrack(t, !bus || lends(t));
     }
     extPlayFrame += (i1 - i0);
     if (!bus) return;
     consoleBus(i0, i1);
     for (int t = 0; t < cur->song.nTracks; ++t) {
         const Track& tr = cur->song.tracks[size_t(t)];
-        if (tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO)) trackTail(t, i0, i1, trackAny[t] || busAny[t]);
+        if (tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO) && !lends(t)) trackTail(t, i0, i1, trackAny[t] || busAny[t]);
     }
 }
 
@@ -962,6 +966,77 @@ void Engine::mixOps(int t, float* const* sl, float* const* sr2, const float* col
     }
 }
 
+// ---- whole tracks in a rack (docs/RACKS.md, Whole instruments). One the rack patches is lent to it: the rack's TRACK unit
+// (UnitTrack.cpp) hears it in the span it is played in, its pads through their strips. What joins a track is added to it before
+// its inserts, so the rack and what stands in it whole go through one strip
+const float* Engine::Near::sound(int track, int pad, int side) const {
+    const Song& S = e.cur->song;
+    if (track < 0 || track >= S.nTracks || !S.tracks[size_t(track)].lent) return e.silence.data();
+    if (pad < 0) return &e.trackBuf[size_t((track * 2 + side) * e.maxBlock)];
+    return pad < e.padsMade(track) && ((e.padSplit[track] & S.tracks[size_t(track)].lentPads) >> pad) & 1 ? e.padOut(track, pad) + side * e.maxBlock : e.silence.data();
+}
+void Engine::Near::strike(int track, int pad, int at, bool down) {
+    if (track < 0 || track >= e.cur->song.nTracks || e.numLive + (down ? 2 : 1) > maxLive) return;
+    e.pushLive(e.sampleClock + uint64_t(at), down ? ev::ON : ev::OFF, track, pad, down ? 100 : 64, NOTE_POSTED);
+}
+void Engine::lendTrack(int t, int i0, int i1) {
+    const Track& tr = cur->song.tracks[size_t(t)];
+    if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
+    const int n = i1 - i0;
+    float *L = &trackBuf[size_t(t * 2 * maxBlock + i0)], *R = L + maxBlock, *own = &keyScratch[size_t(t * 2 * maxBlock)];
+    float *sl[numFx], *sr2[numFx];
+    for (int k = 0; k < numFx; ++k) { sl[k] = &sendBuf[size_t(k * 2 * maxBlock + i0)]; sr2[k] = sl[k] + maxBlock; }
+    Clock clk;
+    clk.inc16 = 1 / s16(); clk.pos16 = playing ? spanP0 + i0 / spanSps : free16 + i0 * clk.inc16; clk.bpm = bpm; clk.sr = sr; clk.running = playing;
+    const bool off = shut(t);
+    const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
+    for (int p = 0; p < padsMade(t); ++p) {
+        if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
+        const PadStrip& ps = kit[size_t(p)].strip;
+        float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
+        if (ps.insert.type != INS_OFF && padIn(t, p).inPath(ps.insert, playing) && !(insHush[t] && ps.insert.type == INS_USER))
+            padIn(t, p).routed(insertDry.data(), insertLatency(ps.insert, cur->song, sr), ps.insert, pL, pR, n, clk, hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, nullptr);
+        padEq(t, p).process(ps.eq, pL, pR, n);
+        float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
+        if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
+        float sends[numFx] = {};
+        for (int k = 0; k < 3 && k < numFx && !off; ++k) sends[k] = clampf(v[2 + k], 0, 100) / 100;
+        const bool alone = (tr.lentPads >> p) & 1; // (it has a cord of its own, and is not in the rest)
+        if (alone) std::fill_n(own, 2 * maxBlock, 0.f);
+        padStrip(t, p).process(pL, pR, v[0], v[1], false, sends, alone ? own : L, alone ? own + maxBlock : R, sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
+        padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
+        if (alone) { std::copy_n(own, n, pL); std::copy_n(own + maxBlock, n, pR); }
+    }
+}
+void Engine::joinTracks(int n) {
+    const Song& S = cur->song;
+    for (int t = 0; t < S.nTracks; ++t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (!tr.lent && tr.joins < 0) continue;
+        float* from = &trackBuf[size_t(t * 2 * maxBlock)];
+        if (!tr.lent) for (int c = 0; c < 2; ++c) { float* to = &trackBuf[size_t((tr.joins * 2 + c) * maxBlock)]; for (int i = 0; i < n; ++i) to[i] += from[c * maxBlock + i]; }
+        std::fill_n(from, 2 * maxBlock, 0.f);
+    }
+}
+bool Engine::shut(int t) const {
+    const Song& S = cur->song;
+    const Track& tr = S.tracks[size_t(t)];
+    const TrackRt& rt = trk[size_t(t)];
+    const int og = S.outOf(tr);
+    if (hands[t] != 0) { // (PLAYS INTO: each hand's MUTE and SOLO are its notes'; the strip is shut when no hand plays)
+        for (int h = 0; h < S.nTracks; ++h) if (((hands[t] >> h) & 1) && !handMuted(h)) return false;
+        return true;
+    }
+    return (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
+}
+float Engine::trackMoved(int t, int d, float own) const {
+    const TrackRt& rt = trk[size_t(t)];
+    if (d <= 0 || !cur->song.tracks[size_t(t)].genT) return own;
+    const DestDef& D = dests()[size_t(d)];
+    const float ln = rt.glane[size_t(d)];
+    return clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : own, rt.txN[size_t(d)]), D.lo, D.hi);
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -977,6 +1052,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int g = 0; opRoute[t] >> g; ++g) if ((opRoute[t] >> g) & 1) hit = caught(opSide(t, g), opSide(t, g) + maxBlock, n) || hit;
         if (hit) healVoices(t);
     }
+    if (anyLent) joinTracks(n);
     Clock clk;
     clk.inc16 = 1 / s16();
     clk.pos16 = clock16() - n * clk.inc16; // the clock has moved on to the block's end
@@ -1010,13 +1086,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
         }
     }
-    auto tmove = [&](int t, int d, float own) {
-        const TrackRt& rt = trk[size_t(t)];
-        if (d <= 0 || !S.tracks[size_t(t)].genT) return own;
-        const DestDef& D = dests()[size_t(d)];
-        const float ln = rt.glane[size_t(d)];
-        return clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : own, rt.txN[size_t(d)]), D.lo, D.hi);
-    };
+    auto tmove = [&](int t, int d, float own) { return trackMoved(t, d, own); };
     static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dSend = destIndex("SEND A"), dEq = destIndex("EQ LOW"), dIns = destIndex("INSERT 1 P1");
     static const int dFeed = destIndex("FEED A"), dWidth = destIndex("TRACK WIDTH"), dFxp = destIndex("FX A P1");
     static const int dKeyHp = destIndex("INSERT 1 KEY HP");
@@ -1036,7 +1106,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (!((trackKeyMask >> t) & 1)) continue;
         float* k = &keyBuf[size_t(t * maxBlock)];
         for (int i = 0; i < n; ++i) k[i] = (bL[i] + bL[i + maxBlock]) * 0.5f;
-        for (int p = 0; padSplit[t] >> p; ++p)
+        for (int p = 0; !lends(t) && padSplit[t] >> p; ++p) // (one that lends its sound has them in it already)
             if ((padSplit[t] >> p) & 1) { const float* pL = padOut(t, p); for (int i = 0; i < n; ++i) k[i] += (pL[i] + pL[i + maxBlock]) * 0.5f; }
         if (auxRoute[t]) for (int p = 0; p < auxOuts; ++p) // (and a rack's AUX OUTs with them: the KEY is the whole track)
             if ((auxRoute[t] >> p) & 1) { const float *pL = rackOuts[t].get()->side(p, 0, maxBlock), *pR = pL + maxBlock; for (int i = 0; i < n; ++i) k[i] += (pL[i] + pR[i]) * 0.5f; }
@@ -1052,16 +1122,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         l->run(d, nullptr, n, kd);
         return d;
     };
-    const auto quiet = [&](int t) { // (muted, or left out by a solo)
-        const Track& tr = S.tracks[size_t(t)];
-        const TrackRt& rt = trk[size_t(t)];
-        const int og = S.outOf(tr);
-        if (hands[t] != 0) { // (PLAYS INTO: each hand's MUTE and SOLO are its notes'; the strip is shut when no hand plays)
-            for (int h = 0; h < S.nTracks; ++h) if (((hands[t] >> h) & 1) && !handMuted(h)) return false;
-            return true;
-        }
-        return (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
-    };
+    const auto quiet = [&](int t) { return shut(t); }; // (muted, or left out by a solo)
     auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, PdcSlot* kl = nullptr, int kd = 0) -> const float* {
         if (!insertKeyed(s.type)) return nullptr;
         int kt, kp;
@@ -1119,7 +1180,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const int og = S.outOf(tr);
         aMuted[t] = quiet(t);
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
-        if (tr.mode == MODE_DRUMS) {
+        if (tr.mode == MODE_DRUMS && !lends(t)) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
             PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
             if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
@@ -2071,6 +2132,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         for (int q = 0; q < numLive; ++q) if (liveQ[q].at < la) { la = liveQ[q].at; li = q; }
         const int nextLive = li >= 0 ? int(std::max<uint64_t>(la, sampleClock + uint64_t(pos)) - sampleClock) : n;
         const int next = std::min(std::min(nextDue, nextMidi), std::min(nextLive, nextFf));
+        if (anyStruck && next > pos + graph::lag && n > pos + graph::lag) { // (a cord strikes a track's pads: a little at a time, so that a stroke is always as late, whatever the block)
+            renderSpan(pos, pos + graph::lag);
+            blockPos = pos += graph::lag;
+            if (playing) pos16 = p0 + pos / sps;
+            continue;
+        }
         if (next >= n) break;
         renderSpan(pos, next);
         pos = std::max(pos, next);
