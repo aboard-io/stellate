@@ -1271,7 +1271,7 @@ mixer-off = Off
 mixer-on = On
 mixer-order = Order
 mixer-order-hint = { $count ->
-        [one] { $name }, { $index } of one
+        [one] { $name }, { $index } of { $count }
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
 mixer-order-of-the-shared-effects = Order of the shared effects
