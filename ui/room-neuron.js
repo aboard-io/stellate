@@ -10,7 +10,7 @@ const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, O = window.S88Ops, A = window.S88App, P = window.S88Plain, CT = window.S88Controls, SI = window.S88SynthIcons, Lib = window.S88Library, L = window.S88L, { h, icon } = P;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, deep = (o, p) => p.reduce((x, k) => x == null ? x : x[k], o);
-const HUE = ['#cf5522', '#1b7d90', '#7350bd', '#a26c00'], AXIS = ['#cf5522', '#27855a', '#3566bf'], LFO = [2, 3, 12, 13], PATHS = 16; // (LFO, PATHS: where the four waves and the paths are among the sources)
+const HUE = ['#c64e1c', '#1b7d90', '#7350bd', '#a26c00'], AXIS = ['#c64e1c', '#27855a', '#3566bf'], LFO = [2, 3, 12, 13], PATHS = 16; // (LFO, PATHS: where the four waves and the paths are among the sources)
 /** how one voice works on another: what it is called, by its number in the song */
 const WAYS = window.S88L10n.table(() => ([
   msg('neuron-ways-not-at-all'),

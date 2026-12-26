@@ -80,6 +80,15 @@ function atSong(at) {
   to.focus({ preventScroll: true });
 }
 
+/** something is done elsewhere on the page, and the keyboard stays where it is: at the same control, though it may have been made again */
+function keyboardStays(f) {
+  const on = document.activeElement, k = on?.dataset?.k, part = partOf(on);
+  f();
+  if (!on || on === document.body || on === document.activeElement) return;
+  const same = on.isConnected && on.getClientRects().length ? on : k && [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(e => partOf(e) === part && e.getClientRects().length);
+  if (same) same.focus({ preventScroll: true });
+}
+
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
@@ -126,7 +135,8 @@ function follow() {
   busy = true;
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
-  if (want) open(want, at); else close(at);
+  // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
+  if (!want) close(at); else if (at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
   if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
@@ -883,7 +893,7 @@ A.nav = {
   library(shelf) { finder.open(shelf, ''); },
   view: on => shell(on ? 'map' : 'classic'),
   shell,
-  side: on => sideTurn(on ?? !sideOpen()),
+  side: on => keyboardStays(() => sideTurn(on ?? !sideOpen())),
   open: id => visit(id),
   close: () => { const at = app.state.front || opened().at(-1); return !!at && close(at); },
   back,
