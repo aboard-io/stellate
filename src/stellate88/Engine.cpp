@@ -15,25 +15,19 @@ namespace s88 {
 
 using namespace eng;
 
-Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
+struct Engine::LiveRoom {
+    mc::Machine m[numVoices];
+    LiveRoom() { for (auto& one : m) one.reserveLive(); }
+};
+
+Engine::Engine() : ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
 #ifndef S88_MOVE_SILVERFISH
     // The fixed Move bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
-    liveM.resize(voices.size());
-    for (auto& m : liveM) { m = std::make_unique<mc::Machine>(); m->reserveLive(); }
 #endif
-    for (int t = 0; t < numTracks; ++t) {
-        for (int i = 0; i < numVoices; ++i) {
-            Voice& v = voices[size_t(t * numVoices + i)];
-            v.t = t; v.slot = i;
-            v.card = isd::VoiceCard::make(t, i); // this slot's own tolerances
-            Voice& l = voiceAt(t, numVoices + i); // (a layer's voices: their own slots on the chip)
-            l.t = t; l.slot = numVoices + i;
-            l.card = isd::VoiceCard::make(t, numVoices + i);
-        }
+    for (int t = 0; t < numTracks; ++t)
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
-    }
     for (int t = 0; t < numTracks; ++t) { ladders[t] = isd::Ladder::make(t); ladders8[t] = isd::Ladder::make8(t); }
 #ifndef S88_MOVE_SILVERFISH
     (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
@@ -50,9 +44,6 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         rt.txM.assign(dests().size(), 0.f);
         rt.txN.assign(dests().size(), 0.f);
     }
-    voicePatches.reserve(voices.size());
-    voiceExprs.resize(voices.size());
-    for (auto& v : voices) { v.xc = &voiceExprs[size_t(&v - voices.data())]; voicePatches.push_back(std::make_unique<Patch>()); v.mp = voicePatches.back().get(); } // (made here, not on the audio thread)
 }
 
 Engine::~Engine() {
@@ -226,8 +217,56 @@ void Engine::readyPads(PadMore& m, int t) {
     m.key.assign(size_t((maxPads - minPads) * maxBlock), 0.f);
 }
 
+// ---- the voices, a track's at a time (VoicePool.h)
+size_t Engine::placeOf(const Voice& v) {
+    const bool layers = v.slot >= numVoices;
+    return size_t(((layers ? numTracks : 0) + v.t) * numVoices + (layers ? v.slot - numVoices : v.slot));
+}
+
+mc::Machine* Engine::liveMachine(size_t place) {
+    LiveRoom* room = liveRooms[place / size_t(numVoices)].get();
+    return room == nullptr ? nullptr : &room->m[place % size_t(numVoices)];
+}
+
+void Engine::makeVoices(int run) {
+    if (voices.made(run)) return;
+    const int t = run % numTracks, first = run < numTracks ? 0 : numVoices;
+    auto made = std::make_unique<Voice[]>(size_t(numVoices));
+    voiceExprs.push_back(std::make_unique<NoteExpr[]>(size_t(numVoices)));
+    voicePatches.push_back(std::make_unique<Patch[]>(size_t(numVoices)));
+    for (int i = 0; i < numVoices; ++i) {
+        Voice& v = made[size_t(i)];
+        v.t = t; v.slot = first + i;
+        v.card = isd::VoiceCard::make(t, first + i); // this slot's own tolerances
+        v.xc = &voiceExprs.back()[size_t(i)];
+        v.mp = &voicePatches.back()[size_t(i)];
+    }
+    voices.put(run, std::move(made)); // (made whole before the audio thread sees it)
+}
+
+// what a song's tracks need to sound, made before the song is handed over: voices, and machines where a design plays live
+void Engine::makeRoomFor(const Song& song) {
+    const auto live = [](const Patch& p) { return std::any_of(p.ops.begin(), p.ops.end(), [](const Op& o) { return o.liveProg >= 0; }); };
+    for (int t = 0; t < std::min(numTracks, song.nTracks); ++t) {
+        const Track& tr = song.tracks[size_t(t)];
+        bool own = live(tr.patch), layers = false;
+        for (const auto& p : tr.kit) own = own || live(p);
+        for (const auto& l : tr.layers) layers = layers || live(l.patch);
+        for (const auto& sound : tr.sounds) {
+            own = own || live(sound.patch);
+            for (const auto& p : sound.kit) own = own || live(p);
+            for (const auto& l : sound.layers) layers = layers || live(l.patch);
+        }
+        makeVoices(t);
+        if (own) liveRooms[t].make();
+        if (tr.hasLayers()) makeVoices(numTracks + t);
+        if (layers) liveRooms[numTracks + t].make();
+    }
+}
+
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) graph::look(s->song, sr); // (Net.h)
+    if (s) makeRoomFor(s->song);
     // a send's program as an insert (section 37) gets its memory here, off the audio thread, the first time it is asked for
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t)
         for (int k = 0; k < std::min(maxInserts, s->song.tracks[size_t(t)].nInserts); ++k) {
@@ -305,6 +344,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
                     Voice& v0 = voices[size_t(t * numVoices + vi)];
                     if (!v0.choirs[k]) { auto c = std::make_unique<Choir>(); v0.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
                     if (!v0.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v0.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
+                    if (!tr.hasLayers()) continue;
                     Voice& v1 = voiceAt(t, numVoices + vi);
                     if (!v1.choirs[k]) { auto c = std::make_unique<Choir>(); v1.choirs[k] = c.get(); choirOwned.push_back(std::move(c)); }
                     if (!v1.segs) { auto sa = std::make_unique<Seg[]>(eng::maxSegs); v1.segs = sa.get(); segsOwned.push_back(std::move(sa)); }
@@ -564,6 +604,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     if (!trackOpen(cur->song.limits, t)) return -1;
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_AUDIO) return -1; // (an AUDIO track plays its clips, no notes: section 44)
+    if (!voices.made(t)) return -1; // (a track the song does not have)
     TrackRt& rtp = trk[size_t(t)];
     if (snd >= 0) rtp.snd = tr.soundOk(snd); // (a scheduled note's sound: what live notes play from now on)
     // (pizz.: that sound plucked, by the instrument it is played on, which may be another track's)

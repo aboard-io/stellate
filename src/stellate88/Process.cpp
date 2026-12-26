@@ -912,7 +912,8 @@ inline bool caught(float* L, float* R, int n) {
 
 void Engine::healVoices(int t) { // the track's voices and what follows them, stopped and clean
     TrackRt& rt = trk[size_t(t)];
-    for (auto* pool : { &voices, &ghosts }) for (auto& v : *pool) if (v.t == t) v.on = false;
+    for (auto& v : voices) if (v.t == t) v.on = false;
+    for (auto& v : ghosts) if (v.t == t) v.on = false;
     rt.board.silence();
     rt.piano.reset();
     rt.stringBody = {};

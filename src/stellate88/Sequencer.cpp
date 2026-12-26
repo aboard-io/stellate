@@ -239,8 +239,9 @@ void Engine::endTake() {
         TrackRt& rt = trk[size_t(t)];
         rt.lastPitch = -1; rt.inChord = false; rt.slid = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
         rt.moved = false; rt.movedAt = 0; rt.moveSince = 0;
-        const auto mine = voices.begin() + t * numVoices;
-        if (std::any_of(mine, mine + numVoices, [](const Voice& v) { return v.on && v.held; })) continue;
+        bool held = false;
+        for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; held = held || (v.on && v.held); }
+        if (held) continue;
         if (rt.performer.sound >= 0) rt.before = rt.performer; // (what still rings is as it was let go)
         const auto arm = rt.performer.arm;
         rt.performer = {}; rt.performer.arm = arm;
