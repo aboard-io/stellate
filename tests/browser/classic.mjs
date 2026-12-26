@@ -487,13 +487,17 @@ try {
     assert.equal(await effects(1), put);
   }
   await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /phaser/i.test(e.textContent)));
-  await phaser('[data-k$=".menu"]');
+  // (this time by the right button on its head: the menu is the same one)
+  await q.locator('.dv [data-card^=fx1]').filter({ hasText: /phaser/i }).locator('header, .fst-top').first().locator('b, span').first().click({ button: 'right' });
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
   // the strip and the head say the same, whichever of them is turned
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
+  await k(q, 'mx.menu').click();
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group']);
+  await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
   await q.keyboard.press('ControlOrMeta+z');

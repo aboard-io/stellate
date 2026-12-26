@@ -26,7 +26,7 @@ Loudness is measured in LUFS. **Now** covers the last 400 milliseconds. **Last 3
 
 **True peak** includes peaks between samples. During playback it covers the last three seconds. After measurement it covers the whole song. Keep peaks below 0 dBTP.
 
-**Bring to target** measures each change before applying it. Changing the target during a gain check stops that check. If the mix cannot reach the target safely, try a lower target or adjust the compressor. **Balance it for me** also changes individual tracks.
+**Bring to target** measures each change before applying it. Changing the target during a gain check stops that check. If the mix cannot reach the target safely, try a lower target or adjust the compressor. **Balance levels** also changes individual tracks.
 
 ## Compare a recording
 
