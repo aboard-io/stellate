@@ -50,7 +50,6 @@
 .ln-cells .is-beat { box-shadow: inset 2px 0 0 var(--mut); } .ln-cells .is-hit { background: #1f5fae; color: #fff; } .ln-cells .is-held { background: #b5c9e4; }
 .ln-cells .is-now { outline: 2px solid var(--ink); outline-offset: -1px; }
 .is-off .ln-lanes { opacity: 0.35; }
-.ln-dials { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 
 /* the cubes */
 .ln-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }

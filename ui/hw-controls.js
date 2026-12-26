@@ -369,26 +369,45 @@ function bindControls(rootEl, onChange, read) {
   if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange, read));
 }
 
-/** A knob or slider written as data ({ control, lbl, lo, hi, step, val, ... }): draws it into el and gives it hands.
- * host.update(value, quiet): quiet while it moves, not when it is let go. host.format(value, fmt, unit): its readout. */
+/** A setting written as data ({ control, lbl, lo, hi, step, val, def, txt, ... }): the one range (ui/kit/plain.js), put into el and told
+ * there what it is. opts.name is its whole name, for a reader; opts.vertical stands it up. host.update(value, quiet): quiet while
+ * it moves, not when it is let go. host.format(value, fmt, unit): its readout. A setting on a page is this. A knob on a panel is above. */
 function attachControl(el, first, host) {
-  let spec = first;
-  const draw = () => {
-    const box = document.createElement('div'), o = Object.assign({}, spec.opts, { label: spec.lbl, min: spec.lo, max: spec.hi, step: spec.step, value: spec.val, def: spec.def, unit: spec.unit, valueText: spec.txt });
-    box.innerHTML = spec.control === 'slider' ? renderSliderHtml(o) : renderKnobHtml(o);
-    const made = box.firstChild;
-    for (const a of [...made.attributes]) if (a.name !== 'class') el.setAttribute(a.name, a.value);
-    el.classList.add(...made.classList);
-    el.replaceChildren(...made.childNodes);
+  let spec = first, range = null, moved = null;
+  const id = el.dataset.k;
+  delete el.dataset.k;
+  el.classList.add('rg-hold');
+  const say = v => v === spec.val && spec.txt != null ? spec.txt : host.format ? host.format(v, spec.fmt, spec.unit) : String(v) + (spec.unit || '');
+  const finish = () => {
+    el.classList.remove('is-dragging');
+    if (moved == null) return;
+    const v = moved;
+    moved = null;
+    host.update(v, false);
   };
-  const shape = q => JSON.stringify([q.lo, q.hi, q.step, q.lbl, q.opts, q.unit, q.control]);
+  const draw = () => {
+    const o = spec.opts || {}, min = spec.lo, max = spec.hi, curve = curveOf({ ...o, min, max, unit: spec.unit }), label = spec.lbl || o.name || '';
+    range = root.S88Controls.control({
+      id, k: o.k, label, min, max, step: spec.step, value: spec.val, def: spec.def, up: !!o.vertical, mid: min < 0 && max > 0 ? 0 : undefined,
+      curve: curve === 'lin' ? undefined : { to: u => valueAt(u, min, max, curve), from: v => normFor(v, min, max, curve) },
+      format: say,
+      // (the arrows go on until they are let go. What is typed, or put back, is done at once)
+      set(v, gesture) { moved = v; if (/^drag/.test(gesture)) el.classList.add('is-dragging'); host.update(v, true); },
+      done: finish,
+    });
+    if (o.name) { range.setAttribute('aria-label', o.name); range.title = o.name; }
+    range.addEventListener('keyup', finish);
+    range.addEventListener('blur', finish);
+    el.replaceChildren(range);
+  };
+  const shape = q => JSON.stringify([q.lo, q.hi, q.step, q.lbl, q.opts, q.unit]);
   draw();
-  bindControl(el, (_, v, { done }) => { host.update(v, !done); return host.format && spec.fmt ? host.format(v, spec.fmt, spec.unit) : null; });
   el.updateInfoSpec = next => {
-    const same = shape(next) === shape(spec);
-    spec = next;
     if (el.classList.contains('is-dragging')) return;
-    if (same) { el.dataset.hwDef = String(next.def); updateKnobElement(el, next.val, next.txt); } else draw();
+    const same = shape(next) === shape(spec), told = next.val === spec.val && next.txt === spec.txt && Number(range.getAttribute('aria-valuenow')) === +Number(next.val).toFixed(2);
+    spec = next;
+    if (!same) { const held = el.contains(document.activeElement); draw(); if (held) range.focus({ preventScroll: true }); }
+    else if (!told) range.sees(next.val);
   };
 }
 

@@ -164,7 +164,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
 
   // ======================================================================= the lesson's own knobs, large
   const KN = /** @type {any[]} */ (spec.knobs || []).map(b => ({ b, el: h('div.lrk-knob', null), on: false }));
-  const deckName = h('h4.lv-lbl', null, msg('lesson-rack-knobs')), deck = h('div.lrk-knobs', { role: 'group', 'aria-label': msg('lesson-rack-knobs') }, deckName, h('div.lrk-dials', null, ...KN.map(x => x.el)));
+  const deckName = h('h4.lv-lbl', null, msg('lesson-rack-knobs')), deck = h('div.lrk-knobs', { role: 'group', 'aria-label': msg('lesson-rack-knobs') }, deckName, h('div.lrk-dials.rg-lines', null, ...KN.map(x => x.el)));
   deck.hidden = !KN.length;
   function dials() {
     if (!now) return;

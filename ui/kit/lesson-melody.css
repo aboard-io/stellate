@@ -17,7 +17,7 @@
 .ml-path, .ml-other { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke: var(--blue); } .ml-other { stroke: var(--pl-hot); stroke-width: 3; stroke-dasharray: 1 5; } .ml-path.is-off, .ml-other.is-off { opacity: .22; }
 .ml-bead { position: absolute; display: grid; place-content: center; height: 26px; margin-top: -13px; padding: 0; border: 0; border-radius: 13px; box-sizing: border-box; background: var(--blue); color: #fff; font: 600 12px/1 var(--sans); overflow: hidden; }
 span.ml-bead { height: 22px; margin-top: -11px; } .ml-bead.is-dot { height: 12px; margin-top: -6px; }
-.ml-row.ml-sets { display: grid; grid-template-columns: minmax(0, 420px); }
+.ml-row.ml-sets { display: block; }
 button.ml-bead { background: var(--up); color: var(--ink); box-shadow: var(--lift), inset 0 0 0 2.5px var(--blue); cursor: pointer; touch-action: manipulation; overflow: visible; } button.ml-bead::after { content: ""; position: absolute; inset: -9px -2px; }
 .ml-bead.is-loose { cursor: ns-resize; touch-action: none; }
 button.ml-bead[aria-pressed=true] { background: var(--blue); color: #fff; } button.ml-bead.is-off, .ml-bead.is-off { background: none; color: var(--mut); box-shadow: inset 0 0 0 2px var(--mut); text-decoration: line-through; }

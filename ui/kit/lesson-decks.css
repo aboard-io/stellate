@@ -5,7 +5,6 @@
 .ld-hint { margin: 0; min-height: 1.4em; font: 600 15px/1.4 var(--sans); }
 .ld-hint.is-ok { color: var(--green); }
 .ld-hands { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
-.ld-slides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 24px; }
 .ld .k-group { flex-direction: row; align-items: center; gap: 8px; }
 .ld .k-group-lbl { font-size: 13px; }
 .ld-read { margin: 0; font-size: 13px; color: var(--mut); }
@@ -13,7 +12,6 @@
 
 /* the panel controls, their words at reading size */
 .ld .hw-lbl, .ld .hw-val { height: auto; font: 600 13px/16px var(--sans); text-transform: none; }
-.ld .hw-sl-h { --sl-name: 72px; --sl-read: 64px; min-height: 36px; }
 .ld .hw-knob { grid-template-rows: 18px auto 18px; padding: 6px 14px; }
 
 /* dj */
@@ -44,7 +42,6 @@
 .ld-second .ld-flat, .ld-first:has(+ .ld-second:not([hidden])) .ld-flat { height: 80px; }
 .ld-drift { height: 28px; border: var(--b1); border-radius: 8px; }
 .ld-panel { display: grid; gap: 10px; width: min(100%, 960px); }
-.ld-panel .ld-slides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 
 /* the break: a colour for each kind of hit */
 .ld-dnb .is-kick { --kind: var(--orange); --kind-ink: #111; }
@@ -83,7 +80,6 @@
 .ld-notes { display: grid; grid-auto-rows: 1fr; }
 .ld-notes span { align-self: center; font: 400 13px var(--sans); }
 .ld-notes .is-root { font-weight: 600; }
-.ld-knobs { display: flex; justify-content: center; gap: 32px; }
 .ld-knobs .is-aim { outline: 2px solid var(--green); }
 .ld-blocks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .ld-block { display: grid; place-content: center; gap: 6px; min-height: 96px; padding: 4px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); font: 400 12px var(--sans); cursor: pointer; }
@@ -93,7 +89,7 @@
 .ld-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
 @media (max-width: 640px) {
-  .ld .p-btn, .ld-bench .k-seg-btn, .ld .hw-sl-h { min-height: 44px; }
+  .ld .p-btn, .ld-bench .k-seg-btn { min-height: 44px; }
   .ld-beats { position: sticky; top: 0; z-index: 3; }
   .ld-deck { padding: 6px 8px; }
   .ld-decks, .ld-pair { grid-template-columns: minmax(0, 1fr); }
@@ -104,5 +100,4 @@
   .ld-slices.is-big .ld-slice { height: 110px; }
   .ld-cell { height: 44px; }
   .ld-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ld .hw-sl-h { --sl-name: 66px; --sl-read: 58px; }
 }

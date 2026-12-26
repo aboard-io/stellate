@@ -23,7 +23,6 @@
 .vx-tie { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 3; } .vx-disc { fill: #fff; stroke: var(--ink); stroke-width: 1.2; } .vx-num { font: 700 12px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .vx-head { stroke: #d2340f; stroke-width: 2; }
 .vx-cell { fill: transparent; cursor: pointer; outline: none; } .vx-cell:hover { fill: rgb(47 95 184 / 12%); } .vx-cell:focus-visible { stroke: var(--blue); stroke-width: 3; }
-.vx-set { max-width: 420px; }
 .vx-beat { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 15px var(--sans); font-variant-numeric: tabular-nums; }
 .vx-beat::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); animation: vx-wave var(--wave, 0s) ease-in-out infinite alternate; }
 @keyframes vx-wave { to { transform: scale(.45); } }

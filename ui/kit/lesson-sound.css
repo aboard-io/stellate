@@ -26,6 +26,5 @@ button.hr-col:hover::before { opacity: 1; } button.hr-col:focus-visible { outlin
 .hr-ghost, .hr-probe { position: absolute; z-index: 2; top: 30px; bottom: 50px; width: 0; pointer-events: none; border-left: 3px dashed var(--pl-ink); } .hr-probe { border-left: 3px solid #27855a; }
 .hr-ghost em, .hr-probe em { position: absolute; left: -8px; top: -24px; white-space: nowrap; font: 700 13px var(--sans); color: var(--ink); }
 .hr-cut { position: absolute; left: 0; top: 0; bottom: 50px; background: rgb(85 90 96 / 16%); border-right: 2px solid #555a60; } .hr-cut em { position: absolute; left: 10px; top: 7px; white-space: nowrap; font: 600 13px var(--sans); }
-.hr-set > div { position: relative; } .hr-set .hw-sl-lbl { display: none; } .hr-set .ln-dial { position: static; min-height: 40px; width: 100%; grid-template-columns: minmax(0, 1fr); } .hr-set .hw-sl-val { position: absolute; right: 0; top: 0; width: auto; font: 600 13px var(--sans); } .hr-set .hw-sl-body { width: 100%; max-width: none; }
-.hr-tick { color: inherit; font-weight: 700; } .hr-set { display: grid; gap: 14px; }
+.hr-tick { color: inherit; font-weight: 700; }
 @media (max-width: 760px) { .lr:has(.hr) .lr-title { flex: 1 0 100%; } .hr-box { max-width: 420px; } .hr-tones { height: 226px; } .hr .ry-hands:not(:has(.ry-pads[hidden])) { order: 4; } }

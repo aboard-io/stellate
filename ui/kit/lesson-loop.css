@@ -1,18 +1,17 @@
 /* The loop studios: Acid, Pulse and Loss (ui/loop-studio.js). The phone's column first; a wide page sets two side by side */
-.lp { --c: var(--blue); --sl-name: 92px; --sl-read: 62px; gap: 12px; }
+.lp { --c: var(--blue); gap: 12px; }
 .lp .lab-say, .lp-about { font-size: 14px; color: var(--mut); margin: 0; }
 .lp-say:empty { display: none; } .lp-say { color: var(--ink) !important; } .lp-say.is-bad { color: var(--red) !important; }
 .lp-ask { margin: 0; font-size: 15px; }
 .lp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.lp-cols, .lp-stack, .lp-wide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
-.lp-wide { gap: 4px; width: 100%; }
+.lp-cols, .lp-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
 .lp-card, .lp .k-more-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); min-width: 0; }
 .lp .k-more-body { margin-top: 6px; }
 .lp .k-more-sum { display: flex; justify-content: space-between; }
 .lp-card .k-more-body { margin: 0; padding: 10px 0 0; background: none; box-shadow: none; }
 .lp .k-seg.k-rove { max-width: 100%; } .lp .k-group-lbl, .lp-lbl { font: 400 13px var(--sans); color: var(--mut); }
 .lp-field { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.lp :is(button, select, input, canvas, summary, .lp-slider):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 3; }
+.lp :is(button, select, input, canvas, summary):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 3; }
 
 /* sections, parts, chords: what there is, in a row the finger pushes along */
 .lp-sections { display: grid; gap: 8px; min-width: 0; }

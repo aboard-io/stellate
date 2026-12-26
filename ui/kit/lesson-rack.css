@@ -29,9 +29,7 @@
 .is-found { animation: lrk-found 1.2s; }
 
 .lrk-knobs { grid-area: knobs; padding: 10px; background: var(--rec); }
-.lrk-dials { display: grid; grid-template-columns: repeat(2, 88px); gap: 10px 6px; justify-items: center; margin-top: 8px; }
-.is-line .lrk-dials { grid-template-columns: repeat(3, 88px); }
-.lrk-knob { box-sizing: border-box; min-width: 84px; padding: 4px 2px; }
+.lrk-dials { margin-top: 8px; }
 .lrk-knob.is-asked { outline: 3px solid var(--amber); }
 .lrk-knob.is-shown { outline: 3px solid var(--green); }
 
@@ -78,7 +76,6 @@
 @container lrk (max-width: 900px) {
   .lrk-in { grid-template: "find" "rack" "knobs" "seq" "tools" / minmax(0, 1fr); }
   .lrk.is-line .lrk-in { grid-template-areas: "find" "seq" "knobs" "rack" "tools"; }
-  .lrk-dials, .is-line .lrk-dials { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
   .lrk-want.is-big { display: inline-flex; }
   .lrk-find:not(:has(.lrk-want:not(.is-big))):not([hidden]) { display: flex; }
 }

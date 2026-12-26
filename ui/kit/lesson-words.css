@@ -26,7 +26,6 @@
 .wl-side .ry-drum, .wl-picks .ry-drum { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .wl-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .wl-who { min-width: 44px; margin-right: 4px; font: 700 17px var(--sans); }
 .wl-say { display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); } .wl-word { width: 130px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk); font: 600 17px var(--sans); color: var(--ink); }
-.wl-sets { display: grid; gap: 10px; }
 .wl .ry-pad { min-height: 92px; }
 @media (max-width: 760px) {
   .wl { gap: 12px; } .wl-box { gap: 10px; } .wl-sys { padding: 0 8px 8px; border-radius: 10px; } .wl-sys.has-names { padding-left: 42px; } .wl-run { inset: 24px 8px 4px; } .has-names .wl-run { left: 42px; } .wl-beats { height: 24px; }
@@ -36,5 +35,4 @@
 }
 .wl .ry-row > .p-btn { min-height: 44px; }
 .wl-b .is-sign { height: 13px; font: 700 20px/16px var(--sans); }
-.wl-dial { display: flex; gap: 12px; margin: 0 0 4px; font: 600 14px var(--sans); } .wl-dial b { font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
 .wl-strip .ry-drum { justify-content: center; text-align: center; }

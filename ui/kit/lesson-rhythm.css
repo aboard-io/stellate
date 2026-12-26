@@ -20,7 +20,6 @@
 .ry-line i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: none; border: 2.5px solid #a93a38; box-sizing: border-box; opacity: .4; } .ry-line i.is-ok { background: var(--green); border-color: var(--green); } .ry-line i.is-now { opacity: 1; width: 18px; height: 18px; margin: -9px; }
 .ry-near b { font: 600 15px var(--sans); font-variant-numeric: tabular-nums; }
 .ry-words { grid-column: 1 / -1; }
-.ry-set { max-width: 420px; }
 @media (max-width: 760px) {
   .ry { grid-template-columns: minmax(0, 1fr); gap: 12px; } .ry-ring { max-width: 300px; } .ry-drum { min-height: 44px; }
   .ry-side { display: contents; } .ry-hands { position: sticky; bottom: 0; z-index: 4; gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .ry-pad { min-height: 92px; }
