@@ -120,7 +120,7 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
   /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
   prog?: number; tunes?: number[]; beat?: number;
   /** what it is called, who plays in it, its speed in hundredths of the song's: one, or from its start to its end */
-  name?: string; with?: string[]; tempo?: number | number[]; into?: string | number; own?: BandOwnMusic }
+  name?: string; with?: string[]; calls?: string[]; tempo?: number | number[]; into?: string | number; own?: BandOwnMusic }
 /** what a section says of its own music, over its genre's (genre-spl.js SECTION): its metre, how many half steps its key is
  * away, its scale, its chords; the styles its players take; the drummer's bar; its tune as written; who has the tune;
  * whose filter opens; a rising noise */
@@ -236,7 +236,7 @@ interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; ke
 /** a section of the form (sectionsOf, shapeForm) */
 interface BandSection {
   roots?: number[]; parts?: BandPatternNames;
-  with?: string[]; tempo?: number | number[]; into?: string | number;
+  with?: string[]; calls?: string[]; tempo?: number | number[]; into?: string | number;
   /** its own music; the song's metre, and its bars in its own, where it has one; how far its chords are moved */
   own?: BandOwnMusic; home?: BandMeter; inner?: number; tr?: number;
   role: BandSectionRole; bars: number; gx: BandGx; start: number; cyc: number; nth: number; level: number;

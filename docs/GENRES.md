@@ -74,9 +74,10 @@ let genre = {
 | --- | --- |
 | `name` `bars` `times` `chance` | What it is called, how long it is, and how often it comes |
 | `with` | Who plays: `["drums", "bass", "lead"]` |
+| `calls` | Who comes in for its last bar only, to lead the others into what follows: `["drums"]` |
 | `lead` | Who has the tune: one player, or a list who take it in turn |
 | `line` | A tune for this section alone, played as it is written |
-| `tempo` | Hundredths of the song's, kept to the end of the section: the next sets off at its own. `[100, 72]` slows down on the way |
+| `tempo` | Hundredths of the song's, kept to the end of the section: the next sets off at its own. `[100, 72]` slows down on the way, and `[56, 58, 55, 57, 55]` goes through each in turn, evenly spaced, as a slow piece breathes |
 | `into` | `"steps"` goes to its speed on the first beat, `"leads in"` over the bar before, and `4` over the last four. Left out, a change of 8 to 60 in a hundred is led into and the rest are steps. `form: {into: "steps"}` says it for every section |
 | `meter` | Another metre: a trio in three, a verse in seven |
 | `key` `scale` `chords` | Where it goes: `key: "fourth up"`, `scale: "dorian"`, and its own chords, a bar each |

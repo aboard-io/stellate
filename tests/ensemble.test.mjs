@@ -29,7 +29,19 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(at('steps').slice(0, 3), [[0, 1], [16, 1], [16, 0.7]]);
   assert.deepEqual(at(4).slice(0, 3), [[0, 1], [12, 1], [16, 0.7]]);
   assert.ok(!E.leadsIn(2) && !E.leadsIn(0.5) && !E.leadsIn(1.5) && !E.leadsIn(1.05) && E.leadsIn(1.3));
+  const way = into => E.pace([{ start: 0, bars: 8, tempo: [56, 58, 55, 57, 56] }, { start: 8, bars: 8, tempo: 96, into }]).map(([b, x]) => [b, +x.toFixed(3)]);
+  assert.deepEqual(way('steps').slice(0, 6), [[0, 0.56], [2, 0.58], [4, 0.55], [6, 0.57], [8, 0.56], [8, 0.96]], 'a way through more than two speeds');
+  assert.deepEqual(way(3).slice(0, 5), [[0, 0.56], [2, 0.58], [4, 0.55], [5, 0.56], [8, 0.96]], 'left where the turn starts');
   ok('a new speed is stepped to or led into');
+}
+{ // Gong kebyar's slow part stays slow, and the drums bring the speed back in its last bar, louder as they go
+  const s = B.build(null, { genre: 'GONG KEBYAR', seed: 7 }), f = s.band.form.find(x => /PENGAWAK/.test(x.label)), end = f.start + f.bars, slow = s.tempo.filter(p => p.bar >= f.start && p.bar < end).map(p => p.bpm);
+  const drums = B.flatten(s, s.tracks.findIndex(t => t.name === 'DRUMS')), loud = l => l.reduce((n, x) => n + x.v, 0) / l.length;
+  assert.ok(slow.length > 4 && Math.max(...slow) < Math.min(...slow) * 1.08, 'it breathes, and no more: ' + slow.map(Math.round));
+  assert.equal(s.tempo.filter(p => p.bar > end - 1 && p.bar < end).length, 0); assert.ok(s.tempo.find(p => p.bar === end).bpm > slow[0] * 1.6, 'the next part has its own speed');
+  for (let b = f.start; b < end - 1; ++b) assert.ok(!drums[b]?.length, 'no drums in the slow part'); const call = drums[end - 1];
+  assert.ok(call.length > 6 && loud(call.slice(-4)) > loud(call.slice(0, 4)) && loud(call) > loud(drums[end]) * 0.7, 'the drums call the turn');
+  ok('a slow part breathes and stays slow, and the drums call the end of it');
 }
 { // the built songs: a finale gathers, a player's strings ring over a pattern's end, and one key sounds one thing at a time in the notes
   const speed = (name, label) => { const s = B.build(null, { genre: name, seed: 7 }); let b = 0; const l = []; for (const x of s.sections) { const n = s.scenes.find(q => q.id === x.scene).name; if (n.startsWith(label)) l.push([b, b + x.bars]); b += x.bars; }

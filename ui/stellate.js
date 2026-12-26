@@ -878,7 +878,7 @@ function sectionsOf(gx, seed, maxBars) {
   // genre's own form (GENRE DESIGN's SONG: each kept by its chance, repeated), else its plan's
   const cand = /** @type {{ s: BandSection, on: boolean }[]} */ ([]); let inn = true;
   if (RS) for (const q of RS) cand.push({ s: Object.assign(mk(String(q.role || '').toUpperCase(), q.bars | 0, q.use), { parts: q.parts, roots: q.roots }), on: true });
-  else if (gx.secs) gx.secs.forEach((q, gi) => { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) { const s = withParts(mk(q.role, q.bars | 0, q.use), q, gi); if (q.name) s.label = q.name.toUpperCase(); if (q.with) s.with = q.with; if (q.tempo) s.tempo = q.tempo; if (q.into || g.into) s.into = q.into || g.into; if (q.own) { s.own = q.own; s.home = g.meter; s.gx = ownMusic(s.gx, q.own, gi); } cand.push({ s, on }); } });
+  else if (gx.secs) gx.secs.forEach((q, gi) => { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) { const s = withParts(mk(q.role, q.bars | 0, q.use), q, gi); if (q.name) s.label = q.name.toUpperCase(); if (q.with) s.with = q.with; if (q.calls) s.calls = q.calls; if (q.tempo) s.tempo = q.tempo; if (q.into || g.into) s.into = q.into || g.into; if (q.own) { s.own = q.own; s.home = g.meter; s.gx = ownMusic(s.gx, q.own, gi); } cand.push({ s, on }); } });
   const own = cand.some(c => c.on);
   if (!own) { cand.length = 0; for (const [role, len, c] of FORMS[gx.form || gx.plan] || FORMS.SONG) {
     if (c >= 0) inn = !c || coin(r, c);
@@ -3811,6 +3811,7 @@ B.build = (song, o) => {
   /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
+  for (const m of want) E.calling(res.bars[m] || [], form.secs, SEATED4[m]);
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
   // (whose tune it is where the lead rests: the keys, in a solo of their own)
   const soloing = ch ? [] : form.secs.flatMap(s => Array.from({ length: s.bars }, (_, k) => s.role === 'SOLO' && !res.bars[3]?.[s.start + k]?.length ? (res.bars[2]?.[s.start + k] || []).map(x => ({ ...x })) : []));
@@ -3896,6 +3897,7 @@ B.build = (song, o) => {
     if (keeps && !m && listens) music.bars[0] = cycled(music.bars[0], keeps, form.secs, K.BN);
     music.bars[m] = generators().ensemble.seated(music.bars[m], form.secs, player.name.toLowerCase());
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
+    E.calling(music.bars[m], form.secs, player.name.toLowerCase());
     if (player.loop) music.bars[m] = E.looped(music.bars[m], form.secs, Math.round(player.loop * beatOf(K)), K.BN);
     const tune = tunes && m ? E.handed(tunes, form.secs, player.name.toLowerCase(), B.castRange(pg, m)) : null; if (tune) tune.forEach((/** @type {BandNote[] | null} */ l, /** @type {number} */ b) => { if (l) music.bars[m][b] = l; });
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));

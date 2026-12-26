@@ -190,8 +190,8 @@ const SECTION = {
   role: ['what it is, such as verse', v => ROLES.includes(String(v).toUpperCase()) ? '' : 'needs ' + says(ROLES).toLowerCase()],
   name: ['what it is called', v => typeof v === 'string' && /^[^"\\]{1,16}$/.test(v) ? '' : 'needs a name of 16 letters or fewer'],
   bars: ['its bars', whole(1, 64)], times: ['how often it is played', whole(1, 8)], chance: ['how often a song has it', number(1, 100)],
-  with: ['who plays', who],
-  tempo: ['its speed in hundredths of the song\'s: 60, or [60, 100] from its start to its end', v => range(20, 300)(Array.isArray(v) ? v.slice().sort((a, b) => a - b) : v) && 'needs hundredths of the song\'s tempo: 60, or [60, 100] from its start to its end'],
+  with: ['who plays', who], calls: ['who comes in for its last bar only, to lead the others into what follows, such as ["drums"]', who],
+  tempo: ['its speed in hundredths of the song\'s: 60, or [60, 100] from its start to its end, or up to 17 it goes through on the way', v => { const l = [].concat(v); return l.length > 0 && l.length < 18 && l.every(x => !number(20, 300)(x)) ? '' : 'needs hundredths of the song\'s tempo: 60, or [60, 100] from its start to its end'; }],
   into: ['how the band comes to its speed: "steps" to it on its first beat, "leads in" over the bar before, or 4 to turn over the last four. Left out, the size of the change says', intoOk],
   meter: ['its own bar, such as 7/8. What is written in the section is written in that bar', v => v !== NO_BEAT && stepsOf(v) ? '' : 'needs ' + says(Object.keys(METERS)) + ', or its groups of eighths'],
   key: ['how far its key is from the song\'s, such as "fifth up"', v => word(WORDS.away)(v)],
@@ -220,13 +220,13 @@ const same1 = v => copy(v), OWN_MUSIC = {
 const sectionOut = s => {
   const o = { role: s.role.toLowerCase() };
   if (s.name) o.name = s.name; if (s.bars) o.bars = s.bars; if (s.reps > 1) o.times = s.reps; if (s.keep < 100) o.chance = s.keep;
-  if (s.with) o.with = s.with.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = s.into;
+  if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = s.into;
   for (const k in OWN_MUSIC) if (s.own?.[k] !== undefined) o[k] = OWN_MUSIC[k][0](s.own[k]);
   return o;
 };
 const sectionIn = s => {
   const o = { role: s.role.toUpperCase(), bars: s.bars || 0, reps: s.times || 1, keep: s.chance ?? 100, use: [-1, -1, -1] }, own = {};
-  if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = intoIn(s.into);
+  if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = intoIn(s.into);
   for (const k in OWN_MUSIC) if (s[k] !== undefined && s[k] !== false) own[k] = OWN_MUSIC[k][1](s[k]);
   if (Object.keys(own).length) o.own = own;
   return o;

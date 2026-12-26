@@ -90,24 +90,34 @@ function called(c) {
   const n = line.length; line.forEach((x, i) => { x.n = i === n - 1 ? home : step(home, Math.max(0, Math.round(start * (1 - i / Math.max(1, n - 1)) + (i % 2 ? 1 : 0)))); });
   return line;
 }
-/** a player's bars with those of the sections it is not in left empty. name: drums, bass, chords, lead or a seat */
-const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return s.with && !s.with.includes(name) ? [] : b; }) : bars;
+/** a player's bars with those of the sections it is not in left empty, but for the last bar of one it calls the end of (calls).
+ * name: drums, bass, chords, lead or a seat */
+const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return !s.with || s.with.includes(name) || (i === s.start + s.bars - 1 && s.calls?.includes(name)) ? b : []; }) : bars;
+/** a player who comes in to call the end of a section grows to the loudness of his next bar, where everyone follows him */
+function calling(bars, secs, name) {
+  const mean = l => (l || []).reduce((sum, x) => sum + x.v, 0) / ((l || []).length || 1), size = l => Math.max(0, ...l.map(x => x.s)) || 1;
+  for (const s of secs) if (s.calls?.includes(name) && !s.with?.includes(name)) {
+    const b = s.start + s.bars - 1, l = bars[b] || [], by = mean(bars[b + 1]) / (mean(l) || 1);
+    if (l.length && by > 1) l.forEach(x => { x.v = Math.min(126, Math.round(x.v * by * (0.75 + 0.25 * x.s / size(l)))); });
+  }
+}
 /** does a band lead into a new speed, over the bar before it, or step to it? A difference nobody would notice is a step. So is
  * one with a plain ratio (twice, half, half as fast again: the old beat counts the new one) and one so large that it is another
  * piece. What lies between sounds like a mistake with nothing to prepare it. ratio: the new speed by the old */
 const leadsIn = ratio => { const r = Math.max(ratio, 1 / ratio); return r > 1.08 && r < 1.62 && Math.abs(r / 1.5 - 1) > 0.04; };
 /** the sections' own speeds as [bar, factor] points, or null. One speed is kept to the section's end, two are a straight way
- * from the first to the second. The next section steps to its own (two points at one bar), or is led into over the last bar
+ * from the first to the second, and more are a way through them all, evenly spaced: a slow piece that breathes. The next section steps to its own (two points at one bar), or is led into over the last bar
  * before it, or as many bars as its `into` counts (never more than half the section): as its `into` says, or by the size of the change */
 function pace(secs) {
   if (!secs.some(s => s.tempo)) return null;
-  const ends = secs.map(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [a, z ?? a]; });
+  const ways = secs.map(s => { const l = [].concat(s.tempo || 100).map(x => x / 100); return l.length > 1 ? l : [l[0], l[0]]; });
   return secs.flatMap((s, i) => {
-    const [a, z] = ends[i], end = s.start + s.bars, next = secs[i + 1], to = next && ends[i + 1][0];
+    const way = ways[i], z = way[way.length - 1], end = s.start + s.bars, next = secs[i + 1], to = next && ways[i + 1][0], each = s.bars / (way.length - 1);
+    const points = way.map((x, k) => [s.start + k * each, x]);
     const leads = next && to !== z && (next.into ? next.into !== 'steps' : leadsIn(to / z));
-    if (!leads) return [[s.start, a], [end, z]];
-    const by = Math.min(+next.into || 1, s.bars / 2);
-    return [[s.start, a], [end - by, z + (a - z) * by / s.bars], [end, to]];
+    if (!leads) return points;
+    const from = s.bars - Math.min(+next.into || 1, s.bars / 2), k = Math.min(way.length - 2, Math.floor(from / each));   // (where it starts to turn, on the way it was going)
+    return [...points.filter(p => p[0] < s.start + from), [s.start + from, way[k] + (way[k + 1] - way[k]) * (from / each - k)], [end, to]];
   });
 }
 
@@ -212,7 +222,7 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-const API = { COURSES, secAt, looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace, leadsIn, ringing, stopped, strung };
+const API = { COURSES, secAt, looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
