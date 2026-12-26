@@ -325,7 +325,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.note = v.note;
     c.vel = v.vel;
     hears(c, v);
-    c.seed = uint32_t(v.age * 2654435761u + 1);
+    c.seed = uint32_t(v.number * 2654435761u + 1);
     c.pos = pos;
     c.posY = posY;
     c.posZ = posZ;
@@ -337,12 +337,13 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        perform(c,o,v.over ? rt.before : rt.performer,v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
-    // (a note that was taken away and is fading is no longer in anyone's hands: it left a cuica's thumb where it had been)
-    if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
+    // (a note that was taken away and is fading, or that a take which is over left ringing, is no longer in anyone's hands: it left
+    // a cuica's thumb where it had been)
+    if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0 && !v.over) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
     kind::control(s.kind, s.pl.buf, c);
 }
 
