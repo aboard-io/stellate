@@ -939,12 +939,19 @@ const ACTS = {
   run: () => { if (state.hold && state.key) { state.hold = false; letGo(); } else { state.hold = true; lean(0); press(baseNote(), 100); } running(); },
   hold: () => { state.hold = !state.hold; if (!state.hold) letGo(); draw(); }, 'oct-': () => { state.oct = clamp(state.oct - 1, 0, 6); letGo(); draw(); }, 'oct+': () => { state.oct = clamp(state.oct + 1, 0, 6); letGo(); draw(); },
 };
+/** EL is thrown away: nothing outside of it is listened to for it any more */
+function leave(el) {
+  el._rkOff?.abort();
+  el._rkZoom?.stop();
+  el._rkSee?.disconnect();
+}
 function bindPage(el, only) {
   if (HW() && HW().bindKnobs) for (const at of only || [el.querySelector('.rk-case') || el]) HW().bindKnobs(at, (k, v, info) => { stale(k); turn(k, v, !!(info && info.done)); const names = k.getAttribute('aria-label') || '', m = state.rack3.modules.find(x => names.startsWith(x.name + ' ') && x.knobs.some(q => q.node === k.dataset.rkNode && q.param === k.dataset.rkParam)), q = m && m.knobs.find(x => x.node === k.dataset.rkNode && x.param === k.dataset.rkParam), d = q && R().dial(q, state.types.get(q.node) || '', m.name);
     if (q && q.name === 'BASE' && HP()) { HP().retune(state.el, v); if (state.hold && state.key && info && info.done) press(Math.round(v)); }
     const text = d ? reading(v, d) : null; if (text) say(names + ': ' + text); return text; });
   if (CP()) CP().bind(el, PAGE); CU().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
   bindMaking(el);
+  el._rkOff = new AbortController();
   document.addEventListener('pointerdown', ev => {
     if (!state.more || state.el !== el || !el.isConnected) return;
     if (ev.target && ev.target.closest && ev.target.closest('.rkb-pop, [data-rk-act="more"]')) return;
@@ -952,7 +959,7 @@ function bindPage(el, only) {
     const wasIn = !!(pop && pop.contains(document.activeElement));
     const hitsCtl = !!(ev.target && ev.target.closest && ev.target.closest('button, select, input, textarea, [tabindex], [role=slider]'));
     closeMore(wasIn && !hitsCtl);
-  }, true);
+  }, { capture: true, signal: el._rkOff.signal });
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
     if (state.pick && state.pick.finger) return; // (a second finger, while the first still holds a jack)
@@ -1096,5 +1103,5 @@ const panels = graph => {
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
-root.S88RackStudio = { ready, refresh, fetchText, lib, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); } };
+root.S88RackStudio = { ready, refresh, leave, fetchText, lib, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

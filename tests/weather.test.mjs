@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import words from '../ui/lib/l10n/index.js';
 globalThis.window = globalThis;
 globalThis.S88L10n = words;
-await import('../ui/goodnight-ink.js');
+await import('../ui/print-ink.js');
 await import('../ui/weather-art.js');
 await import('../ui/weather.js');
 const { quiet, bulletin, describe } = S88Weather;

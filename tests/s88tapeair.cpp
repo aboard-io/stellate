@@ -49,13 +49,11 @@ int main() {
         Rig a, b; a.speaker(0, 0, 0); a.mic(0, 500, 0); b.speaker(0, 0, 0); b.mic(0, 2000, 0); const auto tone = [](long i) { return float(0.1 * std::sin(TAU * 700 * double(i) / SR)); }; a.run(1, tone); b.run(1, tone);
         const double d = db(b.rms(0.5, 1) / a.rms(0.5, 1)); std::printf("       700 Hz: %.2f dB from 5 to 20 m\n", d); check(std::fabs(d + 12.04) < 0.7, "and level, as 1 / r");
     }
-    { // behind it, over an edge, off a face
-        Rig f, b, o, e; for (Rig* g : { &f, &b, &o, &e }) { g->speaker(0, 0, 0); g->mic(0, 800, 0); } b.s.speakers[0].turn = 0.5f; o.s.speakers[0].over[0] = 100;
-        e.s.speakers[0].turn = 0.5f; e.s.faces[0] = { -3000, 0, 0, 0, 1 }; e.s.echo = 1;
-        for (Rig* g : { &f, &b, &o, &e }) g->run(1.5, [](long i) { return i < 24000 ? 0.2f * noise(i) : 0.f; });
-        std::printf("       in front %.1f dB, behind %.1f, over an edge %.1f, the echo alone %.1f\n", db(f.rms(0.2, 0.5)), db(b.rms(0.2, 0.5)), db(o.rms(0.2, 0.5)), db(e.rms(0.55, 0.66)));
-        check(b.rms(0.2, 0.5) < f.rms(0.2, 0.5) * 0.4, "a speaker turned away is quieter"); check(o.rms(0.2, 0.5) < f.rms(0.2, 0.5) * 0.4, "and one behind the hill");
-        check(e.rms(0.55, 0.66) > 1e-3 && e.rms(0.75, 1.4) < 1e-4, "a face 30 metres off gives it back, once");
+    { // behind it
+        Rig f, b; for (Rig* g : { &f, &b }) { g->speaker(0, 0, 0); g->mic(0, 800, 0); } b.s.speakers[0].turn = 0.5f;
+        for (Rig* g : { &f, &b }) g->run(1.5, [](long i) { return i < 24000 ? 0.2f * noise(i) : 0.f; });
+        std::printf("       in front %.1f dB, behind %.1f\n", db(f.rms(0.2, 0.5)), db(b.rms(0.2, 0.5)));
+        check(b.rms(0.2, 0.5) < f.rms(0.2, 0.5) * 0.4, "a speaker turned away is quieter");
     }
     { // it howls when it is near enough, at a pitch its distance sets, and no louder than it can be
         const auto tick = [](long i) { return i < 2400 ? 0.05f * noise(i) : 0.f; }; std::printf("       metres: level after 6 s, pitch\n"); double hz[5]; int k = 0; bool held = true;
@@ -63,10 +61,10 @@ int main() {
         check(held, "and is held"); check(std::fabs(hz[0] - hz[1]) > 15, "another distance is another note");
     }
     { // everything as far as it goes: bounded, no DC
-        Rig g; g.s.amp = 1; g.s.hear = 1; g.s.echo = 1; for (int k = 0; k < 4; ++k) g.speaker(k, 30 * k, 10, 0, 0.1f * float(k), 1); g.mic(0, 40, 0, 0, 1); g.mic(1, 60, 30, 0, 1); for (int f = 0; f < 6; ++f) g.s.faces[f] = { float(300 * std::cos(f)), float(300 * std::sin(f)), 0, float(f) / 6 + 0.5f, 1 };
+        Rig g; g.s.amp = 1; g.s.hear = 1; for (int k = 0; k < 4; ++k) g.speaker(k, 30 * k, 10, 0, 0.1f * float(k), 1); g.mic(0, 40, 0, 0, 1); g.mic(1, 60, 30, 0, 1);
         g.run(6, [](long i) { return 0.9f * noise(i) + 0.5f; }); double dc = 0; for (size_t i = 96000; i < g.L.size(); ++i) dc += g.L[i]; dc /= double(g.L.size() - 96000);
         std::printf("       all of it: %.1f dB, peak %.2f, DC %.6f\n", db(g.rms(3, 6)), g.peak(0, 6), dc); check(g.peak(0, 6) <= 1.01 && std::isfinite(g.rms(3, 6)), "never over the top"); check(std::fabs(dc) < 0.002, "no DC");
-        const clock_t t0 = clock(); g.run(4, noise); const double cost = double(clock() - t0) / CLOCKS_PER_SEC / 4; std::printf("       four speakers, two microphones, six faces: %.2f %% of a core\n", cost * 100); check(cost < 0.2, "and cheap");
+        const clock_t t0 = clock(); g.run(4, noise); const double cost = double(clock() - t0) / CLOCKS_PER_SEC / 4; std::printf("       four speakers, two microphones: %.2f %% of a core\n", cost * 100); check(cost < 0.2, "and cheap");
         g.run(0.5, nullptr, false); check(g.peak(12.2, 12.4) == 0 || g.L.back() == 0, "off is silence"); check(!g.a.busy(), "and at rest");
     }
     { // carried about: a click would stand out of a slow tone

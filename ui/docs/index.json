@@ -18212,8 +18212,16 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-pattern",
-  "cells": 53,
+  "cells": 60,
   "heads": [
+   {
+    "id": "cell-clear",
+    "text": "cell.clear"
+   },
+   {
+    "id": "cell-copy",
+    "text": "cell.copy"
+   },
    {
     "id": "cell-copynotes",
     "text": "cell.copyNotes"
@@ -18221,6 +18229,10 @@
    {
     "id": "cell-editnotes",
     "text": "cell.editNotes"
+   },
+   {
+    "id": "cell-move",
+    "text": "cell.move"
    },
    {
     "id": "cell-newnotes",
@@ -18231,8 +18243,24 @@
     "text": "cell.pad"
    },
    {
+    "id": "cell-paste",
+    "text": "cell.paste"
+   },
+   {
+    "id": "cell-repeat",
+    "text": "cell.repeat"
+   },
+   {
     "id": "cell-set",
     "text": "cell.set"
+   },
+   {
+    "id": "cell-split",
+    "text": "cell.split"
+   },
+   {
+    "id": "cell-trim",
+    "text": "cell.trim"
    },
    {
     "id": "note-add",
@@ -22441,10 +22469,6 @@
     "id": "long-loops",
     "text": "Long loops",
     "sub": 1
-   },
-   {
-    "id": "a-very-long-goodnight",
-    "text": "A very long goodnight"
    },
    {
     "id": "the-post-office",

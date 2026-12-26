@@ -114,51 +114,60 @@ function address(id) {
 const BAR = { view: 'stellate/studio:bar', head: false };
 /** under this width there is one place at a time */ const PHONE = 821;
 /** and in a window lower than this, such as a phone on its side, however wide it is */ const LOW = 560;
-/** the bar has one row where it is as wide as this, and two under it */ const ONE_ROW = 640;
-const SIDE = { shows: 'all', view: 'list', folds: true, drag: true };
-/** what has a screen to itself, without the places beside it as tabs */
-const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+/** the bar that plays, and the head of the dock, or the tabs of a phone */ const HIGH = 56, TABS = 44;
+/** beside the song is the browser, and nothing else */
+const SIDE = { opened: true, folds: true, drag: true, head: false };
+/** the dock's head: its three tabs, and whose things are in it (ui/daw-dock.js) */
+const DOCK = { view: 'stellate/studio:dock', head: false };
+/** what is a window of its own over the song: name at the left, Close at the right */
+const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'moves', 'video'].map(kind => ({ kind, to: 'room' }));
+const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'main' };
 const classic = {
   name: 'classic',
-  about: 'The song, with the editor of what is chosen under it, and a list of all its places at the side.',
-  area: ['bar bar', 'side main', 'side work'], columns: [300, '*'], rows: [60, '*', 404],
-  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, work: { opened: true, drag: true, tabs: 'siblings' } },
-  layers: {
-    room: { over: ['main', 'work'], size: 'all' },
-  },
-  routes: [{ kind: 'library', to: 'side' }, ...['room', 'shelf'].map(kind => ({ kind, to: 'room' })), { id: 'song', to: 'main' }, { to: 'work' }],
+  about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [264, '*'], rows: [HIGH, '*', TABS, 372],
+  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
+  layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
+  routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],
   narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, lower: LOW, shell: 'stellate/studio:phone' }],
+};
+/** the dock in all of the window: the mixer, most of the time */
+const tall = {
+  ...classic, name: 'tall', about: 'The dock in the whole window.',
+  area: ['bar bar', 'side dock', 'side work'], rows: [HIGH, TABS, '*'],
+  regions: { bar: BAR, side: SIDE, dock: DOCK, work: { shows: 'mix', head: false } },
+  layers: { room: { over: ['dock', 'work'], size: 'all' } },
+  routes: [TO_SIDE, ...WINDOWS, { to: 'work' }],
 };
 const phone = {
   name: 'phone',
-  about: 'The song, and one place at a time over it.',
-  area: ['bar bar', 'side main'], columns: [280, '*'], rows: [60, '*'],
-  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false } },
-  layers: { screen: { over: 'main', size: 'all', from: 'end', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'end' } },
-  routes: [{ id: 'song', to: 'main' }, ...ALONE, { to: 'screen' }],
-  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:phonerows' }, { under: 100000, fold: ['side'] }],
+  about: 'One place at a time, by the tabs under the bar.',
+  area: ['bar', 'dock', 'main'], columns: ['*'], rows: [HIGH, TABS + 4, '*'],
+  regions: { bar: BAR, dock: DOCK, main: { shows: 'song', head: false } },
+  layers: { room: { over: ['dock', 'main'], size: 'all', from: 'end' } },
+  routes: [...WINDOWS, { to: 'main' }],
+  narrow: [],
 };
-/** the same, with the bar in two rows */
-const phonerows = { ...phone, name: 'phonerows', rows: [108, '*'], narrow: [{ under: 100000, fold: ['side'] }] };
+/** what has a screen to itself on the map, without the places beside it as tabs */
+const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',
-  area: ['bar', 'main'], columns: ['*'], rows: [60, '*'],
+  area: ['bar', 'main'], columns: ['*'], rows: [HIGH, '*'],
   regions: { bar: BAR, main: { shows: 'all', view: 'map' } },
   layers: { lock: { over: 'main', size: 'all', from: 'place', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'place' } },
   routes: [...ALONE, { to: 'lock' }],
-  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:maprows' }],
+  narrow: [],
 };
-const maprows = { ...map, name: 'maprows', rows: [108, '*'], narrow: [] };
 
 /** the shells. The library makes a region larger with the type, but the bar and the editors only grow as far as they fit (grown). In
  *  a language that is read from right to left, what is at the side is at the other one */
 function shells({ turned = false, type = 1, grown = 1 } = {}) {
   const turn = row => turned ? [...row].reverse() : row;
-  return Object.fromEntries(Object.entries({ classic, phone, phonerows, map, maprows }).map(([name, s]) => [name, { ...s,
+  return Object.fromEntries(Object.entries({ classic, tall, phone, map }).map(([name, s]) => [name, { ...s,
     area: s.area.map(row => turn(row.split(' ')).join(' ')), columns: turn(s.columns),
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, OF_MIX, mixPart, editor, meaning, tree, address, shells, ONE_ROW };
+root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);

@@ -94,6 +94,13 @@ struct Sax {
     // the bore: the lines' delays (samples) and their targets
     double dS = 8, dST = 8, dB = 64, dBT = 64;
     int dA = 8, dAT = 8;
+    // the fingering the hand is leaving, and how far it has come to the new one (0 .. 1): a hole opens gradually, and
+    // meanwhile the bore sounds some of both lengths. (The lines used to run to their new lengths in 2 ms, and a line
+    // that lengthens a sample a sample stands still as it is read: the tone stopped dead and began again, a click.)
+    double dSwas = 8, dBwas = 64, wait = 0; // (wait: seconds after the note before the fingers move, for the tongue to land)
+    int dAwas = 8;
+    float swap = 1, swapK = 0, regT = 0;
+    bool moving = false;                    // (a new fingering is asked for, not yet begun)
     float stubG = 0.995f;
     Biquad endLp, tract, airBp;
     // the player's ear: the note asked for and its octave, heard in the mouthpiece; a cracked note is let go and
@@ -112,7 +119,7 @@ struct Sax {
     // what leaves: the transmitted wave's last sample, a DC blocker, the bell's high-pass
     float cap0 = 0.35f;
     float hiRef = 0.35f, radLp = 0, radK = 0, outLp = 0, outLpK = 1;
-    float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1;
+    float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1, gainT = 1, velT = 1, push = 0, lips = 1;
     int quiet = 0;
     float sr = 48000, nzK = 1, fx = 0; // (nzK: the air's fitted scale; fx: the note's place in its size's range, 0..1)
     // the per-sample rates of the controls' glides, set from their times so they are the same at any sample rate:
@@ -141,6 +148,13 @@ inline double tuneAt(double sz, double d) {
     return at(i) + (at(i + 1) - at(i)) * kx;
 }
 
+// the hand leaves the fingering it has for the one asked for
+void refinger(Sax& S) {
+    if (S.swap >= 1) { S.dSwas = S.dS; S.dBwas = S.dB; S.dAwas = S.dA; }
+    S.dS = S.dST; S.dB = S.dBT; S.dA = S.dAT;
+    S.swap = 0; S.moving = false;
+}
+constexpr double LAND = .005, WAIT = .012, CHANGE = .003; // (seconds: the tongue's landing, the fingers' wait for it, and their change)
 void control(Mem m, const Ctl& c, bool first) {
     Sax& S = state<Sax>(m);
     const Op& o = *c.op;
@@ -166,13 +180,13 @@ void control(Mem m, const Ctl& c, bool first) {
     const double rt = c.sr * S.N / S.K, sr = rt * size;
     S.sr = float(rt);
     { const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
-      S.kCtl = rate(0.0069); S.kLip = rate(0.052); S.kLen = rate(0.0021); S.kEar = rate(0.0104); S.kWob = rate(0.042);
+      S.kCtl = rate(0.0069); S.kLip = rate(0.052); S.kLen = rate(0.0021); S.swapK = float(1 / (CHANGE * rt)); S.kEar = rate(0.0104); S.kWob = rate(0.042);
       S.dcR = float(s88m::exp(-2 * PI * 8 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt))); S.kScoop = float(s88m::exp(-1 / (0.1 * rt))); }
     // ---- the breath's envelope: the operator's own, read here (the model shapes its loudness: Kinds.h done)
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
-    S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
+    S.eR = 3 * float(o.env.r < 5 ? 5 : o.env.r) / 1000; // (longer than written: the lips do most of the closing, below, and the reed beats on under them)
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
@@ -247,6 +261,11 @@ void control(Mem m, const Ctl& c, bool first) {
     if (contra) fc *= 1 + .44 * std::clamp((d - 12) / 4., 0., 1.);
     // (the top of the second register and the altissimo sound near the cutoff: their own resonance must still come
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
+    // each fingering of a clarinet opens holes of its own, so each note has a colour of its own: the holes' cutoff moves up
+    // and down a little from key to key, the same each time. (All alike, it was synthetic. The spread is fitted to the
+    // recorded clarinet's, note to note; which note is the brighter is a guess: docs/WIND.md 20)
+    static constexpr float COLOUR[19] = { .1f, -.6f, .7f, -.2f, .9f, -.9f, .3f, .8f, -.7f, .2f, -.4f, 1.f, -.8f, .5f, -.1f, -1.f, .6f, -.5f, .9f };
+    if (S.cyl) fc *= s88m::pow(2.0, .45 * double(COLOUR[((c.note - int(horn.low)) % 19 + 19) % 19]));
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
     const float vel0 = row == 10 || uilleann ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
@@ -280,6 +299,10 @@ void control(Mem m, const Ctl& c, bool first) {
     // speaks. In step, the reed stopped beating under BREATH 65 and the note was louder, duller and sharp)
     const float knee = float(FITP("bknee", .6)), hush = !S.paired && !S.cyl && B < knee ? knee * float(s88m::pow(double(B / knee), FITP("bexp", .35))) * clip(B * 12 - .9f, 0, 1) : B;
     S.gamT = 0.75f * hush / kR * float((high ? std::max(1.16, fGamS) : fGamS) * s88m::pow(double(share), fGamV));
+    if (S.cyl && vel < .8f) { // (a soft clarinet is blown so near its threshold that the reed no longer beats: nearly a sine, the third
+        const float soft = 1 - vel / .8f; // partial 20 dB down. Ours beat on at any touch. The twelfths speak less readily, so are eased less)
+        S.gamT *= 1 - (mode == 1 ? .25f : .1f) * soft * soft;
+    }
     S.nzT = clip(o.breath / 100, 0, 1);
     S.grT = c.growl >= 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.trT = clip(c.posZ + 0.05f * bend, 0, 1);
@@ -291,6 +314,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.keyImpact=.009f*c.shift*(c.player>0 ? c.handling/c.player : 0);
         S.keyDecay=float(s88m::exp(-1/(.0035*rt)));
     }
+    S.velT = vel;
     if (first) {
         S.vel = vel;
         S.tongue = TG; S.seed = c.gesture();
@@ -323,23 +347,39 @@ void control(Mem m, const Ctl& c, bool first) {
         u.shut += (.97f - u.shut) * .4f * own; u.off *= 1 + own;
         if (mode < fromMode) { u.shut *= .45f; u.hold *= .6f; } // (down over the break the bore starts again by itself: a tongue on top of that chokes the note)
         const bool moved = c.note != S.note;
-        S.note = c.note; S.vel = vel; S.tongue = TG; S.fixes = 0; S.crack = 0; S.tn = 0;
+        S.note = c.note; S.tongue = TG; S.fixes = 0; S.crack = 0; S.tn = 0;
+        u.shut = std::min(.97f, u.shut * 1.12f); u.hold += .006f; // (it is there from when it has landed)
         touchBreath(S, u, rt);
+        // the tip lands on the reed over some milliseconds, and the fingers move under it. (It landed in one and a half,
+        // pressing the reed shut, with the fingers already moving: 8 ms of the bore's scatter came out at the note's full
+        // level and was cut off, a tick on every note, docs/WIND.md 20)
+        S.tauK = 1 - float(s88m::exp(-1 / (LAND * rt)));
+        S.moving = moved; S.wait = moved ? WAIT : 0;
         S.accent = (.12f + .2f * u.weight) * vel;
         if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
+        if (S.lead < 1e-3f) S.leadP = 0;
         S.lead = std::max(S.lead, moved ? .4f : .25f); S.leadK = float(s88m::exp(-1 / (.07 * rt))); S.leadW = float(hz / sr);
     } else if (c.note != S.note) { // (a slur: the fingers move, the tongue stays put)
-        S.note = c.note; S.vel = vel; S.fixes = 0; S.crack = 0; S.tn = 0;
+        S.note = c.note; S.fixes = 0; S.crack = 0; S.tn = 0;
+        S.moving = true; S.wait = 0;
         S.accent = .4f; // (a push of breath under the fingers' move: with none, a slurred note more often stays in the way of moving it came from)
         // down over a register's break the player eases the breath and builds the support again, as at a note's
         // start, or the cone stays up in the register it was in (fitted: without it most slurs down over the break
         // land an octave high)
         if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
         // (and the mouth leans at the new note's pitch, as at a start: a slur over the break fell silent for a tenth of a second)
+        if (S.lead < 1e-3f) S.leadP = 0; // (from nothing: begun part way through its wave it was a step in the breath)
         S.lead = float(FITP("slead", .4)); S.leadK = float(s88m::exp(-1 / (.09 * rt))); S.leadW = float(hz / sr);
     }
     // ---- the reed (its constants from the lip as it is now, set again each block)
-    const float e = clip(S.emb, 0, 1);
+    // (a clarinet's lip is never quite still: its loudness and pitch stay put, but its brightness wanders. Three slow swings, begun
+    // where this breath's dice put them, sized to the recorded clarinet's)
+    float lip = 0;
+    if (S.cyl) {
+        const float a = float(S.t), from = float(S.seed % 997) * .0063f;
+        lip = .021f * (s88m::sin(5.3f * a + from) + .8f * s88m::sin(9.7f * a + 2 * from) + .6f * s88m::sin(17.f * a + 3 * from));
+    }
+    const float e = clip(S.emb + lip, 0, 1);
     const float hE = float(s88m::pow(2.0, 0.5 - 2.0 * e)); // the lip's rest opening: 1.4 loose .. 1 .. 0.35 tight
     // a bite: the lip itself presses the reed toward the lay, its tip opening closes and at the end the reed chokes
     const float bite = e < 0.7f ? 0 : (e - 0.7f) / 0.3f;
@@ -404,10 +444,11 @@ void control(Mem m, const Ctl& c, bool first) {
     if (dB < 3) dB = 3;
     if (dB > MAXB) dB = MAXB;
     S.dST = dS; S.dBT = dB; S.dAT = dA;
-    if (first) { S.dS = dS; S.dB = dB; S.dA = dA; }
-    S.reg.target = mode > 1 ? 1.f : 0.f;
+    if (first) { S.dS = dS; S.dB = dB; S.dA = dA; S.swap = 1; S.moving = false; }
+    if (S.moving && (S.swap >= 1 || S.swap <= 0)) refinger(S);
+    S.regT = mode > 1 ? 1.f : 0.f;
     S.reg.set(fFing * 2.f, 0.4f, sr);
-    if (first) S.reg.open = S.reg.target;
+    if (first) S.reg.open = S.reg.target = S.regT;
     // the vocal tract: a resonance upstream whose place the throat sets, from open and low to tuned near the note; its
     // strength grows as it is tuned (Chen, Smith and Wolfe: tuned a little over the note in the altissimo). In the
     // altissimo the bore's own resonances are weak (over the lattice's cutoff) and the tuned tract's sets the note: here
@@ -431,7 +472,8 @@ void control(Mem m, const Ctl& c, bool first) {
     // centimetre on the tenor, 5.4 kHz; fitted against the recorded saxophones' spectra, docs/WIND.md 7)
     S.radK = float(1 - s88m::exp(-2 * PI * fbell * fRad / sr));
 
-    S.gain = 9.f * float(s88m::pow(10.0, double(over * (vel0 - .6f)) * .6 - double(under))); // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
+    S.gainT = 9.f * float(s88m::pow(10.0, double(over * (vel0 - .6f)) * .6 - double(under)));
+    if (first) S.gain = S.gainT; // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
 }
 
 void start(Mem m, const Ctl& c) {
@@ -464,16 +506,26 @@ float core(Sax& S, float* b, float pm) {
     S.tr += (S.trT - S.tr) * k;
     S.nz += (S.nzT - S.nz) * k;
     S.gr += (S.grT - S.gr) * k;
-    // the lines' lengths glide to their targets (a key closing, a slur)
-    S.dS += (S.dST - S.dS) * double(S.kLen);
-    S.dB += (S.dBT - S.dB) * double(S.kLen);
-    if (S.dA != S.dAT) S.dA += S.dAT > S.dA ? 1 : -1;
+    S.vel += (S.velT - S.vel) * k;
+    S.gain += (S.gainT - S.gain) * k;
+    // the lines' lengths follow the lip and the bend; from one fingering to the next the bore changes over
+    if (!S.moving) {
+        S.dS += (S.dST - S.dS) * double(S.kLen);
+        S.dB += (S.dBT - S.dB) * double(S.kLen);
+        if (S.dA != S.dAT) S.dA += S.dAT > S.dA ? 1 : -1;
+    }
+    if (S.swap < 1 && S.tn >= S.wait) {
+        S.swap += S.swapK;
+        if (S.swap >= 1) { S.swap = 1; if (S.moving) refinger(S); }
+    }
+    if (S.swap > 0) S.reg.target = S.regT;
+    const float in = S.swap < 1 ? S.swap * S.swap * (3 - 2 * S.swap) : 1;
     // ---- the tongue: on the reed at the note's start, away after the breath has built behind it
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the mouth: the breath (an accent on a struck note), the hum in the throat, less the tract's answer to the flow
-    const float accent = S.accent * float(s88m::exp(-S.tn / 0.07));
-    float gm = S.gam * S.env * (1 + accent);
+    S.push += (S.accent * float(s88m::exp(-S.tn / 0.07)) - S.push) * k; // (the chest pushes over some milliseconds too)
+    float gm = S.gam * S.env * (1 + S.push);
     // a player starts a note at a little over its threshold and lets the support build behind it: the low register
     // takes hold first, and holds (the regimes' hysteresis) once the breath is full. Blown at once to full, a cone
     // overblows to the octave, as a beginner's low notes crack
@@ -497,8 +549,11 @@ float core(Sax& S, float* b, float pm) {
         S.lead *= S.leadK;
     }
     // ---- the waves coming back to the reed: from the bore, and from the apex (an open end: -1)
-    const float pM = rd(b, AL, S.w, S.dA);
-    const float pS = S.cyl ? pM : -S.stubG * S.rel * lagrange(b, STUB, S.w, S.dS); // (a cylinder: one pipe, its wave whole)
+    float pM = rd(b, AL, S.w, S.dA);
+    if (in < 1) pM = in * pM + (1 - in) * rd(b, AL, S.w, S.dAwas);
+    float apex = S.cyl ? 0 : lagrange(b, STUB, S.w, S.dS);
+    if (in < 1 && !S.cyl) apex = in * apex + (1 - in) * lagrange(b, STUB, S.w, S.dSwas);
+    const float pS = S.cyl ? pM : -S.stubG * S.rel * apex; // (a cylinder: one pipe, its wave whole)
     const float pin = pM + pS;
     // ---- the flow: Bernoulli's through the slit (its opening the reed's, the tongue's pressed shut), the reed's own
     // sweep and the turbulence as known flows. p = u / 2 + pin (two pipes of one impedance in parallel)
@@ -529,7 +584,8 @@ float core(Sax& S, float* b, float pm) {
     const float dp = pmouth - p;
     // (before a note the tongue presses the reed shut; stopping one it lies on the reed and damps it, closing the slit
     // as it comes: pressed onto the lay at the end of a soft note the reed beat on it and clicked, docs/WIND.md 10.0)
-    const float yr = S.stopped ? S.yRest : S.yRest - 1.5f * S.tau;
+    // (one that comes between two notes lies on it too, the slit closing under it; pressed there, it slammed the reed shut)
+    const float yr = S.stopped || S.notes ? S.yRest : S.yRest - 1.5f * S.tau;
     const float qh = S.stopped ? S.qh * (1 + 6 * S.tau) : S.qh;
     float yn = ((2 - S.om2) * S.y - (1 - qh) * S.y1 + S.om2 * (yr - dp)) / (1 + qh);
     yn = clip(yn, -1, 4);
@@ -552,8 +608,12 @@ float core(Sax& S, float* b, float pm) {
     if (!S.cyl) wr(b, STUB, S.w, snap0(p - pS));
     wr(b, AR, S.w, snap0(p - pM));
     // ---- the middle of the cone: the register hole
-    const float x = rd(b, AR, S.w, S.dA);
-    const float xb = lagrange(b, BORE, S.w, S.dB);
+    float x = rd(b, AR, S.w, S.dA);
+    float xb = lagrange(b, BORE, S.w, S.dB);
+    if (in < 1) {
+        x = in * x + (1 - in) * rd(b, AR, S.w, S.dAwas);
+        xb = in * xb + (1 - in) * lagrange(b, BORE, S.w, S.dBwas);
+    }
     const float lowRef = S.endLp.run(xb);
     // (over the cutoff the wave runs on down the open holes: a part of it still comes back, from further down and the bell)
     float refl = -S.loss.run(lowRef + S.hiRef * (xb - lowRef));
@@ -597,7 +657,11 @@ float core(Sax& S, float* b, float pm) {
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);
-    float o = dc * S.gain * S.dyn * (1 - S.swell);
+    // (a breath let go: the lips close on it as it falls, so the tone fades from the first, and is
+    // small by the time the reed stops beating. Without, it stood at full for 60 ms and lost 20 dB in the next 20: a knock at the
+    // end of every note not stopped by the tongue. docs/WIND.md 20)
+    S.lips += ((S.held ? 1 : S.env * S.env) - S.lips) * S.kCtl;
+    float o = dc * S.gain * S.dyn * (1 - S.swell) * S.lips;
     S.swell = snap0(S.swell * S.swellK);
     if (S.paired) {
         S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);

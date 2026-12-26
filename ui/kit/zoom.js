@@ -90,7 +90,7 @@ function bind(host, o) {
     const go = e => { if (e.pointerId !== ev.pointerId) return; view.scrollLeft = at.l - (e.clientX - at.x); view.scrollTop = at.t - (e.clientY - at.y); };
     const end = e => { if (e.pointerId !== ev.pointerId) return; view.classList.remove('is-moving'); for (const [k, f] of ENDS) root.document.removeEventListener(k, f); };
     const ENDS = /** @type {[string, any][]} */ ([['pointermove', go], ['pointerup', end], ['pointercancel', end]]);
-    for (const [k, f] of ENDS) root.document.addEventListener(k, f);
+    for (const [k, f] of ENDS) root.document.addEventListener(k, f, { signal });
   }, { capture: true, signal });
 
   root.document.addEventListener('keydown', ev => {

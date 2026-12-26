@@ -10,6 +10,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | The tape, the heads, the wear | `src/stellate88/TapeTable.*` |
 | What moves the tape: marbles, the wheel, the arm, the hammer, tape against tape, what hangs | `src/stellate88/TapeMotion.*` |
 | As one of the things on [the Table](TABLE.md): strings to it and from it, the wind and the knocks | `src/stellate88/TapeWind.h`, `src/stellate88/table/Tape.h`, `ui/table/things/tape/` |
+| The air round it: loudspeakers and microphones | `src/stellate88/TapeAir.*`, `ui/os/app/tape-air.js` |
 | Broken heads and bias | `src/stellate88/TapeHeads.*`, drawn by `ui/os/core/tape-heads.js` |
 | The tape kept with the song | `src/stellate88/StudioTape.cpp` |
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |
@@ -20,7 +21,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | The videotape beside it | `ui/videotape.js` |
 | The hand, and the settings under the picture | `ui/tape-table.js`, `ui/tape-table.css` |
 | A script | `ui/spl/examples/tape-table.spl` |
-| Tests | `tests/s88tape.cpp`, `tests/s88tapeheads.cpp`, `tests/tape-heads.test.mjs`, `tests/commands/tape-table.js`, `tests/browser/tape-table.mjs` |
+| Tests | `tests/s88tape.cpp`, `tests/s88tapeheads.cpp`, `tests/s88tapeair.cpp`, `tests/tape-heads.test.mjs`, `tests/commands/tape-table.js`, `tests/commands/tape-air.js`, `tests/browser/tape-table.mjs` |
 
 ## The loop
 
@@ -168,6 +169,18 @@ an unsteady oscillator and drive. docs/TAPE-HEADS.md has the laws and what was m
 - **A tilt is on the tape**: what a crooked head recorded has its highs back when a head as crooked plays it.
 - **Oxide cakes on a head** that is dirty, from what the tape sheds, until it is cleaned (`tapeTable.clean`).
 - A head in good order costs nothing more than it did.
+
+## The air
+
+`air` in the table has up to four loudspeakers, which play what the heads hear, and two microphones, which hear them. Each has a
+place in centimetres and a level, and a loudspeaker the way it faces. `tapeAir.speaker` and `tapeAir.mic` put one down, `Move`,
+`Level` and `Take` after either name change it, and `tapeAir.speakerTurn` turns a loudspeaker. The page does not draw them.
+
+- **A path** runs from each loudspeaker to each microphone. Distance is delay (343 m a second), level (one over the distance) and a
+  loss of treble. A loudspeaker is quieter behind than in front.
+- **Where it goes**: to a record head, to you by `tapeAir.hear`, and through `tapeAir.amp` straight back to the loudspeakers. That
+  last way is the one that howls, at a note the distance sets.
+- **It is held**: a limiter and a soft clip keep it in, the lows and any DC are cut, and a place that jumps is faded over.
 
 ## The room
 

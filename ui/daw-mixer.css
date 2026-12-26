@@ -1,0 +1,71 @@
+/* The mixer and the devices (ui/daw-mixer.js, ui/daw-devices.js). Every row of a strip has one height in all of them, and the fader has what is left. */
+.mxwrap { height: 100%; box-sizing: border-box; display: flex; gap: 8px; padding: 6px 8px 8px; background: #e4e7e6 }
+.mxwrap.small { display: block; overflow: hidden auto }
+.mxwrap > .body { flex: 1; min-width: 0; height: auto }
+.mxtools { flex: none; width: 72px; display: flex; flex-direction: column; gap: 4px }
+.pl .mxtools .pl-b { width: 100%; min-height: 32px; padding: 0 4px !important; justify-content: center; font-size: 13px }
+.pl .mxtools .pl-b { background: transparent; color: var(--pl-soft); box-shadow: 0 0 0 1px #b9c0c1 inset }
+.pl .mxtools .pl-b[aria-pressed=true] { background: #fff; color: var(--pl-ink) }
+.mxtools .pl-b:last-child { margin-top: auto }
+.mxtools.small { width: auto; flex-direction: row; margin-bottom: 8px }
+.pl .mxtools.small .pl-b { min-height: 44px; width: auto; flex: 1; margin: 0 }
+.mxall { flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; overflow: auto hidden; overscroll-behavior: contain }
+.mxlast { flex: none; display: flex; gap: 4px; padding-inline-start: 8px; border-inline-start: 2px solid #c3c9c9; margin-inline-start: auto; max-width: 60%; overflow: auto hidden }
+.small > .mxall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible }
+
+.mxst { flex: none; width: 90px; min-width: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #f8f9f8; border-radius: 8px; overflow: hidden; cursor: default }
+.small .mxst { width: auto; height: auto }
+.mxst.on { background: var(--tint); box-shadow: 0 0 0 2px var(--c) inset }
+.mxst > * { flex: none }
+.mxr { box-sizing: border-box; margin: 0 5px; min-width: 0 }
+.pl .mxr.out { height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px; font-size: 12px; font-weight: 600; color: var(--pl-soft); text-align: start; border-bottom: 1px solid #d5dada }
+.pl button.mxr.out:hover { color: var(--pl-ink) }
+.mxr.out span, .mxi .nm, .mxs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.mxr.ins { padding-top: 2px; border-bottom: 1px solid #d5dada }
+.mxi { display: flex; align-items: center; height: 22px; margin-bottom: 1px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px #d5dada inset }
+.pl .mxi .on { flex: none; width: 18px; height: 22px; display: grid; place-items: center }
+.mxi .on u { width: 7px; height: 7px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }
+.pl .mxi .nm { flex: 1; height: 22px; font-size: 12px; font-weight: 600; text-align: start; padding: 0 2px 0 0 }
+.pl .mxi.off .nm { color: var(--pl-soft) }
+.pl .mxadd { width: 100%; height: 22px; display: grid; place-items: center; border-radius: 4px; color: var(--pl-soft) }
+.pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
+.mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
+.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 3px; height: 23px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
+.pl .mxs .pl-sl, .pl .panr .pl-sl { width: 100%; min-width: 0; height: 22px }
+.pl .mxs .pl-sl u, .pl .panr .pl-sl u { width: 11px; height: 11px }
+.panr { height: 26px; display: grid; grid-template-columns: minmax(0, 1fr) 27px; align-items: center; gap: 4px }
+.panr small { font-size: 11px; font-weight: 600; color: var(--pl-soft); text-align: end; white-space: nowrap }
+.mxst .keys { display: flex; justify-content: center; align-items: center; gap: 3px; height: 30px }
+.mxst .keys small { font-size: 11px; font-weight: 600; color: var(--pl-soft) }
+.pl .mxst .keys .hb { width: 25px; height: 24px }
+.mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 5px; padding: 0 5px }
+.mxf .marks { position: relative; width: 16px }
+.mxf .marks i { position: absolute; right: 0; bottom: calc(10px + (100% - 20px) * var(--n)); transform: translateY(50%); font: 500 10px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: #6b7377 }
+.pl .mxf .pl-fd { height: 100% }
+.mxf .lvl { width: 8px; margin: 10px 0 }
+.mxf .nolvl { width: 8px }
+.db { display: block; height: 18px; font-size: 11.5px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums }
+.pl .foot { height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 6px; background: var(--c); color: #fff; font-size: 12.5px; font-weight: 700; text-align: start }
+.foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.foot svg { flex: none }
+.mxst.off .foot { filter: saturate(.35) opacity(.75) }
+/* (under a finger: 44 px) */
+.small .mxst > .mxf { flex: 1 0 170px }
+.small .mxi { height: 42px; margin-bottom: 2px } .pl .small .mxi .on { width: 40px; height: 42px } .pl .small .mxi .nm { height: 42px; font-size: 13px } .pl .small .mxadd { height: 42px }
+.small .mxs { height: 43px; grid-template-columns: minmax(0, 1fr) 84px; font-size: 13px } .pl .small .mxs .pl-sl::before, .pl .small .panr .pl-sl::before { content: ""; position: absolute; inset: -11px 0 } .pl .small .mxf .pl-fd { width: 44px }
+.pl .small .mxst .keys { height: 50px } .pl .small .mxst .keys .hb { width: 44px; height: 44px }
+.pl .small .foot { height: 44px; font-size: 14px }
+.pl .small .mxr.out { height: 46px; font-size: 13px }
+.small .panr { height: 46px }
+
+/* ---- the devices: a wire goes through all of them, with a + on it */
+.dvplus { position: relative; display: grid; place-items: center }
+.dvplus::before { content: ""; position: absolute; left: -10px; right: -10px; top: calc(50% - 1.5px); height: 3px; background: var(--c); opacity: .55 }
+.pl .dvplus .pl-b { position: relative; width: 36px; min-width: 36px; min-height: 36px; padding: 0 !important; border-radius: 50% }
+.pl .phone > .g-el.dvplus { height: 44px !important }
+.phone > .dvplus::before { left: 50%; right: auto; top: -10px; bottom: -10px; width: 3px; height: auto }
+.pl .phone > .dvplus .pl-b { width: 44px; min-height: 44px }
+.dvface { height: 100%; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; background: var(--tint, #eef1f1); color: var(--c); font-size: 13px; font-weight: 600; text-align: center }
+.dvgrip { cursor: grab; touch-action: pan-x pan-y }
+.dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
+.dv > .gives { opacity: .55 }

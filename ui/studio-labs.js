@@ -56,7 +56,6 @@ const APPS = [
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
-  { id: 'tape-mountain', get title() { return msg('studio-labs-a-very-long-goodnight'); }, cat: 'LABS', col: 'green', get about() { return msg('studio-labs-knock-on-berts-door'); } },
   { id: 'post-office', get title() { return msg('post-office-title'); }, cat: 'LABS', col: 'red', get about() { return msg('post-office-about'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
@@ -274,7 +273,6 @@ function stopAll() {
   root.S88Moth?.stop();
   root.S88ThirdCopy?.stop();
   root.S88AdvanceNotice?.stop();
-  if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88PostOffice) root.S88PostOffice.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
@@ -816,7 +814,6 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'advance-notice') root.S88AdvanceNotice?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'controls') root.S88ControlsPanel?.stop();
-    if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
     if (id !== 'post-office' && root.S88PostOffice) root.S88PostOffice.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
@@ -847,7 +844,6 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
-  else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);
   else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
