@@ -52,7 +52,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - A singer never does a thing twice the same, so the plan does not (`plan/life.py`, measured from twenty singers):
   vowels stray from their beats, consonants differ in length, held notes wander by about 8 cents, and each cycle of a
   vibrato has its own rate and depth. The chance in it starts from the words and notes, so one phrase always makes one
-  plan. The last consonant of a line is drawn out. `plan(..., life=False)` is exact. `beats` are the written ones. The wander is in `f0`: a voice adds none.
+  plan. The last consonant of a line is drawn out. `plan(..., life=False)` is exact.
+  `beats` are the written ones. The wander is in `f0`: a voice adds none.
 
 `tools/sing/phrases` has six phrases (`row.json`) and their plans (`row.plan.json`).
 

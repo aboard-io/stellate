@@ -36,12 +36,14 @@ def give(frames):
     return np.maximum(free, 0.01)
 
 
-def stop_kept(free, frames, i0, i1):
+def stop_kept(free, frames, i0, i1, long):
     """A stop's own silence and burst are the last of it to give way: without them the word has lost its D."""
     free = free[i0:i1].copy()
     loud = np.logaddexp.reduce(np.maximum(frames['noise'][i0:i1 + 1, 8:], -90) / 4.34, axis=1) * 4.34
     if len(free) > CLOSED:
         j = int(np.argmax(np.diff(loud))) + 1
+        if long < len(free):
+            free[:] = 1.0
         free[max(0, j - CLOSED):j + 2] = 0.01
     return free
 
@@ -101,7 +103,7 @@ def retime(frames, sung, made):
             then = np.maximum(i1 - (t1 - now[inside]), i0)
             at[inside] = np.where(now[inside] < (t0 + t1) / 2, first, then) if t0 > 0 else then
         else:
-            own = stop_kept(free, frames, i0, i1) if ph in STOPS else free[i0:i1]
+            own = stop_kept(free, frames, i0, i1, t1 - t0) if ph in STOPS else free[i0:i1]
             ends = t0 + np.append(0, np.cumsum(spread(own, t1 - t0)))
             at[inside] = np.interp(now[inside], ends, np.arange(i0, i1 + 1))
     at = np.clip(at, 0, last)

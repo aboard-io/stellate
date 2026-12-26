@@ -66,7 +66,8 @@ class Timing(unittest.TestCase):
         self.assertAlmostEqual(made['phones'][-1]['t0'], made['beats'][1] + 0.8, 3)
 
     def test_a_closing_consonant_ends_with_its_note_before_a_rest(self):
-        made = plan([{'midi': 60, 'start': 0, 'dur': 0.5, 'text': 'boat'}, {'midi': 60, 'start': 1, 'dur': 0.5, 'text': 'row'}])
+        note = {'midi': 60, 'dur': 0.5}
+        made = plan([{**note, 'start': 0, 'text': 'boat'}, {**note, 'start': 1, 'text': 'row'}])
         t = [p for p in made['phones'] if p['ph'] == 'T'][0]
         self.assertAlmostEqual(t['t1'], made['beats'][0] + 0.5, 4)
 
