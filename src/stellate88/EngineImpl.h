@@ -182,8 +182,7 @@ struct Engine::Voice {
     uint64_t liftedAt = 0; // (the sample its key came up on)
     bool over = false;     // the transport let it go: it rings out, and no note that begins takes it up (Engine::endTake)
     uint32_t ownDice = 1;  // (what it throws from then on)
-    uint64_t number = 0;   // which note of the take it is, in the order they sound: its own small drift is drawn off it. (Not `own`, which says who may
-                           // let it go: a key struck again under the pedal is the same finger's, and another note)
+    uint32_t seed = 1;     // its own dice (its small drift, its noise), thrown once as it is struck: see Engine::struckNow. A slur keeps them
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
@@ -290,7 +289,7 @@ struct Engine::TrackRt : LiveRt {
     Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
     // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
     uint32_t moves = 0, moveSeed = 1;
-    uint32_t starts = 0; // (and the notes it has started since PLAY: Kinds.h gesture)
+    uint32_t starts = 0; // (and the notes it has struck since PLAY: a live note's gesture, and every voice's seed)
     uint64_t movedAt = 0;
     bool moved = false;      // (it has moved, in this take)
     float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)

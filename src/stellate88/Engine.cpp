@@ -735,7 +735,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (!same) continue;
             retarget(w, note, vel, P, flags, slide);
             TrackRt& rt0 = trk[size_t(t)];
-            w.age = ++ageCount; rt0.newestAge = w.age; w.number = ++noteCount; rt0.lastVoice = i; rt0.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+            struckNow(w); rt0.lastVoice = i; rt0.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
             return i;
         }
     }

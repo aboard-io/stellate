@@ -537,6 +537,7 @@ private:
     Stroke striking;                // the stroke that is starting now (a hand's, but while a numbered one starts)
     uint32_t strokes = 0;           // (the last number given)
     uint32_t nextStroke() { if (++strokes >= KEY) strokes = 1; return strokes; }
+    void struckNow(Voice& v);
     static void owned(Voice& v, const Stroke& s); // the voice is that stroke's now
     void ownPedals(int t);
     void sharePedals(int t);
@@ -834,7 +835,6 @@ private:
     std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)
     std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
     uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
-    uint64_t noteCount = 0; // and the notes since PLAY (Voice::number)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;
     double bpmGoal = 120, bpmRate = 0; // a tempo change while playing: the goal, and the glide toward it (BPM a sample)

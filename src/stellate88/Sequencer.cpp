@@ -253,7 +253,6 @@ void Engine::freshTake() {
     for (bool& h : insHush) h = false; // (the designs heard again)
     groupHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
-    noteCount = 0;
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
         rt.moves = 0; rt.starts = 0;

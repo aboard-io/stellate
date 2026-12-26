@@ -317,7 +317,8 @@ int main() {
         Rig u(tired, note(0, 69, 60), 4), n(tired); u.play(); n.on(69); for (Rig* x : { &u, &n }) x->run(6.3);
         u.stop(); n.off(69); u.run(.3); n.run(.3);
         off = 0; for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.3 + i * .01, .01) - loud(n.out, 6.3 + i * .01, .01)));
-        check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
+        // (a written note and a live one throw different dice: up to 1.2 dB over ten seeds. With his breath given back it is 2.5)
+        check(off < 1.6, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
         // a key held down as PLAY is pressed is still held, by the same player
         Rig k(tired, note(8, 40, 1)), j(tired, note(8, 40, 1)); for (Rig* x : { &k, &j }) { x->on(69); x->run(6.3); if (x == &k) x->play(); x->run(.4); }
         check(std::fabs(loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2)) < .5, "a key held as PLAY is pressed sounds on as it did, dB apart", loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2));
