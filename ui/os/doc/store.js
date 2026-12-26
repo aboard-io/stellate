@@ -548,6 +548,35 @@ Doc.cancelRun = (from, redo) => {
     changed('undo',inv,ops);
   });
 };
+// what WORK does is made ready for something that may come, and is no step until it does. under(step): it is the beginning of that
+// step, and is undone with it. back(): it did not come, and undo and redo are as they were
+Doc.ready = work => {
+  const last = history[history.length - 1], later = future.slice(), song = songs;
+  Doc.seal();
+  Doc.begin();
+  /** @type {{ ops: Op[], inv: Op[] }} */ let run;
+  try {
+    const from = history.length;
+    work();
+    run = takeRun(from);
+  } finally { Doc.end(); }
+  if (!run.ops.length) return null;
+  let open = true;
+  return {
+    under(step) {
+      if (!open || !history.includes(step)) return;
+      open = false;
+      step.ops = run.ops.concat(step.ops);
+      step.inv = step.inv.concat(run.inv);
+    },
+    back() {
+      if (!open || song !== songs) return;
+      open = false;
+      const still = history[history.length - 1] === last && !future.length;
+      if (Doc.dispatch(run.inv, { label: 'NOT NEEDED', history: false }) && still) future.push(...later);
+    },
+  };
+};
 // what a hand does until it is let go: keep it, or cancel it, which leaves both undo and redo as they were before it. No old
 // step is let go of meanwhile, so none is missing after a cancel
 Doc.provisional = () => {

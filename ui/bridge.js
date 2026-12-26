@@ -677,11 +677,16 @@ M.status = null;
 const T = { playing: false, mode: 'PATTERN', rec: false, metro: false, quant: 100, posSteps: 0, bar: 0, bpm: 120 };
 M.transport = /** @type {Transport} */ ({});
 for (const k of ['playing', 'posSteps', 'bar', 'bpm']) Object.defineProperty(M.transport, k, { get: () => T[k], enumerable: true });
+// what was just asked of the engine holds until its status can have heard of it: one sent before that says what was.
+// (not the mode: scenes and places in the song put that where they need it)
+/** @type {Record<string, { v: any, until: number }>} */
+const asked = {};
 for (const k of ['mode', 'rec', 'metro', 'quant'])
   Object.defineProperty(M.transport, k, {
     get: () => T[k], enumerable: true,
     set: v => {
       T[k] = v;
+      if (k !== 'mode') asked[k] = { v, until: performance.now() + 250 };
       call('transport', { [k]: v });
     },
   });
@@ -756,6 +761,10 @@ function onStatus(raw) {
   M.pool.fill(0);
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);
+  for (const k in asked) {
+    if (performance.now() < asked[k].until) T[k] = asked[k].v;
+    else delete asked[k];
+  }
   // A host can arm recording without going through the transport setter.
   const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
   if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state
