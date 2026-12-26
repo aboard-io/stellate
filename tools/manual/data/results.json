@@ -2641,6 +2641,7 @@
 "cefc97aa4aa1":"32",
 "cf05591f3f1f":"song.sections length: was 1, now 2",
 "cf170597d3c4":"song.tracks[2].patch.mod[0].src: was 0, now 16\nsong.tracks[2].patch.mod[0].dst: was \"OFF\", now \"CUTOFF\"\nsong.tracks[2].patch.mod[0].amt: was 0, now 100\nsong.tracks[2].patch.mod[1].src: was 0, now 17\nand 6 more changes",
+"cf1e68e05bc4":"",
 "cf214130dd2b":"song.tracks[2].patch.ops[0].drive: added 1\nsong.tracks[2].patch.paths: added a list of 1\nsong.paths: added a list of 1",
 "cf36dd6fa309":"song.tracks[1].patterns[0].notes length: changed",
 "cf37be9d5ac6":"Higher",

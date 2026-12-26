@@ -101,11 +101,11 @@ function drawing(how, thing, w, h, o) {
       if (path) put(1, { op: 'sign', path, x, y, size, color: paint(ink), a: 1, say: name });
       else out.faults.push('there is no sign ' + name);
     },
-    image(src, x, y, iw, ih, say) {
+    image(src, x, y, iw, ih, say, until) {
       sure('image', x, y, iw, ih);
       if (src == null || src === '' || iw <= 0 || ih <= 0) return;
       if (typeof src !== 'string') throw TypeError('pen.image was given a src that is not text');
-      put(1, { op: 'image', src, x, y, w: iw, h: ih, a: 1, say });
+      put(1, { op: 'image', src, x, y, w: iw, h: ih, a: 1, say, ...until && until !== src ? { until } : {} });
       if (say) out.words.push(say);
     },
     sheet(sheet, x, y, sw, sh) {

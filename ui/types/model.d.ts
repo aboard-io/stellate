@@ -167,6 +167,12 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 
 /** ui/model.js: window.S88 */
 interface S88Model {
+  /** who SUNG is: 5 the old voice, 6 THE SINGER */
+  SUNG: number;
+  /** a new song's voices are hers */
+  sungIsHer(): boolean;
+  /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
+  giveHer(patch: any, as?: number): any;
   clamp(v: number, a: number, b: number): number;
   bytesText(n: number): string;
   MEMORY: Record<'rom' | 'ram' | 'vram' | 'vse', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };

@@ -4,7 +4,7 @@
 //   piece(song, t, bar, bars)  a promise of { left, right, rate, bpm, step }: the track alone, with its effects, those bars long
 //   work(job)                  a promise of { sheet, dark }
 //   save(name, sheet)          a promise of the id of a new recording
-//   beside(song, t, name, clip)  ops: a new audio track after track t, as loud and as far left as t is
+//   beside(song, t, name, clip)  ops: a new audio track after track t, as loud and as far left as t is. null: no more tracks fit; none: the song cannot be made long enough, and it was said
 //   wake(), play(name, layers), change(layers), stop(), at()   hears sheets round and round, apart from the song
 (function () {
 'use strict';
@@ -125,7 +125,7 @@ function beside(song, t, name, clip) {
   const from = song.tracks[t], same = {};
   for (const k of ['level', 'pan', 'sends', 'sendPre', 'out', 'vca']) if (from[k] !== undefined) same[k] = from[k];
   const ops = E.addTrack(song, { patch: M.patch({ filter: 0 }), ...same, mode: 4, name, mute: 0, clips: [clip] });
-  return ops.length ? ops.concat(E.moveTrack(O.applyAll(song, ops), song.tracks.length, t + 1)) : null;
+  return ops.length ? root.S88Cells.fitted(song, ops.concat(E.moveTrack(O.applyAll(song, ops), song.tracks.length, t + 1)), root.S88Host.say) : null;
 }
 
 // ------------------------------------------------------------ the work

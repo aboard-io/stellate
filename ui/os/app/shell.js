@@ -63,6 +63,14 @@ const adoptOps = (s, out, only) => {
     if (!old || old.mode === 3 || (only != null && i !== only) || !t || (old.follow || 'DEGREE') !== 'OFF' || !t.follow || t.follow === 'OFF') return;
     ops.push(O.set(['tracks', i, 'follow'], t.follow));
     (t.patterns || []).forEach((p, pi) => (p.notes || []).forEach((n, ni) => { const was = old.patterns[pi] && old.patterns[pi].notes[ni], nn = Array.isArray(n) ? n[1] : n && n.n; if (was && typeof nn === 'number' && nn !== was.n) ops.push(O.set(['tracks', i, 'patterns', pi, 'notes', ni, 'n'], nn)); }));
+    // (the music beside a pattern's notes, which the engine does not know: each key as that key was moved in the notes, or the nearest)
+    old.patterns.forEach((/** @type {any} */ p, pi) => {
+      const now = ((t.patterns || [])[pi] || {}).notes || [], by = p.notes.map((/** @type {Note} */ n, /** @type {number} */ ni) => { const x = /** @type {any} */ (now[ni]), nn = Array.isArray(x) ? x[1] : x && x.n; return [n.n, typeof nn === 'number' ? nn - n.n : 0]; });
+      if (by.some((/** @type {number[]} */ x) => x[1])) (p.srcs || []).forEach((/** @type {any} */ q, /** @type {number} */ j) => q.notes.forEach((/** @type {Note} */ n, /** @type {number} */ ni) => {
+        const near = by.reduce((/** @type {number[]} */ a, /** @type {number[]} */ b) => (Math.abs(b[0] - n.n) < Math.abs(a[0] - n.n) ? b : a));
+        if (near[1]) ops.push(O.set(['tracks', i, 'patterns', pi, 'srcs', j, 'notes', ni, 'n'], Math.max(0, Math.min(127, n.n + near[1]))));
+      }));
+    });
   });
   (out && out.progs || []).forEach((q, k) => { const pr = (s.progs || [])[k]; if (pr && q && q.home && !pr.home) ops.push(O.set(['progs', k, 'home'], q.home)); });
   return ops;

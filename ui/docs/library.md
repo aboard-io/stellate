@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and a map shows the same things as boxes. You can look at a thing, hear it and use it.
+The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and [the map](#the-library-on-the-map) shows the same things as boxes. You can look at a thing, hear it and use it.
 
 ## Purpose
 
@@ -67,7 +67,7 @@ Table: What you can do with the chosen thing
 | **Write a song** | Writes a new song in a genre. |
 | **Change it first** | Opens the Compose room with the genre, before it writes. |
 | **Do it** | Runs a command. |
-| **Map** | Shows the thing on the [map of the library](#the-map-of-the-library). |
+| **Map** | Shows the thing on the [map](#the-library-on-the-map). |
 | The cross | Puts the thing away. |
 
 A double click, or Return, does the first thing that it is for: it uses a sound, opens a studio or writes a song. You can also drag a sound, an effect or a part from the list onto a track.
@@ -137,31 +137,28 @@ The list is a place to begin, and not a judgement. An instrument imitated by a s
 
 The command [`library.alike`](ref/cmd-view.md) does the same. Its `toward` is one or more of the words above, such as `darker shorter`.
 
-## The map of the library
+## The Library on the map
 
-The map of the library shows the shelves as boxes on one surface. A box that holds others opens as you come nearer. **This song** stands beside the shelves.
+The shelves of the Library are also on [the map](studio-window.md#the-map), under the song and the studios. A box that holds others opens as you come nearer.
 
-![The map of the library: 1 the map, an outline or columns, 2 shows all of it, 3 further and nearer, 4 finds a thing, 5 this song, 6 the sounds, 7 leaves the map](img/library-map.png)
+![The shelf Sounds on the map: 1 the shelf, 2 a group in it, 3 goes back to the song](img/library-map.png)
 
 To go to a thing on the map:
 
-1. Click **Map of the library** in the list of places.
-   The boxes of the shelves appear, with the names of what is in them.
-2. Click a box, such as **Sounds**.
+1. Click **Map** in the bar.
+2. Click a shelf, such as **Sounds**.
    The map goes nearer, and its groups open.
 3. Go on until you see the thing, and click it.
-4. Click **Everything** to see the whole map again.
+4. Press 0 to see the whole map again.
 
-The wheel of the mouse or a pinch also goes nearer and further, and a drag moves the map. To go straight to a thing, click **Find**, type its name and choose it from the list.
+The wheel of the mouse or a pinch also goes nearer and further, and a drag moves the map. To go straight to a thing, press / and type its name.
 
-**Outline** shows the same things as a list that unfolds. It has buttons for larger type and for white letters on black. **Columns** shows one group beside the next.
-
-To begin at a thing that you have in the Library, click **Map** beside its name. The cross at the top right goes back to the song.
+To begin at a thing that you have in the Library, click **Map** beside its name. **Song** in the bar goes back to the song.
 
 To try a sound on a track:
 
 1. Choose the track in the song.
-2. Click **Map of the library** in the list of places.
+2. Click **Map** in the bar.
 3. Click **Sounds**.
 4. Follow the boxes to the sound.
 5. Click the sound.
@@ -179,14 +176,11 @@ Try an effect in the same way. An effect for one track goes at the end of its ef
 
 The buttons stay at the top as you scroll down. **Stop** ends the phrase. **Hear** plays it again. To leave without keeping the changes, press Escape or go further away. The sound stops.
 
-In **Columns**, choose a sound to see its controls below the lists. Press Tab to reach the preview and Return to go to its buttons. Use Tab to reach a knob and the arrow keys to turn it. Escape goes back to the lists. Choosing another thing stops the sound and discards the changes.
-
 Table: What a click does on the map
 
 | Thing | Effect of a click |
 | --- | --- |
 | A box with others in it | Goes nearer, or back out if it fills the window. |
-| **This song** or a part of it | Returns to the song. |
 | A sound or a kit | Plays it and shows its controls. |
 | An instrument you kept from a studio | Puts it on the track. |
 | A part of a sound or a pattern | Plays an example. |
@@ -199,7 +193,7 @@ Table: What a click does on the map
 | A moving picture | Draws it and adds it to the scene. |
 | A chapter or a heading | Opens the manual there. |
 
-To see a thing without playing it or putting it in the song, go near it or choose it in **Columns**. Click a button when you want to use it.
+To see a thing without playing it or putting it in the song, go near it. Click a button when you want to use it.
 
 ## Hearing a song before you open it
 

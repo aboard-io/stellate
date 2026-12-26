@@ -226,7 +226,8 @@ function create(o) {
 
   /** to a thing, wherever it is: the chunks on the way are asked for, and when they are here its place is known @param {string} id @param {{ share?: number, lock?: boolean, now?: boolean, eye?: number[] }} [q] */
   function go(id, q = {}) {
-    const b = scene.of(id);
+    // (closed again, it goes back to where one was before)
+    const b = scene.of(id), from = !q.lock ? null : L ? L.from : { ...v };
     stop();
     const options = q.now ? { ms: 0 } : {};
     if (b && b.kind === 'bundle') {
@@ -241,7 +242,7 @@ function create(o) {
     }
     const n = ++goals, near = space.holder(id);
     goal = { id, path: near && placeOf(id) ? [near] : null, share: q.share || FILL,
-      lock: !!q.lock, now: !!q.now, eye: q.eye || null, n };
+      lock: !!q.lock, now: !!q.now, eye: q.eye || null, n, from };
     woke();
     if (goal.path) return;
     Promise.resolve().then(() => space.source.path(id)).then((/** @type {string[]} */ p) => { if (goal && goal.n === n) { goal.path = p; woke(); } }, () => { if (goal && goal.n === n) lost(goal); });
@@ -269,10 +270,11 @@ function create(o) {
     // (what is long and thin is a strip when all of it is in the window, and is not drawn, so it could never be opened: its middle is framed)
     chosen = g.id;
     const to = frameOf(w, g.lock ? Math.max(g.share, FILL) : g.share, g.lock);
-    if (g.lock) after = { id: g.id, n: 0 };
+    if (g.lock) after = { id: g.id, n: 0, from: g.from };
     fly(to, g.now ? { ms: 0 } : {});
   }
-  /** a thing to lock as soon as it is drawn @type {{ id: string, n: number } | null} */ let after = null;
+  /** a thing to lock as soon as it is drawn, and where the eye was before @type {{ id: string, n: number, from?: any } | null} */ let after = null;
+  /** where the eye was before it was sent to what is being opened now @type {any} */ let came = null;
 
   // ---- the lock's way in and out. The box over the map and the camera go by the same amount, so the map does not slide under it
   function send(/** @type {any} */ e) {
@@ -289,7 +291,7 @@ function create(o) {
     const c = h.c;
     return { id, name: c.names[i], kind: c.kinds[c.kind[i]], chunk: c.id, i, ...A.place(v, w), depth: 1, near: false, head: 0, parts: !!(c.more[i] & 1) || h.kids[i].length > 0, like: c.like && c.likes ? c.likes[c.like[i]] : '', more: c.more[i], up: c.up[i] >= 0 ? c.ids[c.up[i]] : null, size: c.size[i], note: c.notes[i] };
   }
-  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = lock.by === 'press' ? { ...v } : null; stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
+  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = came || (lock.by === 'press' ? { ...v } : null); stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
   /** what is beside the open thing and can be opened as it is, in the map's order. Of a part of a file: what is beside the file */
   function beside() {
     if (!L || L.going) return []; const id = space.text(L.id, 0, 0).whole || L.id, at = space.holder(id), h = at && space.peek(at); if (!h) return []; const c = h.c, i = h.at.get(id); if (i == null) return [];
@@ -351,7 +353,7 @@ function create(o) {
     let list = null; const covered = L && !L.going;
     if (!covered) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
-      if (after && !way && !goal) { if (known(after.id)) { const id = after.id; after = null; asText(id); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
+      if (after && !way && !goal) { if (known(after.id)) { const id = after.id; came = after.from; after = null; asText(id); came = null; more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
     if (!ready && space.peek(rootId())) { ready = true; floor = least(); v = home(); more = true; moved(); }
     return { list, more: more || !!way || !!slide };
