@@ -131,6 +131,17 @@ Table: Arguments of colour.guess
 
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
 
+```spl alone
+room.open name="colour-voice"
+room.step k=3
+colour.guess name="Oboe, model"
+say song.tracks[1].name
+```
+
+```result
+NOTE
+```
+
 See also: [`colour.sound`](cmd-colour.md#colour-sound), [`room.step`](cmd-room.md#room-step).
 
 ## colour.keep
