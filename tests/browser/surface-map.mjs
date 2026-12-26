@@ -69,7 +69,8 @@ async function pictures(p, viewport) {
     for (const id of ['models', 'neural', 'kits'])
       assert(sounds.some(o => o.id === 'lib/sounds/@' + id && o.role === 'note'), id);
   } else {
-    assert(sounds.filter(o => o.id === 'lib/sounds/@shaper' && o.role === 'face').length >= 2);
+    const said = sounds.filter(o => o.op === 'text').map(o => o.text);
+    assert(said.includes('Voices') && !said.some(t => /\p{L}-$/u.test(t)), 'names are whole: ' + said);
   }
   await drawing(p, 'lib/genres');
   const house = 'lib/genres/genre:house';
@@ -181,6 +182,7 @@ async function check(browser, viewport) {
     assert(await header.evaluate(el => el.scrollWidth <= el.clientWidth));
   };
   await controls('Map');
+  assert(await p.locator('.za-f:has(#library-map) > .za-h').getByRole('button').first().isVisible(), 'the way out is in the heading');
   await pictures(p, viewport);
   await button('Outline').click();
   await controls('Outline');
@@ -336,8 +338,8 @@ async function check(browser, viewport) {
   await graph(p, 'go.zoom', { by: 2 });
   await rest(p);
   const here = p.url();
-  await button('Song').click();
-  await p.locator('#daw').waitFor();
+  await graph(p, 'go.song');
+  await map.waitFor({ state: 'detached' });
   await p.goBack();
   await p.waitForURL(here);
   await rest(p);
@@ -345,7 +347,9 @@ async function check(browser, viewport) {
   await graph(p, 'go.zoom', { by: 2.3 });
   await p.waitForFunction(() => !window.S88Surface.mapped);
   await graph(p, 'go.to', { address: '#map/manual.first-song' });
-  await map.locator('.dp-page h1, .dp-page h2').first().waitFor();
+  // (a chapter is a place of its own, with one heading, and Back is the map)
+  await p.locator('.words.page h2').first().waitFor();
+  assert.equal(await map.count(), 0);
   await graph(p, 'go.to', { address: '#map/in/lib%2Fgenres%2Fgenre%3Ahouse' });
   await map.locator('.sv').getByText('Beat', { exact: true }).first().waitFor();
   const sheet = await map.locator('.sv').innerText();

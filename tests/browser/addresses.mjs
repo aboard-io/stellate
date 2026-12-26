@@ -136,7 +136,8 @@ await test('map', async () => {
   await still(p);
   const { x, y, width, height } = await p.locator('.za-map').boundingBox();
   await p.mouse.move(x + width * .3, y + height * .4);
-  await p.mouse.wheel(0, -240);
+  // (nearer than the whole map is in the other window)
+  for (let i = 0; i < 3; ++i) { await p.mouse.wheel(0, -240); await p.waitForTimeout(60); }
   await p.waitForTimeout(400);
   await p.mouse.wheel(60, 30);
   await p.waitForTimeout(900);

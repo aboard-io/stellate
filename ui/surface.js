@@ -302,6 +302,7 @@ async function loadWorld(mine, hash) {
     await book(); // (the manual is a part of the map)
     const options = await W.S88LibraryMap.load(g);
     if (!host.isConnected) return null;
+    options.chapter = id => chapterAt(...id.split('#'));
     const page = mine.atlas = W.S88LibraryMap.mount(host, options, pictures);
     await page.restore(hash);
     return host.isConnected ? page : null;
@@ -896,6 +897,8 @@ function newPlugin() {
       library: kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420, least: [240, 120] }),
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
+    // (a track shows its notes until its parts are large enough to show something too)
+    rules: [{ kind: 'track', set: { opensAt: 270 } }],
     views: { bar: { name: msg('studio-bar'), mount: barView } },
     start(host) { atlasHost = host; },
   };

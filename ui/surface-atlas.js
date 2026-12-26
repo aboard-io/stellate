@@ -17,11 +17,15 @@ async function load(g) {
   return W.S88LibraryView.load(g, styles.concat('surface-atlas.css'));
 }
 
+/** which chapter of the manual it is, and which heading of it: 'mixing#setting-levels' */
+const chapter = id => id.startsWith('lib/manual/') && !id.includes('/@') ? id.slice('lib/manual/'.length) : '';
+
 let preferences = { type: 1.2, ground: 'paper' };
 function mount(host, options, pictures) {
   const { g } = options, source = W.S88LibraryView.catalog(options, pictures);
   const el = h('div', { id: 'library-plane' });
-  const name = h('strong'), tools = h('div', { class: 'map-tools' });
+  // (what it is called, and the way out, are in the heading of the place that it is in)
+  const tools = h('div', { class: 'map-tools' });
   const bar = h('header', { class: 'bar' }, tools);
   const results = h('div', { class: 'map-results', hidden: true });
   host.replaceChildren(bar, el, results);
@@ -40,7 +44,7 @@ function mount(host, options, pictures) {
     moved: () => requestAnimationFrame(update)
   });
   const views = [
-    ['song', msg('app-song'), 'pSong'], ['map', msg('app-map'), 'vidGlobe'],
+    ['map', msg('app-map'), 'vidGlobe'],
     ['tree', msg('library-outline'), 'noteRowsAll'],
     ['browser', msg('library-columns'), 'pTable']
   ];
@@ -52,7 +56,6 @@ function mount(host, options, pictures) {
   }
   const view = choice(msg('app-view'), views.map(([key, name, icon]) =>
     [key, caption(name, icon)]), 'map', key => {
-    if (key === 'song') return exec('go.song');
     if (map.model.L) map.out();
     reads.show(key);
   });
@@ -110,13 +113,12 @@ function mount(host, options, pictures) {
   }
   function update() {
     if (closed || !map.ready) return;
-    const w = where();
-    if (name.textContent !== w.name) name.textContent = name.title = w.name;
     host.style.setProperty('--map-type', map.model.set.type);
     host.dataset.ground = map.model.set.ground;
-    tools.hidden = w.open;
-    for (const b of bar.querySelectorAll('.map-switch > button')) b.hidden = w.open;
-    for (const b of [...view.children].slice(2)) b.hidden = w.open;
+    // (what is open has a heading with its name and its Close, and there is no other bar)
+    const open = map.lock.state === 'locked';
+    host.classList.toggle('opened', open);
+    bar.hidden = open || finding;
   }
   let returning = false, homeward = false;
   function write(hash) {
@@ -125,7 +127,7 @@ function mount(host, options, pictures) {
     // A studio or the editor makes its own history step on entry.
     if (map.model.L && map.lock.state === 'locked') {
       const { id, kind } = map.model.L.n;
-      if (live(id)) return;
+      if (live(id) || chapter(id)) return;
       if (map.lock.by === 'press' && kind !== 'picture') {
         const entry = source.entry(id);
         if (entry?.open || entry?.shelf === 'genres' || entry?.shelf === 'songs') return;
@@ -161,7 +163,7 @@ function mount(host, options, pictures) {
     if (closed) return;
     restoring = false;
     update();
-    if (!map.model.L && reads.mode === 'map') el.focus();
+    if (!map.model.L && reads.mode === 'map') el.focus({ focusVisible: false });
   }
 
   function back() {
@@ -198,14 +200,8 @@ function mount(host, options, pictures) {
       address: address(n.id) }));
   }
 
-  // go.to also serves the song's own Finder. A chapter opened here stays
-  // in Atlas. The command names the chapter, the selected node its heading.
+  // go.to also serves the song's own Finder.
   function route(key) {
-    if (key.startsWith('#manual.')) {
-      const id = source.place(key.slice(1));
-      if (map.lock.id?.split('#')[0] !== id) location.hash = address(id, true);
-      return true;
-    }
     if (key.endsWith('/in') && !key.startsWith('#map/')) {
       g.enter(decodeURIComponent(key.slice(1, -3)));
       return true;
@@ -227,7 +223,9 @@ function mount(host, options, pictures) {
     }
   });
   // What is opened by a press does at once what it is for. In Columns, and by a pinch, it is only shown.
+  // A chapter is a place of its own, as a studio is, and Back is the map again.
   function preview(n, box, columns) {
+    if (!columns && chapter(n.id)) queueMicrotask(() => options.chapter(chapter(n.id)));
     const pressed = !columns && !restoring && (live(n.id) || map.lock.by === 'press');
     return previews.mount(n, box, { auto: pressed ? 'press' : '', focus: !columns });
   }
@@ -242,7 +240,8 @@ function mount(host, options, pictures) {
     query++;
     results.replaceChildren();
     results.hidden = search.hidden = !on;
-    bar.hidden = el.inert = on;
+    el.inert = on;
+    bar.hidden = on || map.lock.state === 'locked';
     input.value = '';
     if (on) input.focus();
     else el.focus();
@@ -299,8 +298,7 @@ function mount(host, options, pictures) {
     return h('button', { type: 'button', class: 'pl-b', title: name,
       'aria-label': name, onclick }, caption(name, icon));
   }
-  tools.append(tool(msg('library-back'), 'left', () => exec('go.back')), name,
-    tool(msg('app-find'), 'magnifier', () => find(true)));
+  tools.append(tool(msg('app-find'), 'magnifier', () => find(true)));
   bar.prepend(h('div', { class: 'map-switch' }, view,
     tool(msg('app-everything'), 'full', () => exec('go.all')),
     tool(msg('app-further'), 'minus', () => exec('go.zoom', { by: 1 / 1.6 })),

@@ -90,7 +90,8 @@ Done, in this order:
 Left, in this order:
 
 1. **The map of the library joins the one tree.** It is still a map of its own (`ui/surface-atlas.js`, on the older parts in
-   `ui/lib/atlas`) inside a place. Its shelves should be places under **Library**, so that there is one map.
+   `ui/lib/atlas`) inside a place, with one row of tools under the place's heading. A chapter that is pressed there opens as a
+   place of its own. Its shelves should be places under **Library**, so that there is one map.
 2. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, for the same reason.
 3. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
    wide allows, which is 1.2 on a phone. That is not enough for low vision. Its parts should wrap and stack instead.

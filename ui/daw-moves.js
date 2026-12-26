@@ -87,15 +87,24 @@ function inCube(D, wave, knob) {
   const which = h('label', { class: 'fld' }, pick(msg('moves-which-cube'), sets, now, v => edit([O.set(D.concat('table'), sets[v])], 'CUBE'), D.concat('table').join('.')), h('b', null, msg('moves-which-cube')));
   return [which, knob(msg('moves-can-through-the-cube-x'), 'pos'), knob(msg('moves-can-through-the-cube-y'), 'posY'), knob(msg('moves-can-through-the-cube-z'), 'posZ')];
 }
-/** what is moved by other things than a wave or a line: how hard a key is played, which key it is, a wheel */
+/** what is moved by other things than a wave or a line: how hard a key is played, which key it is, a wheel. Each is a button
+ * that says what moves what, over the lanes; its settings are in its menu, as a wave's are */
 function others(t) {
   const tr = S().tracks[t], P = ['tracks', t, 'patch'], c = color(t), F = Sch.patch.fields.mod.item.fields;
   if (tr.mode === 3 || tr.mode === 4) return [];
-  return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(({ r }) => r.src && !SRC.includes(r.src) && r.dst !== 'OFF').map(({ r, k }) => {
-    const at = P.concat('mod', k), set = f => v => edit([O.set(at.concat(f), v)], 'WHAT MOVES IT');
+  const mine = r => r.src && !SRC.includes(r.src) && r.dst !== 'OFF';
+  const settings = k => {
+    const at = P.concat('mod', k), r = S().tracks[t].patch.mod[k];
+    const set = f => v => edit([O.set(at.concat(f), v)], 'WHAT MOVES IT');
     const list = (label, f) => h('label', { class: 'fld' }, pick(label, M.MOD_SRCS, r[f] || 0, set(f), at.concat(f).join('.')), h('b', null, label));
-    return window.S88Controls.modules(msg('moves-source-moves', { source: nice(M.MOD_SRCS[r.src]), target: sayDst(r.dst) }), [
-      g.K(msg('moves-amount'), at.concat('amt'), { min: F.amt.min, max: F.amt.max, def: 0, mid: true, color: c }), list(msg('moves-moved-by'), 'src'), list(msg('moves-held-by'), 'via')]);
+    const amount = g.K(msg('moves-amount'), at.concat('amt'), { min: F.amt.min, max: F.amt.max, def: 0, mid: true, color: c });
+    return h('div', { class: 'mvpop' }, h('div', { class: 'kn' }, amount, list(msg('moves-moved-by'), 'src'), list(msg('moves-held-by'), 'via')));
+  };
+  const remove = k => C.exec('mod.remove', { k }, { label: 'REMOVE WHAT MOVES IT', at: { track: t, pad: null } });
+  return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(q => mine(q.r)).map(({ r, k }) => {
+    const name = msg('moves-source-moves', { source: nice(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
+    const show = e => menu(e.currentTarget, [{ head: name }, settings(k), '-', { label: msg('app-remove'), bad: true, go: () => remove(k) }]);
+    return h('button', { type: 'button', class: 'pl-b', 'data-k': 'mover' + k, 'aria-haspopup': 'menu', onclick: show }, name, h('b', null, String(r.amt)));
   });
 }
 const options = (t, q) => { return [finer(t, q.i), '-', { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };
@@ -111,11 +120,12 @@ function grown(root) {
   const sized = (c, w, ht) => { const d = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
   function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', msg('moves-movement', { value: it.of })); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px'); top.style.width = HEAD + 'px';
     top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), msg('moves-line')), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), msg('moves-wave'))));
-    H = clamp(Math.floor((full - 74) / Math.max(1, list.length)) - 8, 118, 230);
-    body.replaceChildren(...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
+    const also = others(t);
+    H = clamp(Math.floor((full - (also.length ? 128 : 74)) / Math.max(1, list.length)) - 8, 118, 230);
+    body.replaceChildren(also.length ? h('div', { class: 'mvall' }, also) : '', ...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
       if (q.kind === 'line') { const r = g.X.laneRow(q.l, W, H), slide = h('div', { class: 'mvslide' }, r.row); lines.push(slide); row.append(slide, h('div', { class: 'mvhead' }, r.head, h('button', { type: 'button', class: 'pl-b mvshape', style: { 'align-self': 'flex-start', 'margin-left': '4px' }, 'data-k': 'shape' + q.l.id, 'aria-haspopup': 'menu', onclick: e => shapes(e.currentTarget, q.l) }, msg('moves-shape'), icon('down', 12)), q === list[0] && h('small', null, msg('moves-press-to-add-a-point-drag')))); }
       else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
-      return row; }), list.length || others(t).length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })), h('div', { class: 'mvall' }, others(t)));
+      return row; }), list.length || also.length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })));
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
   function show(item, p, r) { const [w, ht] = [innerWidth, innerHeight], fresh = it !== item; it = item; el.hidden = false; const e = p * p * (3 - 2 * p), mix = (a, b) => a + (b - a) * e, y1 = r.top + STRIP + 8, full = ht - y1, by = mix(r.y, y1), bh = Math.max(1, mix(r.h, full)), ny = mix(r.ny, r.top + 4), nh = mix(r.nh, STRIP), key = item.id + '|' + g.tick + '|' + w + '|' + ht;
     if (fresh || key !== made || (r.quiet && Math.abs(r.U / made0 - 1) > 0.004)) { made = key; build(r.U, full); }

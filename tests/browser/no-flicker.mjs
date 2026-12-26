@@ -75,7 +75,8 @@ for (const [shell, width, height] of [['classic', 1280, 800], ['phone', 390, 844
   const scroll = async (sel, dx, dy) => {
     const r = await page.locator(sel).first().boundingBox();
     if (!phone) await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    if (phone) return cdp.send('Input.synthesizeScrollGesture', { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), xDistance: -dx, yDistance: -dy, speed: 1200, gestureSourceType: 'touch' });
+    // (down the page from its edge: a finger on a cube or a knob turns it)
+    if (phone) return cdp.send('Input.synthesizeScrollGesture', { x: Math.round(dy && sel !== '.surface' ? r.x + 5 : r.x + r.width / 2), y: Math.round(r.y + r.height / 2), xDistance: -dx, yDistance: -dy, speed: 1200, gestureSourceType: 'touch' });
     for (let i = 0; i < 16; ++i) { await page.mouse.wheel(dx / 16, dy / 16); await page.waitForTimeout(16); }
   };
   if (shell === 'map') {
