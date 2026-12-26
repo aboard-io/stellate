@@ -221,8 +221,8 @@ function arrange(box) {
   const avail = box.clientHeight - (phone ? 48 : 0) - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
   const wide = by => C.exec('song.zoom', { by }), last = U.zoom <= Math.min(1, zoomFor(box, bars())) + 1e-6, most = U.zoom >= 12;
   const near = () => [
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'narrow', title: msg('daw-narrower'), 'aria-label': msg('daw-narrower'), disabled: last, onclick: () => wide(1 / 1.6) }, '\u2212'),
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wide', title: msg('daw-wider'), 'aria-label': msg('daw-wider'), disabled: most, onclick: () => wide(1.6) }, '+')];
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'narrow', title: msg('daw-narrower'), 'aria-label': msg('daw-narrower'), 'aria-disabled': String(last), onclick: () => wide(1 / 1.6) }, '\u2212'),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wide', title: msg('daw-wider'), 'aria-label': msg('daw-wider'), 'aria-disabled': String(most), onclick: () => wide(1.6) }, '+')];
   const rows = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'rows', title: msg('daw-chords-transitions-feel-tempo-video-and'), onclick: e => X.menu(e.currentTarget) }, msg('daw-rows'), icon('down', 14));
   // (on a phone the heads of the rows are too narrow for all three: they have a row of their own over the song)
   const tools = [rows, h('span', { class: 'sp' }), near()];
