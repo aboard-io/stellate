@@ -64,7 +64,8 @@
 .mxone { height: calc(100% - 44px); min-height: 460px } .mxone .mxst { height: 100% }
 /* (under a finger: 44 px) */
 .small .mxst > .mxf { flex: 1 0 170px }
-.small .mxi { height: 42px; margin-bottom: 2px } .pl .small .mxi .on { width: 40px; height: 42px } .pl .small .mxi .nm { height: 42px; font-size: 13px } .pl .small .mxadd { height: 42px }
+.small .mxi { height: 44px; margin-bottom: 2px } .pl .small .mxi .on { width: 44px; height: 44px } .pl .small .mxi .nm { height: 44px; font-size: 13px } .pl .small .mxadd { height: 44px }
+.small .mxr, .small .mxs { padding-inline: 8px }
 .mxr em { display: none }
 .small .mxr em { display: block; font: 600 13px/1.2 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-soft) }
 .small .mxs { height: 43px; grid-template-columns: 92px minmax(0, 1fr); font-size: 13px } .pl .small .mxs .pl-sl::before, .pl .small .panr .pl-sl::before { content: ""; position: absolute; inset: -11px 0 } .pl .small .mxf .pl-fd { width: 44px }

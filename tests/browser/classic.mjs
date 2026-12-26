@@ -124,6 +124,57 @@ try {
   for (let i = 0; i < 6; ++i) await p.keyboard.press('ControlOrMeta+z');
   assert.deepEqual(await clips(1), start, 'and all of it undone');
 
+  // ---- several clips: Shift adds one and takes one away, and the hand and the keys do the same to all, in one step of undo
+  { const steps = () => p.evaluate(() => S88Doc.history.length), chosen = n => p.waitForFunction(n => document.querySelectorAll('.cell.full[aria-pressed=true]').length === n, n, { timeout: 4000 }).catch(async () => { throw new Error(n + ' clips should be chosen, not ' + await p.locator('.cell.full[aria-pressed=true]').count()); }), undo = () => p.keyboard.press('ControlOrMeta+z');
+    const both = async () => [await clips(1), await clips(2)], was = await both(), n = await steps(), has = (l, a, b) => l.some(c => c[0] === a && c[1] === b);
+    await k(p, 'c1.1').click();
+    await k(p, 'c2.1').click({ modifiers: ['Shift'] });
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await k(p, 'c4.1').click({ modifiers: ['Shift'] });
+    await chosen(4);
+    await k(p, 'c4.1').click({ modifiers: ['Shift'] });
+    await chosen(3); // (pressed again with Shift, it is let go)
+    await drag(p, await at(1, 5), await at(1, 9));
+    let [bass, guitar] = await both();
+    assert.ok(!has(bass, 4, 8) && has(bass, 8, 12) && has(bass, 12, 16) && has(guitar, 8, 12) && !has(guitar, 4, 8), 'dragged by one of them, all have moved: ' + JSON.stringify([bass, guitar]));
+    assert.equal(await steps(), n + 1, 'in one step');
+    await chosen(3); // (and are chosen still)
+    await undo();
+    assert.deepEqual(await both(), was);
+    // the keys
+    await k(p, 'c1.1').click();
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await p.keyboard.press('ArrowRight');
+    assert.ok(!has(await clips(1), 4, 8) && !has(await clips(2), 4, 8), 'the arrow takes both along');
+    await undo();
+    assert.deepEqual(await both(), was);
+    await k(p, 'c1.1').click();
+    await k(p, 'c1.2').click({ modifiers: ['Shift'] });
+    await p.keyboard.press('ControlOrMeta+c');
+    await p.mouse.click(...await bar(p, '.nums', 37));
+    await p.keyboard.press('ControlOrMeta+v');
+    assert.ok(has(await clips(1), 36, 40) && has(await clips(2), 36, 40), 'both are put down at the playhead');
+    assert.equal(await steps(), n + 1);
+    await undo();
+    // all of them
+    await k(p, 'c1.1').click();
+    await p.keyboard.press('ControlOrMeta+a');
+    await chosen(await p.locator('.cell.full').count());
+    await k(p, 'c1.2').click({ button: 'right' });
+    await p.locator('.pl-pop h4').waitFor();
+    assert.equal(await p.locator('.pl-pop h4').innerText(), await p.locator('.cell.full').count() + ' clips');
+    await p.keyboard.press('Escape');
+    const before = Date.now();
+    await p.keyboard.press('Delete');
+    await p.waitForFunction(() => !document.querySelector('.cell.full'));
+    assert.ok(Date.now() - before < 4000, 'and it did not take long: ' + (Date.now() - before) + ' ms');
+    assert.equal(await steps(), n + 1);
+    await undo();
+    assert.deepEqual(await both(), was);
+    await k(p, 'c1.1').click();
+    await chosen(1); // (one press chooses one)
+  }
+
   // ---- the head of a track opens its devices; the third tab is the mixer; Close closes all three
   await p.locator('.head[data-t="3"] .tile').dblclick();
   await tabIs(p, 'devices');
@@ -227,6 +278,17 @@ try {
     assert.equal(await cut(), 0, 'nor after its edge was dragged by ' + by);
   }
 
+  // ---- the menu of a part: beside the name of the chosen one, by the right button, and by Enter on what is chosen
+  await p.evaluate(() => { S88Surface.visit('song'); document.querySelector('.surface').scrollLeft = 0; });
+  await p.waitForTimeout(300);
+  await k(p, 'sec0').click();
+  for (const ask of [() => k(p, 'sec0.menu').click(), () => p.locator('.parts [data-k=sec1]').click({ button: 'right' }), () => p.locator('.parts [data-k=sec1]').press('Enter')]) {
+    await ask();
+    await p.locator('.pl-pop').getByRole('menuitem', { name: /^Rename/ }).waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.pl-pop').count(), 0);
+  }
+
   // ---- the browser is put away and comes back
   const browserOn = () => p.evaluate(() => !!document.querySelector('.finder')?.offsetWidth);
   const seen = await browserOn();
@@ -274,6 +336,36 @@ try {
   await f.waitForTimeout(200);
   assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
   assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+
+  // ---- a part of the song has its menu by touch: chosen, and pressed again; or a rest on it. So has a track
+  await f.evaluate(() => { S88Surface.visit('song'); });
+  await f.waitForTimeout(400);
+  const pop = f.locator('.pl-pop');
+  await f.evaluate(() => { const { g } = S88Surface.page; g.U.k = 0; g.paint(); });
+  await f.locator('.parts [data-k=sec1]').tap();
+  assert.equal(await pop.count(), 0, 'one press chooses a part');
+  const dots = f.locator('.parts [data-k="sec1.menu"]'), size = await dots.boundingBox();
+  assert.ok(size.width >= 44 && size.height >= 44, 'its menu is as large as a finger: ' + JSON.stringify(size));
+  await dots.tap();
+  assert.equal(await pop.getByRole('menuitem', { name: /^Rename/ }).count(), 1);
+  await f.keyboard.press('Escape');
+  assert.equal(await f.evaluate(() => document.activeElement.dataset.k), 'sec1.menu', 'and the keyboard is back on it');
+  for (const [what, name] of [['.parts [data-k=sec0]', /^Repeat it/], ['.head [data-k=tr1]', /^Duplicate/]]) {
+    const r = await f.locator(what).boundingBox(), touchPoints = [{ x: r.x + 10, y: r.y + 9 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await pop.getByRole('menuitem', { name }).waitFor();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await f.waitForTimeout(150);
+    assert.equal(await pop.count(), 1, 'a finger that rested leaves the menu open as it goes');
+    await f.keyboard.press('Escape');
+  }
+  // ---- Replace on a phone: what is typed is searched for at once, and plays nothing
+  await f.evaluate(() => { S88Surface.visit('t1.sound'); });
+  await k(f, 'instrument.menu').tap();
+  await pop.getByRole('menuitem', { name: /^Replace/ }).tap();
+  await f.keyboard.type('flute');
+  await f.waitForFunction(() => document.activeElement === document.querySelector('.finder input') && document.activeElement.value === 'flute');
+  assert.equal(await f.evaluate(() => S88Surface.page.g.playing()), false);
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');

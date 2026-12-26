@@ -54,11 +54,11 @@ module.exports = (H, assert) => {
     H.wait(100); await H.tick(3);
     assert.strictEqual(M.song.tracks[t].level, 71, 'she rests');
   });
-  T['band ears: no jump in loudness; it comes up slowly after'] = () => composed(async ({ heard }) => {
+  T['band ears: no jump in loudness; it comes up slowly after'] = () => composed(async ({ asked, heard }) => {
     const t = lead(), gain = () => M.song.mix.gain;
     H.frames(1);
     M.song.tracks[t].patterns.forEach(p => { p.notes = []; });
-    await heard([fader(t, 71), { op: 'set', path: ['mix', 'gain'], value: 4 }], { master: { before: -20, after: -14 } });
+    await heard([fader(t, 71), { op: 'set', path: ['mix', 'gain'], value: 4 }], { heard: { before: asked[0].opts.target - 6 } });
     assert.deepStrictEqual([M.song.tracks[t].level, gain()], [71, -2], 'as loud as it was');
     for (let s = 0; s < 4; ++s) { H.wait(1000); await H.tick(2); }
     assert.strictEqual(gain(), 0, 'half a decibel a second');

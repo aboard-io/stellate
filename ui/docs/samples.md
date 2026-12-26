@@ -19,7 +19,7 @@ To play a sampled instrument:
 1. Click the head of a melodic track.
 2. Click **Change the sound** on the tab **Sound**.
    The Library opens at the sounds.
-3. Type `cello, sampled` in the field **Find anything**.
+3. Type `cello, sampled` in the field **Search sounds, effects, songs**.
 4. Click **Cello, sampled**.
    It plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.

@@ -44,6 +44,7 @@ Clear clearPlan(const ClearIn& in);
 // of it from 1 to 4 kHz, stands clear of what is played under it. (The same measure: 15 dB either way, a band's share the
 // Speech Intelligibility Index's.) WORDS_CLEAR is where she was put by ear in five songs (docs/SINGER.md, "In the mix")
 constexpr double WORDS_CLEAR = 0.55;
+constexpr double WORDS_DOWN = 3; // dB she may come down from her place when they are clear already: she still leads
 struct Words {
     int her = -1;               // the track of the one who sings the words, by herself; -1: nobody does
     std::vector<char> under;    // the parts she has to come through. (Not those who sing: the same words, or an answer)

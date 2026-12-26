@@ -71,10 +71,23 @@ const hz = n => { const m = /^([A-G]#?)(-?\d+)$/.exec(n || ''); return m ? 440 *
 const PADS = [['kick', /KICK|\bBD\b|BASS ?DRUM|808 LOW/], ['snare', /SNARE|\bSD\b|CLAP|RIM|STICK|BRUSH/], ['hat', /HAT|\bHH\b|SHAKER|TAMB|MARACA/], ['cymbal', /CRASH|RIDE|CYMBAL|SPLASH|CHINA|GONG/], ['tom', /TOM|CONGA|BONGO|TIMP/]];
 const padIs = n => (PADS.find(p => p[1].test(String(n || '').toUpperCase())) || ['other'])[0];
 const nameOf = tr => [tr.patch && tr.mode !== 3 ? tr.patch.name : '', tr.sound || '', tr.name].join(' ').toLowerCase();
-/** the name a sound's own loudness is kept under */
-const keyOf = tr => String(tr.sound || (tr.patch && tr.patch.name) || '').toLowerCase();
-/** dB a sound is heard above what SMART MIX works out from its notes: measured (tools/console_lab.mjs --learn), its role's for one not met */
-const louder = (h, key, role) => h ? (h.sounds[key] ?? h.roles[role] ?? 0) : 0;
+/** the name a sound's own loudness is kept under (the two who sing are one name in the Library, and not one voice) */
+const keyOf = tr => String(tr.sound || (tr.patch && tr.patch.name) || '').toLowerCase() + ((tr.patch && tr.patch.ops || []).some(o => o && o.type === 'VOICE' && o.engine === 6) ? ', singer' : '');
+// ui/presets/heard.json (tools/heard_lab.mjs measures it): what the notes do not say about how loud a part is, in dB.
+const UNHEARD = { all: 0, roles: {}, sounds: {}, inserts: {}, lanes: 0, consoles: {}, out: null };
+/** dB a part is heard above what SMART MIX works out from its notes: for its role, its sound, its effects and a level that moves */
+const louder = (h, tr, role) => h.all + (h.roles[role] || 0) + (h.sounds[keyOf(tr)] || 0) + (ridesOf(tr).length ? h.lanes : 0)
+  + (tr.inserts || []).reduce((a, q) => a + (q && q.on !== 0 ? (h.inserts[q.type] || 0) * (q.mix ?? 100) / 100 : 0), 0);
+/** how loud the parts must come to, together, for the song to come out at `lufs`: the limiter holds back the more, the louder it is */
+const into = (h, lufs, console) => { const o = h.out, over = o ? Math.exp(Math.max(0.1, o.top - lufs) / o.soft) - 1 : 0; return o ? o.from - o.soft * Math.log(over) - (h.consoles[console] || 0) : lufs; };
+/** the drums a kit's patterns hit, and how hard: Map(pad: power) */
+const hits = tr => { const by = new Map(); for (const p of tr.patterns || []) for (const n of p.notes || []) { const pad = n.n % tr.kit.length; by.set(pad, (by.get(pad) || 0) + (n.v ?? 100) ** 2); } return by; };
+/** dB a kit loses to the levels of its own drums (SMART MIX's rule has them all at 100) @param tr a track @param {(pad: any, i: number) => number} level */
+const strips = (tr, level) => { let all = 0, left = 0; for (const [i, w] of hits(tr)) { all += w; left += w * (level(tr.kit[i], i) / 100) ** 2; } return all && left ? 10 * Math.log10(left / all) : 0; };
+/** is this the one who sings the words, by one of the new voices? */
+const leads = tr => tr.mode !== 3 && (tr.patch && tr.patch.ops || []).some(o => o && o.type === 'VOICE' && o.engine === 6 && !(o.choir > 1)) && !!(tr.lyric || (tr.patterns || []).some(p => (p.notes || []).some(n => n.w)));
+/** dB she stands over all that is played under her: the middle of 39 songs whose words SMART MIX had made clear */
+const OVER = 5;
 /** the console's part for a track: the first with a word of its sound's name or its own; else its role's (in capitals); else ANY's */
 const partFor = (K, tr, role) => { const n = nameOf(tr), of = f => K.parts.find(p => p.for.some(f)); return of(w => w !== w.toUpperCase() && new RegExp('\\b' + w).test(n)) || of(w => w === role) || of(w => w === 'ANY') || { for: ['ANY'], level: -5 }; };
 const guess = tr => tr.role && tr.role !== 'AUTO' ? tr.role : tr.mode === 3 ? 'DRUMS' : tr.mode === 1 && /bass/i.test(nameOf(tr)) ? 'BASS' : /sung|singer/.test(nameOf(tr)) ? 'VOICE' : /\bpad\b|string/.test(nameOf(tr)) ? 'PAD' : 'KEYS';
@@ -138,22 +151,42 @@ const side = p => !p ? 'in the middle' : (Math.abs(p) >= 75 ? 'far ' : Math.abs(
  * amount: 0 to 100. more: {mics: ui/presets/mics.json, era: one of ui/presets/masters.json, in place of the console's own master, habit}. -> { ops, rows: [{t, name, part, said: [words], why}], whole: [words] }. ops are for the song `now`
  */
 function plan(now, song, K, amount, rep, heard, more) {
+  const book = heard || UNHEARD;
   const { mics = [], era = null, habit: yours = null } = more || {}, micOf = (tr, p) => { const w = tr.mic || p.mic || (p.seat && K.hall && K.hall.heard) || (K.bare ? null : K.heard), m = w && mics.find(q => q.name === (Array.isArray(w) ? w[0] : w.name || w)); return m ? { m, near: Array.isArray(w) ? w[1] : w.near } : null; };
   const t = clamp(amount, 0, 100) / 100, rows = [], whole = [], by = (rep && rep.tracks) || [], at = i => by.find(r => r.t === i) || {};
   const spaces = (K.spaces || []).map(sp => Object.assign({ name: sp.name }, space(sp))), hall = K.hall && spaces.find(s => s.name === K.hall.space);
   const back = x => x.sit.wet + (K.hall.trim || 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n }; });
+  // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
+  // Then how loud the part is with them on, and at a compressor (`dry`)
+  const chain = x => {
+    const { tr, p } = x, had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => !OWNS.includes(q.type) || (q.key != null && q.key >= 0)), said = [];
+    x.keep = keep; x.olds = had.filter(q => !keep.includes(q)); x.room = Math.max(0, 3 - keep.length); x.mine = []; x.tools = said;
+    // (a kit: the loudest drum it plays stays where the kit was asked for, and the others come down)
+    const kit = tr.mode === 3 && tr.kit, its = kit && K.pads ? [...hits(tr).keys()].map(i => K.pads[padIs((kit[i] || {}).name)]).filter(Boolean) : [];
+    x.front = its.length ? Math.max(...its.map(q => q.level || 0)) : 0;
+    const drums = kit ? strips(tr, pad => { const q = pad && K.pads && K.pads[padIs(pad.name)]; return ((pad && pad.strip && pad.strip.level) ?? 100) * (q ? amp((q.level || 0) - x.front) : 1); }) : 0;
+    const loud = l => x.rule + drums + louder(book, Object.assign({}, tr, { inserts: l }), x.role);
+    x.dry = loud(keep) - dB((tr.level ?? 80) / 100);
+    if (p.squeeze) { x.mine.push(squeeze(p.squeeze, x.dry)); said.push((p.squeeze.ratio >= 6 ? 'held hard, ' : 'held, ') + p.squeeze.ratio + ' to 1' + ((p.squeeze.mix ?? 100) < 100 ? ', mixed with itself' : '')); }
+    for (const q of p.inserts || []) { x.mine.push(fresh(q)); if (q.say) said.push(q.say); }
+    x.heard = loud(keep.concat(x.mine.slice(0, x.room)));
+  };
   // where each part should stand, and how far its fader has to go. All of it then moves together, so that no fader is over 95
   for (const [i, x] of next.entries()) {
     const seats = x.p.seat && (Array.isArray(x.p.seat[0]) ? x.p.seat : [x.p.seat]); x.at0 = seats && seats[x.n % seats.length]; x.sit = K.hall && seats ? seat(K.hall, x.at0) : null;
-    x.yours = (yours && !K.bare && yours[x.role]) || {}; x.want = (x.p.level || 0) + (x.sit ? x.sit.db : 0) + (x.yours.level || 0); x.rep = at(i); x.rule = x.rep.loudness ?? (dB((x.tr.level ?? 80) / 100) - 20); x.heard = x.rule + louder(heard, keyOf(x.tr), x.role); x.sounds = x.rep.loudness != null || !by.length; x.up = K.bare ? 0 : x.want - x.heard;
+    x.yours = (yours && !K.bare && yours[x.role]) || {}; x.want = (x.p.level || 0) + (x.sit ? x.sit.db : 0) + (x.yours.level || 0); x.rep = at(i); x.rule = x.rep.loudness ?? (dB((x.tr.level ?? 80) / 100) - 20); chain(x); x.sounds = x.rep.loudness != null || !by.length; x.up = K.bare ? 0 : x.want - x.heard;
     x.rides = ridesOf(x.tr); x.at = Math.max(x.tr.level ?? 80, ...x.rides.flatMap(l => l[2]).map(v => v / 1.27)); // (its highest: a lane's 127 is the fader's 100)
   }
+  // THE SINGER has words to be followed, so where she starts goes by what is played under her, and not by the console. (SMART MIX's
+  // ears find the rest: docs/SINGER.md, "In the mix")
+  const sings = x => (x.tr.patch && x.tr.mode !== 3 && x.tr.patch.ops || []).some(o => o && o.type === 'VOICE'), lead = K.bare ? null : next.find(x => x.sounds && !x.tr.mute && leads(x.tr)), under = next.filter(x => x.sounds && !sings(x));
+  if (lead && under.length) { lead.want = 10 * Math.log10(under.reduce((a, x) => a + Math.pow(10, x.want / 10), 0)) + OVER + (lead.yours.level || 0); lead.up = lead.want - lead.heard; }
   // (a seat far off is heard more by the room than direct: the room's return is raised to reach it)
   if (hall) { const most = Math.max(...next.filter(x => x.sit).map(back)), b = clamp(Math.ceil(most - hall.db + 2), 0, 24); hall.slot.boost = b; hall.db += b; }
   const live = next.filter(x => x.sounds), top = live.length ? Math.max(...live.map(x => x.up + dB(x.at / 100))) : 0, A = K.bare ? 0 : dB(0.95) - top;
   const ops = [], out = song.tracks.map(tr => Object.assign({}, tr));
   next.forEach((x, i) => {
-    const { tr, p } = x, said = [], set = {}, dry = x.heard - dB((tr.level ?? 80) / 100), mic = micOf(tr, p), micSaid = mic && mic.m.name.toLowerCase() + (mic.near ? ' at ' + how(mic.near) : '');
+    const { tr, p, mine, keep, olds, room } = x, said = [], set = {}, mic = micOf(tr, p), micSaid = mic && mic.m.name.toLowerCase() + (mic.near ? ' at ' + how(mic.near) : '');
     if (K.bare) { if (mic) { const e = eqOf(through({}, mic.m, mic.near), tr.eq, hz(x.rep.lowest)), h = tr.eq && tr.eq.on !== 0 ? tr.eq : null; if (h) for (const g of ['low', 'mid', 'high']) { if (h[g] !== 64) { e[g] = r1(clamp(h[g] + e[g] - 64, 0, 127)); e[g + 'F'] = h[g + 'F']; if (g === 'mid') e.midQ = h.midQ; } } put(out[i], 'eq', e); } rows.push({ t: i, want: null, at: [(tr.pan || 0) / 100, 0], name: tr.name, part: '', said: [micSaid || 'as it was'], mic, why: '' }); return; }
     if (x.sounds) { const db = x.up + A; if (x.rides.length) set.rides = x.rides.map(([a, b, vals]) => [a, b, vals.map(v => v < 0 ? v : Math.round(clamp(v * amp(db * t), 0, 127)))]); set.level = r1(clamp((tr.level ?? 80) * amp(db * t), 0, 100)); const m = x.want; said.push(m === 0 ? 'level with the front' : Math.abs(r1(m)) + ' dB ' + (m < 0 ? 'behind' : 'in front')); }
     const pan = p.pan != null ? (Array.isArray(p.pan) ? p.pan[x.n % p.pan.length] : p.pan) : x.sit ? x.sit.pan : 0;
@@ -162,22 +195,18 @@ function plan(now, song, K, amount, rep, heard, more) {
     if (p.dynamics != null || K.dynamics != null) { const d = p.dynamics ?? K.dynamics; set.dynamics = Math.round((tr.dynamics ?? 100) + (d - (tr.dynamics ?? 100)) * t); if (d !== 100) said.push('plays ' + (d > 100 ? 'louder and softer' : 'more evenly')); }
     const eq = eqOf(mic ? through(p.eq || {}, mic.m, mic.near) : p.eq || {}, tr.eq, hz(x.rep.lowest)); set.eq = eqPart(tr.eq, eq, t);
     for (const [k, w] of [['low', 'bottom'], ['mid', 'middle'], ['high', 'top']]) if (p.eq && p.eq[k] && Math.abs(p.eq[k][0]) >= 1.5) said.push((p.eq[k][0] > 0 ? 'more ' : 'less ') + w);
-    // the desk's tools: what the song had of them goes as the console comes in, and the console's come in as it goes on
-    const had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), mine = [], keyed = q => q.key != null && q.key >= 0;
-    if (p.squeeze) { mine.push(squeeze(p.squeeze, dry)); said.push((p.squeeze.ratio >= 6 ? 'held hard, ' : 'held, ') + p.squeeze.ratio + ' to 1' + ((p.squeeze.mix ?? 100) < 100 ? ', mixed with itself' : '')); }
-    for (const q of p.inserts || []) { mine.push(fresh(q)); if (q.say) said.push(q.say); }
-    const keep = had.filter(q => !OWNS.includes(q.type) || keyed(q)), olds = had.filter(q => !keep.includes(q)), room = Math.max(0, 3 - keep.length);
+    said.push(...x.tools);
     if (t > 0) set.inserts = keep.concat(mine.slice(0, room).map(q => { const o = olds.find(z => z.type === q.type); return o ? Object.assign({}, q, { p: mixIn(o.p.slice(0, q.p.length), q.p, t), mix: r1(o.mix + (q.mix - o.mix) * t) }) : Object.assign({}, q, { mix: r1(q.mix * t) }); }), t < 0.5 ? olds.filter(z => !mine.some(q => q.type === z.type)).slice(0, Math.max(0, room - mine.length)) : []);
     // the rooms: how loud each comes back against the part itself (its own rooms and no others: a console is its rooms too)
     const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = back(x); if (x.yours.room) for (const k in wet) wet[k] += x.yours.room;
     const to = [0, 0, 0]; spaces.forEach((s, k) => { to[k] = wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100)); });
-    set.sends = mixIn(tr.sends || [0, 0, 0], to, t); x.back = spaces.reduce((a, s, k) => a + Math.pow(set.sends[k] / 100, 2) * Math.pow(10, s.db / 10), 0); // (what the rooms add, of its power)
+    set.sends = mixIn(tr.sends || [0, 0, 0], to, t);
     const heardIn = spaces.filter((s, k) => to[k] > 0).map(s => s.name); if (x.sit) said.push('sits ' + Math.round(x.sit.r) + ' m from the microphone'); else said.push(heardIn.length ? 'in the ' + heardIn.join(' and the ') : 'dry');
     // a kit: each drum on a strip of its own
-    if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0; const front = Math.max(0, ...['kick', 'snare'].map(k => (K.pads[k] && K.pads[k].level) || 0)); // (the loudest drum stays where the kit was asked for, and the others come down)
+    if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0;
       const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
       set.strips = tr.kit.map(pad => { if (!pad) return null; const kind = padIs(pad.name), q = K.pads[kind]; if (!q) return pad.strip || null; const a = Object.assign(S0(), pad.strip || {}), s = Object.assign({}, a), pn = Array.isArray(q.pan) ? q.pan[toms++ % q.pan.length] : q.pan || 0;
-        s.level = r1(clamp(a.level * amp(((q.level || 0) - front) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
+        s.level = r1(clamp(a.level * amp(((q.level || 0) - x.front) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
         const w = [0, 0, 0]; spaces.forEach((sp, k) => { w[k] = q.wet && q.wet[sp.name] != null ? r1(clamp(100 * amp(q.wet[sp.name] - sp.db), 0, 100)) : 0; }); s.sends = mixIn(a.sends || [0, 0, 0], w, t);
         if (q.insert) { const n = fresh(q.insert); s.insert = Object.assign(n, { mix: r1(n.mix * t) }); } else if (t >= 0.5) s.insert = null; return s; }); said.push('each drum on its own'); }
     if (micSaid && !x.sit) said.push(micSaid);
@@ -192,9 +221,11 @@ function plan(now, song, K, amount, rep, heard, more) {
     const m = Object.assign({}, m0), step = (k, v) => { if (v != null) m[k] = r1(m0[k] + (v - m0[k]) * t); };
     step('width', mx.width ?? 100); step('glue', mx.glue ?? 0); step('tape', mx.tape ?? 0); step('consoleDrive', mx.desk ?? 0); step('ceiling', mx.ceiling ?? -1); if (mx.monoHz) step('monoHz', mx.monoHz); m.consoleOn = 1; m.limiter = 1; if (mx.monoBass != null && t >= 0.5) m.monoBass = mx.monoBass;
     m.eq = eqPart(m0.eq, eqOf(mx.eq || {}, null, 0), t);
-    // (1.7: what compressing the parts takes off, the middle of 56 songs through 28 consoles)
-    // the loudness: what the parts come to now, against what they came to, by SMART MIX's own reckoning
-    if (mx.loudness != null && rep && rep.master && live.length) { const pw = f => 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + f(x)) / 10), 0)), was = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, x.rule / 10), 0)), moved = pw(x => (x.up + A) * t + 10 * Math.log10(1 + (x.back || 0))) - was; m.gain = r1(clamp(m0.gain + (mx.loudness - (rep.master.before + moved) + 1.7) * t, -24, 24)); }
+    // the loudness: what the parts come to together where they stand now, and what has to go into the master for the song to come out right
+    if (mx.loudness != null && rep && rep.master && live.length) {
+      const sum = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + x.up + A) / 10), 0));
+      m.gain = r1(clamp(m0.gain + (into(book, mx.loudness, K.name) - sum - m0.gain) * t, -24, 24));
+    }
     top0.mix = m;
   }
   if (mx.width === 0) whole.push('one channel: everything in the middle'); else if (mx.width != null && mx.width !== 100) whole.push(mx.width < 100 ? 'a little narrower' : 'wider');
@@ -219,6 +250,6 @@ function wrong(K) {
   if (K.parts) say(K.parts.some(p => p.for && p.for.includes('ANY')), 'one part has to be for ANY'); if (K.hall) say(names.includes(K.hall.space) && K.hall.volume > 0 && K.hall.seconds > 0, 'its hall needs a space, a volume and seconds');
   return e;
 }
-const api = { BARE, near, through, changes, habit, forGenre, plan, before, off, wrong, seat, space, padIs, partFor, keyOf, louder };
+const api = { BARE, near, through, changes, habit, forGenre, plan, before, off, wrong, seat, space, padIs, partFor, keyOf, moves: tr => ridesOf(tr).length > 0, louder, strips };
 root.S88Consoles = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

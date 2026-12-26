@@ -710,20 +710,25 @@ function turnFace(module, set, grip, held) {
 }
 function turned(node, name, label, to, done, held) {
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();
-  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, was: now.entry, song: song(), next: 0, end: 0, label }; }
+  if (!state.turn) { Doc().sync(); const now = rackNow(); if (!now) return; state.turn = { node, name, was: now.entry, song: song(), others: [], next: 0, end: 0, label }; }
   const t = state.turn; t.to = to(t);
-  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn === t) run(t.to[0], { ...t.to[1], quick: true }, { label: t.label, history: false }); }, 50);
+  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn === t) trying(t, () => run(t.to[0], { ...t.to[1], quick: true }, { label: t.label, history: false })); }, 50);
   clearTimeout(t.end); if (done) finishTurn(); else if (!held) t.end = setTimeout(finishTurn, 500);
 }
-/** what a try wrote outside the rack, the tempo, the track's pattern, its effects, as it was in the song WAS: else that is no part of the one step back */
-function putBack(was) {
-  const O = root.S88Ops, now = song(), t = state.track, a = was && was.tracks[t], b = now && now.tracks[t]; if (!a || !b) return;
-  const ops = [...(was.bpm !== now.bpm ? [O.set(['bpm'], was.bpm)] : []), ...['inserts', 'patch', 'patterns', 'mode', 'level', 'sends', 'kit'].filter(k => a[k] !== b[k] && a[k] !== undefined).map(k => O.set(['tracks', t, k], a[k]))];
-  if (ops.length) root.S88Doc.dispatch(ops, { label: 'TURN', history: false });
+/** the tries of turn T taken back, and nothing else: the song it began with, and on that all that came from elsewhere meanwhile, the notes recorded and
+ * what another hand changed (T.others). A thing that no longer has its place there is left as it is now */
+function putBack(t) {
+  const O = root.S88Ops, now = song(); let to = t.song; if (now === to) return;
+  for (const ops of t.others) try { to = O.applyAll(to, O.clone(ops)); } catch (_) { return; }
+  const ops = O.diff(now, to); if (ops.length) root.S88App.editBy(ops, 'TURN', null, { history: false });
 }
+/** one try of turn T: what it writes is its own, and is taken back at the end */
+const trying = (t, work) => { Doc().sync(); t.mine = true; try { return work(); } finally { t.mine = false; } };
+/** what changes the song while a control turns */
+const meanwhile = (why, ops) => { const t = state.turn; if (!t || t.mine) return; if (why === 'load' || (ops || []).some(op => !op.path.length)) { state.turn = null; clearTimeout(t.next); clearTimeout(t.end); } else if (ops && ops.length) t.others.push(ops); };
 function finishTurn() {
-  const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
-  run('rack.patch', { entry: t.was }, { label: t.label, history: false }); putBack(t.song); root.S88App.rackError = ''; // (the tries put back: the turn is one step)
+  Doc().sync(); const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
+  putBack(t); root.S88App.rackError = ''; // (the tries put back: the turn is one step)
   if (run(t.to[0], t.to[1], { label: t.label }) === false) { say(sentence(root.S88App.rackError || 'It cannot be turned there'), true); draw(); return; }
   const now = rackNow(); if (state.key && now && program(now.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
   state.seen = (rackNow() || {}).entry;
@@ -743,7 +748,7 @@ const ready = () => loading = loading || (async () => {
   // (the drum machines have no script: each is its kit, on a track of its own)
   if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: msg('rack-tracks-about-' + w.id), cabinet: '', kit: w.kit })));
   // (a rack only looked at that leaves the song: its page is being closed)
-  Doc().listeners.push((why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
+  Doc().listeners.push(meanwhile, (why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
 })().catch(e => { loading = null; throw e; });
 
 const melodic = t => t && t.mode !== 3 && t.mode !== 4;
@@ -793,13 +798,13 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
     if (!fresh && track == null && have >= 0) { state.track = have; return true; }
     if (it.kit) { // (one that stands by itself already, or another)
       const on = s.tracks.findIndex((_, i) => (root.S88RackTracks.alone(s, i) || {}).id === id); if (!fresh && track == null && on >= 0) { state.track = on; return true; }
-      if (fresh || track != null) machined(it, { track, fresh }); else Doc().look(it.design, () => machined(it, {})); return true;
+      if (fresh || track != null) machined(it, { track, fresh }); else Doc().look(it.design, () => machined(it, {}), () => !!root.S88RackTracks.rackOf(song(), state.track)); return true;
     }
     const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib });
     if (!b.ok) throw new Error(it.title + ', line ' + b.line + ': ' + b.error);
     // (opened, it is only looked at: ui/os/doc/store.js. Chosen in the page, it is a change like any other)
     if (fresh || track != null) mounted(b.built, it, { track, fresh });
-    else Doc().look(it.title.toUpperCase(), () => mounted(b.built, it, {}));
+    else Doc().look(it.title.toUpperCase(), () => mounted(b.built, it, {}), () => !!R().rackAt(song(), state.track));
     return true;
   } catch (e) { state.status = String(e && e.message || e); state.bad = true; return false; }
   finally { state.busy = false; draw(); if (state.host && state.host.changed) state.host.changed(state.track); }
@@ -811,11 +816,11 @@ function strike() { if (state.key) { const n = state.key; letGo(true); press(n);
 function lean(v) { const t = song() && song().tracks[state.track], ch = t && t.midiCh; if (ch && root.S88Web && root.S88Web.midi) root.S88Web.midi(0xD0 | ch - 1, Math.round(clamp(v, 0, 1) * 127), 0); }
 /** N struck; HOW hard, 1 to 127 */
 function press(n, how = 104) {
-  letGo(true); const E = M(); if (!E) return; state.key = n; LP().key(n);
-  try { if (E.start) E.start(); E.noteOn(state.track, n, how); } catch (_) { /* no engine yet */ }
+  letGo(true); const E = M(); if (!E) return; state.key = n; state.held = { t: state.track, live: !!(E.transport && E.transport.rec) }; LP().key(n); // (while the song records, a key is played into it. It is let go the way it was pressed)
+  try { if (E.start) E.start(); E[state.held.live ? 'liveNoteOn' : 'noteOn'](state.track, n, how); } catch (_) { /* no engine yet */ }
   showKeys(); clearInterval(state.watch); state.watch = setInterval(() => { if (!state.el || !state.el.isConnected || !state.el.offsetParent) letGo(); }, 400); // (the page left with a key down)
 }
-function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; try { M().noteOff(state.track, state.key); } catch (_) { /* no engine */ } state.key = 0; LP().key(0); if (!quiet) { showKeys(); if (state.hold) running(); } }
+function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; try { M()[state.held.live ? 'liveNoteOff' : 'noteOff'](state.held.t, state.key); } catch (_) { /* no engine */ } state.key = 0; LP().key(0); if (!quiet) { showKeys(); if (state.hold) running(); } }
 // Two keyboards, the page's own along the bottom and the one printed on a KEYBOARD module, play the same track, so what is on
 // the module's PITCH, GATE and VELOCITY is what any key gives them. A key is lit while its note sounds, whoever plays it.
 const KEY = '[data-rk-key], [data-mx-key]', noteOf = b => Number(b.dataset.rkKey || b.dataset.mxKey); let sounding = [];
@@ -1083,8 +1088,9 @@ function bindPage(el, only) {
     if (/^aux\d$/.test(q.dataset.rkSel)) { const k = q.dataset.rkSel.slice(3) - 1; run('rack.aux', { k, to: Number(q.value) }); draw(); return; }
     if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, 'rack.look', { name }, name.toLowerCase()); return; }
     if (q.dataset.rkSel === 'track') {
-      const s = song(), t = q.value === NEW_TRACK ? s.tracks.length : Number(q.value), at = R().rackAt(s, t); letGo(); finishTurn();
-      if (at) { state.track = t; const it = state.data.racks.find(r => r.design === s.micro[at.design].name); if (it) { state.rack = it.id; state.tab = it.cabinet || 'small'; } draw(); } else mountRack(state.rack, { track: t });
+      // (a rack only looked at goes from where it was, and what it took with it: it is to be on the track chosen, and there alone)
+      const id = state.rack; letGo(); finishTurn(); Doc().lookDone(); const s = song(), t = q.value === NEW_TRACK ? s.tracks.length : Number(q.value), at = root.S88RackTracks.rackOf(s, t);
+      if (at) { state.track = t; const it = state.data.racks.find(r => r.design === at.e.name); if (it) { state.rack = it.id; state.tab = it.cabinet || 'small'; } draw(); } else mountRack(id, { track: t });
     }
   });
   el.addEventListener('keydown', ev => {
@@ -1156,7 +1162,7 @@ function mountTrack(container, t, host) {
   if (state.el === container && state.only && state.track === t && container.querySelector('.rk-page')) { refresh(); return; }
   Object.assign(state, { cab: '', el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
-  ready().then(() => { if (state.el !== container) return; const at = R().rackAt(song(), t), it = at && state.data.racks.find(r => r.design === song().micro[at.design].name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
+  ready().then(() => { if (state.el !== container) return; const at = root.S88RackTracks.rackOf(song(), t), it = at && state.data.racks.find(r => r.design === at.e.name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
 }
 /** a cabinet as a page of its own (ui/buchla-100.js): rack ID and its other patches, without the other cabinets */
 function mountCabinet(container, id, host) {

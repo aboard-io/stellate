@@ -50,6 +50,8 @@ const ask = (method, event) => fetch(new URL('/feedback', location.href), {
   method, cache: 'no-store', credentials: 'same-origin',
   ...(event ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(event) } : { headers: { Accept: 'application/json' } }),
 });
+/** does the server say that it keeps comments? It says so with whatever it gives, so a server that keeps none is not asked for them */
+const keeps = async () => keeper || !!(await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })).headers.get('x-stellate-feedback');
 async function fetched() {
   const r = await ask('GET');
   if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) return false;
@@ -73,7 +75,7 @@ function load() {
   return running ||= (async () => {
     try {
       const was = JSON.stringify([kept, keeper]);
-      keeper = local() && await fetched();
+      keeper = local() && await keeps() && await fetched();
       let went = 0;
       if (keeper) {
         for (const e of waiting()) {

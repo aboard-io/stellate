@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Give it a bass",
-      ask: "Press Show me to open the clip of Bass. Start a low note in the first square. Drag right to hold it for a beat.",
+      ask: "Press Show me to open the clip of Bass. Hold down the first square of a low row, then drag right until the note lasts a beat.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, on: [1]},
       recap: "The kick gives you the hit. The bass gives it weight.",
@@ -28,13 +28,13 @@ let tutorial = {
     },
     {
       goal: "Make room for the break",
-      ask: "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. The buttons over the notes change only the pattern.",
+      ask: "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. Length, over the notes, changes only the pattern.",
       at: "part 1", focus: ["part:1", "end:1"], check: {part: 1, bars: 2},
-      recap: "Short sections let you try the change without waiting.",
+      recap: "Short parts let you try the change without waiting.",
     },
     {
       goal: "Make three parts",
-      ask: "Press + at the end of the strip. It adds a copy of the last part, with the same notes. Press it again, so that you have three parts.",
+      ask: "Press + at the end of the strip. It adds Verse 2, a copy with the same notes. Press it again for Verse 3.",
       at: "part 1", focus: ["add part"], check: {parts: 3},
       recap: "The middle will be the break. The start of the third part will be the drop.",
     },

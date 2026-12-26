@@ -113,7 +113,7 @@ function menu(at, items, o = {}) {
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) closeMenu(); }; // (a comment can be about what is in the menu: ui/feedback.js)
   const key = ev => {
-    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); at.focus && at.focus(); return; }
+    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); /* (what it was asked from may have been drawn again meanwhile) */ (at.isConnected ? at : at.dataset?.k && document.querySelector(`[data-k="${at.dataset.k}"]`))?.focus?.(); return; }
     const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
     if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
   };

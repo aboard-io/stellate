@@ -24,7 +24,7 @@ try {
     const small = () => p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.cp button, .cp select, .cp summary, .cp [role=slider]')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => [e.dataset.k || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.9 || r.height < 43.9 || r.right > innerWidth + 0.5).map(([k, r]) => k + ' ' + r.width + ' by ' + r.height)]);
     assert.deepEqual(await small(), [0]); await shot('sound');
 
-    // on a phone, the page's own bar already has Undo, Redo and Play, and Keyboard help is hidden; Back, Menu and Where stand in one row
+    // on a phone, the page's own bar has Play, and Undo and Redo are in its song menu; Keyboard help is hidden; Back, Menu and Where stand in one row
     if (phone) {
       for (const k of ['undo', 'redo', 'play', 'keys']) assert.equal(await at(k).isVisible(), false, k + ' hidden on phone');
       const ys = await Promise.all(['back', 'menu', 'where'].map(async k => (await at(k).boundingBox()).y));
@@ -40,7 +40,7 @@ try {
     await p.page.mouse.move(x, y); await p.page.mouse.down(); await p.page.mouse.move(x, y - 20, { steps: 4 }); await p.page.mouse.move(x, y - 60, { steps: 4 });
     assert.match(await p.locator('.cp-screen').getAttribute('aria-label'), /Cutoff [\d.]+ k?Hz/); await shot('turning', 100);
     await p.page.mouse.up(); await wait(50); assert.notEqual(await song(), before);
-    if (phone) await p.page.getByRole('button', { name: 'Undo' }).click(); else await at('undo').click();
+    if (phone) { await p.page.locator('.bar [data-k=song]').click(); await p.page.getByRole('menuitem', { name: 'Undo' }).click(); } else await at('undo').click();
     assert.equal(await song(), before, 'one undo');
 
     // by the keyboard: turn, ends, pages, the menu, and back

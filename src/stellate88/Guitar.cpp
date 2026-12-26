@@ -455,6 +455,16 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // Calibrate free string loss without engaging the palm mute.
     const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm));
     const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
+    // A player lets a string ring (decay and body, above). It is given what it was given before and spends it slower: each partial
+    // has the energy of the string alone over its first quarter second, which is what is heard as how loud a note is
+    const double shut = std::clamp(op.damp / 100.0, 0.0, 1.0), palm0 = std::max(0.0, (0.5 - shut) / 0.5);
+    const double loss0 = shut >= 0.5 ? s88m::pow(2.0, (0.5 - shut - correction(3)) * 4) : s88m::pow(2.0, palm0 - correction(3)*4*(1-palm0));
+    const double box0 = electric ? 0.5 : std::min(1., snapK+correction(2)*std::min(1.,2*snapK));
+    const auto lent = [&](double f, double own, double bridge, double sig) {
+        if (c.player <= 0) return 1.;
+        const double was = (own + bridge * (0.5 + box0)) * loss0 * quicker + palm0 * palm0 * (3 + 0.02 * f), T = .5;
+        return std::sqrt((1 - s88m::exp(-was * T)) / was * sig / (1 - s88m::exp(-sig * T)));
+    };
     const double amp = s88m::pow(10.0, levDb / 20);
     const double polSign = rng.uni() < 0.5 ? -1 : 1, polC = P.polCents * (0.7 + 0.6 * rng.uni()) * polSign;
     const double rJit = 2.5 * rng.bi(); // (the angle the string leaves the finger at: the slow polarisation's share)
@@ -473,7 +483,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     for (int k = 0; k < nB; ++k) {
         const double w0 = 2 * PI * P.mHz[k], d = P.mLoss[k] * (1.5 - body), wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
         br[k] = -d; bi[k] = wd;
-        rr_[k] = 0.5 * P.mG[k]; ri_[k] = 0.5 * P.mG[k] * d / wd; // (g b / (2 i wd): b = -d + i wd)
+        const double mg = P.mG[k] * std::sqrt((1.5 - body) / (1.5 - box0)); // (a freer body rings longer, and is no louder: on its peak it would be by all of this, beside it by none)
+        rr_[k] = 0.5 * mg; ri_[k] = 0.5 * mg * d / wd; // (g b / (2 i wd): b = -d + i wd)
         cr_[k] = ci_[k] = 0;
     }
     const auto respond = [&](double a, double sig, double f, double& hr, double& hi, bool knock) {
@@ -514,13 +525,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * (P.blur > 0 ? std::sqrt((sn * sn + P.blur * P.blur) / (1 + P.blur * P.blur)) : std::max(std::fabs(sn), 0.02)); // (a finger is not a point: no comb notch is bottomless)
         double a = amp * comb / (P.struck > 0 ? 1 + (1 - P.struck) * (k - 1) : double(k)) * (P.steep == 1 ? 1 / std::sqrt(1 + (fs / fc) * (fs / fc)) : s88m::pow(1 + (fs / fc) * (fs / fc), -.5 * P.steep));
-        if (c.loose > 0) a *= s88m::pow(10.0, double(c.loose) * (k > 1 ? 1 : .35) * dice.throw_() / 20) * (1 + .3 * double(c.wet) * dice.bi()); // (each stroke its own: Touch.h)
+        if (c.loose > 0) a *= touch::partial(double(c.loose) * (k > 1 ? 1 : .35), double(c.wet), dice); // (each stroke its own: Touch.h)
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, fs) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 0.62)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, fs) * cs.w * (0.5 + body);
         const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f), sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f);
+        a *= lent(f, sigmaStr(cs, fs), grid(P.G, fs) * cs.w, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
         double hr = 1, hi = 0;
@@ -640,7 +652,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     }
     if (P.pickupM <= 0 && !nB)
         for (int b = 0; b < P.nBody; ++b) {
-            const double a = amp * s88m::pow(10.0, P.bDb[b] / 20) * 2 * body * (1 + 0.15 * rng.bi()) * std::sqrt(fc / P.fc[1]);
+            const double a = amp * s88m::pow(10.0, P.bDb[b] / 20) * 2 * box0 * (1 + 0.15 * rng.bi()) * std::sqrt(fc / P.fc[1]);
             addMode(n, 0, -a, PI * P.bHz[b] / P.bQ[b], P.bHz[b] * (1 + 0.01 * rng.bi()), 0);
         }
     n.nBodyM = n.nM - n.bodyAt;

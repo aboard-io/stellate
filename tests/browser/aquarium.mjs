@@ -10,7 +10,7 @@ await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 try {
-  for (const width of [390, 1280]) {
+  for (const width of [390, 1440]) {
     const phone = width === 390;
     const p = await room(browser, 'lab:aquarium', {
       errors, viewport: { width, height: 820 }, deviceScaleFactor: phone ? 3 : 1,

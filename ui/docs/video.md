@@ -112,17 +112,17 @@ To let a thing move with the notes of a track:
 
 ## Following the parts of the song
 
-**Follow music scenes** joins the scenes of the video to the parts of the song. Each part has a picture, and a part that comes again shows the same one. A part that is moved, copied or made longer takes its picture with it.
+**Follow the song's parts** joins the scenes of the video to the parts of the song. Each part has a picture, and a part that comes again shows the same one. A part that is moved, copied or made longer takes its picture with it.
 
 To give one appearance of a part a picture of its own:
 
-1. Click **Follow music scenes**.
+1. Click **Follow the song's parts**.
    The names and the lengths of the scenes are those of the parts.
 2. Click a scene in **Order**.
 3. Click **This time only**.
    A change to this scene now stays in this scene.
 
-**Use shared picture** goes back to the picture that all of them have, and **Repeat section** plays the part once more after itself. While the two are joined, a change of the length of a scene changes the song too.
+**Use shared picture** goes back to the picture that all of them have, and **Repeat part** plays the part once more after itself. While the two are joined, a change of the length of a scene changes the song too.
 
 ## Watching the film
 
