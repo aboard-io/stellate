@@ -177,6 +177,46 @@
     "classics:orrery_movers",
     "classics:orrery_moved"
    ]
+  },
+  "drone_lab": {
+   "about": "Makes the whole Drone Lab in a rack. It sounds as long as a key is down, and its tail comes after.",
+   "params": {
+    "program": "(string) The program that it starts with, by its short name, such as `\"cab55\"`, `\"tanpura\"` or `\"bowls\"`",
+    "at": "(map) What is added to the settings of the program: `x`, `y`, `z`, `feedback`, `drive`, `space` and `level`, each from -1 to 1. An empty map leaves them as they are"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\ndrone_lab(rack(\"DRONE LAB\"), \"cab55\", {space: 0.4})",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:fourth_hand",
+    "classics:eighty_five"
+   ]
+  },
+  "fourth_hand": {
+   "about": "Makes the whole Fourth Hand in a rack. It plays with the song, with no note held, and a key plucks a tongue.",
+   "params": {
+    "start": "(string) The mechanism that it starts with: `\"tune\"`, `\"beat\"` or `\"three\"`",
+    "at": "(map) What is added to the settings: `crank`, `wood` and `level`, each from -1 to 1. An empty map leaves them as they are"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nfourth_hand(rack(\"FOURTH HAND\"), \"beat\", {wood: 0.5})",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:drone_lab",
+    "classics:eighty_five"
+   ]
+  },
+  "eighty_five": {
+   "about": "Makes the whole STELLATE 85 in a rack. It plays its piece with the song, at the tempo of the song.",
+   "params": {
+    "piece": "(map) The piece to play, made with `piece85` of the library s85",
+    "part": "(string) What the keys play: `\"CHIP\"`, `\"FM\"`, `\"SPEECH\"`, `\"DRUMS\"`, or `\"ALL\"` for the three that have notes",
+    "at": "(map) What is added to the settings: `level`, from -1 to 1. An empty map leaves it as it is"
+   },
+   "example": "use \"classics\"\nuse \"s85\"\nlet sounds = [sound85(\"LEAD\", 11), sound85(\"BASS\", 14), sound85(\"ROBOT\", 13), sound85(\"PLAIN KIT\", 13)]\nlet bar = pattern85(16, notes85(2, \"a4 c5 e5@2\"), notes85(2, \"a2 a3 a2 a3\"), [], hits85(16, \"K.h.S.h.\"))\ntrack.select t=1\neighty_five(rack(\"STELLATE 85\"), piece85(\"ONE BAR\", 120, sounds, [bar], [0]), \"CHIP\", {})",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "s85:piece85",
+    "classics:drone_lab"
+   ]
   }
  }
 }

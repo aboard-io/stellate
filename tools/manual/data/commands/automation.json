@@ -209,7 +209,8 @@
     "lo": "The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has.",
     "hi": "The value of the setting where the lane is at 1. Without it, the lane covers the range the setting has.",
     "name": "The name of the lane, up to 24 characters. Without it, the track and the setting.",
-    "points": "The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song."
+    "points": "The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song.",
+    "pad": "The pad of a drum track, 0 to 7, when the lane is for one drum alone. Without it, the lane is for the whole track."
    },
    "notes": "The command does not check the name of the setting. A lane with a wrong name does nothing.",
    "example": "auto.add track=2 param=\"cutoff\"\nsay song.automation[0].id",
