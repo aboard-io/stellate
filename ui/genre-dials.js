@@ -153,7 +153,7 @@ function drawnOut(adds, span, least, most) {
 const waits = c => { const [alone, drums] = [].concat(c.wait ?? (c.sung || c.free ? 2 : 1)); return b => heard(c, DRUMS, b) ? drums ?? alone / 2 : alone; };
 D('pauses', 'TIME', 'Phrases that stop and wait on their last beat', { time(c, v, put, speed, steps) {
   const wait = waits(c);
-  for (const p of some(c, v, phrases(c), phraseKey)) {
+  for (const p of some(c, v, phrases(c), phraseKey).filter((_, i, l) => (l.length - 1 - i) % (c.fewer || 1) === 0)) {   // (fewer: one in so many, where a song is too long for them all)
     const end = p.from + p.n, by = wait(Math.ceil(end) - 1) * lastBeat(c) * steps; if (!by) continue;
     const { fall, hold, to } = drawnOut(by, Math.max(2, Math.round(by)), Math.max(0.2, 20 / speed(end)), p.n * steps / 2);
     put(end - (fall + hold) / steps, 1); if (hold) put(end - hold / steps, to); put(end, to); if (end < c.total) put(end, 1);
@@ -212,7 +212,15 @@ function unmeasured(c) {
  * from a pause. Both are kept. With one of them lost, the way in would be a slope from the point before, many bars long */
 function time(c, dials, bpm, steps) {
   const l = turned(dials, 'time'), pace = (root.S88Ensemble || require('./generators/ensemble.js')).pace(c.secs); if (!l.length && !pace && !c.free) return null;   // (pace: what the sections say of their own speed)
-  const placed = p => p.map(([at, x]) => [Math.round(at * steps), x]), on = [pace, c.free && unmeasured(c)].filter(Boolean).map(placed);
+  // too many points for a song to keep: the slopes go first, then every other pause, whole, then two of three
+  for (c.fewer = 1; ; ++c.fewer) {
+    const [points, pauses] = curve(c, l, pace, bpm, steps), kept = thinned(points, c.fewer > c.total ? new Set() : pauses);
+    if (kept.length <= MOST_POINTS) { delete c.fewer; return kept; }
+  }
+}
+/** the points of all the curves together, and the places that belong to a pause */
+function curve(c, l, pace, bpm, steps) {
+  const placed = p => p.map(([at, x]) => [Math.round(at * steps), x]), pauses = new Set(), on = [pace, c.free && unmeasured(c)].filter(Boolean).map(placed);
   /** a curve's height at a step, coming to it or (after) leaving it */
   const read = (p, s, after) => {
     const i = p.findIndex(q => after ? q[0] > s : q[0] >= s);
@@ -221,10 +229,10 @@ function time(c, dials, bpm, steps) {
     return x + (y - x) * (s - a) / (b - a);
   };
   // (the pauses come last: how far they may fall depends on how slow everything else has made it there)
-  for (const [n, v] of l.sort((a, b) => (a[0] === 'pauses') - (b[0] === 'pauses'))) {
+  for (const [n, v] of l.slice().sort((a, b) => (a[0] === 'pauses') - (b[0] === 'pauses'))) {
     c.dial = n; const p = [], speed = at => bpm * on.reduce((x, q) => x * read(q, Math.round(at * steps), false), 1);
     DIALS[n].time(c, v, (at, x) => p.push([Math.max(0, at), x]), speed, steps);
-    p.sort((a, b) => a[0] - b[0]); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); on.push(placed(p));
+    p.sort((a, b) => a[0] - b[0]); if (n === 'pauses') for (const [s] of placed(p)) pauses.add(s / 16); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); on.push(placed(p));
   }
   const ats = [...new Set(on.flat().map(p => p[0]))].filter(s => s <= c.total * steps).sort((a, b) => a - b), out = [];
   for (const s of ats) {
@@ -232,20 +240,22 @@ function time(c, dials, bpm, steps) {
     if (s > 0) out.push({ bar: s / 16, bpm: into, to: 'LINE' });
     if (!s || (away !== into && s < c.total * steps)) out.push({ bar: s / 16, bpm: away, to: 'LINE' });
   }
-  return out.length > MOST_POINTS ? thinned(out) : out;
+  return [out, pauses];
 }
-/** a curve of no more points than a song keeps (256). The place that bends it least goes first. The two points of a step go or
- * stay together, a step only when every slope has gone, and the first and the last never */
+/** a curve of no more points than a song keeps (256), if its slopes are enough to leave out. The place that bends it least goes
+ * first. whole: places nobody may take one of, where a pause starts, holds and ends. A pause whose start went would slow down all
+ * the way from the point before it. A step stays, and so do the first point and the last */
 const MOST_POINTS = 256;
-function thinned(points) {
+function thinned(points, whole) {
   const at = []; for (const p of points) if (at.length && at[at.length - 1][0].bar === p.bar) at[at.length - 1].push(p); else at.push([p]);
   /** how far the curve moves, in beats a minute, if this place is left out */
   const bend = i => {
     const [a, l, b] = [at[i - 1].at(-1), at[i], at[i + 1][0]], straight = a.bpm + (b.bpm - a.bpm) * (l[0].bar - a.bar) / (b.bar - a.bar);
-    return Math.max(...l.map(p => Math.abs(p.bpm - straight))) + (l.length > 1 ? 1000 : 0);
+    return whole.has(l[0].bar) || (whole.size && l.length > 1) ? Infinity : Math.max(...l.map(p => Math.abs(p.bpm - straight))) + (l.length > 1 ? 1000 : 0);
   };
   for (let n = points.length; n > MOST_POINTS && at.length > 2; ) {
     let least = 1; for (let i = 2; i < at.length - 1; ++i) if (bend(i) < bend(least)) least = i;
+    if (bend(least) === Infinity) break;
     n -= at.splice(least, 1)[0].length;
   }
   return at.flat();
