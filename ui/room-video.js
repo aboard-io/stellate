@@ -1300,6 +1300,7 @@
       clock.textContent = msg('video-room-clock',
         { place: Units.number(bar) + '.' + Units.number(beat) });
       const ruler = lanes.querySelector('.v-ruler');
+      if (!ruler) return; // (the room was closed before it was drawn)
       ruler.setAttribute('aria-valuenow', (st.bar * 4 + 1).toFixed(2));
       const part = Math.floor((st.bar * 4 + 1e-6) * 4) % 4;
       ruler.setAttribute('aria-valuetext',

@@ -139,6 +139,8 @@ body.pl { background: var(--pl-ground) }
 .grid-lay.rows { display: flex; flex-flow: row wrap; overflow: hidden auto; scroll-snap-type: none; align-content: start }
 .grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
 .grid-lay.rows > .moves { grid-auto-rows: minmax(0, 1fr) }
+/* (a module wider than the window: its sections go down, and it is as high as they need) */
+#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100% }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
 .grid-lay.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px) }
 .grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }

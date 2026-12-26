@@ -1,8 +1,8 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "8e02249b15f9230285fcf633a17f6a19043586e5",
+ "commit": "ac7da6b5a26c95ad232b832756d3c565a9cf1250",
  "files": {
-  "docs/LIBRARY.md": "0f38d6808aa7f9be",
+  "docs/LIBRARY.md": "3a5318c381f21b28",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
   "docs/ZUI-KINDS.md": "c5e3a28eba3a6c1c",
   "docs/ZUI-LINKS.md": "f253f3e19aa029cc",

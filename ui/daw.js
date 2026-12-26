@@ -289,7 +289,7 @@ function work(tab, box, only = '') {
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
-  else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' });
+  else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' || body.clientHeight >= 480 });
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
@@ -593,7 +593,7 @@ function frame() {
   const secs = seen(on, b);
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (U.tab === 'mix' && !U.shut) for (const e of document.querySelectorAll('.fd[data-m]')) { const m = e.dataset.m, v = m === 'master' ? M.masterMeter || 0 : M.meters[m] || 0; e.firstChild.style.setProperty('--m', clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1).toFixed(3)); }
-  if (U.tab === 'mix' && !U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
+  if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
   if (U.view === 'remix' && on && U.live) { const wait = b < U.live.due; if (wasWait && !wait) paint(); wasWait = wait;
     if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = msg('daw-recording-bars', { count: U.rec.bars.length }); } }
 }
@@ -623,12 +623,13 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');
-  const kept = await window.S88KeptSong.get(), old = await window.S88KeptSong.bring(), put = song => C.exec('song.load', { song, fresh: true });
+  // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
+  const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted ? null : await bring(), put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
   if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { console.warn('The last song of the old page was not kept: ' + (e && e.message || e)); } }
   window.S88Daw.hasDraft = !!(kept || old);
   if (kept) put(kept);
-  else if (!old && !window.__JUCE__ && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
+  else if (!old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });

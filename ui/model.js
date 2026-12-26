@@ -1793,7 +1793,7 @@ function demo() {
   T.forEach(t => { if (t.sends) t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
   return { name: 'RIVER', bpm: 104, swing: 56, swingDiv: 16, key: 2, scale: 'DORIAN', tracks: T, clips, loop: [0, 16], scenes, fx: [
     { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }], master: 85,
-    ...M.SONG_DEFAULTS(), id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } };
+    ...M.SONG_DEFAULTS(), v: 2, id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } }; // (its parts are made from the clips)
 }
 M.newSong = () => { M.song = demo(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);

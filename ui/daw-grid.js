@@ -66,10 +66,11 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
  *  first where it has cells to spare. most: columns of controls when closed */
 /** what says that a body has more at its sides, as it was laid out last */
 const edges = new WeakMap();
-/** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side */
+/** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side. So has
+ *  every body on a phone on its side */
 function lay(body, mods, { wraps = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
-  const phone = W < 640, rows = wraps && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
+  const phone = W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
     const is = open(m.id), first = m.sections[0], tall = Math.max(3, Math.floor((room + IN) / LINE)), own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
     if (!is && whole.length && columns(list, R) > most) {
@@ -110,7 +111,7 @@ function lay(body, mods, { wraps = false } = {}) {
     const acts = [a.can && moreButton(m.id, m.name), ...(m.acts || [])].filter(Boolean), secs = a.shown.map((s, i) => { const w = phone ? n : s.cols + (s.b[0] ? s.cur : 0), bw = s.b[0] ? (phone ? Math.max(1, n - s.cols) : s.cur) : 0, wide = phone && bw && s.cols > 1, inner = px(n) - 2 * PADX, bodyW = !s.b[0] ? 0 : !phone ? drawn(s) : wide || !s.cols ? inner : inner * bw / (bw + s.cols) - 6;
       return h('section', { class: 'g-sec' + (s.s.off ? ' off' : ''), style: phone ? { flex: `${w} 1 0`, 'min-width': 0 } : { flex: `0 0 ${part(s).toFixed(1)}px`, 'box-sizing': 'border-box' }, 'aria-label': i ? (s.s.of ? s.s.of + ', ' : '') + (s.s.name || m.name) : null }, h('header', null, i ? h('h4', { title: s.s.of || null }, s.s.name || s.s.of || '') : [m.title || h('h3', null, m.icon && icon(m.icon, 19), h('span', null, m.name)), h('span', { class: 'g-acts' }, acts)]),
         h('div', { class: 'g-in' + (wide ? ' down' : '') }, s.b[0] > 0 && h('div', { class: 'g-body', style: phone ? { height: s.s.fits ? 'auto' : '234px', flex: '1 1 0' } : { flex: `0 0 ${bodyW.toFixed(1)}px` } }, draw(s.s.body, bodyW, phone ? 234 : room)), s.l.length > 0 && cells(s.l, phone ? (bw && !wide ? s.cols : n) : s.cols))); });
-    put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, rows ? { style: { flex: `0 0 ${broad(a).toFixed(1)}px` } } : {}, m.attrs || {}), secs), n]); }
+    put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (rows && broad(a) > W ? ' deep' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, rows ? { style: { flex: `0 0 ${broad(a).toFixed(1)}px` } } : {}, m.attrs || {}), secs), n]); }
   if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
   // (the right button on a card's head opens the menu of its three dots; a finger that rests there takes the card with it)
   for (const [e] of put) e.querySelector('header, .fst-top')?.addEventListener('contextmenu', ev => {
