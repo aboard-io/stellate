@@ -47,7 +47,8 @@ def tests():
         name = plan.name.replace('.plan.json', '')
         notes = sung / f'{name}.notes.json'
         notes.write_text(json.dumps(by_note(json.loads(plan.read_text()))))
-        subprocess.run(['node', HERE.parent / 'tests' / 'run.mjs', sung / f'{name}.wav', '--plan', notes])
+        subprocess.run(['node', HERE.parent / 'tests' / 'run.mjs', sung / f'{name}.wav', '--plan', notes],
+                       stdin=subprocess.DEVNULL)
 
 
 for step in sys.argv[1:] or [*STEPS, 'tests']:
