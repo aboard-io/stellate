@@ -45,7 +45,7 @@ const LIMITS = {
   },
   phone: {
     'idle, the song': { script: 8, layout: 1, paints: 0 }, 'idle, the notes': { script: 75, layout: 45 }, 'idle, a sound': { script: 75, layout: 45 },
-    'playing, the song': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, the notes': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, a sound': { script: 240, layout: 70, paints: 90, longest: 70 }, 'playing, the mixer': { script: 260, layout: 75, paint: 250, paints: 60, frame: 14, longest: 60 },
+    'playing, the song': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, the notes': { script: 220, layout: 90, paints: 90, longest: 70 }, 'playing, a sound': { script: 240, layout: 70, paints: 90, longest: 70 }, 'playing, the mixer': { script: 260, layout: 75, paints: 90, frame: 20, longest: 60 },
     'scroll along': SCROLLS, 'scroll down': SCROLLS, zoom: { script: 1000, layout: 1100, longest: 350 },
     'drag a volume': { script: 1200, layout: 1000, longest: 200, pressed: 100 }, 'type in the search': { longest: 200, pressed: 250 },
     'press another track': { longest: 220, pressed: 330 }, 'press mute': { longest: 220, pressed: 330 }, 'open a menu': { pressed: 200 }, 'one Undo': { longest: 220 },

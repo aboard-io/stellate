@@ -95,6 +95,7 @@ class Thing extends Ears {
   getBoundingClientRect() { const b = this.box || this.parentElement?.getBoundingClientRect() || { left: 0, top: 0, width: 0, height: 0 }; return { ...b, right: b.left + b.width, bottom: b.top + b.height, x: b.left, y: b.top }; }
   focus() { const was = this.doc.activeElement; if (was === this) return; this.doc.activeElement = this; was?.hear(new Said('blur')); this.hear(new Said('focus')); }
   blur() { if (this.doc.activeElement === this) { this.doc.activeElement = this.doc.body; this.hear(new Said('blur')); } }
+  getContext() { return null; }
   select() {} setSelectionRange() {} setPointerCapture() {} releasePointerCapture() {}
   dispatchEvent(e) { this.doc.send(this, e); return !e.defaultPrevented; }
 }
@@ -114,6 +115,9 @@ export function glass(files, more = {}) {
   for (const k of ['addEventListener', 'removeEventListener']) win[k] = win[k].bind(win); // (called with no window before them, and by what the window looks like from inside)
   Object.assign(win, { document: doc, setTimeout: later, clearTimeout: forget, requestAnimationFrame: f => later(() => f(now), 16), cancelAnimationFrame: forget, performance: { now: () => now }, Event: Said, Node: Thing, HTMLElement: Thing, Element: Thing, console,
     getComputedStyle: e => ({ overflowX: 'visible', overflowY: 'visible', ...e.scrolls }) }, more);
+  // (what the browser does by itself with what is moved alone or seen, ui/kit/frames.js: here, nothing)
+  const Watch = class { observe() {} unobserve() {} disconnect() {} };
+  for (const [k, v] of Object.entries({ IntersectionObserver: Watch, ResizeObserver: Watch, KeyframeEffect: class {}, Animation: class { pause() {} cancel() {} } })) win[k] ??= v;
   win.window = win.globalThis = win; vm.createContext(win); for (const f of files) vm.runInContext(readFileSync(join(root, f), 'utf8'), win, { filename: f });
   /** one pointer: a mouse, a pen or a finger. A finger's moves are heard as touches too, as a browser has them */
   let ids = 0; const fingers = new Set();
