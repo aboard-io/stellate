@@ -2613,6 +2613,7 @@ panel-cutoff = Cutoff
 panel-width = Pulse width
 panel-envelope = Envelope
 rack-panel-close = Back to its track
+rack-panel-tap = Tap to enlarge
 `,
 `command-transport-toggle-doc = Play or stop the song.
 command-transport-toggle-label = Play or stop

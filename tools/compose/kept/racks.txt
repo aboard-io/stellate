@@ -5,7 +5,7 @@ Another of its presets                          1 presses            1 undos   d
 Three knobs turned on its panel                 3 presses            3 undos   done
     a knob, dragged > a knob, dragged > a knob, dragged
 Kept as my own                                  2 presses, 12 keys   1 undos   done
-    "Save" > a name and Return
+    "Save as…" > a name and Return
 The same on another track                       1 presses            1 undos   done
     its name under the synth, dragged below the tracks
 Its own copy: one knob, saved over              2 presses            2 undos   done
@@ -13,4 +13,4 @@ Its own copy: one knob, saved over              2 presses            2 undos   d
 An LFO on a knob that nothing moved             1 presses            1 undos   done
     an LFO, dragged onto the knob
 The case opened, a module in it, patched, kept  7 presses, 11 keys   4 undos   done
-    the preset’s name > "Open the case" > "Modules" > an oscillator > its output, dragged to a jack of the synth > "Save" > a name and Return
+    the panel made large > "Open the case" > "Modules" > an oscillator > its output, dragged to a jack of the synth > "Save as…" > a name and Return

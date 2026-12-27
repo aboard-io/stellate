@@ -94,7 +94,7 @@ function fill(row, { id, icon: image, name, about = '' }) {
   row.title = about;
   const photo = e?.shelf === 'racks' && e.src && W.S88Shelf.pictured(e.src) && 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
   row.classList.toggle('shot', !!photo);
-  row.replaceChildren(photo ? h('img', { class: 'ic', src: photo, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }) : sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
+  row.replaceChildren(photo && /^sb-/.test(e.src.id) ? h('span', { class: 'ic drawn', 'aria-hidden': 'true', style: { 'background-image': `url(${photo})` } }) : photo ? h('img', { class: 'ic', src: photo, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }) : sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
     ...(e ? [h('span', { class: 'dots', 'aria-hidden': 'true' }, icon('more', 18))] : []));
   return name;
 }

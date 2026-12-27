@@ -419,3 +419,4 @@ panel-cutoff = Cutoff
 panel-width = Pulse width
 panel-envelope = Envelope
 rack-panel-close = Back to its track
+rack-panel-tap = Tap to enlarge

@@ -27,7 +27,9 @@ try {
       await p.locator('.finder .row.under', { hasText: 'Test dusk' }).waitFor();
       await p.locator('.rp-face [data-sb-slider=res]').click({ button: 'right' }); await pick('LFO *1'); await until(() => window.S88.song.tracks[window.S88Surface.page.g.U.t].patch.mod.some(m => m && m.amt)); await p.evaluate(() => window.S88Doc.undo()); assert.equal((await now()).mod, 0);
       await p.locator('[data-k="preset"]').click(); await pick('^Factory'); await until(() => window.S88RackPresets.of(window.S88.song, window.S88Surface.page.g.U.t).name === 'Juno-60');
-      await p.locator('[data-k="preset"]').click(); await pick('Open the case'); await p.locator('.r-face .has-case').waitFor(); assert.ok((await now()).cased); await p.evaluate(() => window.S88Doc.undo()); await until(() => !window.S88.song.micro.some(m => m?.graph?.case));
+      await p.locator('[data-k="preset.big"]').click(); await p.locator('[data-k=opencase]').click(); await p.locator('.r-face .has-case').waitFor(); assert.ok((await now()).cased);
+      // a module beside it, from the drawer
+      const nodes = () => p.evaluate(() => window.S88.song.micro.reduce((a, m) => a + (m?.graph?.nodes.length || 0), 0)), had = await nodes(); await p.locator('.r-face').getByRole('button', { name: 'Modules', exact: true }).click(); await p.locator('.r-face .rc-list button').first().waitFor(); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/modules.png' }); await p.locator('.r-face .rc-list button').nth(1).click(); await p.waitForFunction(n => window.S88.song.micro.reduce((a, m) => a + (m?.graph?.nodes.length || 0), 0) > n, had); if (process.env.SHOTS) { await p.waitForTimeout(800); await p.screenshot({ path: process.env.SHOTS + '/added.png' }); } await p.evaluate(() => window.S88Doc.undo()); assert.equal(await nodes(), had); await p.evaluate(() => window.S88Doc.undo()); await until(() => !window.S88.song.micro.some(m => m?.graph?.case));
       await p.locator('.r-face [data-k="back"]').click(); await p.locator('.rp-face [data-sb-slider=cutoff]').waitFor();
       await p.evaluate(() => window.S88Hosts.forget('Test dusk'));
     }

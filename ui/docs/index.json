@@ -2827,8 +2827,27 @@
     "text": "Purpose"
    },
    {
-    "id": "opening-a-rack",
-    "text": "Opening a rack"
+    "id": "playing-a-synth-or-a-rack-on-a-track",
+    "text": "Playing a synth or a rack on a track"
+   },
+   {
+    "id": "presets",
+    "text": "Presets",
+    "sub": 1
+   },
+   {
+    "id": "moving-a-knob",
+    "text": "Moving a knob",
+    "sub": 1
+   },
+   {
+    "id": "opening-the-case",
+    "text": "Opening the case",
+    "sub": 1
+   },
+   {
+    "id": "opening-a-rack-as-a-room",
+    "text": "Opening a rack as a room"
    },
    {
     "id": "turning-a-knob",

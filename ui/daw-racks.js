@@ -33,21 +33,22 @@ function bring(t) {
   const file = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = file.files[0]; if (f) run('instrument.import', { src: await f.text(), t }); } });
   file.click();
 }
-/** what can be done with the preset that is on it */
-function items(t, el) {
+/** whether track T's synth can stand in a case, where modules are added */
+const shut = t => at(t)?.kind === 'rack' && ((A.U.track = t), C.when('rack.open'));
+/** what can be done with the preset that is on it; CASE: and with its case */
+function items(t, el, box = true) {
   const q = at(t); if (!q) return [];
-  const whole = C.when('rack.open') && q.kind === 'rack';
   return [{ label: msg('rack-preset-save-as') + '…', go: () => saveAs(el, t) },
     q.mine && { label: msg('rack-preset-rename') + '…', go: () => g.ask(el, msg('rack-preset-name'), q.name, to => run('instrument.rename', { name: q.name, to }), 24) },
     q.mine && { label: msg('rack-preset-delete'), bad: true, go: () => run('library.forget', { id: q.id }) },
     { label: msg('rack-preset-export'), go: () => run('instrument.export', { t }) }, { label: msg('rack-preset-import') + '…', go: () => bring(t) },
-    ...(whole ? ['-', { label: msg('rack-open'), go: () => openCase(t) }] : [])];
+    ...(box && shut(t) ? ['-', { label: msg('rack-open'), go: () => openCase(t) }] : [])];
 }
 /** the synth stood in a case, and the case large: there is where modules are added */
 function openCase(t) { A.U.track = t; if (act('rack.open') === false) return; open(t); }
 function presetMenu(el, t) {
   const q = at(t), all = PR().list(q.of), row = x => ({ label: nameOf(q, x), on: x.id === q.id, go: () => run('instrument.load', { id: x.id, t }) }), mine = all.filter(x => x.mine);
-  menu(el, [{ head: g.nice(q.title) }, ...all.filter(x => !x.mine).map(row), mine.length && '-', mine.length && { head: msg('rack-preset-yours') }, ...mine.map(row), '-', ...items(t, el)], { label: msg('rack-preset-list') });
+  menu(el, [{ head: g.nice(q.title) }, ...all.filter(x => !x.mine).map(row), mine.length && '-', mine.length && { head: msg('rack-preset-yours') }, ...mine.map(row), '-', ...items(t, el, false)], { label: msg('rack-preset-list') });
 }
 const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
 function bar(t) {
@@ -56,7 +57,7 @@ function bar(t) {
   return h('div', { class: 'rp-bar', role: 'group', style: { '--c': g.color(t) }, 'aria-label': msg('rack-preset-list') }, step(-1, 'back1'),
     h('button', { type: 'button', class: 'pl-b rp-name', 'data-k': 'preset', 'aria-haspopup': 'menu', title: q.changed ? msg('rack-preset-changed', { name }) : msg('rack-preset-choose'), 'aria-label': msg(q.changed ? 'rack-preset-is-changed' : 'rack-preset-is', { name }), onclick: e => presetMenu(e.currentTarget, t) }, q.changed && h('i', { class: 'rp-dot' }), h('span', null, name), icon('down', 13)),
     step(1, 'fwd'),
-    button('preset.save', msg('app-save'), e => save(e.currentTarget, t), { class: 'pl-b' + (q.changed ? '' : ' pl-q'), title: q.mine ? msg('rack-preset-save-tip') : msg('rack-preset-save-as-tip'), disabled: q.mine && !q.changed }));
+    button('preset.save', q.mine ? msg('app-save') : msg('rack-preset-save-as') + '…', e => save(e.currentTarget, t), { class: 'pl-b' + (q.changed ? '' : ' pl-q'), title: q.mine ? msg('rack-preset-save-tip') : msg('rack-preset-save-as-tip'), disabled: q.mine && !q.changed }));
 }
 
 // ======================================================================= the panel
@@ -73,7 +74,7 @@ async function up(p) {
 function make(t, small) {
   const face = h('div', { class: 'rp-face' }), p = { t, small, face, shown: false, up: false };
   // (under a finger a whole panel is a picture: a press makes it large, where its knobs are)
-  p.box = h('div', { class: 'rp-panel fc-panel' + (small ? ' small' : '') }, face, small && h('button', { type: 'button', class: 'rp-near', 'data-k': 'preset.near', 'aria-label': msg('rack-panel-open'), onclick: () => open(t) }, icon('whole', 18)));
+  p.box = h('div', { class: 'rp-panel fc-panel' + (small ? ' small' : '') }, face, small && h('button', { type: 'button', class: 'rp-near', 'data-k': 'preset.near', onclick: () => open(t) }, h('b', null, icon('whole', 18), msg('rack-panel-tap'))));
   if (small) face.inert = true;
   // (the page is not laid out again under a hand that is on a knob)
   face.addEventListener('pointerdown', () => { P.dragging = true; const end = () => { removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); P.dragging = false; setTimeout(paint, 60); }; addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true); }, true);
@@ -97,10 +98,10 @@ function card(t, own) {
   const q = at(t); if (!q || q.kind === 'studio') return null; const small = innerWidth <= 820, title = g.nice(q.title);
   const head = h('div', { class: 'rp-head' }, h('h3', null, icon('synth:RACK', 19), h('span', null, title)), bar(t));
   return { ...own, id: 'device' + t, name: title, title: head, cls: 'inst rp-card', most: 4, actsW: 150,
-    acts: [button('preset.big', icon('whole', 16), () => open(t), { title: msg('rack-panel-open'), 'aria-label': msg('rack-panel-open') }), ...(own.acts || [])],
+    acts: [!small && button('preset.big', icon('whole', 16), () => open(t), { title: msg('rack-panel-open'), 'aria-label': msg('rack-panel-open') }), ...(own.acts || [])].filter(Boolean),
     sections: [{ fits: true, w: room => { const n = Math.max(2, Math.min(9, Math.round(room * RP.shape(t) / 126))); return [n, n, n]; }, body: (w, high) => panel(t, w, high, small), list: RP.mains(g, t) }],
     more: () => RP.parts(g, t) };
 }
-return { card, bar, items, open, at, title: t => { const q = at(t); return q ? g.nice(q.title) : ''; } };
+return { card, bar, items, open, openCase, shut, at, title: t => { const q = at(t); return q ? g.nice(q.title) : ''; } };
 };
 })();
