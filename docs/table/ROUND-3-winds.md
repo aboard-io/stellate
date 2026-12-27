@@ -53,3 +53,20 @@ beside the bell on its own stand: **Trombone into paper** is its start.
 - Two trombones bell to bell: only one thing on a table has the keys, so one is blown and the other rings along. By where the silent one has its slide, the blown note is 1 cent high or 7
   low (cords at full), and as loud as alone within 2 dB. Through the air it is less than a cent. With twice the coupling they howl, so it is no stronger.
 - `tests/table/tubes.test.mjs`; both are in the ring of `hearing.test.mjs`.
+
+# The alto saxophone
+
+The eighth instrument (`ui/table/things/saxophone`, `src/stellate88/table/Saxophone.h`). **Saxophone into a snare** is its start: the same phrase twice, the snare's lever off and then on,
+then a low soft one, then a growl. The bell looks at the drum and the drum hears it through the air. With the wires on there is 6 to 18 dB more above the middle.
+For this `claude/r3-struck` is merged here, whose snare has the lever and hears.
+
+- It is the engine's own reed on a cone. The second partial is there, where a clarinet's is not, and the octave key goes up an octave on the same fingers.
+- **Clicks.** Measured, since nobody here can hear: what is over 5 kHz in each 1.5 ms where notes begin, end, are slurred or tongued, against the held notes about it, on ten pairs of notes at
+  three strengths. The middle of them is 1 to 3 dB under the held notes. The worst is 3 dB over, at the bottom B flat, and no louder than the clarinet's by much. There was one, 7 dB over, in a soft tongued step
+  over the octave break: the jaw moved in one jump. It takes its time now.
+- Subtone comes by itself, soft and low: the jaw drops and the lip lies on more of the reed. Growl is a dial.
+- The pads thud under the note, the low ones more. They were 18 dB under it at first, which was too much, and are a quarter of that now.
+- Water stays in the bow. Only the lowest notes go through it: they rock about their octave as bubbles go up the bell. A plain wall of water, as the clarinet has, left a cone nothing but a whistle.
+- It answers what sounds into its bell as the others do, but not through a full bow.
+
+Open: nobody has listened to it. The dent and the break by a blow are the old way, as the clarinet's, until the physics is under the Table. High notes hardly move the snare's wires: low and loud ones do.

@@ -15,12 +15,12 @@ test('nothing is mixed twice: what is tied comes out as it did, whoever listens'
   same(await go([['harp', 0, 0, harp()]]), await go([]));
 });
 // ---- all that listen, in a ring where each hears all of the others. One short note, and then it dies
-const RING = ['harp', 'paper', 'trombone', 'clarinet', 'harp', 'trombone'];
-const ring = (set, turned = false, strings = []) => { const l = RING.map((k, i) => [k, 34 * Math.cos(i * Math.PI / 3), 34 * Math.sin(i * Math.PI / 3), T.kind(k).dials.some(d => d.id === 'HEARS') ? { ...set, HEARS: 100 } : {}, i * 60]); return table([['in', -110, 0], ...(turned ? l.reverse() : l), ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], strings, { chosen: l.length + 1 }); };
+const RING = [['harp', 'cello', 'guitar', 'snare', 'marimba', 'clavinet'], ['saxophone', 'paper', 'trombone', 'clarinet', 'snare', 'trombone']];
+const ring = (set, turned = false, strings = [], of = 0) => { const l = RING[of].map((k, i) => [k, 34 * Math.cos(i * Math.PI / 3), 34 * Math.sin(i * Math.PI / 3), T.kind(k).dials.some(d => d.id === 'HEARS') ? { ...set, HEARS: 100 } : { LOUD: 100, RING: set.RINGS }, i * 60]); return table([['in', -110, 0], ...(turned ? l.reverse() : l), ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], strings, { chosen: l.length + 1 }); };
 test('they stay stable when all of them hear each other, at every setting, whatever order they sound in', async () => {
-  const jobs = []; for (const v of [0, 50, 100]) for (const turned of [false, true]) jobs.push([v, turned]);
-  await Promise.all(jobs.map(async ([v, turned]) => {
-    const e = await start(ring({ RINGS: v, TUNED: 0, WOOD: v, WEIGHT: 0, KEYS: 0 }, turned), { notes: [[0, 48, 2]] }), a = e.render(1), b = e.render(2), c = e.render(2);
+  const jobs = []; for (const v of [0, 50, 100]) for (const turned of [false, true]) for (const of of [0, 1]) jobs.push([v, turned, of]);
+  await Promise.all(jobs.map(async ([v, turned, of]) => {
+    const e = await start(ring({ RINGS: v, TUNED: 0, WOOD: v, LOUD: v, YARN: 100 - v, WIRES: v, WEIGHT: 0, KEYS: 0 }, turned, [], of), { notes: [[0, 48, 2]] }), a = e.render(1), b = e.render(2), c = e.render(2);
     assert(peak(a) > 0.01 && peak(a) < 4); assert(rms(c) < rms(b) * 0.8 + 1e-7, `RINGS and WOOD at ${v}: ${db(rms(b)).toFixed(1)}, then ${db(rms(c)).toFixed(1)} dB`);
   }));
 });

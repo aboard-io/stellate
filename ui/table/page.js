@@ -9,11 +9,10 @@ const msg = root.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 let page = null, drags = 0;
 function stop() { if (!page) return; const p = page; page = null; p.off(); }
 
-// Reserve the view buttons first. Keep each 44 px square as close as possible
+// Reserve what stands on the picture first: the view buttons, what is thrown (and a name's width beside it), the slider. Keep each 44 px square as close as possible
 // to its point on the picture, even when two sockets line up.
-function targets(width, height, views) {
-  const left = views.offsetLeft, top = views.offsetTop;
-  const used = [[left, top, left + views.offsetWidth, top + views.offsetHeight]];
+function targets(width, height, views, tray, pin) {
+  const used = [[views, 0], [tray, 90], [pin, 90]].filter(([e]) => e && e.offsetWidth).map(([e, more]) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth + more, e.offsetTop + e.offsetHeight]);
   return (x, y) => {
     const free = (a, b) => used.every(([l, t, r, d]) =>
       a + 22 <= l || b + 22 <= t || a - 22 >= r || b - 22 >= d);
@@ -33,7 +32,8 @@ function targets(width, height, views) {
       for (let b = 22; b <= height - 22; b += 44) tryAt(a, b);
     if (!best) return null;
     const [a, b] = best;
-    used.push([a - 22, b - 22, a + 22, b + 22]);
+    const named = a > width / 2; // (its name stands on its left there)
+    used.push([a - (named ? 100 : 22), b - 22, a + (named ? 22 : 100), b + 22]);
     return best;
   };
 }
@@ -231,7 +231,7 @@ function mount(el, host) {
       const t = chosen(), i = +sel.slice(1);
       panel.replaceChildren(...(plain ? [...tableSets(s), ...s.things.map(x => h('section', { class: 'tb-one', 'aria-label': name(x) }, thingSets(s, x))), ...s.strings.map((_, k) => stringSet(s, k)), micSet(s, 0), micSet(s, 1)] : t ? thingSets(s, t) : sel[0] === 's' ? [stringSet(s, i)] : sel[0] === 'm' ? [micSet(s, i)] : tableSets(s)));
     }
-    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 24 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
+    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 66 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
@@ -302,7 +302,7 @@ function mount(el, host) {
     const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
-  const worn = slot => { const n = M.status?.tabletop; return n?.more && n.more[0] === slot ? { told: n.things[slot]?.slice(3) || [], more: n.more.slice(1) } : T.asWorn(T.at(table(), slot)); };
+  const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more ? { told: n.things[slot]?.slice(3) || [], more } : T.asWorn(T.at(table(), slot)); };
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
   const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
@@ -405,7 +405,7 @@ function mount(el, host) {
     const W = canvas.clientWidth, H = canvas.clientHeight, seen = new Set(), put = (id, x, y, cls, text) => { let e = pool.get(id); if (!e) { e = cls.includes('edge') ? h('button', { type: 'button', tabindex: -1, onclick: () => goTo(id.slice(1)) }, h('i'), h('span')) : h('div', {}, h('i'), h('span')); pool.set(id, e); marks.append(e); } seen.add(id); if (e.className !== cls) e.className = cls; if (e.lastChild.textContent !== text) e.lastChild.textContent = text; e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
     if (s) { for (const m of room.marks()) { const n = called(m.id); if (n && m.id[0] === 'g') put('f' + m.id, m.x, m.y, (m.id === sel ? 'on' : '') + (m.x > W - 110 ? ' left' : ''), n + (m.all.length > 1 ? ' + ' + (m.all.length - 1) : '')); }
       if (!piano.close()) for (const t of s.things) { // (nor when one sits at the keys: what sounds is there)
-        if (stand.loud(t.slot) < 0.02) continue;
+        if (t.slot === nearTo || stand.loud(t.slot) < 0.02) continue; // (one is looking at it)
         let [x, y, w] = room.at([t.x, 12, t.y]);
         if (w > 0.5 && x > -10 && y > -10 && x < W + 10 && y < H + 10) continue;
         if (w <= 0.5) { x = W - x; y = H + 40; }
@@ -470,7 +470,7 @@ function mount(el, host) {
     shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s);
     if (!stirs(n, ms)) return; room.draw(secs);
     lightSteps(s); if (piano) piano.follow();
-    const place = targets(canvas.clientWidth, canvas.clientHeight, views);
+    const place = targets(canvas.clientWidth, canvas.clientHeight, views, tray?.box, pin);
     holdHandles(place);
     mark(s, place);
   };

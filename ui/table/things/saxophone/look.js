@@ -13,7 +13,7 @@ const mix = (a, b, f) => a + (b - a) * f, bez = (p, f) => { const g = 1 - f, w =
 const way = s => (s < NECK ? [mix(-21, -12.6, s / NECK), mix(92.4, 95.6, s / NECK)] : s < BODY ? bez([[-12.6, 95.6], [-6, 98.2], [0, 100.6], [0, 92]], (s - NECK) / (BODY - NECK)) : s < BOW ? [0, 92 - (s - BODY)]
   : s < BELL ? [5.2 - 5.2 * Math.cos((s - BOW) / (BELL - BOW) * PI), 42 - 5.2 * Math.sin((s - BOW) / (BELL - BOW) * PI)] : bez([[10.4, 42], [10.4, 50], [11.6, 58], [14.6, 66]], (s - BELL) / (LONG - BELL)));
 /** how wide it is there, from the middle to the wall */
-const wide = s => (s < NECK ? mix(0.75, 1.35, Math.min(1, s / 5)) : s < BODY ? mix(0.75, 1.2, (s - NECK) / (BODY - NECK)) : s < BOW ? mix(1.25, 2.7, (s - BODY) / (BOW - BODY)) : s < BELL ? mix(2.7, 3.2, (s - BOW) / (BELL - BOW)) : 3.2 + 0.9 * (s - BELL) / (LONG - BELL) + 2.4 * Math.pow((s - BELL) / (LONG - BELL), 6));
+const wide = s => (s < NECK ? mix(0.75, 1.35, Math.min(1, s / 5)) : s < BODY ? mix(0.75, 1.2, (s - NECK) / (BODY - NECK)) : s < BOW ? mix(1.25, 2.7, (s - BODY) / (BOW - BODY)) : s < BELL ? mix(2.7, 3.2, (s - BOW) / (BELL - BOW)) : 3.2 + 0.9 * (s - BELL) / (LONG - BELL) + 1.9 * Math.pow((s - BELL) / (LONG - BELL), 6));
 /** a place on its skin: s along it, a round it, off over it */
 const skin = (s, a, off = 0) => { const [x, y] = way(s), r = wide(s) + off; return [x + Math.sin(a) * r, y, Math.cos(a) * r]; };
 // the pads: [which finger's bit, along, round, how wide, shuts: it stands open until it is pressed]
@@ -32,6 +32,12 @@ S88TableLook('saxophone', {
       const s = mix(from, to, v), e = 0.4, p = way(Math.max(0, s - e)), q = way(Math.min(LONG, s + e)), l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l, a = u * 2 * PI, r = wide(s) + off, c = way(s);
       return [c[0] + nx * Math.cos(a) * r, c[1] + ny * Math.cos(a) * r, -Math.sin(a) * r];
     }, 40, n, 0.05);
+    // the water in the bow up to a height: the tube a little smaller, and level where it ends
+    const pool = high => {
+      const at = (s, a) => { const p = way(s - 0.2), q = way(s + 0.2), l = Math.hypot(q[0] - p[0], q[1] - p[1]), c = way(s), r = wide(s) - 0.2; return [c[0] + (q[1] - p[1]) / l * Math.cos(a) * r, c[1] - (q[0] - p[0]) / l * Math.cos(a) * r, -Math.sin(a) * r]; };
+      const all = Array.from({ length: 121 }, (_, i) => mix(BOW + 0.3, BELL - 0.3, i / 120)).filter(s => Math.min(at(s, 0)[1], at(s, PI)[1], way(s)[1]) < high), from = all[0] ?? 85, to = all[all.length - 1] ?? 86;
+      return K.sheet((u, v) => { const p = at(mix(from, to, v), u * 2 * PI); return [p[0], Math.min(p[1], high), p[2]]; }, 40, 40, 0.04);
+    };
     const out = (s, a, off = 0) => K.mul(K.at(...skin(s, a, off)), K.mul(K.turn(-a), K.roll(PI / 2))), wire = (pts, r = 0.15) => K.tube(pts, r, 8), ball = (r, n = 10) => K.lathe(Array.from({ length: n + 1 }, (_, i) => [Math.max(0.001, r * Math.sin(i / n * PI)), -r * Math.cos(i / n * PI)]), 18);
     // a ring round the tube, where two parts meet or the bell ends
     const band = (s, h, fat) => { const [x, y] = way(s), p = way(s - 0.4), q = way(Math.min(LONG, s + 0.4)), lean = Math.atan2(q[0] - p[0], q[1] - p[1]), r = wide(s); return [K.lathe([[r - 0.05, -h], [r + fat, -h * 0.7], [r + fat, h * 0.7], [r - 0.05, h]], 40), K.mul(K.at(x, y, 0), K.tip(-lean))]; };
@@ -55,7 +61,7 @@ S88TableLook('saxophone', {
       beak: K.sheet((u, v) => { const s = NECK * v, [x, y] = way(s), r = wide(s), a = u * 2 * PI, top = s < 4.4 ? mix(0.1, 1.35, s / 4.4) : 1.35; return [x, y + (Math.cos(a) > 0 ? top : 1.0) * Math.cos(a) * (Math.cos(a) > 0 ? 1 : 0.62), Math.sin(a) * r]; }, 40, 24, 0.05),
       reed: K.join([reed, K.mul(K.at(-17.5, 92.92, 0), K.tip(lean))]), tie: K.join(...[5.6, 7.2].map(s => { const [x, y] = way(s); return [K.lathe([[1.42, -0.3], [1.55, -0.24], [1.55, 0.24], [1.42, 0.3]], 32), K.mul(K.at(x, y, 0), K.tip(-PI / 2 + lean))]; })),
       neck: tube(NECK, BODY), body: tube(BODY, BOW, 0, 24), bow: tube(BOW, BELL, 0, 40), bell: tube(BELL, LONG, 0, 40), inside: tube(BELL + 1, LONG - 0.1, -0.09, 40),
-      ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => ['fill' + i, tube(BOW + i * (BELL - BOW) / 12, BOW + (i + 1) * (BELL - BOW) / 12, -0.25, 4)])),
+...Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['fill' + i, pool(FLOOR - 2.4 + i * 0.95)])),
       rim: K.join(band(LONG - 0.15, 0.22, 0.3)), rings: K.join(band(BOW, 0.5, 0.22), band(BELL, 0.5, 0.22)), collar: K.join(band(BODY + 0.4, 0.7, 0.35)), nut: K.lathe([[0.3, 0], [0.9, 0], [0.9, 1.0], [0.3, 1.0]], 20),
       neckworks: K.join(...neck), works: K.join(...works), wells: K.join(...wells), brace: K.join(brace, [wire([[2.4, 56, 0], [5.6, 56, 0]], 0.2)], [wire([[7.7, 56, 0], [9.2, 56, 0]], 0.2)]),
       cup: K.lathe([[1, 0], [1.05, 0.08], [1.0, 0.24], [0.55, 0.34], [0.25, 0.42], [0.001, 0.42]], 32), pad: K.lathe([[0.001, 0], [0.94, 0], [0.94, 0.06]], 28), pearl: K.lathe([[0.62, 0.05], [0.5, 0.2], [0.001, 0.26]], 22),
@@ -85,7 +91,7 @@ S88TableLook('saxophone', {
       if (gone < 1) { bell(); P.part('brace', 'metal', BRASS); } if (gone < 2) body(); if (gone < 3) neck();
       P.part('beak', 'rubber', [0.03, 0.03, 0.034]); P.part('reed', 'wood', [0.80, 0.63, 0.33], { y: -0.06 * (told ? t.eased(1) : 1) }); P.part('tie', 'metal', BRASS);
       { const s = JOINT[Math.min(2, gone)], [x, y] = way(s), z = wide(s) + 0.2; P.in({ x, y, z, roll: PI / 2 }, () => P.part('nut', 'rubber', 'blue')); }
-      if (level > 0.2 && gone < 1) for (let i = 0; i < 12; ++i) { const y = way(BOW + (i + 0.5) * (BELL - BOW) / 12)[1] - FLOOR - 2.6; if (y < level - 2.6) P.part('fill' + i, 'blur', [0.05, 0.42, 0.46], { glow: 0.25 }); }
+      if (level > 0.2 && gone < 1) P.part('fill' + Math.min(8, Math.floor(level)), 'enamel', [0.10, 0.40, 0.38], { glow: 0.12 });
       // ---- what was done to it
       if (harm.dent > 4 && harm.at < CUT[gone]) { const [x, y, z] = skin(harm.at, 0.7, -0.35); P.part('bash', 'enamel', [0.30, 0.20, 0.08], { x, y, z, size: [0.5 + harm.dent / 60, 0.7 + harm.dent / 50, 0.5] }); }
       for (const [what, much, where] of t.lies) {

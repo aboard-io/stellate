@@ -23,7 +23,7 @@ thing cello v1
   solid box 0 -1 11.6 46 17.4 33.4
   solid box 0 -1 45 30.6 17.4 11
   solid box 0 -1 56 36.4 17.4 31.6
-  solid box 0 10.5 14.5 10.4 8.5 69
+  solid box 0 11.2 14.5 10.4 9.9 69
   solid box 0 4 83 7 14 30
   solid box 0 1 109 5 8 16.6
   solid box 0 3 111.4 19 2.6 8.4
@@ -68,4 +68,4 @@ thing cello v1
   when blown "Nothing. It is too heavy."
   when wet "Nothing to hear. It will want a new varnish."
   when tied "What comes in moves the string beside the bow."
-  when alone "Silent. The bow hangs over the strings."
+  when alone "It answers what sounds near it. The strings that nothing touches ring at their own notes."

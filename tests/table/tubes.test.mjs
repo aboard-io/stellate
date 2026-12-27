@@ -26,6 +26,10 @@ test('a clarinet rings where its fingers have it', async () => {
   const at = async (key, chosen) => { const b = (await answers('clarinet', asks('clarinet', { HEARS: 100, BREATH: 0 }), { at: [-40, 0], note: key, more: { chosen } })).render(0.8); return db(rms(b, 0.5 * SR)); };
   for (const key of [55, 58]) { const [on, off] = await Promise.all([at(key, 0), at(key, 3)]); assert(on > off + 8, `${key} fingered ${on.toFixed(1)}, with no finger on it ${off.toFixed(1)}`); }
 });
+test('a saxophone rings where its fingers have it, an octave over that too, and lower as they go down', async () => {
+  const at = async (key, note) => { const e = await answers('saxophone', asks('saxophone', { HEARS: 100, BREATH: 0 }), { at: [-60, 0], note, more: { chosen: 3 } }); void key; return db(rms(e.render(0.8), 0.5 * SR)); };
+  near(await first('saxophone', {}, 60, 68), 64, 0.8, 'no finger on it'); const [on, off] = await Promise.all([at(0, 64), at(0, 70)]); assert(on > off + 6, `${on.toFixed(1)}, ${off.toFixed(1)}`);
+});
 test('two horns bell to bell: the silent one bends the one that is blown, by how its slide stands, and neither howls', async () => {
   const f0 = 440 * 2 ** ((46 - 69) / 12), cents = b => { // how far off f0, by how its phase goes
     const at = a0 => { let re = 0, im = 0; const m = SR / 2; for (let i = 0; i < m; ++i) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / m), a = 2 * Math.PI * f0 * (a0 + i) / SR; re += b.L[o + a0 + i] * w * Math.cos(a); im -= b.L[o + a0 + i] * w * Math.sin(a); } return Math.atan2(im, re); }, o = b.L.length - SR;

@@ -49,7 +49,7 @@ private:
     struct Body {
         float level = 0, rain = 0;        // the water in the bow, cm deep; what was poured in of that
         float in = 0;                     // how far it has been pushed down on the body's side
-        float vent = 0, air = 0;
+        float vent = 0, air = 0, full = 0; // a bubble that is going through; what will be the next; how much of the way the water takes
         float out = 15;                   // where the open hole is (place)
         uint32_t does = 0;
         float finger[DOES] = {};
@@ -87,11 +87,12 @@ private:
             b.air += 0.5f * b.he.air * (1 - over / can) * w.dt;
             if (b.air > 0.014f + 0.03f * w.dice(b.bubbles * 3u + 1u)) { b.air = 0; ++b.bubbles; b.vent = 1; b.bubble = 0.5f + 1.5f * w.dice(b.bubbles * 5u + 2u); }
         } else b.air = 0;
-        const float rest = 0.10f + 0.25f * std::clamp(over / std::max(1.f, can), 0.f, 1.f), wall = blows && !deeds.stuck ? rest + (1 - rest) * std::clamp((over - b.in) / 2, 0.f, 1.f) : 1;
-        deeds.deep = under ? 1000.f : 0.f; // (the model has holes of its own, a little elsewhere: it is told whether this one is under)
-        deeds.shorter = under ? std::clamp(hole(b.out) - (LONG - deep) - b.in, 0.f, 30.f) : 0;
-        deeds.shut = under ? std::min(1.f, wall + 0.3f * b.vent) : 0;
+        // (a wall at the end of a cone leaves the reed nothing to hold on to but a whistle. Water that is blown through is a narrow way past it, never still:
+        // each bubble opens it for a moment)
+        fill(w, under ? std::clamp(over / 6, 0.f, 1.f) : 0);
+        deeds.deep = 0; deeds.shorter = 0; deeds.shut = 0;
     }
+    void fill(World& w, float full) { b.full += (full - b.full) * std::min(1.f, 25 * w.dt); World::settle(b.full); }
     void fingers(World& w) {
         const uint32_t down = b.he.held || b.he.since < 0.35f ? b.does = b.he.count || b.he.held ? fingering(b.he.note) : 0 : 0;
         // leather on a wide hole: how heavy each pad is, grams, as it lands. (OCT, the fingers, the little fingers, the palms)
@@ -101,7 +102,7 @@ private:
             b.finger[i] = to > 0 ? std::min(1.f, was + quick * w.dt) : std::max(0.f, was - 26 * w.dt);
             // those that open a hole (G sharp, E flat, the palms) shut it when they are let go
             const bool opens = (GIS | EB | CIS | SIDE | PD | PEB | PF | SE | FIS | OCT) >> i & 1, lands = opens ? was > 0 && b.finger[i] <= 0 : was < 1 && b.finger[i] >= 1;
-            if (lands && !w.silent) shell.hit(0.010f * PAD[i] * (0.6f + 0.8f * World::some(b.he.who * 17u + uint32_t(i))), 0.25f + 0.03f * float(i), 0.9f, 0, b.he.who + uint32_t(i));
+            if (lands && !w.silent) shell.hit(0.0022f * PAD[i] * (0.6f + 0.8f * World::some(b.he.who * 17u + uint32_t(i))), 0.25f + 0.03f * float(i), 0.9f, 0, b.he.who + uint32_t(i));
         }
         b.out += ((down || b.he.held ? place(b.he.note) : 15.f) - b.out) * std::min(1.f, 60 * w.dt);
     }
@@ -124,6 +125,7 @@ private:
             else if (q.what == DENT) s = Deeds::squeeze(q.at, 3, 1 - q.key * 0.0097f, 0.0004f * q.key);
             else s = Deeds::squeeze(q.at, q.key, 0.4f, std::min(0.45f, 0.06f + 0.02f * q.key));
         }
+        if (b.full > 0.01f && deeds.spots < Deeds::MOST) deeds.spot[deeds.spots++] = Deeds::squeeze(0.5f * (BOW + BELL) / LONG, 9, 1 - b.full * (0.90f - 0.55f * b.vent), b.full * (0.30f - 0.18f * b.vent));
         for (int i = 0; i < 2; ++i) if (b.dent[i] > 0 && deeds.spots < Deeds::MOST) deeds.spot[deeds.spots++] = Deeds::squeeze(b.where[i], 3, 1 - b.dent[i] * 0.0097f, 0.0004f * b.dent[i]);
     }
 
@@ -190,7 +192,7 @@ public:
             const int at = std::min(STEP - 1, w.into + i);
             const float knock = shell.tick(at), sung = 0.5f * (in.l[0][i] + in.r[0][i]);
             shake[at] = 0.6f * shell.jolt; clock = at;
-            const float tube = horn.answers(b.he, at, 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)], sung, parts == WHOLE ? deeds.shut : 0.f), y = horn.tick(sung * 2);
+            const float tube = horn.answers(b.he, at, 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)], sung, b.full), y = horn.tick(sung * 2);
             tone += (std::fabs(y) - tone) * 0.0008f;
             const float z = 0.75f * y + tube + 0.5f * knock + fizz.tick();
             loud = std::max(loud * 0.9997f, std::fabs(z));
