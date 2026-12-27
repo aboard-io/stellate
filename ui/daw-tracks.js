@@ -769,12 +769,22 @@ function frame() {
 }
 /** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
 const gone = new WeakMap();
+/** what shows each setting that a line moves. The whole page is gone over for it four times a second, and
+ *  when one of them is made anew, and not each frame @type {Map<string, any[]>} */
+const showing = new Map(), AGAIN = 250;
+let sought = -AGAIN;
 function follow() {
-  for (const [at, value] of g.X.played()) for (const e of document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)) {
-    if (!e.sees || gone.get(e) === value) continue;
-    gone.set(e, value);
-    ++carried;
-    e.sees(isLevel(at) ? toUp(value) : value);
+  const now = performance.now();
+  if (now - sought >= AGAIN) { showing.clear(); sought = now; }
+  for (const [at, value] of g.X.played()) {
+    let all = showing.get(at);
+    if (!all || !all.every(e => e.isConnected)) showing.set(at, all = [...document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)]);
+    for (const e of all) {
+      if (!e.sees || gone.get(e) === value) continue;
+      gone.set(e, value);
+      ++carried;
+      e.sees(isLevel(at) ? toUp(value) : value);
+    }
   }
 }
 Object.assign(g, { record, recording });

@@ -41,11 +41,15 @@ function stir() {
   next(now);
 }
 function each(look) { looks.add(look); stir(); return () => looks.delete(look); }
+/** ms: a box that is not on the page by then never will be. (A page made again between two frames has boxes that no frame saw, and each
+ *  would hold all that it was in for ever: tests/browser/moves.mjs) */
+const SOON = 10000;
 function on(box, look, gone) {
+  const made = performance.now();
   let seen = false;
   const off = each(now => {
     if (box.isConnected) { seen = true; return look(now); }
-    if (seen) { off(); gone?.(); }
+    if (seen || performance.now() - made > SOON) { off(); gone?.(); }
     return false;
   });
   return off;
