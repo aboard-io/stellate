@@ -120,7 +120,7 @@ function bind(el, faces, hand) {
 const built = new Map();
 const build = (whole, o) => {
   if (whole.machine && !built.has(whole.id)) built.set(whole.id, (async () => { // (its own kit, and a bar with nothing in it yet)
-    const kit = JSON.parse(await o.read('presets/kits.json')).find(k => k.name === whole.kit), g = root.S88RackTracks.bare(whole.id), tr = { mode: 3, kit: kit.kit, cur: 0, shuffle: 0, patterns: [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [], subs: [] }] };
+    const kit = (root.S88Drawers ? await root.S88Drawers.ready('kits') : JSON.parse(await o.read('presets/kits.json'))).find(k => k.name === whole.kit), g = root.S88RackTracks.bare(whole.id), tr = { mode: 3, kit: kit.kit, cur: 0, shuffle: 0, patterns: [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [], subs: [] }] };
     return { graph: g, face: of(g, R().rackOf(g), -1, tr)[0], about: kit.about }; })());
   if (!built.has(whole.id)) built.set(whole.id, (async () => { const b = await R().run(await o.read('spl/racks/' + whole.rack + '.spl'), { lib: o.lib }); if (!b.ok || !b.built.length) throw new Error(b.error || whole.title); const g = b.built[0].graph; return { graph: g, face: of(g, R().rackOf(g))[0], about: b.built[0].about || '' }; })());
   return built.get(whole.id);
