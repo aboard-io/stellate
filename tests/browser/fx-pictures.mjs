@@ -33,8 +33,8 @@ try {
     await p.mouse.up(); await settle(); assert.equal(await state(id), now); await run('edit.undo', {}); await settle(); assert.equal(await state(id), was, why + ': one step of undo'); };
   await strip(keys); await run('insert.add', { t: keys, type: 'FILTER' }); await tab('effects', keys);
   const F = `tracks.${keys}.inserts.0`; await dragged(F, await drawn(F, 'a track\'s'), 'a track\'s');
-  { // the other way: a knob turned moves the handle while it is held
-    const u = await drawn(F), [x0] = await middle(u), k = p.locator(`[data-k="${F}.p.0"]`).first(), [x, y] = await middle(k); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y - 60, { steps: 5 }); await p.waitForTimeout(200); const [x1] = await middle(u); await p.mouse.up(); await settle(); assert(x1 > x0 + 4, 'the handle goes where the knob takes it: ' + [x0, x1]); await run('edit.undo', {}); await settle(); }
+  { // the other way: a knob turned (it lies along its row, and goes across) moves the handle while it is held
+    const u = await drawn(F), across = () => u.evaluate(e => { const r = e.getBoundingClientRect(); return r.x + r.width / 2 - e.closest('.fxp').getBoundingClientRect().x; }), x0 = await across(), k = p.locator(`[data-k="${F}.p.0"]`).first(), [x, y] = await middle(k); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 40, y, { steps: 5 }); await p.waitForTimeout(200); const x1 = await across(); await p.mouse.up(); await settle(); assert(x1 > x0 + 4, 'the handle goes where the knob takes it: ' + [x0, x1]); await run('edit.undo', {}); await settle(); }
   { // by keys: along by a twentieth, and Home puts both back
     const u = await drawn(F), was = await state(F); await u.focus(); await p.keyboard.press('ArrowLeft'); await settle(); assert.notEqual(await state(F), was); await p.locator(`[data-k="pic.${F}"]`).first().focus(); await p.keyboard.press('Home'); await settle(); assert.equal(await state(F), was, 'Home'); }
   // every effect there is, measured by the page's own engine

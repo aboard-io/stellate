@@ -161,6 +161,8 @@ try {
       const was = id.startsWith('studio:') && await song();
       await use(id, i, before);
       await leave();
+      // (what waits until something in it is used listens from its first use on, once: the four returns after it add nothing)
+      if (!i) before = { ...before, listeners: (await count()).listeners };
       await check(id, before);
       if (was) assert.equal(await song(), was, 'lesson changed the song or undo');
       if (id === 'room:decks') assert(await page.evaluate(() => [0, 1].every(k => {
