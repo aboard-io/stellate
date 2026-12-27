@@ -111,3 +111,12 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 - `ashby` (?) M. Ashby, Materials Selection in Mechanical Design: the tables at its end
 - `estimated` (?) No measurement was found: estimated here, between its neighbours
 <!-- end of the table -->
+
+## What is guessed, and what it costs
+
+A `?` in the table is a number that was not read at its source, or is of a like material. By judgement alone: the arm behind a stick (300 g),
+the wall of a wooden bell (4 mm). What falls on the floor is the only contact that comes from the table by itself; the blows on the instruments
+(`Rung::softOf`), what lies on the piano's strings, and the mutes are still as they were tuned by ear.
+
+A frame with the piano near, drawn without a graphics card, before and after: 2.7 and 2.6 s at 1440, 1.9 and 2.0 s at 390 (the quickest of
+several runs, which differ by 15%). It has not been measured on a telephone. The skin of a casting is the dearest: two looks at the noise, not six.
