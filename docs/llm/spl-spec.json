@@ -10699,7 +10699,7 @@
       "value"
     ]
   },
-  "iconsCount": 417,
+  "iconsCount": 413,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10720,7 +10720,6 @@
   "effectIcons": [
     "fx:ADVANCE NOTICE",
     "fx:AMP",
-    "fx:AQUARIUM",
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",
@@ -10754,7 +10753,6 @@
     "fx:LO-FI",
     "fx:MAIL ECHO",
     "fx:MORTAR",
-    "fx:MOTH",
     "fx:MULTIBAND",
     "fx:MULTIMODE",
     "fx:NOISE GATE",
@@ -10764,7 +10762,6 @@
     "fx:PING-PONG II",
     "fx:PITCH FIX",
     "fx:PLATE",
-    "fx:POST OFFICE",
     "fx:PUMP",
     "fx:RESONATOR",
     "fx:REVERSE",
