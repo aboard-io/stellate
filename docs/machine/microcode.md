@@ -447,7 +447,7 @@ Tested by `tests/cabinet-racks.test.mjs`.
 
 `use "cabinet-systems"` gives a word for each cabinet, such as `cabinet15(r)`. It builds every panel in the order the cabinet had, and returns the modules by short names. The cabinet comes unpatched, except for the cables that ran behind the panels. Make one to a rack.
 
-[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played. The [Cabinet studio](../../ui/spl/studios/cabinet.spl) is a lesson: it pulls the cables out and has you put them back one at a time while the note goes round.
+[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played.
 
 ### 49.9 The rack view
 

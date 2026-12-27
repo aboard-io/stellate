@@ -106,7 +106,7 @@ const DEFAULT_FORM = [
 ];
 
 const DEFAULT_RACKS_STYLES = {
-  'west-200': 'west', 'west-coast': 'west', 'cabinet': 'west',
+  'west-200': 'west', 'west-coast': 'west',
   'east-coast': 'east', 'acid-line': 'acid',
 };
 
