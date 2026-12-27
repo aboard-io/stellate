@@ -6,6 +6,13 @@
 namespace s88 {
 namespace tabletop {
 
+// the track sounds on the table itself, through the way in: its notes are what is played there, and are not struck here as well. (The page lays
+// something in the way in to say so: `spec`, ui/os/core/tabletop.js)
+inline bool sung(const World& w) {
+    for (int i = 0; i < w.things; ++i) if (w.put[i].kind && w.put[i].laid > 0 && std::strcmp(w.put[i].kind->id, "in") == 0) return true;
+    return false;
+}
+
 struct Rung {
     static constexpr int MODES = 12;
     struct Shape { float hz, secs, loud, turns; }; // (turns: how often it changes sides from one end of the body to the other)

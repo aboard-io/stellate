@@ -19,6 +19,7 @@ const laid = lift => { const b = REST[0] * AWAY[0] + REST[2] * AWAY[1], l = -b +
 // where a finger strikes the skin: close enough together that the one under it is as far from the middle as the finger is
 const SPOTS = [[0, 1], [0.3, 6], [0.62, 12], [0.95, 18]].flatMap(([r, n]) => Array.from({ length: n }, (_, i) => [r, 2 * PI * (i + r) / n]));
 // where a thing lies: on a way of its own from the middle to the rim, so that two do not lie on one another
+/** the throw-off: up, and it holds the wires; over, and they hang */ const leans = held => 0.12 + 1.6 * (1 - held), thrownAt = t => (t.at('LEVER') > 50 ? 1 : 0);
 const lie = (i, f) => { const a = PI + i * TURN * 0.55, r = f / 100 * (WIDE - 2.2); return [Math.cos(a) * r, HIGH + 0.05, -Math.sin(a) * r]; };
 S88TableLook('snare', {
   ends: { out: [[10, 4, 6]] }, front: true,
@@ -41,7 +42,7 @@ S88TableLook('snare', {
       strap: K.join([K.box(3.2, 0.07, 5.4, 0.02), K.at(0, 0, 2.6)], [K.box(3.2, 3.4, 0.07, 0.02), K.at(0, 1.7, 5.3)]),
       strainer: K.join([K.box(2.8, 5.2, 1, 0.3)], [K.box(3.6, 1, 0.8, 0.2), K.at(0, -1.9, 0.5)], [K.lathe([[0.001, 0.4], [0.3, 0.4], [0.3, 1.3], [0.001, 1.3]], 14), K.mul(K.at(0, 1.2, 0), K.roll(PI / 2))]),
       butt: K.join([K.box(3.4, 3, 1, 0.3)], [K.box(3.6, 1, 0.8, 0.2), K.at(0, -0.8, 0.5)], ...[-1, 1].map(e => [K.lathe([[0.32, 0], [0.32, 0.5], [0.001, 0.55]], 10), K.mul(K.at(e * 1.1, -0.8, 0.8), K.roll(PI / 2))])),
-      lever: K.join([K.box(1.2, 5, 0.6, 0.25), K.at(0, 2.2, 0)], [K.lathe([[0.001, -0.4], [0.75, -0.4], [0.75, 0.4], [0.001, 0.4]], 18), K.roll(PI / 2)]), key: K.join([K.box(0.9, 1.6, 0.9, 0.2), K.at(0, 0.8, 0)]), wing: K.join([K.box(3.4, 1, 0.7, 0.3), K.at(0, 2, 0)]),
+      screw: K.lathe([[0.001, -1.5], [0.8, -1.5], [0.95, -1.3], [0.95, -0.4], [0.8, -0.2], [0.3, -0.2], [0.3, 0.4], [0.001, 0.4]], 8), lever: K.join([K.box(1.2, 5, 0.6, 0.25), K.at(0, 2.2, 0)], [K.lathe([[0.001, -0.4], [0.75, -0.4], [0.75, 0.4], [0.001, 0.4]], 18), K.roll(PI / 2)]), key: K.join([K.box(0.9, 1.6, 0.9, 0.2), K.at(0, 0.8, 0)]), wing: K.join([K.box(3.4, 1, 0.7, 0.3), K.at(0, 2, 0)]),
       post: K.join([K.lathe([[0.8, 1.4], [0.8, 86]], 14)], [K.lathe([[7, 0], [7, 0.8], [2, 1.5], [0.001, 1.5]], 36)], [K.box(2.6, 2.6, 2.6, 0.5), K.at(0, 82, 0)]), stick: K.lathe(STICK.map(([a, r]) => [r, a]), 18), wool: ball(1.5), knob: ball(1.5),
       coin: K.lathe([[0.001, 0], [1.15, 0], [1.2, 0.06], [1.2, 0.2], [1.1, 0.26], [0.95, 0.2], [0.001, 0.2]], 30), cloth: K.sheet((u, v) => [(u - 0.5) * 11, 0.35 + 0.22 * Math.sin(u * 9 + v * 4) + 0.18 * Math.cos(v * 11), (v - 0.5) * 8], 24, 18, 0.12),
       tab: K.box(1.7, 0.16, 1.1, 0.07), dab: K.lathe([[0.55, 0], [0.55, 0.03], [0.001, 0.04]], 20), ear: K.tube(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [2.05 + 1.5 * Math.cos(a), 2.6 + 1.6 * Math.sin(a), 0]; }), 0.3, 8), pool: K.lathe([[17.4, 0], [17.2, 0.12], [0.001, 0.14]], 64), slit: K.sheet((u, v) => [(u - 0.5), 0, (v - 0.5) * 0.11 * Math.sin(PI * u)], 30, 2, 0.001), lip: K.tube(Array.from({ length: 21 }, (_, i) => [i / 20 - 0.5, 0.1, 0]), 0.02, 6), clip: K.box(1, 1, 1, 0.2), jug: K.lathe([[0.001, 0], [2, 0], [2.3, 4.5], [2.6, 5], [2.3, 5], [1.8, 0.6], [0.001, 0.6]], 28), arm: K.lathe([[0.45, 0], [0.45, 1]], 10),
@@ -52,10 +53,10 @@ S88TableLook('snare', {
     k.since ||= [9, 9]; k.place ||= [t.v('PLACE') / 100, t.v('PLACE') / 100]; k.high ||= [0.5, 0.5];
     for (const i of [0, 1]) if (told && k.hits && hits[i] !== k.hits[i]) { k.since[i] = 0; k.place[i] = fell; k.high[i] = how; k.over = i ? k.over : t.told[3] > 0.5; } else k.since[i] = Math.min(9, k.since[i] + t.dt);
     k.hits = hits;
-    const much = told ? Math.min(1, t.told[1]) : 0, off = t.at('WIRES') <= 0.5, soft = 1 - t.v('STICK') / 100, slack = off ? 0.8 : 0.12;
+    const much = told ? Math.min(1, t.told[1]) : 0, held = told ? t.told[4] : thrownAt(t), soft = 1 - t.v('STICK') / 100, slack = 0.12 + 2 * (1 - held) + (told ? 0.12 * t.told[6] * (k.flip = -(k.flip || 1)) * held : 0);
     P.part('stand', 'metal', CHROME); P.part('tips', 'rubber', 'black'); P.part('shell', 'lacquer', SHELL); P.part('hoops', 'metal', CHROME); P.part('lugs', 'metal', CHROME); P.part('rods', 'metal', CHROME);
     // (as far out as it is loud: down where the stick drove it, the lower one after it)
-    const out = told ? Math.min(1, t.loud * 1.2) * much : 0; P.part('skin', 'skin', SKIN, { y: HIGH, how: [-0.55 * out, WIDE, 1] }); P.part('under', 'skin', SKIN, { y: LOW, how: [-0.35 * out, WIDE, 1] }); P.part('ears', 'metal', CHROME);
+    const out = told ? Math.min(1, Math.max(Math.min(1, t.loud * 1.2) * much, 0.7 * t.told[5])) : 0; P.part('skin', 'skin', SKIN, { y: HIGH, how: [-0.55 * out, WIDE, 1] }); P.part('under', 'skin', SKIN, { y: LOW, how: [-0.35 * out, WIDE, 1] }); P.part('ears', 'metal', CHROME);
     const more = i => (told && t.more ? t.more(i) : 0), lug = i => (told && t.more ? (more(i) - 128) / 10 : 0);
     for (let i = 0; i < LUGS; ++i) { const b = PI / LUGS * (2 * i + 1); P.part('bolt', 'steel', CHROME, { x: Math.cos(b) * 18.9, y: HIGH - 0.05 - 0.03 * lug(i), z: Math.sin(b) * 18.9, turn: -lug(i) * 1.96 }); }
     for (let i = 0; i < Math.min(4, more(LUGS)); ++i) { // (what a blade cut)
@@ -65,7 +66,7 @@ S88TableLook('snare', {
     P.in({ y: LOW - slack, turn: LINE - PI / 2 }, () => {
       P.part('wires', 'metal', CHROME);
       for (const e of [0, 1]) P.in({ turn: e * PI }, () => P.part('strap', 'felt', 'black', { z: SPAN + 1, y: -0.02 }));
-      P.in({ y: slack + 4.6 }, () => { P.part('strainer', 'metal', CHROME, { z: 18.7 }); P.in({ turn: PI }, () => P.part('butt', 'metal', CHROME, { z: 18.7, y: -1 })); P.part('lever', 'rubber', 'blue', { y: 1.2, z: 19.9, roll: off ? 2.2 : 0.12 }); }); // (the wires, thrown off)
+      P.in({ y: slack + 4.6 }, () => { P.part('strainer', 'metal', CHROME, { z: 18.7 }); P.in({ turn: PI }, () => P.part('butt', 'metal', CHROME, { z: 18.7, y: -1 })); P.part('lever', 'rubber', 'blue', { y: 1.2, z: 19.9, roll: leans(held) }); P.part('screw', 'rubber', 'blue', { y: -3, z: 18.9, turn: t.v('WIRES') * 0.12 }); }); // (what throws them off, and what draws them tight)
     });
     const a = PI / LUGS * 3; for (const [part, what, colour] of [['key', 'metal', CHROME], ['wing', 'rubber', 'blue']]) P.part(part, what, colour, { x: Math.cos(a) * 18.9, y: HIGH + 0.6 + 1.6 * t.v('LUG') / 100, z: Math.sin(a) * 18.9, turn: -t.v('LUG') * 0.12 }); // (the lug that can be let go)
     for (const i of [0, 1]) {
@@ -88,10 +89,10 @@ S88TableLook('snare', {
   LINE, touching, lands, hold, laid, STICK,
   /** near enough to play it: the skin, whole */
   close: (what, at, wide = 44) => ({ pts: [[-wide / 2, HIGH + 3, 0], [wide / 2, HIGH + 3, 0], [0, LOW, 19], [0, HIGH, -18]], pitch: 0.62, turn: -PI / 2 }),
-  /** what a hand can take hold of: a stick's end, the wires' lever, a lug, the skin itself, and what lies on it */
+  /** what a hand can take hold of: a stick's end, the wires' lever and their screw, a lug, the skin itself, and what lies on it */
   grips(t) {
-    const a = PI / LUGS * 3, l = 19.9;
-    const list = [{ dial: 'PLACE', at: hold(1, t.v('PLACE') / 100), by: [16, 0, 0] }, { dial: 'WIRES', at: [Math.cos(LINE) * l, LOW + 8, Math.sin(LINE) * l], by: [0, 14, 0] }, { dial: 'LUG', at: [Math.cos(a) * 18.9, HIGH + 2.4, Math.sin(a) * 18.9], by: [0, 14, 0], r: 26 }, ...SPOTS.map(([r, a]) => ({ part: 0, along: r, at: [Math.cos(a) * r * WIDE, HIGH, Math.sin(a) * r * WIDE], r: 28 }))];
+    const a = PI / LUGS * 3, tilt = leans(thrownAt(t)), o = 19.9 + 4 * Math.sin(tilt);
+    const list = [{ dial: 'PLACE', at: hold(1, t.v('PLACE') / 100), by: [16, 0, 0] }, { dial: 'LEVER', tap: true, at: [Math.cos(LINE) * o, LOW + 5.8 + 4 * Math.cos(tilt), Math.sin(LINE) * o] }, { dial: 'WIRES', at: [Math.cos(LINE) * 18.9, LOW + 0.8, Math.sin(LINE) * 18.9], by: [0, 14, 0] }, { dial: 'LUG', at: [Math.cos(a) * 18.9, HIGH + 2.4, Math.sin(a) * 18.9], by: [0, 14, 0], r: 26 }, ...SPOTS.map(([r, a]) => ({ part: 0, along: r, at: [Math.cos(a) * r * WIDE, HIGH, Math.sin(a) * r * WIDE], r: 28 }))];
     t.lies.forEach((q, i) => list.push({ lies: i, at: lie(i, q[2]), way: f => lie(i, f) })); return list;
   },
 });
