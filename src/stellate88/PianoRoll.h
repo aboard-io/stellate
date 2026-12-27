@@ -25,9 +25,10 @@ struct Paper {
     int16_t last[PIPES], before[MOST_HOLES];         // the last that began over each pipe, -1 none; the one before each over the same pipe
     float ends[MOST_HOLES];                          // where each ends, with those that began while it was still open
 
-    // another roll: each hole is looked at once
-    void take(const Roll& r) {
-        if (holes == r.holes && many == std::min(r.many, MOST_HOLES) && cut == r.cut) return;
+    // another roll: each hole is looked at once. at: where the paper was before this step, so that what begins in it is still new.
+    // The same roll in another copy of the song costs nothing
+    void take(const Roll& r, double at) {
+        if (many == std::min(r.many, MOST_HOLES) && cut == r.cut) { holes = r.holes; return; }
         holes = r.holes; many = std::min(r.many, MOST_HOLES); cut = r.cut; past = 0;
         std::fill_n(last, PIPES, int16_t(-1));
         for (int i = 0; i < many; ++i) {
@@ -39,6 +40,7 @@ struct Paper {
             before[i] = int16_t(was); last[q.key] = int16_t(i);
         }
         std::fill_n(last, PIPES, int16_t(-1));
+        to(at - 2e-6);
     }
     // on, or back, to a place: only what lies between is touched. Returns the first hole that is new
     int to(double at) {
@@ -90,6 +92,7 @@ struct RollOfPaper {
             off += (go - 1) * d;
             if (rests && std::fabs(off) < 1e-9) off = 0;
             rate = float(go);
+            const double was = at;
             at = place(w, w.pos16 + d + off);
             pumps = w.running || go != 0;
             const bool gone = r.parts >= 0 && at >= double(r.parts);
@@ -97,7 +100,7 @@ struct RollOfPaper {
             if (loose) { turned += float(std::fabs(go) * d); if (turned >= 1.7f) { turned = 0; g(0.35f); } }
             else if (!rests) { turned += float(std::fabs(go) * d); if (turned >= 0.5f) { turned = 0; g(0.07f); } }
             if (pumps && !loose) {
-                paper.take(r);
+                paper.take(r, was);
                 const int fresh = paper.to(at);
                 for (int k = 0; k < Paper::PIPES; ++k) {
                     if (!paper.open(k, at)) continue;

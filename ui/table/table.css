@@ -28,7 +28,7 @@
 .tb .tb-tray button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: rgba(24, 21, 20, .72); color: #6c9df0; touch-action: none; cursor: grab; }
 .tb .tb-tray .bin { color: #e9e2d8; cursor: pointer; } .tb .tb-tray button:hover { background: rgba(60, 50, 42, .9); } .tb .tb-tray button:focus-visible { outline: 2px solid #ffb35c; outline-offset: 2px; }
 .tb .tb-tray.takes { outline: 2px dashed #6c9df0; outline-offset: 3px; border-radius: 8px; } .tb-tray svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.tb-stage:has(.tb-tray:not([hidden])) .tb-say { bottom: 66px; }
+.tb-stage:has(.tb-tray:not([hidden])) .tb-say { bottom: 66px; } .tb-stage:has(.tb-tray:not([hidden])) .tb-pin { bottom: 68px; }
 .tb-ask { box-sizing: border-box; max-height: 100%; background: linear-gradient(transparent, rgba(12, 14, 18, .72) 40%); text-align: center; }
 .tb-ask p { font-weight: 600; } .tb-ask .tb-on { opacity: .8; font-size: 13px; }
 .tb-ask > * { flex: none; } .tb-ask .tb-start { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; padding: 4px; } /* (more of them than the picture is high: they scroll in it) */
