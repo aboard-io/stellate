@@ -1255,6 +1255,7 @@ window.S88App.splFiles = {
     "amp-tremolo",
     "autopan",
     "band-shuffle",
+    "camshaft",
     "chaos-vocoder",
     "chopper",
     "compressor",
@@ -3184,6 +3185,7 @@ window.S88App.splPaths = {
   "effects/zdf-ladder": "effects/filter/zdf-ladder",
   "effects/amp-tremolo": "effects/modulation/amp-tremolo",
   "effects/autopan": "effects/modulation/autopan",
+  "effects/camshaft": "effects/modulation/camshaft",
   "effects/chopper": "effects/modulation/chopper",
   "effects/ensemble": "effects/modulation/ensemble",
   "effects/flanger": "effects/modulation/flanger",
@@ -3951,6 +3953,12 @@ window.S88App.splMetadata = {
     "insert": "AUTOPAN",
     "icon": "fx:AUTOPAN",
     "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  },
+  "effects/camshaft": {
+    "title": "Camshaft",
+    "insert": "CAMSHAFT",
+    "icon": "fx:CAMSHAFT",
+    "about": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it."
   },
   "effects/chopper": {
     "title": "Chopper",

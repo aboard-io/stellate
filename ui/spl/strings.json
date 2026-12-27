@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10111,
+ "count": 10117,
  "strings": [
   {
    "id": "001698d357",
@@ -24700,6 +24700,13 @@
    ]
   },
   {
+   "id": "568782aa3c",
+   "text": "Level, filter, crush, pitch, pan and two throws, played step by step in time with the song.",
+   "at": [
+    "effects/camshaft:7 about"
+   ]
+  },
+  {
    "id": "568bbcd6ca",
    "text": "CZ-101",
    "at": [
@@ -31733,6 +31740,14 @@
    "at": [
     "studios/words-lining:16 writing(ask)"
    ]
+  },
+  {
+   "id": "6dc41104f2",
+   "text": "Camshaft",
+   "at": [
+    "effects/camshaft:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6dc7910157",
@@ -57652,6 +57667,13 @@
    "max": 180
   },
   {
+   "id": "c635b6e9be",
+   "text": "The last bar, cut in time with the song and played again: repeats, or slices in a new order.",
+   "at": [
+    "effects/sawmill:7 about"
+   ]
+  },
+  {
    "id": "c6375bc405",
    "text": "System 55",
    "at": [
@@ -65854,6 +65876,14 @@
    ]
   },
   {
+   "id": "e1c3fdad21",
+   "text": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it.",
+   "at": [
+    "effects/camshaft:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e1caad8c25",
    "text": "Turn MOUTH up past the middle.",
    "at": [
@@ -67886,6 +67916,14 @@
    "at": [
     "tutorials/drop:77 map:why"
    ]
+  },
+  {
+   "id": "e890e0b358",
+   "text": "Sawmill",
+   "at": [
+    "effects/sawmill:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e8964746be",
@@ -73299,6 +73337,14 @@
    "at": [
     "studios/west-200:77 because(why)"
    ]
+  },
+  {
+   "id": "fac7b79f8f",
+   "text": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
+   "at": [
+    "effects/sawmill:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fac7dbf30b",

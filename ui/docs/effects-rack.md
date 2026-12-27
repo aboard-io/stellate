@@ -89,7 +89,7 @@ Table: The menu of effects
 | **Space** | Reverbs, such as **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
 | **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
-| **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper** and **Sawmill**. |
+| **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper**, **Sawmill** and **Camshaft**. |
 | **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
 | **Drive** | Distortions, such as **Drive**, **Furnace** and **Amp**. |

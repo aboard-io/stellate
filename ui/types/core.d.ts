@@ -1278,7 +1278,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace' | 'mortar' | 'sawmill';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace' | 'mortar' | 'sawmill' | 'camshaft';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }
@@ -1300,10 +1300,10 @@ interface EffectParam extends FaceControl { movable: boolean; id: string; k: num
 interface EffectSheet {
   name: string; about: string; family: string; main: number; out: number[]; groups: { label: string; knobs: number[] }[]; params: EffectParam[];
   picture: { kind: PictureKind; handles: PictureHandle[] } | null; beside: { kind: PictureKind; handles: PictureHandle[] } | null;
-  live: string[]; listen: number | null; input: { label: string; optional: boolean } | null; presets: { name: string; values: Record<number, number> }[];
+  live: string[]; listen: number | null; input: { label: string; optional: boolean } | null; presets: { name: string; values: Record<number, number>; rows?: string[] }[]; /** its lanes of steps, by name, and their text as it starts */ rows: { id: string; label: string; text: string }[];
   /** the engine's own name for it, where its sound is there and not in the file */ native: string;
 }
-interface EffectFace { /** the engine's own name for it, where its sound is there */ native?: string; family?: string; main?: number; listen?: number; live?: string[]; input?: { label: string; optional: boolean }; groups?: { label: string; knobs: number[] }[]; presets?: { name: string; values: Record<number, number> }[]; beside?: { kind: PictureKind; handles: PictureHandle[] }; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface EffectFace { /** the engine's own name for it, where its sound is there */ native?: string; family?: string; main?: number; listen?: number; live?: string[]; input?: { label: string; optional: boolean }; groups?: { label: string; knobs: number[] }[]; presets?: { name: string; values: Record<number, number>; rows?: string[] }[]; rows?: { id: string; label: string; text: string }[]; beside?: { kind: PictureKind; handles: PictureHandle[] }; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 /** an effect's signal path (ui/os/core/spl-path.js) */
 interface PathBox { id: number; line: number; name: string; op: string; kind: string; knobs: string[]; keeps: boolean; group: number }
 interface PathWire { from: number; to: number; back: boolean }

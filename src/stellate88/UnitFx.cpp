@@ -109,7 +109,7 @@ struct Fx final : Unit {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
         case INS_MORTAR: return false;
         case INS_FURNACE: return false; // (its noise follows the sound)
-        case INS_SAWMILL: return false;
+        case INS_SAWMILL: case INS_CAMSHAFT: return false;
         default: return slot.type > INS_POST;
         }
     }
@@ -134,7 +134,7 @@ int modeOf(int type, const Json& config) {
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
     InsertSlot s; s.type = type; s.mode = modeOf(type, config);
-    if (type == INS_FURNACE || type == INS_SAWMILL) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
+    if (type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }

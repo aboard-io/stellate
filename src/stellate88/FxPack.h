@@ -74,6 +74,8 @@ struct FxCtx {
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
+    const SongGrid* grid = nullptr;         // where the song is (Tempo.h), and
+    const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
     const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
     int struckFrom = 0;                     // where among those samples this call begins
     PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr

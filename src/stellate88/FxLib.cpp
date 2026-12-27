@@ -645,6 +645,7 @@ std::unique_ptr<Fx> make(int t) {
     case INS_FURNACE: return makeFurnace();
     case INS_MORTAR: return makeMortar();
     case INS_SAWMILL: return makeSawmill();
+    case INS_CAMSHAFT: return makeCamshaft();
     default: return nullptr;
     }
 }

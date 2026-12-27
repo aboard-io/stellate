@@ -292,9 +292,9 @@ void Reverse::process(const float* inL, const float* inR, float* outL, float* ou
 }
 
 // ====================================================================== the echoes
-void Echo::prepare(double rate) {
+void Echo::prepare(double rate, double secs) {
     sr = rate;
-    for (auto& d : dl) d.init(size_t(sr * 3.1));
+    for (auto& d : dl) d.init(size_t(sr * secs));
     reset();
 }
 
@@ -371,6 +371,8 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
     if (now < 0) now = target;
     const double glide = type == FX_TAPE ? 0.0002 : 0.0005;
     const double wowHz = type == FX_TAPE ? 0.55 : type == FX_PINGPONG ? 0.3 : 0.4;
+    const float xl = (-p[3] + 1) * float(PI) / 4, xr = (p[3] + 1) * float(PI) / 4; // PING-PONG: equal-power pans of the two taps
+    const float lc = s88m::cos(xl), rc = s88m::cos(xr), ls = s88m::sin(xl), rs_ = s88m::sin(xr);
     for (int i = 0; i < n; ++i) {
         now += (target - now) * glide; // a new time glides (a tape speeding up or slowing down) instead of clicking
         wowPh[0] += wowHz / sr; if (wowPh[0] >= 1) wowPh[0] -= 1;
@@ -391,10 +393,8 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
             const float l = tape(head(0), 0), r = tape(head(1), 1);
             dl[0].push(mono + r * fb);
             dl[1].push(l * fb);
-            const float s = p[3];
-            const float xl = (-s + 1) * float(PI) / 4, xr = (s + 1) * float(PI) / 4; // equal-power pans of the two taps
-            outL[i] = l * s88m::cos(xl) + r * s88m::cos(xr);
-            outR[i] = l * s88m::sin(xl) + r * s88m::sin(xr);
+            outL[i] = l * lc + r * rc;
+            outR[i] = l * ls + r * rs_;
         } else {
             const float yl = tape(head(0), 0), yr = tape(type == FX_TAPE ? dl[1].tap(d * 1.003) : head(1), 1);
             if (type == FX_TAPE) { // the record head saturates too

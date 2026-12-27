@@ -586,7 +586,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -610,6 +610,8 @@ M.furnaceCost = p => {
   for (let i = 0; i < n; ++i) { const s = 9 + 11 * +order[i]; if (p[s] >= 50) c += [120, 280, 120, 120, 120, 120, 120, 120, 120, 120, 170, 160, 180][at(s + 1, 13)] + [0, 45, 45, 45, 45, 45, 45, 105, 130, 130][at(s + 5, 10)] + (join === 2 ? 50 : 0); }
   return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 165 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
 };
+/** CAMSHAFT's price, by the lanes that are on and have a step (Camshaft.cpp, cost) @param {number[]} p @param {string[]} rows */
+M.camshaftCost = (p, rows) => [10, 80, 30, 95, 10, 115, 235].reduce((c, each, l) => (p[4 + 3 * l] >= 50 && M.readRow(rows[l], l).some(s => s.much) ? c + each : c), 45);
 /** SAWMILL's price, by what its pieces need (Sawmill.cpp, cost) @param {number[]} p */
 M.sawmillCost = p => {
   const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1))));
@@ -619,7 +621,7 @@ M.sawmillCost = p => {
   return up ? 400 : turned ? 220 : 24;
 };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && (x.type === 'FURNACE' || x.type === 'SAWMILL')) { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === x.type)), p = /** @type {any} */ (x).p || []; return M[x.type === 'FURNACE' ? 'furnaceCost' : 'sawmillCost'](T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x && x.type === 'CAMSHAFT') return M.camshaftCost(M.CAMSHAFT.map((v, k) => /** @type {any} */ (x).p?.[k] ?? v), M.rowsOf(x)); if (x && (x.type === 'FURNACE' || x.type === 'SAWMILL')) { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === x.type)), p = /** @type {any} */ (x).p || []; return M[x.type === 'FURNACE' ? 'furnaceCost' : 'sawmillCost'](T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the buses' first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
@@ -636,7 +638,7 @@ M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { FURNACE: 1.2, SAWMILL: 4.8, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { FURNACE: 1.2, SAWMILL: 4.8, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
@@ -923,6 +925,33 @@ M.INS_COST.BBD = 88;
     params: labels.map((label, k) => ({ id: label === 'PIECE' ? 'size' : label === 'FALLS' ? 'fall' : label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: starts[k] })),
   });
 }
+// CAMSHAFT (docs/CAMSHAFT.md, src/stellate88/Camshaft.h): its settings in their order, for good, and where each starts. What
+// they are called and mean is in ui/spl/effects/modulation/camshaft.spl. Its seven lanes of steps are the slot's `rows`, a text
+// each: a number or . for a rest, ?60 by chance, _ tied to the next step, / gliding to it. No `rows`: those it starts with
+{
+  const lanes = ['LEVEL', 'FILTER', 'CRUSH', 'PITCH', 'PAN', 'ECHO', 'ROOM'];
+  const labels = ['GRID', 'SWING', 'DICE', 'AGAIN'].concat(...lanes.map(l => [l, l + ' STEPS', l + ' AMOUNT']),
+    ['LONG', 'RISE', 'FALL', 'KIND', 'CUTOFF', 'EDGE', 'SLIDE', 'RATE', 'BITS', 'TUNE', 'TIME', 'BACK', 'TONE', 'WIDE', 'SIZE', 'DAMP', 'OUTPUT']);
+  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 85, 100, 10, 50, 100, 47, 100, 100, 47, 100, 100, 3, 60, 100, 47, 70, 100, 47, 70,
+    79, 0, 40, 33, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 75];
+  M.CAMSHAFT_ROWS = ['100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60', '20/ 60 35/ 80 25', '', '. . . . . . . . . . . . . . 7?60 .', '-40 40 0', '. . . . . . . . . . . . 90 . . .', ''];
+  M.INSERT_TYPES.push({
+    name: 'CAMSHAFT', kind: 'rhythm', mix: 100,
+    get help() { return /** @type {any} */ (window).S88L10n?.t('camshaft-about') || 'Seven small effects, switched and turned step by step.'; },
+    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: M.CAMSHAFT[k] })),
+  });
+}
+M.rowsOf = x => Array.from({ length: 7 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : M.CAMSHAFT_ROWS[l]));
+/** a lane's 32 steps from its text, as the engine reads it (Camshaft.cpp, readRow) */
+M.readRow = (text, lane) => {
+  const most = lane === 3 ? 24 : 100, least = lane === 3 ? -24 : lane === 4 ? -100 : 0, words = String(text || '').split(' ').filter(Boolean);
+  return Array.from({ length: 32 }, (_, i) => {
+    const [, n, rest] = /^(\.|-?\d+(?:\.\d+)?)?(.*)$/.exec(words[i] || '.') || [], chance = /\?(\d+)/.exec(rest);
+    return { much: n && n !== '.' ? Math.min(most, Math.max(least, Number(n))) || 0 : 0, likely: chance ? Math.min(100, Number(chance[1])) : 100, tied: rest.includes('_'), glides: rest.includes('/') };
+  });
+};
+/** and its text again, without the rests at its end */
+M.writeRow = steps => steps.map(s => (s.much ? String(+s.much.toFixed(2)) : '.') + (s.likely < 100 ? '?' + Math.round(s.likely) : '') + (s.tied ? '_' : '') + (s.glides ? '/' : '')).join(' ').replace(/( \.)+$/, '').replace(/^\.$/, '');
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
 // 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
 // (the @insert SPL files and src/stellate88: Insert.cpp, Reverb.cpp, FxPack.cpp, FirEcho.cpp). The rule is the space the
@@ -934,6 +963,7 @@ M.FX_CUBE = {
   MORTAR: ['drive db linear 0 40 dB', 'under lin linear 0 150 %'],
   SAWMILL: ['size step', 'fall lin linear 0 12 dB', 'filter lin linear -100 100 %'],
   FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
+  CAMSHAFT: ['long lin linear 5 100 %', 'cutoff oct exp 40 16000 Hz', 'filteramount lin'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   MOTH: ['flutter lin', 'appetite lin', 'fray lin'],

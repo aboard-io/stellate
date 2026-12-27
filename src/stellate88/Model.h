@@ -38,7 +38,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace singer { class Line; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace camshaft { struct Rows; } namespace singer { class Line; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -164,6 +164,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_MORTAR,
                   // SAWMILL (docs/SAWMILL.md, Sawmill.cpp): the last bar cut in time and played again
                   INS_SAWMILL,
+                  // CAMSHAFT (docs/CAMSHAFT.md, Camshaft.cpp): seven small effects on one grid of steps
+                  INS_CAMSHAFT,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -176,7 +178,7 @@ int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
 inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL; }
+inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -525,6 +527,7 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     std::shared_ptr<const tabletop::Spec> tabletop; // (or the Table: Tabletop.h)
                     std::shared_ptr<const fourth::Spec> fourth;     // (or the Fourth Hand: FourthHand.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
+                    std::shared_ptr<const camshaft::Rows> cams; // (CAMSHAFT's steps: none, as it starts. Camshaft.h)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
@@ -554,10 +557,12 @@ private:
 namespace furnace { float unset(int q); }
 namespace mortar { float unset(int q); }
 namespace sawmill { float unset(int q); }
+namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
     if (type == INS_FURNACE) return furnace::unset(q);
     if (type == INS_MORTAR) return mortar::unset(q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
+    if (type == INS_CAMSHAFT) return camshaft::unset(q);
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
     if (type == INS_SURGICAL && q >= 0 && q < insertWideKnobs) {

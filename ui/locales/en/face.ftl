@@ -180,3 +180,17 @@ sawmill-ready-stumble = Stumble
 sawmill-ready-pulled = Pulled into each snare
 sawmill-ready-back = Backwards at the end
 sawmill-ready-gaps = Gaps
+
+camshaft-about = Seven small effects, switched and turned step by step.
+camshaft-steps = Steps
+camshaft-chance = Chance
+camshaft-tie = Tie
+camshaft-glide = Glide
+camshaft-draws = What a stroke draws
+camshaft-step = { $lane }, step { $n }
+camshaft-rest = rest
+camshaft-likely = { $n }% likely
+camshaft-tied = tied to the next
+camshaft-glides = glides to the next
+camshaft-take = Take a pattern
+camshaft-clear = Clear the lane
