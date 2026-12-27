@@ -30,6 +30,7 @@ near(run(t => ({ held: t < 9000 })), 16, 'a hand that holds something is waited 
 assert.equal(run(() => ({ held: true })), Infinity, 'for as long as it holds');
 assert.equal(run(t => ({ edits: Math.floor(t / 2000) })), Infinity, 'and whoever goes on changing things stays');
 near(run(() => ({ pos: null })), 8, 'music that cannot say where it is: by the clock');
+near(run(() => ({ pos: 3 })), 9.7, 'it plays, and its place stands still: not for ever');
 near(run(() => ({ playing: false })), 2.4, 'nothing plays: a short pause');
 near(run(() => ({ playing: false, read: 5 })), 5, 'long enough to read');
 near(run(t => ({ playing: t < 1000 })), 3.4, 'stopped: the pause from there');

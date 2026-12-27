@@ -269,7 +269,8 @@ function overAll(h) {
   const lane = doc.querySelector('.surface .lane'), page = lane && shown(lane), s = song();
   let things = [...doc.querySelectorAll('.surface .cell.full')].filter(e => { const m = /^c(\d+)\.(\d+)/.exec(e.dataset.k || ''); return m && notesOf(patOf(s, +m[1] + 1, +m[2] + 1)).length; }), over = page && { ...page, left: Math.max(page.left, doc.querySelector('.surface .head')?.getBoundingClientRect().right || 0) }; // (the names of the tracks lie over what has scrolled under them)
   if (!things.length || !over) { things = [...doc.querySelectorAll('[data-k^="vid.sc"], [data-k^="vs"]')].filter(e => shown(e)); const l = things.map(shown); over = l.length ? { left: Math.min(...l.map(q => q.left)), top: Math.min(...l.map(q => q.top)), right: Math.max(...l.map(q => q.right)), bottom: Math.max(...l.map(q => q.bottom)) } : null; }
-  if (over) root.S88Done.whole({ bpm: h.bpm, bar: h.bar / 4, over, things });
+  const named = e => { const m = /^c\d+\.(\d+)/.exec(e.dataset.k || ''), head = m && doc.querySelector('.surface .head[data-t="' + m[1] + '"]'); return head ? { el: e, color: getComputedStyle(head).getPropertyValue('--c').trim() } : e; }; // (a clip has the colour of its track)
+  if (over) root.S88Done.whole({ bpm: h.bpm, bar: h.bar / 4, over, things: things.map(named) });
 }
 /** where the music is, and how long what goes round is: the notes of the step where it is about notes, or else the part */
 function heard() {

@@ -45,7 +45,6 @@
  "ui/kit/patch.js": 2,
  "ui/kit/window.js": 4,
  "ui/kit/zoom.js": 2,
- "ui/lesson-room.js": 1,
  "ui/lesson-views-chance.js": 1,
  "ui/lesson-views-chords.js": 1,
  "ui/lesson-views-colour.js": 1,

@@ -3,7 +3,7 @@
 //   S88Done.watch(root)     knows from here on where the hand was last, and whether it holds something. Gives a function that ends it
 //   S88Done.held()          a finger, a button of the mouse or a key is down
 //   S88Done.mark(o)         o: { bpm, at (an element, for when no hand did it), color }
-//   S88Done.whole(o)        the last task of all: o: { bpm, bar (in beats), over (a rectangle), things (elements: what was made; left out: found) }
+//   S88Done.whole(o)        the last task of all: o: { bpm, bar (in beats), over (a rectangle), things (what was made: elements, or { el, color }) }
 // Each is only a picture over the page: it takes no press, says nothing to a screen reader (whoever calls it does), and is gone by
 // itself. With reduced motion it stands still for a moment. Defines window.S88Done.
 (function (root) {
@@ -11,13 +11,19 @@
 const doc = root.document, NS = 'http://www.w3.org/2000/svg', GREEN = '#22875a';
 const down = new Set(); let last = /** @type {any} */ (null), watchers = 0;
 const still = () => !!root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** what the hand is on, and where in it: what is round it may move, or be drawn again, before the mark is made */
+const keep = (/** @type {any} */ el, /** @type {number} */ x, /** @type {number} */ y) => {
+  if (el?.closest?.('.tcard, .lr-bar, .lr-card')) { last = null; return; } // (the lesson's own buttons: what they did is elsewhere)
+  const on = el?.closest?.('button, [role=slider], [role=button], input, [data-k]') || el, r = on?.getBoundingClientRect?.();
+  last = { el: on, k: on?.dataset?.k, dx: r && x != null ? x - r.left : null, dy: r && x != null ? y - r.top : null, x, y, t: root.performance.now() };
+};
 const seen = (/** @type {Event} */ e) => {
   if (!e.isTrusted) return;
   const p = /** @type {PointerEvent} */ (e), k = /** @type {KeyboardEvent} */ (e);
-  if (e.type === 'pointerdown') { down.add(p.pointerId); last = { el: e.target, x: p.clientX, y: p.clientY, t: root.performance.now() }; }
-  else if (e.type === 'pointermove') { if (down.has(p.pointerId)) Object.assign(last, { x: p.clientX, y: p.clientY, t: root.performance.now() }); }
-  else if (e.type === 'pointerup' || e.type === 'pointercancel') down.delete(p.pointerId);
-  else if (e.type === 'keydown') { if (/^(Shift|Control|Alt|Meta)/.test(k.key) || k.metaKey || k.ctrlKey) return; down.add(k.code); last = { el: doc.activeElement, t: root.performance.now() }; }
+  if (e.type === 'pointerdown') { down.add(p.pointerId); keep(e.target, p.clientX, p.clientY); }
+  else if (e.type === 'pointermove') { if (down.has(p.pointerId) && last) Object.assign(last, { x: p.clientX, y: p.clientY, t: root.performance.now() }); }
+  else if (e.type === 'pointerup' || e.type === 'pointercancel') { if (down.delete(p.pointerId) && last?.el?.isConnected) keep(last.el, p.clientX, p.clientY); }
+  else if (e.type === 'keydown') { if (/^(Shift|Control|Alt|Meta)/.test(k.key) || k.metaKey || k.ctrlKey) return; down.add(k.code); keep(doc.activeElement, /** @type {any} */ (null), 0); }
   else if (e.type === 'keyup') { down.delete(k.code); if (k.key === 'Meta') down.clear(); }
   else down.clear(); // (the window is left: whatever was held is let go of there)
 };
@@ -36,7 +42,7 @@ const own = (/** @type {CSSStyleDeclaration} */ c, /** @type {any} */ e) => real
 function colour(/** @type {any} */ el) {
   for (let e = el, i = 0; e && e !== doc.documentElement && i < 6; e = e.parentElement, ++i) {
     const c = root.getComputedStyle(e), v = own(c, e) || real(c.borderBottomColor); if (v) return v;
-    for (const k of ['--c', '--lv', '--k-col']) { const q = c.getPropertyValue(k).trim(); if (q) return q; }
+    for (const k of ['--c', '--lv', '--k-col']) { const q = c.getPropertyValue(k).trim(), m = /^#(..)(..)(..)$/.exec(q); if (q && (!m || real(`rgb(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)})`))) return q; }
   }
   return GREEN;
 }
@@ -50,15 +56,21 @@ function made(/** @type {Element} */ el) {
   }
   return out;
 }
+/** what is drawn at a place, where that is not the thing that is pressed (a hit on a ring, a note on a sheet) */
+function under(/** @type {any} */ r) {
+  const pic = r.el?.closest?.('svg'), x = r.l + r.w / 2, y = r.t + r.h / 2; if (!pic || pic.getBoundingClientRect().width < 60) return '';
+  const e = made(pic).filter(q => { const b = q.getBoundingClientRect(); return b.left <= x && b.right >= x && b.top <= y && b.bottom >= y; }).pop();
+  return e ? colour(e) : '';
+}
 /** where it was done: a small thing is itself; on a large one, such as a sheet of notes, it is the place that was pressed */
 function place(/** @type {any} */ at) {
-  const fresh = last && root.performance.now() - last.t < 2500 && last.el?.isConnected !== undefined ? last : null;
-  let el = fresh && fresh.el?.closest?.('button, [role=slider], [role=button], input, [data-k]') || fresh?.el || null;
-  if (el && !el.isConnected) el = fresh.x != null ? doc.elementFromPoint(fresh.x, fresh.y) : null;
+  const fresh = last && root.performance.now() - last.t < 2500 ? last : null;
+  let el = fresh?.el || null;
+  if (el && !el.isConnected) el = fresh.k && doc.querySelector('[data-k="' + root.CSS.escape(fresh.k) + '"]') || (fresh.x != null ? doc.elementFromPoint(fresh.x, fresh.y) : null);
   if (el === doc.body || el === doc.documentElement) el = null;
   const r = el?.getBoundingClientRect?.();
-  if (r && r.width && r.width <= 130 && r.height <= 130) return { el, l: r.left, t: r.top, w: r.width, h: r.height };
-  if (fresh && fresh.x != null) return { el, l: fresh.x - 11, t: fresh.y - 11, w: 22, h: 22 };
+  if (r && r.width && (r.width <= 130 && r.height <= 130 || r.width <= 420 && r.height <= 60)) return { el, l: r.left, t: r.top, w: r.width, h: r.height };
+  if (r && fresh?.dx != null) return { el, l: r.left + fresh.dx - 11, t: r.top + fresh.dy - 11, w: 22, h: 22 };
   const e = at || el, q = e?.getBoundingClientRect?.();
   return q && q.width ? { el: e, l: q.left, t: q.top, w: q.width, h: q.height } : null;
 }
@@ -76,12 +88,12 @@ const gone = (/** @type {Element} */ e, /** @type {number} */ ms) => { setTimeou
  */
 function mark(o) {
   const r = place(o.at); if (!r) return;
-  const beat = 60000 / Math.max(60, Math.min(200, o.bpm || 120)), col = o.color || colour(r.el), on = layer();
+  const beat = 60000 / Math.max(60, Math.min(200, o.bpm || 120)), col = o.color || under(r) || colour(r.el), on = layer();
   const t = tick(24), x = Math.min(root.innerWidth - 26, r.l + r.w - 6), y = Math.max(2, r.t - 20); t.style.cssText = `position:absolute;left:${x}px;top:${y}px`;
   if (still()) { on.append(box(r, `border:3px solid ${col};box-shadow:0 0 0 2px #fff`, 5), t); gone(on, 2400); return; }
   const first = o.next == null ? beat : o.next < beat * 0.4 ? o.next + beat : o.next;
   [0, first, first + beat].forEach((delay, i) => ring(on, r, col, { delay, beat, far: [30, 24, 18][i], from: [1, .8, .55][i] }));
-  const glow = box(r, `background:${col};opacity:0`, 2); on.append(glow); glow.animate([{ opacity: .6 }, { opacity: 0 }], { duration: beat, easing: 'ease-out' });
+  if (r.w < 200) { const glow = box(r, `background:${col};opacity:0`, 2); on.append(glow); glow.animate([{ opacity: .6 }, { opacity: 0 }], { duration: beat, easing: 'ease-out' }); }
   on.append(t); t.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: .6 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out', fill: 'both' });
   const all = first + beat * 2.6; t.animate([{ opacity: 1 }, { opacity: 0 }], { delay: all - 300, duration: 300, fill: 'forwards' }); gone(on, all);
 }
@@ -93,13 +105,13 @@ function ring(/** @type {Element} */ on, /** @type {any} */ r, /** @type {string
 /**
  * The last task of all: a light goes once over everything that was made, from left to right in the time of one bar, and each thing
  * rings in its own colour as the light comes to it.
- * @param {{ bpm?: number, bar?: number, over: { left: number, top: number, right: number, bottom: number }, things: Element[] }} o bar: in beats
+ * @param {{ bpm?: number, bar?: number, over: { left: number, top: number, right: number, bottom: number }, things: (Element | { el: Element, color: string })[] }} o bar: in beats
  */
 function whole(o) {
   const q = o.over; if (!q || !o.things.length) return;
   const beat = 60000 / Math.max(60, Math.min(200, o.bpm || 120)), long = beat * (o.bar || 4), on = layer(38); // (under the card)
   let l = Math.max(0, q.left), t = Math.max(0, q.top), R = Math.min(root.innerWidth, q.right), B = Math.min(root.innerHeight, q.bottom);
-  const things = o.things.map(e => { const x = e.getBoundingClientRect(), a = Math.max(l, x.left), b = Math.max(t, x.top); return { l: a, t: b, w: Math.min(R, x.right) - a, h: Math.min(B, x.bottom) - b, color: colour(e) }; }).filter(x => x.w > 3 && x.h > 3).slice(0, 60);
+  const things = o.things.map((/** @type {any} */ y) => { const e = y.el || y, x = e.getBoundingClientRect(), a = Math.max(l, x.left), b = Math.max(t, x.top); return { l: a, t: b, w: Math.min(R, x.right) - a, h: Math.min(B, x.bottom) - b, color: y.color || colour(e) }; }).filter(x => x.w > 3 && x.h > 3).slice(0, 60);
   if (!things.length) { on.remove(); return; }
   t = Math.min(...things.map(x => x.t)) - 3; B = Math.max(...things.map(x => x.t + x.h)) + 3; l = Math.min(...things.map(x => x.l)) - 3; R = Math.max(...things.map(x => x.l + x.w)) + 3;
   const w = R - l, h = B - t;

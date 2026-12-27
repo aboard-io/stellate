@@ -26,19 +26,21 @@ function long(o) {
   for (const k of [8, 4, 2, 1]) { const to = Math.floor((at + most) / (k * bar)) * k * bar - at; if (to >= least) return to; }
   return Math.ceil((at + least) / bar) * bar - at; // (bars longer than all that)
 }
-/** @typedef {{ left: number, all: number, part: number, go: boolean, held: boolean, now: number, key: string }} Wait */
+/** @typedef {{ left: number, all: number, part: number, go: boolean, spent: number, held: boolean, now: number, key: string }} Wait */
 /** @param {Wait | null} w @param {{ now: number, playing?: boolean, held?: boolean, edits?: any, pos?: number | null, loop?: number, bar?: number, bpm?: number, read?: number, heard?: boolean }} o @returns {Wait} */
 function next(w, o) {
   const on = !!o.playing, placed = on && o.pos != null, key = [on, placed, o.edits, o.bpm, o.loop, o.bar].join(), fresh = !w || w.key !== key || w.held !== !!o.held || o.now - w.now > 1500; // (nobody asked for a while: the page was asleep, or something was being shown)
   const sec = 15 / (o.bpm || 120), bar = Math.max(1, o.bar || 16);
-  let { left, all } = w || { left: 0, all: 0 };
+  let { left, all, spent } = w || { left: 0, all: 0, spent: 0 };
+  if (fresh) spent = 0;
   if (fresh) all = left = on ? long(w ? { ...o, heard: false } : o) * sec : Math.max(PAUSE, Math.min(o.read || 0, 6));
   else if (w && !o.held) {
-    left -= (o.now - w.now) / 1000;
+    left -= (o.now - w.now) / 1000; spent += (o.now - w.now) / 1000;
     // (the clock says about when, the music says exactly: the end is on the bar line that is nearest)
     if (placed) left -= (mod((o.pos || 0) + left / sec + bar / 2, bar) - bar / 2) * sec;
+    if (spent > all + bar * sec) left = 0; // (it says that it plays, and its place stands still)
   }
-  return { left, all, part: o.held ? 0 : Math.max(0, Math.min(1, 1 - left / all)), go: !o.held && left <= 0.02, held: !!o.held, now: o.now, key };
+  return { left, all, part: o.held ? 0 : Math.max(0, Math.min(1, 1 - left / all)), go: !o.held && left <= 0.02, spent, held: !!o.held, now: o.now, key };
 }
 /** how long some words want, in seconds */
 const read = (/** @type {string} */ s) => 1 + String(s || '').split(/\s+/).filter(Boolean).length / 3.5;

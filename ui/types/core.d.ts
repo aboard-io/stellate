@@ -878,7 +878,7 @@ declare var S88World: S88WorldApi;
 
 /** ui/os/core/ending.js: window.S88Ending, how long what was made in a lesson is heard before the next step */
 interface EndingAt { pos?: number | null; loop?: number; bar?: number; bpm?: number; read?: number; heard?: boolean }
-interface EndingWait { left: number; all: number; part: number; go: boolean; held: boolean; now: number; key: string }
+interface EndingWait { left: number; all: number; part: number; go: boolean; spent: number; held: boolean; now: number; key: string }
 declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o: EndingAt & { now: number; playing?: boolean; held?: boolean; edits?: any }): EndingWait; read(s: string): number };
 /** any scale, by name or by its notes (ui/os/music/scales.js) */
 interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
