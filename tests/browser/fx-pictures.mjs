@@ -43,7 +43,7 @@ try {
   // one written in SPL: its own picture and its own two handles
   await strip(keys); await ev(() => window.S88C.exec('design.new', { factory: 0 })); await settle(); await run('insert.program', { t: keys, prog: 0 }); await tab('effects', keys); assert.equal(await ev(t => window.S88.song.tracks[t].inserts[0].type, keys), 'USER'); await drawn(F, 'a written one');
   // on one drum, on a group, on a channel, and shared
-  await run('insert.add', { t: drums, pad: 0, type: 'TREMOLO' }); await tab('sound', drums, { pad: 0 }); const P = `tracks.${drums}.kit.0.strip.insert`; await dragged(P, await drawn(P, 'a drum\'s'), 'a drum\'s');
+  await run('insert.add', { t: drums, pad: 0, type: 'TREMOLO' }); await tab('sound', drums, { pad: 0 }); const P = `tracks.${drums}.kit.0.strip.inserts.0`; await dragged(P, await drawn(P, 'a drum\'s'), 'a drum\'s');
   await run('group.add', {}); await run('insert.add', { g: 0, type: 'TREMOLO' }); await ev(() => { window.S88Surface.visit('group0'); }); await settle(); await dragged('groups.0.inserts.0', await drawn('groups.0.inserts.0', 'a group\'s'), 'a group\'s');
   for (let i = 0; i < 3; ++i) if (await ev(i => window.S88.song.fx[i].type !== 'OFF', i)) { await ev(i => { window.S88Surface.visit('bus' + i); }, i); await settle(); await dragged('fx.' + i, await drawn('fx.' + i, 'a shared one'), 'a shared one, ' + i); }
   await run('fx.type', { k: 0, value: await ev(() => window.S88.FX_TYPES.indexOf('ECHO')) }); await run('fx.div', { k: 0, value: 3 }); await ev(() => { window.S88Surface.visit('bus0'); }); await settle(); await dragged('fx.0', await drawn('fx.0', 'an echo in time'), 'an echo in time');
