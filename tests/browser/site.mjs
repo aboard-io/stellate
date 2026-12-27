@@ -9,6 +9,10 @@ import {fileURLToPath} from 'node:url';
 
 // (require, not import: it finds a Playwright installed globally through NODE_PATH)
 export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
+// (no test opens the machine's sound: it would take the device from whoever listens there, who hears it as clicks. The page's
+// own clock and engine run as ever)
+const launch = chromium.launch.bind(chromium);
+chromium.launch = (/** @type {any} */ o = {}) => launch({...o, args: ['--disable-audio-output', ...(o.args || [])]});
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 
 const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.json':'application/json',
