@@ -199,7 +199,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
-  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?2');
+  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?3');
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   for (const f of ENGINE) await ac.audioWorklet.addModule(f);
 };

@@ -84,7 +84,7 @@ else if (typeof root.importScripts === 'function') {
     onmessage: /** @type {((e: any) => void) | null} */ (null),
     postMessage(/** @type {any} */ m, /** @type {any} */ t) {
       if (m.type === 'status') {
-        m.dry = load(R.H, DRY); m.wall = R.T[WALL]; m.behind = R.T[BEHIND] + m.dry * SIZE / root.sampleRate;
+        m.dry = load(R.H, DRY) * SIZE / root.sampleRate; m.wall = R.T[WALL]; m.behind = R.T[BEHIND];
         held.push([blocks, m, t]); return;
       }
       // (a note's end is never sent for before its beginning, when what lay between them was dropped)
@@ -166,7 +166,7 @@ else {
     const sab = new SharedArrayBuffer(BYTES), { H } = open(sab), rate = ac.sampleRate;
     H[WANT] = o.blocks || 8;
     const n = new root.AudioWorkletNode(ac, 's88-ahead', { numberOfInputs: o.inputs, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { sab } });
-    const w = new root.Worker('sound-ahead.js?2');
+    const w = new root.Worker('sound-ahead.js?3');
     const wake = () => { Atomics.add(H, BEAT, 1); Atomics.notify(H, BEAT); };
     w.postMessage({ type: 'ahead', sab, rate, files: o.files, program: o.program, memory: o.memory });
     const port = {

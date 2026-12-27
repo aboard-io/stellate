@@ -59,6 +59,7 @@ X.kept = store => {
 X.create = o => {
   const kept = X.kept(o.store), watch = X.watch();
   let open = X.sizeFor(kept), busy = false, wait = SOON, from = -Infinity, now = 0, dry = -1, ran = /** @type {number[]} */ ([]);
+  const missed = { gaps: 0, lost: 0 };
   const settle = async (/** @type {boolean} */ rest) => {
     const size = X.sizeFor(kept); if (busy || !rest && dry < 0 || size === open || now < from) return;
     busy = true; let done = false;
@@ -71,7 +72,7 @@ X.create = o => {
     get hint() { return X.SIZES[X.sizeFor(kept)]; }, get choice() { return kept.choice; },
     /** how much to keep ready, in seconds, where it is this page that does @param {boolean} hand */
     ready: hand => (hand ? X.HAND : X.READY)[X.sizeFor(kept)],
-    get told() { return { ...watch.counted, choice: kept.choice, size: open }; },
+    get told() { const w = watch.counted; return { gaps: w.gaps + missed.gaps, lost: w.lost + missed.lost, choice: kept.choice, size: open }; },
     /** @param {string} c @param {boolean} [playing] */
     choose(c, playing = false) {
       if (!X.CHOICES.includes(c)) return;
@@ -79,13 +80,13 @@ X.create = o => {
       from = -Infinity; wait = SOON; void settle(!playing);
     },
     /** thirty times a second: the sound's own clocks (X.watch), whether it is heard, and whether all is at rest
-     *  (dry: the blocks missed so far, where the page keeps the sound ready itself)
+     *  (dry: the seconds missed so far, where the page keeps the sound ready itself)
      *  @param {{wall: number, behind: number, dry?: number, heard: boolean, rest: boolean}} q */
     look(q) {
       now = q.wall; if (busy) return;
       let full = watch.look(q.wall, q.behind, q.heard) && watch.tooMany(q.wall);
       if (q.dry != null) { // (a stop of the browser's own thread is no longer one of ours, and more ready would not cure it)
-        if (dry >= 0 && q.dry > dry && q.heard) ran = [...ran.filter(t => q.wall - t < OFTEN), q.wall];
+        if (dry >= 0 && q.dry > dry && q.heard) { ++missed.gaps; missed.lost += q.dry - dry; ran = [...ran.filter(t => q.wall - t < OFTEN), q.wall]; }
         dry = q.dry; full = ran.length >= TWICE; if (full) ran = [];
       }
       if (full && kept.choice === 'AUTO' && kept.grown < X.SIZES.length - 1 && X.sizeFor(kept) === open) {

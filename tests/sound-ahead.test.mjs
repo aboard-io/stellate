@@ -13,7 +13,7 @@ const ASLEEP = new Error('asleep'), nap = f => { try { f(); } catch (e) { if (e 
 async function ahead(want) {
   const sab = new SharedArrayBuffer(128 + 288 * 1024), H = new Int32Array(sab, 0, 16), said = [], m = await engine(); let Thin; H[WANT] = want;
   const common = { SharedArrayBuffer, ArrayBuffer, Int32Array, Uint8Array, Float32Array, Float64Array, structuredClone, sampleRate: 48000, currentTime: 0, currentFrame: 0 };
-  const W = vm.createContext({ ...common, S88Engine: { of: async () => m }, setTimeout: f => setTimeout(() => nap(f), 0), close() {},
+  const W = vm.createContext({ ...common, S88Engine: { of: async () => m }, setTimeout: f => setTimeout(() => nap(f), 0), close() {}, performance: { now: () => C.currentTime * 1000 },
     Atomics: Object.assign(Object.create(Atomics), { load: Atomics.load, store: Atomics.store, add: Atomics.add, notify: Atomics.notify, wait() { throw ASLEEP; } }),
     importScripts: (...l) => { for (const f of l) if (/clockin|worklet/.test(f)) vm.runInContext(text(f.split('?')[0]), W); }, postMessage: d => said.push({ ...d, at: H[READ] }) });
   vm.runInContext(text('sound-ahead.js'), W);
@@ -49,7 +49,7 @@ for (const want of [4, 15, 68]) {
   a.post(call('play')); a.read(200);
   // none ready for four blocks: down, silent, up, each without a step
   a.H[10] = 1; a.read(100); const far = a.H[MADE] - a.H[READ]; a.read(far - 1, false); const z = a.read(6, false), dry = a.H[7]; assert.equal(dry, 5);
-  assert.equal(top(z, 512, 1536), 0, 'silent'); a.post({ type: 'nothing' }); const up = a.read(100); assert.ok(step(z) < 0.1 && step(up) < 0.1); assert.equal(a.H[7], 5);
+  assert.equal(top(z, 512, 1536), 0, 'silent'); a.post({ type: 'nothing' }); const up = a.read(500); assert.ok(step(z) < 0.1 && step(up.subarray(0, 100 * 256)) < 0.1); assert.equal(a.H[7], 5);
   const log = a.said.filter(d => d.type === 'status' && d.glitches).flatMap(d => d.glitches.items); assert.deepEqual(log.filter(g => g.kind === 'dry').map(g => g.blocks), [5], 'and the log has it');
 }
 { // fewer wanted: none is dropped, no more are made until as many are left
