@@ -242,15 +242,17 @@ public:
     }
     void reset() override {
         for (int c = 0; c < 2; ++c) { line[c].clear(); for (auto& l : ap[c]) l.clear(); zd[c] = zh[c] = fb[c] = 0; for (int k = 0; k < 4; ++k) osc[c][k].phase(0.13 * (4 * c + k)); }
-        mosc.phase(0); tNow = -1;
+        mosc.phase(0); tNow = -1; stand.reset();
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) override {
         const double beats = DIVS[pick(p[0], numEchoSync)];
-        const double secs = beatFits(beats * 60 / std::max(BPM_MIN, c.bpm), 2.0);
+        const auto samples = [&](double bpm) { return float(beatFits(beats * 60 / std::max(BPM_MIN, bpm), 2.0) * sr); };
         const float fbk = u01(p[1]), g = 0.75f * u01(p[2]), mod = u01(p[3]);
         double apSum[2] = { 0, 0 };
         for (int ch = 0; ch < 2; ++ch) for (int k = 0; k < 4; ++k) apSum[ch] += AP_MS[ch][k] * 1e-3 * sr;
-        const float target = float(secs * sr);
+        // the tempo moved: a second read head, and the old one fades out (TempoStand). TIME turned glides, as it did
+        if (stand.aim(c.bpm, n, sr) && tNow >= 0) { tOld = tNow; tNow *= samples(stand.now) / samples(stand.was); }
+        const float target = samples(stand.now);
         if (tNow < 0) tNow = target;
         const float apDepth = float(mod * 2e-3 * sr), lineDepth = float(mod * 4e-3 * sr);
         static const float CS = 0.8660254f, SN = 0.5f;
@@ -260,9 +262,11 @@ public:
             tNow += (target - tNow) * glide;
             mosc.step();
             float out[2];
+            const float past = stand.two() ? stand.old() : 0.f;
             for (int ch = 0; ch < 2; ++ch) {
-                const double back = std::max(2.0, double(tNow) - apSum[ch] + lineDepth * (1 + (ch ? mosc.c : mosc.s)));
-                out[ch] = line[ch].tap(back);
+                const auto head = [&](float t) { return line[ch].tap(std::max(2.0, double(t) - apSum[ch] + lineDepth * (1 + (ch ? mosc.c : mosc.s)))); };
+                out[ch] = head(tNow);
+                if (past > 0) out[ch] += (head(tOld) - out[ch]) * past;
             }
             // the feedback, damped, the two sides turned into each other
             float f[2];
@@ -289,7 +293,8 @@ private:
     double sr = 48000;
     DelayLine line[2], ap[2][4];
     Quad osc[2][4], mosc;
-    float zd[2] = {}, zh[2] = {}, fb[2] = {}, Gd = 0, Gh = 0, glide = 0, tNow = -1;
+    float zd[2] = {}, zh[2] = {}, fb[2] = {}, Gd = 0, Gh = 0, glide = 0, tNow = -1, tOld = 0;
+    TempoStand stand;
 };
 constexpr double Cloud::AP_MS[2][4];
 } // namespace

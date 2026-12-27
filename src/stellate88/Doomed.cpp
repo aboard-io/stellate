@@ -45,6 +45,7 @@ void Doomed::reset() {
     vLp.reset();
     vHz = -1;
     vRs = 0x2545F491u;
+    stand.reset();
     sFast = sSlow = sNote = sWet = 0;
     swG = 1;
     swT = 1e9;
@@ -109,17 +110,22 @@ int Doomed::taps(int type, const float* p, double bpm, Tap* out) const {
 void Doomed::pingpong(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet) {
     std::vector<int16_t>* r = ring;
     const size_t N = r[0].size();
-    Tap tp[TAPS];
-    const int nt = taps(INS_PINGPONG2, p, c.bpm, tp), style = pick(p[0], 3);
+    stand.aim(c.bpm, n, sr);
+    Tap tp[TAPS], was[TAPS]; // (was: where they stood before the tempo moved, fading out)
+    int nt = taps(INS_PINGPONG2, p, stand.now, tp);
+    const int style = pick(p[0], 3), nw = stand.two() ? taps(INS_PINGPONG2, p, stand.was, was) : 0;
+    for (; nt < nw; ++nt) tp[nt] = { was[nt].d, 0, was[nt].side }; // (one there is no more room for)
+    for (int k = nw; k < nt; ++k) was[k] = tp[k];
     const float spread = u01(p[3]), gk = coefMs(3, sr), lpK = float(1 - s88m::exp(-2 * PI * 150 / sr));
     for (int i = 0; i < n; ++i) {
         r[0][rW] = toRing(L[i]);
         r[1][rW] = toRing(R[i]);
         float yl = L[i], yr = R[i];
+        const float past = stand.two() ? stand.old() : 0.f;
         for (int k = 0; k < nt; ++k) {
-            const double at = double(rW) - tp[k].d;
-            const RingAt ra(N, at); // (one place, both channels: Ring.h)
-            float v = 0.5f * (ra.line(r[0]) + ra.line(r[1]));
+            const auto ball = [&](double d) { const RingAt ra(N, double(rW) - d); return 0.5f * (ra.line(r[0]) + ra.line(r[1])); }; // (one place, both channels: Ring.h)
+            float v = ball(tp[k].d);
+            if (past > 0) v += (ball(was[k].d) - v) * past;
             float g = tp[k].g;
             tLp[k][0] += (std::fabs(v) - tLp[k][0]) * lpK; // (the net's thud: the ball's level, low-passed twice)
             tLp[k][1] += (tLp[k][0] - tLp[k][1]) * lpK;
@@ -154,8 +160,10 @@ void Doomed::mail(const float* p, float* L, float* R, int n, const FxCtx& c, flo
     std::vector<int16_t>* r = ring;
     const size_t N = r[0].size();
     const float lost = u01(p[2]), tone = u01(p[3]), gk = coefMs(5, sr);
-    Tap tp[TAPS];
-    taps(INS_MAILECHO, p, c.bpm, tp);
+    stand.aim(c.bpm, n, sr);
+    Tap tp[TAPS], was[TAPS];
+    taps(INS_MAILECHO, p, stand.now, tp);
+    if (stand.two()) taps(INS_MAILECHO, p, stand.was, was);
     const double round = tp[0].d * MAIL_TAPS;
     // each repeat's darkening by its generation, worked out when the generations change (it was every sample)
     float lks[MAIL_TAPS];
@@ -170,18 +178,21 @@ void Doomed::mail(const float* p, float* L, float* R, int n, const FxCtx& c, flo
                 const uint32_t h = hash32(c.seed, uint32_t(ep), uint32_t(k), 0x3A11u);
                 if (hash01(h) < lost) std::swap(perm[k], perm[k + 1 + int(hash32(h, 1) % uint32_t(MAIL_TAPS - 1 - k))]);
             }
-            taps(INS_MAILECHO, p, c.bpm, tp);
+            taps(INS_MAILECHO, p, stand.now, tp);
             darkness();
         }
         r[0][rW] = toRing(L[i]);
         r[1][rW] = toRing(R[i]);
         float y[2] = { L[i], R[i] };
+        const float past = stand.two() ? stand.old() : 0.f;
         for (int k = 0; k < MAIL_TAPS; ++k) {
             const float lk = lks[k];
             tG[k] += (tp[k].g - tG[k]) * gk;
             const RingAt ra(r[0].size(), double(rW) - tp[k].d);
+            float back[2] = { ra.line(r[0]), ra.line(r[1]) };
+            if (past > 0) { const RingAt before(r[0].size(), double(rW) - was[k].d); for (int ch = 0; ch < 2; ++ch) back[ch] += (before.line(r[ch]) - back[ch]) * past; }
             for (int ch = 0; ch < 2; ++ch) {
-                tLp[k][ch] += (ra.line(r[ch]) - tLp[k][ch]) * lk;
+                tLp[k][ch] += (back[ch] - tLp[k][ch]) * lk;
                 y[ch] += tLp[k][ch] * tG[k];
             }
         }

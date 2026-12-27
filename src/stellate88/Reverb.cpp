@@ -302,6 +302,7 @@ void Echo::reset() {
     for (auto& d : dl) d.clear();
     lp.reset(); hp.reset(); bump.reset();
     now = -1;
+    stand.reset();
     wowPh[0] = wowPh[1] = flPh[0] = flPh[1] = 0;
     drift = driftT = 0;
     rs = 0x9E3779B9u; // (the tape's wander from where a new one starts)
@@ -313,12 +314,16 @@ void Echo::restart() {
     rs = 0x9E3779B9u;
 }
 
-void Echo::set(int t, const float* np, int sync, int div, double bpm) {
+double Echo::timeAt(double tempo) const {
+    const double most = double(dl[0].buf.size()) - 8 - sr * 0.02;
+    return sync ? beatFits(60.0 / tempo * ECHO_SYNC_BEATS[std::clamp(div, 0, numEchoSync - 1)] * sr, most) : std::min((0.06 + p[0] * 0.9) * sr, most);
+}
+
+void Echo::set(int t, const float* np, int newSync, int newDiv, double tempo) {
     if (t != type) reset();
     type = t;
     for (int i = 0; i < 4; ++i) p[i] = np[i];
-    const double most = double(dl[0].buf.size()) - 8 - sr * 0.02;
-    target = sync ? beatFits(60.0 / bpm * ECHO_SYNC_BEATS[std::clamp(div, 0, numEchoSync - 1)] * sr, most) : std::min((0.06 + p[0] * 0.9) * sr, most);
+    sync = newSync; div = newDiv; bpm = tempo;
     hp.highpass(type == FX_TAPE ? 90 : 45, 0.6, sr);
     bumpG = 0;
     switch (type) {
@@ -359,6 +364,10 @@ float Echo::tape(float x, int c) {
 }
 
 void Echo::process(const float* inL, const float* inR, float* outL, float* outR, int n) {
+    // the tempo moved: a second read head at the new place, and the old one fades out (TempoStand), the pitch as it was. The
+    // TAPE ECHO is a tape, whose motor runs up or down to the new time and bends what is on it. TIME turned by hand bends all three
+    if (stand.aim(bpm, n, sr) && now >= 0 && type != FX_TAPE) { old = now; now *= timeAt(stand.now) / timeAt(stand.was); }
+    target = timeAt(type == FX_TAPE ? bpm : stand.now);
     if (now < 0) now = target;
     const double glide = type == FX_TAPE ? 0.0002 : 0.0005;
     const double wowHz = type == FX_TAPE ? 0.55 : type == FX_PINGPONG ? 0.3 : 0.4;
@@ -374,10 +383,12 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
         }
         const double wow = sin2pi(wowPh[0]) * (type == FX_TAPE ? 0.75 : 1.0) + (type == FX_TAPE ? 0.25 * sin2pi(wowPh[1]) + 0.3 * drift : 0.0);
         const double fl = sin2pi(flPh[0]) + 0.4 * sin2pi(flPh[1]);
-        const double d = now + wowD * (1 + wow) + flD * (1 + fl);
+        const double off = wowD * (1 + wow) + flD * (1 + fl), d = now + off;
+        const float past = type != FX_TAPE && stand.two() ? stand.old() : 0.f;
+        const auto head = [&](int c) { const float x = dl[c].tap(d); return past > 0 ? x + (dl[c].tap(old + off) - x) * past : x; };
         if (type == FX_PINGPONG) {
             const float mono = (inL[i] + inR[i]) * 0.5f;
-            const float l = tape(dl[0].tap(d), 0), r = tape(dl[1].tap(d), 1);
+            const float l = tape(head(0), 0), r = tape(head(1), 1);
             dl[0].push(mono + r * fb);
             dl[1].push(l * fb);
             const float s = p[3];
@@ -385,7 +396,7 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
             outL[i] = l * s88m::cos(xl) + r * s88m::cos(xr);
             outR[i] = l * s88m::sin(xl) + r * s88m::sin(xr);
         } else {
-            const float yl = tape(dl[0].tap(d), 0), yr = tape(dl[1].tap(type == FX_TAPE ? d * 1.003 : d), 1);
+            const float yl = tape(head(0), 0), yr = tape(type == FX_TAPE ? dl[1].tap(d * 1.003) : head(1), 1);
             if (type == FX_TAPE) { // the record head saturates too
                 dl[0].push(padeTanh(inL[i] * 0.9f + yl * fb));
                 dl[1].push(padeTanh(inR[i] * 0.9f + yr * fb));

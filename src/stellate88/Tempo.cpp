@@ -17,7 +17,7 @@ constexpr double GW[5] = { 0.11846344252809454, 0.23931433524968324, 0.284444444
 
 void TempoMap::clear() { segs.clear(); segOf.clear(); cum.clear(); breaths.clear(); first = whole = 0; swell = 0; cells = 0; unit = false; }
 
-double TempoMap::lengthIn(int cell, double f) const {
+double TempoMap::tempoIn(int cell, double f) const {
     double b = 1;
     const double p = double(cell) + f;
     if (!unit) {
@@ -28,7 +28,11 @@ double TempoMap::lengthIn(int cell, double f) const {
             b += (s.b1 - s.b0) * (s.to == TEMPO_LATE ? x * x : s.to == TEMPO_EARLY ? x * (2 - x) : x);
         }
     }
-    const double t = 15 / b;
+    return b;
+}
+
+double TempoMap::lengthIn(int cell, double f) const {
+    const double t = 15 / tempoIn(cell, f);
     return swell == 0 ? t : t * (1 - swell * s88m::sin(TAU * ((double(cell % 16) + f) / 16)));
 }
 
@@ -152,6 +156,13 @@ double TempoMap::length(double p) const {
     if (!breaths.empty()) q += late(q, &slope) - first;
     const int c = std::min(int(q), cells - 1);
     return lengthIn(c, std::min(1.0, q - double(c))) * (1 + slope);
+}
+
+double TempoMap::written(double p) const {
+    if (unit || !on()) return 1;
+    const double L = double(cells), q = std::clamp(p - std::floor(p / L) * L, 0.0, L);
+    const int c = std::min(int(q), cells - 1);
+    return bpmIn(tempoIn(c, std::min(1.0, q - double(c))));
 }
 
 double TempoMap::steady(double a, double b) const {

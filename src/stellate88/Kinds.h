@@ -93,7 +93,7 @@ struct Ctl {
     const Op* op = nullptr;
     const Sample* smp = nullptr; // the operator's sample (a kind that takes one), or null
     const WaveSet* tab = nullptr; // its wavetable set (VECTOR, SPECTRA's CROSS and WAVE PARTICLES)
-    double hz = 440, sr = 48000, bpm = 120;
+    double hz = 440, sr = 48000, bpm = 120, pace = 120; // (bpm: as written; pace: as played now, which a phrase's end slows)
     double beat = 0;             // quarter notes since the song's start, at this block's first sample
     bool running = false;        // the song plays
     int root = 0;                // the song's key, 0 C .. 11 B (a bagpipe's drones stand on it)

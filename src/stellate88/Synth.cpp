@@ -562,7 +562,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
                 s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
                 s.live->setScale(pack::scaleMask(cur->song.steps), cur->song.key);
-                { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
+                { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpmSong, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0; s.liveG = -1; s.juice.reset(); s.liveWide = false;
                 s.live->setJuice(cur->song.waveJuice[size_t(o.liveProg)], sr, Juice::touch(v.vel));
@@ -1528,7 +1528,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
                 const int from = P.n9Input[size_t(k)].track;
                 const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
-                s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
+                s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpmSong, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
                 s.live->setLook(looksAt(v, k));
             }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
