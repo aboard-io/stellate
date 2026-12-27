@@ -16,7 +16,7 @@ thing paper v1
   solid cylinder 1.6 -14.6 2 1 104
   solid cylinder 1.6 14.6 2 1 104
   solid box 0 0 74 2.4 28 28
-  price 1.1
+  price 1.4
   control KIND "Sheet" choice 0 3 "" "What it is. The lighter, the sooner it buzzes. Card dulls what is behind it."
   mark KIND 0 "Tissue"
   mark KIND 33.3 "Paper"
