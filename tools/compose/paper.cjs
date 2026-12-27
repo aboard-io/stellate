@@ -10,7 +10,7 @@ const camel = s => s.replace(/-(\w)/g, (_, c) => c.toUpperCase()), nothing = () 
 
 class Node {
   constructor(tag) {
-    Object.assign(this, { tag, attrs: {}, kids: [], parentElement: null, heard: {}, dataset: {}, disabled: false, value: '', scrollTop: 0, scrollLeft: 0, rect: { x: 0, y: 0, w: 0, h: 0 } });
+    Object.assign(this, { tag, attrs: {}, kids: [], parentElement: null, heard: {}, dataset: new Proxy({}, { set: (o, k, v) => { o[k] = String(v); this.attrs['data-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())] = o[k]; return true; } }), disabled: false, value: '', scrollTop: 0, scrollLeft: 0, rect: { x: 0, y: 0, w: 0, h: 0 } });
     const set = new Set(), sync = f => (...a) => { const r = f(...a); this.attrs.class = [...set].join(' '); return r; };
     this.classList = { add: sync((...a) => a.forEach(c => set.add(c))), remove: sync((...a) => a.forEach(c => set.delete(c))), contains: c => set.has(c), set: sync(v => { set.clear(); v.split(/\s+/).filter(Boolean).forEach(c => set.add(c)); }),
       toggle: sync((c, on = !set.has(c)) => { if (on) set.add(c); else set.delete(c); return on; }) };

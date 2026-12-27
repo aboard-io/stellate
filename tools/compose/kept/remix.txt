@@ -1,0 +1,6 @@
+REMIX
+job                                          motions keys switches refused scrolls travel no-help about
+to house with the tune kept, then half back       11    5        0       0       3   2621       7   18s  done
+a note changed on the way, then half back         13    6        4       0       2   2024       6   20s  NOT DONE: the slider says 0: no further from here; 
+only its drums and bass, then only its drum       30    5        0       0      12   4240      17   43s  done
+all: 2 of 3 done                                  54   16        4       0      17   8885      30   81s

@@ -9,6 +9,18 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "words": {
+      "jobs": "Write a verse, set words to a tune, hold a syllable, add a second voice",
+      "play": ["tools/compose/words.cjs"]
+    },
+    "record": {
+      "jobs": "Play a part in, keep the best take, mend its timing",
+      "play": ["tools/compose/record.cjs"]
+    },
+    "remix": {
+      "jobs": "Take a song toward another genre and keep its tune, go half way back",
+      "play": ["tools/compose/remix.cjs"]
     }
   },
   "wanted": {
@@ -18,9 +30,6 @@
     "sound": "Find a sound, change it to fit the song, make it move with an LFO",
     "automation": "Open a filter over eight bars, then draw it again differently",
     "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
-    "words": "Write a verse, set it to a tune, change a line",
-    "record": "Play a part in, keep the best take, mend its timing",
-    "remix": "Take a song from one genre toward another",
     "live": "Play a set live from clips and a controller",
     "patching": "Patch a voice from an empty rack; find why it is silent",
     "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
