@@ -73,14 +73,17 @@ public:
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
     void reset();
     void restart(); // the tape's wow, flutter and wander where a new one's start (at PLAY); the echoes ring on
-    double holds() const { return std::max(now, target); } // samples a sound is in the line before it is heard (a time still gliding: the longer)
+    double holds() const { return std::max({ now, target, timeAt(bpm) }); } // samples a sound is in the line before it is heard (a time still moving: the longest)
 
 private:
     float tape(float x, int c); // the feedback's tape: band, head bump, saturation
     double sr = 48000;
     int type = FX_ECHO;
     float p[4] = {};
-    double target = 1, now = -1;
+    double timeAt(double bpm) const; // the echo's time, in samples, at a tempo
+    double target = 1, now = -1, old = 0; // (old: the head that is fading out, after a change of tempo)
+    double bpm = 120; int sync = 0, div = 0;
+    TempoStand stand;
     DelayLine dl[2];
     Biquad lp, hp, bump;
     double wowPh[2] = {}, flPh[2] = {}, wowD = 0, flD = 0, drift = 0, driftT = 0;

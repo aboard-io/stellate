@@ -14,6 +14,39 @@ inline double bpmIn(double b) { return b >= BPM_MIN ? std::min(b, BPM_MAX) : BPM
 constexpr double LONG_BAR = 12.5; // seconds: what waits for a bar line (a locate, another song) does not wait for a bar longer than this (under 20 BPM)
 inline double beatFits(double time, double most) { while (time > most && most > 0) time /= 2; return time; }
 
+// The tempo an echo's read head stands at. An echo whose time is a part of a beat reads its line at one place while the tempo
+// stays; when the tempo moves, a second head begins at the new place and the first fades out, so nothing is read faster or
+// slower and nothing changes pitch. A tempo on its way is followed in steps, each once it is FAR from where the head stands.
+// One that has arrived (STILL) is stood at exactly; one that only trembles, as a clock measured from outside does, once it is
+// more than its trembling (NEAR) away
+struct TempoStand {
+    static constexpr double FAR = 0.03, NEAR = 0.002, FADE = 0.04, STILL = 0.05, CALM = 0.5; // parts of the tempo; seconds
+    double now = 0, was = 0;
+    // before n samples are read. True: a new head begins at `now`, and `was` is where the old one stands
+    bool aim(double bpm, int n, double sr) {
+        const auto apart = [](double a, double b) { return std::max(a, b) / std::max(1e-9, std::min(a, b)) - 1; };
+        still = bpm < last || bpm > last ? 0 : still + n;
+        last = bpm;
+        if (apart(bpm, about) > NEAR) { about = bpm; calm = 0; } else calm += n;
+        if (now <= 0) { now = bpm; return false; }
+        const double off = apart(bpm, now);
+        if (left > 0 || off <= (still >= STILL * sr ? 0 : calm >= CALM * sr ? NEAR : FAR)) return false;
+        was = now; now = bpm;
+        step = float(1 / std::max(1.0, FADE * sr)); left = 1;
+        return true;
+    }
+    bool two() const { return left > 0; }
+    float old() { // how much of the old head this sample has (the rest is the new one's)
+        const float x = left; left = std::max(0.f, left - step);
+        return x * x * (3 - 2 * x);
+    }
+    void reset() { now = was = last = still = about = calm = 0; left = 0; }
+
+private:
+    double last = 0, still = 0, about = 0, calm = 0;
+    float left = 0, step = 0;
+};
+
 enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point
 extern const char* const TEMPO_TO_NAMES[TEMPO_TO_COUNT]; // "HOLD" .. "EARLY"
 // players wait together at a phrase's end (ScorePlayer.h): up to this place the time goes slower, until all are so many
@@ -39,6 +72,7 @@ public:
     double at(double place) const;        // the time of a place (any: the map repeats each period)
     double place(double time) const;      // the place at a time
     double length(double place) const;    // a sixteenth's length there
+    double written(double place) const;   // the tempo written there, without the breaths and the swell (perBpm: 1)
     double steady(double a, double b) const; // the one tempo from a to b (0: it bends, steps or breathes there)
 
 private:
@@ -47,6 +81,7 @@ private:
     double late(double p, double* slope = nullptr) const; // how late the breaths make a place of the song, in sixteenths
     double plain(double p) const;        // the time and the place as they are without breaths, past the end as well
     double unplain(double t) const;
+    double tempoIn(int cell, double f) const; // the points' own
     double lengthIn(int cell, double f) const;
     double within(int cell, double f) const; // the time from a cell's start to f of it
     std::vector<Seg> segs;

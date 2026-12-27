@@ -68,7 +68,7 @@ struct KindUnit : Unit {
     }
     bool pending = false, slur = false;
     void control(const Block& b) override {
-        c.hz = c.key = b.hz * s88m::exp2(b.in[1] / 12.0); c.held = b.held; c.bpm = b.song.bpm; c.beat = b.song.beat; c.running = b.song.running; c.now = now; now += uint64_t(b.n);
+        c.hz = c.key = b.hz * s88m::exp2(b.in[1] / 12.0); c.held = b.held; c.bpm = b.song.bpm; c.pace = b.song.step * 60 * sr; c.beat = b.song.beat; c.running = b.song.running; c.now = now; now += uint64_t(b.n);
         fill(b.in);
         if (pending) {
             pending = false; c.n = 0; c.env = 1;
