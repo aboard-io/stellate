@@ -4447,6 +4447,7 @@ chords-after = After { $chord }
 chords-changed-in = { $count ->
    *[other] This changes all { $count } parts that share these chords ({ $parts }).
     }
+chords-close-up = Delete and close gap
 chords-copy = Duplicate
 chords-cut = longer than what is left of { $part }
 chords-earlier = Move earlier
@@ -4455,6 +4456,7 @@ chords-hear = Hear
 chords-in = { $chord } in { $part }
 chords-later = Move later
 chords-longer = Lengthen
+chords-no-shorter = There’s no more room that way.
 chords-one-is-left = Each part needs a chord. Edit this one or add another first.
 chords-run-past = { $part } ends after { $bars ->
     [one] { $bars } bar
@@ -4463,7 +4465,10 @@ chords-run-past = { $part } ends after { $bars ->
     [one] beat
    *[other] { $lost } beats
     } won’t play.
+chords-put-beat = Insert a beat
 chords-shorter = Shorten
+chords-split = Split
+chords-take-beat = Delete a beat
 chords-turn-down = Invert down
 chords-turn-up = Invert up
 chord-why-above-home = Down a semitone

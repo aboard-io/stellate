@@ -3,10 +3,10 @@
 per session             by hand: motions  about     typed: presses  keys  about
 the progression                  8.0    12.8 s           1.0    16.6    5.8 s
 another chord                    3.9     5.8 s           1.0     5.7    2.8 s
-one bar holds two                3.9     6.0 s           1.0    15.0    5.4 s
-one more at the end              2.1     3.0 s           1.0     7.0    3.2 s
-one less                         2.0     2.8 s           1.0     4.3    2.4 s
+one bar holds two                2.8     4.0 s           1.0    14.8    5.4 s
+one more at the end              3.1     4.5 s           1.0     7.0    3.2 s
+one less                         2.0     2.8 s           1.0     6.5    3.0 s
 two change places                2.0     2.8 s           1.0     9.2    3.8 s
 all of it again                  6.4     9.9 s           1.0    17.3    6.0 s
 
-the chord that was wanted was among those offered 67 times in 100. Not offered, most often: IV>V7 10, set i>ii7 9, set I>ii7 8, set IV>ii7 8, iv>V7 7, I>I 7, i>i 7, VII>V7 6
+the chord that was wanted was among those offered 68 times in 100. Not offered, most often: set IV>V7 10, set i>ii7 9, set I>ii7 8, set IV>ii7 8, I>I 7, i>i 7, set VII>V7 6, set iv>V7 5
