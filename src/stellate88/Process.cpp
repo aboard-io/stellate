@@ -1814,7 +1814,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const int og = S.outOf(tr); // (section 35: into a bus, or the master)
         StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
         const bool apart = stageOn && kitApart(t), stands = stageOn && src != nullptr && !apart && tr.depth >= 0;
-        if (tr.place.render != PLACE_OFF && places[t] && !stands) { // PLACE (section 67): the track put around the listener, before its width and pan
+        if (tr.place.render != PLACE_OFF && places[t] && !stands && !apart) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
