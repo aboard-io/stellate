@@ -70,7 +70,7 @@ export async function encoder({w, h, fps, rate, scale = 1}) {
           throw new Error('Picture and sound lengths disagree');
         await Promise.all([video.end(),sound.end()]);
         if (error) throw error;
-        execFileSync('ffmpeg',['-nostdin','-v','error','-i',picture,'-i',audio,'-c','copy',file]);
+        execFileSync('ffmpeg',['-nostdin','-v','error','-copyts','-i',picture,'-i',audio,'-c','copy',file]);
         const packets = Number(execFileSync('ffprobe',['-v','error','-select_streams','a','-count_packets',
           '-show_entries','stream=nb_read_packets','-of','csv=p=0',file]));
         return {bytes:readFileSync(file), mime:'video/webm', ext:'webm', frames, packets};
