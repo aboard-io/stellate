@@ -11,7 +11,7 @@ late: [
 ["kit/genre-picks.js","1x7u4s12eaj"],
 ["kit/iconsvg.js","bw51se2gwk"],
 ["kit/kit.js","26tskqv6486"],
-["kit/shelf.js","1b1tlqe5dgv"],
+["kit/shelf.js","2fysjbon61o"],
 ["kit/video-icons.js","5l5avtxe9u"],
 ["kit/video-pictures.js","r8yg32sbwf"],
 ["kit/video.js","2ebfwnfbd93"],

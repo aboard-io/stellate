@@ -445,8 +445,17 @@ function mount(el, host) {
   };
   page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (piano) piano.off(); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   paint(); wants = root.requestAnimationFrame(frame); void shown;
-  // (an address says which table to begin with, #lab:table/in@piano-prepared. A song that has a table keeps it)
-  root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && p.things.every(t => table().things.some(x => x.kind === t.kind)))?.id) || '', go: v => { if (!T.START.some(p => p.id === v)) return; begun = v; if (!table()) begin_(v); } });
+  // (an address says which table to begin with, #lab:table/in@piano-prepared. A song that has one like it keeps its own; one
+  // that has another gives way, or the address would show what it does not say. Undo brings that back)
+  const like = p => p.things.every(t => table().things.some(x => x.kind === t.kind));
+  root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && like(p))?.id) || '', go: v => {
+    const start = T.START.find(p => p.id === v), other = table();
+    if (!start) return;
+    begun = v;
+    if (other && like(start)) return;
+    begin_(v);
+    if (other) host?.toast?.(msg('files-is-open-undo-brings-the-last', { name: start.name }));
+  } });
 }
 root.S88Table = { mount, stop, targets, get page() { return page; } };
 })(window);
