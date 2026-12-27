@@ -6,10 +6,12 @@
 //               touch are played on one stroke. Hair sticks and slips; a stick only scrapes; a saw has teeth, and each is heard as it goes by.
 //               An arm is never still: how fast, how hard and how near the bridge it draws all wander, and a long note swells. It slows to turn
 //   the fingers stop one string at a time, land a little beside the note and mend it, and after a while the hand begins to roll
+//   machines    split the box, snap a string or knock its pegs loose; a wrench turns a peg until the string snaps or hangs (Broken.h)
 //   a hand      plucks a string by itself (Guitar.cpp's plucked cello)
 //   the body    is a cello's own: 343 shapes that its wood rings in, and the open strings that nobody holds (Wood.h)
 //   the pegs    let a string down. It gives way more to the same bow, and at last it only growls
 #pragma once
+#include "Broken.h"
 #include "Rung.h"
 #include "../Deeds.h"
 #include "../Guitar.h"
@@ -30,6 +32,9 @@ class Cello : public Thing {
         { 590, 0.06f, 0.6f, 2 }, { 840, 0.05f, 0.5f, 4 }, { 1210, 0.04f, 0.4f, 5 }, { 1800, 0.03f, 0.3f, 6 }, { 2700, 0.02f, 0.2f, 7 } };
     static constexpr float PULLS = 1.5f;
     static constexpr float HAIRS = 24, PITCH = 2, SLOWS = 1.4f; // cm either way from its middle; the saw's teeth to the centimetre (look.js draws as many); from how far off its end it slows down
+    // where its pegs are, cm: look.js has them there
+    static constexpr float PEGS[STRINGS][3] = { { -7.8f, 3, 112.8f }, { -7.8f, 3, 116.6f }, { 7.8f, 3, 118.4f }, { 7.8f, 3, 114.7f } };
+    static constexpr Frame FRAME { 41, 110, 8, 2.6f, PEGS };
     struct Body {
         float bow = 0, way = 1;     // where the string crosses the bow, cm from its middle, and which way it is drawn
         float down = 0;             // how firmly it lies there
@@ -39,6 +44,7 @@ class Cello : public Thing {
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
+        Broken<STRINGS> ruin;
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -52,14 +58,16 @@ class Cello : public Thing {
     Deeds deeds[STRINGS];
     Op op, finger;
     Rung wood;
+    Rough<22> splits;
     double sr = 48000;
     long tooth = 0;
     float shake[STEP] = {}, tone = 0, joined = 0, snag = 0, bowWas = 0, sand = 0, cuts = 0, dipK = 0, dipR = 0, dipA = 0, dipB = 0;
     uint32_t grain = 1;
     int clock = 0, since = 0, bow = HAIR;
 
-    static int stringOf(int note) { int s = 0; while (s + 1 < STRINGS && note >= OPEN[s + 1]) ++s; return s; }
-    float slack(const World& w, int s) const { return -w.dial(s == 0 ? D::PEGC : s == 1 ? D::PEGG : s == 2 ? D::PEGD : D::PEGA); }
+    // the highest string that has it. One that snapped leaves its notes to the next one down; -1: nothing is left that has it
+    int stringOf(int note) const { for (int s = STRINGS - 1; s >= 0; --s) if (note >= OPEN[s] && !b.ruin.gone[s]) return s; return -1; }
+    float slack(const World& w, int s) const { return -w.dial(s == 0 ? D::PEGC : s == 1 ? D::PEGG : s == 2 ? D::PEGD : D::PEGA) - b.ruin.off[s]; }
     // what wanders: from one chance to the next, so many a second, -1 to 1
     static float wander(const World& w, float rate, uint32_t who) {
         const float t = float(double(w.now) * double(w.dt) * double(rate)), at = std::floor(t), f = t - at, g = f * f * (3 - 2 * f);
@@ -98,6 +106,7 @@ class Cello : public Thing {
         if (note < OPEN[0]) note += 12 * ((OPEN[0] - note + 11) / 12); // (it has nothing lower)
         note = std::min(note, 84);
         const int s = stringOf(note);
+        if (s < 0) { for (int i = 0; i < STRINGS; ++i) if (Voice& v = voice[size_t(i)]; v.held && !w.silent) { v.held = false; tell_(w, i, STEP); } return; }
         if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = 0.55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
@@ -116,17 +125,18 @@ class Cello : public Thing {
     void tell_(World& w, int s, int n) { Voice& v = voice[size_t(s)]; if (v.on) kind::CELLO.block({ v.buf, v.st }, ctl(w, s, n)); }
     void done(World& w) {
         const Put& p = w.me();
+        const float open = b.ruin.open();
         float cut = 0; sand = cuts = 0;
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == CUT) cut += p.lies[i].key; else if (p.lies[i].what == SAND) sand += p.lies[i].key; }
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
-            d.slack = slack(w, s); d.air = 1 - std::min(0.97f, sand / 26); d.cut = std::min(1.f, cut / 40);
+            d.slack = slack(w, s); d.air = 1 - std::min(0.97f, sand / 26); d.cut = std::min(1.f, cut / 40 + open);
             d.rough = bow == HAIR ? 0.f : bow == STICK ? 1.f : 2.2f;
             d.spots = 0;
             const float hz = World::hertz(float(OPEN[s]) - d.slack);
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) if (p.lies[i].what == PENCIL) d.spot[d.spots++] = Deeds::mass(1 - p.lies[i].at, p.lies[i].key / 4, WEIGHS[s], LONG, hz, 0.02f);
         }
-        cuts = std::min(1.f, cut / 40);
+        cuts = std::min(1.f, cut / 40 + open);
         wood.tuned(sand * 0.25f, 1 / std::sqrt(1 + sand * 0.12f));
     }
 
@@ -161,9 +171,9 @@ public:
         dipK = 2 * s88m::cos(6.2831853f * 98 / float(rate)); dipR = s88m::exp2(-float(9.0647 * 49 / rate)); // (98 Hz, as wide as it is high over two)
         op.type = OP_PHYS; op.wave = 11; op.damp = 18; op.snap = 0; op.cons = 100; op.breath = 40;
         for (Deeds& d : deeds) { d.shake = shake; d.clock = &clock; }
-        wood.provision(rate, SHAPE, 10);
+        wood.provision(rate, SHAPE, 10); splits.provision(rate, 0.35f);
     }
-    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = 0; } wood.rest(); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
+    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = 0; } wood.rest(); splits.reset(); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
     void begin(World&) override { b = {}; }
     void seam(World&) override {}
     void key(World& w, int note, float how) override {
@@ -212,16 +222,34 @@ public:
         if (what == HIT) { hit(w, 250, 30 + 370 * how * how, at, 0.35f, 0); return; }
         int s = 0;
         while (s + 1 < STRINGS && key >= OPEN[s + 1]) ++s;
+        if (b.ruin.gone[s]) return;
         if (what == PLUCK) pull(w, s, std::max(2.5f, at * 0.28f * LONG * 100), std::clamp(how, 0.05f, 1.f));
         else if (how > 0) for (auto* l : { &voice, &pizz }) if (Voice& v = (*l)[size_t(s)]; v.on && v.held && (l == &pizz || s != b.string || b.note < 0)) v.held = false; // (one that rests on it stops it)
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 12) / 75, Rung::softOf(q.with), q.when); return true; }
+    void snapped(World& w, unsigned which, uint32_t n, float when) { // (it lets go, and lashes the wood. What was bowed there goes on where it can)
+        for (int s = 0; s < STRINGS; ++s) if (which >> s & 1) {
+            for (auto* l : { &voice, &pizz }) { Voice& v = (*l)[size_t(s)]; v.on = v.held = false; v.heard = 0; }
+            if (!w.unheard(int(when))) splits.contact(0.14f, 2.8f, 0.9f, 0.25f, n + uint32_t(s) * 97u, int(when));
+            if (b.note >= 0 && b.string == s) take(w, b.note, b.vel, true);
+        }
+    }
+    bool struck(World& w, const Blow& q) override {
+        if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, -slack(w, s) - b.ruin.off[s])) snapped(w, 1u << s, q.n, q.when); return true; }
+        const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
+        float split = 0;
+        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
+        if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.1f + 0.6f * split, 1.2f, 0.5f, std::min(1.f, 0.4f + split), q.n, int(q.when)); splits.rattle(0.07f + 0.15f * split, 0.8f, 3, q.n + 5u, int(q.when)); }
+        return true;
+    }
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
         const float gain = w.dial(D::LOUD) * 0.5f, off = 1 - 9 / float(sr), snap = 1 - 9000 / float(sr);
         const float over = std::max(0.f, w.dial(D::FORCE) - 80) * 0.05f, groan = 6 * over * over * (1.2f - w.dial(D::SPEED) * 0.006f); // (the last of it is more than any player would)
-        float dry[STEP] = {}, l[STEP] = {}, r[STEP] = {};
+        float dry[STEP] = {}, l[STEP] = {}, r[STEP] = {}, cracks[2][STEP] = {};
+        splits.play(cracks[0], cracks[1], n, 1, 1);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
             const float knock = wood.tick(at);
@@ -248,20 +276,23 @@ public:
         }
         // the wood: what it adds goes when the box is full of sand. A string that is held, or let down, does not ring along
         unsigned busy = b.note >= 0 ? 1u << b.string : 0u;
-        for (int s = 0; s < STRINGS; ++s) if (slack(w, s) > 0.2f || slack(w, s) < -0.2f || deeds[s].spots > 0) busy |= 1u << s;
+        for (int s = 0; s < STRINGS; ++s) if (slack(w, s) > 0.2f || slack(w, s) < -0.2f || deeds[s].spots > 0 || b.ruin.gone[s]) busy |= 1u << s;
         rings.run(box, dry, l, r, n, (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts), 0.5f, busy, sr);
-        for (int i = 0; i < n; ++i) for (const auto& [x, o] : { std::pair { l[i], &out.l[0][i] }, std::pair { r[i], &out.r[0][i] } }) {
+        for (int i = 0; i < n; ++i) for (const auto& [x, o] : { std::pair { l[i] + cracks[0][i], &out.l[0][i] }, std::pair { r[i] + cracks[1][i], &out.r[0][i] } }) {
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
         wood.settle();
     }
-    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && !rings.ringing(); }
+    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && splits.quiet() && !rings.ringing(); }
     int tell(float* to) const override {
         to[0] = float(b.string); to[1] = b.stop; to[2] = b.bow; to[3] = b.down;
         for (int s = 0; s < STRINGS; ++s) { const Voice &v = voice[size_t(s)], &p = pizz[size_t(s)]; to[4 + s] = std::min(1.f, (v.on ? v.heard * 3 : 0) + (p.on ? p.down : 0)); }
         to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3);
-        return 10;
+        to[10] = to[11] = 0; // (which strings are gone, a bit each; and three cracks)
+        for (int s = 0; s < STRINGS; ++s) to[10] += b.ruin.gone[s] ? float(1 << s) : 0.f;
+        to[11] = float(b.ruin.crackAt(0) + 256 * b.ruin.crackAt(1) + 65536 * b.ruin.crackAt(2));
+        return 12;
     }
 };
 
