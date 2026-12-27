@@ -190,7 +190,8 @@ window.S88Rooms.made.io = async (el, g) => {
   const paint = () => {
     const s = S(), io = getIo(), top = el.scrollTop;
     const pdcSamples = M.status && M.status.mix && M.status.mix.pdc ? Number(M.status.mix.pdc.total || 0) : 0;
-    const rtMs = Units.number((io.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, io.sampleRate), { places: 1 });
+    const out = window.S88Web && window.S88Web.latency ? window.S88Web.latency() : 0; // (a browser says how long its way out is; an interface has a buffer each way)
+    const rtMs = Units.number(out ? 1000 * out + pdcSamples * 1000 / Math.max(8000, io.sampleRate) : (io.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, io.sampleRate), { places: 1 });
     const armedCount = (s.tracks || []).filter(t => !!t.arm).length;
 
     const outSel = h('select', {
@@ -217,6 +218,11 @@ window.S88Rooms.made.io = async (el, g) => {
     const web = window.S88Web && window.S88Web.soundBuffer ? window.S88Web.soundBuffer() : null, playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
     const webSel = web && h('select', { class: 'pl-pick', 'aria-label': msg('io-buffer-size'), onchange: e => { web.choose(e.target.value, playing()); paint(); } },
       [['AUTO', msg('io-buffer-auto')], ['LIVE', msg('io-buffer-live')], ['SONGS', msg('io-buffer-songs')]].map(([value, label]) => h('option', { value, selected: web.choice === value }, label)));
+    // (what there is, not what was asked for: some browsers give their own amount whatever they are asked)
+    const base = 1000 * ((web && window.S88Web.context() || {}).baseLatency || 0), kept = hand => Units.number(Math.round(1000 * web.ready(hand) + base));
+    const ready = !web ? '' : !window.S88Web.ahead || !window.S88Web.ahead() ? base ? msg('io-buffer-one', { ms: Units.number(Math.round(base)) }) : ''
+      : kept(false) === kept(true) ? msg('io-buffer-one', { ms: kept(true) }) : msg('io-buffer-ready', { song: kept(false), hand: kept(true) });
+    const readyNote = ready && h('p', { class: 'io-note', 'data-k': 'io-ready' }, ready);
     const gapsNote = web && web.told.gaps > 0 ? h('p', null, msg('io-buffer-gaps', { gaps: web.told.gaps })) : null;
 
     const lowOn = io.lowLatencyActive && io.lowLatencyLimitMs > 0;
@@ -279,6 +285,7 @@ window.S88Rooms.made.io = async (el, g) => {
               }, h('i')),
               h('b', null, msg('io-low-latency'))),
             llRange),
+          readyNote,
           gapsNote,
           h('div', { class: 'io-kv' },
             h('div', { class: 'io-stat' }, h('small', null, msg('io-round-trip')), h('b', null, msg('io-ms', { value: rtMs }))),

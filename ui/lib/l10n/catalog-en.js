@@ -5550,6 +5550,8 @@ io-buffer-size = Buffer size
 io-buffer-auto = Automatic
 io-buffer-live = Small, for playing live
 io-buffer-songs = Large, for listening
+io-buffer-ready = { $song } ms of sound kept ready while a song plays, { $hand } ms while you play
+io-buffer-one = { $ms } ms of sound kept ready
 io-buffer-gaps = { $gaps ->
         [one] { $gaps } gap in the sound
        *[other] { $gaps } gaps in the sound
