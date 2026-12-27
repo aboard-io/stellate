@@ -35,7 +35,7 @@ Table: Compose commands
 | `paste` | `paste` | Writes the copied notes into the current place. | `paste` |
 | `del` | `del` | Removes every note of the current place. | `del` |
 | `add` | `add <midi 0..127>` | Adds one note by its MIDI number, where 60 is middle C, and plays it. | `add 60` |
-| `chord` | `chord <sym1> <sym2> ...` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
+| `chord` | `chord <C Am / F G@3 / vi / %>` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
 | `len` | `len [1..256]` | Sets the length of the pattern in steps. A length that differs from the bar makes the pattern move against it. | `len 19` |
 | `euclid` | `euclid <hits> [steps=16] [pitch]` | Writes hits spread evenly over the steps. Without a pitch it plays the key note, or the kick on a drum track. | `euclid 5 16` |
 | `genre` | `genre <name> / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre tempo [120, 126]` |
@@ -76,7 +76,7 @@ Table: Session commands
 | `section` | `section [add [bars]/copy/repeat/remove/move <n>]` | Lists the sections of the song, or adds, copies, repeats, moves or removes one. | `section copy` |
 | `key` | `key <C..B> [scale]` | Sets the key of the song, and the scale if you name one. The notes that are there do not move. | `key A MINOR` |
 | `scale` | `scale <SCALE>` | Sets the scale of the song, which the commands that work in the key follow. | `scale DORIAN` |
-| `tuning` | `tuning <name/equal/list>` | Sets the tuning of the song by name. The word alone prints the names. | `tuning just` |
+| `tuning` | `tuning <19 equal / 9/8 5/4 3/2 / fifths 696.6 x12 / a name / A=415 / list>` | Sets the tuning of the song by name. The word alone prints the names. | `tuning 19 equal` |
 | `play` | `play` | Starts the song. | `play` |
 | `stop` | `stop` | Stops the song. | `stop` |
 | `clips` | `clips [open <track> / list]` | Opens the Audio clips page on a track, or lists the clips of the active track. | `clips list` |

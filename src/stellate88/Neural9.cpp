@@ -64,7 +64,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         const Op& ok=P.ops[size_t(k)];
         stringKind[k]=strings::Body::profile(P,ok);
         if(stringKind[k]){
-            notch[k]=strings::Body::notch(stringKind[k],v.note);
+            notch[k]=strings::Body::notch(stringKind[k],engine.reg(v.t,v.note));
             opW[k]=(ok.type==OP_PHYS && ok.wave==material::ModelIndex) ? clampf(P.body.mix[4],0.f,1.f) : 1.f;
         }
     }
@@ -75,7 +75,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         const auto type=P.ops[k].type;
         if (!Capture::supports(type) || !(P.micPair || (mic && mic->ready))) continue;
         if (!mic && engine.lent->mics.take(mic,v.on)) mic->ready=false;
-        if (mic) mic->prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
+        if (mic) mic->prepare(P,type,P.ops[k].wave,engine.reg(v.t,v.note),float(engine.sr));
     }
     // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a GROUP: a bit each, and the voice's part of their buses
     const int auxGo = engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;

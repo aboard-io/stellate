@@ -1,0 +1,20 @@
+# @title Archytas, enharmonic
+# @about Archytas, enharmonic: two tiny steps, then a wide pure third.
+
+let tuning = {
+  name: "Archytas, enharmonic",
+  kind: "tuning",
+  place: "Greece",
+  region: "Europe",
+  who: "Archytas of Tarentum, about 400 BC, as later writers report him",
+  steps: [0, 62.961, 111.731, 498.045, 701.955, 764.916, 813.686],
+  ratios: ["1/1", "28/27", "16/15", "4/3", "3/2", "14/9", "8/5"],
+  phrases: [[4, 3, 2, 1], [1, 2, 3, 4]],
+  use: "The two lowest notes of each half lean on the first, and then the tune leaps a major third. Play it slowly, over a drone.",
+  varies: "The ratios are of one half of the scale. The second half is the same, a fifth up.",
+  sure: "sources",
+  source: ["Wikipedia: Enharmonic genus"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/greece/archytas-enharmonic" thing=tuning play=true

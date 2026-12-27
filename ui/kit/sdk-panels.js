@@ -13,7 +13,7 @@ const kind = t => { const has = n => t.some(x => ((x % 12) + 12) % 12 === n), lo
 /** the chords of a progression: [{deg, name, notes, beats}], each voiced near the one before */
 function chordsOf(song, n) {
   const M = root.S88, p = (song.progs || [])[n || 0]; let near = []; if (!p || !M || !M.spellChord) return [];
-  return (p.chords || []).map((c, i) => { let notes = []; try { notes = M.spellChord(c, near, 48, song.key, song.scale) || []; } catch (e) { /* a chord the model cannot spell */ } near = notes; const pcs = M.chordPcs(c, song.key, song.scale);
+  return (p.chords || []).map((c, i) => { let notes = []; try { notes = M.spellChord(c, near, 48, song.key, song.scale, song) || []; } catch (e) { /* a chord the model cannot spell */ } near = notes; const pcs = M.chordPcs(c, song.key, song.scale);
     return { i, deg: c.deg || c.root || '', name: pcs ? FLAT[((pcs.root % 12) + 12) % 12] + kind(pcs.tones || []) : '', beats: c.beats || 4, notes }; });
 }
 const sectionsOf = song => (song.sections || []).map((s, i) => ({ i, bars: (s.bars || 4) * (s.repeat || 1), name: said(s.name || ((song.scenes || []).find(x => x.id === s.scene) || {}).name || 'Section ' + (i + 1)) }));

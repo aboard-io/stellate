@@ -1,0 +1,22 @@
+# @title Twenty-two shruti
+# @about Twenty-two shruti: every place a raga may take a note.
+
+let tuning = {
+  name: "Twenty-two shruti",
+  kind: "tuning",
+  place: "North India",
+  region: "South Asia",
+  who: "Writers on raga; singers and sitar players go by ear",
+  steps: [0, 90.225, 111.731, 182.404, 203.91, 294.135, 315.641, 386.314, 407.82, 498.045, 519.551, 590.224, 611.73, 701.955, 792.18, 813.686,
+    884.359, 905.865, 996.09, 1017.596, 1088.269, 1109.775],
+  ratios: ["1/1", "256/243", "16/15", "10/9", "9/8", "32/27", "6/5", "5/4", "81/64", "4/3", "27/20", "45/32", "729/512", "3/2",
+    "128/81", "8/5", "5/3", "27/16", "16/9", "9/5", "15/8", "243/128"],
+  phrases: [[1, 5, 8, 10, 14, 17, 21]],
+  use: "Each note but Sa and Pa has two pairs of places. A raga takes one place for each of its notes, so use five to seven.",
+  varies: "Players do not agree on the figures, nor always on the number. The same note is sung higher in one raga than in another.",
+  sure: "sources",
+  source: ["Wikipedia: Shruti (music)", "The ratios: the program's drone tunings"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/north-india/shruti" thing=tuning play=true

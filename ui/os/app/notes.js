@@ -50,10 +50,14 @@ const hasSel = (/** @type {CommandCtx} */ c) => sel(c).length > 0;
 // (the walk's way in to a command on the selection: every note selected first, when the pattern has some)
 const selNeeds = (/** @type {CommandCtx} */ c) => hasSel(c) || !c.pat.notes.length ? null : /** @type {[string, object]} */ (["sel.all", {}]);
 const lo = (/** @type {CommandCtx} */ c) => c.drum ? 0 : 0, hiNote = (/** @type {CommandCtx} */ c) => c.drum ? M.padsOf(c.tr) - 1 : 127;
+/** the keys in an octave of the track: twelve, or as many as its tuning has (docs/TUNING-OCTAVES.md). keyed: the song as this track is tuned */
+const octaveOf = (/** @type {CommandCtx} */ c) => c.drum ? 12 : M.perOctave(c.s, c.tr);
+const keyed = (/** @type {Song} */ s, /** @type {any} */ tr) => KS(tr && tr.tuning ? { ...s, tuning: tr.tuning } : s);
 // Snap directional pitch edits to the scale. Octave shifts preserve accidentals.
 const movePitch = (/** @type {CommandCtx} */ c, /** @type {number} */ n, /** @type {number} */ dn) => {
   let v = clamp(n + dn, lo(c), hiNote(c));
-  if (!c.drum && c.tr.snap && dn % 12 !== 0 && !M.inScale(v, KS(c.s))) { const dir = dn > 0 ? 1 : -1; for (let k = 1; k < 12; ++k) { if (M.inScale(v + dir * k, KS(c.s))) { v += dir * k; break; } } }
+  const per = octaveOf(c);
+  if (!c.drum && c.tr.snap && dn % per !== 0 && !M.inScale(v, KS(c.s), c.tr)) { const dir = dn > 0 ? 1 : -1; for (let k = 1; k < per; ++k) { if (M.inScale(v + dir * k, KS(c.s), c.tr)) { v += dir * k; break; } } }
   return clamp(v, lo(c), hiNote(c));
 };
 // the pattern's notes as ops that set a few fields of the selected ones
@@ -341,13 +345,13 @@ const drawChoices=M.CHORDS.map((label,i)=>({
 // The shape picker can stay open while the song changes key.
 const rollOptions=(/** @type {CommandCtx} */ c)=>{
   if (c.mono) return drawChoices.slice(0,1);
-  const song=KS(c.s), scale=M.scaleSteps(song.scale) || M.SCALES.MAJOR;
+  const song=keyed(c.s,c.tr), o=M.octave(song), scale=M.scaleSteps(song.scale) || M.SCALES.MAJOR;
   if (scale.length===7) return drawChoices;
   const H=window.S88Chords, names=H.rootNames(song);
   return drawChoices.map(choice=>{
     if (['NOTE','POWER','OCTAVE'].includes(choice.label)) return choice;
-    const roots=scale.map(n=>n+song.key).filter(n=>H.rollPitches(n,song,choice.label).length);
-    const hint=roots.length===12?'All roots':roots.length?roots.map(n=>names[n%12]).join(' '):'No roots';
+    const roots=(o ? o.steps.map(n=>n+o.key) : scale.map(n=>n+song.key)).filter(n=>H.rollPitches(n,song,choice.label).length);
+    const hint=roots.length===12?'All roots':roots.length?roots.map(n=>o ? o.name(n,false) : names[n%12]).join(' '):'No roots';
     if (!roots.length) return {...choice,hint,disabled:true,tip:'No complete shape fits this scale'};
     return {...choice,hint,tip:roots.length===12?'Start on any pitch':'Start on '+hint};
   });
@@ -357,9 +361,9 @@ const drawMode=(/** @type {CommandCtx} */ c)=>c.mono ? 0 : U.roll.chord;
 /** @type {NotesParts['drawPitches']} */
 function drawPitches(root,mono) {
   const kind=mono?'NOTE':M.CHORDS[U.roll.chord] || 'NOTE';
-  return window.S88Chords.rollPitches(root,KS(M.song),kind).filter(n=>n>=0 && n<=127);
+  return window.S88Chords.rollPitches(root,keyed(M.song,M.song.tracks[U.track]),kind).filter(n=>n>=0 && n<=127);
 }
-const chordAt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => window.S88Chords.rollPitches(a.n, KS(c.s), a.shape || 'TRIAD').filter(n => n >= 0 && n <= 127);
+const chordAt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => window.S88Chords.rollPitches(a.n, keyed(c.s, c.tr), a.shape || 'TRIAD').filter(n => n >= 0 && n <= 127);
 /** @type {NotesParts['drawHint']} */
 function drawHint(pitches) {
   if (!pitches.length) {
@@ -367,16 +371,16 @@ function drawHint(pitches) {
     if (choice?.disabled) return 'No fit. Choose another shape.';
     return M.scaleSteps(KS(M.song).scale)?.length===7 ? 'Choose a root in the scale.' : 'Try a root on '+choice.hint;
   }
-  const name=window.S88Chords, root=pitches[0];
-  const tones=pitches.map(p=>p-root);
+  const name=window.S88Chords, root=pitches[0], own=keyed(M.song,M.song.tracks[U.track]), o=M.octave(own);
+  const tones=pitches.map(p=>o ? Math.round(o.pitch(p)-o.pitch(root)) : p-root);
   const q=name.QUALS.find(q=>{
     const intervals=name.intervals(q);
     return intervals.length===tones.length && intervals.every((v,i)=>v===tones[i]);
   });
-  const chord=q ? name.rootNames(M.song)[root%12]+' '+name.qualityName(q) :
+  const chord=q ? (o ? o.name(root,false) : name.rootNames(M.song)[root%12])+' '+name.qualityName(q) :
     pitches.length===2 && tones[1]===12 ? 'Octave' :
-    pitches.length===1 ? 'Top of range' : A.readNotes(pitches.map(n=>({n,s:0,l:1})),M.song)[0];
-  return chord+'   '+pitches.map(n=>M.noteName(n)).join(' ');
+    pitches.length===1 ? 'Top of range' : A.readNotes(pitches.map(n=>({n,s:0,l:1})),/** @type {any} */ (own))[0];
+  return chord+'   '+pitches.map(n=>o ? o.name(n) : M.noteName(n)).join(' ');
 }
 /** notes on a new line: each keeps its place, and the highest of those that begin together takes the line's pitch there. Those under
  *  it go as far as it does. line: [step, pitch] points in order. only: which notes, or all of them under the line. Gives [its number,
@@ -513,14 +517,14 @@ C.defs('notes', [
     icon: (c,a) => {
       if (!a.dn) return a.ds<0?'noteEarlier':'noteLater';
       if (c.drum) return a.dn<0?'left':'right';
-      if (Math.abs(a.dn)===12) return a.dn<0?'noteOctaveDown':'noteOctaveUp';
+      if (Math.abs(a.dn)===octaveOf(c)) return a.dn<0?'noteOctaveDown':'noteOctaveUp';
       return a.dn<0?'noteLower':'noteRaise';
     },
     keys: ['left', 'right', 'up', 'down', 'shift+left', 'shift+right', 'shift+up', 'shift+down'], requires: ['notes.sel'],
-    keyArgs: (c, key) => { const big = /shift/.test(key), d = /left|down/.test(key) ? -1 : 1; return /left|right/.test(key) ? { ds: d * (big ? A.arrangeParts.stepsPerBar(c.tr.div) : 1) } : { dn: d * (big ? (c.drum ? 1 : 12) : 1) }; },
+    keyArgs: (c, key) => { const big = /shift/.test(key), d = /left|down/.test(key) ? -1 : 1; return /left|right/.test(key) ? { ds: d * (big ? A.arrangeParts.stepsPerBar(c.tr.div) : 1) } : { dn: d * (big ? (c.drum ? 1 : octaveOf(c)) : 1) }; },
     tip: (c,a) => a.ds ? 'Move the selection '+Math.abs(a.ds)+(Math.abs(a.ds)===1?' step':' steps')+(a.ds<0?' earlier':' later')
       : !a.dn ? 'Nudge the selection' : c.drum ? 'Move hits to the '+(a.dn<0?'previous':'next')+' pad'
-      : (a.dn<0?'Lower':'Raise')+' selected notes'+(Math.abs(a.dn)===12?' by an octave':c.tr.snap?' in the scale':' by a semitone'), gen: (c, r) => r() < 0.5 ? { ds: r() < 0.5 ? -1 : 1 } : { dn: r() < 0.5 ? -1 : 12 }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('sel.move')).run(c, a) },
+      : (a.dn<0?'Lower':'Raise')+' selected notes'+(Math.abs(a.dn)===octaveOf(c)?' by an octave':c.tr.snap?' in the scale':M.octave(c.s,c.tr)?' by a key of the tuning':' by a semitone'), gen: (c, r) => r() < 0.5 ? { ds: r() < 0.5 ? -1 : 1 } : { dn: r() < 0.5 ? -1 : 12 }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('sel.move')).run(c, a) },
   { id: 'sel.move', needs: selNeeds, args: { dn: 'int', ds: 'num', exact: 'bool?', wrap: 'bool?' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'MOVE THE SELECTION',
     icon: (c,a) => a.ds && !a.dn ? a.ds<0?'noteEarlier':'noteLater' : 'hand', requires: ['notes.sel'],
     tip: (c,a) => !a.dn && Math.abs(a.ds)===A.arrangeParts.stepsPerBar(c.tr.div)/4
@@ -544,7 +548,7 @@ C.defs('notes', [
   { id: 'sel.dup', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DUPLICATE NOTES', icon: 'noteRepeat', keys: ['cmd+d'], requires: ['notes.sel'], tip: 'Duplicate the selection after itself, or a step later where there is no room', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), span = Math.ceil(Math.max(...ns.map(n => n.s + NL(n))) - s0); const by = (/** @type {number} */ d) => ns.map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + d, id: 0, lines: [] }))).filter(n => n.s < rowLength(c,n.n)), after = by(span); return addAndSelect(c, after.length ? after : by(1)); } },
   { id: 'sel.flip', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'FLIP', icon: 'noteFlip', requires: ['notes.sel'], tip: c => c.drum ? 'Exchange high and low pad rows' : 'Turn high notes into low ones and low notes into high ones', gen: () => ({}),
-    run: c => { const ns = sel(c).map(i => c.pat.notes[i]), lo0 = Math.min(...ns.map(n => n.n)), hi0 = Math.max(...ns.map(n => n.n)); return setSelNotes(c, nt => ({ n: c.drum ? clamp(hi0 + lo0 - nt.n, 0, M.padsOf(c.tr) - 1) : clamp(c.tr.snap ? M.snapToScale(hi0 + lo0 - nt.n, KS(c.s)) : hi0 + lo0 - nt.n, 0, 127) })); } },
+    run: c => { const ns = sel(c).map(i => c.pat.notes[i]), lo0 = Math.min(...ns.map(n => n.n)), hi0 = Math.max(...ns.map(n => n.n)); return setSelNotes(c, nt => ({ n: c.drum ? clamp(hi0 + lo0 - nt.n, 0, M.padsOf(c.tr) - 1) : clamp(c.tr.snap ? M.snapToScale(hi0 + lo0 - nt.n, KS(c.s), c.tr) : hi0 + lo0 - nt.n, 0, 127) })); } },
   { id: 'sel.reverse', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'BACKWARDS', icon: 'noteReverse', requires: ['notes.sel'], tip: 'Reverse the order in time. Keep each pitch and duration.', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), e0 = Math.max(...ns.map(n => n.s + Math.max(1, Math.round(NL(n))))); return setSelNotes(c, nt => ({ s: clamp(s0 + e0 - nt.s - Math.max(1, Math.round(NL(nt))), 0, c.pat.len - 1) })); } },
   { id: 'sel.quantize', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'QUANTISE', icon: 'noteQuantise', requires: ['notes.sel'], tip: 'Align starts and lengths to whole steps', gen: () => ({}), run: c => setSelNotes(c, nt => ({ o: 0, l: Math.max(1, Math.round(NL(nt))) })) },
@@ -715,7 +719,7 @@ const inSub = (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @type {
 const two = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = subsOf(c).map((u, k) => ({ k, notes: c.pat.notes.filter(n => E.subInside(u, n)) })).filter(x => x.notes.length > 1); if (!l.length) return null; const { k, notes } = l[rnd(r, l.length)], a = notes[rnd(r, notes.length)], b = notes[rnd(r, notes.length)]; return { k, from: [a.s, a.n], to: [b.s, b.n] }; };
 /** a third of the notes shown a scale step or two away, a quarter another level; on drums the level, a flam or a step along, and one hit more @param {CommandCtx} c @param {number} k @param {() => number} R */
 const mutateSub = (c, k, R) => {
-  const u = subsOf(c)[k], here = c.pat.notes.map((n, i) => E.subInside(u, n) ? i : -1).filter(i => i >= 0), snap = (/** @type {number} */ n) => clamp(M.snapToScale(n, KS(c.s)), u.lo, u.hi);
+  const u = subsOf(c)[k], here = c.pat.notes.map((n, i) => E.subInside(u, n) ? i : -1).filter(i => i >= 0), snap = (/** @type {number} */ n) => clamp(M.snapToScale(n, KS(c.s), c.tr), u.lo, u.hi);
   const ops = E.setNotes(c.s, c.t, c.p, here, n => { const x = R(), y = R(), v = n.v ?? 100;
     if (!c.drum) return x < 0.35 ? { n: snap(n.n + (y < 0.5 ? -2 : 2)) } : x > 0.75 ? { v: clamp(Math.round(v + (y - 0.4) * 40), 48, 127) } : {};
     return { v: clamp(Math.round(v + (y - 0.5) * 44), 35, 127), ...(x > 0.72 ? { r: (n.r || 1) > 1 ? 1 : 2 } : x < 0.18 && u.len >= 4 ? { s: u.s + (n.s - u.s + 1) % u.len } : {}) }; });
@@ -855,11 +859,11 @@ function rollProgression() {
 }
 /** @type {NotesParts['chordRows']} */
 function chordRows(chords=rollProgression()?.chords || []) {
-  const s=M.song, rows=new Set(/** @type {number[]} */ ([]));
+  const s=M.song, rows=new Set(/** @type {number[]} */ ([])), tr=s.tracks[U.track], per=M.perOctave(s,tr), own=M.octave(s) || M.octave(s,tr);
   for (const ch of chords) {
-    const pcs=M.chordPcs(ch,s.key,s.scale);
+    const pcs=own ? window.S88Octave.chord(ch,s,tr) : M.chordPcs(ch,s.key,s.scale);
     if (!pcs) continue;
-    for (const offset of pcs.tones) rows.add((pcs.root+offset)%12);
+    for (const offset of pcs.tones) rows.add((pcs.root+offset)%per);
     rows.add(pcs.bass);
   }
   return rows;
@@ -869,9 +873,9 @@ function rowsOf(p,f=foldMode(),high=96) {
   if (!f) return null;
   const set=new Set(p.notes.map(n=>n.n));
   if (f!==3) {
-    const pcs=f===2 ? chordRows() : null;
-    for (let n=24;n<=high;n++)
-      if (pcs?.size ? pcs.has(n%12) : M.inScale(n,KS(M.song))) set.add(n);
+    const pcs=f===2 ? chordRows() : null, tr=M.song.tracks[U.track], per=M.perOctave(M.song,tr);
+    for (let n=per===12 ? 24 : 0;n<=(per===12 ? high : 127);n++)
+      if (pcs?.size ? pcs.has(n%per) : M.inScale(n,KS(M.song),tr)) set.add(n);
   }
   return [...set].sort((a,b)=>b-a);
 }
@@ -899,7 +903,7 @@ const intervals = ['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','per
   'perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
 A.readNotes = (notes,s) => {
   if (notes.length < 2) return [];
-  const pitches = notes.map(n=>n.n);
+  const o = M.octave(s), pitches = notes.map(n=>o ? Math.round(o.pitch(n.n)) : n.n); // (what is said is said of half steps)
   const bass = Math.min(...pitches);
   if (notes.length === 2) {
     const d = Math.max(...pitches)-bass;

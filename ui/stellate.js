@@ -2077,9 +2077,11 @@ const SCALE_STEPS = { MAJOR: MODES.ION, MINOR: MODES.AEO, DORIAN: MODES.DOR, PHR
   MIXOLYDIAN: MODES.MIX, 'HARMONIC MIN': MODES.HAR, 'PENTA MAJOR': MODES.PMAJ, 'PENTA MINOR': MODES.PENT, BLUES: MODES.BLUES,
   HIJAZ: MODES.HIJAZ, SHUR: MODES.SHUR, HOMAYUN: MODES.HOMAYUN, CHAHARGAH: MODES.CHAHARGAH, PELOG: MODES.PELOG,
   CHROMATIC: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
+/** a scale's keys over the key: one of these, or the song's own way of writing any other @param {string} scale @returns {number[] | undefined} */
+const stepsOf = scale => /** @type {any} */ (SCALE_STEPS)[scale] || (S88.scaleSteps ? S88.scaleSteps(scale) : null)?.map((/** @type {number} */ v) => Math.round(v)) || undefined;
 /** @param {number} key @param {string} scale */
 function scaleOps(key, scale) {
-  const sc = SCALE_STEPS[scale] || SCALE_STEPS.MAJOR, L = sc.length, fdiv = /** @param {number} a @param {number} b */ (a, b) => Math.floor(a / b);
+  const sc = stepsOf(scale) || SCALE_STEPS.MAJOR, L = sc.length, fdiv = /** @param {number} a @param {number} b */ (a, b) => Math.floor(a / b);
   /** @param {number} n */
   const degOf = n => { const rel = n - key, oct = fdiv(rel, 12), pc = rel - oct * 12; let k = 0; for (let i = 0; i < L; ++i) if (sc[i] <= pc) k = i; return { g: oct * L + k, rem: pc - sc[k] }; };
   /** @param {number} d */
@@ -2107,7 +2109,7 @@ function scaleOps(key, scale) {
 // a version 3 chord's root and lift (as the engine reads {deg, tr} in the song's scale)
 /** @param {{ deg?: string, tr?: number }} c @param {number} key @param {string} scale @returns {BandChordRoot} */
 function chordRoot(c, key, scale) {
-  const sc = /** @type {number[]} */ ((SCALE_STEPS[scale] || SCALE_STEPS.MAJOR).length === 7 ? SCALE_STEPS[scale] : SCALE_STEPS.MAJOR);
+  const own = stepsOf(scale), sc = /** @type {number[]} */ (own && own.length === 7 ? own : SCALE_STEPS.MAJOR);
   const d = ROMAN.indexOf(/** @type {string} */ (c.deg).toUpperCase().replace(/[^IV]/g, '')), tr = /** @type {number} */ (c.tr) | 0;
   return { root: mod(key + sc[d] + tr, 12), lift: tr };
 }
@@ -5430,11 +5432,11 @@ B.scaleOfGenre = name => {
 // the seven degrees a chord's numeral counts in (the engine's, src/stellate88/Chords.cpp: the scale's own when it has
 // seven, else the major scale's), and the seven-note mode a scale's notes come from (its colour: MORE LIKE's moves)
 /** @param {string} scale */
-const degreesOf = scale => { const sc = SCALE_STEPS[scale]; return sc && sc.length === 7 ? sc : SCALE_STEPS.MAJOR; };
+const degreesOf = scale => { const sc = stepsOf(scale); return sc && sc.length === 7 ? sc : SCALE_STEPS.MAJOR; };
 /** @type {Record<string, string>} */
 const PARENT7 = { 'PENTA MAJOR': 'MAJOR', 'PENTA MINOR': 'MINOR', BLUES: 'MINOR', PELOG: 'PHRYGIAN', CHROMATIC: 'MAJOR' };
 /** @param {string} scale @returns {number[]} */
-const colourOf = scale => { const sc = SCALE_STEPS[scale]; return sc && sc.length === 7 ? sc : /** @type {number[]} */ (SCALE_STEPS[PARENT7[scale] || 'MAJOR']); };   // (each parent is a scale)
+const colourOf = scale => { const sc = stepsOf(scale); return sc && sc.length === 7 ? sc : /** @type {number[]} */ (SCALE_STEPS[PARENT7[scale] || 'MAJOR']); };   // (each parent is a scale)
 // each song section's genre (null where it has none); the song's genres, the section `at`'s first
 B.sectionGenres = song => {
   const b = /** @type {BandRecord} */ ((song && song.band) || {}), secs = (song && song.sections) || [], ml = b.moreLike;

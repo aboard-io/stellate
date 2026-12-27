@@ -943,7 +943,7 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool poste
                 if (gone && note == v.note && v.stack[k] != note) {
                     v.note = v.stack[k];
                     if (v.gesture.slot>=0)
-                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0,throwFor(t));
+                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,reg(v.t, v.note),v.vel,true,v.gesture.hand>=0,throwFor(t));
                     v.pitchTarget = keyPitch(v.t, v.note);
                     if (patchOf(v).glideMode == GM_SLIDE || (v.move.on && v.glideMs <= 0)) v.pitch = v.pitchTarget;
                     if (v.layer < 0) moveHand(v, patchOf(v), v.pitch, false);
@@ -1221,7 +1221,7 @@ bool Engine::renderWood(int t, int i0, int i1) {
         unsigned busy = 0;
         if (on && which < 4) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, v.note) + 1) * 1.5f + .5f);
+            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f);
         }
         const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {

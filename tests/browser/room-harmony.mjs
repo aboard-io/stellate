@@ -96,8 +96,10 @@ const third = await ev(() => S88.song.tuning.scale[3]); assert.ok(third > 390 &&
 await undo(); assert.equal(await ev(() => S88.song.tuning.name), 'JUST', 'one Undo');
 await page.locator('[data-k=c7]').focus(); await page.keyboard.press('Enter'); await page.locator('.t-row .rg input').fill('5/4'); await page.keyboard.press('Enter'); assert.ok(await ev(() => S88.song.tuning.scale[6] > S88.song.tuning.scale[5]), 'no step goes past the one below'); await undo();
 await page.locator('[data-k=c7]').focus(); await page.keyboard.press('Enter'); await page.locator('.t-row .rg input').fill('3/2'); await page.keyboard.press('Enter'); assert.ok(Math.abs(await ev(() => S88.song.tuning.scale[6]) - 701.955) < 0.01);
-await page.locator('[data-k=typed]').fill('9/8 5/4 4/3 3/2 5/3 15/8'); await page.locator('[data-k=use]').click(); assert.equal(await ev(() => S88.song.tuning.scale.length), 7);
-await page.locator('[data-k=typed]').fill('9/8 hello'); await page.locator('[data-k=use]').click(); assert.match(await page.locator('.t-wrong').innerText(), /hello/);
+await page.locator('.r-tuning .tu-type').fill('9/8 5/4 4/3 3/2 5/3 15/8'); await page.locator('.r-tuning [data-k="tuning:write"]').click(); assert.equal(await ev(() => S88.song.tuning.scale.length), 7);
+await page.locator('.r-tuning .tu-type').fill('9/8 hello'); await page.locator('.r-tuning [data-k="tuning:write"]').click(); assert.match(await page.locator('.r-tuning .t-line .ch-says').innerText(), /hello/);
+await page.locator('.r-tuning [data-k=edo]').focus(); await page.keyboard.press('ArrowRight'); assert.equal(await ev(() => S88.song.tuning.scale.length), 13, 'one more even step');
+await page.locator('.r-tuning [data-k=ref69-415]').click(); assert.deepEqual(await ev(() => S88.song.ref), { n: 69, hz: 415 }); await undo();
 await page.locator('.t-file').setInputFiles({ name: 'five.scl', mimeType: 'text/plain', buffer: Buffer.from('! five.scl\n!\nFive notes\n 5\n!\n 9/8\n 5/4\n 3/2\n 5/3\n 2/1\n') });
 await page.waitForFunction(() => S88.song.tuning.scale.length === 5);
 await page.getByRole('button', { name: 'One sound' }).click();

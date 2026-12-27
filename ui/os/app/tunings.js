@@ -4,11 +4,20 @@
 // Each is one step to undo. The tunings that have names are D.TUNINGS (os/core/defs.js).
 (function () {
 'use strict';
-const { S88: M, S88App: A, S88Ops: O, S88C: C, S88Host: Host, S88TuningLine: T } = window;
+const { S88: M, S88App: A, S88Ops: O, S88C: C, S88Host: Host, S88TuningLine: T, S88Edits: E } = window;
 /** @typedef {Record<string, any>} Args */
 const WHERE = ['song', 'track', 'lock'];
 
 const there = (/** @type {CommandCtx} */ c, /** @type {Args} */ a) => (a.where === 'track' && c.tr && c.tr.tuning) || c.s.tuning || null;
+/** the tracks whose octave is not twelve keys, with how it lies on them: every one, or T alone @param {CommandCtx} c @param {Args} a @returns {{ t: number, o: S88OctaveOf }[]} */
+const tuned = (c, a) => c.s.tracks.flatMap((tr, t) => { const o = tr.mode === 3 || tr.mode === 4 || a.t != null && a.t !== t ? null : M.octave(c.s, tr); return o && o.per !== 12 && tr.patterns.some(p => p.notes.length) ? [{ t, o }] : []; });
+/** the tracks that no tuning reaches, and why: 'drums' (a pad has its own pitch), 'audio' (a recording is as it was played), 'fixed' (a sound
+ * whose pitch does not follow the keys), 'out' (another instrument plays them) @param {any} s @returns {{ t: number, why: string }[]} */
+A.untuned = s => s.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => {
+  const ops = (tr.patch?.ops || []).filter((/** @type {any} */ o) => o.type !== 'OFF' && o.level > 0);
+  const why = tr.mode === 3 ? 'drums' : tr.mode === 4 || tr.freeKind === 'AUDIO' ? 'audio' : tr.midiPort > 0 && !tr.midiLocal && tr.midiLocal != null ? 'out' : ops.length && ops.every((/** @type {any} */ o) => o.fixed || o.keytrack === 0) ? 'fixed' : '';
+  return why && tr.patterns.some((/** @type {any} */ p) => p.notes.length || p.lanes?.length || p.clips?.length) || why === 'audio' || why === 'out' ? [{ t, why }] : [];
+});
 /** a line as it would be put there @param {CommandCtx} c @param {Args} a @returns {any} */
 const read = (c, a) => T.read(a.text, { key: c.s.key || 0, now: there(c, a) });
 /** why a line cannot be put there, or nothing @param {CommandCtx} c @param {Args} a */
@@ -20,7 +29,7 @@ const wrong = (c, a) => {
   const r = read(c, a); return r.error || (where === 'lock' && r.t && r.t.scale.length > 128 ? 'The lock holds 128 lines.' : '');
 };
 /** a track's own reference, as its own tuning keeps one: the key that sounds nearest the note, and its pitch @param {any} t @param {{ n: number, hz: number }} ref @param {number} key */
-const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear(t, key, ref.n), hz: ref.hz });
+const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear({ ...t, ref: -1, hz: 0 }, key, ref.n), hz: ref.hz }); // (as it is without the reference it may have)
 /** a reference worth keeping: none where the keys would be as they are without it @param {any} tuning @param {{ n: number, hz: number }} r */
 const keptRef = (tuning, r) => (tuning || Math.abs(r.hz - T.hzOf(r.n)) > 0.001 ? r : null);
 const saidRef = (/** @type {{ n: number, hz: number }} */ r) => M.noteName(r.n).replace(/-?\d+$/, '') + ' = ' + Math.round(r.hz * 100) / 100 + ' Hz';
@@ -54,6 +63,17 @@ C.defs('global', [
       if (where === 'track') { const own = r.ref ? ownRef(t, r.ref, c.s.key || 0) : t || (c.s.tuning ? { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 } : null); return O.equal(c.tr.tuning || null, own) ? [] : [O.set(['tracks', c.t, 'tuning'], own)]; }
       const ref = r.ref ? keptRef(t, r.ref) : undefined;
       return [...O.equal(c.s.tuning || null, t) ? [] : [O.set(['tuning'], t)], ...ref === undefined || O.equal(c.s.ref || null, ref) ? [] : [O.set(['ref'], ref)]]; } },
+  { id: 'tuning.carry', args: { back: 'bool?', t: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.back ? 'BACK TO TWELVE KEYS' : 'MOVE THE NOTES TO THE NEAREST PITCHES', icon: 'noteQuantise',
+    tip: (c, a) => a.back ? 'Move each note to the nearest key of twelve, so the tune is itself again without this tuning' : 'A tune written on twelve keys, moved to the keys of this tuning that sound nearest, so it is the same tune in the new tuning',
+    words: ['retune the notes', 'convert', 'keep the tune', 'transpose to the tuning', 'edo'], examples: [{ say: 'a tune from twelve, now that the song is in 31 equal', args: {} }],
+    when: (c, a) => tuned(c, a).length > 0, whyNot: 'The tuning has twelve keys to the octave, so the notes are where they belong', needs: () => ['tuning.write', { text: '31 equal' }],
+    gen: (c, r) => ({ back: r() < 0.3 }),
+    run: (c, a) => { const ops = /** @type {Op[]} */ ([]);
+      for (const { t, o } of tuned(c, a)) { const move = (/** @type {Note[]} */ ns) => ns.map(n => ({ ...n, n: a.back ? o.toTwelve(n.n) : o.fromTwelve(n.n) }));
+        c.s.tracks[t].patterns.forEach((pt, k) => E.musics(pt).forEach(({ at, q }) => { const T1 = ['tracks', t, 'patterns', k, ...at];
+          if (q.notes.length) ops.push(O.set(T1.concat('notes'), move(q.notes)));
+          (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T1.concat('subs', j, 'vars'), sb.vars.map(v => ({ ...v, notes: move(v.notes) }))))); })); }
+      return ops; } },
   { id: 'tuning.kbm', args: { where: 'str?' }, label: 'EXPORT A KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Which note each key plays, and the pitch it is tuned from, as a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain'); } },
   { id: 'song.ref', args: { n: 'int?', hz: 'num?' }, writes: ['ref'], label: 'TUNE FROM', icon: 'scale', short: 'PITCH',

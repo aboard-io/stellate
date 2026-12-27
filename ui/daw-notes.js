@@ -22,7 +22,7 @@ const toolName = {
 const M = window.S88, A = window.S88App, C = window.S88C, E = window.S88Edits, P = window.S88Plain, { h, icon, slider, menu, choice } = P;
 const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform || '');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, R = () => A.U.roll, BLACK = [1, 3, 6, 8, 10];
-const noteTxt = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
+const noteTxt = (n, tr) => musicLabels ? musicLabels.noteName(n, false, tr) : M.noteName(n);
 Object.assign(P.ICONS, {
   minus: 'M5 12h14', fillwin: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   tpointer: { lines: 'M6 3l12 10h-6.500l3.500 7-2.500 1.200-3.500-7L6 18z' }, tpencil: { lines: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500' },
@@ -74,7 +74,7 @@ const leaving = new Set();
 /** how each pattern was first seen, before a hand moved it */ const homes = {};
 /** the view of the notes in front, and what an address asks of the next one to be made */ let front1 = null, wish = null;
 const baseOf = window.S88DawNoteBase?.(g), writeOf = window.S88DawNoteWrite?.(g); // (ui/daw-note-write.js)
-const recordOf = window.S88DawNoteRecord?.(g), menuOf = window.S88DawNoteMenu?.(g); // (ui/daw-note-record.js, ui/daw-note-menu.js)
+const recordOf = window.S88DawNoteRecord?.(g), menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.js, ui/daw-note-menu.js)
 const handsOf = window.S88DawNoteHands(g); // (ui/daw-note-hands.js: what a press does)
 let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)
@@ -108,12 +108,13 @@ function notes(body, k0 = U.k, t0 = U.t) {
     metre = window.S88Piece.metre(S()), inSteps = n => n * perBar(tr) / 16, told = !sung && Number.isInteger(inSteps(metre.bar)) && Number.isInteger(inSteps(metre.beat)),
     beatSteps = sung ? 4 : told ? inSteps(metre.beat) : perBar(tr) / 4, world = window.S88World ? window.S88World.now(S()) : {}, cyc = sung ? null : cycleOf(tr, world.rhythm), guide = drum && window.S88World ? guideOf(tr, window.S88World.inSong(S(), S().theory?.guide)) : null, spb = cyc ? cyc.steps : told ? inSteps(metre.bar) : beatSteps * 4, names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum, !!sung), sel = sung ? sung.sel : () => R().selKey === t + ':' + pi ? R().sel : [], pick = sung ? sung.pick : idxs => run('sel.set', { idxs });
   if (drum) U.pad = clamp(U.pad, 0, names.length - 1);
-  const sc = !drum && !sung ? world.scale : null, inKey = n => sc ? window.S88World.say(sc, n - (S().key || 0)).in : M.inScale(n, S()); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
+  // (a tuning whose octave is not twelve keys has rows of its own: docs/TUNING-OCTAVES.md)
+  const tuned = drum ? null : M.octave(S(), tr), sc = !drum && !sung && !tuned ? world.scale : null, inKey = n => sc ? window.S88World.say(sc, n - (S().key || 0)).in : M.inScale(n, S(), tr); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
   // the rows, top to bottom: every one, the key's, or those with notes
   // the other hand, where two tracks play one instrument: its notes are seen here too, and a press on one brings it to the front
   const duet = drum || sung ? null : window.S88Piece.hands(S(), t), t2 = duet && duet.left >= 0 ? (duet.left === t ? duet.right : duet.left) : -1, pi2 = t2 >= 0 ? patAt(k, t2) : -1;
   const other = () => (pi2 >= 0 && perBar(S().tracks[t2]) === perBar(tr) ? S().tracks[t2]?.patterns[pi2]?.notes || [] : []);
-  const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, other: other(), drum, pads: names?.length, fold, pad: U.pad, inKey }), { used, lo, hi } = kept; let { rows } = kept;
+  const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, other: other(), drum, pads: names?.length, fold, pad: U.pad, inKey, keys: tuned }), { used, lo, hi } = kept; let { rows } = kept;
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, RULE = 20, CHORDS = t2 >= 0 && baseOf ? baseOf.high() : 0, TOP = RULE + CHORDS;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
   const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
@@ -176,7 +177,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const draw = () => {
     const q = pat(); if (!q || !cv.isConnected) return; const mine = hands?.now(), on = mine ? mine.on : new Set(sel()), put = mine ? mine.notes : q.notes, HT = rows.length * RH, c = on2(cv, HT), beat = cyc ? cyc.beat : beatSteps;
     rows.forEach((n, r) => {
-      if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && n % 12 === (S().key || 0)) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
+      if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && (tuned ? (n - tuned.key) % tuned.per === 0 : n % 12 === (S().key || 0))) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
       c.fillStyle = n === U.pad ? `color-mix(in srgb, ${col} 12%, #fff)` : '#fff'; c.fillRect(0, r * RH, W, RH);
       for (let s = 0; s < len(n); ++s) { c.fillStyle = (cyc ? cyc.parts.findLastIndex(a => a <= s % spb) + (cyc.parts.length % 2 ? Math.floor(s / spb) : 0) : Math.floor(s / beat)) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill();
         if (guide && guide.at.has(s % guide.len)) { c.fillStyle = 'rgba(53, 102, 191, .22)'; c.fill(); c.fillStyle = '#3566bf'; c.beginPath(); c.arc(x(s) + sw() / 2, r * RH + RH / 2, Math.min(3, sw() / 5), 0, Math.PI * 2); c.fill(); } }
@@ -312,7 +313,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     { label: msg('notes-shift-a-step-earlier'), off: !can('drum.shift', { pad: n, by: -1 }), go: () => run('drum.shift', { pad: n, by: -1 }) }, { label: msg('notes-shift-a-step-later'), off: !can('drum.shift', { pad: n, by: 1 }), go: () => run('drum.shift', { pad: n, by: 1 }) }, '-',
     { label: msg('notes-select-the-row'), go: () => { run('sel.set', { idxs: pat().notes.map((q, i) => q.n === n ? i : -1).filter(i => i >= 0) }); paint(); } }, { label: msg('notes-clear-the-row'), bad: true, off: !can('drum.clear', { pad: n }), go: () => run('drum.clear', { pad: n }) }], { label: names[n] });
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[n]), 18), h('span', null, names[n])), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
-    : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? ml.label : noteTxt(n), isBlack = !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
+    : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? tuned?.fifth && ml.label === 'C' ? noteTxt(n, tr) : ml.label : noteTxt(n, tr), isBlack = tuned ? !!tuned.fifth && !tuned.plain(n) : !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n, tr), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 
   // ---- under a finger, a bin and the menu's dots stand beside what is chosen. (With a pointer there are the keys and the right button)
   const pin = sung || !matchMedia('(pointer: coarse)').matches ? null : h('div', { class: 'nepin', hidden: true }, h('button', { type: 'button', 'data-k': 'ne:bin', 'aria-label': msg('notes-remove'), onclick: () => { run('sel.delete'); paint(); } }, icon('bin', 20)),
@@ -333,7 +334,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const where = ev => { const r = cv.getBoundingClientRect(), z = cv.offsetWidth / r.width || 1, X = (ev.clientX - r.left) * z, Y = (ev.clientY - r.top) * z; return { // (a page may show it larger or smaller)
       X, Y, s: clamp(X / sw(), 0, grid - 0.001), n: rows[clamp(Math.floor(Y / RH), 0, rows.length - 1)] }; };
   cv.feedbackAt = (px, py) => { // (what a comment is about: ui/feedback-names.js)
-    const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n);
+    const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n, tr);
     return hit(w) >= 0 ? msg('feedback-a-note', { name }) : name;
   };
   const hit = w => sung ? sung.hit(view, w) : space.hit(w);
@@ -515,7 +516,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
   const side = () => h('div', { class: 'side' }, h('b', null, picked.length > 1 ? msg(drum ? 'count-hits' : 'count-notes', { count: picked.length })
-    : drum ? names[one.n] : microOf(one.n) ? microOf(one.n).label : noteTxt(one.n)),
+    : drum ? names[one.n] : tuned ? noteTxt(one.n, tr) : microOf(one.n) ? microOf(one.n).label : noteTxt(one.n)),
   h('div', null, all(msg('notes-loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(msg('notes-chance'), 'p', { about: msg('notes-how-often-it-plays') })),
   h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), !pin && h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.dup'), b(msg('notes-remove'), 'sel.delete')));
   const beside = w88 && w88.panel(ctx) || one && !step?.open() && side();

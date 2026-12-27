@@ -1187,23 +1187,28 @@ M.scaleSteps = name => {
   const t = String(name ?? '');
   if (Object.hasOwn(M.SCALES, t)) return M.SCALES[t];
   if (written.has(t)) return written.get(t) ?? null;
-  const l = /^0( \d+)+$/.test(t) ? t.split(' ').map(Number) : null, ok = l && l.every((v, i) => v < 12 && (!i || v > l[i - 1])) ? l : null;
+  const l = /^0( \d+(\.\d+)?)+$/.test(t) ? t.split(' ').map(Number) : null, ok = l && l.every((v, i) => v < 12 && (!i || v > l[i - 1])) ? [...new Set(l.map(v => Math.floor(v + 0.5)))].filter(v => v < 12) : null; // (between two keys: the nearest)
   if (written.size > 500) written.clear();
   written.set(t, ok);
   return ok;
 };
 M.NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-M.noteName = n => M.NOTE_NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
-M.inScale = (note, st) => (M.scaleSteps(st.scale) || M.SCALES.MAJOR).includes(((note - st.key) % 12 + 12) % 12);
-M.snapToScale = (note, st) => { for (let d = 0; d < 12; ++d) { if (M.inScale(note - d, st)) return note - d; if (M.inScale(note + d, st)) return note + d; } return note; };
+/** where the tuning's octave is not twelve keys, how it lies on them (ui/os/music/octave.js); null: it is twelve. s: the song, none for the one that is open @type {S88Model['octave']} */
+M.octave = (s, tr) => { s ||= M.song; return s && (s.tuning || tr && tr.tuning) && M.octaveOf ? M.octaveOf(s, tr) : null; };
+/** keys to the octave of a song, or of a track of it: twelve, mostly @type {S88Model['perOctave']} */
+M.perOctave = (s, tr) => M.octave(s, tr)?.per || 12;
+M.noteName = (n, tr) => { const o = M.octave(M.song, tr); return o ? o.name(n) : M.NOTE_NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
+M.inScale = (note, st, tr) => { const o = st.tuning || tr ? M.octave(st, tr) : null; return o ? o.in(note) : (M.scaleSteps(st.scale) || M.SCALES.MAJOR).includes(((note - st.key) % 12 + 12) % 12); };
+M.snapToScale = (note, st, tr) => { const o = M.octave(st, tr); for (let d = 0; d < (o ? o.per : 12); ++d) { if (M.inScale(note - d, st, tr)) return note - d; if (M.inScale(note + d, st, tr)) return note + d; } return note; };
 M.CHORDS = ['NOTE', 'TRIAD', 'SEVENTH', 'SUS', 'OPEN', 'OCTAVE', 'POWER'];
-M.chordOf = (root, st, kind) => { // stacked within the scale
+M.chordOf = (root, st, kind, tr) => { // stacked within the scale
+  const o = st.tuning || tr ? M.octave(st, tr) : null; if (o) { const l = o.stamp(root, kind); return l.length ? l : [root]; }
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
   const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
-  const pick = (/** @type {number} */ n) => { const d = deg + n, o = Math.floor(d / 7); return root + (sc[d % 7] + o * 12 - sc[deg]); };
+  const pick = (/** @type {number} */ n) => { const d = deg + n, up = Math.floor(d / 7); return root + (sc[d % 7] + up * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);
 };
 
@@ -1672,7 +1677,7 @@ M.CHORD_QUALITY_NAMES = { MAJ: '', MIN: 'm', 7: '7', MAJ7: 'maj7', M7: 'm7', DIM
 /** @type {Record<string, number>} */
 const NOTE_PCS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 M.NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-const notePc = (/** @type {string | undefined} */ n) => { if (!n) return -1; let r = NOTE_PCS[n[0].toUpperCase()]; if (r == null) return -1; for (const c of n.slice(1)) r += c === '#' ? 1 : c === 'b' ? -1 : 0; return ((r % 12) + 12) % 12; };
+const notePc = (/** @type {string | undefined} */ n) => { if (!n) return -1; let r = NOTE_PCS[n[0].toUpperCase()]; if (r == null) return -1; for (const c of n.slice(1)) r += c === '#' ? 1 : c === 'b' ? -1 : 0; return ((r % 12) + 12) % 12; }; // (C^, Cv: a key of the tuning up or down, octave.js)
 /** @type {[string, number][]} */
 const ROMANS = [['VII', 7], ['III', 3], ['VI', 6], ['IV', 4], ['II', 2], ['V', 5], ['I', 1]];
 // a degree ('bVII', 'ii') in a key and scale: { root, minor } or null
@@ -1698,11 +1703,15 @@ M.chordPcs = (c, key = (M.song && M.song.key) || 0, scale = (M.song && M.song.sc
   const tr = clamp((c.tr || 0) | 0, -12, 12);
   return { root: (((root + tr) % 12) + 12) % 12, bass: (((bass + tr) % 12) + 12) % 12, tones: tones.slice(), lift: tr, q };
 };
+/** the same as keys: its classes modulo the octave's keys, its tones counted in keys. (Half steps and keys are one thing in twelve) @type {S88Model['chordKeyed']} */
+M.chordKeyed = (c, key, scale, song) => { const p = M.chordPcs(c, key, scale), o = p && song ? M.octave(song) : null; return o && p ? o.put(c, p) : p; };
 // Keep the letter of each chord member (C minor has Eb, F# major has A#).
 // Inversions affect voicing, not the names on a one-octave keyboard.
 M.chordKeys = (ch,s) => {
   const pcs=M.chordPcs(ch,s.key,s.scale);
   if (!pcs) return [];
+  const between=/[\^v]/.test(ch.root || '') ? M.octave(/** @type {any} */ (s)) : null, on=between?.put(ch,pcs);
+  if (on) return pcs.tones.map((interval,i)=>({pc:(pcs.root+interval)%12,name:/** @type {S88OctaveOf} */ (between).name(on.root+on.tones[i],false),interval}));
   const root=ch.root && !pcs.lift?ch.root:M.NOTE_NAMES[pcs.root];
   const letters='CDEFGAB', start=letters.indexOf(root[0].toUpperCase());
   return pcs.tones.map(interval=>{
@@ -1716,24 +1725,26 @@ M.chordKeys = (ch,s) => {
 };
 // the notes of a chord: the bass at or above `low`, then the other tones above it, each nearest the previous chord's upper
 // notes (smooth voice leading), or with none in close position from the tone after the bass. [bass, ...upper]
-M.spellChord = (c, prev = [], low = 48, key, scale) => {
+M.spellChord = (c, prev = [], low = 48, key, scale, song) => { // song: whose tuning, where its octave is not twelve keys
   if (prev && !Array.isArray(prev) && typeof prev === 'object') { // (chord, song, near): the screen's way, voiced around `near`
     const s = prev, near = typeof low === 'number' ? low : 60;
-    return M.spellChord(c, [near], Math.max(24, Math.round(near) - 19), s.key || 0, s.scale || 'MAJOR');
+    const o = M.octave(s);
+    return M.spellChord(c, [near], Math.max(24, Math.round(near) + (o ? o.over(Math.round(near), -19) : -19)), s.key || 0, s.scale || 'MAJOR', s);
   }
-  const w = /** @type {any} */ (c), p = w && w.tones && w.root != null && !w.deg && !w.q ? /** @type {ChordPcs} */ (w) : M.chordPcs(w, key, scale);
+  const w = /** @type {any} */ (c), p = w && w.tones && w.root != null && !w.deg && !w.q ? /** @type {ChordPcs} */ (w) : M.chordKeyed(w, key, scale, song);
   if (!p) return [];
+  const per = song && M.octave(song)?.per || 12;
   low = clamp(low | 0, 0, 115);
-  const bassNote = low + (((p.bass - low) % 12) + 12) % 12, pcs = /** @type {number[]} */ ([]);
-  for (const t of p.tones) { const pc = (((p.root + t) % 12) + 12) % 12; if (!pcs.includes(pc)) pcs.push(pc); }
+  const bassNote = low + (((p.bass - low) % per) + per) % per, pcs = /** @type {number[]} */ ([]);
+  for (const t of p.tones) { const pc = (((p.root + t) % per) + per) % per; if (!pcs.includes(pc)) pcs.push(pc); }
   const out = [];
   if (prev && prev.length) {
     const centre = prev.reduce((a, b) => a + b, 0) / prev.length;
-    for (const pc of pcs) { let best = -1; for (let n = pc; n < 128; n += 12) { if (n <= bassNote) continue; if (best < 0 || Math.abs(n - centre) < Math.abs(best - centre)) best = n; } if (best >= 0) out.push(best); }
+    for (const pc of pcs) { let best = -1; for (let n = pc; n < 128; n += per) { if (n <= bassNote) continue; if (best < 0 || Math.abs(n - centre) < Math.abs(best - centre)) best = n; } if (best >= 0) out.push(best); }
   } else {
     let start = 0; pcs.forEach((pc, q) => { if (pc === p.bass) start = (q + 1) % pcs.length; });
     let last = bassNote;
-    for (let q = 0; q < pcs.length; ++q) { const pc = pcs[(start + q) % pcs.length], n = last + 1 + ((((pc - (last + 1)) % 12) + 12) % 12); if (n > 127) break; out.push(n); last = n; }
+    for (let q = 0; q < pcs.length; ++q) { const pc = pcs[(start + q) % pcs.length], n = last + 1 + ((((pc - (last + 1)) % per) + per) % per); if (n > 127) break; out.push(n); last = n; }
   }
   return [bassNote, ...out.sort((a, b) => a - b)];
 };

@@ -42,7 +42,7 @@ Table: Parameters of tool
 
 Returns: the slot of the insert, counted from 0.
 
-Errors: `Unknown studio tool` for another name. `Remove an insert before adding` when the track has three inserts. A knob that the tool does not have is named with the ones it has.
+Errors: `Unknown studio tool` for another name. A knob that the tool does not have is named with the ones it has.
 
 > **Note:** The length of a "TAPE LOOP" also takes a length of music up to one bar, such as "1 bar" or "dotted 1/8". It then follows the tempo.
 

@@ -151,7 +151,7 @@ X.heads = sc => {
   let next = 0, drums = 0; return sc.parts.map((/** @type {any} */ p) => {
     let ch = 9, port = 0; if (p.drums) port = drums++; else { if (next % 16 === 9) ++next; port = next >> 4; ch = next % 16; ++next; }
     const cc = (/** @type {number} */ n, /** @type {number|null|undefined} */ v) => v == null ? [] : [{ at: 0, o: -1, b: [0xB0 | ch, n, clamp(Math.round(v), 0, 127)] }];
-    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...(p.drums ? [] : from(sc.tuned || 0, ch)), ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
+    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...(p.drums ? [] : from(p.tuned ?? sc.tuned ?? 0, ch)), ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
   });
 };
 const CC = /** @type {Record<string, number>} */ ({ LEVEL: 7, PAN: 10, CUTOFF: 74, RESONANCE: 71, DECAY: 75, 'SEND A': 94, 'SEND B': 93, 'SEND C': 91 });

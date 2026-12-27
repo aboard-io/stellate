@@ -731,10 +731,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "spell") { // (chord, prev notes?, low?) -> notes, the bass first
         Chord c;
         double beats = 4;
-        if (!chordFromJson(a[0], doc["key"].integer(0), doc["scale"].str("MAJOR"), c, beats)) return Json::array();
+        const auto oct = keyOctave(doc["tuning"], doc["key"].integer(0), doc["scale"].str("MAJOR"));
+        if (!chordFromJson(a[0], doc["key"].integer(0), doc["scale"].str("MAJOR"), c, beats, oct.get())) return Json::array();
         int prev[maxTones + 1], np = 0, out[maxTones + 1];
         for (const auto& x : a[1].items()) if (np <= maxTones && x.isNumber()) prev[np++] = std::clamp(x.integer(60), 0, 127);
-        const int n = spellChord(c, prev, np, std::clamp(I(2, 48), 0, 115), out);
+        const int n = spellChord(c, prev, np, std::clamp(I(2, 48), 0, 115), out, oct ? oct->per : 12);
         Json r = Json::array();
         for (int i = 0; i < n; ++i) r.push(out[i]);
         return r;

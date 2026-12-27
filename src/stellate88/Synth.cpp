@@ -212,7 +212,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     const int lane = rt.laneNow;
     float src[numModSrcs] = {};
-    src[4] = glfo; src[5] = v.vel; src[6] = float(v.note - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
+    src[4] = glfo; src[5] = v.vel; src[6] = float(reg(v.t, v.note) - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
     exprSources(v, src); // PRESSURE, SLIDE, BEND (RELEASE VEL: 0, its key is down)
     for (int q = 0; q < base.npaths; ++q) for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = base.paths[size_t(q)].n > 0 ? base.paths[size_t(q)].pl[0].p[a] / 127 : 0.f; // (a path at its first place)
     for (const Route& r : base.mod) if (r.slot >= 0 && r.src && r.amt != 0) gx[r.slot] += r.via ? src[r.src] * r.amt / 100 * src[r.via] : src[r.src] * r.amt / 100;
@@ -328,8 +328,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
-        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
-            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
+        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,reg(t, note),v.vel,
+            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,reg(t, note),uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
     if (strokeLog != nullptr && strokeLog->size() < strokeLog->capacity()) strokeLog->push_back({ sampleClock + uint64_t(std::max(0, blockPos)), t, note, v.gesture.hit });
@@ -455,7 +455,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             int& rr = rt.rr[std::max(0, v.pad) & (maxPads - 1)][i];
             // a chop the operator carries is of one recording: that sample, no zones or round robins (section 31)
             const bool chopped = o.nsl > 0 && o.slice != -1;
-            const int smp = chopped ? o.sample : bank.pick(o.sample, note, vel, o.rrMode, rr, rnd(t));
+            const int smp = chopped ? o.sample : bank.pick(o.sample, v.pad >= 0 ? note : reg(t, note), vel, o.rrMode, rr, rnd(t));
             s.smp = smp;
             if (o.rrMode == 3) { s.vary = s88m::pow(2.f, srand(t) * 30 / 1200); s.gain = 0.82f + frand(t) * 0.18f; }
             const Sample* sm = smp >= 0 && size_t(smp) < bank.samples.size() ? &bank.samples[size_t(smp)] : nullptr;
@@ -499,7 +499,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; // (the string takes the memory a model had here: that model starts again before it reads it)
             pl.w = 0;
             pl.x1 = pl.apX = pl.apY = pl.dc = pl.dcY = 0;
-            const double hz = o.fixed ? o.hz : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
+            const double hz = o.fixed ? o.hz : noteHz(v.pad < 0 && cur->song.tracks[size_t(t)].oct ? keyPitch(t, note) : note) * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
             const int N = std::clamp(int(sr / std::max(1.0, hz)), 2, pluckLen - 2);
             if (o.wave != PL_BOWED) {
                 const float bright = clampf(o.pos / 127, 0, 1);
@@ -636,7 +636,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             const Op& o = P.ops[size_t(i)];
             if (!isSingingOp(o) || !v.choirs[i] || hers(v, P, o)) continue; // (THE SINGER's own line sings)
             ChoirSetup cs;
-            choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
+            choirSetup(cs, o, P, reg(v.t, note), cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
             sing(v, i, v.released, cs);
@@ -730,7 +730,7 @@ uint32_t Engine::diceAt(int t, uint32_t count, uint32_t salt) const {
 void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
     v.move = {};
     bool open = false;
-    const hand::Manner* m = P.drv.on || v.pad >= 0 ? nullptr : hand::mannerOf(P, v.note, open);
+    const hand::Manner* m = P.drv.on || v.pad >= 0 ? nullptr : hand::mannerOf(P, reg(v.t, v.note), open);
     if (m == nullptr) return;
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
@@ -758,10 +758,10 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
     const uint8_t join = uint8_t(flags >> NOTE_JOIN & 3);
-    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note, join);
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, reg(v.t, note), join);
     const bool turns = v.held && join >= JOIN_STROKE && bowedOnly(P); // (marked a stroke of its own: the bow turns on the string)
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,(v.held && !turns) || flows,v.gesture.hand>=0,throwFor(v.t,flags));
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,reg(v.t, note),float(vel)/127,(v.held && !turns) || flows,v.gesture.hand>=0,throwFor(v.t,flags));
     v.note = note;
     v.posted = false;
     owned(v, striking);
@@ -829,7 +829,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 const Op& o = P.ops[size_t(vo)];
                 if (!isSingingOp(o) || !v.choirs[vo] || hers(v, P, o)) continue;
                 ChoirSetup cs;
-                choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
+                choirSetup(cs, o, P, reg(v.t, note), cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 sing(v, vo, false, cs);
@@ -960,7 +960,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
     float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
     lv0 *= horn ? v.lfoAmt[0] - lipped.less * P.lfo[0].depth / 100 : v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
-    float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
+    float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(reg(v.t, v.note) - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };
     exprSources(v, src); // PRESSURE, SLIDE, BEND
     // (docs/CUBE.md part two) the paths: on through their places (the voice card's envelope times, as the envelopes'), each

@@ -89,7 +89,7 @@ function heard(r, base, last) {
   const f = (s.fx || []).findIndex((x, i) => !same(x, was.fx[i])), one = s.tracks.findIndex(x => x.mode !== 4); if (one < 0) return null; const tune = s.tracks[one].mode === 3 ? hits(s.tracks[one].kit) : LINE;
   if (f >= 0 || !same(s.mix, was.mix) || !same(s.tuning, was.tuning)) { const q = phrased(s, one, tune); if (q && f >= 0 && f < q.tracks[one].sends.length) q.tracks[one].sends[f] = 80; return q; }
   if (s.tracks[one].mode === 3) return null; const M = root.S88;
-  if (!same(s.progs, was.progs)) { const p = s.progs.find((x, i) => !same(x, was.progs[i])); let at = 0; const n = p ? p.chords.slice(0, 8).flatMap(c => { const a = at, l = Math.max(4, Math.min(32, (c.beats || 4) * 4)); at += l; const q = M.chordPcs(c, s.key, s.scale); return q ? q.tones.map(i => [a, 48 + q.root + i, l, 92]) : []; }).filter(x => x[0] < 128) : []; return n.length ? phrased(s, one, n) : null; }
+  if (!same(s.progs, was.progs)) { const p = s.progs.find((x, i) => !same(x, was.progs[i])); let at = 0; const n = p ? p.chords.slice(0, 8).flatMap(c => { const a = at, l = Math.max(4, Math.min(32, (c.beats || 4) * 4)); at += l; if (M.octave(s)) return M.spellChord(c, [], 48, s.key, s.scale, s).map(n => [a, n, l, 92]); const q = M.chordPcs(c, s.key, s.scale); return q ? q.tones.map(i => [a, 48 + q.root + i, l, 92]) : []; }).filter(x => x[0] < 128) : []; return n.length ? phrased(s, one, n) : null; }
   return null;
 }
 root.S88DocRun = { repl, book, heard, written, played };

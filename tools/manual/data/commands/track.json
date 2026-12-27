@@ -1350,6 +1350,46 @@
     "song.scale",
     "chalk.draw"
    ]
+  },
+  "tuning.write": {
+   "about": "Tunes the song, a track or the lines of a track's lock from one typed line.",
+   "args": {
+    "text": "The tuning, such as `19 equal`, `13 of 3/1`, a list of ratios or cents, `harmonics 8-16`, `fifths 696.6 x12`, a name from the list, or `A=415`.",
+    "where": "`song`, `track` or `lock`. Without it, the song."
+   },
+   "changes": "the song's tuning and reference, or the track's",
+   "example": "tuning.write text=\"19 equal\"",
+   "see": [
+    "song.ref",
+    "tuning.carry",
+    "tuning.set",
+    "tunings"
+   ]
+  },
+  "tuning.carry": {
+   "about": "Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same.",
+   "args": {
+    "back": "Moves them the other way, to the nearest key of twelve.",
+    "t": "The track, counted from 0. Without it, every track with notes."
+   },
+   "needs": "a tuning whose octave is not twelve keys",
+   "changes": "the notes of the patterns",
+   "example": "phrase.put t=2 bar=1 bars=1 text=\"c4@8 g4@8\"\ntuning.write text=\"31 equal\"\ntuning.carry",
+   "see": [
+    "tuning.write",
+    "tunings"
+   ]
+  },
+  "tuning.kbm": {
+   "about": "Saves which note each key plays, and the pitch it is tuned from, as a Scala keyboard map.",
+   "args": {
+    "where": "`song` for the whole song, `track` for the selected track. Without it, the song."
+   },
+   "example": "tuning.kbm where=\"song\"",
+   "see": [
+    "tuning.import",
+    "tuning.write"
+   ]
   }
  }
 }

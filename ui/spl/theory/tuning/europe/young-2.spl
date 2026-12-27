@@ -1,0 +1,19 @@
+# @title Young II
+# @about Young II: six narrow fifths, then six pure ones.
+
+let tuning = {
+  name: "Young II",
+  kind: "tuning",
+  place: "England",
+  region: "Europe",
+  who: "Thomas Young, 1800; the simpler of the two he gave",
+  steps: [0, 90.225, 196.09, 294.135, 392.18, 498.045, 588.27, 698.045, 792.18, 894.135, 996.09, 1090.225],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13], [2, 6, 9]],
+  use: "It is Vallotti moved round by one fifth, so C major is among the calmest keys. It suits music of about 1800.",
+  sure: "sources",
+  source: ["Wikipedia: Young temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/young-2" thing=tuning play=true

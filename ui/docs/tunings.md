@@ -14,20 +14,13 @@ The unit is the cent. A semitone in equal temperament is 100 cents, and an octav
 
 ## The Tuning room
 
-![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the steps as text, 10 opens and saves files](img/tunings-window.png)
+![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the tuning as a line to type, 10 opens and saves files, 11 the pitch the song is tuned from](img/tunings-window.png)
 
 The circle shows one period of the tuning, which is an octave in most of them. The marks outside are the twelve equal steps of a piano. The coloured block beside a step shows how far it is from the mark.
 
 A click on a step plays it. The number in the middle is the distance from the first step. The list at the right has every step in cents, and as a ratio where a small one is near.
 
-Table: The ready tunings
-
-| Group | Tunings | What they are |
-| --- | --- | --- |
-| **Keyboard** | **Twelve equal**, **Just**, **Pythagorean**, **Meantone** | Twelve notes to the octave, as in most Western music. |
-| **More steps** | **19 equal**, **24 equal**, **31 equal**, **Bohlen-Pierce** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
-| **Maqam and dastgah** | **Rast**, **Bayati**, **Shur**, **Homayun**, **Chahargah** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
-| **Gamelan** | **Slendro**, **Pelog** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
+The tunings are in groups: keyboards and pure ratios, maqam and dastgah, gamelan and others from around the world, and new ones, some without an octave. A slider makes equal steps, from 5 to 72 in an octave.
 
 ## Choosing a tuning
 
@@ -57,14 +50,53 @@ To make a tuning by hand:
    Its number in the list changes.
 3. Type a number of cents in the list for an exact size.
 
-To type a whole tuning:
+## Typing a tuning
 
-1. Click the field under **Or type them all**.
-2. Type the steps with spaces between them, such as `9/8 5/4 3/2 5/3 2/1`.
-3. Press **Use these steps**.
-   The circle shows a tuning with five steps.
+Type a tuning on one line in the Tuning room, or in the menu of the key at the top of the page. The words under the line say what it makes before you press **Tune**.
 
-The last step is the period, usually `2/1`. A value with a slash is a ratio, and a number is a size in cents.
+Table: What the line can hold
+
+| Type | What you get |
+| --- | --- |
+| `19 equal` | The octave in 19 even steps. Any number works. |
+| `13 of 3/1` | An octave and a fifth in 13 even steps. |
+| `9/8 5/4 4/3 3/2 5/3 15/8` | Pure ratios. The octave closes the list if you leave it out. |
+| `0 204 386 498 702 884 1088` | The same, in cents. |
+| `harmonics 8-16` | Eight notes from the overtones of one string. |
+| `fifths 696.6 x12` | Twelve notes from a chain of narrow fifths. |
+| `meantone` | A tuning from the list, by name. |
+| `A=415` or `C 256` | The pitch that the song is tuned from. It can follow any line above. |
+
+A value with a slash is a ratio, and a number is a size in cents. If a word does not make sense, the line says which one.
+
+## Tuning from another pitch
+
+Most instruments tune A to 440 hertz. **Tuned from** moves the whole song, so that you can play with an old recording, an organ or a choir. Drag it, press a common pitch such as **A 415** for baroque music, or type `C 256`. The pitch is beside the key at the top of the page.
+
+## Tunings with more or fewer keys
+
+In twelve equal steps, an octave is twelve keys. In 31 equal it is 31 keys, and each key is the next step. Chords, scales, arpeggios, the note grid and the keys on the screen follow the tuning. A C major chord is still C, E and G, and a note moved by an octave goes 31 keys.
+
+The keys between the old ones have names of their own. In 31 equal, the steps from C to D are C, C½#, C#, Db, D½b and D. C# and Db are two different notes, and ½# is a half sharp. In a tuning with no fifth to name its notes by, an arrow shows a note a little above or below the nearest one.
+
+To bring a song from twelve keys to such a tuning:
+
+1. Choose the tuning.
+   The tune comes out squeezed, because its notes are still on the old keys.
+2. Press **Move the notes to the nearest pitches**.
+   It is the same tune again, in the new tuning.
+
+**Back to twelve keys** moves the notes the other way.
+
+A chord can stand on a note between. In **Chords**, type `C½#m7`, or choose the root from the menu.
+
+A song has 128 keys. In 31 equal that is a little over four octaves, and in 53 equal it is two and a half.
+
+## What a tuning does not change
+
+Drums keep the pitch of each pad, and recorded audio stays as it was played. A track that plays another instrument over MIDI sends key numbers, so set the same tuning there. Sounds of noise, such as wind or claps, have no pitch to tune. The room names the tracks that a tuning does not reach.
+
+A singer slides and wavers by a few cents, as a person does, in every tuning.
 
 ## Opening a Scala file
 
@@ -178,7 +210,7 @@ phrase.put t=3 bar=1 bars=2 text="c3@8 g3@8 | f3@8 c3@8"
 
 ## Notes
 
-- A built-in tuning starts from the key of the song. When the key changes, the tuning moves with it.
+- **Starts on** says which note is the first step. **The key** moves with the song. Choose a note to hold the tuning there, as a harpsichord tuned from C stays so in every key.
 - A track with its own tuning keeps it when the tuning of the song changes.
 - A song carries its tuning, so a song with a tuning of your own sounds the same in another browser.
 

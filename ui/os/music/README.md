@@ -160,6 +160,8 @@ The chords of the harmony lessons, and what a chord does where it stands.
 - `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
 - `tuning-line.js` (`S88TuningLine`): a tuning typed as a line (`read(text, {key, now})` gives `{t, ref, name}` or `{error, word, at}`; `write(t)` gives a line that reads back), and
   the pitch of a key: `pitchOf(song, track, n)` in semitones with its fraction, at the song's reference (`song.ref`, a note and its pitch); `placeOf` the same with A at 69 whatever its pitch
+- `octave.js` (`S88Octave`): how a tuning whose octave is not twelve keys lies on them: `of(song, track)` is null in twelve, else has `per` (keys to the octave), `key`, `steps`,
+  what each key is called and which key each note of a chord is on (docs/TUNING-OCTAVES.md)
 - `chord-kinds.js` (into `S88Chords`): every kind of chord from its symbol or its notes, and its symbol from its notes
 - `scales.js` (`S88Scale`): every scale by name or by its notes, however it is written, and its name from its notes
 - `accompany.js` (`S88Accompany`): chords for a tune, ways to play them under it, and quicker notes between long ones

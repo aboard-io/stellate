@@ -1,0 +1,20 @@
+# @title Seventeen from fifths
+# @about Seventeen from fifths: each whole tone in three uneven parts.
+
+let tuning = {
+  name: "Seventeen from fifths",
+  kind: "tuning",
+  place: "Baghdad",
+  region: "West Asia",
+  who: "Safi al-Din al-Urmawi, a lute player who wrote it down in the thirteenth century",
+  steps: [0, 90.225, 180.45, 203.91, 294.135, 384.36, 407.82, 498.045, 588.27, 678.495, 701.955, 792.18, 882.405, 905.865, 996.09, 1086.315,
+    1176.54],
+  phrases: [[1, 4, 7, 8, 11]],
+  use: "Pure fifths and fourths, with a third a hair under 5/4 that comes free. A mode takes seven or eight of the notes.",
+  varies: "He set the frets of a lute by dividing its string. Players bent the notes in between.",
+  sure: "sources",
+  source: ["Wikipedia: 17 equal temperament", "The sizes: a chain of sixteen pure fifths, worked out"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/arab/seventeen" thing=tuning play=true

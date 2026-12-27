@@ -18,11 +18,11 @@ const of = (/** @type {any} */ u) => Object.assign({}, DEFAULTS, u.life || {});
 const scaleOf = (/** @type {any} */ s) => (root.S88 && root.S88.SCALES && root.S88.scaleSteps((s && s.scale) || 'MAJOR')) || [0, 2, 4, 5, 7, 9, 11];
 
 /** five notes of a seven-note scale: without its 4th and 7th, or, where it is minor, its 2nd and 6th (Model.cpp's) */
-const five = (/** @type {number[]} */ sc) => (sc.length !== 7 ? sc : sc.filter((/** @type {any} */ _, /** @type {number} */ i) => (sc.includes(4) ? i !== 3 && i !== 6 : i !== 1 && i !== 5)));
+const five = (/** @type {number[]} */ sc, half = sc) => (sc.length !== 7 ? sc : sc.filter((/** @type {any} */ _, /** @type {number} */ i) => (half.includes(4) ? i !== 3 && i !== 6 : i !== 1 && i !== 5)));
 /** a SUB's rows (the key or pad of each, from the lowest), columns and the steps of one: lifeFrom's */
 function grid(/** @type {any} */ s, /** @type {boolean} */ drum, /** @type {any} */ u) {
-  const l = of(u), step = Math.max(clamp(Math.round(l.step), 1, 16), Math.ceil(u.len / 256)), cols = Math.ceil(u.len / step), sc = l.keys === 'FIVE' ? five(scaleOf(s)) : scaleOf(s), key = (s && s.key) || 0, all = [], keys = [];
-  for (let n = u.lo; n <= u.hi; ++n) { all.push(n); if (drum || l.keys === 'ALL' || sc.includes((((n - key) % 12) + 12) % 12)) keys.push(n); }
+  const l = of(u), step = Math.max(clamp(Math.round(l.step), 1, 16), Math.ceil(u.len / 256)), cols = Math.ceil(u.len / step), o = !drum && s && s.tuning ? root.S88.octave(s) : null, of7 = o ? o.steps : scaleOf(s), sc = l.keys === 'FIVE' ? five(of7, scaleOf(s)) : of7, key = o ? o.key : (s && s.key) || 0, per = o ? o.per : 12, all = [], keys = [];
+  for (let n = u.lo; n <= u.hi; ++n) { all.push(n); if (drum || l.keys === 'ALL' || sc.includes((((n - key) % per) + per) % per)) keys.push(n); }
   const use = keys.length ? keys : all; use.length = Math.min(use.length, 64, Math.floor(4096 / cols));
   return { keys: use, rows: use.length, cols, step };
 }

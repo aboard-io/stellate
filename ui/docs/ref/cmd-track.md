@@ -66,6 +66,7 @@ Table: Commands on this page
 | [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
 | [`track.freeze`](#track-freeze) | Render a track with its inserts and EQ. |
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
+| [`track.hand`](#track-hand) | Write in the other hand of the same instrument: right or left, or whichever is not in front. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
@@ -104,9 +105,12 @@ Table: Commands on this page
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
+| [`tuning.carry`](#tuning-carry) | Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same. |
 | [`tuning.export`](#tuning-export) | Saves the tuning as a Scala file, which other synthesizers read. |
 | [`tuning.import`](#tuning-import) | Opens a window to choose a Scala file, and uses it as a tuning. |
+| [`tuning.kbm`](#tuning-kbm) | Saves which note each key plays, and the pitch it is tuned from, as a Scala keyboard map. |
 | [`tuning.set`](#tuning-set) | Sets a tuning from a list of cents, for the song or for the selected track. |
+| [`tuning.write`](#tuning-write) | Tunes the song, a track or the lines of a track's lock from one typed line. |
 | [`zone.add`](#zone-add) | Adds a zone that plays the selected track. |
 | [`zone.ch`](#zone-ch) | Sets the MIDI channel that a zone listens to. |
 | [`zone.clear`](#zone-clear) | Removes every zone. |
@@ -1482,6 +1486,22 @@ song.tracks[1].groove: was 0, now 15
 
 See also: [`track.human`](cmd-track.md#track-human), [`song.swing`](cmd-song.md#song-swing), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
 
+## track.hand
+
+```text
+track.hand [hand=TEXT]
+```
+
+Write in the other hand of the same instrument: right or left, or whichever is not in front.
+
+Table: Arguments of track.hand
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `hand` | string | No |  |  |  |
+
+See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.groove`](cmd-track.md#track-groove), [`track.human`](cmd-track.md#track-human), [`track.knob`](cmd-track.md#track-knob).
+
 ## track.human
 
 ```text
@@ -2489,6 +2509,35 @@ LEAD sings the words of VOICE
 
 See also: [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#words-set), [`note.word`](cmd-pattern.md#note-word).
 
+## tuning.carry
+
+```text
+tuning.carry [back=TRUE] [t=WHOLE]
+```
+
+Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same.
+
+Table: Arguments of tuning.carry
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `back` | true or false | No |  |  | Moves them the other way, to the nearest key of twelve. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, every track with notes. |
+
+Needs: a tuning whose octave is not twelve keys. Changes: the notes of the patterns.
+
+```spl alone
+phrase.put t=2 bar=1 bars=1 text="c4@8 g4@8"
+tuning.write text="31 equal"
+tuning.carry
+```
+
+```result
+song.tracks[2].patterns[0].notes[1].n: was 67, now 78
+```
+
+See also: [`tuning.write`](cmd-track.md#tuning-write), [Tunings and scales](../tunings.md).
+
 ## tuning.export
 
 ```text
@@ -2527,6 +2576,28 @@ This command has no example here. It needs a file that a person chooses.
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`track.tuning`](cmd-track.md#track-tuning), [Tunings and scales](../tunings.md).
 
+## tuning.kbm
+
+```text
+tuning.kbm [where=TEXT]
+```
+
+Saves which note each key plays, and the pitch it is tuned from, as a Scala keyboard map.
+
+Table: Arguments of tuning.kbm
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | No |  |  | `song` for the whole song, `track` for the selected track. Without it, the song. |
+
+```spl alone
+tuning.kbm where="song"
+```
+
+The song does not change.
+
+See also: [`tuning.import`](cmd-track.md#tuning-import), [`tuning.write`](cmd-track.md#tuning-write).
+
 ## tuning.set
 
 ```text
@@ -2553,6 +2624,33 @@ song.tuning: added a map
 ```
 
 See also: [`track.tuning`](cmd-track.md#track-tuning), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## tuning.write
+
+```text
+tuning.write text=TEXT [where=TEXT]
+```
+
+Tunes the song, a track or the lines of a track's lock from one typed line.
+
+Table: Arguments of tuning.write
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  | The tuning, such as `19 equal`, `13 of 3/1`, a list of ratios or cents, `harmonics 8-16`, `fifths 696.6 x12`, a name from the list, or `A=415`. |
+| `where` | string | No |  |  | `song`, `track` or `lock`. Without it, the song. |
+
+Changes: the song's tuning and reference, or the track's.
+
+```spl alone
+tuning.write text="19 equal"
+```
+
+```result
+song.tuning: added a map
+```
+
+See also: [`song.ref`](cmd-song.md#song-ref), [`tuning.carry`](cmd-track.md#tuning-carry), [`tuning.set`](cmd-track.md#tuning-set), [Tunings and scales](../tunings.md).
 
 ## zone.add
 

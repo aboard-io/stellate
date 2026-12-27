@@ -437,13 +437,13 @@ const fieldLines = g => {
 const withField = (g, path, value) => {
   const S = window.S88GenreSpl, f = S.FIELD(path); if (!f) return [null, 'No field is called ' + path];
   const whole = fieldsOf(g); S.set(whole, path, value === null ? S.get(S.PLAIN, path) : value);
-  const made = S.make(whole, { tuning: (/** @type {string} */ n) => (window.S88D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t });
+  const made = S.make(whole, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) || undefined });
   return made.genre ? [made.genre, ''] : [null, (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.say || e.path).join('. ')];
 };
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
 A.designGenreMap = map => {
   const S = window.S88GenreSpl, b = band(), whole = (/** @type {string} */ n) => { const g = factory(n); return g ? S.read(g) : null; };
-  let made; try { made = S.make(S.resolve(map, whole), { tuning: (/** @type {string} */ n) => (window.S88D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t }); } catch (e) { return String(/** @type {Error} */ (e).message); }
+  let made; try { made = S.make(S.resolve(map, whole), { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) || undefined }); } catch (e) { return String(/** @type {Error} */ (e).message); }
   if (!made.genre) return (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.path + ' ' + e.say).join('. ');
   const g = /** @type {Record<string, any>} */ (made.genre), was = isFactory(g.name) ? g.name : ''; Object.assign(g, { family: g.tag || g.name, own: 1, x: 0.5, y: 0.5, placed: 'map', order: 0, kin: [] });
   if (was) { g.as = was; g.parent = was; g.name = mine(was); } else if (!g.as && g.parent && isFactory(g.parent)) g.as = g.parent;

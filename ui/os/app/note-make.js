@@ -46,18 +46,18 @@ const scaleOf = (/** @type {CommandCtx} */ c) => /** @type {{ key: number, scale
 /** the pitches of the chord at a step, from N up: the song's, if N is in it, else the scale's own on N, else the song's above N
  * @param {CommandCtx} c @param {number} s @param {number} n */
 const pitchesAt = (c, s, n) => {
-  const p = M.chordPcs(songChord(c, s), c.s.key || 0, c.s.scale || 'MAJOR'), pcs = p ? [...new Set(p.tones.map((/** @type {number} */ x) => (p.root + x) % 12))] : [];
-  const up = () => { const out = []; for (let q = n; q <= 127 && out.length < pcs.length; ++q) if (pcs.includes(q % 12)) out.push(q); return out; };
-  if (pcs.includes(n % 12)) return up();
-  const own = H.rollPitches(n, scaleOf(c), 'TRIAD').filter((/** @type {number} */ q) => q >= 0 && q <= 127);
+  const o = M.octave(c.s, c.tr), per = o ? o.per : 12, ch = songChord(c, s), at = o && ch ? window.S88Octave.chord(ch, c.s, c.tr) : null, p = o ? null : M.chordPcs(ch, c.s.key || 0, c.s.scale || 'MAJOR'), pcs = at ? [...new Set(at.tones.map((/** @type {number} */ x) => (at.root + x) % per))] : p ? [...new Set(p.tones.map((/** @type {number} */ x) => (p.root + x) % 12))] : [];
+  const up = () => { const out = []; for (let q = n; q <= 127 && out.length < pcs.length; ++q) if (pcs.includes(q % per)) out.push(q); return out; };
+  if (pcs.includes(n % per)) return up();
+  const own = H.rollPitches(n, /** @type {any} */ (o ? { ...c.s, tuning: c.tr.tuning || c.s.tuning } : scaleOf(c)), 'TRIAD').filter((/** @type {number} */ q) => q >= 0 && q <= 127);
   return own.length > 1 ? own : pcs.length ? up() : [n];
 };
 /** for the menu: the chord that an arpeggio here would play, and its name */
 A.noteChordAt = (s, n, c = C.ctx()) => { const ch = songChord(c, s); return { notes: pitchesAt(c, s, n), name: ch ? H.name(ch, c.s) : '' }; };
-/** the notes in the order they are played, over so many octaves @param {number[]} notes as they were given @param {string} way @param {number} octaves @param {number} seed */
-const order = (notes, way, octaves, seed) => {
+/** the notes in the order they are played, over so many octaves @param {number[]} notes as they were given @param {string} way @param {number} octaves @param {number} seed @param {number} per keys to the octave */
+const order = (notes, way, octaves, seed, per) => {
   const given = [...new Set(notes)], base = way === 'PLAYED' ? given : given.slice().sort((a, b) => a - b);
-  const up = Array.from({ length: octaves }, (_, k) => base.map(n => n + 12 * k)).flat().filter(n => n <= 127);
+  const up = Array.from({ length: octaves }, (_, k) => base.map(n => n + per * k)).flat().filter(n => n <= 127);
   if (way === 'DOWN') return up.reverse();
   if (way === 'UP DOWN') return up.length > 2 ? up.concat(up.slice(1, -1).reverse()) : up;
   if (way !== 'RANDOM') return up;
@@ -67,7 +67,7 @@ const order = (notes, way, octaves, seed) => {
 };
 /** a run of notes from FROM to END @param {CommandCtx} c @param {Note} n what they are like @param {number[]} notes @param {CommandArgs} a @param {number} from @param {number} end */
 const run = (c, n, notes, a, from, end) => {
-  const l = order(notes, a.way || 'UP', clamp(a.octaves || 1, 1, 4), a.seed || 1), each = a.every, out = /** @type {Note[]} */ ([]);
+  const l = order(notes, a.way || 'UP', clamp(a.octaves || 1, 1, 4), a.seed || 1, M.perOctave(c.s, c.tr)), each = a.every, out = /** @type {Note[]} */ ([]);
   if (l.length) for (let k = 0; from + k * each < end - 0.02 && k < 512; ++k) { const x = from + k * each; out.push(like(n, { ...placed(x, c.pat.len), n: l[k % l.length], l: round2(Math.min(each, end - x)) })); }
   return out;
 };

@@ -695,6 +695,22 @@
     "go.zoom"
    ],
    "why": "It needs the page, which it moves."
+  },
+  "song.ref": {
+   "about": "Sets the pitch that the song is tuned from.",
+   "args": {
+    "n": "The note that has the pitch. 69 is the A above middle C.",
+    "hz": "Its pitch in hertz. Without it, A is 440 again."
+   },
+   "units": {
+    "hz": "Hz"
+   },
+   "example": "song.ref n=69 hz=415",
+   "see": [
+    "tuning.write",
+    "song.tuning",
+    "tunings"
+   ]
   }
  }
 }

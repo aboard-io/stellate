@@ -34,6 +34,48 @@ Table: tunings
 | **CHAHARGAH** | 12 | Raises both the low second and the low sixth by a quarter tone, as in the Persian dastgah Chahargah. |
 | **SLENDRO** | 5 | Divides the octave into five equal steps of 240 cents, near those of a Javanese gamelan. Each key plays the nearest one. |
 | **PELOG** | 7 | Puts the seven uneven steps of a Javanese gamelan on the white keys. |
+| **SEVENTEEN FROM FIFTHS** | 17 |  |
+| **SHÍ'ÈR LǛ** | 12 |  |
+| **53 EQUAL** | 53 |  |
+| **JUST MAJOR** | 12 |  |
+| **KIRNBERGER II** | 12 |  |
+| **KIRNBERGER III** | 12 |  |
+| **PYTHAGOREAN, EUROPE** | 12 |  |
+| **SIXTH-COMMA MEANTONE** | 12 |  |
+| **TWELVE, STRETCHED** | 12 |  |
+| **VALLOTTI** | 12 |  |
+| **WERCKMEISTER III** | 12 |  |
+| **YOUNG I** | 12 |  |
+| **YOUNG II** | 12 |  |
+| **HARMONICS 8 TO 16** | 12 |  |
+| **ARCHYTAS, ENHARMONIC** | 12 |  |
+| **PELOG IN NINTHS** | 12 |  |
+| **PELOG, JAVA** | 12 |  |
+| **SLENDRO, UNEVEN** | 12 |  |
+| **SLENDRO, JAVA** | 12 |  |
+| **TIMBILA** | 12 |  |
+| **BOHLEN-PIERCE, JUST** | 13 |  |
+| **CARLOS ALPHA** | 9 |  |
+| **CARLOS BETA** | 11 |  |
+| **CARLOS GAMMA** | 20 |  |
+| **CARLOS HARMONIC** | 12 |  |
+| **GOLDEN, 833 CENTS** | 7 |  |
+| **PARTCH, FORTY-THREE** | 43 |  |
+| **TWELVE WITH SEVENS** | 12 |  |
+| **WELL-TUNED PIANO** | 12 |  |
+| **TWENTY-TWO SHRUTI** | 22 |  |
+| **TURKISH, TWENTY-FOUR** | 24 |  |
+| **HUZAM** | 12 |  |
+| **SUZNAK** | 12 |  |
+| **SELISIR** | 12 |  |
+| **BAYAT-E ESFAHAN** | 12 |  |
+| **SEGAH** | 12 |  |
+| **PELOG, PATHET BARANG** | 12 |  |
+| **HARMONICS 8 TO 14** | 12 |  |
+| **HÜSEYNI** | 12 |  |
+| **KÜRDÎ** | 12 |  |
+| **NIKRIZ** | 12 |  |
+| **RAST, TURKEY** | 12 |  |
 
 ## Related topics
 

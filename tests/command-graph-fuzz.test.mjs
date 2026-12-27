@@ -23,6 +23,9 @@ global.localStorage = {
 };
 
 require(path.join(ROOT, 'ui/model.js'));
+require(path.join(ROOT, 'ui/os/music/tuning-line.js'));
+require(path.join(ROOT, 'ui/os/music/world.js'));
+require(path.join(ROOT, 'ui/generators/shelf.js'));
 require(path.join(ROOT, 'ui/os/core/defs.js'));
 require(path.join(ROOT, 'ui/os/host/host.js'));
 require(path.join(ROOT, 'ui/os/music/theory.js'));

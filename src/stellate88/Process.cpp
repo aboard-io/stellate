@@ -749,6 +749,11 @@ const float* Engine::keyTable(int t) const {
     return tr.retuned ? tr.tune.data() : hostTuned && tr.mode != 3 ? hostTune.data() : nullptr;
 }
 
+int Engine::reg(int t, int note) const {
+    if (t < 0 || t >= numTracks || cur->song.tracks[size_t(t)].oct == nullptr) return note;
+    return std::clamp(int(std::lround(cur->song.tracks[size_t(t)].tuned(note))), 0, 127);
+}
+
 double Engine::keyPitch(int t, double n) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.retuned || !hostTuned || tr.mode == 3) return tr.tuned(n);
@@ -1185,8 +1190,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (scene >= 0) {
             const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
-                songCtx.chordRoot = ((ch.root % 12) + 12) % 12;
-                for (int q = 0; q < ch.n; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << (((ch.root + ch.tones[q]) % 12 + 12) % 12)));
+                auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; }; // (what reads it chooses among half steps)
+                songCtx.chordRoot = half(ch.root);
+                for (int q = 0; q < ch.n; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << half(ch.root + ch.tones[q])));
             }
         }
     }

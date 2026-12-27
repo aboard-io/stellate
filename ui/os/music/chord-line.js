@@ -18,8 +18,11 @@ const DEG = '[b#]?(?:VII|III|VI|IV|II|V|I|vii|iii|vi|iv|ii|v|i)';
 const tonesOf = (/** @type {Chord} */ c) => [...new Set((root.S88.chordTones(c.q || 'MAJ') || [0, 4, 7]).map((/** @type {number} */ v) => Math.floor(v + 0.5)))];
 const SOL = /** @type {Record<string, string>} */ ({ Do: 'C', Re: 'D', 'R\u00e9': 'D', Mi: 'E', Fa: 'F', Sol: 'G', La: 'A', Si: 'B' });
 /** the chord of the sixth degree lowered, that leads to the fifth: Italian, French, German */ const SIXTH = /** @type {Record<string, string>} */ ({ It: '0 4 10', Fr: '0 4 6 10', Ger: '7' });
-/** a name's letter and its sign: C, F#, Bb; as sung, Do Re Mi; and H, the B of Germany @param {string} w @returns {[string, string] | null} */
-const letter = w => {
+/** a name's letter and its sign: C, F#, Bb; as sung, Do Re Mi; and H, the B of Germany @param {string} w @param {any} [s] @returns {[string, string] | null} */
+const letter = (w, s) => {
+  // (a key of the song's tuning between two names, as the page writes them: C\u00bd#m7, E\u2193)
+  const own = /^([A-H])((?:\u00bd?[#b]|[\u2191\u2193])*(?:\u00bd[#b]|[\u2191\u2193]))(.*)$/.exec(w), o = own && root.S88.octave?.(s), k = o ? o.spelt(own[1].replace('H', 'B') + own[2]) : null;
+  if (own) return k == null ? null : [/** @type {any} */ (o).written(k), own[3]];
   const sung = /^(Do|R[e\u00e9]|Mi|Fa|Sol|La|Si)([#b]?)(?![a-z]*[A-Z]?[iu])(.*)$/.exec(w), n = /^([A-Ha-h])([#b]?)(.*)$/.exec(w);
   if (sung && H.parseKind(sung[3]) && !(n && H.parseKind(n[3]))) return [SOL[sung[1]] + sung[2], sung[3]];
   return n && [n[1].toUpperCase().replace('H', 'B') + n[2], n[3]];
@@ -56,7 +59,7 @@ function one(word, s) {
   } else if (num) {
     // (numbers, as bands in Nashville write them: a bare one is the key's own chord there)
     const deg = num[1] + H.DEGREES[+num[2] - 1], q = num[3] ? H.parseKind(num[3]) : num[1] ? 'MAJ' : H.diatonic(deg, s); if (q) c = { deg, q, beats: 4 };
-  } else { const n = letter(name), q = n && H.parseKind(n[1]); if (n && q) c = { root: n[0], q, beats: 4 }; }
+  } else { const n = letter(name, s), q = n && H.parseKind(n[1]); if (n && q) c = { root: n[0], q, beats: 4 }; }
   if (!c) return null;
   c.inv = inv;
   if (low && new RegExp('^' + DEG + '$').test(low)) {
@@ -78,8 +81,8 @@ function stacked(c, q, s) {
 }
 /** a chord as it is written @param {Chord} c @param {KeyScale} s */
 function symbol(c, s) {
-  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), six = (/** @type {string} */ t) => (t === '6' ? 'add6' : t), low = c.bass || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
-  let word = c.root ? c.root + as : '';
+  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), six = (/** @type {string} */ t) => (t === '6' ? 'add6' : t), low = c.bass && H.rootShown(c.bass, s) || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
+  let word = c.root ? H.rootShown(c.root, s) + as : '';
   if (c.root && !low && /add.*add|^\{/.test(as)) word = stacked(c, q, s) || word;
   if (!word) {
     const deg = String(c.deg || 'I'), tail = as === 'm7b5' ? as : as.startsWith('dim') ? 'o' + as.slice(3) : six(as.replace(/^m(?!aj)/, '')), lower = (f.minor || f.dim) && small(tail) === q;

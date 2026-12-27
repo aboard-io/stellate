@@ -299,12 +299,13 @@ function build(M) {
   // a bass note, a length in beats
   S.QUALS = (window.S88Chords || {}).QUALS || ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
   // tr: the chord's own key change in semitones (a lifted chorus); beats may be a half (a chord on half a bar of 3/4)
-  // voicing: the composer's notes, semitones from the root at C4; addBass: the root doubled below; pedal: a held bass
+  // root, bass, pedal: 'Bb', and in a tuning with more keys 'C^' and 'Ev', a key of it up or down (docs/TUNING-OCTAVES.md)
+  // voicing: the composer's notes, semitones from the root at C4 (decimals: between two); addBass: the root doubled below; pedal: a held bass
   // note under this chord and span - 1 after it (theory.js, "the chord as the composer voices it")
   /** a chord's kind: a short name, or its notes over the root, "0 4 7 10 13" (ui/os/music/chord-kinds.js) */
   S.kind = { t: 'kind', list: S.QUALS, def: 'MAJ', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.chordTones(v) };
-  S.chord = obj({ deg: str(6, 'I'), root: str(3, ''), q: S.kind, inv: int(0, 11, 0), bass: str(3, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
-    voicing: arr(int(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
+  S.chord = obj({ deg: str(6, 'I'), root: str(8, ''), q: S.kind, inv: int(0, 11, 0), bass: str(8, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
+    voicing: arr(num(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(8, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
   S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),

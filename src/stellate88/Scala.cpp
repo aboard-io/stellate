@@ -47,7 +47,7 @@ KeyboardMapping mapOf(const Json& j, int key) {
     return m;
 }
 
-void table(const Scale& s, KeyboardMapping m, Notes& notes) {
+void table(const Scale& s, KeyboardMapping m, Notes& notes, std::array<bool,128>* plays = nullptr) { // (plays: which keys have a note of their own)
     require(s.count > 0 && s.count <= 256 && s.tones.back().cents > 0, "Choose a scale with 1 to 256 steps.");
     for (const auto& t : s.tones) require(t.cents >= 0 && t.cents <= 100000, "Check the scale degrees.");
     require(m.firstMidi >= 0 && m.firstMidi <= m.lastMidi && m.lastMidi <= 127 &&
@@ -70,11 +70,35 @@ void table(const Scale& s, KeyboardMapping m, Notes& notes) {
             m.octaveDegrees = s.count;
         }
     }
+    if (m.count) {
+        // The pitch may be given to a key that plays nothing, as where a map leaves out the key it starts from. Surge takes no
+        // such map: the nearest key that plays then holds the same place, counted from the first step (keyPitch in tuning-line.js).
+        const auto cents = [&](int k, double& c) {
+            const int i = ((k - m.middleNote) % m.count + m.count) % m.count, d = m.keys[size_t(i)];
+            if (d < 0) return false;
+            const int deg = (k - m.middleNote - i) / m.count * m.octaveDegrees + d, in = (deg % s.count + s.count) % s.count;
+            c = double((deg - in) / s.count) * s.tones.back().cents + (in ? s.tones[size_t(in - 1)].cents : 0);
+            return true;
+        };
+        double c = 0;
+        if (!cents(m.tuningConstantNote, c))
+            for (int off=1; off<128; ++off) {
+                const int k = m.middleNote + off <= 127 && cents(m.middleNote + off, c) ? m.middleNote + off
+                    : m.middleNote - off >= 0 && cents(m.middleNote - off, c) ? m.middleNote - off : -1;
+                if (k < 0) continue;
+                m.tuningConstantNote = k;
+                m.tuningFrequency = noteHz(m.middleNote + c / 100);
+                m.tuningPitch = m.tuningFrequency / MIDI_0_FREQ;
+                break;
+            }
+    }
     const Tuning tuning(s,m);
     int previous = 0;
     while (previous > -256 && !tuning.isMidiNoteMapped(previous)) --previous;
     for (int k=0; k<128; ++k) {
-        if (tuning.isMidiNoteMapped(k)) previous = k;
+        const bool own = tuning.isMidiNoteMapped(k);
+        if (own) previous = k;
+        if (plays != nullptr) (*plays)[size_t(k)] = own;
         notes[size_t(k)] = k < m.firstMidi || k > m.lastMidi ? float(k)
             : float(12 * tuning.logScaledFrequencyForMidiNote(previous));
     }
@@ -88,22 +112,37 @@ bool tuningTable(const Json& j, int key, std::array<float,128>& out) {
 }
 
 namespace {
-bool referred(const Json& ref, bool tuned, Notes& t) {
+// Every key moved so that the one nearest the reference's note sounds at its pitch. Which one that is, is asked of the whole tuning,
+// past the edge that `first` and `last` give it, and never of a key that has no note (os/music/tuning-line.js: shift, keyNear).
+// Keys past the edge are plain ones, and go with the reference as plain ones do.
+bool referred(const Json& ref, const Json& tuning, int key, bool tuned, Notes& t) {
     const double note = ref["n"].num(69), hz = ref["hz"].num(0);
     if (!ref.isObject() || !(hz >= 1 && hz <= 20000) || !(note >= 0 && note <= 127)) return tuned;
     if (!tuned) for (int k=0; k<128; ++k) t[size_t(k)] = float(k);
-    int at = 0;
-    for (int k=1; k<128; ++k) if (std::fabs(t[size_t(k)]-note) < std::fabs(t[size_t(at)]-note)) at = k;
-    const double by = 69 + 12 * std::log2(hz / 440) - double(t[size_t(at)]);
-    if (std::fabs(by) < 1e-6) return tuned; // (A 440: not a sample moves)
-    for (float& p : t) p = float(double(p) + by);
+    Notes all = t;
+    std::array<bool,128> plays;
+    plays.fill(true);
+    int first = 0, last = 127;
+    if (tuned) {
+        KeyboardMapping m = mapOf(tuning, key);
+        first = m.firstMidi; last = m.lastMidi;
+        m.firstMidi = 0; m.lastMidi = 127;
+        table(scaleOf(tuning), m, all, &plays);
+    }
+    int at = -1;
+    for (int k=0; k<128; ++k) if (plays[size_t(k)] && (at < 0 || std::fabs(all[size_t(k)]-note) < std::fabs(all[size_t(at)]-note))) at = k;
+    if (at < 0) return tuned;
+    const double asked = 69 + 12 * std::log2(hz / 440), by = asked - double(all[size_t(at)]);
+    const double plain = first > 0 || last < 127 ? asked - note : by;
+    if (std::fabs(by) < 1e-6 && std::fabs(plain) < 1e-6) return tuned; // (A 440: not a sample moves)
+    for (int k=0; k<128; ++k) t[size_t(k)] = float(double(t[size_t(k)]) + (k < first || k > last ? plain : by));
     return true;
 }
 }
-bool songTable(const Json& song, int key, Notes& out) { return referred(song["ref"], tuningTable(song["tuning"], key, out), out); }
+bool songTable(const Json& song, int key, Notes& out) { const bool on = tuningTable(song["tuning"], key, out); return referred(song["ref"], song["tuning"], key, on, out); }
 bool trackTable(const Json& song, const Json& tuning, int key, Notes& out) {
     const bool on = tuningTable(tuning, key, out);
-    return on && tuning["ref"].integer(-1) >= 0 && tuning["hz"].num(0) > 0 ? true : referred(song["ref"], on, out);
+    return on && tuning["ref"].integer(-1) >= 0 && tuning["hz"].num(0) > 0 ? true : referred(song["ref"], tuning, key, on, out);
 }
 
 Json scala(const Json& args) {

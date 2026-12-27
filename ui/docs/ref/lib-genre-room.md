@@ -42,6 +42,7 @@ Table: Functions of genre-room
 | [`bass_ask`](#bass-ask) | Returns what the lesson asks of the player for the bass of a section. |
 | [`keys_ask`](#keys-ask) | Returns what the lesson asks of the player for the keys of a section. |
 | [`lead_ask`](#lead-ask) | Returns what the lesson asks of the player for the melody of a section. |
+| [`why_for`](#why-for) | Why a part is written when it is, said the first time you write it. |
 | [`ask_for`](#ask-for) | Returns what the lesson asks of the player for any part of a section. |
 | [`section_words`](#section-words) | Returns a sentence about what a kind of section is for. |
 | [`recap_for`](#recap-for) | Returns the idea to keep after a part is written. |
@@ -569,7 +570,7 @@ See also: [`weight`](lib-genre-room.md#functions-the-library-uses-itself), [`gen
 ## drums_ask
 
 ```text
-drums_ask(g, sec)
+drums_ask(g, sec, band)
 ```
 
 Returns what the lesson asks of the player for the drums of a section.
@@ -580,6 +581,7 @@ Table: Parameters of drums_ask
 | --- | --- | --- |
 | `g` | map | The record of the genre. |
 | `sec` | string | The name of the section, such as "CHORUS". |
+| `band` |  |  |
 
 Returns: a string.
 
@@ -598,7 +600,7 @@ See also: [`ask_for`](lib-genre-room.md#ask-for), [`bass_ask`](lib-genre-room.md
 ## bass_ask
 
 ```text
-bass_ask(g, sec)
+bass_ask(g, sec, band)
 ```
 
 Returns what the lesson asks of the player for the bass of a section.
@@ -609,6 +611,7 @@ Table: Parameters of bass_ask
 | --- | --- | --- |
 | `g` | map | The record of the genre. |
 | `sec` | string | The name of the section, such as "CHORUS". |
+| `band` |  |  |
 
 Returns: a string.
 
@@ -680,10 +683,24 @@ On the grid, write the CHORUS's melody: four notes or more, in the scale, with r
 
 See also: [`ask_for`](lib-genre-room.md#ask-for), [`keys_ask`](lib-genre-room.md#keys-ask).
 
+## why_for
+
+```text
+why_for(p)
+```
+
+Why a part is written when it is, said the first time you write it.
+
+Table: Parameters of why_for
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `p` |  |  |
+
 ## ask_for
 
 ```text
-ask_for(g, sec, p)
+ask_for(g, sec, p, band)
 ```
 
 Returns what the lesson asks of the player for any part of a section.
@@ -695,6 +712,7 @@ Table: Parameters of ask_for
 | `g` | map | The record of the genre. |
 | `sec` | string | The name of the section, such as "CHORUS". |
 | `p` | whole number | The part: 0 drums, 1 bass, 2 keys, 3 lead. |
+| `band` |  |  |
 
 Returns: a string.
 

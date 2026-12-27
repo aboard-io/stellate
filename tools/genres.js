@@ -75,7 +75,7 @@ function compileStudy(study, band) {
 
 globalThis.window ??= {};   // (the model and the band write themselves there)
 const G = require('../ui/genre-spl.js'), MAP = path.join(DIR, 'map.json');
-const loadSpl = () => { const box = vm.createContext({ window: { S88: require('../ui/model.js') }, console }); vm.runInContext(fs.readFileSync(path.join(UI, 'os', 'core', 'spl.js'), 'utf8'), box); vm.runInContext(fs.readFileSync(path.join(UI, 'os', 'core', 'defs.js'), 'utf8'), box); return box.window; };
+const loadSpl = () => { const box = vm.createContext({ window: { S88: require('../ui/model.js') }, console }); for (const f of ['os/core/spl.js', 'os/music/tuning-line.js', 'os/music/world.js', 'generators/shelf.js', 'os/core/defs.js']) vm.runInContext(fs.readFileSync(path.join(UI, f), 'utf8'), box); return box.window; };
 const HOST = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null };
 // who stands where in the machine's band picture, by who plays
 const looks = who => { const of = (w, own) => /SINGER|CHOIR|VOX|MC|CANTE|BARITONE/.test(w) ? 'SINGER' : /GUITAR|GTR|OUD|LUTE|BANJO|SITAR|KOTO|DULCIMER|TAR$/.test(w) ? 'GUITAR' : /SAX|FLUTE|TRUMPET|HORN|FIDDLE|VIOLIN|CELLO|CLARINET|SHAKU|BRASS/.test(w) ? 'HORN' : /SYNTH|PAD|ARP|STAB|SQUARE/.test(w) ? 'SYNTH' : own; return [of(who[1] || '', 'KEYS'), of(who[2] || '', 'KEYS')]; };
@@ -85,7 +85,7 @@ async function run(names, need) {
   const W = loadSpl(), Spl = W.S88Spl, D = W.S88D, read = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f), 'utf8'));
   const list = d => (Array.isArray(d) ? d : d.presets || d.patches || d.kits || Object.values(d)).map(p => String(p.name).toUpperCase());
   const have = f => { const s = new Set(list(read(f)).map(n => n.toLowerCase())); return n => s.has(n.toLowerCase()); };
-  const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => (D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t };
+  const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => D.tuningNamed(n) || undefined };
   const maps = new Map(), wholes = new Map(), genres = new Map(), readings = new Map(), src = new Map(), at = folders();
   for (const id of names) {
     const file = fileOf(id, at), where = path.relative(ROOT, file), text = fs.readFileSync(file, 'utf8'), session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(text, HOST, session);

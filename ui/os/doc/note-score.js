@@ -24,6 +24,7 @@ const many = (/** @type {number} */ n, /** @type {string} */ one, /** @type {str
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3], MAX = 16, COLORS = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
 
 // ======================================================================= sounds: General MIDI's 128 programs, from the single table (gm-table.js)
+const Tune = root.S88TuningLine || require('../music/tuning-line.js');
 const GMTable = root.S88GmTable || (typeof require === 'function' ? require('./gm-table.js') : null);
 const GM = GMTable ? GMTable.entries : [];
 X.GM = GM;
@@ -303,7 +304,8 @@ X.fromSong = (song, o = {}) => {
       at += long;
     });
     for (const k of Object.keys(moves)) { const l = moves[k].sort((a, b) => a[0] - b[0]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]); if (l.length) moves[k] = l; else delete moves[k]; }
-    parts.push({ id: 't' + t, t, name: tr.name || 'Track ' + (t + 1), program: drums ? 0 : program, drums, sound: tr.mode === 3 ? 'Drum kit' : (tr.patch && tr.patch.name) || '', level: Math.round((tr.level ?? 80) * 1.27), pan: Math.round(64 + (tr.pan || 0) * 0.63), sends: [0, 1, 2].map(k => Math.round(((tr.sends || [])[k] || 0) * 1.27)), moves, notes: tidy({ notes }, { doubled: 0 }), ...(keys ? { keys } : {}) });
+    const own = tr.tuning && !drums ? Tune.moved(song, tr) : null; // (a track tuned by itself may stand elsewhere than the song)
+    parts.push({ id: 't' + t, t, ...(own != null && Math.abs(own - Tune.moved(song, null)) > 1e-9 ? { tuned: own } : {}), name: tr.name || 'Track ' + (t + 1), program: drums ? 0 : program, drums, sound: tr.mode === 3 ? 'Drum kit' : (tr.patch && tr.patch.name) || '', level: Math.round((tr.level ?? 80) * 1.27), pan: Math.round(64 + (tr.pan || 0) * 0.63), sends: [0, 1, 2].map(k => Math.round(((tr.sends || [])[k] || 0) * 1.27)), moves, notes: tidy({ notes }, { doubled: 0 }), ...(keys ? { keys } : {}) });
     if (tr.playsInto >= 0) into.push([parts[parts.length - 1], 't' + tr.playsInto]);
   });
   for (const [p, id] of into) if (parts.some(q => q.id === id)) p.into = id;
@@ -311,8 +313,9 @@ X.fromSong = (song, o = {}) => {
   const pts = (song.tempo || []).slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar), map = root.S88 && root.S88.tempoMap ? root.S88.tempoMap(song) : null, tempos = /** @type {any[]} */ ([]), steady = !song.swell && pts.every((/** @type {any} */ p) => (p.to || 'HOLD') === 'HOLD'), say = (/** @type {number} */ s, /** @type {number} */ bpm) => { const l = tempos[tempos.length - 1], t = Math.max(0, s - from) / 4; if (l && l.t === t) l.bpm = bpm; else if (!l || Math.abs(l.bpm - bpm) > 0.005) tempos.push({ t, bpm }); };
   if (!pts.length && !song.swell || !map) say(from, song.bpm || 120); else if (steady) { if (pts[0].bar > 0) say(from, song.bpm || 120); for (const p of pts) if (p.bar * 16 < to) say(Math.round(p.bar * 16), p.bpm); } else for (let s = from; s < to; ++s) say(s, 15 / Math.max(1e-6, map.at(s + 1) - map.at(s)));
   const scale = song.scale || 'MAJOR', marks = /** @type {any[]} */ ([]); { let a = 0, was = ''; for (const sec of song.sections || []) { const sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), text = (sc && sc.name) || ''; if (a + barsIn(sec) * 16 > from && a < to && text && text + sec.scene !== was) marks.push({ t: Math.max(0, a - from) / 4, text }); was = text + sec.scene; a += barsIn(sec) * 16; } }
+  const moved = Tune.moved(song, null);
   return { name: song.name || 'Untitled', tempos, meters: [{ t: 0, num, den }], keys: [{ t: 0, fifths: X.fifthsOf(song.key || 0, scale), minor: X.minorish(scale), scale, key: song.key || 0 }], marks, parts, end: (to - from) / 4, left,
-    ...(song.ref && song.ref.hz > 0 ? { tuned: 69 - song.ref.n + 12 * Math.log2(song.ref.hz / 440) } : {}) }; // (tuned: how far its A is from 440, in semitones)
+    ...(Math.abs(moved) > 1e-9 ? { tuned: moved } : {}) }; // (tuned: how far its keys are moved from where the tuning alone has them, in semitones)
 };
 root.S88Score = X; if (typeof module !== 'undefined' && module.exports) module.exports = X;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,7 +19,7 @@ function nameOf(s, k) {
   if (k.to === 'free') return msg('lock-free');
   if (k.to === 'semi') return msg('lock-semi');
   if (k.to === 'chord') return msg('lock-chord');
-  if (k.to === 'key') { const th = W.now(s).scale; return M.noteName(60 + (s.key || 0)).replace(/-?\d+$/, '') + ' ' + (th ? th.name : plain(s.scale || 'MAJOR')); }
+  if (k.to === 'key') { const th = W.now(s).scale; return M.NOTE_NAMES[s.key || 0] + ' ' + (th ? th.name : plain(s.scale || 'MAJOR')); }
   return k.name || k.to;
 }
 /** the choices, like with like: [{ name, list: [{ to, label, about }] }] */

@@ -32,6 +32,8 @@ Table: Functions of room
 | [`hit`](#hit) | Makes the action that puts a drum on a step of the drum track. |
 | [`slideon`](#slideon) | Makes the action that slides into a step from the note before it. |
 | [`accenton`](#accenton) | Makes the action that accents a step. |
+| [`line`](#line) | A whole line in the place of the one there: [step, note, length, 1 to slide into it, 2 to accent it, 3 for both]. |
+| [`voices`](#voices) | The room's track plays several notes at once, each ringing to its end: a piano, not a bass. |
 | [`slides`](#slides) | Makes the check that the pattern has enough slides. |
 | [`accents`](#accents) | Makes the check that the pattern has enough accents. |
 | [`changed`](#changed) | Makes the check that the player has changed the pattern. |
@@ -124,6 +126,7 @@ Table: Functions of room
 | [`tunestep`](#tunestep) | Makes a step for the "melody" surface, where the player writes a tune over four chords. |
 | [`tunehear`](#tunehear) | Makes a melody step that lets the tune be heard. |
 | [`step`](#step) | Makes one step of a lesson. |
+| [`because`](#because) | Why you are asked, before you do it, in terms of what is heard: because("Low notes blur.", step(...)). |
 | [`writestep`](#writestep) | Makes a step in which the player writes one part of one section of a song. |
 | [`phasestep`](#phasestep) | Makes a step from a phase of a course. |
 | [`bigknob`](#bigknob) | Makes a large knob beside the instrument, for one knob of a module. |
@@ -468,6 +471,28 @@ say accenton(4)
 ```
 
 See also: [`setstep`](lib-room.md#setstep), [`accents`](lib-room.md#accents).
+
+## line
+
+```text
+line(notes)
+```
+
+A whole line in the place of the one there: [step, note, length, 1 to slide into it, 2 to accent it, 3 for both].
+
+Table: Parameters of line
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `notes` |  |  |
+
+## voices
+
+```text
+voices()
+```
+
+The room's track plays several notes at once, each ringing to its end: a piano, not a bass.
 
 ## slides
 
@@ -3018,6 +3043,21 @@ Brighter: Turn Cutoff up while you play.
 ```
 
 See also: [`writestep`](lib-room.md#writestep), [`both`](lib-room.md#both), [`turned`](lib-room.md#turned), [`played`](lib-room.md#played).
+
+## because
+
+```text
+because(why, s)
+```
+
+Why you are asked, before you do it, in terms of what is heard: because("Low notes blur.", step(...)).
+
+Table: Parameters of because
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `why` |  |  |
+| `s` |  |  |
 
 ## writestep
 

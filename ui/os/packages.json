@@ -67,6 +67,7 @@
     "S88Chance",
     "S88Accompany",
     "S88TuningLine",
+    "S88Octave",
     "S88Scale"
    ],
    "uses": [
@@ -93,6 +94,7 @@
     "chance.js",
     "chord-line.js",
     "tuning-line.js",
+    "octave.js",
     "accompany.js"
    ]
   },

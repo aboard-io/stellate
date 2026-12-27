@@ -51,6 +51,7 @@ Table: Commands on this page
 | [`song.name`](#song-name) | Sets the name of the song. |
 | [`song.player`](#song-player) | Sets how much the players shape a song that came from a score. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
+| [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
@@ -1089,6 +1090,31 @@ BASS
 ```
 
 See also: [`song.init`](cmd-song.md#song-init), [Songs and files](../files.md), [`track.add`](cmd-track.md#track-add).
+
+## song.ref
+
+```text
+song.ref [n=WHOLE] [hz=NUMBER]
+```
+
+Sets the pitch that the song is tuned from.
+
+Table: Arguments of song.ref
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `n` | whole number | No |  |  | The note that has the pitch. 69 is the A above middle C. |
+| `hz` | number | No |  |  | Its pitch in hertz. Without it, A is 440 again. |
+
+```spl alone
+song.ref n=69 hz=415
+```
+
+```result
+song.ref: added {"n":69,"hz":415}
+```
+
+See also: [`tuning.write`](cmd-track.md#tuning-write), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
 
 ## song.scale
 

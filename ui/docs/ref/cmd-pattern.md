@@ -43,6 +43,7 @@ Table: Commands on this page
 | [`notes.erase`](#notes-erase) | Removes several notes at once. |
 | [`notes.put`](#notes-put) | Writes a list of notes in place of all the notes of the pattern. |
 | [`notes.set`](#notes-set) | Changes what is given of several notes at once, and leaves the rest of each note as it was. |
+| [`notes.shape`](#notes-shape) | Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight. |
 | [`notes.svg`](#notes-svg) | Saves the pattern as a drawn score, in an SVG file with the name of the pattern. |
 | [`notes.transpose`](#notes-transpose) | Moves the selected notes up or down by a number of semitones. |
 | [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
@@ -68,6 +69,7 @@ Table: Commands on this page
 | [`roll.eraser`](#roll-eraser) | Chooses the eraser in the note editor: dragging over notes removes them. |
 | [`roll.fold`](#roll-fold) | Chooses which rows the note editor shows. |
 | [`roll.glue`](#roll-glue) | Chooses the glue in the note editor: clicking a note joins it to the next one at its pitch. |
+| [`roll.line`](#roll-line) | Draw a run in one stroke. Over notes, they keep their rhythm and take the line. |
 | [`roll.loudness`](#roll-loudness) | Chooses the loudness tool in the note editor: dragging a note up or down changes its velocity. |
 | [`roll.scissors`](#roll-scissors) | Chooses the scissors in the note editor: clicking inside a note cuts it there. |
 | [`roll.select`](#roll-select) | Selects the selection tool of the note editor. |
@@ -936,6 +938,23 @@ say song.tracks[2].patterns[0].notes[2].v
 
 See also: [`note.edit`](cmd-pattern.md#note-edit), [`sel.velocity`](cmd-select.md#sel-velocity).
 
+## notes.shape
+
+```text
+notes.shape line=LIST [idxs=LIST]
+```
+
+Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight.
+
+Table: Arguments of notes.shape
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `line` | list | Yes |  |  |  |
+| `idxs` | list | No |  |  |  |
+
+See also: [`notes.put`](cmd-pattern.md#notes-put), [`notes.set`](cmd-pattern.md#notes-set), [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
+
 ## notes.svg
 
 ```text
@@ -1603,6 +1622,16 @@ roll.glue
 The song does not change.
 
 See also: [`note.join`](cmd-pattern.md#note-join), [`roll.scissors`](cmd-pattern.md#roll-scissors).
+
+## roll.line
+
+```text
+roll.line
+```
+
+Draw a run in one stroke. Over notes, they keep their rhythm and take the line.
+
+See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.glue`](cmd-pattern.md#roll-glue), [`roll.loudness`](cmd-pattern.md#roll-loudness), [`roll.scissors`](cmd-pattern.md#roll-scissors).
 
 ## roll.loudness
 

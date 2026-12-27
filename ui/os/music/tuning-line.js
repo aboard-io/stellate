@@ -28,11 +28,12 @@ function keyPitch(tuning, songKey, n) {
   const c = of(n), ref = tuning.ref >= 0 && tuning.hz > 0 ? of(tuning.ref) : null;
   return c == null ? null : ref == null ? at + c / 100 : noteOf(tuning.hz) + (c - ref) / 100;
 }
+const whole = t => t && (t.first != null || t.last != null) ? { ...t, first: 0, last: 127 } : t;
 const ownRef = t => !!t && t.ref >= 0 && t.hz > 0;
-/** the key that sounds nearest a note, before any reference moves it */
+/** the key that sounds nearest a note, before any reference moves it. Keys left out by `only keys` count: the tuning goes on past its edge, so an A of 415 is where it is however few keys there are. Keys that play nothing do not */
 function keyNear(tuning, songKey, note) {
-  let best = -1, off = Infinity;
-  for (let k = 0; k < 128; ++k) { const p = keyPitch(tuning, songKey, k); if (p != null && Math.abs(p - note) < off) { best = k; off = Math.abs(p - note); } }
+  let best = -1, off = Infinity; const all = whole(tuning);
+  for (let k = 0; k < 128; ++k) { const p = keyPitch(all, songKey, k); if (p != null && Math.abs(p - note) < off) { best = k; off = Math.abs(p - note); } }
   return best;
 }
 /** how far the song's reference moves every key, in semitones. The last few are kept: it is asked for every note drawn */
@@ -42,13 +43,18 @@ function shift(song, track) {
   const tuning = (track && track.tuning) || song.tuning || null, key = song.key || 0;
   if (!tuning) return noteOf(ref.hz) - ref.n;
   const was = kept.find(x => x.tuning === tuning && x.key === key && x.n === ref.n && x.hz === ref.hz); if (was) return was.by;
-  const k = keyNear(tuning, key, ref.n), by = k < 0 ? 0 : noteOf(ref.hz) - keyPitch(tuning, key, k);
+  const k = keyNear(tuning, key, ref.n), by = k < 0 ? 0 : noteOf(ref.hz) - keyPitch(whole(tuning), key, k);
   kept.unshift({ tuning, key, n: ref.n, hz: ref.hz, by }); kept.length = Math.min(kept.length, 8); return by;
 }
 /** the pitch a key sounds at on a track of the song: its tuning or the song's, at the song's reference. Null: it plays nothing. Drums keep their own pitches */
 function pitchOf(song, track, n) {
   if (track && track.mode === 3) return n;
   const p = keyPitch((track && track.tuning) || song.tuning, song.key || 0, n); return p == null ? null : p + shift(song, track);
+}
+/** how far every key of a track is moved from where its tuning alone puts it, in semitones: by the song's reference, or by the tuning's own */
+function moved(song, track) {
+  const t = (track && track.tuning) || song.tuning; if (!ownRef(t)) return shift(song, track);
+  const all = whole(t), key = song.key || 0, k = keyNear(all, key, 60); return k < 0 ? 0 : keyPitch(all, key, k) + shift(song, track) - keyPitch({ ...all, ref: -1 }, key, k);
 }
 /** the same, where the reference's note keeps its place (A is 69 whatever its pitch): what a sheet of notes is drawn by */
 function placeOf(song, track, n) { const p = pitchOf(song, track, n), ref = song.ref; return p == null || !ref || !(ref.hz > 0) || (track && track.mode === 3) ? p : p - (noteOf(ref.hz) - ref.n); }
@@ -80,10 +86,11 @@ const size = w => { const x = String(w || '').trim().toLowerCase(); if (REPEATS[
 class Wrong extends Error { constructor(say, word, at) { super(say); this.word = word || ''; this.at = at ?? -1; } }
 const no = (say, word, at) => { throw new Wrong(say, word, at); };
 const NAMES = () => { try { return api.library() || []; } catch (e) { return []; } }, plain = s => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9\u0080-\uffff/]+/g, ' ').trim();
+const exact = x => { const w = plain(x), all = w ? NAMES() : []; return all.find(b => plain(b.name) === w) || all.find(b => (b.also || []).some(a => plain(a) === w)) || null; };
 /** the tuning of the library that is called this: whole, or the only one that begins or ends with it */
 function named(x) {
   const w = plain(x); if (!w) return null; const all = NAMES();
-  const whole = all.find(b => plain(b.name) === w || (b.also || []).some(a => plain(a) === w)); if (whole) return whole;
+  const own = exact(x); if (own) return own;
   if (w.length < 4) return null;
   const part = all.filter(b => [b.name, ...(b.also || [])].some(a => (' ' + plain(a) + ' ').includes(' ' + w + ' ') || plain(a).startsWith(w)));
   return part.length === 1 ? part[0] : null;
@@ -106,12 +113,14 @@ const equal = (n, turn) => Array.from({ length: n }, (_, i) => round(turn * (i +
 const frac = c => { const r = ratioOf(c); return r ? r[0] + '/' + r[1] : String(Math.round(c * 10) / 10); };
 const count = (n, w) => { if (!(n >= 1 && n <= MOST) || n % 1) no('A tuning has from 1 to ' + MOST + ' steps.', w); return n; };
 
+const booked = b => ({ scale: b.t ? b.t.scale.slice() : equal(12, 1200), name: b.t ? b.t.name : b.name, book: b, twelve: !b.t });
 /** the scale in the middle of a line: { scale, name, first? } */
 function body(text, repeat) {
   const x = text.trim(), at = text.indexOf(x), turn = repeat || 1200; let m;
   if ((m = /^(?:(?:(\d+)\s*-?\s*)?(?:tone\s+)?(?:equal(?:\s+(?:temperament|steps?|divisions?))?|e\.?d\.?o|t\.?e\.?t|et|ed2)|(?:edo|equal|tet)\s*-?\s*(\d+))$/i.exec(x))) {
     const n = count(+(m[1] || m[2] || 12), m[1] || m[2]); return { scale: equal(n, turn), name: n + ' EQUAL' + (repeat ? ' OF ' + frac(turn) : ''), twelve: n === 12 && !repeat };
   }
+  const own = !repeat && exact(x); if (own) return booked(own); // (a name in full, before what its words would say)
   // five steps, three steps ... of an equal division; or its notes, counted from 0
   if ((m = /^(\d+(?:[\s,]+\d+)+)[\s,]+(?:(?:of|in|out of)\s+(\d+)(?:\s*-?\s*(?:equal|edo|tet))?|(?:holdrian\s+)?(commas?|komas?))$/i.exec(x))) {
     const l = m[1].split(/[\s,]+/).map(Number), n = m[3] ? 53 : count(+m[2], m[2]);
@@ -155,7 +164,7 @@ function body(text, repeat) {
     const l = m[1].split(/[\s,;]+/).map(Number); if (l.some(v => !(v > 0))) no('A pitch in hertz is more than 0.', x, at); const low = Math.min(...l);
     return { scale: closed(l.map(v => cents(v / low)), repeat), name: l.length + ' MEASURED', first: low };
   }
-  const book = named(x); if (book) return { scale: book.t ? book.t.scale.slice() : equal(12, 1200), name: book.name, book, twelve: !book.t };
+  const book = named(x); if (book) return booked(book);
   // a list of steps
   const words = []; for (const w of text.matchAll(/[^\s,;]+/g)) words.push({ w: w[0], at: w.index, v: number(w[0]) });
   if (!words.length) no('Type a tuning, such as 19 equal, or 9/8 5/4 4/3 3/2 5/3 15/8.');
@@ -219,7 +228,7 @@ function read(text, { key = 0, now = null } = {}) {
     let x = raw.replace(/[\u2013\u2014\u2212]/g, '-').replace(/\s/g, ' '), ref = null, own = {}, named_ = '', repeat = 0, wide = 0, first = 0, any = false;
     const take = (re, fn) => { x = x.replace(re, (...m) => { const at = m.find((v, i) => i && typeof v === 'number'); fn(m, at); any = true; return ' '.repeat(m[0].length); }); };
     const words = /^\s*(harmonics?|subharmonics?|hz|fifths?|generator|chain|keys|repeats?|hexany|diamond|genus)\s*$/i, title = /^\s*([^:=]{1,40}):\s+(?=\S)/.exec(x);
-    if (title && /[a-z]/i.test(title[1]) && !words.test(title[1])) { named_ = title[1].trim().toUpperCase().slice(0, 24); x = ' '.repeat(title[0].length) + x.slice(title[0].length); }
+    if (title && /[a-z]/i.test(title[1]) && !words.test(title[1])) { named_ = title[1].trim().slice(0, 24); x = ' '.repeat(title[0].length) + x.slice(title[0].length); }
     take(/\bkeys?\s+(\d{1,3})\s*(?:=|at|is)\s*(\d+(?:\.\d+)?)\s*(?:hz)?/i, (m, at) => { if (+m[1] > 127 || !(+m[2] > 0 && +m[2] <= 20000)) no('A key from 0 to 127, and its pitch in hertz.', m[0], at); own.ref = +m[1]; own.hz = +m[2]; });
     take(/(?<![\w/.])(?:ref(?:erence)?\s+)?([A-G])([#b\u266f\u266d]?)(-?\d{1,2})?\s*(?:=|\bat\b|\bis\b)\s*(\d+(?:\.\d+)?)\s*(?:hz\b)?/i, (m, at) => { ref = fixed(m[1], m[2], m[3], +m[4], m[0].trim(), at); });
     if (!ref) take(/(?<![\w/.])([A-G])([#b\u266f\u266d]?)(-?\d)?\s+(\d{2,5}(?:\.\d+)?)(?:\s*hz\b)?(?=\s*$|\s*,|\s+(?!(?:equal|edo|tet|et|ed\d|of|cents?|commas?|komas?|steps?|notes?|x|times)\b)[a-z]|\s+\d)/i, (m, at) => { ref = fixed(m[1], m[2], m[3], +m[4], m[0].trim(), at); });
@@ -240,11 +249,11 @@ function read(text, { key = 0, now = null } = {}) {
       return { t, ref, name: t ? t.name : 'EQUAL', only: true };
     }
     x = x.replace(/^[\s,;]+|[\s,;]+$/g, m => ' '.repeat(m.length));
-    const b = body(x, repeat); if (b.first) { first = b.first; const n = Math.max(0, Math.min(127, Math.round(noteOf(first)))); if (own.root == null && !own.keyed) own.root = n; if (!ref && own.ref == null) ref = { n: own.root ?? n, hz: Math.round(first * 1000) / 1000 }; if (Math.abs(ref.n - noteOf(ref.hz)) > 12) ref = null; }
+    const b = body(x, repeat); if (b.first) { first = b.first; const n = Math.max(0, Math.min(127, Math.round(noteOf(first)))); if (own.root == null && !own.keyed) own.root = n; if (!ref && own.ref == null) ref = { n: own.root ?? n, hz: Math.round(first * 1000) / 1000 }; if (ref && Math.abs(ref.n - noteOf(ref.hz)) > 12) ref = null; }
     if (b.twelve && !wide && !Object.keys(own).some(k => k !== 'root' && k !== 'keyed')) return { t: null, ref, name: 'EQUAL' };
     const base = b.book && b.book.t ? { ...b.book.t, name: b.name } : { name: b.name || 'OWN', scale: b.scale };
     if (b.book && repeat) base.scale = closed(base.scale.slice(0, -1), repeat);
-    const t = finish(base, own, 0, wide), same = !b.book && b.name === '' && NAMES().find(q => q.t && alike(q.t.scale, t.scale) && !q.t.map); if (same) t.name = same.name; if (named_) t.name = named_; else if (b.book && repeat) t.name = b.name.slice(0, 19) + ' OWN';
+    const t = finish(base, own, 0, wide), same = !b.book && b.name === '' && NAMES().find(q => q.t && alike(q.t.scale, t.scale) && !q.t.map); if (same) t.name = same.t.name; if (named_) t.name = named_; else if (b.book && repeat) t.name = b.name.slice(0, 19) + ' OWN';
     return { t, ref, name: t.name };
   } catch (e) { if (e instanceof Wrong) return { error: e.message, word: e.word, at: e.at }; throw e; }
   function finish(t, own, repeat, wide) {
@@ -281,10 +290,10 @@ const evenly = t => { const sc = t && t.scale; if (!sc) return 12; const s = sc.
 /** a tuning as a line that reads back as it is */
 function write(t) {
   if (!t || !t.scale || !t.scale.length) return '12 equal';
-  const book = NAMES().find(b => b.t && b.name === t.name && alike(b.t.scale, t.scale)), n = evenly(t), turn = t.scale.at(-1), out = []; let own = '';
+  const book = NAMES().find(b => b.t && (b.t.name === t.name || b.name === t.name) && alike(b.t.scale, t.scale)), n = evenly(t), turn = t.scale.at(-1), out = []; let own = '';
   if (book) out.push(book.name.toLowerCase());
   else if (n) { const r = ratioOf(turn); own = Math.abs(turn - 1200) < 0.001 ? n + ' EQUAL' : n === 1 ? turn + ' CENTS' : n + ' OF ' + frac(turn); out.push(Math.abs(turn - 1200) < 0.001 ? n + ' equal' : n === 1 ? turn + ' cents' : n + ' of ' + (r && Math.abs(cents(r[0] / r[1]) - turn) < 2e-5 ? r.join('/') : turn + 'c')); }
-  else { own = 'OWN'; out.push(t.scale.map(c => { const r = ratioOf(c, 2e-5); return r && round(cents(r[0] / r[1])) === c ? r.join('/') : Number.isInteger(c) ? c + '.' : String(c); }).join(' ')); }
+  else { own = 'OWN'; out.push(t.scale.map(c => { const r = ratioOf(c, 2e-5); return r && round(cents(r[0] / r[1])) === c ? r.join('/') : Number.isInteger(c) ? c + '.' : String(c); }).join(' ')); if (turn < 1199.99) { const l = out[0].split(' '), last = l.pop(); out[0] = l.join(' ') + ' repeats at ' + last.replace(/\.$/, '') + (last.includes('/') ? '' : 'c'); } }
   const base = book ? book.t : { keyed: t.scale.length === 12 && !(t.map && t.map.length) ? 1 : 0, root: 60 }, at = x => x.keyed ? 'key' : x.root ?? 60;
   if (at(t) !== at(base)) out.push(t.keyed ? 'on the key' : 'on ' + noteName(t.root ?? 60));
   if (t.map && t.map.length && !(book && JSON.stringify(book.t.map) === JSON.stringify(t.map))) out.push('keys ' + t.map.map(d => d < 0 ? '.' : d).join(' ') + (t.octave && t.octave !== t.scale.length ? ' turning ' + t.octave : ''));
@@ -300,7 +309,7 @@ function facts(t) {
   return { n, turn, even, step: turn / n, least: Math.min(...steps), most: Math.max(...steps), whole, keys, octave: oct, ratios: sc.every(c => ratioOf(c)), repeat: ratioOf(turn) };
 }
 
-const api = { read, write, facts, named, likely, ratioOf, keyPitch, keyNear, shift, pitchOf, placeOf, reference, noteOf, hzOf, noteName, equal,
+const api = { read, write, facts, named, likely, ratioOf, keyPitch, keyNear, shift, moved, pitchOf, placeOf, reference, noteOf, hzOf, noteName, equal,
   /** the tunings that have names: [{ name, t, tip, also? }], t null for twelve equal (ui/os/core/defs.js fills it) */
   library: () => /** @type {any[]} */ ([]) };
 root.S88TuningLine = /** @type {any} */ (api);

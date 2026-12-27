@@ -51,7 +51,7 @@ function from(o) {
     const typed = bar.typed; bar.typed = first => { typed(first); const i = bar.querySelector('input'); if (i) i.inputMode = 'text'; };
     const chips = A.PITCHES.map(([n, v, why]) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'ref' + n + '-' + v, 'data-n': n, 'data-hz': v, title: why, onclick: () => go({ n, hz: v }) }, letter(n) + ' ' + v));
     const mark = () => { const q = T.reference(song()); chips.forEach(b => { const on = +b.dataset.n === q.n && Math.abs(b.dataset.hz - q.hz) < 0.05; b.classList.toggle('pl-q', !on); b.setAttribute('aria-pressed', String(on)); }); }; mark();
-    box.replaceChildren(bar, h('div', { class: 'tu-chips' }, chips), h('p', { class: 'ch-says' }, msg('tuning-from-about')));
+    box.replaceChildren(bar, h('div', { class: 'tu-chips' }, chips), h('p', { class: 'ch-says' }, (!r.own && r.n !== 69 ? msg('tuning-from-key', { note: letter(r.n) }) + ' ' : '') + msg('tuning-from-about')));
   };
   draw(); return box;
 }
@@ -65,7 +65,7 @@ function typing(el) {
 /** the part of the key's menu that is about pitch: the reference, and the tuning by its name */
 const section = el => [{ head: msg('tuning-from') }, from({ act: run, done: () => { const e = document.querySelector('[data-k=key-menu] small'); if (e) e.textContent = short(song()); } }),
   { label: msg('tuning-title') + '\u2026', note: song().tuning ? nice(song().tuning.name) : msg('tuning-twelve-equal'), go: () => typing(el) }];
-const nice = t => t.charAt(0) + t.slice(1).toLowerCase();
+const nice = t => root.S88Settings.nice(t);
 const api = { line, from, short, says, typing, section, enter: /** @type {null | (() => void)} */ (null) };
 root.S88TuningUi = api;
 })(window);
