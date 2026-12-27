@@ -399,7 +399,7 @@ let sentOf = null;
 let sentDoc;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
-const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
+const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
 const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither', 'bus', 'busThr', 'busRatio', 'busAtk', 'busRel', 'busMake', 'busMix', 'busHp']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
@@ -408,6 +408,8 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
   if (n === 2 && path[0] === 'mix') return MIX_BUS_SCALAR.has(String(path[1]));
   if (n === 3 && path[0] === 'mix' && path[1] === 'eq') return true;
+  if (path[0] === 'mix' && path[1] === 'inserts' && typeof path[2] === 'number') // (the master's inserts, as a track's)
+    return n === 4 ? path[3] === 'mix' || path[3] === 'on' : n === 5 && path[3] === 'p' && typeof path[4] === 'number';
   if (path[0] === 'tracks' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_TRK_SCALAR.has(k);
@@ -418,7 +420,7 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   if (path[0] === 'groups' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_GRP_SCALAR.has(k);
-    if (n === 4) return k === 'sends';
+    if (n === 4) return k === 'sends' || k === 'eq';
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
   }
