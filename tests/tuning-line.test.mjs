@@ -40,7 +40,7 @@ const get = (x, o) => { const r = T.read(x, o); assert.equal(r.error, undefined,
   for (const x of ['7-Limit Just Intonation (7-note)', 'nobody\'s equal', 'Harry Partch 43-tone just intonation']) assert.ok(T.read(x).error, x); ok('a name as people write it out');
 }
 { // what is wrong is named, and changes nothing
-  const was = M.song; for (const [x, word, why] of [['9/8 fish 3/2', 'fish', /not a ratio such as/], ['bolen pierce', 'bolen pierce', /Did you mean/], ['19', '19', /19 equal\?/], ['300 equal', '300', /1 to 256/], ['5 5 5 5 5 5 5 of 31', '5 5 5 5 5 5 5', /come to 35/]])
+  const was = M.song; for (const [x, word, why] of [['9/8 fish 3/2', 'fish', /not a tuning step\. Type a ratio like/], ['bolen pierce', 'bolen pierce', /Did you mean/], ['19', '19', /type 19 equal\./], ['300 equal', '300', /1 to 256/], ['5 5 5 5 5 5 5 of 31', '5 5 5 5 5 5 5', /add up to 35/]])
     { const r = T.read(x); assert.equal(r.word, word); assert.match(r.error, why); assert.equal(C.exec('tuning.write', { text: x }), false); assert.equal(M.song, was); } ok('a wrong word is named and the song is as it was');
 }
 { // the commands

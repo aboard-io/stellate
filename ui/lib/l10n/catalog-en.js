@@ -2474,7 +2474,7 @@ rack-matrix-is-off = { $name } is off
 rack-matrix-off = { $name } off
 rack-matrix-off-caps = Off
 rack-cube-on-track = On { $name } as effect { $index }
-rack-cube-that-track-has-three-effects-already = It could not be put on that track.
+rack-cube-that-track-has-three-effects-already = Couldn’t add the rack as an effect. Check that it has a TRACK IN module to receive audio from the track.
 hundred-all-at-rest = Every stage is at rest in row B
 hundred-could-not-make = That could not be made: { $reason }
 hundred-loop-name = Loop name
@@ -6651,35 +6651,35 @@ tuning-interval = { $top ->
     }
 tuning-its-own = Its own
 tuning-from = Tuned from
-tuning-from-about = Move the pitch that every note is tuned from, to play along with an old recording, an organ or a choir. Drums and recorded audio stay as they are.
-tuning-from-key = { $note } stands where it does in equal steps from A 440, and the other notes are tuned to it.
+tuning-from-about = Change the reference pitch to match an old recording, an organ or a choir. Drums and recorded audio stay the same.
+tuning-from-key = { $note } keeps the pitch it has when the octave is divided into equal semitones and A is 440 Hz. The other notes are tuned to it.
 tuning-starts-on = Starts on
-tuning-the-key = The key, { $note }
-tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, such as C 256.
-tuning-carry = Move the notes to the nearest pitches
-tuning-carry-back = Back to twelve keys
-tuning-carry-why = An octave is a different number of keys here, so a tune written on twelve keys comes out squeezed or stretched. Move its notes and it is the same tune, in this tuning.
+tuning-the-key = Song key ({ $note })
+tuning-from-how = Type a pitch in hertz, like 432, or a note and pitch, like C 256.
+tuning-carry = Match nearest pitches
+tuning-carry-back = To twelve keys
+tuning-carry-why = This tuning uses more or fewer keys per octave. To keep a melody written for twelve keys sounding close to the original, move each note to the nearest pitch.
 tuning-stays = { $why ->
-    [drums] Not retuned: { $names }. Each drum pad has a pitch of its own.
-    [audio] Not retuned: { $names }. A recording sounds as it was played; its own Pitch moves it.
-    [out] Not retuned: { $names }. Another instrument plays it, with its own tuning. Save this one as Scala and open it there.
-   *[other] Not retuned: { $names }. Its sound is one pitch on every key.
+    [drums] Not retuned: { $names }. Each drum pad keeps its own pitch.
+    [audio] Not retuned: { $names }. Recordings keep their original pitch. Use the Pitch control to change it.
+    [out] Not retuned: { $names }. The external instrument uses its own tuning. To match this tuning, save it as a Scala file and load it on the instrument.
+   *[other] Not retuned: { $names }. The pitch stays the same on every key.
 }
 tuning-line = Type a tuning
 tuning-line-write = Tune
 tuning-line-how = Try 19 equal, 13 of 3/1, 9/8 5/4 4/3 3/2 5/3 15/8, harmonics 8-16, fifths 696.6 x12, meantone or A=415.
 tuning-line-from = { $note } is { $hz } Hz.
-tuning-line-steps-of = Steps of { $step } cents, one a key. They never meet an octave, so every register has its own colour.
+tuning-line-steps-of = Each key is { $step } cents above the last. The steps don’t line up with the octave, so higher and lower notes have a different character.
 tuning-line-even = { $whole ->
-    [yes] { $count } even steps of { $step } cents to the octave. They are all alike, so a tune can start on any key.
-   *[other] { $count } even steps of { $step } cents, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+    [yes] { $count } equal steps of { $step } cents per octave. The steps stay the same whichever key you start on.
+   *[other] { $count } equal steps of { $step } cents. The pattern repeats after { $turn } cents instead of an octave.
   }
 tuning-line-uneven = { $whole ->
     [yes] { $count } notes to the octave, { $least } to { $most } cents apart. Uneven steps make some keys sweeter than others.
-   *[other] { $count } notes, { $least } to { $most } cents apart, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+   *[other] { $count } notes, { $least } to { $most } cents apart. The pattern repeats after { $turn } cents instead of an octave.
   }
 tuning-line-octave = An octave is { $keys } keys wide.
-tuning-open-room = See it as a ring
+tuning-open-room = Show tuning ring
 tuning-save-map = Save its key map
 tuning-its-steps = Its steps
 tuning-key = { $name } · { $degree }/{ $steps } · { $cents }¢ from root
@@ -6687,9 +6687,9 @@ tuning-key-offset = { tuning-key } ({ $offset } vs { $note })
 tuning-keyboard = Keyboards and pure ratios
 tuning-maqam-and-dastgah = Maqam, makam and dastgah
 tuning-more-steps = Equal steps
-tuning-equal-steps = Steps to the octave
-tuning-equal-steps-about = How many even steps the octave is cut into, one a key. 19 and 31 have sweeter thirds than 12; 24 has the quarter tones.
-tuning-new-and-no-octave = New, and without an octave
+tuning-equal-steps = Steps per octave
+tuning-equal-steps-about = Each key takes you up an equal step. 19 and 31 steps give sweeter thirds than 12. For quarter tones, choose 24.
+tuning-new-and-no-octave = New tunings and tunings that repeat at other intervals
 tuning-around-the-world = Around the world
 tuning-offset = { $sign ->
         [up] { $amount } cents above the equal step
@@ -7923,7 +7923,7 @@ post-office-len = Len: last collection
 post-office-snail = The snail
 post-office-snail-help = Arrow keys move it. It eats the highs of the letter it is on
 post-office-try-again = That did not work. Try again
-post-office-no-room = Every track has a post office already
+post-office-no-room = Every track already has a post office.
 post-office-no-engine =
     Closed for improvements. This copy
     of the engine has no post office yet.
@@ -10102,7 +10102,7 @@ fourth-high-mm = Height, mm
 fourth-at = Position (16ths)
 fourth-lifts = Note
 bar-bpm = BPM
-tempo-line-too = This changes the tempo where you are. The tempo lane keeps its shape.
+tempo-line-too = This sets the tempo at the playhead and keeps the shape of the tempo lane.
 bar-browser = Browser
 bar-hide-browser = Hide the browser
 bar-level = Level of the whole song
@@ -10360,7 +10360,7 @@ notes-a-chord = A chord
 notes-arp-of = Arpeggio of { $chord }
 mod-lfo = LFO
 mod-lfos = LFOs
-mod-more = Envelopes, touch
+mod-more = Envelopes and touch
 mod-chips = LFOs, envelopes and more to move a control
 mod-chip =
     { $source } of { $name }, { $count ->
@@ -10405,7 +10405,7 @@ midi-to = MIDI to
 midi-to-of = { $name }: MIDI to { $to }
 midi-own = Own instrument
 midi-from = MIDI from
-midi-from-of = { $name } is played by { $who }
+midi-from-of = { $name } receives MIDI from { $who }
 midi-open = Open { $name }
 `,
 `tablething-airbed-title = Airbed
