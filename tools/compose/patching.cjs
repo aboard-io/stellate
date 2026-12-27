@@ -43,6 +43,19 @@ const JOBS = {
     },
     check: d => [...has(d, 'LFO SINE > OSCILLATOR PWM', 'LADDER OUT > VCA IN 1'), ...not(d, 'LFO SINE > LADDER CV 1'), ...(d.hears(2).moves > 0.05 ? [] : ['it stands still']), ...(near(d.knob('LFO RATE'), 0.5, 0.06) ? [] : ['not slower'])],
   },
+  /** held back until the rest was done: a line of notes that plays by itself, each with its own envelope. Then another oscillator */
+  tune: {
+    async do(d) {
+      await d.begin(); const c = await d.add('CLOCK'); let q, e;
+      if (d.take) { d.take(c + ' CLOCK'); q = await d.add('SEQUENCER'); d.lift('VCA CV 1'); e = await d.add('ENVELOPE'); }
+      else { q = await d.add('SEQUENCER'); d.cable(c + ' CLOCK', q + ' CLOCK'); e = await d.add('ENVELOPE'); d.pull('VCA CV 1'); d.cable(e + ' OUT', 'VCA CV 1'); }
+      d.cable(q + ' CV', 'OSCILLATOR V/OCT'); d.cable(q + ' GATE', e + ' GATE'); d.turn(q + ' CV 2', 7); d.turn(q + ' CV 3', 12); d.listen(2);
+      // no: a richer sound
+      if (d.swap) { d.swap('OSCILLATOR'); await d.add('COMPLEX OSC'); } else { d.remove('OSCILLATOR'); const o = await d.add('COMPLEX OSC'); d.cable(o + ' OUT', 'VCA IN 1'); d.cable(q + ' CV', o + ' V/OCT'); }
+      d.listen(2);
+    },
+    check: d => [...has(d, 'CLOCK CLOCK > SEQUENCER CLOCK', 'SEQUENCER GATE > ENVELOPE GATE', 'ENVELOPE OUT > VCA CV 1', 'SEQUENCER CV > COMPLEX OSC V/OCT', 'COMPLEX OSC OUT > VCA IN 1'), ...not(d, 'KEYS GATE > VCA CV 1'), ...(near(d.knob('SEQUENCER CV 2'), 7, 1) ? [] : ['one note']), ...(d.hears(2).peak > LOUD ? [] : ['silent'])],
+  },
 };
 /** [what is done to a voice that sounds, by the panels' names] */
 const FAULTS = {

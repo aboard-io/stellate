@@ -74,10 +74,10 @@ async function table({ screen = 'desk', H } = {}) {
 
   /** a thing on the table by its name, as the page calls it @param {string} n */
   const thing = n => { const s = A.tabletop(), t = s.things.find(q => called(q) === n); if (!t) throw Error(`There is no ${n} on the table. There is ${s.things.map(called).join(', ')}`); return t; };
-  const called = t => { const s = A.tabletop(), struck = q => { const k = T.kind(q.kind), d = k.pins && T.dial(k, 'STRIKES'); return d ? T.shown(d, T.value(q, 'STRIKES')) : k.title; }, same = s.things.filter(x => x.kind === t.kind && struck(x) === struck(t)); return struck(t) + (same.length > 1 ? ' ' + (same.indexOf(t) + 1) : ''); };
+  const called = t => T.called(A.tabletop(), t);
   const need = l => { if (l && !l.ok) throw Error(`${JSON.stringify(l.at || l.on)}: ${l.why}`); return l; };
   const d = {
-    b, C, state, room, tick,
+    b, C, song: b.song, state, room, tick,
     /** eight bars with a tune on the first track, and the table's page open on another */
     async begin({ bpm = 100 } = {}) {
       await b.H.ready; run('song.bpm', { value: bpm }); state.view = 'table'; w.S88Table.stop(); await run('track.add', { mode: 0 }); state.t = b.song().tracks.length - 1; A.U.track = state.t;

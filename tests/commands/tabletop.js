@@ -7,6 +7,23 @@ module.exports = (H, assert) => {
   /** nothing on it in anything else, its microphones and the song's tape among them */
   const apart = s => { const l = all(s); return l.every((a, i) => l.slice(i + 1).every(b => Solid.gap(a, b) > -0.05)); };
   return {
+    async 'tabletop: things by name, a table with the first of them, and all in time at once'() {
+      const go = (id, a) => C.run('tabletop.' + id, a), led = () => now().strings.map(q => [q[0], q[2]].map(k => T.called(now(), T.at(now(), k))).join(q[5] ? '=' : '>'));
+      assert.equal(now(), null); await go('bring', { preset: 'drums' }); assert(now().things.some(t => t.kind === 'mainspring')); assert(led().includes('Way in>Way out'));
+      doc.undo(); assert.equal(now(), null); await go('bring', { preset: 'drums' }); await go('add', { kind: 'tape' }); assert(M.song.tapeTable);
+      await go('tie', { from: 'Snare', to: 'Tape machine' }); assert(led().includes('Snare>Tape machine')); const n = now().strings.length;
+      await go('tie', { from: 'Big drum', to: 'Tape machine', instead: 'Snare' }); assert(led().includes('Big drum>Tape machine')); assert(!led().includes('Snare>Tape machine')); assert.equal(now().strings.length, n);
+      const no = await go('take', { slot: 'Trumpet' }); assert(!no.ok); assert(/Big drum/.test(no.why), no.why);
+      assert(!C.when('tabletop.inTime', {})); C.exec('tapeTable.lock', { value: 'FREE' }); C.exec('tapeTable.secs', { value: 9.1 }); await go('set', { slot: 'Spring drive', key: 'CLOCK', value: 50 });
+      assert.equal(A.tabletopAstray().length, 2); await go('inTime', {}); assert.equal(A.tabletopAstray().length, 0); assert.equal(M.song.tapeTable.lock, 'BARS'); assert.equal(M.song.tapeTable.bars % 1, 0);
+      doc.undo(); assert.equal(A.tabletopAstray().length, 2, 'one step');
+    },
+    'tabletop: wheels in each other\u2019s teeth go aside together'() {
+      const wheels = s => { const q = T.trains(s); return s.things.filter(t => q[t.slot]).map(t => q[t.slot].root); };
+      run('use', { t: 1, preset: 'drums' }); const was = wheels(now()), s = now(), spring = s.things.find(t => t.kind === 'mainspring');
+      const next = T.state({ ...s, things: [{ slot: 20, kind: 'fan', x: spring.x + 2, y: spring.y, turn: 0, set: {} }, ...s.things] });
+      assert(next.things.find(t => t.slot === spring.slot).x !== spring.x || next.things.find(t => t.slot === spring.slot).y !== spring.y); assert.deepEqual(wheels(next), was); assert(apart(next));
+    },
     'tabletop: put on a track, taken off, and one undo for each'() {
       const was = JSON.stringify(M.song.tracks); run('use', { t: 1 }); assert.equal(A.tabletopTrack(), 1); assert.equal(now().things.length, 3);
       assert.deepEqual(window.S88Schema.validate(M.song), []);

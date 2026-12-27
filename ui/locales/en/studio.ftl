@@ -4130,6 +4130,9 @@ tape-table-let-it-go = Let it go
 tape-table-let-laps-go-by-unheard = Let laps go by unheard
 # How long the loop of tape is.
 tape-table-loop = Loop
+# The two clocks the tape can go by.
+tape-table-the-songs = The song’s
+tape-table-its-own = Its own
 tape-table-made-of = Made of
 # Metres of tape to add.
 tape-table-metres-more = { $metres } m more
@@ -6329,10 +6332,25 @@ tabletop-plain = List
 tabletop-plain-tip = Everything on the Table as a list, with nothing to look at.
 tabletop-presets = Presets
 tabletop-lead = Lead to
+# On a string: a menu of what else could be led there.
+tabletop-lead-instead = Lead another here
 tabletop-lead-from = Lead “{ $end }” to
 tabletop-belt = Belt to
 tabletop-strings = Strings
 tabletop-tape = The tape
+# Button seen only while the tape or a clockwork goes by a clock of its own.
+tabletop-intime = In time
+tabletop-intime-tip = Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars
+tabletop-why-in-time = It is all in time with the song
+tabletop-read = What is on the table
+tabletop-read-tip = The things, the strings between them and what is not in time; with a name, the dials of that thing
+tabletop-why-no-name = There is no { $name } on the table. There is { $names }
+tabletop-hint-astray = { $name } goes by a clock of its own
+tabletop-hint-tape = A loop of tape could go round with it
+tabletop-hint-unled = Nothing is led onto the tape
+tabletop-hint-clockwork = A clockwork could play beside it
+tabletop-hint-drum = { $name } could go onto the tape
+tabletop-hint-beat = It could play another beat
 tabletop-tape-record = Record
 tabletop-tape-recording = Recording
 tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song

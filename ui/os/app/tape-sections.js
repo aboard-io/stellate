@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
-const Path = /** @type {any} */ (window).S88TapePath, Time = /** @type {any} */ (window).S88TapeTime, Kit = A.tapeKit, table = Kit.table;
+const Path = /** @type {any} */ (window).S88TapePath, Time = /** @type {any} */ (window).S88TapeTime, Kit = A.tapeKit, table = Kit.table, msg = /** @type {any} */ (window).S88L10n.t;
 const inTime = (/** @type {CommandCtx} */ c) => !!table(c.s) && table(c.s).lock !== 'FREE', FREE = 'By its own clock a loop has no beats. Set its clock to the song';
 const placeOf = (/** @type {any} */ t, /** @type {string} */ id) => Time.item(t, id)?.at || 0, list = (/** @type {string} */ id) => (id[0] === 'h' ? 'heads' : 'things');
 /** what stands on the tape, by name @param {any} t @param {string} id */
@@ -46,6 +46,13 @@ const drawn = (t, a, b, steps) => {
   return null;
 };
 
+/** the lengths a loop may be given, as a menu of either page says them: { label, on, secs, run: [command, args] }, '-' a line between */
+A.tapeLoops = () => {
+  const t = table(M.song), n = A.tapeSteps(), bars = (/** @type {number} */ b) => ['tapeTable.bars', { value: b }];
+  if (!n) return [5, 10, 30, 60, 300].map(v => ({ secs: v, run: ['tapeTable.secs', { value: v }] }));
+  return [...[3, 4, 5, 7, 8, 12, 13, 16, 24, 32, 64, 128].map(b => ({ label: Time.say(b * 4), on: b * 4 === n, secs: b * 60 / M.song.bpm, run: bars(b / 4) })), '-',
+    { label: msg('tape-table-a-beat-more'), run: bars((n + 4) / 16) }, { label: msg('tape-table-a-beat-less'), off: n <= 4, run: bars((n - 4) / 16) }, { label: msg('tape-table-whole-bars'), off: !C.when('tapeTable.even', {}), run: ['tapeTable.even', {}] }];
+};
 C.defs('tapeTable', [
   { id: 'tapeTable.section', args: { from: 'str', to: 'str', value: 'num' }, label: 'SO LONG', noIcon: 'a choice', tip: 'How long the tape runs from one head or thing to another, in sixteenths of the song: 4 is a beat, 16 a bar, 1.5 or 7 as good as any. The head goes along the tape to there and is kept there. Between two posts the second is moved until the tape is that long. 0 lets it go',
     writes: ['tapeTable'], when: (c, a) => inTime(c) && a.from !== a.to && on(table(c.s), a.from) && on(table(c.s), a.to), whyNot: (c, _a) => (!table(c.s) ? Kit.NONE : inTime(c) ? 'Name two that stand on the tape: h0 is the first head, t0 the first thing' : FREE),

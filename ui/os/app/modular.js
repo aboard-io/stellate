@@ -131,7 +131,7 @@ const whySilent = g => { if (!heard.has(g)) heard.set(g, RK().why(g)); return he
 const sayWhy = (w, g) => msg('rack-why-' + (w ? w.kind : 'sounds'), w ? { module: w.module, part: w.part, value: w.knob ? shownAt(w, g) : '' } : {});
 const shownAt = (/** @type {any} */ w, /** @type {any} */ g) => { const d = RK().dial(w.knob, WH().nodeOf(g, w.knob.node).type, w.module), v = w.knob.value * d.scale; return `${Math.abs(v) < 10 ? Math.round(v * 100) / 100 : Math.round(v)}${/^[%x]$/.test(d.unit) ? '' : d.unit ? ' ' : ''}${d.unit}`; };
 /** what would mend it @param {CommandCtx} c */
-const mend = c => {
+/** @type {(c: any) => any[]} */ const mend = c => {
   const h = rackHere(c), w = h && whySilent(h.g); if (!h || !w) return [];
   const r = RK().rackOf(h.g), why = sayWhy(w, h.g), full = (/** @type {any} */ m, /** @type {any} */ j) => `${m} ${j.name}`;
   if (w.kind === 'knob') { const d = RK().dial(w.knob, WH().nodeOf(h.g, w.knob.node).type, w.module), value = w.knob.def > w.knob.value ? w.knob.def * d.scale : (d.curve === 'log' ? Math.sqrt(d.min * d.max) : d.min + (d.max - d.min) * 0.7); return [{ command: 'rack.param', args: { name: `${w.module} ${w.part}`, value: Math.round(value * 100) / 100 }, why }]; }
@@ -345,7 +345,7 @@ C.hints('modular', c => {
   const vca = r.modules.find((/** @type {any} */ m) => m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.wired && /^IN/.test(j.name)) && h.g.case.mods?.[name(m)]?.group === 'SHAPE');
   const has = (/** @type {string} */ g) => r.modules.find((/** @type {any} */ m) => h.g.case.mods?.[name(m)]?.group === g), f = has('FILTER');
   if (loose) { // (what moves things goes to the filter, an envelope to the level)
-    const cv = (/** @type {any} */ m) => m && m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.name === 'CV 1') ? `${name(m)} CV 1` : '', to = /^ENVELOPE/.test(name(loose)) ? cv(vca) : /LFO/.test(name(loose)) ? cv(f || vca) : '';
+    const osc = r.modules.find((/** @type {any} */ m) => m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.name === 'V/OCT')), pitch = osc ? `${name(osc)} V/OCT` : '', cv = (/** @type {any} */ m) => m && m.jacks.some((/** @type {any} */ j) => j.dir === 'in' && j.name === 'CV 1') ? `${name(m)} CV 1` : '', to = /^ENVELOPE/.test(name(loose)) ? cv(vca) : /LFO/.test(name(loose)) ? cv(f || vca) : /^SEQUENCER/.test(name(loose)) ? pitch : '';
     return [{ command: 'rack.wire', args: { from: name(loose), ...(to && { to }) }, ...(to ? {} : { ask: ['to'] }), why: `${name(loose)} has no cable` }];
   }
   if (!f && vca) l.push({ command: 'rack.module', args: { name: 'LADDER', to: name(vca) }, why: 'A filter would give the tone a shape' });
