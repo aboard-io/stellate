@@ -233,6 +233,7 @@ void start(Mem m, const Ctl& c, int model) {
                     r /= std::sqrt(1 + double(on.share) * moves); t /= 1 + double(on.lost) * (.4 + moves);
                 }
                 r *= 1 - double(c.deeds->cut) * (i & 1 ? .08 : .4) / (1 + .3 * i); t /= 1 + 3 * double(c.deeds->cut);
+                if (c.deeds->other.is) { const Deeds::Other& o = c.deeds->other; t = o.rings(t, f0 * r); r *= double(o.pitch); g -= 20 * s88m::log10(double(o.weighs)); } // (the same bar, of something else)
             }
             // (moved along the bar, a mode's reach follows its shape; every blow lands a little elsewhere)
             const double shape = i ? 1 + 0.75 * place * (i % 2 ? -1 : 1) / (1 + 0.15 * i) : 1 - 0.25 * place * place;

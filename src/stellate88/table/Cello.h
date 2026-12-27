@@ -66,6 +66,7 @@ class Cello : public Thing {
     Rough<22> splits;
     double sr = 48000;
     long tooth = 0;
+    float leans = 1, aside = 0; // a machine's: how hard it presses the bow, and how many semitones beside the note its finger lies
     float shake[STEP] = {}, tone = 0, joined = 0, snag = 0, bowWas = 0, sand = 0, cuts = 0, dipK = 0, dipR = 0, dipA = 0, dipB = 0;
     uint32_t grain = 1;
     int clock = 0, since = 0, bow = HAIR;
@@ -88,9 +89,9 @@ class Cello : public Thing {
         const bool now = s == b.string, stopped = v.note > OPEN[s];
         const float wide = w.dial(D::VIBRATO) * 0.01f * 0.45f * std::clamp((b.shakes - 0.14f) * 2.6f, 0.f, 1.f) * (1 + 0.25f * wander(w, 1.7f, 3)) * (stopped ? 1.f : 0.f);
         const float beside = !now ? 0.f : 0.012f * wander(w, 2.3f, 5) + (stopped ? 0.07f * (World::some(v.who * 3u) - 0.5f) * s88m::exp2(-b.held * 12) : 0.f);
-        const double at = double(v.note) - double(slack(w, s)) + (now ? double(wide * s88m::sin(6.2831853f * b.roll) + beside) : 0.0);
+        const double at = double(v.note) - double(slack(w, s)) + (now ? double((stopped ? aside : 0.f) + wide * s88m::sin(6.2831853f * b.roll) + beside) : 0.0);
         c.hz = c.key = 440 * s88m::exp2((at - 69) / 12);
-        c.pos = w.dial(D::FORCE) * 0.01f; c.posY = w.dial(D::PLACE) * 0.01f; c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f;
+        c.pos = std::clamp(w.dial(D::FORCE) * 0.01f + 0.45f * (leans - 1), 0.f, 1.f); c.posY = w.dial(D::PLACE) * 0.01f; c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f;
         if (now && v.held) {
             const float grown = swells(b.held);
             c.pos = std::max(0.f, c.pos + 0.05f * wander(w, 1.3f, 7) + 0.05f * grown + (joined > 0 ? 0.f : 0.10f * s88m::exp2(-b.drawn * 22))); // (it digs in as it turns, and lets off)
@@ -187,12 +188,17 @@ public:
     }
     void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override {}
+    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         const bool legato = b.note >= 0 && b.note != note;
-        b.note = note; take(w, note, std::clamp(how, 0.05f, 1.f), legato);
+        b.note = note;
+        if (Hold h; w.held(BOW, h)) { // (a machine draws it: a new stroke is where that turns)
+            const float way = h.how < 0 ? -1.f : 1.f; const bool on = legato && way == b.way;
+            b.way = on ? way : -way; take(w, note, std::clamp(how, 0.05f, 1.f), on); return;
+        }
+        take(w, note, std::clamp(how, 0.05f, 1.f), legato);
     }
     void step(World& w) override {
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
@@ -214,7 +220,14 @@ public:
         const bool draws = b.note >= 0;
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
-        if (draws) {
+        Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;
+        const bool machine = w.held(BOW, h); leans = machine ? h.press : 1;
+        if (machine) {
+            if (h.how != 0 && (h.how < 0) != (b.way < 0)) { b.way = -b.way; b.drawn = 0; ++b.strokes; joined = 0; since = 4; }
+            b.bow = std::clamp(h.to, -HAIRS - 1, HAIRS + 1); b.pace = std::min(1.7f, std::fabs(h.how) / std::max(1.f, w.dial(D::SPEED) * 0.45f * (0.6f + 0.6f * b.vel)));
+            if (draws) { b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += 5.3f * w.dt; b.roll -= std::floor(b.roll); }
+        }
+        else if (draws) {
             const float left = HAIRS - b.bow * b.way, up = std::min(1.f, 0.55f + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
             b.pace = std::min(up, off) * (1 + 0.10f * wander(w, 1.1f, 13) + 0.05f * wander(w, 4.7f, 17)) * (0.94f + 0.16f * swells(b.held));
             b.bow += b.way * b.pace * w.dial(D::SPEED) * 0.45f * (0.6f + 0.6f * b.vel) * w.dt;
@@ -262,6 +275,14 @@ public:
         float split = 0;
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
         if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.1f + 0.6f * split, 1.2f, 0.5f, std::min(1.f, 0.4f + split), q.n, int(q.when)); splits.rattle(0.07f + 0.15f * split, 0.8f, 3, q.n + 5u, int(q.when)); }
+        return true;
+    }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
+        if (part != BOW && part != STOPS) return false;
+        while (note >= 0 && note < OPEN[0]) note += 12;
+        const int s = note < 0 ? 1 : stringOf(note); // (the bow's frog, right of the strings; the neck, where that note is: look.js)
+        to = float(OPEN[s]);
+        at = w.put[me].place(part == BOW ? Vec { 35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
         return true;
     }
     int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }

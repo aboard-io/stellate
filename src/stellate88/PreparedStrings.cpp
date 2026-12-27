@@ -296,6 +296,7 @@ void Strings::strike(int key, float vel, float stays) {
     a->key = key - LOW; a->phi = q.hit; a->at = float(d.x0);
     a->kg = d.Mh; a->p = d.p + (felt - 0.5) * 0.6; a->mu = d.mu;
     a->K = d.K * s88m::pow(1e-3, d.p) * s88m::pow(10.0, (felt - 0.5) * 1.2) / s88m::pow(1e-3, a->p);
+    if (cover.power > 0) { a->K *= cover.hard * s88m::pow(1e-3, a->p - cover.power); a->p = cover.power; a->mu *= cover.keeps; } // (so many times the force at a dent of a millimetre)
     a->v = piano::touchSpeed(vel, d.key, 50);
     double y = 0;
     // (the action moved over to the right: the hammer leaves the left one of three strings, nearly leaves that of two, and what felt meets the others is softer)

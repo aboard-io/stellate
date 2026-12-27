@@ -2033,6 +2033,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
     if (tr.wordsFrom == t) tr.wordsFrom = -1;
     tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
+    tr.stands = std::clamp(inum(tj, "stands", -1), -1, tabletop::MOST_THINGS - 1);
     tr.joins = std::clamp(inum(tj, "joins", -1), -1, s.nTracks - 1);
     if (tr.joins == t) tr.joins = -1;
     tr.lent = inum(tj, "lent", 0) != 0;

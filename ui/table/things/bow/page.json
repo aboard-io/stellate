@@ -1,0 +1,111 @@
+{
+  "id": "table/bow",
+  "sentence": "A crank that draws a bow, and turns round where a player would.",
+  "chain": {
+    "makes": "Horsehair on a string",
+    "shapes": "A wheel that turns to and fro",
+    "stands": "Before the frog of a cello's bow"
+  },
+  "play": {
+    "how": "Notes that touch are two strokes. Notes that overlap are one.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        8
+      ],
+      [
+        8,
+        52,
+        4
+      ],
+      [
+        12,
+        55,
+        4
+      ]
+    ]
+  },
+  "question": "Where does the bow turn?",
+  "defines": [
+    {
+      "what": "Speed",
+      "listen": "The string opens, and the bow runs out sooner.",
+      "remove": {
+        "set": "SPEED",
+        "to": 0
+      },
+      "then": "It creeps, and the string chokes.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Leans",
+      "listen": "The sound gets a grain, and then it groans.",
+      "remove": {
+        "set": "PRESS",
+        "to": 0
+      },
+      "then": "The hair only brushes it.",
+      "measure": {
+        "of": "how much there is over 1 kHz",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its age",
+      "listen": "New, it is there on the beat. Put Worn up, and it comes late and beside the place.",
+      "remove": {
+        "set": "WORN",
+        "to": 0
+      },
+      "then": "It is as it was made.",
+      "measure": {
+        "of": "how far it is off the beat",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Sawmill",
+      "why": "Sixteenths, with all its weight."
+    },
+    {
+      "name": "All of it",
+      "why": "One stroke to a bar, from end to end."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/cello",
+      "why": "What it was made for."
+    },
+    {
+      "id": "table/singwheel",
+      "why": "A bow that never has to turn round."
+    }
+  ],
+  "history": "Leonardo drew a viola that a wheel should bow. The first that worked had strings pressed on a round bow, in 1907.",
+  "care": "Rosin for the hair, oil for the crank. Never the other way about.",
+  "near": {
+    "at": [
+      0,
+      34,
+      -10
+    ],
+    "wide": 66,
+    "high": 58,
+    "from": 35,
+    "down": 14,
+    "phone": {
+      "wide": 50
+    }
+  }
+}

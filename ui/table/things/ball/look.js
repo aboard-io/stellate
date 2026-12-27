@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const DRUM = 12, R = 2, BAT = 7.6;
-const SKIN = [['skin', 'paper'], ['tin', 'steel'], ['wood', 'beech'], ['glass', 'white']];
+const SKIN = [['calfskin', null], ['tin', 'steel'], ['wood', 'beech'], ['glass', 'white']];
 S88TableLook('ball', {
   ends: { out: [[0, 2.2, 9.6]] },
   shapes(K) {
@@ -28,12 +28,12 @@ S88TableLook('ball', {
     const gone = t.told[3] < 0, often = t.told[1] || 0, bat = Math.max(0.05, t.told.length ? t.eased(2) : t.v('BAT')), lies = !(often > 0);
     const up = lies ? 0 : Math.max(0, t.eased(3)), skin = SKIN[t.v('SKIN')] || SKIN[0], shake = Math.min(1, t.eased(4) || 0);
     // the skin stands as far out as it swings; a knock runs the shine of the shell together
-    P.part('shell', 'enamel', 'red', { how: [shake] }); P.part('hoops', 'metal', 'brass', { how: [shake] }); P.part('head', skin[0], skin[1], { how: skin[0] === 'skin' ? [Math.min(1, t.loud * 0.5 + shake * 0.2), 8.1, 1] : [t.loud] });
+    P.part('shell', 'enamel', 'red', { how: [shake] }); P.part('hoops', 'brass', null, { how: [shake] }); P.part('head', skin[0], skin[1], { how: skin[0] === 'skin' ? [Math.min(1, t.loud * 0.5 + shake * 0.2), 8.1, 1] : [t.loud] });
     P.light(0, DRUM + 1.5, 0, 13, 'sound', t.loud * 0.4);
-    P.part('stand', 'steel', 'steel');
+    P.part('stand', 'springSteel');
     const y = DRUM + 2 * R + bat + 0.5;
     P.in({ y }, () => {
-      P.part('boss', 'dark', 'black'); P.part('handle', 'wood', 'beech'); P.part('blade', 'wood', 'beech'); P.part('rubber', 'rubber', 'red');
+      P.part('boss', 'dark', 'black'); P.part('handle', 'beech'); P.part('blade', 'beech'); P.part('rubber', 'rubber', 'red');
     });
     if (gone) return;
     // where it is in its round: up, met by the bat or not, and down

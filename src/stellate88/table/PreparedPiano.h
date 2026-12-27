@@ -22,6 +22,7 @@ class PreparedPiano : public Thing {
     PianoBlow blow;                                  // and what a blow says beside its strings
     int fingers[FINGERS] = { -1, -1, -1, -1 };       // which key each finger that rests on a string is on
     float foot[3] = {};                              // the pedals as they are: soft, middle, sustain
+    int covered = stuff::NONE; // what its hammers are covered with, NONE felt
     bool stood = false;                              // (the song begins with a foot where it is, not on its way down)
 
     // ---- the lid: how much is heard, how much of what is over 1.8 kHz, how much comes back off it and how late, and the air shut in under it
@@ -245,6 +246,11 @@ public:
             for (int i = 0; i < 3; ++i) foot[i] += stood ? std::clamp(to[i] - foot[i], -w.dt / FOOT_S, w.dt / FOOT_S) : to[i] - foot[i]; // (no foot is quicker)
             stood = true;
             s.slack(PianoLife::slack(b.life));
+            if (const int m = w.me().of(0 /* HAMMERS */); m != covered) {
+                using namespace stuff;
+                covered = m; s.cover = {};
+                if (m >= 0) s.cover = { double(OF[m].hard / OF[HAMMER_FELT].hard), OF[m].stiffens > 0 ? double(OF[m].stiffens) : 1.5, double(OF[m].loss / OF[HAMMER_FELT].loss) }; // (1.5: one round thing on another, Hertz)
+            }
             s.action(std::clamp(w.dial(D::HAMMER) * 0.01f - 0.4f * b.wet, 0.f, 1.f), foot[0]);
             const uint32_t none[4] = {};
             uint32_t down[4];
@@ -396,6 +402,11 @@ public:
             }
         }
         return n;
+    }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override { // (its keys, for fingers)
+        if (part != STOPS) return false;
+        at = w.put[me].place({ -125, 0, 0 }); to = 0;
+        return note < 0 || spot(w, me, note, at);
     }
     bool spot(const World& w, int me, int note, Vec& to) const override {
         if (note < LOW || note > TOP) return false;
