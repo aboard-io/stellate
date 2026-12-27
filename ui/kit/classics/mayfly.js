@@ -1,49 +1,63 @@
 // MAYFLY's panel (ui/kit/drum-bench.js): a little box of silver-green plastic with a window in it, and behind the window a grid of
 // blue-green phosphor (ui/kit/display.js, docs/DISPLAYS.md). A drum is rings on the grid: how far they reach is how long the drum rings,
 // and how close they lie is how high it is; when it is struck a front runs out along them and what it leaves dies away as the drum does. Over
-// them stand the six square waves of the cymbal, orange, each as wide as its own period: pulled apart they part in pitch, and they run
-// while a hat or the cymbal sounds. The names and the sixteen steps under them are cut in the glass. After the small analogue machine of 1981 (docs/CLONES.md).
+// them run the six square waves of the hats and the cymbal, orange, one above the other, each as long as its own period is: pulled apart
+// they part in pitch, and they move while one of the three sounds, the one that is heard. Under each drum, clear of its rings, is what a
+// hand takes; the names and the sixteen steps under them are cut in the glass. After the small analogue machine of 1981 (docs/CLONES.md).
 (function (root) {
 'use strict';
-const RINGS = [[0, 'BD'], [1, 'SD'], [2, 'CP'], [5, 'LT'], [6, 'HT']], METAL = [['CLOSED HAT', 3], ['OPEN HAT', 4], ['CYMBAL', 7]], HZ = [245, 306, 365, 415, 437, 619], TAU = Math.PI * 2;
+const RINGS = [[0, 'KICK'], [1, 'SNARE'], [2, 'CLAP'], [5, 'LOW TOM'], [6, 'HIGH TOM']], METAL = [['CLOSED HAT', 3, 0.045], ['OPEN HAT', 4, 0.30], ['CYMBAL', 7, 0.70]], HZ = [245, 306, 365, 415, 437, 619], MID = 384, TAU = Math.PI * 2;
 const name = k => root.S88DrumMachines.defs.mayfly.voices[k][0], in10 = v => Math.max(0, Math.min(10, v)), isMetal = k => METAL.some(q => q[1] === k), pit = phone => (phone ? 4 : 5.3);
-/** the drums stand on one line, a fifth of the glass each. FAR px for a mark of DECAY, RISE for one of TUNE */
-const lay = c => (c.phone ? { far: 1.7, rise: 2.6, line: 121, least: 15, top: 35, tall: 36, foot: 197, names: 184 } : { far: 3.6, rise: 6, line: 216, least: 20, top: 70, tall: 70, foot: 344, names: 329 });
-const spot = (c, k) => { const L = lay(c), i = RINGS.findIndex(q => q[0] === k); return [c.w * (i + 0.5) / 5 - (c.phone ? 8 : 7), L.line - (k === 2 ? 0 : (c.knob(name(k), 'TUNE') - 5) * L.rise)]; }, reach = (c, k) => lay(c).least + c.knob(name(k), 'DECAY') * lay(c).far;
-/** the six: where each stands, along and up */
-const six = c => { const L = lay(c), t = c.knob('CYMBAL', 'TUNE'), a = c.knob('CYMBAL', 'APART'); return HZ.map((hz, i) => [c.w / 2 + (i - 2.5) * c.w * (0.100 + 0.0060 * a), L.top - (t - 5) * (c.phone ? 1.7 : 3.4), hz * 2 ** ((t - 5) / 8 + (i - 2.5) * a * 0.012)]); };
-const TIP = c => (c.phone ? 15 : 27);
+/** a drum's rings: their middle at LINE, LEAST and FAR px a mark of DECAY out. Its handle's middle at HAND, WIDE px a mark of DECAY and RISE one of TUNE.
+ *  the six: from TOP, in ACROSS columns, LONG dots times Hz; their handle PAD from the right, AT down, OVER px a mark of APART and UP one of TUNE */
+const LAY = { desk: { least: 16, far: 4, line: 203, hand: 289, wide: 5.6, rise: 2.8, top: 2, across: 1, long: 7000, end: 88, pad: 44, at: 70, over: 3.2, up: 6, foot: 344, names: 329, size: 10.2 }, phone: { least: 11, far: 1.9, line: 88, hand: 144, wide: 2.4, rise: 2.5, top: 1, across: 2, long: 6000, end: 74, pad: 36, at: 34, over: 2.4, up: 2, foot: 197, names: 184, size: 8.8 } };
+const lay = c => (c.phone ? LAY.phone : LAY.desk), tall = L => L.names - L.size - 5;
+const middle = (c, k) => c.w * (RINGS.findIndex(q => q[0] === k) + 0.5) / 5, reach = (c, k) => lay(c).least + c.knob(name(k), 'DECAY') * lay(c).far;
+/** where a drum's handle is, under its rings */
+const spot = (c, k) => { const L = lay(c), v = name(k); return [middle(c, k) + (c.knob(v, 'DECAY') - 5) * L.wide, L.hand - (k === 2 ? 0 : (c.knob(v, 'TUNE') - 5) * L.rise)]; };
+/** the six oscillators of a hat or the cymbal, as the engine has them: an octave of TUNE either way, and APART from their middle */
+const six = (c, v) => HZ.map(hz => MID * (hz / MID) ** (1 + 0.16 * c.knob(v, 'APART')) * 2 ** (c.knob(v, 'TUNE') / 5 - 1));
+/** the one of the three that is in hand, and the one that is heard, if one is */
+const chosen = c => METAL.find(q => q[1] === c.voice) || METAL[2], heard = c => METAL.map(q => [q, c.hit(q[1])]).sort((a, b) => a[1] - b[1])[0], falls = (c, q) => q[2] / 2.3 * 6 ** (c.knob(q[0], 'DECAY') / 5 - 1);
+const pad = c => { const L = lay(c), v = chosen(c)[0]; return [c.w - L.pad + (c.knob(v, 'APART') - 5) * L.over, L.at - (c.knob(v, 'TUNE') - 5) * L.up]; };
 root.S88DrumBench.make('mayfly', { face: 'square', case: '#b2bca0', ink: '#23301f', finish: 'moulded', level: '#7a5478', knob: '#eef0dc', point: '#23301f', on: '#f2d75c', keys: '#eef0dc', colours: ['#e3e8cd', '#cfd8b8', '#e3e8cd', '#cfd8b8'], made: true,
   dials: { r: 19, w: 164, h: 128, across: 3 },
   picture: { h: 366, small: 214,
     light: { kind: 'grid', house: 'lens',
       o(w, h, phone) {
-        const L = lay({ phone }), size = phone ? 8.8 : 10.2, step = (w - 24) / 16, words = root.S88Type.use('square', () => RINGS.map(([, t], i) => ({ d: root.S88Type.draw(t, { x: w * (i + 0.5) / 5 - (phone ? 8 : 7), y: L.names, size, track: 0.12, anchor: 'middle' }).d, pen: phone ? 1.4 : 1.6 })));
-        return { cols: Math.round(w / pit(phone)), rows: Math.round((L.names - size - 5) / pit(phone)), tall: L.names - size - 5, segments: [...words, ...Array.from({ length: 16 }, (_, i) => `M${(12 + i * step + 1.5).toFixed(1)},${L.foot}h${(step - 3 - (i % 4 === 3 ? 3 : 0)).toFixed(1)}v${phone ? 6 : 7}H${(12 + i * step + 1.5).toFixed(1)}z`)] };
+        const L = lay({ phone }), step = (w - 24) / 16, words = root.S88Type.use('square', () => RINGS.map(([, t], i) => ({ d: root.S88Type.draw(t, { x: w * (i + 0.5) / 5, y: L.names, size: L.size, track: phone ? 0.04 : 0.12, anchor: 'middle' }).d, pen: phone ? 1.4 : 1.6 })));
+        return { cols: Math.round(w / pit(phone)), rows: Math.round(tall(L) / pit(phone)), tall: tall(L), segments: [...words, ...Array.from({ length: 16 }, (_, i) => `M${(12 + i * step + 1.5).toFixed(1)},${L.foot}h${(step - 3 - (i % 4 === 3 ? 3 : 0)).toFixed(1)}v${phone ? 6 : 7}H${(12 + i * step + 1.5).toFixed(1)}z`)] };
       },
       put(c, cells, seg) {
-        const p = pit(c.phone), L = lay(c), cols = Math.round(c.w / p), rows = Math.round((L.names - (c.phone ? 8.8 : 10.2) - 5) / p), px = c.w / cols, py = (L.names - (c.phone ? 8.8 : 10.2) - 5) / rows, light = (x, y, v, o) => { if (x < 0 || y < 0 || x >= cols || y >= rows) return; const i = 2 * (x + y * cols) + o; if (v > cells[i]) cells[i] = v; };
+        const L = lay(c), p = pit(c.phone), cols = Math.round(c.w / p), rows = Math.round(tall(L) / p), px = c.w / cols, py = tall(L) / rows;
         RINGS.forEach(([k], n) => {
-          const [x, y] = spot(c, k), R = reach(c, k), tune = k === 2 ? 5 : c.knob(name(k), 'TUNE'), gap = (c.phone ? 9.5 : 15) - tune * (c.phone ? 0.36 : 0.62), age = c.hit(k) / 1000, life = 0.12 + c.knob(name(k), 'DECAY') * 0.09, up = c.still ? 0 : Math.exp(-age / life * 1.1), front = R * Math.min(1.15, age / Math.min(0.32, life) * 1.05), mine = c.voice === k;
-          const x0 = Math.max(0, Math.floor((x - R) / px) - 1), x1 = Math.min(cols - 1, Math.ceil((x + R) / px) + 1), y0 = Math.max(0, Math.floor((y - R) / py) - 1), y1 = Math.min(rows - 1, Math.ceil((y + R) / py) + 1);
-          for (let r = y0; r <= y1; ++r) for (let q = x0; q <= x1; ++q) { const d = Math.hypot((q + 0.5) * px - x, (r + 0.5) * py - y); if (d > R + px * 0.5) continue; const wave = 0.5 + 0.5 * Math.cos((d - R) / gap * TAU), rest = Math.max(0, wave - 0.35) * (mine ? 0.72 : 0.46), hot = up > 0.01 && d < front + px ? up * (0.92 * Math.exp(-(((d - front) / (px * 1.3)) ** 2)) + 0.85 * Math.max(0, wave - 0.2) * Math.exp(-(front - d) / R * 0.9)) : 0; light(q, r, Math.min(1, rest + hot), 0); }
-          seg[2 * (n + 1)] = Math.min(1, (mine ? 0.75 : 0.38) + 0.6 * up);
+          const x = middle(c, k), y = L.line, R = reach(c, k), tune = k === 2 ? 5 : c.knob(name(k), 'TUNE'), gap = c.phone ? 12.5 - tune * 0.42 : 19 - tune * 0.75, age = c.hit(k) / 1000, life = 0.12 + c.knob(name(k), 'DECAY') * 0.09, up = c.still ? 0 : Math.exp(-age / life * 1.1), front = R * Math.min(1.15, age / Math.min(0.32, life) * 1.05), mine = c.voice === k, hot = up > 0.01, top = mine ? 0.86 : 0.58;
+          const x0 = Math.max(0, Math.floor((x - R) / px) - 1), x1 = Math.min(cols - 1, Math.ceil((x + R) / px) + 1), y0 = Math.max(0, Math.floor((y - R) / py) - 1), y1 = Math.min(rows - 1, Math.ceil((y + R) / py) + 1), out = (R + px * 0.5) ** 2;
+          for (let r = y0; r <= y1; ++r) { const b = (r + 0.5) * py - y; for (let q = x0; q <= x1; ++q) {
+            const a = (q + 0.5) * px - x, dd = a * a + b * b; if (dd > out) continue; const d = Math.sqrt(dd), wave = 0.5 + 0.5 * Math.cos((d - R) / gap * TAU); let v = Math.max(0, wave - 0.3) * 1.43 * top;
+            if (hot && d < front + px) { const o = (d - front) / (px * 1.3); v += up * (0.92 * Math.exp(-o * o) + 0.85 * Math.max(0, wave - 0.2) * Math.exp(-(front - d) / R * 0.9)); }
+            const i = 2 * (q + r * cols); if (v > cells[i]) cells[i] = Math.min(1, v); } }
+          seg[2 * (n + 1)] = Math.min(1, (mine ? 0.8 : 0.45) + 0.6 * up);
         });
-        // the six square waves, one under the other's side: a period high as the wave is long, and running while they sound
-        const age = Math.min(...METAL.map(([, k]) => c.hit(k))) / 1000, long = 0.10 + 0.07 * c.knob(age * 1000 === c.hit(3) ? 'CLOSED HAT' : age * 1000 === c.hit(4) ? 'OPEN HAT' : 'CYMBAL', 'DECAY'), beat = c.still ? 0 : Math.exp(-age / long), mine = isMetal(c.voice), wide = c.phone ? 1 : 2;
-        for (const [x, y, hz] of six(c)) { const q = Math.round(x / px - 0.5), top = Math.max(1, Math.round((y - L.tall / 2) / py)), foot = Math.round((y + L.tall / 2) / py), long_ = 2600 / hz, go = beat > 0.02 ? age * 60 / long_ : 0; let was = null; for (let r = top; r <= foot; ++r) { const side = ((r - top) / long_ + go) % 1 < 0.5 ? -wide : wide, v = (mine ? 0.85 : 0.6) + 0.5 * beat; light(q + side, r, v, 1); if (was != null && was !== side) for (let s = -wide; s <= wide; ++s) light(q + s, r, v, 1); was = side; } }
-        for (let i = 0; i < 16; ++i) { const s = 2 * (i + 6), from = Math.floor(Math.max(0, c.state.page || 0)) * 16, has = c.pat && c.pat.notes.some(q => q.s === from + i && q.n === c.voice), now = c.step === from + i; seg[s] = now ? 1 : has ? 0.62 : i % 4 ? 0.10 : 0.2; if (has && !now) { seg[s] = 0; seg[s + 1] = 0.72; } }
+        // the six square waves: a period is as long as the wave is, and they run at one speed while they are heard, and slow as they die away
+        const [last, ago] = heard(c), beat = c.still ? 0 : Math.exp(-ago / 1000 / falls(c, last)), on = beat > 0.03, which = on ? last : chosen(c), level = (on || isMetal(c.voice) ? 0.80 : 0.55) + 0.4 * (on ? beat : 0), wide = Math.floor((c.w - L.end) / px / L.across);
+        c.gone = (c.gone || 0) + (on ? Math.min(0.1, (c.now - (c.ran || c.now)) / 1000) * 34 * Math.min(1, beat * 3) : 0); c.ran = c.now;
+        six(c, which[0]).forEach((hz, i) => {
+          const long = Math.max(5, L.long / hz), y = L.top + Math.floor(i / L.across) * 4, x = 2 + i % L.across * wide; let was = -1;
+          for (let q = 0; q < wide - 2; ++q) { const t = (q + c.gone) / long, high = t - Math.floor(t) < 0.5 ? 0 : 2, at = 2 * (x + q + (y + high) * cols) + 1; cells[at] = level; if (was >= 0 && was !== high) for (let r = 0; r < 3; ++r) cells[2 * (x + q + (y + r) * cols) + 1] = level; was = high; }
+        });
+        for (let i = 0; i < 16; ++i) { const s = 2 * (i + 6), from = Math.floor(Math.max(0, c.state.page || 0)) * 16, has = c.pat && c.pat.notes.some(q => q.s === from + i && q.n === c.voice), now = c.step === from + i; seg[s] = now ? 1 : has ? 0 : i % 4 ? 0.10 : 0.2; if (has && !now) seg[s + 1] = 0.72; }
       } },
     // (the six: along, how far apart; up, how high. The hats and the cymbal are the same six)
-    hands: c => { const [x, y] = six(c)[5]; return [...RINGS.map(([k]) => { const [u, v] = spot(c, k); return { id: k, x: u + reach(c, k), y: v, way: k === 2 ? 'across' : 'both', held: c.voice === k }; }), { id: 'swarm', x: x + TIP(c), y, way: 'both', held: isMetal(c.voice) }]; },
+    hands: c => { const [x, y] = pad(c); return [...RINGS.map(([k]) => { const [u, v] = spot(c, k); return { id: k, x: u, y: v, way: k === 2 ? 'across' : 'both', held: c.voice === k }; }), { id: 'swarm', x, y, way: 'both', held: isMetal(c.voice) }]; },
     grab(c, h) {
       const L = lay(c);
       if (h.id === 'swarm') {
-        if (!isMetal(c.voice)) c.pick(7); const was = METAL.map(([v]) => c.knob(v, 'TUNE')), id = 'swarm ' + c.grip;
-        return { move(u, v) { const wide = in10(((u - TIP(c) - c.w / 2) / 2.5 / c.w - 0.100) / 0.0060), up = in10(5 + (L.top - v) / (c.phone ? 1.7 : 3.4)) - was[2]; c.set(METAL.flatMap(([q], i) => [[q, 'APART', wide], [q, 'TUNE', was[i] + up]]), 'SWARM', id); } };
+        const at = METAL.indexOf(chosen(c)), was = METAL.map(([v]) => c.knob(v, 'TUNE')), id = 'swarm ' + c.grip; if (!isMetal(c.voice)) c.pick(7);
+        return { move(u, v) { const wide = in10(5 + (u - c.w + L.pad) / L.over), up = in10(5 + (L.at - v) / L.up) - was[at]; c.set(METAL.flatMap(([q], i) => [[q, 'APART', wide], [q, 'TUNE', was[i] + up]]), 'SWARM', id); } };
       }
-      const k = h.id, v = name(k), [x] = spot(c, k), id = 'ring ' + c.grip; if (c.voice !== k) c.pick(k);
-      return { move(u, w) { c.set([[v, 'DECAY', (u - x - L.least) / L.far], ...(k === 2 ? [] : [[v, 'TUNE', 5 + (L.line - w) / L.rise]])], v, id); }, up() { if (!c.playing) c.pick(k); } };
+      const k = h.id, v = name(k), x = middle(c, k), id = 'ring ' + c.grip; if (c.voice !== k) c.pick(k);
+      return { move(u, w) { c.set([[v, 'DECAY', 5 + (u - x) / L.wide], ...(k === 2 ? [] : [[v, 'TUNE', 5 + (L.hand - w) / L.rise]])], v, id); }, up() { if (!c.playing) c.pick(k); } };
     },
-    tap(c, x, y) { c.pick(y < lay(c).top + lay(c).tall * 0.6 ? 7 : RINGS.map(([k]) => { const [u, v] = spot(c, k); return [Math.hypot(x - u, (y - v) * 0.5), k]; }).sort((a, b) => a[0] - b[0])[0][1]); } } });
+    tap(c, x, y) { c.pick(y < lay(c).line - lay(c).least - 10 * lay(c).far ? chosen(c)[1] : RINGS[Math.max(0, Math.min(4, Math.floor(x / c.w * 5)))][0]); } } });
 })(typeof window !== 'undefined' ? window : globalThis);

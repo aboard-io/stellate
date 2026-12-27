@@ -9,7 +9,8 @@ import { room } from './room.mjs';
 const only = process.env.ONLY, pics = process.env.PICTURES, browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const JOBS = {
   chandelier: async q => {
-    await q.pull('[data-cd-arm="2"] [data-cd-lean="1"]', 0, -8, 'lean32', v => v > 10); await q.pull('[data-cd-arm="4"] [data-cd-drop]', 0, 20, 'arm5', v => v < -3); await q.key('[data-cd-arm="0"] [data-cd-lean="0"]', 'ArrowUp', 'lean11', 1);
+    const take = i => q.p.click(`[data-cd-arm="${i}"]`); // (a press on a voice takes it in hand, and the four handles are its own)
+    await take(2); await q.pull('[data-cd-lean="1"]', 30, 0, 'lean32', v => v > 10); await take(4); await q.pull('[data-cd-drop]', -20, 0, 'arm5', v => v < -3); await take(0); await q.key('[data-cd-lean="0"]', 'ArrowUp', 'lean11', 1);
     const leans = () => q.p.evaluate(() => S88Hosts.params(S88.song, S88RackStudio.state.track).filter(x => /i_lean/.test(x.node)).map(x => x.value)), was = await leans(), d = await q.depth(); await q.p.click('[data-ch-act="tune"]'); assert((await leans()).every(v => v === 0), 'all eighteen upright'); await q.p.click('[data-ch-act="knock"]'); assert(new Set(await leans()).size > 6, 'knocked'); assert.equal(await q.depth(), d + 2); await q.undo(); await q.undo(); assert.deepEqual(await leans(), was);
     // KEYS is one slider over the unit's two switches: a third, two thirds, both
     const keys = async () => await q.val('key_third') + 2 * await q.val('key_two'); assert.equal(await keys(), 3); await q.pull('[data-cd-keys]', -88, 0, 'key_two', v => v === 0, async () => assert.equal(await keys(), 1)); await q.pull('[data-cd-keys]', -44, 0, 'key_third', v => v === 0, async () => assert.equal(await keys(), 2));
@@ -36,7 +37,7 @@ const JOBS = {
 };
 /** on a phone the drawing is laid another way: one pull there of each */
 const PHONE = {
-  chandelier: q => q.pull('[data-cd-arm="5"] [data-cd-drop]', 0, 20, 'arm6', v => v < -3), promenade: async q => { await q.pull('[data-pr-late]', 60, 0, 'late', v => v > 7); await q.pull('[data-pr-stride]', 30, 0, 'stride', v => v > 2.5); },
+  chandelier: async q => { await q.p.click('[data-cd-arm="5"]'); await q.pull('[data-cd-drop]', -20, 0, 'arm6', v => v < -3); }, promenade: async q => { await q.pull('[data-pr-late]', 60, 0, 'late', v => v > 7); await q.pull('[data-pr-stride]', 30, 0, 'stride', v => v > 2.5); },
   turnstile: q => q.pull('[data-tn-one="3"]', 40, 2, 'freq4', () => true), vespers: q => q.pull('[data-vs="9"] [data-vs-cord]', 0, -40, 'shutter10', v => v > 0.4),
 };
 const one = async (id, jobs, view) => {

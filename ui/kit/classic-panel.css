@@ -241,6 +241,8 @@
 .ch-follow { background: none; box-shadow: none; }
 .ch-follow .cd-slot { stroke: #0b0607; stroke-width: 8; stroke-linecap: round; }
 .ch-follow .cd-notch { stroke: #d8b263; stroke-width: 1.6; }
+.ch-follow .cd-cap { fill: #d8b263; stroke: #1d080d; stroke-width: 1.4; } /* (on the panel, not on the glass: a cap as its other sliders have) */
+.cd-voice { cursor: pointer; outline: none; } .cd-voice:focus-visible rect { stroke: #ffc45e; stroke-width: 1.4; }
 .ch-promenade .pr-reach { fill: none; stroke: #6f5332; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
 .ch-promenade .pr-board { stroke: #b08f62; stroke-width: 1; }
