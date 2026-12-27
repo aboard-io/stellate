@@ -317,6 +317,11 @@ public:
         return m;
     }
 
+    // the tuning pins near a place, of whatever has any there: how many
+    int pins(Vec near, float far, Pin* to, int most) const {
+        for (int i = 0; i < things; ++i) if (i != self && put[i].kind && thing[i]) if (const int n = thing[i]->pins(*this, i, near, far, to, most)) return n;
+        return 0;
+    }
     // how high what stands there is, 0 for the table
     float roof(Vec p) const {
         const int i = under({ p.x, p.y, 0 });

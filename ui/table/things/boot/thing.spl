@@ -13,12 +13,14 @@ thing boot v1
   knob THREES = 0
   knob WAITS = 0
   native boot
-  stands 19 19 44
+  stands 19 19 64
   weighs 4200
   gear 16 3.6 6 alone
-  solid cylinder 0 0 6 1.8 36
-  solid box 7.6 0 37.6 18 4 4.4
-  solid box 14.5 0 0 13 6 13
+  solid cylinder 0 0 6 1.8 50
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 58
+  solid box 4.4 7 0 28.4 11.8 32
+  solid box 1 2.2 41 18 13.2 22
   price 0.5
   control EVERY "Every" choice 0 5 "" "How often it kicks."
   mark EVERY 0 "A bar"

@@ -56,7 +56,7 @@ public:
     void struck(World& w, Body& b, prepared::Strings* heard, const Blow& q, What what, int from, int to, float along) {
         const float much = often(w), joules = q.joules();
         const uint32_t n = ++b.blows * 7919u + q.n;
-        if (q.with == WRENCH) { if (what == PIN || what == STRING) tightens(b, from, q.twist, std::min(1.f, much), n, heard); return; }
+        if (q.with == WRENCH) { if (what == PIN || what == STRING) tightens(b, from, q.string, q.twist, std::min(1.f, much), n, heard); return; }
         w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self);
         const int many = std::max(1, to - from + 1);
         const float each = joules / float(many);
@@ -134,14 +134,14 @@ private:
         for (int i = from; i <= to_; ++i) to[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     static void shudder(prepared::Strings& s, float joules) { s.ruin.tap(s, std::min(0.6f, 0.02f * joules)); }
-    // a wrench on a pin: the string that is lowest goes up, and too far
-    static void tightens(Body& b, int key, float twist, float much, uint32_t n, prepared::Strings* heard) {
+    // a wrench on a pin: its string goes up, and too far. one: which of the key's; -1, or one that is gone: the lowest there is
+    static void tightens(Body& b, int key, int one, float twist, float much, uint32_t n, prepared::Strings* heard) {
         const int k = key - LOW;
         if (k < 0 || k >= KEYS) return;
         if (!(much > 0) || !b.wear.left(k)) { if (heard) heard->ruin.tap(*heard, 0.1f); return; }
         Wear::Key& a = b.wear.key[k];
-        int low = -1;
-        for (int i = 0; i < Wear::strings(key); ++i) if (!(a.gone >> i & 1) && (low < 0 || a.cents[i] < a.cents[low])) low = i;
+        int low = one >= 0 && one < Wear::strings(key) && !(a.gone >> one & 1) ? one : -1;
+        if (low < 0) for (int i = 0; i < Wear::strings(key); ++i) if (!(a.gone >> i & 1) && (low < 0 || a.cents[i] < a.cents[low])) low = i;
         a.cents[low] = int16_t(std::clamp(float(a.cents[low]) + 45 * twist * much, -900.f, 900.f));
         if (a.cents[low] > 180 + 60 * World::some(n)) { b.wear.snap(k, low, World::some(n + 1), n, heard); return; }
         if (heard) { heard->pluck(key, 0.3f, 0.34f); heard->ruin.tap(*heard, 0.05f); }

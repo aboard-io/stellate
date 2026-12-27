@@ -19,7 +19,8 @@ thing mallets v1
   gear COUNT 3.6 7 alone
   pins 0:6 4:44 8:69 12:44
   solid cylinder 0 0 6 2 126
-  solid box 0 0 41 4 24 93
+  solid box 4.2 0 6 12.6 19 35
+  solid box 2.2 0 41 7 24.6 93
   price 0.5
   control COUNT "Steps round" choice 12 32 "" "How many steps the drum has."
   control GEAR "Turns" choice 0 7 "" "A gear inside turns the drum slower or faster than the teeth."
