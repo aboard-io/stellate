@@ -221,7 +221,9 @@ export async function build(only) {
 /** what each thing means: a room's as the page has it (PAGE: tests/content-page.mjs), any other's as its script says it */
 export const meant = (items, page) => ({ ...Object.fromEntries(Object.entries(items).filter(([k]) => !k.startsWith('rooms '))), ...page });
 /** a print of each thing, a line each: its kind, its name and what it says @param {Record<string, any>} items */
-export const prints = items => Object.entries(items).map(([k, v]) => k + '\t' + createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16) + '\n').join('');
+/** a power is not the same in its last figure on every machine: twelve figures are printed */
+const figures = (_, v) => typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(12)) : v;
+export const prints = items => Object.entries(items).map(([k, v]) => k + '\t' + createHash('sha256').update(JSON.stringify(v, figures)).digest('hex').slice(0, 16) + '\n').join('');
 
 async function main() {
   const argv = process.argv.slice(2), rest = argv.filter(a => !a.startsWith('--'));
