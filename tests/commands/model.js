@@ -159,8 +159,7 @@ module.exports = (H, assert) => {
         search.close = () => { ++closed; rejectFit?.(new DOMException('Stopped', 'AbortError')); };
         closed = 0;
         const going = run('begin', { name: 'Nylon guitar' });
-        await Promise.resolve();
-        await Promise.resolve();
+        for (let i = 0; i < 50 && !state.busy; ++i) await Promise.resolve(); // (its presets are asked for first)
         assert.equal(state.busy, 'looking');
         run('clear');
         assert.ok(closed >= 1, 'active workers closed immediately on clear');

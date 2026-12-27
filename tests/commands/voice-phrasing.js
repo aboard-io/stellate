@@ -36,7 +36,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(lead('DELTA BLUES'), ['BLUES', 'woman'], 'the genre says so');
     assert.deepStrictEqual(lead('COUNTRY'), ['COUNTRY', 'man']);
     assert.deepStrictEqual(lead('TARAB')[1], 'woman', 'its lead is an alto by name');
-    assert.deepStrictEqual(lead('MBUBE')[1], 'man', 'the genre says so');
+    assert.deepStrictEqual(B.vocalStyleFor(B.genreAsWritten('MBUBE')).by, 'man', 'the genre says so, as it is written');
+    assert.deepStrictEqual(lead('MBUBE')[1], 'woman', 'and until he is good in it (cast.json, him) she has it');
     const patch = () => ({ ops: [{ type: 'VOICE', engine: 5, voiceType: 0 }], speech: {} });
     assert.strictEqual(M.giveHer(patch(), 1, true).ops[0].voiceType, 0, 'a bass stays one');
     assert.strictEqual(M.giveHer(patch(), 1).ops[0].voiceType, 2);
@@ -48,7 +49,7 @@ module.exports = (H, assert) => {
       await C.exec('band.newSong', { genre });
       return Object.fromEntries(M.song.tracks.filter(t => t.patch.ops.some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
     };
-    assert.deepStrictEqual(await sung('FILMI'), { 'SHE SINGS': 'woman', 'HE SINGS': 'man' });
+    assert.deepStrictEqual([await sung('FILMI'), await sung('SOFT FOLK')], [{ 'SHE SINGS': 'woman' }, { SINGER: 'man' }]);
     assert.strictEqual((await sung('GOTHIC METAL')).SOPRANO, 'woman', 'she does not growl because the lead does');
   };
   return T;

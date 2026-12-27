@@ -3,10 +3,12 @@
 'use strict';
 module.exports = (H, assert) => {
   const { M } = H, W = /** @type {any} */ (window), Doc = W.S88Doc, C = W.S88C, S = W.S88LabStore, O = W.S88Ops, T = {};
+  // (the STELLATE 85 is a lab only where it stands in a rack, ui/os/core/lab-s85.js: its own page keeps its piece in song.s85)
+  const LABS = S.all().filter(id => id !== 's85');
   const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(2); return r; }, clone = x => JSON.parse(JSON.stringify(x));
   let seed = 11; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(R() * l.length)];
   T['labs: every setting of every lab has a command, a name, a range and a readout, and takes what it says'] = async () => {
-    for (const id of S.all()) {
+    for (const id of LABS) {
       const lab = S.get(id), s = S.state(id); let n = 0;
       for (const k of lab.keys(s)) { const x = lab.setting(s, k); if (!x) continue; ++n; const act = x.names ? 'choose' : 'set', d = C.describe(id + '.' + act, { control: k });
         assert(x.name, id + ' ' + k); assert(S.at(s, x.path) !== undefined, id + ' ' + k + ' is nowhere: ' + x.path); assert.strictEqual(d.label, x.name);
@@ -16,14 +18,15 @@ module.exports = (H, assert) => {
     }
   };
   T['labs: what a hand does to a lab is found again as commands, and they make the same state'] = async () => {
-    for (const id of S.all()) {
+    for (const id of LABS) {
       const lab = S.get(id); let cur = S.clone(S.state(id)), whole = 0;
       for (let i = 0; i < 60; ++i) {
         const is = S.clone(cur);
         const put = (path, v) => { const o = path.slice(0, -1).reduce((q, w) => q[w], is); o[path[path.length - 1]] = v; };
         for (let j = 1 + Math.floor(R() * 4); j; --j) {
           const k = pick(lab.keys(is)), x = k && lab.setting(is, k); if (!x) continue;
-          const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)); put(x.path, v);
+          const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)); if (lab.no && lab.no(is, { control: k, value: v })) continue; // (a wheel's teeth only where the plate has room for them)
+          put(x.path, v);
           // (what a setting takes with it: an LFO is tied to a length or to a wheel, never both)
           if (x.also) for (const [path, w] of x.also(is, S.at(is, x.path))) put(path, w);
         }
@@ -112,7 +115,7 @@ module.exports = (H, assert) => {
   };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)
-    for (const id of S.all()) {
+    for (const id of LABS) {
       const file = path.join(dir, (EXAMPLES[id] || id.replace(/[A-Z]/g, q => '-' + q.toLowerCase())) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
       assert(r.ok, path.basename(file) + ' ' + r.line + ': ' + r.error); assert.deepStrictEqual(W.S88Schema.validate(M.song), [], id); assert(!S.same(before, S.state(id)), id + ' is as it was');
     }
