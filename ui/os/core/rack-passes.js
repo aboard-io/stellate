@@ -253,7 +253,18 @@ const fronts = {
   turnstile: ['Keys', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', drive: 'Drive',
     unwell: 'Unwell', mix4: 'Fourth', glide: 'Glide', wheel: 'Wheel' }],
   vespers: ['Strings', { tone: 'Tone', strings8: 'Strings', men: 'Men', women: 'Women',
-    through: 'Shutters', ensemble: 'Ensemble', chant: 'Chant', attack: 'Attack' }]
+    through: 'Shutters', ensemble: 'Ensemble', chant: 'Chant', attack: 'Attack' }],
+  bellwether: ['Bell', { cross: 'Cross', timbre: 'Fold', west: 'Free', index: 'Locked',
+    beat: 'Beat', feedback: 'Feedback', bite: 'Bite', decay: 'Decay' }],
+  roundelay: ['Texture', { round: 'Round', spin: 'Spin', beats: 'Beats', after: 'Wait',
+    fold1: 'Fold 1', fold2: 'Fold 2', fold3: 'Fold 3', decay: 'Decay' }],
+  brigade: ['Pluck', { tone: 'Tone', ring: 'Ring', bow: 'Bow', air: 'Air',
+    pails: 'Pails', breath: 'Breath', second: 'Second', sway: 'Sway' }],
+  spindrift: ['Wind', { breath: 'Breath', ring: 'Ring', top: 'Top', grip: 'Grip',
+    second: 'Second', meet: 'Meet', mix: 'Mix', colour: 'Colour' }],
+  // (six is all it has that a lane may move; the rest is in its page)
+  sextant: ['FM', { bright: 'Bright', feedback: 'Feedback', metal: 'Metal', time: 'Time',
+    wheel: 'Wheel', level: 'Level' }]
 };
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 
@@ -270,14 +281,14 @@ const ride = (g, a) => {
     : { slot, node: n.id, param: name, lo: q[2], hi: q[3],
       curve: d && d.curve === 'log' && q[2] > 0 ? 1 : 0 });
   const face = model ? fronts[model.unit] : null;
-  if (face && !g.instrument && M.length >= 8) {
+  if (face && !g.instrument) {
     const [family, labels] = face, by = nodeMap(g);
     const slots = M.flatMap((/** @type {any} */ m) => {
       const knob = by.get(m.node);
       const name = knob.mod === n.mod && labels[knob.port];
       return name ? [{ id: 'k/' + (m.slot + 1), name, slot: m.slot }] : [];
     });
-    if (slots.length === 8) {
+    if (slots.length === Object.keys(labels).length) {
       const starts = stand(g);
       for (const s of slots) s.start = starts[s.slot];
       g.instrument = { family, slots, next: SLOTS + 1 };

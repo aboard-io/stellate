@@ -19,84 +19,84 @@
    "title": "Basement",
    "design": "BASEMENT",
    "about": "One saw and the octave under it, struck by every key.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-attic",
    "title": "Basement Attic",
    "design": "BASEMENT ATTIC",
    "about": "Wind that knows its scales.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-boiler",
    "title": "Basement Boiler",
    "design": "BASEMENT BOILER",
    "about": "All four sounds at once, and hot.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-damp",
    "title": "Basement Damp",
    "design": "BASEMENT DAMP",
    "about": "A wide, wet pulse from one oscillator.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-fuse",
    "title": "Basement Fuse",
    "design": "BASEMENT FUSE",
    "about": "Random steps in a filter, in time or not.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-lift",
    "title": "Basement Lift",
    "design": "BASEMENT LIFT",
    "about": "Hold a key and it repeats, until you let go.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-lodger",
    "title": "Basement Lodger",
    "design": "BASEMENT LODGER",
    "about": "A lead that slurs when you do.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-party",
    "title": "Basement Party",
    "design": "BASEMENT PARTY",
    "about": "Next door, on a Saturday.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-pipes",
    "title": "Basement Pipes",
    "design": "BASEMENT PIPES",
    "about": "Old plumbing with a tune in it.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-rain",
    "title": "Basement Rain",
    "design": "BASEMENT RAIN",
    "about": "Drops on a skylight.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-stairs",
    "title": "Basement Stairs",
    "design": "BASEMENT STAIRS",
    "about": "A bass that goes down further than the key.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "basement-stilts",
    "title": "Basement Stilts",
    "design": "BASEMENT STILTS",
    "about": "High and low, and nobody between.",
-   "cabinet": ""
+   "cabinet": "basement"
   },
   {
    "id": "bellwether",
@@ -537,84 +537,84 @@
    "title": "Cricket",
    "design": "CRICKET",
    "about": "Two counters and a rasp.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-bottle",
    "title": "Cricket Bottle",
    "design": "CRICKET BOTTLE",
    "about": "Somebody blowing over a bottle.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-dusk",
    "title": "Cricket Dusk",
    "design": "CRICKET DUSK",
    "about": "Slow, with a hole going through it.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-flat",
    "title": "Cricket Flat",
    "design": "CRICKET FLAT",
    "about": "What is left at the end of the evening.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-hop",
    "title": "Cricket Hop",
    "design": "CRICKET HOP",
    "about": "A held note that will not sit still.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-lullaby",
    "title": "Cricket Lullaby",
    "design": "CRICKET LULLABY",
    "about": "It can be gentle, if it has to.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-march",
    "title": "Cricket March",
    "design": "CRICKET MARCH",
    "about": "A small band, a long way off.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-meadow",
    "title": "Cricket Meadow",
    "design": "CRICKET MEADOW",
    "about": "A field in August.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-rasp",
    "title": "Cricket Rasp",
    "design": "CRICKET RASP",
    "about": "Everything it can do wrong, at once.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-reed",
    "title": "Cricket Reed",
    "design": "CRICKET REED",
    "about": "A reed with no patience.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-static",
    "title": "Cricket Static",
    "design": "CRICKET STATIC",
    "about": "A set of cymbals made of nothing.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "cricket-swarm",
    "title": "Cricket Swarm",
    "design": "CRICKET SWARM",
    "about": "Too many of them.",
-   "cabinet": ""
+   "cabinet": "cricket"
   },
   {
    "id": "dnb-rig",
@@ -2017,6 +2017,223 @@
    "cabinet": "sextant"
   },
   {
+   "id": "sextant-bottle-row",
+   "title": "Sextant Bottle Row",
+   "design": "SEXTANT BOTTLE ROW",
+   "about": "Air over the necks of bottles.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-broken-fridge",
+   "title": "Sextant Broken Fridge",
+   "design": "SEXTANT BROKEN FRIDGE",
+   "about": "It hums, and then it thinks better of it.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-cellar-door",
+   "title": "Sextant Cellar Door",
+   "design": "SEXTANT CELLAR DOOR",
+   "about": "A drum the size of a door. Low keys are heavier.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-cold-bow",
+   "title": "Sextant Cold Bow",
+   "design": "SEXTANT COLD BOW",
+   "about": "A bow drawn slowly over glass.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-cutlery-tray",
+   "title": "Sextant Cutlery Tray",
+   "design": "SEXTANT CUTLERY TRAY",
+   "about": "The drawer, dropped.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-felt-upright",
+   "title": "Sextant Felt Upright",
+   "design": "SEXTANT FELT UPRIGHT",
+   "about": "A small piano with the lid shut.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-fog-signal",
+   "title": "Sextant Fog Signal",
+   "design": "SEXTANT FOG SIGNAL",
+   "about": "Low and patient. Hold one key.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-harbour-bell",
+   "title": "Sextant Harbour Bell",
+   "design": "SEXTANT HARBOUR BELL",
+   "about": "A large bell across water. Give it room.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-hollow-log",
+   "title": "Sextant Hollow Log",
+   "design": "SEXTANT HOLLOW LOG",
+   "about": "A log, struck with a stick. High keys are shorter logs.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-ice-cubes",
+   "title": "Sextant Ice Cubes",
+   "design": "SEXTANT ICE CUBES",
+   "about": "A few high clinks, gone at once.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-kite-string",
+   "title": "Sextant Kite String",
+   "design": "SEXTANT KITE STRING",
+   "about": "A tight pluck that buzzes as it goes.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-knuckle",
+   "title": "Sextant Knuckle",
+   "design": "SEXTANT KNUCKLE",
+   "about": "A knock with a note under it. Play it short.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-moths-at-a-lamp",
+   "title": "Sextant Moths at a Lamp",
+   "design": "SEXTANT MOTHS AT A LAMP",
+   "about": "Small wings, never twice in one place.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-night-tram",
+   "title": "Sextant Night Tram",
+   "design": "SEXTANT NIGHT TRAM",
+   "about": "A soft electric piano with a slow shake, for late chords.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-oak-bars",
+   "title": "Sextant Oak Bars",
+   "design": "SEXTANT OAK BARS",
+   "about": "Wooden bars under a soft stick.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-paper-choir",
+   "title": "Sextant Paper Choir",
+   "design": "SEXTANT PAPER CHOIR",
+   "about": "Voices cut out of paper: all breath, no words.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-reed-stove",
+   "title": "Sextant Reed Stove",
+   "design": "SEXTANT REED STOVE",
+   "about": "A small organ that wheezes, and is warm.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-ring-road",
+   "title": "Sextant Ring Road",
+   "design": "SEXTANT RING ROAD",
+   "about": "Traffic, bent round a note.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-rosin",
+   "title": "Sextant Rosin",
+   "design": "SEXTANT ROSIN",
+   "about": "One bow, close by, and rough at the start.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-rubber-boot",
+   "title": "Sextant Rubber Boot",
+   "design": "SEXTANT RUBBER BOOT",
+   "about": "A round bass with a squeak where it starts.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-slate",
+   "title": "Sextant Slate",
+   "design": "SEXTANT SLATE",
+   "about": "A hard, flat bass that stays as long as the key.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-slow-satellite",
+   "title": "Sextant Slow Satellite",
+   "design": "SEXTANT SLOW SATELLITE",
+   "about": "It passes over for as long as you hold the key.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-submarine",
+   "title": "Sextant Submarine",
+   "design": "SEXTANT SUBMARINE",
+   "about": "An octave down, and slow to surface.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-temple-bowl",
+   "title": "Sextant Temple Bowl",
+   "design": "SEXTANT TEMPLE BOWL",
+   "about": "It swells after it is struck, and beats slowly.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-thumb-tin",
+   "title": "Sextant Thumb Tin",
+   "design": "SEXTANT THUMB TIN",
+   "about": "Tongues of tin on a box, played with the thumbs.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-tin-carillon",
+   "title": "Sextant Tin Carillon",
+   "design": "SEXTANT TIN CARILLON",
+   "about": "Small bells with a dent in them.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-tin-horns",
+   "title": "Sextant Tin Horns",
+   "design": "SEXTANT TIN HORNS",
+   "about": "Horns from a toy band, playing in earnest.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-toy-clavier",
+   "title": "Sextant Toy Clavier",
+   "design": "SEXTANT TOY CLAVIER",
+   "about": "Short, bright and a little out of patience.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-wet-snare",
+   "title": "Sextant Wet Snare",
+   "design": "SEXTANT WET SNARE",
+   "about": "A snare in a tiled room.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-wide-meadow",
+   "title": "Sextant Wide Meadow",
+   "design": "SEXTANT WIDE MEADOW",
+   "about": "Slow strings with nobody near.",
+   "cabinet": "sextant"
+  },
+  {
+   "id": "sextant-wire-harp",
+   "title": "Sextant Wire Harp",
+   "design": "SEXTANT WIRE HARP",
+   "about": "Thin strings, plucked near the end.",
+   "cabinet": "sextant"
+  },
+  {
    "id": "silverfish",
    "title": "Silverfish",
    "design": "SILVERFISH",
@@ -2070,84 +2287,84 @@
    "title": "Snapper",
    "design": "SNAPPER",
    "about": "A saw bass between two jaws.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-bellows",
    "title": "Snapper Bellows",
    "design": "SNAPPER BELLOWS",
    "about": "It breathes in as the bass goes out.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-glass",
    "title": "Snapper Glass",
    "design": "SNAPPER GLASS",
    "about": "A small bell with a round foot.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-growl",
    "title": "Snapper Growl",
    "design": "SNAPPER GROWL",
    "about": "A narrow mouth that opens on each note.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-gull",
    "title": "Snapper Gull",
    "design": "SNAPPER GULL",
    "about": "Something over a harbour.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-kick",
    "title": "Snapper Kick",
    "design": "SNAPPER KICK",
    "about": "A drum that is only a filter falling.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-shriek",
    "title": "Snapper Shriek",
    "design": "SNAPPER SHRIEK",
    "about": "A lead that screams, and stops when it is pushed.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-storm",
    "title": "Snapper Storm",
    "design": "SNAPPER STORM",
    "about": "Weather, with teeth.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-throat",
    "title": "Snapper Throat",
    "design": "SNAPPER THROAT",
    "about": "Two peaks make a vowel; it says two of them.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-tin",
    "title": "Snapper Tin",
    "design": "SNAPPER TIN",
    "about": "A tin lid, tuned by the keys.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-wire",
    "title": "Snapper Wire",
    "design": "SNAPPER WIRE",
    "about": "Thin, bright and fast.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "snapper-zip",
    "title": "Snapper Zip",
    "design": "SNAPPER ZIP",
    "about": "A tight bass with a snap at its front.",
-   "cabinet": ""
+   "cabinet": "snapper"
   },
   {
    "id": "spindrift",
@@ -2273,252 +2490,252 @@
    "title": "Tandem",
    "design": "TANDEM",
    "about": "Two riders, one filter: hold two keys.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-bells",
    "title": "Tandem Bells",
    "design": "TANDEM BELLS",
    "about": "A bicycle bell, and then several.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-cobbles",
    "title": "Tandem Cobbles",
    "design": "TANDEM COBBLES",
    "about": "A rough road, at speed.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-downhill",
    "title": "Tandem Downhill",
    "design": "TANDEM DOWNHILL",
    "about": "All the way, with the feet up.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-duet",
    "title": "Tandem Duet",
    "design": "TANDEM DUET",
    "about": "Two voices, one lung.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-freewheel",
    "title": "Tandem Freewheel",
    "design": "TANDEM FREEWHEEL",
    "about": "It ticks over, and never the same way.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-lamp",
    "title": "Tandem Lamp",
    "design": "TANDEM LAMP",
    "about": "Hold low, and play over it.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-picnic",
    "title": "Tandem Picnic",
    "design": "TANDEM PICNIC",
    "about": "Light, and packed in a basket.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-puncture",
    "title": "Tandem Puncture",
    "design": "TANDEM PUNCTURE",
    "about": "Air going out, with a pitch to it.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-sprint",
    "title": "Tandem Sprint",
    "design": "TANDEM SPRINT",
    "about": "Heads down.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-tunnel",
    "title": "Tandem Tunnel",
    "design": "TANDEM TUNNEL",
    "about": "Twelve decibels, and an echo of a whistle.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "tandem-uphill",
    "title": "Tandem Uphill",
    "design": "TANDEM UPHILL",
    "about": "Sync, pulled up its hill by the envelope.",
-   "cabinet": ""
+   "cabinet": "tandem"
   },
   {
    "id": "taproot",
    "title": "Taproot",
    "design": "TAPROOT",
    "about": "Hold a key, and it goes on working things out.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-axe",
    "title": "Taproot Axe",
    "design": "TAPROOT AXE",
    "about": "Quick work.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-burr",
    "title": "Taproot Burr",
    "design": "TAPROOT BURR",
    "about": "It sticks to whatever it touches.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-clock",
    "title": "Taproot Clock",
    "design": "TAPROOT CLOCK",
    "about": "For once, it adds up.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-fern",
    "title": "Taproot Fern",
    "design": "TAPROOT FERN",
    "about": "A pattern that repeats at every size.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-ivy",
    "title": "Taproot Ivy",
    "design": "TAPROOT IVY",
    "about": "Four rhythms at once, none of them four.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-monk",
    "title": "Taproot Monk",
    "design": "TAPROOT MONK",
    "about": "The tune is in the divisions.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-moss",
    "title": "Taproot Moss",
    "design": "TAPROOT MOSS",
    "about": "What is left when the note is taken away.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-oak",
    "title": "Taproot Oak",
    "design": "TAPROOT OAK",
    "about": "One key, a chord that goes downwards.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-seedling",
    "title": "Taproot Seedling",
    "design": "TAPROOT SEEDLING",
    "about": "Where to begin.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-well",
    "title": "Taproot Well",
    "design": "TAPROOT WELL",
    "about": "A stone, and then a wait.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "taproot-willow",
    "title": "Taproot Willow",
    "design": "TAPROOT WILLOW",
    "about": "Long, slow, hanging down.",
-   "cabinet": ""
+   "cabinet": "taproot"
   },
   {
    "id": "triphammer",
    "title": "Triphammer",
    "design": "TRIPHAMMER",
    "about": "Hold a key: eight cams, one of them flat.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-anvil",
    "title": "Triphammer Anvil",
    "design": "TRIPHAMMER ANVIL",
    "about": "Iron on iron.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-boiler",
    "title": "Triphammer Boiler",
    "design": "TRIPHAMMER BOILER",
    "about": "Something large is under pressure.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-chain",
    "title": "Triphammer Chain",
    "design": "TRIPHAMMER CHAIN",
    "about": "You strike; it decides how hard.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-coal",
    "title": "Triphammer Coal",
    "design": "TRIPHAMMER COAL",
    "about": "Shovelled, not poured.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-drip",
    "title": "Triphammer Drip",
    "design": "TRIPHAMMER DRIP",
    "about": "A tap in the forge.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-ghost",
    "title": "Triphammer Ghost",
    "design": "TRIPHAMMER GHOST",
    "about": "The night shift.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-gong",
    "title": "Triphammer Gong",
    "design": "TRIPHAMMER GONG",
    "about": "It takes its time.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-mill",
    "title": "Triphammer Mill",
    "design": "TRIPHAMMER MILL",
    "about": "Round and round, in threes.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-nails",
    "title": "Triphammer Nails",
    "design": "TRIPHAMMER NAILS",
    "about": "A box of them.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-rail",
    "title": "Triphammer Rail",
    "design": "TRIPHAMMER RAIL",
    "about": "The seven-fifteen.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "triphammer-spark",
    "title": "Triphammer Spark",
    "design": "TRIPHAMMER SPARK",
    "about": "What flies off.",
-   "cabinet": ""
+   "cabinet": "triphammer"
   },
   {
    "id": "turnstile",

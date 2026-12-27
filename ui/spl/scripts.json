@@ -4718,6 +4718,223 @@
    "icon": "studioEast"
   },
   {
+   "id": "sextant-bottle-row",
+   "name": "SEXTANT BOTTLE ROW",
+   "path": "spl/racks/sextant-bottle-row.spl",
+   "about": "Air over the necks of bottles.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-broken-fridge",
+   "name": "SEXTANT BROKEN FRIDGE",
+   "path": "spl/racks/sextant-broken-fridge.spl",
+   "about": "It hums, and then it thinks better of it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cellar-door",
+   "name": "SEXTANT CELLAR DOOR",
+   "path": "spl/racks/sextant-cellar-door.spl",
+   "about": "A drum the size of a door. Low keys are heavier.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cold-bow",
+   "name": "SEXTANT COLD BOW",
+   "path": "spl/racks/sextant-cold-bow.spl",
+   "about": "A bow drawn slowly over glass.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-cutlery-tray",
+   "name": "SEXTANT CUTLERY TRAY",
+   "path": "spl/racks/sextant-cutlery-tray.spl",
+   "about": "The drawer, dropped.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-felt-upright",
+   "name": "SEXTANT FELT UPRIGHT",
+   "path": "spl/racks/sextant-felt-upright.spl",
+   "about": "A small piano with the lid shut.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-fog-signal",
+   "name": "SEXTANT FOG SIGNAL",
+   "path": "spl/racks/sextant-fog-signal.spl",
+   "about": "Low and patient. Hold one key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-harbour-bell",
+   "name": "SEXTANT HARBOUR BELL",
+   "path": "spl/racks/sextant-harbour-bell.spl",
+   "about": "A large bell across water. Give it room.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-hollow-log",
+   "name": "SEXTANT HOLLOW LOG",
+   "path": "spl/racks/sextant-hollow-log.spl",
+   "about": "A log, struck with a stick. High keys are shorter logs.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-ice-cubes",
+   "name": "SEXTANT ICE CUBES",
+   "path": "spl/racks/sextant-ice-cubes.spl",
+   "about": "A few high clinks, gone at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-kite-string",
+   "name": "SEXTANT KITE STRING",
+   "path": "spl/racks/sextant-kite-string.spl",
+   "about": "A tight pluck that buzzes as it goes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-knuckle",
+   "name": "SEXTANT KNUCKLE",
+   "path": "spl/racks/sextant-knuckle.spl",
+   "about": "A knock with a note under it. Play it short.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-moths-at-a-lamp",
+   "name": "SEXTANT MOTHS AT A LAMP",
+   "path": "spl/racks/sextant-moths-at-a-lamp.spl",
+   "about": "Small wings, never twice in one place.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-night-tram",
+   "name": "SEXTANT NIGHT TRAM",
+   "path": "spl/racks/sextant-night-tram.spl",
+   "about": "A soft electric piano with a slow shake, for late chords.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-oak-bars",
+   "name": "SEXTANT OAK BARS",
+   "path": "spl/racks/sextant-oak-bars.spl",
+   "about": "Wooden bars under a soft stick.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-paper-choir",
+   "name": "SEXTANT PAPER CHOIR",
+   "path": "spl/racks/sextant-paper-choir.spl",
+   "about": "Voices cut out of paper: all breath, no words.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-reed-stove",
+   "name": "SEXTANT REED STOVE",
+   "path": "spl/racks/sextant-reed-stove.spl",
+   "about": "A small organ that wheezes, and is warm.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-ring-road",
+   "name": "SEXTANT RING ROAD",
+   "path": "spl/racks/sextant-ring-road.spl",
+   "about": "Traffic, bent round a note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-rosin",
+   "name": "SEXTANT ROSIN",
+   "path": "spl/racks/sextant-rosin.spl",
+   "about": "One bow, close by, and rough at the start.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-rubber-boot",
+   "name": "SEXTANT RUBBER BOOT",
+   "path": "spl/racks/sextant-rubber-boot.spl",
+   "about": "A round bass with a squeak where it starts.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-slate",
+   "name": "SEXTANT SLATE",
+   "path": "spl/racks/sextant-slate.spl",
+   "about": "A hard, flat bass that stays as long as the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-slow-satellite",
+   "name": "SEXTANT SLOW SATELLITE",
+   "path": "spl/racks/sextant-slow-satellite.spl",
+   "about": "It passes over for as long as you hold the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-submarine",
+   "name": "SEXTANT SUBMARINE",
+   "path": "spl/racks/sextant-submarine.spl",
+   "about": "An octave down, and slow to surface.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-temple-bowl",
+   "name": "SEXTANT TEMPLE BOWL",
+   "path": "spl/racks/sextant-temple-bowl.spl",
+   "about": "It swells after it is struck, and beats slowly.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-thumb-tin",
+   "name": "SEXTANT THUMB TIN",
+   "path": "spl/racks/sextant-thumb-tin.spl",
+   "about": "Tongues of tin on a box, played with the thumbs.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-tin-carillon",
+   "name": "SEXTANT TIN CARILLON",
+   "path": "spl/racks/sextant-tin-carillon.spl",
+   "about": "Small bells with a dent in them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-tin-horns",
+   "name": "SEXTANT TIN HORNS",
+   "path": "spl/racks/sextant-tin-horns.spl",
+   "about": "Horns from a toy band, playing in earnest.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-toy-clavier",
+   "name": "SEXTANT TOY CLAVIER",
+   "path": "spl/racks/sextant-toy-clavier.spl",
+   "about": "Short, bright and a little out of patience.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wet-snare",
+   "name": "SEXTANT WET SNARE",
+   "path": "spl/racks/sextant-wet-snare.spl",
+   "about": "A snare in a tiled room.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wide-meadow",
+   "name": "SEXTANT WIDE MEADOW",
+   "path": "spl/racks/sextant-wide-meadow.spl",
+   "about": "Slow strings with nobody near.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sextant-wire-harp",
+   "name": "SEXTANT WIRE HARP",
+   "path": "spl/racks/sextant-wire-harp.spl",
+   "about": "Thin strings, plucked near the end.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "sextant",
    "name": "SEXTANT",
    "path": "spl/racks/sextant.spl",

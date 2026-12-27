@@ -1,0 +1,10 @@
+# SEXTANT WIRE HARP
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-wire-harp.spl
+# @icon T_OSC
+# @title Sextant Wire Harp
+# @about Thin strings, plucked near the end.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT WIRE HARP"), "wire-harp", {})
+note.add notes=[{s: 0, n: 48, l: 2, v: 92}, {s: 2, n: 60, l: 2, v: 76}, {s: 4, n: 67, l: 2, v: 84}, {s: 7, n: 64, l: 2, v: 72}, {s: 10, n: 72, l: 2, v: 90}, {s: 13, n: 67, l: 2, v: 70}]

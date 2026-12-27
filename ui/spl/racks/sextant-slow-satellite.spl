@@ -1,0 +1,10 @@
+# SEXTANT SLOW SATELLITE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-slow-satellite.spl
+# @icon T_OSC
+# @title Sextant Slow Satellite
+# @about It passes over for as long as you hold the key.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT SLOW SATELLITE"), "slow-satellite", {})
+note.add notes=[{s: 0, n: 48, l: 15, v: 90}, {s: 8, n: 55, l: 7, v: 76}]

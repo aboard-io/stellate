@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10035,
+ "count": 10097,
  "strings": [
   {
    "id": "001698d357",
@@ -423,6 +423,14 @@
    "at": [
     "studios/chords-sliding:14 filling(goal)"
    ]
+  },
+  {
+   "id": "01e9bbc205",
+   "text": "A snare in a tiled room.",
+   "at": [
+    "racks/sextant-wet-snare:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "01f3048b0b",
@@ -5397,6 +5405,14 @@
    "max": 180
   },
   {
+   "id": "13e1b1d441",
+   "text": "Sextant Ring Road",
+   "at": [
+    "racks/sextant-ring-road:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "13e6065ab7",
    "text": "Choose the cello",
    "at": [
@@ -5673,6 +5689,14 @@
    "at": [
     "lessons/space:4 lesson(title)"
    ]
+  },
+  {
+   "id": "14dcd29aa6",
+   "text": "Sextant Harbour Bell",
+   "at": [
+    "racks/sextant-harbour-bell:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "14e6838027",
@@ -5979,6 +6003,14 @@
    ]
   },
   {
+   "id": "1600b8bc95",
+   "text": "Traffic, bent round a note.",
+   "at": [
+    "racks/sextant-ring-road:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1602fa6336",
    "text": "Place the kick on one, snare on two and four, and hats on all sixteenths. Set Swing between 56% and 72%.",
    "at": [
@@ -6092,6 +6124,14 @@
    "at": [
     "studios/east-coast:40 step(recap)"
    ]
+  },
+  {
+   "id": "16821d9d56",
+   "text": "Sextant Slate",
+   "at": [
+    "racks/sextant-slate:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1687980dd7",
@@ -9244,6 +9284,14 @@
    ]
   },
   {
+   "id": "21dc6c2090",
+   "text": "A round bass with a squeak where it starts.",
+   "at": [
+    "racks/sextant-rubber-boot:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "21e258a13a",
    "text": "Now the way there is as much of the music as the note.",
    "at": [
@@ -10199,6 +10247,14 @@
    "text": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato.",
    "at": [
     "racks/eurorack-bowed-wood:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "24e82c219a",
+   "text": "A soft electric piano with a slow shake, for late chords.",
+   "at": [
+    "racks/sextant-night-tram:5 @about"
    ],
    "max": 180
   },
@@ -11783,6 +11839,14 @@
    "max": 40
   },
   {
+   "id": "2a4f4a1f0f",
+   "text": "Sextant Slow Satellite",
+   "at": [
+    "racks/sextant-slow-satellite:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2a530c01c2",
    "text": "Cricket Bottle",
    "at": [
@@ -12760,6 +12824,14 @@
    ]
   },
   {
+   "id": "2ddd740c1e",
+   "text": "Sextant Knuckle",
+   "at": [
+    "racks/sextant-knuckle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2dde7ca279",
    "text": "Brass again with B a fifth above, so that two keys are four.",
    "at": [
@@ -13341,6 +13413,14 @@
    "max": 180
   },
   {
+   "id": "2fb428b8d1",
+   "text": "Voices cut out of paper: all breath, no words.",
+   "at": [
+    "racks/sextant-paper-choir:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2fb58cbcbd",
    "text": "A choir and two bells played from the keys as clouds of grains.",
    "at": [
@@ -13677,6 +13757,14 @@
    "at": [
     "courses/counterpoint:193 phase(title)"
    ]
+  },
+  {
+   "id": "306136b4c0",
+   "text": "A tight pluck that buzzes as it goes.",
+   "at": [
+    "racks/sextant-kite-string:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3068036d76",
@@ -14789,6 +14877,14 @@
    ]
   },
   {
+   "id": "345c1ea606",
+   "text": "Thin strings, plucked near the end.",
+   "at": [
+    "racks/sextant-wire-harp:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "34690a37a7",
    "text": "Jacks: IN; OUT. Knobs: CUTOFF, PEAK.",
    "at": [
@@ -14863,6 +14959,14 @@
    "at": [
     "courses/drums:168 card(text)"
    ]
+  },
+  {
+   "id": "34b21915c2",
+   "text": "Sextant Bottle Row",
+   "at": [
+    "racks/sextant-bottle-row:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "34b89e6893",
@@ -16874,6 +16978,14 @@
    ]
   },
   {
+   "id": "3ae5bf8d5a",
+   "text": "It passes over for as long as you hold the key.",
+   "at": [
+    "racks/sextant-slow-satellite:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3ae81d69fb",
    "text": "Three rows of sixteen switches, a bar of sixteenths: a drum machine's buttons.",
    "at": [
@@ -17059,6 +17171,14 @@
    "max": 40
   },
   {
+   "id": "3b84406d73",
+   "text": "Tongues of tin on a box, played with the thumbs.",
+   "at": [
+    "racks/sextant-thumb-tin:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3b854bee45",
    "text": "Chahargah: two halves of the same shape.",
    "at": [
@@ -17158,6 +17278,14 @@
    "at": [
     "studios/cabinet:79 because(why)"
    ]
+  },
+  {
+   "id": "3bc4b63a79",
+   "text": "Sextant Reed Stove",
+   "at": [
+    "racks/sextant-reed-stove:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3bc4c59394",
@@ -17774,6 +17902,14 @@
     "racks/triphammer-anvil:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3e0fad5401",
+   "text": "A bow drawn slowly over glass.",
+   "at": [
+    "racks/sextant-cold-bow:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3e17806eca",
@@ -18846,6 +18982,14 @@
    "max": 40
   },
   {
+   "id": "4225ec2c9a",
+   "text": "Sextant Cutlery Tray",
+   "at": [
+    "racks/sextant-cutlery-tray:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "42283d7193",
    "text": "Suznak: Rast below and Hijaz above.",
    "at": [
@@ -18890,6 +19034,14 @@
     "studios/breaks-resample:19 knobrange(label)",
     "studios/build-instrument:15 sliderrange(label)"
    ]
+  },
+  {
+   "id": "423b72b62b",
+   "text": "Low and patient. Hold one key.",
+   "at": [
+    "racks/sextant-fog-signal:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4245938b00",
@@ -19255,6 +19407,14 @@
     "racks/turnstile-queue:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "43d782e024",
+   "text": "Wooden bars under a soft stick.",
+   "at": [
+    "racks/sextant-oak-bars:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "43dc8532f7",
@@ -21270,6 +21430,14 @@
    "at": [
     "libraries/gm-bank:146 control(tip)"
    ]
+  },
+  {
+   "id": "4b72f5500a",
+   "text": "A small organ that wheezes, and is warm.",
+   "at": [
+    "racks/sextant-reed-stove:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4b80475d92",
@@ -25384,6 +25552,14 @@
    "max": 180
   },
   {
+   "id": "59999e535f",
+   "text": "Sextant Submarine",
+   "at": [
+    "racks/sextant-submarine:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "599db690b0",
    "text": "Orrery Gossamer",
    "at": [
@@ -26418,6 +26594,14 @@
    "at": [
     "instruments/clavi:13 control(tip)"
    ]
+  },
+  {
+   "id": "5d248551e0",
+   "text": "Sextant Wet Snare",
+   "at": [
+    "racks/sextant-wet-snare:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5d2b1f930f",
@@ -27805,6 +27989,14 @@
    ]
   },
   {
+   "id": "61b8adf499",
+   "text": "Sextant Toy Clavier",
+   "at": [
+    "racks/sextant-toy-clavier:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "61bb8d29b5",
    "text": "back",
    "at": [
@@ -28061,6 +28253,14 @@
    "at": [
     "scores/debussy-mandoline:18 map:text"
    ]
+  },
+  {
+   "id": "628d1727b9",
+   "text": "Slow strings with nobody near.",
+   "at": [
+    "racks/sextant-wide-meadow:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "62904308be",
@@ -33013,6 +33213,14 @@
    "max": 180
   },
   {
+   "id": "7287234f4f",
+   "text": "Sextant Fog Signal",
+   "at": [
+    "racks/sextant-fog-signal:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7294c948ab",
    "text": "The organ's soft flute ranks.",
    "at": [
@@ -34471,6 +34679,14 @@
    ]
   },
   {
+   "id": "77f22c7e69",
+   "text": "Sextant Rosin",
+   "at": [
+    "racks/sextant-rosin:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "77f3d0730b",
    "text": "Turn up Swirl to bend the edges of two crossing waves",
    "at": [
@@ -34868,6 +35084,14 @@
    "text": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
    "at": [
     "racks/field-case:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "7967b60225",
+   "text": "A drum the size of a door. Low keys are heavier.",
+   "at": [
+    "racks/sextant-cellar-door:5 @about"
    ],
    "max": 180
   },
@@ -36457,6 +36681,14 @@
    "at": [
     "studios/pitch-no-octave:11 sliding(recap)"
    ]
+  },
+  {
+   "id": "7eb2ead68d",
+   "text": "Air over the necks of bottles.",
+   "at": [
+    "racks/sextant-bottle-row:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7eb6c4403c",
@@ -38114,6 +38346,14 @@
    ]
   },
   {
+   "id": "84feb99e14",
+   "text": "Horns from a toy band, playing in earnest.",
+   "at": [
+    "racks/sextant-tin-horns:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8502f84cfb",
    "text": "The bell of kpanlogo, a young people's dance of Accra. It is the son clave.",
    "at": [
@@ -38646,6 +38886,14 @@
    "at": [
     "presets/guitar:526 plucked(about)"
    ]
+  },
+  {
+   "id": "86b83d1346",
+   "text": "An octave down, and slow to surface.",
+   "at": [
+    "racks/sextant-submarine:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "86c0504324",
@@ -42533,6 +42781,22 @@
    ]
   },
   {
+   "id": "93d8b003f2",
+   "text": "Sextant Ice Cubes",
+   "at": [
+    "racks/sextant-ice-cubes:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "93dbd4ce01",
+   "text": "Sextant Tin Carillon",
+   "at": [
+    "racks/sextant-tin-carillon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "93dc4e630e",
    "text": "Return to the first beat on every pulse.",
    "at": [
@@ -43201,6 +43465,14 @@
    "at": [
     "libraries/west200-control:281 @module about"
    ]
+  },
+  {
+   "id": "95ce958238",
+   "text": "Sextant Cold Bow",
+   "at": [
+    "racks/sextant-cold-bow:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "95d872a96d",
@@ -45725,6 +45997,14 @@
    "max": 180
   },
   {
+   "id": "9ed9ad7eef",
+   "text": "Sextant Wire Harp",
+   "at": [
+    "racks/sextant-wire-harp:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9eda3c9876",
    "text": "Patch 904C COUPLER UPPER to 904A LOW PASS CV 3, then LOWER to 904B HIGH PASS CV 2.",
    "at": [
@@ -45949,6 +46229,14 @@
    "max": 180
   },
   {
+   "id": "9f7bdec958",
+   "text": "A few high clinks, gone at once.",
+   "at": [
+    "racks/sextant-ice-cubes:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9f7bf82c86",
    "text": "Under Where it is, drag the circle to the left half, about a quarter of the way in.",
    "at": [
@@ -45968,6 +46256,14 @@
    "at": [
     "studios/pitch-third:14 sliding(ask)"
    ]
+  },
+  {
+   "id": "9fb5e7dfab",
+   "text": "Sextant Cellar Door",
+   "at": [
+    "racks/sextant-cellar-door:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9fbb397449",
@@ -46444,6 +46740,14 @@
    ]
   },
   {
+   "id": "a10a611533",
+   "text": "Sextant Paper Choir",
+   "at": [
+    "racks/sextant-paper-choir:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a11313d371",
    "text": "Twice as fast",
    "at": [
@@ -46750,6 +47054,14 @@
    "at": [
     "presets/recipes:17 map:about"
    ]
+  },
+  {
+   "id": "a22b17a013",
+   "text": "A hard, flat bass that stays as long as the key.",
+   "at": [
+    "racks/sextant-slate:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a22b1bdc8f",
@@ -48430,6 +48742,14 @@
    "at": [
     "genres/mahraganat:5 map:about"
    ]
+  },
+  {
+   "id": "a83d8f6a6b",
+   "text": "Sextant Broken Fridge",
+   "at": [
+    "racks/sextant-broken-fridge:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a842b4f84c",
@@ -50703,6 +51023,14 @@
    "max": 180
   },
   {
+   "id": "afac21feef",
+   "text": "Sextant Kite String",
+   "at": [
+    "racks/sextant-kite-string:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "afb25933d5",
    "text": "Send tracks to four loops and listen as each copy changes.",
    "at": [
@@ -52258,6 +52586,14 @@
    ]
   },
   {
+   "id": "b53fd5ea41",
+   "text": "A knock with a note under it. Play it short.",
+   "at": [
+    "racks/sextant-knuckle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b540574e93",
    "text": "Jingles on a frame.",
    "at": [
@@ -52975,6 +53311,14 @@
    ]
   },
   {
+   "id": "b7b5a2a3c3",
+   "text": "Sextant Wide Meadow",
+   "at": [
+    "racks/sextant-wide-meadow:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b7b905dfe4",
    "text": "Listen to that final G over the cello’s D. Next you’ll hear it over a G in the bass.",
    "at": [
@@ -53245,6 +53589,14 @@
    "at": [
     "lessons/one:3 @title",
     "theory/one-note:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b8864c282b",
+   "text": "Sextant Tin Horns",
+   "at": [
+    "racks/sextant-tin-horns:4 @title"
    ],
    "max": 40
   },
@@ -54997,6 +55349,14 @@
    ]
   },
   {
+   "id": "bea8808659",
+   "text": "Sextant Thumb Tin",
+   "at": [
+    "racks/sextant-thumb-tin:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bea8ac8816",
    "text": "Use the drums as your reference again. The lead should be easy to hum along with, even over the louder hits.",
    "at": [
@@ -55252,6 +55612,14 @@
    ]
   },
   {
+   "id": "bf65ca9ee9",
+   "text": "Sextant Temple Bowl",
+   "at": [
+    "racks/sextant-temple-bowl:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bf6cf0b32d",
    "text": "A slide makes two pitches sound connected. An accent lets you emphasise one of them, even in a short reply.",
    "at": [
@@ -55330,6 +55698,14 @@
    "at": [
     "studios/drum-and-bass:159 step(recap)"
    ]
+  },
+  {
+   "id": "bfa7eaace0",
+   "text": "Sextant Felt Upright",
+   "at": [
+    "racks/sextant-felt-upright:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bfb35da015",
@@ -58021,6 +58397,14 @@
    ]
   },
   {
+   "id": "c8eaa43b21",
+   "text": "Small wings, never twice in one place.",
+   "at": [
+    "racks/sextant-moths-at-a-lamp:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c8f5b18948",
    "text": "That change comes after step {end}, where the section ends. Change a hit before then.",
    "at": [
@@ -58460,6 +58844,14 @@
    ]
   },
   {
+   "id": "ca3d5778d0",
+   "text": "A log, struck with a stick. High keys are shorter logs.",
+   "at": [
+    "racks/sextant-hollow-log:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ca3f3d7cfa",
    "text": "Listen to the harpsichord play C. All three voices will share this tune.",
    "at": [
@@ -58670,6 +59062,14 @@
    "vars": [
     "bar"
    ]
+  },
+  {
+   "id": "cb119c171a",
+   "text": "The drawer, dropped.",
+   "at": [
+    "racks/sextant-cutlery-tray:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cb125d8488",
@@ -59192,6 +59592,14 @@
    "text": "A dark walking bass, each note a short bark.",
    "at": [
     "racks/walnut-stalk:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "ccfe9c8445",
+   "text": "One bow, close by, and rough at the start.",
+   "at": [
+    "racks/sextant-rosin:5 @about"
    ],
    "max": 180
   },
@@ -60700,6 +61108,14 @@
    "max": 180
   },
   {
+   "id": "d230283f3e",
+   "text": "Sextant Rubber Boot",
+   "at": [
+    "racks/sextant-rubber-boot:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d23322db0f",
    "text": "More than one effect has ",
    "at": [
@@ -60857,6 +61273,14 @@
     "libraries/parts:95 fail",
     "libraries/parts:463 fail"
    ]
+  },
+  {
+   "id": "d2af790aa7",
+   "text": "It hums, and then it thinks better of it.",
+   "at": [
+    "racks/sextant-broken-fridge:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d2bd0fa716",
@@ -61946,6 +62370,14 @@
    "at": [
     "studios/horns:39 because(why)"
    ]
+  },
+  {
+   "id": "d6419d61e3",
+   "text": "A small piano with the lid shut.",
+   "at": [
+    "racks/sextant-felt-upright:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d641a02818",
@@ -63058,6 +63490,14 @@
    "max": 180
   },
   {
+   "id": "da344147ad",
+   "text": "Sextant Hollow Log",
+   "at": [
+    "racks/sextant-hollow-log:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "da401f3422",
    "text": "Rupak",
    "at": [
@@ -63262,6 +63702,14 @@
    "at": [
     "studios/rhythm-clave:14 turning(goal)"
    ]
+  },
+  {
+   "id": "dae594e5cc",
+   "text": "Small bells with a dent in them.",
+   "at": [
+    "racks/sextant-tin-carillon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "daeecc2426",
@@ -64893,6 +65341,14 @@
    "max": 180
   },
   {
+   "id": "e06b480c18",
+   "text": "A large bell across water. Give it room.",
+   "at": [
+    "racks/sextant-harbour-bell:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e06d39d1af",
    "text": "FEEDBACK sends some of each echo back to the recording head. Near the top of the range the repeats can take a long time to fade.",
    "at": [
@@ -65120,6 +65576,14 @@
     "racks/silverfish-rubber:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e138f5afdd",
+   "text": "Sextant Oak Bars",
+   "at": [
+    "racks/sextant-oak-bars:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e13b283853",
@@ -66659,6 +67123,14 @@
    "max": 180
   },
   {
+   "id": "e66eb6f6c3",
+   "text": "Sextant Night Tram",
+   "at": [
+    "racks/sextant-night-tram:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e67cc3a7d0",
    "text": "Two players play the same twelve notes together. Move the second one note ahead.",
    "at": [
@@ -67472,6 +67944,14 @@
    "at": [
     "genres/iranian-pop:5 map:about"
    ]
+  },
+  {
+   "id": "e92f45fb77",
+   "text": "Short, bright and a little out of patience.",
+   "at": [
+    "racks/sextant-toy-clavier:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e931ebb119",
@@ -69817,6 +70297,14 @@
    ]
   },
   {
+   "id": "f135743c91",
+   "text": "Sextant Moths at a Lamp",
+   "at": [
+    "racks/sextant-moths-at-a-lamp:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f1389e670f",
    "text": "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
    "at": [
@@ -70616,6 +71104,14 @@
    "text": "Siguiriya: a compás of twelve beats.",
    "at": [
     "theory/siguiriya:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "f3b278d0e8",
+   "text": "It swells after it is struck, and beats slowly.",
+   "at": [
+    "racks/sextant-temple-bowl:5 @about"
    ],
    "max": 180
   },
