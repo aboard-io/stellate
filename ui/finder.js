@@ -87,7 +87,7 @@ const type = () => parseFloat(getComputedStyle(document.documentElement).fontSiz
 function fill(row, { id, icon: image, name, about = '' }) {
   const e = id && B.get(id);
   // (a command is called as the menus call it. Its id is what a script writes)
-  if (e?.shelf === 'commands') name = W.S88Menu.say(W.S88Menu.of(e.name)?.split(' > ').pop() || '') || e.says || name;
+  if (e?.shelf === 'commands') name = (W.S88Menu.of(e.name) || '').split(' > ').slice(-2).map(W.S88Menu.say).join(' › ') || e.says || name;
   row.classList.add('row');
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);

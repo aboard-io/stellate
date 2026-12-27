@@ -508,10 +508,10 @@ function found(q, { from = '', own = [], chapters = [], hits = search(q) } = {})
     if (!groups.has(e.shelf)) groups.set(e.shelf, []);
     groups.get(e.shelf).push(e);
   }
-  // (what can be heard or opened comes before what can be done, but for a command that was typed by its own name)
+  // (what can be heard or opened comes before what can be done, but for a command that was typed by its own name, when no thing has it)
   const typed = Words.fold(q).trim(), called = (/** @type {any} */ e) => [e.name, e.says].some(n => Words.fold(n || '') === typed);
   const done = groups.get('commands');
-  if (done && from !== 'commands' && !called(done[0])) { groups.delete('commands'); groups.set('commands', done); }
+  if (done && from !== 'commands' && !(called(done[0]) && !hits.some(e => e.shelf !== 'commands' && called(e)))) { groups.delete('commands'); groups.set('commands', done); }
   const out = [...groups, ['manual', chapters]].map(([id, items]) => ({ id, items }));
   if (from === 'manual') out.unshift(out.pop());
   return out.filter(x => x.items.length);
