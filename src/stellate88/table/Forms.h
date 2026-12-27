@@ -52,6 +52,19 @@ namespace boot {
         { "boot", boot, 1 },
     };
 }
+namespace foot {
+    enum { FELT, WOOD };
+    inline const Part felt[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -2.4f, 2.4f }, Of::HAMMER_FELT },
+    };
+    inline const Part wood[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -2.4f, 2.4f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "felt", felt, 1 },
+        { "wood", wood, 1 },
+    };
+}
 namespace mallets {
     enum { FELT, RUBBER, WOOD, BRASS, STEEL };
     inline const Part felt[] = {
@@ -116,6 +129,15 @@ namespace piano {
     inline const Form LIST[] = {
         { "lid", lid, 8 },
         { "leaf", leaf, 1 },
+    };
+}
+namespace sticks {
+    enum { BEAD };
+    inline const Part bead[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.55f, 0.55f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "bead", bead, 1 },
     };
 }
 namespace the_drop {
