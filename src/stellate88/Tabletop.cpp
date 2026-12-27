@@ -83,6 +83,11 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             p.pin[p.pins][0] = at;
             p.pin[p.pins++][1] = std::clamp(float(q[1].num(80)), 1.f, 100.f) * 0.01f;
         }
+        for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
+            if (p.laid >= MOST_LAID) break;
+            const float key = float(q[1].num(60)), at = float(q[2].num(50));
+            p.lies[p.laid++] = { q[0].integer(0), std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f };
+        }
         if (p.kind->gear.step > 0) { // [the slot that turns it, how far for one of its steps]
             p.root = t["train"][0].integer(-1);
             p.ratio = std::clamp(float(t["train"][1].num(0)), 0.f, 64.f);
@@ -216,6 +221,7 @@ struct Unit::State {
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
+                p.laid = s.put[i].laid; std::copy_n(s.put[i].lies, MOST_LAID, p.lies);
                 if (k && k->gear.step > 0) {
                     const Put& q = s.put[i];
                     p.pins = q.pins; std::copy_n(&q.pin[0][0], 2 * MOST_PINS, &p.pin[0][0]);
@@ -664,6 +670,7 @@ struct Unit::State {
     }
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
+        if (i == 0) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.chosen = s.chosen; }
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
@@ -675,7 +682,7 @@ struct Unit::State {
             idle = 0;
             w.note = q.note;
             if (s.chosen < 0) continue;
-            if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->key(w, q.note, c.velocity); }
+            if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->key(w, q.note, q.vel); }
         }
         return std::max(1, next);
     }
@@ -712,6 +719,14 @@ void Unit::process(const Spec& s, const float* hands, float* L, float* R, int n,
     Reader reader(*this);
     if (State* t = state.load()) t->run(s, hands, L, R, n, clk, c);
 }
+void Unit::hand(int slot, int what, int key, float at, float how) {
+    Reader reader(*this);
+    State* t = state.load();
+    if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || (what != PLUCK && what != FINGER)) return;
+    t->idle = 0;
+    t->w.self = slot;
+    t->w.thing[slot]->hand(t->w, Touch(what), key, at, how);
+}
 void Unit::reset() {
     Reader reader(*this);
     State* t = state.load();
@@ -734,6 +749,8 @@ void Unit::report(Report& r) const {
         r.wind[i][0] = t->blown[i].x; r.wind[i][1] = t->blown[i].y;
         if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);
     }
+    r.whose = -1; r.many = 0;
+    for (int i = 0; i < t->w.things && r.whose < 0; ++i) if (t->w.thing[i]) if (const int n = t->w.thing[i]->more(r.more, MOST_MORE)) { r.whose = i; r.many = n; }
     for (int i = 0; i < MOST_LOOSE; ++i) {
         const Loose& q = t->w.loose[i];
         const float v[6] = { q.on ? float(q.from) : -1.f, q.at.x, q.at.y, q.at.z, q.r, t->rolled[i] };

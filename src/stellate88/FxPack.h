@@ -38,9 +38,9 @@ struct PostedNotes; // (PostOffice.h)
 // OFFICE. A note after the last place takes it
 struct StruckNotes {
     static constexpr int MOST = 24;
-    struct One { int at = 0; int16_t note = -1; bool byPost = false; } was, now[MOST];
+    struct One { int at = 0; int16_t note = -1; bool byPost = false; float vel = 0.8f; } was, now[MOST];
     int n = 0;
-    void add(int at, int note, bool byPost) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost }; }
+    void add(int at, int note, bool byPost, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost, vel }; }
     void settle() { if (n > 0) was = now[n - 1]; n = 0; }
     const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
 };
@@ -56,6 +56,8 @@ struct FxCtx {
     int chordRoot = -1;                     // the chord track now: its root (a pitch class), -1 none
     uint16_t chord = 0;                     // its tones: bit i, pitch class i
     bool held = false;                      // any held track voice, excluding stolen voices
+    uint32_t down[4] = {};                  // each key that is down, a bit each (the pedal's are not: their own is up)
+    float pedal = 0, soft = 0;              // how far the sustain pedal and the soft one are down, 0..1
     float velocity = 0;                     // newest note's strike velocity, retained through release
     int note = -1;                          // the track's newest note (-1: none; a send has none)
     float bend = 0;                         // how many semitones it is bent from there (a rack's cords: UnitDrone.cpp)
