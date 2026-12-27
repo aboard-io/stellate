@@ -19,6 +19,7 @@
 #include "Gong.h"
 #include "Guitar.h"
 #include "Harp.h"
+#include "Kick.h"
 #include "Mainspring.h"
 #include "Mallets.h"
 #include "Marbles.h"
@@ -211,6 +212,21 @@ inline const Solid harp_parts[] = {
 };
 inline const Solid in_parts[] = {
     { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
+};
+inline const Solid kick_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 21.6f, 57.4f, 47.4f, 13.6f, 0.f, 0.f },
+    { Solid::BOX, 0.f, 0.f, 11.13f, 57.4f, 47.4f, 13.6f, 0.f, 22.5f },
+    { Solid::BOX, 0.f, 0.f, 3.3f, 57.4f, 47.4f, 13.6f, 0.f, 45.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 67.5f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 90.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 57.4f, 47.4f, 13.6f, 0.f, 112.5f },
+    { Solid::BOX, 0.f, 0.f, 3.3f, 57.4f, 47.4f, 13.6f, 0.f, 135.f },
+    { Solid::BOX, 0.f, 0.f, 11.13f, 57.4f, 47.4f, 13.6f, 0.f, 157.5f },
+    { Solid::BOX, -28.f, -12.f, 0.f, 7.f, 11.f, 30.f },
+    { Solid::BOX, 28.f, -12.f, 0.f, 7.f, 11.f, 30.f },
+    { Solid::BOX, 3.f, 24.f, 0.f, 12.6f, 9.f, 8.f },
+    { Solid::BOX, 2.f, -28.f, 0.f, 27.f, 15.f, 13.f },
+    { Solid::BOX, 3.f, 26.f, 0.f, 5.6f, 13.f, 33.f },
 };
 inline const Solid mainspring_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.1f, 21.f },
@@ -438,7 +454,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 40;
+constexpr int KINDS = 41;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -478,6 +494,8 @@ inline const Kind KIND[KINDS] = {
       harp_parts, 5, []() -> Thing* { return new Harp(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
       in_parts, 1, nullptr },
+    { "kick", dials::kick::LIST, 9, 66.f, 70.f, 57.f, 9000.f, 1, 1,
+      kick_parts, 13, []() -> Thing* { return new Kick(); } },
     { "mainspring", dials::mainspring::LIST, 5, 13.f, 13.f, 27.f, 1900.f, 0, 1,
       mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false, 9.2f } },
     { "mallets", dials::mallets::LIST, 11, 19.f, 24.f, 134.f, 5200.f, 0, 1,

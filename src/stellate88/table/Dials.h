@@ -262,6 +262,20 @@ struct harp {
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct kick {
+    enum { PLACE, BEATER, BURY, PILLOW, FRONT, TIGHT, LUG, RING, LOUD };
+    static constexpr Dial LIST[] = {
+        { "PLACE", LINEAR, 0.f, 100.f, 0.f },
+        { "BEATER", LINEAR, 0.f, 100.f, 20.f },
+        { "BURY", LINEAR, 0.f, 100.f, 70.f },
+        { "PILLOW", LINEAR, 0.f, 100.f, 60.f },
+        { "FRONT", CHOICE, 0.f, 2.f, 50.f },
+        { "TIGHT", LINEAR, -12.f, 12.f, 50.f },
+        { "LUG", LINEAR, 0.f, 100.f, 0.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "LOUD", EXP, 0.2f, 3.2f, 50.f },
+    };
+};
 struct mainspring {
     enum { CLOCK, SPEED, BEAT, HAND, TICK };
     static constexpr Dial LIST[] = {

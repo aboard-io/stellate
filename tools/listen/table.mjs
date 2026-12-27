@@ -2,7 +2,7 @@
 // hit every bar. 24 kHz, one channel, at most 19 seconds each. Nothing here is committed.
 // Beside it NAME-dry.wav: its first four bars on the instrument as it is, nothing done to it. A start that is longer than 19 seconds and
 // has a story of its own (gestures) is not hit: it is played once as the song plays it, in pieces (NAME-1.wav, NAME-2.wav, ...).
-// The snare, the marimba and the clavinet have instead: NAME-dry, the instrument alone with nothing done to it and nothing beside
+// The snare, the kick drum, the marimba and the clavinet have instead: NAME-dry, the instrument alone with nothing done to it and nothing beside
 // it, some strokes and a phrase; NAME-start, its starting table from the first bar; and where that table changes as it goes, NAME-later, the
 // last of its round. 24 kHz, one channel, at most 19 seconds each. Nothing here is committed.
 //   node tools/listen/table.mjs [KIND | all] [FOLDER]           (S88_ENGINE_DIR=FOLDER before it: with the engine built there.
@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { start, T, SR } from '../../tests/table/harness.mjs';
 
-const ALL = ['trombone', 'clarinet', 'cello', 'guitar', 'snare', 'marimba', 'clavinet'], [which = 'all', folder = 'build/listen/table'] = process.argv.slice(2), to = resolve(folder), BPM = 120, MOST = 18.9; mkdirSync(to, { recursive: true });
+const ALL = ['trombone', 'clarinet', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'clavinet'], [which = 'all', folder = 'build/listen/table'] = process.argv.slice(2), to = resolve(folder), BPM = 120, MOST = 18.9; mkdirSync(to, { recursive: true });
 /** half the rate: a windowed sinc under 11 kHz, every second sample */
 const half = x => { const N = 48, h = Array.from({ length: 2 * N + 1 }, (_, i) => { const n = i - N, w = 0.42 + 0.5 * Math.cos(Math.PI * n / N) + 0.08 * Math.cos(2 * Math.PI * n / N), f = 11000 / SR; return w * (n ? Math.sin(2 * Math.PI * f * n) / (Math.PI * n) : 2 * f); }); return Float32Array.from({ length: x.length >> 1 }, (_, i) => { let s = 0; for (let k = 0; k <= 2 * N; ++k) s += h[k] * (x[2 * i + k - N] || 0); return s; }); };
 /** made as loud as the others and written down */
@@ -27,6 +27,8 @@ const run = (l, at, step, long, v) => l.map((n, i) => [at + i * step, n, long, t
 const DRY = {
   // eight loud ones, one from nothing to all it has, the stick over the rim, and a little of a march
   snare: [...run(Array(8).fill(38), 0, 4, 2, 118), ...run(Array(16).fill(38), 36, 2, 1, [22, 126]), ...run(Array(4).fill(37), 72, 4, 2, [80, 116]), ...[[0, 112], [3, 40], [4, 96], [6, 46], [7, 34], [8, 108], [10, 42], [11, 60], [12, 100], [14, 50], [15, 70], [16, 122]].map(([a, v]) => [92 + a, 38, 1, v])],
+  // the same: eight loud ones, one from nothing to all it has, a beat, and each left in the skin
+  kick: [...run(Array(8).fill(36), 0, 4, 2, 112), ...run(Array(16).fill(36), 36, 2, 1, [20, 126]), ...[[0, 112], [3, 62], [4, 104], [7, 58], [8, 110], [10, 92], [16, 114], [19, 60], [20, 100], [22, 70], [23, 88], [24, 112], [26, 108]].map(([at, v]) => [72 + at, 36, 1, v]), ...run([36, 36], 104, 6, 5, 112)],
   marimba: [...run([48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84], 0, 2, 2, [70, 104]), ...[[48, 55, 64, 72], [53, 60, 69, 77], [55, 62, 71, 79], [48, 60, 67, 76]].flatMap((c, i) => c.map(n => [48 + i * 8, n, 8, 92 - i * 6])), ...run(Array(8).fill(60), 84, 4, 2, [24, 124])],
   clavinet: [...run([41, 41, 41, 41, 41, 41, 53, 53, 53, 53, 53, 53, 65, 65, 65, 65, 65, 65], 0, 3, 2.5, 0).map((q, i) => [...q.slice(0, 3), [24, 45, 66, 87, 108, 127][i % 6]]), ...T.START.find(p => p.id === 'clavinet-funk').riff.notes.filter(q => q[0] < 32).map(q => [58 + q[0], ...q.slice(1, 4)]), ...[41, 48, 53, 57, 60].map(n => [94, n, 12, 90])],
 };
