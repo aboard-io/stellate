@@ -1,4 +1,5 @@
 {
+  "shelf": "synths",
   "id": "table/synth",
   "sentence": "A track's own synth in the room: its panel, its knobs, and a loudspeaker with a place.",
   "chain": {

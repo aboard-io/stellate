@@ -25,7 +25,7 @@ export async function starts(m, part = 0, of = 1, all = false) {
   } return out;
 }
 export async function commands(m, part = 0, of = 1) {
-  const list = m.C.all().filter(c => /^(tabletop|stand|tapeTable)\./.test(c.id)), out = [];
+  const list = m.C.all().filter(c => /^(room|stand)\./.test(c.id)), out = [];
   for (const [i, c] of list.entries()) {
     if (i % of !== part) continue; m.fresh(); const steps = [], wrong = []; let changed = false, stuck = ''; const no = says => { stuck ||= says; };
     for (let tries = 0; ; ++tries) { // (what it needs, and what that needs)

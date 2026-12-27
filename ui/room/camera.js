@@ -89,7 +89,7 @@ const Camera = root.S88RoomCamera = { FPS, frameAt, beatOf, lfo, lane, at, from,
   live() { const song = root.S88?.song, n = root.S88?.status?.tabletop; if (!song) return null; const is = [song.tracks, song.optics, song.bpm]; if (is.some((v, i) => v !== key[i])) { key = is; its = at(song); } return its && { on: its, pos: n && root.S88App?.playing?.() ? n.pos : null }; },
   /** a camera as its look draws it: { eye, to } in its own [along, how high, across], high, boom. Null: it is the one that films, and is not in its own picture @param {any} t */
   stands(t) {
-    const q = Camera.taking || Camera.live(), o = q && q.on.thing(t.slot); if (q?.by === t.slot) return null; if (o?.kind !== 'camera') return { eye: [0, t.v('HIGH'), 0], to: [60, t.v('HIGH') * 0.7, 0], high: t.v('HIGH'), boom: 0 };
+    const q = Camera.taking || Camera.live(), o = q && q.on.thing(t.slot); if (q?.by != null && q.by === t.slot) return null; if (o?.kind !== 'camera') return { eye: [0, t.v('HIGH'), 0], to: [60, t.v('HIGH') * 0.7, 0], high: t.v('HIGH'), boom: 0 };
     const p = q.on.pose(o, q.pos), a = o.turn * RAD, c = Math.cos(a), z = Math.sin(a), own = ([x, y, h]) => { const u = x - o.x, w = y - o.y; return [u * c + w * z, h, w * c - u * z]; }, eye = own(p.eye); return { eye, to: own(p.to), high: eye[1], boom: Math.hypot(eye[0], eye[2]) };
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

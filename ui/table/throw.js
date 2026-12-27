@@ -1,7 +1,7 @@
 // THROWN AT THE TABLE (docs/TABLE.md): a brick, a tennis ball, a coin, a mallet and the axe, picked up and thrown at whatever stands there.
 // Rapier (ui/lib/rapier) works out all of its way at once, before it is let go: every blow on the way there, each with its place, its
 // weight and its speed, goes to the engine (tabletopThrown), which says what is heard; where it comes to rest is the song's
-// (tabletop.throw writes it down); and the picture goes along the same way as the seconds go by. So the three agree.
+// (room.throw writes it down); and the picture goes along the same way as the seconds go by. So the three agree.
 //
 //   S88TableThrow.load(module?) -> a promise, true when Rapier is there. ready()
 //   .fly(T, s, loop, { what, from: [x, y, z], way: [x, y, z] cm a second, spin }) -> { blows, rest: [slot, x, y, z, q...], path, secs }

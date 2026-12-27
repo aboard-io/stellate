@@ -1,4 +1,4 @@
-{ "id": "glass-dark", "name": "What was in the white", "from": "KEYS", "machine": true,
+{ "id": "glass-dark", "name": "What was in the white", "folder": "film", "from": "KEYS", "machine": true,
   "things": [{"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":22,"TICK":30}},
     {"slot":1,"kind":"pegwheel","x":-14.9,"y":0,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":0,"LEVEL":84},"pins":[[0,95],[6,58],[8,84],[11,50]]},
     {"slot":2,"kind":"pegwheel","x":14.9,"y":0,"turn":0,"set":{"COUNT":44.8,"WORN":12,"STRIKES":8.3,"RING":58,"LEVEL":78},"pins":[[4,90],[9,24],[12,95],[15,28]]},

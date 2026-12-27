@@ -180,6 +180,8 @@ const numbers = t => { const l = t?.things || []; if (l.every((/** @type {any} *
 const numbered = t => { const n = numbers(t); return { ...t, things: t.things.map((/** @type {any} */ x, /** @type {number} */ i) => (x.no === n[i] ? x : { ...x, no: n[i] })), made: Math.max(t.made || 0, ...n.map(v => v + 1)) }; };
 /** a part's name with its number (t7), as one with its place (t3), and back. A head's is both @param {any} t @param {string} id */
 const placeOf = (t, id) => (id?.[0] === 't' ? 't' + numbers(t).indexOf(+id.slice(1)) : id), nameOf = (/** @type {any} */ t, /** @type {string} */ id) => (id?.[0] === 't' ? 't' + numbers(t)[+id.slice(1)] : id);
+/** a value set to what it is already changes nothing, and leaves no Undo @param {any} run */
+const idle = run => (/** @type {any} */ x, /** @type {any[]} */ ...more) => { const l = run(x, ...more); return Array.isArray(l) && l.length && l.every(q => q?.op === 'set' && O.equal(O.get(x.s, q.path), q.value)) ? null : l; };
 /** a command that is told a part by its number (k), as one that has its place @param {any} c */
 const byNumber = c => {
   if (!c.args || !('k' in c.args) || /\.(head|clean)/.test(c.id)) return c;
@@ -381,7 +383,7 @@ C.defs('tapeTable', [
     run: (c, a) => { const D = drones(), s = D.preset(a.value || 'cab55'); s.root = c.s.key || 0; return made(c, D.song(s), [[0, D.root(s), 100]], 6, (D.PRESETS.find((/** @type {any} */ p) => p.id === a.value) || { name: 'DRONE' }).name); } },
 ].map(byNumber).map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) }))
   // (in a song with no table each says that, and what brings one, and not that a table is full or a head is wrong)
-  .map((/** @type {any} */ c) => (c.id === 'room.tape.use' ? c : { ...c, needs: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? ['room.tape.use', {}] : c.needs?.(x, a) || null), whyNot: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? NONE : typeof c.whyNot === 'function' ? c.whyNot(x, a) : c.whyNot) })));
+  .map((/** @type {any} */ c) => (c.id === 'room.tape.use' ? c : { ...c, ...(c.run ? { run: idle(c.run) } : {}), needs: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? ['room.tape.use', {}] : c.needs?.(x, a) || null), whyNot: (/** @type {any} */ x, /** @type {any} */ a) => (!open(x) ? NONE : typeof c.whyNot === 'function' ? c.whyNot(x, a) : c.whyNot) })));
 
 // ======================================================================= a held sound, made off line and put on the tape
 const canMake = () => !!(/** @type {any} */ (window).S88Web && /** @type {any} */ (window).S88Web.offline);

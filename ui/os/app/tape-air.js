@@ -6,7 +6,7 @@ const A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops
 const SPEAKERS = 4, MICS = 2, FAR = 40000, HIGH = { speaker: 52, mic: 46 }; // (how high each stands on its stand)
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10, round = (/** @type {number} */ v) => ((v % 360) + 360) % 360;
 const open = (/** @type {CommandCtx} */ c) => !!table(c.s), aired = (/** @type {CommandCtx} */ c) => !!table(c.s)?.air;
-const NOAIR = 'Put a loudspeaker or a microphone there first', pct = C.fmt.pct, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
+const NONE = 'Put a table in the song first', NOAIR = 'Put a loudspeaker or a microphone there first', pct = C.fmt.pct, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const NOTHING = { amp: 0, hear: 50, speakers: [], mics: [] };
 /** @param {'speakers' | 'mics'} list */
 const has = list => (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.air?.[list]?.[a.k];
@@ -27,5 +27,10 @@ C.defs('tapeAir', [
   { id: 'room.air.speakerTurn', args: { k: 'int', value: 'num' }, label: 'FACES', noIcon: 'a value', tip: 'Which way the loudspeaker faces. It is loudest straight ahead', when: has('speakers'), whyNot: 'Choose a loudspeaker', gen: (c, r) => (has('speakers')(c, { k: 0 }) ? { k: 0, value: rnd(r, 360) } : null), value: { path: (_c, a) => ['tapeTable', 'air', 'speakers', a.k, 'turn'], fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' } },
   airValue('amp', 'AMPLIFIER', 'How much of what the microphones hear the loudspeakers play at once. Enough of it howls, at a note their distance sets'),
   airValue('hear', 'MICROPHONES', 'How loud the microphones are to you'),
-].map((/** @type {any} */ c) => c));
+].map((/** @type {any} */ c) => {
+  // (what each asks for first: the table, and then what it moves, turns or takes away)
+  const list = /^room\.air\.speaker./.test(c.id) ? 'speakers' : /^room\.air\.mic./.test(c.id) ? 'mics' : '', any = /\.(amp|hear)$/.test(c.id);
+  const needs = (/** @type {CommandCtx} */ x) => (!open(x) ? ['room.tape.use', {}] : any && !aired(x) || list === 'speakers' && !table(x.s).air?.speakers?.length ? ['room.air.speaker', {}] : list === 'mics' && !table(x.s).air?.mics?.length ? ['room.air.mic', {}] : null);
+  return { ...c, needs, whyNot: (/** @type {CommandCtx} */ x) => (open(x) ? c.whyNot : NONE) };
+}));
 })();

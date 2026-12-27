@@ -7,7 +7,7 @@ import { RELATIONS, KINDS, kindOf, join } from './map.mjs';
 import { holds, stands } from './holds.mjs';
 import { dice } from './machine.mjs';
 
-const FAMILIES = /^(tabletop|stand|tapeTable)\./, NOT = /^tabletop\.(print|printAll|read|pluck|finger|hit|use|off|scars|throw)$|^tapeTable\.(flick|record|dub|arm|chord|drone|remove|use|place|keep|always)$/;
+const FAMILIES = /^(room|stand)\./, NOT = /^room\.(print|printAll|read|pluck|finger|hit|use|off|scars|throw)$|^room\.tape\.(flick|record|dub|arm|chord|drone|remove|use|place|keep|always)$/;
 /** the commands of the room that say themselves what they would be given (`gen`) */
 const own = m => (m.own ||= m.C.all().filter(c => FAMILIES.test(c.id) && c.gen && !NOT.test(c.id)).map(c => c.id));
 const one = (r, l) => l[Math.floor(r() * l.length)], n = (r, lo, hi) => Math.round(lo + (hi - lo) * r());
