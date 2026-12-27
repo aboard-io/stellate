@@ -94,6 +94,16 @@ const { screen } = require('./screen.cjs'), { say } = require('./house.cjs'), lo
       leave(); await listen(4);
       return S().tracks[0].patterns.some(p => p.notes.length >= 40 && E.sceneOf(S(), 0).pats[0] === S().tracks[0].patterns.indexOf(p)) || 'the beat is not in the song';
     },
+    'ask for a lesson in one\'s own words': async () => { // (what was asked: any of the lessons that answer it)
+      const ASKED = { 'how do chords work': /^learn:(chords|theory)$/, 'write my own tune': /^learn:first$/, 'i want to learn': /^learn:first$/, 'learn drums': /^course:drums$/,
+        'teach me to make a beat': /^(course:drums|tut:drop)$/, 'what is a bass line': /^(course:bass|tut:acid)$/, 'learn to read music': /^learn:notation$/, 'how to end a song': /^learn:form$|^tut:return$/ };
+      const lost = [];
+      for (const [q, right] of Object.entries(ASKED)) {
+        s.type(q); s.looks++; const rows = B.found(q).flatMap(x => ['', ...x.items.slice(0, B.few)]), i = rows.findIndex(e => e && right.test(e.id));
+        s.rows += i < 0 ? 9 : i + 1; if (i < 0 || i > 8) lost.push(q); else s.button('row', () => {});
+      }
+      return !lost.length || `not in sight: ${lost.join(', ')}`;
+    },
   };
   const sums = []; let jobs = 0;
   for (const [name, does] of Object.entries(JOBS)) {

@@ -26,10 +26,15 @@ const DOES = {
   };
   const song = () => `The song: ${s.song().name}, ${Math.round(s.song().bpm)} beats a minute, ${s.song().sections.reduce((n, q) => n + q.bars, 0)} bars. ` + s.song().tracks.map((tr, t) => {
     const p = tr.patterns[g.patAt(g.U.k, t)];
-    return `${t === g.U.t ? '>' : ''}${tr.name} (${tr.mode === 3 ? 'kit' : tr.patch?.name || 'recording'}): ${p?.notes.length || 0} notes`;
-  }).join(', ') + `. ${s.playing ? 'It plays.' : 'It is still.'}`;
+    return `${t === g.U.t ? '>' : ''}${tr.name} (${tr.mode === 3 ? 'kit' : tr.patch?.name || 'recording'}): ${p?.notes.length || 0} notes${p?.mangles?.length ? ` and ${p.mangles.length} rules that write or change them` : ''}`;
+  }).join(', ') + `. Chords ${chords()}. ${s.playing ? 'It plays.' : 'It is still.'}`;
   const offers = () => C.help.next({ most: 4 }).filter(h => !h.ask?.length);
+  const chords = () => s.song().progs[0].chords.map(c => c.deg || c.root).join(' ');
   const screenful = () => {
+    if (g.entered.startsWith('library/')) { // (a shelf that is open: its things can be used by their number)
+      const shelf = B.shelves.find(x => x.id === g.entered.split('/')[1]); rows = [];
+      return `   the shelf ${shelf?.name || shelf?.id}: ` + (shelf?.families || []).map(f => `${f.name}: ${f.items.slice(0, 12).map(e => `${rows.push(e)}. ${e.name}`).join(', ')}`).join('\n   ');
+    }
     if (s.doc.querySelector('dialog') || g.entered && !g.entered.startsWith('library/') || s.doc.querySelector('.tcard')) return `   it says: ${s.words().slice(0, 700)}\n   can be pressed: ${shown()}${s.doc.querySelector('.tcard') ? '\n   ' + song() : ''}`;
     const l = offers();
     return `   ${song()}${l.length ? `\n   offers: ${l.map((h, i) => `${i + 1}. ${C.labelOf(h.command, h.args)}: ${h.why}`).join(' | ')}` : ''}`;

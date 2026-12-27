@@ -92,7 +92,7 @@ async function screen() {
   const shown = e => { for (let x = e; x; x = x.parentElement) if (x.hidden || x.tagName === 'DIALOG' && x.open === false) return false; return true; };
   const side = e => { const s = e.closest('section'), d = e.closest('dialog'); return !d?.dataset.side || !s || s.getAttribute('aria-label')?.includes(d.dataset.side); }; // (a phone shows one side of the start page)
   /** what is read, a space between one element and the next */
-  const text = e => (typeof e === 'string' ? e : e.hidden || e.getAttribute('aria-hidden') === 'true' ? '' : e.childNodes.map(text).join(' '));
+  const text = e => (typeof e !== 'object' ? String(e) : e.hidden || e.getAttribute('aria-hidden') === 'true' ? '' : e.childNodes.map(text).join(' '));
   const see = () => roots().flatMap(r => r.querySelectorAll('button, [role=button], [role=option], [role=menuitem], [role=gridcell], select, input, summary, a')).filter(e => !e.disabled && shown(e) && side(e))
     .map(el => ({ el, k: el.dataset.k || el.dataset.id || '', words: (el.getAttribute('aria-label') || text(el) || el.placeholder || '').replace(/\s+/g, ' ').trim() }));
   const settle = async (n = 6) => { a.H.wait(20); await coming; for (let i = 0; i < n; ++i) { a.H.wait(60); await new Promise(r => setImmediate(r)); } };
@@ -113,6 +113,6 @@ async function screen() {
   const anew = () => { g.leave(); localStorage.clear(); doc.querySelector('dialog')?.remove(); window.S88TutorialCard?.close?.(); a.fresh(); known.clear(); playing = false; bars = 0; ran.rooms.length = ran.refused.length = 0; };
   /** time goes by, and the song with it when it plays @param {number} ms */
   const pass = async ms => { for (let n = 0; n < ms; n += 100) { if (playing) bars += 100 * M.song.bpm / 240000; a.H.wait(100); for (const q of [...every.values()]) if ((q.left -= 100) <= 0) { q.left += Math.max(100, q.ms); q.f(); } if (n % 1000 === 0) await new Promise(r => setImmediate(r)); } };
-  return { ...a, pass, rewind() { bars = 0; }, anew, doc, main, see, tap, what, words, settle, ran, Said, /** the first visit: the page as somebody sees it who has never been here */ start() { const inPlugin = window.__JUCE__; window.__JUCE__ = null; window.S88Start.prepare(g).ready(); window.__JUCE__ = inPlugin; }, get room() { return room; }, get playing() { return playing; }, set playing(v) { playing = v; } };
+  return { ...a, pass, rewind() { bars = 0; }, get rows() { return a.rows; }, set rows(n) { a.rows = n; }, get looks() { return a.looks; }, set looks(n) { a.looks = n; }, anew, doc, main, see, tap, what, words, settle, ran, Said, /** the first visit: the page as somebody sees it who has never been here */ start() { const inPlugin = window.__JUCE__; window.__JUCE__ = null; window.S88Start.prepare(g).ready(); window.__JUCE__ = inPlugin; }, get room() { return room; }, get playing() { return playing; }, set playing(v) { playing = v; } };
 }
 module.exports = { screen };
