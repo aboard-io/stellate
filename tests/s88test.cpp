@@ -390,8 +390,8 @@ int main(int argc, char** argv) {
 
     // the parameters: a block of 15 for each of 16 tracks (11 and its EQ's 4), then the song's (and after them what came later: tracks 17 to 32, RETURN D-H, the VCAs): MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, LEN, MIX, 4 GROUPs x 5, the master EQ's 4
     {
-        bool ok = P_MASTER == 240 && numParams == 522 && paramIndex("master") == 240 && paramIndex("g1_level") == 249 && paramIndex("masterEqHigh") == 272 && paramIndex("t17_level") == 273 && paramIndex("returnD") == 513 && paramIndex("g1_vca") == 518 && paramIndex("t1_mute") == 522;
-        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); const int at = t * 15 + (t < 16 ? 0 : 33); ok = ok && paramIndex(p + "_level") == at && paramIndex(p + "_eqLow") == at + 11 && paramIndex(p + "_eqHigh") == at + 14; }
+        bool ok = P_MASTER == 240 && numParams == 538 && paramIndex("master") == 240 && paramIndex("b1_level") == 246 && paramIndex("b1_vca") == 248 && paramIndex("masterEqHigh") == 297 && paramIndex("t17_level") == 298 && paramIndex("t1_mute") == 538;
+        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); const int at = t * 15 + (t < 16 ? 0 : 58); ok = ok && paramIndex(p + "_level") == at && paramIndex(p + "_eqLow") == at + 11 && paramIndex(p + "_eqHigh") == at + 14; }
         Json j = parsed(song);
         char id[32], nm[32];
         for (int i = 0; i < numParams && ok; ++i) {

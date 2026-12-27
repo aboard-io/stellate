@@ -117,7 +117,7 @@ const Field SPECTRA_FIELDS[] = {
 // ---- VECTOR: four sources mixed by a joystick, and wave sequencing: a chain of waves in time
 const Model VECTOR_MODELS[] = { JOYSTICK, SEQUENCE, SHUFFLE };
 const Field VECTOR_FIELDS[] = {
-    { "table", "SET", "The wavetable set: its frames are the sources", 0 },
+    { "table", "SET", "The wave cube: its frames are the sources", 0 },
     { "pos", "X", "The joystick, left to right", 0x1 },
     { "posY", "Y", "The joystick, down to up", 0x1 },
     { "detune", "SPRD", "The four sources tuned apart", 0x1 },

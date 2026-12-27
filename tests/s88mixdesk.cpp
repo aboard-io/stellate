@@ -246,7 +246,7 @@ int main() {
         check(rms(soloG.t[1]) == 0 && rms(soloG.L) > 1e-3, "a bus soloed: its tracks play, the others are cut");
         const Out comp = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack(",\"out\":1") }, ",\"buses\":[{\"name\":\"BUS\",\"level\":100,\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[30,80,10,40],\"mix\":100}]}]"), 2);
         check(comp.st.mix.busDyn[0] > 1 && comp.st.mix.busPeak[0] > 0, "a bus's COMPRESSOR works on what its tracks sum to (" + std::to_string(comp.st.mix.busDyn[0]) + " dB)");
-        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"buses\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[100,0,0],\"sendPre\":[1,0,0]}]", HALL), 2);
+        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"buses\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[0,100,0],\"sendPre\":[0,1,0]},{\"name\":\"HALL\",\"level\":80,\"inserts\":[{\"type\":\"HALL\",\"p\":[60,20,40,90],\"mix\":100}]}]"), 2);
         check(rms(sendG.L) > 1e-3, "a bus's own pre-fader send feeds the HALL with its fader down");
     }
     // ---------------------------------------------------------------- pad strips
