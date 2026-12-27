@@ -80,26 +80,18 @@ const Sch = globalThis.S88Schema;
 
 // Backward compatibility: legacy PARAMS 0..272 & 16-track song
 assert.equal(M.MAX_TRACKS, 32);
-assert.equal(M.MAX_FX, 8);
+assert.equal(M.MAX_BUSES, 16);
 assert.equal(M.LEGACY_TRACKS, 16);
-assert.equal(M.LEGACY_FX, 3);
-assert.equal(M.NUM_LEGACY_PARAMS, 273);
-assert.equal(M.PARAMS[240].id, 'master');
-assert.equal(M.PARAMS[241].id, 'returnA');
-assert.equal(M.PARAMS[269].id, 'masterEqLow');
-assert.equal(M.PARAMS[272].id, 'masterEqHigh');
-assert.equal(M.PARAMS[273].id, 't17_level');
+assert.deepEqual(['t1_level', 'master', 'b1_level', 'b16_vca', 'masterEqHigh', 't17_level', 't32_sendC'].map(id => M.PARAMS.filter(q => q.id === id).length), [1, 1, 1, 1, 1, 1, 1], 'each host parameter once');
 
 const river = JSON.parse(readFileSync(new URL('../ui/songs/river.json', import.meta.url), 'utf8'));
 const migRiver = Sch.migrate(river);
 assert.deepEqual(Sch.validate(migRiver), [], 'existing 16-track/3-bus song validates cleanly');
 
-// Lifted ceiling song: 32 tracks, 8 send buses, pre/post sendPre, group VCA
+// Lifted ceiling song: 32 tracks, 16 buses, sends before and after the fader, a bus's VCA
 {
   const big = M.initSong(32);
-  big.fx = Array.from({ length: 8 }, () => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0, div: 0, feed: 0 }));
-  big.fxOrder = [0, 1, 2, 3, 4, 5, 6, 7];
-  big.groups = [{ name: 'DRUMS', level: 85, vca: 125, pan: 0, out: 0, sends: [0, 0, 0, 10, 0, 0, 0, 0], sendPre: [0, 1, 0, 1, 0, 0, 0, 0], mute: 0, solo: 0, inserts: [] }];
+  big.buses = Array.from({ length: 16 }, (_, k) => M.newBus(k, { inserts: k ? [M.insert({ type: 'ECHO' })] : [], ...(k ? {} : { vca: 125, sends: [0, 0, 0, 10], sendPre: [0, 1, 0, 1] }) }));
   big.tracks[0].vca = 1;
   big.tracks[0].sends = [10, 20, 30, 40, 50, 60, 70, 80];
   big.tracks[0].sendPre = [1, 0, 1, 0, 1, 0, 1, 0];
@@ -107,7 +99,7 @@ assert.deepEqual(Sch.validate(migRiver), [], 'existing 16-track/3-bus song valid
     { id: 'mk1', name: 'INTRO', timeBase: 'SECONDS', at: 0, color: '' },
     { id: 'mk2', name: 'DROP', timeBase: 'BEATS', at: 16, color: '#cf3a1c' },
   ];
-  assert.deepEqual(Sch.validate(big), [], '32-track/8-bus/VCA song validates cleanly');
+  assert.deepEqual(Sch.validate(big), [], '32-track/16-bus/VCA song validates cleanly');
 
   big.markers.push({ id: 'mk1', name: 'DUP', timeBase: 'SECONDS', at: 2, color: '' });
   assert(Sch.validate(big).some(e => e.includes('twice')), 'duplicate marker ID rejected');
@@ -205,17 +197,15 @@ Doc.undo();
 assert.equal(M.song.markers.length, 1, 'undo restores marker');
 
 console.log('freeform commands & undo/redo: ok (all 15 commands)');
-// a song of 20 tracks opens as it was saved: none folded away; a pad dropped in a scene on track 18 stays dropped; a fifth
-// effect is in the order, and a send to it can be taken back
+// a song of 20 tracks opens as it was saved: none folded away; a pad dropped in a scene on track 18 stays dropped; a send to
+// a fifth bus can be taken back, and follows it
 while (M.song.tracks.length < 20) run('track.add', { mode: 0 });
 assert.equal(window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks.length, 20, 'twenty tracks open as twenty');
-run('fx.add', {}); run('fx.add', {});
-assert.equal(M.fxOrderOf(M.song).join(), '0,1,2,3,4');
-assert(M.song.tracks.every(t => t.sends.length === 5), 'every track has a send to each');
-run('track.send', { t: 18, k: 4, value: 40 }); assert.equal(M.song.tracks[18].sends[4], 40);
-Doc.undo(); assert.equal(M.song.tracks[18].sends[4], 0);
-run('fx.order', { from: 4, to: 0 }); assert.equal(M.fxOrderOf(M.song)[0], 4);
-run('group.add', {}); run('track.vca', { t: 18, value: 1 }); run('group.vca', { g: 0, value: 50 });
-run('group.remove', { g: 0 }); assert.equal(M.song.tracks[18].vca, 0, 'a removed group is followed by none');
-console.log('more than 16 tracks and 3 effects: ok');
+const had = M.song.buses.length, last = had + 4; for (let i = 0; i < 5; ++i) run('bus.add', { type: 'ECHO' });
+run('track.send', { t: 18, k: last, value: 40 }); assert.equal(M.song.tracks[18].sends[last], 40);
+Doc.undo(); assert(!M.song.tracks[18].sends[last]);
+run('track.send', { t: 18, k: last, value: 40 }); run('bus.move', { from: last, to: 0 }); assert.equal(M.song.tracks[18].sends[0], 40, 'a send follows its bus');
+run('track.vca', { t: 18, value: 1 }); run('bus.vca', { g: 0, value: 50 });
+run('bus.remove', { g: 0 }); assert.equal(M.song.tracks[18].vca, 0, 'a removed bus is followed by none'); assert(!M.song.tracks[18].sends.some(Boolean), 'and sent to by none');
+console.log('more than 16 tracks and 5 buses: ok');
 process.exit(0);

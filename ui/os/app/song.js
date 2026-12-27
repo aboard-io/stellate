@@ -31,10 +31,10 @@ A.redo = () => {
 // ======================================================================= inits: every part has one
 A.INIT = {
   song: () => {
-    const s = { limits: {}, name: 'UNTITLED', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85, v: 4, sections: [{ scene: 's1', bars: 8 }],
+    const s = { limits: {}, name: 'UNTITLED', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85, v: 5, sections: [{ scene: 's1', bars: 8 }],
       tracks: Array.from({ length: 8 }, (_, i) => M.newTrack(i, i === 0 ? { name: 'DRUMS', mode: 3, kit: A.INIT.kit() } : { name: ['DRUMS', 'BASS', 'KEYS', 'PAD', 'PERC', 'LEAD', 'VOICE', 'TEXTURE'][i], mode: i === 1 || i === 5 ? 1 : 0, patch: A.INIT.patch() })),
       scenes: [{ id: 's1', name: 'LOOP', color: 't0', pats: Array(8).fill(0) }], prog: { text: 'i VI III VII', bars: 2 }, perform: { smooth: 'STEP' }, tables: [],
-      fx: [{ type: 'ECHO', p: [50, 40, 50, 20], ret: 60, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 50, sync: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 70, sync: 0 }] }; // (the chain A B C, the reverb last: 3.1)
+      buses: [] };
     s.tracks[4].mode = 3; s.tracks[4].name = 'PERC'; s.tracks[4].kit = A.INIT.kit(); s.tracks[4].patch = A.INIT.patch(); s.tracks[4].follow = 'OFF'; // (a drum track follows nothing)
     return s;
   },
@@ -43,12 +43,8 @@ A.INIT = {
   patch: () => M.patch(D.initPatch()), // (whole, as a song read from a file has it: a plain wave is a table)
   kit: () => Array.from({ length: 8 }, (_, k) => Object.assign(A.INIT.patch(), { name: 'PAD ' + (k + 1), note: 36 + k })),
   op: () => D.initOp(),
-  fx: () => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0 }),
   insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 }),
 };
-// A send slot set (its type, a preset, INIT): the slot alone. The chain's order stays as it is (docs/STELLATE88.md 3.1).
-// The slot keeps its FEED.
-A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type {FxSlot[]} */ (s.fx)[k]) ? [O.set(['fx', k], slot)] : [];
 // ======================================================================= inserts: as many a track as anybody likes (or the one)
 // track.inserts (as many as anybody likes, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)

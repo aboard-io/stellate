@@ -64,10 +64,10 @@ const TABLES = [
 ];
 
 const table = (/** @type {any} */ s) => s && s.tapeTable;
-/** what a table sends to a hall goes to the song's own, whichever of the three effects that is @param {number[]} sends */
+/** what a table sends to a hall goes to the song's own: the first bus with a reverb, or an echo where there is none (half as much) @param {number[]} sends */
 const toHall = sends => {
-  const fx = M.song?.fx || [], hall = fx.findIndex((/** @type {any} */ f) => /HALL|PLATE|ROOM|SHIMMER|SPRING|SPACE|REVERB/.test(f?.type || '')), out = [0, 0, 0];
-  out[hall < 0 ? 0 : hall] = hall < 0 ? Math.round(sends[0] / 2) : sends[0]; return out;
+  const hall = A.busHolding(M.song, 'space'), at = hall < 0 ? A.busHolding(M.song, 'echo') : hall, out = (M.song?.buses || []).map(() => 0);
+  if (at >= 0) out[at] = hall < 0 ? Math.round(sends[0] / 2) : sends[0]; return out;
 };
 /** how much tape a bar takes, in centimetres: the recording's own, when there is one @param {any} t @param {number} [bpm] */
 const pace = (t, bpm = M.song?.bpm || 120) => (t.tape && t.tape.steps > 0 && t.tape.cm > 0 ? t.tape.cm * 16 / t.tape.steps : t.speed * 240 / bpm);
@@ -90,7 +90,7 @@ const layout = (t, cm) => {
 const build = (t, was) => {
   // (some 16 seconds of tape or more, whatever the tempo: the bars are for a slow song, and doubled for a faster one)
   const slow = Math.pow(2, clamp(Math.round(Math.log2((M.song?.bpm || 60) / 60)), 0, 3)), keeps = was && was.tape, { secs, ...set } = t.set;
-  const out = { on: 1, run: 1, always: 1, hold: 0, back: 0, lock: 'BARS', secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0, 0, 0]),
+  const out = { on: 1, run: 1, always: 1, hold: 0, back: 0, lock: 'BARS', secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0]),
     ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id, grid: was ? was.grid ?? 4 : 4 };
   const want = keeps ? lengthOf(was) : out.lock === 'FREE' ? out.secs * out.speed : out.bars * out.speed * 240 / (M.song?.bpm || 120), strung = layout(t, want), { things, way, start } = strung, cm = Path.solve(strung).length;
   const heads = t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan, set: { ...HeadsAre.GOOD, ...(h.is && HeadsAre.PRESETS[h.kind][h.is]) } }));
@@ -273,8 +273,8 @@ C.defs('tapeTable', [
   { id: 'tapeTable.from', args: { value: 'int' }, label: 'RECORDS', noIcon: 'a list', tip: 'What the tape records: the whole song, one track, or nothing', writes: ['tapeTable'], when: open, whyNot: NONE,
     opts: c => [{ label: 'THE SONG', value: -1 }, ...c.s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => ({ label: t.name || 'TRACK ' + (i + 1), value: i })), { label: 'NOTHING', value: -2 }], get: c => table(c.s)?.from ?? -1,
     gen: (c, r) => ({ value: rnd(r, c.s.tracks.length + 2) - 2 }), run: (c, a) => [O.set(['tapeTable', 'from'], clamp(a.value | 0, -2, c.s.tracks.length - 1))] },
-  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => 'TO ' + (c.s.fx[a.slot]?.type || 'EFFECT'), noIcon: 'a value', tip: 'How much of the tape goes to one of the song\u2019s three effects', when: (c, a) => open(c) && a.slot >= 0 && a.slot < 3, whyNot: NONE,
-    gen: (_c, r) => ({ slot: rnd(r, 3), value: rnd(r, 100) }), value: { path: (_c, a) => ['tapeTable', 'sends', a.slot], fmt: pct } },
+  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => 'TO ' + A.busName(c.s, a.slot), noIcon: 'a value', tip: 'How much of the tape goes to a bus of the song', when: (c, a) => open(c) && !!(c.s.buses || [])[a.slot], whyNot: c => (open(c) ? 'No such bus' : NONE),
+    gen: (c, r) => (c.s.buses || []).length ? { slot: rnd(r, (c.s.buses || []).length), value: rnd(r, 100) } : null, value: { path: (_c, a) => ['tapeTable', 'sends', a.slot], fmt: pct } },
 
   // ---- the heads
   { id: 'tapeTable.headKind', args: { k: 'int', value: 'str' }, label: 'HEAD', noIcon: 'a choice', tip: 'PLAY hears the tape. RECORD writes on it, ERASE wipes it. LOSS plays only what was lost since the play head before it', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',

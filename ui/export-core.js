@@ -216,7 +216,7 @@ async function openEngine(factory, roms, rate) {
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2, H = m.HEAPF32; return [H.subarray(l, l + n), H.subarray(r, r + n)]; },
     /** the block's stems: on once, then stem(k) -> [left, right] */
-    openStems: () => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), groups: m._s88_stem_layout(1), sends: m._s88_stem_layout(2) }; },
+    openStems: () => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), buses: m._s88_stem_layout(1) }; },
     stem: (/** @type {number} */ k, /** @type {number} */ n) => { const p = (stems >> 2) + k * 2 * BLOCK, H = m.HEAPF32; return [H.subarray(p, p + n), H.subarray(p + BLOCK, p + BLOCK + n)]; },
     midi: () => { const n = m._s88_midi_out(), out = /** @type {{frame:number, port:number, b:number[]}[]} */ ([]); if (n > 0) { const p = m._s88_midi_out_data() >> 2; for (let i = 0; i < n; ++i) { const [f, h, x] = m.HEAP32.subarray(p + i * 3, p + i * 3 + 3); out.push({ frame: f, port: h >> 8, b: [x >> 16 & 255, x >> 8 & 255, x & 255].slice(0, h & 255) }); } } return out; },
   };
@@ -227,7 +227,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   printTrack?:number, outputs?:{parts?:number[],group?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -270,8 +270,8 @@ async function render(eng, job, io = {}) {
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
   const single = job.printTrack;
   const outputs = single == null ? null : eng.openStems();
-  const slots = job.outputs?.parts ?? [job.outputs?.group != null ?
-    outputs.tracks + job.outputs.group : single];
+  const slots = job.outputs?.parts ?? [job.outputs?.bus != null ?
+    outputs.tracks + job.outputs.bus : single];
   // A studio may divide its voices among several tracks.
   const combined = [new Float32Array(BLOCK),new Float32Array(BLOCK)];
   const print = (/** @type {number} */ n) => {
@@ -288,14 +288,13 @@ async function render(eng, job, io = {}) {
   const bextFor = desc => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
   const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
   const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.format, dither, 1, bextFor(name)) : null;
-  // the stems: a track or a GROUP that goes to the mix by itself, each send, and what is left of the mix (the loops, a
-  // coloured desk's bend, the click): these add up to it. What goes through a GROUP is there too, apart: it is in the GROUP's
+  // the stems: a track or a bus that goes to the mix by itself, and what is left of the mix (the loops, a coloured desk's
+  // bend, the click): these add up to it. What goes through a bus is there too, apart: it is in the bus's
   const labels = /** @type {{k:number, name:string, sum:boolean}[]} */ ([]);
   if (lay) {
-    const tr = song.tracks || [], gr = song.groups || [], fx = song.fx || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
-    for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
-    for (let g = 0; g < Math.min(gr.length, lay.groups); ++g) { const o = gr[g].out | 0, sub = o > g + 1 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + 'Group ' + (g + 1) + ' ' + cased(gr[g].name, '') .replace(/^Untitled$/, '') + '.wav' }); }
-    for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABCDEFGH'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
+    const tr = song.tracks || [], gr = song.buses || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
+    for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In buses/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
+    for (let g = 0; g < Math.min(gr.length, lay.buses); ++g) { const o = gr[g].out | 0, sub = o > 0 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In buses/' : 'Stems/') + 'Bus ' + (g + 1) + ' ' + cased(gr[g].name, '').replace(/^(Untitled|Bus \d+)$/, '') + '.wav' }); }
     for (const l of labels) { l.name = l.name.replace(/ +\.wav$/, '.wav'); w.set(l, new Writer(l.name, rate, job.format, dither, 10 + l.k, bextFor(name + ' - ' + l.name.replace(/^.*\//, '').replace(/\.wav$/, '')))); }
   }
   const pre = lay ? new Writer('Stems/Mix before the master.wav', rate, job.format, dither, 5, bextFor(name + ' - Pre-master')) : null, rest = lay ? new Writer('Stems/Rest of the mix.wav', rate, job.format, dither, 6, bextFor(name + ' - Rest of mix')) : null;
@@ -320,7 +319,7 @@ async function render(eng, job, io = {}) {
     { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - (single == null ? late : pdc))); // (frame i of this block is frame done - late + i of the file)
       while (a < e) { const m = Math.min(e - a, SIZE - mixN); mixB[0].set(o[0].subarray(a, a + m), mixN); mixB[1].set(o[1].subarray(a, a + m), mixN); mixN += m; a += m; if (mixN === SIZE) flushMix(); } }
     if (lay) {
-      let a = Math.min(stemSkip, n); stemSkip -= a; const e = Math.min(n, endStem - (done - pdc)), src = labels.map(l => eng.stem(l.k, n)), all = eng.stem(lay.tracks + lay.groups + lay.sends, n);
+      let a = Math.min(stemSkip, n); stemSkip -= a; const e = Math.min(n, endStem - (done - pdc)), src = labels.map(l => eng.stem(l.k, n)), all = eng.stem(lay.tracks + lay.buses, n);
       while (a < e) {
         const m = Math.min(e - a, SIZE - stemN);
         for (let c = 0; c < 2; ++c) {

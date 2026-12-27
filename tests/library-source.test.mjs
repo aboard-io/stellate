@@ -521,14 +521,15 @@ for (const kind of ['inserts', 'fx']) {
   const e = entries.find(e => e.item?.kind === kind);
   const sample = structuredClone(await browse.sample(e));
   const shared = kind === 'fx';
-  const unit = shared ? sample.fx[2] : sample.tracks[0].inserts[0];
-  unit[shared ? 'ret' : 'mix'] = 37;
+  const unit = shared ? sample.buses[0].inserts[0] : sample.tracks[0].inserts[0];
+  if (shared) sample.buses[0].level = 37; else unit.mix = 37;
   assert(preview.put(e, sample, destination, false));
   const track = H.M.song.tracks[destination];
   if (shared) {
-    const k = original.fx.findIndex(x => x.type === 'OFF' || x.type === unit.type);
-    assert.deepEqual(H.M.song.fx[Math.max(0, k)], unit);
-    assert(track.sends[Math.max(0, k)] > 0);
+    const k = H.M.song.buses.length - 1;
+    assert.equal(k, original.buses.length, 'a bus of its own');
+    assert.deepEqual([H.M.song.buses[k].inserts[0], H.M.song.buses[k].level], [unit, 37]);
+    assert(track.sends[k] > 0);
   } else assert.deepEqual(track.inserts.at(-1), unit);
   undoOne();
 }

@@ -21,13 +21,13 @@ const PLACES = {
   'tracks.#.patch.menv': 'Track > Sound > Filter > Envelope', 'tracks.#.patch.lfo': 'Track > Sound > LFO', 'tracks.#.patch.mod': 'Track > Sound > Route', 'tracks.#.patch.drv': 'Track > Sound > Driver',
   'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.inserts.#': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
   'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Pattern', 'tracks.#.comps': 'Track > Clip > Takes', 'tracks.#.mic': 'Track > Mic',
-  mix: 'Mix', 'mix.eq': 'Mix > Tone', fx: 'Mix > Effect', groups: 'Mix > Bus', 'groups.#.inserts': 'Mix > Bus > Effect', 'groups.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
+  mix: 'Mix', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Arrange > Perform', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Tape > Table', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
   tables: 'Library > Table', cubes: 'Library > Cube', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
-const AWAY = { master: 'Mix', lossDry: 'Loss', fxOrder: 'Mix > Effect', fxPin: 'Mix > Effect', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
+const AWAY = { master: 'Mix', lossDry: 'Loss', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
 /** parts of a song that are no place of their own, and why @type {Record<string, string>} */
 const LEFT = {
   loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', 'video.v': 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen',
@@ -50,7 +50,7 @@ const HOMES = {
   'Track > Tone': 'eq', 'Track > Place in the room': 'place',
   'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Song > Piece': 'score', 'Track > Pattern > Tools': 'roll',
   'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
-  Mix: 'mix', 'Mix > Whole song': 'reference', 'Mix > Effect': 'fx', 'Mix > Bus': 'group', 'Mix > Console': 'console',
+  Mix: 'mix', 'Mix > Whole song': 'reference', 'Mix > Bus': 'bus', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Perform': 'perform', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir',
@@ -83,8 +83,8 @@ const FIRST = {
   'Track > Sound > LFO': 'patch.lfo.#.rate patch.lfo.#.depth patch.lfo.#.shape patch.lfo.#.div', 'Track > Sound > Route': 'patch.mod.#.amt patch.mod.#.src patch.mod.#.dst patch.mod.#.via',
   'Track > Effect': 'tracks.#.inserts.#.type tracks.#.inserts.#.on tracks.#.inserts.#.mix tracks.#.inserts.#.p.0 tracks.#.inserts.#.p.1 tracks.#.inserts.#.p.2 tracks.#.inserts.#.p.3',
   'Track > Pattern': 'drum.hit tracks.#.patterns.#.len',
-  Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling fx.#.ret mix.limiter', 'Mix > Effect': 'fx.#.type fx.#.ret fx.#.p.0 fx.#.p.1 fx.#.p.2 fx.#.p.3',
-  'Mix > Bus': 'groups.#.level groups.#.pan groups.#.sends.0 groups.#.sends.1 groups.#.sends.2 groups.#.mute groups.#.solo',
+  Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling mix.limiter',
+  'Mix > Bus': 'buses.#.level buses.#.pan buses.#.out buses.#.mute buses.#.solo',
   Song: 'bpm swing key scale swell edit.undo edit.redo', 'Arrange > Scene': 'scene.launch scenes.#.name', 'Arrange > Section': 'sections.#.bars sections.#.repeat sections.#.scene',
   Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', 'Picture > Channel': 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y video.channels.#.gen video.channels.#.blend video.channels.#.mute', Picture: 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y',
 };
@@ -310,7 +310,7 @@ function songPath(key, at) {
 function says(/** @type {Leaf} */ l, /** @type {Any[]} */ path) {
   const key = /** @type {string} */ (l.song), up1 = (/** @type {number} */ n) => /** @type {Any} */ (O.get(M.song, path.slice(0, -n)));
   if (/\.patch\.ops\.#\.[^.]+$/.test(key)) { const op = up1(1), s = op && T.layer(op).says[String(l.field)]; return op && (s || ['partials', 'fm', 'seng', 'slices'].includes(String(l.field)) ? s || {} : null); }
-  if (/\.p\.\d+$/.test(key)) { const x = up1(2), i = +path[path.length - 1]; if (!x || x.type === 'OFF') return null; if (/^fx\./.test(key)) { const n = (D.FX_PARAMS[x.type] || [])[i]; return n ? { label: T.nice(n) } : null; } const p = (D.insertParams(x, M.song) || [])[i]; return p ? { label: T.nice(p.label), list: p.list, min: p.min, max: p.max, def: p.def } : null; }
+  if (/\.p\.\d+$/.test(key)) { const x = up1(2), i = +path[path.length - 1]; if (!x || x.type === 'OFF') return null; const p = (D.insertParams(x, M.song) || [])[i]; return p ? { label: T.nice(p.label), list: p.list, min: p.min, max: p.max, def: p.def } : null; }
   return {};
 }
 const absent = (/** @type {Any[]} */ path) => { const h = O.get(M.song, path.slice(0, -1)); return h === undefined || h === null; };
@@ -372,7 +372,7 @@ function standing(l, at) {
   o.text = brief(o.text, 10); return o;
 }
 // what an argument counts, as the list it is one of
-const COUNTS = /** @type {Record<string, string>} */ ({ tracks: 'tracks', pads: 'pads', patterns: 'patterns', sections: 'sections', scenes: 'scenes', groups: 'groups', inserts: 'inserts', lfos: 'lfo', mods: 'mod', zones: 'zones', progs: 'progs', clips: 'clips', lanes: 'lanes', subs: 'subs', chords: 'chords', cues: 'cues', paths: 'paths', notes: 'notes', operators: 'ops', loops: 'loops', 'tape loops': 'loss', channels: 'channels' });
+const COUNTS = /** @type {Record<string, string>} */ ({ tracks: 'tracks', pads: 'pads', patterns: 'patterns', sections: 'sections', scenes: 'scenes', buses: 'buses', inserts: 'inserts', lfos: 'lfo', mods: 'mod', zones: 'zones', progs: 'progs', clips: 'clips', lanes: 'lanes', subs: 'subs', chords: 'chords', cues: 'cues', paths: 'paths', notes: 'notes', operators: 'ops', loops: 'loops', 'tape loops': 'loss', channels: 'channels' });
 /** what a command is told by where it is (args), and what it must still be told (wants). Gives all it takes
  * @param {Leaf} l @param {Any} at @param {CommandArgs} args @param {Any[]} wants @returns {Any[]} */
 function told(l, at, args, wants) {

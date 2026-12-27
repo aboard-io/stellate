@@ -258,7 +258,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
             if (p2 == "vecOrbit") return make(MIX_TRK_VEC_ORBIT, t);
         } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
             const int s = path[size_t(3)].integer(-1);
-            if (s >= 0 && s < numFx) return make(MIX_TRK_SEND, t, s);
+            if (s >= 0 && s < numBuses) return make(MIX_TRK_SEND, t, s);
         } else if (n == 4 && p2 == "eq" && path[size_t(3)].isString()) {
             const int ei = eqFieldIndex(path[size_t(3)].str(""));
             if (ei >= 0) return make(MIX_TRK_EQ, t, ei);
@@ -275,29 +275,30 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         }
         return false;
     }
-    if (p0 == "groups" && n >= 3 && path[size_t(1)].isNumber()) {
+    if (p0 == "buses" && n >= 3 && path[size_t(1)].isNumber()) {
         const int g = path[size_t(1)].integer(-1);
-        if (g < 0 || g >= numGroups) return false;
+        if (g < 0 || g >= numBuses) return false;
         const std::string p2 = path[size_t(2)].str("");
         if (n == 3) {
-            if (p2 == "level") return make(MIX_GRP_LEVEL, g);
-            if (p2 == "pan") return make(MIX_GRP_PAN, g);
-            if (p2 == "fbLoop") return make(MIX_GRP_FBLOOP, g);
-            if (p2 == "mute") return make(MIX_GRP_MUTE, g);
-            if (p2 == "solo") return make(MIX_GRP_SOLO, g);
+            if (p2 == "level") return make(MIX_BUS_LEVEL, g);
+            if (p2 == "pan") return make(MIX_BUS_PAN, g);
+            if (p2 == "vca") return make(MIX_BUS_VCA, g);
+            if (p2 == "fbLoop") return make(MIX_BUS_FBLOOP, g);
+            if (p2 == "mute") return make(MIX_BUS_MUTE, g);
+            if (p2 == "solo") return make(MIX_BUS_SOLO, g);
         } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
             const int s = path[size_t(3)].integer(-1);
-            if (s >= 0 && s < numFx) return make(MIX_GRP_SEND, g, s);
+            if (s >= 0 && s < numBuses) return make(MIX_BUS_SEND, g, s);
         } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
             const int k = path[size_t(3)].integer(-1);
             const std::string p4 = path[size_t(4)].str("");
             if (k >= 0) {
-                if (p4 == "mix") return make(MIX_GRP_INS_MIX, g, k);
-                if (p4 == "on") return make(MIX_GRP_INS_ON, g, k);
+                if (p4 == "mix") return make(MIX_BUS_INS_MIX, g, k);
+                if (p4 == "on") return make(MIX_BUS_INS_ON, g, k);
             }
         } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
             const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
-            if (k >= 0 && pi >= 0 && pi < insertCapacity) return make(MIX_GRP_INS_P, g, k, pi);
+            if (k >= 0 && pi >= 0 && pi < insertCapacity) return make(MIX_BUS_INS_P, g, k, pi);
         }
         return false;
     }
@@ -307,19 +308,6 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         if (k >= 0 && n == 4 && p3 == "mix") return make(MIX_MST_INS_MIX, 0, k);
         if (k >= 0 && n == 4 && p3 == "on") return make(MIX_MST_INS_ON, 0, k);
         if (k >= 0 && p3 == "p" && pi >= 0 && pi < insertCapacity) return make(MIX_MST_INS_P, 0, k, pi);
-        return false;
-    }
-    if (p0 == "fx" && n >= 3 && path[size_t(1)].isNumber()) {
-        const int k = path[size_t(1)].integer(-1);
-        if (k < 0 || k >= numFx) return false;
-        const std::string p2 = path[size_t(2)].str("");
-        if (n == 3) {
-            if (p2 == "ret") return make(MIX_FX_RET, k);
-            if (p2 == "feed") return make(MIX_FX_FEED, k);
-        } else if (n == 4 && p2 == "p" && path[size_t(3)].isNumber()) {
-            const int pi = path[size_t(3)].integer(-1);
-            if (pi >= 0 && pi < 4) return make(MIX_FX_P, k, pi);
-        }
         return false;
     }
     return false;
@@ -376,7 +364,11 @@ bool Studio::setValues(const Json& edits) {
     }
     if (mixOnly && last != nullptr && !mixCmds.empty()) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
+        // a send opened or closed: the buses may be mixed in another order, and what waits for what is late is made (Parts.cpp)
+        const auto open = [&](const Command& mc) { return mc.a == MIX_TRK_SEND ? (mc.b < last->nTracks ? last->tracks[size_t(mc.b)].sends[mc.c] : 0.f) : last->buses[size_t(mc.b)].sends[mc.c]; };
+        bool routes = false;
         for (const Command& mc : mixCmds) {
+            if ((mc.a == MIX_TRK_SEND || mc.a == MIX_BUS_SEND) && (open(mc) > 0) != (mc.x > 0)) routes = routes || mc.a == MIX_BUS_SEND || eng->pdcSong(*last);
             applyMixField(*last, mc.a, mc.b, mc.c, mc.d, mc.x);
             eng->turned(*last, mc);
             eng->command(mc);
@@ -386,12 +378,20 @@ bool Studio::setValues(const Json& edits) {
                 else if (mc.a == MIX_TRK_LEVEL) pi = trackParam(mc.b, TP_LEVEL);
                 else if (mc.a == MIX_TRK_PAN) pi = trackParam(mc.b, TP_PAN);
                 else if (mc.a == MIX_TRK_SEND) pi = mc.c < 3 ? trackParam(mc.b, TP_SENDA + mc.c) : -1;
-                else if (mc.a == MIX_FX_RET) pi = mc.b < legacyFx ? P_RETURN + mc.b : P_EXTRA_RETURN + (mc.b - legacyFx);
-                else if (mc.a == MIX_GRP_LEVEL) pi = P_GROUP + mc.b * GP_COUNT + GP_LEVEL;
-                else if (mc.a == MIX_GRP_PAN) pi = P_GROUP + mc.b * GP_COUNT + GP_PAN;
-                else if (mc.a == MIX_GRP_SEND) pi = mc.c < 3 ? P_GROUP + mc.b * GP_COUNT + GP_SENDA + mc.c : -1;
+                else if (mc.a == MIX_BUS_LEVEL) pi = P_BUS + mc.b * BP_COUNT + BP_LEVEL;
+                else if (mc.a == MIX_BUS_PAN) pi = P_BUS + mc.b * BP_COUNT + BP_PAN;
+                else if (mc.a == MIX_BUS_VCA) pi = P_BUS + mc.b * BP_COUNT + BP_VCA;
                 if (pi >= 0) onParamFromSong(pi, paramFromSong(*last, pi));
             }
+        }
+        if (routes) {
+            last->orderBuses();
+            auto snap = std::make_unique<Snapshot>();
+            snap->song = *last;
+            snap->bank = bnk;
+            lookUp(*snap);
+            resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
+            handOver(std::move(snap));
         }
         return true;
     }
@@ -466,7 +466,7 @@ static bool heard(const Json& path) {
 // changed where it is and read from there, so the song is neither written as text nor read back from it, which was half
 // the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
 bool Studio::editSong(const Json& edits) {
-    if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < 4) return false;
+    if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < songFormat) return false;
     // the last step's parent, or null: walked again for each change, as one may have moved or replaced what the next is in
     auto parent = [this](const Json& path) -> Json* {
         Json* j = &doc;
@@ -480,7 +480,7 @@ bool Studio::editSong(const Json& edits) {
     };
     auto item = [](const Json& in, const Json& key) { return key.isNumber() && in.isArray() && key.num(-1) >= 0 && size_t(key.num(-1)) < in.size(); };
     std::vector<int> tracks;
-    bool any = false, fx = false, progs = false, whole = false; // (what is read again)
+    bool any = false, buses = false, progs = false, whole = false; // (what is read again)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0) return false;
@@ -494,7 +494,7 @@ bool Studio::editSong(const Json& edits) {
         any = true;
         const int t = p0 == "tracks" ? path[size_t(1)].integer(-1) : -1;
         if (t >= 0) { if (std::find(tracks.begin(), tracks.end(), t) == tracks.end()) tracks.push_back(t); }
-        else if (p0 == "fx" || p0 == "fxOrder" || p0 == "fxPin") fx = true;
+        else if (p0 == "buses") buses = true;
         else if (p0 == "progs") progs = true;
         else whole = true;
     }
@@ -516,7 +516,7 @@ bool Studio::editSong(const Json& edits) {
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
     // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
     std::unique_ptr<Song> part; // (a big thing for a small stack)
-    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, fx, progs))) {
+    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, buses, progs))) {
         Song& s = *part;
         *last = s;
         auto snap = std::make_unique<Snapshot>();
@@ -1586,9 +1586,9 @@ bool Studio::startCube(int t, const std::string& name) {
     Json one = tr;
     one.set("level", 100); one.set("pan", 0); one.set("mute", 0); one.set("solo", 0);
     Json s = Json::object();
-    s.set("v", doc["v"].integer(3)); s.set("bpm", doc["bpm"].num(120));
+    s.set("v", doc["v"].integer(songFormat)); s.set("bpm", doc["bpm"].num(120));
     Json ts = Json::array(); ts.push(one); s.set("tracks", ts);
-    Json fx = Json::array(); for (int k = 0; k < 3; ++k) { Json f = Json::object(); f.set("type", "OFF"); fx.push(f); } s.set("fx", fx);
+    s.set("buses", Json::array());
     Json mach = Json::object(); mach.set("dac", "CLEAN"); s.set("machine", mach);
     s.set("master", 80);
     Json mix = Json::object(); mix.set("glue", 0); mix.set("tape", 0); mix.set("limiter", 0); mix.set("monoBass", 0); s.set("mix", mix);
@@ -2283,13 +2283,14 @@ void Studio::statusInto(std::string& o, bool withTape) const {
         o += "],\"bus\":"; num(std::round(m.busGr * 100) / 100);
         o += ",\"tape\":"; num(std::round(m.tapeDb * 10) / 10);
         o += ",\"latency\":"; num(eng->latencySamples());
-        // ---- PDC (section 69): on, the delay it adds now, each track's and GROUP's latency (samples), the rate
+        // ---- PDC (section 69): on, the delay it adds now, each track's and bus's latency (samples), the rate
         o += ",\"pdc\":{\"on\":"; o += s.pdcOn ? "true" : "false";
         o += ",\"total\":"; num(s.pdcTotal);
         o += ",\"tracks\":[";
         for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.pdcTrack[t]); }
-        o += "],\"groups\":[";
-        for (int g = 0; g < numGroups; ++g) { if (g) o += ','; num(s.pdcGroup[g]); }
+        const int nb = last != nullptr ? last->nBuses : 0;
+        o += "],\"buses\":[";
+        for (int g = 0; g < nb; ++g) { if (g) o += ','; num(s.pdcBus[g]); }
         o += "],\"rate\":"; num(eng->sampleRate());
         o += '}';
         // ---- the MXA-88 desk (section 35): the phase meter, each strip's dynamics, the groups', the pad strips' meters
@@ -2319,8 +2320,8 @@ void Studio::statusInto(std::string& o, bool withTape) const {
             o += ','; num(std::round(level.input * 10000) / 10000);
             o += ','; num(std::round(level.output * 10000) / 10000); o += ']';
         }
-        o += "],\"groups\":[";
-        for (int g = 0; g < numGroups; ++g) { if (g) o += ','; o += "{\"peak\":"; num(std::round(m.groupPeak[g] * 1000) / 1000); o += ",\"dyn\":"; num(std::round(m.groupGr[g] * 10) / 10); o += '}'; }
+        o += "],\"buses\":[";
+        for (int g = 0; g < nb; ++g) { if (g) o += ','; o += "{\"peak\":"; num(std::round(m.busPeak[g] * 1000) / 1000); o += ",\"dyn\":"; num(std::round(m.busDyn[g] * 10) / 10); o += '}'; }
         o += "],\"pads\":[";
         for (int t = 0; t < nt; ++t) {
             if (t) o += ',';
@@ -2355,7 +2356,7 @@ void Studio::statusInto(std::string& o, bool withTape) const {
     o += ",\"voice\":"; num(std::round(s.speechVoice * 100) / 100);
     o += "},\"resample\":"; num(s.resample);
     o += ",\"samplesVersion\":"; num(samplesVer);
-    o += ",\"songVersion\":"; num(songVer);
+    o += ",\"songFormat\":"; num(songVer);
     o += ",\"restored\":"; num(restoredVer);
     o += ",\"params\":[";
     { // (nearly always as they were: then so is their text)

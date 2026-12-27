@@ -11,8 +11,8 @@ require('../ui/export-core.js');
 require('../ui/song-automation.js');
 require('../ui/export-page.js');
 const X = window.S88Export, page = window.S88ExportPage;
-const factory = require('../ui/s88engine.js');
-const roms = { wasm:readFileSync(new URL('../ui/s88engine.wasm',import.meta.url)) };
+const at = (process.env.S88_ENGINE_DIR ? process.cwd()+'/'+process.env.S88_ENGINE_DIR : new URL('../ui',import.meta.url).pathname)+'/s88engine', factory = require(at+'.js');
+const roms = { program:readFileSync(at+'.wasm') };
 const rate = 48000;
 async function render(s,printTrack,media = []) {
   const job = page.plan(s,{ rate, format:'32f', tail:0 });
@@ -125,14 +125,14 @@ assert.equal(A.capture.recent(dest).notes[0].rv,42);
 D.dispatch(window.S88Edits.removeTrack(M.song,0));
 assert.equal(A.capture.recent(dest-1).notes[0].v,95);
 
-// Freezing a track routed through a group with a latent insert (LIMITER) must stay aligned.
+// Freezing a track routed through a bus with a latent insert (LIMITER) must stay aligned.
 const grpSong = A.INIT.song();
 grpSong.sections[0].bars = 1;
 grpSong.mix = { ...M.MIX_DEFAULTS(), monoBass:0 };
 D.load(grpSong);
-C.exec('group.add');
+C.exec('bus.add');
 D.dispatch([
-  window.S88Ops.set(['groups',0,'inserts'],[{ type:'LIMITER',on:1,mix:100,p:[50,50,50,50] }]),
+  window.S88Ops.set(['buses',0,'inserts'],[{ type:'LIMITER',on:1,mix:100,p:[50,50,50,50] }]),
   window.S88Ops.set(['tracks',2,'out'],1),
   window.S88Ops.set(['tracks',2,'patterns',0,'notes'],[{ s:0,n:60,l:2,v:100 }])
 ]);

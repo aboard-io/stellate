@@ -195,7 +195,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("rec", rec != 0);
         r.set("metro", metro != 0);
         r.set("quant", quant);
-        r.set("songVersion", 4); // the song versions the engine reads (3: scenes, sections, progs, pattern mangles and lanes; 4: the operators' MANGLE chains)
+        r.set("songVersion", songFormat); // the newest song version the engine reads (Model.h)
         r.set("maxTracks", numTracks);
 
         r.set("sampleRate", eng->sampleRate());
@@ -391,8 +391,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
     if (cmd == "insertListen") {
         const int owner = I(0, -1), slot = I(1, -1), place = I(2, -1);
-        if (place < 0 || place > 3 || owner < 0 || owner >= (place == 1 ? numGroups : numTracks)
-            || slot < 0 || (place == 2 && slot >= maxPads)) return false; // (place 0 a track, 1 a GROUP, 2 a pad, whose insert is the last number, 3 the master)
+        if (place < 0 || place > 3 || owner < 0 || owner >= (place == 1 ? numBuses : numTracks)
+            || slot < 0 || (place == 2 && slot >= maxPads)) return false; // (place 0 a track, 1 a bus, 2 a pad, whose insert is the last number, 3 the master)
         Command k { C::InsertListen, owner, slot, place, I(3, 0) };
         k.u = uint32_t(std::max(0, I(4, 0)));
         command(k);

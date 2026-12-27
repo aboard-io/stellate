@@ -43,7 +43,7 @@ void tapeFromJson(Song& s, const Json& j) {
     t.armAt = arm >= 0 ? float(arm * 16) : -1.f;
     t.seed = uint32_t(std::clamp(j["seed"].integer(88), 0, 65535));
     r.from = std::clamp(j["from"].integer(-1), -2, numTracks - 1);
-    for (int k = 0; k < numFx; ++k) r.sends[k] = float(std::clamp(j["sends"][size_t(k)].num(0), 0., 100.) / 100);
+    for (int k = 0; k < numBuses; ++k) r.sends[k] = float(std::clamp(j["sends"][size_t(k)].num(0), 0., 100.) / 100);
     for (int h = 0; h < tapeHeads; ++h) {
         const Json& e = j["heads"][size_t(h)];
         TapeHead& q = t.heads[h];

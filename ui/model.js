@@ -186,8 +186,8 @@ M.FILTERS = M.FILTER_LIB.map(f => f[0]);
 M.TMODES = ['POLY', 'MONO', '', 'DRUMS', 'AUDIO']; // by track.mode (2 is not used; 4: clips, section 44)
 M.LEGACY_TRACKS = 16;
 M.MAX_TRACKS = 32; // a song has 1..32 tracks (lifted ceiling; existing 16-track songs remain 100% compatible)
-M.LEGACY_FX = 3;
-M.MAX_FX = 8; // up to 8 shared send buses (A..H; existing 3-bus songs remain 100% compatible)
+
+M.MAX_BUSES = 16; // (src/stellate88/Model.h numBuses; docs/machine/mixer.md)
 M.FREE_KINDS = ['MIDI', 'AUDIO'];
 M.FREE_TIME_BASES = ['SECONDS', 'BEATS', 'SMPTE'];
 M.AUTO_MODES = ['READ', 'TOUCH', 'LATCH', 'WRITE'];
@@ -412,10 +412,9 @@ M.DESTS = (() => {
   for (let k = 1; k <= 4; ++k) V('LFO ' + k + ' GLIDE', 'LFOS', 'lin', 0, 100, 0, 0, 'LFO' + k + 'G');
   // (s88-voicebatch-sample) a SAMPLE operator's COARSE transpose, semitones (appended: the indexes before hold)
   for (let k = 0; k < 4; ++k) row('OP ' + 'ABCD'[k] + ' COARSE', 'OP ' + 'ABCD'[k], 'voice', 'lin', -48, 48, 0, 1, 'SAMPLE');
-  // the DSP-88 chain's feeds (section 3.1) and the strip's width (appended, as the engine's: the indexes above hold)
-  for (const k of 'ABC') T('FEED ' + k, 0, 100);
+  // the strip's width (appended, as the engine's: the indexes above hold)
   T('TRACK WIDTH', 0, 200);
-  // the send slots' four parameters (section 37), song-wide as the feeds (appended, as the engine's)
+  // the first four settings of a bus's first effect (section 37), song-wide (appended, as the engine's)
   for (const k of 'ABC') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   // the MXA-88 desk (section 35; appended): each insert's key high-pass; a DRUMS track's pad strips
   for (let i = 1; i <= 3; ++i) row('INSERT ' + i + ' KEY HP', 'INSERTS', 'track', 'lin', 0, 127, 0, 0, 'KEY');
@@ -443,6 +442,9 @@ M.DESTS = (() => {
   V('FILTER 2 SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 PUSH', 'FILTER', 'lin', -24, 24, 0, 0, 'FILTER2');
   for (let i = 1; i <= 3; ++i) for (let q = 17; q <= M.INSERT_CAPACITY; ++q)
     row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
+  // the buses past the third (appended, as the engine's)
+  for (const k of 'DEFGHIJKLMNOP') T('SEND ' + k, 0, 100);
+  for (const k of 'DEFGHIJKLMNOP') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -564,18 +566,8 @@ M.PACK = {
 M.PACK_FX = ['SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR'];
 for (const t of M.PACK_FX) M.FX_PARAMS[t] = M.PACK[t].params.map(q => q.label);
 M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].params;
-// The DSP-88's chain (docs/STELLATE88.md 3.1): song.fxOrder, the three slots in order (a permutation of 0, 1, 2; missing:
-// A B C), each slot's output into the next slot that is on by its `feed` (0..100; missing: 0, as an older song sounds).
-// A new song has its reverb in C, so the chain runs A, B, C and the reverb is last; nothing re-orders it but a hand
-// (a slot moved, or REVERB LAST: song.fxPin marks it). A track's send still enters at its own slot.
 M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
-M.fxOrderOf = song => { const o = song && song.fxOrder; const n = Math.max(3, Math.min(M.MAX_FX, ((song && song.fx) || []).length)), all = Array.from({ length: n }, (_, k) => k); // (as the engine reads it: those it does not name come after, in turn)
-  return Array.isArray(o) && o.length >= 3 && o.length <= n && all.slice(0, o.length).every(k => o.includes(k)) ? o.concat(all.slice(o.length)) : all; };
-// Move reverbs as a group without disturbing the order of either group.
-M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k]?.type)).concat(order.filter(k => M.isReverbFx(fx[k]?.type)));
-// the slot a slot feeds (the next on in the chain), or -1
-M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < o.length; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
 M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
   SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
@@ -606,12 +598,11 @@ M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) ret
   const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
 M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
-// {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
+// {load, bypassed, fits: [track][slot]}: the buses' first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
-  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
-  groups.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
-  (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
+  const buses = (song.buses || []).slice(0, M.MAX_BUSES), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
+  buses.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).map(x => {
     const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= cap;
     if (on && !ok) ++bypassed; if (ok) load += c; return ok; }));
@@ -940,13 +931,13 @@ M.FX_PICTURE = {
 // machine echo's port, its TIME in ms, cannot be; PING-PONG's port is that echo synced, its repeats passed side to side.
 M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
-// ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (inserts, EQ, level, pan, sends)
-M.MAX_GROUPS = 4;
-M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null });
+// ---- the MXA-88 desk (section 35): a kit pad's strip (inserts, EQ, level, pan, sends)
+M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
 M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
-M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, vca: 100, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
+/** a new bus: what goes in comes out, until it is given an effect @param {number} k @param {any} [o] */
+M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k + 4) % 8], level: 100, pan: 0, out: 0, sends: [], sendPre: [], mute: 0, solo: 0, inserts: [] }, o);
 /** the inserts a menu offers: not the empty one, not those that need more than a name, not one the engine only passes sound through (Insert.cpp) */
 M.offeredInserts = () => M.INSERT_TYPES.filter(t => !t.idle && !['OFF', 'USER', 'CONVOLVER', 'VOCODER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
@@ -1068,7 +1059,7 @@ M.EQ_PARAMS = [{ id: 'eqLow', name: 'EQ LOW', key: 'low', def: 64 }, { id: 'eqMi
 const eqParams = (/** @type {number} */ t) => M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: 0, max: 127, def: q.def, track: t, at: ['eq', q.key] }));
 for (let t = 0; t < M.LEGACY_TRACKS; ++t) { stripParams(t); eqParams(t); }
 M.PARAMS.push({ id: 'master', name: 'MASTER', min: 0, max: 100, def: 85, at: ['master'] });
-for (let k = 0; k < M.LEGACY_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
+
 M.PARAMS.push({ id: 'stutter', name: 'STUTTER', min: 0, max: 1, def: 0, at: ['perform', 'stutter'] }, { id: 'stutterLen', name: 'STUTTER LEN', min: 0, max: 4, def: 2, at: ['perform', 'stutterLen'] });
 // the TRANSITION's mode and length (indexes into the lists; song.remix keeps the names), its mix
 M.PARAMS.push({ id: 'remixMode', name: 'TRANSITION MODE', min: 0, max: M.REMIX_MODES.length - 1, def: 0, at: ['remix', 'mode'], list: M.REMIX_MODES },
@@ -1143,26 +1134,24 @@ M.eqPoints = (eq, sr = 48000) => {
   for (const x of xs) if (x > out[out.length - 1][0]) to(at(x), 6);
   return out;
 };
-// (section 35) each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
-M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
-  { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
-for (let g = 0; g < M.MAX_GROUPS; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
+// each bus's LEVEL, PAN and VCA, then the master EQ's LOW, MID, MID FREQ, HIGH
+M.BUS_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 100, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] }, { id: 'vca', name: 'VCA', min: 0, max: 200, def: 100, at: ['vca'] }];
+for (let b = 0; b < M.MAX_BUSES; ++b) M.BUS_PARAMS.forEach(q => M.PARAMS.push({ id: 'b' + (b + 1) + '_' + q.id, name: 'BUS ' + (b + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, bus: b, at: ['buses', b].concat(q.at) }));
 M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: 'MASTER ' + q.name, min: 0, max: 127, def: q.def, at: ['mix', 'eq', q.key] }));
-M.NUM_LEGACY_PARAMS = M.PARAMS.length; // 273: preserved verbatim for pre-merge WASM compatibility
-// Extended tracks (17..32), FX returns (D..H), and Group VCA gains appended after legacy indices 0..272
+// (tracks 17 to 32 after them)
 for (let t = M.LEGACY_TRACKS; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
-for (let k = M.LEGACY_FX; k < M.MAX_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABCDEFGH'[k], name: 'RETURN ' + 'ABCDEFGH'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
-for (let g = 0; g < M.MAX_GROUPS; ++g) M.PARAMS.push({ id: 'g' + (g + 1) + '_vca', name: 'GROUP ' + (g + 1) + ' VCA', min: 0, max: 200, def: 100, group: g, at: ['groups', g, 'vca'] });
 M.NUM_PARAMS = M.PARAMS.length;
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
 // by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
 /** @type {Record<string, string>} */
 const PERFORM_KEYS = { LEVEL: 'level', PAN: 'pan', CUTOFF: 'cutoff', RES: 'res', DRIVE: 'drive', ENV: 'env', DECAY: 'decay', AGE: 'age', SENDA: 'sendA', SENDB: 'sendB', SENDC: 'sendC', MUTE: 'mute',
-  MASTER: 'master', RETURNA: 'returnA', RETURNB: 'returnB', RETURNC: 'returnC', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
+  MASTER: 'master', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
   REMIXMODE: 'remixMode', REMIXLEN: 'remixLen', REMIXMIX: 'remixMix', EQLO: 'eqLow', EQMID: 'eqMid', EQMIDF: 'eqMidF', EQHI: 'eqHigh' };
 M.paramIndex = (a, key) => {
   if (typeof a === 'string') return M.PARAMS.findIndex(q => q.id === a);
   const k = PERFORM_KEYS[String(key).toUpperCase().replace(/[^A-Z]/g, '')] || key;
+  const bus = /^BUS(\d+)(LEVEL|PAN|VCA)$/.exec(String(key).toUpperCase().replace(/[^A-Z0-9]/g, '')); // (BUS 2 LEVEL)
+  if (bus) return M.PARAMS.findIndex(q => q.id === 'b' + bus[1] + '_' + bus[2].toLowerCase());
   return M.PARAMS.findIndex(q => q.id === (a == null || a < 0 ? k : 't' + (a + 1) + '_' + k));
 };
 // a parameter's value in a song, and setting it (in place)
@@ -1842,14 +1831,12 @@ M.newTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: M.COLORS
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it
-M.SONG_DEFAULTS = () => ({ v: 4, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,
+M.SONG_DEFAULTS = () => ({ v: 5, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,
   mix: M.MIX_DEFAULTS(), remix: M.REMIX_DEFAULTS() });
-M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id: M.newId(), bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
+M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { buses: [], name: 'NEW SONG', id: M.newId(), bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n }, (_, i) => M.newTrack(i)),
   scenes: [{ id: 's1', name: 'A', color: 'GREEN', pats: Array(n).fill(0), prog: 'p1' }], sections: [{ scene: 's1', bars: 4 }],
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
-  // the chain A, B, C: the echo in A feeds the hall in C (3.1)
-  fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
   limits: {} }); // (limits: none, everything free: os/app/limits.js)
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)

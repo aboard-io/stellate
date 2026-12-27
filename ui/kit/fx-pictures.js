@@ -28,8 +28,8 @@ function snapped(u) {
 function known(u) {
   if (u.type === 'AUTO-TALENT') { const key = keyOf(u); if (!kept.has(key)) kept.set(key, snapped(u)); return kept.get(key); }
   if (u.view) return null;
-  const d = start && start[u.type], t = d && !u.send && (M().INSERT_TYPES || []).find(q => q.name === u.type);
-  if (!t || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
+  const d = start && start[u.type], t = d && (M().INSERT_TYPES || []).find(q => q.name === u.type);
+  if (!t || u.sync != null || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
   return t.params.every((q, i) => Number(u.p[i]) === q.def) ? d : null;
 }
 
@@ -38,7 +38,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), u.send ? [u.sync ? 1 : 0, u.div] : 0, u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
@@ -70,7 +70,7 @@ const loadProbe = () => probeWait || (probeWait = (async () => { for (const f of
 async function fallback(u) {
   try {
     const m = M(), line = (m.FX_PICTURE || {})[u.type], kind = u.type === 'USER' ? u.picture : line && line.split(' ')[0];
-    if (!kind || u.send || (u.mode | 0)) return { kind: 'none' };
+    if (!kind || (u.mode | 0)) return { kind: 'none' };
     await loadProbe();
     const prog = u.type === 'USER' ? u.micro : root.S88Micro.PORTED[(m.FX_PICTURE_BY || {})[u.type] || u.type]; if (!prog) return { kind: 'none' };
     const ps = u.type === 'USER' ? null : m.INSERT_TYPES.find(q => q.name === u.type).params, d = root.S88Effect.probe(prog, ps ? u.p.map((v, i) => (ps[i] ? v * 100 / (ps[i].max || 100) : v)) : u.p, kind, { bpm: u.bpm });
@@ -182,7 +182,7 @@ const WAYS = {
 function waysOf(u, defs) {
   const n = Math.min(u.type === 'USER' ? 16 : 7, defs.length), named = names => { for (const nm of names) for (let i = 0; i < n; ++i) { const l = String(defs[i].label || '').toUpperCase(); if (l === nm) return i; } for (const nm of names) for (let i = 0; i < n; ++i) if (String(defs[i].label || '').toUpperCase().includes(nm)) return i; return -1; };
   let x = -1, y = -1; const line = u.type === 'USER' ? u.handles : ((M().FX_PICTURE || {})[u.type] || '').split(' ').slice(1).join(' ');
-  if (line && !u.send && (u.type === 'USER' || kindOf(u) === String((M().FX_PICTURE || {})[u.type]).split(' ')[0] || !WAYS[kindOf(u)])) { const w = line.split(' '); for (let i = 0; i + 1 < w.length; i += 2) { const id = w[i].split('|').pop() === 'sync' && u.p[3] >= 1 ? 'sync' : w[i].split('|')[0], k = defs.findIndex(q => String(q.id).toLowerCase() === id.toLowerCase() || String(q.label).toLowerCase() === id.toLowerCase()); if (k < 0) continue; if (w[i + 1] === 'up') y = k; else if (x < 0 && w[i + 1] !== 'shade') x = k; } }
+  if (line && (u.type === 'USER' || kindOf(u) === String((M().FX_PICTURE || {})[u.type]).split(' ')[0] || !WAYS[kindOf(u)])) { const w = line.split(' '); for (let i = 0; i + 1 < w.length; i += 2) { const id = w[i].split('|').pop() === 'sync' && u.p[3] >= 1 ? 'sync' : w[i].split('|')[0], k = defs.findIndex(q => String(q.id).toLowerCase() === id.toLowerCase() || String(q.label).toLowerCase() === id.toLowerCase()); if (k < 0) continue; if (w[i + 1] === 'up') y = k; else if (x < 0 && w[i + 1] !== 'shade') x = k; } }
   const by = WAYS[kindOf(u)] || WAYS.hits; if (x < 0) x = named(by[0]); if (y < 0) y = named(by[1]);
   if (x < 0) x = y === 0 ? 1 : 0; if (y < 0 || y === x) y = [0, 1, 2].find(i => i !== x); return { xi: Math.min(x, Math.max(0, n - 1)), yi: Math.min(y, Math.max(0, n - 1)) };
 }
@@ -208,14 +208,14 @@ function turnOf(prog, p, s) {
 /** the effect as it is in the song now, and the two ways of its handle */
 function read(o) {
   const s = o.song(), x = o.get(), m = M(), type = String((x && x.type) || 'OFF'); if (!x || type === 'OFF') return null;
-  const u = { type, mode: x.mode | 0, mix: o.send || x.mix == null ? 100 : Number(x.mix), bpm: Number(s.bpm) || 120, key: s.key || 0, scale: s.scale || 'MAJOR' };
+  const u = { type, mode: x.mode | 0, mix: x.mix == null ? 100 : Number(x.mix), bpm: Number(s.bpm) || 120, key: s.key || 0, scale: s.scale || 'MAJOR' };
   if (type === 'USER') { const prog = (s.micro || [])[x.prog == null ? -1 : x.prog]; if (!prog) return null; u.micro = prog; const t = String(prog.spl || ''), k = /^\s*picture\s+(\w+)/m.exec(t); u.picture = k ? { dip: 'cycle', loudness: 'level' }[k[1]] || k[1] : null; if (k && k[1] === 'dip') u.turn = turnOf(prog, x.p, s); u.handles = [...t.matchAll(/^\s*handle\s+(\w+)\s+(\w+)/gm)].map(q => q[1] + ' ' + q[2]).join(' '); }
-  const defs = o.send ? (m.FX_PARAM_DEFS || {})[type] || ((m.FX_PARAMS || {})[type] || []).map(l => ({ id: String(l).toLowerCase().replace(/[^a-z]/g, ''), label: l, min: 0, max: 100, def: 50 })) : root.S88D.insertParams(x, s);
+  const defs = root.S88D.insertParams(x, s);
   u.p = Array.isArray(x.p) ? x.p.map(Number) : [50, 50, 50, 50]; while (u.p.length < Math.max(4, defs.length)) u.p.push(defs[u.p.length] ? defs[u.p.length].def ?? 50 : 50);
-  if (o.send) { u.send = true; u.sync = !!x.sync; u.div = x.div == null ? 3 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.ir) u.ir = x.ir;
-  const { xi, yi } = waysOf(u, defs), beat = o.send && x.sync && (m.FX_SYNC || {})[type], divs = beat && (beat === 'ECHO' ? m.ECHO_SYNC : m.RATE_SYNC);
+  const sync = (m.FX_SYNC || {})[type]; if (sync === 'ECHO' && x.sync === 0) u.sync = 0; if (sync === 'RATE' && x.sync === 1) { u.sync = 1; u.div = x.div == null ? 2 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.ir) u.ir = x.ir;
+  const { xi, yi } = waysOf(u, defs), divs = sync === 'RATE' && u.sync ? m.RATE_SYNC : null;
   const way = k => { const q = defs[k] || { label: 'P' + (k + 1) }; return { k, def: q, name: String(q.label), min: q.min || 0, max: q.max == null ? 100 : q.max, v: u.p[k], start: q.def == null ? 50 : q.def, list: q.list || null }; };
-  const x1 = way(xi), y1 = way(yi); if (divs && xi === 0) Object.assign(x1, { k: 'div', name: 'TIME', def: { list: divs }, min: 0, max: divs.length - 1, v: clamp(u.div, 0, divs.length - 1), start: beat === 'RATE' ? 2 : 3, list: divs });
+  const x1 = way(xi), y1 = way(yi); if (divs && xi === 0) Object.assign(x1, { k: 'div', name: 'TIME', def: { list: divs }, min: 0, max: divs.length - 1, v: clamp(u.div, 0, divs.length - 1), start: 2, list: divs });
   const axis = AXES[kindOf(u)], unit = axis && !x1.list ? scaleOf(u, x1.def) : null; // (a frequency or a level stands where it is on the drawing)
   return { u, x: x1, y: y1, on: unit && unit.unit === axis.unit ? { q: unit, axis } : null };
 }
@@ -289,7 +289,7 @@ function view(o) {
   function show() {
     if (!visible || doc.hidden) { me.key = ''; return; }
     const r = read(o); if (!r) { me.key = ''; return; } t = r; const key = keyOf(r.u); me.key = key; if (w < 20 || ht < 20) return;
-    const effect = JSON.stringify([r.u.type, !!r.u.send, r.u.micro ? [r.u.micro.name, r.u.micro.spl] : 0]);
+    const effect = JSON.stringify([r.u.type, r.u.micro ? [r.u.micro.name, r.u.micro.spl] : 0]);
     const d = lately.see(effect, key, dataFor(r.u, key));
     if (!d && g) { drawn = g = null; art.replaceChildren(); }
     if (d && d !== drawn) { drawn = d; g = draw(d, w, ht); art.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}"><g class="fx-art">${g.html}</g><g class="fx-now"></g></svg>`; nowAt = null; el.dataset.kind = d.kind; }

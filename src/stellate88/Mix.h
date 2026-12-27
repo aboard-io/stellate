@@ -41,12 +41,12 @@ struct MixStatus {
     float limiterGr = 0, glueGr[3] = {}, tapeDb = 0; // dB of reduction (limiter, glue per band), tape's saturation
     // ---- the MXA-88 desk (section 35): the output's phase correlation (-1..+1, 300 ms) and its mid and side (dB, 300 ms);
     // each strip's dynamics (its inserts' deepest reduction now, dB >= 0: a keyed compressor pumping shows here); the
-    // groups' meters (peak, 0..1+) and theirs; each pad strip's meter (a DRUMS track's, while split out); the master EQ on
+    // buses' meters (peak, 0..1+) and theirs; each pad strip's meter (a DRUMS track's, while split out); the master EQ on
     float corr = 1, midDb = -100, sideDb = -100;
     // Stereo peaks immediately before and after a running USER insert, before strip gain.
     struct InsertLevel { int prog = -1; float input = 0, output = 0; };
     float dynGr[numTracks] = {};
-    float groupPeak[numGroups] = {}, groupGr[numGroups] = {};
+    float busPeak[numBuses] = {}, busDyn[numBuses] = {};
     float padPeak[numTracks][maxPads] = {};
     int pads[numTracks] = {}; // how many pads each track's kit has (padPeak's, in the status)
     bool masterEq = false;

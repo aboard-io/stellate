@@ -146,6 +146,7 @@
   "os/music/theory.js",
   "os/doc/schema.js",
   "os/doc/fold.js",
+  "os/doc/sends-to-buses.js",
   "os/core/defs.js",
   "os/core/envelope-kinds.js",
   "os/core/rack-tracks.js",

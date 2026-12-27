@@ -32,13 +32,13 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     const s = await go(wired(s => { s.tracks[1].inserts[1].key = 4; s.tracks[1].inserts[1].keyPad = -1; s.tracks[1].wordsFrom = 3; }), ['track.dup', { t: 1 }]);
     assert.deepStrictEqual([1, 2].map(t => [s.tracks[t].inserts[1].key, s.tracks[t].wordsFrom]), [[5, 4], [5, 4]]);
   };
-  // ------------------------------------------------------------------------------------------------ groups and inserts
-  T['walk: a group removed takes its automation and its controllers with it, and those of the groups after it follow'] = async () => {
-    const s = await go(wired(), ['group.remove', { g: 1 }]);
+  // ------------------------------------------------------------------------------------------------ buses and inserts
+  T['walk: a bus removed takes its automation and its controllers with it, and those of the buses after it follow'] = async () => {
+    const s = await go(wired(), ['bus.remove', { g: 1 }]);
     assert.deepStrictEqual(s.automation.filter((/** @type {any} */ l) => l.target.module === 'bus').map((/** @type {any} */ l) => [l.id, l.target.k]), [['a5', 1]]);
-    assert.deepStrictEqual(s.midiKnobs, { 31: 'groups.1.pan', 32: 'master' });
+    assert.deepStrictEqual(s.midiKnobs, { 31: 'buses.1.pan', 32: 'master' });
   };
-  T['walk: a group with no sends takes one'] = async () => { const s = await go(wired(s => { delete s.groups[0].sends; }), ['group.send', { g: 0, k: 1, value: 40 }]); assert.deepStrictEqual(s.groups[0].sends, [0, 40, 0]); };
+  T['walk: a bus with no sends takes one'] = async () => { const s = await go(wired(s => { delete s.buses[0].sends; }), ['bus.send', { g: 0, k: 1, value: 40 }]); assert.deepStrictEqual(s.buses[0].sends, [0, 40]); };
   const refs = (/** @type {any} */ tr) => ({ lanes: tr.patterns[0].lanes.map((/** @type {any} */ l) => l.dst), routes: tr.patch.mod.filter((/** @type {any} */ r) => r.src).map((/** @type {any} */ r) => r.dst), knobs: tr.midiKnobs });
   T['walk: an effect moved along its track takes its lanes, its routes and its controllers, KEY HP and those of another sound too'] = async () => {
     const s = await go(wired(), ['insert.move', { t: 1, slot: 1, to: 0 }]);

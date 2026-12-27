@@ -134,8 +134,6 @@ void Engine::prepare(double rate, int block) {
     if (graph.workerCount() > 0) workerBlocks();
     singersReset();
     prepareSingers();
-    sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
-    fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
     for (auto& e : eqs) e.prepare(sr);
     outLimit.prepare(sr);
@@ -147,12 +145,9 @@ void Engine::prepare(double rate, int block) {
     // ---- the MXA-88 desk (section 35)
     consoleControl.resize(size_t(maxBlock));
     consoleRamp = {};
-    groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
-    opBuf.assign(size_t(numTracks * numGroups * 2 * maxBlock), 0.f);
-    for (auto& r : opStrips) for (auto& x : r) x.reset();
+    nowhere.assign(size_t(2 * maxBlock), 0.f);
     tapFrames = 0;
-    subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
-    for (auto& d : subFbDc) d[0] = d[1] = 0.f;
+    subTapBuf.assign(size_t((numBuses + numTracks) * maxBlock), 0.f);
     busChBuf.assign(size_t(numTracks * 2048), 0.f);
     for (int t = 0; t < numTracks; ++t) { busChWp[t] = 0; busChPh[t][0] = 0.0; busChPh[t][1] = 0.3333; busChPh[t][2] = 0.6667; }
     padBuf.assign(size_t(numTracks * 8 * 2 * maxBlock), 0.f);
@@ -164,9 +159,8 @@ void Engine::prepare(double rate, int block) {
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
     for (auto& d : busDc) d[0] = d[1] = 0;
-    pdcSendBuf.assign(size_t(numGroups * numFx * 2 * maxBlock), 0.f); // ---- PDC (section 69)
     insertDry.assign(size_t(2 * maxBlock), 0.f);
-    pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f);
+    pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
@@ -176,7 +170,6 @@ void Engine::prepare(double rate, int block) {
     reelIn.assign(size_t(2 * maxBlock), 0.f);
     tableOut.assign(size_t(2 * maxBlock), 0.f);
     lossReturn.reset();
-    for (auto& e : groupEqs) e.prepare(sr);
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
     readyParts(); // (the inserts', the sends' and the delays' that the song there has: Parts.cpp)
@@ -250,8 +243,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
 void Engine::testLatency(int t, int k, int samples) {
     if (cur == nullptr || k < 0) return;
     Song& S = cur->song;
-    if (t >= numTracks || -1 - t >= numGroups) return;
-    InsertRow& row = t >= 0 ? S.tracks[size_t(t)].inserts : S.groups[size_t(-1 - t)].inserts;
+    if (t >= numTracks || -1 - t >= numBuses) return;
+    InsertRow& row = t >= 0 ? S.tracks[size_t(t)].inserts : S.buses[size_t(-1 - t)].inserts;
     if (!row.has(k)) row.size(k + 1);
     InsertSlot& s = row[size_t(k)];
     s.type = INS_TEST_DELAY; s.on = 1; s.mix = 100; s.p[0] = float(samples);
@@ -274,10 +267,22 @@ bool Engine::pdcSong(const Song& S) const {
         if (kitLate(tr.kit)) return true;
         for (const auto& pr : tr.sounds) if (kitLate(pr.kit)) return true;
     }
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (const InsertSlot& s : S.groups[size_t(g)].inserts) if (insertCanLate(s, S, sr)) return true;
+    for (int g = 0; g < std::min(numBuses, S.nBuses); ++g)
+        for (const InsertSlot& s : S.buses[size_t(g)].inserts) if (insertCanLate(s, S, sr)) return true;
     for (const InsertSlot& s : S.mix.inserts) if (insertCanLate(s, S, sr)) return true;
     return false;
+}
+
+void Engine::setStems(float* buf, int stride) {
+    stemBuf = nullptr;
+    const Song* S = buf != nullptr && stride > 0 && cur != nullptr && pdcSong(cur->song) ? &cur->song : nullptr;
+    const int room = S != nullptr ? PdcLine::room(pdcMost(*S)) : 0;
+    for (int k = 0; k < numTracks + numBuses; ++k) {
+        const bool here = S != nullptr && (k < numTracks ? k < S->nTracks : k - numTracks < S->nBuses);
+        if (!here || !stemLate[k] || stemLate[k]->size() != room) stemLate[k] = here ? std::make_unique<PdcLine>(2, room) : nullptr;
+    }
+    stemStride = stride;
+    stemBuf = stride > 0 ? buf : nullptr;
 }
 
 bool Engine::alone() {
@@ -1084,7 +1089,8 @@ void Engine::allOff() {
 }
 void Engine::hushInserts() {
     for (int t = 0; t < numTracks; ++t) insHush[t] = true;
-    groupHush = true;
+    busHush = true;
+    for (auto& r : busRuns) if (r) r->fresh = true;
     if (cur == nullptr) return;
     eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r); });
     for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t);
@@ -1092,22 +1098,19 @@ void Engine::hushInserts() {
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll() {
-    for (auto& f : fx) if (f) f->reset();
     hushInserts();
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
         for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
     }
-    for (auto& e : groupEqs) e.reset();
-    for (auto& g : groupStrips) g.reset();
-    for (auto& f : subFbDc) f[0] = f[1] = 0;
+    for (auto& r : busRuns) if (r) r->reset();
+    for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
     std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
     auto wipe = [](Part<PdcLine>& q) { if (PdcLine* l = q.get()) l->wipe(); };
     for (auto& q : pdcTrack) wipe(q);
-    for (auto& q : pdcGroup) wipe(q);
-    for (auto& r : pdcGroupSend) for (auto& q : r) wipe(q);
+    if (busLates) for (auto& q : busLates->all) q->line.wipe();
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
     wipe(pdcLoop);
@@ -1171,7 +1174,7 @@ bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
 void Engine::deskMasks() {
     const Song& S = cur->song;
     trackKeyMask = 0;
-    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; auxRoute[t] = t < S.nTracks && rackOuts[t].get() != nullptr ? S.auxOn(S.tracks[size_t(t)]) : 0; opRoute[t] = t < S.nTracks ? S.opOuts(S.tracks[size_t(t)]) : 0; }
+    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; auxRoute[t] = t < S.nTracks && rackOuts[t].get() != nullptr ? S.auxOn(S.tracks[size_t(t)]) : 0; opRoute[t] = t < S.nTracks && opOuts[t].get() != nullptr ? S.opOuts(S.tracks[size_t(t)]) : 0; }
     auto key = [&](const InsertSlot& s) {
         int kt, kp;
         if (!s.on || !keyTap(s, kt, kp)) return;
@@ -1192,7 +1195,7 @@ void Engine::deskMasks() {
             if (!ps.pass() || moved || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
-    for (int g = 0; g < S.nGroups; ++g) for (const InsertSlot& s : S.groups[size_t(g)].inserts) key(s);
+    for (int g = 0; g < S.nBuses; ++g) for (const InsertSlot& s : S.buses[size_t(g)].inserts) key(s);
     for (const InsertSlot& s : S.mix.inserts) key(s);
 }
 

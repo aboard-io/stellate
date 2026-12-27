@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
   T['limits: a song is free until a limit is set; each a step; presets; undo'] = async () => {
     const start = M.song;
     assert.deepStrictEqual(M.initSong().limits, {}, 'a new song: nothing limited'); assert.deepStrictEqual(S.validate(M.initSong()), []);
-    const old = JSON.parse(JSON.stringify(start)); delete old.limits; old.groups = [];
+    const old = JSON.parse(JSON.stringify(start)); delete old.limits; old.buses = [];
     Doc.load(old);
     assert(!M.song.limits, 'loading adds none'); assert.deepStrictEqual(L.of(), {}); assert.strictEqual(L.presetOf(), 'FREE');
     const n = Doc.history.length;

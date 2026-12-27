@@ -27,7 +27,7 @@ struct Checked { bool ok = false; std::string why; std::shared_ptr<const Program
 Checked check(const std::string& json); // read and compiled (the last few kept by their text)
 int lateOf(const Checked&, double sr);
 // a new snapshot, before anything is made for it: how late each track's operators and each insert's rack are, and the
-// heavy effects of a track or a GROUP counted. An insert's rack past the most there may be is left out: it passes dry
+// heavy effects of a track or a bus counted. An insert's rack past the most there may be is left out: it passes dry
 void look(Song& s, double sr);
 const std::string& libraryText(int i);
 int libraryCount();

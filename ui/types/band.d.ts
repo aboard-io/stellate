@@ -349,6 +349,8 @@ interface BandRecord extends Partial<BandKept> {
 }
 /** a song the band builds or changes */
 interface BandSong extends SongData {
+  /** its sends as the genres are written with them, a song of version 4 (ui/os/doc/sends-to-buses.js makes them buses) */
+  fxOrder?: number[];
   key: number; scale: string; bpm: number; swing: number;
   tracks: BandTrack[]; band?: BandRecord | null; fx?: BandFx[]; mix?: Record<string, number>; machine?: { dsp?: string; [k: string]: unknown };
   /** what a version 2 song had (finishV3 takes them away) */

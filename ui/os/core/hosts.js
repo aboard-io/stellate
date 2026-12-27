@@ -464,7 +464,7 @@ const sounds = (x, f, twin) => {
   put('patch', f(x.patch, w.patch)); put('kit', over(x.kit, (p, i) => f(p, (w.kit || [])[i]))); for (const k of ['layers', 'sounds']) put(k, over(x[k], (q, i) => sounds(q, f, (w[k] || [])[i])));
   return Object.keys(to).length ? { ...x, ...to } : x;
 };
-const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), groups = over(song.groups, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && groups === song.groups && micro === song.micro ? song : { ...song, tracks, micro, ...(groups === undefined ? {} : { groups }) }; };
+const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) }; };
 /** the racks as SONG has them, where GOT has the patches they were played as */
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!got || !got.tracks || asNets(song) === song) return got;
@@ -481,18 +481,18 @@ const printOutputs = (song,t) => {
   const out = studios(song,false,map), slot = map.get(t);
   if (!slot) return { parts:[t] };
   const bus = out.tracks[t].out;
-  if (bus > (song.groups || []).length) return { group:bus-1 };
+  if (bus > (song.buses || []).length) return { bus:bus-1 };
   return { parts:slot.parts.map((/** @type {any} */ p) => p.i) };
 };
 /** @param {any} song @returns {any} the same object when no track is a studio of several parts */
 const studios = (song, current = song === (M() || {}).song, map = new Map()) => {
   if (!hosted(song)) { if (last.size && current) last = new Map(); return song; }
-  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_GROUPS) || 4;
+  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_BUSES) || 16;
   const out = { ...song, tracks: song.tracks.slice(), scenes: (song.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: Array.from({ length: n }, (_, i) => (s.pats || [])[i] ?? -1) })) };
   const list = (/** @type {string} */ k) => { if (out[k] === song[k]) out[k] = (song[k] || []).slice(); return out[k]; };
   song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     const h = tr && tr.host, d = h && get(h.id); if (!d || !d.build) return;
-    const room = list('groups').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
+    const room = list('buses').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
     const idx = take.map((/** @type {any} */ _, /** @type {number} */ k) => (k ? out.tracks.length + k - 1 : t));
     // its programs and its wave sets into the song's lists, found again where they are already there
     const progs = (b.micro || []).map((/** @type {any} */ p) => { const L = list('micro'); let i = L.findIndex((/** @type {any} */ x) => x && x.name === p.name && same(x.code, p.code) && same(x.wave, p.wave)); if (i < 0) i = L.push(p) - 1; return i; });
@@ -501,7 +501,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       let q = 2; const name = () => s.name.slice(0, 21) + ' ' + q; while (L.some((/** @type {any} */ x) => x.name === name())) ++q; const nn = name(), before = rename, was = JSON.stringify(s.name), now = JSON.stringify(nn); L.push({ ...s, name: nn }); rename = x => JSON.parse(JSON.stringify(before(x)).split(was).join(now)); }
     const ins = (/** @type {any[]} */ l) => (l || []).map(x => (x && x.type === 'USER' && x.prog >= 0 ? { ...x, prog: progs[x.prog] ?? x.prog } : x)), scale = tr.level / DEFAULT_LEVEL;
     let out0 = tr.out;
-    if (b.group) { if (room) { const G = list('groups'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); const g = G[G.length - 1]; for (const f in g) if (g[f] === undefined) delete g[f]; out0 = G.length; } }
+    if (b.group) { if (room) { const G = list('buses'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); const g = G[G.length - 1]; for (const f in g) if (g[f] === undefined) delete g[f]; out0 = G.length; } }
     const own = h.notes === 'OWN' && b.own, bus = b.group && room;
     take.forEach((/** @type {any} */ p, /** @type {number} */ k) => {
       const q = rename(p), key = b.keys[k];
@@ -511,7 +511,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       });
       const x = { ...q, patterns, cur: tr.cur, div: own ? 1 : tr.div, groove: own ? 0 : tr.groove, human: own ? 0 : tr.human, clock: tr.clock, snap: tr.snap, follow: own ? 'OFF' : tr.follow, solo: tr.solo, mute: tr.mute || q.mute ? 1 : 0, out: out0,
         level: bus ? q.level : clamp(q.level * scale, 0, 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
-      if (bus) x.sends = [0, 0, 0]; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
+      if (bus) x.sends = []; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };
       // the track's own LFOs and routes, sent on to what the part has where the instrument's knobs are
@@ -520,7 +520,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
       if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;
     });
-    const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s four buses are used, so its own bus effects are not heard' : '';
+    const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s buses are all used, so its own bus effects are not heard' : '';
     map.set(t, { t, parts: idx.map((/** @type {number} */ i, /** @type {number} */ k) => ({ i, key: b.keys[k] })), short, note });
   });
   if (current) last = map;
@@ -534,7 +534,7 @@ const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!hosted(song) || !got || !got.tracks || got.tracks.length < song.tracks.length) return got;
   const n = song.tracks.length, count = (/** @type {string} */ k) => (song[k] || []).length;
   const out = { ...got, tracks: got.tracks.slice(0, n), scenes: (got.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: (s.pats || []).slice(0, n) })) };
-  for (const k of ['micro', 'tables', 'groups']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
+  for (const k of ['micro', 'tables', 'buses']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
   out.tracks = out.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => {
     const was = song.tracks[t], m = last.get(t); if (!was.host || !m) return x;
     if (was.host.notes === 'OWN') return { ...was, cur: x.cur };

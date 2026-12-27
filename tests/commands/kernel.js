@@ -60,13 +60,13 @@ module.exports = (H, assert) => {
     assert(O.equal(O.applyAll(a, O.diff(a, c)), c), 'diff(a, b) applied to a is b');
     const inv = O.invertAll(a, O.diff(a, c)); assert(O.equal(O.applyAll(c, inv), a), 'and its inverse takes it back');
   };
-  T['schema: every demo song migrates to a valid version 4, purely and idempotently; v2 projection round trip'] = async () => {
+  T['schema: every demo song migrates to a valid version 5, purely and idempotently; v2 projection round trip'] = async () => {
     for (const f of SONGS) {
       const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')), copy = json(raw);
       const s = S.migrate(raw);
       assert.strictEqual(json(raw), copy, f + ': migrate left its input alone');
       assert.deepStrictEqual(S.validate(s), [], f + ' is valid');
-      assert.strictEqual(s.v, 4); assert(s.sections.length > 0 && s.scenes.length > 0, f + ': sections and scenes');
+      assert.strictEqual(s.v, 5); assert(s.sections.length > 0 && s.scenes.length > 0, f + ': sections and scenes');
       assert.strictEqual(json(S.migrate(s)), json(s), f + ': migrating twice is migrating once');
       const v2 = S.toV2(s), bars = s.sections.reduce((n, x) => n + x.bars, 0);
       assert.strictEqual(v2.loop[1], bars, f + ': the projection is as long as the song');
@@ -85,7 +85,7 @@ module.exports = (H, assert) => {
     assert(files.length >= 10, 'the demo songs as they were (tests/fixtures/v2)');
     for (const f of files) {
       const v2 = JSON.parse(fs.readFileSync(F + 'v2/' + f, 'utf8')), engine = JSON.parse(fs.readFileSync(F + 'v3/' + f, 'utf8'));
-      assert.deepStrictEqual(sortk(S.migrateRaw(v2)), sortk(engine), f + ': the screen migrates it as the engine does (src/stellate88/Song3.cpp)');
+      assert.deepStrictEqual(sortk(S.migrateRaw(v2)), sortk(S.migrateRaw(engine)), f + ': the screen migrates it as the engine does (src/stellate88/Song3.cpp)');
       assert.strictEqual(json(S.migrate(v2)), json(S.migrate(engine)), f + ': and with defaults filled, the same document');
     }
     // every demo song (version 4 now): neither migration changes it (the engine returns a v4 song as it is)
@@ -163,14 +163,14 @@ module.exports = (H, assert) => {
     const eng = S.toV2(M.song); eng.tracks[1].patterns[0].notes = eng.tracks[1].patterns[0].notes.concat([{ s: 15, n: 40, l: 1, v: 99 }]);
     M.onEngineSong(eng, 'RECORDED'); assert(M.song.tracks[1].patterns[0].notes.some(n => n.s === 15 && n.n === 40), 'recorded notes in');
     assert.strictEqual(Doc.history.length, h0 + 1); assert.strictEqual(Doc.history[h0].label, 'RECORDED');
-    assert.strictEqual(M.song.v, 4, 'still version 4'); V.undo();
+    assert.strictEqual(M.song.v, 5, 'still version 5'); V.undo();
   };
 
   // ------------------------------------------------------------------ the registry
   // roadmap 6: needs as data (requires, from needs named once) and effects (writes); the when C.def makes from them
   T['registry: a command\'s needs as data (requires) make its when; its writes are places in the song'] = async () => {
     const needs = new Map(C.needList().map(n => [n.name, n]));
-    for (const n of ['track', 'drum', 'mono', 'notes', 'undo', 'redo', 'notes.sel', 'desk.group', 'chords.chord']) assert(needs.has(n), 'a need called ' + n);
+    for (const n of ['track', 'drum', 'mono', 'notes', 'undo', 'redo', 'notes.sel', 'desk.bus', 'chords.chord']) assert(needs.has(n), 'a need called ' + n);
     for (const n of needs.values()) assert(typeof n.test === 'function' && n.says, n.name + ': a test and what it asks for, in words');
     const withReq = C.all().filter(c => c.requires);
     assert(withReq.length >= 80, withReq.length + ' commands with their needs as data');
@@ -326,29 +326,30 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ MIX: three inserts, strips that do not stretch
-  T['mix: A/B restores send order, keeps the lit mix through undo, and detaches on a new song'] = async () => {
+  T['mix: A/B restores the order of the buses, keeps the lit mix through undo, and detaches on a new song'] = async () => {
     const original = V.clone(M.song);
     try {
       await C.exec('song.init',{}, {confirmed:true});
       const ab = v => C.exec('mix.ab',{v});
-      const chain = () => [U.mix.ab.cur,M.fxOrderOf(M.song),M.song.fxPin || 0];
-      const start = M.fxOrderOf(M.song);
+      const chain = () => [U.mix.ab.cur,M.song.buses.map(b => b.name)];
+      for (const name of ['A','B','C']) C.exec('bus.add',{name});
+      const start = M.song.buses.map(b => b.name);
       ab(1);
-      const a = [0,start,M.song.fxPin || 0];
-      C.exec('fx.order',{from:0,to:2});
-      const b = [1,[start[1],start[2],start[0]],1];
+      const a = [0,start];
+      C.exec('bus.move',{from:0,to:2});
+      const b = [1,[start[1],start[2],start[0]]];
       assert.deepStrictEqual(chain(),b);
       ab(0); assert.deepStrictEqual(chain(),a);
       Doc.undo(); assert.deepStrictEqual(chain(),b);
       Doc.redo(); assert.deepStrictEqual(chain(),a);
       const h = Doc.history.length;
       Doc.begin();
-      try { ab(1); C.exec('fx.order',{from:1,to:2}); ab(0); } finally { Doc.end(); }
+      try { ab(1); C.exec('bus.move',{from:1,to:2}); ab(0); } finally { Doc.end(); }
       Doc.collapse(h,'Compare');
       assert.deepStrictEqual(chain(),a);
       Doc.undo(); assert.deepStrictEqual(chain(),a);
       Doc.redo(); assert.deepStrictEqual(chain(),a);
-      ab(1); assert.deepStrictEqual(chain(),[1,[start[1],start[0],start[2]],1]);
+      ab(1); assert.deepStrictEqual(chain(),[1,[start[1],start[0],start[2]]]);
       C.exec('mix.abForget'); assert(!U.mix.ab);
       Doc.undo(); assert(!U.mix.ab);
       ab(0); Doc.load(original,{undoable:true}); assert(!U.mix.ab);
@@ -406,10 +407,10 @@ module.exports = (H, assert) => {
   };
 
   T['insert.move: the effects of a group change places as those of a track do, and it is one step to undo'] = async () => {
-    const original = V.clone(M.song), types = () => M.song.groups[0].inserts.map(x => x.type);
+    const original = V.clone(M.song), types = () => M.song.buses[0].inserts.map(x => x.type);
     try {
       await C.exec('song.init', {}, { confirmed: true });
-      C.exec('group.add');
+      C.exec('bus.add');
       for (const type of ['COMPRESSOR', 'DRIVE', 'FILTER']) C.exec('insert.add', { g: 0, type });
       assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
       const steps = Doc.history.length;
@@ -427,11 +428,11 @@ module.exports = (H, assert) => {
     const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
     try {
       await C.exec('song.init', {}, { confirmed: true });
-      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'COMPRESSOR' }); C.exec('fx.type', { k: 0, value: M0.FX_TYPES.indexOf('PLATE') });
+      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'COMPRESSOR' }); C.exec('bus.add', { type: 'PLATE' }); C.exec('bus.add', {});
       A.editBy([O.set(['tracks', 0, 'eq'], M0.EQ_DEFAULTS())], 'EQ');
       const cases = [[['bpm'], 97, 'song.bpm'], [['master'], 71, 'song.master'], [['tracks', 0, 'level'], 33, 'track.level'], [['tracks', 0, 'pan'], -20, 'track.pan'], [['tracks', 0, 'mute'], 1, 'track.mute'], [['tracks', 0, 'solo'], 1, 'track.solo'], [['tracks', 0, 'sends', 1], 40, 'track.send'],
         [['tracks', 0, 'eq', 'mid2'], 90, 'track.eq'], [['tracks', 0, 'eq', 'top'], 60, 'track.eq'], [['tracks', 0, 'eq', 'on'], 0, 'track.eqOn'], [['tracks', 0, 'inserts', 0, 'p', 1], 61, 'insert.param'], [['tracks', 0, 'inserts', 0, 'mix'], 55, 'insert.mix'], [['tracks', 0, 'inserts', 0, 'on'], 0, 'insert.bypass'],
-        [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['fx', 0, 'ret'], 44, 'fx.ret'], [['fx', 0, 'p', 0], 22, 'fx.param'], [['tracks', 0, 'patch', 'cut'], 70, 'song.edit'], [['swing'], 60, 'song.swing']];
+        [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['buses', 0, 'level'], 44, 'bus.level'], [['buses', 0, 'inserts', 0, 'p', 0], 22, 'insert.param'], [['tracks', 0, 'patch', 'cut'], 70, 'song.edit'], [['swing'], 60, 'song.swing']];
       for (const [path, v, id] of cases) { const h = Doc.history.length; assert.deepStrictEqual(ran(() => assert.strictEqual(A.editBy([O.set(path, v)], 'X'), true, path.join('.'))), [id], path.join('.')); assert.strictEqual(O.get(M.song, path), v, path.join('.')); assert.strictEqual(Doc.history.length, h + 1, 'one step: ' + path.join('.')); }
       // a filter mode whose SHAPE rests where it does nothing starts where it is heard; one already set stays
       C.exec('insert.type', { t: 0, slot: 0, value: M0.INSERT_TYPES.findIndex(x => x.name === 'MULTIMODE') }); const mode = n => M0.FILTERS.indexOf(n) - 1, shape = () => M.song.tracks[0].inserts[0].p[2];
@@ -447,7 +448,7 @@ module.exports = (H, assert) => {
       const ab = v => C.exec('mix.ab',{v});
       const owners = t => [{t,slot:0},{t:t-1,pad:0,slot:0},{g:0,slot:0}];
       const keys = t => owners(t).map(a => A.insList(M.song,a)[0].key);
-      C.exec('group.add');
+      C.exec('bus.add');
       for (const a of owners(1)) {
         const {slot,...owner} = a;
         C.exec('insert.add',{...owner,type:'COMPRESSOR'});
@@ -621,12 +622,12 @@ module.exports = (H, assert) => {
   };
   // as many effects as anybody wants, wherever a row of them stands: put in, saved and opened, moved, taken out, undone
   for (const [where, at, path] of /** @type {[string, any, (s: any) => any][]} */ ([
-    ['a track', { t: 1 }, s => s.tracks[1].inserts], ['a GROUP', { g: 0 }, s => s.groups[0].inserts], ['the master', { g: -1 }, s => s.mix.inserts],
+    ['a track', { t: 1 }, s => s.tracks[1].inserts], ['a BUS', { g: 0 }, s => s.buses[0].inserts], ['the master', { g: -1 }, s => s.mix.inserts],
     ['a pad', { pad: 2 }, s => s.tracks[M.song.tracks.findIndex(x => x.mode === 3)].kit[2].strip.inserts]]))
     for (const n of [1, 3, 12, 40]) T['inserts: ' + n + ' on ' + where + ', saved and opened, moved, taken out and undone'] = () => {
       const d = M.song.tracks.findIndex(x => x.mode === 3), a = where === 'a pad' ? { t: d, ...at } : at;
-      if (!M.song.groups?.length) C.exec('group.add', {});
-      Doc.dispatch([O.set(['tracks', 1, 'inserts'], []), O.set(['groups', 0, 'inserts'], []), O.set(['mix', 'inserts'], [])]);
+      if (!M.song.buses?.length) C.exec('bus.add', {});
+      Doc.dispatch([O.set(['tracks', 1, 'inserts'], []), O.set(['buses', 0, 'inserts'], []), O.set(['mix', 'inserts'], [])]);
       for (let i = 0; i < n; i++) assert(C.exec('insert.add', { ...a, type: i % 2 ? 'DRIVE' : 'COMPRESSOR' }), 'the ' + (i + 1) + 'th');
       const row = () => path(M.song), last = n - 1; assert.strictEqual(row().length, n);
       assert(C.exec('insert.param', { ...a, slot: last, k: 1, value: 77 })); assert.strictEqual(row()[last].p[1], 77);
@@ -655,17 +656,17 @@ module.exports = (H, assert) => {
     C.exec('eq.set', { eq: { on: 1, mid: 90 } }); assert.strictEqual(s().mix.eq.mid, 90);
     C.exec('mix.reset', {}); assert.strictEqual(s().mix.tape, M.MIX_DEFAULTS().tape); assert.strictEqual(s().master, 85);
   };
-  T['mix: groups cascade to a later one, and follow when one between is removed'] = () => {
-    Doc.dispatch([O.set(['groups'], [])]); for (let i = 0; i < 3; i++) C.exec('group.add', {});
-    C.exec('group.out', { g: 0, value: 3 }); C.exec('track.out', { t: 1, value: 3 });
-    assert.strictEqual(C.exec('group.out', { g: 2, value: 1 }), false, 'never back to an earlier one');
-    C.exec('group.remove', { g: 1 }); assert.strictEqual(M.song.groups[0].out, 2); assert.strictEqual(M.song.tracks[1].out, 2);
-    Doc.dispatch([O.set(['groups'], [])]); C.exec('group.studio', {}); assert.deepStrictEqual(M.song.groups.map(g => g.name), ['DRUMS', 'BASS', 'MUSIC']);
+  T['mix: buses play into each other, and follow when one between is removed'] = () => {
+    Doc.dispatch([O.set(['buses'], [])]); for (let i = 0; i < 3; i++) C.exec('bus.add', {});
+    C.exec('bus.out', { g: 0, value: 3 }); C.exec('track.out', { t: 1, value: 3 });
+    assert.strictEqual(C.exec('bus.out', { g: 2, value: 1 }), false, 'never back to the one that plays into it');
+    C.exec('bus.remove', { g: 1 }); assert.strictEqual(M.song.buses[0].out, 2); assert.strictEqual(M.song.tracks[1].out, 2);
+    Doc.dispatch([O.set(['buses'], [])]); C.exec('bus.studio', {}); assert.deepStrictEqual(M.song.buses.map(g => g.name), ['Drums', 'Bass', 'Music']);
   };
-  T['fx: a send effect by its name, in time where it is an echo; an aging is an insert, or a send\'s'] = () => {
-    C.exec('fx.type', { k: 0, value: 'ECHO' }); assert.strictEqual(M.song.fx[0].type, 'ECHO'); assert.strictEqual(M.song.fx[0].div, 3); assert(M.song.fx[0].sync);
+  T['mix: a bus by its effect\'s name; an aging is an insert of a track, or a bus'] = () => {
+    const n = M.song.buses.length; C.exec('bus.add', { type: 'ECHO' }); assert.deepStrictEqual([M.song.buses.length, M.song.buses[n].name, M.song.buses[n].inserts[0].type], [n + 1, 'Echo', 'ECHO']);
     Doc.dispatch([O.set(['tracks', 1, 'inserts'], [])]); C.exec('mix.aging', { id: 'tape', t: 1 }); assert(M.song.tracks[1].inserts.length > 0);
-    C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.fx[0].type, 'ROOM');
+    C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.buses[n + 1].inserts[0].type, 'ROOM');
   };
   T['inserts: a copy pushes those after it along, past the third too, with what addresses them'] = async () => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');

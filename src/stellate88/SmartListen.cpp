@@ -186,7 +186,7 @@ Heard listen(Studio& st, const Json& doc, double most, double enough, Sight* sig
     // the song from end to end, nothing soloed: a loop or a solo is how it is being worked on, not what it is
     Json d = doc;
     if (Json* ts = d.find("tracks")) for (size_t t = 0; t < ts->size(); ++t) if (ts->at(t)["solo"].num(0) != 0) ts->at(t).set("solo", 0);
-    if (Json* gs = d.find("groups")) for (size_t g = 0; g < gs->size(); ++g) if (gs->at(g)["solo"].num(0) != 0) gs->at(g).set("solo", 0);
+    if (Json* gs = d.find("buses")) for (size_t g = 0; g < gs->size(); ++g) if (gs->at(g)["solo"].num(0) != 0) gs->at(g).set("solo", 0);
     const auto held = songOf(d);
     const Song& s = *held;
     int bars = 0;

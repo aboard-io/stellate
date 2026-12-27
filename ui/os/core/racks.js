@@ -291,11 +291,11 @@ const addModule = async (g, def, row, lib) => {
 };
 
 // ======================================================================= in the song
-/** AUX OUT K (0 to 3) of the rack on track T sent TO a GROUP (1..; the number after the last makes one), or 0, its main output:
+/** AUX OUT K (0 to 3) of the rack on track T sent TO a bus (1..; the number after the last makes one), or 0, its main output:
  * one undo step's ops (docs/RACKS.md, Other outputs) @param {Song} song @param {number} t @param {number} k @param {number} to @returns {Op[]} */
 const auxOps = (song, t, k, to) => {
-  const O = window.S88Ops, m = window.S88, gs = song.groups || [], out = [0, 1, 2, 3].map(i => i === k ? to : (song.tracks[t].auxOut || [])[i] || 0);
-  return [...(to === gs.length + 1 && to <= m.MAX_GROUPS ? [O.set(['groups'], gs.concat([m.GROUP_DEFAULTS(gs.length)]))] : []), O.set(['tracks', t, 'auxOut'], out)];
+  const O = window.S88Ops, m = window.S88, gs = song.buses || [], out = [0, 1, 2, 3].map(i => i === k ? to : (song.tracks[t].auxOut || [])[i] || 0);
+  return [...(to === gs.length + 1 && to <= m.MAX_BUSES ? [O.set(['buses'], gs.concat([m.newBus(gs.length)]))] : []), O.set(['tracks', t, 'auxOut'], out)];
 };
 /** Losing a module, wiring its input or releasing its last target retires an instrument's knob.
  * @param {any} graph @returns {any} */
@@ -341,7 +341,7 @@ const mountOps = (song, t, x, o = {}) => {
   const tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
   const old = rackAt(song, t), only = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
   // (one that hangs on a track as an effect too stays as it is)
-  const hung = old && S.tracks.concat(S.groups || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
+  const hung = old && S.tracks.concat(S.buses || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
   const alone = only && !hung;
   // (an instrument that is one voice has it written on it: another program of it may be several, rack.program)
   if (x.mode === 1 && x.entry && x.entry.graph && W().list(x.entry.graph).length) { const e = clone(x.entry); for (const q of W().list(e.graph)) q.node.mono = 1; x = { ...x, entry: e, graph: e.graph }; }
@@ -363,7 +363,7 @@ const mountOps = (song, t, x, o = {}) => {
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
   // (one with no springs and no repeats of its own stands in a little of the song's room)
-  if (!list.length && !W().list(x.graph).some((/** @type {any} */ q) => q.node.fx) && (tr.sends || []).every((/** @type {number} */ v) => !v)) ops.push(O.set(['tracks', t, 'sends', 0], ROOM));
+  if (!list.length && !W().list(x.graph).some((/** @type {any} */ q) => q.node.fx) && (tr.sends || []).every((/** @type {number} */ v) => !v) && (song.buses || []).length) ops.push(O.set(['tracks', t, 'sends', Math.max(0, window.S88App.busHolding(song, 'space'))], ROOM));
   if (o.notes && tr.patterns && tr.patterns[0]) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], x.len), O.set(['tracks', t, 'patterns', 0, 'notes'], clone(x.notes)));
   return ops;
 };

@@ -415,16 +415,12 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on' || path[4] === 'drone' || path[4] === 'tabletop' || path[4] === 'fourth'); // (the Drone Lab's whole state, the Table's, the Fourth Hand's, as text)
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
   }
-  if (path[0] === 'groups' && typeof path[1] === 'number') {
+  if (path[0] === 'buses' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_GRP_SCALAR.has(k);
     if (n === 4) return k === 'sends';
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
-  }
-  if (path[0] === 'fx' && typeof path[1] === 'number') {
-    if (n === 3) return path[2] === 'ret' || path[2] === 'feed';
-    if (n === 4) return path[2] === 'p' && typeof path[3] === 'number';
   }
   return false;
 };
@@ -1295,13 +1291,12 @@ M.io = {
   let staleTimer = null;
 
   const parsePlace = (/** @type {any} */ pl) => {
-    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, group, send, or master.');
+    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, bus, or master.');
     if (pl.master) return [3, 0, -1];
-    if (pl.fx != null) return [2, pl.fx | 0, -1];
-    if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
-    if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.bus === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
+    if (pl.bus != null) return [1, pl.bus | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
-    throw new Error('Tap place must name t, group, fx, or master.');
+    throw new Error('Tap place must name t, bus, or master.');
   };
 
   const views = (/** @type {Float32Array} */ buf) =>

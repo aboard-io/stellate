@@ -480,12 +480,12 @@ struct Engine::TrackRt : LiveRt {
     } para;
 };
 
-// every row of a song's inserts: f(the row, whose it is). whose says the track (0..), -1 - g a GROUP, and otherwise the
+// every row of a song's inserts: f(the row, whose it is). whose says the track (0..), -1 - g a bus, and otherwise the
 // two below; a pad's row is asked for apart (eachPadRow), as its kits share one
 enum : int { ON_MASTER = -100, ON_LOOP = -200 };
 template <class F> void Engine::eachInsert(Song& S, F f) {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) f(S.tracks[size_t(t)].inserts, t);
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g) f(S.groups[size_t(g)].inserts, -1 - g);
+    for (int g = 0; g < std::min(numBuses, S.nBuses); ++g) f(S.buses[size_t(g)].inserts, -1 - g);
     f(S.mix.inserts, ON_MASTER);
     for (int l = 0; l < numLoops; ++l) f(S.loss[size_t(l)].inserts, ON_LOOP - l);
 }

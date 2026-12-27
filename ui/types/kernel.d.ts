@@ -106,8 +106,9 @@ interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: s
 /** a held bass: a note's name (as bass), and how many chords it holds under, this one first (1: this chord alone) */
 interface ChordPedal { note: string; span: number }
 interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
-interface Group { name?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
-/** a send effect's slot (song.fx: the load makes them three) */
+/** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
+interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
+/** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
@@ -132,14 +133,14 @@ interface SongData {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
   scenes: Scene[]; sections: Section[]; curScene?: number;
-  fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
+  prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -179,6 +180,16 @@ interface S88NamesApi {
 
 /** ui/os/doc/fold.js: window.S88Fold */
 interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: number): T; MAX: number }
+/** ui/os/doc/sends-to-buses.js: window.S88SendsToBuses */
+interface S88SendsToBusesApi {
+  toBuses(s: any): any; asBuses<T>(s: T): T; follow(s: any, next: any[], map: (g: number) => number): Op[]; effect(f: any, type: string): any;
+  /** what a bus is for: 'space', 'echo', 'colour' or '' */
+  kindOf(b: any): string;
+  /** the buses that are only sent to, by number */
+  returns(s: any): number[];
+  like(from: any, to: any): number[]; sent(sends: any, map: number[], n: number): number[]; takeReturns(s: any, from: any): number[];
+  NAMES: Record<string, string>;
+}
 /** what the fold-down did to a song (song.fold) */
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
@@ -405,6 +416,7 @@ interface S88SchemaApi {
 // the modules as globals (window.X in the page, globalThis.X in node)
 declare var S88Ops: S88OpsApi;
 declare var S88Fold: S88FoldApi;
+declare var S88SendsToBuses: S88SendsToBusesApi;
 declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;

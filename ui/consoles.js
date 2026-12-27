@@ -102,8 +102,8 @@ const partFor = (K, tr, role) => { const n = nameOf(tr), of = f => K.parts.find(
 const guess = tr => tr.role && tr.role !== 'AUTO' ? tr.role : tr.mode === 3 ? 'DRUMS' : tr.mode === 1 && /bass/i.test(nameOf(tr)) ? 'BASS' : /sung|singer/.test(nameOf(tr)) ? 'VOICE' : /\bpad\b|string/.test(nameOf(tr)) ? 'PAD' : 'KEYS';
 
 // ======================================================================= what a console may set, and what was there
-const TRACK = ['level', 'rides', 'pan', 'width', 'dynamics', 'eq', 'sends', 'inserts', 'strips'], SONG = ['fx', 'mix'];
-const PLAIN = { level: 80, pan: 0, width: 100, dynamics: 100, sends: [0, 0, 0], inserts: [] };
+const TRACK = ['level', 'rides', 'pan', 'width', 'dynamics', 'eq', 'sends', 'inserts', 'strips'], SONG = ['buses', 'mix'];
+const PLAIN = { level: 80, pan: 0, width: 100, dynamics: 100, sends: [], inserts: [] };
 // (rides: the LEVEL lanes drawn in its patterns, which play in place of the fader: they move with it, as SMART MIX moves them)
 const ridesOf = tr => (tr.patterns || []).flatMap((p, pi) => (p && p.lanes || []).flatMap((l, li) => l.dst === 'LEVEL' && Array.isArray(l.vals) ? [[pi, li, l.vals]] : []));
 const get = (tr, k) => k === 'rides' ? ridesOf(tr) : k === 'strips' ? tr.kit && tr.kit.map(p => (p && p.strip) || null) : tr[k];
@@ -133,7 +133,9 @@ const BARE = { name: '', bare: 1, parts: [{ for: ['ANY'], level: 0 }] };
 /** the song as it was before its console. What you changed since is yours, and stays */
 function before(song) {
   const s = Object.assign({}, song, { tracks: song.tracks.map(t => Object.assign({}, t)) }); delete s.console; delete s.mixWas;
-  const undo = (now, was, keys) => { for (const k of keys) if (k in was.set && same(get(now, k), was.set[k])) put(now, k, was.was[k]); };
+  // (the buses and what is sent to them are one thing: buses you changed stay, with all that goes to them)
+  const kept = song.mixWas && 'buses' in song.mixWas.set && !same(song.buses, song.mixWas.set.buses);
+  const undo = (now, was, keys) => { for (const k of keys) if (k in was.set && !(kept && /^(sends|strips)$/.test(k)) && same(get(now, k), was.set[k])) put(now, k, was.was[k]); };
   if (song.mixWas) undo(s, song.mixWas, SONG);
   s.tracks.forEach((t, i) => { const w = song.tracks[i].mixWas; delete t.mixWas; if (w) undo(t, w, TRACK); });
   return s;
@@ -166,6 +168,10 @@ function plan(now, song, K, amount, rep, heard, more) {
   const spaces = (K.spaces || []).map(sp => Object.assign({ name: sp.name }, space(sp))), hall = K.hall && spaces.find(s => s.name === K.hall.space);
   // (one of THE SINGERS with words to be followed has less of the hall than her seat would give her)
   const worded = tr => !!M.singerOn(tr) && tr.patterns.some(q => q.notes.some(n => n.w));
+  // each room is a bus: in the place of one of the song's that only sends go to, or after the last
+  const Q = root.S88SendsToBuses || require('./os/doc/sends-to-buses.js'), were = song.buses || [], free = Q.returns(song), seats = spaces.map((_, k) => free[k] ?? were.length + k - free.length), many = Math.max(were.length, ...seats.map(k => k + 1));
+  /** what a part or a drum sends: to the rooms, and to a bus that is not one as it did */
+  const sent = (now, of, t) => { const to = Array.from({ length: many }, (_, i) => free.includes(i) || i >= were.length ? 0 : (now || [])[i] || 0); spaces.forEach((s, k) => { to[seats[k]] = of(s); }); return to.map((v, i) => mixIn((now || [])[i] || 0, v, t)); };
   const back = x => x.sit.wet + (K.hall.trim || 0) - (worded(x.tr) ? WORDS_DRY : 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n, i: song.tracks.indexOf(tr), more: 0 }; });
   // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
   // Then how loud the part is with them on, and at a compressor (`dry`)
@@ -210,15 +216,15 @@ function plan(now, song, K, amount, rep, heard, more) {
     if (t > 0) set.inserts = keep.concat(mine.slice(0, room).map(q => { const o = olds.find(z => z.type === q.type); return o ? Object.assign({}, q, { p: mixIn(o.p.slice(0, q.p.length), q.p, t), mix: r1(o.mix + (q.mix - o.mix) * t) }) : Object.assign({}, q, { mix: r1(q.mix * t) }); }), t < 0.5 ? olds.filter(z => !mine.some(q => q.type === z.type)).slice(0, Math.max(0, room - mine.length)) : []);
     // the rooms: how loud each comes back against the part itself (its own rooms and no others: a console is its rooms too)
     const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = back(x); if (x.yours.room) for (const k in wet) wet[k] += x.yours.room;
-    const to = [0, 0, 0]; spaces.forEach((s, k) => { to[k] = wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100)); });
-    set.sends = mixIn(tr.sends || [0, 0, 0], to, t);
-    const heardIn = spaces.filter((s, k) => to[k] > 0).map(s => s.name); if (x.sit) said.push('sits ' + Math.round(x.sit.r) + ' m from the microphone'); else said.push(heardIn.length ? 'in the ' + heardIn.join(' and the ') : 'dry');
+    const much = s => wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100));
+    set.sends = sent(tr.sends, much, t);
+    const heardIn = spaces.filter(s => much(s) > 0).map(s => s.name); if (x.sit) said.push('sits ' + Math.round(x.sit.r) + ' m from the microphone'); else said.push(heardIn.length ? 'in the ' + heardIn.join(' and the ') : 'dry');
     // a kit: each drum on a strip of its own
     if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0;
-      const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null });
+      const S0 = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
       set.strips = tr.kit.map(pad => { if (!pad) return null; const kind = padIs(pad.name), q = K.pads[kind]; if (!q) return pad.strip || null; const a = Object.assign(S0(), pad.strip || {}), s = Object.assign({}, a), pn = Array.isArray(q.pan) ? q.pan[toms++ % q.pan.length] : q.pan || 0;
         s.level = r1(clamp(a.level * amp(((q.level || 0) - x.front) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
-        const w = [0, 0, 0]; spaces.forEach((sp, k) => { w[k] = q.wet && q.wet[sp.name] != null ? r1(clamp(100 * amp(q.wet[sp.name] - sp.db), 0, 100)) : 0; }); s.sends = mixIn(a.sends || [0, 0, 0], w, t);
+        s.sends = sent(a.sends, sp => q.wet && q.wet[sp.name] != null ? r1(clamp(100 * amp(q.wet[sp.name] - sp.db), 0, 100)) : 0, t);
         if (q.insert) { const n = fresh(q.insert); s.insert = Object.assign(n, { mix: r1(n.mix * t) }); } else if (t >= 0.5) s.insert = null; return s; }); said.push('each drum on its own'); }
     if (micSaid && !x.sit) said.push(micSaid);
     if (t === 0) for (const k in set) delete set[k];
@@ -228,7 +234,16 @@ function plan(now, song, K, amount, rep, heard, more) {
   // the rooms themselves, and the whole mix
   const top0 = Object.assign({}, song), mx = era ? Object.assign({}, K.master, era.master) : K.master || {}, m0 = Object.assign(M.MIX_DEFAULTS(), song.mix || {});
   if (t > 0 && !(K.bare && !era)) {
-    if (!K.bare) top0.fx = (song.fx || []).map((f, k) => { const s = spaces[k]; if (!s) return t === 1 ? { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0, boost: 0 } : f; return f.type === s.slot.type ? Object.assign({}, s.slot, { p: mixIn(f.p, s.slot.p, t), ret: r1(f.ret + (s.slot.ret - f.ret) * t) }) : Object.assign({}, s.slot, { ret: s.slot.ret }); });
+    if (!K.bare) {
+      top0.buses = Array.from({ length: many }, (_, i) => were[i]);
+      spaces.forEach((s, k) => {
+        const i = seats[k], was = were[i], x = M.insert(Q.effect(s.slot, s.slot.type)), had = was && (was.inserts || [])[0], same1 = had && had.type === x.type;
+        if (same1) x.p = mixIn(had.p.slice(0, x.p.length), x.p, t);
+        top0.buses[i] = M.newBus(i, { name: s.name.charAt(0).toUpperCase() + s.name.slice(1), level: same1 ? r1(was.level + (s.slot.ret - was.level) * t) : s.slot.ret, inserts: [x] });
+      });
+      // (the song's other rooms, which nothing is sent to now)
+      if (t === 1) while (top0.buses.length && free.includes(top0.buses.length - 1) && !seats.includes(top0.buses.length - 1)) top0.buses.pop();
+    }
     const m = Object.assign({}, m0), step = (k, v) => { if (v != null) m[k] = r1(m0[k] + (v - m0[k]) * t); };
     step('width', mx.width ?? 100); step('glue', mx.glue ?? 0); step('tape', mx.tape ?? 0); step('consoleDrive', mx.desk ?? 0); step('ceiling', mx.ceiling ?? -1); if (mx.monoHz) step('monoHz', mx.monoHz); m.consoleOn = 1; m.limiter = 1; if (mx.monoBass != null && t >= 0.5) m.monoBass = mx.monoBass;
     m.eq = eqPart(m0.eq, eqOf(mx.eq || {}, null, 0), t);

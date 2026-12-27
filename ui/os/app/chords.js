@@ -131,7 +131,7 @@ const hearIn = (/** @type {ChordLike[]} */ chs, /** @type {number} */ i, /** @ty
 // notes heard for a moment on the track chosen (or the first that sounds): a chord edited, a note on VOICES pressed
 A.hearNotes = (notes, s) => {
   const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
-    !s.groups?.[(tr.out||0)-1]?.mute;
+    !s.buses?.[(tr.out||0)-1]?.mute;
   const poly=(/** @type {Track} */ tr)=>tr.mode===0 && audible(tr);
   const selected=s.tracks[U.track];
   let t=selected && poly(selected)?U.track:s.tracks.findIndex(poly);

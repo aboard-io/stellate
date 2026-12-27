@@ -34,12 +34,11 @@ enum DestField {
     F_DRV_SPEED, F_DRV_VIB_DEPTH, F_DRV_VIB_SPEED, F_DRV_VIB_DELAY, F_DRV_PORTA, // the music driver's (section 24)
     F_OP_SUB, F_OP_DENS, F_OP_PMOD, F_LFO_GLIDE, // section 31: an operator's SUB, DENSITY and PITCH MOD; an LFO's GLIDE
     // the track's
-    F_T_LEVEL, F_T_PAN, F_T_SEND, F_T_EQ, F_T_INS, F_T_INSMIX, // (op: the send 0..2, the EQ band 0..3, the insert 0..2; sub: its parameter)
+    F_T_LEVEL, F_T_PAN, F_T_SEND, F_T_EQ, F_T_INS, F_T_INSMIX, // (op: the bus 0.., the EQ band 0..3, the insert 0..2; sub: its parameter)
     F_T_PADMUTE, // a DRUMS track's pad (op: 0..15) silent from a step on: a lane's value 64 and up mutes it (Sequencer.cpp); no route moves it
     F_OP_COARSE, // (s88-voicebatch-sample) a SAMPLE operator's COARSE, semitones (op: 0..3)
-    F_T_FEED,    // the DSP-88 chain's FEED of a slot (op: 0..2), song-wide: every track's move adds (Process.cpp)
     F_T_WIDTH,   // the strip's WIDTH (0..200)
-    F_T_FXP,     // a send slot's parameter (op: the slot 0..2, sub: 0..3; section 37), song-wide as FEED: every track's move adds
+    F_T_FXP,     // the first effect of a bus (op: the bus, sub: its parameter 0..3; section 37), song-wide: every track's move adds
     F_T_KEYHP, F_T_PADLEVEL, F_T_PADPAN, F_T_PADSEND, // the MXA-88 desk (section 35): an insert's key high-pass (op: the insert); a pad strip's (op: the pad; sub: the send)
     F_FSHAPE, // the filter's SHAPE (section 50)
     F_CUT2, F_RES2, F_FENV2, F_FSHAPE2, F_PUSH, // the second filter's, and the gain into the drive before it
@@ -54,6 +53,8 @@ enum DestField {
 int padMuteDest(int pad);  // PAD n MUTE's index (pad 0..15)
 int padMutePad(int dest);  // the pad a PAD n MUTE destination mutes; -1: another destination
 int padStripDest(int pad); // PAD n LEVEL's index; PAN, SEND A, B and C are the four after it
+int sendDest(int bus);    // SEND A.. for a bus (0..)
+int fxpDest(int bus);     // FX A P1 for a bus; its P2 to P4 are the three after it
 int padDrumDest(int pad);  // PAD n TUNE's index; TONE, SNAP and DECAY are the three after it
 
 struct DestDef {

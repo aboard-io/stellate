@@ -37,11 +37,11 @@ function leaves() {
 function borrow(el, host) {
   const h = P().h, line = h('p', { role: 'status', class: 'tt-wait' }, msg('tape-table-getting-the-table-ready')), box = h('div', { class: 'pl tt' }, line), kernel = root.S88Kernel.open({ sound: true }); let w = null, had = '', first = null;
   el.replaceChildren(box); if (host.stopPlayback) host.stopPlayback();
-  const bare = s => { const t = s.tapeTable && Object.assign({}, s.tapeTable, { always: 0 }); if (t) delete t.tape; return JSON.stringify([t || 0, s.fx]); };
+  const bare = s => { const t = s.tapeTable && Object.assign({}, s.tapeTable, { always: 0 }); if (t) delete t.tape; return JSON.stringify([t || 0, s.buses]); };
   const home = async () => {
     if (!w) return; const was = w.S88.song, ran = w.S88App.tapeNow() || {}; if (bare(was) === had && !(ran.state === 'PLAY' && (ran.laps || 0) > 0)) return;
     w.S88App.playing() && w.S88C.exec('transport.stop'); const { song, media } = await w.S88L.songWithMedia(JSON.stringify(was)), map = await root.S88.audioIn(media || []); w.S88L.remapMedia(song, map);
-    const O = root.S88Ops, t = song.tapeTable; if (t) t.always = first ? first.always : 0; const ops = [O.set(['tapeTable'], t)]; if (JSON.stringify(song.fx) !== JSON.stringify(root.S88.song.fx)) ops.push(O.set(['fx'], song.fx));
+    const O = root.S88Ops, t = song.tapeTable; if (t) t.always = first ? first.always : 0; const ops = [O.set(['tapeTable'], t)]; if (JSON.stringify(song.buses) !== JSON.stringify(root.S88.song.buses)) ops.push(O.set(['buses'], song.buses));
     root.S88Doc.dispatch(ops, { label: 'TAPE TABLE' }); if (host.changed) host.changed(-1); if (host.toast) host.toast(t ? msg('tape-table-the-tape-table-is-in-your') : msg('tape-table-the-tape-table-is-out-of'));
   };
   const me = page = { el, box, off() { home().catch(e => { root.S88Faults.error('the tape was not brought back', e); if (host.toast) host.toast(msg('tape-table-the-tape-could-not-be-brought')); }).then(() => kernel.close()); } };
@@ -124,14 +124,14 @@ function build(el, host, w) {
     left: ['Left side', { icon: 'sides', hue: 'level' }, 0], right: ['Right side', { icon: 'sides', hue: 'level' }, 0], hum: ['Hum', { icon: 'dots', hue: 'grit' }, 0.4], cross: ['Leaks across', { icon: 'sides' }, 0.5] };
   const panels = {
     tape() {
-      const t = table(), free = t.lock === 'FREE', rec = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, fx = M.song.fx || [];
+      const t = table(), free = t.lock === 'FREE', rec = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, buses = M.song.buses || [];
       const from = btn(t.from === -1 ? msg('tape-table-the-song') : t.from === -2 ? msg('tape-table-nothing') : (tracks[t.from] || {}).name || msg('tape-table-track', { index: t.from + 1 }), 'down', ev => P().menu(ev.currentTarget, [{ head: msg('tape-table-records') }, { label: msg('tape-table-the-song'), on: t.from === -1, go: () => run('tapeTable.from', { value: -1 }) }, ...tracks.map((x, i) => ({ label: x.name || msg('tape-table-track', { index: i + 1 }), on: t.from === i, go: () => run('tapeTable.from', { value: i }) })), { label: msg('tape-table-nothing'), on: t.from === -2, go: () => run('tapeTable.from', { value: -2 }) }], { label: msg('tape-table-what-it-records') }), { k: 'from', name: 'What it records', tip: C.tipOf('tapeTable.from') });
       return [
         set('Loop', h('label', { class: 'tt-lab' }, msg('tape-table-records'), from), free ? dial('tapeTable.secs', {}, 'Time', { min: 5, max: Math.max(120, Math.min(3600, A.tapeSecs() * 2)), look: 'time', icon: 'clock', format: time }) : dial('tapeTable.bars', {}, 'Bars', { min: 0.25, max: Math.max(32, t.bars * 2), step: 0.25, shape: 'cog', format: v => Math.round(v * 100) / 100, icon: 'loop' }), btn(msg('tape-table-more-tape'), 'plus', longer, { ...doc('tapeTable.more', { value: 10 }), k: 'more-tape' }), dial('tapeTable.cut', {}, 'Splice', { look: 'time', icon: 'sides' }), h('span', { class: 'tt-note' }, (free ? msg('tape-table-length-free', { length: metres(A.tapeLength()), time: time(A.tapeSecs()) }) : msg('tape-table-length-song', { length: metres(A.tapeLength()), time: time(A.tapeSecs()), speed: root.S88Units.number(A.tapeSpeed(), { upTo: 1 }) })))),
         set('Sound', dial('tapeTable.level', {}, 'Level', { size: 'big' }), dial('tapeTable.hiss', {}, 'Hiss', { look: 'grit', hue: 'grit', icon: 'dots' }), (free || !t.tape) && dial('tapeTable.speed', {}, 'Speed', { min: 4.75, max: 38.1, look: 'speed', format: v => (Math.round(v * 10) / 10) + '' }), rec && dial('tapeTable.feed', {}, 'Feedback'), rec && dial('tapeTable.keep', {}, 'Keep', { icon: 'copies', hue: 'move' })),
         ...(t.things.some(Path.free) ? [floor()] : []),
         set('Room', dial('tapeTable.light', {}, 'Light', { look: 'level', icon: 'dial', hue: 'time' })),
-        set('Effects', ...[0, 1, 2].filter(k => fx[k] && fx[k].type !== 'OFF').map(slot => dial('tapeTable.send', { slot }, nice(fx[slot].type), { look: 'sends', shape: 'cap' })), !fx.some(f => f && f.type !== 'OFF') && h('span', { class: 'tt-note' }, msg('tape-table-the-song-has-no-effects-on'))),
+        ...(buses.length ? [set('Sends', ...buses.map((b, slot) => dial('tapeTable.send', { slot }, b.name, { look: 'sends', shape: 'cap' })))] : []),
       ];
     },
     head(k) {

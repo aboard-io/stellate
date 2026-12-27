@@ -18,8 +18,7 @@ namespace s88 {
 
 enum TapPlaceKind : uint8_t {
     TAP_PLACE_TRACK = 0,
-    TAP_PLACE_GROUP = 1,
-    TAP_PLACE_FX = 2,
+    TAP_PLACE_BUS = 1,
     TAP_PLACE_MASTER = 3,
 };
 
@@ -210,11 +209,8 @@ public:
     inline bool trackWatched(int t) const {
         return blockActive && t >= 0 && t < 32 && ((blockTrackMask >> t) & 1u) != 0;
     }
-    inline bool groupWatched(int g) const {
-        return blockActive && g >= 0 && g < 4 && ((blockGroupMask >> g) & 1u) != 0;
-    }
-    inline bool fxWatched(int k) const {
-        return blockActive && k >= 0 && k < 8 && ((blockFxMask >> k) & 1u) != 0;
+    inline bool busWatched(int g) const {
+        return blockActive && g >= 0 && g < 32 && ((blockBusMask >> g) & 1u) != 0;
     }
     inline bool masterWatched() const { return blockActive && blockMaster; }
     bool placeWatched(TapPlace place) const;
@@ -390,7 +386,7 @@ private:
     double blockPos16 = 0;
     double blockInc16 = 0;
     uint32_t blockTrackMask = 0;
-    uint8_t blockGroupMask = 0;
+        uint32_t blockBusMask = 0;
     uint8_t blockFxMask = 0;
     bool blockMaster = false;
     int blockSlots[MAX_WATCHERS] = {};
