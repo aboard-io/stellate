@@ -72,18 +72,40 @@ function place(id, name, path, value) {
 const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.join('.'), label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
   step: 0.1, format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
+// ---- a track of notes only, which plays another track's instrument: that track has the sound, its effects, its level and its pan
+/** the track whose instrument track t plays, -1 when it has one of its own */
+const midiInto = t => E.playsInto(S(), t);
+/** where its notes go: an instrument of its own, or the one of another track */
+function midiMenu(el, t) {
+  const into = midiInto(t), can = S().tracks.map((_, k) => k).filter(k => k !== t && !E.whyNotInto(S(), t, k));
+  menu(el, [{ head: msg('midi-to') }, { label: msg('midi-own'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) },
+    ...can.map(k => ({ label: nice(S().tracks[k].name), note: String(k + 1), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) }))], { label: msg('midi-to') });
+}
+/** the button that says where, in the place of the volume and the pan. In a head of a phone it is a sign */
+function midiTo(t, at, small) {
+  const to = nice(S().tracks[midiInto(t)].name), said = msg('midi-to-of', { name: nice(S().tracks[t].name), to });
+  const o = { 'aria-haspopup': 'menu' }, go = e => midiMenu(e.currentTarget, t);
+  if (small) return key('midi', at + '.midi', icon('midi', 16), said, null, go, o);
+  return h('button', { type: 'button', class: 'midito', 'data-k': at + '.midi', title: said, 'aria-label': said, onclick: go, ...o }, h('i', { 'aria-hidden': 'true' }, '→'), h('span', null, to), icon('down', 12));
+}
+/** on the track that is played: who plays it */
+function midiFrom(t, name) {
+  const who = E.handsOf(S(), t);
+  return who.length > 0 && key('from', `tr${t}.from`, icon('midi', 16), msg('midi-from-of', { name, who: W.S88L10n.list(who.map(k => nice(S().tracks[k].name))) }), null,
+    e => menu(e.currentTarget, [{ head: msg('midi-from') }, ...who.map(k => ({ label: nice(S().tracks[k].name), note: String(k + 1), go: () => choose(k) }))], { label: msg('midi-from') }), { 'aria-haspopup': 'menu' });
+}
 /** every head is made here, with the same things in the same places */
-function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved }) {
+function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from }) {
   const own = e => !e.target.closest('.hb, .rg');
-  const el = h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
+  const el = h('div', { ...at, class: 'head' + cls + (midi ? ' midi' : '') + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     // (at the keyboard, what is chosen already is opened, as a clip is)
     onclick: e => { if (own(e)) if (on && !e.detail && e.target.closest('.name')) open(); else choose(); }, ondblclick: e => { if (own(e)) open(); },
   },
   h('span', { class: 'tile', title }, icon(sign, 18)),
   h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', { class: moved ? 'moved' : null }, name), badge),
-  !small && h('span', { class: 'tools' }, kit, moves,
+  !small && h('span', { class: 'tools' }, from, kit, moves,
     more && key('more', id + '.menu', icon('more', 16), msg('daw-menu-for', { name }), null, e => more(e.currentTarget), { 'aria-haspopup': 'menu' })),
-  h('span', { class: 'keys' + (small && kit ? ' three' : '') }, keys, small && kit), !small && vol, !small && pan, meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
+  h('span', { class: 'keys' + (small && (kit || midi) ? ' three' : '') }, keys, small && (kit || midi)), !small && (midi || vol), !small && !midi && pan, midi ? '' : meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
   if (more) W.S88Hold.rests(el, () => more(el.querySelector('.name')));
   return el;
 }
@@ -245,11 +267,12 @@ const mute = (t, name, tr) => key('m', `tr${t}.mute`, msg('daw-mute-short'), msg
 const solo = (t, name, tr) => key('s', `tr${t}.solo`, msg('daw-solo-short'), msg('daw-solo-button', { name }), tr.solo, () => act('track.solo', { t }));
 const armed = (t, name, tr) => records(tr) ? key('r', `tr${t}.arm`, h('u'), msg('track-arm', { name }), tr.arm, () => arm(t)) : h('i', { class: 'hb gap' });
 function head(t, small) {
-  const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], sound = SI.of(tr);
-  const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
+  const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], midi = midiInto(t) >= 0, sound = midi ? { id: 'midi', name: msg('midi-only') } : SI.of(tr);
+  const badge = midi ? h('em', { class: 'ff-badge notes' }, 'MIDI') : tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small, moved: small && !!moving(t),
-    said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
-    moves: key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: midi ? `${name}, ${msg('midi-only')}` : g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
+    // (what moves a sound does nothing here, unless a line was there before)
+    moves: (!midi || !!moving(t)) && key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     kit: isKit(t) && kitKey(t, name),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
@@ -654,7 +677,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { midiInto, midiMenu, midiTo, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

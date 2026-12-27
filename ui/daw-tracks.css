@@ -27,18 +27,19 @@
 .lcd .clock { min-width: 84px; color: #cfd4d6 }
 .pl .lcd button:hover { background: #3a3f45 }
 /* (the tempo is dragged up and down, or pressed) */
-.pl .lcd [data-k=tempo-menu] { cursor: ns-resize; touch-action: none } .lcd [data-k=tempo-menu] b { min-width: 27px; text-align: end } .tempo-drag, .tempo-drag * { cursor: ns-resize !important; user-select: none }
+.pl .lcd [data-k=tempo-menu] { cursor: ns-resize; touch-action: none } .lcd [data-k=tempo-menu] b { min-width: 27px; text-align: end } .lcd .turning { background: #3a3f45 }
 .tempo-line { margin: 6px 12px; max-width: 330px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
-.bar .lr { display: grid; gap: 3px; width: 72px; margin: 0 6px }
-.bar .lr .lvl { height: 6px }
+.bar .lr { display: grid; gap: 3px; width: 150px; margin: 0 6px }
+.pl .bar .lr .rg { width: 100%; min-width: 0; height: 30px; min-height: 30px } .loud { display: grid; gap: 6px; min-width: 240px; padding: 6px 12px 12px } .loud .lvl { height: 6px; --flat: 1 }
+.bar .lr .lvl { height: 3px }
 /* (a tablet: the same things, closer together) */
 #daw .bar.mid { gap: 3px } .bar.mid > div { gap: 1px } .bar.mid .lcd { margin-inline-start: 3px } .bar.mid .lcd > * { padding: 0 6px !important }
-.bar.mid .lcd .pos { min-width: 72px } .bar.mid .lcd .clock { min-width: 60px } .bar.mid .lr { width: 42px; margin: 0 3px }
+.bar.mid .lcd .pos { min-width: 72px } .bar.mid .lcd .clock { min-width: 60px } .bar.mid .lr { width: 90px; margin: 0 3px } .bar.mid .lr .rg > b { display: none }
 .pl .bar.mid .song { padding: 0 6px; gap: 3px }
 /* (a phone on its side with its camera in the corner: the bar steps aside, and nothing else does) */
 @media (orientation: landscape) { #daw .bar { padding-inline: max(12px, var(--cam-l, 0px)) max(12px, var(--cam-r, 0px)) } }
-@media (max-width: 1160px) { #daw .bar:not(.small) { gap: 6px } .bar:not(.small) .lcd { margin-inline-start: 2px } .bar:not(.small) .lcd > * { padding: 0 6px !important } .bar:not(.small) .lr { width: var(--tap) } }
+@media (max-width: 1160px) { #daw .bar:not(.small) { gap: 6px } .bar:not(.small) .lcd { margin-inline-start: 2px } .bar:not(.small) .lcd > * { padding: 0 6px !important } .bar:not(.small) .lr { width: 90px } .bar .lr .rg > b { display: none } }
 @media (max-width: 960px) { .bar:not(.small) .clock { display: none } }
 #daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 3px; padding: 0 3px 0 0 }
 .pl .bar.small .pl-q, .pl .bar.small .song { width: var(--tap); min-height: var(--tap); padding: 0 !important; justify-content: center }
@@ -57,10 +58,10 @@
 .lvl-top { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #3c4348; opacity: 0 }
 .lvl.over .lvl-top { inset: 0 0 auto !important; height: 3px; background: var(--pl-hot); opacity: 1 !important }
 /* (one that lies down) */
-:is(.lr, .mxln, .near-card.strip) .lvl { --flat: 1 }
-:is(.lr, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
-:is(.lr, .mxln, .near-card.strip) .lvl-top { inset: 0 auto 0 0; width: 2px; height: auto }
-:is(.lr, .mxln, .near-card.strip) .lvl.over .lvl-top { inset: 0 0 0 auto !important; width: 3px; height: auto }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl { --flat: 1 }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl-top { inset: 0 auto 0 0; width: 2px; height: auto }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { inset: 0 0 0 auto !important; width: 3px; height: auto }
 
 /* ---- the head of the dock, and the tabs of a phone */
 .dockhead { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 3px; padding: 0 6px; background: var(--ground); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
@@ -163,6 +164,11 @@
 .pl .hb.r u { width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid #7d8488 }
 .pl .hb.r[aria-pressed=true] { background: var(--pl-hot) } .pl .hb.r[aria-pressed=true] u { background: #fff; border-color: #fff }
 .pl .hb.lanes[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+/* (a track of notes only: where they go, in the place of the volume and the pan) */
+.arr .head > .midito { grid-area: 2 / 3 / 3 / 6 } .name .ff-badge.notes { font-style: normal }
+.pl .midito svg { width: 12px; height: 12px }
+.pl .midito { display: flex; align-items: center; gap: 6px; min-width: 0; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--pl-ink); background: rgba(28,30,33,.09) }
+.pl .midito:hover { background: rgba(28,30,33,.18) } .midito span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start } .midito :is(svg, i) { flex: none; font-style: normal }
 /* (left and right go out from the middle) */
 .arr.small .head { grid-template: 24px var(--tap) / 1fr 6px; gap: 0 3px; padding-inline: 12px 3px }
 .arr.small .tile, .arr.small .name small { display: none }

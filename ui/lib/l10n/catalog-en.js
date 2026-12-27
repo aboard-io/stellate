@@ -10390,6 +10390,13 @@ scale-family-colour = Rare colours
 scale-family-thaat = Thaats
 scale-family-melakarta = The 72 melakartas
 scale-family-more = Others
+midi-only = MIDI-only track
+midi-to = MIDI to
+midi-to-of = { $name }: MIDI to { $to }
+midi-own = Own instrument
+midi-from = MIDI from
+midi-from-of = { $name } is played by { $who }
+midi-open = Open { $name }
 `,
 `tablething-airbed-title = Airbed
 tablething-airbed-about = An air mattress with reeds and horns in its valves. Every note breathes the air of the others.

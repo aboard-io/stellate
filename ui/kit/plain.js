@@ -32,6 +32,7 @@ const ICONS = {
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
   mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
   drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
+  midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
 const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d && w === 2.2) w = size < 26 ? 1.25 : 0.9;
@@ -102,6 +103,28 @@ function valued(e, o, show) {
  *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, or a press
  *  on its number, to type one; a double click puts it back, or where it has no such
  *  place asks for a number. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+/** A NUMBER THAT IS DRAGGED OR PRESSED, where there is no room for a bar: the tempo at the top. A drag up or to the right is more, with Shift
+ *  finely; a press opens what it has. o: min, max, step, value(), set(v, gesture), open(event), done(), and what else the button is told */
+function number({ min, max, step = 1, px = 2, value, set, open, done, ...more }, ...inside) {
+  let dragged = false;
+  const e = h('button', { type: 'button', ...more, onclick: ev => { if (dragged) { dragged = false; ev.preventDefault(); return; } open(ev); } }, ...inside);
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button) return;
+    dragged = false;
+    const from = { x: ev.clientX, y: ev.clientY, v: value() }, id = 'drag' + (++drags); let on = false;
+    const over = () => { if (!on) return; e.classList.remove('turning'); root.S88Plain.dragging = false; done?.(); };
+    root.S88Hold.start(ev, { waits: true, end: over, cancel: () => { if (on) set(from.v, id); over(); },
+      move: q => {
+        const by = from.y - q.clientY + q.clientX - from.x;
+        if (!on && Math.abs(by) < 4) return;
+        if (!on) { on = dragged = root.S88Plain.dragging = true; e.classList.add('turning'); }
+        const to = q.shiftKey ? step / 10 : step;
+        // (back where it began, it is what it was, to the last figure)
+        set(by ? clamp(+(Math.round((from.v + by * to / px) / to) * to).toFixed(6), min, max) : from.v, id);
+      } });
+  });
+  return e;
+}
 /** WORDS IN WHICH AN LFO IS NAMED, as the page shows them: a small wave and its number stand for "LFO 1". The name is still there for a
  *  screen reader and a search. Text that names none comes back as it is */
 const LFO_WAVE = 'M1 6C3 1 5 1 7 6S11 11 13 6S17 1 19 6';
@@ -328,5 +351,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, lfos, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, icon, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

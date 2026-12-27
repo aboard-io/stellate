@@ -73,15 +73,15 @@ function strip(o, show) {
   return h('div', { class: 'mxst' + (o.cls ? ' ' + o.cls : '') + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.title || o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
   o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(deep)), show.snd && (o.snd || blank(shared().length * tall())),
-  o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...level(o),
+  o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...(o.midi ? [h('div', { class: 'mxf' }), h('div', { class: 'db' }, 'MIDI')] : level(o)),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: e => { if (o.on && !e.detail) o.open(); else o.choose(); }, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
 /** one channel of a phone: its fader, which says its name and its level, and M and S. Its sign opens the whole strip */
 function line(o) {
-  const put = o.put || g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg');
-  const fd = range({ id: 'mxl' + o.id, song: o.path.join('.'), label: o.name, about: msg('track-volume-of', { name: o.name }), max: 100, step: 0.1, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
+  const put = o.put || g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg, .midito');
+  const fd = o.midi ? h('span', { class: 'mxmidi' }, h('b', null, o.name), TR.midiTo(o.midi.t, 'mxl' + o.id)) : range({ id: 'mxl' + o.id, song: o.path.join('.'), label: o.name, about: msg('track-volume-of', { name: o.name }), max: 100, step: 0.1, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
     set: (up, drag) => put(toLevel(up), drag), done: paint });
-  fd.setAttribute('aria-label', msg('track-volume-of', { name: o.name }));
+  if (!o.midi) fd.setAttribute('aria-label', msg('track-volume-of', { name: o.name }));
   return h('div', { class: 'mxln' + (o.cls ? ' ' + o.cls : '') + (o.on ? ' on' : '') + (o.off ? ' off' : '') + (Array.isArray(o.keys) ? '' : ' wide'), role: 'group', 'aria-label': o.title || o.name, 'data-card': o.id, 'data-strip': o.id, style: { '--c': o.c, '--tint': tint(o.c) }, onclick: e => { if (own(e)) one(o); } },
     h('button', { type: 'button', class: 'name', 'data-k': 'st' + o.id, 'aria-label': msg('mixer-open-channel', { name: o.name }), title: msg('mixer-open-channel', { name: o.name }), onclick: e => { e.stopPropagation(); one(o); } }, h('span', { class: 'tile' }, icon(o.sign, 18)), icon('fwd', 14)), fd,
     o.at != null ? TR.meter(o.at) : h('i', { class: 'nolvl' }), Array.isArray(o.keys) ? o.keys.slice(0, 2) : '');
@@ -106,6 +106,9 @@ const pan = (id, name, path, value, put = g.set(path, 'PAN')) => {
 
 function track(t) {
   const tr = S().tracks[t], name = nice(tr.name), at = { t }, sound = SI.of(tr);
+  // (notes only: the track that it plays has the sound, and all that is done to it)
+  if (TR.midiInto(t) >= 0) return { id: 't' + t, name, title: name + ', ' + msg('midi-only'), cls: 'notesonly', midi: { t }, c: color(t), sign: 'midi', on: U.t === t && !U.bus, off: tr.mute, choose: () => TR.choose(t), open: () => TR.openAt('notes', t), more: el => g.trackMenu(el, t),
+    out: outTo('t' + t, name, nice(S().tracks[TR.midiInto(t)].name), el => TR.midiMenu(el, t)), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)], path: ['tracks', t, 'level'] };
   return { id: 't' + t, name, c: color(t), sign: sound.id, on: U.t === t && !U.bus, off: tr.mute, choose: () => TR.choose(t), open: () => TR.openAt('sound', t), more: el => g.trackMenu(el, t),
     out: outTo('t' + t, name, R.goesTo(t), el => R.goes(el, t)), ins: inserts(tr.inserts, at, name), snd: sends(tr, ['tracks', t], name),
     pan: pan('t' + t, name, ['tracks', t, 'pan'], tr.pan), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)],

@@ -7002,3 +7002,12 @@ scale-family-colour = Rare colours
 scale-family-thaat = Thaats
 scale-family-melakarta = The 72 melakartas
 scale-family-more = Others
+
+# A track of notes only, which plays another track's instrument
+midi-only = MIDI-only track
+midi-to = MIDI to
+midi-to-of = { $name }: MIDI to { $to }
+midi-own = Own instrument
+midi-from = MIDI from
+midi-from-of = { $name } is played by { $who }
+midi-open = Open { $name }

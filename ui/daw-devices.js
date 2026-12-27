@@ -83,7 +83,10 @@ function channel(id, name, path, q, c, out) {
 function cards() {
   const s = S(), id = U.bus;
   if (!id) {
-    const t = U.t, tr = s.tracks[t];
+    const t = U.t, tr = s.tracks[t], into = TR.midiInto(t);
+    // (notes only: the instrument, its effects and its channel are the other track's)
+    if (into >= 0) return [{ id: 'midi' + t, name: msg('midi-to'), sections: [{ w: [1, 1, 1], fits: true, body: () => h('div', { class: 'dvmidi' }, TR.midiTo(t, 'dv' + t),
+      h('button', { type: 'button', class: 'pl-b', 'data-k': 'dv.midi.open', onclick: () => TR.openAt('sound', into) }, icon(SI.of(s.tracks[into]).id, 16), msg('midi-open', { name: nice(s.tracks[into].name) }))) }] }];
     return [...instrument(t), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), ['tracks', t], tr, color(t), { says: R.goesTo(t), go: el => R.goes(el, t) })];
   }
   const parts = g.mixCards(), n = Number(id.replace(/\D/g, ''));

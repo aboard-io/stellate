@@ -54,6 +54,7 @@
 .mxln .tile { flex: none; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .mxln.off .tile { filter: grayscale(1); opacity: .55 }
 .pl .mxln .name { grid-area: 1 / 1 / 3 / 2; display: flex; align-items: center; gap: 3px; width: 48px; height: var(--tap); padding: 0; color: var(--pl-soft) }
+.mxln .mxmidi { grid-area: 1 / 2 / 3 / 3; display: flex; align-items: center; gap: 6px; min-width: 0 } .mxmidi b { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 } .pl .mxmidi .midito { flex: 1; height: var(--tap); font-size: 14px }
 .mxln .rg { grid-area: 1 / 2 } .mxln .rg > b { padding-inline-start: 12px; font-weight: 600 }
 .mxln .lvl { grid-area: 2 / 2; height: 3px } .mxln.wide > :is(.rg, .lvl) { grid-column: 2 / -1 }
 .pl .mxln .hb { grid-row: 1 / 3; width: var(--tap); height: var(--tap); font-size: 14px; border-radius: 6px }
@@ -119,3 +120,6 @@
 .mxln.ofkit { padding-inline-start: 30px } .mxln.ofkit .tile { background: var(--tint); color: var(--c) }
 .pl .lines > .pl-b.eachdrum { position: relative; min-height: 48px; justify-content: flex-start; padding: 0 24px !important; font-size: 14px; background: var(--pl-face) }
 .eachdrum::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
+/* a track of notes only among the devices: where they go, and the way there */
+.dvmidi { display: grid; gap: 12px; align-content: start; padding: 6px 0 } .pl .dvmidi .midito { height: 36px; font-size: 14px } .pl .dvmidi > .pl-b { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px }
+@media (pointer: coarse) { .pl .dvmidi :is(.midito, .pl-b) { height: var(--tap); min-height: var(--tap) } }
