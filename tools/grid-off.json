@@ -8,6 +8,7 @@
  "ui/buchla-100.css": 0,
  "ui/controls-panel.css": 0,
  "ui/daw-mixer.css": 0,
+ "ui/daw-stage.css": 0,
  "ui/daw-tracks.css": 1,
  "ui/daw.css": 2,
  "ui/doc-cells-plane.css": 0,
