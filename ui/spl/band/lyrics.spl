@@ -1,0 +1,272 @@
+# @title Words to sing
+# @about A bank of our own lines for each style of singing, in the languages it is sung in.
+# A pattern a section sings its own words. verse: a line for each time round; chorus and bridge are lists too. A
+# hyphen joins a word's syllables over notes, "mor-ning"; a comma ends a phrase. A style that has no words of its own
+# sings those of pop.
+let lyrics = {
+  rock: {
+    "EN": {
+      verse: [
+        "street-lights burn a-long the line we drove all night",
+        "the en-gine hums a song we used to know",
+        "no-bod-y waits for us be-yond the bend",
+        "we keep the wheels in mo-tion, we keep the faith",
+      ],
+      chorus: [
+        "run, run, the night is ours, run un-til the morn-ing comes",
+      ],
+      bridge: [
+        "hold on, hold on, the road is long",
+      ],
+    },
+  },
+  metal: {
+    "EN": {
+      verse: [
+        "i-ron sky and burn-ing ground, the ham-mer falls with-out a sound",
+        "cold steel ris-ing from the deep, the oath we swore we will not keep",
+        "through the fire the ar-my marches on",
+      ],
+      chorus: [
+        "rise up, rise up, the storm is here, no more fear",
+      ],
+      bridge: [
+        "in-to the dark we ride",
+      ],
+    },
+  },
+  punk: {
+    "EN": {
+      verse: [
+        "no time no mon-ey no-where to go, stand-ing on the cor-ner in the rain and snow",
+        "they tell us wait they tell us pray, we tear it down and walk a-way",
+      ],
+      chorus: [
+        "hey hey we will not stay, hey hey we go our way",
+      ],
+      bridge: [
+        "one two three four",
+      ],
+    },
+  },
+  pop: {
+    "EN": {
+      verse: [
+        "your voice a-cross the ra-di-o, a sum-mer that we used to know",
+        "we wrote our names a-long the shore, i nev-er want-ed some-thing more",
+        "the cit-y lights are com-ing on, i hear the ech-o of our song",
+      ],
+      chorus: [
+        "oh oh you light me up, oh oh i can-not get e-nough",
+      ],
+      bridge: [
+        "and if the night should fall a-part, i hold the piec-es of your heart",
+      ],
+    },
+  },
+  dance: {
+    "EN": {
+      verse: [
+        "lights go low, bod-ies move, feel the floor, feel the groove",
+        "hands up high, here we go, all night long, nev-er slow",
+      ],
+      chorus: [
+        "dance, dance, lose your mind, leave the world be-hind",
+      ],
+      bridge: [
+        "up, up, high-er, high-er",
+      ],
+    },
+  },
+  soul: {
+    "EN": {
+      verse: [
+        "ba-by when the morn-ing breaks, i will be there by your side",
+        "ev-ery little thing you do, keeps on turn-ing me to you",
+        "sweet love, car-ry me home to-night",
+      ],
+      chorus: [
+        "oh my love, my love, you are the one, my sun",
+      ],
+      bridge: [
+        "hold me now, hold me close",
+      ],
+    },
+  },
+  gospel: {
+    "EN": {
+      verse: [
+        "lift your voice up to the light, morn-ing comes af-ter the night",
+        "walk with me down by the riv-er, lay your bur-den down",
+      ],
+      chorus: [
+        "glo-ry, glo-ry, we are go-ing home, glo-ry, glo-ry",
+      ],
+      bridge: [
+        "high-er, high-er, take me high-er",
+      ],
+    },
+  },
+  # (a verse is a line, the same line again, and a third that rhymes)
+  blues: {
+    "EN": {
+      verse: [
+        "woke up this morn-ing, the rain was on my door, woke up this morn-ing, the rain was on my door, my ba-by left me, don't love me no more",
+        "got a long road walk-ing, got the blues in-side my shoes, got a long road walk-ing, got the blues in-side my shoes, that sun go-ing down, bring no-bod-y good news",
+        "hear that train a-com-ing, com-ing down the line, hear that train a-com-ing, com-ing down the line, took a-way my ba-by, left the blues be-hind",
+      ],
+      chorus: [
+        "lord i got the blues, i got the low down blues",
+      ],
+      bridge: [
+        "tell me why, ba-by, you had to go a-way, tell me why, ba-by, you had to go a-way, been sit-ting here cry-ing, since the break of day",
+      ],
+    },
+  },
+  jazz: {
+    "EN": {
+      verse: [
+        "blue lights and a qui-et street, the night is play-ing slow",
+        "you and me and a mel-o-dy, the on-ly thing we know",
+      ],
+      chorus: [
+        "moon-light, and the cit-y sings, soft and low",
+        "stay with me, till the last train goes, nice and slow",
+      ],
+      bridge: [
+        "may-be to-night, may-be to-night",
+      ],
+    },
+  },
+  folk: {
+    "EN": {
+      verse: [
+        "come all you sail-ors young and bold, i sing of the sea and the win-ter cold",
+        "we left the har-bour at break of day, the wind was blow-ing the old north way",
+        "my fa-ther built a house of stone, be-side the hill where the wheat has grown",
+      ],
+      chorus: [
+        "heave a-way, haul a-way, we are bound for home to-day",
+      ],
+      bridge: [
+        "far a-way, far a-way",
+      ],
+    },
+  },
+  latin: {
+    "EN": {
+      verse: [
+        "un-der the moon the mu-sic plays, danc-ing on through sum-mer days",
+        "come with me to the square to-night, ev-ery-bod-y shin-ing bright",
+      ],
+      chorus: [
+        "bai-la, bai-la, all night long, bai-la to the song",
+      ],
+      bridge: [
+        "move your feet, feel the heat",
+      ],
+    },
+  },
+  reggae: {
+    "EN": {
+      verse: [
+        "sun come up on the hill-side, chil-dren play-ing by the sea",
+        "one heart beat-ing in the rhy-thm, one love com-ing to set us free",
+      ],
+      chorus: [
+        "rise up, peo-ple, rise up, let the mu-sic play",
+      ],
+      bridge: [
+        "eas-y now, eas-y now",
+      ],
+    },
+  },
+  rap: {
+    "EN": {
+      verse: [
+        "came up from the bot-tom with the beat in-side my chest, ev-ery sin-gle day i put the pres-sure to the test",
+        "pen on the pa-per and the cit-y in my head, writ-ing ev-ery word like it is some-thing that i said",
+        "from the cor-ner to the stage, turn-ing ev-ery page, nev-er gon-na fade, ev-ery move is made",
+      ],
+      chorus: [
+        "we up, we up, nev-er com-ing down, we up",
+      ],
+      bridge: [
+        "say it loud, say it proud",
+      ],
+    },
+  },
+  dream: {
+    "EN": {
+      verse: [
+        "slow-ly drift-ing, sleep-ing sea",
+        "ech-oes call-ing, wait for me",
+        "soft-er now the light de-scends",
+      ],
+      chorus: [
+        "float a-way, float a-way",
+      ],
+      bridge: [
+        "ooh, ooh",
+      ],
+    },
+  },
+  world: {
+    "EN": {
+      verse: [
+        "o-ver the moun-tain, the wind is sing-ing, o-ver the val-ley, the bells are ring-ing",
+        "car-ry the wa-ter, and car-ry the song, the road is old and the night is long",
+      ],
+      chorus: [
+        "sing, sing, the morn-ing comes, sing",
+      ],
+      bridge: [
+        "ah ah ah",
+      ],
+    },
+  },
+  sacred: {
+    "LA": {
+      verse: [
+        "lux in te-ne-bris lu-cet",
+        "et te-ne-brae e-am non com-pre-hen-de-runt",
+        "glo-ri-a in ex-cel-sis de-o",
+      ],
+      chorus: [
+        "al-le-lu-ia al-le-lu-ia",
+      ],
+      bridge: [
+        "sanc-tus sanc-tus",
+      ],
+    },
+  },
+  early: {
+    "EN": {
+      verse: [
+        "sing of the gods and the riv-er, sing of the field and the vine",
+        "the lyre is strung and the fire is burn-ing",
+      ],
+      chorus: [
+        "ah ah ah ah",
+      ],
+      bridge: [
+        "oh oh",
+      ],
+    },
+  },
+  japan: {
+    "JA": {
+      verse: [
+        "yo-ru no ma-chi ni hi-ka-ri ga fu-ru",
+        "ki-mi no ko-e ga ki-ko-e-ru",
+        "a-o-i so-ra o mi-a-ge-te",
+      ],
+      chorus: [
+        "ha-shi-re ha-shi-re a-shi-ta e",
+      ],
+      bridge: [
+        "ra ra ra",
+      ],
+    },
+  },
+}

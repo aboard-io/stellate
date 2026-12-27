@@ -78,6 +78,21 @@ const ROOMS = {
     write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('model-d-patch-' + id)}); }, get about() { return msg(${quoted('model-d-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
 };
 
+// ---------------------------------------------------------------- the band
+const keyed = (open, all, f = js) => lines(open + ' = {', all.map(([id, o]) => word(id) + ': ' + f(o)), '}');
+/** a mix, with the names it is for as a pattern */
+const mix = ([id, { match, eqOnly, ...o }]) => { new RegExp(match); return `{ id: ${quoted(id)}, ${eqOnly ? 'eqOnly: true, ' : ''}match: /${match}/, ${js(o).slice(2)}`; };
+// a script: the type of what it leaves, the words a thing may have, and the things as JavaScript
+const BAND = {
+  lyrics: ['Record<string, Record<string, BandLyricText>>', '', all => keyed('const LYRICS', all)],
+  progressions: ['Record<string, [string, string, number, string][]>', '', all => keyed('const IDIOMS', all, l => js(l.map(([name, chords, bars, mode]) => {
+    const m = { major: 'M', minor: 'm', '': '' }[mode]; if (m == null) throw Error(lineOf('band/progressions.spl', quoted(name).replaceAll("'", '"')) + ': ' + name + ' is for "major", "minor" or "", not ' + mode); return [name, chords, bars, m]; })))],
+  fills: ['Record<string, BandFill>', 'K S T R H O C clear', all => keyed('const FILLS', all)],
+  drummers: ['Record<string, BandDrummer>', 'fills answer bridge intro outro vel back hatOff ghosts off crash', all => keyed('const DRUMMERS', all, o => 'DR(' + js(o) + ')')],
+  spaces: ['', 'tail rev wet spread ens dbl lufs limit drr voice', all => keyed('B.STYLE_SOUND', all)],
+  mixes: ['', 'match eqOnly src note roleDb drums space master eq dyn', all => lines('B.MIX_PROFILES = [', all.map(mix), ']')],
+};
+
 // ---------------------------------------------------------------- the kinds
 // each: { id, about, make() } where make gives { files: {path: text}, items: {name: data}, words: [[id, text, note]], blocks }.
 // A block, [file, name, script, text], is a part of a file that is otherwise written by hand: it stands between // <spl NAME> and // </spl>
@@ -117,6 +132,18 @@ const KINDS = [{
       blocks.push([file, room, at, write(all)]);
     }
     return { items, words, blocks };
+  },
+}, {
+  id: 'band', about: 'What the band knows of each style: words, chords, fills, drummers, rooms, mixes (ui/spl/band), written into ui/stellate.js',
+  async make() {
+    const items = {}, blocks = [], got = {};
+    for (const [name, [type, keys, write]] of Object.entries(BAND)) {
+      const at = 'band/' + name + '.spl', all = Object.entries(got[name] = await left(at, name));
+      for (const [id, o] of all) { const odd = keys && Object.keys(o).find(k => !keys.split(' ').includes(k)); if (odd) throw Error(lineOf(at, id) + ': ' + id + ' has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', ')); items[name + ' ' + id] = o; }
+      blocks.push(['ui/stellate.js', name, at, (type ? '/** @type {' + type + '} */\n' : '') + write(all)]);
+    }
+    for (const [id, o] of Object.entries(got.drummers)) { const no = (o.fills || []).find(f => !got.fills[f]); if (no) throw Error(lineOf('band/drummers.spl', id) + ': there is no fill called ' + no + ' in fills.spl'); }
+    return { items, blocks };
   },
 }, {
   id: 'stoats', about: 'The drum patterns of STOATS (ui/spl/stoats, a file to a family, and index.spl for the book)',

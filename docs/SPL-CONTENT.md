@@ -45,8 +45,8 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/wipes/*.json` | Wipes, as graphs | 372 in 63 | Moved: `wipes-*.spl` | Pictures |
 | `ui/backdrops/*.json` | Backdrops | 13 | Moved: `backdrops.spl` | A picture and its settings |
 | `ui/loss/*.json` | The Loss Studio's panels | 7 | Moved: `loss.spl` | Controls, ranges and words |
-| `ui/stellate.js` `LYRICS`, `IDIOMS` | Words to sing, and chord progressions, by style | 18, 23 | Moves | Written by a songwriter |
-| `ui/stellate.js` `DRUMMERS`, `STYLE_SOUND`, `MIX_PROFILES` | How a style is drummed, placed and mixed | 38, 39, 12 | Stays for now | Each row is read together with rules beside it (which genre a row is for is a search pattern in JavaScript). They could follow, once genres name their row |
+| `ui/stellate.js` `LYRICS`, `IDIOMS` | Words to sing, and chord progressions, by style | 18, 23 | Moved: [ui/spl/band](../ui/spl/band) | Written by a songwriter |
+| `ui/stellate.js` `FILLS`, `DRUMMERS`, `STYLE_SOUND`, `MIX_PROFILES` | Drum fills; how a style is drummed, placed and mixed | 18, 38, 39, 12 | Moved: `fills.spl`, `drummers.spl`, `spaces.spl`, `mixes.spl` | A drummer's and a mixer's judgement |
 | `ui/stellate.js` `STYLE_RULES`, `STYLE_RX`, `BY_SOUND` | Which genre is which style | 38, 22 | Stays | Search patterns: code |
 | `ui/os/app/chip.js` `STARTS`, `ui/os/app/vintage.js` `MSEG_SHAPES`, `ui/os/app/video.js` `PRESETS` | Starts of a chip, an envelope, a picture source | 9, 10, 14 | Stays | A button's own setting, beside the numbers it sets. Too few to be a shelf |
 | `ui/os/app/one-line.js` `SOUNDS`, `ui/stellate.js` `WHO` | What a word in a line stands for | 55, 69 | Stays | A part of the language |

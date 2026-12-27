@@ -24,6 +24,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
 | [rooms](rooms) | [What stands ready in the rooms](../../docs/SPL-CONTENT.md): presets of the sequencers, plates, drones, tunings, forks |
 | [stoats](stoats) | [The drum patterns of STOATS](../../docs/STOATS.md), a file to a family |
+| [band](band) | [What the band knows of each style](../../docs/SPL-CONTENT.md): words to sing, chord progressions, fills, drummers, rooms and mixes |
 | [film](film) | [Wipes, transitions, backdrops and Loss Studio panels](#data-beside-the-scripts) |
 | [styles](styles) | [The ways a genre's players know by name](../../docs/SPL-CONTENT.md) |
 | [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
