@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
 const require = createRequire(import.meta.url);
+const offline = require('../tools/spl-engine.js'); // (S88_ENGINE_DIR: an engine just built, before it is put in ui/)
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const native = process.argv[2];
@@ -49,21 +50,14 @@ for (const [song, path] of songs) {
   const nat = new Float32Array(execFileSync(native, [join(root, 'ui'), path, String(secs)], { maxBuffer: 1 << 28 }).buffer.slice(0));
   if (song === 'acid-jam.json') acid = nat;
   if (song.includes('microcode')) { let d = 0; for (let i = 0; i < nat.length; ++i) d = Math.max(d, Math.abs(nat[i] - acid[i])); check(d > 0.01, `${song}: the USER inserts are heard (at most ${d.toFixed(2)} from ACID JAM without them)`); }
-  const S88Engine = require(ui('s88engine.js'));
-  const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
-  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const load = (f, file) => { const j = str(readFileSync(ui(file + '.json'), 'utf8')), b = readFileSync(ui(file + '.wav')), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(j); m._free(p); };
-  m._s88_init(sr, block);
-  load(m._s88_load_library, 'samples');
-  load(m._s88_load_tables, 'tables');
-  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  call('setSong', readFileSync(path, 'utf8'));
-  call('transport', { mode: 'PATTERN' });
-  call('play');
+  // (what the song reads of the banks, and no more, as a page has it: with all of both there is no room for a cube's waves)
+  const e = await offline(sr);
+  e.call('setSong', readFileSync(path, 'utf8'));
+  e.call('transport', { mode: 'PATTERN' });
+  e.call('play');
   let worst = 0, peak = 0, k = 0, first = -1;
   for (let done = 0; done < secs * sr; done += block) {
-    m._s88_process(block);
-    const L = m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + block), R = m.HEAPF32.subarray(m._s88_out_right() >> 2, (m._s88_out_right() >> 2) + block);
+    const [L, R] = e.process(block);
     for (let i = 0; i < block; ++i, k += 2) {
       if (first < 0 && (L[i] !== nat[k] || R[i] !== nat[k + 1])) first = k >> 1;
       worst = Math.max(worst, Math.abs(L[i] - nat[k]), Math.abs(R[i] - nat[k + 1]));
