@@ -178,7 +178,7 @@ Each row covers the renderer that a person enters. A different library script or
 | Visuals, studio-labs.js | Frame | Last image | Desk, steer | F3 T. Use current still and freeze motion on request. |
 | Life experiment, studio-labs.js:896 | Cell cluster | Board and rule | Grid, seed | F3 T. Reuse the Life projection above. |
 | The Yard, yard.js | The world | What stands in it (`S88LabStore.state('yard')`) | Desk, move and throw | F3 T. Draw where things begin; `S88YardArt.draw` takes any size. |
-| Subway and bandstand, studio-labs.js:764, :807, kit/labs.css:88, :98 | Junction and stage | Current station and player positions | Desk, navigate or mix | F2 T. Size by container and show chord or track placements. |
+| Subway, studio-labs.js:764, kit/labs.css:88 | Junction | Current station | Desk, navigate | F2 T. Size by container and show chord placements. |
 | Tape and rack selector, studio-labs.js:850 | Reel over rails | Applied wear and rack | Desk, choose | F3 T. Reflect the selected track's chain. |
 
 ## Racks and classic panels

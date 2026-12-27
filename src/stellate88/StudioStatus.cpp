@@ -176,35 +176,12 @@ template <class Out> void Studio::tell(Out& o) const {
     o += ",\"lfoNow\":"; o.each(nt, [&](int t) { o.maybe(s.lfoRun[t], [&] { o.each(4, [&](int k) { list("", s.lfoNow[t][k], 2); }); }); });
     // ---- the effects and instruments that have much to say: null, or all of it (told only of a track that has one)
     const auto tracks = [&](const char* k, auto&& there, auto&& f) { o += k; o += '['; for (int t = 0; t < nt; ++t) { if (t) o += ','; if (there(t)) f(t); else o += "null"; } o += ']'; };
-    tracks(",\"aquarium\":", [&](int t) { return s.aquarium[t].slot >= 0; }, [&](int t) {
-        const auto& a = s.aquarium[t];
-        field("{\"slot\":", a.slot); field(",\"taps\":", a.taps); field(",\"shut\":", a.shut); field(",\"meals\":", a.meals);
-        o += ",\"fish\":"; o.rows(a.count, AquariumReport::limit, [&](int i) {
-            const auto& f = a.fish[i];
-            field("{\"x\":", f.x); field(",\"depth\":", f.depth); field(",\"side\":", f.side); field(",\"size\":", f.size); field(",\"belly\":", f.belly);
-            field(",\"rise\":", f.rise); field(",\"airX\":", f.airX); field(",\"airY\":", f.airY); field(",\"pulse\":", f.pulse);
-            o += '}';
-        });
-        o += '}';
-    });
     tracks(",\"weather\":", [&](int t) { return s.weather[t].slot >= 0; }, [&](int t) {
         const auto& w = s.weather[t];
         field("{\"slot\":", w.slot); field(",\"issue\":", w.issue); field(",\"forecast\":", w.forecast); field(",\"target\":", w.target);
         field(",\"landed\":", w.landed); field(",\"impact\":", w.impact); field(",\"cloud\":", w.cloud); field(",\"wind\":", w.wind);
         field(",\"fog\":", w.fog); field(",\"drop\":", w.drop); field(",\"fall\":", w.fall); field(",\"splash\":", w.splash);
         field(",\"seconds\":", w.seconds); field(",\"storm\":", w.storm); field(",\"elapsed\":", w.elapsed); field(",\"hat\":", w.hat);
-        o += '}';
-    });
-    tracks(",\"moth\":", [&](int t) { return s.moth[t].slot >= 0; }, [&](int t) {
-        const auto& m = s.moth[t];
-        field("{\"slot\":", m.slot); field(",\"light\":", m.light); field(",\"lamp\":", m.lamp); field(",\"flight\":", m.flight);
-        field(",\"wing\":", m.wing); field(",\"awake\":", m.awake); field(",\"wild\":", m.wild); field(",\"chew\":", m.chew);
-        field(",\"fray\":", m.fray); field(",\"bites\":", m.bites); field(",\"starts\":", m.starts);
-        list(",\"wool\":", m.wool, MothReport::ribs);
-        std::array<int, size_t(MothReport::places)> open {};
-        int n = 0;
-        for (int k = 0; k < MothReport::places; ++k) if (!(m.holes[k].depth < 0.001f)) open[size_t(n++)] = k;
-        o += ",\"holes\":"; o.rows(n, MothReport::places, [&](int i) { const auto& h = m.holes[open[size_t(i)]]; field("[", h.hz); more(h.depth); o += ']'; });
         o += '}';
     });
     // the Drone Lab sounding there: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
@@ -219,26 +196,24 @@ template <class Out> void Studio::tell(Out& o) const {
         o += '}';
     });
     // the Fourth Hand there: { pos, on, from, owed, stalled, load [each arbor], frames [[each arbor's turn, 65536ths] ...],
-    // parts [comb, shaft, slid, hammers ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each comb], struck, out }
+    // parts [comb, shaft, hammers ..., bellows ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each tongue], struck, out, rod }
     tracks(",\"fourth\":", [&](int t) { return s.fourth[t].on; }, [&](int t) {
         const fourth::Report& d = s.fourth[t];
-        constexpr int hammers = int(std::size(fourth::Frame {}.hammer)), wide = 3 + hammers, F = fourth::Report::FRAMES, E = fourth::Report::EVENTS;
+        constexpr int wide = fourth::PARTS, F = fourth::Report::FRAMES, E = fourth::Report::EVENTS;
         o += "{\"pos\":"; o.whereabouts(d.pos16); field(",\"on\":", d.turning); o += ",\"from\":"; o.whereabouts(d.from16);
-        field(",\"owed\":", d.owed); field(",\"stalled\":", d.stalled); field(",\"out\":", d.out);
+        field(",\"owed\":", d.owed); field(",\"stalled\":", d.stalled); field(",\"out\":", d.out); field(",\"rod\":", d.rod);
         list(",\"load\":", d.load, d.arbors);
         const int arbors = std::max(1, d.arbors);
         o += ",\"frames\":"; o.rows(d.frames * d.arbors, F * arbors, [&](int i) { num(d.frame[i / arbors].turn[i % arbors]); });
         o += ",\"parts\":"; o.rows(d.frames * wide, F * wide, [&](int i) {
-            const fourth::Frame& f = d.frame[i / wide];
-            const int k = i % wide;
-            num(k == 0 ? double(f.comb) : k == 1 ? double(f.shaft) : k == 2 ? double(f.slid) : double(f.hammer[k - 3]));
+            num(fourth::partOf(d.frame[i / wide], i % wide));
         });
         o += ",\"events\":"; o.rows(d.events * 7, E * 7, [&](int i) {
             const fourth::Event& e = d.event[i / 7];
             const int k = i % 7;
             o.whereabouts(k == 0 ? double(e.at) : k == 1 ? double(e.meant) : k == 2 ? double(e.how) : k == 3 ? double(e.wheel) : k == 4 ? double(e.pin) : k == 5 ? double(e.lane) : double(e.kind));
         });
-        list(",\"ring\":", &d.ring[0][0], int(sizeof d.ring));
+        list(",\"ring\":", d.ring, fourth::TONGUES);
         list(",\"struck\":", d.struck, int(std::size(d.struck)));
         o += '}';
     });
@@ -263,24 +238,6 @@ template <class Out> void Studio::tell(Out& o) const {
         o.option(d.others > 0, "also", [&] { o.rows(d.others, tabletop::MOST_ALSO, [&](int i) { num(double(d.also[i])); }); });
         o += '}';
     }
-    // a POST OFFICE there (docs/POST-OFFICE.md)
-    tracks(",\"post\":", [&](int t) { return s.post[t].on; }, [&](int t) {
-        const post::Report& d = s.post[t];
-        const auto later = [&](double v) { o += ','; o.whereabouts(v); };
-        const auto doing = [&](const char* who, const post::Report::Doing& a) { o += who; o.words(post::mistakeName(a.what)); later(a.since); more(a.length); o += ']'; };
-        o += "{\"now\":"; o.whereabouts(d.now); field(",\"hole\":", d.hole);
-        o += ",\"letters\":"; o.rows(d.n, post::LETTERS, [&](int k) {
-            const auto& q = d.items[k];
-            field("[", q.id); later(q.due); more(q.row); more(q.weight); more(q.times); more(q.eaten); more(q.flags); o += ']';
-        });
-        field(",\"snail\":[", d.snailRow); more(d.snailCol); more(d.snailSize); more(d.snailOut ? 1 : 0);
-        field("],\"ate\":", d.ate);
-        doing(",\"frith\":[", d.frith); doing(",\"len\":[", d.len);
-        field(",\"shut\":", d.shut ? 1 : 0);
-        field(",\"weighed\":[", d.weighed); later(d.weighedAt); more(d.weight);
-        o += "],\"rung\":"; o.whereabouts(d.rungAt); field(",\"lost\":", d.lost ? 1 : 0); field(",\"bar\":", d.bar); field(",\"quiet\":", d.quiet);
-        o += '}';
-    });
     // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
     o += ",\"filtPos\":"; o.each(nt, [&](int t) { o.maybe(s.filtOn[t], [&] { list("", s.filtPos[t], 3); }); });
     // (docs/CUBE.md part two) [t][path]: [x, y, z, from, to, f] or null
@@ -403,7 +360,7 @@ bool Studio::resting() const {
     if (s.hostClock || s.clockIn || s.loopLearn || s.loopMonitor || s.inPeak > 0) return false;
     if (s.table.state != TS_EMPTY || (s.tabletopTrack >= 0 && s.tabletop.on)) return false;
     for (const LoopStatus& l : s.loops) if ((l.state != LP_EMPTY && l.state != LP_STOP) || l.pend >= 0) return false;
-    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.aquarium[t].slot >= 0 || s.weather[t].slot >= 0 || s.moth[t].slot >= 0) return false;
+    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.weather[t].slot >= 0) return false;
     if (cubeJob || tapeSave || !loopLoading.empty() || waiting() || lacked || (tries > 0 && leftAll() > 0)) return false;
     return !eng->moving() && eng->hushed();
 }

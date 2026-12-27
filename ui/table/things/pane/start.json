@@ -1,0 +1,48 @@
+{
+  "id": "overlap",
+  "name": "Two panes at noon",
+  "from": "KEYS",
+  "things": [
+    {
+      "slot": 0,
+      "kind": "pane",
+      "x": -6,
+      "y": 8,
+      "turn": 345,
+      "set": {
+        "COLOUR": 48
+      }
+    },
+    {
+      "slot": 1,
+      "kind": "pane",
+      "x": 7,
+      "y": -12,
+      "turn": 8,
+      "set": {
+        "COLOUR": 80,
+        "THICK": 27
+      }
+    },
+    {
+      "slot": 2,
+      "kind": "chimes",
+      "x": -3,
+      "y": -49,
+      "turn": 0,
+      "set": {}
+    },
+    {
+      "slot": 3,
+      "kind": "fan",
+      "x": -45,
+      "y": -50,
+      "turn": 0,
+      "set": {
+        "SPEED": 50
+      }
+    }
+  ],
+  "strings": [],
+  "nearSlot": 0
+}

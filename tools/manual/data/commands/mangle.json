@@ -95,7 +95,7 @@
    },
    "ranges": {
     "fromRoom": "0 or 1",
-    "fromPlay": "solar, subway, duet, garden, storyboard, pocket, bandstand, jam",
+    "fromPlay": "solar, subway, duet, garden, storyboard, pocket, jam",
     "template": "HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK",
     "mode": "code, live"
    },

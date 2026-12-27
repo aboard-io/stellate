@@ -84,7 +84,7 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/tr808",
+      "to": "synth/analog/sixteen-voice-drums",
       "why": "what came of the same shop two years later"
     },
     {
@@ -92,7 +92,7 @@
       "why": "the one on which one could write one’s own, sooner"
     },
     {
-      "to": "synth/analog/solina",
+      "to": "synth/analog/string-ensemble",
       "why": "a string section for the same front room"
     }
   ],

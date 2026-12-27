@@ -7,8 +7,8 @@
 //   node tools/content.mjs --prints      write tests/golden/content.txt again, after a change that was meant (tests/content.test.mjs)
 // The words that people read in it are ui/locales/en/content.ftl, made here too: a translator has them by their ids.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
@@ -48,6 +48,8 @@ const laid = (v, pad = '') => '{\n' + Object.entries(v).map(([k, x]) => pad + ' 
 const L10N = "const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)\n";
 /** a script of the page that puts BODY's `name` on the page as S88... */
 const script = (about, global, name, body) => `// @ts-nocheck\n// ${about}\n(function (root) {\n'use strict';\n${body}root.${global} = ${name};\nif (typeof module !== 'undefined') module.exports = root.${global};\n})(typeof window !== 'undefined' ? window : globalThis);\n`;
+/** a title in capitals, as a person writes it */
+const nice = s => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase().replace(/\bfm\b/, 'FM').replace(/\bvs\b/, 'VS') : s;
 /** a name as a part of an id: "ab c" is ab-c */
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -70,14 +72,16 @@ const ROOMS = {
   purl: { js: 'ui/os/core/lab-purl.js', keys: 'name seed cast chart gauge flat lean climb yarns stripe bars low loud', say: 'purl-p-', note: 'A preset of the sequencer PURL, called after knitting', write: made('purl-p-') },
   proof: { js: 'ui/os/core/lab-proof.js', keys: 'name seed bold axiom bars low loud', say: 'proof-p-', note: 'A preset of the sequencer PROOF', write: made('proof-p-', o => ({ ...o, axiom: rows(o.axiom, 's', 'd', 'l') })) },
   yard: { js: 'ui/os/core/lab-yard.js', keys: 'name seed gravity bounce air wind ground tight len voice balls swings planets flies flowers stones strings lfos bars low loud', say: 'yard-p-', note: 'A start of the lab THE YARD', write: made('yard-p-', yard) },
-  fourth: { js: 'ui/os/core/lab-fourth.js', keys: 'name parts scale comb drive felt board level', say: 'fourth-start-', note: 'What stands on the Fourth Hand\'s plate to begin with',
+  fourth: { js: 'ui/os/core/lab-fourth.js', keys: 'name parts lock comb drive felt board level', say: 'fourth-start-', note: 'What stands on the Fourth Hand\'s plate to begin with',
     write: all => '/** @type {{ id: string, name: string, make: () => any }[]} */\n' + lines('const START = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('fourth-start-' + id)}); }, make: () => (${js(but(o, 'name'))}) }`), ']') },
   sextant: { js: 'ui/os/core/lab-sextant.js', keys: 'name family alg fb ops all smooth', say: 'sextant-p-', note: 'A sound of the SEXTANT',
     write: all => '/** @type {any[]} */\n' + lines('const SOUNDS = [', all.map(([id, o]) => js([o.family, 'sextant-p-' + id, but(o, 'name', 'family')])), ']') },
-  forks: { js: 'ui/os/app/fork.js', keys: 'name tine1 tine2 tine3 tine4 ring hard', say: 'fork-preset-', note: 'A fork', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
+  stages: { js: 'ui/os/app/stage.js', keys: 'name size walls ear mix seats rest drums', say: 'stage-preset-', note: 'A way to stand on the stage of the mixer', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },
   tunings: { js: 'ui/drone-tunings.js', name: 'tunings', keys: 'name group about whole ratios cents equal pitches names period tries', about: ['tuning-about-', 'What a tuning is'], write: all => map('TUNINGS', all, (o, id) => told(o, 'tuning-about-' + id)) },
   drones: { js: 'ui/drone-kinds.js', name: 'drones', keys: 'name about group root oct tuning glide drive space level feed spread bank delay orbit voices modules ties wires lfos routes inserts', about: ['drone-about-', 'What a drone is, in the Drone Lab'], write: all => map('DRONES', all, (o, id) => told(o, 'drone-about-' + id)) },
   west: { js: 'ui/west-distributor-dsp.js', keys: 'name scale rootMidi master spring mixer distLevel vsKnobs rates matrixBias', write: all => map('PRESETS', all, (o, id) => js({ id, ...o })) },
+  visuals: { js: 'ui/os/core/lab-visuals.js', keys: 'name picture steps', say: 'visual-look-', note: 'A look of the Visual Lab',
+    write: all => '/** @type {any[]} */\n' + lines('const PRESETS = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('visual-look-' + id)}); }, ${js(but(o, 'name')).slice(2)}`), ']') },
   'model-d': { js: 'ui/model-d-dsp.js', keys: 'name about tune glide glideOn decayOn modMix oscMod filterMod modWheel osc osc3Ctrl mix cutoff emphasis contourAmt kbd1 kbd2 fAtk fDec fSus aAtk aDec aSus volume a440 riff', about: ['model-d-about-', 'What a patch of the MODEL D room is'], say: 'model-d-patch-', note: 'A patch of the MODEL D room',
     write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('model-d-patch-' + id)}); }, get about() { return msg(${quoted('model-d-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
 };
@@ -202,6 +206,44 @@ const KINDS = [{
       put('film/' + f + '.spl', 'wipes', String(d.slot).padStart(2, '0') + '-' + id, id, d, 'slot title family name about tiles variants nodes', { title, about, family, name, tiles, ...(variants ? { variants } : {}), nodes }); }
     return { files, items };
   },
+}, {
+  id: 'sounds', about: 'The pages of the Synth Book, a file to a section, and index.spl for the book (ui/spl/sounds; docs/SYNTH-BOOK.md). Every record of ui/synthbook/records is a page too, unless a page here has it',
+  async make() {
+    const files = {}, items = {}, { sections, families, others, dials = {}, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
+    const odd = sections.find(n => !there.includes(n)) || there.find(n => !sections.includes(n)); if (odd) throw Error('ui/spl/sounds/index.spl: ' + odd + ' is a section without a script, or a script that is not in sections');
+    const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|models|racks|thing|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
+    const recordOf = id => JSON.parse(read('ui/synthbook/records/' + id + '.json')), byRecord = new Map();
+    for (const id of sections) {
+      const at = 'sounds/' + id + '.spl', { name, kind, about, pages } = await left(at, 'section'), out = {};
+      if (!name || !about || !['sound', 'effect'].includes(kind)) throw Error(lineOf(at, 'name:') + ': a section has a name, an about and a kind, sound or effect');
+      for (const [k, p] of Object.entries(pages || {})) {
+        const no = say => { throw Error(lineOf(at, k) + ': ' + k + ' ' + say); }, bad = Object.keys(p).find(x => !PAGE.includes(x)), ends = (String(p.say).match(/[.?!](\s|$)/g) || []).length;
+        if (slug(k) !== k) no('is not an address: small letters, figures and hyphens'); if (bad) no('has ' + bad + ', which is not one of ' + PAGE.join(', '));
+        if (typeof p.title !== 'string' || p.title.length > 40) no('needs a title of 40 letters at most'); if (typeof p.say !== 'string' || p.say.length > 420 || ends < 2) no('needs a say: two or three sentences, 420 letters at most');
+        if (!SOUND.test(p.sound || '')) no('needs a sound: patches:, models:, racks:, thing:, page:, op:, ops:, effect:, circuit: or filter:, and a name'); if (WORKS.test(p.sound) !== (kind === 'effect')) no('is ' + p.sound + ', in a section of ' + kind + 's');
+        const n = Object.keys(p.dials || {}).length; if (n ? n < 3 || n > 6 : !p.record) no('has ' + n + ' dials: three to six'); if (p.input && !INPUTS.includes(p.input)) no('has input ' + p.input + ', which is not one of ' + INPUTS.join(', '));
+        if (p.record) { if (byRecord.has(p.record)) no('has the record of ' + byRecord.get(p.record)); if (!old.some(r => r.id === p.record)) no('has a record that is not there: ' + p.record); byRecord.set(p.record, id + '/' + k); }
+        out[k] = p;
+      }
+      shelves.push({ id, name, kind, about, at, pages: out });
+    }
+    // (a record nobody has written a page for is one as it stands: its sentence and its question, and what it says can be taken away)
+    const dialsOf = r => Object.fromEntries([...new Set(r.defines.flatMap(d => Object.keys(d.remove)))].filter(k => k !== 'model').slice(0, 6).map(k => [k, words[r.id]?.[k] || (/^page:/.test(recordOf(r.id).sound) && words.drawings?.[k]) || '']));
+    for (const r of old) {
+      const own = byRecord.get(r.id), rec = recordOf(r.id), family = Object.keys(families).find(f => r.id.startsWith(f + '/')), s = shelves.find(x => x.id === (own ? own.split('/')[0] : others[r.id] || families[family]));
+      if (!s) throw Error('ui/spl/sounds/index.spl: no section for the record ' + r.id); const name = own ? own.split('/')[1] : r.id.split('/').pop(), p = s.pages[name];
+      if (p && !own) throw Error(lineOf(s.at, name) + ': ' + name + ' has the name of the record ' + r.id + ': give it as its record, or call it something else');
+      s.pages[name] = { title: nice(rec.title), say: rec.sentence + ' ' + rec.question, sound: rec.sound, record: r.id, ...(rec.set ? { set: rec.set } : {}), ...p, of: [...(rec.also || []), ...((p || {}).of || [])], dials: (p || {}).dials || dials[r.id] || dialsOf(rec) };
+    }
+    const index = shelves.map(({ id, name, kind, about, pages }) => {
+      const all = Object.entries(pages).sort((a, b) => a[1].title.localeCompare(b[1].title)); items[id] = { name, kind, about };
+      for (const [k, p] of all) { const at = taken.get(p.title.toLowerCase()); if (at) throw Error('two pages are called ' + p.title + ': ' + at + ' and ' + id + '/' + k); taken.set(p.title.toLowerCase(), id + '/' + k); items[id + ' ' + k] = p; }
+      files['ui/synthbook/pages/' + id + '.json'] = '{\n' + all.map(([k, p]) => JSON.stringify(k) + ': ' + JSON.stringify(p)).join(',\n') + '\n}\n';
+      return { id, name, kind, about, pages: all.map(([k, p]) => [k, p.title, p.sound]) };
+    });
+    files['ui/synthbook/pages/index.json'] = '[\n' + index.map(s => JSON.stringify(s)).join(',\n') + '\n]\n';
+    return { files, items };
+  },
 }];
 
 // ---------------------------------------------------------------- all of it
@@ -222,8 +264,9 @@ export async function build(only) {
     [...words].map(([id, [text, note]]) => '# ' + note + '.\n' + id + ' = ' + text.replace(/[{}]/g, '{"$&"}') + '\n').join('');
   return { files, items };
 }
-/** what each thing means: a room's as the page has it (PAGE: tests/content-page.mjs), any other's as its script says it */
-export const meant = (items, page) => ({ ...Object.fromEntries(Object.entries(items).filter(([k]) => !k.startsWith('rooms '))), ...page });
+/** what each thing means: a room's as the page has it (PAGE: tests/content-page.mjs), any other's as its script says it. The Synth Book's
+ *  pages have no print: many hands add them at once, and their file already is what the script says */
+export const meant = (items, page) => ({ ...Object.fromEntries(Object.entries(items).filter(([k]) => !/^(rooms|sounds) /.test(k))), ...page });
 /** a print of each thing, a line each: its kind, its name and what it says @param {Record<string, any>} items */
 /** a power is not the same in its last figure on every machine: twelve figures are printed */
 const figures = (_, v) => typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(12)) : v;
@@ -237,7 +280,7 @@ async function main() {
     if (one && !all[one]) throw Error('no ' + one + ' in ' + rest[0]); console.log(JSON.stringify(one ? all[one] : all, null, 1)); return;
   }
   const { files, items } = await build(), stale = [];
-  for (const [f, text] of Object.entries(files)) { const at = join(ROOT, f); if (existsSync(at) && readFileSync(at, 'utf8') === text) continue; stale.push(f); if (!argv.includes('--check')) writeFileSync(at, text); }
+  for (const [f, text] of Object.entries(files)) { const at = join(ROOT, f); if (existsSync(at) && readFileSync(at, 'utf8') === text) continue; stale.push(f); if (!argv.includes('--check')) { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, text); } }
   if (argv.includes('--prints')) writeFileSync(PRINTS, prints(meant(items, await (await import('../tests/content-page.mjs')).rooms(ROOT))));
   if (argv.includes('--check') && stale.length) throw Error(stale.join(', ') + ': not what the scripts make. Run node tools/content.mjs');
   if (stale.length) console.log('wrote ' + stale.join(', '));

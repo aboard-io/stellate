@@ -2,7 +2,7 @@
 // screen, over every number it has and the voice files it reads and writes.
 (function (root) {
 'use strict';
-const W = 1180, H = 636, THIN = [380, 1224, 262], ID = 'sextant', msg = (id, o) => root.S88L10n.t(id, o);
+const W = 1180, H = 636, THIN = [380, 1224, 238], ID = 'sextant', msg = (id, o) => root.S88L10n.t(id, o);
 const L = () => root.S88RackLabs, F = () => root.S88SextantFace, LF = () => root.S88RackLabFace, X = () => root.S88Sextant;
 /** the parts of it that a phone brings near: x, y, w, h */
 const NEAR = [[0, 0, 590, 380], [590, 0, 590, 380], [0, 260, 590, 376], [590, 260, 590, 376]];
@@ -21,7 +21,7 @@ const keysOf = (track, face, box) => { const key = root.S88Wholes.headOf(face.no
 const live = small => (box, track, face, hand) => {
   if (!hand || !F()) return () => {};
   const M = page(track + ' ' + face.name); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = on; push(s, on); }; rack.done = () => { held = false; done(); };
-  M.mount(box.querySelector('.sx-in'), { rack, hand, small, keys: keysOf(track, face, box), move: !!M.page }); const pic = box.querySelector('.sx-still'); if (pic) pic.remove();
+  M.mount(box.querySelector('.sx-in'), { rack, hand, small, sounds: () => !!root.S88True.sounds(track), keys: keysOf(track, face, box), move: !!M.page }); const pic = box.querySelector('.sx-still'); if (pic) pic.remove();
   const pace = root.S88True.pace(box), see = () => { const t = root.performance.now(); if (pace.due(t, held)) M.see(t); }; see.pause = () => rack.stop(); return see;
 };
 const GROUPS = () => [...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'op' + n, title: msg('sextant-group-op', { op: n }), keys: X().OP.map(q => 'op' + n + '.' + q[0]) })),
@@ -40,7 +40,7 @@ function more(el, track, face, hand) {
   return { see: t => { M.see(t || root.performance.now()); list.see(t); }, stop: () => { rack.done(); rack.stop(); list.stop(); M.stop(); } };
 }
 const inside = '<div class="sx-in"></div>';
-root.S88Classics.define('sextant', { face: 'geo', w: W, h: H, ink: '#1d2126', controls: [], tick: live(false), more,
-  body: (P, face) => P.plate(0, 0, W, H, '#efece4', 'satin', 6, 'cl-body') + still(face, W, H - 60, 56) + inside + NEAR.map(([x, y, w, h]) => `<i class="dm-region" data-near aria-hidden="true" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`).join(''),
-  small: { face: 'geo', w: THIN[0], h: THIN[1], ink: '#1d2126', controls: [], tick: live(true), more, lay: { phone: true }, body: (P, face) => P.plate(0, 0, THIN[0], THIN[1], '#efece4', 'satin', 6, 'cl-body') + still(face, THIN[0], THIN[2], 56) + inside } });
+root.S88Classics.define('sextant', { made: true, face: 'geo', w: W, h: H, ink: '#1d2126', controls: [], tick: live(false), more,
+  body: (P, face) => P.plate(0, 0, W, H, '#c9bfae', 'paint', 6, 'cl-body') + still(face, W, H - 60, 56) + inside + NEAR.map(([x, y, w, h]) => `<i class="dm-region" data-near aria-hidden="true" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`).join(''),
+  small: { made: true, face: 'geo', w: THIN[0], h: THIN[1], ink: '#1d2126', controls: [], tick: live(true), more, lay: { phone: true }, body: (P, face) => P.plate(0, 0, THIN[0], THIN[1], '#c9bfae', 'paint', 6, 'cl-body') + still(face, THIN[0], THIN[2], 56) + inside } });
 })(typeof window !== 'undefined' ? window : globalThis);

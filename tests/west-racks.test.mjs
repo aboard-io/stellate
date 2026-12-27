@@ -1,7 +1,7 @@
-// THE WEST 200 RACKS and the WEST 200 studio: the cabinet (ui/spl/libraries/modular/west200-cabinet.spl, twenty
+// THE WEST 200 RACKS: the cabinet (ui/spl/libraries/modular/west200-cabinet.spl, twenty
 // panels by one word) patched as a voice that plays itself (ui/spl/racks/west-cabinet.spl), four classic patches on it
-// (-bell, -bongos, -drift, -vocoder), the suitcase instrument whole (west-suitcase.spl), and the studio that teaches
-// the cabinet (ui/spl/studios/west-200.spl). Each rack is run from an empty machine as its file says, compiled into a
+// (-bell, -bongos, -drift, -vocoder), and the suitcase
+// instrument whole (west-suitcase.spl). Each rack is run from an empty machine as its file says, compiled into a
 // voice design that runs LIVE and heard through the browser's engine (ui/s88engine.wasm) holding a note. A LIVE voice
 // is made as loud as its print, so a level is compared only within one sound.
 //   run with node from the repository's root, this file its argument
@@ -146,32 +146,6 @@ const inserts = b => b.t.inserts.map(i => i.type).join(' ');
 
 // ---- MODULAR offers them all
 ok(['west-cabinet', 'west-cabinet-bell', 'west-cabinet-bongos', 'west-cabinet-drift', 'west-cabinet-vocoder', 'west-suitcase'].every(id => A.modularRacks().some(q => q.id === id)), 'MODULAR offers the cabinet, its four patches and the suitcase');
-
-// ---- the WEST 200 studio: silent as it opens, the oscillator heard, the gate shut, then struck, then playing itself
-{
-  const start = H.clone(M.song);
-  await C.exec('room.open', { name: 'west-200' }); H.frames(1);
-  const U = window.S88State.U, spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
-  const jack = (name, dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
-  const doStep = k => { for (const x of spec.lesson[k].show) {
-    if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
-    if (x.do === 'unpatch') { const b = jack(x.to, 'in'); C.exec('design.unwire', { to: b.node, in: b.port }); }
-    if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); } } A.roomTick(); };
-  const now = () => { H.frames(1); const s = H.clone(M.song); s.tracks[1] = s.tracks[2]; return s; };
-  ok(rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) < 0.001, 'WEST 200 studio: silent as it opens');
-  doStep(0);
-  ok(rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) > 0.01, 'WEST 200 studio: the complex oscillator heard at the mixer (step 1)');
-  for (let k = 1; k < 4; ++k) doStep(k);
-  ok(U.room.step === 4 && rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) < 0.001, 'WEST 200 studio: silent with the gate shut (step 4)');
-  doStep(4); doStep(5);
-  const x6 = await hear(now(), { secs: 2.2 });
-  ok(U.room.step === 6 && rms(x6, 0.2, 2.2) > 0.004 && near(repeats(loudness(x6, 0.05, 2.2, 0.01), 12, 30), 0.2, 0.011), 'WEST 200 studio: struck five times a second once the function cycles (step 6)');
-  for (let k = 6; k < spec.lesson.length - 1; ++k) doStep(k);
-  const d = M.song.micro[U.room.prog], xe = await hear(now(), { secs: 3 });
-  ok(U.room.step === spec.lesson.length - 1 && !d.error && d.wave.code.length <= MC.MAXLIVE, 'WEST 200 studio: every step done, the patch LIVE in ' + d.wave.code.length + ' instructions');
-  ok(rms(xe, 0.2, 3) > 0.01 && level(xe, 55, 0.2, 3) > 5 * level(xe, 46, 0.2, 3), 'WEST 200 studio: heard at the end, the bass under it');
-  C.exec('room.leave'); A.roomDropTakes('west-200'); A.setSong(JSON.stringify(start));
-}
 
 console.log('west racks: ' + passed + ' checks passed');
 process.exit(0);

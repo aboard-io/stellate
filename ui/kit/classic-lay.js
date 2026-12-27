@@ -84,9 +84,9 @@ function made(id, q, phone) {
     }
   }
   const band = (x, y) => (own.bands || []).find(b => x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]), T = (P, t, x, y, size) => { const d = P.word(t, x, y, { size, track: 0.08 }), b = band(x, y); return b ? `<g style="--pt-ink:${b[4]}">${d}</g>` : d; };
-  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, controls: to.controls.concat((typeof own.controls === 'function' ? own.controls(G) : own.controls) || []), wheels: to.wheels, programs, keys: own.keys, line: typeof own.line === 'function' ? own.line(G) : own.line, jacks: own.jacks, voices: q.voices,
+  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, made: q.made, controls: to.controls.concat((typeof own.controls === 'function' ? own.controls(G) : own.controls) || []), wheels: to.wheels, programs, keys: own.keys, line: typeof own.line === 'function' ? own.line(G) : own.line, jacks: own.jacks, voices: q.voices,
     tick: G.scene ? G.scene.tick : q.tick && ((box, track, face, hand) => q.tick(box, track, face, hand, G)),
-    body: (P, face) => q.body(P, face, G) + (G.scene ? (phone ? '' : P.plate(...G.box, '#22242a', 'satin', 4, 'cl-inset')) + G.scene.still(face) : ''),
+    body: (P, face) => q.body(P, face, G) + (G.scene ? (phone || G.scene.light ? '' : P.plate(...G.box, '#22242a', 'satin', 4, 'cl-inset')) + G.scene.still(face) : ''),
     // (its name is over the page already, and the programs begin where it stood)
     print: (P, face) => to.titles.map(([t, x, y, w]) => P.word(t, x + 2, y + Z.title, { size: Z.title, track: 0.16, anchor: 'start', pen: 1.9 }) + P.line(x + 2, y + Z.title + 6, x + w - 2, y + Z.title + 6)).join('') + to.words.map(([t, x, y, size]) => T(P, t, x, y, size)).join('') + (q.print ? q.print(P, face, G) : ''),
     over: (P, face, o) => to.picks.map(c => pick(face, c)).join('') + (q.over ? q.over(P, face, o, G) : '') };

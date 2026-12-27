@@ -33,8 +33,17 @@ if (F) {
     fresh: () => F.start('lullaby'), presets: () => F.START.map((/** @type {any} */ p) => ({ name: p.name, state: F.start(p.id) })),
     params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key], is = x && root.S88LabStore.kept(x, v); if (is !== undefined) put(s, x.path.join('.'), is); },
     slots: [],
+    mounts: F.mounts, open: () => root.S88LabStore.state(F.ID),
+    // (its rod and the track's LFOs move the track's own effects. Those stand behind the machine, close up: one that is off has no place there.
+    // Nothing else of the track sounds, so there is nothing else to move)
+    route: (/** @type {any} */ r, /** @type {any} */ tr) => {
+      const m = /^INSERT (\d+)( .*)$/.exec(r.dst), on = (/** @type {any} */ x) => !!(x && x.type && x.type !== 'OFF'), l = (tr && tr.inserts) || [];
+      if (!m || !on(l[+m[1] - 1])) return [];
+      const k = l.slice(0, +m[1]).filter(on).length + 1;
+      return [{ ...r, dst: 'INSERT ' + k + m[2] }];
+    },
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
-      const tr = F.track(F.read(state)); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      const tr = F.track(F.from(F.read(state), o.song.tracks[o.t]), o.t, o.song); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF'));
       return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: F.held(pat.len) }) };
     } });
 }
@@ -72,7 +81,6 @@ const song = (/** @type {string} */ id, /** @type {string} */ kind, /** @type {s
 song('acid', 'studio', 'ACID', 'Two bass lines and drums. The song plays what you leave in it.');
 song('pulse', 'studio', 'PULSE', 'Drums and a line, tapped in. The song plays what you leave in it.');
 for (const [id, title, about] of [['drum-and-bass', 'DRUM AND BASS', 'Breaks, a reese and a sub.'], ['dub-cartridge', 'DUB CARTRIDGE', 'A desk of loops to drop in and out.'], ['perform-desk', 'PERFORM DESK', 'Scenes and filters under the hands.'], ['synth-drop-lab', 'SYNTH DROP LAB', 'A build and a drop.'],
-  ['bandstand-live', 'BANDSTAND', 'Players placed on a stage.'], ['life-sequencer', 'LIFE SEQUENCER', 'Cells that live and die play the notes.'], ['gravity-arp', 'GRAVITY ARP', 'Falling balls play the notes.'], ['pendulum-clock', 'PENDULUM CLOCK', 'Pendulums that drift play the notes.'],
-  ['pocket-canvas', 'POCKET CANVAS', 'Notes drawn on a small canvas.'], ['tonnetz-lattice', 'TONNETZ', 'Chords walked on a lattice.'], ['harmony-lab', 'HARMONY LAB', 'Chords and how they lead.'], ['cubes', 'CUBES', 'A band whose sounds are places in cubes.'], ['chords', 'CHORDS', 'A chord part, written by hand.'], ['melody', 'MELODY ROOM', 'A tune over its band.']])
+  ['tonnetz-lattice', 'TONNETZ', 'Chords walked on a lattice.'], ['harmony-lab', 'HARMONY LAB', 'Chords and how they lead.'], ['chords', 'CHORDS', 'A chord part, written by hand.'], ['melody', 'MELODY ROOM', 'A tune over its band.']])
   song(id, 'room', title, about + ' The song plays what you leave in it.');
 })();

@@ -28,6 +28,33 @@ module.exports = (H, assert) => {
     assert.strictEqual(Desk.held, null);
     assert.strictEqual(JSON.stringify(M.song), was);
   };
+  T['synth book: a page by its address, its name or what it is of; its dials turn, and stay inside their range'] = async () => {
+    for (const word of ['rooms/plate', 'plate', 'Plate', 'effect:PLATE']) { Desk.close(); await run('synthbook.page', { value: word, stay: true }); assert.strictEqual(Desk.page && Desk.page.id, 'rooms/plate', word); }
+    const was = JSON.stringify(M.song), decay = Desk.dials.find(q => q.name === 'decay');
+    await run('synthbook.turn', { name: 'decay', value: 80 });
+    assert.strictEqual(Desk.stands(decay), 80);
+    await run('synthbook.turn', { name: 'decay', value: 900 });
+    assert.strictEqual(Desk.stands(decay), 80);
+    assert.strictEqual(C.exec('synthbook.turn', { name: 'colour', value: 1 }), false, 'it has no such dial');
+    assert.strictEqual(C.exec('synthbook.key', { value: 60 }), false, 'an effect has no keys');
+    await run('synthbook.past'); assert.strictEqual(Desk.past, true);
+    const other = Desk.sketchOff(); await run('synthbook.sketch'); assert.strictEqual(Desk.sketchOff(), !other); await run('synthbook.sketch', { value: !other }); assert.strictEqual(Desk.sketchOff(), other);
+    assert.strictEqual(JSON.stringify(M.song), was, 'the song is as it was');
+    await run('synthbook.record', { value: 'clarinet', stay: true }); assert.strictEqual(Desk.page, null, 'one of the two is open');
+    Desk.close();
+  };
+  T['synth book: a page is put on a track as its dials stand, in one step'] = async () => {
+    const track = () => JSON.stringify(M.song.tracks[1]);
+    for (const [page, set, there] of [['rooms/plate', { decay: 80 }, () => M.song.tracks[1].inserts.at(-1).type === 'PLATE' && M.song.tracks[1].inserts.at(-1).p[0] === 80]]) {
+      const was = track();
+      await run('synthbook.page', { value: page, stay: true });
+      for (const [name, value] of Object.entries(set)) await run('synthbook.turn', { name, value });
+      await run('synthbook.use', { t: 1 });
+      assert(there(), page + ' is on the track');
+      await run('edit.undo'); assert.strictEqual(track(), was, page + ' is one step');
+    }
+    Desk.close();
+  };
   T['synth book: with no engine there is no sound in its place, and it says so'] = async () => {
     await run('synthbook.record', { value: 'clarinet', stay: true });
     await run('synthbook.strange', { value: 1 });

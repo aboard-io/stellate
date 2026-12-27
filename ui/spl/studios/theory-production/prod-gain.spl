@@ -1,0 +1,19 @@
+# @title Gain and balance
+# @icon pMix
+# @order 1
+# @about Set the faders first: room at the top, and every part in its place
+use "room"
+use "production"
+
+let room = {
+  title: "Gain and balance",
+  surface: "production",
+  lesson: [
+    pr_with(pr_set("Tame the drums", "The drums are far too loud. Pull Drums Level down to between 70 and 82.", 0, "level", 70, 82, 76, "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.", "gain"), [{track: 0, k: "level", v: 98}, {track: 1, k: "level", v: 92}, {track: 2, k: "level", v: 86}, {track: 3, k: "level", v: 90}]),
+    pr_set("Seat the bass under the kick", "Pull Bass Level down to between 64 and 76. Listen for a firm low end that leaves the snare clear.", 1, "level", 64, 76, 70, "Kick and bass share the lowest notes. Balance their faders first, before you touch any tone control.", "gain"),
+    pr_set("Tuck the keys behind", "Pull Keys Level down to between 48 and 62. The chords should carry the tune without covering it.", 2, "level", 48, 62, 56, "A clear mix has a front, a middle and a back. Chords often sit well in the middle.", "gain"),
+    pr_set("Place the lead", "Bring Lead Level to between 70 and 82. You should still follow the tune with your speakers turned down.", 3, "level", 70, 82, 76, "If the tune is easy to follow when it is quiet, the balance works. Turn your speakers down now and then to check.", "gain"),
+    pr_solo("Hear the bass alone", "Press Solo to hear the bass by itself, then press it again to bring the band back.", 1, "Solo is for looking closely at one part. Judge how loud it should be with the whole band playing, since parts cover one another.", "gain"),
+    pr_keep("Press Keep as my song to go on with this mix, or leave it here.", "gain", "The balance of the faders does most of the work in a mix. What comes after is finer.")
+  ]
+}

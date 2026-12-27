@@ -15,15 +15,12 @@ Say whose insert you mean in every command, even for the selected track:
 | `g=0` | a bus, or the master with `g=-1` |
 | `loss=0` | one of the 4 loops |
 
-For `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.
+For `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`aquarium.set`](#aquarium-set) | Sets one control of the first aquarium that is on. |
-| [`aquarium.tap`](#aquarium-tap) | Rings the glass of the first aquarium that is on. |
-| [`aquarium.use`](#aquarium-use) | Adds AQUARIUM to a track or switches it on. |
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
@@ -47,9 +44,6 @@ Table: Commands on this page
 | [`insert.sync`](#insert-sync) | Turns tempo sync on or off for an echo, or for an effect that turns. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
-| [`moth.lamp`](#moth-lamp) | Leads the first working moth to a frequency. |
-| [`moth.set`](#moth-set) | Adjusts the first working moth. |
-| [`moth.use`](#moth-use) | Adds MOTH or switches it on. |
 | [`notice.hear`](#notice-hear) | Plays what was listened to round and round, apart from the song. |
 | [`notice.listen`](#notice-listen) | Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). |
 | [`notice.live`](#notice-live) | Adds the insert ADVANCE NOTICE to a track with the settings of the room. |
@@ -57,97 +51,9 @@ Table: Commands on this page
 | [`notice.set`](#notice-set) | Changes one setting of the shadow. |
 | [`notice.stop`](#notice-stop) | Stops what `notice.hear` plays. |
 | [`notice.use`](#notice-use) | Changes the settings to those of a shadow for a job. |
-| [`post.bell`](#post-bell) | Rings the bell on the counter. |
-| [`post.do`](#post-do) | Makes one of the six mistakes now, whatever MISTAKES is set to. |
-| [`post.move`](#post-move) | Moves what is in one pigeonhole to another, which changes when it is heard and from which side. |
-| [`post.nextDoor`](#post-nextdoor) | Chooses the track whose instrument plays the notes that are left with the wrong neighbour. |
-| [`post.put`](#post-put) | Puts a copy of the newest note in a pigeonhole. |
-| [`post.snail`](#post-snail) | Puts the snail in a pigeonhole, where it eats the highs of what it finds. |
-| [`post.use`](#post-use) | Opens a post office on a track: an insert called POST OFFICE that delivers every note later, in time with the song. |
 | [`weather.set`](#weather-set) | Sets one control of the weather on a track. |
 | [`weather.umbrella`](#weather-umbrella) | Holds the umbrella over one boot, so that new rain sounds on the other side. |
 | [`weather.use`](#weather-use) | Puts the weather on a track: an insert called WEATHER. |
-
-## aquarium.set
-
-```text
-aquarium.set [track=WHOLE] key=TEXT value=WHOLE
-```
-
-Sets one control of the first aquarium that is on. If all are off, sets the first one.
-
-Table: Arguments of aquarium.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `key` | string | Yes |  |  | Choose `sink`, `bubbles`, `hunger`, `water` or `mix`. |
-| `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
-
-Needs: an AQUARIUM on the track. Changes: the insert.
-
-```spl alone
-aquarium.use track=0
-aquarium.set track=0 key="sink" value=60
-```
-
-```result
-song.tracks[0].inserts[0].p[0]: was 28, now 60
-```
-
-See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`insert.param`](cmd-insert.md#insert-param).
-
-## aquarium.tap
-
-```text
-aquarium.tap [track=WHOLE]
-```
-
-Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.
-
-Table: Arguments of aquarium.tap
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-
-Needs: a track with AQUARIUM switched on.
-
-```spl alone
-aquarium.use track=0
-aquarium.tap track=0
-```
-
-The song does not change.
-
-See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.set`](cmd-insert.md#aquarium-set).
-
-## aquarium.use
-
-```text
-aquarium.use [track=WHOLE] [preset=TEXT]
-```
-
-Adds AQUARIUM to a track or switches it on. A preset sets all the controls.
-
-Table: Arguments of aquarium.use
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `preset` | string | No |  |  | Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows. |
-
-Needs: a free place or an AQUARIUM on the track. Changes: the inserts on the track.
-
-```spl alone
-aquarium.use track=0 preset="feeding"
-```
-
-```result
-song.tracks[0].inserts length: was 0, now 1
-```
-
-See also: [`aquarium.set`](cmd-insert.md#aquarium-set), [`aquarium.tap`](cmd-insert.md#aquarium-tap), [`AQUARIUM`](ref-inserts.md#aquarium).
 
 ## insert.add
 
@@ -870,88 +776,6 @@ song.tracks[2].patterns[0].lanes length: was 0, now 3
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`insert.lay`](cmd-insert.md#insert-lay).
 
-## moth.lamp
-
-```text
-moth.lamp [track=WHOLE] frequency=WHOLE
-```
-
-Leads the first working moth to a frequency. Release the lamp to follow the sound again. This leaves the song unchanged.
-
-Table: Arguments of moth.lamp
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `frequency` | whole number | Yes |  |  | A whole number from 63 to 16000 Hz. Send 0 to release. |
-
-Needs: a track with MOTH switched on.
-
-```spl alone
-moth.use track=0
-moth.lamp track=0 frequency=2400
-```
-
-The song does not change.
-
-See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-set).
-
-## moth.set
-
-```text
-moth.set [track=WHOLE] key=TEXT value=WHOLE
-```
-
-Adjusts the first working moth. If all are off, adjusts the first one.
-
-Table: Arguments of moth.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `key` | string | Yes |  |  | Choose `flutter`, `appetite`, `fray`, `mending` or `mix`. |
-| `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
-
-Needs: a MOTH on the track. Changes: the insert.
-
-```spl alone
-moth.use track=0
-moth.set track=0 key="appetite" value=72
-```
-
-```result
-song.tracks[0].inserts[0].p[1]: was 62, now 72
-```
-
-See also: [`moth.use`](cmd-insert.md#moth-use), [`insert.param`](cmd-insert.md#insert-param).
-
-## moth.use
-
-```text
-moth.use [track=WHOLE] [preset=TEXT]
-```
-
-Adds MOTH or switches it on. A preset replaces its settings.
-
-Table: Arguments of moth.use
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `preset` | string | No |  |  | Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper. |
-
-Needs: a free place or a MOTH on the track. Changes: the inserts on the track.
-
-```spl alone
-moth.use track=0 preset="lace"
-```
-
-```result
-song.tracks[0].inserts length: was 0, now 1
-```
-
-See also: [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp), [`MOTH`](ref-inserts.md#moth).
-
 ## notice.hear
 
 ```text
@@ -1110,208 +934,6 @@ song.labs: added a map
 ```
 
 See also: [`notice.set`](cmd-insert.md#notice-set).
-
-## post.bell
-
-```text
-post.bell [track=WHOLE]
-```
-
-Rings the bell on the counter. The bell is posted like a note and comes back later.
-
-Table: Arguments of post.bell
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
-
-Needs: a post office on a track.
-
-```spl alone
-post.use track=0
-post.bell
-```
-
-The song does not change.
-
-See also: [`post.use`](cmd-insert.md#post-use), [`post.put`](cmd-insert.md#post-put).
-
-## post.do
-
-```text
-post.do id=TEXT [track=WHOLE]
-```
-
-Makes one of the six mistakes now, whatever MISTAKES is set to.
-
-Table: Arguments of post.do
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The mistake: `SAW`, `RETURN`, `NEXTDOOR`, `SNAIL`, `CLOSING` or `LOST`. |
-| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
-
-Needs: a post office on a track.
-
-> **Note:** `SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens. `LOST` needs a letter that has fallen behind the wall, which takes a while.
-
-```spl alone
-post.use track=0
-post.bell
-post.do id="SAW"
-```
-
-The song does not change.
-
-See also: [`post.nextDoor`](cmd-insert.md#post-nextdoor), [`POST OFFICE`](ref-inserts.md#post-office).
-
-## post.move
-
-```text
-post.move row=WHOLE column=WHOLE toRow=WHOLE toColumn=WHOLE [track=WHOLE]
-```
-
-Moves what is in one pigeonhole to another, which changes when it is heard and from which side.
-
-Table: Arguments of post.move
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `row` | whole number | Yes |  |  | The row the letter is in, from 0 at the top. |
-| `column` | whole number | Yes |  |  | The hole the letter is in, from 0. |
-| `toRow` | whole number | Yes |  |  | The row it goes to, from 0 at the top. |
-| `toColumn` | whole number | Yes |  |  | The hole it goes to, from 0. |
-| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
-
-Needs: a post office on a track.
-
-> **Note:** Nothing happens if the hole is empty.
-
-```spl alone
-post.use track=0
-post.bell
-post.put row=1 column=6
-post.move row=1 column=6 toRow=3 toColumn=7
-```
-
-The song does not change.
-
-See also: [`post.put`](cmd-insert.md#post-put), [`post.snail`](cmd-insert.md#post-snail).
-
-## post.nextDoor
-
-```text
-post.nextDoor [from=WHOLE] [track=WHOLE]
-```
-
-Chooses the track whose instrument plays the notes that are left with the wrong neighbour. Without a track, no other track is touched.
-
-Table: Arguments of post.nextDoor
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `from` | whole number | No |  |  | The track next door, counted from 0. Leave it out for none. |
-| `track` | whole number | No |  |  | The track next door, counted from 0. Leave it out for none. |
-
-Needs: a post office on a track. Changes: the NEXT DOOR setting of the insert.
-
-> **Note:** The notes are played on the other track and never written into the song.
-
-```spl alone
-post.use track=0
-post.nextDoor track=0 from=2
-```
-
-```result
-song.tracks[0].inserts[0].p[6]: was 0, now 3
-```
-
-See also: [`post.do`](cmd-insert.md#post-do), [`insert.param`](cmd-insert.md#insert-param).
-
-## post.put
-
-```text
-post.put row=WHOLE column=WHOLE [track=WHOLE]
-```
-
-Puts a copy of the newest note in a pigeonhole. It is heard when Len comes to that hole.
-
-Table: Arguments of post.put
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `row` | whole number | Yes |  |  | The row, from 0 at the top. Rows go from the right-hand speaker at the top to the left-hand one at the bottom. |
-| `column` | whole number | Yes |  |  | The hole along the row, from 0. Each is an eighth of a round. |
-| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
-
-Needs: a post office on a track.
-
-> **Note:** If nothing has been posted yet, the bell goes in the hole.
-
-```spl alone
-post.use track=0
-post.bell
-post.put row=1 column=6
-```
-
-The song does not change.
-
-See also: [`post.move`](cmd-insert.md#post-move), [`post.bell`](cmd-insert.md#post-bell).
-
-## post.snail
-
-```text
-post.snail row=WHOLE column=WHOLE [track=WHOLE]
-```
-
-Puts the snail in a pigeonhole, where it eats the highs of what it finds.
-
-Table: Arguments of post.snail
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `row` | whole number | Yes |  |  | The row, from 0 at the top. |
-| `column` | whole number | Yes |  |  | The hole along the row, from 0. |
-| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
-
-Needs: a post office on a track.
-
-> **Note:** It moves on from there by itself. At a MISTAKES setting of 0 it eats nothing.
-
-```spl alone
-post.use track=0
-post.snail row=2 column=5
-```
-
-The song does not change.
-
-See also: [`post.move`](cmd-insert.md#post-move), [`post.do`](cmd-insert.md#post-do).
-
-## post.use
-
-```text
-post.use [track=WHOLE]
-```
-
-Opens a post office on a track: an insert called POST OFFICE that delivers every note later, in time with the song.
-
-Table: Arguments of post.use
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-
-Needs: an empty place among the inserts of the track. Changes: the track's list of inserts.
-
-```spl alone
-post.use track=0
-```
-
-```result
-song.tracks[0].inserts length: was 0, now 1
-```
-
-See also: [`post.bell`](cmd-insert.md#post-bell), [`post.nextDoor`](cmd-insert.md#post-nextdoor), [`POST OFFICE`](ref-inserts.md#post-office).
 
 ## weather.set
 

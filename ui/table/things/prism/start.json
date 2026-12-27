@@ -1,0 +1,29 @@
+{
+  "id": "split-time",
+  "name": "Pendulum in a prism",
+  "from": "KEYS",
+  "things": [
+    {
+      "slot": 0,
+      "kind": "prism",
+      "x": 3,
+      "y": 12,
+      "turn": 0,
+      "set": {}
+    },
+    {
+      "slot": 1,
+      "kind": "pendulum",
+      "x": 0,
+      "y": -9,
+      "turn": 0,
+      "set": {
+        "STRIKES": 0,
+        "OTHER": 38.5,
+        "SWING": 98
+      }
+    }
+  ],
+  "strings": [],
+  "nearSlot": 0
+}

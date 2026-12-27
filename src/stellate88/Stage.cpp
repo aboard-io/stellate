@@ -1,0 +1,263 @@
+// The stage (Stage.h).
+#include "Stage.h"
+#include "FxMath.h"
+#include "Maths.h"
+#include <algorithm>
+#include <cmath>
+
+#pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: a place that stands still
+
+namespace s88 {
+
+namespace {
+constexpr float ROOT2 = 1.41421356f;
+constexpr int WHOLE = 128;          // the longest piece at a time
+constexpr double FARTHEST = 62;     // metres: the way that an echo goes further than its sound, from the front of the largest stage to the back wall and back
+float onePole(double hz, double sr) { return float(1 - s88m::exp(-2 * PI * std::min(hz, 0.45 * sr) / sr)); }
+int powerOver(double n) { int p = 256; while (p < n) p <<= 1; return p; }
+// n samples of a ring from `at` samples ago of place w
+void past(const std::vector<float>& ring, int w, int ago, int n, float* out) {
+    const int mask = int(ring.size()) - 1, from = (w - ago) & mask, first = std::min(n, mask + 1 - from);
+    std::copy_n(ring.data() + from, first, out);
+    std::copy_n(ring.data(), n - first, out + first);
+}
+} // namespace
+
+void StageSpace::set(float size, float live, float ear, float amount, double sr) {
+    const auto part = [](float v) { return std::clamp(v, 0.f, 100.f) / 100; };
+    walls = part(live); mix = part(amount);
+    deep = 3 * s88m::pow(10.f, part(size)); // (3 m, a corner of a cafe, to 30 m, a cathedral's choir)
+    wide = 1.4f * deep;
+    front = 1 + deep * (0.1f + 1.4f * part(ear));
+    par = front + 0.25f * deep;
+    echo = 0.12f + 0.62f * walls;
+    dull = onePole(1800 + 7000 * double(walls), sr);
+    rt60 = 0.2f + (0.4f + 2.6f * part(size)) * walls;
+    send = 2.f * s88m::pow(walls, 0.8f) * std::sqrt(par / deep);
+}
+
+void StageSource::prepare(double rate) {
+    sr = rate;
+    mid.assign(size_t(powerOver(FARTHEST / double(StageSpace::C) * sr + WHOLE + 16)), 0.f);
+    side.assign(size_t(powerOver(0.045 * sr)), 0.f);
+    kPos = float(1 - s88m::exp(-STEP / (0.015 * sr)));
+    kLag = float(1 - s88m::exp(-STEP / (0.05 * sr)));
+    kSplit = onePole(1000, sr);
+    reset();
+}
+
+void StageSource::reset() {
+    std::fill(mid.begin(), mid.end(), 0.f);
+    std::fill(side.begin(), side.end(), 0.f);
+    airM = airS = low = 0;
+    for (auto& a : ap) a[0] = a[1] = 0;
+    wall[0] = wall[1] = 0;
+    w = 0; quiet = 0;
+    blend = 0; gain = -1; fresh = asleep = true;
+    was.x = 1e9f; opened = 1;
+}
+
+void StageSource::join() { fresh = true; asleep = false; blend = 0; opened = 0; }
+
+// the place, as gains and delays
+void StageSource::aim(const StageSpace& S, float pan, float depth) {
+    const float key[8] = { S.deep, S.front, S.walls, S.mix, S.par, S.send, S.dull, S.echo };
+    if (pan == was.x && depth == was.z && std::equal(key, key + 8, was.space)) return;
+    std::copy_n(key, 8, was.space); was.x = pan; was.z = depth;
+    const float m = S.mix, half = 0.5f * S.wide, x = pan / 100 * half, y = S.front + depth / 100 * S.deep;
+    const float r = std::sqrt(x * x + y * y), s = x / r, g = std::min(2.f, S.par / r);
+    const auto mixed = [m](float plain, float placed) { return plain + (placed - plain) * m; };
+    const float bl = std::min(1.f, 1 - pan / 100), br = std::min(1.f, 1 + pan / 100); // (the strip's own pan, a balance)
+    const float quarter = float(PI) / 4;
+    to[G_LL] = mixed(bl, g * ROOT2 * s88m::cos(quarter * (1 + 0.6f * s)));
+    to[G_RL] = mixed(br, g * ROOT2 * s88m::sin(quarter * (1 + 0.6f * s)));
+    to[G_LH] = mixed(bl, g * ROOT2 * s88m::cos(quarter * (1 + s)));
+    to[G_RH] = mixed(br, g * ROOT2 * s88m::sin(quarter * (1 + s)));
+    // what it has of its own width. PAN hard to a side leaves no more than keeps both its halves on that side
+    const float hard = pan * pan / 10000, whole = 1.1f / std::max(1.1f, 0.45f * r);
+    const float body = g * (whole + (std::min(whole, 0.5f * s88m::sin(quarter * 0.6f * std::fabs(s))) - whole) * hard);
+    to[G_SL] = mixed(bl, body); to[G_SR] = mixed(br, body);
+    // the air: the further off, the duller; and more so for each row back than for the listener's own steps, or a far listener would hear nothing but bass
+    to[G_AIR] = mixed(1.f, onePole(17000 / (1 + (y - S.front) / 5) / (1 + r / 60), sr));
+    // the ears: q is half the lateness against the middle all-pass's own
+    const double mean = 6154, q = 0.00055 * double(std::fabs(s) * m) * mean / 4, u = q + std::sqrt(q * q + 1);
+    const auto pass = [&](double a) { const double t = s88m::tan(std::min(1.5, a / (2 * sr))); return float((t - 1) / (t + 1)); };
+    const float early = pass(mean * u), late = pass(mean / u);
+    to[G_AP0] = pass(mean); to[G_APL] = s > 0 ? late : early; to[G_APR] = s > 0 ? early : late;
+    to[G_FEED] = m * S.send;
+    to[G_WALLK] = S.dull;
+    const float most = float(mid.size()) - WHOLE - 8; // (a piece is written before it is read: what is older than this is gone)
+    lagTo[0] = std::round(m * TIME * std::max(0.f, r - S.front) / StageSpace::C * float(sr));
+    const float ix[WALLS] = { -2 * half - x, 2 * half - x, x }, iy[WALLS] = { y, y, 2 * (S.front + S.deep + 1) - y };
+    for (int k = 0; k < WALLS; ++k) {
+        const float d = std::sqrt(ix[k] * ix[k] + iy[k] * iy[k]), a = m * S.echo * std::min(1.5f, S.par / d), p = quarter * (1 + 0.7f * ix[k] / d);
+        to[G_W0 + 2 * k] = a * s88m::cos(p);
+        to[G_W0 + 2 * k + 1] = a * s88m::sin(p);
+        lagTo[1 + k] = std::min(most, std::round(lagTo[0] + (d - r) / StageSpace::C * float(sr)));
+    }
+    dir = s;
+}
+
+void StageSource::process(const StageSpace& S, float pan, float depth, bool on, float* L, float* R, float* feed, int n, int late) {
+    if (!on && blend <= 0) { // (what it still held is let go once, so that it does not come back as an echo)
+        if (!fresh) reset();
+        fresh = true; asleep = false; opened = 0;
+        std::fill_n(feed, n, 0.f);
+        return;
+    }
+    float most = 0;
+    for (int i = 0; i < n; ++i) most = std::max(most, std::max(std::fabs(L[i]), std::fabs(R[i])));
+    quiet = most > 0 ? 0 : std::min(quiet + n, int(mid.size()) + 8192);
+    if (asleep || quiet >= int(mid.size()) + 8192) { // nothing is left of it, and it goes to its place unheard
+        asleep = true; fresh = true; opened = 1; px = pan; pz = depth; blend = on ? 1.f : 0.f;
+        if (!(most > 0)) { std::fill_n(feed, n, 0.f); return; }
+        asleep = false;
+    }
+    if (fresh) { px = pan; pz = depth; }
+    const int maskM = int(mid.size()) - 1, maskS = int(side.size()) - 1;
+    const float dBlend = float(STEP / (0.02 * sr));
+    for (int i0 = 0; i0 < n;) {
+        const bool still = !fresh && px == pan && pz == depth && blend == (on ? 1.f : 0.f);
+        px += (pan - px) * kPos; pz += (depth - pz) * kPos;
+        if (std::fabs(px - pan) < 0.01f) px = pan;
+        if (std::fabs(pz - depth) < 0.01f) pz = depth;
+        aim(S, px, pz);
+        if (fresh) { std::copy_n(to, GAINS, now); now[G_BLEND] = blend; std::copy_n(lagTo, 1 + WALLS, lag); fresh = false; }
+        if (opened >= 1 || !on) blend = std::clamp(blend + (on ? dBlend : -dBlend), 0.f, 1.f);
+        to[G_BLEND] = blend;
+        const bool even = still && std::equal(to, to + G_USED, now) && std::equal(lag, lag + 1 + WALLS, lagTo);
+        const int c = std::min(even && opened >= 1 ? WHOLE : STEP, n - i0);
+        const float inv = 1.f / float(c);
+        // (from under nothing to one: the fade in 20 ms, then as long as the direct way takes)
+        const float dOpen = opened < 1 ? 1 / (float(0.02 * sr) + lag[0]) : 0, whole = 1 + lag[0] / float(0.02 * sr);
+        float step[GAINS];
+        for (int k = 0; k < G_USED; ++k) step[k] = (to[k] - now[k]) * inv;
+        float *l = L + i0, *r = R + i0, *f = feed + i0;
+        // in: the middle and the side, through the air, into their lines
+        float m[WHOLE], sd[WHOLE], l0[STEP], r0[STEP];
+        if (opened < 1) for (int i = 0; i < c; ++i) { const float g = std::min(1.f, (opened + dOpen * float(i + 1)) * whole); l0[i] = l[i] * g; r0[i] = r[i] * g; }
+        const float *li = opened < 1 ? l0 : l, *ri = opened < 1 ? r0 : r;
+        for (int i = 0; i < c; ++i) {
+            const float k = now[G_AIR] + step[G_AIR] * float(i + 1);
+            airM += (0.5f * (li[i] + ri[i]) - airM) * k;
+            airS += (0.5f * (li[i] - ri[i]) - airS) * k;
+            mid[size_t((w + i) & maskM)] = airM;
+            side[size_t((w + i) & maskS)] = airS;
+        }
+        past(mid, w, std::clamp(late, 0, int(mid.size()) - WHOLE), c, f);
+        for (int i = 0; i < c; ++i) f[i] *= now[G_FEED] + step[G_FEED] * float(i + 1);
+        // out of the lines: the direct way, its side, the walls
+        float e[WALLS][WHOLE];
+        if (even) {
+            past(mid, w, int(lag[0]), c, m);
+            past(side, w, int(lag[0]), c, sd);
+            for (int k = 0; k < WALLS; ++k) past(mid, w, int(lag[1 + k]), c, e[k]);
+        } else {
+            for (int k = 0; k <= WALLS; ++k) {
+                const float most = (k == 0 ? SLIDE : 2 * SLIDE) * float(c);
+                float next = lag[k] + std::clamp((lagTo[k] - lag[k]) * kLag, -most, most);
+                if (std::fabs(lagTo[k] - next) < 0.002f) next = lagTo[k];
+                const float d = (next - lag[k]) * inv;
+                float* out = k == 0 ? m : e[k - 1];
+                for (int i = 0; i < c; ++i) {
+                    const float at = lag[k] + d * float(i + 1);
+                    const int a = int(at), p = w + i - a;
+                    const float u = at - float(a), x0 = mid[size_t(p & maskM)], x1 = mid[size_t((p - 1) & maskM)];
+                    if (k > 0) { out[i] = x0 + (x1 - x0) * u; continue; }
+                    // (four points: the direct way keeps its treble. With no sample ahead yet, the last again)
+                    const float b0 = a > 0 ? mid[size_t((p + 1) & maskM)] : x0, b2 = mid[size_t((p - 2) & maskM)];
+                    out[i] = x0 + 0.5f * u * (x1 - b0 + u * (2 * b0 - 5 * x0 + 4 * x1 - b2 + u * (3 * (x0 - x1) + b2 - b0)));
+                    const float s0 = side[size_t(p & maskS)], s1 = side[size_t((p - 1) & maskS)];
+                    sd[i] = s0 + (s1 - s0) * u;
+                }
+                lag[k] = next;
+            }
+        }
+        w = (w + c) & maskM;
+        opened = std::min(1.f, opened + dOpen * float(c));
+        const auto at = [&](int k, int i) { return now[k] + step[k] * float(i + 1); };
+        float wl[WHOLE], wr[WHOLE];
+        for (int i = 0; i < c; ++i) {
+            wl[i] = e[0][i] * at(G_W0, i) + e[1][i] * at(G_W1, i) + e[2][i] * at(G_W2, i);
+            wr[i] = e[0][i] * at(G_W0 + 1, i) + e[1][i] * at(G_W1 + 1, i) + e[2][i] * at(G_W2 + 1, i);
+        }
+        const auto allpass = [](float* z, float k, float x) { const float y = k * (x - z[1]) + z[0]; z[0] = x; z[1] = y; return y; };
+        for (int i = 0; i < c; ++i) {
+            low += (m[i] - low) * kSplit;
+            const float hi = m[i] - low, kw = at(G_WALLK, i), b = at(G_BLEND, i);
+            const float pl = allpass(ap[0], at(G_APL, i), low * at(G_LL, i) + hi * at(G_LH, i));
+            const float pr = allpass(ap[1], at(G_APR, i), low * at(G_RL, i) + hi * at(G_RH, i));
+            const float ps = allpass(ap[2], at(G_AP0, i), sd[i]);
+            wall[0] += (wl[i] - wall[0]) * kw;
+            wall[1] += (wr[i] - wall[1]) * kw;
+            const float ol = pl + ps * at(G_SL, i) + wall[0], outR = pr - ps * at(G_SR, i) + wall[1];
+            l[i] += (ol - l[i]) * b;
+            r[i] += (outR - r[i]) * b;
+            f[i] *= b;
+        }
+        std::copy_n(to, G_USED, now);
+        i0 += c;
+    }
+    for (float* z : { &airM, &airS, &low, &wall[0], &wall[1], &ap[0][0], &ap[0][1], &ap[1][0], &ap[1][1], &ap[2][0], &ap[2][1] }) if (std::fabs(*z) < 1e-15f) *z = 0;
+}
+
+void StageSource::give(const float* feed, float target, float* roomL, float* roomR, int n) {
+    if (gain < 0) { gain = target; side0 = dir; }
+    const float k = float(1 - s88m::exp(-1 / (0.004 * sr))), turn = (dir - side0) / float(std::max(1, n));
+    for (int i = 0; i < n; ++i) {
+        gain += (target - gain) * k;
+        side0 += turn;
+        roomL[i] += feed[i] * gain * (1 - 0.5f * side0);
+        roomR[i] += feed[i] * gain * (1 + 0.5f * side0);
+    }
+    if (gain < 1e-9f) gain = 0;
+    side0 = dir;
+}
+
+void StagePads::give(float target, float* roomL, float* roomR, int n, double sr) {
+    if (gain < 0) gain = target;
+    const float k = float(1 - s88m::exp(-1 / (0.004 * sr)));
+    const float *l = feed.data(), *r = l + feed.size() / 2;
+    for (int i = 0; i < n; ++i) { gain += (target - gain) * k; roomL[i] += l[i] * gain; roomR[i] += r[i] * gain; }
+    if (gain < 1e-9f) gain = 0;
+}
+
+void StageRoom::prepare(double rate, int size) {
+    sr = rate; block = size;
+    in.assign(size_t(2 * size), 0.f);
+    out.assign(size_t(2 * size), 0.f);
+    verb.prepare(sr);
+    reset();
+}
+
+void StageRoom::reset() {
+    std::fill(in.begin(), in.end(), 0.f);
+    verb.reset();
+    const float hall[4] = { 0.2f, 0.09f, 0.4f, 1 }; // (HALL's lines stay as long: a room that changes size under a sound would bend it)
+    verb.set(FX_HALL, hall);
+    fresh = true; rt = 0; quiet = 1 << 30;
+}
+
+void StageRoom::restart() { verb.restart(); }
+
+void StageRoom::begin(const float set[4], int n) {
+    const float k = fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.03 * sr)));
+    for (int i = 0; i < 4; ++i) { now[i] += (set[i] - now[i]) * k; if (std::fabs(now[i] - set[i]) < 0.005f) now[i] = set[i]; }
+    fresh = false;
+    space.set(now[0], now[1], now[2], now[3], sr);
+    const float bright = 0.25f + 0.55f * space.walls;
+    if (std::fabs(space.rt60 - rt) > 0.002f || std::fabs(bright - hf) > 0.002f) { rt = space.rt60; hf = bright; verb.decay(double(rt), double(hf)); }
+}
+
+void StageRoom::finish(float* L, float* R, int n) {
+    float *l = in.data(), *r = l + block, *ol = out.data(), *orr = ol + block;
+    float most = 0;
+    for (int i = 0; i < n; ++i) most = std::max(most, std::max(std::fabs(l[i]), std::fabs(r[i])));
+    quiet = most > 1e-7f ? 0 : std::min(quiet + n, 1 << 30);
+    if (double(quiet) > (0.3 + 1.7 * double(rt)) * sr) { std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f); return; } // (over a hundred decibels down: it rests)
+    verb.process(l, r, ol, orr, n);
+    for (int i = 0; i < n; ++i) { L[i] += ol[i]; R[i] += orr[i]; }
+    std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f);
+}
+
+} // namespace s88

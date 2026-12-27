@@ -23,6 +23,7 @@ function seededRng(seed) {
 }
 
 function freehandLineD(x1, y1, x2, y2, amp, seed, overshoot) {
+  if (S88Sketch.plain) return `M ${f1(x1)} ${f1(y1)} L ${f1(x2)} ${f1(y2)}`;
   const rng = seededRng(seed);
   const dx = x2 - x1;
   const dy = y2 - y1;
@@ -57,6 +58,10 @@ function freehandLineD(x1, y1, x2, y2, amp, seed, overshoot) {
 }
 
 function crookedBoxPaths(corners, seed, cls, ghostCls, fillCls) {
+  if (S88Sketch.plain) { // (the corners are crooked already: a box again)
+    const xs = corners.map(c => c[0]), ys = corners.map(c => c[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y, at = `x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6"`;
+    return `<rect class="${fillCls || 'md-chassis-fill'}" ${at}/><rect class="${cls}" ${at}/>`;
+  }
   const [c0, c1, c2, c3] = corners;
   const s1 = freehandLineD(c0[0], c0[1], c1[0], c1[1], 4.4, seed + 1, 5);
   const s2 = freehandLineD(c1[0], c1[1], c2[0], c2[1], 4.0, seed + 2, 4.5);
@@ -74,6 +79,7 @@ function crookedBoxPaths(corners, seed, cls, ghostCls, fillCls) {
 }
 
 function sketchCircleD(cx, cy, r, seed, wobble, overlap) {
+  if (S88Sketch.plain) return `M ${f1(cx - r)} ${f1(cy)} a ${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0 a ${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0`;
   const rng = seededRng(seed);
   const segs = 13;
   const a0 = rng() * Math.PI * 2;
@@ -176,6 +182,17 @@ const HAND_GLYPHS = {
   '=': [[[0.18,0.40],[0.80,0.38]], [[0.18,0.66],[0.80,0.64]]],
   '&': [[[0.74,0.88],[0.24,0.34],[0.38,0.08],[0.64,0.18],[0.22,0.68],[0.42,0.94],[0.82,0.56]]],
   '–': [[[0.16,0.54],[0.84,0.50]]],
+  '—': [[[0.04,0.54],[0.96,0.50]]],
+  '!': [[[0.50,0.04],[0.46,0.70]], [[0.45,0.92],[0.48,0.97]]],
+  '?': [[[0.18,0.24],[0.44,0.04],[0.76,0.18],[0.72,0.40],[0.46,0.56],[0.46,0.72]], [[0.45,0.92],[0.48,0.97]]],
+  '%': [[[0.80,0.06],[0.16,0.96]], [[0.28,0.08],[0.12,0.20],[0.24,0.36],[0.40,0.22],[0.28,0.08]], [[0.72,0.64],[0.56,0.78],[0.70,0.96],[0.86,0.80],[0.72,0.64]]],
+  '#': [[[0.40,0.10],[0.28,0.92]], [[0.72,0.10],[0.60,0.92]], [[0.14,0.38],[0.88,0.34]], [[0.10,0.68],[0.84,0.64]]],
+  '×': [[[0.22,0.34],[0.72,0.82]], [[0.70,0.32],[0.24,0.84]]],
+  '°': [[[0.46,0.06],[0.30,0.18],[0.44,0.32],[0.60,0.18],[0.46,0.06]]],
+  '"': [[[0.36,0.06],[0.32,0.30]], [[0.62,0.06],[0.58,0.30]]],
+  '·': [[[0.46,0.56],[0.50,0.58]]],
+  '→': [[[0.06,0.54],[0.90,0.52]], [[0.62,0.30],[0.92,0.52],[0.62,0.78]]],
+  '’': [[[0.48,0.06],[0.40,0.30]]],
 };
 
 function handWrite(str, x, y, opts) {
@@ -188,11 +205,16 @@ function handWrite(str, x, y, opts) {
   const slant = o.slant != null ? o.slant : (o.italic ? -0.28 : -0.14);
   const tracking = o.tracking != null ? o.tracking : (o.wide ? 0.94 : 0.72);
   const stroke = o.stroke || '#16130f';
-  const rawSw = o.strokeWidth != null ? o.strokeWidth * 1.62 : Math.max(1.9, size * 0.175);
-  const sw = isSmall ? Math.min(rawSw, 1.85) : rawSw;
+  // (a pen as thick as a tenth of a letter, whatever its size: strokeWidth only leans on it a little. The rooms inside an e or an 8 are a
+  // third of a letter wide, and stay open)
+  const sw = size * 0.098 * Math.max(0.85, Math.min(1.2, o.strokeWidth != null ? o.strokeWidth / (size * 0.11) : 1));
   const opacity = o.opacity != null ? o.opacity : 0.95;
   const align = o.align || 'start';
   const pfx = o.classPrefix || 'md';
+  if (S88Sketch.plain && !o.hand) {
+    const turn = o.rotate && Math.abs(o.rotate) > 10 ? ` rotate(${f1(o.rotate)})` : '';
+    return `<text class="${pfx}-plain-writing" transform="translate(${f1(x)},${f1(y)})${turn}" font-size="${f1(size * (isSmall ? 1.12 : 1.04))}" fill="${esc(stroke)}" opacity="${opacity.toFixed(2)}" text-anchor="${align}">${esc(text)}</text>`;
+  }
 
   const scribblePath = (pts, jitterAmp, flickAmp) => {
     if (!pts.length) return '';
@@ -209,7 +231,7 @@ function handWrite(str, x, y, opts) {
       const len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len;
       const ny = dx / len;
-      const bow = rng() * Math.max(jitterAmp * 1.35, len * 0.085);
+      const bow = rng() * Math.max(jitterAmp, len * 0.05);
       pList.splice(1, 0, [(x0 + x1) * 0.5 + nx * bow, (y0 + y1) * 0.5 + ny * bow]);
     }
     if (flickAmp > 0) {
@@ -253,66 +275,42 @@ function handWrite(str, x, y, opts) {
 
   let curX = align === 'middle' ? -totalW * 0.5 : (align === 'end' ? -totalW : 0);
   let walkY = 0;
-  let prevEnd = null;
-  let prevLower = false;
   const dParts = [];
-  const d2Parts = [];
-  const ptJit = size * (isSmall ? 0.036 : 0.056);
-  const bleedJit = size * (isSmall ? 0.032 : 0.058);
-  const flickAmp = size * (isSmall ? 0.032 : 0.048);
+  const ptJit = size * (isSmall ? 0.018 : 0.028);
+  const flickAmp = size * 0.03;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
-    const isLower = ch >= 'a' && ch <= 'z';
-    const glyph = HAND_GLYPHS[ch] || HAND_GLYPHS[ch.toUpperCase()] || null;
-    walkY = Math.max(-size * 0.14, Math.min(size * 0.14, walkY + rng() * (size * 0.06)));
-    let curStart = null;
-    let curEnd = null;
+    const glyph = HAND_GLYPHS[ch] || HAND_GLYPHS[bare(ch)] || HAND_GLYPHS[bare(ch).toUpperCase()] || null;
+    walkY = Math.max(-size * 0.07, Math.min(size * 0.07, walkY + rng() * (size * 0.04)));
     if (glyph) {
-      const chH = size * (0.86 + (rng() * 0.5 + 0.5) * 0.28);
-      const chW = advs[i] * (0.94 + rng() * 0.16);
-      const baseOff = walkY + rng() * (size * (isSmall ? 0.06 : 0.10));
-      const chRot = rng() * (isSmall ? 0.10 : 0.17);
+      const chH = size * (0.93 + (rng() * 0.5 + 0.5) * 0.14);
+      const chW = advs[i] * (0.96 + rng() * 0.08);
+      const baseOff = walkY + rng() * (size * (isSmall ? 0.03 : 0.05));
+      const chRot = rng() * (isSmall ? 0.05 : 0.09);
       const cosR = Math.cos(chRot);
       const sinR = Math.sin(chRot);
       for (const strokePts of glyph) {
-        const pts1 = [];
-        const pts2 = [];
-        for (let p = 0; p < strokePts.length; p++) {
-          const lx = (strokePts[p][0] - 0.5) * chW;
-          const ly = (strokePts[p][1] - 1.0) * chH;
-          const rx = lx * cosR - ly * sinR + (1 - strokePts[p][1]) * (-slant * chH);
+        dParts.push(scribblePath(strokePts.map(([gx, gy]) => {
+          const lx = (gx - 0.5) * chW;
+          const ly = (gy - 1.0) * chH;
+          const rx = lx * cosR - ly * sinR + (1 - gy) * (-slant * chH);
           const ry = lx * sinR + ly * cosR;
-          const px = curX + advs[i] * 0.5 + rx + rng() * ptJit;
-          const py = baseOff + ry + rng() * ptJit;
-          pts1.push([px, py]);
-          pts2.push([px + rng() * bleedJit, py + rng() * bleedJit]);
-        }
-        if (!curStart && pts1.length) curStart = pts1[0];
-        if (pts1.length) curEnd = pts1[pts1.length - 1];
-        dParts.push(scribblePath(pts1, ptJit, flickAmp));
-        d2Parts.push(scribblePath(pts2, bleedJit, flickAmp * 1.15));
+          return [curX + advs[i] * 0.5 + rx + rng() * ptJit, baseOff + ry + rng() * ptJit];
+        }), ptJit, flickAmp));
       }
-      if (o.italic && prevLower && isLower && prevEnd && curStart) {
-        const mx = (prevEnd[0] + curStart[0]) * 0.5 + rng() * (size * 0.04);
-        const my = Math.max(prevEnd[1], curStart[1]) + size * (0.04 + (rng() * 0.5 + 0.5) * 0.08);
-        d2Parts.push(`M ${f1(prevEnd[0])} ${f1(prevEnd[1])} Q ${f1(mx)} ${f1(my)}, ${f1(curStart[0])} ${f1(curStart[1])}`);
-      }
-      prevEnd = curEnd;
-    } else {
-      prevEnd = null;
     }
-    prevLower = isLower;
     curX += advs[i];
   }
 
-  const rot = o.rotate || (rng() * 2.8);
+  const rot = o.rotate != null ? o.rotate : rng() * (isSmall ? 0.8 : 1.6);
   const tf = `translate(${f1(x)},${f1(y)}) rotate(${rot.toFixed(2)})`;
-  return `<g class="${pfx}-hand-writing" transform="${tf}" aria-hidden="true">`
-    + `<path class="${pfx}-hand-stroke" d="${dParts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${sw.toFixed(2)}" opacity="${opacity.toFixed(2)}"/>`
-    + `<path class="${pfx}-hand-stroke ${pfx}-hand-bleed" d="${d2Parts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${(sw * 0.64).toFixed(2)}" opacity="${(opacity * 0.44).toFixed(2)}"/>`
-    + `</g>`;
+  // (how it is drawn stands in the drawing itself. It used to wait for a style sheet to say fill: none, and none did: every letter was
+  // filled in, as a shape is that nobody says anything of)
+  return `<path class="${pfx}-hand-stroke" transform="${tf}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" d="${dParts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${sw.toFixed(2)}" opacity="${opacity.toFixed(2)}"/>`;
 }
+/** a letter without its accent */
+const bare = ch => ch.normalize('NFD')[0];
 
 function woodCheek(x, y, w, h, seed) {
   const rng = seededRng(seed);
@@ -615,11 +613,12 @@ function compilePage(spec, state) {
   const parts = [];
   const hw = (str, x, y, opts) => handWrite(str, x, y, { ...(opts || {}), classPrefix: 'sb' });
 
-  // Spiral notebook binding
-  parts.push(spiralSpineSvg(vbH + vbY));
+  // Spiral notebook binding. (Without sketching the sheet is a plain one: no binding, no stains, nothing crossed out)
+  const paper = !S88Sketch.plain;
+  if (paper) parts.push(spiralSpineSvg(vbH + vbY));
 
   // Background stains & masking tape
-  for (let i = 0; i < (spec.stains || []).length; i++) {
+  for (let i = 0; paper && i < (spec.stains || []).length; i++) {
     const st = spec.stains[i];
     if (st.kind === 'coffee') {
       parts.push(`<circle class="sb-coffee" cx="${f1(st.x)}" cy="${f1(st.y)}" r="${f1(st.r || 48)}"/>`);
@@ -860,11 +859,11 @@ function compilePage(spec, state) {
     const n = stRow.count || 16;
     const sw = stRow.w / n;
     const pat = (s.steps && s.steps[stRow.id]) || stRow.def || Array(n).fill(false);
-    const cols808 = ['#cf3a2a', '#e8802c', '#e9c53c', '#ebe7dc'];
+    const FOURS = ['#cf3a2a', '#e8802c', '#e9c53c', '#ebe7dc'];
     let els = '';
     for (let k = 0; k < n; k++) {
       const on = !!pat[k];
-      const fill = stRow.eightOhEight ? cols808[Math.floor(k / 4) % 4] : (stRow.color || '#d9381e');
+      const fill = stRow.fours ? FOURS[Math.floor(k / 4) % 4] : (stRow.color || '#d9381e');
       const bx = stRow.x + k * sw + 2.5;
       els += `<g class="sb-step ${on ? 'is-on' : ''}" data-sb-step="${esc(stRow.id)}:${k}">
         <rect x="${f1(bx)}" y="${stRow.y}" width="${f1(Math.max(10, sw - 5))}" height="${stRow.h || 34}" fill="${fill}" fill-opacity="${on ? '0.86' : '0.24'}" stroke="#16130f" stroke-width="1.5"/>
@@ -898,8 +897,8 @@ function compilePage(spec, state) {
   }
 
   // White-out smears, cross-outs, margin notes & curved arrows (drawn on top like real corrections!)
-  (spec.whiteouts || []).forEach((wo, i) => parts.push(whiteoutSvg(wo.x, wo.y, wo.w, wo.h, wo.text, { ...wo, seed: 1900 + i * 17 })));
-  (spec.crossouts || []).forEach((co, i) => parts.push(crossoutSvg(co.x, co.y, co.wrong, co.right, { ...co, seed: 2000 + i * 17 })));
+  if (paper) (spec.whiteouts || []).forEach((wo, i) => parts.push(whiteoutSvg(wo.x, wo.y, wo.w, wo.h, wo.text, { ...wo, seed: 1900 + i * 17 })));
+  if (paper) (spec.crossouts || []).forEach((co, i) => parts.push(crossoutSvg(co.x, co.y, co.wrong, co.right, { ...co, seed: 2000 + i * 17 })));
   (spec.notes || []).forEach((nt, i) => {
     parts.push(hw(nt.text, nt.x, nt.y, { size: nt.size || 9.8, italic: true, stroke: nt.color || '#2a241c', rotate: nt.rotate || -1.5, align: nt.align || 'start', seed: 2100 + i * 13 }));
     if (nt.arrow) {
@@ -911,7 +910,9 @@ function compilePage(spec, state) {
   return `<svg class="sb-svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" role="img" aria-label="${esc(spec.title || 'Synthbook page')}">${parts.join('')}</svg>`;
 }
 
-root.S88Sketch = {
+const S88Sketch = root.S88Sketch = {
+  /** true: clean lines, and the app's own type (synthbook.sketch) */
+  plain: false,
   esc,
   f1,
   seededRng,

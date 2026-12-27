@@ -6,7 +6,6 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
@@ -14,12 +13,8 @@ const APPS = [
   { id: 'fourth-hand', cat: 'LABS', col: 'blue',
     get title() { return msg('fourth-title'); },
     get about() { return msg('fourth-about'); } },
-  { id: 'film', get title() { return msg('studio-labs-film-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-scratch-two-strips-of-film-slip'); } },
-  { id: 'glitch', get title() { return msg('studio-labs-glitch-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-tear-rows-freeze-blocks-and-smear'); } },
-  { id: 'buchla-100', get title() { return msg('studio-labs-buchla-100'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-play-twelve-touch-plates-or-patch'); } },
   { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
-  { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
@@ -33,24 +28,9 @@ const APPS = [
   { id: 'tide', cat: 'LABS', col: 'blue', get title() { return msg('tide-title'); }, get about() { return msg('tide-about'); } },
   { id: 'purl', cat: 'LABS', col: 'amber', get title() { return msg('purl-title'); }, get about() { return msg('purl-about'); } },
   { id: 'proof', cat: 'LABS', col: 'violet', get title() { return msg('proof-title'); }, get about() { return msg('proof-about'); } },
-  { id: 'ant-farm', cat: 'LABS', col: 'violet',
-    get title() { return msg('ants-title'); },
-    get about() { return msg('ants-about'); } },
-  { id: 'aquarium', cat: 'LABS', col: 'blue',
-    get title() { return msg('aquarium-title'); },
-    get about() { return msg('aquarium-about'); } },
-  { id: 'bad-translator', cat: 'LABS', col: 'amber',
-    get title() { return msg('mishear-title'); },
-    get about() { return msg('mishear-about'); } },
   { id: 'handwriting', cat: 'LABS', col: 'green',
     get title() { return msg('hand-title'); },
     get about() { return msg('hand-about'); } },
-  { id: 'fork', cat: 'LABS', col: 'blue',
-    get title() { return msg('fork-title'); },
-    get about() { return msg('fork-about'); } },
-  { id: 'moth', cat: 'LABS', col: 'violet',
-    get title() { return msg('moth-title'); },
-    get about() { return msg('moth-about'); } },
   { id: 'third-copy', cat: 'LABS', col: 'green',
     get title() { return msg('copier-title'); },
     get about() { return msg('copier-about'); } },
@@ -60,45 +40,14 @@ const APPS = [
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
-  { id: 'post-office', get title() { return msg('post-office-title'); }, cat: 'LABS', col: 'red', get about() { return msg('post-office-about'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
-  { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
-  { id: 'model-d', get title() { return msg('studio-labs-model-d-sketch'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-mono-synth-of-1970'); } },
-  { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-ten-moving-pictures-to-shape-a'); } },
+  { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-a-picture-and-what-is-done-to-it'); } },
   { id: 'motion', cat: 'LABS', col: 'green', get title() { return msg('yard-title'); }, get about() { return msg('yard-about'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
   { id: 'subway', get title() { return msg('studio-labs-harmonic-subway'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-chords-as-stations-ride-a-line'); } },
-  { id: 'bandstand', get title() { return msg('studio-labs-the-bandstand'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-your-tracks-on-a-stage-left'); } },
   { id: 'racks', get title() { return msg('studio-labs-tape-racks'); }, cat: 'RACKS', col: 'red', get about() { return msg('studio-labs-make-a-track-sound-old-or'); } },
 ];
-
-const VISUAL_MODES = [
-  { id: 'plasma', name: 'Plasma', icon: 'vidWaves' },
-  { id: 'munch', name: 'Munching squares', icon: 'grid16' },
-  { id: 'tunnel', name: 'Tunnel', icon: 'shBox' },
-  { id: 'kaleido', name: 'Kaleidoscope', icon: 'vidDiamond' },
-  { id: 'orbit', name: 'Orbits', icon: 'vidGlobe' },
-  { id: 'bloom', name: 'Bloom', icon: 'vidFlower' },
-  { id: 'spiral', name: 'Spiral', icon: 'vidSpiral' },
-  { id: 'pendwave', name: 'Pendulums', icon: 'bullseye' },
-  { id: 'lava', name: 'Lava', icon: 'vidLava' },
-  { id: 'scope', name: 'Bars', icon: 'eqBands' },
-];
-
-const VISUAL_PALETTES = {
-  STELLATE: ['#0E141A', '#1D5BFF', '#00A859', '#FFB800', '#FF4B4B', '#F4F1EA'],
-  RAINBOW: ['#080814', '#FF2E63', '#FF9F1C', '#FFE600', '#00F5D4', '#4361EE'],
-  PHOSPHOR: ['#041208', '#0A3317', '#136B30', '#1FD655', '#7BFF9E', '#E6FFEC'],
-  HEAT: ['#14050B', '#4A0E2E', '#9E1B32', '#E85D04', '#FFBA08', '#FFF3B0'],
-  MONO: ['#0B0D10', '#2B313A', '#55606E', '#8C97A4', '#C5CDD6', '#F8FAFC'],
-  VAPOR: ['#120428', '#3A0CA3', '#7209B7', '#F72585', '#4CC9F0', '#F4F1EA'],
-};
-
-const PAINT_COLORS = [['Amber', '#FFB800'], ['Blue', '#1D5BFF'], ['Green', '#00A859'], ['Red', '#FF4B4B'], ['Teal', '#2DD4BF'], ['Violet', '#A78BFA'], ['Paper', '#F4F1EA'], ['Orange', '#F97316'], ['Pink', '#EC4899'], ['Sky', '#38BDF8'], ['Lime', '#84CC16'], ['Black', '#111111']];
-// what the painter starts with: a flower, to change or to clear
-const PAINT_START = ['..............aaaa..............', '..........rrraaaaaarrr..........', '.........rrrraaaaaarrrr.........', '.........rrrrraaaarrrrr.........', '..........rrrrryyrrrrr..........', '........aaaarryyyyrraaaa........', '........aaaaayyyyyyaaaaa........', '........aaaaarryyrraaaaa........', '.........aaarrrrrrrraaa.........', '..........rrrrraarrrrr..........', '...........rrraaaarrr...........', '..............aggga.............', '...............gg....ggg........', '........ggg....gg..ggggg........', '........ggggg..gg.gggg..........', '..........gggg.gggg.............', '............ggggg...............', '...............gg...............', 'gggggggggggggggggggggggggggggggg', 'gggggggggggggggggggggggggggggggg'];
-const PAINT_KEY = { a: '#FFB800', r: '#EC4899', y: '#F4F1EA', g: '#00A859' };
 
 const SUBWAY_STATIONS = [
   { id: 0, x: 0.16, y: 0.50, name: 'Central', roman: 'I', deg: 0, q: 'MAJ7' },
@@ -132,7 +81,6 @@ const RACKS_CATALOG = [
 // each adds its effects to the track (ui/browse.js); wear(y, x) is its picture: what it does to a sine
 const LOSS_PRESETS = [
   { id: 'tape', get label() { return msg('studio-labs-tape'); }, fx: ['DRIVE', 'FILTER'], get about() { return msg('studio-labs-rounded-and-duller'); }, wear: y => Math.tanh(y * 2.4) * 0.8 },
-  { id: 'film', get label() { return msg('studio-labs-film'); }, fx: ['CRUSHER', 'FILTER'], get about() { return msg('studio-labs-grain-then-the-top-taken-off'); }, wear: (y, x) => y * 0.8 + 0.09 * Math.sin(x * 61) * Math.sin(x * 23) },
   { id: 'disc', get label() { return msg('studio-labs-disc'); }, fx: ['CRUSHER', 'DRIVE'], get about() { return msg('studio-labs-crackle-and-a-hard-edge'); }, wear: (y, x) => Math.tanh(y * 1.6) * 0.8 + (Math.sin(x * 9.7) > 0.985 ? 0.5 : 0) },
   { id: 'digital', get label() { return msg('studio-labs-digital'); }, fx: ['CRUSHER'], get about() { return msg('studio-labs-few-bits-the-wave-in-steps'); }, wear: (y, x) => Math.round(Math.sin(Math.floor(x * 5) / 5) * 3) / 3 * 0.85 },
   { id: 'room', get label() { return msg('studio-labs-room'); }, fx: ['COMPRESSOR', 'FILTER'], get about() { return msg('studio-labs-pressed-level-as-from-across-a'); }, wear: y => Math.sign(y) * Math.pow(Math.abs(y), 0.55) * 0.6 },
@@ -175,27 +123,6 @@ const runtime = {
   raf: 0,
   timers: [],
   activeApp: '',
-  vis: {
-    sub: 'shaders', // shaders | paint | pictures
-    mode: 'plasma',
-    palette: 'STELLATE',
-    playing: true, // (still for a person who asks for less motion, until PLAY)
-    speed: 55,
-    paramA: 48,
-    paramB: 52,
-    audioReact: true,
-    px: 0.5,
-    py: 0.5,
-    t: 0,
-    picFilter: '',
-    paintTool: 'draw',
-    paintCol: '#1D5BFF',
-    paintGrid: PAINT_START.flatMap(row => [...row].map(c => PAINT_KEY[c] || '')),
-    paintPast: [],
-    dveRx: 0,
-    dveRy: 0,
-    dveRz: 0,
-  },
   subway: {
     route: [0, 3, 1, 2],
     line: 'GOLD',
@@ -216,26 +143,18 @@ function stopLabs(keep = '') {
     workshop: root.S88Workshop,
     'drone': root.S88DroneLab,
     'tape-table': root.S88TapeTable,
-    'ant-farm': root.S88AntFarm,
     unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
     'motion': root.S88YardRoom,
-    'aquarium': root.S88Aquarium,
-    'bad-translator': root.S88BadTranslator,
     'handwriting': root.S88Handwriting,
-    'fork': root.S88Fork,
-    'moth': root.S88Moth,
     'table': root.S88Table,
     'fourth-hand': root.S88FourthHand,
     'third-copy': root.S88ThirdCopy,
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
-    'post-office': root.S88PostOffice,
     'life': root.S88LifeLab,
     'stellate-85': root.S88Stellate85,
-    'west-distributor': root.S88WestDistributor,
-    'model-d': root.S88ModelD,
     'synthbook': root.S88Synthbook,
     room: root.S88StudioRunner,
   };
@@ -248,239 +167,6 @@ function stopLabs(keep = '') {
   }
 }
 
-
-// ============================================================================
-// VISUAL LAB: moving pictures, a pixel painter, and the picture scripts
-// ============================================================================
-function renderShaderFrame(ctx, w, h, v) {
-  const pal = VISUAL_PALETTES[v.palette] || VISUAL_PALETTES.STELLATE;
-  const a = (v.paramA / 100) * 2.5 + 0.25;
-  const b = (v.paramB / 100) * 2.5 + 0.25;
-  const t = v.t;
-  const ox = (v.px - 0.5) * 2;
-  const oy = (v.py - 0.5) * 2;
-
-  ctx.fillStyle = pal[0];
-  ctx.fillRect(0, 0, w, h);
-
-  if (v.mode === 'plasma' || v.mode === 'munch' || v.mode === 'lava') {
-    const step = v.mode === 'munch' ? 10 : 12;
-    const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        let idx = 0;
-        if (v.mode === 'munch') {
-          idx = ((Math.floor(c * a) ^ Math.floor(r * b)) + Math.floor(t * 24)) % pal.length;
-        } else if (v.mode === 'lava') {
-          const val = Math.sin((c / cols) * 8 * a + t) + Math.cos((r / rows) * 7 * b - t * 0.8) + Math.sin(((c - cols * v.px) * 0.2 + (r - rows * v.py) * 0.2) + t * 1.2);
-          idx = clamp(Math.floor(((val + 3) / 6) * pal.length), 0, pal.length - 1);
-        } else {
-          const val = Math.sin(c * 0.14 * a + t + ox * 2) + Math.sin(r * 0.16 * b - t) + Math.sin((c + r) * 0.09 + t * 0.7 + oy * 2) + Math.sin(Math.hypot(c - cols * v.px, r - rows * v.py) * 0.18 - t * 1.4);
-          idx = clamp(Math.floor(((val + 4) / 8) * pal.length), 0, pal.length - 1);
-        }
-        ctx.fillStyle = pal[Math.abs(idx) % pal.length];
-        ctx.fillRect(c * step, r * step, step, step);
-      }
-    }
-  } else if (v.mode === 'tunnel') {
-    const cx = w * v.px, cy = h * v.py;
-    for (let i = 16; i >= 1; i--) {
-      const z = ((i + t * 3) % 16) / 16;
-      const rw = w * z * 1.15, rh = h * z * 1.15;
-      ctx.strokeStyle = pal[(i + Math.floor(t * 2)) % pal.length];
-      ctx.lineWidth = Math.max(1.5, z * 9 * (0.6 + a * 0.3));
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(z * b * 0.8 + t * 0.2);
-      ctx.strokeRect(-rw / 2, -rh / 2, rw, rh);
-      ctx.restore();
-    }
-  } else if (v.mode === 'kaleido') {
-    const cx = w / 2, cy = h / 2;
-    const slices = Math.max(4, Math.round(4 + a * 6));
-    for (let s = 0; s < slices; s++) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate((s / slices) * Math.PI * 2 + t * 0.35);
-      for (let k = 0; k < 5; k++) {
-        ctx.fillStyle = pal[(k + s) % (pal.length - 1) + 1];
-        const rx = Math.cos(t * 1.1 + k * b) * 70 + 85;
-        const ry = Math.sin(t * 0.8 + k * 1.3) * 35;
-        ctx.fillRect(rx - 14, ry - 10, 28 * (0.6 + oy * 0.3), 18);
-      }
-      ctx.restore();
-    }
-  } else if (v.mode === 'orbit') {
-    const cx = w / 2, cy = h / 2;
-    for (let i = 0; i < 6; i++) {
-      const rx = 50 + i * 38 * (0.7 + a * 0.2);
-      const ry = 28 + i * 20 * (0.7 + b * 0.2);
-      ctx.strokeStyle = pal[(i % (pal.length - 1)) + 1];
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, t * 0.15 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
-      ctx.stroke();
-      const ang = t * (0.8 + i * 0.25);
-      ctx.fillStyle = pal[pal.length - 1];
-      ctx.fillRect(cx + Math.cos(ang) * rx - 5, cy + Math.sin(ang) * ry - 5, 10, 10);
-    }
-  } else if (v.mode === 'bloom') {
-    const cx = w * v.px, cy = h * v.py;
-    for (let i = 0; i < 24; i++) {
-      const ang = (i / 24) * Math.PI * 2 + t * 0.3;
-      const rad = 40 + (Math.sin(t * 2 + i * b) * 0.5 + 0.5) * 120 * (0.5 + a * 0.3);
-      ctx.strokeStyle = pal[(i % (pal.length - 1)) + 1];
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
-      ctx.stroke();
-    }
-  } else if (v.mode === 'spiral') {
-    const cx = w / 2, cy = h / 2;
-    ctx.lineWidth = 3;
-    for (let arm = 0; arm < 4; arm++) {
-      ctx.strokeStyle = pal[(arm % (pal.length - 1)) + 1];
-      ctx.beginPath();
-      for (let i = 0; i < 140; i++) {
-        const ang = i * 0.16 * a + t * 1.4 + (arm * Math.PI) / 2;
-        const r = i * 1.9 * (0.5 + b * 0.25);
-        const x = cx + Math.cos(ang) * r;
-        const y = cy + Math.sin(ang) * r * 0.72;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  } else if (v.mode === 'pendwave') {
-    const n = 18;
-    for (let i = 0; i < n; i++) {
-      const x = ((i + 0.5) / n) * w;
-      const y = h / 2 + Math.sin(t * (1.2 + i * 0.11 * a)) * (h * 0.38);
-      ctx.strokeStyle = pal[(i % (pal.length - 1)) + 1];
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      ctx.fillStyle = pal[(i % (pal.length - 1)) + 1];
-      ctx.fillRect(x - 10, y - 10, 20, 20);
-    }
-  } else {
-    // matrix scope
-    const cols = 32;
-    const bw = w / cols;
-    for (let i = 0; i < cols; i++) {
-      const mag = Math.abs(Math.sin(i * 0.35 * a + t * 2.4) * Math.cos(i * 0.15 * b - t * 1.1));
-      const bh = mag * (h - 24);
-      ctx.fillStyle = pal[(Math.floor(mag * (pal.length - 1))) + 1] || pal[pal.length - 1];
-      ctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
-    }
-  }
-}
-
-const SHADER_W = 640, SHADER_H = 320;
-let shaderSheet = null;
-/** a generator's picture, small: the same painter, scaled down */
-function shaderThumb(id) {
-  return (g, w, h, t) => {
-    const v = runtime.vis; shaderSheet = shaderSheet || Object.assign(document.createElement('canvas'), { width: SHADER_W, height: SHADER_H });
-    renderShaderFrame(shaderSheet.getContext('2d'), SHADER_W, SHADER_H, { mode: id, palette: v.palette, paramA: 50, paramB: 50, px: 0.5, py: 0.5, t: 2 + t });
-    const sh = SHADER_W * h / w; g.drawImage(shaderSheet, 0, (SHADER_H - sh) / 2, SHADER_W, sh, 0, 0, w, h);
-  };
-}
-const VIS_TABS = [['shaders', 'Moving', 'vidWaves'], ['paint', 'Paint', 'pencil'], ['pictures', 'Scripts', 'newdoc']];
-
-function mountVisualLab(container, host) {
-  const K = LK(), v = runtime.vis;
-  const tabs = K.seg('Kind of picture', VIS_TABS, v.sub, id => { v.sub = id; clearRafAndTimers(); mountVisualLab(container, host); container.querySelector('[aria-checked=true]').focus({ preventScroll: true }); });
-  if (v.sub === 'paint') paintLab(container, host, tabs);
-  else if (v.sub === 'pictures') scriptLab(container, host, tabs);
-  else shaderLab(container, host, tabs);
-}
-
-function shaderLab(container, host, tabs) {
-  const K = LK(), v = runtime.vis; if (calm() && !v.asked) v.playing = false;
-  const name = () => VISUAL_MODES.find(m => m.id === v.mode).name;
-  const say = () => { cvs.setAttribute('aria-label', msg('studio-labs-picture-now', { name: name(), palette: v.palette.toLowerCase() })); cvs.dirty = true; };
-  const cvs = K.stage({ name: '', cls: 'wide2', press: at, drag: at, move: at });
-  cvs.width = SHADER_W; cvs.height = SHADER_H;
-  function at(x, y) { v.px = clamp(x, 0.05, 0.95); v.py = clamp(y, 0.05, 0.95); }
-  const modes = K.picker('Picture', VISUAL_MODES.map(m => ({ id: m.id, name: m.name, icon: m.icon, paint: shaderThumb(m.id) })), v.mode, id => { v.mode = id; say(); }, { cls: 'ten' });
-  const pals = K.picker('Colours', Object.keys(VISUAL_PALETTES).map(p => ({ id: p, name: p, paint: (g, w, h) => VISUAL_PALETTES[p].forEach((c, i, all) => { g.fillStyle = c; g.fillRect(Math.floor(i * w / all.length), 0, Math.ceil(w / all.length) + 1, h); }) })), v.palette, p => { v.palette = p; modes.paint(v.t); say(); }, { cls: 'small' });
-  const play = K.button('', () => { v.playing = !v.playing; v.asked = true; lit(); });
-  const lit = () => play.set(v.playing ? 'Pause' : 'Play', v.playing ? 'stop' : 'play');
-  const still = () => cvs.toDataURL('image/png');
-  lit(); say();
-  page(container, K.bar(tabs), K.group(msg('studio-labs-picture'), modes),
-    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null,
-      K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(still(), name()), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-picture-as-it-is') }), play),
-      K.group(msg('studio-labs-shape'), knobs(v, [['speed', 'Speed', 0, 100, 55], ['paramA', 'Slant', 0, 100, 50], ['paramB', 'Bend', 0, 100, 50]], '%', say)),
-      K.group(msg('studio-labs-colours'), pals),
-      K.bar(K.button(msg('studio-labs-save-png'), () => { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = still(); link.click(); }, { icon: 'export' }),
-        cvs.requestFullscreen && K.button(msg('studio-labs-full-screen'), () => cvs.requestFullscreen().catch(() => {}), { icon: 'full' })))));
-  const g = cvs.getContext('2d'); let small = 0;
-  run('visuals', cvs, () => v.playing, dt => { v.t += dt * 60 * (0.015 + (v.speed / 100) * 0.055); }, t => {
-    renderShaderFrame(g, SHADER_W, SHADER_H, v);
-    if (cvs.at) K.cross(g, v.px * SHADER_W, v.py * SHADER_H);
-    if (v.playing && t - small > 0.14) { small = t; modes.paint(v.t); } // (the small ones a few times a second)
-  });
-}
-
-function paintLab(container, host, tabs) {
-  const K = LK(), v = runtime.vis, W = 32, H = 20; let last = null;
-  const colour = () => (PAINT_COLORS.find(c => c[1] === v.paintCol) || PAINT_COLORS[0])[0].toLowerCase();
-  const keep = () => { v.paintPast.push(v.paintGrid.slice()); if (v.paintPast.length > 40) v.paintPast.shift(); back.disabled = false; };
-  const dab = (x, y) => { const c = v.paintTool === 'erase' ? '' : v.paintCol; v.paintGrid[y * W + x] = c; if (v.paintTool === 'mirror') v.paintGrid[y * W + W - 1 - x] = c; };
-  const cell = (x, y) => [clamp(Math.floor(x * W), 0, W - 1), clamp(Math.floor(y * H), 0, H - 1)];
-  const line = (x, y) => { const to = cell(x, y), from = last || to, n = Math.max(1, Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])); for (let i = 0; i <= n; ++i) dab(Math.round(from[0] + (to[0] - from[0]) * i / n), Math.round(from[1] + (to[1] - from[1]) * i / n)); last = to; };
-  const cvs = K.stage({ name: 'Painting, 32 by 20. The arrow keys move, Space paints', grid: [W, H], press: (x, y) => { keep(); last = null; line(x, y); }, drag: line, up: () => { last = null; },
-    key: (x, y) => { keep(); const [cx, cy] = cell(x, y); dab(cx, cy); root.S88Kit.announce((v.paintTool === 'erase' ? 'cleared' : colour()) + ', column ' + (cx + 1) + ', row ' + (cy + 1)); } });
-  const back = K.button(msg('studio-labs-undo'), () => { const was = v.paintPast.pop(); if (was) v.paintGrid = was; back.disabled = !v.paintPast.length; cvs.dirty = true; }, { icon: 'undo', name: 'Undo the last stroke' }); back.disabled = !v.paintPast.length;
-  const all = c => { keep(); v.paintGrid = v.paintGrid.map(() => c); cvs.dirty = true; };
-  const sheet = () => { const s = Object.assign(document.createElement('canvas'), { width: W * 16, height: H * 16 }); draw(s.getContext('2d'), s.width, s.height); return s.toDataURL('image/png'); };
-  const draw = (g, w, h) => { g.fillStyle = '#0E141A'; g.fillRect(0, 0, w, h); v.paintGrid.forEach((c, i) => { if (!c) return; const x = i % W, y = Math.floor(i / W); g.fillStyle = c; g.fillRect(Math.floor(x * w / W), Math.floor(y * h / H), Math.ceil(w / W) + 1, Math.ceil(h / H) + 1); }); };
-  const lean = () => { cvs.style.transform = v.dveRx || v.dveRy || v.dveRz ? `perspective(900px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg) scale(0.86)` : ''; };
-  const swatches = K.h('div.vl-swatches.k-rove', { role: 'radiogroup', 'aria-label': msg('studio-labs-colour') });
-  const chosen = () => swatches.querySelectorAll('button').forEach(b => { const is = b.dataset.v === v.paintCol; b.classList.toggle('active', is); b.setAttribute('aria-checked', String(is)); b.tabIndex = is ? 0 : -1; });
-  for (const [n, c] of PAINT_COLORS) swatches.append(K.h('button.vl-sw', { role: 'radio', 'aria-label': n, title: n, 'data-v': c, style: { '--c': c }, onclick: () => { v.paintCol = c; chosen(); } }));
-  chosen(); lean();
-  let tilt = null; const tiltKnobs = () => knobs(v, [['dveRx', 'Tilt', -45, 45, 0], ['dveRy', 'Turn', -45, 45, 0], ['dveRz', 'Roll', -45, 45, 0]], '°', lean);
-  tilt = tiltKnobs();
-  page(container, K.bar(tabs), K.h('div.lab-cols', null, K.h('div.vl-sheet', null, cvs), K.h('div.lab-side', null,
-    K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), 'Paint frame', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-painting-on-the-video') })),
-    K.group(msg('studio-labs-brush'), K.seg('Brush', [['draw', 'Draw', 'pencil'], ['mirror', 'Mirror', 'flip', 'Paints both halves at once'], ['erase', 'Erase', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
-    K.group(msg('studio-labs-colour'), swatches),
-    K.group(msg('studio-labs-whole-picture'), back, K.button(msg('studio-labs-fill'), () => all(v.paintCol), { icon: 'fill' }), K.button(msg('studio-labs-clear'), () => all(''), { icon: 'trash' })),
-    K.more('Tilt', [tilt, K.button(msg('studio-labs-straighten'), () => { v.dveRx = v.dveRy = v.dveRz = 0; lean(); const next = tiltKnobs(); tilt.replaceWith(next); tilt = next; })], { open: v.tiltOpen, toggle: x => { v.tiltOpen = x; } }))));
-  run('visuals', cvs, () => false, () => {}, () => {
-    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f; draw(g, w, h);
-    g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1; g.beginPath(); for (let x = 1; x < W; ++x) { g.moveTo(Math.round(x * w / W) + 0.5, 0); g.lineTo(Math.round(x * w / W) + 0.5, h); } for (let y = 1; y < H; ++y) { g.moveTo(0, Math.round(y * h / H) + 0.5); g.lineTo(w, Math.round(y * h / H) + 0.5); } g.stroke();
-    if (cvs.at) { const [x, y] = cell(cvs.at.x, cvs.at.y); K.cross(g, (x + 0.5) * w / W, (y + 0.5) * h / H, w / W / 2 + 1); }
-  });
-}
-
-const scripts = new Map(); // (a picture script's icon and colours, read from its text once)
-function readScript(p) {
-  const path = p.path || 'spl/pictures/' + p.id + '.spl';
-  if (!scripts.has(path)) scripts.set(path, fetch(path).then(r => (r.ok ? r.text() : '')).catch(() => '').then(text => {
-    const S = root.S88SysPreviews, read = S && S.parsePictureSpl && text ? S.parsePictureSpl(text) : { palette: [] };
-    return { icon: (/^#\s*@icon\s+(.+)$/m.exec(text) || [])[1] || 'pVid', colours: read.palette.map(c => c.hex) };
-  }));
-  return scripts.get(path);
-}
-function scriptLab(container, host, tabs) {
-  const K = LK(), v = runtime.vis, pics = (host && host.getPictures ? host.getPictures() : []) || [], list = K.h('div.vl-pics'), none = K.h('p.lab-say', { role: 'status' });
-  const look = new root.IntersectionObserver(seen => seen.forEach(e => { if (!e.isIntersecting) return; look.unobserve(e.target); const card = e.target; readScript(card._pic).then(s => { root.S88Icons.draw(card.querySelector('.k-ico'), s.icon, 26); card.querySelector('.vl-strip').append(...s.colours.map(c => K.h('i', { style: { background: c } }))); }); }));
-  const cards = pics.map(p => { const name = p.name || p.id, card = K.h('div.vl-pic', null,
-    K.h('button.vl-watch', { title: p.about, 'aria-label': msg('studio-labs-watch', { name }), onclick: () => host.addPictureScene && host.addPictureScene(p.id, name) }, K.icon('pVid', 26), K.h('span', null, name, K.h('span.vl-strip', { 'aria-hidden': 'true' }))),
-    K.h('button.vl-code', { title: msg('studio-labs-open-its-script'), 'aria-label': msg('studio-labs-open-the-script-of', { name }), onclick: () => host.openInIde && host.openInIde(p.path || 'spl/pictures/' + p.id + '.spl', name, 'pictures') }, K.icon('newdoc', 16)));
-    card._pic = p; look.observe(card); return card; });
-  const filter = () => { const q = v.picFilter.trim().toLowerCase(); let n = 0; for (const c of cards) { c.hidden = !!q && !((c._pic.name || '') + ' ' + c._pic.id + ' ' + (c._pic.about || '')).toLowerCase().includes(q); if (!c.hidden) ++n; } none.textContent = !pics.length ? msg('studio-labs-reading-the-list-of-pictures') : n ? '' : msg('studio-labs-no-picture-has-that-in-its'); };
-  list.append(...cards);
-  page(container, K.bar(tabs, K.h('input.vl-find', { type: 'search', value: v.picFilter, placeholder: msg('studio-labs-find-a-picture'), 'aria-label': msg('studio-labs-find-a-picture'), oninput: e => { v.picFilter = e.target.value; filter(); } })), none, list);
-  filter();
-  if (!pics.length) { let tries = 0; const wait = () => { if (!list.isConnected || ++tries > 20) return; if ((host.getPictures ? host.getPictures() : []).length) mountVisualLab(container, host); else runtime.timers.push(setTimeout(wait, 500)); }; runtime.timers.push(setTimeout(wait, 300)); }
-}
 
 const melodic = host => (host && host.melodicTrack ? host.melodicTrack() : 0);
 
@@ -527,52 +213,7 @@ function mountSubway(container, host) {
 }
 
 // ============================================================================
-// 9. THE BANDSTAND: left and right is a track's pan, front and back its level
-// ============================================================================
-const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own)
-const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
-function mountBandstand(container, host) {
-  const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks : []; };
-  if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, msg('studio-labs-each-track-stands-here-once-the')))); return; }
-  const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': msg('studio-labs-stage-the-arrow-keys-move-a') }, floor); let told = 0; const players = [];
-  const seal = () => { if (root.S88Doc && root.S88Doc.seal) root.S88Doc.seal(); };
-  tracks().forEach((tr, i) => {
-    const name = root.S88MusicLabels.sentence(String(tr.name || 'T' + (i + 1))), read = K.h('small'), el = K.h('div.lab-band-p' + (tr.mute ? '.is-muted' : ''), { tabindex: 0, role: 'button', 'aria-roledescription': 'player', 'data-bs-t': i, style: { '--c': PLAYER_COLS[i % 8] }, title: msg('studio-labs-across-pan-front-louder') }, name.slice(0, 12), read);
-    let pan = Number(tr.pan) || 0, level = Number(tr.level != null ? tr.level : 80), off = null;
-    const show = () => { el.style.left = 50 + pan * 0.42 + '%'; el.style.top = 12 + Math.sqrt(level / 100) * 76 + '%'; read.textContent = panName(pan) + ' ' + Math.round(level) + '%'; el.setAttribute('aria-label', msg('studio-labs-player', { name, pan: panName(pan), level: root.S88Units.number(level) })); };
-    const set = (p, l) => { p = p === pan ? pan : clamp(Math.round(p), -100, 100); l = l === level ? level : clamp(Math.round(l), 0, 100); if (p === pan && l === level) return; pan = p; level = l; show(); floor.dirty = true; if (host && host.setTrackMix) host.setTrackMix(i, pan, level); };
-    el.addEventListener('pointerdown', e => { if (e.button) return; const r = el.getBoundingClientRect(); off = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if (!off) return; const r = room.getBoundingClientRect(); let p = ((e.clientX - off[0] - players[i].shift - r.left) / r.width - 0.5) / 0.0042; if (Math.abs(p) < 4) p = 0; set(p, 100 * (clamp((e.clientY - off[1] - r.top) / r.height - 0.12, 0, 0.76) / 0.76) ** 2); });
-    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (off) { seal(); apart(); } off = null; });
-    el.addEventListener('keydown', e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp'), k = e.shiftKey ? 1 : 5; if (!x && !y) return; e.preventDefault(); e.stopPropagation(); set(pan + x * k, level + y * k); clearTimeout(told); told = setTimeout(() => { seal(); apart(); root.S88Kit.announce('Pan ' + panName(pan) + ', level ' + Math.round(level)); }, 500); });
-    show(); room.append(el); players.push({ el, col: PLAYER_COLS[i % 8], y: () => 0.12 + Math.sqrt(level / 100) * 0.76, x: () => 0.5 + pan * 0.0042, shift: 0,
-      follow: t => { const p = Number(t.pan) || 0, l = Number(t.level ?? 80); if (off || (p === pan && l === level && !!t.mute === el.classList.contains('is-muted'))) return false; pan = p; level = l; el.classList.toggle('is-muted', !!t.mute); show(); return true; } });
-  });
-  // two at one place stand side by side, each with a line to where it is
-  function apart() {
-    const W = room.clientWidth, H = room.clientHeight, put = []; floor.dirty = true;
-    for (const p of [...players].sort((a, b) => b.y() - a.y())) {
-      const w = p.el.offsetWidth + 6, h = p.el.offsetHeight + 4, y = p.y() * H, x = p.x() * W, side = p.x() < 0.5 ? -1 : 1; p.shift = 0;
-      for (const d of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) { const at = x + d * side * w; if (at < w / 2 || at > W - w / 2 || put.some(q => Math.abs(q.x - at) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2)) continue; p.shift = d * side * w; break; }
-      put.push({ x: x + p.shift, y, w, h }); p.el.style.marginLeft = p.shift + 'px';
-    }
-  }
-  page(container, room); apart(); let wide = room.clientWidth;
-  run('bandstand', floor, () => { // (an undo, or the mixer, moved one: the stage follows)
-    const now = tracks(); if (now.length !== players.length) { runtime.timers.push(setTimeout(() => mountBandstand(container, host), 0)); return false; }
-    if (players.filter((p, i) => p.follow(now[i])).length) apart(); return false;
-  }, () => {}, () => { // the stage: its rows, the middle, and which side is which
-    const f = K.fit(floor); if (!f) return; const { g, w, h } = f, c = K.ink(); g.fillStyle = c.bg; g.fillRect(0, 0, w, h); g.font = '600 11px ' + LK().face(); g.textBaseline = 'middle';
-    for (const l of [0, 10, 25, 50, 75, 100]) { const y = h * (0.12 + Math.sqrt(l / 100) * 0.76); g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(w * 0.5 - w * (0.32 + l * 0.0016), y - h * 0.03); g.quadraticCurveTo(w / 2, y + h * 0.03, w * 0.5 + w * (0.32 + l * 0.0016), y - h * 0.03); g.stroke(); g.fillStyle = c.mut; g.textAlign = 'left'; g.fillText(l + '%', 6, y); }
-    g.strokeStyle = c.line; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]);
-    if (w !== wide) { wide = w; apart(); }
-    for (const p of players) { const x = p.x() * w, y = p.y() * h; g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + p.shift, y); g.stroke(); g.fillStyle = p.col; g.fillRect(x - 5, y - 5, 10, 10); g.strokeRect(x - 5, y - 5, 10, 10); }
-    g.fillStyle = c.mut; for (const [t, x, a] of [['Left', w * 0.08, 'center'], ['Centre', w / 2 + 6, 'left'], ['Right', w * 0.92, 'center']]) { g.textAlign = a; g.fillText(t, x, h - 12); }
-  });
-}
-
-// ============================================================================
-// 10. TAPE & RACKS: effects that make a track sound old, and the modular racks
+// 9. TAPE & RACKS: effects that make a track sound old, and the modular racks
 // ============================================================================
 function mountRacks(container, host) {
   const K = LK(), ls = runtime.loss, sine = x => Math.sin(x);
@@ -605,37 +246,25 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
-  else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
   else if (['frogs', 'tide', 'purl', 'proof'].includes(id)) root.S88Unruly.mount(container, id, host); // (ui/unruly.js)
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
-  else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
-  else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
-  else if (id === 'fork') root.S88Fork.mount(container, host);
-  else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);
   else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
-  else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
-  else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
-  else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
-  else if (id === 'visuals') mountVisualLab(container, host);
-  else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
   else if (id === 'motion') root.S88YardRoom.mount(container, host); // (ui/yard.js)
+  else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
   else if (id === 'subway') mountSubway(container, host);
-  else if (id === 'bandstand') mountBandstand(container, host);
   else if (id === 'racks') mountRacks(container, host);
 }
 
 root.S88StudioLabs = {
   APPS,
-  VISUAL_MODES,
-  VISUAL_PALETTES,
   SUBWAY_STATIONS,
   RACKS_CATALOG,
   LOSS_PRESETS,

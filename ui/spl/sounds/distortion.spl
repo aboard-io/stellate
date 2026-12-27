@@ -1,0 +1,20 @@
+# @title Distortion and wear
+# @about The Synth Book's pages: distortion and wear. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Distortion and wear", kind: "effect",
+  about: "A wave that is too large for the room it has, or a machine that has seen better days.",
+  pages: {
+    fuzz: {
+      title: "Fuzz", sound: "effect:FUZZ", input: "chord",
+      say: "The wave is pushed until it hits the ceiling and the floor, and goes square. Small things become as loud as large ones, so a note lasts and lasts. Play a chord and hear the notes start to quarrel.",
+      dials: {sustain: "Sustain", tone: "Tone", mids: "Middle", level: "Level"},
+      draw: [["bend", "sustain"], ["filter", "tone"]],
+    },
+    "worn-bits": {
+      title: "Fewer steps", sound: "effect:CRUSHER", input: "drums",
+      say: "The wave is drawn again with a coarse pencil: fewer heights to choose from, and fewer moments. Turn up the bits lost and quiet sounds turn to gravel. Turn up the moments skipped and false notes appear that nobody played.",
+      dials: {bits: "Bits lost", rate: "Moments skipped", drive: "Drive", tone: "Tone"},
+      draw: [["steps", "bits", "rate"]],
+    },
+  },
+}

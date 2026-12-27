@@ -41,8 +41,8 @@ headless (`tests/core.test.mjs`).
   tracks for the engine.
 - **`S88FourthPlayer`**: its sound while no track plays it (`start`, `stop`, `pluck`), an engine of its own as the drone has.
 - **`S88WestLab`**, **`S88SynthbookLab`**, **`S88RackPlayer`**: the racks of the West Distributor and the Synthbook, each on a track, and the notes they are held by.
-- **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88OpticalLab`**: the Film and Glitch Labs' damages, ways to print through and tools.
-- **`S88LabBenches`**: the Radiophonic Bench, the Chord Harp and the Graphical Sound bench: what they are set to and how they sound.
+- **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88VisualLab`** (lab-visuals.js): a picture and its steps, what can move their settings, and the looks.
+- **`S88LabBenches`**: the Radiophonic Bench and the Chord Harp: what they are set to and how they sound.
 - **`S88SeqKit`**: what the four unruly sequencers share: their seed, bars and range, the notes in the key, and one way to define such a lab (docs/UNRULY.md).
 - **`S88SextantVoice`**: the Sextant's sums as its page sees them: envelopes, waves, partials and loudness, to draw and to level by.
 - **`S88Sextant`**: the Sextant's settings, its thirty-two sounds, what a word does to them, and how a new one is made (docs/SEXTANT.md).

@@ -104,14 +104,14 @@
     }
   ],
   "relatives": [
-    { "to": "synth/sampling/mellotron", "why": "a recording under each key, on tape" },
-    { "to": "synth/digital/ppg", "why": "waves in a table" },
-    { "to": "synth/digital/k5", "why": "drawing the partials, and not the wave" }
+    { "to": "synth/sampling/tape-keyboard", "why": "a recording under each key, on tape" },
+    { "to": "synth/digital/wavetable-and-filter", "why": "waves in a table" },
+    { "to": "synth/digital/sixteen-harmonics", "why": "drawing the partials, and not the wave" }
   ],
   "history": {
     "text": [
       {
-        "say": "Peter Vogel and Kim Ryrie of Sydney built the first, sold from 1979. One could draw on its screen with a light pen. Recording a real sound into it was at first a way round, because making sounds from nothing was too slow.",
+        "say": "The first was built in Sydney, and sold from 1979. One could draw on its screen with a light pen. Recording a real sound into it was at first a way round, because making sounds from nothing was too slow.",
         "sure": "known",
         "from": [0]
       },

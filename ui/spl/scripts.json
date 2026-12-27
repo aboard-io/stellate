@@ -1345,12 +1345,6 @@
    "about": "SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin."
   },
   {
-   "id": "film-lab",
-   "name": "FILM LAB",
-   "path": "spl/examples/film-lab.spl",
-   "about": "The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole."
-  },
-  {
    "id": "first",
    "name": "FIRST",
    "path": "spl/examples/first.spl",
@@ -1367,18 +1361,6 @@
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",
    "about": "A FUGUE FROM A SUBJECT: what phrase.fugue writes, given only a tune. FUGUE FOR THREE (ui/spl/songs/fugue.spl) writes"
-  },
-  {
-   "id": "glitch-lab",
-   "name": "GLITCH LAB",
-   "path": "spl/examples/glitch-lab.spl",
-   "about": "The Glitch Lab: scene 1 torn into scene 2 over four beats."
-  },
-  {
-   "id": "graphical",
-   "name": "GRAPHICAL",
-   "path": "spl/examples/graphical.spl",
-   "about": "The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track."
   },
   {
    "id": "half-minute",
@@ -1427,6 +1409,12 @@
    "name": "VIDEOTAPE",
    "path": "spl/examples/videotape.spl",
    "about": "The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed."
+  },
+  {
+   "id": "visual-lab",
+   "name": "VISUAL LAB",
+   "path": "spl/examples/visual-lab.spl",
+   "about": "The Visual Lab: a moving picture on two strips of film, torn on the beat, and put in the song's video."
   },
   {
    "id": "west",
@@ -1502,32 +1490,11 @@
    "icon": "studioAcid"
   },
   {
-   "id": "bandstand-live",
-   "name": "BANDSTAND LIVE",
-   "path": "spl/studios/bandstand-live.spl",
-   "about": "A bandstand for several players, with places on the stage, cues and a mixer",
-   "icon": "pBand"
-  },
-  {
    "id": "breaks-resample",
    "name": "BREAKS & BASS",
    "path": "spl/studios/breaks-resample.spl",
    "about": "Fit a bass line around the snare hits in a drum break",
    "icon": "studioDnb"
-  },
-  {
-   "id": "build-instrument",
-   "name": "BUILD INSTRUMENT",
-   "path": "spl/studios/build-instrument.spl",
-   "about": "Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate",
-   "icon": "studioWest200"
-  },
-  {
-   "id": "cabinet",
-   "name": "CABINET",
-   "path": "spl/studios/cabinet.spl",
-   "about": "Connect the oscillators, filters and sequencer to build a repeating synth line",
-   "icon": "studioCabinet"
   },
   {
    "id": "chord-compass",
@@ -1542,13 +1509,6 @@
    "path": "spl/studios/chords.spl",
    "about": "Learn I, IV, V and vi, the four chords of pop, then write your own",
    "icon": "chord"
-  },
-  {
-   "id": "cubes",
-   "name": "CUBES",
-   "path": "spl/studios/cubes.spl",
-   "about": "Explore how the cube changes a sound, a chord sequence and a drum pattern",
-   "icon": "cube16"
   },
   {
    "id": "dj",
@@ -1577,13 +1537,6 @@
    "path": "spl/studios/ear.spl",
    "about": "Hear a sound and pick what it was, from up or down to the chords",
    "icon": "speaker"
-  },
-  {
-   "id": "east-coast",
-   "name": "EAST COAST",
-   "path": "spl/studios/east-coast.spl",
-   "about": "Shape the sound of two oscillators with a filter and add vibrato",
-   "icon": "studioEast"
   },
   {
    "id": "form",
@@ -1628,13 +1581,6 @@
    "icon": "studioGrains"
   },
   {
-   "id": "gravity-arp",
-   "name": "GRAVITY ARP",
-   "path": "spl/studios/gravity-arp.spl",
-   "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
-   "icon": "pMod"
-  },
-  {
    "id": "harmony-lab",
    "name": "HARMONY LAB",
    "path": "spl/studios/harmony-lab.spl",
@@ -1647,13 +1593,6 @@
    "path": "spl/studios/horns.spl",
    "about": "Use a synth to try the attack, tuning and vibrato of a brass section",
    "icon": "studioCabinet"
-  },
-  {
-   "id": "life-sequencer",
-   "name": "LIFE SEQUENCER",
-   "path": "spl/studios/life-sequencer.spl",
-   "about": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
-   "icon": "pMod"
   },
   {
    "id": "melody",
@@ -1670,20 +1609,6 @@
    "icon": "pMix"
   },
   {
-   "id": "oscillator-study",
-   "name": "OSCILLATOR STUDY",
-   "path": "spl/studios/oscillator-study.spl",
-   "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters.",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "pendulum-clock",
-   "name": "PENDULUM CLOCK",
-   "path": "spl/studios/pendulum-clock.spl",
-   "about": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
-   "icon": "studioWest"
-  },
-  {
    "id": "perform-desk",
    "name": "PERFORM DESK",
    "path": "spl/studios/perform-desk.spl",
@@ -1696,13 +1621,6 @@
    "path": "spl/studios/piano-pedals.spl",
    "about": "Use a synth to hear how piano notes fade, overlap and change with the pedal",
    "icon": "studioMelody"
-  },
-  {
-   "id": "pocket-canvas",
-   "name": "POCKET CANVAS",
-   "path": "spl/studios/pocket-canvas.spl",
-   "about": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
-   "icon": "studioWest"
   },
   {
    "id": "pulse",
@@ -1745,6 +1663,46 @@
    "path": "spl/studios/tape.spl",
    "about": "Edit a recorded phrase with tape speed, cuts, loops and echo",
    "icon": "studioReel"
+  },
+  {
+   "id": "acoustics-bowed",
+   "name": "BOWED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-bowed.spl",
+   "about": "How a bow keeps a string moving: its place, pressure and speed",
+   "folder": "theory-acoustics",
+   "icon": "T_PHYS"
+  },
+  {
+   "id": "acoustics-formants",
+   "name": "THE VOICE AND ITS VOWELS",
+   "path": "spl/studios/theory-acoustics/acoustics-formants.spl",
+   "about": "How the throat turns one buzz into every vowel",
+   "folder": "theory-acoustics",
+   "icon": "singer"
+  },
+  {
+   "id": "acoustics-strings",
+   "name": "PLUCKED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-strings.spl",
+   "about": "Where a string is plucked, how long it rings, and how nylon differs from steel",
+   "folder": "theory-acoustics",
+   "icon": "T_GUITAR"
+  },
+  {
+   "id": "acoustics-struck",
+   "name": "STRUCK BARS, BELLS AND PIANO",
+   "path": "spl/studios/theory-acoustics/acoustics-struck.spl",
+   "about": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make",
+   "folder": "theory-acoustics",
+   "icon": "T_PIANO"
+  },
+  {
+   "id": "acoustics-winds",
+   "name": "WIND AND BRASS TUBES",
+   "path": "spl/studios/theory-acoustics/acoustics-winds.spl",
+   "about": "What starts the air moving, and how the tube shapes it",
+   "folder": "theory-acoustics",
+   "icon": "T_BRASS"
   },
   {
    "id": "chance-bells",
@@ -2339,6 +2297,46 @@
    "icon": "noteDrawTriad"
   },
   {
+   "id": "prod-dynamics",
+   "name": "DYNAMICS AND COMPRESSION",
+   "path": "spl/studios/theory-production/prod-dynamics.spl",
+   "about": "What a compressor does: which notes it catches, how firmly, and how soon",
+   "folder": "theory-production",
+   "icon": "fx:COMPRESSOR"
+  },
+  {
+   "id": "prod-eq",
+   "name": "EQ AND MASKING",
+   "path": "spl/studios/theory-production/prod-eq.spl",
+   "about": "Two parts in the same range hide each other: cut one, then lift the other",
+   "folder": "theory-production",
+   "icon": "eqBands"
+  },
+  {
+   "id": "prod-gain",
+   "name": "GAIN AND BALANCE",
+   "path": "spl/studios/theory-production/prod-gain.spl",
+   "about": "Set the faders first: room at the top, and every part in its place",
+   "folder": "theory-production",
+   "icon": "pMix"
+  },
+  {
+   "id": "prod-master",
+   "name": "FINISHING THE MIX",
+   "path": "spl/studios/theory-production/prod-master.spl",
+   "about": "A little drive, a little glue, a limiter at the end, and two last checks",
+   "folder": "theory-production",
+   "icon": "smartmix"
+  },
+  {
+   "id": "prod-space",
+   "name": "SPACE, STEREO AND DEPTH",
+   "path": "spl/studios/theory-production/prod-space.spl",
+   "about": "Left and right, near and far, and what is left on one speaker",
+   "folder": "theory-production",
+   "icon": "fx:HALL"
+  },
+  {
    "id": "rhythm-aksak",
    "name": "TWOS AND THREES",
    "path": "spl/studios/theory-rhythm/rhythm-aksak.spl",
@@ -2671,31 +2669,10 @@
    "icon": "studioGrains"
   },
   {
-   "id": "tool-octave-filters",
-   "name": "OCTAVE FILTERS",
-   "path": "spl/studios/tool-octave-filters.spl",
-   "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-oscillator-bank",
-   "name": "OSCILLATOR BANK",
-   "path": "spl/studios/tool-oscillator-bank.spl",
-   "about": "Mix five sine waves, three square waves and noise",
-   "icon": "studioOsc"
-  },
-  {
    "id": "tool-plate",
    "name": "PLATE",
    "path": "spl/studios/tool-plate.spl",
    "about": "A steel plate on springs, driven and heard",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-ring-modulator",
-   "name": "RING MODULATOR",
-   "path": "spl/studios/tool-ring-modulator.spl",
-   "about": "The track times an oscillator, or its left channel times its right",
    "icon": "studioOsc"
   },
   {
@@ -2706,32 +2683,11 @@
    "icon": "studioTape"
   },
   {
-   "id": "tool-wobbulator",
-   "name": "WOBBULATOR",
-   "path": "spl/studios/tool-wobbulator.spl",
-   "about": "A sine swept up and down by a slower one",
-   "icon": "studioOsc"
-  },
-  {
    "id": "tool-wow-and-flutter",
    "name": "WOW AND FLUTTER",
    "path": "spl/studios/tool-wow-and-flutter.spl",
    "about": "A transport never quite steady, so the pitch wanders and shakes",
    "icon": "studioTape"
-  },
-  {
-   "id": "west-200",
-   "name": "WEST 200",
-   "path": "spl/studios/west-200.spl",
-   "about": "Build a five-step sequence with a separate bass part",
-   "icon": "studioWest200"
-  },
-  {
-   "id": "west-coast",
-   "name": "WEST COAST",
-   "path": "spl/studios/west-coast.spl",
-   "about": "Turn a simple wave into a struck sound with a low-pass gate",
-   "icon": "studioWest"
   }
  ],
  "racks": [
@@ -5693,7 +5649,7 @@
    "id": "vespers",
    "name": "VESPERS",
    "path": "spl/racks/vespers.spl",
-   "about": "Every key you have, bowed at once, going round and round.",
+   "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
    "icon": "T_OSC"
   },
   {

@@ -1067,7 +1067,7 @@ function composeStudioFromIdea(rawIdea) {
       { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
     ] } };
   } else if (has(/pendulum|clock|polyrhythm|poly/)) {
-    primary = { kind: 'panel', title: 'PENDULUM CLOCK', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
+    primary = { kind: 'panel', title: 'PENDULUMS', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
       { shape: 'ring', x: 0.5, y: 0.54, r: 0.36, color: 'g4' },
       { shape: 'pendulum', x: 0.20, y: 0.14, r: 0.52, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
       { shape: 'pendulum', x: 0.40, y: 0.14, r: 0.60, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
@@ -1286,7 +1286,7 @@ function refineStudioFromIdea(rawIdea) {
     { re: /\bfifths?\b|\bcircle\b|\bchords?\b/, kind: 'fifths', label: 'FIFTHS', side: 'right' },
     { re: /\bvideo\b|\bvisual/, kind: 'video', label: 'VIDEO', side: 'right' },
     { re: /\bnote\b|\bpiano\b|\broll\b/, kind: 'note_editor', label: 'NOTE EDITOR', side: 'right' },
-    { re: /\bstage\b|\bbandstand\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
+    { re: /\bstage\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
     { re: /\bform\b|\bsections?\b|\bost\b/, kind: 'song_form', label: 'SONG FORM', side: 'bottom' },
   ];
   const leaves = flattenLeaves();
@@ -1307,7 +1307,7 @@ function refineStudioFromIdea(rawIdea) {
     changes.push('+SCOPE');
   }
   if (has(/\bgravity\b|\bbounce\b|\bphysics\b|\bparticle/)) {
-    dockDrop(anchor, 'right', { kind: 'panel', title: 'GRAVITY ARP', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
+    dockDrop(anchor, 'right', { kind: 'panel', title: 'FALLING NOTES', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
       { shape: 'bounce', x: 0.25, y: 0.2, r: 0.06, vx: 0.34, vy: 0.42, label: 'ARP', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 96 } },
       { shape: 'bounce', x: 0.72, y: 0.3, r: 0.06, vx: -0.28, vy: 0.51, label: '5TH', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 92 } },
     ] } });
@@ -1471,7 +1471,6 @@ const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string,
   garden: { kind: 'rhythm_garden', title: 'RHYTHM GARDEN', color: 'mG' },
   storyboard: { kind: 'storyboard', title: 'STORYBOARD', color: 'mP' },
   pocket: { kind: 'pocket_play', title: 'POCKET PLAY', color: 'mO' },
-  bandstand: { kind: 'sound_stage', title: 'SOUND STAGE', color: 'mB' },
   jam: { kind: 'sound_stage', title: 'JAM STAGE', color: 'play' },
 });
 

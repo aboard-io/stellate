@@ -157,6 +157,32 @@ function songs(groups, index, msg) {
   return out;
 }
 
+// A folder of scores has one for each set of pieces, in the shelf's order, and those are in the order of the set
+function printedIn(base, f, title) {
+  const sets = root.S88Shelf?.SETS || [], id = base + '/' + f.id;
+  const at = (a, b) => (a.no || 0) - (b.no || 0) || byName(a, b);
+  const pieces = f.items.filter(named).sort(at);
+  return folder(id, title(f.name), () => {
+    const parts = Array.from(group(pieces, e => e.set || ''))
+      .sort(([a], [b]) => !a - !b || sets.indexOf(a) - sets.indexOf(b));
+    return parts.flatMap(([set, list]) => set
+      ? [folder(id + '/' + set, title(set), () => list.map(e => item('lib/songs', e)), list.length, 'studyNotes')]
+      : list.map(e => item('lib/songs', e)));
+  }, pieces.length, 'studyNotes');
+}
+/** the composers, by surname; music with no known composer is last */
+function scores(families, title) {
+  const last = f => f.name === 'Traditional';
+  return families.slice().sort((a, b) => last(a) - last(b) || byName(a, b))
+    .map(f => printedIn('lib/songs/@scores', f, title));
+}
+/** what a beginner can start with, by kind */
+function beginner(families, title) {
+  const kinds = root.S88Shelf?.BEGINNER || [];
+  return families.slice().sort((a, b) => kinds.indexOf(a.name) - kinds.indexOf(b.name))
+    .map(f => printedIn('lib/songs/@beginner', f, title));
+}
+
 function genre(e, msg) {
   const { bpm, year, place } = e.src.raw;
   const date = year < 0 ? msg('unit-year-bc', { year: String(-year) }) : year;
@@ -205,12 +231,13 @@ function media(list, type, name) {
   })), list.filter(named).length, type === 'clips' ? 'filmFront' : 'pVid');
 }
 
+const isBook = f => f.items.some(e => e.src?.kind === 'sound_page');
 function shelves(options, msg) {
   const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
-  const scores = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const printed = song.filter(f => f.items[0].src?.kind === 'repertoire');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
   function shelf(key, families, first) {
@@ -234,9 +261,17 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || scores.length) {
-    const all = shelf('songs', scores, () => songs(song, disks, msg));
-    all.total += disks.filter(named).length + (mine?.items.length || 0);
+  if (disks.some(named) || mine || printed.length) {
+    const all = shelf('songs', [], () => {
+      const out = songs(song, disks, msg);
+      const easy = f => !!f.items[0].src.raw.beginner;
+      for (const [key, name, list] of [
+        ['@beginner', 'folder-beginner', beginner(printed.filter(easy), folders.title)],
+        ['@scores', 'folder-scores', scores(printed.filter(f => !easy(f)), folders.title)]
+      ]) if (list.length) out.push(within('lib/songs/' + key, msg(name), list, 'studyNotes'));
+      return out;
+    });
+    all.total = printed.reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');
   if (styles.length) {
@@ -250,7 +285,20 @@ function shelves(options, msg) {
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
   const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
   if (pictures) pictures.total += sum(video);
-  shelf('learn', groups('learn'));
+  // (Learn's four parts, each a folder of its subjects)
+  const taught = groups('learn'), parts = [...new Set(taught.map(f => f.within || f.id))];
+  const learn = shelf('learn', taught);
+  if (learn) learn.children = () => {
+    const base = 'lib/learn', made = f => folder(base + '/@' + f.id, folders.title(f.name), () => f.items.filter(named).map(e => item(base, e)), f.items.filter(named).length, f.icon);
+    // (the Synth Book is a book of sections: they stand under its name, in the book's own order)
+    const bound = f => {
+      const id = base + '/@' + f.id, all = f.items.filter(named), pages = all.filter(e => e.src?.sectionId);
+      return folder(id, folders.title(f.name), () => [...all.filter(e => !e.src?.sectionId).map(e => item(base, e)),
+        ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family(id, key, items[0].src.section, items))], all.length, f.icon);
+    };
+    const one = f => isBook(f) ? bound(f) : made(f);
+    return parts.flatMap(name => { const list = taught.filter(f => (f.within || f.id) === name); return list[0].within ? within(base + '/@learn.' + name.toLowerCase(), folders.title(name), list.map(one), list[0].sign) : list.map(one); });
+  };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
   const pages = docs.filter(d => d.title?.trim()).length;

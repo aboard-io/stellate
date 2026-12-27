@@ -4,8 +4,10 @@
 // A drum's button is one pattern seen small, and the steps are where it is changed. JACQUARD has neither row: its card is the pattern.
 //
 //   B.make(id, { face, ink, case, finish, level, knob, point, on, keys, colours, step(i): how far a step stands down, picture or card })
+//     dials: { r, w, h, across }: larger knobs, where the picture leaves room
 //     picture: { h, small: its heights; print(P, w, h, phone): letters over it;
-//                draw(g, c): on a canvas; hands(c): what can be dragged now, [{ x, y, way, id }], drawn blue here and nothing else is;
+//                draw(g, c): on a canvas; or light: { kind, house, o(w, h, phone), put(c, …) }, a display of ui/kit/display.js with the hands on its glass;
+//                hands(c): what can be dragged now, [{ x, y, way, id }], drawn blue here and nothing else is;
 //                grab(c, h, x, y): hand H is taken: gives back { move(x, y): it is to stand there, up(): it has been moved }; near(h, x, y): H is under a finger that is not on it
 //                tap(c, x, y): a press on what is no hand. A finger that goes on from there scrolls the page }
 //     card: [[id, word, tip, run(c)]]: the pattern is a card with a hole a hit, and these are done to all of it
@@ -17,7 +19,7 @@
 'use strict';
 const D = () => root.S88ClassicDrums, CL = () => root.S88Classics, PT = () => root.S88Parts, BK = () => root.S88DrumBeats, msg = (k, a) => root.S88L10n.t(k, a), word = (t, x, y, o) => root.S88ClassicLine.word(t, x, y, o);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), f = v => String(Math.round(v * 100) / 100), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), still = () => root.S88True.still();
-const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2, REACH = 24; // (a capital's height: letters of 14 px)
+const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2; // (a capital's height: letters of 14 px)
 /** a word in the middle of a place so wide: set closer, and then narrower, until it is in it */
 const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (track, wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
 /** a flat key with its word on it @param {any} o */
@@ -40,14 +42,14 @@ function letters(g, face, t, x, y, ink) {
 function plan(phone, q, voices) {
   const n = voices + 1, P = q.picture, card = !!q.card;
   if (phone) {
-    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 14, w: 276, h: 44 }, swing = [330, 12], pic = P && { x: 10, y: 86, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 86 : pic.y + pic.h + 12;
-    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 64, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
+    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 22, w: 276, h: 44 }, swing = [330, 26], pic = P && { x: 10, y: 105, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 94 : pic.y + pic.h + 12;
+    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 70, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
     const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { x: 10, y, h: 44, w: card ? [44, 74, 44, 104, 0, 82] : [44, 46, 44, 92, 58, 66] }; y += 60; };
     if (!card) tiles(); edit(); at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
   }
   if (card) return { w: 1200, h: 602, beat: { x: 916, y: 24, w: 260, h: 40 }, book: { x: 776, y: 70, w: 400, h: 412 }, card: { x: 24, y: 24, w: 866, h: 496, left: 142, cw: 44.5, top: 7, rh: 37 }, name: { x: 918, y: 98 }, knobs: { x: 910, y: 118, w: 90, h: 92, across: 3 }, modes: { x: 916, y: 340, w: 132, h: 42, across: 2 }, swing: [1114, 438], acts: { x: 24, y: 540, w: 400, h: 38 }, pattern: { x: 472, y: 540, h: 38, w: [40, 60, 40, 118, 80, 80] } };
   const cols = n > 10 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), h = P.h, y = 24 + h + 16, e = y + rows * 50 + 12;
-  return { w: 1200, h: e + 42 + 14 + 78 + 14, beat: { x: 684, y: 24, w: 380, h: 40 }, swing: [1126, 24], book: { x: 684, y: 70, w: 492, h: 412 }, pic: { x: 24, y: 24, w: 636, h }, name: { x: 688, y: 134 }, knobs: { x: 680, y: 158, w: 124, h: 100, across: 4 }, tiles: { x: 24, y, w: 1152 / cols, h: 50, cols, gap: 6 }, pattern: { x: 24, y: e, h: 38, w: [40, 72, 40, 124, 84, 84] }, modes: { x: 646, y: e, w: 106, h: 38, across: 5 }, steps: { x: 24, y: e + 54, cw: 72, h: 56, row: 78, per: 16, gap: 4 } };
+  return { w: 1200, h: e + 42 + 14 + 78 + 14, beat: { x: 684, y: 24, w: 380, h: 40 }, swing: [1126, 24], book: { x: 684, y: 70, w: 492, h: 412 }, pic: { x: 24, y: 24, w: 636, h }, name: { x: 688, y: 134 }, knobs: { x: 680, y: 158, w: 124, h: 100, across: 4, ...q.dials }, tiles: { x: 24, y, w: 1152 / cols, h: 50, cols, gap: 6 }, pattern: { x: 24, y: e, h: 38, w: [40, 72, 40, 124, 84, 84] }, modes: { x: 646, y: e, w: 106, h: 38, across: 5 }, steps: { x: 24, y: e + 54, cw: 72, h: 56, row: 78, per: 16, gap: 4 } };
 }
 
 // ---- the pattern, all of it drawn again when it changes: the drums, what a press does, the steps or the card, and which pattern it is
@@ -91,11 +93,11 @@ function make(id, q) {
   const m = { id, ...root.S88DrumMachines.defs[id] }, V = m.voices, P0 = q.picture || {}, order = q.order || V.map((_, k) => k);
   const spec = phone => {
     const at = plan(phone, q, V.length), controls = [], leaves = [[-1, 'ACCENT'], ...order.map(k => [k, V[k][0]])], pic = at.pic, B0 = at.beat, side = phone ? 44 : 40, K = q.keys;
-    const knob = (k, voice, x, y, more) => controls.push({ k, voice, x, y: y + KNOB[1], r: KNOB[0], model: q.model || 'ribs', cap: q.knob, point: q.point, label: k, w: 50, ...more });
+    const knob = (k, voice, x, y, more) => controls.push({ k, voice, x, y: y + KNOB[1] + (at.knobs.r ? 6 : 0), r: at.knobs.r || KNOB[0], model: q.model || 'ribs', cap: q.knob, point: q.point, label: k, w: 50, ...more });
     knob('SHUFFLE', 'TIME', ...at.swing);
     for (const [k, name] of leaves) (k < 0 ? ['LEVEL'] : ['LEVEL', ...V[k][3].split(' ')]).forEach((t, j) => knob(t, name, at.knobs.x + at.knobs.w * (j % at.knobs.across + .5), at.knobs.y + at.knobs.h * Math.floor(j / at.knobs.across), { leaf: 'v' + k, ...(t === 'LEVEL' ? { cap: q.level } : {}) }));
-    return { face: q.face, w: at.w, h: at.h, ink: q.ink, laneInk: q.ink, controls, long: phone,
-      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (pic ? `<div class="db-pic" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : ''),
+    return { face: q.face, w: at.w, h: at.h, ink: q.ink, laneInk: q.ink, controls, long: phone, made: q.made,
+      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (pic && P0.light ? root.S88Display.screen([pic.x, pic.y, pic.w, pic.h], ' data-db-light') + root.S88Display.shine([pic.x, pic.y, pic.w, pic.h], 'is-flat') + root.S88Display.house(P0.light.house, [pic.x, pic.y, pic.w, pic.h]) : '') + (pic ? `<div class="db-pic${P0.light ? ' is-glass' : ''}" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : ''),
       over: (P, face) => {
         const now = beatNow(face.place), cap = K, ink = on(K), y = B0.y, h = B0.h, none = empty(face.place);
         return key({ x: B0.x, y, w: side, h, attr: 'data-db="before"', name: msg('drum-beats-before'), d: way(side, h, -1), cap, ink }) + key({ x: B0.x + B0.w - side, y, w: side, h, attr: 'data-db="next"', name: msg('drum-beats-next'), d: way(side, h, 1), cap, ink })
@@ -109,8 +111,8 @@ function make(id, q) {
   const beatNow = place => { const pat = D().pattern(place).pat, i = beatOf(m, pat); return (pat.notes.length ? i >= 0 ? BK().of(id)[i].name : msg('drum-beats-own') : msg('drum-beats-none')).toUpperCase(); };
 
   function tick(box, face, pic, phone) {
-    const o = { ...face.spec.drums, ...face.place }, state = D().stateOf(o), cv = box.querySelector('[data-db-pic] canvas'), g = cv && cv.getContext('2d'), book = box.querySelector('[data-db-book]'), lane = () => { const u = o.unit && root.S88RackTracks.where(o.track, o.unit); return u >= 0 && u !== '' && u != null ? u : o.track; };
-    let shown = null, seen = null, kit = null, vals = new Map(), step = -1, drag = false, last = 0, size = 0, looked = -1e9; const hits = new Map(), song = () => root.S88.song;
+    const o = { ...face.spec.drums, ...face.place }, state = D().stateOf(o), cv = box.querySelector('[data-db-pic] canvas'), lit = P0.light && root.S88Display.view(box.querySelector('[data-db-light]'), P0.light.kind, { w: pic.w, h: pic.h, ...P0.light.o(pic.w, pic.h, phone) }), g = cv && cv.getContext('2d'), book = box.querySelector('[data-db-book]'), lane = () => { const u = o.unit && root.S88RackTracks.where(o.track, o.unit); return u >= 0 && u !== '' && u != null ? u : o.track; };
+    let hot = null, shown = null, seen = null, kit = null, vals = new Map(), step = -1, drag = false, last = 0, size = 0, looked = -1e9, looks = 0; const hits = new Map(), song = () => root.S88.song;
     const c = { w: pic ? pic.w : 0, h: pic ? pic.h : 0, phone, place: o, machine: m, state, now: 0, voice: 0, step: -1, playing: false, pat: null, dirty: true, still: still(), beats: BK().of(id),
       hit: k => (hits.has(k) ? c.now - hits.get(k) : 1e9), knob: (voice, label) => { const p = vals.get(voice + '.' + label); return p ? p.value : 0; },
       set: (list, label, merge) => { const set = {}; for (const [v, k, x] of list) set[v + '.' + k] = clamp(Math.round(x * 100) / 100, 0, 10); return D().run(o, 'track.knobs', { t: o.track, set }, { label, merge: 'bench ' + o.track + ' ' + (o.unit || '') + ' ' + merge }); },
@@ -126,22 +128,22 @@ function make(id, q) {
     book.addEventListener('keydown', ev => { const l = [...book.children], i = l.indexOf(document.activeElement); if (ev.key === 'Escape') { book.hidden = true; box.querySelector('[data-db="book"]').focus({ preventScroll: true }); } else { const by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[ev.key]; if (!by) return; const e = l[clamp(i + by, 0, l.length - 1)]; e.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
     const hands = () => (P0.hands ? P0.hands(c) : []), spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; };
     /** the hand under a finger: the blue itself before anything that lies beside it */
-    const under = (x, y) => { const l = hands(), far = h => Math.hypot(h.x - x, h.y - y), best = l.filter(h => far(h) < REACH).sort((a, b) => far(a) - far(b))[0]; return best || l.find(h => P0.near && P0.near(h, x, y)); };
+    const under = (x, y) => { const l = hands(); return root.S88Reach.near(l, x, y) || l.find(h => P0.near && P0.near(h, x, y)); };
     if (cv) {
       cv.hands = hands; // (for a test to find them)
-      let taken = false; // (what goes up here was no tap)
+      let taken = false; const over = id => { if (id === hot) return; hot = id; c.dirty = true; }; // (TAKEN: what goes up here was no tap)
       cv.addEventListener('touchstart', ev => { if (ev.touches.length === 1 && under(...spot(ev.touches[0]))) ev.preventDefault(); }, { passive: false }); // (off a hand, a finger scrolls)
-      cv.addEventListener('pointermove', ev => { if (!drag) cv.style.cursor = under(...spot(ev)) ? 'grab' : 'pointer'; });
+      cv.addEventListener('pointermove', ev => { if (drag) return; const h = under(...spot(ev)); cv.style.cursor = h ? 'grab' : 'pointer'; if (ev.pointerType !== 'touch') over(h ? h.id : null); }); cv.addEventListener('pointerleave', () => { if (!drag) over(null); });
       cv.addEventListener('pointerdown', ev => {
         taken = false; if (ev.button) return; const [x, y] = spot(ev), h = under(x, y); if (!h) return; taken = true;
-        let took = null, moved = false; const over = () => { drag = false; cv.style.cursor = ''; c.dirty = true; };
+        let took = null, moved = false; const done = () => { drag = false; c.hold = null; if (ev.pointerType === 'touch') hot = null; cv.style.cursor = ''; c.dirty = true; };
         // (held before it changes anything: Escape or a second finger, and none of it has been)
-        if (!root.S88Hold.start(ev, { move: e => { const [u, v] = spot(e); if (!took || !moved && Math.hypot(u - x, v - y) < 2) return; moved = true; took.move(h.x + u - x, h.y + v - y); c.dirty = true; }, end: () => { if (moved) took?.up?.(); over(); }, cancel: over })) return;
-        c.grip = Date.now(); ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true; cv.style.cursor = 'grabbing'; took = P0.grab(c, h, x, y); c.dirty = true;
+        if (!root.S88Hold.start(ev, { move: e => { const [u, v] = spot(e); if (!took || !moved && Math.hypot(u - x, v - y) < 2) return; moved = true; took.move(h.x + u - x, h.y + v - y); c.dirty = true; }, end: () => { if (moved) took?.up?.(); done(); }, cancel: done })) return;
+        c.grip = Date.now(); ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true; hot = c.hold = h.id; cv.style.cursor = 'grabbing'; took = P0.grab(c, h, x, y); c.dirty = true;
       });
       cv.addEventListener('click', ev => { if (taken) { taken = false; return; } if (P0.tap) { P0.tap(c, ...spot(ev)); c.dirty = true; } });
     }
-    return () => {
+    const see = () => {
       const now = c.now = performance.now(), { tr, pat } = D().pattern(o); c.playing = D().playing(); c.pat = pat;
       if (state.voice !== shown) { shown = c.voice = state.voice; box.querySelectorAll('[data-cl-leaf]').forEach(e => { e.hidden = e.dataset.clLeaf !== 'v' + shown; }); PT().show(box); c.dirty = true; }
       if (tr.kit !== kit) { kit = tr.kit; vals = new Map(D().params(o).map(p => [p.key, p])); c.dirty = true; } if (pat !== seen) { seen = pat; redrawn(); c.dirty = true; }
@@ -149,10 +151,12 @@ function make(id, q) {
       if (state.struck && hits.get(state.struck.k) !== state.struck.at) { hits.set(state.struck.k, state.struck.at); state.struck = null; c.dirty = true; }
       if (!cv) return;
       // (drawn only while something moves: a drum that rings, a hand, a step)
-      const alive = !c.still && [...hits.values()].some(t => now - t < 2600); if (!(c.dirty || drag || alive) || now - last < 30) return; last = now;
+      const alive = !c.still && [...hits.values()].some(t => now - t < 2600); if (lit) { if (c.dirty) ++looks; lit.tick(looks, alive, (...a) => P0.light.put(c, ...a), drag); }
+      if (!(c.dirty || drag || alive && !lit) || now - last < 30) return; last = now;
       if (now - looked > 700) { looked = now; const z = Math.min(3, Math.max(1, cv.getBoundingClientRect().width / pic.w * (root.devicePixelRatio || 1))); if (Math.abs(z - size) > .05) { size = z; cv.width = Math.round(pic.w * z); cv.height = Math.round(pic.h * z); c.zoom = z; c.fresh = true; } }
-      c.dirty = false; g.setTransform(size, 0, 0, size, 0, 0); P0.draw(g, c); for (const h of hands()) hand(g, h.x, h.y, h.way, h.held); c.fresh = false;
+      c.dirty = false; g.setTransform(size, 0, 0, size, 0, 0); if (lit) g.clearRect(0, 0, pic.w, pic.h); else P0.draw(g, c); for (const h of hands()) (lit ? root.S88Display : root.S88DrumBench).hand(g, h.x, h.y, h.way, lit ? h.id === hot : h.held); c.fresh = false;
     };
+    if (lit) see.pause = lit.pause; return see;
   }
   const wide = spec(false); wide.small = spec(true); CL().define(id, wide);
 }

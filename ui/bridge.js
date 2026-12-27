@@ -95,8 +95,6 @@
 //                                                  export worker's), never the one being listened to
 //   tableAct(act, x?) -> bool or 'FULL'              the Tape Table: RECORD, DUB, ERASE, RESTART, CLEAR, LATER, CLEAN,
 //                                                  ROCK or LETGO; 'FULL': no memory for the tape
-//   postAct(t, slot, act, a?, b?) -> bool            a hand in the POST OFFICE in that slot: BELL, PUT hole, MOVE hole hole,
-//                                                  SNAIL hole, DO mistake; a hole is row * 8 + col
 //   tablePut(media, before, steps) -> bool           a take put on the table from frame `before` (what came before it is
 //                                                  spliced to its end), `steps` long in the song (0: free)
 //   tableSnapshot(1?) -> tape, 'MORE' or 'FULL'      the worn tape written, for song.tapeTable.tape; 1: a little at a
@@ -162,9 +160,8 @@
 //   tabletopHand(t, slot, thing, 'PLUCK', 'FINGER' or 'HIT', key (HIT: which part), how far along 0..1, how hard 0..1) -> bool   a hand on the strings of a thing on the Table
 //   tabletopThrown(t, slot, [seconds from now, slot or -1, at x y z, way x y z, grams, cm/s, sharp, wide, angle, with, ...], seconds until it lies still) -> bool   what a thrown thing hits on its way
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
-//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
+//   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do (kind 7, 8: over, MEANT of what began. 9, 10: a clutch slips, and holds)
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
-//   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on, which) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's, SLOT its pad and WHICH its insert, 3: the master's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)
 //   tapWatch(place, index, slot, kind) -> {id, error?}   watch the sound at one place, for a scope or a meter
@@ -200,8 +197,6 @@
 //       LFO's, a closed-form shape's in LFO SHAPES; null for a generator: docs/CUBE.md, the LFO cube),
 //     filtPos: [n] (where the newest voice's filter is: [cut, res, env] in the patch's units, CUT and RES with their routes
 //       and lanes; null with no voice or no filter),
-//     post: [n] (the first POST OFFICE that is on, on each track, or null: {now, hole, letters, snail, ate, frith, len, shut, weighed, rung,
-//       lost, bar, quiet}, times in sixteenths: docs/POST-OFFICE.md),
 //     eq: [n] (each strip EQ as heard, a lane applied: [low, mid, midF, high] 0..127; null when flat or off),
 //     playPos: [n] (where the sounding voices read, for a cursor over a waveform or a cube: up to four voices, the most
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the
@@ -998,7 +993,6 @@ function onStatus(raw, again = false) {
     // A queued status from the previous song must never erase incoming takes.
     if (settled && owed.delete('looper') && M.onLoops) M.onLoops();
   }
-  M.postNow = st.post || null; // (docs/POST-OFFICE.md)
   if (st.tapeTable) {
     M.tapeTable = st.tapeTable;
     M.tapeTable.when = performance.now();

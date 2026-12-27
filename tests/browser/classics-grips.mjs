@@ -18,8 +18,8 @@ const HARD = {
 };
 /** a pull by hand of each: what, how far, and the input that moves. ON: the handle ends where the hand does, both ways that it goes */
 const PULL = {
-  snapper: ['hp', 30, -30], basement: ['saw', 0, 12], cricket: ['s1', -40, 0], tandem: ['road', 40, -30], taproot: ['tree0', 0, 12], triphammer: ['bar4', 0, -30],
-  chandelier: ['[data-cd-arm="2"] [data-cd-lean="1"]', 12, 0], promenade: ['[data-pr-apart]', 0, -10], turnstile: ['[data-tn-gate]', 30, -40], vespers: ['[data-vs="3"] [data-vs-cord]', 0, 30],
+  snapper: ['hp', 30, -20], basement: ['saw', -30, 0], cricket: ['s1', -40, 0], tandem: ['road', 30, -14], taproot: ['tree0', 0, 12], triphammer: ['bar4', 0, -30],
+  chandelier: ['[data-cd-lean="1"]', 24, 0], promenade: ['[data-pr-apart]', -30, 0], turnstile: ['[data-tn-gate]', 30, -12], vespers: ['[data-vs="3"] [data-vs-cord]', 0, 26],
 };
 async function face(id, size) {
   const least = size === 'phone' ? 44 : 36, c = await browser.newContext({ serviceWorkers: 'block', ...SIZES[size] }), errors = [], bad = t => faults.push(`${id} ${size}: ${t}`), p = await room(c, 'rack:' + id, { errors });

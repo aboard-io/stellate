@@ -40,23 +40,6 @@
 .lab .lab-step .p-btn { width: var(--btn-h); padding: 0; font-size: 18px; }
 .lab-step-n { display: grid; place-items: center; min-width: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* the Visual Lab */
-.vl-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; width: 100%; }
-.vl-sw { height: 36px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(24, 30, 34, .18); background: var(--c); cursor: pointer; }
-.vl-sw.active { outline: 3px solid var(--ink); outline-offset: 1px; }
-.vl-sheet { padding: 12px; border: var(--b1); border-radius: var(--r); background: var(--rec); overflow: hidden; }
-.vl-sheet .lab-stage { height: auto; aspect-ratio: 32 / 20; }
-.vl-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
-.vl-pic { display: flex; border: var(--b1); border-radius: var(--r); background: var(--surf); min-width: 0; }
-.vl-pic[hidden] { display: none; }
-.vl-pic button { border: 0; background: none; color: var(--ink); cursor: pointer; }
-.vl-pic button:hover { background: var(--rec); }
-.vl-watch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; font: 600 var(--ctrl-fs)/1.25 var(--sans); text-align: left; }
-.vl-watch .k-ico { width: 24px; height: 24px; }
-.vl-strip { display: flex; height: 6px; margin-top: 6px; } .vl-strip i { flex: 1; max-width: 14px; }
-.vl-code { width: 38px; display: grid; place-items: center; border-left: var(--b1) !important; }
-.lab .vl-find { width: 260px; max-width: 100%; min-height: var(--btn-h); box-sizing: border-box; padding: 0 6px; border: var(--b1); border-radius: var(--r); background: var(--surf); color: var(--ink); font: 400 14px var(--sans); }
-
 /* the solar system's rings */
 .lab .lab-sol-row .p-btn.active { background: var(--surf); color: var(--ink); }
 .lab .lab-sol-row .p-btn[aria-pressed="false"] { color: var(--mut); text-decoration: line-through; background: var(--rec); }
@@ -73,14 +56,6 @@
 .lab-route li { display: grid; place-items: center; min-width: 44px; padding: 0 6px; height: 30px; border: var(--b1); border-radius: var(--r); font: 600 12px var(--sans); background: var(--surf); }
 .lab-route li.now { background: var(--pl-ink); color: #fff; }
 
-/* the bandstand */
-.lab-band { position: relative; height: clamp(342px, 60vh, 642px); border: var(--b1); border-radius: var(--r); background: var(--screen-bg); overflow: hidden; }
-.lab-band-floor { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lab-band-p { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; min-width: 64px; min-height: var(--tap); padding: 6px 12px; border-radius: 12px; border-bottom: 5px solid var(--c); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px var(--sans); cursor: grab; user-select: none; touch-action: none; }
-.lab-band-p small { font: 400 12px var(--sans); }
-.lab-band-p.is-muted { background: var(--rec); color: var(--ink); }
-.lab-band-p:hover, .lab-band-p:focus-visible { z-index: 2; }
-.lab-band-p:active { cursor: grabbing; z-index: 2; }
 .lab-fx { display: inline-flex; gap: 12px; flex-wrap: wrap; }
 
 @media (max-width: 1240px) { .lab-pick.ten { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -90,8 +65,8 @@
 .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
-  .lab-pick-name, .lab .vl-find { min-height: var(--tap); }
- .lab-piano { height: 84px; } .vl-sw { height: var(--tap); } .vl-code { width: 44px; }
+  .lab-pick-name { min-height: var(--tap); }
+ .lab-piano { height: 84px; }
 }
 @media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } }
 

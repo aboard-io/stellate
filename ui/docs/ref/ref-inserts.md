@@ -1491,39 +1491,6 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`DIODE CLIP`](ref-inserts.md#diode-clip), [`FUZZ`](ref-inserts.md#fuzz), [`CONVOLVER`](ref-inserts.md#convolver).
 
-## POST OFFICE
-
-Posts every note and delivers it later, in time with the song. A quiet note comes back sooner than a loud one, a low one from the left and a high one from the right. Some come back more than once. [The post office](#lab:post-office) is the same effect with the people in it.
-
-Table: Controls of POST OFFICE
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **ROUND** | 1/2 BAR, 1 BAR, 2 BARS, 4 BARS | 1 BAR | Sets how long a trip along the eight pigeonholes takes, from half a bar to 4 bars. |
-| **SORTING** | 0 to 100 | 70 | Sets how much the loudness of a note decides its wait. At 0 every note waits two holes, a quarter of a round. |
-| **AGAIN** | 0 to 100 | 50 | Sets how much of a note is left each time it is delivered, and so how often it comes back. |
-| **STAMP** | 0 to 100 | 40 | Adds a thud and some grit to a note from the second time it comes back. |
-| **WEAR** | 0 to 100 | 40 | Takes some of the highs away each time a note is handled. |
-| **MISTAKES** | 0 to 100 | 50 | Sets how readily things go wrong. At 0 nothing does. |
-| **NEXT DOOR** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Chooses a track whose instrument plays the notes that are left with the wrong neighbour. **OFF** touches no other track. |
-| **SAW** | OFF, ON | ON | Lets a note longer than a beat be sawn into four. **OFF** keeps long notes whole. |
-| **RETURN** | OFF, ON | ON | Lets a note be sent back when its pigeonhole is taken, so that it plays backwards. |
-| **NEIGHBOUR** | OFF, ON | ON | Lets the lightest of three notes due together be left next door. |
-| **SNAIL** | OFF, ON | ON | Lets the snail out. It eats the highs of the notes that wait longest. |
-| **LAST ROUND** | OFF, ON | ON | Lets everything on the wall go out together after a bar of silence. |
-| **LOST** | OFF, ON | ON | Lets one loud note fall behind the wall, to be found 64 bars later. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="POST OFFICE"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [`MAIL ECHO`](ref-inserts.md#mail-echo), [`TAPE ECHO`](ref-inserts.md#tape-echo), [`CLOUD`](ref-inserts.md#cloud).
-
 ## EXT HW
 
 Holds the place of an effect outside the computer. Nothing is sent out to it yet, so the sound passes unchanged.
@@ -1572,55 +1539,7 @@ insert.add track=2 type="WEATHER"
 song.tracks[2].inserts length: was 0, now 1
 ```
 
-See also: [`POST OFFICE`](ref-inserts.md#post-office), [`CLOUD`](ref-inserts.md#cloud), [`TAPE ECHO`](ref-inserts.md#tape-echo).
-
-## AQUARIUM
-
-Adds sinking echoes and a wash of sound to the original track. In [The aquarium](#lab:aquarium) each note is a fish. Mix sets how much of the tank you hear beside the track.
-
-Table: Controls of AQUARIUM
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Sink** | 0 to 100 | 28 | Turns up the echoes and lowers their pitch as they sink. The first echo comes an eighth note later, between 140 and 500 ms. |
-| **Bubbles** | 0 to 100 | 24 | Sets the level of the bright pieces of each note that rise in pitch and pop. |
-| **Hunger** | 0 to 100 | 18 | At 0 the fish pass one another. Turn it up and a larger fish can swallow a smaller one nearby. The little echo stops. Its note plays inside the big one with the highs taken off. |
-| **Water** | 0 to 100 | 54 | Sets how loud the reverb is and how long it lasts. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="AQUARIUM"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.tap`](cmd-insert.md#aquarium-tap), [`WEATHER`](ref-inserts.md#weather).
-
-## MOTH
-
-[The moth](#lab:moth) circles the brightest partial and chews a narrow hole in the sound. The lamp follows the sound unless you hold it. Old holes stay at their original frequencies and mend on their own.
-
-Table: Controls of MOTH
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Flutter** | 0 to 100 | 46 | Sets how far Kit flies round the lamp and how much the level and pitch flutter in that narrow band. |
-| **Appetite** | 0 to 100 | 62 | Sets how deep and how often Kit bites. At zero only the flutter remains. |
-| **Fray** | 0 to 100 | 38 | Takes out a little more sound beside each cut, in time with the wings. |
-| **Mending** | 0 to 100 | 44 | Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="MOTH"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp).
+See also: [`CLOUD`](ref-inserts.md#cloud), [`TAPE ECHO`](ref-inserts.md#tape-echo).
 
 ## PITCH FIX
 

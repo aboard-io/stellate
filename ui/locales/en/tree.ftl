@@ -9,7 +9,7 @@ tree-1-16-dot = 1/16 dot
 # Choice for Lfo.div
 tree-1-16-t = 1/16 t
 
-# Choice for Post office Round
+# Choice for sections.#.transition.length
 tree-1-2-bar = 1/2 bar
 
 # Choice for Lfo.div
@@ -312,9 +312,6 @@ tree-aa = Aa
 # Mix
 tree-ab = Ab
 
-# Choice for labs.mishear.line.#
-tree-abbott = abbott
-
 # Choice for tracks.#.manyVoices.third
 tree-above = Above
 
@@ -591,14 +588,8 @@ tree-answer = Answer
 # Studios > Play
 tree-answer-me = Answer me
 
-# Track
-tree-ant-farm = Ant farm
-
 # Picture
 tree-antialias = Antialias
-
-# Labs
-tree-ants = Ants
 
 # Choice for tracks.#.paraTrig
 tree-any = Any
@@ -609,9 +600,6 @@ tree-any-field-of-its-script = Any field of its script
 # Track > Sound > Layer > Voice
 tree-apart = Apart
 
-# The effect Moth
-tree-appetite = Appetite
-
 # Design
 tree-apply = Apply
 
@@ -620,9 +608,6 @@ tree-apply-spl = Apply spl
 
 # Track > Clip
 tree-apply-the-effect = Apply the effect
-
-# Track
-tree-aquarium = Aquarium
 
 # Song > Machine
 tree-archive = Archive
@@ -764,9 +749,6 @@ tree-backtrack = Backtrack
 
 # Track > Sound > Layer > Which recording
 tree-backwards = Backwards
-
-# Track
-tree-bad-translator = Bad translator
 
 # Choice for Wind model
 tree-bagpipe = Bagpipe
@@ -1031,9 +1013,6 @@ tree-brush = Brush
 
 # Choice for video.channels.#.font
 tree-bubble = Bubble
-
-# The effect Aquarium
-tree-bubbles = bubbles
 
 # Song > Io
 tree-buffer-size = Buffer size
@@ -1332,6 +1311,9 @@ tree-clarinet = Clarinet
 # Choice for layer Style
 tree-classical = Classical
 
+# Choice for Struck model
+tree-clav = Clav
+
 # Choice for Phys model
 tree-claves = Claves
 
@@ -1436,9 +1418,6 @@ tree-codec = Codec
 
 # Track > Clip
 tree-col = Col
-
-# Choice for labs.mishear.line.#
-tree-colin = colin
 
 # Picture > Film
 tree-colour = Colour
@@ -2103,9 +2082,6 @@ tree-drawbars = Drawbars
 # Track > Pattern
 tree-drawn = Drawn
 
-# Labs
-tree-drawn-sound = Drawn sound
-
 # Track > Sound > Wear
 tree-drift = Drift
 
@@ -2646,9 +2622,6 @@ tree-fit = Fit
 # Track > Clip
 tree-fit-tempo = Fit tempo
 
-# Choice for labs.mishear.line.#
-tree-fitch = fitch
-
 # Choice for tracks.#.patterns.#.subs.#.life.keys
 tree-five = Five
 
@@ -2817,9 +2790,6 @@ tree-forget-progress = Forget progress
 # Track > Sound > From a recording
 tree-forget-the-recording = Forget the recording
 
-# Track
-tree-fork = Fork
-
 # Studios > Room
 tree-form = Form
 
@@ -2846,9 +2816,6 @@ tree-frame-op = Frame op
 
 # Picture > Library
 tree-frames = Frames
-
-# The effect Moth
-tree-fray = Fray
 
 # Track
 tree-free = Free
@@ -3596,9 +3563,6 @@ tree-humanize = Humanize
 
 # Track > Pattern > Chosen notes
 tree-humanize-notes = Humanize notes
-
-# The effect Aquarium
-tree-hunger = hunger
 
 # Song > Io
 tree-hw-insert = Hw insert
@@ -5310,9 +5274,6 @@ tree-keep = Keep
 # Tape > Loop
 tree-keep-a-piece-of-the-tape = Keep a piece of the tape
 
-# Track > Bad translator
-tree-keep-all = Keep all
-
 # Chords
 tree-keep-as-a-path = Keep as a path
 
@@ -5321,9 +5282,6 @@ tree-keep-at = Keep at
 
 # Labs > Videotape
 tree-keep-clip = Keep clip
-
-# Labs > Drawn sound
-tree-keep-discs-in-video = Keep discs in video
 
 # Studios > Play
 tree-keep-duet = Keep duet
@@ -5460,7 +5418,7 @@ tree-ladder = Ladder
 # Choice for Filter
 tree-ladder-24 = Ladder 24
 
-# Track > Moth
+# Track > Copier
 tree-lamp = Lamp
 
 # A layer of the kind Wild
@@ -5501,9 +5459,6 @@ tree-last-beat = Last beat
 
 # Choice for Which key wins
 tree-last-key = Last key
-
-# The effect Post office
-tree-last-round = Last round
 
 # The effect Sawmill
 tree-lasts = Lasts
@@ -6051,9 +6006,6 @@ tree-major-pentatonic = Major pentatonic
 # Library > Wave cubes
 tree-make = Make
 
-# Track > Post office
-tree-make-a-mistake = Make a mistake
-
 # Track > Pattern > Chosen notes
 tree-make-chords = Make chords
 
@@ -6168,9 +6120,6 @@ tree-memory = Memory
 # Labs > The Table
 tree-mend = Mend
 
-# The effect Moth
-tree-mending = Mending
-
 # Page > Controls
 tree-menu = Menu
 
@@ -6249,14 +6198,8 @@ tree-minor-pentatonic = Minor pentatonic
 # Picture > Generator > Variation
 tree-mirror = Mirror
 
-# Labs
-tree-mishear = Mishear
-
 # Choice for tracks.#.extPlugins.#.state
 tree-missing = Missing
-
-# The effect Post office
-tree-mistakes = Mistakes
 
 # The top of the tree
 tree-mix = Mix
@@ -6351,14 +6294,8 @@ tree-morph-to-here = Morph to here
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-mortar = Mortar
 
-# Choice for labs.mishear.line.#
-tree-moss = moss
-
 # Track > Pattern > Sub > Life
 tree-most = Most
-
-# Track
-tree-moth = Moth
 
 # Picture
 tree-motion = Motion
@@ -6386,9 +6323,6 @@ tree-move-a-knob = Move a knob
 
 # Track > Sound > Layer > Morph
 tree-move-a-leg-s-end = Move a leg's end
-
-# Track > Post office
-tree-move-a-letter = Move a letter
 
 # Track > Pattern > Note
 tree-move-a-note = Move a note
@@ -6483,9 +6417,6 @@ tree-move-the-selection = Move the selection
 # Track > Sound > Layer > Singers
 tree-move-the-singers = Move the singers
 
-# Track > Post office
-tree-move-the-snail = Move the snail
-
 # Track
 tree-move-track = Move track
 
@@ -6569,9 +6500,6 @@ tree-near = Near
 
 # A layer of the kind Guitar
 tree-neck = Neck
-
-# The effect Post office
-tree-neighbour = Neighbour
 
 # Choice for video.channels.#.look
 tree-neon = Neon
@@ -6659,9 +6587,6 @@ tree-next = Next
 
 # Studios > Play
 tree-next-chord = Next chord
-
-# Track > Post office
-tree-next-door = Next door
 
 # Track > Sound > Layer > Sample
 tree-next-loop = Next loop
@@ -7250,9 +7175,6 @@ tree-open-a-disk = Open a disk
 
 # Design > Genre
 tree-open-a-genre = Open a genre
-
-# Track > Post office
-tree-open-a-post-office = Open a post office
 
 # Labs > Synth book
 tree-open-a-record = Open a record
@@ -8046,9 +7968,6 @@ tree-peg = Peg
 # Labs > The Table
 tree-pegs = Pegs
 
-# Choice for labs.mishear.line.#
-tree-pell = pell
-
 # Choice for Song > Scale
 tree-pelog = Pelog
 
@@ -8105,9 +8024,6 @@ tree-phrygian = Phrygian
 
 # Choice for tracks.#.patch.ops.#.type
 tree-phys = Phys
-
-# Choice for Struck model
-tree-pianet = Pianet
 
 # Choice for tracks.#.patch.ops.#.type
 tree-piano = Piano
@@ -8265,9 +8181,6 @@ tree-places = Places
 # Choice for Net model
 tree-plain = Plain
 
-# Track > Ant farm
-tree-plan = Plan
-
 # Choice for video.channels.#.gen
 tree-plasma = Plasma
 
@@ -8373,6 +8286,9 @@ tree-pluck = Pluck
 # Choice for Built model
 tree-plucked = Plucked
 
+# Choice for Struck model
+tree-plucked-reed = Plucked reed
+
 # Track
 tree-plug-in = Plug-in
 
@@ -8426,9 +8342,6 @@ tree-position = Position
 
 # Choice for tapeTable.things.#.kind
 tree-post = Post
-
-# Track
-tree-post-office = Post office
 
 # Labs > The Table
 tree-pour = Pour
@@ -8582,9 +8495,6 @@ tree-put-away = Put away
 
 # Picture > Paint > Move
 tree-put-here = Put here
-
-# Track > Post office
-tree-put-in-a-hole = Put in a hole
 
 # Picture > Library
 tree-put-in-slot = Put in slot
@@ -9030,7 +8940,7 @@ tree-retouch-this-frame = Retouch this frame
 # The effect Auto-talent
 tree-retune = Retune
 
-# The effect Post office
+# The effect Ext hw
 tree-return = Return
 
 # Song > Io > Hw insert
@@ -9057,9 +8967,6 @@ tree-revert = Revert
 # Studios
 tree-rhythm-lesson = Rhythm lesson
 
-# Labs > Drawn sound
-tree-rhythmicon = Rhythmicon
-
 # Design
 tree-ride = Ride
 
@@ -9083,9 +8990,6 @@ tree-ring-24 = Ring 24
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-ring-mod = Ring mod
-
-# Track > Post office
-tree-ring-the-bell = Ring the bell
 
 # Track > Sound > Layer > Joined to
 tree-ring-with = Ring with
@@ -9291,7 +9195,7 @@ tree-save-variation = Save variation
 # Track > Sound > Layer > FM
 tree-save-voice = Save voice
 
-# The effect Post office
+# Choice for oscillator waveform
 tree-saw = Saw
 
 # Choice for Lfo.shape
@@ -9585,9 +9489,6 @@ tree-shaper = Shaper
 # Track > Sound > LFO > Starts
 tree-share = Share
 
-# Track > Fork
-tree-shared-chord = Shared chord
-
 # Track > Sound > Layer > Voice
 tree-sharp = Sharp
 
@@ -9617,9 +9518,6 @@ tree-shoebox = Shoebox
 
 # A layer of the kind Wild
 tree-shore = Shore
-
-# Choice for labs.ants.preset
-tree-short = short
 
 # Song > Theory > Words
 tree-short-or-long = Short or long
@@ -9689,9 +9587,6 @@ tree-singers = Singers
 
 # The effect Pitch fix
 tree-singing-now = Singing now
-
-# The effect Aquarium
-tree-sink = sink
 
 # Choice for Guitar model
 tree-sitar = Sitar
@@ -9816,9 +9711,6 @@ tree-smoothing = Smoothing
 # Choice for tracks.#.timeBase
 tree-smpte = Smpte
 
-# The effect Post office
-tree-snail = Snail
-
 # Track
 tree-snap = Snap
 
@@ -9857,9 +9749,6 @@ tree-song-volume = Song volume
 
 # Choice for Voice type
 tree-soprano = Soprano
-
-# The effect Post office
-tree-sorting = Sorting
 
 # Choice for layer Style
 tree-soul = Soul
@@ -10013,9 +9902,6 @@ tree-stairs = Stairs
 
 # Track > Freeze
 tree-stale = Stale
-
-# The effect Post office
-tree-stamp = Stamp
 
 # Track > Pattern > Note
 tree-stamp-a-chord = Stamp a chord
@@ -10178,9 +10064,6 @@ tree-store-a-wave-cube = Store a wave cube
 
 # Track > Sound > Layer > Playback
 tree-stored-as = Stored as
-
-# Choice for labs.ants.preset
-tree-stores = stores
 
 # Studios > Play
 tree-story-mood = Story mood
@@ -10482,7 +10365,7 @@ tree-tank = Tank
 # The effect Spring
 tree-tanks = Tanks
 
-# Track > Aquarium
+# Studios > Rhythm lesson
 tree-tap = Tap
 
 # Choice for Hand model
@@ -10505,9 +10388,6 @@ tree-tape-stop = Tape stop
 
 # Arrange > Automation
 tree-target = Target
-
-# Choice for labs.ants.preset
-tree-tea = tea
 
 # Choice for video.motion.#.shapes.#.kind
 tree-teapot = Teapot
@@ -10857,100 +10737,100 @@ tree-tr = Tr
 # The top of the tree
 tree-track = Track
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-1 = Track 1
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-10 = Track 10
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-11 = Track 11
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-12 = Track 12
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-13 = Track 13
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-14 = Track 14
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-15 = Track 15
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-16 = Track 16
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-17 = Track 17
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-18 = Track 18
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-19 = Track 19
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-2 = Track 2
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-20 = Track 20
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-21 = Track 21
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-22 = Track 22
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-23 = Track 23
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-24 = Track 24
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-25 = Track 25
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-26 = Track 26
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-27 = Track 27
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-28 = Track 28
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-29 = Track 29
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-3 = Track 3
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-30 = Track 30
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-31 = Track 31
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-32 = Track 32
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-4 = Track 4
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-5 = Track 5
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-6 = Track 6
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-7 = Track 7
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-8 = Track 8
 
-# Choice for Post office Next door
+# Choice for Pitch fix Follow
 tree-track-9 = Track 9
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -11069,9 +10949,6 @@ tree-tune-the-singers = Tune the singers
 
 # Song > Theory > Voices
 tree-tune-this-voice = Tune this voice
-
-# Track > Fork
-tree-tune-to-sound = Tune to sound
 
 # Choice for layer Style
 tree-tuned = Tuned
@@ -11244,14 +11121,8 @@ tree-use-a-thing-of-the-shelf = Use a thing of the shelf
 # Track > Copier
 tree-use-copier-settings = Use copier settings
 
-# Track > Fork
-tree-use-fork = Use fork
-
 # Track > Handwriting
 tree-use-handwriting = Use handwriting
-
-# Track > Moth
-tree-use-moth = Use moth
 
 # Studios > Room
 tree-use-on-song = Use on song

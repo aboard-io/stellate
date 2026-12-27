@@ -20,7 +20,7 @@
    ]
   },
   "Piano": {
-   "about": "Holds cubes measured from pianos, electric pianos, harpsichord and clavinet. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.",
+   "about": "Holds cubes measured from pianos, electric pianos, harpsichord and clav. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.",
    "see": [
     "op.table",
     "models"
