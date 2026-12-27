@@ -47,6 +47,8 @@ try {
   await at(1).focus(); await p.keyboard.press('Shift+ArrowRight'); await settle(); assert.deepEqual((await chords()).map(c => c.beats).slice(1, 3), [5, 3]); await put('longer by a key');
   await at(1).focus(); await p.keyboard.press('Alt+ArrowRight'); await settle(); assert.equal((await chords())[2].deg, JSON.parse(before)[1].deg); await put('moved by a key');
   await at(1).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 3); await put('taken out by a key');
+  // and by the sign that comes to it under the pointer
+  await p.mouse.move(r0.x + 14, r0.y + 10); await p.locator('.chd-x').click(); await settle(); assert.equal((await chords()).length, 3); await put('taken out by its cross');
   // Right goes on, past the end of the progression: into its next round, or the next part
   { const next = await ev(id => { const l = [...document.querySelectorAll('.chd')].sort((a, b) => a.offsetLeft - b.offsetLeft); return l[l.findIndex(e => e.dataset.k === id) + 1].dataset.k; }, 'ch' + part + '.' + (nth + 3));
     await at(3).focus(); await p.keyboard.press('ArrowRight'); await p.waitForFunction(id => document.activeElement.dataset.k === id, next, { timeout: 5000 }); }

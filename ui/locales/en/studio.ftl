@@ -1364,6 +1364,7 @@ harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
 # The notes play as they are drawn, and a chord that is changed moves what is drawn.
 harmony-follow-notes = Move the notes
+harmony-follow-more = Follow: { $count } more
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->

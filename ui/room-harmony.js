@@ -1,8 +1,8 @@
 // CHORDS: the one editor for them. It is a room of its own (room:harmony) and the Chords tab at the foot of the song, the same thing in
 // both, and it is never higher than the room it is given: nothing in it is scrolled down to. From the top: one line for the part, its key
 // and what is done with all the chords; the chords along time; then modules side by side, as the devices of a track are: the chosen
-// chord, its kind, its bass, the chords that could stand after it, the pictures of the key (ui/room-harmony-maps.js), the notes from
-// chord to chord, and which sounds follow. A module that has no room is folded to its name, standing at its place, and a press opens it
+// chord with how the sounds follow it, its kind, its bass, the chords that could stand after it, the pictures of the key
+// (ui/room-harmony-maps.js), and the notes from chord to chord. A module that has no room is folded to its name, standing at its place, and a press opens it
 // where it stands. On a phone the names are tabs. Why a chord follows another is S88ChordWhy's to say, and the hands and keys on the
 // chords are S88ChordFlow's, as in the row over the song. Every change is a chord.*, prog.* or track.follow command. Fills S88Rooms.made.harmony.
 (function (W) {
@@ -34,7 +34,7 @@ const select = (label, k, items, at, set, cls = '') => h('select', { class: 'pl-
   items.map(([v, t]) => h('option', { value: v, selected: String(v) === String(at) }, t)));
 
 /** which modules were asked for last, and what the picture of the key shows: the same when the editor is opened again */
-const seen = { order: ['chord', 'next', 'kind', 'notes', 'key', 'circle', 'fits', 'bass', 'follow', 'lattice'], tab: 'chord', key: 'fits' };
+const seen = { order: ['chord', 'next', 'kind', 'notes', 'key', 'circle', 'fits', 'bass', 'lattice'], tab: 'chord', key: 'fits' };
 
 W.S88Rooms.made.harmony = async (el, g) => {
   await W.S88Rooms.need('room-harmony.css');
@@ -117,7 +117,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   // ================================================================= the chords along time
   const focusOn = (k, scroll) => requestAnimationFrame(() => requestAnimationFrame(() => { const e = el.querySelector(`[data-k="${k}"]`); if (e) { e.focus({ preventScroll: true }); if (scroll) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }));
   /** the two signs that turn a chord stand beside each other in a low row, and over each other in a high one */
-  const besides = () => R.flow < 60, grip = () => (coarse() ? besides() ? 114 : 69 : besides() ? 66 : 39);
+  const besides = () => R.flow < 60, grip = () => (coarse() ? besides() ? 162 : 117 : besides() ? 93 : 66); // (with the sign that takes it out)
   /** The width of a beat: the part as wide as there is room, or wider, until every name is whole and a finger can hold every chord */
   const beatWide = () => {
     // (under a finger an inversion is noted in two lines: a chord has room for the longer word from the start, so that turning it moves nothing)
@@ -148,7 +148,8 @@ W.S88Rooms.made.harmony = async (el, g) => {
     W.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, c.k, j, view); });
     edge.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); ev.stopPropagation(); F.nudge(c.k, j, d, 'len' + j); } });
     const turn = d => { const can = W.S88C.when('chord.invert', { p: c.p, i: j, d }), label = d > 0 ? msg('chords-turn-up') : msg('chords-turn-down'); return button((d > 0 ? 'up' : 'dn') + j, icon(d > 0 ? 'up' : 'down', 16), () => { F.turn(c.k, j, d); }, { class: '', disabled: !can, 'aria-label': label, title: label }); };
-    return h('div', { class: 'h-slot' + (on ? ' on' : '') + (st.turned.has(j) ? ' turned' : '') + (start >= c.room ? ' past' : ''), 'data-i': j, style: { left: start * wide + 'px', width: w + 'px' } }, main, on && h('span', { class: 'h-turns' + (besides() ? ' beside' : '') }, turn(1), turn(-1)), edge);
+    const gone = button('gone' + j, icon('close', 16), () => { F.remove(c.k, j); focusOn('ch' + Math.max(0, Math.min(j, F.of().list.length - 1))); }, { class: 'h-gone', 'aria-label': msg('fxface-remove', { name: name(x) }), title: msg('fxface-remove', { name: name(x) }) });
+    return h('div', { class: 'h-slot' + (on ? ' on' : '') + (st.turned.has(j) ? ' turned' : '') + (start >= c.room ? ' past' : ''), 'data-i': j, style: { left: start * wide + 'px', width: w + 'px' } }, main, on && h('span', { class: 'h-turns' + (besides() ? ' beside' : '') }, turn(1), turn(-1)), on && gone, edge);
   };
   /** every note of each chord, on the same beats, with a line to where it goes in the next. The notes of a chord can be moved one at a time */
   const voices = (wide, starts, HIGH) => {
@@ -223,11 +224,26 @@ W.S88Rooms.made.harmony = async (el, g) => {
       h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': 'low', 'aria-checked': String(!!ch.addBass), 'aria-label': msg('harmony-root-below'), onclick: () => set('chord.addBass', {}) }, h('i')), h('b', null, msg('harmony-root-below'))),
       ch.voicing && button('auto', msg('harmony-place-for-me'), () => set('chord.voicing', { notes: null }))];
   };
+  /** How each sound follows the chords, first of all: a line for each that plays here, the one in front first. Where there are more
+   *  than MOST the last line has the rest of them, and one line alone has them all */
+  const follows = most => {
+    const q = S(), sc = q.scenes.find(x => x.id === q.sections[c.k]?.scene) || q.scenes[0], ts = q.tracks.map((_, j) => j).filter(j => q.tracks[j].mode < 3), rank = j => (j === g.U.t ? 0 : sc?.pats[j] >= 0 ? 1 : 2);
+    const one = j => { const t = q.tracks[j], n = g.nice(t.name), label = msg('harmony-how-follows-the-chords', { name: n });
+      return h('label', { class: 'fld h-follows', style: { '--c': g.color(j) }, title: label }, h('b', null, h('span', null, msg('harmony-follow')), ' ', n), select(label, 'fo' + j, [4, 1, 2, 3, 0].map(v => [v, FOLLOW[v]]), Math.max(0, A.FOLLOWS.indexOf(A.followOf(t))), v => { if (+v === 1 && t.follow === 'OFF') act('follow.adopt', { t: j }); else act('track.follow', { t: j, value: +v }); })); };
+    const l = ts.sort((a, b) => rank(a) - rank(b) || a - b), some = l.length > most ? l.slice(0, most - 1) : l, rest = l.slice(some.length), off = A.unfollowing(q).filter(j => q.tracks[j].mode < 3);
+    const all = e => menu(e.currentTarget, [{ head: msg('harmony-how-each-sound-follows') }, h('div', { class: 'rg-pile h-who h-rest-follow' }, rest.map(one)), { label: msg('harmony-make-every-sound-follow'), off: !off.length, go: () => act('follow.adopt', {}) }], { label: msg('harmony-how-each-sound-follows') });
+    return [...some.map(one), rest.length > 0 && button('fo-rest', some.length ? msg('harmony-follow-more', { count: rest.length }) : [h('span', null, msg('harmony-follow')), ' ', g.nice(q.tracks[rest[0]].name), h('b', null, FOLLOW[Math.max(0, A.FOLLOWS.indexOf(A.followOf(q.tracks[rest[0]])))])], all, { 'aria-haspopup': 'menu', class: 'pl-b h-more-follow' + (some.length ? '' : ' alone'), title: msg('harmony-how-each-sound-follows') })].filter(Boolean);
+  };
   const chordMod = whole => {
-    const ch = now(), low = whole ? basses().filter(Boolean) : [], n = 2 + low.length, cols = size === 'phone' ? 1 : Math.max(1, Math.ceil((n + 1) / R.rows)), w = cols * (R.six + R.m) - R.m + 24, room = size === 'phone' ? R.high - n * R.cell : (R.rows - (n % R.rows || (n >= cols * R.rows ? R.rows : 0))) * R.cell - R.m;
-    return { id: 'chord', name: msg('harmony-this-chord'), title: name(ch), least: w, want: w, cls: 'h-hand',
+    const ch = now(), low = whole && ch ? basses().filter(Boolean) : [], own = ch ? 2 + low.length : 0;
+    // (a dock so narrow that a second column would leave no room for another module has one, and Follow is one line in it)
+    const tight = size === 'low' && R.wide < 3 * R.six + R.m + 48 + 6 * (R.m * 5 + 6);
+    const who = follows(tight && ch ? 1 : size === 'phone' ? clamp(Math.floor((R.high + R.m) / R.cell) - own - 1, 2, 4) : R.rows >= 10 ? 4 : clamp(R.rows - 2, 2, 3)), n = who.length + own;
+    if (!ch) { const w = linesWide(n); return { id: 'chord', name: msg('harmony-follow'), title: msg('harmony-how-each-sound-follows'), least: w, want: w, cls: 'h-who', body: () => pile(who) }; }
+    const cols = size === 'phone' ? 1 : Math.max(1, Math.ceil((n + (tight ? 0 : 1)) / R.rows)), w = cols * (R.six + R.m) - R.m + 24, room = size === 'phone' ? R.high - n * R.cell : (R.rows - (n % R.rows || (n >= cols * R.rows ? R.rows : 0))) * R.cell - R.m;
+    return { id: 'chord', name: msg('harmony-this-chord'), title: name(ch), least: w, want: w, cls: 'h-hand h-who',
       tools: P.tools({ id: 'chord', name: name(ch), earlier: () => F.move(c.k, i, i - 1), later: () => F.move(c.k, i, i + 1), first: !i, last: i === c.list.length - 1, copy: () => F.copy(c.k, i), remove: () => F.remove(c.k, i) }),
-      body: () => { const l = [long(), lowest(), ...low], say = about(ch, Math.max(1, Math.floor(room / 18))); say.style.gridRow = 'span ' + Math.max(1, Math.round((room + R.m) / R.cell)); return size === 'phone' ? h('div', { class: 'h-stack' }, pile(l), say) : pile([...l, say]); } };
+      body: () => { const l = [...who, long(), lowest(), ...low], say = about(ch, Math.max(1, Math.floor(room / 18))); say.style.gridRow = 'span ' + Math.max(1, Math.round((room + R.m) / R.cell)); return size === 'phone' ? h('div', { class: 'h-stack' }, pile(l), say) : pile(cols * R.rows > n ? [...l, say] : l); } };
   };
   const bassMod = () => { const l = basses(), w = linesWide(l.filter(Boolean).length); return { id: 'bass', name: msg('harmony-bass'), least: w, want: w, cls: 'h-low', body: () => pile(l) }; };
 
@@ -272,7 +288,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
       body: w => { const r = rows(w), high = (R.high + 6) / r - 6; return h('div', { class: 'h-cards', style: { '--rows': r } }, l.map((f, j) => card(f, j, Math.floor((high - (size === 'phone' ? 72 : 54)) / 18), Math.max(size === 'phone' ? 0 : WIDE, (w - 18) / (size === 'phone' ? 2 : Math.ceil(n / r)) - 6)))); } };
   };
 
-  // ================================================================= the key, the notes, and who follows
+  // ================================================================= the key and the notes
   const VIEWS = [['fits', msg('harmony-chords')], ['circle', msg('harmony-circle')], ['lattice', msg('harmony-lattice')]];
   const keyMod = next => ({ id: 'key', name: msg('harmony-key'), label: VIEWS.find(x => x[0] === seen.key)[1], least: 480, want: 540, most: 780, grows: 1, side: true, cls: 'h-fitting',
     tools: h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('harmony-view') }, VIEWS.map(([v, t]) => button('view-' + v, t, () => { seen.key = v; paint(); }, { class: '', 'aria-pressed': String(seen.key === v) }))),
@@ -281,9 +297,6 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const notesMod = () => ({ id: 'notes', name: msg('harmony-notes'), label: msg('harmony-notes-about'), least: 420, want: Math.max(420, c.list.length * 90), most: 1200, grows: 1, side: true, cls: 'h-moving',
     body: w => { const starts = F.starts(c.list), wide = Math.max((w - 24) / Math.max(1, c.total), ...c.list.map(x => (g.wideOf(name(x), 12) * 1.08 + 9) / (x.beats || 4)));
       return h('div', { class: 'h-over' }, h('div', { class: 'h-names', 'aria-hidden': 'true', style: { width: c.total * wide + 'px' } }, c.list.map((x, j) => h('b', { class: j === i ? 'on' : '', style: { left: starts[j] * wide + 'px' } }, name(x)))), voices(wide, starts, Math.max(60, R.high - 24))); } });
-  const followMod = () => { const q = S(), off = A.unfollowing(q), l = q.tracks.map((t, j) => t.mode === 3 || t.mode === 4 ? null : h('label', { class: 'fld', style: { '--c': g.color(j) }, title: msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }) }, h('b', null, g.nice(t.name)),
-      select(msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }), 'fo' + j, [4, 1, 2, 3, 0].map(v => [v, FOLLOW[v]]), Math.max(0, A.FOLLOWS.indexOf(A.followOf(t))), v => { if (+v === 1 && t.follow === 'OFF') act('follow.adopt', { t: j }); else act('track.follow', { t: j, value: +v }); }))).filter(Boolean), w = linesWide(l.length);
-    return { id: 'follow', name: msg('harmony-follow'), label: msg('harmony-how-each-sound-follows'), least: R.six + 24, want: w, side: true, cls: 'h-who', body: () => pile(l), tools: off.length > 0 && button('all', msg('harmony-make-every-sound-follow'), () => act('follow.adopt', {}), { class: 'pl-b pl-q' }) }; };
 
   // ================================================================= side by side
   const cardOf = (m, w) => h('section', { class: 'rcard h-mod ' + m.cls, 'data-mod': m.id, 'aria-label': m.label || m.title || m.name, style: { width: w + 'px' } },
@@ -294,7 +307,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
    *  chord stays, and the one asked for last is beside it even where it has less than it would like. What is left over goes to the open ones, until each has what it wants, and then to what can
    *  use more */
   const row = (all, high, W0 = R.wide) => {
-    const GAP = 6, SPINE = R.m * 5, open = new Map(), stays = all[0].id === 'chord' && W0 >= 2 * (R.six + 24) + (all.length - 1) * (SPINE + GAP), rank = m => stays && m.id === 'chord' ? -1 : seen.order.indexOf(m.id);
+    const GAP = 6, SPINE = R.m * 5, open = new Map(), stays = all[0].id === 'chord' && W0 >= all[0].least + R.six + 24 + (all.length - 1) * (SPINE + GAP), rank = m => stays && m.id === 'chord' ? -1 : seen.order.indexOf(m.id);
     const taken = () => all.reduce((n, m) => n + (open.has(m.id) ? open.get(m.id) : SPINE) + GAP, -GAP);
     for (const m of all.slice().sort((a, b) => rank(a) - rank(b))) { const room = W0 - taken() + SPINE, w = Math.min(m.least, room); if (w === m.least || !open.size || open.size === 1 && w >= R.six + 24) open.set(m.id, w); else if (open.size > 1) break; }
     const shown = all.filter(m => open.has(m.id)).sort((a, b) => rank(a) - rank(b));
@@ -306,18 +319,18 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const next = l.map(f => f.chord), has = !!now();
     if (size === 'tall') {
       // (the chosen chord with its bass is a column beside the two rows, and stays as it is)
-      inside(R.left); const chord = has && chordMod(true), w = chord ? chord.want : 0, side = R.wide - (w ? w + 6 : 0), at = chord && cardOf(chord, w);
+      inside(R.left); const chord = chordMod(true), w = chord.want, side = R.wide - w - 6, at = cardOf(chord, w);
       const a = clamp(Math.round((R.left - 6) * 0.43), 195, 330), b = R.left - a - 6;
       inside(a); const up = row([has && kindMod(), nextMod(l)].filter(Boolean), a, side);
-      inside(b); return [h('div', { class: 'h-mods', style: { height: R.left + 'px' } }, at, h('div', { class: 'h-two' }, up, row([mapMod('circle', next), mapMod('fits', next), mapMod('lattice', next), followMod()], b, side)))];
+      inside(b); return [h('div', { class: 'h-mods', style: { height: R.left + 'px' } }, at, h('div', { class: 'h-two' }, up, row([mapMod('circle', next), mapMod('fits', next), mapMod('lattice', next)], b, side)))];
     }
     inside(R.left);
     const whole = size === 'phone' || R.rows >= 6; // (high enough: the bass is with the chord)
-    const all = [has && chordMod(whole), has && kindMod(), has && !whole && bassMod(), nextMod(l), keyMod(next), has && notesMod(), followMod()].filter(Boolean);
+    const all = [chordMod(whole), has && kindMod(), has && !whole && bassMod(), nextMod(l), keyMod(next), has && notesMod()].filter(Boolean);
     if (size !== 'phone') return [row(all, R.left)];
     const on = all.find(m => m.id === seen.tab) || all[0], go = m => { seen.tab = m.id; paint(); };
     const tabs = h('div', { class: 'h-tabs', role: 'tablist', 'aria-label': msg('harmony-chords'), onkeydown: e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const m = all[(all.indexOf(on) + d + all.length) % all.length]; go(m); focusOn('open-' + m.id); } },
-      all.map(m => h('button', { type: 'button', role: 'tab', 'data-k': 'open-' + m.id, 'aria-selected': String(m === on), tabindex: m === on ? 0 : -1, 'aria-label': m.label || m.name, onclick: () => go(m) }, m.id === 'chord' ? msg('harmony-chord') : m.name)));
+      all.map(m => h('button', { type: 'button', role: 'tab', 'data-k': 'open-' + m.id, 'aria-selected': String(m === on), tabindex: m === on ? 0 : -1, 'aria-label': m.label || m.name, onclick: () => go(m) }, m.id === 'chord' && has ? msg('harmony-chord') : m.name)));
     return [tabs, h('div', { class: 'h-mods', style: { height: R.left + 'px' } }, cardOf(on, R.wide))];
   };
 

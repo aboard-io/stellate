@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit, home } from './site.mjs';
 const kind = process.env.BROWSER === 'webkit' ? webkit : chromium, dir = process.env.SHOTS, browser = await kind.launch(kind === chromium ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), errors = [];
-const MODULES = ['chord', 'kind', 'bass', 'next', 'key', 'notes', 'follow'];
+const MODULES = ['chord', 'kind', 'bass', 'next', 'key', 'notes'];
 for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, true]]) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch }), page = await context.newPage(), ed = page.locator('.r-harmony'), at = `${w}x${h}: `;
   page.on('pageerror', e => errors.push(at + e));
@@ -59,6 +59,11 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
   await key('long').focus(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); assert.equal((await chords())[1].beats, 5, at + 'longer');
   assert.ok(await ed.locator('.h-late').isVisible(), at + 'what runs past the end is said'); await whole('past the end'); await undo(); await page.waitForTimeout(150);
   await key('edge1').focus(); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(150); assert.equal((await chords())[1].beats, 3, at + 'shorter'); await undo(); await page.waitForTimeout(150);
+  // how the sounds follow is the first thing in the first module, with nothing to open
+  if (await key('open-chord').count()) await press(key('open-chord'));
+  assert.ok(await ed.locator('[data-mod=chord] .h-pile > :first-child').evaluate(e => e.matches('[data-k=fo-rest]') || !!e.querySelector('[data-k^=fo]')), at + 'Follow is first'); if (await key('fo-rest').count()) { await press(key('fo-rest')); assert.ok(await page.locator('.pl-pop [data-k^=fo]').count() > 0, at + 'and the rest of the sounds are a press away'); if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}-rest.png` }); await page.keyboard.press('Escape'); await page.waitForTimeout(150); } assert.equal(await ed.locator('.h-mod, .h-spine').first().evaluate(e => e.dataset.mod), 'chord');
+  // taken out, by the sign on the chord itself, and the rest stay on their bars
+  await press(key('gone1')); assert.deepEqual((await chords()).map(c => c.beats), [8, 4, 4], at + 'taken out where it stands'); await undo(); await page.waitForTimeout(150); assert.equal(JSON.stringify(await chords()), first); await press(key('ch1'));
   // taken out
   await press(key('chord.remove')); assert.equal((await chords()).length, 3, at + 'taken out'); await undo(); await page.waitForTimeout(150);
   // typed: in the bar, or on a phone from the three dots. What cannot be read is said, and nothing is written
