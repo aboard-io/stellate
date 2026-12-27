@@ -89,7 +89,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
             if (p.laid >= MOST_LAID) break;
             const float key = float(q[1].num(60)), at = float(q[2].num(50));
-            p.lies[p.laid++] = { q[0].integer(0), std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f };
+            const int what = q[0].integer(0);
+            int nth = 0;
+            for (int i = 0; i < p.laid; ++i) nth += p.lies[i].what == what;
+            p.lies[p.laid++] = { what, std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f, std::clamp(q[3].integer(nth), 0, 99) };
         }
         const Json& roll = t["roll"];
         if (roll["holes"].size()) { // [where, which key, how long, how hard], sorted

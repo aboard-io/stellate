@@ -5,8 +5,8 @@
 # @about An impulse to each period: something buzzes at the mouth of it.
 use "complex"
 
-track.select t=1
+track.select track=1
 spindrift(rack("SPINDRIFT REED"), {breath: 0.12, colour: 0.7, pulse: 0.7, strike: 0.1, ring: 0.12, top: 0.75, second: 0, ring2: 0.05, mix: 0.3, odd: 0.4, attack: 0.03, decay: 0.5, sustain: 0.9, release: 0.08, wide: 0.2})
 patch.value key="gain" value=-2.40
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(55, [[0, 3, [0]], [3, 3, [3]], [6, 2, [5]], [8, 7, [7]], [16, 3, [10]], [19, 3, [7]], [22, 2, [5]], [24, 7, [3]]])

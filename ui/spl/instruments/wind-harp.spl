@@ -11,4 +11,4 @@ knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.7)
 tune_by_harmonics(i)
 i.gain = 0.6
 keys_for(i, 36, 84)
-design.instrument inst=i
+design.instrument instrument=i

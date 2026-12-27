@@ -4,7 +4,7 @@
 
 An AUDIO track plays recordings in place of notes. Each recording is a take, and a clip plays a take, or a part of it, at a place in the song. These commands record, place, cut and edit them.
 
-The commands that start with `audio` act on the selected track, which has to be in AUDIO: `track.mode v=3` makes it one. They act on the chosen clip. `audio.clip` chooses one, and a new clip is chosen at once.
+The commands that start with `audio` act on the selected track, which has to be in AUDIO: `track.mode mode=3` makes it one. They act on the chosen clip. `audio.clip` chooses one, and a new clip is chosen at once.
 
 Clips are counted from 0. A place in the song is in steps of a sixteenth note, counted from 0, so 16 is the second bar in 4/4. A place inside a take is in frames, and there are 44100 frames in a second. Bars of the recorder are counted from 1.
 
@@ -45,7 +45,7 @@ Table: Commands on this page
 | [`audio.window`](#audio-window) | Sets how smooth the edit STRETCH is. |
 | [`clip.add`](#clip-add) | Puts a clip of a recording on the track. |
 | [`clip.crossfade`](#clip-crossfade) | Fades a clip into the one it meets or overlaps. |
-| [`clip.dup`](#clip-dup) | Puts the same clip again after this one. |
+| [`clip.duplicate`](#clip-duplicate) | Puts the same clip again after this one. |
 | [`clip.fit`](#clip-fit) | Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo. |
 | [`clip.mark`](#clip-mark) | Pins a moment of the recording to its place on the song. |
 | [`clip.markMove`](#clip-markmove) | Drags a marker to another place on the song. |
@@ -91,7 +91,7 @@ Table: Arguments of aud.kind
 | `value` | whole number | No | 0 to 2 |  | 0 a held note, 1 an arpeggio, 2 the pattern. Without it, the next one of the three. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 aud.kind value=2
 ```
 
@@ -115,7 +115,7 @@ Table: Arguments of aud.loop
 | `kind` | whole number | No | 0 to 2 |  | What plays: 0 a held note, 1 an arpeggio, 2 the pattern. Without it, the last choice. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 aud.loop on=true kind=1
 ```
 
@@ -134,7 +134,7 @@ Stops the loop of `aud.loop` and every note that you are listening to, as the Es
 Needs: a loop or a note that sounds.
 
 ```spl alone
-track.select t=2
+track.select track=2
 aud.loop on=true
 aud.stop
 ```
@@ -158,12 +158,12 @@ Table: Arguments of audio.angle
 | `value` | number | Yes | 0 to 500 |  | The length. It starts at 20, and 0 is a hard cut. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.sample group="FLUTE"
 audio.angle value=50
-audio.join k=0 j=1
+audio.join clip=0 next=1
 say song.tracks[7].clips[1].fadeIn
 ```
 
@@ -176,7 +176,7 @@ See also: [`audio.join`](cmd-audio.md#audio-join).
 ## audio.clip
 
 ```text
-audio.clip k=WHOLE
+audio.clip clip=WHOLE
 ```
 
 Chooses a clip. The other commands act on it.
@@ -185,16 +185,16 @@ Table: Arguments of audio.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The clip, counted from 0. |
+| `clip` | whole number | Yes |  |  | The clip, counted from 0. |
 
 Needs: an AUDIO track with a clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.sample group="FLUTE"
-audio.clip k=0
+audio.clip clip=0
 audio.value key="gain" value=-6
 say song.tracks[7].clips[0].gain
 ```
@@ -216,8 +216,8 @@ Makes a cube from the selection, or from the clip, for a TABLE operator to play.
 Needs: an AUDIO track with a clip, and fewer than 16 recorded cubes in the song. The sound needs a pitch. Changes: the song's list `cubes`.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.cube
 say song.cubes[0].dims
@@ -232,7 +232,7 @@ See also: [`cube.capture`](cmd-table.md#cube-capture), [Wave cubes](../cubes.md)
 ## audio.edit
 
 ```text
-audio.edit op=TEXT
+audio.edit what=TEXT
 ```
 
 Edits the selected part of the take, or the whole take when nothing is selected.
@@ -241,7 +241,7 @@ Table: Arguments of audio.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `op` | string | Yes |  |  | `"CUT"`, `"COPY"`, `"PASTE"`, `"SILENCE"`, `"REVERSE"`, `"NORMALISE"`, `"FADE IN"`, `"FADE OUT"`, `"GAIN"`, `"CROP"` or `"STRETCH"`. |
+| `what` | string | Yes |  |  | `"CUT"`, `"COPY"`, `"PASTE"`, `"SILENCE"`, `"REVERSE"`, `"NORMALISE"`, `"FADE IN"`, `"FADE OUT"`, `"GAIN"`, `"CROP"` or `"STRETCH"`. |
 
 Needs: an AUDIO track with a clip. `"CUT"` and `"CROP"` need a selection.
 
@@ -250,11 +250,11 @@ Needs: an AUDIO track with a clip. `"CUT"` and `"CROP"` need a selection.
 > **Note:** `"GAIN"` uses the value of `audio.gain`. `"STRETCH"` uses `audio.stretchBy` and `audio.window`.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.select from=0 to=22050
-audio.edit op="REVERSE"
+audio.edit what="REVERSE"
 ```
 
 ```result
@@ -274,10 +274,11 @@ Writes the chosen effect into the selected part of the take, or into the whole t
 Needs: an AUDIO track with a clip. For an insert, the insert has to hold an effect.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-audio.fx value=3
+insert.add track=7 type="ECHO"
+audio.fx value=0
 audio.effect
 ```
 
@@ -302,8 +303,8 @@ Table: Arguments of audio.fx
 | `value` | whole number | Yes | 0 to 3 |  | 0, 1 or 2 for INSERT 1, 2 or 3 of the track, as it is set, or 3 for the EQ of the track. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.fx value=3
 ```
 
@@ -326,11 +327,11 @@ Table: Arguments of audio.gain
 | `value` | number | Yes | -48 to 24 |  | The change. It starts at -6. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.gain value=-3
-audio.edit op="GAIN"
+audio.edit what="GAIN"
 ```
 
 ```result
@@ -376,7 +377,7 @@ See also: [`audio.record`](cmd-audio.md#audio-record), [`audio.recStop`](cmd-aud
 ## audio.join
 
 ```text
-audio.join [k=WHOLE] [j=WHOLE] [back=WHOLE]
+audio.join [clip=WHOLE] [next=WHOLE] [back=WHOLE]
 ```
 
 Moves the next clip against the chosen one, with a short crossfade between them.
@@ -385,18 +386,18 @@ Table: Arguments of audio.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The earlier clip, counted from 0. Without it, the chosen one. |
-| `j` | whole number | No |  |  | The later clip, counted from 0. Without it, the next one in the song. |
+| `clip` | whole number | No |  |  | The earlier clip, counted from 0. Without it, the chosen one. |
+| `next` | whole number | No |  |  | The later clip, counted from 0. Without it, the next one in the song. |
 | `back` | whole number | No |  |  | 1 moves the earlier clip toward the later one. Without it, the later clip moves. |
 
 Needs: two clips on the track.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.sample group="FLUTE"
-audio.join k=0 j=1
+audio.join clip=0 next=1
 say song.tracks[7].clips[1].fadeIn
 ```
 
@@ -424,8 +425,8 @@ Table: Arguments of audio.place
 Needs: an AUDIO track with fewer than 256 clips.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 let take = song.tracks[7].clips[0].media
 audio.place id=take at=32
@@ -453,8 +454,8 @@ Table: Arguments of audio.recCount
 | `value` | whole number | Yes | 0 to 4 |  | The number of bars. It starts at 1, and 0 is no count. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.recCount value=2
 ```
 
@@ -477,8 +478,8 @@ Table: Arguments of audio.recIn
 | `value` | whole number | Yes | 1 to 999 |  | The bar, counted from 1. It starts at 2. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.recIn value=5
 ```
 
@@ -503,8 +504,8 @@ Table: Arguments of audio.recOut
 > **Note:** A bar that is not after the start becomes the bar after it.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.recIn value=5
 audio.recOut value=9
 ```
@@ -546,8 +547,8 @@ Table: Arguments of audio.record
 Needs: an AUDIO track, an audio input, and the browser's permission to use it.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.recIn value=1
 audio.recOut value=5
 audio.record
@@ -574,8 +575,8 @@ Table: Arguments of audio.sample
 Needs: an AUDIO track with fewer than 256 clips.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 say len(song.tracks[7].clips)
 ```
@@ -604,8 +605,8 @@ Table: Arguments of audio.select
 Needs: an AUDIO track with a clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.select from=0 to=22050
 audio.trim
@@ -629,11 +630,11 @@ Selects the whole take of the chosen clip.
 Needs: an AUDIO track with a clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.selectAll
-audio.edit op="REVERSE"
+audio.edit what="REVERSE"
 ```
 
 ```result
@@ -653,12 +654,12 @@ Clears the selection. An edit then works on the whole take.
 Needs: a selection.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.selectAll
 audio.selectNone
-audio.edit op="REVERSE"
+audio.edit what="REVERSE"
 ```
 
 ```result
@@ -670,7 +671,7 @@ See also: [`audio.select`](cmd-audio.md#audio-select), [`audio.selectAll`](cmd-a
 ## audio.split
 
 ```text
-audio.split [k=WHOLE] [at=WHOLE]
+audio.split [clip=WHOLE] [at=WHOLE]
 ```
 
 Cuts a clip in two. Nothing moves, so it sounds the same until you change one of the parts.
@@ -679,16 +680,16 @@ Table: Arguments of audio.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `at` | whole number | No |  |  | The frame of the take where the cut goes. Without it, the start of the selection. |
 
 Needs: an AUDIO track with a clip that plays once.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-audio.split k=0 at=22050
+audio.split clip=0 at=22050
 say len(song.tracks[7].clips)
 ```
 
@@ -713,11 +714,11 @@ Table: Arguments of audio.stretchBy
 | `value` | number | Yes | 1.5 to 1000 |  | The factor. It starts at 8, and the result can last 5 minutes at most. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.stretchBy value=4
-audio.edit op="STRETCH"
+audio.edit what="STRETCH"
 ```
 
 ```result
@@ -737,8 +738,8 @@ Makes the clip play only the selected part. The take stays whole.
 Needs: a selection.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.select from=0 to=22050
 audio.trim
@@ -762,8 +763,8 @@ Makes the clip play its whole take again.
 Needs: a clip that plays a part of its take.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.select from=0 to=22050
 audio.trim
@@ -797,8 +798,8 @@ Needs: an AUDIO track with a clip.
 > **Note:** With `"lock"` at 1, the clip keeps its length in bars at every tempo. At 0 it plays at its own speed.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.value key="loops" value=4
 say song.tracks[7].clips[0].loops
@@ -825,11 +826,11 @@ Table: Arguments of audio.window
 | `value` | whole number | Yes | 0 to 2 |  | 0 SHORT keeps some of the movement. 1 MEDIUM. 2 LONG blurs the sound into one held cloud. |
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 audio.window value=2
-audio.edit op="STRETCH"
+audio.edit what="STRETCH"
 ```
 
 ```result
@@ -857,8 +858,8 @@ Needs: an AUDIO track with fewer than 256 clips. Changes: the clips of the track
 Errors: `clip.add REFUSED` when the track is not AUDIO, or holds 256 clips.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32}
 say len(song.tracks[7].clips)
@@ -868,12 +869,12 @@ say len(song.tracks[7].clips)
 2
 ```
 
-See also: [`audio.sample`](cmd-audio.md#audio-sample), [`clip.dup`](cmd-audio.md#clip-dup).
+See also: [`audio.sample`](cmd-audio.md#audio-sample), [`clip.duplicate`](cmd-audio.md#clip-duplicate).
 
 ## clip.crossfade
 
 ```text
-clip.crossfade [k=WHOLE] [ms=NUMBER]
+clip.crossfade [clip=WHOLE] [length=NUMBER]
 ```
 
 Fades a clip into the one it meets or overlaps. The fade covers the join.
@@ -882,20 +883,20 @@ Table: Arguments of clip.crossfade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `ms` | number | No | 1 to 5000 |  | How long the fade is, in milliseconds. The default is 20. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `length` | number | No | 1 to 5000 |  | How long the fade is, in milliseconds. The default is 20. |
 
 Needs: two clips that meet or overlap, with more sound past the join. Changes: the fades of the two clips.
 
 > **Note:** With nothing to join, the command says so and changes nothing.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-clip.dup
-clip.move k=1 at=1
-clip.crossfade k=0 ms=10
+clip.duplicate
+clip.move clip=1 at=1
+clip.crossfade clip=0 length=10
 ```
 
 ```result
@@ -908,28 +909,28 @@ and 2 more changes
 
 See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.trim`](cmd-audio.md#clip-trim).
 
-## clip.dup
+## clip.duplicate
 
 ```text
-clip.dup [k=WHOLE] [grid=NUMBER]
+clip.duplicate [clip=WHOLE] [grid=NUMBER]
 ```
 
 Puts the same clip again after this one. With a grid, the copy starts on the next line of the grid.
 
-Table: Arguments of clip.dup
+Table: Arguments of clip.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths: the copy starts on the next line of it after the clip ends. |
 
 Needs: a clip. Changes: the clips of the track.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-clip.dup grid=16
+clip.duplicate grid=16
 say len(song.tracks[7].clips)
 ```
 
@@ -942,7 +943,7 @@ See also: [`clip.split`](cmd-audio.md#clip-split), [`clip.remove`](cmd-audio.md#
 ## clip.fit
 
 ```text
-clip.fit [k=WHOLE] bpm=NUMBER [down=NUMBER] [hits=LIST]
+clip.fit [clip=WHOLE] bpm=NUMBER [down=NUMBER] [hits=LIST]
 ```
 
 Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo.
@@ -951,7 +952,7 @@ Table: Arguments of clip.fit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `bpm` | number | Yes | 1 to 1000 |  | The tempo of the recording, in beats per minute. |
 | `down` | number | No |  |  | The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. They are kept for `clip.straighten`. |
@@ -961,8 +962,8 @@ Needs: a clip whose recording is here. Changes: the clip.
 Errors: `clip.fit REFUSED` when the clip is a part of a comp, or its recording is not here.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.fit bpm=100 down=0
 say song.tracks[7].clips[0].bpm
@@ -977,7 +978,7 @@ See also: [`clip.straighten`](cmd-audio.md#clip-straighten), [`clip.set`](cmd-au
 ## clip.mark
 
 ```text
-clip.mark [k=WHOLE] [frame=NUMBER] [at=NUMBER]
+clip.mark [clip=WHOLE] [frame=NUMBER] [at=NUMBER]
 ```
 
 Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.
@@ -986,7 +987,7 @@ Table: Arguments of clip.mark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `frame` | number | No |  |  | The frame of the recording to pin. |
 | `at` | number | No |  |  | Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`. |
 
@@ -995,8 +996,8 @@ Needs: a clip that plays forwards, whose recording is here. Changes: the markers
 Errors: `clip.mark REFUSED` when the clip is reversed, or `at` is not inside the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.mark at=2
 say song.tracks[7].clips[0].marks
@@ -1011,7 +1012,7 @@ See also: [`clip.markMove`](cmd-audio.md#clip-markmove), [`clip.unmark`](cmd-aud
 ## clip.markMove
 
 ```text
-clip.markMove [k=WHOLE] i=WHOLE at=NUMBER [was=MAP]
+clip.markMove [clip=WHOLE] marker=WHOLE at=NUMBER [was=MAP]
 ```
 
 Drags a marker to another place on the song. The recording stretches to meet it.
@@ -1020,8 +1021,8 @@ Table: Arguments of clip.markMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `i` | whole number | Yes |  |  | The marker, counted from 0. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `marker` | whole number | Yes |  |  | The marker, counted from 0. |
 | `at` | number | Yes |  |  | Where it goes, in sixteenths from the start of the song. |
 | `was` | map | No |  |  | The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out. |
 
@@ -1030,11 +1031,11 @@ Needs: a clip with a marker. Changes: the markers of the clip, and how the recor
 Errors: `clip.markMove REFUSED` when the clip has no marker `i`.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.mark at=2
-clip.markMove i=0 at=3
+clip.markMove marker=0 at=3
 say song.tracks[7].clips[0].marks
 ```
 
@@ -1047,7 +1048,7 @@ See also: [`clip.mark`](cmd-audio.md#clip-mark), [`clip.unmark`](cmd-audio.md#cl
 ## clip.move
 
 ```text
-clip.move [k=WHOLE] at=NUMBER [was=MAP]
+clip.move [clip=WHOLE] at=NUMBER [was=MAP]
 ```
 
 Moves a clip to another place in the song.
@@ -1056,17 +1057,17 @@ Table: Arguments of clip.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. |
 | `at` | number | Yes |  |  | The step where the clip starts, counted from 0. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
 Needs: an AUDIO track with a clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-clip.move k=0 at=16
+clip.move clip=0 at=16
 say song.tracks[7].clips[0].at
 ```
 
@@ -1079,7 +1080,7 @@ See also: [`audio.value`](cmd-audio.md#audio-value), [`audio.place`](cmd-audio.m
 ## clip.mute
 
 ```text
-clip.mute [k=WHOLE]
+clip.mute [clip=WHOLE]
 ```
 
 Silences one clip. Used again, it brings the sound back.
@@ -1088,13 +1089,13 @@ Table: Arguments of clip.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: a clip. Changes: the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.mute
 say song.tracks[7].clips[0].mute
@@ -1109,7 +1110,7 @@ See also: [`clip.reverse`](cmd-audio.md#clip-reverse), [`clip.remove`](cmd-audio
 ## clip.remove
 
 ```text
-clip.remove [k=WHOLE]
+clip.remove [clip=WHOLE]
 ```
 
 Removes the chosen clip from the track. The take stays in the song for undo.
@@ -1118,15 +1119,15 @@ Table: Arguments of clip.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: an AUDIO track with a clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
-clip.remove k=0
+clip.remove clip=0
 say len(song.tracks[7].clips)
 ```
 
@@ -1139,7 +1140,7 @@ See also: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.place`](cmd-audio.md#
 ## clip.reverse
 
 ```text
-clip.reverse [k=WHOLE]
+clip.reverse [clip=WHOLE]
 ```
 
 Plays a clip backwards. The recording is not changed. Used again, it plays forwards.
@@ -1148,13 +1149,13 @@ Table: Arguments of clip.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: a clip. Changes: the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.reverse
 say song.tracks[7].clips[0].rev
@@ -1169,7 +1170,7 @@ See also: [`clip.mute`](cmd-audio.md#clip-mute).
 ## clip.set
 
 ```text
-clip.set [k=WHOLE] set=MAP
+clip.set [clip=WHOLE] set=MAP
 ```
 
 Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.
@@ -1178,7 +1179,7 @@ Table: Arguments of clip.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
 
 Needs: a clip that is not a part of a comp. Changes: the clip.
@@ -1186,8 +1187,8 @@ Needs: a clip that is not a part of a comp. Changes: the clip.
 Errors: `clip.set REFUSED` when a setting has no such name, or the clip is a part of a comp. A value out of range is brought into it.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.set set={gain: -6, pitch: 2}
 say song.tracks[7].clips[0].gain
@@ -1202,7 +1203,7 @@ See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.trim`](cmd-audio.md#clip-t
 ## clip.slip
 
 ```text
-clip.slip [k=WHOLE] by=NUMBER [was=MAP]
+clip.slip [clip=WHOLE] by=NUMBER [was=MAP]
 ```
 
 Moves the recording under a clip that stays where it is.
@@ -1211,15 +1212,15 @@ Table: Arguments of clip.slip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `by` | number | Yes |  |  | How far the recording moves, in frames. A negative number moves it the other way. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
 Needs: a clip whose recording is here. Changes: the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.slip by=1000
 say song.tracks[7].clips[0].len
@@ -1234,7 +1235,7 @@ See also: [`clip.trim`](cmd-audio.md#clip-trim), [`clip.move`](cmd-audio.md#clip
 ## clip.split
 
 ```text
-clip.split [k=WHOLE] at=NUMBER
+clip.split [clip=WHOLE] at=NUMBER
 ```
 
 Cuts a clip in two at a place on the song.
@@ -1243,7 +1244,7 @@ Table: Arguments of clip.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `at` | number | Yes |  |  | The place, in sixteenths from the start of the song. It is inside the clip. |
 
 Needs: a clip whose recording is here. Changes: the clips of the track.
@@ -1251,8 +1252,8 @@ Needs: a clip whose recording is here. Changes: the clips of the track.
 Errors: `clip.split` says to cut inside the clip when `at` is outside it.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.split at=2
 say len(song.tracks[7].clips)
@@ -1262,12 +1263,12 @@ say len(song.tracks[7].clips)
 2
 ```
 
-See also: [`clip.dup`](cmd-audio.md#clip-dup), [`clip.trim`](cmd-audio.md#clip-trim).
+See also: [`clip.duplicate`](cmd-audio.md#clip-duplicate), [`clip.trim`](cmd-audio.md#clip-trim).
 
 ## clip.straighten
 
 ```text
-clip.straighten [k=WHOLE] [grid=NUMBER] [amount=NUMBER] [hits=LIST]
+clip.straighten [clip=WHOLE] [grid=NUMBER] [amount=NUMBER] [hits=LIST]
 ```
 
 Moves the attacks of a recording to a grid. The recording is stretched to keep them there.
@@ -1276,7 +1277,7 @@ Table: Arguments of clip.straighten
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths. The default is 2. |
 | `amount` | number | No | 0 to 100 |  | How much of the way to the grid each attack goes, in percent. The default is 100. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. Without it, the ones the clip has. |
@@ -1286,8 +1287,8 @@ Needs: a clip that plays forwards, whose recording is here. Changes: the clip.
 Errors: `clip.straighten REFUSED` when the clip is reversed. It says there is nothing to straighten when it has no attacks.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.straighten grid=2 amount=100 hits=[100, 9000, 20000]
 say song.tracks[7].clips[0].hits
@@ -1302,7 +1303,7 @@ See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.mark`](cmd-audio.md#clip-m
 ## clip.trim
 
 ```text
-clip.trim [k=WHOLE] [start=NUMBER] [end=NUMBER] [was=MAP]
+clip.trim [clip=WHOLE] [start=NUMBER] [end=NUMBER] [was=MAP]
 ```
 
 Moves the start or the end of a clip to a place on the song. What it plays stays where it is.
@@ -1311,7 +1312,7 @@ Table: Arguments of clip.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `start` | number | No |  |  | Where the clip starts, in sixteenths from the start of the song. |
 | `end` | number | No |  |  | Where the clip ends, in sixteenths. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
@@ -1319,8 +1320,8 @@ Table: Arguments of clip.trim
 Needs: a clip whose recording is here. Changes: the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.trim start=2
 say song.tracks[7].clips[0].at
@@ -1335,7 +1336,7 @@ See also: [`clip.slip`](cmd-audio.md#clip-slip), [`clip.split`](cmd-audio.md#cli
 ## clip.unmark
 
 ```text
-clip.unmark [k=WHOLE] [i=WHOLE]
+clip.unmark [clip=WHOLE] [marker=WHOLE]
 ```
 
 Takes a marker away, or all of them.
@@ -1344,14 +1345,14 @@ Table: Arguments of clip.unmark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `i` | whole number | No |  |  | The marker, counted from 0. Without it, every marker goes. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `marker` | whole number | No |  |  | The marker, counted from 0. Without it, every marker goes. |
 
 Needs: a clip with a marker. Changes: the markers of the clip.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.mark at=2
 clip.unmark
@@ -1384,11 +1385,11 @@ Needs: a comp. Changes: what the track plays, without a step of undo.
 > **Note:** Nothing is kept. Run it with no history.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
+comp.make clip=1 length=2 name="RIFF"
 comp.audition id=song.tracks[7].comps[0].id lane=1
 say song.tracks[7].clips[1].from
 ```
@@ -1419,11 +1420,11 @@ Table: Arguments of comp.choose
 Needs: a comp. Changes: the parts of the comp, and the clips it plays.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
+comp.make clip=1 length=2 name="RIFF"
 comp.choose id=song.tracks[7].comps[0].id lane=1 from=0 to=1
 say len(song.tracks[7].comps[0].parts)
 ```
@@ -1452,11 +1453,11 @@ Table: Arguments of comp.flatten
 Needs: a comp, and a recording made from it. Changes: the clips and the comps of the track.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
+comp.make clip=1 length=2 name="RIFF"
 comp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media
 say len(song.tracks[7].comps)
 ```
@@ -1470,7 +1471,7 @@ See also: [`comp.remove`](cmd-audio.md#comp-remove), [`comp.make`](cmd-audio.md#
 ## comp.make
 
 ```text
-comp.make [k=WHOLE] [len=NUMBER] [name=TEXT]
+comp.make [clip=WHOLE] [length=NUMBER] [name=TEXT]
 ```
 
 Lays the passes of a recording made round a loop one under another, to choose the best of each.
@@ -1479,8 +1480,8 @@ Table: Arguments of comp.make
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `len` | number | No |  |  | How long the comp is, in sixteenths. Without it, the length of the loop. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `length` | number | No |  |  | How long the comp is, in sixteenths. Without it, the length of the loop. |
 | `name` | string | No |  |  | Its name. Without it, Comp and a number. |
 
 Needs: a clip with the passes of a loop. Changes: the clips and the comps of the track.
@@ -1488,11 +1489,11 @@ Needs: a clip with the passes of a loop. Changes: the clips and the comps of the
 Errors: `comp.make REFUSED` when the clip has no passes, or its recording is not here.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
+comp.make clip=1 length=2 name="RIFF"
 say len(song.tracks[7].comps[0].lanes)
 ```
 
@@ -1519,11 +1520,11 @@ Table: Arguments of comp.remove
 Needs: a comp. Changes: the clips and the comps of the track.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
+comp.make clip=1 length=2 name="RIFF"
 comp.remove id=song.tracks[7].comps[0].id
 say len(song.tracks[7].comps)
 ```
@@ -1537,7 +1538,7 @@ See also: [`comp.flatten`](cmd-audio.md#comp-flatten).
 ## comp.set
 
 ```text
-comp.set id=TEXT [name=TEXT] [fade=NUMBER] [lane=WHOLE] [laneName=TEXT] [laneCol=WHOLE]
+comp.set id=TEXT [name=TEXT] [fade=NUMBER] [lane=WHOLE] [laneName=TEXT] [laneColour=WHOLE]
 ```
 
 Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.
@@ -1551,17 +1552,17 @@ Table: Arguments of comp.set
 | `fade` | number | No | 0 to 500 |  | How long one take fades into the next, in milliseconds. |
 | `lane` | whole number | No |  |  | The lane to rename or colour, counted from 0. |
 | `laneName` | string | No |  |  | What to call the lane. |
-| `laneCol` | whole number | No | 0 to 7 |  | The colour of the lane. |
+| `laneColour` | whole number | No | 0 to 7 |  | The colour of the lane. |
 
 Needs: a comp. Changes: the comp, and the clips it plays.
 
 ```spl alone
-track.select t=7
-track.mode v=3
+track.select track=7
+track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
-comp.make k=1 len=2 name="RIFF"
-comp.set id=song.tracks[7].comps[0].id name="LEAD" fade=20 lane=1 laneName="BEST" laneCol=3
+comp.make clip=1 length=2 name="RIFF"
+comp.set id=song.tracks[7].comps[0].id name="LEAD" fade=20 lane=1 laneName="BEST" laneColour=3
 say song.tracks[7].comps[0].name
 ```
 
@@ -1574,7 +1575,7 @@ See also: [`comp.choose`](cmd-audio.md#comp-choose).
 ## free.clipAdd
 
 ```text
-free.clipAdd [t=WHOLE] clip=MAP
+free.clipAdd [track=WHOLE] clip=MAP
 ```
 
 Adds a clip to a free track. A clip holds notes or a recording, and starts at any time.
@@ -1583,13 +1584,13 @@ Table: Arguments of free.clipAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `clip` | map | Yes |  |  | The clip. `start` and `dur` are its place and length, in the time of the track. `notes` holds its notes, and `media` a recording. |
 
 Needs: a free track, from `track.addFree`.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
 say song.tracks[song.tracks.length - 1].freeClips[0].start
 ```
@@ -1603,7 +1604,7 @@ See also: [`track.addFree`](cmd-track.md#track-addfree), [`free.noteAdd`](cmd-au
 ## free.clipMove
 
 ```text
-free.clipMove [t=WHOLE] [k=WHOLE] [id=TEXT] start=NUMBER [was=MAP]
+free.clipMove [track=WHOLE] [clip=WHOLE] [id=TEXT] start=NUMBER [was=MAP]
 ```
 
 Moves a clip of a free track to another time.
@@ -1612,8 +1613,8 @@ Table: Arguments of free.clipMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `start` | number | Yes |  |  | The new start, in the time of the track. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
@@ -1621,9 +1622,9 @@ Table: Arguments of free.clipMove
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipMove k=0 start=3.5
+free.clipMove clip=0 start=3.5
 ```
 
 ```result
@@ -1636,7 +1637,7 @@ See also: [`free.clipResize`](cmd-audio.md#free-clipresize).
 ## free.clipRemove
 
 ```text
-free.clipRemove [t=WHOLE] [k=WHOLE] [id=TEXT]
+free.clipRemove [track=WHOLE] [clip=WHOLE] [id=TEXT]
 ```
 
 Removes a clip from a free track.
@@ -1645,16 +1646,16 @@ Table: Arguments of free.clipRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipRemove k=0
+free.clipRemove clip=0
 ```
 
 ```result
@@ -1666,7 +1667,7 @@ See also: [`free.clipAdd`](cmd-audio.md#free-clipadd).
 ## free.clipResize
 
 ```text
-free.clipResize [t=WHOLE] [k=WHOLE] [id=TEXT] [start=NUMBER] [dur=NUMBER] [offset=NUMBER] [was=MAP]
+free.clipResize [track=WHOLE] [clip=WHOLE] [id=TEXT] [start=NUMBER] [length=NUMBER] [offset=NUMBER] [was=MAP]
 ```
 
 Changes the length of a clip, or trims its start.
@@ -1675,20 +1676,20 @@ Table: Arguments of free.clipResize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `start` | number | No |  |  | The new start. |
-| `dur` | number | No |  |  | The new length. |
+| `length` | number | No |  |  | The new length. |
 | `offset` | number | No |  |  | How far into its sound or notes the clip begins. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipResize k=0 dur=2.5
+free.clipResize clip=0 length=2.5
 ```
 
 ```result
@@ -1701,7 +1702,7 @@ See also: [`free.clipMove`](cmd-audio.md#free-clipmove), [`free.clipSplit`](cmd-
 ## free.clipSet
 
 ```text
-free.clipSet [t=WHOLE] [k=WHOLE] [id=TEXT] set=MAP
+free.clipSet [track=WHOLE] [clip=WHOLE] [id=TEXT] set=MAP
 ```
 
 Changes the settings of a clip, such as its level and its fades.
@@ -1710,17 +1711,17 @@ Table: Arguments of free.clipSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `set` | map | Yes |  |  | The settings to change: `gainDb`, `fadeIn`, `fadeOut`, `fadeCurve`, `rate`, `pitchSemi`, `loop`, `mute`, `name`, `color` and `media`. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipSet k=0 set={gainDb: -6, fadeIn: 0.5}
+free.clipSet clip=0 set={gainDb: -6, fadeIn: 0.5}
 ```
 
 ```result
@@ -1734,7 +1735,7 @@ See also: [`free.clipWarp`](cmd-audio.md#free-clipwarp).
 ## free.clipSplit
 
 ```text
-free.clipSplit [t=WHOLE] [k=WHOLE] [id=TEXT] at=NUMBER
+free.clipSplit [track=WHOLE] [clip=WHOLE] [id=TEXT] at=NUMBER
 ```
 
 Cuts a clip in two at a time. A note under the cut is divided between the two.
@@ -1743,17 +1744,17 @@ Table: Arguments of free.clipSplit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `at` | number | Yes |  |  | The time of the cut. It is inside the clip. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipSplit k=0 at=3
+free.clipSplit clip=0 at=3
 ```
 
 ```result
@@ -1765,7 +1766,7 @@ See also: [`free.clipResize`](cmd-audio.md#free-clipresize).
 ## free.clipWarp
 
 ```text
-free.clipWarp [t=WHOLE] [k=WHOLE] [id=TEXT] warpPts=LIST
+free.clipWarp [track=WHOLE] [clip=WHOLE] [id=TEXT] warpPoints=LIST
 ```
 
 Stretches parts of a clip in time. Each pin ties a place in the sound to a place in the clip.
@@ -1774,17 +1775,17 @@ Table: Arguments of free.clipWarp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
-| `warpPts` | list | Yes |  |  | The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off. |
+| `warpPoints` | list | Yes |  |  | The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.clipWarp k=0 warpPts=[[0, 0], [2, 1], [4, 4]]
+free.clipWarp clip=0 warpPoints=[[0, 0], [2, 1], [4, 4]]
 ```
 
 ```result
@@ -1797,7 +1798,7 @@ See also: [`free.clipSet`](cmd-audio.md#free-clipset).
 ## free.noteAdd
 
 ```text
-free.noteAdd [t=WHOLE] [k=WHOLE] [id=TEXT] note=MAP
+free.noteAdd [track=WHOLE] [clip=WHOLE] [id=TEXT] note=MAP
 ```
 
 Adds a note to a clip of a free track, at any time in the clip.
@@ -1806,17 +1807,17 @@ Table: Arguments of free.noteAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `note` | map | Yes |  |  | The note. `t` is its time from the start of the clip, `dur` its length, `pitch` its MIDI note and `vel` its velocity. `chan` and `bend` are its channel and pitch bend. |
 
 Needs: a free track with a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+free.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
 ```
 
 ```result
@@ -1829,7 +1830,7 @@ See also: [`free.noteEdit`](cmd-audio.md#free-noteedit), [`free.noteRemove`](cmd
 ## free.noteEdit
 
 ```text
-free.noteEdit [t=WHOLE] [k=WHOLE] [id=TEXT] i=WHOLE note=MAP
+free.noteEdit [track=WHOLE] [clip=WHOLE] [id=TEXT] note=WHOLE settings=MAP
 ```
 
 Changes a note of a clip. What is left out stays as it is.
@@ -1838,19 +1839,19 @@ Table: Arguments of free.noteEdit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
-| `i` | whole number | Yes |  |  | The note, counted from 0. |
-| `note` | map | Yes |  |  | What to change, as in `free.noteAdd`. |
+| `note` | whole number | Yes |  |  | What to change, as in `free.noteAdd`. |
+| `settings` | map | Yes |  |  | What to change, as in `free.noteAdd`. |
 
 Needs: a free track with a note in a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
-free.noteEdit k=0 i=0 note={pitch: 67}
+free.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+free.noteEdit clip=0 note=0 settings={pitch: 67}
 ```
 
 ```result
@@ -1863,7 +1864,7 @@ See also: [`free.noteAdd`](cmd-audio.md#free-noteadd).
 ## free.noteRemove
 
 ```text
-free.noteRemove [t=WHOLE] [k=WHOLE] [id=TEXT] i=WHOLE
+free.noteRemove [track=WHOLE] [clip=WHOLE] [id=TEXT] note=WHOLE
 ```
 
 Removes a note from a clip of a free track.
@@ -1872,18 +1873,18 @@ Table: Arguments of free.noteRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
-| `i` | whole number | Yes |  |  | The note, counted from 0. |
+| `note` | whole number | Yes |  |  | The note, counted from 0. |
 
 Needs: a free track with a note in a clip.
 
 ```spl alone
-track.addFree freeKind="MIDI" timeBase="BEATS"
+track.addFree kind="MIDI" timeBase="BEATS"
 free.clipAdd clip={start: 2, dur: 4, name: "ONE"}
-free.noteAdd k=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
-free.noteRemove k=0 i=0
+free.noteAdd clip=0 note={t: 0.3, dur: 1, pitch: 60, vel: 100}
+free.noteRemove clip=0 note=0
 ```
 
 ```result

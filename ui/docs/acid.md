@@ -26,9 +26,9 @@ song.bpm value=126
 song.key value=9
 song.scale value="MINOR"
 
-track.select t=1
-track.mode v=1
-preset.load for="patch" name="Acid bass" t=1
+track.select track=1
+track.mode mode=1
+preset.load for="patch" name="Acid bass" track=1
 let line = [0, 0, 12, 0, 3, 0, 10, 12, 0, 0, 7, 0, 5, 3, 0, 10]
 let notes = []
 for up in line as s
@@ -104,14 +104,14 @@ A lane is a row of values under a pattern, with one for each step. This cell mak
 
 ```spl
 let four = []
-for bar in range(4)
+for bar in 0..4
   four = four + shift_notes(acid(line, "xx.xxxxx.xxxx.xx", "^..._^._...^_..^"), bar * 16)
 end
 pattern.clear
-pattern.len value=64
+pattern.length value=64
 note.add notes=four
 let turn = []
-for s in range(64)
+for s in 0..64
   push(turn, 50 + round(42 * sin(s / 64 * 6.2832 - 1.57)))
 end
 lane("CUTOFF", turn)
@@ -134,14 +134,14 @@ beat("ROOM", {
 }, 104, 66, 120, 0)
 
 setup(2, 1, "ANSWER", 34, [30, 0, 14])
-preset.load for="patch" name="Acid bass" t=2
+preset.load for="patch" name="Acid bass" track=2
 preset.load for="fx" slot=0 name="Dotted-eighth echo"
-track.pan t=2 value=26
-note.add notes=[{s: 0, n: 45, l: 1, v: 100}]
+track.pan track=2 value=26
+note.add notes=[[0, "A2"]]
 mangle.add type="ACID"
-mangle.param i=0 k="seed" value=88
-mangle.param i=0 k="density" value=55
-mangle.param i=0 k="lock" value=1
+mangle.param slot=0 setting="seed" value=88
+mangle.param slot=0 setting="density" value=55
+mangle.param slot=0 setting="lock" value=1
 ```
 
 Listen for the second line, at the right and with an echo. Change `value=88` after `"seed"` to another number, and press the button under the cell to get another line.

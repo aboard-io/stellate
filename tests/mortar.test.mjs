@@ -30,4 +30,5 @@ const hard = sheet.presets.map(p => X.real(sheet.params[1], p.values[1] ?? start
 // (a plain number in a preset is a place on the slider, not a note: the notes are named)
 const NOTE = sheet.params.findIndex(p => p.name === 'Note' || p.label === 'Note'); const falls = Object.fromEntries(sheet.presets.filter(p => p.values[NOTE] != null).map(p => [p.name, X.real(sheet.params[NOTE], p.values[NOTE])]));
 assert.deepEqual([falls['Trap low end'], falls['Rumble under techno'], falls['Boom bap'], falls['Tight machine']].map(Math.round), [29, 31, 33, 36], 'F1, G1, A1 and C2');
+{ const n = sheet.params[7], at = on => () => on, g1 = X.knobAt(n, 31); assert.deepEqual([F.says(n, g1, 'G1', at(100), 2), F.says(n, g1, 'G1', at(100), 7), F.says(n, g1, 'G1', at(0), 2), F.says(sheet.params[1], 50, '20 dB', at(100), 2)], ['G1 \u2192 D1', 'G1', 'G1', '20 dB']); }
 ok('sixteen presets, no two alike, most of them driven gently');

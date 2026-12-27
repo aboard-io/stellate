@@ -38,7 +38,7 @@ Returns: a list of maps with `id`, `title`, `q` and `hint`.
 ```spl alone
 use "step-compose"
 for s in guide_steps()
-  say s.id + ": " + s.title
+  say f"{s.id}: {s.title}"
 end
 ```
 
@@ -190,7 +190,7 @@ Returns: a track, counted from 0, or -1 when no track fits.
 
 ```spl alone
 use "step-compose"
-for role in range(4)
+for role in 0..4
   let t = role_track_index(song.tracks, none, role)
   say song.tracks[t].name
 end
@@ -326,7 +326,7 @@ Returns: a list of maps. `kind` says how a choice is made, `label` or `badge` na
 ```spl alone
 use "step-compose"
 for x in step_variation_plan("bass", "HOUSE", ["DUB"], 88, 0, false, "", "")
-  say x.kind + ": " + x.label
+  say f"{x.kind}: {x.label}"
 end
 ```
 

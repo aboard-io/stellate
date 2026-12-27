@@ -8,12 +8,12 @@ use "songs"
 def player(t, mode, name, sound, level, pan, sends)
   setup(t, mode, name, level, sends)
   if mode != 3
-    preset.load for="patch" name=sound t=t
-    track.follow t=t value=0
+    preset.load for="patch" name=sound track=t
+    track.follow track=t value=0
   else
-    preset.load for="kit" name=sound t=t
+    preset.load for="kit" name=sound track=t
   end
-  track.pan t=t value=pan
+  track.pan track=t value=pan
 end
 
 # notes as lists: [step, key, length, velocity]
@@ -41,11 +41,11 @@ proof.set control="bars" value=16
 proof.set control="bold" value=48
 proof.set control="seed" value=1729
 proof.axiom value=[[0, 0, 3], [3, 2, 1], [4, 4, 2], [7, 3, 1], [8, 5, 3], [12, 4, 2], [14, 1, 2]]
-proof.keep t=0
+proof.keep track=0
 proof.strike line=5
 proof.strike line=11
 proof.because line=3 why="converse"
-proof.keep t=0
+proof.keep track=0
 
 # ---- the same notes on a needle
 player(1, 0, "KNITTING", "Ringing nylon guitar", 86, 14, [0, 0, 16])
@@ -55,10 +55,10 @@ purl.set control="low" value=55
 purl.set control="bars" value=8
 purl.set control="gauge" value=2
 purl.set control="loud" value=88
-purl.keep t=1
+purl.keep track=1
 purl.drop stitch=3 row=9
 purl.drop stitch=6 row=11
-purl.keep t=1 from=9
+purl.keep track=1 from=9
 
 # ---- by hand: the ground they stand on
 player(2, 1, "BASS", "Upright bass, sampled", 88, 0, [0, 0, 4])
@@ -75,10 +75,10 @@ drums(3, "BRUSHES", "Brush kit, sampled", 74, [0, 0, 12])
 beat("ROUND", {K: "x.......x.x.....", S: "....x..o....x..o", H: "x.x.x.x.x.x.x.x."}, 78, 62, 100, 0)
 
 #                           PROOF KNITTING BASS BRUSHES
-part(0, "GIVEN", 8,          [-1, 1, -1, -1])
-part(1, "PROOF", 16,         [1, -1, 0, -1])
-part(2, "AND KNITTING", 16,  [1, 1, 0, 0])
-part(3, "OTHERWISE", 16,     [2, 2, 0, 0])
-part(4, "SHOWN", 8,          [-1, 2, 0, -1])
-section.select k=0
-say "WHICH WAS TO BE SHOWN: " + len(song.sections) + " SECTIONS"
+part(0, "GIVEN", 8, [-1, 1, -1, -1])
+part(1, "PROOF", 16, [1, -1, 0, -1])
+part(2, "AND KNITTING", 16, [1, 1, 0, 0])
+part(3, "OTHERWISE", 16, [2, 2, 0, 0])
+part(4, "SHOWN", 8, [-1, 2, 0, -1])
+section.select section=0
+say f"WHICH WAS TO BE SHOWN: {len(song.sections)} SECTIONS"

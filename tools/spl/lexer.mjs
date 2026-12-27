@@ -16,12 +16,11 @@ export const BUILTIN_FUNCS = new Set([
   'min', 'max', 'floor', 'round', 'abs', 'ceil', 'float32', 'sqrt', 'sin', 'cos',
   'tan', 'atan2', 'exp', 'log', 'pow', 'sign', 'clamp', 'log2',
   'knobvalue', 'len', 'str', 'num', 'upper', 'lower', 'trim', 'type', 'slice',
-  'join', 'split', 'keys', 'has', 'index', 'push', 'pop', 'range', 'list',
+  'join', 'split', 'keys', 'has', 'index', 'push', 'pop', 'list',
   'sort', 'reverse', 'sum', 'seed', 'rand', 'randint', 'pick', 'copy', 'fill',
-  'format', 'call',
 ]);
 
-const THREE_CHAR_OPS = new Set(['...', '..=']);
+const THREE_CHAR_OPS = new Set(['...']);
 const TWO_CHAR_OPS = new Set(['==', '!=', '<=', '>=', '..', '=>', '->', '??', '?.']);
 const ONE_CHAR_OPS = new Set(['-', '+', '*', '/', '%', '<', '>', '(', ')', '=', ',', '[', ']', '{', '}', ':', '|', '?']);
 

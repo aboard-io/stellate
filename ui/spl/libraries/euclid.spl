@@ -5,7 +5,7 @@
 # a list of STEPS true or false, N of them true, turned ROT steps to the left
 def euclid(steps, n, rot)
   let out = []
-  for i in range(steps)
+  for i in 0..steps
     let j = (i + rot) % steps
     push(out, floor(j * n / steps) != floor((j - 1) * n / steps))
   end
@@ -28,9 +28,9 @@ def picture(steps, n, rot)
   let s = ""
   for h in euclid(steps, n, rot)
     if h
-      s = s + "X"
+      s = f"{s}X"
     else
-      s = s + "."
+      s = f"{s}."
     end
   end
   return s

@@ -9,7 +9,7 @@ end
 
 # a step begins: what it is. The lines after it, up to the next step, are the step
 def step(title)
-  say "-- " + title
+  say f"-- {title}"
 end
 
 # how a step is heard at THE CONSOLE: "loop" (the scene looping, the usual), "song" (the song from its start), "once"

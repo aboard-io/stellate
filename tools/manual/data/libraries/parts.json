@@ -1,6 +1,6 @@
 {
  "about": "The parts library builds an acoustic instrument from plain words. Name what plays it, what rings and what sends the sound out, and `build` joins them.",
- "intro": "Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument inst=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.\n\nSome parts move something solid and some move air. A bow plays a string, a bar, a membrane or a plate. A reed or a slap plays a pipe. When two parts do not fit, the script stops with a sentence that says what to use.\n\nThe settings use physical units: metres, kilograms, seconds and newtons. The functions of [instrument](lib-instrument.md) work on the same map.",
+ "intro": "Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument instrument=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.\n\nSome parts move something solid and some move air. A bow plays a string, a bar, a membrane or a plate. A reed or a slap plays a pipe. When two parts do not fit, the script stops with a sentence that says what to use.\n\nThe settings use physical units: metres, kilograms, seconds and newtons. The functions of [instrument](lib-instrument.md) work on the same map.",
  "guide": [
   "models",
   "sound"
@@ -35,7 +35,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `stiffness` is in newtons a metre, 900. `hold` is the force at which it slips off, in newtons, 0.6. `speed` is in metres a second, 0.5"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"HARP\", [pluck({hold: 0.4}), string({}), body({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"HARP\", [pluck({hold: 0.4}), string({}), body({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:hammer",
     "parts:string"
@@ -47,7 +47,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `speed` is how fast it flies, in metres a second, 5"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"PIANO\", [hammer({}), [string({detune: -1}), string({detune: 1})], board({}), body({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"PIANO\", [hammer({}), [string({detune: -1}), string({detune: 1})], board({}), body({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:strike",
     "parts:board"
@@ -59,7 +59,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `mass` is in kilograms, 0.02. `hard` is the stiffness of the head, 2e7: 1e7 is yarn, 1e9 rubber and 1e11 wood. `speed` is in metres a second, 3"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"MARIMBA\", [strike({hard: 1e8}), bar({decay: 1.5}), air({}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"MARIMBA\", [strike({hard: 1e8}), bar({decay: 1.5}), air({}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:hammer",
     "parts:bar",
@@ -72,7 +72,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `force` is in newtons, 1.5. `speed` is in metres a second, 0.2. `grain` is the roughness of the hair, 0. `slip` is how gently the grip lets go, 0.1, and less is sharper"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"BOWED BAR\", [bow({force: 2}), bar({}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"BOWED BAR\", [bow({force: 2}), bar({}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:string",
     "parts:plate",
@@ -85,7 +85,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `travel` is how long the jet takes to the edge, in cycles of the note, 0.5. `offset` is where it meets the edge, 0.1. `gain` is 15, `pressure` 400 pascals, `spread` 1 and `tilt` 0.15"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"FLUTE\", [breath({}), flue({}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"FLUTE\", [breath({}), flue({}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:flue",
     "parts:reed"
@@ -98,7 +98,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `opening` is the gap in metres, 0.0004. `stiffness` is the pressure that shuts it, in pascals, 4000. `width` is in metres, 0.012"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"CLARINET\", [reed({stiffness: 5000}), tube({}), bell({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"CLARINET\", [reed({stiffness: 5000}), tube({}), bell({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:tube",
     "parts:lips"
@@ -110,7 +110,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `tuning` is the note of the lips against the note of the key, 0.7. `opening` is in metres, 0.0001"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"HORN\", [lips({}), flue({radius: 0.01}), bell({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"HORN\", [lips({}), flue({radius: 0.01}), bell({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:reed",
     "parts:bell"
@@ -122,7 +122,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `speed` is in metres a second, 3.5. `touch` is how long it stays, in milliseconds at C3, 4. `mass` is in kilograms, 0.12. `hiss` is the air pushed out from under it, 0.04"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"SLAP TUBE\", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"SLAP TUBE\", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])\ndesign.instrument instrument=i",
    "see": [
     "parts:pipe",
     "parts:strike"
@@ -134,7 +134,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `force` is in newtons, 0.2. `spread` is how many harmonics it stirs, 0.5. `gust` is how it rises and falls, 0.3. `hiss` is 0.2, and `drag`, how it holds the string back, 0.12"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"WIND HARP\", [wind({gust: 0.6}), string({loss: 0.9995}), body({}), room({mix: 0.4})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"WIND HARP\", [wind({gust: 0.6}), string({loss: 0.9995}), body({}), room({mix: 0.4})])\ndesign.instrument instrument=i",
    "see": [
     "parts:string",
     "parts:bow"
@@ -146,7 +146,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `place` is where it is played, as a part of its length, 0.14. `loss` is what each round trip keeps, 0.998. `bright` is how much of the top it keeps, in hertz, 7000. `detune` is in cents, 0"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"LONG STRING\", [pluck({}), string({place: 0.3, loss: 0.9993}), body({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"LONG STRING\", [pluck({}), string({place: 0.3, loss: 0.9993}), body({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:board",
     "parts:fix",
@@ -160,7 +160,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres at C3, 0.02. `walls` is how rough they are, 1.2: 1 is glass and 8 cardboard. `scale` is how much a shorter pipe narrows, 0.35"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"CARDBOARD\", [slap({}), pipe({walls: 8}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"CARDBOARD\", [slap({}), pipe({walls: 8}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:slap",
     "parts:flue",
@@ -173,7 +173,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres, 0.0075. `loss` is what the end keeps, 0.985. `bright` is how much of the top it keeps, in hertz, 4000"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"DARK FLUTE\", [breath({}), flue({bright: 2500}), room({mix: 0.3})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"DARK FLUTE\", [breath({}), flue({bright: 2500}), room({mix: 0.3})])\ndesign.instrument instrument=i",
    "see": [
     "parts:breath",
     "parts:pipe"
@@ -185,7 +185,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres, 0.0075. `flare` is the width of the far end against the near one, 1. `loss` is what the end keeps, 0.97"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"SAX\", [reed({}), tube({flare: 1.4}), bell({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"SAX\", [reed({}), tube({flare: 1.4}), bell({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:reed",
     "parts:bell",
@@ -198,7 +198,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `decay` is in seconds, 2.5. `place` is where it is played, as a part of its length, 0.4. `mass` is in kilograms, 0.02"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"VIBES\", [strike({}), bar({decay: 6}), air({}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"VIBES\", [strike({}), bar({decay: 6}), air({}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:strike",
     "parts:plate"
@@ -210,7 +210,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `gives` is how fast it loses its sound, 6. `place` is where it is played, 0.6. `kettle` is the air under it in cubic metres, 0.14. `weight` is in kilograms a square metre, 0.26. `pitched` and `principal` are 1"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"KETTLE\", [strike({mass: 0.03, hard: 1e7}), membrane({}), room({mix: 0.3})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"KETTLE\", [strike({mass: 0.03, hard: 1e7}), membrane({}), room({mix: 0.3})])\ndesign.instrument instrument=i",
    "see": [
     "parts:strike",
     "parts:tune_by_fundamental"
@@ -222,7 +222,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `decay` is in seconds, 6. `place` is where along the edge it is played, 0.868. `hold` is how hard the fingers damp it, 20. `shape` is width against length, 0.8. `mass` is 0.02 kg, `slope` 2 and `modes` 72"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({}), plate({}), air({}), room({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({}), plate({}), air({}), room({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:bow",
     "parts:bar"
@@ -235,7 +235,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `gives` is how far the board gives way, 0.0004"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"DULCIMER\", [strike({hard: 1e9}), [string({detune: -2}), string({detune: 2})], board({}), body({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"DULCIMER\", [strike({hard: 1e9}), [string({detune: -2}), string({detune: 2})], board({}), body({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:string",
     "parts:hammer",
@@ -248,7 +248,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `weight` is against the weight of the string, 0.3. `ratio` is its own ring against the note, 1. `loss` is 0.02"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"SCREW PIANO\", [hammer({}), string({}), body({})])\nfix(i, bolt({weight: 0.2}), \"string\", 0.35)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"SCREW PIANO\", [hammer({}), string({}), body({})])\nfix(i, bolt({weight: 0.2}), \"string\", 0.35)\ndesign.instrument instrument=i",
    "see": [
     "parts:fix",
     "parts:rubber",
@@ -261,7 +261,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `weight` is against the weight of the string, 0.1. `ratio` is 1. `loss` is 1.5, and more is duller"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"MUTED\", [hammer({}), string({}), body({})])\nfix(i, rubber({}), \"string\", 0.5)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"MUTED\", [hammer({}), string({}), body({})])\nfix(i, rubber({}), \"string\", 0.5)\ndesign.instrument instrument=i",
    "see": [
     "parts:fix",
     "parts:bolt"
@@ -273,7 +273,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `weight` is against the weight of the string, 0.08. `play` is the gap in metres, 0.0003. `hard` is how hard it is, 3e6"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"BUZZING\", [pluck({}), string({}), body({})])\nfix(i, rattle({play: 0.0001}), \"string\", 0.5)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"BUZZING\", [pluck({}), string({}), body({})])\nfix(i, rattle({play: 0.0001}), \"string\", 0.5)\ndesign.instrument instrument=i",
    "see": [
     "parts:fix",
     "parts:bolt"
@@ -285,7 +285,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `pitch` is the pitch of the box, 1: 2 is a box half the size. `direct` is how much is heard without the box, 0.3"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"SMALL GUITAR\", [pluck({}), string({}), body({pitch: 1.6})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"SMALL GUITAR\", [pluck({}), string({}), body({pitch: 1.6})])\ndesign.instrument instrument=i",
    "see": [
     "parts:room",
     "parts:bell"
@@ -297,7 +297,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `cutoff` is in hertz, 1200. The sound above it gets out"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"OBOE\", [reed({width: 0.009}), tube({}), bell({cutoff: 1800})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"OBOE\", [reed({width: 0.009}), tube({}), bell({cutoff: 1800})])\ndesign.instrument instrument=i",
    "see": [
     "parts:tube",
     "parts:lips"
@@ -309,7 +309,7 @@
     "s": "(map) Always `{}`, as it takes no settings"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"GLOCK\", [strike({hard: 1e11, mass: 0.01}), bar({}), air({})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"GLOCK\", [strike({hard: 1e11, mass: 0.01}), bar({}), air({})])\ndesign.instrument instrument=i",
    "see": [
     "parts:bar",
     "parts:room"
@@ -321,7 +321,7 @@
     "s": "(map) The settings to change, or `{}` for the defaults. `mix` is how much of the room is heard, 0 to 1, 0.15. `decay` is in seconds, 1. `size` is 1. `tone` is how bright it is, in hertz, 5000"
    },
    "returns": "(map) The part, for the list of `build`",
-   "example": "use \"parts\"\nlet i = build(\"CHAPEL\", [bow({}), string({}), body({}), room({mix: 0.4, decay: 3})])\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"CHAPEL\", [bow({}), string({}), body({}), room({mix: 0.4, decay: 3})])\ndesign.instrument instrument=i",
    "see": [
     "parts:body",
     "parts:build"
@@ -400,7 +400,7 @@
     "line": "(list) Two or more parts: what plays, what rings, a board if strings share one, and what sends the sound out. A list inside it holds parts side by side"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"parts\"\nlet i = build(\"SLAP TUBE\", [slap({speed: 3}), pipe({}), room({decay: 0.9})])\nknob(i, \"SLAP\", \"How fast the paddle lands\", \"slap.speed\", 1, 6)\nkeys_for(i, 36, 72)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"SLAP TUBE\", [slap({speed: 3}), pipe({}), room({decay: 0.9})])\nknob(i, \"SLAP\", \"How fast the paddle lands\", \"slap.speed\", 1, 6)\nkeys_for(i, 36, 72)\ndesign.instrument instrument=i",
    "see": [
     "parts:knob",
     "parts:fix",
@@ -435,7 +435,7 @@
     "place": "(number) Where along the string, from a little past where it is played, to 0.95. With the usual string, 0.17 is the nearest"
    },
    "returns": "(string) The id of the new part, for `knob`",
-   "example": "use \"parts\"\nlet i = build(\"PREPARED\", [hammer({}), [string({}), string({detune: 0.6})], board({}), body({})])\nfix(i, bolt({weight: 0.2}), \"string2\", 0.35)\nknob(i, \"SCREW\", \"How heavy the screw is\", \"bolt.weight\", 0.02, 1)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"PREPARED\", [hammer({}), [string({}), string({detune: 0.6})], board({}), body({})])\nfix(i, bolt({weight: 0.2}), \"string2\", 0.35)\nknob(i, \"SCREW\", \"How heavy the screw is\", \"bolt.weight\", 0.02, 1)\ndesign.instrument instrument=i",
    "see": [
     "parts:bolt",
     "parts:rubber",
@@ -475,7 +475,7 @@
     "soft": "(number) The drive at the lowest velocity, 0 to 1",
     "loud": "(number) The drive at the highest velocity, 0 to 1"
    },
-   "example": "use \"parts\"\nlet i = build(\"GENTLE\", [hammer({}), string({}), body({})])\ntouch(i, 0.08, 0.7)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"GENTLE\", [hammer({}), string({}), body({})])\ntouch(i, 0.08, 0.7)\ndesign.instrument instrument=i",
    "see": [
     "instrument:play",
     "parts:ring_on"
@@ -486,7 +486,7 @@
    "params": {
     "i": "(map) The instrument that `build` returned"
    },
-   "example": "use \"parts\"\nlet i = build(\"OPEN HARP\", [pluck({}), string({loss: 0.9995}), body({})])\nring_on(i)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"OPEN HARP\", [pluck({}), string({loss: 0.9995}), body({})])\nring_on(i)\ndesign.instrument instrument=i",
    "see": [
     "parts:damp_after",
     "instrument:play"
@@ -499,7 +499,7 @@
     "ids": "(list of strings) The parts to damp, such as [\"string\", \"string2\"]",
     "seconds": "(number) The wait after the key lifts, in seconds"
    },
-   "example": "use \"parts\"\nlet i = build(\"DAMPED VIBES\", [strike({}), bar({decay: 6}), air({}), room({})])\ndamp_after(i, [\"bar\"], 0.2)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"DAMPED VIBES\", [strike({}), bar({decay: 6}), air({}), room({})])\ndamp_after(i, [\"bar\"], 0.2)\ndesign.instrument instrument=i",
    "see": [
     "parts:ring_on",
     "instrument:play"
@@ -515,7 +515,7 @@
     "lo": "(number) The setting at the bottom of the knob",
     "hi": "(number) The setting at the top. The present value must be between the two"
    },
-   "example": "use \"parts\"\nlet i = build(\"TWO STRINGS\", [hammer({}), [string({}), string({detune: 1})], board({}), body({})])\nknob(i, \"DECAY\", \"How long the strings ring\", [\"string.loss\", \"string2.loss\"], 0.99, 0.9995)\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"TWO STRINGS\", [hammer({}), [string({}), string({detune: 1})], board({}), body({})])\nknob(i, \"DECAY\", \"How long the strings ring\", [\"string.loss\", \"string2.loss\"], 0.99, 0.9995)\ndesign.instrument instrument=i",
    "see": [
     "instrument:control",
     "instrument:move",

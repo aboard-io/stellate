@@ -5,8 +5,8 @@
 # @about The clock is not well: too much of everything that turns.
 use "classics"
 
-track.select t=1
+track.select track=1
 vespers(rack("VESPERS FAULT"), {strings16: 0.3, strings8: 0.7, strings4: 0.3, ensemble: 1, ensemble_rate: 3, vibrato: 0.75, vibrato_rate: 1.1, vibrato_wait: 0, tone: 3000})
 patch.value key="gain" value=0.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 8, [0, 4, 8, 11]], [8, 8, [-1, 3, 8, 11]], [16, 8, [-3, 2, 6, 11]], [24, 8, [-4, 1, 6, 10]]])

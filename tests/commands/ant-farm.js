@@ -156,7 +156,7 @@ module.exports = (H, assert) => {
         assert.deepEqual(played(),r.notes);
         doc.undo();
       } finally { listen(); }
-      const script = 'ants.keep t=5 p=0 seed=318 preset="short"';
+      const script = 'ants.keep track=5 pattern=0 seed=318 preset="short"';
       assert((await window.S88Spl.run(script,A.splHost)).ok);
       assert.deepEqual(played(),r.notes);
       doc.undo();

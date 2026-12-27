@@ -56,11 +56,11 @@ def clean()
   song.key value=5
   song.scale value="MAJOR"
   setup(2, 0, "KEYS", 80, [0, 0, 14])
-  preset.load for="patch" name="Tine piano, FM" t=2
-  phrase.put t=2 bar=1 bars=4 text="[f3,a3,c4,e4]@10 [e3,g3,c4]@6 | [d3,f3,a3,c4]@10 [c3,f3,a3]@6 | [bb2,f3,a3,d4]@10 [bb2,e3,g3]@6 | [a2,e3,g3,c4]@8 [c3,e3,g3,bb3]@8"
+  preset.load for="patch" name="Tine piano, FM" track=2
+  phrase.put track=2 bar=1 bars=4 text="[f3,a3,c4,e4]@10 [e3,g3,c4]@6 | [d3,f3,a3,c4]@10 [c3,f3,a3]@6 | [bb2,f3,a3,d4]@10 [bb2,e3,g3]@6 | [a2,e3,g3,c4]@8 [c3,e3,g3,bb3]@8"
   setup(5, 0, "TUNE", 70, [12, 0, 20])
-  preset.load for="patch" name="Music box, sampled" t=5
-  phrase.put t=5 bar=1 bars=4 text="~@4 a5@4 g5@2 f5@2 e5@4 | f5@6 c5@2 a4@8 | ~@4 d5@4 f5@2 a5@2 g5@4 | e5@6 g5@2 c5@8"
+  preset.load for="patch" name="Music box, sampled" track=5
+  phrase.put track=5 bar=1 bars=4 text="~@4 a5@4 g5@2 f5@2 e5@4 | f5@6 c5@2 a4@8 | ~@4 d5@4 f5@2 a5@2 g5@4 | e5@6 g5@2 c5@8"
 end
 song.init
 song.name value="CLEAN"
@@ -82,10 +82,10 @@ song.init
 song.name value="ON TAPE"
 clean()
 for t in [2, 5]
-  insert.add t=t type="TAPE"
-  insert.param t=t slot=0 k=0 value=push_.value
-  insert.param t=t slot=0 k=1 value=wow.value
-  insert.param t=t slot=0 k=2 value=t == 2 ? hiss.value : 0
+  insert.add track=t type="TAPE"
+  insert.param track=t slot=0 setting=0 value=push_.value
+  insert.param track=t slot=0 setting=1 value=wow.value
+  insert.param track=t slot=0 setting=2 value=t == 2 ? hiss.value : 0
 end
 ```
 
@@ -104,10 +104,10 @@ song.init
 song.name value="ON A RECORD"
 clean()
 for t in [2, 5]
-  insert.add t=t type="VINYL"
-  insert.param t=t slot=0 k=0 value=speed_.value
-  insert.param t=t slot=0 k=1 value=t == 2 ? wear_.value : 0
-  insert.param t=t slot=0 k=2 value=warp_.value
+  insert.add track=t type="VINYL"
+  insert.param track=t slot=0 setting=0 value=speed_.value
+  insert.param track=t slot=0 setting=1 value=t == 2 ? wear_.value : 0
+  insert.param track=t slot=0 setting=2 value=warp_.value
 end
 ```
 
@@ -126,11 +126,11 @@ song.name value="GENERATIONS"
 clean()
 let kind = ["TAPE", "VHS", "LO-FI", "CRUSHER"][machine_.value]
 for t in [2, 5]
-  repeat copies.value as i
-    insert.add t=t type=kind
+  for i in 0..copies.value
+    insert.add track=t type=kind
   end
 end
-say str(copies.value) + " times through " + kind
+say f"{copies.value} times through {kind}"
 ```
 
 ### Fewer bits and samples
@@ -147,7 +147,7 @@ song.init
 song.name value="8 BITS"
 clean()
 for t in [2, 5]
-  track.select t=t
+  track.select track=t
   patch.value key="bits" value=bits_.value
   patch.value key="rate" value=rate_.value
 end
@@ -166,12 +166,12 @@ song.init
 song.name value="OLDER"
 clean()
 for t in [2, 5]
-  track.select t=t
+  track.select track=t
   lane("AGE", ramp(64, 0, oldest.value))
-  lane.shape j=0 value="GLIDE"
+  lane.shape lane=0 value="GLIDE"
 end
-insert.add t=2 type="TAPE"
-insert.param t=2 slot=0 k=1 value=35
+insert.add track=2 type="TAPE"
+insert.param track=2 slot=0 setting=1 value=35
 ```
 
 ### A loop that copies itself
@@ -188,12 +188,12 @@ let medium_ = choice("medium_", "Machine", ["Digital", "Tape", "Room", "Film", "
 song.init
 song.name value="WEARING OUT"
 clean()
-loss.send k=0 t=2 value=100
-loss.length k=0 value="1 bar"
-loss.set k=0 key="medium" value=["Digital", "Tape", "Room", "Film", "Disc"][medium_.value]
-loss.set k=0 key="copy" value="Recopy"
+loss.send loop=0 track=2 value=100
+loss.length loop=0 value="1 bar"
+loss.set loop=0 key="medium" value=["Digital", "Tape", "Room", "Film", "Disc"][medium_.value]
+loss.set loop=0 key="copy" value="Recopy"
 if medium_.value == 1
-  loss.set k=0 key="speed" value="3.75 ips"
+  loss.set loop=0 key="speed" value="3.75 ips"
 end
 loss.dry value=40
 say song.loss[0]

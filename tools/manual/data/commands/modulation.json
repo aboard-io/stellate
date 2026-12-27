@@ -13,7 +13,7 @@
  "commands": {
   "mod.init": {
    "about": "Resets the four LFOs, the MOD ENV and all the routes of the sound. The operators and the filter stay as they are.",
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.init",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.init",
    "see": [
     "mod.remove",
     "sound.init"
@@ -25,7 +25,7 @@
     "k": "The LFO, 0 to 3. 0 is LFO 1.",
     "value": "0 SINE, 1 TRIANGLE, 2 SAW UP, 3 SAW DOWN, 4 SQUARE, 5 PULSE, 6 SAMPLE & HOLD, 7 SMOOTH RANDOM, 8 STEPS, 9 BOUNCE, 10 EXPO RISE, 11 DRAWN, 12 GLIDE S&H, 13 CUBE."
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.shape k=0 value=4",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nlfo.shape lfo=0 value=4",
    "see": [
     "lfo.sync",
     "lfo.rate",
@@ -42,7 +42,7 @@
    "ranges": {
     "value": "a set in the list"
    },
-   "example": "track.select t=2\nlfo.table k=0 value=\"ANALOG CUBE\"",
+   "example": "track.select track=2\nlfo.table lfo=0 value=\"ANALOG CUBE\"",
    "see": [
     "lfo.pos",
     "lfo.shape",
@@ -56,7 +56,7 @@
     "value": "The place in the set, where 0 is the first shape."
    },
    "needs": "an LFO on a set of shapes. DRAWN and the random shapes have no place in one",
-   "example": "track.select t=2\nlfo.pos k=0 value=30",
+   "example": "track.select track=2\nlfo.pos lfo=0 value=30",
    "see": [
     "lfo.posY",
     "lfo.table",
@@ -70,7 +70,7 @@
     "value": "The place along the Y axis."
    },
    "needs": "an LFO on a set that has a second side, such as a cube",
-   "example": "track.select t=2\nlfo.table k=0 value=\"ANALOG CUBE\"\nlfo.posY k=0 value=64",
+   "example": "track.select track=2\nlfo.table lfo=0 value=\"ANALOG CUBE\"\nlfo.posY lfo=0 value=64",
    "see": [
     "lfo.pos",
     "lfo.table"
@@ -86,7 +86,7 @@
     "The numbers between are the triplets and the dotted notes. The triplets are 2 for 1/16T, 5 for 1/8T, 8 for 1/4T and 11 for 1/2T.",
     "The dotted notes are 4 for 1/16, 7 for 1/8, 10 for 1/4 and 13 for 1/2."
    ],
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.sync k=0 value=9",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nlfo.sync lfo=0 value=9",
    "see": [
     "lfo.rate",
     "lfo.retrig"
@@ -101,7 +101,7 @@
    "units": {
     "value": "%"
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.depth k=0 value=50",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nlfo.depth lfo=0 value=50",
    "see": [
     "mod.amt",
     "lfo.delay"
@@ -117,7 +117,7 @@
     "value": "%"
    },
    "needs": "an LFO on DRAWN (11) or GLIDE S&H (12)",
-   "example": "track.select t=2\nlfo.shape k=0 value=12\nlfo.glide k=0 value=60",
+   "example": "track.select track=2\nlfo.shape lfo=0 value=12\nlfo.glide lfo=0 value=60",
    "see": [
     "lfo.step",
     "lfo.shape"
@@ -134,7 +134,7 @@
     "i": "0 to 15, or to 31 with 32 steps",
     "value": "-100 to 100"
    },
-   "example": "track.select t=2\nlfo.step k=0 i=4 value=100\nlfo.step k=0 i=12 value=-60",
+   "example": "track.select track=2\nlfo.step lfo=0 step=4 value=100\nlfo.step lfo=0 step=12 value=-60",
    "see": [
     "lfo.steps",
     "lfo.glide",
@@ -150,7 +150,7 @@
    "ranges": {
     "n": "16 or 32"
    },
-   "example": "track.select t=2\nlfo.steps k=0 n=32",
+   "example": "track.select track=2\nlfo.steps lfo=0 steps=32",
    "see": [
     "lfo.step",
     "lfo.shape"
@@ -163,7 +163,7 @@
     "value": "The speed on a scale from about 0.02 Hz at the bottom to about 80 Hz at the top."
    },
    "notes": "It has no effect while `lfo.sync` gives the LFO a note length.",
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.rate k=0 value=70",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nlfo.rate lfo=0 value=70",
    "see": [
     "lfo.sync",
     "lfo.shape"
@@ -178,7 +178,7 @@
    "units": {
     "value": "ms"
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"PITCH\" amt=5\nlfo.delay k=0 value=600",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"PITCH\" amount=5\nlfo.delay lfo=0 value=600",
    "see": [
     "lfo.depth",
     "lfo.retrig"
@@ -189,7 +189,7 @@
    "args": {
     "k": "The LFO, 0 to 3."
    },
-   "example": "track.select t=2\nlfo.retrig k=0",
+   "example": "track.select track=2\nlfo.retrig lfo=0",
    "see": [
     "lfo.sync",
     "lfo.uni"
@@ -200,7 +200,7 @@
    "args": {
     "k": "The LFO, 0 to 3."
    },
-   "example": "track.select t=2\nlfo.uni k=0",
+   "example": "track.select track=2\nlfo.uni lfo=0",
    "see": [
     "mod.amt",
     "lfo.depth"
@@ -213,7 +213,7 @@
    },
    "changes": "the paths of the sound, the song's library of paths, and one or more routes",
    "needs": "fewer than 4 paths on the sound",
-   "example": "track.select t=2\nlfo.wander k=0 seed=7",
+   "example": "track.select track=2\nlfo.wander lfo=0 seed=7",
    "see": [
     "lfo.record",
     "filter.wander",
@@ -227,7 +227,7 @@
     "places": "The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds."
    },
    "needs": "fewer than 4 paths on the sound",
-   "example": "track.select t=2\nlfo.record k=0 places=[{x: 0, t: 0}, {x: 100, t: 600}, {x: 30, t: 1200}]",
+   "example": "track.select track=2\nlfo.record lfo=0 places=[{x: 0, t: 0}, {x: 100, t: 600}, {x: 30, t: 1200}]",
    "see": [
     "lfo.wander",
     "filter.record",
@@ -247,7 +247,7 @@
     "amt": "-100 to 100"
    },
    "needs": "a free route: a sound has 32",
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40",
    "see": [
     "mod.modulate",
     "mod.via",
@@ -264,7 +264,7 @@
     "stay": "`true` stays on the page shown."
    },
    "needs": "a free route",
-   "example": "mod.modulate dst=\"CUTOFF\" t=2",
+   "example": "mod.modulate target=\"CUTOFF\" track=2",
    "see": [
     "mod.wire",
     "mod.amt"
@@ -276,7 +276,7 @@
     "g": "The group of destinations, counted from 0, in the order of [the list of destinations](ref-destinations.md)."
    },
    "needs": "a free route",
-   "example": "track.select t=2\nmod.add g=6",
+   "example": "track.select track=2\nmod.add group=6",
    "see": [
     "mod.wire",
     "mod.group",
@@ -289,7 +289,7 @@
     "k": "The route, counted from 0."
    },
    "needs": "a route that has a destination",
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.remove k=0",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.remove route=0",
    "see": [
     "mod.wire",
     "mod.init"
@@ -301,7 +301,7 @@
     "k": "The route, counted from 0.",
     "value": "0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key."
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.src k=0 value=1",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.src route=0 value=1",
    "see": [
     "mod.dst",
     "mod.via",
@@ -317,7 +317,7 @@
    "ranges": {
     "value": "a group in the list"
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.group k=0 value=6",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.group route=0 value=6",
    "see": [
     "mod.dst",
     "mod.add"
@@ -329,7 +329,7 @@
     "k": "The route, counted from 0.",
     "value": "The name of the destination, such as `\"RESONANCE\"`. [Modulation destinations](ref-destinations.md) lists them."
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.dst k=0 value=\"RESONANCE\"",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.dst route=0 value=\"RESONANCE\"",
    "see": [
     "mod.src",
     "mod.group",
@@ -342,7 +342,7 @@
     "k": "The route, counted from 0.",
     "value": "The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel."
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"PITCH\" amt=5\nmod.via k=0 value=7",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"PITCH\" amount=5\nmod.via route=0 value=7",
    "see": [
     "mod.src",
     "mod.amt"
@@ -354,7 +354,7 @@
     "k": "The route, counted from 0.",
     "value": "The amount. Less than 0 moves the destination the other way."
    },
-   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.amt k=0 value=-30",
+   "example": "track.select track=2\nmod.wire source=\"LFO 1\" target=\"CUTOFF\" amount=40\nmod.amt route=0 value=-30",
    "see": [
     "mod.wire",
     "lfo.depth"
@@ -371,7 +371,7 @@
    "ranges": {
     "value": "0 to 10000 for `\"a\"`, 1 to 10000 for `\"d\"` and `\"r\"`, 0 to 100 for `\"s\"`"
    },
-   "example": "track.select t=2\nenv.value where=\"op\" k=0 key=\"a\" value=250",
+   "example": "track.select track=2\nenv.value where=\"op\" operator=0 key=\"a\" value=250",
    "see": [
     "env.mseg",
     "op.value",
@@ -384,7 +384,7 @@
     "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0",
    "see": [
     "env.point",
     "env.add",
@@ -405,7 +405,7 @@
     "value": "0 to 30000 for `\"t\"`, 0 to 100 for `\"l\"`, -100 to 100 for `\"c\"`"
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.point where=\"op\" k=0 i=1 key=\"l\" value=40",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.point where=\"op\" operator=0 point=1 key=\"l\" value=40",
    "see": [
     "env.pick",
     "env.add",
@@ -420,7 +420,7 @@
     "i": "The point, counted from 0."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=0",
    "see": [
     "env.point",
     "env.add",
@@ -434,7 +434,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points, with fewer than 16 of them",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.add where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=0\nenv.add where=\"op\" operator=0",
    "see": [
     "env.remove",
     "env.point",
@@ -448,7 +448,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points, with 2 of them or more",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.remove where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=0\nenv.remove where=\"op\" operator=0",
    "see": [
     "env.add",
     "env.pick"
@@ -461,7 +461,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.sus where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=0\nenv.sus where=\"op\" operator=0",
    "see": [
     "env.loop",
     "env.pick"
@@ -474,7 +474,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.ls where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=0\nenv.ls where=\"op\" operator=0",
    "see": [
     "env.le",
     "env.loop"
@@ -487,7 +487,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=1\nenv.le where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.pick where=\"op\" operator=0 point=1\nenv.le where=\"op\" operator=0",
    "see": [
     "env.ls",
     "env.loop"
@@ -501,7 +501,7 @@
     "value": "`\"NONE\"` plays it once. `\"REPEAT\"` goes from the end to the start again. `\"ALTERNATE\"` goes back and forth. `\"HOLD\"` waits at the last point."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.loop where=\"op\" k=0 value=\"REPEAT\"",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.loop where=\"op\" operator=0 value=\"REPEAT\"",
    "see": [
     "env.ls",
     "env.le",
@@ -515,7 +515,7 @@
     "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
    },
    "needs": "an envelope that `env.mseg` turned into points",
-   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.invert where=\"op\" k=0",
+   "example": "track.select track=2\nenv.mseg where=\"op\" operator=0\nenv.invert where=\"op\" operator=0",
    "see": [
     "env.mseg",
     "mod.amt"
@@ -528,7 +528,7 @@
    },
    "changes": "the filter's three values, the paths of the sound, the song's library of paths, and three routes",
    "needs": "fewer than 4 paths on the sound",
-   "example": "track.select t=2\nfilter.record places=[{x: 40, y: 20, z: 64, t: 0}, {x: 100, y: 60, z: 64, t: 1000}, {x: 40, y: 20, z: 64, t: 2000}]",
+   "example": "track.select track=2\nfilter.record places=[{x: 40, y: 20, z: 64, t: 0}, {x: 100, y: 60, z: 64, t: 1000}, {x: 40, y: 20, z: 64, t: 2000}]",
    "see": [
     "filter.wander",
     "filter.lay",
@@ -539,7 +539,7 @@
    "about": "Makes a path that wanders slowly around the filter's settings, and routes it to the cutoff, the resonance and the envelope amount.",
    "changes": "the filter's three values, the paths of the sound, the song's library of paths, and three routes",
    "needs": "fewer than 4 paths on the sound",
-   "example": "track.select t=2\nfilter.wander seed=7",
+   "example": "track.select track=2\nfilter.wander seed=7",
    "see": [
     "filter.record",
     "cube.wander",
@@ -552,7 +552,7 @@
     "i": "The path in the library, counted from 0."
    },
    "needs": "a path in the library, and fewer than 4 paths on the sound",
-   "example": "track.select t=2\npaths.new name=\"RISE\"\nfilter.lay i=0",
+   "example": "track.select track=2\npaths.new name=\"RISE\"\nfilter.lay path=0",
    "see": [
     "paths.lay",
     "paths.new",
@@ -572,7 +572,7 @@
    "needs": "a sound with that envelope",
    "changes": "the envelope",
    "errors": "`env.put REFUSED` when `where` is not one of the three, or there is no such operator.",
-   "example": "track.select t=2\nenv.put where=\"menv\" k=0 env={a: 20, d: 400}\nsay song.tracks[2].patch.menv",
+   "example": "track.select track=2\nenv.put where=\"menv\" operator=0 envelope={a: 20, d: 400}\nsay song.tracks[2].patch.menv",
    "see": [
     "env.shape"
    ]
@@ -589,7 +589,7 @@
    "needs": "an envelope with points",
    "changes": "the envelope",
    "errors": "`env.beats REFUSED` when the envelope has no points.",
-   "example": "track.select t=2\nenv.kind where=\"op\" k=0 kind=\"LOOP\"\nenv.beats where=\"op\" k=0",
+   "example": "track.select track=2\nenv.kind where=\"op\" operator=0 kind=\"LOOP\"\nenv.beats where=\"op\" operator=0",
    "see": [
     "env.kind"
    ]
@@ -608,7 +608,7 @@
    "needs": "a sound with that envelope",
    "changes": "the envelope",
    "errors": "`env.kind REFUSED` when the kind has no such name, or there is no such envelope.",
-   "example": "track.select t=2\nenv.kind where=\"op\" k=0 kind=\"LOOP\"",
+   "example": "track.select track=2\nenv.kind where=\"op\" operator=0 kind=\"LOOP\"",
    "see": [
     "env.put",
     "env.shape"
@@ -633,7 +633,7 @@
    "needs": "a track that is not AUDIO",
    "changes": "the filter of the sound",
    "errors": "`filter.type REFUSED` when there is no such type.",
-   "example": "track.select t=2\nfilter.type value=3 cut=70 res=60",
+   "example": "track.select track=2\nfilter.type value=3 cutoff=70 resonance=60",
    "see": [
     "env.kind"
    ]
@@ -652,7 +652,7 @@
    "needs": "a sound with that envelope",
    "changes": "the envelope",
    "errors": "`env.shape REFUSED` when the shape has no such name, or there is no such operator.",
-   "example": "track.select t=2\nenv.shape where=\"op\" k=0 shape=\"pluck\"",
+   "example": "track.select track=2\nenv.shape where=\"op\" operator=0 shape=\"pluck\"",
    "see": [
     "env.put"
    ]
@@ -670,7 +670,7 @@
    "changes": "the LFO of the sound",
    "errors": "`lfo.put REFUSED` when `k` is not 0 to 3, or the track is AUDIO.",
    "notes": "An LFO is heard only when a route uses it.",
-   "example": "track.select t=2\nlfo.put k=0 lfo={shape: 1, rate: 40}\nsay song.tracks[2].patch.lfo[0].rate",
+   "example": "track.select track=2\nlfo.put lfo=0 settings={shape: 1, rate: 40}\nsay song.tracks[2].patch.lfo[0].rate",
    "see": [
     "mod.wire"
    ]
@@ -683,7 +683,7 @@
    "needs": "an operator",
    "changes": "the LFOs and the routes of the sound",
    "errors": "`mod.sweep REFUSED` when there is no such operator.",
-   "example": "track.select t=2\nmod.sweep k=0",
+   "example": "track.select track=2\nmod.sweep operator=0",
    "see": [
     "op.point",
     "mod.wire"

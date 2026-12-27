@@ -5,7 +5,7 @@
 # @about High and quick, a bell on a pole.
 use "hundred"
 
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED SIGNAL")
 style(r, "hundred")
 let c = hundred(r)
@@ -15,5 +15,5 @@ study(r, c, {tempo: 120, base: 50, ratio: 3, wave: 14, mod: 76, attack: 4, decay
 
 play(r, 900)
 patch.value key="gain" value=12
-pattern.len value=16
-note.add notes=[{s: 0, n: 50, l: 16, v: 90}]
+pattern.length value=16
+note.add notes=[[0, "D3", 16, 90]]

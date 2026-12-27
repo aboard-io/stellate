@@ -113,7 +113,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4` and `cv1` to `cv4`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("WOOD")
 let keyb = keys218(r, "KEYS")
 let osc = complex259(r, "COMPLEX")
@@ -130,7 +130,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "WOOD"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`gates208`](lib-west200-shapers.md#gates208), [`gate`](lib-west.md#gate), [`lpg`](lib-racks.md#lpg).
@@ -154,7 +154,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("PLUCK")
 let osc = complex208(r, "OSC")
 let env = envelope208(r, "ENV", 0.001, 0.05)
@@ -170,7 +170,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCK"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`suitcase208`](lib-west200-cabinet.md#suitcase208).
@@ -196,7 +196,7 @@ Returns: (map) A map of jacks: inputs `input`, `freq` in octaves and `q`, and ou
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("VOWEL SWEEP")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.4, 0.8)
@@ -212,7 +212,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`filters291`](lib-west200-generators.md#filters291), [`ladder`](lib-east.md#ladder).
@@ -238,7 +238,7 @@ Returns: (map) A map of jacks: inputs `input`, `shift` at 500 Hz a unit, and `ca
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("BELL")
 let osc = complex259(r, "COMPLEX")
 let sh = shifter285(r, "SHIFTER")
@@ -253,7 +253,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BELL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`shifter1630`](lib-cabinet-filters.md#shifter1630), [`balanced`](lib-west.md#balanced).
@@ -279,7 +279,7 @@ Returns: (map) A map of jacks: the input `input` and the outputs `out`, `odd` an
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ODD BANDS")
 let osc = complex259(r, "COMPLEX")
 let spec = spectral296(r, "BANDS")
@@ -293,7 +293,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ODD BANDS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`comb295`](lib-west200-generators.md#comb295), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
@@ -319,7 +319,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ECHO")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.001, 0.1)
@@ -337,7 +337,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ECHO"
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`norepeats`](lib-west200-cabinet.md#norepeats), [`insert.add`](cmd-insert.md#insert-add).
@@ -361,7 +361,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SPRING MIX")
 let duo = osc258(r, "DUAL")
 let mix = mixer207(r, "MIXER")
@@ -376,7 +376,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRING MIX"
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`reverb905`](lib-cabinet-filters.md#reverb905), [`mix3`](lib-west.md#mix3), [`insert.add`](cmd-insert.md#insert-add).

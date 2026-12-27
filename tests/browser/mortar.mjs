@@ -52,6 +52,9 @@ try {
     await preset('Rumble under techno'); await p.locator('.ff .fs-mortar .mo-took').waitFor();
     // the note that sounds is named: G1 in the key of D is D1
     { const [says, is] = await p.evaluate(() => { const M = window.S88, s = M.song, n = 31, d = (((s.key || 0) - n) % 12 + 12) % 12; return [document.querySelector('.ff .fs-mortar .mo-note').textContent, M.noteName(n + (d > 6 ? d - 12 : d))]; }); assert.equal(says, is); }
+    // the setting says both, the picture has its scale, and the glue its number
+    assert.match(await key('p.' + NOTE).evaluate(e => e.getAttribute('aria-valuetext') + ' ' + e.textContent), /G1 \u2192 D1/);
+    assert.deepEqual(await p.locator('.ff .fs-mortar .mo-high').allTextContents(), ['0 dB', '\u221212', '\u221224', '100%']); assert.match(await p.locator('.ff .fs-mortar .mo-less').textContent(), /^\u22126\.0 dB$/);
     // which line is which, and what the glue takes: half of its 12 dB. The points stand on the settings' own line, and no line falls as a wall
     assert.deepEqual((await p.locator('.ff .fs-mortar .fs-art text').allTextContents()).filter(t => ['In', 'Out', 'Glue'].includes(t)), ['In', 'Out', 'Glue']);
     assert(Math.abs(await p.locator('.ff .fs-mortar .mo-took').getAttribute('width') - 24) < 4);
@@ -79,7 +82,7 @@ try {
     assert.deepEqual(small, []); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
     const cut = await p.locator('.mo-parts *').evaluateAll(es => es.filter(e => e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis').map(e => e.textContent)); assert.deepEqual(cut, []); // (every name whole)
     const kind = key('p.' + KIND + ':50'); await kind.scrollIntoViewIfNeeded(); await kind.click(); assert.equal((await settings())[KIND], 50);
-    assert.match(await key('p.' + NOTE).getAttribute('aria-valuetext') || '', /^[A-G]#?\d$/); assert.match(await key('p.' + DRIVE).getAttribute('aria-valuetext') || '', /dB$/);
+    assert.match(await key('p.' + NOTE).getAttribute('aria-valuetext') || '', /^[A-G]#?\d( \u2192 [A-G]#?\d)?$/); assert.match(await key('p.' + DRIVE).getAttribute('aria-valuetext') || '', /dB$/);
     if (touch) { await p.setViewportSize({ width: 320, height: 640 }); await p.waitForTimeout(200); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1)); }
   }));
   assert.deepEqual(errors, []);

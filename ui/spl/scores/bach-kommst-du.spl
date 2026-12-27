@@ -135,15 +135,15 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 9}, # BARS 1-8
-  {scene: "s2", bars: 9}, # BARS 9-16
-  {scene: "s3", bars: 9}, # BARS 17-24
-  {scene: "s4", bars: 9}, # BARS 25-32
-  {scene: "s5", bars: 9}, # BARS 33-40
-  {scene: "s6", bars: 9}, # BARS 41-48
-  {scene: "s7", bars: 9}, # BARS 49-56
-  {scene: "s8", bars: 9}, # BARS 57-64
-  {scene: "s9", bars: 2}, # BARS 65-66
+  {scene: "s1", bars: 9},  # BARS 1-8
+  {scene: "s2", bars: 9},  # BARS 9-16
+  {scene: "s3", bars: 9},  # BARS 17-24
+  {scene: "s4", bars: 9},  # BARS 25-32
+  {scene: "s5", bars: 9},  # BARS 33-40
+  {scene: "s6", bars: 9},  # BARS 41-48
+  {scene: "s7", bars: 9},  # BARS 49-56
+  {scene: "s8", bars: 9},  # BARS 57-64
+  {scene: "s9", bars: 2},  # BARS 65-66
 ]
 
 # ---- 1 CHORALE

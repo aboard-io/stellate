@@ -16,7 +16,7 @@
    "args": {
     "value": "The place in the list of sets, counted from 0. A number past the end gives the last set."
    },
-   "example": "track.select t=2\ncube.set value=36",
+   "example": "track.select track=2\ncube.set value=36",
    "see": [
     "cube.use",
     "op.table",
@@ -68,7 +68,7 @@
   },
   "cube.use": {
    "about": "Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.",
-   "example": "track.select t=2\ncube.set value=36\ncube.use",
+   "example": "track.select track=2\ncube.set value=36\ncube.use",
    "see": [
     "op.table",
     "op.shape",
@@ -100,7 +100,7 @@
   },
   "cube.frame": {
    "about": "Selects a frame of the set. The drawing commands act on it.",
-   "example": "cube.set value=30\ncube.frame f=3",
+   "example": "cube.set value=30\ncube.frame field=3",
    "see": [
     "cube.drawFrame"
    ]
@@ -136,7 +136,7 @@
   "cube.moveFrame": {
    "about": "Moves the selected frame one place later. It changes places with the frame after it.",
    "needs": "a row, with the selected frame not the last",
-   "example": "cube.set value=30\ncube.frame f=0\ncube.moveFrame",
+   "example": "cube.set value=30\ncube.frame field=0\ncube.moveFrame",
    "see": [
     "cube.frame",
     "cube.dupFrame"
@@ -148,7 +148,7 @@
     "data": "The 256 numbers in base64, each one a byte from -127 to 127."
    },
    "notes": "From a script, `cube.put` is simpler to use: it takes numbers.",
-   "example": "cube.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ncube.draw f=0 data=high + \"f3+B\" + low + \"gQ==\"",
+   "example": "cube.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ncube.draw field=0 data=f\"{high}f3+B{low}gQ==\"",
    "see": [
     "cube.put",
     "cube.harmonics"
@@ -159,7 +159,7 @@
    "args": {
     "hs": "The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on."
    },
-   "example": "cube.new\ncube.harmonics f=0 hs=[1, 0, 0.33, 0, 0.2]",
+   "example": "cube.new\ncube.harmonics field=0 levels=[1, 0, 0.33, 0, 0.2]",
    "see": [
     "cube.shape",
     "cube.put",
@@ -173,7 +173,7 @@
     "frames": "The frames, 1 to 64 of them. Each is a list of 256 numbers from -1 to 1.",
     "dims": "The sides of a cube, as `[x, y, z]`, with at most 64 frames in all. Without it, the frames are a row."
    },
-   "example": "def saw(i)\n  return 1 - i / 128\nend\ndef square(i)\n  return i < 128 ? 1 : -1\nend\ncube.put name=\"TWO WAVES\" frames=[map(range(256), saw), map(range(256), square)]",
+   "example": "def saw(i)\n  return 1 - i / 128\nend\ndef square(i)\n  return i < 128 ? 1 : -1\nend\ncube.put name=\"TWO WAVES\" frames=[map(0..256, saw), map(0..256, square)]",
    "see": [
     "cube.new",
     "cube.harmonics",
@@ -190,7 +190,7 @@
     "size": "2 to 4"
    },
    "needs": "fewer than 64 sets in the song",
-   "example": "track.select t=2\ncube.set value=30\ncube.reshape size=2",
+   "example": "track.select track=2\ncube.set value=30\ncube.reshape size=2",
    "see": [
     "cube.put",
     "morph.aimPoint",
@@ -199,14 +199,14 @@
   },
   "cube.drawFrame": {
    "about": "Selects a frame.",
-   "example": "cube.set value=30\ncube.drawFrame f=2",
+   "example": "cube.set value=30\ncube.drawFrame field=2",
    "see": [
     "cube.frame"
    ]
   },
   "cube.morphTo": {
    "about": "Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.",
-   "example": "track.select t=2\ncube.set value=30\ncube.use\ncube.morphTo f=7",
+   "example": "track.select track=2\ncube.set value=30\ncube.use\ncube.morphTo field=7",
    "see": [
     "cube.aimAt",
     "morph.on",
@@ -215,7 +215,7 @@
   },
   "cube.playFrom": {
    "about": "Sets the place in the set where the selected operator starts, on a frame.",
-   "example": "track.select t=2\ncube.set value=30\ncube.playFrom f=3",
+   "example": "track.select track=2\ncube.set value=30\ncube.playFrom field=3",
    "see": [
     "cube.place",
     "cube.morphTo"
@@ -223,7 +223,7 @@
   },
   "cube.aim": {
    "about": "Starts AIM, where each click on a frame adds a leg to the path of the selected operator. Used again, it ends AIM.",
-   "example": "track.select t=2\ncube.set value=30\ncube.aim",
+   "example": "track.select track=2\ncube.set value=30\ncube.aim",
    "see": [
     "cube.aimAt",
     "morph.clear"
@@ -231,7 +231,7 @@
   },
   "cube.aimAt": {
    "about": "Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.",
-   "example": "track.select t=2\ncube.set value=30\ncube.use\ncube.aimAt f=7\ncube.aimAt f=2",
+   "example": "track.select track=2\ncube.set value=30\ncube.use\ncube.aimAt field=7\ncube.aimAt field=2",
    "see": [
     "morph.aimPoint",
     "cube.morphTo",
@@ -248,7 +248,7 @@
     "x": "0 to 127",
     "y": "0 to 127"
    },
-   "example": "track.select t=2\ncube.set value=36\ncube.place x=64 y=20",
+   "example": "track.select track=2\ncube.set value=36\ncube.place x=64 y=20",
    "see": [
     "cube.playFrom",
     "op.value",
@@ -261,14 +261,14 @@
     "t": "The track, counted from 0."
    },
    "needs": "a track with a TABLE operator that is not in DRUMS",
-   "example": "cube.open t=2",
+   "example": "cube.open track=2",
    "see": []
   },
   "cube.capture": {
    "about": "Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. A new track plays the cube, or the same track when the song has no room for another.",
    "needs": "a track in POLY or MONO, and fewer than 16 recorded cubes in the song",
    "changes": "the song's list `cubes`",
-   "example": "track.select t=2\ncube.capture",
+   "example": "track.select track=2\ncube.capture",
    "see": [
     "audio.cube",
     "sample.resample",
@@ -282,7 +282,7 @@
    },
    "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
    "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select t=2\nop.shape k=0 table=\"ANALOG CUBE\"\ncube.wander k=0 seed=7",
+   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.wander operator=0 seed=7",
    "see": [
     "cube.path",
     "paths.lay",
@@ -293,7 +293,7 @@
    "about": "Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.",
    "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
    "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select t=2\nop.shape k=0 table=\"ANALOG CUBE\"\ncube.path k=0",
+   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.path operator=0",
    "see": [
     "cube.wander",
     "paths.new",
@@ -307,7 +307,7 @@
     "lfo": "`true` gives the set to LFO 1 as its shape, in place of the operator."
    },
    "needs": "a track that is not in AUDIO",
-   "example": "track.select t=2\ncube.try name=\"HORN CUBE\"",
+   "example": "track.select track=2\ncube.try name=\"HORN CUBE\"",
    "see": [
     "op.shape",
     "cube.make",
@@ -320,7 +320,7 @@
     "script": "`\"examples/cube-glass\"`, `\"examples/cube-pipe\"`, `\"examples/cube-tide\"` or `\"examples/cube-gravel\"`."
    },
    "needs": "a track that is not in AUDIO",
-   "example": "track.select t=2\ncube.make script=\"examples/cube-glass\"",
+   "example": "track.select track=2\ncube.make script=\"examples/cube-glass\"",
    "see": [
     "cube.try",
     "cube.put",
@@ -329,7 +329,7 @@
   },
   "cube.rec": {
    "about": "Arms the recording of a cube's point, or disarms it. While it is armed, the next drag of the point becomes a path that loops.",
-   "example": "track.select t=2\ncube.rec id=\"tb.k.wire\"",
+   "example": "track.select track=2\ncube.rec id=\"tb.k.wire\"",
    "see": [
     "paths.record"
    ]
@@ -341,7 +341,7 @@
     "row": "The name of the row to blend towards."
    },
    "needs": "a wave cube with a free direction and room for a new cube",
-   "example": "track.select t=2\nop.shape k=0 table=\"SAW\"\ncube.addRow k=0 axis=\"Y\" row=\"SQUARE\"",
+   "example": "track.select track=2\nop.shape operator=0 table=\"SAW\"\ncube.addRow operator=0 axis=\"Y\" row=\"SQUARE\"",
    "see": [
     "op.shape",
     "cube.put"

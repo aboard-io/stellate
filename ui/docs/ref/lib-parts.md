@@ -10,7 +10,7 @@ use "parts"
 
 It brings in [`instrument`](lib-instrument.md), and their functions work too.
 
-Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument inst=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.
+Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument instrument=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.
 
 Some parts move something solid and some move air. A bow plays a string, a bar, a membrane or a plate. A reed or a slap plays a pipe. When two parts do not fit, the script stops with a sentence that says what to use.
 
@@ -135,7 +135,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("HARP", [pluck({hold: 0.4}), string({}), body({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -167,7 +167,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("PIANO", [hammer({}), [string({detune: -1}), string({detune: 1})], board({}), body({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -199,7 +199,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("MARIMBA", [strike({hard: 1e8}), bar({decay: 1.5}), air({}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -231,7 +231,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("BOWED BAR", [bow({force: 2}), bar({}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -265,7 +265,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("FLUTE", [breath({}), flue({}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -297,7 +297,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("CLARINET", [reed({stiffness: 5000}), tube({}), bell({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -329,7 +329,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("HORN", [lips({}), flue({radius: 0.01}), bell({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -361,7 +361,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("SLAP TUBE", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -393,7 +393,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("WIND HARP", [wind({gust: 0.6}), string({loss: 0.9995}), body({}), room({mix: 0.4})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -427,7 +427,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("LONG STRING", [pluck({}), string({place: 0.3, loss: 0.9993}), body({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -459,7 +459,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("CARDBOARD", [slap({}), pipe({walls: 8}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -491,7 +491,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("DARK FLUTE", [breath({}), flue({bright: 2500}), room({mix: 0.3})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -523,7 +523,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("SAX", [reed({}), tube({flare: 1.4}), bell({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -555,7 +555,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("VIBES", [strike({}), bar({decay: 6}), air({}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -587,7 +587,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("KETTLE", [strike({mass: 0.03, hard: 1e7}), membrane({}), room({mix: 0.3})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -621,7 +621,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("BOWED PLATE", [bow({}), plate({}), air({}), room({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -653,7 +653,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("DULCIMER", [strike({hard: 1e9}), [string({detune: -2}), string({detune: 2})], board({}), body({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -686,7 +686,7 @@ Returns: (map) The part, for the list of `build`.
 use "parts"
 let i = build("SCREW PIANO", [hammer({}), string({}), body({})])
 fix(i, bolt({weight: 0.2}), "string", 0.35)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -719,7 +719,7 @@ Returns: (map) The part, for the list of `build`.
 use "parts"
 let i = build("MUTED", [hammer({}), string({}), body({})])
 fix(i, rubber({}), "string", 0.5)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -752,7 +752,7 @@ Returns: (map) The part, for the list of `build`.
 use "parts"
 let i = build("BUZZING", [pluck({}), string({}), body({})])
 fix(i, rattle({play: 0.0001}), "string", 0.5)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -784,7 +784,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("SMALL GUITAR", [pluck({}), string({}), body({pitch: 1.6})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -816,7 +816,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("OBOE", [reed({width: 0.009}), tube({}), bell({cutoff: 1800})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -848,7 +848,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("GLOCK", [strike({hard: 1e11, mass: 0.01}), bar({}), air({})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -880,7 +880,7 @@ Returns: (map) The part, for the list of `build`.
 ```spl alone
 use "parts"
 let i = build("CHAPEL", [bow({}), string({}), body({}), room({mix: 0.4, decay: 3})])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1066,7 +1066,7 @@ use "parts"
 let i = build("SLAP TUBE", [slap({speed: 3}), pipe({}), room({decay: 0.9})])
 knob(i, "SLAP", "How fast the paddle lands", "slap.speed", 1, 6)
 keys_for(i, 36, 72)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1134,7 +1134,7 @@ use "parts"
 let i = build("PREPARED", [hammer({}), [string({}), string({detune: 0.6})], board({}), body({})])
 fix(i, bolt({weight: 0.2}), "string2", 0.35)
 knob(i, "SCREW", "How heavy the screw is", "bolt.weight", 0.02, 1)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1225,7 +1225,7 @@ Table: Parameters of touch
 use "parts"
 let i = build("GENTLE", [hammer({}), string({}), body({})])
 touch(i, 0.08, 0.7)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1256,7 +1256,7 @@ Table: Parameters of ring_on
 use "parts"
 let i = build("OPEN HARP", [pluck({}), string({loss: 0.9995}), body({})])
 ring_on(i)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1289,7 +1289,7 @@ Table: Parameters of damp_after
 use "parts"
 let i = build("DAMPED VIBES", [strike({}), bar({decay: 6}), air({}), room({})])
 damp_after(i, ["bar"], 0.2)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -1329,7 +1329,7 @@ Errors: It stops when there is no such part or setting, or when the part is set 
 use "parts"
 let i = build("TWO STRINGS", [hammer({}), [string({}), string({detune: 1})], board({}), body({})])
 knob(i, "DECAY", "How long the strings ring", ["string.loss", "string2.loss"], 0.99, 0.9995)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result

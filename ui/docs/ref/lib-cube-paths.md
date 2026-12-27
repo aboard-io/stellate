@@ -20,6 +20,8 @@ Table: Functions of cube-paths
 
 | Function | What it does |
 | --- | --- |
+| [`cube_is`](#cube-is) | (a cube, or why not). |
+| [`cube_place`](#cube-place) | (a place as numbers: a name looked up, a list padded, a moved name moved, and each axis kept 0 to 127, round a wrapped one). |
 | [`path`](#path) | Checks a path and returns a copy of it. |
 | [`slide_path`](#slide-path) | Returns a path with every place moved by the same amount, as a melody is transposed. |
 | [`mirror_path`](#mirror-path) | Returns a path mirrored across the middle of the cube, as a melody is inverted. |
@@ -35,6 +37,37 @@ Table: Functions of cube-paths
 | [`answer_path`](#answer-path) | Returns a path that goes back the way another one came, mirrored in Y. |
 | [`save_path`](#save-path) | Keeps a path in the paths of the song under a name. |
 | [`path_named`](#path-named) | Returns a path that the song keeps, by its name. |
+
+## cube_is
+
+```text
+cube_is(c, where)
+```
+
+(a cube, or why not).
+
+Table: Parameters of cube_is
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `c` |  |  |
+| `where` |  |  |
+
+## cube_place
+
+```text
+cube_place(c, p, where)
+```
+
+(a place as numbers: a name looked up, a list padded, a moved name moved, and each axis kept 0 to 127, round a wrapped one).
+
+Table: Parameters of cube_place
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `c` |  |  |
+| `p` |  |  |
+| `where` |  |  |
 
 ## path
 

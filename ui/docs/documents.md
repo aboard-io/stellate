@@ -34,8 +34,8 @@ song.name value="ON A STAFF"
 song.key value=7
 song.scale value="MAJOR"
 song.bpm value=100
-preset.load for="patch" name="Plucked string, synth" t=2
-phrase.put t=2 bar=1 bars=2 text="g4@2 a4@2 b4@4 d5@4 b4@4 | a4@2 g4@2 e4@4 g4@8"
+preset.load for="patch" name="Plucked string, synth" track=2
+phrase.put track=2 bar=1 bars=2 text="g4@2 a4@2 b4@4 d5@4 b4@4 | a4@2 g4@2 e4@4 g4@8"
 ```
 
 ## Changing a cell
@@ -74,7 +74,7 @@ The last line of a cell is shown when it is a value. This cell makes a list of 6
 
 ```spl
 let wave = []
-for i in range(64)
+for i in 0..64
   push(wave, sin(i / 64 * 6.2832) + 0.4 * sin(i / 64 * 6.2832 * 3))
 end
 wave
@@ -112,9 +112,9 @@ let k = field("k", "Some words", 40, "type here")
 The next cell uses the values. When you move a control, it runs again and prints the new ones. Music that plays goes on from its place.
 
 ```spl
-say "slider " + a.value + ", knob " + b.value + ", switch " + c.value + ", choice " + d.value
-say "pad " + e.x + " and " + e.y + ", steps " + f.value
-say "grid " + g.value + ", cube " + h.x + " " + h.y + " " + h.z
+say f"slider {a.value}, knob {b.value}, switch {c.value}, choice {d.value}"
+say f"pad {e.x} and {e.y}, steps {f.value}"
+say f"grid {g.value}, cube {h.x} {h.y} {h.z}"
 say k.value
 ```
 

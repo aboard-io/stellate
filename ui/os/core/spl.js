@@ -9,13 +9,12 @@
 //   let n = 4                            a variable: a number, a string, true, false, none, a list or a map
 //   n = n + 1                            set again; xs[2] = 5, m.name = "A", m["two words"] = 1
 //   song.bpm value=124                   a command: its id, then name=value arguments (an expression each)
-//   repeat 4 as i ... end                a loop (i 0 to 3); `repeat n` without a name
+//   for i in 0..4 ... end                a loop (i 0 to 3; `0..64 by 16` in steps); `repeat 4` with no name
 //   for x in xs as i ... end             each item of a list (a string's letters, a map's names)
 //   while n < 10 ... end                 a loop while it holds; break and continue in any loop
 //   if n > 2 ... else ... end            a choice
 //   def f(a, b) ... return a + b end     a function; called as f(1, 2), alone on a line or in an expression
 //   let g = f                            a function's name alone is the function, as a value (the string "f")
-//   call(g, 1, 2)                        a function called by its name: f(1, 2) (one that runs no command)
 //   use "euclid"                         a library's functions, from the host (ui/spl/libraries/euclid.spl)
 //   say "BARS " + n                      a line to the output
 //   fail "WHY"                           stop here, with why
@@ -39,17 +38,17 @@
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'elif', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
     'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here', 'export']);
-  const TYPE_MAP = /** @type {Record<string, string>} */ ({ num: 'num', number: 'num', str: 'str', string: 'str', bool: 'bool', boolean: 'bool', list: 'list', map: 'map', fn: 'fn', func: 'fn', function: 'fn', none: 'none', any: 'any', dyn: 'any' });
+  const TYPE_MAP = /** @type {Record<string, string>} */ ({ num: 'num', str: 'str', bool: 'bool', list: 'list', map: 'map', fn: 'fn', none: 'none', any: 'any' });
   const VALID_TYPES = 'num, str, bool, list, map, fn, none, any';
   const CLOSURES = new WeakMap(); // fn -> { name, ps, minArity, maxArity, hasRest, env, file, line, async, defaults }
   /** @param {string} raw @param {number} line */
-  const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, 'UNKNOWN TYPE ' + String(raw).toUpperCase() + ': USE ' + VALID_TYPES); return t; };
+  const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, 'There is no type ' + String(raw) + ': use ' + VALID_TYPES); return t; };
   /** @param {any} f @param {any} meta */
   const mkFn = (f, meta) => { CLOSURES.set(f, meta); return f; };
   // a word SPL keeps for itself, said as such where a name was wanted (break, list, type: not a name of the script's)
   /** @param {any} t @returns {string} */
-  const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? t.v.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME'
-    : FUNCS.has(t.v) ? t.v.toUpperCase() + ' IS RESERVED (ONE OF SPL\'S OWN FUNCTIONS): PICK ANOTHER NAME' : '';
+  const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? t.v + ' is a word of SPL\'s own: pick another name'
+    : FUNCS.has(t.v) ? t.v + ' is one of SPL\'s own functions: pick another name' : '';
   // blocks written in a notation of their own (a MANGLE's formulas, os/core/spl-mangle.js): WORD NAME ... END, the lines
   // between kept as written and read by the block's reader into calls of a library's functions: { lib, calls: [[f, ...values]] }
   // (text: the block as written, the comment lines just above it to its END: what a design made by it shows as its SPL)
@@ -59,7 +58,7 @@
 
   // ---------------------------------------------------------------- the words of a line
   // (sticky: each read where the last left off)
-  const RE_NUM = /(\d+(?:\.(?!\.)\d*)?|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.=|\.\.|=>|->|[-+*/%<>()=,\[\]{}:?|]/y;
+  const RE_NUM = /(\d+(?:\.(?!\.)\d*)?|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.|=>|->|[-+*/%<>()=,\[\]{}:?|]/y;
   /** @param {RegExp} re @param {string} s @param {number} i */
   const at = (re, s, i) => { re.lastIndex = i; return re.exec(s); };
   // (a line's words kept by its text, as read: a line met again, in a library or a script, a later run or the same
@@ -108,7 +107,7 @@
             }
             if (depth !== 0) err('Add } to close { in f-string.');
             const inner = s.slice(j + 1, k - 1);
-            if (!inner.trim()) err('EMPTY {} IN F-STRING');
+            if (!inner.trim()) err('{} in f"..." wants something in it. For the braces themselves, {{ }}');
             parts.push({ k: 'expr', tk: lex(inner, line) });
             j = k; continue;
           }
@@ -117,7 +116,7 @@
         }
         if (j >= s.length) err('Add " at the end of the text.');
         flush();
-        out.push({ t: 'fstr', parts }); i = j + 1; continue;
+        out.push({ t: 'fstr', parts, raw: s.slice(i + 2, j) }); i = j + 1; continue;
       }
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
@@ -134,7 +133,7 @@
       }
       const op = at(RE_OP, s, i);
       if (op) { out.push({ t: 'op', v: op[0] }); i += op[0].length; continue; }
-      err('WHAT IS ' + s[i] + '?');
+      err(s[i] === '&' ? 'In SPL it is and: a > 1 and b > 1' : s[i] === '!' ? 'In SPL it is not: not a' : s[i] === ';' ? 'Each statement has a line of its own, with no ;' : 'What is ' + s[i] + '?');
     }
     return out;
   }
@@ -158,6 +157,13 @@
   // a random source the same on every run (mulberry32), seeded by seed(n); a run starts at seed 88
   const RNG = { s: 88 };
   const rand = () => { let t = (RNG.s = (RNG.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // A step is a line run or a time round a loop. What a function does to a long list or text is work too, so it is
+  // charged for by its length: no few lines can hold the page, or fill its memory. METER is the run that pays.
+  /** @type {{ s: number, m: number, l: number, done?: boolean }} */ const NOBODY = { s: 0, m: Infinity, l: 0 };
+  let METER = NOBODY;
+  /** @param {number} l the line (0: the one being run) @param {number} n */
+  const work = (l, n) => { if ((METER.s += Math.ceil(n)) > METER.m) throw spErr(l || METER.l, tooMuch(METER.m)); };
+  const tooMuch = (/** @type {number} */ m) => 'This takes more than ' + m + ' steps. Is there a loop that does not end?';
   const isInt = Number.isInteger, hasOwn = Object.prototype.hasOwnProperty; // (held: a global read is slow in some hosts' realms)
   const isNum = (/** @type {any} */ x) => typeof x === 'number', isList = Array.isArray, isMap = (/** @type {any} */ x) => x != null && typeof x === 'object' && !Array.isArray(x);
   // The same curve runs in both directions. A typed measurement selects
@@ -202,6 +208,12 @@
   const NUMS = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, abs: Math.abs, ceil: Math.ceil,
     float32: Math.fround, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan2: Math.atan2, exp: Math.exp, log: Math.log, pow: Math.pow, sign: Math.sign,
     clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), log2: Math.log2 });
+  /** a function by its name in a sentence; one with none @param {string} name @param {boolean} [first] */
+  const called = (name, first) => (name !== '<lambda>' ? name : first ? 'This function' : 'f');
+  /** what MAP and the like give a function: the item, and its place too if it cannot do without (one with a value of its own keeps it) @param {number} l @param {string} op @param {number} needs @param {number} takes */
+  const handed = (l, op, needs, takes) => { if (needs > 2) throw spErr(l, op + ' gives its function the item and its place, and this one wants ' + needs); return needs > 1 ? 2 : Math.min(takes, 1); };
+  /** text as it is; a number or a truth as SAY prints it; anything else is no text @param {number} l @param {string} who @param {any} x @returns {string} */
+  const text = (l, who, x) => { if (typeof x === 'string') return x; if (isNum(x) || typeof x === 'boolean') return show(x); throw spErr(l, who + ' wants some text, not ' + show(x)); };
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
     // SPL lists are mutable. Leave the model's cached intervals alone.
@@ -214,49 +226,52 @@
       return result.value;
     },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
-    str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'NOT A NUMBER: ' + show(x)); return n; },
-    upper: (l, s) => String(s).toUpperCase(), lower: (l, s) => String(s).toLowerCase(), trim: (l, s) => String(s).trim(),
-    type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'number' : 'string',
-    slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'SLICE WANTS A LIST OR A STRING'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
-    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'JOIN WANTS A LIST'); return x.map(show).join(sep == null ? '' : String(sep)); },
-    split: (l, s, sep) => cap(l, String(s).split(sep == null ? '' : String(sep))),
-    keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'KEYS WANTS A MAP'); return Object.keys(m); },
-    has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, String(k)) : isList(m) ? m.includes(k) : String(m).includes(String(k)),
-    index: (l, x, v) => isList(x) ? x.indexOf(v) : String(x).indexOf(String(v)),
-    push: (l, x, v) => { if (!isList(x)) throw spErr(l, 'PUSH WANTS A LIST'); if (x.length >= MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); x.push(v); return x; },
-    pop: (l, x) => { if (!isList(x)) throw spErr(l, 'POP WANTS A LIST'); return x.length ? x.pop() : null; },
-    range: (l, a, b, st) => { if (b == null) { b = a; a = 0; } st = st == null ? 1 : st; if (!isNum(a) || !isNum(b) || !isNum(st) || st === 0) throw spErr(l, 'RANGE WANTS NUMBERS'); const o = []; for (let i = a; st > 0 ? i < b : i > b; i += st) { if (o.length >= MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); o.push(i); } return o; },
-    list: (l, n, v) => { if (!isNum(n) || n < 0 || n > MAX_LEN) throw spErr(l, 'A LIST OF 0 TO ' + MAX_LEN); return Array.from({ length: Math.floor(n) }, () => copy(v)); },
-    sort: (l, x) => { if (!isList(x)) throw spErr(l, 'SORT WANTS A LIST'); return x.slice().sort((a, b) => isNum(a) && isNum(b) ? a - b : show(a) < show(b) ? -1 : show(a) > show(b) ? 1 : 0); },
-    reverse: (l, x) => isList(x) ? x.slice().reverse() : String(x).split('').reverse().join(''),
-    sum: (l, x) => { if (!isList(x) || !x.every(isNum)) throw spErr(l, 'SUM WANTS A LIST OF NUMBERS'); return x.reduce((a, b) => a + b, 0); },
-    seed: (l, n) => { if (!isNum(n)) throw spErr(l, 'SEED WANTS A NUMBER'); RNG.s = n | 0; return null; },
+    str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'This is no number: ' + show(x)); return n; },
+    upper: (l, s) => text(l, 'upper', s).toUpperCase(), lower: (l, s) => text(l, 'lower', s).toLowerCase(), trim: (l, s) => text(l, 'trim', s).trim(),
+    type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'num' : 'str',
+    slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'slice wants a list or some text'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
+    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'join wants a list'); return x.map(show).join(sep == null ? '' : text(l, 'join', sep)); },
+    split: (l, s, sep) => cap(l, text(l, 'split', s).split(sep == null ? '' : text(l, 'split', sep))),
+    keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'keys wants a map'); return Object.keys(m); },
+    has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, show(k)) : isList(m) ? m.includes(k) : text(l, 'has', m).includes(show(k)),
+    index: (l, x, v) => isList(x) ? x.indexOf(v) : text(l, 'index', x).indexOf(show(v)),
+    push: (l, x, v) => { if (!isList(x)) throw spErr(l, 'push wants a list'); if (x.length >= MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); x.push(v); return x; },
+    pop: (l, x) => { if (!isList(x)) throw spErr(l, 'pop wants a list'); return x.length ? x.pop() : null; },
+    list: (l, n, v) => { if (!isNum(n) || n < 0 || n > MAX_LEN) throw spErr(l, 'A list holds from 0 to ' + MAX_LEN); return Array.from({ length: Math.floor(n) }, () => copy(v)); },
+    sort: (l, x) => { if (!isList(x)) throw spErr(l, 'sort wants a list'); return x.slice().sort((a, b) => isNum(a) && isNum(b) ? a - b : show(a) < show(b) ? -1 : show(a) > show(b) ? 1 : 0); },
+    reverse: (l, x) => isList(x) ? x.slice().reverse() : text(l, 'reverse', x).split('').reverse().join(''),
+    sum: (l, x) => { if (!isList(x) || !x.every(isNum)) throw spErr(l, 'sum wants a list of numbers'); return x.reduce((a, b) => a + b, 0); },
+    seed: (l, n) => { if (!isNum(n)) throw spErr(l, 'seed wants a number'); RNG.s = n | 0; return null; },
     rand: () => rand(),
-    randint: (l, a, b) => { if (!isNum(a) || !isNum(b)) throw spErr(l, 'RANDINT WANTS NUMBERS'); return a + Math.floor(rand() * (b - a + 1)); },
-    pick: (l, x) => { if (!isList(x) || !x.length) throw spErr(l, 'PICK WANTS A LIST WITH SOMETHING IN IT'); return x[Math.floor(rand() * x.length)]; },
+    randint: (l, a, b) => { if (!isNum(a) || !isNum(b)) throw spErr(l, 'randint wants numbers'); return a + Math.floor(rand() * (b - a + 1)); },
+    pick: (l, x) => { if (!isList(x) || !x.length) throw spErr(l, 'pick wants a list with something in it'); return x[Math.floor(rand() * x.length)]; },
     copy: (l, x) => copy(x),
     fill: (l, d, g) => fill(l, d, g),
-    // format("Turn {knob} up", {knob: "CUTOFF"}): a sentence with its values in place, which translates as one sentence
-    format: (l, s, m) => { if (typeof s !== 'string' || !isMap(m)) throw spErr(l, 'FORMAT WANTS A STRING AND A MAP'); return s.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (a, k) => Object.prototype.hasOwnProperty.call(m, k) ? (typeof m[k] === 'string' ? m[k] : show(m[k])) : a); },
   };
-  // (call(f, ...): a function given by its name; map/filter/find/any/all: list helpers over a function name)
+  /** what each does to what it is given, for one item of a list or eight letters of a text @type {Record<string, number>} */
+  const DOES = { join: 4, split: 2, has: 0.125, index: 0.125, sort: 8, reverse: 1, sum: 1 };
+  for (const f of Object.keys(DOES)) { const does = MORE[f], by = DOES[f]; MORE[f] = (l, x, ...more) => { work(l, 1 + (isList(x) ? x.length : typeof x === 'string' ? x.length / 8 : 0) * by); return does(l, x, ...more); }; }
+  { const { join } = MORE; MORE.join = (l, x, by) => { const t = join(l, x, by); if (t.length > MAX_LEN) throw spErr(l, 'A text holds ' + MAX_LEN + ' at most'); return t; }; }
+  { const { slice, list } = MORE; MORE.slice = (l, x, a, b) => { const y = slice(l, x, a, b); work(l, isList(y) ? y.length : 1); return y; }; MORE.list = (l, n, v) => { if (n > 0) work(l, n); return list(l, n, v); }; }
+  // (map/filter/find/any/all: list helpers over a function or its name)
   const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
-  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), ['call'], [...ARR_FNS]));
+  const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), [...ARR_FNS]));
   /** @param {number} l @param {any[]} x */
-  const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); return x; };
+  const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
-  function show(x) {
+  function show(x, deep = 0) {
     if (x == null) return 'none';
-    if (typeof x === 'function') return '<fn ' + (CLOSURES.get(x)?.name || 'lambda') + '>';
-    if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v)).join(', ') + ']';
-    if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k]))).join(', ') + '}';
+    if (typeof x === 'object') { if (deep > 100) throw spErr(METER.l, 'This goes more than 100 deep: does it hold itself?'); work(0, 20 + 20 * (isList(x) ? x.length : 1)); }
+    if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? 'the function ' + nm : 'a function'; }
+    if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v, deep + 1)).join(', ') + ']';
+    if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k], deep + 1))).join(', ') + '}';
     return String(x);
   }
   /** a default filled in by what is given (a preset written as what differs from its kind's: ui/spl/libraries/presets.spl): maps
    * field by field, the default's fields first in its order, then the fields it lacks in the order given; lists place
    * by place, a place not given the default's; anything else what is given @param {number} l @param {any} d @param {any} g @returns {any} */
   function fill(l, d, g, n = 0) {
-    if (n > 32) throw spErr(l, 'FILL GOES 32 DEEP AT MOST');
+    if (n > 32) throw spErr(l, 'fill goes 32 deep at most');
     if (isMap(d) && isMap(g)) {
       /** @type {Record<string, any>} */ const o = {};
       for (const k of Object.keys(d)) if (!BAD_KEYS.has(k)) o[k] = Object.prototype.hasOwnProperty.call(g, k) ? fill(l, d[k], g[k], n + 1) : copy(d[k]);
@@ -270,12 +285,13 @@
   function copy(x, d = 0) {
     if (x == null || typeof x !== 'object') return x === undefined ? null : x;
     if (d > 32) return null;
+    work(0, 8 + (isList(x) ? x.length : 0));
     if (isList(x)) return x.map(v => copy(v, d + 1));
     /** @type {Record<string, any>} */ const o = {}; for (const k of Object.keys(x)) if (!BAD_KEYS.has(k)) o[k] = copy(x[k], d + 1); return o;
   }
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
-  const PREC = { '|': 0.25, '??': 0.5, or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '..': 4.5, '..=': 4.5, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+  const PREC = { '|': 0.25, '??': 0.5, or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '..': 4.5, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
   /** check whether an AST node contains an unshadowed `_` pipe placeholder @param {any} node @returns {number} */
   function countPlaceholder(node) {
     if (!node || typeof node !== 'object') return 0;
@@ -331,7 +347,7 @@
   /** check for leftover unpiped partial arrOp calls @param {any} node @param {number} line */
   function assertNoPartialArrOp(node, line) {
     if (!node || typeof node !== 'object') return;
-    if (node.k === 'arrop_part') throw spErr(node.line || line, node.f.toUpperCase() + ' WANTS (LIST, FN)');
+    if (node.k === 'arrop_part') throw spErr(node.line || line, node.f + ' wants a list, then a function');
     if (node.a) assertNoPartialArrOp(node.a, line);
     if (node.b) assertNoPartialArrOp(node.b, line);
     if (node.e) assertNoPartialArrOp(node.e, line);
@@ -356,7 +372,6 @@
       return node;
     }
     if (rhs.k === 'var' && !rhs.n.includes('.')) {
-      if (rhs.n === 'call') throw spErr(line, 'CALL WANTS A FUNCTION: call(f, ...)');
       if (FUNCS.has(rhs.n)) return { k: 'fn', f: rhs.n, args: [lhs], line };
       return { k: 'call', f: rhs.n, args: [lhs], line };
     }
@@ -370,7 +385,7 @@
       if (rhs.k === 'arrop') return { k: 'dcall', f: { k: 'var', n: rhs.f }, args: [lhs, rhs.xs, rhs.fn], line };
       return { ...rhs, args: [lhs].concat(rhs.args), line: rhs.line || line };
     }
-    throw spErr(line, 'PIPE |> WANTS A FUNCTION OR CALL ON THE RIGHT');
+    throw spErr(line, 'What follows | is a function: xs | sort');
   }
   /** parse parameter declarations shared by def, dsp, and lambdas
    * @param {any[]} tk @param {number} start @param {number} line @param {boolean} allowDefaults @param {boolean} allowTypes */
@@ -381,14 +396,14 @@
     while (tk[i] && tk[i].v !== ')') {
       const t = tk[i];
       if (reserved(t)) throw spErr(t.line || line, reserved(t));
-      if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, 'A FUNCTION\'S INPUTS ARE NAMES');
+      if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, 'What a function is given is named: def f(a, b)');
       const pn = t.v;
-      if (ps.includes(pn)) throw spErr(t.line || line, pn.toUpperCase() + ' TWICE');
+      if (ps.includes(pn)) throw spErr(t.line || line, 'Two inputs are called ' + pn);
       ++i;
       let type = null;
       if (allowTypes && tk[i]?.t === 'op' && tk[i].v === ':') {
         ++i;
-        if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A TYPE NAME AFTER :');
+        if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'A type follows the colon: def f(a: num)');
         type = normType(tk[i].v, tk[i].line || line);
         ++i;
       }
@@ -405,25 +420,25 @@
           }
           ++i;
         }
-        if (i === startD) throw spErr(line, 'EXPECTED DEFAULT VALUE FOR ' + pn.toUpperCase());
+        if (i === startD) throw spErr(line, 'Nothing after = for ' + pn);
         const dr = expr(tk.slice(startD, i), line);
-        if (dr.rest.length) throw spErr(line, 'MORE THAN WANTED IN DEFAULT: ' + dr.rest.map(x => x.v).join(' '));
+        if (dr.rest.length) throw spErr(line, 'This does not belong after the default: ' + dr.rest.map(x => x.v).join(' '));
         dflt = dr.e;
         seenDefault = true;
       } else if (seenDefault) {
-        throw spErr(t.line || line, 'PARAMETER ' + pn.toUpperCase() + ' NEEDS A DEFAULT VALUE');
+        throw spErr(t.line || line, '' + pn + ' needs a default too: it follows one that has');
       }
       ps.push(pn);
       params.push({ name: pn, type, default: dflt });
       if (tk[i] && tk[i].v === ',') ++i;
-      else if (!tk[i] || tk[i].v !== ')') throw spErr(tk[i]?.line || line, 'DEF F(A, B)');
+      else if (!tk[i] || tk[i].v !== ')') throw spErr(tk[i]?.line || line, 'A function is written def name(a, b), then its lines, then end');
     }
-    if (!tk[i]) throw spErr(line, 'DEF F(A, B)');
+    if (!tk[i]) throw spErr(line, 'A function is written def name(a, b), then its lines, then end');
     ++i; // consume ')'
     let retType = null;
     if (allowTypes && tk[i]?.t === 'op' && tk[i].v === '->') {
       ++i;
-      if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A RETURN TYPE AFTER ->');
+      if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'A type follows ->: def f(a) -> num');
       retType = normType(tk[i].v, tk[i].line || line);
       ++i;
     }
@@ -434,7 +449,7 @@
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
-    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'WANTED ' + v); ++p; };
+    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'Here a ' + v + ' is wanted' + (peek() && peek().line === (tk[p-1]?.line || line) ? ', not ' + String(peek().v) : '')); ++p; };
     /** parse positional and named call arguments (inside parentheses, after '(') */
     function callArgs() {
       /** @type {any[]} */ const args = [];
@@ -444,12 +459,12 @@
         for (;;) {
           if (peek() && peek().t === 'id' && !peek().v.includes('.') && tk[p + 1]?.t === 'op' && tk[p + 1].v === '=') {
             const kn = next().v; ++p; // consume '='
-            if (BAD_KEYS.has(kn)) throw spErr(line, 'NO ARGUMENT ' + kn);
-            if (seenKw.has(kn)) throw spErr(line, 'DUPLICATE ARGUMENT ' + kn.toUpperCase());
+            if (BAD_KEYS.has(kn)) throw spErr(line, 'There is no argument ' + kn);
+            if (seenKw.has(kn)) throw spErr(line, 'Given twice: ' + kn);
             seenKw.add(kn);
             kw.push([kn, ternary()]);
           } else {
-            if (kw.length) throw spErr(peek()?.line || line, 'POSITIONAL ARGUMENT AFTER NAMED ARGUMENT');
+            if (kw.length) throw spErr(peek()?.line || line, 'Those without a name come first: f(1, b=2)');
             args.push(ternary());
           }
           if (is(',')) { ++p; if (is(')')) break; } else break;
@@ -493,7 +508,7 @@
           ++p;
           if (is('[')) { ++p; path.push(ternary()); want(']'); }
           else if (peek() && peek().t === 'id') { for (const seg of next().v.split('.')) path.push(seg); }
-          else throw spErr(peek()?.line || line, 'WANTED A NAME OR [ AFTER ?.');
+          else throw spErr(peek()?.line || line, 'A name or [ follows ?.');
         } else if (is('(')) {
           flush();
           ++p;
@@ -507,17 +522,17 @@
     }
     /** @returns {any} */
     function atom() {
-      const t = next(); if (!t) throw spErr(t?.line || line, 'AN EXPRESSION ENDS TOO SOON');
+      const t = next(); if (!t) throw spErr(t?.line || line, 'Something is missing at the end of this line');
       const tl = t.line || line;
       if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v, line: tl };
       if (t.t === 'fstr') {
         const parts = t.parts.map((/** @type {any} */ pt) => {
           if (pt.k === 'str') return { k: 'lit', v: pt.v, line: tl };
           const er = expr(pt.tk, tl);
-          if (er.rest.length) throw spErr(tl, 'MORE THAN WANTED IN F-STRING: ' + er.rest.map((/** @type {any} */ x) => x.v).join(' '));
+          if (er.rest.length) throw spErr(tl, 'This does not belong in { }: ' + er.rest.map((/** @type {any} */ x) => x.v).join(' '));
           return er.e;
         });
-        return { k: 'fstr', parts, line: tl };
+        return { k: 'fstr', parts, raw: t.raw, line: tl };
       }
       if (t.t === 'op' && t.v === '(') {
         p--; // step back so isParenLambda sees '('
@@ -548,7 +563,7 @@
           ++p;
           const vt = next();
           if (reserved(vt)) throw spErr(vt?.line || tl, reserved(vt));
-          if (!vt || vt.t !== 'id' || vt.v.includes('.')) throw spErr(tl, 'LIST COMPREHENSION WANTS A NAME: [E FOR X IN XS]');
+          if (!vt || vt.t !== 'id' || vt.v.includes('.')) throw spErr(tl, 'A list made from another is written [x * 2 for x in xs]');
           want('in');
           const iter = ternary();
           let as = null;
@@ -556,7 +571,7 @@
             ++p;
             const at = next();
             if (reserved(at)) throw spErr(at?.line || tl, reserved(at));
-            if (!at || at.t !== 'id' || at.v.includes('.')) throw spErr(tl, 'AS WANTS A NAME');
+            if (!at || at.t !== 'id' || at.v.includes('.')) throw spErr(tl, 'A name follows as');
             as = at.v;
           }
           let cond = null;
@@ -576,8 +591,8 @@
         /** @type {any[]} */ const kv = [];
         while (!is('}')) {
           if (is('...')) { ++p; kv.push({ spread: true, e: ternary() }); if (!is('}')) want(','); continue; }
-          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
-          if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, 'NO NAME ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
+          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, 'A map\'s names are words, or text in quotes: {a: 1, "b c": 2}');
+          if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, 'There is no name ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
         }
         ++p; return postfix({ k: 'map', kv, line: tl });
       }
@@ -598,31 +613,30 @@
             const parts = t.v.split('.');
             const base = parts[0] === 'song' ? { k: 'read', path: parts.slice(1) }
               : parts[0] === 'here' ? { k: 'read', path: parts.slice(1), here: true }
-              : KEYWORDS.has(parts[0]) ? (() => { throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase()); })()
+              : KEYWORDS.has(parts[0]) ? (() => { throw spErr(tl, 'There is no function ' + t.v); })()
               : { k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) };
             return postfix(kw ? { k: 'dcall', f: base, args, kw, line: tl } : { k: 'dcall', f: base, args, line: tl });
           }
-          if (KEYWORDS.has(t.v)) throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase());
-          if (t.v === 'call') { if (!args.length) throw spErr(tl, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix(kw ? { k: 'dcall', f: args[0], args: args.slice(1), kw, line: tl } : { k: 'dcall', f: args[0], args: args.slice(1), line: tl }); }
+          if (KEYWORDS.has(t.v)) throw spErr(tl, 'There is no function ' + t.v);
           if (ARR_FNS.has(t.v)) {
-            if (kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES (LIST, FN)');
+            if (kw) throw spErr(tl, t.v + ' takes a list, then a function, with no names');
             if (args.length === 1) return postfix({ k: 'arrop_part', f: t.v, fn: args[0], line: tl });
-            if (args.length !== 2) throw spErr(tl, t.v.toUpperCase() + ' WANTS (LIST, FN)');
+            if (args.length !== 2) throw spErr(tl, t.v + ' wants a list, then a function');
             return postfix({ k: 'arrop', f: t.v, xs: args[0], fn: args[1], line: tl });
           }
           if (FUNCS.has(t.v) && !kw) return postfix({ k: 'fn', f: t.v, args, line: tl });
-          if (FUNCS.has(t.v) && kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES POSITIONAL ARGUMENTS');
+          if (FUNCS.has(t.v) && kw) throw spErr(tl, t.v + ' takes its values in order, with no names');
           return postfix(kw ? { k: 'call', f: t.v, args, kw, line: tl } : { k: 'call', f: t.v, args, line: tl });
         }
         // a name, or a read of the song (song.a.b, then [i] and .c)
         const parts = t.v.split('.');
         if (parts[0] === 'song') return postfix({ k: 'read', path: parts.slice(1) });
         if (parts[0] === 'here') { return postfix({ k: 'read', path: parts.slice(1), here: true }); }
-        if (KEYWORDS.has(parts[0])) throw spErr(tl, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
+        if (KEYWORDS.has(parts[0])) throw spErr(tl, parts[0] + ' is a word of SPL\'s own, not a name');
         if (parts.length > 1) { return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
         return postfix({ k: 'var', n: t.v, line: tl });
       }
-      throw spErr(tl, 'WHAT IS ' + String(t.v) + '?');
+      throw spErr(tl, 'What is ' + String(t.v) + '?');
     }
     /** @param {number} min @returns {any} */
     function bin(min) {
@@ -634,7 +648,11 @@
         ++p;
         const b = bin(pr);
         if (t.v === '|') a = makePipe(a, b, t.line || start || line);
-        else if (t.v === '..' || t.v === '..=') a = { k: 'range', a, b, inc: t.v === '..=', line: t.line || start || line };
+        else if (t.v === '..') {
+          a = { k: 'range', a, b, by: null, line: t.line || start || line };
+          // (0..64 by 16: a step. by= is a command's argument)
+          if (tk[p]?.t === 'id' && tk[p].v === 'by' && !(tk[p + 1]?.t === 'op' && tk[p + 1].v === '=')) { ++p; a.by = bin(pr); }
+        }
         else a = { k: 'bin', o: t.v, a, b };
       }
       if (start) a.line=start;
@@ -693,6 +711,11 @@
     }
     return -1;
   }
+  /** the place of a sign outside every bracket (-1: none) @param {any[]} tk @param {string} sign */
+  function signAt(tk, sign) {
+    let depth = 0;
+    return tk.findIndex(t => { if (t.t !== 'op') return false; if ('([{'.includes(t.v)) ++depth; else if (')]}'.includes(t.v)) --depth; return depth === 0 && t.v === sign; });
+  }
   /** the place of a word outside every bracket (-1: none) @param {any[]} tk @param {string} word */
   function wordAt(tk, word) {
     let depth = 0;
@@ -704,7 +727,7 @@
     }
     return -1;
   }
-  const HOWS = 'IS, IS NOT, NEAR, BETWEEN, HAS, PLAYS, REPEATS EVERY, FAILS OR CHANGES';
+  const HOWS = 'is, is not, near, between, has, plays, repeats every, fails or changes';
   /**
    * EXPECT's line, after the word: what is looked at (an expression, or a command with its arguments), then how it is
    * judged. xs: the expressions in the order they are worked out, the one looked at first; act: the command, if it is one.
@@ -713,7 +736,7 @@
   function expectation(tk, line) {
     /** @param {any[]} t */ const whole = t => {
       const { e, rest } = expr(t, line);
-      if (rest.length) throw spErr(line, 'MORE THAN WANTED: ' + rest.map(x => x.v).join(' '));
+      if (rest.length) throw spErr(line, 'This does not belong at the end of the line: ' + rest.map(x => x.v).join(' '));
       return e;
     };
     /** @type {any} */ const node = { k: 'expect', how: 'true', xs: [], act: null, not: false };
@@ -724,7 +747,7 @@
       /** @type {Record<string, any>} */ const args = {};
       r = tk.slice(1);
       while (r.length && isName(r[0]) && r[1]?.t === 'op' && r[1].v === '=') {
-        if (BAD_KEYS.has(r[0].v)) throw spErr(line, 'NO ARGUMENT ' + r[0].v);
+        if (BAD_KEYS.has(r[0].v)) throw spErr(line, 'There is no argument ' + r[0].v);
         const got = expr(r.slice(2), line);
         args[r[0].v] = got.e;
         r = got.rest;
@@ -744,7 +767,7 @@
     }
     const how = isName(r[0]) ? r[0].v : '';
     r = r.slice(1);
-    if (node.act && how !== 'fails' && how !== 'changes') throw spErr(line, 'A COMMAND IS EXPECTED TO FAIL OR TO CHANGE SOMETHING');
+    if (node.act && how !== 'fails' && how !== 'changes') throw spErr(line, 'A command is expected to fail or to change something: expect track.add fails');
     node.how = how;
     if (how === 'is') {
       if (isName(r[0]) && r[0].v === 'not') { node.not = true; r = r.slice(1); }
@@ -755,13 +778,13 @@
       if (at >= 0) node.xs.push(whole(r.slice(at + 1)));
     } else if (how === 'between') {
       const at = wordAt(r, 'and');
-      if (at < 0) throw spErr(line, 'EXPECT X BETWEEN A AND B');
+      if (at < 0) throw spErr(line, 'It is written expect x between 1 and 5');
       node.xs.push(whole(r.slice(0, at)), whole(r.slice(at + 1)));
     } else if (how === 'repeats') {
-      if (!isName(r[0]) || r[0].v !== 'every') throw spErr(line, 'EXPECT X REPEATS EVERY N');
+      if (!isName(r[0]) || r[0].v !== 'every') throw spErr(line, 'It is written expect x repeats every 16');
       node.xs.push(whole(r.slice(1)));
     } else if (how === 'has' || how === 'plays' || how === 'fails') {
-      if (!r.length) throw spErr(line, 'EXPECT X ' + how.toUpperCase() + ' WHAT?');
+      if (!r.length) throw spErr(line, 'expect x ' + how + ' what?');
       node.xs.push(whole(r));
     } else if (how === 'changes') {
       if (r.length === 1 && isName(r[0]) && r[0].v === 'nothing') return node;
@@ -769,11 +792,11 @@
         const got = expr(r, line);
         node.xs.push(got.e);
         r = got.rest;
-        if (r.length && r[0].v !== ',') throw spErr(line, 'EXPECT ... CHANGES "PART", "PART"');
+        if (r.length && r[0].v !== ',') throw spErr(line, 'It is written expect ... changes "bpm", "tracks"');
         r = r.slice(1);
       }
-      if (node.xs.length === (node.act ? 0 : 1)) throw spErr(line, 'EXPECT ... CHANGES WHAT? A PART OF THE SONG, OR NOTHING');
-    } else throw spErr(line, 'EXPECT READS ' + HOWS);
+      if (node.xs.length === (node.act ? 0 : 1)) throw spErr(line, 'changes what? A part of the song, or nothing');
+    } else throw spErr(line, 'After expect comes what is tried, then ' + HOWS);
     return node;
   }
 
@@ -829,7 +852,7 @@
         if (open.length || more()) tk=tk.slice();
         while (open.length || more()) {
           if (++n >= lines.length) {
-            if (!open.length) throw spErr(line, 'TEST "NAME" FOR X IN XS, AND WHAT AFTER THE COMMA?');
+            if (!open.length) throw spErr(line, 'Something is missing after the comma: test "name" for x in xs, y in ys');
             const last=open[open.length-1];
             return {ok:false,line:last.line, continuation:line, error:'Add '+last.close+' to close '+last.open};
           }
@@ -842,26 +865,26 @@
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
         const w = tk[0], kw = (/** @type {string} */ v) => w.t === 'id' && w.v === v;
-        const rest = (/** @type {any[]} */ r) => { if (r.length) throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' ')); };
+        const rest = (/** @type {any[]} */ r) => { if (r.length) throw spErr(line, 'This does not belong at the end of the line: ' + r.map(x => x.v).join(' ')); };
         const ex = (/** @type {any[]} */ t) => expr(t, line);
         const name = (/** @type {any} */ t, /** @type {string} */ why) => { if (reserved(t)) throw spErr(line, reserved(t)); if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(line, why); return t.v; };
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
         if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
           raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, imports: imports.slice(), above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('test') && tk[1]?.t === 'str') {
-          if (stack.length > 1) throw spErr(line, 'A TEST GOES AT THE TOP, NOT INSIDE ANOTHER BLOCK');
+          if (stack.length > 1) throw spErr(line, 'A test goes at the top, not inside another block');
           const title = tk[1].v.trim(), to = testEnd(lines, n + 1);
-          if (!title) throw spErr(line, 'A TEST WANTS A NAME: WHAT HOLDS WHEN IT PASSES');
-          if (to < 0) throw spErr(line, 'TEST WITHOUT END');
-          if (tests.some(t => t.name === title)) throw spErr(line, 'TWO TESTS ARE CALLED "' + title + '"');
+          if (!title) throw spErr(line, 'A test wants a name that says what holds when it passes: test "it ends on C"');
+          if (to < 0) throw spErr(line, 'This test has no end');
+          if (tests.some(t => t.name === title)) throw spErr(line, 'Two tests are called "' + title + '"');
           tests.push({ name: title, line, head: tk.slice(2), from: n + 2, text: lines.slice(n + 1, to).join('\n') });
           n = to;
           continue;
         }
         if (kw('expect') && tk[1] && !(tk[1].t === 'op' && tk[1].v === '=')) { add(expectation(tk.slice(1), line)); continue; }
-        if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
+        if (kw('end')) { if (stack.length === 1) throw spErr(line, 'This end has nothing to end'); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('elif')) {
-          if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELIF WITHOUT IF');
+          if (top.kind !== 'if' || top.inElse) throw spErr(line, 'This elif has no if');
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
           const sub = { k: 'if', e, yes: [], no: [], line };
           top.node.no.push(sub);
@@ -869,7 +892,9 @@
           top.body = sub.yes;
           continue;
         }
-        if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELSE WITHOUT IF'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
+        if (kw('else')) {
+          if (tk[1]?.v === 'if') throw spErr(line, 'In SPL it is one word: elif');
+          if (top.kind !== 'if' || top.inElse) throw spErr(line, 'This else has no if'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
         // a reserved word set as if it were a name: break = 1
         if (w.t === 'id' && KEYWORDS.has(w.v) && tk[1] && tk[1].t === 'op' && tk[1].v === '=') throw spErr(line, reserved(w));
         if (kw('let')) {
@@ -879,21 +904,21 @@
             while (tk[i] && tk[i].v !== ']') {
               if (tk[i].t === 'op' && tk[i].v === '...') {
                 ++i;
-                restName = name(tk[i], 'REST WANTS A NAME');
+                restName = name(tk[i], 'A name follows ...');
                 ++i;
                 if (tk[i] && tk[i].v === ',') ++i;
-                if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'REST ...NAME MUST BE LAST');
+                if (!tk[i] || tk[i].v !== ']') throw spErr(line, '...name comes last: let [a, ...others] = xs');
                 break;
               }
               if (tk[i].t === 'id' && tk[i].v === '_') names.push(null);
-              else names.push(name(tk[i], 'LET [...] WANTS NAMES'));
+              else names.push(name(tk[i], 'It is written let [a, b] = xs'));
               ++i;
               if (tk[i] && tk[i].v === ',') ++i;
-              else if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'LET [A, B] = XS');
+              else if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'It is written let [a, b] = xs');
             }
-            if (!tk[i]) throw spErr(line, 'LET [A, B] = XS');
+            if (!tk[i]) throw spErr(line, 'It is written let [a, b] = xs');
             ++i;
-            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'let gives a name to something: let x = 1');
             const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
             add({ k: 'let_list', names, rest: restName, e }); continue;
           }
@@ -902,92 +927,93 @@
             /** @type {{ key: string, name: string }[]} */ const fields = []; let i = 2;
             while (tk[i] && tk[i].v !== '}') {
               const kt = tk[i];
-              if (!kt || kt.t !== 'id' || kt.v.includes('.')) throw spErr(line, 'LET {A, B} = MAP');
-              if (BAD_KEYS.has(kt.v)) throw spErr(line, 'NO NAME ' + kt.v);
+              if (!kt || kt.t !== 'id' || kt.v.includes('.')) throw spErr(line, 'It is written let {a, b} = m');
+              if (BAD_KEYS.has(kt.v)) throw spErr(line, 'There is no name ' + kt.v);
               let bn = kt.v;
               ++i;
-              if (tk[i]?.t === 'op' && tk[i].v === ':') { ++i; bn = name(tk[i], 'LET {A: NAME} = MAP'); ++i; }
+              if (tk[i]?.t === 'op' && tk[i].v === ':') { ++i; bn = name(tk[i], 'It is written let {a: name} = m'); ++i; }
               else if (reserved(kt)) throw spErr(line, reserved(kt));
               fields.push({ key: kt.v, name: bn });
               if (tk[i] && tk[i].v === ',') ++i;
-              else if (!tk[i] || tk[i].v !== '}') throw spErr(line, 'LET {A, B} = MAP');
+              else if (!tk[i] || tk[i].v !== '}') throw spErr(line, 'It is written let {a, b} = m');
             }
-            if (!tk[i]) throw spErr(line, 'LET {A, B} = MAP');
+            if (!tk[i]) throw spErr(line, 'It is written let {a, b} = m');
             ++i;
-            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'let gives a name to something: let x = 1');
             const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
             add({ k: 'let_map', fields, e }); continue;
           }
           if (tk[1] && tk[1].t === 'id' && KEYWORDS.has(tk[1].v)) throw spErr(line, reserved(tk[1]));
-          if (!tk[1] || tk[1].t !== 'id' || KEYWORDS.has(tk[1].v) || tk[1].v.includes('.')) throw spErr(line, 'LET WANTS A NAME');
-          if (!tk[2] || tk[2].v !== '=') throw spErr(line, 'LET WANTS =');
+          if (!tk[1] || tk[1].t !== 'id' || KEYWORDS.has(tk[1].v) || tk[1].v.includes('.')) throw spErr(line, 'let gives a name to something: let x = 1');
+          if (!tk[2] || tk[2].v !== '=') throw spErr(line, 'let gives a name to something: let x = 1');
           const { e, rest: r } = ex(tk.slice(3)); rest(r); add({ k: 'let', n: tk[1].v, e }); continue;
         }
         if (kw('repeat')) {
-          const { e, rest: r } = ex(tk.slice(1)); let as = null;
-          if (r.length) { if (r[0].v === 'as' && r[1] && r[1].t === 'id' && KEYWORDS.has(r[1].v)) throw spErr(line, reserved(r[1])); if (r[0].v !== 'as' || !r[1] || r[1].t !== 'id' || KEYWORDS.has(r[1].v)) throw spErr(line, 'REPEAT N, OR REPEAT N AS A NAME'); as = r[1].v; rest(r.slice(2)); }
-          const s = add({ k: 'repeat', e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'REPEAT', line }); continue;
+          const { e, rest: r } = ex(tk.slice(1));
+          if (r[0]?.v === 'as') throw spErr(line, 'repeat n does it n times. To count as it goes: for ' + (r[1]?.v || 'i') + ' in 0..n');
+          rest(r);
+          const s = add({ k: 'repeat', e, as: null, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'repeat', line }); continue;
         }
         if (kw('for')) {
-          const v = name(tk[1], 'FOR WANTS A NAME: FOR X IN XS'); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, 'FOR X IN XS');
+          const v = name(tk[1], 'It is written for x in xs'); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, 'It is written for x in xs');
           const { e, rest: r } = ex(tk.slice(3)); let as = null;
-          if (r.length) { if (r[0].v !== 'as') throw spErr(line, 'FOR X IN XS, OR FOR X IN XS AS I'); as = name(r[1], 'AS WANTS A NAME'); rest(r.slice(2)); }
-          const s = add({ k: 'for', v, e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'FOR', line }); continue;
+          if (r.length) { if (r[0].v !== 'as') throw spErr(line, 'It is written for x in xs, or for x in xs as i'); as = name(r[1], 'A name follows as'); rest(r.slice(2)); }
+          const s = add({ k: 'for', v, e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'for', line }); continue;
         }
-        if (kw('while')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); const s = add({ k: 'while', e, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'WHILE', line }); continue; }
-        if (kw('break') || kw('continue')) { rest(tk.slice(1)); if (!inLoop()) throw spErr(line, w.v.toUpperCase() + ' OUTSIDE A LOOP'); add({ k: w.v }); continue; }
+        if (kw('while')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); const s = add({ k: 'while', e, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'while', line }); continue; }
+        if (kw('break') || kw('continue')) { rest(tk.slice(1)); if (!inLoop()) throw spErr(line, w.v + ' is only for inside a loop'); add({ k: w.v }); continue; }
         if (kw('if')) {
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
-          const s = add({ k: 'if', e, yes: [], no: [] }); stack.push({ body: s.yes, kind: 'if', node: s, what: 'IF', line }); continue;
+          const s = add({ k: 'if', e, yes: [], no: [] }); stack.push({ body: s.yes, kind: 'if', node: s, what: 'if', line }); continue;
         }
         // export def / export dsp / contextual dsp name(...) ... end
         if (kw('export') || (kw('dsp') && tk[1]?.t === 'id' && !tk[1].v.includes('.') && tk[2]?.v === '(')) {
           const exported = kw('export');
           if (exported) {
-            if (stack.length > 1) throw spErr(line, 'EXPORT GOES AT THE TOP');
+            if (stack.length > 1) throw spErr(line, 'export goes at the top');
             hasExport = true;
-            if (!tk[1] || tk[1].t !== 'id' || (tk[1].v !== 'def' && tk[1].v !== 'dsp')) throw spErr(line, 'EXPORT DEF OR EXPORT DSP');
+            if (!tk[1] || tk[1].t !== 'id' || (tk[1].v !== 'def' && tk[1].v !== 'dsp')) throw spErr(line, 'def or dsp follows export');
           }
           const isDsp = (exported ? tk[1].v : tk[0].v) === 'dsp';
           const off = exported ? 2 : 1;
-          const f = name(tk[off], isDsp ? 'DSP WANTS A NAME' : 'DEF WANTS A NAME');
+          const f = name(tk[off], isDsp ? 'A dsp wants a name: dsp name(in, amount=0.5)' : 'A def wants a name: def name(a, b)');
           if (isDsp) {
-            if (stack.length > 1) throw spErr(line, 'A DSP MODULE IS MADE AT THE TOP');
-            if (dsps[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-            if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DSP F(IN, P=DEF)');
+            if (stack.length > 1) throw spErr(line, 'A dsp goes at the top');
+            if (dsps[f]) throw spErr(line, f + ' is made twice');
+            if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'A dsp is written dsp name(in, amount=0.5), then its lines, then end');
             const parsedP = parseParams(tk, off + 2, line, true, true);
             rest(tk.slice(parsedP.next));
             rawDsp = { f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported, lines: [], line, depth: 0 };
             continue;
           }
-          if (defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-          if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DEF F(A, B)');
+          if (defs[f]) throw spErr(line, f + ' is made twice');
+          if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'A function is written def name(a, b), then its lines, then end');
           const parsedP = parseParams(tk, off + 2, line, true, true);
           rest(tk.slice(parsedP.next));
           const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: true, body: [], line };
-          defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
+          defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'def', line }); continue;
         }
         if (kw('def')) {
-          const f = name(tk[1], 'DEF WANTS A NAME');
-          if (stack.length === 1 && defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-          if (!tk[2] || tk[2].v !== '(') throw spErr(line, 'DEF F(A, B)');
+          const f = name(tk[1], 'A def wants a name: def name(a, b)');
+          if (stack.length === 1 && defs[f]) throw spErr(line, f + ' is made twice');
+          if (!tk[2] || tk[2].v !== '(') throw spErr(line, 'A function is written def name(a, b), then its lines, then end');
           const parsedP = parseParams(tk, 3, line, true, true);
           rest(tk.slice(parsedP.next));
           const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: false, body: [], line };
           if (stack.length === 1) defs[f] = d;
           else add(d); // nested def: lexical closure bound in enclosing scope!
-          stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
+          stack.push({ body: d.body, kind: 'def', what: 'def', line }); continue;
         }
-        if (kw('return')) { if (!inDef()) throw spErr(line, 'RETURN OUTSIDE A FUNCTION'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
+        if (kw('return')) { if (!inDef()) throw spErr(line, 'return is only for inside a def'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
         if (kw('use')) {
-          if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP');
-          if (!tk[1] || tk[1].t !== 'str') throw spErr(line, 'USE "A-LIBRARY"');
+          if (stack.length > 1) throw spErr(line, 'use goes at the top');
+          if (!tk[1] || tk[1].t !== 'str') throw spErr(line, 'use names a library: use "theory"');
           const lp = tk[1].v;
-          if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp)) throw spErr(line, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+          if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp)) throw spErr(line, 'use names a library, in small letters: use "theory"');
           let alias = null;
           if (tk[2]) {
-            if (tk[2].t !== 'id' || tk[2].v !== 'as') throw spErr(line, 'USE "LIB" OR USE "LIB" AS ALIAS');
-            alias = name(tk[3], 'AS WANTS A NAME');
+            if (tk[2].t !== 'id' || tk[2].v !== 'as') throw spErr(line, 'It is written use "theory", or use "theory" as th');
+            alias = name(tk[3], 'A name follows as');
             rest(tk.slice(4));
           }
           if (!uses.includes(lp)) uses.push(lp);
@@ -1002,16 +1028,16 @@
         if ((w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') || isDottedCall || (hasTopPipe && !hasTopEq) || (w.t === 'op' && w.v === '(' && !hasTopEq)) {
           const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue;
         }
-        if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
+        if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'The song changes by its commands, not by =: song.bpm value=120');
         // an assignment: x = 1; x[i] = 1; x.a.b = 1; x[i].a = 1 (a name, then its parts, then =)
         if (w.t === 'id' && !KEYWORDS.has(w.v.split('.')[0])) {
-          const eq = tk.findIndex(t => t.t === 'op' && t.v === '=');
+          const eq = signAt(tk, '=');
           const parts = w.v.split('.');
           if (eq === 1 && parts.length === 1) { const { e, rest: r } = ex(tk.slice(2)); rest(r); add({ k: 'set', n: w.v, e }); continue; }
           if (eq > 0 && (parts.length > 1 ? tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot' : tk[1].v === '[' || tk[1].t === 'dot')) {
-            if (parts[0] === 'song') throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
+            if (parts[0] === 'song') throw spErr(line, 'The song changes by its commands, not by =: song.bpm value=120');
             const lhs = ex(tk.slice(0, eq)); rest(lhs.rest);
-            if (lhs.e.k !== 'get') throw spErr(line, 'WHAT IS SET?');
+            if (lhs.e.k !== 'get') throw spErr(line, 'What is set here? It is written m.a = 1 or xs[0] = 1');
             const { e, rest: r } = ex(tk.slice(eq + 1)); rest(r); add({ k: 'put', a: lhs.e.a, path: lhs.e.path, e }); continue;
           }
         }
@@ -1019,21 +1045,22 @@
           // a command: its id, then name=value pairs
           /** @type {Record<string, any>} */ const args = {}; let r = tk.slice(1);
           while (r.length) {
-            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw spErr(line, 'A COMMAND\'S ARGUMENTS ARE NAME=VALUE');
-            const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, 'NO ARGUMENT ' + nm);
+            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw Object.assign(spErr(line, 'What a command is given has a name: track.level track=0 value=70'), { bare: { id: w.v, said: r[0].t === 'str' ? JSON.stringify(r[0].v) : String(r[0].v) } });
+            const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, 'There is no argument ' + nm);
             const { e, rest: rr } = ex(r.slice(2)); args[nm] = e; r = rr;
           }
           const problem = inspect?.(w.v, Object.keys(args));
           if (problem) throw spErr(line, problem);
           add({ k: 'cmd', id: w.v, args }); continue;
         }
-        throw spErr(line, 'WHAT IS ' + String(w.v).toUpperCase() + '?');
+        if (w.t === 'id' && tk[1]?.t === 'op' && /^[-+*/]$/.test(tk[1].v) && (tk[2]?.v === '=' || tk[2]?.v === tk[1].v)) throw spErr(line, 'It is written ' + w.v + ' = ' + w.v + ' ' + tk[1].v + ' 1');
+        throw spErr(line, 'What is ' + String(w.v) + '?');
       }
-      if (rawDsp) throw spErr(rawDsp.line, 'DSP WITHOUT END');
-      if (raw) throw spErr(raw.line, raw.word.toUpperCase() + ' WITHOUT END');
-      if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, s.what + ' WITHOUT END'); }
+      if (rawDsp) throw spErr(rawDsp.line, 'This dsp has no end');
+      if (raw) throw spErr(raw.line, 'This ' + raw.word + ' has no end');
+      if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, 'This ' + s.what + ' has no end'); }
       check(root, defs, known);
-    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
+    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0, ...(x.bare ? { bare: x.bare } : {}) }; }
     return { ok: true, prog: root, defs, dsps, uses, imports, hasExport, tests };
   }
 
@@ -1045,23 +1072,23 @@
   function given(test, known) {
     const { head, line } = test;
     if (!head.length) return null;
-    if (head[0].t !== 'id' || head[0].v !== 'for') throw spErr(line, 'TEST "NAME", OR TEST "NAME" FOR X IN XS');
+    if (head[0].t !== 'id' || head[0].v !== 'for') throw spErr(line, 'It is written test "name", or test "name" for x in xs');
     /** @type {(string | string[])[]} */ const targets = [];
     /** @type {any[]} */ const items = [];
     let r = head.slice(1);
     for (;;) {
       const at = wordAt(r, 'in');
-      if (at < 1) throw spErr(line, 'TEST "NAME" FOR X IN XS');
+      if (at < 1) throw spErr(line, 'It is written test "name" for x in xs');
       const names = r.slice(0, at).filter(t => t.t === 'id').map(t => t.v), one = r[0].t === 'id';
       const bad = names.find(n => KEYWORDS.has(n) || FUNCS.has(n) || n.includes('.'));
-      if (bad) throw spErr(line, bad.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME');
-      if (one ? at !== 1 : r[0].v !== '[' || r[at - 1].v !== ']' || !names.length) throw spErr(line, 'FOR X IN XS, OR FOR [A, B] IN ROWS');
+      if (bad) throw spErr(line, bad + ' is a word of SPL\'s own: pick another name');
+      if (one ? at !== 1 : r[0].v !== '[' || r[at - 1].v !== ']' || !names.length) throw spErr(line, 'It is written for x in xs, or for [a, b] in rows');
       targets.push(one ? names[0] : names);
       const got = expr(r.slice(at + 1), line);
       items.push(got.e);
       r = got.rest;
       if (!r.length) break;
-      if (r[0].v !== ',') throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' '));
+      if (r[0].v !== ',') throw spErr(line, 'This does not belong at the end of the line: ' + r.map(x => x.v).join(' '));
       r = r.slice(1);
     }
     const prog = [{ k: 'let', n: GIVEN, e: { k: 'list', items, line }, line }];
@@ -1079,7 +1106,7 @@
   // time). On a def: `cs` and `cmd` of its body. The numeric subset (numeric(), below) is what a microcode back end can
   // take, a block's reader (BLOCKS: MANGLE) the seam where one plugs in; the rest is control code, the JS back end's.
   const NUM_FNS = new Set(Object.keys(NUMS).concat(['len', 'num', 'knobvalue', 'sum', 'randint', 'rand', 'index']));
-  const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type', 'format']);
+  const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type']);
   /** @param {string | null | undefined} want @param {string | null | undefined} got */
   const tyCompat = (want, got) => !want || want === 'any' || !got || got === 'dyn' || got === 'any' || want === got;
   /** @param {any[]} prog @param {Record<string, any>} defs @param {Record<string, any>} [known] */
@@ -1095,18 +1122,19 @@
         if (!sig?.params) return;
         for (let i = 0; i < args.length && i < sig.params.length; ++i) {
           const p = sig.params[i], a = args[i];
-          if (p.type && !tyCompat(p.type, a.ty)) throw spErr(a.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(a.ty).toUpperCase());
+          if (p.type && !tyCompat(p.type, a.ty)) throw spErr(a.line || line, '' + sig.f + '(' + p.name + ') wants ' + p.type + ', not ' + String(a.ty));
         }
         if (kw) for (const [kn, av] of kw) {
           const p = sig.params.find((/** @type {any} */ x) => x.name === kn);
-          if (p?.type && !tyCompat(p.type, av.ty)) throw spErr(av.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(av.ty).toUpperCase());
+          if (p?.type && !tyCompat(p.type, av.ty)) throw spErr(av.line || line, '' + sig.f + '(' + p.name + ') wants ' + p.type + ', not ' + String(av.ty));
         }
       };
       switch (e.k) {
         case 'lit': e.ty = typeof e.v === 'number' ? 'num' : typeof e.v === 'string' ? 'str' : typeof e.v === 'boolean' ? 'bool' : e.v === null ? 'none' : 'dyn'; break;
-        case 'var': case 'pipe_ref': e.ty = 'dyn'; break;
+        case 'var': add(new Set(['&' + e.n])); e.ty = 'dyn'; break;
+        case 'pipe_ref': e.ty = 'dyn'; break;
         case 'fstr': for (const x of e.parts) add(ex(x, curDef)); e.ty = 'str'; break;
-        case 'range': add(ex(e.a, curDef)); add(ex(e.b, curDef)); e.ty = 'list'; break;
+        case 'range': add(ex(e.a, curDef)); add(ex(e.b, curDef)); if (e.by) add(ex(e.by, curDef)); e.ty = 'list'; break;
         case 'spread': add(ex(e.e, curDef)); e.ty = 'dyn'; break;
         case 'neg': add(ex(e.a, curDef)); e.ty = 'num'; break;
         case 'not': add(ex(e.a, curDef)); e.ty = 'bool'; break;
@@ -1117,7 +1145,7 @@
         case 'lambda':
           if (e.params) for (const p of e.params) if (p.default) add(ex(p.default, curDef));
           add(ex(e.body, e));
-          if (e.retType && !tyCompat(e.retType, e.body.ty)) throw spErr(e.body.line || e.line, 'TYPE ERROR: LAMBDA RETURNS ' + e.retType.toUpperCase() + ', GOT ' + String(e.body.ty).toUpperCase());
+          if (e.retType && !tyCompat(e.retType, e.body.ty)) throw spErr(e.body.line || e.line, 'This function is to return ' + e.retType + ', not ' + String(e.body.ty));
           e.ty = 'fn'; break;
         case 'read': segs(e.path); e.ty = 'dyn'; break;
         case 'get': add(ex(e.a, curDef)); segs(e.path); e.ty = 'dyn'; break;
@@ -1155,7 +1183,7 @@
       if (d.params) for (const p of d.params) if (p.default) {
         const r = ex(p.default, d);
         if (r) for (const x of r) dcs.add(x);
-        if (p.type && !tyCompat(p.type, p.default.ty)) throw spErr(p.default.line || d.line, 'TYPE ERROR: DEFAULT FOR ' + p.name.toUpperCase() + ' EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(p.default.ty).toUpperCase());
+        if (p.type && !tyCompat(p.type, p.default.ty)) throw spErr(p.default.line || d.line, 'The default for ' + p.name + ' wants ' + p.type + ', not ' + String(p.default.ty));
       }
       const r = block(d.body, null, d);
       for (const x of r.cs) dcs.add(x);
@@ -1194,7 +1222,7 @@
             e1(s.e);
             if (curDef?.retType) {
               const got = s.e ? s.e.ty : 'none';
-              if (!tyCompat(curDef.retType, got)) throw spErr(s.line, 'TYPE ERROR: ' + (curDef.f || 'LAMBDA').toUpperCase() + ' RETURNS ' + curDef.retType.toUpperCase() + ', GOT ' + String(got).toUpperCase());
+              if (!tyCompat(curDef.retType, got)) throw spErr(s.line, '' + (curDef.f || 'This function') + ' is to return ' + curDef.retType + ', not ' + String(got));
             }
             break;
           case 'set': case 'say': case 'fail': case 'expr': e1(s.e); break;
@@ -1247,9 +1275,13 @@
   /** a part of a list, a map or a string @param {any} v @param {any} k @param {number} line */
   const part = (v, k, line) => {
     if (typeof k === 'number' && isList(v)) { if (k < 0) k = v.length + k; if (k >= 0 && k < v.length && isInt(k)) { const x = v[k]; return x === undefined ? null : x; } return null; } // (a list's place: the common case)
-    if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(line, 'NO SUCH PART: ' + k);
+    if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(line, 'There is no part called ' + k);
     if (v == null || typeof v !== 'object') { if (typeof v === 'string' && isNum(k)) return k >= 0 && k < v.length ? v[k] : null; return null; }
-    if (isList(v) && k === 'length') return v.length;
+    if (isList(v) && typeof k === 'string') { // (a list of things with names: song.tracks["BASS"])
+      if (k === 'length') return v.length;
+      const it = v.find(x => isMap(x) && x.name === k); if (it) return it;
+      const up = k.toUpperCase(); return v.find(x => isMap(x) && typeof x.name === 'string' && x.name.toUpperCase() === up) ?? (hasOwn.call(v, k) ? v[k] : null);
+    }
     if (isList(v) && isNum(k) && k < 0) k = v.length + k;
     return hasOwn.call(v, k) ? v[k] : null;
   };
@@ -1296,20 +1328,20 @@
   }
   /** build final argument array for a callable given positional + optional keyword args */
   function resolveCallArgs(/** @type {number} */ L, /** @type {string} */ label, /** @type {string[]} */ ps, /** @type {number} */ minArity, /** @type {any[]} */ pos, /** @type {[string, any][] | null | undefined} */ kw) {
-    if (pos.length > ps.length) throw spErr(L, label.toUpperCase() + ' TAKES ' + ps.length + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+    if (pos.length > ps.length) throw spErr(L, called(label, true) + ' takes ' + ps.length + ', not ' + pos.length + '. Try ' + called(label) + '(' + ps.join(', ') + ')');
     const out = new Array(ps.length).fill(U);
     for (let i = 0; i < pos.length; ++i) out[i] = pos[i];
     if (kw) {
       for (let i = 0; i < kw.length; ++i) {
         const [kn, kv] = kw[i], idx = ps.indexOf(kn);
-        if (idx < 0) throw spErr(L, label.toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
-        if (out[idx] !== U) throw spErr(L, label.toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        if (idx < 0) throw spErr(L, label + ' takes no ' + kn);
+        if (out[idx] !== U) throw spErr(L, label + ' was given ' + kn + ' twice');
         out[idx] = kv;
       }
     }
     for (let i = 0; i < ps.length; ++i) {
       if (out[i] === U && i < minArity) {
-        throw spErr(L, label.toUpperCase() + ' TAKES ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+        throw spErr(L, called(label, true) + ' takes ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', not ' + pos.length + '. Try ' + called(label) + '(' + ps.join(', ') + ')');
       }
     }
     return out;
@@ -1331,33 +1363,42 @@
   function fmtStack(/** @type {any[]} */ frames) {
     return frames.map(fr => '  at ' + fr.fn + ' (' + fr.file + ':' + fr.line + ')').join('\n');
   }
-  /** @param {number} L @param {string} o */ const want = (L, o) => spErr(L, o + ' WANTS NUMBERS');
+  /** a value in a message: text in its quotes @param {any} x */
+  const said = x => (typeof x === 'string' ? JSON.stringify(x) : show(x));
+  /** @param {number} L @param {string} o @param {any} a @param {any} b */ const want = (L, o, a, b) => {
+    const odd = said(typeof a === 'number' ? b : a);
+    return spErr(L, o + ' wants numbers, not ' + (odd.length > 60 ? odd.slice(0, 60) + '...' : odd));
+  };
   /** who judges an EXPECT @type {{ now: SplJudge | null }} */
   const JUDGE = { now: null };
   /** an error EXPECT ... FAILS was waiting for; any other goes on, and so does a run past its bounds
    * @param {any} R @param {any} m @param {any} x */
   const caught = (R, m, x) => {
     if (m.how !== 'fails' || R.s > R.m || x?.expect) throw x;
-    return x instanceof RangeError ? spErr(R.l, 'CALLS TOO DEEP') : x;
+    return x instanceof RangeError ? spErr(R.l, 'Functions call each other without an end') : x;
   };
   // what the written functions call: the operators, the checks, the commands (each given its line)
   /** @type {Record<string, any>} */
   const H = {
     U, part, copy, show, cap, NUMS, MORE, err: spErr, mkFn, capErr,
     fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
-    rng: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b, /** @type {boolean} */ inc) => {
-      if (!isNum(a) || !isNum(b)) throw spErr(L, 'RANGE WANTS NUMBERS');
+    /** a..b by c: the numbers from a up to b, b not among them; by less than 0, down */
+    rng: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b, /** @type {any} */ by) => {
+      const c = by == null ? 1 : by;
+      if (!isNum(a) || !isNum(b) || !isNum(c)) throw spErr(L, 'a..b counts from one number to another, not from ' + said(a) + ' to ' + said(b) + (by == null ? '' : ' by ' + said(by)));
+      if (c === 0) throw spErr(L, 'a..b by 0 never ends');
       const o = [];
-      for (let i = a; inc ? i <= b : i < b; ++i) {
-        if (o.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+      for (let i = a; c > 0 ? i < b : i > b; i += c) {
+        if (o.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
         o.push(i);
       }
+      work(L, o.length);
       return o;
     },
     fstr: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
       let s = '';
       for (let i = 0; i < parts.length; ++i) s += show(parts[i]);
-      if (s.length > MAX_LEN) throw spErr(L, 'A STRING OF ' + MAX_LEN + ' AT MOST');
+      if (s.length > MAX_LEN) throw spErr(L, 'A text holds ' + MAX_LEN + ' at most');
       return s;
     },
     spreadList: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
@@ -1365,13 +1406,13 @@
       for (let i = 0; i < parts.length; ++i) {
         const p = parts[i];
         if (p && p.sp) {
-          if (!isList(p.v)) throw spErr(L, 'SPREAD ... WANTS A LIST');
+          if (!isList(p.v)) throw spErr(L, 'What follows ... in a list is a list');
           for (let j = 0; j < p.v.length; ++j) {
-            if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+            if (out.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
             out.push(p.v[j]);
           }
         } else {
-          if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+          if (out.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
           out.push(p.v);
         }
       }
@@ -1382,7 +1423,7 @@
       for (let i = 0; i < entries.length; ++i) {
         const e = entries[i];
         if (e.sp) {
-          if (!isMap(e.v)) throw spErr(L, 'MAP SPREAD ... WANTS A MAP');
+          if (!isMap(e.v)) throw spErr(L, 'What follows ... in a map is a map');
           for (const k of Object.keys(e.v)) if (!BAD_KEYS.has(k)) o[k] = e.v[k];
         } else {
           o[e.k] = e.v;
@@ -1391,22 +1432,22 @@
       return o;
     },
     destrList: (/** @type {number} */ L, /** @type {any} */ val) => {
-      if (!isList(val)) throw spErr(L, 'DESTRUCTURING [...] WANTS A LIST');
+      if (!isList(val)) throw spErr(L, 'let [a, b] = wants a list');
       return val;
     },
     destrMap: (/** @type {number} */ L, /** @type {any} */ val) => {
-      if (!isMap(val)) throw spErr(L, 'DESTRUCTURING {...} WANTS A MAP');
+      if (!isMap(val)) throw spErr(L, 'let {a, b} = wants a map');
       return val;
     },
     // (a name that is no variable but a function's: the function, as its name, for call() / map() / filter())
     nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n, /** @type {Record<string, string> | null} */ env) => {
       if (env && hasOwn.call(env, n)) return env[n];
       if (R.defs[n] || n in MORE || n in NUMS) return n;
-      throw spErr(L, 'NO NAME ' + n.toUpperCase());
+      throw spErr(L, 'There is no name ' + n);
     },
     callDef: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ pos, /** @type {[string, any][] | null} */ kw) => {
       const d = R.defs[f];
-      if (!d || R.N[f] === undefined) throw spErr(L, 'NO FUNCTION ' + dispName(f).toUpperCase());
+      if (!d || R.N[f] === undefined) throw spErr(L, 'There is no function ' + dispName(f));
       const minA = R.MIN[f] ?? d.ps.length;
       if (!kw && pos.length === d.ps.length) return R.F[f](R, L, ...pos);
       const args = resolveCallArgs(L, dispName(f), d.ps, minA, pos, kw);
@@ -1416,26 +1457,30 @@
     dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a, /** @type {[string, any][] | null} */ kw) => {
       if (typeof f === 'function') {
         const m = CLOSURES.get(f);
-        if (!m) throw spErr(L, 'CALL WANTS A FUNCTION');
-        if (m.async) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
+        if (!m) throw spErr(L, 'This is no function, and only a function can be called');
+        if (m.async) throw spErr(L, 'A function that runs a command is called on a line of its own, by its name: ' + m.name);
         const args = (!kw && a.length === m.ps.length) ? a : resolveCallArgs(L, m.name, m.ps, m.minArity, a, kw);
         return f(R, L, ...args);
       }
-      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'CALL WANTS A FUNCTION\'S NAME, NOT ' + show(f).slice(0, 40).toUpperCase());
-      if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+      if (typeof f === 'string' && !kw && R.N[f] === undefined) { // (one of the language's own: let shape = sin)
+        if (hasOwn.call(NUMS, f)) { if (!a.length || !a.every(isNum)) throw spErr(L, f + ' wants numbers, not ' + (a.length ? show(a.find(x => !isNum(x))).slice(0, 40) : 'nothing')); return NUMS[f](...a); }
+        if (hasOwn.call(MORE, f)) return MORE[f](L, ...a);
+      }
+      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'Only a function can be called, not ' + show(f).slice(0, 40));
+      if (R.W[f]) throw spErr(L, 'A function that runs a command is called on a line of its own, by its name: ' + dispName(f));
       const d = R.defs[f], minA = R.MIN[f] ?? R.N[f];
       const args = (!kw && a.length === R.N[f]) ? a : resolveCallArgs(L, dispName(f), d.ps, minA, a, kw);
       return R.F[f](R, L, ...args);
     },
     arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
-      if (!isList(xs)) throw spErr(L, op.toUpperCase() + ' WANTS A LIST');
+      if (!isList(xs)) throw spErr(L, op + ' wants a list'); work(L, xs.length);
       let fn;
       let arity = 1;
       if (typeof f === 'function') {
         const m = CLOSURES.get(f);
-        if (!m) throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION');
-        if (m.async) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
-        arity = m.ps.length;
+        if (!m) throw spErr(L, op + ' wants a function');
+        if (m.async) throw spErr(L, op + ' runs no function that runs a command: ' + m.name);
+        arity = handed(L, op, m.minArity ?? m.ps.length, m.ps.length);
         fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
           const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
           const args = pos.length < m.ps.length ? pos.concat(new Array(m.ps.length - pos.length).fill(U)) : pos;
@@ -1443,25 +1488,25 @@
         };
       } else if (typeof f === 'string') {
         if (R.N[f] !== undefined) {
-          if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+          if (R.W[f]) throw spErr(L, op + ' runs no function that runs a command: ' + dispName(f));
           const d = R.defs[f];
-          arity = R.N[f];
+          arity = handed(L, op, R.MIN[f] ?? R.N[f], R.N[f]);
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
             const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
             const args = pos.length < d.ps.length ? pos.concat(new Array(d.ps.length - pos.length).fill(U)) : pos;
             return R.F[f](_R, _L, ...args);
           };
-        } else if (f in MORE) {
+        } else if (hasOwn.call(MORE, f)) {
           const bf = /** @type {any} */ (MORE)[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => bf(_L, x);
-        } else if (f in NUMS) {
+        } else if (hasOwn.call(NUMS, f)) {
           const nf = NUMS[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
         } else {
-          throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+          throw spErr(L, op + ' wants a function');
         }
       } else {
-        throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+        throw spErr(L, op + ' wants a function');
       }
       if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, i));
       if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
@@ -1473,7 +1518,7 @@
     // called; the first is what is looked at, run last where it is meant to fail, so the words wanted are known
     expect: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
       const judge = JUDGE.now;
-      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      if (!judge) throw spErr(L, 'expect needs ui/os/core/spl-test.js');
       const rest = T.slice(1).map(f => f()), was = judge.before(R, m);
       let got, error = null;
       try { got = T[0](); } catch (x) { error = caught(R, m, x); }
@@ -1481,7 +1526,7 @@
     },
     expectWaits: async (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
       const judge = JUDGE.now;
-      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      if (!judge) throw spErr(L, 'expect needs ui/os/core/spl-test.js');
       const rest = [];
       for (const f of T.slice(1)) rest.push(await f());
       const was = judge.before(R, m);
@@ -1489,68 +1534,71 @@
       try { got = await T[0](); } catch (x) { error = caught(R, m, x); }
       judge.after(R, L, m, [got, ...rest], error, was);
     },
-    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
-    neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
+    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, tooMuch(R.m)),
+    neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, '- wants a number'); return -a; },
     eq: (/** @type {any} */ a, /** @type {any} */ b) => a === b || (a == null && b == null),
     add: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => {
       if (typeof a === 'number' && typeof b === 'number') return a + b;
-      if (isList(a) && isList(b)) return cap(L, a.concat(b));
-      if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, 'A STRING OF ' + MAX_LEN + ' AT MOST'); return s; }
-      throw want(L, '+');
+      if (isList(a) && isList(b)) { work(L, (a.length + b.length) / 2); return cap(L, a.concat(b)); }
+      if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, 'A text holds ' + MAX_LEN + ' at most'); return s; }
+      throw want(L, '+', a, b);
     },
-    sub: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '-'); return a - b; },
-    mul: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '*'); return a * b; },
-    div: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '/'); if (b === 0) throw spErr(L, 'DIVIDED BY 0'); return a / b; },
-    mod: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '%'); if (b === 0) throw spErr(L, 'DIVIDED BY 0'); return ((a % b) + b) % b; },
-    lt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a < b; throw want(L, '<'); },
-    le: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a <= b; throw want(L, '<='); },
-    gt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a > b; throw want(L, '>'); },
-    ge: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a >= b; throw want(L, '>='); },
+    sub: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '-', a, b); return a - b; },
+    mul: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '*', a, b); return a * b; },
+    div: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '/', a, b); if (b === 0) throw spErr(L, 'This divides by 0'); return a / b; },
+    mod: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '%', a, b); if (b === 0) throw spErr(L, 'This divides by 0'); return ((a % b) + b) % b; },
+    lt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a < b; throw want(L, '<', a, b); },
+    le: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a <= b; throw want(L, '<=', a, b); },
+    gt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a > b; throw want(L, '>', a, b); },
+    ge: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a >= b; throw want(L, '>=', a, b); },
     // SPL's own functions of numbers: every argument a number, or why not
-    n1: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](a); },
-    n2: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](a, b); },
-    nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](...a); },
+    n1: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, f + ' wants numbers'); return NUMS[f](a); },
+    n2: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw spErr(L, f + ' wants numbers'); return NUMS[f](a, b); },
+    nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, f + ' wants numbers'); return NUMS[f](...a); },
     lenRead: (/** @type {any} */ x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).filter(k => !BAD_KEYS.has(k)).length : 0,
     read: (/** @type {any} */ R, /** @type {boolean} */ here) => here ? (R.h.here ? R.h.here() : {}) : R.h.song(),
-    say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out; o.push(show(x)); if (o.length > 2000) o.splice(0, o.length - 2000); },
+    say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out, s = show(x); work(0, 10 + s.length / 16); o.push(s); if (o.length > 4000) o.splice(0, o.length - 2000); },
     rep: (/** @type {number} */ L, /** @type {any} */ x) => {
-      if (!isNum(x) || !Number.isFinite(x) || x < 0) throw spErr(L, 'REPEAT WANTS A NUMBER, 0 OR MORE');
-      if (x > MAX_LOOP) throw spErr(L, 'REPEAT ' + MAX_LOOP + ' AT MOST');
+      if (!isNum(x) || !Number.isFinite(x) || x < 0) throw spErr(L, 'repeat wants a number, 0 or more');
+      if (x > MAX_LOOP) throw spErr(L, 'A loop goes round ' + MAX_LOOP + ' at most');
       return Math.floor(x);
     },
     items: (/** @type {number} */ L, /** @type {any} */ x) => {
       const it = isList(x) ? x.slice() : typeof x === 'string' ? x.split('') : isMap(x) ? Object.keys(x) : null;
-      if (!it) throw spErr(L, 'FOR WANTS A LIST, A STRING OR A MAP'); return it;
+      if (!it) throw spErr(L, 'for goes through a list, a text or a map'); return it;
     },
     // where a part is set: the list or map at the path's end (at), and the place in it (place)
     at: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any[]} */ keys) => {
-      for (let i = 0; i < keys.length; ++i) { x = part(x, keys[i], L); if (x == null) throw spErr(L, 'NOTHING AT ' + show(keys[i]).toUpperCase()); }
+      for (let i = 0; i < keys.length; ++i) { x = part(x, keys[i], L); if (x == null) throw spErr(L, 'There is nothing at ' + show(keys[i])); }
       return x;
     },
     place: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any} */ k) => {
-      if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(L, 'NO SUCH PART: ' + k);
-      if (isList(x)) { if (!isNum(k) || k !== Math.floor(k)) throw spErr(L, 'A LIST\'S PLACES ARE WHOLE NUMBERS'); if (k < 0) k = x.length + k; if (k < 0 || k >= x.length) throw spErr(L, 'NO PLACE ' + k + ' IN A LIST OF ' + x.length); return k; }
-      if (!isMap(x)) throw spErr(L, 'ONLY A LIST OR A MAP HAS PARTS TO SET');
+      if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(L, 'There is no part called ' + k);
+      if (isList(x)) { if (!isNum(k) || k !== Math.floor(k)) throw spErr(L, 'A list\'s places are whole numbers, from 0'); if (k < 0) k = x.length + k; if (k < 0 || k >= x.length) throw spErr(L, 'There is no place ' + k + ' in a list of ' + x.length); return k; }
+      if (!isMap(x)) throw spErr(L, 'Only a list or a map has parts to set');
       return String(k);
     },
-    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, 'NO FUNCTION ' + dn.toUpperCase()) : spErr(L, dn.toUpperCase() + ' TAKES ' + k + ', GOT ' + n + '. Try ' + dn + '(' + R.defs[f].ps.join(', ') + ')'); },
-    deep: (/** @type {number} */ L) => spErr(L, 'CALLS ' + MAX_DEPTH + ' DEEP AT MOST'),
+    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, 'There is no function ' + dn) : spErr(L, dn + ' takes ' + k + ', not ' + n + '. Try ' + dn + '(' + R.defs[f].ps.join(', ') + ')'); },
+    deep: (/** @type {number} */ L) => spErr(L, 'Functions call each other ' + MAX_DEPTH + ' deep at most'),
     // a library's function that failed says where in the library, and the error is the call's line
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
-    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (IN ' + lib.toUpperCase() + ', LINE ' + er.line + ')'; er.lib = 1; er.line = L; } return er; },
+    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (in ' + lib + ', line ' + er.line + ')'; er.lib = 1; } if (er) er.line = L; /* the line of the last call out of the script, whatever the library calls inside */ return er; },
     // a command: there, and not past the bound, before its arguments; then checked, run, and what it said
     cmd0: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id) => {
       if (!R.h.has(id)) {
         const hint = R.h.suggest?.(id);
-        throw spErr(L, 'NO COMMAND ' + id + (hint ? '. Did you mean ' + hint + '?' : ''));
+        throw spErr(L, 'There is no command ' + id + (hint ? '. Did you mean ' + hint + '?' : ''));
       }
-      if (++R.c > MAX_CMDS) throw spErr(L, 'MORE THAN ' + MAX_CMDS + ' COMMANDS');
+      if (++R.c > MAX_CMDS) throw spErr(L, 'This takes more than ' + MAX_CMDS + ' commands');
     },
-    cmd1: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id, /** @type {Record<string, any>} */ a) => {
-      const h = R.h, bad = h.check(id, a); if (bad.length) throw spErr(L, bad[0].toUpperCase());
+    cmd1: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id, /** @type {Record<string, any>} */ given) => {
+      const h = R.h, C = window.S88C;
+      // (a script's words as the program's names: by the host's own way, else by the registry's)
+      const { args: a, error } = h.args ? h.args(id, given) : { args: C?.argsIn && C.get(id) ? C.argsIn(id, given) : given }; if (error) throw spErr(L, error);
+      const bad = h.check(id, a); if (bad.length) throw spErr(L, bad[0]);
       const done = (/** @type {any} */ r) => {
-        if (r === false) throw spErr(L, id + ' REFUSED' + ((w => w ? ': ' + w.toUpperCase() : '')(h.whyNot(id, a))));
-        if (r === 'asked') throw spErr(L, id + ' ASKS FOR A VALUE: GIVE IT VALUE=');
+        if (r === false) { const why = h.whyNot(id, a); throw spErr(L, String(why).startsWith(id + ':') ? why : id + (why ? ' cannot run here: ' + why : ' cannot run here')); }
+        if (r === 'asked') throw spErr(L, id + ' asks for a value. Give it value=');
       };
       const r = h.exec(id, a);
       if (r && typeof r.then === 'function') return r.then(done);
@@ -1598,7 +1646,7 @@
           return '(' + x + ' === U ? nn(R, ' + L + ', ' + Q(e.n) + ', ' + envExpr + ') : ' + x + ')';
         }
         case 'fstr': return 'fstr(' + L + ', [' + e.parts.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
-        case 'range': return 'rng(' + L + ', ' + ex(e.a, L) + ', ' + ex(e.b, L) + ', ' + (!!e.inc) + ')';
+        case 'range': return 'rng(' + L + ', ' + ex(e.a, L) + ', ' + ex(e.b, L) + ', ' + (e.by ? ex(e.by, L) : 'null') + ')';
         case 'neg': return e.a.ty === 'num' ? '(-' + ex(e.a, L) + ')' : 'neg(' + L + ', ' + ex(e.a, L) + ')';
         case 'not': return '(!' + ex(e.a, L) + ')';
         case 'list': {
@@ -1617,8 +1665,8 @@
         }
         case 'comp': {
           const id = ++uid, saveV = shadow.get(e.v), saveA = e.as ? shadow.get(e.as) : undefined;
-          const iterCode = e.iter.k === 'range'
-            ? 'const $ca' + id + ' = ' + ex(e.iter.a, L) + ', $cb' + id + ' = ' + ex(e.iter.b, L) + '; for (let $ci' + id + ' = $ca' + id + '; ' + (e.iter.inc ? '$ci' + id + ' <= $cb' + id : '$ci' + id + ' < $cb' + id) + '; ++$ci' + id + ') { const $cv' + id + ' = $ci' + id + '; const $cx' + id + ' = $out' + id + '.length;'
+          const iterCode = e.iter.k === 'range' && !e.iter.by
+            ? 'const $ca' + id + ' = ' + ex(e.iter.a, L) + ', $cb' + id + ' = ' + ex(e.iter.b, L) + '; if (typeof $ca' + id + ' !== "number" || typeof $cb' + id + ' !== "number") rng(' + L + ', $ca' + id + ', $cb' + id + '); for (let $ci' + id + ' = $ca' + id + '; ' + '$ci' + id + ' < $cb' + id + '; ++$ci' + id + ') { const $cv' + id + ' = $ci' + id + '; const $cx' + id + ' = Math.round($ci' + id + ' - $ca' + id + ');'
             : 'const $cs' + id + ' = items(' + L + ', ' + ex(e.iter, L) + '); for (let $ci' + id + ' = 0; $ci' + id + ' < $cs' + id + '.length; ++$ci' + id + ') { const $cv' + id + ' = $cs' + id + '[$ci' + id + ']; const $cx' + id + ' = $ci' + id + ';';
           shadow.set(e.v, '$cv' + id);
           if (e.as) shadow.set(e.as, '$cx' + id);
@@ -1626,7 +1674,7 @@
           const valCode = ex(e.e, L);
           if (saveV === undefined) shadow.delete(e.v); else shadow.set(e.v, saveV);
           if (e.as) { if (saveA === undefined) shadow.delete(e.as); else shadow.set(e.as, saveA); }
-          return '(() => { const $out' + id + ' = []; ' + iterCode + ' if (++R.s > R.m) throw too(R, ' + L + '); ' + condCode + '{ if ($out' + id + '.length >= ' + MAX_LEN + ') throw err(' + L + ', "A LIST OF ' + MAX_LEN + ' AT MOST"); $out' + id + '.push(' + valCode + '); } } return $out' + id + '; })()';
+          return '(() => { const $out' + id + ' = []; ' + iterCode + ' if (++R.s > R.m) throw too(R, ' + L + '); ' + condCode + '{ if ($out' + id + '.length >= ' + MAX_LEN + ') throw err(' + L + ', "A list holds ' + MAX_LEN + ' at most"); $out' + id + '.push(' + valCode + '); } } return $out' + id + '; })()';
         }
         case 'lambda': {
           const id = ++uid, ps = /** @type {string[]} */ (e.ps || []), params = e.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
@@ -1669,7 +1717,8 @@
             return '(' + lv + ' !== U ? dc(R, ' + L + ', ' + lv + ', [' + a.join(', ') + '], ' + kwStr + ') : ' + awaitStr + 'callDef(R, ' + L + ', ' + fq + ', [' + a.join(', ') + '], ' + kwStr + '))';
           }
           // (a loop's name is called when it holds a function: for note in notes, with a function note beside it, is common)
-          if (loops.has(e.f)) {
+          // (and at the top a name may be a variable of the script's, made before this loop)
+          if (loops.has(e.f) || o.top) {
             const lv = V(e.f), args = '[' + a.join(', ') + '], ' + kwStr;
             const isF = '(typeof ' + lv + ' === "function" || (typeof ' + lv + ' === "string" && R.N[' + lv + '] !== U))';
             const other = awaitStr + 'callDef(R, ' + L + ', ' + fq + ', ' + args + ')';
@@ -1697,7 +1746,7 @@
           return OPS[op] + '(' + L + ', ' + a + ', ' + b + ')';
         }
       }
-      return '(() => { throw err(' + L + ', "WHAT IS THIS?"); })()';
+      return '(() => { throw err(' + L + ', "What is this?"); })()';
     }
     /** @type {number[]} */ const pipeStack = [];
     /** the names a loop's time round makes, put back as they were before it @param {string[]} lets @param {string} id */
@@ -1709,17 +1758,17 @@
       const L = s.line, step = 'R.l = ' + L + ';' + (fileLabel ? ' R.f = ' + Q(fileLabel) + ';' : '') + ' if (++R.s > R.m) throw too(R, ' + L + ');';
       const E = () => ex(s.e, L);
       switch (s.k) {
-        case 'let': return step + (o.again ? '' : ' if (' + V(s.n) + ' !== U) throw err(' + L + ', ' + Q(s.n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');') + ' ' + V(s.n) + ' = ' + E() + ';';
+        case 'let': return step + (o.again ? '' : ' if (' + V(s.n) + ' !== U) throw err(' + L + ', ' + Q(s.n + ' is already a name: set it without let') + ');') + ' ' + V(s.n) + ' = ' + E() + ';';
         case 'let_list': {
           const id = ++uid;
           const linesOut = [step + ' { const $dl' + id + ' = destrList(' + L + ', ' + E() + ');'];
           s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ idx) => {
             if (!nm) return;
-            if (!o.again) linesOut.push('if (' + V(nm) + ' !== U) throw err(' + L + ', ' + Q(nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(nm) + ' !== U) throw err(' + L + ', ' + Q(nm + ' is already a name: set it without let') + ');');
             linesOut.push(V(nm) + ' = ' + idx + ' < $dl' + id + '.length ? ($dl' + id + '[' + idx + '] === undefined ? null : $dl' + id + '[' + idx + ']) : null;');
           });
           if (s.rest) {
-            if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(s.rest + ' is already a name: set it without let') + ');');
             linesOut.push(V(s.rest) + ' = $dl' + id + '.slice(' + s.names.length + ');');
           }
           linesOut.push('}');
@@ -1729,7 +1778,7 @@
           const id = ++uid;
           const linesOut = [step + ' { const $dm' + id + ' = destrMap(' + L + ', ' + E() + ');'];
           for (const fd of s.fields) {
-            if (!o.again) linesOut.push('if (' + V(fd.name) + ' !== U) throw err(' + L + ', ' + Q(fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(fd.name) + ' !== U) throw err(' + L + ', ' + Q(fd.name + ' is already a name: set it without let') + ');');
             linesOut.push(V(fd.name) + ' = part($dm' + id + ', ' + Q(fd.key) + ', ' + L + ');');
           }
           linesOut.push('}');
@@ -1761,7 +1810,7 @@
           const fnSrc = 'mkFn(' + (s.cmd ? 'async ' : '') + 'function (R, L' + (innerParamList ? ', ' + innerParamList : '') + ') {\n' + innerLocalDecls + (innerTemps.length ? ' let ' + innerTemps.join(', ') + ';' : '') + '\nif (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(s.f) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + defPro + '\n' + innerSts + '\nreturn null;\n} catch (x) { throw capErr(R, x, ' + Q(s.f) + ', ' + Q(fileLabel || '') + ', ' + s.line + '); } finally { R.stack.pop(); --R.d; }\n}, ' + meta + ')';
           return step + ' ' + V(s.f) + ' = ' + fnSrc + ';';
         }
-        case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q('NO NAME ' + s.n.toUpperCase() + ': LET MAKES ONE') + '); ' + V(s.n) + ' = ' + E() + ';';
+        case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q('There is no name ' + s.n + '. Make it with let') + '); ' + V(s.n) + ' = ' + E() + ';';
         case 'put': {
           // (the parts worked out first, then followed, then the value: as written, left to right)
           const id = ++uid, ks = s.path.map((/** @type {any} */ g) => typeof g === 'string' ? Q(g) : ex(g, L)), last = ks.pop();
@@ -1789,9 +1838,9 @@
               iterHead = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {';
               if (name != null) initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
             } else if (s.k === 'for') {
-              if (s.e.k === 'range') {
-                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
-                iterHead = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') {';
+              if (s.e.k === 'range' && !s.e.by) {
+                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") rng(' + L + ', $ra' + id + ', $rb' + id + ');');
+                iterHead = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') {';
                 initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
                 if (idx != null) initVars += ' let ' + shadow.get(idx) + ' = $c' + id + ';';
               } else {
@@ -1813,9 +1862,9 @@
           lets.forEach((n, j) => pre.push('const $h' + id + '_' + j + ' = ' + V(n) + ' === U;'));
           let head, set = '';
           if (s.k === 'repeat') { pre.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {'; if (name != null) set = V(name) + ' = $i' + id + ';'; }
-          else if (s.k === 'for' && s.e.k === 'range') {
-            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
-            head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
+          else if (s.k === 'for' && s.e.k === 'range' && !s.e.by) {
+            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") rng(' + L + ', $ra' + id + ', $rb' + id + ');');
+            head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
             set = V(name) + ' = $i' + id + ';' + (idx != null ? ' ' + V(idx) + ' = $c' + id + ';' : '');
           }
           else if (s.k === 'for') { pre.push('const $x' + id + ' = items(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $x' + id + '.length; ++$i' + id + ') {'; set = V(name) + ' = $x' + id + '[$i' + id + '];' + (idx != null ? ' ' + V(idx) + ' = $i' + id + ';' : ''); }
@@ -1909,7 +1958,7 @@
         }
         case 'var': { const n = e.n; return (/** @type {any} */ v) => { const x = getVar(v, n); if (x === undefined && !hasVar(v, n)) return H.nn(R, L, n); return x; }; }
         case 'fstr': return all(e.parts.map((/** @type {any} */ x) => cx(x, L)), a => H.fstr(L, a));
-        case 'range': return all([cx(e.a, L), cx(e.b, L)], a => H.rng(L, a[0], a[1], !!e.inc));
+        case 'range': return all([cx(e.a, L), cx(e.b, L)].concat(e.by ? [cx(e.by, L)] : []), a => H.rng(L, a[0], a[1], a[2]));
         case 'neg': return all([cx(e.a, L)], a => H.neg(L, a[0]));
         case 'not': return all([cx(e.a, L)], a => !a[0]);
         case 'list': {
@@ -1930,14 +1979,14 @@
         case 'comp': {
           const I = cx(e.iter, L), E = cx(e.e, L), C = e.cond ? cx(e.cond, L) : null;
           return (/** @type {any} */ v) => {
-            const xs = e.iter.k === 'range' ? H.rng(L, cx(e.iter.a, L)(v), cx(e.iter.b, L)(v), !!e.iter.inc) : H.items(L, I(v));
+            const xs = H.items(L, I(v));
             const out = [];
             for (let i = 0; i < xs.length; ++i) {
               if (++R.s > R.m) throw H.too(R, L);
               const sc = mkScope(new Map(), v);
               sc.set(e.v, xs[i]); if (e.as) sc.set(e.as, i);
               if (!C || C(sc)) {
-                if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+                if (out.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
                 out.push(E(sc));
               }
             }
@@ -2019,7 +2068,7 @@
           return all([A, B], a => g(a[0], a[1]));
         }
       }
-      return () => { throw spErr(L, 'WHAT IS THIS?'); };
+      return () => { throw spErr(L, 'What is this?'); };
     }
     /** @param {any} s @returns {any} */
     function st(s) {
@@ -2027,24 +2076,24 @@
       /** a value, then what is done with it @param {any} F @param {(v: any, x: any) => any} f */
       const then = (F, f) => (!w && !F?.w) ? (/** @type {any} */ v) => f(v, F(v)) : mark(async (/** @type {any} */ v) => f(v, F.w ? await F(v) : F(v)));
       switch (s.k) {
-        case 'let': { const n = s.n, un = n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET';
+        case 'let': { const n = s.n, un = n + ' is already a name: set it without let';
           return then(E, (v, x) => { if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(n) : v.has(n))) throw spErr(L, un); setVar(v, n, x); }); }
         case 'let_list': return then(E, (v, x) => {
           const arr = H.destrList(L, x);
           s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ i) => {
             if (!nm) return;
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(nm) : v.has(nm))) throw spErr(L, nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(nm) : v.has(nm))) throw spErr(L, nm + ' is already a name: set it without let');
             setVar(v, nm, i < arr.length ? (arr[i] === undefined ? null : arr[i]) : null);
           });
           if (s.rest) {
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, s.rest + ' is already a name: set it without let');
             setVar(v, s.rest, arr.slice(s.names.length));
           }
         });
         case 'let_map': return then(E, (v, x) => {
           const mp = H.destrMap(L, x);
           for (const fd of s.fields) {
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(fd.name) : v.has(fd.name))) throw spErr(L, fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(fd.name) : v.has(fd.name))) throw spErr(L, fd.name + ' is already a name: set it without let');
             setVar(v, fd.name, part(mp, fd.key, L));
           }
         });
@@ -2071,7 +2120,7 @@
           };
         }
         case 'return': return then(E || (() => null), (_v, x) => ({ __spl_ret: true, v: x }));
-        case 'set': { const n = s.n, un = 'NO NAME ' + n.toUpperCase() + ': LET MAKES ONE';
+        case 'set': { const n = s.n, un = 'There is no name ' + n + '. Make it with let';
           return then(E, (v, x) => { if (!updVar(v, n, x)) throw spErr(L, un); }); }
         case 'put': {
           const A = cx(s.a, L), P = s.path.map((/** @type {any} */ g) => typeof g === 'string' ? g : cx(g, L));
@@ -2152,6 +2201,12 @@
     let pr = typeof from === 'string' ? PARSED.get(src) : from; if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     const file = host.file || '<script>';
+    if (!pr.ok) {
+      // (what the reader cannot know, the program does: what this command is given, and which command a word is for)
+      const what = /^What is ([A-Za-z]\w*)\?$/.exec(pr.error), { bare } = pr;
+      const more = bare ? host.has(bare.id) && host.unnamed?.(bare.id, bare.said) : what && host.meant?.([what[1]]);
+      if (more) pr = { ...pr, error: bare ? more : pr.error + ' The command is ' + more };
+    }
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + (pr.line || 0) + ')', frames: [{ fn: '<top>', file, line: pr.line || 0 }] };
     /** @type {Record<string, any>} */ const defs = sess ? sess.defs : Object.create(null);
     /** @type {Record<string, any>} */ const libInfo = Object.create(null); // lib -> { env, ns, exports, flatExports, hasExport }
@@ -2163,12 +2218,12 @@
     const loadLib = async (lib, line) => {
       if (libInfo[lib]) return libInfo[lib];
       if (loading.has(lib)) return { lib, env: Object.create(null), ns: Object.create(null), nsObj: {}, nsKeys: [], flatMap: Object.create(null), hasExport: false };
-      if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' LIBRARIES AT MOST');
+      if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' libraries at most');
       loading.add(lib);
-      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') throw spErr(line, 'NO LIBRARY ' + lib.toUpperCase());
+      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') { const hint = host.libs ? nearby(lib, await host.libs()) : ''; throw spErr(line, 'There is no library ' + lib + (hint ? '. Did you mean ' + hint + '?' : '')); }
       let lp = LIBS.get(text); if (!lp) { lp = parse(text); if (LIBS.size >= 64) LIBS.clear(); LIBS.set(text, lp); }
-      if (!lp.ok) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ', LINE ' + lp.line + ': ' + lp.error);
-      if ((lp.prog || []).length) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ' DOES MORE THAN DEF AND USE');
+      if (!lp.ok) throw spErr(line, 'The library ' + lib + ', line ' + lp.line + ': ' + lp.error);
+      if ((lp.prog || []).length) throw spErr(line, 'The library ' + lib + ' does more than def and use');
       /** @type {Record<string, string>} */ const libEnv = Object.create(null);
       /** @type {Record<string, any>} */ const libNs = Object.create(null);
       const flatNames = [];
@@ -2230,6 +2285,8 @@
       if (!cs) return;
       for (const g of cs) {
         if (g === '*') { for (const h of Object.keys(defs)) visitOne(h); }
+        // (&f: its name given as a value, to be called by whoever it is given to)
+        else if (g[0] === '&') { const f = g.slice(1); visitOne(env && hasOwn.call(env, f) ? env[f] : f); }
         else { const key = env && hasOwn.call(env, g) ? env[g] : g; visitOne(key); }
       }
     };
@@ -2296,18 +2353,19 @@
     }
     const top = sess ? sess.vars : new Map();
     for (const [alias, nsObj] of Object.entries(rootNs)) top.set(alias, nsObj);
+    const before = METER; METER = R; // (a script may run another: a test, a card)
     try {
       const main = closures(prog, { R, wf, again: !!sess && !sess.strict, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(','), rootNs });
       if (main.w) await main(top); else main(top);
     } catch (e) {
       const x = /** @type {any} */ (e); if (sess) sess.rng = RNG.s;
-      if (x instanceof RangeError) return { ok: false, error: 'CALLS TOO DEEP', line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
+      if (x instanceof RangeError) return { ok: false, error: 'Functions call each other without an end', line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
       capErr(R, x, '<top>', file, x.line || R.l);
       const line = x.line || R.l;
       const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
       const frames = x.splFrames || [{ fn: '<top>', file, line }];
       return { ok: false, error, line, out, cmds: R.c, steps: R.s, stack: fmtStack(frames), frames, expect: x.expect };
-    }
+    } finally { R.done = true; if (METER === R) METER = before.done ? NOBODY : before; }
     if (sess) sess.rng = RNG.s;
     return { ok: true, out, cmds: R.c, steps: R.s, call: (/** @type {any} */ f, /** @type {any[]} */ a) => H.dc(R, R.l, f, a, null) };
   }
@@ -2323,6 +2381,30 @@
     const test = async (/** @type {string} */ words) => window.S88SplTest
       ? window.S88SplTest.again(words, host, sess) : { count: 0, bad: 0, out: [] };
     return { run: line, test, sess: () => sess, names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
+
+  // ---------------------------------------------------------------- a note as it is written
+  // [step, pitch, length, velocity, {more}]: "C4" or a number, on a kit a pad by name. The length is 1 and the velocity 100
+  // where they are left off. (what the song holds, and a script reads, is a map: {s, n, l, v ...})
+  const LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN HAT', 'TOM', 'RIM', 'BELL'];
+  /** @param {any} w @param {any[] | null} pads the names of the kit's pads, null where it is no kit @param {string} where @returns {number} */
+  const pitchOf = (w, pads, where) => {
+    if (typeof w === 'number') return w;
+    const t = String(w).trim();
+    if (pads) { const k = [PADS, pads.map(p => String(p).toUpperCase())].map(l => l.indexOf(t.toUpperCase())).find(i => i >= 0); if (k !== undefined) return k; throw new Error(where + ': no pad called "' + t + '". Use ' + PADS.join(', ') + ' or its number'); }
+    const m = /^([A-Ga-g])([#sb]?)(-?\d+)$/.exec(t), n = m ? LETTER[m[1].toUpperCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 : -1;
+    if (n < 0 || n > 127) throw new Error(where + ': "' + t + '" is not a pitch. Write one like "D2" or "F#3"');
+    return n;
+  };
+  /** the notes a command is given, as maps: only what was said. A map with its pitch as a number is left as it is @param {any[]} notes @param {any[] | null} pads @returns {any[]} */
+  const notesOf = (notes, pads) => notes.map((x, i) => {
+    const where = 'Note ' + (i + 1), wrong = () => new Error(where + ': write a note as [step, pitch, length, velocity]: ' + (pads ? '[0, "KICK"]' : '[0, "C4", 4]'));
+    if (isMap(x) && typeof x.n !== 'string') return x;
+    if (isMap(x)) return { ...x, n: pitchOf(x.n, pads, where) };
+    if (!isList(x)) throw wrong();
+    const last = x[x.length - 1], more = isMap(last) ? last : {}, a = isMap(last) ? x.slice(0, -1) : x;
+    if (a.length < 2 || a.length > 4 || !a.every((v, k) => typeof v === 'number' || (k === 1 && typeof v === 'string'))) throw wrong();
+    return { s: a[0], n: pitchOf(a[1], pads, where), ...(a.length > 2 ? { l: a[2] } : {}), ...(a.length > 3 ? { v: a[3] } : {}), ...more };
+  });
 
   // ---------------------------------------------------------------- the editor's colours
   // A kind for each character of a script, for the editor to colour (never an error: a broken line is coloured as far
@@ -2443,7 +2525,7 @@
 
   // Suggest only an unambiguous single insertion, deletion, substitution or
   // adjacent swap. Preserve the spelling of the declaration in the hint.
-  /** @param {string} name @param {string[]} pool */
+  /** @param {string} name @param {Iterable<string>} pool */
   function nearby(name, pool) {
     const a = name.toLowerCase();
     if (a.length < 3) return '';
@@ -2464,13 +2546,27 @@
 
   /** @param {string} src @param {number} line @param {string} message @param {string[]} [funcs] @param {string[]} [names] */
   function explain(src, line, message, funcs = [], names = []) {
-    const m = /^NO (NAME|FUNCTION) (?:CALLED )?(\w+)(?::|$)/.exec(message);
+    const what = /^What is (\S+)\?$/.exec(message);
+    if (what && line) {
+      const w = what[1].toLowerCase(), hint = OTHERS[w] || nearby(w, KEYWORDS);
+      return hint ? 'There is no ' + what[1] + ' in SPL. ' + (OTHERS[w] ? 'It is ' : 'Did you mean ') + hint + (OTHERS[w] ? '' : '?') : message;
+    }
+    const m = /^There is no (name|function) (\w+)(?:[.:]|$)/.exec(message);
     if (!m || !line) return message;
+    if (OTHERS[m[2].toLowerCase()]) return 'There is no ' + m[1] + ' ' + m[2] + '. In SPL it is ' + OTHERS[m[2].toLowerCase()];
     const s = scope(src.split('\n').slice(0, line - 1).join('\n'));
-    const hint = nearby(m[2], m[1] === 'FUNCTION' ? s.funcs.concat(funcs) : s.names.concat(s.local ? [] : names));
-    if (hint && hint.toUpperCase() === m[2].toUpperCase()) return 'NO ' + m[1] + ' ' + m[2] + ' here. A function sees what it is given: put it in the brackets'; // (it is made outside this function)
-    return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
+    const hint = nearby(m[2], m[1] === 'function' ? s.funcs.concat(funcs) : [...s.names, ...(s.local ? [] : names)]);
+    if (hint && hint.toUpperCase() === m[2].toUpperCase()) return 'There is no ' + m[1] + ' ' + m[2] + ' here. A function sees what it is given: put it in the brackets'; // (it is made outside this function)
+    return hint ? 'There is no ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
+  /** what other languages call it, and SPL's way @type {Record<string, string>} */
+  const OTHERS = Object.assign(Object.create(null), {
+    print: 'say "text"', println: 'say "text"', echo: 'say "text"', console: 'say "text"', puts: 'say "text"',
+    var: 'let x = 1', const: 'let x = 1', local: 'let x = 1', function: 'def name(a, b)', func: 'def name(a, b)', fn: 'def name(a, b)', fun: 'def name(a, b)',
+    elseif: 'elif', elsif: 'elif', null: 'none', nil: 'none', undefined: 'none', void: 'none', throw: 'fail "why"', raise: 'fail "why"', error: 'fail "why"',
+    import: 'use "library"', require: 'use "library"', include: 'use "library"', assert: 'expect, in a test', loop: 'repeat 4', foreach: 'for x in xs',
+    range: '0..n, or a..b by c', format: 'f"text {x}"', call: 'f(x)', append: 'push(xs, x)', length: 'len(xs)', size: 'len(xs)', count: 'len(xs)', int: 'floor(x)', string: 'str(x)', number: 'num(x)', random: 'rand()', reduce: 'a for loop', contains: 'has(xs, x)', indexof: 'index(xs, x)',
+  });
 
   // An open exercise describes what may change, without supplying an answer.
   /** @type {S88SplApi['studyGoal']} */
@@ -2495,9 +2591,9 @@
     });
     if (!p.ok || p.prog?.length!==1 || row?.k!=='cmd' || !Object.hasOwn(allowed,row.id) ||
         p.uses?.length || Object.keys(p.defs || {}).length) return null;
-    const keys=allowed[row.id].split(' ');
-    if (Object.keys(row.args).length!==keys.length || !keys.every(k=>{
-      const e=row.args[k];
+    const keys=allowed[row.id].split(' '), given=window.S88C?.argsIn ? window.S88C.argsIn(row.id,row.args) : row.args;
+    if (Object.keys(given).length!==keys.length || !keys.every(k=>{
+      const e=given[k];
       if (e?.k!=='lit') return false;
       if (k==='where') return e.v==='op';
       if (k==='key') return row.id==='op.value'?e.v==='damp':e.v==='d';
@@ -2511,7 +2607,7 @@
         ? typeof e.v==='string' && /^[a-z][a-z0-9_]*$/i.test(e.v)
         : Number.isSafeInteger(e.v) && e.v>=0);
     })) return null;
-    return {source,cmd:row.id,args:Object.fromEntries(keys.map(k=>[k,row.args[k].v]))};
+    return {source,cmd:row.id,args:Object.fromEntries(keys.map(k=>[k,given[k].v]))};
   }
 
   /** @param {any} e */
@@ -2576,7 +2672,7 @@
   function transition(p) {
     if (!p.ok || p.prog?.length !== 1 || p.uses?.length || Object.keys(p.defs || {}).length) return null;
     const cmd = p.prog[0], a = cmd.args;
-    if (cmd.id !== 'section.transition' || !a?.k?.here || a.k.path.join('.') !== 'section' ||
+    if (cmd.id !== 'section.transition' || !a?.section?.here || a.section.path.join('.') !== 'section' ||
         a.mode?.k !== 'lit' || typeof a.mode.v !== 'string' || a.steps?.k !== 'list' || Object.keys(a).length !== 3) return null;
     const steps = [];
     for (const item of a.steps.items) {
@@ -2614,7 +2710,7 @@
   // the command that puts it on a section, to edit and run
   /** @param {{ name: string, about?: string, steps: { op: string, parts: number }[] }} d */
   function transitionScript(d) {
-    return (d.about ? '# @about '+d.about+'\n' : '')+'section.transition k=here.section mode='+JSON.stringify(d.name)+' steps=[\n'+
+    return (d.about ? '# @about '+d.about+'\n' : '')+'section.transition section=here.section mode='+JSON.stringify(d.name)+' steps=[\n'+
       d.steps.map(x=>'  {op: '+JSON.stringify(x.op)+', parts: '+Number(x.parts)+'}').join(',\n')+'\n]\n';
   }
 
@@ -2645,5 +2741,5 @@
   };
   /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
   const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);
-  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

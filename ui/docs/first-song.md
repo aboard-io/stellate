@@ -171,18 +171,18 @@ A note with no `@` lasts 4 steps. Listen for the bass between the kicks.
 
 ```spl
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 bar=1 bars=1 text="a1@2 ~@2 a1@2 c2@2 ~@2 a1@2 g1@4"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 bar=1 bars=1 text="a1@2 ~@2 a1@2 c2@2 ~@2 a1@2 g1@4"
 ```
 
 In the next cell, square brackets with commas stack notes into a chord. A bar line, `|`, only helps you read. The cell also sets an echo and a reverb that the chords go to. Listen for the echo in the gap after each chord.
 
 ```spl
 setup(2, 0, "KEYS", 52, [30, 20, 35])
-preset.load for="patch" name="Poly synth" t=2
+preset.load for="patch" name="Poly synth" track=2
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Big hall"
-phrase.put t=2 bar=1 bars=4 text="[a3,c4,e4]@12 ~@4 | [f3,a3,c4]@12 ~@4 | [c4,e4,g4]@12 ~@4 | [g3,b3,d4]@12 ~@4"
+phrase.put track=2 bar=1 bars=4 text="[a3,c4,e4]@12 ~@4 | [f3,a3,c4]@12 ~@4 | [c4,e4,g4]@12 ~@4 | [g3,b3,d4]@12 ~@4"
 ```
 
 ## Adding controls
@@ -200,10 +200,10 @@ The next cell uses them. Run it, then move the controls while it plays. The cell
 
 ```spl
 song.bpm value=speed.value
-track.select t=1
+track.select track=1
 patch.value key="cut" value=open.value
 
-track.select t=0
+track.select track=0
 pattern.clear
 beat("FLOOR", {
   K: "x...x...x...x...",
@@ -217,14 +217,14 @@ beat("FLOOR", {
 [part](ref/lib-songs.md#part) sets one section: its place, its name, its length in bars, and the pattern that each of the eight tracks plays. `-1` is silence. The first three numbers are the drums, the bass and the keys. Listen for the bass at bar 5 and the drums at bar 9.
 
 ```spl
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 part(0, "KEYS ALONE", 4, [-1, -1, 0, -1, -1, -1, -1, -1])
 part(1, "BASS IN", 4, [-1, 0, 0, -1, -1, -1, -1, -1])
 part(2, "ALL", 8, [0, 0, 0, -1, -1, -1, -1, -1])
 part(3, "FLOOR", 4, [0, 0, -1, -1, -1, -1, -1, -1])
 part(4, "ALL AGAIN", 8, [0, 0, 0, -1, -1, -1, -1, -1])
-section.select k=0
-say "This song has " + len(song.sections) + " sections."
+section.select section=0
+say f"This song has {len(song.sections)} sections."
 ```
 
 To work on this song yourself, click **Use as the song** on the last cell. It takes the place of the open song, with every note and section ready to edit. Undo brings the other song back.

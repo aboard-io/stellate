@@ -29,7 +29,7 @@ Table: Commands on this page
 ## tune.chord
 
 ```text
-tune.chord k=WHOLE
+tune.chord note=WHOLE
 ```
 
 Holds one of the chords that the step offers.
@@ -38,7 +38,7 @@ Table: Arguments of tune.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The chord, counted from 0. |
+| `note` | whole number | Yes |  |  | The chord, counted from 0. |
 
 Needs: an open pitch lesson.
 
@@ -83,7 +83,7 @@ See also: [Music of the world](../theory.md).
 ## tune.hear
 
 ```text
-tune.hear k=WHOLE
+tune.hear choice=WHOLE
 ```
 
 Plays one of the two sounds that a step asks you to tell apart.
@@ -92,7 +92,7 @@ Table: Arguments of tune.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
+| `choice` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
 
 Needs: an open pitch lesson.
 
@@ -103,7 +103,7 @@ See also: [Music of the world](../theory.md).
 ## tune.home
 
 ```text
-tune.home k=WHOLE
+tune.home note=WHOLE
 ```
 
 Starts the row from another of its notes, and holds that note underneath.
@@ -112,7 +112,7 @@ Table: Arguments of tune.home
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The note, counted from 0. |
+| `note` | whole number | Yes |  |  | The note, counted from 0. |
 
 Needs: an open pitch lesson.
 
@@ -171,7 +171,7 @@ See also: [Music of the world](../theory.md).
 ## tune.play
 
 ```text
-tune.play k=WHOLE
+tune.play note=WHOLE
 ```
 
 Plays a note of the row in a pitch lesson. Where the step is to make a tune, the note is added to it.
@@ -180,7 +180,7 @@ Table: Arguments of tune.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The note, counted from 0. A number below 0 is under the first note. |
+| `note` | whole number | Yes |  |  | The note, counted from 0. A number below 0 is under the first note. |
 
 Needs: an open pitch lesson.
 
@@ -231,7 +231,7 @@ See also: [Music of the world](../theory.md).
 ## tune.tell
 
 ```text
-tune.tell k=WHOLE
+tune.tell choice=WHOLE
 ```
 
 Answers which of the two sounds is the one that the step asks for.
@@ -240,7 +240,7 @@ Table: Arguments of tune.tell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
+| `choice` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
 
 Needs: an open pitch lesson.
 

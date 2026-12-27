@@ -602,7 +602,7 @@ Errors: `Numerals need a scale of seven notes. Check BLUES` when the scale has a
 
 ```spl alone
 use "theory"
-for d in range(7)
+for d in 0..7
   say numeral("MAJOR", d)
 end
 ```

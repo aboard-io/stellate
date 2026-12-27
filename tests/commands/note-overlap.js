@@ -5,7 +5,7 @@ module.exports = (H, assert) => {
   const pitched = () => M.song.tracks.findIndex(t => t.mode === 0), drums = () => M.song.tracks.findIndex(t => t.mode === 3);
   const at = (t, notes, len = 16) => {
     A.U.track = t; A.U.roll.editCell = { k: 0, t, p: 0, existing: true }; A.U.page = 'notes';
-    C.exec('pattern.len', { value: len }); C.exec('notes.put', { notes }); A.U.roll.sel = [];
+    C.exec('pattern.length', { value: len }); C.exec('notes.put', { notes }); A.U.roll.sel = [];
   };
   const show = () => C.ctx().pat.notes.map(n => [n.s, n.l, n.n]).sort((a, b) => a[2] - b[2] || a[0] - b[0]);
   const clear = () => {
@@ -47,7 +47,7 @@ module.exports = (H, assert) => {
     song.tracks[t].patterns[0].notes = over; Doc.load(song); A.U.roll.editCell = { k: 0, t, p: 0, existing: true }; A.U.track = t;
     assert.deepStrictEqual(show(), [[0, 8, 60], [4, 8, 60], [0, 2, 67]]);
     C.exec('notes.set', { to: [[0, { v: 30 }]] }); C.exec('note.add', { notes: [{ s: 9, n: 67 }] }); assert.deepStrictEqual(show().slice(0, 2), [[0, 8, 60], [4, 8, 60]]);
-    C.exec('pattern.dup'); assert.strictEqual(M.song.tracks[t].patterns.filter(p => p.notes.filter(n => n.n === 60 && n.l === 8).length === 2).length, 2, 'a copy sounds as it did');
+    C.exec('pattern.duplicate'); assert.strictEqual(M.song.tracks[t].patterns.filter(p => p.notes.filter(n => n.n === 60 && n.l === 8).length === 2).length, 2, 'a copy sounds as it did');
     const c = C.ctx(); C.exec('notes.set', { to: [[1, { s: 5 }]] }); assert.deepStrictEqual(M.song.tracks[c.t].patterns[c.p].notes.slice(0, 2).map(n => [n.s, n.l]), [[0, 5], [5, 8]]);
   };
   T['note overlap: two hits of a drum are one, unless each has its own chance or pass'] = async () => {

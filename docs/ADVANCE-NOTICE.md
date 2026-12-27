@@ -15,8 +15,8 @@ nothing to hide it. Engineers call it pre-echo and spend their lives getting rid
 | | **Water**, the shadow written down badly again, in frames of 12 ms. |
 | | **Tone**, **Soft hits** (which hits have one) and **Loud**. |
 
-Open `#lab:advance-notice/in`. Commands: `notice.listen t=0 bar=1`,
-`notice.hear what="shadow"`, `notice.print t=0 from=1 to=8`, `notice.live t=0`,
+Open `#lab:advance-notice/in`. Commands: `notice.listen track=0 bar=1`,
+`notice.hear what="shadow"`, `notice.print track=0 from=1 to=8`, `notice.live track=0`,
 `notice.set key="early" value=1`. Printing puts the shadow on a track of its own and leaves the drums alone.
 A lane on a setting is read at each hit.
 

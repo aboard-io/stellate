@@ -91,7 +91,7 @@ function split(k, i, at) {
   return act('chord.split', a) && g.paint();
 }
 const move = (k, i, to, id) => { const c = of(k); if (to < 0 || to >= c.list.length || to === i) return false; Object.assign(chosen, { p: c.p }); return act('chord.move', { p: c.p, i, to }, id); };
-const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.dup', { p: c.p, i }, id); };
+const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.duplicate', { p: c.p, i }, id); };
 /** one step up or down through the inversions there are. Silent at either end: there is no more */
 function turn(k, i, d, id) {
   const c = of(k); Object.assign(chosen, { p: c.p, sel: i });

@@ -47,7 +47,7 @@ Returns: a map with `value`, the number now.
 ```spl alone
 use "widgets"
 let cut = knob("cut", "Cutoff", 20, 120, 70)
-track.select t=2
+track.select track=2
 patch.value key="cut" value=cut.value
 say song.tracks[2].patch.cut
 ```
@@ -114,7 +114,7 @@ Returns: a map with `x` and `y`, the two numbers now, and `value`, a list of bot
 ```spl alone
 use "widgets"
 let pad = xypad("tone", "Cutoff", "Resonance", 60, 25)
-say "Cutoff " + pad.x + ", resonance " + pad.y
+say f"Cutoff {pad.x}, resonance {pad.y}"
 ```
 
 ```result
@@ -146,7 +146,7 @@ Returns: a map with `value`, a list of strings in the same form.
 use "widgets"
 let beat = stepgrid("beat", "Beat", ["KICK", "SNARE"], ["x...x...", "..x...x."])
 for line in beat.value as i
-  say beat.rows[i] + " " + line
+  say f"{beat.rows[i]} {line}"
 end
 ```
 
@@ -180,10 +180,10 @@ Returns: a map with `x`, `y` and `z`, the place now, and `value`, a list of the 
 ```spl alone
 use "widgets"
 let place = wavecube("place", "VOWELS", 40, 90, 0)
-track.select t=2
-op.shape k=0 table=place.table
-op.value k=0 key="pos" value=place.x
-op.value k=0 key="posY" value=place.y
+track.select track=2
+op.shape operator=0 table=place.table
+op.value operator=0 key="pos" value=place.x
+op.value operator=0 key="posY" value=place.y
 say song.tracks[2].patch.ops[0].pos
 ```
 

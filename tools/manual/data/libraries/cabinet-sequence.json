@@ -54,7 +54,7 @@
     "rate": "(number) Steps in a second"
    },
    "returns": "(map) A map of jacks: inputs `ratecv` in octaves, `shift` and `reset`. The outputs are `rowa`, `rowb`, `rowc`, `clock` and the list `stages`, one gate for each step. The entry `seq` is the id of its STEPS node",
-   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"ARPEGGIO\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nfor v in [0, 0.25, 0.583, 1, 0, 0.583, 0.25, 1] as k\n  set(\"seq.a\", \"v\" + str(k + 1), v)\nend\npatch(seq.rowa, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "example": "use \"cabinet\"\ntrack.select track=2\nlet r = rack(\"ARPEGGIO\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nfor v in [0, 0.25, 0.583, 1, 0, 0.583, 0.25, 1] as k\n  set(\"seq.a\", f\"v{k + 1}\", v)\nend\npatch(seq.rowa, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-sequence:shift962",
     "cabinet-systems:seqtune",
@@ -73,7 +73,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1`, `in2`, `in3`, `shift`, `reset` and `wrap`, a second pulse input that `chained` uses. The outputs are `out` and the list `stages`, one gate for each input",
-   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"THREE ROWS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"seq.b\", \"v1\", 1)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "example": "use \"cabinet\"\ntrack.select track=2\nlet r = rack(\"THREE ROWS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"seq.b\", \"v1\", 1)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-sequence:chained",
     "cabinet-sequence:sequencer960"
@@ -86,7 +86,7 @@
     "sw": "(map) The switch that `shift962` returned",
     "seq": "(map) The sequencer that `sequencer960` returned"
    },
-   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"16 STEPS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"switch.seq\", \"stages\", 2)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "example": "use \"cabinet\"\ntrack.select track=2\nlet r = rack(\"16 STEPS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"switch.seq\", \"stages\", 2)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.pulse, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-sequence:shift962"
    ]
@@ -98,7 +98,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `trig1`, `trig2` and `env1` to `env3`, and outputs `tout1` to `tout3`, `cv1` and `cv2`",
-   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"ROUTED\")\nlet osc = vco921(r, \"VCO\", 1)\nlet pan = triggers993(r, \"TRIGGERS\")\nlet env1 = envelope911(r, \"ENV\", 5, 200, 0.4, 200)\nlet amp1 = vca902(r, \"VCA\")\npatch(pan.tout1, env1.trigger)\npatch(env1.out, pan.env1)\npatch(pan.cv1, amp1.cv1)\npatch(osc.saw, amp1.in1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "example": "use \"cabinet\"\ntrack.select track=2\nlet r = rack(\"ROUTED\")\nlet osc = vco921(r, \"VCO\", 1)\nlet pan = triggers993(r, \"TRIGGERS\")\nlet env1 = envelope911(r, \"ENV\", 5, 200, 0.4, 200)\nlet amp1 = vca902(r, \"VCA\")\npatch(pan.tout1, env1.trigger)\npatch(env1.out, pan.env1)\npatch(pan.cv1, amp1.cv1)\npatch(osc.saw, amp1.in1)\npatch(amp1.out, r.out)\nplay(r, 300)",
    "see": [
     "cabinet:trigdelay911a",
     "cabinet:envelope911"
@@ -112,7 +112,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `ina` and `inb`, and outputs `a1` to `a3` and `b1` to `b3`",
-   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SPLIT\")\nlet osc = vco921(r, \"VCO\", 1)\nlet many = multiples994(r, \"MULTIPLES\")\npatch(osc.saw, many.ina)\npatch(many.a2, r.out)\nplay(r, 300)",
+   "example": "use \"cabinet\"\ntrack.select track=2\nlet r = rack(\"SPLIT\")\nlet osc = vco921(r, \"VCO\", 1)\nlet many = multiples994(r, \"MULTIPLES\")\npatch(osc.saw, many.ina)\npatch(many.a2, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-control:multiple"
    ]

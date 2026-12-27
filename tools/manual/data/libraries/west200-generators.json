@@ -12,7 +12,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `start`, `advance`, `stop` and `timecv` in octaves. The outputs are `out`, `stepped`, `pulse` and the list `stages`. The entries `level`, `time` and `slope` are ids that `draw248` uses",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"CURVE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet f = functions248(r, \"CURVE\")\ndraw248(f, [[0, 0.1, 1], [1, 0.4, 1], [0.2, 0.3, 0]])\npatch(f.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"CURVE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet f = functions248(r, \"CURVE\")\ndraw248(f, [[0, 0.1, 1], [1, 0.4, 1], [0.2, 0.3, 0]])\npatch(f.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-generators:draw248",
     "west200-control:functions281"
@@ -37,7 +37,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `pitch` and `modpitch` in octaves, `fm`, `low`, `high` and `warp`, and outputs `out`, `sine` and `mod`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"TWO FOLDS\")\nlet osc = complex261(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\npatch(fn.out1, osc.low)\npatch(fn.out3, osc.high)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"TWO FOLDS\")\nlet osc = complex261(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\npatch(fn.out1, osc.low)\npatch(fn.out3, osc.high)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200:complex259",
     "west:complexosc"
@@ -65,7 +65,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in3`, and outputs `env1` to `env3`, the loudness, and `pulse1` to `pulse3`, on while it is over a half",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"FOLLOW\")\nlet duo = osc258(r, \"DUAL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet ears = detectors230(r, \"EARS\")\npatch(duo.outb, ears.in1)\npatch(ears.env1, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"FOLLOW\")\nlet duo = osc258(r, \"DUAL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet ears = detectors230(r, \"EARS\")\npatch(duo.outb, ears.in1)\npatch(ears.env1, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-generators:detector208",
     "cabinet:follower912"
@@ -79,7 +79,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input`, the output `out`, and the list `bands`, one output for each band before its level",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"RESONANCES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet comb = comb295(r, \"COMB\")\npatch(osc.modsaw, comb.input)\npatch(comb.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"RESONANCES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet comb = comb295(r, \"COMB\")\npatch(osc.modsaw, comb.input)\npatch(comb.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:spectral296",
     "cabinet-filters:filterbank914"
@@ -93,7 +93,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1`, `freq1`, `in2` and `freq2`, and outputs `out1` and `out2`. A `freq` input counts in octaves",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"TWO BANDS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet pair = filters291(r, \"PAIR\")\nlet env = envelope208(r, \"ENV\", 0.01, 0.5)\npatch(osc.modsaw, pair.in1)\npatch(env.out, pair.freq1)\npatch(pair.out1, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"TWO BANDS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet pair = filters291(r, \"PAIR\")\nlet env = envelope208(r, \"ENV\", 0.01, 0.5)\npatch(osc.modsaw, pair.in1)\npatch(env.out, pair.freq1)\npatch(pair.out1, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:filter291"
    ],
@@ -106,7 +106,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in4`, and outputs `busa`, `busb` and `out`, the two together",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"OUTPUTS\")\nlet duo = osc258(r, \"DUAL\")\nlet face = interface227(r, \"OUTPUTS\")\npatch(duo.outa, face.in1)\npatch(duo.outb, face.in2)\npatch(face.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"OUTPUTS\")\nlet duo = osc258(r, \"DUAL\")\nlet face = interface227(r, \"OUTPUTS\")\npatch(duo.outa, face.in1)\npatch(duo.outb, face.in2)\npatch(face.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:mixer207"
    ],
@@ -134,7 +134,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `pulsein`, which the key fires until it is cabled, and outputs `stored` and `fluct`, each 0 to 1",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"NEW PITCH\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.2)\nlet dice = random208(r, \"DICE\")\npatch(clock.pulse, dice.pulsein)\npatch(dice.stored, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"NEW PITCH\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.2)\nlet dice = random208(r, \"DICE\")\npatch(clock.pulse, dice.pulsein)\npatch(dice.stored, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
    "see": [
     "west200:uncertainty266",
     "west:uncertainty"
@@ -148,7 +148,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input` and `invert`. The outputs are `out`, the louder sound, `env`, its loudness, `pulse`, on while it is over a half, and `inverted`, 1 less the other input",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"HOT SINE\")\nlet osc = complex208(r, \"OSC\")\nlet pre = detector208(r, \"PREAMP\")\nset(\"preamp.in1\", \"amt\", 6)\npatch(osc.sine, pre.input)\npatch(pre.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"HOT SINE\")\nlet osc = complex208(r, \"OSC\")\nlet pre = detector208(r, \"PREAMP\")\nset(\"preamp.in1\", \"amt\", 6)\npatch(osc.sine, pre.input)\npatch(pre.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-generators:detectors230",
     "west200-control:processor257"
@@ -161,7 +161,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the preamplifier has `input`, `pre`, `detected` and `pulse`. The sources are `noise`, `fluct` and `stored`. The ring modulator has `x`, `y` and `ring`, and the filter `filter`, `fcv` and `filtered`. The envelopes have `trig1`, `env1`, `peak1` and so on to 3, and the gates `gin1`, `cv1`, `gout1` and so on. The mixer has `mix1` to `mix3` and `out`",
-   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"ONE PANEL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet d = dodeca212(r, \"DODECA\")\npatch(osc.out, d.gin1)\npatch(d.env1, d.cv1)\npatch(d.gout1, d.mix1)\npatch(d.out, r.out)\nplay(r, 300)",
+   "example": "use \"west200\"\ntrack.select track=2\nlet r = rack(\"ONE PANEL\")\nlet osc = complex259(r, \"COMPLEX\")\nlet d = dodeca212(r, \"DODECA\")\npatch(osc.out, d.gin1)\npatch(d.env1, d.cv1)\npatch(d.gout1, d.mix1)\npatch(d.out, r.out)\nplay(r, 300)",
    "see": [
     "west200-shapers:gates292",
     "west200-control:functions281"

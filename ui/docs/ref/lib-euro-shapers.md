@@ -247,7 +247,7 @@ Table: Knobs of lowpassgate
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let c = clocks(r, "CLOCK")
 let osc = oscillator(r, "OSC", 1)
@@ -262,7 +262,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## amplifiers
@@ -305,7 +305,7 @@ Table: Knobs of amplifiers
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let e = envelope(r, "ENV")
@@ -321,7 +321,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## wavefolder
@@ -410,7 +410,7 @@ Table: Knobs of ring
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let osc2 = oscillator(r, "OSC 2", 1.4)
@@ -425,7 +425,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## mixer4
@@ -461,7 +461,7 @@ Table: Knobs of mixer4
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let low = oscillator(r, "LOW OSC", 0.5)
@@ -476,7 +476,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## stereomixer
@@ -527,7 +527,7 @@ Table: Knobs of stereomixer
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let high = oscillator(r, "HIGH OSC", 1.5)
@@ -544,7 +544,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## driver
@@ -899,7 +899,7 @@ Table: Knobs of scope
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = scope(r, "SCOPE")
@@ -913,7 +913,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## output2
@@ -954,7 +954,7 @@ Table: Knobs of output2
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let way = output2(r, "OUTPUT")
@@ -968,7 +968,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 ## auxout
@@ -1006,27 +1006,6 @@ Table: Knobs of auxout
 | Knob | Node and setting | Range | Start | On the panel |
 | --- | --- | --- | --- | --- |
 | LEVEL 1 to LEVEL 4 | `o1` `amt` to `o4` `amt` | 0 to 1 | 0.7 | 0 to 100 % |
-
-```spl alone
-use "euro-systems"
-track.select t=2
-let r = eurorack("CASE", 1, 104)
-let k = keyed(r, "KEYS")
-let d = kick(r, "KICK")
-let h = hats(r, "HATS")
-let out = auxout(r, "AUX OUT")
-patch(k.gate, d.trig)
-patch(k.gate, h.shut)
-patch(d.out, out.l1)
-patch(h.out, out.l2)
-play(r, 300)
-group.add
-track.auxOut t=2 k=1 value=1
-```
-
-```result
-song.tracks[2].auxOut: added [0,1,0,0]
-```
 
 See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
 

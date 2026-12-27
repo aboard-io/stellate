@@ -29,14 +29,14 @@ def envelopes(r, name, many, late)
   role(r, "env")
   let m = module(r, name)
   let j = {}
-  for k in range(many)
+  for k in 0..many
     let q = str(k + 1)
-    let g = gatein(m, "g" + q, "GATE " + q)
+    let g = gatein(m, f"g{q}", f"GATE {q}")
     let gate = g
     if k >= many - late
-      let w = node(m, "w" + q, "SLEW", {}, {}, {up: "DELAY " + q})
-      let e = node(m, "e" + q, "NUMBER", {}, {}, {})
-      let d = node(m, "on" + q, "GREATER", {}, {}, {})
+      let w = node(m, f"w{q}", "SLEW", {}, {}, {up: f"DELAY {q}"})
+      let e = node(m, f"e{q}", "NUMBER", {}, {}, {})
+      let d = node(m, f"on{q}", "GREATER", {}, {}, {})
       set(w, "up", 0.2)
       set(w, "down", 0)
       set(e, "v", 0.99)
@@ -45,20 +45,20 @@ def envelopes(r, name, many, late)
       wire(e, d, 1)
       gate = d
     end
-    let o = adsr(m, "e" + q, gate, ["ATTACK " + q, "DECAY " + q, "SUSTAIN " + q, "RELEASE " + q], [[3, 400, 0.7, 250], [2, 250, 0.2, 250], [300, 800, 0.6, 600], [2, 120, 0, 120]][k], "ENV " + q)
-    j["gate" + q] = into(g, 0, "below")
-    j["env" + q] = out(o, 0, "both")
+    let o = adsr(m, f"e{q}", gate, [f"ATTACK {q}", f"DECAY {q}", f"SUSTAIN {q}", f"RELEASE {q}"], [[3, 400, 0.7, 250], [2, 250, 0.2, 250], [300, 800, 0.6, 600], [2, 120, 0, 120]][k], f"ENV {q}")
+    j[f"gate{q}"] = into(g, 0, "below")
+    j[f"env{q}"] = out(o, 0, "both")
   end
   return j
 end
 
 # The knobs of envelope N of the module NAME set at once, in milliseconds and 0 to 1
 def shape(name, n, a, d, s, r)
-  let p = lower(join(split(name, " "), "")) + ".e" + str(n)
-  set(p + "a", "v", a)
-  set(p + "d", "v", d)
-  set(p + "s", "v", s)
-  set(p + "r", "v", r)
+  let p = lower(join(split(name, " "), "")) + f".e{n}"
+  set(f"{p}a", "v", a)
+  set(f"{p}d", "v", d)
+  set(f"{p}s", "v", s)
+  set(f"{p}r", "v", r)
 end
 
 # ---- random and the sequencers
@@ -73,18 +73,18 @@ def hold1036(r, name)
   let j = {}
   for p in ["a", "b"] as k
     let q = str(k + 1)
-    let n = node(m, p + "n", "NOISE", {}, {}, {})
-    let sig = node(m, p + "sig", "GAIN", {in: "SIGNAL " + q}, {}, {})
-    let rc = node(m, p + "rc", "CONTROL", {in: "RATE CV " + q}, {}, {})
-    let up = octaves(m, p + "up", rc)
-    let hz = node(m, p + "hz", "HERTZ", {}, {}, {hz: "RATE " + q})
-    let pace = node(m, p + "pace", "Cx", {}, {}, {})
-    let clk = node(m, p + "clk", "STEPS", {}, {}, {})
-    let gate = node(m, p + "gate", "STAGE", {}, {out: "CLOCK " + q}, {})
-    let trig = node(m, p + "trig", "GAIN", {in: "TRIG " + q}, {}, {})
-    let h = node(m, p + "h", "SH", {}, {}, {})
-    let lag = node(m, p + "lag", "SMOOTH", {}, {}, {ms: "LAG " + q})
-    let o = node(m, p + "out", "GAIN", {}, {out: "HOLD " + q}, {amt: "LEVEL " + q})
+    let n = node(m, f"{p}n", "NOISE", {}, {}, {})
+    let sig = node(m, f"{p}sig", "GAIN", {in: f"SIGNAL {q}"}, {}, {})
+    let rc = node(m, f"{p}rc", "CONTROL", {in: f"RATE CV {q}"}, {}, {})
+    let up = octaves(m, f"{p}up", rc)
+    let hz = node(m, f"{p}hz", "HERTZ", {}, {}, {hz: f"RATE {q}"})
+    let pace = node(m, f"{p}pace", "Cx", {}, {}, {})
+    let clk = node(m, f"{p}clk", "STEPS", {}, {}, {})
+    let gate = node(m, f"{p}gate", "STAGE", {}, {out: f"CLOCK {q}"}, {})
+    let trig = node(m, f"{p}trig", "GAIN", {in: f"TRIG {q}"}, {}, {})
+    let h = node(m, f"{p}h", "SH", {}, {}, {})
+    let lag = node(m, f"{p}lag", "SMOOTH", {}, {}, {ms: f"LAG {q}"})
+    let o = node(m, f"{p}out", "GAIN", {}, {out: f"HOLD {q}"}, {amt: f"LEVEL {q}"})
     set(hz, "hz", 6 - k * 3)
     set(clk, "stages", 2)
     set(lag, "ms", 0.5)
@@ -99,11 +99,11 @@ def hold1036(r, name)
     wire(trig, h, 1)
     wire(h, lag, 0)
     wire(lag, o, 0)
-    j["signal" + q] = into(sig, 0, "both")
-    j["trig" + q] = into(trig, 0, "below")
-    j["ratecv" + q] = into(rc, 0, "below")
-    j["hold" + q] = out(o, 0, "below")
-    j["clock" + q] = out(gate, 0, "below")
+    j[f"signal{q}"] = into(sig, 0, "both")
+    j[f"trig{q}"] = into(trig, 0, "below")
+    j[f"ratecv{q}"] = into(rc, 0, "below")
+    j[f"hold{q}"] = out(o, 0, "below")
+    j[f"clock{q}"] = out(gate, 0, "below")
   end
   return j
 end
@@ -138,20 +138,20 @@ def sequencer1027(r, name, rate)
   let j = {ratecv: into(rc, 0, "below"), step: into(step, 0, "below"), reset: into(reset, 0, "below"), clock: out(clock, 0, "below")}
   for l in ["A", "B", "C"]
     let knobs = {}
-    for k in range(10)
-      knobs["v" + str(k + 1)] = l + str(k + 1)
+    for k in 0..10
+      knobs[f"v{k + 1}"] = l + str(k + 1)
     end
-    let row = node(m, lower(l), "ROW", {}, {v: "ROW " + l}, knobs)
+    let row = node(m, lower(l), "ROW", {}, {v: f"ROW {l}"}, knobs)
     set(row, "stages", 10)
     wire(seq, row, 0)
-    j["row" + lower(l)] = out(row, 0, "below")
+    j[f"row{lower(l)}"] = out(row, 0, "below")
   end
-  for k in range(10)
+  for k in 0..10
     let n = str(k + 1)
-    let g = node(m, "g" + n, "STAGE", {}, {out: "GATE " + n}, {})
+    let g = node(m, f"g{n}", "STAGE", {}, {out: f"GATE {n}"}, {})
     set(g, "stage", k + 1)
     wire(seq, g, 0)
-    j["gate" + n] = out(g, 0, "below")
+    j[f"gate{n}"] = out(g, 0, "below")
   end
   return j
 end
@@ -160,9 +160,9 @@ end
 def steps(name, l, values)
   let p = lower(join(split(name, " "), "")) + "."
   for v in values as k
-    set(p + l, "v" + str(k + 1), v)
+    set(p + l, f"v{k + 1}", v)
   end
-  set(p + "seq", "stages", len(values))
+  set(f"{p}seq", "stages", len(values))
 end
 
 # @module MATRIX 1050 MIXSEQ 4
@@ -195,9 +195,9 @@ def mixsequencer1050(r, name, rate)
   wire(one, rest, 0)
   wire(rest, two, 0)
   let steps8 = []
-  for k in range(8)
-    let g = node(m, "g" + str(k + 1), "STAGE", {}, {}, {})
-    let gc = node(m, "gc" + str(k + 1), "CONTROL", {}, {}, {})
+  for k in 0..8
+    let g = node(m, f"g{k + 1}", "STAGE", {}, {}, {})
+    let gc = node(m, f"gc{k + 1}", "CONTROL", {}, {}, {})
     set(g, "stage", k + 1)
     wire(seq, g, 0)
     wire(g, gc, 0)
@@ -206,19 +206,19 @@ def mixsequencer1050(r, name, rate)
   let mixes = []
   for half in [0, 1]
     let sum = ""
-    for i in range(4)
+    for i in 0..4
       let k = half * 4 + i
       let n = str(k + 1)
       # (its own step, the other row's when the two run side by side, or ON)
-      let side = node(m, "side" + n, "Cx", {}, {}, {})
-      let step1 = node(m, "a" + n, "C+", {}, {}, {})
-      let open = node(m, "open" + n, "C+", {}, {}, {b: "ON " + n})
-      let ch = node(m, "ch" + n, "GAIN", {in: "CH " + n}, {}, {amt: "LEVEL " + n})
-      let soft = node(m, "soft" + n, "SMOOTH", {}, {}, {})
-      let through = node(m, "thru" + n, "MULT", {}, {}, {})
+      let side = node(m, f"side{n}", "Cx", {}, {}, {})
+      let step1 = node(m, f"a{n}", "C+", {}, {}, {})
+      let open = node(m, f"open{n}", "C+", {}, {}, {b: f"ON {n}"})
+      let ch = node(m, f"ch{n}", "GAIN", {in: f"CH {n}"}, {}, {amt: f"LEVEL {n}"})
+      let soft = node(m, f"soft{n}", "SMOOTH", {}, {}, {})
+      let through = node(m, f"thru{n}", "MULT", {}, {}, {})
       set(soft, "ms", 1.5)
       set(ch, "amt", 0.7)
-      wire(steps8[(k + 4) % 8], side, 0)
+      wire(steps8[ (k + 4) % 8], side, 0)
       wire(two, side, 1)
       wire(steps8[k], step1, 0)
       wire(side, step1, 1)
@@ -226,22 +226,22 @@ def mixsequencer1050(r, name, rate)
       wire(ch, through, 0)
       wire(open, soft, 0)
       wire(soft, through, 1)
-      j["ch" + n] = into(ch, 0, "both")
+      j[f"ch{n}"] = into(ch, 0, "both")
       if i == 0
         sum = through
       else
         let outs = {}
         if i == 3
-          outs = {out: "MIX " + str(half + 1)}
+          outs = {out: f"MIX {half + 1}"}
         end
-        let s = node(m, "s" + n, "ADD", {}, outs, {})
+        let s = node(m, f"s{n}", "ADD", {}, outs, {})
         wire(sum, s, 0)
         wire(through, s, 1)
         sum = s
       end
     end
     mixes = mixes + [sum]
-    j["mix" + str(half + 1)] = out(sum, 0, "both")
+    j[f"mix{half + 1}"] = out(sum, 0, "both")
   end
   let b = node(m, "both", "ADD", {}, {out: "BOTH"}, {})
   wire(mixes[0], b, 0)
@@ -320,11 +320,11 @@ def keyboard(r, name)
   let g = node(m, "gate", "GATE", {}, {v: "GATE"}, {})
   let v = node(m, "vel", "VELOCITY", {}, {v: "VELOCITY"}, {})
   let j = {pitch: out(p, 0, "below"), gate: out(g, 0, "below"), velocity: out(v, 0, "below")}
-  for k in range(3)
+  for k in 0..3
     let n = str(k + 1)
-    let kn = node(m, "k" + n, "KNOB", {}, {v: "KNOB " + n}, {})
+    let kn = node(m, f"k{n}", "KNOB", {}, {v: f"KNOB {n}"}, {})
     set(kn, "knob", k + 1)
-    j["knob" + n] = out(kn, 0, "below")
+    j[f"knob{n}"] = out(kn, 0, "below")
   end
   return j
 end
@@ -338,9 +338,9 @@ def stereomix(r, name)
   let m = module(r, name)
   let x = fourpans(m)
   let j = {left: out(x.left, 0, "above"), right: out(x.right, 0, "above")}
-  for k in range(4)
-    j["in" + str(k + 1)] = into(x.g[k], 0, "above")
-    j["pan" + str(k + 1)] = into(x.p[k], 2, "both")
+  for k in 0..4
+    j[f"in{k + 1}"] = into(x.g[k], 0, "above")
+    j[f"pan{k + 1}"] = into(x.p[k], 2, "both")
   end
   return j
 end

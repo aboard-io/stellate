@@ -45,7 +45,7 @@ end
 def hits85(steps, text)
   let row = join(split(join(split(text, "|"), ""), " "), "")
   let out = []
-  for s in range(steps)
+  for s in 0..steps
     let c = row[s % len(row)]
     let k = index("kschotmb", lower(c))
     if k >= 0

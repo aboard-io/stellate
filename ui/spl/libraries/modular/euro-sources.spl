@@ -11,11 +11,11 @@ def keyed(r, name)
   let p = node(m, "pitch", "NUMBER", {}, {v: "PITCH"}, {v: "TRANSPOSE"})
   dialed(p, "v", 0, "st", -24, 24)
   let j = {gate: jack(g, 0), velocity: jack(v, 0), pitch: jack(p, 0)}
-  for k in range(3)
+  for k in 0..3
     let n = str(k + 1)
-    let kn = node(m, "k" + n, "NUMBER", {}, {v: "MACRO " + n}, {v: "MACRO " + n})
+    let kn = node(m, f"k{n}", "NUMBER", {}, {v: f"MACRO {n}"}, {v: f"MACRO {n}"})
     dialed(kn, "v", 0.5, "%", 0, 100)
-    j["macro" + n] = jack(kn, 0)
+    j[f"macro{n}"] = jack(kn, 0)
   end
   return j
 end
@@ -105,13 +105,13 @@ def harmonics(r, name)
   wire(even, no, 0)
   wire(no, odd, 0)
   let sum = ""
-  for k in range(6)
+  for k in 0..6
     let n = str(k + 1)
-    let s = formula(m, "s" + n, "sine(A * " + n + ")", {})
-    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "H " + n})
+    let s = formula(m, f"s{n}", f"sine(A * {n})", {})
+    let g = node(m, f"g{n}", "GAIN", {}, {}, {amt: f"H {n}"})
     dialed(g, "amt", [0.8, 0.5, 0.35, 0.25, 0.2, 0.15][k], "%", 0, 100)
     design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
-    let b = node(m, "b" + n, "GAIN", {}, {}, {})
+    let b = node(m, f"b{n}", "GAIN", {}, {}, {})
     wire(ph, s, 0)
     wire(s, g, 0)
     wire(g, b, 0)
@@ -123,7 +123,7 @@ def harmonics(r, name)
     if k == 0
       sum = b
     else
-      sum = two(m, "t" + n, "ADD", sum, b)
+      sum = two(m, f"t{n}", "ADD", sum, b)
     end
   end
   let o = level(m, "out", sum, "OUT", 0.8)
@@ -141,10 +141,10 @@ def swarm(r, name)
   let cv = att(m, "cv", "CV", "CV AMT", 0.5)
   let s = two(m, "ss", "ADD", sp, cv)
   let sum = ""
-  for k in range(5)
+  for k in 0..5
     let n = str(k + 1)
-    let osc = node(m, "o" + n, "VCO", {}, {}, {})
-    let p = formula(m, "p" + n, "A + B * " + ["0", "0.021", "-0.019", "0.041", "-0.043"][k], {})
+    let osc = node(m, f"o{n}", "VCO", {}, {}, {})
+    let p = formula(m, f"p{n}", "A + B * " + ["0", "0.021", "-0.019", "0.041", "-0.043"][k], {})
     wire(v, p, 0)
     wire(s, p, 1)
     wire(p, osc, 1)
@@ -152,7 +152,7 @@ def swarm(r, name)
     if k == 0
       sum = osc
     else
-      sum = two(m, "t" + n, "ADD", sum, osc)
+      sum = two(m, f"t{n}", "ADD", sum, osc)
     end
   end
   let half = node(m, "half", "GAIN", {}, {}, {})

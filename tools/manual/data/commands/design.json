@@ -47,7 +47,7 @@
    },
    "needs": "a selected synth track.",
    "errors": "Refused with the reason when the parts cannot be built, for example when there are more than 32.",
-   "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({force: 1}), plate({}), air({})])\ntouch(i, 0.02, 1)\nknob(i, \"BOW\", \"How hard the bow presses\", \"bow.force\", 0.6, 1.6)\ntrack.select t=1\ndesign.instrument inst=i",
+   "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({force: 1}), plate({}), air({})])\ntouch(i, 0.02, 1)\nknob(i, \"BOW\", \"How hard the bow presses\", \"bow.force\", 0.6, 1.6)\ntrack.select track=1\ndesign.instrument instrument=i",
    "see": [
     "design.use",
     "instrument:instrument",
@@ -140,7 +140,7 @@
    },
    "errors": "Refused with the reason when the program does not pass the check of the chip.",
    "notes": "An `effect` block in a script makes such a program. Few scripts write one by hand.",
-   "example": "design.program prog={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}",
+   "example": "design.program progression={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}",
    "see": [
     "design.dsp",
     "design.open"
@@ -351,7 +351,7 @@
    },
    "needs": "an open voice, music effect or video effect with a board.",
    "errors": "Refused when `high` is not above `low`, or when an \"exp\" range starts at 0 or below. A \"switch\" takes no range and no unit.",
-   "example": "design.open tool=5 value=0\ndesign.control k=0 label=\"Bend\" group=\"Shape\" low=0 high=100 unit=\"%\"",
+   "example": "design.open tool=5 value=0\ndesign.control knob=0 label=\"Bend\" group=\"Shape\" low=0 high=100 unit=\"%\"",
    "see": [
     "design.knob",
     "design.param"
@@ -367,7 +367,7 @@
     "start": "Where the knob starts in a mangler. Left out, it stays. Other designs leave it unused."
    },
    "needs": "an open design with a board.",
-   "example": "design.open tool=5 value=0\ndesign.knob k=0 value=\"BEND\"",
+   "example": "design.open tool=5 value=0\ndesign.knob knob=0 value=\"BEND\"",
    "see": [
     "design.control",
     "design.setting"
@@ -385,7 +385,7 @@
     "k": "0 to 3"
    },
    "needs": "an open voice design.",
-   "example": "design.open tool=5 value=0\ndesign.setting k=0 value=70",
+   "example": "design.open tool=5 value=0\ndesign.setting setting=0 value=70",
    "see": [
     "design.knob",
     "design.use"
@@ -394,7 +394,7 @@
   "design.use": {
    "about": "Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.",
    "needs": "an open design without an error, and room for it: a pattern holds 16 mangles.",
-   "example": "design.open tool=2 value=16\ntrack.select t=1\ndesign.use",
+   "example": "design.open tool=2 value=16\ntrack.select track=1\ndesign.use",
    "see": [
     "design.open",
     "design.edit",
@@ -539,7 +539,7 @@
     "card": "The studio, counted from 0: 0 tape, 1 oscillators or 2 grains.",
     "k": "The piece of that studio, counted from 0."
    },
-   "example": "design.studioPiece card=0 k=0",
+   "example": "design.studioPiece card=0 piece=0",
    "see": [
     "design.studio",
     "design.tool"
@@ -552,7 +552,7 @@
     "fn": "The function of that library that makes the module, such as \"oscillator\"."
    },
    "needs": "an open voice design.",
-   "example": "design.open tool=5 value=0\ndesign.module lib=\"east\" fn=\"oscillator\"",
+   "example": "design.open tool=5 value=0\ndesign.module library=\"east\" function=\"oscillator\"",
    "see": [
     "design.wire"
    ]
@@ -599,7 +599,7 @@
     "five": "0 to 5000"
    },
    "needs": "an open voice design.",
-   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=104",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=104",
    "see": [
     "design.place",
     "euro:eurorack",
@@ -620,7 +620,7 @@
     "plate": "The color of its panel, such as \"#1d2126\"."
    },
    "needs": "a voice design with a case. Without one, the command changes nothing.",
-   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.place mod=\"TONE\" row=0 x=12 depth=30",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.place module=\"TONE\" row=0 x=12 depth=30",
    "see": [
     "design.case",
     "euro:unit"
@@ -632,7 +632,7 @@
     "value": "The script, up to 20000 characters. A line `# @module NAME` stands over `def name(r, name)`, the function that makes the module."
    },
    "needs": "a voice design with a case.",
-   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.own value=\"# @module BUZZ\\ndef buzz(r, name)\\n  let m = module(r, name)\\n  return m\\nend\"",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.own value=\"# @module BUZZ\\ndef buzz(r, name)\\n  let m = module(r, name)\\n  return m\\nend\"",
    "see": [
     "design.case",
     "racks:module",
@@ -654,7 +654,7 @@
    },
    "needs": "an open voice design.",
    "notes": "**size** and **cap** alone change the look of a knob and leave its range.",
-   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.dial id=\"level\" name=\"amt\" unit=\"%\" low=0 high=100 cap=\"black\"",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" module=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.dial id=\"level\" name=\"amt\" unit=\"%\" low=0 high=100 cap=\"black\"",
    "see": [
     "design.param",
     "euro:dialed",
@@ -669,7 +669,7 @@
     "side": "\"above\" for the lines that carry sound, \"below\" for the lines that carry control, or \"both\"."
    },
    "needs": "an open voice design.",
-   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.side id=\"tone\" dir=\"out\" port=0 side=\"above\"",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.side id=\"tone\" way=\"out\" port=0 side=\"above\"",
    "see": [
     "design.matrix",
     "design.slider",
@@ -686,7 +686,7 @@
    },
    "needs": "a rack with matrix lines.",
    "errors": "Refused when the jack has no slider on that side.",
-   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.side id=\"tone\" dir=\"out\" port=0 side=\"above\"\ndesign.slider id=\"tone\" dir=\"out\" port=0 side=\"above\" line=1",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.side id=\"tone\" way=\"out\" port=0 side=\"above\"\ndesign.slider id=\"tone\" way=\"out\" port=0 side=\"above\" line=1",
    "see": [
     "design.side",
     "design.link",
@@ -722,7 +722,7 @@
    },
    "needs": "an open voice design.",
    "notes": "The name of a node is that of the module, a dot, and the part, as in `bow.i_force`. A part starts with `i_` for an input, `o_` for an output, and `j_` or `k_` for a joint.",
-   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.model unit=\"bow\" mod=\"BOW\" id=\"bow\"",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.model unit=\"bow\" module=\"BOW\" id=\"bow\"",
    "see": [
     "euro-units:model",
     "racks",
@@ -736,7 +736,7 @@
    },
    "needs": "an open voice design.",
    "errors": "Refused when all twelve are used.",
-   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.ride id=\"level\" name=\"amt\"",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" module=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.ride id=\"level\" name=\"amt\"",
    "see": [
     "lane.add",
     "mod.wire",
@@ -750,7 +750,7 @@
    },
    "needs": "an open voice design.",
    "notes": "Corners count from 0. Add 1 for the far end of X, 2 for Y and 4 for Z. A **path** is a map of `corners`, in the order to visit them, and `beats`, how long each step takes.",
-   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\nlet low = {\"level.amt\": 0.2}\nlet high = {\"level.amt\": 1}\ndesign.cube value={corners: [low, high, low, high, low, high, low, high], at: [0.5, 0, 0]}",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" module=\"LEVEL\" knobs={amt: \"LEVEL\"}\nlet low = {\"level.amt\": 0.2}\nlet high = {\"level.amt\": 1}\ndesign.cube value={corners: [low, high, low, high, low, high, low, high], at: [0.5, 0, 0]}",
    "see": [
     "cubes",
     "racks",

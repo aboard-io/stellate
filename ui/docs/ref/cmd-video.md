@@ -12,7 +12,7 @@ Table: Commands on this page
 | --- | --- |
 | [`film.add`](#film-add) | Adds a scene after scene `i`. |
 | [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
-| [`film.dup`](#film-dup) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
+| [`film.duplicate`](#film-duplicate) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
 | [`film.fx`](#film-fx) | Adds, changes or removes a picture effect on one thing. |
 | [`film.grade`](#film-grade) | Adjusts the light and colour of one thing before its effects. |
 | [`film.key`](#film-key) | Sets a key to mark where a thing is or how it looks on a beat. |
@@ -32,7 +32,7 @@ Table: Commands on this page
 | [`film.source`](#film-source) | Chooses the part of a film that a clip shows. |
 | [`film.split`](#film-split) | Cuts a thing in two so you can edit each part separately. |
 | [`film.spread`](#film-spread) | Gives the colour and the effects of one thing to every picture on its layer, through the whole film. |
-| [`film.thingDup`](#film-thingdup) | Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name. |
+| [`film.thingDuplicate`](#film-thingduplicate) | Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name. |
 | [`film.thingOrder`](#film-thingorder) | Brings a thing over the others, or puts it behind them. |
 | [`film.thingRemove`](#film-thingremove) | Takes a thing out of a scene. |
 | [`film.thingSet`](#film-thingset) | Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind. |
@@ -46,21 +46,21 @@ Table: Commands on this page
 | [`vid.blend`](#vid-blend) | Sets how a layer mixes with the layers behind it. |
 | [`vid.boxAd`](#vid-boxad) | Chooses the advertisement that an item plays. |
 | [`vid.boxAdd`](#vid-boxadd) | Adds an item to the end of the playlist: a picture with words over it and music under it. |
-| [`vid.boxBars`](#vid-boxbars) | Sets how many bars an item lasts, when `vid.boxLen` counts bars. |
+| [`vid.boxBars`](#vid-boxbars) | Sets how many bars an item lasts, when `vid.boxLength` counts bars. |
 | [`vid.boxBg`](#vid-boxbg) | Chooses the picture of an item. |
 | [`vid.boxCrawl`](#vid-boxcrawl) | Sets a line of words that runs along the bottom of the picture while an item shows. |
-| [`vid.boxDel`](#vid-boxdel) | Deletes an item of the playlist. |
-| [`vid.boxDup`](#vid-boxdup) | Adds a copy of an item after it. |
+| [`vid.boxDuplicate`](#vid-boxduplicate) | Adds a copy of an item after it. |
 | [`vid.boxEvery`](#vid-boxevery) | Sets how often an item plays as the playlist goes around. |
 | [`vid.boxFont`](#vid-boxfont) | Chooses the typeface of an item's words. |
 | [`vid.boxKind`](#vid-boxkind) | Chooses what an item shows over its picture. |
-| [`vid.boxLen`](#vid-boxlen) | Chooses how the length of an item is counted. |
+| [`vid.boxLength`](#vid-boxlength) | Chooses how the length of an item is counted. |
 | [`vid.boxLook`](#vid-boxlook) | Chooses how the letters of an item are finished. |
 | [`vid.boxMove`](#vid-boxmove) | Moves an item one place earlier or later in the playlist. |
 | [`vid.boxMusic`](#vid-boxmusic) | Chooses the music of an item. |
 | [`vid.boxPre`](#vid-boxpre) | Sets the picture of an item to one of its ready-made looks. |
 | [`vid.boxRandom`](#vid-boxrandom) | Gives an item a new picture by chance: another generator with other settings. |
-| [`vid.boxSecs`](#vid-boxsecs) | Sets how many seconds an item lasts, when `vid.boxLen` counts seconds. |
+| [`vid.boxRemove`](#vid-boxremove) | Deletes an item of the playlist. |
+| [`vid.boxSecs`](#vid-boxsecs) | Sets how many seconds an item lasts, when `vid.boxLength` counts seconds. |
 | [`vid.boxSkip`](#vid-boxskip) | Leaves an item out when the playlist runs, or takes it in again. |
 | [`vid.boxText`](#vid-boxtext) | Sets the words of an item. |
 | [`vid.boxWipe`](#vid-boxwipe) | Chooses the wipe with which an item comes in over the one before. |
@@ -68,13 +68,13 @@ Table: Commands on this page
 | [`vid.cart`](#vid-cart) | Takes out the cartridge with the typefaces 4 to 11, or puts it back. |
 | [`vid.clip`](#vid-clip) | Chooses the clip slot that a CLIP layer plays. |
 | [`vid.clipCat`](#vid-clipcat) | Writes down the number that the film of a clip has in the catalogue it comes from. |
-| [`vid.clipDel`](#vid-clipdel) | Empties a clip slot. |
 | [`vid.clipImport`](#vid-clipimport) | Asks for a picture or a film file and puts it into a clip slot. |
 | [`vid.clipLength`](#vid-cliplength) | Sets how many bars a scene stays on its layer. |
 | [`vid.clipLicence`](#vid-cliplicence) | Writes down who owns the film of a clip and how it may be used. |
 | [`vid.clipName`](#vid-clipname) | Names the clip in a slot. |
 | [`vid.clipNote`](#vid-clipnote) | Writes a note about the clip in a slot. |
 | [`vid.clipPick`](#vid-clippick) | Selects a clip slot, so that its name, its note and its source are shown. |
+| [`vid.clipRemove`](#vid-clipremove) | Empties a clip slot. |
 | [`vid.clipTest`](#vid-cliptest) | Fills a clip slot with a short film of moving color bars, to try a layer or a cue with. |
 | [`vid.clipTitle`](#vid-cliptitle) | Writes down the film that a clip comes from. |
 | [`vid.clipYear`](#vid-clipyear) | Writes down when the film of a clip was made. |
@@ -84,9 +84,9 @@ Table: Commands on this page
 | [`vid.cueBeats`](#vid-cuebeats) | Sets how long the wipe of a cue takes. |
 | [`vid.cueBorder`](#vid-cueborder) | Sets how wide the band of color along the edge of a wipe is. |
 | [`vid.cueCh`](#vid-cuech) | Moves a cue to another layer. |
-| [`vid.cueDel`](#vid-cuedel) | Deletes a cue. |
 | [`vid.cueDo`](#vid-cuedo) | Sets what a cue does to its layer. |
 | [`vid.cuePlay`](#vid-cueplay) | Moves the song to the bar before a cue, so that playing shows the cue. |
+| [`vid.cueRemove`](#vid-cueremove) | Deletes a cue. |
 | [`vid.cueRev`](#vid-cuerev) | Runs the wipe of a cue the other way, or the normal way again. |
 | [`vid.cueSoft`](#vid-cuesoft) | Sets how soft the edge of a wipe is. |
 | [`vid.cueText`](#vid-cuetext) | Changes the words that a WORDS cue shows. |
@@ -117,7 +117,7 @@ Table: Commands on this page
 | [`vid.layer`](#vid-layer) | Sets what a layer shows when no cue changes it, from a saved scene or a slot. |
 | [`vid.level`](#vid-level) | Lets the loudness of a track set how strongly a layer shows, or stops that. |
 | [`vid.libCat`](#vid-libcat) | Changes the catalogue number that the library gives for a film. |
-| [`vid.libLen`](#vid-liblen) | Sets how many frames of a film the library brings into a slot. |
+| [`vid.libLength`](#vid-liblength) | Sets how many frames of a film the library brings into a slot. |
 | [`vid.libLicence`](#vid-liblicence) | Changes what the library says about who owns a film and how it may be used. |
 | [`vid.libName`](#vid-libname) | Renames a film of the library. |
 | [`vid.libNote`](#vid-libnote) | Writes a note about a film of the library. |
@@ -169,7 +169,7 @@ Table: Commands on this page
 ## film.add
 
 ```text
-film.add i=WHOLE [scene=MAP]
+film.add at=WHOLE [scene=MAP]
 ```
 
 Adds a scene after scene `i`. A film that follows the music gets a new section with it.
@@ -178,7 +178,7 @@ Table: Arguments of film.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `at` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `scene` | map | No |  |  | The scene to add, a map with `name`, `bars`, `bg` and `objects`. Without it, a plain scene. |
 
 Changes: the film; for a film that follows the music, the scenes and sections too.
@@ -187,7 +187,7 @@ Errors: The film has 512 scenes at most.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.add i=0 scene={name:"BRIDGE",bars:4}
+film.add at=0 scene={name:"BRIDGE",bars:4}
 say song.film.scenes[1].name
 ```
 
@@ -195,12 +195,12 @@ say song.film.scenes[1].name
 BRIDGE
 ```
 
-See also: [`film.dup`](cmd-video.md#film-dup), [`film.remove`](cmd-video.md#film-remove).
+See also: [`film.duplicate`](cmd-video.md#film-duplicate), [`film.remove`](cmd-video.md#film-remove).
 
 ## film.change
 
 ```text
-film.change i=WHOLE set=MAP
+film.change scene=WHOLE set=MAP
 ```
 
 Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction.
@@ -209,14 +209,14 @@ Table: Arguments of film.change
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `set` | map | Yes |  |  | The change: `mode` such as `"CUT"` or `"CROSSFADE"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev`, `amount` and `set`, a glitch wipe's own settings, such as `{floor:8}`. |
 
 Changes: the film; for a film that follows the music, the entrance of the section.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.change i=1 set={mode:"CROSSFADE", beats:4}
+film.change scene=1 set={mode:"CROSSFADE", beats:4}
 say song.film.scenes[1].trans
 ```
 
@@ -226,19 +226,19 @@ say song.film.scenes[1].trans
 
 See also: [`film.set`](cmd-video.md#film-set).
 
-## film.dup
+## film.duplicate
 
 ```text
-film.dup i=WHOLE
+film.duplicate scene=WHOLE
 ```
 
 Copies scene `i` and puts the copy after it, with 2 added to its name.
 
-Table: Arguments of film.dup
+Table: Arguments of film.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 
 Needs: a film that has its own scenes. Changes: the film.
 
@@ -246,7 +246,7 @@ Needs: a film that has its own scenes. Changes: the film.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.dup i=1
+film.duplicate scene=1
 say song.film.scenes.length
 ```
 
@@ -259,7 +259,7 @@ See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-m
 ## film.fx
 
 ```text
-film.fx i=WHOLE id=ANY [slot=WHOLE] [type=TEXT] [set=MAP]
+film.fx scene=WHOLE id=ANY [slot=WHOLE] [type=TEXT] [set=MAP]
 ```
 
 Adds, changes or removes a picture effect on one thing. The effect can pulse with the beat or follow the loudness of the music.
@@ -268,7 +268,7 @@ Table: Arguments of film.fx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `slot` | whole number | No | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
 | `type` | string | No |  |  | The built-in effects are `"JPEG"`, `"TABLES"`, `"DRIFT"`, `"ORDER"`, `"MELT"`, `"TAPE"`, `"SYNC"`, `"FIELDS"`, `"SPLIT"`, `"STUCK"`, `"SMEAR"`, `"TUNNEL"`, `"MIRROR"`, `"DITHER"` and `"KEY"`. Use `"OFF"` to remove an effect. Leave out `type` to adjust the effect there. |
@@ -277,21 +277,21 @@ Table: Arguments of film.fx
 > **Note:** The list has no gaps. A new effect goes in the first free slot if you give a higher number. Removing one moves the rest up.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.fx i=0 id=0 slot=0 type="SPLIT" set={amount:70}
-film.fx i=0 id=0 slot=0 set={drive:"BEAT"}
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.fx scene=0 id=0 slot=0 type="SPLIT" set={amount:70}
+film.fx scene=0 id=0 slot=0 set={drive:"BEAT"}
 ```
 
 ```result
-song.film.scenes[0].objects[0].fx[0].drive: was "HELD", now "BEAT"
+song.sections[0].picture.mine.things.shot1.fx[0].drive: was "HELD", now "BEAT"
 ```
 
-See also: [`film.change`](cmd-video.md#film-change), [`film.dup`](cmd-video.md#film-dup), [`film.grade`](cmd-video.md#film-grade), [`film.key`](cmd-video.md#film-key).
+See also: [`film.change`](cmd-video.md#film-change), [`film.duplicate`](cmd-video.md#film-duplicate), [`film.grade`](cmd-video.md#film-grade), [`film.key`](cmd-video.md#film-key).
 
 ## film.grade
 
 ```text
-film.grade i=WHOLE id=ANY [set=MAP]
+film.grade scene=WHOLE id=ANY [set=MAP]
 ```
 
 Adjusts the light and colour of one thing before its effects. Set `colour` to `-100` for black and white.
@@ -300,27 +300,27 @@ Table: Arguments of film.grade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `set` | map | No |  |  | `light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the colour strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100. |
 
 > **Note:** Set a value to `0` to clear that adjustment. Leave out `set` to clear them all.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.grade i=0 id=0 set={colour:-100,grain:20}
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.grade scene=0 id=0 set={colour:-100,grain:20}
 ```
 
 ```result
-song.film.scenes[0].objects[0].grade: added {"colour":-100,"grain":20}
+song.sections[0].picture.mine.things: added a map
 ```
 
-See also: [`film.dup`](cmd-video.md#film-dup), [`film.fx`](cmd-video.md#film-fx), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
+See also: [`film.duplicate`](cmd-video.md#film-duplicate), [`film.fx`](cmd-video.md#film-fx), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
 
 ## film.key
 
 ```text
-film.key i=WHOLE id=ANY at=NUMBER [pose=MAP] [ease=TEXT] [off=TRUE]
+film.key scene=WHOLE id=ANY at=NUMBER [pose=MAP] [ease=TEXT] [off=TRUE]
 ```
 
 Sets a key to mark where a thing is or how it looks on a beat. Between keys the picture changes from one pose to the next.
@@ -329,7 +329,7 @@ Table: Arguments of film.key
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `at` | number | Yes |  |  | The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene. |
 | `pose` | map | No |  |  | `x` and `y` give the centre and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees. |
@@ -339,13 +339,13 @@ Table: Arguments of film.key
 > **Note:** The command changes or removes the nearest key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.
 
 ```spl alone
-film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
-film.key i=0 id=0 at=0 pose={opacity:0}
-film.key i=0 id=0 at=2 pose={opacity:100}
+film.put scene=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.key scene=0 id=0 at=0 pose={opacity:0}
+film.key scene=0 id=0 at=2 pose={opacity:100}
 ```
 
 ```result
-song.film.scenes[0].objects[0].keys length: was 1, now 2
+song.sections[0].picture.mine.things.shot1.keys length: was 2, now 3
 ```
 
 See also: [`film.fx`](cmd-video.md#film-fx), [`film.grade`](cmd-video.md#film-grade), [`film.layer`](cmd-video.md#film-layer), [`film.link`](cmd-video.md#film-link).
@@ -353,7 +353,7 @@ See also: [`film.fx`](cmd-video.md#film-fx), [`film.grade`](cmd-video.md#film-gr
 ## film.layer
 
 ```text
-film.layer i=WHOLE layer=WHOLE [on=TRUE]
+film.layer scene=WHOLE layer=WHOLE [on=TRUE]
 ```
 
 Shows or hides everything on one of the four layers of a scene.
@@ -362,7 +362,7 @@ Table: Arguments of film.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `layer` | whole number | Yes | 0 to 3 |  | The layer, 0 at the front to 3 at the back. |
 | `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
 
@@ -370,7 +370,7 @@ Changes: the film or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.layer i=0 layer=2 on=false
+film.layer scene=0 layer=2 on=false
 say song.film.scenes[0].layers[2].mute
 ```
 
@@ -468,7 +468,7 @@ See also: [`film.reset`](cmd-video.md#film-reset), [`film.words`](cmd-video.md#f
 ## film.move
 
 ```text
-film.move i=WHOLE to=WHOLE
+film.move scene=WHOLE to=WHOLE
 ```
 
 Moves scene `i` to another place in the film.
@@ -477,14 +477,14 @@ Table: Arguments of film.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `to` | whole number | Yes |  |  | The place it goes to, counted from 0. |
 
 Needs: a film that has its own scenes. Changes: the film.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.move i=0 to=1
+film.move scene=0 to=1
 say song.film.scenes[0].name
 ```
 
@@ -492,12 +492,12 @@ say song.film.scenes[0].name
 VERSE
 ```
 
-See also: [`film.dup`](cmd-video.md#film-dup).
+See also: [`film.duplicate`](cmd-video.md#film-duplicate).
 
 ## film.place
 
 ```text
-film.place i=WHOLE id=ANY [at=NUMBER] [layer=WHOLE] [len=NUMBER] [snap=NUMBER]
+film.place scene=WHOLE id=ANY [at=NUMBER] [layer=WHOLE] [length=NUMBER] [snap=NUMBER]
 ```
 
 Moves a thing to a beat or a layer of the scene, or sets how long it lasts. Other things stay in place and can overlap it.
@@ -506,11 +506,11 @@ Table: Arguments of film.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `at` | number | No |  |  | The starting beat, counted from 0 in the scene. Beat 4 starts the second bar. |
 | `layer` | whole number | No |  |  | The layer, 0 at the front to 3 at the back. |
-| `len` | number | No |  |  | The length in beats, at least 1/16 of a beat. Use `0` to last to the end of the scene. |
+| `length` | number | No |  |  | The length in beats, at least 1/16 of a beat. Use `0` to last to the end of the scene. |
 | `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. Rounds only `at` to the nearest multiple of this value from the start of the scene. Use `1` for whole beats. |
 
 Errors: Give at least one of `at`, `layer` and `len`.
@@ -518,13 +518,12 @@ Errors: Give at least one of `at`, `layer` and `len`.
 > **Note:** A fixed length can force an earlier start to fit the scene. If a thing runs to the end, moving it earlier keeps its old length unless you give `len=0`.
 
 ```spl alone
-film.put i=0 thing={kind:"TEXT",text:"VERSE"}
-film.place i=0 id=0 at=4.2 snap=1 len=2
+film.put scene=0 thing={kind:"TEXT",text:"VERSE"}
+film.place scene=0 id=0 at=4.2 snap=1 length=2
 ```
 
 ```result
-song.film.scenes[0].objects[0].at: added 4
-song.film.scenes[0].objects[0].len: added 2
+song.sections[0].picture.mine.things: added {"shot1":{"at":4,"len":2}}
 ```
 
 See also: [`film.look`](cmd-video.md#film-look), [`film.move`](cmd-video.md#film-move), [`film.put`](cmd-video.md#film-put), [`film.rate`](cmd-video.md#film-rate).
@@ -532,7 +531,7 @@ See also: [`film.look`](cmd-video.md#film-look), [`film.move`](cmd-video.md#film
 ## film.put
 
 ```text
-film.put i=WHOLE thing=MAP
+film.put scene=WHOLE thing=MAP
 ```
 
 Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid.
@@ -541,7 +540,7 @@ Table: Arguments of film.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `thing` | map | Yes |  |  | The thing: a map with its `kind`, such as `"TEXT"`, and its settings, such as `text` and `layer`. A thing with no `id`, or one in use, gets a new one. |
 
 Changes: the film, or the picture of the scene.
@@ -550,7 +549,7 @@ Errors: A thing needs a `kind`. A scene holds 256 things at most.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
 say song.film.scenes[0].objects[0].id
 ```
 
@@ -563,7 +562,7 @@ See also: [`film.thingSet`](cmd-video.md#film-thingset), [`film.thingRemove`](cm
 ## film.rate
 
 ```text
-film.rate i=WHOLE id=ANY [rate=NUMBER] [rev=TRUE] [loop=TEXT] [fit=NUMBER]
+film.rate scene=WHOLE id=ANY [rate=NUMBER] [reverse=TRUE] [loop=TEXT] [fit=NUMBER]
 ```
 
 Sets how fast a clip plays and which way it runs. The clip keeps its place and length in the scene.
@@ -572,23 +571,22 @@ Table: Arguments of film.rate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `rate` | number | No |  |  | The speed as a multiple of normal speed, from 1/8 to 8. Use `0.5` for half speed. A negative value also turns on reverse play. A positive value leaves the direction unchanged. |
-| `rev` | true or false | No |  |  | `true` plays backwards and `false` plays forwards. If you also give `rate`, `rev` decides the direction. |
+| `reverse` | true or false | No |  |  | `true` plays backwards and `false` plays forwards. If you also give `rate`, `rev` decides the direction. |
 | `loop` | string | No |  |  | What happens at the end of the chosen part. `"LOOP"` repeats it, `"PING"` plays it back and forth, `"HOLD"` keeps the last frame and `"ONCE"` hides the clip. |
 | `fit` | number | No |  |  | The number of beats for one pass through the chosen part, up to 256. Use `4` for one bar at any tempo. A positive `fit` overrides `rate`. Use `0` to return to `rate`. |
 
 > **Note:** Setting `rate` cancels the fit unless you also give `fit`. A rate of `0` gives normal speed.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.rate i=0 id=0 fit=4 loop="PING"
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.rate scene=0 id=0 fit=4 loop="PING"
 ```
 
 ```result
-song.film.scenes[0].objects[0].loop: added "PING"
-song.film.scenes[0].objects[0].fit: added 4
+song.sections[0].picture.mine.things: added a map
 ```
 
 See also: [`film.place`](cmd-video.md#film-place), [`film.put`](cmd-video.md#film-put), [`film.remove`](cmd-video.md#film-remove), [`film.reset`](cmd-video.md#film-reset).
@@ -596,7 +594,7 @@ See also: [`film.place`](cmd-video.md#film-place), [`film.put`](cmd-video.md#fil
 ## film.remove
 
 ```text
-film.remove i=WHOLE
+film.remove scene=WHOLE
 ```
 
 Takes scene `i` out of the film.
@@ -605,7 +603,7 @@ Table: Arguments of film.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 
 Needs: a film that has its own scenes, and more than one. Changes: the film.
 
@@ -613,7 +611,7 @@ Errors: A film keeps one scene at least.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.remove i=0
+film.remove scene=0
 say song.film.scenes.length
 ```
 
@@ -626,7 +624,7 @@ See also: [`film.add`](cmd-video.md#film-add).
 ## film.reset
 
 ```text
-film.reset i=WHOLE [id=TEXT]
+film.reset scene=WHOLE [id=TEXT]
 ```
 
 Takes back all that was changed by hand in one scene, or in one thing of it, so that it is as the film was made.
@@ -635,14 +633,14 @@ Table: Arguments of film.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | string | No |  |  | The thing. Without it, the whole scene goes back. |
 
 Needs: a film that follows the music, and a change in the scene. Changes: the picture of the section.
 
 ```spl alone
-film.put i=0 thing={kind:"RING",name:"Ring"}
-film.reset i=0
+film.put scene=0 thing={kind:"RING",name:"Ring"}
+film.reset scene=0
 ```
 
 ```result
@@ -655,7 +653,7 @@ See also: [`film.look`](cmd-video.md#film-look).
 ## film.ripple
 
 ```text
-film.ripple i=WHOLE id=ANY [gap=TRUE]
+film.ripple scene=WHOLE id=ANY [gap=TRUE]
 ```
 
 Removes a thing and shifts later things on the same layer earlier by its length. Only those starting at or after its end move. They keep their lengths.
@@ -664,28 +662,26 @@ Table: Arguments of film.ripple
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `gap` | true or false | No |  |  | `true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before. |
 
 > **Note:** The shift stops before any moving thing overlaps an earlier one on the same layer.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:4}
-film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
-film.ripple i=0 id=1 gap=true
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:4}
+film.put scene=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.ripple scene=0 id=1 gap=true
 ```
 
-```result
-song.film.scenes[0].objects[1].at: was 8, now 4
-```
+The song does not change.
 
 See also: [`film.remove`](cmd-video.md#film-remove), [`film.reset`](cmd-video.md#film-reset), [`film.set`](cmd-video.md#film-set), [`film.shape`](cmd-video.md#film-shape).
 
 ## film.set
 
 ```text
-film.set i=WHOLE set=MAP
+film.set scene=WHOLE settings=MAP
 ```
 
 Sets what a scene is: its name, its background colour, its colour and how many bars it lasts.
@@ -694,8 +690,8 @@ Table: Arguments of film.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
-| `set` | map | Yes |  |  | The settings: `name`, `bg`, `color` and `bars`. `bars` is 1 to 32. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `settings` | map | Yes |  |  | The settings: `name`, `bg`, `color` and `bars`. `bars` is 1 to 32. |
 
 Changes: the film; for a film that follows the music, the scene or the section's picture.
 
@@ -703,7 +699,7 @@ Errors: A film that follows the music takes its length from the section, so `bar
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.set i=1 set={bg:"#102030", bars:16}
+film.set scene=1 settings={bg:"#102030", bars:16}
 say song.film.scenes[1].bars
 ```
 
@@ -743,7 +739,7 @@ See also: [`film.look`](cmd-video.md#film-look).
 ## film.source
 
 ```text
-film.source i=WHOLE id=ANY [from=NUMBER] [to=NUMBER] [slip=NUMBER] [film=MAP]
+film.source scene=WHOLE id=ANY [from=NUMBER] [to=NUMBER] [slip=NUMBER] [film=MAP]
 ```
 
 Chooses the part of a film that a clip shows. You can time a movement to a beat without moving either end of the clip.
@@ -752,7 +748,7 @@ Table: Arguments of film.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | number | No |  |  | The start in seconds from the beginning of the source film. |
 | `to` | number | No |  |  | The end in seconds from the beginning of the source film. A frame that starts at `to` is left out. Use `0` for the end of the film. |
@@ -762,14 +758,12 @@ Table: Arguments of film.source
 Errors: A positive `to` must be later than `from`.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.source i=0 id=0 from=2 to=5 slip=0.5
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.source scene=0 id=0 from=2 to=5 slip=0.5
 ```
 
 ```result
-song.film.scenes[0].objects[0].from: added 2
-song.film.scenes[0].objects[0].to: added 5
-song.film.scenes[0].objects[0].skip: added 0.5
+song.sections[0].picture.mine.things: added a map
 ```
 
 See also: [`film.set`](cmd-video.md#film-set), [`film.shape`](cmd-video.md#film-shape), [`film.split`](cmd-video.md#film-split), [`film.spread`](cmd-video.md#film-spread).
@@ -777,7 +771,7 @@ See also: [`film.set`](cmd-video.md#film-set), [`film.shape`](cmd-video.md#film-
 ## film.split
 
 ```text
-film.split i=WHOLE id=ANY at=NUMBER [snap=NUMBER]
+film.split scene=WHOLE id=ANY at=NUMBER [snap=NUMBER]
 ```
 
 Cuts a thing in two so you can edit each part separately. The second part gets a new id and continues the action at the cut. Later clips stay in place.
@@ -786,7 +780,7 @@ Table: Arguments of film.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `at` | number | Yes |  |  | The beat of the cut, counted from 0 at the start of the scene. |
 | `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. The cut goes to the nearest multiple of this value from the start of the scene. Use `4` to cut on a bar line. |
@@ -794,20 +788,22 @@ Table: Arguments of film.split
 Errors: After snapping, each part must last at least 1/16 of a beat.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.split i=0 id=0 at=4
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.split scene=0 id=0 at=4
 ```
 
 ```result
-song.film.scenes[0].objects length: was 1, now 2
+song.sections[0].picture.mine.more length: was 1, now 2
+song.sections[0].picture.mine.things: added a map
+song.sections[0].picture.mine.order: added ["shot1","o2","shot2","shot3","shot4","bars","o1"]
 ```
 
-See also: [`film.shape`](cmd-video.md#film-shape), [`film.source`](cmd-video.md#film-source), [`film.spread`](cmd-video.md#film-spread), [`film.thingDup`](cmd-video.md#film-thingdup).
+See also: [`film.shape`](cmd-video.md#film-shape), [`film.source`](cmd-video.md#film-source), [`film.spread`](cmd-video.md#film-spread), [`film.thingDuplicate`](cmd-video.md#film-thingduplicate).
 
 ## film.spread
 
 ```text
-film.spread i=WHOLE id=ANY
+film.spread scene=WHOLE id=ANY
 ```
 
 Gives the colour and the effects of one thing to every picture on its layer, through the whole film. Each scene keeps its own picture.
@@ -816,41 +812,41 @@ Table: Arguments of film.spread
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 
 Needs: a thing in the scene. Changes: the film or the pictures of the sections.
 
 ```spl alone
-film.put i=0 thing={kind:"VSE",gen:"plasma",name:"Plasma",layer:3}
-film.spread i=0 id=0
+film.put scene=0 thing={kind:"VSE",gen:"plasma",name:"Plasma",layer:3}
+film.spread scene=0 id=0
 ```
 
 The song does not change.
 
 See also: [`film.grade`](cmd-video.md#film-grade), [`film.fx`](cmd-video.md#film-fx).
 
-## film.thingDup
+## film.thingDuplicate
 
 ```text
-film.thingDup i=WHOLE id=ANY
+film.thingDuplicate scene=WHOLE id=ANY
 ```
 
 Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name.
 
-Table: Arguments of film.thingDup
+Table: Arguments of film.thingDuplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 
 Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.thingDup i=0 id=0
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingDuplicate scene=0 id=0
 say song.film.scenes[0].objects[1].name
 ```
 
@@ -863,7 +859,7 @@ See also: [`film.thingRemove`](cmd-video.md#film-thingremove).
 ## film.thingOrder
 
 ```text
-film.thingOrder i=WHOLE id=ANY dir=WHOLE
+film.thingOrder scene=WHOLE id=ANY way=WHOLE
 ```
 
 Brings a thing over the others, or puts it behind them. Past the last of its layer, it goes on to the next layer.
@@ -872,17 +868,17 @@ Table: Arguments of film.thingOrder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
-| `dir` | whole number | Yes | -1 or 1 |  | 1 brings it forward and -1 puts it back. |
+| `way` | whole number | Yes | -1 or 1 |  | 1 brings it forward and -1 puts it back. |
 
 Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.put i=0 thing={kind:"TEXT",name:"Sub",text:"WORLD",layer:0}
-film.thingOrder i=0 id=0 dir=1
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.put scene=0 thing={kind:"TEXT",name:"Sub",text:"WORLD",layer:0}
+film.thingOrder scene=0 id=0 way=1
 say song.film.scenes[0].objects[1].name
 ```
 
@@ -895,7 +891,7 @@ See also: [`film.layer`](cmd-video.md#film-layer).
 ## film.thingRemove
 
 ```text
-film.thingRemove i=WHOLE id=ANY
+film.thingRemove scene=WHOLE id=ANY
 ```
 
 Takes a thing out of a scene.
@@ -904,15 +900,15 @@ Table: Arguments of film.thingRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 
 Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.thingRemove i=0 id=0
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingRemove scene=0 id=0
 say len(song.film.scenes[0].objects)
 ```
 
@@ -925,7 +921,7 @@ See also: [`film.put`](cmd-video.md#film-put).
 ## film.thingSet
 
 ```text
-film.thingSet i=WHOLE id=ANY set=MAP
+film.thingSet scene=WHOLE id=ANY set=MAP
 ```
 
 Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind.
@@ -934,7 +930,7 @@ Table: Arguments of film.thingSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `set` | map | Yes |  |  | The settings, such as `text`, `color`, `fadeIn`, or `start` and `end` with `x`, `y`, `scale`, `rot` and `opacity`. `start` and `end` change only the fields given. |
 
@@ -944,8 +940,8 @@ Errors: The `id` of a thing cannot be changed.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.thingSet i=0 id=0 set={text:"GOODBYE", fadeIn:2}
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingSet scene=0 id=0 set={text:"GOODBYE", fadeIn:2}
 say song.film.scenes[0].objects[0].text
 ```
 
@@ -958,7 +954,7 @@ See also: [`film.thingSwap`](cmd-video.md#film-thingswap).
 ## film.thingShow
 
 ```text
-film.thingShow i=WHOLE id=ANY [on=TRUE]
+film.thingShow scene=WHOLE id=ANY [on=TRUE]
 ```
 
 Shows a thing, or hides it.
@@ -967,7 +963,7 @@ Table: Arguments of film.thingShow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
 
@@ -975,8 +971,8 @@ Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.thingShow i=0 id=0 on=false
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingShow scene=0 id=0 on=false
 say song.film.scenes[0].objects[0].visible
 ```
 
@@ -989,7 +985,7 @@ See also: [`film.layer`](cmd-video.md#film-layer).
 ## film.thingSwap
 
 ```text
-film.thingSwap i=WHOLE id=ANY thing=MAP
+film.thingSwap scene=WHOLE id=ANY thing=MAP
 ```
 
 Puts another thing in the place of one. Where it stands, its colour and how it comes and goes stay.
@@ -998,7 +994,7 @@ Table: Arguments of film.thingSwap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `thing` | map | Yes |  |  | The new thing: a map with its `kind` and its settings. |
 
@@ -1008,8 +1004,8 @@ Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
 ```spl alone
 film.load film={scenes:[{name:"INTRO",bars:4},{name:"VERSE",bars:8}]}
-film.put i=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
-film.thingSwap i=0 id=0 thing={kind:"RING",name:"Ring"}
+film.put scene=0 thing={kind:"TEXT",name:"Title",text:"HELLO",layer:0}
+film.thingSwap scene=0 id=0 thing={kind:"RING",name:"Ring"}
 say song.film.scenes[0].objects[0].kind
 ```
 
@@ -1022,7 +1018,7 @@ See also: [`film.thingSet`](cmd-video.md#film-thingset).
 ## film.trim
 
 ```text
-film.trim i=WHOLE id=ANY edge=TEXT to=NUMBER [snap=NUMBER] [ripple=TRUE]
+film.trim scene=WHOLE id=ANY edge=TEXT to=NUMBER [snap=NUMBER] [ripple=TRUE]
 ```
 
 Shortens or extends a thing at either end. The action and its keys stay on the same beats. You can pull the edge back to show what you cut.
@@ -1031,7 +1027,7 @@ Table: Arguments of film.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `edge` | string | Yes |  |  | `"IN"` moves the start and `"OUT"` moves the end. |
 | `to` | number | Yes |  |  | The new position of the edge in beats from the start of the scene. At least 1/16 of a beat must remain. |
@@ -1041,14 +1037,13 @@ Table: Arguments of film.trim
 > **Note:** Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.
 
 ```spl alone
-film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
-film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
-film.trim i=0 id=0 edge="OUT" to=6 ripple=true
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.put scene=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
+film.trim scene=0 id=0 edge="OUT" to=6 ripple=true
 ```
 
 ```result
-song.film.scenes[0].objects[0].len: was 8, now 6
-song.film.scenes[0].objects[1].at: was 8, now 6
+song.sections[0].picture.mine.things: added a map
 ```
 
 See also: [`film.thingShow`](cmd-video.md#film-thingshow), [`film.thingSwap`](cmd-video.md#film-thingswap), [`film.words`](cmd-video.md#film-words).
@@ -1084,7 +1079,7 @@ See also: [`film.look`](cmd-video.md#film-look).
 ## vid.a
 
 ```text
-vid.a ch=WHOLE value=NUMBER
+vid.a layer=WHOLE value=NUMBER
 ```
 
 Sets the attack of the layer's envelope: the time from the start of a note to full strength.
@@ -1093,11 +1088,11 @@ Table: Arguments of vid.a
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. There are 30 in a second, or 25 with `vid.fps value=1`. |
 
 ```spl alone
-vid.a ch=1 value=15
+vid.a layer=1 value=15
 ```
 
 ```result
@@ -1133,7 +1128,7 @@ See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.fps`](cmd-video.md#vid-
 ## vid.backdrop
 
 ```text
-vid.backdrop name=TEXT gen=TEXT speed=WHOLE knobs=LIST [seed=WHOLE]
+vid.backdrop name=TEXT generator=TEXT speed=WHOLE knobs=LIST [seed=WHOLE]
 ```
 
 Saves a scene drawn by a generator among the scenes of the song. `vid.place` puts it into the sequence.
@@ -1143,13 +1138,13 @@ Table: Arguments of vid.backdrop
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The name, up to 24 characters. |
-| `gen` | string | Yes |  |  | The generator by name, such as "STARS" or "PLASMA". |
+| `generator` | string | Yes |  |  | The generator by name, such as "STARS" or "PLASMA". |
 | `speed` | whole number | Yes | 0 to 255 |  | How fast it moves. 64 is normal. |
 | `knobs` | list | Yes |  |  | The settings of the generator, in the order of `vid.knob`. An empty list keeps them all at their own. |
 | `seed` | whole number | No | 1 to 9999 |  | The seed of the colors and shapes. Left out, 1. |
 
 ```spl alone
-vid.backdrop name="NIGHT SKY" gen="STARS" speed=40 knobs=[]
+vid.backdrop name="NIGHT SKY" generator="STARS" speed=40 knobs=[]
 ```
 
 ```result
@@ -1161,7 +1156,7 @@ See also: [`vid.place`](cmd-video.md#vid-place), [`vid.layer`](cmd-video.md#vid-
 ## vid.blend
 
 ```text
-vid.blend ch=WHOLE value=WHOLE
+vid.blend layer=WHOLE value=WHOLE
 ```
 
 Sets how a layer mixes with the layers behind it.
@@ -1170,11 +1165,11 @@ Table: Arguments of vid.blend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 ADD brightens, 1 MULTIPLY darkens, 2 SCREEN brightens gently, 3 DIFFERENCE inverts, and 4 KEY lets the layer behind show through black. |
 
 ```spl alone
-vid.blend ch=1 value=2
+vid.blend layer=1 value=2
 ```
 
 ```result
@@ -1186,7 +1181,7 @@ See also: [`vid.fader`](cmd-video.md#vid-fader).
 ## vid.boxAd
 
 ```text
-vid.boxAd n=WHOLE value=WHOLE
+vid.boxAd item=WHOLE value=WHOLE
 ```
 
 Chooses the advertisement that an item plays. The businesses are made up, and the item lasts as long as the advertisement.
@@ -1195,12 +1190,12 @@ Table: Arguments of vid.boxAd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | The advertisement, counted from 0. |
 
 ```spl alone
-vid.boxKind n=0 value=4
-vid.boxAd n=0 value=1
+vid.boxKind item=0 value=4
+vid.boxAd item=0 value=1
 ```
 
 The song does not change.
@@ -1230,31 +1225,31 @@ See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxBg`](cmd-video.md#
 ## vid.boxBars
 
 ```text
-vid.boxBars n=WHOLE value=NUMBER
+vid.boxBars item=WHOLE value=NUMBER
 ```
 
-Sets how many bars an item lasts, when `vid.boxLen` counts bars.
+Sets how many bars an item lasts, when `vid.boxLength` counts bars.
 
 Table: Arguments of vid.boxBars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 1 to 128 |  | The length in bars, at the tempo of the item's music. |
 
 ```spl alone
-vid.boxLen n=0 value=1
-vid.boxBars n=0 value=16
+vid.boxLength item=0 value=1
+vid.boxBars item=0 value=16
 ```
 
 The song does not change.
 
-See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxSecs`](cmd-video.md#vid-boxsecs).
+See also: [`vid.boxLength`](cmd-video.md#vid-boxlength), [`vid.boxSecs`](cmd-video.md#vid-boxsecs).
 
 ## vid.boxBg
 
 ```text
-vid.boxBg n=WHOLE value=WHOLE
+vid.boxBg item=WHOLE value=WHOLE
 ```
 
 Chooses the picture of an item.
@@ -1263,11 +1258,11 @@ Table: Arguments of vid.boxBg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 PLASMA, 1 BARS, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 GRID, 8 SWOOP, 9 GLOBE, 10 FLARE or 11 LASER. Higher numbers copy the scenes of the open song. |
 
 ```spl alone
-vid.boxBg n=0 value=9
+vid.boxBg item=0 value=9
 ```
 
 The song does not change.
@@ -1277,7 +1272,7 @@ See also: [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxRandom`](cmd-video.m
 ## vid.boxCrawl
 
 ```text
-vid.boxCrawl n=WHOLE value=TEXT
+vid.boxCrawl item=WHOLE value=TEXT
 ```
 
 Sets a line of words that runs along the bottom of the picture while an item shows.
@@ -1286,58 +1281,35 @@ Table: Arguments of vid.boxCrawl
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | string | Yes |  |  | The words, up to 120 characters. An empty string shows no line. |
 
 ```spl alone
-vid.boxCrawl n=0 value="The bar is open until midnight"
+vid.boxCrawl item=0 value="The bar is open until midnight"
 ```
 
 The song does not change.
 
 See also: [`vid.boxText`](cmd-video.md#vid-boxtext).
 
-## vid.boxDel
+## vid.boxDuplicate
 
 ```text
-vid.boxDel n=WHOLE
-```
-
-Deletes an item of the playlist. One item always stays.
-
-Table: Arguments of vid.boxDel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
-
-```spl alone
-vid.boxAdd
-vid.boxDel n=1
-```
-
-The song does not change.
-
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxSkip`](cmd-video.md#vid-boxskip).
-
-## vid.boxDup
-
-```text
-vid.boxDup n=WHOLE
+vid.boxDuplicate item=WHOLE
 ```
 
 Adds a copy of an item after it.
 
-Table: Arguments of vid.boxDup
+Table: Arguments of vid.boxDuplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 Needs: a playlist of fewer than 24 items.
 
 ```spl alone
-vid.boxDup n=0
+vid.boxDuplicate item=0
 ```
 
 The song does not change.
@@ -1347,7 +1319,7 @@ See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxMove`](cmd-video.md#
 ## vid.boxEvery
 
 ```text
-vid.boxEvery n=WHOLE value=NUMBER
+vid.boxEvery item=WHOLE value=NUMBER
 ```
 
 Sets how often an item plays as the playlist goes around.
@@ -1356,11 +1328,11 @@ Table: Arguments of vid.boxEvery
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 1 to 8 |  | 1 plays it every time, 2 every second time, and so on. |
 
 ```spl alone
-vid.boxEvery n=0 value=2
+vid.boxEvery item=0 value=2
 ```
 
 The song does not change.
@@ -1370,7 +1342,7 @@ See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip).
 ## vid.boxFont
 
 ```text
-vid.boxFont n=WHOLE value=WHOLE
+vid.boxFont item=WHOLE value=WHOLE
 ```
 
 Chooses the typeface of an item's words.
@@ -1379,11 +1351,11 @@ Table: Arguments of vid.boxFont
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | The place in the list of typefaces that are in the machine, counted from 0. The first four are SANS, WIDE, SERIF and PIXEL. |
 
 ```spl alone
-vid.boxFont n=0 value=2
+vid.boxFont item=0 value=2
 ```
 
 The song does not change.
@@ -1393,7 +1365,7 @@ See also: [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxText`](cmd-video.m
 ## vid.boxKind
 
 ```text
-vid.boxKind n=WHOLE value=WHOLE
+vid.boxKind item=WHOLE value=WHOLE
 ```
 
 Chooses what an item shows over its picture.
@@ -1402,34 +1374,34 @@ Table: Arguments of vid.boxKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 the words from `vid.boxText`, 1 the time, 2 the weather, 3 nothing or 4 a short advertisement. |
 
 ```spl alone
-vid.boxKind n=0 value=1
+vid.boxKind item=0 value=1
 ```
 
 The song does not change.
 
 See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxAd`](cmd-video.md#vid-boxad).
 
-## vid.boxLen
+## vid.boxLength
 
 ```text
-vid.boxLen n=WHOLE value=WHOLE
+vid.boxLength item=WHOLE value=WHOLE
 ```
 
 Chooses how the length of an item is counted.
 
-Table: Arguments of vid.boxLen
+Table: Arguments of vid.boxLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 in seconds, 1 in bars of its music or 2 for as long as its song. |
 
 ```spl alone
-vid.boxLen n=0 value=1
+vid.boxLength item=0 value=1
 ```
 
 The song does not change.
@@ -1439,7 +1411,7 @@ See also: [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxBars`](cmd-video.m
 ## vid.boxLook
 
 ```text
-vid.boxLook n=WHOLE value=WHOLE
+vid.boxLook item=WHOLE value=WHOLE
 ```
 
 Chooses how the letters of an item are finished.
@@ -1448,11 +1420,11 @@ Table: Arguments of vid.boxLook
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
 ```spl alone
-vid.boxLook n=0 value=2
+vid.boxLook item=0 value=2
 ```
 
 The song does not change.
@@ -1462,7 +1434,7 @@ See also: [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.look`](cmd-video.md#v
 ## vid.boxMove
 
 ```text
-vid.boxMove n=WHOLE d=WHOLE
+vid.boxMove item=WHOLE by=WHOLE
 ```
 
 Moves an item one place earlier or later in the playlist.
@@ -1471,24 +1443,24 @@ Table: Arguments of vid.boxMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
-| `d` | whole number | Yes |  |  | Below 0 moves it earlier. 0 or more moves it later. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `by` | whole number | Yes |  |  | Below 0 moves it earlier. 0 or more moves it later. |
 
 Errors: Refused when the item is at that end already.
 
 ```spl alone
 vid.boxAdd
-vid.boxMove n=0 d=1
+vid.boxMove item=0 by=1
 ```
 
 The song does not change.
 
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxDup`](cmd-video.md#vid-boxdup).
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxDuplicate`](cmd-video.md#vid-boxduplicate).
 
 ## vid.boxMusic
 
 ```text
-vid.boxMusic n=WHOLE value=WHOLE
+vid.boxMusic item=WHOLE value=WHOLE
 ```
 
 Chooses the music of an item.
@@ -1497,21 +1469,21 @@ Table: Arguments of vid.boxMusic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 for the open song. The scenes of the song follow, then a genre for the band to play, and silence comes last. |
 
 ```spl alone
-vid.boxMusic n=0 value=0
+vid.boxMusic item=0 value=0
 ```
 
 The song does not change.
 
-See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
+See also: [`vid.boxLength`](cmd-video.md#vid-boxlength), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
 ## vid.boxPre
 
 ```text
-vid.boxPre n=WHOLE value=WHOLE
+vid.boxPre item=WHOLE value=WHOLE
 ```
 
 Sets the picture of an item to one of its ready-made looks.
@@ -1520,11 +1492,11 @@ Table: Arguments of vid.boxPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes | 0 to 3 |  | The look, counted from 0, as in `vid.preset`. |
 
 ```spl alone
-vid.boxPre n=0 value=1
+vid.boxPre item=0 value=1
 ```
 
 The song does not change.
@@ -1534,7 +1506,7 @@ See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxRandom`](cmd-video.md#
 ## vid.boxRandom
 
 ```text
-vid.boxRandom n=WHOLE
+vid.boxRandom item=WHOLE
 ```
 
 Gives an item a new picture by chance: another generator with other settings.
@@ -1543,43 +1515,66 @@ Table: Arguments of vid.boxRandom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 ```spl alone
-vid.boxRandom n=0
+vid.boxRandom item=0
 ```
 
 The song does not change.
 
 See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxPre`](cmd-video.md#vid-boxpre).
 
+## vid.boxRemove
+
+```text
+vid.boxRemove item=WHOLE
+```
+
+Deletes an item of the playlist. One item always stays.
+
+Table: Arguments of vid.boxRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+
+```spl alone
+vid.boxAdd
+vid.boxRemove item=1
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxSkip`](cmd-video.md#vid-boxskip).
+
 ## vid.boxSecs
 
 ```text
-vid.boxSecs n=WHOLE value=NUMBER
+vid.boxSecs item=WHOLE value=NUMBER
 ```
 
-Sets how many seconds an item lasts, when `vid.boxLen` counts seconds.
+Sets how many seconds an item lasts, when `vid.boxLength` counts seconds.
 
 Table: Arguments of vid.boxSecs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 2 to 600 |  | The time in seconds. |
 
 ```spl alone
-vid.boxSecs n=0 value=20
+vid.boxSecs item=0 value=20
 ```
 
 The song does not change.
 
-See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
+See also: [`vid.boxLength`](cmd-video.md#vid-boxlength), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
 ## vid.boxSkip
 
 ```text
-vid.boxSkip n=WHOLE
+vid.boxSkip item=WHOLE
 ```
 
 Leaves an item out when the playlist runs, or takes it in again.
@@ -1588,20 +1583,20 @@ Table: Arguments of vid.boxSkip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 ```spl alone
-vid.boxSkip n=1
+vid.boxSkip item=1
 ```
 
 The song does not change.
 
-See also: [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxDel`](cmd-video.md#vid-boxdel).
+See also: [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxRemove`](cmd-video.md#vid-boxremove).
 
 ## vid.boxText
 
 ```text
-vid.boxText n=WHOLE value=TEXT
+vid.boxText item=WHOLE value=TEXT
 ```
 
 Sets the words of an item.
@@ -1610,11 +1605,11 @@ Table: Arguments of vid.boxText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. |
 
 ```spl alone
-vid.boxText n=0 value="DOORS AT EIGHT/LIVE TONIGHT"
+vid.boxText item=0 value="DOORS AT EIGHT/LIVE TONIGHT"
 ```
 
 The song does not change.
@@ -1624,7 +1619,7 @@ See also: [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxFont`](cmd-video
 ## vid.boxWipe
 
 ```text
-vid.boxWipe n=WHOLE value=WHOLE
+vid.boxWipe item=WHOLE value=WHOLE
 ```
 
 Chooses the wipe with which an item comes in over the one before.
@@ -1633,11 +1628,11 @@ Table: Arguments of vid.boxWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes | 0 to 32 |  | 0 is a cut. 1 to 32 are the wipes 0 to 31 of `vid.cueWipe`. |
 
 ```spl alone
-vid.boxWipe n=0 value=9
+vid.boxWipe item=0 value=9
 ```
 
 The song does not change.
@@ -1647,7 +1642,7 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.wipeTry`](cmd-video.m
 ## vid.capture
 
 ```text
-vid.capture ch=WHOLE [name=TEXT]
+vid.capture layer=WHOLE [name=TEXT]
 ```
 
 Saves what a layer draws now as a scene of the song, and makes the cues of the layer use that scene. If no cue opens the layer, one is added at bar 0.
@@ -1656,13 +1651,13 @@ Table: Arguments of vid.capture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `name` | string | No |  |  | The name of the scene, up to 24 characters. Left out, the scene is named after its generator. |
 
 Needs: a layer whose generator is not CLIP.
 
 ```spl alone
-vid.capture ch=1 name="OPENING"
+vid.capture layer=1 name="OPENING"
 ```
 
 ```result
@@ -1690,7 +1685,7 @@ See also: [`vid.font`](cmd-video.md#vid-font), [`vid.disk`](cmd-video.md#vid-dis
 ## vid.clip
 
 ```text
-vid.clip ch=WHOLE value=WHOLE
+vid.clip layer=WHOLE value=WHOLE
 ```
 
 Chooses the clip slot that a CLIP layer plays.
@@ -1699,13 +1694,13 @@ Table: Arguments of vid.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes | 0 to 7 |  | The slot, counted from 0. |
 
 ```spl alone
 vid.clipTest slot=1
-vid.gen ch=2 value=8
-vid.clip ch=2 value=1
+vid.gen layer=2 value=8
+vid.clip layer=2 value=1
 ```
 
 ```result
@@ -1742,31 +1737,6 @@ song.video.clips[0].cat: added "A-1931-07"
 
 See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-video.md#vid-clipyear).
 
-## vid.clipDel
-
-```text
-vid.clipDel slot=WHOLE
-```
-
-Empties a clip slot.
-
-Table: Arguments of vid.clipDel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
-
-```spl alone
-vid.clipTest slot=0
-vid.clipDel slot=0
-```
-
-```result
-song.video.clips length: was 1, now 0
-```
-
-See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipImport`](cmd-video.md#vid-clipimport).
-
 ## vid.clipImport
 
 ```text
@@ -1794,7 +1764,7 @@ See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clip`](cmd-video.md
 ## vid.clipLength
 
 ```text
-vid.clipLength k=WHOLE value=WHOLE
+vid.clipLength cue=WHOLE value=WHOLE
 ```
 
 Sets how many bars a scene stays on its layer. It moves the next cue of the layer, or adds a cue that takes the scene out.
@@ -1803,12 +1773,12 @@ Table: Arguments of vid.clipLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | The length in bars, from 1 up to where the cue after the next one stands. |
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
-vid.clipLength k=0 value=4
+vid.place layer=0 bar=0 backdrop="WAVES"
+vid.clipLength cue=0 value=4
 ```
 
 ```result
@@ -1923,6 +1893,31 @@ The song does not change.
 
 See also: [`vid.clipName`](cmd-video.md#vid-clipname).
 
+## vid.clipRemove
+
+```text
+vid.clipRemove slot=WHOLE
+```
+
+Empties a clip slot.
+
+Table: Arguments of vid.clipRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+
+```spl alone
+vid.clipTest slot=0
+vid.clipRemove slot=0
+```
+
+```result
+song.video.clips length: was 1, now 0
+```
+
+See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipImport`](cmd-video.md#vid-clipimport).
+
 ## vid.clipTest
 
 ```text
@@ -1945,7 +1940,7 @@ vid.clipTest slot=0
 song.video: added a map
 ```
 
-See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.place`](cmd-video.md#vid-place).
+See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipRemove`](cmd-video.md#vid-clipremove), [`vid.place`](cmd-video.md#vid-place).
 
 ## vid.clipTitle
 
@@ -2006,7 +2001,7 @@ See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipLicence`](cmd
 ## vid.cueAdd
 
 ```text
-vid.cueAdd [bar=WHOLE] [ch=WHOLE] [do=TEXT] [wipe=WHOLE]
+vid.cueAdd [bar=WHOLE] [layer=WHOLE] [do=TEXT] [wipe=WHOLE]
 ```
 
 Adds a cue to the sequence: a moment at which a layer comes in or goes out.
@@ -2016,14 +2011,14 @@ Table: Arguments of vid.cueAdd
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue, or the next bar while the song plays. |
-| `ch` | whole number | No |  |  | The layer, counted from 0. Left out, the layer after the one of the last cue. |
+| `layer` | whole number | No |  |  | The layer, counted from 0. Left out, the layer after the one of the last cue. |
 | `do` | string | No |  |  | "CUT IN", "CUT OUT", "WIPE IN" or "WIPE OUT". Left out, "WIPE IN". |
 | `wipe` | whole number | No |  |  | The wipe, from 0 to 371, as in `vid.cueWipe`. Left out, 0. |
 
 > **Note:** A cue that brings in a layer whose fader is at 0 raises the fader to 255.
 
 ```spl alone
-vid.cueAdd bar=4 ch=2 do="WIPE IN" wipe=8
+vid.cueAdd bar=4 layer=2 do="WIPE IN" wipe=8
 ```
 
 ```result
@@ -2035,7 +2030,7 @@ See also: [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueWipe`](cmd-video
 ## vid.cueBar
 
 ```text
-vid.cueBar k=WHOLE value=NUMBER
+vid.cueBar cue=WHOLE value=NUMBER
 ```
 
 Moves a cue to another bar.
@@ -2044,14 +2039,14 @@ Table: Arguments of vid.cueBar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 999 |  | The bar, counted from 0. |
 
 > **Note:** The list stays in the order of the bars, so the cue can get another number.
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="CUT IN"
-vid.cueBar k=0 value=8
+vid.cueAdd bar=4 layer=0 do="CUT IN"
+vid.cueBar cue=0 value=8
 ```
 
 ```result
@@ -2063,7 +2058,7 @@ See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueCh`](cmd-video.md#vi
 ## vid.cueBcol
 
 ```text
-vid.cueBcol k=WHOLE value=WHOLE
+vid.cueBcol cue=WHOLE value=WHOLE
 ```
 
 Sets the color of the band along the edge of a wipe. `vid.cueBorder` sets its width.
@@ -2072,12 +2067,12 @@ Table: Arguments of vid.cueBcol
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 WHITE, 1 BLACK, 2 GOLD, 3 RED, 4 CYAN, 5 MAGENTA, 6 GREEN or 7 BLUE. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
-vid.cueBcol k=0 value=2
+vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=8
+vid.cueBcol cue=0 value=2
 ```
 
 ```result
@@ -2089,7 +2084,7 @@ See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueWipe`](cmd-vid
 ## vid.cueBeats
 
 ```text
-vid.cueBeats k=WHOLE value=NUMBER
+vid.cueBeats cue=WHOLE value=NUMBER
 ```
 
 Sets how long the wipe of a cue takes.
@@ -2098,12 +2093,12 @@ Table: Arguments of vid.cueBeats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 1 to 64 |  | The time in beats. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=0
-vid.cueBeats k=0 value=8
+vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=0
+vid.cueBeats cue=0 value=8
 ```
 
 ```result
@@ -2115,7 +2110,7 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.cueSoft`](cmd-video.m
 ## vid.cueBorder
 
 ```text
-vid.cueBorder k=WHOLE value=NUMBER
+vid.cueBorder cue=WHOLE value=NUMBER
 ```
 
 Sets how wide the band of color along the edge of a wipe is.
@@ -2124,12 +2119,12 @@ Table: Arguments of vid.cueBorder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 32 |  | The width. 0 is no band. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
-vid.cueBorder k=0 value=6
+vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=8
+vid.cueBorder cue=0 value=6
 ```
 
 ```result
@@ -2141,7 +2136,7 @@ See also: [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueSoft`](cmd-video.m
 ## vid.cueCh
 
 ```text
-vid.cueCh k=WHOLE value=WHOLE
+vid.cueCh cue=WHOLE value=WHOLE
 ```
 
 Moves a cue to another layer.
@@ -2150,12 +2145,12 @@ Table: Arguments of vid.cueCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes | 0 to 3 |  | The layer, counted from 0. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="CUT IN"
-vid.cueCh k=0 value=1
+vid.cueAdd bar=4 layer=0 do="CUT IN"
+vid.cueCh cue=0 value=1
 ```
 
 ```result
@@ -2164,35 +2159,10 @@ song.video.cues[0].ch: was 0, now 1
 
 See also: [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueDo`](cmd-video.md#vid-cuedo).
 
-## vid.cueDel
-
-```text
-vid.cueDel k=WHOLE
-```
-
-Deletes a cue.
-
-Table: Arguments of vid.cueDel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
-
-```spl alone
-vid.cueAdd bar=4 ch=0 do="CUT IN"
-vid.cueDel k=0
-```
-
-```result
-song.video.cues length: was 1, now 0
-```
-
-See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd).
-
 ## vid.cueDo
 
 ```text
-vid.cueDo k=WHOLE value=WHOLE
+vid.cueDo cue=WHOLE value=WHOLE
 ```
 
 Sets what a cue does to its layer.
@@ -2201,12 +2171,12 @@ Table: Arguments of vid.cueDo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT or 4 WORDS. WORDS changes the text of the layer. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="CUT IN"
-vid.cueDo k=0 value=2
+vid.cueAdd bar=4 layer=0 do="CUT IN"
+vid.cueDo cue=0 value=2
 ```
 
 ```result
@@ -2218,7 +2188,7 @@ See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueText`](cmd-video.md#
 ## vid.cuePlay
 
 ```text
-vid.cuePlay k=WHOLE
+vid.cuePlay cue=WHOLE
 ```
 
 Moves the song to the bar before a cue, so that playing shows the cue.
@@ -2227,21 +2197,46 @@ Table: Arguments of vid.cuePlay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="CUT IN"
-vid.cuePlay k=0
+vid.cueAdd bar=4 layer=0 do="CUT IN"
+vid.cuePlay cue=0
 ```
 
 The song does not change.
 
 See also: [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.findClip`](cmd-video.md#vid-findclip).
 
+## vid.cueRemove
+
+```text
+vid.cueRemove cue=WHOLE
+```
+
+Deletes a cue.
+
+Table: Arguments of vid.cueRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+
+```spl alone
+vid.cueAdd bar=4 layer=0 do="CUT IN"
+vid.cueRemove cue=0
+```
+
+```result
+song.video.cues length: was 1, now 0
+```
+
+See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd).
+
 ## vid.cueRev
 
 ```text
-vid.cueRev k=WHOLE
+vid.cueRev cue=WHOLE
 ```
 
 Runs the wipe of a cue the other way, or the normal way again. An iris that opens then closes.
@@ -2250,11 +2245,11 @@ Table: Arguments of vid.cueRev
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
-vid.cueRev k=0
+vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=8
+vid.cueRev cue=0
 ```
 
 ```result
@@ -2266,7 +2261,7 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 ## vid.cueSoft
 
 ```text
-vid.cueSoft k=WHOLE value=NUMBER
+vid.cueSoft cue=WHOLE value=NUMBER
 ```
 
 Sets how soft the edge of a wipe is.
@@ -2275,12 +2270,12 @@ Table: Arguments of vid.cueSoft
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 64 |  | 0 is a hard line and 64 is the softest. |
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=0
-vid.cueSoft k=0 value=24
+vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=0
+vid.cueSoft cue=0 value=24
 ```
 
 ```result
@@ -2292,7 +2287,7 @@ See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueWipe`](cmd-vid
 ## vid.cueText
 
 ```text
-vid.cueText k=WHOLE value=TEXT
+vid.cueText cue=WHOLE value=TEXT
 ```
 
 Changes the words that a WORDS cue shows.
@@ -2301,14 +2296,14 @@ Table: Arguments of vid.cueText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string goes back to the first words of the layer. |
 
 Needs: a cue from `vid.cueWords`.
 
 ```spl alone
-vid.cueWords bar=8 ch=0 value="CHORUS"
-vid.cueText k=0 value="CHORUS/ONE MORE TIME"
+vid.cueWords bar=8 layer=0 value="CHORUS"
+vid.cueText cue=0 value="CHORUS/ONE MORE TIME"
 ```
 
 ```result
@@ -2320,7 +2315,7 @@ See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.text`](cmd-video.md
 ## vid.cueWipe
 
 ```text
-vid.cueWipe k=WHOLE value=WHOLE
+vid.cueWipe cue=WHOLE value=WHOLE
 ```
 
 Chooses the pattern of the wipe that a cue uses.
@@ -2329,14 +2324,14 @@ Table: Arguments of vid.cueWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes | -2 to 371 |  | 0 LEFT, 1 RIGHT, 2 DOWN, 3 UP, 4 and 5 diagonal, 6 BOX OUT, 7 BOX IN, 8 IRIS OUT, 9 IRIS IN, 10 DIAMOND OUT, 20 DISSOLVE, and so on. -2 is the wipe design of the layer. |
 
 > **Note:** The table of wipes lists all of them.
 
 ```spl alone
-vid.cueAdd bar=4 ch=0 do="WIPE IN"
-vid.cueWipe k=0 value=8
+vid.cueAdd bar=4 layer=0 do="WIPE IN"
+vid.cueWipe cue=0 value=8
 ```
 
 ```result
@@ -2348,7 +2343,7 @@ See also: [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.cueBeats`](cmd-video.
 ## vid.cueWords
 
 ```text
-vid.cueWords [bar=WHOLE] [ch=WHOLE] [value=TEXT]
+vid.cueWords [bar=WHOLE] [layer=WHOLE] [value=TEXT]
 ```
 
 Changes the text of a WORDS layer from a bar on.
@@ -2358,13 +2353,13 @@ Table: Arguments of vid.cueWords
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue of this kind, or bar 0. |
-| `ch` | whole number | No |  |  | The layer, counted from 0. Left out, a layer that shows words. |
+| `layer` | whole number | No |  |  | The layer, counted from 0. Left out, a layer that shows words. |
 | `value` | string | No |  |  | The words, up to 49 characters. A "/" starts the second line. Left out, "TITLE" and a number. |
 
 > **Note:** A cue of this kind at the same bar and layer is replaced.
 
 ```spl alone
-vid.cueWords bar=8 ch=0 value="CHORUS"
+vid.cueWords bar=8 layer=0 value="CHORUS"
 ```
 
 ```result
@@ -2376,7 +2371,7 @@ See also: [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.text`](cmd-video.md#v
 ## vid.d
 
 ```text
-vid.d ch=WHOLE value=NUMBER
+vid.d layer=WHOLE value=NUMBER
 ```
 
 Sets the decay of the layer's envelope: the time from full strength to the sustain level.
@@ -2385,11 +2380,11 @@ Table: Arguments of vid.d
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
 ```spl alone
-vid.d ch=1 value=20
+vid.d layer=1 value=20
 ```
 
 ```result
@@ -2493,7 +2488,7 @@ See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.trails`](cmd-video.md#vid-t
 ## vid.env
 
 ```text
-vid.env ch=WHOLE
+vid.env layer=WHOLE
 ```
 
 Lets notes shape how strongly a layer shows, or stops that. With it on, the layer shows only while the notes and the envelope let it.
@@ -2502,13 +2497,13 @@ Table: Arguments of vid.env
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 Needs: a track chosen with `vid.from`.
 
 ```spl alone
-vid.from ch=1 value=1
-vid.env ch=1
+vid.from layer=1 value=1
+vid.env layer=1
 ```
 
 ```result
@@ -2520,7 +2515,7 @@ See also: [`vid.from`](cmd-video.md#vid-from), [`vid.trig`](cmd-video.md#vid-tri
 ## vid.eye
 
 ```text
-vid.eye ch=WHOLE value=NUMBER
+vid.eye layer=WHOLE value=NUMBER
 ```
 
 Sets how far the viewer is from a layer. It shows when the layer is tilted or turned.
@@ -2529,12 +2524,12 @@ Table: Arguments of vid.eye
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 64 to 1024 |  | The distance. A near viewer sees a stronger perspective. |
 
 ```spl alone
-vid.rotY ch=0 value=40
-vid.eye ch=0 value=96
+vid.rotY layer=0 value=40
+vid.eye layer=0 value=96
 ```
 
 ```result
@@ -2546,7 +2541,7 @@ See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-rot
 ## vid.fader
 
 ```text
-vid.fader ch=WHOLE value=NUMBER
+vid.fader layer=WHOLE value=NUMBER
 ```
 
 Sets how strongly a layer shows over the layers behind it.
@@ -2555,11 +2550,11 @@ Table: Arguments of vid.fader
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 255 is full strength and 0 hides the layer. |
 
 ```spl alone
-vid.fader ch=1 value=140
+vid.fader layer=1 value=140
 ```
 
 ```result
@@ -2571,7 +2566,7 @@ See also: [`vid.visible`](cmd-video.md#vid-visible), [`vid.mute`](cmd-video.md#v
 ## vid.findClip
 
 ```text
-vid.findClip k=WHOLE ch=WHOLE
+vid.findClip cue=WHOLE layer=WHOLE
 ```
 
 Opens the sequence at a cue and selects it.
@@ -2580,12 +2575,12 @@ Table: Arguments of vid.findClip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0. -1 is the picture the layer opens with. |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0. -1 is the picture the layer opens with. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
-vid.place ch=1 bar=4 backdrop="SUNRISE"
-vid.findClip k=0 ch=1
+vid.place layer=1 bar=4 backdrop="SUNRISE"
+vid.findClip cue=0 layer=1
 ```
 
 The song does not change.
@@ -2593,7 +2588,7 @@ The song does not change.
 ## vid.font
 
 ```text
-vid.font ch=WHOLE value=WHOLE
+vid.font layer=WHOLE value=WHOLE
 ```
 
 Chooses the typeface of a WORDS layer.
@@ -2602,13 +2597,13 @@ Table: Arguments of vid.font
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 SANS, 1 WIDE, 2 SERIF, 3 PIXEL, 4 NEWS, 5 ROUND, 6 SCRIPT, 7 TECHNO, 8 SLAB, 9 TERMINAL, 10 SPORT, 11 STENCIL, 12 BLOCK, 13 DOTS, 14 OUTLINE, 15 STRIPES, 16 SLANT, 17 SHADOW, 18 BUBBLE or 19 TALL. |
 
 > **Note:** 4 to 11 need the type cartridge in, and 12 to 19 need the faces disk in. Without them the words are drawn in SANS.
 
 ```spl alone
-vid.font ch=0 value=2
+vid.font layer=0 value=2
 ```
 
 ```result
@@ -2644,7 +2639,7 @@ See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.aa`](cmd-video.md#vid-aa).
 ## vid.from
 
 ```text
-vid.from ch=WHOLE value=WHOLE
+vid.from layer=WHOLE value=WHOLE
 ```
 
 Chooses the track whose notes and loudness drive a layer.
@@ -2653,11 +2648,11 @@ Table: Arguments of vid.from
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for no track, 1 for track 0, 2 for track 1, and so on. |
 
 ```spl alone
-vid.from ch=1 value=1
+vid.from layer=1 value=1
 ```
 
 ```result
@@ -2669,7 +2664,7 @@ See also: [`vid.env`](cmd-video.md#vid-env), [`vid.level`](cmd-video.md#vid-leve
 ## vid.fx
 
 ```text
-vid.fx ch=WHOLE value=WHOLE
+vid.fx layer=WHOLE value=WHOLE
 ```
 
 Puts a picture effect from the design page on a layer, or takes it off.
@@ -2678,14 +2673,14 @@ Table: Arguments of vid.fx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for none, 1 for the first effect design of the song, 2 for the second, and so on. |
 
 Needs: a design that changes a picture, made on the design page.
 
 ```spl alone
 design.open tool=1 value=13
-vid.fx ch=1 value=1
+vid.fx layer=1 value=1
 ```
 
 ```result
@@ -2697,7 +2692,7 @@ See also: [`vid.prog`](cmd-video.md#vid-prog), [`vid.wprog`](cmd-video.md#vid-wp
 ## vid.gen
 
 ```text
-vid.gen ch=WHOLE value=WHOLE
+vid.gen layer=WHOLE value=WHOLE
 ```
 
 Chooses the generator that draws a layer when no cue has given it a scene.
@@ -2706,11 +2701,11 @@ Table: Arguments of vid.gen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 BARS, 1 PLASMA, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 WORDS, 8 CLIP, 9 GRID, 10 SWOOP, 11 GLOBE, 12 FLARE, 13 LASER or 14 USER. USER draws a picture design of the song. |
 
 ```spl alone
-vid.gen ch=1 value=4
+vid.gen layer=1 value=4
 ```
 
 ```result
@@ -2735,7 +2730,7 @@ Table: Arguments of vid.generatorName
 | `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
+vid.place layer=0 bar=0 backdrop="WAVES"
 vid.generatorName generator=0 value="HARBOR"
 ```
 
@@ -2748,7 +2743,7 @@ See also: [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.capture`](cmd-video
 ## vid.independent
 
 ```text
-vid.independent k=WHOLE
+vid.independent cue=WHOLE
 ```
 
 Gives a cue its own copy of its scene. A change to the scene then stays with this cue and leaves the other cues alone.
@@ -2757,14 +2752,14 @@ Table: Arguments of vid.independent
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 Needs: a cue that brings in a scene.
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
-vid.place ch=0 bar=4 generator=0
-vid.independent k=1
+vid.place layer=0 bar=0 backdrop="WAVES"
+vid.place layer=0 bar=4 generator=0
+vid.independent cue=1
 ```
 
 ```result
@@ -2777,7 +2772,7 @@ See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.place`](c
 ## vid.join
 
 ```text
-vid.join k=WHOLE value=WHOLE [beats=WHOLE]
+vid.join cue=WHOLE value=WHOLE [beats=WHOLE]
 ```
 
 Sets how a scene follows the scene before it on the same layer.
@@ -2786,16 +2781,16 @@ Table: Arguments of vid.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 CUT, 1 DISSOLVE or 2 WIPE. |
 | `beats` | whole number | No |  |  | How long the change takes, in beats. Left out, the time the cue has already. |
 
 Needs: a scene that ends on the same layer where this one starts.
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
-vid.place ch=0 bar=2 backdrop="SUNRISE"
-vid.join k=1 value=1 beats=4
+vid.place layer=0 bar=0 backdrop="WAVES"
+vid.place layer=0 bar=2 backdrop="SUNRISE"
+vid.join cue=1 value=1 beats=4
 ```
 
 ```result
@@ -2881,7 +2876,7 @@ See also: [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaBars`](cmd-video.md#vid
 ## vid.knob
 
 ```text
-vid.knob ch=WHOLE j=WHOLE value=NUMBER
+vid.knob layer=WHOLE knob=WHOLE value=NUMBER
 ```
 
 Sets one of the settings that belong to the generator of a layer. Each generator has its own list.
@@ -2890,14 +2885,14 @@ Table: Arguments of vid.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
-| `j` | whole number | Yes |  |  | The setting, counted from 0 in the order of the generator settings. For PLASMA they are 0 waves, 1 scale, 2 swirl, 3 palette and 4 lava. For STARS they are 0 count, 1 depth speed, 2 warp, 3 colors, 4 size and 5 jump. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `knob` | whole number | Yes |  |  | The setting, counted from 0 in the order of the generator settings. For PLASMA they are 0 waves, 1 scale, 2 swirl, 3 palette and 4 lava. For STARS they are 0 count, 1 depth speed, 2 warp, 3 colors, 4 size and 5 jump. |
 | `value` | number | Yes |  |  | The setting. 0 leaves most of them at the generator's own. Choices are counted from 0. The top differs from setting to setting. |
 
 Errors: Refused when the generator has no such setting. A number past the top is taken as the top.
 
 ```spl alone
-vid.knob ch=1 j=2 value=120
+vid.knob layer=1 knob=2 value=120
 ```
 
 ```result
@@ -2909,7 +2904,7 @@ See also: [`vid.preset`](cmd-video.md#vid-preset), [`vid.random`](cmd-video.md#v
 ## vid.layer
 
 ```text
-vid.layer ch=WHOLE [slot=WHOLE] [generator=WHOLE]
+vid.layer layer=WHOLE [slot=WHOLE] [generator=WHOLE]
 ```
 
 Sets what a layer shows when no cue changes it, from a saved scene or a slot. The layer takes a copy, so later changes to it leave the scene alone.
@@ -2918,15 +2913,15 @@ Table: Arguments of vid.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. |
 | `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
 
 > **Note:** Give either `slot` or `generator`.
 
 ```spl alone
-vid.backdrop name="NIGHT SKY" gen="STARS" speed=40 knobs=[]
-vid.layer ch=2 generator=0
+vid.backdrop name="NIGHT SKY" generator="STARS" speed=40 knobs=[]
+vid.layer layer=2 generator=0
 ```
 
 ```result
@@ -2941,7 +2936,7 @@ See also: [`vid.place`](cmd-video.md#vid-place), [`vid.gen`](cmd-video.md#vid-ge
 ## vid.level
 
 ```text
-vid.level ch=WHOLE
+vid.level layer=WHOLE
 ```
 
 Lets the loudness of a track set how strongly a layer shows, or stops that.
@@ -2950,13 +2945,13 @@ Table: Arguments of vid.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 Needs: a track chosen with `vid.from`.
 
 ```spl alone
-vid.from ch=1 value=1
-vid.level ch=1
+vid.from layer=1 value=1
+vid.level layer=1
 ```
 
 ```result
@@ -2968,7 +2963,7 @@ See also: [`vid.from`](cmd-video.md#vid-from), [`vid.env`](cmd-video.md#vid-env)
 ## vid.libCat
 
 ```text
-vid.libCat k=WHOLE value=TEXT
+vid.libCat film=WHOLE value=TEXT
 ```
 
 Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.
@@ -2977,7 +2972,7 @@ Table: Arguments of vid.libCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The number as text, up to 24 characters. It turns into capitals. |
 
 Needs: the film library loaded.
@@ -2986,22 +2981,22 @@ This command has no example here. The film library loads a moment after a script
 
 See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libTitle`](cmd-video.md#vid-libtitle).
 
-## vid.libLen
+## vid.libLength
 
 ```text
-vid.libLen value=WHOLE
+vid.libLength value=WHOLE
 ```
 
 Sets how many frames of a film the library brings into a slot.
 
-Table: Arguments of vid.libLen
+Table: Arguments of vid.libLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | 0 as many as there is room for, 1 for 8 frames, 2 for 16, 3 for 32 or 4 for 64. |
 
 ```spl alone
-vid.libLen value=2
+vid.libLength value=2
 ```
 
 The song does not change.
@@ -3011,7 +3006,7 @@ See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libPick`](cmd-video.md#
 ## vid.libLicence
 
 ```text
-vid.libLicence k=WHOLE value=TEXT
+vid.libLicence film=WHOLE value=TEXT
 ```
 
 Changes what the library says about who owns a film and how it may be used. The text is kept on this computer and not in the song.
@@ -3020,7 +3015,7 @@ Table: Arguments of vid.libLicence
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The licence, up to 40 characters. |
 
 Needs: the film library loaded.
@@ -3032,7 +3027,7 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.clipLicence`](cmd-vid
 ## vid.libName
 
 ```text
-vid.libName k=WHOLE value=TEXT
+vid.libName film=WHOLE value=TEXT
 ```
 
 Renames a film of the library. The name is kept on this computer and not in the song.
@@ -3041,7 +3036,7 @@ Table: Arguments of vid.libName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
 
 Needs: the film library loaded.
@@ -3053,7 +3048,7 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libNote`](cmd-video.m
 ## vid.libNote
 
 ```text
-vid.libNote k=WHOLE value=TEXT
+vid.libNote film=WHOLE value=TEXT
 ```
 
 Writes a note about a film of the library. The note is kept on this computer and not in the song.
@@ -3062,7 +3057,7 @@ Table: Arguments of vid.libNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The note, up to 200 characters. |
 
 Needs: the film library loaded.
@@ -3074,7 +3069,7 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libName`](cmd-video.m
 ## vid.libPick
 
 ```text
-vid.libPick k=WHOLE
+vid.libPick film=WHOLE
 ```
 
 Selects a film of the library, so that its note and its source are shown.
@@ -3083,10 +3078,10 @@ Table: Arguments of vid.libPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 
 ```spl alone
-vid.libPick k=2
+vid.libPick film=2
 ```
 
 The song does not change.
@@ -3107,7 +3102,7 @@ Needs: the film library loaded.
 
 This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
 
-See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.clip`](cmd-video.md#vid-clip).
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libLength`](cmd-video.md#vid-liblength), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.clip`](cmd-video.md#vid-clip).
 
 ## vid.libSlot
 
@@ -3134,7 +3129,7 @@ See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.photoPut`](cmd-video.md
 ## vid.libTitle
 
 ```text
-vid.libTitle k=WHOLE value=TEXT
+vid.libTitle film=WHOLE value=TEXT
 ```
 
 Changes the title of the film that a library clip comes from. The title is kept on this computer and not in the song.
@@ -3143,7 +3138,7 @@ Table: Arguments of vid.libTitle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The title, up to 60 characters. |
 
 Needs: the film library loaded.
@@ -3155,7 +3150,7 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libYear`](cmd-video.m
 ## vid.libYear
 
 ```text
-vid.libYear k=WHOLE value=TEXT
+vid.libYear film=WHOLE value=TEXT
 ```
 
 Changes the year that the library gives for a film. The year is kept on this computer and not in the song.
@@ -3164,7 +3159,7 @@ Table: Arguments of vid.libYear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The year as text, up to 12 characters. |
 
 Needs: the film library loaded.
@@ -3176,7 +3171,7 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libTitle`](cmd-video.
 ## vid.look
 
 ```text
-vid.look ch=WHOLE value=WHOLE
+vid.look layer=WHOLE value=WHOLE
 ```
 
 Chooses how the letters of a WORDS layer are finished.
@@ -3185,11 +3180,11 @@ Table: Arguments of vid.look
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
 ```spl alone
-vid.look ch=0 value=2
+vid.look layer=0 value=2
 ```
 
 ```result
@@ -3201,7 +3196,7 @@ See also: [`vid.font`](cmd-video.md#vid-font), [`vid.text`](cmd-video.md#vid-tex
 ## vid.loopA
 
 ```text
-vid.loopA ch=WHOLE value=NUMBER
+vid.loopA layer=WHOLE value=NUMBER
 ```
 
 Sets the frame at which the loop of a clip starts.
@@ -3210,13 +3205,13 @@ Table: Arguments of vid.loopA
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 63 |  | The frame, counted from 0. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
 
 ```spl alone
-vid.loopA ch=2 value=8
+vid.loopA layer=2 value=8
 ```
 
 ```result
@@ -3228,7 +3223,7 @@ See also: [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.ping`](cmd-video.md#vid-p
 ## vid.loopB
 
 ```text
-vid.loopB ch=WHOLE value=NUMBER
+vid.loopB layer=WHOLE value=NUMBER
 ```
 
 Sets the frame at which the loop of a clip ends.
@@ -3237,13 +3232,13 @@ Table: Arguments of vid.loopB
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 64 |  | The frame. 0 is the end of the clip. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
 
 ```spl alone
-vid.loopB ch=2 value=24
+vid.loopB layer=2 value=24
 ```
 
 ```result
@@ -3255,7 +3250,7 @@ See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.ping`](cmd-video.md#vid-p
 ## vid.mangle
 
 ```text
-vid.mangle [k=WHOLE] [value=WHOLE] [reset=WHOLE] [stride=WHOLE] [alternate=WHOLE] [flip=WHOLE] [rate=WHOLE] [offset=WHOLE] [repeat=WHOLE] [reverse=WHOLE] [hold=WHOLE] [mirror=WHOLE] [crop=WHOLE] [cycle=WHOLE] [bypass=WHOLE]
+vid.mangle [cue=WHOLE] [value=WHOLE] [reset=WHOLE] [stride=WHOLE] [alternate=WHOLE] [flip=WHOLE] [rate=WHOLE] [offset=WHOLE] [repeat=WHOLE] [reverse=WHOLE] [hold=WHOLE] [mirror=WHOLE] [crop=WHOLE] [cycle=WHOLE] [bypass=WHOLE]
 ```
 
 Changes how a scene plays at one cue, without changing the scene. It can run at another speed, repeat, stand still, play backward, or be mirrored and cropped.
@@ -3264,7 +3259,7 @@ Table: Arguments of vid.mangle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The cue. Left out, the selected cue. |
+| `cue` | whole number | No |  |  | The cue. Left out, the selected cue. |
 | `value` | whole number | No |  |  | A ready-made change, from 1 to 23: 1 half speed, 3 double speed, 4 reverse, 9 hold, 11 mirror, 12 crop, 13 cycle the colors, 14 backspin, 16 bounce. 0 takes the change away. |
 | `reset` | whole number | No |  |  | 1 takes every change away. |
 | `stride` | whole number | No | -256 to 256 |  | How far the scene moves for each step of the song. 1 is normal, 2 is double and -1 is backward. |
@@ -3283,8 +3278,8 @@ Table: Arguments of vid.mangle
 Needs: a cue that brings in a scene or a clip.
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
-vid.mangle k=0 rate=50 mirror=1
+vid.place layer=0 bar=0 backdrop="WAVES"
+vid.mangle cue=0 rate=50 mirror=1
 ```
 
 ```result
@@ -3296,7 +3291,7 @@ See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.independe
 ## vid.mute
 
 ```text
-vid.mute ch=WHOLE
+vid.mute layer=WHOLE
 ```
 
 Hides a layer and keeps its fader where it is, or shows it again.
@@ -3305,10 +3300,10 @@ Table: Arguments of vid.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
-vid.mute ch=1
+vid.mute layer=1
 ```
 
 ```result
@@ -3334,7 +3329,7 @@ See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`paint.photo.set`](cmd
 ## vid.photoPick
 
 ```text
-vid.photoPick k=WHOLE
+vid.photoPick photo=WHOLE
 ```
 
 Selects a photo of the library, so that its card is shown.
@@ -3343,10 +3338,10 @@ Table: Arguments of vid.photoPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The photo, counted from 0 across all groups. |
+| `photo` | whole number | Yes |  |  | The photo, counted from 0 across all groups. |
 
 ```spl alone
-vid.photoPick k=3
+vid.photoPick photo=3
 ```
 
 The song does not change.
@@ -3370,7 +3365,7 @@ See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.libSlot`](cmd-vid
 ## vid.ping
 
 ```text
-vid.ping ch=WHOLE
+vid.ping layer=WHOLE
 ```
 
 Makes the loop of a clip run forward and then backward, or forward only.
@@ -3379,12 +3374,12 @@ Table: Arguments of vid.ping
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
 
 ```spl alone
-vid.ping ch=2
+vid.ping layer=2
 ```
 
 ```result
@@ -3396,7 +3391,7 @@ See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.loopB`](cmd-video.md#vid-
 ## vid.place
 
 ```text
-vid.place [backdrop=TEXT] ch=WHOLE bar=WHOLE [slot=WHOLE] [generator=WHOLE]
+vid.place [backdrop=TEXT] layer=WHOLE bar=WHOLE [slot=WHOLE] [generator=WHOLE]
 ```
 
 Puts a scene or a clip on a layer from a bar on.
@@ -3406,7 +3401,7 @@ Table: Arguments of vid.place
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `backdrop` | string | No |  |  | A ready-made scene: "THE NEWS", "SUNRISE", "SNOWFALL", "SUNSET DRIVE", "WAVES", "LAVA LAMP", "TEST CARD", "WORN TAPE", "HYPNO SPIRAL", "DIAMOND", "FLOWER", "STADIUM" or "NIGHT ORBIT". |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `bar` | whole number | Yes |  |  | The bar, counted from 0. |
 | `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. -1 is the layer's own picture. |
 | `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
@@ -3416,7 +3411,7 @@ Table: Arguments of vid.place
 > **Note:** A ready-made scene is saved among the scenes of the song. The first scene on a layer whose fader is at 0 raises the fader to 255.
 
 ```spl alone
-vid.place ch=1 bar=4 backdrop="SUNRISE"
+vid.place layer=1 bar=4 backdrop="SUNRISE"
 ```
 
 ```result
@@ -3428,7 +3423,7 @@ See also: [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.join`](cmd-vide
 ## vid.preset
 
 ```text
-vid.preset ch=WHOLE k=WHOLE
+vid.preset layer=WHOLE preset=WHOLE
 ```
 
 Sets the generator of a layer to one of its ready-made looks. Its settings and its speed change.
@@ -3437,11 +3432,11 @@ Table: Arguments of vid.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
-| `k` | whole number | Yes |  |  | The look, counted from 0. PLASMA has 0 OWN, 1 LAVA LAMP, 2 ACID and 3 MIAMI. WORDS has 0 POP, 1 CREDITS, 2 TELETYPE, 3 LOWER THIRD, 4 NEWS, 5 SPORTS, 6 IDENT and 7 LATE SHOW. The others have four. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `preset` | whole number | Yes |  |  | The look, counted from 0. PLASMA has 0 OWN, 1 LAVA LAMP, 2 ACID and 3 MIAMI. WORDS has 0 POP, 1 CREDITS, 2 TELETYPE, 3 LOWER THIRD, 4 NEWS, 5 SPORTS, 6 IDENT and 7 LATE SHOW. The others have four. |
 
 ```spl alone
-vid.preset ch=1 k=1
+vid.preset layer=1 preset=1
 ```
 
 ```result
@@ -3453,7 +3448,7 @@ See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.random`](cmd-video.md#vid-r
 ## vid.prog
 
 ```text
-vid.prog ch=WHOLE value=WHOLE
+vid.prog layer=WHOLE value=WHOLE
 ```
 
 Chooses which picture design of the song a USER layer draws.
@@ -3462,15 +3457,15 @@ Table: Arguments of vid.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | The design, counted from 0 among the designs that draw a picture. |
 
 Needs: a picture design in the song.
 
 ```spl alone
 design.open tool=1 value=0
-vid.gen ch=0 value=14
-vid.prog ch=0 value=0
+vid.gen layer=0 value=14
+vid.prog layer=0 value=0
 ```
 
 ```result
@@ -3508,7 +3503,7 @@ See also: [`vid.depth`](cmd-video.md#vid-depth).
 ## vid.r
 
 ```text
-vid.r ch=WHOLE value=NUMBER
+vid.r layer=WHOLE value=NUMBER
 ```
 
 Sets the release of the layer's envelope: the time from the end of a note until the layer is gone.
@@ -3517,11 +3512,11 @@ Table: Arguments of vid.r
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
 ```spl alone
-vid.r ch=1 value=30
+vid.r layer=1 value=30
 ```
 
 ```result
@@ -3533,7 +3528,7 @@ See also: [`vid.a`](cmd-video.md#vid-a), [`vid.d`](cmd-video.md#vid-d), [`vid.s`
 ## vid.random
 
 ```text
-vid.random ch=WHOLE
+vid.random layer=WHOLE
 ```
 
 Gives the generator of a layer new settings and a new seed by chance.
@@ -3542,10 +3537,10 @@ Table: Arguments of vid.random
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
-vid.random ch=1
+vid.random layer=1
 ```
 
 ```result
@@ -3573,7 +3568,7 @@ The song does not change.
 ## vid.rotX
 
 ```text
-vid.rotX ch=WHOLE value=NUMBER
+vid.rotX layer=WHOLE value=NUMBER
 ```
 
 Tilts a layer toward the viewer or away, around a line across the screen.
@@ -3582,11 +3577,11 @@ Table: Arguments of vid.rotX
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
-vid.rotX ch=0 value=45
+vid.rotX layer=0 value=45
 ```
 
 ```result
@@ -3598,7 +3593,7 @@ See also: [`vid.rotY`](cmd-video.md#vid-roty), [`vid.rotZ`](cmd-video.md#vid-rot
 ## vid.rotY
 
 ```text
-vid.rotY ch=WHOLE value=NUMBER
+vid.rotY layer=WHOLE value=NUMBER
 ```
 
 Turns a layer to the left or the right like a door, around an upright line.
@@ -3607,11 +3602,11 @@ Table: Arguments of vid.rotY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
-vid.rotY ch=0 value=-30
+vid.rotY layer=0 value=-30
 ```
 
 ```result
@@ -3623,7 +3618,7 @@ See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotZ`](cmd-video.md#vid-rot
 ## vid.rotZ
 
 ```text
-vid.rotZ ch=WHOLE value=NUMBER
+vid.rotZ layer=WHOLE value=NUMBER
 ```
 
 Turns a layer on the screen like a wheel.
@@ -3632,11 +3627,11 @@ Table: Arguments of vid.rotZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
-vid.rotZ ch=0 value=10
+vid.rotZ layer=0 value=10
 ```
 
 ```result
@@ -3648,7 +3643,7 @@ See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-rot
 ## vid.s
 
 ```text
-vid.s ch=WHOLE value=NUMBER
+vid.s layer=WHOLE value=NUMBER
 ```
 
 Sets the sustain of the layer's envelope: how strongly the layer shows while a note is held.
@@ -3657,11 +3652,11 @@ Table: Arguments of vid.s
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 255 is full strength. |
 
 ```spl alone
-vid.s ch=1 value=120
+vid.s layer=1 value=120
 ```
 
 ```result
@@ -3673,7 +3668,7 @@ See also: [`vid.a`](cmd-video.md#vid-a), [`vid.d`](cmd-video.md#vid-d), [`vid.r`
 ## vid.saveVariation
 
 ```text
-vid.saveVariation k=WHOLE
+vid.saveVariation cue=WHOLE
 ```
 
 Saves the scene of a cue, with the changes from `vid.mangle`, as a new scene. The cue then plays the new scene and holds no changes of its own.
@@ -3682,14 +3677,14 @@ Table: Arguments of vid.saveVariation
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 Needs: a cue with changes from `vid.mangle` that are not bypassed.
 
 ```spl alone
-vid.place ch=0 bar=0 backdrop="WAVES"
-vid.mangle k=0 value=1
-vid.saveVariation k=0
+vid.place layer=0 bar=0 backdrop="WAVES"
+vid.mangle cue=0 value=1
+vid.saveVariation cue=0
 ```
 
 ```result
@@ -3773,7 +3768,7 @@ See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay).
 ## vid.seed
 
 ```text
-vid.seed ch=WHOLE value=NUMBER
+vid.seed layer=WHOLE value=NUMBER
 ```
 
 Sets the number from which a generator draws its colors and shapes. The same number gives the same picture each time.
@@ -3782,11 +3777,11 @@ Table: Arguments of vid.seed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 1 to 9999 |  | The seed. |
 
 ```spl alone
-vid.seed ch=1 value=303
+vid.seed layer=1 value=303
 ```
 
 ```result
@@ -3798,7 +3793,7 @@ See also: [`vid.random`](cmd-video.md#vid-random), [`vid.preset`](cmd-video.md#v
 ## vid.sel
 
 ```text
-vid.sel ch=WHOLE
+vid.sel layer=WHOLE
 ```
 
 Selects a layer, so that its settings are shown.
@@ -3807,10 +3802,10 @@ Table: Arguments of vid.sel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
-vid.sel ch=2
+vid.sel layer=2
 ```
 
 The song does not change.
@@ -3818,7 +3813,7 @@ The song does not change.
 ## vid.solo
 
 ```text
-vid.solo ch=WHOLE
+vid.solo layer=WHOLE
 ```
 
 Shows a layer alone, or ends that. When several layers are soloed, all of them show.
@@ -3827,10 +3822,10 @@ Table: Arguments of vid.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
-vid.solo ch=0
+vid.solo layer=0
 ```
 
 ```result
@@ -3842,7 +3837,7 @@ See also: [`vid.mute`](cmd-video.md#vid-mute), [`vid.visible`](cmd-video.md#vid-
 ## vid.speed
 
 ```text
-vid.speed ch=WHOLE value=NUMBER
+vid.speed layer=WHOLE value=NUMBER
 ```
 
 Sets how fast the generator of a layer moves.
@@ -3851,11 +3846,11 @@ Table: Arguments of vid.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 64 is the speed the generator was made for, 128 is twice as fast and 0 stands still. |
 
 ```spl alone
-vid.speed ch=1 value=32
+vid.speed layer=1 value=32
 ```
 
 ```result
@@ -3867,7 +3862,7 @@ See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.preset`](cmd-video.md#vid-pre
 ## vid.text
 
 ```text
-vid.text ch=WHOLE value=TEXT
+vid.text layer=WHOLE value=TEXT
 ```
 
 Sets the words that a WORDS layer shows from the start of the song.
@@ -3876,11 +3871,11 @@ Table: Arguments of vid.text
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string shows the words that a track sings. |
 
 ```spl alone
-vid.text ch=0 value="NIGHT TRAIN/SIDE TWO"
+vid.text layer=0 value="NIGHT TRAIN/SIDE TWO"
 ```
 
 ```result
@@ -3945,7 +3940,7 @@ See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.pulse`](cmd-video.md#vid-pu
 ## vid.trig
 
 ```text
-vid.trig ch=WHOLE value=WHOLE
+vid.trig layer=WHOLE value=WHOLE
 ```
 
 Chooses what starts the envelope of a layer.
@@ -3954,11 +3949,11 @@ Table: Arguments of vid.trig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 NOTES starts it on each note. 1 SYLLABLES also starts it on each syllable that is sung. |
 
 ```spl alone
-vid.trig ch=0 value=1
+vid.trig layer=0 value=1
 ```
 
 ```result
@@ -3970,7 +3965,7 @@ See also: [`vid.env`](cmd-video.md#vid-env), [`vid.from`](cmd-video.md#vid-from)
 ## vid.visible
 
 ```text
-vid.visible ch=WHOLE on=WHOLE
+vid.visible layer=WHOLE on=WHOLE
 ```
 
 Shows or hides a layer. Showing it also releases its mute, raises a fader that is at 0 to 255, and adds it to the soloed layers if there are any.
@@ -3979,11 +3974,11 @@ Table: Arguments of vid.visible
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `on` | whole number | Yes |  |  | 1 shows the layer and 0 hides it. |
 
 ```spl alone
-vid.visible ch=2 on=1
+vid.visible layer=2 on=1
 ```
 
 ```result
@@ -4021,7 +4016,7 @@ See also: [`vid.fps`](cmd-video.md#vid-fps), [`vid.echo`](cmd-video.md#vid-echo)
 ## vid.wipeTry
 
 ```text
-vid.wipeTry value=WHOLE [k=WHOLE]
+vid.wipeTry value=WHOLE [cue=WHOLE]
 ```
 
 Runs a wipe once over the picture, to see it. The song does not change.
@@ -4031,7 +4026,7 @@ Table: Arguments of vid.wipeTry
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | -2 to 371 |  | The wipe, counted from 0. -2 is the wipe design of the layer. |
-| `k` | whole number | No |  |  | A cue whose layer, edge and color the trial uses. Left out, the selected layer. |
+| `cue` | whole number | No |  |  | A cue whose layer, edge and color the trial uses. Left out, the selected layer. |
 
 ```spl alone
 vid.wipeTry value=8
@@ -4044,7 +4039,7 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 ## vid.wprog
 
 ```text
-vid.wprog ch=WHOLE value=WHOLE
+vid.wprog layer=WHOLE value=WHOLE
 ```
 
 Chooses the wipe design that a layer uses for cues whose wipe is -2.
@@ -4053,14 +4048,14 @@ Table: Arguments of vid.wprog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for none, 1 for the first wipe design of the song, 2 for the second, and so on. |
 
 Needs: a wipe design in the song.
 
 ```spl alone
 design.open tool=4 value=0
-vid.wprog ch=0 value=1
+vid.wprog layer=0 value=1
 ```
 
 ```result
@@ -4072,7 +4067,7 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.fx`](cmd-video.md#vid
 ## vid.x
 
 ```text
-vid.x ch=WHOLE value=NUMBER
+vid.x layer=WHOLE value=NUMBER
 ```
 
 Moves a layer to the left or the right.
@@ -4081,11 +4076,11 @@ Table: Arguments of vid.x
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -320 to 320 |  | The distance from the middle in pixels. Below 0 is left. |
 
 ```spl alone
-vid.x ch=0 value=-40
+vid.x layer=0 value=-40
 ```
 
 ```result
@@ -4097,7 +4092,7 @@ See also: [`vid.y`](cmd-video.md#vid-y), [`vid.zoom`](cmd-video.md#vid-zoom), [`
 ## vid.y
 
 ```text
-vid.y ch=WHOLE value=NUMBER
+vid.y layer=WHOLE value=NUMBER
 ```
 
 Moves a layer up or down.
@@ -4106,11 +4101,11 @@ Table: Arguments of vid.y
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -200 to 200 |  | The distance from the middle in pixels. Below 0 is up. |
 
 ```spl alone
-vid.y ch=0 value=60
+vid.y layer=0 value=60
 ```
 
 ```result
@@ -4122,7 +4117,7 @@ See also: [`vid.x`](cmd-video.md#vid-x), [`vid.zoom`](cmd-video.md#vid-zoom), [`
 ## vid.zoom
 
 ```text
-vid.zoom ch=WHOLE value=NUMBER
+vid.zoom layer=WHOLE value=NUMBER
 ```
 
 Sets the size of a layer around its middle.
@@ -4131,11 +4126,11 @@ Table: Arguments of vid.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 32 to 1024 |  | 256 is its own size, 128 is half and 512 is twice as large. |
 
 ```spl alone
-vid.zoom ch=0 value=384
+vid.zoom layer=0 value=384
 ```
 
 ```result

@@ -5,8 +5,8 @@
 # @about A new step every beat, and nobody knows who is leading.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER WALTZ"), {lfo_wave: 4, lfo: 6, lfo_depth: 0.55, lfo_freq1: 0, lfo_freq2: 0, lfo_freq3: 0, lfo_filter: 1, cutoff: 420, emphasis: 0.62, contour: 0.15, attack: 0.01, decay: 0.7, loud_attack: 0.02, loud_let_go: 0.9, saw3: 1, octave3: 1, wide: 1, unwell: 0.4})
 patch.value key="gain" value=-2.80
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 12, [-12, 0, 7, 15]], [12, 4, [-2, 5, 14]], [16, 12, [-16, -4, 3, 12]], [28, 4, [-5, 2, 11]]])

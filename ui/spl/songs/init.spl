@@ -27,7 +27,7 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # LOOP
+  {scene: "s1", bars: 4},  # LOOP
 ]
 
 # ---- 1 DRUMS

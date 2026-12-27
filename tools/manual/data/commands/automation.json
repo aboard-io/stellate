@@ -18,7 +18,7 @@
    "args": {
     "t": "The track, counted from 0."
    },
-   "example": "lane.automate t=2 dst=\"CUTOFF\"",
+   "example": "lane.automate track=2 target=\"CUTOFF\"",
    "see": [
     "lane.add",
     "auto.add",
@@ -28,7 +28,7 @@
   "lane.add": {
    "about": "Adds a lane to the pattern of the selected track. It is empty until you draw in it.",
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=2\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=110",
+   "example": "track.select track=2\nlane.add target=\"CUTOFF\"\nlane.line lane=0 from=0 to=15 low=20 high=110",
    "see": [
     "lane.set",
     "lane.line",
@@ -41,7 +41,7 @@
    "args": {
     "j": "The lane, counted from 0."
    },
-   "example": "track.select t=2\nlane.add dst=\"PAN\"\nlane.remove j=0",
+   "example": "track.select track=2\nlane.add target=\"PAN\"\nlane.remove lane=0",
    "see": [
     "lane.clear",
     "lane.on"
@@ -52,7 +52,7 @@
    "args": {
     "j": "The lane, counted from 0."
    },
-   "example": "track.select t=2\nlane.add dst=\"CUTOFF\"\nlane.dst j=0 dst=\"SEND A\"",
+   "example": "track.select track=2\nlane.add target=\"CUTOFF\"\nlane.dst lane=0 target=\"SEND A\"",
    "see": [
     "lane.add",
     "lane.intensity"
@@ -64,11 +64,11 @@
     "j": "The lane, counted from 0.",
     "value": "The length in steps, up to 256. The value 0 makes the lane as long as the pattern."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.length j=0 value=12",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.length lane=0 value=12",
    "see": [
     "lane.play",
     "lane.shape",
-    "pattern.len"
+    "pattern.length"
    ]
   },
   "lane.play": {
@@ -77,7 +77,7 @@
     "j": "The lane, counted from 0.",
     "v": "The way: 0 is LOOP, 1 is ONCE and 2 is PING-PONG, which plays forwards and then backwards."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.play j=0 v=2",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.play lane=0 mode=2",
    "see": [
     "lane.length",
     "lane.shape"
@@ -89,7 +89,7 @@
     "j": "The lane, counted from 0.",
     "value": "The shape. STEP holds each value, GLIDE moves in a straight line, and CURVE moves smoothly. RISE climbs to the value in each step, and FALL drops away from it."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.shape j=0 value=\"GLIDE\"",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.shape lane=0 value=\"GLIDE\"",
    "see": [
     "lane.smooth",
     "lane.line"
@@ -101,7 +101,7 @@
     "j": "The lane, counted from 0.",
     "value": "The amount in percent. For GLIDE, it is the part of each step that the slide takes. For CURVE, it goes from straight lines to round ones. For RISE and FALL, it is the depth of each ramp. STEP does not use it."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.shape j=0 value=\"GLIDE\"\nlane.intensity j=0 value=80",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.shape lane=0 value=\"GLIDE\"\nlane.intensity lane=0 value=80",
    "see": [
     "lane.on",
     "lane.dst"
@@ -112,7 +112,7 @@
    "args": {
     "j": "The lane, counted from 0."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.on j=0",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.on lane=0",
    "see": [
     "lane.remove",
     "lane.intensity"
@@ -124,7 +124,7 @@
     "s": "The step, counted from 0.",
     "v": "The value, from 0 to 127. The value -1 empties the step."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.set j=0 s=0 v=100\nlane.set j=0 s=8 v=40",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.set lane=0 step=0 value=100\nlane.set lane=0 step=8 value=40",
    "see": [
     "lane.line",
     "lane.clear"
@@ -138,7 +138,7 @@
     "v0": "The value at the first step, from 0 to 127.",
     "v1": "The value at the last step, from 0 to 127."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nsay song.tracks[1].patterns[0].lanes[0].vals",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.line lane=0 from=0 to=15 low=20 high=120\nsay song.tracks[1].patterns[0].lanes[0].vals",
    "see": [
     "lane.set",
     "lane.ramp"
@@ -146,7 +146,7 @@
   },
   "lane.ramp": {
    "about": "Makes the whole lane an even rise, from its lowest value to its highest.",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=3\nlane.ramp j=0",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.randomize lane=0 seed=3\nlane.ramp lane=0",
    "see": [
     "lane.line",
     "lane.invert"
@@ -154,7 +154,7 @@
   },
   "lane.smooth": {
    "about": "Makes the differences between steps next to each other smaller.",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=3\nlane.smooth j=0",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.randomize lane=0 seed=3\nlane.smooth lane=0",
    "see": [
     "lane.shape",
     "lane.humanize"
@@ -162,14 +162,14 @@
   },
   "lane.invert": {
    "about": "Turns a lane upside down: each value becomes 127 minus itself.",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nlane.invert j=0",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.line lane=0 from=0 to=15 low=20 high=120\nlane.invert lane=0",
    "see": [
     "lane.ramp"
    ]
   },
   "lane.clear": {
    "about": "Empties every step of a lane. The lane stays.",
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nlane.clear j=0",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.line lane=0 from=0 to=15 low=20 high=120\nlane.clear lane=0",
    "see": [
     "lane.remove",
     "lane.set"
@@ -180,7 +180,7 @@
    "args": {
     "seed": "A number that chooses the values. The same seed gives the same lane."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=11",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.randomize lane=0 seed=11",
    "see": [
     "lane.humanize",
     "lane.smooth"
@@ -192,7 +192,7 @@
     "amount": "The most that a value can move. Without it, the most is 8.",
     "seed": "A number that chooses the changes. The same seed gives the same lane."
    },
-   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=60 v1=60\nlane.humanize j=0 seed=2 amount=12",
+   "example": "track.select track=1\nlane.add target=\"CUTOFF\"\nlane.line lane=0 from=0 to=15 low=60 high=60\nlane.humanize lane=0 seed=2 amount=12",
    "see": [
     "lane.randomize",
     "lane.smooth",
@@ -269,17 +269,17 @@
     "index": "The point to move, counted from 0. Without it, the command adds a point."
    },
    "notes": "Two points closer than 0.06 bars become one.",
-   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 val=0.9 curve=\"smooth\"\nsay song.automation[0].points",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 value=0.9 curve=\"smooth\"\nsay song.automation[0].points",
    "see": [
-    "auto.pointDel",
+    "auto.pointRemove",
     "auto.curve",
     "auto.preset"
    ]
   },
-  "auto.pointDel": {
+  "auto.pointRemove": {
    "about": "Deletes a point from a song lane.",
    "needs": "a lane with at least 2 points. The last one cannot be deleted",
-   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 val=0.9\nauto.pointDel id=\"a1\" index=1",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 value=0.9\nauto.pointRemove id=\"a1\" index=1",
    "see": [
     "auto.point",
     "auto.clear"
@@ -342,7 +342,7 @@
    "changes": "the lanes of the pattern",
    "errors": "`lane.draw REFUSED` when neither `vals` nor `points` is given, when the pattern has 32 lanes, or when `points` is not as long as the pattern.",
    "notes": "With `vals` on a lane that exists, only its values change. With `points`, the lane is made again as a glide.",
-   "example": "track.select t=2\nlane.draw dst=\"CUTOFF\" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]\nsay song.tracks[2].patterns[0].lanes[0].vals",
+   "example": "track.select track=2\nlane.draw target=\"CUTOFF\" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]\nsay song.tracks[2].patterns[0].lanes[0].vals",
    "see": [
     "lane.add",
     "lane.line",

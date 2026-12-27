@@ -8,10 +8,10 @@ step("Leave room")
 song.init
 song.name value="DISTANCE"
 song.bpm value=96
-track.select t=2
-track.rename t=2 value="PIANO"
-preset.load for="patch" name="Upright piano, model" t=2
-phrase.put t=2 bar=1 text="[a4 e5] ~ ~ ~"
+track.select track=2
+track.rename track=2 value="PIANO"
+preset.load for="patch" name="Upright piano, model" track=2
+phrase.put track=2 bar=1 text="[a4 e5] ~ ~ ~"
 say "Listen to the two attacks. Tap an answer in the three empty beats."
 
 step("One answer")
@@ -25,7 +25,7 @@ step("Feedback")
 turn_on(2, 0, "FEEDBACK", 64)
 say "The echo feeds back into the delay. Count the repeats in one bar."
 say "Choose CHIP to find FEEDBACK in the two write lines."
-# @try insert.param t=2 slot=0 k=1 value=0
+# @try insert.param track=2 slot=0 setting=1 value=0
 
 step("A different rhythm")
 # @explore time last 1
