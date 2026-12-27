@@ -78,10 +78,10 @@ test('all 51 SPL studio files parse into valid interactive studio specs', async 
   assert.ok(dub.data.layout && dub.data.layout.kind, 'dub-cartridge has layout');
   assert.ok(Array.isArray(dub.data.lesson) && dub.data.lesson.length >= 3, 'dub-cartridge has 3 lesson steps');
 
-  const west = byId.get('west-200');
-  assert.equal(west.kind, 'rack');
-  assert.ok(Array.isArray(west.data.knobs) && west.data.knobs.length >= 4, 'west-200 has knobs');
-  assert.ok(Array.isArray(west.data.lesson) && west.data.lesson.length >= 4, 'west-200 has lesson steps');
+  const horns = byId.get('horns');
+  assert.equal(horns.kind, 'rack');
+  assert.ok(Array.isArray(horns.data.knobs) && horns.data.knobs.length >= 4, 'horns has knobs');
+  assert.ok(Array.isArray(horns.data.lesson) && horns.data.lesson.length >= 4, 'horns has lesson steps');
 
   const echo = byId.get('tool-echo-chamber');
   assert.equal(echo.kind, 'dsp');

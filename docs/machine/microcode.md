@@ -461,7 +461,7 @@ Tested by `tests/west-racks.test.mjs`.
 
 ### 49.11 The West 200 cabinet
 
-`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set. The [West 200 studio](../../ui/spl/studios/west-200.spl) teaches it as the Cabinet studio does.
+`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set.
 
 ### 49.12 Colours, drift and the frequency shifter
 

@@ -1,7 +1,7 @@
 // The lights, needles and moving pictures of the instruments show the sound that is playing (ui/kit/true-lamps.js): with the real
 // engine, each stands still before it plays, moves while it sounds, is still again after Stop, and follows the level where it shows
 // one. (A lamp of a sequencer or of a voice says that it is on, not how loud it is: turning the level down does not change it.)
-//   node tests/browser/true-lamps.mjs [drone|quintet|lesson|west|book ...]      PICTURES=folder keeps pictures
+//   node tests/browser/true-lamps.mjs [drone|quintet|west|book ...]      PICTURES=folder keeps pictures
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium } from './site.mjs';
@@ -43,15 +43,6 @@ try {
     const t = await p.evaluate(() => window.S88RackStudio.state.track); await p.evaluate(t => { for (const n of [48, 55, 60]) window.S88.noteOn(t, n, 100); }, t); await p.waitForTimeout(600); assert.equal(count(await p.evaluate(lit)), 3, 'three keys, three jewels'); await keep(p, '.cl-body, .rk-page', 'quintet');
     assert.deepEqual(await p.evaluate(lit), await p.evaluate(t => [0, 1, 2, 3, 4].map(i => +(window.S88.activity[t][i] >= 0.14)), t), 'the ones that the engine says');
     await p.evaluate(t => { for (const n of [48, 55, 60]) window.S88.noteOff(t, n); }, t); await p.waitForFunction(() => !document.querySelector('[data-cl-voice-lamp].is-lit'), null, { timeout: 15000 }); await p.page.close();
-  });
-  await part('lesson', async () => {
-    const p = await room(await context(), 'studio:west-200', { errors }); await p.waitForFunction(() => window.S88LessonRoom.open === 'west-200' && document.querySelector('.lr-body') && window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });
-    const lit = () => [...document.querySelectorAll('.lrk .rkf-lamp')].map(e => Math.round(+e.style.getPropertyValue('--v') * 12) || 0); await p.waitForSelector('.lrk .rkf-lamp');
-    // each step's cables put in by the keyboard, until one of its lamps follows the patch
-    const cables = async () => { const list = await p.evaluate(() => { const w = window.S88LessonRoom.kernel, rack = window.S88Racks.rackOf(w.S88App.roomRack()), c = (w.S88App.roomStep() || {}).check || {}, jack = (name, dir) => { for (const m of rack.modules) for (const j of m.jacks) if (j.dir === dir && m.name + ' ' + j.name === name) return `.lrk [data-rk-jack="${dir}|${j.node}|${j.port}"]`; }; return (c.all || [c]).filter(q => q.cable).flatMap(q => [jack(q.cable[0], 'out'), jack(q.cable[1], 'in')]); }); for (const end of list) { await p.locator(end).focus(); await p.keyboard.press('Enter'); } return list.length; };
-    let seen = 0; for (let i = 0; i < 8 && !seen; ++i) { await cables(); await p.waitForTimeout(1500); seen = kinds(await watch(p, lit, 1500)) > 2 ? 1 : 0; }
-    assert(seen, 'its lamps go with the patch'); await keep(p, '.lrk', 'lesson'); await p.evaluate(() => { const K = window.S88LessonRoom.kernel; K.S88.call('stop'); }); await p.waitForTimeout(2500);
-    { /* (a MODE lamp says how a switch stands) */ await rests(p, lit, 'its lamps, stopped'); const left = await p.evaluate(() => [...document.querySelectorAll('.lrk .rkf-lamp.is-lit:not(.is-mode)')].map(e => e.outerHTML.slice(0, 200))); assert.deepEqual(left, [], 'dark after Stop'); } await p.page.close();
   });
   await part('west', async () => {
     const p = await room(await context(), 'lab:west-distributor', { errors }); await p.waitForSelector('.wd-svg'); await p.waitForTimeout(500);
