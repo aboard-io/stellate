@@ -165,15 +165,15 @@ Each instrument also has jacks for the settings that matter most to it: **CUTOFF
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
-### Wave Cube
+### Wave cube
 
-Wave Cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
+Wave cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
 
-![Wave Cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
+![Wave cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
 
 To move the point:
 
-1. Open **Wave Cube** from the group **Whole instruments** in the Library.
+1. Open **Wave cube** from the group **Whole instruments** in the Library.
 2. Drag the ball across the sheet.
    X and Y change, and the knobs **X** and **Y** turn with them.
 3. Drag past the edge of the sheet.

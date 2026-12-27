@@ -2587,12 +2587,12 @@
  },
  {
   "name": "cubes",
-  "title": "Cubes",
-  "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
+  "title": "Wave cubes",
+  "about": "A wave cube holds waves in one, two or three directions. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.8",
-  "cells": 11,
+  "cells": 12,
   "heads": [
    {
     "id": "purpose",
@@ -2605,6 +2605,10 @@
    {
     "id": "choosing-a-cube-and-moving-the-point",
     "text": "Choosing a cube and moving the point"
+   },
+   {
+    "id": "add-a-direction",
+    "text": "Add a direction"
    },
    {
     "id": "drag-through-one",
@@ -2867,7 +2871,7 @@
    },
    {
     "id": "wave-cube",
-    "text": "Wave Cube",
+    "text": "Wave cube",
     "sub": 1
    },
    {
@@ -18023,28 +18027,8 @@
   "group": "Commands",
   "number": "7.124",
   "path": "ref/cmd-op",
-  "cells": 37,
+  "cells": 32,
   "heads": [
-   {
-    "id": "cube-make",
-    "text": "cube.make"
-   },
-   {
-    "id": "cube-path",
-    "text": "cube.path"
-   },
-   {
-    "id": "cube-rec",
-    "text": "cube.rec"
-   },
-   {
-    "id": "cube-try",
-    "text": "cube.try"
-   },
-   {
-    "id": "cube-wander",
-    "text": "cube.wander"
-   },
    {
     "id": "fm-banksave",
     "text": "fm.bankSave"
@@ -19070,6 +19054,10 @@
     "text": "room.show"
    },
    {
+    "id": "room-stay",
+    "text": "room.stay"
+   },
+   {
     "id": "room-step",
     "text": "room.step"
    },
@@ -19590,7 +19578,7 @@
  {
   "name": "cmd-sound",
   "title": "Sound commands",
-  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
+  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
   "part": "library",
   "group": "Commands",
   "number": "7.132",
@@ -19861,113 +19849,137 @@
  },
  {
   "name": "cmd-table",
-  "title": "Wavetable commands",
-  "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
+  "title": "Wave cube commands",
+  "about": "A wave cube holds a row, a plane or a full cube of waves. Each wave is a frame. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
   "number": "7.134",
   "path": "ref/cmd-table",
-  "cells": 25,
+  "cells": 31,
   "heads": [
    {
-    "id": "table-addframe",
-    "text": "table.addFrame"
+    "id": "cube-addframe",
+    "text": "cube.addFrame"
    },
    {
-    "id": "table-aim",
-    "text": "table.aim"
+    "id": "cube-addrow",
+    "text": "cube.addRow"
    },
    {
-    "id": "table-aimat",
-    "text": "table.aimAt"
+    "id": "cube-aim",
+    "text": "cube.aim"
    },
    {
-    "id": "table-copy",
-    "text": "table.copy"
+    "id": "cube-aimat",
+    "text": "cube.aimAt"
    },
    {
-    "id": "table-cube",
-    "text": "table.cube"
+    "id": "cube-capture",
+    "text": "cube.capture"
    },
    {
-    "id": "table-delframe",
-    "text": "table.delFrame"
+    "id": "cube-copy",
+    "text": "cube.copy"
    },
    {
-    "id": "table-delete",
-    "text": "table.delete"
+    "id": "cube-delframe",
+    "text": "cube.delFrame"
    },
    {
-    "id": "table-draw",
-    "text": "table.draw"
+    "id": "cube-delete",
+    "text": "cube.delete"
    },
    {
-    "id": "table-drawframe",
-    "text": "table.drawFrame"
+    "id": "cube-draw",
+    "text": "cube.draw"
    },
    {
-    "id": "table-dupframe",
-    "text": "table.dupFrame"
+    "id": "cube-drawframe",
+    "text": "cube.drawFrame"
    },
    {
-    "id": "table-frame",
-    "text": "table.frame"
+    "id": "cube-dupframe",
+    "text": "cube.dupFrame"
    },
    {
-    "id": "table-frameop",
-    "text": "table.frameOp"
+    "id": "cube-frame",
+    "text": "cube.frame"
    },
    {
-    "id": "table-harmonics",
-    "text": "table.harmonics"
+    "id": "cube-frameop",
+    "text": "cube.frameOp"
    },
    {
-    "id": "table-morphto",
-    "text": "table.morphTo"
+    "id": "cube-harmonics",
+    "text": "cube.harmonics"
    },
    {
-    "id": "table-moveframe",
-    "text": "table.moveFrame"
+    "id": "cube-make",
+    "text": "cube.make"
    },
    {
-    "id": "table-new",
-    "text": "table.new"
+    "id": "cube-morphto",
+    "text": "cube.morphTo"
    },
    {
-    "id": "table-newcube",
-    "text": "table.newCube"
+    "id": "cube-moveframe",
+    "text": "cube.moveFrame"
    },
    {
-    "id": "table-open",
-    "text": "table.open"
+    "id": "cube-new",
+    "text": "cube.new"
    },
    {
-    "id": "table-place",
-    "text": "table.place"
+    "id": "cube-open",
+    "text": "cube.open"
    },
    {
-    "id": "table-playfrom",
-    "text": "table.playFrom"
+    "id": "cube-path",
+    "text": "cube.path"
    },
    {
-    "id": "table-put",
-    "text": "table.put"
+    "id": "cube-place",
+    "text": "cube.place"
    },
    {
-    "id": "table-rename",
-    "text": "table.rename"
+    "id": "cube-playfrom",
+    "text": "cube.playFrom"
    },
    {
-    "id": "table-set",
-    "text": "table.set"
+    "id": "cube-put",
+    "text": "cube.put"
    },
    {
-    "id": "table-shape",
-    "text": "table.shape"
+    "id": "cube-rec",
+    "text": "cube.rec"
    },
    {
-    "id": "table-use",
-    "text": "table.use"
+    "id": "cube-rename",
+    "text": "cube.rename"
+   },
+   {
+    "id": "cube-reshape",
+    "text": "cube.reshape"
+   },
+   {
+    "id": "cube-set",
+    "text": "cube.set"
+   },
+   {
+    "id": "cube-shape",
+    "text": "cube.shape"
+   },
+   {
+    "id": "cube-try",
+    "text": "cube.try"
+   },
+   {
+    "id": "cube-use",
+    "text": "cube.use"
+   },
+   {
+    "id": "cube-wander",
+    "text": "cube.wander"
    },
    {
     "id": "related-topics",
@@ -21690,6 +21702,10 @@
     "text": "library.keep"
    },
    {
+    "id": "library-point",
+    "text": "library.point"
+   },
+   {
     "id": "library-use",
     "text": "library.use"
    },
@@ -22746,6 +22762,14 @@
     "text": "DICE"
    },
    {
+    "id": "octave",
+    "text": "OCTAVE"
+   },
+   {
+    "id": "semitones",
+    "text": "SEMITONES"
+   },
+   {
     "id": "snap",
     "text": "SNAP"
    },
@@ -23376,8 +23400,8 @@
     "text": "Sounds"
    },
    {
-    "id": "wavetables-and-cubes",
-    "text": "Wavetables and cubes"
+    "id": "wave-cubes",
+    "text": "Wave cubes"
    },
    {
     "id": "voices-that-sound-at-once",
@@ -24805,8 +24829,8 @@
  },
  {
   "name": "ref-wavetables",
-  "title": "Wave sets",
-  "about": "Lists the wave sets that a table operator reads, by family, with the number of frames in each.",
+  "title": "Wave cubes",
+  "about": "Lists wave cubes by the sounds they hold.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.28",
@@ -24814,24 +24838,24 @@
   "cells": 0,
   "heads": [
    {
-    "id": "basic",
-    "text": "Basic"
+    "id": "analog",
+    "text": "Analog"
    },
    {
-    "id": "pwm",
-    "text": "PWM"
+    "id": "harmonics",
+    "text": "Harmonics"
    },
    {
-    "id": "sync",
-    "text": "Sync"
+    "id": "bells",
+    "text": "Bells"
    },
    {
-    "id": "additive",
-    "text": "Additive"
+    "id": "organ",
+    "text": "Organ"
    },
    {
-    "id": "vocal",
-    "text": "Vocal"
+    "id": "vowels",
+    "text": "Vowels"
    },
    {
     "id": "fm",
@@ -24846,40 +24870,32 @@
     "text": "Noise"
    },
    {
-    "id": "cube",
-    "text": "Cube"
-   },
-   {
-    "id": "sampled",
-    "text": "Sampled"
-   },
-   {
     "id": "piano",
     "text": "Piano"
-   },
-   {
-    "id": "guitars",
-    "text": "Guitars"
-   },
-   {
-    "id": "winds",
-    "text": "Winds"
-   },
-   {
-    "id": "brass",
-    "text": "Brass"
    },
    {
     "id": "strings",
     "text": "Strings"
    },
    {
-    "id": "voices",
-    "text": "Voices"
+    "id": "brass",
+    "text": "Brass"
    },
    {
-    "id": "osc",
-    "text": "OSC"
+    "id": "winds",
+    "text": "Winds"
+   },
+   {
+    "id": "guitar",
+    "text": "Guitar"
+   },
+   {
+    "id": "bass",
+    "text": "Bass"
+   },
+   {
+    "id": "recordings",
+    "text": "Recordings"
    },
    {
     "id": "lfo",
@@ -25085,8 +25101,8 @@
     "sub": 1
    },
    {
-    "id": "wavetable",
-    "text": "Wavetable",
+    "id": "wave-cube",
+    "text": "Wave cube",
     "sub": 1
    },
    {

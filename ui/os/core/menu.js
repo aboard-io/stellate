@@ -24,7 +24,7 @@ const PLACES = {
   mix: 'Mix', 'mix.eq': 'Mix > Tone', fx: 'Mix > Effect', groups: 'Mix > Bus', 'groups.#.inserts': 'Mix > Bus > Effect', 'groups.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Tape > Table', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
-  tables: 'Library > Table', cubes: 'Library > Cube', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture', labs: 'Labs',
+  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
 const AWAY = { master: 'Mix', lossDry: 'Loss', fxOrder: 'Mix > Effect', fxPin: 'Mix > Effect', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
@@ -37,7 +37,7 @@ const LEFT = {
 const HOMES = {
   Play: 'transport take', 'Play > Keys': 'keys', 'Play > Jam': 'jam', 'Play > Listen': 'aud follow',
   Track: 'track', 'Track > Sound': 'sound patch', 'Track > Sound > Presets': 'preset presets pop', 'Track > Sound > From a recording': 'model', 'Track > Sound > Layer': 'op', 'Track > Sound > Layer > Envelope': 'env', 'Track > Sound > Layer > Voice': 'voice', 'Track > Sound > Layer > FM': 'fm',
-  'Track > Sound > Layer > Table': 'table', 'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > Neuron': 'neuron', 'Track > Sound > Layer > Morph': 'morph', 'Track > Sound > Layer > Vector': 'vector',
+  'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > NEURON': 'neuron', 'Track > Sound > Layer > Morph': 'morph', 'Track > Sound > Layer > Vector': 'vector',
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Weather': 'weather',
   'Track > Aquarium': 'aquarium',
@@ -54,7 +54,7 @@ const HOMES = {
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir',
-  'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Cube': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
+  'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
   'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
   'Studios > Rhythm lesson': 'beat', 'Labs > Stoats': 'stoats game', 'Labs > The Table': 'tabletop', 'Labs > Drones': 'drone', 'Labs > The Fourth Hand': 'fourth', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
@@ -122,7 +122,7 @@ const PHRASE = {
   'sub.life': 'Play life', 'sub.group': 'Group notes', 'sub.dissolve': 'Dissolve group',
   'section.copy': 'Duplicate section', 'section.own': 'Make section own', 'section.unlink': 'Unlink section',
   'band.another': 'Another take', 'band.undo': 'Undo band', 'follow.adopt': 'Adopt chords', 'aud.kind': 'Hear kind',
-  'op.resynth': 'Analyse sound', 'audio.record': 'Record audio', 'audio.cube': 'Make cube',
+  'op.resynth': 'Analyse sound', 'audio.record': 'Record audio', 'audio.cube': 'Make wave cube',
   'cube.wander': 'Wander cube', 'vid.random': 'Random video', 'paint.invertMask': 'Invert mask',
   'rack.cube': 'Rack as cube', 'rack.vary': 'Vary cube', 'loss.phase': 'Restart tape',
 };

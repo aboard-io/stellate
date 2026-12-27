@@ -1472,7 +1472,7 @@ rhythm.make x=24 y=127 pad=2
 song.tracks[0].patterns[0].notes length: was 4, now 7
 ```
 
-See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [Cubes](../cubes.md).
+See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [Wave cubes](../cubes.md).
 
 ## rhythm.path
 

@@ -723,7 +723,7 @@
   "src": "morph.delLeg k=1"
  },
  "morph.from": {
-  "src": "table.newCube size=2\nmorph.from axis=2 value=87"
+  "src": "cube.reshape size=2\nmorph.from axis=2 value=87"
  },
  "morph.leg": {
   "src": "morph.leg k=1 steps=1"
@@ -1550,56 +1550,56 @@
  "sub.show": {
   "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.show k=0 v=0"
  },
- "table.addFrame": {
-  "src": "table.new\ntable.addFrame"
+ "cube.addFrame": {
+  "src": "cube.new\ncube.addFrame"
  },
- "table.aim": {
-  "src": "table.aim"
+ "cube.aim": {
+  "src": "cube.aim"
  },
- "table.aimAt": {
-  "src": "table.aimAt f=7"
+ "cube.aimAt": {
+  "src": "cube.aimAt f=7"
  },
- "table.draw": {
-  "src": "table.draw f=0 data=\"AAkMExkQNisZNh9wR0x9cVp5Njk8cEFzWklHdFElZn8Af37bfXt6aGqelm1wZuGCgVWDTK9BPJ59r37EfoTn9IF/f39+in6RlmJ7eq96eKum2H3qcJMGjVpRRzMxYF5TWlhmglGFTHqLRJB/i4aDM4GCbbQlv8QcR6/bxAwcEwMADO0TMTzKK+diat5HTJN+f17KeoLBgXO5UUd7kCV+qACkftvEe3qvdXOTbZAWH16LiohJUZA8nqavJR96E4H0AAz0fII8R1FqYl6GdYd9OYuMjZqWA5DwWpiahcSgtKQAgYKCr4yIr7melpOLg4WHz4+TtLmkq+Smwe3S5/fn9w==\""
+ "cube.draw": {
+  "src": "cube.draw f=0 data=\"AAkMExkQNisZNh9wR0x9cVp5Njk8cEFzWklHdFElZn8Af37bfXt6aGqelm1wZuGCgVWDTK9BPJ59r37EfoTn9IF/f39+in6RlmJ7eq96eKum2H3qcJMGjVpRRzMxYF5TWlhmglGFTHqLRJB/i4aDM4GCbbQlv8QcR6/bxAwcEwMADO0TMTzKK+diat5HTJN+f17KeoLBgXO5UUd7kCV+qACkftvEe3qvdXOTbZAWH16LiohJUZA8nqavJR96E4H0AAz0fII8R1FqYl6GdYd9OYuMjZqWA5DwWpiahcSgtKQAgYKCr4yIr7melpOLg4WHz4+TtLmkq+Smwe3S5/fn9w==\""
  },
- "table.drawFrame": {
-  "src": "table.drawFrame f=7"
+ "cube.drawFrame": {
+  "src": "cube.drawFrame f=7"
  },
- "table.dupFrame": {
-  "src": "table.set value=15\ntable.dupFrame"
+ "cube.dupFrame": {
+  "src": "cube.set value=15\ncube.dupFrame"
  },
- "table.frameOp": {
-  "src": "table.frameOp kind=\"REV\""
+ "cube.frameOp": {
+  "src": "cube.frameOp kind=\"REV\""
  },
- "table.harmonics": {
-  "src": "table.harmonics f=0 hs=[0.8379, 0.686, 0.3973, 0.3718, 0.3718, 0.1857, 0.5199, 0.3615, 0.2193, 0.2843, 0.1146, 0.9473, 0.3986, 0.4406, 0.7504, 0.6185]"
+ "cube.harmonics": {
+  "src": "cube.harmonics f=0 hs=[0.8379, 0.686, 0.3973, 0.3718, 0.3718, 0.1857, 0.5199, 0.3615, 0.2193, 0.2843, 0.1146, 0.9473, 0.3986, 0.4406, 0.7504, 0.6185]"
  },
- "table.morphTo": {
-  "src": "table.morphTo f=7"
+ "cube.morphTo": {
+  "src": "cube.morphTo f=7"
  },
- "table.moveFrame": {
-  "src": "table.moveFrame"
+ "cube.moveFrame": {
+  "src": "cube.moveFrame"
  },
- "table.new": {
-  "src": "table.new"
+ "cube.new": {
+  "src": "cube.new"
  },
- "table.newCube": {
-  "src": "table.newCube size=4"
+ "cube.reshape": {
+  "src": "cube.reshape size=4"
  },
- "table.open": {
-  "src": "table.open t=7"
+ "cube.open": {
+  "src": "cube.open t=7"
  },
- "table.place": {
-  "src": "table.place x=107 y=87"
+ "cube.place": {
+  "src": "cube.place x=107 y=87"
  },
- "table.set": {
-  "src": "table.set value=82"
+ "cube.set": {
+  "src": "cube.set value=82"
  },
- "table.shape": {
-  "src": "table.shape name=\"TRIANGLE\""
+ "cube.shape": {
+  "src": "cube.shape name=\"TRIANGLE\""
  },
- "table.use": {
-  "src": "table.use"
+ "cube.use": {
+  "src": "cube.use"
  },
  "tape.grab": {
   "src": "tape.grab back=18 len=2"

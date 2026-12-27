@@ -5368,32 +5368,32 @@ window.S88App.splMetadata = {
   },
   "racks/wave-cube-bells": {
     "icon": "T_OSC",
-    "title": "Wave Cube Bells",
+    "title": "Wave cube bells",
     "about": "Struck bright, and falling to a hum."
   },
   "racks/wave-cube-glass": {
     "icon": "T_OSC",
-    "title": "Wave Cube Glass",
+    "title": "Wave cube glass",
     "about": "A soft choir of plain waves, opening as it is held."
   },
   "racks/wave-cube-grand": {
     "icon": "T_OSC",
-    "title": "Wave Cube Grand",
+    "title": "Wave cube grand",
     "about": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through."
   },
   "racks/wave-cube-organ": {
     "icon": "T_OSC",
-    "title": "Wave Cube Organ",
+    "title": "Wave cube organ",
     "about": "Drawbars that wander a little, once in eight beats."
   },
   "racks/wave-cube-steps": {
     "icon": "T_OSC",
-    "title": "Wave Cube Steps",
+    "title": "Wave cube steps",
     "about": "One wave after another with nothing between them, a new way every bar."
   },
   "racks/wave-cube": {
     "icon": "T_OSC",
-    "title": "Wave Cube",
+    "title": "Wave cube",
     "about": "Vowels in three directions, and a point that goes slowly round among them."
   },
   "racks/west-200": {
