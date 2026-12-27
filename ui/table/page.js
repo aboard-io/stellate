@@ -206,7 +206,7 @@ function mount(el, host) {
 
   // ------------------------------------------------------------------ eight notes of the song's scale, to hear it by
   const NAMES = M.NAMES || ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], down = new Map();
-  const notes = () => { const scale = M.SCALES?.[M.song.scale] || [0, 2, 4, 5, 7, 9, 11], out = []; for (let i = 0; out.length < 8 && i < 40; ++i) { const n = 48 + (M.song.key | 0) % 12 + 12 * Math.floor(i / scale.length) + scale[i % scale.length]; out.push(n); } return out; };
+  const notes = () => { const scale = M.scaleSteps(M.song.scale) || [0, 2, 4, 5, 7, 9, 11], out = []; for (let i = 0; out.length < 8 && i < 40; ++i) { const n = 48 + (M.song.key | 0) % 12 + 12 * Math.floor(i / scale.length) + scale[i % scale.length]; out.push(n); } return out; };
   const press = (n, on, e) => { const t = track(); if (t < 0) return; if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, 104); down.set(n, t); } else if (down.has(n)) { M.liveNoteOff(down.get(n), n); down.delete(n); } if (e) e.classList.toggle('on', on); };
   function paintKeys() {
     if (!table()) return; const list = notes(), k = list.join(); if (keys.dataset.is === k) return; keys.dataset.is = k; const words = NAMES[0];

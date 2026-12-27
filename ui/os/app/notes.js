@@ -373,10 +373,7 @@ function drawHint(pitches) {
   }
   const name=window.S88Chords, root=pitches[0], own=keyed(M.song,M.song.tracks[U.track]), o=M.octave(own);
   const tones=pitches.map(p=>o ? Math.round(o.pitch(p)-o.pitch(root)) : p-root);
-  const q=name.QUALS.find(q=>{
-    const intervals=name.intervals(q);
-    return intervals.length===tones.length && intervals.every((v,i)=>v===tones[i]);
-  });
+  const q=tones.length>1 && !(tones.length===2 && tones[1]===12) && name.kindOf(tones);
   const chord=q ? (o ? o.name(root,false) : name.rootNames(M.song)[root%12])+' '+name.qualityName(q) :
     pitches.length===2 && tones[1]===12 ? 'Octave' :
     pitches.length===1 ? 'Top of range' : A.readNotes(pitches.map(n=>({n,s:0,l:1})),/** @type {any} */ (own))[0];

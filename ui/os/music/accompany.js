@@ -21,11 +21,12 @@ const STYLES = ['broken', 'waltz', 'alberti', 'block', 'octaves', 'walking'];
 
 /** one chord by its name, or null @param {string} word @returns {Chord | null} */
 function chord(word) {
-  const m = /^([A-G])(#|b)?([^/]*)(?:\/([A-G])(#|b)?)?$/.exec(word);
-  const kind = m && KINDS.find(([r]) => r.test(m[3]));
+  const m = /^([A-G])(#|b)?(.*?)(?:\/([A-G])(#|b)?)?$/.exec(word);
+  const q = m && root.S88Chords?.parseKind?.(m[3]);
+  const kind = q ? root.S88.chordTones(q) : m && KINDS.find(([r]) => r.test(m[3]))?.[1];
   if (!m || !kind) return null;
   const sign = (/** @type {string | undefined} */ s) => (s === '#' ? 1 : s === 'b' ? -1 : 0);
-  return { root: mod(LETTER[m[1]] + sign(m[2])), tones: kind[1], name: word, ...m[4] ? { bass: mod(LETTER[m[4]] + sign(m[5])) } : {} };
+  return { root: mod(LETTER[m[1]] + sign(m[2])), tones: kind, name: word, ...m[4] ? { bass: mod(LETTER[m[4]] + sign(m[5])) } : {} };
 }
 /** the chords of each bar: a word a bar, or with | as many in a bar as are written
  * @param {string} text @returns {{ bars: Chord[][], error?: string }} */
@@ -43,9 +44,9 @@ function chords(text) {
 function inKey(key, scale) {
   const all = P.scaleOf(key, scale), at = all.indexOf(mod(key)), pcs = all.slice(at).concat(all.slice(0, at));
   return pcs.map((/** @type {number} */ r, /** @type {number} */ i) => {
-    const tones = [0, mod(pcs[(i + 2) % 7] - r), mod(pcs[(i + 4) % 7] - r)];
+    const tones = [0, mod(pcs[(i + 2) % pcs.length] - r), mod(pcs[(i + 4) % pcs.length] - r)];
     const kind = tones[1] === 4 ? (tones[2] === 8 ? 'aug' : '') : tones[2] === 6 ? 'dim' : 'm';
-    return { root: r, tones, name: P.name(r + 60, key, scale).replace(/-?\d+$/, '').replace(/^./, (/** @type {string} */ c) => c.toUpperCase()) + kind };
+    return { root: r, tones, name: P.name(r + 60, key, scale).replace(/-?\d+$/, '').replace(/^./, (/** @type {string} */ c) => c.toUpperCase()) + (root.S88Chords?.suffix ? root.S88Chords.suffix(root.S88Chords.kindOf(tones)) : kind) };
   });
 }
 /** a chord for each bar of a tune: the one whose notes it has most of, longest and on the beat, where the roots also move
@@ -58,7 +59,7 @@ function harmonise(tune, o) {
     .filter(c => !scale.includes(mod(c.root + 4)) && tune.some(n => mod(n.n) === mod(c.root + 4)))
     .map(c => ({ ...c, name: P.name(c.root + 60, o.key, o.scale).replace(/-?\d+$/, '').replace(/^./, (/** @type {string} */ x) => x.toUpperCase()) + '7' }));
   // (a minor key closes with the major chord on its fifth step)
-  const five = own[4].tones[1] === 3 && own[0].tones[1] === 3 ? [{ root: own[4].root, tones: [0, 4, 7], name: own[4].name.replace(/m$/, '') }] : [];
+  const five = own[4]?.tones[1] === 3 && own[0].tones[1] === 3 ? [{ root: own[4].root, tones: [0, 4, 7], name: own[4].name.replace(/m$/, '') }] : [];
   /** @type {(Chord & { to?: number })[]} */ const all = [...own, ...five, ...lead];
   const has = (/** @type {Chord} */ c, /** @type {number} */ n) => c.tones.some(t => mod(c.root + t) === mod(n));
   const fits = (/** @type {Chord} */ c, /** @type {number} */ b) => {
@@ -79,7 +80,7 @@ function harmonise(tune, o) {
     const was = best;
     best = all.map((c, i) => {
       const from = was.map((w, j) => ({ sum: w.sum + moves(all[j], c), way: w.way })).sort((x, y) => y.sum - x.sum)[0];
-      const end = b === o.bars - 1 ? (i === 0 ? 1.2 : c.root === own[4].root ? 0.6 : -1) : 0;
+      const end = b === o.bars - 1 ? (i === 0 ? 1.2 : c.root === own[4]?.root ? 0.6 : -1) : 0;
       return { sum: from.sum + fits(c, b) + end, way: from.way.concat(i) };
     });
   }

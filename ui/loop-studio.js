@@ -551,10 +551,10 @@ async function buildLoop(n, what, host, w) {
     if (!chordMore || !chordMore.open) return; const p = progNo(), list = prog().chords, at = A.playingChord(p); chord = clamp(chord, 0, Math.max(0, list.length - 1));
     live(chordMore, [d.rev, at, chord].join(), () => {
       const names = M.NOTE_NAMES.map((_, /** @type {number} */ i) => H.rootNames({ key: i, scale: M.song.scale })[i]);
-      keyOf.set(names.map((/** @type {string} */ x, /** @type {number} */ i) => [i, x]), M.song.key); scaleOf.set(M.SCALE_NAMES.map((/** @type {string} */ x) => [x, sentence(x)]), M.song.scale);
+      keyOf.set(names.map((/** @type {string} */ x, /** @type {number} */ i) => [i, x]), M.song.key); scaleOf.set(M.scaleChoices(M.song.scale).map(x => [x, S88Scale.name(x)]), M.song.scale);
       pool(chordRow, list.length, j => h('button.lp-chip', { type: 'button', onclick: () => { chord = j; M.start(); if (!A.playing()) ex('chord.select', { p: progNo(), i: j }); d.rev++; } }, h('b', null), h('small', null)), (b, j) => { b.children[0].textContent = H.name(list[j], M.song); b.children[1].textContent = list[j].beats + (list[j].beats === 1 ? ' beat' : ' beats'); b.classList.toggle('active', j === chord); b.classList.toggle('now', j === at); b.setAttribute('aria-pressed', String(j === chord)); });
       const palette = A.chordPalette(M.song); chordAdd.set([['', 'Add a chord'], ...palette.map((/** @type {any} */ x, /** @type {number} */ i) => [i, H.name(x.chord, M.song), x.inKey ? 'In the key' : 'Any root'])], '');
-      const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); quality.set(A.chordQualities(M.song, c).map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? 'Notes outside the key' : 'In the key']), H.QUALS.indexOf(c.q)); }
+      const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); const kinds = A.chordQualities(M.song, c); quality.set(kinds.map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? 'Notes outside the key' : 'In the key']), kinds.findIndex(q => q.label === c.q)); }
       own.hidden = !M.song.scenes.some((/** @type {any} */ x) => x.id !== sel && A.progOfScene(M.song, x) === prog());
       for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), M.song.tracks[f.q].follow);
     });

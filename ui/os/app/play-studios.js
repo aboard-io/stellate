@@ -39,17 +39,21 @@ const PLAY_STUDIOS = [
 AA.playStudios = PLAY_STUDIOS;
 
 // ======================================================================= musical helpers
-/** @returns {number[]} semitone intervals of the song's current scale */
+const orbitShift = (/** @type {number} */ radius) => (radius < 0.4 ? 1 : radius > 0.72 ? -1 : 0) * (M.octave(M.song)?.per || 12);
+/** A key class in octave OCT, counting from C4 at key 60. @param {number} pc @param {number} oct */
+function atOctave(pc, oct) {
+  const per = M.octave(M.song)?.per || 12;
+  return 60 + ((pc - 60) % per + per) % per + (oct - 4) * per;
+}
 function scaleSteps() {
-  const sc = M.SCALES && M.scaleSteps(String(M.song.scale || 'MAJOR'));
-  return Array.isArray(sc) && sc.length ? sc : [0, 2, 4, 5, 7, 9, 11];
+  return M.octave(M.song)?.steps || M.scaleSteps(M.song.scale) || M.SCALES.MAJOR;
 }
 
 /** @param {number} degree @param {number} [baseOct] */
 function scaleMidi(degree, baseOct = 4) {
-  const st = scaleSteps(), n = st.length, key = (M.song.key || 0) | 0;
+  const st = scaleSteps(), n = st.length, key = M.octave(M.song)?.key ?? M.song.key ?? 0;
   const oct = Math.floor(degree / n), idx = ((degree % n) + n) % n;
-  return clamp((baseOct + 1 + oct) * 12 + key + st[idx], 24, 108);
+  return clamp(atOctave(key, baseOct + oct) + st[idx], 24, 108);
 }
 
 /** a chord to fill place k of a short progression: the song's own round again @param {number} k @returns {Chord} */
@@ -68,10 +72,10 @@ function ensureChords() {
 
 /** @param {Chord} ch @param {number} [oct] @returns {number[]} */
 function chordMidis(ch, oct = 4) {
-  const pc = H.rootPc(ch || { deg: 'I', q: 'MAJ' }, M.song);
-  const ivs = H.intervals(ch && ch.q ? ch.q : 'MAJ');
-  const root = clamp((oct + 1) * 12 + pc, 36, 72);
-  return ivs.slice(0, 4).map(iv => clamp(root + iv, 24, 108));
+  ch ||= { deg: 'I', q: 'MAJ', inv: 0, beats: 4 };
+  const keyed = M.octave(M.song)?.put(ch);
+  const pc = keyed?.root ?? H.rootPc(ch, M.song), ivs = /** @type {number[]} */ (keyed?.tones || H.intervals(ch.q));
+  return ivs.map(iv => clamp(atOctave(pc, oct) + iv, 24, 108));
 }
 
 /** trigger a short real-engine note on any track without disturbing selection
@@ -326,7 +330,7 @@ function tickSolar(now) {
       pl.spoke = spoke;
       if (!tr.mute && (PS.run || A.playing())) {
         pl.flash = now;
-        const octShift = pl.radius < 0.4 ? 12 : pl.radius > 0.72 ? -12 : 0;
+        const octShift = orbitShift(pl.radius);
         const midi = tr.mode === 3 ? (spoke % 4) : clamp(notes[(pl.t + spoke) % notes.length] + octShift, 30, 96);
         playNote(pl.t, midi, Math.round(78 + (1 - pl.radius) * 40), 210);
       }
@@ -437,14 +441,12 @@ function mutateChord(ch, mood) {
 
 /** Pocket surface pitches for HARP / RIBBON / PADS */
 function pocketPitches() {
-  const octShift = PS.pocket.oct * 12;
+  const octShift = PS.pocket.oct * (M.octave(M.song)?.per || 12);
   if (PS.pocket.mode === 'HARP') {
     const chs = ensureChords(), ch = chs[PS.solar.chordIdx % chs.length];
-    const pc = H.rootPc(ch, M.song), ivs = H.intervals(ch.q || 'MAJ7');
     /** @type {number[]} */ const out = [];
     for (let oct = 3; oct <= 5; ++oct) {
-      for (const iv of ivs) {
-        const m = clamp((oct + 1) * 12 + pc + iv + octShift, 24, 108);
+      for (const m of chordMidis(ch, oct + PS.pocket.oct)) {
         if (!out.includes(m)) out.push(m);
       }
     }
@@ -565,7 +567,7 @@ C.defs('studios', [
       pl.flash = Date.now();
       const sendVal = clamp(Math.round(pl.radius * 68), 0, 90);
       const chs = ensureChords(), notes = chordMidis(chs[PS.solar.chordIdx % chs.length], 3);
-      const octShift = pl.radius < 0.4 ? 12 : pl.radius > 0.72 ? -12 : 0;
+      const octShift = orbitShift(pl.radius);
       playNote(t, c.s.tracks[t].mode === 3 ? (pl.steps % 6) : clamp(notes[t % notes.length] + octShift, 30, 96), 96, 200);
       return [O.set(['tracks', t, 'sends', 0], sendVal)];
     } },
@@ -582,7 +584,7 @@ C.defs('studios', [
         const pi = A.patternIndex(pl.t), pat = tr.patterns && tr.patterns[pi];
         if (!pat) continue;
         const len = pat.len || 16, steps = euclid(pl.steps, len, pl.t);
-        const octShift = pl.radius < 0.4 ? 12 : pl.radius > 0.72 ? -12 : 0;
+        const octShift = orbitShift(pl.radius);
         const written = steps.map((s, k) => ({
           s,
           n: tr.mode === 3 ? ((pl.t + k) % 4) : clamp(notes[(pl.t + k) % notes.length] + octShift, 30, 96),

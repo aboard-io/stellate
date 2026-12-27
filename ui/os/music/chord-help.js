@@ -13,7 +13,7 @@
 const mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12, MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'], NOTE = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
 
 /** the seven steps a numeral of this song counts: its scale's, or the major ones @param {any} song */
-const steps = song => { const all = /** @type {any} */ (root).S88 && /** @type {any} */ (root).S88.SCALES, l = all && all[String(song.scale || 'MAJOR')]; return l && l.length === 7 ? l : !all && /MINOR/.test(String(song.scale)) ? MINOR : MAJOR; };
+const steps = song => { const api = /** @type {any} */ (root).S88, l = api?.scaleSteps?.(song.scale || 'MAJOR'); return l && l.length === 7 ? l : !api?.scaleSteps && /MINOR/.test(String(song.scale)) ? MINOR : MAJOR; };
 /** a song's chord as semitones over home, and its colour @param {any} song @param {any} ch @returns {{ r: number, q: string } | null} */
 const read = (song, ch) => {
   if (!ch) return null; const key = song.key || 0; let r = 0, small = false;

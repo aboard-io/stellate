@@ -5,12 +5,11 @@
 const { S88: M, S88App: A, S88Ops: O, S88C: C, S88Lock: K, S88World: W } = window;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const tOf = (c, a) => a.t ?? c.t, own = 'own/'; // (the program's own scales: own/LYDIAN)
-const plain = v => String(v).charAt(0) + String(v).slice(1).toLowerCase();
 
 /** what a choice puts in a lock; null: it is not known, or the shelf has not come yet */
 function made(s, to) {
   if (['free', 'semi', 'key', 'chord'].includes(to)) return { to };
-  if (to.startsWith(own)) { const l = M.SCALES[to.slice(4)]; return l ? { to, name: plain(to.slice(4)), steps: l.map(v => v * 100) } : null; }
+  if (to.startsWith(own)) { const l = M.scaleSteps(to.slice(4)); return l ? { to, name: S88Scale.name(to.slice(4)), steps: l.map(v => v * 100) } : null; }
   const x = W.inSong(s, to);
   return x && x.steps?.length ? K.keep(x) : null;
 }
@@ -19,7 +18,7 @@ function nameOf(s, k) {
   if (k.to === 'free') return msg('lock-free');
   if (k.to === 'semi') return msg('lock-semi');
   if (k.to === 'chord') return msg('lock-chord');
-  if (k.to === 'key') { const th = W.now(s).scale; return M.NOTE_NAMES[s.key || 0] + ' ' + (th ? th.name : plain(s.scale || 'MAJOR')); }
+  if (k.to === 'key') { const th = W.now(s).scale; return M.NOTE_NAMES[s.key || 0] + ' ' + (th ? th.name : S88Scale.name(s.scale)); }
   return k.name || k.to;
 }
 /** the choices, like with like: [{ name, list: [{ to, label, about }] }] */
@@ -30,7 +29,7 @@ function choices(s) {
   const regions = [...new Set(scales.map(x => x.region))].filter(Boolean).sort();
   return [
     { id: 'song', name: msg('lock-song'), list: ['key', 'chord', 'semi', 'free'].map(say) },
-    { id: 'scales', name: msg('lock-scales'), list: M.SCALE_NAMES.filter(n => n !== 'CHROMATIC').map(n => ({ to: own + n, label: plain(n), about: '' })) },
+    { id: 'scales', name: msg('lock-scales'), list: M.scaleChoices(s.scale).filter(n => n !== 'CHROMATIC').map(n => ({ to: own + n, label: S88Scale.name(n), about: '' })) },
     { id: 'ratios', name: msg('lock-ratios'), list: of(tunings.filter(pure)) },
     ...regions.map(r => ({ id: r, name: r, list: of(scales.filter(x => x.region === r)) })),
     { id: 'tunings', name: msg('lock-tunings'), list: of(tunings.filter(x => !pure(x))) },

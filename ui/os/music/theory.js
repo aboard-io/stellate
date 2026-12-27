@@ -38,7 +38,7 @@ const signatures=Array.from({length:13},(_,i)=>{
   return {pc,signature,notes,pitches:majorSteps.map(n=>(pc+n)%12),major:notes[0],minor:notes[5]+'m'};
 });
 H.fifths=s=>{
-  const key=s.key??0, scale=s.scale || 'MAJOR', intervals=M.SCALES?.[scale] || majorSteps;
+  const key=s.key??0, scale=s.scale || 'MAJOR', intervals=M.scaleSteps?.(scale) || majorSteps;
   // A mode shares all seven pitches with one major scale. Other collections
   // use a parallel major or natural minor as a labelled reference.
   const mode=majorSteps.findIndex((start,i)=>intervals.length===7 &&
@@ -109,7 +109,7 @@ const triadTypes=['MAJ','MIN','DIM','AUG'];
 /** @param {number[]} scale @param {number} step @param {string} q */
 const fitsScale=(scale,step,q)=>H.intervals(q).every(n=>scale.includes((step+n)%12));
 H.scaleTriads = s => {
-  const key=s.key??0, steps=M.SCALES?.[s.scale||'MAJOR'];
+  const key=s.key??0, steps=M.scaleSteps?.(s.scale||'MAJOR');
   if (!steps) return [];
   const names=H.rootNames(s);
   return steps.flatMap((step,i)=>{
@@ -316,7 +316,7 @@ H.place = (ch, s) => {
 };
 H.chordAt = (e, s) => {
   const at = Array.isArray(e && e.at) ? e.at : [0, 0, 0], x = mod(Math.round(+at[0] || 0), 3), y = mod(Math.round(+at[1] || 0), 4), z = +at[2] ? 1 : 0;
-  const pc = mod((s.key || 0) + H.latticePc(x, y), 12), q = e.q && OFF_LATTICE[e.q] != null ? e.q : H.latticeQuality(z, e.add);
+  const pc = mod((s.key || 0) + H.latticePc(x, y), 12), q = e.q && (OFF_LATTICE[e.q] != null || !ON_LATTICE[e.q] && M.chordTones?.(e.q)) ? e.q : H.latticeQuality(z, e.add);
   /** @type {Chord} */
   const ch = e.root ? { root: H.rootPc({ root: e.root }, s) === pc ? e.root : H.rootNames(s)[pc], q, inv: 0, beats: 4 }
     : { deg: degreeOf(pc - (s.key || 0), s), q, inv: 0, beats: 4 };

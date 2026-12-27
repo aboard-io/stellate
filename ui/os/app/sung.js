@@ -69,7 +69,7 @@ const pitches = (/** @type {Song} */ s, /** @type {any} */ tr, /** @type {any} *
   for (let n = 0; n < 128; ++n) { if (to !== 'semitone' && twelve && !M.inScale(n, { ...s, key, scale })) continue; const p = pitchOf(s, tr, n); if (p != null && p >= 0 && p <= 127) out.add(Math.round(p * 1000) / 1000); }
   const list = [...out].sort((x, y) => x - y); if (kept.size > 20) kept.clear(); kept.set(id, list); return list;
 };
-const TO = ['key', 'scale', 'semitone'], isScale = (/** @type {any} */ v) => M.SCALE_NAMES.includes(v);
+const TO = ['key', 'scale', 'semitone'], isScale = (/** @type {any} */ v) => !!M.scaleSteps(v);
 
 // ======================================================================= listening: the engine finds the notes, away from the page
 /** what is known of each recording. busy: the listen under way; curve, sure, chords: what the last one heard; why: what stopped it @type {Map<number, any>} */

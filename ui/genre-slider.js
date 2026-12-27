@@ -20,14 +20,6 @@ const LAYERS = Object.freeze([
 /** @type {readonly GenreSliderLayerId[]} */
 const LAYER_IDS = Object.freeze(LAYERS.map(l => l.id));
 
-/** @type {Record<string, number[]>} */
-const CHORD_IV = {
-  MAJ: [0, 4, 7], MIN: [0, 3, 7], '7': [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10],
-  DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],
-  '6': [0, 4, 7, 9], M6: [0, 3, 7, 9], '9': [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14],
-  MIN9: [0, 3, 7, 10, 14], '11': [0, 4, 7, 10, 14, 17], '13': [0, 4, 7, 10, 14, 21],
-  '5': [0, 7],
-};
 const DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const MODAL_SCALES = new Set(['SHUR', 'HOMAYUN', 'CHAHARGAH', 'HIJAZ', 'PELOG']);
@@ -716,7 +708,7 @@ function applyDrums(out, target, v, M, band, seed) {
 // ===================================================================== Scale & Chord Helpers
 /** @param {any} M @param {string} scaleName */
 function scaleSteps(M, scaleName) {
-  return (M.SCALES && M.SCALES[scaleName]) || [0, 2, 4, 5, 7, 9, 11];
+  return M.scaleSteps(scaleName) || [0, 2, 4, 5, 7, 9, 11];
 }
 
 /** Witness note (shahed) relative semitone(s) for a scale. @param {string} scaleName */
@@ -775,9 +767,9 @@ function chordRootPc(ch, song, M) {
 
 /** Chord pitch classes for a chord. @param {any} ch @param {any} song @param {any} M */
 function chordPcs(ch, song, M) {
-  const root = chordRootPc(ch, song, M);
-  const iv = CHORD_IV[ch.q || 'MAJ'] || CHORD_IV.MAJ;
-  return iv.map(x => mod(root + x, 12));
+  const pc = chordRootPc(ch, song, M);
+  const iv = root.S88Chords.intervals(ch.q);
+  return iv.map((/** @type {number} */ x) => mod(pc + x, 12));
 }
 
 /** Whether a candidate chord fits a bar's strong-beat tune pitch classes without a minor-2nd clash. */
@@ -922,9 +914,9 @@ function applyBass(out, target, v, tune, M, band, seed) {
 /** @param {any} ch @param {string} style @param {number[]} tunePcs @param {any} song @param {any} M */
 function respellSafe(ch, style, tunePcs, song, M) {
   const q0 = ch.q || 'MAJ';
-  const minor = ['MIN', 'M7', 'MIN9', 'M6'].includes(q0);
-  const dim = q0 === 'DIM' || q0 === 'M7B5';
-  const dom = q0 === '7' || q0 === '9' || /^V$/i.test(ch.deg || '');
+  const { minor, dim, dominant, open } = root.S88Chords.family(q0);
+  if (open) return q0;
+  const dom = dominant || /^V$/i.test(ch.deg || '');
   const cands = style === 'JAZZ'
     ? (dim ? ['M7B5', 'DIM'] : minor ? ['M7', 'MIN9', 'M6', 'MIN'] : dom ? ['7', '9', 'MAJ'] : ['MAJ7', '6', 'ADD9', 'MAJ'])
     : style === 'NINE'
@@ -967,6 +959,7 @@ function applyHarmony(out, target, v, tune, M, band) {
       const degOrder = b === nBars - 1 ? [0] : b === nBars - 2 ? [4, 1, 3, 0] : [0, 3, 4, 5, 1, 2];
       let chosen = { ...firstProg.chords[0], beats: bpb };
       for (const di of degOrder) {
+        if (di >= steps.length) continue;
         const deg = DEGREES[di];
         const third = mod(steps[(di + 2) % steps.length] - steps[di], 12);
         const q = third === 3 ? 'MIN' : 'MAJ';
@@ -1025,18 +1018,7 @@ function applyHarmony(out, target, v, tune, M, band) {
 
   // Keep song.prog text synced with progs[0]
   if (out.progs[0]?.chords?.length) {
-    const qSuf = /** @type {Record<string, string>} */ ({
-      MAJ: '', MIN: '', '7': '7', MAJ7: 'maj7', M7: '7', M7B5: '7',
-      '6': '6', M6: '6', '9': '9', MIN9: '9', DIM: 'o', AUG: '+',
-    });
-    const minQ = new Set(['MIN', 'M7', 'M6', 'MIN9', 'DIM', 'M7B5']);
-    const text = out.progs[0].chords.map((/** @type {any} */ ch) => {
-      const q = ch.q || 'MAJ';
-      if (ch.root) return ch.root + (minQ.has(q) ? 'm' : '') + (qSuf[q] || '');
-      const deg = String(ch.deg || 'I');
-      const d = minQ.has(q) ? deg.toLowerCase() : deg.toUpperCase();
-      return d + (qSuf[q] || '');
-    }).join(' ');
+    const text = out.progs[0].chords.map((/** @type {any} */ ch) => root.S88Chords.symbol(ch, out)).join(' ');
     out.prog = {
       text: text.slice(0, 4000),
       bars: clamp(Math.round((out.progs[0].chords[0].beats || 4) / 4), 1, 16),

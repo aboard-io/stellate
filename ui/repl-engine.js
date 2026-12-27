@@ -2381,7 +2381,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
   function scaleNotesInfo(s) {
     const k = s ? (s.key || 0) : 0;
     const scName = String((s && s.scale) || 'MAJOR').toUpperCase();
-    const ivs = SCALE_INTERVALS[scName] || SCALE_INTERVALS.MAJOR;
+    const ivs = root.S88?.scaleSteps?.(scName) || SCALE_INTERVALS[scName] || SCALE_INTERVALS.MAJOR;
     const notes = ivs.map(i => KEY_NAMES[(k + i) % 12]);
     return { keyName: KEY_NAMES[k % 12], scaleName: scName, notes, ivs };
   }

@@ -30,6 +30,10 @@ def scale(name)
   let all = scale_table()
   let k = upper(str(name))
   if not has(all, k)
+    let notes = scale_steps(k)
+    if notes != none
+      return notes
+    end
     fail "Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check " + str(name)
   end
   return all[k]
@@ -85,6 +89,10 @@ def chord_tones(quality)
   let all = chord_table()
   let k = upper(str(quality))
   if not has(all, k)
+    let notes = kind_tones(k)
+    if notes != none
+      return notes
+    end
     fail "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check " + str(quality)
   end
   return all[k]
@@ -98,7 +106,7 @@ def chord_quality(symbol)
       return q
     end
   end
-  return none
+  return read_kind(symbol)
 end
 
 # a chord's keys: the root and its quality's tones above it

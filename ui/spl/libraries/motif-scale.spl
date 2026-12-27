@@ -106,6 +106,11 @@ def motif_ctx(key_pc, scale_name, chord_root, chord_tones, is_drums, bar_steps)
   let steps = [0, 2, 4, 5, 7, 9, 11]
   if has(all, sname) and len(all[sname]) >= 5
     steps = all[sname]
+  else
+    let own = scale_steps(sname)
+    if own != none
+      steps = own
+    end
   end
   let n_deg = len(steps)
   let is_minor = has(steps, 3) and not has(steps, 4)

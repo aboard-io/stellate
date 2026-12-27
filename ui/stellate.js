@@ -945,6 +945,7 @@ B.PROG_NAMES = PROG_NAMES; B.PART_DEFAULT = -1; B.PART_ANY = -2;
 const QTONES = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10],
   AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7], 6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14],
   11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
+const chordSteps = (/** @type {string} */ q) => QTONES[q] || (S88.chordTones || require('./model.js').chordTones)(q);
 B.QUALITIES = ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
 // a bar's beats (quarter notes) in a meter: a chord's beats default to a bar
 /** @param {BandMeter | undefined} meter */
@@ -959,7 +960,7 @@ B.genreParts = g => {
   const bpb = barBeats(g.meter), mine = (/** @type {unknown} */ x) => Array.isArray(x) && x.length > 0;
   /** @type {BandGenreParts['progs']} */
   const progs = mine(g.progs) ? /** @type {BandGenreProg[]} */ (g.progs).map((p, i) => ({ name: String(p && p.name || PROG_NAMES[i] || 'P' + (i + 1)),
-    chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
+    chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && chordSteps(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
     : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: changesOf(g.changes?.[i] || (c && c.length ? c : [0]), bpb) }));
   const T = /** @type {(BandGenreTune[] | undefined)[]} */ (g.tunes || []);
   const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });
@@ -990,7 +991,7 @@ function progBars(p, bpb) {
 }
 // a progression a bar at a time, as the composer plays it (what GENRE DESIGN keeps as the cycles)
 B.progBars = (p, meter) => { const bpb = barBeats(/** @type {BandMeter | undefined} */ (meter)), l = p && Array.isArray(p.chords) && p.chords.length ? p.chords : [{ deg: 0 }];
-  return progBars({ name: String(p && p.name || ''), chords: l.map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }, bpb); };
+  return progBars({ name: String(p && p.name || ''), chords: l.map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && chordSteps(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }, bpb); };
 /** @type {Record<BandRole, number>} */
 const LEVEL = { INTRO: 30, VERSE: 50, CHORUS: 82, BRIDGE: 36, BUILD: 58, DROP: 85, BREAK: 30, HEAD: 55, SOLO: 70, TAG: 40, OUTRO: 25 };
 // a plan's sections: [role, length: 4 bars, F the genre's, H half, 2F twice; the coin (percent) that keeps it in, 0 always, -1 with the one before]
@@ -1272,7 +1273,7 @@ function harmonise(K, form, seed) {
     return Array.from({ length: n }, (_, i) => m[(d + 2 * i) % 7]);
   };
   /** @param {BandGx} gx @param {number} d @param {string} q @param {number} alt @returns {number[]} */
-  const qpcs = (gx, d, q, alt) => (QTONES[q] || QTONES.MAJ).map(i => mod(gx.mode[mod(d, 7)] + alt + i, 12));
+  const qpcs = (gx, d, q, alt) => (chordSteps(q) || QTONES.MAJ).map((/** @type {number} */ i) => mod(gx.mode[mod(d, 7)] + alt + i, 12));
   const H = /** @type {BandHarm[]} */ ([]);
   for (let b = 0; b < total; ++b) {
     const section = secs[secAt(b)], gx = section.gx, lr = mod(rootAt(b + 1) + 4, 7);
@@ -2078,7 +2079,7 @@ const SCALE_STEPS = { MAJOR: MODES.ION, MINOR: MODES.AEO, DORIAN: MODES.DOR, PHR
   HIJAZ: MODES.HIJAZ, SHUR: MODES.SHUR, HOMAYUN: MODES.HOMAYUN, CHAHARGAH: MODES.CHAHARGAH, PELOG: MODES.PELOG,
   CHROMATIC: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
 /** a scale's keys over the key: one of these, or the song's own way of writing any other @param {string} scale @returns {number[] | undefined} */
-const stepsOf = scale => /** @type {any} */ (SCALE_STEPS)[scale] || (S88.scaleSteps ? S88.scaleSteps(scale) : null)?.map((/** @type {number} */ v) => Math.round(v)) || undefined;
+const stepsOf = scale => /** @type {any} */ (SCALE_STEPS)[scale] || (S88.scaleSteps || require('./model.js').scaleSteps)(scale) || undefined;
 /** @param {number} key @param {string} scale */
 function scaleOps(key, scale) {
   const sc = stepsOf(scale) || SCALE_STEPS.MAJOR, L = sc.length, fdiv = /** @param {number} a @param {number} b */ (a, b) => Math.floor(a / b);
@@ -2174,7 +2175,10 @@ function onePerKey(bars, BN) {
 // a chord of the harmony (a degree of the mode, as numeral() spells it) as a version 3 chord
 /** @param {number[]} mode @param {string} chord @param {number} d @param {boolean} dom @param {number} beats @param {boolean | number} [majorI] @param {string} [q0] a progression's own quality @returns {BandSeqChord} */
 function chordOf(mode, chord, d, dom, beats, majorI, q0) {
-  if (q0) return { deg: ['MIN', 'M7', 'M6', 'MIN9', 'DIM', 'M7B5'].includes(q0) ? ROMAN[d].toLowerCase() : ROMAN[d], q: q0, inv: 0, beats };
+  if (q0) {
+    const tones = chordSteps(q0);
+    return { deg: tones?.includes(3) && !tones.includes(4) ? ROMAN[d].toLowerCase() : ROMAN[d], q: q0, inv: 0, beats };
+  }
   const r0 = mode[d], third = majorI && d % 7 === 0 ? 4 : mod(mode[(d + 2) % 7] - r0, 12), fifth = mod(mode[(d + 4) % 7] - r0, 12);
   if (chord === 'DOM7') dom = true;   // (every chord a dominant seventh, whatever the mode's third: the blues' I7 IV7 V7, section 28)
   const minor = third !== 4, sev = dom || chord === 'SEVENS' || chord === 'JAZZ' || chord === 'DOM7', nine = !dom && chord === 'NINE';
@@ -2185,7 +2189,7 @@ function chordOf(mode, chord, d, dom, beats, majorI, q0) {
 /** @param {BandSection} s @param {string} scale @param {number} d @param {number} [alt] */
 function offScale(s, scale, d, alt = 0) {
   if (!s.own?.scale && !s.own?.meter) return alt;
-  const steps = SCALE_STEPS[/** @type {'MAJOR'} */ (scale)], song = steps?.length === 7 ? steps : SCALE_STEPS.MAJOR;
+  const steps = stepsOf(scale), song = steps?.length === 7 ? steps : SCALE_STEPS.MAJOR;
   return alt + (s.own?.scale ? near6s(s.gx.mode[mod(d, 7)] - song[mod(d, 7)]) : 0);
 }
 // the chord sequences: one per kind of section (its own harmony), the lifted ones transposed; returns {progs, ofSec}
@@ -4098,7 +4102,7 @@ B.build = (song, o) => {
   const all = new Set(units.secs.keys()), opening = (/** @type {string} */ who, /** @type {number | undefined} */ bars) => !ch && (!!bars || form.secs.some(s => s.own?.opens?.includes(who)));   // (whose filter opens: their patterns are written whole)
   // every pitched member written against the home chord of its section, following (DEGREE): change the chords and it
   // moves with them; where the genre's mode is not the song's scale (or a note will not go back) it is written as it sounds
-  const sameScale = JSON.stringify(SCALE_STEPS[scale] || []) === JSON.stringify(gx.mode);
+  const sameScale = JSON.stringify(stepsOf(scale) || []) === JSON.stringify(gx.mode);
   const members = [-1, -1, -1, -1], perTrack = /** @type {Map<number, number[]>} */ (new Map());
   for (let m = 0; m < 4; ++m) {
     if (!(res.bars[m] || []).some(b => b && b.length)) continue;
@@ -4656,6 +4660,7 @@ function refOf(name, seed, cache) {
 // a chord in the target's vocabulary over the same root (its function kept): the target's way of voicing a triad
 /** @param {string} q @param {string} style @param {boolean} dom */
 function respell(q, style, dom) {
+  if (q && !QTONES[q] && chordSteps(q)) return q;
   const minor = ['MIN', 'M7', 'MIN9', 'M6'].includes(q), dim = q === 'DIM' || q === 'M7B5';
   if (style === 'PLAIN') return dim ? 'DIM' : q === 'AUG' ? 'AUG' : q === '5' ? '5' : minor ? 'MIN' : 'MAJ';
   if (style === 'NINE') return dim ? 'M7B5' : minor ? 'MIN9' : dom ? '9' : 'ADD9';

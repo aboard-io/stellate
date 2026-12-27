@@ -31,6 +31,10 @@ def harmony_scale()
   if has(all, k) and len(all[k]) == 7
     return all[k]
   end
+  let steps = scale_steps(k)
+  if steps != none and len(steps) == 7
+    return steps
+  end
   return all["MAJOR"]
 end
 
@@ -109,10 +113,17 @@ def place_of(ch)
   if has(on, q)
     z = on[q][0]
   else
-    if not has(harmony_off(), q)
-      fail "A quality the machine knows, as MAJ, M7 or SUS4: not " + q
+    let tones = kind_tones(q)
+    if has(harmony_off(), q)
+      z = harmony_off()[q]
+    else
+      if tones == none
+        fail "A quality the machine knows, as MAJ, M7 or SUS4: not " + q
+      end
+      if has(tones, 3) and not has(tones, 4)
+        z = 1
+      end
     end
-    z = harmony_off()[q]
   end
   let out = {at: [harmony_mod(rel, 3), harmony_mod(0 - rel, 4), z], beats: 4}
   if has(ch, "beats")
@@ -148,7 +159,7 @@ def chord_at(place)
   end
   let rel = harmony_mod(4 * x + 3 * y, 12)
   let q = ""
-  if has(e, "q") and has(harmony_off(), str(e.q))
+  if has(e, "q") and (has(harmony_off(), str(e.q)) or (not has(harmony_on(), str(e.q)) and kind_tones(e.q) != none))
     q = e.q
   else
     let add = ""
