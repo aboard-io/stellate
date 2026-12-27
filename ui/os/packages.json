@@ -139,6 +139,7 @@
     "S88Score",
     "S88MidiFile",
     "S88ScoreMarks",
+    "S88ChordMove",
     "S88ScoreFollow",
     "S88MusicXml"
    ],
@@ -174,6 +175,7 @@
     "midi-file.js",
     "score-marks.js",
     "score-follow.js",
+    "chord-move.js",
     "rules.js",
     "musicxml.js"
    ]

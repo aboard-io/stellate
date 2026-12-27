@@ -121,7 +121,15 @@ const NARROW = 14, REACH = 4.5, FONT = 12; // (px: the narrowest chord that is a
 function chordRow(W, ppb) {
   const high = coarse() ? 45 : 36, row = h('div', { class: 'xrow chords', 'data-k': 'chords', role: 'group', 'aria-label': msg('rows-chords'), style: { width: W + 'px', height: high + 'px' } });
   const cv = h('canvas', { 'aria-hidden': 'true' }), names = h('div', { class: 'chd-names' }), mark = h('i', { class: 'chd-mark', hidden: true }), grips = [0, 1].map(e => h('i', { class: 'chd-grip', 'data-end': String(e), hidden: true }));
-  row.append(cv, names, mark, ...grips);
+  // (takes a chord out: it is on the one under the pointer, or on the one that is chosen, wherever there is room for it beside the name)
+  const gone = h('button', { type: 'button', class: 'chd-x', 'data-k': 'chd-x', tabindex: -1, hidden: true, onclick: e => { e.stopPropagation(); const x = all[+gone.dataset.n]; if (!x) return; const { k, i } = x; if (F.of(k).list.length > 1) hold(x); F.remove(k, i); F.tell(F.of(k)); paint(); } }, icon('close', 14));
+  for (const kind of ['pointerdown', 'dblclick']) gone.addEventListener(kind, e => e.stopPropagation());
+  const cross = x => {
+    const touch = coarse(), wide = touch ? 44 : 20, edge = touch ? 26 : 7, w = x ? x.long * ppb : 0; gone.hidden = !x || w < wide + edge + (touch ? 34 : 24); if (gone.hidden) return;
+    const label = msg('fxface-remove', { name: wordsOf(x.c)[0][0] }); gone.dataset.n = String(x.no); gone.title = label; gone.setAttribute('aria-label', label); gone.classList.toggle('on', x.on);
+    gone.style.left = x.at * ppb + w - edge - wide + 'px'; gone.style.setProperty('--c', hueOf(x.c));
+  };
+  row.append(cv, names, mark, ...grips, gone);
   let all = [], view = null, over = null, lit = null, took = { far: false }, pressed = null;
   const words = new Map(); // (one of a progression that goes round has its names once)
   const wordsOf = c => { let l = words.get(c); if (!l) words.set(c, l = chordNames(c).map(q => [q, wideOf(q, FONT)])); return l; };
@@ -168,8 +176,9 @@ function chordRow(W, ppb) {
       const x = (line.at + line.long) * ppb, inside = Math.min(18, on.long * ppb / 4), left = clamp(end ? x - inside : x - 44 + inside, 0, W - 44);
       e.style.left = left + 'px'; e.style.setProperty('--at', x - left + 'px'); e.dataset.n = String(line.no);
     });
+    cross(all.find(x => x.on));
   };
-  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; };
+  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; cross(all.find(x => x.on)); };
   const redraw = () => { off(); lay(); if (view) draw(); };
   row.redraw = redraw;
   // ---- the hand
@@ -234,7 +243,8 @@ function chordRow(W, ppb) {
     if (e.pointerType === 'touch' || P.dragging) return;
     const q = hit(e), id = q && q.x.no + (q.line ? 'e' + q.line.no : ''); if (!q || id === over) return;
     off(); over = id;
-    const { x, line } = q, w = x.long * ppb, edge = line && w >= NARROW, turn = line ? null : F.turnOf(F.of(x.k), x.i), left = edge ? (line.at + line.long) * ppb - REACH : x.at * ppb;
+    const { x, line } = q; cross(x);
+    const w = x.long * ppb, edge = line && w >= NARROW, turn = line ? null : F.turnOf(F.of(x.k), x.i), left = edge ? (line.at + line.long) * ppb - REACH : x.at * ppb;
     // (each is a thing of its own to the page's hint, which says the whole of a name)
     row.append(lit = h('i', { class: 'chd-lit' + (line ? ' line' : ''), title: edge ? msg('harmony-edge') : [wordsOf(x.c)[0][0], turn?.brief, x.cut && msg('chords-cut', { part: secName(x.k) })].filter(Boolean).join(', '),
       style: { left: left + 'px', width: (edge ? REACH * 2 : Math.max(1, w - 1)) + 'px' } }));

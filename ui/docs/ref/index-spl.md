@@ -1131,6 +1131,7 @@ This index lists every function, library function, command and block word of SPL
 - [follow.adopt](cmd-transport.md#follow-adopt), Transport and performance commands
 - [follow.all](cmd-transport.md#follow-all), Transport and performance commands
 - [follow.none](cmd-transport.md#follow-none), Transport and performance commands
+- [follow.written](cmd-transport.md#follow-written), Transport and performance commands
 - [follower](lib-euro-control.md#follower), The euro-control library
 - [follower912](lib-cabinet.md#follower912), The cabinet library
 - [fork.chord](cmd-labs.md#fork-chord), Lab commands
