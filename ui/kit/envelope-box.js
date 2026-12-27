@@ -56,9 +56,10 @@ function follow(mine, was, now) {
   return out;
 }
 /** CHANGE is fields for env.put, or a function that says them of an envelope. was: what each was when the hand took hold */
-function put(q, change, merge, was = those(q).map(x => envAt(q, x))) {
+// (of all layers, the others follow the first; REST: what they follow, where it is not all of the change)
+function put(q, change, merge, was = those(q).map(x => envAt(q, x)), rest = change) {
   const own = typeof change === 'function', o = { merge, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } };
-  those(q).forEach((x, i) => C.exec('env.put', { ...x, env: own ? change(was[i]) : i ? follow(was[i], was[0], change) : change }, o));
+  those(q).forEach((x, i) => C.exec('env.put', { ...x, env: own ? change(was[i]) : i ? follow(was[i], was[0], rest) : change }, o));
 }
 const BARE = { pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, over: null, ring: null };
 /** each as it was kept */
@@ -150,6 +151,8 @@ function plot(q, o) {
   }
   function draw() {
     const env = now(); if (!env) return;
+    // (a hand on an instrument's own makes another kind of it)
+    const said = e.querySelector('.sb-kind'), word = kindName(kindNow()); if (said && said.firstChild.textContent !== word) { said.firstChild.textContent = word; said.title = msg('envelope-choose', { now: word }); said.setAttribute('aria-label', said.title); }
     if (staged()) return drawStages(env, kindNow());
     e.classList.remove('own');
     const L = lay(env, span), pts = line(env, L), d = pts.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), turning = env.loop === 'REPEAT' || env.loop === 'ALTERNATE';
@@ -210,9 +213,10 @@ function plot(q, o) {
           const by = (to.clientX - from.x) * k, sustain = stage === 'sustain', r = stage === 'release', change = {};
           if (!sustain) { const c = long(r ? e0.r || 0 : p[0]) + by / S.unit, t = clamp(c, 0, long(LONGEST)) ** 3 * 1000; Object.assign(change, by ? moved(e0, i, { time: clamp(r ? t : snapped(L, i, t, to.altKey), 0, e0.pts?.length || r ? LONGEST : 10000) }) : {}); }
           // (an instrument with notes of its own is full, and a longer fall is not heard until there is somewhere to fall to: half, for a hand that begins to the side)
+          const timed = { ...change };
           if (sank == null && Math.hypot(by, dy) > 3) sank = stage === 'decay' && D.envOwn(opAt(q, those(q)[0])) && p[1] === 100 && Math.abs(by) > Math.abs(dy);
           if (lifts(kind, i) && !r && (dy || sank && by)) { let v = clamp((sank ? 50 : p[1]) + dy, 0, 100); if (grid() && !to.altKey) v = Math.round(v / 5) * 5; const more = moved(change.pts ? { ...e0, ...change } : e0, i, { level: v }); Object.assign(change, more); }
-          if (Object.keys(change).length) put(q, change, id, was); else restore(q, raw, id);
+          if (Object.keys(change).length) put(q, change, id, was, sank ? timed : change); else restore(q, raw, id);
         }
         else {
           const [zero, T] = i < L.pts.length ? L.starts[i] : L.tail, x = (i < L.pts.length ? L.xs[i] : L.end) + dx, r = i >= L.pts.length;
@@ -226,7 +230,7 @@ function plot(q, o) {
         }
         draw(); say.textContent = tell(me);
       };
-      const end = () => { P.dragging = false; span = 0; e.classList.remove('turning'); say.textContent = ''; draw(); hear(q); o.done?.(); };
+      const end = () => { P.dragging = false; span = 0; e.classList.remove('turning'); say.textContent = ''; draw(); hear(q); o.done?.(); if (!o.big) g.paint(); };
       if (!root.S88Hold.start(ev, { move, end, cancel: end })) { span = 0; return; }
       P.dragging = true; e.classList.add('turning'); draw(); say.textContent = tell(me);
     };

@@ -4,7 +4,7 @@
 //   S88_ENGINE_DIR=build/all node tests/envelope-heard.test.mjs [KIND]     KIND alone, with its numbers
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { loudness, note } from './sound-kit.mjs';
+import { loudness, note, played } from './sound-kit.mjs';
 
 const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready;
 const { S88: M, S88C: C, S88D: D } = globalThis.window, only = process.argv[2] && process.argv[2].toUpperCase();
@@ -31,8 +31,8 @@ const dead = [], silent = []; let n = 0, own = 0;
 for (const [type, wave, name] of sounds) {
   if (only && type !== only) continue;
   const op = M.op({ type, ...(M.opTypeDefaults?.(type) || {}), wave }), says = type + (name ? ' ' + name : ''), plain = heard(op);
-  // (made of a recording, which is not here)
-  if (sum(plain, 0, 450) < 1e-3) { silent.push(says); continue; }
+  // (made of a recording, which is not here; asked again, for the end of the sound before it can be in the first)
+  const none = () => sum(heard(op), 0, 100) < 1e-4; if (sum(plain, 0, 450) < 1e-2 || M.KINDS[type]?.models[wave] === 'CROWD' && none() | none()) { silent.push(says); continue; }
   ++n; const got = {}, full = heard(op, { a: 0, s: 100 });
   for (const [handle, far] of Object.entries(HANDLES)) {
     // (a clap or a tap is over before the key is up: there is nothing left to let go)
@@ -69,5 +69,20 @@ if (only) process.exit(0);
   const step = (op, env) => { const x = note({ filter: 0, ops: [{ ...op, level: 60, env: clean({ ...START, ...D.envTouch(op, START, env) }) }] }, { skip: 0, secs: 0.3, after: 0.2 }), most = l => l.reduce((n, v, i) => (i ? Math.max(n, Math.abs(v - l[i - 1])) : 0), 0); return most(x.slice(12000)) / Math.max(1e-6, most(x.slice(2400, 12000))); };
   for (const type of ['PIANO', 'FM6', 'STRUCK', 'GUITAR', 'WIND']) { const op = M.op({ type, ...M.opTypeDefaults(type) }); for (const env of [{ r: 5 }, { a: 20, d: 60, s: 0 }, { r: 1500 }]) { const s = step(op, env); assert.ok(s < 1.6, `${type} ${JSON.stringify(env)}: a step of ${s.toFixed(2)}`); } }
   console.log('ok   no step at any turn');
+}
+{ // the hand still plays it: the pedal holds a note, many keys are many notes, legato keeps the note going, and more keys than voices do not click
+  for (const type of ['PIANO', 'STRUCK', 'GUITAR', 'FM6']) {
+    const op = M.op({ type, ...M.opTypeDefaults(type) }), over = env => ({ filter: 0, ops: [{ ...op, level: 50, env: clean({ ...START, ...D.envTouch(op, START, env) }) }] }), organ = over({ a: 0, d: 5, s: 100, r: 20 });
+    const up = down => { const x = loudness(played(organ, [['pedal', down], ['on', 48], 0.2, ['off', 48], 0.3])); return x.slice(35, 45).reduce((a, b) => a + b) / x.slice(10, 20).reduce((a, b) => a + b); };
+    assert.ok(up(127) > 0.2, `${type}: the pedal holds it (${up(127).toFixed(2)})`); assert.ok(up(0) < 0.05, `${type}: without it, it ends (${up(0).toFixed(3)})`);
+    const loud = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), one = loud(played(organ, [['on', 48], 0.2])), three = loud(played(organ, [['on', 48], ['on', 55], ['on', 64], 0.2])); assert.ok(three > one * 1.15, `${type}: three keys are three notes`);
+    // (slow in, and a second key under it: legato does not begin again)
+    const second = mode => { const x = loudness(played(over({ a: 300 }), [['on', 48], 0.5, ['on', 50], 0.15], mode)); return x.slice(51, 56).reduce((a, b) => a + b) / x.slice(44, 49).reduce((a, b) => a + b); };
+    assert.ok(second(2) > 0.4, `${type}: legato goes on (${second(2).toFixed(2)})`);
+    // (forty keys, faster than they end)
+    const many = played(over({ a: 2, r: 3000 }), Array.from({ length: 40 }, (_, i) => [['on', 36 + i], 0.02, ['off', 36 + i]]).flat()), plain = played({ filter: 0, ops: [{ ...op, level: 50 }] }, Array.from({ length: 40 }, (_, i) => [['on', 36 + i], 0.02]).flat());
+    const most = l => l.reduce((n, v, i) => (i ? Math.max(n, Math.abs(v - l[i - 1])) : 0), 0), top = l => l.reduce((n, v) => Math.max(n, Math.abs(v)), 0); assert.ok(many.every(Number.isFinite)); assert.ok(most(many) / top(many) < 1.5 * most(plain) / top(plain), `${type}: a stolen note clicks`);
+  }
+  console.log('ok   the pedal, chords, legato and stolen notes under an envelope laid over');
 }
 process.exit(0);

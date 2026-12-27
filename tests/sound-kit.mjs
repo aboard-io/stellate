@@ -25,6 +25,12 @@ export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest
   call('noteOff', 0, 60); const gone = run(after);
   run(rest); return after ? held.concat(gone) : held;
 }
+/** a sound played by hand: STEPS are ['on', key], ['off', key], ['pedal', 0 or 127] and numbers, which are seconds. mode: 0 poly, 1 mono, 2 legato */
+export function played(patch, steps, mode = 0) {
+  call('setSong', JSON.stringify({ bpm: 120, tracks: [{ mode, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch } }] })); run(0.2);
+  const out = steps.flatMap(s => { if (typeof s === 'number') return run(s); engine._s88_midi(0, ...(s[0] === 'pedal' ? [176, 64, s[1]] : [s[0] === 'on' ? 144 : 128, s[1], 100])); return []; });
+  engine._s88_midi(0, 176, 64, 0); call('panic'); run(0.5); return out;
+}
 /** noise, as loud from its start to its end */
 export const NOISE = [{ type: 'OSC', wave: 6, level: 30, env: { a: 0, d: 10, s: 100, r: 10 } }];
 
