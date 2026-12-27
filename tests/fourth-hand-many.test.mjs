@@ -155,11 +155,17 @@ test('a route to an effect of the track finds that effect, wherever it stands am
 });
 
 test('the rod is heard in the effect it is on, the first or the ninth', async () => {
-  const g = beside(F.start('breath'), [{}]), rows = async (at, amt) => {
+  const g = beside(F.start('breath'), [{}]), rows = async (at, amt, lab = false) => {
     const x = plain(g), tr = x.tracks[1]; tr.inserts = Array.from({ length: 9 }, (_, i) => M.insert({ type: 'FILTER', mix: i === at ? 50 : 0, p: [30, 50, 0, 0] })); tr.patch = M.patch({ mod: [{ src: 30, dst: `INSERT ${at + 1} MIX`, amt }] });
+    if (lab) tr.inserts[at] = M.insert({ type: 'FUZZLAB', mix: 50 });
     const e = await engine(H.expand(x)); e.call('play'); return e.render(6).L;
   };
-  for (const at of [0, 1, 2, 3, 5, 8]) { const [off, on] = [await rows(at, 0), await rows(at, 100)]; let d = 0, all = 0; for (let i = 0; i < off.length; ++i) { d += (on[i] - off[i]) ** 2; all += off[i] ** 2; } assert(d > 1e-3 * all && all > 0, `effect ${at + 1}: ${10 * Math.log10(d / all)} dB`); }
+  for (const [at, lab] of [[0], [1], [2], [3], [5], [8], [8, true]]) {
+    const off = await rows(at, 0, lab), on = await rows(at, 100, lab);
+    let d = 0, all = 0;
+    for (let i = 0; i < off.length; ++i) { d += (on[i] - off[i]) ** 2; all += off[i] ** 2; }
+    assert(d > 1e-3 * all && all > 0, `${lab ? 'Fuzzlab' : 'Filter'} in slot ${at + 1}: ${10 * Math.log10(d / all)} dB`);
+  }
 });
 
 test('the engine and the document hold the same, whatever loads in whatever order while whatever is changed', async () => {

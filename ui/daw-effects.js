@@ -15,11 +15,11 @@ const KINDS = [
   ['echo', () => msg('folder-echo'), 'echo', 'ECHO|PING-PONG|TAPE ECHO|BBD'],
   ['modulation', () => msg('folder-modulation'), 'movement', 'ENSEMBLE|PHASER|FLANGER|ROTARY|TREMOLO|AUTOPAN'],
   ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL'],
-  ['filter', () => msg('folder-filter'), 'eq', 'SURGICAL EQ|FILTER|EXCITER'],
+  ['filter', () => msg('folder-filter'), 'eq', 'FILTERLAB|SURGICAL EQ|FILTER|EXCITER'],
   ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
-  ['drive', () => msg('folder-drive'), 'drive', 'DRIVE|FURNACE|AMP|FUZZ'],
+  ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB|DRIVE|FURNACE|AMP|FUZZ'],
   ['wear', () => msg('folder-wear'), 'drive', 'TAPE|CRUSHER|LO-FI|VINYL'],
-  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'PUMP|COMPRESSOR|MORTAR|MULTIBAND|TRANSIENT|LIMITER|NOISE GATE'],
+  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB|PUMP|COMPRESSOR|MORTAR|MULTIBAND|TRANSIENT|LIMITER|NOISE GATE'],
 ];
 const CIRCUITS = 'circuits', KEPT = 's88.recent.effects', FEW = 6;
 const program = name => (W.S88Micro?.OWN || {})[name], type = name => W.S88.INSERT_TYPES.find(t => t.name === name);

@@ -27,6 +27,7 @@
   "kit/fx-mortar.js",
   "kit/fx-sawmill.js",
   "kit/fx-camshaft.js",
+  "kit/fx-labs.js",
   "kit/fx-face.js",
   "kit/synth-icons.js",
   "kit/drum-icons.js",

@@ -106,7 +106,7 @@ function shape(face) {
   const settings = () => face.p(), put = (k, v, id) => { const q = sheet.params[k], marks = q.marks && Object.keys(q.marks).map(Number); v = clamp(v, 0, 100); face.put(k, marks ? marks.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : v, id); };
   /** what the engine says of it now, while it plays */
   function meter(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - root.S88.MAX_GROUPS : -1 - face.place.group)) && r[1] === face.place.slot && r.length >= READ + 16);
+    const row = word && root.S88FxShapes.insertRow(face.place, READ + 16);
     if (row && row !== rows) { rows = row; when = performance.now(); }
     return row && performance.now() - when < 250 ? row : null;
   }

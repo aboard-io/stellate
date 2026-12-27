@@ -31,10 +31,11 @@ namespace s88 {
 struct TapGrSink;
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_AMP, FURNACE, MORTAR, SAWMILL and CAMSHAFT
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_AMP) || t == INS_FURNACE || t == INS_MORTAR || t == INS_SAWMILL || t == INS_CAMSHAFT; }
-constexpr int COUNT = INS_AMP - INS_HALL16 + 5;
-inline int place(int t) { return t == INS_CAMSHAFT ? COUNT - 1 : t == INS_SAWMILL ? COUNT - 2 : t == INS_MORTAR ? COUNT - 3 : t == INS_FURNACE ? COUNT - 4 : t - INS_HALL16; } // (where one is kept)
+// Library storage packs the two contiguous groups of inserts together.
+constexpr int classicCount = INS_AMP - INS_HALL16 + 1;
+constexpr int COUNT = classicCount + (INS_COUNT - INS_FURNACE);
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_AMP) || (t >= INS_FURNACE && t < INS_COUNT); }
+inline int place(int t) { return t >= INS_FURNACE ? classicCount + (t - INS_FURNACE) : t - INS_HALL16; }
 
 struct Fx {
     virtual ~Fx() = default;
@@ -44,12 +45,16 @@ struct Fx {
     // look-ahead (LIMITER) delays it in place, so MIX lines up
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
     // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
+    // Per-sample offset from a local wave, in Mix units (0..1).
+    virtual const float* mixOffset() const { return nullptr; }
     virtual const float* lateDry(int) const { return nullptr; }
     // what its picture shows of the sound, 16 numbers at most (FURNACE: Furnace.h, METERS); how many
     virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent
     virtual bool waiting() const { return false; }
     // more memory where the slot's own settings ask for it (CAMSHAFT: a lane that has steps): off the audio thread, taken up on it
+    virtual void reclaim() {} // control thread
+    virtual void receive() {} // sound thread
     virtual void provision(const InsertSlot&) {}
     virtual bool provided(const InsertSlot&) const { return true; }
     // it was not run for a while (its MIX at 0): nothing that rang then may come back
@@ -62,6 +67,7 @@ std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
 std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
 std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
 std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)
+std::unique_ptr<Fx> makeLab(int type);
 std::unique_ptr<Fx> makeCamshaft();     // (Camshaft.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 

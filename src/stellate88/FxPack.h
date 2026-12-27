@@ -59,6 +59,10 @@ struct StruckNotes {
 };
 
 struct FxCtx {
+    const int* labClock=nullptr;
+    int labRecall=0;
+    double waveTurns[4]{}, waveHz[4]{};
+    bool waveOwner=false;
     const tabletop::Reel* reel = nullptr;   // the song's tape, for a Table that has it standing on it
     const StruckNotes* const* tracks = nullptr;
     int trackCount = 0;

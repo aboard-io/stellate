@@ -30,10 +30,6 @@ inline double lin(double p, double a, double b) { return a + (b - a) * u01(p); }
 inline double lg(double p, double a, double b) { return a * s88m::pow(b / a, u01(p)); }
 inline double gain(double db) { return s88m::pow(10.0, db / 20); }
 inline double fin(double x) { return x > -16 && x < 16 ? x : x >= 16 ? 16 : x <= -16 ? -16 : 0; } // (a NaN: 0)
-// how loud music is, in sixteen equal parts of its time, against its own RMS: tools/furnace_lab.cpp, dist
-constexpr double LOUD[16] = { 0.026, 0.069, 0.115, 0.163, 0.215, 0.273, 0.339, 0.413, 0.499, 0.597, 0.712, 0.856, 1.051, 1.308, 1.702, 2.830 };
-constexpr double USUAL = 0.1; // the RMS it is expected at, -20 dBFS
-
 // ---- the curves: f, and F its antiderivative. r is how far the ones that are not a gain have gone, 0..1
 struct Knee { // x / sqrt(1 + x^2)
     static d4 f(d4 x) { return x / simd::sqrt(1 + x * x); }
@@ -932,6 +928,37 @@ int cost(const float* p) {
     if (std::fabs(p[MOVEAMOUNT] - 50) > 0.05f || std::fabs(p[MOVEFILTER] - 50) > 0.05f) c += 100;
     if (std::fabs(p[TONE] - 50) > 0.01f) c += 40;
     return c;
+}
+// Stereo oversampled stream, packed alongside its untouched dry reference.
+// Average the curve over each step, using the same definitions as Furnace.
+void bendSteps(simd::f4* v,int times,double* previous,int curve,double amount,double lean) {
+    const auto s=setOf(curve,amount);
+    const double b=leanOf(s,lean);
+    with(s,[&](const auto& c) {
+        const double rest=c.f(curve::all(b))[0];
+        for (int i=0;i<times;i+=2) {
+            // Store input, not the biased operating point. Silence after
+            // reset must not integrate a fictitious step from zero to b.
+            const d4 raw=simd::tod(simd::f4{v[i][0],v[i][1],v[i+1][0],v[i+1][1]});
+            const d4 x=raw*s.g+b;
+            const d4 prev{previous[0]*s.g+b,previous[1]*s.g+b,x[0],x[1]}, step=x-prev;
+            const auto far=simd::abs(step)>1e-3;
+            const auto f=c.F(x);
+            const auto fp=c.F(prev);
+            const auto avg=(f-fp)/simd::sel(far,step,curve::all(1));
+            const auto y=simd::tof((simd::all(far)?avg:simd::sel(far,avg,c.f(.5*(x+prev))))-rest);
+            previous[0]=raw[2]; previous[1]=raw[3];
+            v[i][0]=y[0]; v[i][1]=y[1]; v[i+1][0]=y[2]; v[i+1][1]=y[3];
+        }
+        return 0;
+    });
+}
+double nearBend(Near& memory, int curve, double amount, double lean, double x) {
+    const Set s = setOf(curve, amount);
+    const double b = leanOf(s, lean);
+    return with(s, [&](const auto& c) {
+        return memory.run(c, x*s.g+b) - c.f(s88::curve::all(b))[0];
+    });
 }
 double shape(int curve, double db, double lean, double x) {
     const Set s = setOf(curve, db); const double b = leanOf(s, lean);

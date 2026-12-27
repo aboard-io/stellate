@@ -1,0 +1,470 @@
+# Generated from libraries/labs by tools/spl_labs.mjs
+# @title Fuzzlab
+# @insert FUZZLAB
+# @icon fx:DRIVE
+# @about Mix bends and grit across the bands of a sound.
+effect FUZZLAB
+  about "Mix bends and grit across the bands of a sound."
+  family drive
+  faceplate "Fuzzlab"
+  knob DRIVE = 37.5
+  control DRIVE "Drive" linear -12 36 "dB"
+  knob TONE = 50
+  control TONE "Tone" linear -9 9 "dB"
+  knob BITE = 54
+  control BITE "Bite" linear -100 100 "%"
+  knob TOUCH = 56
+  control TOUCH "Touch" linear -100 100 "%"
+  knob JOIN = 0
+  control JOIN "Path" choice 0 4 ""
+  mark JOIN 0 "Series"
+  mark JOIN 25 "Parallel"
+  mark JOIN 50 "2 bands"
+  mark JOIN 75 "3 bands"
+  mark JOIN 100 "4 bands"
+  knob CUT = 39
+  control CUT "Split" exp 30 3000 "Hz"
+  knob BALANCE = 50
+  control BALANCE "Balance" linear -100 100 "%"
+  knob MID = 50
+  control MID "Middle" exp 100 8100 "Hz"
+  knob TOP = 60
+  control TOP "Top" exp 300 16000 "Hz"
+  knob KIND1 = 7
+  control KIND1 "Part 1" choice 0 28 ""
+  mark KIND1 0 "Off"
+  mark KIND1 4 "Soft"
+  mark KIND1 7 "Tape"
+  mark KIND1 11 "Valve"
+  mark KIND1 14 "Diode"
+  mark KIND1 18 "Hard"
+  mark KIND1 21 "Fold"
+  mark KIND1 25 "Half"
+  mark KIND1 29 "Full"
+  mark KIND1 32 "Poly"
+  mark KIND1 36 "Steps"
+  mark KIND1 39 "Noise"
+  mark KIND1 43 "Glass"
+  mark KIND1 46 "Fractal"
+  mark KIND1 50 "Crusher"
+  mark KIND1 54 "Starve"
+  mark KIND1 57 "Twin"
+  mark KIND1 61 "Amp"
+  mark KIND1 64 "Oxide"
+  mark KIND1 68 "Air"
+  mark KIND1 71 "Growl"
+  mark KIND1 75 "Circuit"
+  mark KIND1 79 "Low"
+  mark KIND1 82 "High"
+  mark KIND1 86 "Speaker"
+  mark KIND1 89 "Punch"
+  mark KIND1 93 "Glue"
+  mark KIND1 96 "Under"
+  mark KIND1 100 "Wear"
+  knob BAND1 = 0
+  control BAND1 "Band" choice 0 3 ""
+  mark BAND1 0 "Low"
+  mark BAND1 33 "Middle"
+  mark BAND1 67 "Upper"
+  mark BAND1 100 "Top"
+  knob AMOUNT1 = 0
+  control AMOUNT1 "Amount" linear 0 48 "dB"
+  knob LEAN1 = 50
+  control LEAN1 "Lean" linear -100 100 "%"
+  knob WEIGHT1 = 100
+  control WEIGHT1 "Drive weight" linear 0 100 "%"
+  knob BLEND1 = 100
+  control BLEND1 "Blend" linear 0 100 "%"
+  knob LEVEL1 = 50
+  control LEVEL1 "Level" linear -18 18 "dB"
+  knob KIND2 = 0
+  control KIND2 "Part 2" choice 0 28 ""
+  mark KIND2 0 "Off"
+  mark KIND2 4 "Soft"
+  mark KIND2 7 "Tape"
+  mark KIND2 11 "Valve"
+  mark KIND2 14 "Diode"
+  mark KIND2 18 "Hard"
+  mark KIND2 21 "Fold"
+  mark KIND2 25 "Half"
+  mark KIND2 29 "Full"
+  mark KIND2 32 "Poly"
+  mark KIND2 36 "Steps"
+  mark KIND2 39 "Noise"
+  mark KIND2 43 "Glass"
+  mark KIND2 46 "Fractal"
+  mark KIND2 50 "Crusher"
+  mark KIND2 54 "Starve"
+  mark KIND2 57 "Twin"
+  mark KIND2 61 "Amp"
+  mark KIND2 64 "Oxide"
+  mark KIND2 68 "Air"
+  mark KIND2 71 "Growl"
+  mark KIND2 75 "Circuit"
+  mark KIND2 79 "Low"
+  mark KIND2 82 "High"
+  mark KIND2 86 "Speaker"
+  mark KIND2 89 "Punch"
+  mark KIND2 93 "Glue"
+  mark KIND2 96 "Under"
+  mark KIND2 100 "Wear"
+  knob BAND2 = 0
+  control BAND2 "Band" choice 0 3 ""
+  mark BAND2 0 "Low"
+  mark BAND2 33 "Middle"
+  mark BAND2 67 "Upper"
+  mark BAND2 100 "Top"
+  knob AMOUNT2 = 0
+  control AMOUNT2 "Amount" linear 0 48 "dB"
+  knob LEAN2 = 50
+  control LEAN2 "Lean" linear -100 100 "%"
+  knob WEIGHT2 = 0
+  control WEIGHT2 "Drive weight" linear 0 100 "%"
+  knob BLEND2 = 100
+  control BLEND2 "Blend" linear 0 100 "%"
+  knob LEVEL2 = 50
+  control LEVEL2 "Level" linear -18 18 "dB"
+  knob KIND3 = 0
+  control KIND3 "Part 3" choice 0 28 ""
+  mark KIND3 0 "Off"
+  mark KIND3 4 "Soft"
+  mark KIND3 7 "Tape"
+  mark KIND3 11 "Valve"
+  mark KIND3 14 "Diode"
+  mark KIND3 18 "Hard"
+  mark KIND3 21 "Fold"
+  mark KIND3 25 "Half"
+  mark KIND3 29 "Full"
+  mark KIND3 32 "Poly"
+  mark KIND3 36 "Steps"
+  mark KIND3 39 "Noise"
+  mark KIND3 43 "Glass"
+  mark KIND3 46 "Fractal"
+  mark KIND3 50 "Crusher"
+  mark KIND3 54 "Starve"
+  mark KIND3 57 "Twin"
+  mark KIND3 61 "Amp"
+  mark KIND3 64 "Oxide"
+  mark KIND3 68 "Air"
+  mark KIND3 71 "Growl"
+  mark KIND3 75 "Circuit"
+  mark KIND3 79 "Low"
+  mark KIND3 82 "High"
+  mark KIND3 86 "Speaker"
+  mark KIND3 89 "Punch"
+  mark KIND3 93 "Glue"
+  mark KIND3 96 "Under"
+  mark KIND3 100 "Wear"
+  knob BAND3 = 0
+  control BAND3 "Band" choice 0 3 ""
+  mark BAND3 0 "Low"
+  mark BAND3 33 "Middle"
+  mark BAND3 67 "Upper"
+  mark BAND3 100 "Top"
+  knob AMOUNT3 = 0
+  control AMOUNT3 "Amount" linear 0 48 "dB"
+  knob LEAN3 = 50
+  control LEAN3 "Lean" linear -100 100 "%"
+  knob WEIGHT3 = 0
+  control WEIGHT3 "Drive weight" linear 0 100 "%"
+  knob BLEND3 = 100
+  control BLEND3 "Blend" linear 0 100 "%"
+  knob LEVEL3 = 50
+  control LEVEL3 "Level" linear -18 18 "dB"
+  knob KIND4 = 0
+  control KIND4 "Part 4" choice 0 28 ""
+  mark KIND4 0 "Off"
+  mark KIND4 4 "Soft"
+  mark KIND4 7 "Tape"
+  mark KIND4 11 "Valve"
+  mark KIND4 14 "Diode"
+  mark KIND4 18 "Hard"
+  mark KIND4 21 "Fold"
+  mark KIND4 25 "Half"
+  mark KIND4 29 "Full"
+  mark KIND4 32 "Poly"
+  mark KIND4 36 "Steps"
+  mark KIND4 39 "Noise"
+  mark KIND4 43 "Glass"
+  mark KIND4 46 "Fractal"
+  mark KIND4 50 "Crusher"
+  mark KIND4 54 "Starve"
+  mark KIND4 57 "Twin"
+  mark KIND4 61 "Amp"
+  mark KIND4 64 "Oxide"
+  mark KIND4 68 "Air"
+  mark KIND4 71 "Growl"
+  mark KIND4 75 "Circuit"
+  mark KIND4 79 "Low"
+  mark KIND4 82 "High"
+  mark KIND4 86 "Speaker"
+  mark KIND4 89 "Punch"
+  mark KIND4 93 "Glue"
+  mark KIND4 96 "Under"
+  mark KIND4 100 "Wear"
+  knob BAND4 = 0
+  control BAND4 "Band" choice 0 3 ""
+  mark BAND4 0 "Low"
+  mark BAND4 33 "Middle"
+  mark BAND4 67 "Upper"
+  mark BAND4 100 "Top"
+  knob AMOUNT4 = 0
+  control AMOUNT4 "Amount" linear 0 48 "dB"
+  knob LEAN4 = 50
+  control LEAN4 "Lean" linear -100 100 "%"
+  knob WEIGHT4 = 0
+  control WEIGHT4 "Drive weight" linear 0 100 "%"
+  knob BLEND4 = 100
+  control BLEND4 "Blend" linear 0 100 "%"
+  knob LEVEL4 = 50
+  control LEVEL4 "Level" linear -18 18 "dB"
+  knob RATE1 = 46
+  control RATE1 "Rate 1" exp 0.02 20 "Hz"
+  knob WAVE1 = 0
+  control WAVE1 "Wave 1" choice 0 3 ""
+  mark WAVE1 0 "Sine"
+  mark WAVE1 33 "Triangle"
+  mark WAVE1 67 "Saw"
+  mark WAVE1 100 "Square"
+  knob PHASE1 = 0
+  control PHASE1 "Phase 1" linear 0 360 "°"
+  knob RATE2 = 46
+  control RATE2 "Rate 2" exp 0.02 20 "Hz"
+  knob WAVE2 = 0
+  control WAVE2 "Wave 2" choice 0 3 ""
+  mark WAVE2 0 "Sine"
+  mark WAVE2 33 "Triangle"
+  mark WAVE2 67 "Saw"
+  mark WAVE2 100 "Square"
+  knob PHASE2 = 0
+  control PHASE2 "Phase 2" linear 0 360 "°"
+  knob RATE3 = 46
+  control RATE3 "Rate 3" exp 0.02 20 "Hz"
+  knob WAVE3 = 0
+  control WAVE3 "Wave 3" choice 0 3 ""
+  mark WAVE3 0 "Sine"
+  mark WAVE3 33 "Triangle"
+  mark WAVE3 67 "Saw"
+  mark WAVE3 100 "Square"
+  knob PHASE3 = 0
+  control PHASE3 "Phase 3" linear 0 360 "°"
+  knob RATE4 = 46
+  control RATE4 "Rate 4" exp 0.02 20 "Hz"
+  knob WAVE4 = 0
+  control WAVE4 "Wave 4" choice 0 3 ""
+  mark WAVE4 0 "Sine"
+  mark WAVE4 33 "Triangle"
+  mark WAVE4 67 "Saw"
+  mark WAVE4 100 "Square"
+  knob PHASE4 = 0
+  control PHASE4 "Phase 4" linear 0 360 "°"
+  knob RISE1 = 24
+  control RISE1 "Rise 1" exp 1 2000 "ms"
+  knob FALL1 = 58
+  control FALL1 "Fall 1" exp 5 5000 "ms"
+  knob RISE2 = 24
+  control RISE2 "Rise 2" exp 1 2000 "ms"
+  knob FALL2 = 58
+  control FALL2 "Fall 2" exp 5 5000 "ms"
+  knob ATTACK = 30
+  control ATTACK "Rise" exp 1 1000 "ms"
+  knob RELEASE = 46
+  control RELEASE "Fall" exp 5 5000 "ms"
+  knob INPUT = 50
+  control INPUT "Input" linear -24 24 "dB"
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -18 18 "dB"
+  knob SAFE = 100
+  control SAFE "Safe clip" choice 0 1 ""
+  mark SAFE 0 "Off"
+  mark SAFE 100 "On"
+  knob EVEN = 100
+  control EVEN "Even" choice 0 1 ""
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+  knob ORDER = 0
+  knob SRC1 = 0
+  knob DST1 = 0
+  knob DEPTH1 = 50
+  control DEPTH1 "Depth 1" linear -100 100 "%"
+  knob SRC2 = 0
+  knob DST2 = 0
+  knob DEPTH2 = 50
+  control DEPTH2 "Depth 2" linear -100 100 "%"
+  knob SRC3 = 0
+  knob DST3 = 0
+  knob DEPTH3 = 50
+  control DEPTH3 "Depth 3" linear -100 100 "%"
+  knob SRC4 = 0
+  knob DST4 = 0
+  knob DEPTH4 = 50
+  control DEPTH4 "Depth 4" linear -100 100 "%"
+  knob SRC5 = 0
+  knob DST5 = 0
+  knob DEPTH5 = 50
+  control DEPTH5 "Depth 5" linear -100 100 "%"
+  knob SRC6 = 0
+  knob DST6 = 0
+  knob DEPTH6 = 50
+  control DEPTH6 "Depth 6" linear -100 100 "%"
+  knob SRC7 = 0
+  knob DST7 = 0
+  knob DEPTH7 = 50
+  control DEPTH7 "Depth 7" linear -100 100 "%"
+  knob SRC8 = 0
+  knob DST8 = 0
+  knob DEPTH8 = 50
+  control DEPTH8 "Depth 8" linear -100 100 "%"
+  knob SRC9 = 0
+  knob DST9 = 0
+  knob DEPTH9 = 50
+  control DEPTH9 "Depth 9" linear -100 100 "%"
+  knob SRC10 = 0
+  knob DST10 = 0
+  knob DEPTH10 = 50
+  control DEPTH10 "Depth 10" linear -100 100 "%"
+  knob SRC11 = 0
+  knob DST11 = 0
+  knob DEPTH11 = 50
+  control DEPTH11 "Depth 11" linear -100 100 "%"
+  knob SRC12 = 0
+  knob DST12 = 0
+  knob DEPTH12 = 50
+  control DEPTH12 "Depth 12" linear -100 100 "%"
+  knob SRC13 = 0
+  knob DST13 = 0
+  knob DEPTH13 = 50
+  control DEPTH13 "Depth 13" linear -100 100 "%"
+  knob SRC14 = 0
+  knob DST14 = 0
+  knob DEPTH14 = 50
+  control DEPTH14 "Depth 14" linear -100 100 "%"
+  knob SRC15 = 0
+  knob DST15 = 0
+  knob DEPTH15 = 50
+  control DEPTH15 "Depth 15" linear -100 100 "%"
+  knob SRC16 = 0
+  knob DST16 = 0
+  knob DEPTH16 = 50
+  control DEPTH16 "Depth 16" linear -100 100 "%"
+  knob SRC17 = 0
+  knob DST17 = 0
+  knob DEPTH17 = 50
+  control DEPTH17 "Depth 17" linear -100 100 "%"
+  knob SRC18 = 0
+  knob DST18 = 0
+  knob DEPTH18 = 50
+  control DEPTH18 "Depth 18" linear -100 100 "%"
+  knob SRC19 = 0
+  knob DST19 = 0
+  knob DEPTH19 = 50
+  control DEPTH19 "Depth 19" linear -100 100 "%"
+  knob SRC20 = 0
+  knob DST20 = 0
+  knob DEPTH20 = 50
+  control DEPTH20 "Depth 20" linear -100 100 "%"
+  knob SRC21 = 0
+  knob DST21 = 0
+  knob DEPTH21 = 50
+  control DEPTH21 "Depth 21" linear -100 100 "%"
+  knob SRC22 = 0
+  knob DST22 = 0
+  knob DEPTH22 = 50
+  control DEPTH22 "Depth 22" linear -100 100 "%"
+  knob SRC23 = 0
+  knob DST23 = 0
+  knob DEPTH23 = 50
+  control DEPTH23 "Depth 23" linear -100 100 "%"
+  knob SRC24 = 0
+  knob DST24 = 0
+  knob DEPTH24 = 50
+  control DEPTH24 "Depth 24" linear -100 100 "%"
+  knob SRC25 = 0
+  knob DST25 = 0
+  knob DEPTH25 = 50
+  control DEPTH25 "Depth 25" linear -100 100 "%"
+  knob SRC26 = 0
+  knob DST26 = 0
+  knob DEPTH26 = 50
+  control DEPTH26 "Depth 26" linear -100 100 "%"
+  knob SRC27 = 0
+  knob DST27 = 0
+  knob DEPTH27 = 50
+  control DEPTH27 "Depth 27" linear -100 100 "%"
+  knob SRC28 = 0
+  knob DST28 = 0
+  knob DEPTH28 = 50
+  control DEPTH28 "Depth 28" linear -100 100 "%"
+  knob SRC29 = 0
+  knob DST29 = 0
+  knob DEPTH29 = 50
+  control DEPTH29 "Depth 29" linear -100 100 "%"
+  knob SRC30 = 0
+  knob DST30 = 0
+  knob DEPTH30 = 50
+  control DEPTH30 "Depth 30" linear -100 100 "%"
+  knob SRC31 = 0
+  knob DST31 = 0
+  knob DEPTH31 = 50
+  control DEPTH31 "Depth 31" linear -100 100 "%"
+  knob SRC32 = 0
+  knob DST32 = 0
+  knob DEPTH32 = 50
+  control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  knob RETURN = 0
+  control RETURN "Return" linear 0 95 "%"
+  knob TUNE = 78
+  control TUNE "Tune" exp 1 1000 "Hz"
+  knob POLARITY = 0
+  control POLARITY "Polarity" choice 0 1 ""
+  mark POLARITY 0 "Normal"
+  mark POLARITY 100 "Inverted"
+  main DRIVE
+  picture curve
+  handle DRIVE across
+  handle BITE up
+  live level
+  group "Path" JOIN CUT BALANCE MID TOP
+  group "Part 1" KIND1 BAND1 AMOUNT1 LEAN1 WEIGHT1 BLEND1 LEVEL1
+  group "Part 2" KIND2 BAND2 AMOUNT2 LEAN2 WEIGHT2 BLEND2 LEVEL2
+  group "Part 3" KIND3 BAND3 AMOUNT3 LEAN3 WEIGHT3 BLEND3 LEVEL3
+  group "Part 4" KIND4 BAND4 AMOUNT4 LEAN4 WEIGHT4 BLEND4 LEVEL4
+  group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
+  group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
+  group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
+  group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
+  group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL RETURN TUNE POLARITY
+  preset "Warm the take" {}
+  preset "Mix polish" {DRIVE: 29, TONE: 53, BITE: 50, TOUCH: 50, KIND2: 68, AMOUNT2: 12, SAFE: 0}
+  preset "Keep the bottom" {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, LEVEL1: 16, KIND2: 79, BAND2: 33, AMOUNT2: 80, BLEND2: 25, SAFE: 0, EVEN: 0}
+  preset "Kit together" {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35, OUTPUT: 55}
+  preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, KIND4: 4, OUTPUT: 53}
+  preset "Answer the pluck" {KIND1: 4, OUTPUT: 47, RETURN: 29, TUNE: 18}
+  preset "Snare wire" {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31, OUTPUT: 46}
+  preset "Room microphones" {JOIN: 25, BALANCE: 28, KIND2: 18, AMOUNT2: 22, KIND3: 89, AMOUNT3: 70, OUTPUT: 48}
+  preset "Three guitars" {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}
+  preset "Open combo" {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 92, KIND3: 4, OUTPUT: 57}
+  preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 36, OUTPUT: 41}
+  preset "Glass bell" {DRIVE: 31, TOUCH: 50, JOIN: 50, CUT: 72, KIND1: 68, BAND1: 33}
+  preset "Soft edge" {DRIVE: 42, BITE: 36, TOUCH: 50, JOIN: 50, CUT: 50, KIND1: 4, BAND1: 33, KIND2: 79, BAND2: 33, AMOUNT2: 84, OUTPUT: 56}
+  preset "Pinched gate" {KIND1: 54, AMOUNT1: 24, OUTPUT: 41.5}
+  preset "Coupled pair" {KIND1: 57, AMOUNT1: 22, OUTPUT: 40.5}
+  preset "Reactive pair" {KIND1: 75, AMOUNT1: 17, LEAN1: 90}
+  preset "Bright air" {DRIVE: 30, KIND1: 68, AMOUNT1: 11, OUTPUT: 52}
+  preset "Bass growl" {KIND1: 71, AMOUNT1: 10, OUTPUT: 45}
+  preset "Fold back" {KIND1: 21, AMOUNT1: 29, LEAN1: 65, KIND2: 79, AMOUNT2: 86, OUTPUT: 47}
+  preset "One side" {KIND1: 25, AMOUNT1: 18, KIND2: 79, AMOUNT2: 90, OUTPUT: 52}
+  preset "Old converter" {KIND1: 50, AMOUNT1: 30, KIND2: 79, AMOUNT2: 82, OUTPUT: 53}
+  preset "Small radio" {KIND1: 82, AMOUNT1: 20, KIND2: 18, AMOUNT2: 34, KIND3: 79, AMOUNT3: 75, OUTPUT: 55}
+  preset "Worn groove" {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 44.5}
+  preset "Side warmth" {DRIVE: 75, TONE: 70, BITE: 70, OUTPUT: 31, CHANNEL: 100}
+  native "FUZZLAB"
+end

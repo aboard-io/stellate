@@ -1216,10 +1216,15 @@ void Engine::deskMasks() {
         const std::vector<Patch>& kit = tr.kitOf(rt.snd);
         for (int p = 0; p < padsMade(t) && p < int(kit.size()); ++p) {
             const PadStrip& ps = kit[size_t(p)].strip;
-            for (const InsertSlot& s : ps.inserts) key(s);
+            bool departing = std::any_of(ps.inserts.leaving.begin(), ps.inserts.leaving.end(),
+                [](const auto& old) { return old.second->proc.get() != nullptr; });
+            for (const InsertSlot& s : ps.inserts) {
+                key(s);
+                if (s.type == INS_OFF && procOf(s)) departing = true;
+            }
             bool moved = false; // a lane or a route on the pad's strip splits it too
             if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
-            if (!ps.pass() || moved || stagePads[t].get() != nullptr || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
+            if (!ps.pass() || departing || moved || stagePads[t].get() != nullptr || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
     for (int g = 0; g < S.nBuses; ++g) for (const InsertSlot& s : S.buses[size_t(g)].inserts) key(s);
