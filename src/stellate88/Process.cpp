@@ -1049,7 +1049,7 @@ void Engine::lendTrack(int t, int i0, int i1) {
         float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
         if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
         float sends[numBuses] = {};
-        for (int k = 0; k < 3 && k < numBuses && !off; ++k) if (lets(trackThru[t], k + 1)) sends[k] = clampf(v[2 + k], 0, 100) / 100;
+        for (int k = 0; k < cur->song.nBuses && !off; ++k) if (lets(trackThru[t], k + 1)) sends[k] = clampf(k < 3 ? v[2 + k] : ps.sends[k], 0, 100) / 100;
         const bool alone = (tr.lentPads >> p) & 1; // (it has a cord of its own, and is not in the rest)
         if (alone) std::fill_n(own, 2 * maxBlock, 0.f);
         padStrip(t, p).process(pL, pR, v[0], v[1], false, sends, alone ? own : L, alone ? own + maxBlock : R, sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
@@ -1102,6 +1102,7 @@ void Engine::soloPlan() {
         const uint32_t sends = S.sendsOf(tr);
         trackThru[t] = own || soloPath[o];
         trackLeads[t] = soloLeads[o] || any(sends, soloLeads);
+        if (tr.mode == MODE_DRUMS && !trackLeads[t]) for (const Patch& p : tr.kitOf(trk[size_t(t)].snd)) for (int k = 0; k < S.nBuses; ++k) trackLeads[t] = trackLeads[t] || (p.strip.sends[k] > 0 && soloLeads[k + 1]);
         if (!trackThru[t]) continue;
         open(sends, o);
         if (own) for (int g = 0; g < S.nBuses; ++g) if ((opRoute[t] >> g) & 1) busThru[g] = true;
@@ -1237,6 +1238,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) ownKey[size_t(i)] = (L[i] + R[i]) * 0.5f;
         return ownKey.data();
     };
+    // a VOCODER's modulator, a USER program's second input: its tap (T: the track it is on, which it does not hear so)
+    const auto sideOf = [&](const InsertSlot& s, Part<PdcLine>* kl, int kd, int t = -1) -> const float* {
+        int kt, kp;
+        return (s.type == INS_VOCODER || s.type == INS_USER) && keyTap(s, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr;
+    };
     // ---- the DSP-88's budget (22.8): each insert in track order while it fits
     st.insertNowCount = 0;
     st.dspLoad = dspLoad(S, &st.dspBypassed);
@@ -1302,7 +1308,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
                 if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
                 float psends[numBuses] = {};
-                for (int k = 0; k < 3 && k < numBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(ps5[2 + k], 0, 100) / 100;
+                for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
                 padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
@@ -1371,7 +1377,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     continue;
                 }
                 if (ip == nullptr) continue;
-                { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
+                tctx.side = sideOf(own, kl, kd, t);
                 const auto peak = [&]() {
                     float level = 0;
                     for (int i = 0; i < n; ++i)
@@ -1703,7 +1709,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         for (int k = 0; k < G.inserts.size(); ++k) {
             InsertSlot turned;
-            if (k == 0 && moves) { turned = G.inserts[0]; for (int q = 0; q < 4; ++q) turned.p[q] = clampf(moved[q], 0, 100); }
+            if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
+                turned = G.inserts[0];
+                const int planned = insertLatency(turned, S, sr);
+                for (int q = 0; q < 4; ++q) { const float own = turned.p[q]; turned.p[q] = clampf(moved[q], 0, 100); if (insertLatency(turned, S, sr) != planned) turned.p[q] = own; }
+            }
             const InsertSlot& slot = k == 0 && moves ? turned : G.inserts[size_t(k)];
             InsertProc* const p = procOf(slot);
             const TapPlace gInsPl { TAP_PLACE_BUS, int8_t(g), int16_t(k) };
@@ -1718,7 +1728,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                                       (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits),
                                       gInsWatch && tapBank.placeNeedsPitch(gInsPl));
                 const float* keyPtr = keyOf(slot, gL, gR, &slot.at->key, kd);
-                p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
+                FxCtx gctx = songCtx;
+                gctx.side = sideOf(slot, &slot.at->key, kd);
+                p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &gctx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
                 if (gInsWatch && slot.type == INS_SURGICAL && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
@@ -1862,7 +1874,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (sink) sink->reset(clk.pos16, clk.inc16, tapBank.placeNeedsKey(place), tapBank.placeNeedsHits(place), tapBank.placeNeedsPitch(place));
         if (runs(slot) && !(busHush && slot.type == INS_USER)) {
             key = keyOf(slot, mainL, mainR, &slot.at->key, late);
-            p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, mainL, mainR, n, clk, hash32(S.seed, 90u, 0x1A5u + uint32_t(k)), &songCtx, key, sink);
+            FxCtx mctx = songCtx;
+            mctx.side = sideOf(slot, &slot.at->key, late);
+            p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, mainL, mainR, n, clk, hash32(S.seed, 90u, 0x1A5u + uint32_t(k)), &mctx, key, sink);
             late += pdc.comp ? insertLatency(slot, S, sr) : 0;
         } else if (p != nullptr && slot.type == INS_PITCHFIX) p->process(slot, mainL, mainR, n, clk, 0);
         else if (p != nullptr && p->fading()) { // (switched off as it played: it leaves without a click)

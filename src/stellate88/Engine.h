@@ -1135,6 +1135,7 @@ private:
     void lendLines();                  // (Parts.cpp)
     void takeParts();                  // (the audio thread) the newest song is the one playing: its parts in, the last one's out
     template <class T> bool take(Part<T>& p, bool hold = false);
+    template <class T, class F> bool take(Part<T>& p, bool hold, F follow);
     bool takeLines();
     void readyParts();
     std::atomic<uint64_t> newest { 0 }; // the song handed over last (Snapshot::serial)

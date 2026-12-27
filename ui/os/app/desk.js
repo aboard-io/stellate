@@ -168,6 +168,20 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
 /** @typedef {{cur:number, other:DeskMix}} MixComparison */
 /** @type {WeakMap<Op, MixComparison>} */
 const switches = new WeakMap();
+/** buses put in another order, or one taken away: where each went @type {WeakMap<Op, (g: number) => number>} */
+const busMoves = new WeakMap();
+/** The mix that is not heard, with its buses in the order that the song's have now, so that what is not in a mix (an operator's way
+ * out, a line over the song) means the same bus in both. One that was removed is after the rest, and still in it
+ * @param {DeskMix} mix @param {(g: number) => number} map @returns {DeskMix} */
+const mixFollows = (mix, map) => {
+  const size = mix.buses.length, key = (/** @type {number} */ i) => (map(i) < 0 ? 100 + i : map(i));
+  const order = mix.buses.map((_, i) => i).sort((a, b) => key(a) - key(b)), to = (/** @type {number} */ g) => (g < size ? order.indexOf(g) : -1);
+  if (order.every((g, i) => g === i)) return mix;
+  // (as a song's do, with the strips where a kit's are)
+  const song = /** @type {any} */ ({ buses: mix.buses, tracks: mix.tracks.map(q => ({ ...q, kit: q.strips.map(strip => ({ strip })) })) });
+  const went = O.applyAll(song, window.S88SendsToBuses.follow(song, order.map(g => mix.buses[g]), to));
+  return { ...mix, buses: went.buses, tracks: went.tracks.map((/** @type {any} */ { kit, ...q }) => ({ ...q, strips: kit.map((/** @type {any} */ p) => p.strip) })) };
+};
 /** What the mix is now is A, and what is done from here on is B, unless two are being compared already. The mixer says so as it
  * opens, so that nobody has to think of it before they change something */
 A.mixBegins = () => { U.mix.ab ||= { cur: 1, other: mixOf(M.song) }; };
@@ -185,6 +199,7 @@ function visitMixInserts(m, visit) {
 /** @param {Op} op */
 const changesSlots = op => op.path.length === 1 && (op.path[0] === 'tracks' || op.path[0] === 'micro') && op.op !== 'set';
 Doc.listeners.push((why, applied, recorded) => {
+  if (why !== 'undo' && why !== 'redo') applied.forEach((op, k) => { const map = busMoves.get(op); if (map && recorded[k]) busMoves.set(recorded[k], map); });
   const ab = U.mix.ab;
   if (!ab) return;
   if (why === 'load' || applied.some(op => !op.path.length)) { U.mix.ab = null; return; }
@@ -193,7 +208,7 @@ Doc.listeners.push((why, applied, recorded) => {
     for (const op of undo ? recorded.slice().reverse() : recorded) {
       const step = replayMix.get(op);
       if (step?.owner === ab) Object.assign(ab, undo ? step.before : step.after);
-      else if (changesSlots(op)) {
+      else if (changesSlots(op) || busMoves.has(op)) {
         // The comparison began after this edit. No matching strip history exists.
         U.mix.ab = null;
         return;
@@ -210,6 +225,8 @@ Doc.listeners.push((why, applied, recorded) => {
   }
   applied.forEach((op, k) => {
     let next = switches.get(op);
+    const map = busMoves.get(op);
+    if (map) next = { cur: ab.cur, other: mixFollows(clone(ab.other), map) };
     if (changesSlots(op) && op.op !== 'set') {
       const other = clone(ab.other);
       if (op.path[0] === 'tracks') {
@@ -267,8 +284,10 @@ const busChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} *
 // (a number past the new one makes each bus up to it)
 /** @type {(c: any, a: any) => Op[]} */
 const newBus = (c, a) => { const gs = buses(c.s).slice(), to = Math.min(a.value, M.MAX_BUSES); if (!(to > gs.length)) return []; while (gs.length < to) gs.push(M.newBus(gs.length)); return [O.set(['buses'], gs)]; };
+/** the buses that a line over the song may send bus G to, whatever its sends are now @param {Song} s @param {number} g @returns {number[]} */
+const lineSends = (s, g) => (s.automation || []).flatMap((/** @type {any} */ l) => { const at = l?.target, m = at?.module === 'bus' && (at.k | 0) === g && /^bus_send([A-P])$/.exec(at.param || ''); return m ? [m[1].charCodeAt(0) - 65] : []; });
 /** whether what bus `from` plays or sends comes to bus `to` by any way: `to` may not then go to `from` @param {Song} s @param {number} from @param {number} to @returns {boolean} */
-A.busReaches = (s, from, to) => { const seen = new Set(), go = /** @returns {boolean} */ (/** @type {number} */ g) => { if (g === to) return true; if (seen.has(g) || !busAt(s, g)) return false; seen.add(g); const x = busAt(s, g); return go((x.out || 0) - 1) || (x.sends || []).some((/** @type {number} */ v, /** @type {number} */ k) => v > 0 && go(k)); }; return go(from); };
+A.busReaches = (s, from, to) => { const seen = new Set(), go = /** @returns {boolean} */ (/** @type {number} */ g) => { if (g === to) return true; if (seen.has(g) || !busAt(s, g)) return false; seen.add(g); const x = busAt(s, g); return go((x.out || 0) - 1) || (x.sends || []).some((/** @type {number} */ v, /** @type {number} */ k) => v > 0 && go(k)) || lineSends(s, g).some(go); }; return go(from); };
 /** what an effect sends to when it is a bus's or a track's: a bus by its name @param {Song} s @param {number} k */
 A.busName = (s, k) => (busAt(s, k) || {}).name || 'Bus ' + (k + 1);
 /** the first bus with an effect of a kind on it ('space', 'echo'), or -1 @param {Song | null | undefined} s @param {string} kind */
@@ -290,7 +309,20 @@ A.sentTo = (s, t, o, level) => {
 /** ops for buses in a new order, or fewer: what plays into one, sends to it, moves its settings or a send to it goes with it. map: where
  * each bus is now (-1: gone) @param {Song} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 A.busesWent = (s, next, map) => { const at = (/** @type {number} */ g) => g < buses(s).length ? map(g) : -1;
-  return window.S88SendsToBuses.follow(s, next, map).concat(E.followKnobs(['midiKnobs'], /** @type {any} */ (s).midiKnobs, 'buses', at), s.tracks.flatMap((tr, t) => E.followKnobs(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, 'sends', at))); };
+  const ops = window.S88SendsToBuses.follow(s, next, map).concat(knobsWent(['midiKnobs'], /** @type {any} */ (s).midiKnobs, at), s.tracks.flatMap((tr, t) => knobsWent(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, at)));
+  busMoves.set(ops[0], at);
+  return ops; };
+/** the settings that follow a MIDI controller name a bus by its place, in the bus's own settings and in every send to it (a pad's too)
+ * @param {Path} path @param {Record<string, string> | undefined} knobs @param {(g: number) => number} at @returns {Op[]} */
+const knobsWent = (path, knobs, at) => {
+  /** @type {Record<string, string>} */ const next = {}; let ch = false;
+  for (const [cc, place] of Object.entries(knobs || {})) {
+    let gone = false;
+    const to = String(place).replace(/^(buses)\.(\d+)|\b(sends|sendPre)\.(\d+)/g, (_, b, g, send, k) => { const n = at(+(b ? g : k)); if (n < 0) gone = true; return (b || send) + '.' + n; });
+    if (to !== place) ch = true; if (!gone) next[cc] = to;
+  }
+  return ch ? [O.set(path, next)] : [];
+};
 // ---- buses made whole
 /** @param {string} name @param {number} level @param {string} type @param {number[]} p @param {number} mix @returns {Bus} */
 const busOf = (name, level, type, p, mix) => M.newBus(0, { name, level, inserts: [M.insert({ type, p, mix })] });

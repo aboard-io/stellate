@@ -123,6 +123,10 @@ std::vector<LatePair> latePairs(const Song& S, double sr) {
         for (int k = 0; k < S.nBuses; ++k) any = any || (B.sends[k] > 0 && S.feeds(b, k) && late[k + 1]);
         late[b + 1] = any;
     }
+    // A send that a line over the song opens is not known here, so where few buses are late each track has its way to them ready
+    uint32_t lates = 0; int many = 0;
+    for (int k = 0; k < S.nBuses; ++k) if (late[k + 1]) { lates |= 1u << k; ++many; }
+    if (many > 3) lates = 0;
     std::vector<LatePair> all;
     const auto pairs = [&](int out, uint32_t sends) { // (out: played into; sends: a bit each)
         const auto to = [&](int from, int place, bool sent) {
@@ -136,7 +140,7 @@ std::vector<LatePair> latePairs(const Song& S, double sr) {
     };
     for (int t = 0; t < S.nTracks; ++t) {
         const Track& tr = S.tracks[size_t(t)];
-        if (const uint32_t sends = S.sendsOf(tr)) pairs(S.outOf(tr), sends);
+        if (const uint32_t sends = S.sendsOf(tr) | lates) pairs(S.outOf(tr), sends);
     }
     for (int b = 0; b < S.nBuses; ++b) {
         if (const uint32_t sends = S.sendsOf(b)) pairs(S.outOfBus(b), sends);
@@ -145,6 +149,8 @@ std::vector<LatePair> latePairs(const Song& S, double sr) {
 }
 } // namespace
 
+// (what kind of BusLates: how many, each of 2^size samples, and which)
+int latesKind(int many, int size, uint32_t which) { return int((which & 0x7FFu) << 20) | (size << 15) | std::min(many, 0x7FFF); }
 constexpr int METER_BLOCK = ONE_THREAD ? 128 : 16; // (a page's blocks are 128; a host's are as it likes)
 
 template <class F> void Engine::eachPart(Song& S, F f) {
@@ -217,9 +223,11 @@ template <class F> void Engine::eachPart(Song& S, F f) {
     }
     {
         const std::vector<LatePair> pairs = room > 0 ? latePairs(S, sr) : std::vector<LatePair>();
-        uint32_t kind = uint32_t(room);
-        for (const LatePair& p : pairs) kind = hash32(kind, uint32_t(p.from * 64 + p.to), p.sent ? 0xB05u : 0xB06u);
-        f(busLates, pairs.empty() ? 0 : int((kind & 0x3FFFFFFFu) | 1u), [&] { auto l = made<BusLates>(); for (const LatePair& p : pairs) l->all.push_back(std::make_unique<BusLate>(p.from, p.to, p.sent, room, maxBlock)); return l; });
+        uint32_t which = 0;
+        for (const LatePair& p : pairs) which = hash32(which, uint32_t(p.from * 64 + p.to), p.sent ? 0xB05u : 0xB06u);
+        int size = 0;
+        while ((1 << size) < room) ++size;
+        f(busLates, pairs.empty() ? 0 : latesKind(int(pairs.size()), size, which), [&] { auto l = made<BusLates>(); for (const LatePair& p : pairs) l->all.push_back(std::make_unique<BusLate>(p.from, p.to, p.sent, room, maxBlock)); return l; });
     }
     eachInsert(S, [&](InsertRow& r, int whose) { if (whose > ON_LOOP) for (InsertSlot& s : r) line(s.at->key, keyed(s), 1); });
     f(meterLag, room, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(room, METER_BLOCK)); });
@@ -239,7 +247,10 @@ namespace {
 Need partNeed(const Part<PdcLine>&, int kind) { return { size_t(kind) * 2 * sizeof(float) + 256, size_t(kind) * sizeof(float) }; }
 Need partNeed(const Part<BusRun>&, int) { return { 5 * heap::KB, 3 * heap::KB }; }
 Need partNeed(const Part<OpOuts>&, int) { return { 24 * heap::KB, 17 * heap::KB }; }
-Need partNeed(const Part<BusLates>&, int) { return { 256 * heap::KB, 64 * heap::KB }; }
+Need partNeed(const Part<BusLates>&, int kind) {
+    const size_t many = size_t(kind & 0x7FFF), one = (size_t(1) << ((kind >> 15) & 31)) * sizeof(float);
+    return { many * (2 * one + 2 * heap::KB), one }; // (and a block of each)
+}
 template <int K> Need partNeed(const Part<MeterLag<K>>&, int kind) { const size_t n = MeterLag<K>::bytes(MeterLag<K>::rows(kind, METER_BLOCK)); return { n, n }; }
 Need partNeed(const Part<RemixRing>&, int kind) { return { size_t(kind) * 5 * sizeof(float) / 2, size_t(kind) * sizeof(float) }; } // (and its echo)
 Need partNeed(const Part<Layers>&, int kind) { return { size_t(kind) * 56 * heap::KB, size_t(kind) * 53 * heap::KB }; }
@@ -323,10 +334,11 @@ void Engine::makeParts(Song& S) {
     });
 }
 
-template <class T> bool Engine::take(Part<T>& p, bool hold) {
+template <class T> bool Engine::take(Part<T>& p, bool hold) { return take(p, hold, [](T&, const T&) {}); }
+template <class T, class F> bool Engine::take(Part<T>& p, bool hold, F follow) {
     if (!p.due()) return true;
     if (hold || spent.room() == 0) return false;
-    if (T* old = p.take()) spent.push({ old, [](void* q) { delete static_cast<T*>(q); } });
+    if (T* old = p.take(follow)) spent.push({ old, [](void* q) { delete static_cast<T*>(q); } });
     return true;
 }
 
@@ -353,8 +365,7 @@ void Engine::takeParts() {
             for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) insert(s.at->proc, false); });
         all &= take(padMore[t]);
         TrackRt& rt = trk[size_t(t)];
-        if (const auto *to = rt.more.coming(), *from = rt.more.get(); to != nullptr && from != nullptr) rt.more.coming()->follow(*from);
-        all &= take(rt.more);
+        all &= take(rt.more, false, [](auto& to, const auto& from) { to.follow(from); });
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
         all &= take(places[t]);
@@ -380,17 +391,14 @@ bool Engine::takeLines() {
     if (playing && pdcLoop.leaving()) {
         bool late = false;
         for (int t = 0; t < S.nTracks; ++t) if (pdcTrack[t]) late |= pdcTrack[t]->gliding();
-        if (busLates) for (const auto& l : busLates->all) late |= l->line.gliding();
+        if (busLates) for (const auto& l : busLates->all) late |= l->to <= S.nBuses && l->line.gliding(); // (one to a bus that is gone runs no more)
         if (late) return false;
     }
     bool all = true;
-    const auto line = [&](Part<PdcLine>& p) {
-        if (PdcLine *to = p.coming(), *from = p.get(); to != nullptr && from != nullptr) to->follow(*from);
-        all &= take(p);
-    };
+    const auto goOn = [](auto& to, const auto& from) { to.follow(from); };
+    const auto line = [&](Part<PdcLine>& p) { all &= take(p, false, goOn); };
     for (auto& p : pdcTrack) line(p);
-    if (BusLates *to = busLates.coming(), *from = busLates.get(); to != nullptr && from != nullptr) to->follow(*from);
-    all &= take(busLates);
+    all &= take(busLates, false, goOn);
     eachInsert(S, [&](InsertRow& r, int) { for (InsertSlot& s : r) line(s.at->key); });
     for (auto& r : pdcPad) for (auto& p : r) line(p);
     for (auto& r : pdcAux) for (auto& p : r) line(p);

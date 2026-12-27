@@ -59,6 +59,34 @@ test('saved and opened: the same buses and the same sound; sixteen of them, and 
   while (M.song.buses.length < 16) assert(C.exec('bus.add', {})); assert.equal(C.exec('bus.add', {}), false); assert.deepEqual([...S.validate(M.song)], []);
 });
 const F = new URL('fixtures/v5/', import.meta.url);
+test('a kit: each pad sends to any of the buses, and the bus alone is heard with the pads that lead to it', async () => {
+  const kit = k => song(s => { s.buses = [0, 1, 2, 3, 4].map(i => bus({ level: 100, inserts: i === 4 ? [fx('HALL')] : [] })); const t = s.tracks[0]; t.mode = 3; t.kit = Array.from({ length: 8 }, () => ({ ...M.patch(tone), strip: { ...M.PAD_STRIP_DEFAULTS(), sends: k == null ? [] : [0, 0, 0, 0, 0].map((_, i) => (i === k ? 100 : 0)) } })); s.buses[4].solo = k == null || k === 4 ? 1 : 0; });
+  const strike = async s => { const e = await engine(s); e.call('noteOn', 0, 36, 110); const a = e.stereo(1.5); return rms(a.l); };
+  assert((await strike(await kit(null))) < 1e-6, 'the hall alone, and nothing goes to it'); assert((await strike(await kit(4))) > 1e-4, 'the fifth bus is reached, and its pads are open when it alone is heard');
+});
+test('compare: a bus that is moved or removed is the same bus in both mixes', async () => {
+  const s = await song(q => { q.buses = [bus({ name: 'Hall' }), bus({ name: 'Echo' }), bus({ name: 'Drums' })]; q.tracks[0].sends = [50, 20, 0]; q.tracks[1].out = 3; q.tracks[0].patch.ops[0].out = 1; q.midiKnobs = { 7: 'buses.0.sends.1', 8: 'tracks.0.sends.0', 9: 'buses.2.level' }; });
+  Doc.load(s); window.S88App.U.mix.ab = null; C.exec('mix.ab', { v: 1 }); const names = () => M.song.buses.map(b => b.name), sent = () => Object.fromEntries(names().map((n, k) => [n, M.song.tracks[0].sends[k] || 0])), op = () => names()[M.song.tracks[0].patch.ops[0].out - 1];
+  C.exec('bus.level', { g: 0, value: 33 }); C.exec('bus.move', { from: 0, to: 1 });
+  assert.deepEqual(M.song.midiKnobs, { 7: 'buses.1.sends.0', 8: 'tracks.0.sends.1', 9: 'buses.2.level' });
+  C.exec('mix.ab', { v: 0 }); assert.deepEqual(names(), ['Echo', 'Hall', 'Drums']); assert.equal(op(), 'Hall'); assert.deepEqual(sent(), { Echo: 20, Hall: 50, Drums: 0 }); assert.equal(M.song.buses[1].level, 80); assert.equal(names()[M.song.tracks[1].out - 1], 'Drums');
+  C.exec('mix.ab', { v: 1 }); assert.equal(M.song.buses[1].level, 33);
+  C.exec('bus.remove', { g: 0 }); C.exec('mix.ab', { v: 0 }); assert.deepEqual(names(), ['Hall', 'Drums', 'Echo'], 'what was removed is in the other mix, after the rest'); assert.equal(op(), 'Hall'); assert.equal(sent().Echo, 20); assert.equal(names()[M.song.tracks[1].out - 1], 'Drums');
+  C.exec('edit.undo'); C.exec('edit.undo'); assert.deepEqual(names(), ['Echo', 'Hall', 'Drums']); C.exec('mix.ab', { v: 0 }); assert.equal(op(), 'Hall'); assert.equal(sent().Hall, 50);
+});
+test('a line that can open a send counts as one when a bus is given somewhere to go', async () => {
+  Doc.load(await song(q => { q.buses = [bus(), bus()]; q.automation = [{ id: 'a1', name: 'X', on: 1, mode: 'override', target: { module: 'bus', k: 0, param: 'bus_sendB', label: 'X', lo: 0, hi: 100 }, points: [] }]; }));
+  assert.equal(C.can('bus.out', { g: 1, value: 1 }), false); assert.equal(C.can('bus.out', { g: 0, value: 2 }), true);
+});
+test('a bus whose effect is late: what is sent to it and what is not are heard together', async () => {
+  const s = (send, on = 1) => song(q => { q.buses = [bus({ level: 100, inserts: [fx('LIMITER', { p: [0, 50, 50, 100], on })] })]; q.tracks[0].level = 40; q.tracks[0].sends = [send]; });
+  const e = await engine(await s(100)); e.play(0.2); const late = e.status().mix.pdc; assert(late.total > 0, JSON.stringify(late));
+  const heard = async (send, on) => (await hear(await s(send, on), { after: 0.1 })).note, together = await heard(100, 1), apart = await heard(100, 0); same(together, apart, 'as loud as with no effect on the bus');
+});
+test('a vocoder on a bus hears its key', async () => {
+  const s = key => song(q => { q.buses = [bus({ level: 100, inserts: [fx('VOCODER', { key })] })]; q.tracks[0].out = 1; q.tracks[1].out = 0; q.tracks[1].level = 0; });
+  const with1 = await hear(await s(1), { on: [0, 1] }), quiet = await hear(await s(1), { on: [0] }); assert(with1.note > quiet.note * 4 + 1e-5, `${with1.note} and ${quiet.note}`);
+});
 test('a note that is recorded is told to the page, and is in the song it asks for', async () => {
   const s = await song(q => { q.tracks[0].patterns[0].notes = []; }), e = await engine(s), was = e.status().songVersion;
   assert.equal(typeof was, 'number'); // (ui/bridge.js asks for the song when this changes)
