@@ -9,7 +9,7 @@ const much = (b, f, from, secs = 1.2) => { let re = 0, im = 0; const n = Math.ro
 /** the piano beside something that sounds: only the piano is heard, and no string leads to it. held: keys put down without a hammer */
 const beside = async (set = {}, { kind = 'trombone', what = { BREATH: 85, SWING: 0 }, at = [0, 61, 150], held = [], note = 46, secs = 3.2, more = {} } = {}) => {
   const on = kind === 'in' ? 2 : 1, s = table([['piano', 0, 0, { LID: 66.7, LOUD: 100, ...set }], [kind, at[0], at[1], what, at[2] || 0], ['out', 0, -190]], [[0, 0, 2, 0, 100], [1, 0, 2, 0, 0]], { from: 'KEYS', chosen: on, ...more });
-  if (held.length) s.things[0].roll = { name: 'x', length: 64, notes: held.flatMap(n => [0, n, 60, 4]) };
+  if (held.length) s.things[0].roll = { name: 'x', length: 64, notes: held.flatMap(n => [0, n, 60, 0]) };
   return (await start(T.state(s), { notes: [[4, note, 8, 118]] })).render(secs); // (from 0.5 s to 1.5 s)
 };
 

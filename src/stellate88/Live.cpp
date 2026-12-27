@@ -258,9 +258,16 @@ void Engine::arpTicksOf(int t, int lay, double c0, double c1) {
 }
 
 void Engine::clearLive() {
+    // Clear the physical owners before discarding the routes and queued ends.
+    for (int j = 0; j < numLive; ++j) {
+        const LiveEv& e = liveQ[j];
+        if (e.type == ev::OFF && e.layer < 0 && e.t >= 0 && e.t < numTracks) trk[size_t(playsOn[e.t])].struck.close(e.note, e.own, false, 0, 64, e.t);
+    }
     numLive = 0;
     for (auto& src : keyRoutes) for (auto& r : src) r.n = 0; // (every key let go)
     for (auto& rt : trk) {
+        rt.struck.removeIf([](auto a) { return byHand(a.by); });
+        for (auto& waiting : rt.sustained) waiting = 0;
         bool held = rt.nheld > 0;
         for (auto& R : rt.lays()) held = held || R.live.nheld > 0;
         if (held) rt.barDirty = true;
@@ -410,6 +417,12 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
         TrackRt& in = trk[size_t(playsOn[t])]; // (the pedals are the instrument's: PLAYS INTO)
         rt.polyPressure[note] = in.polyPressure[note] = 0;
         if (src > 0 && (in.sustain || in.sostCaught[note])) { // the key is up: its length is recorded now, the sound waits for the pedal (THE PEDALS: or the sostenuto)
+            // Voices can wait. The Table sees the physical key come up now, including every
+            // note this key made through the live chain.
+            for (int j = 0; j < rt.nouts[note]; ++j) {
+                const auto& out = rt.outs[note][j];
+                if (out.own == keyStroke(src, note)) in.struck.close(out.n, out.own, false, std::max(0, blockPos), rvel, t);
+            }
             rt.sustained[note] |= 1u << src;
             rt.keyRel[note] = uint8_t(rvel & 127);
             recordOff(t, note, rvel, src);
@@ -509,11 +522,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 66:
                 if (!rt.sostenuto && e.d2 >= 64) { // down: it catches the dampers that are up now
                     rt.sostenuto = true;
-                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || waiting_(n);
-                    for (int j = 0; j < numVoices; ++j) {
-                        const Voice& v = voices[size_t(t * numVoices + j)];
-                        if (v.on && v.held && v.note >= 0 && v.note < 128) rt.sostCaught[v.note] = true;
-                    }
+                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = (rt.struck.down[n >> 5] >> (n & 31)) & 1;
                 } else if (rt.sostenuto && e.d2 < 48) { // up: what it held and no key or sustain pedal holds comes up
                     rt.sostenuto = false;
                     for (int n = 0; n < 128; ++n) {
@@ -528,7 +537,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 120: case 123: { // all sound off (now), all notes off (released)
                 if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
                 else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
-                trk[size_t(playsOn[t])].struck.none();
+                trk[size_t(playsOn[t])].struck.removeIf([&](auto a) { return a.track == t; });
                 for (auto& s : rt.sustained) s = 0;
                 for (bool& c : rt.sostCaught) c = false; // (THE PEDALS)
                 for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; rt.arpBy[n] = 0; }
@@ -539,7 +548,10 @@ void Engine::handleMidi(const MidiEvent& e) {
                 numLive = w;
                 break;
             }
-            case 121: rt.slide = 0; rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+            case 121:
+                rt.slide = 0; rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false;
+                for (int n = 0; n < 128; ++n) if (waiting_(n)) comeUp(n);
+                rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;
             }
         }

@@ -105,7 +105,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 if (l.size() >= size_t(MOST_HOLES)) break;
                 Hole h;
                 h.at = std::clamp(float(q[0].num(0)), 0.f, 65536.f); h.key = uint8_t(std::clamp(q[1].integer(60), 0, 127));
-                h.len = std::clamp(float(q[2].num(1)), 0.05f, 256.f); h.how = std::clamp(float(q[3].num(90)), 1.f, 127.f) / 127;
+                h.len = std::clamp(float(q[2].num(1)), 0.05f, 256.f); h.how = std::clamp(float(q[3].num(90)), 0.f, 127.f) / 127;
                 if (!l.empty() && h.at < l.back().at) continue;
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
@@ -358,7 +358,7 @@ struct Unit::State {
 
     // ---- time
     // Only a new table or a jump starts with an empty room.
-    void restart(const Spec& s, long r) {
+    void restart(const Spec& s, long r, bool seek = false) {
         nextPing = 0;
         band.rest();
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset();
@@ -368,7 +368,9 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
-            if (w.thing[i]) w.thing[i]->reset();
+            if (!w.thing[i]) continue;
+            if (seek) w.thing[i]->jump(w.band ? w.player[i].keys : i == s.chosen ? w.keys : nullptr);
+            else w.thing[i]->reset();
         }
         beginRound(s, r, -1, false);
     }
@@ -419,7 +421,7 @@ struct Unit::State {
             if (p.serial == s.serial && p.round == r && p.step > 0 && p.step <= target && std::fabs(p.inc16 - inc) < 1e-12 && (!best || p.step > best->step)) best = &p;
         const double start = double(r) * all;
         w.pos16 = start;
-        restart(s, r);
+        restart(s, r, true);
         if (best) {
             w.now = best->step;
             std::copy_n(best->put, MOST_THINGS, w.put); // (kept by the same song's text, so what they point to is there)
@@ -755,7 +757,7 @@ struct Unit::State {
         bool moved = false;
         for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         if (moved) idle = 0;
-        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
+        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; if (w.band) band.settle(w); else keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
         else if (!clk.running && ran) idle = 0;
         w.running = clk.running;
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
@@ -856,6 +858,12 @@ struct Unit::State {
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.turn(s.chosen); t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
+        if (s.chosen >= 0 && w.thing[s.chosen]) for (int k = 0; k < c.struck->ups; ++k) {
+            const auto& q = c.struck->up[k];
+            const int at = q.at - c.struckFrom - i;
+            if (at == 0) w.thing[s.chosen]->keyUp(q.note, q.speed);
+            if (at > 0) next = std::min(next, at);
+        }
         for (int k = 0; k < c.struck->n; ++k) {
             const auto& q = c.struck->now[k];
             const int at = q.at - c.struckFrom - i;

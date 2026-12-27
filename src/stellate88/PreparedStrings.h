@@ -26,6 +26,7 @@
 #include "Piano.h"
 #include "PreparedRuin.h"
 #include <cstdint>
+#include <cmath>
 #include <vector>
 
 namespace s88 {
@@ -46,15 +47,16 @@ struct Laid {
 class Strings {
 public:
     void provision(double sr);                 // off the audio thread: all it will need
-    void reset();                              // no sound left
+    void reset(const uint32_t* keep = nullptr);                              // no sound left
     // what lies on it. What stays where it was goes on moving
     void lay(const Laid* list, int n);
 
-    static constexpr float SILENT = 0.04f;     // under this (a velocity of 5) the hammer falls back short of the string: the key only goes down
+    void keyUp(int key, int speed);            // speed of the returning key, 0..127
+    void resume(int key, float speed, double age); // a roll hole already sounding on arrival
     void strike(int key, float speed, float stays = 0); // 0..1, how hard a key is played. stays: something hit it, and it is down for so many seconds
     void press(int key, float seconds);        // a key put down without a sound, and held so long
     void dampers(int key, float from, float to); // which part of its string a damper covers, as shares of its length
-    void slack(float how) { if (how >= 0) loose = how < 1 ? how : 1; }     // it hangs out of square: so much of every damper's weight is off its string
+    void slack(float how) { if (how >= 0 && std::isfinite(how)) loose = how < 1 ? how : 1; }     // it hangs out of square: so much of every damper's weight is off its string
     // which keys are held (a bit each, by note), how far the pedal is down, and whether the middle one is: it keeps up the dampers that were up as it went down
     void keys(const uint32_t* down, float pedal, bool keeps = false);
     // a hammer that is not the piano's: a ball of so many grams falling at so many metres a second
@@ -106,6 +108,8 @@ private:
         float phB = 0, phA1 = 0, phA2 = 0, px1 = 0, px2 = 0, py1 = 0, py2 = 0, phantom = 0; // the tension's own partials
         float bloom = 0, bloomFall = 0, bloomNow = 0;
         float f = 0, panL = 0, panR = 0, see = 0;
+        int release = 64, fade = 0;
+        float answer = 1;                     // bridge drive as a quiet string wakes
         float damp = 1, fall = 0;              // how firmly the felt sits, and how much firmer in 16 samples while it settles
         int lies = LAIN;                       // for how many twelfths of BEDS_S it has lain there
         float depth = 0, lift = 0, under = 1, weight = 1; // how far down its key is, how high its damper stands, and how much of the felt the pedal leaves on it
@@ -167,6 +171,7 @@ private:
     float *hamPhi = nullptr, *plPhi = nullptr;
     Hammer ham[HAMMERS];
     Hammer& freeHammer();                         // one that is free, or the one that presses least
+    int nextPull = 0;                        // one group of STRINGS per gesture, sharing one shape
     int next = 0, pulls = 0;                   // whose turn it is, where all are as busy; and how many of the plucks may be going: none is beyond
     Pluck pl[PLUCKS];
     Finger fin[FINGERS];

@@ -248,7 +248,7 @@ const HOLES = 4000, TEARS = 24, clean = new WeakSet(), r2 = (/** @type {number} 
 /** @param {any} r */
 const paper = r => {
   if (!r || !Array.isArray(r.notes) || r.notes.length < 4) return null; if (clean.has(r)) return r;
-  const all = /** @type {number[][]} */ ([]); for (let i = 0; i + 3 < r.notes.length; i += 4) { const [at_, n, l, v] = r.notes.slice(i, i + 4).map(Number); if (at_ >= 0 && at_ < 65536 && n >= 0 && n < 128 && l > 0) all.push([r2(at_), Math.round(n), r2(clamp(l, 0.05, 256)), Math.round(clamp(num(v, 90), 1, 127))]); }
+  const all = /** @type {number[][]} */ ([]); for (let i = 0; i + 3 < r.notes.length; i += 4) { const [at_, n, l, v] = r.notes.slice(i, i + 4).map(Number); if (at_ >= 0 && at_ < 65536 && n >= 0 && n < 128 && l > 0) all.push([r2(at_), Math.round(n), r2(clamp(l, 0.05, 256)), Math.round(clamp(num(v, 90), 0, 127))]); }
   if (!all.length) return null; all.sort((a, b) => a[0] - b[0] || a[1] - b[1]); all.length = Math.min(all.length, HOLES);
   const length = r2(clamp(num(r.length, 0) || Math.ceil(Math.max(...all.map(q => q[0] + q[2])) / 16) * 16, 1, 65536));
   const out = { name: String(r.name || '').slice(0, 60), length, from: r2(clamp(num(r.from, 0), 0, 65536)), again: r.again ? 1 : 0, notes: all.flat(),

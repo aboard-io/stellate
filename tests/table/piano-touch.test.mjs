@@ -48,3 +48,47 @@ test('the tuner turns one pin of three, and leaves the other two', async () => {
   const e = await start(beside('tuner', { EVERY: 0, TWIST: 1, EACH: 1 }), { note: null }), all = []; for (let i = 0; i < 12; ++i) { e.render(0.12); all.push(JSON.stringify(worn(e))); } const first = JSON.parse(all.find(l => l !== '[]'));
   assert.equal(first.length, 1, JSON.stringify(first)); assert.match(first[0][0], /^tune[123]$/);
 });
+
+test('three machines on C4 wait for the last finger', async () => {
+  const players = [12, 5, 2].map((length, i) => ['fingers', {}, [[1 + i, 60, length, 0.5]]]);
+  const e = await start(with_('piano', players), { bars: 32 });
+  e.render(1.2); assert(down(e, 60)); e.render(0.6); assert(!down(e, 60));
+});
+
+test('locating inside a roll hole restores its ringing at the age of the note', async () => {
+  for (const how of [25, 100]) {
+    const roll = { name: 'x', length: 256, notes: [2, 60, 8, 100, 36, 64, 40, how] };
+    const a = await start(piano({ roll })); a.render(6);
+    const b = await start(piano({ roll }), { from: 3 });
+    const x = db(rms(a.render(0.5))), y = db(rms(b.render(0.5)));
+    assert(x > -65 && Math.abs(x - y) < 1, [x, y].join(', '));
+    b.render(3.2); assert(!down(b, 64));
+  }
+});
+
+test('locate keeps a live finger sounding until its own release, alone and in the room', async () => {
+  const { band, play } = await import('./room.test.mjs');
+  for (const track of [0, 1]) {
+    const e = track ? await play(band(piano(), [{ slot: 0 }], { bpm: 120 })) : await start(piano());
+    e.render(0.1); e.call('liveNoteOn', track, 60, 80); e.render(0.3);
+    e.call('locate', { bar: 3 }); e.render(1.6); // leave at the next bar
+    assert(db(rms(e.render(0.3))) > -55 && down(e, 60));
+    e.call('liveNoteOff', track, 60); e.render(0.2); assert(!down(e, 60));
+  }
+});
+
+test('a Fourth Hand post over a held key ends before the live finger leaves', async () => {
+  const { engine, song, H } = await import('./harness.mjs');
+  const { F, O, E, H: fourth } = await import('../fourth-kit.mjs');
+  const box = F.part('box', 2, { teeth: 16, by: 1, at: 42, len: 16, voice: 0, notes: [{ s: 3, l: 2, v: 110, n: 60 }] });
+  const machine = F.read({ ...F.start('empty'), drive: { weight: 8, fly: 60, error: 0 }, parts: [box] });
+  const base = song(piano()), expanded = fourth.expand(O.applyAll(base, F.keep(machine, base, O, E).ops));
+  expanded.tracks[0] = H.expand(base).tracks[0];
+  const e = await engine();
+  assert(e.call('setSong', JSON.stringify(expanded))); e.call('play'); e.render(0.05);
+  e.call('liveNoteOn', 0, 60, 60); e.render(0.2);
+  const blow = () => e.status().tabletop.more[1 + 88 + 12 + 3 + (39 >> 3)] & 128;
+  const first = blow(); e.render(0.8);
+  assert.notEqual(blow(), first); assert(down(e, 60));
+  e.call('liveNoteOff', 0, 60); e.render(0.2); assert(!down(e, 60));
+});

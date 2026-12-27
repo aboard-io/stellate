@@ -12,6 +12,9 @@
 #define private public
 #include "../../src/stellate88/PreparedStrings.h"
 #undef private
+#include <cassert>
+#include "../../src/stellate88/FxPack.h"
+#include "../../src/stellate88/table/World.h"
 using namespace s88::prepared;
 static const int SR = 48000;
 static std::unique_ptr<Strings> all = std::make_unique<Strings>();
@@ -54,5 +57,80 @@ int main() {
     { // a coin half on 60, half on 61, where their dampers lie: it holds up both
         const float at = (s.k[39].from + s.k[39].to) / 2; const Laid two { COIN, 60.5f, at }; fresh(); s.lay(&two, 1); run(0.3); std::printf("coin %.2f %.2f\n", s.lifted(60), s.lifted(61));
         const Laid clear { COIN, 60.5f, 0.5f }; fresh(); s.lay(&clear, 1); foot = 1; run(0.5); on(60, 0.7f); float most = 0; for (int i = 0; i < 40; ++i) { run(0.01); most = std::max(most, s.level(61)); } fresh(); foot = 1; run(0.5); on(60, 0.7f); float bare = 0; for (int i = 0; i < 40; ++i) { run(0.01); bare = std::max(bare, s.level(61)); } std::printf("beside %.3f %.3f\n", most, bare);
+    }
+    { // A posted finger, a live one and two written notes. Clearing the hands leaves both written owners.
+        s88::StruckNotes keys;
+        keys.open(60, 0x8000003c, 0); keys.open(60, 0x80001000, 0);
+        keys.close(60, 0x80001000, false, 0, 64, 0);
+        keys.open(60, 1, 0); keys.open(60, 2, 1);
+        keys.removeIf([](auto a) { return a.by >= 0x80000000u; });
+        keys.close(60, 2, false, 1, 90, 1);
+        assert(keys.down[1] && keys.ups == 0);
+        keys.close(60, 1, false, 7, 19, 0);
+        assert(!keys.down[1] && keys.ups == 1 && keys.up[0].speed == 19 && keys.up[0].at == 7);
+        auto w = std::make_unique<s88::tabletop::World>(); w->things = 8;
+        for (int i = 0; i < 50; ++i) { w->self = 1 + i / 10; w->press(0, i, 0.2f, 0); }
+        w->limbsPress(0, 16);
+        assert(w->limbs[0].keys[1] & (1u << 17));
+        for (int i = 0; i < 50; ++i) { w->self = 1 + i / 10; w->lift(0, i, 0); }
+        w->limbsPress(0, 16);
+        assert(!w->limbs[0].any());
+    }
+    { // An infinite knock used to stay in the case, even after a good note.
+        fresh(); Worn w; w.hammer = false; s.ruin.worn(s, 60, w);
+        s.strike(60, INFINITY); s.strike(60, 0.8f, NAN); s.press(60, INFINITY);
+        s.slack(INFINITY); s.dampers(60, NAN, 1); s.drop(60, 0.4f, 1e30f, 2);
+        auto& q = s.k[39];
+        assert(s.loose == 0 && std::isfinite(q.from) && !q.held && q.stays == 0 && !q.on);
+        s.press(60, 1e30f); assert(q.stays == SR * 60); q.stays = 0;
+        on(61, 0.6f); assert(level(run(0.2), 0, 0.2) > -50);
+        s.cIn[0] = NAN;
+        for (float y : run(0.02)) assert(std::isfinite(y));
+        w.hammer = true; s.ruin.worn(s, 60, w);
+        on(60, 0.6f); assert(level(run(0.2), 0, 0.2) > -50);
+    }
+    { // The felt on the actual C4. 20 ms of partial two on either side of the pedal's free play.
+        auto& q = s.k[39];
+        s.dampers(60, 0.144f, 0.208f);
+        auto loss = [&](float pedal) {
+            fresh(); foot = pedal; run(0.6); s.pluck(60, 0.3f, 0.6f);
+            return 960 * 20 * std::log10(std::hypot(q.pr[0][1], q.pi[0][1]) / std::hypot(q.br[0][1], q.bi[0][1]));
+        };
+        const double dry = loss(0.2f), edge = loss(0.201f);
+        assert(dry < -25 && edge > dry && edge < dry + 1);
+        std::printf("contact %.2f %.2f\n", dry, edge);
+        fresh(); foot = 64.f / 127; on(60, 0.6f); run(0.2); off(60); run(1);
+        assert(std::fabs(q.damp - 0.10239f) < 0.001f && q.fall == 0 && q.lies == Strings::LAIN);
+        fresh(); s.slack(0.1f); run(0.6); assert(q.lies == Strings::LAIN && q.fall == 0); s.slack(0);
+        fresh(); const Laid coin { COIN, 60, 0.17f }; s.lay(&coin, 1); run(0.3); middle = true; run(0.1);
+        assert(q.prop > 0.5f && !q.caught);
+        fresh(); foot = 1; run(0.2); on(60, 0.6f); middle = true; run(0.2);
+        for (int i = 0; i < 88; ++i) assert(s.k[i].caught == (i == 39));
+    }
+    {
+        fresh(); on(60, 0.7f); run(0.001);
+        const bool first = s.blow(60);
+        on(60, 0.7f); assert(s.blow(60) == first);
+        run(0.05); on(60, 0.7f); assert(s.blow(60) != first);
+        const auto depth = [&](int speed) {
+            fresh(); on(60, 0.7f); run(0.2); s.keyUp(60, speed); off(60); run(0.006);
+            return s.depth(60);
+        };
+        assert(depth(10) > depth(110));
+        fresh(); s.heard = 0.009f; s.control();
+        assert(s.k[87].on && std::fabs(s.k[87].answer - 0.5f) < 0.001f);
+    }
+    { // One monotone stroke curve, all the way down to the lightest MIDI touch.
+        for (int key : { 21, 60, 108 }) {
+            double previous = -200;
+            for (int v = 1; v <= 34; ++v) {
+                fresh(); on(key, v / 127.f);
+                const double db = level(run(0.12), 0.01, 0.12);
+                if (v == 5 || v == 27) std::printf("pp %d %d %.2f\n", key, v, db);
+                assert(db > -90 && db > previous); previous = db;
+            }
+        }
+        assert(s.bytes() < 1050000);
+        fresh(); s.wake(s.k[87]); run(0.004); assert(s.k[87].fade > 0); run(0.01); assert(!s.k[87].on);
     }
 }

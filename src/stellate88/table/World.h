@@ -160,16 +160,19 @@ public:
 
     // ---- limbs: machines that push, pull or hold parts of a thing (Thing.h, Hold; Player.h). Their keys are the thing's as a track's are
     struct Limbs {
-        uint32_t keys[4] = {}, twice[4] = {}, stops[4] = {}; // what sounds; what two machines hold, which comes up with the second; and where fingers lie
+        uint32_t keys[4] = {}, stops[4] = {}; // what sounds, and where fingers lie
+        uint32_t playing[4] = {}; // this machine's own fingers, on a single instrument
+        int target = -1;
         Hold hold[LIMBS];
         long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
         bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } limbs[MOST_THINGS];
-    struct Press { int slot = -1, note = 0; float how = 0; int when = 0; } presses[48]; // (in the order they were said. how 0: let go)
+    static constexpr int PRESSES = 2 * MOST_THINGS * 10; // ten fingers per player, up and down
+    struct Press { int by = 0, slot = -1, note = 0; float how = 0; int when = 0; } presses[PRESSES]; // (in the order they were said. how 0: let go)
     int nPresses = 0, whose = -1;        // whose: the song's chosen thing
     // a finger of a machine's goes down on a thing's note, or comes up, so many samples into this step
-    void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
-    void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, 0, when }; }
+    void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
+    void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, 0, when }; }
     void hold(int slot, Limb part, float to, float how = 0, float press_ = 1) { if (slot >= 0 && slot < things) { limbs[slot].hold[part] = { to, how, press_ }; limbs[slot].at[part] = now; } }
     bool holds(int slot, Limb part) const { return slot >= 0 && now - limbs[slot].at[part] <= 1 && now >= limbs[slot].at[part]; }
     bool held(Limb part, Hold& to) const { if (!holds(self, part)) return false; to = limbs[self].hold[part]; return true; }
@@ -181,9 +184,18 @@ public:
             if (q.when > into_) { most = std::min(most, q.when - into_); presses[left++] = q; continue; }
             Limbs& l = limbs[q.slot];
             const uint32_t bit = 1u << (q.note & 31);
-            uint32_t &key_ = l.keys[q.note >> 5], &two = l.twice[q.note >> 5];
-            if (q.how <= 0) { if (two & bit) two &= ~bit; else key_ &= ~bit; continue; }
-            two |= key_ & bit; key_ |= bit;
+            uint32_t& key_ = l.keys[q.note >> 5];
+            Limbs& player_ = limbs[q.by];
+            if (q.how <= 0) {
+                if (player_.target != q.slot) continue;
+                player_.playing[q.note >> 5] &= ~bit;
+                key_ &= ~bit;
+                for (const Limbs& other : limbs) if (other.target == q.slot) key_ |= other.playing[q.note >> 5] & bit;
+                continue;
+            }
+            player_.target = q.slot;
+            player_.playing[q.note >> 5] |= bit;
+            key_ |= bit;
             const int was = self;
             turn(q.slot);
             if (thing[q.slot]) thing[q.slot]->key(*this, q.note, q.how);

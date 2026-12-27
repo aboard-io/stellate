@@ -18,7 +18,7 @@
 (function (root) {
 'use strict';
 const ROLLS = 0.28; // cm: a finger that only rolls over a key's edge stays on the key it is on
-const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100], SLOWLY = 3; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
+const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100], SLOWLY = 0; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0; const open = new Map(); let silent = false; // (the keys that were put down without a sound, and whose they are)
