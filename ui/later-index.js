@@ -487,7 +487,6 @@ files: [
 {"file":"daw-lfo.js","lines":88,"hash":"185794dd24y","names":{"S88DawLfo":"f"}},
 {"file":"daw-lyrics.js","lines":212,"hash":"8tres9ltji","names":{"S88DawLyrics":"f"}},
 {"file":"daw-keys.js","lines":38,"hash":"1l1fr7pibk3","names":{"S88DawKeys":"f"}},
-{"file":"daw-live.js","lines":35,"hash":"1wky8boxj2s","names":{"S88DawLive":"f"}},
 {"file":"chapter.js","lines":81,"hash":"1xsbdr6cxil","names":{"S88Chapter":"o"}},
 {"file":"surface-pictures.js","lines":29,"hash":"kt5gq98w4d","names":{"S88SurfacePictures":"o"}},
 {"file":"surface-plan.js","lines":107,"hash":"8xwk2rkgpg","names":{"S88SurfacePlan":"o"}},
