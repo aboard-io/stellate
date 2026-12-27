@@ -11,6 +11,7 @@
 //     least: half of the smallest place a grip has; edge: how far from the border its middle stays (15)
 //   What can be pulled is drawn in the one blue (bead, tab), and what is pressed is a cream key: nothing else in a drawing is that blue.
 //   Its value is over the finger while it is held, and in silence a pull plays a note, or nobody would hear what it does.
+//     light: a display behind the drawing (ui/kit/display.js): { html, tick(box, track, V) -> each(seen, held), with a pause }
 //     live: what moves by itself, from what the unit says of itself (the panel's eyes; null in silence); at, seconds
 //   S.still(face)             the drawing as it stands, for the panel's body
 //   S.tick(box, track, face)  under the hand, for the panel's tick
@@ -53,9 +54,9 @@ function make(def) {
   const reach = g => { const [a, b] = (Array.isArray(g.hit) ? g.hit : [g.hit || 26, g.hit || 26]).map(q => Math.max(L, q)); return `<rect class="sc-hit" x="${-a}" y="${-b}" width="${2 * a}" height="${2 * b}" rx="8"/>`; };
   const text = (face, g, V) => [g.x, g.y, ...(g.also || [])].filter(Boolean).map(n => { const q = inOf(face, n); return g.words && g.words[n] ? g.words[n][Math.round(V.raw(n) - q.lo)] : said(q, V.raw(n)); }).join(', ');
   const grip = (face, g, V) => `<g class="sc-grip" data-sc="${g.id}" tabindex="0" role="${g.x || g.y ? 'slider' : 'button'}"${g.pressed ? ` aria-pressed="${!!g.pressed(V)}"` : ''} aria-label="${esc(face.name + ' ' + g.say)}"${g.x || g.y ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * V(g.x || g.y))}" aria-valuetext="${esc(text(face, g, V))}"` : ''} transform="${place(g, V)}"><title>${esc(g.say)}</title>${reach(g)}<g class="sc-look">${g.art(V, shift(g))}</g></g>`;
-  const still = face => { const V = reader(face, -1), none = (def.eyes || []).map(() => null); settle(gripsOf(V), V, null); return `<svg class="sc-scene" viewBox="0 0 ${W} ${H}" style="left:${X}px;top:${Y}px;width:${W}px;height:${H}px" role="group" aria-label="${esc(face.name)}"><g class="sc-art">${def.art(V)}</g><g class="sc-live">${def.live ? def.live(V, none, 0) : ''}</g><g class="sc-over">${def.over ? def.over(V) : ''}</g>${gripsOf(V).map(g => grip(face, g, V)).join('')}</svg>`; };
+  const still = face => { const V = reader(face, -1), none = (def.eyes || []).map(() => null); settle(gripsOf(V), V, null); return `${def.light ? def.light.html : ''}<svg class="sc-scene${def.light ? ' is-glass' : ''}" viewBox="0 0 ${W} ${H}" style="left:${X}px;top:${Y}px;width:${W}px;height:${H}px" role="group" aria-label="${esc(face.name)}"><g class="sc-art">${def.art(V)}</g><g class="sc-live">${def.live ? def.live(V, none, 0) : ''}</g><g class="sc-over">${def.over ? def.over(V) : ''}</g>${gripsOf(V).map(g => grip(face, g, V)).join('')}</svg>`; };
   function tick(box, track, face, hand) {
-    const sound = audition(hand), tell = sayer(box), svg = box.querySelector('.sc-scene'); if (!svg) return () => {}; const V = reader(face, track), art = svg.querySelector('.sc-art'), over = svg.querySelector('.sc-over'), alive = svg.querySelector('.sc-live'), els = new Map([...svg.querySelectorAll('.sc-grip')].map(e => [e.dataset.sc, e])), list = gripsOf(V); let held = null, was = null, count = 0;
+    const sound = audition(hand), tell = sayer(box), svg = box.querySelector('.sc-scene'); if (!svg) return () => {}; const V = reader(face, track), art = svg.querySelector('.sc-art'), over = svg.querySelector('.sc-over'), alive = svg.querySelector('.sc-live'), els = new Map([...svg.querySelectorAll('.sc-grip')].map(e => [e.dataset.sc, e])), list = gripsOf(V); let held = null, was = null, count = 0; const lit = def.light && def.light.tick(box, track, V);
     const draw = () => { settle(list, V, held); art.innerHTML = def.art(V); if (def.over) over.innerHTML = def.over(V); for (const g of list) { const e = els.get(g.id); e.setAttribute('transform', place(g, V)); e.querySelector('.sc-look').innerHTML = g.art(V, shift(g)); if (g.pressed) e.setAttribute('aria-pressed', String(!!g.pressed(V))); if (g.x || g.y) { e.setAttribute('aria-valuenow', Math.round(100 * V(g.x || g.y))); e.setAttribute('aria-valuetext', text(face, g, V)); } } };
     /** NORMS, { name: 0..1 }, by the hand that is ID */
     const put = (norms, g, id) => {
@@ -82,12 +83,12 @@ function make(def) {
         else return; ev.preventDefault(); ev.stopPropagation();
       });
     }
-    return () => {
-      if (!held && V.fresh()) draw();
+    const see = () => {
+      if (!held && V.fresh()) draw(); if (lit) lit(face.seen || [], held);
       if (!def.live) return; const seen = (def.eyes || []).map((_, i) => (face.seen ? face.seen[i] ?? null : null)), s = def.live(V, seen, root.performance.now() / 1000); if (s !== was) { was = s; alive.innerHTML = s; }
-    };
+    }; see.pause = lit && lit.pause; return see;
   }
-  return { still, tick };
+  return { still, tick, light: !!def.light };
 }
 // ---- the plain knobs round it, in named groups: [title, x, y, [[name, label, more], ...], space between]
 const knob = (cap, point) => (k, x, y, label, more = {}) => ({ k, x, y, r: 16, model: more.names ? 'selector' : 'knurl', cap, point, label, w: 62, ...more, ...(more.names ? { nums: more.names.map((t, i, l) => [i / (l.length - 1), t]) } : {}) });

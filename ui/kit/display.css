@@ -1,0 +1,34 @@
+/* What a display stands in (ui/kit/display.js, docs/DISPLAYS.md): its housing, a picture cut in nine; the light, on a canvas; the room in the glass; and what a hand takes, which is light on the glass too. */
+.dp-house, .dp-light, .dp-shine { position: absolute; pointer-events: none; }
+.dp-house { box-sizing: border-box; border: var(--cut, 52px) solid transparent; border-image: var(--dp-pic) 130 fill / var(--cut, 52px) / 0 round; }
+.dp-house.is-tube { --dp-pic: url(parts/dp-tube.webp); }
+.dp-house.is-scope { --dp-pic: url(parts/dp-scope.webp); }
+.dp-house.is-window { --dp-pic: url(parts/dp-window.webp); }
+.dp-house.is-lens { --dp-pic: url(parts/dp-lens.webp); }
+.dp-shine { background: url(parts/dp-glass.webp) center / 100% 100% no-repeat; }
+.dp-shine.is-flat { opacity: 0.5; }
+.dp-halo { fill: var(--blue); fill-opacity: 0.15; }
+.sc-bead.dp-ring, .ch-bead.dp-ring { fill: var(--blue); fill-opacity: 0.42; stroke: var(--blue); stroke-width: 3.6; filter: none; }
+.sc-scene.is-glass .dp-ring { fill-opacity: 0.8; }
+.sc-bead.dp-tab { stroke: none; }
+.dp-core { fill: none; stroke: #dce8ff; stroke-width: 1.4; }
+.dp-way { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.dp-say path { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:is(.is-held, .held, [data-held], :focus-visible) > .dp-core { stroke-width: 2.6; stroke: #fff; }
+
+.dp-cap { position: absolute; inset: 0; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; } .dp-cap.is-in { border-image-source: url(parts/dp-capin.webp); }
+
+/* ---- a panel of the made kind (a face says made: true): its sheets have edges, its wells are cut, its keys are moulded. Each is one small picture of light and shade over whatever colour is under it */
+.is-made .cl-plate { box-shadow: none; }
+.is-made :is(.cl-body, .cl-raised, .cl-inset)::after { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 20px solid transparent; pointer-events: none; }
+.is-made .cl-body { border-radius: 7px; } .is-made .cl-raised { border-radius: 6px; } .is-made .cl-inset { border-radius: 4px; }
+.is-made :is(.cl-body, .cl-raised)::after { border-image: url(parts/dp-edge.webp) 60 fill / 20px stretch; }
+.is-made.is-phone .cl-body::after { inset: 0 -8px -8px; border-top-width: 0; }
+.is-made .cl-inset::after { border-image: url(parts/dp-well.webp) 60 fill / 20px stretch; }
+.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step) { border-radius: 5.4px; box-shadow: none; transform: none; }
+.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step)::before { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; }
+.is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
+.is-made .cl-face button.ch-btn, .cl-face.is-made button.ch-btn { background: var(--off, #efe4c8); box-shadow: none; }
+.is-made .ch-stage { background: none; box-shadow: none; overflow: visible; }
+.is-made .sc-scene.is-glass { overflow: visible; }
+.db-pic.is-glass { overflow: visible; box-shadow: none; background: none; }

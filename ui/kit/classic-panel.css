@@ -237,20 +237,10 @@
 .cl-face button.ch-btn.is-in { background: linear-gradient(#ffc45e, #ffa92c); box-shadow: 0 1px 1px rgb(0 0 0 / 0.5), 0 0 10px 2px rgb(255 176 60 / 0.5), inset 0 1px 0 #ffe9b8; }
 .ch-btn:active { transform: translateY(1px); }
 .ch-btn:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: 2px; }
-.ch-chandelier { background: radial-gradient(ellipse 70% 90% at 50% 0, #3a1420, #150509 78%); }
-.ch-chandelier .cd-brass { fill: none; stroke: #b98d43; stroke-width: 4; stroke-linecap: round; }
-.ch-chandelier .cd-brass.is-thin { stroke: #e6c77e; stroke-width: 1; }
-.ch-chandelier .cd-wax { fill: #efe3c4; }
 /* (the slider under KEYS) */
 .ch-follow { background: none; box-shadow: none; }
 .ch-follow .cd-slot { stroke: #0b0607; stroke-width: 8; stroke-linecap: round; }
 .ch-follow .cd-notch { stroke: #d8b263; stroke-width: 1.6; }
-.ch-chandelier .cd-wick { stroke: #2b1a10; stroke-width: 1.6; }
-.ch-chandelier .cd-flame { fill: #ffb53a; }
-.ch-chandelier .cd-heart { fill: #fff6d6; }
-.ch-chandelier .cd-glow { fill: url(#cd-halo); }
-.ch-chandelier :is(.cd-glow, .cd-wax, .cd-wick, .cd-flame, .cd-heart) { pointer-events: none; }
-.ch-chandelier text { fill: #e9cf98; }
 .ch-promenade .pr-reach { fill: none; stroke: #6f5332; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
 .ch-promenade .pr-board { stroke: #b08f62; stroke-width: 1; }
