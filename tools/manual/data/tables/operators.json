@@ -450,10 +450,10 @@
     "TREMOLO": "Sets the depth of the built-in tremolo. At 0 it is off.",
     "4 FOOT": "Adds a second set of strings an octave higher.",
     "OUT OF TUNE": "Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk.",
-    "PICKUPS": "Chooses the pickups of a clavinet: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other.",
-    "ROCKERS": "Chooses which of the four tone switches of a clavinet are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent.",
-    "MUTE": "Slides the mute against the strings of a clavinet, from free to a dry knock.",
-    "TIP": "Sets the age of the rubber tip under each key of a clavinet. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up."
+    "PICKUPS": "Chooses the pickups of a clav: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other.",
+    "ROCKERS": "Chooses which of the four tone switches of a clav are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent.",
+    "MUTE": "Slides the mute against the strings of a clav, from free to a dry knock.",
+    "TIP": "Sets the age of the rubber tip under each key of a clav. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up."
    },
    "see": [
     "lane.add",

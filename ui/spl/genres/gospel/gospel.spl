@@ -58,7 +58,7 @@ let genre = {
 let reading = {
   defines: [
     "A soloist and a choir that answers her",
-    "Hammond organ and piano together",
+    "Drawbar organ and piano together",
     "Blues chords and blues notes in a sacred song",
     "Hands clapping on two and four",
     "A last section that repeats, speeds up and climbs",
@@ -73,7 +73,7 @@ let reading = {
   rhythm: "Slow beats with three small ones inside. The clap falls on two and four, a little late, from the whole room.",
   melody: "A plain hymn-like line that the singer stretches: held notes, bent thirds, several notes on the word that matters.",
   harmony: "Sixteen bars, with dominant sevenths that lean into the fourth, the fourth turning minor on the way home.",
-  instruments: "Voice, choir, Hammond organ, piano, bass, drums, tambourine and hands.",
+  instruments: "Voice, choir, drawbar organ, piano, bass, drums, tambourine and hands.",
   form: "A few chords from the organ, a verse, a chorus with the choir, a quiet testimony, the chorus, and a shout that goes round until it is done.",
   production: "A church with people in it: they are part of the record.",
   who: "Thomas A. Dorsey, Mahalia Jackson, Sallie Martin, Sister Rosetta Tharpe, James Cleveland, Clara Ward",

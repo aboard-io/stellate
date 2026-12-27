@@ -1,0 +1,88 @@
+# Surprise Symphony theme, easy
+# Joseph Haydn (1732-1809), 1791
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/surprise-symphony-beginner.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# The first phrase, twice, with a short ending by the arranger. The teacher's part is left out.
+#
+# SURPRISE SYMPHONY, EASY: 120 BPM, C MAJOR, 2 tracks, 11 bars
+# The theme tiptoes up a chord and down another.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "SURPRISE SYMPHONY, EASY", bpm: 120, scale: "MAJOR", prog: {text: "C Dm", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-easy-surprise-symphony", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 16, 64, 84, 160, 160], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [{root: "C", q: "MAJ", inv: 0, beats: 8}, {root: "D", q: "MIN", inv: 0, beats: 24}],
+  },
+  {id: "p2", name: "BARS 9-10", chords: [{root: "E", q: "MIN", inv: 0, beats: 12}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-10", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 3}, # BARS 9-10
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C4", 4, 74, {fi: 1}], [4, "C4", 4, 74, {fi: 1}], [8, "E4", 4, 74, {fi: 3}], [12, "E4", 4, 74, {fi: 3}],
+    [16, "G4", 4, 74, {fi: 5}], [20, "G4", 4, 74, {fi: 5}], [24, "E4", 4, 74, {fi: 3}],
+    [32, "F4", 4, 74, {fi: 4}], [36, "F4", 4, 74, {fi: 4}], [40, "D4", 4, 74, {fi: 2}],
+    [44, "D4", 4, 74, {fi: 2}],
+    [64, "C4", 4, 74, {fi: 1}], [68, "C4", 4, 74, {fi: 1}], [72, "E4", 4, 74, {fi: 3}],
+    [76, "E4", 4, 74, {fi: 3}],
+    [80, "G4", 4, 74, {fi: 5}], [84, "G4", 4, 74, {fi: 5}], [88, "E4", 4, 74, {fi: 3}],
+    [96, "F4", 4, 74, {fi: 4}], [100, "F4", 4, 74, {fi: 4}], [104, "D4", 4, 74, {fi: 2}],
+    [108, "D4", 4, 74, {fi: 2}],
+  ]},
+  {name: "9-10", "len": 48, notes: [
+    [0, "E4", 4, 74, {fi: 3}], [4, "D4", 4, 74, {fi: 2}],
+    [16, "C4", 16, 74, {fi: 1}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [48, "B3", 4, 70, {fi: 2}], [52, "B3", 4, 70, {fi: 2}], [56, "G3", 4, 70, {fi: 4}],
+    [112, "B3", 4, 70, {fi: 2}], [116, "B3", 4, 70, {fi: 2}], [120, "G3", 4, 70, {fi: 4}],
+  ]},
+  {name: "9-10", "len": 48, notes: [
+    [8, "B3", 8, 70, {fi: 2}],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

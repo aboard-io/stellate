@@ -84,7 +84,7 @@ let reading = {
     "Return of the Boom Bap, KRS-One, 1993",
     "The Main Ingredient, Pete Rock and C.L. Smooth, 1994",
   ],
-  articles: ["Boom bap", "Hip-hop production", "E-mu SP-1200"],
+  articles: ["Boom bap", "Hip-hop production"],
   sure: "well",
   own: ["The Main Ingredient", "Nas and Mobb Deep in the list"],
   cannot: ["The scratched hook of cut-up voices: there is no turntable among the sounds"],
