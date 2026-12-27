@@ -126,6 +126,9 @@ of a cord, or a vowel, puts SHUTTERS at 8 in the same Undo. Something pulled in 
   Turnstile did use one maker's words: EMPHASIS and CONTOUR are now PEAK and ENVELOPE, and the two key switches one group. Volume and the outside input
   of Basement stand with the other controls again. Not so any more: that Turnstile's and Vespers' drawings do nothing.
 
+- The same test sets everything as low and as high as it goes and looks at the drawings again. It found two that the pictures had not: Chandelier's last candle
+  and Promenade's stride left the desk's drawing at their ends. Both mended. Snapper's sources (RING, EXT) no longer stand among the filter's settings.
+
 **Doubts**
 
 - The second reader finds Tandem's bicycle a joke that teaches little. It stays: both saddles, the chain and the sign are pulled and heard. The owner should say.

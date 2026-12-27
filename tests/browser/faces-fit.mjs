@@ -52,6 +52,12 @@ async function some(ids, size) {
     if (!p) p = await room(c, 'rack:' + id, { errors }); else await p.enter('rack:' + id);
     await p.waitForSelector('.cl-face', { timeout: 15000 }); await p.waitForFunction(() => !S88RackStudio.state.busy); await p.waitForTimeout(400);
     const m = await p.evaluate(measure, { least: size === 'phone' ? 44 : 36, wide: SIZES[size].viewport.width }); if (!all) assert(m.targets > 10, id + ': its controls were found');
+    // (and with everything as low and as high as it goes, for what moves in the drawings: what is held is still inside)
+    if (!all) for (const end of ['min', 'max']) {
+      await p.evaluate(end => { const t = S88RackStudio.state.track, set = {}; for (const x of S88Hosts.params(S88.song, t)) if (x.node && !/i_(bend|wheel|volume|level)$/.test(x.node)) set[x.key] = x[end]; S88C.exec('track.knobs', { t, set }, { label: end }); }, end); await p.waitForTimeout(350);
+      if (process.env.PICTURES) await p.page.screenshot({ path: `${process.env.PICTURES}/${id}-${size}-${end}.png` });
+      const e = await p.evaluate(measure, { least: 0, wide: SIZES[size].viewport.width }); m.bad.push(...e.bad.filter(b => /outside|on words/.test(b)).map(b => 'all at ' + end + ': ' + b)); await p.evaluate(() => S88Doc.undo()); await p.waitForTimeout(100);
+    }
     lines.push(`${m.bad.length ? 'NO' : 'ok'} ${id} ${size} ${m.size}, ${m.targets} to touch, the least ${m.least} px, print from ${m.print} px`); for (const b of m.bad) faults.push(`${id} ${size}: ${b}`);
   }
   assert.deepEqual(errors, []); await c.close();
