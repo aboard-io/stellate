@@ -403,6 +403,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.dacX[0] = v.dacX[1] = v.dacY[0] = v.dacY[1] = 0;
     v.fade = 1; // a slot faded out by a steal starts again at full level
     v.fadeStep = 0;
+    v.heard = 1;
+    v.last[0] = v.last[1] = 0;
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
     v.body = {};

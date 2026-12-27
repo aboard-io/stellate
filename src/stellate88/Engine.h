@@ -896,6 +896,9 @@ private:
     void letGo(Voice& v);        // everything it has borrowed, back
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();
+    void spareMems();            // a few strings and models kept free, the quietest notes let go in good time (Room.cpp)
+    void giveWay(Voice& v, double ms); // it fades out where it is
+    void cutShort(Voice& v);     // it stops here and now: only its last sample dies away
     bool lendMem(Voice& v, struct OpState& s); // a string's or a model's memory for an operator as its note starts: if none is free, the quietest voice's
     void sing(Voice& v, int k, bool released, const struct ChoirSetup& cs);
     bool songGone = false;       // (the message thread's: what a song before this one had may still be held here and there)

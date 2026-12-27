@@ -211,6 +211,10 @@ The first Acid releases registered a bare `sw.js` that served one saved page for
 
 The engine begins with 64 MB of memory, and takes more only for a song that needs it: in one step as the song is opened, never while a block is made, and 256 MB at most (128 on a phone). What does not fit even then is left out, and the page says what ([Heap.h](../src/stellate88/Heap.h), `tests/s88heap.test.mjs`). So it does not hold the banks. The page keeps `samples.wav`, `tables.wav` and the cards as files (Blobs), and gives an engine their lists alone. When a song is made ready, the engine says which pieces it lacks (`s88_need`), the page sends them, and what no song reads is given back ([Pieces.h](../src/stellate88/Pieces.h), [StudioPieces.cpp](../src/stellate88/StudioPieces.cpp), [post.js](../wasm/post.js)). PLAY waits for them, two seconds at most. A sound that is asked for while the song plays comes in when its piece does. The program and the plug-ins read from their own files, by the same lists.
 
+### Strings and models for the notes
+
+A note on a string or a model borrows 18 KB while it sounds, from a stock made as the song is opened ([Room.cpp](../src/stellate88/Room.cpp)). A track that is struck or plucked has 32, since its notes ring on after their keys are up: a piano's sixteenths at 160 have 26 in the air. Other tracks have 12, and a mono one 2. Up to eight more are kept free. When fewer are, the quietest note that has been let go fades out over 12 ms, so its string is free before a new note asks for it. No note is stopped dead, because that is a click (`tests/notes-give-way.test.mjs`).
+
 ### Long recordings
 
 A minute of a take is 22 MB. So a take longer than 262,144 frames (5.5 seconds) stays in the page's storage once it is kept there, and the engine has a few seconds of it at a time, about 4 MB for a clip that plays ([StudioStreams.cpp](../src/stellate88/StudioStreams.cpp), [takes.js](../ui/takes.js)).

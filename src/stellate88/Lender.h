@@ -84,11 +84,13 @@ public:
         for (int i = 0; i < MOST; ++i)
             if (state[i].load(std::memory_order_acquire) == LENT && !*piece[i]->on) { *piece[i]->at = nullptr; free(piece[i]); }
     }
-    // (before a block, whose voices may ask while they render)
-    void ready(int few) {
-        int is = 0;
-        for (int i = 0; i < MOST && is < few; ++i) is += state[i].load(std::memory_order_acquire) == FREE;
-        if (is < few) sweep();
+    // (before a block, whose voices may ask while they render: how many are free, up to so few)
+    int ready(int few) {
+        const auto count = [&] { int is = 0; for (int i = 0; i < MOST && is < few; ++i) is += state[i].load(std::memory_order_acquire) == FREE; return is; };
+        const int is = count();
+        if (is >= few) return is;
+        sweep();
+        return count();
     }
 
 private:
