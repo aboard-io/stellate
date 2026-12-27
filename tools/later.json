@@ -210,6 +210,9 @@
   "os/app/notes.js",
   "os/app/chords.js",
   "os/app/desk.js",
-  "daw-performance.js"
+  "daw-performance.js",
+  "os/app/vintage.js",
+  "os/doc/names.js",
+  "os/app/shelves.js"
  ]
 }
