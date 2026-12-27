@@ -8,9 +8,15 @@
 .un-stage { border-radius: 6px; overflow: hidden; }
 .un-pic { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
 .un-pic:focus-visible { outline: 3px solid var(--pl-ink); outline-offset: -3px; }
-.un-line { margin: 0; min-height: 42px; font-size: 15px; line-height: 21px; }
+/* what cannot be, and what was kept, over the picture for a moment; the rest of what it says is seen in the picture */
+.un-stage { position: relative; }
+.un-line { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0; padding: 9px 12px; border-radius: 6px; background: #1d2126; color: #fff; font-size: 15px; line-height: 21px; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+.un-line.is-on { opacity: 1; }
+.un-open { position: absolute; left: 66px; right: 24px; display: flex; gap: 6px; align-items: center; } .un-open[hidden] { display: none; }
+.un-open .un-pick { flex: 0 1 auto; min-width: 0; } .un-open .pl-pick { width: 100%; }
 .un-hand { min-height: var(--tap); } .un-hand > b { min-width: 90px; }
 .un-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .un h3 { margin: 6px 0 0; font-size: 16px; }
 .un-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 12px; }
-@media (max-width: 600px) { .un-pic { margin: 0; } .un-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .un .un-go, .un .un-keep { flex: 1 1 90px; } .un .un-keep { order: 1; } .un-pick { flex: 1 1 40%; min-width: 0; flex-direction: column; align-items: stretch; gap: 3px; } .un-pick select { max-width: none; width: 100%; } .un-hand .un-pick { flex: 1 1 90px; } }
+@media (min-width: 1100px) { .un { grid-template-columns: auto minmax(0, 1fr); } .un > :not(.un-top) { grid-column: 1 / 3; } .un-rest { justify-content: flex-end; flex-wrap: nowrap; } .un-rest select { max-width: 148px; } .un-rest .un-from { min-width: 54px; } }
+@media (max-width: 600px) { .un .pl-b { min-width: 46px; } .un-top:not(.un-rest) { flex-wrap: nowrap; } .un-top:not(.un-rest) > * { padding-inline: 10px !important; } .un-top:not(.un-rest) > select { flex: 1 1 100px; min-width: 0; } .un-rest { order: 2; } .un > h3, .un-sets { order: 3; } .un-hand { order: 1; } .un-open { left: 60px; right: 18px; gap: 4px; } .un-open .pl-b { padding: 0 9px !important; } .un-open .un-pick { flex: 1 1 60px !important; } .un-pic { margin: 0; } .un-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .un .un-go.un-go { flex: 0 1 72px; min-width: 0; } .un-pick { flex: 1 1 40%; min-width: 0; flex-direction: column; align-items: stretch; gap: 3px; } .un-pick select { max-width: none; width: 100%; } .un-hand .un-pick { flex: 1 1 90px; } }

@@ -20,7 +20,7 @@ const one = async (id, size) => {
   }
 
   if (id === 'sextant') { await p.evaluate(() => { (document.querySelector('.cl-sextant [data-k=view-2]') || document.querySelector('.cl-sextant .sx-plate')).dispatchEvent(new MouseEvent('click', { bubbles: true })); const p = document.querySelector('.sx-plate'); if (!document.querySelector('[data-k=ratio-up]')) p.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })); }); await p.waitForTimeout(200); await look('one operator'); }
-  if (id === 'proof') { const b = await p.locator('.un-pic').boundingBox(); await p.mouse.click(b.x + 60, b.y + b.height * .3); await p.waitForTimeout(200); await look('a line chosen'); }
+  if (id === 'proof') { await p.evaluate(() => { const v = document.querySelector('.un-pic'); v.focus(); for (let i = 0; i < 2; ++i) v.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); }); await p.waitForTimeout(200); await look('a line chosen'); }
   if (errors.length) faults.push(id + ' ' + errors[0]); await context.close();
 };
 const todo = [...DRUMS, ...VOICES, 'sextant', ...LABS].filter(id => !only.length || only.includes(id)).flatMap(id => ['desk', 'phone'].filter(s => !process.env.SIZE || s === process.env.SIZE).map(s => [id, s]));
