@@ -30,7 +30,7 @@ The reader is pure: ui/os/music/one-line.js, with the arithmetic in formula.js. 
 The owner heard all fifteen and wrote: "The fifteen songs are great but let me use note names in the language it's okay if it's a little longer". So names are the first way to write and digits the second, and length is no longer the measure.
 
 1. Letters written together are a note each: `gabc`, `f#gab`. Anywhere the line takes a digit it takes a name.
-2. A `b` after a letter is its flat in a word of its own (`eb`, `bb4`). In a longer word, and in `[ab]`, the key decides: a flat where the key has that flat, else the note `b`.
+2. A space always parts two notes. In letters written together the key decides, in a word of two letters too: `ab` is a flat where the key has it, else a and b. The owner's words: "Accept spaces in one line songs for notes otherwise follow the key". A flat that the key has not is written as a sharp (`d#`), and the prompt says so. Where a script or a command writes one note, `eb4` is that note in any key, since what is there already must sound as it did.
 3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave, the same in every key. After a chord it is the octave of the chord's first note, so the same chord can be written the same way twice. Phrases in scripts have the same rule, from octave 4.
 4. A name is the note that sounds. The harmony and the closed voicing of `pad` move steps only. A move that is written (`+2`, `&+1`, `%4i`) moves both.
 5. Steps count from the part's own octave, whatever name stands before them.

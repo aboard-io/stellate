@@ -41,7 +41,8 @@ Table: Notes by name
 | `c [d e] g` | `d` and `e` share one place |
 | `[c,e,g]` | A chord. `[c,e,g]\|[f,a,c5]` is a chord a bar. |
 | `c . e _` | `.` or `~` is a rest, each `_` holds the note before it for one more place. |
-| `f#` `eb` `bb` | A half step up or down |
+| `f#` | A half step up |
+| `eb` | A half step down, where the key has that flat |
 | `<c e g>` | One of them each time round |
 | `c5` | The octave. `c4` is the middle c. |
 
@@ -56,7 +57,7 @@ Table: Longer notes, chords and rests, in 4/4
 | `c e g e\|.` | A bar of music, then a bar of rest in this part |
 | `[c,e,c5] d` | The number in a chord holds to the end of the chord. After it the octave of its first note goes on, so this `d` is `d4`. |
 
-A plain letter is a plain note in every key: an `e` in `Cm` is e, and its e flat is `eb`. So a natural needs no sign.
+A plain letter is a plain note in every key: an `e` in `Cm` is e, and e flat is `eb`. So a natural needs no sign.
 
 A part begins in its own octave, and stays there until a number says another. The number carries on from there, over the bar lines too. The octave changes at `c`, as on a keyboard: the note below `c5` is `b4`. So a tune that steps down from it is `c5 b4 a`, and `c5 b a` leaps up to `b5`. The prompt says so when it sees such a leap. A part's own octave comes again at the start of each section, and after a `%` word. A number can stand in a longer word too: `gabc5`.
 
@@ -69,7 +70,18 @@ Table: The octave a part begins in
 | 5 | `flute` `music` |
 | 4 | All the others: `tune`, `piano`, `violin`, `pad` and the rest |
 
-A `b` after a letter is its flat in a word of its own: `eb`, `ab`, `bb`. Where more is written together, the key decides: a flat if the key has that flat, else the note `b`. So `gabc` in G is four notes, and `bbag` in F begins with b flat. A space always makes it clear, as in `ga bc`, or `a b` in C minor. There is no `h`.
+A space always parts two notes. Where letters are written together, the key decides what a `b` after a letter is: a flat if the key has that flat, else the note `b`.
+
+Table: The same letters in two keys
+
+| Written | In `G` | In `Cm` |
+| --- | --- | --- |
+| `a b` | a, b | a, b |
+| `ab` | a, b | a flat |
+| `gabc` | g, a, b, c | g, a flat, c |
+| `eb4` | e, then `b4` | e flat |
+
+For a flat that the key does not have, write the sharp of the note below: `d#` for e flat, `a#` for b flat. The prompt says so when a word such as `eb` is two notes. Chords with a capital are always as named: `<Bb F C>` is good in every key. There is no `h`.
 
 ## Notes as steps
 

@@ -1,7 +1,7 @@
 // STELLATE 88 system software: A SONG IN ONE LINE (docs/ONE-LINE.md). A line is parts with ; between them, each a name, a :
 // and its music. Words that stand before the first part are the song's: with them the line is a whole new song.
 //   Am 126 AAaB <0 5 3 4>;  acid: 07020417 xDB !8 ^2 cut20..90;  drums: k8 c08 h2 / k8 h2
-//   NOTES       by name (gabc, d5 f# eb) or as steps of the scale (0 2 4). A note that is named is the note that sounds: the harmony
+//   NOTES       by name (gabc, d5 f#; eb is e flat where the key has it, else e and b) or as steps of the scale (0 2 4). A note that is named is the note that sounds: the harmony
 //               moves the steps and leaves the names. A number after a name is its octave, and carries on until another is given;
 //               a part, a section and a word after % begin in the part's own octave
 //   THE SONG    Am 126 3/4   key, tempo, metre        AAaB  its sections: a small letter has no drums. A4 is AAAA
@@ -64,7 +64,7 @@ const spell = text => {
   }
   return out;
 };
-const parse = (/** @type {string} */ text, /** @type {any} */ o) => PH.parseBar(spell(text), Object.assign({ mark: true }, o));
+const parse = (/** @type {string} */ text, /** @type {any} */ o) => PH.parseBar(spell(text), Object.assign({ mark: true, line: true }, o));
 /** is this piece of a line a part? */
 const partOf = (/** @type {string} */ piece) => { const m = /^\s*([A-Za-z][\w ,'-]*?)\s*:(?!:)([\s\S]*)$/.exec(piece); return m && !/^(?:let|say|def|if|for|while|repeat|return|use|test|expect|abc|write|append|alias)\b./.test(m[1]) ? { name: m[1].trim(), text: m[2] } : null; };
 const pieces = (/** @type {string} */ text) => cut(String(text), c => c === ';').map(x => x.trim()).filter(Boolean);
@@ -125,7 +125,7 @@ const harmony = (w, key, scale) => {
   for (const word of w.slice(1, -1).replace(/\|/g, ' ').trim().split(/\s+/)) {
     const m = /^(.*?)(?:[!@](\d+))?$/.exec(word) || [word, word], x = m[1], times = Math.min(256, +(m[2] || 1)); let these = /** @type {Chord[]} */ ([]);
     if (/^-?\d/.test(x)) these = steps('<' + x + '>', w).map(by => ({ by, name: String(by) }));
-    else if (/^(?:[a-g][#b♯♭]?)+$/.test(x)) these = PH.parseBar(x, { key, scale }).map((/** @type {any} */ it) => { const nm = PH.name(it.node.n, key, scale).replace(/-?\d/, ''); return chordOn(it.node.n % 12, x[1] === 'b' || /[#♯♭]/.test(x[1] || '') ? x[0] : nm[0], null, key, scale, /^[a-g][#b♯♭]?$/.test(x) ? x : nm); });
+    else if (/^(?:[a-g][#b♯♭]?)+$/.test(x)) these = PH.parseBar(x, { key, scale, line: true }).map((/** @type {any} */ it, /** @type {number} */ _, /** @type {any[]} */ all) => { const nm = PH.name(it.node.n, key, scale).replace(/-?\d/, ''), one = all.length === 1; return chordOn(it.node.n % 12, one ? x[0] : nm[0], null, key, scale, one ? x : nm); });
     else {
       const c = /^([A-G])([#b♯♭]?)(.*)$/.exec(x);
       if (/^[Hh]/.test(x)) no('There is no h here. The note below c is b: B or Bm. B flat is Bb.', [x]);
@@ -286,6 +286,14 @@ const play = (part, qi, S, o) => {
 };
 /** what a word gives at a stroke @param {any} nd @param {number} c @param {number} t @param {number} n @returns {{ n: number, f?: number }[]} */
 const keysOf = (nd, c, t, n) => nd.k === 'note' ? [nd.f ? { n: nd.n, f: 1 } : { n: nd.n }] : nd.k === 'fn' ? [PH.valueAt(nd, t, n)].filter(x => x >= 0).map(x => ({ n: x })) : nd.k === 'alt' && nd.items.length ? keysOf(nd.items[c % nd.items.length].node, Math.floor(c / nd.items.length), t, n) : nd.k === 'stack' ? nd.seqs.flatMap((/** @type {any[]} */ s) => flat(s).slice(0, 1).flatMap(x => keysOf(x.node, c, t, n))) : nd.k === 'seq' && nd.items.length ? keysOf(nd.items[0].node, c, t, n) : [];
+/** a flat that the key has not, written as a word: it is two notes, and how to have the flat. Said, not refused @param {string} text @param {any} cx @returns {string[]} */
+const noFlat = (text, cx) => {
+  for (const [, w, l] of text.matchAll(/(?<![a-gA-G#♯♭\d_.~-])(([a-gA-G])b(?:-?\d)?)(?![a-gA-G#♯♭\d_.~-])/g)) {
+    const its = parse(w, { key: cx.key, scale: cx.scale, after: true }); if (its.length < 2) continue;
+    return ['"' + w + '" is ' + (l.toLowerCase() === 'b' ? 'b twice' : l.toLowerCase() + ' and then b') + ', since this key has no ' + l.toLowerCase() + ' flat. For that note write ' + PH.name(its[0].node.n - 1, 0, 'MAJOR').replace(/-?\d/, '') + '.'];
+  }
+  return [];
+};
 /** the slip that is easiest to make with names: b after c5 is b5, a seventh up, where the b beside it was meant. Said, not refused @param {Section} q @param {any} p @param {any} cx @returns {string[]} */
 const jump = (q, p, cx) => {
   let oct = own(p.sound, p.sets), was = /** @type {any} */ (null);
@@ -298,9 +306,9 @@ const jump = (q, p, cx) => {
 /** a word that is no music: which, and what would have been @returns {never} */
 const fails = (/** @type {string} */ text, /** @type {any} */ e) => {
   const m = /NOT A NOTE: (\S+)/.exec(e.message), w = m ? (text.split(/[\s|[\],<>]+/).find(x => x.endsWith(m[1])) || m[1]).toLowerCase() : '';
-  if (m && w[0] === 'h') no('There is no h here. The note below c is b, and b flat is bb.', [w]);
+  if (m && w[0] === 'h') no('There is no h here. The note below c is b. B flat is bb where the key has it, else a#.', [w]);
   if (/OFF THE KEYBOARD/.test(e.message)) no('A note goes off the keyboard, which has c-1 to g9. The middle c is c4. In: ' + text, [text]);
-  if (m) no('"' + w + '" is no note. Notes are a to g (c4 eb f#), steps of the scale are numbers (0 2 4), a rest is a dot' + (/^x?[0-9a-f]+$/.test(w) ? ', a rhythm has capitals (x' + w.replace(/^x/, '').toUpperCase() + ')' : /^[a-z]+\d/.test(w) ? '. The settings are ' + Object.keys(SETS).join(' ') : '') + '.', [w]);
+  if (m) no('"' + w + '" is no note. Notes are a to g (c4 d f#), steps of the scale are numbers (0 2 4), a rest is a dot' + (/^x?[0-9a-f]+$/.test(w) ? ', a rhythm has capitals (x' + w.replace(/^x/, '').toUpperCase() + ')' : /^[a-z]+\d/.test(w) ? '. The settings are ' + Object.keys(SETS).join(' ') : '') + '.', [w]);
   return no(said(e.message) + (/OFF THE KEYBOARD|WITH NO|WANTED/.test(e.message) && text ? ' In: ' + text : ''), [text]);
 };
 
@@ -360,7 +368,7 @@ const read = (text, o) => {
     for (const t of tracks) for (const x of t.secs) struck(x.notes, t, cx);
     if (tracks.length > 32) no('A song has 32 tracks at most.', ['']);
     if (!tracks.some(t => t.secs.some((/** @type {any} */ s) => s.notes.length))) no('That makes no sound: it is all rests.', ['']);
-    return { ok: true, hint: made.flatMap(p => p.sound.kit ? [] : p.sections.flatMap(q => jump(q, p, cx)))[0] || '', head: h, cx, sections: insts, bars: at, tracks, unit };
+    return { ok: true, hint: [...(h && h.harmony ? noFlat((/<.*>/.exec(ps[0] || '') || [''])[0], cx) : []), ...made.flatMap(p => p.sound.kit ? [] : noFlat(p.text, cx)), ...made.flatMap(p => p.sound.kit ? [] : p.sections.flatMap(q => jump(q, p, cx)))][0] || '', head: h, cx, sections: insts, bars: at, tracks, unit };
   } catch (e) {
     const x = /** @type {any} */ (e); if (x.word === undefined) { if (!/OFF THE KEYBOARD/.test(x.message)) throw e; const m = /^(\S+) IS (-?\d+) AT STEP (\d+)/.exec(x.message); if (!m) throw e; x.word = m[1]; x.message = m[1] + ' is ' + m[2] + ' at step ' + m[3] + ', off the keyboard. Keep it inside: (' + m[1] + ')%8.'; }
     const at = x.word ? String(text).indexOf(x.word) : -1; return { ok: false, error: x.message, word: x.word, at, tracks: [], sections: [] };

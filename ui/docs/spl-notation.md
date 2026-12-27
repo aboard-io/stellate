@@ -128,7 +128,7 @@ Table: Words of a phrase
 | --- | --- |
 | `c4` | A note. Small and capital letters are the same. |
 | `e` | The same octave as the last one written. A phrase begins in octave 4. |
-| `gabc` | A run: four notes, a word each. A `b` after a letter is a flat here if the key of the song has that flat. In a word of its own, as in `eb`, it is always one. |
+| `gabc` | A run: four notes, a word each. A `b` after a letter is a flat here if the key of the song has that flat. In a word of its own, as in `eb`, it is always one. In [a song in one line](one-line.md) the key decides there too. |
 | `0`, `4`, `-1` | A degree of the scale of the song. 0 is the key, in the present octave. |
 | `~` or `.` | A rest |
 | `[a b]` | Both in the time of one word |

@@ -16,7 +16,7 @@
 // A letter's octave (c4 is middle C) carries on until another is given, from 4 (after a chord, its first note's); # and b sharpen and flatten (eb, f#,
 // bb). Numbers count from the key in the octave the line begins in, whatever letters stand before them.
 // A b after a letter: in a word of its own (eb, bb4) a flat. Where more is written together (gabc, [ab]) the key decides: a
-// flat where the key has that flat, else the note b.
+// flat where the key has that flat, else the note b. (In a song in one line the key decides always: o.line.)
 // INTERVALS (o.mode 'interval'): the same line, each note from the one before: +2 -3 semitones, ^2 v1 steps of the
 // scale, = the same again; a letter where it starts (or to jump): c4 +2 +2 +1 | -5 ^2 [=,+4,+7]@2 (a chord's notes each
 // from the note before it, the next from its first).
@@ -76,9 +76,10 @@ const stepBy = (n, by, key, scale) => {
 // its hits when spread (k of n, turned by r)
 /** @typedef {{ k: 'note', n: number, f?: number, o?: boolean } | { k: 'fn', f: (t: number, n: number) => number, at: (v: number) => number, src: string } | { k: 'rest' } | { k: 'tie' } | { k: 'seq', items: Item[] } | { k: 'stack', seqs: Item[][] } | { k: 'alt', items: Item[] }} Node */
 /** @typedef {{ node: Node, w: number, times: number, eu: number[] | null }} Item */
-/** o.after: something sounds up to where this bar begins, so a _ may come first; o.lead: it may come first anyway, and is silent
+/** o.line: a song in one line, where a b after a letter goes by the key in a word of its own too
+ * o.after: something sounds up to where this bar begins, so a _ may come first; o.lead: it may come first anyway, and is silent
  * o.home: the octave numbers count from; o.mark: a note that was named says so (f), and whether its octave stood with it (o)
- * @param {string} src @param {{ after?: boolean, lead?: boolean, home?: number, mark?: boolean, oct?: number, key?: number, scale?: string | number[], mode?: string, ref?: number, end?: { oct?: number, ref?: number, on?: boolean } }} o @returns {Item[]} */
+ * @param {string} src @param {{ line?: boolean, after?: boolean, lead?: boolean, home?: number, mark?: boolean, oct?: number, key?: number, scale?: string | number[], mode?: string, ref?: number, end?: { oct?: number, ref?: number, on?: boolean } }} o @returns {Item[]} */
 const parseBar = (src, o) => {
   let i = 0, oct = o.oct != null ? o.oct : 4; const key = o.key || 0, iv = o.mode === 'interval';
   let ref = o.ref != null ? o.ref : (oct + 1) * 12 + key; // (intervals: the note before)
@@ -92,7 +93,7 @@ const parseBar = (src, o) => {
   /** is the b after the letter at i its flat? */
   const flat = () => {
     const near = /[a-gA-G#♯♭\d_.~-]/; let a = i, z = i; while (a && near.test(src[a - 1])) --a; while (z < src.length && near.test(src[z])) ++z;
-    if (/^[a-g]b(-?\d)?$/i.test(src.slice(a, z)) && !(src[a - 1] === '[' && src[z] === ']')) return true;
+    if (!o.line && /^[a-g]b(-?\d)?$/i.test(src.slice(a, z)) && !(src[a - 1] === '[' && src[z] === ']')) return true;
     const pc = (LETTER[src[i].toLowerCase()] + 11) % 12; return scaleOf(key, o.scale).includes(pc) && spelling(key, o.scale)[pc] === src[i].toLowerCase() + 'b';
   };
   /** one place: a note, a number, a rest, [ ], < > @returns {Node} */
