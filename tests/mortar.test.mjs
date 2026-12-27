@@ -21,7 +21,7 @@ for (const [set, ...dbs] of JSON.parse(readFileSync(new URL('./fixtures/mortar-h
   dbs.forEach((db, i) => { const drawn = 20 * Math.log10(out[Math.round(TIMES[i] / 1000 / F.DT)]), d = Math.abs(drawn - db); worst = Math.max(worst, d); assert.ok(d < 2.5, `${JSON.stringify(set)} at ${TIMES[i]} ms: drawn ${drawn.toFixed(1)}, the engine ${db}`); });
 }
 ok(`a hit is drawn as the engine makes it, within ${worst.toFixed(1)} dB`);
-assert.equal(F.rings(0, 1), 1); assert.equal(F.rings(1, 1), 0); assert.equal(F.rings(9, 0.05), 0);
+assert.equal(F.rings(0, 1), 1); assert.ok(Math.abs(20 * Math.log10(F.rings(1, 1)) + 60) < 1e-6 && F.rings(9, 0.05) < 1e-12);
 
 assert.equal(sheet.presets.length, 16); assert.equal(new Set(sheet.presets.map(p => p.name)).size, 16);
 assert.equal(new Set(sheet.presets.map(p => JSON.stringify(p.values))).size, 16);

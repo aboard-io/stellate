@@ -13,16 +13,16 @@ effect "MORTAR"
   mark KIND 0 "Valve"
   mark KIND 50 "Tape"
   mark KIND 100 "Clip"
-  knob DRIVE = 17
-  control DRIVE "Drive" linear 0 36 "dB" "How hard the kit goes in. It comes out as loud as before."
+  knob DRIVE = 15
+  control DRIVE "Drive" linear 0 40 "dB" "How hard the kit goes in. It comes out as loud as before."
   knob ATTACK = 54
-  control ATTACK "Attack" linear -12 12 "dB" "The front of every hit, loud or soft."
+  control ATTACK "Attack" linear -12.5 12.5 "dB" "The front of every hit, loud or soft."
   knob SUSTAIN = 50
-  control SUSTAIN "Sustain" linear -24 24 "dB" "What is left of each hit. Down dries the kit, up opens the room."
+  control SUSTAIN "Sustain" linear -25 25 "dB" "What is left of each hit. Down dries the kit, up opens the room."
   knob CRUNCH = 0
   control CRUNCH "Crunch" linear 0 100 "%" "Grit in the middle and the top. The low end stays clean."
   knob DAMP = 0
-  control DAMP "Damp" linear 0 24 "dB" "Takes the edge off harsh hats."
+  control DAMP "Damp" linear 0 10 "dB" "Takes the edge off harsh hats: this much at 10 kHz."
   knob UNDER = 0
   control UNDER "Under" linear 0 150 "%" "A low note under every kick, as loud as this much of it."
   knob NOTE = 38
@@ -32,7 +32,7 @@ effect "MORTAR"
   mark KEY 0 "Off"
   mark KEY 100 "On"
   knob RING = 50
-  control RING "Ring" exp 0.05 4 "s" "How long it rings. Then it is silent."
+  control RING "Ring" exp 0.04 4 "s" "How long it takes to die away."
   knob GLUE = 100
   control GLUE "Glue" choice 0 1 "" "A light compressor over all of it."
   mark GLUE 0 "Off"
@@ -40,14 +40,14 @@ effect "MORTAR"
   knob THRESHOLD = 60
   control THRESHOLD "Threshold" linear -40 0 "dB" "The level where the glue takes hold."
   knob OUTPUT = 50
-  control OUTPUT "Out" linear -24 24 "dB" "How loud it comes out."
+  control OUTPUT "Out" linear -25 25 "dB" "How loud it comes out."
 
   group "Drive" KIND DRIVE
   group "Punch" ATTACK SUSTAIN
   group "Top" CRUNCH DAMP
   group "Low note" UNDER NOTE KEY RING
   group "Glue" GLUE THRESHOLD
-  group "End" OUTPUT
+  group "Output" OUTPUT
   native "MORTAR"
   main DRIVE
   picture mortar
@@ -55,22 +55,22 @@ effect "MORTAR"
   handle SUSTAIN width
   handle UNDER shade
   # (the picture gives the end of the note, RING, a handle too)
-  live level hits
+  live level gain
 
-  preset "Nobody notices" { DRIVE: "3dB", ATTACK: "0dB", THRESHOLD: "-10dB", OUTPUT: "0dB" }
-  preset "Glue and warmth" { KIND: "Tape", DRIVE: "7dB", ATTACK: "1dB", SUSTAIN: "1dB", DAMP: "1dB", THRESHOLD: "-18dB" }
-  preset "Snap it forward" { DRIVE: "3dB", ATTACK: "7dB", SUSTAIN: "-4dB", THRESHOLD: "-12dB", OUTPUT: "-2.2dB" }
-  preset "Dry the room" { DRIVE: "3dB", ATTACK: "-3dB", SUSTAIN: "-18dB", GLUE: "Off", OUTPUT: "2.2dB" }
-  preset "Open the room" { KIND: "Tape", DRIVE: "5dB", ATTACK: "-1dB", SUSTAIN: "13dB", THRESHOLD: "-20dB", OUTPUT: "-1.4dB" }
-  preset "Dusty break" { KIND: "Tape", DRIVE: "12dB", ATTACK: "-1dB", SUSTAIN: "4dB", CRUNCH: "25%", DAMP: "8dB", THRESHOLD: "-18dB", OUTPUT: "0.4dB" }
-  preset "Boom bap" { KIND: "Tape", DRIVE: "8dB", ATTACK: "5dB", SUSTAIN: "-8dB", CRUNCH: "35%", DAMP: "2dB", UNDER: "55%", NOTE: 33, RING: "0.25s", THRESHOLD: "-16dB", OUTPUT: "-1dB" }
-  preset "Trap low end" { KIND: "Clip", DRIVE: "4dB", ATTACK: "3dB", SUSTAIN: "-4dB", UNDER: "75%", NOTE: 29, KEY: "On", RING: "1s", GLUE: "Off", OUTPUT: "-2.2dB" }
-  preset "Rumble under techno" { KIND: "Clip", DRIVE: "9dB", ATTACK: "2dB", SUSTAIN: "5dB", DAMP: "1dB", UNDER: "80%", NOTE: 31, RING: "0.5s", THRESHOLD: "-20dB", OUTPUT: "-1.8dB" }
-  preset "Weight for house" { DRIVE: "5dB", ATTACK: "0dB", SUSTAIN: "0dB", UNDER: "50%", NOTE: 33, KEY: "On", RING: "0.3s", THRESHOLD: "-16dB", OUTPUT: "-0.3dB" }
-  preset "Garage band" { KIND: "Clip", DRIVE: "13dB", ATTACK: "1dB", SUSTAIN: "8dB", CRUNCH: "30%", THRESHOLD: "-20dB", OUTPUT: "-1.5dB" }
-  preset "Tame the hats" { DRIVE: "2dB", ATTACK: "-2dB", DAMP: "10dB", GLUE: "Off", OUTPUT: "1.3dB" }
-  preset "Grit on top" { DRIVE: "0dB", ATTACK: "2dB", CRUNCH: "80%", GLUE: "Off", OUTPUT: "-0.8dB" }
-  preset "Tight machine" { KIND: "Clip", DRIVE: "6dB", ATTACK: "8dB", SUSTAIN: "-22dB", CRUNCH: "25%", UNDER: "50%", NOTE: 36, RING: "0.12s", THRESHOLD: "-15dB", OUTPUT: "-1dB" }
-  preset "Behind the band" { KIND: "Tape", DRIVE: "4dB", ATTACK: "-10dB", SUSTAIN: "5dB", DAMP: "5dB", THRESHOLD: "-18dB", OUTPUT: "1.9dB" }
-  preset "Blown speaker" { KIND: "Clip", DRIVE: "18dB", ATTACK: "-3dB", SUSTAIN: "3dB", CRUNCH: "60%", DAMP: "7dB", THRESHOLD: "-20dB", OUTPUT: "0.8dB" }
+  preset "Nobody notices" { DRIVE: "2dB", ATTACK: "0dB", THRESHOLD: "-10dB", OUTPUT: "0dB" }
+  preset "Glue and warmth" { KIND: "Tape", DRIVE: "8dB", ATTACK: "1dB", SUSTAIN: "1dB", DAMP: "1dB", THRESHOLD: "-18dB" }
+  preset "Snap it forward" { DRIVE: "4dB", ATTACK: "7dB", SUSTAIN: "-4dB", THRESHOLD: "-12dB", OUTPUT: "-2dB" }
+  preset "Dry the room" { DRIVE: "4dB", ATTACK: "-2dB", SUSTAIN: "-25dB", GLUE: "Off", OUTPUT: "2dB" }
+  preset "Open the room" { KIND: "Tape", DRIVE: "6dB", ATTACK: "-1dB", SUSTAIN: "13dB", THRESHOLD: "-20dB", OUTPUT: "-1dB" }
+  preset "Dusty break" { KIND: "Tape", DRIVE: "12dB", ATTACK: "-1dB", SUSTAIN: "4dB", CRUNCH: "25%", DAMP: "5dB", THRESHOLD: "-18dB", OUTPUT: "1dB" }
+  preset "Boom bap" { KIND: "Tape", DRIVE: "8dB", ATTACK: "5dB", SUSTAIN: "-8dB", CRUNCH: "35%", DAMP: "1dB", UNDER: "55%", NOTE: 33, KEY: "On", RING: "0.25s", THRESHOLD: "-16dB", OUTPUT: "-2dB" }
+  preset "Trap low end" { KIND: "Clip", DRIVE: "4dB", ATTACK: "3dB", SUSTAIN: "-4dB", UNDER: "80%", NOTE: 29, KEY: "On", RING: "1s", GLUE: "Off", OUTPUT: "-3dB" }
+  preset "Rumble under techno" { KIND: "Clip", DRIVE: "10dB", ATTACK: "2dB", SUSTAIN: "5dB", DAMP: "1dB", UNDER: "80%", NOTE: 31, KEY: "On", RING: "0.5s", THRESHOLD: "-20dB", OUTPUT: "-3dB" }
+  preset "Weight for house" { DRIVE: "6dB", ATTACK: "0dB", SUSTAIN: "0dB", UNDER: "50%", NOTE: 33, KEY: "On", RING: "0.3s", THRESHOLD: "-16dB", OUTPUT: "-1dB" }
+  preset "Garage band" { KIND: "Clip", DRIVE: "14dB", ATTACK: "1dB", SUSTAIN: "8dB", CRUNCH: "30%", THRESHOLD: "-20dB", OUTPUT: "-1dB" }
+  preset "Tame the hats" { DRIVE: "2dB", ATTACK: "-2dB", DAMP: "6dB", GLUE: "Off", OUTPUT: "1dB" }
+  preset "Grit on top" { DRIVE: "0dB", ATTACK: "2dB", CRUNCH: "80%", GLUE: "Off", OUTPUT: "-1dB" }
+  preset "Tight machine" { KIND: "Clip", DRIVE: "6dB", ATTACK: "8dB", SUSTAIN: "-25dB", CRUNCH: "25%", UNDER: "50%", NOTE: 36, KEY: "On", RING: "0.1s", THRESHOLD: "-16dB", OUTPUT: "-2dB" }
+  preset "Behind the band" { KIND: "Tape", DRIVE: "4dB", ATTACK: "-10dB", SUSTAIN: "5dB", DAMP: "3dB", THRESHOLD: "-18dB", OUTPUT: "2dB" }
+  preset "Blown speaker" { KIND: "Clip", DRIVE: "18dB", ATTACK: "-3dB", SUSTAIN: "3dB", CRUNCH: "60%", DAMP: "4dB", THRESHOLD: "-20dB", OUTPUT: "0dB" }
 end

@@ -893,7 +893,7 @@ M.INS_COST.BBD = 88;
 }
 // MORTAR (docs/MORTAR.md, src/stellate88/Mortar.h): the same. What they are called is in ui/spl/effects/dynamics/mortar.spl
 {
-  const starts = { kind: 0, drive: 17, attack: 54, sustain: 50, crunch: 0, damp: 0, under: 0, note: 38, key: 0, ring: 50, glue: 100, threshold: 60, output: 50 };
+  const starts = { kind: 0, drive: 15, attack: 54, sustain: 50, crunch: 0, damp: 0, under: 0, note: 38, key: 0, ring: 50, glue: 100, threshold: 60, output: 50 };
   M.INSERT_TYPES.push({
     name: 'MORTAR', kind: 'dynamics', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('mortar-about') || 'Drive, punch, a low note under the kick, and glue, for a whole kit.'; },
@@ -908,7 +908,7 @@ M.INS_COST.BBD = 88;
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
   'SURGICAL EQ': ['frequency1 oct exp 20 18000 Hz', 'gain1 db linear -18 18 dB', 'width1 oct exp 0.35 20 Q'],
-  MORTAR: ['drive db linear 0 36 dB', 'under lin linear 0 150 %'],
+  MORTAR: ['drive db linear 0 40 dB', 'under lin linear 0 150 %'],
   FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],

@@ -13,7 +13,7 @@ async function page(name, viewport, touch) {
     while (M.song.tracks[t].inserts?.length) if (C.exec('insert.remove', { t, slot: 0 }) === false) break;
     C.exec('insert.add', { t, type: 'MORTAR' });
     // a kick each 0.7 s with a hat between, its front higher and its rest lower going out, and the low note from 25 ms on
-    M.watch = (place, kind, on) => { let n = 0; const c = setInterval(() => { const k = 25, d = { live: !window.dead, at: n * step * 8, in: new Float32Array(k), out: new Float32Array(k), key: new Float32Array(k) };
+    M.watch = (place, kind, on) => { let n = 0; const c = setInterval(() => { if (kind === 'gain') return on({ live: !window.dead, at: n++ * step * 8, gr: new Float32Array(25).fill(-6) }); const k = 25, d = { live: !window.dead, at: n * step * 8, in: new Float32Array(k), out: new Float32Array(k), key: new Float32Array(k) };
       for (let i = 0; i < k; ++i, ++n) { const s = (n * step) % 0.7, a = 0.5 * Math.exp(-s / 0.09) + 0.05 * (s > .35) * Math.exp(-(s - .35) / 0.02) + 0.0004, z = v => 20 * Math.log10(v); d.in[i] = z(a); d.out[i] = z(Math.min(0.9, a * (0.65 + 0.8 * Math.exp(-s / 0.03)))); d.key[i] = z((s > .025) * 0.36 * Math.exp(-s / 0.14) + 1e-9); } on(d); }, 33); return () => clearInterval(c); };
     const g = window.S88Surface.page.g; Object.assign(g.U, { t, tab: 'effects', shut: false }); g.paint();
     return t;
@@ -38,6 +38,7 @@ try {
     }
     assert.equal(await pic('RING').isVisible(), false); // (no note, so no end of one)
     await preset('Trap low end'); await pic('RING').waitFor(); const trap = await settings(); await drag(p, pic('RING'), -40, 0); assert((await settings())[RING] < trap[RING] - 2);
+    if (touch) { const r = await p.locator('.fs-mortar .fs-grip:visible').evaluateAll(es => es.map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })); assert.equal(r.length, 4); for (let i = 0; i < 4; ++i) for (let j = 0; j < i; ++j) assert(Math.max(Math.abs(r[i][0] - r[j][0]), Math.abs(r[i][1] - r[j][1])) >= 44, JSON.stringify(r)); }
     // by the keys too, each a slider with a name and a value
     for (const id of ['ATTACK', 'SUSTAIN', 'UNDER', 'RING']) { const e = pic(id); await e.focus(); assert(await e.getAttribute('aria-label') && await e.getAttribute('aria-valuetext'), id); const was = (await settings()).join(); await e.press('ArrowUp'); assert.notEqual((await settings()).join(), was, id); }
     // what can be dragged is blue, and nothing else on the picture is
@@ -46,18 +47,26 @@ try {
     // what the engine says, drawn: in, out, and the note under them; and the settings alone when it says nothing
     await p.locator('.ff .fs-mortar[data-word="live"]').waitFor(); await p.waitForTimeout(900);
     // live, the picture is the hit alone: none that is only reckoned, and none before it. Each dot has its name
-    assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); assert.equal(await p.locator('.ff .fs-mortar .fs-in').count(), 1);
+    assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); 
+    await p.waitForFunction(() => document.querySelectorAll('.ff .fs-mortar .mo-own').length >= 1, null, { timeout: 5000 });
+    await preset('Rumble under techno'); await p.locator('.ff .fs-mortar .mo-took').waitFor();
+    // which line is which, and what the glue takes: half of its 12 dB. The points stand on the settings' own line, and no line falls as a wall
+    assert.deepEqual((await p.locator('.ff .fs-mortar .fs-art text').allTextContents()).filter(t => ['In', 'Out', 'Glue'].includes(t)), ['In', 'Out', 'Glue']);
+    assert(Math.abs(await p.locator('.ff .fs-mortar .mo-took').getAttribute('width') - 24) < 4);
+    const off = await p.evaluate(() => { const pic = document.querySelector('.ff .fs-mortar'), own = [...pic.querySelectorAll('.mo-own')], z = pic.querySelector('.fs-art').getBoundingClientRect(); return ['ATTACK', 'SUSTAIN', 'UNDER'].map(id => { const r = pic.querySelector(`[data-k$=".${id}"]`).getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return Math.min(...own.map(e => { let d = 1e9; for (let i = 0, n = e.getTotalLength(); i <= n; i += 1) { const q = e.getPointAtLength(i).matrixTransform(e.getScreenCTM()); d = Math.min(d, Math.hypot(q.x - x, q.y - y)); } return d; })); }); });
+    assert(off.every(d => d < 4), `the points stand off their line by ${off}`);
+    const wall = await p.evaluate(() => Math.max(...['.fs-in', '.fs-out:not(.thin)'].map(c => { const q = document.querySelector('.ff .fs-mortar g ' + c).getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map(z => z.split(' ').map(Number)); return Math.max(...q.slice(1).map((z, i) => (z[1] - q[i][1]) - 3 * (z[0] - q[i][0]))); }))); assert(wall < 12, `the picture falls as a wall of ${wall}`);
     assert.deepEqual((await p.locator('.ff .fs-mortar .mo-name').allTextContents()).sort(), ['Attack', 'Ring', 'Sustain', 'Under']);
     // the hat between two kicks is no part of the kick: the line of what came in only goes down
-    const rises = await p.evaluate(() => { const y = document.querySelector('.ff .fs-mortar .fs-in').getAttribute('d').match(/ [\d.]+/g).map(Number); return Math.max(...y.map((v, i) => (i ? y[i - 1] - v : 0))); }); assert(rises < 12, `the picture rises by ${rises}`);
+    const rises = await p.evaluate(() => { const y = document.querySelector('.ff .fs-mortar g .fs-in').getAttribute('d').match(/ [\d.]+/g).map(Number); return Math.max(...y.map((v, i) => (i ? y[i - 1] - v : 0))); }); assert(rises < 12, `the picture rises by ${rises}`);
     // the end of the note is held where it ends, on the line; and with Listen on nothing else says that it sounds
     assert(await p.evaluate(() => { const r = document.querySelector('.ff .fs-mortar [data-k$=".RING"]').getBoundingClientRect(), f = document.querySelector('.ff .fs-mortar .fs-floor').getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - f.top) < 2; }));
     const word = p.locator('.ff .ff-word'), listen = key('listen'); assert.equal(await word.isVisible(), true);
     await p.evaluate(() => { const M = window.S88, call = M.call.bind(M); M.call = (n, ...a) => (n === 'insertListen' ? true : call(n, ...a)); });
     await listen.click(); assert.equal(await listen.getAttribute('aria-pressed'), 'true'); assert.equal(await word.isVisible(), false); await listen.click(); assert.equal(await word.isVisible(), true);
-    // a desk shows every setting at once; on a phone the low note's are the first under the picture
+    // a desk shows every setting at once; on both they stand in the order of the sound
     const tops = await p.locator('.mo-parts section').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]));
-    if (touch) assert.equal([...tops].sort((a, b) => a[1] - b[1])[0][0], 'Low note'); else assert(tops.every(z => z[2] <= size.height), JSON.stringify(tops));
+    assert.deepEqual([...tops].sort((a, b) => a[1] - b[1] || 0).map(z => z[0]), ['Drive', 'Punch', 'Top', 'Low note', 'Glue', 'Output']); if (!touch) assert(tops.every(z => z[2] <= size.height), JSON.stringify(tops));
     assert(await p.locator('.fs-mortar .fs-in').count() >= 1 && await p.locator('.fs-mortar .fs-does.strong').count() >= 1);
     if (process.env.PICTURES) { await preset('Rumble under techno'); await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(1500); await p.screenshot({ path: `${process.env.PICTURES}/mortar-${name}.jpg`, quality: 60, type: 'jpeg' }); }
     await p.evaluate(() => { window.dead = true; }); await p.locator('.ff .fs-mortar[data-word="settings"]').waitFor();

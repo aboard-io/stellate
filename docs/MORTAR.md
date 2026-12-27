@@ -21,67 +21,76 @@ Devices, Effects, Dynamics.
 | Part | Settings | How |
 | --- | --- | --- |
 | Drive | Kind, Drive | Valve, Tape or Clip, at four times the rate, averaged between samples (`Shaper.h`). What comes out is as loud as usual drums went in |
-| Punch | Attack, Sustain | Followers compared in dB, so no threshold: a quiet hit is shaped as a loud one |
-| Top | Crunch, Damp | Crunch bends only the middle and the top. Damp is a gentle shelf at 5 kHz: all of it is 13 dB off at 12 kHz |
-| Low note | Under, Note, In key, Ring | Woken by a kick, below |
-| Glue | Glue, Threshold | 2.5:1 with a soft knee, 27 ms to take hold. It hears the kit before the low note is added, and little under 90 Hz. It makes up 6 dB at most, as slowly as it takes |
-| End | Out, Mix | A clip that starts at 0.7 and never passes 0 dB. The dry sound waits as long as the wet one |
+| Punch | Attack, Sustain | Followers compared in dB, so no threshold: a quiet hit is shaped as a loud one. A new hit is measured by itself, more than by the one before |
+| Top | Crunch, Damp | Crunch bends only the middle and the top. Damp is a gentle shelf at 5 kHz, and its number is what it takes at 10 kHz |
+| Low note | Under, Note, In key, Ring | A resonance that the kick strikes, below |
+| Glue | Glue, Threshold | 2.5:1 with a soft knee, 27 ms to take hold. It hears the kit before the low note is added, and little under 90 Hz. It makes up 6 dB at most, as slowly as it takes, and the two come and go together |
+| Output | Out, Mix | A clip that starts at 0.7 and never passes 0 dB. The dry sound waits as long as the wet one |
 
-## How it tells a kick from a bass
+## The low note
 
-A kick's pitch falls: each half turn of its wave is longer than the one before. A bass note's stay as long, or take turns between
-two lengths.
+It is a two-pole band-pass at Note that rings for as long as Ring says (60 dB down by then). What strikes it is the middle of the
+kit as it stands after Drive, Punch and Top, in the same sample. Nothing decides that there is a kick, no oscillator is started, and
+nothing is taken from the drum.
 
-1. It listens from 25 to 150 Hz. When that jumps to 1.5 times what it lately was, it starts to measure.
-2. It measures the last eight half turns, for 75 ms at most, and begins again when a hit twice as high comes meanwhile. They must grow one after the other, or fall at once to where they stay.
-3. The low band must be at least a quarter of the whole sound, and its turn 22 to 135 Hz. That leaves out snares and most toms.
-4. The first sound after silence, with an edge, may pass on less. If it is still as loud 0.12 s later and has not fallen, it was a
-   bass, and the note lets go.
+**Why it takes nothing.** A band-pass has a real part that is never below nothing, at any frequency, so what it adds to a steady
+sound is never against it. It is worked out with trapezoids, which keep that so at any rate, and there is no filter and no delay
+before it. A drum is not steady: its pitch moves, and the note rings on at its own. So there are two more rules, both smooth:
 
-The next kick may come 60 ms after the start of the last. In a roll, where the last one still rings, it is known by its pitch: far
-higher at once, then falling evenly for five half turns.
+1. The note's pitch leans to where the drum turns, by -30 to +40 Hz, the more the louder the drum is beside it. While a long kick
+   sounds, the note is not yet quite at Note.
+2. Where the two would still be lower together than the drum alone, the note steps back, in 2 ms.
 
-## How the note stays with the kick
+**What goes in.** A weight from 0 to 1, of four things multiplied. For each there is a slope and no edge:
 
-It starts at the pitch and the phase the kick has just then, as loud as that kick's low end is when it leaves the drive, times Under. Drive bends it as it bends the kit. Ring ends it: at that time
-there is none left.
+| | Nothing at | All at |
+| --- | --- | --- |
+| Onset: a quick follower of the low end over a slow one. It falls away in 0.1 s | 1.4 | 1.7 |
+| Its pitch falls: what it lately was, over what it is | 1.1 | 1.25 |
+| It is low: its pitch now | 130 Hz | 95 Hz |
+| How much of the whole sound is under 500 Hz | 0.55 | 0.8 |
 
-1. **While the kick's low end is there, the note turns with it.** Its pitch and phase are put right each time the kick's low end goes
-   through nothing, so on a long kick it is not yet at Note.
-2. **When the note is the higher of the two,** the kick steps aside under 150 Hz and the note slides to its own pitch in 22 ms.
-   Only what the two sides have in common steps aside, as much at each as the kick stands there: a wide bass stays.
-3. **When a drum of several tones comes back half a turn round,** the note steps back in 2 ms, turns, and returns.
-4. **When the kick is cut off,** the note goes to its own pitch after 1.6 half turns with nothing.
-5. **When what is there does not die away,** as a held bass or a sustained 808, the note leaves it alone.
+**How loud.** Under 100% is as high as the drum's own low end when it comes out of the drive. While the note is fed it is held by
+the drum, not by Ring, so it is as high with a short ring as with a long one. Drive then bends it as it bends the kit.
+
+## A kick or a bass
+
+A tone that stays is left alone: no onset, no falling pitch. A snare is not low enough. What it cannot tell from a kick is a
+plucked or synthesised bass note whose top dies away first, for that is an onset whose pitch seems to fall.
+
+| Alone, with Under 100% | The note within 6 dB of the drum's or the bass's own low end |
+| --- | --- |
+| 99 kicks of our kits | 97% |
+| 102 snares | None |
+| 171 toms | 26% |
+| 719 other pads | 4%, mostly hand drums and bass drums of world kits |
+| 44 basses, 880 notes | 40%. Held tones: none |
+
+Rounds before this one had a detector that woke for 12% of the bass notes, but took up to 4.4 dB from a kick, missed strokes and
+heard otherwise at other rates. This one is right about kicks and more easily fooled by a bass. **So it belongs on the kit or the
+drum bus, not on a whole mix.**
 
 ## Measured
-
-| The detector | Found | Woken wrongly |
-| --- | --- | --- |
-| Beats on our kits | 204 of 216 kicks, about 26 ms after they start | 3 |
-| Pads alone | 98 of 99 kicks | 60 of 1056 others, nearly all a hand drum or world kit's bass drum; 36 of 171 toms |
-| 44 basses alone, about 528 notes | | 61, most of them first notes out of silence. 15 let go |
-| Kits under a loud bass | 160 of 315 kicks | 15 |
-| Six kicks 80, 120 or 160 ms apart | All, and none let go | |
-| A kick 20 to 65 ms after a thump that is none | 35 of 36 | |
-| Six kicks 80 ms apart, each still ringing at 0.59 | All | |
-| Tones of 30 to 130 Hz cut in, 24 phases each | | 154 of 624, let go after 0.12 s if they stay as loud |
-| 450 sweeps at 48, 88.2, 96 and 192 kHz | 374 at each rate | |
-
-So on a whole mix it leaves the bass alone and misses about half of the kicks. It belongs on the kit.
 
 | What | Measured |
 | --- | --- |
 | Off, or Mix 0 | The sound bit for bit |
 | Late | 4 samples (3.75) at 44.1 and 48 kHz, 2 (2.13) at 96. The engine makes up for it |
-| The low note | 6 cents off at most once it is free, silent before its kick and after Ring |
-| The low end with the note, against the kick alone: 2592 pairs of a falling sine and a note | Never less |
-| The same, kicks of 30 to 40 Hz | Never less |
-| A bass only at the sides, with the note | 0.0 dB less |
-| An 808 that stays as loud, Under 150, four notes | Never less |
-| The note against the kick as it is heard, Clip at 0, 9, 24 and 36 dB | -2.8, -1.2, -1.2, -1.7 dB |
-| The note's third overtone | None without Drive, -15 dB at 9 dB of it |
-| The same, 12 of our kits' kicks, two notes at Under 50 | Ten never less. Two drums whose own tones beat: room 4.4 dB less at the worst, standard 2.7, each for a moment |
+| The low note once the kick is over | 0 cents off; 60 dB down at Ring; silent before its kick |
+| As high as the kick, Ring 0.1 to 4 s | -2.8 to -3.2 dB |
+| The low end with the note against the kick alone, in any 20 ms: 1080 kicks and notes on a grid | -1.04 dB at the least; 2 of them under -1 |
+| The same, 3600 kicks, notes and rings at random, a quarter of them never dying away | -1.1 dB at the least; 2 of them under -1 |
+| The same, the kicks of 12 of our kits, three settings | Never less |
+| Six strokes 80 ms apart, each ringing into the next, Ring 0.1, 0.75, 4 s | Each is in the note, the least at 0.6 of the first |
+| Two kicks at the two sides, 65 ms apart, over a bass at the sides | No step, and the sides stay as they are |
+| 44.1, 48, 88.2, 96, 192 kHz | Within 0.03 dB |
+| A quiet stroke after a pause, blocks of 1, 64, 128, 256 | Within 1% of each other |
+| The note against the kick as it is heard, Clip at 0, 10, 27 and 40 dB | Within 3 dB |
+| The note's third overtone | None without Drive, -14 dB at 10 dB of it |
+| Damp 3, 6, 10 dB, at 10 kHz | 3.0, 6.0, 10.0 dB |
+| Sustain -25 dB, at the most | 25.0 dB |
+| A stroke 20 dB down, 150 ms after a loud one, at Sustain -25 dB | 5 dB less; by itself 1 |
+| Glue on and off over a loud tone | 0.01 dB over the louder of the two |
 | The glue, with the note and without | 0.00 dB apart |
 | Drive, any kind and amount, six kits | -0.7 to 0 LU on average. One kit: about 1 at 12 dB, up to 4 at 36 dB |
 | Crunch, all of it | 0.3 LU on average, one kit up to 0.5 |

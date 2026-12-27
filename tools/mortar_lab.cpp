@@ -1,7 +1,6 @@
 // Measures MORTAR (docs/MORTAR.md) with no engine round it. Sounds are raw stereo floats at 48 kHz, as loud as they reach an insert.
 //   dist F...      how loud they are how often: the sixteen numbers of LOUD in Mortar.cpp, their RMS, and that of what is over 900 Hz
 //   even F...      what each kind and drive does to loudness, in LU, over the sounds
-//   kicks F...     each time that a low end began, what was heard of it, and whether that was taken for a kick
 //   cost           ns a sample
 //   play F OUT q=v...  the sound through these settings (a number, 0..100 each), and its loudness in and out
 #include "../src/stellate88/Mortar.h"
@@ -55,21 +54,12 @@ int main(int argc, char** argv) {
             for (size_t k = 0; k < in.size(); ++k) { const double d = lufs(run(p, in[k])) - was[k]; lo = std::min(lo, d); hi = std::max(hi, d); m += d / double(in.size()); }
             std::printf("%-22s %5.1f (%5.1f..%4.1f)\n", n, m, lo, hi);
         };
-        for (int k = 0; k < KINDS; ++k) for (int db : { 3, 6, 12, 18, 24, 36 }) { P p = none(); p[KIND] = float(50 * k); p[DRIVE] = float(db / 0.36); row(("kind " + std::to_string(k) + " " + std::to_string(db) + " dB").c_str(), p); }
+        for (int k = 0; k < KINDS; ++k) for (int db : { 3, 6, 12, 18, 24, 40 }) { P p = none(); p[KIND] = float(50 * k); p[DRIVE] = float(db / 0.4); row(("kind " + std::to_string(k) + " " + std::to_string(db) + " dB").c_str(), p); }
         for (int c : { 20, 50, 100 }) { P p = none(); p[CRUNCH] = float(c); row(("crunch " + std::to_string(c)).c_str(), p); }
         for (int c : { 20, 40, 60, 80, 100 }) { P p = none(); p[GLUE] = 100; p[THRESHOLD] = float(c); row(("glue " + std::to_string(c)).c_str(), p); }
         for (int c : { 0, 25, 75, 100 }) { P p = none(); p[ATTACK] = float(c); row(("attack " + std::to_string(c)).c_str(), p); p = none(); p[SUSTAIN] = float(c); row(("sustain " + std::to_string(c)).c_str(), p); }
         for (int c : { 20, 50, 100 }) { P p = none(); p[UNDER] = float(c); row(("under " + std::to_string(c)).c_str(), p); }
         row("as it starts", P());
-    } else if (what == "kicks") {
-        for (int k = 2; k < argc; ++k) {
-            const Two t = load(argv[k]); std::string n = argv[k]; n = n.substr(n.rfind('/') + 1); n = n.substr(0, n.size() - 4);
-            Kick d; d.prepare(48000); int was = 0;
-            for (size_t i = 0; i < t.l.size(); ++i) {
-                const bool y = d.run(0.5 * (double(t.l[i]) + double(t.r[i])));
-                if (d.asked != was) { was = d.asked; const auto& q = d.last; std::printf("%s %.3f %d %.1f %.1f %.2f", n.c_str(), double(i) / 48000, y, q.jump, q.snap, q.busy); for (int h = 0; h < q.many; ++h) std::printf(" %.1f:%.0f", q.half[h], 20 * std::log10(q.loud[h] / q.full + 1e-9)); std::printf("\n"); }
-                if (d.held()) std::printf("%s %.3f 2 0 0 0\n", n.c_str(), double(i) / 48000);             }
-        }
     } else if (what == "cost") {
         Two t; uint32_t d = 1; for (int i = 0; i < 96000; ++i) { d = d * 1664525u + 1013904223u; const double s = std::fmod(i / 48000.0, 0.5); const float x = float(0.4 * std::exp(-s * 9) * std::sin(2 * M_PI * (50 * s + 4 * (1 - std::exp(-s * 40)))) + std::exp(-s * 30) * double(int32_t(d)) * 5e-11); t.l.push_back(x); t.r.push_back(0.7f * x); }
         auto time = [&](const char* n, const P& p) { double best = 1e9; for (int k = 0; k < 7; ++k) { const auto a = std::chrono::steady_clock::now(); run(p, t); best = std::min(best, std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - a).count() / 96000); } std::printf("%-28s %6.1f ns\n", n, best); };
@@ -93,5 +83,5 @@ int main(int argc, char** argv) {
             std::printf("]");
         }
         std::printf("]\n");
-    } else std::printf("dist | even | kicks | cost | play | hits\n");
+    } else std::printf("dist | even | cost | play | hits\n");
 }
