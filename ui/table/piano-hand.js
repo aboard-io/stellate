@@ -47,11 +47,13 @@ function make(o) {
   const rest = g => { if (g.rests || !g.on) return; g.rests = true; touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 60 }); o.says(g.at, msg('tabletop-finger-on', { note: M.noteName(g.on.key) })); };
   const lift = g => { if (g.rests) touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 0 }); g.rests = false; };
   const pluck = (g, q, how) => touch('pluck', { slot: g.slot, key: q.key, along: Math.round(q.along), how });
-  const drop = g => { clearTimeout(g.wait); lift(g); if (g.is === 'key') o.press(g.key, false); };
+  const drop = g => { clearTimeout(g.wait); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
   const ears = slot => { if (o.table().chosen !== slot) run('tabletop.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
   const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('tabletop.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
   const up = d => { if (d.was || performance.now() - d.t0 > 350) run('tabletop.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
+  /** what was not meant for a pedal leaves it as it was */
+  const back = d => { if (!d.was) run('tabletop.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
   const lidTo = (g, n) => { const value = LIDS[T.clamp(n, 0, 3)]; if (value !== g.now) { g.now = value; run('tabletop.set', { slot: g.slot, key: 'LID', value }, g.id); } o.says(g.at, T.shown(T.dial(T.kind('piano'), 'LID'), value)); };
   return {
     /** @returns {boolean} the finger is on a piano, and this has it */
@@ -84,10 +86,11 @@ function make(o) {
       if (g.is === 'string') {
         const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); if (!q) return true;
         if (g.rests) { if (q.key !== g.on.key) lift(g); g.rests = true; g.on = q; touch('finger', { slot: g.slot, key: q.key, along: Math.round(q.along), press: 60 }); o.says(xy, msg('tabletop-finger-on', { note: M.noteName(q.key) })); return true; }
-        if (far > FAR && !g.moved) { g.moved = true; clearTimeout(g.wait); if (q.key === g.on.key && !g.far) { rest(g); return true; } }
+        if (far > FAR && !g.moved) { g.moved = true; clearTimeout(g.wait); if (q.key === g.on.key && !g.far) { rest(g); return true; } if (!g.done) { g.done = true; pluck(g, g.on, 62); } }
         if (g.moved && q.key !== g.on.key) { // (each string on the way, as fast as it is passed)
-          const now = performance.now(), n = Math.abs(q.key - g.on.key), way = Math.sign(q.key - g.on.key), how = T.clamp(Math.round(34 + 900 * n / Math.max(12, now - (g.when || now - 60))), 25, 95); g.when = now;
-          for (let i = 1; i <= n; ++i) pluck(g, { key: g.on.key + way * i, along: q.along }, how); g.on = q; o.says(xy, M.noteName(q.key));
+          const now = performance.now(), n = (q.key < 41) === (g.on.key < 41) ? Math.abs(q.key - g.on.key) : 1, way = Math.sign(q.key - g.on.key), how = T.clamp(Math.round(34 + 900 * n / Math.max(12, now - (g.when || now - 60))), 25, 95); g.when = now;
+          for (let i = n - 1; i >= 0; --i) pluck(g, { key: q.key - way * i, along: q.along }, how); // (where the bass lies over the others, only the one it comes to)
+          g.on = q; o.says(xy, M.noteName(q.key));
         }
         return true;
       }
@@ -102,11 +105,11 @@ function make(o) {
       return true;
     },
     end(ev) {
-      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved; drop(g);
+      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved, foot = g.pedal; if (ev.type === 'pointerup') g.pedal = null; drop(g);
       if (g.is === 'pinch') { pinch = null; for (const [id, x] of hands) if (x.is === 'pinch') { x.is = 'pan'; x.moved = true; x.flat = false; x.last = x.at; void id; } return true; }
       if (g.is === 'string' && tapped && !g.done && performance.now() - g.t0 < RESTS) pluck(g, g.on, 62);
       if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (g.from[0] - a[0]) / (b[0] - a[0]) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
-      if (g.is === 'pedal') up(g.pedal);
+      if (g.is === 'pedal' && ev.type === 'pointerup') up(foot);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
       if (g.far && tapped && !g.went) go(g.slot, g.q, g.from);
       if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('tabletop.lift', { slot: g.slot, one: g.one }, g.id);
@@ -145,7 +148,7 @@ function make(o) {
       if (lo) { const a = bar.at(k.keyAt(lo) - 1.2), b = bar.at(k.keyAt(hi) + 1.2); bar.glass.style.left = a + '%'; bar.glass.style.width = b - a + '%'; bar.strip.setAttribute('aria-valuenow', String(mid)); bar.strip.setAttribute('aria-valuetext', lo === hi ? M.noteName(lo) : msg('tabletop-keys-from', { from: M.noteName(lo), to: M.noteName(hi) })); }
       PEDALS.forEach((q, i) => bar.pedals[i].setAttribute('aria-pressed', String(T.value(t, q) > 50)));
     },
-    /** all fingers off */ off() { for (const g of hands.values()) { drop(g); if (g.is === 'pedal') up(g.pedal); } hands.clear(); pinch = null; },
+    /** all fingers off */ off() { for (const g of hands.values()) drop(g); hands.clear(); pinch = null; },
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind);

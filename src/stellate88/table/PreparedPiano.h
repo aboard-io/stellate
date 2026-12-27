@@ -113,7 +113,7 @@ public:
     }
     void reset() override {
         s.reset();
-        std::fill(&off[0][0], &off[0][0] + 2 * BACK, 0.f);
+        for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
         low[0] = low[1] = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
         std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); rings = 0;
         for (int& f : fingers) f = -1;
@@ -193,7 +193,7 @@ public:
             for (int i = from; i < to && n < 14; ++i) { // (each string that it covers takes its share)
                 const PianoLine& q = PIANO_SCALE[i];
                 const float a = (x - q.x0) / (q.x1 - q.x0), d = std::fabs(q.y0 + (q.y1 - q.y0) * a - y);
-                if (a > 0.02f && a < 0.98f && (LOW + i == at_.key || d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams / std::max(1.f, wide / 1.4f), 400.f), speed * 0.01f, sharp, wide * 0.005f); ++n; }
+                if (LOW + i == at_.key || (a > 0.02f && a < 0.98f && d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams / std::max(1.f, wide / 1.4f), 400.f), speed * 0.01f, sharp, wide * 0.005f); ++n; }
             }
             if (how > 0.15f) s.thump(push * 0.1f);
             break;

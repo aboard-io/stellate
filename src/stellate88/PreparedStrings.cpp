@@ -250,7 +250,7 @@ void Strings::strike(int key, float vel, float stays) {
     Hammer* a = nullptr;
     for (Hammer& e : ham) if (e.key == key - LOW && !e.own) a = &e;
     if (!a) for (Hammer& e : ham) if (e.key < 0) { a = &e; break; }
-    if (!a) a = &ham[0];
+    if (!a) { a = &ham[0]; for (Hammer& e : ham) if (std::fabs(e.F) < std::fabs(a->F)) a = &e; } // (the one that presses least)
     *a = Hammer {};
     a->key = key - LOW; a->phi = q.hit; a->at = float(d.x0);
     a->kg = d.Mh; a->p = d.p + (felt - 0.5) * 0.6; a->mu = d.mu;
@@ -533,14 +533,15 @@ void Strings::pluck(int key, float at, float how) {
     String& q = k[key - LOW];
     const piano::Key& d = q.o.key;
     at = std::clamp(at, 0.02f, 0.98f); how = std::clamp(how, 0.f, 1.f);
-    for (int s = 0; s < q.S; ++s) for (int i = 0; i < PLUCKS; ++i) if (pl[i].key < 0) {
+    for (int s = 0; s < q.S; ++s) {
+        int i = 0;
+        for (int j = 0; j < PLUCKS && pl[i].key >= 0; ++j) if (pl[j].key < 0 || pl[j].t > pl[i].t) i = j; // (with none free, the string that was pulled first is let go)
         Pluck& a = pl[i];
         a = Pluck {};
         a.key = key - LOW; a.s = s; a.wait = int(s * 0.004 * sr);
         a.rise = int(0.006 * sr); a.fall = std::max(2, int((0.45 - 0.3 * how) * 1e-3 * sr));
         a.force = float((0.12 + 0.8 * how * how) * 1e-3 * std::min(1.0, d.L / 0.62) * d.T / (at * (1 - at) * d.L));
         shape(q, at, 1.5e-3f, plPhi + i * MOST_PARTIALS, a.chi, a.rest);
-        break;
     }
     wake(q); q.act = q.P;
     if (!q.held) q.after = int(5 * sr); // (who plucks a string holds its key down without a sound, or the felt would stop it at once)
@@ -629,6 +630,12 @@ void Strings::control() {
     if (++tick % 16) return;
     // what has died away is let alone
     awake = 0;
+    bool under[KEYS] = {}; // (what is in the air over a string comes down on it, and is heard)
+    for (const Part& p : part) if (p.n && p.moves && !p.both) {
+        bool aloft = true;
+        for (int j = 0; j < p.n; ++j) aloft = aloft && ports[p.first + j].was < -3e-5;
+        if (aloft) for (int j = 0; j < p.n; ++j) under[ports[p.first + j].key] = true;
+    }
     for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         if (!q.on) continue;
@@ -644,7 +651,7 @@ void Strings::control() {
         }
         fine = std::isfinite(sum) && sum < 1e6f;
         q.see = std::min(1.f, low / float(q.S) / SWING);
-        bool busy = false;
+        bool busy = under[i];
         for (const Hammer& a : ham) busy = busy || a.key == i;
         for (const Pluck& a : pl) busy = busy || a.key == i;
         if (fine && !busy && q.act > q.hears && q.ports == 0 && top < 1.5e-5f) {

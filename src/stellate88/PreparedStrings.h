@@ -71,7 +71,7 @@ public:
 
 private:
     static constexpr int GROUPS = STRINGS + 2; // the strings, and the two ways they swing sideways
-    static constexpr int MOST_PORTS = 6, PARTS = 64, HAMMERS = 24, PLUCKS = 24, FINGERS = 4, FAR = 24;
+    static constexpr int MOST_PORTS = 6, PARTS = 64, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
     static constexpr int CASE = piano::OPEN_CASE, BODY = piano::OPEN_BODY, BOARD = piano::OPEN_BOARD;
 
     struct String {                            // a key
