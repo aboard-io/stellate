@@ -645,7 +645,7 @@ const heights = new WeakMap();
 function parted(e) {
   const [up, line] = ['lvl-up', 'lvl-top'].map(c => { const x = document.createElement('i'); x.className = c; return x; });
   e.replaceChildren(up, line);
-  return { v: -1, top: -1, at: 0, up, line, flat: getComputedStyle(e).getPropertyValue('--flat').trim() === '1' };
+  return { v: -1, top: -1, at: 0, up, line, flat: !!e.closest('.lr, .loud, .mxln, .near-card.strip') };
 }
 /** ms: how long the highest peak stays before it falls */
 const STAYS = 1500;
