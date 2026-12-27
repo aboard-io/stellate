@@ -19,7 +19,7 @@ const plain = s => s.replace(/♯|＃/g, '#').replace(/♭/g, 'b').replace(/𝄫
 const AT = /** @type {Record<number, number>} */ ({ 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 10, 8: 12, 9: 14, 10: 16, 11: 17, 12: 19, 13: 21, 15: 24 });
 const STACKS = /** @type {Record<string, number[]>} */ ({ quartal: [0, 5, 10, 15], quintal: [0, 7, 14, 21], cluster: [0, 1, 2], whole: [0, 2, 4, 6, 8, 10] });
 const BASE = /** @type {[RegExp, (o: any) => void][]} */ ([
-  [/^(minor|min|mi|m)(?!aj|a\d|a$)|^-(?!\d*[59]$|1)|^-(?=[79]|11|13)/, o => { o.third = 3; }],
+  [/^(minor|min|mi|m)(?!aj|a\d|a$)|^-(?![59]$|1)|^-(?=[79]|11|13)/, o => { o.third = 3; }],
   [/^(dim|o)/, o => { o.third = 3; o.fifth = [6]; o.dim = 9; }],
   [/^(half-?dim|hdim|h)/, o => { o.third = 3; o.fifth = [6]; o.seventh = 10; }],
   [/^(aug|\+)/, o => { o.fifth = [8]; }],
@@ -41,7 +41,8 @@ function parse(text) {
   }
   if (Object.hasOwn(STACKS, s.toLowerCase())) return STACKS[s.toLowerCase()].slice();
   if (/^(harmonic7(th)?|harm7|7harm(onic)?)$/.test(s)) return sorted([0, 12 * Math.log2(5 / 4), 12 * Math.log2(3 / 2), 12 * Math.log2(7 / 4)]);
-  s = s.replace(/[(),[\]]/g, '|').replace(/6\/9/g, '69').replace(/\|+/g, '|');
+  // (brackets around what the chord is, right after its letter, say no more than it does: C(dim7) is Cdim7. C(-9) and C(+9) are the ninth's)
+  s = s.replace(/^[([](minor|min|mi|m|-|dim|o|half-?dim|hdim|h|aug|\+|neutral|n)(7?)[)\]](?!\d)/, '$1$2').replace(/[(),[\]]/g, '|').replace(/6\/9/g, '69').replace(/\|+/g, '|');
   const o = { third: /** @type {number | null} */ (4), fifth: [7], seventh: /** @type {number | null} */ (null), nine: /** @type {number[]} */ ([]), more: /** @type {number[]} */ ([]), without: new Set(), major: false, dim: 0, seven: 10, sus: false };
   const base = BASE.find(([r]) => r.test(s)); if (base) { base[1](o); s = s.replace(base[0], ''); }
   const seventh = () => { o.seventh = o.major ? 11 : o.dim || o.seven; };
@@ -53,7 +54,7 @@ function parse(text) {
   const n = /^(69|13|11|9|7|6|5|4|2)(?!\d)/.exec(s);
   if (n) {
     s = s.slice(n[0].length); const v = +n[1];
-    if (v === 5) { if (base) return null; o.third = null; } else if (v === 2) o.nine = [14]; else if (v === 4) { o.third = null; o.more.push(5); }
+    if (v === 5) { if (base && !o.dim) return null; if (!base) o.third = null; } else if (v === 2) o.nine = [14]; else if (v === 4) { o.third = null; o.more.push(5); }
     else if (v === 6 || v === 69) { o.more.push(9); if (v === 69) o.nine = [14]; } else stack(v);
   }
   let fifths = 0, nines = 0, elevens = 0, thirteens = 0;

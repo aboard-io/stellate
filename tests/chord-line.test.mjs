@@ -83,6 +83,13 @@ const long = t => T.read(t, C4).chords.map(c => c.beats).join(' '), kinds = t =>
 for (const t of ['[C G]', '| C G |']) { assert.equal(long(t), '2 2', t); assert.equal(long(T.write(T.read(t, C4).chords, C4)), '2 2'); } assert.equal(long('| C | G |'), '4 4');
 assert.equal(kinds('I6 vi6 viio6 V65 Iadd6 C6 V6/9'), '0 4 7 1 | 0 3 7 1 | 0 3 6 1 | 0 4 7 10 1 | 0 4 7 9 0 | 0 4 7 9 0 | 0 4 7 9 14 0'); assert.equal(T.symbol({ deg: 'IV', q: T.parseKind('6') }, C4), 'IVadd6');
 assert.equal(kinds('C(add\u266d7) C(b7) C(add7) Cm(add#7)'), '0 4 7 10 0 | 0 4 7 10 0 | 0 4 7 10 0 | 0 3 7 11 0'); assert.match(T.read('Cconstructor', C4).error, /not a chord/); assert.equal(T.parseKind('constructor'), null);
+// figures under a diminished numeral, whichever sign it has; brackets around what the chord is; a minor six nine by its dash
+assert.equal(kinds('vii\u00b06 vii\u00ba6 viio6 vii\u00b064 vii\u00b065 vii\u00b043 vii\u00b042 vii\u00b07 vii\u00ba7'), '0 3 6 1 | 0 3 6 1 | 0 3 6 1 | 0 3 6 2 | 0 3 6 9 1 | 0 3 6 9 2 | 0 3 6 9 3 | 0 3 6 9 0 | 0 3 6 9 0');
+assert.equal(kinds('vii\u00f865 vii\u00d865 vii\u00d843 vii\u00d842 vii\u00d87'), '0 3 6 10 1 | 0 3 6 10 1 | 0 3 6 10 2 | 0 3 6 10 3 | 0 3 6 10 0');
+for (const [w, l] of Object.entries({ 'C-6/9': '0 3 7 9 14', 'C-69': '0 3 7 9 14', 'C(dim7)': '0 3 6 9', 'C(\u00b07)': '0 3 6 9', 'C(o7)': '0 3 6 9', 'C(+7)': '0 4 8 10', 'C(aug7)': '0 4 8 10', 'C(-7)': '0 3 7 10', 'C(m7)': '0 3 7 10', 'C(\u00f87)': '0 3 6 10', 'C(dim)': '0 3 6', 'C(m)': '0 3 7', 'C(-7)(b5)': '0 3 6 10',
+  // (and what a sign in brackets says of one note stays that)
+  'C(maj7)': '0 4 7 11', 'C(-5)': '0 4 6', 'C(+5)': '0 4 8', 'C(+)': '0 4 8', 'C(-9)': '0 4 7 13', 'C(+9)': '0 4 7 15', 'C(+11)': '0 4 7 18', 'C(-13)': '0 4 7 20', 'C(+7,b9)': '0 4 7 11 13', 'Cm(+7)': '0 3 7 11', 'C7(-5)': '0 4 6 10', 'C-5': '0 4 6', 'C-9': '0 3 7 10 14', 'C-6': '0 3 7 9', 'C-13': '0 3 7 10 14 21' })) assert.equal(notesOf(w), l, w);
+assert.deepEqual(of('(C(dim7) F)*2 C(-7)/G C(m7)'), ['Cdim7 4', 'F 4', 'Cdim7 4', 'F 4', 'Cm7/G 4', 'Cm7 4']);
 // two notes that fall on one key are one: the bass is the one that was asked for
 { const c = T.read('C{0,3.5,4,7,10}/G', C4).chords[0]; assert.equal(M.chordPcs(c, 0, 'MAJOR').bass, 7); assert.deepEqual(T.intervals(c.q), M.chordPcs(c, 0, 'MAJOR').tones); }
 // a kind set as a musician writes it (M7 is major), and a voicing of as many notes as the engine holds
