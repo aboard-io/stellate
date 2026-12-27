@@ -1,0 +1,140 @@
+{
+  "id": "synth/analog/basement",
+  "title": "Basement",
+  "sentence": "One oscillator, and a square that lives in its cellar an octave down.",
+  "sound": "page:basement",
+  "chain": {
+    "makes": "One oscillator, heard as a saw and a pulse, and the same one divided by two.",
+    "shapes": "A filter of four stages, and one envelope for all of it.",
+    "stands": "One voice, dry, in the middle."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "G2",
+      "C3"
+    ],
+    "how": "Slide the levels as if they were people on the stairs. Let the notes be short."
+  },
+  "question": "Which note is the tune on: the one on the key, or the one under it?",
+  "defines": [
+    {
+      "what": "A cellar",
+      "listen": "It stands on something. A square an octave down holds the note up, and it never drifts away from it.",
+      "on": "makes",
+      "remove": {
+        "sub": 0
+      },
+      "then": "The cellar is filled in. The note is the same and it weighs nothing.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A dark filter, knocked open",
+      "listen": "Every note goes tock. The filter is almost shut, and the envelope throws it open for a moment.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 1,
+        "env": 0
+      },
+      "then": "The door is off its hinges, and nobody knocks. It buzzes from top to bottom, all the way through.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A door that falls shut",
+      "listen": "It is over at once, and the next note finds the house quiet.",
+      "on": "shapes",
+      "remove": {
+        "decay": 1
+      },
+      "then": "The door swings slowly. The notes lean on one another and the line stops dancing.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          9000
+        ],
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Two floors down",
+      "say": "The sub goes down another octave.",
+      "set": {
+        "down": 1
+      }
+    },
+    {
+      "name": "Only the wind",
+      "say": "Nobody is in but the noise.",
+      "set": {
+        "saw": 0,
+        "pulse": 0,
+        "sub": 0,
+        "noise": 1
+      }
+    },
+    {
+      "name": "Whistling",
+      "say": "The filter rings by itself.",
+      "set": {
+        "res": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/snapper",
+      "why": "two oscillators, and two filters"
+    },
+    {
+      "to": "synth/analog/tb303",
+      "why": "one oscillator, and no cellar"
+    },
+    {
+      "to": "synth/analog/juno60",
+      "why": "six of them, with a sub each"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Roland launched the SH-101 in 1982: one oscillator, with a sub of one or two octaves made from the same circuit, so that it cannot go out of tune with it.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It did not sell much at first. Later it was wanted for bass lines and for sequences.",
+        "sure": "told",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "Roland SH-101",
+        "year": 2026,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "Computer Music",
+        "title": "Roland SH-101",
+        "year": 2017,
+        "where": "pressreader.com"
+      }
+    ],
+    "inferred": "The four stages and what they do near singing follow the published circuit. The levels against each other were chosen. The pages named were read only as summaries from a search, not opened."
+  }
+}

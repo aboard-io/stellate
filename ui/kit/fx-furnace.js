@@ -3,14 +3,14 @@
 //   S88Furnace.shape(face)     `picture furnace`, for S88FxShapes.view: the curves, in to out, standing as they are joined,
 //                              and the loop. The whole of a curve is held: up is how hard, sideways how lopsided
 //   S88Furnace.board(kit)      what stands under the picture: how they are joined, and one part's settings at a time
-//   S88Furnace.curve(kind, db, lean, x), numbers(p), whole(p)   the engine's own sums, held to it by tests/furnace.test.mjs
+//   S88Furnace.curve(kind, db, lean, x)   the engine's own sums, held to it by tests/furnace.test.mjs
 //
 // The engine sends the least and the most that reach each curve (Furnace.h, METERS). They are drawn on the curve while it plays.
 (function (root) {
 'use strict';
 const msg = (id, args) => root.S88L10n.t(id, args), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // where the settings are (Furnace.h)
-const DRIVE = 0, JOIN = 4, ORDER = 5, BALANCE = 6, LOW = 7, HIGH = 8, FEED = 42, CLOCK = 43, MS = 44, LENGTH = 45, NOTE = 46, FLIP = 49, OUTPUT = 65, CLIP = 66, EVEN = 67;
+const DRIVE = 0, JOIN = 4, ORDER = 5, BALANCE = 6, LOW = 7, HIGH = 8, FEED = 42, CLOCK = 43, MS = 44, LENGTH = 45, NOTE = 46, FLIP = 49, OUTPUT = 65;
 const [ON, CURVE, AMOUNT, LEAN, LEVEL, FILTER, WHERE, FREQ, RES, MORPH, BELL] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], at = (i, q) => 9 + 11 * i + q;
 const READ = 3 + 100; // (a row of insertNow: track, slot, mix, room for a hundred settings, then what it measures)
 const ONE = 0, ROW = 1, SIDE = 2, BANDS = 3, MIDSIDE = 4, ROUND = 5, LATE = 6, SEATS = [1, 3, 3, 3, 2, 2, 2];
@@ -58,45 +58,11 @@ function made(kind, db) {
   return kind === 10 ? { g: gain(db * 0.5), f: soft, noise: far * 1.2 } : all(soft);
 }
 const LEANS = 0.8;
+/** where a lean stands: with Bits never on the edge between two steps @param {number} kind @param {number} db @param {number} lean -1 to 1 */
+function leaning(kind, db, lean) { const b = lean * LEANS; if (kind !== 9) return b; const q = Math.pow(2, -9 + 8.5 * Math.min(1, db / 48)), n = Math.floor(b / q + 0.5) * q; return n + clamp(b - n, -q / 4, q / 4); }
 /** out for in, its rest taken away @param {number} kind @param {number} db @param {number} lean -1 to 1 @param {number} x */
-function curve(kind, db, lean, x) { const c = made(kind, db), b = lean * LEANS; return c.f(x * c.g + b) - c.f(b); }
+function curve(kind, db, lean, x) { const c = made(kind, db), b = leaning(kind, db, lean); return c.f(x * c.g + b) - c.f(b); }
 
-// how loud music is how often, and what a curve takes off it (Furnace.cpp, stage)
-const LOUD = [0.026, 0.069, 0.115, 0.163, 0.215, 0.273, 0.339, 0.413, 0.499, 0.597, 0.712, 0.856, 1.051, 1.308, 1.702, 2.830], USUAL = 0.1;
-/** each stage that sounds, in the order they stand: { i, on, kind, f(x) with its level, comp } */
-function numbers(p) {
-  const join = pick(p[JOIN], 7), even = p[EVEN] / 100, D0 = gain(lin(p[DRIVE], -12, 36)), usual = LOUD.map(v => v * USUAL * (join === BANDS ? 0.55 : 1));
-  let from = usual.concat(usual.map(v => -v)), first = true;
-  const list = seats(p).map((i, seat) => {
-    const q = p.slice(at(i, 0), at(i + 1, 0)), on = q[ON] >= 50, kind = pick(q[CURVE], 13), db = lin(q[AMOUNT], 0, 48), lean = lin(q[LEAN], -1, 1) * LEANS;
-    if (!on) return { i, on, kind, db, driven: 1, f: x => x };
-    const row = join === ROW, back = (join === ROUND || join === LATE) && seat === 1, driven = (row && !first) || back ? 1 : D0;
-    if (!row || first) from = usual.concat(usual.map(v => -v)).map(v => v * (join === MIDSIDE && seat ? 0.35 : 1));
-    first = false;
-    const c = made(kind, db), rest = c.f(lean), out = from.map(v => c.f(v * driven * c.g + lean) - rest), mean = out.reduce((a, b) => a + b) / 32;
-    const was = from.reduce((a, b) => a + b * b, 0) / 32, is = Math.max(1e-9, out.reduce((a, b) => a + b * b, 0) / 32 - mean * mean);
-    const comp = Math.min(16, Math.pow(Math.sqrt(was / is) / (c.noise ? Math.sqrt(1 + 0.35 * c.noise * c.noise) : 1), even)), g = comp * gain(lin(q[LEVEL], -24, 24));
-    from = out.map(v => (v - mean) * g);
-    return { i, on, kind, db, driven, comp, f: x => (c.f(x * driven * c.g + lean) - rest) * g };
-  });
-  return { join, D0, even, list };
-}
-const safe = x => { const a = Math.abs(x); return a < 0.7 ? x : Math.sign(x) * (0.7 + 0.25 * knee((a - 0.7) / 0.25)); };
-/** the whole of it, in to out: one line, or one for each part of the sound that goes its own way (bands, middle and sides) */
-function whole(p) {
-  const { join, D0, even, list } = numbers(p), b = lin(p[BALANCE], -1, 1), og = gain(lin(p[OUTPUT], -24, 24)), end = x => (p[CLIP] >= 50 ? safe(x * og) : clamp(x * og, -4, 4));
-  const bare = x => x * D0 * Math.pow(D0, -even), one = s => (s.on ? s.f : bare), on = list.filter(s => s.on);
-  if (join === ROW) return [on.length ? x => end(on.reduce((v, s) => s.f(v), x)) : x => end(bare(x))];
-  if (join === SIDE) {
-    if (!on.length) return [x => end(bare(x))];
-    const last = b > 0 ? on.length - 1 : 0;
-    return [x => end(on.reduce((v, s, k) => v + s.f(x) * ((1 - Math.abs(b)) / on.length + (k === last ? Math.abs(b) : 0)), 0))];
-  }
-  if (join === BANDS) return list.map((s, k) => x => end(one(s)(x) * gain(12 * b * (k - 1))));
-  if (join === MIDSIDE) return list.map((s, k) => x => end(one(s)(x) * gain(k ? 12 * Math.min(0, b) : -12 * Math.max(0, b))));
-  if (join === LATE) return list.map((s, k) => x => end(one(s)(x) * Math.min(1, k ? 1 + b : 1 - b)));
-  return [x => end(one(list[0])(x))];
-}
 /** how a stage's filter hears each frequency, for its small picture (dB) */
 function response(q, hz) {
   const kind = pick(q[FILTER], 10), f0 = exp(q[FREQ], 30, 18000), r = q[RES] / 100, m = q[MORPH] / 100, Q = 0.5 * Math.pow(32, r), w = hz / f0; let k = 1 / Q, n0 = 0, n1 = 0, n2 = 0;
@@ -116,16 +82,15 @@ function response(q, hz) {
 const f1 = v => (Math.round(v * 10) / 10).toString(), line = pts => pts.map((q, i) => (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1])).join('');
 const path = (c, d) => `<path class="${c}" d="${d}"/>`, text = (x, y, t, a = 'middle') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}">${String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
 const LOG = v => Math.log(v / 20) / Math.log(1000); // (20 Hz to 20 kHz, 0 to 1)
-/** where everything stands in w by ht: the boxes, the loop, the crossovers' axis, the whole */
+/** where everything stands in w by ht: the boxes, the loop, the crossovers' axis */
 function plan(w, ht, p, small) {
   const join = pick(p[JOIN], 7), who = seats(p), n = who.length;
   if (small) { const gap = 6, bw = (w - gap * (n - 1)) / n; return { join, who, boxes: who.map((i, k) => ({ i, x: k * (bw + gap), y: 2, w: bw, h: ht - 4 })) }; }
-  const slim = w < 560, gap = slim ? 18 : 30, edge = slim ? 14 : 24, side = slim ? 0 : clamp(w * 0.2, 130, 190), lane = slim ? 96 : 66;
-  const top = join === BANDS ? 56 : join === SIDE || join === MIDSIDE ? 18 : join === ROUND || join === LATE ? 14 : 2, room = w - 2 * edge - (side ? side + 12 : 0), foot = join === SIDE || join === BANDS || join === MIDSIDE ? 16 : 4;
+  const slim = w < 560, gap = slim ? 18 : 30, edge = slim ? 14 : 24, lane = 66;
+  const top = join === BANDS ? 56 : join === SIDE || join === MIDSIDE ? 18 : join === ROUND || join === LATE ? 14 : 2, room = w - 2 * edge, foot = join === SIDE || join === BANDS || join === MIDSIDE ? 16 : 4;
   const bw = (room - gap * (n - 1)) / n, wide = Math.min(bw, slim ? 400 : 430), left = edge + (room - wide * n - gap * (n - 1)) / 2;
   const boxes = who.map((i, k) => ({ i, x: left + k * (wide + gap), y: top, w: wide, h: ht - lane - top - foot })), out = edge + room, bottom = ht - lane;
-  const all = slim ? { x: join === LATE ? 2 : w - 92, y: ht - 90, w: 90, h: 88 } : { x: w - side, y: top, w: side, h: Math.min(side, ht - lane - top) };
-  return { join, who, boxes, slim, gap, edge, top, lane, out, in: edge, mid: top + (ht - lane - top - foot) / 2 + 18, bottom, foot: ht - lane - foot, all, loop: { from: join === LATE ? boxes[1].x - gap / 2 : edge, to: slim && join !== LATE ? w - 118 : out, y: ht - lane + 8, h: lane - 16 } };
+  return { join, who, boxes, slim, gap, edge, top, lane, out, in: edge, mid: top + (ht - lane - top - foot) / 2 + 18, bottom, foot: ht - lane - foot, loop: { from: join === LATE ? boxes[1].x - gap / 2 : edge, to: out, y: ht - lane + 8, h: lane - 16 } };
 }
 const HEAD = 44, STRIP = 46;
 /** the parts of one box: its name, its curve, its filter */
@@ -149,7 +114,7 @@ function shape(face) {
   function grip(cls, part, up, across, span) {
     const made = [up, across].filter(k => k != null).map((k, n) => {
       const now = typeof k === 'function' ? k : () => k;
-      const e = h('div', { class: 'fn-grip ' + cls + (n ? ' second' : ''), role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-orientation': k === across ? 'horizontal' : 'vertical' }, h('i'));
+      const e = h('div', { class: 'fn-grip ' + cls + (n ? ' second' : ''), role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-orientation': k === across ? 'horizontal' : 'vertical' }, h('i', null, Number.isInteger(part) && cls === 'fn-pad' ? part + 1 : null));
       e.now = now;
       e.onfocus = () => face.choose(part);
       e.onkeydown = ev => {
@@ -207,9 +172,9 @@ function shape(face) {
       add('curve' + (i + 1), grip('fn-pad', i, at(i, AMOUNT), at(i, LEAN), () => { const q = parts(box(), settings()); return [Math.max(40, q.w - 44), Math.max(40, q.h - 44)]; }));
       add('filter' + (i + 1), grip('fn-dot', i, at(i, RES), at(i, FREQ), () => [Math.max(40, box().w - 44), 120]));
     }
-    add('loop', grip('fn-dot', 'loop', FEED, () => [MS, LENGTH, NOTE][pick(settings()[CLOCK], 4)], () => [Math.max(60, plan_.loop.to - plan_.loop.from - 48), 90]));
-    add('low', grip('fn-dot', 'joined', null, LOW, () => { const d = (LOG(1000) - LOG(60)) * (plan_.out - plan_.in); return [d, 1]; }));
-    add('high', grip('fn-dot', 'joined', null, HIGH, () => { const d = (LOG(12000) - LOG(1000)) * (plan_.out - plan_.in); return [d, 1]; }));
+    add('loop', grip('fn-dot fn-turn', 'loop', FEED, () => [MS, LENGTH, NOTE][pick(settings()[CLOCK], 4)], () => [Math.max(60, plan_.loop.to - plan_.loop.from - 48), 90]));
+    add('low', grip('fn-dot fn-cut', 'joined', null, LOW, () => { const d = (LOG(1000) - LOG(60)) * (plan_.out - plan_.in); return [d, 1]; }));
+    add('high', grip('fn-dot fn-cut', 'joined', null, HIGH, () => { const d = (LOG(12000) - LOG(1000)) * (plan_.out - plan_.in); return [d, 1]; }));
   }
   /** one curve in its box: x and y -1 to 1 */
   const STEPS = 160, inside = (q, x, y) => [q.x + q.w * (0.5 + x / 2), q.y + q.h * (0.5 - clamp(y, -1.05, 1.05) / 2.1)];
@@ -219,23 +184,17 @@ function shape(face) {
     const g = plan_ = plan(w, ht, p, small), out = []; boxes = g.boxes;
     if (!small) out.push(...wires(g, p));
     for (const b of g.boxes) {
-      const q = parts(b, p, small), s = p.slice(at(b.i, 0), at(b.i + 1, 0)), on = s[ON] >= 50, kind = pick(s[CURVE], 13), db = lin(s[AMOUNT], 0, 48), lean = lin(s[LEAN], -1, 1), c = made(kind, db), rest = c.f(lean * LEANS), f = on ? x => c.f(x * c.g + lean * LEANS) - rest : x => x;
+      const q = parts(b, p, small), s = p.slice(at(b.i, 0), at(b.i + 1, 0)), on = s[ON] >= 50, kind = pick(s[CURVE], 13), db = lin(s[AMOUNT], 0, 48), lean = leaning(kind, db, lin(s[LEAN], -1, 1)), c = made(kind, db), rest = c.f(lean), f = on ? x => c.f(x * c.g + lean) - rest : x => x;
       if (!small) out.push(`<rect class="fn-box${face.selected() === b.i ? ' chosen' : ''}" x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="6"/>`);
       out.push(path('fs-floor', line([inside(q, -1, 0), inside(q, 1, 0)]) + line([inside(q, 0, -1), inside(q, 0, 1)])));
       out.push(path('fs-in', trace(q, x => x)));
       out.push(path('fs-does', trace(q, f) + line([inside(q, 1, 1), inside(q, -1, -1)]).replace('M', 'L') + 'Z'));
       out.push(path('fs-out' + (on ? '' : ' off'), trace(q, f)));
-      const reach = !small && face.ghost(at(b.i, AMOUNT)); if (reach) for (const v of reach) { const r = made(kind, lin(v, 0, 48)), z = r.f(lean * LEANS); out.push(path('fs-limit', trace(q, x => r.f(x * r.g + lean * LEANS) - z))); }
+      const reach = !small && face.ghost(at(b.i, AMOUNT)); if (reach) for (const v of reach) { const r = made(kind, lin(v, 0, 48)), z = r.f(lean); out.push(path('fs-limit', trace(q, x => r.f(x * r.g + lean) - z))); }
       if (q.strip) {
         const t = q.strip, X_ = v => t.x + 6 + (t.w - 12) * v, Y_ = d => t.y + t.h * clamp(0.42 - d / 60, 0.08, 0.96), pts = Array.from({ length: 97 }, (_, i) => [X_(i / 96), Y_(response(s, 20 * Math.pow(1000, i / 96)))]);
         out.push(path('fs-floor', q.after ? `M${f1(t.x)} ${f1(t.y + t.h)}h${f1(t.w)}` : `M${f1(t.x)} ${f1(t.y)}h${f1(t.w)}`), path('fs-does', line(pts) + `L${f1(X_(1))} ${f1(t.y + t.h - 1)}L${f1(X_(0))} ${f1(t.y + t.h - 1)}Z`), path('fs-out thin', line(pts)));
       }
-    }
-    if (g.all) {
-      const q = { x: g.all.x + 6, y: g.all.y + 6, w: g.all.w - 12, h: g.all.h - 24 };
-      out.push(`<rect class="fn-box" x="${f1(g.all.x)}" y="${f1(g.all.y)}" width="${f1(g.all.w)}" height="${f1(g.all.h)}" rx="6"/>`, path('fs-floor', line([inside(q, -1, 0), inside(q, 1, 0)]) + line([inside(q, 0, -1), inside(q, 0, 1)])), path('fs-in', trace(q, x => x)));
-      whole(p).forEach((f, k) => out.push(path('fs-out ' + ['', 'thin', 'thin second'][k], trace(q, f))));
-      out.push(text(g.all.x + g.all.w / 2, g.all.y + g.all.h - 6, msg('furnace-whole')));
     }
     return out.join('');
   }
@@ -257,7 +216,11 @@ function shape(face) {
         if (join === BANDS) out.push(path('fs-does' + (k === 1 ? ' strong' : ''), `M${f1(cuts[k])} ${up}H${f1(cuts[k + 1])}L${f1(q.x + q.w - 8)} ${f1(q.y)}H${f1(q.x + 8)}Z`)); else { go(`M${f1(c)} ${up}V${f1(q.y)}`); }
         go(`M${f1(c)} ${f1(q.y + q.h)}V${f1(down)}`);
       });
-      if (join === BANDS) for (const [v, t] of [[100, '100 Hz'], [1000, '1 kHz'], [10000, '10 kHz']]) out.push(path('fs-grid', `M${f1(x(v))} ${up - 14}V${up}`), text(x(v), 11, t));
+      if (join === BANDS) { // (each crossover says where it is; the scale stays out of its way)
+        const said = [LOW, HIGH].map((k, n) => [cuts[n + 1], face.value(k)]), clear = said[1][0] - said[0][0] < 64 ? 32 - (said[1][0] - said[0][0]) / 2 : 0;
+        for (const [v, t] of [[100, '100 Hz'], [1000, '1 kHz'], [10000, '10 kHz']]) { out.push(path('fs-grid', `M${f1(x(v))} ${up - 14}V${up}`)); if (said.every(q => Math.abs(q[0] - x(v)) > 62 + clear)) out.push(text(x(v), 11, t)); }
+        said.forEach(([a, t], n) => out.push(`<g class="fn-said">${text(a + clear * (n ? 1 : -1), 11, t)}</g>`));
+      }
       go(`M${f1(b[0].x + b[0].w / 2)} ${f1(down)}H${f1(Z)}V${f1(mid)}h12`);
     }
     if (join !== ROUND && join !== LATE) out.push(path(live ? 'fn-loop' : 'fs-limit', `M${f1(Z)} ${f1(join === ONE || join === ROW ? mid : g.foot + 8)}V${f1(y)}H${f1(A - 6)}V${f1(join === BANDS ? 34 : join === SIDE || join === MIDSIDE ? 8 : mid)}`));
@@ -266,11 +229,13 @@ function shape(face) {
   /** the length, and what it comes out as where the tempo makes it longer than the loop holds */
   const lengthSaid = () => { const name = face.value(LENGTH), heard = root.S88.heldTime?.('FURNACE', name.toUpperCase(), face.bpm()); return !heard || heard === name.toUpperCase() ? name : msg('fx-time-held', { time: name, heard: heard.toLowerCase().replace(/ t$/, ' T') }); };
   const loopY = (g, p) => g.loop.y + g.loop.h - 12 - (g.loop.h - 24) * p[FEED] / 100;
+  /** a stage's dot rides on its curve: harder is higher, the lean is sideways */
+  const ride = (q, s) => { const x = 0.3 + 0.25 * lin(s[LEAN], -1, 1), y = s[ON] >= 50 ? curve(pick(s[CURVE], 13), lin(s[AMOUNT], 0, 48), lin(s[LEAN], -1, 1), x) : x; return inside(q, x, y); };
   function place(p, w) {
     const g = plan_, sel = face.selected(), dots = {};
     for (const b of g.boxes) {
       const q = parts(b, p), s = p.slice(at(b.i, 0), at(b.i + 1, 0));
-      dots['curve' + (b.i + 1)] = { pad: q, x: q.x + 22 + (q.w - 44) * s[LEAN] / 100, y: q.y + q.h - 22 - (q.h - 44) * s[AMOUNT] / 100 };
+      const [x, y] = ride(q, s); dots['curve' + (b.i + 1)] = { pad: q, x, y };
       if (q.strip) dots['filter' + (b.i + 1)] = { x: q.strip.x + clamp(6 + (q.strip.w - 12) * LOG(exp(s[FREQ], 30, 18000)), 22, q.strip.w - 22), y: q.strip.y + q.strip.h - 14 - (q.strip.h - 28) * s[RES] / 100 };
       const head = heads[b.i]; head.style.left = f1(b.x) + 'px'; head.style.top = f1(b.y) + 'px'; head.style.width = f1(b.w) + 'px';
     }
@@ -295,12 +260,12 @@ function shape(face) {
     if (small) return { html: still, at: {}, word: 'settings', text: '' };
     const out = [], say = [];
     const time = [MS, LENGTH, NOTE][pick(p[CLOCK], 4)], near = p[FEED] > 0 || plan_.join === LATE, g = plan_;
-    if (near) { const d = loopY(g, p), x = g.loop.from + 24; const said = face.value(FEED) + ' · ' + (time == null ? face.value(CLOCK) : time === LENGTH ? lengthSaid() : face.value(time)) + (p[FLIP] >= 50 ? ' · −' : ''); const dot = time == null ? (g.loop.from + g.loop.to) / 2 : x + (g.loop.to - 24 - x) * p[time] / 100, right = dot > w / 2; out.push(text(dot + (right ? -26 : 26), d - 8, said, right ? 'end' : 'start')); }
+    { const d = loopY(g, p), x = g.loop.from + 24; const said = sheet.groups[5].label + (!near ? '' : ' ' + face.value(FEED) + ' · ' + (time == null ? face.value(CLOCK) : time === LENGTH ? lengthSaid() : face.value(time)) + (p[FLIP] >= 50 ? ' · −' : '')); const dot = time == null ? (g.loop.from + g.loop.to) / 2 : x + (g.loop.to - 24 - x) * p[time] / 100, right = dot > w / 2; out.push(text(dot + (right ? -26 : 26), d - 8, said, right ? 'end' : 'start')); }
     if (row) {
       const m = row.slice(READ);
       for (const b of g.boxes) {
         const q = parts(b, p), s = p.slice(at(b.i, 0), at(b.i + 1, 0)), lo = clamp(m[4 * b.i], -1, 1), hi = clamp(m[4 * b.i + 1], -1, 1); if (s[ON] < 50 || hi - lo < 0.002) continue;
-        const kind = pick(s[CURVE], 13), c = made(kind, lin(s[AMOUNT], 0, 48)), b0 = lin(s[LEAN], -1, 1) * LEANS, rest = c.f(b0), f = x => c.f(x * c.g + b0) - rest;
+        const kind = pick(s[CURVE], 13), c = made(kind, lin(s[AMOUNT], 0, 48)), b0 = leaning(kind, lin(s[AMOUNT], 0, 48), lin(s[LEAN], -1, 1)), rest = c.f(b0), f = x => c.f(x * c.g + b0) - rest;
         out.push(path('fn-now', trace(q, f, lo, hi)), path('fs-stem', `M${f1(q.x + q.w - 3)} ${f1(inside(q, 0, m[4 * b.i + 2])[1])}V${f1(inside(q, 0, m[4 * b.i + 3])[1])}`));
         for (const x of [lo, hi]) { const [a, d] = inside(q, x, f(x)); out.push(`<circle class="fs-ball" cx="${f1(a)}" cy="${f1(d)}" r="4"/>`); }
       }
@@ -343,9 +308,9 @@ function board({ ctx, sheet, h, control, shown, hears }) {
     ctx.refresh();
   };
   ctx.choose(seats(p())[0]);
-  return { tabs: h('div', { class: 'fn-tabs' }, tabs), display: always, row };
+  return [h('div', { class: 'fn-tabs' }, tabs), row, always];
 }
 
-root.S88Furnace = { shape, board, curve, numbers, whole, response, uses, seats, plan };
+root.S88Furnace = { shape, board, curve, response, uses, seats, plan };
 if (typeof module !== 'undefined') module.exports = root.S88Furnace;
 })(typeof window !== 'undefined' ? window : globalThis);

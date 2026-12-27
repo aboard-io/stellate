@@ -2,6 +2,7 @@
 // PICTURES BY ADDRESS: each is asked for once, is there when it is there, and those used longest ago are let go. MIT
 
 /** a picture shown small is kept small: a folder of large ones would fill a phone */ const SMALL = 512;
+/** so many bytes of them the graphics processor holds, and more only while more are in sight */ const BYTES = 96 * 2 ** 20;
 /** ok: it can be drawn. small, big: what the graphics processor has of it
  * @typedef {{ img: HTMLImageElement, ok: boolean, small: WebGLTexture | null, big: WebGLTexture | null, bytes: number,
  *   seen: number }} Picture */
@@ -18,8 +19,11 @@ function pictured(src) {
 /** @param {() => void} woke */
 function pictures(woke) {
   /** @type {Map<string, Picture & { failed?: number }>} */ const all = new Map();
-  let n = 0, shut = false;
+  let n = 0, shut = false, held = 0, first = 0;
+  const nothing = (/** @type {Picture} */ p) => { p.small = p.big = null; held -= p.bytes; p.bytes = 0; };
   return {
+    /** a frame begins: what is asked for from now on is in sight */ begin() { first = n + 1; },
+    /** the graphics processor has so many bytes more of one @param {Picture} p @param {number} bytes */ took(p, bytes) { p.bytes += bytes; held += bytes; },
     /** @param {string} src @returns {Picture} */
     get(src) {
       if (shut || !pictured(src)) return { img: /** @type {any} */ (null), ok: false, small: null, big: null, bytes: 0, seen: ++n };
@@ -40,14 +44,20 @@ function pictures(woke) {
       p.seen = ++n;
       return p;
     },
-    /** @param {(t: WebGLTexture) => void} free @param {number} [most] */
-    trim(free, most = 120) {
-      if (all.size <= most) return;
-      const old = [...all].sort((a, b) => (b[1].failed ? 1 : 0) - (a[1].failed ? 1 : 0) || a[1].seen - b[1].seen).slice(0, all.size - most);
+    /** Those that were seen longest ago are let go, but none that is in sight: that would come again in the next frame
+     * @param {(t: WebGLTexture) => void} free @param {number} [most] @param {number} [bytes] */
+    trim(free, most = 120, bytes = BYTES) {
+      if (all.size <= most && held <= bytes) return;
+      const old = [...all].filter(([, p]) => p.failed || p.seen < first)
+        .sort((a, b) => (b[1].failed ? 1 : 0) - (a[1].failed ? 1 : 0) || a[1].seen - b[1].seen);
       for (const [src, p] of old) {
+        if (all.size <= most && held <= bytes) break;
+        // (where there is only too much of them, one that the processor has nothing of may stay)
+        if (all.size <= most && !p.bytes) continue;
         p.img.onload = p.img.onerror = null;
         if (p.small) free(p.small);
         if (p.big) free(p.big);
+        nothing(p);
         all.delete(src);
       }
     },
@@ -55,12 +65,11 @@ function pictures(woke) {
     rest(free) {
       for (const p of all.values()) {
         for (const t of [p.small, p.big]) if (t) free(t);
-        p.small = p.big = null;
-        p.bytes = 0;
+        nothing(p);
       }
     },
     /** what the graphics processor had is gone */
-    forget() { for (const p of all.values()) { p.small = p.big = null; p.bytes = 0; } },
+    forget() { for (const p of all.values()) nothing(p); },
     /** @param {(t: WebGLTexture) => void} [free] */
     close(free) {
       shut = true;
@@ -70,8 +79,9 @@ function pictures(woke) {
         if (p.big) free?.(p.big);
       }
       all.clear();
+      held = 0;
     },
-    get bytes() { return [...all.values()].reduce((a, p) => a + p.bytes, 0); },
+    get bytes() { return held; },
   };
 }
 /** @param {HTMLImageElement} img @returns {HTMLCanvasElement} */

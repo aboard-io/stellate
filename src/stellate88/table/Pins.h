@@ -53,9 +53,12 @@ template <class F> void pass(World& w, double gear, float worn, F&& met) {
     const bool back = t < f;
     const double lo = (back ? t : f) - EDGE, hi = (back ? f : t) - EDGE;
     if (!(hi > lo) || hi - lo > count) return;
+    const double least = hi - lo + 0.04, most = count - 0.06 - 0.24 * double(worn * worn);
     for (int i = 0; i < p.pins; ++i) {
         const double at = double(p.pin[i][0]);
         if (at >= count) continue;
+        const double ahead = at - lo - std::floor((at - lo) / count) * count;
+        if (ahead > least && ahead < most) continue; // (however late it is, not in this step)
         double gap = count; // (to the peg before it: how long the nose has had to come down)
         for (int k = 0; k < p.pins; ++k) if (k != i && double(p.pin[k][0]) < count) {
             double d = back ? double(p.pin[k][0]) - at : at - double(p.pin[k][0]);

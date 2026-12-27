@@ -1,0 +1,12 @@
+# BASEMENT FUSE: A thrown step at every turn of the slow oscillator, to the filter, over a held square.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-fuse.spl
+# @icon T_OSC
+# @title Basement Fuse
+# @about Random steps in a filter, in time or not.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT FUSE"), {saw: 0, pulse: 0.9, sub: 0.3, lfo_wave: 2, rate: 8, lfo: 0.62, cutoff: 800, resonance: 0.78, env: 0, sustain: 1, keys: 0.2})
+patch.value key="gain" value=-7.40
+pattern.len value=16
+note.add notes=acid(43, "0 - - - - - - - 5 - - - 3 - - -")

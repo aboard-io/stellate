@@ -1,0 +1,12 @@
+# TURNSTILE LATE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-late.spl
+# @icon T_OSC
+# @title Turnstile Late
+# @about The last train: a bass and three far lights.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE LATE"), {octave1: 2, octave2: 2, octave3: 2, octave4: 2, wave1: 2, wave4: 4, cutoff: 120, emphasis: 0.5, contour: 0.3, attack: 0.4, decay: 2.4, sustain: 0.1, loud_attack: 0.03, loud_let_go: 1.8, let_go: 1.8, again: 1, follow: 0.3})
+patch.value key="gain" value=2.00
+pattern.len value=32
+note.add notes=chords(36, [[0, 8, [0, 15, 19, 22]], [8, 8, [-2, 14, 17, 21]], [16, 8, [-4, 12, 15, 19]], [24, 8, [-5, 11, 14, 17]]])

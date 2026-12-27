@@ -1,0 +1,12 @@
+# BELLWETHER SIREN
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-siren.spl
+# @icon T_OSC
+# @title Bellwether Siren
+# @about The free hand is as long as it goes, at a quarter of the pitch: the wave runs backwards and comes again.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER SIREN"), {cross: 0.2, timbre: 0.6, symmetry: 0.5, west: 1, west_ratio: 0.25, beat: 0.3, loose: 0.5, index: 0.2, ratio: 1, attack: 0.2, decay: 3, sustain: 0.8, release: 1.2})
+patch.value key="gain" value=-7.20
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [0, 12]], [16, 15, [1, 13]]])

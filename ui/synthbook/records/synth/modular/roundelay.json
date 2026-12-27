@@ -1,0 +1,133 @@
+{
+  "id": "synth/modular/roundelay",
+  "title": "Roundelay",
+  "sentence": "Three voices in a ring, and each of them bends the next.",
+  "sound": "racks:roundelay",
+  "chain": {
+    "makes": "Three folded sines, each at a step of its own over the key.",
+    "shapes": "Each one bends, folds, rings or lets through the next, all the way round to the first.",
+    "stands": "The three stand apart, left, middle and right, each behind its own gate."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C4"
+    ],
+    "riff": "E3= C3= G3= D3= A2= E3=",
+    "bpm": 76,
+    "how": "One key at a time, and slowly. Each key is a chord of three."
+  },
+  "question": "Which of the three voices do you hear last, and is it the one that began?",
+  "defines": [
+    {
+      "what": "Three, not one",
+      "listen": "One key gives a chord that is wider than the hand: a root, a fifth and a tenth, each in its own place in the room.",
+      "on": "stands",
+      "remove": {
+        "level2": 0,
+        "level3": 0
+      },
+      "then": "One voice is left, in the middle. The others still bend it, and are not heard.",
+      "measure": {
+        "name": "width",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A chord inside a note",
+      "listen": "Between the partials of the key lie those of the other two. The ear hears one thing with many colours.",
+      "on": "makes",
+      "remove": {
+        "play": 0,
+        "step2": 0,
+        "step3": 0
+      },
+      "then": "All three sing one note. It is thick, and it is no chord.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Edges from the fold",
+      "listen": "There is wood in each voice. Each sine is bent back where it would have gone too far.",
+      "on": "shapes",
+      "remove": {
+        "fold1": 0,
+        "fold2": 0,
+        "fold3": 0
+      },
+      "then": "Three sines are left, with the little that they do to one another.",
+      "measure": {
+        "name": "band",
+        "goes": "down",
+        "of": [
+          1500,
+          3500
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Devoured",
+      "say": "Each bends the next as hard as it can, and the last bends the first.",
+      "set": {
+        "mod12": 1,
+        "mod23": 1,
+        "mod31": 1,
+        "round": 1
+      }
+    },
+    {
+      "name": "A round",
+      "say": "The three do not come in together. Each waits for the one before it.",
+      "set": {
+        "play": 2,
+        "after": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/modular/bellwether",
+      "why": "one of them, with a bell in it"
+    },
+    {
+      "to": "synth/modular/west-distributor",
+      "why": "voices that go round a room"
+    },
+    {
+      "to": "synth/modular/brigade",
+      "why": "another way to pass a note along"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "A roundelay is an old song whose line comes back. The three voices here are set in a ring, so that what the first does comes back to it.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In Don Buchla's instruments one oscillator was often there only to move another.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      }
+    ],
+    "inferred": "The ring of three is ours. It was not drawn after a machine that was sold, and nobody measured one for it."
+  }
+}

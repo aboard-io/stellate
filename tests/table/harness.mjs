@@ -112,3 +112,18 @@ export function standard(name, o = {}) {
     const e = await start(T.state(more), { note }); assert(peak(e.render(2)) < 3.9);
   });
 }
+
+// ---- for the instruments (docs/TABLE-THINGS.md, An instrument on the Table)
+/** instrument('clarinet')({ WATER: 12 }, [['hole', 6, 60]]): it on a table and nothing else, its dials in their own units, and what was done to it */
+export const instrument = kind => (o = {}, lies = []) => {
+  const K = T.kind(kind), s = table([[kind, 0, 0, Object.fromEntries(Object.entries(o).map(([k, x]) => [k, T.asked(T.dial(K, k), x)]))], ['out', 60, 20]], [[0, 0, 1, 0, 100, 0]]);
+  s.things[0].lies = lies; return T.state(s);
+};
+/** the note that it has at `from` seconds (a MIDI number), by how well it follows itself */
+export const note = (b, from, n = 8192, long = 1100) => {
+  const x = b.L, o = Math.round(from * SR), r = []; let top = 0;
+  for (let l = 24; l < long; ++l) { let s = 0, p = 0, q = 0; for (let i = 0; i < n; i += 2) { const u = x[o + i], w = x[o + i + l]; s += u * w; p += u * u; q += w * w; } r[l] = s / Math.sqrt(p * q + 1e-20); if (l > 40) top = Math.max(top, r[l]); }
+  for (let l = 25; l < long - 1; ++l) if (r[l] > 0.93 * top && r[l] >= r[l - 1] && r[l] >= r[l + 1]) return 69 + 12 * Math.log2(SR / (l + (r[l - 1] - r[l + 1]) / (2 * (r[l - 1] - 2 * r[l] + r[l + 1]))) / 440);
+  return 0;
+};
+export const near = (a, b, by, what) => assert(Math.abs(a - b) < by, `${what}: ${a.toFixed(2)}, not ${b}`), level = (b, from = SR) => db(rms(b, from));

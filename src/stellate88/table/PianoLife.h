@@ -1,0 +1,132 @@
+// WHAT BECOMES OF A PIANO: it plays the paper that is in it (../PianoRoll.h), it wears (../PianoWear.h), and what is thrown at it may stay on
+// its keys. The instrument itself, its measures and what a blow sounds like are PreparedPiano.h's, which asks here and is told.
+//
+// What the paper and blows do to it lasts until the round ends or somebody mends it. A person's own fingers never harm it: a note
+// played live is not there again after a jump, and what it broke would be.
+#pragma once
+#include "World.h"
+#include "PianoScale.h"
+#include "../PianoRoll.h"
+#include "../PianoWear.h"
+
+namespace s88 {
+namespace tabletop {
+
+class PianoLife {
+    using D = dials::piano;
+    static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS;
+public:
+    // all of it that moves, for the piano's body
+    struct Body { uint32_t seen, blows; RollOfPaper roll; Wear wear; };
+    // what a blow met, as the piano's own look says: which part, which key, and how far along. LEG: which, or -1
+    enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
+    static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
+
+    void reset() { fresh = true; }
+    void begin(World& w, Body& b) { b = {}; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); fresh = true; }
+
+    // how fast it goes to ruin: once at the dial's middle, four times at its end, never at 0
+    static float often(const World& w) { const float v = w.dial(D::WEAR) * 0.02f; return v * v; }
+
+    void step(World& w, Body& b, prepared::Strings& s) {
+        const Put& p = w.me();
+        if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); fresh = true; } // (mended, or written down otherwise)
+        const float much = often(w);
+        if (b.wear.falls(w.dt)) lands(w, b, s, much);
+        // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
+        for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }
+        fresh = false;
+        b.roll.step(w, w.dial(D::PAPER), w.dial(D::CATCHES) > 0,
+            [&](int key, float how) {
+                if (key < LOW || key >= LOW + KEYS) return;
+                if (!w.silent) s.strike(key, how);
+                b.wear.played(key - LOW, how, much, ++b.blows);
+            },
+            [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
+        s.ruin.cracked(s, b.wear.crack);
+        uint32_t now[4] = {};
+        for (int i = 0; i < p.rested; ++i) lies(p.rests[i], now);
+        for (int i = 0; i < 4; ++i) pressed[i] = w.flying > 0 ? pressed[i] & now[i] : now[i]; // (what is on its way to the keys is not there yet)
+    }
+    // the keys that are down: the player's, the paper's, and those that something lies on
+    void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; }
+    // (a grand that hangs on two legs is out of square, and its dampers no longer all come down)
+    float pedal(const Body& b) const { return std::max(b.roll.holds(0) ? 1.f : 0.f, 0.10f * b.wear.lean); }
+    float soft(const Body& b) const { return b.roll.holds(1) ? 1.f : 0.f; }
+
+    // what a blow does to it. from, to: the keys it covers. heard: nullptr when nobody listens, and it is done all the same
+    void struck(World& w, Body& b, prepared::Strings* heard, const Blow& q, What what, int from, int to, float along) {
+        const float much = often(w), joules = q.joules();
+        const uint32_t n = ++b.blows * 7919u + q.n;
+        if (q.with == WRENCH) { if (what == PIN || what == STRING) tightens(b, from, q.twist, std::min(1.f, much), n, heard); return; }
+        w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self);
+        const int many = std::max(1, to - from + 1);
+        const float each = joules / float(many);
+        if (what == STRING) for (int k = from; k <= to; ++k) {
+            // (what is broad and heavy is stopped by the bars and the rim: the strings get a part of it)
+            b.wear.strung(k - LOW, each * 0.7f, q.sharp, much, n + uint32_t(k), heard);
+            const float damps = (-81.3f + 3 - PIANO_SCALE[k - LOW].x0) / (PIANO_SCALE[k - LOW].x1 - PIANO_SCALE[k - LOW].x0); // (they lie just beyond the hammers)
+            if (each > 0.4f && std::fabs(along - damps) < 0.06f && World::some(n + uint32_t(k) * 13u) < 0.2f * each * much) b.wear.takes(k - LOW, along > damps ? Wear::DAMPER : Wear::HAMMER);
+        }
+        if (what == KEY) for (int k = from; k <= to; ++k) {
+            b.wear.played(k - LOW, std::clamp(0.2f + 0.8f * std::sqrt(each / 0.12f), 0.15f, 1.f), much, n + uint32_t(k));
+            if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) b.wear.takes(k - LOW, Wear::HAMMER);
+        }
+        if (what == LEG) b.wear.kicked(from, joules, much);
+        else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
+        if (heard && joules > 4) shudder(*heard, joules);
+    }
+    static int leg(Vec p) { int best = -1; float near = 17; for (int i = 0; i < Wear::LEGS; ++i) { const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); if (d < near) { near = d; best = i; } } return best; }
+
+    bool quiet(const Body& b) const { return b.wear.down <= 0; }
+    // the crack; a bit for each leg that is gone, and how far over it hangs; where its paper is, and how fast it goes; 1 when the end of
+    // that is off; how far down the pedal is; how much broke; how far ahead of the song the paper is
+    int tell(const Body& b, float* to, float foot) const {
+        int gone = 0;
+        for (int i = 0; i < Wear::LEGS; ++i) gone |= (b.wear.leg[i] == 255) << i;
+        const float v[] = { b.wear.crack, float(gone), b.wear.lean, float(b.roll.at), b.roll.pumps ? b.roll.rate : 0, float(b.roll.loose), foot, float(b.wear.broken), float(b.roll.off) };
+        std::copy_n(v, 9, to);
+        return 9;
+    }
+    static constexpr int SAID = 2 * KEYS;             // how worn each key is: Wear::shown of all, then shown2
+    static void more(const Body& b, uint8_t* to) { for (int i = 0; i < KEYS; ++i) { to[i] = b.wear.shown(i); to[KEYS + i] = b.wear.shown2(i); } }
+
+private:
+    bool fresh = true;                                // the strings have still to be told all of how worn they are
+    int next = 0;
+    uint32_t pressed[4] = {};
+    // the keys under what came to rest there. One goes down under about fifty grams
+    static void lies(const Put::Rest& q, uint32_t* to) {
+        if (q.z < 71 || q.z > 82) return;
+        const float c = std::fabs(s88m::cos(q.turn)), n = std::fabs(s88m::sin(q.turn)), x = q.a * c + q.b * n, y = q.a * n + q.b * c;
+        if (q.x + x < -132 || q.x - x > -120) return;
+        int from = KEYS, to_ = -1;
+        for (int i = 0; i < KEYS; ++i) if (std::fabs(PIANO_SCALE[i].key - q.y) < y + 0.6f) { from = std::min(from, i); to_ = i; }
+        if (to_ < 0 || q.grams / float(to_ - from + 1) < 45) return;
+        for (int i = from; i <= to_; ++i) to[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
+    }
+    static void shudder(prepared::Strings& s, float joules) { s.ruin.tap(s, std::min(0.6f, 0.02f * joules)); }
+    // a wrench on a pin: the string that is lowest goes up, and too far
+    static void tightens(Body& b, int key, float twist, float much, uint32_t n, prepared::Strings* heard) {
+        const int k = key - LOW;
+        if (k < 0 || k >= KEYS) return;
+        if (!(much > 0) || !b.wear.left(k)) { if (heard) heard->ruin.tap(*heard, 0.1f); return; }
+        Wear::Key& a = b.wear.key[k];
+        int low = -1;
+        for (int i = 0; i < Wear::strings(key); ++i) if (!(a.gone >> i & 1) && (low < 0 || a.cents[i] < a.cents[low])) low = i;
+        a.cents[low] = int16_t(std::clamp(float(a.cents[low]) + 45 * twist * much, -900.f, 900.f));
+        if (a.cents[low] > 180 + 60 * World::some(n)) { b.wear.snap(k, low, World::some(n + 1), n, heard); return; }
+        if (heard) { heard->pluck(key, 0.3f, 0.34f); heard->ruin.tap(*heard, 0.05f); }
+    }
+    // the corner that has no leg any more is on the floor
+    static void lands(World& w, Body& b, prepared::Strings& s, float much) {
+        const uint32_t n = ++b.blows * 7919u;
+        if (!w.silent) { s.ruin.jolt(s, 1); s.thump(6); }
+        for (uint32_t i = 0; i < 20; ++i) b.wear.strung(int(World::some(n + i * 3u) * KEYS), 0.25f + 0.5f * World::some(n + i * 3u + 1), 0.35f, much, n + i, w.silent ? nullptr : &s);
+        b.wear.cracks(0.10f * much);
+        w.knock(1);
+    }
+};
+
+} // namespace tabletop
+} // namespace s88

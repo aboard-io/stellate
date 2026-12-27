@@ -1,0 +1,68 @@
+# A guitar on a stand, six fingers that pluck and six that stop the strings. Its sound is in the engine
+# (src/stellate88/Guitar.cpp, Deeds.h, src/stellate88/table/Guitar.h).
+# @title Guitar
+# @about A guitar with a finger for each string. Put a capo on it, screws between its strings and bricks in its box.
+thing guitar v1
+  knob NAIL = 50
+  knob PLACE = 50
+  knob RING = 60
+  knob CAPO = 0
+  knob PEG1 = 85.71
+  knob PEG2 = 85.71
+  knob PEG3 = 85.71
+  knob PEG4 = 85.71
+  knob PEG5 = 85.71
+  knob PEG6 = 85.71
+  knob LOUD = 50
+  native guitar
+  stands 39 24 108
+  weighs 3000
+  solid box 0 -2 0 30 20 8.4
+  solid cylinder 0 -10 0 1.6 94.2
+  solid box 0 -6 88 2.4 9.6 3.4
+  solid box 0 0 6.6 38 10 50
+  solid box 0 5.4 21 17.6 1.6 36
+  solid box 0 1.8 52.6 12.4 9 38
+  solid box 0 1.8 90.4 15 8 17
+  price 2
+  takes screw "Screw" 0.1 5 "g" "Between the strings, so that each has its weight. The note breaks into a bell's."
+  takes cloth "Cloth" 1 40 "mm" "Under the strings. It takes the ring out of them."
+  takes hole "Hole" 10 120 "mm" "Cut in the front. The air comes out sooner, and higher."
+  takes brick "Bricks" 1 7 "" "Put in at the sound hole. There is no room for more."
+  control NAIL "Nail" linear 0 100 "%" "From the flesh of a finger to the point of a plectrum."
+  control PLACE "Place" linear 0 100 "%" "From the bridge to over the neck."
+  control RING "Ring" linear 0 100 "%" "How long it is let ring. Under the middle, a palm lies on it."
+  control CAPO "Capo" choice 0 9 "" "The fret it is clamped at."
+  mark CAPO 0 "Off"
+  mark CAPO 11.1 "1"
+  mark CAPO 22.2 "2"
+  mark CAPO 33.3 "3"
+  mark CAPO 44.4 "4"
+  mark CAPO 55.6 "5"
+  mark CAPO 66.7 "6"
+  mark CAPO 77.8 "7"
+  mark CAPO 88.9 "8"
+  mark CAPO 100.0 "9"
+  control PEG1 "E peg" linear -12 2 "semitones" "Lets the string down."
+  control PEG2 "A peg" linear -12 2 "semitones" "Lets the string down."
+  control PEG3 "D peg" linear -12 2 "semitones" "Lets the string down."
+  control PEG4 "G peg" linear -12 2 "semitones" "Lets the string down."
+  control PEG5 "B peg" linear -12 2 "semitones" "Lets the string down."
+  control PEG6 "High E peg" linear -12 2 "semitones" "Lets the string down."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the guitar is on the table."
+  main PLACE
+  preset "A guitar" NAIL 50 PLACE 50 RING 60 CAPO 0 PEG1 85.71 PEG2 85.71 PEG3 85.71 PEG4 85.71 PEG5 85.71 PEG6 85.71
+  preset "Under the palm" NAIL 80 PLACE 20 RING 18 CAPO 0 PEG1 85.71 PEG2 85.71 PEG3 85.71 PEG4 85.71 PEG5 85.71 PEG6 85.71
+  preset "Let down" NAIL 40 PLACE 70 RING 80 CAPO 0 PEG1 14 PEG2 28 PEG3 35 PEG4 50 PEG5 42 PEG6 57
+  preset "Capo at the fifth" NAIL 65 PLACE 40 RING 65 CAPO 55.6 PEG1 85.71 PEG2 85.71 PEG3 85.71 PEG4 85.71 PEG5 85.71 PEG6 85.71
+  group "The fingers" NAIL PLACE RING
+  group "The guitar" CAPO LOUD
+  group "The pegs" PEG1 PEG2 PEG3 PEG4 PEG5 PEG6
+  in "Nothing. It has no ears."
+  out "The guitar"
+  handle PLACE up
+  when knocked "Its box booms."
+  when blown "Nothing. It is held by the neck."
+  when wet "Nothing to hear. The glue will notice."
+  when tied "Nothing. A string is not shaken by a cord."
+  when alone "Silent. Its fingers wait over the strings."

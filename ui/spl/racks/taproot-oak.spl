@@ -1,0 +1,12 @@
+# TAPROOT OAK: No rings turning: one deep note, six voices of it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/taproot-oak.spl
+# @icon T_OSC
+# @title Taproot Oak
+# @about One key, a chord that goes downwards.
+use "monos"
+
+track.select t=1
+taproot(rack("TAPROOT OAK"), {run: 0, root1: 1, root2: 3, root3: 1, root4: 5, root1_vol: 0.8, root2_vol: 0.7, freq2: 0.08, cutoff: 420, resonance: 0.2, env: 0.4, loud_decay: 1.6, filter_decay: 0.7})
+patch.value key="gain" value=-2.30
+pattern.len value=16
+note.add notes=acid(48, "0 - - . 3 - - . -2 - - . -5 - - .")

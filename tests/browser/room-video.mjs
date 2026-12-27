@@ -84,11 +84,15 @@ try {
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-cut');
   await fits(p);
+  // two on one layer: a list says which is meant
+  await p.evaluate(([thing]) => window.S88C.exec('film.put', { i: 1, thing }), [{ ...o, id: '', name: 'Over it' }]);
+  await p.page.waitForTimeout(100);
   assert.ok(await key('stack').locator('option').count() >= 2);
-  await key('stack').selectOption({ index: 0 });
-  assert.notEqual(await p.locator('.v-clip.on').getAttribute('data-id'), id);
   await key('stack').selectOption({ index: 1 });
+  assert.notEqual(await p.locator('.v-clip.on').getAttribute('data-id'), id);
+  await key('stack').selectOption({ index: 0 });
   assert.equal(await p.locator('.v-clip.on').getAttribute('data-id'), id);
+  await undo();
   await reversible('slip', () => key('slip').press('ArrowRight'));
   assert.ok((await get()).skip > 0);
   assert.equal((await get()).len, o.len);
@@ -364,6 +368,20 @@ try {
   const reel = set => ['CLIP:' + REEL, { layer: 3, at: 0, len: 0, loop: 'LOOP', ...set }];
   const turned = tab => r.locator('[data-k="Settings:' + tab + '"]').click();
   const CHECKS = {
+    'a clip shows what it is, wherever it stands': async () => {
+      await show([{ things: [reel({ at: 12, len: 4 }), word({ at: 0, len: 1 })] }]);
+      const pic = r.locator('.v-clip[data-k="ed.clip.0.' + (await thing(0, 0)).id + '"]');
+      await r.page.waitForFunction(() => document.querySelector('.v-clip img')?.src);
+      const light = await pic.locator('img').evaluate(async e => {
+        await e.decode();
+        const c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = c.height = 16;
+        g.drawImage(e, 0, 0, 16, 16);
+        return Math.max(...g.getImageData(0, 0, 16, 16).data.filter((_, i) => i % 4 < 3));
+      });
+      assert(light > 60, 'its picture is not black: ' + light);
+      assert(await pic.getAttribute('title'), 'its name, when it is rested on');
+    },
     'Escape in a drag lets go of it': async () => {
       const held = { clip: () => r.locator('.v-clip.on'), ruler: () => ed('ruler'),
         picture: () => r.locator('.v-stage'), dial: () => ed('tbeats') };
@@ -372,14 +390,20 @@ try {
         if (name === 'dial') {
           await r.evaluate(() => window.S88DawVideo.run('film.change', { i: 1, set: { mode: 'IRIS IN' } }));
           await ed('seam1').click();
+          await r.page.waitForTimeout(150);
         }
         const [x, y] = await middle(what());
         await mouse.move(x, y);
         await mouse.down();
         await mouse.move(x + 30, y);
+        const was = JSON.stringify(await thing());
+        // (the first lets go of what is held, anywhere in the page, and the next is the room's.)
         await r.page.keyboard.press('Escape');
-        await r.page.locator('.room').waitFor({ state: 'detached' });
         await mouse.move(x + 60, y);
+        assert.equal(await r.page.locator('.room').count(), 1, name + ': the room is still there');
+        assert.equal(JSON.stringify(await thing()), was, name + ': let go');
+        await r.page.keyboard.press('Escape');
+        await r.page.locator('.room').waitFor({ state: 'detached', timeout: 5000 });
         const stuck = await r.evaluate(() => window.S88Plain.dragging);
         await mouse.up();
         await r.evaluate(() => { window.S88Plain.dragging = false; });
@@ -413,7 +437,7 @@ try {
       await mouse.click(rows.x + 76 + 200, rows.y + rows.height - 10);
       await r.page.waitForTimeout(150);
       assert.equal((await thing()).text, 'Typed');
-      assert.equal(await r.locator('.v-what').textContent(), 'Choose a clip');
+      assert.equal(await r.locator('.v-what').count(), 0, 'nothing is chosen, so there is nothing to set');
       assert.equal(await ed('text').count(), 0, 'its settings go with it');
     },
     'a short section keeps what a long one has': async () => {
@@ -437,8 +461,9 @@ try {
       assert.deepEqual([await drawn(0), await drawn(1)], [1, 2], 'nothing drawn past the end of the first');
       await turned('blend');
       await ed('layer').selectOption({ index: 2 });
-      const o = await thing(1);
+      const o = await thing(0);
       assert.deepEqual([o.at, o.len, o.layer], [14, 4, 2]);
+      assert.equal((await thing(1)).layer, 0, 'each section has a picture of its own');
     },
     'From leaves To alone while a film opens': async () => {
       await show([{ things: [reel({ from: 1, to: 3, secs: 5 })] }]);
@@ -544,7 +569,7 @@ try {
       });
       await r.enter('room:video');
       assert.equal(await ed('split').isDisabled(), false);
-      assert.notEqual(await r.locator('.v-what').textContent(), 'Choose a clip');
+      assert.equal(await r.locator('.v-what').count(), 1);
     },
     'the picture gives a hand only what is seen': async () => {
       const chosen = () => r.locator('.v-clip.on').count();
@@ -634,7 +659,7 @@ try {
         })
       );
     }, film64);
-    await d.waitForFunction(() => /own:/.test(JSON.stringify(window.S88.song.film || {})), null, {
+    await d.waitForFunction(() => /own:/.test(JSON.stringify(window.S88.song.sections)), null, {
       timeout: 30000,
     });
     assert.equal(await d.locator('.v-what').textContent(), 'Dropped');

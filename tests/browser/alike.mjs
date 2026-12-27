@@ -134,7 +134,7 @@ async function visit(width) {
   const kits = await cmd('library.alike', { t });
   assert(kits.items.length > 5);
   // (two of the racks are drum machines)
-  assert.deepEqual(kits.items.map(x => x.id).filter(x => !/^(kits:|rack:(club|boom)$)/.test(x)), [], 'kits only');
+  assert.deepEqual(kits.items.map(x => x.id).filter(x => !/^(kits:|rack:(club|boom|mayfly|sideboard|jacquard|glass|cascade)$)/.test(x)), [], 'kits only');
   const drum = await cmd('library.alike', { t, pad: 0 });
   assert(drum.items.length > 10 && !drum.items.some(x => x.id.startsWith('kits:')));
   await near();

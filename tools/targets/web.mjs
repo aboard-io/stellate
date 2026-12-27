@@ -38,7 +38,7 @@ function write({ root: ROOT, out: OUT, was, target }) {
   try { execFileSync(process.execPath, [path.join(import.meta.dirname, 'engine-now.mjs'), ENGINE], { stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' }); }
   catch (e) { throw new Error(String(/** @type {any} */ (e).stderr || e).trim()); }
   const from = (/** @type {string} */ rel) => /^s88engine\.(js|wasm)$/.test(rel) ? path.join(ENGINE, rel) : OVER && fs.existsSync(path.join(OVER, rel)) ? path.join(OVER, rel) : path.join(UI, rel);
-  const NEEDED = ['index.html', 'script.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'sound-ahead.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
+  const NEEDED = ['index.html', 'script.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'sound-ahead.js', 'status.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
 
   const files = [];
   const walk = d => { for (const f of fs.readdirSync(path.join(UI, d)).sort()) { if (f.startsWith('.')) continue; const rel = d ? d + '/' + f : f; if (fs.statSync(path.join(UI, rel)).isDirectory()) walk(rel); else if (!SKIP.has(rel)) files.push(rel); } };
@@ -71,7 +71,7 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
   const read = (/** @type {string} */ rel) => generated.get(rel) ?? fs.readFileSync(from(rel));
-  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
+  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
   // (a page of the last release that is open now asks for its own packs by their names: they stay until the next)

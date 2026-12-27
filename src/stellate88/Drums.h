@@ -27,6 +27,7 @@ struct DrumParams {
     float tone = 0.5f; // 0..1, 0.5 the circuit's own
     float snap = 0.5f; // 0..1
     float decay = 1;   // multiple of the circuit's own decay (env.d / 400)
+    float bend = 0, grit = 0; // 0..1: the two knobs only the newer machines have (posY and posZ); 0 is the circuit as built
     float accent = 0;  // 0..1: the height of the trigger, so an accent is brighter as well as louder
 };
 
@@ -44,10 +45,16 @@ struct DrumState {
     int tick = 0;
     bool done = true;
     uint32_t rng = 22222;
+    double at = -1e6;     // when it was struck, seconds of the song's clock
+    float since = 1e6f;   // seconds since it was struck before: a trigger's capacitor has charged so far
+    float load = 0;       // how hard the others were struck just now, on the same supply
+    float luck = 0;       // this hit's own, -1..1: no two are quite alike where the machine was analogue
     /** SEED for its noise; CLOCK, seconds, where the oscillators that never stop have come to */
     void start(uint32_t seed, double clock = 0);
 };
 
+// the machines of docs/CLONES.md (DrumsMore.cpp): every model after DR_RIDE
+float moreDrums(DrumState& s, const DrumParams& p, float pm);
 // one sample of the model; pm is the operator's modulators (its pitch moved by them)
 float drumSample(DrumState& s, const DrumParams& p, float pm);
 

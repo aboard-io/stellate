@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="hw-controls.css">
 <link rel="stylesheet" href="kit/parts.css">
 <link rel="stylesheet" href="kit/classic-panel.css">
+<link rel="stylesheet" href="kit/drum-bench.css">
+<link rel="stylesheet" href="kit/pictured.css">
 <link rel="stylesheet" href="rack-studio.css">
 <link rel="stylesheet" href="rack-matrix.css">
 <link rel="stylesheet" href="rack-case.css">
@@ -28,7 +30,7 @@
 <link rel="stylesheet" href="kit/rack.css">
 <link rel="stylesheet" href="kit/course.css">
 <link rel="stylesheet" href="kit/labs.css">
-<link rel="stylesheet" href="drone-machine.css"><link rel="stylesheet" href="fourth-hand.css">
+<link rel="stylesheet" href="drone-machine.css"><link rel="stylesheet" href="fourth-hand.css"><link rel="stylesheet" href="sextant.css">
 <link rel="stylesheet" href="kit/sdk-panels.css">
 <link rel="stylesheet" href="kit/window.css">
 <link rel="stylesheet" href="kit/patch.css">
@@ -36,24 +38,8 @@
 <link rel="stylesheet" href="workshop.css">
 <link rel="stylesheet" href="buchla-100.css">
 <link rel="stylesheet" href="kit/hundred-panel.css">
-<link rel="stylesheet" href="kit/lesson.css">
-<link rel="stylesheet" href="kit/lesson-rack.css">
-<link rel="stylesheet" href="kit/lesson-decks.css">
-<link rel="stylesheet" href="kit/lesson-notes.css">
-<link rel="stylesheet" href="kit/lesson-loop.css">
-<link rel="stylesheet" href="theory-ring.css">
-<link rel="stylesheet" href="kit/lesson-rhythm.css">
-<link rel="stylesheet" href="kit/lesson-voices.css">
-<link rel="stylesheet" href="kit/lesson-pitch.css">
-<link rel="stylesheet" href="kit/lesson-melody.css">
-<link rel="stylesheet" href="kit/lesson-chords.css">
-<link rel="stylesheet" href="kit/lesson-colour.css">
-<link rel="stylesheet" href="kit/lesson-chance.css">
-<link rel="stylesheet" href="kit/lesson-sound.css">
-<link rel="stylesheet" href="kit/lesson-words.css">
-<link rel="stylesheet" href="kit/lesson-writing.css">
 <style>html, body { height: 100%; margin: 0 } body { overflow: hidden auto } /* (a room longer than its window is scrolled; room.css holds the page still) */ #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
-<script src="faults.js"></script><script src="kit/sizes.js"></script>
+<script src="faults.js"></script><script src="kit/sizes.js"></script><script src="room-parts.js"></script>
 </head>
 <body>
 <div id="room"></div>
@@ -66,7 +52,8 @@ const opening = (async () => {
   let gone = false;
   addEventListener('pagehide', () => { gone = true; }, { once: true });
   up.S88.wakeFrom(window);
-  await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too, and it is there before what the page has is taken over)
+  // (the song's video is the page's too. A lab that shows it waits for it before what the page has is taken over; no other starts it)
+  if (window.S88RoomParts.VIDEO.includes(id.replace(/^lab:/, ''))) await up.S88Surface.page.g.X.videoReady();
   if (gone) return;
   // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
   const setLanguage = () => {
@@ -95,88 +82,9 @@ const opening = (async () => {
   // (how much of it has come is said where the song's name is: ui/kit/loading.js)
   const L = up.S88Loading?.after, parts = []; addEventListener('pagehide', () => parts.forEach(p => L?.done(p)));
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'), name = src.replace(/\?.*/, ''), part = 'room/' + name; L?.need(part, window.S88Plan?.sizes[name]?.[0]); parts.push(part); s.src = src; s.async = false; s.onload = () => { L?.done(part); res(); }; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
-  const DRAWN = [
-    'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'kit/icons.js',
-    'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js',
-    'kit/sdk-panels.js', 'kit/sdk-canvas.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/life.js',
-    'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js',
-    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js', 'drone-lab.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/done.js',
-    'kit/controls.js', 'videotape.js', 'tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js',
-    'life-lab.js', 'stellate-85.js', 'west-distributor.js', 'model-d-dsp.js', 'model-d.js', 'synthbook.js',
-    'workshop.js', 'optical-labs.js', 'sound-workshops.js', 'buchla-100.js', 'studio-labs.js', 'lesson-room.js', 'lesson-views.js',
-    'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js', 'lesson-views-rhythm.js', 'lesson-views-words.js', 'lesson-views-writing.js', 'lesson-views-sound.js', 'lesson-views-chance.js', 'lesson-views-colour.js', 'lesson-views-chords.js', 'lesson-views-melody.js', 'lesson-views-pitch.js', 'lesson-views-voices.js', 'loop-studio.js', 'picture-page.js', 'sys-previews.js', 'sys-modules.js',
-    'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js',
-    'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/classics/silverfish.js',
-    'kit/classics/boom.js', 'kit/classics/club.js', 'kit/classics/walnut.js', 'kit/classics/quintet.js', 'kit/classics/fieldcase.js',
-    'kit/classics/orrery.js', 'kit/classics/wavecube.js', 'kit/classics/dronelab.js', 'kit/classics/fourthhand.js', 'kit/classics/eightyfive.js', 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/course.js', 'kit/rack-panel.js', 'kit/sketch-paper.js', 'synthbook-sheet.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js',
-    'rack-cube.js', 'rack-studio.js', 'track-studio.js', 'scope-engine.js', 
-  ];
-  const style = (...files) => {
-    for (const href of files) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      document.head.append(link);
-    }
-  };
-  if (id === 'lab:synthbook') {
-    style('synthbook/page.css');
-    DRAWN.splice(DRAWN.indexOf('synthbook.js'), 0, 'synthbook/page.js');
-  }
-  if (id === 'lab:post-office') {
-    style('kit/plain.css', 'post-office.css');
-    DRAWN.push('print-ink.js', 'post-office-art.js', 'post-office.js');
-  }
-  if (id === 'lab:stoats') {
-    style('kit/plain.css', 'stoats.css');
-    DRAWN.push('stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js');
-  }
-  if (id === 'lab:ant-farm') {
-    style('kit/plain.css', 'ant-farm.css');
-    DRAWN.push('ant-farm-art.js', 'ant-farm.js');
-  }
-  if (id === 'lab:table') {
-    style('kit/plain.css', 'tape-table.css', 'table/table.css');
-    DRAWN.push('table/hands.js', 'table/stand.js', ...window.S88Tabletop.THINGS.map(t => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/page.js');
-  }
-  if (id === 'lab:handwriting') {
-    style('kit/plain.css', 'handwriting.css');
-    DRAWN.push('tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js');
-  }
-  if (id === 'lab:fork') {
-    style('kit/plain.css', 'fork.css');
-    DRAWN.push('fork-sound.js', 'fork-art.js', 'fork.js');
-  }
-  if (id === 'lab:moth') {
-    style('kit/plain.css', 'moth.css');
-    DRAWN.push('moth-art.js', 'moth.js');
-  }
-  if (id === 'lab:third-copy') {
-    style('kit/plain.css', 'third-copy.css');
-    DRAWN.push('sheets-panel.js', 'third-copy-art.js', 'third-copy.js');
-  }
-  if (id === 'lab:advance-notice') {
-    style('kit/plain.css', 'advance-notice.css');
-    DRAWN.push('sheets-panel.js', 'advance-notice-art.js', 'advance-notice.js');
-  }
-  if (id === 'lab:aquarium') {
-    style('kit/plain.css', 'aquarium.css');
-    DRAWN.push('aquarium-art.js', 'aquarium.js');
-  }
-  if (id === 'lab:bad-translator') {
-    style('kit/plain.css', 'bad-translator.css');
-    DRAWN.push('bad-translator-art.js', 'bad-translator.js');
-  }
-  if (id === 'lab:weather') {
-    style('kit/plain.css', 'weather.css');
-    DRAWN.push('print-ink.js', 'weather-art.js', 'weather.js');
-  }
-  if (id === 'lab:controls') {
-    style('kit/plain.css', 'controls-panel.css');
-    DRAWN.push('controls-screen.js', 'controls-panel.js');
-  }
-  await Promise.all(DRAWN.concat('room-host.js').map(load));
+  // (what this kind of room is drawn with, and no more: ui/room-parts.js)
+  window.S88RoomParts.load = load;
+  await window.S88RoomParts.need(...window.S88RoomParts.of(id));
   if (gone) return;
   up.S88Later?.guard?.(window);
   await window.S88RoomHost.open(id, document.getElementById('room'), up);

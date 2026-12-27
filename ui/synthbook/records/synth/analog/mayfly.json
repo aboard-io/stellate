@@ -1,0 +1,146 @@
+{
+  "id": "synth/analog/mayfly",
+  "title": "Mayfly",
+  "sentence": "A small drum machine whose hats and cymbal are one swarm of six square waves.",
+  "sound": "page:mayfly",
+  "chain": {
+    "makes": "Two ringing circuits for the kick, one for each tom, noise for the snare, and six squares for all that is metal.",
+    "shapes": "A decay for each. The squares go through narrow doors, high up, so only their edges get out.",
+    "stands": "Sixteen steps strike them, and an accent strikes harder."
+  },
+  "play": {
+    "keys": [
+      "C-1",
+      "C#-1",
+      "E-1"
+    ],
+    "how": "Keep the hats busy. It is small, so leave the low end to somebody else."
+  },
+  "question": "Can you still hear six tones in the open hat, or is it already metal?",
+  "defines": [
+    {
+      "what": "A kick that is over at once",
+      "listen": "Low, and dry. It rings for less than a tenth of a second, so there is room for a bass between two of them.",
+      "on": "shapes",
+      "remove": {
+        "bdDecay": 1
+      },
+      "then": "It is let ring. There is more of it, and it is in the way of everything.",
+      "measure": {
+        "name": "ring",
+        "goes": "up",
+        "keys": [
+          "C-1"
+        ]
+      }
+    },
+    {
+      "what": "A snare that is mostly wires",
+      "listen": "A short tone in the middle and a burst of hiss over it. The hiss is what cuts through.",
+      "on": "makes",
+      "remove": {
+        "sdSnap": 0
+      },
+      "then": "The wires are taken off. What is left could be a tom.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3000,
+          9000
+        ],
+        "goes": "down",
+        "keys": [
+          "C#-1"
+        ]
+      }
+    },
+    {
+      "what": "Metal that hangs in the air",
+      "listen": "Six squares that do not agree, for a good part of a second. It is the longest thing in the box.",
+      "on": "shapes",
+      "remove": {
+        "ohDecay": 0
+      },
+      "then": "The hat is shut in your hand. All six are gone in a tick.",
+      "measure": {
+        "name": "ring",
+        "goes": "down",
+        "keys": [
+          "E-1"
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "The swarm blown apart",
+      "say": "The six squares are pulled as far from each other as they go.",
+      "set": {
+        "chApart": 1,
+        "ohApart": 1,
+        "cyApart": 1
+      }
+    },
+    {
+      "name": "All ticks",
+      "say": "Every tail is cut off.",
+      "set": {
+        "bdDecay": 0,
+        "sdDecay": 0,
+        "cpDecay": 0,
+        "chDecay": 0,
+        "ohDecay": 0,
+        "ltDecay": 0,
+        "htDecay": 0,
+        "cyDecay": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/tr808",
+      "why": "the larger one of the same house and years: its cymbal is six squares too"
+    },
+    {
+      "to": "synth/analog/tb303",
+      "why": "sold beside it, for the bass"
+    },
+    {
+      "to": "synth/analog/sideboard",
+      "why": "what a rhythm box was before one could write on it"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Roland sold the small silver TR-606 from 1981, to stand beside its bass machine, for a player with no band. It ran on batteries. Both were soon given up, and both were found again second hand by people who made electro and acid house.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Its kick is two resonant circuits, one near 60 Hz and one near 130 Hz, struck together.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "D. Schmidt",
+        "title": "TR-606 Bass Drum",
+        "year": 2005,
+        "where": "Monash University, users.monash.edu"
+      }
+    ],
+    "inferred": "The kick’s two circuits are set by a published reading. The pitches of the six squares come from a simulation others have made of the circuit. The toms, the snare and the clap, which the old one did not have, are set by ear and ours."
+  }
+}

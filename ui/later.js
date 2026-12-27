@@ -17,7 +17,7 @@
 'use strict';
 /** keeps: what it puts in a list by name (S88LabStore, S88Hosts), found by bring */
 /** @typedef {{ keeps?: Record<string, string[]>, hash?: string, file: string, lines: number, names: Record<string, string>, with?: string[], needs?: string[], about?: number, commands?: [string, string, number, any][] }} Part */
-/** @typedef {{ shapes: string[], order: string[], files: Part[], late?: [string, string][], next?: string[], pack?: { file: string, size: number, at: Record<string, [number, number, string]> } }} Index */
+/** @typedef {{ shapes: string[], order: string[], files: Part[], late?: [string, string][], near?: string[], next?: string[], pack?: { file: string, size: number, at: Record<string, [number, number, string]> } }} Index */
 const I = /** @type {Index | undefined} */ (root.S88LaterIndex), doc = root.document;
 let all = I ? I.files : [], parts = new Map(all.map(p => [p.file, p])); const state = /** @type {Map<string, 'runs' | 'ran'>} */ (new Map());
 const log = /** @type {{ file: string, at: number, ms: number, by: string }[]} */ ([]), told = /** @type {((file: string, names: string[]) => void)[]} */ ([]);
@@ -26,7 +26,7 @@ const here = doc ? (doc.currentScript?.src || root.location.href).replace(/[?#].
 
 // ======================================================================= the text of a file, and running it
 let run = /** @type {((file: string) => void) | null} */ (null), text = /** @type {Uint8Array | null} */ (null), coming = /** @type {Promise<void> | null} */ (null);
-const own = /** @type {Map<string, string>} */ (new Map());
+const own = /** @type {Map<string, string>} */ (new Map()), NEAR = 's88_near';
 /** a part that did not come: whoever asked says so in plain words, and it may be asked for again */
 const missing = (/** @type {string} */ file, /** @type {any} */ why) => Object.assign(new Error(file + ' did not come' + (why ? ': ' + why : '')), { part: file });
 // AN OPEN PAGE IS OF ONE RELEASE. The index says what each text was when it was written, and a text that is another is not run: a new
@@ -177,8 +177,15 @@ const Later = root.S88Later = {
   waits: (/** @type {string} */ file) => parts.has(file), did: (/** @type {string} */ file) => { done = file; }, probe: (/** @type {string} */ _s) => {},
   /** files that something slow is about to use, run one at a time with room between them for a hand @param {string[]} files */
   gently: async files => { for (const f of files) if (!Later.ran(f)) { await new Promise(r => setTimeout(r)); need(f, 'gently'); } },
+  /** the texts that the start is about to use are asked for now, all together: those of the last start here, or OTHERS. One that has not
+   *  come when it is used is read then @param {string[]} [others] */
+  near: (others = []) => {
+    let l = others; try { l = JSON.parse(root.localStorage.getItem(NEAR) || '') || others; } catch (e) { /* (a first visit) */ }
+    for (const f of l) if (parts.has(f) && !state.has(f)) root.fetch(here + f + tag).then(r => r.ok ? r.text() : null).then(t => { if (t && !state.has(f)) own.set(f, t); }, () => {});
+  },
   /** the song is on screen: the text of what waits is brought in when the page has nothing to do. Resolves then, or when it did not come */
   soon: () => new Promise(come => {
+    try { root.localStorage.setItem(NEAR, JSON.stringify(log.map(x => x.file).slice(0, 60))); } catch (e) { /* (it is not kept) */ }
     Later.guard(root);
     const idle = (/** @type {() => void} */ go) => (root.requestIdleCallback || root.setTimeout)(go, root.requestIdleCallback ? { timeout: 6000 } : 250);
     idle(async () => {

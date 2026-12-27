@@ -717,6 +717,10 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 int Engine::keyOf(const Voice& v, const Patch& P) {
     return v.stack[keyAt(v, P)];
 }
+double Engine::overKey(const Voice& v) {
+    int far = 0; for (int j = 0; v.pad < 0 && j < v.nstack; ++j) if (std::abs(v.stack[j] - v.note) > std::abs(far)) far = v.stack[j] - v.note;
+    return far;
+}
 int Engine::keyAt(const Voice& v, const Patch& P) {
     int k = std::max(0, v.nstack - 1);
     if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) if (P.priority == KP_LOW ? v.stack[j] < v.stack[k] : v.stack[j] > v.stack[k]) k = j;
@@ -1653,6 +1657,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.tone = clampf((o.pos + tpos) / 127, 0, 1);
             d.snap = o.snap / 100;
             d.decay = o.env.d / 400 * envK;
+            d.bend = o.posY / 127; d.grit = o.posZ / 127;
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
             if (drums && v.pad >= 0 && tr.genT) { // PAD n TUNE, TONE, SNAP, DECAY: a lane's value or none, and the routes, on top of its own
                 const int at = padDrumDest(v.pad);

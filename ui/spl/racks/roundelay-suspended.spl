@@ -1,0 +1,12 @@
+# ROUNDELAY SUSPENDED
+# Run from an empty machine: node tools/spl.js ui/spl/racks/roundelay-suspended.spl
+# @icon T_OSC
+# @title Roundelay Suspended
+# @about Fourths, very slow to open, the folding carried round in thirty-two beats.
+use "complex"
+
+track.select t=1
+roundelay(rack("ROUNDELAY SUSPENDED"), {play: 1, step1: 0, step2: 5, step3: 10, fold12: 0.6, fold23: 0.6, fold31: 0.6, spin: 1, beats: 32, fold1: 0.35, fold2: 0.35, fold3: 0.35, attack: 1.8, decay: 5, sustain: 0.85, release: 2.5, spread: 0.5})
+patch.value key="gain" value=-6.00
+pattern.len value=64
+note.add notes=chords(48, [[0, 30, [0]], [32, 30, [3]]])

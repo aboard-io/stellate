@@ -1,0 +1,78 @@
+# A row of mallets on a drum of pins. Each finds its note on whatever stands before it, and hits that.
+# @title Mallets
+# @about A row of mallets on a drum of pins. Each finds its note on whatever stands before it, and hits that.
+thing mallets v1
+  knob COUNT = 20
+  knob GEAR = 71.4
+  knob DEGREE = 0
+  knob OCTAVE = 50
+  knob TEETH = 100
+  knob REACH = 31
+  knob HEADS = 0
+  knob FORCE = 45
+  knob WORN = 10
+  knob NOISE = 30
+  knob HAMMER = 100
+  native mallets
+  stands 19 24 134
+  weighs 5200
+  gear COUNT 3.6 7 alone
+  pins 0:6 4:44 8:69 12:44
+  solid cylinder 0 0 6 2 126
+  solid box 0 0 41 4 24 93
+  price 0.5
+  control COUNT "Steps round" choice 12 32 "" "How many steps the drum has."
+  control GEAR "Turns" choice 0 7 "" "A gear inside turns the drum slower or faster than the teeth."
+  mark GEAR 0 "¼"
+  mark GEAR 14.3 "⅓"
+  mark GEAR 28.6 "½"
+  mark GEAR 42.9 "⅔"
+  mark GEAR 57.1 "¾"
+  mark GEAR 71.4 "1"
+  mark GEAR 85.7 "1½"
+  mark GEAR 100 "2"
+  control DEGREE "Lowest note" choice 1 7 "" "The note of the song's scale that the first mallet looks for."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 2 6 "" "How high its notes are."
+  mark OCTAVE 0 "2"
+  mark OCTAVE 25 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 75 "5"
+  mark OCTAVE 100 "6"
+  control TEETH "Mallets" choice 1 8 "" "How many there are, up the song's scale from the lowest."
+  control REACH "Reaches" linear 10 90 "cm" "How far in front of it they come down."
+  control HEADS "Heads" choice 0 4 "" "What the mallets are made of."
+  mark HEADS 0 "Felt"
+  mark HEADS 25 "Rubber"
+  mark HEADS 50 "Wood"
+  mark HEADS 75 "Brass"
+  mark HEADS 100 "Steel"
+  control FORCE "Force" exp 70 700 "cm/s" "How fast a mallet lands. What it hits wears out with every blow."
+  control WORN "Worn" linear 0 100 "%" "Each pin is late by its own small amount, and always the same one."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  switch HAMMER "Mallets down" "Lift them off and the drum turns without a blow."
+  main FORCE
+  group "Drum" COUNT GEAR WORN
+  group "Notes" DEGREE OCTAVE TEETH
+  group "Blow" FORCE HEADS REACH HAMMER
+  group "Sound" NOISE
+  out "Its iron"
+  prints
+  belt 0 0 13 1.6
+  handle FORCE up
+  handle REACH across
+  preset "Felt, politely" HEADS 0 FORCE 30
+  preset "Like a vibraphone" HEADS 25 FORCE 50
+  preset "A carpenter" HEADS 50 FORCE 72
+  preset "Steel, and no manners" HEADS 100 FORCE 95
+  when knocked "Nothing. It has its own drum to follow."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns its drum."
+  when alone "A weight inside turns it with the song."

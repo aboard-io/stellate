@@ -31,14 +31,14 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
  * manual's contents. A pack comes whole, so what is only sometimes wanted is not here. @type {Record<string, RegExp>} */
 const PACKS = {
   start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^page\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
-  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$/,
+  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$/,
   sounds: /^drawers\/(genres|studies)\.bin$|^drawers\/(patches|kits|ops)\.(json|bin)$/,
   surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
 /** packs: what the page starts with, all of it read by then. later: when a file of it is asked for
  * shows: it says how much has come (ui/kit/loading.js)
  * @type {Record<string, { js?: string, packs: string[], later?: string[], shows?: 'page' | 'room' }>} */
-const PAGES = { 'index.html': { js: 'surface', shows: 'page', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', shows: 'room', packs: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
+const PAGES = { 'index.html': { js: 'surface', shows: 'page', packs: ['start'], later: ['sounds', 'surface'] }, 'room.html': { js: 'room', shows: 'room', packs: [], later: ['studio'] }, 'script.html': { packs: ['start', 'sounds'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
@@ -105,13 +105,13 @@ export const head = (scripts, data, first, plan) => `<script>${plan ? '\nwindow.
   // the start's, when the page has started: whoever wants a file again keeps it, or asks the site)
   const drop = f => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; };
   const open = f => opened[f] || (opened[f] = (async () => {
-    const r = await real(f + v), L = window.S88Loading && S88Loading.start; if (!r.ok) return null;
-    if (L) L.need(f); let come = 0;
+    const r = await real(f + v), L = () => window.S88Loading && S88Loading.start; if (!r.ok) return null; // (it may be here before ui/kit/loading.js is)
+    L()?.need(f); let come = 0;
     const from = r.body.pipeThrough(new DecompressionStream('gzip')).getReader(); let some = new Uint8Array(0);
-    const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; come += some.length; if (L) L.at(f, come); } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
+    const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; come += some.length; L()?.at(f, come); } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
     const list = JSON.parse(new TextDecoder().decode(await take(new DataView((await take(4)).buffer).getUint32(0, true)))), files = new Map(), tell = [];
     for (const [name] of list) files.set(name, new Promise(ok => tell.push(ok)));
-    whole[f] = (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); if (L) L.done(f); })().catch(() => tell.forEach(ok => ok(null)));
+    whole[f] = (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); if (L()) L().done(f); else if (window.S88Plan) S88Plan.start = S88Plan.start.filter(x => x !== f); })().catch(() => tell.forEach(ok => ok(null)));
     if (!first.includes(f)) whole[f].then(() => setTimeout(drop, 15000, f));
     return files; })().catch(() => null));
   if (typeof DecompressionStream === 'function') {
@@ -159,22 +159,34 @@ export function bundle({ files, read, core, maps }) {
   join('core', core.filter(f => !waits.has(f)));
   const packs = /** @type {Record<string, string>} */ ({});
   for (const [name, wants] of Object.entries(PACKS)) { const all = pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])); out.set(packs[name] = named('pack-' + name + '-', all, '.bin'), all); }
+  /** styles as one file @param {string[]} css */
+  const sheetOf = css => Buffer.from(css.map(f => '/* ' + f + ' */\n' + read(f).toString('utf8').replace(/url\((['"]?)(?!data:|https?:|#|\/|['"])([^'")]+)\1\)/g, (_, q, u) => 'url(' + q + path.posix.join(path.posix.dirname(f), u) + q + ')')).join('\n'));
   for (const [page, p] of Object.entries(PAGES)) {
     let html = read(page).toString('utf8');
     if (!LOAD.test(html)) throw new Error(page + ' has no script loader of the known shape');
     let mine = { ...scripts.later, ...scripts.core };
     if (p.js) {
-      // (the Studio and a room list every script they load; the other pages load the core's, then those they name)
-      const all = p.js === 'studio' || p.js === 'room', list = /const (?:CORE|DRAWN) = \[([\s\S]*?)\];/.exec(html);
-      const named = all ? list ? [...list[1].matchAll(/'([\w./-]+\.m?js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [] : JSON.parse(read('page.json').toString('utf8')).files.filter((/** @type {string} */ f) => !waits.has(f)), lost = named.filter((/** @type {string} */ f) => !have.has(f));
-      if (!named.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
-      join(p.js, all ? named : named.filter((/** @type {string} */ f) => !core.includes(f))); mine = all ? scripts[p.js] : { ...mine, ...scripts[p.js] };
+      // (a room's scripts are listed by its kind, ui/room-parts.js: a bundle for each group)
+      if (p.js === 'room') {
+        createRequire(import.meta.url)(path.join(UI, 'room-parts.js'));
+        const { GROUPS, STYLES } = /** @type {{ GROUPS: Record<string, string[]>, STYLES: Record<string, string[]> }} */ (/** @type {any} */ (globalThis).S88RoomParts), styles = /** @type {Record<string, string[]>} */ ({}); mine = {};
+        for (const [g, list] of Object.entries(GROUPS)) {
+          for (const f of list) if (!have.has(f) || mine[f]) throw new Error('ui/room-parts.js names ' + f + (mine[f] ? ' twice' : ', not in ui/'));
+          if (list.length) { join('room-' + g, list); Object.assign(mine, scripts['room-' + g]); }
+        }
+        for (const [g, list] of Object.entries(STYLES)) { const css = sheetOf(list), file = styles[g] = [named('bundle-room-' + g + '-', css, '.css')]; out.set(file[0], css); }
+        const text = read('room-parts.js').toString('utf8'); out.set('room-parts.js', Buffer.from(text.replace('GROUPS, NEEDS, STYLES,', () => 'GROUPS, NEEDS, STYLES: Object.assign(STYLES, ' + JSON.stringify(styles) + '),')));
+      } else {
+        const list = JSON.parse(read('page.json').toString('utf8')).files.filter((/** @type {string} */ f) => !waits.has(f)), lost = list.filter((/** @type {string} */ f) => !have.has(f));
+        if (!list.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
+        join(p.js, list.filter((/** @type {string} */ f) => !core.includes(f))); mine = { ...mine, ...scripts[p.js] };
+      }
     }
     const css = /** @type {string[]} */ ([]);
     html = html.replace(/<link rel="stylesheet" href="([\w./-]+\.css)(?:\?v=\w+)?">\n?/g, (_, f) => { css.push(f); return css.length === 1 ? '<!-- styles -->' : ''; });
     if (css.length) {
       const file = 'bundle-' + p.js + '.css';
-      out.set(file, Buffer.from(css.map(f => '/* ' + f + ' */\n' + read(f).toString('utf8').replace(/url\((['"]?)(?!data:|https?:|#|\/|['"])([^'")]+)\1\)/g, (_, q, u) => 'url(' + q + path.posix.join(path.posix.dirname(f), u) + q + ')')).join('\n')));
+      out.set(file, sheetOf(css));
       html = html.replace('<!-- styles -->', '<link rel="stylesheet" href="' + file + '?v=@BUILD@">\n');
     }
     const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs.concat(p.later || [])) for (const f of files) if (PACKS[k].test(f)) data[f] ||= packs[k];
@@ -182,7 +194,7 @@ export function bundle({ files, read, core, maps }) {
     // (the loader's own end: the first "});" that closes it)
     const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
     const first = p.packs.map(k => packs[k]), scriptsOf = [...new Set(Object.values(mine))];
-    html = html.replace('</head>', () => head(mine, data, first, p.shows === 'page' ? planOf([...first, ...scriptsOf, 'lib/l10n/catalog-en.js', 's88engine.wasm'], [...(p.later || []).map(k => packs[k]), parts], now, parts) : p.shows && planOf(scriptsOf, [], now)) + '</head>');
+    html = html.replace('</head>', () => head(mine, data, first, p.shows === 'page' ? planOf([...first, ...scriptsOf, 'lib/l10n/catalog-en.js'], ['s88engine.wasm', ...(p.later || []).map(k => packs[k]), parts], now, parts) : p.shows && planOf(scriptsOf, [], now)) + '</head>');
     // (the script of a page itself: its lines are what they were from the end of the head on)
     const top = (/** @type {string} */ s) => s.slice(0, s.indexOf('</head>')).split('\n').length;
     lines[page] = [[top(html), page, top(read(page).toString('utf8'))]];

@@ -102,14 +102,14 @@ const digits = (t, at = i => i * 17) => [...t].map((ch, i) => `<g transform="tra
 const ledOf = bpm => digits(String(Math.round(bpm * 10)).padStart(4, ' '), i => i * 17 + (i === 3 ? 6 : 0)) + '<path class="is-lit" d="M50.6,18v0.01"/>';
 // ---- the PROGRAMS: banks of eight of the instrument's own patches, on eight keys, with the bank and the number in red. They are the
 // same patches as the Preset list has, put on the track by the rack page
-const at8 = (list, id) => { const i = list.indexOf(id); return { i, bank: i < 0 ? 0 : i >> 3 }; };
+const at8 = (q, id) => { const i = q.list.indexOf(id), per = q.per || 8; return { i, per, banks: Math.floor(q.list.length / per), bank: i < 0 ? 0 : Math.floor(i / per) }; }; // (PER: how many to a bank, where it is not eight)
 function programs(q, o) {
-  const { i, bank } = at8(q.list, o.rack), sw = (what, x, name, on) => `<button type="button" class="cl-small${on ? ' is-on' : ''}" data-cl-program="${what}" aria-label="${esc(name)}" title="${esc(name)}"${on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(x - 14.5)}px;top:${f(q.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${on == null ? '' : glow(x, q.y - 19, on)}`;
-  return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % 8 + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % 8 + 1))}</svg></div>`
-    + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + (q.list.length >> 3) + ': the next') + Array.from({ length: 8 }, (_, k) => { const id = q.list[bank * 8 + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
+  const { i, bank, per, banks } = at8(q, o.rack), sw = (what, x, name, on) => `<button type="button" class="cl-small${on ? ' is-on' : ''}" data-cl-program="${what}" aria-label="${esc(name)}" title="${esc(name)}"${on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(x - 14.5)}px;top:${f(q.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${on == null ? '' : glow(x, q.y - 19, on)}`;
+  return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % per + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % per + 1))}</svg></div>`
+    + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + banks + ': the next') + Array.from({ length: per }, (_, k) => { const id = q.list[bank * per + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
 }
 function programmer(box, name, now, q) {
-  box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-program]'); if (!b) return; const RS = root.S88RackStudio, { i, bank } = at8(q.list, now), n = q.list.length >> 3, id = b.dataset.clProgram === 'bank' ? q.list[(bank + 1) % n * 8 + Math.max(0, i) % 8] : b.dataset.clProgram; ev.stopPropagation(); RS.program(name, id); });
+  box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-program]'); if (!b) return; const RS = root.S88RackStudio, { i, bank, per, banks: n } = at8(q, now), id = b.dataset.clProgram === 'bank' ? q.list[(bank + 1) % n * per + Math.max(0, i) % per] : b.dataset.clProgram; ev.stopPropagation(); RS.program(name, id); });
 }
 const led = q => `<div class="cl-led" data-cl-led aria-hidden="true" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><svg viewBox="-9 -8 87 35"></svg></div>`;
 const run = q => `<button type="button" class="cl-key2" data-cl-run="${q.what}" aria-label="${q.what === 'start' ? 'Start' : 'Stop'}" style="left:${q.x}px;top:${q.y}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>`;
@@ -161,7 +161,7 @@ function one(box, face, track, hand) {
   wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs);
   if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face, hand); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
-    const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
+    const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box), own = face.spec.tick ? live : knobs; live = () => { own(); D.tick(box, o); go(); };
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);

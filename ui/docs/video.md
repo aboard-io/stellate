@@ -6,7 +6,7 @@ Video is the picture that goes with a song. It is made of scenes, which play one
 
 ## Purpose
 
-Use the editor **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song starts with a video that fits its parts, so you can change that one or make another.
+Use the editor **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song has a video already. It is worked out from the song's parts, tempo and genre, so you can use it as it is or change it.
 
 ## The editor Video
 
@@ -21,7 +21,8 @@ Table: The boxes of the editor Video
 | Box | Function |
 | --- | --- |
 | The picture | Shows the video at the playhead, or the chosen scene while the song is stopped. |
-| The name of the scene | Sets its length and how it comes in. Adds, copies and removes scenes. |
+| **The film** | Sets the look, the first and last words, and the shape of the whole video. |
+| The name of the scene | Says why the scene is as it is. Sets its length and how it comes in. Adds, copies and removes scenes. |
 | **In this scene** | Lists the things in the scene. **On** hides one, and the cross takes it out. |
 | The name of a thing | Sets how the chosen thing moves with the sound, and its own settings. |
 | **Order** | Shows all the scenes. Click one to choose it. |
@@ -31,7 +32,30 @@ Table: The boxes of the editor Video
 
 The scenes can also stand over the tracks. [The row **Video**](timeline.md) has a block for each scene, as long as its bars. Drag its right edge to change its length.
 
-After the last scene, the first plays again. **Write another video** makes new scenes for the whole song, and Undo brings the old ones back.
+After the last scene, the first plays again.
+
+## Changing the whole video
+
+The box **The film** changes every scene at once:
+
+1. Choose a look beside **Look**, such as **Machines** or **The open road**.
+   Every scene gets other pictures, colours and letters. What you changed by hand stays.
+2. Click **Other pictures** for the same look with other pictures in it.
+3. Write the first words beside **Title**, and the last ones beside **Last words**.
+   Both are the name of the song until you change them.
+4. Choose **Upright** beside **Shape** for a phone, or **Square**.
+   The pictures and the words fit themselves to it.
+
+Table: What each part of a song gets
+
+| Part | Picture |
+| --- | --- |
+| Intro | Quiet pictures that fade into one another, with the title. |
+| Build | Cuts that come faster, and a window that opens as the filter of the song opens. |
+| Drop or chorus | A flash, a new picture in each bar, and a jump with each kick. |
+| Break | Calm pictures that fade into one another. |
+| Verse | A picture for two bars. |
+| Outro | The pictures of the intro. The last words land on a cut, and the picture stays until the last sound. |
 
 ## Adding a scene
 
@@ -112,17 +136,15 @@ To let a thing move with the notes of a track:
 
 ## Following the parts of the song
 
-**Follow the song’s parts** joins the scenes of the video to the parts of the song. Each part has a picture, and a part that comes again shows the same one. A part that is moved, copied or made longer takes its picture with it.
+The video has one scene for each part of the song. A part that is moved, copied or made longer takes its picture with it, and a new part has one at once. A change of the length of a scene changes the song too.
 
-To give one appearance of a part a picture of its own:
+What you change in a scene stays, whatever look the video has next. To go back to the scene as it was made, click **As it was made** in the box with its name.
 
-1. Click **Follow the song’s parts**.
-   The names and the lengths of the scenes are those of the parts.
-2. Click a scene in **Order**.
-3. Click **This time only**.
-   A change to this scene now stays in this scene.
+A picture that you slowed, coloured or gave an effect is yours too, and stays in the next look. To give its colour and effects to the pictures of every scene, click **Same in every scene** in **Colour** or **Effects**.
 
-**Use shared picture** goes back to the picture that all of them have, and **Repeat part** plays the part once more after itself. While the two are joined, a change of the length of a scene changes the song too.
+To make a whole build longer, open the menu of the part in the Song view and choose a length. The filter that opens over it is drawn out to the drop, and the pictures go on.
+
+A video that a script puts in can have scenes of its own. **Follow the song’s parts** fits those scenes to the parts of the song.
 
 ## Watching the film
 

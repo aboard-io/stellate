@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-// The film that follows the music's sections: a scene for each, shared until one has a picture of its own, a New School patch on a
+// The film that follows the music's sections: a scene for each, worked out from the song, with what a hand changed over it, a New School patch on a
 // picture kept by its track wherever the track goes, and all of it there after a reload. By the video's own actions (ui/kit/video.js).
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
@@ -11,19 +11,18 @@ try {
   await page.goto(home()); await whole(page); await ready();
   const state = () => page.evaluate(() => {
     const s = window.S88.song, p = window.S88Video.project();
-    return { linked: !!s.film?.linked, count: s.sections.length, scenes: p.scenes.map(x => [x.name, x.bars, x.bg, x.objects[0]?.patch]), errors: window.S88Doc.errors };
+    return { linked: window.S88App.film.linked(s), count: s.sections.length, scenes: p.scenes.map(x => [x.name, x.bars, x.bg, x.objects[0]?.patch]), errors: window.S88Doc.errors };
   });
   const edit = (op, opts = {}) => page.evaluate(([op, opts]) => window.S88Video.act({ do: 'video_' + op, ...opts }), [op, opts]);
-  await edit('link');
   const a = await state();
   assert.equal(a.linked, true, JSON.stringify(a.errors));
   assert.equal(a.scenes.length, a.count);
-  await edit('repeat');
   await edit('scene_set', { field: 'bg', value: '#fe1234' });
+  await edit('repeat');
   let b = await state();
   assert.equal(b.count, a.count + 1);
   assert.equal(b.scenes[0][2], '#fe1234');
-  await edit('private');
+  assert.equal(b.scenes[1][2], '#fe1234', 'the copy has what was changed');
   await edit('scene_set', { field: 'bg', value: '#ffffff' });
   await edit('scene_bars', { bars: 7 });
   b = await state();

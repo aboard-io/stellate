@@ -3,7 +3,7 @@
 let genre = {
   name: "SECONDA PRAT", group: "BAROQUE", year: 1610, place: "Venice", tempo: [54, 68],
   feel: {loose: true},
-  key: "D", scale: "harmonic minor", tune_scale: "minor", tuning: "MEANTONE",
+  key: "D", scale: "harmonic minor", tune_scale: "minor", tuning: "MEANTONE MINOR",
   harmony: {
     verse: [[1, 1, {chord: 7, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 5, 5], [1, {chord: 5, as: "m7"}, 4, 4, {chord: 2, as: "m7b5"}, 5, 5, 1]],
     chorus: [1, 4, 5, 1], bridge: [{chord: 3, as: "major"}, {chord: 7, as: "major"}, 4, 5],

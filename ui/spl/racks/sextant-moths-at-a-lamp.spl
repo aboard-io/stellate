@@ -1,0 +1,10 @@
+# SEXTANT MOTHS AT A LAMP
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-moths-at-a-lamp.spl
+# @icon T_OSC
+# @title Sextant Moths at a Lamp
+# @about Small wings, never twice in one place.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT MOTHS AT A LAMP"), "moths-at-a-lamp", {})
+note.add notes=[{s: 0, n: 48, l: 15, v: 90}, {s: 8, n: 55, l: 7, v: 76}]

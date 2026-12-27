@@ -238,6 +238,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing the song as text](../spl-tools.md#changing-the-song-as-text), Tools
 - [Changing the tempo and the swing of the whole song](../timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song), Arranging a song
 - [Changing the tempo during a song](../timeline.md#changing-the-tempo-during-a-song), Arranging a song
+- [Changing the whole video](../video.md#changing-the-whole-video), Video
 - [Changing where a sample starts](../samples.md#changing-where-a-sample-starts), Samples
 - [CHAOS](ref-operators.md#chaos), Operators
 - [Character](ref-filters.md#character), Filters
@@ -444,6 +445,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors while loading libraries](../spl-errors.md#errors-while-loading-libraries), Error messages
 - [EUCLID](ref-mangles.md#euclid), Mangles
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
+- [Every fourth bar](../one-line.md#every-fourth-bar), A song in one line
 - [EXCITER](ref-inserts.md#exciter), Insert effects
 - [Expectations](../spl-tests.md#expectations), Tests
 - [Experimental](ref-filters.md#experimental), Filters
@@ -535,6 +537,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
 - [Functions that call themselves](../spl-functions.md#functions-that-call-themselves), Functions
 - [Functions that run commands](../spl-functions.md#functions-that-run-commands), Functions
+- [FURNACE](ref-inserts.md#furnace), Insert effects
 - [FUZZ](ref-inserts.md#fuzz), Insert effects
 
 ## G
@@ -966,6 +969,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
+- [Played with others](../one-line.md#played-with-others), A song in one line
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
 - [Playing a synth or a rack on a track](../racks.md#playing-a-synth-or-a-rack-on-a-track), Modular racks

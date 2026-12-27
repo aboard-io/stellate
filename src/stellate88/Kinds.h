@@ -15,8 +15,10 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace s88 { namespace fmv { struct Moves; } }
 namespace s88 {
 namespace material { struct Settings; }
+struct Deeds; // (Deeds.h)
 struct Op;
 struct Resynth;
 struct Sample;
@@ -89,6 +91,7 @@ template <int N> struct Strokes {
 struct Laid : Strokes<64> { void clear(); }; // (clear: nobody's, and nothing on it)
 struct Ctl {
     const material::Settings* material = nullptr;
+    const Deeds* deeds = nullptr;      // what hands have done to the instrument's body, on the Table (Deeds.h); null: nothing
     const float* lanes = nullptr;
     const Op* op = nullptr;
     const Sample* smp = nullptr; // the operator's sample (a kind that takes one), or null
@@ -121,6 +124,7 @@ struct Ctl {
     bool wide = false;                 // an envelope is laid over the model: one with a breath of its own keeps it open (breath, below)
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    double over = 0;                   // semitones from the key that sounds to the furthest one held with it (a MONO track; 0 with one key)
     bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
     bool stays = false;                // a plucked one's: the finger stays on the string as the note ends (Section.cpp)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
@@ -156,6 +160,7 @@ struct Ctl {
     const float* rack = nullptr;
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
+    const fmv::Moves* moves = nullptr; // what cords and an algorithm of one's own bring to FM6 (FmVoice.h; UnitSextant.cpp), or null
     uint64_t now = 0;
     double clock = 0;                  // seconds since PLAY: what the hands' and the breath's unsteadiness runs on, so a song is played alike
     Laid* laid = nullptr;              // as the note starts, the pair of drums it is played on; null: a stroke heard alone
@@ -300,6 +305,9 @@ extern const Model CLARINET, BASS_CLARINET, REED_CHANTER, REED_SHEHNAI;
 extern const Model DRONES; // Drones.cpp (WIND)
 extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA, FLUE_BOTTLE, FLUE_WHISTLE, FLUE_NEY, FLUE_KAVAL, FLUE_QUENA, FLUE_TIN, REED_UILLEANN; // Flue.cpp (WIND)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
+// what a picture wants of a horn that sounds: how far its slide or its valves are out, semitones, and how far the lips are parted, mm
+float slideOf(const void* state); float lipsOf(const void* state);
+float reedOf(const void* state); // (how far a reed is off its lay, 1 at rest: Reed.cpp)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA, BRASS_CORNETT; // Brass.cpp (BRASS)
 extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND; // StruckKeys.cpp (STRUCK, docs/STRUCK.md)
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,

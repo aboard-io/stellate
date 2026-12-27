@@ -1,4 +1,4 @@
-// The browser scripts, in Chromium: node tests/browser/run.mjs [part of a name] (JOBS=2 at once; pwa-* after
+// The browser scripts, in Chromium: node tests/browser/run.mjs [part of a name] (JOBS=2 at once; pwa-* and opening after
 // tools/build.mjs web, which it runs when they are asked for). Prints what failed; exits 1 on a failure.
 import {spawn, execFileSync, spawnSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
@@ -11,7 +11,7 @@ const has = tool => !spawnSync(tool,['-version']).error;
 const SHARED = ['run.mjs','site.mjs','room.mjs','loop-page.mjs']; // (what the scripts share, not scripts)
 const todo = readdirSync(here).filter(f=>f.endsWith('.mjs') && !SHARED.includes(f) && f.includes(only)).sort();
 if (!todo.length) { console.error('no browser script matches '+only); process.exit(2); }
-if (todo.some(f=>f.startsWith('pwa-'))) execFileSync('node',['tools/build.mjs','web'],{cwd:root,stdio:'inherit'});
+if (todo.some(f=>f.startsWith('pwa-')||f==='opening.mjs')) execFileSync('node',['tools/build.mjs','web'],{cwd:root,stdio:'inherit'});
 
 let bad = 0, left = 0;
 const total = todo.length, limit = +(process.env.SECONDS||240)*1000;

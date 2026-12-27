@@ -1,0 +1,16 @@
+# SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin.
+# About 13 seconds: "Slow rock", then "Rhumba", with the machine's first kit. Both are in its own book of beats.
+use "songs"
+song.init
+song.name value="SIDEBOARD"
+song.bpm value=96
+tracks(1)
+drums(0, "SIDEBOARD", "Sideboard machine kit", 100, [0, 0, 0])
+pattern.name value="SLOW ROCK"
+drum.beat hits=[[0,0,{v: 118,a: 1}],[0,6,{v: 118,a: 1}],[0,8,{v: 100}],[1,3,{v: 118,a: 1}],[1,9,{v: 118,a: 1}],[3,0,{v: 100}],[3,2,{v: 100}],[3,4,{v: 100}],[3,6,{v: 100}],[3,8,{v: 100}],[3,10,{v: 100}],[8,0,{v: 118,a: 1}],[12,1,{v: 58}],[12,3,{v: 58}],[12,5,{v: 58}],[12,7,{v: 58}],[12,9,{v: 58}],[12,11,{v: 58}]] len=12
+pattern.new
+pattern.name value="RHUMBA"
+drum.beat hits=[[0,0,{v: 118,a: 1}],[0,3,{v: 100}],[0,6,{v: 100}],[0,8,{v: 118,a: 1}],[0,11,{v: 100}],[0,14,{v: 100}],[11,0,{v: 100}],[11,3,{v: 100}],[11,7,{v: 100}],[11,10,{v: 100}],[11,12,{v: 100}],[12,0,{v: 100}],[12,2,{v: 100}],[12,3,{v: 100}],[12,4,{v: 100}],[12,6,{v: 100}],[12,7,{v: 100}],[12,8,{v: 100}],[12,10,{v: 100}],[12,11,{v: 100}],[12,12,{v: 100}],[12,14,{v: 100}],[12,15,{v: 100}],[5,4,{v: 100}],[5,7,{v: 100}],[5,12,{v: 100}],[5,15,{v: 100}],[10,2,{v: 100}],[10,6,{v: 100}],[10,10,{v: 100}],[10,14,{v: 100}],[7,0,{v: 100}],[7,4,{v: 100}],[7,8,{v: 100}],[7,12,{v: 100}]] len=16
+part(0, "SLOW ROCK", 3, [0])
+part(1, "RHUMBA", 4, [1])
+section.select k=0

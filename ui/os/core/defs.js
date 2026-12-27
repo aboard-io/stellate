@@ -34,7 +34,8 @@ D.WAVE_TIP = { 0: 'A pure tone', 1: 'Soft and hollow, odd harmonics', 2: 'Bright
   36: "A chip's long noise, pitched by the note", 37: "A chip's short noise loop, a metallic tone at the note", 38: 'Random steps at the note\'s pitch' };
 D.PD_SHAPES = pref('PD_SHAPES', ['SAW', 'SQUARE', 'PULSE', 'DOUBLE SINE', 'SAW-PULSE', 'RESO 1', 'RESO 2', 'RESO 3']);
 D.PLUCK_EXC = pref('PLUCK_EXCITE', ['NOISE', 'SOFT', 'PICK', 'BOWED']);
-D.DRUMS = pref('DRUM_MODELS', ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL', 'CLAVES', 'MARACAS', 'CLUB TOM', 'CLUB RIM', 'CLUB CLAP', 'CLUB CLOSED', 'CLUB OPEN', 'CRASH', 'RIDE']);
+D.DRUMS = pref('DRUM_MODELS', ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL', 'CLAVES', 'MARACAS', 'CLUB TOM', 'CLUB RIM', 'CLUB CLAP', 'CLUB CLOSED', 'CLUB OPEN', 'CRASH', 'RIDE',
+  'MAYFLY KICK', 'MAYFLY SNARE', 'MAYFLY TOM', 'MAYFLY CLOSED', 'MAYFLY OPEN', 'MAYFLY CYMBAL', 'SIDEBOARD KICK', 'SIDEBOARD SNARE', 'SIDEBOARD RIM', 'SIDEBOARD HAT', 'SIDEBOARD CYMBAL', 'SIDEBOARD MARACAS', 'SIDEBOARD CLAVES', 'SIDEBOARD COWBELL', 'SIDEBOARD BONGO', 'SIDEBOARD TAMBOURINE', 'SIDEBOARD GUIRO', 'SIDEBOARD METAL', 'JACQUARD KICK', 'JACQUARD SNARE', 'JACQUARD TOM', 'JACQUARD WOOD', 'JACQUARD SHAKER', 'JACQUARD CYMBAL', 'JACQUARD BELL', 'GLASS KICK', 'GLASS SNARE', 'GLASS CLAP', 'GLASS CLOSED', 'GLASS OPEN', 'GLASS TOM', 'GLASS STICK', 'GLASS COWBELL', 'GLASS CONGA', 'GLASS CABASA', 'GLASS TAMBOURINE', 'GLASS CRASH', 'GLASS RIDE', 'CASCADE KICK', 'CASCADE SNARE', 'CASCADE TOM', 'CASCADE CLOSED', 'CASCADE OPEN', 'CASCADE CYMBAL']);
 D.RATIOS = pref('RATIOS', [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]);
 D.ALGOS = pref('ALGOS', [
   { name: 'STACK', mods: [[], [0], [1], [2]], out: [3] },
@@ -77,6 +78,7 @@ const BUILT = (() => {
     twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation on the key: pure thirds and fifths'),
     twelve('PYTHAGOREAN', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], 'Pure fifths from the key: bright thirds, the medieval sound'),
     twelve('MEANTONE', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone: pure thirds, sweet near the key'),
+    twelve('MEANTONE MINOR', [0, 117.108, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 813.686, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone for a minor key: its flat sixth is in tune'),
     edo(19, '19 equal steps an octave, a step a key from middle C'),
     edo(24, 'Quarter tones: 24 equal steps an octave, a step a key'),
     edo(31, '31 equal steps an octave, near meantone, a step a key'),

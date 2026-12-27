@@ -106,7 +106,7 @@ body.pl { background: var(--pl-ground) }
 .vid .wait { margin: 0; padding: 18px 6px; color: var(--pl-soft) }
 .pl .vsc { position: absolute; top: 3px; bottom: 3px; padding: 0; border-radius: 6px; overflow: hidden; background: #24272b; color: #fff } .vsc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .vsc span { position: absolute; left: 8px; bottom: 5px; font-weight: 600; font-size: 14px; text-shadow: 0 1px 4px #000, 0 0 2px #000 } .pl .vsc[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) } .vid .grip { top: 16px }
 .stage { flex: none; height: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000 }
-.vset { display: grid; grid-template-columns: auto 1fr; gap: 12px 12px; align-items: center; align-content: start; font-size: 14px } .vset b { font-weight: 600 } .vset > .pl-b, .vset .pl-pick { justify-self: start } .vset > .pl-seg { justify-self: start } .vb { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 6px } .vset .pl-seg button { padding: 0 12px }
+.vset { display: grid; grid-template-columns: auto 1fr; gap: 12px 12px; align-items: center; align-content: start; font-size: 14px } .vset b { font-weight: 600 } .vset > .pl-b, .vset .pl-pick { justify-self: start } .vset > .pl-seg { justify-self: start } .vb, .vwhy { grid-column: 1 / 3; margin: 0 } .vb { display: flex; flex-wrap: wrap; gap: 6px } .vset .pl-seg button { padding: 0 12px }
 .vthings { width: 264px; overflow: auto; flex: 1; min-height: 60px; margin-bottom: 12px } .vth { display: flex; align-items: center; gap: 2px } .pl .vth .pl-b { min-width: 30px; min-height: 30px; padding: 0 6px !important; font-size: 14px } .pl .vpick { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; padding: 3px; border-radius: 6px; font-weight: 600; font-size: 14px; text-align: start } .vpick span { min-width: 0; overflow-wrap: anywhere; line-height: 1.15 } .pl .vpick:hover, .pl .vpick[aria-pressed=true] { background: #e6e9e9 } .vpick img { width: 48px; height: 30px; border-radius: 3px; object-fit: cover; background: #24272b; flex: none }
 .chips { display: flex; flex-wrap: wrap; gap: 3px } .pl .chips .pl-b { min-height: 30px; padding: 0 12px !important }
 
@@ -206,7 +206,7 @@ body.pl { background: var(--pl-ground) }
 .v-whole { justify-content: flex-start; overflow: auto; padding: 1px 2px 3px }
 .pl .phone > .sound.g-el { height: auto !important; min-height: 192px }
 /* the video is as tall as its picture is, with no black over and under it */
-.pl .grid-lay:is(.rows, .phone) > canvas.stage { height: auto !important; min-height: 0; aspect-ratio: 16 / 9 }
+.pl .grid-lay:is(.rows, .phone) > canvas.stage { height: auto !important; min-height: 0; max-height: 52vh }
 .v-whole label { display: flex !important; flex-direction: column-reverse; gap: 3px !important; width: 100% !important; min-width: 0; max-width: none; font-size: 14px }
 .v-whole label .pl-pick { width: 100%; max-width: none }
 .pl .g-add { border: 2px dashed #c3caca; border-radius: 12px; background: none; color: var(--pl-soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px } .pl .g-add:hover { color: var(--pl-ink); border-color: #929a9b; background: #fff }

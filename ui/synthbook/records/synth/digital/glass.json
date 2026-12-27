@@ -1,0 +1,131 @@
+{
+  "id": "synth/digital/glass",
+  "title": "Looking Glass",
+  "sentence": "Drums kept as eight-bit numbers, and read by a clock that can be turned.",
+  "sound": "page:glass",
+  "chain": {
+    "makes": "Each drum is a row of numbers of eight bits, read out in steps and held between them.",
+    "shapes": "The clock is the tune. Slower is lower, longer and duller, and brings the reflection down with it.",
+    "stands": "Nothing stands behind it: no filter takes away what the steps have added."
+  },
+  "play": {
+    "keys": [
+      "C-1",
+      "C#-1",
+      "D#-1"
+    ],
+    "how": "Straight, and proud of it. A tambourine helps."
+  },
+  "question": "How much of the brightness was ever in the drum?",
+  "defines": [
+    {
+      "what": "A tune that is a clock",
+      "listen": "Slow the clock and it is not only lower. It is longer too, and its hiss comes down with it, as with a tape.",
+      "on": "shapes",
+      "remove": {
+        "sdTune": 0
+      },
+      "then": "The clock is at half its speed. The snare is as large as a door.",
+      "measure": {
+        "name": "bright",
+        "goes": "down",
+        "keys": [
+          "C#-1"
+        ]
+      }
+    },
+    {
+      "what": "A hat cut short on purpose",
+      "listen": "The hat never ends in the memory. It goes round, and a gate shuts on it.",
+      "on": "shapes",
+      "remove": {
+        "chDecay": 1
+      },
+      "then": "The gate is left open longer, and the loop is heard for what it is.",
+      "measure": {
+        "name": "ring",
+        "goes": "up",
+        "keys": [
+          "D#-1"
+        ]
+      }
+    },
+    {
+      "what": "A kick with an edge on it",
+      "listen": "The steps are heard on the way in: a click that no filter has rounded.",
+      "on": "makes",
+      "remove": {
+        "bdDecay": 0
+      },
+      "then": "The kick is gone before it is a kick. The edge of it is left.",
+      "measure": {
+        "name": "ring",
+        "goes": "down",
+        "keys": [
+          "C-1"
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Two bits, or so",
+      "say": "Nearly all the numbers are taken away from the snare.",
+      "set": {
+        "sdBits": 1
+      }
+    },
+    {
+      "name": "The clock runs down",
+      "say": "Every drum is read at half its speed.",
+      "set": {
+        "bdTune": 0,
+        "sdTune": 0,
+        "cpTune": 0,
+        "chTune": 0,
+        "ohTune": 0,
+        "ltTune": 0,
+        "htTune": 0,
+        "tbTune": 0,
+        "crTune": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/sampling/sampler",
+      "why": "the same steps and the same reflection, with a keyboard on it"
+    },
+    {
+      "to": "synth/analog/tr808",
+      "why": "its rival, that made its drums and did not keep them"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Roger Linn’s LM-1 of 1980 was the first drum machine that played recordings of drums. The LinnDrum followed in 1982, with cymbals, for less money, and it is on a great part of the records of that decade. Its sounds were eight bits, read at some 28 to 35 thousand a second.",
+        "sure": "known",
+        "from": [
+          0,
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "LinnDrum",
+        "year": 2025,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "Vintage Synth Explorer",
+        "title": "Linn Electronics LinnDrum",
+        "year": 2024,
+        "where": "vintagesynth.com"
+      }
+    ],
+    "inferred": "No recording from it, or of it, is in here. The drums in our memory are worked out by our own machine when it is first wanted, and only then made into eight bits. The depth, the clock and the loop of the hats are as published; the drums are ours."
+  }
+}

@@ -1,0 +1,10 @@
+# SEXTANT ICE CUBES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-ice-cubes.spl
+# @icon T_OSC
+# @title Sextant Ice Cubes
+# @about A few high clinks, gone at once.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT ICE CUBES"), "ice-cubes", {})
+note.add notes=[{s: 0, n: 60, l: 7.5, v: 96}, {s: 6, n: 67, l: 5.5, v: 74}, {s: 10, n: 74, l: 5.5, v: 84}]

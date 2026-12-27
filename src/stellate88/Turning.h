@@ -30,6 +30,9 @@ int soundField(const std::string& name, bool ofOperator);
 // where the song has it, or nullptr: it is not there, or goes in steps
 float* turnPlace(Song& s, const TurnKey& k);
 
+// it is put there, and what is counted from it moves with it
+void turnPut(Song& s, const TurnKey& k, float v);
+
 // an effect's knob Q (0 the first) goes in steps: a list, a switch, or its own lateness
 bool knobSteps(const InsertSlot& s, const Song& song, int q);
 bool knobSteps(int insertType, int q);

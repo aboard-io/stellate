@@ -1,0 +1,12 @@
+# TAPROOT MONK: The first row moves the roots and not the tree: undertones chanted over a held note.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/taproot-monk.spl
+# @icon T_OSC
+# @title Taproot Monk
+# @about The tune is in the divisions.
+use "monos"
+
+track.select t=1
+taproot(rack("TAPROOT MONK"), {row1_into: 1, row2_into: 1, a1: 0, a2: -0.25, a3: -0.5, a4: -0.25, b1: 0, b2: -0.375, b3: -0.125, b4: -0.5, ring1: 3, ring2: 5, cutoff: 800, resonance: 0.45, env: 0.2, loud_attack: 0.05, loud_decay: 1.8, freq2: 0, vol2: 0.35})
+patch.value key="gain" value=0.60
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

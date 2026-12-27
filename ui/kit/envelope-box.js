@@ -279,7 +279,7 @@ function plot(q, o) {
   e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v >= 2); return e; };
   draw();
   // (its words and rings go by its width, which it has once it stands on the page)
-  if (root.ResizeObserver) new ResizeObserver(() => e.isConnected && draw()).observe(way);
+  if (root.ResizeObserver) { let stood = false; const ro = new ResizeObserver(() => { if (e.isConnected) { stood = true; draw(); } else if (stood) ro.disconnect(); }); ro.observe(way); } // (one that has gone is let go)
   return e;
 }
 /** what each point of a kind is called */

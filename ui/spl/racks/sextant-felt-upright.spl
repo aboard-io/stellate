@@ -1,0 +1,10 @@
+# SEXTANT FELT UPRIGHT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-felt-upright.spl
+# @icon T_OSC
+# @title Sextant Felt Upright
+# @about A small piano with the lid shut.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT FELT UPRIGHT"), "felt-upright", {})
+note.add notes=[{s: 0, n: 48, l: 15, v: 84}, {s: 0, n: 60, l: 3.5, v: 96}, {s: 4, n: 67, l: 3.5, v: 80}, {s: 8, n: 64, l: 3.5, v: 88}, {s: 12, n: 71, l: 3.5, v: 76}]

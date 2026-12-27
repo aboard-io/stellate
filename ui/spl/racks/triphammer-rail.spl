@@ -1,0 +1,12 @@
+# TRIPHAMMER RAIL: A square bass that never misses.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer-rail.spl
+# @icon T_OSC
+# @title Triphammer Rail
+# @about The seven-fifteen.
+use "monos"
+
+track.select t=1
+triphammer(rack("TRIPHAMMER RAIL"), {wave1: 1, wave2: 1, freq1: 0, freq2: -12, vol1: 0.6, vol2: 0.7, noise: 0, env1: 0, env2: 0, cutoff: 320, resonance: 0.55, filter_env: 0.5, filter_decay: 0.1, decay: 0.2, force1: 1, force2: 0.6, force3: 0.8, force4: 0.6, force5: 0.9, force6: 0.6, force7: 0.8, force8: 0.7, pitch2: 0, pitch3: 0, pitch4: 12, pitch5: 0, pitch6: 0, pitch7: 3, pitch8: 10})
+patch.value key="gain" value=6.70
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - -4 - - - -2 - - -")

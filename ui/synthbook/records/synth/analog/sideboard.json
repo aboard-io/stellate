@@ -1,0 +1,132 @@
+{
+  "id": "synth/analog/sideboard",
+  "title": "Sideboard",
+  "sentence": "A wooden rhythm box for the front room, with every rhythm already in it.",
+  "sound": "page:sideboard",
+  "chain": {
+    "makes": "Small rings for the drums, and hiss sent through a narrow door for all that shakes.",
+    "shapes": "A short decay for each. Three high rings make the metal beat, struck at one moment.",
+    "stands": "The box knew its rhythms by name. Here they are a map, and one can stand between two."
+  },
+  "play": {
+    "keys": [
+      "C-1",
+      "D#-1",
+      "E-1"
+    ],
+    "how": "Slowly, and quietly. Put it a little too low in the mix."
+  },
+  "question": "Is it a poor copy of a drummer, or a good copy of a clock?",
+  "defines": [
+    {
+      "what": "A kick with a finger on it",
+      "listen": "It is round and it is gone. Nothing in it would wake the neighbours.",
+      "on": "shapes",
+      "remove": {
+        "bdDecay": 1
+      },
+      "then": "The finger is lifted. It hums on, and it is another machine.",
+      "measure": {
+        "name": "ring",
+        "goes": "up",
+        "keys": [
+          "C-1"
+        ]
+      }
+    },
+    {
+      "what": "A hat that is a breath",
+      "listen": "Hiss through a narrow door, for a few hundredths of a second. There is no metal in it.",
+      "on": "shapes",
+      "remove": {
+        "hhDecay": 1
+      },
+      "then": "The door is left open and the breath runs on.",
+      "measure": {
+        "name": "ring",
+        "goes": "up",
+        "keys": [
+          "D#-1"
+        ]
+      }
+    },
+    {
+      "what": "Three pipes struck at once",
+      "listen": "High and hard, with a pitch you could almost sing. No drum kit has it, and one knows the box by it.",
+      "on": "makes",
+      "remove": {
+        "mbDecay": 0
+      },
+      "then": "The pipes are stopped at once, and only the knock of them is left.",
+      "measure": {
+        "name": "ring",
+        "goes": "down",
+        "keys": [
+          "E-1"
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A cathedral of a front room",
+      "say": "Every tail is as long as it goes.",
+      "set": {
+        "bdDecay": 1,
+        "hhDecay": 1,
+        "cyDecay": 1,
+        "mbDecay": 1,
+        "lcDecay": 1,
+        "hbDecay": 1,
+        "rsDecay": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/tr808",
+      "why": "what came of the same shop two years later"
+    },
+    {
+      "to": "synth/analog/jacquard",
+      "why": "the one on which one could write one’s own, sooner"
+    },
+    {
+      "to": "synth/analog/solina",
+      "why": "a string section for the same front room"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Boxes of ready rhythms stood on organs all through the seventies. Roland’s CompuRhythm of 1978 kept their waltz and their bossa nova, and could also be written on. It was one of the first drum machines with a microprocessor in it.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is the patient machine at the start of Phil Collins’ In the Air Tonight.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "Roland CR-78",
+        "year": 2025,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "No measurement of its drums was found that could be read at its source. Which drums it has is known; how high and how long each of ours rings is chosen by ear from descriptions, and held where it was put."
+  }
+}

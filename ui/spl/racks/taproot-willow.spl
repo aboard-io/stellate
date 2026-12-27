@@ -1,0 +1,12 @@
+# TAPROOT WILLOW: The rows let down slowly, soft attacks, the filter hardly moving.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/taproot-willow.spl
+# @icon T_OSC
+# @title Taproot Willow
+# @about Long, slow, hanging down.
+use "monos"
+
+track.select t=1
+taproot(rack("TAPROOT WILLOW"), {clock: 1, ring1: 2, ring2: 4, filter_attack: 0.3, loud_attack: 0.25, loud_decay: 2.6, filter_decay: 2, cutoff: 500, env: 0.25, resonance: 0.15, wave2: 0})
+patch.value key="gain" value=-5.40
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - -4 - - - - - - -")

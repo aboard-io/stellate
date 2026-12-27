@@ -199,7 +199,7 @@ function build(el, host, w) {
   /** @type {{text: string, kept: boolean, a: number, part: number}[]} */ let spans = [];
   /** a stretch with no room for its length on it has it in its title */
   const wordy = () => { for (const e of clock.querySelectorAll('.tt-span span')) e.hidden = e.parentNode.clientWidth < e.textContent.length * 7.4 + 28; };
-  if (root.ResizeObserver) new root.ResizeObserver(wordy).observe(clock);
+  if (root.ResizeObserver) { let stood = false; const ro = new root.ResizeObserver(() => { if (clock.isConnected) { stood = true; wordy(); } else if (stood) ro.disconnect(); }); ro.observe(clock); }
   const rule = () => {
     const t = table(); clock.hidden = !t; if (!t) return; const n = A.tapeSteps(), l = A.tapeSections(sel === 'tape' ? [] : [sel]), h0 = l.findIndex(x => x.a[0] === 'h'), first = l.length ? l[Math.max(0, h0)].at : 0, from = x => { const d = x - first; return d - Math.floor(d); };
     const parts = l.length > 1 ? l.flatMap(x => { const a = from(x.at), b = a + x.part; return b > 1 + 1e-9 ? [{ x, a, b: 1, big: 1 - a >= b - 1 }, { x, a: 0, b: b - 1, big: b - 1 > 1 - a }] : [{ x, a, b, big: true }]; }) : [];

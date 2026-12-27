@@ -57,7 +57,7 @@ const HOMES = {
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
   'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
-  'Studios > Rhythm lesson': 'beat', 'Labs > Stoats': 'stoats game', 'Labs > The Table': 'tabletop', 'Labs > Drones': 'drone', 'Labs > The Fourth Hand': 'fourth', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
+  'Studios > Rhythm lesson': 'beat', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > The Table': 'tabletop', 'Labs > Drones': 'drone', 'Labs > The Fourth Hand': 'fourth', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */
@@ -189,19 +189,24 @@ function make() {
     }
     for (const [re, x, y, name] of PAIRS) if (re.test(key) && s.fields[x] && s.fields[y]) { const g = by[x] ? path + JOIN + by[x] : path; put(g, { name, song: key + '.' + x + '+' + y, field: x, control: 'pad' }); }
   };
-  walk(Sch.song, '', 'Song'); const settings = [...songs.values()];
+  walk(Sch.song, '', 'Song'); const fields = /** @type {Map<string, Leaf[]>} */ (new Map());
+  for (const l of songs.values()) if (!/\.\d+$/.test(/** @type {string} */ (l.song))) fields.set(/** @type {string} */ (l.field), (fields.get(/** @type {string} */ (l.field)) || []).concat(l));
   for (const c of C.all()) {
     const wrote = safe(() => C.placeOf(c.id), []) || [], keys = wrote.map(keyOf), leaf = keys.map(k => songs.get(k)).find(Boolean), few = keys.find(k => /\.#$/.test(k) && songs.has(k.slice(0, -1) + '0'));
     if (leaf) { leaf.by.push(c.id); continue; } // (the way to turn a setting: at the setting)
     if (few) { commands.set(c.id, /** @type {Leaf} */ (songs.get(few.slice(0, -1) + '0')).path); continue; }
-    const stem = wrote.length ? stemOf(wrote[0]) : '', d = safe(() => C.describe(c.id, {}), {}), args = /** @type {Record<string, string>} */ (c.args || {});
+    const stem = wrote.length ? stemOf(wrote[0]) : '', args = /** @type {Record<string, string>} */ (c.args || {});
     if (stem && at.has(stem)) { commands.set(c.id, /** @type {string} */ (at.get(stem))); continue; } // (the way to turn any of a thing's: at the thing)
     const path = homeOf(c.id); if (!path) { left.push('command ' + c.id); continue; }
     const own = PHRASE[c.id] || (typeof c.label === 'string' ? T.nice(c.label.replace(/\u2026$/, '')) : T.word(c.id.split('.').pop()));
     // (a command that says no place, and is called what a setting there is called, turns that)
-    const same = d.kind !== 'action' && !(c.writes && !c.writes.length) && settings.find(l => (l.path === path || (up(l.path) === path && (/** @type {Place} */ (places.get(l.path))).group)) && l.field === c.id.split('.').pop() && !/\.\d+$/.test(/** @type {string} */ (l.song)));
+    // (the setting first: to ask what a command writes, or for its prompt, runs the script that has it)
+    const twin = (fields.get(c.id.split('.').pop() || '') || []).find(l => l.path === path || (up(l.path) === path && (/** @type {Place} */ (places.get(l.path))).group));
+    const same = twin && (c.value || c.get && args.value || c.on || c.prompt) && !(c.writes && !c.writes.length) && twin;
     if (same) { same.by.push(c.id); continue; }
-    put(path, { name: own, id: c.id, control: PLAYED.has(c.id) ? 'played' : ROW.has(c.id) ? 'steps' : /^(num|int)$/.test(args.x) && /^(num|int)$/.test(args.y) ? 'pad' : KIND[d.kind] || 'pressed' });
+    const l = put(path, { name: own, id: c.id, control: PLAYED.has(c.id) ? 'played' : ROW.has(c.id) ? 'steps' : /^(num|int)$/.test(args.x) && /^(num|int)$/.test(args.y) ? 'pad' : '' });
+    // (what turns it is asked of the command when it is wanted: of all of them at once it would run most of the scripts that wait)
+    if (!l.control) Object.defineProperty(l, 'control', { configurable: true, enumerable: true, get() { const control = KIND[safe(() => C.kindOf(c.id), '')] || 'pressed'; Object.defineProperty(l, 'control', { value: control, writable: true, enumerable: true, configurable: true }); return control; }, set(v) { Object.defineProperty(l, 'control', { value: v, writable: true, enumerable: true, configurable: true }); } });
   }
   let count = 0; const byId = new Map(), full = (/** @type {string} */ s) => s.replace(/(^| )patch\./g, '$1tracks.#.patch.');
   for (const p of places.values()) {

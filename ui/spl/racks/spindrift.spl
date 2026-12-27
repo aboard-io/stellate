@@ -1,0 +1,12 @@
+# SPINDRIFT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift.spl
+# @icon T_OSC
+# @title Spindrift
+# @about Breath in two tuned combs an octave apart, each a little moved by the other.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT"), {breath: 0.55, colour: 0.6, strike: 0.2, ring: 0.9, top: 0.6, second: 12, ring2: 0.6, meet: 0.15, answer: 0.1, mix: 0.35, attack: 0.06, decay: 1, sustain: 0.85, release: 0.5})
+patch.value key="gain" value=0.40
+pattern.len value=32
+note.add notes=chords(60, [[0, 6, [0]], [6, 2, [3]], [8, 6, [7]], [14, 2, [5]], [16, 6, [3]], [22, 2, [2]], [24, 7, [0]]])

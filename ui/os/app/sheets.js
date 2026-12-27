@@ -33,10 +33,8 @@ function settings(key, table) {
     at(song, bar) {
       const out = read(song);
       for (const [k, q] of Object.entries(table)) {
-        const l = lane(song, k), v = l && A.auto.evalAt(l, bar);
-        if (v == null) continue;
-        const said = q.lo + v * (q.hi - q.lo);
-        out[k] = l.mode === 'offset' ? clamp(out[k] + said - (q.lo + q.hi) / 2, q.lo, q.hi) : said;
+        const l = lane(song, k), v = l && window.S88Automation.place(l, bar, (out[k] - q.lo) / (q.hi - q.lo));
+        if (v != null) out[k] = q.lo + v * (q.hi - q.lo);
       }
       return out;
     },

@@ -2128,5 +2128,7 @@ line-word-swing = swing, 50 to 75
 line-word-tempo = the tempo
 # What &2 does in a line of notes.
 line-word-voice = the same line again, two bars later
+line-word-every = other notes in every fourth bar
+line-word-fill = a fill in every eighth bar
 # What the typed command lines does.
 repl-cmd-lines = Songs in one line, to hear and change

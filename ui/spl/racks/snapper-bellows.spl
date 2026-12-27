@@ -1,0 +1,12 @@
+# SNAPPER BELLOWS: Both filters opening and shutting against each other, slowly, over two saws a fifth apart.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/snapper-bellows.spl
+# @icon T_OSC
+# @title Snapper Bellows
+# @about It breathes in as the bass goes out.
+use "monos"
+
+track.select t=1
+snapper(rack("SNAPPER BELLOWS"), {freq2: 7, foot2: 1, foot1: 1, hp_cutoff: 60, hp_peak: 0.5, lp_cutoff: 600, lp_peak: 0.55, hp_lfo: 0.5, lp_lfo: 0.5, rate: 0.25, lp_env: 0.1, attack: 0.5, decay: 2, sustain: 0.8, release: 1.2, drive: 0.4})
+patch.value key="gain" value=-3.00
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - -4 - - - - - - -")

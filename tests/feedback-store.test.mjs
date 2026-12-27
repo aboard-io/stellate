@@ -117,3 +117,17 @@ test('gather lists, answers, closes and opens', t => {
   assert.match(gather(), /^1 open/);
   assert.throws(() => gather('close', 'nobody'));
 });
+
+test('no address stops the server', async t => {
+  const root = folder(t), s = server(root, { dir: folder(t) });
+  fs.writeFileSync(path.join(root, 'index.html'), 'the page');
+  await new Promise(done => s.listen(0, '127.0.0.1', () => done(null)));
+  t.after(() => s.close());
+  const ask = where => new Promise((done, fail) => {
+    http.get({ host: '127.0.0.1', port: /** @type {any} */ (s.address()).port, path: where, agent: false }, r => { r.resume(); r.on('end', () => done(r.statusCode)); }).on('error', fail);
+  });
+  assert.equal(await ask('//?demo=river'), 200);
+  assert.equal(await ask('http://['), 400);
+  assert.equal(await ask('/%'), 400);
+  assert.equal(await ask('/'), 200);
+});

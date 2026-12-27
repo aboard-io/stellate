@@ -1,0 +1,12 @@
+# PROMENADE UNDERTOW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-undertow.spl
+# @icon T_OSC
+# @title Promenade Undertow
+# @about What the sea does after the tide has turned.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE UNDERTOW"), {saw: 0, pulse: 1, width_depth: 0.9, width_rate: 0.12, sub: 0.9, cutoff: 480, resonance: 0.6, env_amount: -0.2, attack: 2.2, decay: 4, sustain: 0.6, let_go: 3.2, lfo: 0.13, lfo_filter: 0.45, walkers: 3, late: 16, stride: 6, pace: 0.13, noise: 0.18})
+patch.value key="gain" value=1.50
+pattern.len value=32
+note.add notes=chords(36, [[0, 16, [0, 7, 15, 22]], [16, 16, [-2, 5, 14, 21]]])

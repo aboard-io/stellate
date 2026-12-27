@@ -1,0 +1,95 @@
+// WHAT EACH KIND OF ROOM IS DRAWN WITH (ui/room.html): a rack brings no lesson, a lesson no lab. tools/targets/web-bundle.mjs makes one
+// file of each group. A new studio, lab or rack: its files in a group here, or in a group of its own. Defines window.S88RoomParts:
+//   GROUPS         name: its scripts, in order       NEEDS   name: the groups that it uses, which come before it
+//   STYLES         name: its styles. Those that are not here are every room's, in ui/room.html
+//   of(id)         the groups of the room ID
+//   need(...names) these groups and all they need, each once: a promise of when they have run
+//   load           fn(src), a promise: how a script is brought in (the room says)
+//   VIDEO          the labs that show or print the song's video: it is brought before they open
+(function (root) {
+'use strict';
+/** @type {Record<string, string[]>} */
+const GROUPS = {
+  base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/controls.js',
+    'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
+  studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
+  loop: ['loop-studio.js'],
+  // (a lesson on a rack asks for the rack as well: ui/lesson-room.js)
+  lesson: ['spl-bridge.js', 'learn-engine.js', 'kit/done.js', 'lesson-room.js', 'lesson-views.js', 'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js',
+    'lesson-views-rhythm.js', 'lesson-views-words.js', 'lesson-views-writing.js', 'lesson-views-sound.js', 'lesson-views-chance.js', 'lesson-views-colour.js', 'lesson-views-chords.js', 'lesson-views-melody.js', 'lesson-views-pitch.js',
+    'lesson-views-voices.js', 'kit/course.js'],
+  drones: ['drone-tubes.js', 'drone-desk.js', 'drone-machine.js'],
+  drone: ['drone-lab.js', 'scope-engine.js'],
+  fourth: ['fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js'],
+  sextant: ['sextant.js'],
+  eightyfive: ['stellate-85.js'],
+  print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
+  tape: ['tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js'],
+  paper: ['kit/sketch-paper.js'],
+  sketch: ['west-distributor.js', 'synthbook-sheet.js'],
+  modeld: ['model-d-dsp.js', 'model-d.js'],
+  synthbook: ['synthbook/page.js', 'synthbook.js'],
+  rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
+    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classics/pictured.js',
+    ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
+      'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'fourthhand', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
+    'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
+    'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],
+  labs: ['kit/life.js', 'life-lab.js', 'workshop.js', 'studio-labs.js'],
+  benches: ['optical-labs.js', 'sound-workshops.js'],
+  buchla: ['buchla-100.js'],
+  track: ['track-studio.js'],
+  previews: ['sys-previews.js', 'kit/genre-picks.js'],
+  ink: ['print-ink.js'],
+  sheets: ['sheets-panel.js'],
+  'post-office': ['post-office-art.js', 'post-office.js'],
+  stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
+  'ant-farm': ['ant-farm-art.js', 'ant-farm.js'],
+  handwriting: ['tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
+  fork: ['fork-sound.js', 'fork-art.js', 'fork.js'],
+  moth: ['moth-art.js', 'moth.js'],
+  'third-copy': ['third-copy-art.js', 'third-copy.js'],
+  'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
+  aquarium: ['aquarium-art.js', 'aquarium.js'],
+  unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)
+  'bad-translator': ['bad-translator-art.js', 'bad-translator.js'],
+  weather: ['weather-art.js', 'weather.js'],
+  controls: ['controls-screen.js', 'controls-panel.js'],
+  table: [], // (its things are files of their own: things())
+};
+/** @type {Record<string, string[]>} */
+const NEEDS = { drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], tape: ['print'], buchla: ['labs', 'rack'],
+  track: ['studio'], table: ['tape', 'previews'], 'post-office': ['ink'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
+/** @type {Record<string, string[]>} */
+const STYLES = {
+  loop: ['kit/lesson-loop.css'],
+  lesson: ['kit/lesson.css', 'kit/lesson-rack.css', 'kit/lesson-decks.css', 'kit/lesson-notes.css', 'theory-ring.css', 'kit/lesson-rhythm.css', 'kit/lesson-voices.css', 'kit/lesson-pitch.css', 'kit/lesson-melody.css',
+    'kit/lesson-chords.css', 'kit/lesson-colour.css', 'kit/lesson-chance.css', 'kit/lesson-sound.css', 'kit/lesson-words.css', 'kit/lesson-writing.css'],
+  synthbook: ['synthbook/page.css'],
+  table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
+  controls: ['kit/plain.css', 'controls-panel.css'],
+};
+for (const k of ['post-office', 'stoats', 'ant-farm', 'handwriting', 'fork', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'bad-translator', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
+/** the groups of a lab that has not one of its own name */
+const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
+  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
+const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
+const VIDEO = ['film', 'glitch', 'graphical', 'videotape', 'tape-table'];
+
+/** @param {string} id @returns {string[]} */
+const of = id => {
+  const [kind, name] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)];
+  if (kind === 'rack' || kind === 'sys') return ['rack', 'studio'];
+  if (kind === 'lab') return ['labs', ...(LABS[name] || (GROUPS[name] ? [name] : []))];
+  if (kind === 'track') return ['track', 'studio', FACES[root.parent.S88Hosts?.at(root.parent.S88.song, +name)?.def?.face] || 'studio'];
+  return ['studio'];
+};
+/** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
+const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
+const things = () => ['table/hands.js', 'table/stand.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/page.js'];
+const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
+const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
+const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };
+const need = (/** @type {string[]} */ ...names) => Promise.all(whole(names).map(group)).then(() => {});
+root.S88RoomParts = { GROUPS, NEEDS, STYLES, VIDEO, of, whole, need, load: null };
+})(typeof window !== 'undefined' ? window : globalThis);

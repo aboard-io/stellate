@@ -82,6 +82,9 @@ private:
     uint32_t histCount[HIST] = {};
     bool wasPlaying = false;
     double trimNow = 1;
+public:
+    void gainAtOnce() { trim = -1; } // (nothing sounds: its trim need not glide)
+private:
     float trim = -1;
     StripEq eq;                       // the master EQ (section 35)
     double cLR = 0, cLL = 0, cRR = 0; // the phase meter's averages

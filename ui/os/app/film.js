@@ -1,25 +1,26 @@
 // STELLATE 88 core: the film of the song: its scenes, how each comes in, and the things in them, each edit a command, no drawing.
-// A film alone keeps its own strip of scenes (song.film.scenes). A film that follows the music (song.film.linked) has one scene for
-// each section: its picture is the musical scene's (scenes.*.picture), or this section's own (sections.*.picture), the change it comes
-// in with is the section's (sections.*.entrance), and its order and lengths are the arrangement's (section.*).
+// Every song with sections has a film that follows the music: one scene for each section, worked out from the song by rules
+// (ui/os/app/film-make.js) in the look that song.film has. What a hand changes is kept with the section (sections.*.picture), so is the
+// change it comes in with (sections.*.entrance), and its order and lengths are the arrangement's (section.*).
+// A film alone, put in by hand or by a script, keeps its own strip of scenes (song.film.scenes).
 // i is the scene, from 0; id is a thing in it, or its place from the back. from: the film to begin with, when the song has none yet
 // (what a page was showing). What draws it, and makes scenes and things to add, is ui/video-engine.js, which is not in the core.
 (function () {
 'use strict';
 const Host = window.S88Host, C = window.S88C, O = window.S88Ops, E = window.S88Edits, A = window.S88App, clamp = Host.clamp, copy = O.clone;
-const MOST = 512, THINGS = 256, BARS = 32, LAYERS = 4;
+const SHAPES = ['WIDE', 'TALL', 'SQUARE'], MOST = 512, THINGS = 256, BARS = 32, LAYERS = 4;
 /** @typedef {any} Film a film: {master, scenes: [{id, name, bars, bg, trans, layers, objects}]} */
-const linked = (/** @type {Song} */ s) => !!(s.film && s.film.linked) && s.sections.length > 0;
+const linked = (/** @type {Song} */ s) => !(s.film && !s.film.linked && s.film.scenes) && s.sections.length > 0;
 /** a plain scene, when nobody gives one @param {number} i @returns {any} */
 const plain = i => ({ name: 'SCENE ' + (i + 1), bars: 4, bg: '#050914', trans: { mode: i ? 'CROSSFADE' : 'CUT', beats: i ? 2 : 1 }, objects: [] });
 /** @param {Song} s @param {CommandArgs} a @returns {Film} */
-const filmOf = (s, a) => (s.film && !s.film.linked && s.film.scenes ? s.film : a.from && a.from.scenes && a.from.scenes.length ? a.from : { scenes: [plain(0)] });
+const filmOf = (s, a) => (s.film && !s.film.linked && s.film.scenes ? s.film : { scenes: [plain(0)] });
 const count = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => (linked(s) ? s.sections.length : filmOf(s, a).scenes.length);
 /** the scene at i, as the song has it @param {Song} s @param {CommandArgs} a @param {number} [i] @returns {any} */
 const shotAt = (s, a, i = a.i) => {
   if (!linked(s)) return filmOf(s, a).scenes[i];
   const sec = s.sections[i]; if (!sec) return undefined;
-  return sec.picture || (E.sceneOf(s, i) || {}).picture || (a.from && a.from.scenes && a.from.scenes[i]) || plain(i);
+  const shot = A.film.over(A.film.made(s)[i], sec.picture); return sec.entrance ? { ...shot, trans: sec.entrance } : shot;
 };
 const things = (/** @type {any} */ shot) => (shot && shot.objects) || [];
 /** where a thing is in its scene, or -1 @param {any} shot @param {any} id */
@@ -31,14 +32,17 @@ const shots = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => (linked(s
 const named = list => { const sc = fresh(list, 's'), ob = fresh(list, 'o'); return list.map(x => ({ ...copy(x), id: x.id || sc(), objects: things(x).map((/** @type {any} */ o) => ({ ...copy(o), id: o.id || ob() })) })); };
 /** the strip of a film alone made another @param {CommandCtx} c @param {CommandArgs} a @param {any[]} list */
 const strip = (c, a, list) => [O.set(['film'], { ...copy(filmOf(c.s, a)), linked: false, scenes: list })];
-/** a scene made another, where the song keeps it @param {CommandCtx} c @param {CommandArgs} a @param {any} n @returns {Op[]} */
-const put = (c, a, n) => {
-  if (O.equal(shotAt(c.s, a), n) && c.s.film) return [];
+/** a scene made another, where the song keeps it @param {CommandCtx} c @param {CommandArgs} a @param {any} n @param {any} [said] what a hand has said of it (film-make.js: mine) @returns {Op[]} */
+const put = (c, a, n, said) => {
+  if (O.equal(shotAt(c.s, a), n) && c.s.film && !(said && linked(c.s))) return [];
   if (!linked(c.s)) return strip(c, a, copy(filmOf(c.s, a).scenes).map((/** @type {any} */ x, /** @type {number} */ i) => (i === a.i ? n : x)));
-  return [O.set(c.s.sections[a.i].picture ? ['sections', a.i, 'picture'] : ['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'picture'], n)];
+  const was = c.s.sections[a.i].picture, picture = was?.objects ? n : A.film.mine(A.film.made(c.s)[a.i], n, was, said);
+  return own(c.s).concat(O.equal(picture, was ?? null) ? [] : O.set(['sections', a.i, 'picture'], picture));
 };
-/** what is in a scene made another list @param {CommandCtx} c @param {CommandArgs} a @param {(list: any[], at: number) => any} fn */
-const inScene = (c, a, fn) => { const n = copy(shotAt(c.s, a)), l = n.objects || (n.objects = []); fn(l, placeOf(n, a.id)); return put(c, a, n); };
+/** from its first change on the film is the song's own: the engine is not sent it (ui/bridge.js) @param {Song} s @returns {Op[]} */
+const own = s => (s.film ? [] : [O.set(['film'], { linked: true })]);
+/** what is in a scene made another list @param {CommandCtx} c @param {CommandArgs} a @param {(list: any[], at: number) => any} fn @param {string[]} [keys] the settings it sets */
+const inScene = (c, a, fn, keys) => { const n = copy(shotAt(c.s, a)), l = n.objects || (n.objects = []); const at = placeOf(n, a.id), id = l[at]?.id; fn(l, at); return put(c, a, n, keys && { id, keys }); };
 /** one place further forward (dir 1) or back (-1); past the last of its layer, on to the next layer @param {any} shot @param {any} id @param {number} dir */
 const order = (shot, id, dir) => {
   const l = things(shot), at = placeOf(shot, id), o = l[at]; if (!o) return false;
@@ -61,9 +65,19 @@ const swapped = (o, thing) => {
 /** @type {(c: CommandCtx, a: CommandArgs) => boolean} */ const hasThing = (c, a) => has(c, a) && placeOf(shotAt(c.s, a), a.id) >= 0;
 const WHY = 'The film has no such scene', MUSIC = 'This film follows the music: change the section instead';
 /** @type {(c: CommandCtx, a: CommandArgs) => string} */ const alone = (c, a) => (linked(c.s) ? MUSIC : WHY);
-const base = { args: { i: 'int', from: 'obj?' }, writes: ['film', 'scenes.*.picture', 'sections.*.picture'], when: has, whyNot: WHY, gen: () => ({ i: 0 }) };
-const thing = { ...base, args: { i: 'int', id: 'any', from: 'obj?' }, when: hasThing, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (has(c, a) ? 'Choose a thing in the scene first' : WHY), needs: () => /** @type {[string, CommandArgs]} */ (['film.put', { i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]),
+/** what a hand has changed in one thing of a scene @param {any} p @param {string} id */
+const byHand = (p, id) => !!p?.mine && (id in (p.mine.things || {}) || (p.mine.more || []).some((/** @type {any} */ o) => o.id === id));
+/** that taken back @param {any} p @param {string} id */
+const without = (p, id) => { const m = copy(p.mine); if (m.things) delete m.things[id]; if (m.more) m.more = m.more.filter((/** @type {any} */ o) => o.id !== id); if (m.order) m.order = m.order.filter((/** @type {any} */ k) => k !== id);
+  for (const k of ['things', 'more', 'order']) if (m[k] && !Object.keys(m[k]).length) delete m[k]; return Object.keys(m).some(k => k !== 'order') ? { mine: m } : null; };
+const base = { args: { i: 'int' }, writes: ['film', 'sections.*.picture'], when: has, whyNot: WHY, gen: () => ({ i: 0 }) };
+const thing = { ...base, args: { i: 'int', id: 'any' }, when: hasThing, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  if (!has(c, a)) return WHY;
+  const l = things(shotAt(c.s, a)); return a.id == null || !l.length ? 'Choose a thing in the scene first' + (l.length ? ': ' + l.map((/** @type {any} */ o) => o.id).join(', ') : '') : `This scene has no ${a.id}. It has ${l.map((/** @type {any} */ o) => o.id).join(', ')}`;
+}, needs: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => has(c, a) && !things(shotAt(c.s, a)).length ? /** @type {[string, CommandArgs]} */ (['film.put', { i: a.i, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]) : undefined,
   gen: (/** @type {CommandCtx} */ c) => (things(shotAt(c.s, {}, 0)).length ? { i: 0, id: 0 } : null) };
+/** a change by a name that nothing has: a glitch has small letters, and its library knows it */
+const noMode = (/** @type {any} */ m) => m != null && !A.filmStock.MODES.includes(m) && !/^[a-z]/.test(String(m));
 const CHANGE = ['mode', 'beats', 'soft', 'border', 'bcol', 'angle', 'rev', 'amount', 'seed', 'set'], SCENE = ['name', 'bg', 'color', 'bars'];
 const only = (/** @type {any} */ set, /** @type {string[]} */ list) => !!set && Object.keys(set).length > 0 && Object.keys(set).every(k => list.includes(k));
 
@@ -84,29 +98,34 @@ const beatsOf = (s, a) => {
   const sec = linked(s) && s.sections[a.i];
   return Math.max(1, sec ? sec.bars * (sec.repeat || 1) : (shotAt(s, a) || {}).bars || 4) * 4;
 };
-A.film = { linked, order, shotAt: (s, i) => (typeof i === 'number' ? shotAt(s, {}, i) : shotAt(s, i)), placeOf, inScene, hasThing, beatsOf, fresh, shots, thing };
+A.film = { SHAPES, linked, order, shotAt: (s, i) => (typeof i === 'number' ? shotAt(s, {}, i) : shotAt(s, i)), placeOf, put: (/** @type {Song} */ s, /** @type {number} */ i, /** @type {any} */ n) => put(/** @type {any} */ ({ s }), { i }, n), putAll: (/** @type {any} */ c, /** @type {any} */ a, /** @type {any} */ n) => put(c, a, n, { all: true }), inScene, hasThing, beatsOf, fresh, shots, thing };
 
 C.defs('vid', [
   // the film whole
   { id: 'film.load', args: { film: 'obj' }, writes: ['film'], label: 'PUT A FILM IN', short: 'FILM', icon: 'pVid', when: (c, a) => !!a.film && Array.isArray(a.film.scenes) && a.film.scenes.length > 0, whyNot: 'A film has a scene at least', tip: 'Put a whole film in the place of this one, with its own strip of scenes', gen: () => ({ film: { scenes: [plain(0), plain(1)] } }),
     run: (c, a) => [O.set(['film'], { ...copy(a.film), linked: false, scenes: named(a.film.scenes) })] },
-  { id: 'film.link', args: { film: 'obj?' }, writes: ['film', 'scenes', 'sections'], label: 'FOLLOW THE PARTS', short: 'FOLLOW', icon: 'link', when: (c, a) => c.s.sections.length > 0 && (!linked(c.s) || !!a.film) && (!a.film || (a.film.scenes || []).length > 0), whyNot: c => c.s.sections.length ? 'The film follows the music already' : 'The song has no sections yet. Add a scene to it first', tip: 'Fit the film to the music: a scene of it for each section. Repeated sections share a picture',
+  { id: 'film.link', args: { film: 'obj?' }, writes: ['film', 'sections'], label: 'FOLLOW THE PARTS', short: 'FOLLOW', icon: 'link', when: (c, a) => c.s.sections.length > 0 && (!linked(c.s) || !!a.film) && (!a.film || (a.film.scenes || []).length > 0), whyNot: c => c.s.sections.length ? 'The film follows the music already' : 'The song has no sections yet. Add a scene to it first', tip: 'Fit a film with a strip of its own to the music: a scene of it for each section',
     gen: c => linked(c.s) ? null : {}, run: (c, a) => {
-      const s = c.s, film = a.film || filmOf(s, a), list = named(film.scenes), seen = new Set(), ops = [O.set(['film'], { linked: true, master: copy(film.master || {}) })];
-      s.sections.forEach((sec, i) => {
-        const k = E.sceneIndex(s, sec.scene), shot = list[i % list.length]; if (k < 0) return;
-        if (!seen.has(k)) ops.push(O.set(['scenes', k, 'picture'], copy(shot)));
-        seen.add(k); ops.push(O.set(['sections', i, 'entrance'], copy(shot.trans || plain(i).trans)));
-        if (sec.picture) ops.push(O.set(['sections', i, 'picture'], null));
-      });
-      return ops;
+      const s = c.s, film = a.film || filmOf(s, a), list = named(film.scenes);
+      return [O.set(['film'], { linked: true, master: copy(film.master || {}) }), ...s.sections.flatMap((_, i) => { const shot = list[i % list.length]; return [O.set(['sections', i, 'picture'], copy(shot)), O.set(['sections', i, 'entrance'], copy(shot.trans || plain(i).trans))]; })];
     } },
+  { id: 'film.look', args: { look: 'str?', seed: 'int?' }, writes: ['film', 'sections.*.picture', 'sections.*.entrance'], label: 'THE LOOK OF THE FILM', short: 'LOOK', icon: 'pVid', when: (c, a) => c.s.sections.length > 0 && (a.look == null || !!A.film.lookOf(a.look)), whyNot: c => c.s.sections.length ? 'There is no such look. There are ' + A.film.LOOKS.map((/** @type {any} */ l) => l.id).join(', ') : 'The song has no sections yet. Add a scene to it first',
+    tip: 'Another look for the whole film: its pictures, colours and letters, part by part. The same look again, or none: other pictures in it. What you changed by hand stays', gen: (c, r) => ({ look: A.film.LOOKS[Math.floor(r() * A.film.LOOKS.length)].id }),
+    run: (c, a) => {
+      const f = linked(c.s) && c.s.film || {}, now = f.look || A.film.fits(c.s).look.id, look = a.look || now, seed = a.seed != null ? a.seed : look === now ? (f.seed || 0) + 1 : 0;
+      // (a film that was put in whole has pictures of its own in each section: they make way)
+      return [O.set(['film'], { ...f, linked: true, look, seed }), ...c.s.sections.flatMap((/** @type {any} */ x, i) => (x.picture?.objects ? [O.set(['sections', i, 'picture'], null), O.set(['sections', i, 'entrance'], null)] : []))];
+    } },
+  { id: 'film.words', args: { title: 'str?', end: 'str?' }, writes: ['film'], label: 'THE WORDS OF THE FILM', short: 'WORDS', icon: 'shText', when: (c, a) => linked(c.s) && (a.title != null || a.end != null), whyNot: c => linked(c.s) ? 'Say what it says at the start (title) or at the end (end)' : 'This is for a film that follows the music',
+    tip: 'What stands over the start of the film and over its end. With nothing said it is the name of the song', gen: () => ({ title: 'HELLO', end: 'GOODBYE' }), run: (c, a) => [O.set(['film'], { linked: true, ...c.s.film, ...(a.title != null ? { title: a.title.slice(0, 80) } : {}), ...(a.end != null ? { end: a.end.slice(0, 80) } : {}) })] },
+  { id: 'film.shape', args: { shape: 'str' }, writes: ['film'], label: 'THE SHAPE OF THE PICTURE', short: 'SHAPE', noIcon: 'its outline', when: (c, a) => SHAPES.includes(a.shape), whyNot: 'A film is WIDE, TALL or SQUARE', on: (c, a) => ((c.s.film || {}).shape || 'WIDE') === a.shape, tip: 'Wide for a screen, tall for a phone held upright, or square. Every picture and all the words fit themselves to it', gen: () => ({ shape: 'TALL' }),
+    run: (c, a) => [O.set(['film'], { ...(c.s.film || (linked(c.s) ? { linked: true } : filmOf(c.s, a))), shape: a.shape })] },
   // its scenes
   { ...base, id: 'film.add', args: { ...base.args, scene: 'obj?' }, writes: ['film', 'scenes', 'sections'], label: 'ADD SCENE', icon: 'plus', when: (c, a) => has(c, a) && (linked(c.s) ? E.sceneRoom(c.s) && c.s.sections.length < 512 : count(c.s, a) < MOST), whyNot: (c, a) => !has(c, a) ? WHY : linked(c.s) && !E.sceneRoom(c.s) ? E.SCENES_FULL : 'The film has ' + MOST + ' scenes at most', tip: 'A new scene after this one. A film that follows the music gets a section with it',
     run: (c, a) => {
       const all = shots(c.s, a), n = named([...all, a.scene ? { ...a.scene, id: '', objects: things(a.scene).map((/** @type {any} */ o) => ({ ...o, id: '' })) } : plain(all.length)]).pop();
       if (!linked(c.s)) { const l = copy(all); l.splice(a.i + 1, 0, n); return strip(c, a, l); }
-      const ops = E.copySection(c.s, a.i); return ops.length ? ops.concat(O.set(['scenes', c.s.scenes.length, 'picture'], n), O.set(['sections', a.i + 1, 'picture'], null)) : [];
+      const ops = E.copySection(c.s, a.i); return ops.length ? ops.concat(O.set(['sections', a.i + 1, 'picture'], a.scene ? n : null)) : [];
     } },
   { ...base, id: 'film.dup', writes: ['film'], label: 'COPY SCENE', icon: 'dup', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) < MOST, whyNot: alone, tip: 'The same scene again, after this one',
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), x = l[a.i], n = named([...l, { ...copy(x), id: '', name: window.S88Names.copyName({ scenes: l }, x.name), objects: things(x).map((/** @type {any} */ o) => ({ ...o, id: '' })) }]).pop(); l.splice(a.i + 1, 0, n); return strip(c, a, l); } },
@@ -114,7 +133,7 @@ C.defs('vid', [
     run: (c, a) => strip(c, a, copy(filmOf(c.s, a).scenes).filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.i)) },
   { ...base, id: 'film.move', args: { ...base.args, to: 'int' }, writes: ['film'], label: 'MOVE SCENE', icon: 'hand', when: (c, a) => !linked(c.s) && has(c, a) && a.to >= 0 && a.to < count(c.s, a) && a.to !== a.i, whyNot: alone, needs: () => ['film.add', { i: 0 }], tip: 'Move a scene along the film', gen: () => ({ i: 0, to: 1 }),
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), [x] = l.splice(a.i, 1); l.splice(a.to, 0, x); return strip(c, a, l); } },
-  { ...base, id: 'film.set', args: { ...base.args, set: 'obj' }, writes: ['film', 'scenes', 'sections.*.picture'], label: 'EDIT SCENE', icon: 'pencil', when: (c, a) => has(c, a) && only(a.set, SCENE) && !(linked(c.s) && 'bars' in a.set), whyNot: (c, a) => !has(c, a) ? WHY : linked(c.s) && a.set && 'bars' in a.set ? MUSIC : 'A scene has ' + SCENE.join(', '), tip: 'A scene\'s name, its background (bg), its colour and how many bars it lasts', gen: (c, r) => linked(c.s) ? { i: 0, set: { bg: '#141006' } } : { i: 0, set: { bars: 1 + Math.floor(r() * 8) } },
+  { ...base, id: 'film.set', args: { ...base.args, set: 'obj' }, writes: ['film', 'scenes', 'sections.*.picture'], label: 'EDIT SCENE', icon: 'pencil', when: (c, a) => has(c, a) && only(a.set, SCENE) && !(linked(c.s) && 'bars' in a.set), whyNot: (c, a) => !has(c, a) ? WHY : linked(c.s) && a.set && 'bars' in a.set ? MUSIC : 'A scene has ' + SCENE.join(', '), tip: 'A scene\'s name, its background (bg), its colour in the lists and how many bars it lasts. film.spread colours the pictures of every scene', gen: (c, r) => linked(c.s) ? { i: 0, set: { bg: '#141006' } } : { i: 0, set: { bars: 1 + Math.floor(r() * 8) } },
     run: (c, a) => {
       const { name, ...set } = a.set, n = { ...copy(shotAt(c.s, a)), ...set }, link = linked(c.s);
       if ('bars' in set) {
@@ -133,20 +152,20 @@ C.defs('vid', [
       const ops = Object.keys(set).length || !link ? put(c, a, n) : [];
       return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 24))) : ops;
     } },
-  { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE) && wipeSet(a.set.set), whyNot: (c, a) => !has(c, a) ? WHY : only(a.set, CHANGE) ? 'A wipe\'s own settings (set) are numbers and words, by name' : 'A change has ' + CHANGE.join(', '), tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, whether it goes backward (rev), and a glitch wipe\'s own settings (set)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
-    run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = changed((sec && sec.entrance) || x.trans || plain(a.i).trans, a.set); return sec ? [O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },
-  { ...base, id: 'film.own', args: { ...base.args, on: 'bool?' }, writes: ['sections.*.picture'], label: 'THIS TIME ONLY', short: 'ONCE', icon: 'scoreUnlink', when: (c, a) => linked(c.s) && has(c, a), whyNot: c => linked(c.s) ? WHY : 'This is for a film that follows the music', needs: c => c.s.sections.length ? ['film.link', {}] : null, on: (c, a) => linked(c.s) && !!(c.s.sections[a.i] || {}).picture, tip: 'A picture for this section alone, begun from the one its scene has. Again: the scene\'s picture', gen: c => linked(c.s) ? { i: 0 } : null,
-    run: (c, a) => { const was = !!c.s.sections[a.i].picture, on = a.on == null ? !was : a.on; return on === was ? [] : [O.set(['sections', a.i, 'picture'], on ? copy(shotAt(c.s, a)) : null)]; } },
+  { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE) && wipeSet(a.set.set) && !noMode(a.set.mode), whyNot: (c, a) => !has(c, a) ? WHY : a.set && noMode(a.set.mode) ? `There is no change ${a.set.mode}. There are ${A.filmStock.MODES.join(', ')}` : only(a.set, CHANGE) ? 'A wipe\'s own settings (set) are numbers and words, by name' : 'A change has ' + CHANGE.join(', '), tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, whether it goes backward (rev), and a glitch wipe\'s own settings (set)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
+    run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = changed((sec && sec.entrance) || x.trans || plain(a.i).trans, a.set); return sec ? [...own(c.s), O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },
+  { ...base, id: 'film.reset', args: { ...base.args, id: 'str?' }, writes: ['sections.*.picture', 'sections.*.entrance'], label: 'AS IT WAS MADE', short: 'AS MADE', icon: 'undo', when: (c, a) => linked(c.s) && has(c, a) && (a.id == null ? !!(c.s.sections[a.i].picture || c.s.sections[a.i].entrance) : byHand(c.s.sections[a.i].picture, a.id)), whyNot: (c, a) => !has(c, a) ? WHY : !linked(c.s) ? 'This is for a film that follows the music' : a.id == null ? 'You have changed nothing in this scene' : 'You have not changed ' + a.id + ' in this scene', tip: 'Take back all that you changed in this scene, or in one thing of it (id)', gen: () => ({ i: 0 }),
+    run: (c, a) => a.id != null ? [O.set(['sections', a.i, 'picture'], without(c.s.sections[a.i].picture, a.id))] : [O.set(['sections', a.i, 'picture'], null), O.set(['sections', a.i, 'entrance'], null)] },
   { ...base, id: 'film.layer', args: { ...base.args, layer: 'int', on: 'bool?' }, label: 'SHOW A LAYER', short: 'LAYER', icon: 'layers', when: (c, a) => has(c, a) && a.layer >= 0 && a.layer < LAYERS, whyNot: (c, a) => has(c, a) ? 'A scene has four layers, 0 at the front' : WHY, on: (c, a) => !((((shotAt(c.s, a) || {}).layers || [])[a.layer] || {}).mute), tip: 'Show or hide everything on one of a scene\'s four layers', gen: (c, r) => ({ i: 0, layer: Math.floor(r() * LAYERS) }),
     run: (c, a) => { const n = copy(shotAt(c.s, a)); if (!n.layers || n.layers.length !== LAYERS) n.layers = [0, 1, 2, 3].map(() => ({})); const l = n.layers[a.layer]; l.mute = a.on == null ? !l.mute : !a.on; return put(c, a, n); } },
   // the things in a scene
-  { ...base, id: 'film.put', args: { ...base.args, thing: 'obj' }, label: 'ADD TO THE SCENE', short: 'ADD', icon: 'plus', when: (c, a) => has(c, a) && !!a.thing && !!a.thing.kind && things(shotAt(c.s, a)).length < THINGS, whyNot: (c, a) => !has(c, a) ? WHY : a.thing && a.thing.kind ? 'A scene holds ' + THINGS + ' things at most' : 'Say what kind of thing it is', tip: 'Put a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid (kind), and its settings', gen: () => ({ i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }),
+  { ...base, id: 'film.put', args: { ...base.args, thing: 'obj' }, label: 'ADD TO THE SCENE', short: 'ADD', icon: 'plus', when: (c, a) => has(c, a) && !!a.thing && !!a.thing.kind && !A.filmStock.unknown(a.thing) && things(shotAt(c.s, a)).length < THINGS, whyNot: (c, a) => !has(c, a) ? WHY : a.thing && a.thing.kind ? A.filmStock.unknown(a.thing) || 'A scene holds ' + THINGS + ' things at most' : 'Say what kind of thing it is', tip: 'Put a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid (kind), and its settings', gen: () => ({ i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }),
     run: (c, a) => inScene(c, a, l => {
       const taken = !a.thing.id || shots(c.s, a).some(x => placeOf(x, String(a.thing.id)) >= 0);
       const item = { layer: 0, visible: true, ...copy(a.thing), id: taken ? fresh(shots(c.s, a), 'o')() : a.thing.id };
       const all = beatsOf(c.s, a), least = A.film.LEAST || 1 / 16;
       item.layer = clamp(Math.round(Number(item.layer) || 0), 0, LAYERS - 1);
-      if (item.at != null) item.at = Math.round(clamp(Number(item.at) || 0, 0, Math.max(0, all - least)) * 1e4) / 1e4;
+      if (item.at != null) item.at = Math.round(clamp(Number(item.at) || 0, 0, Math.max(0, all - (item.len > 0 ? Math.min(all, item.len) : least))) * 1e4) / 1e4; // (all of it is in the scene)
       const at = item.at || 0;
       if (item.len != null && item.len > 0) item.len = Math.round(clamp(Number(item.len), least, all - at) * 1e4) / 1e4;
       if (item.keys && item.keys.length && A.film.clipKeys) item.keys = A.film.clipKeys(item, item.keys, item.len > 0 ? item.len : all - at);
@@ -158,9 +177,9 @@ C.defs('vid', [
   { ...thing, id: 'film.thingOrder', args: { ...thing.args, dir: 'int' }, label: (c, a) => (a.dir < 0 ? 'BACK' : 'FORWARD'), icon: (c, a) => (a.dir < 0 ? 'down' : 'up'), tip: 'Bring a thing over the others (1), or put it behind them (-1). Past the last of its layer it goes on to the next', gen: (c, r) => { const g = thing.gen(c); return g && { ...g, dir: r() < 0.5 ? 1 : -1 }; },
     run: (c, a) => { const n = copy(shotAt(c.s, a)); return order(n, a.id, a.dir < 0 ? -1 : 1) ? put(c, a, n) : []; } },
   { ...thing, id: 'film.thingShow', args: { ...thing.args, on: 'bool?' }, label: 'SHOW OR HIDE', noIcon: 'an eye', on: (c, a) => { const x = shotAt(c.s, a), o = things(x)[placeOf(x, a.id)]; return !!o && o.visible !== false; }, tip: 'Show a thing, or hide it', run: (c, a) => inScene(c, a, (l, at) => { l[at].visible = a.on == null ? l[at].visible === false : a.on; }) },
-  { ...thing, id: 'film.thingSet', args: { ...thing.args, set: 'obj' }, label: 'EDIT THING', noIcon: 'settings', when: (c, a) => hasThing(c, a) && !!a.set && Object.keys(a.set).length > 0 && !('id' in a.set), tip: 'Settings of a thing: where it is at the start and at the end (start, end: x, y, scale, rot, opacity), its color, blend, react, text, speed, fadeIn, fadeOut and the rest of its kind\'s', gen: (c, r) => { const g = thing.gen(c); return g && { ...g, set: { fadeIn: Math.floor(r() * 4) } }; },
-    run: (c, a) => inScene(c, a, (l, at) => { l[at] = merged(l[at], a.set); }) },
-  { ...thing, id: 'film.thingSwap', args: { ...thing.args, thing: 'obj' }, label: 'CHANGE THING', icon: 'link', when: (c, a) => hasThing(c, a) && !!a.thing && !!a.thing.kind, tip: 'Put another thing in the place of one. Where it stands, its colour and how it comes and goes stay', gen: c => { const g = thing.gen(c); return g && { ...g, thing: { kind: 'RING', name: 'Ring' } }; },
+  { ...thing, id: 'film.thingSet', args: { ...thing.args, set: 'obj' }, label: 'EDIT THING', noIcon: 'settings', when: (c, a) => hasThing(c, a) && !!a.set && Object.keys(a.set).length > 0 && !('id' in a.set) && !A.filmStock.unknown(a.set), whyNot: (c, a) => (hasThing(c, a) && a.set && A.filmStock.unknown(a.set)) || (hasThing(c, a) ? 'Say which settings (set). A thing keeps its id' : thing.whyNot(c, a)), tip: 'Settings of a thing: where it is at the start and at the end (start, end: x, y, scale, rot, opacity), its color, blend, react, text, speed, fadeIn, fadeOut and the rest of its kind\'s', gen: (c, r) => { const g = thing.gen(c); return g && { ...g, set: { fadeIn: Math.floor(r() * 4) } }; },
+    run: (c, a) => inScene(c, a, (l, at) => { l[at] = merged(l[at], a.set); }, Object.keys(a.set)) },
+  { ...thing, id: 'film.thingSwap', args: { ...thing.args, thing: 'obj' }, label: 'CHANGE THING', icon: 'link', when: (c, a) => hasThing(c, a) && !!a.thing && !!a.thing.kind && !A.filmStock.unknown(a.thing), whyNot: (c, a) => !hasThing(c, a) ? thing.whyNot(c, a) : a.thing && a.thing.kind ? A.filmStock.unknown(a.thing) : 'Say what kind of thing it is', tip: 'Put another thing in the place of one. Where it stands, its colour and how it comes and goes stay', gen: c => { const g = thing.gen(c); return g && { ...g, thing: { kind: 'RING', name: 'Ring' } }; },
     run: (c, a) => inScene(c, a, (l, at) => { l[at] = swapped(l[at], a.thing); }) },
 ]);
 })();

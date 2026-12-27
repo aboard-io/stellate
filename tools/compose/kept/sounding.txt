@@ -1,10 +1,10 @@
 find: A warm pad for the Pad; not the first one; darker; that was too much; keep it under a name
   desk  done  motions 8, travel 5, scrolls 0, views 3, menus 2, letters 17, refused 0, nothing 0, no way 0, offered 3 (of 6 steps)
-  phone done  motions 10, travel 2.8, scrolls 0, views 4, menus 3, letters 17, refused 0, nothing 0, no way 0, offered 3 (of 6 steps)
+  phone done  motions 9, travel 2.6, scrolls 0, views 3, menus 3, letters 17, refused 0, nothing 0, no way 0, offered 3 (of 6 steps)
 move: The filter of the pad opens and closes slowly; less far; its place moves too, twice as slowly; then the filter still again
   desk  done  motions 9, travel 7.7, scrolls 2, views 1, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 2 (of 6 steps)
-  phone done  motions 11, travel 5, scrolls 1, views 2, menus 4, letters 0, refused 0, nothing 0, no way 0, offered 2 (of 6 steps)
+  phone done  motions 10, travel 4.8, scrolls 1, views 1, menus 4, letters 0, refused 0, nothing 0, no way 0, offered 2 (of 6 steps)
 again: The lead softer and kept; then another sound is tried; the one that was kept was better
   desk  done  motions 8, travel 4.8, scrolls 0, views 3, menus 2, letters 23, refused 0, nothing 0, no way 0, offered 3 (of 5 steps)
-  phone done  motions 10, travel 2.8, scrolls 0, views 4, menus 3, letters 23, refused 0, nothing 0, no way 0, offered 3 (of 5 steps)
-all: motions 56, views 17, menus 16, no way 0, refused 0, done 6 of 6
+  phone done  motions 9, travel 1.9, scrolls 0, views 3, menus 3, letters 23, refused 0, nothing 0, no way 0, offered 3 (of 5 steps)
+all: motions 53, views 14, menus 16, no way 0, refused 0, done 6 of 6

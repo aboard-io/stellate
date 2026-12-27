@@ -89,19 +89,24 @@ const remapKeys = (s, map) => {
     ops.push(O.set(['automation'], next));
   }
   // Picture cords follow the track, including through a move or duplication.
+  /** @param {any[]} patch */
+  const through = patch => patch.some((/** @type {any} */ r) => map(r.track) !== r.track) && patch.flatMap((/** @type {any} */ r) => map(r.track) < 0 ? [] : [{ ...r, track: map(r.track) }]);
   /** @param {any} shot @param {(string|number)[]} path */
-  const route = (shot, path) => {
+  const route = (shot, path, of = 'objects') => {
     if (!Array.isArray(shot?.objects)) return;
     shot.objects.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
-      if (!Array.isArray(o.patch) || !o.patch.some((/** @type {any} */ r) => map(r.track) !== r.track)) return;
-      const next = o.patch.flatMap((/** @type {any} */ r) => map(r.track) < 0 ? [] : [{ ...r, track: map(r.track) }]);
-      ops.push(O.set([...path, 'objects', i, 'patch'], next));
+      const next = Array.isArray(o.patch) && through(o.patch);
+      if (next) ops.push(O.set([...path, of, i, 'patch'], next));
     });
   };
-  if (song.film?.linked) {
-    s.scenes.forEach((sc,i) => route(song.scenes[i].picture, ['scenes',i,'picture']));
-    s.sections.forEach((sec,i) => route(song.sections[i].picture, ['sections',i,'picture']));
-  } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
+  s.sections.forEach((_, i) => {
+    const at = ['sections', i, 'picture'], p = song.sections[i].picture, mine = p?.mine;
+    route(p, at);
+    if (!mine) return;
+    route({ objects: mine.more }, [...at, 'mine'], 'more');
+    for (const [id, x] of Object.entries(mine.things || {})) if (x?.patch) { const next = through(x.patch); if (next) ops.push(O.set([...at, 'mine', 'things', id, 'patch'], next)); }
+  });
+  if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
   return ops;
 };
 /** Limit the factor once, so even the fastest and slowest points keep their proportions. */
@@ -505,6 +510,17 @@ E.sceneNow = (s, k) => {
 E.addSection = (s, at, scene, bars) => [O.insert(['sections'], at, { scene, bars })];
 E.removeSection = (s, k) => [O.remove(['sections'], k)];
 E.moveSection = (s, k, to) => to === k || to < 0 || to >= s.sections.length ? [] : [O.move(['sections'], k, 1, to)];
+/** the parts that are one, by their names (BUILD 1/1, BUILD 1/2), around one of them: [first, last] */
+E.runOf = (s, k) => {
+  const of = (/** @type {number} */ i) => /^(.+)\/\d+$/.exec(s.sections[i] ? E.sceneOf(s, i)?.name || '' : '')?.[1], name = of(k); let a = k, b = k;
+  if (name) { while (of(a - 1) === name) --a; while (of(b + 1) === name) ++b; }
+  return [a, b];
+};
+/** a whole run made so many bars long, each of its parts by its share */
+E.runBars = (s, k, bars) => {
+  const [a, b] = E.runOf(s, k), l = s.sections.slice(a, b + 1), was = l.reduce((n, x) => n + x.bars, 0); let had = 0, put = 0;
+  return l.flatMap((x, i) => { had += x.bars; const to = Math.min(bars - (l.length - 1 - i), Math.max(put + 1, Math.round(had / was * bars))), n = to - put; put = to; return E.sectionBars(s, a + i, n); });
+};
 E.sectionBars = (s, k, bars) => s.sections[k].bars === bars ? [] : [O.set(['sections', k, 'bars'], bars)];
 /** the same part once more, as the part AT (after itself, unless it is said) */
 E.ghostSection = (s, k, at = k + 1) => [madeOf(k, O.insert(['sections'], at, clone(s.sections[k])))];

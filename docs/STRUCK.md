@@ -41,6 +41,47 @@ The recordings are references only and stay outside the repository; what it keep
 
 Each key differs a little from its neighbour, always in the same way (`VARY`), and each blow lands a little elsewhere.
 
+## The clavinet's parts
+
+What a player of one uses is part of its voice, so it is in the device, in automation and in presets, and on the Table.
+
+| Control | Field | What it is |
+|---|---|---|
+| PICKUPS | `cons` | four settings, a quarter each: under the strings, over them, both, both turned against each other |
+| ROCKERS | `sub` | the four tone switches, sixteen settings. 0 is all of them down, 100 all up, which is silent |
+| MUTE | `breath` | the slider at the end: loss on every mode, the high ones most, also while a string rings |
+| TIP | `dens` | the rubber's age. 50 as it was fitted, under it crisp, over it dull. Old tips hold the string after the key is up, no two for as long, and some let go twice |
+
+A song that sets none of them sounds as it did while its keys are down, at velocity 100: compared over six keys, the same to the
+last bit. Two things are new in every song:
+
+- **The bite.** The fitted voice got louder with the touch and hardly brighter: at F1 its spectral centroid went from 445 Hz to 452 Hz over
+  the range of the touch. It now goes from 232 Hz to 765 Hz. Velocity 100 is where it was.
+- **The let-go.** The key up, the tip leaves the anvil. The string is then one long one with the part behind the anvil, so its pitch falls a
+  little (0.6 to 2.8 semitones), and the yarn has it from the first moment. How loud that is depends on what the string still held: much
+  after a short note, next to nothing after a long one, less with the mute in.
+
+How it is made, where that is not plain from the table:
+
+- **The pickups.** The published model has the bridge pickup 4 cm from the bridge under every string, and the other from 18.5 cm (the lowest) to
+  6.5 cm (the highest). The one over the strings is put at those 4 cm. The one under them stays where it was fitted: against the three
+  samples it is 3.8 dB off there, 4.2 dB at the bridge, 4.4 dB at the published middle. On the Table it is drawn at the published place, so
+  there the picture and the sound differ. Set against each other the two are balanced at the lowest partial, and evened out from key to key.
+- **The tone switches.** Four gentle ways into one load, which add up to the plain sound with all of them down. With SOFT up, E3 loses some 2 dB.
+  (They were filters of 24 dB an octave, and took 45 dB.) BRILLIANT has a coil's resonance, near 3 kHz.
+- **No resonance of the pickups themselves.** The published measurement has them level within 1 dB, and the samples ask for none.
+- **The mute** all the way in leaves a chuck, 30 dB down in some 25 to 30 ms. Two of the keys measured take 50 and 70.
+- **The touch.** Harder than velocity 100 a string starts up to 4 cents sharp and settles. Under 57 a note is a ghost: shorter and duller.
+  A key pressed on after its note bends it with the ordinary pitch bend only: the engine gives a model no pressure of its own.
+
+Chosen, and measured on no instrument: the lengths of the strings (74 cm to 14 cm), 2.5 cm behind the anvil, the corners of the four switches
+(380, 600, 2600 and 3000 Hz), how much the bite is, and how long old rubber sticks. The coil's 3 kHz comes from two values read off a damaged
+excerpt. The sources and what they do say are in [TABLE-MODELS.md](TABLE-MODELS.md).
+
+To listen: `node tools/listen/clavinet.mjs` writes four short WAVs into `build/listen/clavinet`: the pickups in turn, the mute, the wah, a bass line.
+
+`node tests/clavinet-parts.test.mjs` holds all this.
+
 ## The fit
 
 Every fifth key is held out: never measured, never fitted, and the judge of the result. Pitches, decays, stiffness and

@@ -1,0 +1,12 @@
+# SPINDRIFT SHIPYARD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-shipyard.spl
+# @icon T_OSC
+# @title Spindrift Shipyard
+# @about Everything stiff, gripped and moved: hulls, and the wind in them.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT SHIPYARD"), {breath: 0.8, colour: 0.7, grain: 0.35, strike: 0.8, grip: 0.9, stiff: 0.9, ring: 16, top: 0.7, second: -11.3, ring2: 20, meet: 0.8, answer: 1, mix: 0.6, attack: 1.2, decay: 4, sustain: 0.9, release: 6, wide: 1})
+patch.value key="gain" value=-5.70
+pattern.len value=64
+note.add notes=chords(36, [[0, 26, [0]], [32, 26, [-3, 8]]])

@@ -53,6 +53,8 @@ function mount(stage, what, host = {}) {
     await w.S88C.exec('room.open', { name: what.id, genre: what.genre || wanted || left() }); wanted = '';
     if (now !== n) return;
     if (w.S88State.U.room.id !== what.id) throw new Error('The lesson did not open');
+    if (w.S88App.room().surface === 'rack') await root.S88RoomParts.need('rack');
+    if (now !== n) return;
     build(n, what, host, say);
   }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = String(e && e.message || e); say.classList.add('is-bad'); } });
   return n.opened;

@@ -1,0 +1,56 @@
+# It taps its toe in time. Every few bars it likes the tune too much, and kicks.
+# @title Boot
+# @about It taps its toe in time. Every few bars it likes the tune too much, and kicks.
+thing boot v1
+  knob EVERY = 40
+  knob AT = 0
+  knob FORCE = 50
+  knob REACH = 35
+  knob BEAT = 20
+  knob TOE = 55
+  knob LOOSE = 0
+  knob NOISE = 60
+  knob THREES = 0
+  knob WAITS = 0
+  native boot
+  stands 19 19 44
+  weighs 4200
+  gear 16 3.6 6 alone
+  solid cylinder 0 0 6 1.8 36
+  solid box 7.6 0 37.6 18 4 4.4
+  solid box 14.5 0 0 13 6 13
+  price 0.5
+  control EVERY "Every" choice 0 5 "" "How often it kicks."
+  mark EVERY 0 "A bar"
+  mark EVERY 20 "2 bars"
+  mark EVERY 40 "4 bars"
+  mark EVERY 60 "8 bars"
+  mark EVERY 80 "16 bars"
+  mark EVERY 100 "32 bars"
+  control AT "When" linear 0 100 "%" "How far through that time it kicks."
+  control FORCE "Force" exp 120 1200 "cm/s" "How fast it goes. It is a heavy boot."
+  control BEAT "Taps every" choice 2 12 "steps" "How many sixteenths there are from one tap of its toe to the next."
+  control TOE "Toe" linear 0 100 "%" "How loud it taps."
+  control REACH "Reaches" linear 16 44 "cm" "How far in front of it that is."
+  control LOOSE "Loose" linear 0 100 "%" "It comes late, each time by another amount."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  switch THREES "In threes" "It counts three where there would be four: for a waltz."
+  switch WAITS "Waits for a knock" "It goes off when something hits the table, and then winds itself up again."
+  main FORCE
+  group "When" EVERY AT THREES LOOSE WAITS
+  group "Kick" FORCE REACH
+  group "Toe" BEAT TOE
+  group "Sound" NOISE
+  out "Its sole"
+  belt 0 0 13 1.6
+  handle FORCE up
+  handle TOE across
+  preset "Likes the tune" EVERY 60 FORCE 40 TOE 60
+  preset "Only taps" FORCE 0 TOE 80 EVERY 100
+  preset "Does not like the tune" EVERY 0 FORCE 90 TOE 20
+  preset "Do not wake it" WAITS 100 FORCE 80 TOE 0
+  when knocked "Nothing, unless it waits for one. Then it kicks."
+  when blown "Nothing."
+  when wet "Nothing. It is a good boot."
+  when tied "A belt or a wheel turns its cam."
+  when alone "A weight inside turns it with the song."

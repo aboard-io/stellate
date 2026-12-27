@@ -2,7 +2,7 @@
 // order and how each scene comes in, where a thing is at the start and at the end of its scene (moved by hand on the picture), what
 // is in front of what, and pictures to choose from by looking (the library's loops among them). The film as a file is made in the
 // Export room, which Order's button opens.
-// Every change is a film.* or section.* command. Plugged in with S88Daw.plug('video', ...). Defines window.S88DawVideo:
+// Every change is a film.* or section.* command. Run when its drawer is opened. Defines window.S88DawVideo:
 //   photo(g, dataUrl, name, turn)   a picture made elsewhere, put in the scene that is chosen
 //   run(id, args), ref(i, id), now()   a command on the film, a thing as the command finds it, and what is chosen (ui/room-video.js)
 //   loop(g, item)                   a picture script of the library, drawn once round and put in as a clip
@@ -17,20 +17,15 @@ const K = { end: 'start', find: '', shelf: 'Loops', swap: false }; // what is ch
 const project = () => { try { return window.S88Video && VP() ? window.S88Video.project() : null; } catch { return null; } };
 /** what is chosen: { p, i, sc, o } */
 const now = () => { const p = project(); if (!p) return null; const at = window.S88Video.at(), i = clamp(at[1] - 1, 0, p.scenes.length - 1), sc = p.scenes[i]; return { p, i, sc, o: at[2] === 'thing' ? sc.objects[at[3] - 1] || null : null }; };
-const linked = () => !!(S().film && S().film.linked && S().sections.length), barsOf = sc => Math.max(1, sc.bars || 4);
+const barsOf = sc => Math.max(1, sc.bars || 4);
 
 // ======================================================================= a change, said as a command
-let before = null;
-/** a film.* command on the scene chosen. One that is shown and not the song's yet is what the command begins from */
+/** a film.* command on the scene chosen */
 function run(id, args, merge, label) {
-  const a = { ...args }, s = S(), sec = linked() && s.sections[a.i];
-  if (!s.film) before = JSON.stringify(project()); if (!s.film || (sec && !sec.picture && !(s.scenes.find(x => x.id === sec.scene) || {}).picture)) a.from = copy(project());
-  const ok = C.exec(id, a, { ...(merge ? { merge } : {}), ...(label ? { label } : {}) }) !== false; if (ok) VP().refresh(); return ok;
+  const ok = C.exec(id, { ...args }, { ...(merge ? { merge } : {}), ...(label ? { label } : {}) }) !== false; if (ok) VP().refresh(); return ok;
 }
-// (the first change undone leaves the song with no film again: what was shown before it is put back)
-Doc.listeners.push(why => { if (why === 'undo' && !S().film && before) { const p = project(); if (p) { Object.assign(p, JSON.parse(before)); VP().refresh(); } } if (why === 'load') before = null; });
 /** a thing as the command finds it: its name in the song, or its place when the song has not named it */
-const ref = (i, id) => { const shot = S().film && A.film.shotAt(S(), i); return shot && !(shot.objects || []).some(x => x.id === id) ? project().scenes[i].objects.findIndex(x => x.id === id) : id; };
+const ref = (i, id) => { const shot = A.film.linked(S()) || S().film ? A.film.shotAt(S(), i) : null; return shot && !(shot.objects || []).some(x => x.id === id) ? project().scenes[i].objects.findIndex(x => x.id === id) : id; };
 const setThing = (set, merge, label) => { const n = now(); return n.o && run('film.thingSet', { i: n.i, id: ref(n.i, n.o.id), set }, merge, label); };
 
 // ======================================================================= small controls
@@ -53,7 +48,7 @@ function scenes(g) {
   const { p, i, sc } = now(), t = { beats: 2, soft: 24, border: 2, bcol: '#ffffff', angle: 35, rev: false, ...(sc.trans || {}) }, change = (f, label) => (v, id) => run('film.change', { i, set: { [f]: v } }, id && 'vid' + f + id, label), last = p.scenes.length - 1;
   const strip = () => { const box = h('div', { class: 'vid-strip', 'data-scroll': 'vid.strip', role: 'group', 'aria-label': msg('video-scenes-first-to-last'), style: { display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(124px, 1fr))', 'grid-auto-rows': '88px', gap: '10px', overflow: 'auto', height: '100%', 'align-content': 'start', padding: '5px', 'box-sizing': 'border-box' } }, p.scenes.map((x, k) => h('button', { type: 'button', 'data-k': 'vid.sc' + k, 'aria-pressed': String(k === i), 'aria-label': msg('video-scene-bars', { index: (k + 1), name: g.nice(x.name), count: barsOf(x) }), style: { 'min-width': 0, padding: 0, 'border-radius': '9px', overflow: 'hidden', background: '#eef0f0', 'box-shadow': k === i ? CHOSEN : '0 1px 3px rgba(24,30,34,.3)', 'text-align': 'left' }, onclick: () => VA({ do: 'video_pick', scene: k }) }, Object.assign(VP().img({ k: 'scene', i: k }), { style: 'display:block;width:100%;height:62px;object-fit:cover' }), h('span', { style: { display: 'block', padding: '4px 8px 5px', 'font-size': '12px', 'font-weight': 600, 'white-space': 'nowrap', overflow: 'hidden', 'text-overflow': 'ellipsis' } }, msg('video-scene-numbered', { index: k + 1, name: g.nice(x.name) })))));
     requestAnimationFrame(() => { if (shown === i || !box.children[i]) return; shown = i; const e = box.children[i].getBoundingClientRect(), b = box.getBoundingClientRect(); if (e.top < b.top || e.bottom > b.bottom) box.scrollTop += e.top - b.top - 8; }); return box; };
-  return { id: 'vid.scenes', name: msg('video-order'), actsW: 290, acts: [button(msg('video-edit'), () => g.enter('room:video'), { say: msg('video-edit-help') }), button(msg('video-export'), () => g.enter('room:export'), { say: msg('video-make-a-video-file-of-it') }), h('div', { class: 'vid-order' }, button(msg('video-earlier'), () => VA({ do: 'video_scene_move', scene: i, dir: -1 }), { bare: true, icon: 'back1', say: msg('video-move-this-scene-earlier'), off: i === 0 }), button(msg('video-later'), () => VA({ do: 'video_scene_move', scene: i, dir: 1 }), { bare: true, icon: 'fwd', say: msg('video-move-this-scene-later'), off: i === last }))], sections: [{ w: [3, 4, 6], body: strip }],
+  return { id: 'vid.scenes', before: 'vfilm', name: msg('video-order'), actsW: 290, acts: [button(msg('video-edit'), () => g.enter('room:video'), { say: msg('video-edit-help') }), button(msg('video-export'), () => g.enter('room:export'), { say: msg('video-make-a-video-file-of-it') }), h('div', { class: 'vid-order' }, button(msg('video-earlier'), () => VA({ do: 'video_scene_move', scene: i, dir: -1 }), { bare: true, icon: 'back1', say: msg('video-move-this-scene-earlier'), off: i === 0 }), button(msg('video-later'), () => VA({ do: 'video_scene_move', scene: i, dir: 1 }), { bare: true, icon: 'fwd', say: msg('video-move-this-scene-later'), off: i === last }))], sections: [{ w: [3, 4, 6], body: strip }],
     more: () => [{ name: msg('video-behind-it'), w: [2, 2, 2], body: colours(g, msg('video-behind-it'), VE().BG_COLORS, sc.bg, c => run('film.set', { i, set: { bg: c } }, '', 'BACKGROUND')) }, { name: msg('video-this-scene'), list: [text(g, msg('video-scene-name'), sc.name, v => v.trim() && run('film.set', { i, set: { name: v.trim() } }, '', 'RENAME SCENE'))] },
       t.mode === 'CUT' || !t.mode ? { name: msg('video-how-it-comes-in'), w: [2, 2, 2], body: h('p', { class: 'none' }, msg('video-a-cut-happens-at-once-choose')) }
         : { name: msg('video-how-it-comes-in'), list: [knob(g, 'beats', msg('video-beats'), t.beats, { min: 1, max: 8, def: 2, step: 1 }, change('beats', 'BEATS')), button(msg('video-show-it'), () => { window.S88Video.play(i); }), SHAPED(t.mode) && knob(g, 'soft', msg('video-soft-edge'), t.soft, { def: 24 }, change('soft', 'SOFT EDGE')), SHAPED(t.mode) && knob(g, 'border', msg('video-line'), t.border, { max: 24, def: 2 }, change('border', 'LINE')), t.mode === 'WIPE DIAG' && knob(g, 'angle', msg('video-slant'), t.angle, { max: 360, def: 35, format: v => Units.degrees(v) }, change('angle', 'SLANT')), SHAPED(t.mode) && lamp(msg('video-other-way'), t.rev, () => { change('rev', 'WAY')(!t.rev); g.paint(); })].map(e => (e && e.matches('.pl-b, .lamp') ? h('div', { class: 'wrap' }, e) : e)) },
@@ -61,9 +56,10 @@ function scenes(g) {
 }
 
 // ======================================================================= where a thing is, by hand on the picture
-const W0 = 384, H0 = 216, fills = o => o.kind === 'VSE';
+const fills = o => o.kind === 'VSE';
 /** what is in hand on the picture: move it, its corner sizes it, the dot over it turns it. The other end is drawn faint, a line between */
 function stage(g, w, ht) {
+  const { W: W0, H: H0 } = VE();
   const s = Math.min(w / W0, (ht - 2) / H0), cw = Math.round(W0 * s), ch = Math.round(H0 * s), cv = h('canvas', { tabindex: 0, 'data-k': 'vid.pad', role: 'application', 'aria-label': msg('video-position-help', { end: K.end }), style: { 'border-radius': '10px', 'touch-action': 'none', cursor: 'move', display: 'block', margin: 'auto', background: '#111' } });
   const big = h('canvas', { width: W0, height: H0 }), box = e => { const o = now().o, a = o && o[e]; return a && { x: a.x / 100 * W0, y: a.y / 100 * H0, w: Math.max(16, a.w / 100 * W0 * a.scale / 100), h: Math.max(14, a.h / 100 * H0 * a.scale / 100), r: a.rot * Math.PI / 180, a }; };
   const local = (b, x, y) => { const dx = x - b.x, dy = y - b.y; return [dx * Math.cos(-b.r) - dy * Math.sin(-b.r), dx * Math.sin(-b.r) + dy * Math.cos(-b.r)]; };
@@ -137,17 +133,18 @@ function pictures(g) {
   const { o } = now(); if (!shelf) { shelf = []; catalogue(g).then(l => { shelf = l; g.paint(); }, () => { shelf = null; }); } if (!shelf.some(t => t.group === K.shelf) && shelf.length) K.shelf = shelf[0].group;
   const groups = [...new Set(shelf.map(t => t.group))], grid = h('div', { 'data-scroll': 'vid.pics', style: { flex: '1 1 0', 'min-height': 0, overflow: 'auto', display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(92px, 1fr))', gap: '8px', padding: '4px', 'grid-auto-rows': 'max-content', 'align-content': 'start' } });
   const use = async t => { if (t.item) return loop(g, t.item, K.swap && o); if (K.swap && o) { VA({ do: 'video_swap', id: t.id }); g.say(msg('video-is-there-now', { value: t.label })); } else { VA({ do: 'video_add', id: t.id }); g.say(msg('video-added', { value: t.label.toLowerCase() })); } g.paint(); };
-  const fill = () => { const q = K.find.trim().toLowerCase(), l = shelf.filter(t => (q ? [t.label, t.group, ...(t.words || [])].join(' ').toLowerCase().includes(q) : t.group === K.shelf)).slice(0, 200); grid.replaceChildren(...(l.length ? l.map(t => h('button', { type: 'button', 'data-k': 'vid.pic' + t.id, 'aria-label': K.swap && o ? msg('video-replace-picture', { name: t.label }) : msg('video-add-picture', { name: t.label }), title: t.label, style: { padding: 0, 'border-radius': '8px', overflow: 'hidden', background: '#eef0f0', 'box-shadow': '0 1px 3px rgba(24,30,34,.3)', 'min-width': 0 }, onclick: () => use(t) },
+  const fill = () => { const q = K.find.trim().toLowerCase(), l = (q ? A.filmStock.find(q, shelf) : shelf.filter(t => t.group === K.shelf)).slice(0, 200); grid.replaceChildren(...(l.length ? l.map(t => h('button', { type: 'button', 'data-k': 'vid.pic' + t.id, 'aria-label': K.swap && o ? msg('video-replace-picture', { name: t.label }) : msg('video-add-picture', { name: t.label }), title: t.label, style: { padding: 0, 'border-radius': '8px', overflow: 'hidden', background: '#eef0f0', 'box-shadow': '0 1px 3px rgba(24,30,34,.3)', 'min-width': 0 }, onclick: () => use(t) },
     t.item ? seen(t.item) : Object.assign(VP().img({ k: 'new', id: t.id }), { style: 'display:block;width:100%;height:52px;object-fit:cover' }), h('span', { style: { display: 'block', padding: '3px 6px 4px', 'font-size': '12px', 'font-weight': 600, 'line-height': 1.2, 'overflow-wrap': 'anywhere' } }, t.label))) : [h('p', { class: 'none' }, shelf.length ? msg('video-nothing-is-called-that') : msg('video-loading'))])); };
   fill(); const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { try { await photo(g, await shrink(f), f.name.replace(/\.[^.]*$/, ''), 0); } catch { g.say(msg('video-that-is-not-a-picture-this')); } } } });
-  return { id: 'vid.pics', name: msg('video-pictures'), actsW: 250, acts: [button(msg('video-your-own'), () => file.click(), { icon: 'plus' }), file, o && lamp(msg('video-in-its-place'), K.swap, () => { K.swap = !K.swap; g.paint(); }, { say: msg('video-put-what-you-choose-in-place', { name: g.nice(o.name) }) })], sections: [{ w: [4, 5, 99], body: () => h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '8px', height: '100%' } },
+  return { id: 'vid.pics', before: 'vthings', name: msg('video-pictures'), actsW: 250, acts: [button(msg('video-your-own'), () => file.click(), { icon: 'plus' }), file, o && lamp(msg('video-in-its-place'), K.swap, () => { K.swap = !K.swap; g.paint(); }, { say: msg('video-put-what-you-choose-in-place', { name: g.nice(o.name) }) })], sections: [{ w: [4, 5, 99], body: () => h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '8px', height: '100%' } },
     h('div', { style: { display: 'flex', gap: '8px' } }, h('select', { class: 'pl-pick', 'aria-label': msg('video-kind-of-picture'), 'data-k': 'vid.shelf', onchange: e => { K.shelf = e.target.value; K.find = ''; g.paint(); } }, groups.map(n => h('option', { value: n, selected: n === K.shelf }, n))), h('input', { class: 'pl-in', type: 'search', placeholder: msg('video-find-a-picture'), 'aria-label': msg('video-find-a-picture'), 'data-k': 'vid.find', value: K.find, style: { height: '34px' }, oninput: e => { K.find = e.target.value; fill(); } })), grid) }] };
 }
 /** what a picture script shows, drawn once it is looked at: one moment of it, kept while the page is open */
 const drawn = new Map(), waiting = []; let going = false, drawing = false; // (one drawing at a time: a loop being made comes first)
-const watch = new IntersectionObserver(list => {
+/** @type {IntersectionObserver | null} */ let watching = null;
+const watch = () => watching ||= new IntersectionObserver(list => {
   for (const { target, isIntersecting } of list) if (isIntersecting) {
-    watch.unobserve(target);
+    watch().unobserve(target);
     poster(target.item, target).then(url => { if (url) target.src = url; });
   }
 });
@@ -157,7 +154,7 @@ function seen(item) {
   } });
   img.item = item;
   img.src = drawn.get(item.id) || BLANK;
-  if (!drawn.has(item.id)) watch.observe(img);
+  if (!drawn.has(item.id)) watch().observe(img);
   return img;
 }
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -199,7 +196,7 @@ async function shrink(file) { const b = await createImageBitmap(file), z = Math.
 
 // ======================================================================= from elsewhere
 /** the video there to be changed: asked for, and waited for */
-async function there(g) { for (let n = 0; n < 200; n++) { if (project()) return true; if (n === 0) g.X.videoMods(); await new Promise(ok => setTimeout(ok, 100)); } return false; }
+async function there(g) { if (!project()) await g.X.videoReady(); return !!project(); }
 const count = () => { const n = now(); return n ? n.sc.objects.length : 0; };
 async function photo(g, url, name, turn) {
   if (!url || !await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } const n = count(); window.S88Video.addPhoto(url, name || msg('video-picture'), turn || 0); const ok = count() > n;
@@ -216,6 +213,7 @@ async function loop(g, item, over, put) {
   } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return false; } finally { drawing = false; next(); }
 }
 
-window.S88Daw.plug('video', g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []));
-window.S88DawVideo = { photo, loop, run, ref, now, poster };
+/** the drawer's modules (ui/daw.js asks when it is open) */
+const modules = g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []);
+window.S88DawVideo = { modules, photo, loop, run, ref, now, poster };
 })();

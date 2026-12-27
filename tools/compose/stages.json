@@ -16,6 +16,14 @@
       "guest": "tools/compose/song-guest.cjs",
       "ask": "You are a producer at a new music program. Turn its eight-bar loop into a whole song of 48 to 72 bars, with parts that have names, tracks that rest where it helps, and a change into each chorus. Then change your mind: move one part, and make another twice as long. Use the hand first, as at the screen, and commands where it can't."
     },
+    "unruly": {
+      "jobs": "Get bars you can use from a pond, a beach, a cloth and a proof; move one thing and get what moving it promises",
+      "play": ["tools/compose/unruly.cjs"]
+    },
+    "sextant": {
+      "jobs": "Get a good new sound in ten seconds; make it brighter, longer, further away; lay a tine over a soft body",
+      "play": ["tools/compose/sextant.cjs"]
+    },
     "automation": {
       "jobs": "Open a filter over eight bars, then draw it again differently",
       "play": ["tools/compose/automation.cjs"],
@@ -91,6 +99,12 @@
       "play": ["tools/compose/patching.cjs"],
       "guest": "tools/compose/patching-guest.cjs",
       "ask": "You sit at a modular synthesiser: an empty case with an oscillator, a VCA and a way out. Build a bass voice whose tone moves by itself, the way you would really work: patch, listen (rack.why), find out why when it is silent, and change your mind about at least three things (another filter, another way of moving, another source). End with a patch that sounds and moves."
+    },
+    "video": {
+      "jobs": "Give a house tune a film that goes with it, make it move with the music, put words on it, change your mind twice",
+      "play": ["tools/compose/video.cjs"],
+      "guest": "tools/compose/video-guest.cjs",
+      "ask": "You cut films to music, and are at a new music app that makes the video of a song too. Give this house tune a film from start to end: a picture for each part that suits it, something that pulses with the kick, something that opens with the filter, a drop that hits, a break that is calm, the title at the start and a few words of your own at the end. Then change your mind twice: another look for the whole film in one go, and eight more bars before the drop. Work the way you really would, and use only what is on the sheet."
     },
     "racks": {
       "jobs": "Put a synth on a track, turn it, keep it, use it again; open its case, add a module, patch it, keep that",

@@ -44,6 +44,7 @@ interface S88EngineModule {
   _s88_input?: (on: number) => void; _s88_in_left(): number; _s88_in_right(): number;
   _s88_process(n: number): void; _s88_out_left(): number; _s88_out_right(): number;
   _s88_status(full: number): number;
+  _s88_status_numbers?: (full: number) => number; _s88_idle(): void; _s88_resting?: () => number; // (as numbers: ui/status.js)
   _s88_midi_out?: () => number; _s88_midi_out_data(): number; // MIDI out (section 60): the last block's
   _s88_host_clock?: (valid: number, playing: number, bpm: number, pos16: number) => void; // an outside clock, for the next block
   _s88_tap_watch?: (placeKind: number, index: number, slot: number, kind: number) => number;
