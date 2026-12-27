@@ -33,6 +33,14 @@ class PreparedPiano : public Thing {
     int at = 0;
     bool fresh = true;                               // the song begins with the lid where it is, not on its way there
 
+    // ---- what sounds near it, through the air (World::heard), at three places over the board, as a push on the bridges in newtons.
+    // The board takes from the air by the way that it gives to it (reciprocity): what a newton on the bridge is at a place, a source of so many
+    // cubic metres a second there is on the bridge. A mf C4 is taken as 85 dB at a metre and 88 at 30 cm: then 1 of our sound is 25 Pa there, and at 233 Hz that is
+    // 24 N. A source's pressure has its flow times the frequency in it, so over some 120 Hz the push goes down as the pitch goes up
+    static constexpr Vec EARS[3] = { { -50, 30, 90 }, { -30, -35, 90 }, { 50, -38, 90 } };
+    static constexpr float PUSH = 52, FLOW = 120, GIVES = 0.25f;
+    float flow = 0, under = 0, flowing = 0;
+
     // ---- the plate: iron, struck
     static constexpr int IRON = 8;
     float iY1[IRON] = {}, iY2[IRON] = {}, iA1[IRON] = {}, iA2[IRON] = {}, iB[IRON] = {}, iX[IRON] = {}, rate = 48000;
@@ -208,7 +216,7 @@ public:
             s.dampers(LOW + i, x / (q.x1 - q.x0), (x + cm) / (q.x1 - q.x0));
         }
         rate = float(sr);
-        split = float(1 - s88m::exp(-6.2831853 * 1800 / sr));
+        split = float(1 - s88m::exp(-6.2831853 * 1800 / sr)); flowing = float(1 - s88m::exp(-6.2831853 * FLOW / sr));
         const double r = s88m::exp(-3.14159265 * 130 / 4 / sr); // the air under the shut lid: about 130 Hz, and soon gone
         boxA = float(2 * r * s88m::cos(6.2831853 * 130 / sr)); boxB = float(-r * r); boxIn = float(0.8 * (1 - r) * 2 * s88m::sin(6.2831853 * 130 / sr));
         static constexpr float HZ[IRON] = { 312, 547, 868, 1294, 1837, 2461, 3148, 4210 }, SECS[IRON] = { 0.26f, 0.22f, 0.19f, 0.16f, 0.13f, 0.11f, 0.09f, 0.07f }; // (twenty tons of strings hold it: it clanks, and does not ring)
@@ -221,7 +229,7 @@ public:
         s.reset(); life.reset(); blow.reset();
         for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
-        low[0] = low[1] = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
+        low[0] = low[1] = flow = under = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
         std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); rings = 0;
         for (int& f : fingers) f = -1;
         fresh = true; stood = false;
@@ -416,6 +424,16 @@ public:
     void play(World& w, const Sound& in, Sound& out, int n) override {
         float hears[STEP], loud = w.dial(D::LOUD);
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
+        { // (it comes in through the lid as the piano's own sound goes out)
+            float air[STEP] = {};
+            const Lid& way = fresh ? LID[std::clamp(lid(w), 0, 3)] : now;
+            for (const Vec& p : EARS) { const auto a = w.heard(w.me().place(p), GIVES); for (int i = 0; i < n; ++i) air[i] += a[i] * (1.f / 3); }
+            for (int i = 0; i < n; ++i) {
+                under += (air[i] - under) * split; World::settle(under);
+                flow += ((under + (air[i] - under) * way.high) * way.level - flow) * flowing; World::settle(flow);
+                hears[i] += flow * (PUSH / prepared::Strings::LEADS);
+            }
+        }
         float *l = out.l[0], *r = out.r[0];
         for (int from = 0; from < n;) {
             int to = n;
