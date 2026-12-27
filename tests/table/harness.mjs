@@ -39,13 +39,12 @@ export const table = (things, strings = [], more = {}) => T.state({ things: thin
 /** a song of one track with this table on it. note: what the track plays, held; null for none. voice: what it plays into the table with */
 export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));
-  const clean = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
   const list = notes || (note == null ? [] : [[0, note, len]]);
   p.notes = list.map(([at, n, l, v]) => M.note({ s: at, n, l, v: v || 100 }));
   const tr = M.newTrack(0, { name: 'T', mode: 0, patch: M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
-  Object.assign(tr, { level: 80, pan: 0, sends: [0, 0, 0], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
+  Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
-  return Object.assign(s, { bpm, fx: clean, tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
+  return Object.assign(s, { bpm, buses: [], tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
 }
 /** an engine with that song on it. from: the bar it begins at; playing: false leaves the song stopped */
 export async function start(state, o = {}) {

@@ -213,7 +213,7 @@ Sig fxRun(int type, std::vector<float> p, const Sig& x, double sr, int block = 2
     FxSlotProc fx;
     fx.prepare(sr);
     FxSlot s;
-    s.type = type; s.ret = 100;
+    s.type = type;
     for (size_t k = 0; k < p.size(); ++k) s.p[k] = p[k];
     Sig o { Vec(x.size()), Vec(x.size()) };
     for (size_t i = 0; i < x.size(); i += size_t(block)) { fx.set(s, 120); fx.process(&x.L[i], &x.R[i], &o.L[i], &o.R[i], int(std::min(size_t(block), x.size() - i))); }
@@ -640,7 +640,7 @@ void moving() {
     if (!wants("move")) return;
     const double sr = 48000;
     const size_t n = 24000;
-    const float none[numFx] = {};
+    const float none[numBuses] = {};
     auto strip = [&](const std::function<void(size_t, float&, float&, bool&)>& set, int block, double hz) {
         TrackStrip st;
         const Vec x = sine(n, hz, sr, 0.5);
