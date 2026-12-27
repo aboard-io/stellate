@@ -898,6 +898,9 @@ fault-listed = { $count ->
    *[other] { $count } faults are listed in the Script room.
     }
 fault-none = No faults recorded.
+glitch-none = No audio glitches recorded.
+glitch-copied = Audio glitch log copied.
+feedback-glitches = Your comment will include the recent audio glitch log.
 feedback = Feedback
 # A musical note in the note editor. name is its pitch, such as C4, or a drum.
 feedback-a-note = Note { $name }

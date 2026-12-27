@@ -1513,6 +1513,7 @@ tree-copy-clips = Copy clips
 tree-copy-corner = Copy corner
 
 # Page > Feedback
+tree-copy-audio-glitches = Copy audio glitches
 tree-copy-faults = Copy faults
 
 # Program > Kit
