@@ -30,7 +30,8 @@ float noise() { rs = rs * 1664525u + 1013904223u; return float(int32_t(rs)) / 21
 template <class In, class Fc>
 std::vector<float> through(int m, size_t n, In in, Fc fcAt, double res, double shape) {
     Filter f;
-    std::vector<float> out(n);
+    std::vector<float> lines(size_t(2 * XFilter::LINE)), out(n); // (a filter's lines are lent by who has it)
+    f.xf.lend(lines.data());
     for (size_t i = 0; i < n; i += 16) {
         f.set(m, fcAt(i), res, SR, false, i == 0 ? 0 : 16, shape);
         for (size_t j = i; j < std::min(n, i + 16); ++j) out[j] = f.tickMono(in(j));

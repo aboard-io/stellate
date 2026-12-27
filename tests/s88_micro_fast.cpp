@@ -483,7 +483,8 @@ void testMachineQuadParityAndAlloc(Suite& t) {
         float* outRp[4] = { oR0.data(), nullptr, oR2.data(), nullptr };
         ScopedNoAlloc guard;
         quad.exec4(inLp, inRp, outLp, outRp, 64, 120.0, 0.0, 0.0, 0x5);
-        t.check(guard.allocCount() == 0 && std::isfinite(oL0[63]) && std::isfinite(oL2[63]),
+        const auto allocs = guard.allocCount(); // (before the check's own words are made)
+        t.check(allocs == 0 && std::isfinite(oL0[63]) && std::isfinite(oL2[63]),
             "MachineQuad activeMask=0x5 with null inactive pointers succeeds with 0 allocs");
     }
 }
