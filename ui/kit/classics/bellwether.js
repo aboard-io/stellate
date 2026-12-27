@@ -31,12 +31,12 @@ function draw(pen, s) {
   // the crossing: how much of each kind of FM there is
   const C = 24, tall = s.small ? 7 : 11; for (let i = 0; i < C; ++i) { const u = (i + .5) / C, x = L.FROM + (L.TO - L.FROM) * u, near = Math.max(0, 1 - Math.abs(u - v.cross) * 7); pen.rod(x, L.Y - tall, x, L.Y + tall, s.small ? 4 : 6.4, .08 + .9 * near * (on ? .5 + .5 * glow : .6), mix(ROSE, WARM, u)); }
 }
-/** each handle stands beside what it moves: the crossing's under its row, the locked rod's to its left, the free rod's past its end, the wave's outside the ring */
+/** each handle stands beside what it moves: the crossing's under its row, the locked rod's to its left (on a phone outside the ring, as high as the rod's end), the free rod's past its end, the wave's outside the ring */
 const grips = s => {
   const L = lay(s), v = s.v, w = Math.cos(Math.PI * v.cross / 2), e = Math.sin(Math.PI * v.cross / 2), px = pxOf(s), A = Math.max(L.R * .4, 9 * v.west ** 2 * w * px), D = Math.max(L.R * .2, 14 * v.index ** 2 * e * px), tip = [L.x, L.y - 14 * v.index ** 2 * e * px], [fx, fy] = up(tip[0], tip[1], A + (s.small ? 15 : 22), v.hand), ra = .75 + .14 * (v.symmetry - .5), far = s.small ? 22 : 30, [rx, ry] = up(L.x, L.y, L.RIM + L.HIGH + 22 + far * v.timbre, ra), row = L.TO - L.FROM;
   return [
     { id: 'cross', x: L.FROM + row * v.cross, y: L.Y + (s.small ? 20 : 25), keys: ['cross'], glyph: 'M-6,0H6M-3,-3L-6,0L-3,3M3,-3L6,0L3,3', drag: (p, from, was) => ({ cross: was.cross + (p.x - from.x) / row }) },
-    { id: 'locked', loose: true, x: L.x - L.ROD / 2 - 16, y: L.y - D, keys: ['index'], glyph: 'M0,6V-6M-3,-3L0,-6L3,-3', drag: (p, from, was) => ({ index: was.index + (from.y - p.y) / (L.R * 1.3) }) },
+    { id: 'locked', loose: true, x: L.x + (s.small ? 147 : -L.ROD / 2 - 16), y: L.y - D, keys: ['index'], glyph: 'M0,6V-6M-3,-3L0,-6L3,-3', drag: (p, from, was) => ({ index: was.index + (from.y - p.y) / (L.R * 1.3) }) },
     { id: 'free', loose: true, x: fx, y: fy, keys: ['west', 'hand'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => { const a = was.hand + (Math.atan2(p.x - tip[0], tip[1] - p.y) - Math.atan2(from.x - tip[0], tip[1] - from.y)) / TAU, r = Math.hypot(p.x - tip[0], p.y - tip[1]), r0 = Math.hypot(from.x - tip[0], from.y - tip[1]); return { west: was.west + (r - r0) / (L.R * 1.3), hand: r > 16 ? (a + 2) % 1 : was.hand }; } },
     { id: 'rim', x: rx, y: ry, keys: ['timbre', 'symmetry'], glyph: 'M-7,3L-4,-4L-1,3L2,-4L5,3', drag: (p, from, was) => { const r = Math.hypot(p.x - L.x, p.y - L.y), r0 = Math.hypot(from.x - L.x, from.y - L.y), turn = q => Math.atan2(q.x - L.x, L.y - q.y) / TAU; return { timbre: was.timbre + (r - r0) / far, symmetry: was.symmetry + (turn(p) - turn(from)) / .14 }; } },
   ];

@@ -11,10 +11,11 @@ const osc = n => ['OSCILLATOR ' + n, [['octave' + n, 'OCTAVE', { names: ['32', '
 const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 112, cap: BOX, ...more }]);
 const PROGRAMS = 'turnstile season queue turn platform sync late exact whistle crush stile glide hum conductor ferry exit'.split(' ').map(n => (n === 'turnstile' ? n : 'turnstile-' + n));
 // ---- the board. A desk has a column of discs to a semitone, a phone eleven to two octaves; the first is LOW (a key), and COL of them make an octave. Each oscillator has BAND rows, the filter under
-// them FOOT rows. A handle stands NEXT to the right of its oscillator's first partial, where there is nothing until the second; the filter's stands PAST the cutoff, where it has let nothing more through, and goes from SHUT up to SINGS
+// them FOOT rows. A handle stands NEXT to the right of its oscillator's first partial, where there is nothing until the second; the filter's stands PAST the cutoff, where it has let nothing more through, and goes from SHUT up to SINGS. The
+// line lies as low as THROUGH discs where all is let through, so the handle is over it wherever the envelope has the edge
 const INKS = [[224, 74, 52], [234, 162, 40], [88, 182, 112], [176, 132, 226], [236, 230, 212]], DP = () => root.S88Display;
-const make = o => ({ ...o, w: +(o.cols * o.U).toFixed(1), h: +((4 * o.BAND + o.FOOT) * o.U).toFixed(1), rows: 4 * o.BAND + o.FOOT }), desk = make({ X: 12, Y: 10, U: 6.8, cols: 126, LOW: 20, COL: 12, BAND: 6, FOOT: 9, NEXT: 24, PAST: 52, SHUT: 201, SINGS: 177 }), phone = make({ X: 13, Y: 14, U: 6.3, cols: 56, LOW: 24, COL: 5.46, BAND: 7, FOOT: 10, NEXT: 17, PAST: 30, SHUT: 222, SINGS: 196 });
-const LOWEST = 24, HIGHEST = 96, picture = () => COLOUR.map((_, i) => `<g data-tn-one="${i}"><circle class="ch-reach" r="22"/>${DP().ring(String(i + 1), 10, 'ch-bead')}</g>`).join('') + `<g data-tn-gate><circle class="ch-reach" r="22"/>${DP().ring('x', 10, 'ch-bead')}</g>`;
+const make = o => ({ ...o, w: +(o.cols * o.U).toFixed(1), h: +((4 * o.BAND + o.FOOT) * o.U).toFixed(1), rows: 4 * o.BAND + o.FOOT }), desk = make({ X: 12, Y: 10, U: 6.7, cols: 126, LOW: 20, COL: 12, BAND: 6, FOOT: 10, NEXT: 24, PAST: 52, SHUT: 197, SINGS: 176 }), phone = make({ X: 13, Y: 14, U: 6.3, cols: 56, LOW: 24, COL: 5.46, BAND: 7, FOOT: 11, NEXT: 17, PAST: 30, SHUT: 214, SINGS: 196 });
+const THROUGH = 3, LOWEST = 24, HIGHEST = 96, picture = () => COLOUR.map((_, i) => `<g data-tn-one="${i}"><circle class="ch-reach" r="22"/>${DP().ring(String(i + 1), 10, 'ch-bead')}</g>`).join('') + `<g data-tn-gate><circle class="ch-reach" r="22"/>${DP().ring('x', 10, 'ch-bead')}</g>`;
 const board = (D, G) => { const at = [G.box[0] + D.X, G.box[1] + D.Y, D.w, D.h]; return DP().screen(at, ' data-tn-board') + DP().shine(at, 'is-flat') + DP().house('window', at); };
 // ---- what is on it: how strong each partial of a wave is, a saw's first being 1
 const MOST = 64, waves = new Map();
@@ -36,10 +37,12 @@ function alive(box, track, face, hand, G) {
   const g = h.grip(gate, { x: { k: 'cutoff', per: 1 / (D.COL * D.U), log: true }, y: { k: 'emphasis', per: 1 / (D.SHUT - D.SINGS), step: 0.01, key: 0.05 }, name: msg('panel-gate'), says: () => msg('panel-gate-said', { hz: Math.round(h.val.cutoff), n: (h.val.emphasis * 10).toFixed(1) }) });
   const grips = ones.map((el, i) => h.grip(el, { name: msg('panel-oscillator', { n: i + 1 }), says: () => root.S88.noteName(base[i] + whole(i)), note: 60, home: { ['octave' + (i + 1)]: 2, ['freq' + (i + 1)]: 0 },
     also: () => (h.val['mix' + (i + 1)] > 0.02 ? {} : { ['mix' + (i + 1)]: 0.7 }), free: { k: 'freq' + (i + 1), grab: () => { held = true; return { from: whole(i), out: fine(off(i)) }; }, move: (was, dx) => apart(i, far(i, Math.round(was.from + dx / px)), was.out), key: (across, up) => apart(i, far(i, whole(i) + (up ? 12 * up : across)), fine(off(i))), done: () => { held = false; } } }));
+  /** nothing of the line is under the handle: the peak goes by it */
+  let spot = [0, 0]; const free = (c, r) => Math.hypot((c + 0.5) * D.U - spot[0], (r + 0.5) * D.U - spot[1]) > 10 + D.U;
   function stand() {
     ++count; const x = v => D.X + Math.max(ROOM, Math.min(D.w - ROOM, v));
     ones.forEach((e, i) => { put(e, [x(D.U * (Math.floor(colOf(base[i] + off(i))) + 0.5) + D.NEXT), D.Y + D.U * D.BAND * i + 19]); e.classList.toggle('is-faint', h.val['mix' + (i + 1)] <= 0.02); });
-    put(gate, [x(D.U * colOf(keyOf(h.val.cutoff)) + D.PAST), D.Y + D.SHUT - (D.SHUT - D.SINGS) * h.val.emphasis]); g.tell(); grips.forEach(q => q.tell());
+    const to = [x(D.U * colOf(keyOf(h.val.cutoff)) + D.PAST), D.Y + D.SHUT - (D.SHUT - D.SINGS) * h.val.emphasis]; spot = [to[0] - D.X, to[1] - D.Y]; put(gate, to); g.tell(); grips.forEach(q => q.tell());
   }
   stand();
   /** HAS: the key each has; MIX: how loud each is; CUT: the cutoff now, in Hz; LOUD: the loudness */
@@ -51,7 +54,7 @@ function alive(box, track, face, hand, G) {
         const level = dB(l[n] * mix[i] * loud) + ladder(KEY_HZ * 2 ** (note / 12) / cut, k), tall = Math.min(BAND - 1, Math.ceil((BAND - 1) + level / 7)); if (tall > 0) up(col, BAND * i + BAND - 1, tall); }
     }
     // (the filter: its edge alone, two discs thick, and down as far as the next)
-    const top = c => Math.max(0, Math.min(FOOT - 1, Math.round(5 + ladder(KEY_HZ * 2 ** ((D.LOW + (c + 0.5) * 12 / D.COL) / 12) / cut, k) / 6))); for (let c = 0; c < cols; ++c) { const n = top(c), low = Math.min(n - 2, top(c - 1), top(c + 1)); for (let j = Math.max(0, low); j < n; ++j) cells[(rows - 1 - j) * cols + c] = 1; }
+    const top = c => Math.max(0, Math.min(FOOT - 1, Math.round(THROUGH + ladder(KEY_HZ * 2 ** ((D.LOW + (c + 0.5) * 12 / D.COL) / 12) / cut, k) / 6))); for (let c = 0; c < cols; ++c) { const n = top(c), low = Math.min(n - 2, top(c - 1), top(c + 1)); for (let j = Math.max(0, low); j < n; ++j) if (free(c, rows - 1 - j)) cells[(rows - 1 - j) * cols + c] = 1; }
   }
   const see = () => {
     if (h.look()) stand(); const s = T.sounds(track) ? U.said(face.name) || U.said('turnstile') : null, on = !!s && s.length >= 12, has = on ? [...s.slice(2, 6)].map(Math.round) : held ? base : [60, 60, 60, 60]; if (has.some((n, i) => n !== base[i])) { base = has; stand(); }

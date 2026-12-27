@@ -25,7 +25,9 @@ function alive(box, track, face, hand, G) {
     if (h.look()) stand(); const s = T.sounds(track) ? U.said(face.name) || U.said('vespers') : null, on = !!s && s.length >= 14; said(on && s[3] > 0);
     // (at rest a tube only just glows, as far up as it is set; and so it does where nothing goes through the bands)
     const light = on ? 0.16 + 0.84 * Math.min(1, s[2] * 1.7) * (h.val.through > 0 ? 1 : 0.6) : 0.16;
-    lit.tick(count + ' ' + on, on, cells => bands.forEach((q, i) => { cells[2 * i] = on ? s[4 + i] : h.val[q.k]; cells[2 * i + 1] = light; }), box.querySelector('.ch-grip.is-held') != null);
+    // (with nobody at a key: where the hand has them, and the vowel that CHANT begins with, by how much there is of each)
+    const c = h.val.chant, rest = (q, i) => Math.sqrt((1 - c) * h.val[q.k] ** 2 + c * VOWELS.AH[i] ** 2);
+    lit.tick(count + ' ' + on, on, cells => bands.forEach((q, i) => { cells[2 * i] = on ? s[4 + i] : rest(q, i); cells[2 * i + 1] = light; }), box.querySelector('.ch-grip.is-held') != null);
   };
   see.pause = () => { U.stop(); lit.pause(); }; return see;
 }
