@@ -7,10 +7,10 @@
 const INKS = [[186, 44, 30], [206, 160, 92], [78, 112, 40], [224, 138, 32], [52, 104, 84], [150, 152, 112], [140, 44, 74], [218, 112, 82], [158, 78, 26], [172, 134, 156]] /* (none of them is the blue of a hand) */, B = () => root.S88DrumBeats.of('sideboard'), places = new Map();
 /** where each rhythm lies: where its book has it, moved off its neighbours until each has room for its name and, under that, for the puck. The corner is the puck's own */
 const DISH = 56, pos = (c, b) => {
-  const key = c.w + ' ' + c.h; let l = places.get(key); if (!l) { l = B().map(b => [(.1 + b.at[0] / 100 * .8) * c.w, (.07 + b.at[1] / 100 * .86) * c.h]); const X = c.w < 400 ? 84 : 96, Y = c.w < 400 ? 50 : 54; let more = true;
+  const key = c.w + ' ' + c.h; let l = places.get(key); if (!l) { l = B().map(b => [(.1 + b.at[0] / 100 * .8) * c.w, (.07 + b.at[1] / 100 * .86) * c.h]); const X = c.w < 400 ? 84 : 96, Y = c.w < 400 ? 45 : 54; let more = true;
     for (let turn = 0; more && turn < 400; ++turn) {
       more = false; for (const p of l) for (const q of l) { const dx = q[0] - p[0], dy = q[1] - p[1], over = 1 - Math.max(Math.abs(dx) / X, Math.abs(dy) / Y); if (p === q || over <= .01) continue; more = true; const along = Math.abs(dx) / X > Math.abs(dy) / Y, s = Math.sign(along ? dx : dy) || 1; if (along) { p[0] -= s * over * X / 4; q[0] += s * over * X / 4; } else { p[1] -= s * over * Y / 4; q[1] += s * over * Y / 4; } }
-      for (const r of l) { r[0] = Math.max(X / 2, Math.min(c.w - X / 2, r[0])); r[1] = Math.max(Y / 2, Math.min(c.h - Y / 2 - 3, r[1])); const in0 = r[0] + X / 2 - (c.w - DISH), in1 = r[1] + Y / 2 - (c.h - DISH); if (in0 > 0 && in1 > 0) { if (in0 < in1) r[0] -= in0; else r[1] -= in1; } }
+      for (const r of l) { r[0] = Math.max(X / 2, Math.min(c.w - X / 2, r[0])); r[1] = Math.max(Y / 2 + 5, Math.min(c.h - Y / 2 - 3, r[1])); const in0 = r[0] + X / 2 - (c.w - DISH), in1 = r[1] + Y / 2 - (c.h - DISH); if (in0 > 0 && in1 > 0) { if (in0 < in1) r[0] -= in0; else r[1] -= in1; } }
     }
     places.set(key, l); }
   return l[B().indexOf(b)]; };
@@ -46,7 +46,7 @@ const names = (P, w, h) => {
 const homes = (g, c) => { const [x0, y0] = puck(c) || dish(c); for (const b of B()) { const [x, y] = home(c, b); if (Math.hypot(x0 - x, y0 - y) < 15) continue; for (const [ink, pen] of [['rgba(8,7,6,.62)', 3.6], ['rgba(255,244,218,.8)', 1.2]]) { g.strokeStyle = ink; g.lineWidth = pen; g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.stroke(); } } };
 root.S88DrumBench.make('sideboard', { face: 'engraved', case: '#c9973a', finish: 'satin', ink: '#2a1c10', level: '#a83f2b', knob: '#2f3b33', point: '#f7efdc', on: '#e2694a', keys: '#f4ead2', colours: ['#f7efdc', '#dfe0c4', '#f7efdc', '#dfe0c4'], model: 'dome',
   made: true,
-  picture: { h: 360, small: 318, print: names,
+  picture: { h: 360, small: 280, print: names,
     light: { kind: 'panes', house: 'window', o: (w, h) => ({ at: B().map(b => heart({ w, h }, b)), inks: INKS, tall: 1.5 }), over: homes,
       put(c, lamps) {
         const S = c.sees || (c.sees = { at: new Array(lamps.length).fill(-1e9), step: -1, key: '', all: [] }), own = spots.get(c.state), key = c.pat && c.pat.notes.length + ' ' + (own ? own.x + ' ' + own.y : ''); if (S.pat !== c.pat || S.key !== key) { S.pat = c.pat; S.key = key; S.all = heard(c); S.has = B().map(b => new Set(root.S88DrumBeats.read(c.machine, b).hits.map(q => q[1]))); }
