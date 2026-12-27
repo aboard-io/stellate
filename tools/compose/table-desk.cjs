@@ -43,7 +43,7 @@ async function table({ screen = 'desk', H } = {}) {
   const socket = (slot, side) => { const t = laid.things.find(q => q.slot === slot), z = T.sizeOf(t); return [t.x + (side === 'out' ? 1 : -1) * z[0] * 0.35, 3, t.y]; };
   w.S88TableStand = { make: () => ({ table(s) { laid = s; }, string() {}, draft() {}, grip() {}, now() {}, loud: () => 0, holes: () => null, step: () => 0, endAt: (slot, side) => socket(slot, side),
     near(x, y, reach) { let best = -1, d = reach; laid.strings.forEach((q, i) => { const [a, c] = ends(q).map(t => at([t.x, 0, t.y])), l = Math.max(1, (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2), u = Math.max(0, Math.min(1, ((x - a[0]) * (c[0] - a[0]) + (y - a[1]) * (c[1] - a[1])) / l)), far = Math.hypot(a[0] + u * (c[0] - a[0]) - x, a[1] + u * (c[1] - a[1]) - y); if (far < d) { d = far; best = i; } }); return best; } }) };
-  if (!w.S88Table) load('table/page.js'); if (!w.S88TapeTable) load('tape-table.js');
+  if (!w.S88TablePiano) load('table/piano-hand.js'); if (!w.S88Table) load('table/page.js'); if (!w.S88TapeTable) load('tape-table.js');
 
   // ---- where the controls lie: buttons in a row till it is full, a new row for each group
   const wideOf = e => e.control ? 92 : Math.min(size.wide - PAD * 2, Math.max(44, 28 + e.textContent.length * 8));

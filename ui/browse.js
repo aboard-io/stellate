@@ -294,6 +294,13 @@ async function putOn(e, t, at) {
     }
     if (e.shelf === 'commands') return carryOut(e.src, t, e.told);
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
+    // (a table to begin with stands on the track, and is opened. A song has one table: Undo brings the last back)
+    if (e.table) {
+      if (C.exec('tabletop.use', { t, preset: e.table }) === false) return false;
+      g.U.t = t;
+      g.enter('lab:table');
+      return true;
+    }
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
     if (e.saved) {
       const d = await root.S88Hosts.read(e.saved.src);
@@ -380,6 +387,11 @@ async function make() {
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
   for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
+  // (a whole table to begin with. It is found by what stands on it, too)
+  for (const { id, on } of idx.tables || []) {
+    add('studios', NODE.get('studios.table').name, { id: 'table:' + id, name: msg('tablething-start-' + id), about: on.join(' ').replace(/-/g, ' '),
+      says: '3D', icon: on.includes('piano') ? 'piano' : 'fx:SPACE', table: id, use: true, verb: msg('browse-use') });
+  }
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
@@ -444,7 +456,7 @@ function search(q, shelf, near = true) {
         : other && e.shelf === 'commands' ? 0 : worth(texts, term, other)))));
     if (!got.some(Boolean)) continue;
     got.forEach((n, i) => { if (n) ++many[i]; });
-    let sum = got.reduce((a, b) => a + b, 0) - (e.item?.kind === 'grooves' ? 0 : BEHIND[e.shelf] || 0); // (a beat is a whole thing, not a part of a sound)
+    let sum = got.reduce((a, b) => a + b, 0) - (e.item?.kind === 'grooves' || e.table ? 0 : BEHIND[e.shelf] || 0); // (a beat is a whole thing, not a part of a sound)
     if ([e.name, e.shelf === 'commands' ? e.says : '', e.item?.kind === 'grooves' ? 'beat' : ''].some(n => Words.fold(n) === typed)) sum += typed.includes(' ') ? 60 : 22;
     else if (want.length > 1 && texts[0].includes(typed)) sum += 20;
     here.push({ e, sum, got });

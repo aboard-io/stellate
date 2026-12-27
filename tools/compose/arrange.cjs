@@ -9,13 +9,13 @@ const inMenu = (d, k, words) => { partMenu(d, k); return d.pick(words); };
 function name(d, k, text) {
   partMenu(d, k);
   if (d.items().includes(text)) return d.pick(text);
-  d.pick('Rename'); d.type(text);
+  d.row('daw-rename'); d.type(text);
 }
 /** the clips of these tracks in a part go: chosen together, and Delete. A finger takes them one at a time from their menus */
 function without(d, k, tracks) {
   const bar = window.S88Edits.sectionStart(d.song(), k);
   if (!d.phone) { tracks.forEach((t, i) => d.at({ t, bar, on: 30 }, i ? { shift: true } : undefined)); d.key('delete'); return; }
-  for (const t of tracks) { d.rest('song', { t, bar, on: 14 }); d.pick('Delete'); }
+  for (const t of tracks) { d.rest('song', { t, bar, on: 14 }); d.row('app-delete'); }
 }
 /** as long as that: a length in the menu, or its end dragged */
 function long(d, k, bars) {
@@ -38,7 +38,7 @@ function move(d, k, to, keys) {
 /** the part at K once more, at place TO: with Alt; or by its menu, and then dragged */
 function again(d, k, to) {
   if (!d.phone) return move(d, k, to, { alt: true });
-  inMenu(d, k, 'Duplicate linked');
+  partMenu(d, k); d.row('daw-repeat-it');
   if (to !== k + 1) move(d, k + 1, to);
 }
 const SONG = [['INTRO', 8, 'DK'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['OUTRO', 4, 'K']];
@@ -99,7 +99,7 @@ const drop = d => {
     // the last two bars before the chorus: drums and bass out, and a build that leads into it
     ['', () => {
       short(d, 0, 0, 2); short(d, 0, 1, 2);
-      inMenu(d, 0, 'Edit transition'); d.pick('Build'); d.shut();
+      partMenu(d, 0); d.row('daw-transition'); d.pick('Build'); d.shut();
       return missing(d, [['VERSE', 8, 'DBK6 K2', 'BUILD'], TWO[1]]);
     }],
     // too long: one bar, and all of it silent

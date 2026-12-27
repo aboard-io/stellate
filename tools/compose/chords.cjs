@@ -1,5 +1,5 @@
 // MANY SESSIONS AT THE CHORD EDITOR. Each writes the progression of one of the app's own genres in that genre's key, then thinks again:
-// another chord, a chord split in two, one more, one less, two that change places. Once by pressing and dragging, once by typing.
+// another chord, a chord split in two at a beat, one more, one less (the one before it goes on), two that change places. Once by pressing and dragging, once by typing.
 //   node tools/compose/chords.cjs [sessions]
 'use strict';
 const { chordDesk } = require('./chord-desk.cjs'), w = s => process.stdout.write(s + '\n');
@@ -11,9 +11,9 @@ const { chordDesk } = require('./chord-desk.cjs'), w = s => process.stdout.write
   /** the changes that a second thought makes @type {[string, (l: any[], r: any) => any[] | null, (l: any[], to: any[]) => void][]} */
   const THINK = [
     ['another chord', l => l.length > 2 && l.map((c, i) => (i === l.length - 2 ? { deg: 'II', q: 'M7', inv: 0, beats: c.beats } : c)), (l, to) => { d.pick(l.length - 2); d.find(to[l.length - 2], 'set'); }],
-    ['one bar holds two', l => l.length > 1 && l[1].beats >= 2 && [l[0], { ...l[1], beats: l[1].beats / 2 }, { deg: 'V', q: '7', inv: 0, beats: l[1].beats / 2 }, ...l.slice(2)], (l, to) => { d.long(1, to[1].beats); d.pick(1); d.find(to[2], 'add'); }],
+    ['one bar holds two', l => l.length > 1 && l[1].beats >= 2 && [l[0], { ...l[1], beats: Math.ceil(l[1].beats / 2) }, { deg: 'V', q: '7', inv: 0, beats: Math.floor(l[1].beats / 2) }, ...l.slice(2)], (l, to) => { d.split(1); d.pick(2); d.find(to[2], 'set'); }],
     ['one more at the end', l => [...l, { deg: 'IV', q: 'MAJ', inv: 0, beats: l.at(-1).beats }], (l, to) => { d.pick(l.length - 1); d.find(to.at(-1), 'add'); }],
-    ['one less', l => l.length > 2 && l.filter((_, i) => i !== 1), () => d.out(1)],
+    ['one less', l => l.length > 2 && [{ ...l[0], beats: l[0].beats + l[1].beats }, ...l.slice(2)], () => d.out(1)],
     ['two change places', l => l.length > 2 && [l[0], l[2], l[1], ...l.slice(3)], () => d.move(1, 1)],
     ['all of it again', l => l.length < 9 && [...l, ...l.map(c => ({ ...c }))], l => { l.forEach((c, j) => { d.pick(l.length + j - 1); if (c === l[0] || d.same(c, d.c().list[l.length + j - 1]) === false) d.find(c, 'add'); else d.copy(l.length + j - 1); d.long(l.length + j, c.beats); }); }],
   ];

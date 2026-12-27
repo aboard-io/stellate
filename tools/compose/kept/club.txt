@@ -1,8 +1,8 @@
 1440 by 900, a mouse
   a club version            done     motions   3  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel   982    5 s
-    the drums fade          done     motions   4  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel  1299    6 s
+    the drums fade          done     motions   4  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel  1285    6 s
     the mind changed        done     motions   3  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel  1336    5 s
 390 by 844, a finger
   a club version            done     motions   5  menus  2  typed 0  switches   3  scrolls  1  idle  2  refused 0  travel  1169    7 s
-    the drums fade          done     motions   7  menus  2  typed 0  switches   3  scrolls  2  idle  2  refused 0  travel   802    8 s
-    the mind changed        done     motions   5  menus  2  typed 0  switches   2  scrolls  2  idle  1  refused 0  travel  1659    7 s
+    the drums fade          done     motions   7  menus  2  typed 0  switches   3  scrolls  2  idle  2  refused 0  travel   968    8 s
+    the mind changed        done     motions   4  menus  1  typed 0  switches   2  scrolls  1  idle  1  refused 0  travel  1688    6 s

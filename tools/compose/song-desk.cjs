@@ -1,7 +1,7 @@
 // THE SONG VIEW WITH NO PAGE, and a hand to work it. The page's own files run here (ui/daw.js and what the song is drawn by) in the
 // gestures' glass (tests/gestures/glass.mjs): its rows, heads, clips, lanes, menus and keys are the page's elements and hear a real
 // press. All that is made up here is where things stand, as the style sheets have it. The hand is the command-graph package's.
-//   const d = await songDesk({ wide: 1440 }); d.hand.press('song', { t: 2, bar: 4 }); d.pick('Remove'); d.weigh()
+//   const d = await songDesk({ wide: 1440 }); d.hand.press('song', { t: 2, bar: 4 }); d.row('app-delete'); d.weigh()
 // Places on the song: { t, bar, end? } a clip or an empty place, { part, end? }, { lane, bar, val }, { point, i }. On the ruler: { bar }, { loop }.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -65,8 +65,8 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
     const lay = (el, y) => { for (const x of el.children) { const small = x.matches('h4') || x.matches('hr'), many = x.querySelectorAll('button').length + x.querySelectorAll('input').length;
       if (many && !x.matches('button')) { const l = [...x.querySelectorAll('input'), ...x.querySelectorAll('button')]; l.forEach((q, i) => rows.push([q, at(left + 8 + (i % 4) * 92, y + (i >> 2) * ITEM, 88, ITEM)])); y += Math.ceil(l.length / 4) * ITEM; }
       else { rows.push([x, at(left + 6, y, 228, small ? 28 : ITEM)]); y += small ? 28 : ITEM; } } return y; };
-    const end = lay(pop, top + 6), off = pop.scrollTop || 0; if (off) for (const q of rows) q[1] = at(q[1].left, q[1].top - off, q[1].width, q[1].height); // (a menu that is higher than its box scrolls)
-    return e === pop ? at(left, top, Math.min(400, wide - 16), Math.min(high * 0.7, end - top + 6)) : rows.find(([x]) => x === e || x.contains(e))?.[1] || at(left, top, 100, 36);
+    const end = lay(pop, top + 6);
+    return e === pop ? at(left, top, Math.min(400, wide - 16), Math.min(high - 16, end - top + 6)) : rows.find(([x]) => x === e || x.contains(e))?.[1] || at(left, top, 100, 36);
   }
   function rect(e) {
     if (e.closest('.pl-pop')) return menuAt(e);
@@ -129,7 +129,7 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
   page = await win.S88Daw.lend(paint);
   page.keep = f => f();
   // (what the page round the song adds, ui/surface.js: what is said of a track's sound, and the places it can go to)
-  Object.assign(page, { trackSaid: () => null, enter() {}, leave() {}, openPlace() {}, busName: id => id, isEmpty: () => false, track: () => page.sceneAt && window.S88.song.tracks[U().t] });
+  Object.assign(page, { trackSaid: () => null, enter() {}, leave() {}, openPlace() {}, groupName: i => 'Group ' + (i + 1), busName: id => id, isEmpty: () => false, track: () => page.sceneAt && window.S88.song.tracks[U().t] });
   page.moves = win.S88DawMoves(page);
   page.marks = win.S88DawMarks(page);
   const bars = win.S88SurfaceBars.make(page);
@@ -194,10 +194,11 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
       const find = () => doc.querySelector('.pl-pop')?.querySelectorAll('button').find(e => worded(e) === words), e = find();
       if (!e) { hand.press('menu > ' + words); return { ok: false, why: `There is no ${words} in ${d.items().join(', ') || 'no menu'}` }; }
       if (e.getAttribute('disabled') != null) return { ok: false, why: words + ' is off' };
-      const pop = () => doc.querySelector('.pl-pop'), room = () => { const r = rect(pop()); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
-      hand.put('menu > ' + words, { ...pointer(), box: room, point: () => { const p = middle(rect(find())), q = room(); return { x: p.x - q.x, y: p.y - q.y }; }, scroll: (_, y) => { pop().scrollTop = Math.max(0, (pop().scrollTop || 0) + y); } });
-      hand.reach('menu > ' + words); const r = hand.press('menu > ' + words); pause(); return r;
+      hand.put('menu > ' + words, { ...pointer(), box: () => ({ x: 0, y: 0, w: wide, h: high }), point: () => middle(rect(find())) });
+      const r = hand.press('menu > ' + words); pause(); return r;
     },
+    /** a line of the menu that is open, by the page's own name for its words (ui/locales): so a row may be worded anew, and one that is gone is missed */
+    row(id) { const words = win.S88L10n.t(id); if (words === id) throw Error('The page has no words called ' + id); return d.pick(words.replace(/…$/, '')); },
     /** something is typed in the field that is open, and Enter */
     type(text) { const i = doc.querySelector('.pl-pop input'); if (!i) return { ok: false, why: 'There is nowhere to type' }; return hand.saw({ hand: 'type', on: 'keyboard', by: text }, () => { i.value = text; doc.send(i.closest('form'), new win.Event('submit', {})); pause(); return { ok: true }; }); },
     /** the menu that stays open is shut: Escape, or a finger beside it */

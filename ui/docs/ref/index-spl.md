@@ -414,12 +414,14 @@ This index lists every function, library function, command and block word of SPL
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
 - [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.kind](cmd-chord.md#chord-kind), Chord and progression commands
+- [chord.line](cmd-chord.md#chord-line), Chord and progression commands
 - [chord.move](cmd-chord.md#chord-move), Chord and progression commands
 - [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
 - [chord.q](cmd-chord.md#chord-q), Chord and progression commands
 - [chord.remove](cmd-chord.md#chord-remove), Chord and progression commands
 - [chord.root](cmd-chord.md#chord-root), Chord and progression commands
 - [chord.semitone](cmd-chord.md#chord-semitone), Chord and progression commands
+- [chord.split](cmd-chord.md#chord-split), Chord and progression commands
 - [chord.suggest](cmd-chord.md#chord-suggest), Chord and progression commands
 - [chord.triad](cmd-chord.md#chord-triad), Chord and progression commands
 - [chord.voicing](cmd-chord.md#chord-voicing), Chord and progression commands

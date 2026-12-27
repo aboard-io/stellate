@@ -7,8 +7,8 @@
       "ask": "You are a composer at a new music editor. Write a short two-handed piano piece of 8 to 16 bars, in any metre and key you like, the way you would really work: lay down a rough base, put a tune over it, listen in your head, then change your mind about at least three things and revise. Use both kinds of step: commands, and hand motions on the note grid."
     },
     "chords": {
-      "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
-      "play": ["tools/compose/chords.cjs"]
+      "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two; move the changes, with the rest on their bars",
+      "play": ["tools/compose/chords.cjs", "tools/compose/chord-bars.cjs"]
     },
     "arrange": {
       "jobs": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",

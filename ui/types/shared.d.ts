@@ -178,6 +178,7 @@ interface S88WebApi {
   removeEventListener(name: string, fn: (json: string) => void): void;
   /** the sound started (after a gesture) */
   start(): boolean;
+  wakeFrom(w: Window): void;
   /** the engine's node made again, the ROMs and the song put back (after a failure; web-backend.js) */
   revive?(): Promise<void>;
   /** what plays the song: the engine's node, to look at */
