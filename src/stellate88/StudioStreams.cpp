@@ -11,7 +11,7 @@ namespace s88 {
 
 namespace {
 constexpr double AHEAD = 3.0;    // seconds of the song that are asked for before it is there
-constexpr int KEEP = 60;         // idle ticks (30 a second) that a part is kept after it was last wanted
+constexpr int KEEP = 15;         // idle ticks (30 a second) that a part is kept after it was last wanted (half a megabyte each)
 constexpr int AGAIN = 30;        // and before one that could not come is asked for again
 } // namespace
 
@@ -164,7 +164,7 @@ void Studio::stream() {
 bool Studio::haveTake(int id) {
     const auto it = streams.find(id);
     if (it == streams.end()) return true;
-    it->second.until = ticks + 2 * KEEP;
+    it->second.until = ticks + 120;
     if (it->second.take->here()) return true;
     lacked = true;
     return false;
