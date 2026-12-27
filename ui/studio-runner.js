@@ -292,10 +292,6 @@ async function parseStudioSource(id, src, libLoader, splEngine) {
       'GRAIN CLOUD': { knobs: ['SIZE', 'DENSITY', 'SCATTER', 'MIX'] },
       'ECHO CHAMBER': { knobs: ['SIZE', 'DAMPING', 'TONE', 'DISTANCE'] },
       'PLATE': { knobs: ['SIZE', 'DAMPING', 'TONE', 'MIX'] },
-      'OCTAVE FILTERS': { knobs: ['BAND', 'RES', 'DRIVE', 'MIX'] },
-      'OSCILLATOR BANK': { knobs: ['LEVEL', 'TUNE', 'SAW', 'NOISE'] },
-      'RING MODULATOR': { knobs: ['FREQ', 'SHAPE', 'TONE', 'MIX'] },
-      'WOBBULATOR': { knobs: ['RATE', 'DEPTH', 'SHAPE', 'MIX'] },
     };
     const hereState = { track: 0, pattern: 0, page: 'studio', section: 0, bar: 0, tools: defaultTools };
     const dryHost = {

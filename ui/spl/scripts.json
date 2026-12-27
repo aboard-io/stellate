@@ -1622,13 +1622,6 @@
    "icon": "pMix"
   },
   {
-   "id": "oscillator-study",
-   "name": "OSCILLATOR STUDY",
-   "path": "spl/studios/oscillator-study.spl",
-   "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters.",
-   "icon": "studioOsc"
-  },
-  {
    "id": "perform-desk",
    "name": "PERFORM DESK",
    "path": "spl/studios/perform-desk.spl",
@@ -2609,31 +2602,10 @@
    "icon": "studioGrains"
   },
   {
-   "id": "tool-octave-filters",
-   "name": "OCTAVE FILTERS",
-   "path": "spl/studios/tool-octave-filters.spl",
-   "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-oscillator-bank",
-   "name": "OSCILLATOR BANK",
-   "path": "spl/studios/tool-oscillator-bank.spl",
-   "about": "Mix five sine waves, three square waves and noise",
-   "icon": "studioOsc"
-  },
-  {
    "id": "tool-plate",
    "name": "PLATE",
    "path": "spl/studios/tool-plate.spl",
    "about": "A steel plate on springs, driven and heard",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-ring-modulator",
-   "name": "RING MODULATOR",
-   "path": "spl/studios/tool-ring-modulator.spl",
-   "about": "The track times an oscillator, or its left channel times its right",
    "icon": "studioOsc"
   },
   {
@@ -2642,13 +2614,6 @@
    "path": "spl/studios/tool-tape-loop.spl",
    "about": "A loop of tape past four playback heads, the last recorded again",
    "icon": "studioTape"
-  },
-  {
-   "id": "tool-wobbulator",
-   "name": "WOBBULATOR",
-   "path": "spl/studios/tool-wobbulator.spl",
-   "about": "A sine swept up and down by a slower one",
-   "icon": "studioOsc"
   },
   {
    "id": "tool-wow-and-flutter",

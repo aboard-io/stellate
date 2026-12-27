@@ -109,9 +109,8 @@ test('every SPL studio file parses into a valid interactive studio spec', async 
   assert.equal(mix.kind, 'mix');
   assert.equal(mix.data.lesson.length, 6, 'mix has 6 lesson steps');
 
-  const osc = byId.get('oscillator-study');
-  assert.equal(osc.kind, 'study');
-  assert.ok(osc.data.toolCalls.length >= 3, 'oscillator-study has tool calls');
+  const grain = byId.get('grain-study');
+  assert.equal(grain.kind, 'study');
 
   console.log(`Parsed ${files.length} studios cleanly. Non-fatal parse notes: ${errors.length}`);
   if (errors.length) console.log(errors.join('\n'));
