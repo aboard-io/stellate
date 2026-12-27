@@ -20,7 +20,20 @@ function mount(el, host = {}) {
   const { S88: M, S88C: K, S88Plain: P, S88Fourth: F, S88FourthPlate: Pl, S88FourthPlayer: Player, S88FourthArt: Art, S88LabStore: Store } = root, { h } = P, SIZE = Pl.SIZE;
   let rack = host.rack || null; const hosted = host.hosted || null, args = a => (hosted ? { ...a, t: hosted.t } : a), hold = rack ? { now: () => rack.st(), push: s => rack.push(s, dragging != null), stop() {} } : Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved: s => { state = s; fresh(); } });
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
-  let chosen = null, pin = null, plain = !!host.plain, dragging = null, over = null, frame = 0, raf = 0, said = 0, state = hold.now();
+  let wound = 0, windAt = 0, chosen = null, pin = null, plain = !!host.plain, dragging = null, over = null, frame = 0, raf = 0, said = 0, state = hold.now();
+
+  // ---------------------------------------------------------------- winding it
+  // The weight on its chain is the machine's strength: pulled up it is wound and goes, let down to the floor it stands. Wound to the
+  // top it goes for twenty minutes. In a rack, and on a track, the song's own transport turns it, and it stays up while that goes.
+  const LASTS = 20 * 60000, own = !rack && !hosted, going = () => !!(own ? Player.run && !Player.run.still || Player.busy : M.status && M.status.transport && M.status.transport.playing);
+  const start_ = () => { if (!going()) own ? does('play') : K.exec('transport.play'); }, stop_ = () => { if (going()) own ? does('stop') : K.exec('transport.stop'); };
+  /** the weight where it is at NOW: it is drawn up when the machine starts, sinks while it goes, falls when it stands. Whether it still moves */
+  const winds = now => {
+    const dt = Math.min(100, now - (windAt || now)); windAt = now; if (dragging && dragging.wind) return true; const on = going(); if (on !== went) { went = on; seenBar = ''; fresh(); }
+    if (on && hoist) { wound = Math.min(1, wound + dt / 700); if (wound === 1) hoist = false; } else if (on) { if (own) { wound -= dt / LASTS; if (wound <= 0) { wound = 0; stop_(); } } } else { hoist = true; wound = Math.max(0, wound - dt / 420); }
+    return on || wound > 0;
+  };
+  let hoist = true, went = false;
 
   // ---------------------------------------------------------------- doing things
   const say = text => { line.textContent = text; clearTimeout(said); said = setTimeout(() => { said = 0; tally(); }, 5000); };
@@ -52,10 +65,11 @@ function mount(el, host = {}) {
   const range = (key, o = {}) => { const x = F.setting(state, key); if (x.int && x.lo === 0 && x.hi === 1) return btn(x.name, null, () => { put(key, get(key) ? 0 : 1); }, { on: get(key), tip: x.about, k: o.id || key }); return P.range({ id: o.id || key, label: x.name, about: x.about, value: get(key), min: x.lo, max: x.hi, step: x.step, def: x.def, format: x.show, curve: x.log ? { to: f => x.lo * (x.hi / x.lo) ** f, from: v => Math.log(v / x.lo) / Math.log(x.hi / x.lo) } : null, set: v => put(key, v), done: () => { if (rack) rack.done(); } }); };
   const scales = () => h('select', { class: 'pl-pick', 'data-k': 'scale', 'aria-label': msg('fourth-scale'), title: msg('fourth-scale-about'), onchange: ev => { ev.stopPropagation(); put('scale', ev.target.value); } }, F.scales().map(q => h('option', { value: q, selected: state.scale === q }, q)));
   function paintBar() {
-    const going = !!(Player.run && !Player.run.still || Player.busy), was = document.activeElement?.dataset?.k;
-    if (rack) { const has = F.START.some(q => q.id === state.preset); bar.replaceChildren(h('select', { class: 'pl-pick', 'data-k': 'use', 'aria-label': msg('fourth-do-use'), title: msg('fourth-do-use'), onchange: ev => { ev.stopPropagation(); if (ev.target.value) { choose(null); rack.set({ use: ev.target.value }, msg('fourth-do-use')); } } }, !has && h('option', { value: '', selected: true }, ''), F.START.map(q => h('option', { value: q.id, selected: state.preset === q.id }, q.name))), scales(), btn(msg('fourth-held'), null, () => { put('comb.held', state.comb.held ? 0 : 1); rack.done(); }, { on: state.comb.held, tip: msg('fourth-held-about'), k: 'held' })); }
+    const on = going(), was = document.activeElement?.dataset?.k;
+    const go_ = btn(msg(on ? 'fourth-do-stop' : 'fourth-do-play'), null, () => (going() ? stop_ : start_)(), { cls: 'fh-go', on, k: 'play' });
+    if (rack) { const has = F.START.some(q => q.id === state.preset); bar.replaceChildren(go_, h('select', { class: 'pl-pick', 'data-k': 'use', 'aria-label': msg('fourth-do-use'), title: msg('fourth-do-use'), onchange: ev => { ev.stopPropagation(); if (ev.target.value) { choose(null); rack.set({ use: ev.target.value }, msg('fourth-do-use')); } } }, !has && h('option', { value: '', selected: true }, ''), F.START.map(q => h('option', { value: q.id, selected: state.preset === q.id }, q.name))), scales(), btn(msg('fourth-held'), null, () => { put('comb.held', state.comb.held ? 0 : 1); rack.done(); }, { on: state.comb.held, tip: msg('fourth-held-about'), k: 'held' })); }
     else bar.replaceChildren(...[
-      !hosted && btn(msg(going ? 'fourth-do-stop' : 'fourth-do-play'), null, () => does(going ? 'stop' : 'play'), { cls: 'fh-go', on: going, k: 'play' }),
+      go_,
       btn((F.START.find(p => p.id === state.preset) || F.START[0]).name, 'down', at => P.menu(at, F.START.map(p => ({ label: p.name, on: state.preset === p.id, go: () => { chosen = pin = null; does('use', { value: p.id }); paintHand(); } })), { label: msg('fourth-do-use') }), { menu: true, k: 'use', tip: msg('fourth-do-use-tip') }),
       h('label', { class: 'fld fh-scale' }, h('span', null, msg('fourth-scale')), scales()),
       btn(msg('fourth-to-song'), 'down', at => P.menu(at, [!hosted && { label: msg('fourth-do-keep'), go: () => { if (does('keep')) say(msg('fourth-kept')); } }, { label: msg('fourth-do-print'), go: () => does('print') }].filter(Boolean), { label: msg('fourth-to-song') }), { menu: true, k: 'song' }),
@@ -119,17 +133,18 @@ function mount(el, host = {}) {
   function draw(now) {
     raf = 0; if (!page || page.box !== box) return; if (!box.isConnected) { stop(); return; } if (plain) { if (report() && !rack) again(); return; } if (!size()) { again(); return; }
     // (for less motion the machine stands still: the line on the strip, and what each pin did, still tell)
-    const at = follow(now), s = scene(), V = F.plate(s), base = P_(), moving = at != null && !calm.matches, f = moving ? between(at) : null, n = last, names_ = names(V);
+    const winding = winds(now), at = follow(now), s = scene(), V = F.plate(s), base = P_(), moving = at != null && !calm.matches, f = moving ? between(at) : null, n = last, names_ = names(V);
     if (f && f[0].length === base.arbors.length) { kept = { pos: at, at: new Map(names(base).map((k, i) => [k, f[0][i]])), more: f[1] }; }
     const even = Pl.turns(V, kept ? kept.pos : 0), turned = V.arbors.map((_, i) => (kept && kept.at.has(names_[i]) ? kept.at.get(names_[i]) : even[i])), more = kept ? kept.more : [0, 0, 0, 0, 0, 0, 0];
     if (dragging && dragging.at) for (let i = 0; i < turned.length; ++i) if (dragging.at.has(names_[i])) turned[i] = dragging.at.get(names_[i]);
+    if (dragging && dragging.still) V.arbors.forEach((a, i) => { if (!a.rate && dragging.still.has(names_[i])) turned[i] = dragging.still.get(names_[i]); });
     const hot = heat(n, base), sound = id => fades(sounded, id, now, 420);
-    now_ = { px, at: turned, pos: kept ? kept.pos : 0, comb: more[0] / 1000, shaft: more[1] / 1000, slid: more[2], hammer: more.slice(3).map(v => v / 1000), ring: moving && n ? n.ring : [], struck: moving && n ? n.struck : [], load: n && s === state ? n.load : null, hot: s === state ? hot : [], lit: (a, b) => fades(lit, key(a, b), now, 240), sound, chosen, pin: chosen && pin != null ? { part: chosen, id: pin } : null, over, time: now, going: moving && n && n.turning ? 1 : 0, ghost: dragging && dragging.ghost, finger: dragging && dragging.finger };
+    now_ = { px, at: turned, pos: kept ? kept.pos : 0, comb: more[0] / 1000, shaft: more[1] / 1000, slid: more[2], hammer: more.slice(3).map(v => v / 1000), ring: moving && n ? n.ring : [], struck: moving && n ? n.struck : [], load: n && s === state ? n.load : null, hot: s === state ? hot : [], lit: (a, b) => fades(lit, key(a, b), now, 240), sound, chosen, pin: chosen && pin != null ? { part: chosen, id: pin } : null, over, time: now, going: moving && n && n.turning ? 1 : 0, ghost: dragging && dragging.ghost, finger: dragging && dragging.finger, wound };
     const g = top.getContext('2d'), k = JSON.stringify(s.parts.map(p => [p.by, p.on, p.at, p.x, p.y, p.teeth, p.out])) + px; if (k !== bedFor) { bedFor = k; bed = Art.ground(V, s, px); } g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bed, 0, 0); g.setTransform(px, 0, 0, px, 0, 0); Art.draw(g, s, V, now_);
     if (S && part()) { const p = part(), v = base.parts.get(p.id), d = dpr(), q = flat.getContext('2d'), u = turned[names_.indexOf(names(base)[v.arbor])] ?? 0, on = kept != null; q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, S.W, S.H); const keys = p.kind === 'pins' ? F.notes(state, p) : [];
       Art.drawStrip(q, S, p, { here: on ? u : null, beats: Pl.round(base, v) || 16, name: i => F.noteName(keys[i]), how: id => (how.get(key(p.id, id)) || [])[0] === 3, lit: id => fades(lit, key(p.id, id), now, 240), pin, stair: p.kind === 'snail' && on ? Math.min(p.stairs.length - 1, Math.floor(Pl.mod(u + Pl.stood(base, v) + 1e-4, 1) * p.stairs.length)) : -1 }); }
     if (n && !!n.stalled !== stuck) { stuck = !!n.stalled; tally(); }
-    ++frame; if (n || dragging || easing) again();
+    ++frame; if (n || dragging || easing || winding) again();
   }
   let stuck = false, easing = 0, held_ = null;
   /** which arbors carry too much: from the weight to where it is held */
@@ -145,7 +160,7 @@ function mount(el, host = {}) {
   const reach = ev => (ev && ev.pointerType && ev.pointerType !== 'mouse' ? 22 : 13) / Math.min(1, scale()) / (view || 1);
   /** what is there: { what, id, ... }: the blue things first, then the wheels */
   function hit([x, y], far) {
-    const V = P_(), out = [], add = (what, a, b, r, more) => { const d = Math.hypot(x - a, y - b); if (d < Math.max(r, far)) out.push({ what, d: d / Math.max(r, far), ...more }); }, w = Art.weightAt(state), f = Art.flyAt(state), t = Art.studAt(state);
+    const V = P_(), out = [], add = (what, a, b, r, more) => { const d = Math.hypot(x - a, y - b); if (d < Math.max(r, far)) out.push({ what, d: d / Math.max(r, far), ...more }); }, w = Art.weightAt(state, wound), f = Art.flyAt(state), t = Art.studAt(state);
     add('weight', w.x, w.y, 3, { key: 'weight' }); add('fly', f.x, f.y, 1.6, { key: 'fly' }); add('error', t.x, t.y, 1.6, { key: 'error' });
     for (const v of V.order) { add('part', v.x, v.y, 2.6, { id: v.id, key: v.id }); if (chosen === v.id && v.kind === 'cam') add('to', v.sounder.x, v.sounder.y, 3, { id: v.id, key: 'to' + v.id }); if (chosen === v.id && v.ox != null) add('to', v.ox, v.oy, 2.4, { id: v.id, key: 'to' + v.id }); }
     for (const l of V.links) if (l.kind === 'chain') { const q = Art.hookAt(l); add('hook', q.x, q.y, 1.6, { id: l.part, key: 'hook' + l.part }); }
@@ -162,18 +177,23 @@ function mount(el, host = {}) {
     for (const [n, f] of [['pointermove', go], ['pointerup', up], ['pointercancel', up]]) c.addEventListener(n, f);
   }
   const where = q => Object.fromEntries(['by', 'on', 'at', 'x', 'y', 'to'].filter(k => q[k] != null).map(k => [k, q[k]]));
-  /** a part carried over the plate, from the tray or from where it was. Let go off the plate, it is taken away */
+  /** a part carried over the plate, from the tray or from where it was. It stays under the hand; a ring shows where it would go, and
+   * near there it falls into place. What it drove stays where it is. Let go off the plate, it is taken away */
   function carry(c, ev, p, isNew, off = [0, 0]) {
-    dragging = { part: p.id, ghost: null, next: null, fit: null }; const gone = () => ({ ...state, parts: state.parts.filter(q => q.id !== p.id) });
-    let want = null, busy = 0; const look = () => { busy = 0; if (!dragging || !want) return; const [x, y] = want, out = x < -4 || y < -4 || x > SIZE + 4 || y > SIZE + 4;
-      const f = out ? null : Pl.fit(isNew ? { ...state, parts: state.parts.concat(p) } : state, p, x, y); dragging.fit = f; const q = f && f.part; dragging.next = q ? { ...state, parts: isNew ? state.parts.concat(q) : state.parts.map(z => (z.id === p.id ? q : z)) } : isNew ? state : gone(); const V = q && F.plate(dragging.next), v = V && V.parts.get(p.id), l = V && V.links.find(z => z.part === p.id && z.kind === 'teeth');
-      dragging.ghost = v ? { ok: true, shapes: [{ x, y, r: p.teeth / 2, what: 'gear' }], meet: l ? [l.x, l.y] : null, by: l ? V.parts.get(q.by).rim : null } : { ok: false, shapes: out ? [] : [{ x, y, r: p.teeth / 2, what: 'gear' }] }; tellAt(v ? (l || p.on != null || q.on != null ? msg('fourth-teeth-n', { n: q.teeth, comes: comes(q, V) }) : msg('fourth-free')) : msg(out ? 'fourth-let-go' : 'fourth-why-room')); again(); };
-    let hereX = 0, hereY = 0; const tellAt = text => tell(text, hereX, hereY);
+    const from = isNew ? { ...state, parts: state.parts.concat(p) } : Pl.lifted(state, p.id), r = p.teeth / 2, off_ = (x, y) => x < -4 || y < -4 || x > SIZE + 4 || y > SIZE + 4;
+    const bare = Object.fromEntries(Object.entries(from.parts.find(q => q.id === p.id)).filter(([k]) => !['by', 'on', 'at', 'x', 'y'].includes(k))), alone = (x, y) => ({ ...from, parts: from.parts.map(q => (q.id === p.id ? { ...bare, x, y } : q)) });
+    dragging = { part: p.id, ghost: null, next: null, fit: null, still: new Map(names(P_()).map((k, i) => [k, now_ ? now_.at[i] : 0])) }; let want = null, busy = 0, near = false, hereX = 0, hereY = 0;
+    const look = () => {
+      busy = 0; if (!dragging || !want) return; const [x, y] = want, out = off_(x, y), was = dragging.fit, f = out ? null : Pl.fit(isNew ? from : state, p, x, y, 6, { was: was && was.part, far: 9 }); dragging.fit = f;
+      const away = f ? Math.hypot(f.x - x, f.y - y) : 99, set = f && Pl.set(from, f.part), V = set && F.plate(set), v = V && V.parts.get(p.id), l = v && V.links.find(z => z.part === p.id && z.kind === 'teeth'); near = away < (near ? 4 : 2.4);
+      dragging.next = near ? set : out && isNew ? state : alone(x, y); dragging.ghost = v ? { ok: true, shapes: near ? [] : [{ x: f.x, y: f.y, r, what: 'gear' }], meet: l ? [l.x, l.y] : null, by: l ? V.parts.get(l.from).rim : null } : { ok: false, shapes: out ? [] : [{ x, y, r, what: 'gear' }] };
+      tell(v ? (f.how !== 'free' || v.parent != null ? msg('fourth-teeth-n', { n: p.teeth, comes: comes(v.p, V) }) : msg('fourth-free')) : msg(out ? 'fourth-let-go' : 'fourth-why-room'), hereX, hereY); again();
+    };
     gesture(c, ev, m => { const [x, y] = mm(m); want = [x + off[0], y + off[1]]; hereX = m.clientX; hereY = m.clientY; if (!busy) busy = requestAnimationFrame(look); }, (moved, m, cancelled) => {
       cancelAnimationFrame(busy); if (moved && !cancelled) { const [x, y] = mm(m); want = [x + off[0], y + off[1]]; look(); } const f = dragging && dragging.fit; dragging = null; value.hidden = true;
       if (!moved) { if (isNew) dropIn(p.kind); else { choose(p.id); bring(); } } else if (cancelled) fresh();
-      else if (f) { if (isNew) { const id = state.next; if (does('add', { kind: p.kind, teeth: p.teeth, ...where(f.part) }) !== false && find(id)) choose(id); } else { does('place', { part: p.id, ...where(f.part) }); choose(p.id); } }
-      else if (!isNew && want && (want[0] < -4 || want[1] < -4 || want[0] > SIZE + 4 || want[1] > SIZE + 4)) { chosen = p.id; takeOut(); } else say(msg('fourth-why-room'));
+      else if (f) { if (isNew) { const id = state.next; if (does('add', { kind: p.kind, teeth: p.teeth, ...where(f.part), mesh: true }) !== false && find(id)) choose(id); } else { does('place', { part: p.id, ...where(f.part), mesh: true }); choose(p.id); } }
+      else if (!isNew && want && off_(...want)) { chosen = p.id; takeOut(); } else say(msg('fourth-why-room'));
       if (rack) rack.done(); fresh();
     });
   }
@@ -183,7 +203,7 @@ function mount(el, host = {}) {
     for (const v of [near, ...V.parts.values()].filter(Boolean)) { const g = v.rim, r = p.teeth / 2; for (let a = 0; a < 360; a += 30) { const x = g.x + Math.cos(a / 180 * Math.PI) * (g.r + r), y = g.y + Math.sin(a / 180 * Math.PI) * (g.r + r); if (x < 8 || y < 8 || x > SIZE - 8 || y > SIZE - 8) continue; const f = Pl.fit(s, p, x, y, 1); if (!f || f.how === 'free') continue; const cost = f.near + (v === near ? 0 : 6) + Math.hypot(x - 60, y - 62) * 0.1; if (!best || cost < best.cost) best = { ...f, cost }; } if (best && v === near && best.near < 3) break; }
     // (no rim has room: on an arbor, over what is there)
     if (!best) for (const v of [near, ...V.parts.values()].filter(Boolean)) { const f = v.id !== 1 && Pl.fit(s, p, v.ox ?? v.x, v.oy ?? v.y, 0); if (f && f.how === 'on') { best = f; break; } }
-    if (!best) best = Pl.fit(s, p, 60, 62); if (!best) { say(msg('fourth-why-room')); return; } const id = state.next; if (does('add', { kind, teeth: p.teeth, ...where(best.part) }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
+    if (!best) best = Pl.fit(s, p, 60, 62); if (!best) { say(msg('fourth-why-room')); return; } const id = state.next; if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
   }
   function paintTray() { tray.replaceChildren(...F.KINDS.map(kind => { const c = h('canvas', { 'aria-hidden': 'true' }), b = h('button', { type: 'button', class: 'fh-bit', 'data-k': 'tray-' + kind, title: msg('fourth-kind-' + kind + '-about') }, c, h('span', null, msg('fourth-kind-' + kind))); Art.part(c, kind, 60, dpr()); b.addEventListener('pointerdown', ev => { if (ev.button) return; carry(b, ev, F.part(kind, state.next), true); }); b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dropIn(kind); } }); return b; })); }
   /** a finger on a wheel: the engine has it, and says what it does. RADIANS from where it was taken, the way the arbor goes */
@@ -201,24 +221,28 @@ function mount(el, host = {}) {
       dragging = { ghost: null }; let to = null; gesture(top, ev, m => { const [x, y] = mm(m), V = P_(), under = Pl.under(state, q.id); to = null; let d = 7; for (const v of V.parts.values()) { const k = Math.hypot(x - (v.ox ?? v.x), y - (v.oy ?? v.y)); if (k < d && !under.includes(v.id)) { d = k; to = v; } } dragging.ghost = { ok: !!to, shapes: [to ? { x: to.ox ?? to.x, y: to.oy ?? to.y, r: 3.6 } : { x, y, r: 1.6 }] }; tell(msg(to ? 'fourth-chain-on' : 'fourth-chain-off'), m.clientX, m.clientY); again(); },
         moved => { if (moved) does('chain', { part: q.id, ...(to ? { from: to.id } : {}) }); letGo(); }); return;
     }
+    if (q.what === 'weight') {
+      const o = Art.weightAt(state, wound).y - xy[1]; dragging = { wind: true };
+      gesture(top, ev, m => { wound = Math.round(Art.windFrom(mm(m)[1] + o) * 24) / 24; again(); }, (moved, m, cancelled) => { hoist = !moved; if (!cancelled) (moved ? wound > 0.12 : !going()) ? start_() : stop_(); letGo(); }); return;
+    }
     if (q.what === 'wheel') {
       const V = P_(), dir = V.arbors[q.arbor].dir, a0 = Math.atan2(xy[1] - q.y, xy[0] - q.x), far = Math.hypot(xy[0] - q.x, xy[1] - q.y); let was = a0, sum = 0; dragging = { finger: xy }; touch(q.arbor, 0, far); again();
-      gesture(top, ev, m => { const [x, y] = mm(m), a = Math.atan2(y - q.y, x - q.x), d = a - was; was = a; sum += Math.atan2(Math.sin(d), Math.cos(d)); dragging.finger = [x, y]; touch(q.arbor, sum * dir, far); }, moved => { touch(-1, 0, 0); if (!moved && q.id !== 1) { choose(q.id); bring(); } letGo(); }); return;
+      gesture(top, ev, m => { const [x, y] = mm(m), a = Math.atan2(y - q.y, x - q.x), d = a - was; was = a; sum += Math.atan2(Math.sin(d), Math.cos(d)); dragging.finger = [x, y]; if (own) start_(); touch(q.arbor, sum * dir, far); }, moved => { touch(-1, 0, 0); if (!moved && q.id !== 1) { choose(q.id); bring(); } letGo(); }); return;
     }
-    const k = { weight: ['drive.weight', Art.weightFrom], fly: ['drive.fly', Art.flyFrom], error: ['drive.error', Art.studFrom] }[q.what], c = { weight: Art.weightAt, fly: Art.flyAt, error: Art.studAt }[q.what](state), o = [c.x - xy[0], c.y - xy[1]]; dragging = {}; tell(shown(k[0]), ev.clientX, ev.clientY);
-    gesture(top, ev, m => { const [x, y] = mm(m); put(k[0], q.what === 'weight' ? k[1](y + o[1]) : k[1](x + o[0], y + o[1])); tell(shown(k[0]), m.clientX, m.clientY); }, letGo);
+    const k = { fly: ['drive.fly', Art.flyFrom], error: ['drive.error', Art.studFrom] }[q.what], c = { fly: Art.flyAt, error: Art.studAt }[q.what](state), o = [c.x - xy[0], c.y - xy[1]]; dragging = {}; tell(shown(k[0]), ev.clientX, ev.clientY);
+    gesture(top, ev, m => { const [x, y] = mm(m); put(k[0], k[1](x + o[0], y + o[1])); tell(shown(k[0]), m.clientX, m.clientY); }, letGo);
   };
   top.addEventListener('pointerdown', start);
   top.addEventListener('pointermove', ev => { if (dragging || ev.pointerType !== 'mouse' || !view) return; const q = hit(mm(ev), reach(ev)), k = q && q.what !== 'wheel' ? q.key : null; top.style.cursor = !q ? '' : q.what === 'wheel' ? 'pointer' : 'grab'; if (k !== over) { over = k; again(); } });
   top.addEventListener('pointerleave', () => { if (over != null) { over = null; again(); } });
-  top.addEventListener('dblclick', ev => { const q = hit(mm(ev), reach(ev)), k = q && { weight: 'drive.weight', fly: 'drive.fly', error: 'drive.error' }[q.what]; if (k) put(k, F.SET[k].def); });
+  top.addEventListener('dblclick', ev => { const q = hit(mm(ev), reach(ev)), k = q && { fly: 'drive.fly', error: 'drive.error' }[q.what]; if (k) put(k, F.SET[k].def); });
   // (a finger on something of the machine moves it; anywhere else it moves the page)
   top.style.touchAction = 'pan-y'; top.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (t && view && hit(mm(t), 22 / Math.min(1, scale()) / view)) ev.preventDefault(); }, { passive: false }); tray.style.touchAction = 'none';
   top.addEventListener('keydown', ev => {
     const l = state.parts, i = l.findIndex(p => p.id === chosen), p = part(); if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.key === '[' || ev.key === ']') { if (!l.length) return; ev.preventDefault(); const q = l[(i + (ev.key === ']' ? 1 : -1) + l.length) % l.length]; choose(q.id); say(nameOf(q) + '. ' + comes(q)); return; } if (!p) return;
     if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); takeOut(); return; } if (ev.key === 'Escape') { choose(null); return; }
-    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (by) { ev.preventDefault(); const V = P_(), v = V.parts.get(p.id); for (let k = 1; k < 30; ++k) { const f = Pl.fit(state, p, v.x + by[0] * k * 1.5, v.y + by[1] * k * 1.5); if (!f) continue; const q = f.part, s = { ...state, parts: state.parts.map(z => (z.id === p.id ? q : z)) }, w = F.plate(s).parts.get(p.id); if ((w.x - v.x) * by[0] + (w.y - v.y) * by[1] > 0.8) { does('place', { part: p.id, ...where(q) }); say(comes(find(p.id))); return; } } return; }
+    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (by) { ev.preventDefault(); const V = P_(), v = V.parts.get(p.id); for (let k = 1; k < 30; ++k) { const f = Pl.fit(state, p, v.x + by[0] * k * 1.5, v.y + by[1] * k * 1.5); if (!f) continue; const q = f.part, s = Pl.set(Pl.lifted(state, p.id), q), w = F.plate(s).parts.get(p.id); if ((w.x - v.x) * by[0] + (w.y - v.y) * by[1] > 0.8) { does('place', { part: p.id, ...where(q), mesh: true }); say(comes(find(p.id))); return; } } return; }
     if (ev.key === '+' || ev.key === '=' || ev.key === '-') { ev.preventDefault(); put('g' + p.id + '.teeth', p.teeth + (ev.key === '-' ? -1 : 1)); say(shown('g' + p.id + '.teeth') + '. ' + comes(find(p.id))); }
   });
   const tell = (text, x, y) => {
@@ -291,7 +315,7 @@ function mount(el, host = {}) {
   let seenBar = '', seenHand = '', seenSets = '';
   /** something changed: draw it again */
   function fresh() {
-    if (chosen && !find(chosen)) { chosen = pin = null; if (rack && !plain) { choose(null); return; } paintHand(); } if (pin != null && part() && part().kind !== 'snail' && !inPart()) pin = null; const b = JSON.stringify([state.preset, state.scale, state.comb.held, plain, !!Player.run, !!(Player.run && Player.run.still), !!Player.busy]); if (b !== seenBar) { seenBar = b; paintBar(); }
+    if (chosen && !find(chosen)) { chosen = pin = null; if (rack && !plain) { choose(null); return; } paintHand(); } if (pin != null && part() && part().kind !== 'snail' && !inPart()) pin = null; const b = JSON.stringify([state.preset, state.scale, state.comb.held, plain, going()]); if (b !== seenBar) { seenBar = b; paintBar(); }
     both.hidden = plain; all.hidden = !plain; bar.hidden = !!host.plain; const busy = P.dragging || (dragging && dragging.live);
     // (a control that is being turned is left as it is; one that something else moved shows it)
     for (const e of box.querySelectorAll('.fh-side .rg')) { const k = e.dataset.k, x = k && F.setting(state, k); if (x && !x.names && e.sees && e !== document.activeElement?.closest?.('.rg.turning')) e.sees(get(k)); }
@@ -306,7 +330,7 @@ function mount(el, host = {}) {
     /** the rack is drawn again: the same page in its new place, with the finger's focus where it was */
     move: rack && ((to, next) => { rack = next.rack; const was = last_; to.append(box); state = hold.now(); if (was && document.activeElement === document.body) was.focus({ preventScroll: true }); fresh(); }),
     /** the rack's own time to draw: NOW in ms, and whether there is anything to */
-    see: now => { const s = dragging ? state : hold.now(); if (s !== state) { state = s; fresh(); } if (!due && !report()) return; due = false; draw(now); } };
+    see: now => { const s = dragging ? state : hold.now(); if (s !== state) { state = s; fresh(); } if (!due && !report() && going() === went) return; due = false; draw(now); } };
   /** @type {any} */ let last_ = null; if (rack) { box.addEventListener('focusin', ev => { last_ = ev.target; }); box.addEventListener('focusout', ev => { if (ev.relatedTarget) last_ = null; }); }
   if (rack && !plain) choose(null); paintBar(); paintTray(); paintHand(); size(); fresh();
 }
