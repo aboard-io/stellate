@@ -189,3 +189,18 @@ What it does not do:
 - **A blow, not a load.** What rests on a board does not break it by its weight, however heavy.
 - **Weights on hinges are guesses.** 1500 N for a hinge and 5000 N with 600 N m for a leg's plate are estimates from screws in wood. Nobody has torn one off to see.
 - So far only the grand breaks this way. Any thing can, with lines in its `thing.spl`.
+
+## Not gone over yet
+
+Each of these still has sums of its own where the engine should be asked:
+
+| What | Where |
+| --- | --- |
+| The piano that falls: its fall, and its landing | `TheDrop.h` |
+| The suitcase on the air bed | `Airbed.h` (its marbles are the engine's) |
+| How a stick bounces on the snare, and what jumps on its skin | `Snare.h` |
+| The ball while it is on its elastic. Off it, it is the engine's | `Ball.h` |
+| How a cello and a guitar split | `Broken.h` |
+| The chatter after a blow on a piano's case, on the table's boards and in a machine's works | `Rough.h`: how hard and when is the engine's, but the small touches that follow are made up. What should follow are the touches of the parts that are really loose |
+
+A machine's works (cranks, wheels, winding) follow the song's clock and stay as they are.
