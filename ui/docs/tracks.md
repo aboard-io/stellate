@@ -50,36 +50,38 @@ Table: The menu of a track
 
 | Item | Function |
 | --- | --- |
-| **Freeze track** | Plays a take in place of the instrument and effects. |
-| **Unfreeze track** | Brings back the original track. |
-| **Bounce in place** | Makes an audio track and mutes the original. |
-| **Bounce this part in place** | Makes a copy of the chosen part as audio. |
+| **Edit sound** | Opens the controls of the sound. |
 | **Replace instrument…** | Opens the Library at the sounds. |
-| **Sounds like this** | Finds the sounds in the Library that are most like this one. |
-| **Rename…** | Changes the name. |
-| **Change over the song…** | Draws [a line](automation.md) that moves a control during the song. |
+| **Find similar sounds** | Finds the sounds in the Library that are most like this one. |
+| **MIDI to…** | Sends the notes of the track to another track's instrument. |
+| **Automate…** | Draws [a line](automation.md) that moves a control during the song. |
 | **Microphone…** | Places a microphone in front of the sound. |
+| **Rename…** | Changes the name. |
 | **Duplicate** | Adds a copy of the track, with its notes and its sound. |
 | **Move up**, **Move down** | Move the track one place. |
-| **Remove** | Removes the track and its notes. |
+| **Freeze** | Plays a take in place of the instrument and effects. |
+| **Unfreeze** | Brings back the original track. |
+| **Bounce in place** | Makes an audio track and mutes the original. |
+| **Bounce part** | Makes a copy of the chosen part as audio. |
+| **Delete** | Deletes the track and its notes. |
 
 ## Freezing a track
 
-Click the three dots on the head of the track and choose **Freeze track**.
+Click the three dots on the head of the track and choose **Freeze**.
 The track plays a recording of itself. Its instruments, inserts and EQ are
 in the recording. The level, pan, sends and their changes over the song
 still work. The group, returns and master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track
-that keys a compressor, it says **Out of date**. Choose **Freeze track**
-again to hear the change. Choose **Unfreeze track** to go back to the
+that keys a compressor, it says **Out of date**. Choose **Freeze again**
+to hear the change. Choose **Unfreeze** to go back to the
 original. Editing its notes, sound or effects unfreezes it in the same step.
 
 ## Bouncing in place
 
 Choose **Bounce in place** in that menu. A new audio track appears beside
 the original, which is now muted. To take only one part, select the part
-first and choose **Bounce this part in place**. The recording starts on
+first and choose **Bounce part**. The recording starts on
 that part and includes the sound that dies away after it, up to 30 seconds.
 **Undo** removes the copy and puts the old track back as it was.
 
@@ -97,7 +99,7 @@ A sound file that you [drop on the window](files.md#dropping-a-file-on-the-windo
 To remove a track:
 
 1. Click the three dots on the head of the track.
-2. Choose **Remove**.
+2. Choose **Delete**.
    The row goes away, and the tracks under it move up.
 
 Undo brings the track back.
@@ -196,12 +198,12 @@ To give a track another sound:
 2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds, in groups such as **Analogue** and **Voices**.
 3. Type a word, or click a group.
-4. To hear a sound first, hold the button of the mouse, or your finger, on its name.
-   It plays, and its controls appear under the list. The track keeps the sound it has.
+4. To hear a sound first, rest the pointer on its name, or hold your finger on it.
+   It plays. The track keeps the sound it has.
 5. Click the sound you want.
    The track has the sound, and its notes stay.
 
-You can press **Hear** while the song plays. A drum track takes [a kit](drum-kits.md#choosing-a-kit) in the same way, from **Drum kits**.
+You can hear sounds while the song plays. A drum track takes [a kit](drum-kits.md#choosing-a-kit) in the same way, from **Drum kits**.
 
 ## Saving your own sound
 

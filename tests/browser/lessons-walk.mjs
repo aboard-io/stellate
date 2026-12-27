@@ -126,7 +126,7 @@ function beginner() {
     // (a lesson says once where it is on a phone)
     if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
     await go(k('length')); await rest(200);
-    await choose('Make this one different');
+    await choose('Make unique');
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);

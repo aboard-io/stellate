@@ -19,7 +19,7 @@ try {
   const pick=text=>p.locator(start).getByText(text,{exact:true}).click();
   const menu=async()=>{
     await p.locator('.bar .song').click();
-    await p.getByText('Learn / Compose',{exact:true}).click();
+    await p.getByText('Start page',{exact:true}).click();
     await p.locator(start).waitFor();
   };
   const demos=[];
@@ -115,7 +115,7 @@ try {
   await phone.locator('.tcard [data-k=tskip]').click();
   await phone.locator('.tcard [data-k=tshow]').waitFor();
   await phone.locator('.bar .song').click();
-  await phone.getByText('Learn / Compose',{exact:true}).click();
+  await phone.getByText('Start page',{exact:true}).click();
   await phone.locator('.start-switch').getByText('Compose').click();
   await phone.getByText('Start a house track',{exact:true}).click();
   await phone.locator('.r-compose').waitFor();

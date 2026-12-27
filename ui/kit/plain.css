@@ -38,7 +38,8 @@
 .pl-pop h4 { margin: 6px 12px 3px; font-size: 14px; font-weight: 600; color: var(--pl-soft) }
 .pl .pl-pop > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; text-align: start; min-height: 36px; padding: 6px 12px; border-radius: 6px }
 .pl .pl-pop > button:hover, .pl .pl-pop > button:focus-visible { background: #eceeee } .pl .pl-pop > button:focus-visible { outline-width: 2px; outline-offset: -2px }
-.pl .pl-pop > button small { color: var(--pl-soft); font-size: 14px }
+.pl .pl-pop > button kbd { color: var(--pl-soft); font: inherit; font-weight: 500; letter-spacing: .04em } .pl .pl-pop > button svg { flex: none; margin-inline-end: -4px }
+@media (hover: none) { .pl .pl-pop > button kbd { display: none } }
 .pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
 .pl .pl-pop > button.bad { color: #b3260a }
 /* THE GRID (docs/GRID.md). Sixes. The inner grid is a module, --mod. Six of them are a unit, the height of a line; six units with the gaps

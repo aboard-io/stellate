@@ -91,13 +91,12 @@ function open(el, o) {
   // ---- the page of it
   const field = h('input', { class: 'pl-in', type: 'search', spellcheck: 'false', autocomplete: 'off', 'aria-label': msg('effects-search'), placeholder: msg('effects-search'), oninput: () => draw() });
   const list = h('div', { class: 'fxm-list', role: 'menu', 'aria-label': o.label });
-  const hint = finger ? msg('effects-hold') : msg('effects-keys'), about = h('p', { class: 'fxm-about' }, hint);
   const shut = small && h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('app-close'), onclick: () => P.closeMenu() }, icon('close', 18));
   const me = h('div', { class: 'fxm' + (small ? ' sheet' : '') }, h('header', null, small && h('b', null, o.label), shut, field), list,
-    h('footer', null, about, o.library && h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => { P.closeMenu(); o.library(); } }, msg('effects-library'))));
+    o.library && h('footer', null, h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => { P.closeMenu(); o.library(); } }, msg('effects-library'))));
   /** @type {Map<Element, any>} */ let rows = new Map();
   const row = x => {
-    const b = h('button', { type: 'button', role: o.now ? 'menuitemradio' : 'menuitem', 'aria-checked': o.now ? String(x.name === o.now) : null, tabindex: -1, onclick: () => { P.closeMenu(); x.go(); } },
+    const b = h('button', { type: 'button', role: o.now ? 'menuitemradio' : 'menuitem', 'aria-checked': o.now ? String(x.name === o.now) : null, title: x.about || null, tabindex: -1, onclick: () => { P.closeMenu(); x.go(); } },
       h('i', { 'aria-hidden': 'true', html: Icons.svg(x.icon, 22) }), h('span', null, x.text));
     const r = h('div', { class: 'fxm-r', role: 'none', 'data-fx': x.name || null }, b,
       x.name && o.heard && !finger && h('button', { type: 'button', class: 'fxm-ear', tabindex: -1, 'aria-label': msg('effects-hear', { name: x.text }), title: msg('effects-hear', { name: x.text }), onclick: ev => { ev.stopPropagation(); hear(x); } }, icon('audio', 16)));
@@ -133,10 +132,8 @@ function open(el, o) {
     const best = q && found.reduce((a, b) => (b.n > a.n ? b : a), found[0] || null)?.x;
     first = best && [...rows].find(([, x]) => x === best)?.[0] || null;
     first?.parentElement.classList.add('best');
-    tell(first && rows.get(first));
     lit();
   }
-  const tell = x => { about.textContent = x?.about || hint; };
 
   // ---- the arrows go to what lies in their direction
   function step(from, key) {
@@ -169,13 +166,11 @@ function open(el, o) {
   });
   me.addEventListener('keyup', ev => { if (ev.key === ' ' && ev.target !== field) ev.preventDefault(); });
   const of = ev => rows.get(ev.target.closest?.('.fxm-r')?.firstChild);
-  me.addEventListener('focusin', ev => tell(of(ev)));
-  me.addEventListener('pointerover', ev => { if (ev.pointerType !== 'touch') tell(of(ev) || first && rows.get(first)); });
 
   // ---- a finger that rests on one, and the right button
   let rest = 0, rested = false, x0 = 0, y0 = 0;
   const up = () => clearTimeout(rest);
-  list.addEventListener('pointerdown', ev => { rested = false; up(); if (ev.pointerType === 'mouse') return; x0 = ev.clientX; y0 = ev.clientY; const x = of(ev); rest = setTimeout(() => { rested = true; tell(x); hear(x); }, 450); });
+  list.addEventListener('pointerdown', ev => { rested = false; up(); if (ev.pointerType === 'mouse') return; x0 = ev.clientX; y0 = ev.clientY; const x = of(ev); rest = setTimeout(() => { rested = true; hear(x); }, 450); });
   list.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) up(); });
   for (const kind of ['pointerup', 'pointercancel', 'scroll']) list.addEventListener(kind, up);
   list.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.pointerType !== 'touch' && !rested) hear(of(ev)); });

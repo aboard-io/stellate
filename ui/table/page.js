@@ -99,7 +99,7 @@ function mount(el, host) {
   const keep = (slot, key, value) => { const p = keeps ? place16() : null; if (p == null) return; if (!moves || moves.slot !== slot || moves.key !== key) moves = { slot, key, list: [] }; const l = moves.list; if (l.length && p <= l[l.length - 2]) { if (p < l[l.length - 2] - 1) moves.list = [p, value]; return; } l.push(p, value); };
   const kept_moves = () => { const m = moves; moves = null; if (m && m.list.length >= 4) { run('tabletop.gesture', m); say(msg('tabletop-kept')); } };
 
-  const addMenu = at => P.menu(at, T.THINGS.filter(k => C.when('tabletop.add', { kind: k.id })).map(k => ({ label: k.title, note: k.price ? msg('tabletop-price', { price: k.price }) : '', go: () => add(k.id) })).concat(MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).flatMap((id, i) => [i ? null : { head: msg('tabletop-machines') }, { label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) { room.state.follow = true; room.all(true); } } }])), { label: msg('tabletop-add') });
+  const addMenu = at => P.menu(at, T.THINGS.filter(k => C.when('tabletop.add', { kind: k.id })).map(k => ({ label: k.title, go: () => add(k.id) })).concat(MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).flatMap((id, i) => [i ? null : { head: msg('tabletop-machines') }, { label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) { room.state.follow = true; room.all(true); } } }])), { label: msg('tabletop-add') });
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
   const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('tabletop.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) room.state.follow = true; choose('g' + t.slot); };
   const starts = at => P.menu(at, T.START.map(p => ({ label: p.name, go: () => { sel = ''; run('tabletop.use', { t: here(), preset: p.id }); if (room) room.all(true); paint(); } })), { label: msg('tabletop-start') });
@@ -131,11 +131,11 @@ function mount(el, host) {
   const drums = () => M.song.tracks.map((x, t) => ({ x, t })).filter(({ t }) => C.when('tabletop.learn', { track: t }));
   const learn = at => P.menu(at, drums().map(({ x, t }) => ({ label: x.name, go: () => run('tabletop.learn', { track: t }) })), { label: msg('tabletop-learn') });
   const FIRST = ['HOUSE', 'BOOM BAP', 'FUNK', 'NEW ORLEANS', 'DISCO', 'AMENBREAK', 'UK GARAGE', 'REGGAETON', 'SAMBA', 'AFROBEAT', 'SON CUBANO', 'TRAP', 'ELECTRO', 'ROCK', 'SLOW BLUES'];
-  const peg = g => ({ label: worded(g.name), note: g.bpm ? Math.round(g.bpm) + ' bpm' : '', go: () => { if (run('tabletop.pattern', { name: g.name }) !== false) { say(worded(g.name)); if (room && room.state.follow) room.all(true); } } }), worded = n => n.charAt(0) + n.slice(1).toLowerCase();
+  const peg = g => ({ label: worded(g.name), go: () => { if (run('tabletop.pattern', { name: g.name }) !== false) { say(worded(g.name)); if (room && room.state.follow) room.all(true); } } }), worded = n => n.charAt(0) + n.slice(1).toLowerCase();
   const patterns = at => {
     const all = A.tabletopBeats(), by = new Map(), shelves = root.S88GenrePicks?.SHELVES || [];
     for (const g of all) { const k = shelves.find(q => q[1].split(',').includes(g.tradition))?.[0] || msg('tabletop-other'); by.set(k, [...(by.get(k) || []), g]); }
-    P.menu(at, [...FIRST.map(n => all.find(g => g.name === n)).filter(Boolean).map(peg), '-', ...[...by].map(([k, l]) => ({ label: k, note: String(l.length), go: () => root.setTimeout(() => P.menu(at, l.map(peg), { label: k })) }))], { label: msg('tabletop-patterns') });
+    P.menu(at, [...FIRST.map(n => all.find(g => g.name === n)).filter(Boolean).map(peg), '-', ...[...by].map(([k, l]) => ({ label: k, sub: true, go: () => root.setTimeout(() => P.menu(at, l.map(peg), { label: k })) }))], { label: msg('tabletop-patterns') });
   };
   /** the strings of a thing, and what else could be tied */
   const strings = (s, t) => {
@@ -168,7 +168,7 @@ function mount(el, host) {
   const tapeSet = () => {
     const state = A.tapeNow()?.state, rec = state === 'REC' || state === 'ARMED';
     return set(msg('tabletop-tape'), btn(msg(rec ? 'tabletop-tape-recording' : 'tabletop-tape-record'), null, () => run('tapeTable.record'), { cls: 'tt-rec', on: rec, tip: msg('tabletop-tape-record-tip'), k: 'record' }),
-      btn(msg('tabletop-tape-lay'), 'down', at => P.menu(at, A.tapeTables.map(q => ({ label: q.name, note: q.about, go: () => run('tapeTable.use', { value: q.id }) })), { label: msg('tabletop-tape-lay') }), { menu: true, k: 'lay' }),
+      btn(msg('tabletop-tape-lay'), 'down', at => P.menu(at, A.tapeTables.map(q => ({ label: q.name, go: () => run('tapeTable.use', { value: q.id }) })), { label: msg('tabletop-tape-lay') }), { menu: true, k: 'lay' }),
       btn(msg('tabletop-tape-open'), null, () => { root.location.hash = '#/open/lab/tape-table'; }, { tip: msg('tabletop-tape-open-tip'), k: 'open' }));
   };
   const stringSet = (s, i) => { const q = s.strings[i]; return set(called('s' + i), q[5] ? null : byDrag(msg('tabletop-string'), q[4], 0, 100, v => root.S88Units.percent(v), (value, g) => run('tabletop.string', { string: i, value }, g), { def: 100, about: msg('tabletop-string-tip') }), btn(msg('tabletop-untie'), 'close', () => { choose('', true); run('tabletop.untie', { string: i }); }, { k: 'untie' })); };

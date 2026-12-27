@@ -45,7 +45,7 @@ try {
   // a sound from the list
   await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await undo(); await same('a sound chosen is one step');
   // a part, copied to vary: the first stays as it was
-  await k('sec2').click(); await settle(); await k('sec2.menu').click(); await p.getByRole('menuitem', { name: /Copy to vary/ }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
+  await k('sec2').click(); await settle(); await k('sec2.menu').click(); await p.getByRole('menuitem', { name: 'Duplicate', exact: true }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
   // the editor's grid: one height for every tab that goes sideways, every card on whole columns, the row full, no control on another
   const grid = () => {
     const B = document.querySelector('.grid-lay'), r = B.getBoundingClientRect(), style = getComputedStyle(B), gap = parseFloat(style.columnGap);

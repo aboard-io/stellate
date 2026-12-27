@@ -735,7 +735,7 @@ try {
   assert.equal(await pop.getByRole('menuitem', { name: /^Rename/ }).count(), 1);
   await f.keyboard.press('Escape');
   assert.equal(await f.evaluate(() => document.activeElement.dataset.k), 'sec1.menu', 'and the keyboard is back on it');
-  for (const [what, name] of [['.parts [data-k=sec0]', /^Repeat it/], ['.head [data-k=tr1]', /^Duplicate/]]) {
+  for (const [what, name] of [['.parts [data-k=sec0]', /^Duplicate linked/], ['.head [data-k=tr1]', /^Duplicate/]]) {
     const r = await f.locator(what).boundingBox(), touchPoints = [{ x: r.x + 10, y: r.y + 9 }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
     await pop.getByRole('menuitem', { name }).waitFor();

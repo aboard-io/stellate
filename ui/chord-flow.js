@@ -98,7 +98,7 @@ const still = el => el.isConnected ? el : document.querySelector(`[data-k="${CSS
 /** chords to put after this one, each with its reason in a few words */
 function adding(el, k, i) {
   const c = of(k), l = Why.offers(c.list, S(), c.list.length ? i : -1, c);
-  menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, { label: msg('chords-line'), note: '\u2026', go: () => typing(still(el), k) }, ...l.map(f => ({ label: f.name, note: msg(f.why.head, f.why.a), go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
+  menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, { label: msg('chords-line') + '\u2026', go: () => typing(still(el), k) }, ...l.map(f => ({ label: f.name, go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
 }
 /** the line, in a menu of its own */
 function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg('chords-line') }); requestAnimationFrame(() => document.querySelector('.ch-type')?.focus()); }
@@ -106,19 +106,19 @@ function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg
 function actions(el, k, i, open) {
   const c = of(k), ch = c.list[i]; if (!ch) return;
   pick(k, i, true);
-  const inv = Why.inversions(c.list, S(), i, c), on = inv.findIndex(v => v.on), far = v => v && { note: v.name + (v.best ? ', ' + msg('harmony-leads-best') : '') };
+  const inv = Why.inversions(c.list, S(), i, c), on = inv.findIndex(v => v.on);
   const done = f => () => { f(); tell(of(k)); };
   menu(still(el), [{ head: msg('chords-in', { chord: name(ch), part: g.secName(k) }) },
     { label: msg('chords-hear'), go: () => hear(of(k), i) },
-    open && { label: msg('chords-edit'), go: open },
-    { label: msg('chords-add-after'), note: '\u2026', go: () => adding(still(el), k, i) },
-    { label: msg('chords-line'), note: '\u2026', go: () => typing(still(el), k) },
+    open && { label: msg('chords-edit') + '\u2026', go: open },
+    { label: msg('chords-add-after') + '\u2026', go: () => adding(still(el), k, i) },
+    { label: msg('chords-line') + '\u2026', go: () => typing(still(el), k) },
     { label: msg('chords-copy'), go: done(() => copy(k, i)) }, '-',
     { label: msg('chords-earlier'), off: !i, go: done(() => move(k, i, i - 1)) }, { label: msg('chords-later'), off: i === c.list.length - 1, go: done(() => move(k, i, i + 1)) },
-    { label: msg('chords-longer'), note: msg('count-beats', { count: (ch.beats || 4) + 1 }), go: done(() => beats(k, i, (ch.beats || 4) + 1)) },
-    { label: msg('chords-shorter'), off: (ch.beats || 4) < 2, note: (ch.beats || 4) > 1 ? msg('count-beats', { count: ch.beats - 1 }) : null, go: done(() => beats(k, i, ch.beats - 1)) },
-    { label: msg('chords-turn-up'), off: on >= 0 && !inv[on + 1], ...far(inv[on + 1]), go: done(() => turn(k, i, 1)) },
-    { label: msg('chords-turn-down'), off: on === 0, ...far(on > 0 && inv[on - 1]), go: done(() => turn(k, i, -1)) },
+    { label: msg('chords-longer'), go: done(() => beats(k, i, (ch.beats || 4) + 1)) },
+    { label: msg('chords-shorter'), off: (ch.beats || 4) < 2, go: done(() => beats(k, i, ch.beats - 1)) },
+    { label: msg('chords-turn-up'), off: on >= 0 && !inv[on + 1], go: done(() => turn(k, i, 1)) },
+    { label: msg('chords-turn-down'), off: on === 0, go: done(() => turn(k, i, -1)) },
     '-', { label: msg('app-remove'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i)) },
     c.shares.length > 1 && { label: msg('harmony-different-chords-for', { part: g.secName(k) }), go: () => own(k) }], { label: name(ch) });
 }

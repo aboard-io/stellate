@@ -95,10 +95,10 @@ To choose another sound for the bass:
 1. Click the three dots on the head of the track Bass.
 2. Choose **Replace instrument…**.
    The Library opens at the left, at the sounds.
-3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
+3. Click the field **Search**, and type `fat saw`.
 4. Click **Fat saw bass**.
    The track takes the sound and its name.
-   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
+   To hear a sound first, rest the pointer on its name, or hold your finger on it.
 5. Press B to hide the browser, when you want more room for the song.
 
 ## Writing chords
@@ -125,12 +125,12 @@ To add a part, and to take the bass out of the first:
 
 1. Click the name Verse over the tracks. That chooses the part.
    Then click the ⋯ after its name. That is its menu.
-2. Choose **Copy to vary**.
+2. Choose **Duplicate**.
    A second part, Verse 2, appears after the first.
 3. Click the first block of the track Bass with the right button.
-4. Choose **Remove**.
+4. Choose **Delete**.
    The block becomes an empty place in the first part.
-5. Click **Back to the start** in the bar, press Space and wait for bar 9.
+5. Click **Back to start** in the bar, press Space and wait for bar 9.
    The bass comes in there.
 
 ![The finished song: 1 the first part, without the bass, 2 the second part, 3 the bass, 4 the chords of the keys](img/first-song-parts.png)

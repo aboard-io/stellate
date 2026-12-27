@@ -30,7 +30,7 @@ To open STELLATE for the first time:
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
 4. Click the same button to stop.
 
-The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Learn / Compose** to see the starting choices again.
+The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Start page** to see the starting choices again.
 
 The sound engine arrives first, and the samples and wave tables follow it. They are about 38 megabytes together. Until they are there, a track that plays samples can be silent while the others sound.
 

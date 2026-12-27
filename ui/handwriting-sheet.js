@@ -166,7 +166,7 @@ function mount(el, host, seg) {
   function chalkMenu(at, t) {
     const s = M.song, tr = s.tracks[t], c = { ...K.of(tr), ...tr.chalk ? {} : { how: A.chalk.howOf(tr) } };
     P.menu(at, [
-      ...tr.mode === 3 ? [] : [{ head: msg('sheet-how') }, ...['slide', 'keys'].map(how => ({ label: msg('sheet-' + how), note: msg('sheet-' + how + '-note'), on: c.how === how, go: () => run('chalk.set', { how }) })), '-'],
+      ...tr.mode === 3 ? [] : [{ head: msg('sheet-how') }, ...['slide', 'keys'].map(how => ({ label: msg('sheet-' + how), on: c.how === how, go: () => run('chalk.set', { how }) })), '-'],
       { label: msg('sheet-hide'), check: true, on: !!c.hide, go: () => run('chalk.set', { hide: !c.hide }) },
       { label: msg('sheet-mute'), check: true, on: !!tr.mute, go: () => { C.exec('track.mute', { t }); show(); } },
       { label: msg('sheet-solo'), check: true, on: !!tr.solo, go: () => { C.exec('track.solo', { t }); show(); } },
@@ -177,7 +177,7 @@ function mount(el, host, seg) {
     const out = drawn().filter(t => !shownChalks.includes(t)), others = M.song.tracks.map((_, t) => t).filter(t => playable(t) && !drawn().includes(t) && t !== hand.t);
     P.menu(more, [
       out.length && { head: msg('sheet-more-drawn') }, ...out.map(t => ({ label: nameOf(t), go: () => take({ t }) })),
-      { head: msg('sheet-new') }, ...A.chalk.BOX.map(kind => ({ label: A.chalk.name(kind), note: msg('chalk-about-' + kind), off: !C.can('chalk.new', { kind }), go: () => take({ fresh: kind }) })),
+      { head: msg('sheet-new') }, ...A.chalk.BOX.map(kind => ({ label: A.chalk.name(kind), off: !C.can('chalk.new', { kind }), go: () => take({ fresh: kind }) })),
       others.length && { head: msg('sheet-song-tracks') }, ...others.map(t => ({ label: nameOf(t), go: () => take({ t }) })),
     ], { label: msg('sheet-more-chalks') });
   }, { title: msg('sheet-more-chalks'), 'aria-haspopup': 'menu' });

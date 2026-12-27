@@ -36,7 +36,7 @@ Table: No sound, while the song plays
 | A track is on solo. | Click each **S** that is in colour. |
 | The track is silenced. | Click its **M**. |
 | The track has no notes in this part. | Click **Add notes here** in the tab **Clip**. |
-| The song has ended. | Click **Back to the start** in the bar. |
+| The song has ended. | Click **Back to start** in the bar. |
 
 To find the cause when the table does not help:
 
