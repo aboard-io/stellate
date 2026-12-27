@@ -25,7 +25,9 @@ const same = (a, b) => { const x = mean(a), y = mean(b); let u = 0, v = 0, w = 0
 
 export async function play(m, p, bars = 8) {
   const wrong = [], no = (rule, says) => wrong.push({ rule, says }); for (const k of ['title', 'about', 'first']) if (!p[k]) no('told', `it has no @${k}`); if (/[.!?].*[.!?]/.test(p.about)) no('told', `more than one sentence: ${p.about}`);
-  const r = await m.script(p.src), t0 = Date.now(); if (!r.ok) return { id: p.id, wrong: [...wrong, { rule: 'script', says: `line ${r.line}: ${r.error}` }] };
+  m.fresh();
+  const r = await m.did('room.use', { preset: p.id.split('/')[1] }), t0 = Date.now();
+  if (!r.ok || r.steps !== 1) return { id: p.id, wrong: [...wrong, { rule: 'script', says: r.threw || r.why || `opened in ${r.steps} steps` }] };
   wrong.push(...stands(m)); const s = m.table(); if (!s) return { id: p.id, wrong: [...wrong, { rule: 'one', says: 'there is no room in it' }] };
   const bar = 240 / m.M.song.bpm, e = await playing(m), L = [], R = [], each = []; let first = -1, peak = 0, ms = 0;
   for (let b = 0; b < bars; ++b) { const q = e.render(bar, true); if (first < 0 && q.first >= 0) first = b * bar + q.first; peak = Math.max(peak, q.peak); ms += q.ms; each.push(db(q.rms)); L.push(q.L); R.push(q.R); }

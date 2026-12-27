@@ -7,6 +7,19 @@ module.exports = (H, assert) => {
   /** nothing on it in anything else, its microphones and the song's tape among them */
   const apart = s => { const l = all(s); return l.every((a, i) => l.slice(i + 1).every(b => Solid.gap(a, b) > -0.05)); };
   return {
+    async 'room: a piece replaces even a furnished song, and one undo restores it'() {
+      run('use', { preset: 'first' });
+      const before = JSON.stringify(M.song), n = doc.history.length;
+      assert(window.S88L.songChanged());
+      assert(await run('use', { preset: 'duet-in-stone' }));
+      assert.equal(doc.history.length, n + 1);
+      assert.equal(M.song.bpm, 60);
+      assert(now().things.some(t => t.kind === 'cello'));
+      assert(M.song.tracks.some(t => t.patterns.some(p => p.notes.length)));
+      assert(!A.playing());
+      doc.undo();
+      assert.equal(JSON.stringify(M.song), before);
+    },
     async 'tabletop: things by name, a table with the first of them, and all in time at once'() {
       const go = (id, a) => C.run('room.' + id, a), led = () => now().strings.map(q => [q[0], q[2]].map(k => T.called(now(), T.at(now(), k))).join(q[5] ? '=' : '>'));
       assert.equal(now(), null); await go('bring', { preset: 'drums' }); assert(now().things.some(t => t.kind === 'mainspring')); assert(led().includes('Way in>Way out'));

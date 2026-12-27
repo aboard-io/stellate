@@ -5901,6 +5901,7 @@ tabletop-start-air = Across the room
 tabletop-from-track = This track’s sound
 tabletop-from-keys = Only the keys
 tabletop-use = Set out a room
+tabletop-replace = Replace “{ $song }” with “{ $piece }” and its Room? Undo brings your song back.
 tabletop-use-tip = Put the Room on this track. Its sound goes in at one end and out to the song at the other.
 tabletop-off-it = Take the Room off
 tabletop-off-it-tip = Take the Room off its track, with everything in it.

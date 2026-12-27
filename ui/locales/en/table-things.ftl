@@ -2183,7 +2183,7 @@ tablething-quills-dial-level-hint = How loud it is on the table.
 
 # Effects rack
 tablething-rack-title = Effects rack
-tablething-rack-about = Select this cabinet to patch the room or a player's mixer inserts. The lights follow bypass and the knobs follow the mix.
+tablething-rack-about = Patch the room or a player here.
 tablething-rack-when-knocked = Nothing.
 tablething-rack-when-blown = Nothing.
 tablething-rack-when-wet = Nothing.
