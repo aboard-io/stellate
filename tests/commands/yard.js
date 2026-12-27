@@ -77,6 +77,18 @@ module.exports = (H, assert) => {
         ac.state = 'running'; for (const f of [...heard]) f(); await live(500); assert(P.beat > at && P.beat < at + 3, 'on from where it was: ' + (P.beat - at)); assert.equal(heard.size, 0);
       } finally { P.stop(); window.S88Web = web; if (AC) window.AudioContext = AC; else delete window.AudioContext; await live(25000); }
     },
+    async 'yard: a near miss is soft, and no more notes are held than it is set to'() {
+      await fresh(); const s = { ...st(), near: 40, most: 2 }, go = (l, o = {}) => { const k = World.shaper(); return l.map(q => k({ ...s, ...o }, { len: 1, v: 100, ...q }, 500)?.v ?? 0); };
+      assert.deepEqual(go([{ at: 0 }, { at: 0.05 }]), [100, 40]); assert.deepEqual(go([{ at: 0 }, { at: 0 }]), [100, 100], 'together'); assert.deepEqual(go([{ at: 0 }, { at: 0.1 }]), [100, 100], 'apart'); assert.deepEqual(go([{ at: 0 }, { at: 0.05 }], { near: 0 }), [100, 100], 'off'); assert.deepEqual(go([{ at: 0, grid: true }, { at: 0.02, grid: true }]), [100, 100], 'two planets on one place');
+      assert.deepEqual(go([{ at: 0 }, { at: 0.5 }, { at: 0.75 }, { at: 1 }]), [100, 100, 0, 100]); assert.deepEqual(go([{ at: 0 }, { at: 0.2 }, { at: 0.25, hand: true }]), [100, 100, 100], 'a hand is always heard');
+      // (heard so, and written so)
+      C.exec('yard.use', { value: 'rings' }); const n = () => A.yard.plan(melodic(), { fresh: true }).notes.length, many = n(); C.exec('yard.set', { control: 'most', value: 1 }); assert(n() < many / 1.5, n() + ' of ' + many); const l = await heard(() => P.start(), 4000); P.stop(); l.forEach((q, i) => assert(!i || q[0] - l[i - 1][0] >= 0.39, 'one at a time'));
+    },
+    async 'yard: the best start is first; the harp and the dawn have no holes, a low part that comes back, and a change'() {
+      await fresh(); assert.equal(st().preset, 'rings');
+      for (const id of ['harp', 'dawn']) { const s = Store.change('yard', st(), 'use', { value: id }).state, l = World.tape(s, 64), at = [0, ...l.map(q => q.b), 64]; const gap = Math.max(...at.slice(1).map((b, i) => b - at[i])) * 60 / s.tempo; assert(gap <= 1.5, id + ' waits ' + gap.toFixed(2) + ' s');
+        const low = l.filter(q => q.d < 0), of = (a, b) => [...new Set(low.filter(q => q.b >= a && q.b < b).map(q => q.d))].join(); for (let b = 0; b < 64; b += 8) assert(of(b, b + 8), id + ': nothing low at ' + b); assert.notEqual(of(2, 15), of(18, 31), id + ' changes'); }
+    },
     async 'yard: a hand pulls and throws, and nothing is written by it'() {
       await fresh(); C.exec('yard.empty', {}); C.exec('yard.add', { kind: 'ball', x: 40, y: 50 }); C.exec('yard.add', { kind: 'string', x: 120, y: 30, long: 60 }); const [ball, line] = st().things, song = JSON.stringify(M.song); await P.start(); P.hold(String(ball.id), 12, 8); const l = await heard(async () => {}, 600), at = P.poses().find(q => q.id === ball.id); assert(Math.abs(at.x - 12) < 0.3 && Math.abs(at.y - 8) < 0.4); P.drop();
       const down = await heard(async () => {}, 1600); assert(down.length > l.length, 'it falls on the string'); assert.equal(JSON.stringify(M.song), song); const n = P.poses().length; C.exec('yard.take', { id: line.id }); await live(16); assert.equal(P.poses().length, n - 1); P.stop();

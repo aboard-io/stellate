@@ -8472,6 +8472,9 @@
       "pad",
       "g"
     ],
+    "stage.level": [
+      "value"
+    ],
     "stage.mix": [
       "value"
     ],
