@@ -23,6 +23,8 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     const pressed = await page.evaluate(`(() => { window.was = S88Doc.history.length; const e = [...document.querySelectorAll('.draw button')].find(e => ${nameOf}(e) === ${JSON.stringify(name)}); if (e && !e.disabled) e.click(); return !!e; })()`);
     if (!pressed) continue;
     await page.waitForTimeout(60);
+    // (what it opens is drawn when it can be: a slow machine takes longer over it)
+    await page.waitForFunction(() => { const f = [...document.querySelectorAll('#daw .za-f:not(.rest)')].filter(f => f.querySelector('.draw')).at(-1); return f?.querySelector('.draw').innerText.trim().length > 20; }, null, { timeout: 5000 }).catch(() => {});
     const now = await page.evaluate(() => {
       const front = [...document.querySelectorAll('#daw .za-f:not(.rest)')].filter(f => f.querySelector('.draw')), pane = front.at(-1)?.querySelector('.draw');
       const out = { hash: location.hash, open: S88Surface.app.state.open.map(o => o.id).filter(id => id !== 'library').at(-1), title: front.at(-1)?.getAttribute('aria-label') || front.at(-1)?.querySelector('h2')?.textContent || '', words: pane?.innerText.trim().length || 0 };

@@ -24,7 +24,7 @@ try {
     for (let i = 0; i < n; ++i) { const q = await find(what); await p.mouse.move(q.x, Math.min(q.y, 880)); await p.keyboard.down('Control'); await p.mouse.wheel(0, -30); await p.keyboard.up('Control'); await p.waitForTimeout(60); }
     await still();
   };
-  const all = async () => { await p.keyboard.press('0'); await still(); };
+  const all = async () => { await p.evaluate(() => document.activeElement?.blur()); /* (a control that has the hand takes a digit as its value) */ await p.keyboard.press('0'); await still(); };
   const shot = async name => { if (shots) await p.screenshot({ path: `${shots}/walk-${name}.png` }); };
   /** out of what is open, by its cross: the map is as it was */
   const out = async (was, name) => {
@@ -68,7 +68,7 @@ try {
   await press(`t${t}.sound`);
   assert.equal(await front(), `t${t}.sound`);
   const sound = () => p.evaluate(t => JSON.stringify(S88.song.tracks[t].patch), t), was = await sound();
-  await p.locator('[data-in] [role=slider]:visible, .za-place [role=slider]:visible').first().focus();
+  await p.locator(`[role=slider][data-k^="tracks.${t}.patch."]:visible`).first().focus(); // (the bar over the page has a slider too, the master's)
   await p.keyboard.press('ArrowUp');
   await p.waitForTimeout(200);
   assert.notEqual(await sound(), was, 'the sound is changed');

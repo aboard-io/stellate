@@ -1066,6 +1066,8 @@ document.addEventListener('keydown', e => {
   else if (act === 'transport.record') stop(() => g.record());
   else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
   else if (act === 'view.browser') stop(browser);
+  // (the map hears its own keys only while the keyboard is in it)
+  else if (act === 'view.fit' && mapped()) stop(() => A.nav.all());
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
   else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
   else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); }
