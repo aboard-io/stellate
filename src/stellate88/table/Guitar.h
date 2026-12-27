@@ -25,7 +25,7 @@ namespace tabletop {
 class Guitar : public Thing {
     using D = dials::guitar;
     enum Takes { SCREW, CLOTH, HOLE, BRICK };
-    static constexpr int STRINGS = 6, FRETS = 19, OPEN[STRINGS] = { 40, 45, 50, 55, 59, 64 }, GAPS[5] = { 2, 3, 1, 4, 0 }; // (which two strings a screw is between, the first, the second ...: look.js has it too)
+    static constexpr int STRINGS = 6, FRETS = 19, OPEN[STRINGS] = { 40, 45, 50, 55, 59, 64 }, GAPS[5] = { 2, 3, 1, 4, 0 }; // (which two strings a screw is between, by its place among them: look.js has it too)
     static constexpr float WEIGHS[STRINGS] = { 6.2f, 3.6f, 2.1f, 1.0f, 0.6f, 0.38f }, LONG = 0.65f; // grams to the metre, metres
     static constexpr Rung::Shape SHAPE[10] = { { 101, 0.14f, 1.2f, 0 }, { 192, 0.12f, 1, 1 }, { 236, 0.10f, 0.8f, 1 }, { 372, 0.08f, 0.8f, 2 }, { 415, 0.07f, 0.6f, 1 },
         { 560, 0.06f, 0.6f, 3 }, { 790, 0.05f, 0.5f, 2 }, { 1130, 0.04f, 0.4f, 4 }, { 1700, 0.03f, 0.3f, 5 }, { 2600, 0.02f, 0.2f, 6 } };
@@ -115,10 +115,9 @@ class Guitar : public Thing {
             Deeds& d = deeds[s];
             d.air = 1 - std::min(0.94f, bricks * 0.12f); d.weight = 700 * bricks; d.vent = std::sqrt(1 + hole / (85 * 85)); // (its own is 85 mm wide)
             d.spots = 0;
-            int screws = 0;
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
-                if (q.what == SCREW) { const int gap = GAPS[screws++ % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, 100, 0.6f); }
+                if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, 100, 0.6f); }
                 else if (q.what == CLOTH) d.spot[d.spots++] = { Deeds::Spot::MASS, 1 - q.at, 1e6f, 0.3f * q.key, 0 };
             }
         }
