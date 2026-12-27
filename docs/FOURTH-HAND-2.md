@@ -147,7 +147,7 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
 - **A turn given whole is what is there after**: Clear, Put back, another machine. An edit still keeps what had no room.
 - **Use on ... puts in the machine that is open**, as it is. An empty track gets its tune; a track with a tune keeps its own, and
   neither says Edited.
-- **The rod finds the effect it is on**, whatever places are empty before it. All of a track's effects are heard, not two.
+- **The rod finds the effect it is on**, whatever places are empty before it. The ninth as well as the first. All of a track's effects are heard, not two.
 - **The sound and the song hold the same** in whatever order things load while others are changed.
 - On a phone the steps come first on the card, all in view, and the card takes half the screen, not two thirds. A finger scrolls over
   them and writes nothing; held on a hit it sets how hard, and along the row it paints.
@@ -160,7 +160,6 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
   track's instrument. In a rack or in the lab it turns and moves nothing.
 - **Left of the second reader's:** a clutch takes hold at once, with no slip, and ways and adders rub nothing; no machine to start
   from has a step wheel; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
-- **A route reaches three places**, and the machine has the first: a rod or an LFO moves the track's first two effects.
 - **What is written is the round that goes on.** A step wheel that starts in the middle of its swing strikes a little less the first
   time; the notes strike as later, and what comes just before the first step is struck with it when the song starts.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
