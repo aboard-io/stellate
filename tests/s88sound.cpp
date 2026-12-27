@@ -5,6 +5,7 @@
 // With S88_WHISPER set to a command (e.g. "python transcribe.py"), the choir's renders are transcribed.
 #include "Formants.h"
 #include "../src/stellate88/Studio.h"
+#include <iterator>
 #include <chrono>
 #include <cmath>
 #include <complex>
@@ -303,7 +304,9 @@ int main(int argc, char** argv) {
 
     // ---------------------------------------------------------------- drums
     {
-        const char* names[] = { "boom_kick", "club_kick", "boom_snare", "club_snare", "tom", "conga", "rim", "clap", "closed_hat", "open_hat", "cymbal", "cowbell" };
+        const char* names[] = { "boom_kick", "club_kick", "boom_snare", "club_snare", "tom", "conga", "rim", "clap", "closed_hat", "open_hat", "cymbal", "cowbell",
+            "claves", "maracas", "club_tom", "club_rim", "club_clap", "club_hat", "club_open", "crash", "ride" };
+        static_assert(std::size(names) == DR_COUNT, "a drum with no name");
         std::vector<float> all;
         for (int m = 0; m < DR_COUNT; ++m) {
             rig.song(patch(op("\"type\":\"DRUM\",\"wave\":" + std::to_string(m) + ",\"keytrack\":1,\"env\":{\"a\":0,\"d\":400,\"s\":0,\"r\":100}")));
@@ -426,20 +429,21 @@ int main(int argc, char** argv) {
         check(z.loadLibrary(json, w.data(), w.size()) && std::fabs((*z.samples[1].data)[5] + 2000.f / 32768) < 1e-6f, "a 16-bit WAV library reads exactly");
         int rr = 0;
         check(z.pick(0, 40, 100, 1, rr, 0) == 0 && z.pick(0, 80, 100, 1, rr, 0) == 1 && z.pick(1, 59, 100, 1, rr, 0) == 0, "multi-zone: the key picks the zone");
-        // a sample at its own rate, pitched by key: the PIANO at its root and an octave up
-        rig.song(patch(op("\"type\":\"SAMPLE\",\"sample\":" + std::to_string(b.find("ORGAN")) + ",\"keytrack\":1,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":100}")));
-        const int root = b.samples[size_t(b.find("ORGAN"))].root;
+        // a sample at its own rate, pitched by key: at its root and an octave up
+        rig.song(patch(op("\"type\":\"SAMPLE\",\"sample\":" + std::to_string(b.find("GRAND PIANO")) + ",\"keytrack\":1,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":100}")));
+        const int root = b.samples[size_t(b.find("GRAND PIANO"))].root;
         const auto x0 = rig.render(1.0, { { 0.0, 1, root, 100, 0 } });
+        rig.song(patch(op("\"type\":\"SAMPLE\",\"sample\":" + std::to_string(b.find("GRAND PIANO")) + ",\"keytrack\":1,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":100}"))); // (again: no note before rings on)
         const auto x1 = rig.render(1.0, { { 0.0, 1, root + 12, 100, 0 } });
         const double p0 = pitchOf(x0, size_t(0.3 * SR), 8192, 40, 1000), p1 = pitchOf(x1, size_t(0.3 * SR), 8192, 40, 2000);
-        std::printf("     ORGAN at its root %.1f Hz, an octave up %.1f Hz (%+.1f cents)\n", p0, p1, cents(p1, p0 * 2));
+        std::printf("     GRAND PIANO at its root %.1f Hz, an octave up %.1f Hz (%+.1f cents)\n", p0, p1, cents(p1, p0 * 2));
         check(std::fabs(cents(p1, p0 * 2)) < 8, "a SAMPLE keytracks in tune");
         writeWav("s88_sample_organ.wav", x1);
     }
     // SAMPLE COARSE and ROOT (section 31): COARSE +12 an octave up; a ROOT an octave under the sample's own the same; both off: as before
     {
         const Bank& b = rig.studio.bank();
-        const int si = b.find("ORGAN"), root = b.samples[size_t(si)].root;
+        const int si = b.find("GRAND PIANO"), root = b.samples[size_t(si)].root;
         auto organ = [&](const std::string& extra) { return patch(op("\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"keytrack\":1" + extra + ",\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":100}")); };
         rig.song(organ(""));
         const auto x0 = rig.render(1.0, { { 0.0, 1, root, 100, 0 } });
@@ -448,7 +452,7 @@ int main(int argc, char** argv) {
         rig.song(organ(",\"root\":" + std::to_string(root - 12)));
         const auto xr = rig.render(1.0, { { 0.0, 1, root, 100, 0 } });
         const double p0 = pitchOf(x0, size_t(0.3 * SR), 8192, 40, 1000), pc = pitchOf(xc, size_t(0.3 * SR), 8192, 40, 2000), pr = pitchOf(xr, size_t(0.3 * SR), 8192, 40, 2000);
-        std::printf("     ORGAN at its root %.1f Hz, COARSE +12 %.1f Hz (%+.1f cents), ROOT an octave down %.1f Hz (%+.1f cents)\n", p0, pc, cents(pc, p0 * 2), pr, cents(pr, p0 * 2));
+        std::printf("     GRAND PIANO at its root %.1f Hz, COARSE +12 %.1f Hz (%+.1f cents), ROOT an octave down %.1f Hz (%+.1f cents)\n", p0, pc, cents(pc, p0 * 2), pr, cents(pr, p0 * 2));
         check(std::fabs(cents(pc, p0 * 2)) < 8, "SAMPLE COARSE +12 plays an octave up");
         check(std::fabs(cents(pr, p0 * 2)) < 8, "SAMPLE ROOT an octave under its own: the key plays an octave up");
         // a chop the operator carries, BY KEY from its ROOT: slice 1 on the root, slice 2 above; past the slices, nothing
@@ -488,7 +492,10 @@ int main(int argc, char** argv) {
         std::printf("     AH at A2: F0 %.2f Hz; formants:", f0);
         for (double f : fm) std::printf(" %.0f", f);
         std::printf("\n");
-        check(std::fabs(cents(f0, 110)) < 10, "choir: the fundamental is the note");
+        // (a singer is never quite still: the middle of most of a second, not one moment of it)
+        double held = 0;
+        for (int i = 0; i < 5; ++i) held += pitchOf(x, size_t((0.25 + 0.12 * i) * SR), 8192, 60, 300) / 5;
+        check(std::fabs(cents(held, 110)) < 10, "choir: the fundamental is the note");
         auto near = [&](double target, double tol) { for (double f : fm) if (std::fabs(f - target) < target * tol) return true; return false; };
         check(near(710, 0.15) && near(1100, 0.15) && near(2540, 0.1), "choir: AH's formants near 710, 1100 and 2540 Hz");
         // and IY

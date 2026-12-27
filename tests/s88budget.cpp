@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         for (const auto& x : rv["sections"].items()) pcs += x["pc"].isArray() ? 1 : 0;
         check(progs > 0 && pcs >= 2, "a track that rests where another plays folds onto it as a sound, with sound changes");
         // a song of 8 comes back as it is
-        const Json eight = parsed(readFile(ui + "/songs/river.json"));
+        const Json eight = parsed(readFile(ui + "/songs/new-river.json"));
         check(foldTracks(eight, 8).dump() == eight.dump(), "a song of eight tracks is not folded");
     }
 
