@@ -9,11 +9,10 @@ const msg = root.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 let page = null, drags = 0;
 function stop() { if (!page) return; const p = page; page = null; p.off(); }
 
-// Reserve the view buttons first. Keep each 44 px square as close as possible
+// Reserve what stands on the picture first: the view buttons, what is thrown (and a name's width beside it), the slider. Keep each 44 px square as close as possible
 // to its point on the picture, even when two sockets line up.
-function targets(width, height, views) {
-  const left = views.offsetLeft, top = views.offsetTop;
-  const used = [[left, top, left + views.offsetWidth, top + views.offsetHeight]];
+function targets(width, height, views, tray, pin) {
+  const used = [[views, 0], [tray, 90], [pin, 90]].filter(([e]) => e && e.offsetWidth).map(([e, more]) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth + more, e.offsetTop + e.offsetHeight]);
   return (x, y) => {
     const free = (a, b) => used.every(([l, t, r, d]) =>
       a + 22 <= l || b + 22 <= t || a - 22 >= r || b - 22 >= d);
@@ -246,7 +245,7 @@ function mount(el, host) {
       const t = chosen(), i = +sel.slice(1);
       panel.replaceChildren(...(plain ? [...tableSets(s), ...s.things.map(x => h('section', { class: 'tb-one', 'aria-label': name(x) }, thingSets(s, x))), ...s.strings.map((_, k) => stringSet(s, k)), micSet(s, 0), micSet(s, 1)] : t ? thingSets(s, t) : sel[0] === 's' ? [stringSet(s, i)] : sel[0] === 'm' ? [micSet(s, i)] : tableSets(s)));
     }
-    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 24 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
+    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 66 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
@@ -489,7 +488,7 @@ function mount(el, host) {
     shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s);
     if (!stirs(n, ms)) return; room.draw(secs);
     lightSteps(s); if (piano) piano.follow();
-    const place = targets(canvas.clientWidth, canvas.clientHeight, views);
+    const place = targets(canvas.clientWidth, canvas.clientHeight, views, tray?.box, pin);
     holdHandles(place);
     mark(s, place);
   };
