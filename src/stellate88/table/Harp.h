@@ -189,7 +189,7 @@ public:
         if (active) bridge(w, in, out, first, n, hears, wood);
 
         std::array<float, STEP> air {};
-        if (hears > 0) air = w.heard({ w.me().x, w.me().y, OVER });
+        if (hears > 0) air = w.heard({ w.me().x, w.me().y, OVER }, 0.75f);
         for (int k = 0; k < n; ++k) {
             double sum = 0;
             for (int i = 0; i < MOST; ++i)
