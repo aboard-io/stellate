@@ -97,6 +97,13 @@ sextant-set-smooth = Smooth converter
 
 ## What one asks of it
 
+sextant-keys = High keys
+sextant-keys-tip = How loud the high keys are against the low ones.
+sextant-keys-lows = Low keys
+sextant-keys-highs = High
+sextant-keys-high = High keys louder by { $n }
+sextant-keys-low = Low keys louder by { $n }
+sextant-keys-even = All keys as loud
 sextant-move-dark = Darker
 sextant-move-bright = Brighter
 sextant-move-bright-tip = Turns the modulators up or down.

@@ -36,15 +36,16 @@ function draw(g, s) {
 }
 const grips = s => {
   const v = s.v, c = corners(s), m = middle(s), list = [];
-  for (let i = 0; i < 3; ++i) list.push({ id: 'voice' + i, x: c[i][0], y: c[i][1], keys: ['step' + (i + 1), 'level' + (i + 1)], glyph: 'M0,-6V6M-3,-3L0,-6L3,-3M-3,3L0,6L3,3', drag: (p, from, was) => { const up = from.y - p.y, by = p.x - from.x; return { ['step' + (i + 1)]: Math.round(was['step' + (i + 1)] + (Math.abs(up) > 6 ? up / 7 : 0)), ['level' + (i + 1)]: was['level' + (i + 1)] + (Math.abs(by) > 10 ? (by - 10 * Math.sign(by)) / 130 : 0) }; } });
-  for (let e = 0; e < 3; ++e) for (let k = 0; k < 4; ++k) { const q = string(s, e, k), key = HOW[k] + JOIN[e]; list.push({ id: key, x: q.p[0], y: q.p[1], keys: [key], glyph: GLYPH[k], drag: (p, from, was) => ({ [key]: was[key] + ((p.x - from.x) * q.out[0] + (p.y - from.y) * q.out[1]) / (s.small ? 74 : 96) }) }); }
-  list.push({ id: 'hub', x: m[0] + (v.spin - .5) * 30, y: m[1] - (v.round - .5) * 30, keys: ['round', 'spin'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => ({ round: was.round + (from.y - p.y) / 110, spin: was.spin + (p.x - from.x) / 110 }) });
+  const thick = Math.round(v.play) === 0, step = i => (thick ? [] : ['step' + (i + 1)]); // (as one thick voice they have no steps)
+  for (let i = 0; i < 3; ++i) list.push({ id: 'voice' + i, loose: true, x: c[i][0], y: c[i][1], keys: [...step(i), 'level' + (i + 1)], glyph: thick ? 'M-7,0H7M-4,-3L-7,0L-4,3M4,-3L7,0L4,3' : 'M-7,0H7M0,-7V7M-5,-2L-7,0L-5,2M5,-2L7,0L5,2M-2,-5L0,-7L2,-5M-2,5L0,7L2,5', drag: (p, from, was) => { const up = from.y - p.y, by = p.x - from.x; return { ...(thick ? {} : { ['step' + (i + 1)]: Math.round(was['step' + (i + 1)] + (Math.abs(up) > 6 ? up / 7 : 0)) }), ['level' + (i + 1)]: was['level' + (i + 1)] + (Math.abs(by) > 10 ? (by - 10 * Math.sign(by)) / 130 : 0) }; } });
+  for (let e = 0; e < 3; ++e) for (let k = 0; k < 4; ++k) { const q = string(s, e, k), key = HOW[k] + JOIN[e]; list.push({ id: key, x: q.p[0], y: q.p[1], keys: [key], glyph: GLYPH[k], drag: (p, from, was) => ({ [key]: was[key] + ((p.x - from.x) * q.out[0] + (p.y - from.y) * q.out[1]) / (s.small ? 40 : 66) }) }); }
+  list.push({ id: 'hub', loose: true, x: m[0] + (v.spin - .5) * 30, y: m[1] - (v.round - .5) * 30, keys: ['round', 'spin'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => ({ round: was.round + (from.y - p.y) / 110, spin: was.spin + (p.x - from.x) / 110 }) });
   return list;
 };
 const [A, B, C] = HUE.map(cap => ({ cap, point: '#2a1a2c' }));
 define('roundelay', { back: '#33203a', plate: '#cdbcc9', ink: PALE, word: '#2a1a2c', cap: '#5b3355', point: PALE, tall: 500,
   eyes: ['gate1', 'gate2', 'gate3', 'around'], live: s => s.seen.gate1 != null, draw, grips, picks: { k: 'play', name: 'play', words: ['Thick', 'Chord', 'Canon'] },
-  groups: { pitch: ['PITCH', [['step1', 'STEP 1', A], ['step2', 'STEP 2', B], ['step3', 'STEP 3', C], ['tune', 'TUNE'], ['spread', 'SPREAD'], ['just', 'JUST']]], fold: ['WAVE', [['fold1', 'FOLD 1', A], ['fold2', 'FOLD 2', B], ['fold3', 'FOLD 3', C], ['symmetry', 'SYMMETRY']]],
+  groups: { pitch: ['PITCH', [['step1', 'STEP 1', A], ['step2', 'STEP 2', B], ['step3', 'STEP 3', C], ['tune', 'TUNE'], ['spread', 'SPREAD'], ['just', 'JUST', { as: 'key' }]]], fold: ['WAVE', [['fold1', 'FOLD 1', A], ['fold2', 'FOLD 2', B], ['fold3', 'FOLD 3', C], ['symmetry', 'SYMMETRY']]],
     loud: ['LOUDNESS', [['level1', 'LEVEL 1', A], ['level2', 'LEVEL 2', B], ['level3', 'LEVEL 3', C], ['wide', 'WIDE'], ['volume', 'VOLUME']]], round: ['ROUND', [['round', 'ROUND'], ['spin', 'SPIN'], ['beats', 'BEATS'], ['after', 'WAIT']]],
     gates: ['GATES', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE'], ['touch', 'TOUCH']]] },
   desk: ['pitch', 'fold', 'loud', 'round', 'gates'], order: ['pitch fold loud round gates'] });

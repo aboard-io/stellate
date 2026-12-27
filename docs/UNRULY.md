@@ -17,7 +17,7 @@ All four:
 
 - **Another** is another seed. The same seed and settings give the same notes, bar 1 or bar 900.
 - Notes are in the song's scale, or the track's own. On a kit they are pads. On a mono track, one at a time.
-- **Goes on** plays the next bars after these. Off, these bars repeat. Play in the room loops the open scene, because a song starts every pattern again at each section.
+- **Goes on** plays the next bars after these. Off, these bars repeat. Loop in the room loops the open scene, because a song starts every pattern again at each section.
 - **Keep** writes a pattern of what is heard now: one step of Undo. **Also moves** draws a lane with it: the noise of the pond, the height of the water, the rows of the cloth, how far a line is from its axiom.
 - Every act is a command (`frogs.heron`, `tide.surge`, `purl.stitch`, `proof.strike`, and `use next roll keep set` for each), so a script plays them too.
 
