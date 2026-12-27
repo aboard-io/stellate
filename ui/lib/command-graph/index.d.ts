@@ -392,6 +392,8 @@ export interface Hand {
   reach(on: string, place: any, edge?: number): HandLine | null;
   /** what a real pointer did, in the same words. f is what the page does of it */
   saw<T>(m: Motion & { travel?: number }, f: () => T): T;
+  /** the same for a motion that lasts, as a drag does: what is asked for until it ends came of it. Null: the hand is busy */
+  begin(m: Motion): { end(more?: Partial<Motion> & { travel?: number }): HandLine | null; drop(): void } | null;
   readonly log: HandLine[];
   clear(): void;
   play(log: readonly Motion[]): HandLine[];

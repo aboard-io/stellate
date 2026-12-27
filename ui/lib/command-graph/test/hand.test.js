@@ -80,3 +80,15 @@ test('a stroke that is not straight goes by the places that it is given, and pla
   b.hand.play(JSON.parse(JSON.stringify(a.hand.log)));
   assert.deepEqual(b.at, a.at);
 });
+test('a real drag is written as one motion, with all that came of it from its press on', () => {
+  let tell; const hand = createHand({ heard: f => { tell = f; } });
+  const m = hand.begin({ hand: 'press', on: 'notes', at: { s: 0 } });
+  tell({ command: 'sel:set', ok: true });
+  assert.equal(hand.begin({ hand: 'press', on: 'other' }), null);
+  tell({ command: 'notes:set', ok: true });
+  const l = m.end({ hand: 'drag', to: { s: 4 }, travel: 56.4 });
+  assert.deepEqual(l, { hand: 'drag', on: 'notes', at: { s: 0 }, to: { s: 4 }, ok: true, travel: 56, did: ['sel:set', 'notes:set'] });
+  assert.equal(m.end(), null);
+  hand.begin({ hand: 'press', on: 'notes' }).drop();
+  assert.equal(hand.log.length, 1);
+});

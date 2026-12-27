@@ -352,6 +352,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     front();
     if (sung) sung.down(view, ev, w, i, 'ne' + (++count) + performance.now(), { drag, lasso, where, tool, snap }); else hands.down(ev, w, i, !!ev.touch);
   };
+  window.S88Seen?.on(cv, 'notes', e => { const w = where(e); return { s: Math.round(w.s * 100) / 100, n: w.n }; });
   cv.addEventListener('pointerdown', onNotes);
   if (sung) cv.addEventListener('dblclick', ev => { const i = hit(where(ev)); if (i >= 0 && tool() === 1) { sung.nearest(i); paint(); } });
   else {

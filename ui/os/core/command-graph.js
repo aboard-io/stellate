@@ -1794,6 +1794,34 @@ window.S88CommandGraph = (function(exports) {
 					did = null;
 				}
 			},
+			/** The same for a motion that lasts, as a drag does: it has begun, and what is asked for until it ends came of it. Null: the hand
+			* is busy. end: with what is known by then, such as { to }. drop: it was nothing after all
+			* @param {Motion} m @returns {{ end: (more?: Partial<Motion> & { travel?: number }) => Line | null, drop: () => void } | null} */
+			begin(m) {
+				if (did) return null;
+				/** @type {string[]} */ const mine = did = [];
+				let open = true;
+				const shut = () => {
+					const was = open;
+					open = false;
+					if (was && did === mine) did = null;
+					return was;
+				};
+				return {
+					end({ travel = 0, ...more } = {}) {
+						return shut() ? keep({
+							...m,
+							...more,
+							ok: true,
+							travel: Math.round(travel),
+							did: mine
+						}) : null;
+					},
+					drop() {
+						shut();
+					}
+				};
+			},
 			get log() {
 				return log.slice();
 			},

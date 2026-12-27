@@ -4,6 +4,8 @@
 //   C.heard(f)        all that is asked for from outside, refused or done, from a button, a key, a script or the console
 //   C.help            find a command by any words, about one, the way to one that cannot be done yet, what to do next, and
 //                     where the work went (ui/lib/command-graph/help.js)
+//   C.hand            what a pointer does, as commands: press, drag, scroll, pinch, on a named thing at a place in its own terms
+//                     (hand.js; as commands of the graph they are pointer.*, ui/os/app/pointer.js; a page writes them by ui/kit/seen.js)
 // A command says more of itself with: words (what else people call it), examples [{ say, args }], next(ctx, args) (what goes
 // well after it: [{ command, args?, ask?, why }]), spares [ids] (it does a row of these at once) and goes (it only goes about).
 // C.hints(family, ctx => [...]) is what a family would do as things stand.
@@ -76,7 +78,8 @@ function tell(id, args, r, changed, said) {
 }
 /** @type {any} */ let last = null;
 C.exec = (id, args = {}, o = {}) => {
-  if (deep || o.played || o.trial || !ears.size && !o.answer) return exec(id, args, o);
+  // (a motion is not what is asked for: what comes of it is, and that is heard)
+  if (/^pointer\./.test(id) || deep || o.played || o.trial || !ears.size && !o.answer) return exec(id, args, o);
   const was = M.song;
   /** @type {string[]} */ const said = [];
   let r;
@@ -87,6 +90,7 @@ C.exec = (id, args = {}, o = {}) => {
   return r && typeof r.then === 'function' ? r.then(end, (/** @type {any} */ e) => { hearing.delete(said); throw e; }) : end(r);
 };
 C.heard = f => { ears.add(f); return () => { ears.delete(f); }; };
+C.hand = G.createHand({ heard: /** @type {any} */ (C.heard), goes: id => !!commands.get(id)?.command.goes });
 C.hints = (family, f) => { hints.set(family, f); };
 C.help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: 'An empty piece for two hands, in the metre and key you say' }] });
 
@@ -103,7 +107,9 @@ C.run = async (id, args = {}, o = {}) => {
   let r;
   last = null;
   try { r = await C.exec(id, args, { ...how, confirmed: true, answer: true, ...group ? { merge: group } : {} }); } catch (e) { return no(id, args, String(/** @type {any} */ (e)?.message || e)); }
-  const q = last || { ok: r !== false, changed: false };
+  // (a motion is not heard as something asked for: the hand has written why it could not be done)
+  const q = last || { ok: r !== false, changed: false, why: C.hand.log.at(-1)?.why };
+  if (last && r === false && /^pointer\./.test(id)) q.ok = false, q.why = C.hand.log.at(-1)?.why;
   if (!q.ok) return no(id, args, q.why);
   return { ok: true, changed: q.changed, ...q.said ? { said: q.said } : !q.changed && !commands.get(id).command.goes ? { said: 'Nothing changed: it is so already' } : {}, ...r !== true && r != null && !(Array.isArray(r) && r[0]?.path) ? { gave: r } : {} };
 };

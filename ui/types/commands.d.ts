@@ -91,6 +91,17 @@ interface CommandHelp {
   friction(asked?: CommandAsked[]): any;
   asked: CommandAsked[]; hush(hint: CommandHint): void; clear(): void; close(): void;
 }
+/** what a hand did, once: on what, at which place of it, and the commands that came of it */
+interface HandMotion { hand: string; on: string; at?: any; to?: any; via?: readonly any[]; by?: any; keys?: { shift?: boolean; alt?: boolean; own?: boolean; touch?: boolean } }
+interface HandDone extends HandMotion { ok: boolean; travel: number; did: string[]; why?: string }
+interface CommandHand {
+  put(name: string, surface: any): () => void; readonly things: string[]; readonly log: HandDone[]; clear(): void; close(): void;
+  over(on: string, at?: any, keys?: any): HandDone; press(on: string, at?: any, keys?: any): HandDone; twice(on: string, at?: any, keys?: any): HandDone; rest(on: string, at?: any, keys?: any): HandDone;
+  drag(on: string, from: any, to: any, keys?: any, via?: readonly any[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: any): HandDone;
+  reach(on: string, at: any, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
+  begin(m: HandMotion): { end(more?: Partial<HandMotion> & { travel?: number }): HandDone | null; drop(): void } | null;
+  play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): any;
+}
 /** how a command is run (C.exec) */
 interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
   /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
@@ -135,6 +146,8 @@ interface S88CApi {
   /** what a family would do as things stand, best first */
   hints(family: string, f: (ctx: CommandCtx) => CommandHint[]): void;
   help: CommandHelp;
+  /** what a pointer does, as commands (ui/lib/command-graph/hand.js) */
+  hand: CommandHand;
   /** what is in front; with a place, that put in front first */
   front(to?: FrontPlace): Required<FrontPlace>;
   /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */

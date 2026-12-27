@@ -12,7 +12,7 @@ async function desk() {
   const b = await begin(), { C, M } = b, A = window.S88App, E = window.S88Edits, S = () => M.song, R = () => A.U.roll;
   window.S88Plain ||= {};
   require('../../ui/daw-note-space.js'); require('../../ui/daw-note-hands.js'); require('../../ui/kit/hold.js');
-  const hand = window.S88CommandGraph.createHand({ heard: C.heard, goes: id => !!C.goes?.(id) || /^(go|sel\.(set|none|all|toggle|copy$)|view|roll|track\.select|section\.select|pattern\.launch|transport)/.test(id) });
+  const hand = C.hand; hand.clear(); // (the app's own, so what is pressed here is in the graph as pointer.*)
   const U = { k: 0, t: 0, len: 0, pad: 0 }, handsOf = window.S88DawNoteHands({ U });
   const tr = () => S().tracks[U.t], pi = () => E.sceneOf(S(), U.k)?.pats[U.t] ?? -1, pat = () => tr().patterns[pi()];
   const aim = () => { A.U.track = U.t; A.U.page = 'notes'; if (pi() >= 0) R().editCell = { k: U.k, t: U.t, p: pi(), existing: true }; };
