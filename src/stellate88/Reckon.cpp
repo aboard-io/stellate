@@ -13,6 +13,8 @@
 #include "Micro.h"
 #include "Net.h"
 #include "Pdc.h"
+#include "Tabletop.h"
+#include "table/Bodies.h"
 #include <cmath>
 #include <cstring>
 
@@ -120,7 +122,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     case INS_CONVOLVER: n += convolverNeed(s, sr); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
-        else if (s.tabletop) n += kb(4096, 720, sr); // (its things, each made once)
+        else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += Need(tabletop::Bodies::needs(false), tabletop::Bodies::needs(true)); } // (its things, each made once, and what goes about among them)
         else if (s.fourth) n += kb(80, 64, sr);
         else if (s.net) {
             if (const graph::Checked c = graph::check(*s.net); c.ok) {

@@ -315,8 +315,7 @@ static inline b3Manifold* b3AllocateManifolds( b3World* world, int count )
 
 	int index = count - 1;
 
-	// Need lock because this is called from the parallel narrow phase
-	b3LockMutex( world->manifoldAllocatorMutex );
+	// S88: no lock. A world of ours has one worker, and is stepped on the audio thread
 	int currentCount = world->manifoldAllocators.count;
 	for ( int i = currentCount; i < count; ++i )
 	{
@@ -326,7 +325,6 @@ static inline b3Manifold* b3AllocateManifolds( b3World* world, int count )
 
 	b3BlockAllocator* allocator = b3Array_Get( world->manifoldAllocators, index );
 	b3Manifold* manifolds = (b3Manifold*)b3AllocateElement( allocator );
-	b3UnlockMutex( world->manifoldAllocatorMutex );
 	memset( manifolds, 0, count * sizeof( b3Manifold ) );
 	return manifolds;
 }
@@ -339,9 +337,7 @@ static inline void b3FreeManifolds( b3World* world, b3Manifold* manifolds, int c
 	}
 
 	int index = count - 1;
-	b3LockMutex( world->manifoldAllocatorMutex );
-	b3BlockAllocator* allocator = b3Array_Get( world->manifoldAllocators, index );
+	b3BlockAllocator* allocator = b3Array_Get( world->manifoldAllocators, index ); // S88: (nor here)
 	b3FreeElement( allocator, manifolds );
-	b3UnlockMutex( world->manifoldAllocatorMutex );
 }
 

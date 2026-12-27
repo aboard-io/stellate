@@ -56,6 +56,7 @@ struct Spec {
     uint32_t serial = 0;             // (each one read is another)
 };
 std::shared_ptr<const Spec> read(const std::string& text); // (never null)
+bool goes(const Spec& s);                                  // does anything go about on it: then it has bodies, and their memory (Bodies::make)
 
 struct Report {
     bool on = false;

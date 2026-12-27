@@ -24,7 +24,7 @@ struct Notes : Thing { // it writes down all that its bodies meet
 struct Table {
     World w; Bodies b; Rings r; Notes ear; Kind kind {};
     explicit Table(double sr = 48000) {
-        w.sr = sr; w.dt = float(STEP / sr); w.bodies = &b; w.rings = &r; b.rate(sr); r.provision(sr);
+        w.sr = sr; w.dt = float(STEP / sr); w.bodies = &b; w.rings = &r; b.make(); b.adopt(); b.rate(sr); r.provision(sr);
         w.things = 1; w.put[0].kind = &kind; w.thing[0] = &ear; w.self = 0; b.bare(w);
     }
     void run(double secs) { playing = true; for (const long to = w.now + long(secs * w.sr / STEP); w.now < to; ++w.now) { w.self = 0; r.step(STEP); b.step(w); w.nKnocks = 0; } playing = false; }
@@ -110,9 +110,24 @@ int main() {
         CHECK(t.hash() == end, "put back, it goes another way");
         t.run(14);
         std::printf("a heap of 60: a picture of it is %zu kB, the most memory %zu kB, a step %.0f us (%.1f %% of a core)\n", was.size() >> 10, t.b.room() >> 10, us, us / 20);
-        CHECK(t.b.room() < (3u << 20), "it ran out of memory"); CHECK(t.b.still(), "it does not come to rest");
+        CHECK(t.b.room() < (4u << 20), "it ran out of memory"); CHECK(t.b.still(), "it does not come to rest");
         const int then = t.b.ticks; t.run(1); CHECK(t.b.ticks == then, "asleep it takes %d steps a second", t.b.ticks - then);
         for (int i = 0; i < MOST_BODIES; ++i) if (t.b.there(i)) CHECK(t.b.of(i).is.at.z > 0.5f, "one has gone through the table: %.2f", double(t.b.of(i).is.at.z));
+    }
+    // ---- the worst there can be: as much as fits, all in one heap, all touching. It never asks for more memory than there is, and what does not fit is not put there
+    {
+        static std::vector<Part> many; for (int i = 0; i < 32; ++i) many.push_back({ { Solid::BOX, float(i % 4) * 3 - 4, float(i / 4 % 4) * 3 - 4, float(i / 16) * 3, 3, 3, 3 }, Of::OAK });
+        static const Form CRATE { "crate", many.data(), 32 };
+        Table t; int in = 0, no = 0;
+        for (int round = 0; round < 6; ++round) {
+            for (int i = 0; i < 100; ++i) (t.b.put(t.w, CRATE, { { float(i % 3) * 2, float(i % 5) * 2, 8 + float(i % 7) }, about({ 0, 0, 1 }, float(i)) }) >= 0 ? in : no)++;
+            t.run(0.15);
+            for (int i = round; i < MOST_BODIES; i += 3) t.b.take(i);
+        }
+        std::printf("crates in one heap: %d went in, %d did not fit, the most memory %zu kB\n", in, no, t.b.room() >> 10);
+        CHECK(t.b.room() < (4u << 20), "it ran out of memory"); CHECK(in > 60 && no > 0, "%d in, %d not", in, no);
+        const float none = std::nanf("");
+        CHECK(t.b.put(t.w, BRICK, { { none, 0, 9 }, {} }) == -1 && t.b.ball(t.w, none, 5, Of::GLASS, { 0, 0, 9 }) == -1 && !t.b.of(-1).on && !t.b.of(4000).on, "a number that is none, or a body that is none, is taken");
     }
     if (wrong) return 1;
     std::printf("%08x\n", end);

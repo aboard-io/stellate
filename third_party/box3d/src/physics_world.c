@@ -121,6 +121,20 @@ void* s88_b3World( b3WorldId id, size_t* bytes )
 	return b3GetWorldFromId( id );
 }
 
+// S88: and its scratch, which is only for the length of a step
+void* s88_b3Scratch( const void* world );
+void* s88_b3Scratch( const void* world )
+{
+	return ( (const b3World*)world )->stack.memory;
+}
+
+// S88: and how many shapes are in it
+int s88_b3Shapes( const void* world );
+int s88_b3Shapes( const void* world )
+{
+	return b3GetIdCount( &( (const b3World*)world )->shapeIdPool );
+}
+
 b3World* b3GetWorld( int index )
 {
 	B3_ASSERT( 0 <= index && index < B3_MAX_WORLDS );
@@ -253,7 +267,7 @@ b3WorldId b3CreateWorld( const b3WorldDef* def )
 	world->generation = revision;
 	world->inUse = true;
 
-	world->stack = b3CreateStack( 2048 );
+	world->stack = b3CreateStack( S88_SCRATCH ); // S88: all it can need, at once: grown bit by bit, what it outgrows is left lying
 
 	b3Array_Reserve( world->manifoldAllocators, 16 );
 	world->manifoldAllocatorMutex = b3CreateMutex();

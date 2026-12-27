@@ -1283,6 +1283,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const StruckNotes* strikes[numTracks];
     for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
     FxCtx songCtx;
+    songCtx.live = listened;
     playTable(n);
     if (tableOn) {
         std::fill(reelIn.begin(), reelIn.end(), 0.f);

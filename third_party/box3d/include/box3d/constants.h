@@ -59,6 +59,16 @@ B3_API float b3GetStallThreshold( void );
 /// configurations.
 #define B3_OVERLAP_SLOP ( 0.1f * B3_LINEAR_SLOP )
 
+/// S88: the most contacts in one world (contact.c)
+#ifndef S88_MOST_CONTACTS
+#define S88_MOST_CONTACTS 1024
+#endif
+
+/// S88: and the memory a step with as many needs for its own length (physics_world.c)
+#ifndef S88_SCRATCH
+#define S88_SCRATCH ( 5 << 18 )
+#endif
+
 /// Maximum number of simultaneous worlds that can be allocated
 #ifndef B3_MAX_WORLDS
 #define B3_MAX_WORLDS 128

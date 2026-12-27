@@ -336,6 +336,7 @@ class S88Processor extends AudioWorkletProcessor {
       this.m = m;
       if (said.memory) m._s88_heap_top?.(said.memory * 1048576);
       m._s88_init(sampleRate, 128);
+      m._s88_live?.(1);
       if (globalThis.S88Engine.pieces) this.pieces = globalThis.S88Engine.pieces(m);
       this.port.postMessage({ type: 'ready', sampleRate });
       for (const d of this.waiting) this.take(d);

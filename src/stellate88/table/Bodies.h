@@ -11,6 +11,7 @@
 #pragma once
 #include "Matter.h"
 #include "Solid.h"
+#include <atomic>
 #include <memory>
 #include <vector>
 
@@ -36,6 +37,9 @@ enum class Held : uint8_t { STILL, LED, FREE };                // it stays where
 
 constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there
 constexpr int MOST_JOINTS = 96;
+constexpr int MOST_SHAPES = 2048;  // that all of it is made of, and what stands there: what does not fit is not put there (docs/PHYSICS.md, "What it may use")
+inline bool fine(Vec v) { return std::isfinite(v.x + v.y + v.z); }
+inline bool fine(Turn q) { return std::isfinite(q.x + q.y + q.z + q.w); }
 
 // what a machine hits with: the instrument is told of the blow in these words (Thing::struck), and the engine says how hard, how fast, where and when
 struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last = -1; int on_ = -1; }; // (Blow has what each of them means)
@@ -86,6 +90,12 @@ public:
 
     Bodies(); ~Bodies();
     Bodies(const Bodies&) = delete;
+    // Its memory, some megabytes, is taken where something on the table goes about, and not before. Off the audio thread; adopt() on it, at the start of a block:
+    // true once, when there is something to go about in from now on. Until then nothing can be put there, and put() says -1
+    void make();
+    static size_t needs(bool block);                          // how much that is, or the largest block of it (Reckon.cpp)
+    bool adopt();
+    bool ready() const { return engine != nullptr; }
 
     // ---- a thing's own bodies. All of it for whoever's turn it is (World::self); places are on the table
     // its number, or -1 where there is no room. late: so many samples into this step
@@ -93,9 +103,9 @@ public:
     int ball(const World& w, float r, float grams, Of of, Vec at, Vec v = {}, Vec spin = {}, float late = 0);
     void take(int body);
     void gather(int slot);                                    // all that are its own
-    const Moving& of(int body) const { return now->body[body]; }
+    const Moving& of(int body) const { static const Moving nobody; return body >= 0 && body < MOST_BODIES ? now->body[body] : nobody; }
     bool there(int body) const { return body >= 0 && body < MOST_BODIES && now->body[body].on; }
-    void lead(int body, Pose to) { Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
+    void lead(int body, Pose to) { if (!there(body) || !fine(to.at) || !fine(to.turn)) return; Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
     void sends(int body, Vec v, Vec spin);                    // from now on
     void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
     void push(int body, Vec impulse, Vec at);
@@ -154,6 +164,8 @@ public:
     size_t size() const;                                      // of a picture of it, now
     void keep(unsigned char* to) const;
     void back(const unsigned char* from);
+    unsigned char* album() const;                             // room for some of those, `pages` bytes
+    size_t pages() const;
     size_t room() const;                                      // how much of its memory was ever used, for the tests
     int ticks = 0;                                            // steps taken since it was made, for the tests
 
@@ -176,14 +188,15 @@ private:
         bool moving = false, fresh = true;
         uint32_t bumps = 0;
         uint64_t off[24] = {};                                // the solids that each thing has lost
-        int hung[24];                                         // the body that is the thing itself, -1 while it stands
+        int hung[24]; Now() { std::fill_n(hung, 24, -1); }                                         // the body that is the thing itself, -1 while it stands
         struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[24]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
-    std::unique_ptr<Engine> engine;
-    std::vector<unsigned char> none, plain;                   // pictures: with nothing in it, and with what stands on the table
+    Engine* engine = nullptr;                                 // the audio thread's, once it has adopted it
+    std::atomic<Engine*> owned { nullptr };                    // whoever made it owns it
+    bool fits(int shapes) const;                              // is there room for one more body of so many, whatever the engine then asks for on its way
     double sr = 48000;
-    Stands plainly[24]; bool has = false;
+    Stands plainly[24];
 
     bool stands(const World& w, int slot, bool always);
     int add(const World& w, Moving m, uint64_t id, float late);

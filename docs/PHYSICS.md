@@ -66,6 +66,18 @@ the engine's touches drive our own models.
 - **A hand** that throws gives the engine a body and how fast it goes (`table/Thrown.h`). A hand that pushes what stands there has to answer within a picture, and before anything sounds: for that the
   page has the same engine in a module of its own (`wasm/hand.cpp`, 0.18 MB gzipped, built by `sh wasm/hand.sh`). Rapier, which did both, is gone, and 1.65 MB with it.
 
+## What it may use
+
+- **On the audio thread** no lock and no memory asked for, whatever happens there. `MAIN=tests/table/safe.cpp sh tests/table/native.sh` plays a room of eight things, with
+  a piano that is broken and things thrown, and counts both. With `SAN=thread` in front and `threads` behind, the page looks on while it plays.
+- **8.6 MB, and only where something goes about.** `Bodies::make()` takes it off the audio thread, for a thing whose `Kind::goes` says so (`tools/table-things.mjs` finds that out),
+  for something thrown, or for something broken. Where nothing goes about, `put()` says -1 and a Table takes some 2 MB. The song's allowance counts it.
+- **So much and no more.** 96 bodies, 2048 shapes, 1024 contacts. What does not fit is not put there: `put()`, `ball()` and `drops()` say -1, and every call takes a -1 and does
+  nothing. The worst heap that fits uses 3.6 of the 4 MB. A number that is none is turned away, and a body that got one all the same is taken off the table.
+- **A jump** in a song that is being listened to does 12 times as much as the song in each block, and the Table is silent until it is there: a sixth of a second for a jump of two seconds
+  that has not been played yet. An export does all of it at once. Both come to the same place, to the bit (`Engine::live`).
+- **What the page reads** of breaking and wear is a page the audio thread has written whole (`Page` in `Tabletop.cpp`), and not the living bodies.
+
 ## The ground: what to build against
 
 [`table/Bodies.h`](../src/stellate88/table/Bodies.h) is the whole of it; nothing else includes Box3D. [`Marbles.h`](../src/stellate88/table/Marbles.h) is the example: read it beside this.

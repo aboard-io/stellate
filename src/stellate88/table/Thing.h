@@ -198,6 +198,7 @@ struct Kind {
     const Of* of = nullptr;                          // what each of its solids is made of, and one more for its wheel
     const Form* form = nullptr;                      // the bodies it is made of, as many as `forms` (thing.spl's `body`)
     int forms = 0;
+    bool goes = false, wears = false;                // it puts bodies there (Bodies::make); it can be ruined (Thing::worn)
     uint64_t moves = 0;                              // which of its solids are not fixed: the thing leads bodies there itself (Bodies::faces)
     Of madeOf(int part) const { return of ? of[part < parts ? part : parts] : Of::BEECH; }
 };

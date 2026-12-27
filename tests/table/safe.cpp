@@ -1,0 +1,122 @@
+// The whole Table on the audio thread (docs/PHYSICS.md, "What it may use"): it takes no lock and asks for no memory, however full it is; a number that is
+// none stays nowhere; a jump does not do minutes of work in one block; and what the page reads while it plays is whole.
+//   MAIN=tests/table/safe.cpp sh tests/table/native.sh            SAN=thread MAIN=... : under that
+#include "../../src/stellate88/Tabletop.h"
+#include "../../src/stellate88/FxPack.h"
+#include "../../src/stellate88/Kinds.h"
+#include "../../src/stellate88/Model.h"
+#include "../../src/stellate88/Insert.h"
+#include "../../src/stellate88/table/Bodies.h"
+#include "../../src/stellate88/table/Kinds.h"
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <dlfcn.h>
+#include <new>
+#include <pthread.h>
+#include <string>
+#include <thread>
+
+namespace s88::unit {
+#include "build-native/tan.inc"
+}
+namespace s88::kind {
+#include "build-native/breath.inc"
+}
+
+static thread_local bool playing = false;
+static std::atomic<int> locks { 0 }, asks { 0 };
+static std::atomic<size_t> has { 0 };
+#if !defined(__SANITIZE_THREAD__) && !defined(__SANITIZE_ADDRESS__)
+extern "C" {
+void* __libc_malloc(size_t); void __libc_free(void*); void* __libc_memalign(size_t, size_t);
+void* malloc(size_t n) { if (playing) ++asks; has += n; return __libc_malloc(n); }
+void* aligned_alloc(size_t a, size_t n) { if (playing) ++asks; has += n; return __libc_memalign(a, n); }
+int pthread_mutex_lock(pthread_mutex_t* m) noexcept {
+    static int (*real)(pthread_mutex_t*) = reinterpret_cast<int (*)(pthread_mutex_t*)>(dlsym(RTLD_NEXT, "pthread_mutex_lock"));
+    if (playing) ++locks;
+    return real(m);
+}
+}
+#endif
+
+using namespace s88::tabletop;
+static int wrong = 0;
+#define CHECK(ok, ...) { if (!(ok)) { std::printf("  WRONG: "); std::printf(__VA_ARGS__); std::printf("\n"); ++wrong; } }
+
+struct Host {
+    Unit u;
+    float hands[8] = { 50, 50, 50, 50, 50, 50, 50, 50 };
+    double pos = 0, sr = 48000, worst = 0;       // seconds: the longest that one block has taken
+    float peak = 0; bool fine = true, live = true;
+    std::vector<float> heard;                    // the last of it
+    void play(const Spec& s, double secs, int block = 128, bool running = true) {
+        std::vector<float> l(size_t(block), 0.f), r(size_t(block), 0.f);
+        u.provision(s, sr);
+        const double inc = 8 / sr;
+        for (long i = 0, all = long(secs * sr); i < all; i += block) {
+            std::fill(l.begin(), l.end(), 0.f); std::fill(r.begin(), r.end(), 0.f);
+            s88::Clock clock { pos, inc, 120, sr, running };
+            s88::StruckNotes notes; s88::FxCtx ctx; ctx.struck = &notes; ctx.live = live;
+            const auto from = std::chrono::steady_clock::now();
+            playing = true; u.process(s, hands, l.data(), r.data(), block, clock, ctx); playing = false;
+            worst = std::max(worst, std::chrono::duration<double>(std::chrono::steady_clock::now() - from).count());
+            for (float v : l) { fine = fine && std::isfinite(v); peak = std::max(peak, std::fabs(v)); }
+            heard = l; if (running) pos += inc * block;
+        }
+    }
+};
+static std::string thing(const char* kind, int slot, int x, int y, int turn, const char* more = "") { return std::string(slot ? "," : "") + "{\"kind\":\"" + kind + "\",\"slot\":" + std::to_string(slot) + ",\"x\":" + std::to_string(x) + ",\"y\":" + std::to_string(y) + ",\"turn\":" + std::to_string(turn) + more + "}"; }
+static std::string room(const std::string& more = "") { // a piano, what ruins it, and what rolls and falls
+    return "{\"bars\":4,\"chosen\":0,\"seed\":3" + more + ",\"things\":[" + thing("piano", 0, 0, 0, 0, ",\"set\":{\"LID\":66}") + thing("axe", 1, -30, 70, 270, ",\"set\":{\"FORCE\":100,\"EVERY\":10}") + thing("anvil", 2, 60, 90, 270, ",\"set\":{\"WEIGHT\":100,\"HIGH\":100,\"EVERY\":10}")
+        + thing("boot", 3, -114, 98, 270, ",\"set\":{\"FORCE\":100,\"EVERY\":5}") + thing("marbles", 4, 150, -60, 0) + thing("the-drop", 5, 260, 0, 0) + thing("airbed", 6, 200, -120, 0, ",\"set\":{\"MARBLES\":60}") + thing("gong", 7, -200, 0, 0) + "]}";
+}
+
+int main(int argc, char** argv) {
+    std::setbuf(stdout, nullptr);
+    const std::string mode = argc > 1 ? argv[1] : "";
+    const auto s = read(room()), lies = read(room(R"(,"thrown":[[0,20,150,3.3,0,0,0,1],[3,-60,150,3,0,0,0,1],[4,0,170,3,0,0,0,1]])"));
+    if (mode != "threads") { // ---- no lock, no memory
+        const size_t before = has;
+        Host p; p.u.provision(*s, 48000);
+        std::printf("a room of eight takes %.1f MB\n", double(has - before) / 1048576);
+        p.play(*s, 1); p.u.toss(0, { { 0, 200, 150 }, {} }, { 0, -500, 0 }, {}, -1); p.play(*s, 2);
+        p.play(*lies, 1); p.play(*s, 0.2); p.play(*lies, 6); p.pos = 9; p.play(*lies, 1);
+        std::printf("eleven seconds of it: %d locks, memory asked for %d times\n", int(locks), int(asks));
+        CHECK(!locks, "it locks"); CHECK(!asks, "it asks for memory"); CHECK(p.fine, "not a number");
+    }
+    if (mode != "threads") { // ---- nothing goes about: it costs next to nothing
+        const auto still = read(R"({"things":[{"kind":"gong","slot":0},{"kind":"harp","slot":1,"x":60}]})"), roll = read(R"({"things":[{"kind":"gong","slot":0},{"kind":"harp","slot":1,"x":60},{"kind":"marbles","slot":2,"x":-60}]})");
+        size_t a = has; Host p; p.u.provision(*still, 48000); const double none = double(has - a) / 1048576; a = has; Host q; q.u.provision(*roll, 48000); const double some = double(has - a) / 1048576;
+        std::printf("where nothing goes about %.2f MB, with marbles %.2f MB\n", none, some);
+        CHECK(none < 3, "%.2f MB", none);
+        CHECK(some - none < double(Bodies::needs(false)) / 1048576 + 0.5, "the song is told of %.2f MB for them", double(Bodies::needs(false)) / 1048576);
+        // (and what is thrown there goes about all the same)
+        p.play(*still, 0.3); const uint32_t n = p.u.toss(1, { { 0, 60, 60 }, {} }, {}, {}, -1); p.play(*still, 0.2); CHECK(n && p.u.lain(n).is == Unit::Lain::FLIES, "it does not fly"); p.play(*still, 9); CHECK(p.u.lain(n).is == Unit::Lain::LIES, "it does not lie: %d", int(p.u.lain(n).is));
+    }
+    if (mode != "threads") { // ---- thrown again and again, and nobody writes it down
+        Host p; p.play(*s, 0.1); int went = 0; for (int i = 0; i < 9; ++i) { went += p.u.toss(0, { { float(i * 20 - 300), 200, 20 }, {} }, {}, {}, -1) ? 1 : 0; p.play(*s, 7); }
+        CHECK(went == 9, "%d of nine went", went);
+        const float none = std::numeric_limits<float>::quiet_NaN();
+        p.u.toss(0, { { none, 0, 100 }, {} }, {}, {}, -1); p.u.toss(0, { { 0, 200, 100 }, {} }, { 1e38f, 1e38f, 1e38f }, {}, -1); p.play(*s, 1); CHECK(p.fine, "not a number");
+    }
+    if (mode != "threads") { // ---- the song jumps to the end of the longest round there is
+        const auto far = read([] { std::string q = room(); q.replace(q.find("\"bars\":4"), 8, "\"bars\":64"); return q; }());
+        Host p; p.play(*far, 0.1); p.worst = 0; p.pos = 16 * 63; p.play(*far, 0.5);
+        std::printf("a jump over 63 bars: the longest block takes %.1f ms\n", p.worst * 1000);
+        CHECK(p.worst < 0.05, "%.0f ms", p.worst * 1000);
+        // (and it comes to the same place as all at once does)
+        const auto short_ = read(room());
+        Host a, b; b.live = false; for (Host* q : { &a, &b }) { q->play(*short_, 0.05); q->pos = 40; q->play(*short_, 0.7); }
+        const auto where = [&](Host& q) { Report r; q.u.report(r); return std::vector<float>(&r.body[0][0], &r.body[0][0] + 15 * MOST_BODIES); };
+        const auto x = where(a), y = where(b);
+        int off = 0; for (size_t i = 0; i < x.size(); ++i) off += x[i] != y[i];
+        std::printf("a jump in blocks and all at once: %d numbers of the bodies differ\n", off); CHECK(!off, "it comes to another place");
+    }
+    if (mode == "threads") { // ---- somebody looks while it plays
+        Host p; p.u.provision(*s, 48000); std::atomic<bool> done { false };
+        std::thread look([&] { while (!done) { for (int i = 0; i < 8; ++i) { p.u.broken(i); p.u.worn(i); } p.u.lain(1); p.u.toss(1, { { 0, 150, 100 }, {} }, {}, {}, -1); std::this_thread::sleep_for(std::chrono::microseconds(300)); } });
+        p.play(*s, 4); done = true; look.join(); std::printf("looked at while it plays\n");
+    }
+    return wrong ? 1 : 0;
+}

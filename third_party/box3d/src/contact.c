@@ -156,6 +156,12 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 		return;
 	}
 
+	// S88: so many and no more, so that a step never asks for more memory than there is
+	if ( b3GetIdCount( &world->contactIdPool ) >= S88_MOST_CONTACTS )
+	{
+		return;
+	}
+
 	if ( s_registers[typeA][typeB].primary == false )
 	{
 		// flip order
