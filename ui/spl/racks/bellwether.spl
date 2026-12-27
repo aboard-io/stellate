@@ -6,7 +6,7 @@
 use "complex"
 
 track.select t=1
-bellwether(rack("BELLWETHER"), {cross: 0.5, timbre: 0.35, symmetry: 0.12, west: 0.42, west_ratio: 1, beat: 0.5, hand: 0, loose: 0.15, index: 0.45, ratio: 1, feedback: 0.08, bite: 1.2, rest: 0.35, attack: 0.002, decay: 1.6, sustain: 0.3, release: 0.9, ring: 5})
+bellwether(rack("BELLWETHER"), {cross: 0.5, timbre: 0.3, symmetry: 0.12, west: 0.42, west_ratio: 1, beat: 0.5, hand: 0, loose: 0.15, index: 0.36, ratio: 1, feedback: 0.08, bite: 1.2, rest: 0.35, attack: 0.002, decay: 1.6, sustain: 0.3, release: 0.9, ring: 5})
 patch.value key="gain" value=-2.40
 pattern.len value=32
 note.add notes=chords(48, [[0, 7, [0, 7]], [8, 7, [3, 10]], [16, 7, [-4, 12]], [24, 7, [-2, 14]]])
