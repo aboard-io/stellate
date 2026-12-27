@@ -43,6 +43,7 @@ Table: Commands on this page
 | [`insert.prog`](#insert-prog) | Chooses the design that a USER insert runs. |
 | [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes an insert out. |
+| [`insert.row`](#insert-row) | The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it. |
 | [`insert.sync`](#insert-sync) | Turns tempo sync on or off for an echo, or for an effect that turns. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
@@ -751,6 +752,28 @@ song.tracks[2].inserts length: was 1, now 0
 ```
 
 See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-insert.md#insert-move).
+
+## insert.row
+
+```text
+insert.row k=WHOLE [slot=WHOLE] [t=WHOLE] value=TEXT [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+```
+
+The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it.
+
+Table: Arguments of insert.row
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `value` | string | Yes |  |  |  |
+| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+
+See also: [`insert.program`](cmd-insert.md#insert-program), [`insert.remove`](cmd-insert.md#insert-remove), [`insert.sync`](cmd-insert.md#insert-sync), [`insert.type`](cmd-insert.md#insert-type).
 
 ## insert.sync
 

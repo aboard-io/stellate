@@ -1900,7 +1900,7 @@ Table: Controls of MORTAR
 | **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 10 dB at 10 kHz. |
 | **UNDER** | 0 to 100 | 0 | A low note under every kick, as loud as this much of it, to 150 percent. A bass note can wake it too. |
 | **NOTE** | 0 to 100 | 38 | The note it falls to, from C1 to C3. |
-| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. The picture names the note that sounds. Off at 0, on at 100. |
+| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Note then says both, the one you chose and the one that sounds. Off at 0, on at 100. |
 | **RING** | 0 to 100 | 50 | How long the note rings, from 40 ms to 4 s. It is 60 dB down by then. |
 | **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
 | **THRESHOLD** | 0 to 100 | 60 | The level where the glue takes hold, from −40 to 0 dB. |
@@ -1916,6 +1916,239 @@ song.tracks[2].inserts length: was 0, now 1
 ```
 
 See also: [`insert.param`](cmd-insert.md#insert-param).
+
+## SAWMILL
+
+The last bar, cut in time with the song and played again: repeats, or slices in a new order.
+
+Table: Controls of SAWMILL
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **PLAYS** | 0 to 100 | 0 |  |
+| **REPEAT NOW** | 0 to 100 | 0 |  |
+| **PIECE** | 0 to 100 | 56 |  |
+| **CHANGES** | 0 to 100 | 25 |  |
+| **AFTER** | 0 to 100 | 0 |  |
+| **UNTIL** | 0 to 100 | 39 |  |
+| **EVERY** | 0 to 100 | 44 |  |
+| **BEATS IN** | 0 to 100 | 5 |  |
+| **LASTS** | 0 to 100 | 14 |  |
+| **CHANCE** | 0 to 100 | 100 |  |
+| **OTHER SIZES** | 0 to 100 | 0 |  |
+| **DICE** | 0 to 100 | 0 |  |
+| **PITCH** | 0 to 100 | 50 |  |
+| **FILTER** | 0 to 100 | 50 |  |
+| **FALLS** | 0 to 100 | 0 |  |
+| **TAPE STOP** | 0 to 100 | 0 |  |
+| **SIDE TO SIDE** | 0 to 100 | 0 |  |
+| **GATE** | 0 to 100 | 100 |  |
+| **PLAYS IT** | 0 to 100 | 0 |  |
+| **HEARD** | 0 to 100 | 0 |  |
+| **LEVEL** | 0 to 100 | 50 |  |
+| **SEAM** | 0 to 100 | 32 |  |
+| **FIND THE HIT** | 0 to 100 | 100 |  |
+| **LETS GO** | 0 to 100 | 0 |  |
+| **CUTS ON** | 0 to 100 | 0 |  |
+| **SLICES** | 0 to 100 | 50 |  |
+| **SHUFFLE** | 0 to 100 | 0 |  |
+| **SLICE 1** | 0 to 100 | 52 |  |
+| **PITCH 1** | 0 to 100 | 50 |  |
+| **LEVEL 1** | 0 to 100 | 100 |  |
+| **GATE 1** | 0 to 100 | 100 |  |
+| **SLICE 2** | 0 to 100 | 53 |  |
+| **PITCH 2** | 0 to 100 | 50 |  |
+| **LEVEL 2** | 0 to 100 | 100 |  |
+| **GATE 2** | 0 to 100 | 100 |  |
+| **SLICE 3** | 0 to 100 | 55 |  |
+| **PITCH 3** | 0 to 100 | 50 |  |
+| **LEVEL 3** | 0 to 100 | 100 |  |
+| **GATE 3** | 0 to 100 | 100 |  |
+| **SLICE 4** | 0 to 100 | 56 |  |
+| **PITCH 4** | 0 to 100 | 50 |  |
+| **LEVEL 4** | 0 to 100 | 100 |  |
+| **GATE 4** | 0 to 100 | 100 |  |
+| **SLICE 5** | 0 to 100 | 58 |  |
+| **PITCH 5** | 0 to 100 | 50 |  |
+| **LEVEL 5** | 0 to 100 | 100 |  |
+| **GATE 5** | 0 to 100 | 100 |  |
+| **SLICE 6** | 0 to 100 | 59 |  |
+| **PITCH 6** | 0 to 100 | 50 |  |
+| **LEVEL 6** | 0 to 100 | 100 |  |
+| **GATE 6** | 0 to 100 | 100 |  |
+| **SLICE 7** | 0 to 100 | 61 |  |
+| **PITCH 7** | 0 to 100 | 50 |  |
+| **LEVEL 7** | 0 to 100 | 100 |  |
+| **GATE 7** | 0 to 100 | 100 |  |
+| **SLICE 8** | 0 to 100 | 63 |  |
+| **PITCH 8** | 0 to 100 | 50 |  |
+| **LEVEL 8** | 0 to 100 | 100 |  |
+| **GATE 8** | 0 to 100 | 100 |  |
+| **SLICE 9** | 0 to 100 | 64 |  |
+| **PITCH 9** | 0 to 100 | 50 |  |
+| **LEVEL 9** | 0 to 100 | 100 |  |
+| **GATE 9** | 0 to 100 | 100 |  |
+| **SLICE 10** | 0 to 100 | 66 |  |
+| **PITCH 10** | 0 to 100 | 50 |  |
+| **LEVEL 10** | 0 to 100 | 100 |  |
+| **GATE 10** | 0 to 100 | 100 |  |
+| **SLICE 11** | 0 to 100 | 67 |  |
+| **PITCH 11** | 0 to 100 | 50 |  |
+| **LEVEL 11** | 0 to 100 | 100 |  |
+| **GATE 11** | 0 to 100 | 100 |  |
+| **SLICE 12** | 0 to 100 | 69 |  |
+| **PITCH 12** | 0 to 100 | 50 |  |
+| **LEVEL 12** | 0 to 100 | 100 |  |
+| **GATE 12** | 0 to 100 | 100 |  |
+| **SLICE 13** | 0 to 100 | 70 |  |
+| **PITCH 13** | 0 to 100 | 50 |  |
+| **LEVEL 13** | 0 to 100 | 100 |  |
+| **GATE 13** | 0 to 100 | 100 |  |
+| **SLICE 14** | 0 to 100 | 72 |  |
+| **PITCH 14** | 0 to 100 | 50 |  |
+| **LEVEL 14** | 0 to 100 | 100 |  |
+| **GATE 14** | 0 to 100 | 100 |  |
+| **SLICE 15** | 0 to 100 | 73 |  |
+| **PITCH 15** | 0 to 100 | 50 |  |
+| **LEVEL 15** | 0 to 100 | 100 |  |
+| **GATE 15** | 0 to 100 | 100 |  |
+| **SLICE 16** | 0 to 100 | 75 |  |
+| **PITCH 16** | 0 to 100 | 50 |  |
+| **LEVEL 16** | 0 to 100 | 100 |  |
+| **GATE 16** | 0 to 100 | 100 |  |
+| **SLICE 17** | 0 to 100 | 77 |  |
+| **PITCH 17** | 0 to 100 | 50 |  |
+| **LEVEL 17** | 0 to 100 | 100 |  |
+| **GATE 17** | 0 to 100 | 100 |  |
+| **SLICE 18** | 0 to 100 | 78 |  |
+| **PITCH 18** | 0 to 100 | 50 |  |
+| **LEVEL 18** | 0 to 100 | 100 |  |
+| **GATE 18** | 0 to 100 | 100 |  |
+| **SLICE 19** | 0 to 100 | 80 |  |
+| **PITCH 19** | 0 to 100 | 50 |  |
+| **LEVEL 19** | 0 to 100 | 100 |  |
+| **GATE 19** | 0 to 100 | 100 |  |
+| **SLICE 20** | 0 to 100 | 81 |  |
+| **PITCH 20** | 0 to 100 | 50 |  |
+| **LEVEL 20** | 0 to 100 | 100 |  |
+| **GATE 20** | 0 to 100 | 100 |  |
+| **SLICE 21** | 0 to 100 | 83 |  |
+| **PITCH 21** | 0 to 100 | 50 |  |
+| **LEVEL 21** | 0 to 100 | 100 |  |
+| **GATE 21** | 0 to 100 | 100 |  |
+| **SLICE 22** | 0 to 100 | 84 |  |
+| **PITCH 22** | 0 to 100 | 50 |  |
+| **LEVEL 22** | 0 to 100 | 100 |  |
+| **GATE 22** | 0 to 100 | 100 |  |
+| **SLICE 23** | 0 to 100 | 86 |  |
+| **PITCH 23** | 0 to 100 | 50 |  |
+| **LEVEL 23** | 0 to 100 | 100 |  |
+| **GATE 23** | 0 to 100 | 100 |  |
+| **SLICE 24** | 0 to 100 | 88 |  |
+| **PITCH 24** | 0 to 100 | 50 |  |
+| **LEVEL 24** | 0 to 100 | 100 |  |
+| **GATE 24** | 0 to 100 | 100 |  |
+| **SLICE 25** | 0 to 100 | 89 |  |
+| **PITCH 25** | 0 to 100 | 50 |  |
+| **LEVEL 25** | 0 to 100 | 100 |  |
+| **GATE 25** | 0 to 100 | 100 |  |
+| **SLICE 26** | 0 to 100 | 91 |  |
+| **PITCH 26** | 0 to 100 | 50 |  |
+| **LEVEL 26** | 0 to 100 | 100 |  |
+| **GATE 26** | 0 to 100 | 100 |  |
+| **SLICE 27** | 0 to 100 | 92 |  |
+| **PITCH 27** | 0 to 100 | 50 |  |
+| **LEVEL 27** | 0 to 100 | 100 |  |
+| **GATE 27** | 0 to 100 | 100 |  |
+| **SLICE 28** | 0 to 100 | 94 |  |
+| **PITCH 28** | 0 to 100 | 50 |  |
+| **LEVEL 28** | 0 to 100 | 100 |  |
+| **GATE 28** | 0 to 100 | 100 |  |
+| **SLICE 29** | 0 to 100 | 95 |  |
+| **PITCH 29** | 0 to 100 | 50 |  |
+| **LEVEL 29** | 0 to 100 | 100 |  |
+| **GATE 29** | 0 to 100 | 100 |  |
+| **SLICE 30** | 0 to 100 | 97 |  |
+| **PITCH 30** | 0 to 100 | 50 |  |
+| **LEVEL 30** | 0 to 100 | 100 |  |
+| **GATE 30** | 0 to 100 | 100 |  |
+| **SLICE 31** | 0 to 100 | 98 |  |
+| **PITCH 31** | 0 to 100 | 50 |  |
+| **LEVEL 31** | 0 to 100 | 100 |  |
+| **GATE 31** | 0 to 100 | 100 |  |
+| **SLICE 32** | 0 to 100 | 100 |  |
+| **PITCH 32** | 0 to 100 | 50 |  |
+| **LEVEL 32** | 0 to 100 | 100 |  |
+| **GATE 32** | 0 to 100 | 100 |  |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="SAWMILL"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+## CAMSHAFT
+
+Seven lanes of steps on one grid: level, filter, crush, pitch, pan, and throws into an echo and a room of its own. Click a lane's name to open it, and drag over its steps to draw them. Chance, Tie and Glide change what the stroke draws: how likely a step is, whether it holds on into the next, or slides to it. Each lane has its own length, so one of 5 steps turns slowly against one of 16. The dice fall the same every time the song plays; another number under Dice throws them again. Take a pattern takes one lane from a preset and leaves the others.
+
+Table: Controls of CAMSHAFT
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **GRID** | 0 to 100 | 40 | How long a step is. 1/8, 1/8T, 1/16, 1/16T, 1/32 or 1/32T at 0, 20, 40, 60, 80 or 100. |
+| **SWING** | 0 to 100 | 100 | How much of the song's swing the steps take. |
+| **DICE** | 0 to 100 | 7 | Another number, another throw of the dice. The same number always falls the same. |
+| **AGAIN** | 0 to 100 | 50 | After how long the dice fall the same again. 1 bar, 2 bars, 4 bars, 8 bars or Never at 0, 25, 50, 75 or 100. |
+| **LEVEL** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **LEVEL STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **LEVEL AMOUNT** | 0 to 100 | 85 | How far a rest closes the sound. |
+| **FILTER** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **FILTER STEPS** | 0 to 100 | 10 | After how many steps the lane begins again. |
+| **FILTER AMOUNT** | 0 to 100 | 50 | How far the steps open the filter. |
+| **CRUSH** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **CRUSH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **CRUSH AMOUNT** | 0 to 100 | 100 | How much of the crush the steps take. |
+| **PITCH** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **PITCH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **PITCH AMOUNT** | 0 to 100 | 100 | How much of each step the pitch takes. |
+| **PAN** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **PAN STEPS** | 0 to 100 | 3 | After how many steps the lane begins again. |
+| **PAN AMOUNT** | 0 to 100 | 60 | How far to the sides. |
+| **ECHO** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **ECHO STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **ECHO AMOUNT** | 0 to 100 | 70 | How much is thrown into the echo. |
+| **ROOM** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **ROOM STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **ROOM AMOUNT** | 0 to 100 | 70 | How much is thrown into the room. |
+| **LONG** | 0 to 100 | 79 | How much of a step the level stays open. |
+| **RISE** | 0 to 100 | 0 | How softly the level opens. |
+| **FALL** | 0 to 100 | 40 | How softly the level closes. |
+| **KIND** | 0 to 100 | 33 | What the filter lets through. Low 12, Low 24, Band or High at 0, 33, 67 or 100. |
+| **CUTOFF** | 0 to 100 | 50 | Where the filter stands on a rest. The steps open it from here. |
+| **EDGE** | 0 to 100 | 25 | How sharp the filter sounds at its cutoff. |
+| **SLIDE** | 0 to 100 | 30 | How long the filter takes to the next step. |
+| **RATE** | 0 to 100 | 40 | How slowly a full step samples the sound. |
+| **BITS** | 0 to 100 | 40 | How coarse a full step makes it. |
+| **TUNE** | 0 to 100 | 0 | What a step of pitch counts, or a slow bend to it. In key, Semitone or Bend at 0, 50 or 100. |
+| **TIME** | 0 to 100 | 38 | The time between the repeats. 1/16, 1/8 T, 1/8, 1/8 dot, 1/4 T, 1/4, 1/4 dot, 1/2 or 1 bar at 0, 13, 25, 38, 50, 63, 75, 88 or 100. |
+| **BACK** | 0 to 100 | 45 | How much of each repeat comes back. |
+| **TONE** | 0 to 100 | 45 | How bright the repeats stay. |
+| **WIDE** | 0 to 100 | 80 | How far the repeats go from side to side. |
+| **SIZE** | 0 to 100 | 50 | How large the room is, and how long it rings. |
+| **DAMP** | 0 to 100 | 45 | How soon the room loses its top. |
+| **OUTPUT** | 0 to 100 | 75 | Volume out. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="CAMSHAFT"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
 
 ## Related topics
 
