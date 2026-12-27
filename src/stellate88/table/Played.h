@@ -55,7 +55,7 @@ struct Played {
         bool goes = false;                            // it was struck again, and dies away
         uint32_t born = 0;
         float peak = 1; int since = 0;                // the most it gave lately, and for how many steps that is
-        int wait = 0;                                 // samples until it begins, or until it begins to go
+        int wait = 0, last = 0;                       // samples until it begins, and until it begins to go
         Blow how;
     };
     static constexpr float FAINT = 2.5e-4f;
@@ -80,7 +80,8 @@ struct Played {
     }
     void leaves(Slot& s) {
         const kind::Ctl c = ctl(s, STEP);
-        tails.take(s.what, [&](int k) { if (k % STEP == 0) s.model->block({ s.buf, s.st }, c); return s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade; });
+        const int wait = s.wait; // (it may not have begun yet)
+        tails.take(s.what, [&](int k) { if (k < wait) return 0.f; if ((k - wait) % STEP == 0) s.model->block({ s.buf, s.st }, c); return s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade; });
     }
     // force 0..1; hz may lie between two keys; n: the stroke's own number
     void strike(const kind::Model& model, int what, float note, float force, const Blow& how, uint32_t n) {
@@ -100,15 +101,15 @@ struct Played {
         to->how.hard = std::clamp(how.hard + 0.10f * some(1), 0.f, 1.f);
         to->how.place = std::clamp(how.place + 0.12f * some(2), 0.f, 1.f);
         to->model = &model; to->what = what; to->hz = World::hertz(note); to->note = int(std::floor(note + 0.5f));
-        to->gain = how.gain; to->fade = 1; to->mouth = how.mouth; to->goes = false; to->born = ++born; to->wait = wait; to->peak = 1; to->since = 0;
+        to->gain = how.gain; to->fade = 1; to->mouth = how.mouth; to->goes = false; to->born = ++born; to->wait = wait; to->last = 0; to->peak = 1; to->since = 0;
         kind::Ctl c = ctl(*to, STEP);
         c.vel = std::clamp(force, 0.02f, 1.f);
         c.seed = c.dice = n | 1u;
         c.loose = how.loose; c.pairs = how.twin; c.wet = was ? 0.5f : 0.f;
         model.start({ to->buf, to->st }, c);
         if (was) {
-            if (how.string && was->model == &model) { guitar::inherit(to->buf, was->buf, nullptr); was->model = nullptr; }
-            else { was->goes = true; was->wait = wait; }
+            if (how.string && was->model == &model) { guitar::inherit(to->buf, was->buf, nullptr); was->model = nullptr; to->wait = 0; } // (at once: a string is never without its sound for part of a step)
+            else { was->goes = true; was->last = wait; }
         }
         model.block({ to->buf, to->st }, c);
     }
@@ -131,8 +132,8 @@ struct Played {
     void open(float mouth) { for (Slot& s : slots) if (s.model) s.mouth = mouth; }
     template <class F> void tick(F&& each) { // (each: a sample of one of them, and which it is)
         for (Slot& s : slots) if (s.model) {
-            if (s.wait > 0) { --s.wait; if (!s.goes) continue; }
-            else if (s.goes) s.fade *= dies;
+            if (s.goes) { if (s.last > 0) --s.last; else s.fade *= dies; }
+            if (s.wait > 0) { --s.wait; continue; }
             const float y = s.model->tick({ s.buf, s.st }, 0) * s.gain * s.fade;
             s.peak = std::max(s.peak, std::fabs(y));
             each(s.what, y);
