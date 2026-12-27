@@ -97,6 +97,7 @@ module.exports = (H, assert) => {
             for (const o of sc.objects.filter(x => Stock.written(Stock.key(x)))) assert(!said.some(q => q[0] < span(sc, o)[1] && span(sc, o)[0] < q[1]), look.id + ': words on ' + Stock.key(o));
           }
           assert(!l.at(-1).objects.some(o => o.kind === 'BOX' && o.end.opacity > 90), 'not black at the end');
+          for (const sc of l) for (let beat = 0; beat < sc.bars * 4; ++beat) assert(sc.objects.some(o => o.layer === 3 && o.kind !== 'BOX' && span(sc, o)[0] <= beat && span(sc, o)[1] > beat), genre + ' ' + look.id + ': the back has a picture on every beat');
         }
       }
       await C.exec('song.load', { song: JSON.parse(JSON.stringify(await A.bandMake('HOUSE', 1))), fresh: true }, { confirmed: true });
