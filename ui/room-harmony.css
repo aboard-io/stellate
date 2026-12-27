@@ -1,23 +1,24 @@
-/* The chord editor (ui/room-harmony.js): .tall in a window, .low in the dock under the song, .phone on a phone */
-.r-harmony { --hc: #3566bf; --hn: color-mix(in srgb, var(--hc) 24%, #fff); --hrow: 60px }
-.r-harmony h3 { margin: 0; font-size: 18px; line-height: 24px }
-.r-harmony h4 { margin: 12px 0 6px; font-size: 14px; line-height: 18px; font-weight: 600; color: var(--pl-soft) }
-.r-harmony p { margin: 0; line-height: 18px }
-.r-harmony.low { padding-top: 0 }
-.r-harmony.low .rcard, .r-harmony.phone .rcard { box-shadow: none; border: 1px solid var(--pl-line) }
+/* The chord editor (ui/room-harmony.js): .tall in a window, .low in the dock under the song, .phone on a phone. It is as high as it is
+   given and nothing in it goes further down; what has no room is at its side */
+.r-harmony { --hc: #3566bf; --hn: color-mix(in srgb, var(--hc) 24%, #fff); --line: calc(var(--mod) * 6) }
+.nroom.r-harmony { overflow: hidden; gap: 6px; padding: 3px 18px 12px }
+.nroom.r-harmony.tall { padding-top: 12px } .nroom.r-harmony.phone { padding: 6px 12px 12px }
+.r-harmony :is(h3, h4, p) { margin: 0; line-height: 18px }
 
-/* what is always in sight: the bar and the chords along time */
-.h-head { background: inherit }
-.r-harmony.low .h-head, .r-harmony.phone .h-head { position: sticky; top: -12px; z-index: 4; margin: 0 -18px; padding: 6px 18px; background: var(--hback, #f4f3ee); border-bottom: 1px solid var(--pl-line) }
-.r-harmony.low .h-head { top: 0 }
-.r-harmony.phone .h-head { margin: -12px -12px 0; padding: 6px 12px }
-.nroom .h-bar { flex-wrap: nowrap; gap: 6px; min-height: 42px; margin-bottom: 6px }
-.r-harmony.phone .h-bar .pl-pick { flex: 1 1 0; min-width: 0 }
+/* one line: the part, its key, what is done with all the chords, and the chords as they are typed */
+.h-bar { display: flex; align-items: center; gap: 6px; height: var(--line); min-width: 0 }
+.h-bar > * { flex: none } .h-bar > .ch-line { flex: 1 1 0; min-width: 120px }
+.pl .h-shared { padding: 0 6px !important; margin-inline-start: -6px; gap: 3px; min-width: 30px; color: var(--hc) }
+.r-harmony.phone .h-bar > .pl-pick { flex: 1 1 0; min-width: 0 } .r-harmony.phone .h-shared { margin: 0 }
 .h-in-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px }
-.h-line { overflow-x: auto; background: #fff; border-radius: 12px; border: 1px solid var(--pl-line); padding: 6px 12px }
+.h-late { padding: 0 6px; border-radius: 3px; background: #b3260a; color: #fff; font-size: 12px; font-weight: 600; line-height: 24px; white-space: nowrap }
+.pl .h-bar > .pl-b { min-height: var(--line) }
+
+/* the chords along time */
+.h-line { overflow: auto hidden; scrollbar-width: none; border-radius: 6px } .h-line::-webkit-scrollbar { display: none }
 .h-time { position: relative }
-.h-row { position: relative; height: var(--hrow) }
-.h-slot { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: #e9eded; display: flex; overflow: hidden }
+.h-row { position: relative }
+.h-slot { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: #e3e7e7; display: flex; overflow: hidden }
 .h-slot.on { background: var(--hc); color: #fff }
 .h-slot.turned:not(.on) { background: color-mix(in srgb, #e0a020 30%, #fff) }
 .h-slot.now { box-shadow: inset 0 -6px 0 #4fe08a }
@@ -27,6 +28,7 @@
 .h-ch i { font-style: normal; font-size: 12px; white-space: nowrap; opacity: .75 }
 .h-ch small { font-size: 14px; line-height: 18px; white-space: nowrap; opacity: .85 }
 .h-turns { flex: none; width: 24px; display: grid; grid-template-rows: 1fr 1fr; gap: 3px; margin: 3px 0 3px 3px }
+.h-turns.beside { width: 51px; grid-template: none / 1fr 1fr }
 .pl .h-turns button { display: grid; place-items: center; padding: 0; min-width: 0; min-height: 0; border-radius: 3px; background: rgba(255, 255, 255, .16); color: #fff }
 .pl .h-turns button:hover { background: rgba(255, 255, 255, .34) }
 .pl .h-turns button:disabled { opacity: .35 }
@@ -37,14 +39,11 @@
 .h-edge:hover::after, .h-edge:focus-visible::after { opacity: .9 }
 .pl .h-add { position: absolute; top: 0; height: 100%; width: 36px; min-width: 36px; padding: 0 !important; border-radius: 6px; display: grid; place-items: center; border: 1px dashed var(--pl-soft); color: var(--pl-soft); background: none }
 .h-past { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline-start: 3px solid #b3260a; background: repeating-linear-gradient(135deg, #b3260a 0 3px, #fff 3px 6px) bottom / 100% 6px no-repeat }
+.r-harmony.low .h-past { background-size: 100% 3px }
 .h-slot.past:not(.on) .h-ch { opacity: .6 }
-.h-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 30px; margin: -6px 0; font-size: 14px; color: var(--pl-soft) }
-.h-foot .late { color: #b3260a; font-weight: 600 }
-.h-foot .told { color: var(--pl-ink); font-weight: 600 }
-.pl .h-foot .pl-b { min-height: 30px; margin: 0 -6px; padding: 0 6px !important; color: var(--hc) }
-
+.pl 
 /* the notes under the chords */
-.h-voices { position: relative; margin-top: 6px }
+.h-voices { position: relative } .h-row + .h-voices { margin-top: 6px }
 .h-voices > svg { position: absolute; left: 0; top: 0 }
 .h-bar-line { stroke: #d5dada }
 .h-notes { position: absolute; inset: 0 }
@@ -55,104 +54,100 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .h-note em { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; font-weight: 700; background: #fff; border-radius: 3px; padding: 0 3px; line-height: 14px; color: var(--c); display: none }
 .h-note.on em { display: block }
 
-/* the chosen chord, beside the chords that could follow it */
-.h-main { display: grid; gap: 12px; grid-template-columns: minmax(330px, 2fr) minmax(0, 5fr); align-items: start }
-.h-side { display: grid; gap: 12px; min-width: 0 }
-.h-main.none { grid-template-columns: minmax(0, 1fr) }
-.h-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 6px }
-.h-hand h3 { font-size: 24px; line-height: 30px; flex: 1; white-space: nowrap }
-.h-hand .h-top { flex-wrap: nowrap; align-items: flex-start }
-.h-hand h3 small { display: block; line-height: 18px; font-size: 14px; font-weight: 500; color: var(--pl-soft) }
-.h-still { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px }
-.r-harmony .h-still p { color: var(--pl-soft) }
-.h-long { display: flex; align-items: center; gap: 6px; margin-top: 12px }
-.h-long .rg { flex: 1; min-width: 0 }
-.h-lows { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-bottom: 6px }
-.pl .h-lows .pl-b { flex-direction: column; gap: 0; min-height: 60px; min-width: 0; padding: 6px 3px !important; justify-content: flex-start; white-space: normal; line-height: 18px }
-.h-lows b { font-size: 14px; font-weight: 700 }
-.h-lows small, .h-lows i { font-size: 12px; font-weight: 500; font-style: normal; color: var(--pl-soft) }
-.h-lows i { color: #157a43; font-weight: 700 }
-.pl .h-lows [aria-pressed=true], .pl .h-kinds .on, .pl .h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
-.h-lows [aria-pressed=true] :is(small, i), .h-fit.on small { color: #fff }
-.h-kinds { display: grid; gap: 6px }
-.h-kinds section { display: grid; grid-template-columns: 84px 1fr; gap: 6px; align-items: start }
-.h-kinds h4 { margin: 0; font: 600 14px/18px var(--sans, system-ui); padding-top: 6px; color: #4c5657 }
-.h-kinds section > div { display: flex; flex-wrap: wrap; gap: 3px }
-.h-any { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
-.h-any label { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 200px }
-.h-any .pl-in { flex: 1; min-width: 90px }
-.h-says { margin: 0; flex-basis: 100% }
-.h-says:empty { display: none }
-.pl .h-kinds .pl-b { min-height: 30px; padding: 0 6px !important; font-size: 14px; min-width: 36px }
-.pl .h-kinds .pl-b:not(.on) { background: #f4f6f6 }
-.pl .h-kinds .pl-b:not(.on):hover { background: #e4e8e8 }
-.h-low { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: end }
-.h-low label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--pl-soft); min-width: 0 }
-.h-low select { width: 100% }
-.h-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }
 
-/* a chord that could follow: what it is, what it is for, why, and what the notes do */
-.h-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(246px, 100%), 1fr)); gap: 6px }
-.h-card { position: relative; border-radius: 6px; background: #f4f6f6; display: flex }
-.h-card:hover { background: #ebeeee }
-.pl .h-take { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 6px 12px 12px; border-radius: 6px; text-align: start; font-size: 14px; line-height: 18px; background: none; border-inline-start: 3px solid var(--c) }
-.h-what { display: flex; align-items: center; gap: 12px; min-height: 30px; padding-inline-end: 36px }
-.h-what b { font-size: 18px; line-height: 24px }
-.h-what i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--c) }
-.h-take strong { font-weight: 700 }
-.h-take > span > b { font-weight: 600 }
-.r-harmony .h-facts { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12px; color: var(--pl-soft); padding-top: 3px }
-.h-facts > span { white-space: nowrap }
-.pl .h-try { position: absolute; right: 6px; top: 6px }
+/* the modules: a name and its tools on one line, and what is in it under that. One without room is folded to its name */
+.h-mods { display: flex; gap: 6px; min-width: 0 } .h-two { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.r-harmony .h-mod { flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 6px 12px 12px }
+.h-mod > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 30px; min-width: 0 }
+.h-mod > header h3 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; outline: none }
+.h-hand > header h3 { font-size: 18px; line-height: 24px }
+.h-tools { flex: none; display: flex; align-items: center } .h-hand .h-tools { margin-inline-end: -6px }
+.pl .h-tools > .pl-q:not(.pl-tool) { min-height: 24px; padding: 0 6px !important; margin-inline-end: -6px; color: var(--hc) }
+.pl .h-tools .pl-seg { padding: 3px } .pl .h-tools .pl-seg button { min-height: 24px; padding: 0 12px; font-size: 14px }
+.h-in { flex: 1; min-height: 0; min-width: 0 }
+.h-in.h-side { scroll-snap-type: x proximity; scroll-padding-inline: 12px; overflow: auto hidden; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px } .h-in.h-side::-webkit-scrollbar { display: none }
+.h-in.beyond, .h-line.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent) }
+.h-in.beyond-l, .h-line.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px); mask-image: linear-gradient(90deg, transparent, #000 24px) }
+:is(.h-in, .h-line).beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 36px), transparent) }
+.pl .h-spine { flex: none; flex-direction: column; justify-content: center; gap: 6px; width: calc(var(--mod) * 5); min-width: 0; min-height: 0; height: 100%; padding: 0 !important; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); font-size: 14px }
+.pl .h-spine:hover { background: #ebeeee } .h-spine > span:first-child { color: var(--pl-soft) } .h-spine > span + span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap }
+.h-pile { grid-auto-columns: var(--six) } .r-harmony.phone .h-pile { grid-template-columns: minmax(0, 1fr) }
+.h-stack { display: flex; flex-direction: column; gap: 12px; height: 100% } .h-stack > .h-pile { flex: none }
+.pl .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd } .pl .h-who .h-pile > label { box-shadow: inset 0 0 0 1px #d8dddd, inset 3px 0 0 var(--c) }
+
+/* the chosen chord */
+.h-lows { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: var(--line) }
+.pl .h-lows button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; padding: 0; border-radius: 6px; background: #f4f6f6; box-shadow: inset 0 0 0 1px #d8dddd; line-height: var(--line) }
+.pl .h-lows button:hover { background: #e4e8e8 }
+.h-lows b { font-size: 14px; font-weight: 700 } .h-lows small { font-size: 12px; color: var(--pl-soft) }
+.pl .h-lows .best::after { content: ""; position: absolute; inset: 3px 3px auto auto; width: 6px; height: 6px; border-radius: 50%; background: #27855a }
+.pl .h-lows [aria-pressed=true], .pl .h-kinds .on, .pl .h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
+.h-lows [aria-pressed=true] small, .h-fit.on small { color: #fff } .pl .h-lows [aria-pressed=true].best::after { background: #9fe3bd }
+.h-about { font-size: 14px; line-height: 18px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); align-self: start }
+.h-about p { display: inline } .h-about p::after { content: " " }
+.pl .h-link { display: inline; min-height: 0; padding: 0 !important; background: none; box-shadow: none; color: var(--hc); font-weight: 600 !important; white-space: normal; text-align: start }
+
+/* its kind */
+.h-kinds { display: flex; gap: 12px; height: 100% }
+.h-kinds section { flex: none; scroll-snap-align: start } .h-kinds h4 { font-size: 12px; font-weight: 600; color: var(--pl-soft); white-space: nowrap }
+.h-kinds section > div { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: max-content; gap: 3px }
+.pl .h-kinds .pl-b { min-height: 30px; min-width: 30px; padding: 0 6px !important; border-radius: 3px; font-size: 14px }
+.pl .h-kinds .pl-b:not(.on) { background: #f4f6f6; box-shadow: none } .pl .h-kinds .pl-b:not(.on):hover { background: #e4e8e8 }
+.h-any { position: relative; display: flex; gap: 6px } .h-any .pl-in { width: 90px; min-width: 0; height: 24px; min-height: 0; padding: 0 6px; font-size: 14px }
+.pl .h-any .pl-b { min-height: 24px; padding: 0 6px !important }
+.h-says { position: absolute; z-index: 6; top: calc(100% + 3px); inset-inline-end: 0; width: 210px; padding: 6px 12px; border-radius: 6px; background: #a01c15; color: #fff; font-size: 14px }
+.h-says:empty { display: none }
+.h-families { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.pl .h-families .pl-b { min-width: 0; padding: 0 3px !important; background: none; box-shadow: inset 0 0 0 1px #d8dddd; white-space: normal; line-height: 18px; font-size: 14px } .pl .h-families .has { color: var(--hc) } .pl .h-families [aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.r-harmony.phone .h-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; height: auto }
+
+/* a chord that could follow: what it is, what it is for, and why */
+.h-cards { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); grid-auto-columns: minmax(192px, 1fr); gap: 6px; height: 100% }
+.r-harmony.phone .h-cards { grid-auto-flow: row; grid-template-columns: 1fr 1fr } .r-harmony.phone .h-what { display: block } .r-harmony.phone .h-what i { display: block }
+.h-card { scroll-snap-align: start; position: relative; min-width: 0; border-radius: 6px; background: #f4f6f6; display: flex } .h-card:hover { background: #e9eded }
+.pl .h-take { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; padding: 6px 6px 6px 12px; border-radius: 6px; text-align: start; font-size: 14px; line-height: 18px; background: none; border-inline-start: 3px solid var(--c); overflow: hidden }
+.h-what { display: flex; align-items: baseline; gap: 6px; padding-inline-end: 30px; white-space: nowrap } .h-what b { font-size: 18px; line-height: 24px } .h-what i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--c); overflow: hidden; text-overflow: ellipsis }
+.h-take strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none }
+.h-take strong.two { white-space: normal }
+.h-rest { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; color: var(--pl-soft) }
+.pl .h-try { position: absolute; right: 3px; top: 3px }
+
+.h-why { max-width: 300px; padding: 0 12px 6px; font-size: 14px; line-height: 18px } .h-why p { margin: 0 0 6px } .h-why p:first-child { font-weight: 600 }
 
 /* the pictures */
-.h-views { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: stretch }
-.h-views .rcard { display: flex; flex-direction: column }
-.r-harmony .h-key { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12px; color: var(--pl-soft) }
-.h-key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; border-radius: 3px; vertical-align: -2px; background: var(--hc) }
-.h-key .next::before { background: var(--hn) }
-.h-key .in::before { background: #f6ecd2 }
-.h-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(246px, 100%), 1fr)); gap: 0 18px }
-.h-view > svg { width: 100%; flex: 1; min-height: 0; max-height: 402px; margin: 0 auto auto; overflow: visible }
+.h-over { position: relative } .h-names { position: relative; height: 24px } .h-names b { position: absolute; padding-inline-start: 3px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--pl-soft); white-space: nowrap } .h-names .on { color: var(--hc) }
+.h-in > svg { display: block; width: 100%; height: 100% } .h-in > svg.h-flat { width: auto }
 .h-mark { cursor: pointer; outline: none }
-.h-mark path { fill: #e3e7e7; stroke: #fff; stroke-width: 1.5 }
+.h-mark :is(path, rect) { fill: #e3e7e7; stroke: #fff; stroke-width: 1.5 }
 .h-mark text, .h-dt { text-anchor: middle; dominant-baseline: central; font-weight: 600; fill: #6a7076; pointer-events: none }
-.h-mark.in path { fill: #f6ecd2 }
+.h-mark.in :is(path, rect) { fill: #f6ecd2 }
 .h-mark.in text { fill: var(--pl-ink) }
-.h-mark.next path { fill: var(--hn) }
-.h-mark.on path { fill: var(--hc) }
+.h-mark.next :is(path, rect) { fill: var(--hn) }
+.h-mark.on :is(path, rect) { fill: var(--hc) }
 .h-mark.on text { fill: #fff }
-.h-mark:hover path { filter: brightness(.95) }
-.h-mark:focus-visible path { stroke: var(--pl-ink); stroke-width: 3 }
+.h-mark:hover :is(path, rect) { filter: brightness(.95) }
+.h-mark:focus-visible :is(path, rect) { stroke: var(--pl-ink); stroke-width: 3 }
 .h-way { fill: none; stroke: var(--pl-ink); stroke-width: 1.5; opacity: .22; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
 .h-way.on { opacity: .6; stroke-width: 2 }
 .h-dot { fill: #fff; stroke: #c3c9c9 }
 .h-dot.on { fill: var(--pl-ink); stroke: var(--pl-ink) }
 .h-dt.on { fill: #fff }
-.h-list h4:first-child { margin-top: 0 }
-.h-fits { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px }
-.pl .h-fit { flex-direction: column; gap: 0; padding: 3px 6px !important; min-height: var(--tap) }
-.h-fit b { font-weight: 700 }
-.h-fit small { color: var(--pl-soft); font-size: 12px; font-weight: 500 }
-.h-sounds { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 6px }
-.h-sounds label { display: flex; align-items: center; gap: 6px }
-.h-sounds label b { font-weight: 600; border-inline-start: 4px solid var(--c); padding-inline-start: 6px; border-radius: 3px }
+.h-list { display: grid; gap: 6px; align-content: start } .h-list h4 { font-size: 12px; font-weight: 600; color: var(--pl-soft) }
+.h-fits { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 3px }
+.r-harmony.low .h-list { height: 100%; grid-auto-rows: minmax(0, 1fr); align-content: stretch } .r-harmony.low .h-list > div { display: flex; flex-direction: column } .r-harmony.low .h-fits { flex: 1; max-height: 66px; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(48px, 1fr) }
+.pl .h-fit { flex-direction: column; gap: 0; min-width: 0; min-height: 36px; padding: 0 3px !important; border-radius: 3px } .pl .h-fit:not(.on, .next, .in) { background: #f4f6f6; box-shadow: none } .pl .h-fit.in:not(.on, .next) { background: #f6ecd2; box-shadow: none } .pl .h-fit.next:not(.on) { background: var(--hn); box-shadow: none }
+.h-fit b { font-size: 14px; font-weight: 700; line-height: 18px } .h-fit small { color: var(--pl-soft); font-size: 12px; line-height: 14px; font-weight: 500 }
 
-/* (the chosen chord, what could come next, and only then what it is made of) */
-.r-harmony.phone .h-side { display: contents }
-.r-harmony.phone .h-made { order: 1 }
-.r-harmony.phone .h-fitting { order: 2 }
-.r-harmony.phone :is(.h-main, .h-views) { grid-template-columns: minmax(0, 1fr) }
-.r-harmony.phone .h-sounds { display: grid; grid-template-columns: 1fr }
-.r-harmony.phone .h-sounds label { justify-content: space-between }
-.r-harmony.phone .h-next .pl-seg { display: flex; width: 100% }
-.r-harmony.phone .h-next .pl-seg button { flex: 1 1 auto; padding: 0 6px }
+.r-harmony.phone .h-fits { grid-template-columns: repeat(4, 1fr); gap: 6px }
+
+/* on a phone: the chords stay, and one module at a time is under them */
+.h-tabs { display: flex; height: var(--line); border-radius: 6px; background: var(--pl-well); box-shadow: var(--pl-sunk) }
+.pl .h-tabs button { flex: 1 1 auto; min-width: 45px; padding: 0 3px; border-radius: 6px; font-weight: 600; font-size: 14px } .pl .h-tabs [aria-selected=true] { background: #fff; box-shadow: var(--pl-lift) }
+.r-harmony.phone .h-mod > header { height: var(--line) } .r-harmony.phone .h-who .h-in { overflow: hidden auto }
 @media (pointer: coarse) {
-  .r-harmony { --hrow: 96px }
-  .h-ch small { white-space: normal }
-  .h-turns { width: 45px; margin-block: 0 }
-  .h-edge { width: 24px }
-  .pl .h-add { width: 45px }
-  .pl .h-kinds .pl-b, .pl .h-foot .pl-b { min-height: var(--tap); min-width: var(--tap) }
-  .h-what { padding-inline-end: 48px }
+  .h-turns { width: 45px; margin-block: 0 } .h-turns.beside { width: 93px }
+  .h-edge { width: 24px } .pl .h-add { width: 45px }
+  .h-mod > header { height: var(--line) } .pl .h-tools .pl-seg { padding-block: 0 }
+  .pl .h-bar > .pl-b, .pl .h-kinds .pl-b, .pl .h-tools .pl-seg button, .pl .h-tools > .pl-q:not(.pl-tool), .pl .h-any .pl-b, .h-any .pl-in, .pl .h-fit { min-height: var(--tap); min-width: var(--tap) }
+  .h-what { padding-inline-end: 42px } .pl .h-try { right: 0; top: 0 } .pl .h-link { display: block; min-height: var(--tap) }
 }

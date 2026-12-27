@@ -31,12 +31,7 @@
    "about": "Chooses inversions that help the bass move in smaller steps."
   },
   {
-   "name": "Notes",
-   "range": "ON, OFF",
-   "about": "Shows the notes of each chord, and where they go."
-  },
-  {
-   "name": "Known progressions",
+   "name": "Progressions",
    "range": "Menu",
    "about": "Puts in a progression that many songs use."
   },
@@ -46,10 +41,10 @@
    "about": "Opens the tuning, and the music of the world."
   },
   {
-   "name": "Different chords",
-   "range": "Button",
-   "about": "Gives this part chords of its own, when other parts share them.",
-   "on": "/^Different chords for /",
+   "name": "Shared chords",
+   "range": "Menu",
+   "about": "Shows how many parts share these chords, and gives this part chords of its own.",
+   "on": "/share these chords/",
    "sometimes": true
   },
   {
@@ -85,7 +80,7 @@
    "about": "Adds a chord after the last one."
   },
   {
-   "part": "The notes of each chord",
+   "part": "Notes",
    "name": "A voice",
    "range": "C1 to C7",
    "about": "Moves one note of the chord. Drag it up or down.",
@@ -121,21 +116,9 @@
   },
   {
    "part": "This chord",
-   "name": "A beat shorter",
-   "range": "Button",
-   "about": "Takes a beat off the chord."
-  },
-  {
-   "part": "This chord",
    "name": "Length",
    "range": "1 to 16 beats",
    "about": "Sets how long the chord lasts."
-  },
-  {
-   "part": "This chord",
-   "name": "A beat longer",
-   "range": "Button",
-   "about": "Adds a beat to the chord."
   },
   {
    "part": "This chord",
@@ -145,66 +128,66 @@
    "on": "/^[A-G][b#]?[a-z0-9]*(\\/[A-G][b#]?)?$/"
   },
   {
-   "part": "What could come next",
+   "part": "Next",
    "name": "Pressing a chord",
-   "range": "Add after, Change, Only hear it",
+   "range": "Add, Replace, Preview",
    "about": "Sets what a press on a chord does here and in the pictures."
   },
   {
-   "part": "What could come next",
+   "part": "Next",
    "name": "A chord offered",
    "range": "Button",
    "about": "Adds the chord, or puts it in the place of the chosen one.",
    "on": "/^[A-G][b#]?[a-z0-9]*(\\/[A-G][b#]?)?$/"
   },
   {
-   "part": "What could come next",
+   "part": "Next",
    "name": "Hear the move",
    "range": "Button",
    "about": "Plays the move to that chord. The song does not change.",
    "on": "/^Hear the move to /"
   },
   {
-   "part": "Kind of chord",
+   "part": "Kind",
    "name": "Kind",
    "range": "18 choices",
    "about": "Chooses the kind of the chord.",
    "on": "/^(major|minor|major \\d|minor \\d+|\\d+|dim|half dim|aug|sus \\d|add \\d|fifth)$/"
   },
   {
-   "part": "Kind of chord",
+   "part": "Bass",
    "name": "Bass note",
    "range": "13 choices",
    "about": "Puts another note under the chord."
   },
   {
-   "part": "Kind of chord",
+   "part": "Bass",
    "name": "Held bass",
    "range": "13 choices",
    "about": "Holds one bass note under the chords that follow."
   },
   {
-   "part": "Kind of chord",
+   "part": "Bass",
    "name": "Root below",
    "range": "ON, OFF",
    "about": "Adds the root one octave lower."
   },
   {
-   "part": "Chords that fit",
+   "part": "Key",
    "name": "A chord that fits",
    "range": "Button",
    "about": "Hears the chord or puts it in. Those that fit best come first.",
    "on": "/^[A-G][b#]?(m|7|dim|aug)?$/"
   },
   {
-   "part": "How each sound follows",
+   "part": "Follow",
    "name": "Follows",
    "range": "As written, In the scale, By semitones, Chord notes",
    "about": "Sets how one track follows the chords.",
    "on": "/^How .* follows the chords$/"
   },
   {
-   "part": "How each sound follows",
+   "part": "Follow",
    "name": "Make every sound follow",
    "range": "Button",
    "about": "Makes every track follow the chords in the scale."
