@@ -13,7 +13,7 @@
 const Store = root.S88LabStore, K = root.S88SeqKit, W = root.S88YardWorld; if (!Store || !W) return; const TICK = 8, LATE = 0.25, KEPT = 4096;
 const M = () => root.S88, song = () => M().song, state = () => Store.state('yard'), now = () => root.performance.now(), bpmOf = (/** @type {any} */ s, /** @type {number} */ b) => (s.follow ? M().transport.playing && M().transport.bpm || song().bpm || 120 : W.value(s, 'tempo', b));
 /** @type {any} */ const P = { on: false, busy: false, say: '', heard: new Set(), changed: new Set() }, tell = () => { for (const f of [...P.changed]) f(); };
-/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, read = 0, calm = 0; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
+/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, calm = 0; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
 /** beats in a bar of the song */
 const bar = (s = song()) => { const m = s.meter || { num: 4, den: 4 }; return m.num * 4 / m.den; };
 
@@ -40,14 +40,22 @@ P.pitches = (s = state()) => {
 /** a voice as a song of one track */
 const voiced = async (/** @type {string} */ name, /** @type {any} */ tuning) => { const L = root.S88L; await L.presetsReady('patches'); const g = root.S88Schema.migrate(M().initSong(1)), tr = g.tracks[0], rec = root.S88Library.named(L.loadPresets('patches') || [], name); tr.mode = 0; if (rec) tr.patch = L.patchFrom(rec); tr.level = 80; g.master = 85; if (tuning) g.tuning = tuning; return g; };
 const fade = (/** @type {any} */ o) => { clearTimeout(o.rest); if (own === o) own = null; o.gain.gain.setTargetAtTime(0, o.ac.currentTime, 0.2); setTimeout(() => { o.engine.dispose(); o.gain.disconnect(); }, 1500); };
-/** its own engine there and set to the voice; false: it has none, and plays nothing */
+// (one engine is made however many ask for it, and WANTED says whose turn asked last: when that turn is over before the engine is there, it is let go
+// unheard. A stop is the end of a turn)
+/** @type {Promise<boolean> | null} */ let making = null; let wanted = -1, turn = 0;
+const create = async (/** @type {any} */ s) => {
+  /** @type {any} */ let engine = null; const name = s.voice, { tuning } = P.pitches(s); try {
+    const g = await voiced(name, tuning); if (wanted !== turn) return false; engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
+    if (wanted === turn && (await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song'); if (wanted !== turn) { engine.dispose(); return false; }
+    const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination); own = { engine, gain, ac, name, tuning, rest: 0 }; return true;
+  } catch (e) { if (engine) engine.dispose(); if (wanted === turn) { P.say = root.S88L10n.t('yard-no-sound'); (root.S88Faults || console).error('the yard has no voice', e); } return false; }
+};
+/** its own engine there and set to the voice; false: it has none, or nobody waits for it any more, and it plays nothing */
 const voice = async (/** @type {any} */ s) => {
-  const name = s.voice, { tuning } = P.pitches(s);
-  if (own) { clearTimeout(own.rest); if (own.name === name && own.tuning === tuning) return true; const o = own; o.name = name; o.tuning = tuning; await o.engine.call('setSong', JSON.stringify(await voiced(name, tuning))); return true; }
-  /** @type {any} */ let engine = null; try {
-    const g = await voiced(name, tuning); engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
-    const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination); if ((await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song'); own = { engine, gain, ac, name, tuning, rest: 0 }; return true;
-  } catch (e) { if (engine) engine.dispose(); P.say = root.S88L10n.t('yard-no-sound'); (root.S88Faults || console).error('the yard has no voice', e); return false; }
+  const mine = wanted = turn, name = s.voice, { tuning } = P.pitches(s);
+  while (!own) { making = making || create(s).finally(() => { making = null; }); const ok = await making; if (mine !== turn) return false; if (!ok) return false; }
+  const o = own; clearTimeout(o.rest); if (o.name === name && o.tuning === tuning) return true; o.name = name; o.tuning = tuning;
+  const g = await voiced(name, tuning); if (own !== o || o.name !== name || o.tuning !== tuning) return mine === turn && own === o; await o.engine.call('setSong', JSON.stringify(g)); return mine === turn;
 };
 const off = (/** @type {string} */ key) => { const r = ringing.get(key); if (!r) return; ringing.delete(key); clearTimeout(r.timer); if (r.t < 0) { if (own) own.engine.call('noteOff', 0, r.n, 64); } else M().noteOff(r.t, r.n); };
 const ring = (/** @type {number} */ t, /** @type {number} */ n, /** @type {number} */ v, /** @type {number} */ ms) => { const key = t + '/' + n; off(key); if (t < 0) { if (!own) return; own.engine.call('noteOn', 0, n, v); } else M().noteOn(t, n, v); ringing.set(key, { t, n, timer: setTimeout(() => off(key), Math.max(40, ms)) }); };
@@ -59,40 +67,50 @@ const sound = (/** @type {any} */ q) => {
 
 // ---------------------------------------------------------------- the clock
 // where the song is, in beats, between the times that the engine says it; and which of its beats is the yard's first
-const clock = { at: 0, when: 0, said: NaN, base: /** @type {number | null} */ (null) };
+const clock = { at: 0, when: 0, said: NaN, came: NaN, base: /** @type {number | null} */ (null) };
 const songBeat = (/** @type {number} */ t) => { const T = M().transport, pos = (T.posSteps || 0) / 4, guess = clock.at + (t - clock.when) / 60000 * (T.bpm || song().bpm || 120); if (pos !== clock.said) { const off = pos - guess; clock.at = Number.isNaN(clock.said) || Math.abs(off) > 0.5 ? pos : guess + off * 0.2; clock.said = pos; } else clock.at = guess; clock.when = t; return clock.at; };
-const unlock = () => { clock.base = null; clock.said = NaN; };
+const unlock = () => { clock.base = null; clock.said = clock.came = NaN; };
 /** how far it should have come by now */
 const goal = (/** @type {number} */ t, /** @type {any} */ s) => {
   if (!s.follow || !M().transport.playing) { if (clock.base != null || !Number.isNaN(clock.said)) unlock(); return beats + Math.min(LATE, (t - last) / 1000) * bpmOf(s, beats) / 60; }
   const at = songBeat(t), long = bar(); if (clock.base == null) clock.base = Math.ceil((at - beats) / long - 1e-6) * long;
-  // (the song has gone somewhere else, round its loop or by a hand: the bars still meet, and the yard's own time goes on)
-  if (Math.abs(at - clock.base - beats) > long) { clock.base = Math.round((at - beats) / long) * long; if (at - clock.base - beats > 0.25) clock.base += long; }
+  // (the song has gone somewhere else, round its loop or by a hand: the bars still meet, and the yard's own time goes on. A loop may be
+  // one bar long, so what tells is that the song went back, or on faster than it plays, and not how far it is from the yard)
+  const gone = at < clock.came - 0.25 || at > clock.came + LATE * 8 || Math.abs(at - clock.base - beats) > long; clock.came = at;
+  if (gone) { clock.base = Math.round((at - beats) / long) * long; if (at - clock.base - beats > 0.25) clock.base += long; }
   return Math.max(beats, Math.min(at - clock.base, beats + LATE * 2));
 };
+// (a phone puts the sound to sleep with the page, and a call does it too: the yard sleeps with it. Its notes are let go, nothing is kept for
+// later, no timer runs, and it goes on from there when the sound is back. RAN: the sound has been heard to run since the start)
+let ran = false; /** @type {any} */ let asleep = null;
+const sounds = () => (own && P.track() < 0 ? own.ac : root.S88Web?.context?.()) || null, wake = () => { if (!asleep || asleep.state !== 'running') return; asleep.removeEventListener('statechange', wake); asleep = null; if (P.on) { last = now(); unlock(); loop(); } };
+const sleep = (/** @type {any} */ ac) => { asleep = ac; w.drop(); for (const k of [...ringing.keys()]) off(k); ac.addEventListener('statechange', wake); };
+const rouse = () => { if (asleep) { asleep.removeEventListener('statechange', wake); asleep = null; } ran = false; };
 const loop = () => {
-  timer = 0; if (!P.on) return; const t = now(), s = state(); beats = goal(t, s); last = t;
+  timer = 0; if (!P.on || asleep) return; const ac = sounds(); if (ac) { if (ac.state === 'running') ran = true; else if (ran) { sleep(ac); return; } } const t = now(), s = state(); beats = goal(t, s); last = t;
   while (w.beat < beats) w.step();
-  while (read < w.out.length) { const q = w.out[read++]; due.push({ ...q, at: W.tight(s, q.b) }); }
+  for (const q of w.out.splice(0)) due.push({ ...q, at: W.tight(s, q.b) });
   if (due.length) { const wait = []; for (const q of due) if (q.at <= beats + 1e-6) { log.push(q); try { sound(q); } catch (e) { (root.S88Faults || console).error('the yard', e); } } else wait.push(q); due = wait; if (log.length > KEPT) log.splice(0, log.length - KEPT); }
   if (!P.on) return; if (w.still() && !due.length) { calm = calm || t; if (t - calm > 1500) { P.stop(); return; } } else calm = 0;
   timer = setTimeout(loop, TICK); if (timer && /** @type {any} */ (timer).unref) /** @type {any} */ (timer).unref();
 };
-const begin = () => { const s = state(); if (w) w.free(); w = W.make(s); was = s; beats = 0; read = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
+const begin = () => { const s = state(); if (w) w.free(); w = W.make(s); was = s; beats = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
 /** the song's yard is another: it goes on with it. Another start begins again */
-const follow = () => {
+const follow = (/** @type {string} */ why) => {
+  // (another song: what was played belongs to the one before. The yard of this one begins)
+  if (why === 'load') { log = []; due = []; if (P.on) { for (const k of [...ringing.keys()]) off(k); begin(); if (P.track() < 0) void voice(was); } return; }
   if (!P.on) return; const s = state(); if (own && P.track(s) < 0 && own.tuning !== P.pitches(s).tuning) void voice(s); if (s === was) return; const old = was; was = s;
   if (s.preset && s.preset !== old.preset) begin(); else w.change(s); if (s.follow !== old.follow) unlock();
   if (P.track(s) < 0 && (s.voice !== old.voice || P.track(old) >= 0)) void voice(s);
 };
-let listens = false, turn = 0;
+let listens = false;
 P.start = async () => {
   if (P.on || P.busy) return P.on; const mine = ++turn; P.busy = true; P.say = ''; tell(); let ok = true;
-  try { if (M().start) M().start(); if (!W.on) await W.ready(); if (P.track() < 0) ok = await voice(state()); } catch (e) { ok = false; P.say = root.S88L10n.t('yard-no-world'); (root.S88Faults || console).error('the yard', e); }
+  try { if (M().start) M().start(); if (!W.on) await W.ready(); if (P.track() < 0) ok = await voice(state()); } catch (e) { ok = false; if (mine === turn) P.say = root.S88L10n.t('yard-no-world'); (root.S88Faults || console).error('the yard', e); }
   if (mine !== turn) return false; P.busy = false; if (!ok) { tell(); return false; }
   if (!listens && root.S88Doc) { listens = true; root.S88Doc.listeners.push(follow); } P.on = true; begin(); tell(); loop(); return true;
 };
-P.stop = () => { ++turn; const was = P.on; P.on = P.busy = false; clearTimeout(timer); timer = 0; for (const k of [...ringing.keys()]) off(k); if (own) { const o = own; clearTimeout(o.rest); o.rest = setTimeout(() => fade(o), 20000); } if (was) { w.free(); w = null; } tell(); };
+P.stop = () => { ++turn; const was = P.on; P.on = P.busy = false; clearTimeout(timer); timer = 0; rouse(); for (const k of [...ringing.keys()]) off(k); if (own) { const o = own; clearTimeout(o.rest); o.rest = setTimeout(() => fade(o), 20000); } if (was) { w.free(); w = null; } tell(); };
 P.again = () => { if (P.on) begin(); };
 Object.defineProperty(P, 'beat', { get: () => (P.on ? w.beat : 0) }); Object.defineProperty(P, 'bpm', { get: () => bpmOf(state(), P.beat) });
 
@@ -101,12 +119,11 @@ P.poses = () => { if (P.on) return w.poses(); if (!W.on) return null; const s = 
 P.hold = (/** @type {string} */ key, /** @type {number} */ x, /** @type {number} */ y) => P.on && w.hold(key, x, y); P.drop = () => { if (P.on) w.drop(); };
 /** a finger across a thing, or a knock on it: while it plays it is one of its notes; else it is only heard */
 P.strum = async (/** @type {number} */ id, power = 6) => {
-  if (P.on) { w.strum(id, power); return; } if (!W.on) await W.ready(); P.poses(); const s = still.s; if (P.track() < 0 && !(await voice(s))) return; if (M().start) M().start(); if (!still || still.s !== s) return;
+  if (P.on) { w.strum(id, power); return; } const mine = turn; if (!W.on) await W.ready(); if (mine !== turn) return; P.poses(); const s = still.s; if (P.track() < 0 && !(await voice(s))) return; if (M().start) M().start(); if (!still || still.s !== s) return;
   const x = W.make(s); x.strum(id, power); const q = x.out[0]; x.free(); if (q) sound(q); if (own && !P.on) { const o = own; clearTimeout(o.rest); o.rest = setTimeout(() => { if (!P.on) fade(o); }, 20000); }
 };
 /** the last whole bars it has played, as many as it is set to; before there are so many, all from the start */
 P.played = (s = state(), g = song()) => { const b = bar(g), end = P.on ? beats : log.length ? log[log.length - 1].at + 0.01 : 0, most = s.bars * b; if (!log.length) return null; const to = end <= most ? Math.min(most, Math.ceil(end / b) * b) : Math.floor(end / b) * b, start = Math.max(0, to - most), events = log.filter(q => q.at >= start - 0.03 && q.at < to - 0.03).map(q => ({ ...q, b: q.at - start })); return events.length ? { events, beats: to - start } : null; };
-P.forget = () => { log = []; };
 root.S88YardPlayer = P;
 if (typeof module !== 'undefined' && module.exports) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

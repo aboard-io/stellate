@@ -19,12 +19,13 @@ mix them (a moon that drops balls, a swing in a garden, all of it).
 ## Its own time
 
 - **Start** and **Stop** are the yard's. They never start, stop or move the song. The song may be still, or play.
-- It goes at its own speed. **Follow the song** takes the song's tempo instead and begins on a bar; while the song is still it waits.
+- It goes at its own speed. **Follow the song** takes the song's tempo instead and begins on a bar. While the song is
+  still there is nothing to follow, and it goes on by itself at that tempo.
 - It sounds in a voice of its own, or through any track's instrument.
 - **Write notes** puts what was just played in the song as an ordinary pattern: one step of Undo.
 - **Play with the song** makes it the source of a track's notes, as the other sequencers do. It needs no room open for that,
   and what is exported has it too: sound, stems, MIDI, the score, film and projects.
-- When nothing moves any more it stops by itself.
+- When nothing moves any more it stops by itself. When a phone puts the sound to sleep it sleeps too, and goes on from there.
 - Notes keep to the app's own Lock. Its button is the same one a track has. In its own voice a lock that lies
   between the keys sounds at its own pitch, and so do the notes that are written. Played live through a track it sounds the nearest key.
 

@@ -187,3 +187,4 @@ yard-far = Further
 yard-playing = The yard is playing.
 yard-resting = Everything has come to rest.
 yard-copy = Another
+yard-lfo-part = LFO { $n }, { $target }: { $name }

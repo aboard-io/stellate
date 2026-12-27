@@ -18,7 +18,7 @@ const notesOf = (/** @type {any} */ r) => r.notes.map((/** @type {any} */ q) => 
 const stood = (/** @type {any} */ song, whole = false) => {
   const s = st(), t = s.track, now = song.tracks[t]; if (!now || !World.on) return song;
   // (what it plays is worked out a little at a time: until it is, what stood before goes on)
-  const e = K.env(song, t), beats = Math.min(s.bars, Math.floor(K.MOST / e.span)) * e.span / World.perBeat(e, song); if (whole || World.warm(s, beats, () => M.commit())) last = { t, r: plan(t, { fresh: true, state: s, song }) }; else if (!last || last.t !== t) return song; const r = last.r;
+  const e = K.env(song, t), beats = Math.min(s.bars, Math.floor(K.MOST / e.span)) * e.span / World.perBeat(e, song); if (whole || World.warm(s, beats, () => M.commit())) last = { t, of: W.S88Doc.loads, r: plan(t, { fresh: true, state: s, song }) }; else if (!last || last.t !== t || last.of !== W.S88Doc.loads) return song; /* (of another song) */ const r = last.r;
   const p = now.cur ?? 0, pick = (/** @type {any} */ x) => (/** @type {number} */ v, /** @type {number} */ i) => (i === t ? x : v);
   return [O.set(['scenes'], song.scenes.map((/** @type {any} */ c) => ({ ...c, pats: c.pats.map(pick(p)) }))), O.set(['sections'], song.sections.map((/** @type {any} */ c) => (c.pc ? { ...c, pc: c.pc.map(pick(-1)) } : c))), O.set(['tracks', t, 'patterns'], now.patterns.map((/** @type {any} */ pat) => { const next = { ...pat, len: r.len, notes: notesOf(r), lanes: [], subs: [] }; delete next.mangles; delete next.shaped; return next; }))].reduce((all, op) => O.apply(all, op), song);
 };
