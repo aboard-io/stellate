@@ -29,28 +29,38 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 ```
 
 - `key` is all that the picture depends on besides time. While it is the same, nothing moves and nothing fades, nothing is drawn.
-- `view` draws at most 30 times a second, twice a second for a person who wants less motion, and not at all out of sight. A panel that is
-  not seen gives its context back after 1.5 seconds.
+- When the sound stops it is drawn once more as it is then, and on until the glow has gone.
+- `view` draws at most 30 times a second, about 20 on a phone unless a hand is moving it, twice a second for a person who wants less motion, and
+  not at all out of sight. A panel that is not seen gives its context back after 1.5 seconds.
+- `pen.keep(name, key, draw)` draws what stands still once, and copies it until `key` is another: scales, words, a voice at rest.
 - Without WebGL 2 the same calls are drawn on a plain canvas, without the glow.
 - A drum machine (`ui/kit/drum-bench.js`) says `picture.light = { kind, house, o, put }`.
-- Handles are `D.ring(way, r)` in a drawing and `D.hand(g, x, y, way)` on a canvas: blue light on the glass, the only blue there. They
-  stand still or move only by hand; what the sound does is shown by the light.
+- Handles are `D.ring(way, r)` and `D.tab(text)` in a drawing, and `D.hand(g, x, y, way, lit)` on a canvas. One rule: blue on the glass is
+  what a hand can move, and nothing else there is blue. At rest it is a thin open ring; it is full light under the finger, the pointer or the
+  keyboard's focus. It never lies on what it explains: it has a dark place of its own, beside it or under it. Its target is 44 px on a phone,
+  apart from the next at every setting. It stands at the setting; what the sound does is shown by the light.
+- A slider on the panel's metal is a cap like the panel's others, not blue.
+- On a phone the glass is no more than about 45% of the height above the keys, so that the first controls are in view.
 - `made: true` in a panel's definition gives it the rendered edges and keys. Its surfaces are `paint`, `wrinkle`, `moulded`, `satin` and
   `walnut` (`ui/kit/parts.js`).
 
 ## What the light means
 
 - **CHANDELIER, vector.** Each voice draws a figure of its three oscillators, pushed along three directions after its own ladder: it is sharp
-  when the filter is open and round when it is shut, as bright as the voice is loud, and it turns as the three beat.
-- **SNAPPER, raster.** The nearest ribbon is what the two filters let through now, with the note's own partials standing in it; each ribbon behind it is
-  a moment earlier.
-- **TAPROOT, LEDs and bulbs.** Each oscillator and each of its divided tones is a source of rings, wider by as much as it is divided, red for the
-  first and green for the second; the small field shows which beats each divider lets through, and a bulb burns over the step that is heard.
-- **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck; over them run the
-  six square waves of the metal, each with its own period.
+  when the filter is open and round when it is shut, as bright as the voice is loud, and it turns as the three beat. SYNC holds the second to the
+  first, SLOW makes the third a push, and with KEYS off the third keeps its own pitch. Press a voice, and the four lines under them are its own: how
+  far each oscillator is out, and its filter.
+- **SNAPPER, raster.** The nearest ribbon is what the two filters let through now; each ribbon behind it is a moment earlier. While a note sounds, what stands in
+  it are the partials the two oscillators play, by their waves, octaves and levels, with the noise and the ring. The handles and the read-outs are the
+  settings. A green mark on the scale is where the envelope and the LFO have each filter at the moment.
+- **TAPROOT, LEDs and bulbs.** Each oscillator is a source of rings, red for the first and green for the second, amber where they cross, and closer
+  the higher it is. A tone divided by N makes every Nth ring brighter, by its level. The small field shows which beats each divider lets through, and a bulb burns
+  over the step that is heard.
+- **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck. Over them run the
+  six square waves of the metal voice that is heard, a hat or the cymbal, each with its own period.
 
 CHANDELIER's figures and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
-sound itself: a figure turns at the beat's rate but never faster than four turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
+sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
 are the unit's own.
 
 ## Surfaces and housings
@@ -65,18 +75,20 @@ and black with alpha and lie over any colour. All have one light, over the left 
 
 ## What it costs
 
-Milliseconds of the page's own thread in each second, with the rack open and notes sounding, on one Mac. The phone is that Mac's processor made four times slower.
-A second is 1000. The graphics processor's own time is not measured.
+Milliseconds of the page's own thread in each second, with the rack open and notes sounding, on one Mac in ordinary use. The phone is that Mac's
+processor made four times slower. A second is 1000. "Before" is the first version of the same four, measured in turn with this one. The page
+spends about 30 of these without any display (MAYFLY, with the song running: 100 at a desk and 75 on a phone). The graphics processor's own time is not
+measured, and the same reading differs by a tenth or two from one run to the next.
 
-| | Desk, now | Desk, the old picture | Phone, now | Phone, the old picture |
+| | Desk, before | Desk, now | Phone, before | Phone, now |
 | --- | --- | --- | --- | --- |
-| CHANDELIER, 4 voices | 43 | 26 | 106 | 22 |
-| SNAPPER | 45 | 35 | 96 | 60 |
-| TAPROOT, three displays | 47 | 69 | 105 | 140 |
-| MAYFLY, a beat playing | 104 | 108 | 107 | 114 |
+| CHANDELIER, 4 voices | 48 | 36 | 105 | 65 |
+| SNAPPER | 51 | 45 | 105 | 59 |
+| TAPROOT, three displays | 52 | 55 | 116 | 73 |
+| MAYFLY, a beat playing | 103 | 107 | 109 | 96 |
 
-A display draws 23 to 25 frames a second while it moves, and none at rest. The pictures are 158 KB in all, each loaded when a panel first
-needs it; `display.js` is 35 KB, 13 KB packed.
+A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 158 KB in all, each loaded when a panel first
+needs it; `display.js` is 39 KB, 14 KB packed.
 
 ## The other sixteen
 

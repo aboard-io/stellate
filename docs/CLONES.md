@@ -47,7 +47,7 @@ Each is a unit (`src/stellate88/Unit*.cpp`), a rack that mounts whole, with a ja
 | BASEMENT | the sub is a cellar under a house | one oscillator, and its divided self below the ground line. The levels are lights in the rooms | the rooms, as loud as they are. The stairs are the steps |
 | CRICKET | an insect with a flat battery | the oscillators count a stair of 16. The battery sets how much the chips bend | the battery, and the legs at the oscillators' rates |
 | TANDEM | two riders on one frame | one key: both ride it. Two keys: the first takes the low one. The road is the filter, in three makes | which rider has which key |
-| TAPROOT | two tones and their undertones | each is a source of rings on a field of dies, so many times wider as it is divided, 1 to 16 | the four counters' marks as they come round, and a bulb over the step that is heard |
+| TAPROOT | two tones and their undertones | each tone is rings on a field of dies, and one divided by 1 to 16 makes one ring in that many brighter | the four counters' marks as they come round, and a bulb over the step that is heard |
 | TRIPHAMMER | a wheel of eight cams | a cam has a pitch and a force. A key trips the next one, or the wheel turns by itself | the cam, and the three blows falling |
 
 ### The circuits
