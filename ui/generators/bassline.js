@@ -57,7 +57,7 @@ const FIELDS = {
   tones: ['words', 'The notes of the chord it plays, and how often', TONES], steps: ['percent', 'How often it goes by step'], repeats: ['percent', 'How often it plays a note again'],
   figures: ['figures', 'Figures it is known for, each a list of degrees over the root: 0 the root, 4 the fifth, 7 the octave'], phrases: ['phrases', 'Which bars return: "aaab", or several and how often'], chorus: ['words', 'What it does in the chorus', CHORUS],
 };
-const Bassline = generator('bassline', { STYLES: (root.S88BasslineStyles || require('./bassline-styles.js')).STYLES, FIELDS, PLAIN, compose, sketch, WAYS, TONES, CHORUS });
+const Bassline = generator('bassline', { STYLES: (root.S88Styles || require('./styles.js')).bassline, FIELDS, PLAIN, compose, sketch, WAYS, TONES, CHORUS });
 root.S88Bassline = Bassline;
 if (typeof module !== 'undefined') module.exports = Bassline;
 })(typeof window !== 'undefined' ? window : globalThis);

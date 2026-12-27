@@ -34,6 +34,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The signal chain, measured](SIGNAL-CHAIN.md) | Every stage a sample passes, its limits, what it measures, what to fix next |
 | [SMART MIX](SMART-MIX.md) | How it listens, where it puts each part, and how we know it does |
 | [The specification](STELLATE88.md) | Every part, by section number. Comments in the code cite it |
+| [Content in SPL](SPL-CONTENT.md) | What a musician or a designer writes in scripts, what is made from them, and what stays in JavaScript |
 | [The genre model](GENRE-MODEL.md), [genres](GENRES.md), [reading a genre](GENRE-READING.md) | What a genre holds, how unlike they come out, what is weak, and how to write one |
 | [The interface rules](HIG.md) | Controls, words, colour and size |
 | [The graph](GRAPH.md) | Everything STELLATE can do, by name: how another interface reads it and runs it |

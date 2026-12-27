@@ -9,7 +9,7 @@
 // No screen and no engine: stellate.js, the genre's page, the tools and the tests use it.
 (function (root) {
 'use strict';
-const { dice, pick, some, one, generator, cells, threes, thick, thin } = root.S88Generators || require('./core.js'), { STYLES } = root.S88MelodyStyles || require('./melody-styles.js');
+const { dice, pick, some, one, generator, cells, threes, thick, thin } = root.S88Generators || require('./core.js'), { melody: STYLES } = root.S88Styles || require('./styles.js');
 const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** the ways a tune is made */
 const WAYS = {
