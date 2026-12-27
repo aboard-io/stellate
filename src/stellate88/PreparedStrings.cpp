@@ -254,7 +254,7 @@ void Strings::strike(int key, float vel) {
     for (int s = 0; s < q.S; ++s) a->hit[s] /= all_;
     a->K *= 1 - 0.65 * shift; a->mu += 0.1 * shift;
     for (int s = 0; s < q.S; ++s) y += a->hit[s] * place(q, s, q.hit);
-    a->y = y; a->chi = q.chiHit / q.S; a->rest = q.restHit;
+    a->y = y; a->chi = q.chiHit / float(q.S); a->rest = q.restHit;
     // the board lets the note out over some ms. Where the string sounded already, there is less to hold back
     const float still = std::clamp(1 - level(key) * 6, 0.f, 1.f);
     q.bloomNow = std::max(q.bloomNow, q.bloom * still);
@@ -271,9 +271,9 @@ void Strings::drop(int key, float at, float grams, float speed) {
         float* phi = hamPhi + i * MOST_PARTIALS; float chi, rest;
         shape(q, std::clamp(at, 0.02f, 0.98f), 2e-3f, phi, chi, rest);
         for (int s = 0; s < q.S; ++s) a.hit[s] = 1. / q.S;
-        a.phi = phi; a.at = at; a.kg = grams * 1e-3; a.K = 3e7; a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / q.S; a.rest = rest;
+        a.phi = phi; a.at = at; a.kg = grams * 1e-3; a.K = 3e7; a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / float(q.S); a.rest = rest;
         double y = 0;
-        for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
+        for (int s = 0; s < q.S; ++s) y += double(place(q, s, phi)) / q.S;
         a.y = y;
         return;
     }
@@ -551,7 +551,7 @@ void Strings::finger(int which, int key, float at, float press_) {
         for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - 1) * APART));
         ready(*p); leans(f.key);
         for (int j = 0; j < p->n; ++j) { Port& a = ports[p->first + j]; a.y = place(k[f.key], a.s, a.phi); a.was = 0; } // (it comes down where the string is)
-        if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += ports[p->first + j].y / p->n; p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
+        if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += double(ports[p->first + j].y) / p->n; p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
     }
 }
 
