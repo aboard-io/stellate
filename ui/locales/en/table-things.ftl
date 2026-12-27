@@ -415,9 +415,10 @@ tablething-clarinet-about = A clarinet that stands in a jar. Play it, flood it, 
 tablething-clarinet-when-knocked = It jumps against the reed, and the note with it.
 tablething-clarinet-when-blown = Nothing. The player has more breath than any fan.
 tablething-clarinet-when-wet = Nothing. It is standing in it already.
-tablething-clarinet-when-tied = What comes in is sung into the mouthpiece, over the breath.
+tablething-clarinet-when-tied = One is sung into the mouthpiece, over the breath, the other sounds into the bell. With no breath the tube answers both.
 tablething-clarinet-when-alone = Silent. All its fingers are up.
 tablething-clarinet-ins-0 = What the player sings into it
+tablething-clarinet-ins-1 = What sounds into its bell
 tablething-clarinet-outs-0 = The clarinet
 tablething-clarinet-group-0 = The player
 tablething-clarinet-group-1 = The clarinet
@@ -459,6 +460,9 @@ tablething-clarinet-dial-water-hint = How high it stands over the bell. Low note
 tablething-clarinet-dial-loud-name = Loudness
 tablething-clarinet-dial-loud-unit = x
 tablething-clarinet-dial-loud-hint = How loud the clarinet is on the table.
+tablething-clarinet-dial-hears-name = Hears
+tablething-clarinet-dial-hears-unit = %
+tablething-clarinet-dial-hears-hint = How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch.
 
 # Clavinet
 tablething-clavinet-title = Clavinet
@@ -1947,9 +1951,10 @@ tablething-trombone-about = A trombone that hangs bell down over a tank. Play it
 tablething-trombone-when-knocked = It jumps against the lips, and the note with it.
 tablething-trombone-when-blown = Nothing. The player has more breath than any fan.
 tablething-trombone-when-wet = Nothing. The bell looks down, and it runs off.
-tablething-trombone-when-tied = What comes in is sung into the mouthpiece, over the breath.
+tablething-trombone-when-tied = One is sung into the mouthpiece, over the breath, the other sounds into the bell. With no breath the tube answers both.
 tablething-trombone-when-alone = Silent. The water comes up inside it, slowly.
 tablething-trombone-ins-0 = What the player sings into it
+tablething-trombone-ins-1 = What sounds into its bell
 tablething-trombone-outs-0 = The trombone
 tablething-trombone-group-0 = The player
 tablething-trombone-group-1 = The horn
@@ -2016,6 +2021,9 @@ tablething-trombone-dial-wheel-mark-3 = 1 bar
 tablething-trombone-dial-loud-name = Loudness
 tablething-trombone-dial-loud-unit = x
 tablething-trombone-dial-loud-hint = How loud the trombone is on the table.
+tablething-trombone-dial-hears-name = Hears
+tablething-trombone-dial-hears-unit = %
+tablething-trombone-dial-hears-hint = How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch.
 
 # Tuning machine
 tablething-tuner-title = Tuning machine

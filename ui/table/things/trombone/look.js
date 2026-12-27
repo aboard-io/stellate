@@ -34,7 +34,7 @@ const face = t => { const w = live(t, 'WATER', 6, 26, 60); return w > -4 ? RIM +
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
 S88TableLook('trombone', {
-  ends: { in: [[-22, 157, -4]], out: [[40.4, 6, 12]] }, front: true,
+  ends: { in: [[-22, 157, -4], [40.4, 12, 8]], out: [[40.4, 6, 12]] }, front: true,
   shapes(K) {
     const side = K.roll(PI / 2), glass = [-1, 1].flatMap(s => [[K.box(W, H, 0.5, 0.15), K.at(0, H / 2, s * D / 2)], [K.box(0.5, H, D, 0.15), K.at(s * W / 2, H / 2, 0)]]), r1 = (OUT - IN) / 2, r2 = (BELL - OUT) / 2;
     // the bell, from its rim up: outside, over the rolled rim, and inside again

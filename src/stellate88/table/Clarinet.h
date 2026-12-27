@@ -72,6 +72,12 @@ public:
         return (down & SIDE4) ? HOLE[17] : top;
     }
 
+    // the lowest note that the pipe has when the air gets out so high over the bell, Hz: between the holes, as between the notes
+    static float sounds(float at) {
+        int i = 0; while (i < 17 && HOLE[i + 1] < at) ++i;
+        return 440 * s88m::exp2((float(50 + i - 69) + std::clamp((at - HOLE[i]) / (HOLE[i + 1] - HOLE[i]), 0.f, 1.f)) / 12);
+    }
+
 private:
     struct Body {
         float level = -6;                 // the water, cm over the bell's end
@@ -174,8 +180,9 @@ public:
         horn.op.env = Env(24, 300, 100, 60);
         horn.op.cons = 55; horn.op.breath = 0; horn.z = 36 / 127.f;
         horn.tongue = 0.62f; horn.wander = 3.5f;
+        horn.bore.provision(sr, 100); horn.takes = 2;
         horn.deeds = &deeds; horn.provision(sr);
-        deeds.shake = shake; deeds.clock = &clock;
+        deeds.far = horn.far; deeds.shake = shake; deeds.clock = &clock;
         wood.provision(sr, SHAPE, 8);
     }
     void reset() override { horn.rest(); wood.rest(); fizz.rest(); std::fill_n(shake, STEP, 0.f); tone = loud = open = 0; fresh = true; }
@@ -195,6 +202,7 @@ public:
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
         fingers(w); water(w); done(w);
         if (!w.silent) horn.step(w, b.he, other);
+        horn.bore.tune(deeds, 2 * double(sounds(b.out)), -1, double(deeds.keep), 1500, Blown::GIVES);
         wood.tuned(std::clamp(b.level / 20, 0.f, 2.f), 1 - 0.25f * std::clamp(b.level / 50, 0.f, 1.f));
         wood.step();
     }
@@ -227,24 +235,27 @@ public:
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
-        const float gain = w.dial(D::LOUD);
+        const float gain = w.dial(D::LOUD), hears = w.dial(D::HEARS) * 0.01f;
+        std::array<float, STEP> air {};
+        if (hears > 0) air = w.heard(w.me().place({ 0, 0, 4 + b.out }), Blown::GIVES * gain);
         if (fresh) { fresh = false; heard = b.bubbles; }
         if (heard != b.bubbles) { heard = b.bubbles; if (!w.silent) fizz.pop(b.bubble, horn.sr); }
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
             const float knock = wood.tick(at);
             shake[at] = 0.9f * wood.jolt; clock = at;
-            const float y = horn.tick(0.5f * (in.l[0][i] + in.r[0][i]) * 2);
+            const float sung = 0.5f * (in.l[0][i] + in.r[0][i]), into = 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)];
+            const float tube = horn.answers(b.he, at, into, sung, deeds.shut), y = horn.tick(sung * 2);
             tone += (std::fabs(y) - tone) * 0.0008f;
-            const float z = 0.75f * y + 0.5f * knock + fizz.tick();
+            const float z = 0.75f * y + tube + 0.5f * knock + fizz.tick();
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
-        wood.settle();
+        wood.settle(); horn.bore.settle();
         open = horn.st() ? kind::reedOf(horn.st()) : 1;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }
-    bool quiet() const override { return !horn.on() && wood.quiet() && fizz.quiet(); }
+    bool quiet() const override { return !horn.on() && horn.bore.quiet() && wood.quiet() && fizz.quiet(); }
     int tell(float* to) const override {
         uint32_t down = 0; for (int i = 0; i < DOES; ++i) down |= uint32_t(b.finger[i] > 0.5f) << i; // (what is pressed: Does)
         to[0] = float(down); to[1] = std::clamp(open, 0.f, 2.f); to[2] = b.he.held ? std::min(1.f, 1.2f * b.he.air) : 0; to[3] = b.level; to[4] = b.in;

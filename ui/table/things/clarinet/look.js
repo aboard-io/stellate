@@ -59,7 +59,7 @@ const hurt = t => { const n = t.told.length > 11 ? t.told[10] : 0, c = t.told.le
 const parts = t => Math.max(Math.round(t.at('PARTS') / 100 * 3), hurt(t).off), face = t => LOW + live(t, 'WATER', 3, 60, 60);
 
 S88TableLook('clarinet', {
-  ends: { in: [[-6, 84, 0]], out: [[10.5, 1, 4]] }, front: true,
+  ends: { in: [[-6, 84, 0], [10.5, 1, -4]], out: [[10.5, 1, 4]] }, front: true,
   shapes(K) {
     const made = {}, out = (a, r, y) => K.mul(K.at(...place(a, r, y)), K.mul(K.turn(-a), K.roll(PI / 2))), band = (r, y, h, fat = 0.12) => [[r, y - h], [r + fat, y - h + 0.06], [r + fat, y + h - 0.06], [r, y + h]];
     const pipe = (from, to) => K.lathe([[0.75, from], [wide(from), from], ...Array.from({ length: 21 }, (_, i) => { const y = from + 0.02 + (to - from - 0.04) * i / 20; return [wide(Math.min(y, to - 0.01)), y]; }), [0.75, to]], 40);

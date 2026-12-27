@@ -27,6 +27,7 @@ struct Deeds {
     float hiss = 1;        // how much is heard of the breath that leaks beside the lips
     // ---- what shakes the player: how far the lips are parted by it (mm), a value a sample
     const float* shake = nullptr;
+    const float* far = nullptr; // and what sounds into the open end of the bore, a value a sample as well (Brass.cpp, Reed.cpp)
     const int* clock = nullptr; // (which sample of them it is now)
     // ---- wood, strings and skins (Bowed.cpp, Guitar.cpp and the drums say what each is to them)
     float air = 1;         // the air left in the body, 1 all of it

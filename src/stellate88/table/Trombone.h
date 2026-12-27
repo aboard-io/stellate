@@ -266,8 +266,9 @@ public:
         horn.afresh = true; horn.least = 0.30f; horn.tongue = 0.72f;
         horn.op.damp = 50; horn.op.breath = 0; horn.op.snap = 0; horn.op.cons = 60;
         horn.deeds = &deeds;
+        horn.bore.provision(sr, 36); horn.takes = 2;
         horn.provision(sr);
-        deeds.shake = shake; deeds.clock = &clock;
+        deeds.far = horn.far; deeds.shake = shake; deeds.clock = &clock;
         brass.prepare(MODES, sr);
         parts = WHOLE; metal(0);
         for (int i = 0; i < MODES; ++i) { brass.b[0][i] = 1; brass.op[0][i] = 1 / (1 + 0.04f * float(i)); brass.op[1][i] = i < 8 ? 1.f : 0.f; }
@@ -301,6 +302,7 @@ public:
         hammer(w);
         done(w);
         if (!w.silent) horn.step(w, b.he, other);
+        horn.bore.tune(deeds, 58.27 * s88m::exp2(-double(b.slide) / 12), 1, double(deeds.keep), 900, Blown::GIVES);
         metal(std::max(0.f, b.level));
         // the horn on its stand, thrown and coming back, ten times a second
         b.joltV += (-b.jolt * 3900 - b.joltV * 22) * w.dt;
@@ -341,9 +343,11 @@ public:
     bool meets(World& w, Loose& q) override { const float v = length(q.v); if (v > 12) hit(w, q.grams, v, 0.2f, 0.1f, 0); return false; }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
-        const float gain = w.dial(D::LOUD), wet = std::clamp(b.level / 8, 0.f, 1.f);
+        const float gain = w.dial(D::LOUD), hears = w.dial(D::HEARS) * 0.01f, wet = std::clamp(b.level / 8, 0.f, 1.f);
         if (fresh) { fresh = false; heard = b.bubbles; }
         if (heard != b.bubbles) { heard = b.bubbles; pop(w); }
+        std::array<float, STEP> air {};
+        if (hears > 0) air = w.heard(w.me().place({ 7, 0, RIM - 2 }), Blown::GIVES * gain);
         const float decay = 1 - 6 / float(horn.sr), roll = 1 - 3 / float(horn.sr);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
@@ -359,15 +363,16 @@ public:
             const float knock = clack.tick(at);
             shake[at] = 0.13f * low + 1.2f * b.jolt; // mm
             clock = at;
-            const float y = horn.tick(0.5f * (in.l[0][i] + in.r[0][i]) * 2);
+            const float sung = 0.5f * (in.l[0][i] + in.r[0][i]), into = 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)];
+            const float tube = horn.answers(b.he, at, into, sung, deeds.shut), y = horn.tick(sung * 2);
             tone += (std::fabs(y) - tone) * 0.0008f;
-            float z = 1.6f * y + ring * (0.17f - 0.10f * wet) + 0.55f * knock;
+            float z = 1.6f * y + tube + ring * (0.17f - 0.10f * wet) + 0.55f * knock;
             z += bubbles() + marble(decay, roll);
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
         if (rings && press.left <= 0 && brass.energy() < 1e-9) { rings = false; brass.rest(); }
-        clack.settle();
+        clack.settle(); horn.bore.settle();
         lips = horn.st() ? kind::lipsOf(horn.st()) : 0;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }
@@ -401,7 +406,7 @@ public:
         return tin[0];
     }
     bool quiet() const override {
-        if (horn.on() || rings || !clack.quiet() || rattle > 1e-3f || std::fabs(tin[1]) > 1e-6f) return false;
+        if (horn.on() || !horn.bore.quiet() || rings || !clack.quiet() || rattle > 1e-3f || std::fabs(tin[1]) > 1e-6f) return false;
         for (const Due& d : due) if (d.at >= 0) return false;
         for (const Bubble& q : bubble) if (q.a > 1e-5f) return false;
         return true;

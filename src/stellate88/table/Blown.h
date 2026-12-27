@@ -12,6 +12,7 @@
 //   a key after a rest                       a breath of its own: soft ones let in by the air, strong ones by the tongue
 //   no key any more                          a short note is stopped by the tongue, a long one runs out with the breath
 #pragma once
+#include "Bore.h"
 #include "World.h"
 #include "../Deeds.h"
 #include "../Kinds.h"
@@ -97,8 +98,18 @@ struct Blown {
     uint32_t played = 0;
     const Deeds* deeds = nullptr;
 
+    // ---- what sounds into it: as it is blown it goes into the model's own open end, and it pulls at the lips. When nobody blows, the tube alone answers (Bore.h)
+    static constexpr float GIVES = 0.5f;
+    Bore bore;
+    float far[Deeds::STEP] = {}, takes = 1, blows = 0; // (takes: how loud its own waves are beside what is heard on the table. At 4 two horns on full cords howl)
+    // air: what is heard at its open end. sung: what a string brings to the mouthpiece. shut: water stands before it
+    float answers(const Mouth& m, int at, float air, float sung, float shut) {
+        blows += (std::min(1.f, 12 * m.air) - blows) * 0.002f;
+        far[at] = blows * takes * air;
+        return bore.tick((1 - blows) * ((1 - shut) * air + sung));
+    }
     void provision(double rate) { sr = rate; endsBy = float(1 - 1 / (0.003 * rate)); rest(); }
-    void rest() { for (Voice& v : voice) { v.on = v.held = false; v.left = 1; v.last = 0; } played = 0; now = 0; ends = 0; }
+    void rest() { for (Voice& v : voice) { v.on = v.held = false; v.left = 1; v.last = 0; } played = 0; now = 0; ends = 0; std::fill_n(far, Deeds::STEP, 0.f); blows = 0; bore.rest(); }
     bool on() const { for (const Voice& v : voice) if (v.on) return true; return false; }
     const void* st() const { return voice[now].on ? voice[now].st : nullptr; }
     kind::Ctl ctl(const World& w, const Mouth& m, const Voice& v, int n, bool struck) const {

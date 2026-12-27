@@ -120,7 +120,7 @@ struct chimes {
     };
 };
 struct clarinet {
-    enum { BREATH, LIPS, REED, HUM, PARTS, WATER, LOUD };
+    enum { BREATH, LIPS, REED, HUM, PARTS, WATER, LOUD, HEARS };
     static constexpr Dial LIST[] = {
         { "BREATH", LINEAR, 0.f, 100.f, 82.f },
         { "LIPS", LINEAR, 0.f, 100.f, 39.f },
@@ -129,6 +129,7 @@ struct clarinet {
         { "PARTS", CHOICE, 0.f, 3.f, 0.f },
         { "WATER", LINEAR, -6.f, 52.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
 struct clavinet {
@@ -488,7 +489,7 @@ struct tongues {
     };
 };
 struct trombone {
-    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, WHEEL, LOUD };
+    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, WHEEL, LOUD, HEARS };
     static constexpr Dial LIST[] = {
         { "BREATH", LINEAR, 0.f, 100.f, 60.f },
         { "LIPS", LINEAR, 0.f, 100.f, 50.f },
@@ -500,6 +501,7 @@ struct trombone {
         { "SWING", LINEAR, 0.f, 100.f, 60.f },
         { "WHEEL", CHOICE, 0.f, 3.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
 struct tuner {

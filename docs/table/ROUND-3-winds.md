@@ -43,3 +43,13 @@ beside the bell on its own stand: **Trombone into paper** is its start.
 - It tears by how hard it slaps: a third at a time, and what is torn off is silent. That comes from the sound, so a jump brings a new sheet, as a new round does.
 - A slap swallows most of its own blow. With a springier one the buzz was chaotic: the same song came out otherwise in blocks of another size.
 - The kinds' numbers (weight aside) are set by hand and not measured.
+
+# Sound into the winds
+
+- A tube that nobody blows answers what sounds into its bell, or into its mouthpiece by a cord, at its own resonances: `src/stellate88/table/Bore.h`. They follow the slide, the
+  fingers (at BREATH 0 a key only presses them), what was taken off, holes, dents, and the water inside. With water before the bell it hears nothing.
+- One that is blown gets the sound into the model's own open end (`Deeds::far`), where it adds to what comes back to the lips.
+- Each has a dial, **Hears**, and a second way in, "What sounds into its bell", for a cord.
+- Two trombones bell to bell: only one thing on a table has the keys, so one is blown and the other rings along. By where the silent one has its slide, the blown note is 1 cent high or 7
+  low (cords at full), and as loud as alone within 2 dB. Through the air it is less than a cent. With twice the coupling they howl, so it is no stronger.
+- `tests/table/tubes.test.mjs`; both are in the ring of `hearing.test.mjs`.
