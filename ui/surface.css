@@ -302,10 +302,11 @@ body { background: #f4f3ee }
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2) { position: relative; overflow: visible }
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::before,
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::after {
-  content: ""; position: absolute; left: var(--in); bottom: 0; width: calc(100% - var(--in) - 6px); min-width: 30px; height: 6px; pointer-events: none; transition: transform .25s ease-out, clip-path .25s ease-out, opacity .2s; animation: coming .3s }
-[data-coming=room] .za-f:has(.room) > .za-h h2::before, [data-coming=room] .za-f:has(.room) > .za-h h2::after { min-width: 96px; bottom: -6px }
-[data-coming] :is(.song, h2)::before { transform-origin: 100% 50%; transform: scaleX(calc(1 - var(--coming, 0)));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3Q50 -2 100 3Q50 8 0 3M0 3H100' fill='none' stroke='%231285c9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat }
-[data-coming] :is(.song, h2)::after { background: linear-gradient(var(--pl-dark), var(--pl-dark)) center / 100% 2px no-repeat; clip-path: inset(0 calc(100% - var(--coming, 0) * 100%) 0 0) }
+  content: ""; position: absolute; inset-inline-start: var(--in); bottom: 0; width: calc(100% - var(--in) - 6px); min-width: 96px; height: 8px; pointer-events: none; transition: transform .25s ease-out, clip-path .25s ease-out, opacity .2s; animation: coming .3s }
+[data-coming=room] .za-f:has(.room) > .za-h h2::before, [data-coming=room] .za-f:has(.room) > .za-h h2::after { bottom: -1px }
+.bar.small .song::before, .bar.small .song::after { min-width: 0 !important }
+[data-coming] :is(.song, h2)::before { transform-origin: 100% 50%; transform: scale(calc(1 - var(--coming, 0)));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q50 -3 100 4Q50 11 0 4M0 4H100' fill='none' stroke='%231285c9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat }
+[data-coming] :is(.song, h2)::after { background: linear-gradient(var(--pl-dark), var(--pl-dark)) center / 100% 3px no-repeat; clip-path: inset(0 calc(100% - var(--coming, 0) * 100%) 0 0) }
 [data-came] :is(.song, h2)::before, [data-came] :is(.song, h2)::after { opacity: 0 !important }
 @keyframes coming { from { opacity: 0 } }

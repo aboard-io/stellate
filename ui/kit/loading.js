@@ -62,11 +62,14 @@ const percent = (/** @type {number} */ n) => root.S88L10n?.percent ? root.S88L10
 // ======================================================================= as the page starts
 let on = !!box, failed = false, /** @type {any} */ quiet = 0;
 const way = /** @type {HTMLElement} */ (box?.querySelector('[role=progressbar]')), number = /** @type {HTMLElement} */ (box?.querySelector('output'));
-const start = meter(share => {
-  if (!on || failed) return;
-  const n = Math.min(99, Math.floor(share * 100));
+/** the string and its number */
+function put(/** @type {number} */ share, /** @type {number} */ n) {
   box?.style.setProperty('--p', share.toFixed(4));
   way.setAttribute('aria-valuenow', String(n)); way.setAttribute('aria-valuetext', number.textContent = percent(n));
+}
+const start = meter(share => {
+  if (!on || failed) return;
+  put(share, Math.min(99, Math.floor(share * 100)));
   waits();
 });
 /** words under the string, and the one thing to do @param {string} words */
@@ -80,13 +83,13 @@ function tell(words) {
 function waits() {
   clearTimeout(quiet);
   box?.querySelector('[role=alert]')?.replaceChildren();
-  quiet = setTimeout(() => tell(say('app-load-slow', 'Nothing has come for a while. Check the connection, or try again.')), LONG);
+  quiet = setTimeout(() => tell(say('app-load-slow', 'Still waiting. Check your connection.')), LONG);
 }
 if (box) {
   if (kept) box.classList.add('near'); // (it is there in half a second: the string waits a little longer before it shows itself)
   // (as far as it was when a part did not come and the page was asked for again: ui/index.html)
   try { start.shown = Math.min(0.9, +(root.sessionStorage.getItem('s88again') || 0)); } catch { /* (no storage) */ }
-  if (start.shown) box.style.setProperty('--p', start.shown.toFixed(4));
+  if (start.shown) put(start.shown, Math.floor(start.shown * 100));
   try { // the side of the page that it begins at, and the browser at its side, as they will be (ui/lib/l10n/index.js, ui/surface.js)
     const lang = new URLSearchParams(root.location.search).get('lang') || root.localStorage.getItem('s88.lang') || root.navigator.language;
     if (/^(ar|ur)\b/i.test(lang)) html.dir = 'rtl';
@@ -102,19 +105,18 @@ if (box) {
 function open() {
   if (!box || !on) return;
   on = false; clearTimeout(quiet); start.clear(); soon();
-  const seen = +root.getComputedStyle(way).opacity > 0.1 && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = +root.getComputedStyle(/** @type {HTMLElement} */ (way.parentElement)).opacity > 0.1 && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!seen) return box.remove();
-  way.setAttribute('aria-valuenow', '100'); number.textContent = percent(100);
-  box.style.setProperty('--p', '1'); box.classList.add('gone');
+  put(1, 100); box.classList.add('gone');
   setTimeout(() => box.remove(), 450);
 }
 function fail(/** @type {'page' | 'sound'} */ why) {
   if (!box || !on) return false;
   if (failed) return true;
   failed = true; clearTimeout(quiet); box.classList.add('failed');
-  tell(why === 'sound' ? say('app-load-no-sound', 'The sound did not start. Try again. If that does not help, update the browser.')
-    : /^http/.test(root.location.protocol) ? say('app-load-failed', 'Part of the program did not come. Check the connection, then try again.')
-      : say('app-load-broken', 'Part of the program did not load. Try again, or install it again.'));
+  tell(why === 'sound' ? say('app-load-no-sound', 'The sound couldn’t start. If trying again doesn’t help, update your browser.')
+    : /^http/.test(root.location.protocol) ? say('app-load-failed', 'STELLATE 88 couldn’t load. Check your connection.')
+      : say('app-load-broken', 'STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.'));
   return true;
 }
 

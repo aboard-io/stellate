@@ -55,7 +55,8 @@ try {
     await p.goto(start, { waitUntil: 'commit' }).catch(() => {});
     await p.waitForSelector('.loading.failed [role=alert] button');
     const words = await p.locator('.loading [role=alert]').innerText(), l = await p.evaluate(() => window.__seen.map(x => x[0]));
-    assert.match(words, /did not come. Check the connection, then try again/); rises(l, 'the string');
+    assert.match(words, /STELLATE 88 couldn’t load\. Check your connection\./); rises(l, 'the string');
+    if (what === 'a script') assert.equal(was.length, 1, 'it is asked for once more first');
     if (was.length) assert.ok(l.at(-1) >= was[0] - 0.001, `after it was asked for again it is where it was: ${was[0]}, ${l.at(-1)}`);
     await p.unroute(file); await p.locator('.loading button').click(); await p.waitForFunction(opened);
     assert.ok(asked); await p.close(); console.log(`${what} did not come: it says so, and Try again opens the page`);
