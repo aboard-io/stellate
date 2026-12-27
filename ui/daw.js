@@ -215,13 +215,7 @@ const open = (song, name, entry) => { if (playing()) C.exec('transport.stop'); i
 const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 const songMenu = el => menu(el, window.S88DawFiles.items(LENT, el), { label: msg('daw-song') });
 const ask = (el, label, value, done, max = 16) => { const i = h('input', { class: 'pl-in', 'aria-label': label, value, maxlength: max }); const f = h('form', { style: { padding: '8px', display: 'flex', gap: '8px' }, onsubmit: e => { e.preventDefault(); const v = i.value.trim(); closeMenu(); if (v) done(v); } }, i, h('button', { class: 'pl-b' }, msg('app-save'))); menu(el, [f], { label }); i.select(); };
-const blank = () => { const s = window.S88Schema.migrate(M.initSong(4)); const rec = (kind, name) => { const l = L.loadPresets(kind) || []; return O.clone(Lib.named(l, name) || l[1] || l[0]); };
-  s.name = 'NEW SONG'; s.bpm = 110; s.key = 0; s.scale = 'MAJOR';
-  const kit = (rec('kits', 'Room kit, sampled').kit || []).slice(0, 8).map((p, k) => M.patch(Object.assign({ note: 36 + k }, p)));
-  [['DRUMS', 3], ['BASS', 1, 'Sub bass'], ['KEYS', 0, 'Grand piano, sampled'], ['LEAD', 0, 'Vibraphone']].forEach(([name, mode, p], i) => { const tr = s.tracks[i]; tr.name = name; tr.mode = mode; if (mode === 3) { tr.kit = kit; tr.follow = 'OFF'; } else tr.patch = M.patch(O.clone(rec('patches', p).patch || {})); tr.patterns = [{ name: 'A', len: 32, notes: [], mangles: [], lanes: [] }]; });
-  s.scenes[0].name = 'VERSE'; s.scenes[0].pats = [0, 0, 0, 0]; s.sections = [{ scene: s.scenes[0].id, bars: 8 }];
-  const ch = (deg, q) => ({ deg, q, inv: 0, beats: 4 }); s.progs = [{ id: s.scenes[0].prog || 'p1', name: 'CHORDS', chords: [ch('I', 'MAJ'), ch('V', 'MAJ'), ch('vi', 'MIN'), ch('IV', 'MAJ')], home: ch('I', 'MAJ') }];
-  return s; };
+const blank = window.S88DawBlank;
 
 // ======================================================================= the picture of a pattern
 const range = p => { let lo = 127, hi = 0; for (const n of p.notes) { lo = Math.min(lo, n.n); hi = Math.max(hi, n.n); } if (hi - lo < 11) { const m = (hi + lo) / 2; lo = m - 6; hi = m + 6; } return [lo, hi]; };

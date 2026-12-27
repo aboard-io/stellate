@@ -15,7 +15,9 @@ need('../ui/doc-search');
 need('../ui/library-families');
 need('../ui/sound-kinds');
 need('../ui/audition.js');
+need('../ui/find-words');
 need('../ui/browse');
+need('../ui/music-labels');
 const { S88C: graph, S88LibraryFamilies: folders, S88Library: library } = globalThis;
 
 // Browse loads its four catalog helpers through script tags. Do the same
@@ -294,7 +296,7 @@ assert((await src.search('patches', 1000)).some(h => h.id === piano));
 const ranked = browse.search('grand piano');
 assert.deepEqual((await src.search('grand piano', ranked.length)).map(h => src.entry(h.id).id),
   ranked.map(e => e.id));
-assert.deepEqual(browse.search('piannno'), []);
+assert(browse.search('piannno').some(e => e.id === 'patches:grand-piano-sampled' || /piano/i.test(e.name)), 'a slip of the pen is forgiven');
 assert((await src.search('counterpiont', 50)).some(h => h.id.includes('manual/counterpoint')));
 assert.deepEqual(await src.search('  '), []);
 assert((await src.search('matrix room')).some(h => h.id === 'lib/songs/song:matrix-room'));

@@ -18,9 +18,31 @@ const tidy = s => WAS.reduce((t, [a, b]) => t.replace(a, b), String(s || '')).re
 function hostOf(g) {
   const song = () => M.song, mel = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 && t.mode !== 4 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(g.U.t)) + n) % l.length] : 0; }, drums = () => song().tracks.findIndex(t => t.mode === 3);
   const note = (t, n, ms = 360, v = 100) => { if (t < 0) return; M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
+  /** the sound that chords are for: the one in front if it is not a bass, or the first by its name */
+  const keys = () => {
+    const l = song().tracks, fits = tr => tr && tr.mode < 3 && !/bass/i.test(tr.name), named = l.findIndex(tr => fits(tr) && /key|chord|piano|organ|pad/i.test(tr.name));
+    return fits(l[g.U.t]) ? g.U.t : named >= 0 ? named : Math.max(l.findIndex(fits), mel());
+  };
   return { getSong: song, melodicTrack: mel, drums, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v),
-    /** each list a new pattern of its sound, played by the part that is open: one step of undo */
-    put(lists, name) { const s = song(), O = root.S88Ops, scenes = copy(s.scenes), at = Math.max(0, s.scenes.findIndex(x => x.id === s.sections[g.U.k].scene)), ops = []; let n = 0; for (const q of lists) { const t = q.isDrum ? drums() : mel(n++); if (t < 0) return g.say(msg('learn-no-drums-to-play')); ops.push(O.set(['tracks', t, 'patterns'], s.tracks[t].patterns.concat({ name: String(q.name || name).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: copy(q.notes), mangles: [], lanes: [] }))); scenes[at].pats[t] = s.tracks[t].patterns.length; } ops.push(O.set(['scenes'], scenes)); if (g.edit(ops, 'LESSON ' + name)) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) })); } };
+    /** each list a new pattern of its sound, played by the part that is open: one step of undo. `harmony`: the chords of the lesson,
+     *  which the part has from here on, so that its bass goes with them */
+    put(lists, name, harmony) {
+      const s = song(), O = root.S88Ops, scenes = copy(s.scenes), ops = [];
+      const at = Math.max(0, s.scenes.findIndex(x => x.id === s.sections[g.U.k].scene));
+      let n = 0;
+      for (const q of lists) {
+        const t = q.isDrum ? drums() : q.chords ? keys() : mel(n++), tr = s.tracks[t];
+        if (!tr) return g.say(msg('learn-no-drums-to-play'));
+        // (what is put is what was heard: a sound that follows the chords would move the notes)
+        if (!q.isDrum && !tr.patterns.some(p => p.notes.length)) ops.push(O.set(['tracks', t, 'follow'], 'OFF'));
+        ops.push(O.set(['tracks', t, 'patterns'], tr.patterns.concat({ name: String(q.name || name).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: copy(q.notes), mangles: [], lanes: [] })));
+        scenes[at].pats[t] = tr.patterns.length;
+      }
+      const p = s.progs.findIndex(x => x.id === scenes[at].prog);
+      if (harmony && p >= 0) ops.push(O.set(['progs', p, 'chords'], harmony), O.set(['progs', p, 'home'], { ...harmony[0] }));
+      ops.push(O.set(['scenes'], scenes));
+      if (g.edit(ops, 'LESSON ' + name)) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) }));
+    } };
 }
 
 // ======================================================================= the boards
@@ -188,7 +210,8 @@ function theory(el,g) {
       h('div',{class:'lab-keys'},Array.from({length:limit+1},(_,n)=>h('button',{type:'button',class:'pl-b','data-k':'pitch'+n,
         'aria-pressed':String(!n || selected.includes(n)), onclick:()=>n?choose(n):play([0])},h('b',null,name(n)),h('small',null,n?'+'+n:msg('learn-bass'))))),
       h('p',{role:'status',class:'said'+(ok?' ok':wrong?' bad':'')},message),
-      h('div',{class:'lacts'},i>0 && action(msg('learn-back'),'back',()=>open(i-1)),ok && (i+1<lab.length ? action(msg('learn-next-lesson'),'next',()=>open(i+1),true) : action(msg('learn-write-my-first-song'),'first',()=>g.enter('learn:first'),true))));
+      h('div',{class:'lacts'},i>0 && action(msg('learn-back'),'back',()=>open(i-1)),ok && action(msg('learn-put-it-in-the-song'),'put',()=>H.put([{ name:title, chords:true, len:16, notes:[0,...answer].map(n=>({ s:0, n:start+n, l:16, v:92 })) }], title.toUpperCase())),
+        ok && (i+1<lab.length ? action(msg('learn-next-lesson'),'next',()=>open(i+1),true) : action(msg('learn-write-my-first-song'),'first',()=>g.enter('learn:first'),true))));
     el.replaceChildren(nav,h('div',{class:'fill lesson'},prompt,work));
     if(focus) el.querySelector('[data-k="'+focus+'"]')?.focus({preventScroll:true});
   }
@@ -229,7 +252,10 @@ async function course(el, g, id) {
       h('h4',null,msg('learn-listen-for-this')), h('p',null,deeper[id]?.[i] || t.recap),
       ...(id==='chords' ? [h('button',{class:'pl-b',type:'button',onclick:()=>g.enter('learn:theory')},msg('learn-build-a-chord'))] : []),
       reading(msg('learn-ableton-explore', { name: c.name.toLowerCase() }),able+routes[id]+'.html')])); ask.scrollTop = 0; make(); draw(); }
-  const more = at => menu(at, [{ label: msg('learn-show-the-answer'), go: () => write(c.answer(i), true) }, { label: msg('learn-clear-it'), off: fresh, go: () => write(id === 'harmony' ? { low: [], high: [] } : id === 'drums' ? { hits: [], swing: d.swing } : id === 'chords' ? [-1, -1, -1, -1] : []) }, id === 'drums' && { label: msg('learn-copy-bar-to-the-others', { value: (c.bar + 1) }), off: fresh, go: () => { const z = c.bar * 16, one = d.hits.filter(x => x.s >= z && x.s < z + 16); write({ ...d, hits: [0, 1, 2, 3].flatMap(b => one.map(x => ({ ...x, s: x.s - z + b * 16 }))) }); } }, c.score && { label: score ? msg('learn-hide-the-score') : msg('learn-show-the-score'), off: fresh, go: () => { score = !score; draw(); } }, id === 'chords' && { label: msg('learn-the-circle-of-fifths'), go: () => g.enter('learn:cof') }, ...(c.load ? ['-', { label: msg('learn-put-it-in-the-song'), off: fresh, go: () => { const [parts, name] = c.load(i, d); H.put(parts, name); } }] : [])], { label: msg('app-more') });
+  const put = () => H.put(...c.load(i, d));
+  /** the bar of a beat that is open, in all four */
+  const everyBar = () => { const z = c.bar * 16, one = d.hits.filter(x => x.s >= z && x.s < z + 16); write({ ...d, hits: [0, 1, 2, 3].flatMap(b => one.map(x => ({ ...x, s: x.s - z + b * 16 }))) }); };
+  const more = at => menu(at, [{ label: msg('learn-show-the-answer'), go: () => write(c.answer(i), true) }, { label: msg('learn-clear-it'), off: fresh, go: () => write(id === 'harmony' ? { low: [], high: [] } : id === 'drums' ? { hits: [], swing: d.swing } : id === 'chords' ? [-1, -1, -1, -1] : []) }, id === 'drums' && { label: msg('learn-copy-bar-to-the-others', { value: (c.bar + 1) }), off: fresh, go: everyBar }, c.score && { label: score ? msg('learn-hide-the-score') : msg('learn-show-the-score'), off: fresh, go: () => { score = !score; draw(); } }, id === 'chords' && { label: msg('learn-the-circle-of-fifths'), go: () => g.enter('learn:cof') }, ...(c.load ? ['-', { label: msg('learn-put-it-in-the-song'), off: fresh, go: put }] : [])], { label: msg('app-more') });
   const group = (label, items, now, pick) => h('div', { class: 'tg' }, h('span', null, label), choice(label, items, now, v => { stop(); pick(v); draw(); }));
   function toolsOf() { const out = []; if (id === 'counterpoint') { out.push(group(msg('learn-allowed-notes'), [['guide', msg('learn-always')], ['hint', msg('learn-when-stuck')], ['off', msg('learn-never')]], L().state.fux.coachMode, v => { L().state.fux.coachMode = v; })); const m = 1 + (c.phases()[i].choices || []).length; if (m > 1) out.push(group(msg('learn-given-tune'), Array.from({ length: m }, (_, k) => [k, String(k + 1)]), P.pick[i] || 0, v => { P.pick[i] = v; keep(); })); }
     if (id === 'bass') { const lens = c.lens(i); if (lens) { if (!lens.some(x => x[0] === c.len)) c.len = lens[0][0]; out.push(group(msg('learn-length'), lens, c.len, v => { c.len = v; })); } if (c.needs(i, 'slides')) out.push(group(msg('learn-write'), [['note', msg('learn-note')], ['accent', msg('learn-accent-mark')], ['slide', msg('learn-slide')]], c.tool, v => { c.tool = v; })); else c.tool = 'note'; }
@@ -242,7 +268,7 @@ async function course(el, g, id) {
       const ex = c.phases()[i].hasExample !== false && c.sound(i, c.blank(i), 'example'), mine = c.sound(i, d, 'mine'), first = ok ? 'next' : fresh ? 'ex' : 'mine';
       acts.replaceChildren(...[ex && B(playing === 'example' ? msg('learn-stop') : msg('learn-hear-the-example'), 'ex', () => play('example'), { on: playing === 'example', icon: playing === 'example' ? 'stop' : 'play', go: first === 'ex' }), c.board !== 'form' && B(playing === 'mine' ? msg('learn-stop') : msg('learn-hear-mine'), 'mine', () => play('mine'), { on: playing === 'mine', off: !mine || (id === 'counterpoint' && fresh), icon: playing === 'mine' ? 'stop' : 'play', go: first === 'mine' }), id === 'counterpoint' && B(playing === 'given' ? msg('learn-stop') : msg('learn-given-alone'), 'given', () => play('given')),
         id === 'counterpoint' && B(playing === 'line' ? msg('learn-stop') : msg('learn-my-line-alone'), 'line', () => play('line'), { off: fresh }),
-        B(msg('learn-take-back'), 'lundo', () => { const l = past.get(key()); if (l && l.length) { stop(); const prev = l.pop(); P.drafts[key()] = prev.draft; P.shown[key()] = prev.revealed; keep(); draw(); } }, { off: !(past.get(k) || []).length }), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'lmore', 'aria-haspopup': 'menu', onclick: e => more(e.currentTarget) }, msg('app-more')), h('span', { class: 'sp' }), ok && !last && B(msg('learn-next-lesson'), 'next', () => { open(i + 1); ask.firstChild.focus(); }, { go: true })].filter(Boolean)); tools.replaceChildren(...toolsOf()); });
+        B(msg('learn-take-back'), 'lundo', () => { const l = past.get(key()); if (l && l.length) { stop(); const prev = l.pop(); P.drafts[key()] = prev.draft; P.shown[key()] = prev.revealed; keep(); draw(); } }, { off: !(past.get(k) || []).length }), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'lmore', 'aria-haspopup': 'menu', onclick: e => more(e.currentTarget) }, msg('app-more')), h('span', { class: 'sp' }), ok && c.load && B(msg('learn-put-it-in-the-song'), 'put', put), ok && !last && B(msg('learn-next-lesson'), 'next', () => { open(i + 1); ask.firstChild.focus(); }, { go: true })].filter(Boolean)); tools.replaceChildren(...toolsOf()); });
     const issue = r.grid ? r.grid.issue || r.grid.coach.deadEnd : r.bad?.length;
     const shown = P.shown[k] && ok;
     said.className = 'said' + (playing || shown ? '' : ok ? ' ok' : issue ? ' bad' : '');
@@ -255,6 +281,9 @@ async function course(el, g, id) {
       for (const [label, go, back] of (c.helps && !playing ? c.helps(i,d,r) : []))
         said.append(h('button', { type: 'button', class: 'pl-b', onclick: () => back ? write(back) : go(H) }, label === 'Hear a better note' && !issue ? msg('learn-hear-a-suggestion') : label));
     }
+    // (a bar is right and others are still empty: nobody writes the same bar four times)
+    if (id === 'drums' && !playing && !fresh && !r.bad.includes(c.bar + 1) && [0, 1, 2, 3].some(b => !d.hits.some(x => x.s >> 4 === b)))
+      said.querySelector('[data-k=every]') || said.append(B(msg('learn-copy-bar-to-the-others', { value: c.bar + 1 }), 'every', everyBar));
     foot.replaceChildren(...(c.legend || []).map(([t, w]) => h('span', null, h('i', { class: 'k-' + t }), w.replace(/^Cantus$/, 'Given')))); board.draw(c.view ? c.view(i, d, playing === 'example') : null); sheet.hidden = !score || fresh; if (score && !fresh) L().renderAbcInto(sheet, c.score(i, d), sheet.clientWidth || 560); lent?.changed(); }
   // (the bar over everything plays what this lesson is about: what was written, or the example until something is)
   const own = () => c.sound(i, d, fresh ? 'example' : 'mine') || c.sound(i, d, 'example');

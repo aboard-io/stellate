@@ -485,6 +485,8 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   };
 
   const paint = () => { const top = el.scrollTop, list = el.querySelector('.w-list'), y = list ? list.scrollTop : 0, x = (el.querySelector('.w-scroll') || {}).scrollLeft || 0;
+    // (in one column it is heard and opened first, and the dials are under that)
+    const phone = matchMedia('(max-width: 820px)').matches;
     const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')]];
     el.replaceChildren(
       h('div', { class: 'rbar w-from' },
@@ -497,7 +499,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
           paint();
         })),
       st.tab === 'idea' ? ideaEl() : st.tab === 'slider' ? sliderEl()
-        : h('div', { class: 'w-body' + (more && draft() ? ' wide' : '') }, chooser(), middle(), more && draft() && moreEl(), actions()));
+        : h('div', { class: 'w-body' + (more && draft() ? ' wide' : '') }, chooser(), phone && actions(), middle(), more && draft() && moreEl(), !phone && actions()));
     el.scrollTop = top; const l2 = el.querySelector('.w-list'); if (l2) { l2.scrollTop = y; if (!list) { const o = l2.querySelector('.on'); if (o) l2.scrollTop = o.offsetTop - 120; } } const w = el.querySelector('.w-scroll'); if (w) w.scrollLeft = x; };
   const asked = /[?&]genre=([^&]+)/.exec(id || '');
   const want = asked ? asked[1].toUpperCase() : draft() ? '' : S().band?.genre || 'HOUSE';
