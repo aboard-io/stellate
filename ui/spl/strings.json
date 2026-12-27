@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9555,
+ "count": 10035,
  "strings": [
   {
    "id": "001698d357",
@@ -37,6 +37,14 @@
    "at": [
     "studios/voices-organum:13 shifting(ask)"
    ]
+  },
+  {
+   "id": "0049129667",
+   "text": "Vespers Matins",
+   "at": [
+    "racks/vespers-matins:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "005466ea96",
@@ -509,6 +517,13 @@
    "max": 180
   },
   {
+   "id": "0223f73cce",
+   "text": "The clock down a fifth: everything longer, lower and gritty at the top.",
+   "at": [
+    "presets/more-machines:134 machine(about)"
+   ]
+  },
+  {
    "id": "022a1d8cfd",
    "text": "The modelled electric bass, fingered.",
    "at": [
@@ -630,6 +645,14 @@
    "at": [
     "studios/chance-lengths:12 reaching(recap)"
    ]
+  },
+  {
+   "id": "02868d8b06",
+   "text": "Promenade Brass",
+   "at": [
+    "racks/promenade-brass:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "028c7d763a",
@@ -791,6 +814,14 @@
    ]
   },
   {
+   "id": "034e15bae5",
+   "text": "Wind that knows its scales.",
+   "at": [
+    "racks/basement-attic:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "034f142068",
    "text": "RATIO",
    "at": [
@@ -802,6 +833,13 @@
    "text": "XY",
    "at": [
     "studios/harmony-lab:40 tab(label)"
+   ]
+  },
+  {
+   "id": "0355405c01",
+   "text": "Pushed on to tape, where the kick thickens and the ticks smear.",
+   "at": [
+    "presets/more-machines:79 machine(about)"
    ]
   },
   {
@@ -874,6 +912,13 @@
    "text": "How fast the tract moves between vowels",
    "at": [
     "instruments/hammered-voice:15 control(tip)"
+   ]
+  },
+  {
+   "id": "03ae91a4d1",
+   "text": "Fourteen small sounds, as polite as the furniture they came in.",
+   "at": [
+    "presets/more-machines:73 machine(about)"
    ]
   },
   {
@@ -1119,6 +1164,22 @@
    ]
   },
   {
+   "id": "048a84b604",
+   "text": "A short hard blow on a slow clock.",
+   "at": [
+    "racks/brigade-hammer-bass:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "048f44b0c3",
+   "text": "Promenade Organist",
+   "at": [
+    "racks/promenade-organist:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "04a55b0eb8",
    "text": "Watch the numbers. They count the notes from the drone to the tune.",
    "at": [
@@ -1213,6 +1274,14 @@
    ]
   },
   {
+   "id": "052510932d",
+   "text": "Bellwether Marimba",
+   "at": [
+    "racks/bellwether-marimba:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "052ba8e09c",
    "text": "Reverb",
    "at": [
@@ -1301,6 +1370,14 @@
    "max": 180
   },
   {
+   "id": "058b8dda7d",
+   "text": "Turnstile Whistle",
+   "at": [
+    "racks/turnstile-whistle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "058f108374",
    "text": "Hammers, strings and a soundboard.",
    "at": [
@@ -1328,6 +1405,13 @@
     "studios/cabinet:21 knobrange(label)",
     "studios/drum-and-bass:117 knobrange(label)",
     "studios/east-coast:21 knobrange(label)"
+   ]
+  },
+  {
+   "id": "05bc3c8eac",
+   "text": "Tuned up until it chatters.",
+   "at": [
+    "presets/more-machines:136 machine(about)"
    ]
   },
   {
@@ -1559,6 +1643,13 @@
    "text": "Five nylon pairs on a tiny box.",
    "at": [
     "presets/kinds:770 map:about"
+   ]
+  },
+  {
+   "id": "06885b5f6f",
+   "text": "The stick all the way up and the outputs past their red.",
+   "at": [
+    "presets/more-machines:165 machine(about)"
    ]
   },
   {
@@ -1914,6 +2005,14 @@
    ]
   },
   {
+   "id": "07fb3062a1",
+   "text": "Spindrift Steam Bass",
+   "at": [
+    "racks/spindrift-steam-bass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "080480d87a",
    "text": "Four, then five, then home to one. A great many songs go this way.",
    "at": [
@@ -2118,6 +2217,14 @@
    "max": 40
   },
   {
+   "id": "08bdf5f24b",
+   "text": "Turnstile Sync",
+   "at": [
+    "racks/turnstile-sync:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "08cdcf84dd",
    "text": "Count the last bar aloud as two hits, two hits, four hits, rest. The kick comes in just after the rest.",
    "at": [
@@ -2130,6 +2237,14 @@
    "at": [
     "presets/wild:297 effect(about)"
    ]
+  },
+  {
+   "id": "08df5faff8",
+   "text": "A set of cymbals made of nothing.",
+   "at": [
+    "racks/cricket-static:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "08f2d49466",
@@ -2351,6 +2466,14 @@
    "max": 40
   },
   {
+   "id": "09b1671c3e",
+   "text": "Small, cold, sweet, soon gone.",
+   "at": [
+    "racks/promenade-ices:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "09b62626d7",
    "text": "Clap the jumps. Can you hear the rhythm in the colour alone?",
    "at": [
@@ -2441,6 +2564,13 @@
    "text": "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor.",
    "at": [
     "libraries/step-compose:12 map:hint"
+   ]
+  },
+  {
+   "id": "0a08f02009",
+   "text": "BASEMENT",
+   "at": [
+    "libraries/monos:27 mono(title)"
    ]
   },
   {
@@ -2921,6 +3051,22 @@
    ]
   },
   {
+   "id": "0c013e38f9",
+   "text": "Taproot Axe",
+   "at": [
+    "racks/taproot-axe:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "0c04d07c55",
+   "text": "Cricket Dusk",
+   "at": [
+    "racks/cricket-dusk:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0c07720141",
    "text": "F MAJ",
    "at": [
@@ -3010,6 +3156,13 @@
    "text": "It is a good tune by itself. In counterpoint, as it is taught in Europe, each voice should be.",
    "at": [
     "studios/voices-against:12 leaving_only(recap)"
+   ]
+  },
+  {
+   "id": "0c5935f7cd",
+   "text": "Six oscillators pulled far apart: hats like cutlery.",
+   "at": [
+    "presets/more-machines:48 machine(about)"
    ]
   },
   {
@@ -3311,6 +3464,14 @@
    "max": 180
   },
   {
+   "id": "0d5a67eae0",
+   "text": "Roundelay Thirds",
+   "at": [
+    "racks/roundelay-thirds:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0d5b8930df",
    "text": "EURO OFFSETS",
    "at": [
@@ -3323,6 +3484,14 @@
    "at": [
     "libraries/west200-control:93 @module about"
    ]
+  },
+  {
+   "id": "0d71a99203",
+   "text": "The seven-fifteen.",
+   "at": [
+    "racks/triphammer-rail:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0d797dd29d",
@@ -3509,6 +3678,14 @@
    ]
   },
   {
+   "id": "0e1fc35100",
+   "text": "A choir of four waiting for something: slow and grey.",
+   "at": [
+    "racks/turnstile-platform:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0e29328dd0",
    "text": "A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS",
    "at": [
@@ -3521,6 +3698,14 @@
    "at": [
     "presets/fx:209 map:about"
    ]
+  },
+  {
+   "id": "0e359ab486",
+   "text": "Bowed low, and the second line three periods behind, creeping.",
+   "at": [
+    "racks/brigade-drone:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0e385539f5",
@@ -3550,6 +3735,13 @@
    "text": "One long cello note on beat 1 marks each bar under the quicker tune. You could drop a fourth straight from G2 to D2. Stepping down through F♯2 and E2 instead gives you a bass tune that takes all four bars to reach D2.",
    "at": [
     "tutorials/minuet:78 map:why"
+   ]
+  },
+  {
+   "id": "0e51b55254",
+   "text": "Five falls and their spray: a triangle that drops, noise behind it, a stick in front.",
+   "at": [
+    "presets/more-machines:157 machine(about)"
    ]
   },
   {
@@ -3600,6 +3792,14 @@
    "at": [
     "studios/tape:74 tapestep(ask)"
    ]
+  },
+  {
+   "id": "0e6ace9052",
+   "text": "Chandelier Nave",
+   "at": [
+    "racks/chandelier-nave:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0e6c30c1be",
@@ -3799,6 +3999,14 @@
    "max": 80
   },
   {
+   "id": "0ef47a171b",
+   "text": "High and low, and nobody between.",
+   "at": [
+    "racks/basement-stilts:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0ef75f1787",
    "text": "G C/A Cm/A D7",
    "at": [
@@ -3918,6 +4126,14 @@
    "at": [
     "studios/sound-missing:15 choosing(ask)"
    ]
+  },
+  {
+   "id": "0f58400a91",
+   "text": "Spindrift Choir of Air",
+   "at": [
+    "racks/spindrift-choir-of-air:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0f5a4534a8",
@@ -4212,6 +4428,14 @@
    ]
   },
   {
+   "id": "1038590192",
+   "text": "Bellwether Undertow",
+   "at": [
+    "racks/bellwether-undertow:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "103baed44a",
    "text": "Walnut Reed",
    "at": [
@@ -4290,11 +4514,27 @@
    ]
   },
   {
+   "id": "1095d09621",
+   "text": "Vespers Mumble",
+   "at": [
+    "racks/vespers-mumble:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "10a1ee4aa3",
    "text": "Two tunes take turns, note by note. Lift the second one until you know them both.",
    "at": [
     "studios/sound-streams:14 setting(ask)"
    ]
+  },
+  {
+   "id": "10ab149cf8",
+   "text": "A low plain bass with good shoes.",
+   "at": [
+    "racks/chandelier-footman:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "10aba43418",
@@ -4638,6 +4878,13 @@
    "max": 40
   },
   {
+   "id": "11d9260c0e",
+   "text": "Five bits and less, for a floor made of gravel.",
+   "at": [
+    "presets/more-machines:138 machine(about)"
+   ]
+  },
+  {
    "id": "11e09260ec",
    "text": "Singers in Cairo, Aleppo and Tunis put the third in different places, and all of them are right.",
    "at": [
@@ -4735,6 +4982,14 @@
    "at": [
     "studios/chance-lengths:14 reaching(ask)"
    ]
+  },
+  {
+   "id": "1256ac4d87",
+   "text": "A minor chord of three: each bends the next, and the bending goes round once in eight beats.",
+   "at": [
+    "racks/roundelay:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "125bcb5854",
@@ -4863,6 +5118,14 @@
    "at": [
     "studios/voices-central-africa:11 singing(ask)"
    ]
+  },
+  {
+   "id": "12b8796557",
+   "text": "Roundelay Oneself",
+   "at": [
+    "racks/roundelay-oneself:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "12bb58b1fe",
@@ -5096,6 +5359,14 @@
    ]
   },
   {
+   "id": "13ae37cd76",
+   "text": "Promenade Deckchairs",
+   "at": [
+    "racks/promenade-deckchairs:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "13aeb1f841",
    "text": "A soprano voice.",
    "at": [
@@ -5236,6 +5507,14 @@
    "at": [
     "studios/melody-contour:17 making(recap)"
    ]
+  },
+  {
+   "id": "144ea0c42c",
+   "text": "Turnstile Hum",
+   "at": [
+    "racks/turnstile-hum:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1457457bd4",
@@ -5495,6 +5774,14 @@
    ]
   },
   {
+   "id": "1557eec00b",
+   "text": "A small band, a long way off.",
+   "at": [
+    "racks/cricket-march:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "155afec1c5",
    "text": "Crystalline FM chime attack over a clear glassy sustain for GM 99.",
    "at": [
@@ -5502,10 +5789,34 @@
    ]
   },
   {
+   "id": "1566f8dfe0",
+   "text": "It breathes in as the bass goes out.",
+   "at": [
+    "racks/snapper-bellows:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "156f3df277",
    "text": "Fine weather today",
    "at": [
     "theory/fine-weather:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "156f6b20a9",
+   "text": "Something over a harbour.",
+   "at": [
+    "racks/snapper-gull:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "1570aed07e",
+   "text": "Turnstile Season",
+   "at": [
+    "racks/turnstile-season:4 @title"
    ],
    "max": 40
   },
@@ -5934,6 +6245,14 @@
    ]
   },
   {
+   "id": "172aa50deb",
+   "text": "The night shift.",
+   "at": [
+    "racks/triphammer-ghost:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1737c116e9",
    "text": "Folder 2X",
    "at": [
@@ -6117,6 +6436,14 @@
    "at": [
     "studios/voices-close:35 taking(ask)"
    ]
+  },
+  {
+   "id": "17f450d996",
+   "text": "Air going out, with a pitch to it.",
+   "at": [
+    "racks/tandem-puncture:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "17f4e7f8ab",
@@ -6316,6 +6643,13 @@
    ]
   },
   {
+   "id": "18b52e0f82",
+   "text": "Sixteen drums in eight bits at one speed, and every hit the same as the last.",
+   "at": [
+    "presets/more-machines:133 machine(about)"
+   ]
+  },
+  {
    "id": "18c56450fd",
    "text": "The beeps were there all the time. A sound that another one hides is masked.",
    "at": [
@@ -6350,6 +6684,13 @@
    "text": "EURO DIRECTOR",
    "at": [
     "libraries/euro-tools:173 @module"
+   ]
+  },
+  {
+   "id": "1918b13f1d",
+   "text": "Twelve sounds of coils and condensers: round, a little nasal, never quite in the same room.",
+   "at": [
+    "presets/more-machines:101 machine(about)"
    ]
   },
   {
@@ -6511,6 +6852,14 @@
    ]
   },
   {
+   "id": "198b1d174b",
+   "text": "Basement Lift",
+   "at": [
+    "racks/basement-lift:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "198beca739",
    "text": "Carlos gamma: even steps of 35 cents, with chords that are nearly pure.",
    "at": [
@@ -6574,6 +6923,14 @@
     "repertoire/slip-jig:3 map:title",
     "scores/gunn-teetotal:118 map:title"
    ]
+  },
+  {
+   "id": "19de1be1c6",
+   "text": "Bellwether Wood",
+   "at": [
+    "racks/bellwether-wood:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "19e3b2250a",
@@ -6994,6 +7351,14 @@
    ]
   },
   {
+   "id": "1b5e9a0660",
+   "text": "Turnstile Crush",
+   "at": [
+    "racks/turnstile-crush:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1b61a36eec",
    "text": "Choose the clarinet, and show Solo.",
    "at": [
@@ -7043,6 +7408,14 @@
    "at": [
     "studios/form-alap:16 ordering(recap)"
    ]
+  },
+  {
+   "id": "1b8f771c09",
+   "text": "Bellwether Low Brass",
+   "at": [
+    "racks/bellwether-low-brass:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1b95360276",
@@ -7504,6 +7877,14 @@
    ]
   },
   {
+   "id": "1d35ef4156",
+   "text": "Cricket Static",
+   "at": [
+    "racks/cricket-static:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1d4088fed0",
    "text": "The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a",
    "at": [
@@ -7531,6 +7912,14 @@
    "at": [
     "studios/voices-answer:17 composing(goal)"
    ]
+  },
+  {
+   "id": "1d50459c58",
+   "text": "The clock is not well: too much of everything that turns.",
+   "at": [
+    "racks/vespers-fault:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1d583cdcca",
@@ -7809,6 +8198,13 @@
    ]
   },
   {
+   "id": "1e1a15ca4d",
+   "text": "converse",
+   "at": [
+    "songs/to-be-shown:47 proof.because why="
+   ]
+  },
+  {
    "id": "1e1bc5e40f",
    "text": "Iris Out",
    "at": [
@@ -7852,6 +8248,13 @@
    "text": "EURO COMPLEX OSC",
    "at": [
     "libraries/euro-sources:47 @module"
+   ]
+  },
+  {
+   "id": "1e47ea60fd",
+   "text": "SPINDRIFT",
+   "at": [
+    "libraries/complex:56 complex_voice(title)"
    ]
   },
   {
@@ -8077,6 +8480,14 @@
    ]
   },
   {
+   "id": "1f39d373e1",
+   "text": "Triphammer Ghost",
+   "at": [
+    "racks/triphammer-ghost:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1f3b918dea",
    "text": "EURO KEYS",
    "at": [
@@ -8119,6 +8530,14 @@
    "at": [
     "studios/colour-range:18 keeping_piece(recap)"
    ]
+  },
+  {
+   "id": "1f7200c109",
+   "text": "What the sea does after the tide has turned.",
+   "at": [
+    "racks/promenade-undertow:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1f76d919c8",
@@ -8607,6 +9026,14 @@
    ]
   },
   {
+   "id": "2126e0331b",
+   "text": "Only way out: noise, one square and a door.",
+   "at": [
+    "racks/turnstile-exit:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "21278713d4",
    "text": "A flanger with a strong whistle in its sweep.",
    "at": [
@@ -8719,6 +9146,14 @@
     "loss/digital:19 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "219e44bb1c",
+   "text": "Triphammer Nails",
+   "at": [
+    "racks/triphammer-nails:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "21a6372dc9",
@@ -8973,6 +9408,14 @@
    "at": [
     "presets/mallets:42 map:about"
    ]
+  },
+  {
+   "id": "228038112d",
+   "text": "A string section too large for the room.",
+   "at": [
+    "racks/chandelier-opera:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "228604ece6",
@@ -9393,6 +9836,14 @@
    ]
   },
   {
+   "id": "23e4bbfa06",
+   "text": "Everything stiff, gripped and moved: hulls, and the wind in them.",
+   "at": [
+    "racks/spindrift-shipyard:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "23e57d30ee",
    "text": "Listen for a clear start to each note. You’ll hear that pluck three times in the first bar.",
    "at": [
@@ -9632,6 +10083,14 @@
    ]
   },
   {
+   "id": "24977f155f",
+   "text": "Digital FM at one to one, slow to speak: the brightness swells after the note.",
+   "at": [
+    "racks/bellwether-low-brass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "249d3fd7ce",
    "text": "Cabinet 35",
    "at": [
@@ -9704,6 +10163,14 @@
    "at": [
     "studios/pitch-gamelan:14 choosing(goal)"
    ]
+  },
+  {
+   "id": "24ca253de0",
+   "text": "Brigade Collapse",
+   "at": [
+    "racks/brigade-collapse:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "24d0f03e5d",
@@ -10127,6 +10594,14 @@
    ]
   },
   {
+   "id": "26335238f7",
+   "text": "Vespers Chant",
+   "at": [
+    "racks/vespers-chant:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "263c875d64",
    "text": "A rubber bass that bounces and slides.",
    "at": [
@@ -10146,6 +10621,20 @@
    "text": "Come in",
    "at": [
     "studios/words-lining:11 beating(goal)"
+   ]
+  },
+  {
+   "id": "265a4cf2d6",
+   "text": "CRICKET",
+   "at": [
+    "libraries/monos:32 mono(title)"
+   ]
+  },
+  {
+   "id": "265abd7727",
+   "text": "Congas, cabasa and sidestick in front, for a slow song with a lot of money in it.",
+   "at": [
+    "presets/more-machines:142 machine(about)"
    ]
   },
   {
@@ -10441,6 +10930,14 @@
    ]
   },
   {
+   "id": "275aaf9ab2",
+   "text": "Going past them quickly.",
+   "at": [
+    "racks/promenade-railings:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "275d439278",
    "text": "A fourth, 4 to 3. Reinier Plomp and Willem Levelt explained such places by roughness between partials, in 1965.",
    "at": [
@@ -10490,6 +10987,14 @@
    "at": [
     "presets/kinds:909 hand_op(about)"
    ]
+  },
+  {
+   "id": "2789904082",
+   "text": "It can be gentle, if it has to.",
+   "at": [
+    "racks/cricket-lullaby:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "278b02f323",
@@ -10708,6 +11213,14 @@
    ]
   },
   {
+   "id": "287ce6e9a9",
+   "text": "Chandelier Dust",
+   "at": [
+    "racks/chandelier-dust:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "288400fff1",
    "text": "The minor v became a major V. That raised G is the leading note: it leads up to A.",
    "at": [
@@ -10819,6 +11332,14 @@
     "pictures/plasma:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "28ead1fd9e",
+   "text": "Chandelier Icicle",
+   "at": [
+    "racks/chandelier-icicle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "28edb3e53e",
@@ -10965,6 +11486,14 @@
    ]
   },
   {
+   "id": "297abfa8fa",
+   "text": "Two voices, one lung.",
+   "at": [
+    "racks/tandem-duet:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2987b1d7c1",
    "text": "Listen for the new ending in part 2. Your song saves automatically. Use the menu under its name to download a copy.",
    "at": [
@@ -11016,6 +11545,13 @@
     "theory/five-stroke-bell:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "29a71b5924",
+   "text": "BRIGADE",
+   "at": [
+    "libraries/complex:49 complex_voice(title)"
+   ]
   },
   {
    "id": "29a72904a7",
@@ -11082,6 +11618,14 @@
    "at": [
     "panels/orbit:28 caption(label)"
    ]
+  },
+  {
+   "id": "29df26e55d",
+   "text": "Chandelier Draught",
+   "at": [
+    "racks/chandelier-draught:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "29e47e591a",
@@ -11229,6 +11773,22 @@
     "theory/hamsadhwani:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "2a40d3a008",
+   "text": "Snapper Throat",
+   "at": [
+    "racks/snapper-throat:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "2a530c01c2",
+   "text": "Cricket Bottle",
+   "at": [
+    "racks/cricket-bottle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2a59c179ef",
@@ -11424,6 +11984,13 @@
    ]
   },
   {
+   "id": "2b0f381757",
+   "text": "Eight small circuits as they left the shop: a neat kick, a papery snare, hats of six square waves.",
+   "at": [
+    "presets/more-machines:43 machine(about)"
+   ]
+  },
+  {
    "id": "2b1620c1c6",
    "text": "Concert bass drum, snare, cymbals and hand percussion.",
    "at": [
@@ -11499,6 +12066,14 @@
    "max": 40
   },
   {
+   "id": "2b6236d768",
+   "text": "Roundelay Harmonium",
+   "at": [
+    "racks/roundelay-harmonium:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2b6c31cf5b",
    "text": "Matrix Ping",
    "at": [
@@ -11512,6 +12087,14 @@
    "at": [
     "pictures/chart:21 motion.add text="
    ]
+  },
+  {
+   "id": "2b7506c9c1",
+   "text": "Triphammer Gong",
+   "at": [
+    "racks/triphammer-gong:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2b76892dfa",
@@ -11656,6 +12239,14 @@
    ]
   },
   {
+   "id": "2c1c8f433f",
+   "text": "Roundelay Trio",
+   "at": [
+    "racks/roundelay-trio:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2c26836807",
    "text": " takes no settings: write ",
    "at": [
@@ -11756,11 +12347,26 @@
    ]
   },
   {
+   "id": "2c82a283b4",
+   "text": "Low, heavy and slack.",
+   "at": [
+    "presets/more-machines:105 machine(about)"
+   ]
+  },
+  {
    "id": "2c8383d57d",
    "text": "Capo at fret",
    "at": [
     "studios/writing-fingers:16 slider(label)"
    ]
+  },
+  {
+   "id": "2c87e9a8f1",
+   "text": "A field in August.",
+   "at": [
+    "racks/cricket-meadow:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2c8a64abec",
@@ -11881,6 +12487,22 @@
    ]
   },
   {
+   "id": "2ce4c14c89",
+   "text": "Tandem Puncture",
+   "at": [
+    "racks/tandem-puncture:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "2ce772c3dc",
+   "text": "Roundelay Clapper",
+   "at": [
+    "racks/roundelay-clapper:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2cf73d51fc",
    "text": "Hear the tune where it was, and an octave up.",
    "at": [
@@ -11928,6 +12550,14 @@
    "text": "Piano & Pedals",
    "at": [
     "studios/piano-pedals:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "2d1ed64f27",
+   "text": "Turnstile Platform",
+   "at": [
+    "racks/turnstile-platform:4 @title"
    ],
    "max": 40
   },
@@ -12167,6 +12797,14 @@
    "max": 12
   },
   {
+   "id": "2df22f13b0",
+   "text": "Turnstile Late",
+   "at": [
+    "racks/turnstile-late:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2df31a1a9e",
    "text": "Up by Ni, down by ni. In Desh each has its direction.",
    "at": [
@@ -12296,6 +12934,14 @@
    ]
   },
   {
+   "id": "2e7022a429",
+   "text": "Quick work.",
+   "at": [
+    "racks/taproot-axe:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2e71763af1",
    "text": "Twelve is not the only number. Nineteen has purer minor thirds, and C sharp and D flat are two notes.",
    "at": [
@@ -12347,6 +12993,22 @@
    ]
   },
   {
+   "id": "2e95777f31",
+   "text": "An electric piano: a soft tine, a quick bright tip on it, and warmth from the free hand.",
+   "at": [
+    "racks/bellwether-tines:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "2e9e0675fb",
+   "text": "Spindrift Wet Glass",
+   "at": [
+    "racks/spindrift-wet-glass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2e9f6ff5e9",
    "text": "THE ACID MANGLE",
    "at": [
@@ -12366,6 +13028,14 @@
    "at": [
     "genres/abbasid:6 map:about"
    ]
+  },
+  {
+   "id": "2eb0d0114c",
+   "text": "Chandelier Gala",
+   "at": [
+    "racks/chandelier-gala:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2eb108eb0a",
@@ -12407,6 +13077,13 @@
    "text": "Now let the second player take twice as long over each note.",
    "at": [
     "studios/chance-round:16 reaching(ask)"
+   ]
+  },
+  {
+   "id": "2ecb0d3edd",
+   "text": "A fifth down, with holes in it.",
+   "at": [
+    "presets/more-machines:112 machine(about)"
    ]
   },
   {
@@ -12713,6 +13390,14 @@
    "at": [
     "tutorials/acid:13 map:ask"
    ]
+  },
+  {
+   "id": "2fd9b67ef7",
+   "text": "A wide, wet pulse from one oscillator.",
+   "at": [
+    "racks/basement-damp:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2fde49a6ba",
@@ -13187,6 +13872,14 @@
    ]
   },
   {
+   "id": "313a3179cd",
+   "text": "A box of them.",
+   "at": [
+    "racks/triphammer-nails:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "313b57b83c",
    "text": " point ",
    "at": [
@@ -13326,6 +14019,14 @@
    "at": [
     "studios/voices-georgia:15 singing(recap)"
    ]
+  },
+  {
+   "id": "31ac10f2fb",
+   "text": "Eighteen oscillators and a slow bright swell: brass by candlelight.",
+   "at": [
+    "racks/chandelier:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "31af99301c",
@@ -13791,6 +14492,14 @@
    ]
   },
   {
+   "id": "334efe9eed",
+   "text": "Turnstile Conductor",
+   "at": [
+    "racks/turnstile-conductor:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "33513753d8",
    "text": "Polos means plain. It plays on the beat.",
    "at": [
@@ -13996,6 +14705,14 @@
    ]
   },
   {
+   "id": "341cf68c67",
+   "text": "Snapper Zip",
+   "at": [
+    "racks/snapper-zip:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "341d559e39",
    "text": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.",
    "at": [
@@ -14019,11 +14736,34 @@
    "max": 180
   },
   {
+   "id": "34251e2944",
+   "text": "Round and quiet, for playing under a voice.",
+   "at": [
+    "presets/more-machines:51 machine(about)"
+   ]
+  },
+  {
    "id": "34275a796c",
    "text": "Albert Bregman called this work of the ear auditory scene analysis. It is how you follow one voice in a crowd.",
    "at": [
     "studios/sound-streams:18 shaping(recap)"
    ]
+  },
+  {
+   "id": "342d61a9ef",
+   "text": "Off the ensemble and close to: a harmonium with a cough.",
+   "at": [
+    "racks/vespers-reeds:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "34308d9831",
+   "text": "Tandem Tunnel",
+   "at": [
+    "racks/tandem-tunnel:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "343f5928e1",
@@ -14228,6 +14968,21 @@
    ]
   },
   {
+   "id": "350ceee7c1",
+   "text": "Drops on a skylight.",
+   "at": [
+    "racks/basement-rain:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "350e642d7d",
+   "text": "Everything soft, as heard through the speaker of an organ.",
+   "at": [
+    "presets/more-machines:75 machine(about)"
+   ]
+  },
+  {
    "id": "351602ca76",
    "text": "Detuned analog poly into real French Horn model.",
    "at": [
@@ -14284,6 +15039,14 @@
    "at": [
     "studios/cabinet:34 step(recap)"
    ]
+  },
+  {
+   "id": "354549a4bb",
+   "text": "Held keys, each struck through the ones before: nobody pushes.",
+   "at": [
+    "racks/turnstile-queue:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3545d3fac1",
@@ -14452,6 +15215,13 @@
    "text": "One note became several, like a struck bar or a bell. Many gongs and metal bars have partials that are not whole multiples.",
    "at": [
     "studios/sound-partials:20 setting(recap)"
+   ]
+  },
+  {
+   "id": "35c80f3328",
+   "text": "The kick longer and clicking, the snare all paper, the cymbal in front.",
+   "at": [
+    "presets/more-machines:44 machine(about)"
    ]
   },
   {
@@ -15171,6 +15941,13 @@
    "max": 140
   },
   {
+   "id": "3824e6fd63",
+   "text": "Thin and bright: cymbal, hat and maracas in front.",
+   "at": [
+    "presets/more-machines:104 machine(about)"
+   ]
+  },
+  {
    "id": "382b4547d3",
    "text": "How stiff the string is: its partials pulled sharp",
    "at": [
@@ -15318,6 +16095,14 @@
    ]
   },
   {
+   "id": "38af98c127",
+   "text": "Two peaks make a vowel; it says two of them.",
+   "at": [
+    "racks/snapper-throat:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "38b67541ee",
    "text": "EURO CELLO",
    "at": [
@@ -15419,6 +16204,14 @@
     "racks/west:7 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "38f366bf47",
+   "text": "Every other tooth is out: hollow, and dark.",
+   "at": [
+    "racks/spindrift-stopped-pipe:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "38f822569d",
@@ -15652,6 +16445,14 @@
    ]
   },
   {
+   "id": "39b22011de",
+   "text": "Roundelay Relay",
+   "at": [
+    "racks/roundelay-relay:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "39be036f8c",
    "text": "Quintet Flutes",
    "at": [
@@ -15741,6 +16542,14 @@
    ]
   },
   {
+   "id": "3a05b97ef3",
+   "text": "Roundelay Canon",
+   "at": [
+    "racks/roundelay-canon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3a0864b360",
    "text": "CIRCLE OF FIFTHS",
    "at": [
@@ -15813,6 +16622,14 @@
    ]
   },
   {
+   "id": "3a479b7d4f",
+   "text": "A saw bass between two jaws.",
+   "at": [
+    "racks/snapper:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3a4829d960",
    "text": "Two steel drums and their bell. C low, D sharp high, C sharp and E on the rim too, F the shell, F sharp the bell.",
    "at": [
@@ -15859,7 +16676,7 @@
    "id": "3a59c4ee70",
    "text": " to ",
    "at": [
-    "libraries/classics:128 fail",
+    "libraries/classics:172 fail",
     "libraries/parts:473 fail"
    ]
   },
@@ -15943,6 +16760,14 @@
    ]
   },
   {
+   "id": "3a9b80aaca",
+   "text": "Taproot Willow",
+   "at": [
+    "racks/taproot-willow:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3a9c736b31",
    "text": "Rate",
    "at": [
@@ -15950,6 +16775,14 @@
     "studios/cabinet:22 knobrange(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "3a9cff7db8",
+   "text": "Vespers Canticle",
+   "at": [
+    "racks/vespers-canticle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3a9e6150cb",
@@ -16055,6 +16888,14 @@
    ]
   },
   {
+   "id": "3aebd18da0",
+   "text": "Taproot Ivy",
+   "at": [
+    "racks/taproot-ivy:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3aecf6b41b",
    "text": "Six sines at the key's first six harmonics, a slider each. ODD EVEN leans to one set or the other, and CV moves it.",
    "at": [
@@ -16129,6 +16970,14 @@
    "max": 40
   },
   {
+   "id": "3b2c9a3533",
+   "text": "Each rung against the next at its own step: bells out of three plain waves.",
+   "at": [
+    "racks/roundelay-clapper:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3b2d56d1e0",
    "text": "It is still one line, and now it changes colour. Schoenberg gave this a name in 1911: Klangfarbenmelodie, a melody of sound colours.",
    "at": [
@@ -16200,6 +17049,14 @@
     "pictures/chart:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3b80f70f4d",
+   "text": "Roundelay Tangle",
+   "at": [
+    "racks/roundelay-tangle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3b854bee45",
@@ -16301,6 +17158,14 @@
    "at": [
     "studios/cabinet:79 because(why)"
    ]
+  },
+  {
+   "id": "3bc4c59394",
+   "text": "Vespers Slats",
+   "at": [
+    "racks/vespers-slats:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3bce02259b",
@@ -16426,6 +17291,13 @@
    "text": "Add your ii, V, I to your song.",
    "at": [
     "studios/chords-two-five:19 keeping(ask)"
+   ]
+  },
+  {
+   "id": "3c36ad7b0c",
+   "text": "The metal beat, the bell and the cymbal long, like a cabinet of trophies.",
+   "at": [
+    "presets/more-machines:82 machine(about)"
    ]
   },
   {
@@ -16896,6 +17768,14 @@
    ]
   },
   {
+   "id": "3df4101795",
+   "text": "Triphammer Anvil",
+   "at": [
+    "racks/triphammer-anvil:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3e17806eca",
    "text": "Add or take out three light strokes.",
    "at": [
@@ -16983,6 +17863,14 @@
    "at": [
     "studios/sound-glide:16 one_way(label)"
    ]
+  },
+  {
+   "id": "3e6f1f195e",
+   "text": "Heads down.",
+   "at": [
+    "racks/tandem-sprint:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3e7499f7d4",
@@ -17181,6 +18069,14 @@
     "pictures/tv-lower-third:9 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "3f6204e562",
+   "text": "The two kinds of FM begin equal and opposite, and undo each other. Then they part.",
+   "at": [
+    "racks/bellwether-undone:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3f651888c7",
@@ -17477,6 +18373,13 @@
    ]
   },
   {
+   "id": "40885a8b12",
+   "text": "The filters shut and the metal held back.",
+   "at": [
+    "presets/more-machines:141 machine(about)"
+   ]
+  },
+  {
    "id": "4088ab2571",
    "text": "Soften fast changes in the groove",
    "at": [
@@ -17577,6 +18480,13 @@
    "at": [
     "libraries/cube-paths:381 fail",
     "libraries/cube-paths:387 fail"
+   ]
+  },
+  {
+   "id": "40e45dfc56",
+   "text": "LOW WATER: ",
+   "at": [
+    "songs/low-water:87 say"
    ]
   },
   {
@@ -17697,6 +18607,14 @@
    ]
   },
   {
+   "id": "416b18c041",
+   "text": "Soft, yellow and a little out of true: a pad for staying indoors.",
+   "at": [
+    "racks/chandelier-tallow:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "41747148de",
    "text": "THE BROKEN BEAT",
    "at": [
@@ -17725,6 +18643,14 @@
     "wipes/324-matrix-squares:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "418c9c1285",
+   "text": "Next door, on a Saturday.",
+   "at": [
+    "racks/basement-party:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "418dd9be76",
@@ -18323,6 +19249,14 @@
    "max": 40
   },
   {
+   "id": "43cb1e17b9",
+   "text": "Turnstile Queue",
+   "at": [
+    "racks/turnstile-queue:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "43dc8532f7",
    "text": "Amount",
    "at": [
@@ -18651,6 +19585,14 @@
    "max": 40
   },
   {
+   "id": "44f3035f07",
+   "text": "Every key you have, bowed at once, going round and round.",
+   "at": [
+    "racks/vespers:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "44f4e7e1ff",
    "text": "The backbeat",
    "at": [
@@ -18674,6 +19616,14 @@
     "effects/diffuser:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "44fa09d7ea",
+   "text": "Brigade Blown Glass",
+   "at": [
+    "racks/brigade-blown-glass:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "44fb4865f7",
@@ -18880,6 +19830,14 @@
    "at": [
     "scores/rameau-sauvages:19 map:text"
    ]
+  },
+  {
+   "id": "45c7822c4e",
+   "text": "Strings that know where the camera is.",
+   "at": [
+    "racks/vespers-disco:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "45ccab9586",
@@ -19414,6 +20372,13 @@
    ]
   },
   {
+   "id": "47c140ee7a",
+   "text": "Tuned down a fourth and left with the dust sheets on.",
+   "at": [
+    "presets/more-machines:84 machine(about)"
+   ]
+  },
+  {
    "id": "47ca5f7175",
    "text": "Orrery Parlor",
    "at": [
@@ -19558,6 +20523,14 @@
    "at": [
     "libraries/gm-bank:144 control(tip)"
    ]
+  },
+  {
+   "id": "486efdb679",
+   "text": "Chandelier Opera",
+   "at": [
+    "racks/chandelier-opera:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4876f7b9e7",
@@ -19949,6 +20922,14 @@
    "max": 40
   },
   {
+   "id": "4a1476409d",
+   "text": "Turnstile Exit",
+   "at": [
+    "racks/turnstile-exit:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4a234bcad2",
    "text": "Listen for where the kick is not: the floor drops out at the third beat, and the toms and voices fall through the hole",
    "at": [
@@ -20070,11 +21051,27 @@
    ]
   },
   {
+   "id": "4a863d7460",
+   "text": "A round at the unison: one line, and itself, and itself again.",
+   "at": [
+    "racks/roundelay-oneself:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4a8a54fe9a",
    "text": "Towers",
    "at": [
     "pictures/80-city:9 slider(label)"
    ]
+  },
+  {
+   "id": "4ab8844fdd",
+   "text": "The bandstand organ, played by the one who also takes the money.",
+   "at": [
+    "racks/promenade-organist:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4ac973b852",
@@ -20246,6 +21243,14 @@
    "max": 80
   },
   {
+   "id": "4b57667bde",
+   "text": "Triphammer Drip",
+   "at": [
+    "racks/triphammer-drip:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4b582e5e8f",
    "text": "EURO VCA",
    "at": [
@@ -20267,12 +21272,36 @@
    ]
   },
   {
+   "id": "4b80475d92",
+   "text": "Triphammer Boiler",
+   "at": [
+    "racks/triphammer-boiler:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "4b91c688bc",
+   "text": "Taproot Moss",
+   "at": [
+    "racks/taproot-moss:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4b92049af2",
    "text": "Match Brick A to hide the seams. The original uses 61.",
    "at": [
     "pictures/brickwork:71 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "4b9461c590",
+   "text": "Turnstile Exact",
+   "at": [
+    "racks/turnstile-exact:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4b989b3225",
@@ -20498,6 +21527,14 @@
    "max": 40
   },
   {
+   "id": "4c591b67ed",
+   "text": "The third oscillator rings the first: cold glass drops.",
+   "at": [
+    "racks/chandelier-icicle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4c6b0cd28c",
    "text": "Jacks: OUT. Knobs: SLEW, DEPTH.",
    "at": [
@@ -20644,6 +21681,13 @@
    ]
   },
   {
+   "id": "4cc9c93e96",
+   "text": "Small, high and short.",
+   "at": [
+    "presets/more-machines:163 machine(about)"
+   ]
+  },
+  {
    "id": "4cca6fa7f6",
    "text": "Mellotron M400",
    "at": [
@@ -20784,6 +21828,14 @@
    ]
   },
   {
+   "id": "4d64da9353",
+   "text": "Tandem Freewheel",
+   "at": [
+    "racks/tandem-freewheel:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4d6c02428c",
    "text": "A recorded double bass, plucked with the finger.",
    "at": [
@@ -20845,6 +21897,13 @@
    "text": "Drop without the bass",
    "at": [
     "studios/form-drop:13 layering(goal)"
+   ]
+  },
+  {
+   "id": "4da1ad0d56",
+   "text": "All spray: surf, steam and gravel.",
+   "at": [
+    "presets/more-machines:161 machine(about)"
    ]
   },
   {
@@ -21118,6 +22177,14 @@
    "max": 180
   },
   {
+   "id": "4ec74e5a6a",
+   "text": "Snapper Storm",
+   "at": [
+    "racks/snapper-storm:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4ec93e6e4f",
    "text": "m... c... .... c... .... c... .... c... .... c... .... c... .... c... .... c.tt",
    "at": [
@@ -21132,6 +22199,14 @@
     "loss/machines:16 map:title"
    ],
    "max": 16
+  },
+  {
+   "id": "4ed7c034a4",
+   "text": "Brigade Bowed Iron",
+   "at": [
+    "racks/brigade-bowed-iron:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4ed8448d40",
@@ -21364,6 +22439,14 @@
    ]
   },
   {
+   "id": "4fc60e342e",
+   "text": "A lead that slurs when you do.",
+   "at": [
+    "racks/basement-lodger:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4fc75338ef",
    "text": "Simulated alto saxophone.",
    "at": [
@@ -21391,6 +22474,14 @@
     "pictures/wipe-ribbons:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4fdc5c9c73",
+   "text": "Triphammer Chain",
+   "at": [
+    "racks/triphammer-chain:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4fdc9b5e61",
@@ -21473,6 +22564,14 @@
    ]
   },
   {
+   "id": "50242a5207",
+   "text": "Slow, with a hole going through it.",
+   "at": [
+    "racks/cricket-dusk:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "50246993de",
    "text": "Row spacing",
    "at": [
@@ -21538,6 +22637,14 @@
    ]
   },
   {
+   "id": "50545d5ec8",
+   "text": "Triphammer Coal",
+   "at": [
+    "racks/triphammer-coal:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "50599db675",
    "text": "saw, square, triangle and sine out; MIX is the two saws together. TUNE is times the key; KEYS off, RATE Hz.",
    "at": [
@@ -21564,6 +22671,14 @@
    "at": [
     "studios/rhythm-bell:13 tapping(ask)"
    ]
+  },
+  {
+   "id": "5070bbbc19",
+   "text": "A reed with no patience.",
+   "at": [
+    "racks/cricket-reed:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5083cfa372",
@@ -21677,6 +22792,14 @@
    "text": "An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots.",
    "at": [
     "racks/eurorack-sympathy:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "50bffde784",
+   "text": "FM with six operators you push together and pull apart. Ask for more metal, more wood or more distance, or press New sound.",
+   "at": [
+    "racks/sextant:5 @about"
    ],
    "max": 180
   },
@@ -22248,6 +23371,13 @@
    ]
   },
   {
+   "id": "52b8d3ca46",
+   "text": "GLASS HOUSE: ",
+   "at": [
+    "songs/glass-house:115 say"
+   ]
+  },
+  {
    "id": "52be0e708c",
    "text": "Drop lesson 2. Soften the opening and add a chord at the drop.",
    "at": [
@@ -22305,6 +23435,14 @@
     "libraries/studios:168 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "52de76c808",
+   "text": "A round at two beats: the second sings what the first did a fifth up, the third an octave up.",
+   "at": [
+    "racks/roundelay-canon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "52debf456e",
@@ -22371,6 +23509,14 @@
    "at": [
     "studios/chance-dice:11 doing(goal)"
    ]
+  },
+  {
+   "id": "531ff79322",
+   "text": "A held note that will not sit still.",
+   "at": [
+    "racks/cricket-hop:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5321add8d2",
@@ -22477,6 +23623,13 @@
    "at": [
     "libraries/genre-ears:29 step(ask)",
     "libraries/genre-ears:90 step(ask)"
+   ]
+  },
+  {
+   "id": "53715af1a7",
+   "text": "WHICH WAS TO BE SHOWN: ",
+   "at": [
+    "songs/to-be-shown:84 say"
    ]
   },
   {
@@ -22728,6 +23881,14 @@
    ]
   },
   {
+   "id": "543b39ea01",
+   "text": "Turnstile Turn",
+   "at": [
+    "racks/turnstile-turn:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5443c20e9b",
    "text": "MIX blends nearby waves. STEP plays only the nearest one, so you can move a little way before you hear a change.",
    "at": [
@@ -22761,6 +23922,14 @@
    "at": [
     "studios/melody-rast:11 singing(recap)"
    ]
+  },
+  {
+   "id": "545850b82c",
+   "text": "Too many of them.",
+   "at": [
+    "racks/cricket-swarm:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "545b3e2f36",
@@ -23227,6 +24396,14 @@
    ]
   },
   {
+   "id": "55fce53bc3",
+   "text": "Basement Pipes",
+   "at": [
+    "racks/basement-pipes:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "55fedeef43",
    "text": " moves ",
    "at": [
@@ -23238,6 +24415,13 @@
    "text": "the model shapes its own decay: the string buzzes on the fret while its swing lasts",
    "at": [
     "presets/guitar:511 plucked(about)"
+   ]
+  },
+  {
+   "id": "560d414637",
+   "text": "Noise in front of every drum: brushes, nearly.",
+   "at": [
+    "presets/more-machines:53 machine(about)"
    ]
   },
   {
@@ -23327,6 +24511,14 @@
    "max": 40
   },
   {
+   "id": "568d4ef005",
+   "text": "Cricket Lullaby",
+   "at": [
+    "racks/cricket-lullaby:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "568f6a7c2d",
    "text": "MATRIX 1047 FILTER",
    "at": [
@@ -23340,6 +24532,14 @@
     "theory/minor-pentatonic:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "5691e5a958",
+   "text": "Sparks, a buzz and two combs that will not agree: weather with a pitch in it.",
+   "at": [
+    "racks/spindrift-signal:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "56928ae3d3",
@@ -23413,6 +24613,14 @@
    "at": [
     "scores/satie-je-te-veux:42 map:text"
    ]
+  },
+  {
+   "id": "56cc89d01a",
+   "text": "The top ones only, and an octave of strings: frost.",
+   "at": [
+    "racks/vespers-glass:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "56d131a0b0",
@@ -23597,6 +24805,14 @@
    ]
   },
   {
+   "id": "5761670254",
+   "text": "Something ought to be in MIC. Until it is, the shutters stand as they are left.",
+   "at": [
+    "racks/vespers-sermon:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "57680cc801",
    "text": "Try 96 beats a minute so you can sing a note on each beat and still hear all three as one group. At a much slower tempo you may find yourself counting three separate plucks.",
    "at": [
@@ -23672,6 +24888,13 @@
    "text": "Add your layers to your song.",
    "at": [
     "studios/colour-layers:18 keeping_piece(ask)"
+   ]
+  },
+  {
+   "id": "57e3d56cbe",
+   "text": "What is left when nearly everything is thrown away.",
+   "at": [
+    "presets/more-machines:139 machine(about)"
    ]
   },
   {
@@ -24153,6 +25376,14 @@
    ]
   },
   {
+   "id": "5982d5ab8b",
+   "text": "Several keys, three to each: an octave and a twelfth over what is played.",
+   "at": [
+    "racks/roundelay-harmonium:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "599db690b0",
    "text": "Orrery Gossamer",
    "at": [
@@ -24353,6 +25584,14 @@
    "at": [
     "studios/colour-range:14 placing_octave(ask)"
    ]
+  },
+  {
+   "id": "5a516b97de",
+   "text": "A wooden one, in a field: triangles, plucked.",
+   "at": [
+    "racks/turnstile-stile:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5a53033402",
@@ -24654,6 +25893,14 @@
    ]
   },
   {
+   "id": "5b692178f3",
+   "text": "A pattern that repeats at every size.",
+   "at": [
+    "racks/taproot-fern:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5b70f7ef8a",
    "text": "This E is 408 cents over C. The pure third you slid to was 386.",
    "at": [
@@ -24750,6 +25997,14 @@
     "studios/sound-masking:16 one_way(label)",
     "studios/sound-masking:17 one_way(label)"
    ]
+  },
+  {
+   "id": "5b9926b844",
+   "text": "Chandelier Dimmer",
+   "at": [
+    "racks/chandelier-dimmer:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5b9b115a58",
@@ -24937,6 +26192,14 @@
    "at": [
     "presets/kinds:404 map:about"
    ]
+  },
+  {
+   "id": "5c413ebc2e",
+   "text": "Brigade Old Tape",
+   "at": [
+    "racks/brigade-old-tape:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5c46851278",
@@ -25515,6 +26778,14 @@
    "max": 40
   },
   {
+   "id": "5e5444bb16",
+   "text": "Vespers Glass",
+   "at": [
+    "racks/vespers-glass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5e580cd91c",
    "text": "A leader gives out a line, and everybody sings it back slowly, each in their own way",
    "at": [
@@ -25550,6 +26821,14 @@
    "at": [
     "studios/east-coast:35 because(why)"
    ]
+  },
+  {
+   "id": "5e970d5834",
+   "text": "Tandem Downhill",
+   "at": [
+    "racks/tandem-downhill:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5ea14a3659",
@@ -25698,6 +26977,14 @@
    "at": [
     "libraries/euro-sound:271 pot(label)"
    ]
+  },
+  {
+   "id": "5f03ee300b",
+   "text": "Snapper Growl",
+   "at": [
+    "racks/snapper-growl:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5f06165c11",
@@ -25885,6 +27172,14 @@
    ]
   },
   {
+   "id": "5fabad9ee9",
+   "text": "Brass from the far bank, all four at once.",
+   "at": [
+    "racks/turnstile-ferry:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5fac23786e",
    "text": "Count one and two and. Each hat falls on an ‘and’, halfway through the beat.",
    "at": [
@@ -25980,6 +27275,14 @@
     "studios/words-lining:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "601d847e93",
+   "text": "A round at half a beat, and each gates the next: a pattern nobody wrote.",
+   "at": [
+    "racks/roundelay-tangle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "602b86df34",
@@ -26112,6 +27415,14 @@
    ]
   },
   {
+   "id": "609fddf0d6",
+   "text": "An impulse to each period: something buzzes at the mouth of it.",
+   "at": [
+    "racks/spindrift-reed:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "60a8d1ea80",
    "text": "plays), PULSE OUT. Knobs: STAGES, A1 to C5.",
    "at": [
@@ -26210,6 +27521,13 @@
    "text": "EURO SPREAD BEATS",
    "at": [
     "libraries/euro-sequence:130 @module"
+   ]
+  },
+  {
+   "id": "60ec795519",
+   "text": "Ticks and taps, for hats in thirty-seconds.",
+   "at": [
+    "presets/more-machines:46 machine(about)"
    ]
   },
   {
@@ -26339,6 +27657,14 @@
    ]
   },
   {
+   "id": "61371ec947",
+   "text": "Taproot Seedling",
+   "at": [
+    "racks/taproot-seedling:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "613a127759",
    "text": "Ho, jo and lo below, di and ri above: the syllables of a yodel are chosen for this.",
    "at": [
@@ -26389,6 +27715,13 @@
    ]
   },
   {
+   "id": "6178fae81e",
+   "text": "The slow one: a soft low kick, no edges, the metal beat a long way off.",
+   "at": [
+    "presets/more-machines:74 machine(about)"
+   ]
+  },
+  {
    "id": "618341b8ef",
    "text": "Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE.",
    "at": [
@@ -26419,6 +27752,14 @@
    "at": [
     "libraries/matrix-control:171 @module about"
    ]
+  },
+  {
+   "id": "619caf1adf",
+   "text": "A pad: one hand goes round the other once in eight seconds.",
+   "at": [
+    "racks/bellwether-slow-hands:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "61a0487002",
@@ -26519,6 +27860,14 @@
     "clip-mangles/23-adjust:18 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "61ca1024c4",
+   "text": "The second line goes slowly past the first, keeping to the key.",
+   "at": [
+    "racks/brigade-flange:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "61cebd8cc6",
@@ -26881,6 +28230,14 @@
    ]
   },
   {
+   "id": "62fee6d014",
+   "text": "Random steps in a filter, in time or not.",
+   "at": [
+    "racks/basement-fuse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6303500d8c",
    "text": "Change the chords",
    "at": [
@@ -26990,6 +28347,14 @@
    ]
   },
   {
+   "id": "6357bf713d",
+   "text": "Sevenths and ninths rung, folded and bent at once, once round in five beats.",
+   "at": [
+    "racks/roundelay-star:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "635d89ccb3",
    "text": "Earle Brown wrote pages that can be read either way up. Cornelius Cardew drew the 193 pages of Treatise with no key to the signs.",
    "at": [
@@ -27054,6 +28419,14 @@
    "at": [
     "studios/rhythm-usul:15 changing(goal)"
    ]
+  },
+  {
+   "id": "63b1a54ecd",
+   "text": "Roundelay Star",
+   "at": [
+    "racks/roundelay-star:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "63b91ca46b",
@@ -27273,6 +28646,14 @@
    "max": 180
   },
   {
+   "id": "646fe84415",
+   "text": "Tandem Picnic",
+   "at": [
+    "racks/tandem-picnic:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6479f06170",
    "text": "Aim for one clear pitch you can sing. One oscillator varies the other’s frequency very rapidly, adding extra tones. At two to one those tones line up with harmonics, whole multiples of the basic frequency, so they can blend into one voice.",
    "at": [
@@ -27339,6 +28720,14 @@
    ]
   },
   {
+   "id": "64ba77cd32",
+   "text": "Snapper",
+   "at": [
+    "racks/snapper:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "64c3f5e898",
    "text": "BY",
    "at": [
@@ -27366,6 +28755,14 @@
     "loss/motion:2 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "64d7671a4c",
+   "text": "A bass that goes down further than the key.",
+   "at": [
+    "racks/basement-stairs:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "64e04fe3d0",
@@ -27594,6 +28991,14 @@
    "max": 180
   },
   {
+   "id": "657bc75c7e",
+   "text": "Chandelier Eighteen",
+   "at": [
+    "racks/chandelier-eighteen:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "657fd8799f",
    "text": "In the west of Bulgaria, two voices sing a second apart and lean on it. They want it to ring like a bell.",
    "at": [
@@ -27607,6 +29012,14 @@
     "effects/patch-tremolo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "658361f373",
+   "text": "Four go to four new places, at one speed.",
+   "at": [
+    "racks/turnstile-glide:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6583892160",
@@ -27801,11 +29214,35 @@
    ]
   },
   {
+   "id": "6625a099ad",
+   "text": "Vespers Tide",
+   "at": [
+    "racks/vespers-tide:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "662d1ede72",
+   "text": "One plain wave, and two friends who will not keep in step.",
+   "at": [
+    "racks/promenade:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "662e436de8",
    "text": "A recorded orchestra on one short chord.",
    "at": [
     "presets/texture:381 map:about"
    ]
+  },
+  {
+   "id": "66380e96d0",
+   "text": "Shovelled, not poured.",
+   "at": [
+    "racks/triphammer-coal:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "663dac3c72",
@@ -27910,10 +29347,26 @@
    ]
   },
   {
+   "id": "6677d8c302",
+   "text": "Spindrift Two Winds",
+   "at": [
+    "racks/spindrift-two-winds:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "66851d5e28",
    "text": "Cabinet 55 Burble",
    "at": [
     "racks/cabinet-55-burble:6 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "6695df241e",
+   "text": "Basement Damp",
+   "at": [
+    "racks/basement-damp:4 @title"
    ],
    "max": 40
   },
@@ -28157,6 +29610,14 @@
    "at": [
     "studios/chance-dice:18 taking(ask)"
    ]
+  },
+  {
+   "id": "678ec21644",
+   "text": "Thin, bright and fast.",
+   "at": [
+    "racks/snapper-wire:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "67913bc773",
@@ -28432,6 +29893,14 @@
    ]
   },
   {
+   "id": "68a6eac0c2",
+   "text": "Basement Attic",
+   "at": [
+    "racks/basement-attic:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "68aafa1e7e",
    "text": "Follow the last sound as its echoes fade into the next section.",
    "at": [
@@ -28515,6 +29984,14 @@
    ]
   },
   {
+   "id": "68f1223e1c",
+   "text": "Taproot Monk",
+   "at": [
+    "racks/taproot-monk:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "68fae7a163",
    "text": "One note ahead",
    "at": [
@@ -28565,6 +30042,13 @@
     "instruments/gm-drums:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6933329142",
+   "text": "TRIPHAMMER",
+   "at": [
+    "libraries/monos:47 mono(title)"
+   ]
   },
   {
    "id": "693668a255",
@@ -28667,6 +30151,14 @@
    "at": [
     "tutorials/mirror:7 map:finish"
    ]
+  },
+  {
+   "id": "6979baa61d",
+   "text": "Taproot Clock",
+   "at": [
+    "racks/taproot-clock:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6987f7dd7b",
@@ -28992,6 +30484,14 @@
    ]
   },
   {
+   "id": "6a964ee9b1",
+   "text": "All of it on one key.",
+   "at": [
+    "racks/chandelier-eighteen:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6a96c7566e",
    "text": "Model Grand, warm FM resonance.",
    "at": [
@@ -29029,6 +30529,13 @@
    "max": 180
   },
   {
+   "id": "6aad216ae6",
+   "text": "Hands and shakers only: the kick is a foot on a board.",
+   "at": [
+    "presets/more-machines:80 machine(about)"
+   ]
+  },
+  {
    "id": "6aae65fed3",
    "text": "Change three hits.",
    "at": [
@@ -29064,6 +30571,14 @@
     "pictures/tunnel:61 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "6acd1a7f17",
+   "text": "Turnstile Stile",
+   "at": [
+    "racks/turnstile-stile:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6ad3ef3c1e",
@@ -29109,6 +30624,14 @@
    "at": [
     "studios/west-200:78 step(goal)"
    ]
+  },
+  {
+   "id": "6ade75e2b0",
+   "text": "Brigade Lute",
+   "at": [
+    "racks/brigade-lute:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6ae25d0076",
@@ -29184,6 +30707,22 @@
    ]
   },
   {
+   "id": "6b0bc689b3",
+   "text": "Turnstile",
+   "at": [
+    "racks/turnstile:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "6b26c2fe6f",
+   "text": "Snapper Shriek",
+   "at": [
+    "racks/snapper-shriek:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6b31417d49",
    "text": "Choose who plays in which line.",
    "at": [
@@ -29218,6 +30757,14 @@
     "pictures/flip:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6b4026fce0",
+   "text": "Too many in one gate: driven hard.",
+   "at": [
+    "racks/turnstile-crush:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6b4147e070",
@@ -29452,6 +30999,13 @@
    "max": 40
   },
   {
+   "id": "6bfaa575bc",
+   "text": "Everything a little low, a little short and a little tired.",
+   "at": [
+    "presets/more-machines:45 machine(about)"
+   ]
+  },
+  {
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
@@ -29528,6 +31082,14 @@
    ]
   },
   {
+   "id": "6c4dca8730",
+   "text": "A small bell with a round foot.",
+   "at": [
+    "racks/snapper-glass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6c4fb225e7",
    "text": "C Am Dm E7 Am G Dm7 E Am D7 Cmaj7 Dm G",
    "at": [
@@ -29582,6 +31144,14 @@
    "at": [
     "studios/drum-and-bass:195 step(recap)"
    ]
+  },
+  {
+   "id": "6c7d5ca145",
+   "text": "Promenade Lamps",
+   "at": [
+    "racks/promenade-lamps:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6c86169bbf",
@@ -29768,10 +31338,18 @@
    "max": 180
   },
   {
+   "id": "6d4cd709a1",
+   "text": "Chandelier Waltz",
+   "at": [
+    "racks/chandelier-waltz:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6d50f30f8e",
    "text": "ORRERY",
    "at": [
-    "libraries/classics:135 classic(title)"
+    "libraries/classics:179 classic(title)"
    ]
   },
   {
@@ -30032,6 +31610,14 @@
    ]
   },
   {
+   "id": "6e351ac832",
+   "text": "Cricket Meadow",
+   "at": [
+    "racks/cricket-meadow:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6e3ba229dd",
    "text": "COUNTERPOINT",
    "at": [
@@ -30175,6 +31761,14 @@
    ]
   },
   {
+   "id": "6eb9016184",
+   "text": "Bellwether",
+   "at": [
+    "racks/bellwether:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6ec089219c",
    "text": "A flute's air on an edge. TRAVEL is how long it takes to cross, which picks the register.",
    "at": [
@@ -30253,6 +31847,14 @@
    "at": [
     "courses/drums:68 card(text)"
    ]
+  },
+  {
+   "id": "6eef1318ef",
+   "text": "Chandelier",
+   "at": [
+    "racks/chandelier:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6f0a4f3424",
@@ -30441,6 +32043,14 @@
    "at": [
     "studios/west-200:55 step(goal)"
    ]
+  },
+  {
+   "id": "6f7f205225",
+   "text": "A soft low string, damped.",
+   "at": [
+    "racks/brigade-upright:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6f815d2132",
@@ -30843,6 +32453,14 @@
    ]
   },
   {
+   "id": "70e3d4771b",
+   "text": "A church bell: a low hum, a strike that is not its pitch, and a long ring.",
+   "at": [
+    "racks/bellwether-vesper:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "70e63f809c",
    "text": "octaves, PWM its pulse's width, SYNC starts it over.",
    "at": [
@@ -30856,6 +32474,14 @@
     "transitions/auto:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "70e9394a69",
+   "text": "Chandelier Tallow",
+   "at": [
+    "racks/chandelier-tallow:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "70ec679ee5",
@@ -31146,6 +32772,14 @@
    "at": [
     "presets/synth:499 map:about"
    ]
+  },
+  {
+   "id": "71c932b39c",
+   "text": "Twelve decibels, and an echo of a whistle.",
+   "at": [
+    "racks/tandem-tunnel:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "71d1df362a",
@@ -31679,6 +33313,13 @@
    ]
   },
   {
+   "id": "73e7da1db3",
+   "text": "TANDEM",
+   "at": [
+    "libraries/monos:37 mono(title)"
+   ]
+  },
+  {
    "id": "73ee0658bd",
    "text": "High glassy voices in a large space.",
    "at": [
@@ -31798,11 +33439,26 @@
    ]
   },
   {
+   "id": "7452fd23cc",
+   "text": "The lid up: tambourine, shaker and ticks in front.",
+   "at": [
+    "presets/more-machines:76 machine(about)"
+   ]
+  },
+  {
    "id": "7453d2430b",
    "text": "A phrase",
    "at": [
     "studios/melody-phrase:1 @title",
     "studios/melody-phrase:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "745e9fb944",
+   "text": "Tandem Cobbles",
+   "at": [
+    "racks/tandem-cobbles:4 @title"
    ],
    "max": 40
   },
@@ -31908,6 +33564,14 @@
    ]
   },
   {
+   "id": "74cb4bd0ca",
+   "text": "Brigade Toy",
+   "at": [
+    "racks/brigade-toy:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "74d249b135",
    "text": "Tap the first beat of each bar.",
    "at": [
@@ -32004,6 +33668,14 @@
    "at": [
     "studios/bandstand-live:20 pad_rect(label)"
    ]
+  },
+  {
+   "id": "753ee1aa90",
+   "text": "Vespers Drone",
+   "at": [
+    "racks/vespers-drone:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7543ed04db",
@@ -32269,6 +33941,14 @@
    ]
   },
   {
+   "id": "7622568507",
+   "text": "Bellwether Bronze",
+   "at": [
+    "racks/bellwether-bronze:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7624272081",
    "text": "Four places with names: hum, buzz, grit and glass. The sound stands nearest ",
    "at": [
@@ -32323,6 +34003,14 @@
    "at": [
     "presets/mallets:174 struck(about)"
    ]
+  },
+  {
+   "id": "76633673e9",
+   "text": "The gate itself sings, and the four push it about.",
+   "at": [
+    "racks/turnstile-whistle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "766375533c",
@@ -32973,6 +34661,14 @@
    "max": 180
   },
   {
+   "id": "78cd40d89d",
+   "text": "A machine with a handle: put one in and it plucks.",
+   "at": [
+    "racks/promenade-penny:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "78d14e4f94",
    "text": "Another rough one",
    "at": [
@@ -33064,6 +34760,14 @@
     "loss/tape:36 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "792b23d135",
+   "text": "It ticks over, and never the same way.",
+   "at": [
+    "racks/tandem-freewheel:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "79317b9e36",
@@ -33192,6 +34896,22 @@
    "max": 40
   },
   {
+   "id": "799a87db8f",
+   "text": "Roundelay Spindle",
+   "at": [
+    "racks/roundelay-spindle:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "79a777334d",
+   "text": "High voices, early, over almost nothing.",
+   "at": [
+    "racks/vespers-matins:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "79aa023be1",
    "text": "The last place is empty. Put home there.",
    "at": [
@@ -33204,6 +34924,14 @@
    "at": [
     "presets/wild:181 sound(about)"
    ]
+  },
+  {
+   "id": "79b70f7bc9",
+   "text": "Basement Boiler",
+   "at": [
+    "racks/basement-boiler:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "79c5fc9c8c",
@@ -33418,6 +35146,14 @@
     "studios/west-200:34 step(goal)",
     "studios/west-coast:31 step(goal)"
    ]
+  },
+  {
+   "id": "7a5cff4a6d",
+   "text": "A long ring, bowed, with the partials near the top gone flat.",
+   "at": [
+    "racks/brigade-bowed-iron:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7a6a1fcdb8",
@@ -33797,6 +35533,14 @@
    "at": [
     "presets/fx:221 map:about"
    ]
+  },
+  {
+   "id": "7bfa0c66c7",
+   "text": "The same, much too fast.",
+   "at": [
+    "racks/vespers-mumble:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7bfeba7e67",
@@ -34260,6 +36004,14 @@
    ]
   },
   {
+   "id": "7d6fc7bad8",
+   "text": "Air across the ring: it finds its own note.",
+   "at": [
+    "racks/brigade-blown-glass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7d70b72aa5",
    "text": "Cut lows",
    "at": [
@@ -34640,6 +36392,14 @@
    ]
   },
   {
+   "id": "7e85433bbd",
+   "text": "Snapper Glass",
+   "at": [
+    "racks/snapper-glass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7e8681ed21",
    "text": "Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.",
    "at": [
@@ -34654,12 +36414,28 @@
    ]
   },
   {
+   "id": "7e8fd5940a",
+   "text": "Taproot",
+   "at": [
+    "racks/taproot:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7e96ea1f1a",
    "text": "Raise the density to pack more rings into the same space.",
    "at": [
     "pictures/rings:27 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "7ea10bb3e8",
+   "text": "Each is heard only while the one before it is up, and the baton goes round every bar.",
+   "at": [
+    "racks/roundelay-relay:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7ea7e0194c",
@@ -34850,6 +36626,14 @@
    ]
   },
   {
+   "id": "7f89313e00",
+   "text": "Promenade Bathing",
+   "at": [
+    "racks/promenade-bathing:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7fbba03362",
    "text": "Walnut Candle",
    "at": [
@@ -34888,6 +36672,14 @@
    "max": 40
   },
   {
+   "id": "7fc6595e5b",
+   "text": "Four on one key: a ticket for everything.",
+   "at": [
+    "racks/turnstile-season:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7fc87f501d",
    "text": "Change four notes or more of the line.",
    "at": [
@@ -34907,6 +36699,14 @@
    "at": [
     "studios/melody:25 tunestep(recap)"
    ]
+  },
+  {
+   "id": "7fd5e7acb4",
+   "text": "Promenade",
+   "at": [
+    "racks/promenade:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7fd6aca6f5",
@@ -34987,6 +36787,14 @@
    ]
   },
   {
+   "id": "8002793315",
+   "text": "Wide striped strings, a long way out.",
+   "at": [
+    "racks/promenade-deckchairs:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8006c261e4",
    "text": "Acid Line",
    "at": [
@@ -35059,6 +36867,14 @@
    "at": [
     "genres/varnam:5 map:about"
    ]
+  },
+  {
+   "id": "804c073631",
+   "text": "Snapper Bellows",
+   "at": [
+    "racks/snapper-bellows:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "805c9a21b7",
@@ -35296,6 +37112,14 @@
    "at": [
     "studios/melody-gusheh:16 singing(recap)"
    ]
+  },
+  {
+   "id": "814f4e5efa",
+   "text": "One thick voice: three on a key, each bent by the last, and never quite together.",
+   "at": [
+    "racks/roundelay-rope:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8156ddd416",
@@ -35670,6 +37494,14 @@
    ]
   },
   {
+   "id": "828a6449da",
+   "text": "Triphammer Rail",
+   "at": [
+    "racks/triphammer-rail:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "828a8084da",
    "text": "You followed one player inside a line of four.",
    "at": [
@@ -35724,6 +37556,14 @@
    "at": [
     "studios/voices-close:31 leaving_only(goal)"
    ]
+  },
+  {
+   "id": "82e0bfcd32",
+   "text": "Three footages of square wax: a small organ that breathes.",
+   "at": [
+    "racks/chandelier-nave:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "82e9c7d633",
@@ -36231,6 +38071,14 @@
    ]
   },
   {
+   "id": "84d9413f78",
+   "text": "Basement Rain",
+   "at": [
+    "racks/basement-rain:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "84e501a924",
    "text": "A resonant, sliding bass line.",
    "at": [
@@ -36347,6 +38195,22 @@
    "at": [
     "studios/melody-phrase:17 making(ask)"
    ]
+  },
+  {
+   "id": "853684e66d",
+   "text": "Long, slow, hanging down.",
+   "at": [
+    "racks/taproot-willow:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "8537eec9ea",
+   "text": "Chandelier Soprano",
+   "at": [
+    "racks/chandelier-soprano:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "854ba19aae",
@@ -36740,6 +38604,14 @@
    ]
   },
   {
+   "id": "8699e39cf4",
+   "text": "A folded sine through a gate that shuts behind it, and nothing digital.",
+   "at": [
+    "racks/bellwether-wood:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "86a2bdd7bf",
    "text": "Many drummers sit between even and two to one. There is no right number: it moves with the tempo and the player.",
    "at": [
@@ -36776,6 +38648,13 @@
    ]
   },
   {
+   "id": "86c0504324",
+   "text": "The long laser tom, up high.",
+   "at": [
+    "presets/more-machines:159 machine(about)"
+   ]
+  },
+  {
    "id": "86c301fd17",
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
@@ -36809,6 +38688,14 @@
    "at": [
     "studios/sound-difference:16 measuring(recap)"
    ]
+  },
+  {
+   "id": "86ee3662f3",
+   "text": "Cricket March",
+   "at": [
+    "racks/cricket-march:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "86ef2679f6",
@@ -36986,6 +38873,14 @@
    ]
   },
   {
+   "id": "8798dfa10f",
+   "text": "Roundelay Whisper Round",
+   "at": [
+    "racks/roundelay-whisper-round:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "879f0b1bef",
    "text": "Channel",
    "at": [
@@ -37014,6 +38909,14 @@
    ]
   },
   {
+   "id": "87bbb5742d",
+   "text": "Vespers Sermon",
+   "at": [
+    "racks/vespers-sermon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "87c2819301",
    "text": "The beat first",
    "at": [
@@ -37040,6 +38943,14 @@
    "at": [
     "studios/pitch-seven:13 homing(recap)"
    ]
+  },
+  {
+   "id": "87e41f436b",
+   "text": "Brigade",
+   "at": [
+    "racks/brigade:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "87e5a5a61f",
@@ -37076,6 +38987,14 @@
    "at": [
     "libraries/hundred:186 @module about"
    ]
+  },
+  {
+   "id": "87f9788712",
+   "text": "One key, a chord that goes downwards.",
+   "at": [
+    "racks/taproot-oak:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8800eba63f",
@@ -37182,6 +39101,14 @@
    "at": [
     "courses/drums:81 phase(title)"
    ]
+  },
+  {
+   "id": "886c557f67",
+   "text": "A stone, and then a wait.",
+   "at": [
+    "racks/taproot-well:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "886c5925f5",
@@ -37357,6 +39284,14 @@
    "at": [
     "presets/mangles:200 map:about"
    ]
+  },
+  {
+   "id": "8933e725ae",
+   "text": "Snapper Tin",
+   "at": [
+    "racks/snapper-tin:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "89342e7353",
@@ -38071,6 +40006,13 @@
    "max": 40
   },
   {
+   "id": "8b74acd3ad",
+   "text": "Full coils into a hot desk.",
+   "at": [
+    "presets/more-machines:109 machine(about)"
+   ]
+  },
+  {
    "id": "8b7fe65d09",
    "text": "This is change ringing. Bands in English church towers have rung by such rules since the 1600s, from memory, one person to a bell.",
    "at": [
@@ -38205,6 +40147,14 @@
    "at": [
     "studios/melody-two-ways:13 players(goal)"
    ]
+  },
+  {
+   "id": "8be470dfde",
+   "text": "Promenade Pier",
+   "at": [
+    "racks/promenade-pier:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8bedc3375c",
@@ -38728,6 +40678,14 @@
    "max": 180
   },
   {
+   "id": "8d7e85e7fa",
+   "text": "Bellwether Wreck",
+   "at": [
+    "racks/bellwether-wreck:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8d8408c73f",
    "text": "Hold a chord",
    "at": [
@@ -38769,6 +40727,21 @@
    "at": [
     "presets/keys:672 map:about"
    ]
+  },
+  {
+   "id": "8db185ddf2",
+   "text": "Dark and short, the loom under a blanket.",
+   "at": [
+    "presets/more-machines:103 machine(about)"
+   ]
+  },
+  {
+   "id": "8db2a91b94",
+   "text": "The slow oscillator opens the gate in time with itself.",
+   "at": [
+    "racks/turnstile-conductor:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8db501f662",
@@ -39027,6 +41000,13 @@
    "text": "Only the largest gong sounds. Tap when you hear it.",
    "at": [
     "studios/rhythm-colotomy:11 tapping(ask)"
+   ]
+  },
+  {
+   "id": "8ea29b9a0a",
+   "text": "The snare down a fourth and long, the toms wide: a decade in one kit.",
+   "at": [
+    "presets/more-machines:137 machine(about)"
    ]
   },
   {
@@ -39456,6 +41436,13 @@
    ]
   },
   {
+   "id": "90262d03d9",
+   "text": "Three toms in fourths, long enough to be a tune.",
+   "at": [
+    "presets/more-machines:166 machine(about)"
+   ]
+  },
+  {
    "id": "902aed92d7",
    "text": "Ahava rabbah: a prayer mode with a wide step between its second and third notes.",
    "at": [
@@ -39601,6 +41588,14 @@
    "max": 180
   },
   {
+   "id": "908be497bb",
+   "text": "Sextant",
+   "at": [
+    "racks/sextant:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "908c888065",
    "text": "Match point",
    "at": [
@@ -39650,6 +41645,14 @@
     "libraries/studios:160 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "90ce4f9cc7",
+   "text": "Breath in two tuned combs an octave apart, each a little moved by the other.",
+   "at": [
+    "racks/spindrift:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "90cf914c29",
@@ -39763,6 +41766,14 @@
    "at": [
     "studios/voices-answer:15 choosing(goal)"
    ]
+  },
+  {
+   "id": "913aa9723c",
+   "text": "A stiff bar, bowed at its edge.",
+   "at": [
+    "racks/spindrift-bowed-bar:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "91413b6a61",
@@ -40082,6 +42093,14 @@
    ]
   },
   {
+   "id": "9269678379",
+   "text": "Iron on iron.",
+   "at": [
+    "racks/triphammer-anvil:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "92713d4709",
    "text": "seed",
    "at": [
@@ -40199,6 +42218,14 @@
    "at": [
     "studios/pitch-third:15 sliding(goal)"
    ]
+  },
+  {
+   "id": "92bbbdd61a",
+   "text": "Where to begin.",
+   "at": [
+    "racks/taproot-seedling:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "92d15b75e3",
@@ -40467,6 +42494,14 @@
    "at": [
     "libraries/cube-paths:235 fail"
    ]
+  },
+  {
+   "id": "93b6561593",
+   "text": "The oscillators bend each other and fall over.",
+   "at": [
+    "racks/chandelier-powercut:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "93cbbae95a",
@@ -40869,6 +42904,14 @@
    "at": [
     "studios/voices-sardinia:16 listening(ask)"
    ]
+  },
+  {
+   "id": "95039e49cf",
+   "text": "Turnstile Ferry",
+   "at": [
+    "racks/turnstile-ferry:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9506c4c5ac",
@@ -41514,6 +43557,14 @@
    "max": 40
   },
   {
+   "id": "9716f84da3",
+   "text": "Few pails, all the leak there is, and the clock swung six times a second.",
+   "at": [
+    "racks/brigade-bent-machine:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9723519758",
    "text": "gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)",
    "at": [
@@ -41583,6 +43634,14 @@
    "at": [
     "theory/spectrum-chord:13 map:text"
    ]
+  },
+  {
+   "id": "977714fbfa",
+   "text": "Not tuned as whole numbers: what they do to one another beats and turns.",
+   "at": [
+    "racks/roundelay-thirds:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "977c85b1d8",
@@ -41719,6 +43778,14 @@
    ]
   },
   {
+   "id": "97d3f7f4be",
+   "text": "For once, it adds up.",
+   "at": [
+    "racks/taproot-clock:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "97d58ab098",
    "text": "Answer on G",
    "at": [
@@ -41754,6 +43821,14 @@
    ]
   },
   {
+   "id": "97fde45946",
+   "text": "Brigade Flange",
+   "at": [
+    "racks/brigade-flange:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9801110415",
    "text": "FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED",
    "at": [
@@ -41779,6 +43854,14 @@
    "text": "Wave cube organ",
    "at": [
     "racks/wave-cube-organ:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9813fcc9aa",
+   "text": "Promenade Ices",
+   "at": [
+    "racks/promenade-ices:4 @title"
    ],
    "max": 40
   },
@@ -41850,6 +43933,14 @@
    ]
   },
   {
+   "id": "983acdc386",
+   "text": "Chandelier Sconce",
+   "at": [
+    "racks/chandelier-sconce:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "983d2ce7c9",
    "text": "Follow two parts moving in parallel octaves or fifths. Can you still hear them as independent melodies?",
    "at": [
@@ -41869,6 +43960,14 @@
    "at": [
     "tutorials/minuet:86 map:goal"
    ]
+  },
+  {
+   "id": "98474681ca",
+   "text": "A bass and its two upper partials, the ring closed: it feeds itself.",
+   "at": [
+    "racks/roundelay-ferry:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "984b29adfc",
@@ -41918,6 +44017,13 @@
    "text": "Brings up what follows each hit.",
    "at": [
     "presets/inserts:439 map:about"
+   ]
+  },
+  {
+   "id": "987c318945",
+   "text": "PROMENADE",
+   "at": [
+    "libraries/classics:86 sided(title)"
    ]
   },
   {
@@ -42005,6 +44111,13 @@
    "text": "Bring one in",
    "at": [
     "studios/chance-cards:11 reaching(goal)"
+   ]
+  },
+  {
+   "id": "98d22903c9",
+   "text": "A fifth up and half as long: the box shrunk in the wash.",
+   "at": [
+    "presets/more-machines:77 machine(about)"
    ]
   },
   {
@@ -42263,6 +44376,14 @@
    ]
   },
   {
+   "id": "99bc29c352",
+   "text": "High, held and clear: two hands a tenth of a turn a second apart.",
+   "at": [
+    "racks/bellwether-panes:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "99c21f7960",
    "text": "Two recorded sets of strings, the second an octave up.",
    "at": [
@@ -42322,6 +44443,13 @@
    ]
   },
   {
+   "id": "9a124e01f1",
+   "text": "Short threads: nothing lasts to the next hole.",
+   "at": [
+    "presets/more-machines:108 machine(about)"
+   ]
+  },
+  {
    "id": "9a1ae724ad",
    "text": "Your own row",
    "at": [
@@ -42366,6 +44494,14 @@
    "max": 40
   },
   {
+   "id": "9a40a4114a",
+   "text": "One saw and the octave under it, struck by every key.",
+   "at": [
+    "racks/basement:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9a418d1360",
    "text": "Airy triangle and sine pipe lead with gentle chiff attack for GM 83.",
    "at": [
@@ -42393,6 +44529,22 @@
     "libraries/euro-shapers:111 pot(label)",
     "libraries/euro-sources:61 pot(label)"
    ]
+  },
+  {
+   "id": "9a578ee519",
+   "text": "Cricket",
+   "at": [
+    "racks/cricket:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9a59c8847a",
+   "text": "Roundelay Suspended",
+   "at": [
+    "racks/roundelay-suspended:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9a5fc05a26",
@@ -42460,11 +44612,34 @@
    ]
   },
   {
+   "id": "9a80c30a2b",
+   "text": "A rough road, at speed.",
+   "at": [
+    "racks/tandem-cobbles:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "9a927fdb5e",
+   "text": "SNAPPER",
+   "at": [
+    "libraries/monos:22 mono(title)"
+   ]
+  },
+  {
    "id": "9a9624e5d6",
    "text": "One person yelling a word.",
    "at": [
     "presets/kinds:886 wild_op(about)"
    ]
+  },
+  {
+   "id": "9a9d0a3196",
+   "text": "Cricket Swarm",
+   "at": [
+    "racks/cricket-swarm:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9aa5b0210b",
@@ -42503,6 +44678,14 @@
    ]
   },
   {
+   "id": "9ac54ff728",
+   "text": "Two is locked to one and pulled up by the contour: a great tearing entrance.",
+   "at": [
+    "racks/chandelier-gala:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9ac5b3be4f",
    "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
    "at": [
@@ -42524,6 +44707,14 @@
     "instruments/bowed-bar:12 control(tip)",
     "instruments/bowed-plate:7 knob(tip)"
    ]
+  },
+  {
+   "id": "9acb5c3d6f",
+   "text": "It sticks to whatever it touches.",
+   "at": [
+    "racks/taproot-burr:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9ad5300091",
@@ -42619,6 +44810,14 @@
    "at": [
     "libraries/west200-shapers:132 @module about"
    ]
+  },
+  {
+   "id": "9b3761fb89",
+   "text": "Promenade Seasick",
+   "at": [
+    "racks/promenade-seasick:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9b45de66bc",
@@ -42736,6 +44935,13 @@
    "max": 40
   },
   {
+   "id": "9bb3d12d3e",
+   "text": "Plain and dry, with a snare that is nearly all noise.",
+   "at": [
+    "presets/more-machines:111 machine(about)"
+   ]
+  },
+  {
    "id": "9bb5e658b6",
    "text": "Quarter tones",
    "at": [
@@ -42781,11 +44987,27 @@
    ]
   },
   {
+   "id": "9bd9e4585a",
+   "text": "Vespers",
+   "at": [
+    "racks/vespers:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9bdae7d529",
    "text": "Move the lead one note higher, and compare.",
    "at": [
     "studios/voices-bulgaria:14 shifting(ask)"
    ]
+  },
+  {
+   "id": "9be1a78535",
+   "text": "Bellwether Undone",
+   "at": [
+    "racks/bellwether-undone:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9bee91138a",
@@ -42918,6 +45140,14 @@
    ]
   },
   {
+   "id": "9c7ff3332a",
+   "text": "Promenade Undertow",
+   "at": [
+    "racks/promenade-undertow:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9c85906887",
    "text": "Hold the colour and move the diagonal wave for a quiet title background",
    "at": [
@@ -42953,6 +45183,14 @@
     "libraries/gm-bank:101 control(tip)",
     "libraries/gm-bank:425 control(tip)"
    ]
+  },
+  {
+   "id": "9ccc7f8f6c",
+   "text": "Triphammer",
+   "at": [
+    "racks/triphammer:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9cdcdb554e",
@@ -43026,6 +45264,13 @@
    ]
   },
   {
+   "id": "9d30f20f78",
+   "text": "Toms and bongos up high and bending, like doors on a set.",
+   "at": [
+    "presets/more-machines:110 machine(about)"
+   ]
+  },
+  {
    "id": "9d3794a5bd",
    "text": " SECTIONS",
    "at": [
@@ -43035,10 +45280,13 @@
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:55 say",
     "songs/fugue:172 say",
+    "songs/glass-house:115 say",
+    "songs/low-water:87 say",
     "songs/matrix-motor:110 say",
     "songs/matrix-room:116 say",
     "songs/necklaces:212 say",
     "songs/six-in-a-room:107 say",
+    "songs/to-be-shown:84 say",
     "songs/trance-gate:98 say"
    ]
   },
@@ -43158,6 +45406,14 @@
    ]
   },
   {
+   "id": "9d70e6da1a",
+   "text": "Turned over, spilling, bowed past what it can hold.",
+   "at": [
+    "racks/brigade-collapse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9d80af9930",
    "text": " a map of named knobs or a list of values.",
    "at": [
@@ -43248,6 +45504,22 @@
    ]
   },
   {
+   "id": "9dc903fe1c",
+   "text": "Tandem Lamp",
+   "at": [
+    "racks/tandem-lamp:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9dcac5eabf",
+   "text": "A tight bass with a snap at its front.",
+   "at": [
+    "racks/snapper-zip:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9dd3818881",
    "text": "Change three hits of either hand.",
    "at": [
@@ -43311,6 +45583,14 @@
    "at": [
     "studios/piano-pedals:21 knobrange(label)"
    ]
+  },
+  {
+   "id": "9e3f27b22d",
+   "text": "Vespers Reeds",
+   "at": [
+    "racks/vespers-reeds:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9e41d67ba5",
@@ -43651,6 +45931,14 @@
    "at": [
     "studios/rhythm-tintal:13 tapping(ask)"
    ]
+  },
+  {
+   "id": "9f6ea36a6b",
+   "text": "Vespers Bell",
+   "at": [
+    "racks/vespers-bell:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9f742de6b7",
@@ -43994,6 +46282,13 @@
    ]
   },
   {
+   "id": "a0aa9a7f47",
+   "text": "Short as a cough, nothing left in the room.",
+   "at": [
+    "presets/more-machines:140 machine(about)"
+   ]
+  },
+  {
    "id": "a0b2c3a869",
    "text": "A fourth",
    "at": [
@@ -44026,6 +46321,13 @@
    "text": "On each tap, the notes should sound settled. Between taps, you can step through a clash or step away and back.",
    "at": [
     "courses/counterpoint:123 card(text)"
+   ]
+  },
+  {
+   "id": "a0c0d046a3",
+   "text": "CHANDELIER",
+   "at": [
+    "libraries/classics:81 sided(title)"
    ]
   },
   {
@@ -44069,6 +46371,14 @@
    "at": [
     "studios/form-rondo:14 layering(recap)"
    ]
+  },
+  {
+   "id": "a0e678003d",
+   "text": "Vespers Compline",
+   "at": [
+    "racks/vespers-compline:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a0e747610f",
@@ -44117,6 +46427,13 @@
    "text": "G C Am D Em G C Am G G D7 G C Em Bm Em G C",
    "at": [
     "scores/buxtehude-nun-bitten:19 map:text"
+   ]
+  },
+  {
+   "id": "a0fddb8ecd",
+   "text": "Blocks and claves in front, the drums only a floor for them.",
+   "at": [
+    "presets/more-machines:106 machine(about)"
    ]
   },
   {
@@ -44237,6 +46554,14 @@
    ]
   },
   {
+   "id": "a158913ae3",
+   "text": "Spindrift Stopped Pipe",
+   "at": [
+    "racks/spindrift-stopped-pipe:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a16262486a",
    "text": "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo.",
    "at": [
@@ -44277,6 +46602,22 @@
    "at": [
     "studios/piano-pedals:40 step(recap)"
    ]
+  },
+  {
+   "id": "a1882b16c5",
+   "text": "Tandem",
+   "at": [
+    "racks/tandem:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "a19921080b",
+   "text": "Two low keys and the vowels turning over, slowly.",
+   "at": [
+    "racks/vespers-drone:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a19a745df1",
@@ -44684,6 +47025,14 @@
    ]
   },
   {
+   "id": "a3448c8ded",
+   "text": "Tandem Uphill",
+   "at": [
+    "racks/tandem-uphill:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a3581f88cd",
    "text": "Unison string detuning",
    "at": [
@@ -44939,6 +47288,14 @@
    "at": [
     "libraries/parts:351 fail"
    ]
+  },
+  {
+   "id": "a41ac3f192",
+   "text": "Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.",
+   "at": [
+    "racks/brigade-ensemble:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a41c63e66d",
@@ -45210,6 +47567,13 @@
    ]
   },
   {
+   "id": "a547ec62c7",
+   "text": "VESPERS",
+   "at": [
+    "libraries/classics:100 classic(title)"
+   ]
+  },
+  {
    "id": "a54841e065",
    "text": "The leading note: one note raised in a minor key, so that it pulls up to home.",
    "at": [
@@ -45302,6 +47666,14 @@
    "text": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.",
    "at": [
     "effects/band-shuffle:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "a57d247ed3",
+   "text": "One line, one evening.",
+   "at": [
+    "racks/vespers-canticle:5 @about"
    ],
    "max": 180
   },
@@ -45620,6 +47992,14 @@
    ]
   },
   {
+   "id": "a655c6b1c0",
+   "text": "Taproot Burr",
+   "at": [
+    "racks/taproot-burr:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a656e15dc2",
    "text": "Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER.",
    "at": [
@@ -45748,6 +48128,14 @@
    ]
   },
   {
+   "id": "a6ff093704",
+   "text": "Promenade Crowd",
+   "at": [
+    "racks/promenade-crowd:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a700f2232f",
    "text": "Hold a low note and open the filter. Listen for the buzz above it.",
    "at": [
@@ -45800,6 +48188,14 @@
    ]
   },
   {
+   "id": "a7474b19db",
+   "text": "Basement Stilts",
+   "at": [
+    "racks/basement-stilts:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a7510fc571",
    "text": "Young II: six narrow fifths, then six pure ones.",
    "at": [
@@ -45821,6 +48217,14 @@
     "wipes/351-alternating-rings:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a756b49294",
+   "text": "Spindrift Signal",
+   "at": [
+    "racks/spindrift-signal:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a762b8d2a4",
@@ -46283,6 +48687,14 @@
    ]
   },
   {
+   "id": "a8f6aae008",
+   "text": "Basement Lodger",
+   "at": [
+    "racks/basement-lodger:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a8fc9dd5d3",
    "text": "Hear one hand play three. Tap with it.",
    "at": [
@@ -46586,6 +48998,14 @@
    ]
   },
   {
+   "id": "aa0553970c",
+   "text": "Roundelay",
+   "at": [
+    "racks/roundelay:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
@@ -46599,6 +49019,14 @@
     "racks/eurorack-shadow:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "aa1b166865",
+   "text": "The ring closed and fed twice over: it eats its own tail.",
+   "at": [
+    "racks/roundelay-devourer:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "aa20220821",
@@ -46623,6 +49051,13 @@
    ]
   },
   {
+   "id": "aa30d424e3",
+   "text": "Noise turned up in everything that has any.",
+   "at": [
+    "presets/more-machines:83 machine(about)"
+   ]
+  },
+  {
    "id": "aa3afe5f4e",
    "text": "A sync lead through drive and a doubler, an echo into a long hall.",
    "at": [
@@ -46634,6 +49069,14 @@
    "text": "Wooden bars and round stones; a harder knock is brighter and shorter.",
    "at": [
     "racks/orrery-pebble:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "aa4258fe42",
+   "text": "Struck metal with a second comb a tritone and a bit away.",
+   "at": [
+    "racks/spindrift-anvil:5 @about"
    ],
    "max": 180
   },
@@ -46667,6 +49110,14 @@
     "pictures/tv-news:8 slider(label)",
     "pictures/tv-tonight:8 slider(label)"
    ]
+  },
+  {
+   "id": "aa565ee21d",
+   "text": "Promenade Penny",
+   "at": [
+    "racks/promenade-penny:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "aa6c03265e",
@@ -46721,6 +49172,14 @@
    "max": 180
   },
   {
+   "id": "aa8e889296",
+   "text": "Both hands at once: a struck bell with a wooden note turning under it, opening and shutting as they meet.",
+   "at": [
+    "racks/bellwether:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "aa95289d4b",
    "text": ": nothing given for it",
    "at": [
@@ -46733,6 +49192,14 @@
    "at": [
     "libraries/effects:27 fail"
    ]
+  },
+  {
+   "id": "aac4b9b250",
+   "text": "Brigade Hammer Bass",
+   "at": [
+    "racks/brigade-hammer-bass:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "aadca0f8a8",
@@ -46838,11 +49305,27 @@
    ]
   },
   {
+   "id": "ab3e68fcc5",
+   "text": "The compander let go: each note draws the hiss up behind it.",
+   "at": [
+    "racks/brigade-breathing:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ab45c06a55",
    "text": "Shape an arrangement filter sweep (3+ points)",
    "at": [
     "studios/synth-drop-lab:45 sdk_step(goal)"
    ]
+  },
+  {
+   "id": "ab469c0cff",
+   "text": "What is left at the end of the evening.",
+   "at": [
+    "racks/cricket-flat:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ab4dfa49d8",
@@ -46971,6 +49454,14 @@
    ]
   },
   {
+   "id": "abc48bf7fd",
+   "text": "Taproot Oak",
+   "at": [
+    "racks/taproot-oak:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "abcf250118",
    "text": "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check ",
    "at": [
@@ -47075,6 +49566,14 @@
    "at": [
     "studios/dj:48 djstep(recap)"
    ]
+  },
+  {
+   "id": "ac3709964f",
+   "text": "The tune is in the divisions.",
+   "at": [
+    "racks/taproot-monk:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ac46577e02",
@@ -48233,6 +50732,14 @@
    "max": 180
   },
   {
+   "id": "afcab92c4e",
+   "text": "Thirty-two pails, and what folds back comes with the note.",
+   "at": [
+    "racks/brigade-toy:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "afdafefdc0",
    "text": "Strings that buzz",
    "at": [
@@ -48245,6 +50752,14 @@
    "at": [
     "studios/melody-phrase:11 leaving(ask)"
    ]
+  },
+  {
+   "id": "afe1afd34d",
+   "text": "A chord of four through one gate: every new key lets them all in again.",
+   "at": [
+    "racks/turnstile:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "afe5fd4ff1",
@@ -48318,6 +50833,14 @@
     "theory/bhujangaprayata:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b023367369",
+   "text": "You strike; it decides how hard.",
+   "at": [
+    "racks/triphammer-chain:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b024b7b5c3",
@@ -48428,6 +50951,14 @@
    ]
   },
   {
+   "id": "b09ac24870",
+   "text": "Spindrift Shipyard",
+   "at": [
+    "racks/spindrift-shipyard:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b09c738b59",
    "text": "turn",
    "at": [
@@ -48442,6 +50973,14 @@
    "at": [
     "studios/west-200:54 step(recap)"
    ]
+  },
+  {
+   "id": "b09ee0970d",
+   "text": "Turnstile Glide",
+   "at": [
+    "racks/turnstile-glide:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b0a370b3b1",
@@ -48590,6 +51129,30 @@
    ]
   },
   {
+   "id": "b1386705a1",
+   "text": "The operator bends itself until it growls.",
+   "at": [
+    "racks/bellwether-throat:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "b1386f171c",
+   "text": "Chandelier Snuffer",
+   "at": [
+    "racks/chandelier-snuffer:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b13a973b17",
+   "text": "Everyone on one note.",
+   "at": [
+    "racks/promenade-crowd:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b14dc1e8b7",
    "text": "Hear it land",
    "at": [
@@ -48647,6 +51210,14 @@
    ]
   },
   {
+   "id": "b18010053b",
+   "text": "Hold a key: eight cams, one of them flat.",
+   "at": [
+    "racks/triphammer:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b18c2ee9f1",
    "text": "Move the highlighted oboe note. Try approaching from the other direction. Choose Hear to compare the two lines.",
    "at": [
@@ -48687,6 +51258,14 @@
    "at": [
     "libraries/universal-gm:517 control(tip)"
    ]
+  },
+  {
+   "id": "b1bc634309",
+   "text": "Spindrift Bowed Bar",
+   "at": [
+    "racks/spindrift-bowed-bar:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b1c12dc1c8",
@@ -48818,6 +51397,14 @@
    ]
   },
   {
+   "id": "b257887a0d",
+   "text": "Weather, with teeth.",
+   "at": [
+    "racks/snapper-storm:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b2588402cf",
    "text": "OFFSET ",
    "at": [
@@ -48858,6 +51445,14 @@
    "at": [
     "studios/form-wasla:11 tapping_starts(goal)"
    ]
+  },
+  {
+   "id": "b29b904de4",
+   "text": "What settles on it between parties: breath, and one soft wave.",
+   "at": [
+    "racks/chandelier-dust:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b29ff6abcf",
@@ -48925,6 +51520,14 @@
    "at": [
     "presets/chip:193 map:about"
    ]
+  },
+  {
+   "id": "b2ea668a13",
+   "text": "Hold low, and play over it.",
+   "at": [
+    "racks/tandem-lamp:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b2eb184b80",
@@ -49030,6 +51633,14 @@
    ]
   },
   {
+   "id": "b33d4a0e46",
+   "text": "Two counters and a rasp.",
+   "at": [
+    "racks/cricket:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b3443108cd",
    "text": "A modelled upright.",
    "at": [
@@ -49049,6 +51660,14 @@
    "at": [
     "presets/recipes:111 map:about"
    ]
+  },
+  {
+   "id": "b34affd80f",
+   "text": "A new step every beat, and nobody knows who is leading.",
+   "at": [
+    "racks/chandelier-waltz:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b35256cbe6",
@@ -49566,6 +52185,13 @@
    "max": 40
   },
   {
+   "id": "b50b5164b6",
+   "text": "An octave down, where the mirror stands at seven thousand and can be seen from anywhere.",
+   "at": [
+    "presets/more-machines:135 machine(about)"
+   ]
+  },
+  {
    "id": "b50c232f7d",
    "text": "A great slow brass wall, spreading wider as it swells.",
    "at": [
@@ -49615,6 +52241,14 @@
    "at": [
     "theory/bossa-nova:13 map:text"
    ]
+  },
+  {
+   "id": "b537208810",
+   "text": "The filter sings alone, and one friend whistles after it.",
+   "at": [
+    "racks/promenade-whistle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b5387eb748",
@@ -49827,6 +52461,14 @@
    "max": 180
   },
   {
+   "id": "b5efeb5e4b",
+   "text": "Cricket Flat",
+   "at": [
+    "racks/cricket-flat:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b5f2e2d3fc",
    "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and press Harpsichord, model, to put it on Keys.",
    "at": [
@@ -49992,6 +52634,14 @@
    "text": "Siguiriya",
    "at": [
     "theory/siguiriya:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b672e8f8fe",
+   "text": "Brigade Clavier",
+   "at": [
+    "racks/brigade-clavier:4 @title"
    ],
    "max": 40
   },
@@ -50268,6 +52918,14 @@
    ]
   },
   {
+   "id": "b7801a0e20",
+   "text": "Brigade Ensemble",
+   "at": [
+    "racks/brigade-ensemble:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b780ff8131",
    "text": "Two swells a second, because the tones are 2 Hz apart. Musicians call them beats.",
    "at": [
@@ -50346,6 +53004,14 @@
    ]
   },
   {
+   "id": "b7d0ad988e",
+   "text": "Bellwether Siren",
+   "at": [
+    "racks/bellwether-siren:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b7d37a6c76",
    "text": "Three sentences",
    "at": [
@@ -50372,6 +53038,14 @@
    "at": [
     "studios/rhythm-three-two:14 twohands(ask)"
    ]
+  },
+  {
+   "id": "b7debaec39",
+   "text": "Each key is one oscillator, and each oscillator is another colour.",
+   "at": [
+    "racks/turnstile-turn:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b7e3307f08",
@@ -50470,6 +53144,14 @@
    ]
   },
   {
+   "id": "b830690f43",
+   "text": "Four rhythms at once, none of them four.",
+   "at": [
+    "racks/taproot-ivy:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b8326939e4",
    "text": "Give it lines",
    "at": [
@@ -50489,6 +53171,22 @@
    "at": [
     "panels/interval:1 header"
    ]
+  },
+  {
+   "id": "b83af522bf",
+   "text": "What flies off.",
+   "at": [
+    "racks/triphammer-spark:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "b846db9cc3",
+   "text": "A pipe open at both ends: air first, then the note.",
+   "at": [
+    "racks/spindrift-flute:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b853e608e4",
@@ -50562,6 +53260,13 @@
    "text": "Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.",
    "at": [
     "studios/fux:32 map:ask"
+   ]
+  },
+  {
+   "id": "b895bc6ad1",
+   "text": "Down to the bottom of the pool: the kick falls two octaves and stays there.",
+   "at": [
+    "presets/more-machines:162 machine(about)"
    ]
   },
   {
@@ -50804,6 +53509,14 @@
    ]
   },
   {
+   "id": "b96c05cb4e",
+   "text": "Brigade Pipe",
+   "at": [
+    "racks/brigade-pipe:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b96cfac54b",
    "text": "forget",
    "at": [
@@ -50947,6 +53660,14 @@
    "at": [
     "libraries/euro-control:129 @module"
    ]
+  },
+  {
+   "id": "b9e8cc4e21",
+   "text": "Bellwether Panes",
+   "at": [
+    "racks/bellwether-panes:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b9ee5c8c29",
@@ -51194,6 +53915,14 @@
    ]
   },
   {
+   "id": "baabf96c54",
+   "text": "Somebody has opened a door: the arms lean one after another.",
+   "at": [
+    "racks/chandelier-draught:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "baacec601f",
    "text": "F#m E7 A E A F# Bm F#m B7 E F#m E7 A E A C#m7 B7 C#m/B B7",
    "at": [
@@ -51273,6 +54002,14 @@
    ]
   },
   {
+   "id": "bb434f6d5c",
+   "text": "Somebody blowing over a bottle.",
+   "at": [
+    "racks/cricket-bottle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb45f39cf6",
    "text": "TONNETZ LATTICE",
    "at": [
@@ -51314,11 +54051,26 @@
    ]
   },
   {
+   "id": "bb5a3c60b1",
+   "text": "No spray and no bend: five tuned triangles.",
+   "at": [
+    "presets/more-machines:160 machine(about)"
+   ]
+  },
+  {
    "id": "bb5c18d28c",
    "text": "Lip tension and focus",
    "at": [
     "libraries/gm-bank:848 control(tip)"
    ]
+  },
+  {
+   "id": "bb5c5aad84",
+   "text": "Plucked and left: the strings with a very short bow.",
+   "at": [
+    "racks/vespers-bell:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bb64c01a0f",
@@ -51467,6 +54219,13 @@
    "text": "A small bright bamboo fiddle.",
    "at": [
     "presets/kinds:824 map:about"
+   ]
+  },
+  {
+   "id": "bbc9e5277c",
+   "text": "BELLWETHER",
+   "at": [
+    "libraries/complex:29 complex_voice(title)"
    ]
   },
   {
@@ -51722,6 +54481,13 @@
    ]
   },
   {
+   "id": "bc90704b08",
+   "text": "Every drum by a clock of its own.",
+   "at": [
+    "presets/more-machines:144 machine(about)"
+   ]
+  },
+  {
    "id": "bc9def9903",
    "text": "Plain Bob Minimus",
    "at": [
@@ -51863,6 +54629,14 @@
    ]
   },
   {
+   "id": "bcff09d94a",
+   "text": "Four squares in fifths, clipped at the barrier.",
+   "at": [
+    "racks/turnstile-exact:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bd0c0de228",
    "text": "The 912 envelope follower: the size of a signal, smoothed over RESPONSE ms, as a control (an external voice opening",
    "at": [
@@ -51903,6 +54677,14 @@
    "at": [
     "libraries/matrix-control:111 @module"
    ]
+  },
+  {
+   "id": "bd40e3922d",
+   "text": "Short, bright and quick to go.",
+   "at": [
+    "racks/brigade-lute:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bd43307066",
@@ -51976,6 +54758,14 @@
    ]
   },
   {
+   "id": "bd7db478b4",
+   "text": "Promenade Fog",
+   "at": [
+    "racks/promenade-fog:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bd8346131e",
    "text": "Turn the page over",
    "at": [
@@ -52004,6 +54794,14 @@
    "at": [
     "studios/sound-rough:20 comparing(ask)"
    ]
+  },
+  {
+   "id": "bd9ae21fb8",
+   "text": "Light, and packed in a basket.",
+   "at": [
+    "racks/tandem-picnic:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bda729bd15",
@@ -52111,6 +54909,14 @@
    "at": [
     "presets/keys:206 map:about"
    ]
+  },
+  {
+   "id": "be2e842672",
+   "text": "Two starts again with one, and the wheel leans on both.",
+   "at": [
+    "racks/turnstile-sync:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "be418a36c9",
@@ -52637,6 +55443,13 @@
    ]
   },
   {
+   "id": "bff55987ce",
+   "text": "Hats that sweep, a cymbal that takes its time, and a kick that keeps out of it.",
+   "at": [
+    "presets/more-machines:167 machine(about)"
+   ]
+  },
+  {
    "id": "bffb0d9463",
    "text": "Kotekan that turns",
    "at": [
@@ -52943,6 +55756,14 @@
    "at": [
     "lessons/fugue:28 say"
    ]
+  },
+  {
+   "id": "c112d4c798",
+   "text": "Very slow both ways.",
+   "at": [
+    "racks/vespers-tide:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c1160c2fb2",
@@ -53525,6 +56346,14 @@
    ]
   },
   {
+   "id": "c32320bfcd",
+   "text": "Roundelay Rope",
+   "at": [
+    "racks/roundelay-rope:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c3248c8e3e",
    "text": "How long the strings ring on after the breath",
    "at": [
@@ -53562,11 +56391,27 @@
    ]
   },
   {
+   "id": "c34159f314",
+   "text": "ROUNDELAY",
+   "at": [
+    "libraries/complex:34 complex_voice(title)",
+    "libraries/complex:42 complex_voice(title)"
+   ]
+  },
+  {
    "id": "c35e6020d5",
    "text": "A long narrow bore with the hand a little way into the bell.",
    "at": [
     "presets/brass:142 map:about"
    ]
+  },
+  {
+   "id": "c378a96ca4",
+   "text": "What the machine does when nobody comes.",
+   "at": [
+    "racks/turnstile-hum:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c38705186f",
@@ -53642,6 +56487,13 @@
    ]
   },
   {
+   "id": "c3c047d270",
+   "text": "TURNSTILE",
+   "at": [
+    "libraries/classics:91 classic(title)"
+   ]
+  },
+  {
    "id": "c3c2854b46",
    "text": "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. Leave Length above the notes alone.",
    "at": [
@@ -53710,6 +56562,13 @@
    "text": "Dark detuned saw and triangle pad, slow in and mellow for GM 90.",
    "at": [
     "presets/gm-synth:318 map:about"
+   ]
+  },
+  {
+   "id": "c4090ce3a5",
+   "text": "Everything rings on.",
+   "at": [
+    "presets/more-machines:107 machine(about)"
    ]
   },
   {
@@ -54089,6 +56948,14 @@
    ]
   },
   {
+   "id": "c5490b7cba",
+   "text": "It takes its time.",
+   "at": [
+    "racks/triphammer-gong:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c5544596bb",
    "text": "Five equal steps",
    "at": [
@@ -54263,6 +57130,22 @@
    ]
   },
   {
+   "id": "c5da5d29cd",
+   "text": "Chandelier Footman",
+   "at": [
+    "racks/chandelier-footman:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c60b2a906a",
+   "text": "A bicycle bell, and then several.",
+   "at": [
+    "racks/tandem-bells:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c60d65db1a",
    "text": "Make it go down and come back up. Upside down does it in one press.",
    "at": [
@@ -54355,6 +57238,14 @@
    "text": "Five-limit just: thirds and fifths with no beating.",
    "at": [
     "theory/just:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "c66290126f",
+   "text": "A tap in the forge.",
+   "at": [
+    "racks/triphammer-drip:5 @about"
    ],
    "max": 180
   },
@@ -54516,6 +57407,22 @@
    "max": 40
   },
   {
+   "id": "c6efc77720",
+   "text": "Roundelay Ferry",
+   "at": [
+    "racks/roundelay-ferry:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c6efc830c1",
+   "text": "The second comb is blown by the first, and by nothing else.",
+   "at": [
+    "racks/spindrift-choir-of-air:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c6f573e38c",
    "text": "ACID BOX: ",
    "at": [
@@ -54575,6 +57482,14 @@
    "max": 40
   },
   {
+   "id": "c714591dc6",
+   "text": "Bellwether Hollow Reed",
+   "at": [
+    "racks/bellwether-hollow-reed:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c7185c8f2b",
    "text": "Segah",
    "at": [
@@ -54616,6 +57531,13 @@
     "studios/chance-even:14 reaching(play)",
     "studios/chance-even:16 reaching(play)",
     "studios/chance-even:17 reaching(play)"
+   ]
+  },
+  {
+   "id": "c74bd2d477",
+   "text": "The two toms long and tuned a fifth apart, and everything else making room.",
+   "at": [
+    "presets/more-machines:52 machine(about)"
    ]
   },
   {
@@ -54780,6 +57702,13 @@
    ]
   },
   {
+   "id": "c7d41a4db0",
+   "text": "Falls short enough to be wood.",
+   "at": [
+    "presets/more-machines:168 machine(about)"
+   ]
+  },
+  {
    "id": "c7d459b7d6",
    "text": "With accents",
    "at": [
@@ -54897,6 +57826,22 @@
    ]
   },
   {
+   "id": "c8439b9ed6",
+   "text": "One blow on a sheet of metal.",
+   "at": [
+    "racks/spindrift-plate:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "c84816e336",
+   "text": "A drum that is only a filter falling.",
+   "at": [
+    "racks/snapper-kick:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c848306514",
    "text": "Loudness, room and edge together: that is how a mix gets a front and a back.",
    "at": [
@@ -54998,6 +57943,14 @@
    ]
   },
   {
+   "id": "c89a56bda8",
+   "text": "The free hand is as long as it goes, at a quarter of the pitch: the wave runs backwards and comes again.",
+   "at": [
+    "racks/bellwether-siren:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c8a1f63839",
    "text": "One key runs through a minor seventh chord too fast to count.",
    "at": [
@@ -55083,6 +58036,14 @@
    "at": [
     "studios/words-stress:16 beating(recap)"
    ]
+  },
+  {
+   "id": "c8fe880efd",
+   "text": "A round in plain waves, quiet, an octave apart, at three beats.",
+   "at": [
+    "racks/roundelay-whisper-round:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c907fba774",
@@ -55201,6 +58162,22 @@
    ]
   },
   {
+   "id": "c9559808a1",
+   "text": "Vespers Both",
+   "at": [
+    "racks/vespers-both:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c95afc04ea",
+   "text": "Three clear voices that leave each other alone.",
+   "at": [
+    "racks/roundelay-trio:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c95c5cf871",
    "text": "THE FILL",
    "at": [
@@ -55221,6 +58198,14 @@
    "at": [
     "tutorials/minuet:91 map:recap"
    ]
+  },
+  {
+   "id": "c96e2d7feb",
+   "text": "Spindrift Plate",
+   "at": [
+    "racks/spindrift-plate:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c9759571e2",
@@ -55526,6 +58511,14 @@
    ]
   },
   {
+   "id": "ca5e8f797d",
+   "text": "Spindrift Kalimba",
+   "at": [
+    "racks/spindrift-kalimba:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ca6471ba85",
    "text": "Lips on a slide tube and an organ pipe.",
    "at": [
@@ -55730,6 +58723,14 @@
    ]
   },
   {
+   "id": "cb3e706196",
+   "text": "A gong chime: neither hand is at a whole number.",
+   "at": [
+    "racks/bellwether-bronze:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cb4aaf18d3",
    "text": "A resistor and a capacitor feed two opposing diodes. Each diode limits one half of the wave.",
    "at": [
@@ -55888,6 +58889,14 @@
    ]
   },
   {
+   "id": "cbfd69c951",
+   "text": "Round and round, in threes.",
+   "at": [
+    "racks/triphammer-mill:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cbfd89b546",
    "text": "The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high",
    "at": [
@@ -55967,6 +58976,14 @@
    "at": [
     "libraries/cube:522 fail"
    ]
+  },
+  {
+   "id": "cc492e172d",
+   "text": "Basement Stairs",
+   "at": [
+    "racks/basement-stairs:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cc4a564197",
@@ -56118,6 +59135,14 @@
     "libraries/studios:188 map:label"
    ],
    "max": 10
+  },
+  {
+   "id": "cccfafaa39",
+   "text": "Hold a key and it repeats, until you let go.",
+   "at": [
+    "racks/basement-lift:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ccd02caf5c",
@@ -56727,6 +59752,14 @@
    ]
   },
   {
+   "id": "cf02b9a177",
+   "text": "Tandem Sprint",
+   "at": [
+    "racks/tandem-sprint:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cf07fb6d01",
    "text": "Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its",
    "at": [
@@ -57286,6 +60319,14 @@
    ]
   },
   {
+   "id": "d0c2521298",
+   "text": "Everything it can do wrong, at once.",
+   "at": [
+    "racks/cricket-rasp:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d0c7c5f550",
    "text": "The 259 has two oscillators. For now you hear the main one playing a sine wave, a tone with just one frequency.",
    "at": [
@@ -57430,6 +60471,14 @@
     "effects/patch-dirt-box:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d1591cc6a4",
+   "text": "The last train: a bass and three far lights.",
+   "at": [
+    "racks/turnstile-late:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d165505ae5",
@@ -57884,7 +60933,7 @@
    "id": "d304781914",
    "text": "ORRERY has no route from ",
    "at": [
-    "libraries/classics:128 fail"
+    "libraries/classics:172 fail"
    ]
   },
   {
@@ -58062,6 +61111,14 @@
    "at": [
     "voices/pulse:1 header"
    ]
+  },
+  {
+   "id": "d3971ed5b7",
+   "text": "Everything at once, and a bell under it.",
+   "at": [
+    "racks/bellwether-wreck:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d3a480c1e8",
@@ -58322,6 +61379,13 @@
    "max": 40
   },
   {
+   "id": "d4a3c734d5",
+   "text": "The small box into a big desk, and the desk complains.",
+   "at": [
+    "presets/more-machines:50 machine(about)"
+   ]
+  },
+  {
    "id": "d4aaef200f",
    "text": "curve: ",
    "at": [
@@ -58373,6 +61437,14 @@
    "at": [
     "studios/chance-cards:16 reaching(recap)"
    ]
+  },
+  {
+   "id": "d4b4e64d2b",
+   "text": "Roundelay Devourer",
+   "at": [
+    "racks/roundelay-devourer:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d4b9af9960",
@@ -58515,6 +61587,14 @@
    "at": [
     "libraries/effects:21 fail"
    ]
+  },
+  {
+   "id": "d549c91331",
+   "text": "Three shutters open and the rest shut: a hollow, wooden light.",
+   "at": [
+    "racks/vespers-slats:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d54a4362fd",
@@ -58763,6 +61843,22 @@
    "at": [
     "studios/form-wasla:17 keeping_piece(recap)"
    ]
+  },
+  {
+   "id": "d5e4172e18",
+   "text": "Bellwether Two Clocks",
+   "at": [
+    "racks/bellwether-two-clocks:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "d5eaf24728",
+   "text": "Brigade Upright",
+   "at": [
+    "racks/brigade-upright:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d5ee0ce613",
@@ -59020,6 +62116,14 @@
    ]
   },
   {
+   "id": "d6e5535ea7",
+   "text": "Tandem Bells",
+   "at": [
+    "racks/tandem-bells:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d6e6db984f",
    "text": "Speed up the repeats",
    "at": [
@@ -59091,6 +62195,14 @@
    "at": [
     "libraries/cube:402 fail"
    ]
+  },
+  {
+   "id": "d741f377cb",
+   "text": "A small light on the wall: a hollow electric piano.",
+   "at": [
+    "racks/chandelier-sconce:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d7466d863b",
@@ -59244,6 +62356,14 @@
    "at": [
     "libraries/studio:60 map:goal"
    ]
+  },
+  {
+   "id": "d7d4d413ad",
+   "text": "Two riders, one filter: hold two keys.",
+   "at": [
+    "racks/tandem:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d7d7b18a56",
@@ -59528,6 +62648,14 @@
    ]
   },
   {
+   "id": "d8aa6d62ce",
+   "text": "Spindrift Flute",
+   "at": [
+    "racks/spindrift-flute:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d8aedbb5ae",
    "text": "Hot metal: the filter itself is struck, and rings.",
    "at": [
@@ -59775,6 +62903,14 @@
    ]
   },
   {
+   "id": "d96a9f83d1",
+   "text": "A dark square under a slow filter, over deep water.",
+   "at": [
+    "racks/promenade-pier:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d96ed211c9",
    "text": "Each throw has a number. Throw once, and then go back to number 1474.",
    "at": [
@@ -59935,6 +63071,14 @@
    "at": [
     "studios/chords-twelve:11 arriving(recap)"
    ]
+  },
+  {
+   "id": "da49869078",
+   "text": "Triphammer Spark",
+   "at": [
+    "racks/triphammer-spark:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "da4d659727",
@@ -60148,6 +63292,14 @@
    ]
   },
   {
+   "id": "db0341720d",
+   "text": "Basement Party",
+   "at": [
+    "racks/basement-party:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "db05474118",
    "text": "Bowed waveguide sustain, crystalline grains.",
    "at": [
@@ -60343,6 +63495,14 @@
    "max": 40
   },
   {
+   "id": "dbad99faa0",
+   "text": "Basement Fuse",
+   "at": [
+    "racks/basement-fuse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dbc6f18641",
    "text": "Too many notes. Take them away until every syllable has one.",
    "at": [
@@ -60439,6 +63599,14 @@
    "at": [
     "scores/schubert-ave-maria:19 map:text"
    ]
+  },
+  {
+   "id": "dbf9bf3757",
+   "text": "Cricket Hop",
+   "at": [
+    "racks/cricket-hop:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "dbfa696051",
@@ -60555,6 +63723,14 @@
    ]
   },
   {
+   "id": "dc52214b7a",
+   "text": "Spindrift Reed",
+   "at": [
+    "racks/spindrift-reed:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dc5792f7aa",
    "text": "patched to a CV and GAIN at 0, it is shut. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT, INVERTED.",
    "at": [
@@ -60652,6 +63828,14 @@
    "at": [
     "libraries/parts:84 fail"
    ]
+  },
+  {
+   "id": "dc88f0f066",
+   "text": "What is left when the note is taken away.",
+   "at": [
+    "racks/taproot-moss:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dc9b48f91e",
@@ -61289,6 +64473,14 @@
    "max": 180
   },
   {
+   "id": "df0b3da537",
+   "text": "Vespers Fault",
+   "at": [
+    "racks/vespers-fault:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "df0d00144b",
    "text": "A cube of analog waves to move through.",
    "at": [
@@ -61386,6 +64578,14 @@
    "text": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them.",
    "at": [
     "racks/sb-ondes:7 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "df6ad0f10a",
+   "text": "A narrow mouth that opens on each note.",
+   "at": [
+    "racks/snapper-growl:5 @about"
    ],
    "max": 180
   },
@@ -61553,6 +64753,14 @@
    ]
   },
   {
+   "id": "dff3a831aa",
+   "text": "Each time round it is turned over: a stopped pipe, blown.",
+   "at": [
+    "racks/brigade-pipe:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dff4ddb59f",
    "text": "Eight plain synthesised pads: the place to start a kit from.",
    "at": [
@@ -61675,6 +64883,14 @@
    "at": [
     "libraries/hundred:221 @module about"
    ]
+  },
+  {
+   "id": "e063f8d8f7",
+   "text": "Hold a key, and it goes on working things out.",
+   "at": [
+    "racks/taproot:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e06d39d1af",
@@ -62020,6 +65236,14 @@
    ]
   },
   {
+   "id": "e199004ebd",
+   "text": "Something large is under pressure.",
+   "at": [
+    "racks/triphammer-boiler:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e19af270e4",
    "text": "Look for rests in the first line. Starting the second line there gives each bass note a clear attack.",
    "at": [
@@ -62032,6 +65256,14 @@
    "at": [
     "tutorials/rock:21 map:ask"
    ]
+  },
+  {
+   "id": "e1a020c526",
+   "text": "Snapper Wire",
+   "at": [
+    "racks/snapper-wire:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e1a2b65df8",
@@ -62124,6 +65356,14 @@
    ]
   },
   {
+   "id": "e213205ab7",
+   "text": "One long note that thinks about it: a lead with the third oscillator for its vibrato.",
+   "at": [
+    "racks/chandelier-soprano:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e217aaaa93",
    "text": "corner ",
    "at": [
@@ -62176,6 +65416,14 @@
    "at": [
     "libraries/euro-sound:124 @module about"
    ]
+  },
+  {
+   "id": "e252daad52",
+   "text": "Brigade Bent Machine",
+   "at": [
+    "racks/brigade-bent-machine:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e2564496f2",
@@ -62272,6 +65520,14 @@
    ]
   },
   {
+   "id": "e2a7aa80b7",
+   "text": "Brigade Breathing",
+   "at": [
+    "racks/brigade-breathing:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e2a88e0d8c",
    "text": "from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.",
    "at": [
@@ -62366,6 +65622,22 @@
     "effects/duck:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e314d26608",
+   "text": "The operator an octave up: odd partials only, held.",
+   "at": [
+    "racks/bellwether-hollow-reed:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "e318106c65",
+   "text": "A lead that screams, and stops when it is pushed.",
+   "at": [
+    "racks/snapper-shriek:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e32a758dc2",
@@ -62469,6 +65741,13 @@
    ]
   },
   {
+   "id": "e3695137bb",
+   "text": "Every decay all the way up.",
+   "at": [
+    "presets/more-machines:54 machine(about)"
+   ]
+  },
+  {
    "id": "e36bdd546a",
    "text": "Now the tune is in a major scale. Start it two notes higher.",
    "at": [
@@ -62553,6 +65832,14 @@
    "at": [
     "studios/pitch-wolf:17 chording(goal)"
    ]
+  },
+  {
+   "id": "e3be9c4c3a",
+   "text": "Vespers Disco",
+   "at": [
+    "racks/vespers-disco:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e3c5d63e61",
@@ -62648,6 +65935,14 @@
    ]
   },
   {
+   "id": "e412308447",
+   "text": "Brigade Drone",
+   "at": [
+    "racks/brigade-drone:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e416224d00",
    "text": "Steps straight from one note to the next.",
    "at": [
@@ -62728,6 +66023,14 @@
     "racks/silverfish-scream:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e44e1a4df4",
+   "text": "Spindrift Rain Harp",
+   "at": [
+    "racks/spindrift-rain-harp:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e451523785",
@@ -62927,6 +66230,14 @@
    "at": [
     "libraries/gm-bank:681 control(tip)"
    ]
+  },
+  {
+   "id": "e544707306",
+   "text": "Triphammer Mill",
+   "at": [
+    "racks/triphammer-mill:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e54495adaf",
@@ -63159,6 +66470,14 @@
    ]
   },
   {
+   "id": "e5e194d20f",
+   "text": "Basement",
+   "at": [
+    "racks/basement:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e5e8b7e69f",
    "text": "C is the tonic, the chord we come back to. Listen for the change from G to C at the start of bar 4.",
    "at": [
@@ -63220,6 +66539,14 @@
    "at": [
     "courses/drums:98 card(text)"
    ]
+  },
+  {
+   "id": "e6189108f5",
+   "text": "Sync, pulled up its hill by the envelope.",
+   "at": [
+    "racks/tandem-uphill:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e618a1b928",
@@ -63619,6 +66946,14 @@
    ]
   },
   {
+   "id": "e7508f00c7",
+   "text": "Promenade Whistle",
+   "at": [
+    "racks/promenade-whistle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -63679,6 +67014,14 @@
    ]
   },
   {
+   "id": "e78efcb435",
+   "text": "A tongue of steel over a small box.",
+   "at": [
+    "racks/spindrift-kalimba:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e796318e48",
    "text": "The metre of Rumi's Masnavi: long, short, long, long",
    "at": [
@@ -63727,6 +67070,14 @@
    "at": [
     "studios/sing-a-line:27 step(goal)"
    ]
+  },
+  {
+   "id": "e7d2335b7e",
+   "text": "Cricket Rasp",
+   "at": [
+    "racks/cricket-rasp:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e7dbd758eb",
@@ -63790,6 +67141,14 @@
    ]
   },
   {
+   "id": "e7f31e1461",
+   "text": "A round slow bass that has been in, and says it is warm.",
+   "at": [
+    "racks/promenade-bathing:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e7f476a4d1",
    "text": "Listen for the guitar that repeats what the singer has just sung, quicker, and for a bass that is never still",
    "at": [
@@ -63811,7 +67170,7 @@
    "id": "e7fbc1d2db",
    "text": "FIELD CASE",
    "at": [
-    "libraries/classics:67 classic(title)"
+    "libraries/classics:111 classic(title)"
    ]
   },
   {
@@ -63885,6 +67244,14 @@
    ]
   },
   {
+   "id": "e846b6d7c8",
+   "text": "Pails that spill, a clock that wanders, a soft top.",
+   "at": [
+    "racks/brigade-old-tape:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e847c4cb98",
    "text": "CABINET 914 FILTER BANK",
    "at": [
@@ -63934,6 +67301,14 @@
    ]
   },
   {
+   "id": "e877d5c07e",
+   "text": "Snapper Gull",
+   "at": [
+    "racks/snapper-gull:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e87884aeed",
    "text": "Numbers on strings",
    "at": [
@@ -63968,6 +67343,14 @@
    "at": [
     "presets/drones:59 map:about"
    ]
+  },
+  {
+   "id": "e8b194a302",
+   "text": "A buzz and a hiss with a floor under them.",
+   "at": [
+    "racks/spindrift-steam-bass:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e8b1e2f353",
@@ -64331,6 +67714,14 @@
    "max": 40
   },
   {
+   "id": "e9b97806b6",
+   "text": "A short body with a knock of its fourth partial.",
+   "at": [
+    "racks/bellwether-marimba:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e9c6ede22d",
    "text": "A low part leaves room above it. It moves slowly here, and the high part moves fast.",
    "at": [
@@ -64395,6 +67786,13 @@
    ]
   },
   {
+   "id": "ea05d29714",
+   "text": "The metal tuned down an octave, almost a chord.",
+   "at": [
+    "presets/more-machines:49 machine(about)"
+   ]
+  },
+  {
    "id": "ea0b3bbacf",
    "text": "A cube of waves",
    "at": [
@@ -64452,6 +67850,14 @@
    "at": [
     "studios/rhythm-iqa:12 tapping(goal)"
    ]
+  },
+  {
+   "id": "ea3e2e9b37",
+   "text": "Bellwether Tines",
+   "at": [
+    "racks/bellwether-tines:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ea41554894",
@@ -64653,6 +68059,14 @@
    ]
   },
   {
+   "id": "eadc92ecfb",
+   "text": "A string that is a delay line: struck, and passed round from pail to pail till it is spent.",
+   "at": [
+    "racks/brigade:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eae9028337",
    "text": "Add your path to your song.",
    "at": [
@@ -64804,6 +68218,14 @@
    ]
   },
   {
+   "id": "eb5fc116df",
+   "text": "A hard click, few pails and a comb a seventh of the way along: a string under a rubber tip.",
+   "at": [
+    "racks/brigade-clavier:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eb67bfd440",
    "text": "Slendro, pathet sanga: even steps, with weight on 5 and 1.",
    "at": [
@@ -64895,6 +68317,13 @@
    "text": "Few drawbars and a slow rotary.",
    "at": [
     "presets/models:60 map:about"
+   ]
+  },
+  {
+   "id": "ebb6d965d9",
+   "text": "Heavier wood: kick, congas and bongos down and long.",
+   "at": [
+    "presets/more-machines:78 machine(about)"
    ]
   },
   {
@@ -65068,6 +68497,14 @@
    ]
   },
   {
+   "id": "ec43067275",
+   "text": "Promenade Railings",
+   "at": [
+    "racks/promenade-railings:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ec4467ed3b",
    "text": "One tune, four players",
    "at": [
@@ -65101,6 +68538,13 @@
    "text": "The tank reverb with a long tail.",
    "at": [
     "presets/inserts:64 map:about"
+   ]
+  },
+  {
+   "id": "ec5923a7bf",
+   "text": "The kick an octave's worth heavier than its box, the metal held back.",
+   "at": [
+    "presets/more-machines:47 machine(about)"
    ]
   },
   {
@@ -65211,6 +68655,14 @@
    "at": [
     "libraries/hundred:77 @module about"
    ]
+  },
+  {
+   "id": "ecb66ccbee",
+   "text": "A cry, falling, and its answers.",
+   "at": [
+    "racks/promenade-gulls:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ecbab8a70a",
@@ -65425,6 +68877,14 @@
    ]
   },
   {
+   "id": "eda0675a47",
+   "text": "WHOLE: touch a key and let go, and it comes up and goes down by itself.",
+   "at": [
+    "racks/chandelier-dimmer:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eda3601a91",
    "text": "Sedi Donka: a dance of twenty-five quick counts, 7 + 7 + 11.",
    "at": [
@@ -65629,6 +69089,14 @@
    "text": "Echo Chamber",
    "at": [
     "studios/tool-echo-chamber:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "ee38a59640",
+   "text": "Cricket Reed",
+   "at": [
+    "racks/cricket-reed:4 @title"
    ],
    "max": 40
   },
@@ -66320,6 +69788,14 @@
    "max": 180
   },
   {
+   "id": "f11c126b86",
+   "text": "Old plumbing with a tune in it.",
+   "at": [
+    "racks/basement-pipes:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f11f6379be",
    "text": "Turns on the way",
    "at": [
@@ -66353,6 +69829,14 @@
    "at": [
     "genres/guqin:4 map:about"
    ]
+  },
+  {
+   "id": "f13c981894",
+   "text": "A bass whose free hand turns with the beat.",
+   "at": [
+    "racks/bellwether-undertow:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f147e854a0",
@@ -66413,6 +69897,14 @@
    ]
   },
   {
+   "id": "f1869503b7",
+   "text": "Fourths, very slow to open, the folding carried round in thirty-two beats.",
+   "at": [
+    "racks/roundelay-suspended:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f18d118084",
    "text": "A bow that sticks and slips on four strings and a body in front; a line slurs.",
    "at": [
@@ -66440,6 +69932,14 @@
    "at": [
     "studios/chords-sevenths:12 growing(goal)"
    ]
+  },
+  {
+   "id": "f198967ee4",
+   "text": "The town band, in step for once: nobody walks.",
+   "at": [
+    "racks/promenade-brass:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f1a658a2b6",
@@ -66499,6 +69999,13 @@
    "text": "A great orchestra strikes a minor chord, on an old record in an old sampler. Low keys are long and dark.",
    "at": [
     "presets/texture:400 map:about"
+   ]
+  },
+  {
+   "id": "f1d00ee150",
+   "text": "Toms a yard across, for one fill every eight bars.",
+   "at": [
+    "presets/more-machines:143 machine(about)"
    ]
   },
   {
@@ -66592,6 +70099,13 @@
    "text": "Tune the third",
    "at": [
     "studios/melody-rast:12 pitching(goal)"
+   ]
+  },
+  {
+   "id": "f2303d3a04",
+   "text": "The guiro long and loud, and claves that ring.",
+   "at": [
+    "presets/more-machines:81 machine(about)"
    ]
   },
   {
@@ -66788,6 +70302,14 @@
    "max": 180
   },
   {
+   "id": "f2b55a0729",
+   "text": "The first bends the second hard, and the second folds the third: one string of cause.",
+   "at": [
+    "racks/roundelay-spindle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f2b68d0f7c",
    "text": "Now the answer starts over the end of the call, and there is no gap. Much African singing overlaps like this.",
    "at": [
@@ -66822,6 +70344,14 @@
     "theory/mohanam:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f2cb66b317",
+   "text": "A tin lid, tuned by the keys.",
+   "at": [
+    "racks/snapper-tin:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f2d1d585c4",
@@ -67090,6 +70620,14 @@
    "max": 180
   },
   {
+   "id": "f3b2f9f05b",
+   "text": "The shutters say ah, oh, oo, ee, with nobody there.",
+   "at": [
+    "racks/vespers-chant:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f3b8880bab",
    "text": "Two against one",
    "at": [
@@ -67156,6 +70694,14 @@
    ]
   },
   {
+   "id": "f40235782d",
+   "text": "The pace is wrong and the stride is wrong.",
+   "at": [
+    "racks/promenade-seasick:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f4076ad4fb",
    "text": "Nobody plays that tune. Your ear makes it from the top notes of both.",
    "at": [
@@ -67183,6 +70729,14 @@
    "at": [
     "tutorials/acid:100 map:recap"
    ]
+  },
+  {
+   "id": "f40eec12c1",
+   "text": "Spindrift Anvil",
+   "at": [
+    "racks/spindrift-anvil:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f42fefbd1d",
@@ -67226,6 +70780,14 @@
    "at": [
     "studios/dj:20 djstep(goal)"
    ]
+  },
+  {
+   "id": "f45d3569b6",
+   "text": "All the way, with the feet up.",
+   "at": [
+    "racks/tandem-downhill:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f467ec48fa",
@@ -67390,6 +70952,14 @@
    ]
   },
   {
+   "id": "f4f86782f1",
+   "text": "The noise takes hold as a finger does on a rim, and the glass sings.",
+   "at": [
+    "racks/spindrift-wet-glass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f4f9550bb7",
    "text": "Strong syllables, and what a tune does with them",
    "at": [
@@ -67431,6 +71001,14 @@
    "at": [
     "studios/writing-chart:17 choice(label)"
    ]
+  },
+  {
+   "id": "f517135874",
+   "text": "Both choirs and the strings behind them: the whole building.",
+   "at": [
+    "racks/vespers-both:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f51a215bcf",
@@ -67615,6 +71193,14 @@
    ]
   },
   {
+   "id": "f5bb8ed8cc",
+   "text": "Bellwether Slow Hands",
+   "at": [
+    "racks/bellwether-slow-hands:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f5bdc51bcd",
    "text": "Paper iris",
    "at": [
@@ -67781,6 +71367,14 @@
    "max": 40
   },
   {
+   "id": "f635660999",
+   "text": "Sparks fall on strings.",
+   "at": [
+    "racks/spindrift-rain-harp:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f6371a4980",
    "text": "Phase",
    "at": [
@@ -67805,6 +71399,14 @@
    ]
   },
   {
+   "id": "f66656bb25",
+   "text": "Snapper Kick",
+   "at": [
+    "racks/snapper-kick:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f667317db8",
    "text": "A group can be together without being at the same moment.",
    "at": [
@@ -67824,6 +71426,14 @@
    "at": [
     "presets/mallets:87 map:about"
    ]
+  },
+  {
+   "id": "f6842d7f37",
+   "text": "Taproot Well",
+   "at": [
+    "racks/taproot-well:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f68c4fefba",
@@ -67905,6 +71515,13 @@
    ]
   },
   {
+   "id": "f6f5b839b3",
+   "text": "TAPROOT",
+   "at": [
+    "libraries/monos:42 mono(title)"
+   ]
+  },
+  {
    "id": "f6f81aae92",
    "text": "You’ve recorded a second pass over the first. Listen for a place where the two parts meet on a beat.",
    "at": [
@@ -67971,6 +71588,14 @@
    ]
   },
   {
+   "id": "f72329aaa0",
+   "text": "Taproot Fern",
+   "at": [
+    "racks/taproot-fern:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f7332ea44b",
    "text": "Twice as quick again",
    "at": [
@@ -67983,6 +71608,14 @@
    "at": [
     "studios/rhythm-polymetre:14 tapping(recap)"
    ]
+  },
+  {
+   "id": "f745284876",
+   "text": "Spindrift Tuned Drum",
+   "at": [
+    "racks/spindrift-tuned-drum:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f752f422b4",
@@ -68115,6 +71748,14 @@
     "studios/chance-cards:16 reaching(play)",
     "studios/chance-cards:17 reaching(play)"
    ]
+  },
+  {
+   "id": "f7b03f572c",
+   "text": "Chandelier Powercut",
+   "at": [
+    "racks/chandelier-powercut:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f7bac783cf",
@@ -68514,6 +72155,14 @@
    ]
   },
   {
+   "id": "f95858f95a",
+   "text": "Bellwether Throat",
+   "at": [
+    "racks/bellwether-throat:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f958b6dc04",
    "text": "Listen to the last beat of each bar. Try approaching the next root by a step from either side or from a fifth above.",
    "at": [
@@ -68533,6 +72182,14 @@
    "at": [
     "studios/chords-sliding:15 filling(ask)"
    ]
+  },
+  {
+   "id": "f97821fa36",
+   "text": "Spindrift",
+   "at": [
+    "racks/spindrift:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f9788ded2a",
@@ -68687,6 +72344,14 @@
    ]
   },
   {
+   "id": "f9e3287523",
+   "text": "Low voices with their hoods up.",
+   "at": [
+    "racks/vespers-compline:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f9e4515e6c",
    "text": "Hear three ways to space C major. Follow the top note while the lower voices change places.",
    "at": [
@@ -68813,6 +72478,13 @@
    "max": 40
   },
   {
+   "id": "fa38d215e5",
+   "text": "The coils driven until they fill: every drum starts sharp and settles.",
+   "at": [
+    "presets/more-machines:102 machine(about)"
+   ]
+  },
+  {
    "id": "fa3989c5cb",
    "text": "Fold a loud signal back inside its limits. Each turn adds harmonics.",
    "at": [
@@ -68893,6 +72565,14 @@
    ]
   },
   {
+   "id": "fa724cf355",
+   "text": "The free hand goes round four times a second against a locked one at three to two.",
+   "at": [
+    "racks/bellwether-two-clocks:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fa76fc8c74",
    "text": "Juno-60",
    "at": [
@@ -68957,6 +72637,22 @@
    "at": [
     "studios/form-rondo:14 layering(ask)"
    ]
+  },
+  {
+   "id": "faa2bf4864",
+   "text": "Promenade Gulls",
+   "at": [
+    "racks/promenade-gulls:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "fab401ff86",
+   "text": "All four sounds at once, and hot.",
+   "at": [
+    "racks/basement-boiler:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fab4d7bbc1",
@@ -69408,6 +73104,14 @@
    ]
   },
   {
+   "id": "fc4087da8f",
+   "text": "A blow, a short ring, and a skin that drops.",
+   "at": [
+    "racks/spindrift-tuned-drum:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fc41444678",
    "text": "Does it end at home? You decide.",
    "at": [
@@ -69527,6 +73231,14 @@
    "at": [
     "presets/recipes:9 map:about"
    ]
+  },
+  {
+   "id": "fcb57e99c1",
+   "text": "Tandem Duet",
+   "at": [
+    "racks/tandem-duet:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fcc2f8118c",
@@ -69697,6 +73409,14 @@
    ]
   },
   {
+   "id": "fd46774a1a",
+   "text": "They come on one by one along the front.",
+   "at": [
+    "racks/promenade-lamps:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fd4d467c5d",
    "text": "Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F",
    "at": [
@@ -69844,6 +73564,14 @@
    ]
   },
   {
+   "id": "fda92776ec",
+   "text": "Put out as soon as lit: short, round, precise.",
+   "at": [
+    "racks/chandelier-snuffer:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fdab0d98a0",
    "text": "Khanda chapu",
    "at": [
@@ -69968,6 +73696,13 @@
    ]
   },
   {
+   "id": "fe5840ace6",
+   "text": "Toms that fall a long way and a snare that spits: the decade on a stand.",
+   "at": [
+    "presets/more-machines:158 machine(about)"
+   ]
+  },
+  {
    "id": "fe5a1e274e",
    "text": "Hear the complete duet",
    "at": [
@@ -69980,6 +73715,14 @@
    "at": [
     "presets/recipes:135 map:about"
    ]
+  },
+  {
+   "id": "fe6ee520f5",
+   "text": "Bellwether Vesper",
+   "at": [
+    "racks/bellwether-vesper:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fe71d72252",
@@ -70258,6 +74001,13 @@
    ]
   },
   {
+   "id": "ff6ab8d785",
+   "text": "Slow noise under low drums, like a river next door.",
+   "at": [
+    "presets/more-machines:164 machine(about)"
+   ]
+  },
+  {
    "id": "ff6c0f9541",
    "text": "Now the octave down in place of the octave up.",
    "at": [
@@ -70317,6 +74067,14 @@
    "max": 40
   },
   {
+   "id": "ffb84c0999",
+   "text": "Everything is a little further off than it was.",
+   "at": [
+    "racks/promenade-fog:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ffc0ca1eda",
    "text": "one of them in use, it is heard in the middle. A rack has one.",
    "at": [
@@ -70365,6 +74123,14 @@
    "at": [
     "studios/colour-doubling:15 giving_sound(right)"
    ]
+  },
+  {
+   "id": "ffee85955c",
+   "text": "Combs a semitone and a half apart, pulling at each other.",
+   "at": [
+    "racks/spindrift-two-winds:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fffd06f686",

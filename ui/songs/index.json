@@ -220,6 +220,36 @@
   "tracks": 4
  },
  {
+  "file": "glass-house.json",
+  "name": "GLASS HOUSE",
+  "kind": "showcase",
+  "about": "Eight Sextants and nothing else: FM keys, a bell, a bass, a meadow of strings, and for a drummer a cellar door, a wet snare and a tray of cutlery.",
+  "bpm": 88,
+  "bars": 40,
+  "length": "1:49",
+  "tracks": 8
+ },
+ {
+  "file": "low-water.json",
+  "name": "LOW WATER",
+  "kind": "showcase",
+  "about": "A tide plays the harp and the flute, and a pond of frogs plays the drums. Sixteen bars from one low water to the next, and once a heron lands..",
+  "bpm": 96,
+  "bars": 40,
+  "length": "1:40",
+  "tracks": 5
+ },
+ {
+  "file": "to-be-shown.json",
+  "name": "WHICH WAS TO BE SHOWN",
+  "kind": "showcase",
+  "about": "The piano is a proof: one bar is given, and every other follows from it by a rule until the first is reached again. The guitar is knitted from the same notes.",
+  "bpm": 112,
+  "bars": 64,
+  "length": "2:17",
+  "tracks": 4
+ },
+ {
   "file": "band-bossa.json",
   "name": "BOSSA BAND",
   "kind": "band",

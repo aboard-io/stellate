@@ -1207,6 +1207,7 @@
       ],
       "exports": [
         "acid",
+        "chandelier",
         "chords",
         "classic",
         "drone_lab",
@@ -1217,8 +1218,13 @@
         "orrery",
         "orrery_moved",
         "orrery_movers",
+        "promenade",
         "quintet",
+        "sextant",
+        "sided",
         "silverfish",
+        "turnstile",
+        "vespers",
         "walnut",
         "wave_cube"
       ]
@@ -5395,6 +5401,32 @@
       "i",
       "value"
     ],
+    "frogs.add": [
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "frogs.calm": [
+      "value"
+    ],
+    "frogs.heron": [
+      "bar",
+      "x",
+      "y",
+      "value"
+    ],
+    "frogs.place": [
+      "frog",
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "frogs.take": [
+      "frog",
+      "value"
+    ],
     "game.make": [
       "text",
       "value"
@@ -7823,6 +7855,57 @@
       "p",
       "value"
     ],
+    "proof.axiom": [
+      "t",
+      "value"
+    ],
+    "proof.because": [
+      "line",
+      "why",
+      "value"
+    ],
+    "proof.clean": [
+      "value"
+    ],
+    "proof.note": [
+      "step",
+      "value"
+    ],
+    "proof.rest": [
+      "line",
+      "on",
+      "and",
+      "value"
+    ],
+    "proof.strike": [
+      "line",
+      "value"
+    ],
+    "purl.cast": [
+      "t",
+      "value"
+    ],
+    "purl.chart": [
+      "value"
+    ],
+    "purl.drop": [
+      "stitch",
+      "row",
+      "value"
+    ],
+    "purl.mend": [
+      "value"
+    ],
+    "purl.note": [
+      "stitch",
+      "value"
+    ],
+    "purl.stitch": [
+      "row",
+      "stitch",
+      "kind",
+      "value"
+    ],
     "rack.apart": [
       "name",
       "value"
@@ -9493,6 +9576,31 @@
       "value"
     ],
     "theory.why": [
+      "value"
+    ],
+    "tide.add": [
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "tide.calm": [
+      "value"
+    ],
+    "tide.place": [
+      "rock",
+      "x",
+      "y",
+      "note",
+      "value"
+    ],
+    "tide.surge": [
+      "bar",
+      "step",
+      "value"
+    ],
+    "tide.take": [
+      "rock",
       "value"
     ],
     "track.add": [

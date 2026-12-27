@@ -99,6 +99,230 @@
    "cabinet": ""
   },
   {
+   "id": "bellwether",
+   "title": "Bellwether",
+   "design": "BELLWETHER",
+   "about": "Both hands at once: a struck bell with a wooden note turning under it, opening and shutting as they meet.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-bronze",
+   "title": "Bellwether Bronze",
+   "design": "BELLWETHER BRONZE",
+   "about": "A gong chime: neither hand is at a whole number.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-hollow-reed",
+   "title": "Bellwether Hollow Reed",
+   "design": "BELLWETHER HOLLOW REED",
+   "about": "The operator an octave up: odd partials only, held.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-low-brass",
+   "title": "Bellwether Low Brass",
+   "design": "BELLWETHER LOW BRASS",
+   "about": "Digital FM at one to one, slow to speak: the brightness swells after the note.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-marimba",
+   "title": "Bellwether Marimba",
+   "design": "BELLWETHER MARIMBA",
+   "about": "A short body with a knock of its fourth partial.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-panes",
+   "title": "Bellwether Panes",
+   "design": "BELLWETHER PANES",
+   "about": "High, held and clear: two hands a tenth of a turn a second apart.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-siren",
+   "title": "Bellwether Siren",
+   "design": "BELLWETHER SIREN",
+   "about": "The free hand is as long as it goes, at a quarter of the pitch: the wave runs backwards and comes again.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-slow-hands",
+   "title": "Bellwether Slow Hands",
+   "design": "BELLWETHER SLOW HANDS",
+   "about": "A pad: one hand goes round the other once in eight seconds.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-throat",
+   "title": "Bellwether Throat",
+   "design": "BELLWETHER THROAT",
+   "about": "The operator bends itself until it growls.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-tines",
+   "title": "Bellwether Tines",
+   "design": "BELLWETHER TINES",
+   "about": "An electric piano: a soft tine, a quick bright tip on it, and warmth from the free hand.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-two-clocks",
+   "title": "Bellwether Two Clocks",
+   "design": "BELLWETHER TWO CLOCKS",
+   "about": "The free hand goes round four times a second against a locked one at three to two.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-undertow",
+   "title": "Bellwether Undertow",
+   "design": "BELLWETHER UNDERTOW",
+   "about": "A bass whose free hand turns with the beat.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-undone",
+   "title": "Bellwether Undone",
+   "design": "BELLWETHER UNDONE",
+   "about": "The two kinds of FM begin equal and opposite, and undo each other. Then they part.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-vesper",
+   "title": "Bellwether Vesper",
+   "design": "BELLWETHER VESPER",
+   "about": "A church bell: a low hum, a strike that is not its pitch, and a long ring.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-wood",
+   "title": "Bellwether Wood",
+   "design": "BELLWETHER WOOD",
+   "about": "A folded sine through a gate that shuts behind it, and nothing digital.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "bellwether-wreck",
+   "title": "Bellwether Wreck",
+   "design": "BELLWETHER WRECK",
+   "about": "Everything at once, and a bell under it.",
+   "cabinet": "bellwether"
+  },
+  {
+   "id": "brigade",
+   "title": "Brigade",
+   "design": "BRIGADE",
+   "about": "A string that is a delay line: struck, and passed round from pail to pail till it is spent.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-bent-machine",
+   "title": "Brigade Bent Machine",
+   "design": "BRIGADE BENT MACHINE",
+   "about": "Few pails, all the leak there is, and the clock swung six times a second.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-blown-glass",
+   "title": "Brigade Blown Glass",
+   "design": "BRIGADE BLOWN GLASS",
+   "about": "Air across the ring: it finds its own note.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-bowed-iron",
+   "title": "Brigade Bowed Iron",
+   "design": "BRIGADE BOWED IRON",
+   "about": "A long ring, bowed, with the partials near the top gone flat.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-breathing",
+   "title": "Brigade Breathing",
+   "design": "BRIGADE BREATHING",
+   "about": "The compander let go: each note draws the hiss up behind it.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-clavier",
+   "title": "Brigade Clavier",
+   "design": "BRIGADE CLAVIER",
+   "about": "A hard click, few pails and a comb a seventh of the way along: a string under a rubber tip.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-collapse",
+   "title": "Brigade Collapse",
+   "design": "BRIGADE COLLAPSE",
+   "about": "Turned over, spilling, bowed past what it can hold.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-drone",
+   "title": "Brigade Drone",
+   "design": "BRIGADE DRONE",
+   "about": "Bowed low, and the second line three periods behind, creeping.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-ensemble",
+   "title": "Brigade Ensemble",
+   "design": "BRIGADE ENSEMBLE",
+   "about": "Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-flange",
+   "title": "Brigade Flange",
+   "design": "BRIGADE FLANGE",
+   "about": "The second line goes slowly past the first, keeping to the key.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-hammer-bass",
+   "title": "Brigade Hammer Bass",
+   "design": "BRIGADE HAMMER BASS",
+   "about": "A short hard blow on a slow clock.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-lute",
+   "title": "Brigade Lute",
+   "design": "BRIGADE LUTE",
+   "about": "Short, bright and quick to go.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-old-tape",
+   "title": "Brigade Old Tape",
+   "design": "BRIGADE OLD TAPE",
+   "about": "Pails that spill, a clock that wanders, a soft top.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-pipe",
+   "title": "Brigade Pipe",
+   "design": "BRIGADE PIPE",
+   "about": "Each time round it is turned over: a stopped pipe, blown.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-toy",
+   "title": "Brigade Toy",
+   "design": "BRIGADE TOY",
+   "about": "Thirty-two pails, and what folds back comes with the note.",
+   "cabinet": "brigade"
+  },
+  {
+   "id": "brigade-upright",
+   "title": "Brigade Upright",
+   "design": "BRIGADE UPRIGHT",
+   "about": "A soft low string, damped.",
+   "cabinet": "brigade"
+  },
+  {
    "id": "cabinet-15",
    "title": "Cabinet 15",
    "design": "CABINET 15",
@@ -195,6 +419,118 @@
    "design": "CABINET 55 SYNC",
    "about": "A synced oscillator swept by an envelope: the big cabinet's lead.",
    "cabinet": "cabinet-55"
+  },
+  {
+   "id": "chandelier",
+   "title": "Chandelier",
+   "design": "CHANDELIER",
+   "about": "Eighteen oscillators and a slow bright swell: brass by candlelight.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-dimmer",
+   "title": "Chandelier Dimmer",
+   "design": "CHANDELIER DIMMER",
+   "about": "WHOLE: touch a key and let go, and it comes up and goes down by itself.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-draught",
+   "title": "Chandelier Draught",
+   "design": "CHANDELIER DRAUGHT",
+   "about": "Somebody has opened a door: the arms lean one after another.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-dust",
+   "title": "Chandelier Dust",
+   "design": "CHANDELIER DUST",
+   "about": "What settles on it between parties: breath, and one soft wave.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-eighteen",
+   "title": "Chandelier Eighteen",
+   "design": "CHANDELIER EIGHTEEN",
+   "about": "All of it on one key.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-footman",
+   "title": "Chandelier Footman",
+   "design": "CHANDELIER FOOTMAN",
+   "about": "A low plain bass with good shoes.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-gala",
+   "title": "Chandelier Gala",
+   "design": "CHANDELIER GALA",
+   "about": "Two is locked to one and pulled up by the contour: a great tearing entrance.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-icicle",
+   "title": "Chandelier Icicle",
+   "design": "CHANDELIER ICICLE",
+   "about": "The third oscillator rings the first: cold glass drops.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-nave",
+   "title": "Chandelier Nave",
+   "design": "CHANDELIER NAVE",
+   "about": "Three footages of square wax: a small organ that breathes.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-opera",
+   "title": "Chandelier Opera",
+   "design": "CHANDELIER OPERA",
+   "about": "A string section too large for the room.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-powercut",
+   "title": "Chandelier Powercut",
+   "design": "CHANDELIER POWERCUT",
+   "about": "The oscillators bend each other and fall over.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-sconce",
+   "title": "Chandelier Sconce",
+   "design": "CHANDELIER SCONCE",
+   "about": "A small light on the wall: a hollow electric piano.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-snuffer",
+   "title": "Chandelier Snuffer",
+   "design": "CHANDELIER SNUFFER",
+   "about": "Put out as soon as lit: short, round, precise.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-soprano",
+   "title": "Chandelier Soprano",
+   "design": "CHANDELIER SOPRANO",
+   "about": "One long note that thinks about it: a lead with the third oscillator for its vibrato.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-tallow",
+   "title": "Chandelier Tallow",
+   "design": "CHANDELIER TALLOW",
+   "about": "Soft, yellow and a little out of true: a pad for staying indoors.",
+   "cabinet": "chandelier"
+  },
+  {
+   "id": "chandelier-waltz",
+   "title": "Chandelier Waltz",
+   "design": "CHANDELIER WALTZ",
+   "about": "A new step every beat, and nobody knows who is leading.",
+   "cabinet": "chandelier"
   },
   {
    "id": "cricket",
@@ -1065,6 +1401,118 @@
    "cabinet": "orrery"
   },
   {
+   "id": "promenade",
+   "title": "Promenade",
+   "design": "PROMENADE",
+   "about": "One plain wave, and two friends who will not keep in step.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-bathing",
+   "title": "Promenade Bathing",
+   "design": "PROMENADE BATHING",
+   "about": "A round slow bass that has been in, and says it is warm.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-brass",
+   "title": "Promenade Brass",
+   "design": "PROMENADE BRASS",
+   "about": "The town band, in step for once: nobody walks.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-crowd",
+   "title": "Promenade Crowd",
+   "design": "PROMENADE CROWD",
+   "about": "Everyone on one note.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-deckchairs",
+   "title": "Promenade Deckchairs",
+   "design": "PROMENADE DECKCHAIRS",
+   "about": "Wide striped strings, a long way out.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-fog",
+   "title": "Promenade Fog",
+   "design": "PROMENADE FOG",
+   "about": "Everything is a little further off than it was.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-gulls",
+   "title": "Promenade Gulls",
+   "design": "PROMENADE GULLS",
+   "about": "A cry, falling, and its answers.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-ices",
+   "title": "Promenade Ices",
+   "design": "PROMENADE ICES",
+   "about": "Small, cold, sweet, soon gone.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-lamps",
+   "title": "Promenade Lamps",
+   "design": "PROMENADE LAMPS",
+   "about": "They come on one by one along the front.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-organist",
+   "title": "Promenade Organist",
+   "design": "PROMENADE ORGANIST",
+   "about": "The bandstand organ, played by the one who also takes the money.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-penny",
+   "title": "Promenade Penny",
+   "design": "PROMENADE PENNY",
+   "about": "A machine with a handle: put one in and it plucks.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-pier",
+   "title": "Promenade Pier",
+   "design": "PROMENADE PIER",
+   "about": "A dark square under a slow filter, over deep water.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-railings",
+   "title": "Promenade Railings",
+   "design": "PROMENADE RAILINGS",
+   "about": "Going past them quickly.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-seasick",
+   "title": "Promenade Seasick",
+   "design": "PROMENADE SEASICK",
+   "about": "The pace is wrong and the stride is wrong.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-undertow",
+   "title": "Promenade Undertow",
+   "design": "PROMENADE UNDERTOW",
+   "about": "What the sea does after the tide has turned.",
+   "cabinet": "promenade"
+  },
+  {
+   "id": "promenade-whistle",
+   "title": "Promenade Whistle",
+   "design": "PROMENADE WHISTLE",
+   "about": "The filter sings alone, and one friend whistles after it.",
+   "cabinet": "promenade"
+  },
+  {
    "id": "quintet",
    "title": "Quintet",
    "design": "QUINTET",
@@ -1345,6 +1793,118 @@
    "cabinet": "quintet"
   },
   {
+   "id": "roundelay",
+   "title": "Roundelay",
+   "design": "ROUNDELAY",
+   "about": "A minor chord of three: each bends the next, and the bending goes round once in eight beats.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-canon",
+   "title": "Roundelay Canon",
+   "design": "ROUNDELAY CANON",
+   "about": "A round at two beats: the second sings what the first did a fifth up, the third an octave up.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-clapper",
+   "title": "Roundelay Clapper",
+   "design": "ROUNDELAY CLAPPER",
+   "about": "Each rung against the next at its own step: bells out of three plain waves.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-devourer",
+   "title": "Roundelay Devourer",
+   "design": "ROUNDELAY DEVOURER",
+   "about": "The ring closed and fed twice over: it eats its own tail.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-ferry",
+   "title": "Roundelay Ferry",
+   "design": "ROUNDELAY FERRY",
+   "about": "A bass and its two upper partials, the ring closed: it feeds itself.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-harmonium",
+   "title": "Roundelay Harmonium",
+   "design": "ROUNDELAY HARMONIUM",
+   "about": "Several keys, three to each: an octave and a twelfth over what is played.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-oneself",
+   "title": "Roundelay Oneself",
+   "design": "ROUNDELAY ONESELF",
+   "about": "A round at the unison: one line, and itself, and itself again.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-relay",
+   "title": "Roundelay Relay",
+   "design": "ROUNDELAY RELAY",
+   "about": "Each is heard only while the one before it is up, and the baton goes round every bar.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-rope",
+   "title": "Roundelay Rope",
+   "design": "ROUNDELAY ROPE",
+   "about": "One thick voice: three on a key, each bent by the last, and never quite together.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-spindle",
+   "title": "Roundelay Spindle",
+   "design": "ROUNDELAY SPINDLE",
+   "about": "The first bends the second hard, and the second folds the third: one string of cause.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-star",
+   "title": "Roundelay Star",
+   "design": "ROUNDELAY STAR",
+   "about": "Sevenths and ninths rung, folded and bent at once, once round in five beats.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-suspended",
+   "title": "Roundelay Suspended",
+   "design": "ROUNDELAY SUSPENDED",
+   "about": "Fourths, very slow to open, the folding carried round in thirty-two beats.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-tangle",
+   "title": "Roundelay Tangle",
+   "design": "ROUNDELAY TANGLE",
+   "about": "A round at half a beat, and each gates the next: a pattern nobody wrote.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-thirds",
+   "title": "Roundelay Thirds",
+   "design": "ROUNDELAY THIRDS",
+   "about": "Not tuned as whole numbers: what they do to one another beats and turns.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-trio",
+   "title": "Roundelay Trio",
+   "design": "ROUNDELAY TRIO",
+   "about": "Three clear voices that leave each other alone.",
+   "cabinet": "roundelay"
+  },
+  {
+   "id": "roundelay-whisper-round",
+   "title": "Roundelay Whisper Round",
+   "design": "ROUNDELAY WHISPER ROUND",
+   "about": "A round in plain waves, quiet, an octave apart, at three beats.",
+   "cabinet": "roundelay"
+  },
+  {
    "id": "sb-additive",
    "title": "K5",
    "design": "K5 ADDITIVE",
@@ -1588,6 +2148,118 @@
    "design": "SNAPPER ZIP",
    "about": "A tight bass with a snap at its front.",
    "cabinet": ""
+  },
+  {
+   "id": "spindrift",
+   "title": "Spindrift",
+   "design": "SPINDRIFT",
+   "about": "Breath in two tuned combs an octave apart, each a little moved by the other.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-anvil",
+   "title": "Spindrift Anvil",
+   "design": "SPINDRIFT ANVIL",
+   "about": "Struck metal with a second comb a tritone and a bit away.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-bowed-bar",
+   "title": "Spindrift Bowed Bar",
+   "design": "SPINDRIFT BOWED BAR",
+   "about": "A stiff bar, bowed at its edge.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-choir-of-air",
+   "title": "Spindrift Choir of Air",
+   "design": "SPINDRIFT CHOIR OF AIR",
+   "about": "The second comb is blown by the first, and by nothing else.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-flute",
+   "title": "Spindrift Flute",
+   "design": "SPINDRIFT FLUTE",
+   "about": "A pipe open at both ends: air first, then the note.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-kalimba",
+   "title": "Spindrift Kalimba",
+   "design": "SPINDRIFT KALIMBA",
+   "about": "A tongue of steel over a small box.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-plate",
+   "title": "Spindrift Plate",
+   "design": "SPINDRIFT PLATE",
+   "about": "One blow on a sheet of metal.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-rain-harp",
+   "title": "Spindrift Rain Harp",
+   "design": "SPINDRIFT RAIN HARP",
+   "about": "Sparks fall on strings.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-reed",
+   "title": "Spindrift Reed",
+   "design": "SPINDRIFT REED",
+   "about": "An impulse to each period: something buzzes at the mouth of it.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-shipyard",
+   "title": "Spindrift Shipyard",
+   "design": "SPINDRIFT SHIPYARD",
+   "about": "Everything stiff, gripped and moved: hulls, and the wind in them.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-signal",
+   "title": "Spindrift Signal",
+   "design": "SPINDRIFT SIGNAL",
+   "about": "Sparks, a buzz and two combs that will not agree: weather with a pitch in it.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-steam-bass",
+   "title": "Spindrift Steam Bass",
+   "design": "SPINDRIFT STEAM BASS",
+   "about": "A buzz and a hiss with a floor under them.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-stopped-pipe",
+   "title": "Spindrift Stopped Pipe",
+   "design": "SPINDRIFT STOPPED PIPE",
+   "about": "Every other tooth is out: hollow, and dark.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-tuned-drum",
+   "title": "Spindrift Tuned Drum",
+   "design": "SPINDRIFT TUNED DRUM",
+   "about": "A blow, a short ring, and a skin that drops.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-two-winds",
+   "title": "Spindrift Two Winds",
+   "design": "SPINDRIFT TWO WINDS",
+   "about": "Combs a semitone and a half apart, pulling at each other.",
+   "cabinet": "spindrift"
+  },
+  {
+   "id": "spindrift-wet-glass",
+   "title": "Spindrift Wet Glass",
+   "design": "SPINDRIFT WET GLASS",
+   "about": "The noise takes hold as a finger does on a rim, and the glass sings.",
+   "cabinet": "spindrift"
   },
   {
    "id": "stellate-85",
@@ -1847,6 +2519,230 @@
    "design": "TRIPHAMMER SPARK",
    "about": "What flies off.",
    "cabinet": ""
+  },
+  {
+   "id": "turnstile",
+   "title": "Turnstile",
+   "design": "TURNSTILE",
+   "about": "A chord of four through one gate: every new key lets them all in again.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-conductor",
+   "title": "Turnstile Conductor",
+   "design": "TURNSTILE CONDUCTOR",
+   "about": "The slow oscillator opens the gate in time with itself.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-crush",
+   "title": "Turnstile Crush",
+   "design": "TURNSTILE CRUSH",
+   "about": "Too many in one gate: driven hard.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-exact",
+   "title": "Turnstile Exact",
+   "design": "TURNSTILE EXACT",
+   "about": "Four squares in fifths, clipped at the barrier.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-exit",
+   "title": "Turnstile Exit",
+   "design": "TURNSTILE EXIT",
+   "about": "Only way out: noise, one square and a door.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-ferry",
+   "title": "Turnstile Ferry",
+   "design": "TURNSTILE FERRY",
+   "about": "Brass from the far bank, all four at once.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-glide",
+   "title": "Turnstile Glide",
+   "design": "TURNSTILE GLIDE",
+   "about": "Four go to four new places, at one speed.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-hum",
+   "title": "Turnstile Hum",
+   "design": "TURNSTILE HUM",
+   "about": "What the machine does when nobody comes.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-late",
+   "title": "Turnstile Late",
+   "design": "TURNSTILE LATE",
+   "about": "The last train: a bass and three far lights.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-platform",
+   "title": "Turnstile Platform",
+   "design": "TURNSTILE PLATFORM",
+   "about": "A choir of four waiting for something: slow and grey.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-queue",
+   "title": "Turnstile Queue",
+   "design": "TURNSTILE QUEUE",
+   "about": "Held keys, each struck through the ones before: nobody pushes.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-season",
+   "title": "Turnstile Season",
+   "design": "TURNSTILE SEASON",
+   "about": "Four on one key: a ticket for everything.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-stile",
+   "title": "Turnstile Stile",
+   "design": "TURNSTILE STILE",
+   "about": "A wooden one, in a field: triangles, plucked.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-sync",
+   "title": "Turnstile Sync",
+   "design": "TURNSTILE SYNC",
+   "about": "Two starts again with one, and the wheel leans on both.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-turn",
+   "title": "Turnstile Turn",
+   "design": "TURNSTILE TURN",
+   "about": "Each key is one oscillator, and each oscillator is another colour.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "turnstile-whistle",
+   "title": "Turnstile Whistle",
+   "design": "TURNSTILE WHISTLE",
+   "about": "The gate itself sings, and the four push it about.",
+   "cabinet": "turnstile"
+  },
+  {
+   "id": "vespers",
+   "title": "Vespers",
+   "design": "VESPERS",
+   "about": "Every key you have, bowed at once, going round and round.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-bell",
+   "title": "Vespers Bell",
+   "design": "VESPERS BELL",
+   "about": "Plucked and left: the strings with a very short bow.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-both",
+   "title": "Vespers Both",
+   "design": "VESPERS BOTH",
+   "about": "Both choirs and the strings behind them: the whole building.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-canticle",
+   "title": "Vespers Canticle",
+   "design": "VESPERS CANTICLE",
+   "about": "One line, one evening.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-chant",
+   "title": "Vespers Chant",
+   "design": "VESPERS CHANT",
+   "about": "The shutters say ah, oh, oo, ee, with nobody there.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-compline",
+   "title": "Vespers Compline",
+   "design": "VESPERS COMPLINE",
+   "about": "Low voices with their hoods up.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-disco",
+   "title": "Vespers Disco",
+   "design": "VESPERS DISCO",
+   "about": "Strings that know where the camera is.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-drone",
+   "title": "Vespers Drone",
+   "design": "VESPERS DRONE",
+   "about": "Two low keys and the vowels turning over, slowly.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-fault",
+   "title": "Vespers Fault",
+   "design": "VESPERS FAULT",
+   "about": "The clock is not well: too much of everything that turns.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-glass",
+   "title": "Vespers Glass",
+   "design": "VESPERS GLASS",
+   "about": "The top ones only, and an octave of strings: frost.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-matins",
+   "title": "Vespers Matins",
+   "design": "VESPERS MATINS",
+   "about": "High voices, early, over almost nothing.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-mumble",
+   "title": "Vespers Mumble",
+   "design": "VESPERS MUMBLE",
+   "about": "The same, much too fast.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-reeds",
+   "title": "Vespers Reeds",
+   "design": "VESPERS REEDS",
+   "about": "Off the ensemble and close to: a harmonium with a cough.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-sermon",
+   "title": "Vespers Sermon",
+   "design": "VESPERS SERMON",
+   "about": "Something ought to be in MIC. Until it is, the shutters stand as they are left.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-slats",
+   "title": "Vespers Slats",
+   "design": "VESPERS SLATS",
+   "about": "Three shutters open and the rest shut: a hollow, wooden light.",
+   "cabinet": "vespers"
+  },
+  {
+   "id": "vespers-tide",
+   "title": "Vespers Tide",
+   "design": "VESPERS TIDE",
+   "about": "Very slow both ways.",
+   "cabinet": "vespers"
   },
   {
    "id": "walnut",
@@ -3872,6 +4768,7 @@
   "cabinet-systems": "modular/cabinet-systems.spl",
   "cabinet": "modular/cabinet.spl",
   "classics": "modular/classics.spl",
+  "complex": "modular/complex.spl",
   "east": "modular/east.spl",
   "euro-control": "modular/euro-control.spl",
   "euro-cube": "modular/euro-cube.spl",
