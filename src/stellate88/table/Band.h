@@ -81,7 +81,7 @@ public:
                 if (at > 0) { next = std::min(next, at); break; }
                 const int note = lifts ? q.up[up[k]++].note : q.now[on[k]++].note;
                 if (at < 0 || s.mute || note < 0 || note > 127) continue;
-                if (lifts) { p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
+                if (lifts) { if (Thing* t = w.thing[s.slot]) t->keyUp(note, q.up[up[k] - 1].speed); p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
                 w.turn(s.slot); whom |= tabletop::some(s.slot);
                 if (Thing* t = w.thing[s.slot]) t->key(w, note, q.now[on[k] - 1].vel);

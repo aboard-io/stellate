@@ -112,6 +112,7 @@ public:
     virtual void provision(double) {}
     // no tail left
     virtual void reset() {}
+    virtual void jump(const uint32_t*) { reset(); } // track keys still held at the destination
 
     // ---- movement. body(): all of it, copied as bytes
     virtual void* body() { return nullptr; }
@@ -144,6 +145,7 @@ public:
     virtual bool grip(const World&, int, Limb, int, Vec&, float&) const { return false; }
 
     // ---- played
+    virtual void keyUp(int, int) {}                 // final release and MIDI release velocity
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
     virtual void held(World&, bool) {}               // whether any key is still down. Which: World::down
     virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1

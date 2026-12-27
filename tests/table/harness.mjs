@@ -31,7 +31,7 @@ export async function engine(block = 128, rate = SR) {
     }
     return { L, R, ms };
   };
-  return { call, render, status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
+  return { call, render, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
 }
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */

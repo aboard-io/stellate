@@ -488,8 +488,8 @@ public:
     // Whose a note is. The sequencer (and a live echo or arpeggio) gives each note a number as its key down and its key up are
     // queued, the voice it starts carries it, and a key up lets go only the voice with its own number. A hand on a key (the
     // screen's, MIDI's, an MPE channel's) has one made of its channel and its note, so two channels on one key are two notes;
-    // what is struck directly, one thing's stroke on another track among them, has none: HAND. A free clip's are its engine's own (FreeForm.h)
-    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u;
+    // a direct stroke is HAND, a machine on another track is POST. A free clip's are its engine's own (FreeForm.h)
+    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u, POST = KEY | 0x1000u; // posted, outside the 17 keyboard routes
     static constexpr uint32_t keyStroke(int src, int note) { return KEY | uint32_t(src & 31) << 7 | uint32_t(note & 127); }
     static constexpr bool byHand(uint32_t own) { return own == HAND || (own >= KEY && own < FreeFormEngine::STROKE); }
     static constexpr int channelOf(uint32_t own) { return own >= KEY && byHand(own) ? int(own >> 7) & 31 : 0; }
@@ -513,7 +513,7 @@ public:
     void stop();
     void say(int t);
     void allOff();
-    void allOffSoft();
+    void allOffSoft(bool keepHands = false);
     void queuePattern(int t, int p);
     void launchScene(int i, const int8_t* pats, int setMask, int mutesBefore); // pats: -1 unchanged, -2 silent
     void launchScene(int i); // song version 3: scene i's patterns (its rests silent), from the next bar

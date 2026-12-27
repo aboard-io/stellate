@@ -336,7 +336,7 @@ void Engine::relocate(double pos) {
     cameTo = pos;
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)
     const Song& S = cur->song;
-    if (numPending > 0 || pos != 0) allOffSoft();
+    if (numPending > 0 || pos != 0) allOffSoft(true);
     singersStop();
     endTake();
     {

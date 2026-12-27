@@ -25,6 +25,9 @@ try {
     await p.mouse.move(...await at(48)); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 0); await p.mouse.down(); await rest(60); await p.mouse.up(); await till(48, 15); await quiet.click(); await till(48, 0); assert.equal(await quiet.getAttribute('aria-pressed'), 'false');
     // ---- a key as ever, and the pedal
     await p.mouse.move(...await at(48)); await p.mouse.down(); await till(48, 15); assert.notEqual(await blows(), was, 'the hammer rose'); await p.mouse.up(); await till(48, 0);
+    // (each pedal as wide as a finger, and a finger's tap puts it down and lets it up again: seen in the picture's own numbers)
+    const feet = p.locator('.tb-pedal:not(.tb-quiet)'); assert.equal(await feet.count(), 3);
+    for (let i = 0; i < 3; ++i) { const f = feet.nth(i), b = await f.boundingBox(), foot = want => p.waitForFunction(([i, want]) => (S88.status.tabletop.more[1 + 88 + 12 + i] > 200) === want, [i, want], { timeout: 8000 }); assert(b && b.height >= 44 && b.width >= 44 && b.x >= 0 && b.x + b.width <= width, `pedal ${i}: ${JSON.stringify(b)}`); const tap = () => (phone ? f.tap() : f.click()); await tap(); await foot(true); await tap(); await foot(false); }
     const pedal = p.locator('.tb-pedal').last(); await pedal.click(); await p.waitForFunction(i => S88.status.tabletop.more[i] >> 4 === 15, ACTION + 20, { timeout: 8000 }); assert.equal((await key(41))[0], 0);
     await p.evaluate(() => { const P = S88Table.page, L = P.stand.look('piano'), q = L.place(48, 0.12); P.stand.close(0, 'strings', [q[0], q[2]], 34); }); await still(); await shot('dampers-up'); await pedal.click(); await p.waitForFunction(i => S88.status.tabletop.more[i] >> 4 === 0, ACTION + 20, { timeout: 8000 }); await rest(500); await shot('dampers-down');
     await page.close(); console.log('ok  ', width);

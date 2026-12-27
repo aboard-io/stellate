@@ -55,6 +55,15 @@ public:
         if (!w.silent) s.ruin.cracked(s, b.wear.crack);
         rested(w, p, b);
     }
+    void resume(World& w, const Body& b, prepared::Strings& s) {
+        if (!w.me().roll.many || w.inc16 <= 0) return;
+        paper.take(w.me().roll, b.roll.at);
+        paper.to(b.roll.at);
+        for (int key = LOW; key < LOW + KEYS; ++key) if (b.roll.holds(key) && paper.open(key, b.roll.at)) {
+            const Hole& h = paper.holes[paper.last[key]];
+            s.resume(key, h.how, (b.roll.at - h.at) / (w.inc16 * w.sr));
+        }
+    }
     // the keys that are down: the player's, the paper's, and those that something lies on
     void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; if (b.finger) to[b.finger - 1 >> 5] |= 1u << (b.finger - 1 & 31); }
     float pedal(const Body& b) const { return b.roll.holds(0) ? 1.f : 0.f; }

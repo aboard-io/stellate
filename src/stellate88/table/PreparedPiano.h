@@ -226,8 +226,17 @@ public:
             iA1[i] = float(2 * q * s88m::cos(a)); iA2[i] = float(-q * q); iB[i] = float(s88m::sin(a)) * (0.5f / float(1 + i * 0.35f));
         }
     }
-    void reset() override {
-        s.reset(); life.reset(); blow.reset();
+    float lastSample[2] = {}, edge[2] = {};
+    int blend = 0;
+    void reset() override { clear(nullptr); }
+    void jump(const uint32_t* keep) override {
+        std::copy_n(lastSample, 2, edge);
+        clear(keep);
+        if (edge[0] || edge[1]) blend = 128;
+    }
+    void clear(const uint32_t* keep) {
+        blend = 0; lastSample[0] = lastSample[1] = 0;
+        s.reset(keep); life.reset(); blow.reset();
         for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
         low[0] = low[1] = flow = under = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
@@ -246,6 +255,7 @@ public:
         const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
         if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, p.laid); }
         for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
+        const bool arriving = !w.silent && !stood && b.life.roll.pumps;
         life.step(w, b.life, s);
         if (life.fell) { if (life.fell > 1) blow.falls_(b.life.blows * 7919u); life.fell = 0; }
         if (!w.silent) { // (the strings are for whoever listens)
@@ -263,6 +273,7 @@ public:
             const uint32_t none[4] = {};
             uint32_t down[4];
             life.down(b.life, mine ? w.down : none, down);
+            if (arriving) life.resume(w, b.life, s);
             s.keys(down, foot[2], foot[1] > 0.5f);
         } else stood = false;
         for (Loose& q : w.loose) if (q.on && q.v.z < 0) { // (open, it is a roof that leans)
@@ -284,6 +295,7 @@ public:
             }
         }
     }
+    void keyUp(int note, int speed) override { s.keyUp(note, speed); }
     void key(World& w, int note, float how) override { if (!w.silent) s.strike(note, how); }
     void hand(World& w, Touch what, int note, float along, float how) override {
         if (lid(w) == 0 && how > 0) return;
@@ -483,6 +495,11 @@ public:
                 box[c][1] = box[c][0]; box[c][0] = air;
                 o[i] = (x + y * bk * (c ? 1.25f : 0.75f) + air * 0.8f) * lev * loud;
             }
+            if (blend) {
+                const float f = float(blend--) / 128;
+                l[i] += f * (edge[0] - l[i]); r[i] += f * (edge[1] - r[i]);
+            }
+            lastSample[0] = l[i]; lastSample[1] = r[i];
             at = (at + 1) & (BACK - 1);
         }
     }
