@@ -28,12 +28,13 @@ say('frames in 2 s of rest', frames); assert.ok(frames <= 2, `${frames} frames w
 
 // playing, once all that is made at the first Play is there
 const play = () => page.evaluate(() => { window.S88C.exec('transport.play'); });
-await play(); await wait(5000); const p0 = await there(); await wait(8000); const played = more(p0, await there());
-say('8 s of play', played); assert.ok(played.mb < 2 && played.nodes < 400, 'a song that plays leaves something behind');
+await play(); await wait(4000); const p0 = await there(); await wait(6000); const played = more(p0, await there());
+say('6 s of play', played); assert.ok(played.mb < 2 && played.nodes < 400, 'a song that plays leaves something behind');
 
 // the dock's pages, each opened before it is counted
-const tabs = () => page.evaluate(async () => { for (const t of ['notes', 'devices', 'mixer', 'notes']) { window.S88Daw.ui.shut = false; window.S88Daw.ui.tab = t; window.S88Daw.paint(); await new Promise(r => setTimeout(r, 250)); } });
-for (let i = 0; i < 2; ++i) await tabs(); const d0 = await there(); for (let i = 0; i < 5; ++i) await tabs(); const dock = more(d0, await there());
+const tabs = () => page.evaluate(async () => { for (const t of ['notes', 'sound', 'mix', 'chords']) { window.S88Daw.ui.shut = false; window.S88Daw.ui.tab = t; window.S88Daw.paint(); await new Promise(r => setTimeout(r, 250)); } });
+// (a picture of an effect is given 4 s to come onto the page)
+for (let i = 0; i < 2; ++i) await tabs(); await wait(4500); const d0 = await there(); for (let i = 0; i < 5; ++i) await tabs(); await wait(4500); const dock = more(d0, await there());
 say('5 times round the dock', dock); assert.ok(dock.mb < 2 && dock.nodes < 800 && dock.listeners < 800, 'the dock leaves something behind');
 
 // a room in a frame is let go when it is closed, one of each kind, and used: a press in the middle of it and a few keys

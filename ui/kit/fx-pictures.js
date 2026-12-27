@@ -223,13 +223,16 @@ function read(o) {
 // ================================================================== on the page
 const still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const beatNow = () => { const m = M(), tr = m.transport; return tr && tr.playing && !still.matches ? (typeof m.heardSteps === 'function' ? m.heardSteps() : tr.posSteps || 0) / 4 : -1; };
+/** ms: a picture that was made and has not come onto the page by then never will. The page often makes a card and keeps the one that is there */
+const COMES = 4000;
 let drags = 0, looking = 0;
 /** while there are pictures: each frame while it plays or something is dragged, ten times a second otherwise */
 function look() {
   looking = 0;
+  const now = root.performance.now();
   for (const v of views) {
     if (v.el.isConnected) { v.seen = true; v.show(); }
-    else if (v.seen) v.end();
+    else if (v.seen || now - (v.since ??= now) > COMES) v.end();
   }
   if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
