@@ -520,10 +520,11 @@ Table: Things to play or to turn
 
 ### Prepare a piano
 
-A small grand stands on the Table with its lid off. It has 49 keys, from C2 to C6.
+A concert grand stands on the Table. It has all 88 keys, 243 strings, three pedals and a lid that opens.
 
 1. Choose **Start from**, then **A prepared piano**.
-2. Press the keys in the picture, play a keyboard, or play the song.
+2. Touch the keyboard in the picture. The view moves in until a key is as wide as a finger. Play several keys at once, or slide along them.
+   You can also play a keyboard, or play the song.
    The bolt makes a gong of C3. The rubber makes a wooden knock of C4.
 3. Drag the bolt along its string while you play C3. Its notes go up and down, because each place parts the string differently.
 4. Drag something from the tray onto the strings. Drag it off the strings to take it away.
@@ -541,9 +542,23 @@ Table: What is in the tray
 | **Chain** | Lies over four notes and jingles. |
 | **Table-tennis ball** | A strong note throws it up, and it comes down on the string again. |
 
+The keyboard under the picture shows which keys you see. Drag along it to go to others. Pinch to move in or out, drag on the wood to move sideways, and choose **Show everything** to see the whole piano again. On a phone you see the hammers and the strings of those keys above them.
+
 You can touch the strings too. Tap one to pluck it. Drag across them to pluck each in turn. Hold a finger still on a string and it is stopped, or leaves an overtone if your finger is halfway along or a third of the way.
 
-The two blue pedals go down with a tap and up with the next. With the right one down, strings that nobody played sing along. What falls on the strings strikes them.
+Table: The pedals
+
+| Pedal | What it does |
+| --- | --- |
+| **Soft** | Moves the hammers to the right, so they miss one string of each three. The note is softer and rings longer. |
+| **Middle** | Keeps the notes you are holding when you press it, and only those. |
+| **Sustain** | Lifts every damper. Strings that nobody played sing along. |
+
+A tap keeps a pedal down, and the next tap lets it up. Hold it with a finger, and it comes up when you let go. The pedals are also under the picture.
+
+Tap the blue edge of the lid to shut it or to open it further, or drag it up and down. It can be shut, half open, open or taken off. Open, it throws the sound to the side it opens to. Shut, the piano is quieter and darker, and you cannot reach the strings.
+
+What falls on the strings strikes them.
 
 What lies on the strings is saved with the song. A pluck or a finger is not.
 

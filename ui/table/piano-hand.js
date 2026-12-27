@@ -18,7 +18,7 @@ const RESTS = 170, FAR = 7, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], 
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0;
-  const pianos = () => (o.table()?.things || []).filter(t => T.kind(t.kind).lays), look = () => stand.look('piano');
+  const pianos = () => (o.table()?.things || []).filter(t => t.kind === 'piano'), look = () => stand.look('piano');
   /** the piano under a point, and what of it: { t, q } */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   const words = (what, key) => msg('tabletop-lying', { what: msg('tabletop-lays-' + what), note: M.noteName(key) });
