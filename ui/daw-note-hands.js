@@ -29,6 +29,7 @@ const SHAPES = {
 window.S88DawNoteHands = g => {
 const { U } = g;
 /** the last press that was only a press, for the second of two */ let tap = null;
+/** what is chosen was written just now, and nobody has touched it since */ let born = false;
 /** x: the open editor (ui/daw-notes.js) */
 return x => {
   const { cv, drum, tr } = x, mono = tr.mode === 1 || tr.mode === 2, notes = () => x.pat().notes, wide = n => drum ? 1 : n.l;
@@ -145,6 +146,7 @@ return x => {
   function write(s, n, ns = [n]) {
     if (s >= x.len(n)) return;
     const l = round2(Math.min(usual(), x.len(n) - s)), list = locked(s, ns).map(q => fresh(s, q.n, l, q.x && { x: q.x }));
+    born = true;
     if (add(list) === false) return;
     chooseLast(list.length); list.forEach(q => x.hear(q.n));
   }
@@ -164,7 +166,7 @@ return x => {
       l = clamp(round2(to - s), k || 0.1, room);
       if (l === was) return false;
       list = make();
-    }, () => { shown = null; if (add(list) === false) return; chooseLast(list.length); if (!drum) U.len = l; tap = { kind: 'born', when: performance.now(), key: x.key, s, n }; });
+    }, () => { shown = null; born = true; if (add(list) === false) return; chooseLast(list.length); if (drawn && !drum) U.len = l; tap = { kind: 'born', when: performance.now(), key: x.key, s, n }; });
   }
   function brush(ev, w) {
     const base = notes(), k = x.snap() || 1, laid = new Map(), free = (s, n) => s < x.len(n) && !base.some(q => q.n === n && (drum ? Math.abs(at(q) - s) < 0.13 : s >= at(q) - 0.005 && s < at(q) + q.l - 0.005));
@@ -249,7 +251,7 @@ return x => {
 
   /** a press. True: the hand has it */
   function down(ev, w, i, touch) {
-    const z = x.tool(), box1 = own(ev) && i < 0; ghost = null; alt = !!ev.altKey;
+    const z = x.tool(), box1 = own(ev) && i < 0; ghost = null; born = false; alt = !!ev.altKey;
     if (z === TOOL.ERASER) return eraser(ev);
     if (box1) return box(ev);
     if (z === TOOL.SCISSORS) { if (i >= 0) x.run('note.split', { i, at: cutAt(w) }); return; }
@@ -283,6 +285,8 @@ return x => {
     return JSON.stringify(ghost) !== was;
   }
   return {
+    /** (the next note goes beside one just written: the bin and the dots may not stand there) */
+    get born() { return born; },
     down, over, edge, write, long, TOOL,
     /** what is drawn now: the pattern's notes, or what they will be */
     /** what a menu's choice would make of it (ui/daw-note-menu.js), or null */

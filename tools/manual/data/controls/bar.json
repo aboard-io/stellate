@@ -17,7 +17,7 @@
    "on": "/, song menu$/"
   },
   {
-   "name": "Back to the start",
+   "name": "Back to start",
    "range": "Button",
    "about": "Moves the play line to the first bar."
   },

@@ -89,8 +89,14 @@ function rested() {
   const e = rest?.e;
   forget();
   if (!e?.target.isConnected || taken(e)) return;
-  // (what the finger had begun to change is as it was, and what it would press as it goes up is not pressed)
+  // (what it holds may be dragged yet: then the menu waits until the finger goes up)
+  asked = performance.now();
+  if (!W.S88Hold.ripen(e, () => menu(e))) menu(e);
+}
+/** what the finger had begun to change is as it was, and what it would press as it goes up is not pressed */
+function menu(e) {
   W.S88Hold.cancel();
+  if (!e.target.isConnected) return;
   e.target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true }));
   const eat = ev => { ev.preventDefault(); ev.stopPropagation(); }, up = () => W.setTimeout(() => W.removeEventListener('click', eat, true), 60);
   for (const k of ['touchend', 'touchcancel']) W.addEventListener(k, up, { once: true, capture: true });
