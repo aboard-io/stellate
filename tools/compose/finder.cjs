@@ -22,15 +22,21 @@ const SMALL = new Set(['make', 'that', 'the', 'and', 'with', 'back', 'some', 'li
     const all = B.found(q, { chapters: a.chapters(q) });
     return all.flatMap(({ items }) => { const n = all.length === 1 ? 200 : B.few; return ['', ...items.slice(0, n), ...(items.length > n ? ['all'] : [])]; });
   };
+  // (a question of the page: they give a number a little over what stands, or the second of a few)
+  let asked = 0;
+  window.S88Host.use({ prompt(q, answer) { ++asked; const v = parseFloat(q.value), t = isNaN(v) ? q.text.split('. ').at(-1).split(', ')[1] || 'x' : String(v + 2); a.type(t); a.button('save', () => answer(t)); } });
   let rows = [], picked = null;
   const list = a.list('found', () => rows.length, i => { picked = rows[i]; });
   /** it is put to use, by the first button of its preview. True, or what stands in the way */
   async function take(e) {
     if (e.open) { a.button('start', () => g.enter(e.id)); return true; }
     if (!e.use) return 'no button';
+    // (a command that wants a number, and is not given one, has done nothing that was asked for)
+    const asks = !!e.src?.value; asked = 0;
     a.button('use', () => {});
     const was = M.song, t = Preview.target(e, M.song.tracks, g.U.t);
     if (await B.use(e, t) === false) return a.said.at(-1) || 'refused';
+    if (asks && !asked) return 'nowhere to say how much';
     return e.shelf === 'commands' || M.song !== was || 'nothing changed';
   }
   const out = [];
@@ -71,6 +77,7 @@ const SMALL = new Set(['make', 'that', 'the', 'and', 'with', 'back', 'some', 'li
   const every = B.shelves.flatMap(s => s.families).flatMap(f => f.items).filter((_, i) => i % 41 === 0);
   const where = every.map(e => { const l = B.found(e.name, {}); return l.flatMap(x => x.items.slice(0, B.few)).findIndex(x => x.name === e.name); });
   row(`of ${every.length} things called by name, in sight`, where.filter(i => i >= 0 && i < SCREEN).length);
+  if (log) say('by name: ' + every.filter((_, i) => where[i] < 0 || where[i] >= SCREEN).map(e => e.shelf + ' ' + e.name).join('; '));
   say('not found: ' + (out.filter(x => x.at < 0).map(x => x.ask).join(', ') || 'none'));
   say('found and stuck: ' + (out.filter(x => x.at >= 0 && x.done !== true).map(x => x.ask + ' (' + x.name + ': ' + x.done + ')').join(', ') || 'none'));
   process.exit();

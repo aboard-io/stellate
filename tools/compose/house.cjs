@@ -12,7 +12,7 @@ const COST = { motion: 1.1, key: 0.3, row: 0.25, look: 0.8 };
 
 async function house() {
   const b = await begin(), { C, M } = b, A = window.S88App, said = [], hand = C.hand;
-  for (const f of ['lib/l10n', 'doc-search', 'library-families', 'sound-kinds', 'audition', 'daw-blank', 'browse', 'library-preview']) need(f);
+  for (const f of ['lib/l10n', 'doc-search', 'library-families', 'sound-kinds', 'audition', 'daw-blank', 'find-words', 'browse', 'library-preview']) need(f);
   // (the library asks for scripts of the page by an element. Here an element is a file read)
   const loader = { createElement: () => ({}), body: { append(s) { need(s.src); s.onload(); } } };
   const U = { t: 0, k: 0, pad: 0 }, nice = String;

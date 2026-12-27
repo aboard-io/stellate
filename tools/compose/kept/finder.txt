@@ -1,16 +1,16 @@
 64 vague asks, on a phone, the ones worked with
-found with the first words                  20
-found on the first screen, first words      16
-found at all                                31
-searches that gave nothing                  11
-taken in                                    28
-found, and could not be taken in            3
-refusals                                    1
-motions for each ask                        4.2
-scrolls for each ask                        1.6
-keys for each ask                           12.3
-rows for each ask                           22.0
-seconds for each ask                        15.1
-of 130 things called by name, in sight      127
-not found: that wobbly bass, 808, go back a step, pianno, gitar, angels singing, autotune, distortion, lofi, underwater, make it wider, sidechain, faster, slow it down, bpm, click track, save as mp3, record my voice, fix timing, change the key, video game music, spooky, learn chords, bajo, tambores, guitarra triste, batterie, cordes, plus fort, klavier, schlagzeug, rückgängig, traurig
-found and stuck: make it louder (sel.louder: no button), beat (Acid line beat: DRUMS rests in the part. Choose a part it plays in), copy and paste (sel.paste: no button)
+found with the first words                  64
+found on the first screen, first words      61
+found at all                                64
+searches that gave nothing                  0
+taken in                                    60
+found, and could not be taken in            4
+refusals                                    4
+motions for each ask                        3.1
+scrolls for each ask                        0.0
+keys for each ask                           9.3
+rows for each ask                           2.8
+seconds for each ask                        7.7
+of 130 things called by name, in sight      128
+not found: none
+found and stuck: save as mp3 (song.export: Nothing here can render a song), record my voice (audio.record: Make this an AUDIO track first), fix timing (sel.quantize: Select some notes first), copy and paste (sel.copy: Select some notes first)

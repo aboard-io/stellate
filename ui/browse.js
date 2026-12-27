@@ -6,7 +6,7 @@
 //   await ready()              the lists, loaded once
 //   shelves                    [{ id, name, icon, about, n, families: [{ id, name, items }] }]
 //   get(id)                    an entry: { id, shelf, family, name, about, icon, says, item?, hear, use, open, verb }
-//   search(words)              entries, best first
+//   search(words, shelf?, near?)   entries, best first; near false: only what has all of the words
 //   found(words, {from, own, chapters})   the same as the finder lists them: [{ id, items }], a group for each shelf
 //   hear(e), use(e, t)         heard on an engine of its own; put on sound T, or opened as the song
 //   stop()                     stop what is being heard; on: the id of what is
@@ -218,6 +218,29 @@ async function usePart(e, t, { pad, clip }, current) {
   g.hearSoon(t, tr.mode === 3 ? pad : undefined);
   return true;
 }
+/** what a command must be told, besides which track: [[name, type]] */
+const lacks = c => Object.entries(c.args || {}).map(([k, v]) => [k, String(v?.type || v)])
+  .filter(([k, type]) => k !== 't' && !type.endsWith('?')).concat(c.value ? [['value', 'num|str']] : []);
+/** can it be done from here? One word or number can be asked for, and no more */
+const doable = c => { const l = lacks(c); return !c.danger && (!l.length || l.length === 1 && /int|num|str/.test(l[0][1])); };
+/** A command done: on track T where it takes one. What it must be told is asked for, with what stands now to begin from */
+function carryOut(c, t) {
+  const args = 't' in (c.args || {}) ? { t } : {}, [need] = lacks(c), now = C.describe(c.id, args);
+  const no = a => { if (C.can(c.id, a)) return false; g.say(C.whyNot(c.id, a) || msg('browse-not-here')); return true; };
+  if (!need) return !no(args) && C.exec(c.id, args) !== false;
+  if (!now.enabled && (c.requires || c.value)) { g.say(now.why || msg('browse-not-here')); return false; }
+  const [name, type] = need, choices = now.opts || [], few = choices.length < 17 ? choices.join(', ') : '';
+  const range = choices.length ? few : now.min == null ? '' : now.min + ' – ' + now.max;
+  root.S88Host.prompt({ title: C.labelOf(c.id, args) || c.id, text: [now.tip, range].filter(Boolean).join('. '),
+    value: choices.length ? now.text : String(now.value ?? ''), max: 40 }, said => {
+    const at = choices.findIndex(o => Words.fold(o) === Words.fold(said)), n = parseFloat(String(said).replace(',', '.'));
+    if (choices.length && at < 0 || !choices.length && !type.includes('str') && !Number.isFinite(n))
+      return g.say(range || msg('browse-not-here'));
+    const given = { ...args, [name]: at >= 0 ? at : Number.isFinite(n) && now.kind !== 'text' && type !== 'str' ? n : said };
+    if (!no(given)) C.exec(c.id, given);
+  });
+  return true;
+}
 // Stopping an audition is independent of cancelling a choice still loading.
 let useTurn = 0;
 function cancelUse() { ++useTurn; }
@@ -241,7 +264,7 @@ async function use(e, t, at = {}) {
         { name: e.name }));
       return true;
     }
-    if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || msg('browse-not-here')); return false; } C.exec(e.src.id, {}); return true; }
+    if (e.shelf === 'commands') return carryOut(e.src, t);
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
     if (e.saved) {
@@ -334,31 +357,90 @@ async function make() {
   const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
-      says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
+      says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   hay = null;
 }
-/** @returns {Map<any, string[]>} */
+/** what a search reads of each entry: its name; what it is said to be; what is told of it; its
+ *  shelf, its family and its group alone @returns {Map<any, string[]>} */
 const straw = () => {
   if (hay) return hay;
   hay = new Map();
-  for (const e of byId.values()) if (!hay.has(e)) hay.set(e, [e.name.toLowerCase(), (e.says + ' ' + e.family + ' ' + ((e.item || {}).tags || []).join(' ')).toLowerCase(), (e.about + ' ' + (e.src && e.src.raw ? [e.src.raw.place, e.src.raw.tradition, e.src.raw.composer].join(' ') : '')).toLowerCase()]);
+  vocab = new Set();
+  for (const e of byId.values()) {
+    if (hay.has(e)) continue;
+    const raw = e.src?.raw || {}, command = e.shelf === 'commands';
+    // (a command is called by its label, and by its id where that is typed)
+    const name = command && e.says ? e.says + ' ' + e.name : e.name;
+    const l = [name, [e.says, e.family, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
+      [e.about, raw.place, raw.tradition, raw.composer].join(' '), ' | ' + [e.shelf, e.family, e.says].join(' | ') + ' | '].map(Words.fold);
+    hay.set(e, l);
+    for (const w of (l[0] + ' ' + l[1]).match(/[a-z]{4,}/g) || []) vocab.add(w);
+  }
   return hay;
 };
-/** every word must be found: in the name counts most, then its family and tags, then what is said of it */
-function search(q, shelf) {
-  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean), out = []; if (!words.length) return out;
-  for (const [e, h] of straw()) { if (shelf && e.shelf !== shelf) continue; let sum = 0; for (const w of words) { let best = 0; h.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, [12, 4, 1][i] * (p === 0 ? 3 : /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); }); if (!best) { sum = 0; break; } sum += best; } if (sum) out.push([sum + (h[0] === words.join(' ') ? 100 : 0) - (e.shelf === 'commands' ? 6 : 0), e]); }
-  return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+const Words = root.S88FindWords, WORTH = [12, 4, 1], ENOUGH = 6;
+/** What few come for stands behind what it has a name in common with: a rack called Echo is not what "echo" wants */
+const BEHIND = { commands: 14, racks: 24, studios: 24, scripts: 24, parts: 24, pictures: 24 };
+let vocab = new Set(); // (the words of the names, for a slip of the pen)
+/** how well a term is found in what is read of an entry: at the start of it best, then at the start of a word. whole: nowhere else */
+function worth(texts, term, whole) {
+  // (it is what the entry is, and not only a word of its name)
+  const kind = (' ' + texts[3] + ' ').includes(' | ' + term + ' | ') ? 14 : 0;
+  let best = 0;
+  texts.slice(0, 3).forEach((t, i) => {
+    const p = t.indexOf(term);
+    if (p < 0) return;
+    // (not the first place that has it, but the best of them)
+    const starts = p === 0 ? 3 : t.includes(' ' + term) || /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1;
+    if (whole && starts === 1) return;
+    best = Math.max(best, WORTH[i] * starts);
+  });
+  return best + kind;
 }
-/** what is found as it is listed, a group for each shelf that has some: [{ id, items }]. from: the shelf that was open, which comes first.
- *  own: what the song has of it (id 'song'). chapters: the manual's */
+/** Everything that was asked for must be found: in the name it counts most, then in its family and tags, then in what is said of it.
+ *  What it may be called instead (ui/find-words.js) counts for less. Where few have it all, those that have the rarest of it come
+ *  after them, unless near is false */
+function search(q, shelf, near = true) {
+  const all = straw(), typed = Words.fold(q).trim().replace(/\s+/g, ' '), here = [];
+  const known = { vocab, has: w => { for (const l of all.values()) if (l[0].includes(w) || l[1].includes(w) || l[2].includes(w)) return true; return false; } };
+  const want = Words.wants(q, known), many = want.map(() => 0);
+  if (!want.length) return [];
+  for (const [e, texts] of all) {
+    if (shelf && e.shelf !== shelf) continue;
+    const got = want.map(({ or }) => Math.max(...or.map(([term, weight, other]) => weight * (
+      other && /^\w+\.\w+$/.test(term) ? (e.id === 'cmd:' + term ? 50 : 0)
+        // (the ids of the commands have every word there is: only what was typed is looked for in them)
+        : other && e.shelf === 'commands' ? 0 : worth(texts, term, other)))));
+    if (!got.some(Boolean)) continue;
+    got.forEach((n, i) => { if (n) ++many[i]; });
+    let sum = got.reduce((a, b) => a + b, 0) - (BEHIND[e.shelf] || 0);
+    if ([e.name, e.shelf === 'commands' ? e.says : ''].some(n => Words.fold(n) === typed)) sum += typed.includes(' ') ? 60 : 22;
+    else if (want.length > 1 && texts[0].includes(typed)) sum += 20;
+    here.push({ e, sum, got });
+  }
+  const best = (a, b) => b.sum - a.sum, whole = here.filter(x => x.got.every(Boolean)).sort(best);
+  if (near && whole.length < ENOUGH) {
+    // (three words that mean one thing, as they were typed, say more than one word does)
+    const rare = want.map(({ say }, i) => say.split(' ').length * Math.log(1 + all.size / (1 + many[i])));
+    const part = here.filter(x => !x.got.every(Boolean)).map(x => ({ ...x, has: x.got.reduce((n, g, i) => n + (g ? rare[i] : 0), 0) }));
+    const most = Math.max(0, ...part.map(x => x.has));
+    whole.push(...part.filter(x => x.has === most).sort(best));
+  }
+  return whole.map(x => x.e);
+}
+/** What is found as it is listed, a group for each shelf that has some: [{ id, items }], the one with the best hit first, so that what is
+ *  called by its name is at the top, whatever it is. from: the shelf that was open, which comes before them. own: what the song has of
+ *  it (id 'song'). chapters: the manual's, which come last */
 function found(q, { from = '', own = [], chapters = [], hits = search(q) } = {}) {
-  const of = id => hits.filter(e => e.shelf === id), out = [{ id: 'song', items: own }];
-  for (const { id } of shelves) if (id !== 'commands') out.push({ id, items: of(id) });
-  out.push({ id: 'manual', items: chapters }, { id: 'commands', items: of('commands') });
-  const i = out.findIndex(x => x.id === from);
-  if (i > 0) out.unshift(...out.splice(i, 1));
+  const groups = new Map([['song', own]]);
+  if (hits.some(e => e.shelf === from)) groups.set(from, []);
+  for (const e of hits) {
+    if (!groups.has(e.shelf)) groups.set(e.shelf, []);
+    groups.get(e.shelf).push(e);
+  }
+  const out = [...groups, ['manual', chapters]].map(([id, items]) => ({ id, items }));
+  if (from === 'manual') out.unshift(out.pop());
   return out.filter(x => x.items.length);
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
