@@ -147,6 +147,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
             }
             s.broken.push_back(b);
+            for (size_t k = 0; k < q.size() && k < 12; ++k) p.wearing = (p.wearing ^ uint32_t(int64_t(q[k].num(0) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
         }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
@@ -749,7 +750,7 @@ struct Unit::State {
             const World::Floor& q = w.floor;
             const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
             boards.contact(how, 0.5f + 1.3f * q.hard - 0.4f * weight, q.hard, weight, q.n, std::max(0, q.when - into));
-            if (q.ns > 1) boards.rattle(how * 0.16f, 0.35f, 2, q.n + 5u, q.when); // (the boards beside it)
+            if (q.ns > 1) boards.rattle(how * 0.16f, 0.35f, 2, q.n + 5u, std::max(0, q.when - into)); // (the boards beside it)
             boardL = 60 / std::max(60.f, length(q.at - mic[0])); boardR = 60 / std::max(60.f, length(q.at - mic[1]));
             w.floor = {};
         }

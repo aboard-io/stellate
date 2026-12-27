@@ -194,6 +194,7 @@ private:
         struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[24]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
+    float when = 0;                                           // samples into the step: of the blow that is being told of
     Engine* engine = nullptr;                                 // the audio thread's, once it has adopted it
     std::atomic<Engine*> owned { nullptr };                    // whoever made it owns it
     bool fits(int shapes) const;                              // is there room for one more body of so many, whatever the engine then asks for on its way

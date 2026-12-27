@@ -51,7 +51,7 @@ struct Host {
     float hands[8] = { 50, 50, 50, 50, 50, 50, 50, 50 };
     double pos = 0, sr = 48000, worst = 0;       // seconds: the longest that one block has taken
     float peak = 0; bool fine = true, live = true;
-    std::vector<float> heard;                    // the last of it
+    std::vector<float> heard; bool keep = false;
     void play(const Spec& s, double secs, int block = 128, bool running = true) {
         std::vector<float> l(size_t(block), 0.f), r(size_t(block), 0.f);
         u.provision(s, sr);
@@ -64,7 +64,7 @@ struct Host {
             playing = true; u.process(s, hands, l.data(), r.data(), block, clock, ctx); playing = false;
             worst = std::max(worst, std::chrono::duration<double>(std::chrono::steady_clock::now() - from).count());
             for (float v : l) { fine = fine && std::isfinite(v); peak = std::max(peak, std::fabs(v)); }
-            heard = l; if (running) pos += inc * block;
+            if (keep) heard.insert(heard.end(), l.begin(), l.end()); if (running) pos += inc * block;
         }
     }
 };
@@ -112,6 +112,30 @@ int main(int argc, char** argv) {
         Host p; p.play(*one, 0.1); for (float x : { -20.f, 4.f }) p.u.toss(0, { { x, 150, 30 }, {} }, { 0, 0, -1500 }, {}, -1);
         p.play(*one, 5); Report r; float fast = 0; for (int i = 0; i < 25; ++i) { p.play(*one, 0.04); p.u.report(r); for (const auto& q : r.body) if (q[0] >= 0 && q[1] == -1) fast = std::max(fast, std::fabs(q[12])); }
         std::printf("two bricks thrown down, five seconds later: the fastest goes %.1f cm a second\n", double(fast)); CHECK(fast < 1, "they hop on");
+    }
+    if (mode != "threads") { // ---- what is broken is as the song says: undone, it is whole again; and what is only written down as it is stays as it lies
+        const auto piano = [](const std::string& more, const char* wear = "") { return read("{\"bars\":4,\"things\":[" + thing("piano", 0, 0, 0, 0, (more + wear).c_str()) + "]}"); };
+        const auto shards = [](const std::vector<double>& l) { std::string s; for (size_t i = 0; i + 11 < l.size(); i += 12) { s += s.empty() ? "[" : ",["; for (size_t k = 0; k < (l[i + 4] != 0 ? 12 : 4); ++k) if (k != 4) s += (k ? "," : "") + std::to_string(l[i + k]); s += "]"; } return s; };
+        const auto whole = piano(""); Host p; p.play(*whole, 0.1);
+        for (int i = 0; i < 6; ++i) { p.u.toss(4, { { -150, -67.4f, 30 }, {} }, { 1400, 0, 0 }, {}, -1); p.play(*whole, 0.5); }
+        const size_t broke = p.u.broken(0).size();
+        CHECK(broke > 0, "an axe at its leg does nothing");
+        const auto now = p.u.worn(0); std::string wear; for (size_t i = 0; i + 2 < now.size(); i += 3) wear += (i ? ",[" : "[") + std::to_string(int(now[i])) + "," + std::to_string(int(now[i + 1])) + "," + std::to_string(double(now[i + 2])) + "]";
+        const auto written = piano(",\"worn\":[" + wear + "],\"broken\":[" + shards(p.u.broken(0)) + "]"); p.play(*written, 0.3);
+        CHECK(p.u.broken(0).size() == broke, "written down it is another: %zu, not %zu", p.u.broken(0).size(), broke);
+        const auto only = piano(",\"broken\":[" + shards(p.u.broken(0)) + "]"); p.play(*only, 0.3); // (and nothing worn, so that only that is another)
+        const auto undone = piano(""); p.play(*undone, 0.3);
+        std::printf("a piano broken, written down and undone: %zu numbers of what is broken, then %zu\n", broke, p.u.broken(0).size());
+        CHECK(p.u.broken(0).empty() && p.u.worn(0).empty(), "it stays broken: %zu, %zu", p.u.broken(0).size(), p.u.worn(0).size());
+    }
+    if (mode != "threads") { // ---- the same to the sample, whatever the blocks: with blows, a leg that breaks and a round's end
+        std::vector<float> first; double at = 9; float most = 0; int worst = 0;
+        for (const int block : { 128, 37, 512, 1 }) {
+            Host p; p.keep = true; p.live = false; p.play(*s, block == 1 ? 1.5 : 9, block);
+            if (first.empty()) { first = p.heard; continue; }
+            for (size_t i = 0; i < std::min(first.size(), p.heard.size()); ++i) if (const float d = std::fabs(first[i] - p.heard[i]); d > 1e-6f) { at = std::min(at, double(i) / 48000); if (d > most) { most = d; worst = block; } }
+        }
+        std::printf("in blocks of 128, 37, 512 and 1: at most %.2g apart\n", double(most)); CHECK(most == 0, "blocks of %d, from %.4f s on", worst, at);
     }
     if (mode != "threads") { // ---- the song jumps to the end of the longest round there is
         const auto far = read([] { std::string q = room(); q.replace(q.find("\"bars\":4"), 8, "\"bars\":64"); return q; }());

@@ -731,6 +731,8 @@ void Bodies::meets(const World&, const Moving* was) {
 // who is told of it: whose the body is, and whose the other
 void Bodies::tell(World& w, const Strike& s) {
     const int was = w.self;
+    when = s.when;
+    struct Over { float& q; ~Over() { q = 0; } } over { when };
     const Moving m = now->body[s.body];
     bool mine = false, its = false;
     if (m.slot >= 0 && m.slot < w.things && w.thing[m.slot]) { w.self = m.slot; mine = w.thing[m.slot]->met(w, s); }
@@ -905,7 +907,7 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
             this->push(n, way * std::min({ push, std::sqrt(2 * energy / light), 2 * had / std::max(1.f, push) / light }), hit);
         }
         if (n >= 0 && w.rings && !w.silent) { // (what was stretched springs back: a tenth of what tore it is heard in what came off)
-            Strike s; s.body = n; s.at = middle; s.secs = 0.0004f; s.push = std::sqrt(0.2f * (had - energy) / float(bits) * all); { float most = 0; for (int i = 0; i < parts; ++i) if ((bit[p] >> i & 1) && grams[i] > most) { most = grams[i]; s.of = f.part[i].of; } }
+            Strike s; s.body = n; s.at = middle; s.when = when; s.secs = 0.0004f; s.push = std::sqrt(0.2f * (had - energy) / float(bits) * all); { float most = 0; for (int i = 0; i < parts; ++i) if ((bit[p] >> i & 1) && grams[i] > most) { most = grams[i]; s.of = f.part[i].of; } }
             Vec size; for (int i = 0; i < parts; ++i) if (bit[p] >> i & 1) { const bonds::Bounds o = bonds::bounds(f.part[i].solid); const Vec h = o.hi - o.lo; size = { std::max(size.x, h.x), std::max(size.y, h.y), std::max(size.z, h.z) }; }
             w.rings->strike(s, n, size, all, s.of, false);
         }
@@ -960,7 +962,7 @@ void Bodies::breaks(World& w, const Shard& q_) {
         if (q_.free) { hang(w, q_.slot, at); if (now->hung[q_.slot] >= 0) sleeps(now->hung[q_.slot]); }
     } else if (const Form* f = formOf(q_.slot, q_.form); f && f->grain >= 0) {
         if (!q_.free) { if (Now::Wound* o = wound(q_.slot, q_.form, -1, true)) { o->parts = q_.parts & bonds::whole(*f); o->bonds = q_.bonds; } }
-        else if (q_.parts & bonds::whole(*f)) sleeps(fork(w, q_.slot, q_.form, q_.parts & bonds::whole(*f), q_.bonds, at, {}, {}, 1));
+        else if (q_.parts & bonds::whole(*f)) sleeps(fork(w, q_.slot, q_.form, q_.parts & bonds::whole(*f), q_.bonds, at, {}, {}, w.thing[q_.slot] ? std::max(0.f, w.thing[q_.slot]->frail(w)) : 1));
     }
     w.self = was;
 }
