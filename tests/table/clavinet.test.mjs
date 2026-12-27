@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { standard, start, table, change, rms, peak, same, T, SR } from './harness.mjs';
 
-standard('clavinet', { note: 48, silent: {} });
+standard('clavinet', { note: 48, silent: {}, near: 6e-6, air: true });
 const K = T.kind('clavinet'), at = (set = {}, more = []) => T.state({ ...table([['clavinet', 0, 0, set], ['out', 80, 0], ...more], [[0, 0, 1, 0, 100, 0]]), from: 'KEYS', chosen: 0 });
 const hand = (e, what, key, along, how) => e.call('tabletopHand', 0, 0, 0, what, key, along, how), more = e => Array.from(e.status().tabletop.more).slice(1, 61), down = e => more(e).flatMap((b, i) => (b & 64 ? [29 + i] : []));
 const db = (x, a, b) => 20 * Math.log10(rms(x, Math.round(a * SR), Math.round(b * SR)) + 1e-9), over = (x, f) => { const k = Math.exp(-2 * Math.PI * f / SR), L = new Float32Array(x.L.length); let l = 0; for (let i = 0; i < L.length; ++i) { l = x.L[i] + (l - x.L[i]) * k; L[i] = x.L[i] - l; } return db({ L, R: L }, 0.02, 0.4) - db(x, 0.02, 0.4); };
@@ -88,3 +88,21 @@ test('drawn: a key that is down has its string on the anvil, the thinnest too; a
 test('a soft key lets go of its string softly', async () => {
   const go = async KNOCK => { const e = await start(at({ KNOCK }), { note: null }); e.call('noteOn', 0, 70, 15); e.render(0.4); e.call('noteOff', 0, 70); return db(e.render(0.05), 0, 0.02); }; const some = await go(50), none = await go(0); assert(some - none < 9, `${some - none} dB of a click`);
 });
+// ---- it answers what sounds beside it (ClavStrings.h)
+const sounded = async (keys, set, n = 53) => { const s = table([['clavinet', 0, 0, { HEARS: 100, ...set }, 270], ['in', -90, 0], ['out', 90, 90], ['fan', 0, -240, { SPEED: 0, AIR: 0 }]], [[0, 0, 2, 0], [1, 0, 2, 0, 0]], { chosen: keys ? 0 : 3 }), e = await start(T.state(s), { notes: [[0, n, 8, 100]], voice: 'SINE' }), b = e.render(1.4); return [db(b, 0.6, 1), db(b, 1.15, 1.35)]; };
+test('a string answers where its key is held, or the yarn is off; and only so', async () => {
+  const [none, held, off] = await Promise.all([sounded(false, {}), sounded(true, {}), sounded(false, { YARN: 0 })]); console.log(`  in the yarn ${none[0].toFixed(1)}, its key held ${held[0].toFixed(1)}, the yarn off ${off[0].toFixed(1)} dB`);
+  assert(none[0] < -100, 'the yarn has it'); assert(held[0] > -50, 'held ' + held); assert(held[1] < -100, 'and let go'); assert(off[0] > -55 && off[1] > -65, 'off, it rings on ' + off);
+});
+test('with the yarn off a string goes on when its key is let go', async () => {
+  const go = async YARN => { const e = await start(at({ YARN }), { note: null }); e.call('noteOn', 0, 48, 100); e.render(0.4); e.call('noteOff', 0, 48); return db(e.render(0.8), 0.4, 0.8); }, [on, off] = await Promise.all([go(100), go(0)]); assert(off > on + 30 && off > -60, `${on} ${off}`);
+});
+test('near its loudspeaker and loud, a held string howls: it grows, stays within bounds, and ends with the key. Far from it, or soft, it dies', async () => {
+  const go = async (LOUD, y) => { const e = await start(T.state({ ...table([['clavinet', 0, 0, { LOUD }, 270], ['out', 0, y]], [[0, 0, 1, 0, 100]]), from: 'KEYS', chosen: 0 }), { note: null }); e.call('noteOn', 0, 48, 100); const l = [], p = []; for (let i = 0; i < 6; ++i) { const b = e.render(1); l.push(db(b, 0, 1)); p.push(peak(b)); } e.call('noteOff', 0, 48); e.render(0.5); return { l, p: Math.max(...p), after: db(e.render(0.3), 0, 0.3) }; };
+  const [near, far, soft] = await Promise.all([go(100, 30), go(100, 90), go(50, 30)]); console.log(`  howl ${near.l.map(v => v.toFixed(0)).join(' ')}, far ${far.l.map(v => v.toFixed(0)).join(' ')}`);
+  assert(near.l[5] > far.l[5] + 30 && near.l[5] > -25); assert(Math.abs(near.l[5] - near.l[4]) < 1, 'it has settled'); assert(near.p < 1.2, 'peak ' + near.p); assert(near.after < -90); assert(soft.l[5] < soft.l[0] - 15);
+});
+test('the yarn is drawn down off the strings, and its lever over', async () => {
+  const { drawn } = await import('./drawn.mjs'), top = (n, YARN, k = 1) => Math.max(...drawn('clavinet', { set: { YARN } }).find(p => p.name === n).points.map(p => p[k])); assert(top('yarn', 0) < top('yarn', 100) - 1.4); assert(top('letgo', 0, 0) > top('letgo', 100, 0) + 1.5);
+});
+test('with nothing led in it is the same to the last digit in blocks of any size, its loudspeaker near it or not', async () => { const go = async blocks => (await start(at({ LOUD: 70 }), { note: 48 })).render(1, blocks), a = await go([128]); same(a, await go([64])); same(a, await go([128, 32, 256, 16])); });

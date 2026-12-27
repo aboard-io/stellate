@@ -87,3 +87,19 @@ test('a bar that rings takes up what is laid on it: clay brings it down, and a b
   const go = async lies => { const e = await start(marimba(), { notes: [[0, 60, 16]] }); e.render(0.15); if (lies) change(e, marimba({}, lies)); return e.render(0.6); }, plain = await go(), clay = await go([['clay', 40, on(12)]]), off = await go([['lifted', 1, on(12)]]);
   near(note(plain, 0.05), 60, 0.06); const low = note(clay, 0.05); assert(low < 59.6 && low > 57, 'with clay ' + low); assert(at(off, 0.3, 0.5) < at(plain, 0.3, 0.5) - 25, 'lifted off');
 });
+// ---- it answers what sounds beside it (Tubes.h)
+const { answers } = await import('./harness.mjs'), beside = async (n, set = {}, lies = [], o = {}) => (await answers('marimba', { HEARS: 100, ...set }, { at: [-85, 0], notes: [[0, n, 8, 100]], voice: 'SINE', lies, ...o })).render(1.6), hears = b => at(b, 0.6, 1);
+test('each tube answers its own note, and between two of them there is less; shut they do not', async () => {
+  const [low, mid, high, off, shut] = await Promise.all([beside(48), beside(60), beside(72), beside(40), beside(60, { TUBES: 0 })].map(async b => hears(await b))); console.log(`  C3 ${low.toFixed(1)}, C4 ${mid.toFixed(1)}, C5 ${high.toFixed(1)}; under all of them ${off.toFixed(1)}; shut ${shut.toFixed(1)} dB`);
+  assert(Math.min(low, mid, high) > -40); assert(low > off + 10, 'one that it has not'); assert(mid > shut + 8);
+});
+test('a tube sings with no bar over it, and with water in it higher', async () => {
+  const no = [['lifted', 12, 0], ['lifted', 12, 33], ['lifted', 12, 66], ['lifted', 1, 100]], of = async (n, lies) => hears(await beside(n, {}, lies));
+  const [bar, bare, wet, d, e, high, full] = await Promise.all([of(48, []), of(48, no), of(48, [...no, ['water', 6, 50]]), of(50, [...no, ['lifted', 12, 0]]), of(50, [...no, ['water', 7.2, 50]]), of(84, no), of(84, [...no, ['water', 9, 50]])]);
+  assert(bare > bar - 6 && bare > -45, `${bar} ${bare}`); assert(wet < bare - 8, `the lowest, with water ${wet}, ${bare}`); // (no lower one comes up to its note)
+  assert(e > d - 6, `7.2 cm bring C up to D: ${e}, ${d}`); assert(full < high - 8, `the highest is full: ${full}, ${high}`);
+});
+test('the notes of what plays into the table are not struck on it', async () => {
+  const go = async from => { const e = await start(T.state({ ...table([['in', -85, 0], ['marimba', 0, 0, { HEARS: 0 }], ['out', 85, 0]], [[0, 0, 1, 0], [1, 0, 2, 0]]), from, chosen: 1 }), { note: null }); e.call('noteOn', 0, 60, 100); return at(e.render(0.3), 0, 0.3); };
+  assert(await go('TRACK') < -100); assert(await go('KEYS') > -40);
+});

@@ -47,3 +47,20 @@ Pictures: snare [desk](snare-desk.jpg), [near](snare-near.jpg), [phone](snare-ph
 | The wrench stands on the keys | left | The machines are under the keys, and the tuner comes from above |
 
 `Press.h`, for its owner: a fifth blow while four still lie on the metal gives the rest of the first at once.
+
+## They answer what sounds beside them
+
+Each has a way in and a dial HEARS, and hears through the air as well (`World.h`, heard). The numbers are of sine tones and of the
+takes, `node tools/listen/answers.mjs`; nobody has listened yet.
+
+| | What answers | Measured |
+|---|---|---|
+| Snare, wires on | The skin takes up the note (`Wires.h`), the air inside moves the lower one, and the wires leave it and land again at the note's pace. Each landing is a contact, no noise | Over 2.5 kHz: 48 dB more than with them off. Tight ones 13 dB under that, and only at loud notes |
+| Snare, wires off | The hollow drum, on the notes that fit it. The lever is on the shell: a hand, the dial, a lane, or a held D sharp | Over 2.5 kHz as quiet as the saxophone alone |
+| Marimba | Thirty-seven tubes, each on its own note, a bar over it or none; water makes it shorter, and higher; full, it is dumb. The bars a little, for longer | A note that has a tube is 24 dB over one below them all. With the slide shut 10 dB less |
+| Clavinet | A string whose key is held; with the YARN off (a lever on the right-hand panel) all sixty, and they ring on (`ClavStrings.h`) | In the yarn nothing at all |
+| Clavinet, howling | Its pickups hear the loudspeaker, which is the way out it is tied to. Within half a metre and at full loudness a held string grows until the loudspeaker gives no more | 30 cm away it settles at -9 dB, peak under 1.2, and stops with the key. At 90 cm, or at half the loudness, it dies |
+
+What changed for songs that were made before: WIRES at 0 on the snare was *off*, and is *loosest* now; off is LEVER. D sharp throws the lever
+and is no stroke any more. The way out is taken as the clavinet's loudspeaker where it stands, so one put close to it at full loudness howls now; HEARS at 0
+is as it was. Where the track's own sound goes into the Table, its notes no longer strike the snare or the marimba, and only hold the clavinet's keys.

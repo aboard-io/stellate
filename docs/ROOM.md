@@ -63,12 +63,13 @@ and the room's strip has room for one. A Table without a room is as it was, to t
 
 ## What it costs
 
-One core, two starts played through, each beat at the fastest of several passes (the machine was shared; single passes went as high as 87 %).
+One core of a shared machine, on which the same open piano took anything from 27 to 35 %. So each beat is the fastest of several passes, and
+where it was measured before and after the last merges both are given. Whole passes of Everybody ran from 45 to 87 %.
 
 | | on the whole | the dearest beat |
 |---|---|---|
-| Trio in a room | 28 % | 36 % |
-| Everybody, six | 44 % | 49 % |
+| Trio in a room | 28 to 45 % | 36 to 54 % |
+| Everybody, six | 44 to 52 % | 49 to 72 % |
 | Everybody, the piano without its pedal | 28 % | 35 % |
 | Six, and nobody plays | 2 % | |
 
@@ -77,7 +78,7 @@ after the last player; any way through the air under -90 dB. Nothing gets simple
 
 ## Left to others, and left out
 
-The harp, cello, guitar and snare hear by themselves. The piano has no ear of its own yet: until it has, `Band::ears` leads what it hears to
-its bridge, and that goes when the piano's comes, or it would hear twice. The trombone, clarinet, marimba and clavinet do not answer yet.
+The harp, cello, guitar, snare, marimba and clavinet hear by themselves. The piano has no ear of its own yet: until it has, `Band::ears` leads what it hears to
+its bridge, and that goes when the piano's comes, or it would hear twice. The trombone and the clarinet do not answer yet (`claude/r3-winds`).
 Nothing on the Table sings, so a track's words are not used. The cello and the guitar do not bend with their track. A frozen player is not
 heard by the others.

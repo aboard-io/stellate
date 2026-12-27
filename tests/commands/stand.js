@@ -34,7 +34,7 @@ module.exports = (H, assert) => {
       C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
     },
     'stand: a copy of a player is its second hand'() {
-      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.dup', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
+      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
     },
     'stand: of a drum kit the snare plays the snare'() {
       const n = M.song.tracks.length; C.exec('track.add', { mode: 3 }); C.exec('stand.put', { t: n }); assert.equal(T.at(now(), A.standOf(n).slot).kind, 'snare');

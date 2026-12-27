@@ -4,6 +4,7 @@
 //   a bar      is rosewood, cut hollow under its middle until its second shape is two octaves over the first
 //   its tube   is as long as a quarter of its note's wave, and stays so: when the bar goes flat the tube no longer answers it
 //   clay       in the middle of a bar goes along with its first shape, and less with the next: it is lower, and out of tune with itself
+//   what sounds near it, or comes by a string, sings in the tubes, whether a bar hangs over them or not, and in the bars a little
 //   a saw      under the middle makes it bend more easily there, for ever
 //   four       mallets on two carriages take the notes, each hand its own and none across another. What four cannot strike at once is
 //              rolled: the first that is up again takes it. Where a bar is off, they hit the rail
@@ -39,6 +40,8 @@ class Marimba : public Thing {
     Rung frame, brass[2];
     int8_t rung[2] = { -1, -1 };             // whose tube each of the two is
     Tubes air;
+    unit::ModeBank wood;                     // the bars, as they answer
+    float hung[BARS] = {}; bool hums = false;
     double sr = 48000;
     uint64_t off = 0;
     float lows[BARS] = {}, cloth[BARS] = {}; // how far down each one is, and whether a cloth lies there
@@ -113,7 +116,11 @@ class Marimba : public Thing {
                 if (held > cloth[k] || (off >> k & 1)) s.goes = true;
             }
             lows[k] = low; cloth[k] = held;
+            // (what sounds near it reaches a bar too, but wood is heavy: a little, and for longer)
+            const float is = (off >> k & 1) || b.fall[k] > 0 ? 0.f : held > 0 ? 0.f : low;
+            if (is != hung[k]) { hung[k] = is; const double s = 6 + 0.012 * Tubes::hertz(k); wood.b[0][k] = is > 0 ? wood.mode(k, Tubes::hertz(k) * double(is), s) * float(2 * s) * 0.3f : 0.f; if (is <= 0) wood.mode(k, 200, 300); }
         }
+        air.set(w.dial(D::TUBES) * 0.01f, water);
     }
     bool bare(int bar) const { return (off >> bar & 1) || b.fall[bar] > 0; }
     // when: samples into the step, -1 at once
@@ -188,13 +195,14 @@ class Marimba : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); for (Rung& q : brass) q.provision(rate, SHEET, 5); }
-    void reset() override { std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); for (Rung& q : brass) q.rest(); }
+    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5); }
+    void reset() override { std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); } // (somebody has put the bars back)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
+        if (sung(w)) return; // (played beside it, not on it)
         note = home(note);
         how = std::clamp(how, 0.05f, 1.f);
         const int bar = note - LOW, i = hand(bar);
@@ -259,19 +267,24 @@ public:
     }
     void knocked(World& w, float how) override { const uint32_t n = ++b.blows; if (!w.silent) frame.hit(0.3f * how, 0, 0.7f, 0, n); }
 
-    void play(World& w, const Sound&, Sound& out, int n) override {
-        const float gain = w.dial(D::LOUD);
+    void play(World& w, const Sound& in, Sound& out, int n) override {
+        const float gain = w.dial(D::LOUD), hears = w.dial(D::HEARS) * 0.01f;
+        std::array<float, STEP> near {};
+        if (hears > 0) near = w.heard(w.me().place({ 0, 0, 82 }), std::max(0.6f, 0.4f * gain));
         for (int i = 0; i < n; ++i) {
             float l = 0, r = 0;
             bars.tick([&](int bar, float y) { const float side = (float(bar) / (BARS - 1) - 0.5f) * 0.5f; l += y * (1 - side); r += y * (1 + side); });
             const int at = std::min(STEP - 1, w.into + i);
-            const float f = 0.2f * frame.tick(at) + 0.3f * air.tick(at) + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
+            const float x = hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + near[size_t(i)], -2.f, 2.f);
+            float hum[1] = { 0 };
+            if (hums || std::fabs(x) > 1e-6f) { hums = true; wood.free(nullptr, 0); const unit::Real e = x; wood.step(&e, 1, hum, 1, false); }
+            const float f = 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
             const auto held = [](float z) { const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);
         }
-        frame.settle(); air.settle(); for (Rung& q : brass) q.settle();
+        frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle();
     }
-    bool quiet() const override { return bars.still() && frame.quiet() && air.quiet() && brass[0].quiet() && brass[1].quiet(); }
+    bool quiet() const override { return bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
     int tell(float* to) const override { for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; } to[8] = b.how; to[9] = 0; for (float t : b.fall) to[9] += t > 0; return 10; }
     // a bar: 0..99 how far its cords have given; 100..200 on its way down; 255 on the floor
     int more(uint8_t* to, int most) const override {
