@@ -558,7 +558,7 @@ files: [
 {"file":"video-steps.js","lines":128,"hash":"cv67bt8n7i","names":{"S88VideoSteps":"o"}},
 {"file":"scope-engine.js","lines":980,"hash":"2988divn06y","names":{"S88Scope":"o"}},
 {"file":"video-synth/beam.js","lines":238,"hash":"1gy5w6hh8jb","names":{"S88Beam":"o"}},
-{"file":"video-synth/scope-panel.js","lines":153,"hash":"26w79y1wv40","names":{"S88BenchPanel":"o"}},
+{"file":"video-synth/scope-panel.js","lines":154,"hash":"1ptvrj2qjg5","names":{"S88BenchPanel":"o"}},
 {"file":"video-synth/signal.js","lines":269,"hash":"sa8xuqhi4g","names":{"S88Signal":"o"}},
 {"file":"video-synth/gpu.js","lines":344,"hash":"289bwl4tkz9","names":{"S88SynthGPU":"o"}},
 {"file":"video-synth/play.js","lines":313,"hash":"1eaqmgvmogf","names":{"S88VideoPlay":"o"}},

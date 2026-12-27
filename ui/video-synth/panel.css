@@ -15,6 +15,8 @@ dialog.vs-desk {
   color: var(--pl-ink); white-space: normal;
 }
 .vs-desk :is(input,select) { background: var(--pl-face); border: 1px solid #0004 }
+/* (Safari's own menu button is half as high as asked) */
+.vs-desk select { appearance: none; -webkit-appearance: none; padding-inline-end: 27px !important; background: var(--pl-face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23333' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center }
 .vs-desk :focus-visible { outline: 3px solid #236158; outline-offset: -3px }
 .vs-desk header {
   display: flex; align-items: center; gap: 16px; padding: 12px 18px; position: relative;

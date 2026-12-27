@@ -146,6 +146,7 @@ dialog.bench88{background:linear-gradient(135deg,#efeadd,#bbbdb6);color:#213435;
 .bench88 i{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle,#536367,#1c2527 64%,#0b0d0d 66%);box-shadow:0 3px 5px #0007}
 .bench88 i:before{content:'';display:block;margin:auto;width:3px;height:17px;background:#fff5d8}
 .bench88 .dial input{position:absolute;inset:0;margin:0;width:100%;height:100%;padding:0;opacity:0;cursor:ew-resize}
+.bench88 select{appearance:none;-webkit-appearance:none;padding-inline-end:27px;background:#faf8ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23333' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center}
 @media(max-width:820px){.bench88 section{display:block}.bench88 main{position:static;margin-bottom:12px}.bench88 canvas{width:min(100%,48vh);margin:auto}.bench88 fieldset{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}dialog.bench88{padding:8px}}
 `;
 root.S88BenchPanel={open,close,shown:()=>!!current?.open};
