@@ -37,12 +37,14 @@ std::shared_ptr<const void> read(const Json& c) {
 }
 
 struct Sextant final : Unit {
-    enum { Phase, Bright, Feedback, Metal, Time, Wheel, Level, Count };
+    enum { Phase, Bright, Feedback, Metal, Time, Wheel, Level, Keys, Count };
     std::shared_ptr<const void> made;
     kind::State state; kind::Ctl c; kind::Lfo lfo; fmv::Moves moves;
     float taps[fmv::OPS6] = {}, loud = 1, loudStep = 0;
     bool on = false, pending = false;
 
+    // how loud it is: LEVEL, and KEYS, 6 dB an octave either side of middle C
+    float stands(double hz, float level, float keys) const { return std::max(0.f, 1 + level) * float(s88m::exp2(std::clamp(keys * s88m::log2(std::max(8., hz) / 261.6256), -4., 2.))); }
     void reset() override { state = kind::State {}; on = pending = false; loud = 1; loudStep = 0; std::fill(taps, taps + fmv::OPS6, 0.f); }
     kind::Mem mem() const { return { nullptr, const_cast<kind::State&>(state).st }; }
     void start(const NoteOn& n) override { c.note = n.key; c.vel = n.vel; c.seed = n.seed; pending = true; }
@@ -56,11 +58,11 @@ struct Sextant final : Unit {
         if (pending) {
             // (one LFO, as the machine had: every key's is at the same place, unless each key starts its own)
             pending = false; lfo = kind::Lfo {}; lfo.on = true; lfo.hz = fmv::lfoHz(s.op.fm[fmv::LFS]);
-            c.n = 0; kind::FM6_VINTAGE.start(mem(), c); on = true; loud = std::max(0.f, 1 + in(Level));
+            c.n = 0; kind::FM6_VINTAGE.start(mem(), c); on = true; loud = stands(b.hz, in(Level), in(Keys));
         }
         c.n = b.n;
         if (on) kind::FM6_VINTAGE.block(mem(), c);
-        loudStep = (std::max(0.f, 1 + in(Level)) - loud) / float(std::max(1, b.n));
+        loudStep = (stands(b.hz, in(Level), in(Keys)) - loud) / float(std::max(1, b.n));
     }
     void end(const float* in, float* out) override {
         const float y = on ? kind::FM6_VINTAGE.tick(mem(), in[Phase]) : 0.f;
@@ -85,7 +87,7 @@ const Decl& sextant() {
             { "phase", "", -4, 4, 0, Rate::Audio, Curve::Lin, "A sound that bends the operators you hear, in turns" },
             turn("bright", "More of every operator that bends another, or less"), turn("feedback", "More of the one that bends itself, or less"),
             turn("metal", "Those that bend, out of tune with the key: 1 is an octave"), turn("time", "Every envelope longer, or shorter"),
-            { "wheel", "", 0, 1, 0, Rate::Control, Curve::Lin, "Vibrato, up to a semitone either way" }, turn("level", "Louder, or softer") },
+            { "wheel", "", 0, 1, 0, Rate::Control, Curve::Lin, "Vibrato, up to a semitone either way" }, turn("level", "Louder, or softer"), turn("keys", "High keys louder than low ones, or softer: 1 is 6 dB an octave") },
             { { "sound" }, { "op1", "Operator 1 by itself" }, { "op2", "Operator 2 by itself" }, { "op3", "Operator 3 by itself" }, { "op4", "Operator 4 by itself" }, { "op5", "Operator 5 by itself" }, { "op6", "Operator 6 by itself" } }, {},
             { 6, 1, false, true }, Life::Note, make };
         w.shape = [](const Json& c) { return c["name"].str(""); };

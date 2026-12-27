@@ -27,4 +27,7 @@ assert.deepEqual([[31, 2], [31, 7], [36, 11], [24, 5], [31, -1]].map(q => F.soun
 assert.equal(sheet.presets.length, 16); assert.equal(new Set(sheet.presets.map(p => p.name)).size, 16);
 assert.equal(new Set(sheet.presets.map(p => JSON.stringify(p.values))).size, 16);
 const hard = sheet.presets.map(p => X.real(sheet.params[1], p.values[1] ?? starts[1])).sort((a, b) => a - b); assert.ok(hard[8] <= 7 && hard[15] <= 18, 'moderate: half of them drive by 7 dB or less');
+// (a plain number in a preset is a place on the slider, not a note: the notes are named)
+const NOTE = sheet.params.findIndex(p => p.name === 'Note' || p.label === 'Note'); const falls = Object.fromEntries(sheet.presets.filter(p => p.values[NOTE] != null).map(p => [p.name, X.real(sheet.params[NOTE], p.values[NOTE])]));
+assert.deepEqual([falls['Trap low end'], falls['Rumble under techno'], falls['Boom bap'], falls['Tight machine']].map(Math.round), [29, 31, 33, 36], 'F1, G1, A1 and C2');
 ok('sixteen presets, no two alike, most of them driven gently');

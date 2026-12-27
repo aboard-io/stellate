@@ -5673,6 +5673,15 @@
       "loss",
       "value"
     ],
+    "insert.row": [
+      "k",
+      "slot",
+      "t",
+      "value",
+      "pad",
+      "g",
+      "loss"
+    ],
     "insert.sync": [
       "slot",
       "t",
@@ -10623,7 +10632,7 @@
       "value"
     ]
   },
-  "iconsCount": 415,
+  "iconsCount": 417,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10648,6 +10657,7 @@
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",
+    "fx:CAMSHAFT",
     "fx:CHOPPER",
     "fx:CLOUD",
     "fx:COMPRESSOR",
@@ -10694,6 +10704,7 @@
     "fx:RING MOD",
     "fx:ROOM",
     "fx:ROTARY",
+    "fx:SAWMILL",
     "fx:SHIMMER",
     "fx:SHOEBOX",
     "fx:SPACE",

@@ -13,7 +13,16 @@ static size_t allInUse() { malloc_statistics_t s; malloc_zone_statistics(nullptr
 #else
 #include <malloc.h>
 static size_t sizeOf(void* p) { return malloc_usable_size(p); }
+#if defined(__GLIBC_PREREQ)
+#if __GLIBC_PREREQ(2, 33)
+#define S88_MALLINFO2
+#endif
+#endif
+#ifdef S88_MALLINFO2
 static size_t allInUse() { return mallinfo2().uordblks; }
+#else
+static size_t allInUse() { return 0; } // (a C library that does not say: what goes through new is counted all the same)
+#endif
 #endif
 
 namespace { size_t live, big, peak; bool on; void* got(void* p, size_t n) { if (on) { live += sizeOf(p); big = std::max(big, n); peak = std::max(peak, live); } return p; } }

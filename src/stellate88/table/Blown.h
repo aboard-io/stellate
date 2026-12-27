@@ -1,6 +1,16 @@
 // One player at a wind instrument of the engine's (Brass.cpp, Reed.cpp, Flue.cpp): the track's notes become breath, tongue and lips.
 // He has one mouth, so he plays one note at a time: the last key pressed, and when that comes up the highest that is still down, joined to
 // it. What hands have done to the instrument goes with every word to the model (Deeds.h).
+//
+//   Mouth   what he is doing: which note, how hard, how long, and how much air goes through him now. It is movement: it stands in the
+//           thing's body, is kept with it and comes back with a jump, and the water and the fingers go by it, never by the sound
+//   Blown   what is heard of it. Two horns, for a note that is begun afresh while the last one still rings out of the other
+//
+// How a note begins and ends is his:
+//   a key pressed while another is down      a slur: the fingers move, the breath goes on, no tongue
+//   a key pressed as the last one comes up   the tongue only touches the reed, on the same breath
+//   a key after a rest                       a breath of its own: soft ones let in by the air, strong ones by the tongue
+//   no key any more                          a short note is stopped by the tongue, a long one runs out with the breath
 #pragma once
 #include "World.h"
 #include "../Deeds.h"
@@ -10,60 +20,136 @@
 namespace s88 {
 namespace tabletop {
 
+struct Mouth {
+    enum How { FRESH, TONGUED, SLURRED };
+    static constexpr float GAP = 0.07f; // s of rest that he goes over on one breath
+    int note = 60, how = FRESH;
+    float vel = 0.7f;
+    int held = 0;            // he blows
+    float age = 0;           // s since this note began
+    float since = 9;         // and since he last stopped
+    float air = 0;           // what goes through him now, 0..1: BREATH, how hard the key was struck, and how the breath comes and goes
+    uint32_t count = 0;      // the notes he has played in this round
+    uint32_t who = 1;        // this one's dice
+
+    float toss(uint32_t k) const { return World::some(who * 2654435761u + k * 7919u) * 2 - 1; } // -1..1, for this note
+    static bool down(const World& w, int n) { return w.down[n >> 5] >> (n & 31) & 1; }
+
+    // a key goes down, at this very sample
+    void key(World& w, int n, float hard) {
+        how = !held && since > GAP ? FRESH : held && n != note && down(w, note) ? SLURRED : TONGUED;
+        w.down[n >> 5] |= 1u << (n & 31);
+        note = n; vel = std::clamp(hard, 0.05f, 1.f); held = 1; age = 0;
+        who = (uint32_t(n) * 131u + uint32_t(w.now) * 7919u + w.seed) | 1u; ++count;
+    }
+    // the breath through one note: it leans into it, holds, and slowly runs low, and is never quite steady
+    float shape() const {
+        const float t = age, peak = 0.45f + 0.25f * (1 + toss(1)), rise = t < peak ? t / peak : 1;
+        const float swell = (0.10f + 0.05f * toss(2)) * rise * rise * (3 - 2 * rise), tired = std::min(0.22f, 0.045f * std::max(0.f, t - peak));
+        const float sway = 0.022f * s88m::sin(t * (4.1f + toss(3)) + 3 * toss(4)) + 0.014f * s88m::sin(t * (10.3f + 2 * toss(5)) + 3 * toss(6));
+        return 0.95f + swell - tired + sway * std::min(1.f, 3 * t);
+    }
+    // once a step. mine: the track's keys are his. In a jump nobody knows which keys are down, and he goes on as he was
+    // true: he plays another note now, joined to the last
+    bool step(const World& w, bool mine, float breath) {
+        bool other = false;
+        if (held && !w.silent && !(mine && down(w, note))) {
+            int next = -1;
+            for (int n = 127; mine && n >= 0 && next < 0; --n) if (down(w, n)) next = n;
+            if (next < 0) { held = 0; since = 0; }
+            else { note = next; how = SLURRED; age = 0; ++count; other = true; }
+        }
+        age += w.dt;
+        if (!held) since = std::min(9.f, since + w.dt);
+        const float to = held ? breath * (0.55f + 0.45f * vel) * shape() : 0;
+        air += (to - air) * std::min(1.f, w.dt * (held ? 45 : 14));
+        World::settle(air);
+        return other;
+    }
+};
+
 struct Blown {
-    alignas(16) unsigned char st[kind::stateBytes];
-    float buf[kind::memLen];
+    struct Voice {
+        alignas(16) unsigned char st[kind::stateBytes];
+        float buf[kind::memLen];
+        bool on = false, held = false;
+        int note = 60;       // its own: the other horn is on the next one already
+        float left = 1;      // 1, or less and less: it was taken over by the next
+    } voice[2];
+    int now = 0;             // which of them he blows
     const kind::Model* model = nullptr;
     Op op;
     double sr = 48000;
-    bool on = false, held = false, struck = false;
-    int note = 60, since = 0;
-    float vel = 0.7f, breath = 0.6f, lip = 0.5f, z = 0.157f;
-    uint32_t played = 0, who = 1;
+    bool afresh = false;     // a note that is tongued begins a horn of its own (a long one burbles between two notes: OneBreath.h)
+    int since = 0;
+    float breath = 0.6f, lip = 0.5f, z = 0.157f;
+    float least = 0;         // the softest key is played as hard as this: a player leaves nothing half said
+    float tongue = 0.6f;     // how much tongue a strong note has. A soft one has less
+    uint32_t played = 0;
     const Deeds* deeds = nullptr;
 
     void provision(double rate) { sr = rate; rest(); }
-    void rest() { on = held = false; played = 0; }
-    kind::Ctl ctl(int n) const {
+    void rest() { for (Voice& v : voice) { v.on = v.held = false; v.left = 1; } played = 0; now = 0; }
+    bool on() const { return voice[0].on || voice[1].on; }
+    const void* st() const { return voice[now].on ? voice[now].st : nullptr; }
+    kind::Ctl ctl(const World& w, const Mouth& m, const Voice& v, int n, bool struck) const {
         kind::Ctl c;
-        c.op = &op; c.sr = sr; c.n = n; c.note = note; c.wave = op.wave;
-        c.hz = c.key = 440 * s88m::exp2(double(note - 69) / 12);
-        c.pos = breath; c.posY = lip; c.posZ = z;
-        c.vel = vel; c.held = held; c.touch = 1;
-        c.seed = c.dice = c.who = who | 1u;
-        c.played = played; c.struck = struck; c.deeds = deeds;
+        const bool mine = &v == &voice[now];
+        c.op = &op; c.sr = sr; c.n = n; c.note = v.note; c.wave = op.wave;
+        c.key = 440 * s88m::exp2(double(v.note - 69) / 12);
+        c.hz = c.key * s88m::exp2(double(cents(m)) / 1200);
+        c.pos = std::clamp(breath * m.shape(), 0.f, 1.f); c.posY = lip; c.posZ = z;
+        c.vel = least + (1 - least) * m.vel; c.held = v.held; c.touch = 1;
+        c.seed = c.dice = c.who = m.who; c.played = played; c.struck = struck; c.deeds = deeds;
+        c.running = w.running; c.beat = w.pos16 / 4; c.clock = double(w.now) * double(w.dt);
+        // short and strong is tongued to the end; the rest runs out with the breath
+        const float begins = std::clamp(tongue * (0.45f + 0.75f * m.vel) + 0.10f * m.toss(7), 0.12f, 1.f);
+        c.tongue = v.held ? begins : !mine || (m.age < 0.24f && m.vel > 0.35f) ? 0.8f : 0.2f;
         return c;
     }
-    // a key goes down, at this very sample
-    void key(World& w, int n, float how) {
-        if (n < 0 || n > 127) return;
-        w.down[n >> 5] |= 1u << (n & 31);
-        note = n; vel = std::clamp(how, 0.05f, 1.f); held = true; struck = true; ++played;
-        who = uint32_t(n) * 131u + uint32_t(w.now) * 7919u + w.seed;
-        if (!on) {
-            std::memset(st, 0, sizeof st); std::memset(buf, 0, sizeof buf);
-            on = true;
-            model->start({ buf, st }, ctl(0));
-        } else model->block({ buf, st }, ctl(STEP)); // (the horn is still sounding: it is tongued again)
+    float wander = 0;        // cents that a held note strays
+    float cents(const Mouth& m) const { return wander * std::min(1.f, 2 * m.age) * (s88m::sin(m.age * (2.3f + 0.6f * m.toss(8)) + 3 * m.toss(9)) + 0.5f * s88m::sin(m.age * 6.1f + 3 * m.toss(10))); }
+
+    // the note that he has just begun, at this very sample
+    void begin(const World& w, const Mouth& m) {
+        ++played;
+        Voice* v = &voice[now];
+        const bool over = !v->on || m.how == Mouth::FRESH || (afresh && m.how == Mouth::TONGUED);
+        if (over) {
+            if (v->on) { // (it rings on, stopped, while the other begins)
+                v->held = false; model->block({ v->buf, v->st }, ctl(w, m, *v, STEP, false));
+                now ^= 1; v = &voice[now];
+            }
+            std::memset(v->st, 0, sizeof v->st); std::memset(v->buf, 0, sizeof v->buf);
+            v->on = v->held = true; v->left = 1; v->note = m.note;
+            model->start({ v->buf, v->st }, ctl(w, m, *v, 0, true));
+        } else { v->held = true; v->note = m.note; model->block({ v->buf, v->st }, ctl(w, m, *v, STEP, m.how != Mouth::SLURRED)); }
         since = 0;
     }
-    // once a step: is that key still down?
-    void step(const World& w, bool mine) {
-        if (!on) return;
-        const auto down = [&](int n) { return mine && (w.down[n >> 5] >> (n & 31) & 1); };
-        if (held && !down(note)) {
-            int next = -1;
-            for (int n = 127; n >= 0 && next < 0; --n) if (down(n)) next = n;
-            if (next < 0) held = false; else { note = next; struck = false; }
-            since = 3;
-        }
+    // once a step, after his own. other: he has gone to another note
+    void step(const World& w, const Mouth& m, bool other) {
+        Voice& v = voice[now];
+        if (m.held && !v.on) { begin(w, m); return; } // (a song that begins in the middle of his note)
+        const bool ends = v.on && v.held && !m.held;
+        if (ends || other) since = 3;
         if (++since < 4) return; // (what the model is told changes no faster than that)
         since = 0;
-        if (model->done({ buf, st })) { on = false; return; }
-        model->block({ buf, st }, ctl(4 * STEP));
-        struck = false;
+        for (Voice& q : voice) {
+            if (!q.on) continue;
+            if (&q == &v) { q.held = m.held != 0; q.note = m.note; }
+            if (model->done({ q.buf, q.st }) || q.left < 1e-4f) { q.on = false; continue; }
+            if (&q == &v) model->block({ q.buf, q.st }, ctl(w, m, q, 4 * STEP, false));
+        }
     }
-    float tick(float pm = 0) { return on ? model->tick({ buf, st }, pm) : 0.f; }
+    float tick(float pm = 0) {
+        float sum = 0;
+        for (Voice& q : voice) if (q.on) {
+            const float y = model->tick({ q.buf, q.st }, &q == &voice[now] ? pm : 0.f);
+            if (&q != &voice[now]) q.left *= 1 - 22 / float(sr);
+            sum += y * q.left;
+        }
+        return sum;
+    }
     // what is louder than the rest of the table can carry gives way, softly
     static float top(float v) { const float a = std::fabs(v); return a < 0.8f ? v : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), v); }
 };

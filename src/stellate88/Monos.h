@@ -66,8 +66,8 @@ struct Stair {
         return r.put(2. * k / of - 1 + 1. / of);
     }
 };
-// a blow and what is left of it: up in no time, then falling by the same share every moment
-struct Blow { double v = 0, to = 0, up = 1, down = 1; bool rising = false; void hit(double how) { to = how; rising = true; } void set(double rise, double fall, double sr) { up = step(rise / 3, sr); down = step(fall / 4.6, sr); } double run() { if (rising) { v += (to * 1.05 - v) * up; if (v >= to) { v = to; rising = false; } } else v -= v * down; return v; } };
+// a blow and what is left of it (one softer than what still rings comes down to it in some 6 ms): up in no time, then falling by the same share every moment
+struct Blow { double v = 0, to = 0, up = 1, down = 1, ease = 1; bool rising = false, falls = false; void hit(double how) { to = how; rising = true; falls = v > how; } void set(double rise, double fall, double sr) { up = step(rise / 3, sr); down = step(fall / 4.6, sr); ease = step(.0015, sr); } double run() { if (rising && falls) { v += (to * .98 - v) * ease; if (v <= to) rising = false; } else if (rising) { v += (to * 1.05 - v) * up; if (v >= to) { v = to; rising = false; } } else v -= v * down; return v; } };
 
 // ---- ONE AMPLIFIER, TWO CAPACITORS (docs/CLONES.md, SNAPPER). A stage of resistor and capacitor and another after it, and
 // the output sent back to the foot of the first through an amplifier of K and a pair of diodes. Quiet, it is s^2 + (2 - K) s + 1

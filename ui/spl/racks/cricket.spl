@@ -6,7 +6,7 @@
 use "monos"
 
 track.select t=1
-cricket(rack("CRICKET"), {})
+cricket(rack("CRICKET"), {decay1: 0.9, sustain1: 0.1})
 patch.value key="gain" value=-6.10
 pattern.len value=16
 note.add notes=acid(48, "0 . 0 7 . 3 . 0 0 . 10 0 . 12 7 .")

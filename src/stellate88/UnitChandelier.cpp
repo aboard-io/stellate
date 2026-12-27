@@ -24,7 +24,7 @@ struct Now { // what the panel says, the same for every arm
 
 struct Arm {
     Lanes osc; FastLadder ladder; Half half; Contour filt, loud; Lead dc; bool first = true;
-    double tol[14] = {}, wander[3] = {}, pitch = 0, inc[3] = {}, k = 0, mix[3] = {}, g = .01, base = 9; uint32_t rng = 1;
+    double tol[14] = {}, wander[3] = {}, pitch = 0, inc[3] = {}, k = 0, mix[3] = {}, g = .01, base = 9, gain = 0, fell[2] = {}; uint32_t rng = 1; // (fell: what the contours were at when they were set back to nothing, dying away)
     double draw() { rng = rng * 1664525u + 1013904223u; return double(int32_t(rng)) / 2147483648.; }
     void reset(int who, double sr) {
         *this = Arm(); rng = uint32_t(who + 1) * 2654435769u ^ 0x18u; for (int i = 0; i < 9; ++i) draw();
@@ -34,20 +34,20 @@ struct Arm {
         filt.over = loud.over = 1.3; dc.set(0, TAU * 6, sr);
         ladder.fb.set(0, TAU * 12, 2 * sr); ladder.into(47e3, .068e-6, 2 * sr); ladder.lean = .04 + .02 * tol[12];
     }
-    void strike(bool zero) { filt.at = loud.at = Contour::Up; if (zero) filt.v = loud.v = 0; }
+    void strike(bool zero) { filt.at = loud.at = Contour::Up; if (zero) { fell[0] += filt.v; fell[1] += loud.v; filt.v = loud.v = 0; } }
     void letGo(bool whole) { for (Contour* c : { &filt, &loud }) if (!whole || c->at != Contour::Up) c->at = Contour::Rest; }
     bool quiet() const { return loud.v < 2e-4 && loud.at == Contour::Rest; }
 
     // N samples of it, added to OUT; LFO as it is at the start and what it moves by in a sample
     void run(const Now& n, double to, const double* lean, double arm, double lfo, double lfoStep, double sr, int count, float* out, float* third) {
-        const double u = n.unwell, tick = .5 / sr; if (first) pitch = to;
+        const double u = n.unwell, tick = .5 / sr, slow_ = 48000 / sr, soften = step(.0015, sr); if (first) pitch = to;
         const double quick = n.follow ? pow2(-.5 * (to - C4)) : 1;
         for (int c = 0; c < 2; ++c) { const double t = quick * (1 + .2 * u * tol[8 + c]); (c ? loud : filt).set(n.A[c] * t, n.D[c] * t, n.release ? n.R[c] * t : .012, n.S[c], sr); }
         // where its candles are: each its own way off, wandering, and leant by hand; the LFO; the key
         for (int i = 0; i < count; i += 4) pitch += (to - pitch) * n.glide;
         const double vib = (lfo + .5 * count * lfoStep); double want[3];
         for (int i = 0; i < 3; ++i) {
-            wander[i] += .004 * draw() - .0002 * wander[i];
+            wander[i] += .004 * std::sqrt(slow_) * draw() - .0002 * slow_ * wander[i];
             const double off = (u * (9 * tol[i] + 30 * wander[i]) + lean[i]) / 1200, bend = n.lf[i] ? .7 * vib : 0;
             const double at = i == 2 && !n.keyed ? C4 : pitch, slow = i == 2 && n.low ? -7 : 0;
             want[i] = pow2(std::clamp(at + n.pitch[i] + slow + off + bend, -6., 14.5)) / (2 * sr);
@@ -60,19 +60,19 @@ struct Arm {
         const double kTo = 4.24 * s88m::pow(std::max(1e-4, n.res / .7), 1.2) * (1 + .1 * u * tol[6]); if (first) k = kTo;
         base = n.cut + n.keys * (pitch - C4) + arm / 12 + .22 * u * tol[7] + n.open + (n.lFl ? 2.5 * vib : 0) + .03 * std::clamp(k - 4, 0., 1.);
         const bool voiced = n.v3 > 0 || n.vEnv > 0, bent = voiced && (n.vf[0] || n.vf[1] || n.vw[0] || n.vw[1]), sung = voiced && n.vFl, fast = sung && n.v3 > 0;
-        const double amp = 1.6 * n.drive * (1 + .08 * u * tol[10]) * n.vel; double step[3], ks = (kTo - k) / count, mixs[3];
+        const double amp = 1.6 * n.drive * (1 + .08 * u * tol[10]) * n.vel; if (first || loud.v < 1e-3) gain = amp; double step[3], ks = (kTo - k) / count, mixs[3];
         for (int i = 0; i < 3; ++i) { step[i] = (want[i] - inc[i]) / count; mixs[i] = (n.mix[i] - mix[i]) * .2 / count; if (!bent) osc.inc[i] = Lanes::step(want[i]); }
         const bool still = std::fabs(step[0]) + std::fabs(step[1]) + std::fabs(step[2]) < 1e-12; double gs = 0; ladder.sane(); half.calm();
         // When oscillator 3 bends only the filter, the oscillators go first, then every corner side by side, and then the ladder. Otherwise
         // a sample at a time: the ladder waits on itself, and the oscillators cost little meanwhile.
         const bool ahead = fast && !bent; double in[2 * BLOCK], bends[2 * BLOCK], loudness[BLOCK], ring[BLOCK];
         for (int i = 0; i < count; ++i) {
-            const double ef = filt.run(), el = loud.run(), white = draw(); if (n.whole) for (Contour* c : { &filt, &loud }) if (c->at == Contour::Down) c->at = Contour::Rest;
+            const double ef = filt.run() + fell[0], el = loud.run() + fell[1], white = draw(); for (double& f : fell) f = f < 1e-6 ? 0 : f - f * soften; gain += (amp - gain) * soften; if (n.whole) for (Contour* c : { &filt, &loud }) if (c->at == Contour::Down) c->at = Contour::Rest;
             const double push = n.way * (n.v3 * (n.shaped ? ef : 1)), sweep = n.way * 5 * n.vEnv * ef, tuned = base + 10 * n.env * ef;
             for (int j = 0; j < 3; ++j) { inc[j] += step[j]; mix[j] += mixs[j]; } k += ks;
             if (!still && !bent) for (int j = 0; j < 3; ++j) osc.inc[j] = Lanes::step(inc[j]);
             if (!fast && (i & 3) == 0) { const double to_ = cornerOf(tuned + (sung ? sweep : 0), tick); if (first) g = to_; gs = (to_ - g) / 4; }
-            double y[2] = {}; const double loudly = el * amp, hiss = (n.noise + 2e-5) * white; first = false;
+            double y[2] = {}; const double loudly = el * gain, hiss = (n.noise + 2e-5) * white; first = false;
             for (int h = 0; h < 2; ++h) {
                 const double m = voiced ? sweep + 3 * push * osc.plain(2) : 0;
                 if (bent) {
@@ -102,13 +102,13 @@ struct Chandelier final : Unit {
     enum { Tune, Bend, Glide, Unison, Unwell, Wide, Touch, Octave1, Saw1, Tri1, Pulse1, Width1, Octave2, Freq2, Saw2, Tri2, Pulse2, Width2, Sync, Octave3, Freq3, Saw3, Tri3, Pulse3,
            Width3, Low3, Keyed3, Mix1, Mix2, Mix3, Noise, Cut, Emph, Amount, Third, Two, AF, DF, SF, RF, AL, DL, SL, RL, Release, Zero, Whole, Follow, V3, VEnv, VShaped, VInvert,
            VF1, VF2, VW1, VW2, VFl, LfoHz, LfoWave, LfoDepth, Wheel, LF1, LF2, LF3, LW1, LW2, LW3, LFl, Level, Volume, Lean, Arm_ = 88 };
-    Arm arm[ARMS]; Now n; int who = 0, at = 0, ready = 0; bool all = false, gate = false; double to = C4, quiet = 0, place[ARMS][2] = {}, volume = 1, was = 0, vel = 1;
-    float L[BLOCK] = {}, R[BLOCK] = {}, third[BLOCK] = {};
+    Arm arm[ARMS]; Now n; int who = 0, at = 0, ready = 0; bool all = false, gate = false; double to = C4, quiet = 0, place[ARMS][2] = {}, stand[ARMS][2] = {}, part[ARMS] = {}, volume = 1, was = 0, vel = 1;
+    float L[BLOCK] = {}, R[BLOCK] = {}, third[BLOCK] = {}; bool fresh = true;
 
-    void reset() override { for (int i = 0; i < ARMS; ++i) arm[i].reset(i, sr); who = 0; at = ready = 0; gate = false; quiet = 0; was = 0; }
+    void reset() override { for (int i = 0; i < ARMS; ++i) arm[i].reset(i, sr); who = 0; at = ready = 0; gate = false; quiet = 0; was = 0; vel = 1; n = Now(); all = false; fresh = true; for (double& p : part) p = 0; }
     void start(const NoteOn& note) override {
         who = std::clamp(note.voice, 0, 31) % ARMS; if (note.slur && gate) return;
-        gate = true; quiet = 0; vel = note.vel; for (Arm& a : arm) a.strike(n.zero);
+        gate = true; quiet = 0; vel = note.vel; for (int i = 0; i < ARMS; ++i) { if ((all || i == who) && arm[i].loud.v < 1e-3) part[i] = 1; arm[i].strike(n.zero); }
     }
     // the LFO, one for the whole machine: every arm reads the engine's own clock, so they agree
     static double wave(int what, double t) {
@@ -139,12 +139,19 @@ struct Chandelier final : Unit {
         const int count = std::clamp(c.n, 1, BLOCK); const double deep = std::min(1., double(in[LfoDepth]) * in[LfoDepth] + double(in[Wheel]) * in[Wheel]), t = c.song.time * in[LfoHz], now = deep * wave(sw(LfoWave, 4), t);
         for (int i = 0; i < BLOCK; ++i) L[i] = R[i] = 0;
         bool still = true; const double from = was; was += (now - was) * .4; // (a square's edge does not click)
-        for (int i = 0; i < ARMS; ++i) if (all || i == who) {
+        // (an arm that is let go of, as UNISON is turned off, is out in 4 ms, and one that joins is in as soon; the volume takes some 5)
+        const double fade = 1 / (.004 * sr), quick = step(.0015, sr);
+        for (int i = 0; i < ARMS; ++i) if (const double to_ = all || i == who ? 1 : 0; to_ > 0 || part[i] > 0) {
+            if (fresh) part[i] = to_; const double a[2] = { volume * place[i][0], volume * place[i][1] }; if (fresh || part[i] == 0 || arm[i].quiet()) { stand[i][0] = a[0]; stand[i][1] = a[1]; }
             float x[BLOCK]; double lean[3]; for (int j = 0; j < 3; ++j) lean[j] = in[Lean + 3 * i + j];
             arm[i].run(n, to, lean, in[Arm_ + i], from, (was - from) / count, sr, count, x, third);
-            for (int k = 0; k < count; ++k) { L[k] += float(volume * place[i][0] * x[k]); R[k] += float(volume * place[i][1] * x[k]); } still = still && arm[i].quiet();
+            for (int k = 0; k < count; ++k) {
+                if (part[i] != to_) part[i] = to_ > 0 ? std::min(1., part[i] + fade) : std::max(0., part[i] - fade);
+                for (int s = 0; s < 2; ++s) stand[i][s] += (a[s] - stand[i][s]) * quick; L[k] += float(stand[i][0] * part[i] * x[k]); R[k] += float(stand[i][1] * part[i] * x[k]);
+            }
+            if (to_ == 0 && part[i] == 0) arm[i].filt.v = arm[i].loud.v = 0; still = still && arm[i].quiet();
         }
-        at = 0; ready = count; quiet = still && !gate ? quiet + count / sr : 0;
+        fresh = false; at = 0; ready = count; quiet = still && !gate ? quiet + count / sr : 0;
     }
     void end(const float*, float* o) override { const int i = std::min(at, ready - 1); if (ready < 1) { o[0] = o[1] = o[2] = 0; return; } o[0] = L[i]; o[1] = R[i]; o[2] = third[i]; ++at; }
     bool done() const override { return !gate && quiet > .05; }

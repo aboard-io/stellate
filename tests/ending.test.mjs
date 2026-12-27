@@ -39,6 +39,11 @@ near(run(t => ({ pos: (t / 125 + 1.5) % 32 })), 7.8, 'the bar line of the music,
 near(run(t => ({ pos: (t / 125) * 1.01 % 32 })), 7.92, 'a clock that drifts from the music');
 near(run(t => ({ pos: (t < 2000 ? t / 125 : t / 125 + 7) % 32 })), 7.12, 'the place jumps: the nearest bar line');
 { const o = { bpm: 120, bar: 16, loop: 32, playing: true, pos: 0 }, w = next(next(null, { ...o, now: 0 }), { ...o, now: 60000 }); assert(!w.go && w.left > 4, 'a page that slept hears it now'); }
+// a song that is heard through parts of two, two and four bars, with words to read: it is waited for once, not again at each part
+for (let from = 0; from < 128; from += 7) {
+  const parts = [32, 32, 64], s = run(t => { let at = (from + t / 125) % 128, k = 0; while (at >= parts[k]) at -= parts[k++]; return { pos: at, loop: parts[k], heard: true, read: 8 }; });
+  assert(s <= 14, `through parts of other lengths, from ${from}: ${s}`);
+}
 // what the card shows fills up, and never goes back while nobody touches anything
 { let w = null, was = 0; for (let t = 0; t < 7900; t += 50) { w = next(w, { now: t, bpm: 120, bar: 16, loop: 32, playing: true, pos: t / 125 % 32 }); assert(w.part >= was - 1e-9 && w.part <= 1); was = w.part; } assert(was > .97); }
 assert(read('a word or two') > 1 && read('') === 1);

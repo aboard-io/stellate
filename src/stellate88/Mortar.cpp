@@ -186,6 +186,7 @@ public:
         reset();
     }
     void reset() override { met = false; calm(); }
+    void missed() override { if (met) reset(); } // (nobody heard it for a while: an old kick must not ring on when it is turned up)
     const float* lateDry(int c) const override { return dry[c]; }
     bool waiting() const override { return !asleep; }
     void setTapSink(TapGrSink* s, int at) override { sink = s; sinkAt = at; }

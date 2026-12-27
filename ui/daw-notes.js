@@ -330,7 +330,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   function pinned() {
     if (!pin) return;
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
-    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy;
+    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy || !!hands?.born;
     if (pin.hidden) return;
     const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)

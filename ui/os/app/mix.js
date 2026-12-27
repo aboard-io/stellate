@@ -444,6 +444,13 @@ C.defs('mix', [
     needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'FIR ECHO')) ? null : ['insert.add', { type: 'FIR ECHO' }],
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'FIR ECHO') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 8), value: rnd(r, 256) - 128 }) : null; },
     run: (c, a) => editSlot(a, x => { const f = M.firTaps(x); f[a.k | 0] = clamp(a.value | 0, -128, 127); return Object.assign(x, { fir: f, mode: 5 }); }) },
+  // CAMSHAFT: one lane's steps, as text (docs/CAMSHAFT.md)
+  { id: 'insert.row', place: ['tracks.$t.inserts.$slot.rows.$k', 'buses.$g.inserts.$slot.rows.$k', 'loss.$loss.inserts.$slot.rows.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'LANE OF STEPS', short: 'STEPS', noIcon: 'its steps are drawn',
+    when: (c, a) => ins(c, a)?.type === 'CAMSHAFT' && a.k >= 0 && a.k < 7, whyNot: () => 'A CAMSHAFT insert',
+    tip: 'The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it', get: (c, a) => M.rowsOf(ins(c, a))[a.k | 0],
+    needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'CAMSHAFT')) ? null : ['insert.add', { type: 'CAMSHAFT' }],
+    gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'CAMSHAFT') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 7), value: Array.from({ length: 8 }, () => (rnd(r, 2) ? '.' : String(rnd(r, 25)))).join(' ') }) : null; },
+    run: (c, a) => editSlot(a, x => { const rows = M.rowsOf(x); rows[a.k | 0] = M.writeRow(M.readRow(a.value, a.k | 0)); return Object.assign(x, { rows }); }) },
   { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' to ' + A.busName(c.s, a.k), when: (c, a) => !!T(c, a) && !!(c.s.buses || [])[a.k], whyNot: (c, a) => T(c, a) ? 'No such bus' : 'No such track',
     value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, needs: c => (c.s.buses || []).length ? null : ['bus.add', { type: 'HALL' }], gen: (c, r) => (c.s.buses || []).length ? { t: tg(c, r), k: rnd(r, (c.s.buses || []).length), value: rnd(r, 101) } : null },
   { id: 'track.pan', args: { t: 'int' }, label: 'PAN', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' pan', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },

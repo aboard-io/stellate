@@ -203,13 +203,15 @@ const nearest = key => { const l = [[21, 18], [48, 19], [60, 24], [72, 31], [84,
 const taken = (/** @type {any} */ k, /** @type {any} */ q) => { const f = k.takes.find((/** @type {any} */ o) => o.what === q[0]); return [q[0], r1(clamp(num(q[1], (f.lo + f.hi) / 2), f.lo, f.hi)), r1(clamp(num(q[2], 50), 0, 100))]; };
 const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => k.takes ? taken(k, q) : [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** how worn a piano is when the song begins: [[what, which key or leg, how]]. The engine's order (src/stellate88/PianoWear.h) */
-const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire'], LEGS = 3;
-/** how much one may say of each: strings gone, cents, percent, or whether @type {Record<string, number[]>} */
-const HOW = { string: [1, 3], tune: [-900, 400], fray: [1, 99], felt: [1, 100], damper: [1, 1], hammer: [1, 1], crack: [1, 100], leg: [1, 100], wire: [1, 255] };
+const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3'], LEGS = 3, WORST = 800;
+/** how much one may say of each: strings gone (1 to 3 so many of them; from 8 on which: 8, and a bit for each), cents (of all of a key's strings, or of its first, second or third), percent, or whether @type {Record<string, number[]>} */
+const HOW = { string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
+const BEARS = ['crack', 'leg']; // (what holds it up is said first: it is never what there is no room for)
 const wearing = (/** @type {any} */ list) => {
   const out = /** @type {any[]} */ ([]), seen = new Set();
-  for (const q of Array.isArray(list) ? list : []) {
-    if (!q || !HOW[q[0]] || out.length >= 400) continue; const which = q[0] === 'crack' ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), how = clamp(Math.round(num(q[2], 1)), HOW[q[0]][0], HOW[q[0]][1]);
+  const all = (Array.isArray(list) ? list : []).filter(Array.isArray), sorted = all.length > WORST ? [...all.filter(q => BEARS.includes(q[0])), ...all.filter(q => !BEARS.includes(q[0]))] : all;
+  for (const q of sorted) {
+    if (!HOW[q[0]] || out.length >= WORST) continue; const which = q[0] === 'crack' ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), fine = FINE.has(q[0]) ? 10 : 1, how = clamp(Math.round(num(q[2], 1) * fine) / fine, HOW[q[0]][0], HOW[q[0]][1]);
     if (how && !seen.has(q[0] + which)) { seen.add(q[0] + which); out.push([q[0], which, how]); }
   }
   return out;
@@ -218,12 +220,12 @@ const wearing = (/** @type {any} */ list) => {
 const asWorn = t => {
   const many = KEYS[1] - KEYS[0] + 1, at_ = many + LAID + 3 + 11 /* (its pedals, and a bit for each key's blows: PreparedPiano.h) */, told = Array(10).fill(0), more = Array(at_ + 2 * many).fill(0);
   for (const [what, which, how] of t.worn || []) {
-    const a = at_ + which - KEYS[0], b = a + many, n = which < 29 ? 1 : which < 34 ? 2 : 3, to = Math.floor(how * 2.55 + 1e-6);
+    const a = at_ + which - KEYS[0], b = a + many, n = which < 29 ? 1 : which < 34 ? 2 : 3, to = Math.floor(how * 2.55 + 0.5), many_ = 2 ** n - 1;
     if (what === 'crack') told[1] = how / 100; else if (what === 'leg') told[2] |= to >= 255 ? 1 << which : 0;
-    else if (what === 'string') more[a] |= Math.min(n, how); else if (what === 'damper') more[a] |= 4; else if (what === 'hammer') more[a] |= 8;
+    else if (what === 'string') { const went = (how >= 8 ? how & 7 : 2 ** Math.min(3, how) - 1) & many_; more[a] |= went & 3; more[b] |= (went & 4) << 1; } else if (what === 'damper') more[a] |= 4; else if (what === 'hammer') more[a] |= 8;
     else if (what === 'fray') more[a] |= (to < 40 ? 0 : to < 110 ? 1 : to < 190 ? 2 : 3) << 4;
-    else if (what === 'tune') { const far = Math.abs(how) * (0.7 + 0.3 * (n - 1)); more[a] |= (far < 12 ? 0 : far < 50 ? 1 : far < 160 ? 2 : 3) << 6; }
-    else if (what === 'felt') more[b] |= to >> 4; else if (what === 'wire') more[b] |= (how & 128) | (1 + Math.floor((how & 127) * 6 / 127)) << 4;
+    else if (what.startsWith('tune')) { const far = Math.abs(how) * (what === 'tune' ? 0.7 + 0.3 * (n - 1) : +what[4] <= n ? 1 : 0), as = far < 12 ? 0 : far < 50 ? 1 : far < 160 ? 2 : 3; if (as > more[a] >> 6) more[a] = (more[a] & 63) | as << 6; }
+    else if (what === 'felt') more[b] |= to >> 5; else if (what === 'wire') more[b] |= (how & 128) | (1 + Math.floor((how & 127) * 6 / 127)) << 4;
   }
   return { told, more };
 };

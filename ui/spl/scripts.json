@@ -426,6 +426,15 @@
    "icon": "fx:AUTOPAN"
   },
   {
+   "id": "camshaft",
+   "name": "CAMSHAFT",
+   "path": "spl/effects/modulation/camshaft.spl",
+   "about": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it.",
+   "folder": "modulation",
+   "makes": "CAMSHAFT",
+   "icon": "fx:CAMSHAFT"
+  },
+  {
    "id": "chopper",
    "name": "CHOPPER",
    "path": "spl/effects/modulation/chopper.spl",
@@ -493,6 +502,15 @@
    "folder": "modulation",
    "makes": "RING MOD",
    "icon": "fx:RING MOD"
+  },
+  {
+   "id": "sawmill",
+   "name": "SAWMILL",
+   "path": "spl/effects/modulation/sawmill.spl",
+   "about": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
+   "folder": "modulation",
+   "makes": "SAWMILL",
+   "icon": "fx:SAWMILL"
   },
   {
    "id": "trance-gate",

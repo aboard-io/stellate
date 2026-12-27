@@ -32,7 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Lanes.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Mortar.cpp
+  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Mortar.cpp src/stellate88/Sawmill.cpp src/stellate88/Camshaft.cpp
   src/stellate88/Prof.cpp src/stellate88/Taps.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Section.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Choir.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
@@ -211,6 +211,14 @@ add_test(NAME s88furnace COMMAND s88furnace)
 add_executable(s88mortar tests/mortar.cpp)
 target_link_libraries(s88mortar PRIVATE s88_engine)
 add_test(NAME s88mortar COMMAND s88mortar)
+add_executable(s88sawmill tests/sawmill.cpp)
+target_link_libraries(s88sawmill PRIVATE s88_engine)
+add_executable(sawmill_lab tools/sawmill_lab.cpp) # (not a test: the page's fixture, and takes for the ear)
+target_link_libraries(sawmill_lab PRIVATE s88_engine)
+add_test(NAME s88sawmill COMMAND s88sawmill)
+add_executable(s88camshaft tests/camshaft.cpp)
+target_link_libraries(s88camshaft PRIVATE s88_engine)
+add_test(NAME s88camshaft COMMAND s88camshaft)
 add_executable(s88surgical tests/surgical-eq.cpp)
 target_link_libraries(s88surgical PRIVATE s88_engine)
 add_test(NAME s88surgical COMMAND s88surgical)
@@ -304,6 +312,9 @@ add_test(NAME s88graph COMMAND s88graph WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) #
 add_executable(classics tests/classics.cpp) # the six classic machines against their published figures (docs/CLASSICS.md)
 target_link_libraries(classics PRIVATE s88_engine)
 add_test(NAME classics COMMAND classics)
+add_executable(new_synths tests/new-synths.cpp) # the twenty that came together: reset, clicks, sample rates
+target_link_libraries(new_synths PRIVATE s88_engine)
+add_test(NAME new_synths COMMAND new_synths)
 add_executable(monos tests/monos.cpp) # the monosynths' circuits and machines (docs/CLONES.md)
 target_link_libraries(monos PRIVATE s88_engine)
 add_test(NAME monos COMMAND monos)

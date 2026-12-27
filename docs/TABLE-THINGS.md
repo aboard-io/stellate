@@ -143,6 +143,11 @@ every machine there is and every machine there will be.
 | `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
 | `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
 | `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
+| `high`, `reach` | from how high it comes down (what hangs over that is not met, so an arm goes in under an open lid), and how far one along the table goes on |
+| `met` | what it met: `World::blow` fills it in before the thing gets it. `met.at` is the place on the surface at its true height, `met.normal` which way that looks, `met.solid` which of the thing's solids, `met.part`, `.which` and `.along` which string, key or leg, for a thing that says so itself |
+
+`w.meet(b)` asks the same without hitting anything, and `w.blow(b, -2, &met)` hands it to whoever hit. **Use `met.at` and not `at.z`**: a machine aims at 1 cm over the table
+and lands on whatever is on the way. A thing whose shape is not its solids (one that leans, opens or has lost a part) answers `face()`; `PreparedPiano.h` is the example.
 
 **The machine** calls `w.blow(b)` from its `step`. It gets the slot of what it hit, or -1: the table, or the air. `w.spot(note, near, at)`
 asks what stands at `near` where one hits it for a note. `true`, and `at` is the place: that is how a row of mallets finds its notes.
@@ -171,10 +176,14 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 
 `src/stellate88/table/Machine.h` has what the five of them share. `machine::Works` is asked for the next stroke from the wheel's rim, never from a
 counter, so a jump finds it with its arm where it would have been: `EVERY`, `AT`, `THREES`, `LOOSE` and `WAITS` are its dials. `works.step(w, every, at, loose, waits, f)` calls `f`
-as the blow lands. The tower is `K.tower(r, top, belt)`, and `t.stroke(secs)` is 1 with the arm up and 0 as it lands. `tests/table/machines.mjs` puts a machine beside
+as the blow lands. `works.jarred(w, how, loose)` in `knocked`, and `works.runsDown(w, click)` after `step`, let it be disturbed and run down; `Works::clears` says how high an arm's joint must
+stand to pass over the rim before it. `machine::Clatter` is its own iron. In the look `S88Works` (`ui/table/works.js`) draws the drive, the chain, the snail with its roller, and the latch. The tower is `K.tower(r, top, belt)`, and `t.stroke(secs)` is 1 with the arm up and 0 as it lands. `tests/table/machines.mjs` puts a machine beside
 a piano. What a machine reaches with may pass over an instrument, so it is no `solid`; `tests/table/solid.test.mjs` has a list of those.
 
 `tests/table/blows.test.mjs` hits every thing on the Table with every kind of blow. Yours is in it as soon as its folder is there.
+
+`src/stellate88/table/Rough.h` is what any blow sounds like that is not a note: `contact` is some uneven touches, `rattle` what is loose and hops until it lies. `w.pins(near, far, to, most)` lists the tuning pins of
+whatever stands there (`Thing::pins`), and a `WRENCH` with `Blow::key` and `string` turns just that one. A snapped string is a small knock at its bridge.
 
 ## `look.js`: how it is drawn
 
@@ -208,6 +217,17 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
 `page.json` is its record in the Synth Book: a sentence, what makes the sound, what shapes it and what it stands on, how to play
 it, a question to listen for, three things that define it (each with a dial that takes it away, and what is then measured),
 two strange presets, and its relatives.
+
+**The near view.** `near` in `page.json` is the place that a player touches, and how much of the thing is in sight there:
+
+    "near": { "at": [0.5, 35, 5.6], "wide": 25, "high": 31, "from": 0, "down": 12, "phone": { "wide": 20 } }
+
+`at` is a place on the thing as its look has it (`[x, HIGH, z]`, centimetres), and comes to stand in the middle of the picture. `wide` and `high` are
+how many centimetres about it are seen, whatever the size of the picture. `from` is the side it is seen from, in degrees: 0 from where its z
+goes to, 90 from where its x goes to, -90 from behind that, where one sits at the keys of a piano. Leave it out, and a look with `front` is seen from 0, one
+that `sits` from -90, and any other from where the eye is. `down` is from how high, in degrees (14 if it does not say). `phone` has what differs on a narrow picture.
+The camera goes there when the thing is opened alone and when it is pressed twice. A press outside it, or its name at the top, goes back.
+So choose the place where what plays it meets it, with the first grips in sight, and look at it at 1440 and at 390 pixels.
 
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
@@ -261,8 +281,12 @@ many small ones.
 
 The nearest one to the finger, as it is seen, gets it. `ui/table/grip-hand.js` does the rest, for every instrument.
 
-Parts that stand nearer to one another on the picture than a fingertip is wide (44 px: pegs, seen from afar) need nothing of their own: the
-first tap on one goes closer until they are apart, and the next takes hold. tests/browser/instruments.mjs taps every such crowd at 390 px.
+Parts that stand nearer to one another on the picture than a fingertip is wide (44 px: pegs, screws, seen from afar) need nothing of their own: the
+first touch on one brings them closer under that finger until they are apart. The same finger moves on to the one it wants, which says its name
+(`t.taken` in the look: draw that one lighter), rests there a moment and has hold of it. tests/browser/near.mjs does that at 390 px.
+
+`wires(t)`, beside `grips`, lists the strings that a finger may pluck: `{ key, name, a: [x, y, z], b: [x, y, z] }`. A tap plucks the nearest. A finger that is
+drawn across them plucks each as it passes it, as hard as it is quick. The engine gets `hand(w, PLUCK, key, along, how)`, `along` from a to b, 0 to 1. `thing.spl` says `strings LOWEST HIGHEST`.
 
 A grip with `edge: true` is one that is worked while the other hand plays (the clavinet's mute). When the picture is so near that it is outside
 it, it stands at the left edge as a slider, for a second finger. For a thing with keys, what `touch` says of a key may have `vel` (how hard, 1 to 127) and `deep` (cm inside

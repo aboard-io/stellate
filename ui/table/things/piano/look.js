@@ -216,7 +216,8 @@ S88TableLook('piano', {
     P.part('web', 'metal', IRON); P.part('bars', 'metal', IRON); P.part('apron', 'metal', IRON); P.part('bridges', 'wood', [0.46, 0.27, 0.12]); P.part('caps', 'dark', [0.045, 0.04, 0.036]); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'wood', [0.30, 0.16, 0.07]); P.part('rest', 'enamel', BLACK);
     P.part('rods', 'metal', 'brass'); P.part('stays', 'enamel', BLACK);
     P.part('cloth', 'felt', [0.10, 0.012, 0.018], { x: BACK + 0.2, y: LAP + 0.4 });
-    if (near) { P.part('holds', 'metal', 'brass'); P.part('pins', 'steel', 'steel'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }
+    if (mid) P.part('pins', 'steel', 'steel');
+    if (near) { P.part('holds', 'metal', 'brass'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }
     const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'metal', [0.52, 0.235, 0.12]); P.part('steel' + which, 'steel', 'steel');
 
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
@@ -230,7 +231,7 @@ S88TableLook('piano', {
       if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'wood' : 'felt', [0.68 - 0.24 * bad.bare, 0.63 - 0.36 * bad.bare, 0.52 - 0.38 * bad.bare], { x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'wood', [0.56, 0.36, 0.18]); });
       if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, up ? 1 : 0, 22); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'dark', [0.02, 0.02, 0.022], { size: [l, 1, 1] }); if (near) { P.part('pad', 'felt', [0.62, 0.58, 0.48], { size: [l, 1, 1] }); P.part('wire', 'steel', 'steel', { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
       if (wide_ < 0.012) continue; const w = Math.max(0.24 * Math.pow(wide_, 0.6), 1.7 / px * Math.min(1, wide_ * 6)), n = near ? strings(k) : 1, fine = thick(k);
-      for (let j = 0; j < (bad.gone ? strings(k) - bad.gone : n); ++j) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
+      for (let j = 0; j < n; ++j) if (!(near && bad.went >> j & 1)) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
     }
     life.rest(px);
     const loft = i => t.more(KEYS + i) / 20;

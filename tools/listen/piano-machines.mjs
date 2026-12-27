@@ -12,6 +12,13 @@ const keep = (name, sound) => { writeFileSync(join(to, name + '.wav'), wav(sound
 const waltz = T.START.find(x => x.id === 'ruin'), bar = 240 / waltz.brings.bpm;
 const waltzFrom = async (from, bars) => (await start(T.state(waltz), { note: null, bars: 64, bpm: waltz.brings.bpm, from })).render(bars * bar);
 keep('waltz-first-axe', await waltzFrom(8, 6)); keep('waltz-worse', await waltzFrom(36, 5)); keep('waltz-end', await waltzFrom(56, 8));
+// the vindictive piano: its four bars alone (the dry take: the piano as it is, whole, and nothing else), the first string that sets off the rest, and the end
+const vindictive = T.START.find(x => x.id === 'vindictive'), its = 240 / vindictive.brings.bpm;
+const vindictiveFrom = async (from, bars) => (await start(T.state(vindictive), { note: null, bars: vindictive.bars, bpm: vindictive.brings.bpm, from })).render(bars * its);
+keep('dry-piano', await vindictiveFrom(0, 3.9)); keep('vindictive-chain', await vindictiveFrom(4, 6)); keep('vindictive-end', await vindictiveFrom(19, 13));
+// a corner comes down, and the machines run down when the song stops
+{ const s = beside('boot', { FORCE: 1200, EVERY: 2 }), t = T.state({ ...s, things: s.things.map(q => (q.slot ? q : { ...q, worn: [['leg', 1, 99]] })) }); keep('a-leg-goes', (await start(t, { note: null })).render(4)); }
+{ const e = await start(beside('axe', { NOISE: 100, EVERY: 4 }, [], [['boot', -114, 98, { NOISE: 100, EVERY: 4 }, 270], ['tuner', -152, -25, { NOISE: 100, EVERY: 4 }, 0]]), { note: null }); e.render(1.4); e.call('stop'); keep('running-down', e.render(2.5)); }
 for (const [kind, set] of [['axe', { FORCE: 700 }], ['anvil', { HIGH: 62, WEIGHT: 40 }], ['boot', { FORCE: 1200 }]]) keep(kind, (await start(beside(kind, { ...set, EVERY: 1 }), { note: null })).render(5));
 const s = T.state({ things: [{ slot: 0, kind: 'piano', x: 0, y: 0, turn: 270, set: { LID: 66.7 } }, { slot: 1, kind: 'out', x: 190, y: 0 }], strings: [[0, 0, 1, 0, 100, 0]] });
 for (const what of Throw.KINDS) { const e = await start(s, { note: null }), way = Throw.fly(T, s, [], { what, ...Throw.aim(T, s, { what, slot: 0 }) }); e.render(0.05); e.call('tabletopThrown', 0, 0, way.blows.flat(), way.secs); keep('thrown-' + what, e.render(4)); }

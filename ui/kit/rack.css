@@ -27,8 +27,8 @@
 
 .rkb.is-phone { flex-wrap: wrap; gap: 6px; padding: 6px; }
 .rkb.is-phone .rkb-word { display: none; }
-.rkb.is-phone .rkb-patch { flex: 1 1 auto; min-width: 0; max-width: 100%; justify-content: space-between; }
-.rkb.is-phone .rkb-track { flex: 1 1 auto; min-width: 0; }
+.rkb.is-phone .rkb-patch { flex: 1 1 72px; min-width: 0; max-width: 100%; justify-content: space-between; }
+.rkb.is-phone .rkb-track { flex: 1 1 84px; min-width: 0; }
 .rkb.is-phone .rkb-track .pl-pick { width: 100%; max-width: none; padding-inline: 6px 24px; }
 .rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 6px !important; }
 .rkb.is-phone .pl-b, .rkb.is-phone .pl-pick, .rkb.is-phone .pl-seg button,

@@ -102,6 +102,8 @@ interface InsertType {
 }
 /** an insert as a track keeps it (M.insert) */
 interface Insert { type: string; p: number[]; steps: number; mix: number; mode: number; on: number; [k: string]: any }
+/** a step of one of CAMSHAFT's lanes */
+interface CamStep { much: number; likely: number; tied: boolean; glides: boolean }
 /** a mangle's kind (M.MANGLES; src/stellate88/Mangles.cpp) */
 interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
@@ -282,6 +284,9 @@ interface S88Model {
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
   /** FURNACE's price, by what is on, in cycles a sample */ furnaceCost(p: number[]): number;
+  /** SAWMILL's price, by what its pieces need */ sawmillCost(p: number[]): number;
+  /** CAMSHAFT's settings and lanes as they start, a slot's lanes, its price; a lane's steps from its text and back */ CAMSHAFT: number[]; CAMSHAFT_ROWS: string[]; rowsOf(x: any): string[]; camshaftCost(p: number[], rows: string[]): number;
+  readRow(text: string, lane: number): CamStep[]; writeRow(steps: CamStep[]): string;
   dspLoad(song: { buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   FIR_PRESETS: number[][];

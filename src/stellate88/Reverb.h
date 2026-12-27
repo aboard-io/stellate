@@ -68,7 +68,7 @@ private:
 // ECHO, PING-PONG and TAPE ECHO: tempo-synced times (as before) through a tape path in the feedback
 class Echo {
 public:
-    void prepare(double sr);
+    void prepare(double sr, double secs = 3.1); // secs: the longest time, and what its memory is
     void set(int type, const float p[4], int sync, int div, double bpm);
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
     void reset();

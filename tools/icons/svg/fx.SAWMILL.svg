@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:SAWMILL</title>
+  <path d="M12.00 2.00 L12.84 5.05 L19.07 4.93 L17.51 7.68 L22.00 12.00 L18.95 12.84 L19.07 19.07 L16.32 17.51 L12.00 22.00 L11.16 18.95 L4.93 19.07 L6.49 16.32 L2.00 12.00 L5.05 11.16 L4.93 4.93 L7.68 6.49z"/>
+  <circle cx="12" cy="12" r="2.500" style="fill:var(--accent,#f82)"/>
+</svg>

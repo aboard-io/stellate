@@ -67,6 +67,7 @@ const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 4.6, tra
 /** o: {track, x, y, w, low (the lowest note), octaves, col, h (a slot's), caps: {note, accent, off, on}, side} */
 function lane(o) {
   if (o.pegs) return root.S88ClassicPegs.lane(o);
+  if (o.form) return laid(o);
   const { tr, p, pat } = pattern(o.track), steps = read(pat), pages = Math.ceil(pat.len / PER); state.page = clamp(state.page, 0, pages - 1);
   const from = state.page * PER, col = o.col, h = o.h, hi = o.low + 12 * o.octaves, yS = 15, yA = yS + h + 11, yG = yA + 27, yT = yG + 27, yB = yT + 34, ink = [], out = [];
   for (let c = 0; c < PER; ++c) {
@@ -85,6 +86,38 @@ function lane(o) {
   row({ o, tr, p, pat, from, pages, yB, ink, out });
   state.drawn = JSON.stringify([p, tr.patterns.length, pat.len, pat.name]);
   return `<div class="cl-lane" style="left:${o.x}px;top:${o.y}px;width:${PER * col}px;height:${yB + 26}px" role="group" aria-label="The pattern's steps"><svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg>${out.join('')}</div>`;
+}
+/** the same lane with print one can read and keys one can press (ui/kit/classic-lay.js). O.form 'desk': a line, with a key each for accent, slide
+ *  and time under every step. 'phone': two rows of eight, one key a step, and over them what a press of it sets. */
+const ACCENT = (w, h) => `M${w / 2 - 6},${h / 2 - 6}l12,6l-12,6`, SLIDE = (w, h) => `M${w / 2 - 12},${h / 2 + 6}C${w / 2 - 2},${h / 2 + 6} ${w / 2 + 2},${h / 2 - 6} ${w / 2 + 12},${h / 2 - 6}`, HOLD = (w, h) => `M${w / 2 - 8},${h / 2}h16`;
+function laid(o) {
+  const { tr, p, pat } = pattern(o.track), steps = read(pat), pages = Math.ceil(pat.len / PER), phone = o.form === 'phone', K = root.S88Classics.kit.key, ink = [], out = [], over = [], F = phone ? 44 : 36, C = o.caps; state.page = clamp(state.page, 0, pages - 1); state.mode = state.mode || 't';
+  const from = state.page * PER, row = phone ? 8 : PER, col = o.col, h = o.h, top = phone ? F + 10 : 0, tall = phone ? 12 + h + F + 10 : 0, wide = row * col, kw = phone ? col - 1 : Math.min(42, col - 4), key = (x, y, w, attr, more) => out.push(K({ x, y, w, h: F, attr, cap: C.off, type: 9.4, ...more }));
+  if (phone) [['t', 'TIME'], ['a', 'ACCENT'], ['g', 'SLIDE']].forEach(([m, t], i) => key(i * (wide / 3) + 2, 0, wide / 3 - 4, `data-cl-do="mode-${m}"`, { t, name: `A press sets ${t.toLowerCase()}`, on: state.mode === m, lit: C.on }));
+  for (let c = 0; c < PER; ++c) {
+    const i = from + c, s = steps[i]; if (!s) continue; const x = c % row * col, y = top + Math.floor(c / row) * tall, mid = x + col / 2, no = String(i + 1), yK = y + 12 + h, is = m => (m === 't' ? s.t !== 'rest' : m === 'a' ? !!s.a : !!s.g);
+    if (c % 4 === 0 && c % row) ink.push(`<path class="cl-beat" d="M${px(x)},${y + 8}V${yK + F}"/>`);
+    out.push(`<i class="pt-lamp cl-run" data-cl-lamp="${i}" style="left:${px(mid - 5)}px;top:${y}px;${PT().lamp('#ff2a1a')}" aria-hidden="true"></i>`);
+    out.push(HW().renderSliderHtml({ part: true, type: 8.8, label: s.t === 'note' ? nameOf(s.n) : s.t === 'hold' ? '-' : '', name: `Step ${i + 1} pitch`, min: o.low, max: o.low + 12 * o.octaves, step: 1, value: s.t === 'note' ? clamp(s.n, o.low, o.low + 12 * o.octaves) : s.t === 'hold' ? before(steps, i, o.low) : o.low, def: o.low, valueText: s.t === 'note' ? nameOf(s.n) : s.t, marks: o.octaves, cap: s.t !== 'note' ? C.rest : s.a ? C.accent : C.note, w: col, h, at: [x, y + 10], attrs: { 'data-cl-pitch': i }, cls: 'cl-pitch is-' + s.t }));
+    const time = { t: no, name: `Step ${i + 1} time: ${s.t}`, tip: `Step ${i + 1}: ${s.t}. Press for a ${after(steps, i)}`, cap: s.t === 'rest' ? C.off : C.note, ...(s.t === 'hold' ? { d: HOLD(kw, F) } : {}) }, at = x + (col - kw) / 2;
+    if (!phone) {
+      key(at, yK, kw, `data-cl-a="${i}"${s.t === 'note' ? '' : ' disabled'}`, { d: ACCENT(kw, F), on: !!s.a, lit: C.accent, name: `Step ${i + 1} accent` });
+      key(at, yK + F + 2, kw, `data-cl-g="${i}"${s.t !== 'note' || !i && steps.length < 2 ? ' disabled' : ''}`, { d: SLIDE(kw, F), on: !!s.g, lit: C.on, name: `Slide from step ${(i || steps.length)} into ${i + 1}` });
+      key(at, yK + 2 * F + 4, kw, `data-cl-t="${i}"`, time);
+    } else {
+      const m = state.mode; key(at, yK, kw, `data-cl-${m}="${i}"${m !== 't' && s.t !== 'note' ? ' disabled' : ''}`, m === 't' ? time : { t: no, name: `Step ${i + 1} ${m === 'a' ? 'accent' : 'slide'}`, on: is(m), lit: m === 'a' ? C.accent : C.on, cap: C.off });
+      if (m !== 'a' && s.a) over.push(`<circle cx="${px(at + kw - 8)}" cy="${yK + 8}" r="4" style="fill:${C.accent}"/>`); if (m !== 'g' && s.g) over.push(`<path style="stroke:${C.accent};stroke-width:2.4px" d="M${px(at + 5)},${yK + F - 7}h14"/>`);
+    }
+  }
+  if (!phone) for (const [t, y] of [['PITCH', 10 + h / 2], ['ACCENT', 12 + h + F / 2 + 5], ['SLIDE', 14 + h + F * 1.5 + 5], ['TIME', 16 + h + F * 2.5 + 5]]) ink.push(word(t, -10, y, { anchor: 'end', size: 9.4, track: 0.08 }));
+  let y = phone ? top + 2 * tall : 12 + h + 3 * F + 12, x = 0; const way = (w, by) => `M${w / 2 - by * 3.5},${F / 2 - 7}l${by * 7},7l${-by * 7},7`, put = (what, w, name, more = {}) => { if (phone && x + w > wide + 1) { x = 0; y += F + 6; } key(x, y, w, `data-cl-do="${what}"${more.off ? ' disabled' : ''}`, { name, on: more.press, lit: C.on, ...more }); x += w + 2; }, say = (t, w) => { ink.push(word(t, x + w / 2, y + F / 2 + 5, { size: 9.4, track: 0.08 })); x += w; };
+  const last = p >= tr.patterns.length - 1, name = tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name;
+  put('pat-', F, 'The pattern before', { d: way(F, -1), off: p < 1 }); say(String(name).toUpperCase().slice(0, 12), phone ? 84 : 92); put(last ? 'new' : 'pat+', F, last ? 'A new pattern' : 'The next pattern', { d: last ? `M${F / 2 - 1},${F / 2 - 7}v14m-7,-7h14` : way(F - 2, 1) }); if (!phone) x += 10;
+  put('len', phone ? 94 : 88, pat.len + ' steps', { t: pat.len + ' STEPS', tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' }); if (pages > 1) put('page', phone ? 80 : 70, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { t: `${from + 1}-${Math.min(pat.len, from + PER)}`, tip: 'The next sixteen' }); if (phone) { x = 0; y += F + 6; } else x += 10;
+  const third = phone ? wide / 3 - 2 : 66; put('flow', third, 'Flow', { t: 'FLOW', press: state.flow, tip: 'The pitches are one list and the times another: change a time and the pitches after it move along' }); put('write', third, 'Write', { t: 'WRITE', press: state.write, tip: 'Each key you play is the next step\'s pitch' }); put('clear', third, 'Clear the pattern', { t: 'CLEAR' }); if (phone) { x = 0; y += F + 6; } else x += 10;
+  for (const [k, w] of [['pitch', phone ? 82 : 52], ['time', phone ? 82 : 44]]) { put(k + '-', F, `The ${k === 'pitch' ? 'pitches one place' : 'times one step'} earlier`, { d: way(F - 2, -1) }); say(k.toUpperCase(), w); put(k + '+', F, `The ${k === 'pitch' ? 'pitches one place' : 'times one step'} later`, { d: way(F - 2, 1) }); }
+  state.drawn = JSON.stringify([p, tr.patterns.length, pat.len, pat.name]);
+  return `<div class="cl-lane is-laid" style="left:${o.x}px;top:${o.y}px;width:${wide}px;height:${y + F}px" role="group" aria-label="The pattern's steps"><svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg>${out.join('')}<svg class="pt-ink cl-over" aria-hidden="true">${over.join('')}</svg></div>`;
 }
 /** the row of buttons that goes with the steps: which pattern, moving it, WRITE, CLEAR, how long */
 function row({ o, tr, p, pat, from, pages, yB, ink, out }) {
@@ -143,7 +176,7 @@ function bind(el, o) {
   }
   function act(what) {
     const { tr, p, pat } = pattern(t), steps = read(pat), go = i => { exec(t, 'pattern.launch', { i }); state.page = 0; };
-    if (what === 'flow') state.flow = !state.flow; else if (what === 'write') { state.write = !state.write; state.at = 0; }
+    if (/^mode-/.test(what)) state.mode = what.slice(5); else if (what === 'flow') state.flow = !state.flow; else if (what === 'write') { state.write = !state.write; state.at = 0; }
     else if (what === 'page') state.page = (state.page + 1) % Math.ceil(pat.len / PER);
     else if (/^(left|right)$/.test(what)) { const by = what === 'left' ? -1 : 1; if (steps.every(s => s.t !== 'note' || s.n + by >= 0 && s.n + by <= 127)) put(steps.map(s => (s.t === 'note' ? { ...s, n: s.n + by } : s)), 'PEGS'); }
     else if (/^(up|down)$/.test(what)) { const n = steps.length, by = what === 'up' ? 1 : n - 1; put(steps.map((_, i) => steps[(i + by) % n]), 'PEGS'); }

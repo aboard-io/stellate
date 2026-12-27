@@ -172,7 +172,7 @@ with a jack for each drum, and an example to listen to (`ui/spl/examples/drums-N
 | Machine | Its circuits | Its one idea |
 | --- | --- | --- |
 | MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A pond. A drum is a ring on the water, as wide as it is long; the six squares are six mayflies, and pulled apart they detune |
-| SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
+| SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry in dyed veneers. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
 | JACQUARD | A coil and a capacitor for each drum. COIL is how full the core is driven, and a full core rings sharp | The card is the pattern. Flip it, turn it, shift it, or stack two and see which holes the light still gets through |
 | LOOKING GLASS | The drums are worked out by us, kept in 8 bits by a μ-law, read by a clock that TUNE turns, and held between readings. The hat's memory loops all the time | The spectrum with a mirror in it, at half the clock. Turn TUNE and the mirror moves, and the drum's reflection with it |
 | CASCADE | A triangle that falls, noise through a four-pole filter that falls with it, the click of the stick | Each drum is a fall: the lip is where the pitch starts, the pool is where it lands, the spray is the noise. Drag either end |
@@ -196,9 +196,9 @@ we chose to put it, held there by the test. Most are ours.
 | MAYFLY cymbal, its six squares | at 245, 306, 365, 415, 437, 619 Hz, each 27 dB or more over what is beside it | the same six, published from a simulation |
 | MAYFLY snare; tom; closed hat, open hat, cymbal | 205 Hz, 50 ms; 167 Hz, 110 ms; 43, 305, 570 ms | ours |
 | SIDEBOARD kick; snare; rim; claves | 64 Hz, 110 ms; 225 Hz; 1726 Hz; 2352 Hz, 32 ms | ours |
-| SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 380 ms; 18 notches | ours |
-| JACQUARD kick; tom; bell; cymbal | 76 Hz; 175 Hz; 816 Hz; 403 ms | ours |
-| JACQUARD kick with its core full | starts 1.9 times as high as it ends | over 1.25, ours |
+| SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 275 ms; 18 notches | ours |
+| JACQUARD kick; tom; bell; cymbal | 57 Hz; 175 Hz; 816 Hz; 403 ms | ours |
+| JACQUARD kick with its core full | starts 1.4 times as high as it ends | over 1.25, ours |
 | LOOKING GLASS bell, an octave down | 281.6 Hz, from 563.1 | half, since the clock is |
 | LOOKING GLASS, the first image of that bell | 36 dB under it | 34 dB, what holding each step makes |
 | LOOKING GLASS hat, struck twice; snare, struck twice | not alike; the same to the sample | published; what a memory does |
