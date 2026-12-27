@@ -59,7 +59,8 @@ done
 if [ -n "$STALE" ]; then
   echo "compiling:$STALE"
   JOBS=${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 8)}
-  printf '%s\n' $STALE | xargs -P "$JOBS" -I{} sh -c "$EMCC $CFLAGS -MMD -MF $OBJ/{}.d -c $SRC/{}.cpp -o $OBJ/{}.o || { rm -f $OBJ/{}.o; exit 255; }"
+  export EMCC CFLAGS OBJ SRC # (each name as $1: xargs -I caps its command's length. Under another name until it is whole)
+  printf '%s\n' $STALE | xargs -P "$JOBS" -n1 sh -c '$EMCC $CFLAGS -MMD -MF $OBJ/$1.d -c $SRC/$1.cpp -o $OBJ/$1.part.o && mv $OBJ/$1.part.o $OBJ/$1.o || exit 255' sh
 fi
 
 # the maths library: a file again only when it or a header here is newer than its object

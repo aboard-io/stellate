@@ -49,6 +49,10 @@ struct Spec {
     struct Lies { int what = 0; Pose at; bool operator==(const Lies& o) const { return !std::memcmp(this, &o, sizeof o); } };
     std::vector<Lies> thrown;        // what was thrown and lies about (Thrown.h), as it lies
     std::vector<Shard> broken;       // what broke, each in its own thing's place
+    // What the song itself throws: when in the round, what, from where, how fast. It belongs to the round, as every blow does
+    struct Fling { double at = 0; int what = 0; Pose from; Vec v, spin; };
+    std::vector<Fling> flings;
+    std::vector<std::pair<double, Vec>> walk[2]; // where each microphone is carried, and when it is there
     float pourX = 0, pourY = 0, grams = 0;
     float level = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;

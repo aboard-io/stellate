@@ -109,14 +109,21 @@ const brought = s => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k
   const h = s.tracks[k].host, p = h?.id === ID && h.state?.start && T.START.find((/** @type {any} */ x) => x.id === h.state.start), q = p && p.players?.find((/** @type {any} */ x) => x.slot === h.state.slot);
   return q && s.tracks[k].patterns.length === 1 && O.equal(s.tracks[k].patterns[0].notes, noted(q));
 });
-/** a start with players: their tracks, after the Table is on track t of s @param {any} s @param {any} p @returns {any[]} */
-const players = (s, p) => {
+/** a start with players: their tracks, after the Table is on track t of s @param {any} s @param {any} p @param {boolean} [alone] nothing else is in the song @returns {any[]} */
+const players = (s, p, alone = false) => {
   let now = s; const ops = /** @type {any[]} */ ([]);
   for (const q of p.players || []) {
     const x = p.things.find((/** @type {any} */ o) => o.slot === q.slot), title = T.kind(x.kind).title.slice(0, 24), long = steps(p);
     const lanes = (q.lanes || []).map((/** @type {any} */ l) => ({ play: 'LOOP', on: 1, shape: 'GLIDE', ...l }));
-    const more = E.addTrack(now, { name: title, mode: 0, patterns: [{ ...E.newPattern('A', long), lanes, notes: noted(q) }], host: stands(q.slot, title, p.id), ...(q.level != null ? { level: q.level } : {}), ...(q.pan != null ? { pan: q.pan } : {}) });
+    // (a long one is in parts, a scene for each: a pattern holds sixteen bars at most)
+    const parts = p.parts ? p.parts.map((/** @type {number} */ bars, /** @type {number} */ k) => { const from = 16 * p.parts.slice(0, k).reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0), to = from + 16 * bars; return { ...E.newPattern('ABCDEFGH'[k], 16 * bars), notes: noted({ notes: q.notes.filter((/** @type {number[]} */ n) => n[0] >= from && n[0] < to).map((/** @type {number[]} */ n) => [n[0] - from, ...n.slice(1)]) }) }; }) : null;
+    const more = E.addTrack(now, { name: title, mode: 0, patterns: parts || [{ ...E.newPattern('A', long), lanes, notes: noted(q) }], host: stands(q.slot, title, p.id), ...(q.level != null ? { level: q.level } : {}), ...(q.pan != null ? { pan: q.pan } : {}) });
     now = O.applyAll(now, more); ops.push(...more);
+  }
+  if (p.parts && alone) { // (the song is this piece: a scene for each of its parts, one after another)
+    const first = now.scenes[0], rest = p.parts.slice(1).map((/** @type {number} */ _, /** @type {number} */ k) => ({ ...first, id: first.id + '-' + (k + 2), name: 'ABCDEFGH'[k + 1], color: 't' + (k + 1), pats: first.pats.map((/** @type {number} */ v, /** @type {number} */ t) => (now.tracks[t].patterns.length === p.parts.length ? k + 1 : v)) }));
+    const more = [...rest.map((/** @type {any} */ sc, /** @type {number} */ k) => O.insert(['scenes'], now.scenes.length + k, sc)), O.set(['sections'], p.parts.map((/** @type {number} */ bars, /** @type {number} */ k) => ({ ...now.sections[0], scene: k ? rest[k - 1].id : first.id, bars })))];
+    ops.push(...more);
   }
   return ops;
 };

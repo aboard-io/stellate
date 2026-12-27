@@ -350,14 +350,21 @@ const state = (s, loop) => {
   const mics = [0, 1].map(i => { const m = (s.mics || [])[i] || [i ? 22 : -22, 62, 45]; return [r1(num(m[0], 0)), r1(num(m[1], 60)), r1(clamp(num(m[2], 45), 5, 220))]; });
   const pour = Array.isArray(s.pour) && s.pour.length === 3 && s.pour.every(Number.isFinite)
     && s.pour[2] > 0 ? [s.pour[0], s.pour[1], Math.min(1000, s.pour[2])] : null;
-  const thrown = thrown_(s.thrown, at);
+  const thrown = thrown_(s.thrown, at), flings = flung(s.flings), walk = walked(s.walk);
   const gestures = (s.gestures || []).filter((/** @type {any} */ g) => { const t = g && at(g[0]); return t && dial(kind(t.kind), g[1]) && Array.isArray(g[2]) && g[2].length > 1; });
   const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && !plain(t.kind));
   return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => !plain(t.kind)) || { slot: -1 }).slot,
-    mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
+    mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(flings.length ? { flings } : {}), ...(walk.some(q => q.length) ? { walk } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
 };
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
+const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 48, WALK = 64;
+/** what the song itself throws, each round again: [when in sixteenths, which of THROWS, x, y, z, how fast x, y, z, how it turns x, y, z] @param {any} l */
+const flung = l => (Array.isArray(l) ? l : []).filter(q => Array.isArray(q) && THROWS[q[1]] && q.length >= 8 && q.every(Number.isFinite))
+  .map(q => [r3(Math.max(0, q[0])), ...q.slice(1, 11).map(r3)]).sort((a, b) => a[0] - b[0]).slice(0, FLINGS);
+/** where each microphone is carried: two lists of [when in sixteenths, x, y, z] @param {any} w */
+const walked = w => [0, 1].map(m => (Array.isArray(w?.[m]) ? w[m] : []).filter((/** @type {any} */ q) => Array.isArray(q) && q.length === 4 && q.every(Number.isFinite))
+  .map((/** @type {number[]} */ q) => [r3(Math.max(0, q[0])), r1(clamp(q[1], -FAR, FAR)), r1(clamp(q[2], -FAR, FAR)), r1(clamp(q[3], 5, 220))]).sort((/** @type {number[]} */ a, /** @type {number[]} */ b) => a[0] - b[0]).slice(0, WALK));
 const at = (/** @type {any} */ s, /** @type {number} */ slot) => s.things.find((/** @type {any} */ t) => t.slot === slot) || null;
 /** what a thing is called on this table: a wheel of pegs by what it strikes, and one of several by its number @param {any} s @param {any} t @returns {string} */
 const called = (s, t) => { const as = (/** @type {any} */ q) => { const k = kind(q.kind), d = k.pins && dial(k, 'STRIKES'); return d ? shown(d, value(q, 'STRIKES')) : k.title; }, own = as(t), same = s.things.filter((/** @type {any} */ x) => x.kind === t.kind && as(x) === own); return same.length > 1 ? own + ' ' + (same.findIndex((/** @type {any} */ x) => x.slot === t.slot) + 1) : own; };
@@ -365,6 +372,12 @@ const called = (s, t) => { const as = (/** @type {any} */ q) => { const k = kind
 const slotFor = (s, said) => { if (typeof said !== 'string' || /^\d+$/.test(said.trim())) return Number(said); const n = said.trim().toLowerCase(), l = s.things.filter((/** @type {any} */ t) => [called(s, t), kind(t.kind).title, t.kind].some(x => x.toLowerCase() === n)); return l.length ? l[0].slot : null; };
 const value = (/** @type {any} */ t, /** @type {string} */ id) => { const d = dial(kind(t.kind), id); return d ? t.set[id] ?? d.rest : 0; };
 
+/** where microphone M is by then (sixteenths into the Table's own round): as the engine carries it (Tabletop.cpp, micAt) @param {any} s @param {number} m @param {number | null | undefined} pos */
+const carried = (s, m, pos) => {
+  const l = s.walk?.[m]; if (!l?.length || pos == null) return s.mics[m];
+  const p = pos % (16 * s.bars), k = l.findIndex((/** @type {number[]} */ q) => q[0] > p); if (k === 0) return l[0].slice(1); if (k < 0) return l[l.length - 1].slice(1);
+  const a = l[k - 1], b = l[k], f = (p - a[0]) / (b[0] - a[0]), e = f * f * (3 - 2 * f); return [1, 2, 3].map(i => a[i] + (b[i] - a[i]) * e);
+};
 // ======================================================================= placing
 /** the place nearest to where a body of the table is to go, clear of all the others: [x, y] @param {any} s @param {any} b @param {any[]} loop */
 const free = (s, b, loop) => Solid.near(b, bodies(s, loop).filter(q => q.id !== b.id), belts(s));
@@ -455,7 +468,7 @@ const ACTS = {
   /** many put down at once, where a hand's shove left them (ui/table/hands.js) */
   place(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const go = new Map((a.things || []).map((/** @type {any} */ q) => [q[0], q])), mics = new Map((a.mics || []).map((/** @type {any} */ q) => [q[0], q]));
-    return tooth(state({ ...s, things: s.things.map((/** @type {any} */ t) => { const q = go.get(t.slot); return q ? { ...t, x: q[1], y: q[2], turn: q[3] } : t; }), mics: s.mics.map((/** @type {any} */ m, /** @type {number} */ i) => { const q = mics.get(i); return q ? [q[1], q[2], m[2]] : m; }) }, loop), a.held ? [] : [...go.keys()], loop);
+    return tooth(state({ ...s, things: s.things.map((/** @type {any} */ t) => { const q = go.get(t.slot); return q ? { ...t, x: q[1], y: q[2], turn: q[3] } : t; }), mics: s.mics.map((/** @type {any} */ m, /** @type {number} */ i) => { const q = mics.get(i); return q ? [q[1], q[2], m[2]] : m; }), ...(s.walk ? { walk: s.walk.map((/** @type {any} */ l, /** @type {number} */ i) => (mics.has(i) ? [] : l)) } : {}) }, loop), a.held ? [] : [...go.keys()], loop);
   },
   set(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const t = at(s, a.slot), d = t && dial(kind(t.kind), a.key); if (!d) return why('no-dial');
@@ -571,7 +584,7 @@ const ACTS = {
   mic(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const m = s.mics[a.k]; if (!m) return why('two-mics');
     const q = { ...s, mics: s.mics.map((/** @type {any} */ o) => (o === m ? [o[0], o[1], clamp(num(a.z, m[2]), 5, 220)] : o)) }, [x, y] = to(q, 'm' + a.k, num(a.x, m[0]), num(a.y, m[1]), loop);
-    return state({ ...q, mics: q.mics.map((/** @type {any} */ o, /** @type {number} */ i) => (i === a.k ? [x, y, o[2]] : o)) }, loop);
+    return state({ ...q, mics: q.mics.map((/** @type {any} */ o, /** @type {number} */ i) => (i === a.k ? [x, y, o[2]] : o)), ...(s.walk ? { walk: s.walk.map((/** @type {any} */ l, /** @type {number} */ i) => (i === a.k ? [] : l)) } : {}) }, loop);
   },
   pour: (/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) =>
     state({ ...s, pour: [a.x, a.y, a.grams] }, loop),
@@ -613,7 +626,7 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const t = { ...o, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}),
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const t = { ...o, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };
@@ -654,5 +667,5 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, shards, hurts, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, lying: lyingAt, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { carried, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, shards, hurts, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, lying: lyingAt, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
 })();

@@ -211,6 +211,20 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (int m = 0; m < 2; ++m) {
         const Json& q = j["mics"][m];
         s.mic[m] = { float(q[0].num(m ? 20 : -20)), float(q[1].num(60)), float(q[2].num(45)) };
+        for (const Json& t : j["walk"][m].items()) { // [when, x, y, z]
+            if (s.walk[m].size() >= MOST_WALK) break;
+            const Vec to { float(t[1].num(0)), float(t[2].num(0)), float(t[3].num(45)) };
+            if (s.walk[m].empty() || t[0].num(0) > s.walk[m].back().first) s.walk[m].push_back({ t[0].num(0), to });
+        }
+    }
+    for (const Json& t : j["flings"].items()) { // [when, which, x, y, z, how fast: x, y, z, how it turns: x, y, z]
+        if (s.flings.size() >= MOST_FLINGS) break;
+        const auto v = [&](int k, float most) { return std::clamp(float(t[size_t(k)].num(0)), -most, most); };
+        Spec::Fling f;
+        f.at = t[0].num(0); f.what = std::clamp(t[1].integer(0), 0, int(thrown::WHATS) - 1);
+        f.from = { { v(2, 1800), v(3, 1800), v(4, 1800) }, {} };
+        f.v = { v(5, 3000), v(6, 3000), v(7, 3000) }; f.spin = { v(8, 60), v(9, 60), v(10, 60) };
+        s.flings.push_back(f);
     }
     return out;
 }
@@ -476,7 +490,7 @@ struct Unit::State {
     void restart(const Spec& s, long r) {
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset(); rings.reset(); band.rest();
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
-        for (int m = 0; m < 2; ++m) mic[m] = s.mic[m];
+        for (int m = 0; m < 2; ++m) mic[m] = micAt(s, m);
         for (int i = 0; i < s.things; ++i) {
             w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
@@ -645,10 +659,30 @@ struct Unit::State {
         const float f = float((pos - last->first) / std::max(1e-9, next->first - last->first));
         return last->second + (next->second - last->second) * f;
     }
+    // where a microphone is carried to by now: from one place to the next in a straight line, setting off and arriving gently
+    Vec micAt(const Spec& s, int m) const {
+        const auto& l = s.walk[m];
+        if (l.empty()) return s.mic[m];
+        const double pos = w.pos16 - double(round) * 16 * double(s.bars);
+        const auto next = std::upper_bound(l.begin(), l.end(), pos, [](double p, const std::pair<double, Vec>& q) { return p < q.first; });
+        if (next == l.begin()) return l.front().second;
+        if (next == l.end()) return l.back().second;
+        const auto last = next - 1;
+        const float f = float((pos - last->first) / (next->first - last->first));
+        return last->second + (next->second - last->second) * (f * f * (3 - 2 * f));
+    }
+    // what the song throws in this step
+    void flings(const Spec& s) {
+        const double pos = w.pos16 - double(round) * 16 * double(s.bars), to = pos + double(w.span) * w.inc16;
+        for (const Spec::Fling& f : s.flings) if (f.at >= pos && f.at < to) {
+            w.self = -1;
+            thrown::put(w, bodies, f.what, f.from, f.v, f.spin);
+        }
+    }
     void step(const Spec& s, const float* hands, bool keeps) {
         if (keeps && w.running) keep(s);
-        for (int m = 0; m < 2; ++m)
-            mic[m] = mic[m] + (s.mic[m] - mic[m]) * std::min(1.f, w.dt * 8);
+        for (int m = 0; m < 2; ++m) mic[m] = mic[m] + (micAt(s, m) - mic[m]) * std::min(1.f, w.dt * 8);
+        if (w.running) flings(s);
         const float k = std::min(1.f, w.dt * 50);
         for (const auto& [i, d] : leant) if (w.put[i].kind && d < w.put[i].kind->many) w.put[i].dial[d] = meant(w.put[i].kind->dials[d], raw[i][d]);
         nLeant = 0;
@@ -1080,7 +1114,7 @@ void Unit::report(Report& r) const {
 }
 
 bool goes(const Spec& s) {
-    if (!s.thrown.empty() || !s.broken.empty()) return true;
+    if (!s.thrown.empty() || !s.broken.empty() || !s.flings.empty()) return true;
     for (int i = 0; i < s.things; ++i) if (s.put[i].kind && s.put[i].kind->goes) return true;
     return false;
 }

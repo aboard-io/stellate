@@ -26,6 +26,8 @@ constexpr int MOST_LAID = 12;     // things that lie on one thing
 constexpr int MOST_HOLES = 4096;  // in one roll
 constexpr int MOST_WORN = 800;    // things to say of how worn one is (a piano with every key of it ruined: PianoWear.h; ui/os/core/tabletop.js has it too)
 constexpr int MOST_THROWN = 12;   // things thrown that lie about
+constexpr size_t MOST_FLINGS = 48; // that the song itself throws in a round
+constexpr size_t MOST_WALK = 64;  // places a microphone is carried to in a round
 constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
 
 struct Vec {

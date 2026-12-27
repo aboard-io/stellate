@@ -275,7 +275,8 @@ function make(room, T) {
       });
       if (draft && thing(draft.from)) { const a = thing(draft.from), c = cord('draft', cordLine(endAt(draft.from, 'out', draft.end), draft.to, [a.x, a.y], null), 0.4); list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), 26, [0.5, 0.3, 0.12], 0.7, null, CORDS]); }
       const mid = state.things.length ? [state.things.reduce((s, t) => s + t.x, 0) / state.things.length, state.things.reduce((s, t) => s + t.y, 0) / state.things.length] : [0, 0];
-      for (const [i, m] of state.mics.entries()) {
+      for (const i of state.mics.keys()) {
+        const m = grip ? state.mics[i] : T.carried(state, i, now?.pos);
         const [x, y, z] = m;
         if (small(x, y, 12, z / 2)) continue; const a = Math.atan2(mid[1] - y, mid[0] - x), B = frame(m, X, Z, lift);
         const mine = { kind: 'mic', one: i, id: 100 + i };
