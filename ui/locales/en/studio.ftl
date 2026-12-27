@@ -3808,7 +3808,6 @@ studio-labs-digital = Digital
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
 studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
-studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
 studio-labs-drone-lab = Drone Lab
 studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
@@ -3832,7 +3831,6 @@ studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cut
 studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
-studio-labs-graphical-sound = Graphical sound
 studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
 studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
@@ -4615,15 +4613,11 @@ sound-workshops-chord-notes = { $chord } · { $count ->
     [one] { $count } note
    *[other] { $count } notes
     }
-sound-workshops-clear = Clear
 # Throws away the notes just played.
 sound-workshops-clear-take = Clear take
 sound-workshops-could-not-decode-this-recording = Could not decode this recording.
-sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
-sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
 sound-workshops-film-lab = Film Lab
 sound-workshops-glitch-lab = Glitch Lab
-sound-workshops-keep-discs-in-video = Keep discs in video
 sound-workshops-keep-mix = Keep mix
 # Puts the notes into the song.
 sound-workshops-keep-notes = Keep notes
@@ -4637,7 +4631,6 @@ sound-workshops-print-wav = Print WAV
 sound-workshops-ready = { $name } · ready in this tab
 # The tape runs backwards.
 sound-workshops-reverse = Reverse
-sound-workshops-rhythmicon = Rhythmicon
 sound-workshops-solo = Solo
 
 ## Optical labs

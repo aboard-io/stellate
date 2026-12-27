@@ -19,7 +19,6 @@ const APPS = [
   { id: 'buchla-100', get title() { return msg('studio-labs-buchla-100'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-play-twelve-touch-plates-or-patch'); } },
   { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
-  { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },

@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -1181,114 +1181,7 @@
    "changes": "the patterns of the track",
    "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep track=1",
    "see": [
-    "chordHarp.sweep",
-    "graphical.keep"
-   ]
-  },
-  "graphical.choose": {
-   "about": "Gives one control of the Graphical Sound bench one of its kinds.",
-   "args": {
-    "control": "`\"tuning\"`.",
-    "value": "The name of the kind. Without it, the command shows the list."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.choose control=\"tuning\" value=\"HARMONIC SERIES\"",
-   "see": [
-    "graphical.put"
-   ]
-  },
-  "graphical.put": {
-   "about": "Sets everything about the Graphical Sound bench at once.",
-   "args": {
-    "value": "The state, as a map. What is not in it starts at its usual value."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.put value={\"columns\": [1, 2, 4, 8, 16, 8, 4, 2]}",
-   "see": [
-    "graphical.clear"
-   ],
-   "notes": "`columns` has a number for each step. It is the sum of 1 for the lowest row, 2 for the next, 4 for the next, up to 32768."
-  },
-  "graphical.clear": {
-   "about": "Takes the Graphical Sound bench out of the song. It starts new next time.",
-   "needs": "the Graphical Sound bench in the song",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.rhythmicon\ngraphical.clear",
-   "see": [
-    "graphical.put"
-   ]
-  },
-  "graphical.cell": {
-   "about": "Draws a mark on the picture, or takes one off.",
-   "args": {
-    "step": "The step, 1 to 32.",
-    "row": "The row, 1 to 16. The lowest is 1.",
-    "on": "`true` for a mark, `false` for none. Without it, the mark goes on if it is off, and off if it is on."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.cell step=1 row=4 on=true",
-   "see": [
-    "graphical.wipe",
-    "graphical.keep"
-   ]
-  },
-  "graphical.rhythmicon": {
-   "about": "Draws eight harmonics. Each beats as many times in the picture as its number.",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.rhythmicon",
-   "see": [
-    "graphical.choose"
-   ]
-  },
-  "graphical.wipe": {
-   "about": "Takes every mark off the picture.",
-   "needs": "a mark on the picture",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.wipe",
-   "see": [
-    "graphical.cell"
-   ]
-  },
-  "graphical.play": {
-   "about": "Plays the picture round and round at the tempo of the song.",
-   "needs": "a browser",
-   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
-   "see": [
-    "graphical.stop"
-   ]
-  },
-  "graphical.stop": {
-   "about": "Stops the picture.",
-   "needs": "the picture playing",
-   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
-   "see": [
-    "graphical.play"
-   ]
-  },
-  "graphical.keep": {
-   "about": "Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the track in hand."
-   },
-   "needs": "a mark on the picture",
-   "changes": "the patterns of the track",
-   "example": "graphical.keep track=2",
-   "see": [
-    "graphical.discs",
-    "chordHarp.keep"
-   ]
-  },
-  "graphical.discs": {
-   "about": "Puts sixteen turning discs in the film, one for each row of the picture.",
-   "args": {
-    "to": "The scene that gets the clip, counted from 1. 1 if left out.",
-    "t": "The track whose notes make the discs glow, counted from 0."
-   },
-   "needs": "a browser",
-   "changes": "the film",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "newSchool.plug"
+    "chordHarp.sweep"
    ]
   },
   "life.set": {
@@ -1426,8 +1319,7 @@
    "changes": "the patterns of the track",
    "example": "life.shape value=\"GLIDER\"\nlife.keep track=2",
    "see": [
-    "sub.life",
-    "graphical.keep"
+    "sub.life"
    ]
   },
   "controls.use": {

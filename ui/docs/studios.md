@@ -332,7 +332,6 @@ Table: The labs and their commands
 | Synthbook | `synthbook.` |
 | Radiophonic Bench | `radiophonic.` |
 | Chord Harp | `chordHarp.` |
-| Graphical Sound | `graphical.` |
 | Life Lab | `life.` |
 
 A command that ends in `.set` turns a control to a number, and one that ends in `.choose` picks from a list. This script grows a glider in Life Lab and puts it on a track:

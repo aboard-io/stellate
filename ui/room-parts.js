@@ -69,9 +69,9 @@ const STYLES = {
 for (const k of ['post-office', 'stoats', 'handwriting', 'moth', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
-  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'], graphical: ['benches'] });
+  frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'] });
 const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
-const VIDEO = ['film', 'glitch', 'graphical', 'videotape', 'tape-table'];
+const VIDEO = ['film', 'glitch', 'videotape', 'tape-table'];
 
 /** @param {string} id @returns {string[]} */
 const of = id => {
