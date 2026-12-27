@@ -52,6 +52,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     URLSearchParams, URL, structuredClone, fetch: global.fetch, Blob, queueMicrotask, AbortController,
     DOMRect: class { constructor(...a) { Object.assign(this, box(...a)); } }, __JUCE__: true });
   const g = glass([], more), W = g.win, Node = W.Node, faults = [];
+  W.document.getElementsByClassName = c => g.root.querySelectorAll('.' + c);
   // (a canvas is drawn on, and nobody looks)
   const brush = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4) : brush, set: () => true, apply: () => brush });
   Object.assign(Node.prototype, { scrollLeft: 0, scrollTop: 0 });
@@ -74,7 +75,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     } else if (e?.tagName === 'LINK') setImmediate(() => e.dispatchEvent(new W.Event('load')));
   };
   Node.prototype.appendChild = function (e) { this.append(e); return e; };
-  for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', ...JSON.parse(read('page.json')).files]) {
+  for (const f of ['faults.js', 'music-labels.js', 'keymaps.js', 'kit/frames.js', ...JSON.parse(read('page.json')).files]) {
     if (NOT_HERE.test(f)) continue;
     try { vm.runInContext(read(f), W, { filename: f }); } catch (e) { faults.push(f + ': ' + e.message); }
   }

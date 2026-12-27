@@ -209,9 +209,9 @@ function draw(box) {
   if (small) {
     const every = U.strip ? [...list, ...over, last].map(q => q.make()) : [], open = every.find(o => o.id === U.strip);
     if (!open) see();
-    return box.replaceChildren(h('div', { class: 'mxwrap small' },
+    return box.replaceChildren(h('div', { class: 'mxwrap small', 'data-scroll': 'mixer' + (open ? U.strip : '') }, // (this is what scrolls on a phone, and it is made again each time)
       open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others(every, open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
-        : h('div', { class: 'mxall lines', 'data-scroll': 'mixer' },
+        : h('div', { class: 'mxall lines' },
           h('div', { class: 'mxtop' }, compare(), more()),
           each(list, o => [line(o), o.kit && eachDrum(o)]), h('hr'), each(over, line), plusBus(), h('hr'), each([last], line))));
   }

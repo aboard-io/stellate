@@ -1,9 +1,9 @@
                                                             motions switches  scrolls  refused  no help   travel  seconds
 done  a beat, then another kick                                  15       11        0        0        1     3561       21
     one bar                                                       2                                                     3
-      help: score.begin, drum.fill, drum.fill
+      help: score.begin, library.use, drum.fill
     kick, snare, hats                                             7                                                    10
-      help: drum.fill, drum.fill, drum.fill
+      help: library.use, drum.fill, drum.fill
     the kick is moved                                             3                                                     3
       help: pattern.double, song.swing, drum.other
     the hats breathe: loud on the beat                            3                                   1                 5

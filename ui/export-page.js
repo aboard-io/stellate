@@ -63,6 +63,7 @@ function plan(source, o, tools = root.S88Automation) {
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
  * @param {any} opts SMART MIX's (its genre's profile, its target) @returns {Promise<any>} { ops, report } */
 async function listen(opts = {}, signal = undefined) {
+  if (!root.S88Web) return null; // (a script in node has no engine to hear it with: the levels are by the notes)
   const { song: other, ...own } = opts, of = typeof other === 'string' ? JSON.parse(other) : other || M.song; // (a song the band has made and the screen has not taken yet)
   const job = { song: JSON.parse(M.songForEngine ? M.songForEngine(of) : JSON.stringify(of)), opts: own };
   return listenWorker({ smart: job }, signal);
