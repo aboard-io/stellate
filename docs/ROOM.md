@@ -1,0 +1,67 @@
+# The room: where a band stands
+
+The Table is one instrument on one track. Here it becomes a room that several tracks play in: a trombone, a piano and a snare, each
+played by its own track, each heard by the others. Two questions decide the rest: how a track plays a thing (1), and where the
+microphones go (3).
+
+## Three ways
+
+**A. The tracks play into the Table's track.** `playsInto` is there already: a track of notes only, playing another one's instrument.
+
+- Format: nothing new but which thing it means, and that changes with every move of the tracks.
+- Engine: `Hands.cpp` makes one set of keys and pedals of all who play in. For two hands on one piano that is right. For a trombone and
+  a piano it is wrong, and would have to be taken apart again.
+- For a person: no strip. The header says "→ Table", the fader is gone. Three players, one fader.
+
+**B. A place in the room is the track's instrument.** A track's instrument is already `track.host = { id, state }`: a drone, a drum
+machine, the Table itself. One more, `stand`, with one number in it: which thing of the room it stands at.
+
+- Format: no new field in a song. `host: { id: 'stand', state: { slot } }`. The engine's track gets one number, `stands`.
+- Engine: the Table reads the notes of each such track where it reads its own today, on their sample. What the near microphone hears is
+  put where the track's own voices would have been, before its effects. From there it is a track as any.
+- For a person: everything they know. Mute, solo, fader, pan, effects, sends, freeze and stems are the track's. Give the track another
+  sound and it has left the room; Undo, and it is back.
+
+**C. A room of the song's own.** `song.room`, beside tracks and buses, with its own place in the mixer.
+
+- Format: a new part of the song, with its own commands, undo, saving, merging of two songs, and a strip that is neither track nor bus.
+- Engine: a stage between the voices and the tracks; the Table is made twice.
+- For a person: clear, and one more thing to learn. The Table and the room would do the same and be two.
+
+**B is taken.** It costs one number, and what is hardest to get right (mute, solo, moving tracks, two hands on one piano) is what tracks do
+already. What it does not give: two rooms in one song. There is one Table in a song, and so one room.
+
+## How it goes
+
+**Who plays.** A thing is played by the track that stands at it: one track at one thing. A second hand plays into that track, as on any
+piano. By hand, by a roll or by a machine it is played whoever stands there. With no track it only listens, and the room's pair hears it.
+Every player has their own keys, three pedals, bend and loudness. The notes of the room's own track go to the chosen thing, as before, if
+nobody else stands there.
+
+**Mute and solo.** A muted player stops playing: it is not enough to shut the microphone, for the others hear it too. The instrument still
+answers in the pair. Solo a player, and only they play, heard by their own microphone and by the room. Solo the room, and all play, heard by
+the pair alone.
+
+**Microphones.** The near one stands 30 cm from its instrument and is turned to it, so it hears a neighbour as softly as distance makes it,
+and half of that. It is mono. The pair is the Table's two microphones, and its strip is the Table's track. A thing on a string has no
+microphone: its sound goes where the string goes, once.
+
+**DRY · ROOM**, one slider: left, the near ones alone; right, the pair alone; in the middle both, as they are.
+
+**The order.** The Table's track is worked out first of all tracks, so that the near microphones are there when the others begin. Nobody is
+a block late, and there is nothing for the delay compensation to know.
+
+**Hearing.** Every ear reads what was in the air a step ago or more, and all publish together, so the order of things does not matter. An
+ear is far softer than an instrument, and what comes in is held to a limit: a round of things that hear each other dies away. Under -70 dB
+an ear is shut.
+
+**The room itself.** Width, depth, height and one of four walls (curtain, wood, plaster, stone). Each instrument is heard by the pair once
+straight and once from each of four walls and the ceiling, as late and as soft as that way is long. No reverb after it: that is an effect,
+and the room's strip has room for one. A Table without a room is as it was, to the last digit.
+
+**Who hears.** The microphones, never the camera.
+
+## Left to others, and left out
+
+The ears of each instrument, tied ones and direction are made elsewhere (`claude/r3-*`). Until they are merged the piano hears through its
+bridge, where a string on the Table also leads, and the harp as it did. Nothing on the Table sings yet, so a track's words are not used.

@@ -76,7 +76,7 @@ void Engine::postOff(int t, int note) {
 
 void Engine::noteOff(int t, int note, int rvel, uint32_t own) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
-    trk[size_t(playsOn[t])].struck.close(note, own, own == ANYONE);
+    trk[size_t(playsOn[t])].struck.close(note, own, own == ANYONE, std::max(0, blockPos));
     if (shared(t)) handOff(t, -1, note, rvel, own); else lift(t, note, rvel, own);
 }
 

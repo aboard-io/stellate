@@ -115,10 +115,28 @@ public:
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
-    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its three pedals
+    uint32_t keys[4] = {}, *down = keys; // the track's keys that are down, a bit each, and its three pedals
     float pedal = 0, soft = 0;
     bool sostenuto = false;
     int chosen = -1;                     // whose they are: the thing the notes go to
+    float bend = 0, breath = -1;         // how many semitones the player bends the note, and how hard he blows, 0..1 (-1: as the thing has it)
+    // a band (Band.h): each thing has a player of its own, and all of the above is his while it is that thing's turn
+    struct Player {
+        uint32_t keys[4] = {};
+        float pedal = 0, soft = 0, bend = 0, breath = -1;
+        bool sostenuto = false, on = false, was = false;
+        int note = -1;
+        bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
+    } player[MOST_THINGS + 1];           // (the last: nobody)
+    bool band = false;
+    void turn(int i) {
+        self = i;
+        if (!band) return;
+        Player& p = player[i < 0 ? MOST_THINGS : i];
+        down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; note = p.note;
+        chosen = p.on ? i : -1;
+    }
+    void alone() { band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
     float cloth = 0;                     // 1: a cloth is on the table, and no knock goes through it

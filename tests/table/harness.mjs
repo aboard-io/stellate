@@ -14,7 +14,7 @@ const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance, S
 ctx.window = ctx;
 for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js',
   'table/things.js', 'table/solid.js', 'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/tabletop.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
-export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, SR = 48000;
+export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, E = ctx.S88Edits, SR = 48000;
 const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine'), S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 
 export async function engine(block = 128) {
