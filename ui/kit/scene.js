@@ -91,7 +91,7 @@ const word = (t, x, y, colour, size = 6, more = {}) => `<g class="sc-ink" style=
 const WAYS = { v: 'M0,-7V7M-3.6,-3.6L0,-7.2L3.6,-3.6M-3.6,3.6L0,7.2L3.6,3.6', h: 'M-7,0H7M-3.6,-3.6L-7.2,0L-3.6,3.6M3.6,-3.6L7.2,0L3.6,3.6', x: 'M0,-7V7M-7,0H7M-2.4,-5L0,-7.4L2.4,-5M-2.4,5L0,7.4L2.4,5M-5,-2.4L-7.4,0L-5,2.4M5,-2.4L7.4,0L5,2.4' };
 const mark = way => (!way ? '' : WAYS[way] ? `<path class="sc-way" d="${WAYS[way]}"/>` : word(String(way), 0, 4.4, '#fff', 8.8, { track: 0.04, pen: 1.7 }));
 const bead = (way, r = 13) => `<circle class="sc-bead" r="${r}"/>${mark(way)}`, tab = (w, h, way) => `<rect class="sc-bead" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}"/>${mark(way)}`;
-const key = (w, h, inside = '') => `<rect class="sc-key" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5"/>${inside}`;
+const key = (w, h, inside = '', fill = '') => `<rect class="sc-key"${fill ? ` style="fill:${fill}"` : ''} x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5"/>${inside}`;
 
 root.S88Scene = { audition, sayer, bead, tab, key, make, knob, groups, titles, word, f, clamp };
 })(typeof window !== 'undefined' ? window : globalThis);

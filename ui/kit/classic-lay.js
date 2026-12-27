@@ -21,7 +21,7 @@ const sum = (l, f) => l.reduce((a, q) => a + f(q), 0), most = (l, f) => l.reduce
 /** one control's room: { w, up, down (from its middle), put(x, y, to) } */
 function cell(q, [k, label, o = {}], Z, phone) {
   const type = o.type || Z.type, long = t => PT().wide(t, type, 0.08), as = phone && o.as === 'paddle' ? 'key' : o.as, F = Z.finger;
-  if (as === 'key') { const w = o.w || Math.max(F, long(label) + 18); return { w, up: F / 2, down: F / 2, put: (x, y, to) => to.controls.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, type, ...o, as: 'key', k, label, x, y, w, h: F }) }; }
+  if (as === 'key') { const w = o.w || Math.max(F, long(label) + 14); return { w: w + 6, up: F / 2, down: F / 2, put: (x, y, to) => to.controls.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, type, ...o, as: 'key', k, label, x, y, w, h: F }) }; }
   if (as === 'pick') {
     const each = o.words.map(t => (o.each ? o.each : Math.max(F, long(t) + 16))), rows = phone && o.rows || 1, per = Math.ceil(each.length / rows), w = most(Array.from({ length: rows }, (_, r) => each.slice(r * per, r * per + per)), l => sum(l, x => x) + 4 * (l.length - 1)), h = rows * F + 4 * (rows - 1), head = label ? type + 7 : 0;
     return { w: Math.max(w, label ? long(label) : 0), up: h / 2 + head, down: h / 2, put: (x, y, to) => { if (label) to.words.push([label, x, y - h / 2 - 7, type]); o.words.forEach((t, i) => { const r = Math.floor(i / per), row = each.slice(r * per, r * per + per); to.picks.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, ...o, k, to: i, t, tip: (o.tips || o.words)[i], type, x: x - (sum(row, a => a) + 4 * (row.length - 1)) / 2 + sum(row.slice(0, i - r * per), a => a + 4), y: y - h / 2 + r * (F + 4), w: each[i], h: F }); }); } };
@@ -30,7 +30,7 @@ function cell(q, [k, label, o = {}], Z, phone) {
   if (as === 'fader' || as === 'slider') { const w = Math.max(o.w || F, as === 'slider' ? long(label) + 6 : 0), h = o.h || 120; return { w, up: h / 2, down: h / 2, put: (x, y, to) => to.controls.push({ cap: q.fader || q.knob, type, ...o, as, k, label, x, y, w, h }) }; }
   if (as === 'paddle') return { w: Math.max(56, long(label) + 8), up: 54, down: 43 + type + 4, put: (x, y, to) => to.controls.push({ cap: q.key, ...o, type, as, k, label, x, y }) };
   const r = phone ? Math.max(Z.r, o.R || 0) : o.r || Z.r, w = Math.max(2 * r + 12, long(label) + 10), up = r + 7 + (o.names ? 15 : 0), down = r + type + 11;
-  return { w, up, down, put: (x, y, to) => to.controls.push({ model: o.names ? 'selector' : q.model || 'knurl', cap: q.knob, point: q.point, ...o, as: undefined, k, label, type, x, y, r, w, h: r + 7 + down, now: !!o.names }) };
+  return { w, up, down, knob: true, put: (x, y, to) => to.controls.push({ model: o.names ? 'selector' : q.model || 'knurl', cap: q.knob, point: q.point, ...o, as: undefined, k, label, type, x, y, r, w, h: r + 7 + down, now: !!o.names }) };
 }
 /** cells in as many lines as they need in W, as even as they go: [[cells], ...], all in columns when they fit them */
 function lines(cells, w) {
@@ -42,10 +42,10 @@ function lines(cells, w) {
 const nat = (cells, w) => { const l = lines(cells, w); return l.even && l.out.length > 1 ? w : Math.min(w, most(l.out, x => sum(x, c => c.w))); };
 const HEAD = Z => Z.title + 14;
 /** a group at X, Y in W: how high it is. With TO it is put there */
-function group(g, x, y, w, Z, to) {
+function group(g, x, y, w, Z, to, lead = 0) {
   const [title, cells] = g, l = lines(cells, w); let at = title ? HEAD(Z) : 0; if (to && title) to.titles.push([title, x, y, w]);
   for (const row of l.out) {
-    const up = most(row, c => c.up), down = most(row, c => c.down), more = (w - sum(row, c => c.w)) / row.length; let px = x;
+    const up = most(row, c => (c.knob ? Math.max(lead, c.up) : c.up)), down = most(row, c => c.down), more = (w - sum(row, c => c.w)) / row.length; let px = x;
     if (to) row.forEach((c, i) => { c.put(l.even ? x + w / l.per * (i + 0.5) : px + (c.w + more) / 2, y + at + up, to); px += c.w + more; });
     at += up + down + 6;
   }
@@ -53,8 +53,8 @@ function group(g, x, y, w, Z, to) {
 }
 /** groups beside each other in W; what is over is shared among them */
 function row(list, x, y, w, Z, to) {
-  const wide = list.map(g => Math.max(nat(g[1], w), g[0] ? PT().wide(g[0], Z.title, 0.16) + 4 : 0)), over = w - sum(wide, q => q) - GAP * (list.length - 1), all = sum(list, g => g[1].length); let px = x, h = 0;
-  list.forEach((g, i) => { const own = wide[i] + over * g[1].length / all; h = Math.max(h, group(g, px, y, own, Z, to)); px += own + GAP; }); return h;
+  const wide = list.map(g => Math.max(nat(g[1], w), g[0] ? PT().wide(g[0], Z.title, 0.16) + 4 : 0)), over = w - sum(wide, q => q) - GAP * (list.length - 1), all = sum(list, g => g[1].length); const lead = most(list.flatMap(g => g[1].filter(c => c.knob)), c => c.up); let px = x, h = 0; // (the knobs of a row stand on one line)
+  list.forEach((g, i) => { const own = wide[i] + over * g[1].length / all; h = Math.max(h, group(g, px, y, own, Z, to, lead)); px += own + GAP; }); return h;
 }
 const packed = (list, Z) => { const out = []; let now = [], w = 0; for (const g of list) { const n = Math.max(nat(g[1], WIDE), g[0] ? PT().wide(g[0], Z.title, 0.16) : 0); if (now.length && w + GAP + n > WIDE) { out.push(now); now = []; w = 0; } now.push(g); w += n + (now.length > 1 ? GAP : 0); } if (now.length) out.push(now); return out; };
 
