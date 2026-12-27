@@ -929,6 +929,35 @@ tablething-pendulum-dial-level-name = Loud
 tablething-pendulum-dial-level-unit = %
 tablething-pendulum-dial-level-hint = How loud it is on the table.
 
+# Prepared Piano
+tablething-piano-title = Prepared Piano
+tablething-piano-about = A small grand with its lid off. Play its keys, touch its strings, and lay things on them.
+tablething-piano-when-knocked = What lies loose on the strings jumps. Bolts, felt and erasers stay where they are.
+tablething-piano-when-blown = Nothing. It is heavy, and so is what lies on it.
+tablething-piano-when-wet = The hammers go soft, until they have dried.
+tablething-piano-when-tied = What comes in shakes the bridge, and the strings whose dampers are up sing along.
+tablething-piano-when-alone = Silent.
+tablething-piano-ins-0 = What its strings hear
+tablething-piano-outs-0 = The piano
+tablething-piano-group-0 = The pedals
+tablething-piano-group-1 = The sound
+tablething-piano-preset-0 = A piano
+tablething-piano-preset-1 = All dampers up
+tablething-piano-preset-2 = Hammers without felt
+tablething-piano-preset-3 = One string of each
+tablething-piano-dial-pedal-name = Pedal
+tablething-piano-dial-pedal-unit = %
+tablething-piano-dial-pedal-hint = Down, every damper is up, and the strings nobody plays sing along.
+tablething-piano-dial-soft-name = Soft pedal
+tablething-piano-dial-soft-unit = %
+tablething-piano-dial-soft-hint = Down, the hammers move over and miss one string of each note. A screw between the others is then all one hears.
+tablething-piano-dial-hammer-name = Hammers
+tablething-piano-dial-hammer-unit = %
+tablething-piano-dial-hammer-hint = How hard the felt on the hammers is.
+tablething-piano-dial-loud-name = Loudness
+tablething-piano-dial-loud-unit = x
+tablething-piano-dial-loud-hint = How loud the piano is on the table.
+
 # Singing pipes
 tablething-pipes-title = Singing pipes
 tablething-pipes-about = A flame under a glass pipe with a gauze in it makes the pipe sing. Four of them, and a screen that turns.
@@ -1387,6 +1416,7 @@ tablething-start-harp-window = A harp in the fan's wind
 tablething-start-drums = Clockwork drum machine
 tablething-start-marble-works = Marble works
 tablething-start-crossing = Five wheels that cross
+tablething-start-piano-prepared = A prepared piano
 tablething-start-water-and-glass = Water and glass
 tablething-start-drone-clock = Drone clock
 tablething-start-clockwork = Clockwork

@@ -2194,7 +2194,9 @@ void Studio::statusInto(std::string& o, bool withTape) const {
         o += "],\"loose\":[";
         bool any = false;
         for (const auto& q : d.loose) if (q[0] >= 0) { if (any) o += ','; any = true; o += '['; row(q, 6); o += ']'; }
-        o += "],\"out\":"; num(d.out); o += ",\"thump\":"; num(d.thump); o += ",\"pos\":"; num(d.pos16); o += '}';
+        o += "],\"out\":"; num(d.out); o += ",\"thump\":"; num(d.thump); o += ",\"pos\":"; num(d.pos16);
+        if (d.whose >= 0) { o += ",\"more\":["; num(d.whose); for (int i = 0; i < d.many; ++i) { o += ','; num(d.more[i]); } o += ']'; }
+        o += '}';
     }
     o += ",\"post\":["; // [t]: a POST OFFICE there (docs/POST-OFFICE.md), or null
     for (int t = 0; t < nt; ++t) {

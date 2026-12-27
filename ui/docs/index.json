@@ -19940,7 +19940,7 @@
   "group": "Commands",
   "number": "7.135",
   "path": "ref/cmd-tabletop",
-  "cells": 33,
+  "cells": 38,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19955,12 +19955,20 @@
     "text": "tabletop.bring"
    },
    {
+    "id": "tabletop-carry",
+    "text": "tabletop.carry"
+   },
+   {
     "id": "tabletop-choose",
     "text": "tabletop.choose"
    },
    {
     "id": "tabletop-cloth",
     "text": "tabletop.cloth"
+   },
+   {
+    "id": "tabletop-finger",
+    "text": "tabletop.finger"
    },
    {
     "id": "tabletop-forget",
@@ -19975,12 +19983,20 @@
     "text": "tabletop.gesture"
    },
    {
+    "id": "tabletop-lay",
+    "text": "tabletop.lay"
+   },
+   {
     "id": "tabletop-learn",
     "text": "tabletop.learn"
    },
    {
     "id": "tabletop-level",
     "text": "tabletop.level"
+   },
+   {
+    "id": "tabletop-lift",
+    "text": "tabletop.lift"
    },
    {
     "id": "tabletop-light",
@@ -20017,6 +20033,10 @@
    {
     "id": "tabletop-place",
     "text": "tabletop.place"
+   },
+   {
+    "id": "tabletop-pluck",
+    "text": "tabletop.pluck"
    },
    {
     "id": "tabletop-pour",
@@ -23016,6 +23036,11 @@
    {
     "id": "build-a-machine",
     "text": "Build a machine",
+    "sub": 1
+   },
+   {
+    "id": "prepare-a-piano",
+    "text": "Prepare a piano",
     "sub": 1
    },
    {

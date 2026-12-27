@@ -52,6 +52,8 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `pins` | it holds pegs: `t.pins` in the song, `[step, height]`, 48 at most, and `w.me().pin` in the engine |
 | `pins 0:100 6:50` | and these are in it when it is new, STEP:HEIGHT |
 | `lever 15` | its rod ends so many centimetres beyond its rim, and moves the main dial, or one of the handles, of what stands there. In the engine `leans(w)` says how far, 0 to 100 up or down; the table adds it to the dial at every step |
+| `lays bolt screw …` | what one may lay on it, in the engine's order: `lies` in the song, `[what, key, along]`, `w.me().lies` in the engine, `t.lies` in the drawing. Its look has `touch(up, t, only)`, which says what of it is under a finger ([piano-hand.js](../ui/table/piano-hand.js)) |
+| `faces 270` | how it is turned when it is put there |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
 | `only one` | a table has one of these at most |
 | `when knocked "…"` | the five questions |

@@ -48,7 +48,7 @@
 .tb .tb-marks .edge.left span { left: auto; right: 34px; }
 
 /* pegs: a row to a wheel, a place to a step, each at least as wide as a thumb */
-.tb-panel .tb-drums { flex: 1 1 100%; }
+.tb-panel .tb-drums, .tb-panel .tb-lies { flex: 1 1 100%; } .tb-lies > div > :not(button) { flex: 0 1 300px; }
 .tb .tb-drums > div { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 4px; }
 .tb-chips { display: flex; flex-wrap: wrap; gap: 2px 4px; } .pl.tb .tb-chips .tb-who { flex: 0 0 auto; }
 .tb-tools { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }

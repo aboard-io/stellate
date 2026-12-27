@@ -17,13 +17,17 @@ Table: Commands on this page
 | [`tabletop.add`](#tabletop-add) | Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one. |
 | [`tabletop.bars`](#tabletop-bars) | Sets how often everything goes back to where it was put. |
 | [`tabletop.bring`](#tabletop-bring) | Stands all the things of a starting table beside what is on the Table already. |
+| [`tabletop.carry`](#tabletop-carry) | Moves what lies on a piano's strings, along its string or to another. |
 | [`tabletop.choose`](#tabletop-choose) | Gives the notes of the track to this thing. |
 | [`tabletop.cloth`](#tabletop-cloth) | Lays a cloth on the Table, or takes it off. |
+| [`tabletop.finger`](#tabletop-finger) | Rests a finger on a string of a piano. |
 | [`tabletop.forget`](#tabletop-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
 | [`tabletop.from`](#tabletop-from) | Chooses whether the track's own sound is played into the Table, or only its notes. |
 | [`tabletop.gesture`](#tabletop-gesture) | Keeps the moves of a dial with their places in the song, so that they are made again each time. |
+| [`tabletop.lay`](#tabletop-lay) | Lays something on a piano's strings, or stands it between them. |
 | [`tabletop.learn`](#tabletop-learn) | Pegs the wheels with one bar of a drum track. |
 | [`tabletop.level`](#tabletop-level) | Sets how loud the whole Table is. |
+| [`tabletop.lift`](#tabletop-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`tabletop.light`](#tabletop-light) | Sets how bright the lamp over the Table is. |
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
@@ -33,6 +37,7 @@ Table: Commands on this page
 | [`tabletop.pin`](#tabletop-pin) | Puts a peg into a wheel at a step. |
 | [`tabletop.pins`](#tabletop-pins) | Sets all of a wheel's pegs at once. |
 | [`tabletop.place`](#tabletop-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
+| [`tabletop.pluck`](#tabletop-pluck) | Plucks a string of a piano with a finger. |
 | [`tabletop.pour`](#tabletop-pour) | Pours water at one place on the Table at the start of each round. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
@@ -107,7 +112,7 @@ tabletop.bars value=8
 song.tracks[0].host.state.bars: was 4, now 8
 ```
 
-See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose).
+See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.carry`](cmd-tabletop.md#tabletop-carry).
 
 ## tabletop.bring
 
@@ -138,6 +143,37 @@ song.tracks[0].host.state.chosen: was 1, now 3
 
 See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
 
+## tabletop.carry
+
+```text
+tabletop.carry slot=WHOLE one=WHOLE [key=NUMBER] [along=NUMBER] [t=WHOLE]
+```
+
+Moves what lies on a piano's strings, along its string or to another.
+
+Table: Arguments of tabletop.carry
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `one` | whole number | Yes |  |  | Which of the things that lie there, counted from 0. |
+| `key` | number | No |  |  | Over which note, 36 to 84. |
+| `along` | number | No |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with something on a piano's strings. Changes: the piano.
+
+```spl alone
+tabletop.use t=0 preset="piano-prepared"
+tabletop.carry slot=0 one=0 along=40
+```
+
+```result
+song.tracks[0].host.state.things[0].lies[0][2]: was 31, now 40
+```
+
+See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift).
+
 ## tabletop.choose
 
 ```text
@@ -162,7 +198,7 @@ tabletop.choose slot=1
 
 The song does not change.
 
-See also: [`tabletop.bars`](cmd-tabletop.md#tabletop-bars), [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
+See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth), [`tabletop.finger`](cmd-tabletop.md#tabletop-finger).
 
 ## tabletop.cloth
 
@@ -190,7 +226,36 @@ tabletop.cloth value=true
 song.tracks[0].host.state.cloth: was 0, now 1
 ```
 
-See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget), [`tabletop.from`](cmd-tabletop.md#tabletop-from).
+See also: [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.finger`](cmd-tabletop.md#tabletop-finger), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
+
+## tabletop.finger
+
+```text
+tabletop.finger slot=WHOLE key=WHOLE along=NUMBER [press=NUMBER] [t=WHOLE]
+```
+
+Rests a finger on a string of a piano. It stops the string, or leaves an overtone where the finger is on a half or a third of it. The song does not change.
+
+Table: Arguments of tabletop.finger
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `key` | whole number | Yes |  |  | Which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, 1 to 100. |
+| `press` | number | No |  |  | How firmly, 1 to 100. `0` lifts the finger. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: nothing.
+
+```spl alone
+tabletop.use t=0 preset="piano-prepared"
+tabletop.finger slot=0 key=48 along=50
+```
+
+The song does not change.
+
+See also: [`tabletop.pluck`](cmd-tabletop.md#tabletop-pluck).
 
 ## tabletop.forget
 
@@ -280,6 +345,37 @@ song.tracks[0].host.state.gestures: added [[1,"SPEED",[0,20,16,80,32,20]]]
 
 See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 
+## tabletop.lay
+
+```text
+tabletop.lay slot=WHOLE what=TEXT key=NUMBER along=NUMBER [t=WHOLE]
+```
+
+Lays something on a piano's strings, or stands it between them. A piano holds twelve.
+
+Table: Arguments of tabletop.lay
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `what` | string | Yes |  |  | `bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`. |
+| `key` | number | Yes |  |  | Over which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: the piano.
+
+```spl alone
+tabletop.use t=0 preset="piano-prepared"
+tabletop.lay slot=0 what="coin" key=67 along=45
+```
+
+```result
+song.tracks[0].host.state.things[0].lies length: was 2, now 3
+```
+
+See also: [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift).
+
 ## tabletop.learn
 
 ```text
@@ -343,7 +439,36 @@ tabletop.level value=80
 song.tracks[0].host.state.level: was 100, now 80
 ```
 
-See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
+See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.light`](cmd-tabletop.md#tabletop-light).
+
+## tabletop.lift
+
+```text
+tabletop.lift slot=WHOLE [one=WHOLE] [t=WHOLE]
+```
+
+Takes one thing off a piano's strings, or all of them. The string is a piano's again.
+
+Table: Arguments of tabletop.lift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `one` | whole number | No |  |  | Which of the things that lie there, counted from 0. Leave it out for all of them. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with something on a piano's strings. Changes: the piano.
+
+```spl alone
+tabletop.use t=0 preset="piano-prepared"
+tabletop.lift slot=0 one=0
+```
+
+```result
+song.tracks[0].host.state.things[0].lies length: was 2, now 1
+```
+
+See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.carry`](cmd-tabletop.md#tabletop-carry).
 
 ## tabletop.light
 
@@ -371,7 +496,7 @@ tabletop.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 
 ## tabletop.mic
 
@@ -617,6 +742,35 @@ song.tracks[0].host.state.things[1].turn: was 90, now 45
 
 See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move), [`tabletop.turn`](cmd-tabletop.md#tabletop-turn).
 
+## tabletop.pluck
+
+```text
+tabletop.pluck slot=WHOLE key=WHOLE along=NUMBER [how=NUMBER] [t=WHOLE]
+```
+
+Plucks a string of a piano with a finger. It is heard, and the song does not change.
+
+Table: Arguments of tabletop.pluck
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `key` | whole number | Yes |  |  | Which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, 1 to 100. |
+| `how` | number | No |  |  | How hard, 1 to 100. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: nothing.
+
+```spl alone
+tabletop.use t=0 preset="piano-prepared"
+tabletop.pluck slot=0 key=55 along=30 how=60
+```
+
+The song does not change.
+
+See also: [`tabletop.finger`](cmd-tabletop.md#tabletop-finger).
+
 ## tabletop.pour
 
 ```text
@@ -645,7 +799,7 @@ tabletop.pour x=0 y=0 grams=20
 song.tracks[0].host.state.pour: added [0,0,20]
 ```
 
-See also: [`tabletop.pins`](cmd-tabletop.md#tabletop-pins), [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
+See also: [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.pluck`](cmd-tabletop.md#tabletop-pluck), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
 
 ## tabletop.preset
 
