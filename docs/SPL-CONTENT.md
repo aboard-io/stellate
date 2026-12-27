@@ -28,7 +28,7 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 
 ## What there is
 
-"Moved" is done, "moves" is next, "stays" has its reason.
+"Moved" is done. "Stays" has its reason.
 
 | Place | Holds | How many | Goes | Why |
 | --- | --- | --- | --- | --- |
