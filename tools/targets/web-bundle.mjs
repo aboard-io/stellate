@@ -122,7 +122,7 @@ export function bundle({ files, read, core, maps }) {
   let size = 0; const text = /** @type {Buffer[]} */ ([]), at = /** @type {Record<string, [number, number]>} */ ({});
   for (const f of waits) { const own = Buffer.from(slim(read(f).toString('utf8'), path.basename(f))), end = Buffer.from('\n;\n'); at[f] = [size, own.length]; text.push(own, end); size += own.length + end.length; }
   out.set('parts.js', Buffer.concat(text));
-  const known = read('later-index.js').toString('utf8'), told = known.replace(/\nfiles: \[\n/, () => '\npack: ' + JSON.stringify({ file: 'parts.js', at }) + ',\nfiles: [\n');
+  const known = read('later-index.js').toString('utf8'), told = known.replace(/\nfiles: \[\n/, () => '\npack: ' + JSON.stringify({ file: 'parts.js', size, at }) + ',\nfiles: [\n');
   if (told === known) throw new Error('ui/later-index.js is not of the known shape');
   out.set('later-index.js', Buffer.from(told));
   const now = (/** @type {string} */ f) => out.get(f) ?? read(f);

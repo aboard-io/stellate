@@ -11,12 +11,12 @@ try {
     page.on('pageerror', e => faults.push(e.message));
     await page.goto(site + '?demo=river#song');
     await page.waitForFunction(() => document.querySelector('#daw') && !document.querySelector('.loading'));
-    const early = await page.evaluate(() => S88Later.log.map(x => x.file + ' (for ' + x.by + ')'));
+    const early = await page.evaluate(() => S88Later.log.filter(x => x.by !== 'next').map(x => x.file + ' (for ' + x.by + ')'));
     assert.deepEqual(early, [], name + ': these waited, and were wanted before the song was on screen');
     await page.waitForFunction(() => window.S88Surface?.whole);
-    const play = await page.evaluate(async () => { const n = S88Later.log.length; await S88C.exec('transport.play'); await new Promise(ok => setTimeout(ok, 1500)); return S88Later.log.slice(n).filter(x => !/Library|splBackdrops|S88Pix|\.vid$|\.art$|Chapter/.test(x.by)).map(x => x.file + ' (for ' + x.by + ')'); });
+    const play = await page.evaluate(async () => { const n = S88Later.log.length; await S88C.exec('transport.play'); await new Promise(ok => setTimeout(ok, 1500)); return S88Later.log.slice(n).filter(x => !/^(next|gently)$|Library|splBackdrops|S88Pix|\.vid$|\.art$|Chapter/.test(x.by)).map(x => x.file + ' (for ' + x.by + ')'); });
     assert.deepEqual(play, [], name + ': these waited, and were wanted as it began to play');
-    const [scripts, bytes] = await page.evaluate(() => { const l = performance.getEntriesByType('resource').filter(r => /\.m?js(\?|$)/.test(r.name)); return [l.length, l.reduce((a, r) => a + r.decodedBodySize, 0)]; });
+    const [scripts, bytes] = await page.evaluate(() => { const later = S88Later.log.map(x => '/' + x.file), l = performance.getEntriesByType('resource').filter(r => /\.m?js(\?|$)/.test(r.name) && !later.some(f => r.name.includes(f))); return [l.length, l.reduce((a, r) => a + r.decodedBodySize, 0)]; });
     console.log(`${name}: ${scripts} scripts, ${Math.round(bytes / 1024)} KB`);
     assert.ok(scripts <= MOST.scripts && bytes <= MOST.bytes, `${name}: more than ${MOST.scripts} scripts or ${MOST.bytes} bytes`);
     assert.deepEqual(faults, []);

@@ -182,7 +182,7 @@ export async function plan() {
     f.why ||= [...odd, ...over.map(c => 'changes ' + c)].join('; ');
   }
   for (const group of say.together) { const l = files.filter(f => group.includes(f.file)), held = l.find(f => f.why); if (l.length !== group.length) throw new Error('tools/later.json: no file ' + group.find((/** @type {string} */ g) => !l.some(f => f.file === g))); if (held) for (const f of l) f.why ||= 'belongs with ' + held.file; }
-  for (const f of [...Object.keys(say.start), ...say.used]) if (!files.some(x => x.file === f)) throw new Error('tools/later.json: ' + f + ' is not a script of the page');
+  for (const f of [...Object.keys(say.start), ...say.used, ...say.next]) if (!files.some(x => x.file === f)) throw new Error('tools/later.json: ' + f + ' is not a script of the page');
   return { files, cards, owner, sets };
 }
 
@@ -211,7 +211,7 @@ export function write({ files, cards, owner, sets }) {
   });
   // (every command's name in its order, the lists being in it: a file at the start by its own ids)
   const order = files.filter(f => f.seen?.commands.length).map(f => JSON.stringify(at.has(f.file) ? f.file : f.seen?.commands.join(' ')));
-  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
+  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\nnext: ${JSON.stringify(say.next)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

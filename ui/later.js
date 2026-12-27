@@ -6,6 +6,7 @@
 //   S88Later.open(o)       puts the stand-ins in. o: { run(file) } where scripts are run some other way (node); { files } for these only
 //   S88Later.list(man, l)  every script in its order     waits(file) whether it is one of those that wait
 //   S88Later.ran(file)     whether it has run (a listener with nothing to do until then asks this)     need(file) runs it
+//   S88Later.gently(files) runs these one at a time, with room between them
 //   S88Later.fetch()       the files' text brought in and kept, so that they run with no network and no wait
 //   S88Later.commands(o)   for the registry (os/core/commands.js): the commands of the files that wait
 //   S88Later.told          fn(file, names) after each has run     log: what ran, when, how long, and what asked for it
@@ -14,7 +15,7 @@
 'use strict';
 /** keeps: what it puts in a list by name (S88LabStore, S88Hosts), found by bring */
 /** @typedef {{ keeps?: Record<string, string[]>, file: string, lines: number, names: Record<string, string>, with?: string[], needs?: string[], about?: number, commands?: [string, string, number, any][] }} Part */
-/** @typedef {{ shapes: string[], order: string[], files: Part[], pack?: { file: string, at: Record<string, [number, number]> } }} Index */
+/** @typedef {{ shapes: string[], order: string[], files: Part[], next?: string[], pack?: { file: string, size: number, at: Record<string, [number, number]> } }} Index */
 const I = /** @type {Index | undefined} */ (root.S88LaterIndex), doc = root.document;
 let all = I ? I.files : [], parts = new Map(all.map(p => [p.file, p])); const state = /** @type {Map<string, 'runs' | 'ran'>} */ (new Map());
 const log = /** @type {{ file: string, at: number, ms: number, by: string }[]} */ ([]), told = /** @type {((file: string, names: string[]) => void)[]} */ ([]);
@@ -35,7 +36,7 @@ const read = (/** @type {string} */ file) => {
 };
 const bring = async () => {
   if (!I || run || above()) return;
-  if (I.pack) { if (text) return; const r = await root.fetch(here + I.pack.file); if (!r.ok) throw missing(I.pack.file, r.status); text = new Uint8Array(await r.arrayBuffer()); return; }
+  if (I.pack) { if (text) return; const r = await root.fetch(here + I.pack.file + tag); if (!r.ok) throw missing(I.pack.file, r.status); const all = new Uint8Array(await r.arrayBuffer()); if (all.length !== I.pack.size) throw missing(I.pack.file, 'it is of another version'); text = all; return; }
   // (file by file, as they are written, they are asked for one at a time as each is used. With no network they would not come, so a page that can be used so has them)
   if (!root.navigator?.serviceWorker?.controller) return;
   for (const p of all) if (!own.has(p.file) && !state.has(p.file)) { const r = await root.fetch(here + p.file + tag); if (r.ok) own.set(p.file, await r.text()); }
@@ -144,8 +145,20 @@ const Later = root.S88Later = {
   },
   ran: (/** @type {string} */ file) => !parts.has(file) || state.get(file) === 'ran', need, commands, told, log,
   waits: (/** @type {string} */ file) => parts.has(file), did: (/** @type {string} */ file) => { done = file; }, probe: (/** @type {string} */ _s) => {},
+  /** files that something slow is about to use, run one at a time with room between them for a hand @param {string[]} files */
+  gently: async files => { for (const f of files) if (!Later.ran(f)) { await new Promise(r => setTimeout(r)); need(f, 'gently'); } },
   /** the song is on screen: the text of what waits is brought in when the page has nothing to do */
-  soon: () => { const go = () => Later.fetch().catch((/** @type {any} */ e) => { root.S88Faults?.warn('the parts of the page that wait', e); }); (root.requestIdleCallback || root.setTimeout)(go, root.requestIdleCallback ? { timeout: 6000 } : 2500); },
+  soon: () => {
+    const idle = (/** @type {() => void} */ go) => (root.requestIdleCallback || root.setTimeout)(go, root.requestIdleCallback ? { timeout: 6000 } : 250);
+    idle(async () => {
+      try { await Later.fetch(); } catch (e) { root.S88Faults?.warn('the parts of the page that wait', e); return; }
+      // then those that the first touch of a sound, a note or a fader is sure to use, one at a time
+      for (const f of I?.next || []) if (!Later.ran(f)) { await new Promise(r => idle(() => r(null))); try { need(f, 'next'); } catch (e) { return; } }
+    });
+  },
+  /** a page kept on this computer, or in an app, has them here: they are read before the song is opened, as a file asked for in
+   *  the middle of something comes from the network alone. Elsewhere there is nothing to wait for */
+  kept: async () => { if (I?.pack && (root.navigator?.serviceWorker?.controller || root.__JUCE__ || !/^http/.test(root.location.protocol))) await Later.fetch().catch(() => {}); },
   text: (/** @type {string} */ file) => { const at = I?.pack?.at[file]; return at && text ? new TextDecoder().decode(text.subarray(at[0], at[0] + at[1])) : own.get(file) ?? null; },
   fetch: () => coming || (coming = bring().catch(e => { coming = null; throw e; })),
   place: (/** @type {number} */ line) => { for (let i = places.length; i--;) if (line > places[i][0]) return { file: places[i][1], line: line - places[i][0] }; return null; },

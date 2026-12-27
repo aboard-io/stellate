@@ -1,5 +1,5 @@
 {
- "about": "What tools/later.mjs cannot tell from the code. start: files the page wants at once, and why. used: what is run by the time a song is on screen, whatever the song (tests/browser/start.mjs says so). together: files that are run as one, in this order. fine: what a file may do as it is loaded although it is late, and why. hooks: a name that others ask for by whether it is there, which has nothing to do until its file has been used: nothing stands in for it.",
+ "about": "What tools/later.mjs cannot tell from the code. start: files the page wants at once, and why. used: what is run by the time a song is on screen, whatever the song (tests/browser/start.mjs says so). together: files that are run as one, in this order. fine: what a file may do as it is loaded although it is late, and why. hooks: a name that others ask for by whether it is there, which has nothing to do until its file has been used: nothing stands in for it. next: what the first touch of a sound, a note or a fader uses, run when the song is on screen and the page has nothing to do.",
  "start": {
   "os/core/commands.js": "the registry of the commands",
   "os/core/lab-store.js": "the registry of the labs",
@@ -190,6 +190,26 @@
   "os/doc/cell-music.js",
   "os/doc/cells.js",
   "os/doc/clips.js",
-  "os/app/mod.js"
+  "os/app/mod.js",
+  "os/app/song.js"
+ ],
+ "next": [
+  "os/core/drum-machines.js",
+  "os/core/racks.js",
+  "kit/model-shapes.js",
+  "os/app/midi-knobs.js",
+  "kit/shape-box.js",
+  "kit/keybed.js",
+  "daw-lyrics.js",
+  "os/doc/limits.js",
+  "os/app/perform.js",
+  "os/core/filter-curves.js",
+  "os/app/sound.js",
+  "os/app/mix.js",
+  "os/app/arrange.js",
+  "os/app/notes.js",
+  "os/app/chords.js",
+  "os/app/desk.js",
+  "daw-performance.js"
  ]
 }

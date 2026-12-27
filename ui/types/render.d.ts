@@ -8,7 +8,7 @@ interface S88AppApi { render: any; }
 interface Window { S88Mkv: any; S88Later?: S88LaterApi; }
 /** the scripts that wait until they are used (ui/later.js) */
 interface S88LaterApi {
-  ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void;
+  ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void; gently(files: string[]): Promise<void>;
   knows(kind: string, id: string): boolean; bring(kind: string, id: string): void; brings(kind: string): void;
   commands(o: { put(spec: any): void; get(id: string): any }): any;
 }

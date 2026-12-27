@@ -46,7 +46,7 @@ const parts = () => {
     for (const [g, after, more] of MADE) if (g === f) { const i = endOf(js, after, 0); assert(i >= 0, f + ' has no ' + after); js = js.slice(0, i) + more + js.slice(i); }
     pack.at[f] = [text.length, js.length]; text += js + '\n;\n';
   }
-  return laid = { text, pack };
+  pack.size = text.length; return laid = { text, pack };
 };
 
 /** a file on its way out, with the faults in it: the file itself, or a joined one that has it in it */

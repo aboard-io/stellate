@@ -56,7 +56,7 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   // (the words first. The page works without them, so a second failure only goes to the console)
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
   const later = ['later-index.js', 'later.js'].map(load);
-  await Promise.all(later); window.S88Later.open();
+  await Promise.all(later); window.S88Later.open(); const kept = window.S88Later.kept();
   const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
   await Promise.all(words).catch(error => {
     let again = true;
@@ -72,7 +72,7 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   // (ui/later.js) is not among them: it is run when something in it is used
   const [man, page] = await Promise.all(['os/packages.json', 'page.json'].map(async f => (await fetch(f)).json()));
   await Promise.all(window.S88Later.list(man, page.files).filter(f => !window.S88Later.waits(f)).map(load));
-  await window.S88App.ready();
+  await kept; await window.S88App.ready();
   await window.S88Surface.open(); window.S88Later.soon(); setTimeout(() => window.S88FinishPacks?.(), 20000); window.S88Offline(); sessionStorage.removeItem('s88again');
 })().catch(e => {
   if (soundError) return;
