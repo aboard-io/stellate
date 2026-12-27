@@ -55,7 +55,7 @@ public:
         w.turn(w.self);
     }
     // the keys that go down or come up at sample i of the block, and how many samples there are to the next. whom: who played
-    int play(World& w, int from, int i, int most, uint32_t& whom) {
+    int play(World& w, int from, int i, int most, Some& whom) {
         int next = most;
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
@@ -71,7 +71,7 @@ public:
                 if (at < 0 || s.mute || note < 0 || note > 127) continue;
                 if (lifts) { p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
-                w.turn(s.slot); alone = 0; whom |= 1u << s.slot;
+                w.turn(s.slot); alone = 0; whom |= tabletop::some(s.slot);
                 if (Thing* t = w.thing[s.slot]) t->key(w, note, q.now[on[k] - 1].vel);
             }
             if (moved) tell(w, s.slot);
@@ -79,13 +79,13 @@ public:
         return next;
     }
     // is one of its keys down that was not struck at this very sample
-    uint32_t holds(const World& w, int from, int i) const {
-        uint32_t to = 0;
+    Some holds(const World& w, int from, int i) const {
+        Some to = 0;
         for (int k = 0; k < many; ++k) {
             const StruckNotes& q = *stand[k].notes;
             bool now = false;
             for (int j = 0; j < q.n; ++j) now = now || q.now[j].at == from + i;
-            if (!now && w.player[stand[k].slot].held()) to |= 1u << stand[k].slot;
+            if (!now && w.player[stand[k].slot].held()) to |= tabletop::some(stand[k].slot);
         }
         return to;
     }
@@ -93,10 +93,10 @@ public:
     void settle(World& w) { for (int k = 0; k < many; ++k) if (!stand[k].mute) std::copy_n(stand[k].notes->down, 4, w.player[stand[k].slot].keys); }
     int players() const { return many; }
     // the synths whose tracks sound somewhere in these samples of the block
-    uint32_t sounds(int at, int n) const {
-        uint32_t who = 0;
+    Some sounds(int at, int n) const {
+        Some who = 0;
         for (int k = 0; k < many; ++k) if (voiced[k])
-            for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= 1u << stand[k].slot; break; }
+            for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= tabletop::some(stand[k].slot); break; }
         return who;
     }
 
@@ -114,7 +114,7 @@ public:
                 const float cm = length(w.source(j) - me), g = Air::level(cm);
                 gain[i][j] = g; far[i][j] = w.air[j].delay(cm, sr);
                 if (top[j] * g < LEAST) continue;
-                reach[i] |= 1u << j; most = std::max(most, top[j] * g);
+                reach[i] |= tabletop::some(j); most = std::max(most, top[j] * g);
             }
             if (asks[i] && most * EAR * shut >= LEAST) listens[i] = EAR * shut;
         }
@@ -207,7 +207,7 @@ private:
     int many = 0, on[MOST_THINGS] = {}, up[MOST_THINGS] = {};
     Stand stand[MOST_THINGS];
     float top[MOST_THINGS] = {}, listens[MOST_THINGS] = {}, gain[MOST_THINGS][MOST_THINGS] = {}, far[MOST_THINGS][MOST_THINGS] = {};
-    uint32_t reach[MOST_THINGS] = {};
+    Some reach[MOST_THINGS] = {};
     bool voiced[MOST_THINGS] = {}, echoes[MOST_THINGS] = {}, aloud[MOST_THINGS] = {};
     Ear ear[MOST_THINGS][MOST_THINGS], wall[MOST_THINGS][SIDES][2];
 };

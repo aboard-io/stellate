@@ -271,7 +271,7 @@ struct Unit::State {
     // a band in a room (table/Band.h)
     Band band;
     RoomIs room;
-    uint32_t dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
+    Some dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
     int block = 0;                   // how far into the block the sound is
 
     explicit State(double rate) : sr(rate), kept(KEPT) {
@@ -348,10 +348,10 @@ struct Unit::State {
     }
     // who does not hear each thing through the air: what it is tied to, and all that its own sound comes from by strings
     void leads(const Spec& s) {
-        for (uint32_t& q : w.led) q = 0;
-        for (const String& q : s.strings) if (!q.belt) w.led[q.to] |= 1u << q.from;
+        for (Some& q : w.led) q = 0;
+        for (const String& q : s.strings) if (!q.belt) w.led[q.to] |= tabletop::some(q.from);
         for (int k = 0; k < s.things; ++k) for (int i = 0; i < s.things; ++i) if (w.led[i] >> k & 1) w.led[i] |= w.led[k];
-        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= 1u << q.to;
+        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= tabletop::some(q.to);
     }
     void stand(const Spec& s, int i) {
         w.put[i] = i < s.things ? s.put[i] : Put {};
@@ -649,7 +649,7 @@ struct Unit::State {
             w.turn(i);
             if (room.on || w.band) {
                 if (band.hears(i)) band.ears(w, i, in[i].l[0], in[i].r[0], n);
-                if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~(1u << i); break; }
+                if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~tabletop::some(i); break; }
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
@@ -673,7 +673,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             Air& a = w.air[i];
             if (!a.open) a.mic = false;
-            if (a.open || (w.hears & ~w.led[i] & ~(1u << i))) hear(i, *s.put[i].kind, n, mixL, mixR);
+            if (a.open || (w.hears & ~w.led[i] & ~tabletop::some(i))) hear(i, *s.put[i].kind, n, mixL, mixR);
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
         w.hearing = w.hears;
@@ -800,16 +800,16 @@ struct Unit::State {
                     bool asks[MOST_THINGS];
                     for (int k = 0; k < s.things; ++k) asks[k] = s.put[k].kind && s.put[k].kind->in && std::strcmp(s.put[k].kind->id, "piano") == 0;
                     band.look(w, room, mic, asks);
-                    for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= 1u << k;
+                    for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= tabletop::some(k);
                 }
                 if (asleep() && clk.running && !quiet()) idle = 0;
                 if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].high() * 0.6f }, k); }
             }
             int m = std::min(n - i, left);
             m = std::min(m, noted(s, c, i, m));
-            if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~(1u << k); }
+            if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~tabletop::some(k); }
             block = w.block = i;
-            const uint32_t loud = w.band ? band.sounds(i, m) : 0;
+            const Some loud = w.band ? band.sounds(i, m) : 0;
             dozes &= ~loud;
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
@@ -840,11 +840,11 @@ struct Unit::State {
     void sit(const Spec& s, const FxCtx& c) {
         Stand list[MOST_THINGS];
         int many = 0;
-        uint32_t taken = 0;
+        Some taken = 0;
         for (int k = 0; k < c.standing; ++k) {
             const Stand& q = c.stands[k];
             if (q.slot < 0 || q.slot >= s.things || !s.put[q.slot].kind || taken >> q.slot & 1 || !q.notes) continue;
-            taken |= 1u << q.slot; list[many++] = q;
+            taken |= tabletop::some(q.slot); list[many++] = q;
         }
         if (!many) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
         if (!w.band) idle = 0;
@@ -860,7 +860,7 @@ struct Unit::State {
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
         if (w.band) {
-            uint32_t whom = 0;
+            Some whom = 0;
             most = std::max(1, band.play(w, c.struckFrom, i, most, whom));
             if (whom) { idle = 0; dozes &= ~whom; }
             return most;
@@ -920,7 +920,7 @@ void Unit::hand(int slot, int what, int key, float at, float how) {
     if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || what < PLUCK || what > HIT) return;
     t->idle = 0;
     t->w.turn(slot);
-    t->dozes &= ~(1u << slot);
+    t->dozes &= ~tabletop::some(slot);
     t->w.thing[slot]->hand(t->w, Touch(what), key, at, how);
 }
 bool Unit::thrown(const Flown* list, int n, float rests) {

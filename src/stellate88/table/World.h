@@ -300,7 +300,7 @@ public:
         std::array<float, STEP> out {};
         if (silent || self < 0 || asked[self] >= MOST_EARS) return out;
         Ear* ear = ears[self][asked[self]++];
-        hears |= 1u << self;
+        hears |= tabletop::some(self);
         struct { float far, gain, clear; } to[MOST_THINGS];
         float round = 0;
         for (int i = 0; i < things; ++i) {
@@ -516,8 +516,8 @@ public:
     Air air[MOST_THINGS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
     uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples
-    uint32_t hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
-    uint32_t led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
+    Some hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
+    Some led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
     uint32_t next = 0;
     int samples = 0;
     // how large what sounds is: nearer than that it grows no louder

@@ -370,7 +370,7 @@ files: [
 {"file":"os/core/yard-player.js","lines":130,"hash":"1av8lx0ey59","names":{"S88YardPlayer":"o"}},
 {"file":"os/core/lab-s85.js","lines":59,"hash":"2abtucblwno","names":{"S88Lab85":"o"},"keeps":{"labs":["s85"]}},
 {"file":"os/core/host-studios.js","lines":87,"hash":"13x8bafefl4","names":{},"keeps":{"hosts":["drone","fourth","s85","acid","pulse","drum-and-bass","dub-cartridge","perform-desk","synth-drop-lab","tonnetz-lattice","harmony-lab","chords","melody"]}},
-{"file":"os/core/tabletop.js","lines":655,"hash":"k1fcfow9r4","names":{"S88Tabletop":"o"},"with":["os/core/tabletop.js","os/app/tabletop.js","os/app/stand.js"],"keeps":{"hosts":["tabletop","stand"]}},
+{"file":"os/core/tabletop.js","lines":655,"hash":"2erq2j0mo35","names":{"S88Tabletop":"o"},"with":["os/core/tabletop.js","os/app/tabletop.js","os/app/stand.js"],"keeps":{"hosts":["tabletop","stand"]}},
 {"file":"os/core/lab-takes.js","lines":12,"hash":"kcnulcojm9","names":{"S88LabTakes":"o"}},
 {"file":"os/core/drone-player.js","lines":79,"hash":"1gsan32plxl","names":{"S88DronePlayer":"o"}},
 {"file":"os/core/lab-drone.js","lines":98,"hash":"1bid42i6baz","names":{},"keeps":{"labs":["drone"]}},

@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const Solid = root.S88TableSolid, MOST = 24, HANDS = 8, FAR = 40000, VERSION = 1;
+const Solid = root.S88TableSolid, MOST = 64, HANDS = 8, FAR = 40000, VERSION = 1;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const num = (/** @type {any} */ v, /** @type {number} */ d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
 const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
