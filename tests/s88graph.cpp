@@ -119,6 +119,8 @@ void units() {
         p.note(0, 220, .8f); allocations = 0;
         auto a = p.run(.35); p.off(0); const auto b = p.run(.25);
         if (!finite(a) || !finite(b) || peakOf(a) > 200 || p.v[0]->broken() || allocations) { ++bad; names += " " + n + " (peak " + num(peakOf(a)) + ", broken " + std::to_string(p.v[0]->broken()) + ", " + std::to_string(allocations) + " allocations)"; }
+        // (whole instruments play what their config says: with none there are no waves, no voices on, no tracks of the engine's)
+        else if (n == "wavecube" || n == "dronelab" || n == "eightyfive" || n == "track") continue;
         else if (peakOf(a) < 1e-5 && n != "part:bolt" && n != "part:string.bridged" && n != "play:rattle") { // (these three sound only through something else they are joined to)
              ++silent; quiet += " " + n; }
     }
@@ -395,7 +397,7 @@ const char* const HALF = R"({"program":{"mc":1,"name":"HALF","code":[["BMULI",0,
 void effects() {
     std::printf("-- effects\n");
     std::string deaf, held, loud; double worst = 0; std::string slow; int n = 0;
-    for (const Decl* d : unit::all()) if (d->spread) {
+    for (const Decl* d : unit::all()) if (d->spread && d->findIn("left") >= 0) { // (not a whole instrument, which has no sound put in)
         ++n; bool good = false;
         const Json cfg = std::string(d->name) == "fx:program" ? Json::parse(HALF, &good) : Json();
         const auto play = [&](unit::Unit& u, double from, double secs, float spoil) { // its level, a tone put in
