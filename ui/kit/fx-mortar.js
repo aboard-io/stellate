@@ -25,12 +25,13 @@ function driven(kind, db) {
 /** V: the settings in their units, by id. Gives { in, out }, each against the loudest of what came in */
 function hit(v) {
   const out = new Float32Array(STEPS), drive = driven(v.KIND, v.DRIVE);
-  const fall = 1 - Math.exp(-DT / 0.018), slow = 1 - Math.exp(-DT / 0.4), up = 1 - Math.exp(-DT / 0.027), back = 1 - Math.exp(-DT / 0.14), hold = 18;
+  const fall = 1 - Math.exp(-DT / 0.018), slow = 1 - Math.exp(-DT / 0.4), up = 1 - Math.exp(-DT / 0.027), back = 1 - Math.exp(-DT / 0.14), eases = 1 - Math.exp(-DT / 0.009), wide = 0.032 / DT;
   const down = o => (o < -4 ? 0 : o > 4 ? -0.6 * o : -0.6 * (o + 4) * (o + 4) / 16);
-  let e1 = 0, e2 = 0, e3 = 0, wait = 0, gr = 0; const anew = 1 - Math.exp(-DT / 0.002);
+  let e1 = 0, e2 = 0, e3 = 0, mid = 0, top = 0, gr = 0; const anew = 1 - Math.exp(-DT / 0.002);
   for (let i = 0; i < STEPS; ++i) {
     const a = came(i * DT) * LOUDEST, eps = 3e-4;
-    if (a >= e1) { e1 = a; wait = hold; } else if (wait > 0) --wait; else e1 *= 1 - fall;
+    // (the most of the last 32 ms, smoothed on its way down: after its front a hit only falls, so that is how loud it was then)
+    top = i > wide && came((i - wide) * DT) * LOUDEST > a ? came((i - wide) * DT) * LOUDEST : Math.max(a, i > wide ? 0 : top); if (a > e1) e1 = mid = a; mid += (top - mid) * eases; e1 += (mid - e1) * eases;
     e2 = e1 > e2 ? e2 + (e1 - e2) * fall : e1; e3 = Math.max(e1, e3 * (1 - slow));
     const rises = Math.log((e1 + eps) / (e2 + eps)); e3 += (e1 - e3) * clamp((rises - 0.5) / 0.7, 0, 1) * anew; // (a new hit is what the rest is measured by)
     const tail = clamp(db((e3 + eps) / (e1 + eps)), 0, 25);
@@ -44,9 +45,13 @@ function hit(v) {
 /** how high the low note stands, S seconds after it began: 60 dB down at its end */
 const rings = (s, ring) => (s < 0 ? 0 : Math.pow(10, -3 * s / ring));
 
+/** the note that sounds: its own, or the song's key where it stands nearest to that (Mortar.cpp, settle) */
+function sounding(note, key) { note = Math.floor(note + 0.5); if (key < 0) return note; let d = (((key - note) % 12) + 12) % 12; if (d > 6) d -= 12; return note + d; }
+
 function shape(face) {
   const { sheet, small } = face, X = root.S88FxShapes, q = id => sheet.params.find(x => x.id === id);
   const values = (p = face.p()) => Object.fromEntries(IDS.map(id => [id, X.real(q(id), p[q(id).k] ?? q(id).def)]));
+  const sounds = v => sounding(v.NOTE, v.KEY > 0 ? face.key().root : -1);
   const LONG = 4, SOON = 0.03, WOKEN = 0.02, LOW = -36, HIGH = 11, FULL = 1.5; // the axes: seconds, more room for what comes soon; when the note begins; dB; the note against the kick
   const far = Math.log(1 + LONG / SOON), at01 = t => Math.log(1 + Math.max(0, t) / SOON) / far, time = u => SOON * (Math.exp(clamp(u, 0, 1) * far) - 1);
   let W = 1, up = 1, under = 1;
@@ -86,7 +91,7 @@ function shape(face) {
     const shut = pts => line(pts) + `L${f1(left + W)} ${f1(base)}L${left} ${f1(base)}Z`;
     if (!small) for (const [t, name] of [[0.01, '10 ms'], [0.1, '100 ms'], [1, '1 s']]) out.push(draw('fs-grid', `M${f1(px(t))} ${head}V${f1(ht - foot)}`), `<text x="${f1(px(t))}" y="${ht - 7}" text-anchor="middle">${name}</text>`);
     // the note: a lobe for each half of a turn, while there is room to draw one
-    const hz = 440 * Math.pow(2, (v.NOTE - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t - WOKEN, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
+    const note = sounds(v), hz = 440 * Math.pow(2, (note - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t - WOKEN, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
     const fine = Array.from({ length: Math.round(W * 2) + 1 }, (_, i) => time(i / (W * 2))), low = level > 0 && fine.map(t => [px(t), tone(t)]);
     const live = (word === 'live' || word === 'test') && heard;
     if (live) {
@@ -94,7 +99,7 @@ function shape(face) {
       for (let i = 0; i < heard.in.length; ++i) { const c = Math.round(at01(i * STEP) * W), z = cols[c] ||= [-200, -200, -200]; if (i < last) { z[0] = Math.max(z[0], heard.in[i]); z[1] = Math.max(z[1], heard.out[i]); } z[2] = Math.max(z[2], heard.key[i]); }
       // (soon after a hit a point is wider than a column: the line goes straight to the next)
       const pts = []; cols.forEach((z, c) => { if (z) pts.push([left + c, z]); });
-      const of1 = j => pts.filter(([, z]) => z[j] > -199).map(([x, z]) => [x, py(z[j] - heard.top)]), lobes = pts.map(([x, z]) => [x, ty(gain(z[2] - heard.top))]), shape = z => line(z) + `V${f1(base)}H${f1(z[0][0])}Z`, ends = left + at01(last * STEP) * W, m = face.id.replace(/\W/g, '-') + '-fades';
+      const of1 = j => pts.filter(([, z]) => z[j] > -199).map(([x, z]) => [x, py(z[j] - heard.top)]), lobes = pts.map(([x, z]) => [x, ty(gain(z[2] - heard.top))]), shape = z => (z.length ? line(z) + `V${f1(base)}H${f1(z[0][0])}Z` : ''), ends = left + at01(last * STEP) * W, m = face.id.replace(/\W/g, '-') + '-fades';
       // (it goes out of sight where the next hit came, and is not cut off)
       out.push(`<defs><linearGradient id="${m}g" gradientUnits="userSpaceOnUse" x1="${f1(ends - 36)}" x2="${f1(ends)}" y1="0" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="${f1(w)}" height="${f1(ht)}"><rect width="${f1(w)}" height="${f1(ht)}" fill="url(#${m}g)"/></mask></defs>`);
       out.push(`<g mask="url(#${m})">`, draw('fs-came', shape(of1(0))), draw('fs-in', line(of1(0))), draw('fs-does', shape(of1(1))), draw('fs-out', line(of1(1))), '</g>');
@@ -108,6 +113,8 @@ function shape(face) {
     if (!small) { // which line is which, and how much the glue takes
       const x = left + W - 78, row = i => head + 8 + i * 18, name = (i, id) => `<text x="${f1(x + 30)}" y="${f1(row(i) + 5)}">${msg(id)}</text>`;
       out.push(draw('fs-in', `M${f1(x)} ${f1(row(0))}h22`), name(0, 'mortar-in'), draw('fs-out', `M${f1(x)} ${f1(row(1))}h22`), name(1, 'mortar-out'));
+      // (the note as it sounds: in the song's key it is not always the one that was asked for)
+      if (level > 0) out.push(draw('fs-does strong', `M${f1(x)} ${f1(row(v.GLUE ? 3 : 2) - 4)}h22v8h-22Z`), `<text class="mo-note" x="${f1(x + 30)}" y="${f1(row(v.GLUE ? 3 : 2) + 5)}">${root.S88.noteName(note)}</text>`);
       if (v.GLUE) { const g = live ? clamp(-taken / 12, 0, 1) : 0; out.push(`<rect class="mo-takes" x="${f1(x - 26)}" y="${f1(row(2) - 4)}" width="48" height="8" rx="2"/>`, `<rect class="mo-took" x="${f1(x + 22 - 48 * g)}" y="${f1(row(2) - 4)}" width="${f1(48 * g)}" height="8" rx="2"/>`, name(2, 'mortar-glue')); }
     }
     out.push(draw('fs-floor', `M${left} ${f1(base)}H${f1(left + W)}`));
@@ -137,6 +144,6 @@ function board({ sheet, h, control, shown }) {
 const GROUP = { KIND: 0, DRIVE: 0, ATTACK: 1, SUSTAIN: 1, CRUNCH: 2, DAMP: 2, UNDER: 3, NOTE: 3, KEY: 3, RING: 3, GLUE: 4, THRESHOLD: 4, OUTPUT: 5 };
 const words = (sheet, g) => { const own = sheet.groups.find(z => z.knobs.some(k => g.knobs.includes(k))); return own ? own.label : ''; };
 
-root.S88Mortar = { shape, board, hit, rings, came, DT };
+root.S88Mortar = { shape, board, hit, sounding, rings, came, DT };
 if (typeof module !== 'undefined') module.exports = root.S88Mortar;
 })(typeof window !== 'undefined' ? window : globalThis);

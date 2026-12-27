@@ -50,6 +50,8 @@ try {
     assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); 
     await p.waitForFunction(() => document.querySelectorAll('.ff .fs-mortar .mo-own').length >= 1, null, { timeout: 5000 });
     await preset('Rumble under techno'); await p.locator('.ff .fs-mortar .mo-took').waitFor();
+    // the note that sounds is named: G1 in the key of D is D1
+    { const [says, is] = await p.evaluate(() => { const M = window.S88, s = M.song, n = 31, d = (((s.key || 0) - n) % 12 + 12) % 12; return [document.querySelector('.ff .fs-mortar .mo-note').textContent, M.noteName(n + (d > 6 ? d - 12 : d))]; }); assert.equal(says, is); }
     // which line is which, and what the glue takes: half of its 12 dB. The points stand on the settings' own line, and no line falls as a wall
     assert.deepEqual((await p.locator('.ff .fs-mortar .fs-art text').allTextContents()).filter(t => ['In', 'Out', 'Glue'].includes(t)), ['In', 'Out', 'Glue']);
     assert(Math.abs(await p.locator('.ff .fs-mortar .mo-took').getAttribute('width') - 24) < 4);

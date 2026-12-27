@@ -23,6 +23,7 @@ for (const [set, ...dbs] of JSON.parse(readFileSync(new URL('./fixtures/mortar-h
 ok(`a hit is drawn as the engine makes it, within ${worst.toFixed(1)} dB`);
 assert.equal(F.rings(0, 1), 1); assert.ok(Math.abs(20 * Math.log10(F.rings(1, 1)) + 60) < 1e-6 && F.rings(9, 0.05) < 1e-12);
 
+assert.deepEqual([[31, 2], [31, 7], [36, 11], [24, 5], [31, -1]].map(q => F.sounding(...q)), [26, 31, 35, 29, 31]); // (G1 in D is D1)
 assert.equal(sheet.presets.length, 16); assert.equal(new Set(sheet.presets.map(p => p.name)).size, 16);
 assert.equal(new Set(sheet.presets.map(p => JSON.stringify(p.values))).size, 16);
 const hard = sheet.presets.map(p => X.real(sheet.params[1], p.values[1] ?? starts[1])).sort((a, b) => a - b); assert.ok(hard[8] <= 7 && hard[15] <= 18, 'moderate: half of them drive by 7 dB or less');
