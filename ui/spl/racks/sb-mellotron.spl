@@ -1,14 +1,14 @@
-# SYNTHBOOK V.21 — MELLOTRON M400 (1963)
+# SYNTHBOOK V.21 — TAPE KEYBOARD (1963)
 # A strip of tape under each key with three tracks side by side: a flute, a section of strings, a choir, played by models here.
 # The capstan is never quite steady (WOW), the head never quite bright (TONE), PITCH is the motor's speed, and after eight
 # seconds the tape is at its end and the note stops, held or not.
 # @icon studioEast
-# @title Mellotron M400
+# @title Tape Keyboard
 # @about Eight seconds of tape a key: flute, strings and choir.
 use "east"
 
 track.select track=1
-let r = rack("MELLOTRON M400")
+let r = rack("TAPE KEYBOARD")
 style(r, "east")
 let c = module(r, "CAPSTAN")
 let speed = node(c, "speed", "NUMBER", {}, {}, {v: "PITCH"})

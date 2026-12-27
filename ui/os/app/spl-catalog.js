@@ -420,6 +420,7 @@ window.S88App.splFiles = {
     "cube-pipe",
     "cube-tide",
     "drone-lab",
+    "drum-circuits",
     "drums-cascade",
     "drums-glass",
     "drums-jacquard",
@@ -438,7 +439,6 @@ window.S88App.splFiles = {
     "radiophonic",
     "synthbook",
     "tape-table",
-    "tr-808",
     "videotape",
     "west"
   ],
@@ -5255,7 +5255,7 @@ window.S88App.splMetadata = {
   },
   "racks/model-d": {
     "icon": "studioEast",
-    "title": "Model D",
+    "title": "3 Oscillator Mono",
     "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
   },
   "racks/orrery-abacus": {
@@ -5860,17 +5860,17 @@ window.S88App.splMetadata = {
   },
   "racks/sb-additive": {
     "icon": "studioEast",
-    "title": "K5",
+    "title": "16 Harmonic Additive",
     "about": "Sixteen harmonics, each with a level of its own."
   },
   "racks/sb-cz101": {
     "icon": "studioEast",
-    "title": "CZ-101",
+    "title": "Phase Distortion",
     "about": "A cosine read by a bent clock, two lines of it."
   },
   "racks/sb-dx7": {
     "icon": "studioEast",
-    "title": "DX7",
+    "title": "6 Operator FM",
     "about": "Six sines in three pairs, one of each pair bending the other."
   },
   "racks/sb-ensemble": {
@@ -5880,22 +5880,22 @@ window.S88App.splMetadata = {
   },
   "racks/sb-juno60": {
     "icon": "studioEast",
-    "title": "Juno-60",
+    "title": "6 Voice + Chorus",
     "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
   },
   "racks/sb-mellotron": {
     "icon": "studioEast",
-    "title": "Mellotron M400",
+    "title": "Tape Keyboard",
     "about": "Eight seconds of tape a key: flute, strings and choir."
   },
   "racks/sb-ondes": {
     "icon": "studioEast",
-    "title": "Ondes Martenot",
+    "title": "Ring and Ribbon",
     "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them."
   },
   "racks/sb-ppg": {
     "icon": "studioEast",
-    "title": "PPG Wave",
+    "title": "Wavetable + Filter",
     "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
   },
   "racks/sb-radiophonic": {
@@ -5910,7 +5910,7 @@ window.S88App.splMetadata = {
   },
   "racks/sb-system55": {
     "icon": "studioEast",
-    "title": "System 55",
+    "title": "3 Oscillator Modular",
     "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
   },
   "racks/sb-theremin": {
@@ -5925,12 +5925,12 @@ window.S88App.splMetadata = {
   },
   "racks/sb-vcs3": {
     "icon": "studioEast",
-    "title": "VCS3",
+    "title": "Pin Matrix Synth",
     "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
   },
   "racks/sb-vector": {
     "icon": "studioEast",
-    "title": "Prophet VS",
+    "title": "4 Corner Vector",
     "about": "Four waves at the corners of a diamond, mixed by a stick."
   },
   "racks/sextant-bottle-row": {

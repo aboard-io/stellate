@@ -547,7 +547,7 @@ push(presets, plucked("Tumbi, model", {
 
 # ---- strings under a steel bar: legato notes slide
 
-push(presets, plucked("Dobro, model", {
+push(presets, plucked("Resonator guitar, model", {
   cat: "Guitar", group: "Acoustic guitar", home: 55, tags: ["pick", "slide"], patch: {glide: 60, glideMode: 1},
   about: "A steel bar on six strings over an aluminium cone; notes slide into one another.",
 }, 32, 60, "the model shapes its own decay: the bar lets each string ring and slide"))

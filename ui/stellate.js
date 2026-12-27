@@ -1447,7 +1447,7 @@ Object.assign(B.RANGES, {
   'Ney, model': [57, 84], 'Kaval, model': [62, 91], 'Quena, model': [67, 93], 'Tin whistle, model': [74, 97],
   'Uilleann pipes, model': [62, 86], 'Cornett, model': [57, 82], 'Khaen, model': [57, 86], 'Sho, model': [69, 90],
   'Qanun, model': [45, 88], 'Bouzouki, model': [48, 86], 'Saz, model': [50, 86], 'Theorbo, model': [31, 69],
-  'Dobro, model': [43, 80], 'Pedal steel, model': [47, 88], 'Cavaquinho, model': [62, 88], 'Charango, model': [67, 93],
+  'Resonator guitar, model': [43, 80], 'Pedal steel, model': [47, 88], 'Cavaquinho, model': [62, 88], 'Charango, model': [67, 93],
   'Tres, model': [55, 84], 'Tumbi, model': [62, 76], 'Jaw harp, model': [60, 88], 'Plucked cello, model': [36, 69],
   'Biwa, model': [40, 76], 'Pipa, model': [45, 88], 'Guqin, model': [36, 74], 'Guzheng, model': [38, 86],
   'Erhu, model': [62, 88], 'Jinghu, model': [69, 91], 'Sarangi, model': [48, 81], 'Bass viol, model': [38, 76],

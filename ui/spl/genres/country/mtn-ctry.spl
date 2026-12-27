@@ -40,7 +40,7 @@ let genre = {
   texture: {
     sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: -2,
   },
-  counter: {sound: "Dobro, model", plays: "answers", player: "DOBRO", level: 10},
+  counter: {sound: "Resonator guitar, model", plays: "answers", player: "RESONATOR", level: 10},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "FAMILY", level: -8},
   style: {mix: "COUNTRY", glue: 4},
 }
@@ -57,12 +57,12 @@ let reading = {
   meter: ["4/4", "3/4"],
   scale: ["penta major", "major"],
   chords: "few",
-  has: ["singer", "steel guitar", "violin", "mandolin", "dobro", "upright bass", "soprano"],
+  has: ["singer", "steel guitar", "violin", "mandolin", "resonator guitar", "upright bass", "soprano"],
   lacks: ["drum kit", "electric", "piano", "brass"],
   rhythm: "Even and light. The thumb alternates on the bass strings and the fingers fill in.",
   melody: "The five notes of a mountain ballad, with a leap up to the word that matters.",
   harmony: "First, fourth and fifth, and the same again a half step higher at the end.",
-  instruments: "Acoustic guitar, double bass, mandolin or autoharp, fiddle, dobro, voices.",
+  instruments: "Acoustic guitar, double bass, mandolin or autoharp, fiddle, resonator guitar, voices.",
   form: "Verse after verse of a story with a short refrain, each a little fuller than the last.",
   production: "Nashville players told to stay out of the way: soft, dry, the voice very near.",
   who: "Dolly Parton, Jean Ritchie, Loretta Lynn, Emmylou Harris, Patty Loveless",

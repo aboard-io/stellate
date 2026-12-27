@@ -1,4 +1,4 @@
-// The clavinet with its lid off (ui/table/things/clavinet, src/stellate88/table/Clavinet.h; its strings: src/stellate88/StruckKeys.cpp).
+// The electric clavichord with its lid off (ui/table/things/clavinet, src/stellate88/table/Clavinet.h; its strings: src/stellate88/StruckKeys.cpp).
 //   node tests/table/clavinet.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

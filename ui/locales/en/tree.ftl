@@ -1336,7 +1336,7 @@ tree-claves = Claves
 tree-clavi = Clavi
 
 # Choice for Struck model
-tree-clavinet = Clavinet
+tree-clavinet = Electric clavichord
 
 # Tape > Table
 tree-clean = Clean
@@ -2011,7 +2011,7 @@ tree-do = Do
 tree-do-it = Do it
 
 # Choice for Guitar model
-tree-dobro = Dobro
+tree-dobro = Resonator guitar
 
 # Picture > Cue
 tree-does = Does

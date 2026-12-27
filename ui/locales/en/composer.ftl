@@ -512,7 +512,7 @@ bass-style-disco = Octaves, root on the beat and its octave between
 # What a way to play the bass is: disco walk.
 bass-style-disco-walk = Octaves broken by scale runs
 # What a way to play the bass is: drill.
-bass-style-drill = An 808 that slides across the bar
+bass-style-drill = A long tuned kick that slides across the bar
 # What a way to play the bass is: drone.
 bass-style-drone = The tonic, held
 # What a way to play the bass is: drone and pulse.

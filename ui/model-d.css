@@ -1,4 +1,4 @@
-/* MODEL D SKETCH — Light chalky stained, folded 1970 hand-drawn schematic.
+/* THE MONO SYNTH — Light chalky stained, folded 1970 hand-drawn schematic.
  * Rough vector-stroked thick felt-tip handwriting (zero SVG fonts) & crooked
  * freehand walnut/aluminum panels; colored marker-ink signal flow bleeds into
  * the paper when powered on.
@@ -166,7 +166,7 @@
   mix-blend-mode: multiply;
 }
 
-/* Classic Model D rocker switches (blue, orange, white) */
+/* Classic mono synth rocker switches (blue, orange, white) */
 .md-rocker { cursor: pointer; }
 .md-rocker-body {
   fill: rgba(235, 230, 218, 0.6);

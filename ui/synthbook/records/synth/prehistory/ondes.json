@@ -1,6 +1,6 @@
 {
   "id": "synth/prehistory/ondes",
-  "title": "Ondes Martenot",
+  "title": "Ring and ribbon keyboard",
   "sentence": "A ring on a ribbon for the right hand, and one glass key for all the feeling.",
   "sound": "page:ondes",
   "chain": {
@@ -64,7 +64,7 @@
   "history": {
     "text": [
       {
-        "say": "Maurice Martenot was a cellist, and a radio operator in the First World War. He heard how valves whistle at each other, and first showed his instrument in Paris in 1928.",
+        "say": "Its inventor was a cellist, and a radio operator in the First World War. He heard how valves whistle at each other, and first showed his instrument in Paris in 1928.",
         "sure": "known",
         "from": [0]
       },
@@ -77,7 +77,7 @@
     "sources": [
       {
         "by": "Jean Laurendeau",
-        "title": "Maurice Martenot, luthier de l'électronique",
+        "title": "A life of its inventor",
         "year": 1990,
         "where": "Louise Courteau"
       },

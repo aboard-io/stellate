@@ -73,12 +73,12 @@
   "history": {
     "text": [
       {
-        "say": "Thaddeus Cahill had sent music down telephone lines from spinning wheels in the 1900s, with a machine of some two hundred tons. Laurens Hammond, a maker of clocks in Chicago, fitted the idea into a desk and patented it in 1934.",
+        "say": "Thaddeus Cahill had sent music down telephone lines from spinning wheels in the 1900s, with a machine of some two hundred tons. A maker of clocks in Chicago fitted the idea into a desk and patented it in 1934.",
         "sure": "known",
         "from": [0, 1]
       },
       {
-        "say": "He sold it to churches. Don Leslie of Los Angeles thought it sounded flat and built it a speaker with a turning horn about 1940. Hammond never approved.",
+        "say": "He sold it to churches. An engineer in Los Angeles thought it sounded flat and built it a speaker with a turning horn about 1940. The organ's maker never approved.",
         "sure": "known",
         "from": [1]
       },
@@ -97,7 +97,7 @@
       },
       {
         "by": "Scott Faragher",
-        "title": "The Hammond Organ: An Introduction to the Instrument and the Players Who Made It Famous",
+        "title": "A history of the tonewheel organ",
         "year": 2011,
         "where": "Hal Leonard"
       }
