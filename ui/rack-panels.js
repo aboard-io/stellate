@@ -64,7 +64,7 @@ function mains(g, t) {
 }
 /** settings side by side: two of one name each say whose they are (ALL: every one does, as the drums of a machine do) */
 function named(g, t, list, all) {
-  const name = p => p.label || p.name; return list.map(p => knob(g, t, p, { label: p.module && (all || list.filter(q => name(q) === name(p)).length > 1) ? p.module + ' ' + name(p).toLowerCase() : name(p) }));
+  const name = p => p.label || p.name; return list.map(p => knob(g, t, p, { label: p.module && (all || list.filter(q => name(q) === name(p)).length > 1) ? g.nice(p.module) + ' ' + g.nice(name(p)).toLowerCase() : name(p) }));
 }
 /** every setting it has, by the part it is on */
 function parts(g, t, control = knob) {

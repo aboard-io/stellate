@@ -9,6 +9,10 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "racks": {
+      "jobs": "Put a synth on a track, turn it, keep it, use it again; open its case, add a module, patch it, keep that",
+      "play": ["tools/compose/racks.cjs"]
     }
   },
   "wanted": {
