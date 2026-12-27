@@ -1,5 +1,5 @@
-// The drawer's modules for mixing and for playing live (ui/daw-mixing.js, ui/daw-playing.js): a sound dragged into a new group,
-// the group as a channel, the order of effects, what ducks one, the keys, recording into a part and a loop of sound.
+// The drawer's modules for mixing and for playing live (ui/daw-mixing.js, ui/daw-playing.js): a sound dragged into a new bus,
+// the bus as a channel, the order of effects, what ducks one, the keys, recording into a part and a loop of sound.
 //   node tests/browser/run.mjs plane-mixing
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
@@ -14,16 +14,17 @@ try {
 
   // where it goes: one drag, one step of undo. It is in the Console, which the mixer's own menu opens
   await tab('mix', 0); await page.locator('[data-k="mx.menu"]').click(); await page.getByRole('menuitem', { name: 'Console', exact: true }).click(); await page.waitForTimeout(300); const outs = () => song(s => s.tracks.map(t => t.out || 0).join('')); assert.match(await outs(), /^0+$/);
-  await drag('[data-drop=t2]', '[data-drop=new]'); assert.equal((await outs()).slice(0, 8), '00100000'); await drag('[data-drop=t3]', '[data-drop=g0]'); assert.equal((await outs()).slice(0, 8), '00110000');
-  await undo(); assert.equal((await outs()).slice(0, 8), '00100000'); await page.waitForTimeout(200);
-  // the group is a channel of the mixer, a sound's own channel says that it goes there, and the group's fader is a drag's one step
+  const had = await song(s => s.buses.length), n = String(had + 1), eight = async () => (await outs()).slice(0, 8);
+  await drag('[data-drop=t2]', '[data-drop=new]'); assert.equal(await eight(), `00${n}00000`); await drag('[data-drop=t3]', `[data-drop=g${had}]`); assert.equal(await eight(), `00${n}${n}0000`);
+  await undo(); assert.equal(await eight(), `00${n}00000`); await page.waitForTimeout(200);
+  // the bus is a strip of the mixer, a track's own strip says that it goes there, and the bus's fader is a drag's one step
   await page.locator('[data-k="mx.console"]').click(); await page.waitForTimeout(300);
-  assert.match(await card('group0').innerText(), /Group 1/); assert.match(await page.locator('[data-k="mxt2.out"]').innerText(), /Group 1/);
-  const f = await page.locator('[data-k=group0]').boundingBox();
+  const name = 'Bus ' + n, strip = 'bus' + had; assert.match(await page.locator(`[data-k=st${strip}]`).innerText(), new RegExp(name)); assert.match(await page.locator('[data-k="mxt2.out"]').innerText(), new RegExp(name));
+  await page.locator(`[data-k=${strip}]`).scrollIntoViewIfNeeded(); const f = await page.locator(`[data-k=${strip}]`).boundingBox();
   await page.mouse.move(f.x + f.width / 2, f.y + f.height * .3); await page.mouse.down(); await page.mouse.move(f.x + f.width / 2, f.y + f.height * .6, { steps: 6 }); await page.mouse.up();
-  const level = () => song(s => s.groups[0].level); assert.ok(await level() < 70); await undo(); assert.equal(await level(), 80); await page.waitForTimeout(200);
-  // the same by the keyboard: the menu over a channel
-  await page.locator('[data-k="mxt5.out"]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name: 'Group 1' }).click(); assert.equal((await outs()).slice(0, 8), '00100100');
+  const level = () => song((s, k) => s.buses[k].level, had); assert.ok(await level() < 70); await undo(); assert.equal(await level(), 80); await page.waitForTimeout(200);
+  // the same by the keyboard: the menu over a strip
+  await page.locator('[data-k="mxt5.out"]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name }).click(); assert.equal(await eight(), `00${n}00${n}00`);
 
   // the order of effects: by the signs on one, by its name taken to the other side of the next, and a step of undo for each
   await tab('effects', 6); const chain = () => song(s => s.tracks[6].inserts.map(x => x.type).join()); assert.equal(await chain(), 'TRANCE GATE,COMPRESSOR');

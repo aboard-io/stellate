@@ -248,16 +248,16 @@ try {
   for (let i = 0; i < 80 && await k(p, 'undo').getAttribute('aria-disabled') === 'false'; ++i) await p.keyboard.press('Enter');
   assert.equal(await p.evaluate(() => document.activeElement?.dataset.k), 'undo', 'nothing left to undo, and the keyboard is still there');
 
-  // ---- a group that is chosen and then gone leaves no page behind that cannot be drawn
-  await p.evaluate(() => { S88C.exec('group.add', { name: 'Band' }); });
+  // ---- a bus that is chosen and then gone leaves no page behind that cannot be drawn
+  await p.evaluate(() => { S88C.exec('bus.add', { name: 'Band' }); S88Surface.page.g.U.tab = 'mix'; S88Surface.page.g.paint(); });
   await p.waitForTimeout(150);
-  await k(p, 'hdgroup0').click().catch(() => p.locator('.head[data-bus=group0]').click());
+  await p.locator('[data-k^=stbus]', { hasText: 'Band' }).click();
   await k(p, 'dock.devices').click();
   await p.waitForTimeout(100);
   await k(p, 'undo').click();
   await p.waitForTimeout(200);
   assert.equal(await U(p, 'bus'), null);
-  assert.deepEqual(errors, [], 'the song is drawn without the group');
+  assert.deepEqual(errors, [], 'the song is drawn without the bus');
 
   // ---- a long song close up: every picture is no wider than a browser draws, and is there wherever one scrolls
   await p.evaluate(() => { const s = structuredClone(S88.song); for (const x of s.sections) x.repeat = 8; S88Doc.load(s); S88App.nav.open('song'); });
@@ -574,7 +574,7 @@ try {
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
   await k(q, 'mx.menu').click();
-  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group', 'Add a shared effect']);
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add bus', 'New bus with an effect']);
   await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
@@ -685,7 +685,7 @@ try {
     await send('touchEnd');
     await f.waitForTimeout(200);
   };
-  const whole = () => song(f, 'JSON.stringify([s.tracks, s.groups, s.fx, s.master])');
+  const whole = () => song(f, 'JSON.stringify([s.tracks, s.buses, s.master])');
   for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
     await f.evaluate(x => { S88Surface.visit(x); }, place);
     await f.waitForTimeout(700);

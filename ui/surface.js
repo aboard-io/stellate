@@ -295,7 +295,11 @@ function work(region, thing) {
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
-    (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
+    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box);
+    // (which rows have room is known when the strips are drawn, and the head of the dock says it)
+    const was = g.MX.says();
+    g.MX.draw(box);
+    if (g.MX.says() !== was) dock?.paint();
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
