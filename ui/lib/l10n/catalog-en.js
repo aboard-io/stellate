@@ -13251,6 +13251,7 @@ tablething-start-marble-works = Marble works
 tablething-start-marimba-clay = A marimba, coming apart
 tablething-start-crossing = Five wheels that cross
 tablething-start-piano-prepared = Piano in 3D, prepared
+tablething-start-trombone-piano = Trombone into the piano
 tablething-start-water-and-glass = Water and glass
 tablething-start-drone-clock = Drone clock
 tablething-start-snare-coins = A drum and two sticks

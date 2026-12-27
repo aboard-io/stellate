@@ -240,7 +240,7 @@ So choose the place where what plays it meets it, with the first grips in sight,
 
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
-"Start from". Slots `in` and `out` are the way in and the way out.
+"Start from". Two or more of them stand in a list. Slots `in` and `out` are the way in and the way out.
 
 ## An instrument on the Table
 

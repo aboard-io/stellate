@@ -164,7 +164,7 @@ export function check(name) {
   }
   // ---- a whole table to start from, if it brings one
   const table = read(here('start.json'));
-  if (table) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
+  if (table) try { const all = names(); for (const q of [JSON.parse(table)].flat()) { if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } } catch (e) { say('start.json does not read: ' + e.message); }
   // ---- its half of the engine
   if (t.native) {
     const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));
@@ -227,7 +227,7 @@ ${starts.map(row).join('\n')}
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
-  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s));
+  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).flatMap(s => JSON.parse(s));
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
