@@ -868,7 +868,7 @@ synthbook-legend-women = Women
 # Label of a control on a hand-drawn page.
 synthbook-legend-chant = Chant
 # Beside the drawing of CHANDELIER.
-synthbook-chandelier-about = Six arms of three candles. Each voice pushes three oscillators into its own ladder.
+synthbook-chandelier-about = Six voices, and each draws its own wave on the glass. Each voice pushes three oscillators into its own ladder.
 # Handwriting on the drawing of CHANDELIER.
 synthbook-chandelier-note = All 18 on one key!
 # Handwriting on the drawing of CHANDELIER, crossed out: what a reader might expect. What is true is beside it.
@@ -876,7 +876,7 @@ synthbook-chandelier-crossed-out = perfectly in tune
 # Handwriting on the drawing of CHANDELIER, in place of the words crossed out.
 synthbook-chandelier-instead = nearly!
 # Heading of a part of the drawing of CHANDELIER.
-synthbook-chandelier-box-1 = Three to an arm
+synthbook-chandelier-box-1 = Three to a voice
 # Heading of a part of the drawing of CHANDELIER.
 synthbook-chandelier-box-2 = The ladder
 # Heading of a part of the drawing of CHANDELIER.
