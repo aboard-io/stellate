@@ -377,7 +377,13 @@ try {
         await mouse.move(x, y);
         await mouse.down();
         await mouse.move(x + 30, y);
+        // (what is held is let go of by the first, ui/kit/hold.js, and the room is left by the next. The rest leave at once)
         await r.page.keyboard.press('Escape');
+        await r.page.waitForTimeout(100);
+        if (await r.page.locator('.room').count()) {
+          assert.equal(await r.evaluate(() => !!window.S88Plain.dragging), false, name + ' is let go of');
+          await r.page.keyboard.press('Escape');
+        }
         await r.page.locator('.room').waitFor({ state: 'detached' });
         await mouse.move(x + 60, y);
         const stuck = await r.evaluate(() => window.S88Plain.dragging);
