@@ -242,7 +242,7 @@ function edge(ev, k, i, view, lap = 0) {
     if (!was.far) { if (Math.abs(dx) < 4) return; was.far = true; Object.assign(chosen, { p, sel: i }); }
     const push = q.altKey, all = push ? Infinity : to; let at;
     // (the end of a progression that goes round: every round ends with it, and the one in the hand stays under the hand)
-    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? 256 : all - H.LEAST;
+    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? from + 64 : all - H.LEAST;
     // (at either end, or as near to it as a hand can tell: there one of the two is gone)
     const hair = Math.min(5 / wide, (line - from) / 2);
     if (want <= from + hair) at = list.length > 1 ? from : line;

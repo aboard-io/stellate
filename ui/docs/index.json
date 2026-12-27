@@ -14248,7 +14248,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-chord",
-  "cells": 45,
+  "cells": 47,
   "heads": [
    {
     "id": "chord-add",
@@ -14291,6 +14291,10 @@
     "text": "chord.kind"
    },
    {
+    "id": "chord-line",
+    "text": "chord.line"
+   },
+   {
     "id": "chord-move",
     "text": "chord.move"
    },
@@ -14313,6 +14317,10 @@
    {
     "id": "chord-semitone",
     "text": "chord.semitone"
+   },
+   {
+    "id": "chord-split",
+    "text": "chord.split"
    },
    {
     "id": "chord-suggest",
@@ -14341,6 +14349,10 @@
    {
     "id": "prog-fifth",
     "text": "prog.fifth"
+   },
+   {
+    "id": "prog-find",
+    "text": "prog.find"
    },
    {
     "id": "prog-keep",
