@@ -56,7 +56,7 @@ try {
       await p.evaluate(([s, [what, key, along]]) => S88C.exec('tabletop.lay', { slot: s, what, key, along }), [slot, done]); await rest(); const n = (await it()).lies.length - 1; assert.equal((await it()).lies[n][0], done[0]); await shot('done');
       const c = await grip(['lies', n, done[2] - (done[3] || 6)]); await drag([c[0], c[1]], [c[2], c[3]]); const at = (await it()).lies[n][2]; assert(Math.abs(at - done[2]) > 1, 'carried to ' + at); await undo(); await undo(); assert.equal(((await it()).lies || []).length, n);
     }
-    await p.evaluate(() => S88.play()); await rest(2600); assert((await p.evaluate(s => S88.status.tabletop.things[s][0], slot)) > 0.001, 'it sounds'); await shot('plays'); await p.evaluate(() => S88.stop());
+    await p.evaluate(() => S88.play()); await p.waitForFunction(s => S88.status.tabletop?.things?.[s]?.[0] > 0.001, slot, { timeout: 15000 }); /* (it sounds: not at one moment, which may lie between two notes) */ await rest(2600); await shot('plays'); await p.evaluate(() => S88.stop());
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await page.close(); console.log('ok   ' + kind + ' ' + width);
   }
   assert.deepEqual(errors, []);

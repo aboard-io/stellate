@@ -95,7 +95,6 @@ song.scale value="MINOR"
 mix.gain value=5
 mix.glue value=30
 mix.tape value=20
-sequence(0, [["I", "MIN"]])
 buses(["Small hall"])
 tracks(3)
 
@@ -168,5 +167,11 @@ part(5, "THE WAY HOME", 2, [5, 4, 3])
 part(6, "ON TOP", 2,       [6, 5, 4])
 part(7, "STRETTO", 2,      [7, 6, 0])
 part(8, "CLOSE", 2,        [8, 7, 5])
+
+# ---- the harmony the three voices make: down the circle of fifths in the episode, home by way of D minor and E, A major at the end
+prog.write text="SUBJECT: Am | Am@2 E@2 // ANSWER: Em | Em@2 B@2 // THIRD VOICE: Am | F/A Am/C Am/E E // EPISODE: Am Dm | G C"
+prog.write text="IN THE MAJOR: C G C F | F@1 C@2 G@1 // THE WAY HOME: C F | Dm E // ON TOP: Am Em Am Dm | Dm@1 Am@2 E@1"
+prog.write text="STRETTO: Am | Am@1 Am/C@1 Am/E@2 // CLOSE: F Dm7 Am/E E | A"
+prog.remove p=0
 section.select k=0
 say "FUGUE FOR THREE: " + len(song.sections) + " SECTIONS"
