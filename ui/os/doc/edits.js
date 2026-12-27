@@ -654,8 +654,9 @@ E.oneAtATime = (was, is, ops = []) => {
   const seen = /** @type {Set<string>} */ (new Set()), out = /** @type {Op[]} */ ([]);
   // (which of a SUB's ways is shown is no edit: its notes come and go as they were written)
   const shown = new Set(ops.filter(o => o.path[4] === 'subs' && o.path[6] === 'sel').map(o => o.path[1] + '.' + o.path[3]));
-  for (const { path } of ops) {
-    if (path[0] !== 'tracks' || path[2] !== 'patterns' || path.length < 4 || path.length > 4 && path[4] !== 'notes') continue;
+  for (const op of ops) {
+    const { path } = op;
+    if (E.asHeard.has(op) || path[0] !== 'tracks' || path[2] !== 'patterns' || path.length < 4 || path.length > 4 && path[4] !== 'notes') continue;
     const [, t, , p] = /** @type {[string, number, string, number]} */ (/** @type {unknown} */ (path)), k = t + '.' + p;
     if (seen.has(k) || shown.has(k)) continue;
     seen.add(k);
@@ -667,6 +668,9 @@ E.oneAtATime = (was, is, ops = []) => {
 };
 /** the ops that the rule put in itself: what was chosen by its number is counted again after them (notes.js) */
 E.byRule = /** @type {WeakSet<Op>} */ (new WeakSet());
+/** the ops that put notes somewhere else as they were (a clip that is moved: cells.js). Nobody wrote them now, so an old song's
+ * clip with notes over one another sounds there as it did */
+E.asHeard = /** @type {WeakSet<Op>} */ (new WeakSet());
 /** @param {number} t @param {number} p */
 const LP = (t, p) => T(t, 'patterns', p, 'lanes');
 E.addLane = (s, t, p, dst, play = 'LOOP') => [O.insert(LP(t, p), s.tracks[t].patterns[p].lanes.length, { dst, vals: Array(s.tracks[t].patterns[p].len).fill(-1), play, on: 1 })];

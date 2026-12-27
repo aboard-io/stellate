@@ -172,6 +172,9 @@ const HAND = {
 let owners = 0;
 function again(m, t, p) { const s = M.song, z = parts(s, t).filter(q => q.p === p); m.tracks[t].clips = m.tracks[t].clips.map(c => (z.some(q => q.from >= c.from && q.to <= c.to) ? { ...c, pat: O.clone(s.tracks[t].patterns[p]), hand: undefined, drawn: undefined } : c)); }
 /** an edit by hand that suits the song as it is */
+// (a note that is written or moved cuts one it lies on at its own pitch, a rule of the document that tests/commands/note-overlap.js
+// is about: here only notes that lie on none are changed so)
+const lies = (a, b) => a !== b && a.n === b.n && a.s < b.s + b.l && b.s < a.s + a.l;
 function handed(r, m) {
   const s = M.song, int = n => Math.floor(r() * n), some = q => r() < q, t = int(3), k = int(s.sections.length), p = patAt(s, t, k), pat = s.tracks[t].patterns[p];
   if (!pat) return null;
@@ -184,13 +187,13 @@ function handed(r, m) {
   const drum = s.tracks[t].mode === 3, i = int(pat.notes.length), q = pat.notes[i], mute = mine.some(({ c }) => c.mute.some(z => z[1]));
   // (notes that leave a SUB whose variants or LINKS they are of: what it does where it is not heard yet is the program's to say)
   const leaves = pat.spans && mine.some(({ c }) => (c.pat.subs || []).some(u => (u.vars.length > 1 || u.type === 'LINKS') && u.hi < 83));
-  if (!drum && some(0.3)) return !leaves && pat.notes.every(z => z.n < 100) ? ['notes', { t, p, up: 12 }] : null;
+  if (!drum && some(0.3)) return !leaves && pat.notes.every(z => z.n < 100 && !pat.notes.some(y => lies(y, z))) ? ['notes', { t, p, up: 12 }] : null;
   if (mute || pat.notes.some((z, j) => j !== i && z.s === q.s && full(z) === full(q))) return null;
   if (some(0.6)) return ['notes', { t, p, i, v: 1 + int(126) }];
   if (mine.some(({ c }) => c.pat.notes.concat(...(c.pat.subs || []).flatMap(u => u.vars.map(v => v.notes))).some(z => (z.p ?? 100) < 100 || z.group || z.lines?.length))) return null; // (the dice go by a note's place in the list)
   if (some(0.5)) return ['notes', { t, p, i, gone: true }];
   const s0 = int(pat.len), n = drum ? int(4) : 72 + int(12);
-  return pat.notes.some(z => z.s === s0 && z.n === n) || pat.spans && !mine.some(z => z.at.some(y => y[1] === s0)) ? null : ['notes', { t, p, add: { s: s0, n, l: 1, v: 99 } }];
+  return pat.notes.some(z => z.s === s0 && z.n === n || !drum && lies(z, { s: s0, n, l: 1 })) || pat.spans && !mine.some(z => z.at.some(y => y[1] === s0)) ? null : ['notes', { t, p, add: { s: s0, n, l: 1, v: 99 } }];
 }
 
 // ======================================================================= songs
