@@ -14,6 +14,7 @@ Object.assign(root.S88Face, {
       sampleRate: () => rate,
       call: (cmd, t, slot, place, mode) => page.ask(cmd, mode)
     });
+    root.S88.scaleSteps = () => null; // (a plug-in's song has no scale of its own: the major one)
     const host = {
       single: true, id: 'eq', at: { t: 0, slot: 0 }, color: page.about.accent,
       sheet: { ...sheet, params: sheet.params.map(q =>

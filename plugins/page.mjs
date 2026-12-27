@@ -37,7 +37,7 @@ const PAGES = {
 // `X?.f()`) may do without. A whole file is missed only in a rack's page and a drum machine's, which are most of the app; the others are small,
 // and their scripts have halves that only the app comes to. SPARE is what is called on ways that no plug-in takes: other instruments' faces, a mixer's EQ, a song given whole to an engine.
 const SPARE = { 'os/core/hosts.js': ['S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
-  'kit/controls.js': ['S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+  'kit/controls.js': ['S88Cube', 'S88.eqDb', 'S88.eqCurve', 'S88.filterUses'], 'rack-studio.js': ['S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.heldTime', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
 const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 function wants(js) {
   const files = new Map([...LANG, ...js].map(f => [f, bare(read(f))])), made = new Map(), all = [...files.values()].join('\n'), bad = new Set(), word = (w, t) => w === 'push' || new RegExp('(?<![.\\w$])' + w + '\\b').test(t);
