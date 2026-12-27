@@ -220,7 +220,7 @@ function tempoRow(W) {
   const t = S().tempo || [], [lo, hi] = tempoSpan(), near = b => M.bpmIn(b < 10 ? Math.round(b * 10) / 10 : Math.round(b)), at = v => lo + v * (hi - lo);
   // (above the line's top and below its foot a point goes on: an octave of tempo every 40 px)
   const past = (v, h) => (M.bpmIn(v > 1 ? hi * 2 ** ((v - 1) * h / 40) : lo * 2 ** (v * h / 40)) - lo) / (hi - lo);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15)), hide('tempo')), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), past, points: t.map(p => { const val = (p.bpm - lo) / (hi - lo); return { ...p, val, was: val }; }), text: v => Units.bpm(t.find(p => Math.abs(p.bpm - at(v)) < 1e-6)?.bpm ?? near(at(v))), set: (p, id) => act('tempo.points', { points: p.map(({ val, was, ...q }) => ({ to: 'LINE', ...q, bpm: val === was ? q.bpm : near(at(val)) })) }, id), done: paint }) };
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15)), hide('tempo')), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), past, points: t.map(p => { const val = (p.bpm - lo) / (hi - lo); return { ...p, val, was: val }; }), text: v => Units.bpm(t.find(p => Math.abs(p.bpm - at(v)) < 1e-6)?.bpm ?? near(at(v))), set: (p, id) => act('tempo.points', { points: p.map(({ val, was, ...q }) => ({ to: 'LINE', ...q, bpm: val === was ? q.bpm : near(at(val)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -350,7 +350,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   ]);
   const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off ? ' off' : '') }, h('b', null, what),
     h('button', { type: 'button', class: 'pl-b pl-q',
-      'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
+      'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
     cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
   const label = whole(l) ? msg('rows-lane-song-level') :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });

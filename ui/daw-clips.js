@@ -43,7 +43,17 @@ function draw(g, t, i, w, ht, ink) {
   const c = ((M.song.tracks[t] || {}).clips || [])[i]; if (!c || !TK.info(c.media)) return false;
   const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, x => c.at + (G.end - c.at) * x / w, w, ink); return picture.ready(c);
 }
-window.S88DawClips = { picture, draw };
+/** The edge under the hand, in bars. A take can run out, and a loop can only grow by whole passes.
+ * Keep the clock for the drag and use the same frame limits as clip.trim. */
+function trimPreview(c) {
+  if (!TK.info(c.media)) return null;
+  const clock = K.clock(M.song, M.tempoMap(M.song));
+  return (end, from, to) => {
+    const q = end === 'from' ? K.trimStart(c, from * 16, T, clock) : K.trimEnd(c, to * 16, T, clock);
+    return [q.at / 16, K.geo(q, T, clock).end / 16];
+  };
+}
+window.S88DawClips = { picture, draw, trimPreview };
 
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = M.song.tracks[t]; if (!tr || tr.mode !== 4 || !(tr.clips || []).length) return []; const col = g.color(t), secs = f => (f < 0.1 ? Units.ms(f * 1000) : Units.seconds(f));
