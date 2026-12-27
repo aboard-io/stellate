@@ -298,9 +298,9 @@ that is where three thicken. The third oscillator and the filter's contour bend 
 filter: the third at audio rate, before the ladder, inside the same half sample. WHOLE lets each contour run its attack and
 release whatever the key does. FOLLOW makes both shorter up the keyboard. ZERO starts them from nothing at each key. UNISON gives one key all eighteen.
 
-Its panel is six arms of three candles. A flame is as tall as that voice is loud, times how much of its oscillator is in the
-mix. Lean a candle and that oscillator is out by so many cents. Lower an arm and its filter closes. TUNE stands them all up and
-KNOCK knocks them about, each one step of undo. So the differences between voices are the player's, on top of UNWELL, which is the machine's own.
+Its panel has a glass on which a beam draws a figure for each voice (`docs/DISPLAYS.md`): its three waves pushed along three
+directions, after its own filter. Pull 1, 2 or 3 under a figure up or down and that oscillator is out by so many cents, and the
+figure turns as it beats. The handle beside it is its filter. TUNE puts them all straight and KNOCK sends them each another way, each one step of undo. So the differences between voices are the player's, on top of UNWELL, which is the machine's own.
 
 | Measured (`tests/classics.cpp chandelier`, native) | Here |
 | --- | --- |

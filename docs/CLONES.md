@@ -43,11 +43,11 @@ Each is a unit (`src/stellate88/Unit*.cpp`), a rack that mounts whole, with a ja
 
 | Ours | Its idea | What the drawing teaches | What its lamps say |
 | --- | --- | --- | --- |
-| SNAPPER | two filters are two jaws | the sound is what gets through between them. A jaw's peak is its teeth | each jaw lights as its filter nears singing |
+| SNAPPER | two filters are two edges of a band | the sound is what gets through between them, ribbon behind ribbon on a green tube (`docs/DISPLAYS.md`) | the note's partials, as high as the filters leave them |
 | BASEMENT | the sub is a cellar under a house | one oscillator, and its divided self below the ground line. The levels are lights in the rooms | the rooms, as loud as they are. The stairs are the steps |
 | CRICKET | an insect with a flat battery | the oscillators count a stair of 16. The battery sets how much the chips bend | the battery, and the legs at the oscillators' rates |
 | TANDEM | two riders on one frame | one key: both ride it. Two keys: the first takes the low one. The road is the filter, in three makes | which rider has which key |
-| TAPROOT | a tree and its undertones | each root's depth is its divider, 1 to 16 | the four counters' rings, and the root that just turned over |
+| TAPROOT | two tones and their undertones | each is a source of rings on a field of dies, so many times wider as it is divided, 1 to 16 | the four counters' marks as they come round, and a bulb over the step that is heard |
 | TRIPHAMMER | a wheel of eight cams | a cam has a pitch and a force. A key trips the next one, or the wheel turns by itself | the cam, and the three blows falling |
 
 ### The circuits
@@ -171,7 +171,7 @@ with a jack for each drum, and an example to listen to (`ui/spl/examples/drums-N
 
 | Machine | Its circuits | Its one idea |
 | --- | --- | --- |
-| MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A pond. A drum is a ring on the water, as wide as it is long; the six squares are six mayflies, and pulled apart they detune |
+| MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A phosphor grid. A drum is rings, as wide as it is long and as close as it is high; over them stand the six square waves, and pulled apart they detune |
 | SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry in dyed veneers. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
 | JACQUARD | A coil and a capacitor for each drum. COIL is how full the core is driven, and a full core rings sharp | The card is the pattern. Flip it, turn it, shift it, or stack two and see which holes the light still gets through |
 | LOOKING GLASS | The drums are worked out by us, kept in 8 bits by a μ-law, read by a clock that TUNE turns, and held between readings. The hat's memory loops all the time | The spectrum with a mirror in it, at half the clock. Turn TUNE and the mirror moves, and the drum's reflection with it |
