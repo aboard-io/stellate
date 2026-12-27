@@ -59,50 +59,6 @@ for (const c of A.STUDIOS) for (const f of c.tools) { const r = MC.compile(A.stu
   check(still[1] - still[0] < 0.5 && wow[1] - wow[0] > 20 && wow[0] < 990 && wow[1] > 1010, 'WOW AND FLUTTER: 1 kHz stays 1 kHz at rest (' + still.map(v => v.toFixed(1)).join(' to ') + '), and wanders with WOW up (' + wow.map(v => v.toFixed(0)).join(' to ') + ' Hz)');
   check(fl[1] - fl[0] > 4 && fl[1] - fl[0] < wow[1] - wow[0], 'WOW AND FLUTTER: FLUTTER alone shakes it less and faster (' + fl.map(v => v.toFixed(0)).join(' to ') + ' Hz)');
 }
-{ // OSCILLATOR BANK: its sines where they are tuned; TUNE moves them all; KEYED, silence until the track sounds
-  const quiet = new Float32Array(sr * 2), bank = play('OSCILLATOR BANK', [50, 50, 0, 0], quiet).L;
-  check(at(bank, 110, sr) > 0.05 && at(bank, 164.8, sr) > 0.04 && at(bank, 739.9, sr) > 0.02 && at(bank, 140, sr) < 0.005, 'OSCILLATOR BANK: sines at 110, 164.8 and 739.9 Hz, nothing at 140');
-  const up = play('OSCILLATOR BANK', [50, 100, 0, 0], quiet).L;
-  check(at(up, 220, sr) > 0.05 && at(up, 1479.8, sr) > 0.02 && at(up, 739.9, sr) < 0.005, 'OSCILLATOR BANK: TUNE at the top, the whole bank an octave up');
-  const burst = new Float32Array(sr * 2); for (let i = sr; i < sr * 1.5; ++i) burst[i] = 0.5 * Math.sin(i * 0.3);
-  const keyed = play('OSCILLATOR BANK', [50, 50, 100, 0], burst).L;
-  check(rms(keyed, 0, sr - 100) < 1e-4 && rms(keyed, sr + 2400, sr * 1.5) > 0.05 && rms(keyed, sr * 1.8) < 0.01, 'OSCILLATOR BANK: KEYED, silent until the track sounds, open while it does, shut after');
-  const hiss = play('OSCILLATOR BANK', [50, 50, 0, 100], quiet).L;
-  check(bright(hiss, sr) > bright(bank, sr) * 1.5, 'OSCILLATOR BANK: NOISE up, the ninth source is heard');
-  // its squares are the VCO block's, band-limited: one alone, tuned high (3100 Hz), has its odd harmonics at 1/n and
-  // next to nothing between them, where a square switched sample by sample folds its harmonics back
-  const g = A.studioGraph(toolNamed('OSCILLATOR BANK'));
-  for (const nd of g.nodes) { if (/^lvl\d$/.test(nd.id) && nd.id !== 'lvl6') nd.p.amt = 0; if (nd.id === 'tune6') nd.p.a = 3100; }
-  const c = MC.compile(g, 'SQUARE'), sq = MC.machine(c.prog, sr).run(quiet, quiet, [50, 50, 0, 0], 120, 0, 0).L.subarray(sr / 2, sr / 2 + 32768);
-  /** the share of x's power (dB) below 18 kHz away from the odd harmonics of hz: what a square folds back */
-  const folded = (x, hz) => {
-    const N = 32768, re = new Float64Array(N), im = new Float64Array(N);
-    for (let i = 0; i < N; ++i) re[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
-    for (let i = 1, j = 0; i < N; ++i) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
-    for (let len = 2; len <= N; len <<= 1) { const w = -2 * Math.PI / len; for (let i = 0; i < N; i += len) for (let k = 0; k < len / 2; ++k) { const cr = Math.cos(w * k), ci = Math.sin(w * k), a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr; re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi; } }
-    let tot = 0, off = 0; const near = f => { for (let h = hz; h < sr / 2; h += 2 * hz) if (Math.abs(f - h) < 60) return true; return false; };
-    for (let k = 4; k < N / 2; ++k) { const e = re[k] * re[k] + im[k] * im[k], f = k * sr / N; tot += e; if (!near(f) && f < 18000) off += e; }
-    return 10 * Math.log10(off / tot);
-  };
-  const naive = Float32Array.from({ length: 32768 }, (_, i) => ((i * 3100 / sr) % 1) < 0.5 ? 0.07 : -0.07);
-  const h1 = at(sq, 3100), h3 = at(sq, 9300), alias = folded(sq, 3100), raw = folded(naive, 3100);
-  check(c.ok && h3 / h1 > 0.28 && h3 / h1 < 0.35 && alias < raw - 15, 'OSCILLATOR BANK: a square band-limited, its third harmonic at ' + (h3 / h1).toFixed(3) + ' of the first; ' + alias.toFixed(1) + ' dB folded back below 18 kHz, where a square switched sample by sample folds ' + raw.toFixed(1));
-}
-{ // WOBBULATOR: the pitch swept either side of CENTRE by WIDTH
-  const quiet = new Float32Array(sr * 3), w = pitches(play('WOBBULATOR', [50, 50, 60, 50], quiet).L, sr / 2, 3 * sr), still = pitches(play('WOBBULATOR', [50, 0, 60, 50], quiet).L, sr / 2, 3 * sr);
-  check(Math.abs(still[0] - 400) < 3 && Math.abs(still[1] - 400) < 3 && w[0] < 250 && w[0] > 200 && w[1] > 540 && w[1] < 600, 'WOBBULATOR: 400 Hz with no WIDTH; with it at half, swept ' + w.map(v => v.toFixed(0)).join(' to ') + ' Hz');
-}
-{ // RING MODULATOR: the sum and the difference, and nothing of the tone itself
-  const tone = sine(440, 2), r = play('RING MODULATOR', [29, 0, 100, 50], tone).L, f = 20 * Math.pow(250, 0.29);
-  check(at(r, 440 + f, sr) > 0.1 && at(r, 440 - f, sr) > 0.1 && at(r, 440, sr) < 0.01, 'RING MODULATOR: 440 Hz times ' + f.toFixed(0) + ' Hz is ' + (440 - f).toFixed(0) + ' and ' + (440 + f).toFixed(0) + ' Hz, and no 440');
-  const lr = play('RING MODULATOR', [29, 100, 100, 50], tone, sine(60, 2, 1)).L;
-  check(at(lr, 500, sr) > 0.1 && at(lr, 380, sr) > 0.1 && at(lr, 440 + f, sr) < 0.01, 'RING MODULATOR: L X R at the top, the left times the right instead (380 and 500 Hz from 440 and 60)');
-}
-{ // OCTAVE FILTERS: a knob is two octaves
-  const low = sine(100, 1), high = sine(4000, 1);
-  const a = play('OCTAVE FILTERS', [100, 0, 0, 0], low).L, b = play('OCTAVE FILTERS', [100, 0, 0, 0], high).L, c = play('OCTAVE FILTERS', [0, 0, 0, 100], high).L, d = play('OCTAVE FILTERS', [0, 0, 0, 100], low).L;
-  check(rms(a, sr / 2) > 0.2 && rms(b, sr / 2) < 0.01 && rms(c, sr / 2) > 0.2 && rms(d, sr / 2) < 0.01, 'OCTAVE FILTERS: LOW alone passes 100 Hz and not 4 kHz; HIGH alone, the other way');
-}
 { // GRAIN CLOUD: the grains' pitch is how fast the heads cross the tape
   const tone = sine(440, 3), g = k => play('GRAIN CLOUD', [40, k, 0, 0], tone).L;
   const down = g(0), same = g(50), up = g(100);
@@ -196,21 +152,6 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
   const joined = await render(await held(), 2.5); let click = 0; const k0 = Math.round((8000 - n) / rate * sr); for (let i = k0 - 200; i < k0 + n + 400; ++i) click = Math.max(click, Math.abs(joined[i] - joined[i - 1]));
   let usual = 0; for (let i = 2000; i < 20000; ++i) usual = Math.max(usual, Math.abs(whole[i] - whole[i - 1]));
   check(rms(joined) > 0.01 && click < usual * 1.5, 'the splice: no click across the join');
-}
-// ---- STOP quiets a tool that sounds with no note (the WOBBULATOR, a test oscillator): the transport stopped, STOP's
-// AllOff silences the track's designs until it plays a note again
-{
-  await run('use "studios"\nsong.bpm value=120\nstage(1, 2)\ntool(0, "WOBBULATOR", [45, 60, 45, 80])\n');
-  const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
-  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
-  m._s88_init(sr, block); call('setSong', JSON.stringify(M.song));
-  const take = secs => { const n = Math.floor(secs * sr / block) * block, out = new Float32Array(n); for (let d = 0; d < n; d += block) { m._s88_process(block); out.set(m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + block), d); } return out; };
-  const before = rms(take(0.5), sr / 10);
-  call('allOff'); const after = rms(take(0.5), sr / 10);
-  call('noteOn', 0, 60, 100); const again = rms(take(0.5), sr / 10); call('noteOff', 0, 60);
-  call('allOff'); call('play'); const played = rms(take(0.5), sr / 10);
-  check(before > 0.01 && after < 1e-5 && again > 0.01 && played > 0.01, 'STOP quiets the WOBBULATOR, sounding with no note (' + before.toFixed(3) + ', then ' + after.toExponential(1) + '); a note on the track, or PLAY, brings it back (' + again.toFixed(3) + ', ' + played.toFixed(3) + ')');
 }
 // ---- the pieces: each card's script, from an empty machine, heard
 for (const card of A.STUDIOS) for (const p of card.pieces) {

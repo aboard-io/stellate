@@ -88,15 +88,15 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/model-d",
+      "to": "synth/analog/three-oscillator-mono",
       "why": "one voice of the kind, by the same maker, twelve years older"
     },
     {
-      "to": "synth/analog/prophet5",
+      "to": "synth/analog/five-voice-poly-mod",
       "why": "five voices of two oscillators, and a different filter"
     },
     {
-      "to": "synth/analog/matrix12",
+      "to": "synth/analog/twelve-voice-filtered",
       "why": "twice the voices, and wires for everything"
     }
   ],

@@ -5,7 +5,7 @@ import { dsp } from './graph.mjs';
 
 const promptAt = new Map([
   ['step', 2], ['mixstep', 4], ['djstep', 4], ['tapestep', 4], ['tapelisten', 4], ['tapehear', 4],
-  ['cubestep', 3], ['earstep', 1], ['chordstep', 1], ['formstep', 1], ['tunestep', 1], ['tunehear', 1],
+  ['earstep', 1], ['chordstep', 1], ['formstep', 1], ['tunestep', 1], ['tunehear', 1],
   ['sdk_step', 1]
 ]);
 

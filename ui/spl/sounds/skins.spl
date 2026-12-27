@@ -1,0 +1,14 @@
+# @title Skins and metal
+# @about The Synth Book's pages: skins and metal. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Skins and metal", kind: "sound",
+  about: "Drums, cymbals and all that keeps time.",
+  pages: {
+    gong: {
+      title: "Gong and water", sound: "thing:gong",
+      say: "A bronze gong hangs over a tank, and each key lets its beater fall. Let it down slowly while it rings: the water it has to move makes it heavier, and the note bends down with it. Bare wood wakes the high tones that felt leaves asleep.",
+      dials: {UP: "Held up", DEGREE: "Note", OCTAVE: "Octave", PLACE: "Struck at", HARD: "Beater", RING: "How long it rings"},
+      riff: "C3= C3=",
+    },
+  },
+}

@@ -608,9 +608,6 @@
  "mix.monoHz": {
   "src": "mix.monoHz value=258"
  },
- "mix.path": {
-  "src": "mix.path places=[{x: 107, y: 87, z: 64, t: 0}, {x: 50, y: 47, z: 47, t: 467}, {x: 66, y: 64, z: 64, t: 1400}]"
- },
  "mix.pdc": {
   "src": "mix.pdc"
  },
@@ -622,9 +619,6 @@
  },
  "mix.tape": {
   "src": "mix.tape value=84"
- },
- "mix.wander": {
-  "src": "mix.wander seed=8378"
  },
  "mod.add": {
   "src": "mod.add group=15"
@@ -1102,12 +1096,6 @@
  },
  "play.solarCommit": {
   "src": "play.solarCommit"
- },
- "play.stageEnergy": {
-  "src": "play.stageEnergy track=0"
- },
- "play.stagePos": {
-  "src": "play.stagePos track=0 x=0 y=0.35"
  },
  "play.storyCaption": {
   "src": "play.storyCaption scene=0 text=\"Warm light over the drums\""

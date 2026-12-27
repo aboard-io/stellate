@@ -37,7 +37,7 @@ Table: The shelves
 | **Racks** | Modular synthesizers: see [Racks](racks.md). |
 | **Studios** | Small instruments and desks: see [Studios and rooms](studios.md). |
 | **Pictures** | Scenes that move with a song: see [Video](video.md). |
-| **Learn** | Lessons, and pieces to follow along with. |
+| **Learn** | All that teaches: pieces to follow along with, reading and playing, music theory by subject, styles, sounds and mixing. |
 | **Scripts** | Scripts in SPL that you can read and change. |
 | **Manual** | The chapters of this manual. |
 

@@ -1,0 +1,12 @@
+# @title Reeds and pipes
+# @about The Synth Book's pages: reeds and pipes. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Reeds and pipes", kind: "sound",
+  about: "A tongue of cane or metal opens and shuts in the wind.",
+  pages: {
+    clarinet: {
+      title: "Clarinet", sound: "patches:clarinet-model", record: "model/wind/clarinet",
+      say: "One reed on a tube that is shut at the player's end. Only every other harmonic fits in such a tube, and that is the hollow sound of the low notes. Lift the breath slowly and hear the reed wake up.",
+    },
+  },
+}

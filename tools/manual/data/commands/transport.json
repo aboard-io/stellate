@@ -386,48 +386,6 @@
     "track.send"
    ]
   },
-  "play.stageCue": {
-   "about": "Changes the whole band at once in the bandstand studio.",
-   "args": {
-    "cue": "`\"POCKET\"` plays every track at an even level. `\"BREAK\"` leaves only the drums and the first track. `\"SWELL\"` makes everyone louder, with more of send effect A, and `\"SOLO\"` brings the selected track forward. `\"FILL\"` turns the fill steps on or off."
-   },
-   "ranges": {
-    "cue": "POCKET, BREAK, SWELL, SOLO, FILL"
-   },
-   "changes": "the mute, the level and the first send of the tracks",
-   "example": "track.select track=5\nplay.stageCue cue=\"SOLO\"",
-   "see": [
-    "play.stageEnergy",
-    "track.mute",
-    "transport.fill"
-   ]
-  },
-  "play.stageEnergy": {
-   "about": "Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.",
-   "changes": "the mute and the level of the track",
-   "example": "play.stageEnergy track=2\nsay song.tracks[2].level",
-   "see": [
-    "play.stageCue",
-    "track.level"
-   ]
-  },
-  "play.stagePos": {
-   "about": "Places a player on the stage of the bandstand studio. A player at the back is softer and has more of send effect A.",
-   "args": {
-    "x": "The place from left to right: -1 is the left, 0 the middle and 1 the right.",
-    "y": "The distance: 0.04 is the front of the stage and 0.96 the back."
-   },
-   "ranges": {
-    "x": "-1 to 1",
-    "y": "0.04 to 0.96"
-   },
-   "changes": "the pan, the level and the first send of the track",
-   "example": "play.stagePos track=2 x=-0.5 y=0.3",
-   "see": [
-    "track.pan",
-    "play.stageCue"
-   ]
-  },
   "play.storyCaption": {
    "about": "Writes the line of text on a panel of the storyboard studio.",
    "args": {
@@ -539,7 +497,6 @@
    "example": "transport.fill on=true\ntransport.fill on=false",
    "see": [
     "sel.field",
-    "play.stageCue",
     "live"
    ]
   },

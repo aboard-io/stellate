@@ -252,6 +252,7 @@ interface S88MenuApi {
 declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
+  lessonOrder?(): Record<string, string[]> | null;
   openStudio?(name:string,src?:string):void;
   mic(on: boolean): Promise<boolean>;
   micRead(): { buf: Float32Array; rate: number } | null;

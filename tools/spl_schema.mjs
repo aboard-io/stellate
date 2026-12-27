@@ -67,7 +67,7 @@ export function buildSpec() {
         library: 'room',
         requiredMeta: ['@title', '@icon', '@about'],
         requiredFields: ['title', 'surface', 'lesson'],
-        surfaces: ['rack', 'counterpoint', 'band', 'ear', 'mix', 'chords', 'melody', 'form', 'tape', 'dj', 'dnb', 'cube'],
+        surfaces: ['rack', 'counterpoint', 'band', 'ear', 'mix', 'chords', 'melody', 'form', 'tape', 'dj', 'dnb'],
         helpers: [...(ctx.libs.get('room')?.exports || [])].sort(),
       },
       lesson: {

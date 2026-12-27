@@ -1,0 +1,161 @@
+// THE VISUAL LAB, as the labs' store has it (lab-store.js): one picture and what is done to it, in the order it is done. The state is a
+// thing of the song's video as the video keeps it (ui/os/app/film-cut.js), so what is seen here is what is seen there:
+//   thing: { kind, name, what it shows, fx: [the steps, each { type, amount, a?, b?, set?, seed, off?, moves?, with?, marks? }], moves? }
+//   home: { i, id } where it stands in the video, or null when it has not been put there; to: the scene it goes to, from 1 (0: any)
+// moves: what moves a setting (ui/new-school.js, mover), beside the settings of the step, or of the picture, that it is about.
+// A setting is called by its step and its own name, "2.amount", counted from 1, or by its name alone where it is the picture's.
+// The page is ui/visual-lab.js, the commands ui/os/app/lab-visuals.js. Defines window.S88VisualLab.
+(function (/** @type {any} */ root) {
+'use strict';
+const Store = root.S88LabStore, msg = root.S88L10n?.t || ((/** @type {string} */ id) => id); if (!Store) return;
+const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'VSE', 'SCENE'], copy = Store.clone;
+const Film = () => root.S88App?.film, FX = (/** @type {string} */ type) => Film()?.fxOf(type), Moving = () => root.S88MovingPictures, School = () => root.S88NewSchool;
+const num = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+const text = (/** @type {any} */ v, d = '') => (typeof v === 'string' ? v : d);
+
+// <spl visuals> made by tools/content.mjs from ui/spl/rooms/visuals.spl: change it there
+/** @type {any[]} */
+const PRESETS = [
+  { id: 'newsreel', get name() { return msg('visual-look-newsreel'); }, steps: [{ type: 'DITHER', amount: 22, a: 10, b: 0 }, { type: 'SCRATCH', amount: 85, set: { lines: 45, dust: 45 } }, { type: 'GATE', amount: 80, set: { rate: 14, weave: 45, flicker: 40, edge: 60 } }] },
+  { id: 'exposure', get name() { return msg('visual-look-exposure'); }, steps: [{ type: 'STRIPS', amount: 80, set: { how: 'Double exposure', late: 2, across: 18, down: 0, size: 125 } }, { type: 'GATE', amount: 40, set: { rate: 18, weave: 25, flicker: 15, edge: 50 } }] },
+  { id: 'slipping', get name() { return msg('visual-look-slipping'); }, steps: [{ type: 'SLIP', amount: 32, set: { every: 2, hold: 25 } }, { type: 'SCRATCH', amount: 60, set: { lines: 20, dust: 25 } }, { type: 'GATE', amount: 70, set: { rate: 12, weave: 70, flicker: 20, edge: 35 } }] },
+  { id: 'burning', get name() { return msg('visual-look-burning'); }, steps: [{ type: 'BURN', amount: 18, set: { across: 62, down: 42 }, moves: { amount: { by: 'BAR', deep: 60 } } }, { type: 'SCRATCH', amount: 70, set: { lines: 15, dust: 60 } }, { type: 'GATE', amount: 55, set: { rate: 16, weave: 50, flicker: 55, edge: 45 } }] },
+  { id: 'negative', get name() { return msg('visual-look-negative'); }, steps: [{ type: 'STRIPS', amount: 100, set: { how: 'Difference', late: 1, across: 0, down: 0, size: 100 } }, { type: 'SPLIT', amount: 25, a: 0, b: 40 }] },
+  { id: 'torn', get name() { return msg('visual-look-torn'); }, steps: [{ type: 'TEAR', amount: 25, set: { how: 'Slide', rate: 10 }, moves: { amount: { by: 'BEAT', deep: 60 } } }, { type: 'SPLIT', amount: 30, a: 0, b: 10 }] },
+  { id: 'frozen', get name() { return msg('visual-look-frozen'); }, steps: [{ type: 'FREEZE', amount: 60, set: { every: 2, astray: 35 } }, { type: 'STUCK', amount: 20, a: 55, b: 30 }] },
+  { id: 'smeared', get name() { return msg('visual-look-smeared'); }, steps: [{ type: 'TEAR', amount: 70, set: { how: 'Smear', rate: 6 } }, { type: 'SMEAR', amount: 35, a: 25, b: 45 }] },
+  { id: 'underwater', get name() { return msg('visual-look-underwater'); }, steps: [{ type: 'BEND', amount: 14, set: { way: 'Across', waves: 3, speed: 25 } }, { type: 'BEND', amount: 10, set: { way: 'Down', waves: 2, speed: 18 } }, { type: 'STRIPS', amount: 35, set: { how: 'Double exposure', late: 0.5 } }] },
+  { id: 'tape', get name() { return msg('visual-look-tape'); }, steps: [{ type: 'TAPE', amount: 60, a: 45, b: 40 }, { type: 'BEND', amount: 3, set: { way: 'Across', waves: 14, speed: 70 }, moves: { amount: { by: 'LEVEL', deep: 25 } } }] },
+  { id: 'lamp', get name() { return msg('visual-look-lamp'); }, picture: { pic: 'lava', palette: 'HEAT', speed: 35, slant: 30, bend: 30 }, steps: [{ type: 'BEND', amount: 12, set: { way: 'Down', waves: 1.5, speed: 20 } }, { type: 'GATE', amount: 50, set: { rate: 24, weave: 10, flicker: 10, edge: 70 } }] },
+  { id: 'flower', get name() { return msg('visual-look-flower'); }, picture: { pic: 'bloom', palette: 'VAPOR', speed: 40, slant: 80, bend: 60 }, steps: [{ type: 'MIRROR', amount: 100, a: 45, b: 0 }, { type: 'TUNNEL', amount: 55, a: 30, b: 58 }, { type: 'SMEAR', amount: 30, a: 25, b: 45 }] },
+  { id: 'phosphor', get name() { return msg('visual-look-phosphor'); }, picture: { pic: 'tunnel', palette: 'PHOSPHOR', speed: 45, slant: 40, bend: 70 }, steps: [{ type: 'STRIPS', amount: 60, set: { how: 'Add light', late: 0.5, size: 110 } }, { type: 'TEAR', amount: 10, set: { how: 'Slide', rate: 8 }, moves: { amount: { by: 'LEVEL', deep: 45 } } }] },
+];
+// </spl>
+
+// ---------------------------------------------------------------- the state, whole
+const movers = (/** @type {any} */ o) => { const m = School()?.movers(o) || {}; return Object.keys(m).length ? { moves: m } : {}; };
+const mark = (/** @type {any} */ m) => { const x = (m?.x || []).filter(isFinite), y = (m?.y || []).filter(isFinite), n = Math.min(x.length, y.length, 200); return n && TOOLS.includes(m.tool) ? { tool: m.tool, wide: num(m.wide, .5, 40, 2), at: num(m.at, 0, 1, 0), x: x.slice(0, n), y: y.slice(0, n) } : null; };
+/** a step with every knob it has; one that nobody here knows (a library that has not come) as it is */
+const step = (/** @type {any} */ f) => {
+  const q = FX(f.type); if (!q) return copy(f);
+  const n = /** @type {any} */ ({ type: q.id, amount: num(f.amount, 0, 100, q.set.amount ?? 50), seed: Math.round(num(f.seed, 1, 9999, 1)), drive: text(f.drive, 'HELD') });
+  for (const k of ['a', 'b']) if (q[k]) n[k] = num(f[k], 0, 100, q.set[k] ?? 50);
+  if (q.knobs) n.set = Object.fromEntries(q.knobs.map((/** @type {any} */ x) => { const v = f.set?.[x.id]; return [x.id, x.choices ? (x.choices.includes(v) ? v : x.default) : num(v, x.min, x.max, x.default)]; }));
+  if (q.set.colour) n.colour = text(f.colour, q.set.colour);
+  if (f.off) n.off = true;
+  if (f.with?.kind) n.with = source(f.with);
+  if (Array.isArray(f.marks)) { const l = f.marks.map(mark).filter(Boolean).slice(0, MARKS); if (l.length) n.marks = l; }
+  return Object.assign(n, movers(f.moves));
+};
+/** a picture as the lab has it: what it shows, and nothing of where it stands */
+const source = (/** @type {any} */ o) => {
+  const kind = KINDS.includes(o?.kind) ? o.kind : 'MOVING', n = /** @type {any} */ ({ kind }), P = Moving();
+  if (kind === 'MOVING') { n.pic = P?.PICTURES.some((/** @type {any} */ p) => p.id === o?.pic) ? o.pic : 'plasma'; n.palette = P?.PALETTES[o?.palette] ? o.palette : 'STELLATE'; for (const [k, lo, hi, def] of P?.SETTINGS || []) n[k] = num(o?.[k], lo, hi, def); }
+  else if (kind === 'CLIP') { n.clip = text(o.clip, 'cat'); n.rate = num(o.rate, .125, 8, 1); if (text(o.tapePrint)) n.tapePrint = o.tapePrint; for (const k of ['fit', 'from', 'to', 'loop', 'loopBars', 'rev', 'clipLook', 'skip', 'skipB']) if (o[k] != null) n[k] = o[k]; }
+  else if (kind === 'PHOTO') n.photo = text(o.photo, 'city-at-night.png');
+  else if (kind === 'VSE') { n.gen = text(o.gen, 'GLOBE'); n.speed = num(o.speed, 0, 255, 64); }
+  else n.scene = text(o.scene);
+  n.name = text(o?.name) || (kind === 'MOVING' ? P?.PICTURES.find((/** @type {any} */ p) => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? n.clip : kind === 'PHOTO' ? n.photo.replace(/\.\w+$/, '') : kind === 'VSE' ? n.gen : 'Scene');
+  n.name = n.name.slice(0, 28);
+  if (o?.grade) n.grade = copy(o.grade);
+  return Object.assign(n, movers(o?.moves));
+};
+/** the steps of a look, whole */
+const stepsOf = (/** @type {any} */ p) => p.steps.map((/** @type {any} */ f) => step(copy(f)));
+const read = (/** @type {any} */ o) => {
+  const t = o?.thing || {}, h = o?.home;
+  return { thing: { ...source(t), fx: (Array.isArray(t.fx) ? t.fx : []).filter((/** @type {any} */ f) => f && typeof f.type === 'string').slice(0, MOST).map(step) }, home: h && Number.isInteger(h.i) && typeof h.id === 'string' ? { i: h.i, id: h.id } : null, to: Math.round(num(o?.to, 0, 512, 0)) };
+};
+
+// ---------------------------------------------------------------- the settings
+const SAID = /** @type {Record<string, string>} */ ({ speed: 'visual-speed', slant: 'visual-slant', bend: 'visual-bend', along: 'visual-along', px: 'visual-across', py: 'visual-down', rate: 'visual-speed', amount: 'visual-amount', seed: 'visual-other' });
+const dial = (/** @type {(string | number)[]} */ path, /** @type {string} */ name, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def, unit = '', by = 1) => ({ path, name, lo, hi, step: by, int: by === 1, def, show: (/** @type {number} */ v) => Math.round(v * 100) / 100 + unit });
+/** the settings of a picture: [name, range, start, unit] */
+const own = (/** @type {any} */ t) => (t.kind === 'MOVING' ? Moving().SETTINGS.map((/** @type {any} */ [k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'VSE' ? [['speed', 0, 255, 64, '']] : []);
+/** the knobs of a step, in the order they are shown: { k, label, lo, hi, def, step, unit } or { k, label, names } */
+const knobs = (/** @type {any} */ f) => {
+  const q = FX(f.type); if (!q) return [];
+  const l = /** @type {any[]} */ ([{ k: 'amount', label: msg(SAID.amount), lo: 0, hi: 100, def: q.set.amount ?? 50, step: 1, unit: '%', at: ['amount'] }]);
+  for (const k of ['a', 'b']) if (q[k]) l.push({ k, label: q[k], lo: 0, hi: 100, def: q.set[k] ?? 50, step: 1, unit: '%', at: [k] });
+  for (const x of q.knobs || []) l.push(x.choices ? { k: x.id, label: x.label, names: x.choices, at: ['set', x.id] } : { k: x.id, label: x.label, lo: x.min, hi: x.max, def: x.default, step: x.step || 1, unit: x.unit || '', at: ['set', x.id] });
+  return l;
+};
+const setting = (/** @type {any} */ s, /** @type {string} */ key) => {
+  const t = s.thing, m = /^(\d+)\.(\w+)$/.exec(String(key));
+  if (m) {
+    const i = +m[1] - 1, f = t.fx[i], x = f && (m[2] === 'seed' ? { label: msg(SAID.seed), lo: 1, hi: 9999, def: 1, step: 1, unit: '', at: ['seed'] } : knobs(f).find(q => q.k === m[2])); if (!x) return null;
+    const path = ['thing', 'fx', i, ...x.at], name = FX(f.type).name + ': ' + x.label;
+    return x.names ? { path, name, names: x.names } : dial(path, name, x.lo, x.hi, x.def, x.unit, x.step);
+  }
+  if (key === 'to') return dial(['to'], msg('visual-scene'), 0, 512, 0);
+  if (t.kind === 'MOVING' && key === 'pic') return { path: ['thing', 'pic'], name: msg('visual-picture'), names: Moving().PICTURES.map((/** @type {any} */ p) => p.name), values: Moving().PICTURES.map((/** @type {any} */ p) => p.id), also: (/** @type {any} */ _s, /** @type {any} */ v) => [[['thing', 'name'], Moving().PICTURES.find((/** @type {any} */ p) => p.id === v).name]] };
+  if (t.kind === 'MOVING' && key === 'palette') return { path: ['thing', 'palette'], name: msg('visual-colours'), names: Object.keys(Moving().PALETTES) };
+  const x = own(t).find((/** @type {any} */ q) => q[0] === key); return x ? dial(['thing', key], msg(SAID[key]), x[1], x[2], x[3], x[4], x[5]) : null;
+};
+const keys = (/** @type {any} */ s) => [...(s.thing.kind === 'MOVING' ? ['pic', 'palette'] : []), ...own(s.thing).map((/** @type {any} */ x) => x[0]), 'to', ...s.thing.fx.flatMap((/** @type {any} */ f, /** @type {number} */ i) => [...knobs(f).map(x => x.k), 'seed'].map(k => i + 1 + '.' + k))];
+/** where the movers of a setting are kept, and its name there; null for one that nothing can move */
+const moverAt = (/** @type {any} */ s, /** @type {string} */ key) => {
+  const x = setting(s, key), m = /^(\d+)\.(\w+)$/.exec(String(key)); if (!x || x.names || key === 'to' || key === 'speed' || key === 'rate' || m?.[2] === 'seed') return null;
+  return m ? { of: s.thing.fx[+m[1] - 1], k: m[2] } : { of: s.thing, k: key };
+};
+
+// ---------------------------------------------------------------- what can be done
+const NONE = 'There is no step ', FULL = 'A picture takes ' + MOST + ' steps at most';
+const there = (/** @type {any} */ s, /** @type {any} */ n) => s.thing.fx[n - 1];
+/** @type {Record<string, (s: any, a: any) => any>} */
+const acts = {
+  source(s, a) {
+    const o = a.thing || { kind: String(a.kind || '').toUpperCase(), ...Object.fromEntries([[({ MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', VSE: 'gen', SCENE: 'scene' })[String(a.kind || '').toUpperCase()] || 'of', a.of]]) };
+    if (!KINDS.includes(o.kind)) return 'A picture is ' + KINDS.join(', ');
+    if (o.kind === 'SCENE' && !o.scene) return 'Say which scene of the video, by its id';
+    const no = Film() && root.S88App.filmStock.unknown({ kind: o.kind, ...(o.tapePrint ? {} : { clip: o.kind === 'CLIP' ? o.clip : null }), photo: o.kind === 'PHOTO' && !String(o.photo).startsWith('data:') ? o.photo : null }); if (no) return no;
+    if (o.kind === 'MOVING' && !Moving().PICTURES.some((/** @type {any} */ p) => p.id === o.pic)) return 'A moving picture is ' + Moving().PICTURES.map((/** @type {any} */ p) => p.id).join(', ');
+    // (another moving picture keeps the colours and the shape a hand gave the last one)
+    const was = s.thing, keep = o.kind === 'MOVING' && was.kind === 'MOVING' ? { ...was, name: '' } : {};
+    s.thing = { ...source({ ...keep, ...o }), fx: was.fx };
+  },
+  add(s, a) {
+    const q = FX(a.type); if (!q) return 'There is no step called ' + a.type; if (s.thing.fx.length >= MOST) return FULL;
+    const at = a.at == null ? s.thing.fx.length : Math.max(0, Math.min(s.thing.fx.length, a.at - 1)); s.thing.fx.splice(at, 0, step({ type: q.id, ...copy(q.set) }));
+  },
+  remove(s, a) { if (!there(s, a.step)) return NONE + a.step; s.thing.fx.splice(a.step - 1, 1); },
+  shift(s, a) { const l = s.thing.fx; if (!there(s, a.step) || !there(s, a.to)) return NONE + (there(s, a.step) ? a.to : a.step); if (a.step === a.to) return 'It is there already'; l.splice(a.to - 1, 0, l.splice(a.step - 1, 1)[0]); },
+  on(s, a) { const f = there(s, a.step); if (!f) return NONE + a.step; if (a.on == null ? f.off : a.on) delete f.off; else f.off = true; },
+  moves(s, a) {
+    const x = moverAt(s, a.control); if (!x) return setting(s, a.control) ? 'Nothing can move that one' : 'There is no setting called ' + a.control + ' here';
+    const { control, by, ...more } = a, m = { ...x.of.moves }; if (!by) delete m[x.k];
+    else { const q = School().mover({ deep: m[x.k]?.deep, ...more, by: String(by).toUpperCase() }); if (!q) return 'What moves it is ' + School().WAYS.join(', '); m[x.k] = q; }
+    if (Object.keys(m).length) x.of.moves = m; else delete x.of.moves;
+  },
+  strip(s, a) {
+    const f = there(s, a.step); if (f?.type !== 'STRIPS') return 'That step has no second strip'; if (!a.kind && !a.thing) { delete f.with; return; }
+    const t = { thing: { kind: 'MOVING', fx: [] } }, no = acts.source(t, a); if (no) return no; const { fx, ...rest } = /** @type {any} */ (t.thing); f.with = rest;
+  },
+  mark(s, a) {
+    const f = there(s, a.step); if (f?.type !== 'SCRATCH') return 'That step is not drawn on'; const l = f.marks || []; if (l.length >= MARKS) return 'The film is full of marks';
+    const m = mark({ tool: 'SCRATCH', ...a, ...(a.tool ? { tool: String(a.tool).toUpperCase() } : {}) }); if (!m) return 'A mark has a tool, ' + TOOLS.join(', ') + ', and places across and down, 0 to 100';
+    m.x = m.x.map((/** @type {number} */ v) => Math.round(num(v, 0, 100, 0) * 10) / 10); m.y = m.y.map((/** @type {number} */ v) => Math.round(num(v, 0, 100, 0) * 10) / 10); f.marks = [...l, m];
+  },
+  unmark(s, a) { const f = there(s, a.step); if (!f?.marks?.length) return 'There is no mark on it'; f.marks.pop(); if (!f.marks.length) delete f.marks; },
+  look(s, a) {
+    const p = PRESETS.find(q => q.id === a.value || q.name === a.value); if (!p) return 'There is no look called ' + a.value;
+    s.thing = { ...source(p.picture ? { kind: 'MOVING', ...p.picture } : s.thing), fx: stepsOf(p) };
+  },
+};
+/** what a hand did that is no setting, found again: another picture, a step in, out or about, a switch, a mark, a mover */
+const rest = (/** @type {any} */ was, /** @type {any} */ is) => {
+  const l = /** @type {[string, any][]} */ ([]), a = was.thing.fx, b = is.thing.fx, bare = (/** @type {any} */ t) => { const { fx, ...n } = t; return n; }, shape = (/** @type {any[]} */ q) => q.map(f => f.type).join();
+  if (was.thing.kind !== is.thing.kind || ['clip', 'photo', 'gen', 'scene', 'tapePrint'].some(k => was.thing[k] !== is.thing[k])) l.push(['source', { thing: bare(is.thing) }]);
+  if (b.length === a.length - 1) { const i = a.findIndex((/** @type {any} */ f, /** @type {number} */ k) => !Store.same(f, b[k])); l.push(['remove', { step: i + 1 }]); }
+  else if (b.length === a.length + 1) { const i = b.findIndex((/** @type {any} */ f, /** @type {number} */ k) => !Store.same(f, a[k])); l.push(['add', { type: b[i].type, at: i + 1 }]); }
+  else if (b.length === a.length && !Store.same(a, b)) {
+    for (let i = 0, done = false; i < a.length && !done; i++) for (let j = 0; j < a.length && !done; j++) if (i !== j) { const q = a.slice(); q.splice(j, 0, q.splice(i, 1)[0]); if (Store.same(q, b)) { l.push(['shift', { step: i + 1, to: j + 1 }]); done = true; } }
+    if (shape(a) === shape(b)) b.forEach((/** @type {any} */ f, /** @type {number} */ i) => { if (!!f.off !== !!a[i].off) l.push(['on', { step: i + 1, on: !f.off }]); if ((f.marks?.length || 0) === (a[i].marks?.length || 0) + 1) l.push(['mark', { step: i + 1, ...f.marks.at(-1) }]); });
+  }
+  const at = (/** @type {any} */ s, /** @type {string} */ k) => { const x = moverAt(s, k); return x?.of.moves?.[x.k]; };
+  if (shape(a) === shape(b)) for (const k of keys(is)) if (moverAt(is, k) && !Store.same(at(was, k), at(is, k))) l.push(['moves', { control: k, by: '', ...at(is, k) }]);
+  return l;
+};
+Store.define({ id: 'visualLab', title: 'VISUAL LAB', fresh: () => read(null), read, setting, keys, acts, rest });
+root.S88VisualLab = { KINDS, TOOLS, MOST, MARKS, PRESETS, source, step, stepsOf, knobs, own, moverAt };
+})(typeof window !== 'undefined' ? window : globalThis);
