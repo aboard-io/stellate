@@ -128,7 +128,7 @@ The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
   most like it), `degree`, `say` (what it says of one key: in it, on the way up, down, a rest), `phrase`.
 - A song: `now(song)` (what of the shelf it still keeps to), `why(song)` (what is in it, named, with only what can be counted).
 
-## Public API: `S88Changes`, `S88ChordHelp`, `S88ChordWhy`
+## Public API: `S88Changes`, `S88ChordHelp`, `S88ChordWhy`, `S88ChordHabits`
 
 The chords of the harmony lessons, and what a chord does where it stands.
 
@@ -139,12 +139,14 @@ The chords of the harmony lessons, and what a chord does where it stands.
   song holds them, and a thing on the shelf to hear it by. `find(song, bar)`: which chord sounds there.
 - `S88ChordWhy.at(list, key, i, {turns})`: why chord `i` is there: `{id, kind, head, says, a, facts, next}`. `facts` are read from the
   notes that sound: which stay, which move and how far, what the bass does.
-- `S88ChordWhy.offers(list, key, i, {turns, set})`: six or seven chords to add after `i` (or to put in its place), of several kinds:
+- `S88ChordWhy.offers(list, key, i, {turns, set})`: up to eight chords to add after `i` (or to put in its place). Five are what most often comes there; the others are of the kinds that are missing:
   home, away, tension, surprise and colour. `inversions(list, key, i)`: its inversions by their lowest note, each with a reason, the
   one that leads best marked. `smooth(list, key)`: the inversions that ask the least of the bass.
 
 ## Files
 
+- `S88ChordHabits`: `{major, minor}`, what chord follows what in the progressions of the genres and how many times, by root over
+  home and kind. Written by `node tools/chord_habits.mjs`; `--test` says how often the chord that came next is offered.
 - `theory.js`
 - `phrase.js`
 - `counterpoint.js`

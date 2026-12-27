@@ -143,6 +143,7 @@ files: [
 {"file":"os/music/line.js","lines":73,"names":{"S88Line":"o"}},
 {"file":"os/music/changes.js","lines":99,"names":{"S88Changes":"o"}},
 {"file":"os/music/chord-help.js","lines":71,"names":{"S88ChordHelp":"o"}},
+{"file":"os/music/chord-habits.js","lines":111,"names":{"S88ChordHabits":"o"}},
 {"file":"os/music/chance.js","lines":245,"names":{"S88Chance":"o"}},
 {"file":"os/music/chord-line.js","lines":176,"names":{"S88Chords.read":"f","S88Chords.write":"f","S88Chords.symbol":"f","S88Chords.keep":"f","S88Chords.one":"f"}},
 {"file":"os/music/tuning-line.js","lines":309,"names":{"S88TuningLine":"o"}},

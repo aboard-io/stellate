@@ -800,7 +800,7 @@ type ChordEffect = 'home' | 'away' | 'tension' | 'surprise' | 'colour';
 interface ChordReason { id: string; kind: string; head: string; says: string; a: Record<string, any>; facts: ChordFacts | null; next: any }
 interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
-interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; turn: ChordTurn | null }
+interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
 interface S88ChordWhyApi {
   at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
   offers(list: any[], key: any, i: number, o?: { turns?: boolean; set?: boolean; most?: number }): ChordOffer[];
