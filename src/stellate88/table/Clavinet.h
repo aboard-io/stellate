@@ -212,6 +212,7 @@ public:
     }
     bool struck(World& w, const Blow& q) override {
         const Vec p = w.me().local(q.at);
+        if (q.press > 0) return true;
         if (q.with == WRENCH) { // (a quarter turn of a pin is half a semitone)
             int i = q.key >= LOW && q.key < LOW + KEYS ? q.key - LOW : -1; float d = 0.75f;
             for (int k = 0; i < 0 && k < KEYS && std::fabs(p.x - PINS) < 1.9f; ++k) if (const float off = std::fabs(p.y - pinAt(LOW + k)); off < d) { d = off; i = k; }

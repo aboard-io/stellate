@@ -271,7 +271,7 @@ public:
         else { ++b.blows; b.rung = 0.4f; if (heard) shell.hit(force, r, soft, q.when, b.blows * 7919u + w.seed); }
     }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1); }
-    bool struck(World& w, const Blow& q) override { if (q.with == WRENCH) turns(w, q); else hit(w, q); return true; }
+    bool struck(World& w, const Blow& q) override { if (q.press > 0) return true; if (q.with == WRENCH) turns(w, q); else hit(w, q); return true; }
     int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
         const Put& p = w.put[me];
         const Vec q = p.local(near);

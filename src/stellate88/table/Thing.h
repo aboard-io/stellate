@@ -86,6 +86,7 @@ struct Blow {
     float when = 0;                   // samples into the step
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
+    float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
     int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
     float joules() const { return 0.5e-7f * grams * speed * speed; }
@@ -94,7 +95,7 @@ struct Blow {
 class World;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 300;
+constexpr int MOST_MORE = 380;
 
 class Thing {
 public:

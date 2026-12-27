@@ -119,6 +119,7 @@ struct OpenKey {
     double cents[3], hit[3];  // each string's pitch off the key's, and how hard the hammer meets it (they add up to the strings)
     double knock[9], release[9], knockPow, forceRef, board, boardPow; // the case by band, linear, at a blow and at a key let go; the board's share of the hammer's newtons
     double body, gain;        // the board's lift under the strings, and the output's trim
+    double rampMs, buzz;      // how long the damper's felt takes to settle after a mf note, and how loud the string is against it until then
 };
 struct OpenPartial {
     double w[3], loss;        // each string's, radians a second, and what a string alone loses, 1/s
