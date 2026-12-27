@@ -5,6 +5,6 @@
 # @about Horns from a toy band, playing in earnest.
 use "classics"
 
-track.select t=1
+track.select track=1
 sextant(rack("SEXTANT TIN HORNS"), "tin-horns", {})
-note.add notes=[{s: 0, n: 55, l: 5, v: 90}, {s: 6, n: 60, l: 3, v: 84}, {s: 10, n: 59, l: 5, v: 88}]
+note.add notes=[[0, "G3", 5, 90], [6, "C4", 3, 84], [10, "B3", 5, 88]]

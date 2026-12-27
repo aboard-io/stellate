@@ -7,20 +7,20 @@
 # @about Nine drawbars, percussion, key click, and a speaker that turns.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("TONEWHEEL B-3")
 style(r, "east")
 let wheels = [["16", 0.5], ["5 1/3", 1.4983], ["8", 1], ["4", 2], ["2 2/3", 2.9966], ["2", 4], ["1 3/5", 5.0397], ["1 1/3", 5.9932], ["1", 8]]
 let m = module(r, "DRAWBARS")
 let sum = ""
 for w in wheels as k
-  let o = node(m, "bar" + str(k + 1), "LFO", {}, {}, {depth: w[0]})
+  let o = node(m, f"bar{k + 1}", "LFO", {}, {}, {depth: w[0]})
   set(o, "hz", w[1])
   set(o, "depth", [0.6, 0.18, 0.85, 0.41, 0.06, 0.23, 0.02, 0.03, 0.1][k])
   if k == 0
     sum = o
   else
-    let a = node(m, "sum" + str(k), "ADD", {}, {}, {})
+    let a = node(m, f"sum{k}", "ADD", {}, {}, {})
     wire(sum, a, 0)
     wire(o, a, 1)
     sum = a
@@ -67,7 +67,7 @@ let env = adsr(r, "CONTACTS", 3, 100, 1)
 let vca = amp(r, "SWELL")
 set("contacts.r", "v", 14)
 for k in ["g1", "g2", "g3"]
-  set("mix." + k, "amt", 1)
+  set(f"mix.{k}", "amt", 1)
 end
 patch(jack(bars, 0), mix.in1)
 patch(jack(plevel, 0), mix.in2)
@@ -86,5 +86,5 @@ patch(jack(back, 0), r.out)
 design.whole id="tonewheel" fx=["ROTARY"]
 play(r, 400)
 patch.value key="gain" value=-2.00
-pattern.len value=16
-note.add notes=[{s: 0, n: 48, l: 7, v: 100}, {s: 0, n: 55, l: 7, v: 100}, {s: 0, n: 64, l: 7, v: 100}, {s: 8, n: 53, l: 7, v: 100}, {s: 8, n: 57, l: 7, v: 100}, {s: 8, n: 63, l: 7, v: 100}]
+pattern.length value=16
+note.add notes=[[0, "C3", 7], [0, "G3", 7], [0, "E4", 7], [8, "F3", 7], [8, "A3", 7], [8, "D#4", 7]]

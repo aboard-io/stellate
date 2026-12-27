@@ -9,7 +9,7 @@ def corner(x, y, z)
 end
 
 def small()
-  track.select t=2
+  track.select track=2
   return play_on(cube("wave", [2, 2, 1], corner), "A")
 end
 

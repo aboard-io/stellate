@@ -47,14 +47,14 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 3}, # INTONATION
-  {scene: "s2", bars: 3}, # ANTIPHON 1
-  {scene: "s3", bars: 4}, # PSALM 1
-  {scene: "s4", bars: 3}, # ANTIPHON 2
-  {scene: "s5", bars: 4}, # PSALM 2
-  {scene: "s6", bars: 4}, # ANTIPHON 3
-  {scene: "s7", bars: 3}, # DOXOLOGY
-  {scene: "s8", bars: 1}, # AMEN
+  {scene: "s1", bars: 3},  # INTONATION
+  {scene: "s2", bars: 3},  # ANTIPHON 1
+  {scene: "s3", bars: 4},  # PSALM 1
+  {scene: "s4", bars: 3},  # ANTIPHON 2
+  {scene: "s5", bars: 4},  # PSALM 2
+  {scene: "s6", bars: 4},  # ANTIPHON 3
+  {scene: "s7", bars: 3},  # DOXOLOGY
+  {scene: "s8", bars: 1},  # AMEN
 ]
 
 # ---- 1 SCHOLA

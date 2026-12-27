@@ -65,7 +65,7 @@
     "dice": "(number) A whole number that picks the noise. Another number gives another noise"
    },
    "returns": "a list of 256 numbers",
-   "example": "use \"cube-frames\"\nlet rough = layer(\"sine\", noise_wave(0.2, 7))\ncube.put name=\"ROUGH\" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]\nsay song.tables[0].name + \": \" + len(song.tables[0].frames) + \" frames\"",
+   "example": "use \"cube-frames\"\nlet rough = layer(\"sine\", noise_wave(0.2, 7))\ncube.put name=\"ROUGH\" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]\nsay f\"{song.tables[0].name}: {len(song.tables[0].frames)} frames\"",
    "see": [
     "cube-frames:layer",
     "cube-frames:blend"

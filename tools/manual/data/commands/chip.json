@@ -17,7 +17,7 @@
   "drv.add": {
    "about": "Gives the sound a driver, with four empty tables. The sound plays as before until a table has a row.",
    "needs": "a sound that has no driver yet",
-   "example": "track.select t=1\ndrv.add",
+   "example": "track.select track=1\ndrv.add",
    "see": [
     "drv.preset",
     "drv.row.add",
@@ -28,7 +28,7 @@
   "drv.remove": {
    "about": "Removes the driver and its tables from the sound.",
    "needs": "a driver on the sound",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.remove",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"\ndrv.remove",
    "see": [
     "drv.add",
     "drv.clear"
@@ -39,7 +39,7 @@
    "args": {
     "name": "`\"CHORD ARP\"`, `\"MINOR ARP\"`, `\"OCTAVE BOUNCE\"`, `\"S84 DRUM\"`, `\"S84 KICK\"`, `\"PWM SWEEP\"`, `\"FILTER PLUCK\"`, `\"FILTER SWEEP\"` or `\"VIBRATO\"`."
    },
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"",
    "see": [
     "drv.add",
     "drv.value",
@@ -62,7 +62,7 @@
     "`porta` slides between notes, 0 to 400 cents a tick. `hr` lets go of the note before by 0 to 3 ticks early.",
     "`chord` lets notes struck together take turns on one voice. It is the ticks for each note, 0 to 8, and 0 is off."
    ],
-   "example": "track.select t=1\ndrv.value key=\"vib.depth\" value=30",
+   "example": "track.select track=1\ndrv.value key=\"vib.depth\" value=30",
    "see": [
     "drv.preset",
     "chip.value"
@@ -79,7 +79,7 @@
     "tab": "1 or 2"
    },
    "needs": "an operator that plays a plain chip wave, as `chip.op` makes it",
-   "example": "track.select t=1\nchip.op k=0 value=1\ndrv.ops tab=1 k=0",
+   "example": "track.select track=1\nchip.op operator=0 value=1\ndrv.ops tab=1 operator=0",
    "see": [
     "drv.row.add",
     "chip.op"
@@ -91,10 +91,10 @@
     "i": "The row, counted from 0."
    },
    "needs": "a row in the table",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.sel tab=0 i=1",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.sel tab=0 row=1",
    "see": [
     "drv.row.add",
-    "drv.row.del"
+    "drv.row.remove"
    ]
   },
   "drv.row.add": {
@@ -106,17 +106,17 @@
     "c": "0 to 2"
    },
    "needs": "fewer than 32 rows in the table",
-   "example": "track.select t=1\ndrv.row.add tab=0 c=0\ndrv.row.add tab=0 c=0\ndrv.row.value tab=0 i=1 key=\"v\" value=12\ndrv.row.add tab=0 c=1",
+   "example": "track.select track=1\ndrv.row.add tab=0 kind=0\ndrv.row.add tab=0 kind=0\ndrv.row.value tab=0 row=1 key=\"v\" value=12\ndrv.row.add tab=0 kind=1",
    "see": [
     "drv.row.value",
-    "drv.row.del",
+    "drv.row.remove",
     "drv.preset"
    ]
   },
-  "drv.row.del": {
+  "drv.row.remove": {
    "about": "Deletes the selected row of a table.",
    "needs": "a row in the table",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.sel tab=0 i=1\ndrv.row.del tab=0",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.sel tab=0 row=1\ndrv.row.remove tab=0",
    "see": [
     "drv.row.add",
     "drv.clear"
@@ -125,9 +125,9 @@
   "drv.clear": {
    "about": "Deletes every row of a table.",
    "needs": "a row in the table",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.clear tab=0",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"\ndrv.clear tab=0",
    "see": [
-    "drv.row.del",
+    "drv.row.remove",
     "drv.remove"
    ]
   },
@@ -149,7 +149,7 @@
     "In a loop row, `\"v\"` is the row to go back to."
    ],
    "needs": "a row in the table",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.value tab=0 i=1 key=\"v\" value=3",
+   "example": "track.select track=1\ndrv.preset name=\"CHORD ARP\"\ndrv.row.value tab=0 row=1 key=\"v\" value=3",
    "see": [
     "drv.row.add",
     "drv.row.flag"
@@ -165,7 +165,7 @@
     "bit": "1, 2, 4 or 8"
    },
    "needs": "a row in the WAVE table",
-   "example": "track.select t=1\nchip.op k=0 value=1\ndrv.row.add tab=1 c=0\ndrv.row.flag i=0 bit=2",
+   "example": "track.select track=1\nchip.op operator=0 value=1\ndrv.row.add tab=1 kind=0\ndrv.row.flag row=0 flag=2",
    "see": [
     "drv.row.value",
     "op.trick"
@@ -174,7 +174,7 @@
   "chip.add": {
    "about": "Gives the sound a chip, with eight empty macros. The sound plays as before until an operator becomes a chip voice or a macro has a tick.",
    "needs": "a sound that has no chip yet",
-   "example": "track.select t=1\nchip.add",
+   "example": "track.select track=1\nchip.add",
    "see": [
     "chip.op",
     "chip.start",
@@ -185,7 +185,7 @@
   "chip.remove": {
    "about": "Removes the chip and its macros from the sound.",
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0\nchip.remove",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0\nchip.remove",
    "see": [
     "chip.add",
     "chip.clear"
@@ -196,7 +196,7 @@
    "args": {
     "name": "`\"MAJOR ARP\"`, `\"MINOR ARP\"`, `\"DUTY SWEEP\"`, `\"PLUCK FADE\"`, `\"NOISE SNARE\"`, `\"PITCH TOM\"`, `\"BUZZ BASS\"`, `\"WAVE BASS\"` or `\"VIBRATO\"`."
    },
-   "example": "track.select t=1\nchip.start name=\"MAJOR ARP\"",
+   "example": "track.select track=1\nchip.start name=\"MAJOR ARP\"",
    "see": [
     "chip.add",
     "chip.set",
@@ -222,7 +222,7 @@
     "`step` at 1 makes the operators on a cube play the nearest frame, with no blend."
    ],
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.value key=\"rate\" value=1",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.value key=\"rate\" value=1",
    "see": [
     "chip.ratio",
     "chip.bus",
@@ -232,7 +232,7 @@
   "chip.bus": {
    "about": "Joins the track to the console bus, or takes it off. The chip voices of all the tracks on the bus go through one mixer.",
    "needs": "a track that is not in AUDIO",
-   "example": "track.select t=1\nchip.bus",
+   "example": "track.select track=1\nchip.bus",
    "see": [
     "chip.value"
    ]
@@ -243,7 +243,7 @@
     "value": "The length of the buzzer's cycle as a multiple of the note's. 2 is an octave lower."
    },
    "needs": "a chip on the sound. It is heard with a BUZZ voice",
-   "example": "track.select t=1\nchip.op k=0 value=5\nchip.ratio value=0.5",
+   "example": "track.select track=1\nchip.op operator=0 value=5\nchip.ratio value=0.5",
    "see": [
     "chip.op",
     "chip.value"
@@ -257,7 +257,7 @@
    "ranges": {
     "value": "1 to 5"
    },
-   "example": "track.select t=1\nchip.op k=0 value=1",
+   "example": "track.select track=1\nchip.op operator=0 value=1",
    "see": [
     "chip.voice",
     "chip.start",
@@ -270,7 +270,7 @@
     "value": "0 OFF, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ."
    },
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.add\nchip.voice k=0 value=2",
+   "example": "track.select track=1\nchip.add\nchip.voice operator=0 value=2",
    "see": [
     "chip.op",
     "chip.wram"
@@ -286,7 +286,7 @@
     "value": "as in `chip.set`"
    },
    "needs": "a macro that has the tick",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0\nchip.bar mac=0 i=1 value=3",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0\nchip.bar macro=0 step=1 value=3",
    "see": [
     "chip.set",
     "chip.tick"
@@ -298,7 +298,7 @@
     "d": "1 adds a tick, -1 removes one."
    },
    "needs": "a chip on the sound. A macro has up to 64 ticks",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0\nchip.tick mac=0 d=1\nchip.bar mac=0 i=3 value=12",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0\nchip.tick macro=0 by=1\nchip.bar macro=0 step=3 value=12",
    "see": [
     "chip.bar",
     "chip.set"
@@ -314,7 +314,7 @@
     "value": "-1 to the last tick"
    },
    "needs": "a macro with a tick",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=2 v=[15, 12, 9, 6, 3, 0]\nchip.point mac=2 key=\"rel\" value=3",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=2 values=[15, 12, 9, 6, 3, 0]\nchip.point macro=2 key=\"rel\" value=3",
    "see": [
     "chip.set",
     "chip.clear"
@@ -328,7 +328,7 @@
    },
    "needs": "a chip on the sound",
    "notes": "The ARP values move by 60, so that a 0 becomes middle C.",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0\nchip.mode mac=0 value=1",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0\nchip.mode macro=0 value=1",
    "see": [
     "chip.set",
     "chip.bar"
@@ -351,7 +351,7 @@
     "For a WAVE voice, DUTY chooses the drawn wave."
    ],
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0",
    "see": [
     "chip.bar",
     "chip.point",
@@ -362,7 +362,7 @@
   "chip.clear": {
    "about": "Deletes every tick of a macro. The three CUBE macros are cleared together.",
    "needs": "a macro with a tick",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.set mac=0 v=[0, 4, 7] loop=0\nchip.clear mac=0",
+   "example": "track.select track=1\nchip.op operator=0 value=1\nchip.set macro=0 values=[0, 4, 7] loop=0\nchip.clear macro=0",
    "see": [
     "chip.set",
     "chip.remove"
@@ -375,7 +375,7 @@
     "add": "`true` puts a new tick there. Without it, the tick that is there moves."
    },
    "needs": "a chip on the sound. It is heard with an operator on a cube",
-   "example": "track.select t=1\nchip.add\nchip.place i=0 x=0 y=0 z=0 add=true\nchip.place i=1 x=127 y=64 z=0 add=true",
+   "example": "track.select track=1\nchip.add\nchip.place place=0 x=0 y=0 z=0 add=true\nchip.place place=1 x=127 y=64 z=0 add=true",
    "see": [
     "chip.unplace",
     "chip.wander",
@@ -389,7 +389,7 @@
     "i": "The tick, counted from 0."
    },
    "needs": "two ticks or more in the CUBE macros",
-   "example": "track.select t=1\nchip.add\nchip.place i=0 x=0 y=0 z=0 add=true\nchip.place i=1 x=127 y=64 z=0 add=true\nchip.unplace i=0",
+   "example": "track.select track=1\nchip.add\nchip.place place=0 x=0 y=0 z=0 add=true\nchip.place place=1 x=127 y=64 z=0 add=true\nchip.unplace place=0",
    "see": [
     "chip.place",
     "chip.clear"
@@ -401,7 +401,7 @@
     "places": "The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds."
    },
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.add\nchip.record places=[{x: 0, y: 0, z: 0, t: 0}, {x: 127, y: 64, z: 0, t: 300}]",
+   "example": "track.select track=1\nchip.add\nchip.record places=[{x: 0, y: 0, z: 0, t: 0}, {x: 127, y: 64, z: 0, t: 300}]",
    "see": [
     "chip.wander",
     "chip.place"
@@ -413,7 +413,7 @@
     "seed": "A number that chooses the walk. The same number gives the same walk. Without it, each use gives another."
    },
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.add\nchip.wander seed=7",
+   "example": "track.select track=1\nchip.add\nchip.wander seed=7",
    "see": [
     "chip.record",
     "cube.wander"
@@ -430,7 +430,7 @@
     "value": "0 to 15"
    },
    "needs": "a chip on the sound. It is heard with a WAVE voice",
-   "example": "track.select t=1\nchip.op k=0 value=3\nfor i in range(32)\n  chip.wram i=i value=i < 8 ? 15 : 0\nend",
+   "example": "track.select track=1\nchip.op operator=0 value=3\nfor i in 0..32\n  chip.wram step=i value=i < 8 ? 15 : 0\nend",
    "see": [
     "chip.wave",
     "chip.op"
@@ -445,7 +445,7 @@
     "w": "0 to 7"
    },
    "needs": "a chip on the sound",
-   "example": "track.select t=1\nchip.op k=0 value=3\nchip.wave w=1",
+   "example": "track.select track=1\nchip.op operator=0 value=3\nchip.wave wave=1",
    "see": [
     "chip.wram",
     "chip.set"

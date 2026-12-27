@@ -5,7 +5,7 @@
 # @about Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.
 use "euro-systems"
 
-track.select t=1
+track.select track=1
 let r = eurorack("BUTTONS APART", 2, 84)
 let t = triggers16(r, "BIG TRIGGERS")
 let k = kick(r, "KICK")
@@ -39,6 +39,6 @@ turn("OUTPUT", "i", "amt1", 0.2)
 
 play(r, 150)
 patch.value key="gain" value=0.40
-pattern.len value=16
-note.add notes=[{s: 0, n: 48, l: 16, v: 110}]
-say "BUTTONS APART: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+pattern.length value=16
+note.add notes=[[0, "C3", 16, 110]]
+say f"BUTTONS APART: {song.micro[-1].cost} cycles"

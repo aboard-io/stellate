@@ -16,7 +16,7 @@ for note in here.notes as i
 end
 for i in here.order
   let note = here.notes[i]
-  repeat 3 as j
+  for j in 0..3
     let at = note.s + (j + 1) * space.value
     let key = at * 128 + note.n
     if taps.value[j + 1] == 1 and at < here.lengths[i] and not has(claimed, key)

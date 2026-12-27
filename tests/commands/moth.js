@@ -10,7 +10,7 @@ module.exports = (H, assert) => {
       for (const preset of ['best', 'brushed', 'night', 'lace']) use({ t, preset });
       assert.equal(list(t).filter(x => x.type === 'MOTH').length, 1);
       assert.equal(current().mix, 100);
-      const script = 'moth.set t=1 key="fray" value=70';
+      const script = 'moth.set track=1 key="fray" value=70';
       assert((await window.S88Spl.run(script, A.splHost)).ok);
       assert.equal(current().p[2], 70);
       assert.deepEqual(window.S88Schema.validate(M.song), []);
@@ -47,7 +47,7 @@ module.exports = (H, assert) => {
         else return call(id, ...args);
       };
       try {
-        const script = 'moth.lamp t=2 hz=2400\nmoth.lamp t=2 hz=0';
+        const script = 'moth.lamp track=2 frequency=2400\nmoth.lamp track=2 frequency=0';
         assert((await window.S88Spl.run(script, A.splHost)).ok);
         assert.deepEqual(played, [[2, 1, 2400], [2, 1, 0]]);
       } finally {

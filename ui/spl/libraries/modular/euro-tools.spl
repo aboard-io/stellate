@@ -32,7 +32,7 @@ end
 
 # a pulse of a few ms each time GATE rises
 def blip(m, part, gate, label)
-  let f = node(m, part + "f", "FUNC", {}, {}, {})
+  let f = node(m, f"{part}f", "FUNC", {}, {}, {})
   set(f, "rise", 0.0002)
   set(f, "fall", 0.005)
   wire(gate, f, 0)
@@ -42,7 +42,7 @@ def blip(m, part, gate, label)
   end
   let g = node(m, part, "GREATER", {}, outs, {})
   wire(f, g, 0)
-  wire(steady(m, part + "n", 0.05), g, 1)
+  wire(steady(m, f"{part}n", 0.05), g, 1)
   return g
 end
 
@@ -76,7 +76,7 @@ def addressed(m, most)
   wire(rs, s, 2)
   wire(st, s, 3)
   let sum = two(m, "sum", "ADD", k, s)
-  let at = of2(m, "at", "A - 1 + B * " + str(most) + " + 0.001", sum, cv)
+  let at = of2(m, "at", f"A - 1 + B * {most} + 0.001", sum, cv)
   # round and round: what is left over STEPS
   let one = node(m, "one", "C/", {}, {}, {})
   wire(st, one, 1)
@@ -98,22 +98,22 @@ def manytoone(r, name)
   let a = addressed(m, 8)
   let j = {cv: a.cv, clock: a.clock, reset: a.reset}
   let sum = ""
-  for k in range(8)
+  for k in 0..8
     let n = str(k + 1)
-    let g = node(m, "g" + n, "STAGE", {}, {out: "GATE " + n}, {})
+    let g = node(m, f"g{n}", "STAGE", {}, {out: f"GATE {n}"}, {})
     set(g, "stage", k + 1)
     wire(a.at, g, 0)
-    j["gate" + n] = jack(g, 0)
-    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    j[f"gate{n}"] = jack(g, 0)
+    let soft = node(m, f"f{n}", "SMOOTH", {}, {}, {})
     set(soft, "ms", 0.5)
     wire(g, soft, 0)
-    let x = node(m, "x" + n, "MULT", {a: "IN " + n}, {}, {})
+    let x = node(m, f"x{n}", "MULT", {a: f"IN {n}"}, {}, {})
     wire(soft, x, 1)
-    j["in" + n] = jack(x, 0)
+    j[f"in{n}"] = jack(x, 0)
     if k == 0
       sum = x
     else
-      sum = two(m, "t" + n, "ADD", sum, x)
+      sum = two(m, f"t{n}", "ADD", sum, x)
     end
   end
   let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {})
@@ -129,18 +129,18 @@ def onetomany(r, name)
   let a = addressed(m, 8)
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let j = {input: jack(i, 0), cv: a.cv, clock: a.clock, reset: a.reset}
-  for k in range(8)
+  for k in 0..8
     let n = str(k + 1)
-    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    let g = node(m, f"g{n}", "STAGE", {}, {}, {})
     set(g, "stage", k + 1)
     wire(a.at, g, 0)
-    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    let soft = node(m, f"f{n}", "SMOOTH", {}, {}, {})
     set(soft, "ms", 0.5)
     wire(g, soft, 0)
-    let x = node(m, "x" + n, "MULT", {}, {out: "OUT " + n}, {})
+    let x = node(m, f"x{n}", "MULT", {}, {out: f"OUT {n}"}, {})
     wire(i, x, 0)
     wire(soft, x, 1)
-    j["out" + n] = jack(x, 0)
+    j[f"out{n}"] = jack(x, 0)
   end
   return j
 end
@@ -155,16 +155,16 @@ def handdown(r, name)
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let j = {input: jack(i, 0), clock: jack(c, 0)}
   let prev = i
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let h = two(m, "h" + n, "SH", prev, c)
-    let v = pot(m, "v" + n, "MOVE " + n, 0, "st", -24, 24)
-    let o = node(m, "o" + n, "ADD", {}, {out: "OUT " + n}, {})
+    let h = two(m, f"h{n}", "SH", prev, c)
+    let v = pot(m, f"v{n}", f"MOVE {n}", 0, "st", -24, 24)
+    let o = node(m, f"o{n}", "ADD", {}, {out: f"OUT {n}"}, {})
     wire(h, o, 0)
     wire(v, o, 1)
-    j["out" + n] = jack(o, 0)
+    j[f"out{n}"] = jack(o, 0)
     if k < 3
-      prev = two(m, "c" + n, "SH", h, no)
+      prev = two(m, f"c{n}", "SH", h, no)
     end
   end
   return j
@@ -210,11 +210,11 @@ def director(r, name)
     let n = str(q[1])
     let on = swing
     if q[1] != 3
-      on = node(m, "w" + n, "STAGE", {}, {}, {})
+      on = node(m, f"w{n}", "STAGE", {}, {}, {})
       set(on, "stage", q[1])
       wire(way, on, 0)
     end
-    let p = node(m, "p" + n, "PICK", {}, {}, {})
+    let p = node(m, f"p{n}", "PICK", {}, {}, {})
     wire(q[0], p, 0)
     wire(at, p, 1)
     wire(on, p, 2)
@@ -223,14 +223,14 @@ def director(r, name)
   let place = of2(m, "place", "A + B - 0.9", at, first)
   let cv = {}
   let on = {}
-  for k in range(8)
-    cv["v" + str(k + 1)] = "CV " + str(k + 1)
-    on["v" + str(k + 1)] = "ON " + str(k + 1)
+  for k in 0..8
+    cv[f"v{k + 1}"] = f"CV {k + 1}"
+    on[f"v{k + 1}"] = f"ON {k + 1}"
   end
   let row = node(m, "cv", "ROW", {}, {v: "CV"}, cv)
   let sw = node(m, "on", "GATES", {}, {}, on)
-  for k in range(8)
-    let v = "v" + str(k + 1)
+  for k in 0..8
+    let v = f"v{k + 1}"
     design.dial id=row name=v unit="st" low=-24 high=24 kind="slider"
     set(sw, v, 1)
     design.dial id=sw name=v unit="switch"
@@ -336,29 +336,29 @@ def divider(r, name)
   for q in [[2, 3, 3], [4, 5, 4], [8, 7, 5], [16, 11, 6]] as k
     let n = str(k + 1)
     # (a row of knobs goes no further than 5: a quarter of each)
-    let row = node(m, "row" + n, "ROW", {}, {}, {})
+    let row = node(m, f"row{n}", "ROW", {}, {}, {})
     set(row, "stages", 3)
     for v in q as i
-      set(row, "v" + str(i + 1), v / 4)
+      set(row, f"v{i + 1}", v / 4)
     end
     wire(set1, row, 0)
-    let four = node(m, "four" + n, "Cx", {}, {}, {})
+    let four = node(m, f"four{n}", "Cx", {}, {}, {})
     set(four, "b", 4)
     wire(row, four, 0)
-    let s = node(m, "s" + n, "STEPS", {}, {}, {})
+    let s = node(m, f"s{n}", "STEPS", {}, {}, {})
     set(s, "stages", 16)
     set(s, "hz", 0)
     wire(c, s, 1)
     wire(rs, s, 2)
     wire(four, s, 3)
-    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    let g = node(m, f"g{n}", "STAGE", {}, {}, {})
     set(g, "stage", 1)
     wire(s, g, 0)
-    let o = node(m, "o" + n, "PICK", {}, {out: "OUT " + n}, {})
-    wire(two(m, "a" + n, "AND", g, c), o, 0)
+    let o = node(m, f"o{n}", "PICK", {}, {out: f"OUT {n}"}, {})
+    wire(two(m, f"a{n}", "AND", g, c), o, 0)
     wire(g, o, 1)
     wire(form, o, 2)
-    j["out" + n] = jack(o, 0)
+    j[f"out{n}"] = jack(o, 0)
   end
   return j
 end
@@ -428,11 +428,11 @@ def mostleast(r, name)
   let prev = ""
   let hi = ""
   let lo = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let i = node(m, "i" + n, "GAIN", {in: "IN " + n}, {}, {})
-    j["in" + n] = jack(i, 0)
-    let a = node(m, "a" + n, "GAIN", {}, {}, {amt: "AMOUNT " + n})
+    let i = node(m, f"i{n}", "GAIN", {in: f"IN {n}"}, {}, {})
+    j[f"in{n}"] = jack(i, 0)
+    let a = node(m, f"a{n}", "GAIN", {}, {}, {amt: f"AMOUNT {n}"})
     dialed(a, "amt", 1, "%", -100, 100)
     capped(a, "amt", "sm", "yellow")
     if k > 0
@@ -445,8 +445,8 @@ def mostleast(r, name)
       lo = a
     else
       if k < 3
-        hi = two(m, "hi" + n, "MAX", hi, a)
-        lo = two(m, "lo" + n, "MIN", lo, a)
+        hi = two(m, f"hi{n}", "MAX", hi, a)
+        lo = two(m, f"lo{n}", "MIN", lo, a)
       else
         let x = node(m, "most", "MAX", {}, {out: "MOST"}, {})
         let y = node(m, "low", "MIN", {}, {out: "LEAST"}, {})
@@ -482,13 +482,13 @@ def cvenvelope(r, name)
     let v = pot(m, q[1], q[0], q[2], "ms", 1, 10000)
     design.dial id=v name="v" unit="ms" low=1 high=10000 kind="knob"
     capped(v, "v", "sm", "green")
-    let c = node(m, q[1] + "c", "CONTROL", {in: q[3] + " CV"}, {}, {})
-    let up = octaves(m, q[1] + "u", two(m, q[1] + "s", "C+", c, all))
-    let s = node(m, q[1] + "x", "Cx", {}, {}, {})
+    let c = node(m, f"{q[1]}c", "CONTROL", {in: f"{q[3]} CV"}, {}, {})
+    let up = octaves(m, f"{q[1]}u", two(m, f"{q[1]}s", "C+", c, all))
+    let s = node(m, f"{q[1]}x", "Cx", {}, {}, {})
     set(s, "b", 0.001)
     wire(v, s, 0)
-    secs[q[1]] = two(m, q[1] + "t", "Cx", s, up)
-    j[q[1] + "cv"] = jack(c, 0)
+    secs[q[1]] = two(m, f"{q[1]}t", "Cx", s, up)
+    j[f"{q[1]}cv"] = jack(c, 0)
   end
   let su = pot(m, "s", "SUSTAIN", 0.6, "%", 0, 100)
   let sc = node(m, "sc", "GAIN", {in: "SUS CV"}, {}, {})
@@ -526,16 +526,16 @@ end
 def quarters(r, name)
   let m = unit(r, name, "CONTROL", 22, 30, 30, "#22304a")
   let hz = pitched(m, 1, 0.25)
-  set(m.p + ".keys", "v", 0)
+  set(f"{m.p}.keys", "v", 0)
   let c = node(m, "rc", "CONTROL", {in: "RATE CV"}, {}, {})
   let ph = node(m, "ph", "RAMP", {}, {}, {})
   wire(two(m, "pace", "Cx", hz, octaves(m, "up", c)), ph, 0)
   let j = {ratecv: jack(c, 0)}
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let f = formula(m, "o" + n, "sine(A + " + str(k / 4) + ")", {out: "OUT " + n})
+    let f = formula(m, f"o{n}", f"sine(A + {k / 4})", {out: f"OUT {n}"})
     wire(ph, f, 0)
-    j["out" + n] = jack(f, 0)
+    j[f"out{n}"] = jack(f, 0)
   end
   return j
 end
@@ -574,7 +574,7 @@ def latelfo(r, name)
   let amt = two(m, "amt", "MULT", come, d)
   let j = {gate: jack(g, 0), ratecv: p.cv, fade: jack(come, 0)}
   for q in [["SINE", "sine(A)"], ["TRI", "1 - abs(A * 4 - 2)"]]
-    let x = of1(m, lower(q[0]) + "w", q[1], ph)
+    let x = of1(m, f"{lower(q[0])}w", q[1], ph)
     let o = node(m, lower(q[0]), "MULT", {}, {out: q[0]}, {})
     wire(x, o, 0)
     wire(amt, o, 1)

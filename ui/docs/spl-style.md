@@ -2,24 +2,13 @@
 
 <!-- language -->
 
-Style is the set of choices that the language leaves open: names, spaces, comments and the division of a script into functions. This chapter describes the style of the scripts that come with the program. A script in another style runs in the same way.
+How a script is laid out is not a choice: the formatter does it. This chapter is about what is left to the writer, which is names, functions and comments. The scripts that come with the program follow it.
 
 ## Layout
 
-- Put two spaces before each line inside a block, and two more for a block in that block.
-- Put one space on each side of an operator and after a comma.
-- Put no space around the `=` of a command's argument. `value=96` is then seen as one piece, and an assignment such as `n = 96` as another.
-- Put no space inside brackets: `[1, 2]` and `{s: 0, n: 60}`.
-- Leave an empty line between parts of a script and between functions.
-- Keep a line under about 120 characters. Break a longer one inside a bracket.
+`npm run spl -- fmt FILE.spl --write` lays a script out in the one way that every script of the program is laid out. Two spaces go before a line in a block, one on each side of an operator and after a comma, none around the `=` of a command's argument, and a long list is broken inside its brackets.
 
-Table: Layout
-
-| Write | Not |
-| --- | --- |
-| `let half = steps / 2` | `let half=steps/2` |
-| `song.bpm value=96` | `song.bpm value = 96` |
-| `push(notes, {s: 0, n: 60})` | `push( notes,{s:0,n:60} )` |
+`npm run spl -- lint FILE.spl` says what is wrong or left over without running it: a name that is never used, a command that does not exist, a line that is never reached. [Tools](spl-tools.md#the-formatter-and-the-linter) describes both.
 
 ## Names of things
 
@@ -48,38 +37,21 @@ Table: Short names
 | `s`, `n`, `l`, `v` | The step, pitch, length and velocity of a note |
 | `i` | A place in a list |
 
-A name such as `sum`, `max` or `index` hides nothing, but it makes a line hard to read when the function of that name occurs too. Scripts in this manual write `total` or add an underscore, as in `steps_`.
-
 ## Lists of notes
 
-Write a note as a map, with its parts in the order `s`, `n`, `l`, `v`. Leave out the parts that have their usual value, except in a first example.
+Write notes as [rows](spl-song.md#writing-notes), with the pitch by its name.
 
 ```spl alone
-let notes = [
-  {s: 0, n: 36, l: 2, v: 110},
-  {s: 6, n: 36, l: 2, v: 90},
-  {s: 10, n: 43, l: 4, v: 100},
-]
-track.select t=1
-note.add notes=notes
-say len(song.tracks[1].patterns[0].notes)
+track.select track="BASS"
+note.add notes=[[0, "C2", 2, 110], [6, "C2", 2, 90], [10, "G2", 4]]
+say len(song.tracks["BASS"].patterns[0].notes)
 ```
 
 ```result
 3
 ```
 
-For more than a few notes with the same parts, write rows and make the maps in one place.
-
-```spl alone
-use "notes"
-let bass = note_rows([[0, 36, 2], [6, 36, 2], [10, 43, 4]], 100)
-say bass[2]
-```
-
-```result
-{s: 10, n: 43, l: 4, v: 100}
-```
+Where a script works on notes before it writes them, it uses the map that the song has: `{s: 0, n: 36, l: 2, v: 110}`. Its parts then have names, as in `note.n + 12`.
 
 A melody that a person would sing is easier to read as a [phrase](spl-notation.md#phrases). A rhythm is easier to read as a [drum row](spl-notation.md#drum-rows). Use numbers for lines that the script computes.
 
@@ -91,7 +63,7 @@ Give a number a name when its meaning is not visible.
 let bar = 16
 let bars = 4
 let hits = []
-for s in range(0, bar * bars, bar / 2)
+for s in 0..bar * bars by bar / 2
   push(hits, s)
 end
 say hits
@@ -105,7 +77,7 @@ Table: Numbers
 
 | Write | Not |
 | --- | --- |
-| `for s in range(0, 4 * bar, 8)` | `for s in range(0, 64, 8)` |
+| `for s in 0..4 * bar by 8` | `for s in 0..64 by 8` |
 | `pitch("C3")` | `48` |
 | `song.key value="Bb"` | `song.key value=10` |
 
@@ -124,12 +96,12 @@ A function that returns notes is more useful than one that writes them in the so
 ```spl alone
 def pulse(n, from, to, gap)
   let out = []
-  for s in range(from, to, gap)
+  for s in from..to by gap
     push(out, {s: s, n: n, l: 1, v: 90})
   end
   return out
 end
-track.select t=0
+track.select track=0
 note.add notes=pulse(3, 0, 16, 2) + pulse(0, 0, 16, 8)
 say len(song.tracks[0].patterns[0].notes)
 ```
@@ -163,7 +135,7 @@ A comment over a `def` says what the function returns, and names its parameters 
 # the steps of N hits spread over STEPS places, from the first
 def spread(n, steps)
   let out = []
-  repeat n as i
+  for i in 0..n
     push(out, floor(i * steps / n))
   end
   return out
@@ -215,15 +187,11 @@ song.key value="D"
 song.scale value="DORIAN"
 
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 text="d2 _ a1 c2 | d2 _ f2 e2 | g1 _ d2 f2 | a1 _ c2 a1"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 text="d2 _ a1 c2 | d2 _ f2 e2 | g1 _ d2 f2 | a1 _ c2 a1"
 
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
-
-## Tools for style
-
-There is no program that formats a script. The editor puts two spaces after a line that begins a block. [Tools](spl-tools.md) describes what checks a script.
 
 ## Related topics
 

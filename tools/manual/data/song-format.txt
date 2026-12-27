@@ -20,7 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
+preset.load for="patch" name="Fat saw bass" track=0
 ```
 
 ### How to read the tables
@@ -117,6 +117,7 @@ buses = The buses, none in a new song: see [Bus](#bus)
 remix = The transition that is played by hand: see [Hand transition](#hand-transition)
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
 limits = What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song)
+ref = The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz
 @@end
 
 ### Meter
@@ -198,6 +199,7 @@ ceiling = The highest level that the limiter lets through, in decibels
 bits = The word length of the output
 dither = Adds noise that hides the steps of a short word
 eq = The equalizer: see [Equalizer](#equalizer)
+inserts = The effects on the whole mix, in series: see [Insert](#insert)
 @@end
 
 ### Key zone
@@ -333,6 +335,7 @@ wordsFrom = The track whose words this track sings. -1 is its own
 manyVoices = What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice)
 voiceOf = The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
+preset = The preset that its instrument began from. A script does not need it
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
 auxOut = Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1
@@ -429,6 +432,7 @@ beats = How much later the echo is, in beats
 apart = Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away
 hum = The vowel of `HUM`: `OO` or `AH`
 was = The number of singers, their harmony and their mixture before the choice, to go back to
+third = Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line
 @@end
 
 ### Audio clip
@@ -1012,7 +1016,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 ```
 
 ## Mangle

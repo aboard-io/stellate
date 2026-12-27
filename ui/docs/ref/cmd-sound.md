@@ -16,17 +16,17 @@ Table: Commands on this page
 | --- | --- |
 | [`morph.aimPoint`](#morph-aimpoint) | Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on. |
 | [`morph.clear`](#morph-clear) | Removes every leg of the path and turns the AUTOMORPH off. |
-| [`morph.delLeg`](#morph-delleg) | Removes one leg of the path. |
 | [`morph.from`](#morph-from) | Sets where the path starts, along one axis of the cube. |
 | [`morph.leg`](#morph-leg) | Makes a leg longer or shorter in steps, as a drag on the leg does. |
 | [`morph.loop`](#morph-loop) | Sets what the AUTOMORPH does at the end of its path. |
 | [`morph.move`](#morph-move) | Moves the end of a leg to another point in the cube. |
 | [`morph.on`](#morph-on) | Turns the AUTOMORPH of the operator on or off. |
 | [`morph.point`](#morph-point) | Changes where a leg ends, along one axis of the cube. |
+| [`morph.removeLeg`](#morph-removeleg) | Removes one leg of the path. |
 | [`morph.sync`](#morph-sync) | Switches a leg between milliseconds and a note length. |
 | [`morph.time`](#morph-time) | Sets how long one leg of the path takes, in milliseconds or as a note length. |
-| [`preset.delete`](#preset-delete) | Deletes a preset of your own from the library. |
 | [`preset.load`](#preset-load) | Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern. |
+| [`preset.remove`](#preset-remove) | Deletes a preset of your own from the library. |
 | [`rack.instrument`](#rack-instrument) | Makes the selected rack a playable instrument and keeps its SPL in Sounds. |
 | [`rack.module`](#rack-module) | Adds a module to the rack of the track. |
 | [`solid.add`](#solid-add) | Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library. |
@@ -34,7 +34,7 @@ Table: Commands on this page
 | [`solid.cam`](#solid-cam) | Sets one value of the camera that sees the solids. |
 | [`solid.camEase`](#solid-camease) | Sets how the camera moves from the key at or before the cursor to the next one. |
 | [`solid.camKey`](#solid-camkey) | Adds a key for the camera and the lights at the cursor. |
-| [`solid.camKeyDel`](#solid-camkeydel) | Removes the camera key at the cursor. |
+| [`solid.camKeyRemove`](#solid-camkeyremove) | Removes the camera key at the cursor. |
 | [`solid.data`](#solid-data) | Sets the numbers that the selected chart draws. |
 | [`solid.grow`](#solid-grow) | Adds keys to the selected chart so that it builds up piece by piece from the start of the scene. |
 | [`solid.import`](#solid-import) | Opens the computer's file window to choose an OBJ or STL model, and adds the model to the scene. |
@@ -81,7 +81,7 @@ Needs: a cube chosen with `cube.set`, or room for one: a song holds 64 sets.
 > **Note:** When the set that `cube.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=36
 morph.aimPoint x=127 y=64 z=0
 ```
@@ -107,7 +107,7 @@ Removes every leg of the path and turns the AUTOMORPH off.
 Needs: at least one leg.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
 morph.clear
 ```
@@ -117,36 +117,7 @@ song.tracks[2].patch.ops[0].morph.on: was 1, now 0
 song.tracks[2].patch.ops[0].morph.stages length: was 1, now 0
 ```
 
-See also: [`morph.delLeg`](cmd-sound.md#morph-delleg), [`morph.on`](cmd-sound.md#morph-on).
-
-## morph.delLeg
-
-```text
-morph.delLeg k=WHOLE
-```
-
-Removes one leg of the path. The legs after it move up one place.
-
-Table: Arguments of morph.delLeg
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
-
-Needs: a leg, which `morph.aimPoint` adds.
-
-```spl alone
-track.select t=2
-morph.aimPoint x=127 y=64 z=0
-morph.aimPoint x=0 y=127 z=64
-morph.delLeg k=0
-```
-
-```result
-song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
-```
-
-See also: [`morph.clear`](cmd-sound.md#morph-clear), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint).
+See also: [`morph.removeLeg`](cmd-sound.md#morph-removeleg), [`morph.on`](cmd-sound.md#morph-on).
 
 ## morph.from
 
@@ -166,7 +137,7 @@ Table: Arguments of morph.from
 Needs: a cube chosen with `cube.set`.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
 morph.from axis=0 value=30
 ```
@@ -180,7 +151,7 @@ See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`morph.point`](cmd-s
 ## morph.leg
 
 ```text
-morph.leg k=WHOLE steps=WHOLE
+morph.leg leg=WHOLE steps=WHOLE
 ```
 
 Makes a leg longer or shorter in steps, as a drag on the leg does.
@@ -189,15 +160,15 @@ Table: Arguments of morph.leg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `steps` | whole number | Yes |  |  | The number of steps. In milliseconds each step is 6 percent of the time, and in note lengths each step is one place in the list. More than 0 makes it longer. |
 
 Needs: a leg, which `morph.aimPoint` adds.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
-morph.leg k=0 steps=6
+morph.leg leg=0 steps=6
 ```
 
 ```result
@@ -223,7 +194,7 @@ Table: Arguments of morph.loop
 Needs: an operator with an AUTOMORPH.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
 morph.loop value=2
 ```
@@ -237,7 +208,7 @@ See also: [`morph.on`](cmd-sound.md#morph-on), [`morph.time`](cmd-sound.md#morph
 ## morph.move
 
 ```text
-morph.move k=WHOLE x=WHOLE y=WHOLE z=WHOLE
+morph.move leg=WHOLE x=WHOLE y=WHOLE z=WHOLE
 ```
 
 Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.
@@ -246,7 +217,7 @@ Table: Arguments of morph.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `x` | whole number | Yes |  |  | The place along the X axis of the cube, 0 to 127. |
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
@@ -254,9 +225,9 @@ Table: Arguments of morph.move
 Needs: a cube chosen with `cube.set`, and a leg.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
-morph.move k=0 x=64 y=127 z=64
+morph.move leg=0 x=64 y=127 z=64
 ```
 
 ```result
@@ -278,7 +249,7 @@ Turns the AUTOMORPH of the operator on or off. On, each note moves through the w
 > **Note:** When the operator does not play the set that `cube.set` chose, it becomes a TABLE operator on that set.
 
 ```spl alone
-track.select t=2
+track.select track=2
 cube.set value=6
 morph.on
 ```
@@ -293,7 +264,7 @@ See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`morph.loop`](cmd-so
 ## morph.point
 
 ```text
-morph.point axis=WHOLE k=WHOLE value=WHOLE
+morph.point axis=WHOLE leg=WHOLE value=WHOLE
 ```
 
 Changes where a leg ends, along one axis of the cube.
@@ -303,31 +274,59 @@ Table: Arguments of morph.point
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `axis` | whole number | Yes |  |  | The axis of the cube: 0 for X, 1 for Y, 2 for Z. |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `value` | whole number | Yes |  |  | The place along the axis, 0 to 127. |
 
 Needs: a leg that ends at a point, which `morph.aimPoint` adds.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
-morph.point k=0 axis=2 value=100
+morph.point leg=0 axis=2 value=100
 ```
 
 ```result
+song.tracks[2].patch.ops[0].table: changed
+song.tracks[2].patch.ops[0].morph.from: changed
 song.tracks[2].patch.ops[0].morph.stages[0].z: changed
-song.tables[0].frames[0]: changed
-song.tables[0].frames[1]: changed
-song.tables[0].frames[2]: changed
-and 5 more changes
+song.tables length: changed
 ```
 
 See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from).
 
+## morph.removeLeg
+
+```text
+morph.removeLeg leg=WHOLE
+```
+
+Removes one leg of the path. The legs after it move up one place.
+
+Table: Arguments of morph.removeLeg
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+
+Needs: a leg, which `morph.aimPoint` adds.
+
+```spl alone
+track.select track=2
+morph.aimPoint x=127 y=64 z=0
+morph.aimPoint x=0 y=127 z=64
+morph.removeLeg leg=0
+```
+
+```result
+song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
+```
+
+See also: [`morph.clear`](cmd-sound.md#morph-clear), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint).
+
 ## morph.sync
 
 ```text
-morph.sync k=WHOLE
+morph.sync leg=WHOLE
 ```
 
 Switches a leg between milliseconds and a note length. A leg that becomes a note length starts at 1/4.
@@ -336,14 +335,14 @@ Table: Arguments of morph.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 
 Needs: a leg, which `morph.aimPoint` adds.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
-morph.sync k=0
+morph.sync leg=0
 ```
 
 ```result
@@ -355,7 +354,7 @@ See also: [`morph.time`](cmd-sound.md#morph-time), [`morph.leg`](cmd-sound.md#mo
 ## morph.time
 
 ```text
-morph.time k=WHOLE [sync=WHOLE] [time=WHOLE]
+morph.time leg=WHOLE [sync=WHOLE] [time=WHOLE]
 ```
 
 Sets how long one leg of the path takes, in milliseconds or as a note length.
@@ -364,16 +363,16 @@ Table: Arguments of morph.time
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `sync` | whole number | No | 1 to 12 |  | The note length: 1 is 4 bars, 2 is 2 bars, 3 a bar, 4 is 1/2, 5 is 1/4, 6 is 1/8, 7 is 1/16, 8 is 1/32, 9 is 1/4T, 10 is 1/8T, 11 is 1/16T and 12 is 1/8 dotted. |
 | `time` | whole number | No | 10 to 20000 |  | The time in milliseconds. It is not used when `sync` is given. |
 
 Needs: a leg, which `morph.aimPoint` adds.
 
 ```spl alone
-track.select t=2
+track.select track=2
 morph.aimPoint x=127 y=64 z=0
-morph.time k=0 sync=5
+morph.time leg=0 sync=5
 ```
 
 ```result
@@ -382,39 +381,10 @@ song.tracks[2].patch.ops[0].morph.stages[0].sync: was 0, now 5
 
 See also: [`morph.sync`](cmd-sound.md#morph-sync), [`morph.leg`](cmd-sound.md#morph-leg), [`morph.loop`](cmd-sound.md#morph-loop).
 
-## preset.delete
-
-```text
-preset.delete kind=TEXT name=TEXT
-```
-
-Deletes a preset of your own from the library. On screen the page asks first.
-
-Table: Arguments of preset.delete
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `kind` | string | Yes |  |  | The kind: `"patches"`, `"kits"`, `"fx"`, `"inserts"`, `"mangles"`, `"grooves"`, `"library"` or `"voices"`. |
-| `name` | string | Yes |  |  | The name it was saved with. |
-
-> **Note:** On the screen this command asks before it acts. In a script it acts at once.
-
-> **Note:** A deleted preset does not come back with undo.
-
-```spl alone
-track.select t=1
-sound.keep value="RUBBER BASS"
-preset.delete kind="patches" name="RUBBER BASS"
-```
-
-The song does not change.
-
-See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#preset-load).
-
 ## preset.load
 
 ```text
-preset.load for=TEXT name=TEXT [pad=WHOLE] [slot=WHOLE] [t=WHOLE] [op=WHOLE]
+preset.load for=TEXT name=TEXT [pad=WHOLE] [slot=WHOLE] [track=WHOLE] [operator=WHOLE]
 ```
 
 Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern.
@@ -427,15 +397,15 @@ Table: Arguments of preset.load
 | `name` | string | Yes |  |  | The name of the preset, as the list shows it. |
 | `pad` | whole number | No |  |  | The pad for `"pad"`, 0 to 7. Without it, the selected pad. |
 | `slot` | whole number | No |  |  | The insert slot, or the effect slot A to C, counted from 0. Without it, 0. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `op` | whole number | No |  |  | The operator for `"op"`: 0 for A to 3 for D. Without it, the selected operator. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `operator` | whole number | No |  |  | The operator for `"op"`: 0 for A to 3 for D. Without it, the selected operator. |
 
 Needs: a preset of that kind and name. `"pad"` needs a track in DRUMS, and `"voice"` a VOICE operator.
 
 > **Note:** The presets for `"op"` are those of the kind of operator that is there now.
 
 ```spl alone
-preset.load for="patch" name="Squelch acid bass" t=1
+preset.load for="patch" name="Squelch acid bass" track=1
 ```
 
 ```result
@@ -447,6 +417,35 @@ and 39 more changes
 ```
 
 See also: [`sound.keep`](cmd-sound.md#sound-keep).
+
+## preset.remove
+
+```text
+preset.remove kind=TEXT name=TEXT
+```
+
+Deletes a preset of your own from the library. On screen the page asks first.
+
+Table: Arguments of preset.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | Yes |  |  | The kind: `"patches"`, `"kits"`, `"fx"`, `"inserts"`, `"mangles"`, `"grooves"`, `"library"` or `"voices"`. |
+| `name` | string | Yes |  |  | The name it was saved with. |
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+> **Note:** A deleted preset does not come back with undo.
+
+```spl alone
+track.select track=1
+sound.keep value="RUBBER BASS"
+preset.remove kind="patches" name="RUBBER BASS"
+```
+
+The song does not change.
+
+See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#preset-load).
 
 ## rack.instrument
 
@@ -470,7 +469,7 @@ Table: Arguments of rack.instrument
 
 ```spl alone
 use "classics"
-track.select t=1
+track.select track=1
 silverfish(rack("SILVERFISH"), {})
 rack.instrument name="Silver bass" family="Bass"
 ```
@@ -478,9 +477,9 @@ rack.instrument name="Silver bass" family="Bass"
 ```result
 song.tracks[1].patch.name: changed
 song.tracks[1].patch.ops[0].table: changed
-song.tables[0].name: changed
-song.micro[0].name: changed
-and 3 more changes
+song.tracks[1].preset.for: changed
+song.tracks[1].preset.sum: changed
+and 5 more changes
 ```
 
 See also: [`rack.module`](cmd-sound.md#rack-module).
@@ -488,7 +487,7 @@ See also: [`rack.module`](cmd-sound.md#rack-module).
 ## rack.module
 
 ```text
-rack.module [name=TEXT] [def=MAP] [effect=TEXT] [from=TEXT] [to=TEXT] [instead=TEXT] [row=WHOLE] [before=TEXT] [spot=MAP] [corner=WHOLE]
+rack.module [name=TEXT] [module=MAP] [effect=TEXT] [from=TEXT] [to=TEXT] [instead=TEXT] [row=WHOLE] [before=TEXT] [spot=MAP] [corner=WHOLE]
 ```
 
 Adds a module to the rack of the track. It waits there to be patched.
@@ -497,12 +496,12 @@ Table: Arguments of rack.module
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | No |  |  |  |
-| `def` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
+| `name` | string | No |  |  | Its name. |
+| `module` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
 | `effect` | string | No |  |  | The name of an effect to add as a module, such as "HALL". |
-| `from` | string | No |  |  |  |
-| `to` | string | No |  |  |  |
-| `instead` | string | No |  |  |  |
+| `from` | string | No |  |  | An output that goes into it. |
+| `to` | string | No |  |  | An input it goes into. What went there goes through it. |
+| `instead` | string | No |  |  | A module that it takes the place, the cables and the knobs of. |
 | `row` | whole number | No |  |  | The row of the rack, counted from 0. |
 | `before` | string | No |  |  | The module to put it in front of, by its panel name. |
 | `spot` | map | No |  |  | The place in a case: a map with `row` and `x`. |
@@ -514,7 +513,7 @@ Errors: Refused when there is no effect of that name, when there is no room, and
 
 ```spl alone
 use "classics"
-track.select t=1
+track.select track=1
 silverfish(rack("SILVERFISH"), {})
 rack.module effect="HALL"
 ```
@@ -529,7 +528,7 @@ See also: [`rack.instrument`](cmd-sound.md#rack-instrument), [`effect`](lib-euro
 ## solid.add
 
 ```text
-solid.add [kind=TEXT] [text=TEXT] [x=WHOLE] [y=WHOLE] [w=WHOLE] [h=WHOLE] [col=WHOLE] [n=WHOLE] [item=TEXT] [mesh=TEXT] [data=MAP|TEXT] [chart=TEXT]
+solid.add [kind=TEXT] [text=TEXT] [x=WHOLE] [y=WHOLE] [width=WHOLE] [height=WHOLE] [colour=WHOLE] [count=WHOLE] [item=TEXT] [mesh=TEXT] [data=MAP|TEXT] [chart=TEXT]
 ```
 
 Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library.
@@ -542,10 +541,10 @@ Table: Arguments of solid.add
 | `text` | string | No |  |  | The letters of a `"LETTER"` solid. |
 | `x` | whole number | No |  |  | The center of the solid, from the left of a picture that is 320 wide. Without it, 160. |
 | `y` | whole number | No |  |  | The center of the solid, from the top of a picture that is 200 high. Without it, 100. |
-| `w` | whole number | No | 1 to 640 |  | The width. Without it, 80. |
-| `h` | whole number | No | 1 to 400 |  | The height. Without it, 60. |
-| `col` | whole number | No | 0 to 255 |  | The color, as its number in the palette. |
-| `n` | whole number | No | 3 to 24 |  | The number of sides of a round shape. Without it, 12. |
+| `width` | whole number | No | 1 to 640 |  | The width. Without it, 80. |
+| `height` | whole number | No | 1 to 400 |  | The height. Without it, 60. |
+| `colour` | whole number | No | 0 to 255 |  | The color, as its number in the palette. |
+| `count` | whole number | No | 3 to 24 |  | The number of sides of a round shape. Without it, 12. |
 | `item` | string | No |  |  | A model of the library, as `"FOLDER/NAME"`. It is used in place of `kind`. |
 | `mesh` | string | No |  |  | The points and faces of an imported model, as text. Use it with `item="IMPORT"`. |
 | `data` | map or string | No |  |  | The numbers of a chart, as `solid.data` takes them. |
@@ -666,12 +665,12 @@ solid.camKey
 song.video.motion[0].camKeys: added a list of 1
 ```
 
-See also: [`solid.camKeyDel`](cmd-sound.md#solid-camkeydel), [`solid.camEase`](cmd-sound.md#solid-camease), [`solid.cam`](cmd-sound.md#solid-cam).
+See also: [`solid.camKeyRemove`](cmd-sound.md#solid-camkeyremove), [`solid.camEase`](cmd-sound.md#solid-camease), [`solid.cam`](cmd-sound.md#solid-cam).
 
-## solid.camKeyDel
+## solid.camKeyRemove
 
 ```text
-solid.camKeyDel
+solid.camKeyRemove
 ```
 
 Removes the camera key at the cursor. After the last key, the camera stays where it was.
@@ -681,7 +680,7 @@ Needs: a camera key at the cursor.
 ```spl alone
 motion.new
 solid.camKey
-solid.camKeyDel
+solid.camKeyRemove
 ```
 
 ```result
@@ -763,7 +762,7 @@ See also: [`solid.add`](cmd-sound.md#solid-add).
 ## solid.light
 
 ```text
-solid.light n=WHOLE key=TEXT value=WHOLE
+solid.light light=WHOLE key=TEXT value=WHOLE
 ```
 
 Sets one value of one of the two lights on the solids.
@@ -772,7 +771,7 @@ Table: Arguments of solid.light
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes | 0 to 1 |  | The light: 0 or 1. |
+| `light` | whole number | Yes | 0 to 1 |  | The light: 0 or 1. |
 | `key` | string | Yes |  |  | `"az"` is the direction around the scene, where 0 is the front. `"el"` is the height, and `"level"` the brightness. |
 | `value` | whole number | Yes | -360 to 360 for `"az"`, -90 to 90 for `"el"`, 0 to 100 for `"level"` |  | The new value: degrees for `"az"` and `"el"`, and percent for `"level"`. |
 
@@ -781,7 +780,7 @@ Table: Arguments of solid.light
 ```spl alone
 motion.new
 solid.add kind="BALL"
-solid.light n=0 key="az" value=45
+solid.light light=0 key="az" value=45
 ```
 
 ```result
@@ -830,7 +829,7 @@ Adds a copy of the track's sound to the track's list of sounds. Change the copy,
 Needs: fewer than 15 added sounds on the track. Changes: the track's list `sounds`.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.add
 ```
 
@@ -855,7 +854,7 @@ Table: Arguments of sound.algo
 | `value` | whole number | Yes | 0 to 11 |  | The algorithm, counted from 0: 0 is STACK, where D bends C, C bends B and B bends A. 11 is LAYER, where nothing bends anything. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.algo value=0
 ```
 
@@ -881,7 +880,7 @@ Table: Arguments of sound.audition
 | `tap` | true or false | No |  |  | `true` starts the note and lets go at once. Give this or `on`. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.audition tap=true
 ```
 
@@ -907,7 +906,7 @@ Table: Arguments of sound.blend
 Needs: a melodic track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.blend x=30 y=60
 ```
 
@@ -930,7 +929,7 @@ Blends the four voices by one point, or leaves each at its own level. The comman
 Needs: a melodic track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.blended
 ```
 
@@ -957,7 +956,7 @@ Table: Arguments of sound.builtGm
 Needs: a track that is not in DRUMS or AUDIO.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.builtGm value=4
 ```
 
@@ -988,7 +987,7 @@ Table: Arguments of sound.builtHybrid
 Needs: a track that is not in DRUMS or AUDIO.
 
 ```spl alone
-track.select t=3
+track.select track=3
 sound.builtHybrid name="magnetic-rain-plate"
 ```
 
@@ -1005,7 +1004,7 @@ See also: [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`op.kind`](cmd-op.md#o
 ## sound.edit
 
 ```text
-sound.edit p=WHOLE
+sound.edit sound=WHOLE
 ```
 
 Brings another sound of the track to the front, so that the sound commands and pages change it. The song plays the same as before, because the sections keep the sounds they had.
@@ -1014,15 +1013,15 @@ Table: Arguments of sound.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list. |
+| `sound` | whole number | Yes |  |  | The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list. |
 
 Needs: a sound that `sound.add` made.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.add
 sound.name value="KEYS SOFT"
-sound.edit p=1
+sound.edit sound=1
 ```
 
 ```result
@@ -1037,7 +1036,7 @@ See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.remove`](cmd-sound.md#s
 ## sound.feed
 
 ```text
-sound.feed from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+sound.feed from=WHOLE to=WHOLE mode=WHOLE amount=NUMBER
 ```
 
 Lets another track work on a voice of the sound. A voice hears one track, so a second one takes the place of the first.
@@ -1049,13 +1048,13 @@ Table: Arguments of sound.feed
 | `from` | whole number | Yes |  |  | The track that does the work, from 0. |
 | `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
 | `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amt` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
+| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
 
 Needs: two tracks.
 
 ```spl alone
-track.select t=2
-sound.feed from=1 to=0 mode=2 amt=40
+track.select track=2
+sound.feed from=1 to=0 mode=2 amount=40
 ```
 
 ```result
@@ -1095,7 +1094,7 @@ Resets the selected sound to a plain saw wave: operator A plays the saw, and ope
 Changes: every value of the sound, its name and its modulation routes.
 
 ```spl alone
-track.select t=1
+track.select track=1
 preset.load for="patch" name="Squelch acid bass"
 sound.init
 ```
@@ -1105,7 +1104,7 @@ song.tracks[1].patch.name: was "Squelch acid bass", now "INIT"
 song.tracks[1].patch.filter: was 2, now 1
 song.tracks[1].patch.cut: was 38, now 110
 song.tracks[1].patch.res: was 90, now 10
-and 46 more changes
+and 39 more changes
 ```
 
 See also: [`op.init`](cmd-op.md#op-init), [`preset.load`](cmd-sound.md#preset-load), [`sound.name`](cmd-sound.md#sound-name).
@@ -1113,7 +1112,7 @@ See also: [`op.init`](cmd-op.md#op-init), [`preset.load`](cmd-sound.md#preset-lo
 ## sound.join
 
 ```text
-sound.join from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+sound.join from=WHOLE to=WHOLE mode=WHOLE amount=NUMBER
 ```
 
 Makes one voice of the sound work on another. It takes the place of what the first did to the second before.
@@ -1125,13 +1124,13 @@ Table: Arguments of sound.join
 | `from` | whole number | Yes | 0 to 3 |  | The voice that does the work, from 0. |
 | `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
 | `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amt` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
+| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
 
 Needs: two voices in the sound.
 
 ```spl alone
-track.select t=2
-sound.join from=0 to=1 mode=1 amt=40
+track.select track=2
+sound.join from=0 to=1 mode=1 amount=40
 ```
 
 ```result
@@ -1157,13 +1156,13 @@ Table: Arguments of sound.keep
 > **Note:** The preset is kept in the browser, not in the song.
 
 ```spl alone
-track.select t=1
+track.select track=1
 sound.keep value="RUBBER BASS"
 ```
 
 The song does not change.
 
-See also: [`preset.load`](cmd-sound.md#preset-load), [`preset.delete`](cmd-sound.md#preset-delete), [Songs and files](../files.md).
+See also: [`preset.load`](cmd-sound.md#preset-load), [`preset.remove`](cmd-sound.md#preset-remove), [Songs and files](../files.md).
 
 ## sound.name
 
@@ -1180,7 +1179,7 @@ Table: Arguments of sound.name
 | `value` | number | Yes |  | INIT | The new name, up to 24 characters. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 sound.name value="RUBBER BASS"
 ```
 
@@ -1207,7 +1206,7 @@ Table: Arguments of sound.pad
 Needs: a selected track in DRUMS.
 
 ```spl alone
-track.select t=0
+track.select track=0
 sound.pad pad=2
 sound.name value="CLOSED HAT"
 ```
@@ -1241,7 +1240,7 @@ Needs: a selected track. Changes: the sound of the track, and its name.
 Errors: `sound.put REFUSED` when the map holds no sound the track can take. An audio track takes clips only.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.put sound={patch: song.tracks[0].patch} name="COPY"
 say song.tracks[2].name
 ```
@@ -1255,7 +1254,7 @@ See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`patch.set`](cmd-v
 ## sound.remove
 
 ```text
-sound.remove p=WHOLE
+sound.remove sound=WHOLE
 ```
 
 Removes an added sound from the track. A section that chose it goes on with the sound of the section before.
@@ -1264,14 +1263,14 @@ Table: Arguments of sound.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  | The sound to remove, counted from 1. The sound at the front cannot be removed. |
+| `sound` | whole number | Yes |  |  | The sound to remove, counted from 1. The sound at the front cannot be removed. |
 
 Needs: a sound that `sound.add` made.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.add
-sound.remove p=1
+sound.remove sound=1
 ```
 
 ```result
@@ -1291,7 +1290,7 @@ Makes two waves carry the blend of the four voices round and round, or lets the 
 Needs: a melodic track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sound.blended
 sound.round
 ```
@@ -1309,7 +1308,7 @@ See also: [`sound.blend`](cmd-sound.md#sound-blend), [`sound.blended`](cmd-sound
 ## sound.voice
 
 ```text
-sound.voice k=WHOLE [op=MAP]
+sound.voice voice=WHOLE [settings=MAP]
 ```
 
 Puts one whole voice in the sound, or takes it out.
@@ -1318,14 +1317,14 @@ Table: Arguments of sound.voice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
-| `op` | map | No |  |  | The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others. |
+| `voice` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `settings` | map | No |  |  | The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others. |
 
 Needs: a melodic track.
 
 ```spl alone
-track.select t=2
-sound.voice k=3
+track.select track=2
+sound.voice voice=3
 ```
 
 ```result

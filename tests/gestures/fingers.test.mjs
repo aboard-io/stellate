@@ -28,7 +28,7 @@ function machine(c) {
   } };
 }
 
-const calls = [], g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/pinch.js', 'ui/daw-note-space.js', 'ui/daw-note-hands.js', 'ui/daw-note-drums.js', 'ui/daw-notes.js'], {
+const calls = [], g = glass(['ui/kit/frames.js', 'ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/pinch.js', 'ui/daw-note-space.js', 'ui/daw-note-hands.js', 'ui/daw-note-drums.js', 'ui/daw-notes.js'], {
   S88: M, S88App: A, S88Doc: D, S88Lock: window.S88Lock, S88Piece: window.S88Piece, S88Edits: window.S88Edits,
   S88L10n: window.S88L10n, S88C: { can: C.can, exec(id, ...a) { calls.push(id); return C.exec(id, ...a); } },
   navigator: {}, matchMedia: () => ({ matches: true }), queueMicrotask, innerWidth: 600,

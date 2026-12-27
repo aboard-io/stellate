@@ -7,7 +7,7 @@
 # @about Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.
 use "hundred"
 
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 style(r, "hundred")
 let c = hundred(r)
@@ -18,6 +18,6 @@ design.wire from=c.touch.pressure.id out=0 to=c.mod.by2.id in=c.mod.by2.port add
 
 play(r, 900)
 patch.value key="gain" value=12
-pattern.len value=16
-note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
-say "HUNDRED: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+pattern.length value=16
+note.add notes=[[0, "C3", 16, 90]]
+say f"HUNDRED: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles"

@@ -169,8 +169,8 @@ This cell makes track 1 an audio track. A cell has no recordings, so the track i
 
 ```spl
 song.init
-track.select t=0
-track.mode v=3
+track.select track=0
+track.mode mode=3
 say "Track 1 is " + (song.tracks[0].mode == "AUDIO" or song.tracks[0].mode == 4 ? "an audio track" : "not an audio track")
 ```
 

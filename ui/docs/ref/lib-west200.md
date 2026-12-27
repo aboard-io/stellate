@@ -83,7 +83,7 @@ Returns: (map) A map of jacks: inputs `pitcha`, `fma` and `shapea`, the output `
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("PAIR")
 let duo = osc258(r, "DUAL")
 let mix = mix3(r, "MIX")
@@ -99,7 +99,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PAIR"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`complexosc`](lib-west.md#complexosc).
@@ -155,7 +155,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `fm`, `am`, `timbre` a
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FOLDING")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.3, 1.5)
@@ -169,7 +169,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLDING"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex261`](lib-west200-generators.md#complex261), [`complex208`](lib-west200.md#complex208), [`complexosc`](lib-west.md#complexosc).
@@ -193,7 +193,7 @@ Returns: (map) A map of jacks: the same as `complex259` returns.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SUITCASE VOICE")
 let osc = complex208(r, "OSC")
 let lp = gates208(r, "GATES")
@@ -209,7 +209,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SUITCASE VOICE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`suitcase208`](lib-west200-cabinet.md#suitcase208).
@@ -235,7 +235,7 @@ Returns: (map) A map of jacks: inputs `pulsein` and `sample`. The outputs are `n
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("CHANCE")
 let osc = complex259(r, "COMPLEX")
 let dice = uncertainty266(r, "DICE")
@@ -250,7 +250,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CHANCE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`uncertainty`](lib-west.md#uncertainty), [`random208`](lib-west200-generators.md#random208).
@@ -276,7 +276,7 @@ Returns: (map) A map of jacks: outputs `pitch`, `pressure`, `pulse` and `gate`. 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("STRUCK")
 let keyb = keys218(r, "KEYS")
 let osc = complex259(r, "COMPLEX")
@@ -293,7 +293,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "STRUCK"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`keyboard951`](lib-cabinet.md#keyboard951).

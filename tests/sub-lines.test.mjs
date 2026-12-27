@@ -26,7 +26,7 @@ test('a group: its notes in order, how it picks; a note goes from one to another
 });
 test('they go with their variant, into the SPL of the song and back, and out with the SUB', async () => {
   fresh(); ok('sub.group', { k: 0, notes: [at(0), at(1)], how: 'IN TURN' }); ok('sub.line', { k: 0, from: at(1), to: at(2) }); const one = plain(pat().notes);
-  ok('sub.dupVar', { k: 0 }); assert.deepEqual(plain(E.subGroups(pat(), 0))[0].how, 'IN TURN', 'a copy has them'); ok('sub.addVar', { k: 0 }); assert.equal(E.subLines(pat(), 0).length, 0, 'a new variant has none');
+  ok('sub.duplicateVar', { k: 0 }); assert.deepEqual(plain(E.subGroups(pat(), 0))[0].how, 'IN TURN', 'a copy has them'); ok('sub.addVar', { k: 0 }); assert.equal(E.subLines(pat(), 0).length, 0, 'a new variant has none');
   ok('sub.show', { k: 0, v: 0 }); assert.deepEqual(plain(pat().notes), one, 'shown again as it was');
   const X = w.S88SongSpl, text = X.write(M.song); assert.match(text, /IN TURN/);
   const back = X.build(await read(text)); assert.deepEqual(plain(back.tracks[T].patterns[0].subs), plain(pat().subs)); assert.deepEqual([...S.validate(back)], []);

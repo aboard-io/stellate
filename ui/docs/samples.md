@@ -80,9 +80,9 @@ song.name value="ONE RECORDING"
 song.bpm value=92
 setup(2, 0, "SAMPLE", 80, [15, 0, 25])
 sound.init
-track.select t=2
+track.select track=2
 set_sample(2, ["KOTO", "KALIMBA", "CHURCH BELL", "CELLO", "HARMONICA", "VOICE OOH", "TUBULAR BELLS", "MUSIC BOX"][which.value], {})
-phrase.put t=2 bar=1 bars=2 text="d4@4 f4@2 g4@2 a4@4 c5@2 a4@2 | g4@4 f4@2 d4@2 c4@2 d4@6"
+phrase.put track=2 bar=1 bars=2 text="d4@4 f4@2 g4@2 a4@4 c5@2 a4@2 | g4@4 f4@2 d4@2 c4@2 d4@6"
 ```
 
 Listen for the attack of the higher notes, which is shorter, because the recording plays faster.
@@ -99,10 +99,10 @@ let bend_ = slider("bend_", "Wander where it starts", 0, 100, 0)
 ```
 
 ```spl
-track.select t=2
+track.select track=2
 set_sample(2, song.tracks[2].patch.ops[0].sample, {start: from_.value, rev: round_.value ? 1 : 0, coarse: tune.value})
 if bend_.value > 0
-  mod.wire src="RANDOM" dst="SAMPLE START" amt=bend_.value
+  mod.wire source="RANDOM" target="SAMPLE START" amount=bend_.value
 end
 ```
 
@@ -119,7 +119,7 @@ let pieces = slider("pieces", "Pieces", 2, 32, 16)
 let speed = slider("speed", "Tune, half steps", -24, 12, 0)
 let gate_ = slider("gate_", "How long each piece rings, ms", 20, 1500, 400)
 let marks = []
-for i in range(pieces.value + 1)
+for i in 0..pieces.value + 1
   push(marks, floor(52920 * i / pieces.value))
 end
 marks
@@ -133,15 +133,15 @@ drums(0, "DRUMS", "Lo-fi kit, sampled", 66, [0, 0, 5])
 beat("BEAT", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
 setup(2, 0, "CHIMES", 84, [25, 0, 20])
 sound.init
-track.select t=2
-env.value where="op" k=0 key="r" value=gate_.value
+track.select track=2
+env.value where="op" operator=0 key="r" value=gate_.value
 set_sample(2, "WIND CHIMES", {slices: marks, slice: -2, keytrack: 0, root: 60, coarse: speed.value})
-pattern.len value=32
+pattern.length value=32
 seed(8)
 let last = 0
-for s in range(0, 32, 2)
+for s in 0..32 by 2
   last = (last + pick([1, 1, 3, 5, pieces.value - 1])) % pieces.value
-  note.add notes=[{s: s, n: 60 + last, l: 2, v: 90 + randint(0, 30)}]
+  note.add notes=[[s, 60 + last, 2, 90 + randint(0, 30)]]
 end
 ```
 
@@ -160,22 +160,22 @@ song.name value="RATCHET BREAK"
 song.bpm value=126
 setup(0, 0, "BREAK", 86, [0, 0, 8])
 sound.init
-track.select t=0
+track.select track=0
 let cuts = []
-for i in range(9)
+for i in 0..9
   push(cuts, floor(28651 * i / 8))
 end
 set_sample(0, "RATCHET", {slices: cuts, slice: -2, keytrack: 0, root: 60, coarse: down.value})
-insert.add t=0 type="COMPRESSOR"
+insert.add track=0 type="COMPRESSOR"
 let wanted = split(trim(order_.value), " ")
 for w in wanted as i
   if i < 16
-    note.add notes=[{s: i * 2 % 16, n: 60 + clamp(num(w), 0, 7), l: 2, v: i % 4 == 0 ? 120 : 92}]
+    note.add notes=[[i * 2 % 16, 60 + clamp(num(w), 0, 7), 2, i % 4 == 0 ? 120 : 92]]
   end
 end
 setup(1, 1, "SUB", 78, [0, 0, 0])
-preset.load for="patch" name="Sub bass" t=1
-phrase.put t=1 bar=1 bars=2 text="e1@6 e1@2 g1@4 a1@4 | e1@6 b1@2 d2@4 b1@4"
+preset.load for="patch" name="Sub bass" track=1
+phrase.put track=1 bar=1 bars=2 text="e1@6 e1@2 g1@4 a1@4 | e1@6 b1@2 d2@4 b1@4"
 ```
 
 Listen for the piece 0, which returns on the first beat.

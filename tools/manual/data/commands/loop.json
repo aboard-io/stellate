@@ -16,7 +16,7 @@
   "loop.pick": {
    "about": "Selects a loop. The other `loop` commands act on it when they have no `k`.",
    "changes": "the looper, not the song",
-   "example": "loop.pick k=1",
+   "example": "loop.pick loop=1",
    "see": [
     "loop.rec",
     "loop.cycle"
@@ -29,7 +29,7 @@
    },
    "needs": "an empty loop. Use `loop.clear` first if it holds a recording",
    "changes": "the looper, not the song",
-   "example": "loop.length k=0 value=\"2 bars\"\nloop.rec k=0",
+   "example": "loop.length loop=0 value=\"2 bars\"\nloop.rec loop=0",
    "see": [
     "loop.length",
     "loop.play",
@@ -45,7 +45,7 @@
    "needs": "a loop that holds a recording, or that is recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.play k=0",
+   "example": "loop.play loop=0",
    "see": [
     "loop.stop",
     "loop.rec"
@@ -59,7 +59,7 @@
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.dub k=0",
+   "example": "loop.dub loop=0",
    "see": [
     "loop.fade",
     "loop.undo",
@@ -74,7 +74,7 @@
    "needs": "a loop that plays or records",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.stop k=0",
+   "example": "loop.stop loop=0",
    "see": [
     "loop.play",
     "loop.clear"
@@ -83,7 +83,7 @@
   "loop.cycle": {
    "about": "Does the next thing to the selected loop, as a footswitch does. An empty loop records, a recording loop plays, and a playing loop takes another layer.",
    "changes": "the looper, not the song",
-   "example": "loop.pick k=0\nloop.cycle",
+   "example": "loop.pick loop=0\nloop.cycle",
    "see": [
     "loop.rec",
     "loop.dub",
@@ -98,7 +98,7 @@
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recorded layer, which is made in real time from the audio input.",
-   "example": "loop.undo k=0",
+   "example": "loop.undo loop=0",
    "see": [
     "loop.redo",
     "loop.dub"
@@ -112,7 +112,7 @@
    "needs": "a layer that `loop.undo` took off",
    "changes": "the looper, not the song",
    "why": "The example needs a recorded layer, which is made in real time from the audio input.",
-   "example": "loop.redo k=0",
+   "example": "loop.redo loop=0",
    "see": [
     "loop.undo"
    ]
@@ -125,7 +125,7 @@
    "needs": "a loop that is not empty",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.clear k=0",
+   "example": "loop.clear loop=0",
    "see": [
     "loop.rec",
     "loop.keep"
@@ -139,7 +139,7 @@
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.half k=0",
+   "example": "loop.half loop=0",
    "see": [
     "loop.double",
     "loop.length"
@@ -153,7 +153,7 @@
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.double k=0",
+   "example": "loop.double loop=0",
    "see": [
     "loop.half",
     "loop.dub"
@@ -167,7 +167,7 @@
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.reverse k=0",
+   "example": "loop.reverse loop=0",
    "see": [
     "loop.half",
     "tape.reverse"
@@ -180,7 +180,7 @@
    },
    "needs": "an AUDIO track, selected, and a loop that holds a recording",
    "why": "The example needs a recording, which is made in real time from the audio input.",
-   "example": "loop.bar value=5\nloop.keep k=0",
+   "example": "loop.bar value=5\nloop.keep loop=0",
    "see": [
     "loop.bar",
     "track.mode",
@@ -204,7 +204,7 @@
     "value": "The level in percent. 100 is as loud as it was recorded."
    },
    "changes": "the looper, not the song",
-   "example": "loop.level k=0 value=80",
+   "example": "loop.level loop=0 value=80",
    "see": [
     "loop.fade",
     "loop.track"
@@ -216,7 +216,7 @@
     "value": "The amount in percent. 100 keeps the old layers as they are."
    },
    "changes": "the looper, not the song",
-   "example": "loop.fade k=0 value=70",
+   "example": "loop.fade loop=0 value=70",
    "see": [
     "loop.dub",
     "loss.set"
@@ -229,7 +229,7 @@
    },
    "needs": "a loop that records the audio input, not one that `loss.source` feeds from the tracks",
    "changes": "the looper, not the song",
-   "example": "insert.add t=2 type=\"TAPE\"\nloop.track k=0 value=2",
+   "example": "insert.add track=2 type=\"TAPE\"\nloop.track loop=0 value=2",
    "see": [
     "loop.level",
     "insert.add"
@@ -240,7 +240,7 @@
    "args": {
     "value": "The length: a name such as `\"2 bars\"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand."
    },
-   "example": "loop.length k=0 value=\"2 bars\"",
+   "example": "loop.length loop=0 value=\"2 bars\"",
    "see": [
     "loop.rec",
     "loss.length"
@@ -293,7 +293,7 @@
   "loss.source": {
    "about": "Feeds a loop from the tracks, or from the audio input again.",
    "needs": "a loop that is not recording",
-   "example": "loss.source k=0",
+   "example": "loss.source loop=0",
    "see": [
     "loss.send",
     "loop.rec",
@@ -306,7 +306,7 @@
     "t": "The track, counted from 0.",
     "value": "The amount in percent."
    },
-   "example": "loss.send k=0 t=2 value=100\nloss.send k=0 t=3 value=60",
+   "example": "loss.send loop=0 track=2 value=100\nloss.send loop=0 track=3 value=60",
    "see": [
     "loss.source",
     "loss.capture",
@@ -320,7 +320,7 @@
     "tracks": "The value 1 also makes the loop take its sound from the tracks."
    },
    "needs": "a loop that the tracks feed, or `tracks=1`",
-   "example": "loss.send k=0 t=2 value=100\nloss.length k=0 value=\"3 beats\"",
+   "example": "loss.send loop=0 track=2 value=100\nloss.length loop=0 value=\"3 beats\"",
    "see": [
     "loss.grid",
     "loop.length"
@@ -332,7 +332,7 @@
     "tracks": "The value 1 also makes the loop take its sound from the tracks."
    },
    "needs": "a loop that the tracks feed, or `tracks=1`",
-   "example": "loss.send k=0 t=2 value=100\nloss.grid k=0",
+   "example": "loss.send loop=0 track=2 value=100\nloss.grid loop=0",
    "see": [
     "loss.length",
     "loss.capture"
@@ -342,7 +342,7 @@
    "about": "Records all the empty loops that the tracks feed at the same moment.",
    "needs": "at least 2 empty loops with a send from a track",
    "changes": "the looper, not the song",
-   "example": "loss.send k=0 t=1 value=100\nloss.send k=1 t=2 value=100\nloss.capture",
+   "example": "loss.send loop=0 track=1 value=100\nloss.send loop=1 track=2 value=100\nloss.capture",
    "see": [
     "loss.send",
     "loop.rec",
@@ -352,7 +352,7 @@
   "loss.stopAll": {
    "about": "Stops every loop that the tracks feed, and any recording that is not finished. Solo and monitor go off.",
    "needs": "a loop that the tracks feed",
-   "example": "loss.send k=0 t=2 value=100\nloss.stopAll",
+   "example": "loss.send loop=0 track=2 value=100\nloss.stopAll",
    "see": [
     "loss.capture",
     "loop.stop"
@@ -371,7 +371,7 @@
     "The LFO of every machine has `target`, `amount`, `period`, `shape` and `offset`."
    ],
    "needs": "a loop that the tracks feed, and the machine that has the control",
-   "example": "loss.send k=0 t=2 value=100\nloss.set k=0 key=\"medium\" value=\"Tape\"\nloss.set k=0 key=\"copy\" value=\"Recopy\"\nloss.set k=0 key=\"wow\" value=\"25%\"",
+   "example": "loss.send loop=0 track=2 value=100\nloss.set loop=0 key=\"medium\" value=\"Tape\"\nloss.set loop=0 key=\"copy\" value=\"Recopy\"\nloss.set loop=0 key=\"wow\" value=\"25%\"",
    "see": [
     "loss.age",
     "aging"
@@ -382,7 +382,7 @@
    "needs": "a loop that the tracks feed and that holds a recording",
    "changes": "the loop and the song's settings for it",
    "why": "The example needs a recording, which is made in real time from the tracks.",
-   "example": "loss.age k=0",
+   "example": "loss.age loop=0",
    "see": [
     "loss.reset",
     "loss.set",
@@ -394,7 +394,7 @@
    "needs": "a loop that has made copies",
    "changes": "the looper, not the song",
    "why": "The example needs a loop with copies, which are made in real time.",
-   "example": "loss.reset k=0",
+   "example": "loss.reset loop=0",
    "see": [
     "loss.age",
     "loss.set"
@@ -406,7 +406,7 @@
     "key": "The way: `\"solo\"` plays only this loop and needs a recording in it, `\"monitor\"` plays the sound that goes into the loop, and `\"bypass\"` silences the loop as it goes round."
    },
    "needs": "a loop that the tracks feed",
-   "example": "loss.send k=0 t=2 value=100\nloss.listen k=0 key=\"monitor\"",
+   "example": "loss.send loop=0 track=2 value=100\nloss.listen loop=0 key=\"monitor\"",
    "see": [
     "loss.dry",
     "loss.set"
@@ -418,7 +418,7 @@
     "value": "The level in percent. At 0 you hear only the loops."
    },
    "needs": "a loop that the tracks feed",
-   "example": "loss.send k=0 t=2 value=100\nloss.dry value=30",
+   "example": "loss.send loop=0 track=2 value=100\nloss.dry value=30",
    "see": [
     "loss.listen",
     "loop.level"
@@ -428,7 +428,7 @@
    "about": "Starts the LFO of a loop again from the beginning of its cycle.",
    "needs": "an LFO with a target. Set one with `loss.set`",
    "changes": "the looper, not the song",
-   "example": "loss.send k=0 t=2 value=100\nloss.set k=0 key=\"target\" value=\"Filter\"\nloss.phase k=0",
+   "example": "loss.send loop=0 track=2 value=100\nloss.set loop=0 key=\"target\" value=\"Filter\"\nloss.phase loop=0",
    "see": [
     "loss.set"
    ]
@@ -440,7 +440,7 @@
     "len": "The length of the piece, in seconds. It must be more than 0.05."
    },
    "changes": "the sample library",
-   "example": "tape.grab back=8 len=2",
+   "example": "tape.grab back=8 length=2",
    "see": [
     "samples",
     "loop.keep"
@@ -519,7 +519,7 @@
    "needs": "a song on the deck that has finished loading",
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
-   "example": "dj.nudge deck=1 dir=1",
+   "example": "dj.nudge deck=1 way=1",
    "see": [
     "dj.sync",
     "dj.pitch"
@@ -656,7 +656,7 @@
    },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
-   "example": "room.open name=\"tape\"\ntape.reel dir=-1",
+   "example": "room.open name=\"tape\"\ntape.reel way=-1",
    "see": [
     "tape.speed"
    ]
@@ -697,7 +697,7 @@
    },
    "needs": "the tape studio, and a tape cut into at least 2 pieces",
    "changes": "the tape, not the song",
-   "example": "room.open name=\"tape\"\ntape.cut at=0.25\ntape.cut at=0.5\ntape.move i=2 to=0",
+   "example": "room.open name=\"tape\"\ntape.cut at=0.25\ntape.cut at=0.5\ntape.move piece=2 to=0",
    "see": [
     "tape.cut",
     "tape.out"
@@ -710,7 +710,7 @@
    },
    "needs": "the tape studio, and a tape cut into at least 2 pieces",
    "changes": "the tape, not the song",
-   "example": "room.open name=\"tape\"\ntape.cut at=0.5\ntape.out i=1",
+   "example": "room.open name=\"tape\"\ntape.cut at=0.5\ntape.out piece=1",
    "see": [
     "tape.cut",
     "tape.fresh"
@@ -1097,7 +1097,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headKind k=3 value=\"LOSS\""
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headKind head=3 value=\"LOSS\""
   },
   "tapeTable.headAt": {
    "about": "Moves a head along the tape. A head that plays bends in pitch as it moves.",
@@ -1107,7 +1107,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headAt k=0 value=0.5"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headAt head=0 value=0.5"
   },
   "tapeTable.headLevel": {
    "about": "Sets how loud a head is, or how hard it writes or wipes.",
@@ -1117,7 +1117,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headLevel k=0 value=60"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headLevel head=0 value=60"
   },
   "tapeTable.headPan": {
    "about": "Sets where a head is heard from left to right.",
@@ -1127,7 +1127,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headPan k=1 value=-40"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headPan head=1 value=-40"
   },
   "tapeTable.headState": {
    "about": "Sets what is wrong with a head, or how its bias is set, all at once.",
@@ -1137,7 +1137,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState k=0 value=\"LOOSE\"",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState head=0 value=\"LOOSE\"",
    "see": [
     "tapeTable.headSet",
     "tapeTable.clean"
@@ -1152,7 +1152,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headSet k=0 what=\"tilt\" value=0.6",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headSet head=0 what=\"tilt\" value=0.6",
    "see": [
     "tapeTable.headState"
    ]
@@ -1164,7 +1164,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table and the heads",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState k=0 value=\"DIRTY\"\ntapeTable.clean k=0",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState head=0 value=\"DIRTY\"\ntapeTable.clean head=0",
    "see": [
     "tapeTable.headState"
    ]
@@ -1194,7 +1194,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.take k=0"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.take thing=0"
   },
   "tapeTable.move": {
    "about": "Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.",
@@ -1206,7 +1206,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.move k=3 x=10 y=-26"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.move thing=3 x=10 y=-26"
   },
   "tapeTable.height": {
    "about": "Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.",
@@ -1217,7 +1217,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"CEILING\"\ntapeTable.height k=2 value=150",
+   "example": "tapeTable.use value=\"CEILING\"\ntapeTable.height thing=2 value=150",
    "see": [
     "tapeTable.add",
     "tapeTable.move"
@@ -1231,7 +1231,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.size k=3 value=8"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.size thing=3 value=8"
   },
   "tapeTable.material": {
    "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.",
@@ -1241,7 +1241,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.material k=3 value=\"TIN\""
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.material thing=3 value=\"TIN\""
   },
   "tapeTable.press": {
    "about": "Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.",
@@ -1251,7 +1251,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.press k=3 value=80"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.press thing=3 value=80"
   },
   "tapeTable.rough": {
    "about": "Sets how sharp the bark of a log is.",
@@ -1261,7 +1261,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.rough k=3 value=30"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.rough thing=3 value=30"
   },
   "tapeTable.turn": {
    "about": "Turns a log by hand, so other bark meets the tape.",
@@ -1271,7 +1271,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.turn k=3 value=90"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.turn thing=3 value=90"
   },
   "tapeTable.spin": {
    "about": "Sets how fast a log turns.",
@@ -1281,7 +1281,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.spin k=3 value=-2"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.spin thing=3 value=-2"
   },
   "tapeTable.strength": {
    "about": "Sets how strong a magnet is.",
@@ -1291,7 +1291,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.strength k=4 value=60"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.strength thing=4 value=60"
   },
   "tapeTable.dist": {
    "about": "Sets how far over the tape a magnet hangs.",
@@ -1301,7 +1301,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.dist k=4 value=2"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.dist thing=4 value=2"
   },
   "tapeTable.period": {
    "about": "Sets how long one swing of a magnet takes.",
@@ -1311,7 +1311,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.period k=4 value=5"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.period thing=4 value=5"
   },
   "tapeTable.swing": {
    "about": "Sets how far a magnet swings to each side.",
@@ -1321,7 +1321,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.swing k=4 value=3"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.swing thing=4 value=3"
   },
   "tapeTable.place": {
    "about": "Moves a magnet, a hammer or a pinch along the tape.",
@@ -1331,7 +1331,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.place k=4 value=0.4"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.place thing=4 value=0.4"
   },
   "tapeTable.flick": {
    "about": "Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.",
@@ -1342,7 +1342,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.flick k=4 vx=80 vy=-40"
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.flick thing=4 speedX=80 speedY=-40"
   },
   "tapeTable.tilt": {
    "about": "Tilts the table, so what rolls on it rolls down.",
@@ -1409,7 +1409,7 @@
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"STUMBLE\"\ntapeTable.add kind=\"HAMMER\"\ntapeTable.every k=6 value=0"
+   "example": "tapeTable.use value=\"STUMBLE\"\ntapeTable.add kind=\"HAMMER\"\ntapeTable.every thing=6 value=0"
   },
   "tapeTable.chord": {
    "about": "Plays a wide chord in the key of the song and records it on the tape.",

@@ -5,8 +5,8 @@
 # @about Hold a key: eight cams, one of them flat.
 use "monos"
 
-track.select t=1
+track.select track=1
 triphammer(rack("TRIPHAMMER"), {decay: 0.5, env1: 0.18, env2: 0.18, wave2: 1, cutoff: 900, filter_env: 0.5, force2: 0.25, force3: 0.8, force6: 0.35, force8: 0.25})
 patch.value key="gain" value=2.70
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

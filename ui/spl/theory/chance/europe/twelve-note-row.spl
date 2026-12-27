@@ -13,20 +13,20 @@ def words(notes, turned)
     if turned
       k = (12 - n) % 12
     end
-    push(l, names[k] + "4@4")
+    push(l, f"{names[k]}4@4")
   end
   return join(l, " ")
 end
 
 let example = {
-name: "A row of twelve notes",
+  name: "A row of twelve notes",
   said: "twelve-tone row, series",
   kind: "twelve-tone technique",
   place: "Austria",
   region: "Europe",
   who: "Composers after Arnold Schoenberg, from the 1920s on",
   bpm: 110,
-  parts: [{name: "ROW", sound: "Clarinet, model", text: words(row, false) + " | " + words(back, false) + " | " + words(row, true) + " | " + words(back, true)}],
+  parts: [{name: "ROW", sound: "Clarinet, model", text: f"{words(row, false)} | {words(back, false)} | {words(row, true)} | {words(back, true)}"}],
   marks: [
     {at: 0, len: 48, says: "The row"},
     {at: 48, len: 48, says: "Backwards"},

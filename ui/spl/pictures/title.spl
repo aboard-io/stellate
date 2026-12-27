@@ -5,7 +5,7 @@
 # the picked shape keyed at T (in sixteenths) with tween E (0 LINEAR, 2 EASE OUT, 3 BOTH) into the next key
 def key(t, x, y, s, r, e)
   motion.at value=t
-  motion.key x=x y=y s=s r=r
+  motion.key x=x y=y size=s turn=r
   motion.ease value=e
 end
 
@@ -13,12 +13,12 @@ motion.new slot=0 bars=2
 motion.bg value=17
 
 # the bar: from off the left edge to the middle, then it stays
-motion.add kind="BOX" x=-170 y=100 w=300 h=40 col=66
+motion.add kind="BOX" x=-170 y=100 width=300 height=40 colour=66
 key(0, -170, 100, 100, 0, 2)
 key(8, 160, 100, 100, 0, 0)
 
 # the words: in from the right, a little late, growing as they land
-motion.add kind="TEXT" text="TONIGHT" x=480 y=100 h=28 col=31
+motion.add kind="TEXT" text="TONIGHT" x=480 y=100 height=28 colour=31
 key(0, 480, 100, 60, 0, 0)
 key(4, 480, 100, 60, 0, 2)
 key(12, 160, 100, 100, 0, 3)
@@ -26,15 +26,15 @@ key(24, 160, 100, 115, 0, 3)
 key(32, 160, 100, 100, 0, 0)
 
 # the underline: a line that grows
-motion.add kind="LINE" x=160 y=128 w=280 h=1 col=120
+motion.add kind="LINE" x=160 y=128 width=280 height=1 colour=120
 key(0, 160, 128, 1, 0, 0)
 key(10, 160, 128, 1, 0, 2)
 key(18, 160, 128, 100, 0, 0)
 
 # the marker: a five-sided shape once round the words along a path, nose first
-motion.add kind="POLY" x=40 y=50 w=22 h=22 n=5 col=152
-motion.path pts=[[40, 50], [160, 30], [280, 50], [290, 150], [160, 172], [30, 150], [40, 50]]
+motion.add kind="POLY" x=40 y=50 width=22 height=22 count=5 colour=152
+motion.path points=[[40, 50], [160, 30], [280, 50], [290, 150], [160, 172], [30, 150], [40, 50]]
 motion.set key="follow" value=1
 
 motion.at value=0
-motion.air ch=0
+motion.air layer=0

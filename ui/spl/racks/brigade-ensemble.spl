@@ -5,8 +5,8 @@
 # @about Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.
 use "complex"
 
-track.select t=1
+track.select track=1
 brigade(rack("BRIGADE ENSEMBLE"), {pails: 0.6, tone: 0.6, bow: 0.55, hard: 0.1, grit: 0.2, ring: 8, breath: 0.5, hiss: 0.1, second: 0.8, place: 0, apart: 7, sway: 0.55, sway_hz: 0.7, attack: 0.25, release: 1.1})
 patch.value key="gain" value=-4.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 15, [0, 7, 15, 19]], [16, 15, [-4, 8, 12, 19]]])

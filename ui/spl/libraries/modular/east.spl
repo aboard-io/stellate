@@ -40,7 +40,7 @@ def oscillator(r, name, tune)
   wire(pw, osc, 4)
   design.wire from=osc out=2 to=sine in=0
   return {pitch: jack(pm, 1), fm: jack(osc, 2), sync: jack(osc, 3), pwm: jack(pw, 1),
-          saw: jack(osc, 0), pulse: jack(osc, 1), tri: jack(osc, 2), sine: jack(sine, 0)}
+    saw: jack(osc, 0), pulse: jack(osc, 1), tri: jack(osc, 2), sine: jack(sine, 0)}
 end
 
 # @module LADDER FILTER
@@ -96,7 +96,7 @@ def filterbank(r, name)
   let outs = []
   for b in bands
     let f = node(m, b[0], "SVF", {}, {}, {})
-    let g = node(m, b[0] + "g", "GAIN", {}, {}, {amt: b[1]})
+    let g = node(m, f"{b[0]}g", "GAIN", {}, {}, {amt: b[1]})
     set(f, "hz", b[2])
     set(f, "res", 0.55)
     set(f, "mode", 1)
@@ -178,7 +178,7 @@ def mixer4(r, name)
   let m = module(r, name)
   let gs = []
   for k in [1, 2, 3, 4]
-    let g = node(m, "g" + str(k), "GAIN", {in: "IN " + str(k)}, {}, {amt: "LEVEL " + str(k)})
+    let g = node(m, f"g{k}", "GAIN", {in: f"IN {k}"}, {}, {amt: f"LEVEL {k}"})
     set(g, "amt", 0.5)
     gs = gs + [g]
   end

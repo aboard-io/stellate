@@ -13,7 +13,7 @@ module.exports = (H, assert) => {
   const open = slot => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); H.frames(2); };
 
   T['paint: frames: + FRAME copies this one after it, a stroke on frame 2 stores frame 2 alone, - FRAME; a clip from a file keeps its frames painted over; the chip gets it'] = async () => {
-    let free = 7; while (free >= 0 && vid.clips(M.song)[free]) free--; if (free < 0) { C.exec('vid.clipDel', { slot: 7 }, { confirmed: true }); free = 7; }
+    let free = 7; while (free >= 0 && vid.clips(M.song)[free]) free--; if (free < 0) { C.exec('vid.clipRemove', { slot: 7 }, { confirmed: true }); free = 7; }
     open(free); C.exec('paint.fg', { value: 3 }); C.exec('paint.stroke', { pts: [[10, 10], [50, 10]] });
     assert.strictEqual(PT.frames(M.song, free), 1);
     C.exec('paint.addFrame'); assert.strictEqual(PT.frames(M.song, free), 2); assert.strictEqual(PT.ui().frame, 1, 'on the copy'); assert.strictEqual(px(30, 10), 3, 'a copy');
@@ -21,7 +21,7 @@ module.exports = (H, assert) => {
     C.exec('paint.fg', { value: 9 }); C.exec('paint.stroke', { pts: [[10, 50], [50, 50]] });
     const after = PT.clip(M.song, free).fd; assert.strictEqual(after[0], before[0], 'frame 1 as it was'); assert.notStrictEqual(after[1], before[1], 'frame 2 changed');
     C.exec('paint.frame', { value: 0 }); assert.strictEqual(px(30, 50), 0); C.exec('paint.frame', { value: 1 }); assert.strictEqual(px(30, 50), 9);
-    C.exec('paint.delFrame'); assert.strictEqual(PT.frames(M.song, free), 1); assert.strictEqual(px(30, 50), 0);
+    C.exec('paint.removeFrame'); assert.strictEqual(PT.frames(M.song, free), 1); assert.strictEqual(px(30, 50), 0);
     // a clip made from pictures (as a file's: one string for every frame) painted over: each frame kept, one changed
     const rgba = k => { const p = new Uint8ClampedArray(PT.W * PT.H * 4); for (let i = 0; i < PT.W * PT.H; ++i) { p[i * 4] = (i + k * 40) % 256; p[i * 4 + 3] = 255; } return p; };
     window.S88Doc.dispatch(vid.clipOps(M.song, free, vid.clipFromRGBA('FILE', [rgba(0), rgba(1), rgba(2)])), { label: 'TEST' });

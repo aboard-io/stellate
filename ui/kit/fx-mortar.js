@@ -48,6 +48,12 @@ const rings = (s, ring) => (s < 0 ? 0 : Math.pow(10, -3 * s / ring));
 /** the note that sounds: its own, or the song's key where it stands nearest to that (Mortar.cpp, settle) */
 function sounding(note, key) { note = Math.floor(note + 0.5); if (key < 0) return note; let d = (((key - note) % 12) + 12) % 12; if (d > 6) d -= 12; return note + d; }
 
+/** a setting's value in words: Note says what sounds too, where the song's key moves it */
+function says(q, v, text, at, key) {
+  if (q.id !== 'NOTE' || at('KEY') < 50) return text;
+  const note = Math.round(root.S88FxShapes.real(q, v)), heard = sounding(note, key); return heard === note ? text : text + ' \u2192 ' + root.S88.noteName(heard);
+}
+
 function shape(face) {
   const { sheet, small } = face, X = root.S88FxShapes, q = id => sheet.params.find(x => x.id === id);
   const values = (p = face.p()) => Object.fromEntries(IDS.map(id => [id, X.real(q(id), p[q(id).k] ?? q(id).def)]));
@@ -82,7 +88,7 @@ function shape(face) {
   }
   let key = '', shaped = null;
   function look(w, ht, word) {
-    const left = small ? 4 : 16, right = small ? 4 : 16, head = small ? 4 : 12, foot = small ? 4 : 24, v = values();
+    const left = small ? 4 : 44, right = small ? 4 : 16, head = small ? 4 : 12, foot = small ? 4 : 24, v = values();
     const H = ht - head - foot, base = head + H * 0.66; W = w - left - right; up = base - head; under = H * 0.34 - 4;
     const px = t => left + at01(t) * W, py = d => base - clamp((d - LOW) / (HIGH - LOW), 0, 1) * up, ty = a => base + clamp(a / FULL, 0, 1) * under;
     const k = JSON.stringify(v); if (k !== key) { key = k; shaped = hit(v); }
@@ -90,6 +96,8 @@ function shape(face) {
     const grey = ts.map(t => [px(t), py(db(came(t)))]), made = ts.map(t => [px(t), late(t) ? base : py(db(of(t)))]), out = [], at = {};
     const shut = pts => line(pts) + `L${f1(left + W)} ${f1(base)}L${left} ${f1(base)}Z`;
     if (!small) for (const [t, name] of [[0.01, '10 ms'], [0.1, '100 ms'], [1, '1 s']]) out.push(draw('fs-grid', `M${f1(px(t))} ${head}V${f1(ht - foot)}`), `<text x="${f1(px(t))}" y="${ht - 7}" text-anchor="middle">${name}</text>`);
+    // how high: against the loudest of what came in, and the note against the kick
+    if (!small) for (const [y, name] of [[py(0), '0 dB'], [py(-12), '\u221212'], [py(-24), '\u221224'], [ty(1), '100%']]) out.push(draw('fs-grid', `M${left} ${f1(y)}H${f1(left + W)}`), `<text class="mo-high" x="${left - 6}" y="${f1(y + 4)}" text-anchor="end">${name}</text>`);
     // the note: a lobe for each half of a turn, while there is room to draw one
     const note = sounds(v), hz = 440 * Math.pow(2, (note - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t - WOKEN, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
     const fine = Array.from({ length: Math.round(W * 2) + 1 }, (_, i) => time(i / (W * 2))), low = level > 0 && fine.map(t => [px(t), tone(t)]);
@@ -111,11 +119,11 @@ function shape(face) {
       if (low) out.push(draw('fs-does strong', shut(low)), draw('fs-out thin', line(low)));
     }
     if (!small) { // which line is which, and how much the glue takes
-      const x = left + W - 78, row = i => head + 8 + i * 18, name = (i, id) => `<text x="${f1(x + 30)}" y="${f1(row(i) + 5)}">${msg(id)}</text>`;
+      const x = left + W - 118, row = i => head + 8 + i * 18, name = (i, id) => `<text x="${f1(x + 30)}" y="${f1(row(i) + 5)}">${msg(id)}</text>`;
       out.push(draw('fs-in', `M${f1(x)} ${f1(row(0))}h22`), name(0, 'mortar-in'), draw('fs-out', `M${f1(x)} ${f1(row(1))}h22`), name(1, 'mortar-out'));
       // (the note as it sounds: in the song's key it is not always the one that was asked for)
       if (level > 0) out.push(draw('fs-does strong', `M${f1(x)} ${f1(row(v.GLUE ? 3 : 2) - 4)}h22v8h-22Z`), `<text class="mo-note" x="${f1(x + 30)}" y="${f1(row(v.GLUE ? 3 : 2) + 5)}">${root.S88.noteName(note)}</text>`);
-      if (v.GLUE) { const g = live ? clamp(-taken / 12, 0, 1) : 0; out.push(`<rect class="mo-takes" x="${f1(x - 26)}" y="${f1(row(2) - 4)}" width="48" height="8" rx="2"/>`, `<rect class="mo-took" x="${f1(x + 22 - 48 * g)}" y="${f1(row(2) - 4)}" width="${f1(48 * g)}" height="8" rx="2"/>`, name(2, 'mortar-glue')); }
+      if (v.GLUE) { const g = live ? clamp(-taken / 12, 0, 1) : 0; out.push(`<rect class="mo-takes" x="${f1(x - 26)}" y="${f1(row(2) - 4)}" width="48" height="8" rx="2"/>`, `<rect class="mo-took" x="${f1(x + 22 - 48 * g)}" y="${f1(row(2) - 4)}" width="${f1(48 * g)}" height="8" rx="2"/>`, name(2, 'mortar-glue')); if (live) out.push(`<text class="mo-less" x="${f1(left + W)}" y="${f1(row(2) + 5)}" text-anchor="end">${(taken < -0.05 ? '\u2212' : '') + Math.abs(taken).toFixed(1)} dB</text>`); }
     }
     out.push(draw('fs-floor', `M${left} ${f1(base)}H${f1(left + W)}`));
     // (where Sustain is held: at 0.12 s, sooner where that would be over the end of the note)
@@ -146,6 +154,6 @@ function board({ sheet, h, control, shown }) {
 const GROUP = { KIND: 0, DRIVE: 0, ATTACK: 1, SUSTAIN: 1, CRUNCH: 2, DAMP: 2, UNDER: 3, NOTE: 3, KEY: 3, RING: 3, GLUE: 4, THRESHOLD: 4, OUTPUT: 5 };
 const words = (sheet, g) => { const own = sheet.groups.find(z => z.knobs.some(k => g.knobs.includes(k))); return own ? own.label : ''; };
 
-root.S88Mortar = { shape, board, hit, sounding, rings, came, DT };
+root.S88Mortar = { shape, says, board, hit, sounding, rings, came, DT };
 if (typeof module !== 'undefined') module.exports = root.S88Mortar;
 })(typeof window !== 'undefined' ? window : globalThis);

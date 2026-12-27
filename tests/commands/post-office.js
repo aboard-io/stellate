@@ -88,7 +88,7 @@ module.exports = (H, assert) => {
 
   T['post: a script can open one and work in it'] = async () => {
     await H.ready;
-    const n = H.calls.length, r = await A.splRun('post.use t=0\npost.bell\npost.do id="CLOSING"');
+    const n = H.calls.length, r = await A.splRun('post.use track=0\npost.bell\npost.do id="CLOSING"');
     assert(r.ok, JSON.stringify(r.error || ''));
     await H.tick(3);
     assert(at(0));

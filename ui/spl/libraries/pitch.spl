@@ -6,7 +6,7 @@ def spelling(word)
   let letter = slice(w, 0, 1)
   let n = index("c d ef g a b", letter)
   if len(letter) != 1 or n < 0
-    fail "Start with A to G, as in C4. Check " + str(word)
+    fail f"Start with A to G, as in C4. Check {word}"
   end
   let mark = slice(w, 1, 2)
   let i = 1
@@ -20,11 +20,11 @@ def spelling(word)
   end
   let octave = slice(w, i)
   if octave != "-1" and (len(octave) != 1 or index("0123456789", octave) < 0)
-    fail "Give the octave after the name, as in F#3 or Bb4. Check " + str(word)
+    fail f"Give the octave after the name, as in F#3 or Bb4. Check {word}"
   end
   n = n + 12 * (num(octave) + 1)
   if n < 0 or n > 127
-    fail "Choose a key from C-1 to G9. Check " + str(word)
+    fail f"Choose a key from C-1 to G9. Check {word}"
   end
   return {key: n, staff: 7 * (num(octave) + 1) + index("cdefgab", letter)}
 end
@@ -50,16 +50,16 @@ def interval(first, second)
   let quality = tonalquality(steps, span)
   let names = ["unison", "second", "third", "fourth", "fifth", "sixth", "seventh", "octave", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth"]
   let suffix = ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"]
-  let name = str(steps + 1) + suffix[(steps + 1) % 10]
+  let name = str(steps + 1) + suffix[ (steps + 1) % 10]
   if steps < len(names)
     name = names[steps]
   end
-  return {keys: [a.key, b.key], semitones: distance, number: steps + 1, quality: quality, name: quality + " " + name}
+  return {keys: [a.key, b.key], semitones: distance, number: steps + 1, quality: quality, name: f"{quality} {name}"}
 end
 
 # a note's name as a phrase line writes it: 60 is c4, 61 c#4
 def notename(n)
-  if type(n) != "number" or n != floor(n) or n < 0 or n > 127
+  if type(n) != "num" or n != floor(n) or n < 0 or n > 127
     fail "Give a whole key number from 0 to 127."
   end
   let names = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]

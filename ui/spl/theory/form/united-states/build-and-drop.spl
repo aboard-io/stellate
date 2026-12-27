@@ -14,9 +14,9 @@ let example = {
   who: "Producers, and DJs who join one record to the next",
   bpm: 126,
   parts: [
-    {name: "KICK", sound: "GM synth drum", text: four + four + "-@32 | c2@4 c2@4 c2@4 c2@4 | c2@2 c2@2 c2@2 c2@2 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 | " + four + four},
-    {name: "BASS", sound: "Square bass", text: low + "-@32 | -@32 | " + low},
-    {name: "CHORDS", sound: "Poly synth", text: "-@32 | " + stab + stab + stab},
+    {name: "KICK", sound: "GM synth drum", text: f"{four + four}-@32 | c2@4 c2@4 c2@4 c2@4 | c2@2 c2@2 c2@2 c2@2 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 c2@1 | {four}{four}"},
+    {name: "BASS", sound: "Square bass", text: f"{low}-@32 | -@32 | {low}"},
+    {name: "CHORDS", sound: "Poly synth", text: f"-@32 | {stab}{stab}{stab}"},
     {name: "LEAD", sound: "Synth pluck", text: "-@32 | -@32 | a4@2 c5@2 a4@2 c5@2 a4@2 c5@2 a4@2 c5@2 | b4@1 d5@1 b4@1 d5@1 b4@1 d5@1 b4@1 d5@1 c5@1 e5@1 c5@1 e5@1 d5@1 f5@1 d5@1 f5@1 | a5@3 e5@3 g5@2 e5@3 d5@3 e5@2 | a5@3 e5@3 g5@2 b5@3 g5@3 a5@2"},
   ],
   marks: [{at: 0, len: 32, says: "Groove: kick and bass"}, {at: 32, len: 32, says: "Break: the low end is gone"}, {at: 64, len: 32, says: "Build: shorter and shorter notes"}, {at: 96, len: 32, says: "Drop: everything, at once"}],

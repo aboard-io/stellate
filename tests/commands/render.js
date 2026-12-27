@@ -35,8 +35,8 @@ module.exports = (H, assert) => {
       assert(route.includes('feeds B') && route.includes('release on B'), route);
       await run('lesson stop');
       await run('mangle.add type="OCTAVE"');
-      await run('mangle.param i=0 k="chance" value=100');
-      await run('mangle.param i=0 k="range" value=1');
+      await run('mangle.param slot=0 setting="chance" value=100');
+      await run('mangle.param slot=0 setting="range" value=1');
       const before = JSON.stringify(M.song), mark = Doc.history.length;
       const text = await run('trace 1');
       assert(/Written +D4/.test(text) && /OCTAVE +D5/.test(text), text);

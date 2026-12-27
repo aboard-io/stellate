@@ -24,7 +24,7 @@
     "name": "(string) The name to show on the instrument"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_reed_pipe(8, 1, \"MY ALTO SAX\")",
+   "example": "use \"gm-bank-ext\"\ntrack.select track=2\ndesign.instrument instrument=_gm_reed_pipe(8, 1, \"MY ALTO SAX\")",
    "see": [
     "gm-bank:gm_program",
     "design.instrument"
@@ -37,7 +37,7 @@
     "name": "(string) The name to show on the instrument"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_synth_lead(1, \"SAW LEAD\")",
+   "example": "use \"gm-bank-ext\"\ntrack.select track=2\ndesign.instrument instrument=_gm_synth_lead(1, \"SAW LEAD\")",
    "see": [
     "gm-bank-ext:_gm_synth_pad",
     "gm-bank:gm_program"
@@ -50,7 +50,7 @@
     "name": "(string) The name to show on the instrument"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_synth_pad(1, \"WARM PAD\")",
+   "example": "use \"gm-bank-ext\"\ntrack.select track=2\ndesign.instrument instrument=_gm_synth_pad(1, \"WARM PAD\")",
    "see": [
     "gm-bank-ext:_gm_synth_lead",
     "gm-bank:gm_program"
@@ -64,7 +64,7 @@
     "name": "(string) The name to show on the instrument"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_fx_ethnic_perc(13, 0, \"SITAR\")",
+   "example": "use \"gm-bank-ext\"\ntrack.select track=2\ndesign.instrument instrument=_gm_fx_ethnic_perc(13, 0, \"SITAR\")",
    "see": [
     "gm-bank:gm_program",
     "design.instrument"
