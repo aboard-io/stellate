@@ -16,6 +16,11 @@ inline double turn(double x) { return x - std::floor(x); }
 
 struct Dice { uint32_t s = 1; void seed(uint32_t v) { s = v * 2654435769u + 1; for (int i = 0; i < 3; ++i) next(); } uint32_t next() { return s = s * 1664525u + 1013904223u; } double draw() { return double(int32_t(next())) / 2147483648.; } double part() { return .5 + .5 * draw(); } };
 
+// K of the way in one of so many steps a second (USUAL), as a share of the way in one of FAST: the same journey in the same time
+inline double paced(double k, double usual, double fast) { return 1 - s88m::pow(1 - k, usual / fast); }
+// what comes in by a cord may be no number: then it is nothing
+inline double sound(float x) { return std::isfinite(x) ? double(x) : 0.; }
+
 // a knob's value on its way: it is there at once in a voice that is only beginning
 struct Slide { double v = 0, to = 0; void set(double x, bool now) { to = x; if (now) v = x; } double run(double k) { return v += (to - v) * k; } };
 

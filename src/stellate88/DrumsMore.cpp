@@ -76,7 +76,7 @@ void look(DrumState& s, const DrumParams& p, bool first) {
         const bool cym = p.model == DR_FLY_CYMBAL, shut = p.model == DR_FLY_CLOSED;
         six(1, p.bend * 1.6); env(0, (shut ? .045 : cym ? .70 : .30) / T20 * D, hit); env(1, .24 / T20 * D, hit);
         const double wide = 1 + 1.4 * p.bend; // (pulled apart, the doors they leave by stand open further down, and each is heard by itself)
-        tuneTo(s, 0, lerpLog(5600, 10500, tone) / wide, 2 / s88m::pow(wide, .7), sr); tuneTo(s, 1, 3300 / wide, 1.8, sr); tuneTo(s, 2, (shut ? 7200 : 6200) / wide, .9, sr); s.g[0] = float(.1 + .5 * snap);
+        tuneTo(s, 0, lerpLog(5600, 10500, tone) / wide, 2 / s88m::pow(wide, .7), sr); tuneTo(s, 1, 3300 / wide, 1.8, sr); tuneTo(s, 2, (shut ? 7200 : 6200) / wide, .9, sr); s.g[0] = float(.1 + .5 * snap); if (cym) tuneTo(s, 3, lerpLog(3600, 9800, tone), .6, sr);
         break;
     }
     // ---- SIDEBOARD
@@ -259,7 +259,9 @@ float moreDrums(DrumState& s, const DrumParams& p, float pm) {
         case DR_FLY_CLOSED: case DR_FLY_OPEN: case DR_FLY_CYMBAL: {
             float m = 0; for (int i = 0; i < 6; ++i) { turn(s.ph[i], s.inc[i]); m += pulse(s.ph[i], s.inc[i]); }
             m = m / 6 + hiss(s) * s.g[0] * .25f; const float hi = swing(pass(s, 0, m, BAND) * 3.f) * s.e[0]; float x = hi;
-            if (p.model == DR_FLY_CYMBAL) x = hi * .8f + swing(pass(s, 1, m, BAND) * 2.5f) * s.e[1] * .8f;
+            if (p.model == DR_FLY_CYMBAL) { // (the long one is driven less, as it falls less still, and what is over the bands is worn down: it was harsh for as long as it rang)
+                const float e = s.e[0], soft_ = std::sqrt(std::min(1.f, std::max(0.f, e))), drive = 1 + 1.2f * soft_; x = pass(s, 3, swing(pass(s, 0, m, BAND) * drive) * (3.f / drive) * e * 2.7f + swing(pass(s, 1, m, BAND) * drive) * (2.5f / drive) * s.e[1] * .72f, LOW);
+            }
             y = (p.model == DR_FLY_CYMBAL ? x * .7f + pass(s, 2, x, HIGH) * .3f : pass(s, 2, x, HIGH)) * up(.0004f); amp = s.e[0]; break;
         }
         case DR_SB_KICK: { const float r = pass(s, 0, s.e[0] * s.g[0] * bend, BAND); y = low1(s, 1, r + s.e[0] * s.g[1]); amp = s.e[1]; break; }

@@ -1,0 +1,121 @@
+{
+  "id": "table/fingers",
+  "sentence": "Ten rods with pads, and a finger is always near the next note.",
+  "chain": {
+    "makes": "What they press",
+    "shapes": "Ten cams and ten rods",
+    "stands": "Within reach of a neck, a row of holes or a row of keys"
+  },
+  "play": {
+    "how": "Beside a cello or a guitar that another machine bows or plucks, it only stops the strings. Alone it plays them.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        2
+      ],
+      [
+        2,
+        62,
+        2
+      ],
+      [
+        4,
+        64,
+        2
+      ],
+      [
+        6,
+        65,
+        2
+      ],
+      [
+        8,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "Which finger takes the next note?",
+  "defines": [
+    {
+      "what": "Hard",
+      "listen": "A key goes down faster, and is louder.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "They lay themselves on the keys.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Plays",
+      "listen": "A scale: one finger after the other.",
+      "remove": {
+        "set": "TUNE",
+        "to": 0
+      },
+      "then": "Broken chords, and more of them down at once.",
+      "measure": {
+        "of": "how many notes sound at once",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Its age",
+      "listen": "New, it is there on the beat. Put Worn up, and it comes late and beside the place.",
+      "remove": {
+        "set": "WORN",
+        "to": 0
+      },
+      "then": "It is as it was made.",
+      "measure": {
+        "of": "how far it is off the beat",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "First lesson",
+      "why": "It means the right note."
+    },
+    {
+      "name": "Fists",
+      "why": "It has lost patience with the piano."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/cello",
+      "why": "A neck without frets, so it has to be right."
+    },
+    {
+      "id": "table/piano",
+      "why": "Ten are enough for that."
+    }
+  ],
+  "history": "A push-up player of 1897 stood before any piano and put sixty-five felt fingers on its keys. It was rolled away when guests came.",
+  "care": "New corks once a year.",
+  "near": {
+    "at": [
+      22,
+      92,
+      0
+    ],
+    "wide": 70,
+    "high": 52,
+    "from": -125,
+    "down": 18,
+    "phone": {
+      "wide": 52
+    }
+  }
+}

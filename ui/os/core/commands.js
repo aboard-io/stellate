@@ -42,6 +42,11 @@ Doc.listeners.push((why,ops,recorded) => {
   const cell = U.roll.editCell;
   if (!cell) return;
   const copies=cell.copies;
+  // (the parts of the song were put in another order: it is where its part is now)
+  if (cell.scene && !copies && E.sceneOf(M.song,cell.k)?.id !== cell.scene) {
+    const at=M.song.sections.findIndex(q => q.scene === cell.scene);
+    if (at >= 0) cell.k=at;
+  }
   const {k,t} = cell;
   const valid=(/** @type {number} */ p,section=k)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,section)?.pats[t]===p;
   // Retain each link of a run of variations while this editor stays open.
@@ -69,7 +74,12 @@ Doc.listeners.push((why,ops,recorded) => {
       return;
     }
   }
-  if (!cell.existing && !copies) return;
+  // (a chord that is changed may give a part of the song a pattern of its own: whoever edits that part's notes goes on there)
+  if (!valid(cell.p) && ops.some(o => o.path[0] === 'progs' || o.path[0] === 'prog' || o.path[0] === 'scenes' && o.path[2] === 'prog') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
+    const p = E.sceneOf(M.song, k)?.pats[t];
+    if (p != null && valid(p)) { cell.p = p; cell.existing = true; }
+  }
+  if (!cell.existing && !copies) { if (!cell.scene) cell.scene = E.sceneOf(M.song,k)?.id; return; }
   const changedTarget = ops.some(({path}) => {
     if (!path.length) return true;
     if (path[0] !== 'tracks') return false;
@@ -79,6 +89,7 @@ Doc.listeners.push((why,ops,recorded) => {
   });
   if (why === 'load' || changedTarget || !valid(cell.p))
     delete U.roll.editCell;
+  else if (!cell.scene) cell.scene = E.sceneOf(M.song,k)?.id;
 });
 /** the sound in front: the track's patch, or on DRUMS the pad's */
 A.patch = () => { const t = A.tr(); return t.mode === 3 && t.kit ? t.kit[U.pad] || t.kit[0] : t.patch; };

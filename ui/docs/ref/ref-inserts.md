@@ -1931,8 +1931,8 @@ Table: Controls of SAWMILL
 | **CHANGES** | 0 to 100 | 25 |  |
 | **AFTER** | 0 to 100 | 0 |  |
 | **UNTIL** | 0 to 100 | 39 |  |
-| **EVERY** | 0 to 100 | 44 |  |
-| **BEATS IN** | 0 to 100 | 5 |  |
+| **EVERY** | 0 to 100 | 67 |  |
+| **BEATS IN** | 0 to 100 | 11 |  |
 | **LASTS** | 0 to 100 | 14 |  |
 | **CHANCE** | 0 to 100 | 100 |  |
 | **OTHER SIZES** | 0 to 100 | 0 |  |
@@ -1951,7 +1951,7 @@ Table: Controls of SAWMILL
 | **LETS GO** | 0 to 100 | 0 |  |
 | **CUTS ON** | 0 to 100 | 0 |  |
 | **SLICES** | 0 to 100 | 50 |  |
-| **SHUFFLE** | 0 to 100 | 0 |  |
+| **OTHER SLICES** | 0 to 100 | 0 |  |
 | **SLICE 1** | 0 to 100 | 52 |  |
 | **PITCH 1** | 0 to 100 | 50 |  |
 | **LEVEL 1** | 0 to 100 | 100 |  |

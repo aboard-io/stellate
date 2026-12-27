@@ -1,0 +1,81 @@
+# @title Drum fills
+# @about What a drummer can play at the end of a phrase, by name.
+# Eight steps, the last half of a bar, a row to a drum: K kick, S snare, T tom, R rim, H hat, O open hat, C clap. x
+# is a hit, 3 or 4 a roll of that many, a dot nothing. clear: 1 when the groove stops for it. drummers.spl says who
+# plays which.
+let fills = {
+  "SNARE8": {
+    "S": "xxxxxxxx",
+    "K": "x.......",
+  },
+  "TOMS": {
+    "S": "xx......",
+    "T": "..xxxxxx",
+    "K": "x.......",
+  },
+  "ROCK": {
+    "S": "x.x.x.xx",
+    "T": "....x.x.",
+    "K": "x...x...",
+  },
+  "JAZZ": {
+    "S": "..x..x.x",
+    "K": ".....x..",
+    "T": "......x.",
+  },
+  "BRUSH": {
+    "S": "x..x..x.",
+  },
+  "BLAST": {
+    "S": "xxxxxxxx",
+    "K": "xxxxxxxx",
+  },
+  "DOUBLEKICK": {
+    "K": "xxxxxxxx",
+    "S": "x...x.xx",
+    "T": "..x.....",
+  },
+  "REGGAE": {
+    "R": "x.x.x...",
+    "T": "....x.xx",
+  },
+  "LATIN": {
+    "R": "x.xx.x.x",
+    "T": "x..x..xx",
+    "K": "...x....",
+  },
+  "DROP": {
+    clear: 1,
+    "K": ".......x",
+  },
+  "TRAP": {
+    "H": "3.3.4444",
+    "S": ".......x",
+    clear: 1,
+  },
+  "CLAPROLL": {
+    "C": "x.x.xxxx",
+  },
+  "DNB": {
+    "S": "x.xxx.xx",
+    "K": "..x.....",
+  },
+  "FUNK": {
+    "S": ".x.xx.x.",
+    "K": "x..x....",
+  },
+  "MARCH": {
+    "S": "x.xxx.xx",
+  },
+  "PERC": {
+    "T": "x.x.xx.x",
+    "R": "..x...x.",
+  },
+  "HOUSE": {
+    "C": "....x.xx",
+    "O": "..x...x.",
+  },
+  "SNAREROLL": {
+    "S": "33334444",
+  },
+}

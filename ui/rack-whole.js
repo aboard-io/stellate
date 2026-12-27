@@ -83,6 +83,8 @@ const html = (face, o) => {
 
 // ---- under the hand
 let live = null;
+/** what the drawings last showed, and of which track @type {{ t: number, now: any } | null} */
+let last = null;
 let kept = new Map(); // (each drawing that has its hands: what ends them, and what of it moves)
 const still = () => { if (!live) return; root.cancelAnimationFrame(live.frame); clearTimeout(live.nap); live.level.stop(); live.wave.stop(); live = null; };
 function stop() { for (const q of kept.values()) q.end(); kept.clear(); still(); }
@@ -98,7 +100,7 @@ function bind(el, faces, hand) {
     const box = el.querySelector(`[data-wh-page="${root.CSS.escape(q.name)}"]`), svg = box && box.querySelector('.sb-svg'); if (!svg) continue;
     put(box, () => {
       const st = SH().stateOf(q.page, LB().faceOf(q)); let held = null;
-      const end = SH().bind(svg, q.page, st, { turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say });
+      const end = SH().bind(svg, q.page, st, { turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say }); if (last && last.t === hand.track) SH().show(svg, q.page, st, { ...last.now, held: null }); // (a sheet drawn anew is as lit as the one before it: no flash)
       return { end, moves: { svg, page: q.page, st, held: () => held } };
     });
   }
@@ -114,7 +116,7 @@ function bind(el, faces, hand) {
     if (T().sounds(hand.track) || list.some(q => q.held()) || !L.woke) L.woke = ts || 1;
     else if (ts - L.woke > 1000) { L.nap = setTimeout(() => { L.frame = root.requestAnimationFrame(run); }, 120); return; }
     L.frame = root.requestAnimationFrame(run); // (first: a fault in one frame does not stop the rest)
-    const secs = L.pace.due(ts); if (secs) { const on = T().sounds(hand.track), loud = T().loud(L.level.rms()), vu = T().still() ? L.needle.at(loud) : L.needle.to(loud, secs), wave = on ? L.wave.samples() : null; for (const q of list) SH().show(q.svg, q.page, q.st, { on, vu, wave, held: q.held(), step: -1 }); }
+    const secs = L.pace.due(ts); if (secs) { const on = T().sounds(hand.track), loud = T().loud(L.level.rms()), vu = T().still() ? L.needle.at(loud) : L.needle.to(loud, secs), wave = on ? L.wave.samples() : null; last = { t: hand.track, now: { on, vu, wave, held: null, step: -1 } }; for (const q of list) SH().show(q.svg, q.page, q.st, { on, vu, wave, held: q.held(), step: -1 }); }
   };
   run(0);
 }

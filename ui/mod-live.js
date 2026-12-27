@@ -67,7 +67,9 @@ function shape(l, p, held) {
 function sound(t, pad, now) {
   const key = t + '.' + pad, p = V.sound({ t, pad });
   let s = sounds.get(key);
-  if (!s) sounds.set(key, s = { at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
+  // (another track that has come to this place has not been where this one was)
+  const name = M.song.tracks[t]?.name;
+  if (!s || s.name !== name) sounds.set(key, s = { name, at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
   const routes = M.song.tracks[t]?.mode === 4 ? null : p?.mod;
   if (s.at === now && s.made && routes === s.routes) return s.l;
   if (!s.made || routes !== s.routes) {
@@ -175,7 +177,8 @@ function strip(e) {
   if (!e.parts || !e.ghost) return null;
   const own = Object.entries(e.parts).map(([k, p]) => [k, p, moved(place(p))]).filter(q => q[2]);
   if (!own.length) return null;
-  let turn = 0;
+  // (the first is drawn at once)
+  let turn = 1;
   return { e, m: own[0][2], off() { e.ghost(null); }, draw(time) {
     // (a line of sixty points is drawn every other frame)
     if (time != null && ++turn % 2) return;
@@ -217,7 +220,6 @@ function scan() {
   const now = still.matches ? null : last || performance.now();
   if (now != null) hear(now);
   for (const m of marks) m.draw(now);
-  wake();
 }
 
 /** The page has other controls than it had? These lists are the browser's own and always as the page is, so it is told by comparing them,
@@ -232,33 +234,43 @@ function renewed() {
     for (let k = 0; same && k < n; ++k) same = now[k] === was[k];
     if (!same) { had[i] = [...now]; other = true; }
   });
-  if (other) scan();
+  if (other) { scan(); wake(); }
 }
 
 // ======================================================================= the one loop
 /** the next, a beat after the last: by a timer, for a frame that is asked for is put on the screen whatever is in it */
-const later = () => { waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
+const later = () => { W.clearTimeout(waits); waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
 let waits = 0;
-const each = new Map(), spent = { ms: 0, n: 0 };
+const each = new Map(), were = new WeakSet(), spent = { ms: 0, n: 0 };
 const sounding = now => tells(now) && (M.status.transport?.playing || M.status.pool?.some(n => n > 0));
 function frame(now) {
   due = 0;
-  const from = performance.now();
-  if (dirty) scan();
+  // (one that was asked for sooner is in place of the one that waits)
+  W.clearTimeout(waits); waits = 0;
+  const from = performance.now(), anew = dirty;
+  if (still.matches) return rested();
+  last = now;
+  if (anew) scan();
   hear(now);
   if (sounding(now)) hand = now;
-  last = now;
   let visible = false;
-  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (seen.get(e)) { visible = true; go(now); }
-  for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; m.draw(now); }
+  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (were.add(e) && seen.get(e)) { visible = true; go(now); }
+  for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; if (!anew) m.draw(now); }
   spent.ms += performance.now() - from; spent.n++;
   // (a look over the page may have asked for the next one already)
   if (!due && !still.matches && !document.hidden && now - hand < REST && visible) later();
 }
+/** the page is asked for less movement: nothing waits, and each says how far it can go. What is no more on the page is let go here too */
+function rested() {
+  W.clearTimeout(waits); W.cancelAnimationFrame(due); waits = due = 0;
+  if (dirty) scan();
+  // (one that has not been on the page yet is only on its way there)
+  for (const [e, go] of each) if (e.isConnected || !were.has(e)) { if (e.isConnected) were.add(e); go(null); } else { each.delete(e); io.unobserve(e); }
+}
 /** there is something to see: a hand, a sound, another page */
 function wake() {
+  if (still.matches) return rested();
   if (due || waits && !dirty || document.hidden || !dirty && !each.size && !marks.length) return;
-  if (still.matches) { if (dirty) { dirty = false; scan(); } for (const [, go] of each) go(null); return; }
   due = requestAnimationFrame(frame);
 }
 /** the routes and the LFOs of every sound: when they are others, so are the marks */
@@ -268,7 +280,7 @@ function start(page) {
   const stir = () => { hand = performance.now(); wake(); };
   for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) W.addEventListener(e, stir, { capture: true, passive: true });
   document.addEventListener('visibilitychange', stir);
-  still.addEventListener('change', () => { dirty = true; scan(); wake(); });
+  still.addEventListener('change', () => { dirty = true; wake(); });
   W.S88Frames.each(renewed);
   W.S88Doc.listeners.push((why, ops, recorded, more) => {
     if (more?.played) return;

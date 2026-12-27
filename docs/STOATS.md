@@ -105,22 +105,31 @@ tempo, metre and difficulty. **One like this** compares the strokes, the tempo a
 
 ### Writing a pattern
 
-One file a family, in `ui/stoats/`, read when the room opens. `index.json` has the order of the families, their groups and the
-kits that are mixed from several. A pattern:
+A script to a family, in [ui/spl/stoats](../ui/spl/stoats). `index.spl` has the order of the families, their groups and the kits that are
+mixed from several. `node tools/content.mjs` makes `ui/stoats/*.json` from them, which the room reads when it opens
+([content in SPL](SPL-CONTENT.md)). A pattern:
 
-```json
-{ "id": "odd-seven", "name": "Seven, short-short-long", "tempo": 132, "grid": "8", "metre": "7/8", "groups": [2,2,3], "level": 2,
-  "from": ["rock-first", "waltz-first"],
-  "drums": { "kick": "X. .. ...", "snare": ".. x. x..", "hat": "xx xx xxx" },
-  "adds": "one beat longer than the others", "why": "...", "listen": "..." }
+```spl part
+    "odd-seven": {
+      name: "Seven, short-short-long", tempo: 132, grid: "8", metre: "7/8", groups: [2, 2, 3], level: 2,
+      from: ["rock-first", "waltz-first"],
+      drums: {
+        kick: "X. .. ...",
+        snare: ".. x. x..",
+        hat: "xx xx xxx",
+      },
+      adds: "one beat longer than the others",
+      why: "Two, two and three. Balkan weddings dance to it without counting: quick, quick, slow.",
+      listen: "Three steps in a bar. Which of them lasts longer?",
+    },
 ```
 
 - A row is one or two bars. `x` hit, `X` loud, `o` soft, `2` `3` `4` a roll, `.` nothing. Spaces are for the eye.
 - `grid` is what a step is: `16` (a sixteenth, when it is left out), `8`, or `8t` (three to a beat, and for 6/8, 9/8 and 12/8, where
   `tempo` counts dotted quarters). `groups` are the steps of each beat. `swing` is 51 to 75; left out, it is straight.
 - `drums` are kick, snare, clap, hat, open, rim, bell and tom; `names` calls one by the instrument that it stands for.
-- `kit` is a kit of the library, or one mixed in `index.json`. `sounds` puts another drum of the library in one place:
-  `"sounds": { "bell": "Club machine kit: RIDE" }`; `@70` after it plays it at that note. A row called Crash, Clap or Conga has
+- `kit` is a kit of the library, or one mixed in `index.spl`. `sounds` puts another drum of the library in one place:
+  `sounds: {bell: "Club machine kit: RIDE"}`; `@70` after it plays it at that note. A row called Crash, Clap or Conga has
   to sound like one (tested), and where the library has no such drum, the row says what is heard.
 - The closed hat and the open one choke each other, so never both on one step. Swing needs a stroke between the eighths to move.
 - `from` is what it comes from. What it leads to is worked out. `level` is 1 to 5: how hard it is to hear and to build.

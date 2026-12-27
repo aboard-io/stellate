@@ -1,15 +1,15 @@
-# SYNTHBOOK II.7 — VCS3 (1969)
+# SYNTHBOOK II.7 — PIN MATRIX SYNTH (1969)
 # Nothing is joined to anything until a pin joins it. Eight things that make a signal, in rows: oscillators 1 to 3 (the third
 # reaches down to an LFO), noise, the ring modulator, the trapezoid, the joystick across and up. Eight places a signal can
 # go, in columns: the filter, the ring modulator's two sides, straight to the output, the three oscillators' pitch, the
 # filter's cutoff. Each of the 64 crossings is a level: 0 with no pin in it. The whole machine is racks/matrix-cabinet.spl.
 # @icon studioEast
-# @title VCS3
+# @title Pin Matrix Synth
 # @about Three oscillators, a ring modulator, a filter and a joystick, joined by pins.
 use "east"
 
 track.select track=1
-let r = rack("VCS3 PINS")
+let r = rack("PIN MATRIX SYNTH")
 style(r, "east")
 let o1 = oscillator(r, "OSC 1", 1)
 let o2 = oscillator(r, "OSC 2", 1)

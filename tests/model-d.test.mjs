@@ -16,7 +16,7 @@ function loadDsp() {
   return ctx.S88ModelDDsp;
 }
 
-test('createState initializes Model D parameters and all 6 presets apply cleanly', () => {
+test('createState initializes mono synth parameters and all 6 presets apply cleanly', () => {
   const dsp = loadDsp();
   const s = dsp.createState('lucky');
   assert.equal(s.power, false);

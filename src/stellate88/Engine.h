@@ -818,6 +818,7 @@ private:
     double swayed(const Track& tr, double at) const;
     double place(const Track& tr, double at) const;
     double writtenAt(int t, double pos) const;
+    int writtenKey(int t, long k, int n) const; // (Live.cpp: what a track writes for a key to be heard on its step k)
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
     void renderSpan(int i0, int i1);
@@ -1111,6 +1112,7 @@ private:
     bool lends(int t) const { return anyLent && (cur->song.tracks[size_t(t)].lent || cur->song.tracks[size_t(t)].joins >= 0); }
     void lendTrack(int t, int i0, int i1); // a span of its pads' strips, as soon as they are played: a rack may hear them in it
     void joinTracks(int n);
+    int room = -1;          // the track whose Table others stand at (docs/ROOM.md), or -1: it goes first, and they get what their microphones hear
     bool shut(int t) const; // muted, or left out by a solo
     // ---- the solos: a track's or a bus's lets through what it plays, and all that is on its way to it and from it. A sound is let
     // from a to b when nothing is soloed, when a is let through (soloed, or playing into what is, or a bus that such a one feeds), or

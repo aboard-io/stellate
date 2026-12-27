@@ -30,23 +30,23 @@ S88TableLook('quills', {
   },
   draw(P, t) {
     const told = t.told.length > 8, roll = (told ? t.goes(0, 1) : 0) * T, x = wheelAt(t), down = t.v('DOWN') / 100, n = t.v('QUILLS');
-    P.part('board', 'wood', 'walnut'); P.part('bowl', 'wood', [0.27, 0.10, 0.04]); P.part('top', 'wood', [0.62, 0.42, 0.22]); P.part('hole', 'flat', [0.02, 0.012, 0.008], { glow: 1 }); P.part('rose', 'wood', 'walnut');
-    P.part('neck', 'wood', 'walnut'); P.part('finger', 'wood', [0.06, 0.035, 0.025]); P.part('frets', 'metal', 'brass'); P.part('nut', 'wood', 'cream'); P.part('tail', 'metal', 'brass');
+    P.part('board', 'walnut'); P.part('bowl', 'walnut', [0.27, 0.10, 0.04]); P.part('top', 'walnut', [0.62, 0.42, 0.22]); P.part('hole', 'flat', [0.02, 0.012, 0.008], { glow: 1 }); P.part('rose', 'walnut');
+    P.part('neck', 'walnut'); P.part('finger', 'walnut', [0.06, 0.035, 0.025]); P.part('frets', 'brass'); P.part('nut', 'maple'); P.part('tail', 'brass');
     for (let c = 0; c < 2; ++c) {
       const z = (c ? -1 : 1) * APART / 2, d = t.v(c ? 'SECOND' : 'FIRST'), note = told ? t.told[7 + c] : d ? 12 * (t.v('OCTAVE') + 1) + SCALE[(d - 1) % 7] + 12 * Math.floor((d - 1) / 7) : -1, hit = told ? t.eased(2 + c) : 0;
-      for (const s of [-0.17, 0.17]) P.part('string', 'steel', 'steel', { x: -25, y: STRING, z: z + s, size: [45.6, 1, 1] });
+      for (const s of [-0.17, 0.17]) P.part('string', 'springSteel', null, { x: -25, y: STRING, z: z + s, size: [45.6, 1, 1] });
       if (note < 0) continue;
       const open = OPEN.reduce((a, b) => (b <= note ? b : a), OPEN[0]), long = LONG * Math.pow(2, -(note - open) / 12), wide = 0.25 + 0.45 * Math.min(1, hit);
-      if (note > open) P.part('stop', 'metal', 'brass', { x: BRIDGE + long + 0.35, y: STRING - 0.1, z });
+      if (note > open) P.part('stop', 'brass', null, { x: BRIDGE + long + 0.35, y: STRING - 0.1, z });
       if (hit > 0.01) P.part('belly', 'string', 'steel', { x: BRIDGE, y: STRING + 0.02, z, size: [long, 1, wide], glow: 0.5 * Math.min(1, hit), how: [Math.min(1, 0.1 / wide)] });
     }
-    P.part('post', 'metal', 'brass', { x: POST }); P.part('fork', 'metal', 'brass', { x: FORK }); P.part('pulley', 'metal', 'brass', { x: POST, y: 25.6, turn: told && Math.abs(t.told[6]) > 1e-4 ? t.secs * t.told[6] * T : 0 });
+    P.part('post', 'brass', null, { x: POST }); P.part('fork', 'brass', null, { x: FORK }); P.part('pulley', 'brass', null, { x: POST, y: 25.6, turn: told && Math.abs(t.told[6]) > 1e-4 ? t.secs * t.told[6] * T : 0 });
     // the longest quill just passes over the strings when it is up, and is half a centimetre into them when it is down
     const far = POST - x, lean = Math.atan2(STRING + REACH + 0.45 - 0.95 * down - PIVOT, far);
     P.in({ x: POST, y: PIVOT, tip: -lean }, () => {
-      P.part('shaft', 'metal', 'steel', { roll }); P.part('crank', 'enamel', 'blue', { x: -59.4, roll });
+      P.part('shaft', 'springSteel', null, { roll }); P.part('crank', 'enamel', 'blue', { x: -59.4, roll });
       P.in({ x: -far, roll }, () => {
-        P.part('hub', 'wood', 'beech');
+        P.part('hub', 'beech');
         for (let q = 0; q < n; ++q) P.part('quill', 'enamel', [0.10, 0.05, 0.03], { roll: -T * (q + 0.2 * (t.dice(q * 53 + 300) - 0.5)) / n - APART / 2 / REACH, ...tip(REACH - 0.55 * t.dice(q * 17 + 60)) });
       });
     });

@@ -1,6 +1,6 @@
 {
   "id": "synth/digital/k5",
-  "title": "K5",
+  "title": "Sixteen harmonic additive",
   "sentence": "A sound written as a list: how much of the first partial, how much of the second, and so on.",
   "sound": "page:k5",
   "chain": {
@@ -78,13 +78,13 @@
         "from": [1]
       },
       {
-        "say": "Kawai's K5 of 1987 let a player set up to 126 of them for a note. Reviewers admired it and warned of the hours. The drawing has sixteen, which is what a hand can manage.",
+        "say": "A Japanese keyboard of 1987 let a player set up to 126 of them for a note. Reviewers admired it and warned of the hours. The drawing has sixteen, which is what a hand can manage.",
         "sure": "known",
         "from": [0]
       }
     ],
     "sources": [
-      { "by": "Sound On Sound", "title": "Kawai K5", "year": 1987, "where": "December" },
+      { "by": "Sound On Sound", "title": "A review of the keyboard", "year": 1987, "where": "December" },
       {
         "by": "Hermann von Helmholtz",
         "title": "Die Lehre von den Tonempfindungen",

@@ -1,0 +1,180 @@
+# @title How a genre is mixed
+# @about Who is up front, what is done to the drums, the space, and the master.
+# The first whose match is in the genre's name or family is the genre's: match is words with | between them. src:
+# whose rule it is. roleDb: dB against the role's own level. drums: their own space, and how hard they are pressed.
+# space: the reverb, the delay, and how wet each role is. eq: who owns the low end, and leans in dB. dyn:
+# compressors. The order matters: a new one goes above any that would take its genres.
+let mixes = {
+  "POST-ROCK": {
+    match: "POST-ROCK|SPACE ROCK|POST-METAL|MATH ROCK", src: "ours",
+    note: "huge drums and walls of guitars up front, the bass full under them, the voice sitting in; everything in one big hall",
+    roleDb: {drums: 3, bass: 1.5, keys: 2, pad: 1, lead: 1, voice: -2},
+    drums: {
+      space: "HALL", size: 92, preDelay: 18, send: 48, parallel: 55, punch: 45, tape: 10, width: 1.6, toms: 3,
+      cymbals: 2,
+    },
+    space: {
+      reverb: {type: "HALL", p: [90, 30, 40, 95], ret: 80},
+      delay: {type: "TAPE ECHO", div: 3, p: [50, 60, 55, 60], ret: 55},
+      wet: {bass: 4, keys: 38, pad: 45, lead: 34, voice: 30},
+    },
+    master: {glue: 60, tape: 30},
+    eq: {
+      lowOwner: "kick", low: {drums: 2.5, bass: 1}, lowHz: {drums: 70, bass: 90},
+      air: {drums: 2, keys: 0, pad: -1, lead: 1, voice: 1.5}, presence: {lead: 1, voice: 1.5},
+    },
+    dyn: {comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1, lead: 1}, ring: {drums: 6}},
+  },
+  # (the wash buries the voice by itself: -1 here measured about -5)
+  "SHOEGAZE": {
+    match: "SHOEGAZE|DREAM POP|AMBIENT POP|NOISE POP",
+    src: "ours + Stellate (the WASH amp: fuzz into a long reverb, 110)",
+    note: "the guitars a wall, the voice buried in it, the drums steady and roomy under the wash",
+    roleDb: {drums: 1, bass: 0, keys: 3, pad: 2, lead: 0, voice: -1},
+    drums: {
+      space: "ROOM", size: 80, preDelay: 10, send: 30, parallel: 40, punch: 20, tape: 15, width: 1.3, toms: 1,
+      cymbals: -1,
+    },
+    space: {
+      reverb: {type: "SHIMMER", p: [85, 40, 45, 95], ret: 75},
+      delay: {type: "TAPE ECHO", div: 3, p: [50, 55, 45, 70], ret: 50},
+      wet: {bass: 0, keys: 55, pad: 55, lead: 45, voice: 55},
+    },
+    master: {glue: 55, tape: 40},
+    eq: {
+      lowOwner: "kick", low: {drums: 1}, lowHz: {drums: 80}, air: {drums: 1, keys: 1, pad: 0, lead: 0.5, voice: -1},
+      presence: {voice: 0},
+    },
+    dyn: {comp: {bass: 1, voice: 1}, add: {bass: 1}},
+  },
+  "80S POP": {
+    match: "SYNTHPOP|NEW WAVE|POWER BALLAD|HI-NRG|MINNEAPOLIS|ELECTROPOP|SYNTHDUO|TEEN POP|FM POP|ITALO|SYNTHWAVE|ARENA",
+    src: "ours",
+    note: "the gated reverb snare (a big room cut off short), punchy compressed drums, the voice and the hook in front, bright and wide",
+    roleDb: {drums: 2, bass: 0, keys: 0, pad: -1, lead: 1, voice: 1.5},
+    drums: {
+      space: "GATED", size: 70, preDelay: 0, send: 45, parallel: 50, punch: 50, tape: 0, width: 1.4, toms: 2,
+      cymbals: 0,
+    },
+    space: {
+      reverb: {type: "PLATE", p: [60, 35, 30, 85], ret: 70},
+      delay: {type: "PING-PONG", div: 3, p: [50, 40, 60, 80], ret: 55},
+      wet: {bass: 0, keys: 25, pad: 30, lead: 28, voice: 24},
+    },
+    master: {glue: 55, tape: 15},
+    eq: {
+      lowOwner: "kick", low: {drums: 1.5, bass: -3}, lowHz: {drums: 70, bass: 70},
+      air: {drums: 2, keys: 1, pad: 0, lead: 2, voice: 2.5}, presence: {lead: 2, voice: 2.5},
+    },
+    dyn: {comp: {bass: 1, voice: 1, lead: 1}, add: {bass: 1, voice: 1, lead: 1, keys: 1}},
+  },
+  "HIP-HOP": {
+    match: "BOOM BAP|TRAP|HIP-HOP|HIP HOP|JAZZ RAP|CRUNK|INSTR HIP|DRILL|GRIME|LO-FI|LOFI",
+    src: "Stellate (boom bap: tape warm/worn, glue squash, no space) + ours",
+    note: "the kick and the bass rule; the drums dry, crushed and up front; the sample under the voice; little space",
+    roleDb: {drums: 3, bass: 3, keys: -3, pad: -4, lead: 0, voice: 1},
+    drums: {
+      space: "ROOM", size: 30, preDelay: 0, send: 8, parallel: 60, punch: 40, tape: 45, width: 1, toms: 0,
+      cymbals: -2,
+    },
+    space: {
+      reverb: {type: "ROOM", p: [40, 55, 40, 60], ret: 45},
+      delay: {type: "ECHO", div: 3, p: [50, 30, 35, 40], ret: 35},
+      wet: {bass: 0, keys: 12, pad: 15, lead: 12, voice: 8},
+    },
+    master: {glue: 70, tape: 50},
+    eq: {
+      lowOwner: "bass", low: {drums: 2, bass: 2}, lowHz: {drums: 80, bass: 55},
+      air: {drums: 0, keys: -2, pad: -2, lead: 0, voice: 2}, presence: {voice: 2},
+    },
+    dyn: {comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1}},
+  },
+  # (pads forward already, by their sustain and the wash: 0 here measured +7 against the role)
+  "AMBIENT": {
+    match: "AMBIENT|DRONE|NEW AGE|NEOCLASSICAL|DRAMASCORE|NORDIC SCORE|TAPEMUSIC|MINIMAL",
+    src: "Stellate (drift: hall/cavern, wide; the reverb budget keeps a beatless wash) + ours",
+    note: "pads and drones forward, the drums small and far away, everything wet and wide, a gentle master",
+    roleDb: {drums: -6, bass: -1, keys: 1, pad: 0, lead: 0, voice: -1},
+    drums: {
+      space: "HALL", size: 95, preDelay: 40, send: 55, parallel: 0, punch: 0, tape: 0, width: 1.5, toms: -2,
+      cymbals: -3,
+    },
+    space: {
+      reverb: {type: "HALL", p: [95, 40, 50, 100], ret: 85},
+      delay: {type: "TAPE ECHO", div: 6, p: [50, 65, 40, 75], ret: 50},
+      wet: {bass: 15, keys: 55, pad: 60, lead: 50, voice: 50},
+    },
+    master: {glue: 25, tape: 15},
+    eq: {air: {drums: -2, keys: 0, pad: 0, lead: 0, voice: 1}, clear: {keys: 2, pad: 2}, scale: 0.7},
+    dyn: {comp: {voice: 1}, add: {}, squeeze: {voice: 0.6}},
+  },
+  "JAZZ": {
+    match: "JAZZ|BEBOP|SWING|BOSSA|COOL|HARD BOP", src: "Stellate (jazz: glue soft, space room, tape warm) + ours",
+    note: "natural: the band as it stands in a room, little processing, the bass clear, the drums not compressed",
+    roleDb: {drums: 0, bass: 1, keys: 0, pad: 0, lead: 0, voice: 0},
+    drums: {
+      space: "ROOM", size: 55, preDelay: 8, send: 18, parallel: 0, punch: 0, tape: 10, width: 1.1, toms: 0,
+      cymbals: 1,
+    },
+    space: {
+      reverb: {type: "ROOM", p: [55, 50, 45, 70], ret: 55}, delay: none,
+      wet: {bass: 4, keys: 20, pad: 22, lead: 22, voice: 20},
+    },
+    master: {glue: 25, tape: 25},
+    eq: {
+      lowOwner: "bass", air: {drums: 0.5, keys: 0, pad: 0, lead: 0.5, voice: 1}, presence: {lead: 0, voice: 1},
+      clear: {keys: 1.5, pad: 2}, scale: 0.5,
+    },
+    dyn: {comp: {voice: 1}, add: {voice: 1}, squeeze: {bass: 0.6, voice: 0.7}},
+  },
+
+  # ---- a lean of their own in EQ and dynamics only (eqOnly)
+  "CHANT": {
+    match: "GREGORIAN|ORGANUM|ANTIPHON|STICHERON|WINCHESTER|SEQUENCE|ZEMA|CHAZZANUT|BYZANTINE|PLAINSONG",
+    eqOnly: true, src: "ours", note: "the voices with air over a drone, compressed gently, nothing else touched",
+    eq: {
+      air: {voice: 3, pad: 1.5}, airHz: {voice: 10000}, presence: {voice: 1}, clear: {pad: 0, keys: 0}, scale: 0.8,
+    },
+    dyn: {drums: {parallel: 0, punch: 0}, comp: {voice: 1}, add: {voice: 1}, squeeze: {voice: 0.6}},
+  },
+  "DUB": {
+    match: "\\bDUB\\b|\\bREGGAE\\b|ROCKSTEADY|LOVERS|SKA", eqOnly: true, src: "ours",
+    note: "the bass deep and owning the bottom, the highs dark, the drums dry and unsquashed",
+    eq: {
+      lowOwner: "bass", low: {bass: 3}, lowHz: {bass: 80},
+      air: {drums: -1, bass: -2, keys: -2.5, pad: -3, lead: -2, voice: 0}, presence: {voice: 1},
+      clear: {keys: 4, pad: 5},
+    },
+    dyn: {drums: {parallel: 0, punch: 20}, comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1}},
+  },
+  "HOUSE": {
+    match: "HOUSE|TECHNO|TRANCE|RAVE|EURODANCE|GARAGE|ELECTRO|DISCO|HI-NRG|IDM|BREAKBEAT|BIG BEAT|DRUM\\+BASS|JUNGLE",
+    eqOnly: true, src: "ours",
+    note: "the kick owns the bottom and punches (the bass -3 dB under 70 Hz: what ROOM did), the hats bright, the pads out of the way",
+    eq: {
+      lowOwner: "kick", low: {drums: 2, bass: -3}, lowHz: {drums: 60, bass: 70},
+      air: {drums: 3, keys: 0.5, pad: -1, lead: 1.5, voice: 2}, presence: {lead: 1.5, voice: 2},
+      clear: {keys: 4, pad: 5},
+    },
+    dyn: {drums: {parallel: 40, punch: 45}, comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1, lead: 1}},
+  },
+  "ROCK": {
+    match: "ROCK|PUNK|METAL|GRUNGE|KRAUT|SURF|ROCKABILLY", eqOnly: true, src: "ours",
+    note: "the kick and the snare up front, the guitars bright, the voice over them",
+    eq: {
+      lowOwner: "kick", low: {drums: 1.5}, lowHz: {drums: 75},
+      air: {drums: 1.5, keys: 0, pad: -1, lead: 1, voice: 2}, presence: {lead: 2, voice: 2},
+    },
+    dyn: {drums: {parallel: 40, punch: 30}, comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1}},
+  },
+  "SOUL": {
+    match: "SOUL|GOSPEL|TAMBOURINE|R&B|FUNK|NEW JACK|DOO-WOP", eqOnly: true, src: "ours",
+    note: "the bass round and the voice forward, the drums tight",
+    eq: {lowOwner: "bass", air: {drums: 1, voice: 2, lead: 1}, presence: {voice: 2}},
+    dyn: {drums: {parallel: 30, punch: 25}, comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1}},
+  },
+  "DEFAULT": {
+    match: ".", eqOnly: true, src: "ours", note: "the defaults: SMART MIX's own leans", eq: {},
+    dyn: {drums: {parallel: 0, punch: 0}, comp: {bass: 1, voice: 1}, add: {bass: 1, voice: 1, lead: 1}},
+  },
+}

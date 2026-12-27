@@ -12,6 +12,7 @@ thing trombone v1
   knob HAMMER = 0
   knob SWING = 60
   knob WHEEL = 0
+  knob HEARS = 50
   knob LOUD = 50
   native trombone
   stands 86 38 178
@@ -49,6 +50,7 @@ thing trombone v1
   takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."
   takes marble "Marbles" 1 40 "" "Glass, and nearly as wide as the tube."
   takes rag "Rag" 1 30 "cm" "Stuffed up the tube, so far."
+  made BELL "Bell" 1 brass maple copper
   control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
   control LIPS "Lips" linear 0 100 "%" "How tight the lips are. At the ends the note falls to its neighbour."
   control SLIDE "Slide" linear 0 6.02 "semitones" "In, the player moves it. Pulled out, it stays where your hand has it."
@@ -78,6 +80,7 @@ thing trombone v1
   mark WHEEL 66.7 "2 bars"
   mark WHEEL 100 "1 bar"
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the trombone is on the table."
+  control HEARS "Hears" linear 0 100 "%" "How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch."
   main WATER
   preset "A trombone" BREATH 60 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 0 WHEEL 0
   preset "Under water" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 60 HAMMER 0 WHEEL 0
@@ -86,14 +89,15 @@ thing trombone v1
   preset "The wheel turns" BREATH 84 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 38 HAMMER 80 SWING 46 WHEEL 66.7
   preset "Only the mouthpiece" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 100 WATER 0 HAMMER 0 WHEEL 0
   group "The player" BREATH LIPS SLIDE
-  group "The horn" MUTE PARTS LOUD
+  group "The horn" MUTE PARTS HEARS LOUD
   group "What happens to it" WATER HAMMER SWING WHEEL
   in "What the player sings into it"
+  in "What sounds into its bell"
   out "The trombone"
   handle WATER up
   handle SLIDE across
   when knocked "It jumps against the lips, and the note with it."
   when blown "Nothing. The player has more breath than any fan."
   when wet "Nothing. The bell looks down, and it runs off."
-  when tied "What comes in is sung into the mouthpiece, over the breath."
+  when tied "One is sung into the mouthpiece, over the breath, the other sounds into the bell. With no breath the tube answers both."
   when alone "Silent. The water comes up inside it, slowly."

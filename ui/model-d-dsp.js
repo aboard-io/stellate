@@ -1,4 +1,4 @@
-// MODEL D — Pure state, DSP math, presets & Web Audio monophonic 3-oscillator
+// THE MONO SYNTH — Pure state, DSP math, presets & Web Audio monophonic 3-oscillator
 // 24 dB/oct ladder synthesizer engine (Node-testable without AudioContext).
 // Exports window.S88ModelDDsp.
 (function (root) {
@@ -9,7 +9,7 @@ const RANGES = ['LO', "32'", "16'", "8'", "4'", "2'"];
 const RANGE_MULT = [0.03125, 0.25, 0.5, 1.0, 2.0, 4.0];
 const WAVES = ['TRI', 'SHARK', 'SAW', 'SQR', 'WPULSE', 'NPULSE'];
 
-// Classic Model D color palette for live marker-ink signal flow
+// Classic mono synth color palette for live marker-ink signal flow
 const COLORS = {
   osc1: '#1d6bff',     // cobalt ink
   osc2: '#0b9e68',     // green marker
@@ -22,149 +22,24 @@ const COLORS = {
   out: '#141311',      // heavy charcoal scope
 };
 
-// Demo riff patterns (F2..C5) — expressive classic mono bass/lead phrases
+// <spl model-d> made by tools/content.mjs from ui/spl/rooms/model-d.spl: change it there
 const DEMO_RIFFS = {
-  lucky: [
-    { midi: 60, len: 0.42 }, { midi: 67, len: 0.36 }, { midi: 65, len: 0.24 }, { midi: 63, len: 0.24 },
-    { midi: 60, len: 0.44 }, { midi: 55, len: 0.32 }, { midi: 58, len: 0.26 }, { midi: 60, len: 0.58 },
-  ],
-  funk: [
-    { midi: 41, len: 0.19 }, { midi: 41, len: 0.14 }, { midi: 53, len: 0.18 }, { midi: 48, len: 0.18 },
-    { midi: 44, len: 0.20 }, { midi: 46, len: 0.20 }, { midi: 48, len: 0.16 }, { midi: 51, len: 0.24 },
-    { midi: 41, len: 0.26 }, { midi: 44, len: 0.16 }, { midi: 46, len: 0.16 }, { midi: 41, len: 0.34 },
-  ],
-  brass: [
-    { midi: 48, len: 0.62 }, { midi: 52, len: 0.42 }, { midi: 55, len: 0.48 }, { midi: 60, len: 0.72 },
-  ],
-  sub: [
-    { midi: 41, len: 0.54 }, { midi: 41, len: 0.28 }, { midi: 44, len: 0.42 }, { midi: 46, len: 0.48 },
-    { midi: 48, len: 0.46 }, { midi: 41, len: 0.62 },
-  ],
-  space: [
-    { midi: 55, len: 0.78 }, { midi: 62, len: 0.66 }, { midi: 58, len: 0.74 }, { midi: 53, len: 0.82 },
-  ],
-  zap: [
-    { midi: 43, len: 0.18 }, { midi: 55, len: 0.16 }, { midi: 46, len: 0.16 }, { midi: 50, len: 0.18 },
-    { midi: 43, len: 0.16 }, { midi: 58, len: 0.20 }, { midi: 55, len: 0.16 }, { midi: 50, len: 0.26 },
-  ],
+  lucky: [{ midi: 60, len: 0.42 }, { midi: 67, len: 0.36 }, { midi: 65, len: 0.24 }, { midi: 63, len: 0.24 }, { midi: 60, len: 0.44 }, { midi: 55, len: 0.32 }, { midi: 58, len: 0.26 }, { midi: 60, len: 0.58 }],
+  funk: [{ midi: 41, len: 0.19 }, { midi: 41, len: 0.14 }, { midi: 53, len: 0.18 }, { midi: 48, len: 0.18 }, { midi: 44, len: 0.2 }, { midi: 46, len: 0.2 }, { midi: 48, len: 0.16 }, { midi: 51, len: 0.24 }, { midi: 41, len: 0.26 }, { midi: 44, len: 0.16 }, { midi: 46, len: 0.16 }, { midi: 41, len: 0.34 }],
+  brass: [{ midi: 48, len: 0.62 }, { midi: 52, len: 0.42 }, { midi: 55, len: 0.48 }, { midi: 60, len: 0.72 }],
+  sub: [{ midi: 41, len: 0.54 }, { midi: 41, len: 0.28 }, { midi: 44, len: 0.42 }, { midi: 46, len: 0.48 }, { midi: 48, len: 0.46 }, { midi: 41, len: 0.62 }],
+  space: [{ midi: 55, len: 0.78 }, { midi: 62, len: 0.66 }, { midi: 58, len: 0.74 }, { midi: 53, len: 0.82 }],
+  zap: [{ midi: 43, len: 0.18 }, { midi: 55, len: 0.16 }, { midi: 46, len: 0.16 }, { midi: 50, len: 0.18 }, { midi: 43, len: 0.16 }, { midi: 58, len: 0.2 }, { midi: 55, len: 0.16 }, { midi: 50, len: 0.26 }],
 };
-
 const PRESETS = {
-  lucky: {
-    id: 'lucky',
-    get label() { return msg('model-d-patch-lucky'); },
-    get about() { return msg('model-d-about-lucky'); },
-    patch: {
-      tune: 0.5, glide: 0.26, glideOn: true, decayOn: true, modMix: 0.18, oscMod: false, filterMod: false, modWheel: 0.14,
-      osc: [
-        { range: 3, freq: 0.5,  wave: 2 },
-        { range: 3, freq: 0.515, wave: 2 },
-        { range: 2, freq: 0.49, wave: 3 },
-      ],
-      osc3Ctrl: true,
-      mix: { osc1: 0.86, osc1On: true, osc2: 0.78, osc2On: true, osc3: 0.64, osc3On: true, ext: 0.28, extOn: true, noise: 0.0, noiseOn: false, noisePink: false },
-      cutoff: 0.56, emphasis: 0.34, contourAmt: 0.58, kbd1: true, kbd2: true,
-      fAtk: 0.03, fDec: 0.44, fSus: 0.36,
-      aAtk: 0.015, aDec: 0.40, aSus: 0.82,
-      volume: 0.76, a440: false,
-    },
-  },
-  funk: {
-    id: 'funk',
-    get label() { return msg('model-d-patch-funk'); },
-    get about() { return msg('model-d-about-funk'); },
-    patch: {
-      tune: 0.5, glide: 0.08, glideOn: false, decayOn: false, modMix: 0.08, oscMod: false, filterMod: false, modWheel: 0.0,
-      osc: [
-        { range: 2, freq: 0.5,  wave: 2 },
-        { range: 2, freq: 0.506, wave: 1 },
-        { range: 1, freq: 0.498, wave: 3 },
-      ],
-      osc3Ctrl: true,
-      mix: { osc1: 0.92, osc1On: true, osc2: 0.84, osc2On: true, osc3: 0.70, osc3On: true, ext: 0.62, extOn: true, noise: 0.06, noiseOn: false, noisePink: false },
-      cutoff: 0.28, emphasis: 0.56, contourAmt: 0.84, kbd1: true, kbd2: false,
-      fAtk: 0.005, fDec: 0.24, fSus: 0.12,
-      aAtk: 0.004, aDec: 0.22, aSus: 0.72,
-      volume: 0.80, a440: false,
-    },
-  },
-  brass: {
-    id: 'brass',
-    get label() { return msg('model-d-patch-brass'); },
-    get about() { return msg('model-d-about-brass'); },
-    patch: {
-      tune: 0.5, glide: 0.12, glideOn: false, decayOn: true, modMix: 0.14, oscMod: true, filterMod: false, modWheel: 0.08,
-      osc: [
-        { range: 3, freq: 0.5,  wave: 2 },
-        { range: 3, freq: 0.512, wave: 2 },
-        { range: 2, freq: 0.492, wave: 2 },
-      ],
-      osc3Ctrl: true,
-      mix: { osc1: 0.84, osc1On: true, osc2: 0.80, osc2On: true, osc3: 0.54, osc3On: true, ext: 0.18, extOn: false, noise: 0.08, noiseOn: true, noisePink: true },
-      cutoff: 0.36, emphasis: 0.22, contourAmt: 0.68, kbd1: true, kbd2: false,
-      fAtk: 0.28, fDec: 0.56, fSus: 0.44,
-      aAtk: 0.18, aDec: 0.52, aSus: 0.80,
-      volume: 0.74, a440: false,
-    },
-  },
-  sub: {
-    id: 'sub',
-    get label() { return msg('model-d-patch-sub'); },
-    get about() { return msg('model-d-about-sub'); },
-    patch: {
-      tune: 0.5, glide: 0.15, glideOn: true, decayOn: true, modMix: 0.05, oscMod: false, filterMod: false, modWheel: 0.0,
-      osc: [
-        { range: 1, freq: 0.5, wave: 0 },
-        { range: 2, freq: 0.502, wave: 5 },
-        { range: 1, freq: 0.5, wave: 3 },
-      ],
-      osc3Ctrl: true,
-      mix: { osc1: 0.96, osc1On: true, osc2: 0.46, osc2On: true, osc3: 0.82, osc3On: true, ext: 0.84, extOn: true, noise: 0.0, noiseOn: false, noisePink: true },
-      cutoff: 0.22, emphasis: 0.26, contourAmt: 0.46, kbd1: false, kbd2: false,
-      fAtk: 0.01, fDec: 0.38, fSus: 0.22,
-      aAtk: 0.01, aDec: 0.46, aSus: 0.86,
-      volume: 0.84, a440: false,
-    },
-  },
-  space: {
-    id: 'space',
-    get label() { return msg('model-d-patch-space'); },
-    get about() { return msg('model-d-about-space'); },
-    patch: {
-      tune: 0.5, glide: 0.48, glideOn: true, decayOn: true, modMix: 0.32, oscMod: true, filterMod: true, modWheel: 0.56,
-      osc: [
-        { range: 3, freq: 0.5, wave: 0 },
-        { range: 4, freq: 0.72, wave: 4 },
-        { range: 0, freq: 0.42, wave: 0 },
-      ],
-      osc3Ctrl: false,
-      mix: { osc1: 0.74, osc1On: true, osc2: 0.62, osc2On: true, osc3: 0.0, osc3On: false, ext: 0.30, extOn: true, noise: 0.28, noiseOn: true, noisePink: true },
-      cutoff: 0.48, emphasis: 0.72, contourAmt: 0.52, kbd1: true, kbd2: true,
-      fAtk: 0.14, fDec: 0.72, fSus: 0.46,
-      aAtk: 0.10, aDec: 0.78, aSus: 0.78,
-      volume: 0.70, a440: false,
-    },
-  },
-  zap: {
-    id: 'zap',
-    get label() { return msg('model-d-patch-acid'); },
-    get about() { return msg('model-d-about-acid'); },
-    patch: {
-      tune: 0.5, glide: 0.22, glideOn: true, decayOn: false, modMix: 0.42, oscMod: false, filterMod: true, modWheel: 0.28,
-      osc: [
-        { range: 2, freq: 0.5, wave: 1 },
-        { range: 2, freq: 0.504, wave: 5 },
-        { range: 0, freq: 0.64, wave: 2 },
-      ],
-      osc3Ctrl: false,
-      mix: { osc1: 0.90, osc1On: true, osc2: 0.68, osc2On: true, osc3: 0.0, osc3On: false, ext: 0.78, extOn: true, noise: 0.14, noiseOn: true, noisePink: false },
-      cutoff: 0.20, emphasis: 0.88, contourAmt: 0.94, kbd1: true, kbd2: true,
-      fAtk: 0.004, fDec: 0.22, fSus: 0.06,
-      aAtk: 0.004, aDec: 0.26, aSus: 0.58,
-      volume: 0.76, a440: false,
-    },
-  },
+  lucky: { id: 'lucky', get label() { return msg('model-d-patch-lucky'); }, get about() { return msg('model-d-about-lucky'); }, patch: { tune: 0.5, glide: 0.26, glideOn: true, decayOn: true, modMix: 0.18, oscMod: false, filterMod: false, modWheel: 0.14, osc: [{ range: 3, freq: 0.5, wave: 2 }, { range: 3, freq: 0.515, wave: 2 }, { range: 2, freq: 0.49, wave: 3 }], osc3Ctrl: true, mix: { osc1: 0.86, osc1On: true, osc2: 0.78, osc2On: true, osc3: 0.64, osc3On: true, ext: 0.28, extOn: true, noise: 0, noiseOn: false, noisePink: false }, cutoff: 0.56, emphasis: 0.34, contourAmt: 0.58, kbd1: true, kbd2: true, fAtk: 0.03, fDec: 0.44, fSus: 0.36, aAtk: 0.015, aDec: 0.4, aSus: 0.82, volume: 0.76, a440: false } },
+  funk: { id: 'funk', get label() { return msg('model-d-patch-funk'); }, get about() { return msg('model-d-about-funk'); }, patch: { tune: 0.5, glide: 0.08, glideOn: false, decayOn: false, modMix: 0.08, oscMod: false, filterMod: false, modWheel: 0, osc: [{ range: 2, freq: 0.5, wave: 2 }, { range: 2, freq: 0.506, wave: 1 }, { range: 1, freq: 0.498, wave: 3 }], osc3Ctrl: true, mix: { osc1: 0.92, osc1On: true, osc2: 0.84, osc2On: true, osc3: 0.7, osc3On: true, ext: 0.62, extOn: true, noise: 0.06, noiseOn: false, noisePink: false }, cutoff: 0.28, emphasis: 0.56, contourAmt: 0.84, kbd1: true, kbd2: false, fAtk: 0.005, fDec: 0.24, fSus: 0.12, aAtk: 0.004, aDec: 0.22, aSus: 0.72, volume: 0.8, a440: false } },
+  brass: { id: 'brass', get label() { return msg('model-d-patch-brass'); }, get about() { return msg('model-d-about-brass'); }, patch: { tune: 0.5, glide: 0.12, glideOn: false, decayOn: true, modMix: 0.14, oscMod: true, filterMod: false, modWheel: 0.08, osc: [{ range: 3, freq: 0.5, wave: 2 }, { range: 3, freq: 0.512, wave: 2 }, { range: 2, freq: 0.492, wave: 2 }], osc3Ctrl: true, mix: { osc1: 0.84, osc1On: true, osc2: 0.8, osc2On: true, osc3: 0.54, osc3On: true, ext: 0.18, extOn: false, noise: 0.08, noiseOn: true, noisePink: true }, cutoff: 0.36, emphasis: 0.22, contourAmt: 0.68, kbd1: true, kbd2: false, fAtk: 0.28, fDec: 0.56, fSus: 0.44, aAtk: 0.18, aDec: 0.52, aSus: 0.8, volume: 0.74, a440: false } },
+  sub: { id: 'sub', get label() { return msg('model-d-patch-sub'); }, get about() { return msg('model-d-about-sub'); }, patch: { tune: 0.5, glide: 0.15, glideOn: true, decayOn: true, modMix: 0.05, oscMod: false, filterMod: false, modWheel: 0, osc: [{ range: 1, freq: 0.5, wave: 0 }, { range: 2, freq: 0.502, wave: 5 }, { range: 1, freq: 0.5, wave: 3 }], osc3Ctrl: true, mix: { osc1: 0.96, osc1On: true, osc2: 0.46, osc2On: true, osc3: 0.82, osc3On: true, ext: 0.84, extOn: true, noise: 0, noiseOn: false, noisePink: true }, cutoff: 0.22, emphasis: 0.26, contourAmt: 0.46, kbd1: false, kbd2: false, fAtk: 0.01, fDec: 0.38, fSus: 0.22, aAtk: 0.01, aDec: 0.46, aSus: 0.86, volume: 0.84, a440: false } },
+  space: { id: 'space', get label() { return msg('model-d-patch-space'); }, get about() { return msg('model-d-about-space'); }, patch: { tune: 0.5, glide: 0.48, glideOn: true, decayOn: true, modMix: 0.32, oscMod: true, filterMod: true, modWheel: 0.56, osc: [{ range: 3, freq: 0.5, wave: 0 }, { range: 4, freq: 0.72, wave: 4 }, { range: 0, freq: 0.42, wave: 0 }], osc3Ctrl: false, mix: { osc1: 0.74, osc1On: true, osc2: 0.62, osc2On: true, osc3: 0, osc3On: false, ext: 0.3, extOn: true, noise: 0.28, noiseOn: true, noisePink: true }, cutoff: 0.48, emphasis: 0.72, contourAmt: 0.52, kbd1: true, kbd2: true, fAtk: 0.14, fDec: 0.72, fSus: 0.46, aAtk: 0.1, aDec: 0.78, aSus: 0.78, volume: 0.7, a440: false } },
+  zap: { id: 'zap', get label() { return msg('model-d-patch-zap'); }, get about() { return msg('model-d-about-zap'); }, patch: { tune: 0.5, glide: 0.22, glideOn: true, decayOn: false, modMix: 0.42, oscMod: false, filterMod: true, modWheel: 0.28, osc: [{ range: 2, freq: 0.5, wave: 1 }, { range: 2, freq: 0.504, wave: 5 }, { range: 0, freq: 0.64, wave: 2 }], osc3Ctrl: false, mix: { osc1: 0.9, osc1On: true, osc2: 0.68, osc2On: true, osc3: 0, osc3On: false, ext: 0.78, extOn: true, noise: 0.14, noiseOn: true, noisePink: false }, cutoff: 0.2, emphasis: 0.88, contourAmt: 0.94, kbd1: true, kbd2: true, fAtk: 0.004, fDec: 0.22, fSus: 0.06, aAtk: 0.004, aDec: 0.26, aSus: 0.58, volume: 0.76, a440: false } },
 };
+// </spl>
 
 function clamp01(v) {
   const n = Number(v);

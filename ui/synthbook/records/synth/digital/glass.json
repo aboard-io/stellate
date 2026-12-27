@@ -104,7 +104,7 @@
   "history": {
     "text": [
       {
-        "say": "Roger Linn’s LM-1 of 1980 was the first drum machine that played recordings of drums. The LinnDrum followed in 1982, with cymbals, for less money, and it is on a great part of the records of that decade. Its sounds were eight bits, read at some 28 to 35 thousand a second.",
+        "say": "The first drum machine that played recordings of drums came out in America in 1980. A second followed in 1982, with cymbals, for less money, and it is on a great part of the records of that decade. Its sounds were eight bits, read at some 28 to 35 thousand a second.",
         "sure": "known",
         "from": [
           0,
@@ -115,13 +115,13 @@
     "sources": [
       {
         "by": "Wikipedia",
-        "title": "LinnDrum",
+        "title": "The article on the machine",
         "year": 2025,
         "where": "en.wikipedia.org"
       },
       {
         "by": "Vintage Synth Explorer",
-        "title": "Linn Electronics LinnDrum",
+        "title": "The page on the machine",
         "year": 2024,
         "where": "vintagesynth.com"
       }

@@ -131,12 +131,15 @@ function cube(o) {
   /** follow the engine: the point where it reads now, with where it has been */
   e.follow = () => { if (!o.live || (e.held && e.held())) return; const n = o.live(); if (!n) { if (seen) { seen = null; trail = []; paint(); } return; } const q = n.map(to), key = q.map(a => a.toFixed(3)).join(); if (key === painted && seen) return; painted = key; seen = q; trail.push(q); if (trail.length > 26) trail.shift(); paint(); };
   let stood = false; const ro = new ResizeObserver(() => { if (cv.isConnected) { stood = true; paint(); } else if (stood) ro.disconnect(); }); ro.observe(cv); // (one that has gone is let go)
-  if (o.live) cubes.add(e);
+  if (o.live) { e.made = performance.now(); cubes.add(e); }
   show();
   return e;
 }
+/** ms: one that is not on the page by then never will be. (A page made again between two frames had cubes that no frame saw, and each
+ *  held the whole card that it was in) */
+const SOON = 10000;
 /** called each frame by a page that has cubes: those on it follow the engine */
-const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };
+const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was || performance.now() - e.made > SOON) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
 const control = o => tag(make(o), o.k, o.label), make = o => range(o, look(o));
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */

@@ -38,8 +38,8 @@ const look = {
   }),
   draw(/** @type {any} */ P, /** @type {any} */ t) {
     const { T, state, frame } = t, one = (/** @type {string} */ what, /** @type {any} */ p) => { P.M = frame(matrix(p, p.q)); const B = 'blue';
-      if (what === 'brick') { P.part('brick', 'felt', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'felt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'metal', 'copper'); P.part('rim', 'enamel', B); }
-      else if (what === 'mallet') { P.part('handle', 'wood', [0.56, 0.36, 0.18]); P.part('wrap', 'rubber', B); P.part('maul', 'wood', 'beech'); P.part('hoop', 'metal', 'brass'); } else { P.part('haft', 'wood', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'steel', 'steel'); } };
+      if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'bronze', 'copper'); P.part('rim', 'enamel', B); }
+      else if (what === 'mallet') { P.part('handle', 'beech'); P.part('wrap', 'rubber', B); P.part('maul', 'beech'); P.part('hoop', 'brass'); } else { P.part('haft', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'springSteel'); } };
     const now = flying(), list = state.thrown || []; list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (held && held.one === i) return; const p = now && flight && i === list.length - 1 ? now : placed(T, state, q); if (p) one(q[0], p); });
     if (held && held.at) one(held.what, held.at);
   },

@@ -52,7 +52,7 @@ function show(svg, page, st, now) {
     sc.setAttribute('d', d);
   }
 
-  // The PPG's place in its table, and the CZ's bent clock, from their knobs
+  // The wavetable's place in its table, and phase distortion's bent clock, from their knobs
   const ws = svg.querySelector('[data-sb-plot="wavestack"]');
   if (ws && st) {
     const x = Number(ws.dataset.x), y = Number(ws.dataset.y), w = Number(ws.dataset.w), h = Number(ws.dataset.h), at = st.params.index;
@@ -76,7 +76,7 @@ function show(svg, page, st, now) {
     vu.setAttribute('stroke', pwr ? '#c82e18' : '#16130f');
   }
 
-  // Mellotron 8-sec tape meter
+  // The 8-sec tape meter
   const tm = svg.querySelector('[data-sb-plot="tapemeter"]');
   if (tm) {
     const w = Number(tm.dataset.w);

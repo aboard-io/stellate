@@ -1,14 +1,14 @@
-# SYNTHBOOK IV.18 — CZ-101 (1984)
+# SYNTHBOOK IV.18 — PHASE DISTORTION (1984)
 # Phase distortion: a cosine read by a clock that runs fast and then slow. The further the bend (DCW), the nearer a saw. The bend
 # has its own envelope, three rates and three levels: up to LEVEL 1, over to LEVEL 2, and on to LEVEL 3 while the key is
 # down. A second line a little sharp of the first, added to it or, as RING, multiplied by it.
 # @icon studioEast
-# @title CZ-101
+# @title Phase Distortion
 # @about A cosine read by a bent clock, two lines of it.
 use "east"
 
 track.select track=1
-let r = rack("CZ-101 PD")
+let r = rack("PHASE DISTORTION")
 style(r, "east")
 let e = module(r, "DCW ENVELOPE")
 let gate = node(e, "gate", "GATE", {}, {}, {})

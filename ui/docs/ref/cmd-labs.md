@@ -15,7 +15,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.
 - `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.
 - `newSchool`: New School, cables from the notes of a track to a thing in the film.
-- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.
+- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.
 - `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.
 - `chordHarp`: the Chord Harp, a chord on sixteen strings.
 - `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.

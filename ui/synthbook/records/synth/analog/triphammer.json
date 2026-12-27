@@ -105,7 +105,7 @@
   "history": {
     "text": [
       {
-        "say": "Moog had visitors to its festival in 2017 build the Drummer From Another Mother. It went on sale in 2018.",
+        "say": "Visitors to a synthesizer festival in America built the first of these in 2017, as a drummer. It went on sale in 2018.",
         "sure": "told",
         "from": [
           0
@@ -122,13 +122,13 @@
     "sources": [
       {
         "by": "Synthtopia",
-        "title": "Moog Announces DFAM, Drummer From Another Mother",
+        "title": "The news of the machine",
         "year": 2018,
         "where": "synthtopia.com"
       },
       {
         "by": "CDM",
-        "title": "Moog Subharmonicon: first look, plus interview",
+        "title": "A first look and an interview",
         "year": 2018,
         "where": "cdm.link"
       }

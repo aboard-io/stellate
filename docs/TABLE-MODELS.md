@@ -82,9 +82,14 @@ In centimetres, beside what makers and museums publish for a real one. Where no 
 | --- | --- | --- | --- |
 | Trombone | bell 21.6; tube 1.48 outside; 274 long, with the slide in | bell 21.6 to 22; large bore 1.39 inside; no published length found | [bore](https://usa.yamaha.com/products/musical_instruments/winds/trombones/ysl-610_630/specs.html), [bell](https://usa.yamaha.com/products/musical_instruments/winds/trombones/ysl-881/specs.html) |
 | Clarinet | 66 from the tip to the bell; bore 1.4 | 66 to 67.5; bore 1.45 | [length](https://www.vsl.co.at/academy/woodwinds/clarinet); the 67.5 and the bore from one in the National Music Museum, its page not identified |
+| Alto saxophone | 63 from the top of the neck to the bow; bell 12; 117 along the middle from the tip of the reed; 20 pads | 64; bell 11.7 to 11.9 (11.2 to 14 in old ones); sounding length about 104; 21 holes with one on the neck, a cone in two parts with a bow | [an alto](https://emuseum.nmmusd.org/objects/13496) and [another](https://emuseum.nmmusd.org/objects/13495) in the National Music Museum, [the bell](https://www.mdpi.com/2624-599x/7/1/15) |
 | Cello | body 75; 35.5, 24.2 and 44.9 wide; ribs 12; string 69; bow 70 | body 75.4; 35.5, 24.1 and 44.9; ribs 12; string 69 to 69.5; bow 71.5 (one doubtful source) | [body](https://norge.thomann.de/scala_vilagio_scuola_italiana_cello_testore.htm), [ribs and string](https://www.hansjohannsson.com/resources/mescello.html) |
 | Guitar | body 49, 28 and 37 wide, 9.2 deep; string 65 | body 49, 28.9 and 37.1; 9.4 to 10; string 65 | [body](https://usa.yamaha.com/musical-instruments/guitars-basses-amps/products/classical-nylon-guitars/c-cx/specs.html), [widths](https://reverb.com/item/37240597-teton-stc105nt-cedar-top-classical-free-shipping) |
 | Snare drum | 35.6 across, 14 deep, 8 lugs | not looked up: 14 inches is the usual size | |
 | Marimba, C3 to C6 | 128 long; bars 5.2 to 4 wide | 137 long; bars 5.2 to 4 | a maker's list of a three octave model, as a search gave it; the page itself was not read |
+
+**A saxophone to use was not found.** The search was for one under CC0, in the public domain or under CC-BY. It gave one: a
+[low-poly saxophone](https://sketchfab.com/3d-models/saxo-low-poly-56297e11e09c4d95a626b6fb657a242d), said to be CC-BY. The site cannot be reached from where this was
+made, so neither its licence nor its shape was read. The others were for sale. So the saxophone is drawn from curves, to the measures above, with no maker's name on it.
 
 These figures come from search results that quote the pages. The pages themselves were not opened.

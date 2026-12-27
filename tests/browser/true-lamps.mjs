@@ -75,13 +75,13 @@ try {
     const loud = mean(on.map(x => x.vu)), vol = await p.evaluate(() => Object.keys(window.S88LabStore.state('synthbook').sheets.theremin).find(k => /^(vol|master|level)/i.test(k)) || ''); assert(vol, 'the page has a level'); { const k = await p.locator(`[data-sb-knob="${vol}"]`).boundingBox(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.mouse.move(k.x + k.width / 2, k.y + 90, { steps: 6 }); await p.mouse.up(); }
     await p.waitForTimeout(900); const low = mean((await watch(p, look, 2500)).map(x => x.vu)); assert(low < loud * 0.7, 'its level down: ' + loud + ', ' + low);
     await p.locator('[data-sb-act=power]').click(); await p.waitForTimeout(1200); assert((await rests(p, look, 'the page, off again')).vu < 1e-6);
-    // the Model D, on a track
-    await go('model-d'); await p.waitForSelector('.md-svg'); const md = () => { const r = window.S88ModelD.runtime.rt; return { vu: +r.vu.toFixed(2), osc: r.oscLevels.slice(), scope: [...r.scope].map(v => +v.toFixed(4)) }; }; const off = await still(p, md, 'the Model D, off'); assert(off.vu === 0 && off.osc.every(v => v === 0) && off.scope.every(v => v === 0));
+    // the mono synth, on a track
+    await go('model-d'); await p.waitForSelector('.md-svg'); const md = () => { const r = window.S88ModelD.runtime.rt; return { vu: +r.vu.toFixed(2), osc: r.oscLevels.slice(), scope: [...r.scope].map(v => +v.toFixed(4)) }; }; const off = await still(p, md, 'the mono synth, off'); assert(off.vu === 0 && off.osc.every(v => v === 0) && off.scope.every(v => v === 0));
     const key = p.locator('.md-key-white').nth(4), b = await key.boundingBox(); await p.mouse.move(b.x + 8, b.y + b.height - 20); await p.mouse.down(); await p.waitForFunction(() => window.S88ModelD.runtime.splReady && window.S88ModelD.runtime.rt.vu > 0.02, null, { timeout: 60000 }).catch(async () => { await p.mouse.up(); await p.mouse.down(); await p.waitForFunction(() => window.S88ModelD.runtime.rt.vu > 0.02, null, { timeout: 15000 }); });
     await p.waitForTimeout(600); const m1 = await watch(p, md, 1200); assert(Math.max(...m1[0].osc) > 0.2, 'its oscillators are lit'); assert(kinds(m1.map(x => x.vu)) > 1 && Math.max(...m1[5].scope) > 0.001, 'its needle and its scope show the sound'); await keep(p, '.paper', 'model-d');
     const l1 = mean(m1.map(x => x.vu)); await p.evaluate(() => { const D = window.S88ModelD, st = D.runtime.state; D.setParam(st, 'volume', 0.12); D.sync('volume', st); }); await p.waitForTimeout(900); const l2 = mean((await watch(p, md, 900)).map(x => x.vu)); assert(l2 < l1 * 0.75, 'its volume down: ' + l1 + ', ' + l2);
     await p.mouse.up(); await p.waitForTimeout(1500); if (await p.evaluate(() => window.S88ModelD.runtime.state.riff || window.S88ModelD.runtime.state.hold)) await p.locator('[data-md-action=power]').first().click(); await p.waitForTimeout(1500);
-    const end = await rests(p, md, 'the Model D, let go'); assert(end.vu < 1e-6 && end.osc.every(v => v === 0)); await p.page.close();
+    const end = await rests(p, md, 'the mono synth, let go'); assert(end.vu < 1e-6 && end.osc.every(v => v === 0)); await p.page.close();
   });
   assert.deepEqual(errors, []); console.log('true lamps: OK');
 } finally { await browser.close(); }

@@ -125,7 +125,7 @@ function renderTocHtml() {
       <div class="sb-toc-sub">22 hand-drawn architectures · 1920 Prehistory → 1988 Sampling</div>
     </div>
     <div class="sb-toc-grid">${cols}</div>
-    <div class="sb-toc-foot">Every page plays. Turn to one, then pull drawbars, drop VCS3 pins, program TR-808 steps, or draw waveforms with the light pen.</div>
+    <div class="sb-toc-foot">Every page plays. Turn to one, then pull drawbars, drop pins in the matrix, program drum steps, or draw waveforms with the light pen.</div>
   </div>`;
 }
 

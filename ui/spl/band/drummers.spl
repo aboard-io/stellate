@@ -1,0 +1,80 @@
+# @title Drummers
+# @about How each style is drummed, over the groove that the genre has.
+# fills: those of fills.spl. answer, bridge, intro, outro: what is played there. vel: how loud a beat, an eighth and
+# a sixteenth are; back: the backbeat's lift; hatOff: an offbeat hat's. ghosts: [drum, its steps, how loud, how often
+# in a hundred (0: always), 1 for one time in two]. off: a drum's notes early or late, in hundredths of a step.
+# crash: 0 for none at a section's start. What is not said is as anybody plays it (DR, ui/stellate.js).
+let drummers = {
+  "extreme-metal": {
+    fills: ["BLAST", "DOUBLEKICK", "TOMS"], bridge: "BLAST", intro: "RIFF", vel: [112, 104, 98], back: 6,
+  },
+  metal: {fills: ["DOUBLEKICK", "TOMS", "ROCK"], bridge: "HALF", intro: "RIFF", vel: [110, 98, 88], back: 8},
+  "hard-rock": {fills: ["ROCK", "TOMS", "SNARE8"], intro: "RIFF", back: 10},
+  punk: {fills: ["SNARE8", "ROCK"], bridge: "SKANK", intro: "COUNT", vel: [110, 100, 90], back: 6},
+  grunge: {fills: ["TOMS", "ROCK"], intro: "RIFF", back: 10, ghosts: [["S", [7], 34, 0, 1]]},
+  goth: {fills: ["TOMS"], bridge: "TOMS", back: 6},
+  rock: {fills: ["ROCK", "TOMS", "SNARE8"], intro: "RIFF", back: 10, ghosts: [["S", [7, 15], 32, 0, 1]]},
+  shoegaze: {fills: ["TOMS", "SNARE8"], back: 6},
+  "post-rock": {fills: ["TOMS", "SNARE8"], bridge: "TOMS", outro: "FADE"},
+  pop: {fills: ["ROCK", "SNARE8"], outro: "FADE", back: 8},
+  "dance-pop": {fills: ["CLAPROLL", "SNARE8"], bridge: "BREAKDOWN", outro: "FADE", vel: [104, 92, 80], hatOff: 8},
+  synthpop: {fills: ["SNARE8", "TOMS"], bridge: "BREAKDOWN", outro: "FADE", vel: [100, 92, 86]},
+  house: {
+    answer: "NONE", fills: ["CLAPROLL", "HOUSE"], bridge: "BREAKDOWN", outro: "HATS", vel: [104, 92, 78], hatOff: 12,
+  },
+  techno: {
+    answer: "NONE", fills: ["CLAPROLL", "DROP"], bridge: "BREAKDOWN", outro: "HATS", vel: [104, 96, 86], hatOff: 10,
+    crash: 0,
+  },
+  trance: {
+    answer: "NONE", fills: ["SNAREROLL", "CLAPROLL"], bridge: "BREAKDOWN", outro: "HATS", vel: [104, 94, 84],
+    hatOff: 10,
+  },
+  breakbeat: {
+    fills: ["DNB", "SNARE8", "DROP"], bridge: "DROP", intro: "DRUMS", off: {"H": -6},
+    ghosts: [["S", [7, 10], 36, 0, 1]],
+  },
+  trap: {
+    answer: "NONE", fills: ["TRAP", "DROP", "SNAREROLL"], bridge: "DROP", intro: "HATS", vel: [100, 88, 80],
+    off: {"H": -2}, crash: 0,
+  },
+  "hip-hop": {
+    answer: "NONE", fills: ["DROP", "FUNK"], bridge: "DROP", intro: "DRUMS", vel: [106, 86, 70],
+    off: {"S": 8, "C": 8}, ghosts: [["S", [7, 14], 30, 70, 0]], crash: 0,
+  },
+  chill: {
+    answer: "NONE", fills: ["DROP", "BRUSH"], bridge: "DROP", outro: "FADE", vel: [96, 80, 66],
+    off: {"S": 10, "C": 10, "H": 4}, ghosts: [["S", [7], 28, 60, 0]], crash: 0,
+  },
+  dub: {
+    fills: ["REGGAE", "DROP"], answer: "REGGAE", bridge: "ONEDROP", intro: "DRUMS", outro: "FADE",
+    off: {"S": 4, "R": 4},
+  },
+  reggae: {
+    fills: ["REGGAE"], answer: "REGGAE", bridge: "ONEDROP", intro: "DRUMS", outro: "FADE", off: {"S": 4, "R": 4},
+    ghosts: [["R", [6, 14], 40, 0, 1]],
+  },
+  soul: {fills: ["FUNK", "ROCK"], intro: "DRUMS", outro: "FADE", back: 8, ghosts: [["S", [3, 10, 15], 30, 0, 1]]},
+  gospel: {fills: ["SNARE8", "TOMS", "FUNK"], outro: "FADE", back: 10, ghosts: [["S", [3, 7, 15], 32, 0, 1]]},
+  funk: {
+    fills: ["FUNK", "DROP"], bridge: "BREAK", intro: "DRUMS", outro: "FADE", vel: [106, 90, 70], back: 8,
+    ghosts: [["S", [3, 6, 10, 15], 30, 0, 1], ["S", [9], 26, 60, 0]],
+  },
+  jazz: {
+    fills: ["JAZZ", "BRUSH"], answer: "JAZZ", bridge: "TWO", intro: "RIFF", vel: [92, 84, 76],
+    ghosts: [["S", [5, 11], 34, 60, 0]],
+  },
+  vintage: {fills: ["JAZZ", "MARCH"], answer: "JAZZ", bridge: "TWO", intro: "RIFF", vel: [96, 86, 74]},
+  blues: {fills: ["ROCK", "JAZZ"], bridge: "TWO", intro: "RIFF", back: 6, ghosts: [["S", [7], 30, 0, 1]]},
+  latin: {fills: ["LATIN", "PERC"], answer: "LATIN", bridge: "CASCARA", intro: "DRUMS", outro: "FADE"},
+  folk: {fills: ["BRUSH", "MARCH"], bridge: "RIM", intro: "COLD", vel: [96, 84, 72], crash: 0},
+  world: {answer: "NONE", fills: ["PERC", "TOMS"], bridge: "TOMS", intro: "DRUMS", vel: [100, 86, 74], crash: 0},
+  classical: {answer: "NONE", fills: ["MARCH", "TOMS"], intro: "COLD", crash: 0},
+  orchestral: {fills: ["TOMS", "SNAREROLL"], bridge: "TOMS"},
+  opera: {answer: "NONE", fills: ["TOMS"], intro: "COLD", crash: 0},
+  choral: {answer: "NONE", fills: ["TOMS"], intro: "COLD", crash: 0},
+  ambient: {answer: "NONE", fills: ["TOMS"], bridge: "SAME", outro: "FADE", crash: 0},
+  minimalism: {answer: "NONE", fills: ["PERC"], bridge: "SAME", crash: 0},
+  early: {answer: "NONE", fills: ["PERC"], bridge: "TOMS", intro: "COLD", crash: 0},
+  chip: {fills: ["SNARE8", "TOMS"], intro: "COUNT", crash: 0},
+}

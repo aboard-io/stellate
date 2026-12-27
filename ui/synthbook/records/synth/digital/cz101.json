@@ -1,6 +1,6 @@
 {
   "id": "synth/digital/cz101",
-  "title": "CZ-101",
+  "title": "Phase distortion",
   "sentence": "A sine wave read out at a crooked pace, until it is no longer a sine.",
   "sound": "page:cz101",
   "chain": {
@@ -64,12 +64,12 @@
   "history": {
     "text": [
       {
-        "say": "Casio made calculators and home keyboards. Its CZ-101 was announced in 1984 and reached players early in 1985, with small keys and a price that students could find.",
+        "say": "It came from a maker of calculators and home keyboards. It was announced in 1984 and reached players early in 1985, with small keys and a price that students could find.",
         "sure": "known",
         "from": [1]
       },
       {
-        "say": "Bending the reader and not the wave gave Casio its own way to digital sound. The patent carries the name of Masanori Ishibashi.",
+        "say": "Bending the reader and not the wave was the maker's own way to digital sound. The patent carries the name of Masanori Ishibashi.",
         "sure": "known",
         "from": [0]
       }
@@ -82,7 +82,7 @@
       },
       {
         "by": "Electronics & Music Maker",
-        "title": "Casio CZ101",
+        "title": "A review of the keyboard",
         "year": 1985,
         "where": "January"
       }

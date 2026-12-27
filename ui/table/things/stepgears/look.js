@@ -28,14 +28,14 @@ S88TableLook('stepgears', {
   },
   draw(P, t) {
     const T = Math.PI * 2, { at, sign, arbors } = t.rim, turned = k => sign * at * k * T / STEPS;
-    P.part('base', 'wood', 'walnut'); P.part('frame', 'metal', 'brass'); P.part('pillars', 'metal', 'brass'); P.part('arbors', 'metal', 'steel');
-    P.part('stack', 'metal', 'steel', { turn: -turned(MIDDLE) });
+    P.part('base', 'walnut'); P.part('frame', 'brass'); P.part('pillars', 'brass'); P.part('arbors', 'springSteel');
+    P.part('stack', 'springSteel', null, { turn: -turned(MIDDLE) });
     arbors.forEach((q, i) => {
       const a = turned(q.k), say = Math.round(1 / q.k);
-      P.part('low', 'metal', 'brass', { x: q.x, z: q.y, turn: q.teeth + a });
-      P.in({ x: q.x, z: q.y, turn: a }, () => { P.part('collar', 'metal', 'steel'); for (let n = 0; n < say; ++n) P.part('spot', 'flat', [0.02, 0.02, 0.02], { x: Math.cos(n / say * T) * (say > 1 ? 1.12 : 0.9), z: Math.sin(n / say * T) * (say > 1 ? 1.12 : 0.9), y: 6.95 }); });
+      P.part('low', 'brass', null, { x: q.x, z: q.y, turn: q.teeth + a });
+      P.in({ x: q.x, z: q.y, turn: a }, () => { P.part('collar', 'springSteel'); for (let n = 0; n < say; ++n) P.part('spot', 'flat', [0.02, 0.02, 0.02], { x: Math.cos(n / say * T) * (say > 1 ? 1.12 : 0.9), z: Math.sin(n / say * T) * (say > 1 ? 1.12 : 0.9), y: 6.95 }); });
       const [m, n] = pair(i), way = Math.atan2(q.y, q.x); // (a tooth of the wheel in a gap of the pinion's)
-      P.part('wheel' + i, 'metal', 'brass', { x: q.x, z: q.y, turn: way + Math.PI - (0.5 - ((way + turned(MIDDLE)) * m / T)) * T / n });
+      P.part('wheel' + i, 'brass', null, { x: q.x, z: q.y, turn: way + Math.PI - (0.5 - ((way + turned(MIDDLE)) * m / T)) * T / n });
     });
   },
 });

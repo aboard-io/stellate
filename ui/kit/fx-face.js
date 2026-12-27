@@ -91,13 +91,14 @@ function control(ctx, k, big) {
   const { h, icon, valued } = P(), { host, sheet } = ctx, q = k === 'mix' ? MIX() : sheet.params[k], nice = host.nice, name = nameOf(q, nice);
   const read = () => (k === 'mix' ? ctx.x().mix ?? 100 : ctx.x().p[k] ?? q.def), id = host.id + (k === 'mix' ? '.mix' : '.p.' + k), few = q.scale === 'switch' ? { 0: msg('fxface-off'), 100: msg('fxface-on') } : q.marks;
   const pick = few ? Object.entries(few).map(([v, t]) => [+v, t]) : q.list ? q.list.map((t, i) => [q.min + i, nice(String(t))]) : null, short = pick && pick.length <= 3 && pick.map(z => z[1]).join('').length < 22;
+  const reach = ctx.within?.(k); // (a slider that goes only as far as it does something: { min, max, see(v) })
   // (an effect of ours may say more of a value: the note that sounds, where the key moves it)
   const own = sheet.picture?.kind === 'mortar' && root.S88Mortar.says, says = (v, text) => (own ? own(q, v, text, id => ctx.x().p[sheet.params.find(z => z.id === id).k] ?? sheet.params.find(z => z.id === id).def, host.song().key || 0) : text);
   let ctl, sees;
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.click(); n.focus(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
   else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => { ctx.put(k, pick[e.target.selectedIndex][0], once()); host.paint(); } }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
-  else { ctl = K().control({ id, k: q.id, label: name, value: read(), min: q.min, max: q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => says(v, valueOf(q, v, nice)), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(v); ctl.removeAttribute('title');
+  else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => says(v, valueOf(q, v, nice)), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
   }
   if (pick && q.list && k !== 'mix') { const plain = sees; sees = v => { [...(short ? ctl.children : ctl.options)].forEach((e, i) => { const t = lengthOf(ctx.x(), String(q.list[i]), nice, host.song?.()); if (e.textContent !== t) e.textContent = t; }); plain(v); }; }
   const label = h('button', { type: 'button', class: 'ff-name', 'data-k': id + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('fxface-about-setting', { name }), onclick: e => menu(e.currentTarget) }, h('span', null, name), icon('down', 11));
@@ -153,6 +154,13 @@ const nameOf = (q, nice) => (/[a-z]/.test(q.label) ? q.label : nice(q.label));
 // ================================================================== what the head, the picture and the strip share
 const overBudget = host => host.at.slot != null && host.at.t != null && host.get()?.on !== 0 &&
   M().dspLoad?.(host.song()).fits[host.at.t]?.[host.at.slot] === false;
+const played = new Map(); let known = false;
+function underHand() {
+  const Doc = root.S88Doc, O = root.S88Ops; if (known || !Doc) return played;
+  known = true; const was = Doc.atRest;
+  Doc.atRest = (song, how) => { let s = was ? was(song, how) : song; for (const { path, k, type, value } of played.values()) { const x = O.get(s, path); if (x?.type === type && x.p?.[k] !== value) s = O.applyAll(s, [O.set([...path, 'p', k], value)]); } return s; };
+  return played;
+}
 function context(host) {
   const sheet = host.sheet || sheetOf(host.get(), host.song());
   const ctx = { host, sheet, drafts: null,
@@ -176,6 +184,16 @@ function context(host) {
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
+      ctx.refresh();
+    },
+    /** a setting that is played with a hand, and not edited: Undo knows nothing of it. held: until it is let go, and what else is
+     * edited meanwhile is remembered with the setting as it was */
+    play(k, value, held) {
+      if (ctx.drafts) ctx.change('insert.param', { k, value });
+      else {
+        const id = host.id + '.' + k; if (held) underHand().set(id, { path: host.id.split('.').map(x => (/^\d+$/.test(x) ? +x : x)), k, type: host.get()?.type, value: ctx.x().p[k] ?? sheet.params[k].def });
+        host.run('insert.param', { k, value }, null, sheet.name.toUpperCase(), { history: false }); if (!held) played.delete(id);
+      }
       ctx.refresh();
     },
     many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && v !== (ctx.x().p[k] ?? sheet.params[k].def)) ctx.change('insert.param', { k, value: v }, merge); }); },
@@ -621,7 +639,7 @@ function face(host, o = {}) {
     hush.hidden = !(budget || deaf); if (!hush.hidden) hush.textContent = msg(budget ? 'fxface-budget' : 'fxface-hears-nothing');
   }
   ctx.refresh = show; el.show = show; el.sheet = sheet;
-  const leave = () => { ctx.solo(-1); hear(false); if (ctx.drafts) finish(false); };
+  const leave = () => { ctx.letGo?.(); ctx.solo(-1); hear(false); if (ctx.drafts) finish(false); };
   const visibility = () => { if (doc.hidden) leave(); };
   // An inline face may be removed when the map zooms or its rack changes.
   let life;
@@ -632,8 +650,9 @@ function face(host, o = {}) {
     doc.addEventListener('visibilitychange', visibility);
     root.addEventListener('pagehide', leave);
   }
+  ctx.watch = watch;
   el.end = () => {
-    life?.disconnect();
+    ctx.letGo?.(); life?.disconnect(); life = null;
     doc.removeEventListener('visibilitychange', visibility);
     root.removeEventListener('pagehide', leave);
     ctx.solo(-1); hear(false); ctx.drafts?.audio.close(); ctx.drafts = null; pic?.close?.();

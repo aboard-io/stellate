@@ -102,7 +102,7 @@
   "history": {
     "text": [
       {
-        "say": "It follows the Roland VP-330 of 1979: divided-down strings and human voices for all forty-nine keys at once, a ten-band vocoder, and an ensemble of bucket-brigade delays.",
+        "say": "It follows a Japanese machine of 1979: divided-down strings and human voices for all forty-nine keys at once, a ten-band vocoder, and an ensemble of bucket-brigade delays.",
         "sure": "told",
         "from": [
           0,
@@ -113,13 +113,13 @@
     "sources": [
       {
         "by": "Sound on Sound",
-        "title": "Roland VP330 Vocoder Plus",
+        "title": "An article on the machine",
         "year": 2026,
         "where": "soundonsound.com"
       },
       {
         "by": "Great Synthesizers",
-        "title": "Roland VP-330",
+        "title": "An article on the machine",
         "year": 2026,
         "where": "greatsynthesizers.com"
       }

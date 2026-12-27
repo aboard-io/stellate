@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const T = Math.PI * 2, BARS = 6, DROP = 2.4, WIDE = 3.5, G = 981, R = 0.8, OVER = 8, GEARS = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2];
-const barX = b => 4.6 + b * WIDE, barY = b => 4.2 + (BARS - 1 - b) * DROP, MADE = [['wood', [0.30, 0.10, 0.06]], ['metal', 'steel'], ['glass', [0.55, 0.8, 0.78]]];
+const barX = b => 4.6 + b * WIDE, barY = b => 4.2 + (BARS - 1 - b) * DROP, MADE = [['walnut', [0.30, 0.10, 0.06]], ['metal', 'steel'], ['glass', [0.55, 0.8, 0.78]]];
 const last = r => r - 1;
 S88TableLook('marbles', {
   ring: r => [last(r), 6], gears: GEARS,
@@ -29,7 +29,7 @@ S88TableLook('marbles', {
   },
   draw(P, t) {
     const { steps: n, r, arm, sign, at, teeth, pace } = t.rim, turned = sign * at * T / n, gear = GEARS[t.v('GEAR')], plate = turned * gear, wide = Math.min(1, (r - 0.1) / 3.4), hop = Math.max(0.075, t.told[4] || 0.15), fork = t.v('FORK'), [made, colour] = MADE[t.v('MADE')];
-    P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel'); P.part('gear_' + n, 'metal', 'brass', { turn: teeth + turned }); P.part('plate_' + n, 'metal', 'brass', { turn: plate }); P.part('holes_' + n, 'flat', [0.05, 0.035, 0.02], { turn: plate, glow: 1 });
+    P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel'); P.part('gear_' + n, 'brass', null, { turn: teeth + turned }); P.part('plate_' + n, 'brass', null, { turn: plate }); P.part('holes_' + n, 'flat', [0.05, 0.035, 0.02], { turn: plate, glow: 1 });
     for (const [step, h] of t.pins) if (step < n) { const a = plate - sign * step * T / n; P.part('pin', 'metal', 'blue', { x: Math.cos(a) * last(r), y: 6, z: Math.sin(a) * last(r), size: [1, 0.5 + h / 100 * 2.6, 1] }); }
     const speed = Math.abs(pace) * gear, now = at * gear, glow = {}, balls = [];
     if (speed > 0.02 && t.v('GATE') > 0 && !t.still) t.pins.forEach(([step, h], i) => {
@@ -39,10 +39,10 @@ S88TableLook('marbles', {
       for (let b = first; b < BARS; ++b) { const s = ago - (b - first) * hop; if (s < 0) break; if (s < 0.3) glow[side * BARS + b] = Math.max(glow[side * BARS + b] || 0, 1 - s / 0.3); if (s < hop) balls.push([barX(b) + s / hop * WIDE, barY(b) + R + up * s - G / 2 * s * s, z]); }
     });
     P.in({ x: arm + 0.4 }, () => {
-      P.part('steps', 'wood', 'walnut'); P.part('tower', 'wood', 'beech'); P.part('rails', 'metal', 'brass');
+      P.part('steps', 'walnut'); P.part('tower', 'beech'); P.part('rails', 'brass');
       P.part('fork', 'enamel', 'blue', { x: 1.6, y: barY(0) + OVER + 3.1, turn: fork === 2 ? 0 : fork ? 0.8 : -0.8 });
-      for (let b = 0; b < BARS; ++b) { P.part('felt', 'felt', 'red', { x: barX(b), y: barY(b) - 0.55 }); for (const s of [0, 1]) { const g = glow[s * BARS + b] || 0; P.part('bar', made, colour, { x: barX(b), y: barY(b) - 0.2, z: s ? 3 : -3, how: [g] }); if (g > 0.2) P.light(barX(b), barY(b) + 3, s ? 3 : -3, 6, 'sound', g * 0.3); } }
-      if (t.v('CUP') > 0) P.part('cup', 'wood', 'beech', { x: barX(BARS - 1) + 4.5 });
+      for (let b = 0; b < BARS; ++b) { P.part('felt', 'damperFelt', 'red', { x: barX(b), y: barY(b) - 0.55 }); for (const s of [0, 1]) { const g = glow[s * BARS + b] || 0; P.part('bar', made, colour, { x: barX(b), y: barY(b) - 0.2, z: s ? 3 : -3, how: [g] }); if (g > 0.2) P.light(barX(b), barY(b) + 3, s ? 3 : -3, 6, 'sound', g * 0.3); } }
+      if (t.v('CUP') > 0) P.part('cup', 'beech', null, { x: barX(BARS - 1) + 4.5 });
       for (const [x, y, z] of balls.slice(0, 10)) P.part('ball', 'glass', [0.35, 0.62, 0.8], { x, y, z, size: R });
     });
   },

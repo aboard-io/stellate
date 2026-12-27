@@ -1,0 +1,58 @@
+# @title Skies over the hill of STOATS
+# @about The colours of a day and of a season.
+# From top to bottom: sky, the far hills, the near ones, grass, leaf. sun: [its colour, where across, where down].
+# falls: what comes down. air: what the light does to whoever is out in it, as parts of red, green and blue. winter:
+# 1 where snow lies.
+let skies = {
+  spring: {
+    sky: ["#4f9fc9", "#7cc0d6", "#b4dcd8", "#e6eecb"], far: ["#7fb0ac", "#9cc6b4"], near: ["#4c8a5c", "#6ba564"],
+    grass: ["#2f5e34", "#4d8a3c", "#86b84a", "#c7dd72"], leaf: ["#2c5a3a", "#43843f", "#79b04a", "#f3b7c8"],
+    sun: ["#fff6c8", 0.82, 0.2], falls: "",
+  },
+  dawn: {
+    sky: ["#4a4a86", "#8d5f97", "#d97c88", "#f8b27f", "#ffe3a3"], far: ["#7d6594", "#a07a9c"],
+    near: ["#4a5674", "#5f6f7c"], grass: ["#2c4a42", "#46714a", "#7ba254", "#e2c871"],
+    leaf: ["#33454f", "#4c6a55", "#7f9a5c", "#f0b978"], sun: ["#fff1b8", 0.8, 0.62], falls: "", air: [1, 0.94, 0.95],
+  },
+  noon: {
+    sky: ["#2b86c5", "#4fabd9", "#8fd0e2", "#d3eedd"], far: ["#6fa7b9", "#92c1bf"], near: ["#3f8463", "#62a262"],
+    grass: ["#2a5b34", "#45893a", "#7fba44", "#cfe36c"], leaf: ["#23573a", "#3a8142", "#70af45", "#b9d95a"],
+    sun: ["#fffbe0", 0.84, 0.16], falls: "",
+  },
+  dusk: {
+    sky: ["#2c2a5e", "#5b3a7c", "#a8497f", "#e8705f", "#fbb35c"], far: ["#5a3f72", "#7b4f7d"],
+    near: ["#39375c", "#4c4a68"], grass: ["#27394a", "#3a5c4f", "#648552", "#d9a355"],
+    leaf: ["#2a3350", "#40535a", "#6f7d55", "#e08d54"], sun: ["#ffd27a", 0.78, 0.7], falls: "",
+    air: [0.98, 0.86, 0.9],
+  },
+  rain: {
+    sky: ["#4c5f74", "#657a8b", "#8597a0", "#a9b4b0"], far: ["#6d818c", "#7f939a"], near: ["#42605f", "#54736a"],
+    grass: ["#25483a", "#3a6b42", "#648e4d", "#9db86a"], leaf: ["#244740", "#386849", "#5f8a50", "#8fae62"],
+    sun: none, falls: "rain", air: [0.88, 0.92, 0.98],
+  },
+  autumn: {
+    sky: ["#5f86a8", "#94abb0", "#d5c7a0", "#f3dba0"], far: ["#9a8f94", "#b8a48f"], near: ["#8a6a4c", "#a9814e"],
+    grass: ["#4d4a2c", "#7a7034", "#b09a3f", "#e8c659"], leaf: ["#8a3a22", "#c4592a", "#e88d35", "#f8c94e"],
+    sun: ["#fff1c0", 0.8, 0.34], falls: "leaves",
+  },
+  storm: {
+    sky: ["#1f2338", "#343a55", "#4f5a70", "#7a8286"], far: ["#3d4860", "#4c5870"], near: ["#2a3f4a", "#375058"],
+    grass: ["#1c3432", "#2d5140", "#4c754c", "#86a05e"], leaf: ["#1b3438", "#2c4f47", "#497052", "#7a965a"],
+    sun: none, falls: "storm", air: [0.74, 0.8, 0.92],
+  },
+  night: {
+    sky: ["#0f1130", "#1a1f4c", "#2a3468", "#445a86"], far: ["#27335f", "#33426f"], near: ["#1c2c4c", "#28405a"],
+    grass: ["#14283a", "#1f4147", "#386453", "#7d9c6a"], leaf: ["#16273f", "#234148", "#3a6153", "#6c8a66"],
+    sun: ["#f4f0d2", 0.8, 0.2, "moon"], falls: "fireflies", air: [0.86, 0.88, 1.02],
+  },
+  fog: {
+    sky: ["#93a5a8", "#abbab6", "#c5cec2", "#dee0cd"], far: ["#a9b8b3", "#b7c3b9"], near: ["#7f988c", "#90a797"],
+    grass: ["#3d5b48", "#5b7d55", "#8aa568", "#c4d088"], leaf: ["#45614f", "#64845e", "#8ea770", "#bcc98a"],
+    sun: ["#f7f4dc", 0.76, 0.3], falls: "mist", air: [0.97, 0.98, 0.98],
+  },
+  snow: {
+    sky: ["#5a6fa0", "#8b9dc0", "#bccbdc", "#ecdfdc"], far: ["#a3b1cd", "#c3cddf"], near: ["#7f93b3", "#a9b9d0"],
+    grass: ["#7387aa", "#b4c4da", "#e6eef6", "#ffffff"], leaf: ["#556a80", "#8fa4bb", "#dfe8f2", "#ffffff"],
+    sun: ["#fff4dc", 0.8, 0.4], falls: "snow", winter: true,
+  },
+}

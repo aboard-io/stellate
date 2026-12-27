@@ -16,15 +16,15 @@ using namespace coast;
 
 struct Roundelay : Unit {
     enum { Play, Tune, Step1, Step2, Step3, Just, Spread, After, Mod12, Fold12, Ring12, Gate12, Mod23, Fold23, Ring23, Gate23, Mod31, Fold31, Ring31, Gate31, Round, Spin, Beats, Fold1, Fold2, Fold3, Level1, Level2, Level3, Lean, Attack, Decay, Sustain, Release, Touch, Wide, Volume };
-    static constexpr int N = 3, KEEP = 128;
+    static constexpr int N = 3, KEEP = 1024; // (events, each key two: as many as a hand can play in the 32 beats that the last one may wait)
     struct Say { double at = 0, hz = 440; float vel = 0; bool on = false, slur = false; };
     struct One {
         double ph = 0, out[2] = {}, pan[2] = { .7, .7 }, hz = 0; float vel = 1; bool held = false, fresh = true; int read = 0;
         Slide inc, mod, bend, ring, open, fold, level, sung; Folder folder; Down4 half; Gate gate; Swell env; Lead dc; double walk = 0;
     } v[N];
-    Say said[KEEP]; int wrote = 0; Dice dice; Slide lean, vol; double now = 0, beatStep = 0, quiet = 0, tuned = 0, around = 0, pan[N][2] = {}; bool held = false, fresh = true, canon = false; int mode = 0; double hz = 0;
+    Say said[KEEP]; int wrote = 0; Dice dice; Slide lean, vol; double pace = .012, paceI = .05, now = 0, beatStep = 0, quiet = 0, tuned = 0, around = 0, pan[N][2] = {}; bool held = false, fresh = true, canon = false; int mode = 0; double hz = 0;
 
-    void reset() override { Folder::loud(1); for (One& q : v) { q = One(); q.dc.set(0, TAU * 8, sr); } for (Say& s : said) s = Say(); wrote = 0; dice.seed(3); lean = vol = Slide(); now = quiet = hz = 0; held = false; fresh = true; }
+    void reset() override { Folder::loud(1); pace = paced(.012, 48000, sr); paceI = paced(.05, 48000, sr); for (One& q : v) { q = One(); q.dc.set(0, TAU * 8, sr); } for (Say& s : said) s = Say(); wrote = 0; dice.seed(3); lean = vol = Slide(); now = quiet = hz = 0; held = false; fresh = true; }
     void say(bool on, double at, float vel, bool slur) { Say& s = said[wrote % KEEP]; s = { now, at, vel, on, slur }; ++wrote; }
     void start(const NoteOn& n) override { if (quiet > .02) dice.seed(n.seed); say(true, n.hz, n.vel, n.slur && held); hz = n.hz; held = true; quiet = 0; }
     // the just interval nearest to so many semitones
@@ -38,20 +38,20 @@ struct Roundelay : Unit {
         // (a bend or a glide is of the note that is held: those of a round to come have it at the time they sing)
         if (c.held && wrote > 0) { hz = c.hz; for (int i = wrote - 1; i >= std::max(0, wrote - KEEP); --i) if (said[i % KEEP].on) { said[i % KEEP].hz = c.hz; break; } }
         const double all = 2 * in[Round], turn_ = now / std::max(.25, double(in[Beats])), depth = in[Spin]; around = turn(turn_);
-        bool busy = false;
+        bool busy = false; const double walks = 3000. * c.n / sr;
         for (int i = 0; i < N; ++i) {
             One& q = v[i]; const double wait = mode == 2 ? i * double(in[After]) : 0;
             while (q.read < wrote) { // what it is to sing by now, in order
                 if (wrote - q.read > KEEP) q.read = wrote - KEEP;
                 const Say& s = said[q.read % KEEP]; if (s.at + wait > now + 1e-9) break; ++q.read;
-                if (s.on) { if (!q.held && q.gate.light < 1e-3) { q.fresh = true; q.ph = mode == 0 ? dice.part() : 0; q.out[0] = q.out[1] = 0; } q.hz = s.hz; q.vel = s.vel; if (!s.slur) q.env.at = 1; q.held = true; }
+                if (s.on) { if (!q.held && q.gate.light < 1e-3) { q.fresh = true; q.folder = Folder(); q.ph = mode == 0 ? dice.part() : 0; q.out[0] = q.out[1] = 0; } q.hz = s.hz; q.vel = s.vel; if (!s.slur) q.env.at = 1; q.held = true; }
                 else { q.held = false; q.env.at = 0; }
             }
             if (q.read < wrote) busy = true;
             if (mode != 2 || i == 0) { if (held) q.hz = hz; }
             else for (int k = q.read - 1; k >= std::max(0, wrote - KEEP); --k) if (said[k % KEEP].on) { if (q.held) q.hz = said[k % KEEP].hz; break; }
             const double st = mode == 0 ? 0 : in[Step1 + i], ratio = in[Just] >= .5f ? just(st) : s88m::exp2(st / 12.0), apart = (i == 0 ? 0 : i == 1 ? 1 : -1) * double(in[Spread]) * (mode == 0 ? 22 : 7);
-            q.walk += .02 * dice.draw() - .01 * q.walk; const double was = std::max(8., (q.hz > 0 ? q.hz : 220) * ratio * s88m::exp2(in[Tune] / 12.0 + (apart + 3 * in[Spread] * q.walk) / 1200));
+            q.walk += .02 * std::sqrt(walks) * dice.draw() - .01 * walks * q.walk; const double was = std::max(8., (q.hz > 0 ? q.hz : 220) * ratio * s88m::exp2(in[Tune] / 12.0 + (apart + 3 * in[Spread] * q.walk) / 1200));
             const bool f = q.fresh; q.inc.set(std::min(.3, was / sr) / 4, f);
             // from the one before it round the ring: I gets what I - 1 sends, and SPIN says how much of it now
             const int e = Mod12 + 4 * ((i + N - 1) % N); const double s = all * (1 - depth + depth * (.5 + .5 * sine(turn_ - (i + 2.) / N + .25)) * (1 + .5 * depth)), top = std::max(0., .3 * (3 * std::min(sr, 48000.) / was - 6)), touch = 1 - in[Touch] * (1 - q.vel);
@@ -67,8 +67,8 @@ struct Roundelay : Unit {
         quiet = held || busy ? 0 : quiet + c.n / sr;
     }
     void end(const float*, float* o) override {
-        const double k = .012, S = lean.run(k), V = .3 * vol.run(k); double y[N][4], g[N], off[N], level[N], step_[N], md[N], bd[N], rg[N], op[N], L = 0, R = 0;
-        for (int i = 0; i < N; ++i) { One& q = v[i]; q.gate.lamp(q.env.run()); step_[i] = q.inc.run(.05); md[i] = q.mod.run(k) / TAU; bd[i] = q.bend.run(k); rg[i] = q.ring.run(k); op[i] = q.open.run(k); g[i] = .5 * s88m::exp2(4.2 * q.fold.run(k) * (.35 + .65 * q.gate.light) + .1); off[i] = .55 * S * g[i]; level[i] = 1 / Folder::loud(g[i]); }
+        const double k = pace, S = lean.run(k), V = .3 * vol.run(k); double y[N][4], g[N], off[N], level[N], step_[N], md[N], bd[N], rg[N], op[N], L = 0, R = 0;
+        for (int i = 0; i < N; ++i) { One& q = v[i]; q.gate.lamp(q.env.run()); step_[i] = q.inc.run(paceI); md[i] = q.mod.run(k) / TAU; bd[i] = q.bend.run(k); rg[i] = q.ring.run(k); op[i] = q.open.run(k); g[i] = .5 * s88m::exp2(4.2 * q.fold.run(k) * (.35 + .65 * q.gate.light) + .1); off[i] = .55 * S * g[i]; level[i] = 1 / Folder::loud(g[i]); }
         for (int n = 0; n < 4; ++n) {
             double x[N]; for (int i = 0; i < N; ++i) { const One& p = v[(i + N - 1) % N]; x[i] = .5 * (p.out[0] + p.out[1]); } // (the mean of its last two, so that a ring turned up does not sing at the rate itself)
             for (int i = 0; i < N; ++i) {

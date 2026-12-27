@@ -1,0 +1,61 @@
+# A kick drum on its spurs, with a pillow in it. Its sound is in the engine (src/stellate88/Struck.cpp, src/stellate88/table/Kick.h).
+# @title Kick drum
+# @about A kick drum with a pillow in it. Pull the pillow out, take the front off, fill it with water.
+thing kick v1
+  knob PLACE = 0
+  knob BEATER = 20
+  knob BURY = 70
+  knob PILLOW = 60
+  knob FRONT = 50
+  knob TIGHT = 50
+  knob LUG = 0
+  knob RING = 50
+  knob LOUD = 50
+  native kick
+  stands 66 70 57
+  weighs 9000
+  solid box 0 0 21.60 57.4 47.4 13.6 tip 0
+  solid box 0 0 11.13 57.4 47.4 13.6 tip 22.5
+  solid box 0 0 3.30 57.4 47.4 13.6 tip 45
+  solid box 0 0 0 57.4 47.4 13.6 tip 67.5
+  solid box 0 0 0 57.4 47.4 13.6 tip 90
+  solid box 0 0 0 57.4 47.4 13.6 tip 112.5
+  solid box 0 0 3.30 57.4 47.4 13.6 tip 135
+  solid box 0 0 11.13 57.4 47.4 13.6 tip 157.5
+  solid box -28 -12 0 7 11 30
+  solid box 28 -12 0 7 11 30
+  solid box 3 24 0 12.6 9 8
+  solid box 2 -28 0 27 15 13
+  solid box 3 26 0 5.6 13 33
+  price 2.4
+  takes coin "Coins" 2 40 "g" "They lie in the shell, and jump when it is struck."
+  takes water "Water" 1 40 "litres" "It stands in the shell. Without a front skin it has run out."
+  takes slit "Slit" 1 50 "cm" "Cut in the skin that is struck. It hangs slack, and flaps."
+  control PLACE "Place" linear 0 100 "%" "From the middle of the skin down to its rim."
+  control BEATER "Beater" linear 0 100 "%" "From felt to bare wood."
+  control BURY "Buried" linear 0 100 "%" "How far the beater stays in the skin while a key is held. At 0 it comes off at once."
+  control PILLOW "Pillow" linear 0 100 "%" "How far it is pushed in. At 0 it lies on the floor."
+  control FRONT "Front skin" choice 0 2 "" "None, one with a hole, or a whole one."
+  mark FRONT 0 "None"
+  mark FRONT 50 "With its hole"
+  mark FRONT 100 "Whole"
+  control TIGHT "Skins" linear -12 12 "semitones" "How tight all the lugs are drawn."
+  control LUG "One lug" linear 0 100 "%" "Let one lug go. The skin is then two pitches at once."
+  control RING "Ring" linear 0 100 "%" "How long it is let ring."
+  control LOUD "Loudness" exp 0.2 3.2 "x" "How loud the drum is on the table."
+  main PILLOW
+  preset "A kick drum" PLACE 0 BEATER 20 BURY 70 PILLOW 60 FRONT 50 TIGHT 50 LUG 0 RING 50
+  preset "Whole and open" PLACE 0 BEATER 0 BURY 0 PILLOW 0 FRONT 100 TIGHT 62 LUG 0 RING 62
+  preset "Dry, with wood" PLACE 0 BEATER 90 BURY 100 PILLOW 100 FRONT 50 TIGHT 42 LUG 0 RING 40
+  preset "Nothing in front" PLACE 12 BEATER 35 BURY 30 PILLOW 30 FRONT 0 TIGHT 46 LUG 0 RING 50
+  preset "Let go" PLACE 30 BEATER 60 BURY 0 PILLOW 0 FRONT 100 TIGHT 6 LUG 90 RING 80
+  group "The beater" PLACE BEATER BURY
+  group "The drum" PILLOW FRONT TIGHT LUG RING LOUD
+  in "What shakes its skins"
+  out "The drum"
+  handle PILLOW across
+  when knocked "Its shell knocks, and the coins jump."
+  when blown "Nothing. The hole is on the other side."
+  when wet "Nothing to hear."
+  when tied "What is led in moves both skins, and you hear them answer."
+  when alone "Silent. The beater waits before it."

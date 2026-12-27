@@ -1,0 +1,31 @@
+# @title Shapes of an envelope
+# @about What an envelope can be drawn as, to begin from.
+# pts: [how many ms to it, how high from 0 to 100, how the line bends]. sus: the point where it waits for the key, -1
+# for none. ls, le: the points of a loop. loop: "NONE", "REPEAT" or "ALTERNATE". r: how many ms it takes to end.
+let envelopes = {
+  pluck: {pts: [[8, 100, -40], [260, 12, -55], [480, 0, -35]], sus: -1, ls: -1, le: -1, loop: "NONE", r: 300},
+  swell: {pts: [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]], sus: 1, ls: -1, le: -1, loop: "NONE", r: 4200},
+  tail30: {
+    pts: [[40, 100, -50], [2500, 72, -10], [8000, 42, -15], [19000, 0, -35]], sus: 1, ls: -1, le: -1, loop: "NONE",
+    r: 28000,
+  },
+  pulse: {
+    pts: [[10, 100, 0], [180, 15, -45], [10, 100, 0], [180, 15, -45], [320, 0, -20]], sus: -1, ls: 0, le: 2,
+    loop: "REPEAT", r: 450,
+  },
+  bounce: {
+    pts: [[10, 100, -30], [240, 0, 50], [180, 72, -30], [200, 0, 50], [140, 46, -30], [220, 0, 0]], sus: -1, ls: -1,
+    le: -1, loop: "NONE", r: 220,
+  },
+  clap: {
+    pts: [[2, 100, 0], [11, 12, 60], [2, 95, 0], [12, 10, 60], [2, 100, 0], [14, 45, 70], [260, 0, 70]], sus: -1,
+    ls: -1, le: -1, loop: "NONE", r: 200,
+  },
+  reverse: {pts: [[900, 100, -75], [12, 0, 0]], sus: -1, ls: -1, le: -1, loop: "NONE", r: 60},
+  sway: {pts: [[400, 100, 0], [900, 40, 0], [900, 80, 0]], sus: -1, ls: 0, le: 2, loop: "ALTERNATE", r: 900},
+  duck: {pts: [[4, 100, 0], [30, 8, 40], [330, 100, -45]], sus: 2, ls: -1, le: -1, loop: "NONE", r: 300},
+  stair: {
+    pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1,
+    loop: "NONE", r: 380,
+  },
+}

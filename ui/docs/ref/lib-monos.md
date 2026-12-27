@@ -472,8 +472,8 @@ Table: Knobs of triphammer
 | LOCK | `i_lock` `v` | 0 to 1 | 0 | 0 to 100 % |
 | NOISE | `i_noise` `v` | 0 to 1 | 0.1 | 0 to 100 % |
 | PITCH_DECA | `i_pitch_decay` `v` | 0.005 to 10 | 0.08 | 0.005 to 10 s |
-| ENV1 | `i_env1` `v` | -1 to 1 | 0.3 | -100 to 100 % |
-| ENV2 | `i_env2` `v` | -1 to 1 | 0.3 | -100 to 100 % |
+| ENV1 | `i_env1` `v` | -1 to 1 | 0.18 | -100 to 100 % |
+| ENV2 | `i_env2` `v` | -1 to 1 | 0.18 | -100 to 100 % |
 | CUTOFF | `i_cutoff` `v` | 20 to 20000 | 700 | 20 to 20000 Hz |
 | RESONANCE | `i_resonance` `v` | 0 to 1 | 0.4 | 0 to 100 % |
 | HIGH | `i_high` `v` | 0 to 1 | 0 | 0 to 100 % |
@@ -482,7 +482,7 @@ Table: Knobs of triphammer
 | NOISE_MOD | `i_noise_mod` `v` | 0 to 1 | 0 | 0 to 100 % |
 | FORCE_MOD | `i_force_mod` `v` | 0 to 1 | 0.6 | 0 to 100 % |
 | SLOWLY | `i_slowly` `v` | 0 to 1 | 0 | 0 to 100 % |
-| DECAY | `i_decay` `v` | 0.01 to 10 | 0.3 | 0.01 to 10 s |
+| DECAY | `i_decay` `v` | 0.01 to 10 | 0.5 | 0.01 to 10 s |
 | VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
 | KEYS | `i_keys` `v` | 0 to 1 | 0.3 | 0 to 100 % |
 

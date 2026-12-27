@@ -80,6 +80,8 @@ interface S88AppApi {
   padOff(tr: Track | undefined, k: number): boolean; // (shell.js)
   /** the pitched tracks that do not follow the chords */
   unfollowing(s: Song): number[];
+  /** how a track goes with the chords: one of A.FOLLOWS */
+  followOf(tr: Track): string;
   wordAt(line: string, track: number): number; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;

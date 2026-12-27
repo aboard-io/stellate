@@ -321,4 +321,7 @@
 .sw-grip[hidden], .sw-slice[hidden], .sw-step[hidden], .sw-saw[hidden], .sw-head[hidden] { display: none !important }
 .sw-first { flex: none; display: grid; gap: 6px; margin-top: 6px }
 .pl .sw-now { width: 100%; min-height: 48px; border-radius: 6px; background: var(--pl-ink); color: #fff; font-size: 18px; font-weight: 700; touch-action: none; user-select: none; -webkit-touch-callout: none } .pl .sw-now[aria-pressed=true] { background: var(--f); box-shadow: inset 0 3px 8px rgba(0,0,0,.35) }
+/* (the device's place under a song: how it plays and the button in one row, so that Piece, Slices and Mix are in sight) */
+@container face (max-height: 520px) and (min-width: 720px) { .sw-first { grid-template-columns: 1.35fr 1fr; align-items: center } .sw-first ~ .fn-always { margin-top: 4px } .pl .sw-now { min-height: 36px; font-size: 16px } .sw-first ~ .fn-part { min-height: 0 }
+  .sw-first ~ .fn-always .pick .ff-seg button { padding-inline: 5px } }
 @media (max-width: 720px) { .ff:has(.sw-now) .ff-pic { height: 300px } .ff:has(.fs-sawmill[data-cut="32"]) .ff-pic { height: 396px } }

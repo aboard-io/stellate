@@ -88,7 +88,7 @@ function mount(el, host) {
   const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
   const choose = (id, quiet, merge) => {
     if (id === sel) return; sel = id; if (room) { room.select(id[0] === 's' ? '' : id); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
-    const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
+    const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
     if (!quiet && id) say(called(id)); paint();
   };
 
@@ -123,7 +123,7 @@ function mount(el, host) {
   const addMenu = at => {
     const bring = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) whole(); } }));
     const things = T.THINGS.filter(k => C.when('tabletop.add', { kind: k.id })).map(k => ({ label: k.title, go: () => add(k.id) }));
-    P.menu(at, [...(bring.length ? [{ head: msg('tabletop-machines') }, ...bring, '-'] : []), ...things], { label: msg('tabletop-add') });
+    P.menu(at, [...(C.when('stand.add', { kind: 'piano' }) ? [{ label: msg('stand-add') + '…', go: () => crew.menu(at) }, '-'] : []), ...(bring.length ? [{ head: msg('tabletop-machines') }, ...bring, '-'] : []), ...things], { label: msg('tabletop-add') });
   };
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
   const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('tabletop.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
@@ -176,10 +176,26 @@ function mount(el, host) {
   };
   const byDrag = (label, value, min, max, format, go, more = {}) => root.S88Controls.control({ k: label, id: 'tb' + label, label, value, min, max, def: more.def ?? min, step: more.step || 1, size: 'M', format, about: more.about, set: (v, drag) => go(v, 'tb' + drag), done: soon });
   const cm = v => msg('tabletop-cm', { value: Math.round(v) });
+  /** what a part is made of, chosen from its few materials. one: the one of them that was pressed */
+  const word = of => msg('tabletop-of-' + of), madeMenu = (at, t, q, one) => {
+    const rows = n => q.of.map(of => ({ label: word(of), on: T.material(t, q.part, n) === of, go: () => run('tabletop.make', { slot: t.slot, part: q.part, of, ...(n == null ? {} : { one: n }) }) }));
+    P.menu(at, one == null ? [{ head: q.name }, ...rows()] : [{ head: M.noteName((stand.look(t.kind).parts()[0].key || 0) + one) }, ...rows(one), '-', { head: msg('tabletop-made-all') }, ...rows()], { label: q.name });
+  };
+  let barAt = null; // (the last one of several that was pressed: { slot, part, one })
+  const partAt = xy => {
+    if (!stand) return null;
+    for (const t of table()?.things || []) for (const g of stand.remade(t.slot)) {
+      const q = T.kind(t.kind).made?.find(x => x.part === g.part); if (!q) continue;
+      if (g.key != null) { const k = stand.touch(t.slot, xy[0], xy[1]); if (k?.is === 'key') return { t, q, one: k.key - g.key }; } else if (Math.hypot(g.xy[0] - xy[0], g.xy[1] - xy[1]) < g.r) return { t, q };
+    }
+    return null;
+  };
+  const madeSet = t => (T.kind(t.kind).made ? set(msg('tabletop-made-of'), ...T.kind(t.kind).made.map(q => btn(msg('tabletop-made-part', { part: q.name, of: word(T.material(t, q.part)) }), 'down', at => madeMenu(at, t, q, barAt?.slot === t.slot ? barAt.one : null), { menu: true, k: 'made' + q.part }))) : null);
+  const crew = root.S88TablePlayers.make({ btn, set, byDrag, run, say, choose });
   /** all there is to one thing */
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
-    return [k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null,
+    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null, crew.at(t),
       k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
         k.presets.map(([name, , label]) => ({
           label, go: () => run('tabletop.preset', { slot: t.slot, name }),
@@ -188,6 +204,7 @@ function mount(el, host) {
         () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
         { tip: msg('tabletop-pour-tip'), k: 'pour' }),
       btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }))),
+    k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     t.kind === 'tape' ? tapeSet() : null, (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,
@@ -208,7 +225,7 @@ function mount(el, host) {
     const from = at => P.menu(at, s.things.filter(t => t.slot !== q[0] && T.kind(t.kind).outs.length && T.fits(s, t.slot, false).some(e => e[0] === q[2] && e[1] === q[3])).map(t => ({ label: name(t), go: () => run('tabletop.tie', { from: t.slot, to: q[2], toEnd: q[3], instead: i }) })), { label: msg('tabletop-lead-instead') });
     return set(called('s' + i), q[5] ? null : btn(name(T.at(s, q[0])), 'down', from, { menu: true, k: 'from', tip: msg('tabletop-lead-instead') }), q[5] ? null : byDrag(msg('tabletop-string'), q[4], 0, 100, v => root.S88Units.percent(v), (value, g) => run('tabletop.string', { string: i, value }, g), { def: 100, about: msg('tabletop-string-tip') }), btn(msg('tabletop-untie'), 'close', () => { choose('', true); run('tabletop.untie', { string: i }); }, { k: 'untie' })); };
   const micSet = (s, i) => { const m = s.mics[i], go = (what, v, g) => run('tabletop.mic', { k: i, [what]: v }, g); return set(called('m' + i), byDrag(msg('tabletop-high'), m[2], 5, 220, cm, (v, g) => go('z', v, g), { def: 45 }), plain ? byDrag(msg('tabletop-across'), m[0], -400, 400, cm, (v, g) => go('x', v, g), { def: 0 }) : null, plain ? byDrag(msg('tabletop-toward'), m[1], -400, 400, cm, (v, g) => go('y', v, g), { def: 60 }) : null, h('p', { class: 'tt-note' }, msg('tabletop-mic-tip'))); };
-  const tableSets = s => [
+  const tableSets = s => [crew.about(s),
     pegSet(s),
     set(msg('tabletop-title'), byDrag(msg('tabletop-level'), s.level, 0, 200, v => root.S88Units.percent(v), (value, g) => run('tabletop.level', { value }, g), { def: 100, about: msg('tabletop-level-tip') }), byDrag(msg('tabletop-light'), s.light, 0, 100, v => root.S88Units.percent(v), (value, g) => run('tabletop.light', { value }, g), { def: 80, about: msg('tabletop-light-tip') }),
       btn(msg('tabletop-cloth'), null, () => run('tabletop.cloth'), { on: s.cloth, tip: msg('tabletop-cloth-tip'), k: 'cloth' }), h('span', { class: 'tb-cost', title: msg('tabletop-price-tip') }, msg('tabletop-price', { price: T.price(s) }))),
@@ -245,7 +262,7 @@ function mount(el, host) {
   // ------------------------------------------------------------------ eight notes of the song's scale, to hear it by
   const NAMES = M.NAMES || ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], down = new Map();
   const notes = () => { const scale = M.scaleSteps(M.song.scale) || [0, 2, 4, 5, 7, 9, 11], out = []; for (let i = 0; out.length < 8 && i < 40; ++i) { const n = 48 + (M.song.key | 0) % 12 + 12 * Math.floor(i / scale.length) + scale[i % scale.length]; out.push(n); } return out; };
-  const press = (n, on, e, how = 104) => { const t = track(); if (t < 0) return; if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, how); down.set(n, t); } else if (down.has(n)) { M.liveNoteOff(down.get(n), n); down.delete(n); } if (e) e.classList.toggle('on', on); };
+  const press = (n, on, e, how = 104) => { const own = track(), t = own < 0 ? own : crew.hand(chosen()?.slot ?? (nearTo >= 0 ? nearTo : table()?.chosen), own); if (t < 0) return; if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, how); down.set(n, t); } else if (down.has(n)) { M.liveNoteOff(down.get(n), n); down.delete(n); } if (e) e.classList.toggle('on', on); };
   function paintKeys() {
     if (!table()) return; const own = !plain && piano && piano.bar(); keys.classList.toggle('own', !!own); if (own) { if (own.parentElement !== keys) { keys.dataset.is = ''; keys.replaceChildren(own); } return; } const list = notes(), k = list.join(); if (keys.dataset.is === k) return; keys.dataset.is = k; const words = NAMES[0];
     void words; keys.replaceChildren(...list.map(n => { const e = h('button', { type: 'button', class: 'tb-key', 'data-k': 'n' + n, onpointerdown: ev => { ev.preventDefault(); e.setPointerCapture(ev.pointerId); press(n, true, e); }, onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); ev.stopPropagation(); press(n, true, e); } }, onkeyup: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); press(n, false, e); } }, onblur: () => press(n, false, e) }, NAMES[n % 12]); for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(x, () => press(n, false, e)); return e; }));
@@ -302,11 +319,12 @@ function mount(el, host) {
     const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
-  const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more ? { told: n.things[slot]?.slice(3) || [], more } : T.asWorn(T.at(table(), slot)); };
+  const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more || (n?.things[slot] && !T.kind(T.at(table(), slot)?.kind)?.lays) ? { told: n.things[slot]?.slice(3) || [], more: more || [] } : T.asWorn(T.at(table(), slot)); };
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
   const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
   const begin = ev => {
+    { const p = partAt(at(ev)); if (p?.one != null) barAt = { slot: p.t.slot, one: p.one }; }
     if (!room || !table()) return; canvas.focus({ preventScroll: true }); if (tray.begin(ev, at(ev), canvas)) return; const xy = at(ev), touch = ev.pointerType === 'touch'; canvas.setPointerCapture(ev.pointerId); if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return; fingers.set(ev.pointerId, xy);
     if (fingers.size === 2) { if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
@@ -379,7 +397,10 @@ function mount(el, host) {
   };
   canvas.addEventListener('pointerdown', begin); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
   canvas.addEventListener('webglcontextrestored', () => { last = ''; });
-  canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => ev.preventDefault());
+  canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => {
+    ev.preventDefault(); if (ev.pointerType === 'touch') return; const p = partAt(at(ev)); if (!p) return; // (a finger that rests there strikes: it has the panel)
+    choose('g' + p.t.slot); const x = ev.clientX, y = ev.clientY; madeMenu({ getBoundingClientRect: () => ({ left: x, right: x, top: y, bottom: y, width: 0, height: 0 }) }, p.t, p.q, p.one);
+  });
   canvas.addEventListener('wheel', ev => { if (!room || !table()) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
   canvas.addEventListener('keydown', ev => {
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return; const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; let did = true;

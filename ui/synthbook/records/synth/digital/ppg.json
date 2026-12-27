@@ -1,6 +1,6 @@
 {
   "id": "synth/digital/ppg",
-  "title": "PPG Wave",
+  "title": "Wavetable + filter",
   "sentence": "A stack of small drawn waves, read through from front to back, and an old filter to calm them.",
   "sound": "page:ppg",
   "chain": {
@@ -61,12 +61,12 @@
   "history": {
     "text": [
       {
-        "say": "Wolfgang Palm of Hamburg worked out how to keep waves in a table and step through them in the late 1970s. The Wave 2 of 1981 joined that to analog filters.",
+        "say": "Wolfgang Palm of Hamburg worked out how to keep waves in a table and step through them in the late 1970s. His keyboard of 1981 joined that to analog filters.",
         "sure": "known",
         "from": [0]
       },
       {
-        "say": "His tables went on in the instruments of Waldorf, and the word wavetable is on half the synthesizers sold today.",
+        "say": "His tables went on in the instruments of others, and the word wavetable is on half the synthesizers sold today.",
         "sure": "likely",
         "from": [0]
       }
