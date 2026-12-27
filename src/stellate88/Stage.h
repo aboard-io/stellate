@@ -32,6 +32,8 @@ class StageSource {
 public:
     void prepare(double sr);
     void reset();
+    // made while a song sounds: it has what goes through it from now on, so it steps up from the plain sound and does not begin at its place
+    void join();
     // L and R put at PAN (-100..100) and DEPTH (0 front .. 100 back), or left as they are (on: false; it goes from one to
     // the other in 20 ms). feed: what the room is to have of it, before the strip's fader; late: so many samples after it
     // came (where the strip is made to wait for others)

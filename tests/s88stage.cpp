@@ -136,6 +136,72 @@ void smooth() {
     check(most < 1e-5, "the same in blocks of 128 and of 1024 (" + std::to_string(most) + ")");
 }
 
+// what a second reader of the block found. In stereo, at any rate, at rest
+struct Two { std::vector<float> l, r; };
+Two rest(const std::vector<float>& l, const std::vector<float>& r, Set q, float pan, float depth, int block, double sr) {
+    StageSource src; src.prepare(sr);
+    StageSpace space; space.set(q.size, q.walls, q.ear, q.mix, sr);
+    Two o { l, r }; std::vector<float> F(static_cast<size_t>(block));
+    for (size_t i = 0; i + size_t(block) <= l.size(); i += size_t(block)) src.process(space, pan, depth, true, o.l.data() + i, o.r.data() + i, F.data(), block);
+    return o;
+}
+void read() {
+    // the farthest echo there is, at each rate: as late as its way is long, and the same however the time is cut
+    for (double sr : { 44100., 48000., 96000. }) {
+        const Set hall { 100, 100, 0, 100 };
+        std::vector<float> click(static_cast<size_t>(sr), 0.f), hum(click.size());
+        const size_t at = 128 * 64;
+        click[0] = 1e-4f; click[at] = 1;
+        for (size_t i = 0; i < hum.size(); ++i) hum[i] = float(0.5 * std::sin(2 * 3.14159265358979 * 440 * double(i) / sr));
+        const Two e = rest(click, click, hall, 0, 0, 128, sr);
+        size_t far = 0; float most = 0;
+        for (size_t i = at + size_t(0.15 * sr); i < at + size_t(0.22 * sr); ++i) if (std::fabs(e.l[i]) > most) { most = std::fabs(e.l[i]); far = i - at; }
+        const double want = 62. / 343 * sr;
+        const Two a = rest(hum, hum, hall, 0, 0, 128, sr), b = rest(hum, hum, hall, 0, 0, 16, sr);
+        double off = 0;
+        for (size_t i = 0; i < a.l.size() - 256; ++i) off = std::max(off, double(std::fabs(a.l[i] - b.l[i])));
+        check(std::fabs(double(far) - want) <= 2 && off < 1e-5, "the largest hall's back wall at " + std::to_string(int(sr)) + " Hz answers after its 62 m (" + std::to_string(far) + " samples, not " + std::to_string(int(want)) + "), and a block of 128 is as one of 16 (" + std::to_string(off) + ")");
+    }
+    // a wide sound: what it has on one side only, put hard to the other
+    double worst = 1e9; std::string where;
+    for (float size : { 0.f, 40.f, 100.f }) for (float ear : { 0.f, 30.f, 100.f }) for (float depth : { 0.f, 25.f, 100.f }) for (double hz : { 200., 700., 4000. }) {
+        const auto t = tone(hz, 0.4); const std::vector<float> none(t.size(), 0.f);
+        const Two e = rest(none, t, { size, 0, ear, 100 }, -100, depth, B, SR);
+        const double d = dB(turned(e.l, hz).second / turned(e.r, hz).second);
+        if (d < worst) { worst = d; where = std::to_string(int(hz)) + " Hz, size " + std::to_string(int(size)) + ", listener " + std::to_string(int(ear)) + ", depth " + std::to_string(int(depth)); }
+    }
+    check(worst > 0, "the right half of a wide sound, put hard left, is louder at the left (at the least " + std::to_string(worst) + " dB: " + where + ")");
+    {
+        const auto t = tone(700, 0.4); const std::vector<float> none(t.size(), 0.f);
+        const Two e = rest(none, t, { 40, 0, 30, 100 }, 0, 25, B, SR);
+        const double d = dB(turned(e.r, 700).second / turned(e.l, 700).second);
+        check(d > 3, "and in the middle it still has its own two sides (" + std::to_string(d) + " dB)");
+    }
+    // the air: a listener who goes further off hears nobody brighter
+    double up = -1e9; const auto hiss = noise(0.5); const size_t half = hiss.size() / 2;
+    for (float size : { 0.f, 40.f, 100.f }) for (float depth : { 0.f, 50.f, 100.f }) for (float pan : { 0.f, -100.f }) {
+        double was = 1e9;
+        for (float ear : { 0.f, 30.f, 60.f, 100.f }) {
+            const Two e = rest(hiss, hiss, { size, 0, ear, 100 }, pan, depth, B, SR); // (noise: a tone may fall in a hole that an echo makes)
+            const double now = dB(std::hypot(rms(above(e.l, 8000), half), rms(above(e.r, 8000), half)) / std::hypot(rms(e.l, half), rms(e.r, half)));
+            up = std::max(up, now - was); was = now;
+        }
+    }
+    check(up < 0.1, "a listener further off hears nobody brighter (at most " + std::to_string(up) + " dB)");
+    // a room that rests keeps nothing back for later
+    {
+        StageRoom room(SR, B); const float set[4] = { 0, 10, 0, 100 }; std::vector<float> L(B), R(B);
+        float held = 0;
+        for (int b = 0; b < 3000; ++b) {
+            room.begin(set, B);
+            for (float& x : room.in) x += 1e-9f;
+            room.finish(L.data(), R.data(), B);
+            held = std::max(held, room.in[0]);
+        }
+        check(held <= 0, "a room that rests lets go of what comes in");
+    }
+}
+
 void cost() {
     const auto z = noise(0.5);
     const auto time = [&](int sources, bool moving) {
@@ -233,6 +299,32 @@ void engine() {
     std::printf("     a drum at PAN -80 in front: left %.1f dB over right; at PAN 80 at the back: %.1f dB, and %.1f dB down\n", dB(rms(dl.l) / rms(dl.r)), dB(rms(dr.l) / rms(dr.r)), dB(std::hypot(rms(dr.l), rms(dr.r)) / std::hypot(rms(dl.l), rms(dl.r))));
     check(rms(dl.l) > rms(dl.r) && rms(dr.r) > rms(dr.l) && rms(dr.r) < rms(dl.l), "a drum of a kit stands at its own place");
     check(apart(dl, play(song(kit(",\"strip\":{\"pan\":-80,\"depth\":10}", "\"depth\":30,", lane("PAD 1 DEPTH")), on))) > 1e-3, "and a lane moves it");
+    // the first to be placed, as it plays: there was no stage, or no drum with a place, a moment ago
+    {
+        const std::string bare = [&] { std::string q = track("\"pan\":-60,"); return q.replace(q.find("\"wave\":2"), 8, "\"wave\":0"); }();
+        const auto least = [](const Heard& h, double from, double to) { // the softest 5 ms
+            double m = 1e9; const size_t n = size_t(0.005 * SR);
+            for (size_t i = size_t(from * SR); i + n < size_t(to * SR); i += n / 2) { double e = 0; for (size_t k = 0; k < n; ++k) e += double(h.l[i + k]) * double(h.l[i + k]); m = std::min(m, std::sqrt(e / double(n))); }
+            return m;
+        };
+        const Heard first = play(song(bare, ""), 1.2, song(sine, on), 0.8);
+        const double low = dB(least(first, 0.78, 0.95) / std::min(least(first, 0.6, 0.75), least(first, 1, 1.15)));
+        std::printf("     first placed as it plays: the sharpest corner %.5f, and %.1f dB at the least\n", corner(first.l, 24000), low);
+        check(corner(first.l, 24000) < 0.01 && low > -6, "a stage that is made as it plays: no click and no hole");
+        const auto ring = [&](const std::string& strip) {
+            std::string q = kit(strip, "\"depth\":30,", ""); const std::string was = "{\"type\":\"DRUM\",\"level\":90}", to = "{\"type\":\"OSC\",\"wave\":0,\"level\":70,\"env\":{\"a\":20,\"d\":3000,\"s\":90,\"r\":3000}}";
+            for (size_t i = q.find(was); i != std::string::npos; i = q.find(was)) q.replace(i, was.size(), to);
+            const size_t i = q.find("\"notes\":["), e = q.find("],\"lanes\"", i);
+            return q.replace(i, e - i, "\"notes\":[{\"s\":0,\"n\":0,\"l\":15,\"v\":100}");
+        };
+        const std::string there = ",\"strip\":{\"pan\":-40,\"depth\":80}";
+        const Heard drum = play(song(ring(""), on), 1.2, song(ring(there), on), 0.8), hush = play(song(ring(""), on), 1.2);
+        std::printf("     and a kit's first drum: %.5f (untouched %.5f), rms %.3f\n", corner(drum.l, 24000), corner(hush.l, 24000), rms(hush.l));
+        check(rms(hush.l) > 0.01 && corner(drum.l, 24000) < 0.01 && least(drum, 0.78, 0.95) > 0.4 * std::min(least(drum, 0.6, 0.75), least(drum, 1, 1.15)), "nor as a kit's first drum gets a place");
+    }
+    // PLACE is not heard round a kit whose drums stand on it
+    const std::string round = "\"depth\":30,\"place\":{\"render\":\"PHONES\",\"az\":120,\"dist\":6},", own = ",\"strip\":{\"pan\":-80,\"depth\":10}";
+    check(apart(play(song(kit("", round, ""), off)), play(song(kit("", "\"depth\":30,", ""), off))) > 1e-3 && apart(play(song(kit(own, round, ""), on)), dl) <= 0, "a kit whose drums stand on the stage is not put round the listener as well");
     // the faders, as they are dragged
     {
         Studio st; st.prepare(SR, B); st.setSong(song(track("\"pan\":-60,\"depth\":20,"), on)); st.command({ Command::Play });
@@ -248,7 +340,7 @@ void engine() {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 2) { places(); smooth(); engine(); }
+    if (argc < 2) { places(); smooth(); read(); engine(); }
     cost();
     std::printf("%s\n", failures ? "THE STAGE TEST FAILED" : "THE STAGE TEST PASSED");
     return failures ? 1 : 0;
