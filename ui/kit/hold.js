@@ -45,6 +45,15 @@ function cancel() {
 
 // (heard on the window, since what was pressed may be drawn again meanwhile)
 const ON = { capture: true };
+// A finger waiting to claim a control (over) must not start a new hold after cancellation.
+/** @type {(() => void) | null} */ let waiting = null;
+function abandon() { waiting?.(); cancel(); }
+W.addEventListener('blur', abandon);
+W.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+  if (e.key !== 'Escape' || !now && !waiting) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  abandon();
+}, ON);
 W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
   if (e.pointerType !== 'touch') return;
   // (the first finger: whatever became of the last ones, they are up)
@@ -53,7 +62,7 @@ W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
   if (down.size < 2) return;
   several = true;
   W.clearTimeout(clearing);
-  cancel();
+  abandon();
 }, ON);
 W.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => { if (now && e.pointerId === now.id) now.move?.(e); }, ON);
 for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/** @type {PointerEvent} */ e) => {
@@ -88,7 +97,7 @@ function scrolls(el) {
 function over(el, begin, tap) {
   /** @type {{ e: PointerEvent, ways: { x: boolean, y: boolean }, timer: number } | null} */ let asks = null;
   let has = false;
-  const forget = () => { if (asks) W.clearTimeout(asks.timer); asks = null; };
+  const forget = () => { if (asks) W.clearTimeout(asks.timer); asks = null; if (waiting === forget) waiting = null; };
   /** @param {number} clientX @param {number} clientY */
   const take = (clientX, clientY) => {
     if (!asks) return;
@@ -108,6 +117,7 @@ function over(el, begin, tap) {
     last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
     // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
+    waiting?.(); waiting = forget;
     asks = { e, ways, timer: W.setTimeout(() => W.requestAnimationFrame(() => { if (asks?.e === e) asks.timer = W.setTimeout(() => take(clientX, clientY), 0); }), RESTS) };
     if (!ways.x && !ways.y) take(clientX, clientY);
   });

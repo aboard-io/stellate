@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { follow } from '../../ui/lib/command-graph/index.js';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '../..');
 class Ears {
@@ -21,12 +22,31 @@ class Thing extends Ears {
   getAttribute(k) { return this.attrs[k] ?? null; }
   append(...kids) { for (const k of kids) { this.childNodes.push(k); if (k instanceof Thing) { k.remove(); this.childNodes.includes(k) || this.childNodes.push(k); k.parentElement = this; } } }
   remove() { const up = this.parentElement; if (!up) return; if (this.doc.activeElement === this) this.blur(); up.childNodes = up.childNodes.filter(k => k !== this); this.parentElement = null; }
+  get firstChild() { return this.childNodes[0]; }
+  get parentNode() { return this.parentElement; }
+  get children() { return this.childNodes.filter(e => e instanceof Thing); }
+  replaceChildren(...kids) { this.children.forEach(k => k.remove()); this.childNodes = []; this.append(...kids); }
   get lastChild() { return this.childNodes.at(-1); }
   get textContent() { return this.childNodes.map(k => (k instanceof Thing ? k.textContent : String(k))).join(''); }
   set textContent(v) { this.childNodes = [String(v)]; }
   get isConnected() { let e = this; while (e.parentElement) e = e.parentElement; return e === this.doc.body; }
   contains(x) { for (let e = x; e; e = e.parentElement) if (e === this) return true; return false; }
-  querySelector(tag) { for (const k of this.childNodes) if (k instanceof Thing) { if (k.tagName === tag.toUpperCase()) return k; const d = k.querySelector(tag); if (d) return d; } return null; }
+  // The simple selectors used to find a row, a card or the setting under the hand.
+  matches(list) {
+    return list.split(/, */).some(s => {
+      const m = /^(\w+)?(?:\.([\w-]+))?((?:\[[^\]]+\])*)$/.exec(s);
+      if (!m || m[1] && this.tagName !== m[1].toUpperCase() || m[2] && !this.classList.contains(m[2])) return false;
+      for (const [, k, v] of m[3].matchAll(/\[([\w-]+)(?:="?([^"\]]+)"?)?\]/g)) {
+        const a = k.startsWith('data-') ? this.dataset[k.slice(5)] : this.getAttribute(k);
+        if (a == null || v != null && String(a) !== v) return false;
+      }
+      return true;
+    });
+  }
+  closest(s) { for (let e = this; e; e = e.parentElement) if (e.matches(s)) return e; return null; }
+  querySelectorAll(s) { return this.children.flatMap(k => [...(k.matches(s) ? [k] : []), ...k.querySelectorAll(s)]); }
+  querySelector(s) { for (const k of this.children) { if (k.matches(s)) return k; const found = k.querySelector(s); if (found) return found; } return null; }
+  getClientRects() { return this.isConnected ? [this.getBoundingClientRect()] : []; }
   getBoundingClientRect() { const b = this.box || this.parentElement?.getBoundingClientRect() || { left: 0, top: 0, width: 0, height: 0 }; return { ...b, right: b.left + b.width, bottom: b.top + b.height, x: b.left, y: b.top }; }
   focus() { const was = this.doc.activeElement; if (was === this) return; this.doc.activeElement = this; was?.hear(new Said('blur')); this.hear(new Said('focus')); }
   blur() { if (this.doc.activeElement === this) { this.doc.activeElement = this.doc.body; this.hear(new Said('blur')); } }
@@ -39,13 +59,14 @@ class Said { constructor(type, more) { Object.assign(this, { type, defaultPreven
 export function glass(files, more = {}) {
   const win = new Ears(), doc = new Ears(); let now = 1000, count = 0, timers = [];
   doc.createElement = t => new Thing(t, doc); doc.createElementNS = (_, t) => new Thing(t, doc); doc.body = doc.documentElement = doc.activeElement = new Thing('body', doc);
+  doc.querySelector = s => doc.body.querySelector(s); doc.querySelectorAll = s => doc.body.querySelectorAll(s);
   doc.send = (to, e) => { e.target = to; const up = []; for (let x = to; x; x = x.parentElement) up.push(x); const hear = (x, capture) => { if (!e.stopped) { e.currentTarget = x; x.hear(e, capture); } };
     hear(win, true); hear(doc, true); for (const x of [...up].reverse()) if (x !== to) hear(x, true); hear(to); for (const x of up) if (x !== to) hear(x, false); hear(doc, false); hear(win, false); return e; };
   const later = (f, ms = 0) => { timers.push({ n: ++count, at: now + ms, f }); return count; }, forget = n => { timers = timers.filter(t => t.n !== n); };
   /** time goes by, and what was to happen in it does */
   const wait = ms => { const end = now + ms; for (;;) { const t = timers.filter(x => x.at <= end).sort((a, b) => a.at - b.at || a.n - b.n)[0]; if (!t) break; now = Math.max(now, t.at); forget(t.n); t.f(); } now = end; };
   for (const k of ['addEventListener', 'removeEventListener']) win[k] = win[k].bind(win); // (called with no window before them, and by what the window looks like from inside)
-  Object.assign(win, { document: doc, setTimeout: later, clearTimeout: forget, requestAnimationFrame: f => later(f, 16), cancelAnimationFrame: forget, performance: { now: () => now }, Event: Said, HTMLElement: Thing, Element: Thing, console,
+  Object.assign(win, { document: doc, setTimeout: later, clearTimeout: forget, requestAnimationFrame: f => later(() => f(now), 16), cancelAnimationFrame: forget, performance: { now: () => now }, Event: Said, Node: Thing, HTMLElement: Thing, Element: Thing, console,
     getComputedStyle: e => ({ overflowX: 'visible', overflowY: 'visible', ...e.scrolls }) }, more);
   win.window = win.globalThis = win; vm.createContext(win); for (const f of files) vm.runInContext(readFileSync(join(root, f), 'utf8'), win, { filename: f });
   /** one pointer: a mouse, a pen or a finger. A finger's moves are heard as touches too, as a browser has them */
@@ -53,15 +74,57 @@ export function glass(files, more = {}) {
   const hand = (kind = 'mouse') => {
     const id = kind === 'mouse' ? 1 : ++ids + 10; let on = null, x = 0, y = 0, down = false, first = true;
     const say = (type, o = {}) => doc.send(on, new Said(type, { pointerId: id, pointerType: kind, isPrimary: first, button: 0, clientX: x, clientY: y, shiftKey: false, ...o }));
-    const me = { get x() { return x; }, get y() { return y; }, get isDown() { return down; },
-      down(e, a, b, o) { on = e; x = a; y = b; down = true; if (kind === 'touch') { first = !fingers.size; fingers.add(me); } say('pointerdown', o); return me; },
+    const touch = type => { if (kind === 'touch') doc.send(on, new Said(type, { touches: [...fingers].map(f => f.point()), changedTouches: [me.point()] })); };
+    const me = { point: () => ({ identifier: id, target: on, clientX: x, clientY: y }), get x() { return x; }, get y() { return y; }, get isDown() { return down; },
+      down(e, a, b, o) { on = e; x = a; y = b; down = true; if (kind === 'touch') { first = !fingers.size; fingers.add(me); } say('pointerdown', o); touch('touchstart'); return me; },
       /** it goes there, by several small steps as a hand does */
-      move(a, b, o, steps = 4) { const [x0, y0] = [x, y]; for (let i = 1; i <= steps && down; ++i) { x = x0 + (a - x0) * i / steps; y = y0 + (b - y0) * i / steps; say('pointermove', o); if (kind === 'touch') doc.send(on, new Said('touchmove', { touches: [...fingers].map(f => ({ clientX: f.x, clientY: f.y })) })); } return me; },
-      up(o) { if (down) { down = false; fingers.delete(me); say('pointerup', o); } return me; },
-      cancel() { if (down) { down = false; fingers.delete(me); say('pointercancel'); } return me; },
+      move(a, b, o, steps = 4) { const [x0, y0] = [x, y]; for (let i = 1; i <= steps && down; ++i) { x = x0 + (a - x0) * i / steps; y = y0 + (b - y0) * i / steps; say('pointermove', o); touch('touchmove'); } return me; },
+      up(o) { if (down) { down = false; fingers.delete(me); say('pointerup', o); touch('touchend'); } return me; },
+      cancel() { if (down) { down = false; fingers.delete(me); say('pointercancel'); touch('touchcancel'); } return me; },
       twice(e, a, b) { for (let i = 0; i < 2; ++i) me.down(e, a, b).up(); say('dblclick'); return me; } };
     return me;
   };
   const key = (k, o) => doc.send(doc.activeElement, new Said('keydown', { key: k, shiftKey: false, altKey: false, metaKey: false, ctrlKey: false, ...o }));
   return { win, doc, root: doc.body, el: t => doc.createElement(t), hand, key, wait };
+}
+
+// A real song and its commands behind the glass. Leave an edit on Redo before each gesture.
+export function history(M, D, edit) {
+  const song = () => JSON.stringify(M.song);
+  const before = song(), depth = D.history.length;
+  edit();
+  const later = song();
+  D.undo();
+  if (later === before || song() !== before) throw Error('no edit waiting on Redo');
+  return {
+    unchanged() { if (song() !== before) throw Error('the song changed'); },
+    finish(wrote) {
+      const after = song();
+      if ((before !== after) !== wrote || D.history.length !== depth + Number(wrote)) throw Error(wrote ? 'expected one edit' : 'unexpected edit');
+      if (wrote) { D.undo(); this.unchanged(); }
+      D.redo();
+      if (song() !== (wrote ? after : later)) throw Error('Redo lost or changed');
+    },
+  };
+}
+
+/** Count the steps actually walked (including the shortest ways back to a state). */
+export async function walk(name, rows, machine, start, does, look) {
+  let ways = 0, steps = 0;
+  const states = new Set();
+  for (const c of rows) {
+    const m = machine(c);
+    Object.keys(m.states).forEach(q => states.add(q));
+    const w = await follow({ machine: m, start: () => start(c), does, look });
+    if (w.never.length) throw Error('unreachable ' + w.never);
+    ways += w.ways; steps += w.steps;
+    // Once a gesture has failed it may have left a pointer down. Report the first way to reproduce it.
+    if (w.broken.length) {
+      const b = w.broken[0];
+      console.log('FAIL', JSON.stringify(c), b.way.join(' '), b.why.replace(/\s+/g, ' ').slice(0, 240));
+      process.exit(1);
+    }
+  }
+  console.log(`ok   ${name}: ${states.size} states, ${rows.length} settings, ${ways} gestures, ${steps} steps`);
+  process.exit(0);
 }

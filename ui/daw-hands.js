@@ -307,6 +307,7 @@ function press(e, c, el) {
   const box = el.closest('.surface'), row = el.closest('.track'), scale = el.getBoundingClientRect().width / el.offsetWidth || 1, end = endAt(e, el);
   // (several go together, and an end is one clip's own)
   const list = !end && among(c) ? every() : [c], first = startOf(list), high = Math.min(...list.map(q => q.t)), low = Math.max(...list.map(q => q.t));
+  const preview = end && c.i != null && W.S88DawClips.trimPreview(S().tracks[c.t].clips[c.i]);
   const began = { x: e.clientX, y: e.clientY, scroll: box.scrollLeft };
   /** @type {any[]} */ let ghosts = [];
   /** @type {any} */ let now = null;
@@ -323,6 +324,7 @@ function press(e, c, el) {
       to = from + c.to - c.from;
     }
     now = { from, to, t, copying };
+    if (preview) [from, to] = preview(end, from, to);
     const down = t - c.t, can = end || !down || !taken(list).length && C.when('cell.moveAll', asked(list, from - c.from, down));
     list.forEach((q, n) => {
       const place = box.querySelector(`.track[data-t="${q.t + down}"]`) || row, ghost = ghosts[n], a = end ? from : q.from + from - c.from, long = end ? to - from : q.to - q.from;
