@@ -1,8 +1,12 @@
 // STELLATE 88 system software: A SONG IN ONE LINE (docs/ONE-LINE.md). A line is parts with ; between them, each a name, a :
 // and its music. Words that stand before the first part are the song's: with them the line is a whole new song.
 //   Am 126 AAaB <0 5 3 4>;  acid: 07020417 xDB !8 ^2 cut20..90;  drums: k8 c08 h2 / k8 h2
+//   NOTES       by name (gabc, d5 f# eb) or as steps of the scale (0 2 4). A note that is named is the note that sounds: the harmony
+//               moves the steps and leaves the names. A number after a name is its octave, and carries on until another is given;
+//               a part, a section and a word after % begin in the part's own octave
 //   THE SONG    Am 126 3/4   key, tempo, metre        AAaB  its sections: a small letter has no drums. A4 is AAAA
-//               <0 5 3 4>    the harmony: a step of the scale a bar, by which every part moves (but one that says stay)        swing60 bars4
+//               <Am F C G>   the harmony, a chord a bar: in it 0 is the root, 2 the third, 4 the fifth of each part's steps. Small
+//                            letters (<a f c g>) or steps (<0 5 2 6>) are roots, with the chord the key has there        swing60 bars4
 //   PLAYED WITH OTHERS  the tune is louder than what stands under it, the metre gives the accents, a voice that comes in stands out,
 //               and the second time a section comes the tune has its octave. plain, in a part: as written
 //   THE MUSIC   notes as in a phrase (os/music/phrase.js), and between them, in any order:
@@ -20,7 +24,7 @@
 (function (root) {
 'use strict';
 const PH = root.S88Phrase, F = /** @type {any} */ (root).S88Formula;
-/** @typedef {{ s: number, n: number, l: number, v?: number, a?: number, g?: number }} LNote */
+/** @typedef {{ s: number, n: number, l: number, v?: number, a?: number, g?: number, f?: number }} LNote (f: it was named, and the harmony leaves it) */
 const PADS = 'kscho' + 'trb', PAD_NAMES = ['kick', 'snare', 'clap', 'hat', 'open', 'tom', 'rim', 'bell'];
 /** how hard each pad is hit, on the beat, half way and between */
 const HITS = [[112, 100, 92], [108, 92, 70], [104, 94, 84], [88, 96, 66], [88, 88, 74], [102, 94, 84], [92, 84, 72], [88, 78, 66]];
@@ -53,14 +57,14 @@ const spell = text => {
     const rest = text.slice(i), open = !i || /[\s[\],<]/.test(text[i - 1]); let m;
     if (open && F && F.starts(text, i)) { let end = i; try { end = F.read(text, i).end; } catch (e) { out += rest; break; } if (end > i) { out += text.slice(i, end); i = end; continue; } }
     if (open && (m = /^\((-?\d+)\)/.exec(rest))) out += m[1] + ' ';
-    else if ((m = /^(?:\([^()]*\)|[@*!]\s*\d*\.?\d+|[a-gA-G][#b]?-?\d)/.exec(rest))) out += m[0];
-    else if ((m = /^(?:-?\d[#b]?|[._])+/.exec(rest))) out += (m[0].match(/-?\d[#b]?|[._]/g) || []).map(c => c === '.' ? '~' : c).join(' ') + (/^\[/.test(text.slice(i + m[0].length)) ? ' ' : '');
+    else if ((m = /^(?:\([^()]*\)|[@*!]\s*\d*\.?\d+|[a-gA-G][#b♯♭]?-?\d)/.exec(rest))) out += m[0];
+    else if ((m = /^(?:-?\d[#b]?|[._])+/.exec(rest))) out += (m[0].match(/-?\d[#b]?|[._]/g) || []).map(c => c === '.' ? '~' : c).join(' ') + ((/^\d$/.test(m[0]) && /[a-gA-G][#b♯♭]?$/.test(text.slice(0, i)) ? /^\[/ : /^[[a-gA-G]/).test(text.slice(i + m[0].length)) ? ' ' : '');
     else { m = [text[i]]; out += m[0]; }
     i += m[0].length;
   }
   return out;
 };
-const parse = (/** @type {string} */ text, /** @type {any} */ o) => PH.parseBar(spell(text), o);
+const parse = (/** @type {string} */ text, /** @type {any} */ o) => PH.parseBar(spell(text), Object.assign({ mark: true }, o));
 /** is this piece of a line a part? */
 const partOf = (/** @type {string} */ piece) => { const m = /^\s*([A-Za-z][\w ,'-]*?)\s*:(?!:)([\s\S]*)$/.exec(piece); return m && !/^(?:let|say|def|if|for|while|repeat|return|use|test|expect|abc|write|append|alias)\b./.test(m[1]) ? { name: m[1].trim(), text: m[2] } : null; };
 const pieces = (/** @type {string} */ text) => cut(String(text), c => c === ';').map(x => x.trim()).filter(Boolean);
@@ -68,7 +72,8 @@ const pieces = (/** @type {string} */ text) => cut(String(text), c => c === ';')
 // ============================================================ the words before the parts
 /** @param {string} w @param {string[]} scales */
 const keyOf = (w, scales) => {
-  const m = /^([A-G])(#|b)?([a-z]*)$/.exec(w); if (!m) return null;
+  // (Eblu is e in the blues, Eb is e flat)
+  const m = /^([A-G])(#|b(?!lu))?([a-z]*)$/.exec(w); if (!m) return null;
   const q = m[3].toUpperCase(), scale = NICK[m[3]] || (q.length > 2 ? scales.find(x => x.replace(/ /g, '').startsWith(q)) : ''); if (!scale) return null;
   return { key: (LETTER[m[1]] + (m[2] === '#' ? 1 : m[2] ? 11 : 0)) % 12, scale };
 };
@@ -81,16 +86,70 @@ const head = (text, scales) => {
     else if (/^\d+(\.\d+)?$/.test(w) && +w >= 20 && +w <= 400 && h.bpm == null) h.bpm = +w;
     else if ((m = /^(\d+)\/(2|4|8|16)$/.exec(w)) && +m[1] >= 1 && +m[1] <= 32) { h.num = +m[1]; h.den = +m[2]; }
     else if (/^(?:[A-Ha-h]\d*)+$/.test(w) && w.length > 1 && !h.form) h.form = [...w.matchAll(/([A-Ha-h])(\d*)/g)].flatMap(x => Array(Math.min(64, +(x[2] || 1))).fill(x[1]));
-    else if (/^<.+>$/.test(w)) h.harmony = steps(w, w);
+    else if (/^<.+>$/.test(w)) h.chords = w;
     else if ((m = /^([a-z]+)(\d+)$/.exec(w)) && Object.hasOwn(HEAD_SETS, m[1])) { const [lo, hi] = /** @type {any} */ (HEAD_SETS)[m[1]]; if (+m[2] < lo || +m[2] > hi) no(m[1] + ' goes from ' + lo + ' to ' + hi + '.', [w]); h[m[1]] = +m[2]; }
     else return null;
   }
+  if (h.chords) h.harmony = harmony(h.chords, h.key || 0, h.scale || 'MAJOR');
   return h.n ? h : null;
+};
+// ============================================================ the harmony
+/** a bar's chord: how many steps its root is over the key's, the kind it was given, and by how much each step of the scale is
+ * raised in it (E in Am has g#). semi: in a scale that is no seven, how far the root is @typedef {{ by: number, name: string, q?: string, alt?: number[], semi?: number }} Chord */
+/** the scale's steps as notes of the octave, from the key @param {number} key @param {string} scale */
+const ladder = (key, scale) => PH.scaleOf(key, scale).map((/** @type {number} */ _, /** @type {number} */ i) => PH.stepBy(60 + key, i, key, scale) % 12);
+/** a chord on a root @param {number} pc @param {string} letter the root's @param {number[] | null} tones over the root, null: as the key has them @param {number} key @param {string} scale @param {string} name @returns {Chord} */
+const chordOn = (pc, letter, tones, key, scale, name) => {
+  const whole = CHORDS[scale] || scale, l = ladder(key, whole), near = (/** @type {number} */ i) => (pc - l[i] + 18) % 12 - 6;
+  let by = l.indexOf(pc);
+  if (l.length !== 7 || CHORDS[scale]) {
+    if (tones) no('The scale has ' + ladder(key, scale).length + ' notes, and there a chord only moves the parts. Write roots in small letters: <' + letter + '>. Chords with thirds of their own need a key of seven notes, such as ' + PH.name(key, key, scale).replace(/-?\d/, '').replace(/^./, (/** @type {string} */ c) => c.toUpperCase()) + 'm or ' + PH.name(key, key, scale).replace(/-?\d/, '').replace(/^./, (/** @type {string} */ c) => c.toUpperCase()) + 'mix.', [name]);
+    if (by < 0 && !CHORDS[scale]) no(name + ' is not in the scale, which has ' + l.map(x => PH.name(x, key, scale).replace(/-?\d/, '')).join(' ') + '.', [name]);
+    return { by: Math.max(0, by), name, semi: (pc - key + 12) % 12 };
+  }
+  // (a root that is not in the key: the step with its letter, raised or lowered)
+  if (by < 0) by = l.findIndex((x, i) => Math.abs(near(i)) === 1 && PH.name(x, key, scale)[0] === letter); if (by < 0) by = l.findIndex((x, i) => Math.abs(near(i)) === 1);
+  const alt = Array(7).fill(0), put = (/** @type {number} */ step, /** @type {number} */ over) => { const i = (by + step) % 7; alt[i] = (pc + over - l[i] + 126) % 12 - 6; };
+  put(0, 0);
+  if (tones) {
+    const has = (/** @type {number[]} */ ...v) => v.find(x => tones.includes(x));
+    if (tones.some(x => x % 1) || has(2, 3, 4, 5) === undefined) no(name + ' has no third that a part could play. Take it with one: ' + name[0] + ', ' + name[0] + 'm, ' + name[0] + 'sus4.', [name]);
+    const fifth = has(7, 6, 8) ?? 7, dim7 = fifth === 6 && tones.includes(9); put(2, has(4, 3, 5, 2) ?? 4); put(4, fifth);
+    const more = /** @type {[number, number | undefined][]} */ ([[6, has(10, 11) ?? (dim7 ? 9 : undefined)], [5, dim7 ? undefined : has(9, 21, 20)], [1, has(14, 13, 15)], [3, has(17, 18)]]); for (const [step, over] of more) if (over !== undefined) put(step, over);
+  }
+  return alt.some(Boolean) ? { by, name, alt } : { by, name };
+};
+/** <Am F C G>, <a f c g>, <0 5 3 4>, each for a bar, !2 for two @param {string} w @param {number} key @param {string} scale @returns {Chord[]} */
+const harmony = (w, key, scale) => {
+  const out = /** @type {Chord[]} */ ([]), Ch = /** @type {any} */ (root).S88Chords;
+  for (const word of w.slice(1, -1).replace(/\|/g, ' ').trim().split(/\s+/)) {
+    const m = /^(.*?)(?:[!@](\d+))?$/.exec(word) || [word, word], x = m[1], times = Math.min(256, +(m[2] || 1)); let these = /** @type {Chord[]} */ ([]);
+    if (/^-?\d/.test(x)) these = steps('<' + x + '>', w).map(by => ({ by, name: String(by) }));
+    else if (/^(?:[a-g][#b♯♭]?)+$/.test(x)) these = PH.parseBar(x, { key, scale }).map((/** @type {any} */ it) => { const nm = PH.name(it.node.n, key, scale).replace(/-?\d/, ''); return chordOn(it.node.n % 12, x[1] === 'b' || /[#♯♭]/.test(x[1] || '') ? x[0] : nm[0], null, key, scale, /^[a-g][#b♯♭]?$/.test(x) ? x : nm); });
+    else {
+      const c = /^([A-G])([#b♯♭]?)(.*)$/.exec(x);
+      if (/^[Hh]/.test(x)) no('There is no h here. The note below c is b: B or Bm. B flat is Bb.', [x]);
+      if (!c && /^[a-g]/.test(x)) no('"' + x + '" is no chord. A chord begins with a capital: ' + x[0].toUpperCase() + x.slice(1) + '. Small letters are roots alone, with the chord the key has there: <a f c g>.', [x]);
+      if (!c) return no('"' + x + '" is no chord. A chord for each bar: <Am F C G>, roots alone <a f c g>, or steps <0 5 2 6>.', [x]);
+      const slash = /^(.*)\/([A-G][#b]?)$/.exec(c[3]); if (slash && slash[1] !== '6') no(x + ' has a bass of its own. Write the chord, ' + x.slice(0, x.lastIndexOf('/')) + ', and that note in a bass part: bass:' + slash[2].toLowerCase() + '.', [x]);
+      const kind = Ch && Ch.parseKind(c[3]); if (!kind) no('"' + x + '" is no chord that is known. After the letter stands nothing, m, 7, m7, maj7, dim, aug, sus4 or 6, and a space before the next chord: <Am F C7 G>.', [x]);
+      const pc = (LETTER[c[1]] + (!c[2] ? 0 : /[#♯]/.test(c[2]) ? 1 : 11)) % 12; these = [Object.assign(chordOn(pc, c[1].toLowerCase(), root.S88.chordTones(kind), key, scale, x), { q: kind })];
+    }
+    for (let k = 0; k < times; ++k) out.push(...these);
+  }
+  return out;
+};
+/** a harmony in few letters, as it was written @param {Chord[]} h */
+const harmonyText = h => { if (h.every(x => /^-?\d+$/.test(x.name))) return h.map(x => x.name).join(' '); const out = /** @type {string[]} */ ([]); for (let i = 0; i < h.length;) { let k = 1; while (h[i + k] && h[i + k].name === h[i].name) ++k; out.push(h[i].name + (k > 1 ? '!' + k : '')); i += k; } return '<' + out.join(' ') + '>'; };
+/** a note that was written as a step, in a bar's chord @param {number} n @param {Chord} c @param {any} cx */
+const inChord = (n, c, cx) => {
+  if (CHORDS[cx.scale]) return n + (c.semi ?? PH.stepBy(60 + cx.key, c.by, cx.key, CHORDS[cx.scale]) - 60 - cx.key);
+  const to = c.by ? PH.stepBy(n, c.by, cx.key, cx.scale) : n, i = c.alt ? ladder(cx.key, cx.scale).indexOf((to % 12 + 12) % 12) : -1; return i < 0 ? to : to + /** @type {number[]} */ (c.alt)[i];
 };
 /** <0 5!2 3@2 4>: a number a bar @param {string} w @param {string} whole @returns {number[]} */
 function steps(w, whole) {
   const out = /** @type {number[]} */ ([]);
-  for (const x of w.slice(1, -1).trim().split(/\s+/).flatMap(x => /^\d{2,}$/.test(x) ? x.split('') : x)) { const m = /^(-?\d+)(?:[!@](\d+))?$/.exec(x); if (!m) no('"' + x + '" is no step. A number for each bar: ' + '<0 5 3 4>, and <0!4 3> for four bars of 0.', [whole]); else for (let k = 0; k < Math.min(256, +(m[2] || 1)); ++k) out.push(+m[1]); }
+  for (const x of w.slice(1, -1).trim().split(/\s+/).flatMap(x => /^\d{2,}$/.test(x) ? x.split('') : x)) { const m = /^(-?\d+)(?:[!@](\d+))?$/.exec(x); if (!m) no('"' + x + '" is no step. ' + (whole[0] === '+' ? 'A move counts steps of the scale, a number for each bar: +<0 3 4 0>.' : 'A number for each bar: <0 5 3 4>, and <0!4 3> for four bars of 0.'), [whole]); else for (let k = 0; k < Math.min(256, +(m[2] || 1)); ++k) out.push(+m[1]); }
   return out;
 }
 
@@ -127,14 +186,14 @@ const changed = (ns, g, k, span, o) => {
 /** @param {string} text @param {boolean} drums @param {any} o @param {Section | null} before @param {Record<string, number[]>} sets @returns {Section} */
 const section = (text, drums, o, before, sets) => {
   const q = /** @type {Section} */ ({ bars: [], x: before?.x, acc: before?.acc, slide: before?.slide, plus: [], voices: [], own: 1, whole: null, pads: drums ? [] : null, every: [] });
-  const ws = words(text.replace(/([\d\]>)])x(?=[0-9A-F(])/g, '$1 x')); let bar = /** @type {string[]} */ ([]), ref = /** @type {Again | null} */ (null), any = false; const plus = /** @type {any[]} */ ([]), voices = /** @type {Again[]} */ ([]);
+  const ws = words(text.replace(/([\d\]>)#♯♭a-gA-G_])x(?=[0-9A-F(])/g, '$1 x')); let bar = /** @type {string[]} */ ([]), ref = /** @type {Again | null} */ (null), any = false; const plus = /** @type {any[]} */ ([]), voices = /** @type {Again[]} */ ([]);
   const close = () => { if (ref) { for (let k = 0; k < ref.times; ++k) q.bars.push({ again: Object.assign({}, ref) }); if (bar.length) no('A bar that begins with & is that bar again: nothing stands beside it but a |. Write ' + '| &+1 | ' + bar.join(' ') + '.', [bar[0]]); } else q.bars.push({ text: bar.join(' ') }); bar = []; ref = null; };
   for (let i = 0; i < ws.length; ++i) {
     const w = ws[i]; let m;
     // (%4 and a word: that word in every fourth bar only)
-    if ((m = /^%(\d+)(.*)$/.exec(w))) { const n = +m[1], v = m[2] || ws[++i] || '', move = v.replace(/\+-/g, '-'); if (!n || !v || '|&%/'.includes(v[0])) no('"' + w + '" needs a word after it, for every ' + (n || 4) + 'th bar: %4[5421] other notes, %4+2 moved, %4i upside down, %4_ lets it ring, %4. rests.', [w]);
+    if ((m = /^%(\d+)(.*)$/.exec(w))) { const n = +m[1], v = m[2] || ws[++i] || '', move = v.replace(/\+-/g, '-'); if (!n || !v || '|&%/'.includes(v[0])) no('"' + w + '" needs a word after it, for every ' + (n || 4) + 'th bar: %4[g f e] other notes, %4+2 moved, %4i upside down, %4_ lets it ring, %4. rests.', [w]);
       if (!drums && /^(?:[+-]\d+|i|r)+$/.test(move)) q.every.push({ n, how: again('&' + move) }); else if (!drums && /^_+$/.test(v)) q.every.push({ n, ring: true });
-      else { if (/^[a-z]+-?\d/.test(v) && Object.hasOwn(SETS, v.replace(/-?\d.*$/, ''))) no(v + ' holds for the whole song. After %' + n + ' stands notes, a rhythm or a move: %4[5421], %4xF, %4+2.', [w]); const own = section(v, drums, o, null, {}); if (!own.x && !own.acc && !own.slide && !own.pads && !own.plus.length && !own.bars.some(b => /** @type {any} */ (b).text)) no('"' + v + '" cannot stand after %' + n + '. Notes can, a rhythm or a move: %4[5421], %4xF, %4+2.', [w]); q.every.push({ n, q: own }); }
+      else { if (/^[a-z]+-?\d/.test(v) && Object.hasOwn(SETS, v.replace(/-?\d.*$/, ''))) no(v + ' holds for the whole song. After %' + n + ' stands notes, a rhythm or a move: %4[g f e], %4xF, %4+2.', [w]); const own = section(v, drums, o, null, {}); if (!own.x && !own.acc && !own.slide && !own.pads && !own.plus.length && !own.bars.some(b => /** @type {any} */ (b).text)) no('"' + v + '" cannot stand after %' + n + '. Notes can, a rhythm or a move: %4[g f e], %4xF, %4+2.', [w]); q.every.push({ n, q: own }); }
       continue; }
     if (w === '|') { if (!drums) close(); any = true; continue; }
     if ((m = /^([a-z]+?)(-?\d+(?:\.\d+)?(?:\.\.-?\d+(?:\.\d+)?)*)$/.exec(w)) && Object.hasOwn(SETS, m[1])) {
@@ -164,8 +223,8 @@ const section = (text, drums, o, before, sets) => {
   if (!q.every.length && before) q.every = before.every;
   if (!any && before) return Object.assign(q, { bars: before.bars, plus: plus.length ? plus : before.plus, voices: voices.length ? voices : before.voices, own: before.own, pads: before.pads, whole: before.whole });
   q.plus = plus.length ? plus : before ? before.plus : []; q.voices = voices.length ? voices : before ? before.voices : [];
-  const one = q.bars[0]; if (!drums && q.bars.length === 1 && 'again' in one) { if (!before) no('& takes again what stands before it, and here nothing does. Write the music first: 0 2 4 | &+1.', [ws.find(w => w[0] === '&') || '']); q.whole = one.again; }
-  if (!drums && !before && 'again' in one) no('& takes again what stands before it, and here nothing does. Write the music first: 0 2 4 | &+1.', [ws.find(w => w[0] === '&') || '']);
+  const one = q.bars[0]; if (!drums && q.bars.length === 1 && 'again' in one) { if (!before) no('& takes again what stands before it, and here nothing does. Write the music first: c e g | &+1.', [ws.find(w => w[0] === '&') || '']); q.whole = one.again; }
+  if (!drums && !before && 'again' in one) no('& takes again what stands before it, and here nothing does. Write the music first: c e g | &+1.', [ws.find(w => w[0] === '&') || '']);
   return q;
 };
 const gcd = (/** @type {number} */ a, /** @type {number} */ b) => { while (b) [a, b] = [b, a % b]; return a; }, lcm = (/** @type {number} */ a, /** @type {number} */ b) => a / gcd(a, b) * b;
@@ -189,15 +248,16 @@ const play = (part, qi, S, o) => {
   if (q.whole) { const src = Math.max(0, qi - (q.whole.back || 1)); return changed(play(part, src, S, o), q.whole, 1, T, o); }
   const oct = Math.floor((low.low + 11 - o.key) / 12) - 1 + ((part.sets.oct || [0])[0]), nb = q.bars.length;
   const parsed = /** @type {any[]} */ ([]); let last = oct;
-  const readBar = (/** @type {any} */ b) => { const end = /** @type {any} */ ({}); let items; const tied = /^\s*_/.test(b.text); try { items = parse(tied ? b.text.replace(/^[\s_]+/, x => '.'.repeat(x.replace(/\s/g, '').length) + ' ') : b.text, { oct: last, key: o.key, scale: o.scale, end }); } catch (e) { const x = /** @type {any} */ (e); return fails(b.text, x); } if (/[a-gA-G][#b]?-?\d/.test(b.text)) last = end.oct; if (tied) /** @type {any} */ (items).tied = true; return items; };
+  // (a number after a name carries on from bar to bar. Steps count from the part's own octave)
+  const readBar = (/** @type {any} */ b, from = last) => { const end = /** @type {any} */ ({}); let items; const tied = /^\s*_/.test(b.text); try { items = parse(tied ? b.text.replace(/^[\s_]+/, x => '.'.repeat(x.replace(/\s/g, '').length) + ' ') : b.text, { oct: from, home: oct, key: o.key, scale: o.scale, end }); } catch (e) { const x = /** @type {any} */ (e); return fails(b.text, x); } last = end.oct; if (tied) /** @type {any} */ (items).tied = true; return items; };
   for (const b of q.bars) parsed.push('again' in b ? null : readBar(b));
   /** @type {LNote[][]} */ const bars = []; let turn = 0, stroke = 0, held = /** @type {LNote[]} */ ([]);
   for (let b = 0; b < S; ++b) {
     const def = q.bars[b % nb], t0 = b * B, now = only(b), other = now.filter(e => e.q && e.q.bars.some((/** @type {any} */ x) => x.text)).pop(), beat = now.reduce((a, e) => e.q?.x || a, q.x); let ns = /** @type {LNote[]} */ ([]);
     if (now.some(e => e.ring)) { for (const x of q.x ? [] : bars.flatMap((l, k) => l.filter(x => k * B + x.s + x.l >= t0 - .01))) x.l += B; bars.push([]); continue; }
     if ('again' in def && !other) { const g = def.again, from = b - (g.back || 1); if (from < 0 && !qi && b < nb) no('&' + (g.back || '') + ' looks ' + (g.back || 1) + (g.back === 1 || !g.back ? ' bar' : ' bars') + ' back, and only ' + b + (b === 1 ? ' stands' : ' stand') + ' before it.', ['&' + (g.back || '')]); const src = from >= 0 ? bars[from] : qi || part.sections.length > 1 ? play(part, Math.max(0, qi - 1), S, o).filter(x => x.s >= T + from * B && x.s < T + (from + 1) * B).map(x => Object.assign({}, x, { s: x.s - T - from * B })) : []; ns = changed(src, g, 1, B, o).map(x => Object.assign({}, x)); held = []; bars.push(ns); continue; }
-    const items = other ? readBar(other.q.bars[0]) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
-    if (!beat) { const r = PH.play(items, t0, B, c); ns = r.map((/** @type {LNote} */ x) => ({ s: x.s, n: x.n, l: x.l })); held = []; if (items.tied && b) { const to = ns.length ? Math.min(...ns.map(x => x.s)) : B; for (let k = b - 1, reach = to; k >= 0; --k) { const was = bars[k].filter(x => Math.round(x.s + x.l) >= B); for (const x of was) x.l += reach; if (was.length || bars[k].length) break; reach += B; } } }
+    const items = other ? readBar(other.q.bars[0], oct) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
+    if (!beat) { const r = PH.play(items, t0, B, c); ns = r.map((/** @type {LNote} */ x) => ({ s: x.s, n: x.n, l: x.l, ...(x.f ? { f: 1 } : {}) })); held = []; if (items.tied && b) { const to = ns.length ? Math.min(...ns.map(x => x.s)) : B; for (let k = b - 1, reach = to; k >= 0; --k) { const was = bars[k].filter(x => Math.round(x.s + x.l) >= B); for (const x of was) x.l += reach; if (was.length || bars[k].length) break; reach += B; } } }
     else {
       const fl = flat(items);
       for (let t = 0; t < B; ++t) {
@@ -206,7 +266,7 @@ const play = (part, qi, S, o) => {
         for (const x of held) if (!(/** @type {any} */ (x).more)) x.l = t0 + t - /** @type {any} */ (x).t;
         const going = held.filter(x => /** @type {any} */ (x).more > 0); if (going.length) { for (const x of going) --/** @type {any} */ (x).more; held = going; continue; }
         held = []; if (!fl.length) continue; const it = fl[turn++ % fl.length];
-        for (const n of keysOf(it.node, c, t0 + t, n0)) { const x = /** @type {any} */ ({ s: t, n, l: B - t, t: t0 + t, more: it.w - 1, ...(hard ? { a: 1 } : {}) }); ns.push(x); held.push(x); }
+        for (const k of keysOf(it.node, c, t0 + t, n0)) { const x = /** @type {any} */ ({ s: t, ...k, l: B - t, t: t0 + t, more: it.w - 1, ...(hard ? { a: 1 } : {}) }); ns.push(x); held.push(x); }
       }
     }
     if (other) turn = kept;
@@ -214,19 +274,30 @@ const play = (part, qi, S, o) => {
   }
   if (held.length && q.x) { let t = T; while (t < T + 256 && !q.x.at(t)) ++t; for (const x of held) x.l = t - /** @type {any} */ (x).t; }
   // (one that lasts past its bar without a stroke there: to the next note)
-  const out = bars.flatMap((ns, b) => ns.map(x => ({ s: b * B + x.s, n: x.n, l: x.l, ...(x.a ? { a: 1 } : {}) })));
+  const out = bars.flatMap((ns, b) => ns.map(x => ({ s: b * B + x.s, n: x.n, l: x.l, ...(x.a ? { a: 1 } : {}), ...(x.f ? { f: 1 } : {}) })));
   for (let b = 0; b < S; ++b) for (const e of only(b)) if (e.how) { const at = b * B, mine = out.filter(x => x.s >= at && x.s < at + B); for (const x of mine) out.splice(out.indexOf(x), 1); out.push(...changed(mine.map(x => Object.assign(x, { s: x.s - at })), e.how, 1, B, o).map(x => Object.assign({}, x, { s: x.s + at }))); }
   for (const x of out) { let by = 0; for (const p of only(Math.floor(x.s / B)).flatMap(e => e.q ? e.q.plus : []).concat(q.plus)) by += p.at(x.s, Math.floor(x.s / B)); if (by) x.n = PH.stepBy(x.n, by, o.key, o.scale); }
   const seen = new Set(), done = out.filter(x => { const id = x.s + ':' + x.n; if (seen.has(id)) return false; seen.add(id); return true; }).sort((a, b) => a.s - b.s || a.n - b.n);
   for (const x of done) { const now = only(Math.floor(x.s / B)), acc = now.reduce((a, e) => e.q?.acc || a, q.acc), slide = now.reduce((a, e) => e.q?.slide || a, q.slide); if (acc && acc.at(x.s)) /** @type {any} */ (x).a = 1; if (slide && slide.at(x.s) && x.s) /** @type {any} */ (x).g = 1; }
   return done;
 };
-/** what a word gives at a stroke @param {any} nd @param {number} c @param {number} t @param {number} n @returns {number[]} */
-const keysOf = (nd, c, t, n) => nd.k === 'note' ? [nd.n] : nd.k === 'fn' ? [PH.valueAt(nd, t, n)].filter(x => x >= 0) : nd.k === 'alt' && nd.items.length ? keysOf(nd.items[c % nd.items.length].node, Math.floor(c / nd.items.length), t, n) : nd.k === 'stack' ? nd.seqs.flatMap((/** @type {any[]} */ s) => flat(s).slice(0, 1).flatMap(x => keysOf(x.node, c, t, n))) : nd.k === 'seq' && nd.items.length ? keysOf(nd.items[0].node, c, t, n) : [];
+/** what a word gives at a stroke @param {any} nd @param {number} c @param {number} t @param {number} n @returns {{ n: number, f?: number }[]} */
+const keysOf = (nd, c, t, n) => nd.k === 'note' ? [nd.f ? { n: nd.n, f: 1 } : { n: nd.n }] : nd.k === 'fn' ? [PH.valueAt(nd, t, n)].filter(x => x >= 0).map(x => ({ n: x })) : nd.k === 'alt' && nd.items.length ? keysOf(nd.items[c % nd.items.length].node, Math.floor(c / nd.items.length), t, n) : nd.k === 'stack' ? nd.seqs.flatMap((/** @type {any[]} */ s) => flat(s).slice(0, 1).flatMap(x => keysOf(x.node, c, t, n))) : nd.k === 'seq' && nd.items.length ? keysOf(nd.items[0].node, c, t, n) : [];
+/** the slip that is easiest to make with names: b after c5 is b5, a seventh up, where the b beside it was meant. Said, not refused @param {Section} q @param {any} p @param {any} cx @returns {string[]} */
+const jump = (q, p, cx) => {
+  let oct = Math.floor((p.sound.low + 11 - cx.key) / 12) - 1 + ((p.sets.oct || [0])[0]), was = /** @type {any} */ (null); const home = oct;
+  for (const b of q.bars) { if ('again' in b) continue; const end = /** @type {any} */ ({}); let its; try { its = parse(b.text.replace(/^[\s_]+/, ''), { oct, home, key: cx.key, scale: cx.scale, end }); } catch (e) { return []; } oct = end.oct;
+    for (const it of flat(its)) { const nd = it.node; if (nd.k !== 'note' || !nd.f) { if (nd.k !== 'rest') was = null; continue; }
+      if (was && !nd.o && Math.abs(nd.n - was.n) > 9) { const nm = (/** @type {number} */ n) => PH.name(n, cx.key, cx.scale), up = nd.n > was.n; return [nm(nd.n).replace(/-?\d/, '') + ' after ' + nm(was.n) + ' is ' + nm(nd.n) + ', a seventh ' + (up ? 'up' : 'down') + ': a number carries on. For the one beside it write ' + nm(nd.n + (up ? -12 : 12)) + '.']; }
+      was = nd; } }
+  return [];
+};
 /** a word that is no music: which, and what would have been @returns {never} */
 const fails = (/** @type {string} */ text, /** @type {any} */ e) => {
-  const m = /NOT A NOTE: (\S+)/.exec(e.message), w = m ? m[1].toLowerCase() : '';
-  if (m) no('"' + w + '" is no note. Steps of the scale are numbers (0 2 4), notes a to g (c4 eb), a rest is ~' + (/^x?[0-9a-f]+$/.test(w) ? ', a rhythm has capitals (x' + w.replace(/^x/, '').toUpperCase() + ')' : /^[a-z]+\d/.test(w) ? '. The settings are ' + Object.keys(SETS).join(' ') : '') + '.', [w]);
+  const m = /NOT A NOTE: (\S+)/.exec(e.message), w = m ? (text.split(/[\s|[\],<>]+/).find(x => x.endsWith(m[1])) || m[1]).toLowerCase() : '';
+  if (m && w[0] === 'h') no('There is no h here. The note below c is b, and b flat is bb.', [w]);
+  if (/OFF THE KEYBOARD/.test(e.message)) no('A note goes off the keyboard, which has c-1 to g9. The middle c is c4. In: ' + text, [text]);
+  if (m) no('"' + w + '" is no note. Notes are a to g (c4 eb f#), steps of the scale are numbers (0 2 4), a rest is a dot' + (/^x?[0-9a-f]+$/.test(w) ? ', a rhythm has capitals (x' + w.replace(/^x/, '').toUpperCase() + ')' : /^[a-z]+\d/.test(w) ? '. The settings are ' + Object.keys(SETS).join(' ') : '') + '.', [w]);
   return no(said(e.message) + (/OFF THE KEYBOARD|WITH NO|WANTED/.test(e.message) && text ? ' In: ' + text : ''), [text]);
 };
 
@@ -236,8 +307,8 @@ const read = (text, o) => {
   const ps = pieces(text), first = ps.length ? partOf(ps[0]) : null, scales = o.scales || Object.keys(PH.SCALES);
   try {
     const h = first ? null : ps.length ? head(ps[0], scales) : null;
-    if (!first && !h) no('"' + (words(ps[0] || '')[0] || '') + '" is neither a part nor a word of the song. A song begins with its key and tempo, then its parts: Am 126; bass: 0 3 5 x8; drums: k8 h2.', [words(ps[0] || '')[0] || '']);
-    const parts = ps.slice(first ? 0 : 1).map(p => { const q = partOf(p); if (!q) return no('"' + p + '" has no name. A part is a sound, a colon and its music: bass: 0 3 5 x8.', [p]); return q; });
+    if (!first && !h) no('"' + (words(ps[0] || '')[0] || '') + '" is neither a part nor a word of the song. A song begins with its key and tempo, then its parts: Am 126; bass: a c d x8; drums: k8 h2.', [words(ps[0] || '')[0] || '']);
+    const parts = ps.slice(first ? 0 : 1).map(p => { const q = partOf(p); if (!q) return no('"' + p + '" has no name. A part is a sound, a colon and its music: bass: a c d x8.', [p]); return q; });
     if (h && !parts.length) return { ok: true, head: h, tracks: [], sections: [] };
     const cx = h ? { key: h.key || 0, scale: h.scale || 'MAJOR', num: h.num || 4, den: h.den || 4, bar: (h.num || 4) * 16 / (h.den || 4) } : o.song, unit = cx.bar % 16 ? 16 / gcd(cx.bar, 16) : 1;
     const made = parts.map(p => {
@@ -284,7 +355,7 @@ const read = (text, o) => {
     for (const t of tracks) for (const x of t.secs) struck(x.notes, t, cx);
     if (tracks.length > 32) no('A song has 32 tracks at most.', ['']);
     if (!tracks.some(t => t.secs.some((/** @type {any} */ s) => s.notes.length))) no('That makes no sound: it is all rests.', ['']);
-    return { ok: true, head: h, cx, sections: insts, bars: at, tracks, unit };
+    return { ok: true, hint: made.flatMap(p => p.sound.kit ? [] : p.sections.flatMap(q => jump(q, p, cx)))[0] || '', head: h, cx, sections: insts, bars: at, tracks, unit };
   } catch (e) {
     const x = /** @type {any} */ (e); if (x.word === undefined) { if (!/OFF THE KEYBOARD/.test(x.message)) throw e; const m = /^(\S+) IS (-?\d+) AT STEP (\d+)/.exec(x.message); if (!m) throw e; x.word = m[1]; x.message = m[1] + ' is ' + m[2] + ' at step ' + m[3] + ', off the keyboard. Keep it inside: (' + m[1] + ')%8.'; }
     const at = x.word ? String(text).indexOf(x.word) : -1; return { ok: false, error: x.message, word: x.word, at, tracks: [], sections: [] };
@@ -296,10 +367,10 @@ const finish = (ns, p, cx, insts) => {
   if (kit) return ns;
   const out = /** @type {LNote[]} */ ([]);
   for (const n0 of ns) { const n = Object.assign({}, n0), x = insts.find(y => n.s >= y.at * B && n.s < (y.at + y.bars) * B); if (!x) continue;
-    if (x.harmony && !p.sets.stay) { const h = x.harmony[(Math.floor(n.s / B) - x.at) % x.harmony.length]; const chords = CHORDS[cx.scale]; if (h) n.n = chords ? n.n + PH.stepBy(60 + cx.key, h, cx.key, chords) - 60 - cx.key : PH.stepBy(n.n, h, cx.key, cx.scale); }
-    if (p.sound.fold) { const lo = p.sound.low + 12 * (p.sets.oct || [0])[0]; n.n = lo + ((n.n - lo) % 12 + 12) % 12; }
+    if (x.harmony && !p.sets.stay && !n.f) n.n = inChord(n.n, x.harmony[(Math.floor(n.s / B) - x.at) % x.harmony.length], cx);
+    if (p.sound.fold && !n.f) { const lo = p.sound.low + 12 * (p.sets.oct || [0])[0]; n.n = lo + ((n.n - lo) % 12 + 12) % 12; }
     if (n.n < 0 || n.n > 127) no('The ' + p.name + ' goes off the keyboard at bar ' + (Math.floor(n.s / B) + 1) + '. Move it: oct-1, or oct1.', [p.name]);
-out.push(n); }
+    delete n.f; out.push(n); }
   const starts = [...new Set(out.map(n => n.s))].sort((a, b) => a - b), slid = new Set(out.filter(n => n.g).map(n => n.s));
   for (const n of out) { const next = starts.find(s => s > n.s); const legato = next !== undefined && slid.has(next); if (legato) n.l = Math.max(1, next - n.s); else n.l = Math.max(0.1, Math.round(n.l * gate * 100) / 100); }
   return out;
@@ -350,5 +421,5 @@ const loop = (ns, long, B) => {
   for (let p = B; p < long; p += B) if (long % p === 0 && ns.length % (long / p) === 0 && ns.every(n => { const o = all.get(id(n, (n.s + p) % long)); return o && (o.l === n.l || cutOff(o) || cutOff(n)); })) return p;
   return long;
 };
-root.S88OneLine = /** @type {any} */ ({ read, head, partOf, pieces, words, loop, CHORDS, PADS, PAD_NAMES, SETS, HEAD_SETS });
+root.S88OneLine = /** @type {any} */ ({ harmonyText, chordOn, read, head, partOf, pieces, words, loop, CHORDS, PADS, PAD_NAMES, SETS, HEAD_SETS });
 })(typeof window !== 'undefined' ? window : globalThis);

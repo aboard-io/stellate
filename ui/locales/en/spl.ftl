@@ -2069,7 +2069,7 @@ line-change = Change { $name }
 # What a small drawing shows, for a screen reader. $name is a part, as Drums.
 line-drum-part = { $name }: { $count } strokes
 # What the prompt says while a song in one line is written.
-line-how = A key and a tempo, then parts: Am 126; bass: 0 3 5 x8; drums: k8 h2
+line-how = A key and a tempo, then parts: Am 126; bass: a c d x8; drums: k8 h2
 # A button: the last line typed, to be changed.
 line-last = last line
 # What a line made. $parts is a list of sounds.
@@ -2100,8 +2100,8 @@ line-word-echo = more echo
 line-word-eighths = eighth notes
 # What AABA does at the start of a line.
 line-word-form = the sections, a small letter without drums
-# What <0534> does at the start of a line.
-line-word-harmony = the harmony: a step of the scale each bar
+# What <Am F C G> does at the start of a line.
+line-word-harmony = the harmony: a chord each bar
 # What h2 does in a line of drums.
 line-word-hat = a hat between the beats
 # What hA does in a line of drums.

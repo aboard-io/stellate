@@ -1776,6 +1776,13 @@
    ]
   },
   {
+   "id": "071abb8a3a",
+   "text": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)",
+   "at": [
+    "lines/blues:3 song.line text="
+   ]
+  },
+  {
    "id": "071b3ac598",
    "text": "Bass 1",
    "at": [
@@ -2954,6 +2961,13 @@
    ]
   },
   {
+   "id": "0bbc312ee3",
+   "text": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e | c#2 | a1 | b",
+   "at": [
+    "lines/phases:3 song.line text="
+   ]
+  },
+  {
    "id": "0bbcdbd161",
    "text": "Wow",
    "at": [
@@ -3347,6 +3361,13 @@
    "at": [
     "studios/chance-listener:16 reaching(play)",
     "studios/chance-listener:17 counting(play)"
+   ]
+  },
+  {
+   "id": "0ce5208e55",
+   "text": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g | f# | e | d | c | b2 | a | d3 / d | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2",
+   "at": [
+    "lines/minuet:3 song.line text="
    ]
   },
   {
@@ -13421,13 +13442,6 @@
    "max": 180
   },
   {
-   "id": "2fb4903ba9",
-   "text": "Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4",
-   "at": [
-    "lines/phases:3 song.line text="
-   ]
-  },
-  {
    "id": "2fb58cbcbd",
    "text": "A choir and two bells played from the keys as clouds of grains.",
    "at": [
@@ -21008,6 +21022,13 @@
    ]
   },
   {
+   "id": "49baeb6a13",
+   "text": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3",
+   "at": [
+    "lines/round:3 song.line text="
+   ]
+  },
+  {
    "id": "49bebd8a85",
    "text": ") and its far end: a place up to 0.95",
    "at": [
@@ -21158,13 +21179,6 @@
    "text": "The modelled baritone saxophone.",
    "at": [
     "presets/kinds:347 map:about"
-   ]
-  },
-  {
-   "id": "4a3d6ff14b",
-   "text": "Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2",
-   "at": [
-    "lines/drone:3 song.line text="
    ]
   },
   {
@@ -23544,13 +23558,6 @@
     "clip-mangles/12-crop:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "529cea1da3",
-   "text": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7",
-   "at": [
-    "lines/minuet:3 song.line text="
-   ]
   },
   {
    "id": "52b4a62ef4",
@@ -31523,13 +31530,6 @@
    "max": 40
   },
   {
-   "id": "6d12d39de4",
-   "text": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_",
-   "at": [
-    "lines/lofi:3 song.line text="
-   ]
-  },
-  {
    "id": "6d19297cfd",
    "text": "Press PLAY IT. Two notes: does the second go up, or down? Tap your answer.",
    "at": [
@@ -39038,6 +39038,13 @@
    ]
   },
   {
+   "id": "8722938ff1",
+   "text": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2",
+   "at": [
+    "lines/drone:3 song.line text="
+   ]
+  },
+  {
    "id": "872aef917f",
    "text": "Lips buzz a slide tube joined to an organ pipe.",
    "at": [
@@ -39552,13 +39559,6 @@
    "text": ": send the sound through one thing at a time: ",
    "at": [
     "libraries/parts:276 fail"
-   ]
-  },
-  {
-   "id": "89139605bd",
-   "text": "C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3",
-   "at": [
-    "lines/round:3 song.line text="
    ]
   },
   {
@@ -40990,6 +40990,13 @@
    "max": 40
   },
   {
+   "id": "8d8032fde3",
+   "text": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)",
+   "at": [
+    "lines/dub:3 song.line text="
+   ]
+  },
+  {
    "id": "8d8408c73f",
    "text": "Hold a chord",
    "at": [
@@ -41254,13 +41261,6 @@
    "text": "Down for ever, too. Watch the picture: every tone fades out at one end while another comes in at the other.",
    "at": [
     "studios/sound-glide:11 setting(recap)"
-   ]
-  },
-  {
-   "id": "8e7b155b37",
-   "text": "Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)",
-   "at": [
-    "lines/blues:3 song.line text="
    ]
   },
   {
@@ -50495,13 +50495,6 @@
    "max": 180
   },
   {
-   "id": "adcc2371b8",
-   "text": "F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8",
-   "at": [
-    "lines/waltz:3 song.line text="
-   ]
-  },
-  {
    "id": "add1260875",
    "text": "Shorten the first part",
    "at": [
@@ -50724,6 +50717,13 @@
     "theory/ambassel:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ae935db358",
+   "text": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_",
+   "at": [
+    "lines/lofi:3 song.line text="
+   ]
   },
   {
    "id": "ae980a3652",
@@ -53792,6 +53792,13 @@
    ]
   },
   {
+   "id": "b8f5d941c9",
+   "text": "Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/acid:3 song.line text="
+   ]
+  },
+  {
    "id": "b901943b86",
    "text": "You can do this with a tune too. Reversing the direction of each interval is called melodic inversion.",
    "at": [
@@ -53951,6 +53958,13 @@
    "text": "Choose Devr-i hindi: 3, 2, 2.",
    "at": [
     "studios/rhythm-usul:15 changing(ask)"
+   ]
+  },
+  {
+   "id": "b97a1e8122",
+   "text": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]",
+   "at": [
+    "lines/jungle:3 song.line text="
    ]
   },
   {
@@ -57584,6 +57598,20 @@
    "max": 40
   },
   {
+   "id": "c5e65d8dea",
+   "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
+   "at": [
+    "lines/samba:3 song.line text="
+   ]
+  },
+  {
+   "id": "c6055837ef",
+   "text": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _",
+   "at": [
+    "lines/waltz:3 song.line text="
+   ]
+  },
+  {
    "id": "c60b2a906a",
    "text": "A bicycle bell, and then several.",
    "at": [
@@ -58874,13 +58902,6 @@
    "text": "How hard the lips close: smooth to brassy",
    "at": [
     "instruments/tromborgan:15 control(tip)"
-   ]
-  },
-  {
-   "id": "ca22298600",
-   "text": "Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/techno:3 song.line text="
    ]
   },
   {
@@ -65145,6 +65166,13 @@
    ]
   },
   {
+   "id": "df8c575a63",
+   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/techno:3 song.line text="
+   ]
+  },
+  {
    "id": "df937c6dec",
    "text": "Copy the scene to keep the movement in time with the same number of beats. If you changed its length as well as its direction, you’d have two differences to follow at once.",
    "at": [
@@ -67259,13 +67287,6 @@
    "max": 180
   },
   {
-   "id": "e69de6f1aa",
-   "text": "C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7",
-   "at": [
-    "lines/fugue:3 song.line text="
-   ]
-  },
-  {
    "id": "e69e55f912",
    "text": "Out of step",
    "at": [
@@ -68942,6 +68963,13 @@
     "theory/kurd:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ebd9b8a671",
+   "text": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7",
+   "at": [
+    "lines/fugue:3 song.line text="
+   ]
   },
   {
    "id": "ebe2cb81ae",
@@ -72707,13 +72735,6 @@
    ]
   },
   {
-   "id": "f94b40a307",
-   "text": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]",
-   "at": [
-    "lines/samba:3 song.line text="
-   ]
-  },
-  {
    "id": "f9542cbd7b",
    "text": "Say ONE two three, ONE two three. Each group is a triplet.",
    "at": [
@@ -73423,13 +73444,6 @@
    ]
   },
   {
-   "id": "fb62347cbe",
-   "text": "Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)",
-   "at": [
-    "lines/dub:3 song.line text="
-   ]
-  },
-  {
    "id": "fb6916ec64",
    "text": "Walnut Stairs",
    "at": [
@@ -73997,13 +74011,6 @@
    "max": 180
   },
   {
-   "id": "fd4d467c5d",
-   "text": "Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/acid:3 song.line text="
-   ]
-  },
-  {
    "id": "fd50c6db42",
    "text": "save_path: ",
    "at": [
@@ -74476,13 +74483,6 @@
    "text": "Trigger each step",
    "at": [
     "studios/cabinet:90 step(goal)"
-   ]
-  },
-  {
-   "id": "ff0d8a7d8b",
-   "text": "Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]",
-   "at": [
-    "lines/jungle:3 song.line text="
    ]
   },
   {

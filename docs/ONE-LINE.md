@@ -1,7 +1,7 @@
 # A song in one line
 
 The owner's challenge: "Write a song in one line. An acid track, a minuet. As few characters as possible using math."
-How it is written is in the manual (ui/docs/one-line.md). This page says why it is so, and keeps the records.
+How it is written is in the manual (ui/docs/one-line.md). This page says why it is so, and keeps the songs.
 
 ## Before
 
@@ -25,27 +25,57 @@ In the language as it was, the acid track took 327 characters and the minuet 516
 
 The reader is pure: ui/os/music/one-line.js, with the arithmetic in formula.js. The command `song.line` puts the result in the song, so scripts have it too. The prompt's side is ui/repl-line.js.
 
-## The records
+## Names first
 
-Each is a script in ui/spl/lines, checked by tests/one-line.test.mjs: it sounds, has more than one part, stays in its scale but for the notes that are meant to leave it, and is no longer than here.
+The owner heard all fifteen and wrote: "The fifteen songs are great but let me use note names in the language it's okay if it's a little longer". So names are the first way to write and digits the second, and length is no longer the measure.
 
-| Song | Characters | Line |
+1. Letters written together are a note each: `gabc`, `f#gab`. Anywhere the line takes a digit it takes a name.
+2. A `b` after a letter is its flat in a word of its own (`eb`, `bb4`). In a longer word, and in `[ab]`, the key decides: a flat where the key has that flat, else the note `b`.
+3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave. Phrases in scripts have the same rule, from octave 4.
+4. A name is the note that sounds. The harmony and the closed voicing of `pad` move steps only. A move that is written (`+2`, `&+1`, `%4i`) moves both.
+5. Steps count from the part's own octave, whatever name stands before them.
+6. `<Am F C G>`: a capital is that chord and no other. The steps of the bar are bent to it, so `E` in `Am` has its g sharp in every part. A small letter or a number is a root, with the key's own chord.
+7. A chord that cannot be had is refused with what would do: one with no third, one over a bass of its own, one in a scale that has no seven notes.
+
+What clashed, and how it is settled: `x`, `!` and `^` come before a digit or a capital, so `cegxA` is three notes and a rhythm. `c` and `b` are a clap and a bell in the drums only. `i` and `r` stand only after `&` or `%`. `cut`, `echo` and the other settings each have a letter that is no note. `Eblu` is E in the blues, `Eb` is e flat. `h` is refused, and `b` offered.
+
+### Why the octave carries on
+
+The other rule, "the nearest to the note before", was tried on the same music. Numbers needed:
+
+| Tune | Carries on | Nearest |
 | --- | --- | --- |
-| Acid | 90 | `Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F` |
-| Blues | 107 | `Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0\|. %4[[54]2b0_];jazz:k8 b(3,8)` |
-| Drone | 66 | `Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2` |
-| Dub | 118 | `Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.\|.\|4764x(2,16)` |
-| Fugue | 106 | `C 92 AAB;oboe,flute,cello:7453\|[43][21]0_\|[76]5_4\|48_[76]\|7675\|4[56][56]5\|7[87]_[65]\|46_[78] / 7 &2+4 &4-7` |
-| Gamelan | 85 | `Cpel 100 AA;saron:1312\|4310\|5453\|4120;kenong:_\|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)` |
-| Jungle | 84 | `Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]` |
-| Lofi | 97 | `Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_` |
-| Maths | 104 | `Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))` |
-| Minuet | 156 | `G 120 3/4 AABB;harpsi:479\|864\|752\|[32]1_\|[34]57\|427\|531\|21_ / 468\|[98]85\|53#1\|4_.\|864\|7[67]4\|[54][32]1\|0_.;harp:0\|&-1*6\|-3 / -3\|-4#\|-7-6_\|-3\|-4\|-5\|-4-6-3\|-7` |
-| Phases | 55 | `Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0\|5\|3\|4` |
-| Round | 51 | `C 112;music:0120\|&\|234_\|&\|[45][43]20\|&\|0-30_\|& &2*3` |
-| Samba | 100 | `G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67\|8_64 %4[5_42]` |
-| Techno | 126 | `Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F` |
-| Waltz | 91 | `F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424\|7_6 %4[4__] %8[7__] / 9_7\|5[67]8` |
+| Minuet, tune and bass | 21 | 5 |
+| Fugue | 13 | 3 |
+| Waltz | 8 | 2 |
+| Twinkle | 0 | 2 |
+| A bass on root and fifth | 4 | 3 |
+
+Nearest is shorter. But it plays `c c g g a a g`, a bass of `c g` and the chord `[c,g]` wrong, and says nothing. A changed note moves all that come after it, and to know one note's octave all those before it must be walked through. With numbers one looks left to the last one. Scripts already read it that way. Its own trap is the step across `c`: `c5 b` is a seventh up. The prompt sees that leap and says what to write.
+
+## The songs
+
+Each is a script in ui/spl/lines, checked by tests/one-line.test.mjs: it sounds, has more than one part, stays in its scale but for the notes that are meant to leave it, and gives note for note what it gave in digits. The digit lines, 51 to 156 characters, are kept in the test.
+
+| Song | Line |
+| --- | --- |
+| Acid | `Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F` |
+| Blues | `Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0\|. %4[[54]2b0_]; jazz:k8 b(3,8)` |
+| Drone | `Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2` |
+| Dub | `Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.\|.\|4764x(2,16)` |
+| Fugue | `C 92 AAB; oboe,flute,cello:c5 g4 a f \| [g f] [e d] c _ \| [c5 b4] a _ g \| g d5 _ [c b4] \| c5 b4 c5 a4 \| g [a b] [a b] a \| c5 [d c] _ [b4 a] \| g b _ [c5 d] / c5 &2+4 &4-7` |
+| Gamelan | `Cpel 100 AA;saron:1312\|4310\|5453\|4120;kenong:_\|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)` |
+| Jungle | `Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]` |
+| Lofi | `Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_` |
+| Maths | `Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))` |
+| Minuet | `G 120 3/4 AABB; harpsi:d5 g b \| a f# d \| g e b4 \| [c5 b4] a _ \| [c5 d] e g \| d b4 g5 \| e c a4 \| b a _ / d5 f# a \| [b a] a e \| e c# a4 \| d5 _ . \| a f# d \| g [f# g] d \| [e d] [c b4] a \| g _ .; harp:g \| f# \| e \| d \| c \| b2 \| a \| d3 / d \| c# \| g2 a _ \| d3 \| c \| b2 \| c3 a2 d3 \| g2` |
+| Phases | `Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e \| c#2 \| a1 \| b` |
+| Round | `C 112; music:c d e c \| & \| e f g _ \| & \| [g a] [g f] e c \| & \| c g4 c5 _ \| & &2*3` |
+| Samba | `G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g \| b _ g e \| a . c6 d \| c _ b5 g` |
+| Techno | `Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F` |
+| Waltz | `F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 \| d6 _ c \| d5 bb4 d5 \| g _ _ \| c a4 c5 \| d6 _ c \| g5 e g \| f _ _ / a5 _ f \| bb [c6 d] e \| bb5 _ g \| g _ _ \| a _ f \| bb [c6 d] e \| e _ c \| f5 _ _` |
+
+Parts that follow the chords stay in steps, since there `0` says "the root". Only maths stays arithmetic, and Gamelan keeps numbers, as its players write it.
 
 The minuet's tune and the fugue's subject are ours. The round is the old one everybody knows. The fugue's four pairs of bars were found by a search that let no strong beat be a dissonance that does not resolve, and no fifths or octaves run in parallel, in any of the ways the three voices meet.
 

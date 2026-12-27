@@ -168,6 +168,7 @@ interface S88CApi {
   /** say what arguments are, by name: 'scene.prog.k' one command's, 'scene.k' a family's, 'k' any one's */
   about(table: Record<string, CommandArgAbout>): void;
   /** what a command takes, each argument whole */
+  aboutArg(id: string, key: string): CommandArgAbout | null;
   argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
   /** a command whole; now: false leaves out its value and whether it can run */
   info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;

@@ -577,6 +577,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
 - [Harmonics](ref-wavetables.md#harmonics), Wave cubes
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
+- [Harmony](../one-line.md#harmony), A song in one line
 - [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
 - [Harmony and voices](../theory.md#harmony-and-voices), Music of the world
@@ -864,6 +865,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Note program nodes](words-note.md)
 - [Notes and a second input](../effects.md#notes-and-a-second-input), The effect block
 - [Notes and the note editor](../notes.md)
+- [Notes as steps](../one-line.md#notes-as-steps), A song in one line
 - [Notes at exact steps](../spl-cookbook.md#notes-at-exact-steps), Recipes
 - [Notes, for drums](ref-controls.md#notes-for-drums), Controls
 - [Notes: Rules](ref-controls.md#notes-rules), Controls
@@ -1275,6 +1277,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The clock shop](../clocks.md)
 - [The clockwork drum machine](../studios.md#the-clockwork-drum-machine), Studios and rooms
 - [The command line](../repl.md)
+- [The complex library](lib-complex.md)
 - [The Compose room](../genres.md#the-compose-room), Genres and the composer
 - [The Compose room: from a genre](ref-controls.md#the-compose-room-from-a-genre), Controls
 - [The Compose room: from an idea](ref-controls.md#the-compose-room-from-an-idea), Controls
@@ -1380,6 +1383,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
+- [The monos library](lib-monos.md)
 - [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)

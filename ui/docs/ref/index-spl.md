@@ -191,6 +191,7 @@ This index lists every function, library function, command and block word of SPL
 - [BAR](words-note.md#bar), Note program nodes
 - [bar_place](lib-cube-rhythm.md#bar-place), The cube-rhythm library
 - [bar_steps](lib-genre-room.md#bar-steps), The genre-room library
+- [basement](lib-monos.md#basement), The monos library
 - [bass](lib-genres.md#bass), The genres library
 - [bass_ask](lib-genre-room.md#bass-ask), The genre-room library
 - [bass_line](lib-presets.md#bass-line), The presets library
@@ -219,6 +220,7 @@ This index lists every function, library function, command and block word of SPL
 - [begins](lib-line.md#begins), The line library
 - [bell](lib-euro-models.md#bell), The euro-models library
 - [bell](lib-parts.md#bell), The parts library
+- [bellwether](lib-complex.md#bellwether), The complex library
 - [bending](lib-changes.md#bending), The changes library
 - [between](lib-hear.md#between), The hear library
 - [between](lib-instrument.md#between), The instrument library
@@ -246,6 +248,7 @@ This index lists every function, library function, command and block word of SPL
 - [breath](lib-parts.md#breath), The parts library
 - [bridge](lib-genres.md#bridge), The genres library
 - [bridge](lib-instrument.md#bridge), The instrument library
+- [brigade](lib-complex.md#brigade), The complex library
 - [buckets](lib-euro-sound.md#buckets), The euro-sound library
 - [build](lib-parts.md#build), The parts library
 - [bus.add](cmd-track.md#bus-add), Track, bus and zone commands
@@ -499,6 +502,7 @@ This index lists every function, library function, command and block word of SPL
 - [comparing](lib-hear.md#comparing), The hear library
 - [comparing](lib-verse.md#comparing), The verse library
 - [complex](lib-racks.md#complex), The racks library
+- [complex_voice](lib-complex.md#complex-voice), The complex library
 - [complex208](lib-west200.md#complex208), The west200 library
 - [complex259](lib-west200.md#complex259), The west200 library
 - [complex261](lib-west200-generators.md#complex261), The west200-generators library
@@ -568,6 +572,7 @@ This index lists every function, library function, command and block word of SPL
 - [course.skip](cmd-lesson.md#course-skip), Lesson commands
 - [course.stop](cmd-lesson.md#course-stop), Lesson commands
 - [course.visit](cmd-lesson.md#course-visit), Lesson commands
+- [cricket](lib-monos.md#cricket), The monos library
 - [crossed](lib-room.md#crossed), The room library
 - [crossfader](lib-room.md#crossfader), The room library
 - [crowd](lib-euro-units.md#crowd), The euro-units library
@@ -1793,6 +1798,7 @@ This index lists every function, library function, command and block word of SPL
 - [Modulation](lib-euro-effects.md#modulation), The euro-effects library
 - [modulation111](lib-hundred.md#modulation111), The hundred library
 - [module](lib-racks.md#module), The racks library
+- [mono](lib-monos.md#mono), The monos library
 - [mono32](lib-euro-voices.md#mono32), The euro-voices library
 - [MORPH](words-dsp.md#morph), Sound program nodes
 - [morph.aimPoint](cmd-sound.md#morph-aimpoint), Sound commands
@@ -2586,6 +2592,8 @@ This index lists every function, library function, command and block word of SPL
 - [rotate_list](lib-lists.md#rotate-list), The lists library
 - [round](functions.md#round), Built-in functions
 - [ROUND](words-dsp.md#round), Sound program nodes
+- [roundelay](lib-complex.md#roundelay), The complex library
+- [roundelays](lib-complex.md#roundelays), The complex library
 - [route](lib-presets.md#route), The presets library
 - [row](lib-racks.md#row), The racks library
 - [ROW](words-dsp.md#row), Sound program nodes
@@ -2821,6 +2829,7 @@ This index lists every function, library function, command and block word of SPL
 - [SMOOTH](words-dsp.md#smooth), Sound program nodes
 - [snap](lib-theory.md#snap), The theory library
 - [SNAP](words-note.md#snap), Note program nodes
+- [snapper](lib-monos.md#snapper), The monos library
 - [snare](lib-euro-voices.md#snare), The euro-voices library
 - [solar_orbits](lib-sdk.md#solar-orbits), The sdk library
 - [solid.add](cmd-sound.md#solid-add), Sound commands
@@ -2895,6 +2904,7 @@ This index lists every function, library function, command and block word of SPL
 - [speeding](lib-line.md#speeding), The line library
 - [spelling](lib-pitch.md#spelling), The pitch library
 - [spin](lib-room.md#spin), The room library
+- [spindrift](lib-complex.md#spindrift), The complex library
 - [spinning](lib-room.md#spinning), The room library
 - [spliced](lib-room.md#spliced), The room library
 - [split](functions.md#split), Built-in functions
@@ -3093,6 +3103,7 @@ This index lists every function, library function, command and block word of SPL
 - [taking](lib-voicing.md#taking), The voicing library
 - [tally](lib-lists.md#tally), The lists library
 - [tan](functions.md#tan), Built-in functions
+- [tandem](lib-monos.md#tandem), The monos library
 - [tapan](lib-world.md#tapan), The world library
 - [tapan_strokes](lib-world.md#tapan-strokes), The world library
 - [TAPE](words-dsp.md#tape), Sound program nodes
@@ -3181,6 +3192,7 @@ This index lists every function, library function, command and block word of SPL
 - [tapped](lib-signs.md#tapped), The signs library
 - [tapping](lib-beat.md#tapping), The beat library
 - [tapping_starts](lib-scoring.md#tapping-starts), The scoring library
+- [taproot](lib-monos.md#taproot), The monos library
 - [task](lib-course.md#task), The course library
 - [telling](lib-scoring.md#telling), The scoring library
 - [telling](lib-tune.md#telling), The tune library
@@ -3311,6 +3323,7 @@ This index lists every function, library function, command and block word of SPL
 - [triggers8](lib-euro-sequence.md#triggers8), The euro-sequence library
 - [triggers993](lib-cabinet-sequence.md#triggers993), The cabinet-sequence library
 - [trim](functions.md#trim), Built-in functions
+- [triphammer](lib-monos.md#triphammer), The monos library
 - [tritone_sub](lib-theory.md#tritone-sub), The theory library
 - [trumpet](lib-euro-units.md#trumpet), The euro-units library
 - [trying](lib-rules.md#trying), The rules library

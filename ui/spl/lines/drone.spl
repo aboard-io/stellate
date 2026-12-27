@@ -1,3 +1,3 @@
 # @title Drone
 # @about Two notes that stay, four that go round, and one that walks.
-song.line name="Drone" text="Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2"
+song.line name="Drone" text="Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2"

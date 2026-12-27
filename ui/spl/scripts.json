@@ -1119,35 +1119,35 @@
    "name": "ACID",
    "path": "spl/lines/acid.spl",
    "about": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
-   "line": "Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F"
+   "line": "Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "blues",
    "name": "BLUES",
    "path": "spl/lines/blues.spl",
    "about": "Twelve bars from twelve numbers. 2b is the flat third.",
-   "line": "Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)"
+   "line": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)"
   },
   {
    "id": "drone",
    "name": "DRONE",
    "path": "spl/lines/drone.spl",
    "about": "Two notes that stay, four that go round, and one that walks.",
-   "line": "Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2"
+   "line": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2"
   },
   {
    "id": "dub",
    "name": "DUB",
    "path": "spl/lines/dub.spl",
    "about": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
-   "line": "Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)"
+   "line": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)"
   },
   {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/lines/fugue.spl",
    "about": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
-   "line": "C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7"
+   "line": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7"
   },
   {
    "id": "gamelan",
@@ -1161,14 +1161,14 @@
    "name": "JUNGLE",
    "path": "spl/lines/jungle.spl",
    "about": "Fast drums over slow chords. The first section has none.",
-   "line": "Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]"
+   "line": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]"
   },
   {
    "id": "lofi",
    "name": "LO-FI",
    "path": "spl/lines/lofi.spl",
    "about": "Four seventh chords and drums that lean back.",
-   "line": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_"
+   "line": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_"
   },
   {
    "id": "maths",
@@ -1182,42 +1182,42 @@
    "name": "MINUET",
    "path": "spl/lines/minuet.spl",
    "about": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
-   "line": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7"
+   "line": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g | f# | e | d | c | b2 | a | d3 / d | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2"
   },
   {
    "id": "phases",
    "name": "PHASES",
    "path": "spl/lines/phases.spl",
    "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "line": "Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4"
+   "line": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e | c#2 | a1 | b"
   },
   {
    "id": "round",
    "name": "ROUND",
    "path": "spl/lines/round.spl",
    "about": "An old round for four voices. &2*3: the same again two bars later, three times.",
-   "line": "C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3"
+   "line": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3"
   },
   {
    "id": "samba",
    "name": "SAMBA",
    "path": "spl/lines/samba.spl",
    "about": "Five guitar strokes in sixteen, seven on the bell.",
-   "line": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]"
+   "line": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g"
   },
   {
    "id": "techno",
    "name": "TECHNO",
    "path": "spl/lines/techno.spl",
    "about": "Three stabs over sixteen, the bass between the kicks.",
-   "line": "Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F"
+   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "waltz",
    "name": "WALTZ",
    "path": "spl/lines/waltz.spl",
    "about": "Bass on one, chords on two and three, a tune in two strains.",
-   "line": "F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8"
+   "line": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _"
   }
  ],
  "examples": [

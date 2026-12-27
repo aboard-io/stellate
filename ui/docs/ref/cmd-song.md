@@ -883,7 +883,7 @@ Changes: the whole song, as one step of undo.
 > **Note:** A line that begins with a key or a tempo makes a new song. A part alone joins the open song, or takes the place of its part of that name. While the song plays, the change begins at the next bar.
 
 ```spl alone
-song.line text="Am 126 AAaA;acid:0702041 xDB;drums:k8 c08 h2"
+song.line text="Am 126 AAaA;acid:a a2 a1 c2 a1 e2 b1 xDB;drums:k8 c08 h2"
 ```
 
 ```result
@@ -891,7 +891,7 @@ song.name: was "UNTITLED", now "Acid, Drums"
 song.bpm: was 120, now 126
 song.key: was 0, now 9
 song.sections length: was 1, now 4
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [A song in one line](../one-line.md), [`song.bpm`](cmd-song.md#song-bpm).

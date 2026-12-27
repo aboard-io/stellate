@@ -12,7 +12,23 @@ const P = window.S88Spl;
 // a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
 /** @param {string} id @param {Record<string, any>} a */
-const named = (id, a) => {
+const named = (id, a) => choice(id, noted(id, a));
+// a note by its name where a command takes its number, c4 for 60, and a key, f# for 6. Which arguments those are, their own
+// descriptions say (ui/os/app/args.js): a MIDI note, semitones above C. In a list, each note's.
+const NOTE = /MIDI note|\{s, n, l, v|60 is C4|\{t, dur, pitch/, KEY = /semitones above C/;
+/** @param {string} id @param {string} k */
+const about = (id, k) => String(/** @type {any} */ (C.aboutArg(id, k))?.tip || '');
+/** @param {string} id @param {Record<string, any>} a @returns {Record<string, any>} */
+const noted = (id, a) => {
+  const Ph = window.S88Phrase, to = (/** @type {any} */ v) => typeof v === 'string' ? Ph.pitch(v) ?? v : v, each = (/** @type {any} */ v) => Array.isArray(v) ? v.map(each) : v && typeof v === 'object' ? { ...v, ...('n' in v ? { n: to(v.n) } : {}), ...('pitch' in v ? { pitch: to(v.pitch) } : {}) } : to(v);
+  let out = a; for (const k in a) { const v = a[k]; if (typeof v !== 'string' && !(v && typeof v === 'object')) continue; const type = String(C.get(id)?.args?.[k] || ''), tip = about(id, k); if (!tip || (typeof v === 'string' && /str/.test(type))) continue;
+    const is = NOTE.test(tip) ? each(v) : KEY.test(tip) && typeof v === 'string' && /^[a-g][#b♯♭]?$/i.test(v.trim()) ? /** @type {number} */ (Ph.pitch(v.trim() + '4')) % 12 : v; if (is !== v) out = { ...out, [k]: is }; }
+  return out;
+};
+/** a word where a note belongs, and what would have done @param {string} id @param {Record<string, any>} a @returns {string[]} */
+const noNote = (id, a) => Object.keys(a).filter(k => typeof a[k] === 'string' && !/str|any/.test(String(C.get(id)?.args?.[k] || 'any')) && (NOTE.test(about(id, k)) || KEY.test(about(id, k)))).map(k => id + ': ' + k + ' is ' + JSON.stringify(a[k]) + (KEY.test(about(id, k)) ? ', no key. A letter a to g, with # or b after it: "f#"' : ', no note. A letter a to g, # or b, and the octave: "c4" is the middle c, 60'));
+/** @param {string} id @param {Record<string, any>} a */
+const choice = (id, a) => {
   if (typeof a.value !== 'string') return a;
   const times=A.durationWords.get(id);
   if (times) {
@@ -52,7 +68,7 @@ const host = {
     const values=named(id,args);
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
     const bad=C.checkArgs(id,values);
-    return bad.length ? bad : notNumber(id,values);
+    return bad.length ? noNote(id,values).concat(bad).slice(0, noNote(id,values).length || bad.length) : notNumber(id,values);
   },
   exec: (id, args, o) => C.exec(id, named(id, args), { confirmed: true, ...o }),
   whyNot: (id, args) => C.whyNot(id, named(id,args)),

@@ -538,6 +538,7 @@ C.describe = (id, args = {}, at) => {
 /** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
 C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
 const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
+C.aboutArg = aboutOf;
 /** @type {S88CApi['argsOf']} */
 C.argsOf = (id, args = {}, o = {}) => {
   const c = cmd(id), ctx = C.ctx(), safe = (/** @type {() => any} */ f) => { try { return f(); } catch (e) { return undefined; } };
