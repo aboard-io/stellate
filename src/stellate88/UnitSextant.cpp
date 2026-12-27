@@ -44,7 +44,7 @@ struct Sextant final : Unit {
     bool on = false, pending = false;
 
     // how loud it is: LEVEL, and KEYS, 6 dB an octave either side of middle C
-    float stands(double hz, float level, float keys) const { return std::max(0.f, 1 + level) * float(s88m::exp2(std::clamp(keys * s88m::log2(std::max(8., hz) / 261.6256), -4., 2.))); }
+    float stands(double hz, float level, float keys) const { return std::min(4.f, std::max(0.f, 1 + level) * float(s88m::exp2(std::clamp(keys * s88m::log2(std::max(8., hz) / 261.6256), -4., 2.)))); } // (12 dB at the most, both together)
     void reset() override { state = kind::State {}; on = pending = false; loud = 1; loudStep = 0; std::fill(taps, taps + fmv::OPS6, 0.f); }
     kind::Mem mem() const { return { nullptr, const_cast<kind::State&>(state).st }; }
     void start(const NoteOn& n) override { c.note = n.key; c.vel = n.vel; c.seed = n.seed; pending = true; }
