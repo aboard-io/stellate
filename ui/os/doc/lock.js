@@ -159,6 +159,60 @@ const quantise = (at, grid, amount) => at + (Math.round(at / grid) * grid - at) 
 const kept1 = x => ({ to: x.id, name: String(x.name).slice(0, 60), steps: x.steps.slice(0, 128), ...x.period && Math.abs(x.period - 1200) > .01 ? { period: x.period } : {},
   ...(x.ratios || x.names)?.length ? { names: (x.id.startsWith('tuning/') && x.ratios || x.names || x.ratios).slice(0, 128).map(v => String(v).slice(0, 16)) } : {}, ...x.up ? { up: x.up } : {}, ...x.down ? { down: x.down } : {} });
 
-root.S88Lock = { GRIDS, of, chords, chordAt, follow, tuned, write, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
+// ======================================================================= WHO FOLLOWS, by what is written
+/** Every note of a track's patterns wherever it is heard: fn(note, pattern, its place in it, step). False: it cannot be read (mangled, or tuned apart) */
+function heard(s, t, fn) {
+  const tr = s.tracks[t], by = M()._internal.DIV_STEPS[tr.div ?? 1] || 1;
+  let start = 0, seen = 0;
+  if (tr.tuning || !s.progs?.length) return false;
+  for (const sec of s.sections) {
+    const long = sec.bars * (sec.repeat || 1) * 16, pi = s.scenes.find(x => x.id === sec.scene)?.pats[t] ?? -1, p = tr.patterns[pi];
+    if (p && (p.mangles?.length || p.subs?.length)) return false;
+    if (p?.notes.length && p.len > 0) for (let at = 0; at < long; at += p.len * by) for (let j = 0; j < p.notes.length; ++j) {
+      const step = at + p.notes[j].s * by; if (step >= long) continue;
+      if (++seen > 6000) return true; // (enough to know by)
+      fn(p.notes[j], pi, j, start + step);
+    }
+    start += long;
+  }
+  return true;
+}
+/** Whether a track's notes make the changes of the chords themselves: over the chords that are not the home chord they fit as they are
+ *  written, and would not once they were moved. Moved as well, they would go twice as far */
+function written(s, t) {
+  const tr = { ...s.tracks[t], follow: 'DEGREE' }; let all = 0, still = 0, moved = 0;
+  const ok = heard(s, t, (n, _p, _j, step) => {
+    const { chord: c, home } = chordAt(s, step), { per } = laid(s, tr), fits = k => mod(k - c.bass, per) === 0 || c.tones.some(x => mod(x + c.root - k, per) === 0);
+    const to = follow(s, tr, step, n.n); if (to === n.n && c.root === home.root) return;
+    const w = Math.min(16, n.l || 1); all += w; if (fits(n.n)) still += w; if (fits(to)) moved += w;
+  });
+  return ok && all > 0 && still / all >= 0.7 && (still - moved) / all >= 0.25;
+}
+/** A track that follows and sounds as it does with its notes as they stand, as edits; null where it cannot be so. A part of whole
+ *  chords, all of them in the song's, goes to the nearest notes of each chord, and stays as it is written. Another is written
+ *  against the home chord. scale: only that */
+function keeps(s, t, scale) {
+  const tr = s.tracks[t], tones = { ...tr, follow: 'CHORD TONES' }, led = { ...tr, follow: 'DEGREE' }, want = new Map(), known = new Map();
+  let stays = tr.mode !== 1, can = true;
+  const ok = heard(s, t, (n, pi, j, step) => {
+    if (stays && follow(s, tones, step, n.n) !== n.n) stays = false;
+    if (!can) return;
+    const id = JSON.stringify([chordAt(s, step).id, n.n]), k = pi + '/' + j;
+    if (!known.has(id)) { let to = null; for (let d = 0; d < 15 && to == null; ++d) for (const x of [n.n - d, n.n + d]) if (to == null && x >= 0 && x < 128 && follow(s, led, step, x) === n.n) to = x; known.set(id, to); }
+    const to = known.get(id);
+    if (to == null || want.has(k) && want.get(k) !== to) can = false; else want.set(k, to);
+  });
+  if (!ok || !want.size) return null;
+  const at = ['tracks', t], set = (path, value) => ({ op: 'set', path: at.concat(path), value });
+  const whole = tr.patterns.some(p => { const n = new Map(); for (const x of p.notes) n.set(x.s, (n.get(x.s) || 0) + 1); return [...n.values()].some(v => v > 2); });
+  if (stays && whole && !scale) return [set(['follow'], 'CHORD TONES')];
+  if (!can || tr.patterns.some(p => p.srcs?.length)) return null;
+  return [set(['follow'], 'DEGREE'), ...[...want].flatMap(([k, n]) => { const [pi, j] = k.split('/').map(Number); return tr.patterns[pi].notes[j].n === n ? [] : [set(['patterns', pi, 'notes', j, 'n'], n)]; }),
+    ...s.progs.flatMap((q, k) => (q.home || !q.chords?.length ? [] : [{ op: 'set', path: ['progs', k, 'home'], value: { ...q.chords[0] } }]))];
+}
+/** The edits that make a track follow the chords as its notes ask for: those that make the changes sound as written, the rest are moved */
+const fit = (s, t, scale) => written(s, t) && keeps(s, t, scale) || [{ op: 'set', path: ['tracks', t, 'follow'], value: 'DEGREE' }];
+
+root.S88Lock = { written, keeps, fit, GRIDS, of, chords, chordAt, follow, tuned, write, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Lock;
 })(typeof window !== 'undefined' ? window : globalThis);

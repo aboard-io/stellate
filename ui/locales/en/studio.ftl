@@ -1362,6 +1362,7 @@ harmony-follow-by-semitones = By semitones
 # The notes of the chord that is playing.
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
+harmony-follow-more = Follow: { $count } more
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->

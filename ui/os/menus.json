@@ -73,6 +73,7 @@
 "prog.rotate": "Chords > Rotate",
 "prog.time": "Chords > Time",
 "follow.all": "Play > Listen > All follow",
+"follow.fit": "Play > Listen > Follow the chords",
 "follow.none": "Play > Listen > None follow",
 "song.mode": "Song > Mode",
 "prog.toArrange": "Chords > To arrange",

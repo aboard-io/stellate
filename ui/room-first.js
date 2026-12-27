@@ -55,7 +55,8 @@ function songFor(g, style, draft, order, mute) {
   s.scenes = parts.map((_,i) => ({...s.scenes[0],id:'s'+(i+1),name:i?'B':'A',color:i?'BLUE':'GREEN',pats:rows.map(()=>i)}));
   // (four bars of the metre each, three of four beats being four of three: A and B are a song of eight)
   s.sections = order.map(i=>({scene:s.scenes[i].id,bars:style.triple?3:4}));
-  return s;
+  // (each part sounds as it was made here, and follows the chords from then on)
+  return s.tracks.reduce((q,t,j)=>t.mode===3 ? q : root.S88Ops.applyAll(q,root.S88Lock.keeps(q,j)||[]),s);
 }
 root.S88First = function (el,g,reading) {
   const {h} = root.S88Plain, storage = 's88.first.v1', player = root.S88Audition.player();

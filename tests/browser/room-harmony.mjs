@@ -15,7 +15,7 @@ const visit = async id => { await ev(i => S88Surface.visit(i, 0), id); };
 await visit('room:harmony/in');
 await page.waitForSelector('.r-harmony .h-ch');
 const first = JSON.stringify(await chords()), room = page.locator('.r-harmony');
-await room.locator('[data-k=open-lattice]').click(); await room.locator('.h-net').waitFor();
+if (await room.locator('[data-k=open-lattice]').count()) await room.locator('[data-k=open-lattice]').click(); await room.locator('.h-net').waitFor();
 assert.equal(await page.locator('.h-circle .h-mark').count(), 36, 'the circle has every major, minor and diminished chord');
 assert.ok(await page.locator('.h-circle .h-mark.on').count() === 1 && await page.locator('.h-net .h-mark.on').count() >= 1 && await page.locator('.h-fit.on').count() >= 1, 'the chord in hand is lit in all three');
 
@@ -78,8 +78,10 @@ assert.ok((await chords())[1].voicing || (await chords())[1].inv, 'its own voici
 
 // a sound stops following, and the chords are heard round without the song changing
 const at = await ev(() => S88.song.tracks.findIndex(t => t.mode !== 3 && t.follow === 'DEGREE'));
-if (await room.locator('[data-k=open-follow]').count()) await room.locator('[data-k=open-follow]').click();
-await page.locator(`[data-k=fo${at}]`).selectOption('3'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'CHORD TONES'); await undo();
+const sound = async v => { if (!await page.locator(`[data-k=fo${at}]`).count()) await room.locator('[data-k=fo-rest]').click(); await page.locator(`[data-k=fo${at}]`).selectOption(v); await page.keyboard.press('Escape'); };
+await sound('3'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'CHORD TONES'); await undo();
+// a sound that played as written, one bar round and round, is put to follow: the notes are moved by the chords
+{ await ev(t => S88C.exec('track.follow', { t, value: 0 }), at); await sound('1'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'DEGREE'); await undo(); await undo(); }
 const before = await ev(() => JSON.stringify(S88.song));
 await page.locator('[data-k=h-loop]').click(); await page.waitForSelector('.h-slot.now'); await page.locator('[data-k=h-loop]').click(); assert.equal(await ev(() => JSON.stringify(S88.song)), before);
 // this part gets chords of its own

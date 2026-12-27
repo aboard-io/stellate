@@ -26,11 +26,11 @@ Table: What you can do with a chord in the row
 | Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D on a Mac |
 | Change the [inversion](#inversions) | Drag it up or down. | The up and down arrows |
 | Add a chord after it | Right-click and choose **Add chord after…**. | + |
-| Remove it | Drag one of its edges onto the other. | Delete |
+| Remove it | Point at it and press the ✕ on it. On a phone, tap the chord first. | Delete |
 
 The line follows **Snap** above the tracks. With **Adaptive** it goes by bars, beats or parts of a beat, whichever you have zoomed in far enough to aim at, and by thirds of a beat in a song that uses them.
 
-When you press Delete, the chord before it lasts longer, so the rest stay on their bars. **Delete and close gap** in the menu moves them earlier instead.
+The ✕ needs some width. Zoom in if a chord is too narrow to show it, or drag one of its edges onto the other. When you remove a chord this way, the chord before it lasts longer, so the rest stay on their bars. **Delete and close gap** in the menu moves them earlier instead.
 
 Right-click a chord to see all these actions. On a phone, press and hold. Tap a chord on a phone and it gets a handle at each end. Use the left and right arrows on their own to select the previous or next chord.
 
@@ -48,13 +48,12 @@ Table: The panels of the editor
 
 | Panel | What you’ll find |
 | --- | --- |
-| The selected chord | Its length, its inversion and buttons to move, copy or remove it. |
+| The selected chord | How each track [follows the chords](#how-a-track-follows-the-chords), the length and inversion of the chord and buttons to move, copy or remove it. |
 | **Kind** | The chord type, such as **Major** or **Sus 4**. You can also type one. |
 | **Bass** | A custom bass note, a held bass note and the root below. With enough height these join the selected chord. |
 | **Next** | Suggestions for the next chord, each with a reason. |
 | **Key** | The chords of the key, the circle of fifths and the lattice. |
 | **Notes** | A line for each note so you can follow it into the next chord. |
-| **Follow** | How each track follows the chords. |
 
 Table: The controls of the editor
 
@@ -65,6 +64,8 @@ Table: The controls of the editor
 | **Smooth bass** | Minimises the total distance the bass moves and tells you what it changed. The first chord and any custom bass notes stay as you set them. |
 | **Progressions** | Replaces the current chords with a progression such as a 12-bar blues. |
 | The link sign and a number | Shows how many parts share these chords. Press it and choose **Make unique** to make a separate copy. |
+| The ✕ on the selected chord | Removes it. The chord before it lasts longer. |
+| **Follow** | Sets how a track follows the chords. |
 | **Length** | Sets the number of beats for this chord. |
 | The chord notes from **root** to **3rd** | Choose which chord note to put in the bass. This sets the inversion. |
 | **Kind** | Sets the chord type, such as **Major 7** or **Sus 4**. See [The chord qualities](ref/ref-chords.md) for the notes in each type. |
@@ -131,7 +132,7 @@ Play the song to hear your inversions, custom or held bass notes and any notes y
 
 With the root at the bottom, the chord sounds just as it did before.
 
-Tracks set to **As written** ignore the chords. Open **Follow** and press **Make every sound follow**.
+Tracks set to **As written** ignore the chords. Change that with **Follow** at the top of the selected chord’s panel.
 
 ## Changing the key
 
@@ -149,7 +150,9 @@ Open **Notes** and follow one line from chord to chord. That line is a *voice*. 
 
 ## How a track follows the chords
 
-Open **Follow** to decide which tracks change with the chords. The first chord is the reference for the notes in the pattern.
+**Follow** stands first in the panel of the selected chord, with a line for each track. The track you have selected comes first. If there are more than fit, press **Follow: 4 more**, or whatever the number is, to see the rest.
+
+New tracks follow the chords from the start. A pattern that repeats one chord moves with each change. If your notes already play the changes when you write the chords, they stay as they sound, and move only when you change a chord later. The first chord is the reference for the notes in the pattern.
 
 Table: The ways a track can follow
 
@@ -160,7 +163,7 @@ Table: The ways a track can follow
 | **By semitones** | Shifts every note by the same number of semitones as the chord root. |
 | **Chord notes** | Moves each note onto a note of the current chord. |
 
-Press **Make every sound follow** to set all tracks at once. The editor rewrites patterns where it can so you hear the same notes. If a pattern repeats over different chords, its notes now move with each chord.
+Under the line for the rest of the tracks, **Make every sound follow** sets all of them at once.
 
 In a script, use [`track.follow`](ref/cmd-track.md#track-follow) for a single track.
 
