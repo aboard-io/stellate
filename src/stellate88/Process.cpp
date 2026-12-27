@@ -767,7 +767,7 @@ void Engine::renderSpan(int i0, int i1) {
     }
     const bool useParallel = parallelOn.load(std::memory_order_relaxed) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
     auto runOneTrack = [&](int t, bool doTail) {
-        const double tq = profNowMs(); // (MEMORY's CPU: each track's voices)
+        const double tq = prof.now(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
         const Track& tr = cur->song.tracks[size_t(t)];
         const int nSpan = i1 - i0;
@@ -796,7 +796,7 @@ void Engine::renderSpan(int i0, int i1) {
             }
         }
         if (lends(t)) lendTrack(t, i0, i1);
-        prof.acc.voices[t] += profNowMs() - tq;
+        prof.acc.voices[t] += prof.now() - tq;
     };
     if (useParallel) {
         struct SpanCtx {
@@ -833,7 +833,7 @@ void Engine::renderSpan(int i0, int i1) {
                     auto* prevVo = tlsVoiceOut;
                     tlsVblocks = &c->eng->workerVblocks[size_t(std::clamp(wIdx, 0, kMaxDagWorkers))];
                     tlsVoiceOut = nullptr;
-                    const double tq = profNowMs();
+                    const double tq = c->eng->prof.now();
                     c->eng->trackAny[tIdx] = false;
                     if (!c->playing || c->eng->trk[size_t(tIdx)].nShp == 0) {
                         c->eng->renderTrackVoices(tIdx, c->i0, c->i1, true);
@@ -843,7 +843,7 @@ void Engine::renderSpan(int i0, int i1) {
                             c->eng->renderTrackVoices(tIdx, i, std::min(c->i1, i + eng::CTL), true);
                         }
                     }
-                    c->eng->prof.acc.voices[tIdx] += profNowMs() - tq;
+                    c->eng->prof.acc.voices[tIdx] += c->eng->prof.now() - tq;
                     tlsVblocks = prevVb;
                     tlsVoiceOut = prevVo;
                 }, &ctx, t };
@@ -1180,7 +1180,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const float release = s88m::pow(0.85f, float(n) / 2048);
     // (a VOCODER's modulator is in keyBuf too: Engine::deskMasks counts it, and the desk's keys were taken above)
     for (int t = 0; t < S.nTracks; ++t) {
-        const double tq = profNowMs(); // (MEMORY's CPU: the track's pads, inserts and EQ)
+        const double tq = prof.now(); // (MEMORY's CPU: the track's pads, inserts and EQ)
         const Track& tr = S.tracks[size_t(t)];
         const TrackRt& rt = trk[size_t(t)];
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
@@ -1476,9 +1476,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aGain[t] = aMuted[t] ? 0.f : clampf(tr.level, 0, 200) / 100;
         aDrive[t] = rt.lane[LD_DRIVE] >= 0 ? rt.lane[LD_DRIVE] : tr.patch.drive; // a lane sets it (Synth.cpp)
         aRes[t] = rt.lane[LD_RES] >= 0 ? rt.lane[LD_RES] : tr.patch.res;
-        prof.acc.inserts[t] += profNowMs() - tq;
+        prof.acc.inserts[t] += prof.now() - tq;
     }
-    double tp = profNowMs(); // (MEMORY's CPU: the strips, then the groups, the sends, the master)
+    double tp = prof.now(); // (MEMORY's CPU: the strips, then the groups, the sends, the master)
     int aSnd[numTracks];
     for (int t = 0; t < numTracks; ++t) aSnd[t] = trk[size_t(t)].snd;
     trim.process(S, aL, aR, aGain, aDrive, aRes, n, st.mix, aSnd);
@@ -1565,7 +1565,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         mixAux(t, sl, sr2, color, n);
         if (opRoute[t]) mixOps(t, sl, sr2, color, n);
     }
-    { const double t1 = profNowMs(); prof.acc.strips += t1 - tp; tp = t1; }
+    { const double t1 = prof.now(); prof.acc.strips += t1 - tp; tp = t1; }
     // ---- the SUBMIX chips (4 Submix Chips + dedicated DSP-88 cards, acyclic cascade, audio tap back to Neural9)
     for (int g = 0; g < numGroups; ++g) {
         if (g >= S.nGroups) {
@@ -1684,7 +1684,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 for (int i = 0; i < n; ++i) { sl[k][i] += bl[i]; sr2[k][i] += br[i]; }
                 std::fill_n(bl, n, 0.f); std::fill_n(br, n, 0.f);
             }
-    { const double t1 = profNowMs(); prof.acc.groups += t1 - tp; tp = t1; }
+    { const double t1 = prof.now(); prof.acc.groups += t1 - tp; tp = t1; }
     sendTable(n, sl, sr2);
     // ---- the DSP-88's chain (section 3.1): the slots in the song's order, each slot's output into the next slot that is
     // on by its FEED (moved by any track's routes and lanes on FEED A..C: their moves add), then every slot's RETURN
@@ -1772,7 +1772,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (at + 400 <= n) clickQ[q] = clickQ[--nClickQ];
         else ++q;
     }
-    { const double t1 = profNowMs(); prof.acc.sends += t1 - tp; tp = t1; }
+    { const double t1 = prof.now(); prof.acc.sends += t1 - tp; tp = t1; }
     if (!tableOn) for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
@@ -1886,7 +1886,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass)
     if (S.limits.rate > 0 || S.limits.bits > 0) outLimit.process(mainL, mainR, n, S.limits.rate, S.limits.bits, S.mix.dither != 0, S.machine.dac == DAC_CLEAN);
     if (monitorMono) for (int i = 0; i < n; ++i) { const float m = (mainL[i] + mainR[i]) * 0.5f; mainL[i] = mainR[i] = m; } // (section 35: MONO, a listen)
-    prof.acc.master += profNowMs() - tp;
+    prof.acc.master += prof.now() - tp;
 }
 
 // What falls at one moment on an instrument that has a player (both hands of a piano): the keys let go, then the chord from the bottom up. As taken, the order
@@ -1959,6 +1959,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
 
     const double profT0 = profNowMs(); // (MEMORY's CPU: the whole block's work)
+    prof.begin();
     swapIn();
     // a song waiting for the bar (replaceSong): stopped, it is in now; playing, it takes over on the bar's first sample,
     // the block cut there (the arrangement's place kept in SONG; a looped scene loops on)

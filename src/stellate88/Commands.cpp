@@ -203,13 +203,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "limits") { if ((a[0].isObject() || a[0].isString()) && !setLimits(a[0])) return false; return limitsJson(); } // song.limits: shown, or set (SongLimits.h)
     if (cmd == "budget") return budgetJson(); // section 22: the pool, the costs, ROM and RAM
-    if (cmd == "cpu") { // MEMORY's CPU (Prof.h): the last second of audio, each part's ms of work in it
+    if (cmd == "cpu") { // MEMORY's CPU (Prof.h): the last second of audio, each part's ms of work in it (parts false: timed from now on)
         CpuReport c;
         Json r = Json::object();
         if (!eng->cpu(c) || c.blocks == 0) { r.set("ready", false); return r; }
         r.set("ready", true);
         r.set("seconds", c.seconds); r.set("blockMs", c.blockMs); r.set("blocks", c.blocks); r.set("late", c.late);
-        r.set("total", c.total); r.set("peak", c.peak);
+        r.set("total", c.total); r.set("peak", c.peak); r.set("parts", c.parts);
         Json v = Json::array(), in = Json::array();
         for (int t = 0; t < numTracks; ++t) { v.push(c.voices[t]); in.push(c.inserts[t]); }
         r.set("voices", v); r.set("inserts", in);

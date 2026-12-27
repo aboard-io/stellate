@@ -67,7 +67,7 @@ interface EngineBudget {
 interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }
 /** the last second's work, ms, by part (the 'cpu' call, src/stellate88/Prof.h: section 22.10) */
 interface EngineCpu {
-  ready: boolean | number; seconds: number; blockMs: number; blocks: number; late: number; total: number; peak: number;
+  ready: boolean | number; /** the parts were timed (asked for again after a second or two, they are) */ parts: boolean; seconds: number; blockMs: number; blocks: number; late: number; total: number; peak: number;
   voices: number[]; inserts: number[]; strips: number; groups: number; sends: number; master: number;
   slots: number; slotsPeak: number; pool: number; sampleRate: number; engine: string;
   // the browser's (the worklet adds them)
