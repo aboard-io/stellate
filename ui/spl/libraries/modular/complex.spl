@@ -26,12 +26,12 @@ end
 
 # BELLWETHER: a hand that turns and a hand that is locked. Every key has a pair of its own
 def bellwether(r, set)
-  return complex_voice(r, "bellwether", "BELLWETHER", set, ["cross", "timbre", "west", "index", "beat", "west_ratio", "ratio", "feedback", "symmetry", "decay", "bite", "volume"], ["out"], 12000)
+  return complex_voice(r, "bellwether", "BELLWETHER", set, ["cross", "timbre", "west", "index", "beat", "west_ratio", "ratio", "feedback", "symmetry", "decay", "bite", "volume"], ["out"], 10000)
 end
 
 # ROUNDELAY: three in a ring. One key at a time sounds all three; what a key left going round goes on with the next
 def roundelay(r, set)
-  let c = complex_voice(r, "roundelay", "ROUNDELAY", set, ["round", "spin", "beats", "fold1", "fold2", "fold3", "level1", "level2", "level3", "after", "decay", "volume"], ["left", "right"], 12000)
+  let c = complex_voice(r, "roundelay", "ROUNDELAY", set, ["round", "spin", "beats", "fold1", "fold2", "fold3", "level1", "level2", "level3", "after", "decay", "volume"], ["left", "right"], 10000)
   track.mode mode=1
   keys_play({glide: 0, glideMode: 0, keep: 1, priority: 0, again: 1})
   return c
@@ -39,21 +39,21 @@ end
 
 # the same with three of it to a key, as many keys as are held
 def roundelays(r, set)
-  let c = complex_voice(r, "roundelay", "ROUNDELAY", set, ["round", "spin", "beats", "fold1", "fold2", "fold3", "level1", "level2", "level3", "after", "decay", "volume"], ["left", "right"], 12000)
+  let c = complex_voice(r, "roundelay", "ROUNDELAY", set, ["round", "spin", "beats", "fold1", "fold2", "fold3", "level1", "level2", "level3", "after", "decay", "volume"], ["left", "right"], 10000)
   keys_play({keep: 0, voices: 5})
   return c
 end
 
 # BRIGADE: a ring of pails for each key, and a second line behind it
 def brigade(r, set)
-  let c = complex_voice(r, "brigade", "BRIGADE", set, ["tone", "ring", "bow", "air", "pails", "leak", "breath", "second", "place", "sway", "hard", "volume"], ["left", "right"], 14000)
+  let c = complex_voice(r, "brigade", "BRIGADE", set, ["tone", "ring", "bow", "air", "pails", "leak", "breath", "second", "place", "sway", "hard", "volume"], ["left", "right"], 10000)
   keys_play({keep: 0, voices: 7})
   return c
 end
 
 # SPINDRIFT: two combs for each key, and what is blown into them
 def spindrift(r, set)
-  let c = complex_voice(r, "spindrift", "SPINDRIFT", set, ["breath", "ring", "top", "grip", "second", "meet", "answer", "mix", "stiff", "colour", "ring2", "volume"], ["left", "right"], 14000)
+  let c = complex_voice(r, "spindrift", "SPINDRIFT", set, ["breath", "ring", "top", "grip", "second", "meet", "answer", "mix", "stiff", "colour", "ring2", "volume"], ["left", "right"], 10000)
   keys_play({keep: 0, voices: 6})
   return c
 end
