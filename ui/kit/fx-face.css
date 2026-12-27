@@ -249,3 +249,15 @@
 .fn-grip[hidden], .fn-head[hidden], .fn-tabs [hidden], .ff-c[hidden] { display: none !important }
 @media (max-width: 720px) { .ff:has(.fn-tabs) .ff-main { padding-inline: 12px } .ff:has(.fn-tabs) .ff-pic { height: 380px } .fn-tabs { gap: 3px } .pl .fn-tabs button { font-size: 14px; padding: 0 3px } .pl .fn-head { padding: 0 6px } }
 @container face (max-height: 520px) and (min-width: 720px) { .ff:has(.fn-tabs) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .fn-tabs { margin: 6px 0 } .fn-always { margin-top: 0 } }
+
+/* ---- MORTAR (ui/kit/fx-mortar.js): what is held is blue, and nothing else on it is that blue */
+.fs-mortar .fs-grip i { border-color: var(--blue, #1d5bff) } .fs-mortar .fs-came { fill-opacity: .75 }
+.ff:has(.mo-parts) .ff-main { flex: 1 1 100% } .ff:has(.mo-parts) .ff-pic { height: clamp(260px, 40dvh, 420px) }
+.mo-parts { flex: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 18px; margin-top: 12px }
+.mo-parts section { grid-column: span 4; min-width: 0 } .mo-parts h3 { margin: 0 0 3px; font-size: 14px; font-weight: 700 }
+.mo-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; align-items: start } .mo-set .ff-c { min-width: 0 }
+/* (its three words say what Kind is; on a phone it has a row, and its name) */
+.mo-parts > :first-child .pick .ff-name span { display: none }
+@media (max-width: 720px) { .ff:has(.mo-parts) .ff-main { padding-inline: 12px } .ff:has(.mo-parts) .ff-pic { height: 330px } .mo-parts section { grid-column: 1 / -1 } .mo-set { column-gap: 3px } .mo-set .ff-c { font-size: 14px }
+  .mo-parts > :nth-child(-n+2) .ff-c { grid-column: 1 / -1 } .mo-parts > :first-child .pick .ff-name span { display: inline } }
+@container face (max-height: 520px) and (min-width: 720px) { .ff:has(.mo-parts) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .mo-parts { margin-top: 0; grid-template-columns: 1fr } .mo-parts section { grid-column: 1 } }

@@ -82,5 +82,16 @@ int main(int argc, char** argv) {
         const Two in = load(argv[2]), o = run(p, in);
         std::printf("in %.1f out %.1f LUFS\n", lufs(in), lufs(o));
         if (FILE* h = std::fopen(argv[3], "wb")) { for (size_t i = 0; i < o.l.size(); ++i) { const float b[2] = { o.l[i], o.r[i] }; std::fwrite(b, 4, 2, h); } std::fclose(h); }
-    } else std::printf("dist | even | kicks | cost | play\n");
+    } else if (what == "hits") { // (a hit of 1 kHz, as the picture on its face draws one: tests/fixtures/mortar-hits.json)
+        Two in; const int at = 48000; for (int i = 0; i < 48000 * 3; ++i) { const double s = double(i - at) / 48000, e = s < 0 ? 0 : s < .001 ? s / .001 : .55 * std::exp(-(s - .001) / .016) + .45 * std::exp(-(s - .001) / .12); const float x = float(.5 * e * std::sin(2 * M_PI * 1000 * s)); in.l.push_back(x); in.r.push_back(x); }
+        const std::vector<std::vector<std::pair<int, float>>> sets = { {}, { { ATTACK, 90 } }, { { ATTACK, 10 } }, { { SUSTAIN, 90 } }, { { SUSTAIN, 15 } }, { { KIND, 0 }, { DRIVE, 33 } }, { { KIND, 50 }, { DRIVE, 33 } }, { { KIND, 100 }, { DRIVE, 66 } }, { { GLUE, 100 }, { HOLD, 40 } }, { { KIND, 50 }, { DRIVE, 20 }, { ATTACK, 70 }, { SUSTAIN, 70 }, { GLUE, 100 }, { HOLD, 50 } } };
+        std::printf("[");
+        for (size_t k = 0; k < sets.size(); ++k) {
+            P p = none(); for (auto [q, v] : sets[k]) p[q] = v;
+            const Two o = run(p, in); std::printf("%s\n[{", k ? "," : ""); for (size_t j = 0; j < sets[k].size(); ++j) std::printf("%s\"%d\":%g", j ? "," : "", sets[k][j].first, double(sets[k][j].second)); std::printf("}");
+            for (int ms : { 5, 10, 20, 40, 80, 150, 250 }) { double most = 0; for (int i = at + ms * 48 - 48; i < at + ms * 48 + 48; ++i) most = std::max(most, std::fabs(double(o.l[size_t(i)]))); std::printf(",%.1f", 20 * std::log10(most / .5 + 1e-9)); }
+            std::printf("]");
+        }
+        std::printf("]\n");
+    } else std::printf("dist | even | kicks | cost | play | hits\n");
 }

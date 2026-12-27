@@ -10456,7 +10456,7 @@
       "value"
     ]
   },
-  "iconsCount": 414,
+  "iconsCount": 415,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -10509,6 +10509,7 @@
     "fx:LIMITER",
     "fx:LO-FI",
     "fx:MAIL ECHO",
+    "fx:MORTAR",
     "fx:MOTH",
     "fx:MULTIBAND",
     "fx:MULTIMODE",

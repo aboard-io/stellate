@@ -543,7 +543,7 @@ function padEffects(t, pad) {
 function padEffect(a, x, name, moves) {
   const P = fxAt(a), c = color(a.t), id = 'padfx' + a.t + '.' + a.slot;
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
-  if (x.type === 'SURGICAL EQ' || x.type === 'FURNACE') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
+  if (x.type === 'SURGICAL EQ' || x.type === 'FURNACE' || x.type === 'MORTAR') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
   return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 132, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...fxKnobs(a, x), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, value }, m) })] }],
     acts: [x.type === 'MULTIMODE' && modeOf(P, x), ...fxTools(a, x, id, nice(x.type), moves)] };
 }

@@ -23,6 +23,7 @@
   "kit/fx-pictures.js",
   "kit/fx-shapes.js",
   "kit/fx-furnace.js",
+  "kit/fx-mortar.js",
   "kit/fx-face.js",
   "kit/synth-icons.js",
   "kit/drum-icons.js",

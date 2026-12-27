@@ -180,7 +180,7 @@ public:
     void prepare(double rate) override {
         sr = rate; up.prepare(sr); times = up.times; fast = sr * times; ctl = sr > 50000 ? 8 : 4;
         kick.prepare(sr);
-        easy = 1 - s88m::exp(-TICK / (0.004 * sr));
+        easy = 1 - s88m::exp(-TICK / (0.004 * sr)); easyOut = 1 - s88m::exp(-TICK / (0.010 * sr));
         hold1 = int(0.009 * sr); fall1 = 1 - part(0.018, sr); up2 = part(0.018, sr); fall3 = 1 - part(0.4, sr);
         soon = 1 - s88m::exp(-ctl / (0.0004 * sr));
         topA = float(1 - s88m::exp(-TAU * 900 / fast)); dampA = float(1 - s88m::exp(-TAU * 5000 / fast)); dcA = part(1 / (TAU * 5), sr);
@@ -235,7 +235,7 @@ private:
     double sr = 48000, fast = 192000; int times = 4, ctl = 4;
     Over4 up; Mean drive, crunch, clip; Kick kick;
     float dry[2][256] = {};
-    double sm[COUNT] = {}, easy = 1, swap = 1; int kind = 0, tick = 0, quiet = 0, beat = 0;
+    double sm[COUNT] = {}, easy = 1, easyOut = 1, swap = 1; int kind = 0, tick = 0, quiet = 0, beat = 0;
     bool clipped = false, met = false, fresh = true, moving = false, asleep = false;
     Way into, level, rest, wet, bite, grit, dull, last, glued, thr;
     double attack = 0, sustain = 0, lean = 0, gritLean = 0, gritRest = 0; bool drives = false, crunches = false, dulls = false, listens = false;
@@ -266,7 +266,7 @@ private:
             const double to = p[q] == p[q] ? double(p[q]) : 0, d = to - sm[q];
             if (std::fabs(d) < 1e-9) continue;
             moved = true;
-            sm[q] = fresh || std::fabs(d) < 0.002 ? to : sm[q] + d * easy;
+            sm[q] = fresh || std::fabs(d) < 0.002 ? to : sm[q] + d * (q == OUTPUT ? easyOut : easy);
         }
         // the note: its own, or the song's key where it stands nearest to that
         double midi = lin(double(p[NOTE]), 24, 48); midi = std::floor(midi + 0.5);
@@ -286,7 +286,8 @@ private:
         attack = lin(v[ATTACK], -12, 12); sustain = lin(v[SUSTAIN], -24, 24);
         const double k = u01(v[CRUNCH]), cg = gain(8 + 28 * k);
         gritLean = 0.25; gritRest = curve::Diode::f(curve::all(gritLean))[0]; if (fresh) crunch.calm(gritLean);
-        go(bite, cg); go(grit, std::min(1.0, 1.6 * k) * evened(curve::Diode(), USUAL_TOP, cg, gritLean)); go(top, 1 - std::min(1.0, 1.6 * k)); crunches = k > 0 || top.v < 1;
+        go(bite, cg); go(grit, gain(2.5 * k) * std::min(1.0, 1.6 * k) * evened(curve::Diode(), USUAL_TOP, cg, gritLean)); go(top, 1 - std::min(1.0, 1.6 * k)); crunches = k > 0 || top.v < 1;
+        // (2.5 dB: what the hats lose to the snare, when both are bent as one)
         go(dull, gain(-lin(v[DAMP], 0, 24))); dulls = dull.end < 1 || dull.v < 1;
         go(under, lin(v[UNDER], 0, 1.5)); listens = under.end > 0 || under.v > 0;
         const double T = lg(v[RING], 0.05, 4) * sr, far = s88m::exp(-5.0); // (it falls 43 dB and then to nothing: at T there is none)
@@ -412,7 +413,7 @@ private:
 } // namespace
 
 float unset(int q) {
-    constexpr float AT[COUNT] = { 0, 17, 54, 50, 0, 0, 0, 37.5f, 0, 50, 100, 60, 50 };
+    constexpr float AT[COUNT] = { 0, 17, 54, 50, 0, 0, 0, 38, 0, 50, 100, 60, 50 };
     return q < 0 || q >= COUNT ? 0 : AT[q];
 }
 bool steps(int q) { return q == KIND || q == NOTE || q == KEY || q == GLUE || q >= COUNT; }

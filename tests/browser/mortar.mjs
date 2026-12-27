@@ -1,0 +1,61 @@
+// node tests/browser/run.mjs mortar     PICTURES=folder keeps what it looks like
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+
+const browser = await chromium.launch(), errors = [], KIND = 0, DRIVE = 1, ATTACK = 2, SUSTAIN = 3, UNDER = 6, NOTE = 7, RING = 9;
+async function page(name, viewport, touch) {
+  const p = await browser.newPage({ viewport, hasTouch: touch, deviceScaleFactor: process.env.PICTURES ? 2 : 1 });
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(home(''));
+  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  const t = await p.evaluate(() => {
+    const M = window.S88, t = M.song.tracks.findIndex(x => x.mode === 0), C = window.S88C, step = 64 / 48000;
+    while (M.song.tracks[t].inserts?.length) if (C.exec('insert.remove', { t, slot: 0 }) === false) break;
+    C.exec('insert.add', { t, type: 'MORTAR' });
+    // a kick each 0.7 s with a hat between, its front higher and its rest lower going out, and the low note from 25 ms on
+    M.watch = (place, kind, on) => { let n = 0; const c = setInterval(() => { const k = 25, d = { live: !window.dead, at: n * step * 8, in: new Float32Array(k), out: new Float32Array(k), key: new Float32Array(k) };
+      for (let i = 0; i < k; ++i, ++n) { const s = (n * step) % 0.7, a = 0.5 * Math.exp(-s / 0.09) + 0.05 * (s > .35) * Math.exp(-(s - .35) / 0.02) + 0.0004, z = v => 20 * Math.log10(v); d.in[i] = z(a); d.out[i] = z(Math.min(0.9, a * (0.65 + 0.8 * Math.exp(-s / 0.03)))); d.key[i] = z((s > .025) * 0.36 * Math.exp(-s / 0.14) + 1e-9); } on(d); }, 33); return () => clearInterval(c); };
+    const g = window.S88Surface.page.g; Object.assign(g.U, { t, tab: 'effects', shut: false }); g.paint();
+    return t;
+  });
+  const key = k => p.locator('[data-k="tracks.' + t + '.inserts.0.' + k + '"]').first(), pic = k => p.locator('.ff [data-k="pic.tracks.' + t + '.inserts.0.' + k + '"]').first();
+  const settings = () => p.evaluate(t => window.S88.song.tracks[t].inserts[0].p.slice(), t), undo = () => p.evaluate(() => window.S88Doc.undo());
+  const preset = n => p.evaluate(([t, n]) => { const x = window.S88.song.tracks[t].inserts[0], s = window.S88D.effectSheet(x, window.S88.song), q = s.presets.find(z => z.name === n); s.params.forEach((z, k) => window.S88C.exec('insert.param', { t, slot: 0, k, value: q.values[k] ?? z.def })); window.S88Surface.page.g.paint(); }, [t, n]);
+  await key('open').click(); await pic('ATTACK').waitFor();
+  return { p, key, pic, settings, undo, preset };
+}
+async function drag(p, e, dx, dy) {
+  await e.scrollIntoViewIfNeeded(); const r = await e.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, { steps: 6 }); await p.mouse.up();
+}
+try {
+  await Promise.all([['desk', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]].map(async ([name, size, touch]) => {
+    const { p, key, pic, settings, undo, preset } = await page(name, size, touch), start = await settings();
+    // each handle moves its own setting, the way it is dragged, and one gesture is one Undo
+    const only = (now, k) => assert.deepEqual(now.map((v, i) => (i === k ? 0 : v)), start.map((v, i) => (i === k ? 0 : v)));
+    for (const [id, k, dx, dy, up] of [['ATTACK', ATTACK, 0, -24, 1], ['ATTACK', ATTACK, 0, 24, -1], ['SUSTAIN', SUSTAIN, 0, -24, 1], ['SUSTAIN', SUSTAIN, 0, 24, -1], ['UNDER', UNDER, 0, 24, 1]]) {
+      await drag(p, pic(id), dx, dy); const now = await settings(); assert((now[k] - start[k]) * up > 2, `${id}: ${start[k]} to ${now[k]}`); only(now, k); await undo(); assert.deepEqual(await settings(), start);
+    }
+    assert.equal(await pic('RING').isVisible(), false); // (no note, so no end of one)
+    await preset('Trap low end'); await pic('RING').waitFor(); const trap = await settings(); await drag(p, pic('RING'), -40, 0); assert((await settings())[RING] < trap[RING] - 2);
+    // by the keys too, each a slider with a name and a value
+    for (const id of ['ATTACK', 'SUSTAIN', 'UNDER', 'RING']) { const e = pic(id); await e.focus(); assert(await e.getAttribute('aria-label') && await e.getAttribute('aria-valuetext'), id); const was = (await settings()).join(); await e.press('ArrowUp'); assert.notEqual((await settings()).join(), was, id); }
+    // what can be dragged is blue, and nothing else on the picture is
+    const blue = await p.evaluate(() => getComputedStyle(document.querySelector('.fs-mortar .fs-grip i')).borderTopColor);
+    assert.deepEqual(await p.locator('.fs-mortar .fs-art *').evaluateAll((es, blue) => es.filter(e => [getComputedStyle(e).fill, getComputedStyle(e).stroke].includes(blue)).length, blue), 0); assert.match(blue, /29, 91, 255/);
+    // what the engine says, drawn: in, out, and the note under them; and the settings alone when it says nothing
+    await p.locator('.ff .fs-mortar[data-word="live"]').waitFor(); await p.waitForTimeout(900);
+    assert(await p.locator('.fs-mortar .fs-in').count() >= 1 && await p.locator('.fs-mortar .fs-does.strong').count() >= 1);
+    if (process.env.PICTURES) { await preset('Rumble under techno'); await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(1500); await p.screenshot({ path: `${process.env.PICTURES}/mortar-${name}.jpg`, quality: 60, type: 'jpeg' }); }
+    await p.evaluate(() => { window.dead = true; }); await p.locator('.ff .fs-mortar[data-word="settings"]').waitFor();
+    // every setting is there, in the order of the sound; big enough for a finger, and nothing hangs over the side
+    const ids = await p.locator('.mo-parts [data-k*=".inserts.0."]').evaluateAll(es => [...new Set(es.map(e => (/\.inserts\.0\.(p\.\d+|mix)/.exec(e.dataset.k) || [])[1]).filter(Boolean))]);
+    assert.deepEqual(ids, [...Array(13).keys()].map(k => 'p.' + k).concat('mix'));
+    const small = await p.locator('.fs-mortar .fs-grip:visible' + (touch ? ', .mo-parts [role=slider]:visible, .mo-parts button:visible' : '')).evaluateAll((es, least) => es.map(e => [e.dataset.k, e.getBoundingClientRect()]).filter(([, r]) => r.width < least || r.height < least).map(([k, r]) => [k, r.width, r.height]), touch ? 44 : 30);
+    assert.deepEqual(small, []); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    const kind = key('p.' + KIND + ':50'); await kind.scrollIntoViewIfNeeded(); await kind.click(); assert.equal((await settings())[KIND], 50);
+    assert.match(await key('p.' + NOTE).getAttribute('aria-valuetext') || '', /^[A-G]#?\d$/); assert.match(await key('p.' + DRIVE).getAttribute('aria-valuetext') || '', /dB$/);
+    if (touch) { await p.setViewportSize({ width: 320, height: 640 }); await p.waitForTimeout(200); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1)); }
+  }));
+  assert.deepEqual(errors, []);
+} finally { await browser.close(); }

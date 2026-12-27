@@ -156,3 +156,5 @@ furnace-stage = Stage { $n }: { $curve }
 furnace-move = Drag sideways, or use the left and right arrows, to put it in another place.
 furnace-whole = In to out
 furnace-held = Compressor { $db } dB
+
+mortar-about = Drive, punch, a low note under the kick, and glue, for a whole kit.

@@ -166,7 +166,7 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = ['surgical', 'furnace'].includes(sheet.picture?.kind) && k !== 'mix'
+      const precision = ['surgical', 'furnace', 'mortar'].includes(sheet.picture?.kind) && k !== 'mix'
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
@@ -408,7 +408,7 @@ function face(host, o = {}) {
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical', parts = sheet.picture?.kind === 'furnace'; // (parts: one part's settings at a time, ui/kit/fx-furnace.js)
+  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js)
   const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });
@@ -494,7 +494,7 @@ function face(host, o = {}) {
     };
     ctx.choose(0);
   } else if (parts) {
-    const b = root.S88Furnace.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
+    const b = own.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
     tabs = b.tabs; display = b.display; row.replaceWith(b.row); part = b.row; wider.hidden = true;
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!bank && !parts && sheet.input) row.append(add(hears(ctx)));

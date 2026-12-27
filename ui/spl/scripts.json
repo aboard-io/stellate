@@ -240,6 +240,15 @@
    "icon": "fx:COMPRESSOR"
   },
   {
+   "id": "mortar",
+   "name": "MORTAR",
+   "path": "spl/effects/dynamics/mortar.spl",
+   "about": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick.",
+   "folder": "dynamics",
+   "makes": "MORTAR",
+   "icon": "fx:MORTAR"
+  },
+  {
    "id": "noise-gate",
    "name": "NOISE GATE",
    "path": "spl/effects/dynamics/noise-gate.spl",
