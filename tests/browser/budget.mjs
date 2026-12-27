@@ -48,8 +48,12 @@ export async function opened(o) {
   };
   return { browser, p, errors, watch };
 }
-/** until the page has asked for no frame for so long that the engine sleeps too, ten seconds after the last sound; and what loads late is in */
-export const rested = p => p.waitForFunction(() => { return performance.now() - window.FRAME > 18000; }, null, { timeout: 60000, polling: 200 });
+/** until the page rests, and the engine too: it sleeps ten seconds after the last thing it was told, and what loads late tells it something */
+export const rested = p => p.waitForFunction(() => {
+  const a = window.ENGINES?.findLast(n => n.context === S88Web.context())?.ahead, woke = a ? a.woke() : 0, now = performance.now();
+  if (woke !== window.WOKE) { window.WOKE = woke; window.SINCE = now; }
+  return now - window.FRAME > (a ? 11000 : 18000) && now - window.SINCE > 2000;
+}, null, { timeout: 60000, polling: 200 });
 const line = (k, x) => k.padEnd(16) + ['frames', 'timers', 'messages', 'kb', 'script', 'task', 'styles', 'layouts', 'wakes', 'missed'].map(q => q + ' ' + x[q].toFixed(q === 'script' ? 2 : 1)).join('  ');
 
 if (process.argv[1].endsWith('budget.mjs')) {
