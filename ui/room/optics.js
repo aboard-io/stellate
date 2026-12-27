@@ -493,8 +493,9 @@ function boundsOf(f,o,cast=false) {
     const u=.5+.5*at(0)/w,v=.5+.5*at(1)/w;
     l=Math.min(l,u); b=Math.min(b,v); r=Math.max(r,u); t=Math.max(t,v);
   }
-  if (behind===8 || (!behind && (l>=r || b>=t))) return null;
+  if (behind===8) return null;
   const bounds=behind ? [0,0,1,1] : [Math.max(0,l),Math.max(0,b),Math.min(1,r),Math.min(1,t)];
+  if (bounds[0]>=bounds[2] || bounds[1]>=bounds[3]) return null; // beside the picture: nothing to draw, or to draw into
   return { o,bounds,distance:Math.hypot(...eye) };
 }
 function draw(gl,frame) {
