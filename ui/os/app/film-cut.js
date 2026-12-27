@@ -765,7 +765,7 @@
         'Put an effect on a thing: type is ' +
         FX.map(f => f.id).join(', ') +
         ', or OFF to take it away. slot: which of its sixteen, 0 to 15, or none for the next free one. set: amount, a and b (0 to 100), its other knobs by name, seed, off, colour, and drive, what moves it: ' +
-        DRIVES.join(', ') + '. moves in set says what else moves each knob: {amount: {by: "LEVEL", deep: 50}}, by ' + (window.S88NewSchool?.WAYS || []).join(', '),
+        DRIVES.join(', ') + '. moves in set says what else moves each knob: {amount: {by: "LEVEL", deep: 50}}, by ' + ((/** @type {any} */ (window)).S88NewSchool?.WAYS || []).join(', '),
       gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
