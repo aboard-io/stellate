@@ -69,10 +69,10 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 
 | Level, tone | Real | Before | Now |
 | --- | --- | --- | --- |
-| Trumpet | 3.5, 6.2 | .6, .2 | 4.0, .8 |
-| Trombone | 2.5, 2.1 | .6, .3 | 3.6, 1.5 |
-| French horn | 1.5, 3.3 | .6, .3 | 2.8, 1.5 |
-| Tuba | 4.4, 3.1 | .9, .8 | 4.0, .9 |
+| Trumpet | 3.5, 6.2 | .6, .2 | 4.4, 2.9 |
+| Trombone | 2.5, 2.1 | .6, .3 | 4.0, 3.7 |
+| French horn | 1.5, 3.3 | .6, .3 | 2.4, 2.7 |
+| Tuba | 4.4, 3.1 | .9, .8 | 3.8, 3.3 |
 | Flute | 3.8, 7.8 | .7, .9 | 2.4, 2.9 |
 | Clarinet | 2.8, 10 | .5, .5 | 1.8, 2.1 |
 | Alto saxophone | .9, 6.8 | .5, .4 | 1.7, 2.7 |
@@ -80,6 +80,50 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 | Accordion | | .3, .5 | 2.2, 1.8 |
 | Bandoneon | | 0, 0 | 2.3, .6 |
 | Harmonica | | 0, 0 | 1.8, 1.6 |
+
+**A horn's edge moves more than its loudness.** The four big horns had it the wrong way round: the note swelled on a buzz that stood still, with one vibrato for every note. Now, as recorded:
+
+- The tone opens as the breath leans, and wanders by itself. The loudness that would bring is taken off again.
+- The lips tremble, by half a cent to a cent, 8 to 40 times a second. The breath behind them does so a little.
+- The bell sways, so the walls' echoes come and go, and each partial goes its own way.
+- A trumpet's vibrato has its own depth and pace each time. A trombone, a horn and a tuba are held almost straight.
+- Each tongued note is a little brighter or duller than the last, and a few cents off it.
+
+A held second, by speed, 0.7 to 3, 3 to 8, 8 to 18 and 18 to 40 times a second (`spread.py tremble`):
+
+| | Real | Before | Now |
+| --- | --- | --- | --- |
+| Trumpet, brightness, dB | .48, .35, .26, .14 | .07, .20, .05, .02 | .56, .39, .16, .10 |
+| pitch, cents | 1.6, 1.1, .9, .4 | .8, 4.1, .1, .1 | 1.2, 2.7, .7, .5 |
+| French horn | .43, .19, .11, .08 | .21, .12, .02, .03 | .43, .11, .07, .10 |
+| | 1.5, .9, .5, .6 | .6, 2.5, .1, .1 | .7, .8, .6, .5 |
+| Trombone | .34, .22, .26, .25 | .15, .14, .04, .03 | .32, .24, .18, .06 |
+| | 2.3, .9, 1.0, .9 | .4, 4.0, .1, .1 | .7, .9, .8, .6 |
+| Tuba | .73, .71, .36, .17 | .37, .21, .02, .03 | .67, .33, .14, .07 |
+| | 2.5, 1.4, .7, 1.1 | 1.0, 2.6, .2, .9 | 1.1, .9, .5, 1.1 |
+
+And one note of a run against its neighbours (`spread.py repeats`): brightness in dB, pitch in cents.
+
+| | Real | Before | Now |
+| --- | --- | --- | --- |
+| Trumpet, one pitch | 1.5, 9 | .7, .9 | 1.4, 5.9 |
+| French horn, phrases | 3.6, 13 | .7, .9 | 1.7, 2.4 |
+| Trombone, phrases | 2.7, 16 | .7, 1.6 | 1.6, 6.0 |
+| Tuba, one pitch | 1.1, 7 | .8, 3.8 | 1.4, 5.1 |
+
+A listener that did not know which was which could seldom tell the two apart: of 50 hearings, in songs and made-up phrases, it called 29 the same, 10 for the new and 11 for the old. It turned down a version whose breath leaned less, as in the single recorded notes, 8 to 4: in a line it wants the note to lean. What it still names is the front of each note. The cornett was heard and approved as it is, and takes none of this.
+
+**The reeds' and the flutes' tone** differs from one tonguing to the next, and wanders under a held note. Their breath, pitch and vibrato were as uneven as real ones already. Only the brightness was too alike, so only it is changed. A flute's lip aims its jet a little anew each time, which sets the second partial. One note of a run against its neighbours, brightness in dB (`spread.py repeats`):
+
+| | Real, one pitch | Before | Now |
+| --- | --- | --- | --- |
+| Flute | 2.2 | .6 | .8 |
+| Clarinet | 2.2 | .7 | 1.7 |
+| Bassoon | 1.4 | .6 | 1.2 |
+| Oboe | .8 | .4 | .7 |
+| Alto saxophone | .6 | .5 | .6 |
+
+The flute goes only a third of the way: a wider aim bends its pitch by more than players do. In 40 hearings the listener called 33 the same, 4 for the new and 3 for the old. Under a held note their tone still moves a quarter to a half as far as recorded.
 
 **A bow comes on.** A real stroke takes the string at once and then gathers speed over a quarter of a second, and no two do it alike. Ours were at full strength in 60 ms, every time. The violin, the viola and the cello now come on as the recordings do. They also differ in how soon the string catches and in how much of the top the bite has. The arm gives back over the whole note what it loses at the start, so a line is as loud as it was. A slurred note is under a bow that is moving already and has none of this. How far a note is under its loudest, in dB, 45, 60, 100 and 160 ms in:
 
@@ -98,7 +142,7 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 | Viola | 4.3, 6.4, 9.6 | 2.1, 2.2, 2.4 | 2.7, 3.7, 5.6 |
 | Cello | 4.6, 5.3, 6.9 | 1.9, 2.7, 4.0 | 3.3, 4.2, 7.7 |
 
-The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viol and the other fiddles were not measured and are as they were.
+The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viola's preset now has Player at 100, as the violin's has (it stood at 58, and its held notes moved a third as far as real ones). Heard blind it won 5 to 1. The cello and the double bass stay at 58: at 100 they lost 5 to 1 and 6 to 0, for a high whistle that comes and goes over the note, and at 76 the cello was even, 3 to 3. The viol and the other fiddles were not measured and are as they were.
 
 ## The measurements
 

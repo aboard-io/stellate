@@ -1141,7 +1141,7 @@ the saxophones' rejected checks (10.2) point at the pp spectrum and attack, not 
 | horn | **shipped** | 34.0 to 26.3 | 38.2 to 29.2 | (the soft notes much nearer: pp harmonics 12.8 to 4.2 dB rms, centroid 1109 to 695 Hz against 611; but ff darker, 757 to 572 Hz against 739, and ff pitch worse, 35 to 46 c. CLOSE 0.74 low to 0.08 high, LIPHOLD 0.38, AIR 0.67 to 1.84) |
 | trumpet | accepted, undone by its test | 37.6 to 30.4 | 36.1 to 26.5 | `a half valve chokes the tone`: 5.8 dB of choke against the test's 6 (the fit's AIR 2.1 and the longer added tubing, LENV 0.96). The first seed was rejected for ff noise 6 dB over the recording's |
 | trombone | rejected (both seeds) | 29.7 to 17.5 | 29.4 to 22.6 | ff fixed (harmonics 20.5 to 6.1 dB rms, centroid 1082 to 1710 Hz against 1871) but the held mf and pp harmonics broke (5.2 to 7.4 dB rms): one set of lips can not be bright loud and dark soft; CLOSE 0.21 to 0.32 is the part, too weak at the bottom of the dynamic |
-| tuba | rejected (both seeds) | 59.0 to 31.4 | 68.0 to 36.9 | ff fixed (harmonics 19 to 5.8, centroid 409 to 689 Hz against 806) but the lowest soft note (26, pp) no longer sounds, the soft attack slowed (80 to 173 ms against 35) and a soft note went 23 c out: the low soft notes are the threshold, which the lips' model sets too high once PM rises (1.5, its rail) |
+| tuba (fitted since: section 21) | rejected (both seeds) | 59.0 to 31.4 | 68.0 to 36.9 | ff fixed (harmonics 19 to 5.8, centroid 409 to 689 Hz against 806) but the lowest soft note (26, pp) no longer sounds, the soft attack slowed (80 to 173 ms against 35) and a soft note went 23 c out: the low soft notes are the threshold, which the lips' model sets too high once PM rises (1.5, its rail) |
 | saxophones | rejected (both seeds) | 34.2 to 26.8 | 47.8 to 47.0 | the held-out pp notes' centroid (1236 to 837 Hz against 2055) and attack: the held pp recordings are mostly breath (noise +4.9 dB over the harmonics as a median); REEDF went to its rail (1.2) both times, FC to 0.75 to 0.85: the reed wants a higher resonance than the rail allows |
 
 The tenor, against a room recording at two levels (harmonic envelope and pitch only: a room is no measure of the attack,
@@ -1387,7 +1387,7 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 
 ## 21. How a trombone's, a horn's and a tuba's notes start and end
 
-`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it.
+`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it. (How a horn is held, and how one note differs from the next, is in [PLAYER.md](PLAYER.md).)
 
 **The end.** As the breath left the lips, each of our notes fell 15 to 35 cents: the same rubbery bend on every one. Recorded players hold the pitch, or let it rise. Now the bore shortens a little as the note is let go (`ENDS`). Cents moved, 60 ms after the note is 3 dB down:
 
@@ -1397,7 +1397,7 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 | Horn | +16, +6, +7 | -18 | +5 |
 | Tuba | -7, -3, -6 | -33 | -6 |
 
-**The start.** Short tongued notes in one recorded phrase differ in how soon they come by half an octave (trombone, 16 notes) and by 1.4 octaves (horn, 154), and in how bright their first 50 ms are by 2.5 and 6 dB. Ours were within a quarter of an octave and 1.4 dB. Each note's breath now comes a little sooner or later (`OWN_START`): .6 octaves apart for the trombone, .9 for the horn, .8 for the tuba, their first moment 2 to 3 dB. There is no recorded tuba phrase to hold the last one to.
+**The start.** Short tongued notes in one recorded phrase differ in how soon they come by half an octave (trombone, 16 notes) and by 1.4 octaves (horn, 154), and in how bright their first 50 ms are by 2.5 and 6 dB. Ours were within a quarter of an octave and 1.4 dB. Each note's breath now comes a little sooner or later (`OWN_START`): .9 octaves apart for the horn, .8 for the tuba, their first moment 2 to 3 dB. The trombone's had .6, and lost: heard blind it was turned down 2 to 0, and again 3 to 1 once its held notes moved, with 8 the same. Its notes still differ in colour, pitch and weight. There is no recorded tuba phrase to hold the last one to.
 
 **Sooner, not later.** At first the starts were spread evenly both ways, and a listener who did not know which was which turned the tuba down five times and never chose it. A short low note that comes four times as slowly is over before it has a pitch, and what is heard is its air. Recorded single notes of a horn and a tuba come in 20 to 55 ms, and ours took 45 to 105. So theirs now go mostly to the quick side, and a tuba's is never slower than it is set to.
 
@@ -1412,7 +1412,21 @@ This is so at every setting of PLAYER, 0 too. A soft E1 still takes 165.
 
 **The air itself was left alone.** Against the note's body, the air in the first 100 ms of a recorded tuba is 20 to 25 dB down, medium and loud. Ours is 24 to 28.
 
-**Not mended.** Against a very loud recorded tuba ours is some 15 dB too dull above 600 Hz from C2 to B2, on strong notes and weak. Its tone wants a fit of its own.
+**A tuba blown hard is brighter.** Ours was not. From soft to loud its tone over 1200 Hz grew by 5 dB, and the recorded one's grows by some 20, nearly all of it above mezzo forte. So a loud note was dull, and a soft one too bright. These lips give their mouth almost the same pressure however hard they are blown, and more steepening adds only a few dB on so wide a horn. The rest is now given at the bell: the shelf that stands for its beam goes up with the square of the blow (`BRASS_EDGE`), and tips about 450 Hz, so that a brighter note is not a louder one. It is part of the model, at every setting of PLAYER. No other horn has it. DB under the note's whole power, C2 to B2, median of 12 keys:
+
+| | 600 to 1200 Hz, soft, medium, loud | 1200 to 2400 Hz |
+| --- | --- | --- |
+| Recorded (Iowa) | -18, -17, -5 | under the room's noise, -35, -14 |
+| Was | -7, -6, -6 | -28, -26, -23 |
+| Now | -11, -8, -5 | -35, -26, -15 |
+
+On the notes that were not fitted, the error a harmonic went from 5.6 dB to 4.1, where two neighbouring notes of one real instrument differ by 5 or 6. The lowest octave is still short of the top a real one has when loud, by 10 dB or so.
+
+**The recorded growth is steeper than this.** The fourth power fits it better (3.8 dB), and a listener who did not know which was which turned it down on every phrase, 8 to 0: a hum that turns into a blat from one note to the next. A run of recorded notes at three loudnesses does not say how the way between them goes. With the square, spread over the whole reach of the blow, the same phrases came out even, the loud ones for it and the soft ones against.
+
+Two things to know before it is fitted again. The fitter could not see this fault. A low note's harmonics stand so close that they leaked into the noise measured between them, which hid everything over 500 Hz of a loud E1; `wind_score.py` now takes the floor from far above them. And left to itself it buys its score with breath: three runs in four matched the tone no better and the recordings' hiss much better. The shipped numbers are its best run, moved on by hand with the hiss held down.
+
+A second recorded tuba (Philharmonia) is 20 dB darker than this one at every loudness. It too brightens by 20 dB from medium to loud, and that growth is what is copied here, more than how bright either is.
 
 ## Sources
 

@@ -26,7 +26,12 @@ def rel(r):
     fr = r['f0'] * np.arange(1, len(h) + 1)
     band = np.clip(np.round(3 * np.log2(fr / 50)).astype(int), 0, len(w.THIRD) - 1)
     n = np.nan_to_num(r['noise'], nan=-140) - r['total']
-    floor = np.maximum(-55, n[band] - 3)
+    floor = n[band] - 3
+    # (a low note's harmonics stand too close for the noise between them to be heard apart: they leak into it, and it hid a loud
+    # tuba's whole top. What is left far above them is the room and the microphone)
+    top = h[fr > 5000]
+    if r['f0'] < 130 and len(top) > 8: floor = np.minimum(floor, np.median(top) + 4)
+    floor = np.maximum(-55, floor)
     return h, floor, fr, band
 
 

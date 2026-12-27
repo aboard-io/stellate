@@ -173,6 +173,17 @@ inline float comes(const Stroke& s, float t, float depth, float quick) {
 
 inline float pushAt(const Stroke& s, float t) { return held(s, t).push; }
 
+// A brass preset's own vibrato (LFO 1), as a player has it: each note its own depth and pace. In an orchestra a trombone, a horn and a
+// tuba are held almost straight: recorded, their pitch goes 1 to 1.5 cents from 3 to 8 times a second, and the LFO's went 3 on every
+// note alike. less: the share of the preset's depth left out (what the wheel adds stays); rate: more or less of the LFO's own scale
+struct Lipped { float less = 0, rate = 0; };
+inline Lipped lipped(const Stroke& s, int model, float depth) {
+    static constexpr float KEEPS[5] = { .65f, .65f, .3f, .3f, .3f };
+    Dice d(s.dice ^ 0x2f6b1u);
+    const float k = std::min(1.f, depth);
+    return { k * (1 - KEEPS[std::clamp(model, 0, 4)] * (.4f + 1.2f * d.uni())), k * 2 * d.throw_() };
+}
+
 // Vibrato that is the player's: it waits for the note to settle, grows, and is never quite one speed. Cents.
 inline float shake(const Stroke& s, float t, float cents, float rate) {
     using bow::restless;
