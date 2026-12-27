@@ -80,6 +80,7 @@ function paper(b, make, name = 'page') {
   if (typeof document === 'undefined' || !document.paper) {
     global.document = { paper: true, body, head: new Node('head'), documentElement: Object.assign(new Node('html'), { lang: 'en' }), activeElement: body, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t), addEventListener: nothing, removeEventListener: nothing, dispatchEvent: nothing,
       querySelector: q => body.querySelector(q), querySelectorAll: q => body.querySelectorAll(q), getElementById: () => null };
+    global.Node = Node;
     global.matchMedia = q => ({ matches: PHONE && /coarse|max-width/.test(q), addEventListener: nothing });
     global.getComputedStyle = () => ({ fontFamily: 'x', getPropertyValue: () => '' }); global.innerWidth = PHONE ? 390 : 1440; global.innerHeight = PHONE ? 844 : 900;
     global.CSS ||= { escape: s => s }; global.DOMRect ||= class { constructor(x, y, w, h) { Object.assign(this, { x, y, left: x, top: y, width: w, height: h, right: x + w, bottom: y + h }); } };
