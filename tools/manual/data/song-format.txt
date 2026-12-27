@@ -76,6 +76,7 @@ scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
 meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
 theory = What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide
 tuning = The tuning of the whole song: see [Tuning](#tuning)
+ref = The key that one frequency is given to: its note `n` and its hertz `hz`. None is A at 440
 console = The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it
 mixWas = What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it
 master = The main level
@@ -176,6 +177,7 @@ converter = The converter of every track that has none of its own
 ### Master strip
 
 @@ mix
+inserts = The effects of the master, in series: see [Insert](#insert)
 consoleDrive = How hard the mix drives the console stage
 consoleOn = The console stage
 gain = The gain before the master strip, in decibels
@@ -624,6 +626,11 @@ table = The wave set that the CUBE shape reads
 pos = The place in the set, first axis
 posY = The place in the set, second axis
 posZ = The place in the set, third axis
+pts = The points of the DRAWN shape, in place of its steps. Each is a place in the cycle of 0 to 1000, a level and the bend of the line to it
+skew = Where the middle of the cycle is
+wait = The time before it begins, in milliseconds
+once = Runs one cycle for each note and stops
+share = One movement for all the notes and not one for each
 @@end
 
 ### Route
@@ -679,7 +686,7 @@ level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the send effects, A first
 sendPre = Takes each send before the pad's level
-insert = One effect: see [Insert](#insert)
+inserts = The effects of the pad, in series: see [Insert](#insert)
 eq = The equalizer: see [Equalizer](#equalizer)
 @@end
 

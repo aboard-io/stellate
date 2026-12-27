@@ -77,6 +77,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
 | `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
+| `ref` | object, or `null` | none | The key that one frequency is given to: its note `n` and its hertz `hz`. None is A at 440 |
 | `master` | number, 0 to 100 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
@@ -176,6 +177,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the master, in series: see [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -624,6 +626,11 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `pos` | number, 0 to 127 | 0 | The place in the set, first axis |
 | `posY` | number, 0 to 127 | 0 | The place in the set, second axis |
 | `posZ` | number, 0 to 127 | 0 | The place in the set, third axis |
+| `pts` | list, 0 to 16 lists | empty | The points of the DRAWN shape, in place of its steps. Each is a place in the cycle of 0 to 1000, a level and the bend of the line to it |
+| `skew` | number, -100 to 100 | 0 | Where the middle of the cycle is |
+| `wait` | number, 0 to 10000 | 0 | The time before it begins, in milliseconds |
+| `once` | 0 or 1 | 0 | Runs one cycle for each note and stops |
+| `share` | 0 or 1 | 0 | One movement for all the notes and not one for each |
 
 ### Route
 
@@ -679,6 +686,7 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
 | `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the pad's level |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the pad, in series: see [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 
 ### Music driver
@@ -1227,13 +1235,13 @@ A chord names a degree of the scale or a root, a quality and a length. The chapt
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `deg` | text, up to 6 characters | `I` | The degree of the scale, as a numeral |
-| `root` | text, up to 3 characters | empty | The root as a note, when the chord does not use a degree |
+| `root` | text, up to 8 characters | empty | The root as a note, when the chord does not use a degree |
 | `q` | one of 18 names: see [Chords](ref/ref-chords.md) | required | The quality |
-| `inv` | whole number, 0 to 5 | 0 | The inversion |
-| `bass` | text, up to 3 characters | empty | Another note in the bass |
+| `inv` | whole number, 0 to 11 | 0 | The inversion |
+| `bass` | text, up to 8 characters | empty | Another note in the bass |
 | `beats` | number, 0.25 to 256 | required | The length, in beats |
 | `tr` | whole number, -12 to 12 | 0 | Moves the chord, in semitones |
-| `voicing` | list, 0 to 8 of -48 to 48 | empty | The notes of the chord as played, in semitones from the root at C4 |
+| `voicing` | list, 0 to 12 of -48 to 48 | empty | The notes of the chord as played, in semitones from the root at C4 |
 | `addBass` | 0 or 1 | 0 | Doubles the root one octave lower |
 | `pedal` | object, or `null` | none | A bass note held under this chord and the ones after it: `note`, and `span`, the number of chords |
 

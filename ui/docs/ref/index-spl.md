@@ -1925,6 +1925,7 @@ This index lists every function, library function, command and block word of SPL
 
 ## O
 
+- [OCTAVE](words-note.md#octave), Note program nodes
 - [octaves](lib-matrix.md#octaves), The matrix library
 - [octin](lib-euro.md#octin), The euro library
 - [of_these](lib-changes.md#of-these), The changes library
@@ -2359,6 +2360,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.chords](cmd-chord.md#prog-chords), Chord and progression commands
 - [prog.dup](cmd-chord.md#prog-dup), Chord and progression commands
 - [prog.fifth](cmd-chord.md#prog-fifth), Chord and progression commands
+- [prog.find](cmd-chord.md#prog-find), Chord and progression commands
 - [prog.keep](cmd-chord.md#prog-keep), Chord and progression commands
 - [prog.lay](cmd-chord.md#prog-lay), Chord and progression commands
 - [prog.library](cmd-chord.md#prog-library), Chord and progression commands
@@ -2685,6 +2687,7 @@ This index lists every function, library function, command and block word of SPL
 - [sel.time](cmd-select.md#sel-time), Selection commands
 - [sel.toggle](cmd-select.md#sel-toggle), Selection commands
 - [sel.velocity](cmd-select.md#sel-velocity), Selection commands
+- [SEMITONES](words-note.md#semitones), Note program nodes
 - [SEND](words-dsp.md#send), Sound program nodes
 - [sendbar](lib-studio.md#sendbar), The studio library
 - [seq208](lib-west200-control.md#seq208), The west200-control library
