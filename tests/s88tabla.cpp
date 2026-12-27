@@ -97,7 +97,7 @@ void taken() {
         check(std::fabs(a - b) < 1, "a stroke choked before its last blows takes nothing from the other drum (" + num(b) + " dB left, and " + num(a) + " without them)");
     }
     { // and by a full house: the oldest makes room
-        const auto with = [&](int first) { return play(song(poly(patch(op(kind::HAND_TABLA))), "", "[{\"scene\":\"s1\",\"bars\":4}]", ",\"limits\":{\"voices\":2}"), { { .02, first, 100 }, { .03, GE, 100 }, { .1555, NA, 100 } }, 1); };
+        const auto with = [&](int first) { return play(song(poly(patch(op(kind::HAND_TABLA))), "", "[{\"scene\":\"s1\",\"bars\":4}]", ",\"limits\":{\"voices\":2}"), { { .02, first, 40 }, { .03, GE, 100 }, { .1555, NA, 100 } }, 1); };
         const double a = db(with(TE), .5, .7), b = db(with(TIRAKITA), .5, .7);
         check(std::fabs(a - b) < 1, "nor does one that fades to make room (" + num(b) + " dB left, and " + num(a) + ")");
     }

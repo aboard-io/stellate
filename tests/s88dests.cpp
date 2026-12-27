@@ -97,6 +97,18 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
         micro = ",\"micro\":[{\"mc\":4,\"name\":\"K\",\"code\":[" + sum + "]}]";
         ins0 = ",\"inserts\":[{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100}]";
     }
+    // (P17 and on are the SURGICAL EQ's alone: eight bands that move with the sound, by a trigger that is not what they are
+    // given; and a band whose SLOPE is asked for is a cut)
+    if (d.field == F_T_INS && d.sub >= 16) {
+        std::string p;
+        for (int k = 0; k < insertCapacity; ++k) {
+            const int b = k / 10, j = k % 10;
+            const float band[10] = { float(6 + 12 * b), 60, 30, d.sub == surgical::slope + b ? 50.f : 0.f, 0, 40, 75, 50, 50, 60 }; // (its switches, TRIGGER and BYPASS, near where they turn)
+            p += (k ? "," : "") + std::to_string(k < surgical::bypass ? band[j] : k < surgical::trim ? 40.f : insertUnset(INS_SURGICAL, k));
+        }
+        const std::string eq = "{\"type\":\"SURGICAL EQ\",\"p\":[" + p + "],\"mix\":100,\"key\":0,\"keyHp\":60}";
+        ins0 = ",\"inserts\":[" + eq + "," + eq + "," + eq + "]";
+    }
     std::string tables;
     if (need == "RACK") {
         micro = ",\"micro\":[{\"mc\":4,\"name\":\"R\",\"tool\":\"VOICE\",\"lines\":[],\"init\":[],\"code\":[],\"gain\":1,\"wave\":{\"mc\":4,\"name\":\"R\",\"lines\":[],\"init\":[],\"code\":[" + sum + "]}}]";
@@ -157,7 +169,9 @@ int main(int argc, char** argv) {
             const auto none = render(songFor(d, "", ""));
             // (a VIDEO destination moves the picture: its channel's value in the status, vidMod, not the sound)
             const int vid = d.field == F_T_VID ? d.op * 8 + d.sub : -1;
-            const auto heard = [&](const std::vector<float>& with) { return vid >= 0 ? vidSeen[vid] > 1e-3f : diff(none, with) > 1e-4; };
+            // (the SURGICAL EQ's FREEZE, PEAK HOLD and GAIN SCALE are its picture's: the sound stays, to the bit)
+            const bool look = d.field == F_T_INS && d.sub > surgical::trim && d.sub <= surgical::zoom;
+            const auto heard = [&](const std::vector<float>& with) { return vid >= 0 ? vidSeen[vid] > 1e-3f : look ? diff(none, with) == 0 : diff(none, with) > 1e-4; };
             bool moved = false;
             for (int amt : { 60, -60 }) {
                 const auto with = render(songFor(d, "{\"src\":5,\"dst\":" + q(d.id) + ",\"amt\":" + std::to_string(amt) + "}", ""));
@@ -170,7 +184,7 @@ int main(int argc, char** argv) {
         std::printf("     %d destinations%s: %d moved by a route, %d by a lane\n", mineN, partOf.c_str(), routed, laned);
         if (!deaf.empty()) std::printf("     not moved by a route:%s\n", deaf.c_str());
         if (!deafLane.empty()) std::printf("     not moved by a lane:%s\n", deafLane.c_str());
-        check(routed == mineN && mineN + minePads > 0, "every destination (M.DESTS) can be reached by a route and moves the sound (the pads' mutes: by a lane; VIDEO's, the picture)" + partOf);
+        check(routed == mineN && mineN + minePads > 0, "every destination (M.DESTS) can be reached by a route and moves the sound (the pads' mutes: by a lane; VIDEO's, the picture; the EQ's three for its screen, nothing)" + partOf);
         check(laned == mineN, "every destination can be reached by a lane and moves the sound" + partOf);
         check(pads == maxPads, "PAD 1 MUTE .. PAD 16 MUTE: a destination a pad");
     }
