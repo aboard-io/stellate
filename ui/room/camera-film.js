@@ -31,14 +31,14 @@ function set() {
 /** what is being drawn now: { was: the pictures before it, asked: whose were asked for } */
 let taking = null;
 /** one picture of one camera onto the stage's canvas, w by h at its foot. Which cameras were seen on a monitor in it */
-function draw(S, slot, frame, w, h) {
+function draw(S, slot, frame, w, h, fine) {
   const q = S.on.snapshot(frame), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot };
-  try { S.lens.take(S.room, q, eye, w, h); return taking.asked; } finally { [taking, C.taking] = was; }
+  try { S.lens.take(S.room, q, eye, w, h, fine); return taking.asked; } finally { [taking, C.taking] = was; }
 }
 /** picture `frame` of all that a monitor shows, kept small: all are drawn from the ones before, then all are exchanged. How many cameras that has come to be */
 function roll(S, frame) {
   const w = Math.min(SMALL, S.canvas.width), h = Math.min(S.canvas.height, Math.round(w * S.canvas.height / S.canvas.width)), next = new Map();
-  for (const slot of [...S.shown]) { if (!S.on.thing(slot)) continue; for (const a of draw(S, slot, frame, w, h)) S.shown.add(a); const c = Object.assign(doc.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(S.canvas, 0, S.canvas.height - h, w, h, 0, 0, w, h); next.set(slot, c); }
+  for (const slot of [...S.shown]) { if (!S.on.thing(slot)) continue; for (const a of draw(S, slot, frame, w, h, 1)) S.shown.add(a); const c = Object.assign(doc.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(S.canvas, 0, S.canvas.height - h, w, h, 0, 0, w, h); next.set(slot, c); }
   S.rolls.set(frame, next); for (const k of S.rolls.keys()) if (k < frame - 1) S.rolls.delete(k); return S.shown.size;
 }
 /** a camera's picture at a beat of the song: a canvas, or null (there is no such camera, or its looks are still coming). playing: it goes on from the one before */

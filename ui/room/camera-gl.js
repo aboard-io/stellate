@@ -1,5 +1,5 @@
 // A CAMERA'S LENS: the room is drawn as it sees it, and then what is not at the distance it is set to is as wide as its opening makes it.
-// Defines window.S88RoomCamera.gl: gl(context) -> { take(room, snapshot, eye, w, h), end() }. See ui/room/camera.js.
+// Defines window.S88RoomCamera.gl: gl(context) -> { take(room, snapshot, eye, w, h, fine), end() }. See ui/room/camera.js.
 (function (root) {
 'use strict';
 const FULL_V = `#version 300 es
@@ -24,9 +24,9 @@ root.S88RoomCamera.gl = gl => {
   };
   const drop = t => { gl.deleteTexture(t.colour); gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fb); };
   return {
-    /** a camera's picture, w by h at the foot of the canvas. eye: one of snapshot.cameras. Drawn half as fine again, for its edges */
-    take(room, snapshot, eye, w, h) {
-      const t = target(Math.round(w * 1.5), Math.round(h * 1.5)), seen = room.render(snapshot, eye, t); if (!seen) return;
+    /** a camera's picture, w by h at the foot of the canvas. eye: one of snapshot.cameras. Drawn half as fine again, for its edges; a monitor's own small ones as they are */
+    take(room, snapshot, eye, w, h, fine = 1.5) {
+      const t = target(Math.round(w * fine), Math.round(h * fine)), seen = room.render(snapshot, eye, t); if (!seen) return;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); [['from', t.colour], ['depth', t.depth]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); });
       gl.uniform4f(u.lens, seen.near, seen.end, seen.far * eye.focus, eye.open * 1.3); gl.uniform2f(u.px, h / w, 1); gl.uniform1f(u.light, eye.light); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
       for (const i of [1, 0]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.enable(gl.DEPTH_TEST);
