@@ -20,6 +20,7 @@
 #include "Prof.h"
 #include "Fx.h"
 #include "Insert.h"
+#include "Turning.h"
 #include "InsertPlace.h"
 #include "Drone.h"
 #include "Tabletop.h"
@@ -63,6 +64,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
     uint64_t serial = 0; // (the engine's: the parts made for it are taken up with it, Part.h)
 };
@@ -191,6 +193,8 @@ enum MixField : int {
     MIX_BITS,
     MIX_DITHER,
     MIX_WIDTH,
+    MIX_GRP_VCA,
+    MIX_GRP_EQ,    // c: as the master's
 };
 
 void applyMixField(Song& S, int field, int b, int c, int d, float x);
@@ -659,6 +663,9 @@ private:
     void smoothBlock(int n);
     void runMotions(int n);
     int blockLen = 1;
+    Turning turning;         // the settings a hand is turning (Turning.h)
+    KnobRamp fxRamp[numFx];  // a send's four knobs through a block, and the program they are of
+    int fxRampFor[numFx] = {};
     float masterPrev = -1, retPrev[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 }, feedPrev[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);
