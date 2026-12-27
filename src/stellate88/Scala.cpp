@@ -1,6 +1,7 @@
 // The only translation unit that knows Surge. Both the keyboard and synth
 // request the same table. The document holds plain data, never library types.
 #include "Model.h"
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 #include <Tunings.h>
@@ -55,52 +56,33 @@ void table(const Scale& s, KeyboardMapping m, Notes& notes, std::array<bool,128>
             m.tuningFrequency > 0 && m.tuningFrequency <= 20000, "Check the keyboard range and reference pitch.");
     require(m.count >= 0 && m.count <= 256 && m.octaveDegrees >= 0 && m.octaveDegrees <= 256, "Check the map size and period.");
     for (int d : m.keys) require(d >= -1 && d <= 255, "Check the mapped degrees.");
+    // A map is laid out here, by Scala's own rule, as the page has it (keyPitch in ui/os/music/tuning-line.js): a whole pattern of keys moves
+    // by `octaveDegrees` steps of the scale, whatever that is beside the scale's length. Surge's table takes only some of such maps
+    // (it moves by the whole scale, or refuses), and none whose pitch is given to a key that plays nothing.
+    std::vector<double> mapped; // (the cents over the first step, of each key from FROM; NAN: it plays nothing)
+    const int from = -256;
     if (m.count) {
-        // Give Surge the equivalent full cycle for a map that repeats partway through a scale.
-        if (!m.octaveDegrees) m.octaveDegrees = s.count;
-        if (m.octaveDegrees < s.count && s.count % m.octaveDegrees == 0) {
-            const int repeats = s.count / m.octaveDegrees;
-            require(repeats * m.count <= 256, "The expanded map exceeds 256 keys.");
-            for (int r=1; r<repeats; ++r)
-                for (int i=0; i<m.count; ++i) {
-                    const int d = m.keys[size_t(i)];
-                    m.keys.push_back(d < 0 ? -1 : d + r*m.octaveDegrees);
-                }
-            m.count *= repeats;
-            m.octaveDegrees = s.count;
+        const int turn = m.octaveDegrees ? m.octaveDegrees : s.count;
+        require(std::any_of(m.keys.begin(), m.keys.end(), [](int d) { return d >= 0; }), "Map at least one key.");
+        for (int k=from; k<128; ++k) {
+            const int i = ((k - m.middleNote) % m.count + m.count) % m.count, d = m.keys[size_t(i)];
+            const int deg = (k - m.middleNote - i) / m.count * turn + d, in = (deg % s.count + s.count) % s.count;
+            mapped.push_back(d < 0 ? double(NAN) : double((deg - in) / s.count) * s.tones.back().cents + (in ? s.tones[size_t(in - 1)].cents : 0));
         }
     }
-    if (m.count) {
-        // The pitch may be given to a key that plays nothing, as where a map leaves out the key it starts from. Surge takes no
-        // such map: the nearest key that plays then holds the same place, counted from the first step (keyPitch in tuning-line.js).
-        const auto cents = [&](int k, double& c) {
-            const int i = ((k - m.middleNote) % m.count + m.count) % m.count, d = m.keys[size_t(i)];
-            if (d < 0) return false;
-            const int deg = (k - m.middleNote - i) / m.count * m.octaveDegrees + d, in = (deg % s.count + s.count) % s.count;
-            c = double((deg - in) / s.count) * s.tones.back().cents + (in ? s.tones[size_t(in - 1)].cents : 0);
-            return true;
-        };
-        double c = 0;
-        if (!cents(m.tuningConstantNote, c))
-            for (int off=1; off<128; ++off) {
-                const int k = m.middleNote + off <= 127 && cents(m.middleNote + off, c) ? m.middleNote + off
-                    : m.middleNote - off >= 0 && cents(m.middleNote - off, c) ? m.middleNote - off : -1;
-                if (k < 0) continue;
-                m.tuningConstantNote = k;
-                m.tuningFrequency = noteHz(m.middleNote + c / 100);
-                m.tuningPitch = m.tuningFrequency / MIDI_0_FREQ;
-                break;
-            }
-    }
-    const Tuning tuning(s,m);
+    const auto cents = [&](int k) { return mapped[size_t(k - from)]; };
+    const bool fixed = m.count && !std::isnan(cents(m.tuningConstantNote)); // (else the first step stands at its own key's pitch)
+    const double base = fixed ? 69 + 12 * std::log2(m.tuningFrequency / 440) - cents(m.tuningConstantNote) / 100 : m.middleNote;
+    const Tuning tuning = m.count ? Tuning() : Tuning(s,m);
+    const auto played = [&](int k) { return m.count ? !std::isnan(cents(k)) : tuning.isMidiNoteMapped(k); };
     int previous = 0;
-    while (previous > -256 && !tuning.isMidiNoteMapped(previous)) --previous;
+    while (previous > from && !played(previous)) --previous;
     for (int k=0; k<128; ++k) {
-        const bool own = tuning.isMidiNoteMapped(k);
+        const bool own = played(k);
         if (own) previous = k;
         if (plays != nullptr) (*plays)[size_t(k)] = own;
         notes[size_t(k)] = k < m.firstMidi || k > m.lastMidi ? float(k)
-            : float(12 * tuning.logScaledFrequencyForMidiNote(previous));
+            : m.count ? float(base + cents(previous) / 100) : float(12 * tuning.logScaledFrequencyForMidiNote(previous));
     }
 }
 } // namespace
