@@ -19,7 +19,8 @@ const free = new Set();
 function start(e, o = {}) {
   if (several || down.size > 1) return null;
   cancel();
-  now = { id: e.pointerId, mark: W.S88Doc.mark(), song: W.S88Doc.provisional(), ...o };
+  // (a page with no song has nothing to keep or to take back: what has hold puts its own value back, in cancel)
+  now = { id: e.pointerId, mark: W.S88Doc?.mark?.(), song: W.S88Doc?.provisional?.(), ...o };
   if (!o.waits) W.S88Plain.dragging = true;
   return now;
 }
@@ -28,8 +29,7 @@ function finish(/** @type {any} */ e) {
   const was = now;
   if (!was) return;
   now = null;
-  W.S88Doc.gather(was.mark);
-  was.song.keep();
+  if (was.song) { W.S88Doc.gather(was.mark); was.song.keep(); }
   W.S88Plain.dragging = false;
   was.end?.(e);
 }
@@ -38,7 +38,7 @@ function cancel() {
   const was = now;
   if (!was) return;
   now = null;
-  was.song.cancel();
+  was.song?.cancel();
   W.S88Plain.dragging = false;
   was.cancel?.();
 }

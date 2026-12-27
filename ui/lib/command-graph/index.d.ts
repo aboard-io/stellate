@@ -404,3 +404,22 @@ export function createHand(o?: { heard?(f: (q: Asked) => void): unknown; /** doe
 /** Is the help right? In every state that the commands bring about: each hint says why and can be done somewhere where it is given, what a command needs does make it
  * possible, and each example can be done in some state */
 export function vouch(parts: readonly Part[], o?: WalkOptions): { whole: boolean; wrong: string[] };
+
+/** A control as a few states: `{ rest: { down: 'held' }, held: { up: 'rest' } }` says that `down` takes it from rest to held */
+export interface Machine { start: string; states: Record<string, Record<string, string>> }
+export interface TourStep { from: string; by: string; to: string }
+/** ways: each from the start, together over every step. never: the states that nothing leads to */
+export interface Tour { ways: TourStep[][]; never: string[] }
+/** The fewest gestures that go over every step between the states of a control */
+export function tour(machine: Machine): Tour;
+/** Conditions so chosen that every two of them meet: far fewer than all of them with all */
+export function pairs<T extends Record<string, readonly any[]>>(of: T, can?: (c: { [K in keyof T]: T[K][number] }) => boolean): { [K in keyof T]: T[K][number] }[];
+export interface Walk<R = any> {
+  machine: Machine;
+  /** the thing itself, new for each way */ start(): R | Promise<R>;
+  /** what each step is */ does: Record<string, (real: R, step: TourStep) => any>;
+  /** what is wrong after it, or nothing */ look(real: R, step: TourStep): string | null | undefined | Promise<string | null | undefined>;
+}
+export interface Walked { ways: number; steps: number; never: string[]; broken: { way: string[]; state: string; why: string }[] }
+/** Walk a real control over its tour */
+export function follow<R>(o: Walk<R>): Promise<Walked>;

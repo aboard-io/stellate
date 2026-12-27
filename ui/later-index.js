@@ -189,7 +189,7 @@ files: [
 {"file":"synthbook-pages.js","lines":766,"names":{"S88SynthbookPages":"o"}},
 {"file":"new-school.js","lines":78,"names":{"S88NewSchool":"o"}},
 {"file":"stellate-85-voices.js","lines":248,"names":{"S88S85":"o"}},
-{"file":"os/core/command-graph.js","lines":2384,"names":{"S88CommandGraph":"o"}},
+{"file":"os/core/command-graph.js","lines":2523,"names":{"S88CommandGraph":"o"}},
 {"file":"os/core/tape-path.js","lines":486,"names":{"S88TapePath":"o"}},
 {"file":"os/core/tape-heads.js","lines":152,"names":{"S88TapeHeads":"o"}},
 {"file":"os/core/tape-time.js","lines":67,"names":{"S88TapeTime":"o"}},

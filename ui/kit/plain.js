@@ -64,11 +64,12 @@ function valued(e, o, show) {
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
     let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true, o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
-    // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
-    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; moved = true; up(); } })) return; }
+    // (a second finger takes it back, and so does the browser: ui/kit/hold.js. A page with no song is told its old value again)
+    const cancel = () => { moved = true; if (root.S88Doc?.provisional) v = from.v; else put(from.v, id); up(); };
+    if (root.S88Hold) { if (!root.S88Hold.start(ev, { move, end: up, cancel })) return; }
     else {
-      const off = () => { for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.removeEventListener(k, f); up(); };
-      for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.addEventListener(k, f);
+      const off = q => { for (const [k, f] of heard) e.removeEventListener(k, f); if (q.type === 'pointercancel') cancel(); else up(); };
+      const heard = [['pointermove', move], ['pointerup', off], ['pointercancel', off]]; for (const [k, f] of heard) e.addEventListener(k, f);
     }
     root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
