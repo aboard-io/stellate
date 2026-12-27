@@ -36,8 +36,36 @@ const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
 const hint = h('p', { class: 'swap', id: 'finder-replace', role: 'status', hidden: true });
+const record = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'macro-record',
+  onclick: toggleRecording });
+function showRecording() {
+  const on = W.S88C.when('macro.cancel');
+  if (record.getAttribute('aria-pressed') === String(on)) return;
+  record.setAttribute('aria-pressed', String(on));
+  record.title = msg(on ? 'macro-stop' : 'macro-start');
+  record.setAttribute('aria-label', record.title);
+  record.replaceChildren(icon(on ? 'stop' : 'rec', 17));
+}
+function toggleRecording() {
+  const C = W.S88C;
+  if (!C.when('macro.cancel')) {
+    C.front({ track: g.U.t, section: g.U.k });
+    if (C.exec('macro.start')) { showRecording(); close(); g.say(msg('macro-start-tip')); }
+    return;
+  }
+  const save = name => {
+    if (!C.exec('macro.stop', { name })) return;
+    showRecording();
+    close();
+    g.enter('spl:mine/' + name);
+  };
+  menu(record, [
+    { label: msg('macro-stop'), go: () => g.ask(record, msg('script-name'), '', save) },
+    { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); showRecording(); } }
+  ], { label: msg('macro-stop') });
+}
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field), likes, hint, top, body, status);
+  h('div', { class: 'top' }, field, record), likes, hint, top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
@@ -653,6 +681,7 @@ function holdKeys() {
   requestAnimationFrame(over);
 }
 function open(id, q, track = null) {
+  showRecording();
   endReplace();
   leaveNear(false);
   swapTrack = track;
@@ -826,7 +855,7 @@ return {
   /** the chosen track is to have another sound: id is the shelf to choose it from */
   replace,
   /** drawn again: something is heard, or more of the lists is here */
-  paint() { if (!shut) { sayHint(); if (!list.hidden) draw(); mark(); } },
+  paint() { if (!shut) { showRecording(); sayHint(); if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
   renew: anew,
   /** another track may be the chosen one */

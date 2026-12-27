@@ -43,18 +43,19 @@ function changes(a, b, g, cmds) {
 }
 
 /** a script run on the open song: one step of undo, or nothing at all when it stops */
-async function runHere(g, src, values) {
-  const base = A.splHost, sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, cmds = [], parsed = P().parse(src), move = A.transitionScript(parsed); A.U.track = Math.min(g.U.t, M.song.tracks.length - 1); A.U.arrange.at = g.U.k;
+async function runHere(g, src, values, mine) {
+  A.U.track = Math.min(g.U.t, M.song.tracks.length - 1);
+  A.U.arrange.at = g.U.k;
   // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
   if (/^\s*vid\.mangle\b/m.test(src) && A.vid) { const q = A.vid.cues(M.song), ok = i => q[i] && /IN$/.test(q[i].do), v = A.vid.ui(); if (!ok(v.cue)) { const bar = g.secStart(g.U.k), i = q.findIndex((x, j) => ok(j) && x.bar >= bar); v.cue = i < 0 ? q.findIndex((x, j) => ok(j)) : i; } }
-  D.begin(); D.seal(); const from = D.history.length, redo = [...D.future], was = clone(M.song); let r, note = '';
-  const host = { ...base, song: () => { A.designFlush(); return M.song; }, here: () => Object.defineProperty(base.here(), 'values', { value: values || {}, enumerable: true }), check: (id, a) => base.check(id, args(id, a)), exec: (id, a) => { cmds.push(id); a = args(id, a); if (move && id === 'section.transition') a = { ...a, source: src }; A.designFlush(id); return base.exec(id, a); } };
-  A.designHold(true);
-  try { r = await P().run(src, host, sess); if (r.ok && designs(cmds)) { if (C.can('design.use', {})) { await base.exec('design.use', {}); cmds.push('design.use'); } else note = plain(C.whyNot('design.use', {})); } }
-  catch (e) { r = { ok: false, error: e.message, line: 0, out: [] }; } finally { try { A.designHold(false); } finally { D.end(); } }
-  if (D.history.length > from) { if (r.ok) D.collapse(from, 'RUN'); else D.cancelRun(from, redo); }
+  const was = clone(M.song);
+  let r;
+  if (mine && src === own.get(mine)) {
+    const result = await C.run('macro.run', { name: mine, values });
+    r = result.ok ? result.gave : { ok: false, error: result.why };
+  } else r = await A.runHere(src, values, 'RUN');
   if (g.U.t >= M.song.tracks.length) g.U.t = 0; if (g.U.k >= M.song.sections.length) g.U.k = 0;
-  return { ...r, cmds, note, vars: sess.vars, said: r.ok ? changes(was, M.song, g, cmds) : [] };
+  return { ...r, note: plain(r.note), said: r.ok ? changes(was, M.song, g, r.cmds) : [] };
 }
 /** a script that draws a design (an effect, a change to notes, a voice) and does not say where it goes: it is put on the chosen sound */
 const designs = cmds => cmds.some(c => c === 'design.program' || c === 'design.new') && !cmds.includes('design.use');
@@ -69,7 +70,7 @@ async function runApart(g, src, values, closed) {
     H.exec = (id, a) => ex(id, args(id, a));
     H.check = (id, a) => ck(id, args(id, a));
   }
-  const from = { song: M.song, at: { track: g.U.t, section: g.U.k }, values };
+  const from = { song: M.song, at: { track: g.U.t, section: g.U.k, notes: C.front().notes }, values };
   let r = await root.S88Songs.cell(src, from);
   if (r.ok && !closed() && designs(r.cmds)) {
     const x = await root.S88Songs.cell(src + '\ndesign.use\n', from);
@@ -142,13 +143,28 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
   const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
-  const ed = editor({ src: draft != null ? draft : first, run: () => run(), changed: src => { clearTimeout(keepIt); keepIt = setTimeout(save, 400); values = {}; if (result && !hearing) { result = null; draw(); } else if (tested() !== !!bar.querySelector('[data-k=script-test]')) draw(); } }), panels = () => (P().parse(ed.value).uses || []).includes('panels');
+  const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
+    clearTimeout(keepIt);
+    keepIt = setTimeout(save, 400);
+    values = {};
+    if (mine) made = A.macroQuestions(src);
+    if (result && !hearing) { result = null; last = null; draw(); }
+    else if (mine || tested() !== !!bar.querySelector('[data-k=script-test]')) draw();
+  } });
+  const panels = () => (P().parse(ed.value).uses || []).includes('panels');
+  if (mine) made = A.macroQuestions(ed.value);
   const save = () => { clearTimeout(keepIt); const d = read(DRAFT); if (ed.value === first) delete d[id]; else d[id] = ed.value; write(DRAFT, d); };
   const settle = (what, r) => { busy = ''; if (gone) return; ed.show(r.ok ? null : { line: r.line || 0, error: r.error }); result = { what, ...r }; if (r.ok && r.vars) made = controls(r.vars); draw(); };
   async function run(again) {
     if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await A.splRun(ed.value); settle('panel', r); return; }
     // (a slider moved: this run takes the place of the last one, if nothing has been done since)
-    if (again && last && last === M.song) C.exec('edit.undo', {}); const r = await runHere(g, ed.value, values); last = r.ok ? M.song : null; settle('run', r); g.paint();
+    const replace = again && last && last === M.song;
+    if (replace) C.exec('edit.undo', {});
+    const r = await runHere(g, ed.value, values, mine);
+    if (replace && !r.ok) C.exec('edit.redo', {});
+    last = r.ok ? M.song : null;
+    settle('run', r);
+    g.paint();
   }
   async function listen() {
     if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
@@ -205,8 +221,31 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || msg('script-a-script-of-the-library-s'))));
   const start = text => { ed.set(text); save(); values = {}; made = null; result = null; draw(); };
   const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };
-  const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => { if (!own.keep(n, ed.value)) return g.say(msg('script-this-browser-would-not-keep-it')); const text = ed.value; if (mine !== n) ed.set(first); else first = text; save(); g.say(msg('script-is-kept-as-yours', { value: n })); if (mine !== n) g.enter('spl:mine/' + n); });
-  const more = at => menu(at, [{ label: msg('script-new-script'), go: () => g.enter('room:script') }, ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine, go: () => g.enter('spl:mine/' + n) })), { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } }, { label: msg('script-this-song-as-a-script'), go: () => { start(root.S88SongSpl.write(M.song)); } }, '-', { label: msg('script-open-a-file'), go: file }, { label: msg('script-save-to-a-file'), go: () => root.S88L.download(name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') }, '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) }, mine && { label: msg('script-throw-it-away'), bad: true, go: () => { own.drop(mine); g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
+  const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => {
+    if (!C.exec('macro.edit', { name: n, text: ed.value })) return;
+    if (mine !== n) ed.set(first);
+    else first = ed.value;
+    save();
+    g.say(msg('script-is-kept-as-yours', { value: n }));
+    if (mine !== n) g.enter('spl:mine/' + n);
+  });
+  const bind = at => g.ask(at, msg('macro-key-ask'), own.key(mine) || '', key => {
+    C.exec('macro.key', { name: mine, key: /^[-–]$/.test(key) ? '' : key });
+  }, 1);
+  const more = at => menu(at, [
+    { label: msg('script-new-script'), go: () => g.enter('room:script') },
+    ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine,
+      go: () => g.enter('spl:mine/' + n) })),
+    { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } },
+    { label: msg('script-this-song-as-a-script'), go: () => start(root.S88SongSpl.write(M.song)) },
+    '-', { label: msg('script-open-a-file'), go: file },
+    { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
+      name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
+    '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
+    mine && { label: msg('macro-key'), note: own.key(mine), go: () => bind(at) },
+    mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
+      if (!C.exec('macro.delete', { name: mine })) return;
+      first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
   function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))), h('span', { class: 'sp' }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: msg('script-on-a-copy-the-song-is'), onclick: listen }, busy === 'hear' && !hearing ? msg('script-wait') : hearing ? msg('script-stop') : msg('script-listen')), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? msg('script-running') : panels() ? msg('script-show-it') : msg('script-run-on-the-song')), tested() ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-test', disabled: !!busy || null, title: msg('script-test-help'), onclick: test }, busy === 'test' ? msg('script-testing') : msg('script-test')) : null, h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, msg('script-keep-as-yours')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, msg('app-more'))].filter(Boolean)); window.S88Rooms.pairs(bar);
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),

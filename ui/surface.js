@@ -1040,6 +1040,16 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('.pl-pop')) return stop(closeMenu);
   if (room?.on?.keys?.(e)) return stop();
   if (KM().inField(e)) return;
+  if (e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey) {
+    const key = /^(?:Digit|Key)([A-Z0-9])$/.exec(e.code)?.[1];
+    const name = key && W.S88Scripts.bound(key);
+    if (name) return stop(async () => {
+      if (e.repeat) return;
+      W.S88C.front({ track: g.U.t, section: g.U.k });
+      await exec('macro.run', { name });
+      g.paint();
+    });
+  }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
   if (room) { if (act === 'view.back') stop(leave); return; }

@@ -17,6 +17,10 @@ const GOES = /^(go|sel|view|nav|edit\.find|roll|track\.select|section\.select|pa
 /** @type {Set<(q: any) => void>} */ const ears = new Set();
 /** what is said while a command runs, for each that has not ended (one that waits for a sound says it later) @type {Set<string[]>} */ const hearing = new Set();
 let deep = 0;
+const watching = new Set();
+// A recorder needs the selection before a command changes it, and the last
+// operation it made. The operation survives a drag or a group being gathered.
+const latest = () => Doc.history.at(-1)?.ops.at(-1);
 
 /** what a command takes, as JSON Schema @param {string} id */
 function input(id) {
@@ -70,26 +74,39 @@ const source = { registry: { commands }, can, context: () => C.ctx(), heard: (/*
 const exec = C.exec, say = Host.say;
 Host.say = (/** @type {any[]} */ ...a) => { for (const l of hearing) l.push(String(a[0])); return /** @type {any} */ (say)(...a); };
 /** @param {string} id @param {any} args @param {any} r @param {boolean} changed @param {string[]} said */
-function tell(id, args, r, changed, said) {
+function tell(id, args, r, changed, said, extra = {}) {
   const ok = r !== false && r !== 'no', why = ok ? undefined : said.join('. ') || /** @type {string} */ (can(id, args) === true ? 'Nothing came of it' : can(id, args));
   const q = { command: id, args, ok, changed, ...ok ? {} : { why }, ...ok && said.length ? { said: said.join('. ') } : {}, ...id === 'edit.undo' ? { back: true } : {} };
-  for (const f of [...ears]) f(q);
+  for (const f of [...ears]) f(watching.has(f) ? { ...q, ...extra } : q);
   return q;
 }
 /** @type {any} */ let last = null;
 C.exec = (id, args = {}, o = {}) => {
   // (a motion is not what is asked for: what comes of it is, and that is heard)
   if (/^pointer\./.test(id) || deep || o.played || o.trial || !ears.size && !o.answer) return exec(id, args, o);
-  const was = M.song;
+  const was = M.song, before = watching.size && latest();
+  const front = watching.size ? { ...C.front(), ...o.at } : null;
   /** @type {string[]} */ const said = [];
   let r;
   hearing.add(said); ++deep;
   try { r = exec(id, args, o); } catch (e) { hearing.delete(said); throw e; } finally { --deep; }
   // (a question put to the person first has not been answered yet: it is told when it has)
-  const end = (/** @type {any} */ x) => { hearing.delete(said); if (x !== 'asked') last = tell(id, args, x, M.song !== was, said); return x; };
+  const end = (/** @type {any} */ x) => {
+    hearing.delete(said);
+    if (x !== 'asked') {
+      const step = front && latest();
+      last = tell(id, args, x, M.song !== was, said,
+        front ? { front, step: step !== before ? step : undefined } : {});
+    }
+    return x;
+  };
   return r && typeof r.then === 'function' ? r.then(end, (/** @type {any} */ e) => { hearing.delete(said); throw e; }) : end(r);
 };
-C.heard = f => { ears.add(f); return () => { ears.delete(f); }; };
+C.heard = (f, withFront) => {
+  if (withFront) watching.add(f);
+  ears.add(f);
+  return () => { ears.delete(f); watching.delete(f); };
+};
 C.hand = G.createHand({ heard: /** @type {any} */ (C.heard), goes: id => !!commands.get(id)?.command.goes });
 C.hints = (family, f) => { hints.set(family, f); };
 C.help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: 'An empty piece for two hands, in the metre and key you say' }] });

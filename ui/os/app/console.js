@@ -115,7 +115,7 @@ const WORDS = {
     if (!w.length) {
       out('TYPE A COMMAND AND ITS ARGUMENTS: song.bpm value=124. OR SPL: let, repeat, if, def, say (help spl).');
       out('WORDS: help PART, ? COMMAND, where, play, stop, loop, ls SCENE, lx SECTION, in PART, out, undo, redo, alias, history, !N, clear, rack [east|west], open [SCRIPT].');
-      out('Type macro to record picture or Loss Studio edits as SPL.');
+      out(/** @type {any} */ (window).S88L10n.t('macro-help'));
       out('Try route A to follow an operator or trace 1 to inspect the first step. Hear the original with stage 0, then try stage 1.');
       out('Type lesson to browse. Type lesson one save to save a copy and begin.');
       out('SCRIPTS: open LISTS THE MACHINE\'S OWN (SONGS, STUDIOS, RACKS, PICTURES, GENRES); open fugue OPENS ONE, open run RUNS IT.');

@@ -28,6 +28,9 @@ const axis = (/** @type {string} */ k) => num('Where along ' + k, 0, 127);
 const firsts = (/** @type {any[]} */ l) => l.map(x => x[0]);
 const patchAt = (/** @type {CommandCtx} */ c) => (c.drum ? (c.tr.kit || [])[W.S88State.U.pad | 0] : c.tr.patch) || {};
 C.about({
+  'macro.values': say(W.S88L10n.t('macro-values')),
+  'macro.text': say(W.S88L10n.t('macro-text')),
+  'macro.key.key': say(W.S88L10n.t('macro-key-tip')),
   // the parts of a song
   t: track, pad, 'scene.k': scene, 'scene.i': scene, 'section.k': section, 'section.i': scene, 'cell.k': section, 'pattern.i': pattern, 'pattern.value': pattern,
   'section.to': index('sections', c => c.s.sections, 'The place it goes to, from 0'), 'section.at': num('The place in the song, from 0', 0),

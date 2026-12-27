@@ -79,7 +79,7 @@ interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op
 /** something to do now, and why; ask: the arguments that only a person can give */
 interface CommandHint { command: string; args?: CommandArgs; ask?: string[]; why: string }
 /** what was asked for from outside, refused or done (C.heard) */
-interface CommandAsked { command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
+interface CommandAsked { front?: Required<FrontPlace>; step?: Op; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
 /** how a command ended (C.run): no is never without why; try: what would make it possible, or the names nearest to it */
 interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: any }
 /** the help of the command-graph package (ui/lib/command-graph/index.d.ts has it whole) */
@@ -142,7 +142,7 @@ interface S88CApi {
   /** ask for a command and hear how it went, in words; group: several asked for as one step to undo (ui/os/core/ask.js) */
   run(id: string, args?: CommandArgs, o?: ExecOpts & { group?: string }): Promise<CommandAnswer>;
   /** told of all that is asked for from outside, refused or done; what it gives stops that */
-  heard(f: (q: CommandAsked) => void): () => void;
+  heard(f: (q: CommandAsked) => void, withFront?: boolean): () => void;
   /** what a family would do as things stand, best first */
   hints(family: string, f: (ctx: CommandCtx) => CommandHint[]): void;
   help: CommandHelp;

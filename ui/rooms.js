@@ -31,7 +31,7 @@ const LIST = {
   theory: { get name() { return msg('theory-title'); }, files: ['theory-ring.css', 'theory-ring.js', 'room-theory.js'] },
   tuning: { get name() { return msg('rooms-tuning'); }, files: ['room-tuning.js'] },
   io: { get name() { return msg('rooms-io'); }, files: ['room-io.js'] },
-  script: { get name() { return msg('rooms-script'); }, files: ['scripts-kept.js', 'room-script.js'], for: ['spl:'] },
+  script: { get name() { return msg('rooms-script'); }, files: ['room-script.js'], for: ['spl:'] },
   // (always one lesson, so it is no place of its own among the rooms)
   learn: { lessons: true, get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
