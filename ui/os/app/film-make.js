@@ -204,7 +204,7 @@ function make(s) {
     if (sings && clear < beats) l.push({ ...THING, id: 'lyrics', kind: 'LYRICS', name: 'Lyrics', layer: 0, lyricStyle: p.kind === 'PEAK' && !text ? 'BIG' : 'SUBTITLE', color: L.pal[0], font: L.font, look: 'SOLID', text: '', at: clear, len: 0, ...moves({ y: 84, w: 90, h: 20 }, {}) });
     const scene = /** @type {any} */ ({ id: 'made' + (i + 1), name: sc?.name || p.name, bars: size, bg: L.bg, color, trans, objects: l, why });
     const said = l.find(o => o.kind === 'TEXT'), under = said ? l.filter(o => /^(shot|half)/.test(o.id) && o.at < said.at + (said.len || beats) && (!o.len || o.at + o.len > said.at)) : [], dark = said ? darkFor(scene, under) : 0;
-    if (dark) l.splice(l.findLastIndex(o => /^(shot|half)/.test(o.id)) + 1, 0, shade(dark));
+    if (dark) l.splice(l.reduce((last, o, i) => (/^(shot|half)/.test(o.id) ? i + 1 : last), 0), 0, shade(dark));
     out.push(scene);
   }
   return out;
