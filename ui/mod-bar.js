@@ -37,8 +37,10 @@ function waved() {
   disc.setAttribute('r', '3'); disc.setAttribute('cy', String(HIGH)); dot.style.display = 'none';
   return { pic, path, dot, put: (phase, value) => { dot.style.transform = window.S88Frames.over((1 + phase * (WIDE - 2)) / WIDE, 0.5 + value * (HIGH / 2 - 2) / HIGH); } };
 }
-/** the rod of a Fourth Hand is there where the track's machine has one */
+/** the rod of a Fourth Hand is there where the song has one */
 const ROD = 30, rodded = tr => !!tr?.host?.state?.parts?.some?.(p => p.kind === 'rod');
+// (its own machine's; or, for a track with no rod of its own, the first that the song has: Engine::fourthAhead)
+const reached = tr => rodded(tr) || !!M.song.tracks.some(rodded);
 function chip(src) {
   const i = V.lfo(src), { pic, path, dot, put } = waved();
   if (i < 0) { path.setAttribute('d', SIGNS[src] || ''); dot.remove(); }
@@ -56,7 +58,7 @@ function chip(src) {
   let key = '', drawn = '';
   // (one that moves nothing stands still: it has a wave, and no place on it)
   const me = { e, src, show() {
-    const { t, pad, tr } = whose(); if (src === ROD) e.style.display = rodded(tr) ? '' : 'none';
+    const { t, pad, tr } = whose(); if (src === ROD) e.style.display = reached(tr) ? '' : 'none';
     const p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
     const n = none ? 0 : (p.mod || []).filter(r => V.uses(r, src)).length;
     const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && W.S88Moving?.chosen(t, pad) === i, i >= 0 && JSON.stringify(l)].join('|');

@@ -47,7 +47,16 @@ const happens = (s, from, to) => Promise.resolve(M.call('fourthHits', F.spec(s),
   return out;
 });
 A.fourthHappens = happens;
-const LONGEST = 16, PAD = /** @type {Record<string, number>} */ ({ skin: 36, snare: 38, tom: 45, hat: 42, openhat: 46, crash: 49, ride: 51, cowbell: 56, block: 76, bell: 53, tambourine: 54 });
+const LONGEST = 16;
+/** a recorded drum near what a hammer strikes, for the kit of what is printed */
+const NEAR = /** @type {Record<string, string>} */ ({ skin: 'KICK', snare: 'SNARE', tom: 'CONGA', hat: 'HAT CLOSED', openhat: 'HAT OPEN', crash: 'GONG', ride: 'GONG',
+  cowbell: 'AGOGO', block: 'CLAVES', bell: 'AGOGO', tambourine: 'TAMBOURINE' });
+/** that kit: a pad for each thing struck, by name, and plain ones after them */
+const printKit = (/** @type {string[]} */ struck) => A.INIT.kit().map((/** @type {any} */ pad, /** @type {number} */ k) => {
+  const what = struck[k];
+  return !what ? pad : M.patch({ name: msg('fourth-sound-' + what), note: 36 + k, filter: 0, ...(/hat/.test(what) ? { choke: 1 } : {}),
+    ops: [M.op({ type: 'SAMPLE', sample: NEAR[what], keytrack: 0, rrMode: 1, env: M.env(0, 3000, 100, 150) })] });
+});
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   if (a.t != null && !Store.raw('fourth', a.t)) return msg('fourth-why-track'); const s = st(a.t);
   if (!s.parts.some((/** @type {any} */ p) => (p.notes || []).length)) return msg('fourth-why-bare'); if (!M.call) return msg('fourth-why-no-engine');
@@ -76,19 +85,20 @@ A.labCommands('fourth', { track: true, what: msg('fourth-the') }, [
       return happens(s, -0.5, len).then((/** @type {any[]} */ all) => {
         if (M.song !== song) throw new Error(msg('fourth-why-changed'));
         /** @type {any[][]} */ const lists = [[], [], []];
+        const struck = [...new Set(s.parts.filter((/** @type {any} */ p) => p.kind === 'hammer').map((/** @type {any} */ p) => p.what))];
         for (const e of all) {
           const q = Math.floor(Math.max(0, e.at) + 0.5), k = e.kind === 2 ? 0 : e.kind === 4 ? 1 : e.kind === 6 ? 2 : -1, p = F.find(s, e.part);
           if (k < 0 || !p || e.meant < -1e-6 || q >= len) continue;
           const o = Math.max(-50, Math.min(50, Math.round((e.at - q) * 100))), put = (/** @type {number} */ key, /** @type {number} */ l, /** @type {number} */ v) => lists[k].push(M.note({ s: q, o, n: key, l, v: Math.round(Math.max(1, Math.min(127, v))) }));
           if (k === 0) put(drawn(s, low + e.lane, q), 2, 20 + 360 * e.how);
-          else if (k === 1) put(PAD[p.what], 1, 18 + e.how / 4);
+          else if (k === 1) put(struck.indexOf(p.what), 1, 18 + e.how / 4);
           else for (const key of chord(p, q)) put(key, Math.max(1, Math.round((p.notes[e.pin] || { l: 4 }).l * W.S88FourthPlate.round(F.plate(s), F.plate(s).parts.get(p.id)) / p.len)), 40 + 80 * e.how);
         }
         if (!lists.some(l => l.length)) throw new Error(msg('fourth-why-silent'));
         /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => [{ ...E.newPattern('A', len), notes }];
         const add = (/** @type {any} */ o) => { ops = ops.concat(E.addTrack(ops.length ? O.applyAll(song, ops) : song, o)); };
         if (lists[0].length) add({ name: msg('fourth-track'), mode: 0, patterns: patterns(lists[0]) });
-        if (lists[1].length) add({ name: msg('fourth-track-drum'), mode: 3, kit: A.INIT.kit(), patterns: patterns(lists[1]) });
+        if (lists[1].length) add({ name: msg('fourth-track-drum'), mode: 3, kit: printKit(struck), patterns: patterns(lists[1]) });
         if (lists[2].length) add({ name: msg('fourth-track-air'), mode: 0, patterns: patterns(lists[2]) });
         window.S88Doc.dispatch(ops, { label: msg('fourth-do-print') }); A.selectTrack(M.song.tracks.length - 1);
         const count = lists.reduce((q, l) => q + l.length, 0); Host.say(msg(whole > LONGEST ? 'fourth-printed-part' : 'fourth-printed', { count, bars: len / 16, whole })); return { notes: count, bars: len / 16 };

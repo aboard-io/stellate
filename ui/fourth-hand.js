@@ -281,7 +281,8 @@ function mount(el, host = {}) {
   function hit([x, y], far) {
     const V = P_(), out = [], w = Art.weightAt(state, wound), f = Art.flyAt(state), t = Art.studAt(state);
     const add = (what, a, b, r, more) => { const R = Math.max(r, Math.min(far, 9)), d = Math.hypot(x - a, y - b) / R; if (d < 1) out.push({ what, d, ...more }); };
-    add('weight', w.x, w.y, 4, { key: 'weight' }); add('fly', f.x, f.y, 1.6, { key: 'fly' }); add('error', t.x, t.y, 1.6, { key: 'error' });
+    // (the weight is taken anywhere on its brass)
+    add('weight', w.x, clamp(y, w.y - w.h / 2, w.y + w.h / 2), Math.max(4, w.w / 2), { key: 'weight' }); add('fly', f.x, f.y, 1.6, { key: 'fly' }); add('error', t.x, t.y, 1.6, { key: 'error' });
     for (const v of V.order) { add('part', v.x, v.y, 2.6, { id: v.id, key: v.id }); const q = (chosen === v.id || v.kind === 'chain') && Art.sideAt(v); if (q) add('to', q.x, q.y, 2.6, { id: v.id, key: 'to' + v.id }); }
     for (const l of V.links) if (l.kind === 'chain' && l.from != null) { const q = Art.hookAt(l); add('hook', q.x, q.y, 1.6, { id: l.part, key: 'hook' + l.part }); }
     if (out.length) return above(out.sort((a, b) => a.d - b.d)[0]);
@@ -311,6 +312,8 @@ function mount(el, host = {}) {
   /** a part carried over the plate, from the palette or from where it was. It stays under the hand; a ring shows where it would go, and
    * near there it falls into place. What it drove stays where it is. Let go off the plate, it is taken away */
   function carry(ev, p, isNew, off = [0, 0]) {
+    // (one more than a plate may have is not carried, only said)
+    if (isNew && full(p.kind)) { ev.preventDefault(); return; }
     const from = isNew ? { ...state, parts: state.parts.concat(p) } : Pl.lifted(state, p.id), r = p.teeth / 2, lay = ['by', 'on', 'at', 'x', 'y'];
     const bare = Object.fromEntries(Object.entries(from.parts.find(q => q.id === p.id)).filter(([k]) => !lay.includes(k))), alone = (x, y) => ({ ...from, parts: from.parts.map(q => (q.id === p.id ? { ...bare, x, y } : q)) });
     const away = (m, [x, y]) => { const b = stage.getBoundingClientRect(); return m.clientX < b.left || m.clientX > b.right || m.clientY < b.top || m.clientY > b.bottom || x < -4 || y < -4 || x > W + 4 || y > H + 4; };
@@ -336,10 +339,16 @@ function mount(el, host = {}) {
       done(); fresh();
     });
   }
+  /** as many of a kind as a plate has room for: it says so */
+  const full = kind => {
+    const most = Pl.LIMIT[kind], no = most && state.parts.filter(q => q.kind === kind).length >= most;
+    if (no) say(msg('fourth-why-most', { most }));
+    return no;
+  };
   /** a tap in the palette: it goes where it turns, near what is in hand, or near the middle of what is seen */
   function dropIn(kind) {
-    const p = F.part(kind, state.next), id = state.next, most_ = Pl.LIMIT[kind];
-    if (most_ && state.parts.filter(q => q.kind === kind).length >= most_) { say(msg('fourth-why-most', { most: most_ })); return; }
+    if (full(kind)) return;
+    const p = F.part(kind, state.next), id = state.next;
     const mid = [clamp(cam.x + wide / cam.k / 2, 0, W), clamp(cam.y + tall / cam.k / 2, 0, H)], v = chosen && P_().parts.get(chosen), [x, y] = v ? [v.x, v.y] : mid;
     const best = Pl.drop(state, p, x, y, chosen); if (!best) { say(msg('fourth-why-room')); return; }
     if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }

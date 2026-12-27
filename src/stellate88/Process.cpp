@@ -1189,7 +1189,7 @@ uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
     return all;
 }
 
-void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
+void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
     const Song& S = cur->song;
     std::fill(rod, rod + numTracks, 0.f);
     float first = 0; // (a control of a track with no Fourth Hand of its own goes by the first of the song)
@@ -1211,6 +1211,22 @@ void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
             if (type == ev::ON) { keys.add(due[k].off, due[k].note, false); c.lowest = -1; }
             else if (type == ev::OFF) c.lowest = fourth::Unit::LET;
         }
+        // (and one played by hand or by a clip in this block: else what stands at its first sample would be missed)
+        const auto struck = [&](int in, int note, bool on) {
+            if (in >= n || note >= 12) return;
+            if (on) { keys.add(std::max(0, in), note, false); c.lowest = -1; }
+            else c.lowest = fourth::Unit::LET;
+        };
+        for (int k = 0; k < numLive; ++k)
+            if (liveQ[k].t == t && liveQ[k].at < sampleClock + uint64_t(n) && (liveQ[k].type == ev::ON || liveQ[k].type == ev::OFF))
+                struck(int(std::max(liveQ[k].at, sampleClock) - sampleClock), liveQ[k].note, liveQ[k].type == ev::ON);
+        for (int k = 0; k < nFf; ++k)
+            if (ffMidiBuf[size_t(k)].track == t && ffMidiBuf[size_t(k)].kind <= FreeMidiEvent::NoteOff)
+                struck(ffMidiBuf[size_t(k)].offset, ffMidiBuf[size_t(k)].note, ffMidiBuf[size_t(k)].kind == FreeMidiEvent::NoteOn);
+        for (int k = 0; k < numVoices && !c.held; ++k) { // (pressed before this block began)
+            const Voice& v = voices[size_t(t * numVoices + k)];
+            c.held = v.on && v.held && v.fadeStep <= 0 && v.note < 12;
+        }
         c.struck = &keys;
         c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = playing;
         c.keyPc = ((S.key % 12) + 12) % 12;
@@ -1223,7 +1239,12 @@ void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
         for (Posted& q : posted) if (q.whose == unit) q.round = fourthRound;
         for (int k = 0; k < notes && asked < int(std::size(postAsk)); ++k) {
             const auto& q = note[k];
-            if (q.to >= 0 && q.to != t && (q.to < S.nTracks || !q.vel)) postAsk[asked++] = { unit, q.in, asked, int16_t(q.to), uint8_t(q.note), uint8_t(q.vel) };
+            if (q.to >= 0 && q.to != t && (q.to < S.nTracks || !q.vel)) {
+                // (a kit has its pads from key 36 on, as a keyboard has them)
+                const int key = q.to < S.nTracks && S.tracks[size_t(q.to)].mode == MODE_DRUMS ? S.tracks[size_t(q.to)].padOfKey(q.note) : q.note;
+                postAsk[asked] = { unit, q.in, asked, int16_t(q.to), uint8_t(key), uint8_t(q.vel) };
+                ++asked;
+            }
         }
         if (s.fourth->works.rod.arbor >= 0) {
             if (!own) first = unit->rod();
@@ -2368,7 +2389,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
         inOrder(due, nd);
     }
-    fourthAhead(due, nd, p0, n);
+    fourthAhead(due, nd, nFf, p0, n);
 
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);

@@ -236,7 +236,8 @@ struct Unit::State {
         float power() const { return plates() ? plate.power() : !skins() ? struck.power() : skin.power() + wires.left * wires.left; }
     } anvil[CAMS];
     Reed reed[BELLOWS][REEDS];
-    float flow = 1;                          // how much air the train pumps
+    float flow[BELLOWS] = { 1, 1 };          // how much air each bellows' own wheel pumps
+    float air = 1;                           // and the first wheel, by what it runs at
     // what the block that comes has been given already (ahead): how the crank is, and where the works are
     struct Turn { int on = 0, off = 0; bool turns = false, loose = false; double inc = 0, p = 0; } now;
     bool moved = false, wasHeld = false;
@@ -485,7 +486,7 @@ struct Unit::State {
         for (int i = 0; i < TONGUES; ++i) on(i, 0);
         for (int k = 0; k < CAMS; ++k) struck(k, 0);
         for (auto& row : reed) for (int i = 0; i < REEDS; ++i) { row[i].wind = row[i].goal; row[i].at = 0.37f * float(i); }
-        flow = 1;
+        std::fill(flow, flow + BELLOWS, 1.f); air = 1;
         // (they are heard on the block's first sample)
         for (int k = hairs; k-- > 0;) train.sooner(hair[k], p);
         hold();
@@ -612,11 +613,14 @@ struct Unit::State {
     void sound(const Spec& s, float* L, float* R, int n) {
         const float glide = 1 - s88m::exp(float(-1 / (0.02 * sr)));
         const float swell = 1 - s88m::exp(float(-1 / (0.06 * sr))), ebb = 1 - s88m::exp(float(-1 / (0.16 * sr)));
-        // (a train at a third of its pace pumps all they need; one that stands, none)
-        const float pumps = std::clamp(float(train.speed[0] * FIRST / (0.3 * PACE)), 0.f, 1.f), lag = 1 - s88m::exp(float(-1 / (0.3 * sr)));
+        // (a wheel at a third of its pace pumps all its bellows need; one that stands, behind a clutch or a finger, none)
+        float pumps[BELLOWS] = {};
+        for (int k = 0; k < BELLOWS; ++k) if (const int a = works.bellow[k].arbor; a >= 0)
+            pumps[k] = std::clamp(float(train.speed[a] * FIRST / (0.3 * PACE * std::max(1e-3, std::fabs(works.rate[a])))), 0.f, 1.f);
+        const float lag = 1 - s88m::exp(float(-1 / (0.3 * sr)));
         bool bad = false;
         for (int x = 0; x < n; ++x) {
-            flow += (pumps - flow) * lag;
+            for (int k = 0; k < BELLOWS; ++k) flow[k] += (pumps[k] - flow[k]) * lag;
             level += (s.level - level) * glide;
             wood += (s.board - wood) * glide;
             const float shaken = lastBoard * lend;
@@ -628,7 +632,7 @@ struct Unit::State {
                 r += v * t.right;
             }
             for (int c = 0; c < CAMS; ++c) d += anvil[c].run();
-            for (int k = 0; k < BELLOWS; ++k) for (Reed& o : reed[k]) if (o.wind > 0 || o.goal > 0) d += 0.15f * o.run(swell, ebb, flow);
+            for (int k = 0; k < BELLOWS; ++k) for (Reed& o : reed[k]) if (o.wind > 0 || o.goal > 0) d += 0.15f * o.run(swell, ebb, flow[k]);
             lastBoard = board.run(force + d * STAND);
             const float b = lastBoard * wood * 2.4f + d, near = 1.25f - 0.75f * wood;
             l = (l * near + b) * 0.42f * level;
@@ -699,7 +703,9 @@ struct Unit::State {
         }
         if (!runs && ran) { free(); drop = true; }
         // (a wheel that stands pumps no air and lets nothing go: what it holds is let go too)
-        if ((!turns && !loose) || flow < 0.05f) drop = true;
+        const float runs_ = std::clamp(float(train.speed[0] * FIRST / (0.3 * PACE)), 0.f, 1.f);
+        air += (runs_ - air) * (1 - s88m::exp(float(-n / (0.3 * sr))));
+        if ((!turns && !loose) || air < 0.05f) drop = true;
         ran = runs;
         expect = clk.pos16 + clk.inc16 * n;
         pos = p;
@@ -822,7 +828,7 @@ int Unit::ahead(const Spec& s, int n, const Clock& clk, const FxCtx& c, Note* no
     if (!t) return 0;
     // (what the track's voices will say of its keys is not known yet: what they said last, and the keys that fall in this block)
     FxCtx x = c;
-    x.held = t->wasHeld;
+    x.held = t->wasHeld || c.held;
     for (int k = 0; c.struck && k < c.struck->n; ++k) if (c.struck->now[k].note < State::CRANK) x.held = true;
     if (c.lowest == LET) x.held = false;
     x.note = x.lowest = x.held ? 0 : -1;

@@ -136,6 +136,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
       return h('li', null, field(msg('fourth-step'), number('at' + k, n.s + 1, 1, p.len, s => change(i, { s: Math.round(s) - 1 }))),
         p.kind === 'box' && field(msg('fourth-note'), h('select', { class: 'pl-pick', 'data-k': 'key' + k, onchange: (/** @type {any} */ ev) => { change(i, { n: +ev.target.value }); g.again(); } }, Array.from({ length: F.TONGUES }, (_, q) => p.low + q).concat(n.n < p.low || n.n >= p.low + F.TONGUES ? [n.n] : []).map(q => h('option', { value: q, selected: q === n.n }, F.noteName(q))))),
         field(msg('fourth-hard'), number('hard' + k, n.v, 1, 127, v => change(i, { v: Math.round(v) }))),
+        p.kind === 'bellows' && field(msg('fourth-long'), number('long' + k, n.l, 1, p.len, l => change(i, { l: Math.round(l) }))),
         button(msg('fourth-pull-out'), 'bin', () => { g.does('notes', { part: p.id, value: p.notes.filter((/** @type {any} */ _, /** @type {number} */ q) => q !== i), len: p.len }); g.again(); }, { bare: true, k: 'out' + k }));
     })), button(msg('fourth-put-in'), 'plus', () => { add(); g.again(); }, { k: 'add' + p.id })];
   }

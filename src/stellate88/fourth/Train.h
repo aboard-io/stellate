@@ -285,13 +285,13 @@ public:
         }
         // the hammers
         {
-            struct Was { double hammer, speed, thrownAt; long turn; int step; int16_t thrown; bool bounced; } old[CAMS];
-            for (int c = 0; c < CAMS; ++c) old[c] = { hammer[c], hammerSpeed[c], thrownAt[c], turn[c], step_[c], thrown[c], bounced[c] };
+            struct Was { double hammer, speed, thrownAt; long turn; int step; int16_t thrown; bool bounced, loose; } old[CAMS];
+            for (int c = 0; c < CAMS; ++c) old[c] = { hammer[c], hammerSpeed[c], thrownAt[c], turn[c], step_[c], thrown[c], bounced[c], loose[c] };
             for (int c = 0; c < CAMS; ++c) {
                 const Cam& m = w.cam[c];
                 const int o = f.cam[c];
                 const Was x = o >= 0 ? old[o] : Was { 0, 0, 0, 0, 0, -1, false };
-                hammer[c] = x.hammer; hammerSpeed[c] = x.speed; thrownAt[c] = x.thrownAt; turn[c] = x.turn; step_[c] = x.step; thrown[c] = x.thrown; bounced[c] = x.bounced;
+                hammer[c] = x.hammer; hammerSpeed[c] = x.speed; thrownAt[c] = x.thrownAt; turn[c] = x.turn; step_[c] = x.step; thrown[c] = x.thrown; bounced[c] = x.bounced; loose[c] = x.loose;
                 bool alike = o >= 0 && f.goes[m.arbor] && f.arbor[m.arbor] == was.cam[o].arbor && m.falls == was.cam[o].falls && w.rate[m.arbor] == was.rate[was.cam[o].arbor];
                 for (int i = 0; i < m.falls && alike; ++i) alike = m.fall[i].turn == was.cam[o].fall[i].turn && m.fall[i].high == was.cam[o].fall[i].high;
                 if (alike) continue;
@@ -417,7 +417,8 @@ public:
             if (m.arbor < 0 || !m.falls) { hammer[c] = 0; continue; }
             double slope;
             const double top = rise(w, c, slope), g = down(w, c);
-            if (top > 0 && hammer[c] <= top) {
+            // (let go, it falls clear of its cam till it has struck, however fast the next step comes or soft its spring)
+            if (top > 0 && hammer[c] <= top && !loose[c]) {
                 hammer[c] = top;
                 hammerSpeed[c] = 0;
                 bounced[c] = false;
@@ -432,6 +433,7 @@ public:
                         const uint32_t key = bounced[c] ? 0 : owed(w, -1, when + f / STEPS + 1);
                         say(when + f / STEPS, thrownAt[c], w, m.arbor, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, m.arbor, c + 0.25)));
                     }
+                    loose[c] = false;
                     hammer[c] = 0;
                     hammerSpeed[c] = v * BOUNCE > 95 ? v * BOUNCE : 0; // (a stiff spring rattles)
                     bounced[c] = true;
@@ -444,7 +446,7 @@ public:
             if (m.arbor < 0 || !m.falls) { air[b] = 0; continue; }
             double slope;
             air[b] = lifts(w, b, angle[m.arbor] / ROUND, slope);
-            turns[m.arbor] -= BOARD * slope;
+            turns[m.arbor] -= BOARD * std::max(0., slope); // (on its way down the weight is spent on the air)
         }
         // the rod only rubs: what it draws one way it lets go the other
         if (w.rod.arbor >= 0) rubs[w.rod.arbor] += DRAG * std::fabs(s88m::cos(angle[w.rod.arbor] - ROUND * w.rod.when));
@@ -497,6 +499,8 @@ public:
             if (m.arbor < 0 || !m.falls) continue;
             const double is = (angle[m.arbor] + speed[m.arbor] * DT) / ROUND;
             for (int n = 0; n < m.falls && edge(w, c, turn[c], step_[c]) <= is; ++n) {
+                if (loose[c]) { if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; } continue; } // (it is in the air yet: that step has nothing to let go)
+                loose[c] = hammer[c] > 0;
                 thrown[c] = m.fall[step_[c]].id;
                 thrownAt[c] = double(turn[c]) + m.fall[step_[c]].turn;
                 if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
@@ -682,7 +686,7 @@ private:
     int8_t on[DISCS][PINS] = {};         // the tongue a pin has, or -1
     int16_t thrown[CAMS] = {};           // whose step let a hammer go, or -1
     double thrownAt[CAMS] = {};
-    bool bounced[CAMS] = {};
+    bool bounced[CAMS] = {}, loose[CAMS] = {};
 };
 
 } // namespace fourth

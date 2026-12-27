@@ -141,6 +141,10 @@ const START = [
 const start = (/** @type {string} */ id) => { const k = START.find(p => p.id === id) || START[0]; return read({ ...k.make(), preset: k.id }); };
 const find = (/** @type {any} */ s, /** @type {number} */ id) => s.parts.find((/** @type {any} */ p) => p.id === id);
 const boxOf = (/** @type {any} */ s) => s.parts.find((/** @type {any} */ p) => p.kind === 'box');
+/** the pad of a kit that is most like what a hammer strikes, by the pads' names: the first of them where none is */
+const LIKE = /** @type {Record<string, RegExp>} */ ({ skin: /KICK|^BD|BASS DR|BOOM/, snare: /SNARE|^SD|CLAP/, tom: /TOM|CONGA|BONGO|FRAME/, hat: /(?<!OPEN )(HAT|HH)(?! OPEN)/, openhat: /OPEN|^OH/,
+  crash: /CRASH|CYM|GONG/, ride: /RIDE|CYM/, cowbell: /COW|AGOGO/, block: /BLOCK|CLAVE|RIM/, bell: /BELL|AGOGO/, tambourine: /TAMB|SHAK/ });
+const padFor = (/** @type {any[]} */ kit, /** @type {string} */ what) => Math.max(0, (kit || []).findIndex(q => LIKE[what]?.test(String(q?.name || '').toUpperCase())));
 /** its notes are not the ones it came with */
 const changed = (/** @type {any} */ p) => p.kind === 'box' && (p.len !== p.cameLen || !Store.same(p.notes, p.came));
 /** the plate of a state: kept between looks */
@@ -149,7 +153,9 @@ const plates = new WeakMap(), plate = (/** @type {any} */ s) => { if (!plates.ha
 // ---------------------------------------------------------------- on a track, the box's notes are the track's first pattern
 const sheet = (/** @type {any} */ tr) => tr && tr.patterns && tr.patterns[0] || null;
 /** the state of a track's machine, with its box as the pattern has it @param {any} s @param {any} tr */
-const from = (s, tr) => {
+const from = (s, tr, song = M().song) => {
+  // (put on the very track that a part played, that part has its own sound again: a machine cannot play itself)
+  for (const q of s.parts) if (q.voice != null && song && song.tracks[q.voice] === tr) delete q.voice;
   const p = sheet(tr), box = p && boxOf(s);
   if (box) { box.len = whole(p.len, 1, SHEET, 16); box.notes = turnOf(p.notes, box.len, 'box'); }
   return s;
@@ -316,7 +322,7 @@ const acts = {
     if (a.track === a.t) return msg('fourth-why-itself');
     p.voice = a.track;
     if (p.kind === 'hammer' && a.note != null) p.note = whole(a.note, 12, 127, p.note);
-    else if (p.kind === 'hammer' && (tr.mode === 3) !== (p.note < 48)) p.note = tr.mode === 3 ? 36 : 48;
+    else if (p.kind === 'hammer' && (tr.mode === 3) !== (p.note < 48)) p.note = tr.mode === 3 ? 36 + padFor(tr.kit, p.what) : 48;
   },
   // (one whole turn: what the note editor or the step row has)
   notes: (s, a) => {

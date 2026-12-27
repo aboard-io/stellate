@@ -122,12 +122,27 @@ be asked before, in `tests/s88fourth.cpp`, `tests/fourth-hand.test.mjs`, `tests/
   and −23.6 LUFS.
 - On a phone the weight hangs in the first view, the foot is never covered, and the card folds.
 
+A second reader's fourteen were looked at too. Six were mended above. Then:
+
+- A hammer let go falls clear of its cam till it has struck: a soft spring struck 0 of 32 blows, and now strikes all of them. A
+  fast roll still asks for a heavier weight, and the page says so.
+- A hammer that plays a kit strikes the pad it is given: key 36 is the first pad. It took the fifth. What is written as notes has a
+  kit of its own, a recorded drum for each thing struck.
+- A drum tuned very high dies away at a slow sample rate, where it grew. Bellows behind a clutch run out of breath as it stands,
+  and their board no longer drives the train as it falls.
+- A crank pressed before the song starts plays the first beat. Put on the very track that a part played, the part sounds by itself.
+- The step row shows its lines, and a finger scrolls past it. The weight is taken anywhere on its brass. A second box is refused
+  before it is carried. The rod's tab is there on every track that it can move.
+
 ## What is not done
 
 - **The strummer and the marble** are left out. A strummer is a box whose notes are close together; a marble was dice with a
   picture, until it has physics of its own.
 - **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
   track's instrument. In a rack or in the lab it turns and moves nothing.
+- **Left of the second reader's:** a clutch takes hold at once, with no slip, and ways and adders rub nothing; no machine to start
+  from has a step wheel; a box put on a track with notes has that track's, and so shows its badge at once; the pitch lock is by
+  semitones; on a phone the hammer's card is long, and has to be scrolled.
 - **In a rack** a part cannot be given to a track, and the box's notes are changed by numbers in the plain view. On a phone the
   card may lie in a corner of the panel that is out of sight; the plain view has all of it.
 - **Edit notes** from the lab puts the machine on a track first, and what is changed there is that track's machine, not the

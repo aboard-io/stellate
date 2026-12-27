@@ -199,8 +199,8 @@ struct Skin {
     }
     float run() {
         // the skin is tighter while it is far out: the pitch starts high and falls
-        const float turn = TURN * hz * 0.55f * tight * tight / float(rate);
-        const float c = 1 - turn * turn * 0.5f, s = turn;
+        const float turn = std::min(0.7f, TURN * hz * 0.55f * tight * tight / float(rate));
+        const float c_ = 1 - turn * turn * 0.5f, whole = 1 / std::sqrt(c_ * c_ + turn * turn), c = c_ * whole, s = turn * whole; // (it turns, and grows no louder)
         float out = 0;
         for (int i = 0; i < MODES; ++i) out += mode[i].run();
         if (tight > 1e-4f) for (int i = 0; i < OWN; ++i) {

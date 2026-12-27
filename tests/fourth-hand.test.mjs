@@ -19,10 +19,10 @@ for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/autom
 const F = ctx.S88Fourth, H = ctx.S88Hosts, M = ctx.S88, O = ctx.S88Ops, E = ctx.S88Edits;
 const dir = process.env.S88_ENGINE_DIR ? resolve(root, process.env.S88_ENGINE_DIR) : ui(''), S88Engine = require(join(dir, 's88engine.js')), wasmBinary = readFileSync(join(dir, 's88engine.wasm')), SR = 48000, N = 128;
 
-async function engine(song) {
+async function engine(song, rate = SR) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  m._s88_init(SR, N);
+  m._s88_init(rate, N);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
   const render = secs => {
     const n = Math.ceil(secs * SR / N), L = new Float32Array(n * N), R = new Float32Array(n * N), at = f => (f() >> 2);
@@ -160,4 +160,54 @@ test('a part lifted out and set back: what its teeth meet turns again, whichever
       assert(f, id + ' ' + v.id); assert.equal(turns(P.set(alone, f.part)), was, `${id}: ${v.kind} ${v.id} back in its place`);
     }
   }
+});
+
+// ---- what a second reader found
+const alone = (part, more = {}) => F.read({ ...F.start('empty'), felt: 0, board: 50, level: 80, parts: [].concat(part), ...more });
+const every = n => Array.from({ length: n }, (_, s) => ({ s, v: 100 }));
+test('sixteen steps on eight teeth, or on a soft spring, are all struck', async () => {
+  const e = await engine(M.initSong(1));
+  const blows = s => { const l = e.call('fourthHits', F.spec(s), 0, 32), out = []; for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 4 && l[i + 1] >= 0 && l[i + 1] < 32) out.push(l[i + 1]); return new Set(out).size; };
+  // (so many lifts ask for a heavier weight: with the usual one the train stalls, and says so)
+  const fast = blows(alone(F.part('hammer', 2, { teeth: 8, by: 1, at: 42, len: 16, notes: every(16) }), { drive: { fly: 50, error: 0, weight: 8 } })), soft = blows(alone(F.part('hammer', 2, { teeth: 16, by: 1, at: 42, len: 16, spring: 0, notes: every(16) })));
+  console.log(`     in two bars: ${fast} of 64 on eight teeth, ${soft} of 32 on no spring`); assert.ok(fast >= 62, 'fast ' + fast); assert.ok(soft >= 28, 'soft ' + soft);
+});
+test('a drum of the highest pitch dies away, at the slowest rate the engine has too', async () => {
+  for (const rate of [16000, 48000]) {
+    const e = await engine(F.song(alone(F.part('hammer', 2, { teeth: 16, by: 1, at: 42, len: 16, hz: 4000, pad: 0, notes: [{ s: 2, v: 127 }] }))), rate); e.call('play');
+    const { L } = e.render(1.8 * rate / SR), ten = Math.round(rate / 10), loud = Array.from({ length: 18 }, (_, k) => Math.hypot(...L.subarray(k * ten, (k + 1) * ten))), top = loud.indexOf(Math.max(...loud));
+    assert.ok(loud[top] > 0.05 && top <= 3, `${rate}: loudest at once, not ${top}`); assert.ok(loud[top + 5] < loud[top] / 3, 'and it dies away');
+  }
+});
+/** a song: the machine on track 1, and beside it a track of its own making */
+const pair = (state, make) => {
+  let g = M.initSong(2); g = O.applyAll(g, F.keep(state, g, O, E).ops); g.bpm = 120;
+  make(g.tracks[0], g); return g;
+};
+test('a hammer that plays a kit strikes the pad it is given: key 36 is the first', async () => {
+  const pad = (hz, k) => M.patch({ name: 'P' + k, filter: 0, ops: [M.op({ type: 'OSC', wave: 0, fixed: 1, hz, keytrack: 0, level: 90, vel: 0, env: { a: 0, d: 400, s: 0, r: 50 } })] });
+  const kit = Array.from({ length: 8 }, (_, k) => pad(k === 0 ? 220 : k === 4 ? 880 : 3000, k));
+  const s = alone(F.part('hammer', 2, { teeth: 16, by: 1, at: 42, len: 16, notes: [{ s: 4, v: 110 }], voice: 0, note: 36 }));
+  const e = await engine(H.expand(pair(s, t => Object.assign(t, { mode: 3, kit, patterns: [M.newPattern('A', 16)] })))); e.call('play');
+  const x = e.render(1.5).L, at = hz => { let a = 0, b = 0; for (let i = 24000; i < 40000; ++i) { a += x[i] * Math.cos(2 * Math.PI * hz * i / SR); b += x[i] * Math.sin(2 * Math.PI * hz * i / SR); } return Math.hypot(a, b); };
+  assert.ok(at(220) > 20 * at(880) && at(220) > 1, `pad 1 ${at(220).toFixed(1)}, pad 5 ${at(880).toFixed(1)}`);
+});
+test('its crank pressed by hand: what stands at the first sample is heard on the other track too', async () => {
+  const s = alone(F.part('hammer', 2, { teeth: 16, by: 1, at: 42, len: 16, notes: [{ s: 0, v: 110 }, { s: 8, v: 110 }], voice: 0, note: 60 }));
+  const g = H.expand(pair(s, t => Object.assign(t, { patch: M.patch({ name: 'S', ops: [M.op({ type: 'OSC', level: 90, env: { a: 0, d: 100, s: 0, r: 20 } })] }) })));
+  const at = g.tracks.length - 1; g.tracks[at].patterns.forEach(p => { p.notes = []; });
+  const e = await engine(g); e.call('noteOn', at, 0, 100); e.call('play');
+  const a = e.render(0.4), first = level({ L: a.L, R: a.R });
+  assert.ok(first > -60, 'the first blow ' + first.toFixed(1));
+});
+test('bellows behind a clutch sound while it turns and are out of breath while it stands', async () => {
+  const clutch = F.part('clutch', 2, { teeth: 16, by: 1, at: 42 }), s = alone([clutch, F.part('bellows', 3, { teeth: 16, by: 2, at: 0, len: 16, notes: [{ s: 0, l: 12, v: 100 }] })]);
+  const { e, L, R } = await played(s, 8, 120), bars = Array.from({ length: 4 }, (_, k) => level({ L: L.subarray(k * 2 * SR + SR * 1.2, (k * 2 + 2) * SR), R: R.subarray(k * 2 * SR + SR * 1.2, (k * 2 + 2) * SR) }));
+  console.log('     bar by bar: ' + bars.map(v => v.toFixed(1)).join(' ')); assert.ok(Math.max(...bars) - Math.min(...bars) > 20 || Math.max(...bars) < -80);
+});
+test('put on the track that a part plays, that part has its own sound again', () => {
+  let g = M.initSong(2); const s = alone(F.part('hammer', 2, { teeth: 16, by: 1, at: 42, notes: [{ s: 0, v: 100 }], voice: 0 }));
+  g = O.applyAll(g, H.mountOps(g, 0, 'fourth', { state: s }));
+  assert.equal(F.from(F.read(g.tracks[0].host.state), g.tracks[0], g).parts[0].voice, undefined);
+  const spec = JSON.stringify(H.expand(g).tracks[0].inserts[0]); assert.ok(!/"to":0/.test(spec), 'the engine is told so');
 });

@@ -39,7 +39,7 @@ if (F) {
       return /^RACK /.test(dst) ? [] : [{ ...r, dst }];
     },
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
-      const tr = F.track(F.from(F.read(state), o.song.tracks[o.t]), o.t, o.song); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      const tr = F.track(F.from(F.read(state), o.song.tracks[o.t], o.song), o.t, o.song); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
       return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: F.held(pat.len) }) };
     } });
 }

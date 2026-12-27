@@ -1,6 +1,10 @@
 /* A row of steps (ui/kit/step-row.js): eight or sixteen to a line, a hit a bar as high as it is hard. --c: its colour */
-.lp-steps { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border: var(--b1, 1px solid var(--pl-line)); border-radius: var(--r, 6px); background: var(--screen-bg, #fff); }
-.lp-step { position: relative; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line, var(--pl-line)); border-bottom: 1px solid var(--line, var(--pl-line)); background: none; color: var(--ink, var(--pl-ink)); cursor: pointer; touch-action: none; }
+.lp-steps { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border: var(--b1, 1px solid var(--pl-line)); border-radius: var(--r, 6px); background: var(--screen-bg, #fff); }
+.lp-step { position: relative; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line, var(--pl-line)); border-bottom: 1px solid var(--line, var(--pl-line)); background: none; color: var(--ink, var(--pl-ink)); cursor: pointer; touch-action: pan-y; }
+/* (a plain button's rule would take the lines between them away) */
+.lp-steps .lp-step { border: solid var(--line, var(--pl-line)); border-width: 0 1px 1px 0; }
+/* (up and down on a hit is how hard it is; anywhere else a finger scrolls what the row stands in) */
+.lp-step.on { touch-action: none; }
 .lp-step.beat { background: color-mix(in srgb, var(--ink, var(--pl-ink)) 9%, transparent); } .lp-step:disabled { visibility: hidden; }
 .lp-step small { position: absolute; left: 3px; bottom: 1px; font: 400 12px var(--sans, inherit); color: var(--mut, var(--pl-soft)); pointer-events: none; }
 .lp-step.now { background: color-mix(in srgb, var(--amber, #e8a31c) 60%, transparent); } .lp-step.now small { color: var(--ink, var(--pl-ink)); }
