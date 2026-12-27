@@ -157,6 +157,23 @@ function songs(groups, index, msg) {
   return out;
 }
 
+// A composer's folder has one for each set of pieces, in the shelf's order, and those are in the order of the set
+function scores(families, title) {
+  const base = 'lib/songs/@scores', sets = root.S88Shelf?.SETS || [];
+  const last = f => f.name === 'Traditional';
+  const at = (a, b) => (a.no || 0) - (b.no || 0) || byName(a, b);
+  return families.slice().sort((a, b) => last(a) - last(b) || byName(a, b)).map(f => {
+    const id = base + '/' + f.id, pieces = f.items.filter(named).sort(at);
+    return folder(id, title(f.name), () => {
+      const parts = Array.from(group(pieces, e => e.set || ''))
+        .sort(([a], [b]) => sets.indexOf(a) - sets.indexOf(b));
+      return parts.flatMap(([set, list]) => set
+        ? [folder(id + '/' + set, title(set), () => list.map(e => item('lib/songs', e)), list.length, list[0].icon)]
+        : list.map(e => item('lib/songs', e)));
+    }, pieces.length, 'studyNotes');
+  });
+}
+
 function genre(e, msg) {
   const { bpm, year, place } = e.src.raw;
   const date = year < 0 ? msg('unit-year-bc', { year: String(-year) }) : year;
@@ -210,7 +227,7 @@ function shelves(options, msg) {
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
-  const scores = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const printed = song.filter(f => f.items[0].src?.kind === 'repertoire');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
   function shelf(key, families, first) {
@@ -234,9 +251,13 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || scores.length) {
-    const all = shelf('songs', scores, () => songs(song, disks, msg));
-    all.total += disks.filter(named).length + (mine?.items.length || 0);
+  if (disks.some(named) || mine || printed.length) {
+    const all = shelf('songs', [], () => {
+      const out = songs(song, disks, msg);
+      if (printed.length) out.push(within('lib/songs/@scores', msg('folder-scores'), scores(printed, folders.title), 'studyNotes'));
+      return out;
+    });
+    all.total = printed.reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');
   if (styles.length) {

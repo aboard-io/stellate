@@ -283,7 +283,7 @@ Seven printed dances come with the notes worked out by bar, in [repertoire](../u
 | [Musette](../ui/spl/repertoire/musette.spl) | The low held notes change under the tune | [The same notebook, BWV Anh. 126](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30), [Mutopia 79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79) |
 | [Slip Jig](../ui/spl/repertoire/slip-jig.spl) | Three groups of three. The first is dotted and the others are even | [Ryan's Mammoth Collection, 1883, p. 136](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136), typed in from the print |
 
-These are studies with cues. The Library's [scores](../ui/spl/scores) are 108 whole public-domain pieces, brought in by [another tool](#import-a-score).
+These are studies with cues. The Library's [scores](../ui/spl/scores) are whole pieces in the public domain, a folder for each composer, brought in by [another tool](#import-a-score).
 
 ## A score you can roll
 

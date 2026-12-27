@@ -1082,6 +1082,7 @@ folder-aging-machines = Aging machines
 folder-ambient-and-experiment = Ambient and experiment
 folder-analogue = Analogue
 folder-asia = Asia
+folder-bagatelles = Bagatelles and other piano pieces
 folder-bands = Bands
 # Bass guitars and basses.
 folder-bass = Bass
@@ -1101,7 +1102,6 @@ folder-chips = Chips
 folder-chords = Chords
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
-folder-dances-marches-and-brass = Dances, marches and brass
 folder-demo-songs = Demo songs
 # Distortion.
 folder-drive = Drive
@@ -1121,13 +1121,7 @@ folder-finding-the-way = Finding the way
 folder-fm = FM
 folder-folk-of-europe = Folk of Europe
 folder-follow-along = Follow along
-folder-for-keyboard = For keyboard
-folder-for-lute-and-guitar = For lute and guitar
-folder-for-organ = For organ
 folder-for-recordings = For recordings
-folder-for-strings = For strings
-# Music written for singers.
-folder-for-voices = For voices
 # A folder that holds things from one letter, name or year to another: A to F.
 folder-grooves = Grooves
 folder-guitar = Guitar
@@ -1178,6 +1172,7 @@ wave-free = Free
 wave-row-hint = Drag across to move along X
 # Starting points for a NEURON voice.
 folder-neuron-voices = NEURON voices
+folder-nocturnes = Nocturnes
 # Commands that write notes.
 folder-notes = Notes
 folder-whole-instruments = Whole instruments
@@ -1185,8 +1180,10 @@ folder-whole-instruments = Whole instruments
 folder-operators = Operators
 folder-optical-toys = Optical toys
 folder-organs-and-reeds = Organs and reeds
+folder-other-works = Other works
 folder-panels = Panels
 folder-patterns = Patterns
+folder-piano-sonatas = Piano sonatas
 folder-pianos-and-keys = Pianos and keys
 # Effects that change how high a sound is.
 folder-pitch = Pitch
@@ -1194,6 +1191,7 @@ folder-pitch = Pitch
 folder-playing = Playing
 folder-plucked-strings = Plucked strings
 folder-pop = Pop
+folder-preludes = Preludes
 folder-punk-goth-and-metal = Punk, goth and metal
 # Commands for recording sound.
 folder-recording = Recording
@@ -1202,9 +1200,11 @@ folder-rhythm = Rhythm
 folder-rock = Rock
 folder-rooms = Rooms
 folder-sampled = Sampled
+folder-scores = Scores
 # Music for films and games.
 folder-screen = Screen
 folder-song = Song
+folder-songs-without-words = Songs Without Words
 folder-soul-funk-and-gospel = Soul, funk and gospel
 folder-space = Space
 folder-spectra-and-grains = Spectra and grains
@@ -1216,6 +1216,8 @@ folder-texture = Texture
 folder-things-to-play-with = Things to play with
 folder-titles-and-television = Titles and television
 folder-to-start-with = To start with
+# Music with no known composer.
+folder-traditional = Traditional
 folder-video = Video
 # Singing sounds.
 folder-voice = Voice

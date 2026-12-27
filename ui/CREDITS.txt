@@ -701,3 +701,46 @@ subject to the pretty light restrictions detailed below.
 ###  See http://www.festvox.org/cmu_arctic/ for more details              ##
 ###                                                                       ##
 ############################################################################
+
+
+15. The scores (ui/spl/scores, listed in ui/spl/scores/index.json)
+------------------------------------------------------------------
+The music is in the public domain. Each edition was put into notation by the people named in its script and in the
+index, with its source and its licence: the public domain and CC0 for most. Every script was made from its edition by
+tools/import_midi.mjs, which reads the notes into steps and writes out the repeats and the ornaments; its head says what else differs. Those made
+from an edition under CC BY-SA are under that same licence, and are apart from the program, which only opens them:
+  https://creativecommons.org/licenses/by-sa/3.0/
+  https://creativecommons.org/licenses/by-sa/4.0/
+The editions that ask for a credit:
+- Prelude 24 in B minor, BWV 869 (Johann Sebastian Bach). Heikki Junes, Mutopia-2015/09/07-2049. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049
+- Goldberg Variations: Aria, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/01/22-979. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979
+- Goldberg Variation 5, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1406. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1406
+- Goldberg Variation 8, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1408. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1408
+- Goldberg Variation 10, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1387. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1387
+- Goldberg Variation 11, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1409. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1409
+- Goldberg Variation 13, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1411. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1411
+- Goldberg Variation 17, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/24-1414. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1414
+- Goldberg Variation 18, BWV 988 (Johann Sebastian Bach). Benjamin D. Esham, Mutopia-2014/03/25-1076. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1076
+- Goldberg Variation 20, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/05/24-1416. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1416
+- Goldberg Variation 22, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1417. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1417
+- Goldberg Variation 23, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1418. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1418
+- Goldberg Variation 29, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/08/05-1421. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1421
+- Nocturne in B major, Op. 9 No. 3 (Frederic Chopin). Glen Larsen, Mutopia-2014/05/26-1955. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1955
+- Nocturne in D flat major, Op. 27 No. 2 (Frederic Chopin). Scott Horne and Keith OHara, Mutopia-2012/02/12-486. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486
+- Prelude in A minor, Op. 28 No. 2 (Frederic Chopin). Donald Axel, Mutopia-2013/03/23-494. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494

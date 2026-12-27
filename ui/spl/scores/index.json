@@ -13,6 +13,7 @@
   "length": "1:30",
   "about": "A slow processional dance in four parts. The drum repeats one figure from start to finish.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Peter Chubb",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1"
  },
  {
@@ -29,6 +30,7 @@
   "length": "0:46",
   "about": "A song about a cricket. Hear short chords thrown between pairs of voices, like chirps.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Peter Chubb",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339"
  },
  {
@@ -45,6 +47,7 @@
   "length": "6:28",
   "about": "A long part-song about birds. In the middle the four voices stop singing words and trade bird calls.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Till Rettig",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=796"
  },
  {
@@ -61,6 +64,7 @@
   "length": "2:06",
   "about": "The voices start together in plain chords, then answer each other one at a time.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stan Sanderson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=412"
  },
  {
@@ -77,6 +81,7 @@
   "length": "1:20",
   "about": "Five voices, one short verse. The second half of the tune comes back with new words.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Peter Chubb",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=302"
  },
  {
@@ -93,6 +98,7 @@
   "length": "0:51",
   "about": "A German carol. Listen for the bar lines that seem to shift as the tune stretches a beat.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Thomas Scharkowski",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175"
  },
  {
@@ -109,6 +115,7 @@
   "length": "1:25",
   "about": "A short figure climbs step by step, a little higher each time, to the top of the tune.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Peter Chubb",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1691"
  },
  {
@@ -125,6 +132,7 @@
   "length": "2:13",
   "about": "A stately dance for the vihuela, a Spanish cousin of the lute. Chords alternate with short runs.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Jeff Covey",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=24"
  },
  {
@@ -141,6 +149,7 @@
   "length": "0:50",
   "about": "Melody and bass on one lute. Listen for E major answering A minor and the second strain opening in C major.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Aaron Fontaine",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=109"
  },
  {
@@ -157,6 +166,7 @@
   "length": "0:46",
   "about": "The gigue of an early keyboard suite. Its short theme starts in one hand and is taken up by the other.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Alexandre Benéteau",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=353"
  },
  {
@@ -173,6 +183,7 @@
   "length": "1:04",
   "about": "A prelude for the baroque guitar, mostly one running line with a few chords.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stan Sanderson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380"
  },
  {
@@ -189,6 +200,7 @@
   "length": "2:17",
   "about": "The hymn tune sings on top with added turns, over quiet inner parts.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Dieter Leber",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1683"
  },
  {
@@ -205,6 +217,7 @@
   "length": "2:07",
   "about": "Broken chords and fast scales in twelve quick beats to the bar.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Bas Wassink",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=139"
  },
  {
@@ -221,6 +234,7 @@
   "length": "0:44",
   "about": "A fanfare tune on the trumpet over organ, from music for a fireworks show in London.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Cyprien Lecourt",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864"
  },
  {
@@ -237,6 +251,7 @@
   "length": "1:26",
   "about": "A country dance. The left hand imitates a drum with the same low note.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ludovic Sardain",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=487"
  },
  {
@@ -253,11 +268,12 @@
   "length": "2:08",
   "about": "A rondeau: the opening tune returns after each new section. Its big leaps shape every bar.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ludovic Sardain",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407"
  },
  {
   "id": "bach-prelude-c",
-  "title": "Prelude in C major, BWV 846",
+  "title": "Prelude 1 in C major, BWV 846",
   "composer": "Johann Sebastian Bach",
   "year": "1722",
   "family": "HARPSICHORD",
@@ -269,11 +285,14 @@
   "length": "2:11",
   "about": "One broken chord a bar, nothing else. The harmony does all the work.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5"
+  "credit": "Tobias Erbsland",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5",
+  "set": "The Well-Tempered Clavier, Book I",
+  "no": 1
  },
  {
   "id": "bach-fugue-c",
-  "title": "Fugue in C major, BWV 846",
+  "title": "Fugue 1 in C major, BWV 846",
   "composer": "Johann Sebastian Bach",
   "year": "1722",
   "family": "HARPSICHORD",
@@ -285,7 +304,10 @@
   "length": "1:42",
   "about": "Four voices, one subject. It overlaps itself again and again before the last page settles.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=4"
+  "credit": "Andreas Scherer",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=4",
+  "set": "The Well-Tempered Clavier, Book I",
+  "no": 1.5
  },
  {
   "id": "bach-invention-8",
@@ -301,7 +323,9 @@
   "length": "1:00",
   "about": "The left hand chases the right one bar behind.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61"
+  "credit": "Allen Garvin",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61",
+  "set": "Other works"
  },
  {
   "id": "bach-menuet-g",
@@ -317,6 +341,7 @@
   "length": "1:33",
   "about": "A dance from the notebook for Anna Magdalena Bach. It was long thought to be by J. S. Bach.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Allen Garvin",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75"
  },
  {
@@ -333,7 +358,9 @@
   "length": "1:14",
   "about": "Two lines on one lute. When the tune goes up, the bass usually goes down.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1743"
+  "credit": "Rudy Matela",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1743",
+  "set": "Other works"
  },
  {
   "id": "bach-prelude-lute",
@@ -349,7 +376,9 @@
   "length": "1:31",
   "about": "The same broken-chord figure in every bar, over a bass that moves slowly down.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=60"
+  "credit": "Jakob Bagterp",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=60",
+  "set": "Other works"
  },
  {
   "id": "bach-toccata-fugue",
@@ -365,7 +394,9 @@
   "length": "8:44",
   "about": "Free, dramatic opening runs, then a fugue on a subject that keeps returning to one note.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780"
+  "credit": "Anonymous",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780",
+  "set": "Other works"
  },
  {
   "id": "bach-kommst-du",
@@ -381,7 +412,9 @@
   "length": "3:23",
   "about": "A dancing violin-like line above, a walking bass below, and the hymn in long notes between.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726"
+  "credit": "Urs Metzger",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726",
+  "set": "Other works"
  },
  {
   "id": "bach-o-haupt",
@@ -397,7 +430,9 @@
   "length": "1:08",
   "about": "A hymn in four parts. The tune is simple. The voices under it change the harmony at each return.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107"
+  "credit": "dwb",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107",
+  "set": "Other works"
  },
  {
   "id": "bach-contrapunctus-1",
@@ -413,7 +448,9 @@
   "length": "2:56",
   "about": "A plain fugue on one theme, here for strings. Count the entries: alto, soprano, bass, tenor.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=693"
+  "credit": "Pierre-Luc Gauthier",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=693",
+  "set": "Other works"
  },
  {
   "id": "mozart-alla-turca",
@@ -429,6 +466,7 @@
   "length": "2:02",
   "about": "The left hand imitates the drums and cymbals of a Turkish band, loudest in the A major refrain.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Rune Zedeler and Chris Sawer",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108"
  },
  {
@@ -445,6 +483,7 @@
   "length": "4:59",
   "about": "Slow broken chords, a sad song, sudden runs, and then a bright ending in D major.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Andrés Necochea",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2034"
  },
  {
@@ -461,6 +500,7 @@
   "length": "0:42",
   "about": "Two horns with nothing else. Both parts use mostly the notes a horn plays without valves.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Han-Wen Nienhuys",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=390"
  },
  {
@@ -477,6 +517,7 @@
   "length": "5:39",
   "about": "A fanfare for strings, then a softer second tune. The fanfare returns halfway and near the end.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Anonymous",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900"
  },
  {
@@ -493,7 +534,10 @@
   "length": "2:45",
   "about": "The famous tune comes three times, with a bright episode and a stormy one between.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931"
+  "credit": "Stelios Samelis",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931",
+  "set": "Bagatelles and other piano pieces",
+  "no": 59
  },
  {
   "id": "beethoven-pathetique-2",
@@ -509,7 +553,10 @@
   "length": "4:56",
   "about": "A singing tune over quiet broken chords. The inner notes change from fours to triplets later on.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=295"
+  "credit": "Chris Sawer",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=295",
+  "set": "Piano sonatas",
+  "no": 13.2
  },
  {
   "id": "schubert-moment-3",
@@ -525,6 +572,7 @@
   "length": "1:49",
   "about": "A short dance with small grace notes. It slips into the major at the end.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Claude Chaudron",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023"
  },
  {
@@ -541,6 +589,7 @@
   "length": "5:41",
   "about": "One long tune over ripples that never stop. The middle turns dark, with a rumbling bass.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ph. Raynaud",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193"
  },
  {
@@ -557,7 +606,10 @@
   "length": "2:36",
   "about": "The left hand rocks like a boat under a song in thirds.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1741"
+  "credit": "Ryan Prince",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1741",
+  "set": "Songs Without Words",
+  "no": 12
  },
  {
   "id": "chopin-prelude-4",
@@ -573,7 +625,10 @@
   "length": "2:09",
   "about": "The tune hardly moves. The chords under it sink one note at a time.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=921"
+  "credit": "Roland Goretzki",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=921",
+  "set": "Preludes",
+  "no": 4
  },
  {
   "id": "chopin-raindrop",
@@ -589,7 +644,10 @@
   "length": "5:00",
   "about": "One repeated note runs through nearly all of it, soft at first, then heavy in the dark middle.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471"
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471",
+  "set": "Preludes",
+  "no": 15
  },
  {
   "id": "chopin-minute-waltz",
@@ -605,7 +663,9 @@
   "length": "1:36",
   "about": "The right hand circles one note before it runs off. The middle section slows to a song.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483"
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483",
+  "set": "Other works"
  },
  {
   "id": "chopin-revolutionary",
@@ -621,7 +681,9 @@
   "length": "2:13",
   "about": "The left hand never stops running. The tune above it is made of short, angry calls.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743"
+  "credit": "Roland Goretzki",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743",
+  "set": "Other works"
  },
  {
   "id": "chopin-fantaisie-impromptu",
@@ -637,7 +699,9 @@
   "length": "4:28",
   "about": "Four notes in the right hand against three in the left, then a slow song in the middle.",
   "licence": "Public Domain (Mutopia Project)",
-  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693"
+  "credit": "Guy D. Lederfein",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693",
+  "set": "Other works"
  },
  {
   "id": "schumann-foreign-lands",
@@ -653,6 +717,7 @@
   "length": "1:13",
   "about": "A tune on top, a bass below, and triplets shared by the two hands in the middle.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ying-Chun Liu",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354"
  },
  {
@@ -669,6 +734,7 @@
   "length": "2:27",
   "about": "The same rising phrase starts eight times. Listen for how far it reaches each time.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ying-Chun Liu",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504"
  },
  {
@@ -685,6 +751,7 @@
   "length": "5:32",
   "about": "Three notes start the tune. They come back upside down, in the bass, and in the middle voices.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Aron Fay",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535"
  },
  {
@@ -701,6 +768,7 @@
   "length": "2:26",
   "about": "One creeping tune over and over. It starts low and soft and gets higher, louder and faster.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Coyau",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888"
  },
  {
@@ -717,6 +785,7 @@
   "length": "5:34",
   "about": "A march that swells to full chords, a quiet middle like a conversation, and the march again.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "David Whipple",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=781"
  },
  {
@@ -733,6 +802,7 @@
   "length": "4:06",
   "about": "A warm chordal tune, a hesitant middle section with harp-like runs, and the tune again.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Till Rettig",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1171"
  },
  {
@@ -749,6 +819,7 @@
   "length": "0:57",
   "about": "A sad song over a held bass note. The middle lightens for a few bars.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "David McNamara",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080"
  },
  {
@@ -765,6 +836,7 @@
   "length": "0:49",
   "about": "Quick five-note bursts over plain chords, first in the right hand, then in the left.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Bas Wassink",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203"
  },
  {
@@ -781,6 +853,7 @@
   "length": "3:17",
   "about": "G major seventh and D major seventh rock back and forth under a slow tune. The ending is in D minor.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Evin Robertson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37"
  },
  {
@@ -797,6 +870,7 @@
   "length": "2:42",
   "about": "The most solemn of the three. Low bass notes ring under a tune in the minor.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Evin Robertson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=39"
  },
  {
@@ -813,6 +887,7 @@
   "length": "5:04",
   "about": "It begins almost without a beat. The flowing middle section makes the pulse clear, then it fades.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Keith OHara",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778"
  },
  {
@@ -829,6 +904,7 @@
   "length": "4:05",
   "about": "Triplets in one hand against pairs in the other, so the line seems to float.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Keith OHara",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777"
  },
  {
@@ -845,6 +921,7 @@
   "length": "3:09",
   "about": "A malaguena for piano. Hear guitar strumming, then a free, sung passage in the middle.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "David Surtees",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=898"
  },
  {
@@ -861,6 +938,7 @@
   "length": "2:37",
   "about": "Written when he was about fifteen. A long tune over thick, repeated chords.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Guy D. Lederfein",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1029"
  },
  {
@@ -877,6 +955,7 @@
   "length": "3:52",
   "about": "A long, gentle tune over a flowing left hand. The phrases are five bars, not four.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Pierre Pouillon",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=936"
  },
  {
@@ -893,6 +972,7 @@
   "length": "3:41",
   "about": "A calm horn song over piano, a livelier middle, and the song again.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Jay Anderson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1055"
  },
  {
@@ -909,6 +989,7 @@
   "length": "3:20",
   "about": "A light dance for strings and one triangle. The violins glide while the rest pluck.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Deborah Lowrey",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=281"
  },
  {
@@ -925,6 +1006,7 @@
   "length": "4:00",
   "about": "The tune answers itself, loud then soft. The left hand keeps time like a small band.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Chris Sawer",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=263"
  },
  {
@@ -941,6 +1023,7 @@
   "length": "4:21",
   "about": "A slow Mexican serenade. The bass has the rhythm of a habanera, not a march.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=482"
  },
  {
@@ -957,6 +1040,7 @@
   "length": "4:24",
   "about": "A waltz with ragtime accents. The strains change key, and the first one keeps coming back.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463"
  },
  {
@@ -973,6 +1057,7 @@
   "length": "3:39",
   "about": "The trio tune comes back three times, louder each time, with a noisy break between.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Benjamin Bloomfield",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=626"
  },
  {
@@ -989,6 +1074,7 @@
   "length": "2:08",
   "about": "Two voices on one guitar. The tune walks in dotted notes over a slower bass.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Jakob Bagterp",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=64"
  },
  {
@@ -1005,6 +1091,7 @@
   "length": "1:40",
   "about": "A tiny piece in two halves: E major, then E minor. Here two guitars share it.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Jeffrey Olson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103"
  },
  {
@@ -1021,6 +1108,7 @@
   "length": "0:56",
   "about": "Three quick repeated notes follow each bass note. The tune is in the slower notes.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Jeff Covey",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=300"
  },
  {
@@ -1037,6 +1125,7 @@
   "length": "0:56",
   "about": "An Italian country dance in six. The two halves are each played twice.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stan Sanderson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1064"
  },
  {
@@ -1053,6 +1142,7 @@
   "length": "1:12",
   "about": "A koto song from a printed collection of 1895. Nearly all of it uses five notes.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "patrick stanistreet",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971"
  },
  {
@@ -1069,6 +1159,7 @@
   "length": "1:25",
   "about": "A lively dance song, here on the bamboo flute alone. Short phrases answer each other.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "patrick stanistreet",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1968"
  },
  {
@@ -1085,6 +1176,7 @@
   "length": "1:20",
   "about": "The tune now sung as Amazing Grace, in four parts. The melody uses only five notes.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Steve Dunlop",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283"
  },
  {
@@ -1101,6 +1193,7 @@
   "length": "0:36",
   "about": "A psalm tune of four lines. Every line ends on a held note where the singers breathe.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Peter Chubb",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90"
  },
  {
@@ -1117,6 +1210,7 @@
   "length": "1:09",
   "about": "The carol in four parts. The tune rocks in six like a cradle song.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Steve Dunlop",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295"
  },
  {
@@ -1133,6 +1227,7 @@
   "length": "1:19",
   "about": "A parlour song with a verse and a chorus. The voice is wordless here.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stan Sanderson",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=371"
  },
  {
@@ -1149,6 +1244,7 @@
   "length": "2:06",
   "about": "The piano has a leaping figure for the trout. In the last verse it turns murky, then clears.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Maurizio Tomasi",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502"
  },
  {
@@ -1165,6 +1261,7 @@
   "length": "3:22",
   "about": "The right hand is the spinning wheel. It stops once, at the memory of a kiss, and starts again.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Maurizio Tomasi",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503"
  },
  {
@@ -1181,6 +1278,7 @@
   "length": "6:17",
   "about": "A slow tune over harp-like chords that repeat one figure from beginning to end.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "Ph. Raynaud",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054"
  },
  {
@@ -1197,6 +1295,7 @@
   "length": "0:47",
   "about": "The cradle song. The piano right hand plays a second tune, a little behind the beat.",
   "licence": "Public Domain (Mutopia Project)",
+  "credit": "森 章吾",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037"
  },
  {
@@ -1213,6 +1312,7 @@
   "length": "3:47",
   "about": "A serenade. The piano imitates a guitar and echoes the ends of the singer's lines.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen"
  },
  {
@@ -1229,6 +1329,7 @@
   "length": "3:12",
   "about": "The end of Winterreise. A bare drone and a small hurdy-gurdy tune, hardly any harmony.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Winterreise%2C_D.911/24_Der_Leiermann_%28Sp%C3%A4tere_Fassung%29"
  },
  {
@@ -1245,6 +1346,7 @@
   "length": "1:36",
   "about": "It ends on a chord that wants to go on. The song never says what key it is in.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai"
  },
  {
@@ -1261,6 +1363,7 @@
   "length": "2:07",
   "about": "Quiet broken chords under a falling tune, the first song she published under her own name.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.1/1_Schwanenlied"
  },
  {
@@ -1277,6 +1380,7 @@
   "length": "2:04",
   "about": "Four short verses with nearly the same tune. The last one goes higher and stays.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit"
  },
  {
@@ -1293,6 +1397,7 @@
   "length": "2:00",
   "about": "The piano storms from the first bar. In the last verse the weather and the key both clear.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/02_Er_ist_gekommen_in_Sturm_und_Regen"
  },
  {
@@ -1309,6 +1414,7 @@
   "length": "3:22",
   "about": "A showpiece for a light, quick voice, with runs over a sparkling piano.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99%C3%A9t%C3%A9"
  },
  {
@@ -1325,6 +1431,7 @@
   "length": "0:51",
   "about": "Repeated chords push forward without a break to a big final note.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Beach%2C_Amy/3_Browning_Songs%2C_Op.44/1_The_Year%E2%80%99s_at_the_Spring"
  },
  {
@@ -1341,6 +1448,7 @@
   "length": "4:07",
   "about": "The habanera rhythm holds in the bass while the voice adds more and more decoration.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise"
  },
  {
@@ -1357,6 +1465,7 @@
   "length": "1:43",
   "about": "The voice moves like speech. The piano drifts through chords that do not settle.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Boulanger%2C_Lili/Clairi%C3%A8res_dans_le_ciel/01_Elle_%C3%A9tait_descendue_au_bas_de_la_prairie"
  },
  {
@@ -1373,6 +1482,7 @@
   "length": "1:25",
   "about": "A shepherd song with guitar, in the rocking six of a pastorale.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Farrenc%2C_Louise/_/Le_berger_fid%C3%A8le"
  },
  {
@@ -1389,6 +1499,7 @@
   "length": "3:31",
   "about": "A cafe waltz. The refrain keeps coming back, each time a little more at ease.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Satie%2C_Erik/_/Je_te_veux"
  },
  {
@@ -1405,6 +1516,7 @@
   "length": "2:24",
   "about": "One long line for the voice over plain repeated chords that change colour under it.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve"
  },
  {
@@ -1421,6 +1533,7 @@
   "length": "0:59",
   "about": "The piano tunes up like a mandolin, then strums. The voice laughs on \"la la\" near the end.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Debussy%2C_Claude/_/Mandoline"
  },
  {
@@ -1437,6 +1550,7 @@
   "length": "2:48",
   "about": "A spiritual in an arrangement for concert singers. Low chords toll under the refrain.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Burleigh%2C_Harry_Thacker/_/Go_down%2C_Moses"
  },
  {
@@ -1453,6 +1567,7 @@
   "length": "1:58",
   "about": "A quiet setting of a poem by Christina Rossetti, with a tune that keeps falling back.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Coleridge-Taylor%2C_Samuel/6_Sorrow_Songs%2C_Op.57/2_When_I_am_dead%2C_my_dearest"
  },
  {
@@ -1469,6 +1584,7 @@
   "length": "1:22",
   "about": "A comic theatre song from Rio with a Spanish swing in three.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/Lieder/tree/main/scores/Gonzaga%2C_Chiquinha/_/Ai_que_broma%21"
  },
  {
@@ -1485,6 +1601,7 @@
   "length": "6:56",
   "about": "One hymn tune, five times. Each instrument has it once while the others add new lines.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III77%2C_Op.76_No.3"
  },
  {
@@ -1501,6 +1618,7 @@
   "length": "2:10",
   "about": "The first violin runs without a rest from start to end.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III63%2C_Op.64_No.5"
  },
  {
@@ -1517,6 +1635,7 @@
   "length": "3:47",
   "about": "A stern minuet. In the trio the first violin plays a wide, easy tune over plucked strings.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor%2C_K.421417b_%28Op._10%2C_No._2%29"
  },
  {
@@ -1533,7 +1652,10 @@
   "length": "3:28",
   "about": "Strong accents land on the third beat. The trio is lighter, over running triplets.",
   "licence": "CC0 1.0 (OpenScore)",
-  "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.4%2C_Op.18_No.4"
+  "credit": "OpenScore contributors",
+  "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.4%2C_Op.18_No.4",
+  "set": "Other works",
+  "no": 1
  },
  {
   "id": "saint-georges-rondeau",
@@ -1549,6 +1671,7 @@
   "length": "2:40",
   "about": "A graceful tune that returns between episodes, one of them in the minor.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_C_major%2C_Op.1_No.1"
  },
  {
@@ -1565,6 +1688,7 @@
   "length": "3:15",
   "about": "A fast, tense scherzo in three, with a gentler trio in the middle.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14"
  },
  {
@@ -1581,6 +1705,7 @@
   "length": "7:49",
   "about": "The cello sings first, high up. Later the violin and cello play the tune as a round.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Borodin%2C_Alexander/String_Quartet_No.2"
  },
  {
@@ -1597,6 +1722,7 @@
   "length": "6:07",
   "about": "A folk song in changing bars of two and three. The second tune sits over plucked cello.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Tchaikovsky%2C_Pyotr_Ilyich/String_Quartet_No.1%2C_Op.11"
  },
  {
@@ -1613,7 +1739,464 @@
   "length": "6:26",
   "about": "A long, sad song for violin, then cello, over a steady rocking figure.",
   "licence": "CC0 1.0 (OpenScore)",
+  "credit": "OpenScore contributors",
   "source": "https://github.com/OpenScore/StringQuartets/tree/main/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.12%2C_Op.96_%28%E2%80%9CAmerican%E2%80%9D%29"
+ },
+ {
+  "id": "bach-wtc1-fugue-16",
+  "title": "Fugue 16 in G minor, BWV 861",
+  "composer": "Johann Sebastian Bach",
+  "year": "1722",
+  "family": "HARPSICHORD",
+  "key": "G minor",
+  "meter": "4/4",
+  "bpm": 68,
+  "bars": 34,
+  "tracks": 2,
+  "length": "2:04",
+  "about": "Four voices. The second half of the subject is its first half turned upside down.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stelios Samelis",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=805",
+  "set": "The Well-Tempered Clavier, Book I",
+  "no": 16.5
+ },
+ {
+  "id": "bach-wtc1-prelude-20",
+  "title": "Prelude 20 in A minor, BWV 865",
+  "composer": "Johann Sebastian Bach",
+  "year": "1722",
+  "family": "HARPSICHORD",
+  "key": "A minor",
+  "meter": "9/8",
+  "bpm": 106,
+  "bars": 28,
+  "tracks": 2,
+  "length": "1:13",
+  "about": "One figure passes from hand to hand over steady dotted beats.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Stelios Samelis",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=670",
+  "set": "The Well-Tempered Clavier, Book I",
+  "no": 20
+ },
+ {
+  "id": "bach-wtc1-prelude-24",
+  "title": "Prelude 24 in B minor, BWV 869",
+  "composer": "Johann Sebastian Bach",
+  "year": "1722",
+  "family": "HARPSICHORD",
+  "key": "B minor",
+  "meter": "4/4",
+  "bpm": 72,
+  "bars": 94,
+  "tracks": 2,
+  "length": "5:17",
+  "about": "Two slow voices lean on each other over a bass that never stops walking. Both halves are repeated.",
+  "licence": "CC BY-SA 4.0 (Mutopia Project)",
+  "credit": "Heikki Junes",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049",
+  "set": "The Well-Tempered Clavier, Book I",
+  "no": 24
+ },
+ {
+  "id": "bach-goldberg-aria",
+  "title": "Goldberg Variations: Aria, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 56,
+  "bars": 64,
+  "tracks": 2,
+  "length": "3:30",
+  "about": "A slow sarabande. All thirty variations keep its bass and its harmony, not its tune.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "JD Erickson",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979",
+  "set": "Goldberg Variations",
+  "no": 0.5
+ },
+ {
+  "id": "bach-goldberg-05",
+  "title": "Goldberg Variation 5, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 116,
+  "bars": 64,
+  "tracks": 2,
+  "length": "1:41",
+  "about": "Quick notes in one hand, and the other hand leaps over it, low then high.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1406",
+  "set": "Goldberg Variations",
+  "no": 5
+ },
+ {
+  "id": "bach-goldberg-08",
+  "title": "Goldberg Variation 8, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 95,
+  "bars": 64,
+  "tracks": 2,
+  "length": "2:04",
+  "about": "Two hands in constant quick notes, often on the same keys and crossing.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1408",
+  "set": "Goldberg Variations",
+  "no": 8
+ },
+ {
+  "id": "bach-goldberg-10",
+  "title": "Goldberg Variation 10, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "2/2",
+  "bpm": 152,
+  "bars": 64,
+  "tracks": 2,
+  "length": "1:43",
+  "about": "A little fugue: a new voice comes in every four bars, eight times.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1387",
+  "set": "Goldberg Variations",
+  "no": 10
+ },
+ {
+  "id": "bach-goldberg-11",
+  "title": "Goldberg Variation 11, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "12/16",
+  "bpm": 93,
+  "bars": 64,
+  "tracks": 2,
+  "length": "2:07",
+  "about": "Two soft, quick lines run past each other and cross.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1409",
+  "set": "Goldberg Variations",
+  "no": 11
+ },
+ {
+  "id": "bach-goldberg-13",
+  "title": "Goldberg Variation 13, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 50,
+  "bars": 64,
+  "tracks": 2,
+  "length": "3:55",
+  "about": "A richly ornamented slow song over two quiet voices.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1411",
+  "set": "Goldberg Variations",
+  "no": 13
+ },
+ {
+  "id": "bach-goldberg-17",
+  "title": "Goldberg Variation 17, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 105,
+  "bars": 64,
+  "tracks": 2,
+  "length": "1:50",
+  "about": "Two running lines cross and chase each other in broken thirds and sixths.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1414",
+  "set": "Goldberg Variations",
+  "no": 17
+ },
+ {
+  "id": "bach-goldberg-18",
+  "title": "Goldberg Variation 18, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "2/2",
+  "bpm": 144,
+  "bars": 64,
+  "tracks": 2,
+  "length": "1:48",
+  "about": "A canon at the sixth: the second voice follows the first half a bar later, over a light bass.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Benjamin D. Esham",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1076",
+  "set": "Goldberg Variations",
+  "no": 18
+ },
+ {
+  "id": "bach-goldberg-20",
+  "title": "Goldberg Variation 20, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 84,
+  "bars": 64,
+  "tracks": 2,
+  "length": "2:17",
+  "about": "The hands strike in turn, one just after the other, then break into quick triplets.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1416",
+  "set": "Goldberg Variations",
+  "no": 20
+ },
+ {
+  "id": "bach-goldberg-22",
+  "title": "Goldberg Variation 22, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "2/2",
+  "bpm": 152,
+  "bars": 64,
+  "tracks": 2,
+  "length": "1:43",
+  "about": "Four plain voices in the old church style, from one short theme.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1417",
+  "set": "Goldberg Variations",
+  "no": 22
+ },
+ {
+  "id": "bach-goldberg-23",
+  "title": "Goldberg Variation 23, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 85,
+  "bars": 64,
+  "tracks": 2,
+  "length": "2:16",
+  "about": "Scales tumble down one after the other, and end in runs of thirds and sixths.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1418",
+  "set": "Goldberg Variations",
+  "no": 23
+ },
+ {
+  "id": "bach-goldberg-29",
+  "title": "Goldberg Variation 29, BWV 988",
+  "composer": "Johann Sebastian Bach",
+  "year": "1741",
+  "family": "HARPSICHORD",
+  "key": "G major",
+  "meter": "3/4",
+  "bpm": 84,
+  "bars": 64,
+  "tracks": 2,
+  "length": "2:20",
+  "about": "Heavy chords shared between the hands, then quick falling runs.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Hajo Dezelski",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1421",
+  "set": "Goldberg Variations",
+  "no": 29
+ },
+ {
+  "id": "beethoven-pathetique-3",
+  "title": "Sonata in C minor, Op. 13: Rondo",
+  "composer": "Ludwig van Beethoven",
+  "year": "1799",
+  "family": "PIANO CLASSICAL",
+  "key": "C minor",
+  "meter": "2/2",
+  "bpm": 192,
+  "bars": 210,
+  "tracks": 2,
+  "length": "4:23",
+  "about": "The last movement: a restless tune comes back three times, with calmer music between.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Chris Sawer",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=296",
+  "set": "Piano sonatas",
+  "no": 13.3
+ },
+ {
+  "id": "beethoven-appassionata-2",
+  "title": "Sonata in F minor, Op. 57: Andante con moto",
+  "composer": "Ludwig van Beethoven",
+  "year": "1807",
+  "family": "PIANO CLASSICAL",
+  "key": "D flat major",
+  "meter": "2/4",
+  "bpm": 60,
+  "bars": 130,
+  "tracks": 2,
+  "length": "4:24",
+  "about": "A hymn low on the keyboard, then variations, each with shorter notes than the last.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Andreas Scherer",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=288",
+  "set": "Piano sonatas",
+  "no": 57.2
+ },
+ {
+  "id": "beethoven-rondo-a-capriccio",
+  "title": "Rondo a capriccio in G major, Op. 129",
+  "composer": "Ludwig van Beethoven",
+  "year": "1795",
+  "family": "PIANO CLASSICAL",
+  "key": "G major",
+  "meter": "2/4",
+  "bpm": 144,
+  "bars": 470,
+  "tracks": 2,
+  "length": "6:32",
+  "about": "Known as Rage over a lost penny. A bright country tune is worked up faster and wilder each time.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=498",
+  "set": "Bagatelles and other piano pieces",
+  "no": 129
+ },
+ {
+  "id": "chopin-nocturne-op9-3",
+  "title": "Nocturne in B major, Op. 9 No. 3",
+  "composer": "Frederic Chopin",
+  "year": "1832",
+  "family": "PIANO ROMANTIC",
+  "key": "B major",
+  "meter": "6/8",
+  "bpm": 99,
+  "bars": 165,
+  "tracks": 2,
+  "length": "5:27",
+  "about": "A teasing tune in half steps, a stormy middle in B minor, and a long run before the end.",
+  "licence": "CC BY-SA 4.0 (Mutopia Project)",
+  "credit": "Glen Larsen",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1955",
+  "set": "Nocturnes",
+  "no": 3
+ },
+ {
+  "id": "chopin-nocturne-op27-2",
+  "title": "Nocturne in D flat major, Op. 27 No. 2",
+  "composer": "Frederic Chopin",
+  "year": "1836",
+  "family": "PIANO ROMANTIC",
+  "key": "D flat major",
+  "meter": "6/8",
+  "bpm": 75,
+  "bars": 77,
+  "tracks": 2,
+  "length": "3:06",
+  "about": "A long song over wide broken chords. It returns in sixths and thirds, a little more ornate each time.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Scott Horne and Keith OHara",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486",
+  "set": "Nocturnes",
+  "no": 8
+ },
+ {
+  "id": "chopin-prelude-2",
+  "title": "Prelude in A minor, Op. 28 No. 2",
+  "composer": "Frederic Chopin",
+  "year": "1839",
+  "family": "PIANO ROMANTIC",
+  "key": "A minor",
+  "meter": "4/4",
+  "bpm": 72,
+  "bars": 23,
+  "tracks": 2,
+  "length": "1:20",
+  "about": "A bare tune over a grinding low figure. The home key is not heard until the last bar.",
+  "licence": "CC BY-SA 3.0 (Mutopia Project)",
+  "credit": "Donald Axel",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494",
+  "set": "Preludes",
+  "no": 2
+ },
+ {
+  "id": "chopin-prelude-6",
+  "title": "Prelude in B minor, Op. 28 No. 6",
+  "composer": "Frederic Chopin",
+  "year": "1839",
+  "family": "PIANO ROMANTIC",
+  "key": "B minor",
+  "meter": "3/4",
+  "bpm": 45,
+  "bars": 26,
+  "tracks": 2,
+  "length": "1:47",
+  "about": "The left hand has the tune, like a cello, under soft repeated chords.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=469",
+  "set": "Preludes",
+  "no": 6
+ },
+ {
+  "id": "chopin-prelude-7",
+  "title": "Prelude in A major, Op. 28 No. 7",
+  "composer": "Frederic Chopin",
+  "year": "1839",
+  "family": "PIANO ROMANTIC",
+  "key": "A major",
+  "meter": "3/4",
+  "bpm": 100,
+  "bars": 16,
+  "tracks": 2,
+  "length": "0:31",
+  "about": "Sixteen bars, one rhythm: a small mazurka with a single full chord near the end.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470",
+  "set": "Preludes",
+  "no": 7
+ },
+ {
+  "id": "chopin-prelude-20",
+  "title": "Prelude in C minor, Op. 28 No. 20",
+  "composer": "Frederic Chopin",
+  "year": "1839",
+  "family": "PIANO ROMANTIC",
+  "key": "C minor",
+  "meter": "4/4",
+  "bpm": 42,
+  "bars": 13,
+  "tracks": 2,
+  "length": "1:20",
+  "about": "Thirteen bars of heavy chords, first loud, then very soft, like a march that goes away.",
+  "licence": "Public Domain (Mutopia Project)",
+  "credit": "Magnus Lewis-Smith",
+  "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=472",
+  "set": "Preludes",
+  "no": 20
  },
  {
   "id": "joplin-maple-leaf-rag",
@@ -1703,7 +2286,8 @@
   "licence": "Public domain; transcribed from the edition",
   "source": "https://imslp.org/wiki/English_Suite_No.2,_BWV_807_(Bach,_Johann_Sebastian)",
   "edition": "BWV 807, Bach-Gesellschaft 45.1, ed. Naumann, Leipzig 1895, pp. 16–29",
-  "was": "sarabande"
+  "was": "sarabande",
+  "set": "Other works"
  },
  {
   "id": "gunn-teetotal",
