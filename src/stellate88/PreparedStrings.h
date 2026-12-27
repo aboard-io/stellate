@@ -136,6 +136,8 @@ private:
     int order[MOST_OBJECTS] = {}, many = 0;    // the list as it was given: which place each has here
     float *hamPhi = nullptr, *plPhi = nullptr;
     Hammer ham[HAMMERS];
+    Hammer& freeHammer();                         // one that is free, or the one that presses least
+    int next = 0, pull = 0;                    // (whose turn it is, where all are as busy)
     Pluck pl[PLUCKS];
     Finger fin[FINGERS];
     float pedal = 0, felt = 0.5f, shift = 0, all = 0, heard = 0;

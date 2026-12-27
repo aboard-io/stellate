@@ -100,8 +100,8 @@ const GAPS = [40, 73, 91], BARS = GAPS.map(k => {
 const front = k => STRINGS[k - LOW], agraffe = (z, off = 0) => { const l = STRINGS; if (z <= l[0].z0) return l[0].x0 + off; for (let i = 1; i < l.length; ++i) if (z <= l[i].z0) { const t = (z - l[i - 1].z0) / (l[i].z0 - l[i - 1].z0); return l[i - 1].x0 + (l[i].x0 - l[i - 1].x0) * t + off; } return l.at(-1).x0 + off; };
 /** where a string's tuning pin stands */
 const tail = (k, s) => (k < 41 ? 8 : clamp(string(k).L * 0.18, 4, 11)) + (s % 2) * 0.75; // (how far behind the bridge a string is hitched: two rows)
-const FAN = 0.49; // (from pin to pin of one key: wider than the strings, which go past each other's pins)
-const pinAt = (k, s) => { const q = string(k); return [q.x0 - 3.4 - s * 1.9 - (k % 2) * 0.95, q.z0 + (s - (strings(k) - 1) / 2) * FAN]; };
+const FAN = 0.44; // (from pin to pin of one key: wider than the strings. With the rows below, every string goes past every other pin with 3.4 mm to its middle)
+const pinAt = (k, s) => { const q = string(k); return [q.x0 - 3.4 - s * 1.5 - (k % 2) * 0.4, q.z0 + (s - (strings(k) - 1) / 2) * FAN]; };
 const each = f => all.flatMap(k => Array.from({ length: strings(k) }, (_, s) => f(k, s, (s - (strings(k) - 1) / 2) * beside(k)))).filter(Boolean);
 const LONG = STRINGS.slice(41 - LOW), SHORT = STRINGS.slice(0, 41 - LOW), over = (l, off) => { const e = l.map(s => [s.x1 + off, s.z1]), a = e[0], b = e.at(-1), c = e[1], d = e.at(-2); return [[a[0] * 2 - c[0] + (a[0] - c[0]), a[1] * 2 - c[1] + (a[1] - c[1])], ...e, [b[0] + (b[0] - d[0]) * 3, b[1] + (b[1] - d[1]) * 3]]; };
 
@@ -125,10 +125,10 @@ const more = {
   cloth: K => K.box(0.5, 0.6, 123, 0.1), rest: K => K.join([K.box(24, 1, 124.4, 0.1), K.at(-119, 69.8, 0)], [K.box(1.2, 8, 3.4, 0.1), K.at(-117.6, 72, -63.1)], [K.box(1.2, 8, 3.4, 0.1), K.at(-117.6, 72, 63.1)], ...[-1, 1].map(s => [K.box(17, 9, 2.4, 0.2), K.at(-126.2, 69.6, s * 62.3)])),
   hollow: K => K.join([K.box(38, 0.8, 146, 0.1), K.at(-88, 71, 0)]), rail: K => K.join([rail([[belly(-73) + 1.4, -73], [belly(73) + 1.4, 73]], 1.4, BOARD - 17, BOARD - 0.2)], [K.box(5, 2.2, 122, 0.2), K.at(-95, OVER - 9.6, 0)]),
   // ---- iron: the plate over the pins as far as the strings begin, the bars, the bar the treble goes under, a stud for every key below it
-  web: K => { const m = { v: [], i: [] }, n = 72; for (let i = 0; i <= n; ++i) { const z = -73 + 146 * i / n, x = Math.min(agraffe(z, 0.9), STRIKE - 1.4); /* (clear of the hammers) */ for (const [p, y, N] of [[-114, 87, [0, 1, 0]], [x, 87, [0, 1, 0]], [x, 87, [1, 0, 0]], [x, 84.6, [1, 0, 0]]]) m.v.push(p, y, z, ...N, p / 40, z / 40); if (i) for (const e of [0, 2]) { const b = (i - 1) * 4 + e; m.i.push(b, b + 4, b + 1, b + 1, b + 4, b + 5); } } return m; },
+  web: K => { const m = { v: [], i: [] }, n = 72; for (let i = 0; i <= n; ++i) { const z = -73 + 146 * i / n, x = Math.min(agraffe(z, 0.9), STRIKE - 1.4); /* (clear of the hammers) */ for (const [p, y, N] of [[-114, 87, [0, 1, 0]], [x, 87, [0, 1, 0]], [x, 87, [1, 0, 0]], [x, 85.6, [1, 0, 0]]]) m.v.push(p, y, z, ...N, p / 40, z / 40); if (i) for (const e of [0, 2]) { const b = (i - 1) * 4 + e; m.i.push(b, b + 4, b + 1, b + 1, b + 4, b + 5); } } return m; },
   bars: K => K.join(...BARS.map(b => [rail(b.line, b.k === 40 ? 0.85 : 0.95, u => { const [x, z] = b.line[Math.round(u * 48)]; return STRINGS.some(s => Math.hypot(s.x1 + 0.9 - x, s.z1 - z) < 3.4) ? OVER + 0.2 : BOARD + 1.6; }, u => (b.k === 40 ? OVER + 0.3 : OVER + 0.6 + 2 * Math.sin(Math.PI * clamp(u * 1.15, 0, 1)))) ]), [rail(LONG.slice(74 - 41).map(s => [s.x0 - 0.45, s.z0]), 0.5, OVER + 0.1, OVER + 1.9)]),
   holds: K => K.join(...all.filter(k => k < 74).map(k => { const up = k < 41 ? 1.05 : 0.15; return [K.lathe([[0.55, 0], [0.55, 1.4 + up], [0.42, 2.5 + up], [0.001, 2.5 + up]], 8), K.at(front(k).x0, 87, front(k).z0)]; })),
-  pins: K => K.join(...each((k, s) => { const [x, z] = pinAt(k, s); return [K.lathe([[0.36, 0], [0.36, 2.3], [0.24, 2.35], [0.24, 2.9], [0.001, 2.9]], 7), K.at(x, 86.9, z)]; })),
+  pins: K => K.join(...each((k, s) => { const [x, z] = pinAt(k, s); return [K.lathe([[0.33, 0], [0.33, 2.3], [0.24, 2.35], [0.24, 2.9], [0.001, 2.9]], 7), K.at(x, 86.9, z)]; })),
   // (what the strings are hitched to, behind the bridges: iron, clear of the board)
   apron: K => K.join(...[[LONG, 86.7], [SHORT, 88.8]].map(([l, y]) => {
     const m = { v: [], i: [] }, e = over(l, 0), at = (i, off) => { const s = l[clamp(i - 1, 0, l.length - 1)], d = lies(s); return [e[i][0] + Math.cos(d) * off(s.k), e[i][1] + Math.sin(d) * off(s.k)]; };
@@ -249,7 +249,7 @@ S88TableLook('piano', {
   },
   /** what is under a finger. up(h): where it is, h over the floor, as [x, z]; t.px: pixels to a centimetre there */
   touch(up, t, only) {
-    const px = t.px || 8, n = lidAt(t.at ? t.at('LID') : 66.7), slack = 20 / px, off = (p, h) => { const o = up(p[1]); return o ? Math.hypot(o[0] - p[0], (o[1] - p[2]) * (h || 1)) : 1e9; };
+    const px = t.px || 8, aside = (t.at ? t.at('SOFT') || 0 : 0) * 0.0028 /* (the soft pedal has moved the keys) */, n = lidAt(t.at ? t.at('LID') : 66.7), slack = 20 / px, off = (p, h) => { const o = up(p[1]); return o ? Math.hypot(o[0] - p[0], (o[1] - p[2]) * (h || 1)) : 1e9; };
     const on = () => {
       if (n === 0) return null;
       for (const [list, h] of [[SHORT, 90.8], [LONG, OVER]]) { // (the bass lies over the tenor, and is met first)
@@ -267,8 +267,8 @@ S88TableLook('piano', {
     }
     const f = up(8), wide = clamp(slack, 3.5, 12); if (f && f[0] > -137 && f[0] < PEDAL_X + 3 && Math.abs(f[1]) < 7 + wide) { const near = PEDALS.map(p => [Math.abs(f[1] - p[1]), p[0]]).sort((a, b) => a[0] - b[0])[0], under = up(66); if (!under || under[0] < -136.5 || Math.abs(under[1]) > 78) return { is: 'pedal', key: near[1] }; }
     const top = up(LAP + 1.2), low = up(LAP); // (a black key is higher than a white one)
-    if (top && top[0] > -127.4 && top[0] < BACK) for (const k of all) if (isBlack(k) && Math.abs(top[1] - keyAt(k)) < 0.66) return { is: 'key', key: k, how: clamp((BACK - top[0]) / 9.4, 0, 1), z: top[1] };
-    if (low && low[0] > FRONT - 1.5 && low[0] < BACK && Math.abs(low[1]) < 62) { let best = LOW, d = 9; for (const k of all) if (!isBlack(k) && Math.abs(low[1] - keyAt(k)) < d) { d = Math.abs(low[1] - keyAt(k)); best = k; } if (d < 1.6) return { is: 'key', key: best, how: clamp((BACK - low[0]) / 15, 0, 1), z: low[1] }; }
+    if (top && top[0] > -127.4 && top[0] < BACK) for (const k of all) if (isBlack(k) && Math.abs(top[1] - aside - keyAt(k)) < 0.66) return { is: 'key', key: k, how: clamp((BACK - top[0]) / 9.4, 0, 1), z: top[1] };
+    if (low && low[0] > FRONT - 1.5 && low[0] < BACK && Math.abs(low[1]) < 62) { let best = LOW, d = 9; for (const k of all) if (!isBlack(k) && Math.abs(low[1] - aside - keyAt(k)) < d) { d = Math.abs(low[1] - aside - keyAt(k)); best = k; } if (d < 1.6) return { is: 'key', key: best, how: clamp((BACK - low[0]) / 15, 0, 1), z: low[1] }; }
     const hit = on(); if (hit) return hit;
     const w = up(99); return w && inside(w[0], w[1]) ? { is: 'wood' } : null;
   },

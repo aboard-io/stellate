@@ -9,7 +9,7 @@ late: [
 ["drone-desk.js","1c893giiqd8"],
 ["drone-machine.js","1y470e1mskt"],
 ["drone-tubes.js","1j3a9gofllb"],
-["export-worker.js","726suh7uf7"],
+["export-worker.js","zbexvjzg9d"],
 ["fourth-hand-art.js","lam1pmcnjq"],
 ["fourth-hand-teeth.js","1cyhfoga2rb"],
 ["fourth-hand.js","1juh3nke46b"],

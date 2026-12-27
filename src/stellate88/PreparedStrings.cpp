@@ -249,8 +249,7 @@ void Strings::strike(int key, float vel, float stays) {
     if (q.damp > 0) { q.damp = 0; turns(q); }
     Hammer* a = nullptr;
     for (Hammer& e : ham) if (e.key == key - LOW && !e.own) a = &e;
-    if (!a) for (Hammer& e : ham) if (e.key < 0) { a = &e; break; }
-    if (!a) { a = &ham[0]; for (Hammer& e : ham) if (std::fabs(e.F) < std::fabs(a->F)) a = &e; } // (the one that presses least)
+    if (!a) a = &freeHammer();
     *a = Hammer {};
     a->key = key - LOW; a->phi = q.hit; a->at = float(d.x0);
     a->kg = d.Mh; a->p = d.p + (felt - 0.5) * 0.6; a->mu = d.mu;
@@ -269,11 +268,20 @@ void Strings::strike(int key, float vel, float stays) {
     q.bloomNow = std::max(q.bloomNow, q.bloom * still);
 }
 
+Strings::Hammer& Strings::freeHammer() {
+    for (Hammer& e : ham) if (e.key < 0) return e;
+    next = (next + 1) % HAMMERS;
+    int best = next;
+    for (int j = 1; j < HAMMERS; ++j) { const int i = (next + j) % HAMMERS; if (std::fabs(ham[i].F) < std::fabs(ham[best].F)) best = i; }
+    return ham[best];
+}
+
 void Strings::drop(int key, float at, float grams, float speed, float hard, float wide) {
     if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || !(speed > 0)) return;
     String& q = k[key - LOW];
-    for (int i = 0; i < HAMMERS; ++i) if (ham[i].key < 0) {
-        Hammer& a = ham[i];
+    {
+        Hammer& a = freeHammer();
+        const int i = int(&a - ham);
         wake(q); q.act = q.P;
         a = Hammer {};
         a.own = true; a.key = key - LOW;
@@ -284,7 +292,6 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         double y = 0;
         for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
         a.y = y;
-        return;
     }
 }
 
@@ -534,7 +541,7 @@ void Strings::pluck(int key, float at, float how) {
     const piano::Key& d = q.o.key;
     at = std::clamp(at, 0.02f, 0.98f); how = std::clamp(how, 0.f, 1.f);
     for (int s = 0; s < q.S; ++s) {
-        int i = 0;
+        int i = pull = (pull + 1) % PLUCKS;
         for (int j = 0; j < PLUCKS && pl[i].key >= 0; ++j) if (pl[j].key < 0 || pl[j].t > pl[i].t) i = j; // (with none free, the string that was pulled first is let go)
         Pluck& a = pl[i];
         a = Pluck {};

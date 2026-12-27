@@ -87,10 +87,14 @@ function make(o) {
         const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); if (!q) return true;
         if (g.rests) { if (q.key !== g.on.key) lift(g); g.rests = true; g.on = q; touch('finger', { slot: g.slot, key: q.key, along: Math.round(q.along), press: 60 }); o.says(xy, msg('tabletop-finger-on', { note: M.noteName(q.key) })); return true; }
         if (far > FAR && !g.moved) { g.moved = true; clearTimeout(g.wait); if (q.key === g.on.key && !g.far) { rest(g); return true; } if (!g.done) { g.done = true; pluck(g, g.on, 62); } }
-        if (g.moved && q.key !== g.on.key) { // (each string on the way, as fast as it is passed)
-          const now = performance.now(), n = (q.key < 41) === (g.on.key < 41) ? Math.abs(q.key - g.on.key) : 1, way = Math.sign(q.key - g.on.key), how = T.clamp(Math.round(34 + 900 * n / Math.max(12, now - (g.when || now - 60))), 25, 95); g.when = now;
-          for (let i = n - 1; i >= 0; --i) pluck(g, { key: q.key - way * i, along: q.along }, how); // (where the bass lies over the others, only the one it comes to)
-          g.on = q; o.says(xy, M.noteName(q.key));
+        if (g.moved && (q.key !== g.on.key || far > FAR)) { // (each string on the way, as fast as it is passed)
+          const passed = [], steps = Math.min(48, Math.ceil(apart(was, xy) / 3)); let last = g.on;
+          for (let i = 1; i <= steps; ++i) {
+            const p = stand.touch(g.slot, was[0] + (xy[0] - was[0]) * i / steps, was[1] + (xy[1] - was[1]) * i / steps, 'strings'); if (!p || p.key === last.key) continue;
+            const way = Math.sign(p.key - last.key), same = (p.key < 41) === (last.key < 41); // (the bass lies over the others: from one to the other nothing is between)
+            for (let k = same ? last.key + way : p.key; k !== p.key; k += way) passed.push({ key: k, along: p.along }); passed.push(p); last = p;
+          }
+          if (passed.length) { const now = performance.now(), how = T.clamp(Math.round(34 + 900 * passed.length / Math.max(12, now - (g.when || now - 60))), 25, 95); g.when = now; for (const p of passed) pluck(g, p, how); g.on = last; o.says(xy, M.noteName(last.key)); }
         }
         return true;
       }
@@ -131,7 +135,7 @@ function make(o) {
       strip.addEventListener('keydown', ev => { const by = { ArrowLeft: -8.2, ArrowRight: 8.2, PageDown: -32.9, PageUp: 32.9, Home: -200, End: 200 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); if (!near(t.slot, 'key')) o.kept(); to((bar.z ?? 0) + by); });
       const pedals = PEDALS.map(key => {
         const e = h('button', { type: 'button', class: 'tb-pedal', title: T.dial(T.kind(t.kind), key).hint, 'data-k': 'pedal' + key }, msg('tabletop-pedal-' + key.toLowerCase())); let d = null;
-        e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); ears(t.slot); d = down(t.slot, key, 'pn' + (++count)); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { if (d) up(d); d = null; });
+        e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); ears(t.slot); d = down(t.slot, key, 'pn' + (++count)); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { if (d) (n === 'pointerup' ? up : back)(d); d = null; });
         e.addEventListener('keydown', ev => { if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return; ev.preventDefault(); ev.stopPropagation(); const v = T.value(T.at(o.table(), t.slot), key); run('tabletop.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); });
         e.addEventListener('click', ev => { if (ev.detail === 0 && ev.pointerType === '') { const v = T.value(T.at(o.table(), t.slot), key); run('tabletop.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); } }); return e; // (a screen reader's press)
       });
