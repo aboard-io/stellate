@@ -94,7 +94,9 @@ function mount(el, host = {}) {
   const badge = h('button', { type: 'button', class: 'fh-badge', hidden: true, 'data-k': 'badge', 'aria-haspopup': 'menu', title: msg('fourth-do-back-tip'), onclick: () => P.menu(badge, [
     { label: msg('fourth-do-back'), go: () => does('back') }, !rack && card.up() && { label: msg('fourth-edit-notes'), go: card.notes }].filter(Boolean), { label: msg('fourth-badge') }) }, msg('fourth-badge'));
   const hand = h('aside', { class: 'fh-card', hidden: true }), zoom = button(msg('fourth-near'), null, () => see(isWhole() ? 'near' : 'whole'), { k: 'zoom' });
-  const stage = h('div', { class: 'fh-stage' }, top, badge, h('div', { class: 'fh-over' }, hand)), foot = h('div', { class: 'fh-say' }, line, !rack && zoom);
+  /** beside each part that plays a track: that track's instrument */
+  const tags = h('div', { class: 'fh-tags' });
+  const stage = h('div', { class: 'fh-stage' }, top, tags, badge, h('div', { class: 'fh-over' }, hand)), foot = h('div', { class: 'fh-say' }, line, !rack && zoom);
   const box = h('div', { class: 'pl fh' }, P.defs(), bar, tray, stage, foot, all, value);
   el.replaceChildren(box);
   const letGo = () => { dragging = null; value.hidden = true; done(); fresh(); };
@@ -115,6 +117,13 @@ function mount(el, host = {}) {
       plain && !host.plain && button(msg('fourth-plain'), null, g.turnPlain, { on: true, k: 'plain' }),
     ].filter(Boolean));
     refocus(bar, was);
+  }
+  function paintTags() {
+    tags.replaceChildren(...state.parts.map(p => {
+      const w = !rack && p.voice != null && card.whose(p.voice); if (!w) return null;
+      const says = msg('fourth-plays-on', { part: nameOf(p), track: w.name });
+      return h('button', { type: 'button', class: 'fh-tag', 'data-id': p.id, 'data-k': 'tag' + p.id, title: says, 'aria-label': says, style: { '--c': w.c }, onclick: () => choose(p.id) }, w.sign, h('span', null, w.name));
+    }).filter(Boolean));
   }
   function paintCard() {
     const p = part(), was = focused(hand); hand.hidden = !p && !open;
@@ -254,6 +263,12 @@ function mount(el, host = {}) {
     Art.draw(c, s, V, still && kept ? { ...now_, at: Pl.turns(V, 0), pos: 0 } : now_);
     const bx = F.boxOf(state), v = bx && F.changed(bx) && !dragging && base.parts.get(bx.id); badge.hidden = !v;
     if (v) badge.style.transform = `translate(${((v.x - cam.x) * cam.k).toFixed(1)}px, ${((v.y - Pl.DISC * 0.62 - cam.y) * cam.k).toFixed(1)}px) translate(-50%, -50%)`;
+    tags.hidden = !!dragging;
+    for (const e of tags.children) {
+      const q = base.parts.get(+e.dataset.id); if (!q) continue;
+      const o = q.sounder || { x: q.x, y: q.y, r: Pl.DISC * 0.62 };
+      e.style.transform = `translate(${((o.x - cam.x) * cam.k).toFixed(1)}px, ${((o.y + o.r - cam.y) * cam.k + 6).toFixed(1)}px) translateX(-50%)`;
+    }
     card.steps(); if (n && !!n.stalled !== stuck) { stuck = !!n.stalled; tally(); } else if (stuck) tally();
     ++frame; if (n || dragging || winding || [...blows.values()].some(b => now - b.at < 3000)) again();
   }
@@ -435,7 +450,7 @@ function mount(el, host = {}) {
   }
 
   // ---------------------------------------------------------------- together
-  let drawn = '', seenBar = '', seenHand = '';
+  let drawn = '', seenBar = '', seenHand = '', seenTags = '';
   function paintPlain() { const shape = JSON.stringify(state); if (shape === drawn || P.dragging || all.contains(document.activeElement) && document.activeElement.matches('input')) return; drawn = shape; const was = focused(all); card.plain(sheet); refocus(all, was); }
   /** something changed: draw it again */
   function fresh() {
@@ -447,6 +462,8 @@ function mount(el, host = {}) {
     for (const e of hand.querySelectorAll('.rg')) { const k = e.dataset.k, x = k && F.setting(state, k); if (x && !x.names && e.sees && !e.classList.contains('turning')) e.sees(card.get(k)); }
     const p = part(), k = JSON.stringify([chosen, open, p && [p.what, p.voice, p.len > 16], state.comb.held, M.song.tracks.length]);
     if (k !== seenHand && !P.dragging) { seenHand = k; paintCard(); } else if (p) { const e = hand.querySelector('.fh-comes'); if (e) e.textContent = comes(p); }
+    const who = JSON.stringify(state.parts.map(q => { const t = q.voice != null && M.song.tracks[q.voice]; return t ? [q.id, q.voice, t.name, t.mode, !!t.host, t.patch && (t.patch.ops || []).map(o => [o.type, o.level])] : 0; }));
+    if (who !== seenTags) { seenTags = who; paintTags(); }
     if (plain) paintPlain();
     ask(); tally(); again();
   }

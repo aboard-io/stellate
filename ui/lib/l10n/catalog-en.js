@@ -10725,6 +10725,7 @@ fourth-do-step = Set a step
 fourth-do-step-tip = Choose how hard one step is struck. Nothing takes it out.
 fourth-put-in = Add
 fourth-close = Close
+fourth-plays-on = { $part } plays { $track }
 fourth-group-sound = Sound
 fourth-hard = How hard
 fourth-step = Step

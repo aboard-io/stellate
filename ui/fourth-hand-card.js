@@ -39,6 +39,12 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   /** the page that the room is in, where the song's own places are; or null */
   const up = () => { try { const w = root.parent !== root && root.parent; return (w && w.S88Surface && w.S88Surface.page) || null; } catch { return null; } };
   const trackName = (/** @type {number} */ t) => { const u = up(), tr = M.song.tracks[t]; return tr ? (u ? u.g.nice(tr.name) : tr.name) : ''; };
+  /** track T as the song shows it: its instrument's picture, its name, its colour */
+  function whose(/** @type {number} */ t) {
+    const u = up(), w = root.parent, tr = M.song.tracks[t]; if (!tr) return null;
+    const sign = u && w.S88SynthIcons ? document.importNode(w.S88Plain.icon(w.S88SynthIcons.of(tr).id, 18), true) : null;
+    return { sign, name: trackName(t), c: u ? u.g.color(t) : '' };
+  }
   /** out of the room, to something in the page. At once: what this room would wait with goes when it does */
   const there = (/** @type {any} */ u, /** @type {(q: any) => void} */ go) => { u.leave(); go(u.g); };
   /** the library, for track T's sound: beside this room, or on a phone over it. A track's own room shows the chosen track, so that one goes */
@@ -137,6 +143,6 @@ root.S88FourthCard = (/** @type {any} */ g) => {
       }),
       h('section', { 'aria-label': msg('fourth-tray') }, h('h3', null, msg('fourth-tray')), h('div', { class: 'fh-kinds' }, F.KINDS.map((/** @type {string} */ k) => button(msg('fourth-kind-' + k), 'plus', () => g.dropIn(k), { k: 'new-' + k })))));
   };
-  return { part, machine, plain, lock, button, put, get, notes, up, nameOf, steps: () => { if (row && row.el.isConnected && find(row.id)) row.paint(); }, shown: (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x.name + ': ' + x.show(get(key)); } };
+  return { whose, part, machine, plain, lock, button, put, get, notes, up, nameOf, steps: () => { if (row && row.el.isConnected && find(row.id)) row.paint(); }, shown: (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x.name + ': ' + x.show(get(key)); } };
 };
 })(window);

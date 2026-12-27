@@ -95,7 +95,8 @@ native build here: about 5 % of a core. A jump to bar 1000 takes 1.4 ms, once. T
 A box, a hammer and the bellows each have a `voice`: none, and it sounds its own steel, skins and reeds; or a track, and the note is
 pressed there as a key is, on its sample. The movement goes before the voices of its block (`Engine::fourthAhead`), so nothing is a
 block late, and nothing of it is timed in the page. The lab by itself has an engine of its own, with copies of those tracks in it.
-When tracks are moved, `voice` goes with them; when the track is gone, the part has its own sound again.
+On the bench a tag at the part has that
+track's instrument, by its picture and name. When tracks are moved, `voice` goes with them; when the track is gone, the part has its own sound again.
 
 ## Notes, scale and chord
 
