@@ -109,12 +109,13 @@ function chordRuns(row, ppb) {
     const id = idOf(k), k0 = k; let b = 0;
     while (k < s.sections.length && idOf(k) === id) b += secBars(s.sections[k++]);
     const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName);
-    const press = ev => {
-      const bar = ev.detail ? secStart(k0) + (ev.clientX - ev.currentTarget.getBoundingClientRect().left) / ppb : secStart(k0), hit = chordsAlong().find(x => bar >= x.at && bar < x.at + x.long);
-      openChord(hit ? hit.k : k0, hit ? hit.i : 0);
-    };
-    row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '),
-      style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: press }, window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w)));
+    /** the chord under the hand, or the first */
+    const under = x => { const bar = x == null ? secStart(k0) : secStart(k0) + (x - run.getBoundingClientRect().left) / ppb, hit = chordsAlong().find(q => bar >= q.at && bar < q.at + q.long); return hit ? [hit.k, hit.i] : [k0, 0]; };
+    let x = null;
+    const run = h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '),
+      style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onpointerdown: ev => { x = ev.clientX; }, onclick: ev => openChord(...under(ev.detail ? ev.clientX : null)) }, window.S88MusicLabels.wholeIn(names, q => wideOf(q, 13) + 14 <= w));
+    window.S88Hold.rests(run, () => { const [at, i] = under(x); F.actions(run, at, i, () => openChord(at, i)); });
+    row.append(run);
   }
 }
 /** One chord on its bars. A hand moves it along or turns it, its right edge says how long it lasts, and it has its own way out; the
