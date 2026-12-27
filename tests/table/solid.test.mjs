@@ -28,7 +28,7 @@ const POSES = {
   axe: [-11, 11].map(x => ({ told: [0, 0, 0, 0, 0, 0, 0, x] })), boot: [{ told: [0, 0, 0.3, 4] }], tuner: [-13, 13].map(z => ({ told: [0, 0, 0, 0, 0, 0, 0, z] })),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
-const ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft'], // (arms that play, over whatever they reach)
+const ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft', 'sleeve_', 'rod', 'eye', 'tele', 'crank'], // (arms that play, over whatever they reach)
   airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
   // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
   mallets: ['eye', 'arm', 'head', 'back', 'sticker'], axe: ['eye', 'haft', 'butt', 'weight', 'blade', 'grip'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass', 'shaft', 'bevel', 'crown'], anvil: ['jib', 'jibEnd', 'stay', 'pulley', 'line', 'bend', 'ring', 'anvil'], boot: ['arm', 'bone', 'coil', 'boot', 'sole', 'lace', 'bow', 'loop'] };

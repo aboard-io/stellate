@@ -1,11 +1,12 @@
 {
   "id": "table/clarinet",
-  "sentence": "A clarinet that stands in a jar of water, with eight rubber fingers on it.",
+  "sentence": "A clarinet that stands in a jar of water, with nine rubber fingers on its holes and keys.",
   "chain": {
     "makes": "A cane reed that beats against the mouthpiece",
     "shapes": "The pipe, down to its first open hole, and whatever is in it",
     "stands": "On its bell in a glass jar, which can be filled"
   },
+  "near": { "at": [0, 52, 0], "wide": 25, "high": 37, "from": 42, "down": 8, "phone": { "wide": 21 } },
   "play": {
     "how": "Play up and down and raise the water a little at a time. The low notes drown first, since their holes are the lowest.",
     "range": [50, 88],

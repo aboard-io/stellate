@@ -23,6 +23,8 @@ struct Deeds {
     float keep = 1;        // the share of the tubing that is there, counted from the mouth: under 1 a part was taken off
     float mouth = 0;       // and how wide the end then is, cm (its radius): 0 as it was made
     float mute = -1;       // MUTE's 0..1, or -1
+    float cane = -1;       // how hard a single reed is, 0 soft .. 1 hard, where that is to be heard for itself (Reed.cpp); under 0: as REED has it
+    float hiss = 1;        // how much is heard of the breath that leaks beside the lips
     // ---- what shakes the player: how far the lips are parted by it (mm), a value a sample
     const float* shake = nullptr;
     const int* clock = nullptr; // (which sample of them it is now)
