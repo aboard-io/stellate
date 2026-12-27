@@ -493,116 +493,64 @@ function laneRow(l, W, tall = 48, alone = false) {
   if (off || idle) row.style.opacity = 0.4;
   return { id: l.id, h: tall, head, row };
 }
-// played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back
-const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map(), moved = new Set();
-/** what each lane that plays has moved, so that it goes back when the lane is turned off or taken away */
-const holds = new Map();
-const pathOf = q => q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(M.PARAMS[q.index]);
-/** the studio on track T, whose parts take their settings from the song */
-const studioOn = q => { const p = q.index != null && M.PARAMS[q.index], tr = p && p.track != null && S().tracks[p.track]; return !!(tr && tr.host && tr.host.id !== 'rack'); };
-function run(bar) { const ops = [], live = new Set(); for (const l of lanes()) { if (!l || l.on === 0 || l.on === false || !l.target) continue; const v = AU.eval(l, bar); if (v == null) continue;
-  if (A.printedLane(l)) continue;
-  live.add(l.id);
-  if (String(l.target.param).startsWith('host:')) { knobRun(l, v); continue; } const q = AU.goes(S(), l, handSet); if (!q) continue;
-  if (q.writes) { drumRun(l, q, v, ops); continue; }
-  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path) ?? (path.at(-2) === 'sends' ? 0 : undefined); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x); holds.set(l.id, { id, paths: [path], index: q.path || studioOn(q) ? null : q.index });
-  if (q.path || studioOn(q)) { if (was !== x) ops.push(O.set(path, x)); } else M.ramp(q.index, x, 'JUMP'); }
-  for (const [lane, held] of [...holds]) if (!live.has(lane)) { holds.delete(lane); letGo(held, ops); }
-  if (ops.length) A.editBy(ops, 'LANES', null, { played: true }); }
-/** a lane plays no more, and the song goes on: what it moved goes back to where the hand had it */
-function letGo({ id, paths, index, knob }, ops) {
-  sent.delete(id);
-  moved.delete(id);
-  if (knob) {
-    const [, value, t, key] = hand.get(id) || [];
-    hand.delete(id);
-    if (value != null && S().tracks[t]) window.S88C.exec('track.knob', { t, key, value }, { played: true });
-    return;
+const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param;
+// played: by the engine (src/stellate88/Lanes.h), which says where each lane is. The song stays as a hand set it, but for the knobs of a track's
+// instrument, which are this page's to turn: they go back when the song stops
+/** @type {Map<string, { value: number, t: number, key: string, base: number }>} */
+const hand = new Map();
+const turned = new Map(), HO = () => window.S88Hosts;
+/** each frame of a song that plays */
+function run(bar) {
+  const live = new Set();
+  for (const l of lanes()) {
+    if (!AU.on(l) || !String(l.target.param).startsWith('host:') || A.printedLane(l)) continue;
+    live.add(l.id);
+    knobRun(l, bar);
   }
-  for (const path of paths) {
-    const at = path.join('.'), was = hand.get(at), up = path.indexOf('strip'), home = up >= 0 && hand.get(path.slice(0, up + 1).join('.'));
-    if (!was && !home) continue;
-    const value = was ? was[1] : O.get(home[1] || M.PAD_STRIP_DEFAULTS(), path.slice(up + 1));
-    hand.delete(at);
-    if (index != null) M.ramp(index, value, 'JUMP');
-    else if (O.get(S(), path.slice(0, -1)) != null) ops.push(O.set(path, value));
-  }
-}
-/** what a hand set at a place that a lane may have moved since */
-const handSet = path => { const was = hand.get(path.join('.')); return was ? was[1] : O.get(S(), path); };
-/** one drum of a kit: a lane may write to several places, or bring the drum a strip in the mixer */
-function drumRun(l, q, v, ops) {
-  const x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half;
-  if (sent.get(q.id) === x) return;
-  sent.set(q.id, x);
-  moved.add(q.id);
-  if (!holds.has(l.id)) holds.set(l.id, { id: q.id, paths: null });
-  const held = holds.get(l.id);
-  const song = O.applyAll(S(), ops); // (another lane of this drum may have written just now)
-  const list = AU.goes(song, { target: q.of }, handSet).writes(x);
-  held.paths = q.of.param === 'decay' ? list.map(([path]) => path) : [q.path];
-  for (const [path, value] of list) {
-    const id = path.join('.'), was = O.get(S(), path), inNew = [...hand.values()].some(([p, w]) => p && w === undefined && id.startsWith(p.join('.') + '.'));
-    if (!hand.has(id) && !inNew) hand.set(id, [path, was]);
-    if (!O.equal(was, value)) ops.push(O.set(path, value));
-  }
+  for (const [id, was] of [...hand]) if (!live.has(id)) { hand.delete(id); turned.delete(id); putBack(was); }
 }
 /** a knob of the track's instrument, as finely as it steps and no oftener than the engine hears of an edit */
-const turned = new Map(), HO = () => window.S88Hosts;
-function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
-  const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; holds.set(l.id, { id, knob: true }); if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
-/** what goes back to a place that a lane moved. A strip that a lane brought to a drum goes again, unless a hand has set something
- *  else in it since: then only what the lanes moved goes back */
-function backTo(song, path, value, whole) {
-  const now = O.get(song, path);
-  if (value !== undefined || path.at(-1) !== 'strip' || !now) return value;
-  const first = window.S88.PAD_STRIP_DEFAULTS(), home = path.join('.') + '.';
-  let strip = O.clone(now);
-  for (const id of moved) if (id.startsWith(home)) {
-    const at = id.slice(home.length).split('.').map(k => /^\d+$/.test(k) ? Number(k) : k);
-    strip = O.apply(strip, O.set(at, O.get(first, at)));
-  }
-  return !whole && O.equal(strip, first) ? undefined : strip;
+function knobRun(l, bar) {
+  const t = l.target.track | 0, key = String(l.target.param).slice(5), p = S().tracks[t] && HO().params(S(), t).find(x => x.key === key);
+  if (!p) return;
+  if (!hand.has(l.id)) hand.set(l.id, { value: p.value, t, key, base: HO().toNorm(p, p.value) });
+  const its = hand.get(l.id);
+  if (its.taken) return;
+  const v = AU.place(l, bar, its.base), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v;
+  was.last = v;
+  turned.set(l.id, was);
+  if (v == null || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return;
+  was.at = v; was.when = now;
+  window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true });
 }
-const forget = () => { for (const x of [hand, sent, moved, turned, holds]) x.clear(); };
-function rest() { const all = [...hand.values()].map(([p, v, ...of]) => [p, p ? backTo(S(), p, v) : v, ...of]); forget(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
-/** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
-const played = () => sent;
-/** SONG as it is without what the lanes have moved. All else in it is the same objects */
-function rested(song, whole) {
+function putBack({ t, key, value, taken }) {
+  if (!taken && S().tracks[t]) window.S88C.exec('track.knob', { t, key, value }, { played: true });
+}
+const forget = () => { hand.clear(); turned.clear(); };
+function rest() { const all = [...hand.values()]; forget(); all.forEach(putBack); }
+/** where the lanes are, as the song plays: [place in the song, value] */
+function* played() {
+  const at = M.status?.transport?.autos, made = M.lanesPlayed;
+  if (!at || !made || at.length !== made.length) return;
+  for (let i = 0; i < made.length; ++i) if (at[i] != null) yield [made[i].at, at[i]];
+}
+/** SONG as it is without what the lanes have turned. All else in it is the same objects */
+function rested(song) {
   let s = song;
-  for (const [path, value, t, key] of hand.values()) {
-    if (value == null && !path) continue;
-    if (!path && s.tracks[t]) {
-      const { ops } = HO().setOps(s, t, key, value);
-      s = O.applyAll(s, ops);
-    } else if (path && O.get(s, path.slice(0, -1)) != null) {
-      s = O.apply(s, O.set(path, backTo(s, path, value, whole)));
-    }
-  }
+  for (const { t, key, value, taken } of hand.values()) if (!taken && s.tracks[t]) s = O.applyAll(s, HO().setOps(s, t, key, value).ops);
   return s;
 }
 A.songAtRest = () => hand.size ? rested(S()) : S();
-window.S88Doc.atRest = (song, whole) => hand.size ? rested(song, whole) : song;
-/** what a hand does while the lanes play is what they go back to, in place of what was there before. A step undone, or another
- *  kit, makes them say again where they are */
-function handDid(ops) {
-  for (const { op, path, value } of ops) if (op === 'set') for (const entry of hand.values()) {
-    const at = entry[0];
-    if (!at) continue;
-    const n = Math.min(path.length, at.length);
-    if (path.slice(0, n).join('.') !== at.slice(0, n).join('.')) continue;
-    if (path.length <= at.length) entry[1] = O.clone(O.get(value, at.slice(n)));
-    else entry[1] = O.apply(entry[1] ?? backTo(S(), at, undefined, true), O.set(path.slice(n), O.clone(value)));
-    if (path.length < at.length) sent.clear();
-  }
-}
+window.S88Doc.atRest = song => hand.size ? rested(song) : song;
+/** a hand on a knob that a lane turns has it until the song stops */
 window.S88Doc.listeners.push((why, ops, recorded, more) => {
   if (!hand.size || more?.played) return;
   if (why === 'load') return forget();
-  const back = why === 'undo' || why === 'redo';
-  handDid(back ? ops : recorded || []);
-  if (back) sent.clear();
+  for (const its of hand.values()) {
+    if (its.taken || !(recorded || ops || []).some(op => op.path?.[0] === 'micro' || op.path?.[0] === 'tracks' && op.path[1] === its.t && op.path[2] !== 'patterns')) continue;
+    const p = S().tracks[its.t] && HO().params(S(), its.t).find(x => x.key === its.key), was = [...hand].find(([, x]) => x === its)[0], put = turned.get(was)?.at;
+    if (p && put != null && Math.abs(HO().toNorm(p, p.value) - put) > 2 * HO().LANE_STEP) its.taken = true;
+  }
 });
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
@@ -693,7 +641,8 @@ const tempoLine = () => {
 const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat, sayLane, laneKey,
   /** the lines of a track: all of them, or with a pad those of that drum, or with -1 those that are no drum's */
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
-  run, rest, played, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
+  run, rest, played, videoMods, videoReady, drawFrame,
+  film, laneMenu, laneFor, opened, show, isOn,
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {

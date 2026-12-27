@@ -104,8 +104,10 @@ function lesson() {
       // this visible room too, without starting the sample banks.
       document.body.dataset.script = '1';
       await load('sound-carry.js');
+      await load('status.js');
       await load('web-backend.js');
     }
+    await load('song-automation.js');
     await load('bridge.js');
     await Promise.all(files.filter(f => !root.S88Later.waits(f)).map(load));
     signal.throwIfAborted();

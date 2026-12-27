@@ -10,7 +10,7 @@ for (const f of ['export-core.js', 'export-page.js']) new Function('window', 'gl
 const X = window.S88Export, built = (process.env.S88_ENGINE_DIR ? process.cwd() + '/' + process.env.S88_ENGINE_DIR : ui('').pathname) + '/s88engine', factory = require(built + '.js'), roms = { program: readFileSync(built + '.wasm'), tables: { json: text('tables.json'), buf: buf('tables.wav') } };
 // (the page's own: ui/daw-rows.js, for straight lines)
 const height = (l, bar) => { const p = l.points; for (let i = 0; i + 1 < p.length; ++i) if (bar <= p[i + 1].bar) return Math.max(0, Math.min(1, p[i].val + (p[i + 1].val - p[i].val) * Math.max(0, bar - p[i].bar) / (p[i + 1].bar - p[i].bar))); return p[p.length - 1].val; };
-const tools = { eval: height, params: [{ id: 'master', lo: 0, hi: 100 }], engineParam: () => -1 };
+const tools = { eval: height, place: height, params: [{ id: 'master', lo: 0, hi: 100 }], engineParam: () => -1 };
 const lane = (t, key, ...points) => ({ id: 'a' + key, on: 1, target: { track: t, param: 'host:' + key }, points: points.map(([bar, val]) => ({ bar, val })) });
 const render = async song => { const job = window.S88ExportPage.plan(song, { mix: true, tail: 0, format: '32f' }, tools); assert.ok(!job.error, job.error); const e = await X.openEngine(factory, roms, 48000), r = await X.render(e, job), b = await new Blob(r.files[0].parts).arrayBuffer(); return { job, x: new Float32Array(b.slice(b.byteLength - r.files[0].frames * 8)).filter((_, i) => !(i & 1)) }; };
 const rms = (x, a, b) => { let s = 0; const from = Math.floor(a * 48000), to = Math.floor(b * 48000); for (let i = from; i < to; ++i) s += x[i] * x[i]; return Math.sqrt(s / (to - from)); }, db = v => 20 * Math.log10(v + 1e-9);

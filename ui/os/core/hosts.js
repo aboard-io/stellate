@@ -387,11 +387,13 @@ const setOps = (song, t, key, value) => {
 const isLog = (/** @type {any} */ p) => p.curve === 'log' && p.min > 0;
 /** a knob's value at X, 0..1 of its reach: what a lane or a controller means by its height */
 const fromNorm = (/** @type {any} */ p, /** @type {number} */ x) => (isLog(p) ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min));
+/** and back: how high in its reach a value is */
+const toNorm = (/** @type {any} */ p, /** @type {number} */ v) => clamp(isLog(p) ? Math.log(Math.max(v, p.min) / p.min) / Math.log(p.max / p.min) : (v - p.min) / ((p.max - p.min) || 1), 0, 1);
 /** a lane's height moves a knob once it is this far from where it last did: 2000 places in a knob's reach, and always the last one */
 const LANE_STEP = 1 / 2000;
 /** The lanes that move instruments' knobs, over bars [FROM, TO), as commands for an engine: each quarter of a sixteenth where one
  * moves, what live play sends there (setOps, then the bridge's edits). { song: as it starts, auto: [[sixteenth, command, ...]] }
- * @param {any} song @param {number} from @param {number} to @param {(lane: any, bar: number) => number | null} height */
+ * @param {any} song @param {number} from @param {number} to @param {(lane: any, bar: number, base: number) => number | null} height (base: where the hand has the knob, 0 to 1) */
 const automation = (song, from, to, height) => {
   const lanes = (song.automation || []).filter((/** @type {any} */ l) => l && l.on !== 0 && l.on !== false && l.target && String(l.target.param).startsWith('host:') && !song.tracks?.[l.target.track | 0]?.freeze).map((/** @type {any} */ l) => ({ l, t: l.target.track | 0, key: String(l.target.param).slice(5), at: /** @type {number | null} */ (null), last: /** @type {number | null} */ (null) }));
   const auto = /** @type {any[][]} */ ([]); if (!lanes.length) return { song, auto };
@@ -399,7 +401,7 @@ const automation = (song, from, to, height) => {
   for (let q = from * 64; q < to * 64; ++q) {
     let moved = false;
     for (const x of lanes) {
-      const n = height(x.l, q / 64); if (n == null) continue; const still = n === x.last; x.last = n;
+      x.base ??= (p => p ? toNorm(p, p.value) : 0.5)(params(song, x.t).find((/** @type {any} */ k) => k.key === x.key)); const n = height(x.l, q / 64, x.base); if (n == null) continue; const still = n === x.last; x.last = n;
       if (n === x.at || (x.at != null && !still && Math.abs(n - x.at) < LANE_STEP)) continue; x.at = n;
       const p = params(s, x.t).find(k => k.key === x.key); if (!p) continue;
       const r = setOps(s, x.t, x.key, fromNorm(p, n)); if (r.ops.length) { s = O().applyAll(s, r.ops); moved = true; }
@@ -807,7 +809,7 @@ root.S88Hosts = {
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
   takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
-  LANE_STEP, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
+  LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)

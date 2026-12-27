@@ -8,7 +8,7 @@ const A = window.S88App, C = window.S88C, M = window.S88, O = window.S88Ops, U =
 const AA = /** @type {any} */ (A);
 const clamp = Host.clamp;
 
-const CURVES = ['linear', 'exp', 'log', 'smooth', 'step'];
+const CURVES = window.S88Automation.curves;
 const PRESETS = ['RISE', 'FALL', 'SWELL', 'DROP', 'WAVE'];
 
 /** @typedef {{ bar: number, val: number, curve?: string }} AutoPoint */
@@ -19,6 +19,8 @@ const state = {
   showArrange: false,
   selId: '',
   lastTickBar: -1,
+  /** where a hand had what the video's lanes move @type {Record<string, number>} */
+  stood: {},
   /** @type {Record<string, number>} */
   lastRecAt: {},
 };
@@ -67,30 +69,9 @@ function currentBar() {
   return ((pb % tot) + tot) % tot;
 }
 
-/** Evaluate an automation lane at a fractional bar position (0..1)
+/** how high a lane is at a bar, 0..1 or null: one meaning for the page, the engine and a file (ui/song-automation.js)
  * @param {AutoLane | null | undefined} lane @param {number} bar @returns {number | null} */
-function evalAt(lane, bar) {
-  if (!lane || !Array.isArray(lane.points) || !lane.points.length) return null;
-  const pts = lane.points;
-  if (pts.length === 1 || bar <= pts[0].bar) return clamp(Number(pts[0].val) || 0, 0, 1);
-  const last = pts[pts.length - 1];
-  if (bar >= last.bar) return clamp(Number(last.val) || 0, 0, 1);
-  for (let i = 0; i < pts.length - 1; ++i) {
-    const a = pts[i], b = pts[i + 1];
-    if (bar >= a.bar && bar <= b.bar) {
-      const span = Math.max(1e-6, b.bar - a.bar);
-      const t = clamp((bar - a.bar) / span, 0, 1);
-      const curve = String(a.curve || 'linear').toLowerCase();
-      let u = t;
-      if (curve === 'step') u = t >= 1 ? 1 : 0;
-      else if (curve === 'exp') u = t * t * t;
-      else if (curve === 'log') u = 1 - Math.pow(1 - t, 3);
-      else if (curve === 'smooth') u = t * t * (3 - 2 * t);
-      return clamp((Number(a.val) || 0) + ((Number(b.val) || 0) - (Number(a.val) || 0)) * u, 0, 1);
-    }
-  }
-  return clamp(Number(last.val) || 0, 0, 1);
-}
+const evalAt = (lane, bar) => window.S88Automation.eval(lane, bar);
 
 /** Sort points by bar ascending and deduplicate near-identical bar timestamps
  * @param {AutoPoint[]} pts @returns {AutoPoint[]} */
@@ -264,24 +245,18 @@ function recordPoint(target, norm) {
   put(list, 'RECORD AUTOMATION', 'auto.rec:' + lane.id);
 }
 
-/** Live playback runner: evaluates every enabled arrangement automation lane at the current bar */
+/** The lanes of the video, which the page draws and the engine knows nothing of. The song's others are the engine's */
 function tick() {
+  const list = lanes().filter(l => l && l.on && String(l.target?.param).startsWith('vid.'));
+  if (!list.length || !AA.sdk) return;
   const bar = currentBar();
   if (bar < 0) { state.lastTickBar = -1; return; }
   if (Math.abs(bar - state.lastTickBar) < 0.004) return;
+  if (state.lastTickBar < 0) state.stood = Object.fromEntries(list.map(l => [l.id, AA.sdk.paramGet(l.target).value]));
   state.lastTickBar = bar;
-  const list = lanes();
-  if (!list.length || !AA.sdk) return;
   for (const lane of list) {
-    if (!lane || !lane.on || !lane.points || !lane.points.length || A.printedLane(lane)) continue;
-    const v = evalAt(lane, bar);
-    if (v == null) continue;
-    if (lane.mode === 'offset') {
-      const base = AA.sdk.paramGet(lane.target).value;
-      AA.sdk.paramApply(lane.target, clamp(base + (v - 0.5), 0, 1));
-    } else {
-      AA.sdk.paramApply(lane.target, v);
-    }
+    const v = window.S88Automation.place(lane, bar, state.stood[lane.id] ?? 0.5);
+    if (v != null) AA.sdk.paramApply(lane.target, v);
   }
 }
 

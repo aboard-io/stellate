@@ -49,7 +49,7 @@ function mount(container, host) {
       K.button(msg('life-lab-keep-notes'), () => keep(A.nameOf(state().life.rule), notes(), undefined), { icon: 'noteKeep', title: msg('life-lab-this-picture-as-a-pattern-of') })),
     h('div.lf-wrap', null, names, board), full('Rule', panels.rules), full('Start from', panels.first),
     h('div.lf-line', null, size('Keys high', 'rows', [8, 12, 16]), size('Steps long', 'len', [16, 32]), panels.grows, panels.how)));
-  if (root.ResizeObserver) new ResizeObserver(() => { if (!board.busy()) board.draw(); }).observe(board);
+  if (root.ResizeObserver) { let stood = false; const ro = new ResizeObserver(() => { if (board.isConnected) { stood = true; if (!board.busy()) board.draw(); } else if (stood) ro.disconnect(); }); ro.observe(board); }
   tell();
 }
 root.S88LifeLab = { mount, stop, current: () => (opened || Store.raw('life') ? { ...state().life } : null), runtime: lab, box };

@@ -293,13 +293,14 @@ void Engine::runCommand(const Command& c) {
         if (c.a >= 0 && c.a < numPerformTargets && c.b >= 0 && c.b < 64) { Motion& m = motions[c.a]; m.t[c.b] = float(c.c) / 1000; m.v[c.b] = c.x; }
         break;
     case Command::MotionGo:
-        if (c.a >= 0 && c.a < numPerformTargets && motions[c.a].n > 0) { Motion& m = motions[c.a]; m.on = true; m.t0 = clock16(); ramps[c.a].on = false; }
+        if (c.a >= 0 && c.a < numPerformTargets && motions[c.a].n > 0) { Motion& m = motions[c.a]; lanes.hand(lanePlaceOfParam(c.a)); m.on = true; m.t0 = clock16(); ramps[c.a].on = false; }
         break;
     case Command::MotionStop:
         for (int i = 0; i < numPerformTargets; ++i) if (c.a < 0 || c.a == i) motions[i].on = false;
         break;
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::SetMix:
+        lanes.hand(lanePlaceOfMix(c.a, c.b, c.c, c.d));
         if (cur != nullptr && !turning.turn(cur->song, { c.a, c.b, c.c, c.d }, c.x, sampleClock, sr)) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x); // (Turning.h)
         if (cur != nullptr && c.a == MIX_SWING && playing) singAgain();
         break;
@@ -486,6 +487,15 @@ bool Engine::audioRecDone(size_t& frames, int& track, int& inBar) {
 }
 
 // ---- the AUDIO track (section 44)
+double Engine::laneBar(double p16) const {
+    const Song& S = cur->song;
+    if (mode != 1) { double wrap = 0; const double q = songSteps(0, p16, wrap); return q < 0 ? -1 : q / 16; } // (a scene that goes round: the first section that plays it)
+    const double len = double(S.loop[1] - S.loop[0]) * 16;
+    if (len <= 0) return -1;
+    const double q = std::fmod(p16, len);
+    return double(S.loop[0]) + (q < 0 ? q + len : q) / 16;
+}
+
 double Engine::songSteps(int t, double p16, double& wrap) const {
     const Song& S = cur->song;
     if (mode == 1) { // the song: its place in the loop of its bars
@@ -2008,8 +2018,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
     // (outBase is how far into it the piece begins), so none is copied and none can be left out for want of room
     int done = 0, mi = 0;
-    while (n - done > maxBlock) {
-        const int end = done + maxBlock;
+    const int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
+    while (n - done > most) {
+        const int end = done + most;
         const int m0 = mi;
         while (mi < numMidi && midi[mi].offset - outBase0 < end) ++mi;
         float* to[2 * numTracks];
@@ -2017,11 +2028,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         const float* const iL = inL; const float* const iR = inR;
         if (iL != nullptr) { inL = iL + done; inR = iR + done; }
         outBase = outBase0 + done;
-        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, maxBlock, midi + m0, mi - m0);
+        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, most, midi + m0, mi - m0);
         outBase = outBase0;
         inL = iL; inR = iR;
         done = end;
-        if (host.valid) host.pos16 += maxBlock / s16();
+        if (host.valid) host.pos16 += most / s16();
     }
     if (done > 0) {
         float* to[2 * numTracks];
@@ -2183,6 +2194,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
+    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr);
+    if (lanes.begins) lanesBegin();
     runRamps(n);
     runMotions(n);
     smoothBlock(n);
@@ -2391,6 +2404,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         }
     }
     if (!notesOnly) lagMeters(n);
+    hush(n);
     sampleClock += uint64_t(n);
 
     // status
@@ -2440,6 +2454,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     st.posSteps = playing ? (mode == 1 ? std::fmod(pos16, loopLen) : pos16) : 0;
     st.bar = int(std::floor(st.posSteps / 16));
+    st.autos = lanes.many; st.autosOn = playing ? lanes.on : 0;
+    std::copy_n(lanes.value, lanes.many, st.autosAt);
     st.resample = rs.state;
     st.audioRec = ar.state; st.audioRecTrack = ar.state ? ar.track : -1; st.audioRecIn = ar.inBar; st.audioRecFrames = long(ar.len);
     st.inPeak = inPk;

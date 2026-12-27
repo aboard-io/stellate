@@ -39,32 +39,6 @@ function rangeOf(s, o) {
   return { from, to, name };
 }
 
-/** The Studio's automation, which the page applies as the song plays, as commands at their places: every quarter of a
- * sixteenth where a value changes. The song itself gets the values it starts with. tools: { eval, params, engineParam } */
-function automation(s, from, to, tools) {
-  const out = [];
-  if (!tools) return out;
-  for (const lane of s.automation || []) {
-    if (!lane || lane.on === 0 || lane.on === false || !lane.target || String(lane.target.param).startsWith('host:')) continue; // (host: S88Hosts.automation)
-    if (lane.target.module === 'master' && lane.target.param !== 'master') s.mix = Object.assign(M.MIX_DEFAULTS(), s.mix);
-    const to1 = tools.goes(s, lane); if (!to1) continue; const { path = null, index = -1, lo, hi, half, writes = null } = to1;
-    let was = null;
-    for (let q = from * 64; q < to * 64; ++q) {
-      const n = tools.eval(lane, q / 64);
-      if (n == null) break;
-      const v = Math.round((lo + n * (hi - lo)) * half) / half;
-      if (v === was) continue;
-      if (writes && was === null) for (const [at, value] of writes(v)) at.slice(0, -1).reduce((x, k) => x[k], s)[at.at(-1)] = value;
-      else if (writes) out.push([q / 4, 'setValues', writes(v)]);
-      else if (path && was === null) { let at = s, ok = true; for (const key of path.slice(0, -1)) { if (at[key] == null) { ok = false; break; } at = at[key]; } if (!ok) break; at[path[path.length - 1]] = v; }
-      else if (path) out.push([q / 4, 'setValues', [[path, v]]]);
-      else out.push([q / 4, 'ramp', index, v, 'SMOOTH']);
-      was = v;
-    }
-  }
-  return out.sort((a, b) => a[0] - b[0]);
-}
-
 /** the notes a SUB makes for itself, by track and section, for the MIDI as written */
 const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => s.sections.map((/** @type {any} */ sec, /** @type {number} */ k) => { const sc = s.scenes.find((/** @type {any} */ x) => x.id === sec.scene), p = sc && tr.patterns && tr.patterns[sc.pats[t]]; return p && root.S88SubTypes ? root.S88SubTypes.grown(s, t, p, k) : null; }));
 
@@ -76,14 +50,14 @@ function plan(source, o, tools = root.S88Automation) {
   if (!root.S88Export.FORMATS[opts.format]) return { error: 'The formats are 16, 24 and 32f.' };
   if (![44100, 48000, 96000].includes(opts.rate)) return { error: 'The rates are 44.1, 48 and 96 kHz.' };
   // (lanes on the knobs of a track's instrument: the song as they leave it at the start, and what they send after)
-  const hosted = M.hosts && tools ? M.hosts.automation(source, r.from, r.to, tools.eval) : { song: source, auto: [] };
+  const hosted = M.hosts && tools ? M.hosts.automation(source, r.from, r.to, tools.place) : { song: source, auto: [] };
   const song = JSON.parse(M.songForEngine ? M.songForEngine(hosted.song) : JSON.stringify(hosted.song)), map = M.tempoMap(song), steps = songBars(song) * 16;
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const secs = times[r.to * 16] - times[r.from * 16], most = opts.mix || opts.stems ? tooLong(secs, opts) : null;
   if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
+    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto };
 }
 
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
@@ -388,5 +362,5 @@ async function exportMove(o = {}, io = {}) {
 // song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
 if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
   run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
-root.S88ExportPage = { listen, open, close, isOpen, plan, length, tooLong, automation, ask, run, stop, says, command, USAGE };
+root.S88ExportPage = { listen, open, close, isOpen, plan, length, tooLong, ask, run, stop, says, command, USAGE };
 })(window);

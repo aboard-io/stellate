@@ -711,7 +711,7 @@ function heardMove(ops) {
   Face.follow();
 }
 let due = 0;
-function paint() { if (due) return; window.S88Frames.stir(); due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
+function paint() { if (due) return; window.S88Frames.stir(); due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); window.S88ModLive.renewed(); }); }
 /** a time on the display: 3:07.5, and with hours when it has them: 26:03:07.5 */
 const clockTime = secs => { const t = Math.floor(secs * 10 + 1e-6), m = Math.floor(t / 600), s = (t % 600 / 10).toFixed(1).padStart(4, '0'); return m < 60 ? m + ':' + s : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ':' + s; };
 /** the same for the music of a room */

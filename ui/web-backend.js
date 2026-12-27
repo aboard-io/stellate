@@ -111,7 +111,6 @@ function send(msg, transfer) {
   if (Carry.changes(msg)) { ++told; toldAt = performance.now(); }
   if (msg.type === 'midi' || HANDS.test(msg.cmd)) { handAt = performance.now(); keepReady(); }
   journal.note(msg);
-  resting = false;
   /** @type {AudioWorkletNode} */ (node).port.postMessage(msg, transfer || []);
 }
 /** one node asked, and its answer (its JSON, as EngineCall's)
@@ -160,7 +159,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=120', 'clockin.js?2', 'worklet.js?24'];
+const ENGINE = ['s88engine.js?v=120', 'clockin.js?2', 'status.js?1', 'worklet.js?24'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -173,11 +172,12 @@ function keepReady() {
 }
 /** seconds from the engine to the ear, as far as the browser says: what is kept ready, and the way out */
 const latency = () => { const c = /** @type {any} */ (ctx); return c ? (aheadOf(node)?.late() || 0) + (+c.baseLatency || 0) + (+c.outputLatency || 0) : 0; };
-/** an engine to play on a sound that is open @param {AudioContext} ac @param {number} inputs @param {Int32Array | null} [over] @param {number} [most] MB */
-function engineOn(ac, inputs, over = null, most = MEMORY) {
+/** an engine to play on a sound that is open @param {AudioContext} ac @param {number} inputs @param {Int32Array | null} [over] @param {number} [most] MB
+ *  @param {{ status?: SharedArrayBuffer, numbers?: boolean }} [how] how it tells what it does (ui/status.js; else as text) */
+function engineOn(ac, inputs, over = null, most = MEMORY, how = {}) {
   const memory = Math.min(most, MEMORY);
-  if (thin.has(ac)) return /** @type {AudioWorkletNode} */ (window.S88Ahead.node(ac, { files: ENGINE, program, memory, inputs, blocks: 8 }));
-  return new AudioWorkletNode(ac, 's88', { numberOfInputs: inputs, numberOfOutputs: 1, outputChannelCount: [2], ...(inputs ? { channelCount: 2, channelCountMode: 'explicit' } : {}), processorOptions: { program, memory, ...(over ? { over: over.buffer } : {}), turns: !!inputs } });
+  if (thin.has(ac)) return /** @type {AudioWorkletNode} */ (window.S88Ahead.node(ac, { files: ENGINE, program, memory, inputs, blocks: 8, status: how.status }));
+  return new AudioWorkletNode(ac, 's88', { numberOfInputs: inputs, numberOfOutputs: 1, outputChannelCount: [2], ...(inputs ? { channelCount: 2, channelCountMode: 'explicit' } : {}), processorOptions: { program, memory, ...how, ...(over ? { over: over.buffer } : {}), turns: !!inputs } });
 }
 
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
@@ -220,17 +220,32 @@ function restartMeter() {
   node?.port.postMessage({ type: 'restart', hidden: document.hidden });
   window.S88Glitches?.reset();
 }
-let statusAt = -Infinity;
-/** an engine with nothing to do says how it stands once a second, not thirty times. Anything it is told ends that (ui/worklet.js) */
-let resting = false;
+let statusAt = -Infinity, beats = -1, asleep = false; // (asleep: without shared memory the engine says that it rests)
+// Whether a status was made after the engine's last answer about the song, or after another engine was put in place (ui/bridge.js, onStatus).
+// By the engine's own count of its statuses, or, where the sound is made ahead, of the blocks that have been heard
+let markOf = /** @type {any} */ (null), markAt = 0;
+const statusOrder = {
+  answered() { const a = aheadOf(node), ring = node && follows.get(node)?.ring; markOf = node; markAt = a ? a.heard() + a.ready() + 14 : ring ? ring.beats() + 2 : 0; },
+  /** (by where the engine was when the page read it, not by where the engine is now: a page that is busy reads late) */
+  fresh() {
+    if (markOf !== node || !node) return true;
+    const f = follows.get(node);
+    if (f && f.seen() < markAt) return false;
+    markOf = null; return true;
+  },
+  /** what there is by now is read, without waiting for a frame */
+  look() { if (node) follows.get(node)?.look(); },
+  runs: () => !!ctx && ctx.state === 'running',
+};
+/** the engine is there: it says so thirty times a second, also when it has nothing to say */
+const lives = () => {
+  const from = node && (aheadOf(node) || follows.get(node)?.ring), now = from ? from.beats() : -1;
+  if (now !== beats) { beats = now; statusAt = performance.now(); }
+  return asleep || performance.now() - statusAt < 300;
+};
 /** whether the engine could be taken away now, with nobody the wiser */
 const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
-  && performance.now() - statusAt < (resting ? 2500 : 300) && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
-function rest() {
-  if (resting === atRest()) return;
-  resting = !resting;
-  node?.port.postMessage({ type: resting ? 'rest' : 'awake' });
-}
+  && lives() && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
 const within = (/** @type {number} */ ms, /** @type {Promise<any>} */ p, why = 'It took too long') => {
   /** @type {any} */ let timer;
   return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error(why)), ms); })]).finally(() => clearTimeout(timer));
@@ -287,6 +302,7 @@ function farewell() {
 }
 /** a node done with: its questions answered with null, so nothing waits on them for ever @param {AudioWorkletNode} n */
 function drop(n) {
+  follows.delete(n);
   n.onprocessorerror = n.port.onmessage = null;
   try { n.disconnect(); } catch (e) { /* not connected */ }
   n.port.postMessage({ type: 'dispose' });
@@ -295,7 +311,7 @@ function drop(n) {
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
 function renewed() {
-  resting = false;
+  beats = -1; asleep = false; statusOrder.answered(); follows.get(/** @type {AudioWorkletNode} */ (node))?.wake();
   tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
   for (const fn of listeners.s88renewed || []) fn('');
@@ -527,10 +543,78 @@ const refused = (what, why) => log.warn('the engine refused ' + what, new Error(
 const utf8 = new TextDecoder();
 /** a status, from its bytes @param {Uint8Array} bytes */
 const said = bytes => utf8.decode(bytes);
+
+// ---- THE STATUS (docs/REST.md). The engine writes what has changed into shared memory; the page reads it as it draws, thirty times a
+// second at most, and while nothing changes it asks for no frame: the engine sends it one word when there is something again. Without
+// shared memory the same numbers come in a message, when something has changed.
+const LOOKS = 30, IDLE = 250; // (ms between two looks, less a little for the frame; with nothing new for so long, the page sleeps)
+/** @type {WeakMap<AudioWorkletNode, { ring: any, reader: any, wake: () => void, look: () => void, seen: () => number }>} */
+const follows = new WeakMap();
+/** what came, to whoever listens @param {any} status an object, or the text @param {{ wall: number, behind: number, dry?: number, now: number, due: number, glitches?: any }} d */
+function heardStatus(status, d) {
+  statusAt = performance.now(); asleep = false;
+  for (const fn of listeners.s88status) fn(status);
+  keepReady();
+  const st = M.status;
+  window.S88Glitches?.status(statusAt, d, st?.transport.bar);
+  if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
+}
+/** @param {AudioWorkletNode} n @param {SharedArrayBuffer} sab */
+function follow(n, sab) {
+  const ring = window.S88Status.ring(sab), reader = window.S88Status.reader(), a = aheadOf(n);
+  let due = 0, last = -Infinity, came = -Infinity, owed = false, beats = 0, later = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
+  const said = () => {
+    const now = ring.beats(), missed = Math.max(0, now - beats - 1); beats = now;
+    const rate = /** @type {AudioContext} */ (ctx).sampleRate, T = ring.T;
+    return { wall: T[0], behind: T[1], now: T[2], due: T[3] - missed * 1000 / 30, dry: a ? a.dry() * 128 / rate : undefined };
+  };
+  let seen = -1; // (where the engine was, before the newest status that was handed on was read)
+  const look = () => {
+    ring.playing(playing());
+    const at = a ? a.heard() : ring.beats();
+    if (ring.read(reader, a ? at : 0)) { owed = true; came = performance.now(); }
+    if (!owed) { seen = at; return; }
+    if (n !== node || n === bare) return;
+    owed = false; seen = at; heardStatus(reader.status(), said());
+  };
+  const sleep = () => {
+    if (!ring.sleep()) return false;
+    // (a buffer that was chosen is opened when all is quiet: with no status to try it at, a clock does, slowly)
+    clearTimeout(later);
+    const wait = () => { if (n !== node || due || !buffer?.waits) return; lives(); buffer.look({ ...said(), heard: false, rest: atRest() }); later = setTimeout(wait, 1000); };
+    if (buffer?.waits) later = setTimeout(wait, 1000);
+    return true;
+  };
+  const frame = (/** @type {number} */ now) => {
+    due = 0;
+    if (!follows.has(n)) return;
+    if (now - last < LOOKS - 5) { due = requestAnimationFrame(frame); return; }
+    last = now; look();
+    if (document.hidden) return hidden();
+    if (performance.now() - came > IDLE && !ring.waits() && !(owed && n !== bare) && sleep()) return;
+    due = requestAnimationFrame(frame);
+  };
+  // (a page that is not seen gets no frames: it is told each time)
+  const hidden = () => {
+    cancelAnimationFrame(due); due = 0; look();
+    clearTimeout(later);
+    if (!ring.sleep()) later = setTimeout(hidden, 30);
+  };
+  const wake = () => {
+    if (document.hidden) return hidden();
+    if (due) return;
+    clearTimeout(later); ring.awake(); came = performance.now(); due = requestAnimationFrame(frame);
+  };
+  document.addEventListener('visibilitychange', () => { if (follows.has(n)) wake(); });
+  follows.set(n, { ring, reader, wake, look, seen: () => seen }); wake();
+}
+
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
   const over = canTapSab() ? new Int32Array(new SharedArrayBuffer(8)) : null;
-  const n = engineOn(ac, 1, over); // (the input: the microphone, section 44)
+  const status = canTapSab() ? new SharedArrayBuffer(window.S88Status.bytes) : undefined, plain = window.S88Status.reader();
+  const n = engineOn(ac, 1, over, MEMORY, status ? { status } : { numbers: true }); // (the input: the microphone, section 44)
+  if (status) follow(n, status);
   if (over && !aheadOf(n)) flags.set(n, over);
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
@@ -546,21 +630,21 @@ function plug(ac) {
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); const r = d.data || JSON.parse(d.json); if (r?.error && Object.keys(r).length === 1) refused(p.what, r.error); p.done(r); } return; }
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
+      if (d.type === 'stir') return void follows.get(n)?.wake();
       if (d.type === 'turn') {
+        if (n === node) { statusAt = performance.now(); asleep = false; }
         d.playing = playing();
         return n.port.postMessage(d);
       }
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
+      if (d.type === 'asleep') { asleep = true; return; }
       if (n === bare) return;
       if (d.type === 'status') {
-        statusAt = performance.now();
-        const json = said(d.text); for (const fn of listeners.s88status) fn(json);
-        keepReady();
-        const st = M.status;
-        window.S88Glitches?.status(statusAt, d, st?.transport.bar);
-        if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
-        rest();
+        if (d.words) plain.take(d.words);
+        heardStatus(d.text ? said(d.text) : plain.status(), d);
+      } else if (d.type === 'glitches') {
+        window.S88Glitches?.status(performance.now(), d, M.status?.transport.bar);
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
@@ -598,7 +682,7 @@ async function revive() {
       within(30000, Promise.race([ask(next.node, m, t), next.failed]));
     await Carry.fill(to, { roms, cards: ownCards() });
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
-    bare = null;
+    bare = null; statusOrder.answered(); follows.get(node)?.wake();
     for (const m of again) await to(m);
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
@@ -996,6 +1080,7 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  statusOrder,
   // Count borrowers without handing a test a reference to their nodes.
   get guestCount() { return guests.size; },
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in

@@ -239,6 +239,19 @@ S88_API const char* s88_status(int withTape) {
     return text.c_str();
 }
 
+// The same chores, then the status in numbers: the words that have changed (Studio::statusPacket), or 0: none has
+S88_API const uint32_t* s88_status_numbers(int withTape) {
+    if (!studio) return nullptr;
+    studio->idle();
+    return studio->statusPacket(withTape != 0);
+}
+
+// Whether the engine may be left alone until it is told something (Studio::resting)
+S88_API int s88_resting() { return studio && !inOn && studio->resting() ? 1 : 0; }
+
+// (the chores alone, while nobody reads what the engine says)
+S88_API void s88_idle() { if (studio) studio->idle(); }
+
 // Engine taps (Taps.h): zero-JSON binary readout for watched places only.
 S88_API int s88_tap_watch(int placeKind, int index, int slot, int kind) {
     if (!studio) { tapErr = "Engine is not ready."; return -1; }

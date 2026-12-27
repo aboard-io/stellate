@@ -376,6 +376,11 @@ const playedSong = (/** @type {any} */ whole) => {
   if (M.playFrozen) whole = M.playFrozen(whole);
   if (/** @type {any} */ (M).envPlayed) whole = /** @type {any} */ (M).envPlayed(whole); // (an envelope in beats: os/core/envelope-kinds.js)
   const H = /** @type {any} */ (M).hosts;
+  const tempo = window.S88Automation?.tempoLine(whole);
+  if (tempo) whole = { ...whole, tempo };
+  const autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false))) || [];
+  if (current) M.lanesPlayed = autos;
+  const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
   const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
@@ -385,9 +390,9 @@ const playedSong = (/** @type {any} */ whole) => {
       music.scenes = s.scenes.map((/** @type {any} */ {picture, ...sc}) => sc);
       music.sections = s.sections.map((/** @type {any} */ {picture, entrance, ...sec}) => sec);
     }
-    return H ? H.expand(music,current) : music;
+    return withLanes(H ? H.expand(music,current) : music);
   }
-  return H ? H.expand(s,current) : s;
+  return withLanes(H ? H.expand(s,current) : s);
 };
 M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent. It is that song itself, since none is ever written in, so what is still the same
@@ -528,13 +533,13 @@ const songEdits = (a, b) => {
 // A status queued before this edit still has the previous parameter values.
 let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
-let early = false;
+let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
 async function sendEdit(cmd, data) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
   try { return await call(cmd, data); }
-  finally { receivedRevision = Math.max(receivedRevision, revision); early = true; }
+  finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
 // when a room closes between the request and the reply.
@@ -732,15 +737,17 @@ async function fetchNow(why) {
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || (M.song && M.standing?.().song !== of)) return;
   if (!json || json === 'null') return; // (it has none yet)
   const got = typeof json === 'string' ? JSON.parse(json) : json;
+  delete got.autos; // (made of the song's lanes for the engine alone)
   if (!M.onEngineSong || !M.song) {
     const own = await pagesOwn(got);
-    loadSong(own ? JSON.stringify(own) : json);
+    loadSong(JSON.stringify(own || got));
     if (M.onSongChanged) M.onSongChanged(M.song);
     return;
   }
   const { follow } = M;
   if (!why || !base || !follow) { M.onEngineSong(await pagesOwn(got) || strip(got, M.song), why); return; } // (its own song, when the program starts)
   const before = JSON.parse(String(was));
+  delete before.autos;
   // (which pattern plays is told by the status)
   before.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (got.tracks[t]) got.tracks[t].cur = tr.cur; });
   const mine = strip(before, base.song), its = strip(got, base.song);
@@ -762,6 +769,7 @@ async function hostOpened() {
   const text = await invoke('getSong');
   if (!text || text === 'null') return;
   const got = JSON.parse(text);
+  delete got.autos;
   M.onHostSong?.(await pagesOwn(got) || got);
 }
 /** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
@@ -874,8 +882,26 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
   write(ops);
 }
 
-/** @param {string | EngineStatus} raw */
-function onStatus(raw) {
+/** what each member was when it was last looked at. (From ui/status.js one that has not changed is the same object) @type {Record<string, any>} */
+const had = {};
+const news = (/** @type {EngineStatus} */ st, /** @type {string} */ k) => { const v = /** @type {any} */ (st)[k]; if (had[k] === v) return false; had[k] = v; return true; };
+let owed = /** @type {Set<string>} */ (new Set()), paramsOf = /** @type {any} */ (null), looks = /** @type {ReturnType<typeof setTimeout> | null} */ (null);
+/** The engine says only what changes. What could not be taken when it came (an edit was on its way, or a press had just said otherwise)
+ *  is looked at once more */
+function lookAgain(ms = 0) {
+  if (looks || !M.status || !statusOf()) return; // (a plug-in sends all of it, all the time: the last one there is may be from before the answer)
+  looks = setTimeout(() => {
+    looks = null; const now = statusOf(); if (!now) return;
+    now.look();
+    if (!now.fresh()) { if (now.runs()) lookAgain(40); return; } // (a sound that stands makes no status: the next one there is brings it)
+    if (M.status) onStatus(M.status, true);
+  }, ms);
+}
+/** The status comes by shared memory, and the engine's answers by messages: so what is read just after an answer can be from before it, with
+ *  the values of the song that was. Nothing is written in the song from such a one. (Nothing of the kind in the plug-in, which has one way) */
+const statusOf = () => /** @type {any} */ (window).S88Web?.statusOrder;
+/** @param {string | EngineStatus} raw @param {boolean} [again] the last one, looked at once more */
+function onStatus(raw, again = false) {
   /** @type {EngineStatus} */
   const st = typeof raw === 'string' ? JSON.parse(raw) : raw;
   M.status = st;
@@ -886,7 +912,7 @@ function onStatus(raw) {
   M.mts = st.mts || '';
   M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
-  st.activity.forEach((a, t) => {
+  if (news(st, 'activity')) st.activity.forEach((a, t) => {
     if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);
     M.activity[t].set(a);
   });
@@ -897,6 +923,7 @@ function onStatus(raw) {
     if (performance.now() < asked[k].until) T[k] = asked[k].v;
     else delete asked[k];
   }
+  if (Object.keys(asked).length) lookAgain(260);
   // A host can arm recording without going through the transport setter.
   const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
   if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state
@@ -911,7 +938,8 @@ function onStatus(raw) {
   // where each track's pattern is (not the song's: M.playSteps), and the pattern the engine plays (the song's, as an op)
   for (let t = 0; t < MAXT; ++t) M.playSteps[t] = t < n && st.playStep[t] >= 0 ? st.playStep[t] : -1;
   // The audition can override the current pattern even on a real track.
-  if (M.song && !privatePlayback()) {
+  const fresh = statusOf()?.fresh() ?? true;
+  if (M.song && fresh && !privatePlayback()) {
     /** @type {EngineOp[]} */
     const ops = [];
     M.song.tracks.forEach((tr, t) => { if (!tr.freeze && t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
@@ -931,11 +959,16 @@ function onStatus(raw) {
   M.scenePending = st.scenePending;
   M.stutterOn = !!st.stutter;
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
-  if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
+  if (st.tape && news(st, 'tape')) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
   // (while the original is heard beside a changed song, the engine's values are the original's: they are not written here)
-  if (!early && !commitTimer && sentRevision === receivedRevision && !privatePlayback() && !M.monitorSong?.())
-    applyParams(st.params);
-  early = false;
+  if (news(st, 'params') || paramsOf !== M.song) owed.add('params');
+  if (st.looper && news(st, 'looper')) owed.add('looper');
+  if (st.tapeTable && news(st, 'tapeTable')) owed.add('tape');
+  if (again && performance.now() - answeredAt > 250) early = false; // (none has come: nothing changed)
+  const settled = fresh && !early && !commitTimer && sentRevision === receivedRevision && !privatePlayback();
+  if (settled && !M.monitorSong?.() && owed.delete('params')) { applyParams(st.params); paramsOf = M.song; }
+  if (!fresh || early) lookAgain(80); // (looked at again: the engine says a thing once)
+  if (!again) early = false;
   if (T.rec) recordedAt = performance.now();
   if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())
     fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
@@ -948,14 +981,13 @@ function onStatus(raw) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.
-    if (M.onLoops && !privatePlayback() && !commitTimer && sentRevision === receivedRevision) M.onLoops();
+    if (settled && owed.delete('looper') && M.onLoops) M.onLoops();
   }
   M.postNow = st.post || null; // (docs/POST-OFFICE.md)
   if (st.tapeTable) {
     M.tapeTable = st.tapeTable;
     M.tapeTable.when = performance.now();
-    if (M.onTapeTable && !privatePlayback() && !commitTimer && sentRevision === receivedRevision)
-      M.onTapeTable();
+    if (settled && owed.delete('tape') && M.onTapeTable) M.onTapeTable();
   }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
@@ -967,7 +999,7 @@ function onStatus(raw) {
   for (const f of M.statusTo) f(st);
 }
 M.statusTo = new Set(); // (who else hears each status. A room's window takes itself off as it goes: ui/kit/rack-lamps.js)
-onEvent('s88status', onStatus);
+onEvent('s88status', raw => onStatus(raw));
 
 // ------------------------------------------------------------------ the AUDIO track (docs/STELLATE88.md section 44)
 // The takes are the engine's, by id (its media store); the screen keeps their list (audioList) and asks for pictures.

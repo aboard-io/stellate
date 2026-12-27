@@ -35,7 +35,7 @@ for (let k = 0; k < 1500; ++k) { plain.turn(1, k * 8 / 3); list.push(...plain.ou
 assert.ok(top(list) > 0.02, 'the song is heard');
 for (const want of [4, 15, 68]) {
   const a = await ahead(0); a.post(call('setSong', song)); a.post(call('play')); a.H[WANT] = want; a.post({ type: 'nothing' });
-  assert.equal(a.H[MADE] - a.H[READ], want);
+  const full = want < 48 ? want : want + 8; assert.equal(a.H[MADE] - a.H[READ], full);
   const x = a.read(1500); let off = 0; for (let i = 0; i < x.length; ++i) off += x[i] !== Math.fround(list[i]);
   assert.equal(off, 0, 'the same, sample for sample, with ' + want + ' ready');
   // (what it says of itself waits for its sound: 30 a second, each told once the block it was made after has been read)
@@ -44,7 +44,7 @@ for (const want of [4, 15, 68]) {
 
   // Stop: nothing of what was ready is heard after a block, and there is no step
   const before = step(x.subarray(-200 * 256)); a.post(call('stop')); const y = a.read(400);
-  assert.equal(a.H[7], 0, 'and none is missed'); assert.ok(a.H[MADE] - a.H[READ] <= want); assert.ok(step(y) < Math.max(0.02, before * 1.5), step(y) + ' against ' + before);
+  assert.equal(a.H[7], 0, 'and none is missed'); assert.ok(a.H[MADE] - a.H[READ] <= full); assert.ok(step(y) < Math.max(0.02, before * 1.5), step(y) + ' against ' + before);
   assert.equal(a.status().at(-1).transport.playing, false);
   a.post(call('play')); a.read(200);
   // none ready for four blocks: down, silent, up, each without a step
@@ -53,5 +53,11 @@ for (const want of [4, 15, 68]) {
   const log = a.said.filter(d => d.type === 'status' && d.glitches).flatMap(d => d.glitches.items); assert.deepEqual(log.filter(g => g.kind === 'dry').map(g => g.blocks), [5], 'and the log has it');
 }
 { // fewer wanted: none is dropped, no more are made until as many are left
-  const a = await ahead(68); a.post({ type: 'nothing' }); assert.equal(a.H[MADE], 68); a.H[WANT] = 4; const made = a.H[MADE]; a.read(60); assert.equal(a.H[MADE], made); a.read(20); assert.equal(a.H[MADE] - a.H[READ], 4); }
+  const a = await ahead(68); a.post({ type: 'nothing' }); assert.equal(a.H[MADE], 76); a.H[WANT] = 4; const made = a.H[MADE]; a.read(60); assert.equal(a.H[MADE], made); a.read(28); assert.equal(a.H[MADE] - a.H[READ], 4); }
+// Woken only when it is wanted: a block at a time, as Safari asks for them, and the worker runs when its bell is rung and at no other time
+for (const [want, least, every] of [[4, 3, 1], [15, 11, 4], [68, 67, 8]]) {
+  const BELL = 14, a = await ahead(want); a.post(call('setSong', song)); a.post(call('play')); a.H[10] = 1; let rung = a.H[BELL], woke = 0, low = 1e9;
+  for (let k = 0; k < 1500; ++k) { a.read(1, false); low = Math.min(low, a.H[MADE] - a.H[READ]); if (a.H[BELL] !== rung) { rung = a.H[BELL]; ++woke; a.post({ type: 'nothing' }); } }
+  assert.equal(a.H[7], 0, 'none is missed'); assert.ok(low >= least, `${want} wanted, and ${low} were ready`); assert.ok(woke <= 1500 / every + 2, `${want} wanted: woken ${woke} times for 1500 blocks`);
+}
 console.log('ok   the sound made ahead is the engine\'s own, and a Stop and a gap are without a step');

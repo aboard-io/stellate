@@ -89,7 +89,7 @@ addEventListener('s88soundfailed', e => soundFailed(e.detail));
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
   const later = ['later-index.js', 'later.js'].map(load);
   await Promise.all(later); window.S88Later.open(); const kept = window.S88Later.kept(); window.S88Later.near(innerWidth > 820 ? window.S88LaterIndex.near : []); // (a phone shows the tracks alone at first)
-  const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
+  const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
   await Promise.all(words).catch(error => {
     let again = true;
     try { again = !!sessionStorage.getItem('s88again'); } catch { /* (no storage: carry on) */ }
