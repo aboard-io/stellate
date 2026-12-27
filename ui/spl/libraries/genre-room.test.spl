@@ -26,7 +26,7 @@ test "what house does with its drums"
 end
 
 test "a meter in words" for row in [["34", "three beats a bar"], ["78", "seven eighths grouped 2 + 2 + 3"],
-    ["128", "four beats a bar, each split in three"]]
+    ["128", "four beats, each divided into three"]]
   expect meter_words({meter: row[0]}) is row[1]
 end
 
@@ -41,7 +41,7 @@ def sort_by_weight(names)
 end
 
 test "what each part is asked to write" for p in range(4)
-  expect ask_for(house(), "VERSE", p) has "On the grid"
+  expect len(ask_for(house(), "VERSE", p)) > 0
   expect len(recap_for(house(), "VERSE", p, true)) > 0
   expect recap_for(house(), "VERSE", p, false) has part_name(p)
 end
@@ -53,4 +53,18 @@ test "a study is heard, counted, followed, changed and compared"
   let lesson = study_room(g).lesson ?? study_room(g)
   expect len(lesson) > 5
   expect lesson[0].goal is "Hear A Rag"
+end
+
+test "drum counts follow the section"
+  let band = {drums: {S: "....x.......x...", C: "........x...x..."}}
+  let ask = drums_ask(house(), "BREAK", band)
+  expect ask has "Leave the kick out"
+  expect ask has "Snare on 2 and 4"
+  expect ask has "Clap on 3 and 4"
+  expect recap_for(house(), "BREAK", 0, true, band) has "without a kick"
+end
+
+test "bass without a band example" for row in [["5...", "scale degree 5"], ["....", "a low note from the scale"]]
+  let g = {pulse: {steps: 4}, themes: [row[0]]}
+  expect bass_ask(g, "VERSE", {}) has row[1]
 end

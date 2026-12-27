@@ -1,7 +1,7 @@
 # A GENRE ROOM: a lesson in any genre, read from the genre itself (use "genre-room"). The machine hands the room the
 # genre you picked as `genre`, its record from the catalogue (ui/genres.json): tempo and swing, meter, mode, chords,
 # form, the drummer's lanes, the three themes and who plays them; and `form`, the sections of the song you will write,
-# in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3], band: {kick: true, back: true, bass: 5, keys: ["A", "E"]}},
+# in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3], band: {drums: {K: "x...x...x...x..."}, bass: 5, keys: ["A", "E"]}},
 # `band` being what the band plays in the first bar there). genre_room(genre, form) writes the lesson: hear the band's song,
 # then write it yourself, the most important section first (where the melody lives), a part at a time on NOTES, each
 # checked against the genre's rules, until every section is yours. Every genre in the catalogue makes one; change the
@@ -132,23 +132,18 @@ def kick_words(g)
 end
 
 def back_words(g)
-  let s = lane(g, "S")
-  let c = lane(g, "C")
-  for i in c
-    push(s, i)
+  let lines = []
+  for key in ["S", "C"]
+    let steps = lane(g, key)
+    if len(steps) > 0
+      let names = {S: "Snare", C: "Clap"}
+      push(lines, names[key] + " on " + and_list(counts_list(g, steps)))
+    end
   end
-  if len(s) == 0
+  if len(lines) == 0
     return ""
   end
-  let b = beat_steps(g)
-  let who = "snare"
-  if len(c) > 0 and len(lane(g, "S")) == 0
-    who = "clap"
-  end
-  if len(s) == 2 and s[0] == b and s[1] == 3 * b
-    return " Listen for the " + who + " on 2 and 4, the backbeat."
-  end
-  return " Listen for the " + who + " rhythm on " + counts(g, sort(s)) + "."
+  return " " + join(lines, ". ") + "."
 end
 
 def hat_words(g)
@@ -351,41 +346,47 @@ end
 
 # ---- what to write, and what to keep, for each part
 
-def drums_ask(g, sec, band)
-  let k = lane(g, "K")
-  let line = "On the grid, write the drums for the " + sec + ". "
-  let kick = not has(band, "kick") or band.kick
-  let back = not has(band, "back") or band.back
-  if len(k) > 0 and not kick
-    line = line + "Leave the kick out"
-    if not back
-      return line + ". Add a few light hits."
+def section_drums(g, band)
+  if has(band, "drums")
+    return {pulse: g.pulse, meter: g.meter, drums: band.drums}
+  end
+  if has(band, "kick") or has(band, "back")
+    let rows = fill({}, g.drums)
+    if has(band, "kick") and not band.kick
+      rows.K = ""
     end
-  elif len(k) == 0
-    return line + "Leave out the kick and mark the pulse with the other drums."
+    if has(band, "back") and not band.back
+      rows.S = ""
+      rows.C = ""
+    end
+    return {pulse: g.pulse, meter: g.meter, drums: rows}
   end
-  if len(k) > 0 and not kick
-    line = line
+  return g
+end
+
+def drums_ask(g, sec, band)
+  g = section_drums(g, band)
+  let k = lane(g, "K")
+  let line = "Drums for the " + lower(sec) + ". "
+  if len(k) == 0
+    line = line + "Leave the kick out."
   elif on_beats(g, k)
-    line = line + "Put the kick on every beat"
+    line = line + "Put the kick on every beat."
   else
-    line = line + "Put the kick on " + counts(g, k)
+    line = line + "Put the kick on " + counts(g, k) + "."
   end
-  let s = lane(g, "S")
-  for i in lane(g, "C")
-    push(s, i)
+  let back = back_words(g)
+  if len(k) + len(lane(g, "S")) + len(lane(g, "C")) < 3
+    return line + back + " Mark the pulse with a few light hits."
   end
-  if len(s) > 0 and back
-    return line + ". Put the snare or clap on " + and_list(counts_list(g, sort(s))) + "."
-  end
-  return line + "."
+  return line + back
 end
 
 def bass_ask(g, sec, band)
-  if has(band, "bass") and band.bass > 0
+  if has(band, "bass") and band.bass > 0 and len(band.keys) > 0
     let many = format("about {n} notes", {n: band.bass})
     if band.bass == 1
-      many = "one long note"
+      many = "one note"
     end
     return format("Write the bass for the {s} low on the grid. Use {m} in the bar on {o}.", {s: sec, m: many, o: and_list(band.keys)})
   end
@@ -394,7 +395,9 @@ def bass_ask(g, sec, band)
   let ds = degree_words(t, bar_steps(g))
   let on = "scale degrees " + ds
   if len(ds) == 1
-    on = "the root"
+    on = "scale degree " + ds
+  elif len(ds) == 0
+    on = "a low note from the scale"
   end
   return format("Write the bass for the {s} low on the grid. Use about {n} notes in the bar on {o}.", {s: sec, n: n, o: on})
 end
@@ -418,7 +421,7 @@ def why_for(p)
     "Sing a short phrase to find where you’d take a breath. A rest there helps you hear where the next phrase begins."][p]
 end
 
-def ask_for(g, sec, p, band)
+def ask_for(g, sec, p, band = {})
   if p == 0
     return drums_ask(g, sec, band)
   end
@@ -446,14 +449,21 @@ def section_words(sec)
 end
 
 # the first time a part is written, what the genre does with it; after that, what this section asks of it
-def recap_for(g, sec, p, first)
+def recap_for(g, sec, p, first, band = {})
   if not first
     return format("In the {s}, follow the {p} part. ", {s: lower(sec), p: part_name(p)}) + section_words(sec)
   end
   if p == 0
-    return kick_words(g) + back_words(g) + hat_words(g)
+    g = section_drums(g, band)
+    if len(lane(g, "K")) == 0
+      return "Count through the bar without a kick. Which sound helps you keep time?"
+    end
+    return kick_words(g) + " Tap along. Which hits fall between beats?"
   end
   if p == 1
+    if has(band, "bass")
+      return "Listen for the first bass note. Does it land on a beat or between beats?"
+    end
     return bass_words(g)
   end
   if p == 2
@@ -537,7 +547,8 @@ def genre_room(g, form)
       if p == 0 and done > 0
         ask = section_words(sec.name) + " " + ask
       end
-      let one = writestep(sec.name, p, goal, ask, recap_for(g, sec.name, p, done == 0))
+      let recap = recap_for(g, sec.name, p, done == 0, band)
+      let one = writestep(sec.name, p, goal, ask, recap)
       if done == 0
         one = because(why_for(p), one)
       end

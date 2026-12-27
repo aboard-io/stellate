@@ -131,7 +131,7 @@ module.exports = (H, assert) => {
     const house = await A.readRoom(src, 'HOUSE', form), order = house.lesson.filter((/** @type {any} */ st) => st.section).map((/** @type {any} */ st) => st.section + st.part).join(' ');
     assert.strictEqual(order, 'CHORUS0 CHORUS1 CHORUS2 CHORUS3 VERSE0 VERSE1 VERSE2 VERSE3 BREAK1 BREAK2 INTRO0 INTRO1 INTRO2', 'the chorus first, a part at a time; a break without drums');
     assert(/kick on every beat/.test(house.lesson[1].ask) && /four on the floor/.test(house.lesson[1].recap), 'the drums, read from the lanes');
-    assert(/verse tells the story/.test(house.lesson[5].ask), 'a new section says what it is for');
+    assert(/space between phrases in the verse/.test(house.lesson[5].ask), 'a new section says what it is for');
     const blues = await A.readRoom(src, 'SLOW BLUES', form);
     assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 /.test(blues.lesson[3].recap), blues.lesson[3].recap + ': the twelve-bar changes (a quick change to IV), as numerals');
     const gamelan = await A.readRoom(src, 'GAMELAN', form);

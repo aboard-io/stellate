@@ -83,8 +83,8 @@ let tutorial = {
     },
     {
       goal: "Write the drop bass line",
-      why: "It can be hard to hear the start of a low bass note under a kick. Play them together on beat 1, then put most of the new notes between kicks.",
-      ask: "Press Show me, then Make this one different. Keep the first note. Add at least six more, mostly halfway between kicks. Stay on A1, then use G1 near the end. Scroll right for the last notes.",
+      why: "Start with the kick, then follow the hats so each bass note comes through. C gives you the minor third above A.",
+      ask: "Press Show me, then Make this one different. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
       at: "notes 3 2", focus: ["tab:clip", "notes", "only"],
       check: {part: 3, track: 2, on: [1], notes: 7, between: 5, own: true, pitches: 2},
       do: {say: "Write one for me", own: true, notes: [[1, "A1", 4, 112], [7, "A1", 2], [11, "A1", 2], [15, "C2", 2], [19, "A1", 2], [23, "A1", 2], [27, "G1", 2], [31, "G1", 2]]},

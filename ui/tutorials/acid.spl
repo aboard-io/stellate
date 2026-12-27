@@ -109,12 +109,12 @@ let tutorial = {
     },
     {
       goal: "Vary the bass ending",
-      why: "Keep the opening and vary beat 4 so the line stays recognisable. Try adding a bass note with the last hat to emphasise the offbeat, or let the hat play alone for a lighter lead into beat 1.",
-      ask: "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Add or remove a note near the end of the bar.",
+      why: "Keep the opening so you recognise the line. Let the last three notes climb. The middle one catches the last hat.",
+      ask: "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
-      check: {part: 2, track: 2, own: true},
+      check: {part: 2, track: 2, own: true, on: [14, 15, 16]},
       do: {say: "Write one for me", own: true, notes: [[1, "A1", 1, 108], [3, "A1", 1], [4, "A2", 1], [7, "C2", 1], [8, "A1", 1], [11, "A1", 1], [12, "A2", 1], [14, "D2", 1], [15, "E2", 1], [16, "G2", 1]]},
-      recap: "An extra note just before beat 1 shortens the gap. Removing one gives you a longer pause before the kick.",
+      recap: "Listen for the rise from D to E to G, then the drop to low A as the pattern repeats.",
     },
     {
       goal: "Balance the mix",
@@ -129,7 +129,7 @@ let tutorial = {
       ask: "Press Back to the start to listen from part 1 into part 2. Press Play if playback is stopped.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2]},
-      recap: "Listen to the bass around the clap on beat 4. Which note did you add or take away?",
+      recap: "Listen to the bass around the clap on beat 4. Can you hear where the climb begins?",
     },
   ],
 }

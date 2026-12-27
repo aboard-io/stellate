@@ -1325,7 +1325,7 @@
   },
   {
    "id": "breaks-resample",
-   "name": "BREAKS & RESAMPLE",
+   "name": "BREAKS & BASS",
    "path": "spl/studios/breaks-resample.spl",
    "about": "Fit a bass line around the snare hits in a drum break",
    "icon": "studioDnb"
