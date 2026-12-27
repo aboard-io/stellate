@@ -1214,7 +1214,7 @@ M.chordOf = (root, st, kind, tr) => { // stacked within the scale
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
-  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
+  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length !== 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
   const pick = (/** @type {number} */ n) => { const d = deg + n, up = Math.floor(d / 7); return root + (sc[d % 7] + up * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);
