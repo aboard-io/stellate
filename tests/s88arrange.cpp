@@ -133,7 +133,7 @@ int main() {
         for (const auto& s : g["sections"].items()) secs += s["scene"].str() + ":" + std::to_string(s["bars"].integer()) + " ";
         std::printf("     clips 0:[0,4) 1:[2,4) 0:[4,6) 0p1:[6,8) -> sections %s; scenes %zu\n", secs.c_str(), g["scenes"].size());
         std::printf("     scenes %s, %s, %s\n", g["scenes"][0]["name"].str().c_str(), g["scenes"][1]["name"].str().c_str(), g["scenes"][2]["name"].str().c_str());
-        check(secs == "s2:2 s3:2 s2:2 s1:2 " && g["scenes"].size() == 3 && g["scenes"][0]["name"].str() == "OLD" && g["scenes"][1]["name"].str() == "INTRO" && g["scenes"][2]["name"].str() == "CHORUS" && g["scenes"][0]["pats"][1].integer() == -1 && g["curScene"].integer() == 1 && g["v"].integer() == 4,
+        check(secs == "s2:2 s3:2 s2:2 s1:2 " && g["scenes"].size() == 3 && g["scenes"][0]["name"].str() == "OLD" && g["scenes"][1]["name"].str() == "INTRO" && g["scenes"][2]["name"].str() == "CHORUS" && g["scenes"][0]["pats"][1].integer() == -1 && g["curScene"].integer() == 1 && g["v"].integer() == songFormat,
               "the clip grid becomes sections (one per run of bars), the same run one scene, an old scene (kept first; off: a rest) when it plays the same; the new ones named");
     }
     // ---------------------------------------------------------------- scene names: the cases ui/os/doc/names.js passes too

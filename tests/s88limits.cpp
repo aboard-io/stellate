@@ -17,7 +17,7 @@ void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "ok  " : "FA
 const char* const SAW = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":80,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":200}},{\"type\":\"OSC\",\"wave\":2,\"level\":40,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":200}}]}";
 const char* const SINE = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":50}}]}";
 std::string song(int tracks, const char* patch, const std::string& extra, const std::string& track = "") {
-    std::string s = "{\"v\":4,\"bpm\":120,\"master\":60,\"tracks\":[";
+    std::string s = "{\"v\":5,\"bpm\":120,\"master\":60,\"tracks\":[";
     for (int t = 0; t < tracks; ++t) s += std::string(t ? "," : "") + "{\"mode\":0,\"level\":80,\"patch\":" + patch + track + "}";
     return s + "],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}" + extra + "}";
 }
