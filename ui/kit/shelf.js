@@ -15,7 +15,9 @@ const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
   { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
-    ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.table', 'The Table, in 3D', 'fx:SPACE'], ['studios.experiments', 'Experiments', 'studioFlask']] },
+    ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.experiments', 'Experiments', 'studioFlask']] },
+  { id: 'room', name: 'Room', icon: 'cube16', kids: [['room.first', 'Begin here', 'hand'], ['room.bands', 'Bands in a room', 'pBand'], ['room.clockwork', 'Clockwork', 'gear'], ['room.tape', 'Tape loops', 'studioTape'], ['room.film', 'Film and glass', 'filmFront'],
+    ['room.synths', 'Synth rooms', 'T_OSC'], ['room.quiet', 'Quiet rooms', 'fx:SPACE'], ['room.disasters', 'Disasters', 'fx:FUZZ'], ['room.how', 'How it works', 'studioFlask']] },
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
     ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.chandelier', 'Chandelier', 'grid16'], ['racks.promenade', 'Promenade', 'grid16'], ['racks.turnstile', 'Turnstile', 'grid16'], ['racks.vespers', 'Vespers', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.sextant', 'Sextant', 'piano'], ['racks.wavecube', 'Wave cubes', 'cube16'],
     ['racks.snapper', 'Snapper', 'studioAcid'], ['racks.basement', 'Basement', 'studioCabinet'], ['racks.cricket', 'Cricket', 'mixRoute'], ['racks.tandem', 'Tandem', 'grid16'], ['racks.taproot', 'Taproot', 'studioPulse'], ['racks.triphammer', 'Triphammer', 'studioPulse'], ['racks.bellwether', 'Bellwether', 'studioWest200'], ['racks.roundelay', 'Roundelay', 'studioWest200'], ['racks.brigade', 'Brigade', 'studioWest200'], ['racks.spindrift', 'Spindrift', 'studioWest200']] },
@@ -42,7 +44,6 @@ const STUDIO = lists({
   'studios.beats': 'studio:acid studio:pulse studio:loss studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'studio:chord-compass studio:harmony-lab studio:tonnetz-lattice lab:chord-harp',
   'studios.tape': 'lab:tape-table lab:videotape lab:radiophonic lab:racks studio:grain-keys studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
-  'studios.table': 'lab:table',
   'studios.experiments': 'lab:stoats lab:frogs lab:tide lab:purl lab:proof lab:fourth-hand lab:handwriting lab:weather lab:third-copy lab:advance-notice',
 });
 // What teaches, in the order it is taught. A lesson no list names stands last in its folder's subject (ui/spl/studios/theory-SUBJECT).
@@ -116,6 +117,8 @@ function place(it) {
     case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? at('songs.scores', s.head) : at('more'); }
     case 'custom_genre': return at('genres.yours');
     case 'genre': { const n = TRADITION.get(String((it.raw && it.raw.tradition) || '').toUpperCase()); return at(n ? 'genres.' + slug(n) : 'more'); }
+    case 'room': case 'lab': if (it.folder) return at(NODES.has('room.' + it.folder) ? 'room.' + it.folder : 'more');
+    { const n = STUDIO.get(it.uid); return at(NODES.has(n) ? n : 'more'); }
     case 'eurorack': return at('racks.play');
     case 'rack': return at(WHOLE.test(it.id) ? 'racks.whole' : /^(hundred|fieldcase|field-case|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut)/.test(it.id) ? 'racks.' + /^[a-z]+/.exec(it.id.replace('-', ''))[0].replace(/^(hundred|fieldcase|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut).*/, '$1') : /^(snapper|basement|cricket|tandem|taproot|triphammer)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^sextant-/.test(it.id) ? 'racks.sextant' : /^wave-cube-/.test(it.id) ? 'racks.wavecube' : /^(bellwether|roundelay|brigade|spindrift)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
     case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
@@ -131,7 +134,6 @@ function place(it) {
 // ================================================================== its icon, its name, its picture
 const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:TRANCE GATE', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
   'song:channel-88': 'pVid', 'song:karaoke-mall': 'singer', 'song:fugue': 'studioFux', 'song:fugue-stellate': 'studioFux', 'song:quarterly-results': 'eqBands', 'song:general-midi': 'ex:midi', 'song:init': 'newdoc',
-  'lab:table': 'fx:SPACE',
   'lab:frogs': 'rx:BOUNCE', 'lab:tide': 'fx:TANK', 'lab:purl': 'grid16', 'lab:proof': 'studioFux',
   'lab:stoats': 'stoat', 'lab:handwriting': 'pencil',
   'lab:weather': 'fx:CLOUD',
@@ -150,7 +152,7 @@ const SECTION_ICON = { struck: 'T_STRUCK', plucked: 'T_PLUCK', bowed: 'T_PHYS', 
 function icon(it) {
   if (it.icon && it.icon !== 'link') return it.icon;
   if (ICON[it.uid]) return ICON[it.uid];
-  if (it.kind === 'song') return NODES.get(place(it).node).icon;
+  if (it.kind === 'song' || it.folder && (it.kind === 'room' || it.kind === 'lab')) return NODES.get(place(it).node).icon;
   if (it.kind === 'repertoire') { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); if (s) return s.icon; }
   if (it.kind === 'genre') { const n = NODES.get(place(it).node); if (n) return n.icon; }
   if (it.kind === 'sound_page') return SECTION_ICON[it.sectionId] || 'studioOsc';
@@ -158,11 +160,11 @@ function icon(it) {
   return KIND_ICON[it.kind] || '';
 }
 
-/** the kinds that are rooms: each has a photograph, and so has a whole instrument, and the rack that others are presets of */
+/** the kinds that are gone into: each has a photograph, and so has a whole instrument, and the rack that others are presets of */
 const HEAD = /^(acid-box|acid-pair|dnb-rig|east|west|cabinet-\d+|east-coast|west-(200|208|cabinet|coast|suitcase)|eurorack|matrix-cabinet|hundred|walnut)$/;
-const ROOMS = new Set(['eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
+const ROOMS = new Set(['room', 'eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
 /** the file of a room's small picture: ui/kit/shelf/NAME.webp (tools/shelf_thumbs.mjs makes them) */
-const thumb = it => it.kind + '-' + it.id;
+const thumb = it => (it.kind === 'room' ? 'preset' : it.kind) + '-' + it.id; // (room-KEY is a room of the page itself)
 
 // names come in capitals; they read better without
 const NAMED = { 'sys:eurorack': 'Stellate Rack', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',

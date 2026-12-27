@@ -1,6 +1,7 @@
 {
   "id": "fingers-piano",
   "name": "Ten rods at the piano",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 84

@@ -75,6 +75,7 @@ const VIDEO = ['visuals', 'videotape', 'tape-table'];
 
 /** @param {string} id @returns {string[]} */
 const of = id => {
+  if (id === 'room') return of('lab:table');
   const [kind, name] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)];
   if (kind === 'rack' || kind === 'sys') return ['rack', 'studio'];
   if (kind === 'lab') return ['labs', ...(LABS[name] || (GROUPS[name] ? [name] : []))];

@@ -1,12 +1,12 @@
 {
  "about": "The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
- "intro": "One track of a song can have [the Table](#lab:table). What the track plays goes in at one end, through whatever it is led through, and out to the song.\n\nA thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.\n\nToothed wheels that touch turn each other. The start called `drums` is a drum machine made of such wheels: slot 0 is the spring drive, and each other slot a wheel whose pegs lift one hammer.",
+ "intro": "One track of a song can have [the Room](#room). What the track plays goes in at one end, through whatever it is led through, and out to the song.\n\nA thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.\n\nToothed wheels that touch turn each other. The start called `drums` is a drum machine made of such wheels: slot 0 is the spring drive, and each other slot a wheel whose pegs lift one hammer.",
  "args": {
   "t": "The track, counted from 0. Leave it out for the track the Table is on."
  },
  "commands": {
   "tabletop.use": {
-   "about": "Puts [the Table](#lab:table) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.",
+   "about": "Puts [the Room](#room) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.",
    "args": {
     "t": "The track, counted from 0. Leave it out for the selected track.",
     "preset": "What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room.",

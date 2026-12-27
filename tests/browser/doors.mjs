@@ -6,7 +6,7 @@ import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
 /** what the page could open before there was a Song view (at a9303e00b): the rooms, by where g.enter was called */
 const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
-const FAVOURITES = ['lab:tape-table', 'lab:table', 'lab:drone', 'lab:stoats', 'lab:fourth-hand'];
+const FAVOURITES = ['lab:tape-table', 'lab:drone', 'lab:stoats', 'lab:fourth-hand'];
 const b = await chromium.launch(), errors = [];
 /** where one is in the song, and what the hand had chosen */
 const song = p => p.evaluate(() => { const l = document.querySelector('.arr'), g = window.S88Surface.page.g; return { t: g.U.t, k: g.U.k, tab: g.U.tab, shut: g.U.shut, zoom: g.U.ppb,

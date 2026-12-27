@@ -1,5 +1,6 @@
 {
   "id": "table/gong",
+  "shelf": "instruments",
   "sentence": "A gong that is let down into water, so that its note bends while it rings.",
   "chain": {
     "makes": "A bronze plate with a boss in its middle",

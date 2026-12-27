@@ -1,5 +1,6 @@
 {
   "id": "table/tuner",
+  "shelf": "machines",
   "sentence": "A clockwork with a wrench that tightens strings until they are right, and then once more.",
   "chain": {
     "makes": "A wrench on a pin, and a plectrum",

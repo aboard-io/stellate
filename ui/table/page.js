@@ -1,4 +1,4 @@
-// THE TABLE's page (docs/TABLE.md): the room, and on its floor whatever this song has put there. A thing is held in two places:
+// THE ROOM (docs/TABLE.md), at #room, and at #room/NAME with one to begin with: whatever this song has put there stands on its floor. A thing is held in two places:
 // by the foot it is moved, above that it is played, up and down for its first dial and across for its second. A string is drawn
 // from a thing's socket to another thing. Everything done here is a command (ui/os/app/tabletop.js), so a script, a key and the
 // plain view do the same. What it looks like is ui/table/stand.js and each thing's own look.js, drawn by ui/tape-room.js.
@@ -119,17 +119,27 @@ function mount(el, host) {
   const keep = (slot, key, value) => { const p = keeps ? place16() : null; if (p == null) return; if (!moves || moves.slot !== slot || moves.key !== key) moves = { slot, key, list: [] }; const l = moves.list; if (l.length && p <= l[l.length - 2]) { if (p < l[l.length - 2] - 1) moves.list = [p, value]; return; } l.push(p, value); };
   const kept_moves = () => { const m = moves; moves = null; if (m && m.list.length >= 4) { run('tabletop.gesture', m); say(msg('tabletop-kept')); } };
 
-  /** whole machines first: they are few, and the things are many */
-  const addMenu = at => {
-    const bring = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) whole(); } }));
-    const things = T.THINGS.filter(k => C.when('tabletop.add', { kind: k.id })).map(k => ({ label: k.title, go: () => add(k.id) }));
-    P.menu(at, [...(C.when('stand.add', { kind: 'piano' }) ? [{ label: msg('stand-add') + '…', go: () => crew.menu(at) }, '-'] : []), ...(bring.length ? [{ head: msg('tabletop-machines') }, ...bring, '-'] : []), ...things], { label: msg('tabletop-add') });
+  /** what can be added, in kinds: each is a list of its own. A kind with nothing in it is not said */
+  const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+  const addTo = {
+    instruments: at => crew.kinds(at), // (each with a player, who has a track; and the same without one)
+    machines: () => { const l = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) whole(); } })); return l.length ? [{ head: msg('tabletop-machines') }, ...l, { head: msg('room-one-by-one') }] : []; },
+    rooms: () => crew.rooms(),
   };
+  const kindMenu = (at, k) => {
+    const first = (addTo[k]?.(at) || []).filter(Boolean), things = T.THINGS.filter(q => (q.shelf || 'machines') === k && C.when('tabletop.add', { kind: q.id })).map(q => ({ label: q.title, go: () => add(q.id) }));
+    return first.length || things.length ? { label: msg('room-kind-' + k), sub: true, go: () => root.setTimeout(() => P.menu(at, [...first, ...things], { label: msg('room-kind-' + k) })) } : null;
+  };
+  const addMenu = at => P.menu(at, KINDS.map(k => kindMenu(at, k)).filter(Boolean), { label: msg('tabletop-add') });
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
   const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('tabletop.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
   /** a tape just laid is what is chosen: how long it is comes next */
   const laid = () => { const q = table()?.things.find(x => x.kind === 'tape'); if (q) choose('g' + q.slot, true); };
-  const starts = at => P.menu(at, T.START.map(p => ({ label: p.name, go: () => begin_(p.id) })), { label: msg('tabletop-start') });
+  /** the rooms to begin with, in the folders that the library has them in (ui/kit/shelf.js) */
+  const FOLDERS = [['first', 'begin-here'], ['bands', 'bands-in-a-room'], ['clockwork', 'clockwork'], ['tape', 'tape-loops'], ['film', 'film-and-glass'], ['synths', 'synth-rooms'], ['quiet', 'quiet-rooms'], ['disasters', 'disasters'], ['how', 'how-it-works']]
+    .map(([id, word]) => ({ id, name: msg('folder-' + word), list: T.START.filter(p => p.folder === id) })).filter(f => f.list.length);
+  const starts = at => P.menu(at, FOLDERS.map(f => ({ label: f.name, sub: true, go: () => root.setTimeout(() => P.menu(at, f.list.map(p => ({ label: p.name, on: p.id === begun, go: () => begin_(p.id) })), { label: f.name })) })), { label: msg('tabletop-start') });
+  let folder = 'first'; // (the one that is open in an empty room)
   // ---- pegs: a wheel's as a row of steps, each as wide as a thumb; and the program's drummers
   const wheels = s => s.things.filter(t => T.kind(t.kind).pins), pegAt = (t, i) => t.pins.filter(q => Math.floor(q[0] + 0.5) % T.steps(t) === i).sort((a, b) => b[1] - a[1])[0];
   const who = t => h('button', { type: 'button', class: 'tb-who', 'aria-pressed': String(sel === 'g' + t.slot), 'data-k': 'w' + t.slot, onclick: () => choose(sel === 'g' + t.slot ? '' : 'g' + t.slot) }, name(t));
@@ -242,7 +252,7 @@ function mount(el, host) {
     box.classList.toggle('bare', !s); box.classList.toggle('plain', plain); stage.hidden = plain && !!s;
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
     top.replaceChildren(...(s ? [nearTo >= 0 && !plain ? btn(name(T.at(s, nearTo)), 'back1', () => { inner = []; outer(); }, { k: 'title', cls: 'tb-title', tip: msg('tabletop-everything') }) : null, A.tabletopAstray().length ? btn(msg('tabletop-intime'), 'clock', () => run('tabletop.inTime'), { tip: msg('tabletop-intime-tip'), k: 'inTime' }) : null, btn(msg('tabletop-add-short'), 'plus', addMenu, { menu: true, k: 'add', name: msg('tabletop-add') }), btn(msg('tabletop-start'), 'down', starts, { menu: true, k: 'start' }),       btn(msg('tabletop-keep'), null, () => { keeps = !keeps; paint(); }, { on: keeps, tip: msg('tabletop-gesture-tip'), k: 'keep' }), room ? btn(msg('tabletop-plain'), null, () => { plain = !plain; paint(); }, { on: plain, tip: msg('tabletop-plain-tip'), k: 'plain' }) : null].filter(Boolean) : []));
-    ask.hidden = !!s; if (!s) { const t = here(), tr = M.song.tracks[t]; ask.replaceChildren(h('h3', null, msg('tabletop-title')), h('p', null, msg('tabletop-first')), h('div', { class: 'tb-start' }, T.START.map(p => btn(p.name, null, () => begin_(p.id), { k: p.id }))), tr ? h('p', { class: 'tb-on' }, msg('tabletop-on-track', { track: tr.name })) : ''); }
+    ask.hidden = !!s; if (!s) { const t = here(), tr = M.song.tracks[t]; ask.replaceChildren(h('h3', null, msg('tabletop-title')), h('p', null, msg('tabletop-first')), h('div', { class: 'tb-start' }, FOLDERS.map(f => btn(f.name, null, () => { folder = f.id; paint(); }, { k: 'in-' + f.id, on: f.id === folder, cls: 'tb-folder' }))), h('div', { class: 'tb-start tb-those' }, FOLDERS.find(f => f.id === folder).list.map(p => btn(p.name, null, () => begin_(p.id), { k: p.id }))), tr ? h('p', { class: 'tb-on' }, msg('tabletop-on-track', { track: tr.name })) : ''); }
     keys.hidden = !s || s.things.every(t => T.kind(t.kind).gear || T.plain(t.kind)); views.hidden = !room || !s; tray?.paint(s, plain); panel.hidden = !s;
     if (s) {
       const t = chosen(), i = +sel.slice(1);
@@ -497,9 +507,9 @@ function mount(el, host) {
   };
   page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   opens = !!room && !!table(); paint(); wants = root.requestAnimationFrame(frame); void shown;
-  // (an address says which table to begin with, #lab:table/in@piano-prepared. A song that has one like it keeps its own; one
-  // that has another gives way, or the address would show what it does not say. Undo brings that back)
-  const like = p => p.things.every(t => table().things.some(x => x.kind === t.kind));
+  // (an address says which table to begin with, #room/piano-prepared. A song that has the same things keeps its own; one
+  // that has others, or more, gives way, or the address would show what it does not say. Undo brings that back)
+  const kinds = q => q.things.map(t => t.kind).sort().join(), like = p => kinds(p) === kinds(table());
   root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && like(p))?.id) || '', go: v => {
     const start = T.START.find(p => p.id === v), other = table();
     if (!start) return;

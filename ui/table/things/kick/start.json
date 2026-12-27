@@ -1,6 +1,7 @@
 {
   "id": "kick-pillow",
   "name": "A kick drum and its pillow",
+  "folder": "first",
   "from": "KEYS",
   "brings": {"bpm": 104},
   "things": [

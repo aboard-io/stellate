@@ -10,7 +10,7 @@ touching anything else. The fan is the example: read `ui/table/things/fan/` and 
 3. `node tools/table-things.mjs` tells the page and the engine about it. Run `node tools/l10n-build.mjs` for its words, then `sh wasm/build.sh` for the engine.
 4. Make `tests/table/NAME.test.mjs`, which begins with `standard('NAME')`.
 5. `node tools/table-things.mjs --check NAME` says what is missing. `node tests/table/NAME.test.mjs` says what is wrong.
-6. Open `#lab:table`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
+6. Open `#room`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
 
 The menu to add it, its dials, its handles, its strings, saving, undo, the list for people who cannot use the picture, and the
 script commands are then all there. You write none of them.

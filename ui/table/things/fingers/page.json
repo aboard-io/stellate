@@ -1,5 +1,6 @@
 {
   "id": "table/fingers",
+  "shelf": "machines",
   "sentence": "Ten rods with pads, and a finger is always near the next note.",
   "chain": {
     "makes": "What they press",

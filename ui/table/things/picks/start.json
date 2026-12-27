@@ -1,6 +1,7 @@
 {
   "id": "picks-guitar",
   "name": "Six picks and ten fingers",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 96

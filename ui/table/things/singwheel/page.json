@@ -1,5 +1,6 @@
 {
   "id": "table/singwheel",
+  "shelf": "machines",
   "sentence": "A turning wheel with leather on part of its rim, which makes two things sing as it goes by.",
   "chain": {
     "makes": "Leather that holds what it touches, lets it slip, and takes hold again",

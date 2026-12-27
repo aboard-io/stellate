@@ -12,7 +12,7 @@ await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const width of [390, 1280]) {
-    const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 800 }, deviceScaleFactor: 1, hasTouch: phone });
+    const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 800 }, deviceScaleFactor: 1, hasTouch: phone });
     const shot = name => p.screenshot({ path: join(shots, `table-${name}-${width}.png`) }), part = k => p.locator(`.tb [data-k="${k}"]`).first();
     const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), undo = () => p.evaluate(() => S88Doc.undo()), settled = () => p.waitForTimeout(900);
     /** a place on the picture, in the window: up a thing by so much of its height */

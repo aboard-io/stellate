@@ -1,6 +1,7 @@
 {
  "id": "water-and-glass",
  "name": "Water and glass",
+ "folder": "quiet",
  "from": "KEYS",
  "machine": true,
  "things": [

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
-const errors = [], ID = 'lab:table', browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const errors = [], ID = 'room', browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const [kind, preset, low, high] of [['marimba', 'marimba-clay', 48, 84], ['clavinet', 'clavinet-funk', 29, 88]].filter(q => !process.env.ONLY || q[0] === process.env.ONLY)) for (const [width, height] of [[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH)) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e.stack || e.message).slice(0, 400)));

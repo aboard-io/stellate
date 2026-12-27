@@ -1,6 +1,7 @@
 {
   "id": "marimba-clay",
   "name": "A marimba, coming apart",
+  "folder": "disasters",
   "from": "KEYS",
   "brings": {"bpm": 100, "key": 0, "scale": "MAJOR"},
   "things": [

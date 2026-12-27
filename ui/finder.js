@@ -94,7 +94,7 @@ function fill(row, { id, icon: image, name, about = '' }) {
   row.classList.toggle('asked', !!id && id === asked);
   row.dataset.item = id || '';
   row.title = about;
-  const photo = e?.shelf === 'racks' && e.src && W.S88Shelf.pictured(e.src) && 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
+  const photo = (e?.shelf === 'racks' || e?.shelf === 'room') && e.src && W.S88Shelf.pictured(e.src) && 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
   row.classList.toggle('shot', !!photo);
   row.replaceChildren(photo && /^sb-/.test(e.src.id) ? h('span', { class: 'ic drawn', 'aria-hidden': 'true', style: { 'background-image': `url(${photo})` } }) : photo ? h('img', { class: 'ic', src: photo, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }) : sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
     ...(e ? [h('span', { class: 'dots', 'aria-hidden': 'true' }, icon('more', 18))] : []));
@@ -131,7 +131,7 @@ function shelves() {
   const first = all.filter(s => at(s) <= ORDER.length), rest = all.filter(s => at(s) > ORDER.length);
   return [...first.map(row), ...(rest.length ? [h('div', { role: 'group', 'aria-labelledby': 'shelves-more' }, h('h3', { id: 'shelves-more' }, msg('app-more')), rest.map(row))] : [])];
 }
-const ORDER = ['sounds', 'effects', 'parts', 'songs', 'genres', 'racks', 'studios', 'learn', 'manual'];
+const ORDER = ['sounds', 'effects', 'parts', 'songs', 'genres', 'room', 'racks', 'studios', 'learn', 'manual'];
 /** what is found, a group for each shelf (their order is ui/browse.js's) */
 const groups = hits => B.found(words, { hits, from, own: page.own(words), chapters: page.chapters(words) }).map(x => x.id === 'song'
   ? { ...x, name: msg('app-in-this-song') } : { ...x, name: families.shelf(x.id).name });

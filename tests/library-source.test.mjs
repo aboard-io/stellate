@@ -184,7 +184,7 @@ for (const p of absent) if (p.kind === 'wear') assert.equal(browse.get(p.id).id,
 
 const ids = id => all.get(id).ids.slice(1);
 assert.deepEqual(first.names.slice(1), ['This song', 'Sounds', 'Effects', 'Parts', 'Songs',
-  'Genres', 'Racks', 'Studios', 'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual']);
+  'Genres', 'Racks', 'Room', 'Studios', 'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual']);
 // A folder says how many things are in it before it is opened, and has an icon.
 for (const c of chunks) for (const id of [c.id, ...c.ids]) {
   if (!id.startsWith('lib/') || catalog.get(id)?.[1] !== 'folder') continue;

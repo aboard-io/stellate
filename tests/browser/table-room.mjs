@@ -12,12 +12,12 @@ await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const width of only) {
-    const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: 2, hasTouch: phone });
+    const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: 2, hasTouch: phone });
     const shot = name => p.screenshot({ path: join(shots, `room-${name}-${width}.png`) }), part = k => p.locator(`.tb [data-k="${k}"]`).first(), settled = () => p.waitForTimeout(1200);
     const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), who = slot => p.evaluate(s => S88App.standBy(s), slot), tracks = () => p.evaluate(() => S88.song.tracks.length);
     const fits = async () => assert.deepEqual(await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.tb button')].filter(b => b.offsetWidth).filter(b => b.getBoundingClientRect().height < 44 && matchMedia('(pointer: coarse)').matches).map(b => b.dataset.k)]), [true, []]);
     // ---- a start with players: its room, and one slider
-    const n = await tracks(); await part('trio-room').click(); await settled(); await settled(); assert.equal(await tracks(), n + 3); let s = await state(); assert.equal(s.things.length, 3); await fits(); await shot('trio');
+    const n = await tracks(); await part('in-bands').click(); await part('trio-room').click(); await settled(); await settled(); assert.equal(await tracks(), n + 3); let s = await state(); assert.equal(s.things.length, 3); await fits(); await shot('trio');
     await p.locator('.tb-panel').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await shot('trio-panel');
     // ---- who plays the trombone, said there and changed there: by nobody, and then by a new track. One undo each
     await p.evaluate(() => S88Table.page.choose('g1', true)); await part('who').waitFor(); assert.match(await part('who').innerText(), /Trombone \(track \d+\)/); await part('who').scrollIntoViewIfNeeded(); await fits(); await part('who').click(); await p.waitForTimeout(300); await shot('who');
@@ -29,7 +29,7 @@ try {
     const was = s.things.find(t => t.slot === 2); await p.mouse.move(...from); await p.mouse.down(); await p.mouse.move(from[0] - 12, from[1] + 6, { steps: 4 }); await p.mouse.move(from[0] - 30, from[1] + 12, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(500);
     s = await state(); const now = s.things.find(t => t.slot === 2); assert(Math.hypot(now.x - was.x, now.y - was.y) > 3, `it was moved: ${was.x}, ${was.y} to ${now.x}, ${now.y}`); assert.equal((await who(2)).length, 1);
     // ---- another player, by the usual menu
-    const m = await tracks(); await part('add').click(); await p.getByText('Add a player').first().click(); await p.getByText('Cello', { exact: true }).first().click(); await settled(); assert.equal(await tracks(), m + 1); assert.equal((await state()).things.at(-1).kind, 'cello'); await settled(); await shot('cello');
+    const m = await tracks(); await part('add').click(); await p.getByRole('menuitem', { name: 'Instruments' }).click(); await p.waitForTimeout(150); await p.getByText('Cello', { exact: true }).first().click(); await settled(); assert.equal(await tracks(), m + 1); assert.equal((await state()).things.at(-1).kind, 'cello'); await settled(); await shot('cello');
     // ---- everybody
     await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'everybody' }); S88Table.page.choose('', true); S88Table.page.room.state.shown = false; S88Table.page.room.all(true); }); await settled(); await settled(); await shot('everybody');
     // ---- the song: at the track's header it says so, and its menu takes it out

@@ -1,5 +1,6 @@
 {
   "id": "table/sticks",
+  "shelf": "machines",
   "sentence": "Two sticks let fall by a machine that knows exactly how high.",
   "chain": {
     "makes": "Two sticks on a skin",

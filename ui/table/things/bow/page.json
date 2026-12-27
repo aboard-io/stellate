@@ -1,5 +1,6 @@
 {
   "id": "table/bow",
+  "shelf": "machines",
   "sentence": "A crank that draws a bow, and turns round where a player would.",
   "chain": {
     "makes": "Horsehair on a string",

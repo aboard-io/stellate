@@ -1,6 +1,7 @@
 {
   "id": "sticks-snare",
   "name": "Two sticks and no drummer",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 112

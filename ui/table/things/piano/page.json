@@ -1,5 +1,6 @@
 {
   "id": "table/piano",
+  "shelf": "instruments",
   "sentence": "A concert grand with its lid up, and a tray of things to lay on its strings.",
   "chain": {
     "makes": "A hammer, a finger, or something that falls on the strings",

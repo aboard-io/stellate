@@ -4,7 +4,7 @@
 
 The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.
 
-One track of a song can have [the Table](#lab:table). What the track plays goes in at one end, through whatever it is led through, and out to the song.
+One track of a song can have [the Room](#room). What the track plays goes in at one end, through whatever it is led through, and out to the song.
 
 A thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.
 
@@ -63,7 +63,7 @@ Table: Commands on this page
 | [`tabletop.unpin`](#tabletop-unpin) | Takes the peg out of a wheel at a step. |
 | [`tabletop.unroll`](#tabletop-unroll) | Take the paper out of the piano. |
 | [`tabletop.untie`](#tabletop-untie) | Takes a string or a belt off. |
-| [`tabletop.use`](#tabletop-use) | Puts [the Table](#lab:table) on a track, with a few things on it to start from. |
+| [`tabletop.use`](#tabletop-use) | Puts [the Room](#room) on a track, with a few things on it to start from. |
 | [`tabletop.wear`](#tabletop-wear) | Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board. |
 
 ## tabletop.add
@@ -1405,7 +1405,7 @@ See also: [`tabletop.tie`](cmd-tabletop.md#tabletop-tie), [`tabletop.mic`](cmd-t
 tabletop.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
 ```
 
-Puts [the Table](#lab:table) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
+Puts [the Room](#room) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
 
 Table: Arguments of tabletop.use
 

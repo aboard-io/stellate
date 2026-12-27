@@ -11,7 +11,7 @@ const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const one = async width => {
-  const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 640 }, deviceScaleFactor: 1, hasTouch: phone });
+  const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 640 }, deviceScaleFactor: 1, hasTouch: phone });
   const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), piano = async () => (await state()).things[0];
   await p.evaluate(() => { S88C.exec('tabletop.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('tabletop.move', { slot: t.slot, x: 0, y: 0 }); S88C.exec('tabletop.roll', { slot: t.slot, notes: Array.from({ length: 400 }, (_, i) => [i, 48 + i * 7 % 24, 2, 90]).flat(), length: 400 }); S88Table.page.choose('g' + t.slot); }); await p.waitForTimeout(1200);
   assert((await piano()).roll.notes.length === 1600, 'there is a roll in it');

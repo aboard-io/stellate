@@ -1,6 +1,7 @@
 {
   "id": "clarinet-water",
   "name": "A clarinet in a jar",
+  "folder": "disasters",
   "from": "KEYS",
   "bars": 16,
   "brings": {"bpm": 100},

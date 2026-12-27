@@ -1,6 +1,7 @@
 {
   "id": "cello-saw",
   "name": "A cello, and then a saw",
+  "folder": "disasters",
   "from": "KEYS",
   "things": [
     {"slot": 0, "kind": "cello", "x": 0, "y": 0, "turn": 350, "set": {"PLACE": 24, "FORCE": 66, "SPEED": 46, "VIBRATO": 45}},

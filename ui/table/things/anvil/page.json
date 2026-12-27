@@ -1,5 +1,6 @@
 {
   "id": "table/anvil",
+  "shelf": "machines",
   "sentence": "A weight on a rope, wound up over a pulley for as long as it takes, and let go.",
   "chain": {
     "makes": "Up to forty kilos, falling",

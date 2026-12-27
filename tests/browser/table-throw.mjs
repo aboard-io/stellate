@@ -11,7 +11,7 @@ const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const one = async width => {
-  const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 700 }, deviceScaleFactor: 1, hasTouch: phone });
+  const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 700 }, deviceScaleFactor: 1, hasTouch: phone });
   const lying = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop().thrown || [])));
   const until = (word, fn, arg) => p.waitForFunction(fn, arg, { timeout: 15000, polling: 100 }).catch(async () => { await p.page.screenshot({ path: join(shots, `table-throw-fail-${width}.png`) }); throw new Error(width + ': ' + word + ' ' + JSON.stringify(await lying())); });
   const cdp = phone ? await p.page.context().newCDPSession(p.page) : null, { mouse } = p;

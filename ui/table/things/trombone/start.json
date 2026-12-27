@@ -1,6 +1,7 @@
 {
   "id": "trombone-water",
   "name": "The drowning trombone",
+  "folder": "disasters",
   "from": "KEYS",
   "bars": 16,
   "brings": {"bpm": 88},

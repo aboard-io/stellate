@@ -17,6 +17,10 @@ const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
 /** the most pegs one wheel holds (World.h's MOST_PINS) */
 export const MOST_PINS = 48;
+/** the kinds a thing can stand with on the shelf one adds from (page.json: shelf) */
+export const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+/** the folders of the library that a whole room to begin with can stand in (start.json: folder. ui/kit/shelf.js has their names) */
+export const FOLDERS = ['first', 'bands', 'clockwork', 'tape', 'film', 'synths', 'quiet', 'disasters', 'how'];
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 
 /** one line of a declaration in words, and what stands in quotes whole */
@@ -101,6 +105,7 @@ export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path
 export const load = name => {
   const q = parse(read(path.join(FOLDER, name, 'thing.spl')), name);
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
+  try { const shelf = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').shelf; if (shelf) q.thing.shelf = shelf; } catch { /* (the same) */ }
   try { const sounds = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').sounds; if (sounds) q.mouth = sounds; } catch { /* (the same) */ }
   return q;
 };
@@ -157,6 +162,7 @@ export function check(name) {
   if (page) {
     if (page.id !== 'table/' + name) say(`page.json's id is not table/${name}`);
     if (!page.sentence) say('page.json has no sentence');
+    if (!KINDS.includes(page.shelf)) say(`page.json says its shelf: ${KINDS.join(', ')}`);
     if (page.near && nearly(page.near)) say('page.json: ' + nearly(page.near));
     if (page.sounds && loudly(page.sounds)) say('page.json: ' + loudly(page.sounds));
     if (!page.plain) {
@@ -168,7 +174,7 @@ export function check(name) {
   }
   // ---- a whole table to start from, if it brings one
   const tables = ['start.json', ...more(name)].map(f => read(here(f))).filter(Boolean);
-  for (const table of tables) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
+  for (const table of tables) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); if (!FOLDERS.includes(q.folder)) say(`start.json says its folder: ${FOLDERS.join(', ')}`); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
   // ---- its half of the engine
   if (t.native) {
     const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));

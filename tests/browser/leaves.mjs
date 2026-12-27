@@ -73,7 +73,7 @@ async function use(id, visit, before) {
       await f.waitForFunction(() => !!S88FourthPlayer.run);
     }
     if (id === 'lab:stoats') await f.waitForFunction(() => S88Stoats.page?.stage?.place());
-    if (id === 'lab:table') await f.waitForSelector('.tb canvas');
+    if (id === 'room') await f.waitForSelector('.tb canvas');
     if (id === 'lab:handwriting') await f.click('.hs-sheet');
     if (id === 'lab:third-copy') {
       await f.waitForFunction(() => !!S88App.copier.desk.on && !S88App.copier.desk.busy);
@@ -153,7 +153,7 @@ try {
   const labs = await page.evaluate(() => S88Surface.page.g.browse.shelves
     .flatMap(s => s.families.flatMap(f => f.items.map(e => e.id))).filter(id => id.startsWith('lab:')));
   const ids = new Set(['studio:sound-partials', 'lab:stellate-85', 'lab:fourth-hand',
-    'lab:table', 'lab:handwriting', 'lab:stoats', 'lab:third-copy', 'lab:advance-notice',
+    'room', 'lab:handwriting', 'lab:stoats', 'lab:third-copy', 'lab:advance-notice',
     'learn:ear', 'learn:first', 'manual.documents', 'manual.spl-tests', 'spl:effects/echo', ...rooms, ...labs]);
   for (const id of ids) {
     for (let i = 0; i < 5; ++i) {
