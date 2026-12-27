@@ -440,7 +440,7 @@ interface S88Model {
   bpmIn(bpm: any): number;
   /** the breaths of a score's players: [[step, how many sixteenths late]] */
   breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
-  tempoAt(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[] | null }, cell?: number): number;
+  tempoAt(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[] | null; sections?: { bars?: number; repeat?: number }[] }, cell?: number | null): number;
   tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
   LFO_POINTS_MAX: number;
   /** where a line through points stands at P of the turn, -1..1 */

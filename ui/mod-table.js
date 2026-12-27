@@ -16,6 +16,8 @@
 const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8]; // (the envelopes, how it is played, and chance)
 const M = () => W.S88, A = () => W.S88App, msg = (...a) => W.S88L10n.t(...a);
 const lfo = src => LFOS.indexOf(src);
+// A source can drive the route or scale it. A silent assignment stays editable.
+const uses = (r, src) => !!(r?.src && r.amt && (r.src === src || r.via === src) && M().destId(r.dst) !== 'OFF');
 const sound = to => { const tr = M().song?.tracks[to.t]; return tr && (to.pad >= 0 ? tr.kit?.[to.pad] : tr.patch); };
 /** the commands of a route are for the chosen track unless they are told whose it is */
 const run = (to, id, args, merge) => W.S88C.exec(id, args, { at: { track: to.t, pad: to.pad >= 0 ? to.pad : null }, ...(merge && { merge }) });
@@ -43,7 +45,7 @@ function route(to, src) {
   return k < 0 ? null : { k, r: sound(to).mod[k] };
 }
 W.S88Movers = {
-  LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first,
+  LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first, uses,
   at: (place, page) => A().destAt(place, page.pad, page.t),
   wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
   amount: (to, k, value, merge) => run(to, 'mod.amt', { k, value }, merge),

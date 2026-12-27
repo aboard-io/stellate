@@ -66,13 +66,19 @@ function sound(t, pad, now) {
   const key = t + '.' + pad, p = V.sound({ t, pad });
   let s = sounds.get(key);
   if (!s) sounds.set(key, s = { at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
-  if (s.at === now && s.made) return s.l;
+  const routes = M.song.tracks[t]?.mode === 4 ? null : p?.mod;
+  if (s.at === now && s.made && routes === s.routes) return s.l;
+  if (!s.made || routes !== s.routes) {
+    s.routes = routes;
+    s.used = V.LFOS.map(src => routes?.some(r => V.uses(r, src)));
+  }
   const dt = clamp(now - s.at, 0, 200) / 1000, told = pad < 0 && between(now, st => alive(st, t) && st.lfoNow?.[t]);
   s.at = now; s.made = true;
   s.l.forEach((x, i) => {
+    if (!s.used[i]) return;
     const l = lfoOf(p, i), hz = speed(l);
     // (one that moves nothing is not run by the engine)
-    if (told && (p.mod || []).some(r => r && V.lfo(r.src) === i && r.amt)) {
+    if (told) {
       const { a, b, f, gap } = told, step = ((b[i][0] - a[i][0]) % 1 + 1) % 1, on = hz * gap / 1000 % 1;
       // (a note has begun it again: it is there at once)
       const even = Math.min(Math.abs(step - on), 1 - Math.abs(step - on)) < 0.12;
@@ -167,16 +173,16 @@ function strip(e) {
   if (!e.parts || !e.ghost) return null;
   const own = Object.entries(e.parts).map(([k, p]) => [k, p, moved(place(p))]).filter(q => q[2]);
   const wave = e.parts.depth && /^(?:tracks\.(\d+)\.(?:patch|kit\.(\d+)))\.lfo\.(\d)\.depth$/.exec(place(e.parts.depth));
-  if (!own.length && !wave) return null;
-  const dot = wave && h('u', { class: 'run' });
-  if (wave) e.querySelector('.rg-shape').append(dot);
+  const t = wave && +wave[1], pad = wave?.[2] == null ? -1 : +wave[2], i = wave && +wave[3];
+  const runs = wave && M.song.tracks[t]?.mode !== 4 && V.sound({ t, pad })?.mod?.some(r => V.uses(r, V.LFOS[i]));
+  if (!own.length && !runs) return null;
+  const dot = runs && h('u', { class: 'run' });
+  if (dot) e.querySelector('.rg-shape').append(dot);
   let turn = 0;
   return { e, m: own[0]?.[2], off() { e.ghost(null); dot?.remove(); }, draw(time) {
-    if (wave) {
-      // (an LFO that moves nothing is not run, and stands still here too)
-      const runs = time != null && (V.sound({ t: +wave[1], pad: wave[2] == null ? -1 : +wave[2] })?.mod || []).some(r => r?.amt && V.lfo(r.src) === +wave[3] && M.destId(r.dst) !== 'OFF');
-      dot.hidden = !runs;
-      const l = runs && sound(+wave[1], wave[2] == null ? -1 : +wave[2], time)[+wave[3]];
+    if (dot) {
+      dot.hidden = time == null;
+      const l = time != null && sound(t, pad, time)[i];
       if (l) { dot.style.left = (l.phase * 50).toFixed(1) + '%'; dot.style.bottom = (50 + l.value * 46).toFixed(1) + '%'; }
     }
     // (a line of sixty points is drawn every other frame)
@@ -233,20 +239,21 @@ function frame(now) {
   hear(now);
   if (sounding(now)) hand = now;
   last = now;
-  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (seen.get(e)) go(now);
-  for (const m of marks) if (seen.get(m.e)) m.draw(now);
+  let visible = false;
+  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (seen.get(e)) { visible = true; go(now); }
+  for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; m.draw(now); }
   spent.ms += performance.now() - from; spent.n++;
   // (a look over the page may have asked for the next one already)
-  if (!due && !still.matches && !document.hidden && now - hand < REST && (each.size || marks.length)) due = requestAnimationFrame(frame);
+  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) due = requestAnimationFrame(frame);
 }
 /** there is something to see: a hand, a sound, another page */
 function wake() {
-  if (due || document.hidden) return;
+  if (due || document.hidden || !dirty && !each.size && !marks.length) return;
   if (still.matches) { if (dirty) { dirty = false; scan(); } for (const [, go] of each) go(null); return; }
   due = requestAnimationFrame(frame);
 }
 /** the routes and the LFOs of every sound: when they are others, so are the marks */
-const written = () => JSON.stringify(M.song.tracks.map(tr => (tr.mode === 3 ? tr.kit : [tr.patch])?.map(p => p?.mod?.some(r => r?.amt) ? [p.mod, p.lfo] : 0)));
+const written = () => JSON.stringify(M.song.tracks.map(tr => tr.mode === 4 ? null : (tr.mode === 3 ? tr.kit : [tr.patch])?.map(p => p?.mod?.some(r => r?.amt) ? [p.mod, p.lfo] : 0)));
 function start(page) {
   g = page;
   const stir = () => { hand = performance.now(); wake(); };
@@ -275,9 +282,12 @@ W.S88ModLive = {
   start, wake, RANDOM, spent,
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
-  each(e, go) { each.set(e, go); io.observe(e); wake(); },
+  each(e, go) {
+    if (!go) { each.delete(e); io.unobserve(e); return; }
+    each.set(e, go); io.observe(e); wake();
+  },
   /** what a source of the chosen sound moves is lit, or nothing is */
-  light(src) { for (const m of marks) m.e.classList.toggle('mvlit', src != null && !!m.m && m.m.to.t === g.U.t && m.m.routes.some(r => r.src === src)); },
+  light(src) { for (const m of marks) m.e.classList.toggle('mvlit', src != null && !!m.m && m.m.to.t === g.U.t && m.m.routes.some(r => V.uses(r, src))); },
   /** what is marked now, for a test: [{ e, id }] */
   get marks() { return marks.map(m => ({ e: m.e, id: m.m?.to.id })); },
   cube(at) {

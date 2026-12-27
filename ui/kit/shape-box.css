@@ -6,9 +6,9 @@
 .pl .sb-strip .rg-name { min-width: 0; padding-inline-end: calc(var(--mod) * 1.5) }
 .sb-strip > .rg-shape { min-width: calc(var(--mod) * 6) }
 .rg-strip.tall > .sb-head { width: 100%; justify-content: space-between }
-.pl .rg-pile.slim > .sb-strip > .sb-head { min-width: calc(50% + var(--mod) / 2); justify-content: space-between }
-.pl .rg-pile.slim > .sb-strip .rg-name { flex-direction: row-reverse; padding-inline-start: calc(var(--mod) * 1.5); padding-inline-end: 0 }
-.pl .rg-pile.slim > .sb-strip .rg-name svg { width: calc(var(--mod) * 4) }
+.pl .rg-pile.slim > .sb-strip:not(.tall) > .sb-head { min-width: calc(50% + var(--mod) / 2); justify-content: space-between }
+.pl .rg-pile.slim > .sb-strip:not(.tall) .rg-name { flex-direction: row-reverse; padding-inline-start: calc(var(--mod) * 1.5); padding-inline-end: 0 }
+.pl .rg-pile.slim > .sb-strip:not(.tall) .rg-name svg { width: calc(var(--mod) * 4) }
 .sb-line > .sb-kind { margin: 0 var(--mod) 0 0 }
 .sb-card { display: inline-flex } .pl .sb-card > .sb-kind { margin: 0; height: 36px; background: var(--pl-well); box-shadow: none }
 

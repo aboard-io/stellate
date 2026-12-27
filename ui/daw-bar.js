@@ -41,7 +41,7 @@ const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(
 
 function draw() {
   // (what a hand is dragging stays the one it took)
-  if (!el || P.dragging) return;
+  if (!el || P.dragging || el.querySelector('[data-k=tempo-menu]:active')) return;
   // (a room with music of its own has the bar: what is only the song's stands still meanwhile)
   const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
   const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();

@@ -2080,10 +2080,17 @@ M.breathsOf = (song, cells) => {
   const all = starts.map((at, i) => [at, f(f(amount) * f(i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34))]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
   return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
 };
+/** @param {Parameters<typeof M.tempoAt>[0]} song */
+const tempoPoints = song => (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
+/** @param {Parameters<typeof M.tempoAt>[0]} song */
+const tempoCells = song => (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
 /** the tempo that is written at a cell (a sixteenth): the song's own, or its tempo line's there. A swell in each bar and the breaths of a
  *  player move about it, and are left out */
 M.tempoAt = (song, cell = 0) => {
-  const pts = (song.tempo || []).map(p => ({ at: +(p.bar || 0) * 16, bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
+  // A pattern plays at the song's own tempo, off the line.
+  if (cell == null || !song.tempo?.length) return M.bpmIn(song.bpm);
+  const pts = tempoPoints(song), cells = tempoCells(song);
+  if (cells) cell -= Math.floor(cell / cells) * cells;
   let k = -1; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k;
   const a = pts[k], b = pts[k + 1];
   if (!a) return M.bpmIn(song.bpm);
@@ -2092,8 +2099,8 @@ M.tempoAt = (song, cell = 0) => {
   return a.bpm + (b.bpm - a.bpm) * (a.to === 2 ? x * x : a.to === 3 ? 1 - (1 - x) * (1 - x) : x);
 };
 M.tempoMap = song => {
-  const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
-  const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
+  const pts = tempoPoints(song);
+  const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = tempoCells(song);
   const breaths = M.breathsOf(song, cells);
   if ((!pts.length && !swell && !breaths.length) || !cells) return null;
   if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: M.bpmIn(song.bpm), to: 0 });
