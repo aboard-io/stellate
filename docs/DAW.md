@@ -7,16 +7,16 @@ that opens (`ui/index.html`, [SURFACE.md](SURFACE.md)). [SHELLS.md](SHELLS.md) s
 
 There are three levels, told apart by height.
 
-1. **The bar** has the browser's button, the song's name (open, keep, rename, export; Chords, Perform and Video), the transport, one display (position, time, tempo, signature, key), undo, and Song or Map. It is one row and never changes.
+1. **The bar** has the browser's button, the song's name (open, keep, rename, export; Chords and Video), the transport, one display (position, time, tempo, signature, key), undo, and Song or Map. It is one row and never changes.
 2. **The song** is the only large thing on the page.
    - **The tracks** have whole heads down the side and the song's parts across, under a ruler of bars. Drag the ruler for a loop. A clip
      is dragged, copied with Option and trimmed at its edges; twice pressed it opens in Clip, and a head in Devices. The right
      button opens the menu that the three dots open. The magnifying glasses make the bars wider and narrower, and Fit shows the whole song.
-   - **Remix**, a room that Perform opens, has the same parts as buttons. Press a part, or one sound from another part, and it
+   - **Remix**, a room in Studios, has the same parts as buttons. Press a part, or one sound from another part, and it
      starts on the next bar. Record a remix keeps what you played as the arrangement. One undo brings the old one back.
 3. **The editor** under it has three tabs, always the same: **Clip** (the notes), **Devices** (the instrument, the effects and
    the channel, left to right, with + between) and **Mixer** (tall strips; its menu has the Console). It keeps its height and can fill
-   the window. The browser is at the left (B). Chords, Perform and Video are in the song's menu. Perform opens the [Tape Table](TAPE-TABLE.md) too.
+   the window. The browser is at the left (B). Chords and Video are in the song's menu. The keyboard, recorder and looper are in Devices. Studios also has the [Tape Table](TAPE-TABLE.md).
 
 ## The rows
 

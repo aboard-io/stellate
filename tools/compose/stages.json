@@ -9,22 +9,89 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "arrange": {
+      "jobs": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
+      "play": ["tools/compose/arrange.cjs", "tools/compose/club.cjs"],
+      "guest": "tools/compose/song-guest.cjs",
+      "ask": "You are a producer at a new music program. Turn its eight-bar loop into a whole song of 48 to 72 bars, with parts that have names, tracks that rest where it helps, and a change into each chorus. Then change your mind: move one part, and make another twice as long. Use the hand first, as at the screen, and commands where it can't."
+    },
+    "automation": {
+      "jobs": "Open a filter over eight bars, then draw it again differently",
+      "play": ["tools/compose/automation.cjs"],
+      "guest": "tools/compose/song-guest.cjs",
+      "ask": "You are a producer at a new music program. Make its loop three parts of eight bars. Open the filter of the keys over the second one, and dip the drums in its last bar. Then change your mind: the filter stays shut for six bars and opens fast, and the same comes again before one more chorus at the end. Use the hand first, as at the screen, and commands where it can't."
+    },
+    "mix": {
+      "jobs": "A rough mix, the bass and the pad out of the way of the kick, a voice in a space, and the mix as it was before",
+      "play": ["tools/compose/mixing.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Mix this song: a rough balance, the bass out of the way of the kick, the voice in a space, a little movement across the stereo field. Then change your mind about one thing, and compare with the mix as it was."
+    },
+    "sound": {
+      "jobs": "Find a sound and make it fit, set it moving with an LFO, keep it and come back to it",
+      "play": ["tools/compose/sounding.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Find a warm sound for the PAD in the library, change it to fit under the voice, make its filter move slowly with an LFO in time with the song, then less far, and keep it as your own."
+    },
+    "drums": {
+      "jobs": "Program a beat, vary bar four, add a fill, make it swing, change one drum's sound and level",
+      "play": ["tools/compose/drums.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs drums",
+      "ask": "You are a drummer at a new music editor. Program a beat of four bars, the way you would really work: a base first, bar four different from the others, a fill that leads round, some swing, one drum with another sound and level. Change your mind about at least three things and mend them. Use both kinds of step: commands, and hand motions on the grid."
+    },
+    "live": {
+      "jobs": "Play a set from clips and a controller: start, layer, take away, another part, end well",
+      "play": ["tools/compose/live.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs live",
+      "ask": "You play a song live from its clips, for people who dance, with a controller and commands. Play a set of 25 to 40 bars, the way you would really do it: start small, bring sounds in one at a time, take some away before a big moment, change the part, and end well. Think better of at least two things just after you asked for them. Let the music play between your steps."
+    },
+    "words": {
+      "jobs": "Write a verse, set words to a tune, hold a syllable, add a second voice",
+      "play": ["tools/compose/words.cjs"],
+      "guest": "tools/compose/visitor.cjs words",
+      "ask": "You write songs, and are at a new music app. The song has a verse and a chorus that come twice and a bridge without notes. Write your own words for all of it (never a published song's), give the bridge a tune, hold a syllable somewhere, give the last chorus an ending of its own, and add a second voice. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
+    },
+    "record": {
+      "jobs": "Play a part in, keep the best take, mend its timing",
+      "play": ["tools/compose/record.cjs"],
+      "guest": "tools/compose/visitor.cjs record",
+      "ask": "You play the keys, and are at a new music app. A part of four bars is empty over a bass (C, A minor, F, G; 104 bpm). Play a tune of your own into it more than once round, keep the best time round, mend its timing without making it stiff, and add a second layer to it. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
+    },
+    "remix": {
+      "jobs": "Take a song toward another genre and keep its tune, go half way back",
+      "play": ["tools/compose/remix.cjs"],
+      "guest": "tools/compose/visitor.cjs remix",
+      "ask": "You remix songs, and are at a new music app with a soul song open. Take it toward another genre of your choice, keep its tune, let only some layers cross, compare it with the original, go half way back, then go on toward a third genre. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
+    },
+    "find": {
+      "jobs": "Find a sound, a song or a command by a vague idea of it, and take it in",
+      "play": ["tools/compose/finder.cjs"]
+    },
+    "first": {
+      "jobs": "Open the app for the first time and have eight bars playing",
+      "play": ["tools/compose/first.cjs"],
+      "guest": "tools/compose/newcomer.cjs",
+      "ask": "You open a music program for the first time, on a phone. Get at least eight bars of your own playing, that you would show to a friend, then change two things about it."
+    },
+    "learning": {
+      "jobs": "Do a first lesson knowing nothing, then use it in a song of one's own",
+      "play": ["tools/compose/learning.cjs"],
+      "guest": "tools/compose/newcomer.cjs",
+      "ask": "You know nothing about making music. Do one lesson of the program to its end, then get what you learned into a song of your own and hear it with something else."
+    },
+    "table": {
+      "jobs": "Lay a tape loop on the table, set a clockwork to it, get both in time with the song",
+      "play": ["tools/compose/table.cjs"],
+      "guest": "tools/compose/table-guest.cjs",
+      "ask": "On an empty table of sounding things, lay a loop of tape, set a clockwork beside it or build one thing by thing, lead one of its drums onto the tape, and get it all in time with the song. Work the way you really would: look at the table (tabletop.read) when unsure, and change your mind about at least three things (another layout, another drum, another length of loop)."
+    },
+    "patching": {
+      "jobs": "Patch a voice from an empty rack; find why it is silent; make it move by itself",
+      "play": ["tools/compose/patching.cjs"],
+      "guest": "tools/compose/patching-guest.cjs",
+      "ask": "You sit at a modular synthesiser: an empty case with an oscillator, a VCA and a way out. Build a bass voice whose tone moves by itself, the way you would really work: patch, listen (rack.why), find out why when it is silent, and change your mind about at least three things (another filter, another way of moving, another source). End with a patch that sounds and moves."
     }
   },
-  "wanted": {
-    "arrange": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
-    "drums": "Program a beat, vary bar four, add a fill, make it swing",
-    "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
-    "sound": "Find a sound, change it to fit the song, make it move with an LFO",
-    "automation": "Open a filter over eight bars, then draw it again differently",
-    "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
-    "words": "Write a verse, set it to a tune, change a line",
-    "record": "Play a part in, keep the best take, mend its timing",
-    "remix": "Take a song from one genre toward another",
-    "live": "Play a set live from clips and a controller",
-    "patching": "Patch a voice from an empty rack; find why it is silent",
-    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
-    "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",
-    "first": "Open the app for the first time and have eight bars playing"
-  }
+  "wanted": {}
 }

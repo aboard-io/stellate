@@ -419,6 +419,34 @@ async function main() {
   const splRes = await H.runSpl(splScript);
   assert.equal(splRes.ok, true, `SPL genre slider script failed: ${splRes.error}`);
   assert.equal(JSON.stringify(M.song), startJson, 'SPL slide_reset restores original song');
+
+  {
+  // the tune kept, a note changed on the way, and layers picked
+  const lineNow = () => JSON.stringify(M.song.tracks[GS.extractTune(M.song, band).leadTrack].patterns.map(p => p.notes.map(n => [n.s, n.o || 0, n.n])));
+  const tuneWas = lineNow();
+  for (const genre of ['HOUSE', 'WALTZ']) {
+    C.exec('band.sliderTarget', { genre, blend: '', mix: 0 }); if (genre === 'HOUSE') C.exec('band.sliderTune', { on: true });
+    for (const value of [100, 50, 0, 70]) { C.exec('band.slider', { value }); assert.equal(lineNow(), tuneWas, `the tune is kept, ${genre} at ${value}`); }
+  }
+  C.exec('band.sliderReset');
+  C.exec('band.sliderTarget', { genre: 'HOUSE', blend: '', mix: 0 }); C.exec('band.slider', { value: 70 });
+  const drums70 = JSON.stringify(M.song.tracks.filter(t => t.mode === 3).map(t => t.patterns)), leadAt = GS.extractTune(M.song, band).leadTrack;
+  const pi = M.song.tracks[leadAt].patterns.findIndex(p => p.notes.length), first = M.song.tracks[leadAt].patterns[pi].notes[0];
+  Doc.dispatch([window.S88Ops.set(['tracks', leadAt, 'patterns', pi, 'notes', 0, 'n'], first.n + 7)], { label: 'BY HAND' });
+  assert.equal(window.S88App.slider.state().position, 70, 'a note changed does not take the slider back');
+  C.exec('band.slider', { value: 35 });
+  assert(M.song.tracks[leadAt].patterns[pi].notes.some(n => n.s === first.s && n.n === first.n + 7), 'and stays as it was left');
+  C.exec('band.slider', { value: 70 });
+  assert.equal(JSON.stringify(M.song.tracks.filter(t => t.mode === 3).map(t => t.patterns)), drums70);
+  C.exec('band.sliderReset'); assert.equal(JSON.stringify(M.song), startJson, 'Reset gives the original, without it');
+  C.exec('band.sliderPick'); C.exec('band.sliderHold', { layer: 'drums', on: false }); C.exec('band.slider', { value: 100 });
+  const at = window.S88App.slider.state().layers; assert.deepEqual([at.drums, at.bass, at.harmony], [100, 0, 0]);
+  C.exec('band.sliderCross', { layer: 'bass', value: 50 }); assert(window.S88App.slider.state().layers.bass > 0, 'a crossing moved lets a held layer go');
+  C.exec('band.sliderReset');
+  C.exec('band.sliderTarget', { genre: 'HOUSE', blend: '', mix: 0 }); C.exec('band.sliderTune', { on: true }); C.exec('band.slider', { value: 60 }); C.exec('band.sliderCommit');
+  C.exec('band.sliderTarget', { genre: 'FUNK', blend: '', mix: 0 }); C.exec('band.slider', { value: 100 }); assert.equal(lineNow(), tuneWas, 'the tune is kept toward a third genre too');
+  C.exec('band.sliderReset');
+  }
   console.log('PASS commands, single-step drag undo, layer hold, and SPL library');
 
   // 5. Case study table: Menuet in G (Petzold) + Built MINUET -> JAZZ + DASTGAH (50%) at 0, 25, 50, 75, 100

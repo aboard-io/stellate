@@ -26,6 +26,10 @@ assert.deepEqual(T.read('[A] C F [B] G', C4).parts.map(p => p.name), ['A', 'B'])
 assert.match(T.read('(C Am', C4).error, /bracket/);
 const low = T.read('C/E C/G C/D G7/F', C4).chords; assert.deepEqual(low.map(c => [c.inv, c.bass]), [[1, undefined], [2, undefined], [0, 'D'], [3, undefined]]);
 
+// (figures under a numeral, with a line between them or none)
+for (const [a, b] of [['V6/5', 'V65'], ['V4/3', 'V43'], ['V4/2', 'V42'], ['I6/4', 'I64'], ['ii\u00f86/5', 'ii\u00f865'], ['vii\u00b04/2', 'vii\u00b042']]) { const [x, y] = [a, b].map(t => T.read(t, C4).chords[0]); assert(y.inv, b); assert.deepEqual(x, y, a); }
+assert.equal(T.read('I6/9', C4).chords[0].inv, 0);
+
 // every kind, by letter and by degree, there and back
 for (const q of Object.keys(M.CHORD_TONES)) for (const c of [{ root: 'F#', q }, { deg: 'II', q }, { deg: 'bVI', q }]) {
   const t = T.symbol(c, C4), [b] = T.read(t, C4).chords; assert(b, q + ' as ' + t); assert.deepEqual([b.root, b.deg, String(b.q)], [c.root, c.deg, q], t);

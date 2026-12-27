@@ -1,5 +1,5 @@
 // app-b's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
-// The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/perform.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
+// The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface S88AppApi {
   /** the games of ui/spl/games as their rooms read them (tools/spl_games.mjs), and Stoats (ui/os/app/stoats.js) */
@@ -60,12 +60,7 @@ interface S88AppApi {
     [cut: string]: any;
   };
   /** track.eq's defaults, 0..127 each */
-  EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (perform.js)
-  PERF: PerfDef[]; // (perform.js)
-  /** SMOOTH as a length in steps */
-  SMOOTH_STEPS: Record<string, number>; // (perform.js)
-  /** the recorded lanes of a track's current pattern a perform control writes */
-  perfLanes(t: number): number[]; // (perform.js)
+  EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (remix.js)
   FOLLOWS: string[]; // (shell.js)
   FOLLOW_TIP: string[]; // (shell.js)
   /** what went wrong drawing, for the tests */
@@ -237,17 +232,6 @@ interface AdoptedSong {
   tracks?: ({ follow?: string; moved?: number; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
   progs?: ({ home?: Chord | null } | null)[];
 }
-/** a PERFORM control (A.PERF): k its perform id (M.paramIndex's key), the lane it writes (M.LANES' id), a short name;
- *  mid: zero (or flat) in the middle; eq: track.eq's field (its range and default set from EQ_DEF) */
-interface PerfDef {
-  k: string; name: string; short: string; lane: string; tip: string; min?: number; max?: number; def?: number; mid?: number;
-  eq?: 'low' | 'mid' | 'midF' | 'high';
-}
-/** a control of a track (A.perfCtl) or the master's (A.perfCtlMaster): where it lives, its range, its host parameter
- *  (or -1) and its key in the gestures' state */
-interface PerfCtl {
-  P: PerfDef | { k: string; lane: null }; t: number | null; i: number; key: number | string; path: Path; min: number; max: number; def: number | undefined;
-}
 /** a field of SOUND (sound.js OPF, ENVF, PF): [label, min, max, default, format (null: the number), tip] */
 type SoundField = [string, number, number, number, ((v: number) => string) | null, string];
 /** a SOUND field's binding (opBind, envBind, pBind): the command's, with the field's label, range, default and format */
@@ -287,6 +271,8 @@ interface WordsApi {
   pron(word: string, lang: string): WordPron;
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
   /** syllables as text; a pattern's words: over, the notes past the last word; left, the words past the last note */
+  /** the section has only the tune that words.tune made last */
+  tuned(c: Pick<CommandCtx, 's' | 't' | 'tr'>, k: number): boolean;
   join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
   /** the sections that play pattern p; a lyric as verses */
   sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];
@@ -725,6 +711,8 @@ interface S88AppApi {
 
 interface S88AppApi {
   captureLoop?(): { start:number; length:number; origin:number } | null;
+  /** the last recording, and each time round of it */
+  takes: { began(): void; id(): number; of(t: number, p: number): Note[][]; now(t: number, p: number): number };
   capture: {
     midi(st:number, a:number, b:number, t:number): boolean;
     latest(): number;

@@ -394,6 +394,12 @@ C.getValue = (id, args) => { const c = cmd(id), ctx = C.ctx(); const v = O.get(c
 C.setValue = (c, ctx, args) => {
   const cv = valueOf(c), path = cv.path(ctx, args), r = nodeOf(c, ctx, args) || {};
   let v = args.value;
+  // (a choice may be said by its word, as it is read: "1 bar" for its place in the list)
+  if (typeof v === 'string' && cv.choices && typeof O.get(ctx.s, path) === 'number') {
+    const said = v.trim().toLowerCase(), all = /** @type {any[]} */ (call(/** @type {any} */ (cv).choices, ctx, args, [])), names = all.map((/** @type {any} */ x) => String(x?.label ?? x)), at = names.findIndex((/** @type {string} */ x) => x.toLowerCase() === said);
+    if (at < 0) { Host.say(`${v} is not one of them: ${names.join(', ')}`); return /** @type {any} */ (false); }
+    v = cv.unshow ? cv.unshow(at) : at;
+  }
   if (cv.map) v = cv.map(v, ctx, args);
   if (typeof v === 'number' && r.min != null) v = Math.max(r.min, Math.min(r.max, v));
   if (O.equal(O.get(ctx.s, path), v)) return [];

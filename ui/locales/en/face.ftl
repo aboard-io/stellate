@@ -127,6 +127,7 @@ fxface-cannot-move-audio = A recording has no waves or envelopes of its own yet,
 ## A way in from a track
 
 fxface-make-room = Make room for…
+fxface-make-room-kick = Make room for the kick
 fxface-make-room-tip = This sound dips when another one hits
 fxface-print-first = Other tracks use this trigger. Print them before removing it?
 fxface-make-room-none = There is no other sound in this song yet.

@@ -37,7 +37,7 @@ try {
   await page.locator('[data-k="tracks.6.inserts.1.open"]').click(); await page.locator('[data-k="tracks.6.inserts.1.key"]').selectOption({ label: 'Drums' }); assert.equal(await song(s => s.tracks[6].inserts[1].key), 0); await undo();
 
   // the letters play only while the lamp is lit, and what they play is written into the part
-  await tab('moves', 5); const notes = () => song(s => { const p = s.scenes.find(x => x.id === s.sections[0].scene).pats[5]; return p >= 0 ? s.tracks[5].patterns[p].notes.length : -1; }); assert.equal(await notes(), -1);
+  await tab('sound', 5); const notes = () => song(s => { const p = s.scenes.find(x => x.id === s.sections[0].scene).pats[5]; return p >= 0 ? s.tracks[5].patterns[p].notes.length : -1; }); assert.equal(await notes(), -1);
   await page.keyboard.press('a'); assert.equal(await page.locator('.py-keys .on').count(), 0); await page.locator('[data-k=playkeys]').click(); await page.locator('[data-k=recgo]').click(); await page.waitForFunction(() => window.S88.transport.rec && window.S88App.playing()); /* (a bar is counted first) */ await page.waitForTimeout(300);
   await page.keyboard.down('a'); await page.waitForTimeout(150); assert.equal(await page.locator('.py-keys .on').count(), 1); await page.keyboard.up('a'); assert.equal(await page.locator('.py-keys .on').count(), 0); await page.keyboard.press('g', { delay: 100 }); await page.waitForTimeout(500);
   for (let i = 0; i < 40 && await notes() < 2; ++i) await page.waitForTimeout(250); assert.equal(await notes(), 2); await page.locator('[data-k=recgo]').click(); assert.equal(await page.evaluate(() => window.S88.transport.rec), false);

@@ -942,8 +942,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Patterns of different lengths](../spl-time.md#patterns-of-different-lengths), Time in a script
 - [Patterns, scenes and sections](../timeline.md#patterns-scenes-and-sections), Arranging a song
 - [PD](ref-operators.md#pd), Operators
-- [Perform](../song-format.md#perform), The song format
-- [Perform](ref-controls.md#perform), Controls
 - [PHASER](ref-effects.md#phaser), Send effects
 - [PHASER](ref-inserts.md#phaser), Insert effects
 - [Phases and the beat](../effects.md#phases-and-the-beat), The effect block
@@ -1006,6 +1004,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Rack](../products.md#rack), The seven products
 - [RACK](ref-destinations.md#rack), Modulation destinations
+- [Ramps and stutter](../song-format.md#ramps-and-stutter), The song format
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages

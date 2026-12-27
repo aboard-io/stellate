@@ -183,12 +183,13 @@ const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); }
 /** the place in the song where a drum's level is, and what puts it there: the drum gets its strip with its first change */
 const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,
   put: (up, drag) => act('pad.level', { t, pad, value: toLevel(up) }, drag) });
+/** a drum's level, for a menu: here, and over its row of notes (ui/daw-notes.js) */
+const drumLevel = (t, pad) => { const v = padLevel(t, pad), name = g.padsOf(S().tracks[t])[pad]; return W.S88Plain.range({ id: 'mlv' + g.X.laneKey(t, pad), song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: color(t), format: up => dbText(toLevel(up)), set: v.put, done: paint }); };
 /** all that can be done with one drum: how loud it is and where, then mute, solo, its lines and its sound */
 function drumMenu(el, t, pad) {
-  const tr = S().tracks[t], name = g.padsOf(tr)[pad], v = padLevel(t, pad), c = color(t), id = g.X.laneKey(t, pad);
-  const level = W.S88Plain.range({ id: 'mlv' + id, song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
+  const tr = S().tracks[t], name = g.padsOf(tr)[pad], id = g.X.laneKey(t, pad);
   const place = W.S88Plain.range({ id: 'mpan' + id, song: ['tracks', t, 'kit', pad, 'strip', 'pan'].join('.'), label: msg('track-pan'), about: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: A.padStrip(tr, pad).pan || 0, color: INK, format: g.panText, set: (value, drag) => act('pad.pan', { t, pad, value: Math.round(value) }, drag), done: paint });
-  menu(el, [{ head: name }, h('div', { class: 'drumset' }, level, place),
+  menu(el, [{ head: name }, h('div', { class: 'drumset' }, drumLevel(t, pad), place),
     { label: msg('daw-mute'), on: A.padBit(tr, 'padMute', pad), go: () => act('pad.mute', { t, pad }) }, { label: msg('tree-solo'), on: A.padBit(tr, 'padSolo', pad), go: () => act('pad.solo', { t, pad }) }, '-',
     { label: shown.has(id) ? msg('track-hide-automation') : msg('track-automation-of', { name }), sign: 'curve', go: () => lanesOf(el, t, pad) },
     { label: msg('dev-edit-sound'), go: () => { U.pad = pad; openAt('sound', t); } }], { label: name });
@@ -306,7 +307,7 @@ function choose(t) {
   if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; }
   if (U.mark?.t !== t) U.mark = null;
   A.U.track = t;
-  if (['chords', 'moves', 'video'].includes(U.tab)) U.tab = 'sound';
+  if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
 }
 /** the part whose clip of this track is open under the song: the one there is, or else the one at the playhead, or the next */
@@ -485,10 +486,11 @@ function parts(ppb, began, small) {
     const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
     const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
       'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
-      onclick: e => { if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
+      onpointerdown: e => hand.pressPart(e, k, began),
+      onclick: e => { if (hand.wasDragged()) return; if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
     W.S88Hold.rests(flag, menuOf);
     return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }),
-      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onclick: menuOf }, icon('more', 16)),
+      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onpointerdown: e => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
       onpointerdown: ev => g.X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })];
   }));
@@ -683,7 +685,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

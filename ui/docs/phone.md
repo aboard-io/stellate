@@ -55,7 +55,7 @@ To write notes:
 2. Tap the pencil.
 3. Tap the place of a note.
 
-To go to the chords, to **Perform** or to **Video**:
+To go to the chords or to **Video**:
 
 1. Tap the button at the top left of the bar.
 2. Tap the name.

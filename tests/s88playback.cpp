@@ -409,7 +409,7 @@ int main(int argc, char** argv) {
 
     // ---------------------------------------------------------------- every perform control moves the sound
     // Paul: "In perform a lot of the sliders don't work like cutoff etc." Every demo song, every track that plays
-    // in its first bar, soloed; each perform control set low then high by a JUMP ramp (as the PERFORM page does);
+    // in its first bar, soloed; each parameter set low then high by a JUMP ramp;
     // the two renders must differ: by more than 3% of the signal (LEVEL, CUTOFF, RES, DRIVE, ENV, DECAY, AGE, the
     // sends), or in the balance (PAN). PAN is judged against the track's own sound, not the mix's: at the track's out
     // (the strip, where PAN acts) the balance must swing by half the track's level, and on the master it must swing

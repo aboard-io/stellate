@@ -1,6 +1,6 @@
 // A KNOB TAUGHT TO FOLLOW A MIDI CONTROLLER, on the page (the commands: ui/os/app/midi-knobs.js). Press any knob, fader or slider
 // with the other button (or hold Control) and choose Follow a controller, then move one on the controller. Or light Teach knobs
-// (Perform, Keys, More) and go through them: touch one here, move one there. Defines window.S88MidiKnobs:
+// (Sound, Keys, More) and go through them: touch one here, move one there. Defines window.S88MidiKnobs:
 //   dress(g)      listens to the page and to the controllers      teaching, teach(on)      the lamp
 (function () {
 'use strict';

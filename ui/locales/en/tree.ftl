@@ -1086,6 +1086,9 @@ tree-camera-key = Camera key
 # Picture > Solid
 tree-camera-tween = Camera tween
 
+# Program > Script
+tree-cancel-recording = Cancel recording
+
 # Studios > Play
 tree-capture-loop = Capture loop
 
@@ -1097,6 +1100,9 @@ tree-card = Card
 
 # The effect Freq shift
 tree-carrier = Carrier
+
+# Song > Tuning
+tree-carry = Carry
 
 # Design
 tree-case = Case
@@ -1166,6 +1172,9 @@ tree-change-a-comment = Change a comment
 
 # Song > Theory > Melody
 tree-change-a-note = Change a note
+
+# Song > Piece
+tree-change-notes-in-bars = Change notes in bars
 
 # Song > Theory > Chance
 tree-change-the-rule = Change the rule
@@ -1328,12 +1337,6 @@ tree-clear-the-row = Clear the row
 
 # Track > Sound > Driver
 tree-clear-the-table = Clear the table
-
-# Arrange > Perform
-tree-clear-the-track-s-lanes = Clear the track's lanes
-
-# Arrange > Perform
-tree-clear-this-lane = Clear this lane
 
 # A layer of the kind Phys
 tree-click = Click
@@ -1502,6 +1505,9 @@ tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
 
 # Track > Pattern > Notes
 tree-copy-abc = Copy abc
+
+# Song > Piece
+tree-copy-bars = Copy bars
 
 # Arrange > Cell
 tree-copy-clip = Copy clip
@@ -1774,6 +1780,9 @@ tree-delete-pattern = Delete pattern
 # Arrange > Automation
 tree-delete-point = Delete point
 
+# Program > Script
+tree-delete-script = Delete script
+
 # Chords > Chord
 tree-delete-the-chord = Delete the chord
 
@@ -1912,6 +1921,9 @@ tree-diva = Diva
 # Choice for tracks.#.para
 tree-divide = Divide
 
+# Song > Piece
+tree-divide-long-notes = Divide long notes
+
 # Choice for Phys model
 tree-djembe = Djembe
 
@@ -1957,7 +1969,7 @@ tree-doubler = Doubler
 # Song > Theory > Pitch
 tree-down-a-third = Down a third
 
-# A layer of the kind Wild
+# Page > Pointer
 tree-drag = Drag
 
 # Track > Sound > Layer > Morph
@@ -1974,6 +1986,9 @@ tree-draw-a-frame = Draw a frame
 
 # Track > Pattern > Lane
 tree-draw-a-lane = Draw a lane
+
+# Track > Pattern > Notes
+tree-draw-a-new-line = Draw a new line
 
 # Track > Pattern > Note
 tree-draw-a-note = Draw a note
@@ -2333,6 +2348,9 @@ tree-expo-rise = Expo rise
 tree-export = Export
 
 # Song > Tuning
+tree-export-keyboard-map = Export keyboard map
+
+# Song > Tuning
 tree-export-scala = Export scala
 
 # Choice for tracks.#.patch.strip.inserts.#.type
@@ -2490,6 +2508,9 @@ tree-find-clip = Find clip
 
 # Track > Sound > Layer > Sample
 tree-find-loop = Find loop
+
+# Chords
+tree-find-the-chords = Find the chords
 
 # Track > Sound > From a recording
 tree-find-the-nearest-instrument = Find the nearest instrument
@@ -2901,6 +2922,9 @@ tree-ghost-choir = Ghost choir
 
 # Choice for Voice type
 tree-giant = Giant
+
+# Program > Script
+tree-give-it-a-key = Give it a key
 
 # A layer of the kind Wild
 tree-glance = Glance
@@ -4510,6 +4534,9 @@ tree-keep-notes = Keep notes
 # Band
 tree-keep-part = Keep part
 
+# Program > Script
+tree-keep-script = Keep script
+
 # Band
 tree-keep-slider-result = Keep slider result
 
@@ -4578,6 +4605,9 @@ tree-kick-push = Kick push
 
 # Track > Sound > Layer
 tree-kind = Kind
+
+# Chords > Chord
+tree-kind-of-chord = Kind of chord
 
 # Track
 tree-kind-was = Kind was
@@ -5617,7 +5647,7 @@ tree-muted = Muted
 # Studios > Room
 tree-my-turn = My turn
 
-# Track > Sound > Layer > Resynthesis
+# Song > Ref
 tree-n = N
 
 # Track
@@ -7114,9 +7144,6 @@ tree-people = People
 # A layer of the kind Phys
 tree-perc = Perc
 
-# Arrange
-tree-perform = Perform
-
 # Loss
 tree-period = Period
 
@@ -7204,10 +7231,13 @@ tree-picture-preset = Picture preset
 # Choice for video.motion.#.shapes.#.chart
 tree-pie = Pie
 
+# Song
+tree-piece = Piece
+
 # Labs > The Table
 tree-pin = Pin
 
-# Choice for tapeTable.things.#.kind
+# Page > Pointer
 tree-pinch = Pinch
 
 # Choice for tapeTable.things.#.kind
@@ -7417,6 +7447,12 @@ tree-pocket-voice = Pocket voice
 # Arrange > Automation
 tree-point = Point
 
+# Page > Pointer
+tree-point-at = Point at
+
+# Page
+tree-pointer = Pointer
+
 # Choice for Filter
 tree-pole-mix = Pole mix
 
@@ -7476,6 +7512,12 @@ tree-presets = Presets
 
 # Track > Sound > Layer > Throat
 tree-press = Press
+
+# Page > Pointer
+tree-press-and-hold = Press and hold
+
+# Page > Pointer
+tree-press-twice = Press twice
 
 # A layer of the kind Phys
 tree-pressure = Pressure
@@ -7699,6 +7741,9 @@ tree-ramp = Ramp
 # Track > Pattern > Lane
 tree-ramp-lane = Ramp lane
 
+# Song
+tree-ramps-and-stutter = Ramps and stutter
+
 # Choice for From
 tree-random = Random
 
@@ -7732,6 +7777,12 @@ tree-reach = Reach
 # Studios > Course
 tree-read = Read
 
+# Song > Piece
+tree-read-notes-as-text = Read notes as text
+
+# Page > Pointer
+tree-read-pointer-actions = Read pointer actions
+
 # Library > Cube
 tree-rec = Rec
 
@@ -7752,6 +7803,9 @@ tree-record-a-path = Record a path
 
 # Track > Clip
 tree-record-audio = Record audio
+
+# Program > Script
+tree-record-edits = Record edits
 
 # Loop
 tree-record-loop = Record loop
@@ -7789,7 +7843,7 @@ tree-reed-organ = Reed organ
 # Choice for Built model
 tree-reed-pipe = Reed pipe
 
-# Song > Tuning
+# Song
 tree-ref = Ref
 
 # Program > Kit > Builder
@@ -7932,6 +7986,9 @@ tree-repeat = Repeat
 
 # Track > Pattern > Chosen notes
 tree-repeat-notes = Repeat notes
+
+# Page > Pointer
+tree-repeat-pointer-actions = Repeat pointer actions
 
 # Choice for tracks.#.clips.#.mode
 tree-repitch = Repitch
@@ -8168,6 +8225,9 @@ tree-run = Run
 tree-run-on = Run on
 
 # Program > Script
+tree-run-script = Run script
+
+# Program > Script
 tree-run-tests = Run tests
 
 # Track > Pattern > Note
@@ -8326,6 +8386,9 @@ tree-screw = Screw
 # Program
 tree-script = Script
 
+# Page > Pointer
+tree-scroll = Scroll
+
 # Choice for tracks.#.freeClips.#.fadeCurve
 tree-scurve = Scurve
 
@@ -8437,6 +8500,9 @@ tree-set-a-macro = Set a macro
 # Track > Sound > Path
 tree-set-a-path = Set a path
 
+# Song > Piece
+tree-set-dynamics = Set dynamics
+
 # Labs > Glitch
 tree-set-incoming-wipe = Set incoming wipe
 
@@ -8536,7 +8602,7 @@ tree-shot = Shot
 # Choice for Wild model
 tree-shout = Shout
 
-# Studios > Course
+# Page > Pointer
 tree-show = Show
 
 # Picture > Film
@@ -8920,6 +8986,9 @@ tree-stars = Stars
 # Track > Sound > Chip
 tree-start = Start
 
+# Song > Piece
+tree-start-a-piece = Start a piece
+
 # Tape > Table
 tree-start-again = Start again
 
@@ -9049,9 +9118,6 @@ tree-stop-recording = Stop recording
 # Song
 tree-stop-the-export = Stop the export
 
-# Arrange > Perform
-tree-stop-the-motions = Stop the motions
-
 # Song > Theory > Pitch
 tree-stop-the-string = Stop the string
 
@@ -9148,7 +9214,7 @@ tree-stuff = Stuff
 # Picture
 tree-stutter = Stutter
 
-# Arrange > Perform
+# Song > Ramps and stutter
 tree-stutter-len = Stutter len
 
 # Picture
@@ -9408,6 +9474,9 @@ tree-tempo = Tempo
 
 # Song
 tree-tempo-change = Tempo change
+
+# Song > Tempo change
+tree-tempo-here = Tempo here
 
 # Song > Tempo change
 tree-tempo-shape = Tempo shape
@@ -9915,6 +9984,9 @@ tree-tumbi = Tumbi
 
 # Design > Genre
 tree-tune = Tune
+
+# Song
+tree-tune-from = Tune from
 
 # Track > Sound > Layer > Singers
 tree-tune-the-singers = Tune the singers
@@ -10666,8 +10738,20 @@ tree-wrap = Wrap
 # Choice for tracks.#.autoMode
 tree-write = Write
 
+# Song > Theory
+tree-write-a-scale = Write a scale
+
 # Song > Theory > Writing
 tree-write-a-sign = Write a sign
+
+# Chords
+tree-write-chords = Write chords
+
+# Song > Piece
+tree-write-left-hand-chords = Write left-hand chords
+
+# Song > Piece
+tree-write-notes = Write notes
 
 # Track > Handwriting
 tree-write-on-board = Write on board
@@ -10680,6 +10764,9 @@ tree-write-the-words = Write the words
 
 # Studios > Play
 tree-write-to-song = Write to song
+
+# Song > Tuning
+tree-write-tuning = Write tuning
 
 # Song > Theory
 tree-writing = Writing

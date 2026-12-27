@@ -91,7 +91,7 @@
     "ui/os/app/paint-palette.js",
     "ui/os/app/paint-photo.js",
     "ui/os/app/art.js",
-    "ui/os/app/perform.js",
+    "ui/os/app/remix.js",
     "ui/os/app/shell.js",
     "ui/os/app/looper.js",
     "ui/os/app/vintage.js",

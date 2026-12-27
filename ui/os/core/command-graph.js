@@ -2268,6 +2268,209 @@ window.S88CommandGraph = (function(exports) {
 			stale: Object.keys(known).filter((p) => !met.has(p))
 		};
 	}
+	// ui/lib/command-graph/rehearse.js
+	/** What a guest can ask for, from the public words and inputs alone.
+	* @param {import('./index.js').CommandList} graph */
+	function sheet(graph) {
+		const registry = "registry" in graph ? graph.registry : graph;
+		const seen = /* @__PURE__ */ new Set(), lines = [];
+		for (const { id, command: c } of registry.commands.values()) {
+			if (seen.has(id) || c.touch === "inner") continue;
+			seen.add(id);
+			lines.push(id + "  " + c.doc);
+			const s = c.input;
+			if (s?.properties) for (const [name, arg] of Object.entries(s.properties)) {
+				const { description, type, enum: choices, ...limits } = arg;
+				const takes = choices?.map((v) => JSON.stringify(v)).join(" | ") || type || "any";
+				const more = Object.keys(limits).length ? " " + JSON.stringify(limits) : "";
+				lines.push("  " + name + (s.required?.includes(name) ? " " : "? ") + takes + more + (description ? "  " + description : ""));
+			}
+			else if (s) lines.push("  " + JSON.stringify(s));
+			for (const x of c.examples || []) lines.push("  e.g. " + x.say + "  " + JSON.stringify(x.args ?? {}));
+		}
+		return lines.join("\n");
+	}
+	/** Count requests as they happen, even the ones that never get into the engine's log.
+	* @param {import('./index.js').Stage} s @param {import('./index.js').Take} t */
+	function listen(s, t) {
+		return ("graph" in s ? s.graph : s).heard((q) => {
+			/** @type {import('./index.js').Take['steps'][number]} */
+			const line = { ...q };
+			const step = t.steps.push(line);
+			try {
+				if (q.args !== void 0) line.args = structuredClone(q.args);
+				if (s.help) {
+					line.next = structuredClone(s.help.next());
+					if (!line.next.length) t.silent.push(step);
+				}
+			} catch (e) {
+				t.error ??= told(e);
+			}
+			if (!q.ok) t.refused.push({
+				command: q.command,
+				why: q.why ?? "",
+				answered: !!line.next?.length
+			});
+		});
+	}
+	/** One try. Even a player that stops short leaves a log and a measure of the work.
+	* @template {import('./index.js').Stage} S
+	* @param {import('./index.js').RehearsalOptions<S>} o
+	* @param {import('./index.js').Task} task @param {import('./index.js').Player<S>} player */
+	async function take(o, task, player) {
+		/** @type {import('./index.js').Take} */
+		const t = {
+			task: task.name,
+			player: player.name,
+			held: !!task.held,
+			done: false,
+			steps: [],
+			refused: [],
+			silent: []
+		};
+		const fail = (e) => {
+			t.error ??= told(e);
+			t.done = false;
+		};
+		let s, stop;
+		try {
+			s = await o.stage();
+			stop = listen(s, t);
+			const r = await player.play({
+				name: task.name,
+				ask: task.ask
+			}, s);
+			if (r?.wishes) t.wishes = r.wishes;
+			const done = task.done(s.world());
+			if (done === true) t.done = t.error === void 0;
+			else t.missing = done;
+		} catch (e) {
+			fail(e);
+		}
+		try {
+			stop?.();
+			if (s?.hand) {
+				t.log = s.hand.log;
+				t.friction = s.hand.friction();
+			}
+		} catch (e) {
+			fail(e);
+		}
+		try {
+			await s?.close?.();
+		} catch (e) {
+			fail(e);
+		}
+		return t;
+	}
+	/** One row per task and player. A command and a motion are different counts.
+	* @param {import('./index.js').Take} t @returns {import('./index.js').TakeRow} */
+	function row(t) {
+		const { task, player, held, done, friction: f } = t;
+		return {
+			task,
+			player,
+			held,
+			done,
+			steps: t.steps.length,
+			refused: t.refused.length,
+			...t.steps[0]?.next && { silent: t.silent.length },
+			...f && {
+				motions: f.motions,
+				travel: f.travel,
+				scrolls: f.scrolls,
+				between: f.between,
+				about: f.about,
+				idle: f.idle,
+				missed: f.refused
+			}
+		};
+	}
+	/** @template {import('./index.js').Stage} S
+	* @param {import('./index.js').RehearsalOptions<S>} o @returns {Promise<import('./index.js').Rehearsal>} */
+	async function rehearse(o) {
+		for (const list of [o.tasks, o.players]) if (new Set(list.map((x) => x.name)).size !== list.length) throw Error("Give each task and each player a distinct name");
+		const takes = [];
+		for (const task of o.tasks) for (const player of o.players) takes.push(await take(o, task, player));
+		return {
+			takes,
+			table: takes.map(row)
+		};
+	}
+	/** Compare like with like. A held task counts for whether it can still be done. Leave its cost out.
+	* @param {import('./index.js').Rehearsal} before @param {import('./index.js').Rehearsal} after
+	* @returns {import('./index.js').Comparison} */
+	function compare(before, after) {
+		/** @type {import('./index.js').Comparison} */
+		const out = {
+			shorter: [],
+			longer: [],
+			lost: [],
+			gained: [],
+			worse: false
+		};
+		/** @type {import('./index.js').Measure[]} */
+		const measures = [
+			"steps",
+			"refused",
+			"silent",
+			"motions",
+			"travel",
+			"scrolls",
+			"between",
+			"about",
+			"idle",
+			"missed"
+		];
+		const key = (r) => JSON.stringify([r.task, r.player]);
+		const rows = new Map(after.table.map((r) => [key(r), r]));
+		for (const a of before.table) {
+			const { task, player } = a, b = rows.get(key(a));
+			if (a.done && !b?.done) out.lost.push({
+				task,
+				player
+			});
+			if (!a.done && b?.done) out.gained.push({
+				task,
+				player
+			});
+			if (!a.done || !b?.done || a.held || b.held) continue;
+			for (const measure of measures) {
+				const was = a[measure], now = b[measure];
+				if (was === void 0 || now === void 0 || was === now) continue;
+				(now < was ? out.shorter : out.longer).push({
+					task,
+					player,
+					measure,
+					before: was,
+					after: now
+				});
+			}
+		}
+		out.worse = out.lost.length > 0;
+		return out;
+	}
+	// ui/lib/command-graph/testing.js
+	/** @param {string} text */
+	function smells(text) {
+		return text.split(/\r\n?|\n/).filter((line) => /\b(?:undefined|NaN|null)\b|\[object Object\]/.test(line));
+	}
+	/** @param {string} name @param {number} now @param {number} kept */
+	function ratchet(name, now, kept) {
+		if (!Number.isFinite(now) || !Number.isFinite(kept)) throw Error(`${name} needs two finite numbers`);
+		return {
+			ok: now <= kept,
+			say: `${name}: ${now}, was ${kept}`,
+			kept: Math.min(now, kept)
+		};
+	}
+	/** @param {string} source @param {string} from @param {string} to */
+	function planted(source, from, to) {
+		const at = source.indexOf(from);
+		if (!from || at < 0 || at !== source.lastIndexOf(from)) throw Error(`Expected ${JSON.stringify(from)} exactly once`);
+		if (from === to) throw Error("The fault must change the source");
+		return source.slice(0, at) + to + source.slice(at + from.length);
+	}
 	// ui/lib/command-graph/tour.js
 	/** every way between states, walked: each way begins at the start, and ends there when it can
 	*  @param {import('./index.js').Machine} m @returns {import('./index.js').Tour} */
@@ -2505,6 +2708,7 @@ window.S88CommandGraph = (function(exports) {
 	exports.acts = acts;
 	exports.asItems = asItems;
 	exports.clashes = clashes;
+	exports.compare = compare;
 	exports.createEngine = createEngine;
 	exports.createHand = createHand;
 	exports.createHelp = createHelp;
@@ -2514,7 +2718,12 @@ window.S88CommandGraph = (function(exports) {
 	exports.keyName = keyName;
 	exports.keyOf = keyOf;
 	exports.pairs = pairs;
+	exports.planted = planted;
+	exports.ratchet = ratchet;
+	exports.rehearse = rehearse;
 	exports.replay = replay;
+	exports.sheet = sheet;
+	exports.smells = smells;
 	exports.stroll = stroll;
 	exports.tour = tour;
 	exports.vouch = vouch;

@@ -26,7 +26,8 @@ async function walk(name, width, height) {
   const starts = await p.evaluate(() => window.S88.song.sections.map((_, k) => window.S88Surface.page.g.secStart(k) + 1));
   const listed = (await p.locator('.ly-list .ly-name small:visible').allInnerTexts()).flatMap(x => x.match(/\d+/g).map(Number));
   assert.deepEqual(listed, starts, name + ': every section is listed, in order');
-  assert.equal(await p.locator('.ly-row:visible').count(), at.length, name + ': and one with notes has a line of its own');
+  const lines = await p.locator('.ly-row:visible').count(), rests = await p.locator('.ly-rest .ly-row:visible').count();
+  assert.equal(lines - rests, at.length, name + ': and one with notes has a line of its own'); assert(rests > 0, 'one without can be opened too');
   const [first] = at, last = at.at(-1), before = await words(last), was = await steps();
   await press('vocal.sec.' + first);
   assert(await K('vocal.words.' + first).evaluate(e => e === document.activeElement), 'the field has the keyboard');

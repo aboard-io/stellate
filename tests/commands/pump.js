@@ -17,6 +17,18 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.micro.filter(m => m.name === 'PUMP').length, 1, 'a second one is the same program');
     Doc.undo(); Doc.undo(); assert.strictEqual(JSON.stringify(M.song), before);
   };
+  T['pump: with nothing said it makes room for the kick, and it says so when there is none'] = () => {
+    const { t, key } = pair(), kit = M.song.tracks[key].kit, before = JSON.stringify(M.song), kick = A.kickOf(M.song, t);
+    assert(kick && /kick|bass drum|bd/i.test(M.song.tracks[kick.key].kit[kick.keyPad].name));
+    C.exec('insert.makeRoom', { t });
+    const x = M.song.tracks[t].inserts[0]; assert.deepStrictEqual([x.key, x.keyPad], [kick.key, kick.keyPad]);
+    Doc.undo(); assert.strictEqual(JSON.stringify(M.song), before);
+    const names = M.song.tracks.map(q => (q.mode === 3 ? q.kit.map(p => p?.name) : [])); assert(kit);
+    try {
+      M.song.tracks.forEach(q => q.mode === 3 && q.kit.forEach(p => { if (p) p.name = 'X'; }));
+      const c = C.ctx(), d = C.get('insert.makeRoom'); assert(!d.when(c, { t })); assert(/kick/.test(d.whyNot(c, { t })));
+    } finally { M.song.tracks.forEach((q, i) => names[i].forEach((n, k) => { if (q.kit[k]) q.kit[k].name = n; })); }
+  };
   T['pump: it says why it cannot'] = () => {
     const { t, key } = pair(), no = a => { const c = C.ctx ? C.ctx() : null, d = C.get('insert.makeRoom'); return c && d.when(c, a) ? '' : c ? d.whyNot(c, a) : C.why?.('insert.makeRoom', a) || ''; };
     assert(/another track/.test(no({ t, key: t })), no({ t, key: t }));

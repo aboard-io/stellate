@@ -36,8 +36,14 @@ function input(id) {
 /** a command as the package has it: what costs something is worked out when it is asked for @param {CommandSpec} c */
 function entry(c) {
   const one = (/** @type {() => any} */ f) => { let v = /** @type {any} */ (undefined), had = false; return () => { if (!had) { v = f(); had = true; } return v; }; };
-  const doc = one(() => { try { return typeof c.tip === 'function' ? c.tip(C.ctx(), {}) : c.tip; } catch (e) { return String(c.id); } }), takes = one(() => input(c.id));
-  const label = one(() => { try { const l = typeof c.label === 'function' ? c.label(C.ctx(), {}) : c.label; return l.charAt(0) + l.slice(1).toLowerCase(); } catch (e) { return c.id; } });
+  // (words that are about something in the song are about an example of it, so that they never say "undefined")
+  const told = (/** @type {any} */ f) => {
+    if (typeof f !== 'function') return f;
+    const bare = String(f(C.ctx(), {}) ?? '');
+    return /undefined|NaN/.test(bare) ? String(f(C.ctx(), C.info(c.id, undefined, { now: false }).example || {})).replace(/^.*(undefined|NaN).*$/, '') : bare;
+  };
+  const doc = one(() => { try { return told(c.tip); } catch (e) { return String(c.id); } }), takes = one(() => input(c.id));
+  const label = one(() => { try { const l = told(c.label) || c.id; return l.charAt(0) + l.slice(1).toLowerCase(); } catch (e) { return c.id; } });
   return { id: c.id, owner: c.id.split('.')[0], name: c.id.split('.').slice(1).join('.'), keys: c.keys || [], command: {
     get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return takes(); }, words: c.words, examples: c.examples, next: c.next, spares: c.spares, goes: c.goes ?? GOES.test(c.id),
     needs: (/** @type {CommandCtx} */ ctx, /** @type {any} */ args) => { const n = /** @type {any} */ (c.needs?.(ctx, args)); return !n ? [] : Array.isArray(n[0]) ? n : [n]; } } };

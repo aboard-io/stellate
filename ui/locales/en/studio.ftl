@@ -647,36 +647,39 @@ daw-part-played = { $count ->
    *[other] { $part }, played { $count } times
     }
 # Effects held down while the song plays, and what each does.
-daw-perform-backspin = Spin back
-daw-perform-backspin-about = winds back
-daw-perform-brake = Brake
-daw-perform-brake-about = slows to a stop
-daw-perform-breath = Breath
-daw-perform-breath-about = a moment’s gap
-daw-perform-build = Build
-daw-perform-build-about = rises to a peak
-daw-perform-chopper = Chop
-daw-perform-chopper-about = cuts it up
-daw-perform-echo-out = Echo out
-daw-perform-echo-out-about = trails away
-daw-perform-filter-drop = Filter drop
-daw-perform-filter-drop-about = shuts and opens
-daw-perform-half-time = Half time
-daw-perform-half-time-about = half as fast
-daw-perform-reverse = Reverse
-daw-perform-reverse-about = plays backwards
-daw-perform-scratch = Scratch
-daw-perform-scratch-about = like a record
-daw-perform-shuffle = Shuffle
-daw-perform-shuffle-about = mixes up the beats
-daw-perform-stutter = Stutter
-daw-perform-stutter-about = repeats a slice
+remix-backspin = Spin back
+remix-backspin-about = winds back
+remix-brake = Brake
+remix-brake-about = slows to a stop
+remix-breath = Breath
+remix-breath-about = a moment’s gap
+remix-build = Build
+remix-build-about = rises to a peak
+remix-chopper = Chop
+remix-chopper-about = cuts it up
+remix-echo-out = Echo out
+remix-echo-out-about = trails away
+remix-filter-drop = Filter drop
+remix-filter-drop-about = shuts and opens
+remix-half-time = Half time
+remix-half-time-about = half as fast
+remix-reverse = Reverse
+remix-reverse-about = plays backwards
+remix-scratch = Scratch
+remix-scratch-about = like a record
+remix-shuffle = Shuffle
+remix-shuffle-about = mixes up the beats
+remix-stutter = Stutter
+remix-stutter-about = repeats a slice
 daw-place = Pan
 daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
 daw-play-the-song-then-hold-a = Play the song, then hold a move
-daw-press-a-part-to-play-it = Press a part to play it. Mix in single sounds from any other part.
+# A button while parts are played by hand: the music stops at the end of this bar, and its echoes ring out.
+daw-end-at-the-bar = End
+daw-end-at-the-bar-tip = Stop at the next bar and let it ring. Press again to go on.
+daw-press-a-part-to-play-it = Press a part to play it, or one sound. Press a sound again to take it away.
 daw-push = Push
 daw-record-a-remix = Record a remix
 daw-record-and-edit = Record and edit
@@ -768,6 +771,8 @@ effects-library = Open the library
 effects-search = Find an effect
 effects-words-drive = distortion overdrive saturation
 effects-words-dynamics = compression sidechain level loudness
+# What a person types who wants one sound to dip under another
+effects-words-room = duck ducking sidechain kick
 effects-words-echo = delay repeat
 effects-words-filter = EQ equaliser equalizer tone
 effects-words-modulation = chorus vibrato movement
@@ -1893,6 +1898,9 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
+# Buttons beside the name of a drum's sound: the same drum from the kit before, or the one after.
+notes-drum-sound-before = Previous sound
+notes-drum-sound-next = Next sound
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1904,6 +1912,9 @@ notes-fill-every-2-beats = Fill every 2 beats
 notes-fill-every-2-steps = Fill every 2 steps
 notes-fill-every-beat = Fill every beat
 notes-fill-every-step = Fill every step
+# This drum takes the last beat of the pattern, louder and louder. Nothing else is hit there.
+notes-fill-last-2-beats = Roll the last 2 beats
+notes-fill-last-beat = Roll the last beat
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
 notes-fill-window = Fill the window with the notes
 notes-fit = Fit
@@ -1974,9 +1985,13 @@ notes-select-all = Select all
 notes-select-the-row = Select the row
 notes-shift-a-step-earlier = Shift a step earlier
 notes-shift-a-step-later = Shift a step later
+# This drum's hits between the beats are made softer than those on the beats.
+notes-loud-on-the-beat = Loud on the beat
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
+notes-take = Take
+notes-take-all = All
 notes-fit-all = Fit clip
 notes-these-notes-play-in-places-a = These notes play in { $count } places. A change here changes them
     all.
@@ -2360,7 +2375,7 @@ rows-comes-in-by = Comes in by
 rows-copy = Copy
 rows-drag-to-change-its-length = Drag to change its length
 rows-drag-to-move-press-twice-to = { $value }. Drag to move, press twice to remove
-rows-draw-it-as = Draw it as
+rows-draw-part-as = Draw { $name } as
 # A bar of music, a measure.
 rows-each-bar = Each bar
 rows-effect-number = effect { $index }
@@ -2393,6 +2408,7 @@ rows-react-size = Size
 rows-remove = Remove { $name }
 rows-repeat-section = Repeat part
 rows-rows = Rows
+rows-same-in-each = The same in each { $name }
 rows-scene-length = Scene length
 rows-script = Script
 # How much of a track goes to a shared effect, such as an echo.
@@ -2779,7 +2795,6 @@ tabs-mix = Mix
 # Musical notes.
 tabs-notes = Notes
 tabs-open-editor = Open the editor
-tabs-perform = Perform
 tabs-remix = Remix
 tabs-sound = Sound
 tabs-this-sound = This sound
@@ -3524,7 +3539,9 @@ writing-one-bar-going-round = Keep one bar
 writing-one-note-that-key-has-no = One note: that key has no { $value } in this scale
 writing-only-new-ones = Only new ones
 writing-only-some-of-these = Only some of these
-writing-onto-whole-steps = Onto whole steps
+writing-onto-the-grid = To the nearest place on the grid
+writing-halfway = Halfway
+writing-halfway-about = Half of the way to the grid, from how it was played
 writing-put-on-whole = Put on whole
 writing-quantise = Quantise
 writing-random = Random
@@ -4120,6 +4137,9 @@ tape-table-let-it-go = Let it go
 tape-table-let-laps-go-by-unheard = Let laps go by unheard
 # How long the loop of tape is.
 tape-table-loop = Loop
+# The two clocks the tape can go by.
+tape-table-the-songs = The song’s
+tape-table-its-own = Its own
 tape-table-made-of = Made of
 # Metres of tape to add.
 tape-table-metres-more = { $metres } m more
@@ -6351,10 +6371,25 @@ tabletop-plain = List
 tabletop-plain-tip = Everything on the Table as a list, with nothing to look at.
 tabletop-presets = Presets
 tabletop-lead = Lead to
+# On a string: a menu of what else could be led there.
+tabletop-lead-instead = Lead another here
 tabletop-lead-from = Lead “{ $end }” to
 tabletop-belt = Belt to
 tabletop-strings = Strings
 tabletop-tape = The tape
+# Button seen only while the tape or a clockwork goes by a clock of its own.
+tabletop-intime = In time
+tabletop-intime-tip = Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars
+tabletop-why-in-time = It is all in time with the song
+tabletop-read = What is on the table
+tabletop-read-tip = The things, the strings between them and what is not in time; with a name, the dials of that thing
+tabletop-why-no-name = There is no { $name } on the table. There is { $names }
+tabletop-hint-astray = { $name } goes by a clock of its own
+tabletop-hint-tape = A loop of tape could go round with it
+tabletop-hint-unled = Nothing is led onto the tape
+tabletop-hint-clockwork = A clockwork could play beside it
+tabletop-hint-drum = { $name } could go onto the tape
+tabletop-hint-beat = It could play another beat
 tabletop-tape-record = Record
 tabletop-tape-recording = Recording
 tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song
@@ -6795,6 +6830,13 @@ dock-whole = Fill the window
 mixer-add-group = Add group
 mixer-add-shared = Add shared effect
 mixer-all-channels = All channels
+# How much of an effect is heard: a bar with the effect's name in it. $track is the channel
+mixer-effect-of = { $effect } on { $track }
+# Two mixes, A and B: the one there was when the mixer was opened, and the one that is made since
+mixer-compare = Compare mixes
+mixer-compare-a = Mix A, as it was
+mixer-compare-b = Mix B, as you change it
+mixer-compare-here = Compare from here
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel
@@ -7103,3 +7145,10 @@ midi-lane-idle = Moves nothing while the track plays { $to }
 # What Mute and Solo do on a track whose instrument others play too. $who: the names of those others.
 midi-mute-about = Only the notes of this track go quiet. { $who } can still be heard.
 midi-solo-about = Only the notes of this track are heard. { $who } will need Solo too.
+part-break = Break
+part-bridge = Bridge
+part-chorus = Chorus
+part-drop = Drop
+part-intro = Intro
+part-outro = Outro
+part-verse = Verse

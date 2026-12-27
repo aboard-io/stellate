@@ -211,10 +211,16 @@ function amount(to, src, at, from = Doc.mark(), name = g.nice(A.destLabel(to.id,
     // (nought would take the route off, and the bubble with it)
     set: v => { const k = now()?.k ?? has.k, amt = Math.round(u.unshow(v) * 1000) / 1000; V.amount(to, k, amt || 0.1); if (!P.dragging) Doc.gather(from); },
     done: () => { Doc.gather(from); g.paint(); } });
-  beside(at, h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, P.lfos(what)), far, h('div', { class: 'mvacts' },
+  beside(at, h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, P.lfos(what)), far, V.lfo(src) >= 0 && time(to, V.lfo(src), from), h('div', { class: 'mvacts' },
     press(msg('mod-settings'), () => settingsOf(to.t, to.pad, src)),
     press(msg('fxface-take-it-off'), () => { const q = now(); if (q) V.off(to, q.k); g.paint(); }, 'bad'))), what);
   far.focus({ preventScroll: true });
+}
+/** how long the LFO takes to go round: a length of the song, or its own rate. It is part of the same step */
+function time(to, i, from) {
+  const l = V.sound(to)?.lfo?.[i] || {}, Shape = W.S88LfoShape;
+  return h('select', { class: 'pl-pick', 'data-k': 'mvtime', 'aria-label': msg('moves-in-time'), onchange: e => { V.sync(to, i, e.target.selectedIndex); Doc.gather(from); g.paint(); } },
+    M.LFO_DIVS.map((_, div) => h('option', { selected: div === (l.div || 0) }, Shape.speed(div ? { div } : { ...l, div: 0 }))));
 }
 const press = (label, go, cls = '') => h('button', { type: 'button', class: 'pl-b ' + cls, onclick: () => { P.closeMenu(); go(); } }, P.lfos(label));
 /** a bubble beside a control where there is room, so that the control is seen while it is set, and under it where there is none */

@@ -51,6 +51,12 @@ SPRINGS are longer, and come after OUTPUT.
 SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
 the sound playing.
 
+### When it is silent
+
+Press a key: if nothing is heard, the page says where the sound stops, and **Mend** puts that right (`rack.why`). With a cable in
+hand, a module pressed in the list goes into that cable. **Swap** puts another module in the place of the one chosen, with its
+cables and its knobs. `node tools/rehearse.mjs patching` plays the jobs people do here, with no page.
+
 ### Which module does it
 
 | To | Use |

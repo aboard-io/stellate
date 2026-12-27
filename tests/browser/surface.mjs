@@ -143,7 +143,7 @@ try {
   const q = await page(390, 844, '#song', { hasTouch: true, isMobile: true });
   assert.deepEqual((await state(q)).open, []);
   await fits(q, 'the song');
-  for (const id of ['t2.notes', 't2.sound', 't0.notes', 't2.effects', 't2.moves', 'chords', 'mix', 'moves', 'video']) {
+  for (const id of ['t2.notes', 't2.sound', 't0.notes', 't2.effects', 't2.lines', 'chords', 'mix', 'video']) {
     await command(q, 'go.place', { id });
     await q.waitForTimeout(250);
     await fits(q, id);

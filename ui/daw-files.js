@@ -197,7 +197,7 @@ const items = (g, el) => {
     { label: msg('song-menu-export'), go: () => g.enter('room:export') },
     { label: msg('song-menu-copy-link'), go: () => share(g) },
     '-',
-    ...[['chords', msg('tabs-chords')], ['moves', msg('tabs-perform')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
+    ...[['chords', msg('tabs-chords')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
     '-',
     { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
     { label: msg('song-menu-language'), go: langMenu },

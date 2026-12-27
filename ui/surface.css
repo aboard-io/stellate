@@ -14,7 +14,7 @@ body { background: #f4f3ee }
 #daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: var(--tap) }
 /* (what is open on the library's map has a heading of its own) */
 
-/* A window over the song (Perform, Video, a room, a studio): its name at the left and one Close at the right, on a phone as on a desk */
+/* A window over the song (Video, a room, a studio): its name at the left and one Close at the right, on a phone as on a desk */
 #daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small { padding-inline-start: 12px }
 #daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small > [data-key=close] { order: 9 }
 #daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small > [data-key=close] > * { visibility: hidden }

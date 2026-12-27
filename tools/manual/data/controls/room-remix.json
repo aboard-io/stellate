@@ -4,7 +4,7 @@
  "address": "#room:remix/in",
  "in": ".nroom",
  "skip": [
-  "/^(?!record a remix|solo|mute|.* from |moves on|drums$|bass$|keys$|pad$|texture$|lead$|singer$|choir$|voice$|intro|verse|build$|chorus|breakdown|peak|outro).*$/"
+  "/^(?!record a remix|solo|mute|.* from |moves on|stutter|chop|reverse|shuffle|half time|scratch|filter drop|build|echo out|brake|spin back|breath|drums$|bass$|keys$|pad$|texture$|lead$|singer$|choir$|voice$|intro|verse|build$|chorus|breakdown|peak|outro).*$/"
  ],
  "controls": [
   {
@@ -43,9 +43,94 @@
    "on": "/^Mute /"
   },
   {
+   "part": "The moves",
+   "name": "Stutter",
+   "range": "Hold",
+   "about": "Repeats a slice while you hold it.",
+   "on": "/^Stutter/"
+  },
+  {
+   "part": "The moves",
+   "name": "Chop",
+   "range": "Hold",
+   "about": "Cuts the sound up.",
+   "on": "/^Chop/"
+  },
+  {
+   "part": "The moves",
+   "name": "Reverse",
+   "range": "Hold",
+   "about": "Plays the last bar backwards.",
+   "on": "/^Reverse/"
+  },
+  {
+   "part": "The moves",
+   "name": "Shuffle",
+   "range": "Hold",
+   "about": "Mixes the beats up.",
+   "on": "/^Shuffle/"
+  },
+  {
+   "part": "The moves",
+   "name": "Half time",
+   "range": "Hold",
+   "about": "Plays at half the speed.",
+   "on": "/^Half time/"
+  },
+  {
+   "part": "The moves",
+   "name": "Scratch",
+   "range": "Hold",
+   "about": "Moves the sound as a hand moves a record.",
+   "on": "/^Scratch/"
+  },
+  {
+   "part": "The moves",
+   "name": "Filter drop",
+   "range": "Hold",
+   "about": "Shuts the filter, and opens it when you let go.",
+   "on": "/^Filter drop/"
+  },
+  {
+   "part": "The moves",
+   "name": "Build",
+   "range": "Hold",
+   "about": "Rises to a peak.",
+   "on": "/^Build/"
+  },
+  {
+   "part": "The moves",
+   "name": "Echo out",
+   "range": "Hold",
+   "about": "Lets the song trail away in echoes.",
+   "on": "/^Echo out/"
+  },
+  {
+   "part": "The moves",
+   "name": "Brake",
+   "range": "Hold",
+   "about": "Slows the song to a stop.",
+   "on": "/^Brake/"
+  },
+  {
+   "part": "The moves",
+   "name": "Spin back",
+   "range": "Hold",
+   "about": "Winds the song back.",
+   "on": "/^Spin back/"
+  },
+  {
+   "part": "The moves",
+   "name": "Breath",
+   "range": "Hold",
+   "about": "Puts in a moment of silence.",
+   "on": "/^Breath/"
+  },
+  {
+   "part": "The moves",
    "name": "Moves on",
    "range": "Everything, or one track",
-   "about": "Chooses what the moves at the foot act on. They are the moves of [Perform](live.md)."
+   "about": "Chooses what the moves act on."
   }
  ]
 }

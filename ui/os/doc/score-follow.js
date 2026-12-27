@@ -1,7 +1,8 @@
 // A SCORE'S LINES FOLLOW ITS MUSIC. A song read from a score says, by the sixteenth, where its phrases are, who has the tune, how
 // held notes swell (`play`, docs/SCORE-PLAYER.md) and where it slows (`tempo`). Whichever command moves, copies, cuts or resizes a
-// section, or moves a track, the lines go with the notes, in the same step of undo. No screen. Defines window.S88ScoreFollow.
-//   follow(before, ops)   the ops that put `play` and `tempo` right after those ops, or [] (a rule of S88Doc: store.js)
+// section, or moves a track, the lines go with the notes, in the same step of undo. So do the lines that any song has over it
+// (`automation`): a filter that opens over a verse opens over it wherever it goes. No screen. Defines window.S88ScoreFollow.
+//   follow(before, ops)   the ops that put `play`, `tempo` and `automation` right after those ops, or [] (a rule of S88Doc: store.js)
 //
 // Each section is kept as the pieces of the old song it is made of. The ops move the pieces about, and the lines are cut and
 // joined again by them. A piece with no old music (an empty section, bars added to one) holds what was in force before it.
@@ -43,7 +44,7 @@ const alike = (/** @type {any} */ x, /** @type {any} */ y) => !!x && !!y && (x =
 /** the pieces of each section after one op @param {any} song before it @param {any} next after it @param {Piece[][]} pieces @param {any} op */
 function sections(song, next, pieces, op) {
   const was = song.sections, is = next.sections, k = op.path[1];
-  /** a section put in: the music of the nearest that plays the same, else nothing @param {any} s @param {number} near @param {Set<number>} [used] */
+  /** a section put in, where the op does not say which one it was made of (of): the music of the nearest that plays the same, else nothing @param {any} s @param {number} near @param {Set<number>} [used] */
   const put = (s, near, used) => {
     let best = -1, cost = Infinity; const scene = sceneOf(next, s.scene);
     was.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
@@ -55,7 +56,7 @@ function sections(song, next, pieces, op) {
     if (used) used.add(best); return resize(pieces[best], was[best], s);
   };
   if (op.path.length === 1 && op.op === 'splice') {
-    const items = (op.items || []).map((/** @type {any} */ s) => put(s, op.at - 1)); pieces.splice(op.at, op.n | 0, ...items); return pieces;
+    const items = (op.items || []).map((/** @type {any} */ s) => (was[op.of] ? resize(pieces[op.of], was[op.of], s) : put(s, op.at - 1))); pieces.splice(op.at, op.n | 0, ...items); return pieces;
   }
   if (op.path.length === 1 && op.op === 'move') { pieces.splice(op.to, 0, ...pieces.splice(op.at, op.n)); return pieces; }
   if (op.path.length === 1) { const used = /** @type {Set<number>} */ (new Set()); return is.map((/** @type {any} */ s, /** @type {number} */ i) => was[i] && was[i].scene === s.scene && !used.has(i) ? (used.add(i), resize(pieces[i], was[i], s)) : put(s, i, used)); }
@@ -82,7 +83,8 @@ function tracks(from, song, op) {
 
 /** @param {any} before @param {any[]} ops @returns {any[]} */
 X.follow = (before, ops) => {
-  const play = before && before.play; if (!play || !(play.phrases || []).length) return [];
+  const play = before?.play?.phrases?.length ? before.play : null, lanes = (before?.automation || []).some((/** @type {any} */ l) => l?.points?.length);
+  if (!play && !lanes) return [];
   const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
   if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
   let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
@@ -94,7 +96,9 @@ X.follow = (before, ops) => {
   }
   const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
   if (!list.length || (whole && kept)) return [];
-  const now = { ...play }, out = [];
+  const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], list, at);
+  if (!play) return out;
+  const now = { ...play };
   if (!whole) {
     now.phrases = phrases(play.phrases, list); now.tune = steps(play.tune || [], list, 1024);
     if (play.loud) now.loud = play.loud.map((/** @type {number[]} */ l) => swells(l, list));
@@ -116,8 +120,8 @@ function joined(list) {
   for (const p of list) { const l = out[out.length - 1]; if (l && !!l.blank === !!p.blank && (p.blank || l.a + l.len === p.a)) l.len += p.len; else out.push({ ...p }); }
   return out;
 }
-/** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean) => void} f */
-function each(list, f) { let at = 0; list.forEach((p, i) => { f(p, at, i === list.length - 1); at += p.len; }); return at; }
+/** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean, i: number) => void} f */
+function each(list, f) { let at = 0; list.forEach((p, i) => { f(p, at, i === list.length - 1, i); at += p.len; }); return at; }
 
 /** [beginning, highest place, ...] and the end: a cut begins a phrase, unless one begins within half a beat
  *  @param {number[]} flat @param {Piece[]} list */
@@ -169,6 +173,52 @@ function tempos(song, list) {
     for (const q of old) if (q.bar * 16 > p.a + 0.01 && q.bar * 16 < p.a + p.len - 0.01) say((at + q.bar * 16 - p.a) / 16, q);
   });
   return out;
+}
+/** the points of each automation line, where their bars went. A cut in a line that slopes leaves a point at each side of it
+ * @param {any[]} lanes @param {Piece[]} list @param {number} end of the old song, in sixteenths */
+function movements(lanes, list, end) {
+  return lanes.flatMap((l, i) => {
+    if (!l?.points?.length) return [];
+    const points = line(l.points, list, end / 16);
+    return JSON.stringify(points) === JSON.stringify(l.points) ? [] : [O().set(['automation', i, 'points'], points)];
+  });
+}
+/** STEP: how near two points of a line can be, in bars. FLAT: what is no more off the line than this needs no point */
+const STEP = 0.25, FLAT = 0.004;
+/** @param {any[]} points @param {Piece[]} list @param {number} end */
+function line(points, list, end) {
+  const old = points.slice().sort((a, b) => a.bar - b.bar), last = old[old.length - 1], out = /** @type {any[]} */ ([]);
+  const value = (/** @type {number} */ bar) => {
+    const a = old.filter(q => q.bar <= bar).pop(), b = old.find(q => q.bar > bar);
+    return !a ? old[0].val : !b ? a.val : a.val + (b.val - a.val) * (bar - a.bar) / (b.bar - a.bar);
+  };
+  /** cut: it is there for the cut alone. (So is what was at an end of the song, once it is inside it) */
+  const put = (/** @type {number} */ bar, /** @type {any} */ p, cut = false) => {
+    const near = out[out.length - 1];
+    if (near && bar - near.bar < STEP / 2) { if (cut) return; out.pop(); }
+    out.push({ ...p, bar: Math.round(bar * 1000) / 1000, ...(cut && { cut }) });
+  };
+  const at = (/** @type {number} */ bar) => ({ val: Math.round(value(bar) * 1000) / 1000, curve: 'linear' });
+  let was = 0;
+  const all = each(list, (p, start, final, i) => {
+    const a = p.a / 16, b = a + p.len / 16, to = start / 16 - a;
+    // (a line arrives where its part ends; where it jumps there, the jump is the next part's)
+    const jumps = b < end && old.some(q => q.bar === b) && old.some(q => q.bar < b && q.bar >= b - STEP);
+    const ends = (final || list[i + 1]?.blank) && !jumps;
+    if (p.blank) { put(start / 16, at(was), true); return; }
+    was = ends ? b : b - STEP;
+    const inside = old.filter(q => q.bar >= a && (ends ? q.bar <= b : q.bar < b));
+    if (inside[0]?.bar !== a) put(start / 16, at(a), true);
+    for (const q of inside) put(q.bar + to, { ...q, ...((q.bar === 0 || q.bar === end) && { cut: true }) });
+    if (!ends) put(b - STEP + to, at(b - STEP), true);
+  }) / 16;
+  // (a line that went to the end of the song still does)
+  if (last.bar >= end - STEP) put(all, at(was), true);
+  for (let i = out.length - 2; i > 0; --i) {
+    const [x, y, z] = [out[i - 1], out[i], out[i + 1]];
+    if (y.cut && Math.abs(x.val + (z.val - x.val) * (y.bar - x.bar) / (z.bar - x.bar) - y.val) < FLAT) out.splice(i, 1);
+  }
+  return out.slice(0, 256).map(({ cut, ...q }) => q);
 }
 root.S88ScoreFollow = X; if (root.S88Doc) root.S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is, /** @type {any[]} */ ops) => ops ? X.follow(was, ops) : null);
 if (typeof module !== 'undefined' && module.exports) module.exports = X;

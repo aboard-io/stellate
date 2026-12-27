@@ -152,7 +152,7 @@ function beginner() {
   };
   const parts = n => async () => { for (let i = 0; i < n; ++i) await open('Press +', k('addsec')); };
   const balance = async () => {
-    if (PHONE) await press('Console', k('mx.console')); else { await open('⋯', k('mx.menu')); await choose('Console'); }
+    await open('⋯', k('mx.menu')); await choose('Console');
     await press('Balance levels');
   };
   const button = name => () => go(page.locator('.tcard [data-k=tdo]').getByText(name, { exact: true }));
@@ -248,7 +248,7 @@ function beginner() {
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
       ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
-      ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
+      ['Balance the mix', balance, '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],
     rock: [
@@ -265,7 +265,7 @@ function beginner() {
       ['A steady bass', () => tap([1, 3, 5, 7, 9, 11, 13, 15], s => s < 9 ? 28 : s === 9 ? 31 : 33), notes],
       ['Copy the full band', parts(1), add],
       ['Hold the guitar back', button('Clear them for me'), only],
-      ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
+      ['Balance the mix', balance, '[data-k="mx.menu"]'],
       ['Listen for the entrance', hear(9)],
     ],
     minuet: [

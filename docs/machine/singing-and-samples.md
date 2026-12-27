@@ -596,8 +596,6 @@ The status has `keyIn`, the last key pressed, for LEARN: a count, the source and
 
 ### 59.4 The commands
 
-The Studio has a KEY ZONES tab in its Perform window.
-
 | Command | What it does |
 |---|---|
 | `zone.add` | adds one: the whole keyboard, then above the highest zone, or half of it when that zone reaches the top |

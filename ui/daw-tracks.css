@@ -84,6 +84,7 @@
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 30px; padding: 0 12px !important; font-size: 14px; color: var(--pl-soft) }
+.pl .dktools .mxab { padding: 0 } .pl .dktools .mxab button { min-height: 30px; min-width: 30px; padding: 0 9px; font-size: 14px }
 .pl .dktools .mxsw[aria-pressed=true] { background: rgba(28,30,33,.1); color: var(--pl-ink) }
 .pl .dockhead .pl-q { width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important }
 @media (max-width: 820px), (max-height: 559px) {
@@ -222,6 +223,8 @@
 .sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
 .pl .addsec { position: absolute; top: 38px; width: 30px; min-width: 30px; min-height: 24px; padding: 0 !important }
 .secheld { position: sticky; z-index: 3; float: left; margin-top: 42px; height: 24px; padding: 0 6px; border-radius: 0 3px 3px 0; background: #fbfbfa; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset; font-size: 12px; font-weight: 600; line-height: 23px; white-space: nowrap; pointer-events: none }
+/* (the chosen part goes with a finger, as the chosen clip does) */ .pl .sec[aria-pressed=true], .pl .parts .secmore { touch-action: none } .pl .sec.going { opacity: .4 }
+.secghost { --c: var(--pl-ink); top: 2px; bottom: auto; height: 24px }
 .secheld[hidden] { display: none }
 .secheld.on { background: #dde6e8; box-shadow: 0 1px 0 var(--line) inset, 0 -3px 0 var(--pl-ink) inset }
 
@@ -268,5 +271,9 @@
 /* (something moves it by itself: on a phone its button is not there to say so) */
 .arr.small span.moved { text-decoration: underline 2px var(--c); text-underline-offset: 2px }
 .pl .arr.small .rh.sub.lanesfoot .pl-b { min-width: var(--tap); min-height: var(--tap); justify-content: center }
+.nesound { display: flex; align-items: center; gap: 6px } .nesound b { flex: 1; text-align: center; font-size: 13px }
 .drumset { display: grid; gap: 6px; padding: 3px 12px 6px; min-width: 228px }
 .arr.small .rh.sub { padding-inline-end: 0 } .pl .arr.small .rh.sub .pl-b { padding: 0 3px !important; min-width: 24px; justify-content: flex-start; gap: 3px } .arr.small .rh.sub .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .arr.small .rh.sub .pl-b:first-child { min-width: 0; flex: 1 }
+/* (the usual names of a part, in its menu: two rows of them) */
+.pl-pop .partnames { width: 288px; max-width: 100%; padding: 0 6px 8px; box-sizing: border-box }
+@media (pointer: coarse) { .pl .pl-pop .partnames .pl-b, .pl-pop .partnames .pl-b { min-height: 40px } }

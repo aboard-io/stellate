@@ -207,7 +207,7 @@ To record the loop and hear it wear out:
    The song of the cell becomes your song. One **Undo** brings the other one back.
 2. Click the cross at the top right.
 3. Click the name of the track **Keys**.
-4. Click the name of the song in the bar, and choose **Perform**.
+4. Open **Devices** and scroll to **Loops**.
 5. Press Space to play the song.
 6. Click **Loop 1** in the box **Loops**.
    After one bar the loop plays, and each turn loses more high notes.

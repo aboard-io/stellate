@@ -2,6 +2,12 @@
 
 Commands as data, for any program. No dependencies, no build, plain modules.
 
+The **graph** says what can be done. **Help** says what to do next and why a command was refused.
+The **hand** shows how a person does it. A **tour** checks that each control works.
+A **rehearsal** asks how well the work goes.
+
+See [Testing an app with a command graph](TESTING.md) for checks from a single undo to a whole job on a phone.
+
 Everything that can be done is a command with a name, an input schema, a check (`can`, which says *why not*) and a pure function that says what
 is to change (`does`). From that alone come undo, a log that plays again, tools for an agent, key lists, and proofs: every state that the
 commands can bring about is visited, and what breaks is told by the shortest way there.
@@ -40,6 +46,7 @@ const g = explore([cart]);                      // every state: { whole: true, s
 | `clashes`, `keyOf`, `keyName` | one press that means two things, less the pairs that you give a reason for; a reason no longer needed is told too |
 | `createHelp` | what a person asks: `find` a command by any words, `about` one, the `way` to one that cannot be done yet, what to do `next` and why, and the `friction` of a session |
 | `createHand` | what a pointer does, as commands: press, drag, rest, scroll, pinch, on a named thing at a place in its own terms, with no page needed |
+| `rehearse`, `compare`, `sheet` | play the same tasks before and after a change, see where the effort went, and give guests a list of commands |
 | `vouch` | proves the help: no hint that can never be done, no need that is not enough, no example that works nowhere |
 | `asItems` | the graph as items for a map |
 | `command-graph/page` | `look()`: what must be so on any page. Where the focus is, one dialog at a time, no wider than the window, everything named and large enough |
@@ -96,6 +103,71 @@ In the page itself the real pointer writes the same log. `hand.saw(motion, f)` i
 come of it on the way: `const m = hand.begin(motion)` when it starts, and `m.end({ to })` when it is let go, make one line of all that. `m.drop()`
 forgets it. A stroke that is not straight has the places on its way: `hand.drag('rows', from, to, keys, via)`. A command that comes late, because
 something had to load, is told to the motion that asked for it.
+
+## Rehearsal
+
+To give an agent this skill, copy the [rehearsal folder](skills/rehearsal/) into the directory where it looks for skills.
+
+A tour proves that every step of a control works. A rehearsal follows a player through a whole job and
+repeats it after a change to see whether the job got easier.
+
+1. **Choose tasks.** The builder writes down real jobs and how to tell when each is done. Hold one back from tuning.
+2. **Play.** Give each scripted player a fresh copy of the app without a page. Let it use the commands, the hand and help.
+3. **Read the log.** Where did the hand travel, scroll or switch tools and views? Which commands were refused? Where did help fall silent?
+4. **Change the graph.** Give a command an argument that saves a trip, explain a refusal, offer a hint or add a tool.
+5. **Play the same tasks again.** Compare each player with its earlier try. Check that the held task still works.
+   If a player can no longer finish, the change is worse. Stop when a round no longer shortens the work.
+6. **Let others play.** Give guests the task and only the command sheet as a guide. Show them what each step did and what help offered.
+   Ask each for three things they missed. Every wish needs the step in the log that prompted it.
+
+In a note editor, scripts wrote a simple pattern and grew it into a piano piece for two hands. Others laid down a base track
+and adjusted it, or wrote chord progressions over many sessions. A script could write the same piece in seconds every time.
+The hand had to scroll to reach notes outside the window. Showing more rows of the grid helped more than any new tool.
+
+The guests were several language models. In a second round each got its own log and everyone's wish lists, ranked the wishes
+and pointed out faults. The builder checked each fault in the code before fixing it. The numbers measure effort.
+The owner of the app judges the beauty of the result by ear and eye.
+
+Suppose the cart above started with just an `add` button. How much work does `put` save?
+
+```js
+import { rehearse, compare } from 'command-graph';
+
+const add = { doc: 'Add one cup', does: c => ({ set: { tea: c.state.tea + 1 } }) };
+const round = commands => rehearse({
+  tasks: [{ name: 'tea', ask: 'Put two cups in the basket',
+    done: w => w.tea === 2 || 'Expected two cups' }],
+  players: [{ name: 'shopper', play(task, { graph }) {
+    if (graph.registry.commands.has('cart:put')) graph.run('cart:put', { n: 2 });
+    else { graph.run('cart:add'); graph.run('cart:add'); }
+  } }],
+  stage() {
+    const graph = createEngine({ parts: [{ ...cart, commands }], now: () => 0 });
+    return { graph, world: () => graph.slices.cart, close: () => graph.close() };
+  },
+});
+const before = await round({ add }), after = await round({ add, ...cart.commands });
+console.table(compare(before, after).shorter);  // steps fell from 2 to 1
+```
+
+Give each task and player a distinct name. Each pair gets a take in `takes` and a row of counts in `table`.
+The player gets `{ name, ask }`. Only the builder sees `done` and `held`. Set `held: true` to check the outcome
+and leave that task out of comparisons of effort. A stage can supply its own `registry` and `heard` in place of `graph`.
+`compare` lists changes by measure in `shorter` and `longer`. It names the pairs that `gained` or `lost` a result.
+Any loss sets `worse` to true.
+
+Each request is one entry in `take.steps`, including refusals. With `help`, each step has `next`, the suggestions it drew.
+`answered` means there was a suggestion. `silent` lists step numbers starting at 1. With a `hand`, the take also
+keeps its motion `log` and `friction`. A scroll can take a motion without a command.
+
+The guest sheet comes from the public commands, with `?` beside optional arguments. Leave the source code out.
+An async player can pass `task.ask` and `sheet(stage.graph)` to a model and return
+`{ wishes: [{ step: 2, wish: 'Let me set the quantity at once' }] }`. The package never calls a model.
+
+Skip a rehearsal when you need to prove a state is unreachable, check how a page looks or find out what real people
+want to do. Use `explore`, look at the page or watch people work.
+
+## Development
 
 The types, with what each part is for, are in `index.d.ts`. After `npm install`, `npm run types` checks the code as strictly as TypeScript can,
 and `npm test` runs the tests. `node test/page.browser.js` tests the page rules, and wants Playwright beside it.

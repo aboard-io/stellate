@@ -135,7 +135,7 @@ Table: Notes
 
 ## Playing from the keys
 
-These keys play the chosen track while **Play from the keys** is on in the Perform tab, or **Keys** in the note editor. No other shortcut has a letter then.
+These keys play the chosen track while **Play from the keys** is on in **Devices**, or **Keys** in the note editor. No other shortcut has a letter then.
 
 Table: Playing from the keys
 

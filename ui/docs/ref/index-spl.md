@@ -850,9 +850,12 @@ This index lists every function, library function, command and block word of SPL
 - [drum.clear](cmd-drum.md#drum-clear), Drum and pad commands
 - [drum.euclid](cmd-drum.md#drum-euclid), Drum and pad commands
 - [drum.fill](cmd-drum.md#drum-fill), Drum and pad commands
+- [drum.fillIn](cmd-drum.md#drum-fillin), Drum and pad commands
 - [drum.hit](cmd-drum.md#drum-hit), Drum and pad commands
 - [drum.length](cmd-drum.md#drum-length), Drum and pad commands
+- [drum.other](cmd-drum.md#drum-other), Drum and pad commands
 - [drum.pad](cmd-drum.md#drum-pad), Drum and pad commands
+- [drum.pulse](cmd-drum.md#drum-pulse), Drum and pad commands
 - [drum.shift](cmd-drum.md#drum-shift), Drum and pad commands
 - [drum.sound](cmd-drum.md#drum-sound), Drum and pad commands
 - [drum.velocity](cmd-drum.md#drum-velocity), Drum and pad commands
@@ -2235,8 +2238,6 @@ This index lists every function, library function, command and block word of SPL
 - [pen](lib-signs.md#pen), The signs library
 - [pendulum_arm](lib-sdk.md#pendulum-arm), The sdk library
 - [pens](lib-signs.md#pens), The signs library
-- [perform.clearLane](cmd-transport.md#perform-clearlane), Transport and performance commands
-- [perform.clearTrack](cmd-transport.md#perform-cleartrack), Transport and performance commands
 - [phase](lib-course.md#phase), The course library
 - [phaser](lib-euro-shapers.md#phaser), The euro-shapers library
 - [PHASER](words-dsp.md#phaser), Sound program nodes

@@ -1158,7 +1158,7 @@ for (let k = M.LEGACY_FX; k < M.MAX_FX; ++k) M.PARAMS.push({ id: 'return' + 'ABC
 for (let g = 0; g < M.MAX_GROUPS; ++g) M.PARAMS.push({ id: 'g' + (g + 1) + '_vca', name: 'GROUP ' + (g + 1) + ' VCA', min: 0, max: 200, def: 100, group: g, at: ['groups', g, 'vca'] });
 M.NUM_PARAMS = M.PARAMS.length;
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
-// by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
+// by id ('t3_cutoff', 'master'), or by track and key as the engine names them (t -1: the master's)
 /** @type {Record<string, string>} */
 const PERFORM_KEYS = { LEVEL: 'level', PAN: 'pan', CUTOFF: 'cutoff', RES: 'res', DRIVE: 'drive', ENV: 'env', DECAY: 'decay', AGE: 'age', SENDA: 'sendA', SENDB: 'sendB', SENDC: 'sendC', MUTE: 'mute',
   MASTER: 'master', RETURNA: 'returnA', RETURNB: 'returnB', RETURNC: 'returnC', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
@@ -1214,7 +1214,7 @@ M.chordOf = (root, st, kind, tr) => { // stacked within the scale
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
-  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
+  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length !== 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
   const pick = (/** @type {number} */ n) => { const d = deg + n, up = Math.floor(d / 7); return root + (sc[d % 7] + up * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);

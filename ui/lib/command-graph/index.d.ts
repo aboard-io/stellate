@@ -423,3 +423,79 @@ export interface Walk<R = any> {
 export interface Walked { ways: number; steps: number; never: string[]; broken: { way: string[]; state: string; why: string }[] }
 /** Walk a real control over its tour */
 export function follow<R>(o: Walk<R>): Promise<Walked>;
+
+// ---- a rehearsal: the same work on a fresh stage for each player
+type Registry = HelpSource['registry'];
+export type CommandList = Registry | { readonly registry: Registry };
+/** The public commands, their arguments (? means optional) and examples, as text */
+export function sheet(graph: CommandList): string;
+
+/** An engine as graph, or a program with a registry and heard of its own */
+export type Stage = ({ graph: Pick<Engine, 'heard'> & { registry: Registry } } |
+  { registry: Registry; heard: Engine['heard'] }) & {
+  hand?: Hand;
+  help?: Pick<Help, 'next'>;
+  world(): any;
+  close?(): void | Promise<void>;
+};
+export interface Task<W = any> {
+  name: string;
+  ask: string;
+  /** true, or what is missing */
+  done(world: W): true | string;
+  /** kept out of comparisons of effort */
+  held?: boolean;
+}
+export interface Wish { step: number; wish: string }
+type Wishes = { wishes: readonly Wish[] };
+export interface Player<S extends Stage = Stage> {
+  name: string;
+  play(task: Pick<Task, 'name' | 'ask'>, stage: S): void | Wishes | Promise<void | Wishes>;
+}
+export interface RehearsalOptions<S extends Stage> {
+  stage(): S | Promise<S>;
+  tasks: readonly Task<ReturnType<S['world']>>[];
+  players: readonly Player<S>[];
+}
+interface Pair { task: string; player: string }
+export interface Take extends Pair {
+  held: boolean;
+  done: boolean;
+  missing?: string;
+  /** Requests in order with what help offered after each. Step numbers start at 1 */
+  steps: (Asked & { next?: Hint[] })[];
+  /** The motions, including those that ran no command */
+  log?: HandLine[];
+  friction?: HandFriction;
+  refused: { command: string; why: string; answered: boolean }[];
+  /** Step numbers where help offered nothing */
+  silent: number[];
+  wishes?: readonly Wish[];
+  error?: string;
+}
+export interface TakeRow extends Pair {
+  held: boolean; done: boolean;
+  steps: number; refused: number; silent?: number;
+  motions?: number; travel?: number; scrolls?: number; between?: number; about?: number; idle?: number;
+  /** Refused motions */
+  missed?: number;
+}
+export type Measure = Exclude<keyof TakeRow, keyof Pair | 'held' | 'done'>;
+export interface Rehearsal { takes: Take[]; table: TakeRow[] }
+/** Each task once with each player, in order */
+export function rehearse<S extends Stage>(o: RehearsalOptions<S>): Promise<Rehearsal>;
+interface Change extends Pair { measure: Measure; before: number; after: number }
+export interface Comparison {
+  shorter: Change[]; longer: Change[];
+  lost: Pair[]; gained: Pair[];
+  /** A previously successful task and player no longer succeed, whatever the effort saved */
+  worse: boolean;
+}
+export function compare(before: Rehearsal, after: Rehearsal): Comparison;
+
+/** Lines containing the words undefined, NaN or null, or the text [object Object]. */
+export function smells(text: string): string[];
+/** A count may fall or stay the same. Keep the lower count for next time. */
+export function ratchet(name: string, now: number, kept: number): { ok: boolean; say: string; kept: number };
+/** Replace one literal string. Throws if it occurs other than once or the replacement changes nothing. */
+export function planted(source: string, from: string, to: string): string;

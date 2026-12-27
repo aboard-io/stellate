@@ -16,7 +16,7 @@ const lower = s => String(s).toLowerCase();
 export const COMMAND_PAGES = [
   ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit', 'tempo', 'io']],
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch', 'feedback', 'faults']],
-  ['transport', 'Transport and performance commands', ['transport', 'perform', 'play', 'keys', 'jam', 'follow', 'groove']],
+  ['transport', 'Transport and performance commands', ['transport', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
@@ -64,7 +64,7 @@ export const pageOfCommand = id => { let best = null; for (const [name, , starts
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
 const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
   + 'chord.select design.rackLook op.rack room.melody.half '
-  + 'perform.smooth perform.stop vid.view course.show ').trim().split(' '));
+  + 'vid.view course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
 const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
 

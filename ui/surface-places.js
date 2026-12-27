@@ -28,7 +28,6 @@ const mixPart = id => /^t\d+\.strip$/.test(id) ? 'strip' : /^(?:(bus|group)\d+|(
 const OF_SONG = {
   chords: { name: () => msg('tabs-chords'), color: '#f6e7ae', sign: 'M6 18V8M12 18V5M18 18v-7M4 18h16' },
   mix: { name: () => msg('tabs-mix'), color: '#d9dfe3', sign: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4' },
-  moves: { name: () => msg('tabs-perform'), color: '#f8d3cf', sign: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' },
   video: { name: () => msg('tabs-video'), color: '#d5e6e8', sign: 'M4 6h16v12H4zM10 9l5 3-5 3z' },
 };
 /** the lanes over the tracks that are edited in the song itself, where they are rows: they have no editor of their own */
@@ -76,7 +75,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
       ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
-    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), [leaf('moves', OF_SONG.moves, 'moves'), ...rooms.map(r => ({ ...r, kind: 'room' }))], 'studios', { data: { first: rooms.map(r => r.id) } }),
+    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
       ...groups.map(roomsOf)], 'band'),
     folder('library', msg('app-library'), shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' })), 'library'),
     folder('manual', msg('app-manual'), [...lessons ? [roomsOf(lessons)] : [], ...book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' }))))], 'band'),
@@ -133,7 +132,7 @@ const SIDE = { opened: true, folds: true, drag: true, head: false };
 /** the dock's head: its three tabs, and whose things are in it (ui/daw-dock.js) */
 const DOCK = { view: 'stellate/studio:dock', head: false };
 /** what is a window of its own over the song: name at the left, Close at the right */
-const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'moves', 'video'].map(kind => ({ kind, to: 'room' }));
+const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'video'].map(kind => ({ kind, to: 'room' }));
 const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'main' };
 const classic = {
   name: 'classic',

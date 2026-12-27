@@ -14,7 +14,7 @@ const W = window, msg = W.S88L10n.t;
 const { h, icon, menu } = W.S88Plain;
 const FILES = ['lib/atlas/look.css', 'lib/atlas/columns-view.css'];
 const ROOT = 'lib';
-const FEW = 6, MOST = 200; // (of a group of what was found, at first and when it is opened)
+const MOST = 200; // (of a group of what was found, when it is opened. At first it shows B.few)
 const isWhole = e => e.shelf === 'songs' || e.shelf === 'genres';
 
 W.S88Finder = (g, page) => {
@@ -128,25 +128,16 @@ function shelves() {
   return [...first.map(row), ...(rest.length ? [h('div', { role: 'group', 'aria-labelledby': 'shelves-more' }, h('h3', { id: 'shelves-more' }, msg('app-more')), rest.map(row))] : [])];
 }
 const ORDER = ['sounds', 'effects', 'parts', 'songs', 'genres', 'racks', 'studios', 'learn', 'manual'];
-function groups(hits) {
-  const title = id => families.shelf(id).name;
-  const of = id => hits.filter(e => e.shelf === id);
-  const out = [{ name: msg('app-in-this-song'), items: page.own(words) }];
-  for (const { id } of B.shelves) if (id !== 'commands') out.push({ id, name: title(id), items: of(id) });
-  out.push({ id: 'manual', name: title('manual'), items: page.chapters(words) },
-    { id: 'commands', name: title('commands'), items: of('commands') });
-  // The shelf that was open comes first.
-  const i = out.findIndex(x => x.id === from);
-  if (i > 0) out.unshift(...out.splice(i, 1));
-  return out.filter(x => x.items.length);
-}
+/** what is found, a group for each shelf (their order is ui/browse.js's) */
+const groups = hits => B.found(words, { hits, from, own: page.own(words), chapters: page.chapters(words) }).map(x => x.id === 'song'
+  ? { name: msg('app-in-this-song'), items: x.items } : { ...x, name: families.shelf(x.id).name });
 function found() {
   const hits = B.search(words), all = groups(hits);
   g.found = new Set(hits.map(e => e.id));
   status.textContent = all.length ? msg('library-items', { count: all.reduce((n, x) => n + x.items.length, 0) })
     : msg('app-nothing-found');
   return all.map(({ name, items }, k) => {
-    const n = all.length === 1 || more === name ? MOST : FEW;
+    const n = all.length === 1 || more === name ? MOST : B.few;
     const rows = items.slice(0, n).map(x => option({ ...x, about: '', on: isChosen(x) }, () => {
       if (!x.go || /^manual\./.test(x.id)) return press(x);
       endReplace();
@@ -171,7 +162,7 @@ function hallList() {
   // (the many lessons come after what one goes to play with)
   if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
-    const some = !cases && items.length > LONG && more !== name ? items.slice(0, FEW) : items;
+    const some = !cases && items.length > LONG && more !== name ? items.slice(0, B.few) : items;
     const rows = some.map(x => option({ ...x, about: '' }, () => x.go ? x.go() : page.open(null, x)));
     if (some !== items) rows.push(restOf(name, items.length));
     return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name), rows);
