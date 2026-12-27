@@ -80,8 +80,10 @@ function nudge(k, i, d, id) {
   for (const by of [1, 0.5, 0.25]) { const now = H.moveLine(c.list, i, H.beat(line + d * by)); if (now?.length === c.list.length) return act('chord.line', { p: c.p, i, at: H.beat(line + d * by) }, id); }
   return say(msg('chords-no-shorter'));
 }
+/** (beats: what chord.beats takes) */
+const LONGEST = 64;
 /** a beat of time put in after a chord, or taken out: what comes after it moves along */
-const stretch = (k, i, d, id) => { const c = of(k), to = (c.list[i].beats || 4) + d; Object.assign(chosen, { p: c.p, sel: i }); return to >= H.LEAST && act('chord.beats', { p: c.p, i, beats: to }, id); };
+const stretch = (k, i, d, id) => { const c = of(k), to = (c.list[i].beats || 4) + d; Object.assign(chosen, { p: c.p, sel: i }); return to < H.LEAST || d > 0 && to > LONGEST ? say(msg('chords-no-shorter')) : act('chord.beats', { p: c.p, i, beats: to }, id); };
 /** two of it, at a beat of the progression or in its middle: the second is chosen, to be made another */
 function split(k, i, at) {
   const c = of(k), a = { p: c.p, i, ...at != null && { at } }; Object.assign(chosen, { p: c.p, sel: i });
@@ -230,25 +232,26 @@ function near(k, v, wide, view, { from = -Infinity, to = Infinity, own = null } 
  *  the progression. With Alt what comes after goes along. Taken all the way to the other end of a chord, it takes that chord out. The song
  *  is changed once, when it is let go: until then the chords are drawn as they would be.
  *  view: { wide() px of a beat, redraw(), tell, along() px that the page has gone by meanwhile, stands(beat | null) where the line is now, in
- *  beats from the start of the part. (With along it is the song's own row, and nothing there is longer than its part.) by: the beats it goes by }. lap: which time round
+ *  beats from the start of the part, keep: the chosen chord stays so. (With along it is the song's own row, and nothing there is longer than its part.) by: the beats it goes by }. lap: which time round
  *  @returns {{ far: boolean }} whether it went anywhere, for the press that comes after */
 function edge(ev, k, i, view, lap = 0) {
   const was = { far: false }, c = of(k), { list, p, total, room } = c, { from, line, to } = H.around(list, i), last = i === list.length - 1, x0 = ev.clientX, wide = view.wide();
   const zero = lap * total, seen = view.along ? Math.min(line, room - zero) : line, gone0 = view.along?.() || 0, id = c.pr.id;
   /** what it does if it is let go now @type {[string, any] | null} */ let does = null;
-  let said = '';
+  let said = '', here = ev;
   const go = q => {
+    here = q;
     const dx = q.clientX - x0 + (view.along?.() || 0) - gone0;
-    if (!was.far) { if (Math.abs(dx) < 4) return; was.far = true; Object.assign(chosen, { p, sel: i }); }
+    if (!was.far) { if (Math.abs(dx) < 4) return; was.far = true; if (!view.keep) Object.assign(chosen, { p, sel: i }); }
     const push = q.altKey, all = push ? Infinity : to; let at;
-    // (the end of a progression that goes round: every round ends with it, and the one in the hand stays under the hand)
-    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide, most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? from + 64 : all - H.LEAST;
+    // (what moves in every round, the end or with Alt all that comes after, has moved that often by here: the line in the hand stays under the hand)
+    const want = last ? (seen + zero + dx / wide) / (lap + 1) : seen + dx / wide / (push ? lap + 1 : 1), most = last ? view.along ? Math.max(line, room / (lap + 1)) : 256 : push ? from + LONGEST : all - H.LEAST;
     // (at either end, or as near to it as a hand can tell: there one of the two is gone)
     const hair = Math.min(5 / wide, (line - from) / 2);
     if (want <= from + hair) at = list.length > 1 ? from : line;
     else if (want >= all - Math.min(hair, (all - line) / 2)) at = all;
     else if (seen < line && dx >= 0) at = line; // (the part ends before this chord does: it is as long as it was)
-    else if (last) at = near(k, want, wide, view, { from: from + H.LEAST, to: most, own: line });
+    else if (last || push) at = near(k, want, wide, view, { from: from + H.LEAST, to: most, own: line });
     else at = near(k, want + zero, wide, view, { from: from + H.LEAST + zero, to: most + zero, own: line + zero }) - zero;
     const key = at + ' ' + push; if (key === said) return; said = key;
     const alone = push && !last;
@@ -258,13 +261,18 @@ function edge(ev, k, i, view, lap = 0) {
     const next = !does ? list : !alone ? H.moveLine(list, i, at === from || at === to ? at : H.beat(at)) : at === from ? H.takeOut(list, i) : list.map((x, j) => j === i ? { ...x, beats: H.beat(at - from) } : x);
     if (!next) { does = null; return; }
     trying = { id, list: next };
-    view.redraw(); view.stands?.(last ? at * (lap + 1) : at + zero);
+    view.redraw(); view.stands?.(at + zero + (last || push ? lap * (at - line) : 0));
   };
-  const over = () => { trying = null; view.stands?.(null); };
+  // (Alt pressed or let go while the hand is still)
+  const alt = e => { if (e.key === 'Alt' && was.far) { e.preventDefault(); go({ clientX: here.clientX, altKey: e.type === 'keydown' }); } };
+  for (const w of ['keydown', 'keyup']) W.addEventListener?.(w, alt, true);
+  const over = () => { for (const w of ['keydown', 'keyup']) W.removeEventListener?.(w, alt, true); trying = null; view.stands?.(null); };
   W.S88Hold.start(ev, { move: go, end: () => {
     over(); if (!was.far) return;
     setTimeout(() => { was.far = false; }, 0);
-    if (does && act(...does) && view.tell) tell(of(k)); else view.redraw();
+    const done = does && act(...does);
+    if (done && view.keep && of(k).list.length < list.length) Object.assign(chosen, { p, sel: i }); // (one of the two at the line is gone: the other)
+    if (done && view.tell) tell(of(k)); else view.redraw();
     g.paint();
   }, cancel: () => { over(); view.redraw(); g.paint(); } });
   return was;

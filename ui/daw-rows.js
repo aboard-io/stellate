@@ -104,7 +104,7 @@ function chordsAlong() {
   return out;
 }
 const hueOf = c => HUES[Math.max(0, DEG.indexOf(window.S88Chords.numeral(c, S()).replace(/^[b#]+/, '').toUpperCase()))];
-/** the chord that is chosen on the song: until something else there is */
+/** where on the song the chosen chord is, of a progression that goes round: { k, lap, mark }, until something else there is chosen */
 let held = null;
 /** What a chord is called, the longest first: all of it, without the note under it, and its root with a short sign */
 function chordNames(c) {
@@ -123,8 +123,9 @@ function chordRow(W, ppb) {
   let all = [], view = null, over = null, lit = null, took = { far: false }, pressed = null;
   const words = new Map(); // (one of a progression that goes round has its names once)
   const wordsOf = c => { let l = words.get(c); if (!l) words.set(c, l = chordNames(c).map(q => [q, wideOf(q, FONT)])); return l; };
+  const lap = x => Math.floor(x.n / F.of(x.k).list.length), hold = x => { held = { k: x.k, lap: lap(x), mark: U.mark }; };
   const editing = () => U.tab === 'chords' && !U.shut; let first = F.of(U.k), chosen = F.at(first);
-  const isOn = x => x.k === U.k && x.i === chosen && (held && held.mark === U.mark && held.k === x.k ? x.n === held.n : editing() && x.n < first.list.length);
+  const isOn = x => x.k === U.k && x.i === chosen && (held && held.mark === U.mark && held.k === x.k ? lap(x) === held.lap : editing() && x.n < first.list.length);
   const paint1 = c => {
     for (const x of all) {
       const a = x.at * ppb, w = x.long * ppb, end = a + w;
@@ -174,13 +175,12 @@ function chordRow(W, ppb) {
   const hit = e => {
     const own = e.target.closest?.('.chd'); if (own && !e.clientX && !e.clientY) return { x: all[+own.dataset.n], line: null, beat: null };
     const px = xOf(e), bar = px / ppb; let n = all.findIndex(q => bar < q.at + q.long); if (n < 0) n = all.length - 1;
-    const x = all[n]; if (!x) return null;
+    const x = all[n]; if (!x || px < x.at * ppb - 1 || px > (x.at + x.long) * ppb + REACH) return null; // (a part with no chords)
     const before = all[n - 1], end = (x.at + x.long) * ppb - px, start = px - x.at * ppb, near = Math.min(start, end) <= REACH && (end <= start || !before || before.k !== x.k ? end <= REACH ? x : null : before);
     return { x, line: near || null, beat: (bar - secStart(x.k)) * 4 };
   };
-  const lap = x => Math.floor(x.n / F.of(x.k).list.length);
   const viewOf = x => ({
-    wide: () => ppb / 4 * (row.getBoundingClientRect().width / W || 1), tell: true, along: () => row.closest('.surface')?.scrollLeft || 0,
+    wide: () => ppb / 4 * (row.getBoundingClientRect().width / W || 1), tell: true, keep: x.keep, along: () => row.closest('.surface')?.scrollLeft || 0,
     beat: px => (xOf({ clientX: px }) / ppb - secStart(x.k)) * 4 - lap(x) * F.of(x.k).total,
     redraw: () => document.querySelector('.xrow.chords')?.redraw?.(), stands: b => stands(b == null ? null : secStart(x.k) + b / 4),
   });
@@ -195,31 +195,36 @@ function chordRow(W, ppb) {
     if (e.button) return;
     const q = pressed = hit(e); if (!q) return;
     const { x, line } = q, grip = e.target.closest?.('.chd-grip'), of = grip ? all[+grip.dataset.n] : e.pointerType === 'touch' ? null : line;
-    if (of) { e.preventDefault(); took = F.edge(e, of.k, of.i, viewOf(of), lap(of)); } else took = F.body(e, x.k, x.i, viewOf(x));
+    if (of) { e.preventDefault(); took = F.edge(e, of.k, of.i, viewOf(grip ? { ...of, keep: true } : of), lap(of)); } else took = F.body(e, x.k, x.i, viewOf(x));
   };
-  // (a line of the chosen chord is the finger's at once. Anywhere else it may only be passing over, on its way along the song)
-  for (const e of grips) e.addEventListener('pointerdown', ev => { ev.stopPropagation(); press(ev); });
+  // (a line of the chosen chord is the finger's at once. Anywhere else it may only be passing over, on its way along the song.
+  // A handle that is held still is held, and no question: the menu is on the chord)
+  for (const e of grips) { e.addEventListener('pointerdown', ev => { ev.stopPropagation(); press(ev); }); e.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); }); }
   window.S88Hold.over(row, press);
   let asked = null;
   for (const kind of ['pointerdown', 'contextmenu']) row.addEventListener(kind, e => { asked = hit(e); }, true);
-  const focus = (k, n) => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-k="ch${k}.${n}"]`)?.focus({ preventScroll: true })));
-  const choose = (x, quiet) => { held = { k: x.k, n: x.n, mark: U.mark }; F.pick(x.k, x.i, quiet); };
-  const open = x => { held = { k: x.k, n: x.n, mark: U.mark }; openChord(x.k, x.i); };
-  for (const e of [row, ...grips]) window.S88Hold.rests(e, () => { const q = asked; if (!q) return; const { x, beat } = q; choose(x, true); F.actions(names.querySelector(`[data-n="${x.no}"]`) || row, x.k, x.i, () => open(x), beat == null ? null : splitAt(x, beat)); });
+  const focus = (k, round, i) => requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(`[data-k="ch${k}.${round * F.of(k).list.length + i}"]`); e?.focus({ preventScroll: true }); e?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }));
+  const choose = (x, quiet) => { hold(x); F.pick(x.k, x.i, quiet); };
+  const open = x => { hold(x); openChord(x.k, x.i); };
+  window.S88Hold.rests(row, () => { const q = asked; if (!q) return; const { x, beat } = q; choose(x, true); F.actions(names.querySelector(`[data-n="${x.no}"]`) || row, x.k, x.i, () => open(x), beat == null ? null : splitAt(x, beat)); });
   /** the place on the grid that is nearest to a beat of the part, inside the chord, as a beat of the progression */
-  const splitAt = (x, beat) => { const zero = lap(x) * F.of(x.k).total, b = F.near(x.k, beat, ppb / 4, {}, { from: (x.at - secStart(x.k)) * 4 + 0.25, to: (x.at + x.long - secStart(x.k)) * 4 - 0.25 }); return b == null ? null : b - zero; };
+  const splitAt = (x, beat) => { const from = (x.at - secStart(x.k)) * 4 + 0.25, to = from + x.long * 4 - 0.5; return to < from ? null : (F.near(x.k, beat, ppb / 4, {}, { from, to }) ?? window.S88Chords.beat((from + to) / 2)) - lap(x) * F.of(x.k).total; };
   row.addEventListener('click', e => {
     if (took.far || e.target.closest('.chd-grip') && !pressed) return;
-    const q = hit(e); if (!q) return;
+    const q = hit(e);
+    if (!q) { const bar = xOf(e) / ppb, k = S().sections.findLastIndex((_, j) => secStart(j) <= bar); if (k >= 0) { U.k = k; U.tab = 'chords'; U.shut = false; paint(); } return; }
     const { x, beat } = q, touch = coarse();
     // (twice: it is two of the same from there on. A finger chooses, and opens what is chosen, as it does with a clip)
-    if (e.detail === 2 && !touch) { held = { k: x.k, n: x.n + 1, mark: U.mark }; F.split(x.k, x.i, splitAt(x, beat)); return; }
+    if (e.detail === 2 && !touch) { hold(x); F.split(x.k, x.i, splitAt(x, beat)); return; }
     if (touch && e.detail && !x.on) choose(x); else open(x);
-    if (!touch) focus(x.k, x.n);
+    if (!touch) focus(x.k, lap(x), x.i);
   });
   row.addEventListener('keydown', e => {
     const own = e.target.closest('.chd'), x = own && all[+own.dataset.n]; if (!x) return;
-    F.keys(e, x.k, x.i, { enter: () => open(x), focus: to => { held = { k: x.k, n: x.n - x.i + to, mark: U.mark }; focus(x.k, x.n - x.i + to); }, tell: true });
+    // (Left and Right go on into the next round and the next part)
+    const to = !e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey && all[x.no + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || NaN)];
+    if (to) { e.preventDefault(); e.stopPropagation(); choose(to); focus(to.k, lap(to), to.i); return; }
+    const round = lap(x); F.keys(e, x.k, x.i, { enter: () => open(x), focus: i => { hold(x); focus(x.k, round, i); }, tell: true });
   });
   // ---- what the pointer is over: the chord, or the line, and what it is called
   row.addEventListener('pointermove', e => {

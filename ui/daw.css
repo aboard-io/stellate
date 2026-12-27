@@ -84,6 +84,7 @@ body.pl { background: var(--pl-ground) }
 .xrow.chords > canvas { position: absolute; top: 0; display: block; pointer-events: none }
 .pl .chd { position: absolute; top: 2px; bottom: 3px; min-width: 3px; min-height: 0; padding: 0 0 0 5px; border: 0; border-radius: 3px; background: none; box-shadow: none; color: color-mix(in srgb, var(--c) 45%, #000); font-size: 12px; line-height: 18px; font-weight: 600; text-align: start; overflow: hidden; white-space: nowrap; pointer-events: none }
 .pl .chd.on { color: #fff }
+@media (pointer: coarse) { .pl .chd.on { padding-inline-start: 10px } }
 .pl .chd:focus-visible { z-index: 1; outline: 2px solid var(--pl-ink); outline-offset: 0 }
 .chd-lit { position: absolute; top: 2px; bottom: 3px; border-radius: 3px; background: rgba(28,30,33,.12) }
 .chd-lit.line { background: none }

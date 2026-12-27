@@ -35,7 +35,7 @@ try {
   assert.ok(lane0.height >= 28); const r0 = await at(0).boundingBox(), r2 = await at(2).boundingBox(), beat = r0.width / 4;
   // the line after it, dragged: longer, the next one shorter, and one step. With Alt the rest go along. A chord along the others: another place. With Alt, a copy
   await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * 3, r0.y + 10); { const b = JSON.parse(before), l = await chords(); assert.equal(l[0].beats, b[0].beats + 3); assert.equal(l[1].beats, b[1].beats - 3); assert.deepEqual(l.slice(2), b.slice(2)); } assert.match(await p.locator('.toast, .pl-toast, [role=status]').allInnerTexts().then(l => l.join(' ')), /parts|not heard/); await put('a line is one step');
-  await p.keyboard.down('Alt'); await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * 3, r0.y + 10); await p.keyboard.up('Alt'); { const b = JSON.parse(before), l = await chords(); assert.equal(l[0].beats, b[0].beats + 3); assert.deepEqual(l.slice(1), b.slice(1)); } await put('and so is a length');
+  await p.keyboard.down('Alt'); await drag(r0.x + r0.width - 4, r0.y + 10, r0.x + r0.width - 4 + beat * (nth / 4 + 1), r0.y + 10); await p.keyboard.up('Alt'); { const b = JSON.parse(before), l = await chords(); assert.equal(l[0].beats, b[0].beats + 1, 'the rounds before it are longer too'); assert.deepEqual(l.slice(1), b.slice(1)); } await put('and so is a length');
   await drag(r0.x + r0.width, r0.y + 10, r0.x + 1, r0.y + 10); assert.equal((await chords()).length, 3); await put('a line on the other end takes the chord out');
   await p.mouse.dblclick(r0.x + beat * 2, r0.y + 10); await settle(); assert.deepEqual((await chords()).map(c => c.beats).slice(0, 2), [2, JSON.parse(before)[0].beats - 2]); await put('pressed twice it is two');
   await drag(r0.x + 12, r0.y + 10, r2.x + 16, r0.y + 10); assert.equal((await chords())[2].deg, JSON.parse(before)[0].deg); await put('a move is one step');
@@ -47,6 +47,9 @@ try {
   await at(1).focus(); await p.keyboard.press('Shift+ArrowRight'); await settle(); assert.deepEqual((await chords()).map(c => c.beats).slice(1, 3), [5, 3]); await put('longer by a key');
   await at(1).focus(); await p.keyboard.press('Alt+ArrowRight'); await settle(); assert.equal((await chords())[2].deg, JSON.parse(before)[1].deg); await put('moved by a key');
   await at(1).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 3); await put('taken out by a key');
+  // Right goes on, past the end of the progression: into its next round, or the next part
+  { const next = await ev(id => { const l = [...document.querySelectorAll('.chd')].sort((a, b) => a.offsetLeft - b.offsetLeft); return l[l.findIndex(e => e.dataset.k === id) + 1].dataset.k; }, 'ch' + part + '.' + (nth + 3));
+    await at(3).focus(); await p.keyboard.press('ArrowRight'); await settle(); assert.equal(await ev(() => document.activeElement.dataset.k), next); }
   // the right button has all of it in words, and adds a chord with a reason
   await on(1, { button: 'right' }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
   // a part always has one chord: the last is not taken out
