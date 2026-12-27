@@ -13,6 +13,7 @@ try {
 
   // the Drone Lab
   await open('drone');
+  await p.getByRole('button', {name: 'Panel', exact: true}).or(p.getByRole('radio', {name: 'Panel', exact: true})).first().click(); await p.waitForSelector('.dl-pics'); // (it opens on its clockwork: the panel is the other view)
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false, 'silent until PLAY');
   for (const n of [1, 2, 3, 4, 5, 6]) assert(await ink(`.dl-pics .dl-pic:nth-child(${n}) canvas`) > 3, 'picture ' + n + ' is drawn before it sounds');
   const st = () => at(() => JSON.parse(JSON.stringify(window.S88DroneLab.runtime.state))), mid = async sel => { const l = p.locator(sel).first(); await l.evaluate(e => e.scrollIntoView({block: 'center'})); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };

@@ -1,0 +1,34 @@
+# @title Glass wheel
+# @about A gear turns six panes above the keys. Press twice to see through them.
+thing glasswheel v1
+  native glass
+  stands 51 51 151
+  gear 44 3.6 16
+  belt 0 0 13 1.6
+  solid cylinder 0 -4 16 2 113
+  solid box 0 -2 105 46 11 46
+  weighs 7600
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob TURN = 4
+  knob THICK = 45
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control TURN "Turn" linear 0 360 "°" "Turn the rim by hand."
+  control THICK "Thickness" linear 0.3 2 "cm" "A longer path absorbs more light."
+  main TURN THICK
+  group "Light" TURN THICK
+  group "Strike" PITCH RING HARD
+  handle TURN across
+  handle THICK up
+  preset "Wash" THICK 22
+  preset "Deep colour" THICK 72
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A belt turns it. A string carries the ring."
+  when alone "It waits for a tap."

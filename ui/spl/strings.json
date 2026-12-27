@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10013,
+ "count": 10247,
  "strings": [
   {
    "id": "001698d357",
@@ -362,7 +362,7 @@
    "id": "01840f79e1",
    "text": "Place, pressure and speed: a player balances all three in every note.",
    "at": [
-    "studios/acoustics-bowed:21 ac_keep(recap)"
+    "studios/acoustics-bowed:21 ac_explore(recap)"
    ]
   },
   {
@@ -485,6 +485,13 @@
    "text": "A wide shallow drum.",
    "at": [
     "presets/models:76 map:about"
+   ]
+  },
+  {
+   "id": "020cbb0414",
+   "text": "D G# Gm D G D7 G",
+   "at": [
+    "scores/burgmuller-op100-14:13 map:text"
    ]
   },
   {
@@ -902,6 +909,13 @@
    ]
   },
   {
+   "id": "0388d7e766",
+   "text": "Pull Keys Level down to between 48 and 62. The chords should carry the tune without covering it.",
+   "at": [
+    "studios/prod-gain:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "038d77e2ab",
    "text": "Chop a sustained sound into pulses. Each x opens the gate and each dot keeps it shut.",
    "at": [
@@ -1028,6 +1042,13 @@
    ]
   },
   {
+   "id": "03f35303d3",
+   "text": "Dm Am Em Am",
+   "at": [
+    "scores/japan-inshu-inaba:14 map:text"
+   ]
+  },
+  {
    "id": "03f55b2e0e",
    "text": "Every letter is still right. Here a name is a place in the key. In France and Italy do is always C, wherever home is.",
    "at": [
@@ -1046,6 +1067,13 @@
    "text": "Your own distance",
    "at": [
     "studios/sound-near:17 shaping(goal)"
+   ]
+  },
+  {
+   "id": "041f6c60b3",
+   "text": "Pull Bass Level down to between 64 and 76. Listen for a firm low end that leaves the snare clear.",
+   "at": [
+    "studios/prod-gain:13 pr_set(ask)"
    ]
   },
   {
@@ -1273,6 +1301,13 @@
    ]
   },
   {
+   "id": "05135a4206",
+   "text": "Gm Gm F# D7 Gm Cm Bb Gm Ab D7 Gm A",
+   "at": [
+    "scores/beethoven-op49-1-1:13 map:text"
+   ]
+  },
+  {
    "id": "052510932d",
    "text": "Bellwether Marimba",
    "at": [
@@ -1337,6 +1372,13 @@
    "text": "Say its phrases",
    "at": [
     "studios/melody-bhupali:14 laying(goal)"
+   ]
+  },
+  {
+   "id": "055ab8c5c9",
+   "text": "The mix is stretched too wide. Bring Stereo width down to between 90 and 130%.",
+   "at": [
+    "studios/prod-space:16 pr_set(ask)"
    ]
   },
   {
@@ -1582,6 +1624,13 @@
    ]
   },
   {
+   "id": "065d6d67a6",
+   "text": "Bb G Cm F7 Ebm/G Ebm/F Dm F7 Cm/Bb Bb",
+   "at": [
+    "scores/chopin-prelude-21:15 map:text"
+   ]
+  },
+  {
    "id": "0662d24bf2",
    "text": "{state.chord_name}",
    "at": [
@@ -1596,13 +1645,6 @@
    "text": "A few milliseconds on one side make a part wide. Check it in mono, where the two sides meet again.",
    "at": [
     "studios/sound-sides:17 shaping(recap)"
-   ]
-  },
-  {
-   "id": "066876c3ab",
-   "text": "A great master respects headroom, translates in mono, and stays musical at every playback level.",
-   "at": [
-    "studios/prod-master:17 pr_keep(recap)"
    ]
   },
   {
@@ -1721,6 +1763,13 @@
    ]
   },
   {
+   "id": "06dfc48f4a",
+   "text": "Eb C7 Bbm Fm Bb7 G7 Cm A Bb7 Eb C",
+   "at": [
+    "scores/chopin-nocturne-op9-2:15 map:text"
+   ]
+  },
+  {
    "id": "06e659e772",
    "text": "Soft pad dissolving into grain cloud.",
    "at": [
@@ -1739,13 +1788,6 @@
    "text": "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
    "at": [
     "tutorials/return:71 map:ask"
-   ]
-  },
-  {
-   "id": "070e02f74f",
-   "text": "The bigger body has lower resonances, so it favours lower partials.",
-   "at": [
-    "studios/acoustics-bowed:20 ac_compare(recap)"
    ]
   },
   {
@@ -2024,6 +2066,13 @@
    ]
   },
   {
+   "id": "0814df1d24",
+   "text": "D Em Am C# D Em Am G/A",
+   "at": [
+    "scores/beethoven-op49-1-2:14 map:text"
+   ]
+  },
+  {
    "id": "08163cab65",
    "text": "Stress makes one kind of rhythm out of words, and length makes another.",
    "at": [
@@ -2169,6 +2218,20 @@
    ]
   },
   {
+   "id": "086ee5ada7",
+   "text": "Bm Am F#m Bm A G B C# Bm7 A F#",
+   "at": [
+    "scores/bach-wtc1-fugue-24:13 map:text"
+   ]
+  },
+  {
+   "id": "08785f6de1",
+   "text": "Am E Am E",
+   "at": [
+    "scores/schumann-op68-12:14 map:text"
+   ]
+  },
+  {
    "id": "087f313add",
    "text": "The 1630 frequency shifter: every partial of IN moved by the same Hz, up at A and down at B, so a harmonic sound",
    "at": [
@@ -2188,13 +2251,6 @@
    "at": [
     "presets/models:22 map:about",
     "presets/woodwind:285 map:about"
-   ]
-  },
-  {
-   "id": "089f4f1f2d",
-   "text": "Toggle Bypass A/B twice to make sure your processing improves tone and cohesion rather than just adding volume.",
-   "at": [
-    "studios/prod-master:16 pr_ab(ask)"
    ]
   },
   {
@@ -2268,10 +2324,14 @@
    ]
   },
   {
-   "id": "08feae9699",
-   "text": "A/B the compressor",
+   "id": "0904a52acc",
+   "text": "Press Keep as my song to go on with this mix, or leave it here.",
    "at": [
-    "studios/prod-dynamics:16 pr_ab(goal)"
+    "studios/prod-dynamics:17 pr_keep(ask)",
+    "studios/prod-eq:18 pr_keep(ask)",
+    "studios/prod-gain:17 pr_keep(ask)",
+    "studios/prod-master:17 pr_keep(ask)",
+    "studios/prod-space:18 pr_keep(ask)"
    ]
   },
   {
@@ -2494,6 +2554,13 @@
    ]
   },
   {
+   "id": "09b0502bbe",
+   "text": "Gm F Am Gm",
+   "at": [
+    "scores/japan-oki-no-taisen:13 map:text"
+   ]
+  },
+  {
    "id": "09b1671c3e",
    "text": "Small, cold, sweet, soon gone.",
    "at": [
@@ -2616,6 +2683,13 @@
    ]
   },
   {
+   "id": "0a2f67ee5f",
+   "text": "C Dm7 G7 C G D7 G C Dm7 G7 C G D7 G",
+   "at": [
+    "scores/schumann-op68-01:14 map:text"
+   ]
+  },
+  {
    "id": "0a4750d586",
    "text": "Turn CUTOFF down below a quarter until the buzz fades to a low thump.",
    "at": [
@@ -2634,13 +2708,6 @@
    "text": "the model shapes its own decay: long steel strings on a hollow board",
    "at": [
     "presets/guitar:624 plucked(about)"
-   ]
-  },
-  {
-   "id": "0a6cd21d9c",
-   "text": "Towards the middle the string moves freely, so the lowest partial gets most of the energy.",
-   "at": [
-    "studios/acoustics-strings:16 ac_range(recap)"
    ]
   },
   {
@@ -2777,6 +2844,14 @@
    "at": [
     "studios/colour-range:13 placing_octave(ask)"
    ]
+  },
+  {
+   "id": "0aff02bc6e",
+   "text": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make",
+   "at": [
+    "studios/acoustics-struck:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0b000ef32e",
@@ -3377,6 +3452,13 @@
    ]
   },
   {
+   "id": "0cf8a1d822",
+   "text": "C Fmaj7 F Em",
+   "at": [
+    "scores/japan-waga-koiwa:13 map:text"
+   ]
+  },
+  {
    "id": "0cf9994001",
    "text": "When everything is late, nothing is. Late needs something to be late against.",
    "at": [
@@ -3697,6 +3779,13 @@
    "text": "A second voice an octave up.",
    "at": [
     "presets/fx:209 map:about"
+   ]
+  },
+  {
+   "id": "0e350c2d02",
+   "text": "Cm Cm Gm Am Gm C G7 Cm B Cm Gm Fm Bb Cm G7 Ab G Cm",
+   "at": [
+    "scores/bach-wtc2-fugue-2:14 map:text"
    ]
   },
   {
@@ -4479,6 +4568,20 @@
    ]
   },
   {
+   "id": "1058aee6c9",
+   "text": "Bm C Em Bm",
+   "at": [
+    "scores/japan-o-edo-nihonbashi:14 map:text"
+   ]
+  },
+  {
+   "id": "1061eca36a",
+   "text": "G D C D7 G D7 Cmaj7 Am Bm",
+   "at": [
+    "scores/bach-goldberg-27:15 map:text"
+   ]
+  },
+  {
    "id": "106eaa1456",
    "text": "changes.",
    "at": [
@@ -4555,6 +4658,13 @@
    "text": "Full",
    "at": [
     "studios/sound-rough:20 one_way(label)"
+   ]
+  },
+  {
+   "id": "10cb5bbe97",
+   "text": "Pan places a part from left to right, reverb from near to far. Give each part a place of its own.",
+   "at": [
+    "studios/prod-space:18 pr_keep(recap)"
    ]
   },
   {
@@ -4873,6 +4983,13 @@
    "text": "Not a scale of eight notes, but small pieces and the doors between them.",
    "at": [
     "studios/melody-jins:18 keeping(recap)"
+   ]
+  },
+  {
+   "id": "11ea3a42c2",
+   "text": "Set the threshold of the drums",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(goal)"
    ]
   },
   {
@@ -5219,10 +5336,24 @@
    ]
   },
   {
+   "id": "1357788f57",
+   "text": "Cm Abmaj7 G Gm Bb Eb/Ab Ab D G",
+   "at": [
+    "scores/anna-magdalena-121:13 map:text"
+   ]
+  },
+  {
    "id": "135cd42b4d",
    "text": "Tap as each new sign begins.",
    "at": [
     "studios/writing-shape:12 tapped(ask)"
+   ]
+  },
+  {
+   "id": "135e817839",
+   "text": "F Am",
+   "at": [
+    "scores/home-sweet-home:14 map:text"
    ]
   },
   {
@@ -5266,6 +5397,13 @@
    "text": "Hear the cycle",
    "at": [
     "panels/drift:22 button(label)"
+   ]
+  },
+  {
+   "id": "13798dce0d",
+   "text": "Em Bm Bm A# Bm G# Am",
+   "at": [
+    "scores/bach-wtc1-fugue-10:13 map:text"
    ]
   },
   {
@@ -5414,6 +5552,13 @@
    "text": "Clap the parts",
    "at": [
     "studios/rhythm-tintal:12 tapping(goal)"
+   ]
+  },
+  {
+   "id": "140729da89",
+   "text": "Eb B/Eb Ab Cm7 F7 Bb F7",
+   "at": [
+    "scores/chopin-prelude-19:15 map:text"
    ]
   },
   {
@@ -5801,6 +5946,13 @@
    ]
   },
   {
+   "id": "1576a1ab50",
+   "text": "Nothing on a flute vibrates but the air. Breath, lip and tongue change how the air starts moving.",
+   "at": [
+    "studios/acoustics-winds:20 ac_explore(recap)"
+   ]
+  },
+  {
    "id": "15782163a2",
    "text": "The hollow wave, a slow filter and few accents.",
    "at": [
@@ -5846,13 +5998,6 @@
    ]
   },
   {
-   "id": "15c0c47050",
-   "text": "Toggle Bypass A/B twice to confirm the compression tightens the groove instead of stealing punch.",
-   "at": [
-    "studios/prod-dynamics:16 pr_ab(ask)"
-   ]
-  },
-  {
    "id": "15c1c4a2a2",
    "text": "Türk aksağı",
    "at": [
@@ -5891,6 +6036,13 @@
    "text": "The hi-hat divides every beat in half. That makes it easy to hear exactly where the extra kick comes in.",
    "at": [
     "tutorials/rock:54 map:why"
+   ]
+  },
+  {
+   "id": "15e0ffef9e",
+   "text": "Cm G Cm G Cm/D G7 Ab/G G G7 Ab Abmaj7 Cm Bm Cm",
+   "at": [
+    "scores/beethoven-pathetique-3:13 map:text"
    ]
   },
   {
@@ -6415,6 +6567,13 @@
    ]
   },
   {
+   "id": "17d82e1594",
+   "text": "G F# D7 Em A D G Am G D7 G",
+   "at": [
+    "scores/bach-goldberg-16:15 map:text"
+   ]
+  },
+  {
    "id": "17d9e5c0ed",
    "text": "A lighter recorded kit with a singing ride.",
    "at": [
@@ -6571,13 +6730,6 @@
    ]
   },
   {
-   "id": "1863c700ea",
-   "text": "Mono checks expose phase cancellation, muddy bass build-up, and disappearing panned instruments immediately.",
-   "at": [
-    "studios/prod-space:17 pr_mono(recap)"
-   ]
-  },
-  {
    "id": "186479a0cf",
    "text": "C G Am Fmaj7 G7 G7 C C",
    "at": [
@@ -6627,6 +6779,13 @@
    ]
   },
   {
+   "id": "1885c1e255",
+   "text": "G D G D A7 D A D Em D G C G D7 G",
+   "at": [
+    "scores/schumann-op68-04:14 map:text"
+   ]
+  },
+  {
    "id": "1889cf9327",
    "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
    "at": [
@@ -6663,6 +6822,13 @@
    ]
   },
   {
+   "id": "18cc1ba415",
+   "text": "D A Bm D Em7 A7 D F#m7 Bm C# A A A A7 D D",
+   "at": [
+    "scores/handel-aylesford-12:15 map:text"
+   ]
+  },
+  {
    "id": "18d06ede05",
    "text": "Float Delay",
    "at": [
@@ -6684,13 +6850,6 @@
     "pictures/marquee:74 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "18f87e5496",
-   "text": "Set Bass level between 64 and 76 so low end stays solid without swallowing the snare.",
-   "at": [
-    "studios/prod-gain:13 pr_set(ask)"
-   ]
   },
   {
    "id": "18ff9ef949",
@@ -6898,6 +7057,13 @@
    ]
   },
   {
+   "id": "19b9ee6677",
+   "text": "Press Solo to hear the bass by itself, then press it again to bring the band back.",
+   "at": [
+    "studios/prod-gain:16 pr_solo(ask)"
+   ]
+  },
+  {
    "id": "19baca6a84",
    "text": "MATRIX DUET: {song.micro[-1].cost} cycles",
    "at": [
@@ -7006,13 +7172,6 @@
    ]
   },
   {
-   "id": "1a020a0210",
-   "text": "A/B bypass your EQ",
-   "at": [
-    "studios/prod-eq:17 pr_ab(goal)"
-   ]
-  },
-  {
    "id": "1a03958c5b",
    "text": "Two gates that open a filter and a level together and let go slowly, as a lamp cools: wood, water, plucked strings. A",
    "at": [
@@ -7062,6 +7221,13 @@
    "text": "The beat stops and one player goes on. You need no notes to know it.",
    "at": [
     "studios/form-wasla:15 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "1a1bf64aa4",
+   "text": "Gm D Gm Bb F7 Bb F7 A D7 C Bb F7 A Gm",
+   "at": [
+    "scores/beethoven-op79-2:13 map:text"
    ]
   },
   {
@@ -7368,6 +7534,13 @@
    ]
   },
   {
+   "id": "1b4a4bae06",
+   "text": "G D D G Em Am G Am Em F# G",
+   "at": [
+    "scores/bach-goldberg-06:15 map:text"
+   ]
+  },
+  {
    "id": "1b5037aac6",
    "text": "One moment of a string section held as long as the key.",
    "at": [
@@ -7401,20 +7574,6 @@
    "text": "The modelled grand with softer hammers.",
    "at": [
     "presets/kinds:310 map:about"
-   ]
-  },
-  {
-   "id": "1b78d95d13",
-   "text": "Keep your guitar.",
-   "at": [
-    "studios/acoustics-strings:21 ac_keep(ask)"
-   ]
-  },
-  {
-   "id": "1b7a2eea58",
-   "text": "Set Limiter ceiling between -1.5 dB and -0.5 dB so true peaks never clip after digital conversion.",
-   "at": [
-    "studios/prod-master:14 pr_set(ask)"
    ]
   },
   {
@@ -7504,6 +7663,13 @@
    ]
   },
   {
+   "id": "1bbffc545c",
+   "text": "B F# Em F#m/B E F# C#m C#m7 F#",
+   "at": [
+    "scores/chopin-nocturne-op9-3:15 map:text"
+   ]
+  },
+  {
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
@@ -7548,13 +7714,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "1be5eef39c",
-   "text": "Cutting unneeded bass energy from chords gives the kick and bass guitar clean room to breathe.",
-   "at": [
-    "studios/prod-eq:12 pr_set(recap)"
    ]
   },
   {
@@ -7732,13 +7891,6 @@
    ]
   },
   {
-   "id": "1c820475dc",
-   "text": "The upper-mid region carries consonants, bow bite, and lead clarity—human ears are most sensitive here.",
-   "at": [
-    "studios/prod-eq:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "1c877b7bb2",
    "text": "A band of light that climbs through each chord.",
    "at": [
@@ -7813,6 +7965,13 @@
     "wipes/96-pointed-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1cb8d11b4e",
+   "text": "C F Dm C Em G",
+   "at": [
+    "scores/easy-minuet:15 map:text"
+   ]
   },
   {
    "id": "1cbc47e79e",
@@ -7952,6 +8111,13 @@
    ]
   },
   {
+   "id": "1d4354e7a9",
+   "text": "The ratio decides how firmly a loud hit is held. A gentle ratio leaves the drummer some loud and some soft.",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "1d5016c9d5",
    "text": "Your call",
    "at": [
@@ -8068,6 +8234,13 @@
    "text": "to STAGE 16.",
    "at": [
     "libraries/west200-generators:18 @module about"
+   ]
+  },
+  {
+   "id": "1d8990583f",
+   "text": "Move at least two controls, for a whisper or a bite.",
+   "at": [
+    "studios/acoustics-bowed:21 ac_explore(ask)"
    ]
   },
   {
@@ -8325,19 +8498,19 @@
    ]
   },
   {
-   "id": "1e4e9548b1",
-   "text": "Clear low-end mud from keys",
-   "at": [
-    "studios/prod-eq:12 pr_set(goal)"
-   ]
-  },
-  {
    "id": "1e54d471a1",
    "text": "Two players interlock, and the ear finds a third part in their lowest notes.",
    "at": [
     "theory/inherent-patterns:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1e5b45918b",
+   "text": "E E7 Am E C E7 Am E",
+   "at": [
+    "scores/easy-fur-elise:15 map:text"
+   ]
   },
   {
    "id": "1e65779186",
@@ -8407,6 +8580,13 @@
    "text": "Play C and then G, four times over.",
    "at": [
     "studios/chance-listener:12 counting(ask)"
+   ]
+  },
+  {
+   "id": "1eac1e7059",
+   "text": "G D Em Bm C G Gmaj7 G D A Em A",
+   "at": [
+    "scores/beethoven-op79-3:14 map:text"
    ]
   },
   {
@@ -8493,13 +8673,6 @@
    "text": "Everything short, for fast records: ticks, cracks and a kick with no tail.",
    "at": [
     "presets/machines:85 machine(about)"
-   ]
-  },
-  {
-   "id": "1f07926dc2",
-   "text": "Evening out bass note levels keeps the low end solid under chords and vocals throughout the entire song.",
-   "at": [
-    "studios/prod-dynamics:15 pr_set(recap)"
    ]
   },
   {
@@ -8598,6 +8771,13 @@
    ]
   },
   {
+   "id": "1f5a1d5211",
+   "text": "F E Em Am Em",
+   "at": [
+    "scores/japan-otsue-bushi:13 map:text"
+   ]
+  },
+  {
    "id": "1f5ba56aac",
    "text": "Edit bar one of Keys and run phrase.fugue tracks=[2, 3, 1] to hear another version.",
    "at": [
@@ -8662,6 +8842,13 @@
     "theory/slendro:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1f806d4b82",
+   "text": "Glue the band together",
+   "at": [
+    "studios/prod-master:13 pr_set(goal)"
+   ]
   },
   {
    "id": "1f83e5a2ea",
@@ -8853,6 +9040,13 @@
    ]
   },
   {
+   "id": "2044eaeffb",
+   "text": "Set the ceiling",
+   "at": [
+    "studios/prod-master:14 pr_set(goal)"
+   ]
+  },
+  {
    "id": "2048ab7ba3",
    "text": "Strings pinned to an anvil.",
    "at": [
@@ -8908,13 +9102,6 @@
     "pictures/marquee:73 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "2069598d86",
-   "text": "Open the top air",
-   "at": [
-    "studios/prod-eq:16 pr_set(goal)"
-   ]
   },
   {
    "id": "2074e82a96",
@@ -9035,6 +9222,13 @@
    "text": "Press Show me to open the devices of Keys. Press Replace and search for Distortion guitar, model. Press it to put it on Keys.",
    "at": [
     "tutorials/rock:64 map:ask"
+   ]
+  },
+  {
+   "id": "20d9a9b4bd",
+   "text": "Bb Bb Eb Gm7 F7 Bb Gm D Gm D Gm F",
+   "at": [
+    "scores/angels-from-the-realms:14 map:text"
    ]
   },
   {
@@ -9357,6 +9551,13 @@
    "max": 180
   },
   {
+   "id": "21de545b70",
+   "text": "Press Add to my song to use this cello in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-bowed:22 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "21e258a13a",
    "text": "Now the way there is as much of the music as the note.",
    "at": [
@@ -9523,13 +9724,6 @@
    "text": "A recorded xylophone, dry and hard.",
    "at": [
     "presets/mallets:42 map:about"
-   ]
-  },
-  {
-   "id": "227e754936",
-   "text": "Pull Bass EQ mid down between 30 and 50 to reduce honk and make room for the snare and lead.",
-   "at": [
-    "studios/prod-eq:13 pr_set(ask)"
    ]
   },
   {
@@ -9780,6 +9974,13 @@
    "text": "Listen for the two low strokes at the head of the bar, close together, and for the accordion that finishes the singer's sentences",
    "at": [
     "genres/shaabi:5 map:about"
+   ]
+  },
+  {
+   "id": "236c1fc161",
+   "text": "G D A7 D G Am C D7 G",
+   "at": [
+    "scores/bach-goldberg-aria:14 map:text"
    ]
   },
   {
@@ -10136,6 +10337,13 @@
    ]
   },
   {
+   "id": "247978296d",
+   "text": "Am E Am E Am E",
+   "at": [
+    "scores/schumann-op68-08:14 map:text"
+   ]
+  },
+  {
    "id": "2489fbc8a9",
    "text": "whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a",
    "at": [
@@ -10336,10 +10544,24 @@
    "max": 40
   },
   {
+   "id": "24fa8ef0e4",
+   "text": "Now bring Lead EQ mid down to between +2 and +6 dB. The tune should stay in front without turning sharp.",
+   "at": [
+    "studios/prod-eq:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "2508ebacee",
    "text": "That return to the opening music gives you a simple form called ABA. The two A sections match.",
    "at": [
     "tutorials/return:66 map:recap"
+   ]
+  },
+  {
+   "id": "250aed6a16",
+   "text": "Towards the middle the string moves freely, so the lowest partials get most of the energy.",
+   "at": [
+    "studios/acoustics-strings:16 ac_range(recap)"
    ]
   },
   {
@@ -10437,13 +10659,6 @@
    "max": 40
   },
   {
-   "id": "253e4e2a2b",
-   "text": "Most great mixes are already 70 percent finished once gain staging and fader balances are right.",
-   "at": [
-    "studios/prod-gain:17 pr_keep(recap)"
-   ]
-  },
-  {
    "id": "253f2993fe",
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
@@ -10481,19 +10696,19 @@
    "max": 180
   },
   {
+   "id": "254c03af14",
+   "text": "Shape your own bowing",
+   "at": [
+    "studios/acoustics-bowed:21 ac_explore(goal)"
+   ]
+  },
+  {
    "id": "255508be3e",
    "text": "Tresillo",
    "at": [
     "theory/tresillo:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "25583337ea",
-   "text": "Raise Keys Reverb send between 25 and 50 to place chords behind the drier lead.",
-   "at": [
-    "studios/prod-space:14 pr_set(ask)"
-   ]
   },
   {
    "id": "256d0bbdfe",
@@ -10557,6 +10772,13 @@
    "text": "Japan: three speeds",
    "at": [
     "studios/form-alap:15 tapping_starts(goal)"
+   ]
+  },
+  {
+   "id": "2597efb604",
+   "text": "The bass has loud notes and soft ones. Pull Bass Threshold down to between −36 and −24 dB to bring them together.",
+   "at": [
+    "studios/prod-dynamics:15 pr_set(ask)"
    ]
   },
   {
@@ -10762,6 +10984,13 @@
    ]
   },
   {
+   "id": "265f3cbbf2",
+   "text": "Bm Em Am C Am F Em",
+   "at": [
+    "scores/japan-dote-o-toruwa:13 map:text"
+   ]
+  },
+  {
    "id": "266349b39f",
    "text": "AMOUNT {k}",
    "at": [
@@ -10865,10 +11094,10 @@
    "max": 40
   },
   {
-   "id": "26c8d4b54e",
-   "text": "Compression should make the groove feel steadier and more confident, never lifeless.",
+   "id": "26c756987c",
+   "text": "G D Em D G Em A G G",
    "at": [
-    "studios/prod-dynamics:16 pr_ab(recap)"
+    "scores/bach-goldberg-24:14 map:text"
    ]
   },
   {
@@ -10876,6 +11105,13 @@
    "text": "WEST 277 DELAY",
    "at": [
     "libraries/west200-shapers:193 @module"
+   ]
+  },
+  {
+   "id": "26cee49cb7",
+   "text": "Em G D G Bm",
+   "at": [
+    "scores/chopin-prelude-2:14 map:text"
    ]
   },
   {
@@ -11025,6 +11261,13 @@
     "theory/gyemyeonjo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "274c15adc6",
+   "text": "Gm Am Gm A Dm Bb Dm Am Eb7 D7 Gm Cm F# Gm A7 Dm Gm C# Gm",
+   "at": [
+    "scores/bach-wtc1-fugue-16:14 map:text"
+   ]
   },
   {
    "id": "274e6e3d1b",
@@ -11222,6 +11465,13 @@
    ]
   },
   {
+   "id": "27d35de1b1",
+   "text": "C Dm G C Dm C G7 C",
+   "at": [
+    "scores/czerny-op821-01:13 map:text"
+   ]
+  },
+  {
    "id": "27d5d1594b",
    "text": "Call and answer: one voice calls, and a group answers with the same words of music each time.",
    "at": [
@@ -11237,6 +11487,13 @@
     "studios/colour-buzz:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "27dfb9ec23",
+   "text": "Bb F Bb Gm C F F Bb Bb",
+   "at": [
+    "scores/untreue:14 map:text"
+   ]
   },
   {
    "id": "27dfc8f6ac",
@@ -11427,6 +11684,13 @@
    ]
   },
   {
+   "id": "28def3a6f4",
+   "text": "C Fm Eb C Fm Em Cm Bm C Db B E Fm Bbm",
+   "at": [
+    "scores/bach-wtc1-fugue-12:14 map:text"
+   ]
+  },
+  {
    "id": "28df40188c",
    "text": "Half as fast",
    "at": [
@@ -11493,6 +11757,13 @@
    ]
   },
   {
+   "id": "291e74f76f",
+   "text": "C Am7 C C Cmaj7 Db G7 G7 Em G7",
+   "at": [
+    "scores/kuhlau-op20-1-rondo:13 map:text"
+   ]
+  },
+  {
    "id": "292088fd33",
    "text": "Now give the second player the sound furthest from the horn.",
    "at": [
@@ -11511,6 +11782,13 @@
    "text": "Home on D",
    "at": [
     "studios/pitch-seven:14 homing(goal)"
+   ]
+  },
+  {
+   "id": "2941f38dbc",
+   "text": "F Em F Gm Am C7 F Gm Am C",
+   "at": [
+    "scores/clementi-op42-09:16 map:text"
    ]
   },
   {
@@ -11681,6 +11959,22 @@
    "text": "Give it its place",
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
+   ]
+  },
+  {
+   "id": "29b4343ccf",
+   "text": "EQ and masking",
+   "at": [
+    "studios/prod-eq:1 @title",
+    "studios/prod-eq:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "29c6d0ea56",
+   "text": "F Bb F C7 F F Dm E Dm E Dm",
+   "at": [
+    "scores/mendelssohn-op85-1:14 map:text"
    ]
   },
   {
@@ -12106,6 +12400,13 @@
    ]
   },
   {
+   "id": "2af748772b",
+   "text": "Press Add to my song to use this instrument in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-struck:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "2b020927d3",
    "text": "start",
    "at": [
@@ -12124,6 +12425,13 @@
    "text": "Concert bass drum, snare, cymbals and hand percussion.",
    "at": [
     "presets/percussion:68 map:about"
+   ]
+  },
+  {
+   "id": "2b1f4d0d6d",
+   "text": "Bb Eb Bb Gm F7 Dm F7 Bb Dm Fmaj7 Bbmaj7 F Gm C7 F",
+   "at": [
+    "scores/annchen-von-tharau:16 map:text"
    ]
   },
   {
@@ -12193,6 +12501,13 @@
    "text": "Ab Cm Db F Db Db F Db",
    "at": [
     "scores/chopin-minute-waltz:20 map:text"
+   ]
+  },
+  {
+   "id": "2b5685d8f9",
+   "text": "D Bm A C# D F#m G D G Dmaj7 C# D G C# D A D",
+   "at": [
+    "scores/first-nowell:14 map:text"
    ]
   },
   {
@@ -12292,6 +12607,13 @@
    "text": "You get to know the notes of the raga first. The composed tune comes last. An alap can take an hour.",
    "at": [
     "studios/form-alap:13 ordering(recap)"
+   ]
+  },
+  {
+   "id": "2ba31d816b",
+   "text": "G F#m Em Gmaj7 C Em7 D7 C D G F#m Em A7 D Em7 D A D",
+   "at": [
+    "scores/handel-aylesford-03:15 map:text"
    ]
   },
   {
@@ -12428,15 +12750,6 @@
    ]
   },
   {
-   "id": "2c3703593a",
-   "text": "Space, stereo, and depth",
-   "at": [
-    "studios/prod-space:1 @title",
-    "studios/prod-space:9 map:title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2c386750cf",
    "text": "Semachi",
    "at": [
@@ -12478,6 +12791,13 @@
    "text": "Sweep the filter",
    "at": [
     "tutorials/acid:95 map:goal"
+   ]
+  },
+  {
+   "id": "2c70c29f7d",
+   "text": "G G G/B Gmaj7 D G G G/B D/B",
+   "at": [
+    "scores/clementi-op42-20:15 map:text"
    ]
   },
   {
@@ -12732,13 +13052,6 @@
    ]
   },
   {
-   "id": "2d3e8043e3",
-   "text": "Move Lead EQ mid freq to between 1.8 and 5.5 kHz to target vocal/lead presence.",
-   "at": [
-    "studios/prod-eq:14 pr_set(ask)"
-   ]
-  },
-  {
    "id": "2d45344ce2",
    "text": "Mohanam: the major five notes, in the south.",
    "at": [
@@ -12773,6 +13086,13 @@
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
     "presets/guitar:603 map:about"
+   ]
+  },
+  {
+   "id": "2d85beb87a",
+   "text": "C G Am G G7 C Dm C G7 C G7 C D7 C Em",
+   "at": [
+    "scores/mendelssohn-op102-3:14 map:text"
    ]
   },
   {
@@ -13397,13 +13717,6 @@
    "max": 180
   },
   {
-   "id": "2f564f7937",
-   "text": "Move Keys Pan left (between -75 and -35) to clear the center lane for kick, bass, and lead.",
-   "at": [
-    "studios/prod-space:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "2f5c4f93dc",
    "text": "A chain of sevenths: each root a fifth below the last, all the way round to home.",
    "at": [
@@ -13715,6 +14028,13 @@
    ]
   },
   {
+   "id": "300ca5abc4",
+   "text": "Set the width",
+   "at": [
+    "studios/prod-space:16 pr_set(goal)"
+   ]
+  },
+  {
    "id": "300ee4ad64",
    "text": "Crisp FM chiff transient over a bright hollow pulse lead for GM 84.",
    "at": [
@@ -13877,13 +14197,6 @@
    ]
   },
   {
-   "id": "30819c7f25",
-   "text": "Set drum threshold",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(goal)"
-   ]
-  },
-  {
    "id": "3091c8446f",
    "text": "Voice",
    "at": [
@@ -13896,14 +14209,6 @@
    "at": [
     "studios/colour-range:11 tapping_starts(goal)"
    ]
-  },
-  {
-   "id": "309885f2b6",
-   "text": "Panning width, mono low end, front-to-back reverb depth, and mono compatibility",
-   "at": [
-    "studios/prod-space:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "30a08ea414",
@@ -13931,13 +14236,6 @@
    "text": "Panning places a sound to the left or right in stereo. Moving the keys away from the centre can make them easier to hear beside the lead.",
    "at": [
     "studios/mix:35 because(why)"
-   ]
-  },
-  {
-   "id": "30b6d65db3",
-   "text": "Set Lead level between 70 and 82 so the melody reads easily at low listening volume.",
-   "at": [
-    "studios/prod-gain:15 pr_set(ask)"
    ]
   },
   {
@@ -14033,6 +14331,13 @@
     "racks/triphammer-nails:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "313c59d1ac",
+   "text": "C Dm",
+   "at": [
+    "scores/easy-surprise-symphony:14 map:text"
+   ]
   },
   {
    "id": "313fefa12f",
@@ -14172,6 +14477,13 @@
     "lines/lofi:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "31a3a1fb35",
+   "text": "F Dm G Dm Am Dm7 G Am",
+   "at": [
+    "scores/john-barleycorn:14 map:text"
+   ]
   },
   {
    "id": "31a46736d9",
@@ -14525,13 +14837,6 @@
    ]
   },
   {
-   "id": "330878f26b",
-   "text": "Keeping low end and lead centered while spreading chords left or right gives every part its own acoustic seat.",
-   "at": [
-    "studios/prod-space:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "330bc210c6",
    "text": "Write F major three times with F, then A, then C in the bass. Put bass and tenor on Lower, alto and soprano on Upper.",
    "at": [
@@ -14594,6 +14899,13 @@
     "loss/disc:28 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "33358e6136",
+   "text": "Bb F Bb/C F Bb/C F Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-12:14 map:text"
+   ]
   },
   {
    "id": "333db7ba7b",
@@ -14708,6 +15020,13 @@
    "text": "Choose Daychovo: 2, 2, 2 and 3.",
    "at": [
     "studios/rhythm-aksak:14 changing(ask)"
+   ]
+  },
+  {
+   "id": "339c420db3",
+   "text": "Db Ab Bb Ab G Ab7 Gb/Ab Db Bbm/Ab Ebm Ab7/F Db Bbm Ab",
+   "at": [
+    "scores/bach-wtc1-fugue-3:14 map:text"
    ]
   },
   {
@@ -15152,6 +15471,13 @@
    ]
   },
   {
+   "id": "3509e67b0d",
+   "text": "Solo is for looking closely at one part. Judge how loud it should be with the whole band playing, since parts cover one another.",
+   "at": [
+    "studios/prod-gain:16 pr_solo(recap)"
+   ]
+  },
+  {
    "id": "350ceee7c1",
    "text": "Drops on a skylight.",
    "at": [
@@ -15380,6 +15706,13 @@
    "max": 180
   },
   {
+   "id": "35c00019ea",
+   "text": "G D Em A7 D G Am D G",
+   "at": [
+    "scores/bach-goldberg-01:14 map:text"
+   ]
+  },
+  {
    "id": "35c48dc9ca",
    "text": "One note became several, like a struck bar or a bell. Many gongs and metal bars have partials that are not whole multiples.",
    "at": [
@@ -15441,6 +15774,13 @@
    "max": 40
   },
   {
+   "id": "35eb2dfb63",
+   "text": "Bb Gm Dbm Gm",
+   "at": [
+    "scores/beethoven-appassionata-3:13 map:text"
+   ]
+  },
+  {
    "id": "35fde42f33",
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
@@ -15452,6 +15792,13 @@
    "text": "Hear the bass go",
    "at": [
     "studios/form-drop:15 tapping_starts(goal)"
+   ]
+  },
+  {
+   "id": "360681b28e",
+   "text": "F C C F Bb C C D C C7/F F Dm/G C/Bb",
+   "at": [
+    "scores/schumann-op68-26:15 map:text"
    ]
   },
   {
@@ -15523,6 +15870,13 @@
    ]
   },
   {
+   "id": "363c1892ea",
+   "text": "C G C G Am G7 C F C",
+   "at": [
+    "scores/burgmuller-op100-04:13 map:text"
+   ]
+  },
+  {
    "id": "3641eeb21d",
    "text": "EACH NOTE REPEATED, TIME APART, EACH REPEAT SOFTER AND SOME SEMITONES ON",
    "at": [
@@ -15548,7 +15902,7 @@
    "id": "3656de9efe",
    "text": "Dm Bb F E F Gm7 C F A Dm A7 Dm Bb F E F Gm7 C F A Dm A7",
    "at": [
-    "scores/bach-o-haupt:22 map:text"
+    "scores/bach-o-haupt:14 map:text"
    ]
   },
   {
@@ -15556,13 +15910,6 @@
    "text": "steps_path: a list of places, one a step",
    "at": [
     "libraries/cube-paths:288 fail"
-   ]
-  },
-  {
-   "id": "366521112e",
-   "text": "A hard mallet bounces off quickly. A short blow wakes the high partials.",
-   "at": [
-    "studios/acoustics-struck:15 ac_range(recap)"
    ]
   },
   {
@@ -16327,6 +16674,13 @@
    "max": 14
   },
   {
+   "id": "38c9d63ff5",
+   "text": "F C F G7 Dm7 C F C F G7 Dm7 C",
+   "at": [
+    "scores/des-kindleins-wiegenlied:16 map:text"
+   ]
+  },
+  {
    "id": "38cb3c55e5",
    "text": "Slide it up to the mark at 400.",
    "at": [
@@ -16666,13 +17020,6 @@
    ]
   },
   {
-   "id": "39bfa7ceb0",
-   "text": "Check in mono",
-   "at": [
-    "studios/prod-space:17 pr_mono(goal)"
-   ]
-  },
-  {
    "id": "39c10500f8",
    "text": "Turn DEPTH up to hear the beat. RATE doubles the pulse at 100.",
    "at": [
@@ -16718,13 +17065,6 @@
     "effects/duck:3 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "39d3778c24",
-   "text": "A light high shelf adds perceived openness and polish without inflating peak level.",
-   "at": [
-    "studios/prod-eq:16 pr_set(recap)"
-   ]
   },
   {
    "id": "39d9a73dae",
@@ -17086,6 +17426,13 @@
    "text": "High, mid and low are tones. In Nigeria teachers call them mi, re and do.",
    "at": [
     "studios/words-tone:12 changing(recap)"
+   ]
+  },
+  {
+   "id": "3aba196ada",
+   "text": "Gb Bbm F7 Bbm F/Eb Bbm Db Eb Db Gb",
+   "at": [
+    "scores/chopin-nocturne-op9-1:14 map:text"
    ]
   },
   {
@@ -17857,6 +18204,13 @@
    ]
   },
   {
+   "id": "3d55e2dbb3",
+   "text": "G F#m Em D/E G7 Am Em D7 Gmaj7",
+   "at": [
+    "scores/bach-goldberg-17:15 map:text"
+   ]
+  },
+  {
    "id": "3d59a1aa13",
    "text": "Put the kick on one and three, the snare on two and four, and the hats on every eighth note.",
    "at": [
@@ -17911,6 +18265,20 @@
    "text": "Choose G major",
    "at": [
     "tutorials/minuet:27 map:goal"
+   ]
+  },
+  {
+   "id": "3d9024a83d",
+   "text": "Am C G7 C Am C G7 C",
+   "at": [
+    "scores/burgmuller-op100-06:13 map:text"
+   ]
+  },
+  {
+   "id": "3d91f2233a",
+   "text": "Press Bypass A/B twice: once to hear the band without compression, once to bring it back.",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(ask)"
    ]
   },
   {
@@ -18156,6 +18524,13 @@
    ]
   },
   {
+   "id": "3ebb712ead",
+   "text": "Panning sets how much of a part each speaker plays. Parts that are apart cover each other less.",
+   "at": [
+    "studios/prod-space:12 pr_set(recap)"
+   ]
+  },
+  {
    "id": "3ec06e7b4c",
    "text": "Two players, one short line, and what happens when one moves ahead",
    "at": [
@@ -18217,6 +18592,13 @@
    "text": "The game is over, and you hear it again as a piece. Press Start for another.",
    "at": [
     "studios/chance-cards:17 reaching(recap)"
+   ]
+  },
+  {
+   "id": "3f21ace653",
+   "text": "F Gm Cmaj7 C F Gm F Cmaj7 Fmaj7",
+   "at": [
+    "scores/czerny-op821-08:14 map:text"
    ]
   },
   {
@@ -18515,6 +18897,13 @@
    ]
   },
   {
+   "id": "40574916bd",
+   "text": "Bb Eb Bb Eb Bb",
+   "at": [
+    "scores/sally-in-our-alley:14 map:text"
+   ]
+  },
+  {
    "id": "40578e39ee",
    "text": "GRAVEL: a cube of {len(c.frames)} waves",
    "at": [
@@ -18537,6 +18926,13 @@
    "text": "EURO OPEN STRINGS",
    "at": [
     "libraries/euro-units:102 @module"
+   ]
+  },
+  {
+   "id": "4070c65a08",
+   "text": "The threshold decides which hits are caught. Set very low, it catches them all, and the drums go flat.",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(recap)"
    ]
   },
   {
@@ -18660,6 +19056,13 @@
    ]
   },
   {
+   "id": "40c402c627",
+   "text": "Find the place to lift",
+   "at": [
+    "studios/prod-eq:14 pr_set(goal)"
+   ]
+  },
+  {
    "id": "40c9b0a676",
    "text": "Make a short loop",
    "at": [
@@ -18712,6 +19115,13 @@
     "theory/seven-equal:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "41007bb233",
+   "text": "G D D A7 D D7 G C Am D D7 G",
+   "at": [
+    "scores/bach-goldberg-18:15 map:text"
+   ]
   },
   {
    "id": "410ac14559",
@@ -18847,6 +19257,13 @@
     "theory/shur:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "417f6b7456",
+   "text": "G C F#/G G A7 D A Dmaj7 E# Am C",
+   "at": [
+    "scores/bach-wtc1-prelude-15:14 map:text"
+   ]
   },
   {
    "id": "4180528469",
@@ -19068,26 +19485,10 @@
    "max": 40
   },
   {
-   "id": "421d394b3d",
-   "text": "Touch of space on lead",
-   "at": [
-    "studios/prod-space:15 pr_set(goal)"
-   ]
-  },
-  {
    "id": "4225ec2c9a",
    "text": "Sextant Cutlery Tray",
    "at": [
     "racks/sextant-cutlery-tray:4 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "422613c691",
-   "text": "Equalization and masking",
-   "at": [
-    "studios/prod-eq:1 @title",
-    "studios/prod-eq:9 map:title"
    ],
    "max": 40
   },
@@ -19151,6 +19552,13 @@
     "pictures/80-tunnel:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4247f3a6ba",
+   "text": "C E C E C E Am",
+   "at": [
+    "scores/japan-ukiyo-bushi:13 map:text"
+   ]
   },
   {
    "id": "42597b393a",
@@ -19312,6 +19720,13 @@
    "max": 180
   },
   {
+   "id": "42fbadb8d2",
+   "text": "Raise Drums EQ high to between +2 and +5 dB. The hi-hat and the wires of the snare come out.",
+   "at": [
+    "studios/prod-eq:16 pr_set(ask)"
+   ]
+  },
+  {
    "id": "42ffbbcec4",
    "text": "Does it come home?",
    "at": [
@@ -19323,6 +19738,13 @@
    "text": "The low saxophone.",
    "at": [
     "presets/models:114 map:about"
+   ]
+  },
+  {
+   "id": "430baea66d",
+   "text": "C C7 F C7 F D7 Gm Gm Dm Bb F C7 F C7 F",
+   "at": [
+    "scores/tchaikovsky-russian-song:14 map:text"
    ]
   },
   {
@@ -19358,6 +19780,13 @@
    "text": "What plucks the string, where, and what it is made of decide most of the sound.",
    "at": [
     "studios/acoustics-strings:21 ac_keep(recap)"
+   ]
+  },
+  {
+   "id": "4327773b23",
+   "text": "C Dm C/D C Bm D D7/G",
+   "at": [
+    "scores/bach-wtc2-fugue-1:13 map:text"
    ]
   },
   {
@@ -19752,13 +20181,6 @@
    ]
   },
   {
-   "id": "449f3a95d1",
-   "text": "Keep your wind instrument.",
-   "at": [
-    "studios/acoustics-winds:21 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "449f75a776",
    "text": "Add 11 and 13, and take out 3 and 5.",
    "at": [
@@ -19794,6 +20216,13 @@
     "studios/melody-bend:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "44d5be4a7d",
+   "text": "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm A D C#7 F#m",
+   "at": [
+    "scores/vom-himmel-hoch:16 map:text"
+   ]
   },
   {
    "id": "44db444f69",
@@ -19839,14 +20268,6 @@
     "theory/pyeongjo:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "44f3035f07",
-   "text": "Every key you have, bowed at once, going round and round.",
-   "at": [
-    "racks/vespers:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "44f4e7e1ff",
@@ -20015,11 +20436,26 @@
    ]
   },
   {
+   "id": "455069a321",
+   "text": "C C F# Fm C F# G G7 C",
+   "at": [
+    "scores/burgmuller-op100-11:13 map:text"
+   ]
+  },
+  {
    "id": "455673bbb8",
    "text": "Snap",
    "at": [
     "studios/breaks-resample:19 knobrange(label)"
    ]
+  },
+  {
+   "id": "4563a773a4",
+   "text": "Set the faders first: room at the top, and every part in its place",
+   "at": [
+    "studios/prod-gain:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4567e3abaf",
@@ -20078,6 +20514,13 @@
    "text": "Loud",
    "at": [
     "studios/sound-near:13 one_way(label)"
+   ]
+  },
+  {
+   "id": "45a4f20f18",
+   "text": "F7 Bbm Ebm Ab/Bb Bb A",
+   "at": [
+    "scores/chopin-prelude-16:14 map:text"
    ]
   },
   {
@@ -20455,6 +20898,13 @@
    ]
   },
   {
+   "id": "46f6abebea",
+   "text": "Db Bbm Eb Gb C A",
+   "at": [
+    "scores/chopin-nocturne-op27-2:14 map:text"
+   ]
+  },
+  {
    "id": "4709a2bb58",
    "text": "WEST CABINET BELL: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
    "at": [
@@ -20521,13 +20971,6 @@
    "text": "Reduce the high buzz",
    "at": [
     "studios/drum-and-bass:185 step(goal)"
-   ]
-  },
-  {
-   "id": "475635554a",
-   "text": "Set Drums Ratio between 25 and 45 (about 2:1 to 4:1) for punch without sounding crushed.",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(ask)"
    ]
   },
   {
@@ -20767,6 +21210,13 @@
    "max": 180
   },
   {
+   "id": "481f011645",
+   "text": "The body of a cello is bigger, so it answers lower tones. The violin sounds brighter on the very same notes.",
+   "at": [
+    "studios/acoustics-bowed:20 ac_compare(recap)"
+   ]
+  },
+  {
    "id": "482372500e",
    "text": "Who is with the horn?",
    "at": [
@@ -20816,6 +21266,13 @@
    "at": [
     "instruments/clavi:15 control(tip)",
     "instruments/plucked-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "484eaa0f32",
+   "text": "G Em Dm Em G Em",
+   "at": [
+    "scores/london-bridge:15 map:text"
    ]
   },
   {
@@ -21081,6 +21538,13 @@
    ]
   },
   {
+   "id": "494d093731",
+   "text": "The mix is turned up here until its peaks touch the top. Pull Limiter ceiling down to between −1.5 and −0.5 dB.",
+   "at": [
+    "studios/prod-master:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "496611ca8e",
    "text": "one panel. Jacks and knobs as the 259's.",
    "at": [
@@ -21166,10 +21630,24 @@
    ]
   },
   {
+   "id": "49d5563282",
+   "text": "G D Em D G C D7 G",
+   "at": [
+    "scores/bach-goldberg-05:14 map:text"
+   ]
+  },
+  {
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
     "presets/keys:331 map:about"
+   ]
+  },
+  {
+   "id": "49dde0cc60",
+   "text": "F F C7 F Am7 C G7 C",
+   "at": [
+    "scores/chopin-prelude-23:14 map:text"
    ]
   },
   {
@@ -21208,6 +21686,13 @@
    "text": "An octave up it stands clear of the chords and needs no help. That is an arranger's way to do it.",
    "at": [
     "studios/sound-masking:16 comparing(recap)"
+   ]
+  },
+  {
+   "id": "49ff0a88bd",
+   "text": "Drive rounds off the tops of the wave, so the quiet part of each hit comes up closer to the loud part. Too much turns a drum to fuzz.",
+   "at": [
+    "studios/prod-master:12 pr_set(recap)"
    ]
   },
   {
@@ -21266,6 +21751,13 @@
    "text": "Tap the last note of each four.",
    "at": [
     "studios/writing-skeleton:12 tapped(ask)"
+   ]
+  },
+  {
+   "id": "4a2da8fc71",
+   "text": "Fmaj7 Am G7/A Dm Am Dm Am Dm Fmaj7 E7 Am",
+   "at": [
+    "scores/schumann-op68-25:15 map:text"
    ]
   },
   {
@@ -21368,6 +21860,13 @@
     "racks/promenade-organist:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4abf42fb2b",
+   "text": "Cm Cm A A",
+   "at": [
+    "scores/burgmuller-op100-15:13 map:text"
+   ]
   },
   {
    "id": "4ac973b852",
@@ -21671,6 +22170,13 @@
    "text": "Put iv and v between the two homes.",
    "at": [
     "studios/chords-minor:15 filling(ask)"
+   ]
+  },
+  {
+   "id": "4beef11e08",
+   "text": "G D G Em7 G D G7 A G",
+   "at": [
+    "scores/beethoven-op49-2-1:14 map:text"
    ]
   },
   {
@@ -22008,13 +22514,6 @@
    ]
   },
   {
-   "id": "4cdfe5b0c2",
-   "text": "Threshold decides where compression begins. Set too low, it flattens everything; set thoughtfully, it catches peaks while keeping life.",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "4ce1a3b33b",
    "text": "The swing is andolan. In Darbari, ga is never just a point: it hangs and sways.",
    "at": [
@@ -22082,6 +22581,13 @@
    ]
   },
   {
+   "id": "4d26d57f2d",
+   "text": "G D Em D G C D G Em D Em7 A D G",
+   "at": [
+    "scores/bach-goldberg-30:15 map:text"
+   ]
+  },
+  {
    "id": "4d2c411432",
    "text": "A second take a little late and out of tune.",
    "at": [
@@ -22124,6 +22630,13 @@
     "racks/tandem-freewheel:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4d67ca1956",
+   "text": "C G G G7 Am C C G G G7 Am C",
+   "at": [
+    "scores/clementi-op42-03:15 map:text"
+   ]
   },
   {
    "id": "4d6c02428c",
@@ -22227,6 +22740,13 @@
    ]
   },
   {
+   "id": "4e06254b04",
+   "text": "F Gm7 C F C Dm F C A F Em C",
+   "at": [
+    "scores/handel-aylesford-14:15 map:text"
+   ]
+  },
+  {
    "id": "4e0debef96",
    "text": "Dhamar: a cycle of 14 beats, 5 + 2 + 3 + 4.",
    "at": [
@@ -22246,6 +22766,13 @@
    "text": "Distortion adds higher tones you can hear as a buzz. That helps you pick out the low guitar chords even when the bass doubles their roots an octave below.",
    "at": [
     "tutorials/rock:63 map:why"
+   ]
+  },
+  {
+   "id": "4e2178af7a",
+   "text": "Press Check mono, then press it again to go back to stereo. Bass, snare and lead should all still be clear.",
+   "at": [
+    "studios/prod-master:15 pr_mono(ask)"
    ]
   },
   {
@@ -22317,6 +22844,13 @@
    "text": "Slow it down",
    "at": [
     "studios/sound-beating:16 measuring(goal)"
+   ]
+  },
+  {
+   "id": "4e718adef3",
+   "text": "The lead now has one narrow lift, far too strong, so that you can hear it move. Bring Lead EQ mid freq to between 1800 and 5500 Hz.",
+   "at": [
+    "studios/prod-eq:14 pr_set(ask)"
    ]
   },
   {
@@ -22492,6 +23026,13 @@
    ]
   },
   {
+   "id": "4ee3948379",
+   "text": "Em Am Em Am Em B7 Em Bm F#7 Bm",
+   "at": [
+    "scores/burgmuller-op100-18:13 map:text"
+   ]
+  },
+  {
    "id": "4ee9fb2e1a",
    "text": "A voice: folds that open and shut at the key, and a mouth of four resonances. JAW opens it (ee to ah), TONGUE brings it",
    "at": [
@@ -22587,13 +23128,6 @@
    ]
   },
   {
-   "id": "4f845b985b",
-   "text": "Less reverb on the lead than the backing chords keeps the melody intelligible while still belonging to the same space.",
-   "at": [
-    "studios/prod-space:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "4f8a126c1a",
    "text": "Moving title",
    "at": [
@@ -22677,6 +23211,13 @@
    ]
   },
   {
+   "id": "4fb8d14f3e",
+   "text": "Em F# D# B7 Em F# Bm/G Em7 Am D7 G Cmaj7 F#",
+   "at": [
+    "scores/bach-wtc1-prelude-10:14 map:text"
+   ]
+  },
+  {
    "id": "4fba657a25",
    "text": "Variations",
    "at": [
@@ -22688,10 +23229,24 @@
    "max": 20
   },
   {
+   "id": "4fbd922e8b",
+   "text": "The hair grips the string, drags it, and lets it slip, once for every vibration. A light bow hardly gets hold.",
+   "at": [
+    "studios/acoustics-bowed:17 ac_range(recap)"
+   ]
+  },
+  {
    "id": "4fc2c85b5f",
    "text": "Note Stretch 0% (1/64th)",
    "at": [
     "libraries/transform-lanes:38 map:title"
+   ]
+  },
+  {
+   "id": "4fc5066cf0",
+   "text": "Gm A D7 A Cm7 A C Gm Eb7 Dmaj7 C#7 Cmaj7 C#7 Cmaj7",
+   "at": [
+    "scores/chopin-prelude-22:15 map:text"
    ]
   },
   {
@@ -23023,7 +23578,7 @@
    "id": "50b9579083",
    "text": "Bb F7 Bb Eb Bb Eb Bb",
    "at": [
-    "scores/stille-nacht:21 map:text"
+    "scores/stille-nacht:14 map:text"
    ]
   },
   {
@@ -23151,6 +23706,13 @@
    ]
   },
   {
+   "id": "50fa1559a9",
+   "text": "Am7 G7 Am7 Cmaj7 Fmaj7 F# Em G7",
+   "at": [
+    "scores/chopin-prelude-1:14 map:text"
+   ]
+  },
+  {
    "id": "510140f868",
    "text": "Long notes",
    "at": [
@@ -23245,6 +23807,13 @@
    "text": "Four beats take just under two seconds. That’s how long your bass pattern will last.",
    "at": [
     "tutorials/acid:16 map:recap"
+   ]
+  },
+  {
+   "id": "515d7dfff0",
+   "text": "D Em7 A7 D E/D A Bm7 E7 A B/A Em F# D",
+   "at": [
+    "scores/bach-wtc1-prelude-5:14 map:text"
    ]
   },
   {
@@ -23497,6 +24066,13 @@
    ]
   },
   {
+   "id": "52510f810c",
+   "text": "Raise Drums Attack to between 10 and 35 ms. The snap of each stick gets past before the compressor closes.",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "5256063849",
    "text": "Change four hits of the drum.",
    "at": [
@@ -23561,6 +24137,13 @@
    ]
   },
   {
+   "id": "5280880048",
+   "text": "G Bm Em G C Am G A7 Em Fmaj7 C A7 D F#m7 D",
+   "at": [
+    "scores/bach-goldberg-09:15 map:text"
+   ]
+  },
+  {
    "id": "52896e4c22",
    "text": "Three operators with the recorded vibraphone's bar.",
    "at": [
@@ -23612,6 +24195,13 @@
    "max": 180
   },
   {
+   "id": "52c20691c8",
+   "text": "Width turns up whatever differs between left and right. One speaker cannot play that, so a very wide mix loses more on it.",
+   "at": [
+    "studios/prod-space:16 pr_set(recap)"
+   ]
+  },
+  {
    "id": "52c27db7f9",
    "text": "An octave above the flute.",
    "at": [
@@ -23652,6 +24242,13 @@
    "text": "DRIVEN INTO A SMALL CLOSED BOX",
    "at": [
     "effects/patch-cab-sim:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "52d9414f39",
+   "text": "Eb E Eb D Gm/F# D/F# Gm/F# Cm/D Gm Gm",
+   "at": [
+    "scores/bach-goldberg-15:15 map:text"
    ]
   },
   {
@@ -23800,15 +24397,6 @@
    ]
   },
   {
-   "id": "5350ce913d",
-   "text": "Gain staging and balance",
-   "at": [
-    "studios/prod-gain:1 @title",
-    "studios/prod-gain:9 map:title"
-   ],
-   "max": 40
-  },
-  {
    "id": "5356d18758",
    "text": "Doors Out",
    "at": [
@@ -23856,6 +24444,13 @@
    ]
   },
   {
+   "id": "5377f46922",
+   "text": "Am Bm Am7 Em Em C B Bm E7 Am E7 Am",
+   "at": [
+    "scores/bach-wtc1-fugue-20:13 map:text"
+   ]
+  },
+  {
    "id": "537cc2b5e5",
    "text": "Quintet Frost",
    "at": [
@@ -23890,6 +24485,13 @@
    "text": "Make a variation",
    "at": [
     "libraries/studio:58 map:title"
+   ]
+  },
+  {
+   "id": "53a7386747",
+   "text": "C Em Am",
+   "at": [
+    "scores/easy-brahms-lullaby:15 map:text"
    ]
   },
   {
@@ -24270,6 +24872,13 @@
    ]
   },
   {
+   "id": "548c2645d3",
+   "text": "Bm C# F#m C# F#7 Bm Em7 F# E F# Bm F#m Em D Gmaj7 Em A7 Bm Em A D E A B Em",
+   "at": [
+    "scores/bach-wtc1-prelude-24:15 map:text"
+   ]
+  },
+  {
    "id": "548e9457a5",
    "text": "Wood and water",
    "at": [
@@ -24412,13 +25021,6 @@
    "text": "A modelled concert grand.",
    "at": [
     "presets/kinds:607 map:about"
-   ]
-  },
-  {
-   "id": "55282bca10",
-   "text": "Keep master Stereo width between 90 and 130% for an open stage that stays phase-safe.",
-   "at": [
-    "studios/prod-space:16 pr_set(ask)"
    ]
   },
   {
@@ -24613,6 +25215,20 @@
    ]
   },
   {
+   "id": "55d3c4c427",
+   "text": "Let the hits through",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(goal)"
+   ]
+  },
+  {
+   "id": "55d50a088d",
+   "text": "When two parts share the same range, the louder hides the other. This is called masking.",
+   "at": [
+    "studios/prod-eq:12 pr_set(recap)"
+   ]
+  },
+  {
    "id": "55dc4d57bb",
    "text": "A piano hammer strikes the string once. The sound fades even while you hold the key down. Lower the sustained level to imitate that fade.",
    "at": [
@@ -24654,13 +25270,6 @@
    "text": "Noise in front of every drum: brushes, nearly.",
    "at": [
     "presets/more-machines:53 machine(about)"
-   ]
-  },
-  {
-   "id": "561497e8d0",
-   "text": "Raise Bow above half. The note catches sooner.",
-   "at": [
-    "studios/acoustics-bowed:17 ac_range(ask)"
    ]
   },
   {
@@ -24972,6 +25581,13 @@
    ]
   },
   {
+   "id": "570164f4c3",
+   "text": "F C Dm G Am",
+   "at": [
+    "scores/japan-sedo-no-danbatake:14 map:text"
+   ]
+  },
+  {
    "id": "570470d6a9",
    "text": "Starting a quarter of the way across leaves enough room to see the circle move towards the centre.",
    "at": [
@@ -25008,10 +25624,24 @@
    "max": 180
   },
   {
+   "id": "573c2ee1f3",
+   "text": "A mute blocks most of the bell. The low harmonics suffer most, so what is left sounds thin.",
+   "at": [
+    "studios/acoustics-winds:18 ac_range(recap)"
+   ]
+  },
+  {
    "id": "573fc704c0",
    "text": "Brighter",
    "at": [
     "studios/sound-partials:19 setting(goal)"
+   ]
+  },
+  {
+   "id": "5741ce5729",
+   "text": "Clear the lows from the keys",
+   "at": [
+    "studios/prod-eq:12 pr_set(goal)"
    ]
   },
   {
@@ -25044,17 +25674,17 @@
    ]
   },
   {
+   "id": "577d975ebc",
+   "text": "Raise Bow above half. The tone gets firmer and louder.",
+   "at": [
+    "studios/acoustics-bowed:17 ac_range(ask)"
+   ]
+  },
+  {
    "id": "578e6dad8d",
    "text": "RANGE",
    "at": [
     "libraries/euro-control:133 att(label)"
-   ]
-  },
-  {
-   "id": "5796ddc53b",
-   "text": "Higher ratios clamp louder peaks harder. Mild ratios (2:1–4:1) control dynamics transparently; higher ratios add character.",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(recap)"
    ]
   },
   {
@@ -25337,6 +25967,13 @@
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1",
    "at": [
     "courses/bass:170 bassline(text)"
+   ]
+  },
+  {
+   "id": "5886b1b206",
+   "text": "The nearer the bow is to the bridge, the wider the string swings at the same bow speed. It needs a firmer bow there too, and right at the bridge it is called sul ponticello.",
+   "at": [
+    "studios/acoustics-bowed:15 ac_range(recap)"
    ]
   },
   {
@@ -25628,13 +26265,6 @@
    "max": 40
   },
   {
-   "id": "59a5614455",
-   "text": "The pitch comes from the vocal folds, the vowel from the throat and mouth. They change separately.",
-   "at": [
-    "studios/acoustics-formants:18 ac_compare(recap)"
-   ]
-  },
-  {
    "id": "59a74a9412",
    "text": "An organ answers a bar later. Follow the tune up a fifth.",
    "at": [
@@ -25653,6 +26283,13 @@
    "text": "Press Show me. In the snare row, press steps 5 and 13 at the start of beats 2 and 4.",
    "at": [
     "tutorials/rock:46 map:ask"
+   ]
+  },
+  {
+   "id": "59b4de38bb",
+   "text": "G D/G A7 D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-07:14 map:text"
    ]
   },
   {
@@ -25953,6 +26590,13 @@
    "text": "A long falling kick, a snapping snare and ticking hats, all synthesised.",
    "at": [
     "presets/electronic:11 map:about"
+   ]
+  },
+  {
+   "id": "5adb10cda3",
+   "text": "E B E A D# G#m7 C#m7 F#m7 B B G#m/C# D#m D# E B G C Gm C7 A C# A#m E G# G#m",
+   "at": [
+    "scores/chopin-prelude-9:15 map:text"
    ]
   },
   {
@@ -26517,6 +27161,13 @@
    ]
   },
   {
+   "id": "5c788415ed",
+   "text": "Hard blowing steepens the wave inside the tube, and a steep wave is full of high harmonics.",
+   "at": [
+    "studios/acoustics-winds:16 ac_range(recap)"
+   ]
+  },
+  {
    "id": "5c7e3aec1f",
    "text": "Swarm",
    "at": [
@@ -26584,13 +27235,6 @@
    ]
   },
   {
-   "id": "5ccae5b263",
-   "text": "The player is part of the instrument: breath, lip and tongue all change the tube.",
-   "at": [
-    "studios/acoustics-winds:20 ac_explore(recap)"
-   ]
-  },
-  {
    "id": "5ccafb5024",
    "text": "One of them",
    "at": [
@@ -26612,6 +27256,13 @@
    ]
   },
   {
+   "id": "5ce31c1a77",
+   "text": "C G7 C Dm C G7 C",
+   "at": [
+    "scores/czerny-op821-02:13 map:text"
+   ]
+  },
+  {
    "id": "5cec6fd843",
    "text": "Bamboo warmth",
    "at": [
@@ -26623,6 +27274,20 @@
    "text": "A hole for the tune",
    "at": [
     "studios/sound-masking:15 setting(goal)"
+   ]
+  },
+  {
+   "id": "5cfe2f1b8d",
+   "text": "F C7 C F F Gm C7 F",
+   "at": [
+    "scores/czerny-op821-05:13 map:text"
+   ]
+  },
+  {
+   "id": "5d05300e74",
+   "text": "Bb Am Bb",
+   "at": [
+    "scores/der-mond-ist-aufgegangen:14 map:text"
    ]
   },
   {
@@ -27349,12 +28014,26 @@
    ]
   },
   {
+   "id": "5f4853ed87",
+   "text": "G C C Am/G D7/G G Gmaj7",
+   "at": [
+    "scores/beethoven-op79-1:13 map:text"
+   ]
+  },
+  {
    "id": "5f4c104ae5",
    "text": "Let the shutters sweep across the screen. Set Delay to zero for a single flash of colour on each turn.",
    "at": [
     "pictures/shutters:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5f5859dfa2",
+   "text": "F Gm/F C7 F F Dm C G7 C7",
+   "at": [
+    "scores/burgmuller-op100-05:13 map:text"
+   ]
   },
   {
    "id": "5f58e9a0ad",
@@ -27786,6 +28465,13 @@
    ]
   },
   {
+   "id": "60dde015e6",
+   "text": "Am B E Am E7 F E Am",
+   "at": [
+    "scores/handel-aylesford-19:14 map:text"
+   ]
+  },
+  {
    "id": "60de273d86",
    "text": "As long as you can",
    "at": [
@@ -27851,6 +28537,14 @@
    ]
   },
   {
+   "id": "6106facb9b",
+   "text": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
+   "at": [
+    "racks/vespers:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "610aa1970f",
    "text": "Raise Vowel above 90 percent. It passes A, E, I and O on the way to U.",
    "at": [
@@ -27902,13 +28596,6 @@
    "text": "Look for an ending",
    "at": [
     "studios/chance-walk:15 reaching(goal)"
-   ]
-  },
-  {
-   "id": "6121e241c8",
-   "text": "Dip boxy mids on bass",
-   "at": [
-    "studios/prod-eq:13 pr_set(goal)"
    ]
   },
   {
@@ -28094,13 +28781,6 @@
    ]
   },
   {
-   "id": "61b3b5d591",
-   "text": "Away from the bridge the bow loses its hold. Over the fingerboard it is called sul tasto, and it sounds soft and distant.",
-   "at": [
-    "studios/acoustics-bowed:16 ac_range(recap)"
-   ]
-  },
-  {
    "id": "61b8adf499",
    "text": "Sextant Toy Clavier",
    "at": [
@@ -28178,13 +28858,6 @@
    "text": "Leave breathing space",
    "at": [
     "studios/melody:39 tunestep(goal)"
-   ]
-  },
-  {
-   "id": "61da62e162",
-   "text": "Deep bass centered in mono sums cleanly on club rigs, vinyl, and phone speakers with maximum headroom.",
-   "at": [
-    "studios/prod-space:13 pr_set(recap)"
    ]
   },
   {
@@ -28278,6 +28951,13 @@
    ]
   },
   {
+   "id": "6230b9c3e2",
+   "text": "This is one gentle compressor on the whole mix. Since all the parts move together, they sound more like one band.",
+   "at": [
+    "studios/prod-master:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "62340dc315",
    "text": "Make it louder on the right, by 6 dB or more.",
    "at": [
@@ -28363,7 +29043,7 @@
    "id": "6270a19908",
    "text": "Keep your mix",
    "at": [
-    "libraries/production:62 map:goal"
+    "libraries/production:52 map:goal"
    ]
   },
   {
@@ -28481,10 +29161,10 @@
    ]
   },
   {
-   "id": "62c427700a",
-   "text": "Keys are crowding the bass. Pull Keys EQ low down to between 20 and 45 (-10 to -4 dB).",
+   "id": "62c75d3a13",
+   "text": "G D Em D7 G C D G",
    "at": [
-    "studios/prod-eq:12 pr_set(ask)"
+    "scores/bach-goldberg-14:14 map:text"
    ]
   },
   {
@@ -28891,6 +29571,13 @@
    "max": 180
   },
   {
+   "id": "64165c3d41",
+   "text": "Em D Em D D G C Am7 D D D7 D G",
+   "at": [
+    "scores/bach-goldberg-22:15 map:text"
+   ]
+  },
+  {
    "id": "641b3e678d",
    "text": "Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.",
    "at": [
@@ -28956,10 +29643,24 @@
    ]
   },
   {
+   "id": "644ddb5bde",
+   "text": "G G C G Am G D7 G",
+   "at": [
+    "scores/clementi-op42-18:15 map:text"
+   ]
+  },
+  {
    "id": "64527c8829",
    "text": "The clarinet is a pipe closed at one end, so its odd partials are the strong ones. That makes it sound hollow.",
    "at": [
     "studios/colour-voice:15 giving_sound(recap)"
+   ]
+  },
+  {
+   "id": "645c7ee0de",
+   "text": "F C7 C7 F D7 Gm C7 F",
+   "at": [
+    "scores/burgmuller-op100-08:13 map:text"
    ]
   },
   {
@@ -29026,6 +29727,14 @@
    "text": "More attack, less tail.",
    "at": [
     "presets/inserts:413 map:about"
+   ]
+  },
+  {
+   "id": "649ac2fdfc",
+   "text": "Hear it on one speaker",
+   "at": [
+    "studios/prod-master:15 pr_mono(goal)",
+    "studios/prod-space:17 pr_mono(goal)"
    ]
   },
   {
@@ -29211,13 +29920,6 @@
    "text": "Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them.",
    "at": [
     "libraries/euro-tools:94 @module about"
-   ]
-  },
-  {
-   "id": "651ad3aed5",
-   "text": "Pan keys to one side",
-   "at": [
-    "studios/prod-space:12 pr_set(goal)"
    ]
   },
   {
@@ -29635,6 +30337,13 @@
    ]
   },
   {
+   "id": "6640964b93",
+   "text": "F F F C Gm F C7 F F7 D7 G Gm F Am",
+   "at": [
+    "scores/o-little-town:14 map:text"
+   ]
+  },
+  {
    "id": "6643a8fef4",
    "text": "Change four places in what the leader sings.",
    "at": [
@@ -29736,13 +30445,6 @@
    "text": "Hear the octaves. Can you still follow two separate tunes?",
    "at": [
     "courses/counterpoint:104 card(text)"
-   ]
-  },
-  {
-   "id": "669f80e480",
-   "text": "Keep your bowed string.",
-   "at": [
-    "studios/acoustics-bowed:21 ac_keep(ask)"
    ]
   },
   {
@@ -29910,6 +30612,14 @@
    ]
   },
   {
+   "id": "67320b7d0c",
+   "text": "Left and right, near and far, and what is left on one speaker",
+   "at": [
+    "studios/prod-space:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "673629aba5",
    "text": "The mute a third of the way in: short, round notes for fast figures.",
    "at": [
@@ -29968,13 +30678,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "675de63453",
-   "text": "Good EQ solves frequency masking by carving space first, then making gentle musical boosts.",
-   "at": [
-    "studios/prod-eq:18 pr_keep(recap)"
    ]
   },
   {
@@ -30057,6 +30760,13 @@
    "text": "EURO NEURAL",
    "at": [
     "libraries/euro-units:172 @module"
+   ]
+  },
+  {
+   "id": "67b9ead106",
+   "text": "Fm Db/F Fm C7 Fm Db Fm C7 Fm Eb7 Ab Eb7 Ab Eb7 C/Ab Db7",
+   "at": [
+    "scores/beethoven-op2-1-4:14 map:text"
    ]
   },
   {
@@ -30232,6 +30942,13 @@
    "max": 180
   },
   {
+   "id": "6867f8c13f",
+   "text": "C G7 Am Dm C G C F C G7 C",
+   "at": [
+    "scores/czerny-op821-03:13 map:text"
+   ]
+  },
+  {
    "id": "686b7ad40c",
    "text": "How wide the pipe is. A wide one is mellower",
    "at": [
@@ -30379,6 +31096,13 @@
     "racks/taproot-monk:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "68f9423cfd",
+   "text": "Every key is held down. Raise Decay above three quarters, and the chord builds up.",
+   "at": [
+    "studios/acoustics-struck:17 ac_range(ask)"
+   ]
   },
   {
    "id": "68fae7a163",
@@ -30542,6 +31266,13 @@
    ]
   },
   {
+   "id": "6976c89034",
+   "text": "The balance of the faders does most of the work in a mix. What comes after is finer.",
+   "at": [
+    "studios/prod-gain:17 pr_keep(recap)"
+   ]
+  },
+  {
    "id": "6979baa61d",
    "text": "Taproot Clock",
    "at": [
@@ -30593,6 +31324,15 @@
    "at": [
     "instruments/wind-harp:8 knob(tip)"
    ]
+  },
+  {
+   "id": "699fd1b32f",
+   "text": "Space, stereo and depth",
+   "at": [
+    "studios/prod-space:1 @title",
+    "studios/prod-space:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "69a501ef40",
@@ -31272,6 +32012,13 @@
    ]
   },
   {
+   "id": "6bd1662425",
+   "text": "Em D D7 G F# G F# F#7 Bm A#",
+   "at": [
+    "scores/beethoven-op90-1:13 map:text"
+   ]
+  },
+  {
    "id": "6bd827ab77",
    "text": "Ripple every other loop",
    "at": [
@@ -31545,6 +32292,13 @@
    ]
   },
   {
+   "id": "6d1e093185",
+   "text": "D Em D G D G D",
+   "at": [
+    "scores/stille-nacht-first:13 map:text"
+   ]
+  },
+  {
    "id": "6d1fdcd724",
    "text": "Follow each of the four bells. Look at its line and listen for it.",
    "at": [
@@ -31669,6 +32423,13 @@
    "text": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
    "at": [
     "libraries/euro-control:214 @module about"
+   ]
+  },
+  {
+   "id": "6d7d872862",
+   "text": "C C7 F Dm7 C C7 F C7",
+   "at": [
+    "scores/burgmuller-op100-17:13 map:text"
    ]
   },
   {
@@ -31842,6 +32603,15 @@
    ]
   },
   {
+   "id": "6e268e3ac4",
+   "text": "Gain and balance",
+   "at": [
+    "studios/prod-gain:1 @title",
+    "studios/prod-gain:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6e28bf1a54",
    "text": "Compare the long C with the short B♭ just after it. If the attack takes too long, that B♭ ends before it gets bright.",
    "at": [
@@ -31965,13 +32735,6 @@
    ]
   },
   {
-   "id": "6e8f77ad2f",
-   "text": "Toggle Bypass A/B at least twice. Listen critically to whether the mix actually sounds clearer with EQ engaged.",
-   "at": [
-    "studios/prod-eq:17 pr_ab(ask)"
-   ]
-  },
-  {
    "id": "6e9f81fbff",
    "text": "Press AHEAD one push at a time until B’s lines meet A’s.",
    "at": [
@@ -32055,6 +32818,13 @@
    "max": 180
   },
   {
+   "id": "6ec32c3186",
+   "text": "F C Am F F Gm7 Dm7 C7 F",
+   "at": [
+    "scores/czerny-op821-10:14 map:text"
+   ]
+  },
+  {
    "id": "6ec3966d46",
    "text": "Two notes only, a root and a fifth. A rock guitarist slides one hand shape along the neck, and it is the same idea.",
    "at": [
@@ -32126,13 +32896,6 @@
     "racks/chandelier:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "6ef89b38e8",
-   "text": "Soloing confirms what a track actually contributes, while judging level always happens in context with the whole mix.",
-   "at": [
-    "studios/prod-gain:16 pr_solo(recap)"
-   ]
   },
   {
    "id": "6f0a4f3424",
@@ -32948,6 +33711,13 @@
    ]
   },
   {
+   "id": "717d6f2019",
+   "text": "Raise Speed above 85 percent. In the middle, the bow stands still.",
+   "at": [
+    "studios/acoustics-bowed:18 ac_range(ask)"
+   ]
+  },
+  {
    "id": "717f0f340d",
    "text": "All three parts share their patterns. We’ll need separate ones for the break in Verse 2.",
    "at": [
@@ -33041,13 +33811,6 @@
    "max": 180
   },
   {
-   "id": "71ce31fbb7",
-   "text": "Moderate stereo widening adds air, while extreme widening causes hollow phase cancellation when folded to mono.",
-   "at": [
-    "studios/prod-space:16 pr_set(recap)"
-   ]
-  },
-  {
    "id": "71d1df362a",
    "text": "Subtract the angle from 255 and the clock runs backwards.",
    "at": [
@@ -33115,6 +33878,13 @@
    "text": "A sine bent by a curve: clean when soft, buzzing when hard.",
    "at": [
     "presets/bass:329 map:about"
+   ]
+  },
+  {
+   "id": "71f11170b6",
+   "text": "Em Dm",
+   "at": [
+    "scores/hickory-dickory-dock:15 map:text"
    ]
   },
   {
@@ -33198,6 +33968,13 @@
    ]
   },
   {
+   "id": "72165d663a",
+   "text": "Ab Cm Gm F# Eb Fm Eb G Fm Cm Cm B",
+   "at": [
+    "scores/bach-wtc1-fugue-2:14 map:text"
+   ]
+  },
+  {
    "id": "7219191883",
    "text": "Doors In",
    "at": [
@@ -33206,17 +33983,17 @@
    "max": 40
   },
   {
+   "id": "721c1ff706",
+   "text": "E Dm Bm Am",
+   "at": [
+    "scores/japan-kayo-kami:13 map:text"
+   ]
+  },
+  {
    "id": "721f15850a",
    "text": "Three in eight",
    "at": [
     "studios/chance-even:11 counting(goal)"
-   ]
-  },
-  {
-   "id": "7235471332",
-   "text": "Raise Open above three quarters. The other strings answer.",
-   "at": [
-    "studios/acoustics-bowed:19 ac_range(ask)"
    ]
   },
   {
@@ -33309,6 +34086,13 @@
    ]
   },
   {
+   "id": "72c005c748",
+   "text": "C Am G D C F C",
+   "at": [
+    "scores/happy-birthday:15 map:text"
+   ]
+  },
+  {
    "id": "72cf1da87d",
    "text": "Whose turn is it?",
    "at": [
@@ -33320,6 +34104,13 @@
    "text": "Twin shells, snappy HP noise.",
    "at": [
     "presets/recipes:33 map:about"
+   ]
+  },
+  {
+   "id": "72ddfdc624",
+   "text": "C Em G C G C",
+   "at": [
+    "scores/frere-jacques:15 map:text"
    ]
   },
   {
@@ -33415,13 +34206,6 @@
    "max": 180
   },
   {
-   "id": "733e3ebe12",
-   "text": "Keep your finished master.",
-   "at": [
-    "studios/prod-master:17 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "7356f1fee0",
    "text": "Put the player where you want. Change two things.",
    "at": [
@@ -33450,13 +34234,6 @@
     "theory/kirnberger-3:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "7369c70413",
-   "text": "Keep this balanced starting mix.",
-   "at": [
-    "studios/prod-gain:17 pr_keep(ask)"
-   ]
   },
   {
    "id": "737188587f",
@@ -33536,13 +34313,6 @@
     "theory/darbari:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "73a8294089",
-   "text": "Leaving about 1 dB below zero protects against inter-sample clipping when audio is encoded to AAC, MP3, or streamed.",
-   "at": [
-    "studios/prod-master:14 pr_set(recap)"
-   ]
   },
   {
    "id": "73b2381edb",
@@ -33737,13 +34507,6 @@
    "max": 40
   },
   {
-   "id": "7459808ea7",
-   "text": "Push keys back with reverb",
-   "at": [
-    "studios/prod-space:14 pr_set(goal)"
-   ]
-  },
-  {
    "id": "745e9fb944",
    "text": "Tandem Cobbles",
    "at": [
@@ -33802,6 +34565,13 @@
    ]
   },
   {
+   "id": "74b523f682",
+   "text": "Em Am G Am F A7 Dm C Dm A A7",
+   "at": [
+    "scores/bach-wtc1-fugue-6:13 map:text"
+   ]
+  },
+  {
    "id": "74b5f25c3b",
    "text": "A recorded ocean drum, rolled slowly.",
    "at": [
@@ -33828,6 +34598,13 @@
    "text": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the",
    "at": [
     "libraries/hundred:185 @module about"
+   ]
+  },
+  {
+   "id": "74be361b3e",
+   "text": "E7 A D A G# A Bm E7 Amaj7 G# A C#m7 E7 F#m7 E",
+   "at": [
+    "scores/handel-aylesford-18:15 map:text"
    ]
   },
   {
@@ -33953,6 +34730,13 @@
    "text": "In between",
    "at": [
     "studios/voices-kotekan:19 singing(goal)"
+   ]
+  },
+  {
+   "id": "7538a38c3d",
+   "text": "Pull Drums Threshold down to between −39 and −27 dB. Every hit that rises above that line is turned down.",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(ask)"
    ]
   },
   {
@@ -34462,6 +35246,20 @@
    ]
   },
   {
+   "id": "76c8ac7496",
+   "text": "G D7 G Am G D7 G",
+   "at": [
+    "scores/czerny-op821-16:13 map:text"
+   ]
+  },
+  {
+   "id": "76cc314ff7",
+   "text": "A hard mallet bounces off quickly. A short blow wakes the high partials, the many tones above the note.",
+   "at": [
+    "studios/acoustics-struck:15 ac_range(recap)"
+   ]
+  },
+  {
    "id": "76cdac9309",
    "text": "Lydian: a major scale with a high fourth.",
    "at": [
@@ -34496,6 +35294,13 @@
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
     "libraries/east:123 @module about"
+   ]
+  },
+  {
+   "id": "76eaf68e5e",
+   "text": "G C Dm G C",
+   "at": [
+    "scores/polly-put-the-kettle-on:15 map:text"
    ]
   },
   {
@@ -34571,6 +35376,13 @@
    "text": "Organ drawbar tone",
    "at": [
     "libraries/gm-bank:354 control(tip)"
+   ]
+  },
+  {
+   "id": "773f2cf625",
+   "text": "F Dm7 F C F",
+   "at": [
+    "scores/schumann-op68-07:14 map:text"
    ]
   },
   {
@@ -34678,13 +35490,6 @@
    ]
   },
   {
-   "id": "77919db077",
-   "text": "The hair grips the string, drags it, and lets it slip, once for every vibration. A light bow takes longer to get hold.",
-   "at": [
-    "studios/acoustics-bowed:17 ac_range(recap)"
-   ]
-  },
-  {
    "id": "7793ff047b",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight diamonds.",
    "at": [
@@ -34783,6 +35588,13 @@
    ]
   },
   {
+   "id": "77dfecbf10",
+   "text": "C G G7 G7 C Dm G",
+   "at": [
+    "scores/kuhlau-op20-1-allegro:13 map:text"
+   ]
+  },
+  {
    "id": "77e7e78b05",
    "text": "ROOT",
    "at": [
@@ -34856,6 +35668,13 @@
    ]
   },
   {
+   "id": "783a1b3027",
+   "text": "F Am7 C7 C7 Gm Am F D Fmaj7 F G7 C",
+   "at": [
+    "scores/kuhlau-op20-1-andante:14 map:text"
+   ]
+  },
+  {
    "id": "783b7e33f7",
    "text": "A rim pattern over a soft two-beat bass at 128.",
    "at": [
@@ -34895,13 +35714,6 @@
    "text": "The page says 1 = C or 1 = E at the top, and the rest stays. Rousseau, in 1742, offered France a system of numbers for just this.",
    "at": [
     "studios/writing-numbers:16 moved(recap)"
-   ]
-  },
-  {
-   "id": "785533cb98",
-   "text": "Seat the bass under kick",
-   "at": [
-    "studios/prod-gain:13 pr_set(goal)"
    ]
   },
   {
@@ -35248,20 +36060,19 @@
    "max": 180
   },
   {
+   "id": "796db17aaf",
+   "text": "Em Em Am Bm F C Am",
+   "at": [
+    "scores/japan-horete-kayouni:14 map:text"
+   ]
+  },
+  {
    "id": "7973f8facd",
    "text": "Diag R",
    "at": [
     "wipes/05-diag-r:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "79764c7ae0",
-   "text": "Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check",
-   "at": [
-    "studios/prod-master:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "799a07f6e5",
@@ -35278,6 +36089,13 @@
     "racks/roundelay-spindle:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "79a2d920e5",
+   "text": "Every note is many tones at once, its harmonics. A clarinet is shut at the reed, so its low notes favour the 1st, 3rd and 5th, and that sounds hollow.",
+   "at": [
+    "studios/acoustics-winds:15 ac_compare(recap)"
+   ]
   },
   {
    "id": "79a777334d",
@@ -35299,13 +36117,6 @@
    "text": "Four beats a turn out of the chimney.",
    "at": [
     "presets/wild:180 sound(about)"
-   ]
-  },
-  {
-   "id": "79b3e6439b",
-   "text": "Add gentle lead presence",
-   "at": [
-    "studios/prod-eq:15 pr_set(goal)"
    ]
   },
   {
@@ -35447,6 +36258,13 @@
     "theory/two-pipers:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7a3a95202c",
+   "text": "Gm F# Dm E Cm D7 Gm Ab D Gm Gm F/D Dm/Bb Gm A Dm Eb Dm Gm D",
+   "at": [
+    "scores/bach-goldberg-21:15 map:text"
+   ]
   },
   {
    "id": "7a3ffd9a70",
@@ -35612,13 +36430,6 @@
    "max": 180
   },
   {
-   "id": "7b098f9277",
-   "text": "Lower Drums Threshold between 35 and 55 so only the louder snare and kick peaks cross the knee.",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "7b0b7a6058",
    "text": "HARMONY LAB",
    "at": [
@@ -35691,6 +36502,13 @@
    "text": "A little more lean",
    "at": [
     "studios/chords-sevenths:11 choosing(goal)"
+   ]
+  },
+  {
+   "id": "7b536caeab",
+   "text": "Am C/A C B E Am C/A C B",
+   "at": [
+    "scores/schumann-op68-06:14 map:text"
    ]
   },
   {
@@ -35814,6 +36632,13 @@
     "studios/rhythm-usul:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "7bcaa19408",
+   "text": "C#m Bm A G# A G F#m E# F#m E D Amaj7 G# G# C#m D#m C#m G# G# E",
+   "at": [
+    "scores/chopin-prelude-op45:14 map:text"
+   ]
   },
   {
    "id": "7bd0d05e4d",
@@ -36272,6 +37097,20 @@
    ]
   },
   {
+   "id": "7d111c2f49",
+   "text": "Fmaj7 F Bb C F C F C7 F C7",
+   "at": [
+    "scores/anna-magdalena-113:14 map:text"
+   ]
+  },
+  {
+   "id": "7d13720237",
+   "text": "Press Add to my song to use this choir in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-formants:20 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "7d196b86e7",
    "text": "Now give the stranger a page with lines.",
    "at": [
@@ -36366,13 +37205,6 @@
    "text": "Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of",
    "at": [
     "libraries/euro-voices:104 @module about"
-   ]
-  },
-  {
-   "id": "7d839739ce",
-   "text": "A clarinet is shut at the reed, so its low notes favour odd harmonics. The others give the whole series.",
-   "at": [
-    "studios/acoustics-winds:15 ac_compare(recap)"
    ]
   },
   {
@@ -36644,6 +37476,13 @@
    ]
   },
   {
+   "id": "7e3ea29a88",
+   "text": "Db Gb Db Ab Ab Db Db Gb Db Ab Ab7 Db/Gb",
+   "at": [
+    "scores/beethoven-appassionata-2:14 map:text"
+   ]
+  },
+  {
    "id": "7e432dedb7",
    "text": "Be the second piper",
    "at": [
@@ -36687,6 +37526,13 @@
    ]
   },
   {
+   "id": "7e6cb1f7ac",
+   "text": "G A D Em7 A D G Am7 G7 Am7 Bm A7 G A7 D G D",
+   "at": [
+    "scores/bach-goldberg-28:15 map:text"
+   ]
+  },
+  {
    "id": "7e6f9cc095",
    "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
    "at": [
@@ -36705,6 +37551,13 @@
    "text": "LAST",
    "at": [
     "libraries/euro-tools:184 count(label)"
+   ]
+  },
+  {
+   "id": "7e7e15716a",
+   "text": "G C G D Em Am B E7 A7 D7 G D7 G C A7 D D",
+   "at": [
+    "scores/tchaikovsky-morning-prayer:14 map:text"
    ]
   },
   {
@@ -36794,6 +37647,13 @@
    "text": "Four waves, one stick",
    "at": [
     "sounds/digital:8 map:title"
+   ]
+  },
+  {
+   "id": "7ee356e28e",
+   "text": "The bow feeds the string without a break, so a bowed note can last, and grow.",
+   "at": [
+    "studios/acoustics-bowed:22 ac_keep(recap)"
    ]
   },
   {
@@ -36913,6 +37773,13 @@
    ]
   },
   {
+   "id": "7f67cd2674",
+   "text": "Em Dm Am G7 Em",
+   "at": [
+    "scores/japan-fuku-ju-so:13 map:text"
+   ]
+  },
+  {
    "id": "7f69421e9b",
    "text": "Marble",
    "at": [
@@ -36978,6 +37845,13 @@
    "text": "Build a rondo",
    "at": [
     "studios/form-rondo:13 ordering(goal)"
+   ]
+  },
+  {
+   "id": "7fc1530542",
+   "text": "Warm the drums",
+   "at": [
+    "studios/prod-master:12 pr_set(goal)"
    ]
   },
   {
@@ -37161,6 +38035,13 @@
    "text": "Turn the twelfth down until it is no longer a note: between 25 and 45.",
    "at": [
     "studios/colour-doubling:14 weighing(ask)"
+   ]
+  },
+  {
+   "id": "8039314069",
+   "text": "F C7 F F7 Bb F C7 F",
+   "at": [
+    "scores/czerny-op821-06:13 map:text"
    ]
   },
   {
@@ -37712,6 +38593,13 @@
    "max": 40
   },
   {
+   "id": "827e9b520f",
+   "text": "Raise Keys Reverb send to between 40 and 65%. The chords move further into the room, and it answers from both sides.",
+   "at": [
+    "studios/prod-space:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "82810cb971",
    "text": "Square",
    "at": [
@@ -37784,14 +38672,6 @@
    "at": [
     "studios/voices-bulgaria:14 shifting(recap)"
    ]
-  },
-  {
-   "id": "82bf754bdf",
-   "text": "What the hammer does, how long things ring, and why a bell sounds out of tune",
-   "at": [
-    "studios/acoustics-struck:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "82c22165ee",
@@ -38090,6 +38970,13 @@
    ]
   },
   {
+   "id": "83dd274397",
+   "text": "Dm F/D Dm",
+   "at": [
+    "scores/chopin-prelude-24:14 map:text"
+   ]
+  },
+  {
    "id": "83e27b6147",
    "text": "A brass tangent pressed on a string.",
    "at": [
@@ -38211,13 +39098,6 @@
    "text": "Moon",
    "at": [
     "pictures/80-city:8 slider(label)"
-   ]
-  },
-  {
-   "id": "846bbbe1c8",
-   "text": "Raise Speed above 85 percent. Halfway, the bow stands still.",
-   "at": [
-    "studios/acoustics-bowed:18 ac_range(ask)"
    ]
   },
   {
@@ -38367,13 +39247,6 @@
    "max": 40
   },
   {
-   "id": "850dc6ce9f",
-   "text": "Warm drive on drums",
-   "at": [
-    "studios/prod-master:12 pr_set(goal)"
-   ]
-  },
-  {
    "id": "851362d2d7",
    "text": "Harmonize +3rd",
    "at": [
@@ -38505,6 +39378,13 @@
    ]
   },
   {
+   "id": "8574502ffc",
+   "text": "Cmaj7 Em B C B7 Am B E B G7 F# F#7 Bm D F# F#7",
+   "at": [
+    "scores/chopin-nocturne-op72-1:15 map:text"
+   ]
+  },
+  {
    "id": "857e215115",
    "text": "That is lancaran, whole.",
    "at": [
@@ -38563,6 +39443,13 @@
     "wipes/26-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "85a9458f77",
+   "text": "Ab Eb Ab Bbm Eb7 Ab Fm7 Bbm Db Eb7",
+   "at": [
+    "scores/bach-wtc1-prelude-17:14 map:text"
+   ]
   },
   {
    "id": "85aa597977",
@@ -38983,6 +39870,13 @@
    ]
   },
   {
+   "id": "87289d0ae3",
+   "text": "Ab G Fm C7 Fm C Fm Fm7 Bbm7 Ab Eb7 Ab Eb",
+   "at": [
+    "scores/beethoven-op2-1-3:14 map:text"
+   ]
+  },
+  {
    "id": "872aef917f",
    "text": "Lips buzz a slide tube joined to an organ pipe.",
    "at": [
@@ -39147,13 +40041,6 @@
    ]
   },
   {
-   "id": "87b05e924f",
-   "text": "Check the bass alone",
-   "at": [
-    "studios/prod-gain:16 pr_solo(goal)"
-   ]
-  },
-  {
    "id": "87b639bf63",
    "text": "d2@4 f2@4 ab2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 eb2@4 g2@4 a2@4 | c2@4 eb2@4 g2@4 c#2@4 | d2@4 f2@4 ab2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 eb2@4 g2@4 a2@4 | c2@4 eb2@4 g2@4 c#2@4",
    "at": [
@@ -39312,6 +40199,13 @@
    "at": [
     "libraries/euro-models:15 pot(label)",
     "libraries/euro-models:132 pot(label)"
+   ]
+  },
+  {
+   "id": "880b460ff4",
+   "text": "Am G7",
+   "at": [
+    "scores/japan-gosho-no-oniwa:13 map:text"
    ]
   },
   {
@@ -40011,6 +40905,13 @@
    "max": 40
   },
   {
+   "id": "8ac46d50a8",
+   "text": "G C G G C Cmaj7",
+   "at": [
+    "scores/schumann-op68-14:14 map:text"
+   ]
+  },
+  {
    "id": "8ac82b7ae2",
    "text": "The 248 arbitrary function generator: sixteen stages, each a voltage (V1 to V16, 0 to 1 or octaves into a PITCH) and",
    "at": [
@@ -40143,6 +41044,13 @@
    "max": 40
   },
   {
+   "id": "8b2419671f",
+   "text": "D C# D Bm/G F#m Bm G D A D C# D Em F#m Bm Em D A D",
+   "at": [
+    "scores/handel-aylesford-10:15 map:text"
+   ]
+  },
+  {
    "id": "8b26ed8fff",
    "text": "Worn disc",
    "at": [
@@ -40226,14 +41134,6 @@
    "at": [
     "presets/inserts:435 map:about"
    ]
-  },
-  {
-   "id": "8b64f2fe80",
-   "text": "Headroom, foundation balance, and avoiding clipping before reaching for EQ or compression",
-   "at": [
-    "studios/prod-gain:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8b73de7eb0",
@@ -40494,6 +41394,13 @@
    "text": "Behind the beat",
    "at": [
     "studios/words-flow:15 slider(label)"
+   ]
+  },
+  {
+   "id": "8c5e68a537",
+   "text": "A D A A E7 E7 E B B E B B E D F#m7 A Bm A C#m A",
+   "at": [
+    "scores/in-der-ferne:16 map:text"
    ]
   },
   {
@@ -40801,6 +41708,13 @@
    "max": 180
   },
   {
+   "id": "8d48cd54a0",
+   "text": "C F C Fmaj7 G7 C Dm7 G7 C D7 G Em7 A7 Dm E7 Am",
+   "at": [
+    "scores/bach-wtc2-prelude-1:14 map:text"
+   ]
+  },
+  {
    "id": "8d56fc1f64",
    "text": "Twelve bars from twelve numbers. 2b is the flat third.",
    "at": [
@@ -40820,6 +41734,13 @@
    "text": "Change four strokes of any gong but the largest.",
    "at": [
     "studios/rhythm-colotomy:18 making(ask)"
+   ]
+  },
+  {
+   "id": "8d5a12f15b",
+   "text": "Am G# Am G# Am F# B Em",
+   "at": [
+    "scores/schumann-op68-11:14 map:text"
    ]
   },
   {
@@ -40900,6 +41821,13 @@
    ]
   },
   {
+   "id": "8d7435098d",
+   "text": "F Bb C7/F F G7 C A7 Dm C7 Dm A7 Dm Gm Bb Dm",
+   "at": [
+    "scores/bach-wtc1-prelude-11:14 map:text"
+   ]
+  },
+  {
    "id": "8d7e85e7fa",
    "text": "Bellwether Wreck",
    "at": [
@@ -40928,13 +41856,6 @@
     "libraries/studios:152 map:labels"
    ],
    "max": 14
-  },
-  {
-   "id": "8d9dca1b45",
-   "text": "A mix that reads cleanly while quiet usually translates far better across headphones, laptops, and clubs.",
-   "at": [
-    "studios/prod-gain:15 pr_set(recap)"
-   ]
   },
   {
    "id": "8d9ee41228",
@@ -41173,10 +42094,24 @@
    ]
   },
   {
+   "id": "8e6efea0ce",
+   "text": "Ab Eb Abmaj7 Db/Eb Db Ab Fm7 F Fm Ab Eb",
+   "at": [
+    "scores/heidenroslein-werner:16 map:text"
+   ]
+  },
+  {
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
     "presets/keys:359 map:about"
+   ]
+  },
+  {
+   "id": "8e79924638",
+   "text": "Bring Drums Ratio down to between 2:1 and 4:1. At 4:1, a hit 4 dB over the line comes out 1 dB over it.",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(ask)"
    ]
   },
   {
@@ -41454,13 +42389,6 @@
    ]
   },
   {
-   "id": "8f66ffdbab",
-   "text": "Raise Size above three quarters. The singers seem smaller, on the same notes.",
-   "at": [
-    "studios/acoustics-formants:16 ac_range(ask)"
-   ]
-  },
-  {
    "id": "8f6a095617",
    "text": "You’ve shortened the filter movement. The low part of a note can still carry on after the buzz fades.",
    "at": [
@@ -41621,6 +42549,13 @@
     "pictures/diamonds:65 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "8ff586d5b1",
+   "text": "Dm C",
+   "at": [
+    "scores/japan-suiryo-bushi:14 map:text"
+   ]
   },
   {
    "id": "8ffb736ed9",
@@ -41935,6 +42870,13 @@
    ]
   },
   {
+   "id": "90d5889b3e",
+   "text": "If the tune is easy to follow when it is quiet, the balance works. Turn your speakers down now and then to check.",
+   "at": [
+    "studios/prod-gain:15 pr_set(recap)"
+   ]
+  },
+  {
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
@@ -42015,13 +42957,6 @@
     "studios/voices-georgia:13 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "912448cd31",
-   "text": "Add subtle Drive on Drums (between 12 and 32%) to gently round peaks and add harmonic weight.",
-   "at": [
-    "studios/prod-master:12 pr_set(ask)"
-   ]
   },
   {
    "id": "913168c0dd",
@@ -42118,6 +43053,15 @@
    "max": 40
   },
   {
+   "id": "9178729a98",
+   "text": "Hear it with and without",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(goal)",
+    "studios/prod-eq:17 pr_ab(goal)",
+    "studios/prod-master:16 pr_ab(goal)"
+   ]
+  },
+  {
    "id": "917ae402e9",
    "text": "Strings on a deep bowl, no frets.",
    "at": [
@@ -42154,6 +43098,14 @@
    "at": [
     "presets/guitar:515 map:about"
    ]
+  },
+  {
+   "id": "9190a65c80",
+   "text": "Two parts in the same range hide each other: cut one, then lift the other",
+   "at": [
+    "studios/prod-eq:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "919dfd10e7",
@@ -42197,13 +43149,6 @@
    "text": "This noise is narrow, and you hear the beeps. Widen it until they are gone.",
    "at": [
     "studios/sound-masking:13 setting(ask)"
-   ]
-  },
-  {
-   "id": "91cac211b4",
-   "text": "Subtractive EQ cuts overlapping resonances before boosting anything else, preserving headroom and clarity.",
-   "at": [
-    "studios/prod-eq:13 pr_set(recap)"
    ]
   },
   {
@@ -42398,6 +43343,13 @@
    "max": 180
   },
   {
+   "id": "926be61e77",
+   "text": "Fm Db/F Fm Fm G C Bbm C F7 Gb F Bbm Eb7 Ab Ab Bbm Eb Fm Eb",
+   "at": [
+    "scores/bach-wtc1-prelude-12:15 map:text"
+   ]
+  },
+  {
    "id": "92713d4709",
    "text": "seed",
    "at": [
@@ -42509,6 +43461,13 @@
    "max": 180
   },
   {
+   "id": "92ba2406f1",
+   "text": "G Am/G G Am G D G Am G D G",
+   "at": [
+    "scores/clementi-op42-19:15 map:text"
+   ]
+  },
+  {
    "id": "92bb4d6bbd",
    "text": "The seventh harmonic",
    "at": [
@@ -42522,6 +43481,13 @@
     "racks/taproot-seedling:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "92c0da1424",
+   "text": "Bb Eb Bb F7 Dm F7 Bb Bb F7 Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-11:14 map:text"
+   ]
   },
   {
    "id": "92d15b75e3",
@@ -42917,6 +43883,13 @@
    ]
   },
   {
+   "id": "941c95418e",
+   "text": "Eb Ab Fm7 Bb Eb",
+   "at": [
+    "scores/beethoven-woo82:13 map:text"
+   ]
+  },
+  {
    "id": "942b38a948",
    "text": "Waves worked out from numbers: one that bends another, and tables to travel through.",
    "at": [
@@ -42935,6 +43908,13 @@
    "text": "Go on, one note at a time, until you have heard all twelve places. Stay a little at each.",
    "at": [
     "studios/chance-phase:12 trying(ask)"
+   ]
+  },
+  {
+   "id": "942dadb9dd",
+   "text": "Press Bypass A/B twice: once to hear the mix without your EQ, once to bring it back.",
+   "at": [
+    "studios/prod-eq:17 pr_ab(ask)"
    ]
   },
   {
@@ -43400,6 +44380,13 @@
    "text": "Write I, IV, V and I with each root in the bass and doubled. Check the ranges and the gaps between voices.",
    "at": [
     "courses/harmony:58 task(text)"
+   ]
+  },
+  {
+   "id": "959d0646d5",
+   "text": "F Bb C Gm F F Em C G7",
+   "at": [
+    "scores/bach-wtc1-fugue-11:13 map:text"
    ]
   },
   {
@@ -43917,6 +44904,13 @@
    "max": 40
   },
   {
+   "id": "978406ffa0",
+   "text": "Compression should steady a beat, not flatten it. If the drums sound dull with it, raise the threshold.",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(recap)"
+   ]
+  },
+  {
    "id": "978853789f",
    "text": "Go back to Tintal, and change four strokes.",
    "at": [
@@ -44087,6 +45081,13 @@
    "max": 40
   },
   {
+   "id": "9815516025",
+   "text": "Bb Cm Dm/C F7 Bb Eb Dm F7 Bb",
+   "at": [
+    "scores/czerny-op821-13:14 map:text"
+   ]
+  },
+  {
    "id": "981e92b1ce",
    "text": "Drums",
    "at": [
@@ -44095,10 +45096,10 @@
    ]
   },
   {
-   "id": "9825fdf891",
-   "text": "Hard blowing steepens the wave inside the tube, and a steep wave is full of high partials.",
+   "id": "98254af4b3",
+   "text": "Em A/G D Gm F#m Bm7 C#m A Dm C#m F#/C# B7",
    "at": [
-    "studios/acoustics-winds:16 ac_range(recap)"
+    "scores/chopin-prelude-5:15 map:text"
    ]
   },
   {
@@ -44306,6 +45307,13 @@
    ]
   },
   {
+   "id": "98b1482707",
+   "text": "The lead is lost in the hall. Pull Lead Reverb send down to between 14 and 32%.",
+   "at": [
+    "studios/prod-space:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "98b8f477c5",
    "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
    "at": [
@@ -44363,6 +45371,13 @@
     "wipes/136-clover:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "98df6826d4",
+   "text": "Push the keys back",
+   "at": [
+    "studios/prod-space:14 pr_set(goal)"
+   ]
   },
   {
    "id": "98e96c1070",
@@ -44513,6 +45528,13 @@
    ]
   },
   {
+   "id": "995832cd74",
+   "text": "Pull Bass EQ mid down to between −8 and −3 dB. The bass keeps its depth and gives up some room above it.",
+   "at": [
+    "studios/prod-eq:13 pr_set(ask)"
+   ]
+  },
+  {
    "id": "99591fdee4",
    "text": "You’ve set the starting position. The end is still in the middle, so the circle moves to the right.",
    "at": [
@@ -44602,13 +45624,6 @@
    ],
    "vars": [
     "n"
-   ]
-  },
-  {
-   "id": "999d97c9be",
-   "text": "Close to the bridge the high partials come out. Players call it sul ponticello.",
-   "at": [
-    "studios/acoustics-bowed:15 ac_range(recap)"
    ]
   },
   {
@@ -44735,6 +45750,13 @@
    "max": 40
   },
   {
+   "id": "9a365ea6e4",
+   "text": "Keep the bass in the middle",
+   "at": [
+    "studios/prod-space:13 pr_set(goal)"
+   ]
+  },
+  {
    "id": "9a40a4114a",
    "text": "One saw and the octave under it, struck by every key.",
    "at": [
@@ -44753,7 +45775,7 @@
    "id": "9a4230f928",
    "text": "G D Am G Em D G D Em C G D G D G D G C/B",
    "at": [
-    "scores/old-hundredth:20 map:text"
+    "scores/old-hundredth:15 map:text"
    ]
   },
   {
@@ -44859,6 +45881,13 @@
     "racks/tandem-cobbles:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9a82771305",
+   "text": "G D Em D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-08:14 map:text"
+   ]
   },
   {
    "id": "9a927fdb5e",
@@ -45063,6 +46092,13 @@
    ]
   },
   {
+   "id": "9b09e1ed98",
+   "text": "Raise Bus glue to between 18 and 42%. When a drum hits, everything else dips slightly with it.",
+   "at": [
+    "studios/prod-master:13 pr_set(ask)"
+   ]
+  },
+  {
    "id": "9b1d673006",
    "text": "The rub",
    "at": [
@@ -45140,6 +46176,13 @@
     "pictures/marble:77 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9b77d010a2",
+   "text": "Em D#m Em Am Em D# Em F#m B",
+   "at": [
+    "scores/schumann-op68-16:14 map:text"
+   ]
   },
   {
    "id": "9b7b24d296",
@@ -45485,6 +46528,13 @@
    ]
   },
   {
+   "id": "9caa201f3a",
+   "text": "Bb Bb F7 Am F7 Bb Dm D Eb Bb Cm7 C7",
+   "at": [
+    "scores/beethoven-tempest-2:14 map:text"
+   ]
+  },
+  {
    "id": "9ccc7f8f6c",
    "text": "Triphammer",
    "at": [
@@ -45497,6 +46547,13 @@
    "text": "One stroke moved by one place, and it is another music.",
    "at": [
     "studios/rhythm-clave:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "9ce2ed68d8",
+   "text": "Bb Dm Cm F7 F7 Bb Gm C7",
+   "at": [
+    "scores/handel-aylesford-13:15 map:text"
    ]
   },
   {
@@ -45554,6 +46611,13 @@
    "text": "F F Dm G7 G C",
    "at": [
     "scores/bach-invention-8:19 map:text"
+   ]
+  },
+  {
+   "id": "9d1a955ffc",
+   "text": "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.",
+   "at": [
+    "studios/prod-gain:12 pr_set(recap)"
    ]
   },
   {
@@ -45757,13 +46821,6 @@
    ]
   },
   {
-   "id": "9db60f7272",
-   "text": "The partials of a string line up. The partials of a tube do not, and the ear has to guess its note.",
-   "at": [
-    "studios/acoustics-struck:19 ac_compare(recap)"
-   ]
-  },
-  {
    "id": "9dba637d01",
    "text": "Doubling: more players on one tune, and it becomes a new sound.",
    "at": [
@@ -45943,10 +47000,10 @@
    ]
   },
   {
-   "id": "9e8bf765ee",
-   "text": "Set Keys level between 48 and 62 so chords support the groove instead of masking the lead.",
+   "id": "9e96074db1",
+   "text": "D A7 D A7 D A7 D Em A7 D",
    "at": [
-    "studios/prod-gain:14 pr_set(ask)"
+    "scores/czerny-op821-19:14 map:text"
    ]
   },
   {
@@ -46485,6 +47542,15 @@
    ]
   },
   {
+   "id": "a075215865",
+   "text": "Finishing the mix",
+   "at": [
+    "studios/prod-master:1 @title",
+    "studios/prod-master:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a0758d3713",
    "text": "Hear the oud alone",
    "at": [
@@ -46802,14 +47868,6 @@
    ]
   },
   {
-   "id": "a13fa081ca",
-   "text": "Carve low-mid mud, separate bass and keys, add lead presence, and A/B every move",
-   "at": [
-    "studios/prod-eq:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "a1468cbb48",
    "text": "How much is twice as loud, and what makes a sound go away from you",
    "at": [
@@ -46859,6 +47917,13 @@
    "text": "The pickups against each other, a slow phaser turning through what is left.",
    "at": [
     "presets/chains:68 map:about"
+   ]
+  },
+  {
+   "id": "a176454989",
+   "text": "F F C F Am G/Bb F C F Dm7 B G7 Am G C Fmaj7",
+   "at": [
+    "scores/hark-the-herald:14 map:text"
    ]
   },
   {
@@ -47022,6 +48087,13 @@
     "tutorials/drop:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a20f7a2320",
+   "text": "Finishing is small moves: a little drive, a little glue, and some room at the top.",
+   "at": [
+    "studios/prod-master:17 pr_keep(recap)"
+   ]
   },
   {
    "id": "a21ef7b2e0",
@@ -47262,6 +48334,13 @@
    "max": 40
   },
   {
+   "id": "a2e92058be",
+   "text": "Fm G7/Eb Cm B Cm Dm G Abmaj7 F Bb G7 Ab Gm Ab Gm Fm Eb Fm Eb Fm Bb7",
+   "at": [
+    "scores/bach-wtc2-prelude-2:14 map:text"
+   ]
+  },
+  {
    "id": "a2ea53588f",
    "text": "Close the filter and let a dotted echo hang in the air.",
    "at": [
@@ -47309,6 +48388,13 @@
    "text": "Click the tape twice to cut it. Then drag the piece between the cuts off the tape.",
    "at": [
     "studios/tape:38 tapestep(ask)"
+   ]
+  },
+  {
+   "id": "a31ee62dba",
+   "text": "Em D Em B Em D",
+   "at": [
+    "scores/what-child-is-this:14 map:text"
    ]
   },
   {
@@ -47821,6 +48907,13 @@
    ]
   },
   {
+   "id": "a5003e5fdf",
+   "text": "G D Em A D G C D7 C",
+   "at": [
+    "scores/bach-goldberg-12:14 map:text"
+   ]
+  },
+  {
    "id": "a50aba57a0",
    "text": "THIRD",
    "at": [
@@ -48196,13 +49289,6 @@
    ]
   },
   {
-   "id": "a5efd7318f",
-   "text": "Healthy gain staging leaves room for later EQ, compression, and bus glue without slamming the master limiter.",
-   "at": [
-    "studios/prod-gain:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "a5f0635dcf",
    "text": "Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR.",
    "at": [
@@ -48216,6 +49302,13 @@
     "racks/orrery-solstice:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a5f5432ab5",
+   "text": "G D Am D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-10:14 map:text"
+   ]
   },
   {
    "id": "a5f70ced6d",
@@ -48384,13 +49477,6 @@
    "max": 180
   },
   {
-   "id": "a6acc89b9a",
-   "text": "A track that holds together in mono will stay solid on club rigs, phones, and distant rooms.",
-   "at": [
-    "studios/prod-master:15 pr_mono(recap)"
-   ]
-  },
-  {
    "id": "a6bda86d1a",
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
@@ -48428,6 +49514,13 @@
    "text": "Am Am Am Am B Em B Em B Em",
    "at": [
     "scores/mozart-alla-turca:20 map:text"
+   ]
+  },
+  {
+   "id": "a6ebfc8376",
+   "text": "Em Am Em Am E Fmaj7 Em",
+   "at": [
+    "scores/japan-murasaki:13 map:text"
    ]
   },
   {
@@ -48603,13 +49696,6 @@
    ]
   },
   {
-   "id": "a7813c6a77",
-   "text": "Keep your instrument.",
-   "at": [
-    "studios/acoustics-struck:21 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "a786c72ed1",
    "text": "Upper Turn",
    "at": [
@@ -48621,6 +49707,13 @@
    "text": "Change three places or more, and end on I.",
    "at": [
     "studios/chords-three:17 making(ask)"
+   ]
+  },
+  {
+   "id": "a7919fd10b",
+   "text": "Place the lead",
+   "at": [
+    "studios/prod-gain:15 pr_set(goal)"
    ]
   },
   {
@@ -48661,13 +49754,6 @@
     "theory/parallel-organum:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a7b0bff612",
-   "text": "Set Lead Reverb send between 14 and 32 so it glows in the room without washing out clarity.",
-   "at": [
-    "studios/prod-space:15 pr_set(ask)"
-   ]
   },
   {
    "id": "a7b65f1d37",
@@ -49053,6 +50139,13 @@
    ]
   },
   {
+   "id": "a8ff36d3d9",
+   "text": "C Em C Em",
+   "at": [
+    "scores/humpty-dumpty:15 map:text"
+   ]
+  },
+  {
    "id": "a9096a6356",
    "text": "One player goes round and round. Bring in a second, two notes later.",
    "at": [
@@ -49071,6 +50164,13 @@
    "text": "Roll it",
    "at": [
     "studios/melody-ornaments:15 gracing(goal)"
+   ]
+  },
+  {
+   "id": "a918a4e65d",
+   "text": "Raise Size above three quarters: up is smaller. The same notes seem to come from smaller singers.",
+   "at": [
+    "studios/acoustics-formants:16 ac_range(ask)"
    ]
   },
   {
@@ -49190,6 +50290,13 @@
    "max": 80
   },
   {
+   "id": "a97bb5ed54",
+   "text": "Bb F7 Bb F7 Bb F7 Cm Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-14:14 map:text"
+   ]
+  },
+  {
    "id": "a981711fa3",
    "text": "A chanter that never stops for breath, over three drones on the song's key.",
    "at": [
@@ -49281,6 +50388,13 @@
    "text": "Hear the rotation",
    "at": [
     "panels/orbit:33 button(label)"
+   ]
+  },
+  {
+   "id": "a9df0697ed",
+   "text": "Low notes take the most power, and two speakers have more than one. Bass on one side also makes a mix lean.",
+   "at": [
+    "studios/prod-space:13 pr_set(recap)"
    ]
   },
   {
@@ -49672,6 +50786,13 @@
    ]
   },
   {
+   "id": "ab6d57a8cb",
+   "text": "A compressor turns the loud notes down, and then the whole part can come up. The low end stays steady under the band.",
+   "at": [
+    "studios/prod-dynamics:15 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ab78234bd5",
    "text": "Walnut Zap",
    "at": [
@@ -49889,13 +51010,6 @@
    "text": "Now the lines overlap, and the sound never stops.",
    "at": [
     "studios/words-lining:15 sliding(recap)"
-   ]
-  },
-  {
-   "id": "ac4c5cb0c6",
-   "text": "Move Place down below a quarter. The cello gets louder, with more edge.",
-   "at": [
-    "studios/acoustics-bowed:15 ac_range(ask)"
    ]
   },
   {
@@ -50231,6 +51345,13 @@
    ]
   },
   {
+   "id": "ad4dbe3b7a",
+   "text": "C Em F C C G C",
+   "at": [
+    "scores/clementi-op42-02:15 map:text"
+   ]
+  },
+  {
    "id": "ad4de7bc4d",
    "text": "Hear the shape",
    "at": [
@@ -50540,6 +51661,13 @@
    ]
   },
   {
+   "id": "ae68bd616b",
+   "text": "Kick and bass share the lowest notes. Balance their faders first, before you touch any tone control.",
+   "at": [
+    "studios/prod-gain:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ae746cc96e",
    "text": "Where the mallet meets the head, the middle or near the rim",
    "at": [
@@ -50650,6 +51778,13 @@
    "text": "Motif shapes",
    "at": [
     "panels/transforms:7 let title"
+   ]
+  },
+  {
+   "id": "aec5bccff8",
+   "text": "D Bm Em D A Bm A D Bm Em D A Bm Amaj7",
+   "at": [
+    "scores/clementi-op42-36:16 map:text"
    ]
   },
   {
@@ -50887,13 +52022,6 @@
    "text": "Find the octave",
    "at": [
     "studios/voices-octaves:12 shifting(goal)"
-   ]
-  },
-  {
-   "id": "af670d4e9b",
-   "text": "Finishing touches should be subtle: clarity, balance, and translation matter far more than sheer loudness.",
-   "at": [
-    "studios/prod-master:16 pr_ab(recap)"
    ]
   },
   {
@@ -51462,6 +52590,13 @@
    ]
   },
   {
+   "id": "b151e0e3d5",
+   "text": "G D Bm Em7 A7 D G C D G",
+   "at": [
+    "scores/bach-goldberg-13:15 map:text"
+   ]
+  },
+  {
    "id": "b15278547f",
    "text": "Straighten the swing",
    "at": [
@@ -51608,6 +52743,13 @@
    ]
   },
   {
+   "id": "b1f1255697",
+   "text": "Ears are keenest between about 2000 and 5000 Hz. Sweeping a strong lift is a quick way to find the spot you want.",
+   "at": [
+    "studios/prod-eq:14 pr_set(recap)"
+   ]
+  },
+  {
    "id": "b1f1f88280",
    "text": "Beats follow tempo. Hertz runs at a constant rate",
    "at": [
@@ -51634,6 +52776,13 @@
    "text": "Start somewhere else",
    "at": [
     "studios/pitch-sevens:12 shifting(goal)"
+   ]
+  },
+  {
+   "id": "b20e06c1a2",
+   "text": "Ease the lift",
+   "at": [
+    "studios/prod-eq:15 pr_set(goal)"
    ]
   },
   {
@@ -52506,6 +53655,13 @@
    ]
   },
   {
+   "id": "b5275919e2",
+   "text": "Dm/G C G7 C A/G Dm Cmaj7 G7 C",
+   "at": [
+    "scores/burgmuller-op100-13:13 map:text"
+   ]
+  },
+  {
    "id": "b52a7cda3d",
    "text": "All five voices on one key, gliding, with the filter near singing.",
    "at": [
@@ -53037,6 +54193,13 @@
    "max": 104
   },
   {
+   "id": "b6c9c2942d",
+   "text": "G Em D Em D/E A7 Bm/E D Em",
+   "at": [
+    "scores/bach-wtc1-fugue-15:14 map:text"
+   ]
+  },
+  {
    "id": "b6ce3db623",
    "text": "Move the words behind the beat, and leave the drums where they are.",
    "at": [
@@ -53135,6 +54298,13 @@
    "text": "Twelve patterns out of one line, and then they are together again.",
    "at": [
     "studios/chance-phase:12 trying(recap)"
+   ]
+  },
+  {
+   "id": "b74102385f",
+   "text": "Bb Cm/Bb Bb Eb C7 F Bb Cm/Bb Bb Cm7 F7",
+   "at": [
+    "scores/it-came-upon-the-midnight-clear:14 map:text"
    ]
   },
   {
@@ -53562,13 +54732,6 @@
    ]
   },
   {
-   "id": "b89f418b2e",
-   "text": "Small, broad presence boosts bring a lead forward naturally without making it harsh.",
-   "at": [
-    "studios/prod-eq:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "b8aac6b8eb",
    "text": "Five bars",
    "at": [
@@ -53623,6 +54786,20 @@
    "text": "Breath across the neck of a bottle: a hollow note and the air around it.",
    "at": [
     "presets/woodwind:185 map:about"
+   ]
+  },
+  {
+   "id": "b8cbfb31d3",
+   "text": "This lifts what lies around 8000 Hz and above: hiss and shimmer more than notes. A little is enough.",
+   "at": [
+    "studios/prod-eq:16 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "b8cfb79a5e",
+   "text": "Press Solo to hear the drums alone. Raise Drums Drive to between 12 and 32%: they get thicker, not louder.",
+   "at": [
+    "studios/prod-master:12 pr_set(ask)"
    ]
   },
   {
@@ -53882,6 +55059,13 @@
    "text": "Meantone, with its pure thirds. Most music written for it stays near these chords.",
    "at": [
     "studios/pitch-wolf:11 chording(recap)"
+   ]
+  },
+  {
+   "id": "b9b3b734d0",
+   "text": "D A7 D A7 D Bm Em A7 G/F# Gmaj7 D",
+   "at": [
+    "scores/burgmuller-op100-10:14 map:text"
    ]
   },
   {
@@ -54433,6 +55617,13 @@
    ]
   },
   {
+   "id": "bb8a567ef6",
+   "text": "Gm A Gm F Bb Cm Gm D7 Gm D7/G",
+   "at": [
+    "scores/mendelssohn-op19-6:14 map:text"
+   ]
+  },
+  {
    "id": "bb8a5da4cb",
    "text": "A place that comes back makes a form. Without it, a game only goes on.",
    "at": [
@@ -54496,6 +55687,13 @@
    "text": "Keep the short note close to the beat after it, and it still swings.",
    "at": [
     "studios/rhythm-swing:18 making(recap)"
+   ]
+  },
+  {
+   "id": "bbbe46305c",
+   "text": "The pitch comes from the vocal folds, which buzz in the throat. The vowel comes from the throat and mouth above them, so each can change alone.",
+   "at": [
+    "studios/acoustics-formants:18 ac_compare(recap)"
    ]
   },
   {
@@ -54913,6 +56111,13 @@
     "loss/tape:16 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "bcee2490f7",
+   "text": "Bring the lead forward",
+   "at": [
+    "studios/prod-space:15 pr_set(goal)"
+   ]
   },
   {
    "id": "bcfb65d79f",
@@ -55788,6 +56993,13 @@
    ]
   },
   {
+   "id": "c01bc3a0c9",
+   "text": "Gm Cm Gm D7 Gm D",
+   "at": [
+    "scores/burgmuller-op100-16:13 map:text"
+   ]
+  },
+  {
    "id": "c0206eddfb",
    "text": "Lead filter cutoff",
    "at": [
@@ -55830,6 +57042,13 @@
    "text": "Put a second build before the drop: groove, break, build, build, drop.",
    "at": [
     "studios/form-drop:14 ordering(ask)"
+   ]
+  },
+  {
+   "id": "c0527f3061",
+   "text": "C#m Em G#m F# F#m A G#7 C#m",
+   "at": [
+    "scores/bach-wtc1-fugue-4:13 map:text"
    ]
   },
   {
@@ -55945,12 +57164,11 @@
    ]
   },
   {
-   "id": "c0b0d74c9a",
-   "text": "Threshold, ratio, attack transient shaping, and gain-matched A/B listening",
+   "id": "c0b0e184f1",
+   "text": "F Gm C7 F C C G7 C F G",
    "at": [
-    "studios/prod-dynamics:4 @about"
-   ],
-   "max": 180
+    "scores/clementi-op42-10:16 map:text"
+   ]
   },
   {
    "id": "c0b2f3b350",
@@ -55960,17 +57178,17 @@
    ]
   },
   {
-   "id": "c0c5950eae",
-   "text": "Raise Decay above three quarters. The chord builds up.",
-   "at": [
-    "studios/acoustics-struck:17 ac_range(ask)"
-   ]
-  },
-  {
    "id": "c0c852b7f3",
    "text": "sine until another is cabled), both sidebands at once. Jacks in: IN, SHIFT CV (500 Hz a unit), CARRIER.",
    "at": [
     "libraries/west200-shapers:103 @module about"
+   ]
+  },
+  {
+   "id": "c0ccd38418",
+   "text": "Many phones and small speakers play left and right as one. A mix that holds up there holds up almost anywhere.",
+   "at": [
+    "studios/prod-master:15 pr_mono(recap)"
    ]
   },
   {
@@ -56188,6 +57406,13 @@
    ]
   },
   {
+   "id": "c16b058e87",
+   "text": "C Am Dm Bm Am Dm B Am Dm Am Dm Am",
+   "at": [
+    "scores/mendelssohn-op53-5:13 map:text"
+   ]
+  },
+  {
    "id": "c170a3e24f",
    "text": "The great drum of samba. C open, C sharp muted, D the middle, D sharp the bare hand, E the rim.",
    "at": [
@@ -56209,15 +57434,6 @@
     "studios/writing-beats:17 choice(label)",
     "studios/writing-numbers:17 choice(label)"
    ]
-  },
-  {
-   "id": "c18ac248ae",
-   "text": "Finishing and bus glue",
-   "at": [
-    "studios/prod-master:1 @title",
-    "studios/prod-master:9 map:title"
-   ],
-   "max": 40
   },
   {
    "id": "c18efbe27c",
@@ -56325,13 +57541,6 @@
    "text": "A rule spreads the hits now. Ask it for five.",
    "at": [
     "studios/chance-even:12 reaching(ask)"
-   ]
-  },
-  {
-   "id": "c231e6de9c",
-   "text": "Raise Lead EQ high between 72 and 92 to add sparkle and breath above the keys.",
-   "at": [
-    "studios/prod-eq:16 pr_set(ask)"
    ]
   },
   {
@@ -56536,6 +57745,13 @@
    "text": "Not every road is fifths",
    "at": [
     "studios/pitch-twelve:17 choosing(goal)"
+   ]
+  },
+  {
+   "id": "c2da22a004",
+   "text": "Bring Bass Pan to between 10 L and 10 R, so that both speakers share the low notes.",
+   "at": [
+    "studios/prod-space:13 pr_set(ask)"
    ]
   },
   {
@@ -56884,6 +58100,13 @@
     "effects/crusher:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c42c40d951",
+   "text": "Away from the bridge the same bow moves the string only gently. Over the fingerboard it is called sul tasto, and it sounds soft and distant.",
+   "at": [
+    "studios/acoustics-bowed:16 ac_range(recap)"
+   ]
   },
   {
    "id": "c42c53d47b",
@@ -57383,6 +58606,20 @@
    "max": 40
   },
   {
+   "id": "c5dc417bb8",
+   "text": "Cm F# G B Cm Eb C G Fm Bb Eb Abmaj7 D B Bb7 Bb A7 D F B G7 Fm",
+   "at": [
+    "scores/beethoven-pathetique-1:14 map:text"
+   ]
+  },
+  {
+   "id": "c5df04c3b8",
+   "text": "Fm Ab Eb Fm Eb Eb Ab Db Cm Eb Abmaj7 Bb7 Eb Bb Bb7 Eb Db",
+   "at": [
+    "scores/bach-wtc1-fugue-17:14 map:text"
+   ]
+  },
+  {
    "id": "c5e65d8dea",
    "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
    "at": [
@@ -57669,13 +58906,6 @@
    "max": 180
   },
   {
-   "id": "c6d5bbf936",
-   "text": "Always compare processed and unprocessed signals. If bypassing sounds better, pull the boost back.",
-   "at": [
-    "studios/prod-eq:17 pr_ab(recap)"
-   ]
-  },
-  {
    "id": "c6e40225b3",
    "text": "Find a walk you like. Then move two notes where you want them.",
    "at": [
@@ -57815,6 +59045,13 @@
     "studios/chance-even:14 reaching(play)",
     "studios/chance-even:16 reaching(play)",
     "studios/chance-even:17 reaching(play)"
+   ]
+  },
+  {
+   "id": "c74ae2fced",
+   "text": "F F C Am F F C",
+   "at": [
+    "scores/clementi-op42-08:15 map:text"
    ]
   },
   {
@@ -58053,13 +59290,6 @@
    ]
   },
   {
-   "id": "c8063b5fbd",
-   "text": "Press Check Mono to hear how your panned mix folds down to a single speaker. Verify the lead and snare stay clear.",
-   "at": [
-    "studios/prod-space:17 pr_mono(ask)"
-   ]
-  },
-  {
    "id": "c808cdf2a6",
    "text": "HUNDRED 110 GATE",
    "at": [
@@ -58212,20 +59442,6 @@
    ]
   },
   {
-   "id": "c8786e516a",
-   "text": "Threshold chooses what is caught, ratio chooses how firmly, and attack shapes whether transients punch or recede.",
-   "at": [
-    "studios/prod-dynamics:17 pr_keep(recap)"
-   ]
-  },
-  {
-   "id": "c879d1a707",
-   "text": "The drums are pinned loud. Bring Drums level down between 70 and 82 to leave headroom.",
-   "at": [
-    "studios/prod-gain:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "c87ad0735c",
    "text": "You hear C. Play F, and then G.",
    "at": [
@@ -58374,6 +59590,13 @@
     "racks/roundelay-whisper-round:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c90251eaf4",
+   "text": "Bm Bm Gmaj7 G# C#7 E C# F# Bm E Bm F#",
+   "at": [
+    "scores/chopin-prelude-6:13 map:text"
+   ]
   },
   {
    "id": "c907fba774",
@@ -58583,6 +59806,13 @@
     "theory/seven-equal:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c992954965",
+   "text": "G F# G G G Am G G F# G A7 D G Em7/C G",
+   "at": [
+    "scores/once-in-royal:14 map:text"
+   ]
   },
   {
    "id": "c9932c713e",
@@ -58798,6 +60028,13 @@
    "text": "Two equal hits per beat here are eighth notes. Try playing the ones on the beat a little louder.",
    "at": [
     "tutorials/rock:59 map:recap"
+   ]
+  },
+  {
+   "id": "ca3d3a97a4",
+   "text": "Turning a mix into an MP3 or a stream can push its peaks up a little. About 1 dB of room keeps them from clipping, which is a harsh crackle.",
+   "at": [
+    "studios/prod-master:14 pr_set(recap)"
    ]
   },
   {
@@ -59056,6 +60293,13 @@
    ]
   },
   {
+   "id": "cb2feacfc1",
+   "text": "Set Mute between 25 and 45 percent. The trumpet goes quiet and thin.",
+   "at": [
+    "studios/acoustics-winds:18 ac_range(ask)"
+   ]
+  },
+  {
    "id": "cb3e706196",
    "text": "A gong chime: neither hand is at a whole number.",
    "at": [
@@ -59180,6 +60424,13 @@
    ]
   },
   {
+   "id": "cbaea72133",
+   "text": "Fm C Fm G Fm C Fm Bbm Fm Gm C",
+   "at": [
+    "scores/handel-aylesford-15:14 map:text"
+   ]
+  },
+  {
    "id": "cbbce9b2c3",
    "text": "The Synth Book's pages: distortion and wear. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
    "at": [
@@ -59192,6 +60443,13 @@
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^",
    "at": [
     "courses/bass:162 bassline(text)"
+   ]
+  },
+  {
+   "id": "cbc25bf66c",
+   "text": "G F#m Em D Bm C D G",
+   "at": [
+    "scores/bach-goldberg-23:14 map:text"
    ]
   },
   {
@@ -59223,6 +60481,13 @@
    ]
   },
   {
+   "id": "cbe827cc63",
+   "text": "G D Em7 A7 D7 G C G C D G",
+   "at": [
+    "scores/bach-goldberg-19:15 map:text"
+   ]
+  },
+  {
    "id": "cbee0b695a",
    "text": "Push filter cutoff past 70% on the Dub Orb",
    "at": [
@@ -59249,6 +60514,13 @@
    "text": "Not so close",
    "at": [
     "studios/voices-bulgaria:14 shifting(goal)"
+   ]
+  },
+  {
+   "id": "cc07032521",
+   "text": "D A F#m D A/D D A/D Dmaj7 A D Gmaj7 D7 D",
+   "at": [
+    "scores/norwegian-bridal-song:16 map:text"
    ]
   },
   {
@@ -59366,13 +60638,6 @@
    "max": 40
   },
   {
-   "id": "cc60670255",
-   "text": "Keep your spatial stage.",
-   "at": [
-    "studios/prod-space:18 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "cc6a7093f1",
    "text": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens.",
    "at": [
@@ -59424,6 +60689,13 @@
     "wipes/25-spiral:1 @title"
    ],
    "max": 16
+  },
+  {
+   "id": "cca958727a",
+   "text": "Ears soon get used to any change. If the mix is better without your EQ, take some of it off.",
+   "at": [
+    "studios/prod-eq:17 pr_ab(recap)"
+   ]
   },
   {
    "id": "ccacdd2c4f",
@@ -59523,13 +60795,6 @@
    "max": 40
   },
   {
-   "id": "ccf0707f2f",
-   "text": "Slow attack preserves sharp drum transients and punch; fast attack tames spikes and pushes sounds further back in the mix.",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "ccf2c61ae0",
    "text": "Knobs: LEVEL 1 to LEVEL 16.",
    "at": [
@@ -59623,13 +60888,6 @@
    "text": "Lay the opening, then the higher one.",
    "at": [
     "studios/melody-gusheh:13 laying(ask)"
-   ]
-  },
-  {
-   "id": "cd5dd05b5d",
-   "text": "A mute blocks most of the bell. The low partials suffer most, so what is left sounds thin.",
-   "at": [
-    "studios/acoustics-winds:18 ac_range(recap)"
    ]
   },
   {
@@ -59769,13 +61027,6 @@
    "text": "More rhymes",
    "at": [
     "studios/words-flow:14 choosing(goal)"
-   ]
-  },
-  {
-   "id": "cdd5513eaa",
-   "text": "Kick and bass share the bottom octaves; balancing their levels first often solves muddiness without needing heavy EQ.",
-   "at": [
-    "studios/prod-gain:13 pr_set(recap)"
    ]
   },
   {
@@ -60088,6 +61339,13 @@
    ]
   },
   {
+   "id": "cee6b877d3",
+   "text": "Choose a ratio",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(goal)"
+   ]
+  },
+  {
    "id": "cef1749efa",
    "text": "Listen for the whistle bending its notes: the player tips it in his mouth and covers half the hole",
    "at": [
@@ -60116,6 +61374,20 @@
     "studios/melody-jins:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cefeb1a577",
+   "text": "Open the top",
+   "at": [
+    "studios/prod-eq:16 pr_set(goal)"
+   ]
+  },
+  {
+   "id": "ceff39e2c7",
+   "text": "Bb Bb F Bb Eb Bb Cm Bb F",
+   "at": [
+    "scores/clementi-op42-32:16 map:text"
+   ]
   },
   {
    "id": "cf02256147",
@@ -60211,6 +61483,13 @@
    "text": "Let it breathe",
    "at": [
     "studios/melody-phrase:11 leaving(goal)"
+   ]
+  },
+  {
+   "id": "cf44078ca1",
+   "text": "F C F C Gm F",
+   "at": [
+    "scores/the-cuckoo:15 map:text"
    ]
   },
   {
@@ -60413,13 +61692,6 @@
    ]
   },
   {
-   "id": "cfe3dc0cea",
-   "text": "Gentle saturation adds upper harmonics that make drums feel bigger and denser without raising peak meter readings.",
-   "at": [
-    "studios/prod-master:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "cfe8eb7bb2",
    "text": "EURO BAR",
    "at": [
@@ -60438,6 +61710,13 @@
    "text": "Your ear may want to follow the three. Staying with the two is the skill.",
    "at": [
     "studios/rhythm-three-two:13 tapping(recap)"
+   ]
+  },
+  {
+   "id": "cfed1ff65a",
+   "text": "Threshold chooses what is caught, ratio how firmly, and attack how soon.",
+   "at": [
+    "studios/prod-dynamics:17 pr_keep(recap)"
    ]
   },
   {
@@ -60534,6 +61813,13 @@
    "max": 180
   },
   {
+   "id": "d04bd76a17",
+   "text": "Am7 Dm Am E7/A Am E B E G7 Cmaj7 F C G7/C C Dm7 G C",
+   "at": [
+    "scores/schumann-op68-32:15 map:text"
+   ]
+  },
+  {
    "id": "d04be94a00",
    "text": "Four hands turn together. Change the multiplier to choose the number of blades.",
    "at": [
@@ -60595,6 +61881,13 @@
     "effects/zdf-filter:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d06cb3baeb",
+   "text": "G C# Gm D7 Gm Cm Bb F Bb Eb Dm A Dm E Dm A D Gm",
+   "at": [
+    "scores/schumann-op68-36:15 map:text"
+   ]
   },
   {
    "id": "d0735fdc06",
@@ -60754,6 +62047,13 @@
    "text": "A loose lip and soft breath, more air than reed: a ballad tenor.",
    "at": [
     "presets/woodwind:503 map:about"
+   ]
+  },
+  {
+   "id": "d0e63621a5",
+   "text": "Db Ab G Ab Bbm Ab Eb7 Ab7 Db C Db Ebm Db Ab7",
+   "at": [
+    "scores/beethoven-moonlight-2:15 map:text"
    ]
   },
   {
@@ -60957,13 +62257,6 @@
    ]
   },
   {
-   "id": "d1c5c91747",
-   "text": "Let transients breathe",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(goal)"
-   ]
-  },
-  {
    "id": "d1c66bae7c",
    "text": "Corner 0 starts at the top left. Add 1 to start on the right or 2 to start below.",
    "at": [
@@ -60976,6 +62269,13 @@
    "text": "Two of its steps are half steps, and two are wide. Much music for koto uses it, and no row of four fifths gives it.",
    "at": [
     "studios/pitch-five:15 choosing(recap)"
+   ]
+  },
+  {
+   "id": "d1cea7a2fa",
+   "text": "Dm A Dm Gm A F A7 Bb Gm A Dm A Dm Gm A F A7 Bb E A Dm",
+   "at": [
+    "scores/schumann-op68-09:15 map:text"
    ]
   },
   {
@@ -61623,6 +62923,13 @@
    ]
   },
   {
+   "id": "d41d032785",
+   "text": "Bring Lead Level to between 70 and 82. You should still follow the tune with your speakers turned down.",
+   "at": [
+    "studios/prod-gain:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "d41f56cea1",
    "text": "Release",
    "at": [
@@ -61732,6 +63039,13 @@
     "clip-mangles/15-reset:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d4565a8ee3",
+   "text": "Emaj7 A E B7/E E F# B E F#7 B F# Bm G Em F#7 B",
+   "at": [
+    "scores/bach-wtc1-prelude-9:14 map:text"
+   ]
   },
   {
    "id": "d45d80b8c2",
@@ -62020,10 +63334,11 @@
    ]
   },
   {
-   "id": "d558e31b84",
-   "text": "Sweep the mid frequency",
+   "id": "d559121ed7",
+   "text": "C Dm G",
    "at": [
-    "studios/prod-eq:14 pr_set(goal)"
+    "scores/jingle-bells:15 map:text",
+    "scores/yankee-doodle:15 map:text"
    ]
   },
   {
@@ -62053,6 +63368,13 @@
    "text": "Four numbers are enough for a verse. Try it in another key.",
    "at": [
     "studios/writing-chart:18 ownpage(recap)"
+   ]
+  },
+  {
+   "id": "d57983f4f9",
+   "text": "Gmaj7 D7 D G D G D7 D G D",
+   "at": [
+    "scores/beethoven-op49-2-2:14 map:text"
    ]
   },
   {
@@ -62425,6 +63747,20 @@
    ]
   },
   {
+   "id": "d68388ed4f",
+   "text": "Thin the middle of the bass",
+   "at": [
+    "studios/prod-eq:13 pr_set(goal)"
+   ]
+  },
+  {
+   "id": "d68bea24c1",
+   "text": "Move Place down below a quarter. The cello gets much louder.",
+   "at": [
+    "studios/acoustics-bowed:15 ac_range(ask)"
+   ]
+  },
+  {
    "id": "d6963eda6a",
    "text": "Each group starts one note higher. Students practise patterns like this for years.",
    "at": [
@@ -62644,13 +63980,6 @@
    ]
   },
   {
-   "id": "d777e02ef1",
-   "text": "Set Mute between a quarter and 45 percent. The trumpet goes quiet and thin.",
-   "at": [
-    "studios/acoustics-winds:18 ac_range(ask)"
-   ]
-  },
-  {
    "id": "d7783b995e",
    "text": "Put at least four chords in a row.",
    "at": [
@@ -62834,6 +64163,13 @@
    ]
   },
   {
+   "id": "d7f91a4fa9",
+   "text": "G D7 D A7 Em D C# D Am G C D G",
+   "at": [
+    "scores/bach-goldberg-29:15 map:text"
+   ]
+  },
+  {
    "id": "d8043971ca",
    "text": "BEND",
    "at": [
@@ -62883,6 +64219,13 @@
     "effects/ensemble:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d81f3caafa",
+   "text": "Bb F F Bb F7 Bb F7 Bb Cm Bb F",
+   "at": [
+    "scores/clementi-op42-31:15 map:text"
+   ]
   },
   {
    "id": "d826fb0fe3",
@@ -63744,13 +65087,6 @@
    ]
   },
   {
-   "id": "db26219411",
-   "text": "Every mix needs foreground, midground, and background layers. Chords usually serve best in the midground.",
-   "at": [
-    "studios/prod-gain:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "db274bb6dc",
    "text": "Hammer, strings and soundboard.",
    "at": [
@@ -63762,6 +65098,13 @@
    "text": "Out: OUT 1, OUT 2.",
    "at": [
     "libraries/west200-generators:231 @module about"
+   ]
+  },
+  {
+   "id": "db2b5c8041",
+   "text": "D D Em F#m Em D Em A D F#m Bm E7 A G A7 D Bm A7 Dmaj7 G C# F#7",
+   "at": [
+    "scores/bach-wtc1-fugue-5:15 map:text"
    ]
   },
   {
@@ -63812,13 +65155,6 @@
    "text": "A longer wait makes a bigger drop, up to a point. You heard where that point is.",
    "at": [
     "studios/form-drop:14 ordering(recap)"
-   ]
-  },
-  {
-   "id": "db6032127c",
-   "text": "Set a safe limiter ceiling",
-   "at": [
-    "studios/prod-master:14 pr_set(goal)"
    ]
   },
   {
@@ -63878,6 +65214,13 @@
    "text": "The blue third is neither minor nor major. Singers and guitarists move about in there all the time.",
    "at": [
     "studios/melody-bend:16 pitching(recap)"
+   ]
+  },
+  {
+   "id": "db8e2bbb21",
+   "text": "Gm F#m/G Fm Bbm C Eb D F# Gm B Abm A C# F# B D Gm",
+   "at": [
+    "scores/bach-goldberg-25:15 map:text"
    ]
   },
   {
@@ -64299,13 +65642,6 @@
    ]
   },
   {
-   "id": "dcc83e2908",
-   "text": "Choose a musical ratio",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "dcd52570a9",
    "text": "UNCERTAINTY",
    "at": [
@@ -64364,6 +65700,13 @@
     "theory/rast:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "dd09aabd03",
+   "text": "G D D Dm Am G",
+   "at": [
+    "scores/japan-riukiu-bushi:14 map:text"
+   ]
   },
   {
    "id": "dd146c3ad4",
@@ -64473,13 +65816,6 @@
    "text": "The order is the performer's, within what the teacher handed on.",
    "at": [
     "studios/melody-gusheh:17 making(recap)"
-   ]
-  },
-  {
-   "id": "dd6ba71be9",
-   "text": "Raise master Bus glue between 18 and 42% so all four tracks breathe slightly together.",
-   "at": [
-    "studios/prod-master:13 pr_set(ask)"
    ]
   },
   {
@@ -64715,6 +66051,13 @@
    ]
   },
   {
+   "id": "de8711b963",
+   "text": "F Bb F C7 F C G7 C F Bb F C7 F",
+   "at": [
+    "scores/schumann-op68-10:15 map:text"
+   ]
+  },
+  {
    "id": "de874b4878",
    "text": "Crickets, each in its own time, until a press lands and they jump together. The wheel is how easily.",
    "at": [
@@ -64757,6 +66100,13 @@
    "text": "Transform",
    "at": [
     "panels/transforms:8 choice(label)"
+   ]
+  },
+  {
+   "id": "dea63ee77e",
+   "text": "Find the place with a strong lift, then keep only a little of it. If it tires your ears, take off more.",
+   "at": [
+    "studios/prod-eq:15 pr_set(recap)"
    ]
   },
   {
@@ -65097,6 +66447,14 @@
    ]
   },
   {
+   "id": "dfe08f7d5d",
+   "text": "A little drive, a little glue, a limiter at the end, and two last checks",
+   "at": [
+    "studios/prod-master:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dfe21873b4",
    "text": "follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES.",
    "at": [
@@ -65303,6 +66661,27 @@
    ]
   },
   {
+   "id": "e076cf5327",
+   "text": "Gm D/Eb A7 D7 D7 Gm F Bb",
+   "at": [
+    "scores/bach-wtc1-prelude-16:13 map:text"
+   ]
+  },
+  {
+   "id": "e07c6e0d99",
+   "text": "Hear the bass alone",
+   "at": [
+    "studios/prod-gain:16 pr_solo(goal)"
+   ]
+  },
+  {
+   "id": "e07d9820c0",
+   "text": "Press Add to my song to use this guitar in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-strings:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -65356,6 +66735,13 @@
    ]
   },
   {
+   "id": "e0a573dd13",
+   "text": "G D7 G D7 G D7 G Am G D7 G",
+   "at": [
+    "scores/czerny-op821-17:14 map:text"
+   ]
+  },
+  {
    "id": "e0ad6cf7e8",
    "text": "The flute's little sister. Play it from C6 up.",
    "at": [
@@ -65404,6 +66790,13 @@
    "max": 24
   },
   {
+   "id": "e0c99e616e",
+   "text": "Db Ebm Gb Db Gb Db C Db Eb",
+   "at": [
+    "scores/bach-wtc1-prelude-3:14 map:text"
+   ]
+  },
+  {
    "id": "e0cb7c760f",
    "text": "C major and A minor share all their notes. What you return to decides which of them you are in.",
    "at": [
@@ -65411,10 +66804,17 @@
    ]
   },
   {
-   "id": "e0cc03a616",
-   "text": "Bring Bass Pan near center (between -10 and 10) so both speakers share the low-end energy evenly.",
+   "id": "e0cdfef82b",
+   "text": "Am C Am7 Dm F E Am C Am7 Dm F E",
    "at": [
-    "studios/prod-space:13 pr_set(ask)"
+    "scores/clementi-op42-07:16 map:text"
+   ]
+  },
+  {
+   "id": "e0dc930dfe",
+   "text": "The left hand of the keys crowds the bass. Pull Keys EQ low down to between −10 and −4 dB.",
+   "at": [
+    "studios/prod-eq:12 pr_set(ask)"
    ]
   },
   {
@@ -65440,17 +66840,17 @@
    ]
   },
   {
-   "id": "e0fdba949b",
-   "text": "Light mix-bus compression ties separate instruments into a single cohesive record.",
-   "at": [
-    "studios/prod-master:13 pr_set(recap)"
-   ]
-  },
-  {
    "id": "e0ff25222e",
    "text": "Drag B’s PITCH down until the two tempos read the same.",
    "at": [
     "studios/dj:34 djstep(ask)"
+   ]
+  },
+  {
+   "id": "e118c94548",
+   "text": "Cm Fm Ab/C Cm Ab D/C Gm C/Bb",
+   "at": [
+    "scores/bach-wtc1-prelude-2:13 map:text"
    ]
   },
   {
@@ -65539,6 +66939,13 @@
    "text": "One of them alone",
    "at": [
     "studios/colour-klang:13 leaving_only(goal)"
+   ]
+  },
+  {
+   "id": "e14a1bf425",
+   "text": "With less reverb than the chords, the lead stands in front of them. A little keeps it in the same room.",
+   "at": [
+    "studios/prod-space:15 pr_set(recap)"
    ]
   },
   {
@@ -65815,13 +67222,6 @@
    ]
   },
   {
-   "id": "e24b12b29f",
-   "text": "Lift Lead EQ mid between 74 and 92 (+2 to +6.5 dB) so the melody steps gently forward.",
-   "at": [
-    "studios/prod-eq:15 pr_set(ask)"
-   ]
-  },
-  {
    "id": "e24b4fb193",
    "text": "THE MOTIONS",
    "at": [
@@ -65894,13 +67294,6 @@
    ]
   },
   {
-   "id": "e26d21b410",
-   "text": "Place the lead clearly",
-   "at": [
-    "studios/prod-gain:15 pr_set(goal)"
-   ]
-  },
-  {
    "id": "e271715249",
    "text": "Crash cymbal morphing into modal bell.",
    "at": [
@@ -65920,6 +67313,14 @@
    "at": [
     "studios/chords-leading:13 landing(recap)"
    ]
+  },
+  {
+   "id": "e299c28612",
+   "text": "What a compressor does: which notes it catches, how firmly, and how soon",
+   "at": [
+    "studios/prod-dynamics:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e29a35cef3",
@@ -65977,6 +67378,13 @@
    ]
   },
   {
+   "id": "e2b4020132",
+   "text": "Bm Am F Am",
+   "at": [
+    "scores/japan-iyo-bushi:13 map:text"
+   ]
+  },
+  {
    "id": "e2c56b7fd9",
    "text": "Listen to where the tune ends. Play that note twice.",
    "at": [
@@ -66009,6 +67417,13 @@
    "text": "All alike",
    "at": [
     "studios/writing-shape:16 choice(label)"
+   ]
+  },
+  {
+   "id": "e2da8abdcf",
+   "text": "Seat the bass under the kick",
+   "at": [
+    "studios/prod-gain:13 pr_set(goal)"
    ]
   },
   {
@@ -66096,6 +67511,13 @@
    "max": 40
   },
   {
+   "id": "e33d15efbf",
+   "text": "Em D C Bm G Cmaj7 Am D G",
+   "at": [
+    "scores/bach-goldberg-02:15 map:text"
+   ]
+  },
+  {
    "id": "e33dbdf067",
    "text": "Bring Decay down below a quarter. Each note dies almost at once.",
    "at": [
@@ -66147,13 +67569,6 @@
     "studios/sound-sides:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "e35508ba89",
-   "text": "Solo Bass briefly to hear its fundamental level cleanly, then unsolo to return to the full mix.",
-   "at": [
-    "studios/prod-gain:16 pr_solo(ask)"
-   ]
   },
   {
    "id": "e35a1a68b1",
@@ -66257,6 +67672,13 @@
    ]
   },
   {
+   "id": "e3b7676dc5",
+   "text": "Press Add to my song to use this flute in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-winds:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "e3b8c2fdf6",
    "text": "Near and far",
    "at": [
@@ -66290,6 +67712,13 @@
    "text": "The build promised something, and it did not come. The drop needs the bass.",
    "at": [
     "studios/form-drop:13 layering(recap)"
+   ]
+  },
+  {
+   "id": "e3cdf0502f",
+   "text": "Raise Open above three quarters. Listen in the gaps, where the other strings go on ringing.",
+   "at": [
+    "studios/acoustics-bowed:19 ac_range(ask)"
    ]
   },
   {
@@ -66422,7 +67851,7 @@
    "id": "e441a1aa99",
    "text": "G G D7 Em C G G D7 G",
    "at": [
-    "scores/new-britain:24 map:text"
+    "scores/new-britain:14 map:text"
    ]
   },
   {
@@ -66651,6 +68080,20 @@
    "text": "Glottal Rd: pressed to breathy",
    "at": [
     "libraries/gm-bank:679 control(tip)"
+   ]
+  },
+  {
+   "id": "e53b0a13ff",
+   "text": "A Dm Dm Am E7 Bb E Dm7 Dm7/E Am E7/A",
+   "at": [
+    "scores/burgmuller-op100-12:13 map:text"
+   ]
+  },
+  {
+   "id": "e53c18605e",
+   "text": "Press Check mono, then press it again to go back to stereo. Nothing should disappear.",
+   "at": [
+    "studios/prod-space:17 pr_mono(ask)"
    ]
   },
   {
@@ -67378,6 +68821,13 @@
    "max": 40
   },
   {
+   "id": "e752b96468",
+   "text": "Every note is many tones at once, called partials. Near the bridge the string is hard to push aside, so the low ones get little and the high ones stand out.",
+   "at": [
+    "studios/acoustics-strings:15 ac_range(recap)"
+   ]
+  },
+  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -67407,6 +68857,13 @@
    "text": "Whistle",
    "at": [
     "studios/words-overtone:12 choice(label)"
+   ]
+  },
+  {
+   "id": "e771f0cb5a",
+   "text": "Dm Bb/D Dm C7 F Gm Am Bb C Dm C7 F F7 D7 Gm Gm7 E7",
+   "at": [
+    "scores/bach-wtc1-prelude-6:14 map:text"
    ]
   },
   {
@@ -67465,6 +68922,13 @@
    "text": "Blue notes",
    "at": [
     "studios/chords-twelve:17 playing(goal)"
+   ]
+  },
+  {
+   "id": "e79d428e71",
+   "text": "F G Am",
+   "at": [
+    "scores/holly-and-ivy:13 map:text"
    ]
   },
   {
@@ -67674,6 +69138,13 @@
    ]
   },
   {
+   "id": "e83c24f948",
+   "text": "The drums are far too loud. Pull Drums Level down to between 70 and 82.",
+   "at": [
+    "studios/prod-gain:12 pr_set(ask)"
+   ]
+  },
+  {
    "id": "e83fc5892d",
    "text": "Each beat takes up four steps. A kick at the start of every beat gives you a steady count when the bass starts playing between beats.",
    "at": [
@@ -67770,6 +69241,20 @@
    ]
   },
   {
+   "id": "e87166300f",
+   "text": "F C F C7 C F C F Am G Db Dm Gm F C7 F",
+   "at": [
+    "scores/clementi-op42-13:16 map:text"
+   ]
+  },
+  {
+   "id": "e877bf407d",
+   "text": "Dm E F A7 Dm Bb F C7",
+   "at": [
+    "scores/anna-magdalena-515:13 map:text"
+   ]
+  },
+  {
    "id": "e877d5c07e",
    "text": "Snapper Gull",
    "at": [
@@ -67782,6 +69267,13 @@
    "text": "Numbers on strings",
    "at": [
     "studios/writing-fingers:12 tapped(goal)"
+   ]
+  },
+  {
+   "id": "e88a55e719",
+   "text": "A clear mix has a front, a middle and a back. Chords often sit well in the middle.",
+   "at": [
+    "studios/prod-gain:14 pr_set(recap)"
    ]
   },
   {
@@ -68108,6 +69600,13 @@
    "text": "Chime decay time",
    "at": [
     "libraries/gm-bank:162 control(tip)"
+   ]
+  },
+  {
+   "id": "e97257f4de",
+   "text": "A F#m D F#m F# C#7 F#m C# F#m Bm7 G# F#m C#7 F#m D F#m F# C# F#7 Bm F#7",
+   "at": [
+    "scores/mendelssohn-op19-5:14 map:text"
    ]
   },
   {
@@ -68528,13 +70027,6 @@
    "max": 40
   },
   {
-   "id": "eaa4d3164b",
-   "text": "Final A/B comparison",
-   "at": [
-    "studios/prod-master:16 pr_ab(goal)"
-   ]
-  },
-  {
    "id": "eaa4f6a53f",
    "text": "A wah that opens as you play harder.",
    "at": [
@@ -68866,6 +70358,13 @@
    ]
   },
   {
+   "id": "ebb59fbdce",
+   "text": "G D Cmaj7 G D G Am7 D D7 D G",
+   "at": [
+    "scores/bach-goldberg-04:15 map:text"
+   ]
+  },
+  {
    "id": "ebb6d965d9",
    "text": "Heavier wood: kick, congas and bongos down and long.",
    "at": [
@@ -68909,6 +70408,13 @@
     "racks/quintet-meteor:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ebce0cfc06",
+   "text": "Around 350 Hz a bass can sound boxy, as if it played inside a carton. Cutting there makes room without making anything louder.",
+   "at": [
+    "studios/prod-eq:13 pr_set(recap)"
+   ]
   },
   {
    "id": "ebd7789964",
@@ -69183,13 +70689,6 @@
    "max": 180
   },
   {
-   "id": "ecbe713d7b",
-   "text": "Keep bass centered",
-   "at": [
-    "studios/prod-space:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "eccebefba7",
    "text": "Set sides to 3 for a triangle or 8 for an octagon. The edge repeats around each sector.",
    "at": [
@@ -69275,6 +70774,13 @@
    "max": 40
   },
   {
+   "id": "ed2fc2314e",
+   "text": "Cm Fm7 G Cm Ab Db Cm Ab G7 C7 Fm Cm D7 G Cm Ab Gm Am Ab G7 Cm Fm G7 Cm Ab Db G7 Cm",
+   "at": [
+    "scores/chopin-prelude-20:14 map:text"
+   ]
+  },
+  {
    "id": "ed36cbf2c9",
    "text": "way",
    "at": [
@@ -69286,10 +70792,10 @@
    ]
   },
   {
-   "id": "ed37c80a68",
-   "text": "Set stereo width",
+   "id": "ed3bc45f32",
+   "text": "C G C G7 C F G7 Am G C G C G7 C F Em7",
    "at": [
-    "studios/prod-space:16 pr_set(goal)"
+    "scores/schumann-op68-03:14 map:text"
    ]
   },
   {
@@ -69297,6 +70803,13 @@
    "text": "Start together",
    "at": [
     "studios/voices-organum:15 choosing(goal)"
+   ]
+  },
+  {
+   "id": "ed3dc8a8b7",
+   "text": "Dm A Dm A Dm A/D",
+   "at": [
+    "scores/norwegian-halling:15 map:text"
    ]
   },
   {
@@ -69430,6 +70943,13 @@
    "max": 180
   },
   {
+   "id": "eda99ce5b2",
+   "text": "Fm Fm C7 C7 C7 Fm E Fm G",
+   "at": [
+    "scores/beethoven-op2-1-1:13 map:text"
+   ]
+  },
+  {
    "id": "edb8558a72",
    "text": "Play C over ii7, then B over V7 and home.",
    "at": [
@@ -69504,6 +71024,13 @@
    "text": "FM droplet shimmer",
    "at": [
     "instruments/magnetic-rain-plate:16 control(tip)"
+   ]
+  },
+  {
+   "id": "edd3f2801d",
+   "text": "Near sounds reach you with little of the room in them, far sounds with a lot. Reverb puts a part at a distance.",
+   "at": [
+    "studios/prod-space:14 pr_set(recap)"
    ]
   },
   {
@@ -69795,17 +71322,17 @@
    ]
   },
   {
-   "id": "eeed1425c5",
-   "text": "Keep your EQ curve.",
-   "at": [
-    "studios/prod-eq:18 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "eef8a80017",
    "text": "Two saws a fifth apart with a recorded orchestra hit and an echo.",
    "at": [
     "presets/synth:559 map:about"
+   ]
+  },
+  {
+   "id": "eefbfb8a4f",
+   "text": "F C F Bb C7 Bb F C7 Bb F C F Bb",
+   "at": [
+    "scores/away-in-a-manger:14 map:text"
    ]
   },
   {
@@ -70116,6 +71643,13 @@
    ]
   },
   {
+   "id": "f04ca4fbe3",
+   "text": "Press Bypass A/B twice: once for the mix with no drive, glue or limiter, once to bring them back.",
+   "at": [
+    "studios/prod-master:16 pr_ab(ask)"
+   ]
+  },
+  {
    "id": "f04cf6d0b5",
    "text": "Ten slow beats",
    "at": [
@@ -70291,6 +71825,13 @@
    ]
   },
   {
+   "id": "f0f7d22bfb",
+   "text": "F F C F C7 F F C F Bb C7 F F/Bb C7",
+   "at": [
+    "scores/beethoven-op2-1-2:15 map:text"
+   ]
+  },
+  {
    "id": "f0fed7e493",
    "text": "over",
    "at": [
@@ -70411,13 +71952,6 @@
     "racks/bellwether-undertow:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "f13fffe81d",
-   "text": "Near the bridge the string is hard to push aside, so the low partials get little and the high ones stand out.",
-   "at": [
-    "studios/acoustics-strings:15 ac_range(recap)"
-   ]
   },
   {
    "id": "f147e854a0",
@@ -70598,6 +72132,13 @@
    "max": 140
   },
   {
+   "id": "f1e6e22199",
+   "text": "The louder of two mixes nearly always seems better. Listen for tone and togetherness, not for volume.",
+   "at": [
+    "studios/prod-master:16 pr_ab(recap)"
+   ]
+  },
+  {
    "id": "f1f388a6df",
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
@@ -70713,6 +72254,13 @@
    ]
   },
   {
+   "id": "f25252afdc",
+   "text": "Gm Dm Eb D Eb Gm D7 Gm D",
+   "at": [
+    "scores/anna-magdalena-115:13 map:text"
+   ]
+  },
+  {
    "id": "f25bdf9b60",
    "text": "The mbira is clean now. Bring back its buzz.",
    "at": [
@@ -70752,6 +72300,13 @@
    "text": "the model shapes its own decay: the palm takes the highs first, then the note",
    "at": [
     "presets/guitar:329 plucked(about)"
+   ]
+  },
+  {
+   "id": "f26bd39bef",
+   "text": "C C G B C Em F Em G C",
+   "at": [
+    "scores/clementi-op42-01:15 map:text"
    ]
   },
   {
@@ -70930,13 +72485,6 @@
    ]
   },
   {
-   "id": "f2eb8d1f60",
-   "text": "Keep your dynamics settings.",
-   "at": [
-    "studios/prod-dynamics:17 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "f2ec94d1a5",
    "text": "A recorded upright, short and woody.",
    "at": [
@@ -70965,10 +72513,24 @@
    ]
   },
   {
+   "id": "f308c4dc69",
+   "text": "Move Keys Pan to between 75 L and 35 L. That leaves the middle to the kick, the bass and the lead.",
+   "at": [
+    "studios/prod-space:12 pr_set(ask)"
+   ]
+  },
+  {
    "id": "f30a3d73fc",
    "text": "A sine that falls to TUNE as fast as BEND lets it, with a click. TUNE is in Hz, whatever the key.",
    "at": [
     "libraries/euro-voices:260 @module about"
+   ]
+  },
+  {
+   "id": "f31457f535",
+   "text": "Cut first, where two parts cover each other. Then lift a little, where one of them should stand out.",
+   "at": [
+    "studios/prod-eq:18 pr_keep(recap)"
    ]
   },
   {
@@ -71122,6 +72684,13 @@
    ]
   },
   {
+   "id": "f377b69798",
+   "text": "G A F#m Bm7 Em A7 D G C# G D7 G",
+   "at": [
+    "scores/bach-goldberg-11:15 map:text"
+   ]
+  },
+  {
    "id": "f37a66fc5c",
    "text": "1 is do, 2 is re, 3 is mi. This is jianpu, and most people in China who read music read this. The tune is Mo li hua, Jasmine flower.",
    "at": [
@@ -71248,6 +72817,20 @@
    "max": 180
   },
   {
+   "id": "f3e0a8a4c8",
+   "text": "Attack is how long the compressor takes to close. Slow keeps the snap of a drum, fast rounds it off.",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "f3ea7dca1b",
+   "text": "F C7 Gm F Gm F C7 F",
+   "at": [
+    "scores/czerny-op821-09:13 map:text"
+   ]
+  },
+  {
    "id": "f3faa72d32",
    "text": "A recorded kit played with brushes.",
    "at": [
@@ -71359,6 +72942,13 @@
    "max": 180
   },
   {
+   "id": "f47a9dd639",
+   "text": "Dm Cm C Em7 Cm Am Am",
+   "at": [
+    "scores/easy-entertainer:15 map:text"
+   ]
+  },
+  {
    "id": "f481cc60f1",
    "text": "LEVEL",
    "at": [
@@ -71461,6 +73051,13 @@
    "text": "Four rows of eight switches, a gate from each.",
    "at": [
     "libraries/euro-sequence:108 @module about"
+   ]
+  },
+  {
+   "id": "f4ed249b46",
+   "text": "Gm Gm D D Gm Cm Bb Am C F7 G Cm Eb D",
+   "at": [
+    "scores/handel-aylesford-06:15 map:text"
    ]
   },
   {
@@ -71608,13 +73205,6 @@
    ]
   },
   {
-   "id": "f55aa32b84",
-   "text": "Great spatial mixes work in three dimensions: left-to-right pan, high-to-low EQ, and front-to-back reverb depth.",
-   "at": [
-    "studios/prod-space:18 pr_keep(recap)"
-   ]
-  },
-  {
    "id": "f56d4fa112",
    "text": "Khamaj",
    "at": [
@@ -71704,6 +73294,13 @@
    "max": 12
   },
   {
+   "id": "f598e1cd0b",
+   "text": "Dm Gm C Bb7 Fm",
+   "at": [
+    "scores/japan-toka-ebisu:14 map:text"
+   ]
+  },
+  {
    "id": "f599bdd21f",
    "text": "together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open.",
    "at": [
@@ -71784,6 +73381,13 @@
    "text": "A sweet narrow pipe on a bellows.",
    "at": [
     "presets/kinds:872 map:about"
+   ]
+  },
+  {
+   "id": "f5e27241f9",
+   "text": "C#m E7 D7 A A# Bm D A",
+   "at": [
+    "scores/chopin-prelude-7:13 map:text"
    ]
   },
   {
@@ -71957,6 +73561,20 @@
    "max": 40
   },
   {
+   "id": "f685f0f762",
+   "text": "Many phones and small speakers play left and right as one. What differs between the sides gets quieter there.",
+   "at": [
+    "studios/prod-space:17 pr_mono(recap)"
+   ]
+  },
+  {
+   "id": "f68653be77",
+   "text": "G Gm Dm/G E A7 Dm Gm Dm/G A7",
+   "at": [
+    "scores/bach-wtc2-prelude-6:13 map:text"
+   ]
+  },
+  {
    "id": "f68c4fefba",
    "text": "Lining out: one gives the words, all sing them back, each in their own way",
    "at": [
@@ -72110,19 +73728,19 @@
    ]
   },
   {
-   "id": "f739ccb070",
-   "text": "Final mono check",
-   "at": [
-    "studios/prod-master:15 pr_mono(goal)"
-   ]
-  },
-  {
    "id": "f745284876",
    "text": "Spindrift Tuned Drum",
    "at": [
     "racks/spindrift-tuned-drum:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f752db11d2",
+   "text": "Move the keys to one side",
+   "at": [
+    "studios/prod-space:12 pr_set(goal)"
+   ]
   },
   {
    "id": "f7551522b8",
@@ -72209,6 +73827,13 @@
     "effects/three-combs:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f7a2ec0ef0",
+   "text": "A A7 D Dm/E A7 D Dm/E D7 Gm Dm A C C7",
+   "at": [
+    "scores/beethoven-tempest-1:13 map:text"
+   ]
   },
   {
    "id": "f7a5d05a6e",
@@ -72507,6 +74132,13 @@
    ]
   },
   {
+   "id": "f8a67d508e",
+   "text": "G D7 G D7 G C G Am C# D G D7 G D7 G C G Am C# D",
+   "at": [
+    "scores/clementi-op42-27:16 map:text"
+   ]
+  },
+  {
    "id": "f8aa222079",
    "text": "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
    "at": [
@@ -72540,13 +74172,6 @@
    "text": "Your own way round",
    "at": [
     "studios/chance-bells:17 counting(goal)"
-   ]
-  },
-  {
-   "id": "f8f1e0ea6c",
-   "text": "Raise Drums Attack between 55 and 80 so the initial stick hit punches through before gain drops.",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(ask)"
    ]
   },
   {
@@ -72607,24 +74232,10 @@
    "max": 180
   },
   {
-   "id": "f9192eebe4",
-   "text": "Dry sounds feel close to your face; wetter sounds step deeper into the room. Reverb builds front-to-back depth.",
-   "at": [
-    "studios/prod-space:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "f91b3f50bd",
    "text": "Tap both hands together, then right, left, right. Repeat slowly.",
    "at": [
     "lessons/three:36 say"
-   ]
-  },
-  {
-   "id": "f91e3d6947",
-   "text": "Check the finished mix in mono to confirm the bass, snare, and lead hold together cleanly.",
-   "at": [
-    "studios/prod-master:15 pr_mono(ask)"
    ]
   },
   {
@@ -72741,6 +74352,13 @@
    "text": "Not one third in it is pure, and few people mind. What you are used to is part of what sounds right.",
    "at": [
     "studios/pitch-equal:17 making(recap)"
+   ]
+  },
+  {
+   "id": "f994ff5b79",
+   "text": "G7 F Dm",
+   "at": [
+    "scores/japan-kosu-no-to:13 map:text"
    ]
   },
   {
@@ -73249,6 +74867,13 @@
    ]
   },
   {
+   "id": "fad4433a66",
+   "text": "Ab Eb7 Ab7 Db Eb7 Db Eb7 F7 Bbm7",
+   "at": [
+    "scores/chopin-prelude-17:15 map:text"
+   ]
+  },
+  {
    "id": "fad5de788a",
    "text": "Dual swept oscillators, crisp filtered snap.",
    "at": [
@@ -73405,13 +75030,6 @@
    "text": "Jacks in: IN 1A, IN 1B, IN 2A, IN 2B. Out: OUT 1, INV 1, OUT 2, INV 2.",
    "at": [
     "libraries/west200-control:293 @module about"
-   ]
-  },
-  {
-   "id": "fb8271dc24",
-   "text": "Apply gentle bus glue",
-   "at": [
-    "studios/prod-master:13 pr_set(goal)"
    ]
   },
   {
@@ -73758,6 +75376,13 @@
    ]
   },
   {
+   "id": "fca21619cd",
+   "text": "G D Em D G C D7 G/F# D7/E Em/F# A/F# E C# A A Bm Em7 D",
+   "at": [
+    "scores/bach-goldberg-03:15 map:text"
+   ]
+  },
+  {
    "id": "fca6aa1f26",
    "text": "Quintet Cellar",
    "at": [
@@ -73785,6 +75410,13 @@
    "text": "Slow hollow string-machine pulse and soft saw swell for GM 52.",
    "at": [
     "presets/gm-synth:70 map:about"
+   ]
+  },
+  {
+   "id": "fcc34de109",
+   "text": "C Dm A C G G C D Cmaj7 Dm A C G G C G7",
+   "at": [
+    "scores/schumann-op68-05:15 map:text"
    ]
   },
   {
@@ -74142,13 +75774,6 @@
    ]
   },
   {
-   "id": "fdef0aa8bb",
-   "text": "Lower Bass Threshold between 40 and 60 so quieter and louder notes lock into an even foundation.",
-   "at": [
-    "studios/prod-dynamics:15 pr_set(ask)"
-   ]
-  },
-  {
    "id": "fe004aadb4",
    "text": "Type route A to follow the signal.",
    "at": [
@@ -74204,13 +75829,6 @@
    ]
   },
   {
-   "id": "fe4d7d8490",
-   "text": "Keep your choir.",
-   "at": [
-    "studios/acoustics-formants:20 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "fe4f28678c",
    "text": "Repeat one beat",
    "at": [
@@ -74244,6 +75862,13 @@
    "text": "Warm wooden bar modes, acoustic resonance.",
    "at": [
     "presets/recipes:135 map:about"
+   ]
+  },
+  {
+   "id": "fe6bae2bdc",
+   "text": "Em C Em C",
+   "at": [
+    "scores/deck-the-halls:15 map:text"
    ]
   },
   {
@@ -74285,10 +75910,24 @@
    ]
   },
   {
+   "id": "fe9c805e19",
+   "text": "Em Dm C Em Dm C",
+   "at": [
+    "scores/lightly-row:14 map:text"
+   ]
+  },
+  {
    "id": "fe9cc66de6",
    "text": "HUNDRED 165 RANDOM",
    "at": [
     "libraries/hundred:76 @module"
+   ]
+  },
+  {
+   "id": "fea2698e10",
+   "text": "The partials of a string line up. The strongest in a tubular bell lie near 2, 3 and 4 times a note that is not there, and the ear fills it in.",
+   "at": [
+    "studios/acoustics-struck:19 ac_compare(recap)"
    ]
   },
   {
@@ -74521,6 +76160,13 @@
    "text": "Warm rosin bowed bore, rich cello body.",
    "at": [
     "presets/recipes:117 map:about"
+   ]
+  },
+  {
+   "id": "ff9fc2c696",
+   "text": "Am F/A Em F# C Em",
+   "at": [
+    "scores/bach-wtc1-prelude-20:13 map:text"
    ]
   },
   {

@@ -297,29 +297,25 @@ part('score', async () => {
   });
   assert.equal(claimed, true, 'two fingers are the paper\'s from their first move');
 
-  // (small enough for more than one bar to a line)
-  const room = p.locator('.r-score');
+  // (small enough for more than one bar in view, and on the way along the line)
   await p.locator('.r-score .paper').focus();
-  for (let i = 0; i < 6; ++i) await p.keyboard.press('-');
-  await p.waitForTimeout(200);
-  await room.evaluate(e => { e.scrollTop = 260; });
-  await p.waitForTimeout(100);
-  /** the notes, by the line's sound (its colour) and their time */
-  const notes = () => p.evaluate(() => [...document.querySelectorAll('.r-score .staff')].flatMap(l => [...l.querySelectorAll('.score-note')].map(e => {
-    const r = e.getBoundingClientRect();
-    return { id: l.style.getPropertyValue('--c') + e.dataset.s0, x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  })));
-  const lines = () => p.locator('.r-score .sys').count(), n0 = await lines();
-  const one = (await notes()).filter(n => n.y > 300 && n.y < 600 && n.x > 150 && n.x < 600).at(-1);
+  for (let i = 0; i < 3; ++i) await p.keyboard.press('-');
+  await p.evaluate(() => { document.querySelector('.r-score .paper').scrollLeft += 200; });
+  await p.waitForTimeout(300);
+  /** the notes by their time, and how far apart the lines of a staff's bar are */
+  const notes = () => p.evaluate(() => [...document.querySelectorAll('.r-score .sc-bars .score-note')].map(e => {
+    const r = e.getBoundingClientRect(), bars = e.closest('.sc-bars').getBoundingClientRect();
+    return { id: e.dataset.s0, x: r.x + r.width / 2, y: r.y + r.height / 2, high: r.height, wide: bars.width };
+  }));
+  const one = (await notes()).filter(n => n.x > 250 && n.x < 500).at(-1);
   assert.ok(one, 'a note is in view');
-  const top = await room.evaluate(e => e.scrollTop), hand = await fingers(p);
+  const hand = await fingers(p);
   await hand({ 1: [one.x - 40, one.y], 2: [one.x + 40, one.y] });
   for (let i = 1; i < 8; ++i) await hand({ 1: [one.x - 40 - i * 4, one.y], 2: [one.x + 40 + i * 4, one.y] });
   await hand({}, 300);
-  assert.ok(await lines() > n0, 'fewer bars to a line');
   const now = (await notes()).find(n => n.id === one.id);
-  near(now.y, one.y, 14, 'the same note is under the hand');
-  assert.notEqual(await room.evaluate(e => e.scrollTop), top, 'the room went with it');
+  assert.ok(now.high > one.high * 1.3, `the music is larger: ${now.high}, and it was ${one.high}`);
+  near(now.x, one.x, 14, 'the same note is under the hand');
   await p.context().close();
 });
 
@@ -374,7 +370,8 @@ part('once', async () => {
     const next = () => new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));
     let drawn = 0;
     const watch = new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) ++drawn; });
-    watch.observe(v.closest('.pane'), { childList: true });
+    // (the surface is kept from one drawing to the next: it is what is in it that is made again)
+    watch.observe(v, { childList: true, subtree: true });
     for (let i = 0; i < 12; ++i) {
       v.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -5, clientX: r.left + 500, clientY: r.top + 100 }));
       await null;

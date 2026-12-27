@@ -42,9 +42,12 @@ function build(el, host) {
   const at = () => { const every = st.thing.fx[open - 1]?.set?.every || 4; return +(bar % LONG * 4 / every % 1).toFixed(3); };
   /** the lab's picture as the film of the song would show it: a long scene before the song's own, which it can have in it */
   const film = () => { const p = root.S88Video.project(); return { shape: p?.shape || 'WIDE', master: { showLyrics: false }, scenes: [{ ...sceneOf(st.thing), id: '', bars: LONG }, ...(p?.scenes || [])] }; };
+  /** the song's tempo with its changes, as the stage and the export have it; null where there are none */
+  let timed = null; const tempo = () => { if (timed?.song !== song()) timed = { song: song(), map: root.S88.tempoMap(song()) }; return timed.map; };
+  const life = new AbortController();
   const look = () => {
-    const cv = root.S88NewSchool.clock(song(), bar), bpm = song().bpm || 120;
-    return { secs: x => x * 240 / bpm, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar % LONG, song: song(), audio: { cv, level: sounding() && root.S88.level ? root.S88.level() : cv.level(), bpm } };
+    const cv = root.S88NewSchool.clock(song(), bar), bpm = song().bpm || 120, m = tempo();
+    return { signal: life.signal, secs: x => m ? m.at(x * 16) : x * 240 / bpm, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar % LONG, song: song(), audio: { cv, level: sounding() && root.S88.level ? root.S88.level() : cv.level(), bpm } };
   };
   let settling = false;
   /** while it runs, as fast as this machine can; at rest the very picture that an export has, every part of it waited for */
@@ -60,7 +63,7 @@ function build(el, host) {
     frame = root.requestAnimationFrame(tick); const run = moving();
     if (was !== sounding()) { was = sounding(); player(); }
     if (now - last < 31 || document.hidden) return;
-    if (sounding()) bar = root.S88.heardSteps() / 16; else if (on) bar += Math.min(.25, (now - last) / 1000) * (song().bpm || 120) / 240;
+    if (sounding()) bar = root.S88.heardSteps() / 16; else if (on) { const s = Math.min(.25, (now - last) / 1000), m = tempo(); bar = m ? m.step(m.at(bar * 16) + s) / 16 : bar + s * (song().bpm || 120) / 240; }
     last = now; if (!run && !dirty && !view.dirty) return;
     dirty = view.dirty = false; paint().catch(e => { root.S88Faults.error('the Visual Lab', e); on = false; });
   }
@@ -171,9 +174,9 @@ function build(el, host) {
   const run = (id, a = {}) => root.S88C.exec(ID + '.' + id, a);
   const video = () => {
     const lab = App().visualLab, at = lab.home(), follows = lab.linked(), names = (root.S88Video.project()?.scenes || []).map((s, i) => i + 1 + ' ' + cap(s.name || ''));
-    const go = h('button', { type: 'button', class: 'pl-b hot', 'data-k': 'keep', onclick: () => run('keep') }, P.icon('film', 16), msg(at ? 'visual-update' : 'visual-put'));
+    let now = 0; const go = h('button', { type: 'button', class: 'pl-b hot', 'data-k': 'keep', onclick: () => { if (run('keep', at ? {} : { to: now }) === false) panel(); } }, P.icon('film', 16), msg(at ? 'visual-update' : 'visual-put'));
     if (at) return [h('div', { class: 'vis-row' }, go, h('button', { type: 'button', class: 'pl-b', 'data-k': 'go', onclick: () => { up.S88Video.act({ do: 'video_pick', scene: at.i, id: at.id }); up.S88Surface.page.enter('room:video'); } }, msg('visual-open-video')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'new', onclick: () => run('new') }, msg('visual-new')))];
-    const list = [...(follows ? [] : [[0, msg('visual-new-scene')]]), ...names.map((n, i) => [i + 1, n])], now = list.some(x => x[0] === st.to) ? st.to : list[0]?.[0] || 0;
+    const list = [...(follows ? [] : [[0, msg('visual-new-scene')]]), ...names.map((n, i) => [i + 1, n])]; now = list.some(x => x[0] === st.to) ? st.to : list[0]?.[0] || 0;
     return [h('div', { class: 'vis-row' }, go, list.length > 1 && h('select', { class: 'pl-pick', 'aria-label': msg('visual-scene'), 'data-k': 'to', onchange: e => change('to', +e.target.value) }, list.map(([v, n]) => h('option', { value: v, selected: v === now }, n))))];
   };
 
@@ -199,7 +202,7 @@ function build(el, host) {
   }
   panel(); root.S88VideoPictures.things().then(l => { stock = l; if (!gone) panel(); });
   frame = root.requestAnimationFrame(tick);
-  const close = () => { if (gone) return; gone = true; root.cancelAnimationFrame(frame); up.removeEventListener('video-picture', came); small.stop(); page.stop(); P.closeMenu(); };
+  const close = () => { if (gone) return; gone = true; life.abort(); root.cancelAnimationFrame(frame); up.removeEventListener('video-picture', came); small.stop(); page.stop(); P.closeMenu(); };
   root.addEventListener('pagehide', close, { once: true });
   return { close };
 }

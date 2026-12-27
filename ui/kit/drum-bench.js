@@ -42,8 +42,8 @@ function letters(g, face, t, x, y, ink) {
 function plan(phone, q, voices) {
   const n = voices + 1, P = q.picture, card = !!q.card;
   if (phone) {
-    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 18, w: 276, h: 44 }, swing = [330, 18], pic = P && { x: 10, y: 97, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 86 : pic.y + pic.h + 12;
-    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 64, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
+    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 22, w: 276, h: 44 }, swing = [330, 26], pic = P && { x: 10, y: 105, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 94 : pic.y + pic.h + 12;
+    const at = { w: 380, beat, swing, pic, book: { x: 10, y: 70, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 586, left: 22, cw: 44, top: 7, rh: 44 }; at.acts = { x: 10, y: y + 644, w: 360, h: 44 }; y += 700; }
     const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { x: 10, y, h: 44, w: card ? [44, 74, 44, 104, 0, 82] : [44, 46, 44, 92, 58, 66] }; y += 60; };
     if (!card) tiles(); edit(); at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
   }

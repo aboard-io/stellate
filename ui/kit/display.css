@@ -9,20 +9,20 @@
 .dp-shine.is-flat { opacity: 0.5; }
 /* (at rest a thin open ring in the one blue, which hides nothing; full light under the finger, the pointer or the focus) */
 .dp-halo { fill: var(--blue); fill-opacity: 0; transition: fill-opacity 0.12s; }
-.sc-bead.dp-ring, .ch-bead.dp-ring { fill: var(--blue); fill-opacity: 0; stroke: var(--blue); stroke-width: 1.8; filter: none; transition: fill-opacity 0.12s; }
+:is(.sc-bead, .ch-bead, .pc-bead).dp-ring { fill: var(--blue); fill-opacity: 0; stroke: var(--blue); stroke-width: 1.8; filter: none; transition: fill-opacity 0.12s; }
 .sc-bead.dp-tab { stroke: none; fill: #efe5cf; } /* (a cap on the panel, not on the glass: it is no light, and not blue) */
 .dp-way { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dp-say path { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* (its full light says that it is held, or has the keyboard: no box as well) */
-:is(.sc-grip, .ch-grip):has(.dp-ring):focus-visible { outline: none; }
-:is(.sc-grip, .ch-grip):has(.dp-ring):focus-visible .sc-hit { stroke: none; }
-:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) .dp-halo { fill-opacity: 0.2; }
-:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) .dp-ring { fill-opacity: 1; stroke: #fff; }
-:is(.sc-grip, .ch-grip):is(.is-held, :focus-visible) :is(.dp-way, .dp-say path) { stroke: #fff; }
+:is(.sc-grip, .ch-grip, .pc-grip):has(.dp-ring):focus-visible { outline: none; }
+:is(.sc-grip, .ch-grip, .pc-grip):has(.dp-ring):focus-visible .sc-hit { stroke: none; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) .dp-halo { fill-opacity: 0.2; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) .dp-ring { fill-opacity: 1; stroke: #fff; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) :is(.dp-way, .dp-say path) { stroke: #fff; }
 @media (hover: hover) {
-  :is(.sc-grip, .ch-grip):hover .dp-halo { fill-opacity: 0.2; }
-  :is(.sc-grip, .ch-grip):hover .dp-ring { fill-opacity: 1; stroke: #fff; }
-  :is(.sc-grip, .ch-grip):hover :is(.dp-way, .dp-say path) { stroke: #fff; }
+  :is(.sc-grip, .ch-grip, .pc-grip):hover .dp-halo { fill-opacity: 0.2; }
+  :is(.sc-grip, .ch-grip, .pc-grip):hover .dp-ring { fill-opacity: 1; stroke: #fff; }
+  :is(.sc-grip, .ch-grip, .pc-grip):hover :is(.dp-way, .dp-say path) { stroke: #fff; }
 }
 
 .dp-cap { position: absolute; inset: 0; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; } .dp-cap.is-in { border-image-source: url(parts/dp-capin.webp); }
@@ -36,9 +36,12 @@
 .is-made .cl-inset::after { border-image: url(parts/dp-well.webp) 60 fill / 20px stretch; }
 .is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step) { border-radius: 5.4px; box-shadow: none; transform: none; }
 .is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step)::before { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; }
-.is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
+.is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn.is-in, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
 .is-made .cl-face button.ch-btn, .cl-face.is-made button.ch-btn { background: var(--off, #efe4c8); box-shadow: none; }
+.is-made .cl-face button.ch-btn.is-in, .cl-face.is-made button.ch-btn.is-in { background: var(--lit, #ffb245); }
 .is-made .ch-stage { background: none; box-shadow: none; overflow: visible; }
 .is-made .ch-stage > svg { overflow: visible; }
 .is-made .sc-scene.is-glass { overflow: visible; }
 .db-pic.is-glass { overflow: visible; box-shadow: none; background: none; }
+.ch-turnstile .is-faint .dp-ring, .ch-turnstile .is-faint .dp-say { opacity: 0.6; }
+.ch-vespers text { fill: #d8cfe4; }

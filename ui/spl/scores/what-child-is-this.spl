@@ -1,0 +1,92 @@
+# What Child Is This
+# Traditional (unknown), 1580
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1247
+# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2014/03/30-1247.
+# The tune alone: the edition does not say who wrote its other voices.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# WHAT CHILD IS THIS: 105 BPM, E MINOR, 1 tracks, 13 bars
+# The old tune Greensleeves, which has these carol words since 1865.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "WHAT CHILD IS THIS", bpm: 105, key: 4, prog: {text: "Em D Em B Em D", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-what-child-is-this", meter: {"num": 6, den: 8},
+  play: {amount: 50, phrases: [0, 11, 48, 59, 98, 108, 146, 156, 192, 192], tune: []},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "E", q: "MIN", inv: 0, beats: 3}, {root: "D", q: "MAJ", inv: 0, beats: 3},
+      {root: "E", q: "MIN", inv: 0, beats: 3}, {root: "B", q: "SUS4", inv: 0, beats: 3},
+      {root: "E", q: "MIN", inv: 0, beats: 3}, {root: "D", q: "MAJ", inv: 0, beats: 9},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 6}, {root: "E", q: "MIN", inv: 0, beats: 3},
+      {root: "B", q: "MAJ", inv: 0, beats: 6}, {root: "D", q: "MAJ", inv: 0, beats: 13},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-16
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "E4", 2, 78], [2, "G4", 4, 78], [6, "A4", 2, 78], [8, "B4", 3, 78], [11, "C5", 1, 78],
+    [12, "B4", 2, 78], [14, "A4", 4, 78],
+    [18, "F#4", 2, 78], [20, "D4", 3, 78], [23, "E4", 1, 78], [24, "F#4", 2, 78], [26, "G4", 4, 78],
+    [30, "E4", 2, 78],
+    [32, "E4", 3, 78], [35, "D#4", 1, 78], [36, "E4", 2, 78], [38, "F#4", 6, 78], [44, "B3", 4, 78],
+    [48, "E4", 2, 78], [50, "G4", 4, 78], [54, "A4", 2, 78], [56, "B4", 3, 78], [59, "C5", 1, 78],
+    [60, "B4", 2, 78], [62, "A4", 4, 78],
+    [66, "F#4", 2, 78], [68, "D4", 3, 78], [71, "E4", 1, 78], [72, "F#4", 2, 78], [74, "G4", 3, 78],
+    [77, "F#4", 1, 78], [78, "E4", 2, 78],
+    [80, "D#4", 3, 78], [83, "C#4", 1, 78], [84, "D#4", 2, 78], [86, "E4", 6, 78], [92, "E4", 4, 78],
+  ]},
+  {name: "9-16", "len": 112, notes: [
+    [2, "D5", 6, 78], [8, "D5", 3, 78], [11, "C#5", 1, 78], [12, "B4", 2, 78], [14, "A4", 4, 78],
+    [18, "F#4", 2, 78], [20, "D4", 3, 78], [23, "E4", 1, 78], [24, "F#4", 2, 78], [26, "G4", 4, 78],
+    [30, "E4", 2, 78],
+    [32, "E4", 3, 78], [35, "D#4", 1, 78], [36, "E4", 2, 78], [38, "F#4", 4, 78], [42, "D#4", 2, 78],
+    [44, "B3", 4, 78],
+    [50, "D5", 6, 78], [56, "D5", 3, 78], [59, "C5", 1, 78], [60, "B4", 2, 78], [62, "A4", 4, 78],
+    [66, "F#4", 2, 78], [68, "D4", 3, 78], [71, "E4", 1, 78], [72, "F#4", 2, 78], [74, "G4", 3, 78],
+    [77, "F#4", 1, 78], [78, "E4", 2, 78],
+    [80, "D#4", 3, 78], [83, "C#4", 1, 78], [84, "D#4", 2, 78], [86, "E4", 6, 78], [92, "E4", 4, 78],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.81, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand]
+song.put value=data

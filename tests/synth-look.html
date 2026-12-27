@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- Run node tests/synth-look.test.mjs --pictures then open this file. ?n=6, ?n=20 or ?id=quintet -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>
+<script src="../ui/os/core/tape-path.js"></script><script src="../ui/os/core/tape-heads.js"></script>
+<script src="../ui/tape-studio.js"></script><script src="../ui/tape-stuffs.js"></script>
+<script src="../ui/tape-materials.js"></script><script src="../ui/tape-batch.js"></script>
+<script src="../ui/tape-room.js"></script><script src="../ui/table/solid.js"></script>
+<script src="../ui/table/stand.js"></script><script src="../ui/kit/keybed.js"></script>
+<script src="../ui/kit/lettering.js"></script><script src="../ui/kit/display.js"></script>
+<script src="../ui/room/synth-look-parts.js"></script><script src="../ui/room/synth-look.js"></script>
+<script src="../build/synth-panels.js"></script>
+<script>
+'use strict';
+const args = new URLSearchParams(location.search);
+const gallery = ['chandelier','cabinet-15','silverfish','quintet','hundred','tandem','field-case','cricket','turnstile','west-suitcase','taproot','promenade','eurorack','walnut','snapper','basement','orrery','wave-cube','vespers','triphammer'];
+const canvas = document.querySelector('canvas'), room = S88TapeRoom.make(canvas);
+if (!room) throw Error('WebGL 2');
+room.still(true);
+room.table({things:[],heads:[],light:84});
+// Minimal song adapter. Use the actual stand, including its batching, lazy shapes, lights and feet.
+window.S88TableThrow = {flying:()=>false};
+const T = { kind: () => objects[0], sizeOf:t=>objects[t.slot].size, more:()=>null,
+  bodies: s => s.things.map(t=>({...t,id:'g'+t.slot,solids:[['box',0,0,0,...objects[t.slot].size]]})) };
+let objects, stand, many, motion = 0, yaw;
+function show(ids, close = false, sheet = false) {
+  objects = ids.map(id => S88SynthLook.make(id,panels[id]));
+  many = ids.length;
+  const phone = innerWidth < innerHeight, cols = many === 1 ? 1 : many === 6 ? (phone?2:3) : (phone?3:5);
+  const rows = Math.ceil(many/cols), things = [], pts = [];
+  let z = 0;
+  for (let row = 0; row < rows; ++row) {
+    const line = objects.slice(row*cols,(row+1)*cols);
+    const depth = Math.max(...line.map(q=>q.size[1]));
+    let x = -line.reduce((s,q)=>s+q.size[0]+9,0)/2;
+    for (const q of line) {
+      const slot = things.length, [w,d,h] = q.size, kind = 'synth';
+      const t = { kind,slot,x:x+w/2+4.5,y:z+depth/2,turn:0 };
+      things.push(t);
+      for (const i of [-1,1]) for (const j of [-1,1]) for (const y of [0,h])
+        pts.push([t.x+i*w*.53,t.y+j*d*.54,y]);
+      x += w+9;
+    }
+    z += depth + (phone ? 32 : many === 20 ? 34 : 24);
+  }
+  S88TableLook('synth',{front:true,shapes:()=>({}),more:S88SynthLook.more,draw(P,t) {
+    const q = objects[t.slot], dial = q.spots.find(a=>a.dial), params = {};
+    if (motion && dial) params[dial.param] = (dial.dial.min+(dial.dial.max-dial.dial.min)*motion)/dial.dial.scale;
+    q.draw(P,{ px:t.px,params,near:sheet || many===20 ? false : many===1 ? true : undefined,
+      keys:{48:1,55:1,64:1},lamps:{level:.8} });
+  }});
+  stand = S88TableStand.make(room,T);
+  stand.table({things,mics:[],strings:[],seed:1});
+  room.state.follow=false; room.state.goal=null; room.state.sized=''; room.state.sunYaw=0;
+  draw();
+  const [w,d,h] = objects[0].size;
+  const pitch = many===1 ? (h>w*.59 ? .39 : close || sheet ? .78 : .59) : phone ? 1.05 : many === 20 ? 1.15 : .95;
+  if (close) {
+    const k = objects[0].spots.filter(q=>q.kind==='knob').sort((a,b)=>b.r-a.r)[0], [x,y,b] = k.at;
+    pts.length=0;
+    for (const i of [-1,1]) for (const j of [-1,1]) pts.push([x+i*(phone?8:20),b+d/2,j*11+y]);
+  }
+  room.near(pts,many===1 ? (close ? -.38 : sheet ? .09 : -.29) : -.065,pitch);
+  draw(); draw(); yaw=room.state.view.yaw;
+}
+function draw() {
+  const t = performance.now()/1000; stand.now(null,t,.016,true); room.draw(t);
+}
+async function measure() {
+  const frames=[], cpu=[];
+  let last;
+  for(let i=0;i<=120;++i) {
+    const t=await new Promise(requestAnimationFrame);
+    motion=.5+.45*Math.sin(i*.04);
+    room.state.view.yaw=yaw+.065*Math.sin(i*.04);
+    const start=performance.now(); draw();
+    if(i>30){frames.push(t-last); cpu.push(performance.now()-start);}
+    last=t;
+  }
+  const stats=a=>{a.sort((a,b)=>a-b);return [a.reduce((s,v)=>s+v,0)/a.length,a[45],a[85]].map(q=>+q.toFixed(2));};
+  return {many,ms:stats(frames),cpu:stats(cpu),calls:room.state.calls,width:canvas.width};
+}
+if (!args.has('empty')) show(args.has('id')?[args.get('id')]:gallery.slice(0,+args.get('n')||1),args.has('close'));
+</script>

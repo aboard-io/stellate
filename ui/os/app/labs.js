@@ -9,7 +9,7 @@ const pick = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.f
  * spec with `act` (its name here and there), and `choices(state)` where its value is one of a list; or any other command, as it is
  * @param {string} id @param {any} o @param {any[]} list */
 A.labCommands = (id, o, list) => {
-  const lab = Store.get(id); if (!lab) return; const T = o.track ? { t: 'int?' } : {}, writes = o.writes || (o.track ? ['labs', 'tracks.*.host'] : ['labs']);
+  const lab = Store.get(id); if (!lab) return; const T = o.track ? { t: 'int?' } : {}, writes = o.writes || (o.track ? ['labs', 'tracks.*.host', ...(lab.sheet ? ['tracks.*.patterns'] : [])] : ['labs']);
   const at = (/** @type {any} */ a) => Store.state(id, a && a.t), there = (/** @type {any} */ a) => !a || a.t == null || !!Store.raw(id, a.t), away = 'That track does not have ' + o.what + ' as its instrument';
   const setting = (/** @type {any} */ a) => lab.setting(at(a), a && a.control), named = (/** @type {any} */ s, /** @type {boolean} */ yes) => lab.keys(s).filter((/** @type {string} */ k) => { const x = lab.setting(s, k); return x && !!x.names === yes; });
   /** a value in its range that the lab still will not have as things stand (lab.no), in words */
