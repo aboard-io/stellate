@@ -38,7 +38,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
@@ -212,7 +212,7 @@ function read(o) {
   if (type === 'USER') { const prog = (s.micro || [])[x.prog == null ? -1 : x.prog]; if (!prog) return null; u.micro = prog; const t = String(prog.spl || ''), k = /^\s*picture\s+(\w+)/m.exec(t); u.picture = k ? { dip: 'cycle', loudness: 'level' }[k[1]] || k[1] : null; if (k && k[1] === 'dip') u.turn = turnOf(prog, x.p, s); u.handles = [...t.matchAll(/^\s*handle\s+(\w+)\s+(\w+)/gm)].map(q => q[1] + ' ' + q[2]).join(' '); }
   const defs = root.S88D.insertParams(x, s);
   u.p = Array.isArray(x.p) ? x.p.map(Number) : [50, 50, 50, 50]; while (u.p.length < Math.max(4, defs.length)) u.p.push(defs[u.p.length] ? defs[u.p.length].def ?? 50 : 50);
-  const sync = (m.FX_SYNC || {})[type]; if (sync === 'ECHO' && x.sync === 0) u.sync = 0; if (sync === 'RATE' && x.sync === 1) { u.sync = 1; u.div = x.div == null ? 2 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.ir) u.ir = x.ir;
+  const sync = (m.FX_SYNC || {})[type]; if (sync === 'ECHO' && x.sync === 0) u.sync = 0; if (sync === 'RATE' && x.sync === 1) { u.sync = 1; u.div = x.div == null ? 2 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.rows) u.rows = x.rows; if (x.ir) u.ir = x.ir;
   const { xi, yi } = waysOf(u, defs), divs = sync === 'RATE' && u.sync ? m.RATE_SYNC : null;
   const way = k => { const q = defs[k] || { label: 'P' + (k + 1) }; return { k, def: q, name: String(q.label), min: q.min || 0, max: q.max == null ? 100 : q.max, v: u.p[k], start: q.def == null ? 50 : q.def, list: q.list || null }; };
   const x1 = way(xi), y1 = way(yi); if (divs && xi === 0) Object.assign(x1, { k: 'div', name: 'TIME', def: { list: divs }, min: 0, max: divs.length - 1, v: clamp(u.div, 0, divs.length - 1), start: 2, list: divs });

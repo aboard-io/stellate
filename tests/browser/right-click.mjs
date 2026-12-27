@@ -30,9 +30,23 @@ for (const phone of [false, true]) {
   await p.evaluate(t => window.S88Surface.visit(`t${t}.sound`, 0), T);
   const cut = p.locator(`.draw [role=slider][data-k="tracks.${T}.patch.cut"]:visible, .draw [role=slider][data-song="tracks.${T}.patch.cut"]:visible`).first();
   await cut.waitFor();
-  await cut.scrollIntoViewIfNeeded();
+  // (the devices are drawn again while their parts come in)
+  for (let i = 0; i < 8; ++i) { await p.waitForTimeout(500); if (await cut.scrollIntoViewIfNeeded({ timeout: 3000 }).then(() => true, () => false)) break; }
   await p.waitForTimeout(400);
   const song = () => p.evaluate(t => ({ cut: S88.song.tracks[t].patch.cut, routes: S88.song.tracks[t].patch.mod.filter(r => r && r.src === 3 && r.amt).length, lanes: (S88.song.automation || []).length }), T);
+  // ---- a finger that has rested on what it can drag, and goes on: it drags, and no menu comes
+  if (phone) {
+    const [x, y] = await middle(cut), before = (await song()).cut, lanes = (await song()).lanes, go = (type, ...at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at });
+    await go('touchStart', { x, y });
+    await p.waitForTimeout(900);
+    assert.equal(await menu.count(), 0, 'it waits for what the finger does next');
+    for (let i = 1; i <= 8; ++i) { await go('touchMove', { x: x - i * 8, y }); await p.waitForTimeout(16); }
+    await go('touchEnd');
+    await p.waitForTimeout(200);
+    assert.equal(await menu.count(), 0);
+    assert.notEqual((await song()).cut, before, 'it was dragged');
+    assert.equal((await song()).lanes, lanes);
+  }
   const was = await song(), at = await middle(cut);
   await ask(...at);
   await menu.waitFor();

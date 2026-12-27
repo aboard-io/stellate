@@ -31,7 +31,7 @@ const one = async width => {
   const d = (await p.evaluate(paperAt))[4]; await until('it runs on', d => S88.status.tabletop.things[0][7] > d + 2, d); // let go it runs on
   await p.evaluate(() => S88.call('stop')); await p.waitForTimeout(300);
   // ---- torn across
-  const n = ((await piano()).roll.tears || []).length, [x0, y0] = await paper(-14), [x1, y1] = await paper(14); await mouse.move(x0, y0); await mouse.down(); await mouse.move(x1, y1, { steps: 10 }); await mouse.up(); await until('it tears', n => (S88App.tabletop().things[0].roll.tears || []).length > n, n);
+  const n = ((await piano()).roll.tears || []).length, [x0, y0] = await paper(-6), [x1, y1] = await paper(6); await mouse.move(x0, y0); await mouse.down(); await mouse.move(x1, y1, { steps: 10 }); await mouse.up(); await until('it tears', n => (S88App.tabletop().things[0].roll.tears || []).length > n, n);
   assert.equal((await piano()).roll.tears.length, n + 1, 'one tear'); await p.page.screenshot({ path: join(shots, `table-roll-torn-${width}.png`) });
   // ---- worn and mended, a press and an Undo
   await p.evaluate(() => S88C.exec('tabletop.wear', { slot: 0, what: 'string', which: 50, how: 1 })); assert.equal((await piano()).worn.length, 1);

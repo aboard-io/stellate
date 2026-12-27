@@ -78,15 +78,17 @@ const strike = (o, k, vel = 100) => { stateOf(o).struck = { k, at: performance.n
 
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const state = stateOf(o), map = box.querySelector('[data-cl-map]');
-  const redraw = () => root.S88Type.at(box, again), again = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].find(x => /^data-cl-/.test(x.name)) : null, n = document.createElement('div'); state.seen = pattern(o).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el, o);
-    if (keep) { const b = el.querySelector(`.cl-lane [${keep.name}="${CSS.escape(keep.value)}"]`); if (b) b.focus({ preventScroll: true }); } };
-  o.redraw = redraw; state.seen = pattern(o).pat;
+  const redraw = () => root.S88Type.at(box, again), again = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].filter(x => /^data-(cl|db)-/.test(x.name)).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : '', n = document.createElement('div'); state.seen = pattern(o).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el, o);
+    if (keep) { const b = el.querySelector('.cl-lane ' + keep); if (b) b.focus({ preventScroll: true }); } };
+  o.redraw = state.redraw = redraw; state.seen = pattern(o).pat;
   const set = (k, s, on, merge) => {
     const { tr, pat } = pattern(o);
     if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); run(o, 'drum.accentStep', { s, on }, { label: 'ACCENT', merge }); } return; }
     const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.f = DM().flamOf(tr); if (on && !more.a && accented(pat, s)) more.a = 1; run(o, 'drum.hit', { pad: k, s, on, ...more }, { label: o.machine.voices[k][0], merge }); if (on && !playing()) strike(o, k, more.a ? 120 : 96);
   };
   const isOn = (k, s) => { const { tr, pat } = pattern(o); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : (x => !!x && (!state.flam || !!x.was.f))(read(pat, M().padsOf(tr))[k][s]); }; // (with FLAM in hand a step is on when it is a flam)
+  /** a hole of a card says which drum's it is (ui/kit/drum-bench.js) */
+  const own = b => { if (b.dataset.clPad != null) state.voice = +b.dataset.clPad; };
   // a press turns a step; drawn across, the others are made as the first was. All one step back
   let drag = null; const paint = (k, s) => { if (!drag || drag.done.has(k + ':' + s) || s >= pattern(o).pat.len) return; drag.done.add(k + ':' + s); if (isOn(k, s) !== drag.on) set(k, s, drag.on, drag.merge); };
   const cell = ev => { const r = map.getBoundingClientRect(), k = r.width / parseFloat(map.style.width), x = (ev.clientX - r.left) / k - o.left, y = (ev.clientY - r.top) / k - 17, c = Math.floor(x / o.col), v = Math.floor(y / o.row); return v < 0 || v >= o.order.length ? null : { k: o.order[v], s: c >= 0 && c < PER ? state.page * PER + c : -1 }; };
@@ -97,7 +99,7 @@ function bind(el, o) {
   };
   box.addEventListener('pointerdown', ev => {
     const b = ev.target.closest('[data-cl-step]');
-    if (b && !b.disabled) { b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: state.voice, s: +d.dataset.clStep }; }); return; }
+    if (b && !b.disabled) { own(b); b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: d.dataset.clPad == null ? state.voice : +d.dataset.clPad, s: +d.dataset.clStep }; }); return; }
     if (map && map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   });
   /** a press while one of the other hands is in hand: a hit is put in where there is none, and all of it is one step back */
@@ -121,7 +123,7 @@ function bind(el, o) {
   const one = s => { const { tr, pat } = pattern(o), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; run(o, 'drum.accent', { pad: k, s }, { label: 'ACCENT' }); redraw(); };
   const pick = o.pick = k => { state.voice = k; if (k !== ACCENT && !playing()) strike(o, k); redraw(); };
   box.addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { const s = +d.clStep; if (other()) { work(s); return; } set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { own(b); const s = +d.clStep; if (other()) { work(s); return; } set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
     if (d.clMode) { state.mode = d.clMode; redraw(); return; }
     const { tr, p, pat } = pattern(o), go = i => { run(o, 'pattern.launch', { i }); state.page = 0; };
     switch (d.clDo) {
@@ -136,10 +138,10 @@ function bind(el, o) {
     redraw();
   });
   box.addEventListener('keydown', ev => {
-    const b = ev.target.closest('[data-cl-step]'); if (!b || ev.metaKey || ev.ctrlKey || ev.altKey) return; const s = +b.dataset.clStep;
-    if (ev.key === 'a') one(s); else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { const q = box.querySelector(`[data-cl-step="${s + (ev.key === 'ArrowRight' ? 1 : -1)}"]`); if (q && !q.disabled) q.focus({ preventScroll: true }); }
+    const b = ev.target.closest('[data-cl-step]'); if (!b || ev.metaKey || ev.ctrlKey || ev.altKey) return; const s = +b.dataset.clStep, card = b.dataset.clPad != null; own(b);
+    if (ev.key === 'a') one(s); else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { const q = box.querySelector(`[data-cl-step="${s + (ev.key === 'ArrowRight' ? 1 : -1)}"]${card ? `[data-cl-pad="${state.voice}"]` : ''}`); if (q && !q.disabled) q.focus({ preventScroll: true }); }
     else if (state.mode === 'tune' && state.voice !== ACCENT && /^Arrow(Up|Down)$/.test(ev.key)) { const k = state.voice; run(o, 'drum.tune', { pad: k, s, semis: clamp(tuneOf(pattern(o).pat, k, s) + (ev.key === 'ArrowUp' ? 1 : -1), -24, 24) }, { label: modeWord('tune'), merge: 'tune ' + o.track + ' ' + (o.unit || '') + ' ' + k + ' ' + s }); redraw(); }
-    else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const all = [ACCENT, ...o.order], i = all.indexOf(state.voice); state.voice = all[(i + (ev.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; redraw(); } else return;
+    else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const all = card ? o.order : [ACCENT, ...o.order], i = all.indexOf(state.voice); state.voice = all[(i + (ev.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; redraw(); if (card) el.querySelector(`[data-cl-step="${s}"][data-cl-pad="${state.voice}"]`).focus({ preventScroll: true }); } else return;
     ev.preventDefault(); ev.stopImmediatePropagation();
   }, true);
 }

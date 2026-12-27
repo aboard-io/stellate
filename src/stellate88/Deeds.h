@@ -23,6 +23,8 @@ struct Deeds {
     float keep = 1;        // the share of the tubing that is there, counted from the mouth: under 1 a part was taken off
     float mouth = 0;       // and how wide the end then is, cm (its radius): 0 as it was made
     float mute = -1;       // MUTE's 0..1, or -1
+    float cane = -1;       // how hard a single reed is, 0 soft .. 1 hard, where that is to be heard for itself (Reed.cpp); under 0: as REED has it
+    float hiss = 1;        // how much is heard of the breath that leaks beside the lips
     // ---- what shakes the player: how far the lips are parted by it (mm), a value a sample
     const float* shake = nullptr;
     const int* clock = nullptr; // (which sample of them it is now)
@@ -32,6 +34,7 @@ struct Deeds {
     float slack = 0;       // semitones the string has been let down (what plays it lowers the note itself): it is softer to the bow, and moves the body less
     float vent = 1;        // how much wider the way out of the body is than it was made: its air then rings higher (Guitar.cpp)
     float cut = 0;         // 0 the body is whole .. 1 it is sawn open: what is low goes round through the gap and is lost
+    float aslant = 0;      // dB more of a pluck's pull goes along the top, where it rings long, than the player measured gave it (Guitar.cpp)
     float rough = 0;       // what is drawn over the string: 0 hair with rosin on it .. 1 bare wood
 
     // a round hole of radius r mm through a wall t mm thick, into a bore of radius a mm: the inertia of the air in it

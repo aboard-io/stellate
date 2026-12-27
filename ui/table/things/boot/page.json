@@ -98,5 +98,6 @@
     }
   ],
   "history": "Walking machines of clockwork were sold as toys in the 1870s. They walked into things as well.",
-  "care": "It is a size forty-four."
+  "care": "It is a size forty-four.",
+  "near": {"at": [8, 22, 7], "wide": 62, "high": 56, "from": 60, "down": 14, "phone": {"wide": 44}}
 }

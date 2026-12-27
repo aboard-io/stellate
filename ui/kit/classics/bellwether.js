@@ -7,7 +7,7 @@
 'use strict';
 const { fold, wound, clamp, TAU, define } = root.S88Pictured, msg = (id, o) => root.S88L10n.t(id, o);
 const INK = '#2b2118', DIAL = '#f3ead6', WOOD = '#8a4b21', BELL = '#b98a1e', HEAT = 'rgba(214, 92, 34,';
-const lay = s => (s.small ? { x: 195, y: 214, R: 128 } : { x: 495, y: 244, R: 178 });
+const lay = s => (s.small ? { x: 190, y: 186, R: 126 } : { x: 350, y: 300, R: 208 });
 /** how long the hands are, in radians: as they are now, or as the settings have them for the hardest key */
 const hands = s => { const v = s.v, w = Math.cos(Math.PI * v.cross / 2), e = Math.sin(Math.PI * v.cross / 2), A = 9 * v.west ** 2 * w, D = 14 * v.index ** 2 * e; return s.seen.arm_free != null ? { A: s.seen.arm_free, D: s.seen.arm_locked, turn: s.seen.turn, set: { A, D } } : { A, D, turn: v.hand, set: { A, D } }; };
 const pxOf = (s, q = hands(s)) => .82 * lay(s).R / Math.max(2.2, 1.06 * (q.set.A + q.set.D));
@@ -21,7 +21,7 @@ function draw(g, s) {
   const back = g.createRadialGradient(L.x, L.y, L.R * .6, L.x, L.y, L.R * 3); back.addColorStop(0, '#3c5148'); back.addColorStop(1, '#16211d'); g.fillStyle = back; g.fillRect(0, 0, s.w, s.h);
   g.beginPath(); g.arc(L.x, L.y, L.R, 0, TAU); g.fillStyle = DIAL; g.fill();
   if (glow > 0) { const r = Math.max(14, px * Math.hypot(q.D + q.A * Math.cos(TAU * q.turn), q.A * Math.sin(TAU * q.turn))), h = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, r * 1.25); h.addColorStop(0, HEAT + (.5 * glow) + ')'); h.addColorStop(.75, HEAT + (.3 * glow) + ')'); h.addColorStop(1, HEAT + '0)'); g.save(); g.clip(); g.fillStyle = h; g.fillRect(L.x - L.R, L.y - L.R, 2 * L.R, 2 * L.R); g.restore(); }
-  g.strokeStyle = 'rgba(43,33,24,.17)'; g.lineWidth = 1; g.fillStyle = 'rgba(43,33,24,.62)'; g.font = '11px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  g.strokeStyle = 'rgba(43,33,24,.17)'; g.lineWidth = 1; g.fillStyle = 'rgba(43,33,24,.78)'; g.font = '13px Inter, system-ui, sans-serif'; g.textAlign = 'center';
   const every = big > 13 ? 4 : big > 6 ? 2 : 1; for (let r = every; r * px < L.R - 6; r += every) { g.beginPath(); g.arc(L.x, L.y, r * px, 0, TAU); g.stroke(); g.fillText(r, L.x + r * px * .707 + 6, L.y + r * px * .707 + 4); }
   // the figure their end draws while the note goes round
   const n = closes(v.west_ratio, v.ratio), steps = Math.min(1400, 90 * n * Math.ceil(Math.max(1, v.west_ratio, v.ratio))); g.beginPath();
@@ -42,20 +42,23 @@ function draw(g, s) {
   if (Math.abs(v.beat) > .02) { const r = Math.max(26, q.A * px + 14), long = clamp(Math.log2(1 + Math.abs(v.beat)) * .13, .05, .42), a0 = q.turn - .25, dir = Math.sign(v.beat), a1 = a0 + dir * long; g.beginPath(); g.arc(tip[0], tip[1], r, TAU * a0, TAU * a1, dir < 0); g.strokeStyle = WOOD; g.lineWidth = 2; g.stroke(); const x = tip[0] + r * Math.cos(TAU * a1), yy = tip[1] + r * Math.sin(TAU * a1), t = TAU * a1 + dir * Math.PI / 2; g.beginPath(); for (const w of [-2.5, 2.5]) { g.moveTo(x, yy); g.lineTo(x + 8 * Math.cos(t + w), yy + 8 * Math.sin(t + w)); } g.stroke(); }
   // the crossing: wood at one end, a bell at the other
   g.lineWidth = 5; g.lineCap = 'round'; for (let i = 0; i < 24; ++i) { const a = arcAt(s, i / 24), b = arcAt(s, (i + .7) / 24), u = (i + .5) / 24; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.strokeStyle = `rgb(${Math.round(196 + 42 * u)},${Math.round(120 + 80 * u)},${Math.round(70 + 20 * u)})`; g.globalAlpha = Math.abs(u - v.cross) < .3 ? 1 : .45; g.stroke(); } g.globalAlpha = 1;
-  g.fillStyle = '#f0e6d0'; g.font = (s.small ? 13 : 14) + 'px Inter, system-ui, sans-serif'; const [ax, ay] = arcAt(s, 0), [bx, by] = arcAt(s, 1); g.textAlign = 'center'; g.fillText(msg('rack-bell-wood'), s.small ? 48 : ax - 34, ay + (s.small ? 8 : 4)); g.fillText(msg('rack-bell-bell'), s.small ? 342 : bx + 34, by + (s.small ? 8 : 4));
-  if (!s.small) { g.textAlign = 'left'; g.font = '13px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(240,230,208,.86)'; const w = msg('rack-bell-rings').split('|'); w.forEach((t, i) => g.fillText(t, 24, 218 + 18 * i)); g.fillStyle = '#e3b95c'; g.fillText(msg('rack-bell-locked'), 770, 206); g.fillStyle = '#d98e5c'; g.fillText(msg('rack-bell-free'), 770, 226); }
+  g.fillStyle = '#f0e6d0'; g.font = (s.small ? 13 : 14) + 'px Inter, system-ui, sans-serif'; const [ax, ay] = arcAt(s, 0), [bx, by] = arcAt(s, 1); g.textAlign = 'center'; g.fillText(msg('rack-bell-wood'), s.small ? 48 : ax - 34, ay - (s.small ? 20 : 4)); g.fillText(msg('rack-bell-bell'), s.small ? 332 : bx + 34, by - (s.small ? 20 : 4));
 }
 const grips = s => {
   const L = lay(s), v = s.v, w = Math.cos(Math.PI * v.cross / 2), e = Math.sin(Math.PI * v.cross / 2), px = pxOf(s), A = Math.max(34, 9 * v.west ** 2 * w * px), D = Math.max(s.small ? 30 : 38, 14 * v.index ** 2 * e * px), tip = [L.x, L.y - 14 * v.index ** 2 * e * px], [fx, fy] = up(tip[0], tip[1], A + 14, v.hand), [cx, cy] = arcAt(s, v.cross), ra = (.875 + .07 * (v.symmetry - .5) * 2), [rx, ry] = up(L.x, L.y, L.R + 22 + (s.small ? 26 : 44) * v.timbre, ra);
   return [
-    { id: 'cross', x: cx, y: cy, keys: ['cross'], glyph: 'M-6,0H6M-3,-3L-6,0L-3,3M3,-3L6,0L3,3', drag: p => { const a = Math.atan2(p.y - L.y, p.x - L.x) * 180 / Math.PI; return { cross: clamp((150 - (a < -90 ? a + 360 : a)) / 120) }; } },
+    { id: 'cross', x: cx, y: cy, keys: ['cross'], glyph: 'M-6,0H6M-3,-3L-6,0L-3,3M3,-3L6,0L3,3', drag: (p, from, was) => { const at = q => { const a = Math.atan2(q.y - L.y, q.x - L.x) * 180 / Math.PI; return a < -90 ? a + 360 : a; }; return { cross: was.cross + (at(from) - at(p)) / 120 }; } },
     { id: 'locked', x: L.x, y: L.y - D, keys: ['index'], glyph: 'M0,6V-6M-3,-3L0,-6L3,-3', drag: (p, from, was) => ({ index: was.index + (from.y - p.y) / (L.R * .95) }) },
-    { id: 'free', x: clamp(fx, 24, s.w - 24), y: clamp(fy, 24, s.h - 24), keys: ['west', 'hand'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => { const a = Math.atan2(p.x - tip[0], tip[1] - p.y) / TAU, r = Math.hypot(p.x - tip[0], p.y - tip[1]), r0 = Math.hypot(from.x - tip[0], from.y - tip[1]); return { west: was.west + (r - r0) / (L.R * .95), hand: r > 16 ? (a + 1) % 1 : was.hand }; } },
+    { id: 'free', x: clamp(fx, 24, s.w - 24), y: clamp(fy, 24, s.h - 24), keys: ['west', 'hand'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => { const a = was.hand + (Math.atan2(p.x - tip[0], tip[1] - p.y) - Math.atan2(from.x - tip[0], tip[1] - from.y)) / TAU, r = Math.hypot(p.x - tip[0], p.y - tip[1]), r0 = Math.hypot(from.x - tip[0], from.y - tip[1]); return { west: was.west + (r - r0) / (L.R * .95), hand: r > 16 ? (a + 2) % 1 : was.hand }; } },
     { id: 'rim', x: rx, y: ry, keys: ['timbre', 'symmetry'], glyph: 'M-7,3L-4,-4L-1,3L2,-4L5,3', drag: (p, from, was) => { const r = Math.hypot(p.x - L.x, p.y - L.y), r0 = Math.hypot(from.x - L.x, from.y - L.y), turn = q => Math.atan2(q.x - L.x, L.y - q.y) / TAU; return { timbre: was.timbre + (r - r0) / 110, symmetry: was.symmetry + (turn(p) - turn(from)) * 7 }; } },
   ];
 };
-define('bellwether', { title: 'Bellwether', back: '#26352f', plate: '#d8cbb0', ink: '#f3ead6', word: INK, cap: '#4a3323', point: '#f3ead6',
+const FREE = { cap: WOOD }, LOCKED = { cap: BELL, point: INK };
+define('bellwether', { back: '#26352f', plate: '#d8cbb0', ink: DIAL, word: INK, cap: '#4a3323', point: DIAL, tall: 392,
   eyes: ['arm_free', 'arm_locked', 'turn', 'glow', 'note'], live: s => s.seen.arm_free != null, draw, grips,
-  main: [['beat', 'BEAT'], ['west_ratio', 'FREE'], ['ratio', 'LOCKED'], ['bite', 'BITE'], ['decay', 'DECAY'], ['volume', 'VOLUME']],
-  more: [['THE HANDS', [['west', 'FREE HAND'], ['hand', 'FROM'], ['index', 'LOCKED HAND'], ['rest', 'REST'], ['feedback', 'FEEDBACK']]], ['THE WAVE', [['cross', 'CROSS'], ['timbre', 'FOLD'], ['symmetry', 'SYMMETRY'], ['tune', 'TUNE'], ['loose', 'LOOSE']]], ['THE GATE', [['attack', 'ATTACK'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE']]], ['THE BELL', [['ring', 'RING'], ['touch', 'TOUCH']]]] });
+  say: { west: 'FREE HAND', hand: 'FROM', index: 'LOCKED HAND' },
+  groups: { free: ['FREE HAND', [['west', 'HOW FAR', FREE], ['hand', 'FROM', FREE], ['west_ratio', 'RATIO', FREE], ['beat', 'BEAT', FREE]]], locked: ['LOCKED HAND', [['index', 'HOW FAR', LOCKED], ['ratio', 'RATIO', LOCKED], ['rest', 'REST', LOCKED], ['feedback', 'FEEDBACK', LOCKED]]],
+    wave: ['WAVE', [['cross', 'CROSS'], ['timbre', 'FOLD'], ['symmetry', 'SYMMETRY'], ['tune', 'TUNE'], ['loose', 'LOOSE']]], gate: ['GATE', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE']]],
+    bell: ['STROKE', [['bite', 'BITE'], ['ring', 'RING'], ['touch', 'TOUCH'], ['volume', 'VOLUME']]] },
+  desk: ['free', 'locked', 'wave', 'gate', 'bell'], order: ['free locked wave gate bell'] });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,7 @@
 {
   "id": "table/snare",
   "sentence": "A snare drum that two sticks play, whatever lies on it.",
+  "near": { "at": [2, 73, 3], "wide": 56, "high": 36, "from": 0, "down": 36, "phone": { "wide": 42 } },
   "chain": {
     "makes": "Two sticks on a skin",
     "shapes": "The skin, what lies on it, and the wires under it",

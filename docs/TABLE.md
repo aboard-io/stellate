@@ -81,8 +81,15 @@ All five hit through [the same blow](TABLE-THINGS.md#a-blow-what-a-machine-is-to
 | `table/anvil` | An anvil on a pulley, wound up for bars and dropped on the beat | The board, the legs, and whatever was under it |
 | `table/boot` | A boot on a crank that taps its toe in time, and then kicks | A leg |
 
-`EVERY` and `AT` say how often and where in that time the blow lands. `THREES` counts in waltz time. `LOOSE` lets it be late. With `WAITS` it does
-nothing until the table is knocked, so one machine can set off the next.
+`EVERY` and `AT` say how often and where in that time the blow lands. `THREES` counts in waltz time. `LOOSE` lets it be late, and hit less evenly. With
+`WAITS` it does nothing until the table is knocked, and a latch is drawn that holds it; so one machine can set off the next. How far a knock is felt is how
+near the next one stands.
+
+What turns is what does the work (`ui/table/works.js`): the wheel takes a pinion and a chain, the chain a snail, the snail a roller on the arm, and the arm comes down
+where the snail breaks off. The mallets have pins that lift shoes, and a rod from each shoe to its arm. The tuner goes from one real pin to the next.
+
+**What a blow disturbs.** A knock near a machine makes its wheel slip: it sags, and has caught up in a second or two; one that is `LOOSE` loses a tooth for good. A hard
+blow on the piano makes its paper slip in the same way. When the song stops each machine runs on by its own weight, and each for another while.
 
 ## The piano's roll and its ruin
 
@@ -99,8 +106,8 @@ It is the same every time. A round begins with what the song says is worn (`worn
 it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `tabletop.scars` keeps what is broken now as the start, and
 `tabletop.mend` makes all of it new.
 
-**A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as the wood of the case, nine short
-modes from 163 to 703 Hz; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
+**A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as a rough
+contact on the case and whatever is loose on it (`table/Rough.h`), which has no note of its own; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
 
 **A jump** far into a long round has to work through every blow before it, in the engine, before it sounds. What that takes is in the table of
 measurements at the end of this section.
@@ -108,11 +115,15 @@ measurements at the end of this section.
 `Start from` has *A waltz, for a while* (`ui/table/things/mallets/start.json`): 64 bars at 85, three minutes. The roll plays a waltz that always stops short of its last note.
 The silence near the end is meant.
 
+*The vindictive piano* (`ui/table/things/boot/start.json`): 32 bars at 108. Four bars are played well, on a whole piano. Then an axe begins to chop. When a string goes, the jerk
+frees the boot; its kick frees the anvil; the anvil jars the tuner on to its next pin. Nothing is written down but where they stand.
+
 | Measured in node, engine built with `-O3`, on a shared machine with four cores | |
 | --- | --- |
 | each machine, playing | 0.45 to 0.55 % of a core |
-| the waltz, all of it | 21 to 36 % |
-| a jump to bar 20, 40, 60 of the waltz | 0.24, 0.47, 0.56 s before it sounds |
+| the waltz, all of it | 11 to 52 % (its pedal is down nearly all the time, and every string of the piano sounds) |
+| the vindictive piano | 7 to 33 %, on average 20 |
+| a jump to bar 60 of the waltz, the first time | 0.73 s before it sounds (1.26 before what only sounds or is only seen was left out on the way) |
 
 ## Throwing
 

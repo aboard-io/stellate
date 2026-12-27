@@ -10,6 +10,7 @@
 namespace s88 {
 
 namespace {
+constexpr int TABLED = 100; // (of an insert's settings: the first hundred stand together, the rest at the end)
 // one row a parameter; the operator rows are made for A, B, C, D ('OP A ' + name, group 'OP A')
 struct Row { const char* id; const char* group; int scope, curve; float lo, hi; int field, op, sub, code; bool isInt; const char* need; };
 const Row OP_ROWS[] = {
@@ -260,7 +261,7 @@ std::vector<DestDef> build() {
     put({ "", "", DS_VOICE, DC_LIN, -24, 24, F_PUSH, 0, 0, 0, false, "FILTER2" }, "FILTER 2 PUSH", "FILTER", 0, 0);
     // Append so the destinations of existing songs keep their numbers.
     for (int i = 0; i < destsTabled; ++i)
-        for (int q = 16; q < insertCapacity; ++q)
+        for (int q = 16; q < TABLED; ++q)
             put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" },
                 "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
     // an LFO's place in its cube, Y and Z (its X is LFO n SHAPE), and the middle and the start of its turn (appended, as ever)
@@ -275,6 +276,10 @@ std::vector<DestDef> build() {
     for (int k = 3; k < numBuses; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_SEND, 0, 0, 0, false, "" }, std::string("SEND ") + char('A' + k), "TRACK/MIX", k, 0);
     for (int k = 3; k < numBuses; ++k)
         for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_FXP, 0, q, 0, false, "" }, std::string("FX ") + char('A' + k) + " P" + std::to_string(q + 1), "EFFECTS", k, 0);
+    // an insert's settings past the hundredth (appended, the indexes above hold)
+    for (int i = 0; i < destsTabled; ++i)
+        for (int q = TABLED; q < insertCapacity; ++q)
+            put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" }, "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
     return d;
 }
 } // namespace
@@ -307,11 +312,11 @@ const DestDef& destAt(int d) {
 }
 
 int insertDest(int slot, int part) {
-    static const int p1 = destIndex("INSERT 1 P1"), p5 = destIndex("INSERT 1 P5"), p17 = destIndex("INSERT 1 P17"), hp = destIndex("INSERT 1 KEY HP"), end = int(dests().size());
+    static const int p1 = destIndex("INSERT 1 P1"), p5 = destIndex("INSERT 1 P5"), p17 = destIndex("INSERT 1 P17"), p101 = destIndex("INSERT 1 P101"), hp = destIndex("INSERT 1 KEY HP"), end = int(dests().size());
     if (slot >= destsTabled) return end + (slot - destsTabled) * destsAnInsert + (part >= 0 ? part : part == DI_MIX ? insertCapacity : insertCapacity + 1);
     if (part == DI_KEYHP) return hp + slot;
     if (part == DI_MIX) return p1 + slot * 5 + 4;
-    return part < 4 ? p1 + slot * 5 + part : part < 16 ? p5 + slot * 12 + part - 4 : p17 + slot * (insertCapacity - 16) + part - 16;
+    return part < 4 ? p1 + slot * 5 + part : part < 16 ? p5 + slot * 12 + part - 4 : part < TABLED ? p17 + slot * (TABLED - 16) + part - 16 : p101 + slot * (insertCapacity - TABLED) + part - TABLED;
 }
 
 int destInsert(const std::string& id) {

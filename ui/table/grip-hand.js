@@ -4,11 +4,14 @@
 //   a choice    { at, dial, tap }         a tap goes to its next mark
 //   a blow      { at, part, along }       hit when the finger is lifted, the harder the longer it was held
 //   what lies   { at, lies, way }         carried along `way`, and off it when it is drawn away
-// The one nearest to the finger is taken. Where several are nearer to one another than a fingertip is wide, a tap goes closer first. ui/table/page.js asks here before anything else, as it asks the piano's hand.
+//   a string    { string, key, a, b }     from the look's wires(t): plucked by a tap, and each by a finger that is drawn across them, as fast as it goes
+// The one nearest to the finger is taken. Where several stand nearer to one another than a fingertip is wide (pegs, screws), the first touch
+// brings them closer under that very finger until they are apart: it moves on to the one it wants, which says its name, rests there a
+// moment, and has hold of it. Lifted before that, nothing was done, and they stay close. ui/table/page.js asks here before anything else, as it asks the piano's hand.
 // Defines window.S88TableGrip.make({ run, says, hush, linger, stand, room, table, choose, paint }).
 (function (root) {
 'use strict';
-const FINGER = 44, NEAR = 24, AWAY = 64, FULL = 650; // px a fingertip covers; px that are on it; px off its way that take it out; ms until a blow is as hard as it gets
+const FIRST = 420, RESTS = 190, POINT = 15, FINGER = 44, NEAR = 24, AWAY = 64, FULL = 650; // px a fingertip covers; px that are on it; px off its way that take it out; ms until a blow is as hard as it gets
 /** @param {any} o */
 function make(o) {
   const { S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null;
@@ -19,22 +22,48 @@ function make(o) {
   /** a choice's next mark, round again after its last */
   const next = (t, id) => { const k = T.dial(T.kind(t.kind), id), n = Math.round(k.hi - k.lo), i = Math.round(T.value(t, id) / 100 * n); return Math.round((i + 1) % (n + 1) / n * 1000) / 10; };
   const shown = (t, id) => { const d = T.dial(T.kind(t.kind), id); return d.name + ' ' + T.shown(d, T.value(t, id)); };
-  /** dials as thick as a finger together (pegs, the levers of a small part), seen from afar: closer, so that each is one. true: it goes there */
-  const closer = (slot, q) => { const some = stand.grips(slot).filter(g => (g.dial || g.lies != null) && far(g.xy, q.xy) < FINGER); return some.length > 1 && !!room?.closer(some.flatMap(g => [g.at, g.at.map((v, i) => v + (i ? 0 : 2)), g.at.map((v, i) => v - (i ? 0 : 2))]).map(p => stand.spot(slot, p))); };
+  /** dials as thick as a finger together (pegs, the levers of a small part), seen from afar: closer, about the finger, so that each is one. true: it goes there */
+  const drawn = g => !!(g.dial || g.lies != null), closer = (slot, q, xy, thick) => {
+    const some = stand.grips(slot).filter(g => drawn(g) && far(g.xy, q.xy) < thick); let gap = thick; for (const a of some) for (const b of some) if (a !== b) gap = Math.min(gap, far(a.xy, b.xy));
+    if (some.length < 2 || gap > thick - 2) return false; o.deeper(); room.about(stand.spot(slot, q.at), xy[0], xy[1], Math.min(9, thick * 1.12 / Math.max(3, gap))); return true;
+  };
+  /** the one that is meant, while they are being chosen from */
+  const choosing = (g, xy) => {
+    let best = null, d = 1e9; for (const q of stand.grips(g.slot)) if (drawn(q)) { const l = far(q.xy, xy); if (l < d) { d = l; best = q; } } if (!best) return; const t = it(g.slot); if (best.dial !== g.q.dial || best.lies !== g.q.lies || !g.named) { g.q = best; g.named = true; }
+    stand.take(g.slot, best.dial || 'lies' + best.lies); o.says(xy, best.dial ? shown(t, best.dial) : said(t, t.lies[best.lies][0], t.lies[best.lies][1]));
+  };
+  /** the finger has rested on it: it has hold of it */
+  const holds = g => { if (!g.chooses || !hands.size) return; if (room.state.goal || !g.seen) { if (!room.state.goal) g.seen = true; g.rest = setTimeout(() => holds(g), g.seen ? FIRST : 40); return; } choosing(g, g.at); const { q } = g; g.chooses = false; g.from = g.at; if (q.dial) g.value = T.value(it(g.slot), q.dial); else { picked = q.lies; } room.held(true); root.navigator.vibrate?.(12); };
+  const rests = g => { clearTimeout(g.rest); g.rest = setTimeout(() => holds(g), RESTS); };
+  // ---- strings
+  /** the string nearest to a point: { t, w (which), along (0..1 from a to b), d (px off it) } */
+  const wire = (xy, reach) => { let best = null; for (const t of open()) for (const w of stand.wires(t.slot)) { const v = [w.to[0] - w.xy[0], w.to[1] - w.xy[1]], l = v[0] ** 2 + v[1] ** 2 || 1, f = ((xy[0] - w.xy[0]) * v[0] + (xy[1] - w.xy[1]) * v[1]) / l; if (f < 0 || f > 1) continue; const d = far(xy, [w.xy[0] + v[0] * f, w.xy[1] + v[1] * f]); if (d < reach && (!best || d < best.d)) best = { t, w, along: f, d }; } return best; };
+  const pluck = (slot, w, along, how) => { const a = { slot, key: w.key, along: Math.round(along * 100), how: Math.round(how) }; if (C.when('tabletop.pluck', a)) C.exec('tabletop.pluck', a); };
+  /** the strings that lie between two places of a finger, in their order */
+  const crossed = (slot, a, b) => stand.wires(slot).map(w => { const v = [w.to[0] - w.xy[0], w.to[1] - w.xy[1]], side = p => v[0] * (p[1] - w.xy[1]) - v[1] * (p[0] - w.xy[0]), s = side(a), e = side(b); if ((s < 0) === (e < 0) || s === e) return null; const f = s / (s - e), p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], along = ((p[0] - w.xy[0]) * v[0] + (p[1] - w.xy[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1); return along < 0 || along > 1 ? null : { w, f, along }; }).filter(Boolean).sort((p, q) => p.f - q.f);
   const it = slot => T.at(o.table(), slot);
+  /** pressed twice, wherever on it: near it */
+  let pressed = [0, -1]; const taps = g => { const now = performance.now(), twice = now - pressed[0] < 330 && pressed[1] === g.slot; pressed = twice ? [0, -1] : [now, g.slot]; if (twice) o.twice(g.slot); };
   return {
     /** @returns {boolean} the finger is on something that this has */
     begin(ev, xy, others) {
-      if (ev.button || ev.altKey || others) return false; const hit = under(xy), one = hands.size === 1 && [...hands.values()][0];
+      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', on = under(xy), line = on && far(on.q.xy, xy) < (on.q.part == null ? NEAR : 12) ? null : wire(xy, touch ? 26 : 14), hit = line ? null : on, one = hands.size === 1 && [...hands.values()][0];
       // (a second finger beside the first, that has done nothing yet: the two of them pinch, and what the first was on is left alone)
-      if (!hit && one && !one.moved && !one.pinch) { room.held(false); const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
-      if (!hit || pinch) return !!pinch; const { t, q } = hit, g = { q, slot: t.slot, from: xy, at: xy, touch: ev.pointerType === 'touch', t0: performance.now(), id: 'gr' + (++count) };
-      if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault(); if (q.lies != null) { picked = q.lies; room.held(true); } return true;
+      if (line && !pinch) { const g = { wire: line.w, along: line.along, slot: line.t.slot, q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (o.table().chosen !== g.slot) run('tabletop.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
+      if (!hit && one && !one.moved && !one.pinch && !one.wire) { room.held(false); const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
+      if (!hit || pinch) return !!pinch; const { t, q } = hit, g = { q, slot: t.slot, from: xy, at: xy, touch, t0: performance.now(), id: 'gr' + (++count) };
+      if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault();
+      if (drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT)) { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; } if (q.lies != null) { picked = q.lies; room.held(true); } return true;
     },
     has: id => hands.has(id),
-    /** is there something to take hold of here? For the pointer's own shape */ over: xy => !!under(xy),
+    /** is there something to take hold of here? For the pointer's own shape */ over: xy => !!under(xy) || !!wire(xy, 14),
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; const was = g.at; g.at = xy; const { q } = g, t = it(g.slot);
+      if (g.wire) { // (drawn over the strings, each is taken along and let go, as hard as the finger is quick)
+        const now = performance.now(), list = crossed(g.slot, was, xy), quick = far(was, xy) / Math.max(4, now - g.when); g.when = now; if (far(xy, g.from) > 5) g.moved = true;
+        for (const c of list) { pluck(g.slot, c.w, c.along, T.clamp(26 + 34 * quick, 26, 100)); g.done = true; g.wire = c.w; o.says(xy, c.w.name); } return true;
+      }
+      if (g.chooses) { if (far(xy, was) > 1.5 || !g.named) { choosing(g, xy); if (far(xy, g.still || g.from) > 7) { g.still = xy; g.seen = !room.state.goal; rests(g); } } return true; }
       if (g.pinch) { if (!pinch) return true; const other = (g === pinch[0] ? pinch[1] : pinch[0]).at, mid = p => [(p[0] + other[0]) / 2, (p[1] + other[1]) / 2], m = mid(xy); room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, far(xy, other)) / Math.max(12, far(was, other)), 0); return true; } if (!t || (!g.moved && far(xy, g.from) < 5)) return true;
       if (q.dial && !q.tap) {
         if (!g.moved) { room.held(true); P.dragging = true; } g.moved = true;
@@ -47,18 +76,20 @@ function make(o) {
       return true;
     },
     end(ev) {
-      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); if (g.pinch) { pinch = null; if (!hands.size) o.paint(); return true; } const { q } = g, t = it(g.slot), up = ev.type === 'pointerup';
+      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); clearTimeout(g.rest); stand.take(-1, null);
+      if (g.wire) { if (!g.done && ev.type === 'pointerup') { const l = wire(g.at, 30); pluck(g.slot, l ? l.w : g.wire, l ? l.along : g.along, Math.round(38 + 50 * Math.min(1, (performance.now() - g.t0) / FULL))); taps(g); } o.linger(); return true; }
+      if (g.chooses) { o.linger(); if (!hands.size) { room.held(false); o.choose('g' + g.slot); o.paint(); } return true; }
+      if (g.pinch) { pinch = null; if (!hands.size) o.paint(); return true; } const { q } = g, t = it(g.slot), up = ev.type === 'pointerup';
       if (up && t && !g.moved) {
-        if (g.touch && (q.dial || q.lies != null) && closer(g.slot, q)) { /* the next tap is on one of them */ }
-        else if (q.part != null) { const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('tabletop.hit', a)) C.exec('tabletop.hit', a); }
+        if (q.part != null) { const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('tabletop.hit', a)) C.exec('tabletop.hit', a); }
         else if (q.tap) { run('tabletop.set', { slot: g.slot, key: q.dial, value: next(t, q.dial) }, g.id); o.says(g.at, shown(it(g.slot), q.dial)); o.linger(); }
         else if (q.lies != null && t.lies[q.lies]) { const x = t.lies[q.lies]; o.says(g.at, said(t, x[0], x[1])); o.linger(); }
-        o.choose('g' + g.slot);
+        o.choose('g' + g.slot); taps(g);
       }
       if (up && g.off) run('tabletop.lift', { slot: g.slot, one: q.lies }, g.id);
       if (g.moved || !up) o.hush(); if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },
-    off() { hands.clear(); pinch = null; },
+    off() { for (const g of hands.values()) clearTimeout(g.rest); hands.clear(); pinch = null; },
     /** what was done to an instrument, for its panel: each by name, and the one in hand with how much and where */
     set(t, { btn, set, byDrag }) {
       const k = T.kind(t.kind), list = t.lies, one = Math.min(picked, list.length - 1), x = list[one], what = x && k.takes.find(q => q.what === x[0]), unit = v => Math.round(v) + (what.unit ? ' ' + what.unit : '');

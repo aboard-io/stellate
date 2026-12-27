@@ -37,7 +37,7 @@ function sheetOf(x, s) {
 /** the job a control does, which is its color: by its unit, then by its name */
 const jobOf = q => ({ ms: 'time', s: 'time', dB: 'level', ':1': 'level', Hz: 'tone', kHz: 'tone', st: 'pitch', ct: 'pitch' })[q.unit] || (/^(LENGTH|HOLD|BEND|AHEAD)$/.test(q.id) ? 'time' : /^(DEPTH)$/.test(q.id) ? 'level' : undefined);
 /** a number with no unit that is only a place on its knob: how much bite, say, and not 0 to 10 as on a panel */
-const bare = q => !q.unit && q.scale !== 'exp' && !(q.low === 0 && q.high === 10);
+const bare = q => !q.unit && !['exp', 'steps'].includes(q.scale) && !(q.low === 0 && q.high === 10);
 /** a length of the song that an effect takes, and what it comes out as where the tempo makes it longer than the effect can hold */
 const lengthOf = (x, name, nice, song) => { const heard = x && song ? M().heldTime(x.type, name, song.bpm, x.p) : name; return heard === name ? nice(name) : msg('fx-time-held', { time: nice(name), heard: nice(heard) }); };
 /** a setting's value in words */
@@ -50,7 +50,9 @@ function valueOf(q, v, nice) {
   if (/^FREQ[1-8]$/.test(q.id) && q.unit === 'Hz')
     return Math.round(r) + ' Hz';
   if (q.unit === 'Q') return +r.toFixed(2) + ' Q';
+  if (q.unit === 'steps') return Math.round(r) + ' steps';
   if (q.unit === 'note') return M().noteName(Math.round(r));
+  if (q.scale === 'steps') return (String(Math.round(r)).replace('-', '−') + ' ' + q.unit).trim();
   const t = String(+big.toFixed(q.unit === '%' || size >= (q.unit === 'dB' ? 100 : 10) && more !== 'kHz' ? 0 : size >= 1 ? 1 : 2)).replace('-', '−');
   return q.unit === '%' || q.unit === ':1' || q.unit === 'x' ? t + q.unit : (t + ' ' + (more || q.unit)).trim();
 }
@@ -63,7 +65,8 @@ function typed(q, text) {
   const n = Number(m[1].replace('−', '-').replace(',', '.')) * (m[2] && q.unit === 'Hz' ? 1000 : 1); if (!Number.isFinite(n)) return null;
   return q.scale === 'plain' || bare(q) ? clamp(n, q.min, q.max) : X().knobAt(q, clamp(q.unit === 's' && /ms\s*$/i.test(text) ? n / 1000 : n, q.low, q.high));
 }
-const same = (sheet, x, p) => Object.entries(p.values).every(([k, v]) => Math.round(x.p[+k] ?? sheet.params[+k].def) === Math.round(v))
+const laneText = (t, l) => M().writeRow(M().readRow(t, l));
+const same = (sheet, x, p) => (!p.rows || p.rows.every((r, l) => laneText(r, l) === laneText(M().rowsOf(x)[l], l))) && Object.entries(p.values).every(([k, v]) => Math.round(x.p[+k] ?? sheet.params[+k].def) === Math.round(v))
   && sheet.params.every(q => q.k in p.values || q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def);
 
 // ================================================================== what moves a setting (its routes: mod.*)
@@ -162,17 +165,20 @@ function context(host) {
         Object.assign(x, { key, keyPad });
       } else if (cmd === 'insert.bypass') x.on = x.on === 0 ? 1 : 0;
       else if (cmd === 'insert.mix') x.mix = args.value;
+      else if (cmd === 'insert.row') (x.rows = M().rowsOf(x))[args.k] = args.value;
       else x.p[args.k] = args.value;
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = ['surgical', 'furnace'].includes(sheet.picture?.kind) && k !== 'mix'
+      const precision = ['surgical', 'furnace', 'mortar', 'camshaft'].includes(sheet.picture?.kind) && k !== 'mix'
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
       ctx.refresh();
     },
     many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && v !== (ctx.x().p[k] ?? sheet.params[k].def)) ctx.change('insert.param', { k, value: v }, merge); }); },
+    /** the lanes of steps, for an effect that has them */
+    lanes(rows, merge) { const was = M().rowsOf(ctx.x()); rows.forEach((value, k) => { if (value !== was[k]) ctx.change('insert.row', { k, value }, merge); }); },
     full() {
       const p = ctx.x().p;
       return sheet.params.map(q => p[q.k] ?? q.def);
@@ -200,13 +206,13 @@ function picture(ctx, small, say) {
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
-    unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
+    unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().scaleSteps(s.scale) || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
     choose: i => ctx.choose?.(i), selected: () => ctx.selected ?? 0,
     cleared: () => ctx.cleared,
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
-    put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
+    put: ctx.put, rows: () => M().rowsOf(x()), setRow: (k, value, merge) => { ctx.change('insert.row', { k, value }, merge); ctx.refresh(); }, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
 /** hear what one effect does: a track's, a group's, the master's (group -1) or a pad's. HOW: 0 no, 1 yes, more: a band of it */
 const listenTo = ({ t, g, pad, slot }, how) => M().call('insertListen', ...(g === -1 ? [0, slot, 3, how] : g != null ? [g, slot, 1, how] : pad != null ? [t, pad, 2, how, slot] : [t, slot, 0, how]));
@@ -248,8 +254,8 @@ function versionOps(host, version) {
   return ops;
 }
 function snapshot(x) {
-  const { p, mix, key, keyPad, keyHp, on } = x;
-  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on }).filter(([, v]) => v != null)) };
+  const { p, mix, key, keyPad, keyHp, on, rows } = x;
+  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
 }
 function matchPair(math, buffers) {
   const levels = buffers.map(buffer => {
@@ -408,7 +414,7 @@ function face(host, o = {}) {
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical', parts = sheet.picture?.kind === 'furnace'; // (parts: one part's settings at a time, ui/kit/fx-furnace.js)
+  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill, camshaft: root.S88Camshaft }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js, fx-camshaft.js)
   const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });
@@ -494,7 +500,7 @@ function face(host, o = {}) {
     };
     ctx.choose(0);
   } else if (parts) {
-    const b = root.S88Furnace.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
+    const b = own.board({ ctx, sheet, h, control: k => control(ctx, k, 'S'), shown, hears: () => hears(ctx) });
     display = b; part = null; wider.hidden = true; // (its parts first, right under the picture)
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!bank && !parts && sheet.input) row.append(add(hears(ctx)));
@@ -548,6 +554,7 @@ function face(host, o = {}) {
   /** the presets, and two versions side by side */
   function applyPreset(p) {
     const id = once();
+    if (p.rows) ctx.lanes(p.rows, id);
     ctx.many(sheet.params.map(q => p.values[q.k] ?? q.def), id);
     if (bank) {
       ctx.choose(Math.floor(+Object.keys(p.values)[0] / 10));
@@ -562,9 +569,10 @@ function face(host, o = {}) {
     show();
   }
   function presets(at) {
+    const START = { p: sheet.params.map(q => q.def), rows: sheet.rows.map(r => r.text), values: Object.fromEntries(sheet.params.filter(q => q.k !== sheet.listen).map(q => [q.k, q.def])) };
     const x = ctx.x(), c = ctx.drafts;
     menu(at, [heading(x, host.song(), sheet.name), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
-      { label: msg('fxface-as-it-starts'), on: sheet.params.every(q => q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def), go: () => { ctx.many(sheet.params.map(q => q.def), once()); host.paint(); show(); } }, '-',
+      { label: msg('fxface-as-it-starts'), on: same(sheet, x, START), go: () => { const id = once(); ctx.lanes(START.rows, id); ctx.many(START.p, id); host.paint(); show(); } }, '-',
       ...(c ? [
         { label: msg('fxface-stop-comparing'), go: () => finish(true) },
         { label: msg('fxface-cancel'), go: () => finish(false) }

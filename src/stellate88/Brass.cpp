@@ -583,6 +583,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // the higher slots
     S.closeK = float(fClose) * B; // (the embouchure holds the lips against this share of the mouth's push: more blown harder)
     S.leakK = float(.008 * fLeak * (model == CORNETT || S.mute == 4 ? .5 : 1)); // (a small cup, lips well sealed; and a plunger softens the tone, not the hiss beside it: a soft low note was half hiss)
+    if (c.deeds) S.leakK *= c.deeds->hiss;
     const double up = s88m::pow(target / (fp * 4), 0.35);
     double upLo = 0.8; // (the low slots blown a little less: more, and the loudest breath tips them sharp off their slots)
 #ifdef BRASS_FIT
