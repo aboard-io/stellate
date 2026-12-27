@@ -4684,6 +4684,10 @@
       "vel",
       "value"
     ],
+    "drum.pulse": [
+      "pad",
+      "value"
+    ],
     "drum.shift": [
       "pad",
       "by",
@@ -5936,6 +5940,18 @@
     ],
     "line.use": [
       "id",
+      "value"
+    ],
+    "live.clip": [
+      "t",
+      "i",
+      "value"
+    ],
+    "live.end": [
+      "value"
+    ],
+    "live.scene": [
+      "i",
       "value"
     ],
     "loop.bar": [

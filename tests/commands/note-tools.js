@@ -31,6 +31,7 @@ module.exports = (H, assert) => {
     C.exec('drum.fillIn', { pad: 1, beats: 1 }); const end = list().filter(n => n.s >= 60).sort((a, b) => a.s - b.s);
     assert.deepStrictEqual(end.map(n => n.n), [1, 1, 1, 1]); assert(end.every((n, i) => !i || n.v > end[i - 1].v)); assert.strictEqual(list().filter(n => n.n === 3).length, 3);
     assert(!C.can('drum.fillIn', { pad: 1, beats: 17 }));
+    C.exec('drum.fill', { pad: 3, every: 2 }); C.exec('drum.pulse', { pad: 3 }); assert(list().filter(n => n.n === 3).every(n => (n.s % 4 ? n.v === 66 : n.v === 110)), show('s', 'n', 'v').join(' ')); assert(!C.can('drum.accent', { pad: 6 }));
     const was = JSON.stringify(M.song.tracks[t].kit[1]), note = M.song.tracks[t].kit[1].note; C.exec('drum.other', { pad: 1 });
     assert.notStrictEqual(JSON.stringify(M.song.tracks[t].kit[1]), was); assert.strictEqual(M.song.tracks[t].kit[1].note, note);
     C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.tracks[t].kit[1]), was);

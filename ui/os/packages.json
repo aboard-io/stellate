@@ -433,6 +433,7 @@
     "notes.js", "note-make.js",
     "arrange.js",
     "perform.js",
+    "live.js",
     "sample.js",
     "audio.js",
     "clips.js",

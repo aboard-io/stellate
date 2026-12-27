@@ -677,7 +677,10 @@ daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
 daw-play-the-song-then-hold-a = Play the song, then hold a move
-daw-press-a-part-to-play-it = Press a part to play it. Mix in single sounds from any other part.
+# A button while parts are played by hand: the music stops at the end of this bar, and its echoes ring out.
+daw-end-at-the-bar = End
+daw-end-at-the-bar-tip = Stop at the next bar and let it ring. Press again to go on.
+daw-press-a-part-to-play-it = Press a part to play it, or one sound. Press a sound again to take it away.
 daw-push = Push
 daw-record-a-remix = Record a remix
 daw-record-and-edit = Record and edit
@@ -1966,6 +1969,8 @@ notes-select-all = Select all
 notes-select-the-row = Select the row
 notes-shift-a-step-earlier = Shift a step earlier
 notes-shift-a-step-later = Shift a step later
+# This drum's hits between the beats are made softer than those on the beats.
+notes-loud-on-the-beat = Loud on the beat
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step

@@ -1,23 +1,27 @@
                                                             motions switches  scrolls  refused  no help   travel  seconds
-NOT DONE  a beat, then another kick                              18       11        0        0        3     4806       24
-    missing: the hats are all as loud
+done  a beat, then another kick                                  15       11        0        0        1     3561       21
     one bar                                                       2                                                     3
-      help: score.begin
-    kick, snare, hats                                             7                                   1                11
-    the kick is moved                                             3                                   1                 3
-    the hats breathe: loud on the beat                            6                                   1                 8
-done  bar four is another, then nearly the same again            13        6        2        0        2     2401       16
-    four bars of it                                               4                                   1                 6
-    bar four: no second kick, an open hat, a soft snare           7                                   1                 7
+      help: score.begin, drum.fill, drum.fill
+    kick, snare, hats                                             7                                                    10
+      help: drum.fill, drum.fill, drum.fill
+    the kick is moved                                             3                                                     3
+      help: pattern.double, song.swing, drum.other
+    the hats breathe: loud on the beat                            3                                   1                 5
+done  bar four is another, then nearly the same again            11        4        2        0        0     1942       13
+    four bars of it                                               2                                                     3
+      help: drum.pulse
+    bar four: no second kick, an open hat, a soft snare           7                                                     7
+      help: drum.pulse, drum.fillIn
     the kick comes back, and the soft snare goes                  2                                                     3
       help: pointer.show
-NOT DONE  a fill at the end of bar four, then a shorter one       22        7        3        0        3     7989       26
-    missing: the fill does not grow: 91,101,112,122
-    two beats of snare that grow, with nothing else              11                                   1                14
-    only the last beat                                            9                                   1                10
-    a crash where it goes round                                   2                                   1                 3
-done  it swings, and one drum sounds other and softer            15       12        0        0        3     4790       23
-    swing, and then less of it                                    3                                   1                 4
-    another snare                                                 7                                   1                12
+done  a fill at the end of bar four, then a shorter one           6        5        0        0        2      396        9
+    two beats of snare that grow, with nothing else               2                                                     3
+      help: drum.fillIn
+    only the last beat                                            3                                   1                 4
+    a crash where it goes round                                   1                                   1                 2
+done  it swings, and one drum sounds other and softer            10        7        0        0        2     1926       15
+    swing, and then less of it                                    3                                                     4
+      help: pattern.double
+    another snare                                                 2                                   1                 4
     the hats lower, and then a little higher                      4                                   1                 6
-all                                                              68       36        5        0       11    19986       89
+all                                                              42       27        2        0        5     7825       58

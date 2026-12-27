@@ -1,12 +1,13 @@
 // THE BEAT AS A DRUMMER HAS IT: a fill that leads round, the same drum from another kit, and what a beat could do with now. The hits
 // themselves, and what is done to a whole row, are ui/os/app/notes.js (drum.hit, drum.fill, drum.clear).
 //   drum.fillIn   one drum takes the last beats of the pattern, louder and louder, and nothing else is hit there
+//   drum.pulse   its hits on the beat are the loud ones, those between them soft
 //   drum.other    the drum is the one that the next kit has in its place. What it plays, and how loud it is, stays
 // Each is one step of undo.
 (function () {
 'use strict';
 const C = window.S88C, O = window.S88Ops, M = window.S88, A = window.S88App, L = window.S88L, E = window.S88Edits, Host = window.S88Host;
-const KICK = 0, SNARE = 1, HAT = 3, FIRST = 50, LAST = 122; // (the kits have the same drums in the same places; how loud a fill begins and ends)
+const KICK = 0, SNARE = 1, HAT = 3, FIRST = 50, LAST = 122, SOFT = 0.6; // (the kits have the same drums in the same places; how loud a fill begins and ends, and a hit between the beats)
 
 /** a beat and a bar of the song, in the steps of the track in front @param {CommandCtx} c */
 const metre = c => {
@@ -42,6 +43,14 @@ C.defs('global', [
       const hits = Array.from({ length: long }, (_, i) => /** @type {Note} */ (/** @type {any} */ ({ s: from + i, n: pad, l: 1, v: Math.round(FIRST + (LAST - FIRST) * i / Math.max(1, long - 1)) })));
       return A.selectAfterEdit(c, ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, hits)), []);
     } },
+  { id: 'drum.pulse', args: { pad: 'int' }, writes: ['tracks.*.patterns'], label: 'LOUD ON THE BEAT', icon: 'noteVelocity', words: ['accent', 'dynamics', 'breathe', 'velocity'],
+    tip: 'Its hits on the beat stay as loud as the loudest, and those between them are soft',
+    when: (c, a) => okPad(c, a) && c.pat.notes.some(n => n.n === a.pad), whyNot: (c, a) => noPad(c, a) || nameOf(c, a.pad) + ' has no hits here',
+    gen: (c, r) => { const l = c.drum ? c.pat.notes : []; return l.length ? { pad: l[Math.floor(r() * l.length)].n } : null; }, examples: [{ say: 'hats that breathe', args: { pad: HAT } }],
+    run: (c, a) => {
+      const { beat } = metre(c), loud = Math.max(...c.pat.notes.flatMap(n => (n.n === a.pad ? [n.v] : [])));
+      return c.pat.notes.flatMap((n, i) => { const v = n.s % beat ? Math.round(loud * SOFT) : loud; return n.n !== a.pad || n.v === v ? [] : [O.set(['tracks', c.t, 'patterns', c.p, 'notes', i, 'v'], v)]; });
+    } },
   { id: 'drum.other', args: { pad: 'int', by: 'int?' }, writes: ['tracks.*.kit'], label: 'ANOTHER SOUND', icon: 'right', words: ['change the kick', 'swap', 'replace', 'next kick', 'next snare'],
     tip: 'The same drum from the next kit. What it plays and how loud it is stays',
     when: (c, a) => okPad(c, a) && !!next(c, a), whyNot: (c, a) => noPad(c, a) || 'No other kit has this drum',
@@ -59,12 +68,14 @@ C.hints('drum', c => {
   if (!c.drum || !c.pat || c.p < 0) return [];
   const { beat, bar } = metre(c), notes = c.pat.notes.filter(n => n.s < c.pat.len), has = (/** @type {number} */ pad) => notes.some(n => n.n === pad), /** @type {any[]} */ l = [];
   if (!Number.isInteger(beat) || !Number.isInteger(bar)) return [];
+  const hats = notes.filter(n => n.n === HAT);
   const bars = Math.floor(c.pat.len / bar), of = (/** @type {number} */ b) => JSON.stringify(notes.filter(n => n.s >= b * bar && n.s < (b + 1) * bar).map(n => [n.s - b * bar, n.n]).sort((x, y) => x[0] - y[0] || x[1] - y[1]));
   const hit = (/** @type {number} */ pad, /** @type {any} */ args, /** @type {string} */ why) => ({ command: 'drum.fill', args: { pad, ...args }, why: nameOf(c, pad) + ' ' + why });
   if (!has(KICK)) l.push(hit(KICK, { every: beat * 2 }, 'on every second beat is a start.'));
   if (!has(SNARE)) l.push(hit(SNARE, { every: beat * 2, from: beat }, 'could answer on beats 2 and 4.'));
   if (!has(HAT) && beat > 1) l.push(hit(HAT, { every: beat / 2 }, 'on every half beat would keep it going.'));
   if (l.length) return l;
+  if (hats.length > 3 && hats.every(n => n.v === hats[0].v)) l.push({ command: 'drum.pulse', args: { pad: HAT }, why: `Every ${nameOf(c, HAT).toLowerCase()} is as loud. Louder on the beat, they breathe.` });
   const alike = Array.from({ length: bars }, (_, b) => of(b)).every(q => q === of(0));
   if (bars < 4) l.push({ command: 'pattern.double', args: { to: bar * 4 }, why: 'With four bars, the last one can be different.' });
   else if (alike) l.push({ command: 'drum.fillIn', args: { pad: SNARE, beats: 1 }, why: `All ${bars} bars are alike. A fill on the last beat leads round to the first.` });

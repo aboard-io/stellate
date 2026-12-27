@@ -23,7 +23,8 @@ const row = (pad, { beat, bar, cycle, notes }) => {
     ...every.filter(([n], i, l) => n >= 1 && l.findIndex(q => q[0] === n) === i).map(([n, word]) => ({ word, command: 'drum.fill', args: { pad, every: n } })),
     ...(!cycle && bar === beat * 4 && bar >= 8 ? [{ word: 'notes-fill-beats-2-and-4', command: 'drum.fill', args: { pad, every: beat * 2, from: beat } }] : []),
     { word: 'notes-fill-last-beat', command: 'drum.fillIn', args: { pad, beats: 1 } }, { word: 'notes-fill-last-2-beats', command: 'drum.fillIn', args: { pad, beats: 2 } }, '-',
-    { word: 'notes-shift-a-step-earlier', command: 'drum.shift', args: { pad, by: -1 } }, { word: 'notes-shift-a-step-later', command: 'drum.shift', args: { pad, by: 1 } }, '-',
+    { word: 'notes-shift-a-step-earlier', command: 'drum.shift', args: { pad, by: -1 } }, { word: 'notes-shift-a-step-later', command: 'drum.shift', args: { pad, by: 1 } },
+    ...(notes.some(q => q.n === pad) ? [{ word: 'notes-loud-on-the-beat', command: 'drum.pulse', args: { pad } }] : []), '-',
     { word: 'notes-select-the-row', command: 'sel.set', args: { idxs: notes.flatMap((q, i) => (q.n === pad ? [i] : [])) } },
     { word: 'notes-clear-the-row', command: 'drum.clear', args: { pad }, bad: true },
   ];

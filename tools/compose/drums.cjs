@@ -35,9 +35,8 @@ const JOBS = [
     step('the kick is moved');
     steps(d, K.kick, 0, [0, 7, 10]);
     step('the hats breathe: loud on the beat');
-    d.pad(K.hat);
     if (d.offered(K.hat, 'notes-loud-on-the-beat')) d.row(K.hat, 'notes-loud-on-the-beat');
-    else for (const s of [2, 6, 10, 14]) d.loud([[s, 70]]);
+    else { d.pad(K.hat); for (const s of [2, 6, 10, 14]) d.loud([[s, 70]]); }
     d.key('space', 'transport.stop');
     return [...bars(d, K.kick, [0, 7, 10], 'kick'), ...bars(d, K.snare, [4, 12], 'snare'), ...bars(d, K.hat, EVEN, 'hat'),
       Math.max(...[2, 6, 10, 14].map(s => v(d, s, K.hat))) < Math.min(...[0, 4, 8, 12].map(s => v(d, s, K.hat))) - 30 ? '' : 'the hats are all as loud'];

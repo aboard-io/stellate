@@ -14,16 +14,14 @@ async function liveDesk() {
   first ||= O.clone(S()); A.setSong({ ...O.clone(first), id: M.newId() }, first.name, { label: 'OPEN' });
   H.T.playing = false; H.calls.length = 0;
   let now = 0, from = 0, calls = 0; // (now: in bars. from: when Play was pressed)
-  const U = { live: null, rec: null, t: 0 }, bars = 240 / S().bpm, hand = C.hand;
-  if (A.U.live) A.U.live = null;
+  const U = { rec: null, t: 0 }, bars = 240 / S().bpm, hand = C.hand;
+  A.U.live = null; A.live.front = true;
   for (const x of hand.things) hand.put(x, { box: () => ({ x: 0, y: 0, w: 0, h: 0 }) })();
   const sync = () => { const posSteps = H.T.playing ? (now - from) * 16 : 0; M.transport = { playing: H.T.playing, posSteps, mode: 'PATTERN' }; M.heardSteps = () => posSteps; };
   sync();
   const playing = () => H.T.playing, barNow = () => now - from;
   const run = (id, args = {}, o = {}) => C.exec(id, args, { confirmed: true, ...o });
-  /** a scene from the next bar, or at once when nothing plays (ui/daw.js goRound) */
-  const goRound = i => { const at = playing() ? Math.floor(barNow()) + 1 : 0; run('scene.launch', { i, light: true }); return at; };
-  const Live = window.S88DawLive({ U, playing, barNow, goRound, act: run, paint() {} });
+  const Live = window.S88DawLive({ U, playing, act: run, paint() {} });
 
   // ---- what the engine plays, and what is heard of it
   const n = S().tracks.length, eng = { on: false, pats: Array(n).fill(-1), next: Array(n).fill(null), mute: S().tracks.map(t => !!t.mute), song: S().tracks.map(t => !!t.mute), later: [] }, heard = [];
@@ -54,7 +52,7 @@ async function liveDesk() {
       if (eng.on && Math.abs(now - bar) < 1e-9) eng.next.forEach((p, t) => { if (p != null) { eng.pats[t] = p; eng.next[t] = null; } });
       for (const q of eng.later.filter(q => q.at <= now + 1e-9)) eng.mute[q.t] = q.mute;
       eng.later = eng.later.filter(q => q.at > now + 1e-9);
-      sync(); if (eng.on) { Live.keep(barNow()); Live.tick?.(barNow()); A.live?.tick?.(barNow()); } tell();
+      sync(); if (eng.on) { Live.keep(barNow()); Live.tick(); } tell();
     }
   };
   let told = null;
@@ -68,7 +66,7 @@ async function liveDesk() {
   hand.put('clips', {
     box: () => ({ x: CELL.x, y: CELL.y, w: CELL.seen, h: CELL.h * (n + 1) }), scroll(x) { left = Math.max(0, Math.min(cols().length * CELL.w - CELL.seen, left + x)); },
     point: ({ t = -1, i }) => (col(i) < 0 ? null : { x: (col(i) + 0.5) * CELL.w - left, y: (t + 1.5) * CELL.h }),
-    down(e) { const i = cols()[Math.floor((e.x + left) / CELL.w)], t = Math.floor(e.y / CELL.h) - 1; if (t < 0) return Live.launch(i); const p = S().scenes[i].pats[t] ?? -1; if (p >= 0) Live.clip(t, p, i); },
+    down(e) { const i = cols()[Math.floor((e.x + left) / CELL.w)], t = Math.floor(e.y / CELL.h) - 1; if (t < 0) return Live.launch(i); if (A.live.own(i, t) >= 0) Live.clip(t, i); },
   });
 
   // ---- the controller, below the screen
@@ -91,11 +89,13 @@ async function liveDesk() {
     clip(t, i) { hand.reach('clips', { t, i }); return did(hand.press('clips', { t, i })); }, part(i) { hand.reach('clips', { i }); return did(hand.press('clips', { i })); },
     mute: t => press('mute ' + (t + 1), 150, CELL.y + (t + 1) * CELL.h, () => run('track.mute', { t })),
     /** Space: it plays, or it stops (ui/daw.js play) */
-    space: () => did(hand.saw({ hand: 'key', on: 'keyboard', by: 'space' }, () => { if (playing()) { d.keep(); U.live = null; run('transport.stop'); } else Live.launch(Live.list()[0]); })),
-    record: () => press('Record a remix', 220, 80, () => { if (U.rec) { d.keep(); run('transport.stop'); U.live = null; } else Live.record(); }),
+    space: () => did(hand.saw({ hand: 'key', on: 'keyboard', by: 'space' }, () => { if (playing()) { d.keep(); run('transport.stop'); Live.clear(); } else Live.launch(Live.list()[0]); })),
+    record: () => press('Record a remix', 220, 80, () => { if (U.rec) { d.keep(); run('transport.stop'); Live.clear(); } else Live.record(); }),
     keep() { const l = U.rec && Live.take(); if (l) { d.kept = l; run('arrange.take', { bars: l }); } },
-    /** it is let go round until so many bars have been played of what is heard now, and the hand is ready a little before the bar */
-    until(n0, early = 0.9) { pass(Math.max(0, 1e-3)); const last = heard.at(-1), to = last.from + n0; if (to - early > barNow()) pass(to - early - barNow()); },
+    /** it is let go round until so many bars have been played of what is heard now, or of what waits for the next bar, and the hand is ready a little before the bar */
+    until(n0, early = 0.9) { pass(Math.max(0, 1e-3)); const wait = eng.on && (eng.later.length || eng.next.some(p => p != null)), to = (wait ? Math.floor(barNow() + 1e-6) + 1 : heard.at(-1).from) + n0; if (to - early > barNow()) pass(to - early - barNow()); },
+    /** the hand waits for the start of a bar, once so many have been played: there are several things to do before the next */
+    fresh(n0) { d.until(n0, 0.9); pass(Math.floor(barNow()) + 1.02 - barNow()); },
     pass, heard, name, /** what is heard is told, if it is asked for (HEARD=1) */ tail() { if (process.env.HEARD) process.stdout.write(heard.map(q => `${q.from.toFixed(2)} to ${q.to.toFixed(2)} ${name(q.pats)}\n`).join('') + '\n'); },
     /** what is heard was these, one after the other, each for some bars, and it changed at the bar. Else what was wrong
      * @param {(number[] | null)[]} want @param {number} [least] */

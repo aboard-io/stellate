@@ -12,11 +12,15 @@
     },
     "drums": {
       "jobs": "Program a beat, vary bar four, add a fill, make it swing, change one drum's sound and level",
-      "play": ["tools/compose/drums.cjs --steps"]
+      "play": ["tools/compose/drums.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs drums",
+      "ask": "You are a drummer at a new music editor. Program a beat of four bars, the way you would really work: a base first, bar four different from the others, a fill that leads round, some swing, one drum with another sound and level. Change your mind about at least three things and mend them. Use both kinds of step: commands, and hand motions on the grid."
     },
     "live": {
       "jobs": "Play a set from clips and a controller: start, layer, take away, another part, end well",
-      "play": ["tools/compose/live.cjs --steps"]
+      "play": ["tools/compose/live.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs live",
+      "ask": "You play a song live from its clips, for people who dance, with a controller and commands. Play a set of 25 to 40 bars, the way you would really do it: start small, bring sounds in one at a time, take some away before a big moment, change the part, and end well. Think better of at least two things just after you asked for them. Let the music play between your steps."
     }
   },
   "wanted": {

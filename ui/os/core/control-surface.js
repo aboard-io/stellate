@@ -119,10 +119,20 @@ function noteOf(k, c) {
   return n >= 0 && n <= 127 ? n : null;
 }
 const columns = () => U.controls.pads >= 32 || U.controls.pads === 8 ? 8 : 4;
+/** the clips of the song on the pads: a column for each track, a row for each part, the first at the top. More tracks, or more parts, than
+ * there is room for: those that the track in front is among, and the parts of the page in front (controls.bar)
+ * @param {number} k @param {Any} c */
+function clipAt(k, c) {
+  const live = root.S88App.live, cols = columns(), rowsOf = Math.ceil(U.controls.pads / cols), list = live.list();
+  const row = rowsOf - 1 - Math.floor(k / cols) + clamp(U.controls.bar, 0, barsOf(c) - 1) * rowsOf, t = Math.floor(c.t / cols) * cols + k % cols, i = list[row], tr = c.s.tracks[t];
+  if (!tr || i == null || live.own(i, t) < 0) return null;
+  return { kind: 'clip', t, i, state: live.state(t, i), name: `${T.nice(tr.name)}, ${T.nice(c.s.scenes[i].name)}`, short: T.nice(tr.name), enabled: true };
+}
 /** what pad K is: a drum, a note, a command, or null @param {number} k @param {Any} [c] @param {Any} [p] */
 function padAt(k, c = C.ctx(), p = null) {
   const S = U.controls; if (k < 0 || k >= S.pads) return null;
   if (S.mode === 'actions') { const x = (p || page()).pads[k]; return x ? { kind: 'action', name: x.label, short: x.short, enabled: x.enabled, why: x.why, control: x } : null; }
+  if (S.mode === 'clips') return clipAt(k, c);
   if (c.tr.mode === 4) return null; // (a track of recordings: nothing to play)
   if (c.drum) return k < M.padsOf(c.tr) ? { kind: 'drum', pad: k, name: T.nice((c.tr.kit[k] || {}).name || '') || msg('controls-pad', { number: k + 1 }), enabled: true, root: k === U.pad } : null;
   const n = noteOf(k, c); return n == null ? null : { kind: 'note', n, name: M.noteName(n), enabled: true, root: (n - (c.s.key | 0)) % 12 === 0 };
@@ -131,10 +141,11 @@ function padAt(k, c = C.ctx(), p = null) {
 // ======================================================================= steps
 /** how long the row of steps is: the pad's in front, or the pattern's @param {Any} c */
 const lengthOf = c => !c.pat ? 0 : c.drum ? E.padLength(c.pat, U.pad) : c.mono ? c.pat.len : 0;
-const barsOf = (/** @type {Any} */ c) => Math.max(1, U.controls.steps ? Math.ceil(lengthOf(c) / U.controls.steps) : 1);
+const barsOf = (/** @type {Any} */ c) => U.controls.mode === 'clips' ? Math.max(1, Math.ceil(root.S88App.live.list().length / Math.max(1, Math.ceil(U.controls.pads / columns())))) : Math.max(1, U.controls.steps ? Math.ceil(lengthOf(c) / U.controls.steps) : 1);
 /** the command step S of the bar in front is, with its arguments, or null @param {number} s @param {Any} [c] */
 function stepAt(s, c = C.ctx()) {
   const S = U.controls, at = clamp(S.bar, 0, barsOf(c) - 1) * S.steps + s;
+  if (S.mode === 'clips') { const i = s < S.steps ? root.S88App.live.list()[s] : null; return i == null ? null : { at: s, i, id: 'live.scene', args: { i } }; } // (the parts, one after the other)
   if (s < 0 || s >= S.steps || at >= lengthOf(c)) return null;
   return c.drum ? { at, id: 'drum.hit', args: { pad: U.pad, s: at } } : { at, id: 'step.gate', args: { s: at } };
 }
@@ -152,18 +163,19 @@ function knobView(c, k) {
 /** Everything there is to show, light and say now, as one frozen object. The same song and the same state give the same view. */
 function view() {
   const S = U.controls, c = front(), playing = !!root.S88App.playing(), head = playing ? root.S88App.playStep(c.t) : null;
-  const rec = !!M.transport?.rec, canUndo = root.S88Doc.canUndo(), canRedo = root.S88Doc.canRedo();
-  const key = [c.t, c.p, U.pad, U.op, U.oct, S.knobs, S.pads, S.steps, S.path, S.page, S.shows, S.row, S.bar, S.mode,
+  const live = S.mode === 'clips' ? root.S88App.live.now() : null, rec = !!M.transport?.rec, canUndo = root.S88Doc.canUndo(), canRedo = root.S88Doc.canRedo();
+  const key = [c.t, c.p, U.pad, U.op, U.oct, S.knobs, S.pads, S.steps, S.path, S.page, S.shows, S.row, S.bar, S.mode, live && JSON.stringify(live),
     S.held.join(','), S.down.map((/** @type {Any} */ q) => q.k).join(','), S.spoke, S.said, playing, head, rec, canUndo, canRedo, L.lang()].join('\0');
   if (viewCache.song === M.song && viewCache.key === key) return viewCache.val;
   const p = page(), list = rows();
   const knobs = Array.from({ length: S.knobs }, (_, k) => knobView(p.knobs[k], k));
   const pads = Array.from({ length: S.pads }, (_, k) => {
-    const x = padAt(k, c, p); return x && { k, kind: x.kind, name: x.name, short: x.short || x.name, root: !!x.root, down: S.down.some((/** @type {Any} */ q) => q.k === k), enabled: x.enabled, why: x.enabled ? '' : x.why };
+    const x = padAt(k, c, p); return x && { k, kind: x.kind, ...(x.kind === 'clip' ? { t: x.t, i: x.i, state: x.state } : {}), name: x.name, short: x.short || x.name, root: !!x.root, down: S.down.some((/** @type {Any} */ q) => q.k === k), enabled: x.enabled, why: x.enabled ? '' : x.why };
   });
   const bar = clamp(S.bar, 0, barsOf(c) - 1);
   const steps = Array.from({ length: S.steps }, (_, s) => {
     const x = stepAt(s, c); if (!x) return null;
+    if (x.i != null) return { s, i: x.i, name: T.nice(c.s.scenes[x.i].name), on: live?.scene === x.i && !live.was, loud: false, beat: true, now: live?.scene === x.i && !!live.was };
     const hit = c.pat.notes.find((/** @type {Any} */ n) => n.s === x.at && (!c.drum || n.n === U.pad));
     return { s, on: !!hit, loud: !!hit && !!hit.a, beat: x.at % 4 === 0, now: head === x.at };
   });
@@ -174,7 +186,7 @@ function view() {
     knobs, touched: S.held.length ? S.held[S.held.length - 1] : -1,
     pads, columns: columns(), mode: S.mode, octave: U.oct, steps, bar, bars: barsOf(c),
     // (why the row of steps is empty, where it is)
-    stepsWhy: S.steps && !lengthOf(c) ? msg('controls-no-steps') : '', rowOf: c.drum ? padAt(U.pad, c, p)?.name || '' : c.name,
+    stepsWhy: S.steps && S.mode !== 'clips' && !lengthOf(c) ? msg('controls-no-steps') : '', rowOf: S.mode === 'clips' ? (live ? T.nice(c.s.scenes[live.part]?.name || '') : '') : c.drum ? padAt(U.pad, c, p)?.name || '' : c.name,
     playing, recording: rec, bpm: c.s.bpm, undo: canUndo, redo: canRedo,
     said: S.said, spoke: S.spoke,
   });
@@ -186,7 +198,7 @@ function view() {
 /** @param {Any} v a view @returns {Record<string, number>} */
 function lights(v) {
   const out = /** @type {Record<string, number>} */ ({});
-  v.pads.forEach((/** @type {Any} */ p, /** @type {number} */ k) => { out['pad ' + k] = !p || !p.enabled ? 0 : p.down ? 3 : p.root ? 2 : 1; });
+  v.pads.forEach((/** @type {Any} */ p, /** @type {number} */ k) => { out['pad ' + k] = !p || !p.enabled ? 0 : p.kind === 'clip' ? (p.state === 'on' ? 2 : p.state ? 3 : 1) : p.down ? 3 : p.root ? 2 : 1; });
   v.steps.forEach((/** @type {Any} */ s, /** @type {number} */ k) => { out['step ' + k] = !s ? 0 : s.now ? 3 : s.on ? 2 : s.beat ? 1 : 0; });
   return out;
 }
@@ -216,7 +228,7 @@ const INTENTS = {
   padsMode: i => ['controls.pads', { mode: i.mode }],
   layout: i => ['controls.use', { knobs: i.knobs, pads: i.pads ?? 0, steps: i.steps ?? 0 }],
   track: i => ['controls.track', { t: i.t }], octave: i => ['controls.octave', { by: i.by }],
-  act: i => /** @type {Record<string, [string, Any]>} */ ({ play: ['transport.toggle', {}], rec: ['transport.rec', {}], undo: ['edit.undo', {}], redo: ['edit.redo', {}], where: ['controls.where', {}] })[i.what],
+  act: i => /** @type {Record<string, [string, Any]>} */ ({ play: ['transport.toggle', {}], end: ['live.end', {}], rec: ['transport.rec', {}], undo: ['edit.undo', {}], redo: ['edit.redo', {}], where: ['controls.where', {}] })[i.what],
 };
 /** Do what a hand did: { type: 'knobDelta', k: 0, by: 1 }. False when it cannot be done now; the view then says why.
  * @param {Any} intent */
