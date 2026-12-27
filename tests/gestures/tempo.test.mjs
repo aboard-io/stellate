@@ -5,12 +5,12 @@ import { glass, history } from './glass.mjs';
 
 const { H, M, C } = await begin(), { S88App: A, S88Doc: D } = window;
 const noop = () => {}, stub = () => ({ tick: noop, frame: noop, rest: noop, run: noop, plain: noop });
-const g = glass(['ui/kit/hold.js', 'ui/kit/typed.js', 'ui/kit/plain.js', 'ui/right-click.js', 'ui/daw.js'], {
-  S88: M, S88App: A, S88Doc: D, S88C: C, S88Edits: window.S88Edits, S88Ops: window.S88Ops,
+const g = glass(['ui/kit/hold.js', 'ui/kit/typed.js', 'ui/kit/plain.js', 'ui/right-click.js', 'ui/kit/frames.js', 'ui/daw-live.js', 'ui/daw.js'], {
+  S88State: window.S88State, S88: M, S88App: A, S88Doc: D, S88C: C, S88Edits: window.S88Edits, S88Ops: window.S88Ops,
   S88L10n: { t: k => k, table: f => f }, S88Units: { bpm: v => v + ' BPM', percent: String },
   S88Settings: {}, S88Controls: {}, S88Performance: { tempoItems: () => [] }, S88FxFace: { follow: noop },
   S88DawTracks: stub, S88DawParts: stub, S88DawRows: stub, S88DawNotes: stub, S88DawSettings: stub,
-  S88DawGrid: stub, S88DawMixer: stub, S88DawDevices: stub, S88Faults: { run: noop },
+  S88DawGrid: stub, S88DawMixer: stub, S88DawDevices: stub, S88Faults: { run: (f, ...a) => f?.(...a) }, S88ModLive: { renewed: noop },
   S88EnvelopeBox: { lend: noop }, S88FilterBox: { lend: noop }, S88KeptSong: { soon: noop, flush: noop },
   S88ModelPictures: {}, __JUCE__: true, innerWidth: 1200, innerHeight: 900
 });
