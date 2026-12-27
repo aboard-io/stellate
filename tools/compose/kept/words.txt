@@ -1,0 +1,8 @@
+WORDS
+job                                          motions keys switches refused scrolls travel no-help about
+a verse typed, its last line changed               2   70        0       0       0     45       0   22s  done
+a whole lyric pasted, then a chorus changed        5    9        0       0       0   1247       1   10s  done
+words first, then a tune for them                  4   50        0       0       1    256       0   19s  done
+a syllable held over one more note                 6    0        0       0       1   1133       2    9s  done
+a second voice a third under the chorus            5    0        0       0       2    417       0    7s  done
+all: 5 of 5 done                                  22  129        0       0       4   3098       3   67s

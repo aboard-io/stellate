@@ -397,6 +397,22 @@ function shaped(notes, line, put, only) {
 }
 A.shaped = shaped;
 
+/** what was quantised last, and the notes before it: the same again by another amount begins from those, so half way is half way from
+ *  what was played @type {{ was: Note[], left: Note[], at: string } | null} */ let timed = null;
+/** @param {CommandCtx} c @param {CommandArgs} a grid: steps; amount: how much of the way, 0 to 100 */
+const quantise = (c, a) => {
+  const grid = clamp(a.grid ?? 1, 0.125, 64), f = clamp(a.amount ?? 100, 0, 100) / 100, idxs = sel(c), at = [c.t, c.p, idxs.join()].join('/');
+  const was = timed?.at === at && O.equal(timed.left, c.pat.notes) ? timed.was : c.pat.notes;
+  const set = new Map(idxs.map(i => {
+    const n = was[i], from = n.s + (n.o || 0) / 100, end = rowLength(c, n.n), near = Math.round(from / grid) * grid;
+    // (what is nearest to the end goes round to the beginning: it is the first note, played early)
+    const to = (from + (near - from) * f) % end, s = Math.floor(to + 1e-6), l = NL(n);
+    return [i, { s, o: Math.round((to - s) * 100), l: f < 1 ? l : Math.max(1, Math.round(l)) }];
+  }));
+  const ops = E.setNotes(c.s, c.t, c.p, idxs, (_, i) => /** @type {Partial<Note>} */ (set.get(i)));
+  timed = { at, was, left: O.applyAll(c.s, ops).tracks[c.t].patterns[c.p].notes };
+  return ops;
+};
 C.defs('notes', [
   { id: 'roll.draw', args: {}, label: 'DRAW', short: 'DRAW', icon: 'pencil', keys: ['d'], shadows: ['keys.note'], on: () => U.roll.tool === 0, tip: 'Draw notes. Click a note to remove it', gen: () => ({}), run: () => { U.roll.tool = 0; } },
   { id: 'roll.select', args: {}, label: 'SELECT', short: 'SELECT', icon: 'noteSelect', keys: ['s'], shadows: ['keys.note'], on: () => U.roll.tool === 1, tip: 'Select notes to move or edit them', gen: () => ({}), run: () => { U.roll.tool = 1; } },
@@ -555,7 +571,8 @@ C.defs('notes', [
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), lo0 = Math.min(...ns.map(n => n.n)), hi0 = Math.max(...ns.map(n => n.n)); return setSelNotes(c, nt => ({ n: c.drum ? clamp(hi0 + lo0 - nt.n, 0, M.padsOf(c.tr) - 1) : clamp(c.tr.snap ? M.snapToScale(hi0 + lo0 - nt.n, KS(c.s), c.tr) : hi0 + lo0 - nt.n, 0, 127) })); } },
   { id: 'sel.reverse', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'BACKWARDS', icon: 'noteReverse', requires: ['notes.sel'], tip: 'Reverse the order in time. Keep each pitch and duration.', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), e0 = Math.max(...ns.map(n => n.s + Math.max(1, Math.round(NL(n))))); return setSelNotes(c, nt => ({ s: clamp(s0 + e0 - nt.s - Math.max(1, Math.round(NL(nt))), 0, c.pat.len - 1) })); } },
-  { id: 'sel.quantize', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'QUANTISE', icon: 'noteQuantise', requires: ['notes.sel'], tip: 'Align starts and lengths to whole steps', gen: () => ({}), run: c => setSelNotes(c, nt => ({ o: 0, l: Math.max(1, Math.round(NL(nt))) })) },
+  { id: 'sel.quantize', needs: selNeeds, args: { grid: 'num?', amount: 'int?' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'QUANTISE', icon: 'noteQuantise', requires: ['notes.sel'], tip: 'Move starts to the nearest place on the grid, all the way or part of it',
+    gen: (c, r) => ({ grid: [1, 2, 4][rnd(r, 3)], amount: [50, 100][rnd(r, 2)] }), next: (c, a) => [{ command: 'sel.quantize', args: { ...a, amount: a.amount === 50 ? 100 : 50 }, why: a.amount === 50 ? 'All the way to the grid' : 'Half of the way, from how it was played' }], run: quantise },
   { id: 'sel.humanize', needs: selNeeds, args: { amount: 'int?', seed: 'int?' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'HUMANIZE NOTES', icon: 'hand', requires: ['notes.sel'], tip: 'Each note a little off in time and level, another way with another seed', gen: (c, r) => ({ seed: 1 + rnd(r, 999), amount: 5 + rnd(r, 40) }),
     run: (c, a) => { const R = prng(a.seed || 1), amt = clamp(a.amount ?? 28, 0, 50); return setSelNotes(c, nt => { const o = Math.round((R() * 2 - 1) * amt), v = Math.round((R() * 2 - 1) * amt / 2); return { o: nt.s ? o : Math.abs(o), v: clamp((nt.v ?? 100) + v, 1, 127) }; }); } },
   { id: 'sel.legato', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: c => c.drum ? 'Drum hits have no length' : 'Select some notes first', label: 'LEGATO', icon: 'noteTie', requires: ['notes.sel', '!drum'], tip: 'Hold each selected note until the next one starts', gen: () => ({}),

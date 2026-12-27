@@ -13,7 +13,7 @@ const LANGS = {
   PT: () => msg('voice-lang-pt'), IPA: () => msg('voice-lang-ipa'),
 };
 const HOWS = {
-  TOGETHER: () => msg('voice-how-together'), DOUBLE: () => msg('voice-how-double'), ECHO: () => msg('voice-how-echo'),
+  TOGETHER: () => msg('voice-how-together'), DOUBLE: () => msg('voice-how-double'), ECHO: () => msg('voice-how-echo'), THIRD: () => msg('voice-how-third'),
   TOP: () => msg('voice-how-top'), HUM: () => msg('voice-how-hum'),
 };
 /** the section that is open, by its track; and whether a whole lyric is being put in */
@@ -73,16 +73,16 @@ function sheet() {
     e.focus();
     e.setSelectionRange(e.value.length, e.value.length);
   }); };
-  const next = k => all.find(x => x.k > k && x.notes)?.k;
+  const next = k => all.find(x => x.k > k && (x.notes || x.k === k + 1))?.k;
   const row = x => {
-    const on = x.k === show && x.notes > 0, said = h('span', { class: 'ly-words' }), tag = h('small', { class: 'ly-tag' });
+    const on = x.k === show, said = h('span', { class: 'ly-words' }), tag = h('small', { class: 'ly-tag' });
     const same = W.sharing(S(), t, x.p).filter(k => k !== x.k);
     const head = h('button', { type: 'button', class: 'ly-row', 'data-k': 'vocal.sec.' + x.k, 'aria-expanded': String(on), onclick: () => {
       if (on) { open.delete(t); g.paint(); } else go(x.k);
     } }, icon(on ? 'up' : 'down', 12), h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, msg('voice-bar', { bar: secStart(x.k) + 1 }))), said, tag);
     const more = on ? editor(x, same, told, () => { const k = next(x.k); if (k == null) { open.delete(t); g.paint(); } else go(k); }) : null;
     const tell = now => {
-      said.textContent = on ? '' : plain(now.text) || msg('voice-no-words');
+      said.textContent = on ? '' : plain(now.text) || msg(now.notes ? 'voice-no-words' : 'voice-no-notes-here');
       said.classList.toggle('bare', !now.text);
       tag.textContent = short(now) || (same.length && same[0] < x.k ? msg('voice-same-as', { name: name(same[0]) }) : '');
       tag.classList.toggle('left', !!now.left);
@@ -95,10 +95,11 @@ function sheet() {
   /** sections without notes: those of one name that follow each other are one line */
   const alike = x => all.slice(x.k).findIndex(q => q.notes || secName(q.k) !== secName(x.k)), begins = x => !x.k || all[x.k - 1].notes || secName(x.k - 1) !== secName(x.k);
   const bars = x => { const n = alike(x), l = all.slice(x.k, n < 0 ? undefined : x.k + n).map(q => secStart(q.k) + 1); return l.length > 1 ? msg('voice-bars', { bars: l.join(', ') }) : msg('voice-bar', { bar: l[0] }); };
-  const silent = x => h('li', { class: 'ly-rest' }, h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, bars(x))),
-    h('span', { class: 'ly-words bare' }, msg('voice-no-notes-here')),
+  // (a press on its name takes words, and they get a tune to be sung on)
+  const silent = x => h('li', { class: 'ly-rest' }, h('button', { type: 'button', class: 'ly-row', 'data-k': 'vocal.sec.' + x.k, 'aria-expanded': 'false', onclick: () => go(x.k) }, icon('down', 12),
+    h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, bars(x))), h('span', { class: 'ly-words bare' }, msg('voice-no-notes-here'))),
     button('vocal.notes.' + x.k, msg('voice-add-notes'), e => x.p >= 0 ? notes(x.k) : g.addHere(e.currentTarget, x.k, t), { class: 'pl-b pl-q' }));
-  return h('ol', { class: 'ly-list', 'data-scroll': 'lyrics' + t }, all.map(x => x.notes ? row(x) : begins(x) && silent(x)));
+  return h('ol', { class: 'ly-list', 'data-scroll': 'lyrics' + t }, all.map(x => x.notes || x.k === show ? row(x) : begins(x) && silent(x)));
 }
 const notes = k => { g.U.k = k; g.U.t = t; g.U.tab = 'notes'; g.paint(); };
 
@@ -107,19 +108,25 @@ function editor(x, same, told, leave) {
   // (one step to take back, for as long as the section is open: the card is made again under it)
   const id = `words${typing}.${t}.${x.k}`, state = h('div', { class: 'ly-state', role: 'status' });
   const write = async (text, more) => {
-    const clean = text.replace(/\s+/g, ' ').trim(), syl = clean ? await W.splitNow(clean, W.lang(tr)) : [];
-    act('words.section', { k: x.k, text: clean, syl, ...more }, id);
+    const clean = text.replace(/\s+/g, ' ').trim();
+    if (fresh() && clean) {
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      act('words.tune', { k: x.k, text, syl: await Promise.all(lines.map(l => W.splitNow(l, W.lang(tr)))) }, id);
+    } else act('words.section', { k: x.k, text: clean, syl: clean ? await W.splitNow(clean, W.lang(tr)) : [], ...more }, id);
     told();
   };
+  /** it has no notes yet, or only the tune that was made for its words */
+  const fresh = () => { const c = { s: S(), t, tr: S().tracks[t] }, now = W.sections(c.s, t)[x.k]; return !now.notes || W.tuned(c, x.k); };
   const area = field({ rows: 2, 'data-k': 'vocal.words.' + x.k, 'aria-label': msg('voice-words-of', { name: name(x.k) }), placeholder: msg('voice-type-words'), maxlength: 2000 }, { write, leave });
   area.value = x.text;
   // (a press here must not take the focus first: the page would be made again under it)
-  const keep = { onpointerdown: e => e.preventDefault() };
+  const keep = { onmousedown: e => e.preventDefault() };
   const tell = now => state.replaceChildren(...[
-    line(now.text ? msg('voice-notes-have-words', { count: now.notes, words: now.notes - now.over }) : msg('voice-notes-wait', { count: now.notes })),
+    now.notes > 0 && line(now.text ? msg('voice-notes-have-words', { count: now.notes, words: now.notes - now.over }) : msg('voice-notes-wait', { count: now.notes })),
     now.over > 0 && h('div', { class: 'ly-over' }, h('span', null, msg('voice-the-rest', { count: now.over })),
       choice(msg('voice-the-rest', { count: now.over }), [[false, msg('voice-hold')], [true, msg('voice-silent')]], now.silent, v => write(area.value, { silent: v }))),
     now.left && line([h('b', null, msg('voice-left-over')), ' ', plain(now.left)], { class: 'ly-say left' }),
+    now.notes > 0 && fresh() && button('vocal.tune', [icon('again', 14), msg('voice-another-tune')], () => { if (act('words.tune', { k: x.k })) g.paint(); }, keep),
     now.left && now.over > 0 && button('vocal.again', msg('voice-put-on-notes'), () => write(area.value), keep),
   ].filter(Boolean));
   const own = same.length > 0 && h('div', { class: 'ly-same' }, line(msg('voice-same-notes', { names: listed(same) })),
@@ -179,6 +186,7 @@ function about(how) {
     return [line(msg('voice-echo-about', { name: second })), h('label', null, msg('voice-later-by'), h('select', { class: 'pl-pick', 'data-k': 'vocal.beats', onchange: e => set({ beats: all[e.target.selectedIndex] }) }, all.map(b => h('option', { selected: b === now }, msg('voice-beats', { count: b }))))),
       lost > 0 && line(msg('voice-echo-loses', { count: lost }))];
   }
+  if (how === 'THIRD') return [line(msg('voice-third-about', { name: second })), choice(msg('voice-a-third'), [['ABOVE', msg('voice-above')], ['BELOW', msg('voice-below')]], m.third || 'BELOW', v => set({ third: v }))];
   if (how === 'HUM') return [line(msg('voice-hum-about', { name: second })), choice(msg('voice-hum-on'), [['OO', msg('voice-hum-oo')], ['AH', msg('voice-hum-ah')]], m.hum || 'OO', v => set({ hum: v }))];
   return [line(msg(how === 'TOP' ? 'voice-top-about' : 'voice-together-about'))];
 }

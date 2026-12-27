@@ -335,7 +335,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       st.words = st.family = '';
       act('band.sliderTarget', key === 'genre'
         ? { genre, blend: '', mix: 0 }
-        : { genre: sl.genre, blend: genre, mix: genre ? 50 : 0 });
+        : { genre: sl.genre, blend: genre, mix: genre ? sl.blendAmount || 50 : 0 });
       el.querySelector('[data-k=sl-' + key + ']')?.focus();
     };
     const board = h('section', {
@@ -464,16 +464,22 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       const ctl = control('sl-cross-' + id, msg('compose-slider-cross', { label }),
         sl.crossings[id] ?? mid, mid, words, 'band.sliderCross', value => ({ layer: id, value }));
       const hold = slideButton('sl-hold-' + id,
-        held ? msg('compose-slider-pinned', { label }) : label,
+        label,
         () => act('band.sliderHold', { layer: id }), {
           'aria-pressed': String(held),
           'aria-label': held ? msg('compose-slider-release', { label })
             : msg('compose-slider-freeze', { label }),
         });
+      const back = slideButton('sl-was-' + id, icon('undo', 15), () => act('band.sliderLayer', { layer: id, value: 0 }), {
+        title: msg('compose-slider-was'), 'aria-label': msg('compose-slider-was-of', { label }), disabled: held && sl.held[id] === 0,
+      });
       return h('div', { class: 'w-sl-row' + (held ? ' held' : '') },
-        hold, between(ctl, a, b), row.changed && h('p', { class: 'w-sl-why' }, changes[id](row)));
+        h('span', { class: 'w-sl-name' }, hold, back), between(ctl, a, b), row.changed && h('p', { class: 'w-sl-why' }, changes[id](row)));
     };
     board.append(h('div', { role: 'group', 'aria-label': msg('compose-slider-layers') },
+      h('div', { class: 'w-sl-bar' },
+        slideButton('sl-tune', msg('compose-slider-tune'), () => act('band.sliderTune', {}), { class: 'pl-b', 'aria-pressed': String(sl.tune) }),
+        slideButton('sl-none', msg('compose-slider-pick'), () => act('band.sliderPick', {}), { class: 'pl-b', title: msg('compose-slider-pick-about') })),
       h('p', { class: 'w-sl-guide' }, msg('compose-slider-guide')), sl.account.map(lane)));
     return board;
   };

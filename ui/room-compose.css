@@ -40,8 +40,9 @@
 .w-sl-guide { margin-bottom: 6px }
 .w-sl-row { display: grid; grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr); align-items: center; gap: 0 var(--mod); margin-top: var(--mod) }
 .w-sl-row > b { padding-inline-start: 12px }
-.pl .w-sl-row > .pl-b { justify-content: flex-start; height: var(--unit); min-height: 0; color: var(--pl-ink); text-align: start }
-.pl .w-sl-row > .pl-b[aria-pressed=true] { color: white }
+.w-sl-name { display: flex; gap: 2px; min-width: 0 } .pl .w-sl-name > .pl-b:last-child { flex: none; width: 30px; padding: 0; justify-content: center; color: var(--pl-soft) }
+.pl .w-sl-name > .pl-b:first-child { flex: 1; min-width: 0; justify-content: flex-start; height: var(--unit); min-height: 0; color: var(--pl-ink); text-align: start }
+.pl .w-sl-name > .pl-b[aria-pressed=true] { color: white }
 .w-sl-row > .w-sl-why { grid-column: 2; padding-top: 2px }
 .w-sl-row .rg { justify-content: space-between; gap: var(--mod) }
 .w-sl-end { position: relative; min-width: 0; padding-inline-start: calc(var(--mod) * 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500 }
@@ -53,8 +54,8 @@
   .pl .w-sl-tools .pl-b { font-size: 14px; min-height: 30px }
   .w-sl-ends { margin-top: 2px; font-size: 18px }
   .w-sl-ends strong { font-size: 18px }
-  .w-sl-row { grid-template-columns: calc(var(--cell) * 2) minmax(0, 1fr) }
-  .pl .w-slider .w-sl-row > .pl-b { min-height: 0; font-size: 14px; line-height: 18px}
+  .w-sl-row { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr); column-gap: 6px }
+  .pl .w-slider .w-sl-name > .pl-b { min-height: 0; font-size: 14px; line-height: 18px}
   .w-sl-row .w-sl-why { font-size: 12px }
   .w-sl-guide { margin-bottom: 3px }
 }

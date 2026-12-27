@@ -166,6 +166,72 @@ const lay = (c, p, syl, silent) => {
   if (c.tr.lyric) ops.push(O.set([...T, 'lyric'], ''), O.set([...T, 'word'], 0));
   return ops;
 };
+/** the words after an onset moved along the notes by one: held on over the next note, or back from a held one. What has no note then is
+ *  kept (wordsLeft), and comes back when there is one @param {CommandCtx} c @param {number} i @param {number} by */
+const slid = (c, i, by) => {
+  const at = heard(c.pat).findIndex(g => g.includes(i)), x = W.line(c.pat), toks = tokens(c.pat, heard(c.pat));
+  while (toks.length && /^[-_]$/.test(toks[toks.length - 1])) toks.pop();
+  if (at < 0 || at >= toks.length || (by < 0 && toks[at + 1] !== '-')) return null;
+  toks.splice(at + 1, by < 0 ? 1 : 0, ...(by < 0 ? [] : ['-']));
+  const syl = toks.map(w => /** @type {Partial<WordSyl>} */ (w[0] === '/' ? { ph: w.slice(1, -1) } : { w })).concat(x.left ? W.split(x.left, W.lang(c.tr)) : []);
+  return lay(c, c.p, syl, x.silent);
+};
+
+// ======================================================================= a first tune for words that have none
+// Words can be typed where a section has no notes. They are sung on a plain tune then: a line to its own bars, a breath after it, a
+// note of the chord on the strong beats and steps of the scale between them. The same words and seed give the same tune.
+/** the last one made, which another may take the place of @type {{ notes: Note[], lines: Partial<WordSyl>[][], seed: number } | null} */ let tuned = null;
+/** the keys that sound at a step of a section, below THE singer, as pitch classes @param {Song} s @param {number} k @param {number} t @param {number} step sixteenths */
+const under = (s, k, t, step) => {
+  const at = E.sectionStart(s, k) * 16 + step, ch = /** @type {any} */ (window).S88Lock.chordAt(s, at).chord, pats = E.sceneOf(s, k)?.pats || [], on = new Set();
+  s.tracks.forEach((tr, i) => {
+    const q = tr.patterns[pats[i] ?? -1], div = [2, 1, 0.5, 4 / 3, 2 / 3][tr.div ?? 1];
+    if (!q || i === t || tr.mode === 3 || tr.mode === 4) return;
+    const here = step / div % q.len;
+    for (const n of q.notes) if (n.s <= here + 0.5 && n.s + (n.l ?? 1) > here + 0.5) on.add(n.n % 12);
+  });
+  return on.size > 1 ? on : new Set(ch.tones.map((/** @type {number} */ x) => (ch.root + x + 120) % 12));
+};
+/** @param {Song} s @param {number} k @param {number} t @param {Partial<WordSyl>[][]} lines @param {number} seed @returns {Note[]} */
+const tune = (s, k, t, lines, seed) => {
+  let q = (seed * 9301 + 49297) >>> 0 || 1;
+  const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const tr = s.tracks[t], div = [2, 1, 0.5, 4 / 3, 2 / 3][tr.div ?? 1], bars = s.sections[k].bars, all = Math.min(256, bars * 16 / div), beat = 4 / div;
+  const sung = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b), her = M.singerOf(tr.patch);
+  const home = sung[sung.length >> 1] ?? (her && M.singsLow(her) ? 55 : 67), room = all / lines.length;
+  r(); r();
+  let n = home, dir = r() < 0.5 ? 1 : -1;
+  /** @type {Note[]} */ const out = [];
+  lines.forEach((line, i) => {
+    // (as slow as it goes, and a breath at the end)
+    const unit = [beat, beat / 2, beat / 4].find(u => u >= 1 && Math.floor(u) === u && line.length * u <= room - u) || 1, start = Math.round(i * room);
+    line.forEach((_, j) => {
+      const at = start + j * unit, last = j === line.length - 1;
+      if (at >= Math.min(all, start + room)) return;
+      const strong = at % (beat * 2) < 0.01 || last, on = under(s, k, t, at * div), stay = !j || r() < 0.2, fits = (/** @type {number} */ x) => (stay || x !== n) && M.inScale(x, /** @type {any} */ (s), tr) && (!strong || on.has(((x % 12) + 12) % 12));
+      if (n > home + 5 || (n >= home && r() < 0.35)) dir = -1; else if (n < home - 4 || r() < 0.35) dir = 1;
+      let to = n + (stay ? 0 : dir);
+      for (let d = 0; d < 12; ++d) { if (fits(to + d * dir)) { to += d * dir; break; } if (fits(to - d * dir)) { to -= d * dir; break; } }
+      n = Math.max(0, Math.min(127, to));
+      out.push(M.note({ s: at, n, l: last ? Math.max(1, Math.min(unit * 2, Math.round(start + room) - at - 1)) : unit, v: strong ? 104 : 94 }));
+    });
+  });
+  return out;
+};
+/** the lines of a text: as they are written, or else some eight syllables each @param {Partial<WordSyl>[]} syl */
+const inLines = syl => {
+  /** @type {Partial<WordSyl>[][]} */ const out = [];
+  const n = Math.max(1, Math.round(syl.length / 8)), each = Math.ceil(syl.length / n);
+  for (let i = 0; i < syl.length; i += each) out.push(syl.slice(i, i + each));
+  return out;
+};
+/** a section takes words and a tune when it has no notes, or only the tune that was made last */
+const tuneless = (/** @type {Pick<CommandCtx, 's' | 't' | 'tr'>} */ c, /** @type {number} */ k) => {
+  const p = E.sceneOf(c.s, k)?.pats[c.t] ?? -1, bare = (/** @type {Note[]} */ l) => l.map(n => [n.s, n.n, n.l]), ns = c.tr.patterns[p]?.notes || [];
+  return !ns.length || !!tuned && O.equal(bare(ns), bare(tuned.notes));
+};
+W.tuned = (c, k) => tuneless(c, k) && (W.sections(c.s, c.t)[k]?.notes || 0) > 0;
+
 /** several patterns' words, one after another @type {(c: CommandCtx, list: [number, Partial<WordSyl>[]][]) => Op[]} */
 const layAll = (c, list) => {
   /** @type {Op[]} */ const ops = [];
@@ -178,10 +244,36 @@ W.verses = text => {
   const plain = String(text).slice(0, 8000).replace(/\r/g, '').replace(/^[ \t]*\[[^\]\n]*\][ \t]*$/gm, '').trim();
   return plain.split(/\n[ \t]*\n/.test(plain) ? /\n(?:[ \t]*\n)+/ : /\n/).map(v => v.replace(/\s+/g, ' ').trim()).filter(Boolean);
 };
+/** a verse for each section that has notes: sections that share notes and now differ in words get notes of their own @param {CommandCtx} c
+ *  @param {number[]} ks @param {Partial<WordSyl>[][]} syl */
+const each = (c, ks, syl) => {
+  /** @type {Op[]} */ const ops = [];
+  /** @type {{ from: number, p: number, text: string }[]} */ const put = [];
+  let s = c.s;
+  const add = (/** @type {Op[]} */ more) => { ops.push(...more); s = O.applyAll(s, more); }, now = (/** @type {number} */ k) => E.sceneOf(s, k)?.pats[c.t] ?? -1;
+  ks.forEach((k, i) => {
+    const words = i < ks.length - 1 ? syl[i] : syl.slice(i).flat(), text = W.join(words.map(W.text)), from = now(k), same = put.find(x => x.from === from && x.text === text);
+    if (same) { if (same.p !== from) add(E.setCell(s, k, c.t, same.p, true)); return; }
+    if (put.some(x => x.p === from)) add(E.copyCell(s, k, c.t));
+    // (no room for notes of its own: the words before it are let be)
+    if (put.some(x => x.p === now(k))) return;
+    put.push({ from, p: now(k), text });
+    add(lay({ ...c, s, tr: s.tracks[c.t] }, now(k), words));
+  });
+  return ops;
+};
 /** the patterns of track t that have notes, in the order the song first plays them @param {Song} s @param {number} t */
 const inOrder = (s, t) => [...new Set(W.sections(s, t).map(x => x.p))].filter(p => p >= 0 && s.tracks[t].patterns[p].notes.length);
 const ARPA = /^\s*\/?\s*([A-Za-z]{1,2}[012]?\s*)+\/?\s*$/;
 // ======================================================================= the commands
+/** after words were put in: a second voice for them, and the next section that has none @param {CommandCtx} c @param {number} [k] */
+const onward = (c, k) => {
+  const x = W.sections(c.s, c.t).find(q => q.k !== k && q.notes && !q.text);
+  return [...k != null && W.tuned(c, k) ? [{ command: 'words.tune', args: { k }, why: 'Another tune for these words' }] : [],
+    ...k != null && W.sharing(c.s, c.t, W.sections(c.s, c.t)[k]?.p).length > 1 ? [{ command: 'cell.copyNotes', args: { k, t: c.t, open: false }, why: 'Other words here than where these notes come again' }] : [],
+    ...x ? [{ command: 'words.section', args: { k: x.k }, ask: ['text'], why: 'This section has notes and no words' }] : [],
+    ...W.how(c.tr) !== 'THIRD' ? [{ command: 'words.voices', args: { how: 'THIRD' }, why: 'A harmony, with the same words' }] : []];
+};
 const hasNote = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.pat.notes[a.i];
 const noteArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length) } : null;
 C.need('words.note', hasNote, 'the note it names (i)');
@@ -196,19 +288,55 @@ C.defs('notes', [
     when: (c, a) => !c.drum && (W.sections(c.s, c.t)[a.k]?.notes || 0) > 0,
     whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : c.s.sections[a.k] ? 'This track has no notes in that section' : 'There is no such section',
     gen: (c, r) => { const l = c.drum ? [] : W.sections(c.s, c.t).filter(x => x.notes); return l.length ? { k: l[rnd(r, l.length)].k, text: ['la lu- ly oh', 'river run', ''][rnd(r, 3)], silent: r() < 0.3 } : null; },
+    next: (c, a) => onward(c, a.k),
     run: (c, a) => {
       const x = W.sections(c.s, c.t)[a.k], text = String(a.text).trim().slice(0, 2000);
       return lay(c, x.p, !text ? [] : a.syl?.length ? a.syl : W.split(text, W.lang(c.tr)), a.silent ?? x.silent);
     } },
+  // syl: the syllables of each line of the text, where the caller has them from the engine
+  { id: 'words.tune', args: { k: 'int', seed: 'int?', syl: 'list?', text: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'A TUNE FOR THE WORDS', short: 'TUNE', icon: 'random', requires: ['!drum'],
+    tip: 'Words for a section without notes, and a plain tune in the key to sing them on. Again gives another tune',
+    when: (c, a) => !c.drum && !!c.s.sections[a.k] && tuneless(c, a.k) && !!(a.text?.trim() || W.tuned(c, a.k)) && ((E.sceneOf(c.s, a.k)?.pats[c.t] ?? -1) >= 0 || c.tr.patterns.length < E.PATTERNS_MAX),
+    whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : !c.s.sections[a.k] ? 'There is no such section' : !tuneless(c, a.k) ? 'This section has a tune already'
+      : a.text?.trim() || W.tuned(c, a.k) ? 'This track holds 64 patterns at most' : 'Type the words first',
+    gen: (c, r) => { const l = c.drum ? [] : c.s.sections.flatMap((_, k) => (tuneless(c, k) ? [k] : [])); return l.length ? { k: l[rnd(r, l.length)], text: ['river run\nriver stay', 'la lu- ly oh'][rnd(r, 2)], seed: 1 + rnd(r, 99) } : null; },
+    next: (c, a) => onward(c, a.k),
+    run: (c, a) => {
+      const text = String(a.text || '').trim().slice(0, 2000), typed = text.split('\n').map(x => x.trim()).filter(Boolean), given = /** @type {Partial<WordSyl>[][]} */ (a.syl || []);
+      const read = given.length ? given : typed.map(x => W.split(x, W.lang(c.tr)));
+      const lines = !text ? /** @type {NonNullable<typeof tuned>} */ (tuned).lines : read.length > 1 ? read.filter(l => l.length) : inLines(read.flat());
+      if (!lines.length) return [];
+      const seed = a.seed ?? (text ? tuned && W.tuned(c, a.k) ? tuned.seed : 1 : (tuned?.seed || 0) + 1);
+      let s = c.s;
+      /** @type {Op[]} */ const ops = [], add = (/** @type {Op[]} */ more) => { ops.push(...more); s = O.applyAll(s, more); };
+      const spb = 16 / [2, 1, 0.5, 4 / 3, 2 / 3][c.tr.div ?? 1], len = Math.min(256, Math.round(c.s.sections[a.k].bars * spb));
+      if ((E.sceneOf(s, a.k)?.pats[c.t] ?? -1) < 0) {
+        const pi = c.tr.patterns.length;
+        add([O.insert(['tracks', c.t, 'patterns'], pi, M.newPattern(E.nextPatternName(c.tr), len)), ...E.setCell(s, a.k, c.t, pi, false)]);
+      }
+      const p = /** @type {Scene} */ (E.sceneOf(s, a.k)).pats[c.t], notes = tune(c.s, a.k, c.t, lines, seed);
+      add([O.set(['tracks', c.t, 'patterns', p, 'len'], len), O.set(['tracks', c.t, 'patterns', p, 'notes'], notes)]);
+      tuned = { notes, lines, seed };
+      return ops.concat(lay({ ...c, s, tr: s.tracks[c.t] }, p, lines.flat()));
+    } },
+  { id: 'words.shift', args: { by: 'int?', i: 'int' }, label: (c, a) => a.by < 0 ? 'HOLD IT LESS' : 'HOLD THE SYLLABLE', icon: (c, a) => a.by < 0 ? 'left' : 'right', requires: ['!drum', 'words.note'],
+    tip: (c, a) => a.by < 0 ? 'The words after this one move back a note' : 'Sing it over the next note too. The words after it move on a note',
+    when: (c, a) => !c.drum && !!slid(c, a.i, a.by < 0 ? -1 : 1), whyNot: (c, a) => a.by < 0 ? 'This syllable is not held' : 'There is no word on this note',
+    gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { by: r() < 0.7 ? 1 : -1 }); },
+    next: (c, a) => [{ command: 'words.shift', args: { i: a.i, by: a.by < 0 ? 1 : -1 }, why: 'Back to how it was held' }, { command: 'words.shift', args: { i: a.i, by: a.by < 0 ? -1 : 1 }, why: 'One note more of the same' }],
+    run: (c, a) => slid(c, a.i, a.by < 0 ? -1 : 1) || [] },
   // syl: the syllables of each verse, where the caller has them from the engine
-  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
+  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks', 'scenes', 'sections'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
     tip: 'A whole lyric, a verse a section, each from its first note on. An empty line goes between verses. No text takes the words away',
     when: c => !c.drum && inOrder(c.s, c.t).length > 0, whyNot: c => c.drum ? 'Drum hits sing no words' : 'This track has no notes in the song',
     gen: (c, r) => ({ text: ['la lu- ly oh', 'river run\nriver stay', ''][rnd(r, 3)] }),
+    next: c => onward(c),
     run: (c, a) => {
       const verses = W.verses(a.text), at = inOrder(c.s, c.t), syl = verses.map((v, i) => a.syl?.[i]?.length ? a.syl[i] : W.split(v, W.lang(c.tr)));
       if (!verses.length) return layAll(c, at.map(p => [p, []]));
-      // (more verses than sections: the last has them left over)
+      // (more verses than tunes: a verse for each section then, and what is over is the last one's)
+      const ks = W.sections(c.s, c.t).filter(x => x.notes).map(x => x.k);
+      if (syl.length > at.length && ks.length > at.length) return each(c, ks.slice(0, syl.length), syl);
       return layAll(c, at.slice(0, syl.length).map((p, i, l) => [p, i < l.length - 1 ? syl[i] : syl.slice(i).flat()]));
     } },
   { id: 'track.lyric', args: {}, label: 'LYRIC', noIcon: 'text', requires: ['!drum'], tip: 'Words for playing by hand, one a note. The words of a song are on its notes: words.section', value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
