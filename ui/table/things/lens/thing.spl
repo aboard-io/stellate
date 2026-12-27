@@ -1,0 +1,29 @@
+# @title Lens
+# @about Stand the lens in front of a small movement to enlarge it.
+thing lens v1
+  native glass
+  stands 35 14 40
+  solid box 0 0 0 26 14 4
+  solid box 0 0 4 35 7 36
+  weighs 4200
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob POWER = 52
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control POWER "Power" linear -1 2 "" "From a hollow lens to a strong magnifier."
+  main POWER
+  group "Light" POWER
+  group "Strike" PITCH RING HARD
+  handle POWER across
+  preset "Loupe" POWER 69
+  preset "Wide" POWER 6
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A string carries the ring."
+  when alone "It waits for a tap."
