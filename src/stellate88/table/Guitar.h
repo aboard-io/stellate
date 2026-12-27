@@ -171,7 +171,7 @@ public:
         const float cm = std::max(2.f, at * 0.5f * LONG * 100); // (PLACE is 13.28 cm in its middle, and doubles in 1 / 2.4 of its way: Guitar.cpp)
         sound(w, s, q.note >= 0 ? q.note : OPEN[s] + capo, std::clamp(how, 0.05f, 1.f), -1, std::clamp(0.5f + s88m::log2(cm / 13.28f) / 2.4f, 0.f, 1.f));
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, w.me().local(q.at).z / 60, Rung::softOf(q.with), q.when); return true; }
+    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 7) / 49, Rung::softOf(q.with), q.when); return true; }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {

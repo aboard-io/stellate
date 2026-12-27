@@ -215,7 +215,7 @@ public:
         if (what == PLUCK) pull(w, s, std::max(2.5f, at * 0.28f * LONG * 100), std::clamp(how, 0.05f, 1.f));
         else if (how > 0) for (auto* l : { &voice, &pizz }) if (Voice& v = (*l)[size_t(s)]; v.on && v.held && (l == &pizz || s != b.string || b.note < 0)) v.held = false; // (one that rests on it stops it)
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, w.me().local(q.at).z / 80, Rung::softOf(q.with), q.when); return true; }
+    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 12) / 75, Rung::softOf(q.with), q.when); return true; }
     void knocked(World& w, float how) override { if (!w.silent) hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
