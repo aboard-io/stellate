@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { start, table, change, rms, db, T, SR, peak } from './harness.mjs';
+import { drawn } from './drawn.mjs';
 
 const piano = (set = {}, lies = []) => { const s = table([['piano', 0, 0, set], ['out', 0, 120]], [[0, 0, 1, 0]], { from: 'KEYS', chosen: 0 }); return T.state({ ...s, things: s.things.map(t => (t.kind === 'piano' ? { ...t, lies } : t)) }); };
 const go = async (set, lies) => { const e = await start(piano(set, lies), { note: null }); e.render(0.1); return e; };
@@ -74,4 +75,10 @@ test('the soft pedal: softer and rounder, and the string left out sounds with th
 });
 test('struck again before the key is all the way up, it sounds again and was never stopped', async () => {
   const e = await go(); on(e, 36, 60); e.render(0.4); off(e, 36); const gap = e.render(0.02); assert(level(gap, 0, 0.02) > -50); assert(seen(e, 36).depth > 0.5 && seen(e, 36).lift > 0); on(e, 36, 100); assert(level(e.render(0.5), 0, 0.5) > -45);
+});
+test('keys, dampers and pedals are drawn where the engine has them', async () => {
+  const e = await go(), low = (l, name, i) => Math.min(...l.filter(p => p.name === name)[i].points.map(p => p[1])), all = () => drawn('piano', { more: e.status().tabletop.more.slice(1), px: 30 });
+  const a = all(); on(e, 59, 3); e.render(0.08); const b = all(), at = 59 - 21; assert.equal(low(b, 'damper', at), low(a, 'damper', at), 'the key has begun, and its damper has not'); const key = l => Math.min(...l.filter(p => p.name === 'w' + 59 % 12)[3].points.map(p => p[1])); assert(key(b) < key(a) - 0.05, `${key(a)} ${key(b)}`);
+  e.render(0.3); const c = all(); assert(low(c, 'damper', at) > low(a, 'damper', at) + 0.6, 'then it is up'); assert.equal(low(c, 'damper', at + 1), low(a, 'damper', at + 1)); assert(key(c) < key(b) - 0.2);
+  change(e, piano({ PEDAL: 100 })); e.render(0.02); const d = all(); e.render(0.1); const f = all(); assert(low(d, 'pedal', 2) < low(c, 'pedal', 2) && low(f, 'pedal', 2) < low(d, 'pedal', 2), 'the pedal is on its way, and then down'); assert(low(f, 'damper', 10) > low(a, 'damper', 10) + 0.6);
 });
