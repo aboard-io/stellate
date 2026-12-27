@@ -47,6 +47,46 @@ const empty = (/** @type {any} */ x) => x.why || (x.some ? '' : `${named(x)} ${x
 const first = (s, a = {}) => { const x = about(s, a); return x.why || x.some ? null : ['score.write', { bar: x.from, [a.hand === 'left' ? 'left' : 'right']: a.hand === 'left' ? 'c3 g3' : 'c5 e5 g5' }]; };
 /** what was written, said; and the changes @param {{ ops: Op[], why?: string }} r @param {string} says */
 const done = (r, says) => { if (r.why) { Host.say(r.why); return false; } if (r.ops.length) Host.say(says); return r.ops; };
+/** the chords of the song from one step to another, as the sections have them one after another @param {any} s @param {number} a @param {number} b
+ * @returns {{ s: number, l: number, chord: any }[]} */
+function lane(s, a, b) {
+  /** @type {{ s: number, l: number, chord: any }[]} */ const out = [];
+  let from = 0;
+  s.sections.forEach((/** @type {any} */ q, /** @type {number} */ k) => {
+    const end = from + q.bars * (q.repeat || 1) * 16, id = E.sceneOf(s, k)?.prog, l = (s.progs.find((/** @type {any} */ p) => p.id === id) || {}).chords || [];
+    for (let at = from, i = 0; l.length && at < end && at < b; ++i) {
+      const c = l[i % l.length], next = Math.min(end, at + c.beats * 4), lo = Math.max(a, at), hi = Math.min(b, next);
+      if (hi > lo) out.push({ s: lo, l: hi - lo, chord: c });
+      at = next;
+    }
+    from = end;
+  });
+  return out;
+}
+/** chords written over a stretch of the song: each section there has a sequence of its own, and keeps what it had around them
+ * @param {{ s: any, add: (l: Op[]) => any }} d @param {{ s: number, l: number, chord: any }[]} spans */
+function layChords(d, spans) {
+  if (!spans.length) return;
+  const a = spans[0].s, z = spans[spans.length - 1], b = z.s + z.l;
+  let from = 0;
+  for (let k = 0; k < d.s.sections.length; ++k) {
+    const q = d.s.sections[k], start = from, end = from + q.bars * (q.repeat || 1) * 16, scene = E.sceneOf(d.s, k), i = E.sceneIndex(d.s, scene.id);
+    from = end;
+    if (end <= a || start >= b) continue;
+    const all = [...lane(d.s, start, Math.max(start, a)), ...spans.filter(x => x.s < end && x.s + x.l > start), ...lane(d.s, Math.min(end, b), end)];
+    // (what is said of no chord yet goes on with the one before; before the first there is that one already)
+    const chords = all.map((x, n) => { const s0 = n ? Math.max(start, x.s) : start, next = all[n + 1]; return { ...x.chord, beats: ((next ? next.s : end) - s0) / 4 }; }).filter(x => x.beats >= 0.25);
+    const now = d.s.progs.findIndex((/** @type {any} */ p) => p.id === scene.prog), own = now >= 0 && d.s.scenes.every((/** @type {any} */ x) => x === scene || x.prog !== scene.prog);
+    if (own) d.add([O.set(['progs', now, 'chords'], chords)]);
+    else if (d.s.progs.length < 64) {
+      let n = 1;
+      while (d.s.progs.some((/** @type {any} */ p) => p.id === 'p' + n)) ++n;
+      d.add([O.insert(['progs'], d.s.progs.length, { id: 'p' + n, name: scene.name, chords }), O.set(['scenes', i, 'prog'], 'p' + n)]);
+    }
+  }
+  const text = window.S88Chords.toText(d.s.progs[0].chords), bars = Math.max(1, Math.min(16, Math.round((d.s.progs[0].chords[0]?.beats || 8) / 4)));
+  if (d.s.prog?.text !== text || d.s.prog?.bars !== bars) d.add([O.set(['prog'], { text, bars })]);
+}
 /** a left hand made where there is none: a track that plays the same instrument @param {any} s @param {number} right @returns {{ s: any, ops: Op[], t: number, why?: string }} */
 function withLeft(s, right) {
   const d = Q.draft(s), t = s.tracks.length, one = s.tracks[right];
@@ -73,13 +113,27 @@ function writing(s, a) {
   }
   return { from, at, on, m, lines, bars: Math.max(...lines.map(l => l.steps)) / m.bar };
 }
+/** a line that was read, changed and written again: a note that reads as it did stays itself, with how loud it is and how it was
+ * played @param {any} s @param {number} t @param {any[]} notes @param {any} w @param {number} steps */
+function kept(s, t, notes, w, steps) {
+  const own = Q.notes(s, t, w.at, w.at + steps).map(n => ({ n, q: Math.round(n.s) })), k = keyOf(s);
+  if (!own.length) return notes;
+  const r = P.read(line(own.map(x => x.n), { a: w.at, b: w.at + steps, from: w.from, to: w.from + steps / w.m.bar - 1, m: w.m, k }), { ...k, bar: w.m.bar });
+  if (!r.ok) return notes;
+  /** what the line makes of each @type {Map<string, any>} */ const was = new Map();
+  for (const x of r.notes) {
+    const near = own.filter(o => o.n.n === x.n && Math.abs(o.n.s - w.at - x.s) < 1).sort((o, q) => Math.abs(o.n.s - w.at - x.s) - Math.abs(q.n.s - w.at - x.s))[0];
+    if (near) was.set([x.s, x.n, x.l].join(), near.n);
+  }
+  return notes.map(x => was.get([x.s - w.at, x.n, x.l].join()) || x);
+}
 /** @param {any} s @param {Args} a */
 const write = (s, a) => {
   const w = writing(s, a), d = Q.draft(s);
   let left = a.t != null ? -1 : Q.hands(s, U.track).left;
   if (w.lines.some((/** @type {any} */ l) => l.hand === 'left') && left < 0) { const n = withLeft(s, w.on); if (n.why) return done({ ops: [], why: n.why }, ''); d.add(n.ops); left = n.t; }
   for (const l of w.lines) {
-    const r = Q.put(d.s, [{ t: l.hand === 'left' ? left : w.on, notes: l.notes }], w.at, w.at + l.steps);
+    const t = l.hand === 'left' ? left : w.on, r = Q.put(d.s, [{ t, notes: kept(d.s, t, l.notes, w, l.steps) }], w.at, w.at + l.steps);
     if (r.why) return done(r, '');
     d.add(r.ops);
   }
@@ -162,10 +216,10 @@ C.defs('global', [
       const p = soundOf(a.sound || '');
       if (!p) { Host.say(`No instrument is called ${a.sound}`); return false; }
       const n = Math.ceil((a.bars ?? 8) / Q.unit(s)) * Q.unit(s), len = Q.metre(s).bar;
-      const hand = (/** @type {string} */ title, /** @type {number} */ i) => ({ ...M.newTrack(i, { patch: M.patch(O.clone(p.patch || p)) }), name: title, mode: 0, midiCh: i + 1 });
+      const hand = (/** @type {string} */ title, /** @type {number} */ i) => ({ ...M.newTrack(i, { patch: M.patch(O.clone(p.patch || p)) }), name: title, mode: 0, midiCh: i + 1, follow: 'OFF' }); // (written as it sounds: a chord put over it moves nothing)
       s.tracks = [hand('RIGHT HAND', 0), hand('LEFT HAND', 1)];
       s.tracks[1].playsInto = 0;
-      s.sections = []; s.scenes = [];
+      s.sections = []; s.scenes = []; s.progs = [{ id: 'p1', name: 'CHORDS', chords: [] }]; s.prog = { text: '', bars: 2 };
       for (let at = 0; at < n; at += 8) {
         const l = Math.min(8, n - at), id = 's' + (s.scenes.length + 1), title = `BARS ${at + 1}-${at + l}`;
         s.scenes.push({ id, name: title, color: 't' + (s.scenes.length % 8), pats: s.tracks.map(() => s.scenes.length), prog: s.progs?.[0]?.id || '' });
@@ -181,7 +235,7 @@ C.defs('global', [
     spares: ['note.add', 'phrase.put', 'track.select', 'pattern.new', 'pattern.len', 'section.add', 'cell.set'],
     examples: [{ say: 'a bar for both hands', args: { bar: 1, right: 'd5 [g5 f#5] [g5 a5]', left: 'g3 [b3 d4] b3' } }, { say: 'three bars of a tune', args: { bar: 1, right: 'c5 d5 e5 g5 | e5@2 d5@2 | c5@4' } }],
     when: (c, a) => !writing(c.s, a).why, whyNot: (c, a) => writing(c.s, a).why, gen: (c, r) => ({ bar: 1 + Math.floor(r() * 12), right: some(r, ['c5 e5 g5', '[c5 d5] e5 ~', 'c5@3 | d5@3']), ...r() < 0.5 ? { left: 'c3 g3' } : {} }), run: (c, a) => write(c.s, a) },
-  { id: 'score.copy', args: { ...WHERE, to: 'int?', times: 'int?', step: 'int?', into: 'str?' }, label: 'COPY BARS', icon: 'dup', writes: ['tracks', 'scenes', 'sections'],
+  { id: 'score.copy', args: { ...WHERE, to: 'int?', times: 'int?', step: 'int?', into: 'str?' }, label: 'COPY BARS', icon: 'dup', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'],
     tip: 'Bars again somewhere else, in both hands or one. With step, each copy is that many steps of the scale further: a sequence', words: ['repeat', 'again', 'duplicate', 'sequence', 'paste', 'strain'], spares: ['cell.repeat', 'section.own', 'pattern.dup'],
     examples: [{ say: 'say the first eight bars again', args: { bars: '1-8' } }, { say: 'the left hand answers the right, a bar later', args: { bars: '1', to: 2, hand: 'right', into: 'left' } }, { say: 'two bars again, a step lower each time', args: { bars: '1-2', to: 3, times: 3, step: -1, hand: 'right' } }],
     when: (c, a) => !copying(c.s, a).why, whyNot: (c, a) => copying(c.s, a).why, needs: (c, a) => first(c.s, a), gen: (c, r) => ({ bars: '1-2', times: 1 + Math.floor(r() * 2), step: Math.floor(r() * 3) - 1 }),
@@ -200,6 +254,8 @@ C.defs('global', [
         if (r.why) return done(r, '');
         d.add(r.ops);
       }
+      // (both hands as they are: their chords too)
+      if (x.parts.length > 1 && !a.step) for (let i = 0; i < x.times; ++i) layChords(d, lane(c.s, x.a, x.b).map(q => ({ ...q, s: q.s - x.a + (x.to - 1 + i * x.n) * x.m.bar })));
       return done({ ops: d.ops }, `${named({ from: x.to, to: x.to + x.n * x.times - 1 })}: copied from bar ${x.from}${a.step ? ', ' + count(Math.abs(a.step), 'step') + (a.step < 0 ? ' down' : ' up') + (x.times > 1 ? ' each time' : '') : ''}`);
     } },
   { id: 'score.change', args: { ...WHERE, how: 'str', by: 'int?' }, label: 'CHANGE BARS', icon: 'npitch', writes: ['tracks', 'scenes', 'sections'], tip: 'Bars moved up or down, by octaves or steps of the scale, turned upside down or backwards, with a third or a sixth under them, or emptied',
@@ -209,7 +265,7 @@ C.defs('global', [
       const x = about(c.s, a), to = x.parts.map((/** @type {any} */ p) => ({ t: p.t, notes: CHANGE[a.how](p.notes, a.by, x.k, x).filter((/** @type {any} */ q) => q.n >= 0 && q.n <= 127) }));
       return done(Q.put(c.s, to, x.a, Math.min(x.b, Q.long(c.s))), `${named(x)}: ${a.how}${a.by != null ? ' ' + a.by : ''}`);
     } },
-  { id: 'score.under', args: { bars: 'str|int?', chords: 'str?', style: 'str?' }, label: 'PUT CHORDS UNDER', icon: 'chord', writes: ['tracks', 'scenes', 'sections'], tip: 'A left hand for a tune: a chord a bar, played as broken chords, a waltz, alberti, blocks, octaves or a walking bass. Without chords, ones that suit the tune are found',
+  { id: 'score.under', args: { bars: 'str|int?', chords: 'str?', style: 'str?' }, label: 'PUT CHORDS UNDER', icon: 'chord', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'], tip: 'A left hand for a tune: a chord a bar, played as broken chords, a waltz, alberti, blocks, octaves or a walking bass. Without chords, ones that suit the tune are found',
     words: ['accompany', 'accompaniment', 'harmonise', 'harmonize', 'bass', 'left hand', 'chords', 'waltz', 'alberti'], examples: [{ say: 'a left hand found from the tune', args: { style: 'broken' } }, { say: 'these chords as a waltz', args: { bars: '1-4', chords: 'G C D7 G', style: 'waltz' } }],
     when: (c, a) => !harmony(c.s, a).why, whyNot: (c, a) => harmony(c.s, a).why, needs: (c, a) => first(c.s, a), gen: (c, r) => ({ style: some(r, Acc.STYLES), chords: 'C F G C', bars: '1-4' }),
     run: (c, a) => {
@@ -219,6 +275,7 @@ C.defs('global', [
       const notes = Acc.under(x.chords, { from: x.a, bar: x.m.bar, beat: x.m.beat, style: a.style, tune: x.parts[0].notes, ...x.k }), r = Q.put(d.s, [{ t, notes }], x.a, x.b);
       if (r.why) return done(r, '');
       d.add(r.ops);
+      layChords(d, x.chords.flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * x.m.bar + j * x.m.bar / l.length, l: x.m.bar / l.length, chord: { ...window.S88Chords.fromText(q.name, 1, c.s)[0] } }))));
       return done({ ops: d.ops }, `${named(x)}: ${x.chords.map((/** @type {any[]} */ l) => l.map(q => q.name).join(' ')).join(' | ')}`);
     } },
   { id: 'score.quicken', args: { ...WHERE, each: 'str?', beat: 'int?' }, label: 'MAKE IT QUICKER', icon: 'ntime', writes: ['tracks', 'scenes', 'sections'], tip: 'Long notes become lines of eighths or sixteenths that arrive at the next note by a step. The last note of a phrase stays long',
@@ -269,7 +326,7 @@ C.hints('score', c => {
     // (two bars before the end of a strain are where it closes; before that, the last figure can go on)
     const at = blank[0], left = Math.min(blank[1], Math.ceil(at / 8) * 8) - at + 1, n = Math.min(2, at - 1);
     l.push(left <= 2 ? { command: 'score.write', args: { bar: at }, ask: ['right'], why: `${left === 1 ? 'One bar is' : 'Two bars are'} left in this strain: time to close it, on ${M.NOTE_NAMES[s.key]}` }
-      : { command: 'score.copy', args: { bars: n === 1 ? String(at - 1) : `${at - 2}-${at - 1}`, to: at, step: -1 }, why: 'The same figure a step lower is a sequence. It carries the ear on with what it knows' });
+      : { command: 'score.copy', args: { bars: n === 1 ? String(at - 1) : `${at - 2}-${at - 1}`, to: at, step: -1 }, why: `${n === 1 ? `Bar ${at - 1}` : `Bars ${at - 2}-${at - 1}`} again, a step lower. This is a sequence: the ear follows it because it knows the shape` });
   }
   if (!right.length || bare || alone) return l;
   const same = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ n) => { const pick = (/** @type {number} */ x) => JSON.stringify(right.filter(q => q.s >= x * m.bar && q.s < (x + n) * m.bar).map(q => [q.s - x * m.bar, q.n, q.l])); const one = pick(a); return one !== '[]' && one === pick(b); };
@@ -278,7 +335,7 @@ C.hints('score', c => {
   // (two strains on the same harmony: time for something else)
   const low = (/** @type {number} */ b) => JSON.stringify(left.filter(q => q.s >= b * m.bar && q.s < (b + part) * m.bar && q.s % m.bar === 0).map(q => [q.s - b * m.bar, q.n % 12]));
   if (!blank && all === part * 2 && low(0) === low(part)) l.push({ command: 'score.write', args: { bar: all + 1 }, ask: ['right'], why: `Both strains have the same harmony. A third, higher or in ${relative(s)}, makes it welcome to come back` });
-  if (!blank && all <= part) l.push({ command: 'score.copy', args: { bars: `1-${all}` }, why: 'Say it once more before you change it, so that the change is heard' });
+  if (!blank && all <= part) l.push({ command: 'score.copy', args: { bars: `1-${all}` }, why: `Bars 1-${all} again. Say it once more before you change it, so that the change is heard` });
   if (right.length > 8 && right.every(n => n.v === right[0].v)) l.push({ command: 'score.shade', args: { from: 'mp', to: 'f', arch: true, every: part }, why: `Every note is as loud as every other. Let each ${part} bars rise and fall` });
   const last = right.at(-1);
   if (!blank && all > part && last && last.n % 12 !== s.key % 12) l.push({ command: 'score.write', args: { bar: all }, ask: ['right'], why: `It stops on ${P.name(last.n, s.key, s.scale).toUpperCase()}. An ending on ${M.NOTE_NAMES[s.key]} would close it` });

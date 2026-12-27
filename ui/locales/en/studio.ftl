@@ -6801,6 +6801,25 @@ notes-record-about = Record notes from a MIDI keyboard, your computer’s keyboa
 notes-step-record = Step
 notes-step-about = Enter a note or a chord, and let go of the keys to go on by one step
 notes-keys-about = Play this sound with your computer’s keyboard or the keys on the screen
+# The strip where notes are written as text, two hands at a time
+notes-write = Write
+notes-write-about = Write notes as text for both hands, and see what could come next
+notes-write-bars = Bars { $from } to { $to }
+notes-write-yes = Yes
+notes-write-no = No
+notes-write-before = Earlier bars
+notes-write-after = Later bars
+notes-write-right = Right hand
+notes-write-left = Left hand
+notes-write-right-example = d5 [g5 f#5] [g5 a5] | b5@3
+notes-write-left-example = g3 [b3 d4] b3 | g3@3
+notes-write-how = A letter and an octave is a note. [ ] shares a beat. @3 lasts three beats. ~ rests. | ends a bar.
+notes-write-find = What do you want to do?
+notes-write-find-example = louder, repeat, chords under the tune
+notes-write-next = Next
+notes-write-do = Do it
+notes-write-first = First: { $what }
+notes-write-back = Close
 # Where the next note is written: bar, beat and sixteenth, as 2.3.1.
 notes-step-at = Next { $place }
 notes-step-full = The part is full
