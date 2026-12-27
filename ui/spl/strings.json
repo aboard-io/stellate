@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10040,
+ "count": 9806,
  "strings": [
   {
    "id": "001698d357",
@@ -2424,6 +2424,13 @@
    "max": 40
   },
   {
+   "id": "09aaa7551a",
+   "text": "Ring modulator",
+   "at": [
+    "sounds/pitch:8 map:title"
+   ]
+  },
+  {
    "id": "09b1671c3e",
    "text": "Small, cold, sweet, soon gone.",
    "at": [
@@ -2522,6 +2529,13 @@
    "text": "BASEMENT",
    "at": [
     "libraries/monos:27 mono(title)"
+   ]
+  },
+  {
+   "id": "0a175c6f5e",
+   "text": "A string is pulled aside and let go. All it will ever have is in that one moment.",
+   "at": [
+    "sounds/plucked:5 map:about"
    ]
   },
   {
@@ -3447,6 +3461,13 @@
    ]
   },
   {
+   "id": "0da46ec962",
+   "text": "A vowel from grains",
+   "at": [
+    "sounds/voices:8 map:title"
+   ]
+  },
+  {
    "id": "0da98221ec",
    "text": "Use one letter for the verses and one for the refrains.",
    "at": [
@@ -3630,6 +3651,13 @@
    "text": "One long cello note on beat 1 marks each bar under the quicker tune. You could drop a fourth straight from G2 to D2. Stepping down through F♯2 and E2 instead gives you a bass tune that takes all four bars to reach D2.",
    "at": [
     "tutorials/minuet:78 map:why"
+   ]
+  },
+  {
+   "id": "0e4f1e675f",
+   "text": "Drums, cymbals and all that keeps time.",
+   "at": [
+    "sounds/skins:5 map:about"
    ]
   },
   {
@@ -5972,6 +6000,13 @@
    ]
   },
   {
+   "id": "16b8b1f2ea",
+   "text": "Every part of the sound is moved to another height.",
+   "at": [
+    "sounds/pitch:5 map:about"
+   ]
+  },
+  {
    "id": "16c759b857",
    "text": "The oud keeps the plain tune. Change three notes of the clarinet, and stay near it.",
    "at": [
@@ -6215,6 +6250,13 @@
     "racks/quintet-ember:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "17ab51c13e",
+   "text": "A bow sticks and slips on a string, hundreds of times a second.",
+   "at": [
+    "sounds/bowed:5 map:about"
+   ]
   },
   {
    "id": "17c6674461",
@@ -7086,6 +7128,14 @@
    "at": [
     "libraries/gm-bank:456 control(tip)"
    ]
+  },
+  {
+   "id": "1af830a8fb",
+   "text": "The Synth Book's pages: echo. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/echo:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1afc0684e9",
@@ -8474,6 +8524,13 @@
     "effects/de-esser:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1fe24c3661",
+   "text": "A wave that is too large for the room it has, or a machine that has seen better days.",
+   "at": [
+    "sounds/distortion:5 map:about"
+   ]
   },
   {
    "id": "1fedae683b",
@@ -9985,6 +10042,13 @@
    ]
   },
   {
+   "id": "24d43bc601",
+   "text": "Low-pass ladder",
+   "at": [
+    "sounds/filters:8 map:title"
+   ]
+  },
+  {
    "id": "24d87a36ba",
    "text": "A snare drum with brushes.",
    "at": [
@@ -10810,6 +10874,14 @@
    ]
   },
   {
+   "id": "2792a6e5c8",
+   "text": "The Synth Book's pages: fm, tables and cubes. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/digital:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "279307c7ea",
    "text": "cube: a side is a whole number, 1 or more, not {v}",
    "at": [
@@ -11314,6 +11386,14 @@
    "max": 180
   },
   {
+   "id": "29a55cdddd",
+   "text": "The Synth Book's pages: ring, pitch and spectrum. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/pitch:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "29a71b5924",
    "text": "BRIGADE",
    "at": [
@@ -11547,6 +11627,13 @@
    "max": 40
   },
   {
+   "id": "2a4aa4e3de",
+   "text": "Sound cut up, scattered, worn or never in tune to begin with.",
+   "at": [
+    "sounds/grains:5 map:about"
+   ]
+  },
+  {
    "id": "2a4f4a1f0f",
    "text": "Sextant Slow Satellite",
    "at": [
@@ -11574,6 +11661,14 @@
    "text": "A dry sequenced bass, the same length every time.",
    "at": [
     "racks/walnut-piston:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "2a5c9a9772",
+   "text": "The sections of the Synth Book, in order, and where its older records are filed.",
+   "at": [
+    "sounds/index:2 @about"
    ],
    "max": 180
   },
@@ -12426,6 +12521,7 @@
    "id": "2db331cefa",
    "text": "Plate",
    "at": [
+    "sounds/rooms:8 map:title",
     "studios/tool-plate:1 @title"
    ],
    "max": 40
@@ -14337,6 +14433,14 @@
    "max": 40
   },
   {
+   "id": "33cbe2a357",
+   "text": "Noise, grains and tape",
+   "at": [
+    "sounds/grains:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "33e1156e68",
    "text": "It is still the same row. Twelve starts and four ways make 48 forms.",
    "at": [
@@ -15775,6 +15879,13 @@
    "max": 40
   },
   {
+   "id": "389d63bf67",
+   "text": "Gong and water",
+   "at": [
+    "sounds/skins:8 map:title"
+   ]
+  },
+  {
    "id": "389d89adbe",
    "text": "Give it time",
    "at": [
@@ -16340,6 +16451,14 @@
    "text": "Krivo Sadovsko horo",
    "at": [
     "theory/krivo-sadovsko:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "3a28d6f078",
+   "text": "Rooms",
+   "at": [
+    "sounds/rooms:1 @title"
    ],
    "max": 40
   },
@@ -17951,6 +18070,14 @@
    ]
   },
   {
+   "id": "4027316029",
+   "text": "Voices",
+   "at": [
+    "sounds/voices:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
@@ -19434,6 +19561,14 @@
    "at": [
     "studios/words-tone:1 @title",
     "studios/words-tone:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "45313813b1",
+   "text": "Skins and metal",
+   "at": [
+    "sounds/skins:1 @title"
    ],
    "max": 40
   },
@@ -21449,6 +21584,14 @@
    "max": 180
   },
   {
+   "id": "4cfc7b431a",
+   "text": "The Synth Book's pages: dynamics. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/dynamics:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4d058472ad",
    "text": "Both parts share the same guitar pattern for now. Separate them before you remove any notes.",
    "at": [
@@ -23089,6 +23232,13 @@
    "max": 180
   },
   {
+   "id": "52f3a64d55",
+   "text": "Acid bass",
+   "at": [
+    "sounds/analogue:8 map:title"
+   ]
+  },
+  {
    "id": "52f7452864",
    "text": "Bar two starts as a copy of bar one. Keep some of the strong hits in place so you can hear where the new ones fall.",
    "at": [
@@ -23859,6 +24009,14 @@
    ]
   },
   {
+   "id": "5565afb945",
+   "text": "The Synth Book's pages: skins and metal. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/skins:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "556744166c",
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
@@ -24217,6 +24375,13 @@
     "racks/vespers-glass:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "56cdda5172",
+   "text": "A slow hand moves the sound: louder and softer, nearer and further, in and out of tune.",
+   "at": [
+    "sounds/modulation:5 map:about"
+   ]
   },
   {
    "id": "56d131a0b0",
@@ -25819,6 +25984,13 @@
    "max": 80
   },
   {
+   "id": "5c5b30b917",
+   "text": "A rich wave, a filter that takes some of it away, and a curve that says when.",
+   "at": [
+    "sounds/analogue:5 map:about"
+   ]
+  },
+  {
    "id": "5c5b75a49d",
    "text": "Choose NEXT. Keep tapping at the same speed.",
    "at": [
@@ -26479,6 +26651,14 @@
    ]
   },
   {
+   "id": "5ed1b0a2c2",
+   "text": "The Synth Book's pages: filters. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/filters:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5ed3ce4ec8",
    "text": "{name} swings at {g.swingPercent}%: the second half of each pair comes late. At 50 the two halves are equal.",
    "at": [
@@ -26863,6 +27043,13 @@
     "racks/roundelay-tangle:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6027a1c4c6",
+   "text": "Bow on a string",
+   "at": [
+    "sounds/bowed:8 map:title"
+   ]
   },
   {
    "id": "602b86df34",
@@ -29209,6 +29396,14 @@
    ]
   },
   {
+   "id": "675ff04056",
+   "text": "The Synth Book's pages: plucked. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/plucked:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6761aa5d5b",
    "text": "Hear all three directions or isolate one pair of surfaces",
    "at": [
@@ -30165,6 +30360,13 @@
     "theory/elenino:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6ad54d8384",
+   "text": "A hand on the fader that listens.",
+   "at": [
+    "sounds/dynamics:5 map:about"
+   ]
   },
   {
    "id": "6ad7d8a926",
@@ -31453,7 +31655,8 @@
    "id": "6f651e20ef",
    "text": "Wah",
    "at": [
-    "effects/wah:1 @title"
+    "effects/wah:1 @title",
+    "sounds/filters:15 map:title"
    ],
    "max": 40
   },
@@ -31469,6 +31672,14 @@
    "text": "The arbitrary function generator drawing a melody, its curves and its times.",
    "at": [
     "racks/west-cabinet-arcs:8 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6f72186f34",
+   "text": "The Synth Book's pages: blown. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/blown:2 @about"
    ],
    "max": 180
   },
@@ -32836,6 +33047,14 @@
    ]
   },
   {
+   "id": "743c6df0d6",
+   "text": "Struck",
+   "at": [
+    "sounds/struck:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "743de50256",
    "text": "Hear the extra note in V7. Follow it down as the chord changes.",
    "at": [
@@ -33694,6 +33913,14 @@
    "at": [
     "libraries/gm-bank:354 control(tip)"
    ]
+  },
+  {
+   "id": "77492f305f",
+   "text": "Analogue",
+   "at": [
+    "sounds/analogue:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "774a1ef217",
@@ -35372,6 +35599,14 @@
    ]
   },
   {
+   "id": "7d5536610a",
+   "text": "Dynamics",
+   "at": [
+    "sounds/dynamics:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7d64ee5f00",
    "text": "DAMPING",
    "at": [
@@ -35829,6 +36064,13 @@
    "text": "Write the bones, and trust the players with the rest.",
    "at": [
     "studios/writing-skeleton:19 carrying(recap)"
+   ]
+  },
+  {
+   "id": "7ed5da88ad",
+   "text": "Four waves, one stick",
+   "at": [
+    "sounds/digital:8 map:title"
    ]
   },
   {
@@ -38185,6 +38427,14 @@
    "max": 40
   },
   {
+   "id": "87c10c117d",
+   "text": "The Synth Book's pages: struck. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/struck:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "87c2819301",
    "text": "The beat first",
    "at": [
@@ -38428,6 +38678,14 @@
    "max": 40
   },
   {
+   "id": "8898dfdb6f",
+   "text": "The Synth Book's pages: noise, grains and tape. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/grains:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "889ed6bcaf",
    "text": "Take out the bass",
    "at": [
@@ -38585,6 +38843,13 @@
    "text": "EURO GRAND",
    "at": [
     "libraries/euro-units:140 @module"
+   ]
+  },
+  {
+   "id": "89677615c2",
+   "text": "Spring",
+   "at": [
+    "sounds/rooms:14 map:title"
    ]
   },
   {
@@ -38917,6 +39182,13 @@
    "text": "Both pickups into a wah that opens as you dig in, then a small amplifier at its edge.",
    "at": [
     "presets/chains:57 map:about"
+   ]
+  },
+  {
+   "id": "8a96381cc2",
+   "text": "Air across an edge, or through a player's lips, into a tube.",
+   "at": [
+    "sounds/blown:5 map:about"
    ]
   },
   {
@@ -39933,6 +40205,13 @@
     "theory/insen:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8dcc4c95e9",
+   "text": "Koto",
+   "at": [
+    "sounds/plucked:8 map:title"
+   ]
   },
   {
    "id": "8dd0e89bf6",
@@ -41734,6 +42013,13 @@
    ]
   },
   {
+   "id": "93ead3a4bb",
+   "text": "Fewer steps",
+   "at": [
+    "sounds/distortion:14 map:title"
+   ]
+  },
+  {
    "id": "93ef2ebc52",
    "text": "Press cell 1 of the low F row and drag right for at least eight cells.",
    "at": [
@@ -41810,6 +42096,13 @@
    "text": "Two drums, a stroke to a key.",
    "at": [
     "presets/kinds:915 hand_op(about)"
+   ]
+  },
+  {
+   "id": "942b38a948",
+   "text": "Waves worked out from numbers: one that bends another, and tables to travel through.",
+   "at": [
+    "sounds/digital:5 map:about"
    ]
   },
   {
@@ -42630,6 +42923,14 @@
    ]
   },
   {
+   "id": "96e578211a",
+   "text": "Filters",
+   "at": [
+    "sounds/filters:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "96e8fe986c",
    "text": "A recorded marimba.",
    "at": [
@@ -43106,6 +43407,14 @@
    "at": [
     "libraries/classics:86 sided(title)"
    ]
+  },
+  {
+   "id": "987f411efc",
+   "text": "The Synth Book's pages: reeds and pipes. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/reeds:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "988a1b5cd1",
@@ -44271,6 +44580,13 @@
    ]
   },
   {
+   "id": "9c752bc625",
+   "text": "They take part of a sound away, and lean on what is left.",
+   "at": [
+    "sounds/filters:5 map:about"
+   ]
+  },
+  {
    "id": "9c7ff3332a",
    "text": "Promenade Undertow",
    "at": [
@@ -44990,6 +45306,14 @@
    "at": [
     "studios/pitch-sevens:14 sliding(recap)"
    ]
+  },
+  {
+   "id": "9f6cabee73",
+   "text": "Distortion and wear",
+   "at": [
+    "sounds/distortion:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9f6db4cbf0",
@@ -47100,6 +47424,13 @@
    "max": 40
   },
   {
+   "id": "a69520d860",
+   "text": "A throat that buzzes, and a mouth that chooses what comes through.",
+   "at": [
+    "sounds/voices:5 map:about"
+   ]
+  },
+  {
    "id": "a6a232caa4",
    "text": "Long bass notes under quick hats at 140.",
    "at": [
@@ -47159,6 +47490,13 @@
    "text": "Am Am Am Am B Em B Em B Em",
    "at": [
     "scores/mozart-alla-turca:20 map:text"
+   ]
+  },
+  {
+   "id": "a6fd7b2f65",
+   "text": "Sea on a shore",
+   "at": [
+    "sounds/grains:8 map:title"
    ]
   },
   {
@@ -47227,6 +47565,13 @@
     "racks/matrix-cabinet-bell:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a72f2dfdfc",
+   "text": "A tongue of cane or metal opens and shuts in the wind.",
+   "at": [
+    "sounds/reeds:5 map:about"
+   ]
   },
   {
    "id": "a74141e3ef",
@@ -49169,6 +49514,14 @@
    ]
   },
   {
+   "id": "ae13be465f",
+   "text": "Bowed",
+   "at": [
+    "sounds/bowed:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ae2ebcb211",
    "text": "Listen for a voice that never holds a note it could turn into six, over a drum that limps on purpose",
    "at": [
@@ -50307,7 +50660,8 @@
    "id": "b23f61f37e",
    "text": "Compressor",
    "at": [
-    "effects/compressor:1 @title"
+    "effects/compressor:1 @title",
+    "sounds/dynamics:8 map:title"
    ],
    "max": 40
   },
@@ -52411,6 +52765,14 @@
     "studios/chance-listener:13 reaching(play)",
     "studios/chance-listener:17 counting(play)"
    ]
+  },
+  {
+   "id": "b974a64321",
+   "text": "FM, tables and cubes",
+   "at": [
+    "sounds/digital:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b9794ff76f",
@@ -56260,6 +56622,13 @@
    ]
   },
   {
+   "id": "c6fee13d33",
+   "text": "Marimba",
+   "at": [
+    "sounds/struck:8 map:title"
+   ]
+  },
+  {
    "id": "c702dd2eec",
    "text": "Get ready, push, rest.",
    "at": [
@@ -56757,6 +57126,13 @@
    ]
   },
   {
+   "id": "c8977723d6",
+   "text": "Clarinet",
+   "at": [
+    "sounds/reeds:8 map:title"
+   ]
+  },
+  {
    "id": "c89a56bda8",
    "text": "The free hand is as long as it goes, at a quarter of the pitch: the wave runs backwards and comes again.",
    "at": [
@@ -57136,6 +57512,14 @@
    "at": [
     "studios/voices-close:31 leaving_only(recap)"
    ]
+  },
+  {
+   "id": "c9bbe92262",
+   "text": "The Synth Book's pages: analogue. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/analogue:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c9bd3d0f2a",
@@ -57665,6 +58049,14 @@
    "at": [
     "studios/dub-cartridge:73 sdk_step(hint)"
    ]
+  },
+  {
+   "id": "cbbce9b2c3",
+   "text": "The Synth Book's pages: distortion and wear. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/distortion:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cbc054d05c",
@@ -58439,6 +58831,13 @@
    ]
   },
   {
+   "id": "ce9a436118",
+   "text": "The sound again, later.",
+   "at": [
+    "sounds/echo:5 map:about"
+   ]
+  },
+  {
    "id": "cea6682506",
    "text": "Grains of bowed glass.",
    "at": [
@@ -58779,6 +59178,14 @@
    "at": [
     "presets/brass:231 map:about"
    ]
+  },
+  {
+   "id": "cfc2c30885",
+   "text": "Ring, pitch and spectrum",
+   "at": [
+    "sounds/pitch:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cfc3bd36aa",
@@ -59997,6 +60404,7 @@
    "id": "d3f3151b92",
    "text": "Tape echo",
    "at": [
+    "sounds/echo:8 map:title",
     "studios/tape:60 tapestep(goal)"
    ]
   },
@@ -60197,6 +60605,14 @@
    "at": [
     "presets/more-machines:50 machine(about)"
    ]
+  },
+  {
+   "id": "d4aa97da7c",
+   "text": "Blown",
+   "at": [
+    "sounds/blown:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d4ac68169d",
@@ -60639,6 +61055,14 @@
    ]
   },
   {
+   "id": "d5f4f78cb7",
+   "text": "Reeds and pipes",
+   "at": [
+    "sounds/reeds:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d5f9b16f70",
    "text": "Into a minor home",
    "at": [
@@ -60735,6 +61159,14 @@
    "at": [
     "studios/tape:32 tapestep(ask)"
    ]
+  },
+  {
+   "id": "d667638289",
+   "text": "The Synth Book's pages: modulation. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/modulation:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d66d8bbdbd",
@@ -60924,6 +61356,13 @@
    "text": "Later singers in Paris and elsewhere made the second voice freer still, until it was a tune of its own.",
    "at": [
     "studios/voices-organum:17 composing(recap)"
+   ]
+  },
+  {
+   "id": "d7341f3ce0",
+   "text": "So many echoes that they turn into a place.",
+   "at": [
+    "sounds/rooms:5 map:about"
    ]
   },
   {
@@ -61771,6 +62210,14 @@
    "max": 180
   },
   {
+   "id": "da28268b6f",
+   "text": "Plucked",
+   "at": [
+    "sounds/plucked:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "da344147ad",
    "text": "Sextant Hollow Log",
    "at": [
@@ -62401,7 +62848,8 @@
    "id": "dc40662f12",
    "text": "Flanger",
    "at": [
-    "effects/flanger:1 @title"
+    "effects/flanger:1 @title",
+    "sounds/modulation:8 map:title"
    ],
    "max": 40
   },
@@ -62471,6 +62919,13 @@
    "text": "Printed dice games for dances sold well in Europe from the 1750s on. One of 1793 has Mozart's name on it, but nobody has shown that it is his. The bars here are our own.",
    "at": [
     "studios/chance-dice:18 taking(recap)"
+   ]
+  },
+  {
+   "id": "dc6a0a6bcd",
+   "text": "A hammer, a stick or a hand lands once, and what was hit rings by itself.",
+   "at": [
+    "sounds/struck:5 map:about"
    ]
   },
   {
@@ -64156,6 +64611,14 @@
    ]
   },
   {
+   "id": "e29a35cef3",
+   "text": "The Synth Book's pages: rooms. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/rooms:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e29e7aaeec",
    "text": "Hear the pitch climb as the tape comes up to speed.",
    "at": [
@@ -65548,6 +66011,7 @@
    "text": "Echo",
    "at": [
     "effects/echo:1 @title",
+    "sounds/echo:1 @title",
     "studios/acid:18 manglebutton(label)"
    ],
    "max": 40
@@ -68462,6 +68926,14 @@
    ]
   },
   {
+   "id": "f1007e5f41",
+   "text": "The Synth Book's pages: bowed. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/bowed:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f1017f2d66",
    "text": "A plectrum on a string with a body behind it.",
    "at": [
@@ -69326,6 +69798,14 @@
    ]
   },
   {
+   "id": "f3c1a2d240",
+   "text": "Modulation",
+   "at": [
+    "sounds/modulation:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f3ca543e66",
    "text": "Listen for how little there is besides drums and a voice, and for how full it is",
    "at": [
@@ -69788,6 +70268,14 @@
     "round(ms)",
     "song.bpm"
    ]
+  },
+  {
+   "id": "f5946cbb69",
+   "text": "How sounds work",
+   "at": [
+    "sounds/index:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f596e6062c",
@@ -70421,6 +70909,13 @@
     "studios/colour-layers:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f8138984ad",
+   "text": "Fuzz",
+   "at": [
+    "sounds/distortion:8 map:title"
+   ]
   },
   {
    "id": "f814312121",
@@ -71385,6 +71880,14 @@
    "at": [
     "studios/voices-answer:18 taking(ask)"
    ]
+  },
+  {
+   "id": "fb4832b34c",
+   "text": "The Synth Book's pages: voices. How to add one is in docs/SYNTH-BOOK.md, \"A page\".",
+   "at": [
+    "sounds/voices:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fb49827a93",
