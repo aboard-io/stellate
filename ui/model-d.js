@@ -148,6 +148,10 @@ async function ensureSplMounted() {
   if (res.ok) {
     runtime.splReady = true;
     runtime.spl.setParamsBatch(walnutParamEntries(runtime.state));
+    // (a key held since before: the simpler sound lets it go, or nobody would, and it is played here, once
+    // the engine has the instrument)
+    const { gate, activeMidi } = runtime.rt;
+    if (gate) { runtime.audio?.noteOff(activeMidi, runtime.state); root.S88?.flush?.(); runtime.spl.noteOn(activeMidi, 108); }
     runtime.statusMsg = 'Play the keys, or A to K.';
     updateSplBadge();
     return true;
