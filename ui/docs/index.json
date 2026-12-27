@@ -1128,6 +1128,22 @@
     "text": "Making a tuning of your own"
    },
    {
+    "id": "typing-a-tuning",
+    "text": "Typing a tuning"
+   },
+   {
+    "id": "tuning-from-another-pitch",
+    "text": "Tuning from another pitch"
+   },
+   {
+    "id": "tunings-with-more-or-fewer-keys",
+    "text": "Tunings with more or fewer keys"
+   },
+   {
+    "id": "what-a-tuning-does-not-change",
+    "text": "What a tuning does not change"
+   },
+   {
     "id": "opening-a-scala-file",
     "text": "Opening a Scala file"
    },
@@ -8313,6 +8329,10 @@
     "text": "lead_ask"
    },
    {
+    "id": "why-for",
+    "text": "why_for"
+   },
+   {
     "id": "ask-for",
     "text": "ask_for"
    },
@@ -10705,6 +10725,14 @@
     "text": "accenton"
    },
    {
+    "id": "line",
+    "text": "line"
+   },
+   {
+    "id": "voices",
+    "text": "voices"
+   },
+   {
     "id": "slides",
     "text": "slides"
    },
@@ -11071,6 +11099,10 @@
    {
     "id": "step",
     "text": "step"
+   },
+   {
+    "id": "because",
+    "text": "because"
    },
    {
     "id": "writestep",
@@ -14221,6 +14253,10 @@
     "text": "chord.invert"
    },
    {
+    "id": "chord-kind",
+    "text": "chord.kind"
+   },
+   {
     "id": "chord-move",
     "text": "chord.move"
    },
@@ -14363,6 +14399,10 @@
    {
     "id": "prog-wander",
     "text": "prog.wander"
+   },
+   {
+    "id": "prog-write",
+    "text": "prog.write"
    },
    {
     "id": "related-topics",
@@ -18589,6 +18629,10 @@
     "text": "notes.set"
    },
    {
+    "id": "notes-shape",
+    "text": "notes.shape"
+   },
+   {
     "id": "notes-svg",
     "text": "notes.svg"
    },
@@ -18687,6 +18731,10 @@
    {
     "id": "roll-glue",
     "text": "roll.glue"
+   },
+   {
+    "id": "roll-line",
+    "text": "roll.line"
    },
    {
     "id": "roll-loudness",
@@ -19222,7 +19270,7 @@
   "group": "Commands",
   "number": "7.131",
   "path": "ref/cmd-song",
-  "cells": 44,
+  "cells": 45,
   "heads": [
    {
     "id": "disk-delete",
@@ -19371,6 +19419,10 @@
    {
     "id": "song-put",
     "text": "song.put"
+   },
+   {
+    "id": "song-ref",
+    "text": "song.ref"
    },
    {
     "id": "song-scale",
@@ -19998,7 +20050,7 @@
   "group": "Commands",
   "number": "7.137",
   "path": "ref/cmd-track",
-  "cells": 96,
+  "cells": 99,
   "heads": [
    {
     "id": "group-add",
@@ -20209,6 +20261,10 @@
     "text": "track.groove"
    },
    {
+    "id": "track-hand",
+    "text": "track.hand"
+   },
+   {
     "id": "track-human",
     "text": "track.human"
    },
@@ -20361,6 +20417,10 @@
     "text": "track.wordsFrom"
    },
    {
+    "id": "tuning-carry",
+    "text": "tuning.carry"
+   },
+   {
     "id": "tuning-export",
     "text": "tuning.export"
    },
@@ -20369,8 +20429,16 @@
     "text": "tuning.import"
    },
    {
+    "id": "tuning-kbm",
+    "text": "tuning.kbm"
+   },
+   {
     "id": "tuning-set",
     "text": "tuning.set"
+   },
+   {
+    "id": "tuning-write",
+    "text": "tuning.write"
    },
    {
     "id": "zone-add",
@@ -23844,7 +23912,7 @@
  {
   "name": "ref-inserts",
   "title": "Insert effects",
-  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",
+  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.15",

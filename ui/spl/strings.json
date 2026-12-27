@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9393,
+ "count": 9415,
  "strings": [
   {
    "id": "001698d357",
@@ -11237,6 +11237,14 @@
    ]
   },
   {
+   "id": "2ad5ef0065",
+   "text": "Seventeen from fifths",
+   "at": [
+    "theory/seventeen:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2ad7dd87e0",
    "text": "Two notes, half an octave apart. Hum each pair, and mark if you go up or down.",
    "at": [
@@ -17187,6 +17195,14 @@
    ]
   },
   {
+   "id": "4066c5eab8",
+   "text": "Turkish, twenty-four",
+   "at": [
+    "theory/twenty-four:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "406ce7777b",
    "text": "EURO OPEN STRINGS",
    "at": [
@@ -17956,6 +17972,14 @@
    "at": [
     "studios/rhythm-three-two:12 tapping(recap)"
    ]
+  },
+  {
+   "id": "436a162835",
+   "text": "Twenty-two shruti",
+   "at": [
+    "theory/shruti:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "436bd5df0b",
@@ -25052,6 +25076,14 @@
    ]
   },
   {
+   "id": "5e3bb45805",
+   "text": "Young II",
+   "at": [
+    "theory/young-2:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5e3d4c8c33",
    "text": "WIDTH",
    "at": [
@@ -27896,6 +27928,14 @@
    "max": 140
   },
   {
+   "id": "6867aabe46",
+   "text": "Twelve with sevens: the low third and the low seventh that a piano has not got.",
+   "at": [
+    "theory/sevens:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "686b7ad40c",
    "text": "How wide the pipe is. A wide one is mellower",
    "at": [
@@ -29914,6 +29954,14 @@
    ]
   },
   {
+   "id": "6f7c981dad",
+   "text": "Archytas, enharmonic",
+   "at": [
+    "theory/archytas-enharmonic:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6f7eb85ed4",
    "text": "Choose pitches at random",
    "at": [
@@ -31012,6 +31060,14 @@
    "at": [
     "studios/voices-against:13 listening(goal)"
    ]
+  },
+  {
+   "id": "736876e6d3",
+   "text": "Kirnberger III",
+   "at": [
+    "theory/kirnberger-3:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "737188587f",
@@ -33433,6 +33489,14 @@
    "at": [
     "presets/machines:54 machine(about)"
    ]
+  },
+  {
+   "id": "7cacc8c796",
+   "text": "Kirnberger II: two fifths share the whole comma, and all the others are pure or nearly so.",
+   "at": [
+    "theory/kirnberger-2:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7cadeeae30",
@@ -36894,6 +36958,14 @@
    ]
   },
   {
+   "id": "898eeb9850",
+   "text": "Young I: the thirds widen evenly as the keys go away from C.",
+   "at": [
+    "theory/young-1:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "899093d4ee",
    "text": "{o}. At {b} beats a minute ({t}), count {m}.",
    "at": [
@@ -39754,6 +39826,14 @@
     "theory/one-note:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9349509f57",
+   "text": "Kirnberger II",
+   "at": [
+    "theory/kirnberger-2:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "934da1c517",
@@ -43168,6 +43248,14 @@
    "max": 180
   },
   {
+   "id": "9fc72d14a0",
+   "text": "Golden, 833 cents",
+   "at": [
+    "theory/golden:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9fc8f144e4",
    "text": "A sitar player pulls the string aside for this. It is a meend. A harmonium has no way to do it.",
    "at": [
@@ -44850,6 +44938,14 @@
    ]
   },
   {
+   "id": "a5ca9d185e",
+   "text": "Kirnberger III: the third from C to E is pure, and four fifths share the bend.",
+   "at": [
+    "theory/kirnberger-3:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a5cbab4bc0",
    "text": "NOISE",
    "at": [
@@ -45191,6 +45287,14 @@
    ]
   },
   {
+   "id": "a7510fc571",
+   "text": "Young II: six narrow fifths, then six pure ones.",
+   "at": [
+    "theory/young-2:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a75308903a",
    "text": "A stranger",
    "at": [
@@ -45409,6 +45513,14 @@
    "at": [
     "genres/mahraganat:5 map:about"
    ]
+  },
+  {
+   "id": "a842b4f84c",
+   "text": "Twelve, stretched: octaves two cents wide, as on a piano.",
+   "at": [
+    "theory/stretched-piano:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a84a83215b",
@@ -46660,6 +46772,14 @@
    "at": [
     "libraries/gm-bank-ext:107 control(tip)"
    ]
+  },
+  {
+   "id": "acecee4711",
+   "text": "Twenty-two shruti: every place a raga may take a note.",
+   "at": [
+    "theory/shruti:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "acfe3d9fec",
@@ -48386,6 +48506,14 @@
    "at": [
     "presets/models:40 map:about"
    ]
+  },
+  {
+   "id": "b359f48b04",
+   "text": "Twelve, stretched",
+   "at": [
+    "theory/stretched-piano:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b363515753",
@@ -53401,6 +53529,14 @@
    ]
   },
   {
+   "id": "c5a2b59d3a",
+   "text": "Golden, 833 cents: it starts again at the golden ratio, not at the octave.",
+   "at": [
+    "theory/golden:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c5a528c9ab",
    "text": "Moving pulse widths that shimmer like a section.",
    "at": [
@@ -57429,6 +57565,14 @@
    ]
   },
   {
+   "id": "d45d80b8c2",
+   "text": "Seventeen from fifths: each whole tone in three uneven parts.",
+   "at": [
+    "theory/seventeen:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d468dc88e6",
    "text": "({}) is one as it comes",
    "at": [
@@ -59146,6 +59290,14 @@
    ]
   },
   {
+   "id": "daa932d2a2",
+   "text": "Turkish, twenty-four: the whole tone of nine commas, cut at four, five and eight.",
+   "at": [
+    "theory/twenty-four:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "daab9957e5",
    "text": "Place a kick on one and a single snare on three. Play hats in eighths and roll at least one hit.",
    "at": [
@@ -60693,6 +60845,14 @@
    "at": [
     "libraries/gm-bank:648 control(tip)"
    ]
+  },
+  {
+   "id": "e03bcd69dc",
+   "text": "Archytas, enharmonic: two tiny steps, then a wide pure third.",
+   "at": [
+    "theory/archytas-enharmonic:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e03bd84032",
@@ -64335,6 +64495,14 @@
    "at": [
     "studios/cabinet:87 step(ask)"
    ]
+  },
+  {
+   "id": "ed2b00044a",
+   "text": "Young I",
+   "at": [
+    "theory/young-1:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ed36cbf2c9",
@@ -68928,6 +69096,14 @@
    "at": [
     "studios/sound-near:11 setting(ask)"
    ]
+  },
+  {
+   "id": "fe73a9a1fd",
+   "text": "Twelve with sevens",
+   "at": [
+    "theory/sevens:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fe8d6af1a9",

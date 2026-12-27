@@ -3285,11 +3285,7 @@
       "p",
       "value"
     ],
-    "chord.root": [
-      "i",
-      "p",
-      "value"
-    ],
+    "chord.root": [],
     "chord.select": [
       "i",
       "p",
@@ -9602,6 +9598,11 @@
     ],
     "tune.use": [
       "id",
+      "value"
+    ],
+    "tuning.carry": [
+      "back",
+      "t",
       "value"
     ],
     "tuning.export": [

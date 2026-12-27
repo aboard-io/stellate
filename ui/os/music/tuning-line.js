@@ -219,7 +219,7 @@ const isKbm = t => { const l = lines(t).filter(s => s.trim()); return l.length >
 
 /** A line of text as a tuning. now: the tuning there is, that a few words alone change; key: the song's.
  *  Gives { t, ref, name, says }: t null is twelve equal; ref the song's reference, when the line says one. Or { error, word, at } */
-function read(text, { key = 0, now = null } = {}) {
+function readOne(text, { key = 0, now = null } = {}) {
   try {
     const raw = String(text ?? ''); if (/\n/.test(raw.trim())) { // a file's text
       if (isKbm(raw)) { const t = tidy({ ...(now || { name: '12 EQUAL', scale: equal(12, 1200) }), keyed: 0, map: undefined, size: undefined, octave: undefined, first: undefined, last: undefined, ...kbm(raw) }); return { t, name: t.name, map: true }; }
@@ -265,6 +265,16 @@ function read(text, { key = 0, now = null } = {}) {
     if (o.root != null) o.keyed = 0; else if (!o.keyed && t.keyed == null && t.root == null) { if (t.scale.length === 12 && !o.map) o.keyed = 1; else o.root = 60; }
     return tidy({ ...t, ...o });
   }
+}
+/** the same, for a name as people write it out: with a remark or its notes in brackets, two names, whose it is or where it is from. What is
+ *  left out holds no number, and what is left is a name of its own, so that nothing is taken for the usual equal or just */
+function read(text, o) {
+  const got = readOne(text, o), all = String(text ?? ''); if (!got.error || /\n/.test(all) || !/^\s*(?:\d+[- ][a-z]|[a-z]{3})/i.test(all)) return got;
+  const plain = w => w.replace(/\b(?:12|twelve)[- ](?:tone|note)\b|\b(?:tuning|temperament|intonation|chromatic)\b|\b5-limit\b/gi, ' ').replace(/\bpartials\b/i, 'harmonics').replace(/\b(\d+)[- ]?ED(?:T|3)\b/i, '$1 of 3/1').trim();
+  const bare = all.replace(/\([^)]*\)/g, ' ').trim(), short = plain(bare), tries = [bare, ...bare.split(/\s\/\s/), short, ...[...all.matchAll(/\(([^)]*)\)/g)].map(m => plain(m[1]))];
+  for (let w = short, m; (m = /^([^\s\d]+)\s+(?=\S)/.exec(w));) { w = w.slice(m[0].length); if (!/^(?:equal|just|major|minor|keys?)$/i.test(w)) tries.push(w); }
+  for (const w of tries) if (w.trim() && w !== all) { const r = readOne(w, o); if (!r.error && !r.only) return r; }
+  return got;
 }
 const alike = (a, b) => a.length === b.length && a.every((c, i) => Math.abs(c - b[i]) < 0.02);
 /** a tuning with nothing said that need not be */

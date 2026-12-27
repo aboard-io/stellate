@@ -1519,8 +1519,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tuning](../song-format.md#tuning), The song format
 - [Tuning](../studios.md#tuning), Studios and rooms
 - [Tuning a voice](../pitch-fix.md#tuning-a-voice), Pitch fix
+- [Tuning from another pitch](../tunings.md#tuning-from-another-pitch), Tunings and scales
 - [Tunings](ref-tunings.md)
 - [Tunings and scales](../tunings.md)
+- [Tunings with more or fewer keys](../tunings.md#tunings-with-more-or-fewer-keys), Tunings and scales
 - [Turn a branch into a note](../tree.md#turn-a-branch-into-a-note), A tree in four seasons
 - [Turning a knob](../racks.md#turning-a-knob), Modular racks
 - [Turning a knob from a controller](../midi.md#turning-a-knob-from-a-controller), MIDI
@@ -1538,6 +1540,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Two rates in one effect](../effects.md#two-rates-in-one-effect), The effect block
 - [Two sections](../spl-cookbook.md#two-sections), Recipes
 - [Types and values](../spl-types.md)
+- [Typing a tuning](../tunings.md#typing-a-tuning), Tunings and scales
 - [Typing under the notes](../voices.md#typing-under-the-notes), Voices and lyrics
 
 ## U
@@ -1625,6 +1628,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What a mangle reads](../spl-mangles.md#what-a-mangle-reads), The mangle block
 - [What a mangle sets](../spl-mangles.md#what-a-mangle-sets), The mangle block
 - [What a song may use](../limits.md#what-a-song-may-use), Limits
+- [What a tuning does not change](../tunings.md#what-a-tuning-does-not-change), Tunings and scales
 - [What can change](../spl-stability.md#what-can-change), Stability and versions
 - [What is a copy](../spl-song.md#what-is-a-copy), The song in a script
 - [What is checked by tests](../spl-stability.md#what-is-checked-by-tests), Stability and versions

@@ -35,6 +35,10 @@ const get = (x, o) => { const r = T.read(x, o); assert.equal(r.error, undefined,
   for (const [id, at] of Object.entries(same)) { const x = L.get('tuning/' + at), turn = x.period || 1200, own = DT.get(id).pitches.map(([, r]) => 1200 * Math.log2(r)).filter(c => c > -0.6 && c < turn - 0.6); assert.equal(own.length, x.steps.length, id); x.steps.slice().sort((a, b) => a - b).forEach((c, i) => assert.ok(Math.abs(own[i] - c) < 0.6, id + ', step ' + i + ': ' + own[i] + ', not ' + c)); }
   for (const b of D.TUNINGS) assert.ok(b.name.length <= 24 && b.group && (!b.t || b.t.name.length <= 24), b.name); assert.equal(new Set(D.TUNINGS.map(b => b.name)).size, D.TUNINGS.length); assert.equal(D.tuningNamed('nothing at all'), undefined); assert.equal(D.tuningNamed('equal'), null); ok(D.TUNINGS.length + ' tunings by name, and the drone lab has the same numbers');
 }
+{ // a name as people write it out is read, and nothing is taken for a tuning that it is not
+  for (const [x, is] of [['24-EDO (Quarter-tone)', '24 equal'], ['Pythagorean 12-tone', 'pythagorean'], ['Slendro (Javanese Gamelan, typical)', 'slendro'], ['Wendy Carlos Alpha (78.0 cents/step)', 'carlos alpha'], ['Bohlen-Pierce equal temperament (13-EDT)', '13 of 3/1'], ['5-limit just major (9/8 5/4 4/3 3/2 5/3 15/8 2/1)', 'just major']]) assert.deepEqual(get(x).t, get(is).t, x);
+  for (const x of ['7-Limit Just Intonation (7-note)', 'nobody\'s equal', 'Harry Partch 43-tone just intonation']) assert.ok(T.read(x).error, x); ok('a name as people write it out');
+}
 { // what is wrong is named, and changes nothing
   const was = M.song; for (const [x, word, why] of [['9/8 fish 3/2', 'fish', /not a ratio such as/], ['bolen pierce', 'bolen pierce', /Did you mean/], ['19', '19', /19 equal\?/], ['300 equal', '300', /1 to 256/], ['5 5 5 5 5 5 5 of 31', '5 5 5 5 5 5 5', /come to 35/]])
     { const r = T.read(x); assert.equal(r.word, word); assert.match(r.error, why); assert.equal(C.exec('tuning.write', { text: x }), false); assert.equal(M.song, was); } ok('a wrong word is named and the song is as it was');
