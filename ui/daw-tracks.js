@@ -620,7 +620,7 @@ function arrange(box) {
   const view = views.get(box), { rows, surface } = view, heads = [], lanes = [];
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
-  heads.push(h('div', { class: 'rowtop', style: { height: rulerHigh(box) + 'px' } },
+  heads.push(kept(rows, 'top', [rest, small, all, U.zoom >= 12, hand.snapName(), shown.size > 0, rulerHigh(box)], () => h('div', { class: 'rowtop', style: { height: rulerHigh(box) + 'px' } },
     small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
       drop('grid:snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
@@ -628,8 +628,15 @@ function arrange(box) {
       quick('autos', msg('track-all-automation'), 'curve', () => C.exec('auto.show'), null, { 'aria-pressed': String(shown.size > 0) })],
     h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
-    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
-  lanes.push(ruler(wide, ppb, began, box));
+    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit')))));
+  const { from, to } = range(), bars = kept(rows, 'ruler', [rest, wide, ppb, small, heading, U.k, loop.on, from, to, document.fonts?.status], () => {
+    const el = ruler(wide, ppb, began, box);
+    // (a hand moves its things about as it goes: what it leaves is not what the song says, so it is made again after that)
+    el.addEventListener('pointerdown', () => rows.delete('ruler'), true);
+    return el;
+  });
+  for (const [k, v] of Object.entries(atBar())) bars.querySelector('.nums').setAttribute(k, v);
+  lanes.push(bars);
   const put = x => {
     x.head.style.height = x.h + 'px';
     heads.push(x.head);

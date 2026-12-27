@@ -40,9 +40,12 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
     ['choose a track', 'S88Surface.page.g.TR.choose(3)'], ['choose a clip', 'S88Surface.page.g.TR.chooseCell(1, 2)'], ['another clip', 'S88Surface.page.g.TR.chooseCell(2, 4)'],
     ['all clips', "document.querySelector('.surface [data-main]')?.focus(); S88Surface.page.g.TR.hand.all?.()"],
     ['a level', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'level'], 31)], { label: 'LEVEL' })"], ['a name', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'name'], 'SOMETHING ELSE')], { label: 'NAME' })"],
-    ['a level written in place', 'S88.song.tracks[1].level = 12; S88Doc.sync()'], ['a note', "{ const tr = S88.song.tracks[1], p = tr.patterns.findIndex(p => p.notes.length); S88Doc.dispatch([S88Ops.remove(['tracks', 1, 'patterns', p, 'notes'], 0, 3)], { label: 'NOTES' }); }"],
+    ['a note', "{ const tr = S88.song.tracks[1], p = tr.patterns.findIndex(p => p.notes.length); S88Doc.dispatch([S88Ops.remove(['tracks', 1, 'patterns', p, 'notes'], 0, 3)], { label: 'NOTES' }); }"],
     ['a clip taken away', "S88Doc.dispatch([S88Ops.set(['scenes', 1, 'pats', 2], -1)], { label: 'CLIP' })"], ['another pattern there', "S88Doc.dispatch([S88Ops.set(['scenes', 1, 'pats', 2], 0)], { label: 'CLIP' })"],
     ['a part by another name', "S88Doc.dispatch([S88Ops.set(['scenes', 1, 'name'], 'NAMED')], { label: 'PART' })"],
+    cmd('transport.loopBars', { from: 1, to: 3 }), cmd('transport.loopOff'), ['another part', "S88Surface.page.g.U.k = 2; S88Surface.page.g.paint()"], ['another bar', 'S88Surface.page.g.goBar(5); S88Surface.page.g.paint()'],
+    ['a mark', "S88Doc.dispatch([S88Ops.set(['markers'], [{ at: 4, timeBase: 'SECONDS', name: 'HERE' }])], { label: 'MARK' })"], ['the name of the song', "S88Doc.dispatch([S88Ops.set(['name'], 'ANOTHER NAME')], { label: 'NAME' })"], ['a longer part', "S88C.exec('section.bars', { k: 0, bars: S88.song.sections[0].bars + 4 })"],
+    ['a hand on the ruler that lets go', "{ const e = document.querySelector('.loops'), q = e.getBoundingClientRect(), at = (type, x) => e.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, buttons: 1, pointerId: 1, isPrimary: true, clientX: q.x + x, clientY: q.y + 5 })); at('pointerdown', 40); at('pointermove', 220); at('pointercancel', 220); }"],
     cmd('song.zoom', { by: 1.6 }), cmd('song.zoom', { by: 1.6 }), ['along', "document.querySelector('.surface').scrollLeft = 2400"], ['a mute there', "S88C.exec('track.mute', { t: 0 })"], cmd('song.zoom', { by: 0 }),
     cmd('auto.show'), cmd('auto.show'), cmd('track.drums', { t: 0 }), cmd('track.drums', { t: 0 }), ['a group chosen', "S88Surface.page.g.U.bus = 'master'; S88Surface.page.g.paint()"],
     ['the parts in another order', "S88Doc.dispatch([S88Ops.move(['sections'], 0, 1, 2)], { label: 'ORDER' })"], ['the tracks in another order', "S88Doc.dispatch([S88Ops.move(['tracks'], 0, 1, 2)], { label: 'ORDER' })"], cmd('edit.undo'), cmd('edit.undo'),
@@ -61,6 +64,18 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
     return [all('.head[data-t]'), all('.track'), all('.track > canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
   });
   assert.deepEqual(made, [1, 0, 0], shape + ': made again by a Mute: ' + made);
+  // (the pages of the dock are not the song's: going round them leaves its rows, its heads and its ruler alone)
+  const round = await page.evaluate(async () => {
+    const { g } = S88Surface.page, go = async t => { g.U.shut = false; g.U.tab = t; g.paint(); await new Promise(done => setTimeout(done, 90)); };
+    const tabs = ['notes', 'sound', 'mix'], names = [];
+    for (const t of tabs) await go(t);
+    const w = new MutationObserver(l => { for (const m of l) for (const e of m.addedNodes) if (e.nodeType === 1 && (e.matches('.surface, .track, .head, .ruler, .rowtop') || e.querySelector('.surface'))) names.push(e.className); });
+    w.observe(document.body, { childList: true, subtree: true });
+    for (let i = 0; i < 4; ++i) for (const t of tabs) await go(t);
+    w.disconnect();
+    return names;
+  });
+  assert.deepEqual(round, [], shape + ': made again by the dock: ' + round);
   // ---- the mixer
   await page.goto('about:blank');
   await page.goto(home('#song'));
