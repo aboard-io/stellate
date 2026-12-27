@@ -147,8 +147,10 @@ private:
         const int i = p.x < 18.5f && p.x > HINGE ? stringAt(p.x, p.y, at) : -1;
         if (i >= 0) {
             const int side = std::min(3, int(half / APART));
-            for (int k = std::max(0, i - side); k <= std::min(KEYS - 1, i + side); ++k) {
-                sound(w, k, force, at, when);
+            const int from = std::max(0, i - side), to = std::min(KEYS - 1, i + side);
+            const float each = force / std::sqrt(float(to - from + 1)); // (they share the blow)
+            for (int k = from; k <= to; ++k) {
+                sound(w, k, each, at, when);
                 if (force > 0.7f) b.off[k] = std::clamp(b.off[k] - 18 * (force - 0.7f) * World::some(b.strokes * 31u), -300.f, 300.f); // (its pin gives a little)
             }
             b.jolt = std::min(1.f, b.jolt + 0.4f * force);

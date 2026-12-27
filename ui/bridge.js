@@ -163,6 +163,7 @@
 //   tabletopThrow(t, slot, which, from [x, y, z], how fast [x, y, z], how it turns [x, y, z], how it lies [x, y, z, w], which of the song's it was or -1) -> its number
 //   tabletopLies(t, slot, number) -> null while it flies, [] when it is gone, or [on which slot, x, y, z, how it lies x, y, z, w]
 //   tabletopWorn(t, slot, thing) -> [what, which, how, ...]   how worn a piano is by now
+//   tabletopBroken(t, slot, thing) -> [form, parts, bonds, bonds, about, x, y, z, qx, qy, qz, qw, ...]   what of it is broken by now
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass

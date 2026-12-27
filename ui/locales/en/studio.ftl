@@ -6417,6 +6417,7 @@ tabletop-worn-fray = Frayed
 tabletop-worn-felt = Bare hammer
 tabletop-worn-damper = Damper gone
 tabletop-worn-hammer = Hammer gone
+tabletop-worn-key = Key gone
 tabletop-worn-crack = Cracked board
 tabletop-worn-leg = A leg gone
 tabletop-worn-wire = A loose wire

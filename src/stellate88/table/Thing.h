@@ -21,7 +21,7 @@ constexpr int MOST_LOOSE = 16;    // that roll about on it
 constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has
 constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
-constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
+constexpr int MOST_TOLD = 13;     // numbers a thing tells its picture
 constexpr int MOST_LAID = 12;     // things that lie on one thing
 constexpr int MOST_HOLES = 4096;  // in one roll
 constexpr int MOST_WORN = 800;    // things to say of how worn one is (a piano with every key of it ruined: PianoWear.h; ui/os/core/tabletop.js has it too)
@@ -86,6 +86,7 @@ struct Blow {
     int from = -1;                    // whose
     uint32_t n = 0;                   // the stroke's own number, for chance
     float when = 0;                   // samples into the step
+    float secs = 0.001f;              // how long it lasts
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
     float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
@@ -98,7 +99,7 @@ class World;
 struct Strike;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 380;
+constexpr int MOST_MORE = 392;
 
 class Thing {
 public:
@@ -134,6 +135,7 @@ public:
     virtual bool met(World&, const Strike&) { return false; }
 
     // ---- hit by a machine
+    virtual float frail(const World&) const { return 1; }     // so much sooner than its stuff says does it break by a blow (Bonds.h). 0: not, or it sees to that itself (Bodies::cracks)
     virtual bool struck(World&, const Blow&) { return false; } // true if it has dealt with that. If not, it comes as a loose body and as a knock
     // (its slot, from where, which way, how far) what of it a line meets. true: it has answered, and Met::on says whether anything is there. false: ask its solids
     virtual bool face(const World&, int, Vec, Vec, float, Met&) const { return false; }

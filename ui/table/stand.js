@@ -46,6 +46,8 @@ const size = (x = 1, y = x, z = x) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 
 const turn = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]); };
 const tip = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
 const roll = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
+/** the boxes that a piece of something still has (`parts`: a bit each of its form's): [along, how high its middle is, aside, long, high, deep] */
+const boards = (form, parts) => form.slice(1).flatMap(([what, x, y, low, w, d, h], i) => !(parts >> i & 1) ? [] : [what === 'box' ? [x, low + h / 2, y, w, h, d] : what === 'cylinder' ? [x, low + d / 2, y, 2 * w, d, 2 * w] : [x, low + w, y, 2 * w, 2 * w, 2 * w]]);
 /** several shapes as one, each where its matrix puts it: one thing to draw, not many */
 function join(...list) {
   const m = shape();
@@ -116,7 +118,7 @@ function make(room, T) {
   /** and given back when for a while nothing has asked for it: a dial that was drawn over its whole way leaves a wheel for each step */
   const asked = new Map(), sweep = () => { for (const [k, q] of asked) if (seen - q.at > 240) { made[q.kind][q.name]?.drop(); delete made[q.kind][q.name]; asked.delete(k); } };
   const own = made['.'] = {
-    ball: room.mesh(round),
+    ball: room.mesh(round), board: room.mesh(box(1, 1, 1, 0.01)),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
     pole: room.mesh(lathe([[0.32, 0], [0.32, 1]], 14)),
     body: room.mesh(lathe([[0.001, -9.5], [0.7, -9.5], [0.95, -9.2], [1.15, -4], [1.15, 0], [0.001, 0]], 28)),
@@ -217,7 +219,7 @@ function make(room, T) {
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
-        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot)[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
       },
       stroke(falls) {
@@ -230,6 +232,8 @@ function make(room, T) {
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
+  /** a piece whose thing has no other picture of it */
+  const broke = (P, b) => { P.meshes = own; P.own = LOOSE; for (const [x, y, z, w, h, d] of b.boards) P.part('board', 'wood', [0.42, 0.27, 0.13], { x, y, z, size: [w, h, d] }); };
 
   /** a wheel with something at its rim: the corners of all of it on the table */
   const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
@@ -279,9 +283,9 @@ function make(room, T) {
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r] of now.bodies) if (slot >= 0) {
-        const t = thing(slot), l = t && lookOf(t.kind).body; if (!l) continue; const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r }, gave[slot]);
+      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0) {
+        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece || broke : look.body); if (!l) continue; const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { boards: boards(kindOf(t).bodies[form], parts) } : {}) }, gave[slot]);
       }
       for (const [k, c] of cords) if (c.seen !== seen) { c.mesh.drop(); cords.delete(k); }
       return list;
@@ -352,5 +356,5 @@ function make(room, T) {
     size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
   };
 }
-root.S88TableLook = look; root.S88TableStand = { make, LOOKS, K, MATERIAL, COLOUR };
+root.S88TableLook = look; root.S88TableStand = { make, boards, LOOKS, K, MATERIAL, COLOUR };
 })(window);

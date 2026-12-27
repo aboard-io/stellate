@@ -465,6 +465,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (float v : eng->tabletopWorn(track, slot, I(2, -1))) out.push(double(v));
         return out;
     }
+    if (cmd == "tabletopBroken") { // (track, insert, slot) -> twelves (tabletop::Unit::broken): what of it is broken by now, to be written down in the song as well
+        Json out = Json::array();
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
+        for (double v : eng->tabletopBroken(track, slot, I(2, -1))) out.push(v);
+        return out;
+    }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
         // (slot: the insert it is, or the name of its module in the track's rack)
         const bool rack = a[1].isString();

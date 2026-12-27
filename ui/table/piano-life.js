@@ -9,10 +9,9 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LOW = 21, KEYS = 88, WORN = KEYS + 12 + 3 + 11, WORSE = WORN + KEYS; // (as the engine tells them: PreparedPiano::more)
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LOW = 21, KEYS = 88, WORN = KEYS + 12 + 3 + 11, WORSE = WORN + KEYS, KEY_GONE = WORSE + 2 * KEYS; // (as the engine tells them: PreparedPiano::more)
 const FEET = [[-114, -67.4], [-114, 67.4], [99, -26]], LEG = 62;
-// how far a corner goes down that has lost its leg: in front the pedals stop it, and behind nothing does before the table
-const DROPS = [11, 11, LEG - 12], lean = /** @type {any} */ ({});
+const lean = /** @type {any} */ ({});
 /** the paper: its middle [along, high], how it leans, how far apart its holes are (nine to an inch, as on any roll of eighty-eight notes), how wide it is, how far it goes from the bar to a spool, and how thick a spool is empty and full */
 const DESK = [-97.6, 101.4], TIP = 1, APART = 0.2822, WIDE = 28.6, SIDE = WIDE / 2, over = k => (k > 1 ? (k - LOW - (KEYS - 1) / 2) * APART : k ? -13.5 : 13.5), HALF = 6.4, CORE = 1.1, FULL = 2.6;
 /** a spool with so much paper on it, of so long a roll: how thick it is, and how far round it has gone to get it */
@@ -51,30 +50,26 @@ const more = (K, name, given) => {
 };
 
 // ---------------------------------------------------------------- on what legs
-const stands = (t, q) => {
-  const now = FEET.map((_, i) => t.told[2] >> i & 1), y = FEET.map((_, i) => { const was = q['leg' + i] ?? now[i]; q['leg' + i] = now[i] ? Math.min(1, was + t.dt * (0.4 + 7 * was)) : 0; return -DROPS[i] * (i < 2 && now[0] && now[1] ? 0.5 : 1) * q['leg' + i]; });
-  const c = (y[1] - y[0]) / (FEET[1][1] - FEET[0][1]), b = (y[2] - y[0] - c * (FEET[2][1] - FEET[0][1])) / (FEET[2][0] - FEET[0][0]); return [y[0] - b * FEET[0][0] - c * FEET[0][1], b, c]; // (a plane through the three)
-};
+/** which legs are gone, and the plane it hangs in: how much higher or lower its middle is, and how that goes along it and across. The engine says it (PianoLife::stands) */
+const stands = t => { const up = i => (t.eased ? t.eased(i) : 0) || t.told[i] || 0; return t.told[2] ? [up(3), up(10), up(11)] : [0, 0, 0]; };
 const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { const a = up(h); return a && up(h + l[0] + l[1] * a[0] + l[2] * a[1]); }; };
 
 /** which of a key's strings went, a bit each; and how many */
 const lost = (a, b) => (a & 3) | (b & 8) >> 1, many = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
-const whole_ = { hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
+const whole_ = { off: false, hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
 function stand(look, P, t) {
-  const q = t.keep, l = stands(t, q), off = FEET.some((_, i) => q['leg' + i] > 0), worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
+  const q = t.keep, l = stands(t), gone = t.told[2] | 0, off = gone > 0, worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
   lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = went(i) > 0;
   /** what is drawn whole while it is whole */
   const own = Object.create(P); own.part = (name, material, colour, o) => {
-    if (off && (name === 'case' || name === 'brass')) { P.part(name + '-body', material, colour, o); FEET.forEach((_, i) => { if (!(q['leg' + i] > 0)) P.part(name + '-leg' + i, material, colour, o); }); return; }
+    if (off && (name === 'case' || name === 'brass')) { P.part(name + '-body', material, colour, o); FEET.forEach((_, i) => { if (!(gone >> i & 1)) P.part(name + '-leg' + i, material, colour, o); }); return; }
     if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += went(g * 8 + i) * 8 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
     P.part(name, material, colour, o);
   };
   own.in = (o, f) => P.in(o, f); own.light = (...a) => P.light(...a);
-  // a leg that went lies beside where it stood
-  if (off) FEET.forEach(([x, z], i) => { const f = q['leg' + i]; if (!(f > 0)) return; const w = Math.min(1, f * 1.5), way = i === 2 ? [1, 0.2] : [-0.2, Math.sign(z)]; P.in({ x: x + way[0] * 12 * w, y: 6.4 * w, z: z + way[1] * 12 * w, tip: i === 2 ? -w * 1.5 : 0, roll: i === 2 ? 0 : Math.sign(z) * w * 1.5 }, () => P.in({ x: -x, z: -z }, () => { P.part('case-leg' + i, 'enamel', BLACK); P.part('brass-leg' + i, 'metal', 'brass'); })); });
   const life = {
     /** what is left of a key: its hammer, its damper, how many strings are gone, how bare its felt is */
-    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
+    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15, out = t.more(KEY_GONE + (k - LOW >> 3)) >> (k - LOW & 7) & 1; return w || b || out ? { off: !!out, hammer: !(w & 8) && !out, damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
     /** all that is there only when something is broken, and the paper */
     rest(px) {
       const crack = t.told[1] || 0;

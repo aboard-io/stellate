@@ -158,8 +158,8 @@ public:
     void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
     // a ball, or whatever is small: the air it pushes as it is sent off
     void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
-    // (iron on iron at full swing is 130 dB a hand away, and no microphone follows that: up to 0.7, some 109 dB, it is as it is, and then it gives way)
-    static float takes(float v) { const float a = std::fabs(v); return a <= 0.7f ? v : std::copysign(0.7f + (a - 0.7f) / (a + 0.3f), v); }
+    // (iron on iron at full swing is 130 dB a hand away, and no microphone follows that: up to 0.5, some 106 dB, it is as it is, and then it gives way)
+    static float takes(float v) { const float a = std::fabs(v); return a <= 0.5f ? v : std::copysign(0.5f + 0.3f * (a - 0.5f) / (a - 0.2f), v); }
     void play(float* outL, float* outR, int n, int into) {
         float l[STEP] = {}, r[STEP] = {};
         sounds(l, r, n, into);

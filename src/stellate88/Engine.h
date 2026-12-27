@@ -357,6 +357,7 @@ public:
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
     StatusLook status() const;
     double sampleRate() const { return sr; }
+    std::vector<double> tabletopBroken(int track, int insert, int slot); // and what of it is broken (Unit::broken)
     std::vector<float> tabletopWorn(int track, int insert, int slot); // how worn a thing on the Table is by now (Put::worn, in threes)
     uint32_t tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one); // (Tabletop.h: toss)
     tabletop::Unit::Lain tabletopLies(int track, int insert, uint32_t toss);

@@ -32,10 +32,10 @@ public:
         if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(how * (0.13f + 0.12f * shaky) * (0.4f + 0.6f * over), 0.3f + 0.5f * over + 0.6f * shaky, 2 + int(2.2f * over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));
     }
     // a corner of it comes down on the floor
-    void falls_(uint32_t n) {
-        wood_.contact(SAYS * 4.f, 0.5f, 0.55f, 1, n);
-        wood_.contact(SAYS * 2.2f, 1.6f, 0.8f, 0.7f, n + 91u, int(rate * (0.07f + 0.05f * World::some(n + 5u)))); // (and the other side after it)
-        wood_.rattle(SAYS * 0.9f, 1.5f, 6, n * 31u + 7u, int(rate * 0.03f));
+    void falls_(uint32_t n, float how) { // how hard: 1 as far as it can
+        wood_.contact(how * SAYS * 4.f, 0.5f, 0.55f, 1, n);
+        wood_.contact(how * SAYS * 2.2f, 1.6f, 0.8f, 0.7f, n + 91u, int(rate * (0.07f + 0.05f * World::some(n + 5u)))); // (and the other side after it)
+        wood_.rattle(how * SAYS * 0.9f, 1.5f, 6, n * 31u + 7u, int(rate * 0.03f));
         room(0.8f);
     }
     void room(float secs) { near = std::max(near, int(rate * secs)); }

@@ -44,9 +44,14 @@ export function parse(text, name = '') {
     else if (w === 'weighs') t.grams = num(0);
     else if (w === 'of') { t.of = a[0]; if (!STUFFS.includes(a[0])) say(`of what is one of ${STUFFS.join(', ')}`); }
     else if (w === 'body') { // body NAME: something of it that goes its own way, or that only its own bodies meet. Its parts come after it
-      if (!/^[a-z][a-z0-9_]*$/.test(a[0] || '')) say('body NAME, in small letters'); t.bodies.push({ name: a[0], parts: [], made: [] });
+      // breaks x|y|z: it can break, and its grain runs so. stands: and the thing stands on it (Bonds.h)
+      const b = { name: a[0], parts: [], made: [], holds: [], grain: -1, solids: 0n, stands: a.at(-1) === 'stands' };
+      if (!/^[a-z][a-z0-9_]*$/.test(a[0] || '')) say('body NAME, in small letters'); if (a[1] === 'breaks') b.grain = ['x', 'y', 'z'].indexOf(a[2]); if (a.length > 1 && b.grain < 0) say('body NAME [breaks x|y|z [stands]]: which way its grain runs'); t.bodies.push(b);
+    } else if (w === 'hold') { // hold X Y LOW NEWTONS [NEWTONMETRES]: what the last body hangs from there, and stands. Without the last it is a hinge
+      const b = t.bodies.at(-1); if (!b || b.grain < 0) { say('a hold is of a body that breaks: say body NAME breaks x first'); return; }
+      b.holds.push([num(0), num(1), num(2), num(3), a[4] === undefined ? 0 : num(4)]);
     } else if (w === 'solid' || w === 'part') {
-      const own = w === 'part' ? t.bodies.at(-1) : null, moves = a.at(-1) === 'moves' && !!a.pop(), made = a.indexOf('of', 1), of = made > 0 ? a.splice(made, 2)[1] : '';
+      const own = w === 'part' ? t.bodies.at(-1) : null, moves = a.at(-1) === 'moves' && !!a.pop(), cut = a.indexOf('cut') > 0 ? a.splice(a.indexOf('cut'), 3).slice(1).map(Number) : null, whose = a.at(-2) === 'piece' ? t.bodies.find(b => b.name === a.at(-1)) : null; if (whose) a.splice(-2); const made = a.indexOf('of', 1), of = made > 0 ? a.splice(made, 2)[1] : '';
       if (w === 'part' && !own) { say('a part is of a body: say body first'); return; }
       if (of && !STUFFS.includes(of)) say(`of what is one of ${STUFFS.join(', ')}`);
       const says = SOLIDS[a[0]], n = says?.length, ways = a[0] === 'box' ? ['turn', 'tip'] : a[0] === 'capsule' ? ['turn'] : [];
@@ -54,7 +59,12 @@ export function parse(text, name = '') {
       const rim = a.at(-1) === 'rim', q = [a[0], ...says.map((_, k) => num(k + 1))], more = a.slice(n + 1, rim ? -1 : undefined);
       for (let k = 0; k < more.length; k += 2) if (!ways.includes(more[k])) say(`solid ${a[0]} ${says.join(' ')}${ways.map(x => ` [${x} DEGREES]`).join('')}`); else q[n + 1 + ways.indexOf(more[k])] = num(n + 2 + k);
       for (let k = n + 1; k < q.length; ++k) q[k] ||= 0;
-      if (own) { if (q.slice(4, n + 1).some(v => !(v > 0))) say('a part has some size'); if (rim) say('a part of a body stands at no rim'); own.parts.push(q); own.made.push(of); return; }
+      if (own) { if (q.slice(4, n + 1).some(v => !(v > 0))) say('a part has some size'); if (rim) say('a part of a body stands at no rim'); 
+        // cut N M: along its width into N, across its depth into M, for where it breaks
+        const [m, n_] = cut || [1, 1]; if (cut && (a[0] !== 'box' || q[7] || q[8] || !(m >= 1 && n_ >= 1))) say('cut N M is of a box that lies straight'); const r = (/** @type {number} */ v) => Math.round(v * 1e3) / 1e3;
+        for (let j = 0; j < n_; ++j) for (let i = 0; i < m; ++i) { const p = q.slice(); if (cut) { p[1] = r(q[1] + q[4] * ((i + 0.5) / m - 0.5)); p[2] = r(q[2] + q[5] * ((j + 0.5) / n_ - 0.5)); p[4] = r(q[4] / m); p[5] = r(q[5] / n_); } own.parts.push(p); own.made.push(of); own.shaped = true; }
+        return; }
+      if (whose) { if (!whose.shaped) { whose.parts.push(q); whose.made.push(of); } /* (or it has its own parts, and then they say what falls) */ whose.solids |= 1n << BigInt(t.solids.length); if (whose.grain < 0) say('a piece is of a body that breaks'); }
       t.made.push(of); if (moves) t.moves.push(t.made.length - 1); // (it is no solid of the engine's: the thing leads a body there, Bodies::faces)
       if (q[3] < 0) say('a solid stands on the table, not in it'); if (q.slice(4, n + 1).some(v => !(v > 0))) say('a solid has some size');
       if (rim) { if (!t.gear) say('a solid stands at the rim of a gear: say gear first'); (t.gear?.rim || []).push(t.solids.length); }
@@ -98,7 +108,7 @@ export function parse(text, name = '') {
   if (t.gear && typeof t.gear.steps === 'string') { const d = dial(t.gear.steps); if (!d || d.curve !== 'choice') wrong.push(`the gear's steps are ${t.gear.steps}, which is no choice of whole numbers`); }
   if (t.pins && !t.gear) wrong.push('pegs stand on a gear, and it has none');
   for (const id of Object.keys(rests)) if (!dial(id)) wrong.push(`the knob ${id} has no control`);
-  for (const b of t.bodies) if (!b.parts.length) wrong.push(`the body ${b.name} has no part`);
+  for (const b of t.bodies) { if (!b.parts.length) wrong.push(`the body ${b.name} has no part`); if (b.grain >= 0 && b.parts.length > 24) wrong.push(`the body ${b.name} is cut into more than 24 parts`); }
   if (name && t.id !== name) wrong.push(`it calls itself ${t.id} in the folder ${name}`);
   return { thing: t, wrong };
 }
@@ -255,11 +265,12 @@ export function written() {
     `inline const Of ${cId(t.id)}_of[] = { ${[...t.made, ''].map(q => of(t, q)).join(', ')} };`,
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
-  const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
+  const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
-  const forms = WAY + `// the bodies that things are made of: forms::THING::NAME is its number, and LIST[that] the body itself (Bodies.h)\n#pragma once\n#include "Bodies.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace forms {\n` + list.filter(t => t.bodies.length).map(t => `namespace ${cId(t.id)} {\n    enum { ${t.bodies.map(b => b.name.toUpperCase()).join(', ')} };\n`
+  const forms = WAY + `// the solids that things are for one another, and the bodies they are made of: forms::THING::NAME is its number, and LIST[that] the body itself (Bodies.h)\n#pragma once\n#include "Bodies.h"\n\nnamespace s88 {\nnamespace tabletop {\n${shapes}\n\nnamespace forms {\n` + list.filter(t => t.bodies.length).map(t => `namespace ${cId(t.id)} {\n    enum { ${t.bodies.map(b => b.name.toUpperCase()).join(', ')} };\n`
     + t.bodies.map(b => `    inline const Part ${b.name}[] = {\n${b.parts.map((q, i) => `        { { ${solid(q)} }, ${of(t, b.made[i])} },`).join('\n')}\n    };\n`).join('')
-    + `    inline const Form LIST[] = {\n${t.bodies.map(b => `        { "${b.name}", ${b.name}, ${b.parts.length} },`).join('\n')}\n    };\n}\n`).join('') + '} // namespace forms\n} // namespace tabletop\n} // namespace s88\n';
+    + t.bodies.filter(b => b.holds.length).map(b => `    inline const Hold ${b.name}_holds[] = { ${b.holds.map(h => `{ { ${h.slice(0, 3).map(f).join(', ')} }, ${f(h[3] * 1e5)}, ${f(h[4] * 1e7)} }`).join(', ')} };\n`).join('')
+    + `    inline const Form LIST[] = {\n${t.bodies.map(b => `        { "${b.name}", ${b.name}, ${b.parts.length}${b.grain < 0 ? '' : `, ${b.grain}, ${b.holds.length ? b.name + '_holds' : 'nullptr'}, ${b.holds.length}, 0x${b.solids.toString(16)}ull, ${b.stands}`} },`).join('\n')}\n    };\n}\n`).join('') + '} // namespace forms\n} // namespace tabletop\n} // namespace s88\n';
   return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 

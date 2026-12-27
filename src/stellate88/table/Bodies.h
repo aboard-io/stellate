@@ -28,7 +28,10 @@ inline Turn about(Vec axis, float angle) { const float s = s88m::sin(angle * 0.5
 struct Pose { Vec at; Turn turn; };
 
 struct Part { Solid solid; Of of; };
-struct Form { const char* name; const Part* part; int parts; }; // one body, as thing.spl's `body` says. Its own middle is 0 0 0
+struct Hold { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
+// one body, as thing.spl's `body` says. Its own middle is 0 0 0. What `breaks` has a grain (0 x, 1 y, 2 z; -1: it does not break) and holds (Bonds.h).
+// solids: it is a piece of the thing itself, those of its solids, until it comes off. stands: and the thing stands on it
+struct Form { const char* name; const Part* part; int parts; int grain = -1; const Hold* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false; };
 enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
 
 constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there
@@ -50,8 +53,16 @@ struct Moving {
     float big = 1;                                            // so much larger than its form says
     bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
+    uint32_t parts = ~0u;                                     // which of its form's parts are there
+    bool piece = false;                                       // it broke off, and goes about
+    bool whole = false;                                       // it is the thing itself, that has lost what it stood on
+    float frail = 1;                                          // so much sooner than its stuff says does it break
     Head head;
 };
+
+// one body of a thing that is broken, for the song: everything in the thing's own place. free: it lies about, and `at` says where
+constexpr int MOST_SHARDS = 64;
+struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
 struct Strike {
@@ -93,6 +104,20 @@ public:
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
     void drags(int body, float how, float bounce = -1, int kind = 0); // what the wind has of it, how it bounces, what it is called in the picture
+    // ---- what breaks (Bonds.h). A blow of that push (gram cm a second) over so many seconds, with so much in it (erg), on a body or on one of the thing's own
+    // pieces (Form::solids). how: 1 as its stuff says, 2 twice as easily, 0 never. What it says: how many pieces came off
+    int cracks(World& w, int body, Vec at, Vec way, float push, float secs, float energy, float how = 1);
+    int cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how = 1);
+    bool off(int slot, int form) const { const Form* f = formOf(slot, form); return f && f->solids && (now->off[slot] & f->solids); }
+    int  drops(World& w, int form, Pose at, bool still = true, Vec v = {}, Vec spin = {}); // whoever's turn it is: that piece of it is off, and lies there (in its own place), or goes so. Its number
+    Pose stood(const World& w, int slot) const;               // where the thing is and how it hangs: as it was put, or as it has come down
+    bool hangs(int slot) const { return now->hung[slot] >= 0; }
+    void hang(World& w, Pose at);                             // whoever's turn it is: it has lost what it stood on, and is there by now (in its own place)
+    void tires(World& w, int form, float share);              // whoever's turn it is: what holds that piece has so much of it behind it, 0..1
+    float tired(int slot, int form) const;
+    uint32_t parts(int slot, int form) const;                 // which of that one's parts are still where they belong
+    int broken(const World& w, Shard* to, int most) const;   // all that is broken, for the song
+    void breaks(World& w, const Shard& b);                   // and that again. Before the thing builds
     // ---- machines (Swing.h has an arm and a rope made of these)
     void weighs(int body, float grams, float arm = 0);        // whatever its stuff would make of its size. arm: at the end of one so long, that is stiff and has a weight of its own
     void balanced(int body, float gravity);                   // how much of the earth it feels: an arm with a weight at its other end, nothing
@@ -150,6 +175,9 @@ private:
         double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
         bool moving = false, fresh = true;
         uint32_t bumps = 0;
+        uint64_t off[24] = {};                                // the solids that each thing has lost
+        int hung[24];                                         // the body that is the thing itself, -1 while it stands
+        struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[24]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
     std::unique_ptr<Engine> engine;
@@ -163,6 +191,12 @@ private:
     void meets(const World& w, const Moving* was);
     void waits(double time, const Strike& s);
     void tell(World& w, const Strike& s);
+    static constexpr int MOST_PIECES = 40;
+    const Form* formOf(int slot, int form) const;
+    Now::Wound* wound(int slot, int form, int body, bool make);
+    int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail);
+    int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float energy, float how);
+    void hang(const World& w, int slot, Pose at);
 };
 
 } // namespace tabletop

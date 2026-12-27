@@ -18,14 +18,13 @@ namespace tabletop {
 
 struct Wear {
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS, LEGS = 3;
-    static constexpr float FALLS = 0.30f;            // seconds until the corner without a leg is on the table
-    enum { DAMPER = 8, HAMMER = 16 };                // (in `gone`, after a bit for each string)
+    enum { DAMPER = 8, HAMMER = 16, KEY = 32 };      // (in `gone`, after a bit for each string)
     struct Key { int16_t cents[3]; uint8_t fray, gone, bare, lies; }; // lies: 0, or 128 (on the key above) and how far along, 1..127
     Key key[KEYS];
-    uint8_t leg[LEGS];                               // 0 whole, 255 gone
+    uint8_t leg[LEGS];                               // 0 whole, 255 gone: as the bodies have it (PianoLife)
     uint8_t popped;                                  // the string that has just gone: its key from 1, until it has been felt in the case
-    uint8_t broken, last;                            // how much has gone since the round began; which leg went last
-    float crack, lean, down;                         // lean: 0..3 legs' worth, as it is by now. down: seconds until it lands, 0 no more
+    uint8_t broken;                                  // how much has gone since the round began
+    float crack, lean;                               // lean: how far it hangs over, 1 as on two legs
 
     static int strings(int key) { return key <= piano::OPEN_ONE ? 1 : key <= piano::OPEN_TWO ? 2 : 3; }
     int left(int k) const { int n = 0; for (int s = 0; s < strings(LOW + k); ++s) n += !(key[k].gone >> s & 1); return n; }
@@ -51,13 +50,13 @@ struct Wear {
             case FELT_GONE: a.bare = part(how); break;
             case DAMPER_GONE: if (how > 0) a.gone |= DAMPER; break;
             case HAMMER_GONE: if (how > 0) a.gone |= HAMMER; break;
+            case KEY_GONE: if (how > 0) a.gone |= KEY; break;
             case WIRE_OVER: a.lies = uint8_t(std::clamp(int(how), 0, 255)); break;
             default: break;
             }
         }
-        lean = float(legs());
     }
-    enum { STRING, TUNE, FRAY, FELT_GONE, DAMPER_GONE, HAMMER_GONE, CRACK, LEG, WIRE_OVER, TUNE_1, TUNE_2, TUNE_3 }; // (ui/os/core/tabletop.js, WORN, in this order)
+    enum { STRING, TUNE, FRAY, FELT_GONE, DAMPER_GONE, HAMMER_GONE, CRACK, LEG, WIRE_OVER, TUNE_1, TUNE_2, TUNE_3, KEY_GONE }; // (ui/os/core/tabletop.js, WORN, in this order)
     static constexpr int WHICH = 8;                  // (STRING: 1 to 3 are so many of them from the left. 8 and more say which: 8, and a bit for each)
     // TUNE is all the strings of a key at once, each a little more than the one before; TUNE_1 to 3 is one string's own
     static int16_t spread(float cents, int s) { return int16_t(std::clamp(cents * (0.7f + 0.3f * float(s)), -900.f, 400.f)); }
@@ -84,6 +83,7 @@ struct Wear {
             if (a.bare) say(FELT_GONE, LOW + k, percent(a.bare));
             if (a.gone & DAMPER) say(DAMPER_GONE, LOW + k, 1);
             if (a.gone & HAMMER) say(HAMMER_GONE, LOW + k, 1);
+            if (a.gone & KEY) say(KEY_GONE, LOW + k, 1);
             if (a.lies) say(WIRE_OVER, LOW + k, float(a.lies));
         }
         return n;
@@ -93,7 +93,7 @@ struct Wear {
         const Key& a = key[k];
         prepared::Worn w;
         for (int s = 0; s < 3; ++s) w.cents[s] = float(a.cents[s]);
-        w.gone = a.gone & 7; w.bare = float(a.bare) / 255; w.damper = !(a.gone & DAMPER); w.hammer = !(a.gone & HAMMER);
+        w.gone = a.gone & 7; w.bare = float(a.bare) / 255; w.damper = !(a.gone & DAMPER); w.hammer = !(a.gone & (HAMMER | KEY));
         w.over = int8_t(!a.lies ? 0 : a.lies & 128 ? 1 : -1); w.at = a.lies ? 0.1f + 0.8f * float(a.lies & 127) / 127 : 0.5f;
         return w;
     }
@@ -126,30 +126,13 @@ struct Wear {
     }
     // a hammer that has played
     void played(int k, float how, float scale, uint32_t n) {
-        if (k < 0 || k >= KEYS || !(scale > 0)) return;
+        if (k < 0 || k >= KEYS || !(scale > 0) || (key[k].gone & (HAMMER | KEY))) return;
         Key& a = key[k];
         a.bare = uint8_t(std::min(255, a.bare + whole(0.55f * how * how * scale, World::some(n * 31u + 5u))));
         strung(k, 0.0045f * how * how, 0.12f + 0.4f * float(a.bare) / 255, scale, n, nullptr); // (a player piano alone never breaks a string at once)
     }
-    void takes(int k, int what) { if (k >= 0 && k < KEYS && !(key[k].gone & what)) { key[k].gone |= uint8_t(what); count(); } }
+    bool takes(int k, int what) { if (k < 0 || k >= KEYS || (key[k].gone & what)) return false; key[k].gone |= uint8_t(what); count(); return true; } // whether it was still there
     void cracks(float by) { const float was = crack; crack = std::min(1.f, crack + std::max(0.f, by)); if (int(was * 5) != int(crack * 5)) count(); }
-    // true when it gives way
-    bool kicked(int i, float joules, float scale) {
-        if (i < 0 || i >= LEGS || leg[i] == 255) return false;
-        leg[i] = uint8_t(std::min(255.f, float(leg[i]) + joules * 7 * scale));
-        if (leg[i] < 255) return false;
-        down = FALLS; last = uint8_t(i); count();
-        return true;
-    }
-    // how far each corner is down by now, 0..1
-    float fallen(int i) const { if (leg[i] != 255) return 0; return i == last && down > 0 ? std::clamp(lean - float(legs() - 1), 0.f, 1.f) : 1; }
-    // it comes down. True at the step in which it lands
-    bool falls(float dt) {
-        const float to = float(legs());
-        if (down > 0) { down -= dt; const float u = 1 - std::max(0.f, down) / FALLS; lean = to - 1 + u * u; if (down > 0) return false; down = 0; lean = to; return true; }
-        lean = to;
-        return false;
-    }
     // for the picture: which strings are gone (the third is in shown2), whether damper and hammer are, how frayed and how flat, two bits each
     uint8_t shown(int k) const {
         const Key& a = key[k];

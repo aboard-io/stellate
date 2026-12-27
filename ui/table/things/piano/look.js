@@ -184,6 +184,7 @@ S88TableLook('piano', {
     const at = K.at, M = K.mul, hex = (r, y0, y1) => K.lathe([[0.001, y0], [r, y0], [r, y1], [r * 0.86, y1 + 0.12], [0.001, y1 + 0.12]], 6);
     const link = K.tube(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * K.TAU; return [0, Math.sin(a) * 0.34, Math.cos(a) * 0.52]; }), 0.12, 6);
     return {
+      plank: K.box(1, 1, 1, 0.01), foot: K.join([K.lathe([[0.001, -0.5], [0.42, -0.5], [0.5, -0.1], [0.3, 0.5], [0.001, 0.5]], 20)]),
       belly: K.sheet((u, v) => [u, 0, (v - 0.5) * 2 * Math.abs(Math.sin(Math.PI * u)) * 0.999 + (v - 0.5) * 0.02], 20, 2, 0.02),
       grip: K.join([K.tube([[-13, 0, 0], [13, 0, 0]], 0.95, 12)], [K.box(1.4, 1.6, 2.4, 0.3), at(-10, 0.1, -1)], [K.box(1.4, 1.6, 2.4, 0.3), at(10, 0.1, -1)]), knuckle: K.join([K.tube([[-3.6, 0, 0], [3.6, 0, 0]], 0.8, 12)]),
       // what one lays on the strings, each about the place where it touches them
@@ -224,9 +225,9 @@ S88TableLook('piano', {
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
-      const dip = ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
-      P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'dark' : 'enamel', dark ? [0.018, 0.017, 0.017] : [0.80, 0.775, 0.70], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
-      if (mid && !dark) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'wood', [0.50, 0.37, 0.21], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
+      const dip = bad.off ? 0 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
+      if (!bad.off) P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'dark' : 'enamel', dark ? [0.018, 0.017, 0.017] : [0.80, 0.775, 0.70], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
+      if (mid && !dark && !bad.off) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'wood', [0.50, 0.37, 0.21], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
       const met = q['h' + i] === 1; q['h' + i] = 0; const rise = met ? 1 : 0.67 * (act & 15) / 15; // (it meets the string for a few thousandths of a second: one picture. Then it is caught 1.5 cm under it while the key is down. Put down slowly, a key takes it no farther than that)
       if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'wood' : 'felt', [0.68 - 0.24 * bad.bare, 0.63 - 0.36 * bad.bare, 0.52 - 0.38 * bad.bare], { x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'wood', [0.56, 0.36, 0.18]); });
@@ -243,13 +244,25 @@ S88TableLook('piano', {
     P.part('shelf', 'enamel', BLACK); if (n !== 0 || a > 0.05) { // (the shelf of the music desk, with one of each thing on it)
       OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF[1] + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.12), turn: what === 'felt' || what === 'paper' ? 0 : 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
     }
-    if (away < 0.97) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
+    const less = t.told[12] || 0, lidless = less & 0x3ffff, leafless = less >> 18;
+    if (away < 0.97 && lidless !== 0x3ffff) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
       const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'enamel', c = seen ? [0.16, 0.17, 0.19] : BLACK;
-      P.part('lid', m, c); P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => P.part('leaf', m, c)); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
+      const left = (/** @type {number} */ i, /** @type {number} */ gone, /** @type {number} */ x0) => { for (const [x, y, z, w, h, d] of window.S88TableStand.boards(window.S88Tabletop.kind('piano').bodies[i], ~gone)) P.part('plank', m, c, { x: x - x0, y, z, size: [w, h, d] }); };
+      if (lidless) left(0, lidless, 0); else P.part('lid', m, c); // (broken: the boards that hang there still)
+      if (leafless !== 31) P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => { if (leafless) left(1, leafless, LEAF); else P.part('leaf', m, c); }); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     });
     if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'enamel', BLACK, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
     if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'metal', 'brass', { y: 0 });
     PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
+  },
+  /** a piece that broke off it, where the engine has it (thing.spl's bodies) */
+  piece(P, b) {
+    const of = b.form.startsWith('leg') ? 'leg' : b.form;
+    b.boards.forEach(([x, y, z, w, h, d], /** @type {number} */ i) => {
+      if (of === 'leg' && i === 0 && b.boards.length > 1) P.part('foot', 'metal', 'brass', { x, y, z, size: [w, h, d] });
+      else if (of === 'hammer') P.part('plank', i ? 'felt' : 'wood', i ? [0.68, 0.63, 0.52] : [0.5, 0.33, 0.17], { x, y, z, size: [w, h, d] });
+      else { P.part('plank', of === 'black' ? 'dark' : of === 'key' ? 'wood' : 'enamel', of === 'key' ? [0.50, 0.37, 0.21] : [0.012, 0.012, 0.014], { x, y, z, size: [w, h, d] }); if (of === 'key') P.part('plank', 'enamel', [0.80, 0.775, 0.70], { x: x - w / 2 + 7.5, y: y + h / 2 + 0.1, z, size: [15, 0.25, d] }); }
+    });
   },
   /** what is under a finger. up(h): where it is, h over the floor, as [x, z]; t.px: pixels to a centimetre there */
   touch(up_, t, only) {

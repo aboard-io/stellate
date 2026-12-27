@@ -273,15 +273,15 @@ C.defs('tabletop', [
   act('tear', { slot: 'int', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
   act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
   act('mend', { slot: 'int?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
-  act('scars', { slot: 'int?', list: 'list?' }, () => null, { ...players, noGen: true,
+  act('scars', { slot: 'int?', list: 'list?', broken: 'list?' }, () => null, { ...players, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
-      const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list }))];
+      const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list, broken: a.broken }))];
       const i = /** @type {any} */ (M).hosts?.partOf?.(t, 0) ?? -1; if (i < 0) return null;
       // (the engine says how it is by now, and that is written down as one edit)
-      return Promise.resolve(M.call('tabletopWorn', i, 0, slot)).then((/** @type {any} */ l) => {
+      return Promise.all([M.call('tabletopWorn', i, 0, slot), M.call('tabletopBroken', i, 0, slot)]).then((/** @type {any} */ [l, b]) => {
         if (M.song !== song) throw new Error(msg('tabletop-why-changed')); const list = []; for (let k = 0; k + 2 < (l?.length || 0); k += 3) list.push([T.WORN[l[k]], l[k + 1], l[k + 2]]);
-        return C.exec('tabletop.scars', { slot, list, t });
+        return C.exec('tabletop.scars', { slot, list, broken: T.shards(b), t });
       });
     } }),
 ]);

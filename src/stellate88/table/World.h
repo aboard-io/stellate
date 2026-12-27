@@ -249,10 +249,10 @@ public:
     // ---- wood: a blow on the table where the thing stands. The rest feel it, later and less the farther off they are,
     //      and each time it is passed on it is halved. Three times is the end of it
     void knock(float how, int passed = 0) { knockAt(me().x, me().y, how, self, passed); }
-    void knockAt(float x, float y, float how, int from, int passed = 0) {
+    void knockAt(float x, float y, float how, int from, int passed = 0, bool heard = true) { // heard: the table sounds of it here (what a body does to the table, Rings.h has)
         how = std::min(how, 1.f) * (1 - cloth) * (passed ? 0.5f : 1.f);
         if (passed >= 3 || how < 0.004f) return;
-        thump += how;
+        if (heard) thump += how;
         if (how > jolt) { jolt = how; joltAt = { x, y, 0 }; }
         for (int i = 0; i < things; ++i) {
             if (i == from || !thing[i]) continue;

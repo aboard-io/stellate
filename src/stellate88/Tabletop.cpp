@@ -128,6 +128,19 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             p.wearing = p.wearing * 31u + uint32_t(o.what * 7 + o.which) * 131u + uint32_t(int(o.how * 16));
         }
         p.worn = s.worn[i].data(); p.wears = int(s.worn[i].size());
+        int many = 0;
+        for (const Json& q : t["broken"].items()) { // [which form of it or -1, its parts, its broken bonds, and the rest of them, and if it lies about: x, y, z, and how it lies: x, y, z, w]
+            if (++many > MOST_SHARDS) break;
+            const auto v = [&](size_t k, float most) { return std::clamp(float(q[k].num(0)), -most, most); };
+            const auto half = [&](size_t k) { return uint64_t(std::clamp(q[k].num(0), 0., 4294967295.)); };
+            Shard b; b.slot = i; b.form = std::clamp(int(q[0].integer(0)), -1, 63); b.parts = uint32_t(half(1)); b.bonds = half(2) | half(3) << 32; b.free = q.size() >= 11;
+            if (b.free) {
+                Turn& t_ = b.at.turn; b.at = { { v(4, 1800), v(5, 1800), v(6, 1800) }, { v(7, 1), v(8, 1), v(9, 1), v(10, 1) } };
+                const float d = std::sqrt(t_.x * t_.x + t_.y * t_.y + t_.z * t_.z + t_.w * t_.w);
+                t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
+            }
+            s.broken.push_back(b);
+        }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
             const auto v = [&](int k, float most) { return std::clamp(float(q[size_t(k)].num(0)), -most, most); };
@@ -315,6 +328,7 @@ struct Unit::State {
     void take(const Spec& s, bool running) {
         if (s.serial == serial) return;
         const bool first = serial == 0;
+        uint32_t mended = 0;
         serial = s.serial;
         w.sr = sr; w.dt = float(STEP / sr);
         w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
@@ -327,6 +341,7 @@ struct Unit::State {
             if (first || k != was[i]) a.valid = 0;
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
+                if (p.wearing != s.put[i].wearing) mended |= 1u << i;
                 p.kind = k;
                 p.laid = s.put[i].laid; std::copy_n(s.put[i].lies, MOST_LAID, p.lies);
                 p.roll = s.put[i].roll; p.worn = s.put[i].worn; p.wears = s.put[i].wears; p.wearing = s.put[i].wearing;
@@ -343,7 +358,12 @@ struct Unit::State {
             for (Loose& q : w.loose) if (q.on && q.from == i) q.on = 0;
             bodies.gather(i);
             stand(s, i);
-            if (w.thing[i] && !first) { w.thing[i]->reset(); start(i); }
+            if (w.thing[i] && !first) { w.thing[i]->reset(); for (const Shard& q : s.broken) if (q.slot == i) bodies.breaks(w, q); start(i); }
+        }
+        for (int i = 0; i < s.things; ++i) if (mended >> i & 1 && w.thing[i]) { // (whole again, or as broken as the song says)
+            bodies.gather(i);
+            for (const Shard& q : s.broken) if (q.slot == i) bodies.breaks(w, q);
+            start(i, true, true);
         }
         leads(s);
         const bool poured = s.grams != grams || s.pourX != pourX || s.pourY != pourY;
@@ -405,6 +425,7 @@ struct Unit::State {
         for (int i = -1; i < MOST_THINGS; ++i) if (!goes(i)) bodies.gather(i);
         for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
         if (bodies.free()) bodies.seam(gone); else { for (int i = -1; i < MOST_THINGS; ++i) bodies.gather(i); bodies.bare(w); }
+        for (const Shard& b : s.broken) if (!bodies.built(b.slot)) bodies.breaks(w, b);
         for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held, goesOn);
         pour(s);
         lies = s.thrown;
@@ -844,6 +865,16 @@ std::vector<float> Unit::worn(int slot) const {
     l.resize(size_t(t->w.thing[slot]->worn(l.data(), MOST_WORN)) * 3);
     return l;
 }
+std::vector<double> Unit::broken(int slot) const {
+    Reader reader(*this);
+    State* t = state.load();
+    if (!t || slot < 0 || slot >= t->w.things) return {};
+    Shard all[MOST_SHARDS * 2];
+    std::vector<double> l;
+    for (int i = 0, n = t->bodies.broken(t->w, all, MOST_SHARDS * 2); i < n; ++i) if (const Shard& b = all[i]; b.slot == slot)
+        for (double v : { double(b.form), double(b.parts), double(b.bonds & 0xffffffffu), double(b.bonds >> 32), double(b.free), double(b.at.at.x), double(b.at.at.y), double(b.at.at.z), double(b.at.turn.x), double(b.at.turn.y), double(b.at.turn.z), double(b.at.turn.w) }) l.push_back(v);
+    return l;
+}
 void Unit::reset() {
     Reader reader(*this);
     State* t = state.load();
@@ -885,11 +916,11 @@ void Unit::report(Report& r) const {
         r.body[i][0] = -1;
         if (!t->bodies.there(i)) continue;
         const Moving& m = t->bodies.of(i);
-        if (m.held != Held::FREE || std::any_of(t->w.loose, t->w.loose + MOST_LOOSE, [&](const Loose& q) { return q.on && q.body == i; })) continue;
+        if (m.whole || m.held != Held::FREE || std::any_of(t->w.loose, t->w.loose + MOST_LOOSE, [&](const Loose& q) { return q.on && q.body == i; })) continue;
         const Vec v = m.awake ? m.v : Vec {};
         const auto* song = std::find(t->laid, t->laid + t->lies.size(), i); // (-1: it is in the air. -2 and on: it is that one of the song's)
-        const float row[14] = { float(i), m.flung && song != t->laid + t->lies.size() ? float(-2 - (song - t->laid)) : float(m.slot), float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.r };
-        std::copy_n(row, 14, r.body[i]);
+        const float row[15] = { float(i), m.flung && song != t->laid + t->lies.size() ? float(-2 - (song - t->laid)) : float(m.slot), float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.r, m.piece ? float(m.parts & 0xffffffu) : -1.f };
+        std::copy_n(row, 15, r.body[i]);
     }
 }
 

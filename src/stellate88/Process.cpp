@@ -2539,6 +2539,10 @@ tabletop::Unit::Lain Engine::tabletopLies(int track, int insert, uint32_t toss) 
     if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->lain(toss);
     return {};
 }
+std::vector<double> Engine::tabletopBroken(int track, int insert, int slot) {
+    if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->broken(slot);
+    return {};
+}
 std::vector<float> Engine::tabletopWorn(int track, int insert, int slot) {
     if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->worn(slot);
     return {};

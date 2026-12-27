@@ -14,10 +14,10 @@ namespace tabletop {
 class PreparedPiano : public Thing {
     using D = dials::piano;
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS, TOP = LOW + KEYS - 1, FINGERS = 4;
-    static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ALL = ACTION + KEYS;
+    static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ALL = ACTION + KEYS + (KEYS + 7) / 8;
     static_assert(MOST_LAID == prepared::MOST_OBJECTS && MOST_MORE >= ALL);
     prepared::Strings s;
-    struct Body { float wet = 0, lean = 0; int lid = -1, leaf = -1; PianoLife::Body life {}; } b;
+    struct Body { float wet = 0, lean = 0; int lid = -1, leaf = -1; uint32_t boards = ~0u, leaves = ~0u; Pose at; PianoLife::Body life {}; } b; // (boards: which of its lid's are there. at: where the lid was led to)
     PianoLife life;                                  // what it plays by itself, and what becomes of it
     PianoBlow blow;                                  // and what a blow says beside its strings
     int fingers[FINGERS] = { -1, -1, -1, -1 };       // which key each finger that rests on a string is on
@@ -47,7 +47,18 @@ class PreparedPiano : public Thing {
     int rings = 0;                                   // samples until it is still
 
     static constexpr float OVER = 89.2f, SHUT = 102.2f, FOOT_S = 0.05f;
-    int lid(const World& w, int me = -1) const { return int(w.put[me < 0 ? w.self : me].dial[D::LID] + 0.5f); }
+    int asked(const World& w, int me = -1) const { return int(w.put[me < 0 ? w.self : me].dial[D::LID] + 0.5f); }
+    // (with less than half of its boards it is no lid any more)
+    int lid(const World& w, int me = -1) const { return b.lid < 0 || part_(b.boards) * 2 >= forms::piano::LIST[forms::piano::LID].parts ? asked(w, me) : 3; }
+    static int part_(uint32_t v) { int n = 0; for (v &= bonds(); v; v &= v - 1) ++n; return n; }
+    static constexpr uint32_t bonds() { return (1u << 18) - 1; }
+    // whether there is still a board of it there: so far along the piano, and so far out from the hinge
+    bool board(float x, float out) const {
+        if (part_(b.boards) == 18) return true;
+        const Form& f = forms::piano::LIST[forms::piano::LID];
+        for (int i = 0; i < f.parts; ++i) if (!(b.boards >> i & 1)) { const Solid& s_ = f.part[i].solid; if (std::fabs(x - s_.centre.x) < s_.half.x && std::fabs(out - s_.centre.y) < s_.half.y) return false; }
+        return true;
+    }
     static float bend(float x) {
         const float f = std::clamp((x + 115) / 9, 0.f, 28.f);
         const int i = std::min(27, int(f));
@@ -103,9 +114,10 @@ public:
     }
 
     // the lid's upper side over a place on the piano, open on its short or its long prop; or under everything, where it is not
-    static float roof(float x, float y, int lid) {
+    float roof(float x, float y, int lid) const {
         const float lean = lid == 1 ? 0.227f : lid == 2 ? 0.628f : 0, out = y + 78.4f;
         if (lean == 0 || x < -86 || x > 137 || out < 0 || out > (bend(x) + 78.4f) * std::cos(lean)) return -1;
+        if (!board(x, out / std::cos(lean))) return -1;
         return 101.5f + out * std::tan(lean);
     }
 
@@ -145,7 +157,7 @@ public:
             bool any = true;
             for (int i = 0; i < 4 && any; ++i) {
                 const Vec q = o + go * d;
-                if (over && now_ == 0) { on = part({ q.x, q.y, 90 }, 0); if (on.part != TOPLID) { any = false; break; } top = SHUT; }
+                if (over && now_ == 0) { on = part({ q.x, q.y, 90 }, 0); if (on.part != TOPLID || !board(q.x, q.y + 78.4f)) { any = false; break; } top = SHUT; }
                 else if (over) {
                     top = roof(q.x, q.y, now_); on = { TOPLID };
                     if (top < 0) { any = false; break; }
@@ -171,7 +183,7 @@ public:
             const Vec q = o + go * d;
             const float z = q.z - hang.at(q.x, q.y);
             if (falls && now_ < 3) { // (its lid)
-                const float top = now_ ? roof(q.x, q.y, now_) : q.x > -118 && inside(q.x, q.y) ? SHUT : -1, was = over;
+                const float top = now_ ? roof(q.x, q.y, now_) : q.x > -118 && inside(q.x, q.y) && board(q.x, q.y + 78.4f) ? SHUT : -1, was = over;
                 over = top > 0 ? z - top : 0;
                 if (top > 0 && over <= 0 && (d > 0 ? was > 0 : over > -1)) { found(q, { TOPLID }, { 0, now_ == 0 ? 0 : now_ == 1 ? -0.231f : -0.7265f, 1 }); return true; }
             }
@@ -239,9 +251,9 @@ public:
 
     // the lid, as a body: it turns about its bass edge, and is not there when it is taken off
     static constexpr float LEAN[4] = { 0, 0.227f, 0.628f, 0.628f };
-    static Pose lies(const World& w, float lean) { return { w.me().place({ 0, -78.4f, SHUT - 2 }), after(about({ 0, 0, 1 }, w.me().turn), about({ 1, 0, 0 }, lean)) }; }
+    static Pose lies(const World& w, float lean) { const Pose p = w.bodies->stood(w, w.self); return { p.at + along(p.turn, { 0, -78.4f, SHUT - 2 }), after(p.turn, about({ 1, 0, 0 }, lean)) }; }
     void lids(World& w) {
-        const int is = lid(w);
+        const int is = asked(w);
         const auto has = [&](int& body, int form, bool there) {
             if ((body >= 0) == there) return;
             if (!there) { w.bodies->take(body); body = -1; }
@@ -250,9 +262,23 @@ public:
         const float more = LEAN[is] - b.lean, most = 2.5f * w.dt; // (nobody throws it open)
         b.lean += std::clamp(more, -most, most);
         has(b.lid, forms::piano::LID, is < 3); has(b.leaf, forms::piano::LEAF, is == 0);
-        if (std::fabs(more) > 1e-5f && b.lid >= 0) w.bodies->lead(b.lid, lies(w, b.lean));
+        b.boards = b.lid >= 0 ? w.bodies->parts(w.self, forms::piano::LID) & bonds() : bonds();
+        b.leaves = b.leaf >= 0 ? w.bodies->parts(w.self, forms::piano::LEAF) : ~0u;
+        if (b.lid < 0) return;
+        const Pose to = lies(w, b.lean); // (it turns, or the piano goes down under it)
+        const float went = length(to.at - b.at.at) + 100 * (std::fabs(to.turn.x - b.at.turn.x) + std::fabs(to.turn.y - b.at.turn.y) + std::fabs(to.turn.z - b.at.turn.z));
+        if (went < 1e-3f) return;
+        b.at = to; w.bodies->lead(b.lid, to);
+        if (b.leaf >= 0) w.bodies->lead(b.leaf, to);
     }
-    void builds(World& w) override { b.lid = b.leaf = -1; b.lean = LEAN[lid(w)]; lids(w); }
+    void builds(World& w) override { b.lid = b.leaf = -1; life.builds(w, b.life); b.lean = LEAN[asked(w)]; b.at = lies(w, b.lean); lids(w); }
+    float frail(const World&) const override { return 0; }   // (harm() sees to that)
+    // it has come down
+    bool met(World& w, const Strike& q) override {
+        if (!w.bodies->of(q.body).whole) return false;
+        if (!q.rub) life.lands(w, b.life, s, q.push);
+        return true;
+    }
 
     void step(World& w) override {
         lids(w);
@@ -264,7 +290,7 @@ public:
         if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, p.laid); }
         for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         life.step(w, b.life, s);
-        if (life.fell) { if (life.fell > 1) blow.falls_(b.life.blows * 7919u); life.fell = 0; }
+        if (life.fell > 0) { blow.falls_(b.life.blows * 7919u, life.fell); life.fell = 0; }
         if (!w.silent) { // (the strings are for whoever listens)
             const float to[3] = { std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) }), std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f),
                 std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life) }) };
@@ -374,6 +400,10 @@ public:
     void harm(World& w, Place at_, const Blow& q, Vec p) {
         using L = PianoLife;
         const L::What what = at_.part == KEY ? L::KEY : at_.part == STRING ? L::STRING : at_.part == PINS ? L::PIN : at_.part == PLATE ? L::IRON : at_.part == LEGS && L::leg(p) >= 0 ? L::LEG : L::WOOD;
+        if (at_.part == TOPLID && q.with != WRENCH) if (const float much = PianoLife::often(w); much > 0) {
+            const int on = p.x < -86 && b.leaf >= 0 ? b.leaf : b.lid;
+            w.bodies->cracks(w, on, q.at, q.way, q.grams * q.speed * 1.3f, q.secs, q.joules() * 1e7f, much);
+        }
         int from = at_.key, to = at_.key;
         if (q.with == WRENCH && q.key >= LOW && what != L::WOOD) { life.struck(w, b.life, w.silent ? nullptr : &s, q, L::PIN, q.key, q.key, at_.along); return; }
         if (what == L::PIN) { float near = 1e9f; for (int i = 0; i < KEYS; ++i) if (const float d = std::fabs(PIANO_SCALE[i].y0 - p.y); d < near) { near = d; from = to = LOW + i; } }
@@ -484,12 +514,14 @@ public:
         float all = 0;
         for (int i = 0; i < KEYS; ++i) all += s.level(LOW + i);
         to[0] = std::min(1.f, all);
-        return 1 + life.tell(b.life, to + 1, foot[2]);
+        const int n = 1 + life.tell(b.life, to + 1, foot[2]);
+        to[n] = float((bonds() & ~b.boards) | (31u & ~b.leaves) << 18); // (which boards of the lid are gone, and of the leaf)
+        return n + 1;
     }
     int worn(float* to, int most) const override { return b.life.wear.said(to, most); }
     // a key: how far its strings swing, 0..63, 64 if it is down, 128 if its damper is up. Then what lies there: how high it is, half
     // millimetres. Then the three pedals, how far down; and a bit for each key that is another after every blow of its hammer. Then how worn each key is (PianoLife.h).
-    // And of each key how far down it is, 0..15, and 16 times how high its damper stands, 0..15
+    // And of each key how far down it is, 0..15, and 16 times how high its damper stands, 0..15. And a bit for each key that is not there any more
     int more(uint8_t* to, int most) const override {
         if (most < ALL) return 0;
         for (int i = 0; i < KEYS; ++i) to[i] = uint8_t(int(s.level(LOW + i) * 63) | (s.down(LOW + i) ? 64 : 0) | (s.lifted(LOW + i) > 0.05f ? 128 : 0));
@@ -499,6 +531,8 @@ public:
         for (int i = 0; i < KEYS; i += 8) { *q = 0; for (int j = 0; j < 8; ++j) *q |= uint8_t(s.blow(LOW + i + j) << j); ++q; }
         PianoLife::more(b.life, q);
         for (int i = 0; i < KEYS; ++i) to[ACTION + i] = uint8_t(int(s.depth(LOW + i) * 15 + 0.5f) | int(s.lifted(LOW + i) * 15 + 0.5f) << 4);
+        uint8_t* gone = to + ACTION + KEYS;
+        for (int i = 0; i < KEYS; i += 8) { *gone = 0; for (int j = 0; j < 8; ++j) *gone |= uint8_t((b.life.wear.key[i + j].gone & Wear::KEY ? 1 : 0) << j); ++gone; }
         return ALL;
     }
 };
