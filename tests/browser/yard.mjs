@@ -44,4 +44,19 @@ async function phone() {
   await p.locator('[data-k=all]').click(); await run(p, 'yard.use', { value: 'all' }); await run(p, 'yard.start'); await p.waitForFunction(() => window.S88YardPlayer.beat > 6, null, { timeout: 25000 }); await p.evaluate(() => window.S88YardRoom.page.choose(1)); await wait(p, 150); await shot(p, 'phone-all'); await run(p, 'yard.stop');
   if (DIR) { await p.evaluate(() => document.scrollingElement.scrollTo(0, 560)); await wait(p, 200); await shot(p, 'phone-settings'); } await ctx.close();
 }
-try { await Promise.all([wide(), phone()]); assert.deepEqual(errors, []); console.log('yard ok'); } finally { await browser.close(); }
+/** less motion asked for; a lock between the keys; and a file made while it stands on a track */
+async function calm() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }), p = await open(ctx, {}); await run(p, 'yard.use', { value: 'rings' });
+  // (five equal steps to the octave, in the song's own form of a lock)
+  await p.evaluate(() => { const S = window.S88LabStore; window.S88Doc.dispatch(S.opsTo('yard', { ...S.state('yard'), lock: { to: 'five', name: 'Five', pull: 100, steps: [0, 240, 480, 720, 960], period: 1200 } }), { label: 'LOCK' }); });
+  await run(p, 'yard.start'); await p.waitForFunction(() => window.S88YardPlayer.on && window.S88YardPlayer.beat > 2, null, { timeout: 25000 }); assert.equal(await p.evaluate(() => window.S88YardPlayer.pitches().fixed && window.S88YardPlayer.say), '');
+  const n = await p.evaluate(async () => { const g = document.querySelector('.yd-pic').getContext('2d'); let n = 0; const real = g.setTransform; g.setTransform = function (...a) { ++n; return real.apply(this, a); }; await new Promise(ok => setTimeout(ok, 2000)); delete g.setTransform; return n; }); assert(n >= 3 && n <= 10, 'with less motion it is drawn ' + n + ' times in two seconds'); await run(p, 'yard.stop');
+  // the file: a track with nothing of its own is silent, and with the yard on it is not
+  const loud = await p.evaluate(async () => {
+    const M = window.S88, C = window.S88C, t = M.song.tracks.findIndex(x => x.mode === 0), peak = async () => { const r = await window.S88ExportPage.run({ mix: true, format: '16', range: 'bars', from: 1, to: 2, tail: 0 }, { keep: true }), d = new DataView(await r.blob.arrayBuffer()); let m = 0; for (let i = 4096; i + 2 < d.byteLength; i += 2) m = Math.max(m, Math.abs(d.getInt16(i, true))); return m; };
+    const O = window.S88Ops; window.S88Doc.dispatch(M.song.tracks.map((x, i) => O.set(['tracks', i, 'mute'], i === t ? 0 : 1)).concat([O.set(['tracks', t, 'patterns'], M.song.tracks[t].patterns.map(q => ({ ...q, notes: [] })))]), { label: 'ALONE' });
+    const without = await peak(); C.exec('yard.set', { control: 'track', value: t }); C.exec('yard.set', { control: 'stand', value: 1 }); const song = JSON.stringify(M.song), withIt = await window.S88App.exporter.run({ mix: true, midi: 'written', range: 'bars', from: 1, to: 2 }).then(r => r.error || r.name); return { without, withIt, peak: await peak(), same: song === JSON.stringify(M.song) };
+  });
+  assert(loud.without < 40, 'silent: ' + JSON.stringify(loud)); assert(loud.peak > 400, 'the yard is in the file: ' + JSON.stringify(loud)); assert(loud.same); await ctx.close();
+}
+try { await Promise.all([wide(), phone(), calm()]); assert.deepEqual(errors, []); console.log('yard ok'); } finally { await browser.close(); }

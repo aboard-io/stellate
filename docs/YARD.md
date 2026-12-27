@@ -22,9 +22,11 @@ mix them (a moon that drops balls, a swing in a garden, all of it).
 - It goes at its own speed. **Follow the song** takes the song's tempo instead and begins on a bar; while the song is still it waits.
 - It sounds in a voice of its own, or through any track's instrument.
 - **Write notes** puts what was just played in the song as an ordinary pattern: one step of Undo.
-- **Play with the song** makes it the source of a track's notes, as the other sequencers do. It needs no room open for that.
+- **Play with the song** makes it the source of a track's notes, as the other sequencers do. It needs no room open for that,
+  and what is exported has it too: sound, stems, MIDI, the score, film and projects.
 - When nothing moves any more it stops by itself.
-- Notes keep to the app's own Lock. Its button is the same one a track has.
+- Notes keep to the app's own Lock. Its button is the same one a track has. In its own voice a lock that lies
+  between the keys sounds at its own pitch, and so do the notes that are written. Played live through a track it sounds the nearest key.
 
 ## By hand
 

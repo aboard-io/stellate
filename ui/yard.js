@@ -23,7 +23,7 @@ function mount(el, host) {
   side.append(hand, h('h3', null, msg('yard-world')), world, h('h3', null, msg('yard-lfo')), lfos); const box = h('section', { class: 'pl yd', 'aria-label': msg('yard-title') }, top, h('div', { class: 'yd-stage' }, cvs, things, near, line), side); el.replaceChildren(box);
   /** where things are, before the physics has come: where they are set */
   const rough = () => s.things.map(t => { const x = t.x / 10, y = t.y / 10, long = (t.long || 0) / 10, a = (t.lean || t.tilt || 0) * Math.PI / 180, q = { key: String(t.id), id: t.id, kind: t.kind, t, x, y, a, at: [x, y], long, wide: (t.wide || 0) / 10, r: { ball: 0.28, swing: 0.34, planet: 0.3, fly: 0.14, flower: 0.42, stone: 0.5 }[t.kind] || 0.3, v: [0, 0], since: 99 }; if (t.kind === 'swing') { q.x = x + long * Math.sin(a); q.y = y - long * Math.cos(a); } if (t.kind === 'planet') q.y = y + q.wide; return q; });
-  const poses = () => Player.poses() || rough(), glow = q => { const at = q.kind === 'loose' ? null : lit.get(q.id), a = q.kind === 'loose' ? 1 - q.since / 0.5 : at == null ? 0 : 1 - (performance.now() - at) / 420; return clamp(a, 0, 1); };
+  const poses = () => Player.poses() || rough(), glow = q => { const at = q.kind === 'loose' ? null : lit.get(q.id), a = calm.matches ? 0 : q.kind === 'loose' ? 1 - q.since / 0.5 : at == null ? 0 : 1 - (performance.now() - at) / 420; return clamp(a, 0, 1); };
   function draw() {
     const w = cvs.clientWidth, H = cvs.clientHeight; if (!w || !H) return; const z = Math.min(2, root.devicePixelRatio || 1); if (cvs.width !== Math.round(w * z) || cvs.height !== Math.round(H * z)) { cvs.width = Math.round(w * z); cvs.height = Math.round(H * z); }
     const g = cvs.getContext('2d'); g.setTransform(z, 0, 0, z, 0, 0); V = Art.view(w, H, zoom, mid); mid = V.at; Art.draw(g, w, H, V, { poses: poses(), chosen, lit: glow, ghost, calm: calm.matches, still: !Player.on, name: t => (t.note == null ? '' : noteName(t.note)) });
@@ -32,7 +32,7 @@ function mount(el, host) {
   const moves = () => Player.on || !!hold || !!pinch || [...lit.values()].some(at => performance.now() - at < 440);
   const tick = ms => { frame = 0; if (!box.isConnected) { stop(); return; } if (root.document.hidden) return; if (dirty || hold || !calm.matches || ms - drawnAt > 250) { dirty = false; drawnAt = ms; try { draw(); } catch (e) { stop(); throw e; } } if (moves()) frame = requestAnimationFrame(tick); };
   const wake = () => { dirty = true; if (!frame) frame = requestAnimationFrame(tick); }, seen = () => { if (!root.document.hidden) wake(); };
-  const heard = q => { lit.set(q.id, performance.now()); wake(); }, changed = () => { paintTop(); if (Player.say) tell(Player.say); wake(); }; Player.heard.add(heard); Player.changed.add(changed); root.document.addEventListener('visibilitychange', seen);
+  const heard = q => { if (calm.matches) return; lit.set(q.id, performance.now()); wake(); }, changed = () => { paintTop(); if (Player.say) tell(Player.say); wake(); }; Player.heard.add(heard); Player.changed.add(changed); root.document.addEventListener('visibilitychange', seen);
 
   // ---------------------------------------------------------------- the hand
   const point = ev => { const r = cvs.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }, metres = p => V.back(...p), dm = m => Math.round(m * 10);

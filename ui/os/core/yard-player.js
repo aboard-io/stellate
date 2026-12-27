@@ -22,21 +22,31 @@ const bar = (s = song()) => { const m = s.meter || { num: 4, den: 4 }; return m.
 P.track = (s = state()) => { const l = song().tracks, ok = (/** @type {number} */ t) => !!l[t] && l[t].mode !== 2 && l[t].mode !== 4; return ok(s.track) ? s.track : P.able() ? -1 : l.findIndex((/** @type {any} */ _, /** @type {number} */ t) => ok(t)); };
 P.able = () => !!(root.S88Web && root.S88Web.engine && root.AudioContext);
 /** the song as a lock sees it for a voice that is on no track: that voice as its only one */
-const alone = (/** @type {any} */ s) => ({ ...song(), tracks: [{ mode: 0, div: 1, patterns: [], ...(s.lock && { lock: s.lock }) }] });
+const alone = (/** @type {any} */ s) => ({ ...song(), tracks: [{ mode: 0, div: 1, patterns: [], follow: 'OFF', ...(s.lock && { lock: s.lock }) }] });
 /** what the notes are made of: { song, t, e: S88SeqKit.env, lock } */
 P.env = (t = P.track(), s = state()) => { const g = t < 0 ? alone(s) : song(), i = Math.max(0, t); return { song: g, t: i, e: K.env(g, i), lock: (/** @type {number} */ at, /** @type {number} */ n) => P.held(g, i, at, n) }; };
 /** a key as the app's lock has it at a step of the song (ui/os/app/lock.js). The song's own key is the usual one, and there it is already */
 P.held = (/** @type {any} */ g, /** @type {number} */ t, /** @type {number} */ at, /** @type {number} */ n) => (g.tracks[t].mode === 3 || root.S88Lock.of(g.tracks[t]).to === 'key' ? { n } : root.S88App.lock.put(g, t, at, n));
 /** @type {any} */ let own = null; const ringing = new Map();
+/** the pitches of its own voice: { fixed, tuning }. Each key of its engine is laid at the pitch that the song's tuning gives it, or, FIXED, at the line
+ * that a lock with lines of its own (a scale by its cents) draws it to: that is the line itself and not the key beside it. tuning null: plain keys */
+/** @type {{ id: string, r: any }} */ let laid = { id: '', r: null };
+P.pitches = (s = state()) => {
+  const g = alone(s), tr = g.tracks[0], L = root.S88Lock, T = root.S88TuningLine, k = L.of(tr), id = JSON.stringify([k, g.key, g.scale, g.tuning, g.ref]); if (laid.id === id) return laid.r;
+  const fixed = !!k.steps?.length && !!k.pull, lines = fixed ? L.linesAt(g, tr, k, 0) : [], scale = /** @type {number[]} */ ([]), map = /** @type {number[]} */ ([]); let plain = true;
+  for (let n = 0; n < 128; ++n) { const p = T.pitchOf(g, tr, n), at = L.tuned(g, tr, n); if (p == null || at == null) { map.push(-1); plain = false; continue; } const c = Math.max(0, p * 100 + (lines.length ? lines[L.nearest(lines, at)].c - at : 0)); if (Math.abs(c - n * 100) > 0.01) plain = false; scale.push(Math.round(c * 1000) / 1000); map.push(scale.length); }
+  laid = { id, r: { fixed: fixed && lines.length > 0, tuning: plain || !scale.length ? null : { name: 'THE YARD', scale, map, size: 128, octave: 0, first: 0, last: 127, root: 0, keyed: 0, ref: -1, hz: 0 } } }; return laid.r;
+};
 /** a voice as a song of one track */
-const voiced = async (/** @type {string} */ name) => { const L = root.S88L; await L.presetsReady('patches'); const g = root.S88Schema.migrate(M().initSong(1)), tr = g.tracks[0], rec = root.S88Library.named(L.loadPresets('patches') || [], name); tr.mode = 0; if (rec) tr.patch = L.patchFrom(rec); tr.level = 80; g.master = 85; return g; };
+const voiced = async (/** @type {string} */ name, /** @type {any} */ tuning) => { const L = root.S88L; await L.presetsReady('patches'); const g = root.S88Schema.migrate(M().initSong(1)), tr = g.tracks[0], rec = root.S88Library.named(L.loadPresets('patches') || [], name); tr.mode = 0; if (rec) tr.patch = L.patchFrom(rec); tr.level = 80; g.master = 85; if (tuning) g.tuning = tuning; return g; };
 const fade = (/** @type {any} */ o) => { clearTimeout(o.rest); if (own === o) own = null; o.gain.gain.setTargetAtTime(0, o.ac.currentTime, 0.2); setTimeout(() => { o.engine.dispose(); o.gain.disconnect(); }, 1500); };
 /** its own engine there and set to the voice; false: it has none, and plays nothing */
-const voice = async (/** @type {string} */ name) => {
-  if (own) { clearTimeout(own.rest); if (own.name === name) return true; const o = own; o.name = name; await o.engine.call('setSong', JSON.stringify(await voiced(name))); return true; }
+const voice = async (/** @type {any} */ s) => {
+  const name = s.voice, { tuning } = P.pitches(s);
+  if (own) { clearTimeout(own.rest); if (own.name === name && own.tuning === tuning) return true; const o = own; o.name = name; o.tuning = tuning; await o.engine.call('setSong', JSON.stringify(await voiced(name, tuning))); return true; }
   /** @type {any} */ let engine = null; try {
-    const g = await voiced(name); engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
-    const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination); if ((await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song'); own = { engine, gain, ac, name, rest: 0 }; return true;
+    const g = await voiced(name, tuning); engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
+    const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination); if ((await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song'); own = { engine, gain, ac, name, tuning, rest: 0 }; return true;
   } catch (e) { if (engine) engine.dispose(); P.say = root.S88L10n.t('yard-no-sound'); (root.S88Faults || console).error('the yard has no voice', e); return false; }
 };
 const off = (/** @type {string} */ key) => { const r = ringing.get(key); if (!r) return; ringing.delete(key); clearTimeout(r.timer); if (r.t < 0) { if (own) own.engine.call('noteOff', 0, r.n, 64); } else M().noteOff(r.t, r.n); };
@@ -44,7 +54,7 @@ const ring = (/** @type {number} */ t, /** @type {number} */ n, /** @type {numbe
 /** one event heard */
 const sound = (/** @type {any} */ q) => {
   const s = state(), t = P.track(s), { e, lock } = P.env(t, s), k = K.key(e, q.d, q.low), n = e.pads ? k : lock(M().transport.playing ? M().transport.posSteps || 0 : 0, k).n;
-  ring(t, e.pads ? 36 + n : n, q.v, q.len * 60000 / bpmOf(s, q.b)); const at = { ...q, n }; for (const f of P.heard) f(at);
+  ring(t, e.pads ? 36 + n : t < 0 && P.pitches(s).fixed ? k : n, q.v, q.len * 60000 / bpmOf(s, q.b)); const at = { ...q, n }; for (const f of P.heard) f(at);
 };
 
 // ---------------------------------------------------------------- the clock
@@ -71,14 +81,14 @@ const loop = () => {
 const begin = () => { const s = state(); if (w) w.free(); w = W.make(s); was = s; beats = 0; read = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
 /** the song's yard is another: it goes on with it. Another start begins again */
 const follow = () => {
-  if (!P.on) return; const s = state(); if (s === was) return; const old = was; was = s;
+  if (!P.on) return; const s = state(); if (own && P.track(s) < 0 && own.tuning !== P.pitches(s).tuning) void voice(s); if (s === was) return; const old = was; was = s;
   if (s.preset && s.preset !== old.preset) begin(); else w.change(s); if (s.follow !== old.follow) unlock();
-  if (P.track(s) < 0 && (s.voice !== old.voice || P.track(old) >= 0)) void voice(s.voice);
+  if (P.track(s) < 0 && (s.voice !== old.voice || P.track(old) >= 0)) void voice(s);
 };
 let listens = false, turn = 0;
 P.start = async () => {
   if (P.on || P.busy) return P.on; const mine = ++turn; P.busy = true; P.say = ''; tell(); let ok = true;
-  try { if (M().start) M().start(); if (!W.on) await W.ready(); if (P.track() < 0) ok = await voice(state().voice); } catch (e) { ok = false; P.say = root.S88L10n.t('yard-no-world'); (root.S88Faults || console).error('the yard', e); }
+  try { if (M().start) M().start(); if (!W.on) await W.ready(); if (P.track() < 0) ok = await voice(state()); } catch (e) { ok = false; P.say = root.S88L10n.t('yard-no-world'); (root.S88Faults || console).error('the yard', e); }
   if (mine !== turn) return false; P.busy = false; if (!ok) { tell(); return false; }
   if (!listens && root.S88Doc) { listens = true; root.S88Doc.listeners.push(follow); } P.on = true; begin(); tell(); loop(); return true;
 };
@@ -91,7 +101,7 @@ P.poses = () => { if (P.on) return w.poses(); if (!W.on) return null; const s = 
 P.hold = (/** @type {string} */ key, /** @type {number} */ x, /** @type {number} */ y) => P.on && w.hold(key, x, y); P.drop = () => { if (P.on) w.drop(); };
 /** a finger across a thing, or a knock on it: while it plays it is one of its notes; else it is only heard */
 P.strum = async (/** @type {number} */ id, power = 6) => {
-  if (P.on) { w.strum(id, power); return; } if (!W.on) await W.ready(); P.poses(); const s = still.s; if (P.track() < 0 && !(await voice(s.voice))) return; if (M().start) M().start(); if (!still || still.s !== s) return;
+  if (P.on) { w.strum(id, power); return; } if (!W.on) await W.ready(); P.poses(); const s = still.s; if (P.track() < 0 && !(await voice(s))) return; if (M().start) M().start(); if (!still || still.s !== s) return;
   const x = W.make(s); x.strum(id, power); const q = x.out[0]; x.free(); if (q) sound(q); if (own && !P.on) { const o = own; clearTimeout(o.rest); o.rest = setTimeout(() => { if (!P.on) fade(o); }, 20000); }
 };
 /** the last whole bars it has played, as many as it is set to; before there are so many, all from the start */
