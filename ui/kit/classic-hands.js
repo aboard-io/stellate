@@ -8,7 +8,8 @@
 //   H.grip(el, { x, y, name, says, home, also, note, free })   EL under the hand. x and y are { k, per, log, step }: input K moves by PER for a px of the
 //                      panel to the right or upward (LOG: PER octaves). SAYS() is its value in words; HOME what a double click brings back
 //                      An axis that is not even has PLACE(v), its px, and BACK(px). ALSO(): what the first pull sets beside, or it would not be heard;
-//                      NOTE: the key that is heard. FREE: { k, grab(), move(from, dx, up), key(across, up) }, a hand of its own: both give back a set
+//                      NOTE: the key that is heard. FREE: { k, grab(), move(from, dx, up), key(across, up) }, a hand of its own: both give back a set. SPAN: [least, most, now()] of what it moves, where that is no input
+//   A pull is held by ui/kit/hold.js: Escape or a second finger, and it is as if it had never been
 //   S88ClassicHands.pick(face, k, i, label, at)      a button that puts input K at I, in the panel's own way (data-cl-pick)
 //   S88ClassicHands.act(what, label, title, at)      a button that does something: the panel listens for data-ch-act
 (function (/** @type {any} */ root) {
@@ -31,16 +32,16 @@ function of(/** @type {HTMLElement} */ box, /** @type {number} */ track, /** @ty
   };
   const from = (/** @type {any} */ a, /** @type {number} */ v) => (a.place ? a.place(v) : a.log ? Math.log2(v) : v), to = (/** @type {any} */ a, /** @type {number} */ q) => { const w = a.back ? a.back(q) : q, v = a.log ? 2 ** q : Math.round(w / a.step) * a.step; return Math.max(has[a.k].min, Math.min(has[a.k].max, v)); };
   function grip(/** @type {any} */ el, /** @type {any} */ o) {
-    const main = o.free || o.y || o.x, per = (/** @type {any} */ a) => (a.place ? 1 : a.per), tell = () => { el.setAttribute('aria-valuenow', String(+val[main.k].toFixed(3))); el.setAttribute('aria-valuetext', o.says()); };
-    el.classList.add('ch-grip'); for (const [k, v] of Object.entries({ role: 'slider', tabindex: 0, 'aria-label': o.name, 'aria-valuemin': has[main.k].min, 'aria-valuemax': has[main.k].max, 'aria-orientation': o.y && !o.x ? 'vertical' : 'horizontal' })) el.setAttribute(k, v);
+    const main = o.free || o.y || o.x, per = (/** @type {any} */ a) => (a.place ? 1 : a.per), span = o.free && o.free.span || [has[main.k].min, has[main.k].max, () => val[main.k]], tell = () => { el.setAttribute('aria-valuenow', String(+span[2]().toFixed(3))); el.setAttribute('aria-valuetext', o.says()); };
+    el.classList.add('ch-grip'); for (const [k, v] of Object.entries({ role: 'slider', tabindex: 0, 'aria-label': o.name, 'aria-valuemin': span[0], 'aria-valuemax': span[1], 'aria-orientation': o.y && !o.x ? 'vertical' : 'horizontal' })) el.setAttribute(k, v);
     root.S88Hold.over(el, (/** @type {PointerEvent} */ ev) => {
-      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-held');
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId);
       const k = box.getBoundingClientRect().width / box.offsetWidth, x0 = ev.clientX, y0 = ev.clientY, was = [o.x && from(o.x, val[o.x.k]), o.y && from(o.y, val[o.y.k])], merge = 'panel hand ' + ++pulls, more = o.also ? o.also() : {}, start = o.free && o.free.grab(); let moved = false;
-      const move = (/** @type {PointerEvent} */ e) => { if (e.pointerId !== ev.pointerId) return; const dx = (e.clientX - x0) / k, dy = (y0 - e.clientY) / k; if (!moved && Math.hypot(dx, dy) < 3) return; if (!moved) { moved = true; sound.on(o.note); }
+      const move = (/** @type {PointerEvent} */ e) => { const dx = (e.clientX - x0) / k, dy = (y0 - e.clientY) / k; if (!moved && Math.hypot(dx, dy) < 3) return; if (!moved) { moved = true; sound.on(o.note); }
         const set = /** @type {any} */ (o.free ? { ...o.free.move(start, dx, dy) } : {}); if (o.x) set[o.x.k] = to(o.x, was[0] + dx * per(o.x)); if (o.y) set[o.y.k] = to(o.y, was[1] + dy * per(o.y)); put({ ...more, ...set }, o.name, merge);
         const r = el.querySelector('.ch-bead').getBoundingClientRect(), b = box.getBoundingClientRect(); tell1(o.says(), (r.left + r.width / 2 - b.left) / k, (r.top - b.top) / k - 12); };
-      const up = () => { sound.off(); tell1(''); if (o.free && o.free.done) o.free.done(); el.classList.remove('is-held'); el.removeEventListener('pointermove', move); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(t, up); };
-      el.addEventListener('pointermove', move); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, up);
+      const over = () => { sound.off(); tell1(''); if (o.free && o.free.done) o.free.done(); el.classList.remove('is-held'); };
+      if (!root.S88Hold.start(ev, { move, end: over, cancel: over })) return over(); el.classList.add('is-held');
     });
     if (o.home) el.addEventListener('dblclick', () => put(o.home, o.name));
     el.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {

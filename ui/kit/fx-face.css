@@ -249,11 +249,11 @@
 .pl .cs-step:focus-visible { outline-offset: -2px; border-radius: 3px }
 .cs-end { position: absolute; top: 0; bottom: 0; width: 24px; display: grid; place-items: center start; touch-action: none; cursor: ew-resize }
 .cs-end i { width: 12px; height: 30px; margin-inline-start: 3px; box-sizing: border-box; border: 2px solid #fff; border-radius: 6px; background: var(--blue, #1d5bff); box-shadow: 0 2px 7px rgba(24,30,34,.35) }
-.cs-part { min-height: 78px; align-content: start } .pl .cs-take { min-height: var(--unit) } .cs-always { margin-top: 12px }
+.cs-part { min-height: 78px; align-content: start } .pl .cs-take { min-height: var(--unit) } .cs-part .ff-c.pick:has(.ff-seg) { grid-column: 1 / -1 } .cs-always { margin-top: 12px }
 .cs-lane [hidden] { display: none !important }
 @media (pointer: coarse) { .pl .cs-lamp { width: 44px } .cs-end { width: 44px } .cs-tail { left: 48px } .pl .cs-tools button { min-height: 44px } }
 @media (max-width: 720px) { .ff:has(.cs-lane) .ff-main { padding-inline: 12px } .cs-part { margin-top: 12px } }
-.cs-lane.slim .cs-name { font-size: 14px; padding: 0 3px } .cs-lane.slim .cs-lamp { width: 36px }
+.cs-lane.slim .cs-name { font-size: 14px; padding: 0 3px }
 .cs-lane.slim.open { flex-direction: column } .cs-lane.slim.open > .cs-head { flex: none; flex-wrap: nowrap; padding-bottom: 6px } .cs-lane.slim.open > .cs-head > .cs-name { flex: 0 0 62px }
 .cs-lane.slim .cs-tools { flex: 1; flex-wrap: nowrap; margin: 0 } .pl .cs-lane.slim .cs-tools button { flex: 1 1 0; font-size: 13px }
 

@@ -537,6 +537,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
 - [Harmonics](ref-wavetables.md#harmonics), Wave cubes
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
+- [Harmony](../one-line.md#harmony), A song in one line
 - [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
 - [Harmony and voices](../theory.md#harmony-and-voices), Music of the world
@@ -801,6 +802,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Note program nodes](words-note.md)
 - [Notes and a second input](../effects.md#notes-and-a-second-input), The effect block
 - [Notes and the note editor](../notes.md)
+- [Notes as steps](../one-line.md#notes-as-steps), A song in one line
 - [Notes at exact steps](../spl-cookbook.md#notes-at-exact-steps), Recipes
 - [Notes, for drums](ref-controls.md#notes-for-drums), Controls
 - [Notes: Rules](ref-controls.md#notes-rules), Controls

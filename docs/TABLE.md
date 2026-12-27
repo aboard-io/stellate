@@ -15,7 +15,7 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `table/ball` | A ball trapped under a bat: a roll that closes into a note. | The bat works at every rebound, so the note can be held; it dies when the hand stops. Skin, tin or glass beneath. |
 | `table/harp` | Five to seven bare strings, a ring that slides, a bottle, tape that rubs them, wind that sings them. | Sliding keeps the waves that are on the string. Turning the fan picks the partial. |
 | `table/clavinet` | A clavinet with its lid off, to play, to pluck, to switch and to mute. | It rings between the key's rubber tip and the bridge, heard by two pickups in two places. The key up, yarn stops it. |
-| `table/piano` | A concert grand, 274 cm, with 88 keys, three pedals and a lid, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. |
+| `table/piano` | A concert grand, 274 cm, with 88 keys, three pedals and a lid, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. A string touched without its key sounds [under its damper](table/ROUND-3-piano.md). |
 | `table/saw` | A hand saw: it clanks, until it is bent into an S. | The trapped mode and its loss follow from the curve; a poor S leaks. A bow of its own, so that one thumb is enough. |
 | `table/mug` | Stir and tap: two octaves down, climbing home by itself. | Bubbles set the speed of sound and the loss. It clears in as many bars as one asks. Sound first: if it is only a swept resonance, stop. |
 | `effect/third-copy` | An office copier for a bar of music. | The phase is kept where the picture is whole. Not watery: prove that before drawing the copier. |
@@ -109,6 +109,10 @@ it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `ta
 **A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as a rough
 contact on the case and whatever is loose on it (`table/Rough.h`), which has no note of its own; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
 
+**The action** ([ROUND-3-piano.md](table/ROUND-3-piano.md)). A damper stirs when its key is 45 % down and is clear at 55 %; the pedal lifts all of them, and half way the felt only brushes the strings.
+What touches a string without its key (a hand, a mallet, a brick, a loose end) sounds under that damper. *Silent keys* under the picture lets a hand put keys down without a hammer. The
+tuning machine puts its string's key down itself. The picture gets how far each key is down and each damper up from the engine, a byte a key.
+
 **A jump** far into a long round has to work through every blow before it, in the engine, before it sounds. What that takes is in the table of
 measurements at the end of this section.
 
@@ -121,7 +125,7 @@ frees the boot; its kick frees the anvil; the anvil jars the tuner on to its nex
 | Measured in node, engine built with `-O3`, on a shared machine with four cores | |
 | --- | --- |
 | each machine, playing | 0.45 to 0.55 % of a core |
-| the waltz, all of it | 11 to 52 % (its pedal is down nearly all the time, and every string of the piano sounds) |
+| the waltz, all of it | 11 to 52 % (its pedal is down for most of its first 47 bars, and then every string of the piano sounds) |
 | the vindictive piano | 7 to 33 %, on average 20 |
 | a jump to bar 60 of the waltz, the first time | 0.73 s before it sounds (1.26 before what only sounds or is only seen was left out on the way) |
 
@@ -155,9 +159,9 @@ alone? "Nothing" is an answer, but it is said in the declaration. So things work
   a cloth or one switch stops them. They never carry a track: tidying the table must not remix the song.
 - Things that turn can be joined by a belt.
 
-**Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing sounds through the air.
-The two microphones and any listening thing hear it later and more softly from farther away. Hold a string to hear what it carries.
-A Harp answers the average of the other untied sources at its strings’ fundamentals. Each string loses part of
+**Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing is heard by the two microphones,
+later and more softly from farther away. A thing that listens hears both, tied or not, the same way, and louder from very near. Hold a string to hear what it carries.
+A Harp answers what sounds near it at its strings’ fundamentals. Each string loses part of
 its vibration every sample and takes in at most that much from the room. At full HEARS the combined answer
 returns at most three quarters of the strongest sound that arrived. A wired signal still drives the bridge directly.
 

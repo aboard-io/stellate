@@ -1,21 +1,37 @@
-// A SONG IN ONE LINE (docs/ONE-LINE.md): the library's lines (ui/spl/lines) each play, in more than one part, in their scale, and are
-// no longer than their record; and what each form of the language gives. node tests/one-line.test.mjs
+// A SONG IN ONE LINE (docs/ONE-LINE.md): the library's lines (ui/spl/lines) each play, in more than one part, in their scale, and give
+// note for note what they gave when they were written in digits, as few as would do; and what each form of the language gives. node tests/one-line.test.mjs
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), H = require('./headless').boot(); await H.ready;
 const w = globalThis.window, A = w.S88App, M = w.S88, C = w.S88C, One = A.oneLine; await One.ready();
-/** each line's record: its characters. A shorter one takes its place; a longer one is refused */
-const RECORDS = { acid: 90, blues: 107, drone: 66, dub: 118, fugue: 106, gamelan: 85, jungle: 84, lofi: 97, maths: 104, minuet: 156, phases: 55, round: 51, samba: 100, techno: 126, waltz: 91 };
+/** the songs as they were heard and marked good, in digits: written in names they may not change by a note */
+const DIGITS = {
+  acid: 'Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F',
+  blues: 'Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)',
+  drone: 'Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2',
+  dub: 'Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)',
+  fugue: 'C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7',
+  gamelan: 'Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)',
+  jungle: 'Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]',
+  lofi: 'Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_',
+  maths: 'Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))',
+  minuet: 'G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7',
+  phases: 'Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4',
+  round: 'C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3',
+  samba: 'G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]',
+  techno: 'Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F',
+  waltz: 'F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8',
+};
 /** the notes outside the scale that are meant: the raised fourth that turns the minuet to D, the blue third */
 const OUTSIDE = { minuet: [1], blues: [0, 5, 7] };
 let n = 0; const test = async (/** @type {string} */ name, /** @type {() => any} */ fn) => { await fn(); ++n; console.log('ok   ' + name); };
 const dir = new URL('../ui/spl/lines/', import.meta.url), lineOf = (/** @type {string} */ id) => (/^song\.line .*?text="([^"]+)"/m.exec(readFileSync(new URL(id + '.spl', dir), 'utf8')) || [])[1];
-const ids = readdirSync(dir).map(f => f.replace('.spl', '')); assert.deepEqual(ids, Object.keys(RECORDS));
+const ids = readdirSync(dir).map(f => f.replace('.spl', '')); assert.deepEqual(ids, Object.keys(DIGITS));
 const engine = await require('../tools/spl-engine.js')(44100);
 
 for (const id of ids) await test(id, async () => {
-  const text = lineOf(id); assert([...text].length <= RECORDS[id], id + ' has ' + text.length + ' characters, its record ' + RECORDS[id]);
+  const text = lineOf(id), music = (/** @type {string} */ t) => { const r = One.read(t); assert(r.ok, r.error); return r.tracks.map((/** @type {any} */ x) => ({ name: x.name, role: x.role, ride: x.ride, sets: x.sets, secs: x.secs.map((/** @type {any} */ s) => s.notes) })); }; assert.deepEqual(music(text), music(DIGITS[id]), 'the same music as in digits'); assert.equal(One.read(text).hint, '');
   const r = await A.splRun(readFileSync(new URL(id + '.spl', dir), 'utf8')); assert(r.ok, r.error); H.frames(1);
   const s = M.song, sounding = s.tracks.filter(t => t.patterns.some(p => p.notes.length)); assert(sounding.length > 1, 'more than one part');
   const pcs = M.scaleSteps(s.scale).map(x => (x + s.key) % 12).concat(OUTSIDE[id] || []); for (const t of s.tracks) if (t.mode !== 3) for (const p of t.patterns) for (const x of p.notes) assert(pcs.includes(x.n % 12), t.name + ' has ' + x.n);
@@ -30,6 +46,25 @@ const get = (/** @type {string} */ t) => { const r = One.read(t); assert(r.ok, t
 const no = (/** @type {string} */ t, /** @type {RegExp} */ re) => { const r = One.read(t); assert.equal(r.ok, false, t); assert.match(r.error, re, t); };
 await test('digits are a note each, and a rhythm takes them in turn', () => {
   assert.equal(on('C;piano:0242'), '0:60 4:64 8:67 12:64'); assert.equal(on('C;piano:0.4_'), '0:60 8:67'); assert.equal(on('C;piano:(12) 3#2b'), '0:81 5:66 11:63'); assert.equal(on('C;piano:31-1_'), '0:65 4:62 8:59'); assert.equal(notes('C;piano:0__2|_4|_')[1].l, 12); assert.equal(on('C;piano:024x8'), '0:60 4:64 8:67 12:60'); assert.equal(on('C;piano:0x(3,8)'), '0:60 3:60 6:60 8:60 11:60 14:60'); assert.equal(on('C;piano:0 x(t%5<1)'), '0:60 5:60 10:60 15:60');
+});
+await test('notes by name: written together, a b that is a flat or a note, octaves, and steps beside them', () => {
+  const said = (/** @type {string} */ t, bars = 1) => notes(t).filter((/** @type {any} */ x) => x.s < 16 * bars).map((/** @type {any} */ x) => w.S88Phrase.name(x.n, M.scaleSteps('MAJOR') && get(t).cx.key, get(t).cx.scale)).join(' ');
+  assert.equal(said('G;violin:gabc'), 'g4 a4 b4 c4'); assert.equal(said('G;violin:f#gab'), 'f#4 g4 a4 b4'); assert.equal(said('F;violin:bbag'), 'bb4 a4 g4'); assert.equal(said('C;violin:bbag'), 'b4 b4 a4 g4'); assert.equal(said('Cm;violin:gabbb'), 'g4 ab4 bb4'); assert.equal(said('G;violin:[ab] c'), 'a4 b4 c4');
+  
+  // a space always parts two notes; written together the key decides, a word of two letters too
+  for (const [t, sharp, flat] of [['ab', 'a4 b4', 'ab4'], ['a b', 'a4 b4', 'a4 b4'], ['[ab] c', 'a4 b4 c4', 'ab4 c4'], ['[a b] c', 'a4 b4 c4', 'a4 b4 c4'], ['gab', 'g4 a4 b4', 'g4 ab4'], ['g ab', 'g4 a4 b4', 'g4 ab4'], ['ga b', 'g4 a4 b4', 'g4 a4 b4'], ['eb4 g', 'e4 b4 g4', 'eb4 g4'], ['[c,eb]', 'c4 e4 b4', 'c4 eb4'], ['<ab c>', 'a4', 'ab4']]) { assert.equal(said('G;violin:' + t), sharp, t + ' in G'); assert.equal(said('Cm;violin:' + t), flat, t + ' in C minor'); }
+  assert.match(get('G;violin:c eb').hint, /"eb" is e and then b.*write d#/); assert.equal(get('Cm;violin:c eb').hint, ''); assert.equal(get('G;violin:gab').hint, ''); assert.match(get('C <c bb>;bass:0').hint, /write a#/); assert.equal(on('C;violin:c d# g'), '0:60 5:63 11:67');
+  assert.equal(on('C;violin:C E G'), on('C;violin:c e g')); assert.equal(on('C;violin:c_.e'), '0:60 12:64'); assert.equal(on('C;violin:cegx8'), '0:60 4:64 8:67 12:60'); assert.equal(on('C;violin:[c,e,g]'), '0:60 0:64 0:67'); assert.equal(on('C;violin:<c e g>', 3), '0:60 16:64 32:67');
+  assert.equal(on('C;violin:c5|d', 2), '0:72 16:74', 'an octave carries on'); assert.equal(notes('C;violin:c5 d %4[e]').find((/** @type {any} */ x) => x.s === 48).n, 64, 'after % the part begins in its own'); assert.equal(on('C;violin:c5 0 2'), '0:72 5:60 11:64', 'steps count from the part\'s own octave'); assert.equal(on('C;violin:cdef|&+1', 2), on('C;violin:cdef|defg', 2));
+  for (const k of ['C', 'G', 'Bm', 'Ab']) assert.equal(One.made(get(k + ';bass:a')).parts[0].notes[0].n, 45, 'a part begins in the same octave in every key');
+  assert.match(get('C;violin:c5 b a').hint, /b after c5 is b5.*write b4/); assert.equal(get('C;violin:c5 b4 a').hint, ''); assert.equal(get('Eblu;bass:0').cx.key, 4);
+});
+await test('a chord by its name; what is named stays, what is a step goes with the chord', () => {
+  const at = (/** @type {string} */ t, /** @type {number} */ bar, part = 0) => notes(t, part).filter((/** @type {any} */ x) => x.s === 16 * bar).map((/** @type {any} */ x) => x.n % 12);
+  for (const h of ['<Am F C G>', '<a f c g>', '<afcg>', '<Am F | C G>']) assert.deepEqual(notes('Am ' + h + ';pad:[0,2,4]'), notes('Am <0526>;pad:[0,2,4]'), h);
+  assert.deepEqual(at('Am <Am E>;organ:[0,2,4]', 1), [4, 8, 11], 'E has its g#'); assert.deepEqual(at('Am <a e>;organ:[0,2,4]', 1), [4, 7, 11], 'a small letter is the chord of the key'); assert.deepEqual(at('C <C Bb>;organ:[0,2,4]', 1).sort(), [10, 2, 5]); assert.deepEqual(at('C <C G7>;organ:[0,2,4,6]', 1).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b), [2, 5, 7, 11]);
+  assert.deepEqual([0, 1, 2, 3].map(b => at('Am <Am F C G>;violin:a 0', b)[0]), [9, 9, 9, 9]); assert.equal(on('Am <Am F C G>;violin:a 0', 2), '0:69 8:69 16:69 24:77'); assert.deepEqual(notes('Am <Am F>;pad:a5')[0].n, 81, 'a pad leaves a named note where it is');
+  const s = One.build(get('Am <Am E7>;pad:[0,2,4]'), 'X'); assert.deepEqual(s.progs[0].chords.map((/** @type {any} */ c) => (c.deg || c.root) + ' ' + c.q), ['I MIN', 'E 7']);
 });
 await test('drums, accents, slides, formulas', () => {
   assert.equal(on('C;drums:k8 c08'), '0:0 4:0 4:2 8:0 12:0 12:2'); assert.deepEqual(notes('C;acid:0 xF !8').filter((/** @type {any} */ x) => x.a && x.s < 8).map((/** @type {any} */ x) => x.s), [0, 4]);
@@ -78,7 +113,25 @@ await test('a part alone joins the open song, one Undo, and the rest stays', asy
   assert.equal(M.song.tracks.length, 3); assert.equal(M.song.bpm, 126); assert.equal(M.song.sections.length, 3); const v = M.song.tracks[2], p = v.patterns[M.song.scenes[0].pats[2]]; assert.equal(p.notes.find((/** @type {any} */ x) => x.s === 16).n - p.notes[0].n, 8, 'it goes with the harmony');
   await C.exec('song.line', { text: 'bass:0x2' }); assert.equal(M.song.tracks.length, 3); assert.equal(M.song.tracks[0].patterns[0].notes[0].s, 2); w.S88Doc.undo(); w.S88Doc.undo(); assert.equal(JSON.stringify(M.song), was);
 });
+await test('a part that joins finds the chords the line had, the ones out of the key too', async () => {
+  await C.exec('song.line', { text: 'Am 126 <Am E7 Dm!2>;bass:0' }); await C.exec('song.line', { text: 'organ:[0,2,4]' }); const all = One.read('Am 126 <Am E7 Dm!2>;bass:0;organ:[0,2,4]'), v = M.song.tracks[1]; assert(all.ok);
+  assert.deepEqual(v.patterns[0].notes.filter(x => x.s < 64).map(x => x.n), One.made(all).parts[1].notes.filter((/** @type {any} */ x) => x.s < 64).map((/** @type {any} */ x) => x.n));
+});
+await test('a _ that begins a bracket holds the note before it, over a bar line and under a rhythm too', () => {
+  const long = (/** @type {string} */ t, end = 2) => notes(t).filter((/** @type {any} */ x) => x.s < end * 16).map((/** @type {any} */ x) => x.s + ':' + x.n + '+' + Math.round(x.l)).join(' ');
+  assert.equal(long('D;violin:f# [_ e] e _', 1), long('D;violin:[f# _ _ e]@2 e _', 1), 'a dotted quarter and an eighth');
+  const over = notes('C;violin:c d e f|[_ g] a b _'), whole = notes('C;violin:c d e f|. a b _'); const f = over.find((/** @type {any} */ x) => x.s === 12), g = over.find((/** @type {any} */ x) => x.s === 18), f0 = whole.find((/** @type {any} */ x) => x.s === 12);
+  assert.equal(g.n, 67); assert.equal(Math.round(f.l - f0.l), 2, 'an eighth longer, over the bar line');
+  assert.equal(on('C;violin:c e [_ g] x8', 2), on('C;violin:c e _ g x8', 2), 'under a rhythm it takes a stroke');
+  for (const t of ['[_ e] c', 'c . [_ e] c', '. | [_ e]', '[_ d,f] c']) assert.throws(() => { const r = One.read('C;violin:' + t); if (!r.ok) throw new Error(r.error); One.made(r); }, /NOTHING BEFORE IT/i, t);
+});
+await test('after a chord the octave of its first note carries on', () => {
+  const at = (/** @type {string} */ t, /** @type {number} */ s) => notes(t).filter((/** @type {any} */ x) => x.s === s).map((/** @type {any} */ x) => x.n).join();
+  assert.equal(at('Dm 3/4 bars4;pad:[d,f,a,c5]|.|[d,f,a,c5]|.', 24), '62,65,69,72', 'the second chord is the first again');
+  assert.equal(at('C;violin:[c,e5] d', 8), '62'); assert.equal(at('C;violin:[[c,e5] d]', 8), '62', 'in a bracket too'); assert.equal(at('C;violin:[c5,e] d', 8), '74'); assert.equal(at('C;violin:[c e5] d', 8), '74', 'a bracket that is no chord carries on as ever');
+});
 await test('what is wrong says what would have worked', () => {
+  no('C;violin:c h', /no h here.*b/); no('C;violin:c4|a9', /c-1 to g9/); no('G 100 d4 g4 b4', /stand in a part/); no('C;violin:c42', /octave, one digit/); no('C;violin:do re', /"do" is no note/); no('C <Cxyz>;bass:0', /no chord that is known/); no('C <am>;bass:0', /Am/); no('C <Hm>;bass:0', /no h/); no('C <C\/E>;bass:0'.replace('\\', ''), /bass:e/); no('C <C5>;bass:0', /no third/); no('Cpen <Am>;bass:0', /small letters/);
   no('Am;bass:0 xQ', /x8 on the beat/); no('Am;bazz:0', /No sound is called.*bass/); no('Am;drums:q8', /k kick/); no('Am;bass:0 q', /a rest is/); no('Am;bass:&2', /Write the music first/); no('Am;piano:t*9', /%8/); no('Am;bass:0 cut900', /0 to 100/); no('Am;foo', /colon/); no('Am;bass:0 %4', /needs a word/); no('Am;bass:0 %4stay', /cannot stand/); no('Am;bass,drums:0', /a part for each/);
 });
 console.log(n + ' passed'); process.exit(0);

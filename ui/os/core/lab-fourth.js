@@ -179,11 +179,12 @@ const acts = {
     if (!KINDS.includes(a.kind)) return msg('fourth-why-kind'); if (odd(a)) return msg('fourth-why-number'); if (s.parts.length >= Plate.LIMIT.parts) return msg('fourth-why-parts', { most: Plate.LIMIT.parts });
     const most = Plate.LIMIT[a.kind]; if (most && s.parts.filter((/** @type {any} */ p) => p.kind === a.kind).length >= most) return msg('fourth-why-most', { most });
     if (a.by != null && a.by !== 1 && !find(s, a.by) || a.on != null && !find(s, a.on)) return msg('fourth-why-no-part');
-    s.parts.push(fresh(a.kind, s.next, { ...(a.kind === 'pins' ? { pins: chord(s, 60) } : {}), teeth: a.teeth, to: a.to, ...where(a) })); const no = inWay(s, s.next++); if (no) return no;
+    s.parts.push(fresh(a.kind, s.next, { ...(a.kind === 'pins' ? { pins: chord(s, 60) } : {}), teeth: a.teeth, to: a.to, ...where(a) })); if (a.mesh) s.parts = Plate.joined(s).parts; const no = inWay(s, s.next++); if (no) return no;
   },
+  // (as a hand does it, `mesh`: what it drove stays where it is, and what its teeth meet where it is set down is driven again)
   place: (s, a) => {
-    const p = find(s, a.part); if (!p) return msg('fourth-why-no-part'); if (odd(a)) return msg('fourth-why-number'); const up = a.on ?? a.by; if (up != null && (up !== 1 && !find(s, up) || a.on === 1)) return msg('fourth-why-no-part'); if (up != null && Plate.under(s, p.id).includes(up)) return msg('fourth-why-round');
-    for (const k of ['by', 'on', 'at', 'x', 'y']) delete p[k]; Object.assign(p, part({ ...p, ...where(a), ...(a.to != null ? { to: a.to } : {}) }, p.id)); const no = inWay(s, p.id); if (no) return no;
+    const p = find(s, a.part); if (!p) return msg('fourth-why-no-part'); if (odd(a)) return msg('fourth-why-number'); const up = a.on ?? a.by; if (up != null && (up !== 1 && !find(s, up) || a.on === 1)) return msg('fourth-why-no-part'); if (a.mesh) s.parts = Plate.lifted(s, p.id).parts; if (up != null && Plate.under(s, p.id).includes(up)) return msg('fourth-why-round');
+    for (const k of ['by', 'on', 'at', 'x', 'y']) delete p[k]; Object.assign(p, part({ ...p, ...where(a), ...(a.to != null ? { to: a.to } : {}) }, p.id)); if (a.mesh) s.parts = Plate.joined(s).parts; const no = inWay(s, p.id); if (no) return no;
   },
   // (what hung on it stands where it stood, and nothing turns it)
   take: (s, a) => { const p = find(s, a.part), P = plate(s); if (!p) return msg('fourth-why-no-part'); for (const q of s.parts) { if (q.by === p.id || q.on === p.id) { const v = P.parts.get(q.id); delete q.by; delete q.on; delete q.at; q.x = round(v.x, 100); q.y = round(v.y, 100); } if (q.chain === p.id) delete q.chain; } s.parts.splice(s.parts.indexOf(p), 1); },

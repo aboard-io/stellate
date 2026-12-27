@@ -1039,7 +1039,7 @@ void Engine::Near::held(int track, uint64_t* keys) const {
 }
 SongGrid Engine::gridOf(const Track* tr) const {
     const Song& S = cur->song;
-    SongGrid g; g.swing = S.swing; g.swingDiv = S.swingDiv; g.shuffle = tr != nullptr ? tr->shuffle : 0;
+    SongGrid g; g.swing = S.swing; g.swingDiv = S.swingDiv; g.bar = S.bar; g.shuffle = tr != nullptr ? tr->shuffle : 0;
     if (!playing) return g;
     if (mode == 1) { g.start = double(S.loop[0]) * 16; g.length = double(S.loop[1] - S.loop[0]) * 16; }
     else g.from = double(sceneOrigin) * 16; // (a scene that goes round counts on: lanes of unlike length turn against one another)

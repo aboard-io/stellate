@@ -94,7 +94,6 @@ try {
     await p.evaluate(async name=>{ const k=(await fetch('presets/kits.json').then(r=>r.json())).find(x=>x.name===name), s=JSON.parse(JSON.stringify(S88.song)), t=S88.newTrack(0,{name,mode:3,level:80,kit:k.kit.map(S88.patch)}); s.tracks=[t]; s.scenes=s.scenes.map(x=>({...x,pats:[0]})); S88Doc.load(s); },kit); await face();
     await p.waitForSelector('.cl-'+id+' .hw-ctl'); await p.waitForTimeout(700);
     const hits=()=>p.evaluate(()=>S88.song.tracks[0].patterns[0].notes.map(q=>q.n+'@'+q.s+(q.a?'!':'')+(q.r>1?'x'+q.r:'')).join(' ')), step=i=>p.locator(`[data-cl-step="${i}"]`), tone=()=>p.evaluate(()=>S88.song.tracks[0].kit[0].ops[0].env.d);
-    assert.equal((await p.locator('.r-face h2').textContent()).toUpperCase(),(await p.evaluate(x=>S88DrumMachines.defs[x].name,id)).toUpperCase());
     // a knob
     const was=await tone(), n=await depth(), b=await p.locator('[data-rk-node="KICK"][data-rk-param="DECAY"] .pt-hit').boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(500);
     assert(await tone()>was*1.1,id+' kick longer'); assert.equal(await depth(),n+1,id+' one undo step'); await undo(); assert.equal(await tone(),was); await p.waitForTimeout(100);

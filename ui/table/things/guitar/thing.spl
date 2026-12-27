@@ -24,8 +24,8 @@ thing guitar v1
   solid box 0 0 6.6 38 10 24.4
   solid box 0 0 31 28 10 8
   solid box 0 0 39 29 10 17.6
-  solid box 0 6.3 21 17.6 3.4 36
-  solid box 0 2.6 52.6 12.4 10.8 38
+  solid box 0 7 21 17.6 4.6 36
+  solid box 0 3.2 52.6 14.6 12.2 38
   solid box 0 1.8 90.4 15 8 17
   price 2
   takes screw "Screw" 0.1 5 "g" "Between two strings, and each has half its weight. The next goes between two others."
@@ -66,5 +66,5 @@ thing guitar v1
   when knocked "Its box booms. An axe splits it, or takes a string."
   when blown "Nothing. It is held by the neck."
   when wet "Nothing to hear. The glue will notice."
-  when tied "Its sound goes along the cord. It has no way in: only fingers and blows reach its strings."
-  when alone "Silent. Its fingers wait over the strings."
+  when tied "Its sound goes along the cord. It has no way in: it hears what sounds near it."
+  when alone "It answers what sounds near it. Every string that nothing touches rings at its own note."

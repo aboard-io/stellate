@@ -86,6 +86,7 @@ struct Blow {
     float when = 0;                   // samples into the step
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
+    float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
     int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
     float joules() const { return 0.5e-7f * grams * speed * speed; }
@@ -94,7 +95,7 @@ struct Blow {
 class World;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 300;
+constexpr int MOST_MORE = 380;
 
 class Thing {
 public:
@@ -154,6 +155,13 @@ struct Gear {
     float reach = 9.2f;                              // what stands at its rim is this far out at the least
 };
 
+// where its sound leaves it and which way that points (page.json's `sounds`): cm about its middle. All round where the page says nothing
+struct Bell {
+    bool on = false;
+    Vec at, way { 1, 0, 0 };                         // way: of length 1
+    float r = 0, wide = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
+};
+
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
 struct Solid;
 struct Kind {
@@ -166,6 +174,7 @@ struct Kind {
     int parts;
     Thing* (*make)();                                // null: the table itself is it
     Gear gear = {};
+    Bell bell = {};
 };
 
 } // namespace tabletop

@@ -1389,6 +1389,7 @@ OpenKey openKey(int key, const Settings& in) {
     o.board = s88m::pow(10.0, level / 20) * 2 * s.body * d.x0;
     o.boardPow = lin(P.BOARD_POW, d.key);
     o.gain = d.gain * 1.024e-2;
+    o.rampMs = lin(DAMPER_RAMP_MS, d.key); o.buzz = d.damper > 0 ? lin(DAMPER_BUZZ, d.key) : 0;
     return o;
 }
 OpenPartial openPartial(const OpenKey& o, int n) {

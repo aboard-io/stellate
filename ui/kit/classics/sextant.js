@@ -2,7 +2,7 @@
 // screen, over every number it has and the voice files it reads and writes.
 (function (root) {
 'use strict';
-const W = 1180, H = 636, THIN = [380, 1176, 262], ID = 'sextant', msg = (id, o) => root.S88L10n.t(id, o);
+const W = 1180, H = 636, THIN = [380, 1224, 262], ID = 'sextant', msg = (id, o) => root.S88L10n.t(id, o);
 const L = () => root.S88RackLabs, F = () => root.S88SextantFace, LF = () => root.S88RackLabFace, X = () => root.S88Sextant;
 /** the parts of it that a phone brings near: x, y, w, h */
 const NEAR = [[0, 0, 590, 380], [590, 0, 590, 380], [0, 260, 590, 376], [590, 260, 590, 376]];
@@ -15,10 +15,13 @@ function still(face, w, h, top) {
 }
 /** the pages there are, by track and name: one drawn again goes on as it was */
 const made = new Map(), page = id => { if (!made.has(id)) made.set(id, F().make()); return made.get(id); };
+/** how loud its high keys are: a number of its module's own, and no part of the voice */
+const keysOf = (track, face, box) => { const key = root.S88Wholes.headOf(face.node) + '.i_keys.v', p = () => root.S88Hosts.params(root.S88.song, track).find(q => q.key === key); if (!p()) return null;
+  return { get: () => (p() || { value: 0 }).value, set: (v, n) => { root.S88Keep?.stale(box); root.S88C.exec('track.knobs', { t: track, set: { [key]: v } }, { label: face.name + ' ' + msg('sextant-keys'), merge: 'sextant keys ' + track + ' ' + n }); const at = root.S88Hosts.at(root.S88.song, track); if (at) root.S88RackStudio.state.seen = root.S88.song.micro[at.design]; } }; };
 const live = small => (box, track, face, hand) => {
   if (!hand || !F()) return () => {};
   const M = page(track + ' ' + face.name); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = on; push(s, on); }; rack.done = () => { held = false; done(); };
-  M.mount(box.querySelector('.sx-in'), { rack, hand, small, move: !!M.page }); const pic = box.querySelector('.sx-still'); if (pic) pic.remove();
+  M.mount(box.querySelector('.sx-in'), { rack, hand, small, keys: keysOf(track, face, box), move: !!M.page }); const pic = box.querySelector('.sx-still'); if (pic) pic.remove();
   const pace = root.S88True.pace(box), see = () => { const t = root.performance.now(); if (pace.due(t, held)) M.see(t); }; see.pause = () => rack.stop(); return see;
 };
 const GROUPS = () => [...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'op' + n, title: msg('sextant-group-op', { op: n }), keys: X().OP.map(q => 'op' + n + '.' + q[0]) })),
@@ -33,7 +36,7 @@ function files(face, rack) {
 }
 function more(el, track, face, hand) {
   const M = F().make(), { h } = root.S88Plain, own = h('div', { class: 'sx-in' }), numbers = h('div'); el.append(own); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = on; push(s, on); }; rack.done = () => { held = false; done(); };
-  M.mount(own, { rack, hand, plain: true }); el.append(numbers, files(face, rack)); const list = LF().list(numbers, track, face, hand, { id: ID, groups: GROUPS });
+  M.mount(own, { rack, hand, keys: keysOf(track, face, el), plain: true }); el.append(numbers, files(face, rack)); const list = LF().list(numbers, track, face, hand, { id: ID, groups: GROUPS });
   return { see: t => { M.see(t || root.performance.now()); list.see(t); }, stop: () => { rack.done(); rack.stop(); list.stop(); M.stop(); } };
 }
 const inside = '<div class="sx-in"></div>';
