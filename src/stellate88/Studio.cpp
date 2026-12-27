@@ -1845,12 +1845,16 @@ Json Studio::budgetJson() const {
 }
 
 // ---------------------------------------------------------------- status for the screen
-std::string Studio::statusJson(bool withTape) const {
+void Studio::statusInto(std::string& o, bool withTape) const {
     const Status s = eng->status();
-    std::string o;
-    o.reserve(4096);
+    o.clear();
+    o.reserve(8192);
     char b[96];
     auto num = [&](double v) { o.append(b, size_t(text::number(b, v) - b)); };
+    auto words = [&](const std::string& w) { // (a name: letters that need no care, as nearly all are, without a document of JSON)
+        if (std::all_of(w.begin(), w.end(), [](char c) { return c >= ' ' && c <= '~' && c != '"' && c != '\\'; })) { o += '"'; o += w; o += '"'; }
+        else o += Json(w).dump();
+    };
     auto figures = [&](double v, int digits) { o.append(b, size_t(text::general(b, v, digits) - b)); };
     const int nt = std::clamp(s.nTracks, 1, numTracks);
     o += "{\"tracks\":"; num(nt);
@@ -2203,7 +2207,7 @@ std::string Studio::statusJson(bool withTape) const {
             if (p.kind == 1) {
                 o += ",\"kind\":\"SAMPLE\",\"sample\":";
                 std::string nm = p.smp >= 0 && size_t(p.smp) < bnk.samples.size() ? bnk.samples[size_t(p.smp)].name : "";
-                o += Json(nm).dump();
+                words(nm);
                 o += ",\"pos\":"; num(p.pos);
                 o += ",\"loop\":";
                 if (p.loopA >= 0) { o += '['; num(p.loopA); o += ','; num(p.loopB); o += ']'; } else o += "null";
@@ -2327,9 +2331,9 @@ std::string Studio::statusJson(bool withTape) const {
         o += '}';
     }
     o += ",\"speechNow\":{\"k\":";
-    o += Json(std::string(s.speechK, strnlen(s.speechK, sizeof s.speechK))).dump();
+    words(std::string(s.speechK, strnlen(s.speechK, sizeof s.speechK)));
     o += ",\"word\":";
-    o += Json(std::string(s.speechWord, strnlen(s.speechWord, sizeof s.speechWord))).dump();
+    words(std::string(s.speechWord, strnlen(s.speechWord, sizeof s.speechWord)));
     o += ",\"f1\":"; num(s.speechF1);
     o += ",\"f2\":"; num(s.speechF2);
     o += ",\"t\":"; num(s.speechT);
@@ -2342,7 +2346,16 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"songVersion\":"; num(songVer);
     o += ",\"restored\":"; num(restoredVer);
     o += ",\"params\":[";
-    for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(paramFromJson(doc, i)); }
+    { // (nearly always as they were: then so is their text)
+        float now[numParams];
+        paramsFromJson(doc, now);
+        if (saidParams.size() != size_t(numParams) || std::memcmp(saidParams.data(), now, sizeof now) != 0) {
+            const size_t at = o.size();
+            for (int i = 0; i < numParams; ++i) { if (i) o += ','; num(now[i]); }
+            saidText.assign(o, at, std::string::npos);
+            saidParams.assign(now, now + numParams);
+        } else o += saidText;
+    }
     o += ']';
     if (withTape) {
         float env[256];
@@ -2353,7 +2366,6 @@ std::string Studio::statusJson(bool withTape) const {
         num(double(eng->tapeLength()) / eng->sampleRate());
     }
     o += '}';
-    return o;
 }
 
 } // namespace s88

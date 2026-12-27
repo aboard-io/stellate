@@ -2716,30 +2716,41 @@ void paramToSong(Song& s, int i, float v) {
     else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f || !trackOpen(s.limits, i - P_MUTE) ? 1 : 0;
 }
 
-float paramFromJson(const Json& song, int i) { // (the status asks for every one, thirty times a second: nothing is made here)
-    const TrackParamAt at = trackParamAt(i);
+namespace {
+// a track's, from its part of the song (a track the song has not: as a new one's)
+float trackParamIn(const Json& t, int k) {
+    switch (k) {
+    case TP_LEVEL: return float(t["level"].num(TP_DEF[k]));
+    case TP_PAN: return float(t["pan"].num(TP_DEF[k]));
+    case TP_CUTOFF: return float(t["patch"]["cut"].num(TP_DEF[k]));
+    case TP_RES: return float(t["patch"]["res"].num(TP_DEF[k]));
+    case TP_DRIVE: return float(t["patch"]["drive"].num(TP_DEF[k]));
+    case TP_ENV: return float(t["patch"]["fenv"].num(TP_DEF[k]));
+    case TP_DECAY: return float(t["decay"].num(TP_DEF[k]));
+    case TP_AGE: return float(t["patch"]["age"].num(TP_DEF[k]));
+    default: return float(t["sends"][size_t(k - TP_SENDA)].num(0));
+    }
+}
+float eqParamIn(const Json& owner, int k) {
+    static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
     static const float midF = EqSettings {}.midF;
-    const auto eqDef = [](int k) { return k == EP_MIDF ? midF : 64.f; }; // (as paramInfo's)
-    if (at.t >= 0 && !at.eq) {
-        const Json& t = song["tracks"][size_t(at.t)];
-        const int k = at.k;
-        const float def = TP_DEF[k];
-        switch (k) {
-        case TP_LEVEL: return float(t["level"].num(def));
-        case TP_PAN: return float(t["pan"].num(def));
-        case TP_CUTOFF: return float(t["patch"]["cut"].num(def));
-        case TP_RES: return float(t["patch"]["res"].num(def));
-        case TP_DRIVE: return float(t["patch"]["drive"].num(def));
-        case TP_ENV: return float(t["patch"]["fenv"].num(def));
-        case TP_DECAY: return float(t["decay"].num(def));
-        case TP_AGE: return float(t["patch"]["age"].num(def));
-        default: return float(t["sends"][size_t(k - TP_SENDA)].num(0));
-        }
+    return float(owner["eq"][KEYS[k]].num(k == EP_MIDF ? midF : 64.f));
+}
+} // namespace
+
+void paramsFromJson(const Json& song, float* all) { // (the status asks thirty times a second: each track is looked up once)
+    const Json& tracks = song["tracks"];
+    for (int t = 0; t < numTracks; ++t) {
+        const Json& of = tracks[size_t(t)];
+        for (int k = 0; k < TP_COUNT; ++k) all[trackParam(t, k)] = trackParamIn(of, k);
+        for (int k = 0; k < EP_COUNT; ++k) all[trackEqParam(t, k)] = eqParamIn(of, k);
     }
-    if (at.t >= 0 && at.eq) {
-        static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-        return float(song["tracks"][size_t(at.t)]["eq"][KEYS[at.k]].num(eqDef(at.k)));
-    }
+    for (int i = P_MASTER; i < numParams; ++i) if (trackParamAt(i).t < 0) all[i] = paramFromJson(song, i);
+}
+
+float paramFromJson(const Json& song, int i) {
+    const TrackParamAt at = trackParamAt(i);
+    if (at.t >= 0) { const Json& t = song["tracks"][size_t(at.t)]; return at.eq ? eqParamIn(t, at.k) : trackParamIn(t, at.k); }
     if (i == P_MASTER) return float(song["master"].num(85));
     if (i < P_STUTTER) return float(song["fx"][size_t(i - P_RETURN)]["ret"].num(0));
     if (i == P_STUTTER) return float(song["perform"]["stutter"].num(0));
@@ -2752,10 +2763,7 @@ float paramFromJson(const Json& song, int i) { // (the status asks for every one
         const int k = (i - P_GROUP) % GP_COUNT;
         return k == GP_LEVEL ? float(g["level"].num(80)) : k == GP_PAN ? float(g["pan"].num(0)) : float(g["sends"][size_t(k - GP_SENDA)].num(0));
     }
-    if (i >= P_MEQ && i < numLegacyParams) {
-        static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-        return float(song["mix"]["eq"][KEYS[i - P_MEQ]].num(eqDef(i - P_MEQ)));
-    }
+    if (i >= P_MEQ && i < numLegacyParams) return eqParamIn(song["mix"], i - P_MEQ);
     if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return float(song["fx"][size_t(legacyFx + (i - P_EXTRA_RETURN))]["ret"].num(0));
     if (i >= P_GROUP_VCA && i < numParams) return float(song["groups"][size_t(i - P_GROUP_VCA)]["vca"].num(100));
     return float(song["tracks"][size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))]["mute"].num(0));

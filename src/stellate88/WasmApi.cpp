@@ -235,8 +235,9 @@ S88_API float* s88_out_right() { return outR.data(); }
 S88_API const char* s88_status(int withTape) {
     if (!studio) { result = "null"; return result.c_str(); }
     studio->idle();
-    result = studio->statusJson(withTape != 0);
-    return result.c_str();
+    static std::string text; // (its room is kept: this is made thirty times a second)
+    studio->statusInto(text, withTape != 0);
+    return text.c_str();
 }
 
 // Engine taps (Taps.h): zero-JSON binary readout for watched places only.

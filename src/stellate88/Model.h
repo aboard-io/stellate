@@ -1299,6 +1299,7 @@ float paramFromSong(const Song& s, int i);
 void paramToSong(Song& s, int i, float v);
 void paramToJson(Json& song, int i, float v); // the same, in the song's JSON
 float paramFromJson(const Json& song, int i);
+void paramsFromJson(const Json& song, float* all); // every one of the numParams
 
 const VoiceTypeInfo& voiceTypeInfo(int voiceType);
 // the voice an operator sings with: its own, or its voice type's from the factory
