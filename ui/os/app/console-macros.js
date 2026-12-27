@@ -332,7 +332,7 @@ C.defs('global', [
     whyNot: (c, a) => msg(a.name?.trim() ? 'macro-bad-text' : 'macro-name'),
     run: (c, a) => own.keep(a.name, a.text) || fail(msg('script-this-browser-would-not-keep-it')) },
   { id: 'macro.key', label: msg('macro-key'), tip: msg('macro-key-tip'),
-    icon: 'keys', args: { name: 'str', key: 'str' },
+    icon: 'piano', args: { name: 'str', key: 'str' },
     when: (c, a) => !keyReason(a), whyNot: (c, a) => keyReason(a),
     run: (c, a) => own.bind(a.name, a.key.toUpperCase()) || fail(msg('script-this-browser-would-not-keep-it')) },
   { id: 'macro.delete', label: msg('macro-delete'), tip: msg('macro-delete-tip'),

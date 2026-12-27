@@ -68,7 +68,7 @@ C.defs('chalk', [
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
     gen: (c, r) => ({ strokes: [tick(r)] }),
     run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]); return [set(t, { ...ink, strokes: ink.strokes.concat(a.strokes) })]; } },
-  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'erase', needs: needsInk,
+  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'eraser', needs: needsInk,
     label: () => msg('chalk-rub'), tip: () => msg('chalk-rub-tip'),
     when: (c, a) => !some(c, a) && a.path?.length > 0 && a.path.every(p => p?.length === 2 && p.every(Number.isFinite)) && a.wide > 0 && a.high > 0, whyNot: (c, a) => some(c, a) || msg('chalk-bad'),
     gen: (c, r) => ({ path: [[r() * 32, 5000 + r() * 2000]], wide: 1, high: 200 }),
