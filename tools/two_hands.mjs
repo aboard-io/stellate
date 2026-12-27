@@ -11,7 +11,7 @@ const print = s => process.stdout.write(s + '\n'), read = f => readFileSync(f, '
 const files = (dir, suffix = '.spl') => readdirSync(dir, { recursive: true }).filter(f => f.endsWith(suffix)).sort();
 const library = json('ui/library-index.json'), B = M.band;
 const counts = new Map(), shared = new Set(), missing = new Set(), left = new Set();
-const keyboard = /piano|organ|harp|celest|marimb|vibra|xylo|clav|accordion|rhodes|wurli|harmonium|dulcimer|glockenspiel|kalimba/i;
+const keyboard = /piano|organ|harp|celest|marimb|vibra|xylo|clav|accordion|harmonium|dulcimer|glockenspiel|kalimba/i;
 
 // Two lines on the same preset are worth reviewing even when neither says HAND.
 // These are independent players, different takes, or stand-ins for unlike instruments.

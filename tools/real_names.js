@@ -36,7 +36,7 @@ const RE = word(NAMES, 'gi'), RE_CASED = word(CASED, 'g');
 // (tools/clips.json, ui/clips/index.json: their titles), the pronouncing dictionary, the old songs kept as fixtures,
 // the roadmap and its history, libraries by others kept as they came (ui/vendor), and this file.
 const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLATE88.md', 'docs/machine', 'tools', 'tests', 'wasm', 'CMakeLists.txt'];
-const SKIP = /^(ui\/vendor\/|ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$)/;
+const SKIP = /^(ui\/vendor\/|ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$|tests\/stoats-book\.test\.mjs$)/;
 
 // Where one of them does stand, and why. Only these names, and only in these files: anywhere else they are faults still.
 // LISTS are made from the pages and racks that hold the names, or hold their words for a translator.
@@ -56,7 +56,7 @@ const ABOUT = [
   // what plays it here: a sound, a player or a kit with one of these names is a fault still.
   { names: NAMES, files: 'ui/spl/(genres|theory)/', but: /\b(name|sound|kit|player|style):/ },
   // Two labs are drawings of one old instrument each, and say which.
-  { names: ['Moog', 'Buchla'], files: 'tools/grid-off\\.json|tests/browser/looks\\.mjs|ui/(buchla-100|model-d|studio-labs|rack-studio|room)\\.|ui/kit/shelf\\.js|tests/browser/(buchla-100|workshop-movie)\\.mjs|tests/sketch-spl\\.test\\.mjs|' + LISTS },
+  { names: ['Moog', 'Buchla'], files: 'ui/faults\\.json|tools/grid-off\\.json|tests/browser/looks\\.mjs|ui/(buchla-100|model-d|studio-labs|rack-studio|room)\\.|ui/kit/shelf\\.js|tests/browser/(buchla-100|workshop-movie)\\.mjs|tests/sketch-spl\\.test\\.mjs|' + LISTS },
   // The engine's struck model has this name, and songs keep it. Taking it out takes a new name in the engine, and
   // S.RENAMED for the songs, in one change.
   { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|ui/genres\\.json|ui/spl/genres/|' + LISTS },

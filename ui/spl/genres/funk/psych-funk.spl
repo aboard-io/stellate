@@ -23,7 +23,7 @@ let genre = {
   },
   bass: {sound: "Ladder bass", player: "SPACE BASS", slides: true, level: 0},
   chords: {
-    sound: "Clav, model", player: "CLAVINET", amp: none, level: 0, dark: 1, pan: -16,
+    sound: "Clav, model", player: "CLAV", amp: none, level: 0, dark: 1, pan: -16,
     reverb: 17, effect: {type: "phaser", amount: 50, mix: 70},
     grows: {type: "TAPE", low: 5, high: 16},
   },
