@@ -10,7 +10,7 @@ sliders, and what comes out.
 2. Open its section, `ui/spl/sounds/rooms.spl`, and copy a page near it. The key is its address: `rooms/hall`.
 3. `title`: what it is, 40 letters at most. No maker's name, here or in the key.
 4. `say`: two or three sentences. What it is, and what to listen for.
-5. `sound`: what plays. `patches:`, `models:`, `racks:`, `page:` (a drawing), `op:GUITAR.KOTO` (a model by itself), or for an effect
+5. `sound`: what plays. `patches:`, `models:`, `racks:`, `thing:gong` (of the Table), `page:` (a drawing), `op:GUITAR.KOTO` (a model by itself), or for an effect
    `effect:HALL`, `filter:ACID 24`, `circuit:one-cell`.
 6. `dials`: three to six settings that matter most, `{size: "Size"}`. An empty name is the source's own. Give a wrong one and step 9 lists them all.
 7. `input` for an effect: `voice`, `drums`, `chord`, `noise` or `track`. `riff` for a sound that has no record: `"C3- E3 G3"`.
@@ -24,7 +24,7 @@ One file to a section, so two people can write in two sections at once. Commit t
 ### The drawing
 
 It is made for you. `ui/kit/sketch-scene.js` takes the lines of what the app draws already and draws them again by hand: a model by its own shape
-(`patches:`, `models:`, `op:`), a rack by its face, a drawing of the notebook as it is. A patch without a shape is drawn as its wave, its filter and
+(`patches:`, `models:`, `op:`), a rack by its face, a thing of the Table by its solids, a drawing of the notebook as it is. A patch without a shape is drawn as its wave, its filter and
 its envelope. `draw` is for the rest, and for effects: one to three blocks, each fed by dials of the page, or by a number from 0 to 1.
 
 | Block | Its settings | Block | Its settings |
@@ -38,6 +38,9 @@ its envelope. `draw` is for the rest, and for effects: one to three blocks, each
 | `comb` | delay, feedback | `curve` | attack, release |
 | `bend` | drive | `square` | across, up |
 | `steps` | bits, rate | | |
+
+A thing of the Table is alone there, tied to the way out. A cog, a cam or a wheel has nothing to play like that: about a third of them are silent, and
+belong in the page of something they move.
 
 A new block is a function of a few lines in `BLOCKS`, and a name for it, `sketch-block-…`, in `ui/locales/en/play.ftl`. What moves in it is what is
 heard: `at.vu` is how loud it is now. `synthbook.sketch` turns the hand off for the whole book: the same lines, straight, and the app's own type.

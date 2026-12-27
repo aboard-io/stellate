@@ -27,6 +27,11 @@ for (const id of pages.map(p => p.id).filter(i => i.includes(word))) {
   } else if (/^ops?:/.test(p.sound)) {
     const { notes, len, bpm } = await Play.riff({ ...p, play: { riff: p.riff, bpm: p.bpm || 100 } }), got = await render(await Play.song(p, { set: p.set, notes, len, bpm }), 3);
     assert.ok(top(got.l) > 0.01, id + ' is silent');
+  } else if (p.sound.startsWith('thing:')) {
+    const tune = await Play.riff({ ...p, play: { riff: p.riff, bpm: p.bpm || 100 } }), at = async set => (await render(await Play.song(p, { set, ...tune }), 2)).l, was = await at({}), all = await Play.settings(p.sound, p.set || {}); let moved = 0;
+    assert.ok(top(was) > 0.01, id + ' is silent');
+    for (const d of Object.keys(p.dials)) { const f = far(was, await at({ [d]: all.find(q => q.name === d).now > 50 ? 0 : 100 })); if (f < 0.02) console.log(`     ${id}: ${d} is hardly heard (${f.toFixed(3)})`); else ++moved; }
+    assert.ok(moved >= 2, id + ' has sliders that change nothing');
   } else continue;
   ok(id + ' is heard');
 }

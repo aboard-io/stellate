@@ -21,6 +21,7 @@ async function drawer(page, turned = {}, share = () => null) {
     const sheet = root.S88SynthbookLab.sheetOf(drawn); for (const k in set) if (k in sheet) sheet[k] = set[k];
     return { sheet: true, svg: () => root.S88Sheet.svg(drawn, root.S88Sheet.stateOf(drawn, sheet)) };
   }
+  if (page.sound.startsWith('thing:')) { const kind = page.sound.slice(6), T = root.S88Tabletop; return { svg: (w, high) => S.svg(S.solids(T.solidsOf({ kind, set }), Math.min(w, 560), high || 320), { label }) }; }
   const face = page.sound.startsWith('racks:') && (root.S88Classics?.defs || {})[page.sound.slice(6).replace(/-/g, '')];
   if (face && face.controls) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
   if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
@@ -108,7 +109,7 @@ function sliderOf(q) {
   const D = Desk(), many = q.choices || q.list, whole = many || q.flag, lo = q.choices ? 0 : q.lo, hi = q.choices ? q.choices.length - 1 : q.hi, span = hi - lo;
   const step = whole ? 1 : span > 20 ? 1 : span / 100, at = v => (q.choices ? Math.max(0, q.choices.indexOf(v)) : +v || 0);
   return root.S88Plain.range({ id: q.name, label: q.title, about: q.about || q.title, min: lo, max: hi, step, value: at(D.stands(q)), def: at(q.now), color: '#b3341a',
-    format: v => (q.choices ? cap(q.choices[Math.round(v)]) : q.list ? cap(String(q.list[Math.round(v)]).toLowerCase()) : q.flag ? msg(v ? 'controls-on' : 'controls-off') : span > 20 ? String(Math.round(v)) : span <= 1.001 ? Math.round((v - lo) / (span || 1) * 100) + '%' : v.toFixed(span > 5 ? 1 : 2)),
+    format: v => (q.shown ? q.shown(v) : q.choices ? cap(q.choices[Math.round(v)]) : q.list ? cap(String(q.list[Math.round(v)]).toLowerCase()) : q.flag ? msg(v ? 'controls-on' : 'controls-off') : span > 20 ? String(Math.round(v)) : span <= 1.001 ? Math.round((v - lo) / (span || 1) * 100) + '%' : v.toFixed(span > 5 ? 1 : 2)),
     set: v => { run('turn', { name: q.name, value: q.choices ? q.choices[Math.round(v)] : v }); } });
 }
 function keysOf(page) {

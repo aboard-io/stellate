@@ -35,6 +35,9 @@ async function oneLayer(name) {
 /** the song of a library sound with no notes in it, made once */
 async function bare(name) {
   if (!kept.has(name) && layer(name)) kept.set(name, await oneLayer(name));
+  if (!kept.has(name) && name.startsWith('thing:')) {
+    const song = await bare('op:OSC'); kept.set(name, O().applyAll(song, root.S88Hosts.mountOps(song, 0, 'tabletop', { state: tableOf(name) })));
+  }
   if (!kept.has(name)) {
     const item = root.S88Library.get(name);
     if (!item) throw new Error('The library has no ' + name);
@@ -58,14 +61,25 @@ function layerOf(op, k) {
 }
 /** the settings of an instrument that is one module of a rack (racks:bellwether), each by the name its unit gives it. LO, HI and NOW
  *  are the engine's own */
-const machine = name => String(name).startsWith('racks:');
-const knobsOf = (song, t = 0) => root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
-  name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale }));
+const machine = name => /^(racks|thing):/.test(name);
+/** "thing:gong" is a thing of the Table, alone on it, tied to the way out: the keys play it, or, where something has to go in, the track does */
+const T = () => root.S88Tabletop, onTable = tr => (tr.host?.id === 'tabletop' ? tr.host.state.things.find(q => !T().plain(q.kind)) : null);
+function tableOf(name) {
+  const k = T().kind(name.slice(6)); if (!k || T().plain(k.id)) throw new Error('The Table has no ' + name);
+  return T().state({ things: [['in', -60, 0, 0], [k.id, 0, 0, k.faces ?? 90], ['out', 60, 0, 0]].map(([kind, x, y, turn], slot) => ({ slot, kind, x, y, turn, set: {} })),
+    strings: [...(k.ins.length ? [[0, 0, 1, 0]] : []), ...(k.outs.length ? [[1, 0, 2, 0]] : [])], from: k.ins.length ? 'TRACK' : 'KEYS', chosen: 1 });
+}
+const knobsOf = (song, t = 0) => (onTable(song.tracks[t]) ? T().kind(onTable(song.tracks[t]).kind).dials.map(d => ({ name: d.id, label: d.name, about: d.about || '', lo: 0, hi: 100, def: d.rest, now: T().value(onTable(song.tracks[t]), d.id), shown: v => T().shown(d, v) })) : root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
+  name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale })));
 function turn(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
     const q = knobsOf(song, t).find(k => k.name === name);
     if (!q) throw new Error('This instrument has no setting ' + name);
     if (typeof value !== 'number' || value < q.lo - 1e-9 || value > q.hi + 1e-9) throw new Error(name + ' cannot be ' + value);
+    if (onTable(song.tracks[t])) {
+      const { host } = song.tracks[t], thing = onTable(song.tracks[t]), things = host.state.things.map(x => (x === thing ? { ...x, set: { ...x.set, [name]: value } } : x));
+      song = O().apply(song, O().set(['tracks', t, 'host'], { ...host, state: T().state({ ...host.state, things }) })); continue;
+    }
     const { ops, error } = root.S88Hosts.setOps(song, t, q.key, value * q.scale);
     if (error) throw new Error(error);
     song = O().applyAll(song, ops);
@@ -267,6 +281,7 @@ async function opsOf(record, set, song, t) {
   }
   let first;
   if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().set(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
+  else if (name.startsWith('thing:')) first = root.S88Hosts.mountOps(song, t, 'tabletop', { state: tableOf(name) });
   else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
   if (typeof first === 'function') first = first(song);
   const there = O().applyAll(song, first), done = machine(name) ? turn(there, all, t) : put(there, all, t);

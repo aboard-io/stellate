@@ -205,7 +205,7 @@ const KINDS = [{
   async make() {
     const files = {}, items = {}, { sections, families, others, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
     const odd = sections.find(n => !there.includes(n)) || there.find(n => !sections.includes(n)); if (odd) throw Error('ui/spl/sounds/index.spl: ' + odd + ' is a section without a script, or a script that is not in sections');
-    const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|models|racks|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
+    const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|models|racks|thing|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
     const recordOf = id => JSON.parse(read('ui/synthbook/records/' + id + '.json')), byRecord = new Map();
     for (const id of sections) {
       const at = 'sounds/' + id + '.spl', { name, kind, about, pages } = await left(at, 'section'), out = {};
@@ -214,7 +214,7 @@ const KINDS = [{
         const no = say => { throw Error(lineOf(at, k) + ': ' + k + ' ' + say); }, bad = Object.keys(p).find(x => !PAGE.includes(x)), ends = (String(p.say).match(/[.?!](\s|$)/g) || []).length;
         if (slug(k) !== k) no('is not an address: small letters, figures and hyphens'); if (bad) no('has ' + bad + ', which is not one of ' + PAGE.join(', '));
         if (typeof p.title !== 'string' || p.title.length > 40) no('needs a title of 40 letters at most'); if (typeof p.say !== 'string' || p.say.length > 420 || ends < 2) no('needs a say: two or three sentences, 420 letters at most');
-        if (!SOUND.test(p.sound || '')) no('needs a sound: patches:, models:, racks:, page:, op:, ops:, effect:, circuit: or filter:, and a name'); if (WORKS.test(p.sound) !== (kind === 'effect')) no('is ' + p.sound + ', in a section of ' + kind + 's');
+        if (!SOUND.test(p.sound || '')) no('needs a sound: patches:, models:, racks:, thing:, page:, op:, ops:, effect:, circuit: or filter:, and a name'); if (WORKS.test(p.sound) !== (kind === 'effect')) no('is ' + p.sound + ', in a section of ' + kind + 's');
         const n = Object.keys(p.dials || {}).length; if (n ? n < 3 || n > 6 : !p.record) no('has ' + n + ' dials: three to six'); if (p.input && !INPUTS.includes(p.input)) no('has input ' + p.input + ', which is not one of ' + INPUTS.join(', '));
         if (p.record) { if (byRecord.has(p.record)) no('has the record of ' + byRecord.get(p.record)); if (!old.some(r => r.id === p.record)) no('has a record that is not there: ' + p.record); byRecord.set(p.record, id + '/' + k); }
         out[k] = p;
