@@ -106,8 +106,26 @@ vec3 pigment(float a) {
   return .048+.944*smoothstep(.065,.85,c);
 }
 vec3 dye(vec2 p) {
-  float a = kind==WHEEL ? (floor(atan(p.y,p.x)*3./pi)+.5)*pi/3.+.28 : radians(setting.x);
-  return pigment(a);
+  if(kind!=WHEEL) return pigment(radians(setting.x));
+  float a=(floor(atan(p.y,p.x)*3./pi)+.5)*pi/3.+.28;
+  // Turning fast, all six are one: the mean of what they let through (S88OpticsKit.runs).
+  return setting.x<=0. ? pigment(a) : mix(pigment(a),(pigment(.28)+pigment(1.327)+pigment(2.374)+pigment(3.422)+pigment(4.469)+pigment(5.516))/6.,setting.x);
+}
+// How the face of a pane is worked, so that each is told from the others without its colour: eight sorts round the
+// circle of hues, each fading out before the next. The slope of the face, across and up.
+vec2 worked(vec2 p) {
+  float h=mod(kind==WHEEL ? floor(atan(p.y,p.x)*3./pi)+3. : setting.x/45.+.5,8.);
+  int sort=int(h);
+  float much=kind==WHEEL ? 1.-setting.x : smoothstep(.0,.12,.5-abs(fract(h)-.5));
+  vec2 s=vec2(0.);
+  if(sort==1) s.x=sin(p.x*3.1);
+  else if(sort==2) s=vec2(sin((p.x+p.y)*2.3)*.7);
+  else if(sort==3) s.y=sin(p.y*3.1);
+  else if(sort==4) s=vec2(sin(p.x*2.4),sin(p.y*2.4))*.8;
+  else if(sort==5) s=normalize(p+.001)*sin(length(p)*2.6);
+  else if(sort==6) s=vec2(sin(p.x*1.7+2.*sin(p.y*1.1)),sin(p.y*1.9+2.*sin(p.x*.9)))*.8;
+  else if(sort==7) s=vec2(1.,-1.)*sin((p.x-p.y)*2.3)*.7;
+  return s*much;
 }
 vec3 through(vec2 p,float cm) {
   return exp(log(dye(p))*cm*.62);
@@ -286,6 +304,7 @@ void main(){
     colour=vec4(mix(vec3(.041,.05,.055),c,angle)+.08*gleam,1.);
     return;
   }
+  if(kind==PANE||kind==WHEEL) normal=normalize(normal+vec3(worked(p.xy)*.085,0.)*(1.-bevel));
   vec3 bent=refract(r,normal,1./1.52);
   float path=min(last-first,dim.z/max(.12,abs(bent.z)));
   vec3 tint=vec3(.963,.992,.989), c;
@@ -313,7 +332,8 @@ void main(){
     vec3 outgoing=r-vec3(p.xy*setting.x/46.,0.)*abs(r.z);
     c=behind(project(p+gap*outgoing));
   } else {
-    c=behind(project(p+bent*path));
+    vec2 slope=worked(p.xy);
+    c=behind(project(p+bent*path-vec3(slope*.34,0.)))*(1.+.07*slope.x+.07*slope.y);
     tint=through(p.xy,path);
   }
   // The room buffer is display encoded. Combine the two light paths in approximately linear light.

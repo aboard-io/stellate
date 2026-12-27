@@ -55,3 +55,8 @@ test('the six tables that show it are whole, have few words, and each has a film
   const mine = T.START.filter(p => /^glass-(crane|noon|wheel|dark|tube|behind)$/.test(p.id)); assert.equal(mine.length, 6);
   for (const p of mine) { const s = T.state(p); assert.equal(s.things.length, p.things.length, p.id); assert.equal(s.strings.length, p.strings.length, p.id); for (const t of p.things) { const q = T.at(s, t.slot); assert(Math.hypot(q.x - t.x, q.y - t.y) < 0.5, p.id + ' ' + t.kind + ' stands where it was put'); } assert(p.name.length <= 40, p.name); assert.equal(C.from(s).cameras().length, 1, p.id); const j = Object.entries(T.trains(s)).filter(([, q]) => q.jam); assert.equal(j.length, 0, p.id + ' jams'); }
 });
+
+test('a wheel of panes never flashes: from 2.4 panes a second its colours are one', () => {
+  vm.runInContext(readFileSync(ui('room/optics-kit.js'), 'utf8'), ctx); const K = ctx.S88OpticsKit, at = passes => [K.runs({ told: [0, passes / 6 * 44, 3], rim: { steps: 44 } }, 6), K.runs({ told: [0, 0], rim: { steps: 44, pace: passes / 6 * 44 } }, 6)];
+  for (const v of [0, 0.6, 1.2]) for (const f of at(v)) near(f, 0); for (const v of [2.4, -2.4, 3, 40]) for (const f of at(v)) near(f, 1); assert(K.STEADY < 3);
+});
