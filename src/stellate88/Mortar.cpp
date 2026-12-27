@@ -95,7 +95,14 @@ void Kick::prepare(double rate) {
     reset();
 }
 void Kick::reset() {
-    s1 = s2 = dc = sa = sb = e1 = e2 = h1 = h2 = before = busy = high = jump = snap = full = peak = since = tail = 0; after = 1; many = 0; asking = let = false; armed = true;
+    s1 = s2 = dc = sa = sb = e1 = e2 = h1 = h2 = before = busy = high = jump = snap = full = peak = since = tail = 0; after = 1; many = 0; asking = let = fell = passed = false; armed = true;
+    on = 1; count = top = half1 = half2 = was = loudNow = hzNow = turnNow = 0;
+}
+void Kick::rest() { for (double* v : { &s1, &s2, &dc, &sa, &sb, &e1, &e2, &h1, &h2, &busy, &high }) if (std::fabs(*v) < 1e-20) *v = 0; }
+// where in its turn the low end stands, whose band went through nothing AGO samples ago (the band's own lateness taken off)
+double Kick::turnAt(double pitch, double side, double ago) const {
+    const double r = pitch / LOWS;
+    return side + s88m::atan2(std::sqrt(2.0) * r, 1 - r * r) - s88m::atan2(BOTTOM, pitch) + TAU * pitch * ago / sr;
 }
 bool Kick::run(double x) {
     const double v3 = x - s2, v1 = a1 * s1 + a2 * v3, v2 = s2 + a2 * s1 + a3 * v3;
@@ -108,15 +115,24 @@ bool Kick::run(double x) {
     high = std::max(e1, high * highFall); // (the loudest low end of late)
     busy += ((e1 > 0.12 * high && high > 1e-3 ? 1 : 0) - busy) * busyK; // (how much of the time there is one)
     if (e1 < 1e-12) { e1 = e2 = high = 0; }
-    after += 1 / sr; let = false;
-    if (after > 0.10) { // a kick has gone down by now, or it fell to where it is
-        if (after < 0.12) tail = std::max(tail, a);
-        else if (tail > 0) { let = !falling && tail > 0.8 * level; tail = 0; }
+    after += 1 / sr; on += 1 / sr; let = passed = false;
+    if (on > 0.10) { // a kick has gone down by now, or it fell to where it is
+        if (on < 0.12) tail = std::max(tail, a);
+        else if (tail > 0) { let = !fell && tail > 0.8 * level; tail = 0; }
+    }
+    count += 1; top = std::max(top, a);
+    if ((y > 0) != (before > 0)) {
+        const double ago = y / (y - before), c = (count - ago - was) * 1000 / sr;
+        if (c > 0.3) { // (its pitch falls: now it is a little lower than over the last whole turn)
+            const double turn1 = c + half1, turn2 = half1 + half2;
+            hzNow = 1000 / (turn1 * std::clamp(turn1 / std::max(turn2, 1e-3), 1.0, 1.12)); loudNow = top; turnNow = turnAt(hzNow, before <= 0 ? 0 : TAU / 2, ago);
+            half2 = half1; half1 = c; was = 0; count = ago; top = 0; passed = true;
+        }
     }
     bool yes = false;
     if (asking || armed) {
         const double over = e1 / (e2 + 3e-4), top = h1 / (h2 + 1e-4);
-        if (!asking && over > 1.5 && e1 > 1e-3 && after > 0.08) { asking = true; armed = false; jump = snap = full = peak = since = 0; many = -1; }
+        if (!asking && over > 1.5 && e1 > 1e-3 && after > 0.06) { asking = true; armed = false; jump = snap = full = peak = since = longest = 0; many = -1; slid = 0; }
         if (asking) {
             since += 1;
             const double ms = since * 1000 / sr;
@@ -124,11 +140,12 @@ bool Kick::run(double x) {
             peak = std::max(peak, a); full = std::max(full, std::fabs(x));
             if ((y > 0) != (before > 0) && ms > 0.3) { // it went through nothing, here
                 const double when = since - 1 + before / (before - y);
+                if (many == MOST) { --many; ++slid; if (loud[0] > 0.12 * full) longest = std::max(longest, half[0]); std::copy(half + 1, half + MOST, half); std::copy(loud + 1, loud + MOST, loud); } // (a deep one takes many turns: the last eight)
                 if (many >= 0) { half[many] = (when - at) * 1000 / sr; loud[many] = peak; }
                 at = when; peak = 0; ++many;
                 yes = many > 1 && answer(before <= 0 ? 0 : TAU / 2);
             }
-            if (yes || many == MOST || ms > 75) {
+            if (yes || ms > 75) {
                 asking = false; ++asked;
                 last = Asked(); last.jump = jump; last.snap = snap; last.busy = busy; last.full = full; last.many = std::max(0, many); last.yes = yes;
                 std::copy_n(half, last.many, last.half); std::copy_n(loud, last.many, last.loud);
@@ -149,14 +166,14 @@ bool Kick::answer(double side) {
     for (int from = many - 3; from >= 0 && !falling; --from) {
         const double a = half[from], by = c / a; const int run = many - from;
         if (loud[from] < 0.25 * loud[many - 1]) break;
-        bool up = true, lower = false;
+        bool up = true, lower = longest > 1.12 * a;
         for (int k = from + 1; k < many; ++k) up = up && half[k] > 0.99 * half[k - 1];
         for (int k = 0; k < from; ++k) lower = lower || (half[k] > 1.12 * a && loud[k] > 0.12 * full);
         if (lower) continue;
-        falling = (up && ((run == 3 && by > 1.18 && snap > 6) || (run == 4 && by > 1.25) || (run > 4 && by > 1.18))) || (run == 3 && jump > 2.3 && b > 1.1 * a && c > 1.1 * a && c > 0.95 * b);
+        falling = (up && ((run == 3 && by > 1.18 && snap > 6) || (run == 4 && by > 1.25) || (run > 4 && by > (slid ? 1.3 : 1.18)))) || (run == 3 && !slid && jump > 2.3 && b > 1.1 * a && c > 1.1 * a && c > 0.95 * b);
     }
     // (or, uneven under a clap, whole turns that do so)
-    if (!falling && many > 4) {
+    if (!falling && many > 4 && !slid) {
         int k = many - 2; const double end = turnMs;
         while (k > 0 && half[k] + half[k + 1] > 1.01 * (half[k - 1] + half[k]) && loud[k - 1] > 0.2 * loud[many - 1]) --k;
         falling = many - 2 - k >= 3 && end > 1.3 * (half[k] + half[k + 1]);
@@ -165,11 +182,10 @@ bool Kick::answer(double side) {
     bool alone = false;
     if (turnMs > 8.4 && jump > 8 && snap > 4 && busy < 0.55) { double first = 0; for (int k = 0; k < many - 1 && first == 0; ++k) if (loud[k] > 0.2 * full) first = half[k]; alone = first > 0 && std::max(b, c) > 1.15 * first; }
     if (!falling && !alone) return false;
+    fell = falling; after = since / sr; on = tail = 0; // (after: from where it began, as the next may come soon)
     level = 0; for (int k = 0; k < many; ++k) level = std::max(level, loud[k]);
-    hz = 500 / (c * std::clamp(c / b, 1.0, 1.12)); after = tail = 0; // (it goes on falling)
-    // the low band's own turn at that pitch, and how long ago it went through nothing
-    const double r = hz / LOWS;
-    turn = side + s88m::atan2(std::sqrt(2.0) * r, 1 - r * r) - s88m::atan2(BOTTOM, hz) + TAU * hz * (since - at) / sr;
+    hz = 500 / (c * std::clamp(c / b, 1.0, 1.12)); // (it goes on falling)
+    turn = turnAt(hz, side, since - at);
     return true;
 }
 
@@ -185,8 +201,9 @@ public:
         soon = 1 - s88m::exp(-ctl / (0.0004 * sr));
         topA = float(1 - s88m::exp(-TAU * 900 / fast)); dampA = float(1 - s88m::exp(-TAU * 5000 / fast)); dcA = part(1 / (TAU * 5), sr);
         keyA = part(1 / (TAU * 90), sr); pkFall = 1 - part(0.06, sr); msK = part(0.01, sr);
-        glueUp = 1 - s88m::exp(-ctl / (0.012 * sr)); glueDown = 1 - s88m::exp(-ctl / (0.14 * sr));
+        glueUp = 1 - s88m::exp(-ctl / (0.027 * sr)); glueDown = 1 - s88m::exp(-ctl / (0.14 * sr));
         slide = s88m::exp(-ctl / (0.022 * sr));
+        asideK = part(0.008, sr); asideBack = part(0.002, sr); { const double g = s88m::tan(TAU / 2 * 150 / sr), k = std::sqrt(2.0); lowG[0] = 1 / (1 + g * (g + k)); lowG[1] = g * lowG[0]; lowG[2] = g * lowG[1]; }
         rise = 1 / (0.004 * sr); let = 1 / (0.012 * sr);
         reset();
     }
@@ -212,20 +229,20 @@ public:
         float most = 0;
         const double down = 1 / (0.003 * sr), back = 1 / (0.006 * sr);
         for (int i = 0; i < n; ++i) {
-            if (want != kind) { swap -= down; if (swap <= 0) { kind = want; swap = 0; fresh = true; tick = 0; } }
+            // (another kind: the drive alone leaves and comes back, and the kit goes on)
+            if (want != kind) { swap -= down; if (swap <= 0) { kind = want; swap = 0; other = true; tick = 0; } }
             else if (swap < 1) swap = std::min(1.0, swap + back);
             if (tick-- <= 0) { tick = TICK - 1; settle(p, c); }
             const double x[2] = { fin(double(xl[i])), fin(double(xr[i])) };
             double e[2], d[2];
             sample(x, e, d, i);
             for (int k = 0; k < 2; ++k) dry[k][i] = float(d[k]);
-            if (swap < 1) for (int k = 0; k < 2; ++k) e[k] = std::clamp(d[k] + (e[k] - d[k]) * swap, -1.0, 1.0);
             yl[i] = float(e[0]); yr[i] = float(e[1]);
             most = std::max(most, std::max(std::fabs(yl[i]), std::fabs(yr[i])));
             if (!std::isfinite(yl[i]) || !std::isfinite(yr[i])) { calm(); begin(p); yl[i] = dry[0][i] = float(x[0]); yr[i] = dry[1][i] = float(x[1]); most = 1; }
         }
-        up.flush();
-        for (f4* s : { &topS, &dampS }) *s = simd::sel(simd::abs(*s) < 1e-20f, f4 {}, *s);
+        up.flush(); kick.rest(); if (std::fabs(punch) < 1e-20) punch = 0;
+        for (f4* s : { &topS, &dampS, &dampT }) *s = simd::sel(simd::abs(*s) < 1e-20f, f4 {}, *s);
         // (nothing in, nothing out, and no tone on its way: it stops)
         quiet = in <= 1e-7f && most < 2e-7f && !tone[0].on && !tone[1].on ? quiet + n : 0;
         if (quiet > int(0.25 * sr)) { calm(); asleep = true; quiet = 1; }
@@ -236,32 +253,35 @@ private:
     Over4 up; Mean drive, crunch, clip; Kick kick;
     float dry[2][256] = {};
     double sm[COUNT] = {}, easy = 1, easyOut = 1, swap = 1; int kind = 0, tick = 0, quiet = 0, beat = 0;
+    bool other = false, shapes = false; double drove = -1, leveled = 1, gritted = -1, gritEven = 1;
     bool clipped = false, met = false, fresh = true, moving = false, asleep = false;
     Way into, level, rest, wet, bite, grit, dull, last, glued, thr;
     double attack = 0, sustain = 0, lean = 0, gritLean = 0, gritRest = 0; bool drives = false, crunches = false, dulls = false, listens = false;
     // punch
     double e1 = 0, e2 = 0, e3 = 0, fall1 = 0, up2 = 0, fall3 = 0, soon = 1, punch = 0; int hold = 0, hold1 = 0; Way push;
     // the filters at the high rate, and what is left of a leaning curve
-    f4 topS {}, dampS {}; float topA = 0, dampA = 0; double dc[2] = {}, dcA = 0;
+    f4 topS {}, dampS {}, dampT {}; float topA = 0, dampA = 0; double dc[2] = {}, dcA = 0;
     // glue
     double keyA = 0, key[2] = {}, before[2] = {}, pk = 0, ms = 0, pkFall = 0, msK = 0, gr = 0, glueUp = 0, glueDown = 0; Way cut;
     // the tone: two, so that one can leave as the next begins
-    struct Tone { bool on = false, leaves = false; double re = 1, im = 0, hz = 0, amp = 0, env = 0, in = 0, out = 1; } tone[2];
+    struct Tone { bool on = false, leaves = false; double re = 1, im = 0, hz = 0, amp = 0, env = 0, in = 0, out = 1, pull = 0, was = 0, mine = 0, last = 0, w = 0, back = 1; bool shy = false; int halves = 0, gains = 0, odds = 0; bool tied = false; } tone[2];
     int whose = 0; double note = 55, slide = 0, rise = 0, let = 0, ringC = 1, ringD = 0, step[2][2] = {};
     Way under;
+    double aside = 0, asideTo = 0, asideK = 0, asideBack = 0, lowG[3] = {}, low1[2] = {}, low2[2] = {}; // (how far the kick's own low end has stepped aside, and the band that is)
     TapGrSink* sink = nullptr; int sinkAt = 0;
 
     void begin(const float* p) { for (int q = 0; q < COUNT; ++q) sm[q] = double(p[q]); fresh = true; tick = 0; beat = 0; }
     void calm() {
         up.reset(); drive.calm(lean); crunch.calm(gritLean); clip.calm(0); kick.reset();
         e1 = e2 = e3 = punch = 0; hold = 0; push.go(1, 1, true); cut.go(1, 1, true);
-        topS = dampS = f4 {}; dc[0] = dc[1] = key[0] = key[1] = before[0] = before[1] = pk = ms = gr = 0;
+        topS = dampS = dampT = f4 {}; dc[0] = dc[1] = key[0] = key[1] = before[0] = before[1] = pk = ms = gr = 0;
         for (Tone& t : tone) t = Tone();
+        aside = asideTo = low1[0] = low1[1] = low2[0] = low2[1] = 0;
         quiet = 0; beat = 0; asleep = false; fresh = true;
     }
     // every sixteen samples: the settings on their way, and what follows from them
     void settle(const float* p, const FxCtx& c) {
-        bool moved = fresh;
+        bool moved = fresh || other;
         for (int q = 0; q < COUNT; ++q) {
             const double to = p[q] == p[q] ? double(p[q]) : 0, d = to - sm[q];
             if (std::fabs(d) < 1e-9) continue;
@@ -280,31 +300,37 @@ private:
         const double* v = sm;
         // (over its first 3 dB the curve comes in beside the sound as it is, so none is none)
         const double db = lin(v[DRIVE], 0, 36), g = gain(db) * INTO[kind];
-        if (fresh) { lean = LEAN[kind]; drive.calm(lean); }
-        with(kind, [&](const auto& q) { go(rest, q.f(curve::all(lean))[0]); go(level, evened(q, USUAL, g, lean)); return 0; });
-        go(into, g); go(wet, std::min(1.0, db / 3)); drives = wet.end > 0 || wet.v > 0;
+        const bool now = fresh || other;
+        if (now) { lean = LEAN[kind]; drive.calm(lean); }
+        if (now || db != drove) { drove = db; with(kind, [&](const auto& q) { rest.go(q.f(curve::all(lean))[0], TICK, now); leveled = evened(q, USUAL, g, lean); return 0; }); }
+        level.go(leveled, TICK, now); into.go(g, TICK, now); go(wet, std::min(1.0, db / 3)); drives = wet.end > 0 || wet.v > 0;
         attack = lin(v[ATTACK], -12, 12); sustain = lin(v[SUSTAIN], -24, 24);
-        const double k = u01(v[CRUNCH]), cg = gain(8 + 28 * k);
+        shapes = attack != 0 || sustain != 0;
+        const double k = u01(v[CRUNCH]), cg = gain(8 + 20 * k);
+        if (k != gritted) { gritted = k; gritEven = evened(curve::Diode(), USUAL_TOP, cg, 0.25); }
         gritLean = 0.25; gritRest = curve::Diode::f(curve::all(gritLean))[0]; if (fresh) crunch.calm(gritLean);
-        go(bite, cg); go(grit, gain(2.5 * k) * std::min(1.0, 1.6 * k) * evened(curve::Diode(), USUAL_TOP, cg, gritLean)); go(top, 1 - std::min(1.0, 1.6 * k)); crunches = k > 0 || top.v < 1;
+        go(bite, cg); go(grit, gain(2.5 * k) * std::min(1.0, 1.6 * k) * gritEven); go(top, 1 - std::min(1.0, 1.6 * k)); crunches = k > 0 || top.v < 1;
         // (2.5 dB: what the hats lose to the snare, when both are bent as one)
-        go(dull, gain(-lin(v[DAMP], 0, 24))); dulls = dull.end < 1 || dull.v < 1;
+        go(dull, gain(-lin(v[DAMP], 0, 12))); dulls = dull.end < 1 || dull.v < 1;
         go(under, lin(v[UNDER], 0, 1.5)); listens = under.end > 0 || under.v > 0;
         const double T = lg(v[RING], 0.05, 4) * sr, far = s88m::exp(-5.0); // (it falls 43 dB and then to nothing: at T there is none)
         ringC = s88m::exp(-5 / T); ringD = far / (1 - far) * (1 - ringC);
         go(glued, u01(v[GLUE])); go(thr, lin(v[HOLD], -40, 0));
-        go(last, gain(lin(v[OUTPUT], -24, 24) - glued.end * down(-18, thr.end)));
-        fresh = false;
+        go(last, gain(lin(v[OUTPUT], -24, 24) - glued.end * std::max(-6.0, down(-18, thr.end))));
+        fresh = other = false;
     }
     Way top; Way* const ways[12] = { &into, &level, &rest, &wet, &bite, &grit, &top, &dull, &last, &glued, &thr, &under };
     static double down(double x, double t) { const double o = x - t; return o < -4 ? 0 : o > 4 ? -0.6 * o : -0.6 * (o + 4) * (o + 4) / 16; } // (2.5:1, a soft knee of 8 dB)
 
     // every four samples: what is worked out in logarithms
     void slow() {
+        if (!shapes && std::fabs(punch) < 1e-3) { punch = 0; if (push.v != 1) push.go(1, ctl, false); else push.stop(); }
+        else {
         const double eps = 3e-4, rises = e1 > 0 ? s88m::log((e1 + eps) / (e2 + eps)) : 0, tail = s88m::log((e3 + eps) / (e1 + eps)) * LOG_DB;
         const double to = attack * (1 - s88m::exp(-std::max(0.0, rises) / 0.7)) + sustain / 24 * std::clamp(tail, 0.0, sustain < 0 ? 36.0 : 24.0);
         punch += (to - punch) * soon;
         push.go(gain(punch), ctl, false);
+        }
         if (glued.v > 0 || gr < -1e-3) {
             const double lv = LOG_DB / 4 * s88m::log((pk + 1e-9) * (pk + 1e-9) * (ms + 1e-12)), want = glued.v > 0 ? down(lv, thr.v) : 0;
             gr += (want - gr) * (want < gr ? glueUp : glueDown);
@@ -312,10 +338,29 @@ private:
         cut.go(gain(gr * glued.v), ctl, false);
         for (int k = 0; k < 2; ++k) if (tone[k].on) {
             Tone& t = tone[k];
-            t.hz = note + (t.hz - note) * slide;
-            const double w = TAU * t.hz / sr, m = 1.5 - 0.5 * (t.re * t.re + t.im * t.im);
-            t.re *= m; t.im *= m; step[k][0] = s88m::cos(w); step[k][1] = s88m::sin(w);
+            if (!t.tied && t.hz != note) { t.hz = note + (t.hz - note) * slide; if (std::fabs(t.hz - note) < 1e-3) t.hz = note; }
+            const double w = TAU * t.hz / sr + t.pull, m = 1.5 - 0.5 * (t.re * t.re + t.im * t.im);
+            t.re *= m; t.im *= m; if (w != t.w) { t.w = w; step[k][0] = s88m::cos(w); step[k][1] = s88m::sin(w); }
         }
+    }
+    // the kick's low end went through nothing. The tone turns with it for as long as the two are of a height, or one would take from
+    // the other. Once it is as high as the kick and outlasts it, the kick's own low end steps aside, and then the tone goes to its
+    // own note. It goes too when what is there does not die away as a kick does
+    void follow() {
+        Tone& t = tone[whose]; if (!t.on || t.leaves) { asideTo = 0; return; }
+        const double there = kick.loudNow * push.v, mine = t.amp * t.env * under.v, by = mine / std::max(1e-12, there), had = t.mine / std::max(1e-12, t.was);
+        double e = kick.turnNow - s88m::atan2(t.im, t.re); e -= TAU * std::floor(e / TAU + 0.5);
+        // (a drum of several tones comes back half a turn round)
+        t.shy = std::fabs(e) > 1.8 && by < (t.tied ? 1.6 : 1.0) && there > 0.02 * t.amp;
+        if (!t.tied) { asideTo = std::min(asideTo, std::clamp(2.3 - by, 0.0, 1.0)); if (by < 0.8) asideTo = 0; return; }
+        const bool still = ++t.halves > 8 && kick.loudNow > 0.995 * t.last && kick.loudNow > 0.5 * t.amp, odd = kick.hzNow > 1.25 * t.hz || kick.hzNow < 0.6 * t.hz, rose = odd && ++t.odds > 3; // (one odd turn of a kick that wobbles is ridden through)
+        if (!odd) t.odds = 0;
+        t.gains = t.halves > 1 && by >= had ? t.gains + 1 : 0;
+        t.tied = !(by > 8 || (by > 1.2 && (t.gains > 1 || by > 2) && aside > 0.9) || still || rose);
+        asideTo = still || rose || by > 8 ? 0 : t.gains > 1 || by > 2 || asideTo > 0 ? std::clamp((by - 0.95) / 0.2, 0.0, 1.0) : 0;
+        t.mine = mine; t.was = there; t.last = kick.loudNow; t.pull = 0;
+        if (!t.tied || odd) return;
+        t.hz = std::clamp(kick.hzNow, 20.0, 160.0); t.pull = 0.8 * e * 2 * t.hz / sr; // (made good by the next time)
     }
     double hum() {
         double sum = 0;
@@ -326,16 +371,17 @@ private:
             if (t.leaves) t.out -= let;
             t.env = t.env * ringC - ringD;
             if (t.env <= 0 || t.out <= 0) { t = Tone(); continue; }
-            sum += t.im * t.amp * t.env * t.in * t.out;
+            t.back += ((t.shy ? 0.0 : 1.0) - t.back) * asideBack; // (it steps back while it stands against the kick)
+            sum += t.im * t.amp * t.env * t.in * t.out * t.back;
         }
         return sum;
     }
     void strike(double loud, double hz, double turn) {
-        tone[whose].leaves = true; whose ^= 1;
+        tone[whose].leaves = true; tone[whose].tied = false; tone[whose].pull = 0; whose ^= 1;
         Tone& t = tone[whose]; t = Tone();
-        t.on = true; t.env = 1; t.amp = loud; t.hz = std::clamp(hz, note * 0.5, note * 2.2);
+        t.on = t.tied = true; t.env = 1; t.amp = loud; t.hz = std::clamp(hz, 20.0, 160.0);
         t.re = s88m::cos(turn); t.im = s88m::sin(turn);
-        const double w = TAU * t.hz / sr; step[whose][0] = s88m::cos(w); step[whose][1] = s88m::sin(w);
+        const double w = t.w = TAU * t.hz / sr; step[whose][0] = s88m::cos(w); step[whose][1] = s88m::sin(w);
     }
 
     void sample(const double x[2], double out[2], double dryOut[2], int i) {
@@ -349,6 +395,7 @@ private:
         if (listens) {
             if (kick.run(0.5 * (x[0] + x[1]))) { strike(kick.level, kick.hz, kick.turn); if (sink) sink->pushHit(sinkAt + i, float(kick.level)); }
             else if (kick.held()) tone[whose].leaves = true;
+            else if (kick.passed) follow();
         }
         if (tone[0].on || tone[1].on) {
             low = hum() * under.v;
@@ -360,7 +407,7 @@ private:
         up.up(f4 { float(x[0]), float(x[1]), float(x[0]), float(x[1]) }, u);
         const int h = times / 2;
         if (moving) for (Way* w : ways) w->next();
-        const double g = into.v, lv = level.v, rs = rest.v, wt = wet.v, pu = push.next(), bi = bite.v, gt = grit.v, tp = top.v, du = dull.v;
+        const double g = into.v, lv = level.v, rs = rest.v, wt = wet.v * swap, pu = push.next(), bi = bite.v, gt = grit.v, tp = top.v, du = dull.v;
         d4 y[2] {};
         for (int k = 0; k < h; ++k) y[k] = d4 { double(u[2 * k][0]), double(u[2 * k][1]), double(u[2 * k + 1][0]), double(u[2 * k + 1][1]) };
         if (drives) with(kind, [&](const auto& c) { for (int k = 0; k < h; ++k) y[k] = y[k] * (1 - wt) + (drive.run(c, y[k] * g + lean) - rs) * (lv * wt); return 0; });
@@ -375,10 +422,12 @@ private:
         }
         if (dulls) {
             for (int k = 0; k < h; ++k) {
-                const f4 v = simd::tof(y[k]), first { v[0], v[1], 0, 0 }, second { v[2], v[3], 0, 0 };
-                const f4 l0 = dampS + (first - dampS) * dampA; dampS = l0 + (second - l0) * dampA;
-                const d4 lows { double(l0[0]), double(l0[1]), double(dampS[0]), double(dampS[1]) };
-                y[k] = lows + (y[k] - lows) * du;
+                for (f4* s : { &dampS, &dampT }) { // (one shelf after another, half the way each: its slope is twice as steep)
+                    const f4 v = simd::tof(y[k]), first { v[0], v[1], 0, 0 }, second { v[2], v[3], 0, 0 };
+                    const f4 l0 = *s + (first - *s) * dampA; *s = l0 + (second - l0) * dampA;
+                    const d4 lows { double(l0[0]), double(l0[1]), double((*s)[0]), double((*s)[1]) };
+                    y[k] = lows + (y[k] - lows) * du;
+                }
             }
         }
         // the constant that a leaning curve makes, out: under 5 Hz. Then the tone, and what holds them together
@@ -387,15 +436,28 @@ private:
             for (int c = 0; c < 2; ++c) dc[c] += ((sum[c] + sum[c + 2]) / times - dc[c]) * dcA;
             if (std::fabs(dc[0]) + std::fabs(dc[1]) < 1e-15) dc[0] = dc[1] = 0;
         }
-        const d4 add { low - dc[0], low - dc[1], low - dc[0], low - dc[1] };
         if (glued.v > 0) {
             double sq = 0, e = 0;
             for (int c = 0; c < 2; ++c) { key[c] += (before[c] - key[c]) * keyA; const double q = before[c] - key[c]; e = std::max(e, std::fabs(q)); sq += 0.5 * q * q; }
             pk = std::max(e, pk * pkFall); ms += (sq - ms) * msK;
-        }
-        const double og = cut.next() * last.v; before[0] = before[1] = 0;
+        } else key[0] = key[1] = pk = ms = 0; // (it begins anew when it is asked for again)
+        before[0] = before[1] = 0;
+        for (int k = 0; k < h; ++k) { before[0] += (y[k][0] + y[k][2]) / times; before[1] += (y[k][1] + y[k][3]) / times; }
+        before[0] -= dc[0]; before[1] -= dc[1]; // (the glue hears the kit, and not the note)
+        double less[2] = {};
+        if (tone[0].on || tone[1].on || aside > 1e-6) {
+            if (!tone[0].on && !tone[1].on) asideTo = 0;
+            const Tone& t = tone[whose]; const double far = std::min(asideTo, std::clamp((t.amp * t.env * under.v / std::max(1e-12, kick.height() * push.v) - 0.95) / 0.2, 0.0, 1.0)); // (never while the kick is the higher)
+            aside += (far - aside) * (far < aside ? asideBack : asideK);
+            for (int c = 0; c < 2; ++c) { // (all under 150 Hz: the low and the middle of a filter whose high is what stays)
+                const double v3 = before[c] - low2[c], v1 = lowG[0] * low1[c] + lowG[1] * v3, v2 = low2[c] + lowG[1] * low1[c] + lowG[2] * v3;
+                low1[c] = 2 * v1 - low1[c]; low2[c] = 2 * v2 - low2[c]; less[c] = aside * (v2 + std::sqrt(2.0) * v1);
+            }
+        } else aside = low1[0] = low1[1] = low2[0] = low2[1] = 0;
+        const d4 add { low - dc[0] - less[0], low - dc[1] - less[1], low - dc[0] - less[0], low - dc[1] - less[1] };
+        const double og = cut.next() * last.v;
         for (int k = 0; k < h; ++k) {
-            y[k] = y[k] + add; before[0] += (y[k][0] + y[k][2]) / times; before[1] += (y[k][1] + y[k][3]) / times;
+            y[k] = y[k] + add;
             y[k] = y[k] * og;
         }
         // (under 0.7 the clip is a straight line, whose mean over a step is its middle)

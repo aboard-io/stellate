@@ -127,6 +127,9 @@ static void loudness() {
     const Two t = drums(3); double g = dB(rms(run(P(), t).l) / rms(t.l)); std::printf("as it starts: %+.2f dB\n", g); check(std::fabs(g) < 1.5, "it starts about as loud", g);
     for (int c = 0; c < KINDS; ++c) { std::printf("  kind %d", c); for (int a = 0; a <= 100; a += 25) { P p = none(); p[KIND] = float(50 * c); p[DRIVE] = float(a); g = dB(rms(run(p, t).l) / rms(t.l)); std::printf(" %+5.1f", g); check(std::fabs(g) < 3, "drive is not a volume", g); } std::printf("\n"); }
 }
+static void kinds() { // another kind while OUT is far down: the kit is never let through as it came
+    P p = none(); p[DRIVE] = 40; p[OUTPUT] = 0; const Two t = sine(500, 0.3, 48000); const Two o = run(p, t, 48000, 128, [](P& q, int i) { q[KIND] = float(i / 4800 % 3 * 50); }); double most = 0, rest = rms(o.l, 3000, 4700); for (int i = 4800; i + 240 < 48000; i += 120) most = std::max(most, rms(o.l, i, i + 240)); check(dB(most / rest) < 4, "another kind is no burst", dB(most / rest));
+}
 static void punch() { // the front and the rest, apart; and the same at any level
     for (double loud : { 0.5, 0.05, 0.005 }) {
         Two t(48000); add(t, 0.1, [&](double s) { return loud * std::exp(-s * 8) * std::sin(2 * M_PI * 200 * s); }, 0.9, 48000);
@@ -154,6 +157,16 @@ static void under() {
         std::printf("under, note %d: %+.0f cents, %.1f dB of the kick, with it %s\n", midi, at, level, together > 0 ? "yes" : "NO");
         check(std::fabs(at) <= 8, "on its note", at); check(level > -20 && level < 3, "as loud as the kick is", level); check(was < 1e-7 && after == 0, "silent before, and after its time", after); check(together > 0, "in phase with the kick", together);
     }
+    // it never takes from the kick: whatever the kick and the note, what is under 200 Hz with it is not 1 dB less than without
+    { double least = 0; int many = 0, woke = 0; const auto near = [](const V& v, int at) { double s = 0; for (int i = -720; i < 720; ++i) s += (0.5 + 0.5 * std::cos(M_PI * i / 720)) * double(v[size_t(at + i)]) * double(v[size_t(at + i)]); return 10 * std::log10(s + 1e-12); };
+      P k = none(); for (double hz : { 42.0, 50.0, 55.0, 65.0 }) for (double deep : { 60.0, 100.0, 200.0 }) for (double falls : { 0.02, 0.035 }) for (double lasts : { 0.08, 0.15, 0.3 }) {
+        Two t(48000); double ph = 0; for (int i = 4800; i < t.n(); ++i) { const double s = i / 48000.0 - 0.1; ph += 2 * M_PI * (hz + deep * std::exp(-s / falls)) / 48000; t.l[size_t(i)] = t.r[size_t(i)] = float(0.5 * std::exp(-s / lasts) * std::sin(ph)); }
+        k[UNDER] = 0; const Two bare = run(k, t); double top = -200; for (int i = 4800; i < 47000; i += 240) top = std::max(top, near(bare.l, i));
+        for (int midi : { 24, 31, 36, 43 }) for (float u : { 33.f, 66.7f, 100.f }) for (float ring : { 30.f, 52.f, 80.f }) { k[UNDER] = u; k[NOTE] = float(midi - 24) / 24 * 100; k[RING] = ring; const Two w = run(k, t); ++many; woke += w.l != bare.l; for (int i = 4800; i < 47000; i += 240) { const double b = near(bare.l, i); if (b > top - 24) least = std::min(least, near(w.l, i) - b); } }
+      }
+      std::printf("under, on %d kicks and notes: %d woke it, the least of the two together %.2f dB of the kick\n", many, woke, least); check(least > -1, "the note never takes from the kick", least); check(woke == many, "each of them woke it", woke); }
+    // kicks close together, each with its note, and none let go
+    for (double sr : { 48000.0, 96000.0 }) for (double gap : { 0.08, 0.12, 0.16 }) { Kick d; d.prepare(sr); Two t(int(sr * 1.3)); for (int j = 0; j < 6; ++j) { double ph = 0; for (int i = 0; i < int(gap * sr); ++i) { const double s = i / sr; ph += 2 * M_PI * (50 + 130 * std::exp(-s / 0.03)) / sr; t.l[size_t(int((0.1 + j * gap) * sr) + i)] = float(0.5 * std::exp(-s / 0.06) * std::sin(ph)); } } int hits = 0, lets = 0; for (float x : t.l) { hits += d.run(double(x)); lets += d.held(); } check(hits == 6 && lets == 0, "six kicks close together", hits * 10 + lets); }
     // the song's key
     { Two t(96000); kick(t, 0.1, 0.4, 48); p[RING] = 100; p[KEY] = 100; p[NOTE] = 37.5; const Two o = run(p, t, 48000, 128, nullptr, 7), n = run(p, t, 48000, 128, nullptr, 9); check(bin(o.l, 40000, 24000, 48.999, 48000) > 3 * bin(o.l, 40000, 24000, 55, 48000) && bin(n.l, 40000, 24000, 55, 48000) > 3 * bin(n.l, 40000, 24000, 48.999, 48000), "it follows the key"); p[KEY] = 0; p[RING] = 60; }
     // what is no kick: hats, a snare, a hum; a bass that plays its line
@@ -174,6 +187,11 @@ static void glue() { // what is 20 dB apart is nearer, and it is no louder
     const Two o = run(p, t); const double apart = dB(rms(o.l, 60000, 70000) / rms(o.l, 84000, 94000)); const Two d = drums(3); const double g = dB(rms(run(p, d).l) / rms(d.l)); std::printf("glue: 20 dB is %.1f, drums %+.1f dB\n", apart, g); check(apart < 14, "glue holds", apart); check(std::fabs(g) < 3, "and is no volume", g);
     // it does not hear a low end for more than it is
     const auto by = [&](double hz) { const Two a = sine(hz, 0.3, 48000); return dB(rms(run(p, a).l, 24000) / rms(a.l, 24000)); }; check(by(40) - by(400) > 3, "a low end does not pump it", by(40) - by(400));
+    // nor does the note: the hats over it stand as they did
+    { Two k(96000), h(96000); kick(k, 0.1, 0.4, 50); for (int i = 0; i < 96000; ++i) h.l[size_t(i)] = h.r[size_t(i)] = float(0.02 * std::sin(2 * M_PI * 6000 * i / 48000)); Two t = k; for (int i = 0; i < 96000; ++i) { t.l[size_t(i)] += h.l[size_t(i)]; t.r[size_t(i)] += h.r[size_t(i)]; }
+      P a = none(); a[GLUE] = 100; a[HOLD] = 20; a[RING] = 90; P b = a; b[UNDER] = 100; const Two x = run(a, t), y = run(b, t); double most = 0; for (int at = 6000; at < 80000; at += 4000) most = std::max(most, std::fabs(dB(bin(x.l, at, 4000, 6000, 48000) / bin(y.l, at, 4000, 6000, 48000)))); std::printf("glue: the note moves the hats by %.2f dB\n", most); check(most < 0.1, "the glue does not hear the note", most); }
+    // off for a while and on again: no dip as it comes back
+    { Two a = sine(400, 0.4, 96000); for (int i = 24000; i < 96000; ++i) a.l[size_t(i)] = a.r[size_t(i)] = 0.02f * a.l[size_t(i)]; P s = none(); s[GLUE] = 100; s[HOLD] = 40; const Two o = run(s, a, 48000, 128, [](P& q, int i) { q[GLUE] = i > 23000 && i < 72000 ? 0.f : 100.f; }); const double dip = dB(rms(o.l, 72000 + 600, 72000 + 1200) / rms(o.l, 90000, 96000)); check(std::fabs(dip) < 1, "on again without a dip", dip); }
 }
 static void asleep() {
     auto f = fxl::makeMortar(); f->prepare(48000); FxCtx c; P p = full(); p[RING] = 100; Two t = drums(0.1); float a[96], b[96]; for (int i = 0; i < 4800; i += 96) f->process(p.p, &t.l[size_t(i)], &t.r[size_t(i)], a, b, 96, c);
@@ -191,7 +209,7 @@ static void folding() { // what folds back under a tone of 5001 Hz driven 18 dB:
 }
 int main() {
     std::vector<std::thread> t;
-    for (void (*f)() : { off, lateness, pieces, sides, ill, loudness, punch, tops, under, glue, asleep, clicks, folding }) t.emplace_back(f);
+    for (void (*f)() : { off, kinds, lateness, pieces, sides, ill, loudness, punch, tops, under, glue, asleep, clicks, folding }) t.emplace_back(f);
     t.emplace_back([] { anything(48000, 1, 120); }); t.emplace_back([] { anything(44100, 2, 60); }); t.emplace_back([] { anything(96000, 3, 50); });
     for (auto& x : t) x.join();
     if (bad) std::printf("%d FAILED\n", int(bad)); else std::printf("all passed\n");

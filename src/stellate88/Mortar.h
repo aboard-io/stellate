@@ -25,6 +25,11 @@ public:
     double hz = 0;      // its pitch now
     double turn = 0;    // where in its turn it stands, radians
     bool held() const { return let; } // (true once, 0.12 s on: it stayed as loud as it was, so it was no kick)
+    // of the low end at any time, when it goes through nothing: its height, its pitch and where in its turn it stands
+    bool passed = false;
+    double loudNow = 0, hzNow = 0, turnNow = 0;
+    double height() const { return e1; } // (how high it is, held for a moment)
+    void rest(); // (once a block: what is too small to hear is nothing)
     // (the lab's: what was asked, whatever the answer)
     struct Asked { double jump = 0, snap = 0, busy = 0, full = 0, half[8] = {}, loud[8] = {}; int many = 0; bool yes = false; } last;
     int asked = 0;
@@ -37,8 +42,9 @@ private:
     double snapA = 0, sa = 0, sb = 0;                                                           // the band over it
     double e1 = 0, e2 = 0, h1 = 0, h2 = 0, fall1 = 0, up2 = 0, fall2 = 0, fallH = 0, upH2 = 0, fallH2 = 0; // how loud each is, now and lately
     double before = 0, busy = 0, busyK = 0, high = 0, highFall = 0;
-    double jump = 0, snap = 0, full = 0, peak = 0, at = 0, half[MOST] = {}, loud[MOST] = {}, since = 0, after = 0, tail = 0; int many = 0;
-    bool asking = false, armed = true, let = false, falling = false;
+    double jump = 0, snap = 0, full = 0, peak = 0, at = 0, half[MOST] = {}, loud[MOST] = {}, since = 0, after = 0, on = 1, tail = 0, count = 0, top = 0, half1 = 0, half2 = 0, was = 0, longest = 0; int many = 0, slid = 0;
+    bool asking = false, armed = true, let = false, falling = false, fell = false;
+    double turnAt(double pitch, double side, double ago) const;
 };
 } // namespace mortar
 namespace fxl { std::unique_ptr<Fx> makeMortar(); }
