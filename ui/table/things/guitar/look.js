@@ -77,7 +77,7 @@ S88TableLook('guitar', {
     P.part('tiesWound', 'silver'); P.part('tiesPlain', 'nylon'); P.part('runs', 'springSteel');
     const y0 = placeAt(t), at = capo(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
-      const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
+      const q = k.s[i], raw = t.told.length > 11 ? t.told[i] % 512 : 0, gone = told && t.told[i] >= 512, held = raw % 32, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
       if (plucks !== q.plucks) { if (q.plucks != null) { q.by = raw >= 256; q.go = 0; if (!q.by) q.way = -q.way; } q.plucks = plucks; } q.go = Math.min(1, q.go + t.dt * 6.5);
       if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
       const wound = i < 3, material = wound ? 'metal' : 'enamel', colour = wound ? SILVER : 'cream', thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);

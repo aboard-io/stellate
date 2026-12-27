@@ -142,11 +142,11 @@ public:
         self = i;
         if (!band) { if (limbed) { limbless(); chosen = whose; } held_(i); return; }
         Player& p = player[i < 0 ? MOST_THINGS : i];
-        limbless(); down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; note = p.note;
+        limbless(); down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; blown = false; note = p.note;
         chosen = p.on ? i : -1;
         held_(i);
     }
-    void alone() { limbless(); band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
+    void alone() { limbless(); blown = false; band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
 
     // ---- limbs: machines that push, pull or hold parts of a thing (Thing.h, Hold; Player.h). Their keys are the thing's as a track's are
     struct Limbs {
@@ -514,20 +514,23 @@ public:
 
 private:
     // the keys of the thing whose turn it is: a player's and a machine's
-    uint32_t both[4] = {};
+    uint32_t both[4] = {}, were[4] = {};
     bool limbed = false, shared = false;
     void held_(int i) {
+        if (holds(i, MOUTH)) { if (!blown) mouth = breath; blown = true; breath = limbs[i].hold[MOUTH].to; } // (a machine's bellows)
+        else if (blown) { breath = mouth; blown = false; }
         if (i < 0 || !limbs[i].any()) return;
         shared = chosen == i; limbed = true;
-        for (int k = 0; k < 4; ++k) both[k] = (shared ? down[k] : 0) | limbs[i].keys[k];
+        for (int k = 0; k < 4; ++k) were[k] = both[k] = (shared ? down[k] : 0) | limbs[i].keys[k];
         own = down; mine = i; down = both; chosen = i;
     }
     void limbless() { // (a key that the thing itself has marked as down is the player's)
-        if (limbed && shared) for (int k = 0; k < 4; ++k) own[k] |= both[k] & ~limbs[mine].keys[k];
+        if (limbed && shared) for (int k = 0; k < 4; ++k) own[k] |= both[k] & ~were[k];
         if (limbed) down = own;
         limbed = false;
     }
     uint32_t* own = keys; int mine = 0;
+    float mouth = -1; bool blown = false;
     // how much of the way from thing i to p goes through thing j: 0 none, 1 through its middle
     float covers(int i, Vec p, int j) const {
         const Put &a = put[i], &b = put[j];

@@ -29,10 +29,11 @@ const POSES = {
   kick: [0, 50, 100].flatMap(PLACE => [0, 100].map(PILLOW => ({ set: { PLACE, PILLOW } }))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
-const ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], kick: ['shaft', 'felt', 'wood', 'collar'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft', 'sleeve_', 'rod', 'eye', 'tele', 'crank'], // (arms that play, over whatever they reach)
+const LIMBS = ['pole', 'ball', 'pin', 'disc', 'nut', 'coil', 'block', 'cam', 'axle', 'works', 'sprocket'], ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], kick: ['shaft', 'felt', 'wood', 'collar'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft', 'sleeve_', 'rod', 'eye', 'tele', 'crank'], // (arms that play, over whatever they reach)
   airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
   // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
-  mallets: ['eye', 'arm', 'head', 'back', 'sticker'], axe: ['eye', 'haft', 'butt', 'weight', 'blade', 'grip'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass', 'shaft', 'bevel', 'crown'], anvil: ['jib', 'jibEnd', 'stay', 'pulley', 'line', 'bend', 'ring', 'anvil'], boot: ['arm', 'bone', 'coil', 'boot', 'sole', 'lace', 'bow', 'loop'] };
+  mallets: ['eye', 'arm', 'head', 'back', 'sticker'], axe: ['eye', 'haft', 'butt', 'weight', 'blade', 'grip'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass', 'shaft', 'bevel', 'crown'], anvil: ['jib', 'jibEnd', 'stay', 'pulley', 'line', 'bend', 'ring', 'anvil'], boot: ['arm', 'bone', 'coil', 'boot', 'sole', 'lace', 'bow', 'loop'],
+  foot: [...LIMBS, 'last', 'board', 'shaft', 'felt', 'hub', 'axis'], sticks: [...LIMBS, 'stick', 'grip'], slide: [...LIMBS, 'rack', 'clip', 'boom', 'pinion', 'yoke', 'plate', 'pleat', 'shelf'], bow: [...LIMBS, 'wheel', 'slot', 'cap', 'cuff'], fingers: [...LIMBS, 'pad', 'cupped'], picks: [...LIMBS, 'wheel', 'picks'] };
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {

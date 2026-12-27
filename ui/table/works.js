@@ -92,5 +92,28 @@ const cam = (P, name, up, c, z, wheel) => {
 const latch = (P, at, z, free, secs) => { P.in({ x: at[0], y: at[1], z, tip: -0.45 * free }, () => { P.part('hook', 'springSteel'); P.part('hooked', 'enamel', 'blue', { x: 1.8 }); }); const sway = free * 0.5 * Math.sin(secs * 21); P.in({ x: at[0] + 1.8 * Math.cos(0.45 * free), y: at[1] - 1.8 * Math.sin(0.45 * free), z, roll: sway }, () => { P.part('wire', 'springSteel', null, { y: -4, size: [1, 4, 1] }); P.part('lead', 'metal', [0.25, 0.26, 0.28], { y: -4 }); }); };
 /** how far out its hook is: shaken out when the blow comes, and back in while it is wound */
 const freed = (t, falls) => { const l = t.told[2]; return l >= 0 && l < falls ? 1 : clamp((t.told[5] || 0) * 3, 0, 1); };
-root.S88Works = { CAMS, rollerAt, height, turned, out, more, shapes, between, chain, drive, cam, latch, freed };
+// ---------------------------------------------------------------- the players' limbs (Player.h: Slide, Sticks, Foot, Bow, Fingers, Picks)
+/** a round bar between any two places, by a shape that is 1 high */
+const beam = (P, name, material, colour, a, b, thick = 1) => {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1e-3;
+  P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [thick, l, thick] }));
+};
+const ball = (P, material, colour, at, r = 1) => P.part('ball', material, colour, { x: at[0], y: at[1], z: at[2], size: [r, r, r] });
+/** two bars and the joint between them, from a to b. bend: which way the joint goes out; long: both of them. Farther than that, they are straight. Gives where the joint is */
+const limb = (P, a, b, long, bend = [0, 1, 0], thick = 1, material = 'springSteel') => {
+  const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1e-3, u = d.map(v => v / l), k = bend[0] * u[0] + bend[1] * u[1] + bend[2] * u[2], s = bend.map((v, i) => v - k * u[i]), m = Math.hypot(...s) || 1, h = Math.sqrt(Math.max(0, long * long / 4 - l * l / 4));
+  const e = a.map((v, i) => v + d[i] / 2 + s[i] / m * h); beam(P, 'pole', material, null, a, e, thick); beam(P, 'pole', material, null, e, b, thick * 0.85); ball(P, 'brass', null, e, 0.75 * thick); return e;
+};
+/** the i-th number of two bytes that a player tells (Player.h, put), and a place: as the look has it, its height in the middle */
+const far = (t, i) => (t.more(i) * 256 + t.more(i + 1)) / 64 - 500, place = (t, i) => { const p = [far(t, i), far(t, i + 4), far(t, i + 2)]; return t.more(i) || t.more(i + 1) ? p : null; };
+/** seconds until its next stroke, -1 not known, and since the last: told now and then, and counted on between */
+const due = t => { const l = t.told[2] ?? -1, a = t.told[3] ?? 9, k = t.keep; if (t.still || !t.told.length) return [-1, 9]; if (k.l0 !== l || k.a0 !== a) { k.l0 = l; k.a0 = a; k.l = l; k.a = a; } else { k.l = l < 0 ? -1 : Math.max(0, k.l - t.dt); k.a += t.dt; } return [k.l, k.a]; };
+/** what they are made of besides */
+const player = K => {
+  const rod = (r, z0, z1, n = 14) => K.join([K.lathe([[0.001, z0], [r, z0], [r, z1], [0.001, z1]], n), K.roll(Math.PI / 2)]);
+  return { pole: K.lathe([[0.001, 0], [0.5, 0], [0.5, 1], [0.001, 1]], 14), ball: K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 12; return [Math.max(0.001, Math.cos(a)), Math.sin(a)]; }), 20), pin: rod(0.45, -1, 1),
+    disc: K.join([rod(1, -0.5, 0.5, 40)], [rod(0.3, -1.2, 1.2)]), nut: K.join([K.lathe([[0.001, -0.9], [1, -0.9], [1.1, -0.6], [1.1, 0.6], [1, 0.9], [0.001, 0.9]], 6)], ...[1, -1].map(s => [K.box(1.6, 1, 0.4, 0.18), K.at(s * 1.6, 0, 0)])),
+    coil: K.tube(Array.from({ length: 121 }, (_, i) => { const a = i / 120 * 11 * TAU; return [Math.cos(a), i / 120, Math.sin(a)]; }), 0.16, 6), block: K.box(1, 1, 1, 0.08) };
+};
+root.S88Works = { beam, ball, limb, far, place, due, player, CAMS, rollerAt, height, turned, out, more, shapes, between, chain, drive, cam, latch, freed };
 })();

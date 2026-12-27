@@ -1,0 +1,45 @@
+# A wheel of six picks for a guitar. It runs along to the next string and turns by one.
+# @title Picks
+# @about A wheel of six picks for a guitar. It runs along to the next string and turns by one.
+thing picks v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob HARD = 50
+  native picks
+  stands 22 22 52
+  weighs 4300
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 42
+  solid cylinder 0 0 6 1.8 42
+  solid box 2 0 44 6 6 7
+  price 0.6
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 2 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "Rolls"
+  mark TUNE 50 "Open strings"
+  mark TUNE 100 "Tremolo"
+  control HARD "Hard" linear 5 100 "%" "How hard it plucks."
+  main HARD
+  group "Plays" TUNE
+  group "Stroke" HARD
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle HARD up
+  preset "By the fire" TUNE 0 HARD 45
+  preset "Only the strings" TUNE 1 HARD 50
+  preset "Tremolo" TUNE 2 HARD 55
+  preset "Wire cutters" TUNE 2 HARD 100 WORN 85 WEAR 60
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."

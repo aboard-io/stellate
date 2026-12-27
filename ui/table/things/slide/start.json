@@ -1,0 +1,55 @@
+{
+  "id": "slide-trombone",
+  "name": "An arm for the trombone",
+  "from": "KEYS",
+  "brings": {
+    "bpm": 92
+  },
+  "things": [
+    {
+      "slot": 0,
+      "kind": "trombone",
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "set": {}
+    },
+    {
+      "slot": 1,
+      "kind": "slide",
+      "x": -42,
+      "y": 8,
+      "turn": 0,
+      "set": {}
+    },
+    {
+      "slot": 2,
+      "kind": "out",
+      "x": 80,
+      "y": 40
+    }
+  ],
+  "strings": [
+    [
+      0,
+      0,
+      2,
+      0,
+      60,
+      0
+    ]
+  ],
+  "mics": [
+    [
+      -50,
+      80,
+      120
+    ],
+    [
+      60,
+      80,
+      110
+    ]
+  ],
+  "bars": 16
+}

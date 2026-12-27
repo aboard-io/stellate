@@ -38,7 +38,7 @@ class Cello : public Thing {
         float vel = 0.7f;
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
-        uint32_t played = 0, blows = 0;
+        uint32_t played = 0, blows = 0, cut = 0; // (cut: which strings are no more)
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -98,7 +98,9 @@ class Cello : public Thing {
     void take(World& w, int note, float how, bool legato) {
         if (note < OPEN[0]) note += 12 * ((OPEN[0] - note + 11) / 12); // (it has nothing lower)
         note = std::min(note, 84);
-        const int s = stringOf(note);
+        int s = stringOf(note);
+        while (s >= 0 && b.cut >> s & 1) --s; // (that string is no more: the next one below, farther up)
+        if (s < 0) { while (s + 1 < STRINGS && b.cut >> (s + 1) & 1) ++s; if (++s >= STRINGS) return; note = std::max(note, OPEN[s]); }
         if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = 0.55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
@@ -228,7 +230,12 @@ public:
         if (what == PLUCK) pull(w, s, std::max(2.5f, at * 0.28f * LONG * 100), std::clamp(how, 0.05f, 1.f));
         else if (how > 0) for (auto* l : { &voice, &pizz }) if (Voice& v = (*l)[size_t(s)]; v.on && v.held && (l == &pizz || s != b.string || b.note < 0)) v.held = false; // (one that rests on it stops it)
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 12) / 75, Rung::softOf(q.with), q.when); return true; }
+    void parted(World& w, const Blow& q) { // (a blade across a string)
+        if (q.sharp < 0.5f || q.joules() < 0.8f) return;
+        const int s = std::clamp(int(w.me().local(q.met.on ? q.met.at : q.at).x / 0.9f + 2), 0, STRINGS - 1);
+        b.cut |= 1u << s; if (!w.silent && voice[size_t(s)].on) { voice[size_t(s)].held = false; tell_(w, s, STEP); }
+    }
+    bool struck(World& w, const Blow& q) override { parted(w, q); if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 12) / 75, Rung::softOf(q.with), q.when); return true; }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
         if (part != BOW && part != STOPS) return false;
         while (note >= 0 && note < OPEN[0]) note += 12;
@@ -281,8 +288,8 @@ public:
     int tell(float* to) const override {
         to[0] = float(b.string); to[1] = b.stop; to[2] = b.bow; to[3] = b.down;
         for (int s = 0; s < STRINGS; ++s) { const Voice &v = voice[size_t(s)], &p = pizz[size_t(s)]; to[4 + s] = std::min(1.f, (v.on ? v.heard * 3 : 0) + (p.on ? p.down : 0)); }
-        to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3);
-        return 10;
+        to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3); to[10] = float(b.cut);
+        return 11;
     }
 };
 

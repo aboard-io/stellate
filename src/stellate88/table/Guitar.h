@@ -29,7 +29,7 @@ class Guitar : public Thing {
         { 560, 0.06f, 0.6f, 3 }, { 790, 0.05f, 0.5f, 2 }, { 1130, 0.04f, 0.4f, 4 }, { 1700, 0.03f, 0.3f, 5 }, { 2600, 0.02f, 0.2f, 6 } };
     struct Body {
         struct String { int fret = 0, note = -1, asked = -1; float vel = 0; uint32_t plucks = 0; uint32_t born = 0; long left = -99999; bool by = false; } s[STRINGS]; // (left: when its finger was last down; by: a hand plucked it)
-        uint32_t played = 0, blows = 0;
+        uint32_t played = 0, blows = 0, cut = 0; // (cut: which strings are no more)
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -64,7 +64,7 @@ class Guitar : public Thing {
         while (note > OPEN[STRINGS - 1] + FRETS) note -= 12;
         int best = -1; float bad = 1e9f;
         for (int s = 0; s < STRINGS; ++s) {
-            const int fret = note - OPEN[s]; if (fret < capo || fret > FRETS) continue;
+            const int fret = note - OPEN[s]; if (fret < capo || fret > FRETS || b.cut >> s & 1) continue;
             float cost = float(fret - capo) + (b.s[s].note >= 0 && b.s[s].note != note ? 40.f : 0.f); // (one that is free, lowest on the neck)
             if (b.s[s].note == note) cost = -1;
             if (cost < bad) { bad = cost; best = s; }
@@ -171,7 +171,12 @@ public:
         const float cm = std::max(2.f, at * 0.5f * LONG * 100); // (PLACE is 13.28 cm in its middle, and doubles in 1 / 2.4 of its way: Guitar.cpp)
         sound(w, s, q.note >= 0 ? q.note : OPEN[s] + capo, std::clamp(how, 0.05f, 1.f), -1, std::clamp(0.5f + s88m::log2(cm / 13.28f) / 2.4f, 0.f, 1.f));
     }
-    bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 7) / 49, Rung::softOf(q.with), q.when); return true; }
+    void cuts(World& w, const Blow& q) { // (a blade across a string)
+        if (q.sharp < 0.5f || q.joules() < 0.8f) return;
+        const int s = std::clamp(int(w.me().local(q.met.on ? q.met.at : q.at).x / 1.1f + 3), 0, STRINGS - 1);
+        b.cut |= 1u << s; b.s[s].note = -1;
+    }
+    bool struck(World& w, const Blow& q) override { cuts(w, q); if (q.with != WRENCH) hit(w, q.grams, q.speed, (w.me().local(q.met.on ? q.met.at : q.at).z - 7) / 49, Rung::softOf(q.with), q.when); return true; }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
         if (part != PICK && part != STOPS) return false;
         int s = 0; while (s + 1 < STRINGS && note >= OPEN[s + 1]) ++s; // (cm from the bridge, which is 23 cm up: look.js)
@@ -195,7 +200,7 @@ public:
     bool quiet() const override { for (const Voice& v : voice) if (v.on) return false; return wood.quiet(); }
     int tell(float* to) const override {
         // (each string: the fret and one more while a finger is there, how often it was plucked, eight and then round again, and whether a hand did it last)
-        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; }
+        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0) + (b.cut >> s & 1 ? 512 : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; }
         return 12;
     }
 };

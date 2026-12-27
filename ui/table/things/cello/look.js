@@ -81,7 +81,7 @@ S88TableLook('cello', {
       P.part('top', 'shellac', VARNISH, { how: hum }); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
       // ---- the strings: to the nut, or to where a finger holds one down
       const down = f => heldAt(s, f), at = 1 - Math.pow(2, -stop / 12);
-      for (let i = 0; i < 4; ++i) {
+      for (let i = 0; i < 4; ++i) if (!(told && t.told[10] >> i & 1)) {
         const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
         const swung = f => [b[0] + (end[0] - b[0]) * f + wave * Math.sin(PI * f) * Math.sin(t.secs * 83 + i), b[1] + (end[1] - b[1]) * f, b[2] + (end[2] - b[2]) * f];
         if (wave > 0.004) for (let j = 0; j < 4; ++j) line(j ? swung(j / 4) : b, j < 3 ? swung((j + 1) / 4) : end); else line(b, end);

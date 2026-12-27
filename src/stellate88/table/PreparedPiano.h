@@ -397,6 +397,11 @@ public:
         }
         return n;
     }
+    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override { // (its keys, for fingers)
+        if (part != STOPS) return false;
+        at = w.put[me].place({ -125, 0, 0 }); to = 0;
+        return note < 0 || spot(w, me, note, at);
+    }
     bool spot(const World& w, int me, int note, Vec& to) const override {
         if (note < LOW || note > TOP) return false;
         const Put& p = w.put[me];
