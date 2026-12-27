@@ -5,13 +5,13 @@ ACID JAZZ	JAZZ FUSION	funk	London	1988	stellate	CUSTOM	4/4			108	DORIAN	DORIAN	R
 ACID ROCK	PSYCHEDELIA	hard-rock	London	1967	stellate	CUSTOM	4/4			108	MIXOLYDIAN	PENTA MINOR	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Harmonica, model	PSYCH ROCK	—
 AFGHAN POP	AFGHAN POP	world	Kabul	1972	stellate	CUSTOM	3+2+2/8			113	MINOR	MINOR	World kit, model	Finger bass, model	Accordion, model	Ney, model	PERSIAN	—
 AFROBEAT	WEST AFRICAN	funk	Lagos	1971	stellate	CUSTOM	4/4	INTERLOCK		110	DORIAN	DORIAN	Room kit, model	Finger bass, model	Electric guitar, model	Brass section, model	AFRO	—
-AFROBEATS	WEST AFRICAN	dance-pop	Lagos	2012	stellate	CUSTOM	4/4			104	MAJOR	PENTA MAJOR	Club kit	Sub bass	Tine piano, model	Clean guitar, sampled	AFRO	—
+AFROBEATS	WEST AFRICAN	dance-pop	Lagos	2012	stellate	CUSTOM	4/4			104	MAJOR	PENTA MAJOR	Club kit	Sub bass	Tine piano, model	Electric guitar, model	AFRO	—
 AL JEEL	ARAB POP	dance-pop	Cairo	1988	stellate	CUSTOM	4/4			106	HARMONIC MIN	HARMONIC MIN	Twelve-bit kit, sampled	Finger bass, model	Poly synth	Ney, model	ARABIC	—
 ALT COUNTRY	COUNTRY	folk	Chicago	1996	stellate	CUSTOM	4/4			92	MAJOR	PENTA MAJOR	Room kit, model	Finger bass, model	Crunch guitar, sampled	Lead singer, sung	COUNTRY	—
 ALT DANCE	DANCE ROCK	pop	Glasgow	1990	stellate	CUSTOM	4/4			107	MIXOLYDIAN	PENTA MAJOR	Room kit, model	Picked bass, model	Upright piano, model	Pulse lead	HOUSE	—
-ALT HIP-HOP	HIP-HOP	hip-hop	South Central	1992	stellate	CUSTOM	4/4			98	MAJOR	MAJOR	Lo-fi kit, sampled	Finger bass, model	Tine piano, model	Flute, sampled	HIP HOP	—
+ALT HIP-HOP	HIP-HOP	hip-hop	South Central	1992	stellate	CUSTOM	4/4			98	MAJOR	MAJOR	Lo-fi kit, sampled	Finger bass, model	Tine piano, model	Flute, model	HIP HOP	—
 ALT R&B	R&B	soul	Toronto	2011	stellate	CUSTOM	4/4			69	MINOR	MINOR	Slow boom machine kit	Sub bass	Huge analog pad	Lead singer, sung	R&B	—
-AMAPIANO	SA CLUB	house	Johannesburg	2016	stellate	CUSTOM	4/4			113	DORIAN	DORIAN	Club kit	Log drum, sampled	Grand piano, model	Clean guitar, sampled	HOUSE	—
+AMAPIANO	SA CLUB	house	Johannesburg	2016	stellate	CUSTOM	4/4			113	DORIAN	DORIAN	Club kit	Log drum, sampled	Grand piano, model	Electric guitar, model	HOUSE	—
 AMBIENT	AMBIENT	ambient	London	1978	stellate	CUSTOM	4/4			62	MAJOR	PENTA MAJOR		Sub bass	Soft saw pad	Grand piano, model	AMBIENT	—
 AMBIENT POP	SHOEGAZE	shoegaze	Sutton Courtenay	1993	stellate	CUSTOM	4/4			82	MAJOR	MAJOR	Twelve-bit kit, sampled	Fretless bass, sampled	Chorus pad	Lead singer, sung	DREAM POP	—
 AMENBREAK	BREAKS	soul	Washington	1969	stellate	CUSTOM	4/4			137	MIXOLYDIAN	PENTA MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Brass section, model	BREAKBEAT	—
@@ -36,7 +36,7 @@ BALEARIC	DOWNTEMPO	chill	Ibiza	1987	stellate	CUSTOM	4/4			106	MAJOR	MAJOR	Rhythm
 BALKAN BRASS	BALKAN	world	Guča	1985	stellate	CUSTOM	4/4			153	HIJAZ	HIJAZ	Room kit, model	Tuba, model	Brass section, model	Trumpet, model	BALKAN	12-TET approximation, meter alternatives
 BALLAD	POPULAR SONG	folk	London	1666	stellate	CUSTOM	3/4			92	DORIAN	DORIAN		Bass viol, model	Lute, synth	Alto, sung	FOLK	—
 BALLET	BALLET	orchestral	Moscow	1877	stellate	CUSTOM	3/4			147	MAJOR	MAJOR		Double bass, model	String section, sampled	String quartet, model	CLASSICAL	—
-BANDA	MEXICAN	latin	Mazatlán	1938	stellate	CUSTOM	4/4			127	MAJOR	MAJOR	Room kit, model	Tuba, model	French horn, model	Clarinet, sampled	MEXICAN	—
+BANDA	MEXICAN	latin	Mazatlán	1938	stellate	CUSTOM	4/4			127	MAJOR	MAJOR	Room kit, model	Tuba, model	French horn, model	Clarinet, model	MEXICAN	—
 BARBERSHOP	VOCAL GROUPS	choral	New York	1910	stellate	CUSTOM	4/4			87	MAJOR	MAJOR		Cello section, model	Alto trio, sung	Alto, sung	BARBERSHOP	—
 BARCAROLLE	OPERA	opera	Paris	1881	stellate	CUSTOM	6/8			49	MAJOR	MAJOR		Double bass, model	Harp, model	Soprano, sung	CLASSICAL	meter alternatives
 BAROQUE POP	ART POP	pop	New York	1966	stellate	CUSTOM	4/4			107	MAJOR	MAJOR	Room kit, sampled	Picked bass, model	Harpsichord, model	Alto sax, model	INDIE POP	—
@@ -44,7 +44,7 @@ BATCAVE GOTH	GOTH	goth	London	1982	stellate	CUSTOM	4/4			125	HARMONIC MIN	MINOR	
 BEAT GROUP	ROCK AND ROLL	rock	Liverpool	1962	stellate	CUSTOM	4/4			134	MIXOLYDIAN	MIXOLYDIAN	Room kit, sampled	Finger bass, model	Electric guitar, model	Overdriven guitar, model	ROCK	—
 BEIRUT TARAB	ARAB MAQAM	world	Beirut	1957	stellate	CUSTOM	4/4			96	MINOR	HARMONIC MIN	World kit, model	Double bass, model	String section, sampled	Soprano, sung	ARABIC	—
 BEL CANTO	OPERA	opera	Milan	1831	stellate	CUSTOM	12/8			56	MAJOR	MAJOR		Double bass, model	Harp, model	Soprano, sung	CLASSICAL	—
-BENGA	KENYAN POP	world	Nairobi	1972	stellate	CUSTOM	4/4			142	MAJOR	PENTA MAJOR	Jazz kit, model	Picked bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+BENGA	KENYAN POP	world	Nairobi	1972	stellate	CUSTOM	4/4			142	MAJOR	PENTA MAJOR	Jazz kit, model	Picked bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 BERLINSCHOOL	ELECTRONIC	ambient	Berlin	1972	stellate	CUSTOM	4/4			111	MINOR	MINOR		Ladder bass	String machine	Saw lead	SYNTH	—
 BHANGRA	SOUTH ASIAN	world	Jalandhar	1972	stellate	CUSTOM	4/4	HETEROPHONY		100	MAJOR	PENTA MAJOR	Dhol kit, model	Harmonium, model	Tumbi, model	Shehnai, model	INDIAN	—
 BIG BEAT	BREAKS	breakbeat	Brighton	1997	stellate	CUSTOM	4/4			120	MIXOLYDIAN	BLUES	Loud room kit, sampled	Picked bass, model	Electric guitar, model	Screaming acid bass	BREAKBEAT	—
@@ -95,11 +95,11 @@ CLASSICAL	CLASSICAL	classical	Vienna	1785	stellate	CUSTOM	4/4			122	MAJOR	MAJOR	
 CLUB R&B	R&B	soul	Virginia Beach	2001	stellate	CUSTOM	4/4			102	HARMONIC MIN	MINOR	Club kit	Boom sub bass	Harpsichord, model	Lead singer, sung	R&B	—
 COASTROCK	SOFT ROCK	rock	Sausalito	1977	stellate	CUSTOM	4/4			124	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Tine piano, model	Lead singer, sung	SOFT ROCK	—
 COLD WAVE	POST-PUNK	goth	Rennes	1981	stellate	CUSTOM	4/4			140	MINOR	MINOR	Rhythm box kit	Ladder bass	String machine	Square lead	GOTH	—
-COLLEGE ROCK	INDIE ROCK	rock	Athens	1983	stellate	CUSTOM	4/4			134	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Electric guitar, model	Clean guitar, sampled	INDIE ROCK	—
-COLOGNE	STUDIO EXPERIMENTS	ambient	Cologne	1956	stellate	CUSTOM	4/4			90	BLUES	Octatonic		Shaped sine bass	Swelling partials	Ring-mod bell	SYNTH	—
+COLLEGE ROCK	INDIE ROCK	rock	Athens	1983	stellate	CUSTOM	4/4			134	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Electric guitar, model	Electric guitar, model	INDIE ROCK	—
+COLOGNE	STUDIO EXPERIMENTS	ambient	Cologne	1956	stellate	CUSTOM	4/4			90	0 1 3 4 6 7 9 10	Octatonic		Shaped sine bass	Swelling partials	Ring-mod bell	SYNTH	—
 CONCERT	CLASSICAL	orchestral	Berlin	1826	stellate	CUSTOM	4/4			147	MINOR	MINOR		Double bass, model	String section, sampled	String quartet, model	CLASSICAL	—
 CONCERTO	BAROQUE	classical	Rome	1698	stellate	CUSTOM	4/4			110	HARMONIC MIN	MINOR		Cello, model	Harpsichord, model	Violin, model	CLASSICAL	—
-CONGORUMBA	CENTRAL AFRICAN	world	Kinshasa	1960	stellate	CUSTOM	4/4			112	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+CONGORUMBA	CENTRAL AFRICAN	world	Kinshasa	1960	stellate	CUSTOM	4/4			112	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 CONSCIOUS	HIP-HOP	hip-hop	Long Island	1988	stellate	CUSTOM	4/4			104	MINOR	PENTA MINOR	Standard kit, sampled	Finger bass, model	Wah guitar, sampled	Vibraphone, model	HIP HOP	—
 CONTENANCE	MEDIEVAL	choral	London	1420	stellate	CUSTOM	3/4		MEANTONE	100	MAJOR	MAJOR		Cello section, model	Pipe organ, model	Soprano quartet, sung	EARLY MUSIC	preset tuning approximation, historical reconstruction
 CONTINUO	BAROQUE	classical	Florence	1602	stellate	CUSTOM	3/4			94	HARMONIC MIN	MINOR		Cello, model	Harpsichord, model	Violin, model	CLASSICAL	—
@@ -110,7 +110,7 @@ COUNTERPOINT	RENAISSANCE	classical	Vienna	1725	stellate	CUSTOM	4/4			92	DORIAN	D
 COUNTRY	COUNTRY	folk	Nashville	1945	stellate	CUSTOM	4/4			115	MAJOR	PENTA MAJOR	Jazz kit, model	Upright bass, model	Steel guitar, model	Pedal steel, model	COUNTRY	—
 COUNTRY POP	COUNTRY	folk	Nashville	2008	stellate	CUSTOM	4/4			120	MAJOR	PENTA MAJOR	Loud room kit, sampled	Finger bass, model	Steel guitar, model	Soprano, sung	COUNTRY	—
 COUNTRY ROCK	FOLK ROCK	folk	Nashville	1968	stellate	CUSTOM	4/4			120	MAJOR	PENTA MAJOR	Room kit, model	Picked bass, model	Electric guitar, model	Overdriven guitar, model	COUNTRY	—
-COUPE-DECALE	IVORIAN DANCE	house	Abidjan	2003	stellate	CUSTOM	4/4			127	MAJOR	PENTA MAJOR	Club kit	Sub bass	Electric guitar, model	Clean guitar, sampled	AFRO	—
+COUPE-DECALE	IVORIAN DANCE	house	Abidjan	2003	stellate	CUSTOM	4/4			127	MAJOR	PENTA MAJOR	Club kit	Sub bass	Electric guitar, model	Electric guitar, model	AFRO	—
 CRIME JAZZ	FILM SCORE	jazz	Los Angeles	1955	stellate	CUSTOM	4/4			120	MINOR	BLUES	Jazz kit, model	Upright bass, model	Electric guitar, model	Growl tenor sax, model	JAZZ	—
 CROONER	POPULAR SONG	vintage	Los Angeles	1931	stellate	CUSTOM	4/4			76	MAJOR	MAJOR	Brush kit, sampled	Upright bass, model	Grand piano, model	Flugelhorn, model	CROONER	—
 CRUNK	SOUTHERN RAP	hip-hop	Memphis	1997	stellate	CUSTOM	4/4			79	PHRYGIAN	PHRYGIAN	Boom machine kit	Boom sub bass	Saw lead	Saw lead	HIP HOP	—
@@ -118,7 +118,7 @@ CRUST	HARDCORE PUNK	extreme-metal	Bristol	1985	stellate	CUSTOM	4/4			184	MINOR	M
 CUBAN RUMBA	AFRO-CUBAN	latin	Matanzas	1956	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Hand drum kit, model	Finger bass, model	Grand piano, model	Trumpet, model	LATIN	—
 CUMBIA	COLOMBIAN	latin	Barranquilla	1960	stellate	CUSTOM	4/4			92	MINOR	MINOR	Hand drum kit, model	Upright bass, model	Accordion, model	Trumpet, model	LATIN	—
 DANCE-POP	CLUB POP	dance-pop	New York	1983	stellate	CUSTOM	4/4			117	MAJOR	MAJOR	Electronic kit, sampled	Digital bass, 4-op	Poly synth	Lead singer, sung	DISCO	—
-DANCE-ROCK	SYNTHPOP	rock	Manchester	1983	stellate	CUSTOM	4/4			126	MINOR	MINOR	Bright club machine kit	Picked bass, model	String machine	Clean guitar, sampled	NEW WAVE	—
+DANCE-ROCK	SYNTHPOP	rock	Manchester	1983	stellate	CUSTOM	4/4			126	MINOR	MINOR	Bright club machine kit	Picked bass, model	String machine	Electric guitar, model	NEW WAVE	—
 DANCEHALL	JAMAICAN	reggae	Kingston	1985	stellate	CUSTOM	4/4			95	MINOR	PENTA MINOR	Rhythm box kit	Square bass	FM organ	Melodica, model	REGGAE	—
 DANGDUT	INDONESIAN	world	Jakarta	1975	stellate	CUSTOM	4/4			104	HARMONIC MIN	HARMONIC MIN	World kit, model	Finger bass, model	Electric guitar, model	Alto, sung	SE ASIAN	—
 DANZON	AFRO-CUBAN	latin	Matanzas	1879	stellate	CUSTOM	2/4			78	MAJOR	MAJOR	Salsa kit, model	Upright bass, model	Upright piano, model	Flute, model	LATIN	—
@@ -129,19 +129,19 @@ DEATH METAL	EXTREME-METAL	extreme-metal	Tampa	1990	stellate	CUSTOM	4/4			198	PHR
 DEATHROCK	GOTH	goth	Pomona	1982	stellate	CUSTOM	4/4			155	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Long clean guitar	GOTH	—
 DEEP FUNK	FUNK	funk	Cincinnati	1970	stellate	CUSTOM	4/4			112	MIXOLYDIAN	BLUES	Room kit, sampled	Finger bass, model	Tonewheel organ, model	Tenor sax, model	FUNK	—
 DEEP HOUSE	HOUSE	house	Chicago	1985	common	CUSTOM	4/4			118	MINOR	DORIAN	Deep club machine kit	Sub bass	Tine piano, model	Lead singer, sung	HOUSE	—
-DELPHIC	ANCIENT	early	Delphi	-128	stellate	CUSTOM	5/8	HETEROPHONY		110	MINOR	0 2 3 5 7 8		Harp, model	Oboe, model	Bass viol, model	ANCIENT	historical reconstruction
+DELPHIC	ANCIENT	early	Delphi	-128	stellate	CUSTOM	5/8	HETEROPHONY		110	0 2 3 5 7 8	0 2 3 5 7 8		Harp, model	Oboe, model	Bass viol, model	ANCIENT	historical reconstruction
 DELTA BLUES	BLUES	blues	Clarksdale	1929	stellate	CUSTOM	4/4			104	BLUES	BLUES		Steel guitar, model	Steel guitar, model	Lead singer, sung	BLUES	—
 DESCARGA	AFRO-CUBAN	latin	Havana	1957	stellate	CUSTOM	4/4			111	MIXOLYDIAN	MIXOLYDIAN	Hand drum kit, model	Upright bass, model	Upright piano, model	Trumpet, model	LATIN	—
 DETROIT SOUL	SOUL	soul	Detroit	1965	stellate	CUSTOM	4/4			124	MAJOR	MAJOR	Standard kit, sampled	Finger bass, model	Electric guitar, model	Tenor sax, model	SOUL	—
-DHRUPAD	HINDUSTANI	world	Gwalior	1501	stellate	CUSTOM	5+2+3+4/8			60	CHAHARGAH	Bhairav	Pakhawaj kit, model	Tanpura, synth	Tanpura, synth	Sarangi, model	INDIAN	raga grammar and tala
+DHRUPAD	HINDUSTANI	world	Gwalior	1501	stellate	CUSTOM	5+2+3+4/8			60	CHAHARGAH	Bhairav	Pakhawaj kit, model	Tanpura, synth	Tanpura, synth	Cantor, sung	INDIAN	raga grammar and tala
 DISCO	DISCO	dance-pop	New York	1977	stellate	CUSTOM	4/4			119	DORIAN	DORIAN	Room kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	DISCO	—
-DOINA	BALKAN	folk	Maramureș	1912	stellate	CUSTOM	4/4	FLEXIBLE		56	DORIAN	Nikriz		Flute, model	Flute, model	Alto, sung	FOLK	free timing
+DOINA	BALKAN	folk	Maramureș	1912	stellate	CUSTOM	4/4	FLEXIBLE		56	0 2 3 6 7 9 10	Nikriz		Flute, model	Flute, model	Alto, sung	FOLK	free timing
 DOO-WOP	VOCAL GROUPS	soul	Harlem	1955	stellate	CUSTOM	12/8			69	MAJOR	MAJOR	Brush kit, sampled	Upright bass, model	Grand piano, model	Lead singer, sung	DOO-WOP	—
 DOOM METAL	EXTREME-METAL	extreme-metal	Stockholm	1986	stellate	CUSTOM	4/4			62	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Fuzz guitar, sampled	METAL	—
 DOWNTEMPO	DOWNTEMPO	chill	Washington	1996	stellate	CUSTOM	4/4			93	DORIAN	DORIAN	Room kit, model	Finger bass, model	Nylon guitar, model	Trumpet, model	TRIP HOP	—
 DRAMASCORE	FILM SCORE	ambient	Los Angeles	1999	stellate	CUSTOM	4/4			100	MAJOR	PENTA MAJOR		Upright bass, model	Marimba, model	Grand piano, model	SCORE	—
 DREAM POP	SHOEGAZE	shoegaze	London	1984	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Electronic kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	DREAM POP	—
-DRILL	HIP-HOP	trap	Chicago	2012	stellate	CUSTOM	4/4			142	MINOR	HARMONIC MIN	Tight boom machine kit	Boom sub bass	Upright piano, model	Flute, sampled	HIP HOP	—
+DRILL	HIP-HOP	trap	Chicago	2012	stellate	CUSTOM	4/4			142	MINOR	HARMONIC MIN	Tight boom machine kit	Boom sub bass	Upright piano, model	Flute, model	HIP HOP	—
 DRONE	AMBIENT	ambient	New York	1964	stellate	CUSTOM	4/4		JUST	60	MIXOLYDIAN	0 5 7 10		Cello, model	Viola, model	Alto, sung	AMBIENT	preset tuning approximation
 DRUM+BASS	BREAKS	breakbeat	London	1994	stellate	CUSTOM	4/4			173	MINOR	MINOR	Tight club machine kit	Reese bass	Drifting saw pad	Soprano, sung	DRUM+BASS	—
 DUB	JAMAICAN	dub	Kingston	1973	stellate	CUSTOM	4/4			70	MINOR	PENTA MINOR	Standard kit, sampled	Sub bass	Tonewheel organ, model	Melodica, model	DUB	—
@@ -171,14 +171,14 @@ FIRQA	ARAB MAQAM	world	Cairo	1954	stellate	CUSTOM	4/4	HETEROPHONY		92	HIJAZ	HIJA
 FLAMENCO	IBERIAN	folk	Triana	1922	stellate	CUSTOM	3/4			109	PHRYGIAN	PHRYGIAN	Clap and tap kit, model	Nylon guitar, model	Nylon guitar, model	Nylon guitar, model	FLAMENCO	—
 FM POP	SYNTHPOP	synthpop	Oslo	1985	stellate	CUSTOM	4/4			165	MAJOR	MAJOR	Electronic kit, sampled	FM bass	Steel guitar, model	Lead singer, sung	SYNTHPOP	—
 FM SOUL	R&B	synthpop	New York	1988	stellate	CUSTOM	4/4			97	MAJOR	MAJOR	Electronic kit, sampled	FM bass	FM piano, sampled	Lead singer, sung	R&B	—
-FOLK ROCK	FOLK ROCK	rock	Los Angeles	1965	stellate	CUSTOM	4/4			120	MIXOLYDIAN	MIXOLYDIAN	Room kit, model	Picked bass, model	Electric guitar, model	Violin, model	FOLK	—
+FOLK ROCK	FOLK ROCK	rock	Los Angeles	1965	stellate	CUSTOM	4/4			120	MIXOLYDIAN	MIXOLYDIAN	Room kit, model	Picked bass, model	Electric guitar, model	Lead singer, sung	FOLK	—
 FOLKDUO	FOLK	folk	Greenwich Village	1964	stellate	CUSTOM	4/4			104	MINOR	MINOR		Upright bass, model	Steel guitar, model	Violin, model	FOLK	—
 FOOTWORK	CHICAGO CLUB	house	Chicago	1997	stellate	CUSTOM	4/4			161	MINOR	PENTA MINOR	Boom machine kit	Sub bass	Tine piano, model	Alto, sung	HIP HOP	—
 FORRO	BRAZILIAN	latin	Recife	1949	stellate	CUSTOM	2/4			104	MIXOLYDIAN	0 2 4 6 7 9 10	World kit, model	Finger bass, model	Accordion, model	Violin, model	BRAZIL	—
 FRANCO-FLEMI	RENAISSANCE	choral	Venice	1502	stellate	CUSTOM	4/4		MEANTONE	74	DORIAN	DORIAN		Cello section, model	Alto trio, sung	Soprano quartet, sung	EARLY MUSIC	preset tuning approximation
 FUGUE	BAROQUE	classical	Leipzig	1725	stellate	CUSTOM	4/4			92	HARMONIC MIN	HARMONIC MIN		Pipe organ, model	Pipe organ, model	Pipe organ, model	CLASSICAL	form and development
 FUJI	NIGERIAN	world	Ibadan	1970	stellate	CUSTOM	4/4			132	MINOR	PENTA MINOR	World kit, model	Finger bass, model	Grand piano, model	Ney, model	AFRO	—
-FUNK	FUNK	funk	Cincinnati	1967	stellate	CUSTOM	4/4			105	DORIAN	DORIAN	Standard kit, sampled	Finger bass, model	Electric guitar, model	Tenor sax, model	FUNK	—
+FUNK	FUNK	funk	Cincinnati	1967	stellate	CUSTOM	4/4			105	DORIAN	DORIAN	Standard kit, sampled	Finger bass, model	Electric guitar, model	Lead singer, sung	FUNK	—
 FUNK CARIOCA	BRAZILIAN	breakbeat	Rio de Janeiro	2004	stellate	CUSTOM	4/4			139	MINOR	MINOR	Boom machine kit	Boom sub bass	Grand piano, model	Square lead	HIP HOP	—
 FUNK ROCK	FUNK	funk	Los Angeles	1984	stellate	CUSTOM	4/4			102	MINOR	BLUES	Power kit, sampled	Slap bass, sampled	Wah guitar, sampled	Overdriven guitar, model	FUNK	—
 FURNITURE	PIANO MUSIC	classical	Paris	1917	stellate	CUSTOM	4/4			84	MIXOLYDIAN	MIXOLYDIAN		Cello, model	Viola, model	Flute, model	CLASSICAL	—
@@ -193,7 +193,7 @@ GHAZAL	HINDUSTANI	world	Lucknow	1935	stellate	CUSTOM	3/4			80	DORIAN	DORIAN		Upr
 GIRL GROUP	VOCAL GROUPS	soul	New York	1960	stellate	CUSTOM	4/4			122	MAJOR	MAJOR	Loud room kit, sampled	Finger bass, model	Grand piano, model	Lead singer, sung	SOUL	—
 GLAM METAL	METAL	metal	Los Angeles	1987	stellate	CUSTOM	4/4			120	MAJOR	MAJOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Overdriven guitar, model	METAL	—
 GLAM ROCK	HARD-ROCK	hard-rock	London	1971	stellate	CUSTOM	4/4			115	MAJOR	MAJOR	Power kit, sampled	Picked bass, model	Crunch guitar, sampled	Overdriven guitar, model	ROCK	—
-GNAWA	MOROCCAN	world	Essaouira	1975	common	CUSTOM	4/4			98	MINOR	PENTA MINOR	Hand drum kit, model	Upright bass, model	Grand piano, model	Clean guitar, sampled	AFRO	—
+GNAWA	MOROCCAN	world	Essaouira	1975	common	CUSTOM	4/4			98	MINOR	PENTA MINOR	Hand drum kit, model	Upright bass, model	Grand piano, model	Electric guitar, model	AFRO	—
 GO-GO	FUNK	funk	Washington	1978	stellate	CUSTOM	4/4			99	MIXOLYDIAN	MIXOLYDIAN	Standard kit, sampled	Finger bass, model	Clav, model	Vibraphone, model	FUNK	—
 GOLDEN AGE	FILM SCORE	orchestral	Los Angeles	1935	stellate	CUSTOM	4/4			98	MAJOR	MAJOR	Orchestral kit, sampled	Bass section, model	String ensemble, model	Brass section, model	SCORE	—
 GONG KEBYAR	INDONESIAN	world	Jagaraga	1915	stellate	CUSTOM	4/4			142	PELOG	Selisir	Kendang kit, model	Finger bass, model	Grand piano, model	Saron, model	GAMELAN	—
@@ -221,9 +221,9 @@ HEAVY METAL	METAL	metal	Workington	1969	stellate	CUSTOM	4/4			86	MINOR	PHRYGIAN	
 HEAVY PROG	PROG ROCK	hard-rock	Toronto	1975	stellate	CUSTOM	4/4			135	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Crunch guitar, sampled	Driven guitar, sampled	PROG ROCK	—
 HEAVY SOUL	SOUL	soul	Detroit	1968	stellate	CUSTOM	4/4			118	DORIAN	DORIAN	Standard kit, sampled	Finger bass, model	Wah guitar, sampled	Tenor sax, model	SOUL	—
 HI-NRG	DISCO	trance	San Francisco	1982	stellate	CUSTOM	4/4			131	MINOR	MINOR	Bright club machine kit	Square bass	Poly synth	Lead singer, sung	DISCO	—
-HIGHLIFE	WEST AFRICAN	world	Accra	1928	stellate	SONG	4/4			116	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+HIGHLIFE	WEST AFRICAN	world	Accra	1928	stellate	SONG	4/4			116	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 HIP-HOP SOUL	R&B	soul	New York	1992	stellate	CUSTOM	4/4			94	MINOR	MINOR	Twelve-bit kit, sampled	Finger bass, model	Upright piano, model	Tenor sax, model	R&B	—
-HIPLIFE	WEST AFRICAN	hip-hop	Accra	1998	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Boom kit	Boom sub bass	Electric guitar, model	Clean guitar, sampled	AFRO	—
+HIPLIFE	WEST AFRICAN	hip-hop	Accra	1998	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Boom kit	Boom sub bass	Electric guitar, model	Electric guitar, model	AFRO	—
 HOHLEFELS	ANCIENT	early	Hohle Fels	-33000	stellate	CUSTOM	4/4	FLEXIBLE		54	MIXOLYDIAN	0 2 5 7 9		Shakuhachi, model	Shakuhachi, model	Shakuhachi, model	ANCIENT	historical reconstruction
 HONKY-TONK	COUNTRY	folk	Fort Worth	1941	stellate	CUSTOM	4/4			106	MAJOR	MAJOR	Room kit, model	Upright bass, model	Upright piano, model	Lead singer, sung	COUNTRY	—
 HORA	BALKAN	folk	Bucharest	1935	stellate	CUSTOM	2/4			112	MAJOR	MAJOR	World kit, model	Double bass, model	Dulcimer, model	Pan pipes, model	BALKAN	—
@@ -263,7 +263,7 @@ JAZZ-FUNK	JAZZ FUSION	funk	San Francisco	1973	stellate	CUSTOM	4/4			98	DORIAN	DO
 JIAHU	ANCIENT	early	Jiahu	-6000	stellate	CUSTOM	4/4			124	MAJOR	PENTA MAJOR		Recorder, model	Recorder, model	Shakuhachi, model	ANCIENT	historical reconstruction
 JIG	CELTIC DANCE	folk	Ireland	1975	stellate	CUSTOM	12/8			114	MAJOR	MAJOR	World kit, model	Steel guitar, model	Violin, model	Violin, model	CELTIC	meter alternatives
 JUBILEE QT	SACRED VOCAL	gospel	Nashville	1909	stellate	CUSTOM	4/4			136	MAJOR	PENTA MAJOR		Cello section, model	Alto trio, sung	Alto, sung	GOSPEL	—
-JUJU	NIGERIAN	world	Lagos	1974	stellate	CUSTOM	4/4			120	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+JUJU	NIGERIAN	world	Lagos	1974	stellate	CUSTOM	4/4			120	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 JUMP BLUES	BLUES	vintage	Los Angeles	1946	stellate	CUSTOM	4/4			164	BLUES	BLUES	Jazz kit, model	Upright bass, model	Upright piano, model	Lead singer, sung	SWING	—
 JUNGLE	BREAKS	breakbeat	London	1993	stellate	CUSTOM	4/4			164	MINOR	PENTA MINOR	Twelve-bit kit, sampled	Sub bass	Combo organ, synth	Melodica, model	DUB	—
 K-POP	EAST ASIAN POP	dance-pop	Seoul	2011	stellate	CUSTOM	4/4			125	MINOR	MINOR	Tight club machine kit	Ladder bass	Supersaw	Alto, sung	POP	—
@@ -280,19 +280,19 @@ KWAITO	SA CLUB	house	Johannesburg	1994	stellate	CUSTOM	4/4			105	MAJOR	PENTA MAJ
 KWELA	SOUTH AFRICAN	world	Johannesburg	1954	stellate	CUSTOM	4/4			146	MAJOR	MAJOR	Jazz kit, model	Double bass, model	Steel guitar, model	Tin whistle, model	AFRO	—
 LATIN JAZZ	JAZZ	jazz	New York	1947	stellate	CUSTOM	4/4			105	MIXOLYDIAN	MIXOLYDIAN	Jazz kit, model	Upright bass, model	Grand piano, model	Trumpet, model	JAZZ	—
 LATIN POP	DANCE-POP	dance-pop	Miami	1999	stellate	CUSTOM	4/4			106	MINOR	MINOR	Room kit, model	Finger bass, model	Nylon guitar, model	Lead singer, sung	LATIN	—
-LAUTARI	BALKAN	folk	Clejani	1986	stellate	CUSTOM	4/4			158	DORIAN	Nikriz		Double bass, model	Dulcimer, model	Violin, model	BALKAN	—
+LAUTARI	BALKAN	folk	Clejani	1986	stellate	CUSTOM	4/4			158	0 2 3 6 7 9 10	Nikriz		Double bass, model	Dulcimer, model	Violin, model	BALKAN	—
 LEEDS GOTH	GOTH	goth	York	1981	stellate	CUSTOM	4/4			128	MINOR	MINOR	Hard club machine kit	Picked bass, model	Driven guitar, sampled	Long clean guitar	GOTH	—
 LIED	ART SONG	opera	Vienna	1814	stellate	CUSTOM	6/8			72	HARMONIC MIN	MINOR		Grand piano, model	Grand piano, model	Soprano, sung	CLASSICAL	—
 LO-FI	BEAT MUSIC	chill	Los Angeles	2016	stellate	CUSTOM	4/4			78	MAJOR	PENTA MAJOR	Lo-fi kit, sampled	Sub bass	Upright piano, model	Vibraphone, model	LO-FI	—
 LUK THUNG	SOUTHEAST ASIAN	world	Suphan Buri	1970	stellate	CUSTOM	4/4			98	MINOR	PENTA MINOR	Hand drum kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	SE ASIAN	—
 LUNDU	BRAZILIAN	latin	Salvador	1798	stellate	CUSTOM	2/4			77	MAJOR	MAJOR	World kit, model	Nylon guitar, model	Nylon guitar, model	Soprano, sung	BRAZIL	—
 LUTE SONG	RENAISSANCE	early	London	1597	stellate	CUSTOM	4/4			62	MINOR	MINOR		Bass viol, model	Lute, synth	Lead singer, sung	EARLY MUSIC	—
-MADCHESTER	MADCHESTER	house	Manchester	1990	stellate	DANCE	4/4			116	MIXOLYDIAN	MIXOLYDIAN	Room kit, sampled	Finger bass, model	Combo organ, synth	Clean guitar, sampled	ROCK	—
+MADCHESTER	MADCHESTER	house	Manchester	1990	stellate	DANCE	4/4			116	MIXOLYDIAN	MIXOLYDIAN	Room kit, sampled	Finger bass, model	Combo organ, synth	Electric guitar, model	ROCK	—
 MADRIGAL	RENAISSANCE	early	Venice	1580	stellate	CUSTOM	4/4		MEANTONE	98	DORIAN	DORIAN		Cello section, model	Viola, model	Soprano, sung	CHORAL	preset tuning approximation
 MAHRAGANAT	ARAB POP	trap	Cairo	2011	stellate	CUSTOM	4/4			105	MINOR	Bayati	Boom kit	Boom sub bass	Square lead	Square lead	ARABIC	—
-MAKOSSA	CENTRAL AFRICAN	funk	Douala	1972	stellate	CUSTOM	4/4			134	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+MAKOSSA	CENTRAL AFRICAN	funk	Douala	1972	stellate	CUSTOM	4/4			134	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 MAMBO	AFRO-CUBAN	latin	Mexico City	1950	stellate	CUSTOM	4/4			100	MIXOLYDIAN	MIXOLYDIAN	Salsa kit, model	Upright bass, model	Baritone sax, model	Trumpet, model	LATIN	—
-MANDE GUITAR	WEST AFRICAN	world	Bamako	1970	stellate	CUSTOM	4/4			110	LYDIAN	LYDIAN	Hand drum kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	AFRO	—
+MANDE GUITAR	WEST AFRICAN	world	Bamako	1970	stellate	CUSTOM	4/4			110	LYDIAN	LYDIAN	Hand drum kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
 MANDOPOP	EAST ASIAN POP	dance-pop	Taipei	2003	stellate	CUSTOM	4/4			80	MINOR	PENTA MINOR	Boom kit	Finger bass, model	Grand piano, model	Lead singer, sung	EAST ASIAN	—
 MANILA SOUND	DISCO	vintage	Manila	1976	stellate	CUSTOM	4/4			104	MAJOR	MAJOR	Room kit, model	Finger bass, model	Reed piano, model	Flugelhorn, model	SE ASIAN	—
 MARABI	SOUTH AFRICAN	world	Johannesburg	1928	stellate	CUSTOM	4/4			110	MAJOR	MAJOR	Hand drum kit, model	Harmonium, model	Harmonium, model	Lead singer, sung	AFRO	—
@@ -363,7 +363,7 @@ OTTOMAN	TURKISH	world	Istanbul	1910	stellate	CUSTOM	3+2+2+3/8	HETEROPHONY		85	HI
 OUTLAW CTRY	COUNTRY	folk	Austin	1973	stellate	CUSTOM	4/4			108	MAJOR	PENTA MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	COUNTRY	—
 OUTRUN	SYNTHWAVE	latin	Tokyo	1986	stellate	CUSTOM	4/4			144	MAJOR	MAJOR	Twelve-bit kit, sampled	Slap bass, sampled	FM piano, 6-op	Brass, FM	CITY POP	—
 OXYRHYNCHUS	ANCIENT	early	Oxyrhynchus	300	stellate	CUSTOM	4/4			92	MIXOLYDIAN	MIXOLYDIAN		Cello section, model	Soprano quartet, sung	Recorder, model	ANCIENT	historical reconstruction
-PALM-WINE	WEST AFRICAN	world	Freetown	1950	stellate	CUSTOM	4/4			101	MAJOR	MAJOR	Hand drum kit, model	Kalimba, model	Nylon guitar, model	Clean guitar, sampled	AFRO	—
+PALM-WINE	WEST AFRICAN	world	Freetown	1950	stellate	CUSTOM	4/4			101	MAJOR	MAJOR	Hand drum kit, model	Kalimba, model	Nylon guitar, model	Electric guitar, model	AFRO	—
 PARLOUR	POPULAR SONG	vintage	New York	1892	stellate	CUSTOM	3/4			102	MAJOR	MAJOR		Upright piano, model	Upright piano, model	Cello, model	CLASSICAL	—
 PAVANE	RENAISSANCE	early	Antwerp	1551	stellate	CUSTOM	4/4		MEANTONE	67	DORIAN	DORIAN	World kit, model	Bass viol, model	Bass viol, model	Recorder, model	EARLY MUSIC	preset tuning approximation
 PEKING OPERA	CHINESE OPERA	world	Beijing	1918	stellate	CUSTOM	2/4			84	MAJOR	PENTA MAJOR	Hand drum kit, model	Finger bass, model	Jinghu, model	Alto, sung	EAST ASIAN	—
@@ -378,7 +378,7 @@ POLYCHORAL	RENAISSANCE	choral	Venice	1587	stellate	CUSTOM	4/4	RESPONSE	MEANTONE	
 POP-PUNK	PUNK	punk	Berkeley	1994	stellate	CUSTOM	4/4			168	MAJOR	MAJOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Crunch guitar, sampled	PUNK	—
 POST-BRITPOP	INDIE ROCK	rock	London	2000	stellate	CUSTOM	4/4			86	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Grand piano, model	Lead singer, sung	ROCK	—
 POST-GRUNGE	GRUNGE	grunge	Seattle	1995	stellate	CUSTOM	4/4			94	MAJOR	MAJOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Fuzz guitar, sampled	GRUNGE	—
-POST-PUNK	POST-PUNK	goth	Manchester	1979	stellate	CUSTOM	4/4			138	DORIAN	DORIAN	Standard kit, sampled	Picked bass, model	Electric guitar, model	Clean guitar, sampled	GOTH	—
+POST-PUNK	POST-PUNK	goth	Manchester	1979	stellate	CUSTOM	4/4			138	DORIAN	DORIAN	Standard kit, sampled	Picked bass, model	Electric guitar, model	Electric guitar, model	GOTH	—
 POST-ROCK	POST-ROCK	post-rock	Austin	2003	stellate	CUSTOM	4/4			76	MAJOR	MAJOR	Loud room kit, sampled	Picked bass, model	Electric guitar, model	Electric guitar, model	POST-ROCK	—
 POWER BALLAD	ROCK	rock	Los Angeles	1991	stellate	CUSTOM	4/4			75	MAJOR	MAJOR	Power kit, sampled	Finger bass, model	Grand piano, model	Overdriven guitar, model	ROCK	—
 POWER METAL	METAL	metal	Hamburg	1985	stellate	CUSTOM	4/4			164	MINOR	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	METAL	—
@@ -401,7 +401,7 @@ QINQIANG	CHINESE OPERA	world	Xi'an	1807	stellate	CUSTOM	2/4			91	MIXOLYDIAN	0 2 
 QIYAN COURT	ARAB MAQAM	early	Medina	705	stellate	CUSTOM	5/8	HETEROPHONY		120	DORIAN	DORIAN	World kit, model	Oud, model	Oud, model	Alto, sung	ARABIC	—
 QUIET STORM	R&B	soul	Los Angeles	1975	stellate	CUSTOM	4/4			69	MAJOR	MAJOR	Brush kit, sampled	Finger bass, model	Tine piano, model	Lead singer, sung	R&B	—
 R&B	R&B	soul	Philadelphia	1994	stellate	CUSTOM	4/4			74	MAJOR	MAJOR	Twelve-bit kit, sampled	Sub bass	FM piano, sampled	Tenor sax, model	R&B	—
-RAGA	HINDUSTANI	world	Varanasi	1200	common	CUSTOM	5/4			77	PELOG	Todi	Tabla kit, model	Tanpura, synth	Tanpura, synth	Sitar, model	INDIAN	raga grammar and tala
+RAGA	HINDUSTANI	world	Varanasi	1200	common	CUSTOM	5/4			77	0 1 3 6 7 8 11	Todi	Tabla kit, model	Tanpura, synth	Tanpura, synth	Sitar, model	INDIAN	raga grammar and tala
 RAGTIME	RAGTIME	vintage	Sedalia	1899	stellate	CUSTOM	2/4			90	MAJOR	MAJOR		Upright piano, model	Upright piano, model	Upright piano, model	RAGTIME	—
 RAI	MAGHREB	world	Oran	1985	stellate	CUSTOM	4/4			107	MINOR	PHRYGIAN	Twelve-bit kit, sampled	Ladder bass	Poly synth	Ney, model	ARABIC	—
 RAP ROCK	HARD-ROCK	hard-rock	New York	1986	stellate	CUSTOM	4/4			102	MINOR	BLUES	Twelve-bit kit, sampled	Picked bass, model	Fuzz guitar, sampled	Fuzz guitar, sampled	METAL	—
@@ -423,8 +423,8 @@ ROMANTIC	SYMPHONIC	orchestral	Vienna	1876	stellate	CUSTOM	4/4			74	HARMONIC MIN	
 ROOTS ROCK	ROCK	rock	Berkeley	1969	stellate	CUSTOM	4/4			127	MIXOLYDIAN	PENTA MAJOR	Acoustic kit, sampled	Picked bass, model	Crunch guitar, sampled	Overdriven guitar, model	ROCK	—
 SACRED CONC	BAROQUE	choral	Dresden	1636	stellate	CUSTOM	4/4		MEANTONE	84	DORIAN	DORIAN		Bass viol, model	Pipe organ, model	Soprano, sung	CHORAL	preset tuning approximation
 SACRED HARP	SACRED VOCAL	choral	Philadelphia	1844	stellate	CUSTOM	4/4			102	MINOR	PENTA MINOR		Cello section, model	Alto trio, sung	Alto trio, sung	CHORAL	—
-SALSA	LATIN DANCE	latin	New York	1973	stellate	CUSTOM	4/4			95	MINOR	MINOR	Salsa kit, model	Finger bass, model	Grand piano, model	Flute, sampled	LATIN	—
-SAMBA	BRAZILIAN	latin	Rio de Janeiro	1939	stellate	CUSTOM	2/4			99	MAJOR	MAJOR	Samba kit, model	Nylon guitar, model	Cavaquinho, model	Flute, sampled	BRAZIL	—
+SALSA	LATIN DANCE	latin	New York	1973	stellate	CUSTOM	4/4			95	MINOR	MINOR	Salsa kit, model	Finger bass, model	Grand piano, model	Flute, model	LATIN	—
+SAMBA	BRAZILIAN	latin	Rio de Janeiro	1939	stellate	CUSTOM	2/4			99	MAJOR	MAJOR	Samba kit, model	Nylon guitar, model	Cavaquinho, model	Lead singer, sung	BRAZIL	—
 SCHLAGER	POPULAR SONG	vintage	Hamburg	1965	stellate	CUSTOM	4/4			115	MAJOR	MAJOR	Room kit, model	Upright bass, model	Nylon guitar, model	Flugelhorn, model	SCHLAGER	—
 SCOTSFIDDLE	FIDDLE MUSIC	folk	Dunkeld	1796	stellate	CUSTOM	4/4			123	MIXOLYDIAN	MIXOLYDIAN		Cello, model	Violin, model	Violin, model	CELTIC	—
 SCREAMO	HARDCORE PUNK	extreme-metal	San Diego	1994	stellate	CUSTOM	4/4			154	MINOR	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	PUNK	—
@@ -432,7 +432,7 @@ SEA SHANTY	FOLK	folk	Liverpool	1961	stellate	CUSTOM	4/4			97	DORIAN	DORIAN	World
 SEANNOS	IRISH	folk	Carna	1957	stellate	CUSTOM	3/4	FLEXIBLE		62	MIXOLYDIAN	0 2 3.5 5 7 9 10.5		Cello section, model	Alto trio, sung	Tin whistle, model	CELTIC	free timing
 SECONDA PRAT	BAROQUE	opera	Venice	1610	stellate	CUSTOM	4/4		MEANTONE	61	HARMONIC MIN	MINOR		Bass viol, model	Theorbo, model	Cello, model	CLASSICAL	preset tuning approximation
 SEQUENCE	CHANT	chant	St. Gallen	884	stellate	STROPHIC	4/4			106	MIXOLYDIAN	MIXOLYDIAN			Chorus of women, sung	Alto, sung	CHANT	free timing
-SERIAL	MODERN CLASSICAL	classical	Vienna	1923	stellate	CUSTOM	4/4			75	BLUES	Chromatic		Finger bass, model	Grand piano, model	Clarinet, model	CLASSICAL	form and development
+SERIAL	MODERN CLASSICAL	classical	Vienna	1923	stellate	CUSTOM	4/4			75	0 1 3 4 6 7 9 10	Chromatic		Finger bass, model	Grand piano, model	Clarinet, model	CLASSICAL	form and development
 SHAABI	ARAB POP	world	Cairo	1975	stellate	CUSTOM	4/4	HETEROPHONY		111	MINOR	Bayati	World kit, model	Finger bass, model	Accordion, model	Ney, model	ARABIC	—
 SHIDAIQU	EAST ASIAN POP	vintage	Shanghai	1937	stellate	CUSTOM	4/4			102	MAJOR	PENTA MAJOR	Jazz kit, model	Upright bass, model	Alto sax, model	Soprano, sung	EAST ASIAN	—
 SHOEGAZE	SHOEGAZE	shoegaze	London	1991	stellate	CUSTOM	4/4			110	MAJOR	MAJOR	Loud room kit, sampled	Picked bass, model	Guitar wall	Lead singer, sung	SHOEGAZE	—
@@ -458,7 +458,7 @@ SON JAROCHO	MEXICAN	latin	Veracruz	1946	stellate	CUSTOM	6/8			180	MAJOR	MAJOR	Ha
 SONGWRITER	FOLK	folk	New York	1972	stellate	CUSTOM	4/4			87	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Grand piano, model	Alto, sung	FOLK	—
 SOPHISTI-POP	ART POP	pop	London	1984	stellate	CUSTOM	4/4			94	DORIAN	DORIAN	Twelve-bit kit, sampled	Fretless bass, sampled	Tine piano, model	Lead singer, sung	SOFT ROCK	—
 SOUKOUS	CENTRAL AFRICAN	world	Kinshasa	1985	stellate	CUSTOM	4/4	INTERLOCK		142	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	AFRO	—
-SOUL	SOUL	soul	Memphis	1959	common	CUSTOM	4/4			107	MAJOR	MAJOR	Room kit, sampled	Finger bass, model	Tonewheel organ, model	Tenor sax, model	SOUL	—
+SOUL	SOUL	soul	Memphis	1959	common	CUSTOM	4/4			107	MAJOR	MAJOR	Room kit, sampled	Finger bass, model	Tonewheel organ, model	Lead singer, sung	SOUL	—
 SOUNDSYSTEM	JAMAICAN	blues	Kingston	1950	stellate	CUSTOM	4/4			115	BLUES	BLUES	Room kit, model	Upright bass, model	Upright piano, model	Melodica, model	REGGAE	—
 SPACE ROCK	POST-ROCK	post-rock	London	1973	stellate	CUSTOM	4/4			88	DORIAN	DORIAN	Standard kit, sampled	Picked bass, model	Tonewheel organ, model	Long clean guitar	POST-ROCK	—
 SPACEOPERA	FILM SCORE	orchestral	London	1977	stellate	CUSTOM	4/4			108	MAJOR	MAJOR	Orchestral kit, sampled	Bass section, model	String ensemble, model	Trumpet, model	SCORE	—
@@ -490,7 +490,7 @@ SYNTHWAVE	SYNTHWAVE	synthpop	Paris	2010	stellate	CUSTOM	4/4			100	MINOR	MINOR	El
 TAARAB	SWAHILI	world	Zanzibar	1928	stellate	CUSTOM	4/4			100	HARMONIC MIN	Nahawand	World kit, model	Double bass, model	Oud, model	Alto, sung	ARABIC	—
 TAMBOURINE	SOUL	soul	New Orleans	1961	common	CUSTOM	4/4			120	MIXOLYDIAN	MAJOR	Room kit, model	Finger bass, model	Upright piano, model	Flugelhorn, model	SOUL	—
 TANGO	RIO DE LA PLATA	latin	Buenos Aires	1937	stellate	CUSTOM	4/4	FLEXIBLE		123	HARMONIC MIN	HARMONIC MIN		Double bass, model	Grand piano, model	Bandoneon, model	TANGO	—
-TAPEMUSIC	STUDIO EXPERIMENTS	ambient	Paris	1948	stellate	CUSTOM	4/4			88	BLUES	Octatonic		Steam engine	Prepared piano, built	Steam whistle	AMBIENT	—
+TAPEMUSIC	STUDIO EXPERIMENTS	ambient	Paris	1948	stellate	CUSTOM	4/4			88	0 1 3 4 6 7 9 10	Octatonic		Steam engine	Prepared piano, built	Steam whistle	AMBIENT	—
 TAPPA	HINDUSTANI	world	Lucknow	1780	stellate	CUSTOM	4/4	HETEROPHONY		101	MIXOLYDIAN	MIXOLYDIAN	Tabla kit, model	Tanpura, synth	Harmonium, model	Soprano, sung	INDIAN	raga grammar and tala
 TAQSIM	ARAB MAQAM	world	Cairo	1932	stellate	CUSTOM	4/4	FLEXIBLE		58	HIJAZ	HIJAZ		Oud, model	Oud, model	Oud, model	ARABIC	12-TET approximation, free timing
 TARAB	ARAB MAQAM	world	Cairo	1934	stellate	CUSTOM	4/4	HETEROPHONY		75	MAJOR	Rast	World kit, model	Double bass, model	Oud, model	Alto, sung	ARABIC	—
@@ -506,14 +506,14 @@ TORCH BREAKS	DOWNTEMPO	chill	Manchester	1996	stellate	CUSTOM	4/4			87	MINOR	MINO
 TRAD JAZZ	EARLY JAZZ	jazz	London	1954	stellate	CUSTOM	4/4			190	MAJOR	MAJOR	Jazz kit, model	Upright bass, model	Banjo, model	Trumpet, model	JAZZ	—
 TRAILER	FILM SCORE	orchestral	Los Angeles	2010	stellate	CUSTOM	4/4			139	MINOR	HARMONIC MIN	Orchestral kit, sampled	Reese bass	Cello section, model	Choir aahs, model	SCORE	—
 TRANCE	TRANCE	trance	Frankfurt	1994	stellate	CUSTOM	4/4			138	MINOR	MINOR	Bright club machine kit	Square bass	Octave echo pluck	Supersaw	TRANCE	—
-TRAP	SOUTHERN RAP	trap	Atlanta	2003	stellate	RAP	4/4			140	MINOR	HARMONIC MIN	Boom kit	Boom sub bass	Tubular bells, model	Flute, sampled	HIP HOP	—
+TRAP	SOUTHERN RAP	trap	Atlanta	2003	stellate	RAP	4/4			140	MINOR	HARMONIC MIN	Boom kit	Boom sub bass	Tubular bells, model	Flute, model	HIP HOP	—
 TRIP HOP	DOWNTEMPO	chill	Bristol	1991	stellate	CUSTOM	4/4			85	MINOR	MINOR	Lo-fi kit, sampled	Sub bass	Tine piano, model	Alto sax, model	TRIP HOP	—
 TROMSO	DOWNTEMPO	chill	Tromsø	2001	stellate	CUSTOM	4/4			99	MINOR	MINOR	Lo-fi kit, sampled	Ladder bass	String machine	Lead singer, sung	HOUSE	—
 TROPICALIA	BRAZILIAN	latin	São Paulo	1968	stellate	CUSTOM	4/4			108	MIXOLYDIAN	MIXOLYDIAN	Room kit, model	Picked bass, model	Electric guitar, model	Trumpet, model	BRAZIL	—
 TROT	EAST ASIAN POP	vintage	Seoul	1965	stellate	CUSTOM	4/4			121	HARMONIC MIN	Hirajōshi	Room kit, model	Picked bass, model	Accordion, model	Lead singer, sung	EAST ASIAN	—
 TROUBADOUR	MEDIEVAL	early	Provence	1210	stellate	CUSTOM	6/8	HETEROPHONY	PYTHAGOREAN	68	DORIAN	DORIAN		Viola, model	Lute, synth	Recorder, model	EARLY MUSIC	preset tuning approximation, historical reconstruction
 TSABA-TSABA	SOUTH AFRICAN	world	Bulawayo	1947	stellate	CUSTOM	4/4			130	MAJOR	MAJOR	Jazz kit, model	Upright bass, model	Banjo, model	Alto sax, model	AFRO	—
-TUAREG GUITAR	SAHARAN	world	Tamanrasset	1979	stellate	CUSTOM	4/4			104	DORIAN	PENTA MINOR	World kit, model	Finger bass, model	Electric guitar, model	Clean guitar, sampled	BLUES	—
+TUAREG GUITAR	SAHARAN	world	Tamanrasset	1979	stellate	CUSTOM	4/4			104	DORIAN	PENTA MINOR	World kit, model	Finger bass, model	Electric guitar, model	Electric guitar, model	BLUES	—
 UK GARAGE	UK GARAGE	house	London	1999	stellate	CUSTOM	4/4			131	MINOR	MINOR	Electronic kit, sampled	Solid bass, 6-op	Tine piano, model	Lead singer, sung	UK GARAGE	—
 URLYRE	ANCIENT	early	Ur	-2500	stellate	CUSTOM	4/4			73	LYDIAN	LYDIAN		Buzzing lyre, synth	Harp, model	Alto, sung	ANCIENT	historical reconstruction
 VALLENATO	COLOMBIAN	latin	Valledupar	1975	stellate	CUSTOM	2/4			106	MAJOR	MAJOR	Hand drum kit, model	Finger bass, model	Accordion, model	Trumpet, model	LATIN	—
