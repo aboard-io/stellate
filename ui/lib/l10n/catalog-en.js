@@ -5425,16 +5425,11 @@ harmony-far = { $by ->
    *[other] { $by } semitones
     }
 harmony-fill-the-window = Fill the window
-harmony-fits = { $long }, same as { $part }
 harmony-follow = Follow
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
-harmony-goes-round = { $whole ->
-    [yes] { $long }, played { $times } times in { $part }
-   *[no] { $long }, with a partial repeat at the end of { $part }
-    }
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->
@@ -5479,7 +5474,6 @@ harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
 harmony-leads-best = smoothest
 harmony-length = Length
 harmony-length-of = Length of { $name }
-harmony-lowest-note = Lowest note
 harmony-make-every-sound-follow = Make every sound follow
 harmony-more = More about chords
 harmony-moves = { $way ->
@@ -5491,7 +5485,6 @@ harmony-none = None
 harmony-notes = Notes
 harmony-notes-about = Show how each note moves from chord to chord
 harmony-only-changes-now = Only { $part } changes now
-harmony-now-is = Now { $chord }.
 harmony-of-the-key = in the key
 harmony-offered = offered next
 harmony-own-bass = You set the bass to { $note }. Choose an inversion to use a chord note instead.

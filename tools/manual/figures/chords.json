@@ -11,19 +11,21 @@
       "css=.r-harmony [data-k=h-key]",
       "css=.r-harmony [data-k=h-scale]",
       "css=.r-harmony [data-k=h-loop]",
+      "css=.r-harmony .ch-type",
       "css=.r-harmony [data-k=h-smooth]",
-      "css=.r-harmony [data-k=h-notes]",
       "css=.r-harmony [data-k=known]",
       "css=.r-harmony [data-k=ch0]",
       "css=.r-harmony [data-k=h-add]",
-      "css=.r-harmony .h-hand",
-      "css=.r-harmony .h-next .pl-seg",
+      "css=.r-harmony [data-mod=chord]",
+      "css=.r-harmony [data-mod=kind]",
+      "css=.r-harmony [data-mod=next] .pl-seg",
       "css=.r-harmony .h-card",
-      "css=.r-harmony .h-fitting"
+      "css=.r-harmony [data-mod=circle]",
+      "css=.r-harmony [data-mod=fits]"
     ],
     "size": [
       1440,
-      1240
+      900
     ]
   }
 }
