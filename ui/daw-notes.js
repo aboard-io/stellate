@@ -73,7 +73,9 @@ let live = null; const seen = {};
 const leaving = new Set();
 /** how each pattern was first seen, before a hand moved it */ const homes = {};
 /** the view of the notes in front, and what an address asks of the next one to be made */ let front1 = null, wish = null;
-const baseOf = window.S88DawNoteBase?.(g), writeOf = window.S88DawNoteWrite?.(g); // (ui/daw-note-write.js)
+/** what a piece for two hands stands on, and writing in words: each is made when a piece has two hands, or Write is pressed (ui/daw-note-base.js, ui/daw-note-write.js) */
+let base0 = null, write0 = null; const baseOf = window.S88DawNoteBase && (() => base0 ||= window.S88DawNoteBase(g)), writeOf = window.S88DawNoteWrite && (() => write0 ||= window.S88DawNoteWrite(g));
+P.ICONS.writeline = { lines: 'M4 6h9M4 12h6M4 18h4M20 6.500l-7.500 7.500-1 4 4-1L23 9.500z' };
 const recordOf = window.S88DawNoteRecord?.(g), menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.js, ui/daw-note-menu.js)
 const handsOf = window.S88DawNoteHands(g); // (ui/daw-note-hands.js: what a press does)
 let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
@@ -115,7 +117,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const duet = drum || sung ? null : window.S88Piece.hands(S(), t), t2 = duet && duet.left >= 0 ? (duet.left === t ? duet.right : duet.left) : -1, pi2 = t2 >= 0 ? patAt(k, t2) : -1;
   const other = () => (pi2 >= 0 && perBar(S().tracks[t2]) === perBar(tr) ? S().tracks[t2]?.patterns[pi2]?.notes || [] : []);
   const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, other: other(), drum, pads: names?.length, fold, pad: U.pad, inKey, keys: tuned }), { used, lo, hi } = kept; let { rows } = kept;
-  const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, RULE = 20, CHORDS = t2 >= 0 && baseOf ? baseOf.high() : 0, TOP = RULE + CHORDS;
+  const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, RULE = 20, CHORDS = t2 >= 0 && baseOf ? baseOf().high() : 0, TOP = RULE + CHORDS;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
   const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
   const spansOf = () => drum || sung || ['free', 'semi', 'key'].includes(lockOf.to) ? [] : L.spans(S(), tr, lockOf, of16(0), of16(grid)).map(q => { const to16 = v => (v - of16(0)) * perBar(tr) / 16;
@@ -153,7 +155,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     ruler.style.height = TOP + 'px';
     if (chordsAt === sw()) return;
     chordsAt = sw(); ruler.querySelector('.nech')?.remove();
-    const l = baseOf.row({ from: Math.floor(secStart(k) * 16 / metre.bar + 0.01), grid, spb, x });
+    const l = baseOf().row({ from: Math.floor(secStart(k) * 16 / metre.bar + 0.01), grid, spb, x });
     if (l) { ruler.style.setProperty('--nech', CHORDS + 'px'); ruler.append(l); }
   };
   const on2 = (el, ht) => { const [a, b, u, v] = seenNow(rows.length * RH), x0 = Math.floor(Math.max(0, a - 200)), x1 = Math.ceil(Math.min(W, b + 200)), y0 = el === cv ? Math.floor(Math.max(0, u - 200)) : 0, y1 = el === cv ? Math.ceil(Math.min(ht, v + 200)) : ht, q = el.firstChild;
@@ -503,14 +505,15 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the lock to a scale, a chord or ratios stands here: whoever makes it gives the element (window.S88NoteLock) */
   const lock = sung ? null : window.S88NoteLock?.(ctx);
   const seg = (label, cls, kids) => h('div', { class: cls, role: 'group', 'aria-label': label }, kids);
-  const written = sung ? null : writeOf, offer = t2 >= 0 && !written?.open ? baseOf?.offer(front, writeOf && ((hand, bar) => writeOf.into(hand, bar))) : null;
+  const written = sung ? null : write0, offer = t2 >= 0 && !written?.open ? baseOf?.().offer(front, writeOf && ((hand, bar) => writeOf().into(hand, bar))) : null;
+  const writeKey = () => writeOf && h('button', { type: 'button', class: 'pl-b', 'data-k': 'ne:write', 'aria-pressed': String(!!written?.open), title: msg('notes-write-about'), onclick: () => writeOf().press(ctx) }, icon('writeline', 18, 1.9), h('span', null, msg('notes-write')));
   const bar = h('div', { class: 'nebar' + (sung ? ' forsung' : '') },
     seg(msg('notes-tools'), 'pl-seg netools', T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': toolName[x[0]](), title: msg('notes-tool-tip', { tool: toolName[x[0]](), key: x[5], tip: help(x) }), onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))),
-    step && step.buttons(ctx), small && written && seg(msg('notes-write'), 'negroup', [written.button(ctx)]),
+    step && step.buttons(ctx), small && !sung && writeOf && seg(msg('notes-write'), 'negroup', [writeKey()]),
     seg(msg('notes-grid'), 'negroup negrid', [h('label', null, h('span', { class: 'nesay' }, msg('notes-snap')), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': msg('notes-snap'), onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: Math.abs(v - snap()) < 0.01 }, w)))),
       lock && h('span', { class: 'nelock' }, lock), !sung && lengthKey(),
       (sung || !small) && h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, zooms.map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-fit-all'), onclick: whole }, msg('notes-fit')))]),
-    sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [!small && written?.button(ctx), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]),
+    sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [!small && writeKey(), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]),
     !small && offer);
   if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
@@ -523,7 +526,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
   if (step) roll.append(step.count());
-  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon(); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
+  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon(); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {

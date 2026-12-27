@@ -7,7 +7,6 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t, M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, Q = window.S88Piece, { h, icon } = P;
-P.ICONS.writeline = { lines: 'M4 6h9M4 12h6M4 18h4M20 6.500l-7.500 7.500-1 4 4-1L23 9.500z' };
 document.head.append(h('style', null, `
 .newr { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 6px 12px; flex: none; padding: 6px 12px; border-radius: 6px; background: #e9eded; box-shadow: inset 3px 0 0 var(--c); font-size: 14px; line-height: 18px }
 .newr > .all { grid-column: 1 / -1; min-width: 0 } .newr label { font-weight: 600 }
@@ -123,12 +122,10 @@ function came() {
     way && C.can(way[0], way[1]) && h('button', { type: 'button', class: 'pl-b', 'data-k': 'write:way', onclick: () => { const line = HANDS.find(k => way[1][k]); if (line) into(line, way[1].bar); else ask(way[0], way[1]); } }, msg('notes-write-first', { what: labelOf(way[0]) })));
 }
 
-/** for the bar */
-function button(now) {
-  x = now;
-  return h('button', { type: 'button', class: 'pl-b', 'data-k': 'ne:write', 'aria-pressed': String(V.open), title: msg('notes-write-about'), onclick: () => { V.open = !V.open; V.came = null; x.front(); again(); } }, icon('writeline', 18, 1.9), h('span', null, msg('notes-write')));
-}
-function strip() {
+/** its button in the bar was pressed (ui/daw-notes.js has it, so that this file waits until then) */
+function press(now) { x = now; V.open = !V.open; V.came = null; x.front(); again(); }
+function strip(ctx) {
+  x = ctx;
   if (!V.open) return null;
   x.front();
   // (the bars in view begin with the part that is open, and stay where they are put while it is)
@@ -146,6 +143,6 @@ function strip() {
     !x.drum && !V.pick && !V.asked.trim() && [HANDS.flatMap(k => hand(k, now)), h('p', { class: 'all how', id: 'n-write-how', style: { margin: '0' } }, msg('notes-write-how'))],
     came(), !V.pick && !V.asked.trim() && next());
 }
-return { button, strip, into(name, bar) { V.open = true; into(name, bar); }, get open() { return V.open; } };
+return { press, strip, into(name, bar) { V.open = true; into(name, bar); }, get open() { return V.open; } };
 };
 })();

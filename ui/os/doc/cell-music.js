@@ -16,7 +16,9 @@
 'use strict';
 const O = root.S88Ops || require('./ops.js'), E = root.S88Edits || require('./edits.js');
 const TYPES = root.S88SubTypes || require('./sub-types.js');
-const { hash32 } = root.S88Automata || require('../music/automata.js');
+/** @type {((a: number, b: number, c: number, d: number) => number) | null} */ let hash = null;
+/** (the first throw brings the file it is in: most music throws no dice) @param {number} a @param {number} b @param {number} c @param {number} d @returns {number} */
+const hash32 = (a, b, c, d) => (hash ||= /** @type {any} */ (root.S88Automata || require('../music/automata.js')).hash32)(a, b, c, d);
 /** @typedef {{ at: number, notes?: any[], lanes?: Record<string, number> }} Hand */
 /** @typedef {{ len: number, notes: any[], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[], hand?: Hand[] }} Music */
 /** @typedef {number[]} Die */
