@@ -146,14 +146,15 @@ vec4 stuff(vec3 at, vec3 n, vec3 g, vec3 v, vec4 o, vec2 q, vec3 col, float glow
       if (flecks > .05) s.base *= mix(vec3(1.), dark, strokes(cut > .5 ? o.yz * vec2(4., 24.) : along_ * vec2(4.2, 19.), .55) * flecks * .62 * near);
       if (m3.z > 0.) { float p = strokes(cut > .5 ? o.yz * 21. : along_ * vec2(2.3, 24.) + 9., .42) * m3.z * near; s.base *= mix(vec3(1.), dark * .8, p * .8); s.coat *= 1. - p * .6; }
     }
-    n = normalize(n + g * (ns(vec2(o.x * .95 + own * 5., r * .42)) - .5) * .34 * rays * (1. - cut)); // the silk of it: rays lie across, and throw the light another way
+    if (rays * (1. - cut) > .02) n = normalize(n + g * (ns(vec2(o.x * 1.7 + own * 5., r * .42)) - .5) * mix(.05, .24, smoothstep(.15, .03, px)) * rays * (1. - cut)); // the silk of it: rays lie across, and throw the light another way
     s.base *= 1. - .40 * cut; s.rough = mix(s.rough, .8, cut); s.coat *= 1. - .6 * cut; }
   else if (k == ${KIND.ply}) { // sheets crosswise, seen where it is cut
     float f = o.z / grain + .31, layer = floor(f), fw = fwidth(f), fine = clamp(1.4 - 1.6 * fw, 0., 1.), odd = mix(.5, mod(layer, 2.), fine), glue = smoothstep(.40, .47, abs(f - layer - .5)) * fine; vec2 w = mod(layer, 2.) < .5 ? o.xy : o.yx;
     float wave = ns(vec2(w.x * .025 + seed, w.y * .45)), line = ns(vec2(w.x * .09, w.y * 3.1 + wave * 9.));
     s.base = col * mix(vec3(1.), dark, clamp(odd * .55 + glue * .7 * step(fw, .9) + mark * (line * .8 + wave * .3) - .08, 0., 1.)); s.rough += .2 * odd; if (px < .04) s.base *= 1. + (ns(w * vec2(1.2, 26.)) - .5) * .18 * smoothstep(.04, .02, px); }
   else if (k == ${KIND.cast}) { // the skin of a casting, under paint with bronze in it
-    float near = clamp(1.5 - px * 11., 0., 1.); vec3 b = vec3(ns(o.yz * 5.1 + 3.), ns(o.zx * 5.3), ns(o.xy * 5.2 + 7.)) - .5; if (px < .022) b += .5 * smoothstep(.022, .012, px) * (vec3(ns(o.yz * 17.), ns(o.zx * 16.), ns(o.xy * 18.)) - .5);
+    float near = clamp(1.5 - px * 11., 0., 1.); vec3 b = vec3(0.); vec2 f = vec2(o.x + o.z * .62, o.y - o.z * .71); // (one place for all of its sides: two looks at it, not six)
+    if (near > 0.) { b.xy = vec2(ns(f * 5.1 + 3.), ns(f.yx * 5.3 + 11.)) - .5; if (px < .022) b.xy += .5 * smoothstep(.022, .012, px) * (vec2(ns(f * 17.), ns(f.yx * 16.)) - .5); b.z = (b.x - b.y) * .7; }
     n = normalize(n + b * bump * .42 * near); float worn = ns(o.xy * .33 + o.z * .3 + seed); s.base = col * mix(vec3(1.), dark, mark * (.55 * smoothstep(.45, .85, worn) + .30 * (b.x + b.y + .5) * near));
     if (px < .012) { float spark = h1(floor(o.xy * 55. + o.z * 31.)); s.base *= 1. + (.22 * spark * spark - .07) * smoothstep(.012, .006, px); } }
   else if (k == ${KIND.metal} || k == ${KIND.wound}) {
