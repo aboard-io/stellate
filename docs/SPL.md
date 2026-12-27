@@ -67,3 +67,5 @@ Limits are at the top of `ui/os/core/spl.js`.
 argument is text, as `phrase.put` is, so the language does not change for it: its short forms of notes and rhythms live inside the text
 and are read by `ui/os/music/one-line.js` alone. A script uses rows for a few notes, `phrase.put` for a tune, `song.line` for a sketch.
 A song made from a line is a song like any other, so *New from song* writes it out as a script.
+
+When a branch with scripts in it is merged, run `node tools/spl-one.mjs --write` and `npm run spl -- fmt ui/spl --write` once.

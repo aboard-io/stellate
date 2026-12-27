@@ -41,7 +41,7 @@ tempo 120
 ```
 
 ```result
-Line 1: What is tempo?
+Line 1: What is tempo? The command is song.bpm
 ```
 
 Some words of other languages are known, and answered with SPL's.
@@ -275,11 +275,11 @@ Line 1: track.select needs track=: the track, from 0
 ```
 
 ```text wrong
-track.level 0 70
+track.level 70
 ```
 
 ```result
-Line 1: What a command is given has a name: track.level track=0 value=70
+Line 1: track.level is given its value by name: track.level value=70
 ```
 
 A track is named or numbered.
