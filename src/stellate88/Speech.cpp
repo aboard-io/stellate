@@ -1076,18 +1076,7 @@ void Choir::areaOf(const ChoirFrame& F, float* a) const {
         for (int j = 5; j < 14; ++j) a[j] *= 1 - 0.3f * twangT * float(14 - j) / 9;
         for (int j = tract::NS - 8; j < tract::NS; ++j) a[j] *= 1 + 0.45f * twangT * float(j - (tract::NS - 9)) / 8;
     }
-    if (F.lips > 0) for (int j = tract::NS - 4; j < tract::NS; ++j) a[j] *= 1 - 0.85f * F.lips * float(j - (tract::NS - 5)) / 4;
-    auto gesture = [&](float cx, float ca, float w, float wd) {
-        if (w <= 1e-4f) return;
-        for (int j = 0; j < tract::NS; ++j) {
-            const float x = float(j) / float(tract::NS - 1), u = (x - cx) / wd;
-            if (u <= -1 || u >= 1) continue;
-            const float au = std::fabs(u), v = au < 0.45f ? 0.f : (au - 0.45f) / 0.55f, g = (1 - v * v) * (1 - v * v) * w; // (a flat top: the constriction reaches its area over a few points)
-            a[j] -= g * (a[j] - std::min(a[j], ca));
-        }
-    };
-    gesture(F.cx2, F.ca2, F.cw2, 0.08f);
-    gesture(F.cx, F.ca, F.cw, F.cx > 0.97f ? 0.06f : 0.05f);
+    tract::constrict(F, a);
 }
 
 void Choir::tubeShape(int i, const ChoirFrame& F) {

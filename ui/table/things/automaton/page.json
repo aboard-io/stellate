@@ -1,0 +1,16 @@
+{
+  "id":"table/automaton", "shelf":"instruments",
+  "sentence":"A singing machine with a throat you can play.",
+  "chain":{"makes":"A weighted bellows blows a reed","shapes":"Pins on a drum pull the mouth into shape","stands":"A walnut frame on two legs"},
+  "near":{"at":[0,153,2],"wide":40,"high":48,"from":12,"down":6,"phone":{"wide":36}},
+  "sounds":{"at":[12,158,0],"way":[1,0,0],"r":2,"wide":70},
+  "play":{"how":"Write a syllable on each note. Pull the blue levers as it sings. Each peg carries one sound in order, round and round.","range":[40,72],"riff":[[0,48,6],[8,52,5],[14,55,8]]},
+  "question":"Can the tongue keep up with the crank?",
+  "defines":[
+    {"what":"A weighted lung","listen":"Hold a note.","remove":{"set":"WEIGHT","to":100},"then":"It runs out sooner.","measure":{"of":"note length","goes":"down"}},
+    {"what":"An opening jaw","listen":"Hold Eh.","remove":{"set":"JAW","to":100},"then":"It opens towards Ah.","measure":{"of":"first resonance","goes":"up"}},
+    {"what":"A leather throat","listen":"Hold Ee.","remove":{"set":"SIZE","to":0},"then":"The rings bunch up.","measure":{"of":"second resonance","goes":"up"}}
+  ],
+  "strange":[{"name":"Small hours","why":"A light weight on a small lung."},{"name":"Through the nose","why":"The flap is held up."}],
+  "relatives":[{"id":"table/trombone","why":"Another moving tube."}]
+}

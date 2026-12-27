@@ -194,9 +194,11 @@ export function check(name) {
 /** Human words go to Fluent. The song, commands and presets keep their keys. */
 function wordsForTable(things, starts, way) {
   const lines = ['# Written by tools/table-things.mjs from thing.spl and start.json.'];
+  const hints = new Map();
   const word = (id, text) => {
     if (!text) return '';
     const key = 'tablething-' + id;
+    if (key.endsWith('-hint')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
     lines.push(key + ' = ' + text);
     return '@' + key;
   };
@@ -219,11 +221,13 @@ function wordsForTable(things, starts, way) {
   }
   lines.push('', '# Whole tables');
   for (const p of starts) p.name = word('start-' + p.id, p.name);
-  const row = t => '  ' + js(t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
+  const row = t => '  ' + js(t).replace(/"@(tablething-[a-z0-9_-]+)"/g, (_, id) =>
+    hints.has(id) ? `hint('${id}',${js(hints.get(id))})` : `msg('${id}')`) + ',';
   const data = way + `(function () {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
 const msg = root.S88L10n?.t || (id => id);
+const hint = root.S88L10n?.fromSource || ((id, text) => text);
 const table = root.S88L10n?.table || (make => make());
 root.S88RoomFinishes = ${JSON.stringify(WALLS)};
 root.S88TableThings = table(() => [

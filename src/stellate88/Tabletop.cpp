@@ -862,15 +862,20 @@ struct Unit::State {
     }
     // who plays what in this block: the tracks that stand at a thing, and the Table's own at the chosen one, if nobody does there
     void sit(const Spec& s, const FxCtx& c) {
+        for (auto& l : w.lyrics) l = {};
+        if (s.chosen >= 0) w.lyrics[s.chosen] = c.lyrics;
         Stand list[MOST_THINGS];
         int many = 0;
         Some taken = 0;
         for (int k = 0; k < c.standing; ++k) {
             const Stand& q = c.stands[k];
             if (q.slot < 0 || q.slot >= s.things || !s.put[q.slot].kind || taken >> q.slot & 1 || !q.notes) continue;
+            w.lyrics[q.slot] = q.lyrics;
             taken |= tabletop::some(q.slot); list[many++] = q;
         }
-        if (!many) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
+        // A drum on the room track needs the same sample-timed lifts as a stand.
+        const bool timed = s.chosen >= 0 && c.struck && w.thing[s.chosen] && w.thing[s.chosen]->timedLifts();
+        if (!many && !timed) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
         if (!w.band) idle = 0;
         if (s.chosen >= 0 && !(taken >> s.chosen & 1) && c.struck && many < MOST_THINGS) {
             Stand own;

@@ -1098,6 +1098,34 @@ void prepareWords(Track& t, const Song& s) {
         singNotes(t, s, ns, w, ph, std::vector<bool>(ns.size(), true), &P.sung);
         P.sings = false;
         for (int16_t u : P.sung) P.sings = P.sings || t.words[size_t(u)].kind == 0;
+        P.drum.reset();
+        if (P.sings && (t.stands >= 0 || std::any_of(t.inserts.begin(), t.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))) {
+            const double ms = 15000 / std::max(1., double(s.bpm)), step = DIV_STEPS[t.div] * ms;
+            std::vector<NoteTime> times;
+            std::vector<std::vector<SungEvent>> events;
+            // A chord has one cam. Use its top note for the lead into the beat.
+            std::vector<int> indices;
+            const int first = P.sung.front(), last = P.sung.back();
+            std::vector<int> top(size_t(last - first + 1), -1);
+            for (size_t j = 0; j < P.notes.size(); ++j) {
+                const NoteEv& n = P.notes[j];
+                if (n.u < first || n.u > last) continue;
+                int& at = top[size_t(n.u - first)];
+                if (at < 0 || P.notes[size_t(at)].n < n.n) at = int(j);
+            }
+            for (int16_t u : P.sung) {
+                const int index = top[size_t(u - first)];
+                if (index < 0) continue;
+                indices.push_back(index);
+                const NoteEv* it = &P.notes[size_t(index)];
+                times.push_back({ (it->s + it->o * .01) * step, it->l * step, float(it->lead) });
+                events.push_back(t.words[size_t(u)].ev);
+            }
+            auto drum = std::make_shared<std::vector<SungEvent>>(timeStream(events, times));
+            for (auto& e : *drum) { e.start /= ms; e.dur /= ms; e.note = indices[size_t(e.note)]; }
+            std::stable_sort(drum->begin(), drum->end(), [](auto& a, auto& b) { return a.start < b.start; });
+            P.drum = drum;
+        }
         for (Sub& u : P.subs)
             for (int v = 0; v < int(u.vars.size()); ++v) {
                 if (v == u.sel) continue;

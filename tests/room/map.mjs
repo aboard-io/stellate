@@ -14,7 +14,7 @@ const body = (src, head) => { const i = src.search(head); if (i < 0) return ''; 
 
 /** what sort of thing it is. Everything that joins two is tried between every two sorts */
 const CLASS = {
-  struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavinet', tape: 'tape',
+  struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'automaton trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavinet', tape: 'tape',
   machine: 'anvil axe boot bow cam cog comb fan fingers flywheel foot geneva mainspring mallets marbles needleplate pegwheel pendulum picks quills singwheel slide stepgears sticks tuner', loose: 'ball paper the-drop', optical: 'pane prism lens mirror glasswheel kaleidoscope', end: 'in out',
 };
 export const classOf = id => Object.keys(CLASS).find(k => CLASS[k].split(' ').includes(id)) || 'none';
@@ -57,7 +57,7 @@ export const RELATIONS = [
   { id: 'has laid on it', of: 'what is put in, on or through it', says: k => !!k.lays?.length, ask: (m, slot, k) => { const what = first(k, 'lays') || 'bolt', q = k.takes?.[0]; return ['room.lay', { slot, what, key: q ? (q.lo + q.hi) / 2 : 60, along: 40 }]; }, there: (m, slot) => at(m, slot).lies?.length > 0 },
   { id: 'is plucked', of: 'a finger on its strings', says: k => !!k.strings, still: true, ask: (m, slot, k) => ['room.pluck', { slot, key: k.strings?.[0] ?? 60, along: 30 }] },
   { id: 'is made of', of: 'a part in another material', says: k => !!k.made?.length, ask: (m, slot, k) => { const q = first(k, 'made'); return ['room.make', { slot, part: q?.part || 'BELL', of: q?.of[1] || 'maple' }]; }, there: (m, slot) => Object.keys(at(m, slot).made || {}).length > 0 },
-  { id: 'wears', of: 'it is broken, and mended', says: k => !!k.wears, ask: (m, slot) => ['room.wear', { slot, what: 'string', which: 60, how: 1 }], there: (m, slot) => at(m, slot).worn?.length > 0 },
+  { id: 'wears', of: 'it is broken, and mended', says: k => !!k.wears, ask: (m, slot) => ['room.wear', { slot, what: at(m, slot).kind === 'automaton' ? 'jaw' : 'string', which: 60, how: 1 }], there: (m, slot) => at(m, slot).worn?.length > 0 },
   { id: 'reads paper', of: 'a roll of it', says: k => !!k.roll, ask: (m, slot) => ['room.roll', { slot, notes: [0, 60, 2, 90, 4, 64, 2, 90, 8, 67, 4, 90], length: 16, again: true }], there: (m, slot) => !!at(m, slot).roll },
   { id: 'has pegs', of: 'a peg at a step', says: k => !!k.pins, ask: (m, slot) => ['room.pin', { slot, step: 3, high: 55 }], there: (m, slot) => at(m, slot).pins.some(q => q[0] === 3) },
   { id: 'is written down', of: 'its strokes as notes', says: k => !!k.prints, engine: k => k.engine.prints, partner: k => (k.belt || k.gear ? 'mainspring' : undefined), first: (m, slot, k, o) => (o ? [['room.tie', { from: o.slot, to: slot, belt: true }]] : []), idle: /no strokes/, ask: (m, slot) => ['room.print', { slot }] },

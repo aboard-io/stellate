@@ -20,6 +20,7 @@
 // allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
 #pragma once
 #include "Shaper.h"
+#include "table/Room.h"
 #include "Fx.h"
 #include "Model.h"
 #include <cmath>
@@ -90,6 +91,7 @@ struct FxCtx {
     const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
     const StruckNotes* struck = nullptr;    // the track's notes at their samples, and
     int struckFrom = 0;                     // where among those samples this call begins
+    tabletop::Lyrics lyrics;
     const tabletop::Stand* stands = nullptr; // the tracks that play a thing of the Table each (docs/ROOM.md), and how many
     int standing = 0;
     // the chord of any place of the song: its root in OUT, its tones as `chord` has them (0: there is none)

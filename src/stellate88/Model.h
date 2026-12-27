@@ -918,6 +918,8 @@ struct Pattern {
     std::string name; int len = 16; std::vector<NoteEv> notes; std::vector<MangleDef> mangles; std::vector<LaneDef> lanes; std::vector<Sub> subs;
     std::vector<std::string> w, ph; // each note's syllable and its own phonemes (note.w, note.ph: Words.h)
     std::vector<int16_t> sung;      // its syllables (Track::words) in the order they are sung: live notes sing them in turn
+    // Placed in sixteenths, with consonants before the beat. Shared by snapshots of a Room song.
+    std::shared_ptr<const std::vector<SungEvent>> drum;
     bool sings = false;             // one of them is a word (not all melismas)
 };
 

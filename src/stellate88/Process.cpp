@@ -1531,12 +1531,22 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
     };
     // the players in the room: their notes, and where what their microphones hear goes. The room's track is the first of all
+    const auto lyrics = [&](int t) -> tabletop::Lyrics {
+        const Track& tr = S.tracks[size_t(t)];
+        const double step = DIV_STEPS[tr.div];
+        const long k = long(std::floor(std::max(0., clk.pos16) / step));
+        int pat = 0, local = 0;
+        if (!playing || handMuted(t) || !patternFor(t, k, pat, local)) return {};
+        const Pattern& p = tr.patterns[size_t(pat)];
+        return { &p, (k - local) * step, p.len * step };
+    };
     tabletop::Stand stands[numTracks];
     int standing = 0;
     if (room >= 0) for (int t = 0; t < S.nTracks; ++t) {
         const TrackRt& rt = trk[size_t(t)];
         if (S.tracks[size_t(t)].stands < 0 || t == room) continue;
         tabletop::Stand& q = stands[standing++];
+        q.lyrics = lyrics(t);
         q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
         q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
         q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;
@@ -1557,6 +1567,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.struck = &rt.struck;
+        if (!tr.words.empty() && std::any_of(tr.inserts.begin(), tr.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))
+            tctx.lyrics = lyrics(t);
         if (tapBank.active() && tapBank.slotsWatched(TAP_PLACE_THING, t)) {
             tctx.probes = &tapBank;
             tctx.probeTrack = t;
@@ -2488,7 +2500,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (warpOn) {
                 now = pend[i].pos < p1 + 0.05;
                 if (now) { off = warpFrame(pend[i].pos); if ((pend[i].type & 7) == ev::OFF) off = std::max(off - 2, warpFrame(pend[i].from) + 1); now = off < n; }
-            } else off = int(std::min(1e9, std::floor((pend[i].pos - p0) * sps))); // (at 1 BPM a long note ends hours from here)
+            } else if (now) {
+                // Summing block lengths can put an integer sample just below itself.
+                // Keep a note on the next boundary for the next block, too.
+                off = int(std::floor(std::max(-1e9, (pend[i].pos - p0) * sps) + 1e-6));
+                now = off < n;
+            }
             if (now) {
                 const Pending& e = pend[i];
                 due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel, e.hers, e.place };

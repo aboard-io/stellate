@@ -69,7 +69,10 @@ C.defs('tapeTable', [
       const is = tied(t, moves, moves === a.to ? a.from : a.to, moves === a.to ? v : -v); if (Time.keep(is, n).off.includes(moves)) return said(BLOCKED); return set(is);
     } },
   { id: 'room.tape.grid', args: { value: 'num' }, label: 'SNAP', noIcon: 'a choice', tip: 'What lengths snap to when something is dragged and the loop goes by the song\u2019s clock. The loop itself is rounded to it too, to a sixteenth at the least', writes: ['tapeTable'], when: inTime, whyNot: FREE,
-    opts: () => Time.GRIDS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value })), get: c => table(c.s)?.grid ?? 4, gen: (_c, r) => ({ value: [0, 1, 2, 4, 16][Math.floor(r() * 5)] }), run: (_c, a) => [O.set(['tapeTable', 'grid'], Math.max(0, Math.min(64, +a.value || 0)))] },
+    opts: () => Time.GRIDS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value })), get: c => table(c.s)?.grid ?? 4, gen: (_c, r) => ({ value: [0, 1, 2, 4, 16][Math.floor(r() * 5)] }), run: (c, a) => {
+      const grid = Math.max(0, Math.min(64, +a.value || 0));
+      return grid === (table(c.s)?.grid ?? 4) ? null : [O.set(['tapeTable', 'grid'], grid)];
+    } },
   { id: 'room.tape.even', args: {}, label: 'WHOLE BARS', icon: 'loop', tip: 'Take up tape, or let some out, until the loop is a whole number of bars', writes: ['tapeTable'], when: c => inTime(c) && Kit.stepsOf(table(c.s), c.s.bpm) % 16 !== 0, whyNot: 'It is a whole number of bars', gen: () => ({}),
     run: c => C.get('room.tape.bars').run(c, { value: Math.max(1, Math.round(table(c.s).bars)) }) },
 ]);

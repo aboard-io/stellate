@@ -144,6 +144,7 @@ public:
     virtual bool grip(const World&, int, Limb, int, Vec&, float&) const { return false; }
 
     // ---- played
+    virtual bool timedLifts() const { return false; } // hear releases at their sample even on the Table’s own track
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
     virtual void held(World&, bool) {}               // whether any key is still down. Which: World::down
     virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1
