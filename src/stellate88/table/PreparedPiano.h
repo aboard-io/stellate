@@ -29,6 +29,7 @@ public:
     void seam(World&) override {}
 
     void step(World& w) override {
+        s.step();
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
         prepared::Laid list[MOST_LAID];

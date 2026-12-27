@@ -59,13 +59,14 @@ void Strings::provision(double rate) {
     if (!mem.empty() && rate == sr) return;
     sr = rate; h = 1 / sr;
     size_t size = 0;
-    for (int i = 0; i < KEYS; ++i) { k[i] = String {}; build(k[i], LOW + i); size += size_t(k[i].P) * (GROUPS * 6 + 12); }
+    for (int i = 0; i < KEYS; ++i) { k[i] = String {}; build(k[i], LOW + i); size += size_t(k[i].P) * (GROUPS * 6 + 12 + LEAP); }
     const piano::OpenBoard B = piano::openBoard();
     static constexpr double WIDER[2] = { 1, 1.17 };
     size_t air = 0;
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) air += size_t(spreadN[c][j] = std::max(1, int(B.spreadMs[j] * WIDER[c] * 1e-3 * sr)));
-    mem.assign(size + air + size_t(PARTS * MOST_PORTS + HAMMERS + PLUCKS) * MOST_PARTIALS, 0.f);
+    mem.assign(size + air + size_t(PARTS * MOST_PORTS + HAMMERS + PLUCKS) * MOST_PARTIALS + 4, 0.f);
     float* m = mem.data();
+    while (reinterpret_cast<uintptr_t>(m) & 15) ++m; // (four at a time)
     const auto take = [&](int n) { float* was = m; m += n; return was; };
     for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
@@ -73,6 +74,7 @@ void Strings::provision(double rate) {
         const int P = q.P, S = q.S;
         for (int g = 0; g < GROUPS; ++g) for (float** a : { &q.zr[g], &q.zi[g], &q.pr[g], &q.pi[g], &q.br[g], &q.bi[g] }) *a = take(P);
         for (float** a : { &q.er, &q.ei, &q.w, &q.gr, &q.gi, &q.sr1, &q.sr2, &q.si2, &q.off, &q.offSide, &q.keep, &q.hit }) *a = take(P);
+        q.leap = take(P * LEAP);
         for (int n = 0; n < P; ++n) {
             const piano::OpenPartial o = piano::openPartial(q.o, n + 1);
             const auto turn = [&](int g, double w, double loss) {
@@ -171,6 +173,7 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 
 void Strings::turns(String& q) {
     const int P = q.P;
+    q.leaps = false; q.steady = 0;
     for (int g = 0; g < GROUPS; ++g) {
         const float* off = g < STRINGS ? q.off : q.offSide;
         for (int n = 0; n < P; ++n) {
@@ -187,16 +190,17 @@ void Strings::wake(String& q) {
 }
 
 // Four partials at a time
-typedef float Four __attribute__((vector_size(16)));
+typedef float Four __attribute__((vector_size(16), may_alias));
 inline Four at4(const float* p) { Four v; std::memcpy(&v, p, 16); return v; }
 inline void to4(float* p, Four v) { std::memcpy(p, &v, 16); }
+// (what has died away to nothing is nothing: numbers that small cost a hundred times as much)
+inline Four or0(Four v) { const Four a = v < 0.f ? -v : v; return a > 1e-20f ? v : v * 0.f; }
 inline float sum4(Four v) { return (v[0] + v[1]) + (v[2] + v[3]); }
 
 // a sample goes by: every partial turns, and the bridge takes from the strings what they have in common
-template <int S> float Strings::turnAll(String& q) {
+template <int S> float Strings::turnAll(String& q, bool sides) {
     Four acc = {};
-    const int N = q.act;
-    for (int n = 0; n < N; n += 4) {
+    for (int n = 0; n < q.act; n += 4) {
         Four r[S], i[S], sr_ = {}, si = {};
         for (int s = 0; s < S; ++s) {
             const Four a = at4(q.zr[s] + n), b = at4(q.zi[s] + n), c = at4(q.pr[s] + n), d = at4(q.pi[s] + n);
@@ -205,7 +209,7 @@ template <int S> float Strings::turnAll(String& q) {
         const Four er = at4(q.er + n), ei = at4(q.ei + n), dr = sr_ * er - si * ei, di = sr_ * ei + si * er;
         for (int s = 0; s < S; ++s) { to4(q.zr[s] + n, r[s] - dr); to4(q.zi[s] + n, i[s] - di); }
         Four o = sr_ - dr * float(S);
-        for (int g = STRINGS; g < GROUPS; ++g) {
+        if (sides) for (int g = STRINGS; g < GROUPS; ++g) {
             const Four a = at4(q.zr[g] + n), b = at4(q.zi[g] + n), c = at4(q.pr[g] + n), d = at4(q.pi[g] + n), u = a * c - b * d;
             to4(q.zr[g] + n, u); to4(q.zi[g] + n, a * d + b * c); o += u;
         }
@@ -213,7 +217,164 @@ template <int S> float Strings::turnAll(String& q) {
     }
     return sum4(acc);
 }
-void Strings::rotate(String& q) { q.f = q.S > 2 ? turnAll<3>(q) : turnAll<2>(q); }
+void Strings::rotate(String& q, int t) {
+    const bool sides = q.way == MET;
+    q.f = q.S > 2 ? turnAll<3>(q, sides) : turnAll<2>(q, sides);
+    if (!sides) q.f += q.ahead[t];
+}
+
+// What nothing meets for the next samples goes on by itself, so it is turned that many samples at once, held in the registers:
+// the same numbers as one at a time, without fetching and putting back every partial of the piano each sample. The strings
+// of a key meet the other keys' through their first partials alone (FAR), so those wait their turn
+template <int S> void Strings::turnOn(String& q, int from, int m, float* out) {
+    Four acc[16] = {};
+    for (int n = from; n < q.act; n += 4) {
+        Four a[S], b[S], c[S], d[S];
+        for (int s = 0; s < S; ++s) { a[s] = at4(q.zr[s] + n); b[s] = at4(q.zi[s] + n); c[s] = at4(q.pr[s] + n); d[s] = at4(q.pi[s] + n); }
+        const Four er = at4(q.er + n), ei = at4(q.ei + n), w = at4(q.w + n);
+        for (int t = 0; t < m; ++t) {
+            Four sr_ = {}, si = {};
+            for (int s = 0; s < S; ++s) { const Four r = a[s] * c[s] - b[s] * d[s]; b[s] = a[s] * d[s] + b[s] * c[s]; a[s] = r; sr_ += r; si += b[s]; }
+            const Four dr = sr_ * er - si * ei, di = sr_ * ei + si * er;
+            for (int s = 0; s < S; ++s) { a[s] -= dr; b[s] -= di; }
+            acc[t] += w * (sr_ - dr * float(S));
+        }
+        for (int s = 0; s < S; ++s) { to4(q.zr[s] + n, or0(a[s])); to4(q.zi[s] + n, or0(b[s])); }
+    }
+    for (int t = 0; t < m; ++t) out[t] += sum4(acc[t]);
+}
+void Strings::sidesOn(String& q, int to, int m, float* out) { // (and the ways they swing sideways, which only a blow or a finger's pull starts)
+    Four acc[16] = {};
+    for (int n = 0; n < to; n += 4) {
+        Four a = at4(q.zr[3] + n), b = at4(q.zi[3] + n), e = at4(q.zr[4] + n), f = at4(q.zi[4] + n);
+        const Four c = at4(q.pr[3] + n), d = at4(q.pi[3] + n), g = at4(q.pr[4] + n), i = at4(q.pi[4] + n), w = at4(q.w + n);
+        for (int t = 0; t < m; ++t) {
+            const Four u = a * c - b * d, v = e * g - f * i;
+            b = a * d + b * c; a = u; f = e * i + f * g; e = v;
+            acc[t] += w * (u + v);
+        }
+        to4(q.zr[3] + n, or0(a)); to4(q.zi[3] + n, or0(b)); to4(q.zr[4] + n, or0(e)); to4(q.zi[4] + n, or0(f));
+    }
+    for (int t = 0; t < m; ++t) out[t] += sum4(acc[t]);
+}
+// SIXTEEN AT ONCE. The strings of a key, and the ways they swing sideways, turn within a thousandth of one another at each
+// partial. Seen from the first of them their sum hardly moves in sixteen samples: E(t) = E0 + b t + c t t is it to a millionth.
+// So the state leaps sixteen samples on by a matrix made beforehand, and the sum is E on the first string's turning number,
+// worked out from the middle both ways, for the two sides share it. (Half the work of the partials one sample at a time)
+struct C4 { Four r, i; };
+inline C4 operator*(C4 a, C4 b) { return { a.r * b.r - a.i * b.i, a.r * b.i + a.i * b.r }; }
+inline C4 operator+(C4 a, C4 b) { return { a.r + b.r, a.i + b.i }; }
+inline C4 operator-(C4 a, C4 b) { return { a.r - b.r, a.i - b.i }; }
+inline C4 operator*(C4 a, float f) { return { a.r * f, a.i * f }; }
+struct Leap { C4 on[STRINGS][STRINGS], side[2], back, mid, step[STRINGS + 2]; }; // sixteen on; the first string's turning undone; to the middle, weighed; what one sample adds to E
+
+template <int S> void Strings::leapFor(String& q) {
+    Leap* l = reinterpret_cast<Leap*>(q.leap);
+    for (int n = FAR; n < q.P; n += 4, ++l) {
+        C4 p[GROUPS], a[S][S], one = { at4(q.er + n) * 0.f + 1.f, at4(q.er + n) * 0.f };
+        for (int g = 0; g < GROUPS; ++g) p[g] = { at4(q.pr[g] + n), at4(q.pi[g] + n) };
+        const C4 e = { at4(q.er + n), at4(q.ei + n) }, shared = one - e * float(S);
+        for (int r = 0; r < S; ++r) for (int c = 0; c < S; ++c) a[r][c] = (r == c ? one - e : C4 { -e.r, -e.i }) * p[c];
+        C4 s3 = p[3], s4 = p[4], mid = p[0];
+        for (int k = 0; k < 4; ++k) {
+            C4 b[S][S];
+            for (int r = 0; r < S; ++r) for (int c = 0; c < S; ++c) { b[r][c] = a[r][0] * a[0][c]; for (int m = 1; m < S; ++m) b[r][c] = b[r][c] + a[r][m] * a[m][c]; }
+            for (int r = 0; r < S; ++r) for (int c = 0; c < S; ++c) a[r][c] = b[r][c];
+            s3 = s3 * s3; s4 = s4 * s4;
+            if (k < 3) mid = mid * mid;
+        }
+        for (int r = 0; r < S; ++r) for (int c = 0; c < S; ++c) l->on[r][c] = a[r][c];
+        l->side[0] = s3; l->side[1] = s4;
+        const auto under = [](C4 v) { const Four d = 1.f / (v.r * v.r + v.i * v.i); return C4 { v.r * d, -v.i * d }; };
+        l->back = under(mid * mid);
+        const Four w = at4(q.w + n);
+        l->mid = { mid.r * w, mid.i * w };
+        // (p / p0 - 1 is small: from the difference, or its last figures are lost)
+        const C4 u = under(p[0]);
+        for (int g = 0; g < GROUPS; ++g) {
+            const C4 d = (p[g] - p[0]) * u;
+            l->step[g] = g < STRINGS ? d - (e * float(S)) * (d + one) : d;
+        }
+    }
+    q.leaps = true;
+}
+template <int S> void Strings::leapOn(String& q, float* out) {
+    Four even[8] = {}, odd[8] = {}, last = {};
+    const Leap* l = reinterpret_cast<const Leap*>(q.leap);
+    for (int n = FAR; n < q.act; n += 4, ++l) {
+        C4 z[S], y[S];
+        for (int s = 0; s < S; ++s) z[s] = { at4(q.zr[s] + n), at4(q.zi[s] + n) };
+        const C4 u = { at4(q.zr[3] + n), at4(q.zi[3] + n) }, v = { at4(q.zr[4] + n), at4(q.zi[4] + n) }, u2 = u * l->side[0], v2 = v * l->side[1];
+        C4 e0 = u + v, e1 = u2 + v2, d1 = u * l->step[3] + v * l->step[4];
+        for (int s = 0; s < S; ++s) {
+            y[s] = z[0] * l->on[s][0];
+            for (int c = 1; c < S; ++c) y[s] = y[s] + z[c] * l->on[s][c];
+            e0 = e0 + z[s]; e1 = e1 + y[s]; d1 = d1 + z[s] * l->step[s];
+            to4(q.zr[s] + n, or0(y[s].r)); to4(q.zi[s] + n, or0(y[s].i));
+        }
+        to4(q.zr[3] + n, or0(u2.r)); to4(q.zi[3] + n, or0(u2.i)); to4(q.zr[4] + n, or0(v2.r)); to4(q.zi[4] + n, or0(v2.i));
+        last += at4(q.w + n) * e1.r;
+        // E at 0, 1 and 16, so about the middle: e + d j + c j j
+        const C4 far_ = e1 * l->back - e0, c = (far_ - d1 * 16.f) * (1.f / 240), b = d1 - c;
+        C4 e = (e0 + b * 8.f + c * 64.f) * l->mid;
+        const C4 d = (b + c * 16.f) * l->mid, cc = c * l->mid, two = cc + cc, p = { at4(q.pr[0] + n), at4(q.pi[0] + n) };
+        even[0] += e.r;
+        C4 at = p, dj = d, more = cc;
+        for (int j = 1; j < 8; ++j) {
+            e = e + more; more = more + two;
+            even[j] += at.r * e.r - at.i * dj.i; odd[j] += at.r * dj.r - at.i * e.i;
+            at = at * p; dj = dj + d;
+        }
+    }
+    out[7] += sum4(even[0]); out[15] += sum4(last);
+    for (int j = 1; j < 8; ++j) { const float a = sum4(even[j]), b = sum4(odd[j]); out[7 + j] += a + b; out[7 - j] += a - b; }
+}
+// The first partials of a key that nothing meets, side by side for as long as they are turned a sample at a time
+struct Strings::Low { Four a[STRINGS][2], b[STRINGS][2], c[STRINGS][2], d[STRINGS][2], er[2], ei[2], w[2], far_[2]; const float* ahead; String* q; };
+template <int S> inline void Strings::lowOn(Low& l, float x, int t) {
+    Four acc = {};
+    const Four push = { x, x, x, x };
+    for (int n = 0; n < 2; ++n) {
+        Four r[S], i[S], sr_ = {}, si = {};
+        for (int s = 0; s < S; ++s) {
+            r[s] = l.a[s][n] * l.c[s][n] - l.b[s][n] * l.d[s][n]; i[s] = l.a[s][n] * l.d[s][n] + l.b[s][n] * l.c[s][n];
+            sr_ += r[s]; si += i[s];
+        }
+        const Four dr = sr_ * l.er[n] - si * l.ei[n], di = sr_ * l.ei[n] + si * l.er[n], on = l.far_[n] * push - dr;
+        for (int s = 0; s < S; ++s) { l.a[s][n] = r[s] + on; l.b[s][n] = i[s] - di; }
+        acc += l.w[n] * (sr_ - dr * float(S));
+    }
+    l.q->f = sum4(acc) + l.ahead[t];
+}
+void Strings::gather(Low* low) {
+    lows = 0;
+    for (String& q : k) if (q.on && q.way == FREE) {
+        Low& l = low[lows++];
+        for (int s = 0; s < q.S; ++s) for (int n = 0; n < 2; ++n) { l.a[s][n] = at4(q.zr[s] + 4 * n); l.b[s][n] = at4(q.zi[s] + 4 * n); l.c[s][n] = at4(q.pr[s] + 4 * n); l.d[s][n] = at4(q.pi[s] + 4 * n); }
+        for (int n = 0; n < 2; ++n) { l.er[n] = at4(q.er + 4 * n); l.ei[n] = at4(q.ei + 4 * n); l.w[n] = at4(q.w + 4 * n); l.far_[n] = at4(q.far + 4 * n) * (q.damp < 0.99f ? 1.f : 0.f); }
+        l.ahead = q.ahead; l.q = &q;
+    }
+}
+void Strings::scatter(const Low* low) {
+    for (const Low* l = low; l < low + lows; ++l) for (int s = 0; s < l->q->S; ++s) for (int n = 0; n < 2; ++n) { to4(l->q->zr[s] + 4 * n, or0(l->a[s][n])); to4(l->q->zi[s] + 4 * n, or0(l->b[s][n])); }
+}
+void Strings::ahead(int m) {
+    bool met[KEYS] = {};
+    for (const Hammer& a : ham) if (a.key >= 0) met[a.key] = true;
+    for (const Pluck& a : pl) if (a.key >= 0) met[a.key] = true;
+    for (int i = 0; i < KEYS; ++i) {
+        String& q = k[i];
+        if (!q.on) continue;
+        q.way = met[i] ? MET : q.ports ? LAIN : FREE;
+        if (q.way == MET) continue;
+        std::fill_n(q.ahead, m, 0.f);
+        if (q.way == FREE && m == 16 && !q.leaps && ++q.steady > 2) { if (q.S > 2) leapFor<3>(q); else leapFor<2>(q); } // (not while the felt still settles)
+        const bool leap = q.way == FREE && m == 16 && q.leaps;
+        sidesOn(q, leap ? FAR : q.act, m, q.ahead);
+        if (leap) { if (q.S > 2) leapOn<3>(q, q.ahead); else leapOn<2>(q, q.ahead); }
+        else if (q.way == FREE) { if (q.S > 2) turnOn<3>(q, FAR, m, q.ahead); else turnOn<2>(q, FAR, m, q.ahead); }
+    }
+}
 
 float Strings::place(const String& q, int s, const float* phi) const {
     Four a = {};
@@ -619,6 +780,8 @@ void Strings::control() {
         for (int g = 0; g < GROUPS; ++g) {
             if (g < STRINGS && g >= q.S) continue;
             for (int n = 0; n < q.act; ++n) {
+                if (std::fabs(q.zr[g][n]) < 1e-20f) q.zr[g][n] = 0;
+                if (std::fabs(q.zi[g][n]) < 1e-20f) q.zi[g][n] = 0;
                 const float a = std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]), f = a * std::fabs(q.w[n]);
                 sum += f; if (n < 5) low += a; if (n >= from) top += f;
             }
@@ -656,15 +819,20 @@ void Strings::shake(float how) {
 
 void Strings::play(float* L, float* R, int n, const float* in) {
     if (mem.empty()) return;
+    int from = 0, till = 0; // (how far they have been turned ahead)
+    Low low[KEYS];
     for (int t = 0; t < n; ++t) {
         if (sub == 0) control();
+        if (t == till) { till = std::min(n, t + 16 - sub); from = t; ahead(till - t); gather(low); }
         if (++sub >= 16) sub = 0;
         const float led = in ? in[t] * 9 : 0;
         if (quiet() && std::fabs(led) < 0.02f) { all = heard = 0; continue; }
         // everything turns
-        for (String& q : k) if (q.on) {
+        for (Low* l = low; l < low + lows; ++l) { const float x = all + led - l->q->f; if (l->q->S > 2) lowOn<3>(*l, x, t - from); else lowOn<2>(*l, x, t - from); }
+        if (t + 1 == till) scatter(low);
+        for (String& q : k) if (q.on && q.way != FREE) {
             const float x = all + led - q.f; // (the bridge, as the others move it)
-            rotate(q);
+            rotate(q, t - from);
             if (q.damp < 0.99f) for (int s = 0; s < q.S; ++s) for (int j = 0; j < FAR; ++j) q.zr[s][j] += q.far[j] * x;
         }
         // everything touches

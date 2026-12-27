@@ -403,7 +403,7 @@ int main(int argc, char** argv) {
             if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || (i >= P_MEQ && i < P_EXTRA_RETURN))) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
             Song s = songFromJson(j);
             paramToSong(s, i, v);
-            ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f;
+            if (trackParamAt(i).t < int(s.tracks.size())) ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f; // (a track the song has not keeps nothing)
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);

@@ -52,6 +52,7 @@ public:
 
     void shake(float how);                     // a blow on the case: what lies loose jumps
 
+    void step() { sub = 0; }                   // the table's step begins: what is done every 16 samples goes with it, so that 16 can be turned at once
     void play(float* L, float* R, int n, const float* in = nullptr); // adds to them. in: a sound that shakes the bridge
     bool quiet() const { return awake == 0 && ring <= 0; }
 
@@ -65,8 +66,10 @@ public:
 
 private:
     static constexpr int GROUPS = STRINGS + 2; // the strings, and the two ways they swing sideways
-    static constexpr int MOST_PORTS = 6, PARTS = 64, HAMMERS = 24, PLUCKS = 24, FINGERS = 4, FAR = 8;
+    static constexpr int MOST_PORTS = 6, PARTS = 64, HAMMERS = 24, PLUCKS = 24, FINGERS = 4, FAR = 8, LEAP = 2 * (STRINGS * STRINGS + 2 + 2 + GROUPS);
     static constexpr int CASE = piano::OPEN_CASE, BODY = piano::OPEN_BODY, BOARD = piano::OPEN_BOARD;
+
+    enum Way { FREE, LAIN, MET };              // what meets a key's strings: nothing, what lies on them, a hammer or a finger's pull
 
     struct String {                            // a key
         piano::OpenKey o;
@@ -81,6 +84,7 @@ private:
         float f = 0, panL = 0, panR = 0, see = 0;
         float damp = 1, dampStep = 0;          // how firmly the felt sits
         int ports = 0;                         // how many things touch it
+        Way way = MET; float ahead[16] = {}; float* leap = nullptr; bool leaps = false; int steady = 0; // and the force on the bridge of what was turned ahead
         bool on = false, held = false;
         int after = 0;                         // samples until the felt lands
         float ref = 0;                         // how much moves after a middling blow
@@ -101,8 +105,17 @@ private:
     struct Finger { int key = -1; float at = 0, to = 0, press = 0, want = 0, wind = 0, v = 0; int part = -1; };
 
     void build(String& q, int key);
-    void rotate(String& q);
-    template <int S> float turnAll(String& q);
+    void rotate(String& q, int t);
+    template <int S> float turnAll(String& q, bool sides);
+    struct Low;
+    template <int S> void lowOn(Low& l, float x, int t);
+    void gather(Low* low);
+    void scatter(const Low* low);
+    template <int S> void turnOn(String& q, int from, int m, float* out);
+    void sidesOn(String& q, int to, int m, float* out);
+    template <int S> void leapFor(String& q);
+    template <int S> void leapOn(String& q, float* out);
+    void ahead(int m);                         // what nothing meets, so many samples at once
     void wake(String& q);
     void turns(String& q);                     // how each partial turns, with the felt as it sits
     void press(String& q, int s, const float* phi, float F);
@@ -131,7 +144,7 @@ private:
     Finger fin[FINGERS];
     float pedal = 0, felt = 0.5f, shift = 0, all = 0, heard = 0;
     uint32_t held[4] = {};
-    int awake = 0, tick = 0, sub = 0;
+    int awake = 0, tick = 0, sub = 0, lows = 0;
     double ring = 0;                           // seconds the board still rings
     // the board, the case, and the air over them: one for all the keys
     float cA1[CASE], cA2[CASE], cG[CASE], cIn[CASE], cX1[CASE], cX2[CASE], cY1[CASE], cY2[CASE], cZ1[CASE], cZ2[CASE];
