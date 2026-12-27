@@ -11,6 +11,7 @@ thing trombone v1
   knob WATER = 0
   knob HAMMER = 0
   knob SWING = 60
+  knob WHEEL = 0
   knob LOUD = 50
   native trombone
   stands 86 38 178
@@ -53,6 +54,11 @@ thing trombone v1
   mark HAMMER 80 "Off beats"
   mark HAMMER 100 "1/8"
   control SWING "Swing" linear 0 100 "%" "How hard the hammer comes down."
+  control WHEEL "Wheel" choice 0 3 "" "An eccentric with two rods: one lifts the water, the other draws the slide. The breath kicks its valve open."
+  mark WHEEL 0 "Still"
+  mark WHEEL 33.3 "4 bars"
+  mark WHEEL 66.7 "2 bars"
+  mark WHEEL 100 "1 bar"
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the trombone is on the table."
   main WATER
   preset "A trombone" BREATH 60 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 0
@@ -62,7 +68,7 @@ thing trombone v1
   preset "Only the mouthpiece" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 100 WATER 0 HAMMER 0
   group "The player" BREATH LIPS SLIDE
   group "The horn" MUTE PARTS LOUD
-  group "What happens to it" WATER HAMMER SWING
+  group "What happens to it" WATER HAMMER SWING WHEEL
   in "What the player sings into it"
   out "The trombone"
   handle WATER up

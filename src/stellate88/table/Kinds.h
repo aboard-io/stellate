@@ -454,7 +454,7 @@ inline const Kind KIND[KINDS] = {
       the_drop_parts, 9, []() -> Thing* { return new TheDrop(); } },
     { "tongues", dials::tongues::LIST, 9, 28.f, 28.f, 14.f, 2300.f, 0, 1,
       tongues_parts, 4, []() -> Thing* { return new Tongues(); } },
-    { "trombone", dials::trombone::LIST, 9, 86.f, 38.f, 178.f, 220000.f, 1, 1,
+    { "trombone", dials::trombone::LIST, 10, 86.f, 38.f, 178.f, 220000.f, 1, 1,
       trombone_parts, 10, []() -> Thing* { return new Trombone(); } },
     { "tuner", dials::tuner::LIST, 8, 19.f, 30.f, 130.f, 3100.f, 0, 1,
       tuner_parts, 2, []() -> Thing* { return new Tuner(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },

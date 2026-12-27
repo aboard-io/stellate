@@ -475,7 +475,7 @@ struct tongues {
     };
 };
 struct trombone {
-    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, LOUD };
+    enum { BREATH, LIPS, SLIDE, MUTE, PARTS, WATER, HAMMER, SWING, WHEEL, LOUD };
     static constexpr Dial LIST[] = {
         { "BREATH", LINEAR, 0.f, 100.f, 60.f },
         { "LIPS", LINEAR, 0.f, 100.f, 50.f },
@@ -485,6 +485,7 @@ struct trombone {
         { "WATER", LINEAR, -10.f, 24.f, 0.f },
         { "HAMMER", CHOICE, 0.f, 5.f, 0.f },
         { "SWING", LINEAR, 0.f, 100.f, 60.f },
+        { "WHEEL", CHOICE, 0.f, 3.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
