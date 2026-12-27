@@ -21,7 +21,7 @@ constexpr int METERS = 16; // the step that plays and how far in, what each lane
 struct Step { float much = 0; uint8_t likely = 100; bool tied = false, glides = false; };
 struct Rows {
     std::array<std::array<Step, STEPS>, LANES> at {};
-    bool has(int lane) const { for (const Step& s : at[size_t(lane)]) if (s.much > 0 || s.much < 0) return true; return false; }
+    bool has(int lane, int steps = STEPS) const { for (int k = 0; k < steps; ++k) if (const float x = at[size_t(lane)][size_t(k)].much; x > 0 || x < 0) return true; return false; } // (among its first steps)
 };
 // a row as the song has it: steps apart by spaces, "80", "." for none, "60?50" half the time, "80_" held on, "20/" gliding
 void readRow(const std::string& text, int lane, std::array<Step, STEPS>& out);

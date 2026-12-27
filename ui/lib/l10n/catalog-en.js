@@ -1326,11 +1326,17 @@ camshaft-glide = Glide
 camshaft-draws = What a stroke draws
 camshaft-step = { $lane }, step { $n }
 camshaft-rest = rest
+camshaft-semitones = { $v } st
+camshaft-scale-steps = { $v } in key
 camshaft-likely = { $n }% likely
 camshaft-tied = tied to the next
 camshaft-glides = glides to the next
 camshaft-take = Take a pattern
 camshaft-clear = Clear the lane
+camshaft-lane = The lane
+camshaft-earlier = One step earlier
+camshaft-later = One step later
+camshaft-twice = Write it twice
 `,
 `shape-box-done = Done
 filter-title = Filter

@@ -36,7 +36,9 @@ function heard(more, level, secs, from = null, len = 16, back = null, again = 50
     const n = Math.ceil(secs * SR / 128), y = new Float32Array(n * 128); for (let i = 0; i < n; ++i) y.set(e.process(128)[0], i * 128);
     return { y, song: S };
   });
-  const gain = t => { const a = Math.max(0, Math.round(t * SR)); let x = 0, y = 0; for (let i = a; i < a + 24; ++i) { x += Math.abs(out[1].y[i]); y += Math.abs(out[0].y[i]); } return y / (x + 1e-9); };
+  // (what the pattern takes away is given back, up to 6 dB: how far a step is open is told without it)
+  const row = M.readRow(level, 0).slice(0, len), up = Math.min(2, 1 / Math.sqrt(row.reduce((a, s) => a + s.likely / 100 * (s.much / 100) ** 4, 0) / len));
+  const gain = t => { const a = Math.max(0, Math.round(t * SR)); let x = 0, y = 0; for (let i = a; i < a + 24; ++i) { x += Math.abs(out[1].y[i]); y += Math.abs(out[0].y[i]); } return y / (x + 1e-9) / up; };
   return { gain, song: out[0].song, y: out[0].y };
 }
 /** every step begins where the song says, to a millisecond: open by its place, shut 4 ms before and a moment after it ends */

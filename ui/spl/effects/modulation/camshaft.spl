@@ -19,7 +19,7 @@ effect "CAMSHAFT"
   knob SWING = 100
   control SWING "Swing" linear 0 100 "%" "How much of the song's swing the steps take."
   knob DICE = 7
-  control DICE "Dice" linear 0 100 "" "Another number, another throw of the dice. The same number always falls the same."
+  control DICE "Dice" linear 0 100 "" "Another number, another throw of the dice. The song always plays the same one, and each track has its own."
   knob AGAIN = 50
   control AGAIN "Dice again" choice 0 4 "" "After how long the dice fall the same again."
   mark AGAIN 0 "1 bar"
@@ -34,13 +34,13 @@ effect "CAMSHAFT"
   mark LEVEL_ON 100 "On"
   knob LEVEL_LENGTH = 47
   control LEVEL_LENGTH "Level length" linear 2 32 "steps" "After how many steps the lane begins again."
-  knob LEVEL_AMOUNT = 85
+  knob LEVEL_AMOUNT = 80
   control LEVEL_AMOUNT "Level amount" linear 0 100 "%" "How far a rest closes the sound."
   knob FILTER_ON = 100
   control FILTER_ON "Filter" choice 0 1 "" "Turn the lane on or off."
   mark FILTER_ON 0 "Off"
   mark FILTER_ON 100 "On"
-  knob FILTER_LENGTH = 10
+  knob FILTER_LENGTH = 20
   control FILTER_LENGTH "Filter length" linear 2 32 "steps" "After how many steps the lane begins again."
   knob FILTER_AMOUNT = 50
   control FILTER_AMOUNT "Filter amount" linear 0 100 "%" "How far the steps open the filter."
@@ -64,7 +64,7 @@ effect "CAMSHAFT"
   control PAN_ON "Pan" choice 0 1 "" "Turn the lane on or off."
   mark PAN_ON 0 "Off"
   mark PAN_ON 100 "On"
-  knob PAN_LENGTH = 3
+  knob PAN_LENGTH = 20
   control PAN_LENGTH "Pan length" linear 2 32 "steps" "After how many steps the lane begins again."
   knob PAN_AMOUNT = 60
   control PAN_AMOUNT "Pan amount" linear 0 100 "%" "How far to the sides."
@@ -91,16 +91,16 @@ effect "CAMSHAFT"
   control RISE "Rise" exp 3 300 "ms" "How softly the level opens."
   knob FALL = 40
   control FALL "Fall" exp 4 600 "ms" "How softly the level closes."
-  knob KIND = 33
+  knob KIND = 0
   control KIND "Filter kind" choice 0 3 "" "What the filter lets through."
   mark KIND 0 "Low 12"
   mark KIND 33 "Low 24"
   mark KIND 67 "Band"
   mark KIND 100 "High"
   knob CUTOFF = 50
-  control CUTOFF "Cutoff" exp 40 16000 "Hz" "Where the filter stands on a rest. The steps open it from here."
+  control CUTOFF "Cutoff" exp 40 16000 "Hz" "Where the filter stands on a rest. A step moves it up from here: Low opens, High thins."
   knob EDGE = 25
-  control EDGE "Edge" linear 0 100 "%" "How sharp the filter sounds at its cutoff."
+  control EDGE "Resonance" linear 0 100 "%" "How sharply the filter sounds at its cutoff."
   knob SLIDE = 30
   control SLIDE "Slide" exp 10 400 "ms" "How long the filter takes to the next step."
   knob RATE = 40
@@ -133,8 +133,8 @@ effect "CAMSHAFT"
   control SIZE "Room size" linear 0 100 "%" "How large the room is, and how long it rings."
   knob DAMP = 45
   control DAMP "Damping" linear 0 100 "%" "How soon the room loses its top."
-  knob OUTPUT = 75
-  control OUTPUT "Output" linear -12 12 "dB" "Volume out."
+  knob OUTPUT = 47
+  control OUTPUT "Output" linear -12 12 "dB" "Volume out. What the level lane takes away is given back before it, up to 6 dB."
 
   group "Grid" GRID SWING DICE AGAIN
   group "Level" LEVEL_ON LEVEL_LENGTH LEVEL_AMOUNT LONG RISE FALL
@@ -152,38 +152,38 @@ effect "CAMSHAFT"
   live level
   native "CAMSHAFT"
 
-  row LEVEL "Level" "100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60"
-  row FILTER "Filter" "20/ 60 35/ 80 25"
+  row LEVEL "Level" "100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 ."
+  row FILTER "Filter" "100 60 80 40 90 50 75 30"
   row CRUSH "Crush" ""
   row PITCH "Pitch" ". . . . . . . . . . . . . . 7?60 ."
-  row PAN "Pan" "-40 40 0"
-  row ECHO "Echo" ". . . . . . . . . . . . 90 . . ."
+  row PAN "Pan" "0 -40 30 -30 0 40 -30 30"
+  row ECHO "Echo" ". . . . . . . . . . . . . . 70 ."
   row ROOM "Room" ""
 
   # Pads that move
-  preset "Three and three and two" { LEVEL: "100 80 . 100 80 . 100 80", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "90%", LONG: "90%", FALL: "60 ms", FILTER: "70 40 20 80 50 20 100 60 20 50 30 10", FILTER_LENGTH: "12 steps", FILTER_AMOUNT: "40%", CUTOFF: "700 Hz", PAN: "-50 50", PAN_LENGTH: "2 steps", PAN_AMOUNT: "40%", ECHO: ". . . . . . 100 .", ECHO_LENGTH: "8 steps", ECHO_AMOUNT: "50%" }
-  preset "Five turns round four" { LEVEL: "100_ 100 . 80 .", LEVEL_LENGTH: "5 steps", LEVEL_AMOUNT: "85%", LONG: "85%", FALL: "90 ms", FILTER: "10 60 30 90 45 70 20", FILTER_LENGTH: "7 steps", FILTER_AMOUNT: "45%", CUTOFF: "600 Hz", SLIDE: "60 ms", PAN: "-60 0 60", PAN_AMOUNT: "50%" }
-  preset "Chords climb" { LEVEL: "100 . 85 . 95 . 80 100", LEVEL_LENGTH: "8 steps", LONG: "75%", FALL: "50 ms", FILTER: "30 50 70 90 60", CUTOFF: "800 Hz", FILTER_AMOUNT: "35%", PITCH: ". . 2 . 4 . . 7 . . 4 . 2 . . -3", PITCH_LENGTH: "16 steps", ECHO: ". . . . . . . 80 . . . . . . . 80", ECHO_LENGTH: "16 steps" }
+  preset "Three and three and two" { LEVEL: "100 80 . 100 80 . 100 80", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "90%", LONG: "90%", FALL: "60 ms", KIND: "Low 24", FILTER: "70 40 20 80 50 20 100 60 20 50 30 10", FILTER_LENGTH: "12 steps", FILTER_AMOUNT: "40%", CUTOFF: "700 Hz", PAN: "-50 50", PAN_LENGTH: "2 steps", PAN_AMOUNT: "40%", ECHO: ". . . . . . 100 .", ECHO_LENGTH: "8 steps", ECHO_AMOUNT: "50%", OUTPUT: "2.9 dB" }
+  preset "Five turns round four" { LEVEL: "100_ 100 . 80 .", LEVEL_LENGTH: "5 steps", LEVEL_AMOUNT: "85%", LONG: "85%", FALL: "90 ms", KIND: "Low 24", FILTER: "10 60 30 90 45 70 20", FILTER_LENGTH: "7 steps", FILTER_AMOUNT: "45%", CUTOFF: "600 Hz", SLIDE: "60 ms", PAN: "-60 0 60", PAN_AMOUNT: "50%", OUTPUT: "2.4 dB" }
+  preset "Chords climb" { LEVEL: "100 . 85 . 95 . 80 100", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "85%", LONG: "75%", FALL: "50 ms", KIND: "Low 24", FILTER: "30 50 70 90 60", CUTOFF: "800 Hz", FILTER_AMOUNT: "35%", PITCH: ". . 2 . 4 . . 7 . . 4 . 2 . . -3", PITCH_LENGTH: "16 steps", ECHO: ". . . . . . . 80 . . . . . . . 80", ECHO_LENGTH: "16 steps", OUTPUT: "1.8 dB" }
   preset "Slow tide" { GRID: "1/8", LONG: "100%", FILTER: "0/ 10/ 30/ 55/ 75/ 90/ 100/ 90/ 75/ 55/ 30/ 10/", FILTER_LENGTH: "12 steps", FILTER_AMOUNT: "35%", KIND: "Low 12", CUTOFF: "900 Hz", EDGE: "10%", PAN: "-40/ -15/ 15/ 40/ 15/ -15/ -30/", PAN_LENGTH: "7 steps", PAN_AMOUNT: "50%", OUTPUT: "0 dB" }
-  preset "It breathes on the beat" { LEVEL: "35/ 65/ 85/ 100", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "90%", LONG: "100%", RISE: "20 ms", FALL: "30 ms", FILTER: "20/ 50/ 80/ 100", FILTER_LENGTH: "4 steps", FILTER_AMOUNT: "20%", CUTOFF: "2 kHz", KIND: "Low 12", EDGE: "10%", OUTPUT: "2.4 dB" }
+  preset "It breathes on the beat" { LEVEL: "35/ 65/ 85/ 100", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "90%", LONG: "100%", RISE: "20 ms", FALL: "30 ms", FILTER: "20/ 50/ 80/ 100", FILTER_LENGTH: "4 steps", FILTER_AMOUNT: "20%", CUTOFF: "2 kHz", KIND: "Low 12", EDGE: "10%", OUTPUT: "0 dB" }
   # Drums
-  preset "Ghosts in the grit" { CRUSH: ". . . 60 . . 80?60 . . 70 . . . . 90?50 40", CRUSH_LENGTH: "16 steps", PAN: ". . . 40 . . -50 . . 30 . . . . -40 40", PAN_LENGTH: "16 steps", PAN_AMOUNT: "70%", OUTPUT: "0 dB" }
-  preset "Shut the back door" { LEVEL: "100 100 100 100 100 100 100 . 100 100 100 100 100 . 80 .", LEVEL_LENGTH: "16 steps", LEVEL_AMOUNT: "100%", LONG: "100%", FALL: "8 ms", FILTER: "100 100 100 100 100 100 100 100 100 100 100 100 60 40 25 10", FILTER_LENGTH: "16 steps", FILTER_AMOUNT: "100%", CUTOFF: "100 Hz", SLIDE: "15 ms", OUTPUT: "3.8 dB" }
+  preset "Ghosts in the grit" { CRUSH: ". . . 60 . . 80?60 . . 70 . . . . 55?40 .", CRUSH_LENGTH: "16 steps", PAN: ". . . 40 . . -50 . . 30 . . . . -40 40", PAN_LENGTH: "16 steps", PAN_AMOUNT: "70%", OUTPUT: "0 dB" }
+  preset "Shut the back door" { LEVEL: "100 100 100 100 100 100 100 . 100 100 100 100 100_ 100 70 .", LEVEL_LENGTH: "16 steps", LEVEL_AMOUNT: "100%", LONG: "100%", FALL: "40 ms", KIND: "Low 24", FILTER: "100 100 100 100 100 100 100 100 100 100 100 100 100 85 60 35", FILTER_LENGTH: "16 steps", FILTER_AMOUNT: "100%", CUTOFF: "100 Hz", SLIDE: "15 ms", OUTPUT: "3 dB" }
   preset "Snare down the hall" { ROOM: ". . . . 90 . . . . . . . 100 . . .", ROOM_LENGTH: "16 steps", ROOM_AMOUNT: "65%", SIZE: "60%", OUTPUT: "-1.7 dB" }
-  preset "Loose ends" { GRID: "1/32", LEVEL: "100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 .?70 100 . 90 .?60 80 .", LEVEL_LENGTH: "32 steps", LEVEL_AMOUNT: "100%", LONG: "90%", FALL: "6 ms", PITCH: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . 5?60 5?60 7?60 12?60", PITCH_LENGTH: "32 steps", TUNE: "Semitone", OUTPUT: "0.5 dB" }
+  preset "Loose ends" { GRID: "1/32", LEVEL: "100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100?30 100 . 90 90?40 80 .", LEVEL_LENGTH: "32 steps", LEVEL_AMOUNT: "100%", LONG: "90%", FALL: "6 ms", PITCH: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . 5?60 5?60 7?60 12?60", PITCH_LENGTH: "32 steps", TUNE: "Semitone", OUTPUT: "-0.6 dB" }
   # Bass
-  preset "Off the kick" { LEVEL: ". 85 100 80", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "100%", LONG: "80%", FILTER: "20 40 80 55 20 35 100 50", FILTER_LENGTH: "8 steps", FILTER_AMOUNT: "40%", CUTOFF: "300 Hz", EDGE: "30%", SLIDE: "20 ms", OUTPUT: "7.7 dB" }
-  preset "Octaves on their toes" { LEVEL: "100 . 90 80 . 90 100 .", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "95%", LONG: "65%", PITCH: ". . 12 . . 12 . . . . 12 . . . 12?60 7?50", PITCH_LENGTH: "16 steps", TUNE: "Semitone", FILTER: "40 70 100", FILTER_LENGTH: "3 steps", FILTER_AMOUNT: "35%", CUTOFF: "500 Hz", OUTPUT: "8.2 dB" }
-  preset "Rubber line" { LONG: "100%", LEVEL: "100_ 100_ 100 . 90_ 90 . 80", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "95%", FILTER: "90/ 40/ 10 0 70/ 20 0 50", FILTER_LENGTH: "8 steps", FILTER_AMOUNT: "50%", CUTOFF: "180 Hz", EDGE: "55%", SLIDE: "15 ms", OUTPUT: "6.5 dB" }
+  preset "Off the kick" { LEVEL: ". 85 100 80", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "100%", LONG: "80%", KIND: "Low 24", FILTER: "20 40 80 55 20 35 100 50", FILTER_LENGTH: "8 steps", FILTER_AMOUNT: "40%", CUTOFF: "300 Hz", EDGE: "30%", SLIDE: "20 ms", OUTPUT: "3.6 dB" }
+  preset "Octaves on their toes" { LEVEL: "100 . 90 80 . 90 100 .", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "95%", LONG: "65%", PITCH: ". . 12 . . 12 . . . . 12 . . . 12?60 7?50", PITCH_LENGTH: "16 steps", TUNE: "Semitone", KIND: "Low 24", FILTER: "40 70 100", FILTER_LENGTH: "3 steps", FILTER_AMOUNT: "35%", CUTOFF: "900 Hz", OUTPUT: "3 dB" }
+  preset "Rubber line" { LONG: "100%", LEVEL: "100_ 100_ 100 . 90_ 90 . 80", LEVEL_LENGTH: "8 steps", LEVEL_AMOUNT: "95%", KIND: "Low 24", FILTER: "90/ 40/ 10 0 70/ 20 0 50", FILTER_LENGTH: "8 steps", FILTER_AMOUNT: "50%", CUTOFF: "180 Hz", EDGE: "55%", SLIDE: "15 ms", OUTPUT: "4.2 dB" }
   # Throws
   preset "The last word" { ECHO: ". . . . . . . . . . . . . . 100_ 100", ECHO_LENGTH: "16 steps", ECHO_AMOUNT: "80%", TIME: "1/8 dot", BACK: "45%", TONE: "40%", OUTPUT: "0 dB" }
-  preset "Dub corner" { ECHO: ". . . . 90 . . . . . 70?50 . . . . .", ECHO_LENGTH: "16 steps", ECHO_AMOUNT: "85%", TIME: "1/4 dot", BACK: "62%", TONE: "25%", ROOM: ". . . . . . . . . . . . 60 . . .", ROOM_LENGTH: "16 steps", ROOM_AMOUNT: "50%", OUTPUT: "0 dB" }
+  preset "Dub corner" { ECHO: ". . . . 80 . . . . . . 60?50 . . . .", ECHO_LENGTH: "16 steps", ECHO_AMOUNT: "70%", TIME: "1/8 dot", BACK: "52%", TONE: "35%", ROOM: ". . . . . . . . . . . . 60 . . .", ROOM_LENGTH: "16 steps", ROOM_AMOUNT: "50%", OUTPUT: "0 dB" }
   preset "Lit window, far off" { GRID: "1/8", ROOM: ". . . . . . . 80 . . . . . . 60?70 .", ROOM_LENGTH: "16 steps", ROOM_AMOUNT: "60%", SIZE: "85%", DAMP: "55%", ECHO: ". . . 50 . . . . . . .", ECHO_LENGTH: "11 steps", ECHO_AMOUNT: "50%", TIME: "1/4", TONE: "35%", OUTPUT: "0 dB" }
   # Builds
   preset "Two bars up the hill" { FILTER: "0/ 3/ 6/ 9/ 13/ 16/ 19/ 22/ 26/ 29/ 32/ 35/ 39/ 42/ 45/ 48/ 52/ 55/ 58/ 61/ 65/ 68/ 71/ 74/ 77/ 81/ 84/ 87/ 90/ 94/ 97/ 100", FILTER_LENGTH: "32 steps", FILTER_AMOUNT: "85%", KIND: "High", CUTOFF: "40 Hz", EDGE: "30%", ROOM: ". . . . . . . . . . . . . . . . 10/ 15/ 20/ 25/ 30/ 35/ 40/ 45/ 50/ 55/ 60/ 65/ 70/ 75/ 80/ 85", ROOM_LENGTH: "32 steps", ROOM_AMOUNT: "60%", OUTPUT: "2.9 dB" }
-  preset "Faster and faster" { GRID: "1/32", LEVEL: "100_ 100_ 100_ 100 ._ ._ ._ . 100_ 100_ 100_ 100 ._ ._ ._ . 100_ 100 ._ . 100_ 100 ._ . 100 . 100 . 100 . 100 .", LEVEL_LENGTH: "32 steps", LEVEL_AMOUNT: "95%", LONG: "100%", FALL: "12 ms", PITCH: ". . . . . . . . . . . . . . . . . . . . . . . . 1/ 2/ 3/ 4/ 5/ 6/ 7/ 8", PITCH_LENGTH: "32 steps", TUNE: "Bend", OUTPUT: "2.9 dB" }
+  preset "Faster and faster" { GRID: "1/32", LEVEL: "100_ 100_ 100_ 100 ._ ._ ._ . 100_ 100_ 100_ 100 ._ ._ ._ . 100_ 100 ._ . 100_ 100 ._ . 100 . 100 . 100 . 100 .", LEVEL_LENGTH: "32 steps", LEVEL_AMOUNT: "95%", LONG: "100%", FALL: "12 ms", PITCH: ". . . . . . . . . . . . . . . . . . . . . . . . 1/ 2/ 3/ 4/ 5/ 6/ 7/ 8", PITCH_LENGTH: "32 steps", TUNE: "Bend", OUTPUT: "-0.1 dB" }
   # Subtle
-  preset "A little air between" { LEVEL: "100 80 90 70", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "35%", LONG: "100%", RISE: "30 ms", FALL: "80 ms", PAN: "-30 0 30 0 -15", PAN_LENGTH: "5 steps", PAN_AMOUNT: "35%", OUTPUT: "0.5 dB" }
+  preset "A little air between" { LEVEL: "100 80 90 70", LEVEL_LENGTH: "4 steps", LEVEL_AMOUNT: "35%", LONG: "100%", RISE: "30 ms", FALL: "80 ms", PAN: "-30 0 30 0 -15", PAN_LENGTH: "5 steps", PAN_AMOUNT: "35%", OUTPUT: "-0.3 dB" }
   preset "Hardly a filter" { GRID: "1/8", FILTER: "70 40 90 55 100 60 80", FILTER_LENGTH: "7 steps", FILTER_AMOUNT: "22%", KIND: "Low 12", CUTOFF: "2.5 kHz", EDGE: "5%", SLIDE: "180 ms", OUTPUT: "0 dB" }
   preset "Now and then off centre" { PAN: "40?30 -40?30 25?30 -25?30 35?30 -30?30 20?30", PAN_LENGTH: "7 steps", PAN_AMOUNT: "50%", ECHO: "50?10", ECHO_LENGTH: "2 steps", ECHO_AMOUNT: "40%", BACK: "25%", TONE: "35%", OUTPUT: "0 dB" }
 end
