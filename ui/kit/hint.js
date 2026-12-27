@@ -179,7 +179,7 @@ function dark(/** @type {number} */ x, /** @type {number} */ y) {
 /** @type {any} */ let at = null; // the thing it is about
 /** @type {any} */ let quiet = null; // the thing that was pressed
 let shown = false, byKey = false, wait = 0, gone = -1e9, moved = -1e9;
-let pointer = { x: 0, y: 0 }, rest = pointer;
+let pointer = { x: 0, y: 0 }, rest = pointer, press = pointer;
 
 function part(/** @type {string} */ tag, /** @type {string} */ text, name = '') {
   const e = doc.createElement(tag);
@@ -239,14 +239,15 @@ function go(/** @type {any} */ el) {
   if (same(el, at)) { at = el; return; }
   hide();
   at = el;
-  if (!same(el, quiet)) quiet = null;
+  // (while the page makes the thing again, a pointer that lies still is over what is behind it for a moment. It has not left)
+  if (!same(el, quiet) && Math.hypot(pointer.x - press.x, pointer.y - press.y) > STILL) quiet = null;
   plan(el);
 }
 /** something else is being done now. What was pressed says no more until the pointer has left it */
 function stop(pressed = false) {
   hide();
   gone = -1e9;
-  if (pressed) quiet = at; else at = null;
+  if (pressed) { quiet = at; press = pointer; } else at = null;
 }
 
 const touch = (/** @type {any} */ e) => e.pointerType === 'touch';
