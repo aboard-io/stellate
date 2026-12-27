@@ -22,8 +22,8 @@ use "songs"
 song.init
 song.name value="ACID HOUSE"
 song.bpm value=124
-track.select t=0
-preset.load for="kit" name="Club kit" t=0
+track.select track=0
+preset.load for="kit" name="Club kit" track=0
 note.add notes=kit(0, {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."})
 ```
 
@@ -43,9 +43,9 @@ let accents = steps("accents", "Accents", [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0
 This cell writes the notes.
 
 ```spl
-track.select t=1
-track.mode v=1
-preset.load for="patch" name="Acid bass" t=1
+track.select track=1
+track.mode mode=1
+preset.load for="patch" name="Acid bass" track=1
 let ups = [0, 0, 0, 12, 7, 0, 0, 0, 0, 0, 3, 0, 5, 0, 10, 0]
 for on in gates.value as s
   if on
@@ -69,7 +69,7 @@ let ring = knob("ring", "Resonance", 0, 127, 95)
 This cell gives them to the sound of the bass.
 
 ```spl
-track.select t=1
+track.select track=1
 patch.value key="cut" value=cutoff.value
 patch.value key="res" value=ring.value
 ```

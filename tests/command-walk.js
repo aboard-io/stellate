@@ -124,11 +124,11 @@ module.exports = H => {
   const WAYS = {
     'auto.add': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), tr = c.s.tracks[t], g = (c.s.groups || []).length; if (g && r() < 0.2) return { track: 0, module: 'bus', param: pick(['bus_level', 'bus_pan'], r), }; return tr.mode === 3 && r() < 0.6 ? { track: t, pad: Math.floor(r() * M.padsOf(tr)), param: pick(['level', 'pan', 'cutoff', 'decay'], r) } : { track: t, param: pick(['cutoff', 'level', 'pan', 'res'], r) }; },
     'auto.remove': auto(() => ({})), 'auto.toggle': auto(() => ({})), 'auto.mode': auto(() => ({})), 'auto.clear': auto(() => ({})),
-    'auto.point': auto((l, r) => ({ bar: Math.floor(r() * 16), val: r() })), 'auto.pointDel': auto((l, r) => ({ index: Math.floor(r() * l.points.length) })),
+    'auto.point': auto((l, r) => ({ bar: Math.floor(r() * 16), val: r() })), 'auto.pointRemove': auto((l, r) => ({ index: Math.floor(r() * l.points.length) })),
     'auto.curve': auto((l, r) => ({ index: Math.floor(r() * l.points.length) })), 'auto.preset': auto((l, r) => ({ kind: pick(['RISE', 'FALL', 'WAVE'], r) })),
     'auto.points': auto((l, r) => ({ points: Array.from({ length: 1 + Math.floor(r() * 5) }, () => ({ bar: Math.floor(r() * 32), val: r() })) })),
     'track.move': (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null,
-    'track.dup': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), 'track.remove': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
+    'track.duplicate': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), 'track.remove': (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
     'track.mode': (c, r) => ({ v: Math.floor(r() * 4) }),
     'midi.learn': (c, r) => { const t = Math.floor(r() * c.s.tracks.length), n = inserts(c.s.tracks[t]).length, g = (c.s.groups || []).length, k = r(), cc = Math.floor(r() * 120);
       return { cc, at: n && k < 0.4 ? `tracks.${t}.inserts.${Math.floor(r() * n)}.p.0` : g && k < 0.6 ? `groups.${Math.floor(r() * g)}.level` : `tracks.${t}.${pick(['level', 'pan'], r)}` }; },
@@ -200,7 +200,7 @@ module.exports = H => {
     const key = (/** @type {any} */ x) => typeof x === 'object' && x ? (x.type ? x.type + text(x.p) : x.name) : x;
     const tally = (/** @type {any} */ s) => { const n = /** @type {Record<string, number>} */ ({}); for (const x of aims(s)) if (x.to) { const k = `${x.at.replace(/\.\d+/g, '').replace(/^tracks\.kit\.mod/, 'tracks.patch.mod')} ${x.kind} ${key(x.to)}`; n[k] = (n[k] || 0) + 1; } return n; };
     const a = tally(before), b = tally(after);
-    if (id !== 'track.dup' && id !== 'pattern.dup') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
+    if (id !== 'track.duplicate' && id !== 'pattern.duplicate') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
     const away = id === 'insert.move' && args.toT != null && args.toT !== args.t; // (a sound that waits stays with its track, and its routes to an insert that went are freed)
     if (/\.(dup|move)$/.test(id)) for (const k in a) if (!(away && /^tracks\.(sounds|units)/.test(k)) && (b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
   };

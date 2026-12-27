@@ -7,7 +7,7 @@
 # @about Two saws that open slowly and lean on the beat, a delayed wobble arriving late.
 use "matrix-systems"
 
-track.select t=1
+track.select track=1
 let r = rack("MATRIX BRASS")
 let c = maincabinet(r)
 sequencewing(r, c)
@@ -37,6 +37,6 @@ turn("1004 OSC 2", "f1", "amt", 0.012)
 
 play(r, 300)
 patch.value key="gain" value=4.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 48, l: 6, v: 112}, {s: 0, n: 55, l: 6, v: 104}, {s: 0, n: 60, l: 6, v: 108}, {s: 8, n: 46, l: 8, v: 112}, {s: 8, n: 53, l: 8, v: 104}, {s: 8, n: 58, l: 8, v: 108}]
-say "MATRIX BRASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"MATRIX BRASS: {song.micro[len(song.micro) - 1].cost} cycles"

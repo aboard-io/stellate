@@ -250,7 +250,7 @@ function extractStudyTracks(commands) {
     } else if (c.id === 'note.add' && Array.isArray(a.notes)) {
       const tr = ensure(a.t != null ? a.t : cur);
       for (const n of a.notes) tr.notes.push(n);
-    } else if (c.id === 'pattern.len' && a.value != null) {
+    } else if (c.id === 'pattern.length' && a.value != null) {
       ensure(a.t != null ? a.t : cur).len = Number(a.value) || 64;
     } else if (c.id === 'track.mode') {
       ensure(a.t != null ? a.t : cur).voice = String(a.value || '');
@@ -334,7 +334,7 @@ async function parseStudioSource(id, src, libLoader, splEngine) {
         } else if (cmdId === 'track.level' && cleanArgs.t != null) {
           const ti = Number(cleanArgs.t) || 0;
           if (mockSong.tracks[ti]) mockSong.tracks[ti].level = Number(cleanArgs.value) || 80;
-        } else if (cmdId === 'pattern.len' && cleanArgs.value != null) {
+        } else if (cmdId === 'pattern.length' && cleanArgs.value != null) {
           const tr = mockSong.tracks[hereState.track];
           if (tr && tr.patterns[hereState.pattern]) tr.patterns[hereState.pattern].len = Number(cleanArgs.value) || 16;
         } else if (cmdId === 'lane.add') {

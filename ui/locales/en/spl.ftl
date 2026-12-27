@@ -1763,7 +1763,6 @@ spl-word-and = Short-circuit logical AND.
 # What the SPL word any does.
 spl-word-any = True if at least one element in list is truthy.
 # What the SPL word as does.
-spl-word-as = Bind the 0-based loop counter in repeat.
 # What the SPL word atan2 does.
 spl-word-atan2 = Arc tangent of y / x in radians.
 # What the SPL word bandpass does.
@@ -1773,8 +1772,8 @@ spl-word-beat-phase = Song-synced ramp 0..1 repeating every N beats.
 # What the SPL word break does.
 spl-word-break = Exit the innermost loop immediately.
 # What the SPL word call does.
-spl-word-call = Invoke a function value with arguments.
 # What the SPL word ceil does.
+spl-word-by = Count in steps: 0..64 by 16 is 0, 16, 32, 48.
 spl-word-ceil = Round number up to the nearest integer.
 # What the SPL word clamp does.
 spl-word-clamp = Restrict x to the inclusive range [lo, hi].
@@ -1821,7 +1820,6 @@ spl-word-floor = Round number down to the nearest integer.
 # What the SPL word for does.
 spl-word-for = Iterate over each element of a list (or range).
 # What the SPL word format does.
-spl-word-format = Format string with placeholders.
 # What the SPL word handle does.
 spl-word-handle = Bind a graph drag axis (up, width, etc.) to a knob.
 # What the SPL word has does.
@@ -1895,7 +1893,6 @@ spl-word-rand = Deterministic uniform random float in [0, 1).
 # What the SPL word randint does.
 spl-word-randint = Deterministic random integer in [lo, hi].
 # What the SPL word range does.
-spl-word-range = List of integers from a up to b (exclusive).
 # What the SPL word read does.
 spl-word-read = Read interpolated sample from a delay line.
 # What the SPL word repeat does.

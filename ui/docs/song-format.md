@@ -20,7 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
+preset.load for="patch" name="Fat saw bass" track=0
 ```
 
 ### How to read the tables
@@ -1000,7 +1000,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 ```
 
 ## Mangle

@@ -12,12 +12,12 @@ preset.load for="fx" slot=2 name="Small hall"
 let voices = [[2, "Clarinet, sampled"], [5, "Oboe, sampled"], [1, "Cello, sampled"], [3, "French horn, sampled"]]
 let order = []
 for v in voices
-  preset.load for="patch" name=v[1] t=v[0]
-  track.rename t=v[0] value=v[1]
+  preset.load for="patch" name=v[1] track=v[0]
+  track.rename track=v[0] value=v[1]
   push(order, v[0])
 end
 # the subject, the first voice's bar 1: A, up to E, down the scale to the leading note and up again
-phrase.put t=2 bar=1 bars=2 text="a4@4 e5@4 c5@2 b4@2 a4@2 g#4@2 | a4@2 b4@2 c5@2 d5@2 e5@6 ~@2"
+phrase.put track=2 bar=1 bars=2 text="a4@4 e5@4 c5@2 b4@2 a4@2 g#4@2 | a4@2 b4@2 c5@2 d5@2 e5@6 ~@2"
 phrase.fugue tracks=order bar=1 bars=2 develop=true
-section.select k=0
-say "A FUGUE IN " + len(order) + " VOICES FROM ONE SUBJECT, " + len(song.sections) + " SECTIONS: PLAY HEARS IT"
+section.select section=0
+say f"A FUGUE IN {len(order)} VOICES FROM ONE SUBJECT, {len(song.sections)} SECTIONS: PLAY HEARS IT"

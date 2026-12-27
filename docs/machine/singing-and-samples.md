@@ -26,8 +26,8 @@ A line sung by an alto in the POP style:
 
 ```spl
 song.init
-track.select t=1
-op.kind k=0 type="VOICE"
+track.select track=1
+op.kind operator=0 type="VOICE"
 voice.type value=2
 voice.style value=1
 note.add notes=[
@@ -54,7 +54,7 @@ The singer:
 | `style` | 0 to 9 | 0 | the style, see 21.9 | `voice.style` |
 | `engine` | 0 to 5 | 5 | the engine of every singer, see 21.3 | `voice.engine` |
 | `seng` | -1 to 5, four of them | -1 | one singer's own engine; -1 is the operator's | `voice.singerEngine` |
-| `len` | 0, or 13 to 19 cm | 0 | the length of the throat; 0 is the voice type's | `voice.len` |
+| `len` | 0, or 13 to 19 cm | 0 | the length of the throat; 0 is the voice type's | `voice.length` |
 | `singCoarse` | -48 to 48 semitones | 0 | transposes the singer | `voice.coarse` |
 | `singFine` | -50 to 50 cents | 0 | tunes the singer | `voice.fine` |
 
@@ -320,8 +320,8 @@ A sound that plays a cube sends the KEY to TABLE X and the VELOCITY to TABLE Y, 
 
 ```spl
 song.init
-track.select t=1
-preset.load for="patch" name="Grand piano, sampled" t=1
+track.select track=1
+preset.load for="patch" name="Grand piano, sampled" track=1
 note.add notes=[
   {s: 0, n: 48, l: 8, v: 40},
   {s: 8, n: 60, l: 8, v: 120}
@@ -562,8 +562,8 @@ A zone sends a range of keys to a track. With several, one keyboard plays severa
 song.init
 zone.add
 zone.add
-zone.track z=1 value=1
-zone.tr z=1 value=12
+zone.track zone=1 value=1
+zone.tr zone=1 value=12
 ```
 
 The first `zone.add` takes the whole keyboard. The second splits it at middle C. The upper half then plays track 1, an octave up.

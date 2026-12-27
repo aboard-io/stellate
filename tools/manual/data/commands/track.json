@@ -58,7 +58,7 @@
    "about": "Adds a group: a mixer strip that several tracks go through on their way to the master. Its name is SUB 1, SUB 2 and so on, and its level is 80.",
    "changes": "the song's list of groups. No track goes to the group until `track.out` sends it there",
    "needs": "fewer than 4 groups in the song",
-   "example": "group.add\ntrack.out t=0 value=1\ntrack.out t=4 value=1\nsay song.groups[0].name",
+   "example": "group.add\ntrack.out track=0 value=1\ntrack.out track=4 value=1\nsay song.groups[0].name",
    "see": [
     "track.out",
     "group.rename",
@@ -76,7 +76,7 @@
     "band": "low, mid, midF, high, cut",
     "value": "0 to 127"
    },
-   "example": "group.add\ngroup.eq g=0 band=\"low\" value=80",
+   "example": "group.add\ngroup.eq bus=0 band=\"low\" value=80",
    "see": [
     "group.eqOn",
     "track.eq",
@@ -85,7 +85,7 @@
   },
   "group.eqOn": {
    "about": "Turns the EQ of a group on or off. Its settings are kept while it is off.",
-   "example": "group.add\ngroup.eq g=0 band=\"low\" value=80\ngroup.eqOn g=0",
+   "example": "group.add\ngroup.eq bus=0 band=\"low\" value=80\ngroup.eqOn bus=0",
    "see": [
     "group.eq",
     "track.eqOn"
@@ -96,7 +96,7 @@
    "args": {
     "value": "The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence."
    },
-   "example": "group.add\ngroup.level g=0 value=70",
+   "example": "group.add\ngroup.level bus=0 value=70",
    "see": [
     "group.pan",
     "group.mute",
@@ -105,7 +105,7 @@
   },
   "group.mute": {
    "about": "Silences a group, or plays it again if it was silent. The tracks in the group keep their own sends to the effects.",
-   "example": "group.add\ngroup.mute g=0",
+   "example": "group.add\ngroup.mute bus=0",
    "see": [
     "group.solo",
     "track.mute"
@@ -116,7 +116,7 @@
    "args": {
     "value": "-100 is full left, 0 is the center and 100 is full right."
    },
-   "example": "group.add\ngroup.pan g=0 value=-20",
+   "example": "group.add\ngroup.pan bus=0 value=-20",
    "see": [
     "group.level",
     "track.pan"
@@ -124,7 +124,7 @@
   },
   "group.remove": {
    "about": "Removes a group and sends its tracks to the master. The groups after it move down by one number, and their tracks stay with them.",
-   "example": "group.add\ntrack.out t=0 value=1\ngroup.remove g=0",
+   "example": "group.add\ntrack.out track=0 value=1\ngroup.remove bus=0",
    "see": [
     "group.add",
     "track.out"
@@ -135,7 +135,7 @@
    "args": {
     "value": "The new name. Only the first 16 characters are kept, and an empty name becomes GROUP."
    },
-   "example": "group.add\ngroup.rename g=0 value=\"DRUMS\"",
+   "example": "group.add\ngroup.rename bus=0 value=\"DRUMS\"",
    "see": [
     "group.add",
     "track.rename"
@@ -143,7 +143,7 @@
   },
   "group.select": {
    "about": "Selects a group in the mixer, so that its insert effects show.",
-   "example": "group.add\ngroup.select g=0",
+   "example": "group.add\ngroup.select bus=0",
    "see": [
     "group.add",
     "insert.add"
@@ -154,7 +154,7 @@
    "args": {
     "value": "The amount. 0 sends nothing."
    },
-   "example": "group.add\ngroup.send g=0 k=2 value=30",
+   "example": "group.add\ngroup.send bus=0 send=2 value=30",
    "see": [
     "group.sendPre",
     "track.send",
@@ -163,7 +163,7 @@
   },
   "group.sendPre": {
    "about": "Changes a send of a group between before and after its fader. A send before the fader stays up when the group is turned down.",
-   "example": "group.add\ngroup.sendPre g=0 k=2",
+   "example": "group.add\ngroup.sendPre bus=0 send=2",
    "see": [
     "group.send",
     "track.sendPre"
@@ -171,7 +171,7 @@
   },
   "group.solo": {
    "about": "Solos a group, or stops soloing it. Other solos stay on.",
-   "example": "group.add\ngroup.solo g=0",
+   "example": "group.add\ngroup.solo bus=0",
    "see": [
     "group.mute",
     "track.solo"
@@ -180,7 +180,7 @@
   "midi.clock": {
    "about": "Turns the MIDI clock on a port on or off. With the clock on, equipment on the port follows the tempo and the transport.",
    "changes": "the setup of this computer, not the song",
-   "example": "midi.clock p=0",
+   "example": "midi.clock port=0",
    "see": [
     "midi.offset",
     "midi.port",
@@ -243,7 +243,7 @@
     "value": "-100 to 200 ms"
    },
    "changes": "the setup of this computer, not the song",
-   "example": "midi.offset p=0 value=-12",
+   "example": "midi.offset port=0 value=-12",
    "see": [
     "midi.clock",
     "midi.port"
@@ -301,10 +301,10 @@
    },
    "needs": "fewer than 32 tracks in the song",
    "errors": "`track.add REFUSED` when the song has 32 tracks, or when `kind` is not one of the three.",
-   "example": "track.select t=7\ntrack.remove\ntrack.add mode=1",
+   "example": "track.select track=7\ntrack.remove\ntrack.add mode=1",
    "see": [
     "track.addPreset",
-    "track.dup",
+    "track.duplicate",
     "track.remove",
     "track.mode"
    ]
@@ -321,7 +321,7 @@
    },
    "needs": "fewer than 32 tracks in the song",
    "notes": "A name that is not in the library adds nothing, and no error is given.",
-   "example": "track.select t=7\ntrack.remove\ntrack.addPreset kind=\"patch\" name=\"SUB BASS\"",
+   "example": "track.select track=7\ntrack.remove\ntrack.addPreset kind=\"patch\" name=\"SUB BASS\"",
    "see": [
     "track.add",
     "preset.load"
@@ -332,10 +332,10 @@
    "args": {
     "value": "`\"RESET\"` starts the pattern again from its first step. `\"FREE\"` lets it carry on, so that a pattern of an odd length keeps moving against the others."
    },
-   "example": "track.select t=2\npattern.len value=12\ntrack.clock value=\"FREE\"",
+   "example": "track.select track=2\npattern.length value=12\ntrack.clock value=\"FREE\"",
    "see": [
     "track.div",
-    "pattern.len"
+    "pattern.length"
    ],
    "ranges": {
     "value": "RESET, FREE"
@@ -346,7 +346,7 @@
    "args": {
     "value": "`\"SONG\"` uses the converter of the song. `\"LADDER\"` is a little warm and grainy, with 16 bits at 39 kHz. `\"CLEAN\"` adds nothing, and `\"8-BIT\"` has 8 bits at 32 kHz."
    },
-   "example": "track.select t=0\ntrack.dac value=\"8-BIT\"",
+   "example": "track.select track=0\ntrack.dac value=\"8-BIT\"",
    "see": [
     "insert.add",
     "aging"
@@ -361,9 +361,9 @@
     "value": "The note value of a step. T is a triplet. The place in the list, counted from 0, works too."
    },
    "notes": "At 1/8 a pattern takes twice as long to play as at 1/16.",
-   "example": "track.select t=3\ntrack.div value=\"1/8\"",
+   "example": "track.select track=3\ntrack.div value=\"1/8\"",
    "see": [
-    "pattern.len",
+    "pattern.length",
     "track.clock",
     "track.groove"
    ],
@@ -371,17 +371,17 @@
     "value": "1/8, 1/16, 1/32, 1/8 T, 1/16 T"
    }
   },
-  "track.dup": {
+  "track.duplicate": {
    "about": "Copies the selected track, or track `t`, with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.",
    "args": {
     "t": "The track to copy. Without it, the selected one."
    },
    "needs": "fewer than 32 tracks in the song",
-   "example": "track.select t=7\ntrack.remove\ntrack.select t=1\ntrack.dup",
+   "example": "track.select track=7\ntrack.remove\ntrack.select track=1\ntrack.duplicate",
    "see": [
     "track.add",
     "track.move",
-    "pattern.dup"
+    "pattern.duplicate"
    ]
   },
   "track.eq": {
@@ -395,7 +395,7 @@
     "value": "0 to 127"
    },
    "errors": "`track.eq REFUSED` when `band` is not one of the names",
-   "example": "track.eq t=2 band=\"low\" value=50\ntrack.eq t=2 band=\"high\" value=76",
+   "example": "track.eq track=2 band=\"low\" value=50\ntrack.eq track=2 band=\"high\" value=76",
    "see": [
     "track.eqCut",
     "track.eqOn",
@@ -411,7 +411,7 @@
    "ranges": {
     "value": "0 to 127"
    },
-   "example": "track.eqCut t=3 value=64",
+   "example": "track.eqCut track=3 value=64",
    "see": [
     "track.eq",
     "track.eqOn"
@@ -419,7 +419,7 @@
   },
   "track.eqOn": {
    "about": "Turns the EQ of a track on or off. Its settings are kept while it is off.",
-   "example": "track.eq t=2 band=\"low\" value=50\ntrack.eqOn t=2",
+   "example": "track.eq track=2 band=\"low\" value=50\ntrack.eqOn track=2",
    "see": [
     "track.eq",
     "track.eqCut"
@@ -434,7 +434,7 @@
     "value": "0 to 3: OFF, DEGREE, SEMITONE, CHORD TONES"
    },
    "errors": "`A DRUM TRACK FOLLOWS NOTHING: ITS FOLLOW IS OFF` when a drum track is given 1 to 3",
-   "example": "track.follow t=1 value=3",
+   "example": "track.follow track=1 value=3",
    "see": [
     "track.snap",
     "chords"
@@ -445,7 +445,7 @@
    "args": {
     "value": "How late: 100 is half a step. A negative number is early."
    },
-   "example": "track.select t=1\ntrack.groove value=15",
+   "example": "track.select track=1\ntrack.groove value=15",
    "see": [
     "track.human",
     "song.swing",
@@ -457,7 +457,7 @@
    "args": {
     "value": "The amount. 0 plays exactly what is written."
    },
-   "example": "track.select t=2\ntrack.human value=25",
+   "example": "track.select track=2\ntrack.human value=25",
    "see": [
     "track.groove",
     "rhythm.feel"
@@ -468,7 +468,7 @@
    "args": {
     "value": "How late: 100 is half a sixteenth."
    },
-   "example": "track.select t=1\ntrack.shuffle value=33",
+   "example": "track.select track=1\ntrack.shuffle value=33",
    "see": [
     "track.groove",
     "track.human",
@@ -481,7 +481,7 @@
     "value": "`\"EN\"` is English, `\"LA\"` is church Latin and `\"JA\"` is Japanese."
    },
    "needs": "a melodic track",
-   "example": "track.select t=6\ntrack.lang value=\"LA\"",
+   "example": "track.select track=6\ntrack.lang value=\"LA\"",
    "see": [
     "track.wordsFrom",
     "words.set",
@@ -496,7 +496,7 @@
    "args": {
     "value": "The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence."
    },
-   "example": "track.level t=2 value=65",
+   "example": "track.level track=2 value=65",
    "see": [
     "track.pan",
     "track.mute",
@@ -509,7 +509,7 @@
    "args": {
     "value": "The channel. 0 is off."
    },
-   "example": "track.midiCh t=2 value=5",
+   "example": "track.midiCh track=2 value=5",
    "see": [
     "zone.ch",
     "track.midiOutCh",
@@ -519,7 +519,7 @@
   "track.midiLocal": {
    "about": "Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. Each call changes it from on to off, or back.",
    "changes": "the field `midiLocal` of the track, where 0 leaves the notes to the equipment",
-   "example": "track.midiPort t=5 value=\"A\"\ntrack.midiLocal t=5",
+   "example": "track.midiPort track=5 value=\"A\"\ntrack.midiLocal track=5",
    "see": [
     "track.midiPort",
     "track.midiOutCh"
@@ -530,7 +530,7 @@
    "args": {
     "value": "The channel."
    },
-   "example": "track.midiPort t=5 value=\"A\"\ntrack.midiOutCh t=5 value=3",
+   "example": "track.midiPort track=5 value=\"A\"\ntrack.midiOutCh track=5 value=3",
    "see": [
     "track.midiPort",
     "track.midiCh"
@@ -541,7 +541,7 @@
    "args": {
     "value": "The port. `\"OFF\"` sends nothing."
    },
-   "example": "track.midiPort t=5 value=\"A\"",
+   "example": "track.midiPort track=5 value=\"A\"",
    "see": [
     "midi.port",
     "track.midiOutCh",
@@ -560,7 +560,7 @@
     "v": "0 to 3"
    },
    "notes": "The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.",
-   "example": "track.select t=3\ntrack.mode v=1",
+   "example": "track.select track=3\ntrack.mode mode=1",
    "see": [
     "track.add",
     "track.para"
@@ -574,13 +574,13 @@
    },
    "example": "track.move from=4 to=1\nsay song.tracks[1].name",
    "see": [
-    "track.dup",
+    "track.duplicate",
     "track.remove"
    ]
   },
   "track.mute": {
    "about": "Silences a track, or plays it again if it was silent.",
-   "example": "track.mute t=4",
+   "example": "track.mute track=4",
    "see": [
     "track.solo",
     "track.level",
@@ -593,7 +593,7 @@
     "k": "The output, 0 to 3: AUX OUT 1 to 4 in the rack.",
     "value": "0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it."
    },
-   "example": "group.add\ntrack.auxOut t=1 k=0 value=1",
+   "example": "group.add\ntrack.auxOut track=1 output=0 value=1",
    "see": [
     "track.out",
     "group.add",
@@ -605,7 +605,7 @@
    "args": {
     "value": "0 is the master, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the track to it."
    },
-   "example": "track.out t=0 value=1\ntrack.out t=4 value=1",
+   "example": "track.out track=0 value=1\ntrack.out track=4 value=1",
    "see": [
     "group.add",
     "group.remove",
@@ -617,7 +617,7 @@
    "args": {
     "value": "-100 is full left, 0 is the center and 100 is full right."
    },
-   "example": "track.pan t=4 value=-35",
+   "example": "track.pan track=4 value=-35",
    "see": [
     "track.width",
     "track.level",
@@ -630,7 +630,7 @@
     "value": "`\"OFF\"` gives each note its own filter. `\"PARA\"` shares one between the notes. `\"DIVIDE\"` also makes every note from one top octave, as an electronic organ does."
    },
    "needs": "a track in POLY",
-   "example": "track.select t=3\ntrack.para value=\"PARA\"",
+   "example": "track.select track=3\ntrack.para value=\"PARA\"",
    "see": [
     "track.paraTrig",
     "track.mode"
@@ -645,7 +645,7 @@
     "value": "`\"ANY\"` is every new note. `\"FIRST\"` is only a note that is played when no other sounds."
    },
    "needs": "a selected track in POLY, with `track.para` at PARA or DIVIDE",
-   "example": "track.select t=3\ntrack.para value=\"PARA\"\ntrack.paraTrig value=\"FIRST\"",
+   "example": "track.select track=3\ntrack.para value=\"PARA\"\ntrack.paraTrig value=\"FIRST\"",
    "see": [
     "track.para"
    ],
@@ -655,7 +655,7 @@
   },
   "track.phase": {
    "about": "Inverts the polarity of a track, or puts it back. Use it when two tracks with the same source cancel each other.",
-   "example": "track.phase t=1",
+   "example": "track.phase track=1",
    "see": [
     "track.width",
     "track.eq"
@@ -667,10 +667,10 @@
     "t": "The track to remove. Without it, the selected one."
    },
    "needs": "two tracks or more, because a song keeps at least one",
-   "example": "track.select t=7\ntrack.remove",
+   "example": "track.select track=7\ntrack.remove",
    "see": [
     "track.add",
-    "track.dup"
+    "track.duplicate"
    ]
   },
   "track.rename": {
@@ -678,7 +678,7 @@
    "args": {
     "value": "The new name. Only the first 24 characters are kept."
    },
-   "example": "track.rename t=2 value=\"EPIANO\"",
+   "example": "track.rename track=2 value=\"EPIANO\"",
    "see": [
     "track.role",
     "pattern.name",
@@ -690,7 +690,7 @@
    "args": {
     "value": "The part. `\"AUTO\"` lets the mixer work it out."
    },
-   "example": "track.role t=5 value=\"LEAD\"",
+   "example": "track.role track=5 value=\"LEAD\"",
    "see": [
     "track.level",
     "mixing"
@@ -702,7 +702,7 @@
   "track.select": {
    "about": "Selects a track. The commands that have no argument for a track act on the selected one, and the editors show it.",
    "errors": "`track.select REFUSED` when the song has no track `t`",
-   "example": "track.select t=2\npattern.name value=\"VERSE\"",
+   "example": "track.select track=2\npattern.name value=\"VERSE\"",
    "see": [
     "pattern.launch",
     "track.add"
@@ -713,7 +713,7 @@
    "args": {
     "value": "The amount. 0 sends nothing."
    },
-   "example": "track.send t=2 k=0 value=40",
+   "example": "track.send track=2 send=0 value=40",
    "see": [
     "track.sendPre",
     "fx.type",
@@ -722,7 +722,7 @@
   },
   "track.sendPre": {
    "about": "Changes a send of a track between before and after its fader. A send before the fader stays up when the track is turned down.",
-   "example": "track.send t=2 k=0 value=40\ntrack.sendPre t=2 k=0",
+   "example": "track.send track=2 send=0 value=40\ntrack.sendPre track=2 send=0",
    "see": [
     "track.send",
     "group.sendPre"
@@ -730,7 +730,7 @@
   },
   "track.snap": {
    "about": "Turns the scale snap of the selected track on or off. With it on, notes that are drawn or moved in the note editor stay in the scale of the song.",
-   "example": "track.select t=2\ntrack.snap",
+   "example": "track.select track=2\ntrack.snap",
    "see": [
     "track.follow",
     "song.scale"
@@ -738,7 +738,7 @@
   },
   "track.solo": {
    "about": "Solos a track, or stops soloing it. While any track is soloed, the tracks that are not are silent.",
-   "example": "track.solo t=1",
+   "example": "track.solo track=1",
    "see": [
     "track.mute",
     "group.solo"
@@ -753,7 +753,7 @@
     "value": "0 to 12"
    },
    "needs": "a melodic track",
-   "example": "track.select t=3\ntrack.tuning value=\"JUST\"",
+   "example": "track.select track=3\ntrack.tuning value=\"JUST\"",
    "see": [
     "tuning.set",
     "song.tuning",
@@ -768,7 +768,7 @@
     "name": "The name of the track. Without it, the track keeps its own.",
     "state": "Everything the studio is set to, as it keeps it. It is used in place of `preset`."
    },
-   "example": "track.studio t=0 id=\"drone\" preset=\"BRONZE SHADOW\"",
+   "example": "track.studio track=0 id=\"drone\" preset=\"BRONZE SHADOW\"",
    "see": [
     "track.knob"
    ]
@@ -779,7 +779,7 @@
     "key": "The knob. In the Drone Lab, `v1.level` is the level of voice 1. `weight` is how long a change takes. `travel.store` keeps the sound as A to D. `travel.to` starts a move to one of them.",
     "value": "The value, in the units of the knob. For `travel.store` and `travel.to`, 1 to 4 is A to D."
    },
-   "example": "track.studio t=0 id=\"drone\"\ntrack.knob t=0 key=\"travel.store\" value=1\ntrack.knob t=0 key=\"v1.level\" value=20\ntrack.knob t=0 key=\"travel.store\" value=2\ntrack.knob t=0 key=\"travel.time\" value=600\ntrack.knob t=0 key=\"travel.to\" value=1",
+   "example": "track.studio track=0 id=\"drone\"\ntrack.knob track=0 key=\"travel.store\" value=1\ntrack.knob track=0 key=\"v1.level\" value=20\ntrack.knob track=0 key=\"travel.store\" value=2\ntrack.knob track=0 key=\"travel.time\" value=600\ntrack.knob track=0 key=\"travel.to\" value=1",
    "see": [
     "track.studio"
    ]
@@ -789,7 +789,7 @@
    "args": {
     "value": "0 is mono, 100 leaves the sound as it is and 200 is twice as wide."
    },
-   "example": "track.width t=3 value=150",
+   "example": "track.width track=3 value=150",
    "see": [
     "track.pan",
     "track.phase"
@@ -805,7 +805,7 @@
     "value": "0 to 8"
    },
    "needs": "two melodic tracks or two drum tracks, and a track that plays its own instrument to play into",
-   "example": "track.playsInto t=3 value=3\nsay song.tracks[3].name + \" plays into \" + song.tracks[2].name",
+   "example": "track.playsInto track=3 value=3\nsay f\"{song.tracks[3].name} plays into {song.tracks[2].name}\"",
    "see": [
     "track.mute",
     "track.out",
@@ -821,7 +821,7 @@
     "value": "0 to 8"
    },
    "needs": "a melodic track",
-   "example": "track.select t=5\ntrack.wordsFrom value=7\nsay \"LEAD sings the words of \" + song.tracks[6].name",
+   "example": "track.select track=5\ntrack.wordsFrom value=7\nsay f\"LEAD sings the words of {song.tracks[6].name}\"",
    "see": [
     "track.lang",
     "words.set",
@@ -854,7 +854,7 @@
     "where": "song, track"
    },
    "notes": "The map is not checked. Give `scale` its full list, or the tuning has no effect.",
-   "example": "tuning.set where=\"song\" t={name: \"FIVE EQUAL\", scale: [240, 480, 720, 960, 1200], root: 60}",
+   "example": "tuning.set where=\"song\" tuning={name: \"FIVE EQUAL\", scale: [240, 480, 720, 960, 1200], root: 60}",
    "see": [
     "track.tuning",
     "tuning.import",
@@ -864,7 +864,7 @@
   "zone.add": {
    "about": "Adds a zone that plays the selected track. The first zone has the whole keyboard, and the next one divides it at middle C.",
    "needs": "fewer than 8 zones",
-   "example": "track.select t=1\nzone.add\ntrack.select t=5\nzone.add\nsay song.zones",
+   "example": "track.select track=1\nzone.add\ntrack.select track=5\nzone.add\nsay song.zones",
    "see": [
     "zone.lo",
     "zone.hi",
@@ -877,7 +877,7 @@
    "args": {
     "value": "The channel. 0 is every channel."
    },
-   "example": "zone.add\nzone.ch z=0 value=2",
+   "example": "zone.add\nzone.ch zone=0 value=2",
    "see": [
     "track.midiCh",
     "zone.track"
@@ -897,7 +897,7 @@
    "args": {
     "value": "The key. 60 is middle C."
    },
-   "example": "zone.add\nzone.hi z=0 value=59",
+   "example": "zone.add\nzone.hi zone=0 value=59",
    "see": [
     "zone.lo",
     "zone.learn"
@@ -911,7 +911,7 @@
    "ranges": {
     "end": "lo, hi"
    },
-   "example": "zone.add\nzone.learn z=0 end=\"hi\"",
+   "example": "zone.add\nzone.learn zone=0 end=\"hi\"",
    "see": [
     "zone.lo",
     "zone.hi"
@@ -922,7 +922,7 @@
    "args": {
     "value": "The key. 60 is middle C."
    },
-   "example": "zone.add\nzone.lo z=0 value=48",
+   "example": "zone.add\nzone.lo zone=0 value=48",
    "see": [
     "zone.hi",
     "zone.learn"
@@ -930,7 +930,7 @@
   },
   "zone.pedal": {
    "about": "Chooses whether the sustain pedal holds the notes of a zone. Each call changes it from on to off, or back. It is on in a new zone.",
-   "example": "zone.add\nzone.pedal z=0",
+   "example": "zone.add\nzone.pedal zone=0",
    "see": [
     "zone.track",
     "zone.add"
@@ -938,7 +938,7 @@
   },
   "zone.remove": {
    "about": "Removes one zone. The zones after it move down by one number.",
-   "example": "zone.add\nzone.remove z=0",
+   "example": "zone.add\nzone.remove zone=0",
    "see": [
     "zone.clear",
     "zone.add"
@@ -952,7 +952,7 @@
    "ranges": {
     "value": "OFF, A, B, C, D"
    },
-   "example": "zone.add\nzone.thru z=0 value=\"A\"",
+   "example": "zone.add\nzone.thru zone=0 value=\"A\"",
    "see": [
     "track.midiOutCh",
     "midi.port"
@@ -964,7 +964,7 @@
     "value": "The number of semitones. A negative number is lower."
    },
    "notes": "In a zone that plays a drum track, the lowest key plays the first pad.",
-   "example": "zone.add\nzone.tr z=0 value=-12",
+   "example": "zone.add\nzone.tr zone=0 value=-12",
    "see": [
     "zone.lo",
     "zone.track"
@@ -975,7 +975,7 @@
    "args": {
     "value": "The track, counted from 0."
    },
-   "example": "zone.add\nzone.track z=0 value=1",
+   "example": "zone.add\nzone.track zone=0 value=1",
    "see": [
     "zone.add",
     "track.select"
@@ -986,7 +986,7 @@
    "args": {
     "value": "The velocity. If the softest one is above it, the softest one moves down to it."
    },
-   "example": "zone.add\nzone.vhi z=0 value=90",
+   "example": "zone.add\nzone.vhi zone=0 value=90",
    "see": [
     "zone.vlo",
     "zone.add"
@@ -997,7 +997,7 @@
    "args": {
     "value": "The velocity. If the hardest one is below it, the hardest one moves up to it."
    },
-   "example": "zone.add\nzone.vlo z=0 value=91",
+   "example": "zone.add\nzone.vlo zone=0 value=91",
    "see": [
     "zone.vhi",
     "zone.add"
@@ -1031,7 +1031,7 @@
    },
    "needs": "a group",
    "changes": "the field `fbLoop` of the group",
-   "example": "group.add\ngroup.fbLoop g=0 value=30\nsay song.groups[0].fbLoop",
+   "example": "group.add\ngroup.fbLoop bus=0 value=30\nsay song.groups[0].fbLoop",
    "see": [
     "group.level",
     "group.add"
@@ -1048,7 +1048,7 @@
    "needs": "a group",
    "changes": "the field `out` of the group",
    "errors": "`group.out REFUSED` when the value is this group or one before it.",
-   "example": "group.add\ngroup.add\ngroup.out g=0 value=2\nsay song.groups[0].out",
+   "example": "group.add\ngroup.add\ngroup.out bus=0 value=2\nsay song.groups[0].out",
    "see": [
     "track.out",
     "group.add"
@@ -1073,7 +1073,7 @@
     "value": "0 to 200"
    },
    "changes": "the field `dynamics` of the selected track",
-   "example": "track.select t=2\ntrack.dynamics value=60\nsay song.tracks[2].dynamics",
+   "example": "track.select track=2\ntrack.dynamics value=60\nsay song.tracks[2].dynamics",
    "see": [
     "sel.velocity",
     "track.level"
@@ -1087,7 +1087,7 @@
    "needs": "a track whose instrument is a studio, with those knobs",
    "changes": "the settings of the instrument",
    "errors": "`track.knobs REFUSED` when the track has no studio, or a knob has no such name.",
-   "example": "track.studio t=0 id=\"drone\"\ntrack.knobs t=0 set={\"v1.level\": 20, \"weight\": 500}",
+   "example": "track.studio track=0 id=\"drone\"\ntrack.knobs track=0 set={\"v1.level\": 20, \"weight\": 500}",
    "see": [
     "track.knob",
     "track.studio"
@@ -1100,7 +1100,7 @@
    },
    "needs": "a track that is not DRUMS",
    "changes": "the field `lyric` of the selected track",
-   "example": "track.select t=6\ntrack.lyric value=\"oh river\"\nsay song.tracks[6].lyric",
+   "example": "track.select track=6\ntrack.lyric value=\"oh river\"\nsay song.tracks[6].lyric",
    "see": [
     "track.word",
     "words.flow"
@@ -1115,7 +1115,7 @@
    },
    "changes": "the field `mic` of the track, and the mix that follows from it",
    "errors": "`track.mic REFUSED` when no microphone has that name.",
-   "example": "track.mic t=2 value=\"Ribbon\" near=2\nsay song.tracks[2].mic",
+   "example": "track.mic track=2 value=\"Ribbon\" near=2\nsay song.tracks[2].mic",
    "see": [
     "mix.console",
     "mix.era"
@@ -1131,7 +1131,7 @@
    },
    "needs": "a track that is not DRUMS",
    "changes": "the field `word` of the selected track",
-   "example": "track.select t=6\ntrack.lyric value=\"oh river\"\ntrack.word value=1\nsay song.tracks[6].word",
+   "example": "track.select track=6\ntrack.lyric value=\"oh river\"\ntrack.word value=1\nsay song.tracks[6].word",
    "see": [
     "track.lyric"
    ]
@@ -1159,7 +1159,7 @@
    "ranges": {
     "cc": "−1 to 127"
    },
-   "example": "midi.learn at=\"tracks.2.level\" cc=20\nmidi.move cc=20 v=64\nsay song.tracks[2].level",
+   "example": "midi.learn at=\"tracks.2.level\" controller=20\nmidi.move controller=20 value=64\nsay song.tracks[2].level",
    "see": [
     "midi.move",
     "zone.add"
@@ -1176,7 +1176,7 @@
     "v": "0 to 127"
    },
    "needs": "a setting that follows the controller",
-   "example": "midi.learn at=\"tracks.1.pan\" cc=21\nmidi.move cc=21 v=100\nsay song.tracks[1].pan",
+   "example": "midi.learn at=\"tracks.1.pan\" controller=21\nmidi.move controller=21 value=100\nsay song.tracks[1].pan",
    "see": [
     "midi.learn"
    ]
@@ -1190,7 +1190,7 @@
     "name": "The name of the track."
    },
    "needs": "fewer than 32 tracks in the song",
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].name",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\nsay song.tracks[song.tracks.length - 1].name",
    "see": [
     "free.clipAdd",
     "track.setTimeBase"
@@ -1204,7 +1204,7 @@
     "fps": "The frames in a second, for SMPTE.",
     "convert": "`true` keeps every clip where it sounds now."
    },
-   "example": "track.addFree freeKind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\ntrack.setTimeBase timeBase=\"SECONDS\" convert=true",
+   "example": "track.addFree kind=\"MIDI\" timeBase=\"BEATS\"\nfree.clipAdd clip={start: 2, dur: 4, name: \"ONE\"}\ntrack.setTimeBase timeBase=\"SECONDS\" convert=true",
    "see": [
     "track.addFree"
    ]
@@ -1215,7 +1215,7 @@
     "t": "The track, counted from 0. Left out, it is the selected track.",
     "autoMode": "`\"READ\"`, `\"TOUCH\"`, `\"LATCH\"` or `\"WRITE\"`."
    },
-   "example": "track.autoMode t=0 autoMode=\"READ\"",
+   "example": "track.autoMode track=0 mode=\"READ\"",
    "see": [
     "track.addFree"
    ]
@@ -1227,7 +1227,7 @@
     "value": "The group, counted from 1. 0 is none."
    },
    "needs": "a group, from `group.add`",
-   "example": "group.add\ntrack.vca t=1 value=1",
+   "example": "group.add\ntrack.vca track=1 value=1",
    "see": [
     "group.vca"
    ]
@@ -1239,7 +1239,7 @@
     "value": "The level in percent. 100 leaves the tracks as they are."
    },
    "needs": "a group, from `group.add`",
-   "example": "group.add\ntrack.vca t=1 value=1\ngroup.vca g=0 value=80",
+   "example": "group.add\ntrack.vca track=1 value=1\ngroup.vca bus=0 value=80",
    "see": [
     "track.vca"
    ]
@@ -1251,7 +1251,7 @@
     "slot": "The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place.",
     "plugin": "The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`."
    },
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].extPlugins[0].name",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].extPlugins[0].name",
    "see": [
     "plugin.remove"
    ]
@@ -1265,7 +1265,7 @@
     "value": "The position of the knob, from 0 to 1."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.macro t=1 slot=0 index=0 value=0.8",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.macro track=1 slot=0 index=0 value=0.8",
    "see": [
     "plugin.load"
    ]
@@ -1279,7 +1279,7 @@
     "frozenMediaId": "The recording, by its number."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze t=1 slot=0 frozen=true",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze track=1 slot=0 frozen=true",
    "see": [
     "plugin.load"
    ]
@@ -1291,7 +1291,7 @@
     "slot": "The place of the plug-in on its track, from 0 to 3."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.bypass t=1 slot=0",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.bypass track=1 slot=0",
    "see": [
     "plugin.remove"
    ]
@@ -1304,7 +1304,7 @@
     "state": "`\"Empty\"`, `\"Live\"`, `\"Frozen\"`, `\"Crashed\"`, `\"Loading\"` or `\"Missing\"`."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.state t=1 slot=0 state=\"Missing\"",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.state track=1 slot=0 state=\"Missing\"",
    "see": [
     "plugin.load"
    ]
@@ -1316,7 +1316,7 @@
     "slot": "The place of the plug-in on its track, from 0 to 3."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.remove t=1 slot=0",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.remove track=1 slot=0",
    "see": [
     "plugin.load"
    ]
@@ -1344,7 +1344,7 @@
     "grid": "The grid for time, in sixteenths, 0.25 to 16.",
     "time": "How strongly the starts of marks go to the grid, 0 to 100."
    },
-   "example": "track.select t=2\ntrack.lock to=\"chord\" pull=80",
+   "example": "track.select track=2\ntrack.lock to=\"chord\" pull=80",
    "see": [
     "track.snap",
     "song.scale",
@@ -1374,7 +1374,7 @@
    },
    "needs": "a tuning whose octave is not twelve keys",
    "changes": "the notes of the patterns",
-   "example": "phrase.put t=2 bar=1 bars=1 text=\"c4@8 g4@8\"\ntuning.write text=\"31 equal\"\ntuning.carry",
+   "example": "phrase.put track=2 bar=1 bars=1 text=\"c4@8 g4@8\"\ntuning.write text=\"31 equal\"\ntuning.carry",
    "see": [
     "tuning.write",
     "tunings"

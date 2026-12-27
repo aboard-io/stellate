@@ -26,10 +26,10 @@ song
 Every place in a list is counted from 0. The first track is `song.tracks[0]`.
 
 ```spl alone
-say song.name + ", " + song.bpm + " beats per minute"
-say len(song.tracks) + " tracks"
+say f"{song.name}, {song.bpm} beats per minute"
+say f"{len(song.tracks)} tracks"
 for t in song.tracks as i
-  say i + " " + t.name
+  say f"{i} {t.name}"
 end
 ```
 
@@ -95,8 +95,8 @@ say len(song.tracks[2].patterns[0].notes)
 The usual way to change notes has three parts: read them, make a new list, and write it with a command. To replace notes and not add to them, clear the pattern first.
 
 ```spl alone
-track.select t=2
-phrase.put t=2 text="c4 e4 g4 c5"
+track.select track=2
+phrase.put track=2 text="c4 e4 g4 c5"
 def up_a_step(note)
   note.n = note.n + 2
   return note
@@ -105,7 +105,7 @@ let notes = map(song.tracks[2].patterns[0].notes, up_a_step)
 pattern.clear
 note.add notes=notes
 for x in song.tracks[2].patterns[0].notes
-  say x.s + ": " + x.n
+  say f"{x.s}: {x.n}"
 end
 ```
 
@@ -154,7 +154,7 @@ Table: Parts of here
 | `here.tapeTimes` | A map from written durations, as in `"1/8"`, to steps |
 
 ```spl alone
-track.select t=2
+track.select track=2
 say here.track
 say song.tracks[here.track].name
 ```
@@ -177,10 +177,10 @@ def track_named(name)
       return i
     end
   end
-  fail "The song has no track " + name
+  fail f"The song has no track {name}"
 end
 let bass = track_named("bass")
-track.select t=bass
+track.select track=bass
 say here.track
 ```
 
@@ -202,7 +202,7 @@ Table: The mode of a track
 ```spl alone
 for t in song.tracks as i
   if t.mode == 3
-    say i + " " + t.name
+    say f"{i} {t.name}"
   end
 end
 ```
@@ -247,10 +247,10 @@ The value -1 in `pats` means that the track rests in that scene.
 
 ```spl alone
 section.add
-section.bars k=1 bars=4
+section.bars section=1 bars=4
 let bar = 1
 for s in song.sections as k
-  say "section " + k + " starts at bar " + bar
+  say f"section {k} starts at bar {bar}"
   bar = bar + s.bars * (s.repeat ?? 1)
 end
 ```
@@ -267,8 +267,8 @@ The sum uses `repeat`, a part that a section has when it plays more than once in
 The function goes through the song and counts the notes of each track.
 
 ```spl alone
-track.select t=2
-phrase.put t=2 text="c4 e4 g4 c5"
+track.select track=2
+phrase.put track=2 text="c4 e4 g4 c5"
 def count_notes(t)
   let n = 0
   for p in song.tracks[t].patterns
@@ -276,10 +276,10 @@ def count_notes(t)
   end
   return n
 end
-for t in range(len(song.tracks))
+for t in 0..len(song.tracks)
   let n = count_notes(t)
   if n > 0
-    say song.tracks[t].name + ": " + n
+    say f"{song.tracks[t].name}: {n}"
   end
 end
 ```

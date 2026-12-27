@@ -23,8 +23,8 @@ use "songs"
 song.init
 song.name value="ROCK"
 song.bpm value=132
-track.select t=0
-preset.load for="kit" name="Power kit, sampled" t=0
+track.select track=0
+preset.load for="kit" name="Power kit, sampled" track=0
 note.add notes=kit(0, {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 ```
 
@@ -42,9 +42,9 @@ let gap = slider("gap", "Semitones apart", 3, 12, 7)
 This cell writes the guitar: a riff of four low notes, and a second note above each.
 
 ```spl
-track.select t=2
-preset.load for="patch" name="Driven guitar, sampled" t=2
-track.level t=2 value=52
+track.select track=2
+preset.load for="patch" name="Driven guitar, sampled" track=2
+track.level track=2 value=52
 let riff = [[0, 40, 6], [6, 43, 2], [8, 45, 6], [14, 43, 2]]
 note.add notes=line(riff, 100)
 for x in riff
@@ -59,10 +59,10 @@ Listen to the chord at 7. Move the slider to 6 or 8 and listen again. With disto
 The bass plays two notes for each beat and follows the riff.
 
 ```spl
-track.select t=1
-preset.load for="patch" name="Fat saw bass" t=1
+track.select track=1
+preset.load for="patch" name="Fat saw bass" track=1
 let pulse_ = []
-for s in range(0, 16, 2)
+for s in 0..16 by 2
   push(pulse_, {s: s, n: s < 6 ? 28 : s < 8 ? 31 : s < 14 ? 33 : 31, l: 2, v: s % 4 == 0 ? 104 : 88})
 end
 note.add notes=pulse_
@@ -77,7 +77,7 @@ This cell writes two sections of eight bars. The guitar rests in the first.
 ```spl
 part(0, "WITHOUT", 8, [0, 0, -1, -1, -1, -1, -1, -1])
 part(1, "WITH", 8, [0, 0, 0, -1, -1, -1, -1, -1])
-section.select k=0
+section.select section=0
 ```
 
 Listen for the guitar at bar 9. To compare, rest the drums instead: change the first number of the first list to `-1` and the third to `0`.

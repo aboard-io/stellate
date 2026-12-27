@@ -71,7 +71,7 @@ const barLong = () => W.S88Piece.metre(S()).bar / 4;
 const meant = (n, was) => { const half = barLong() / 2, near = [Math.round(n), Math.round(n / half) * half, was / 2].filter(x => x > 0); return near.sort((a, b) => Math.abs(n - a) - Math.abs(n - b))[0] || 1; };
 const beats = (k, i, n, id, was = 0) => { const c = of(k), now = c.list[i]?.beats || 4, to = clamp(meant(n, was), 0.25, 64); Object.assign(chosen, { p: c.p, sel: i }); return to !== now && act('chord.beats', { p: c.p, i, beats: to }, id); };
 const move = (k, i, to, id) => { const c = of(k); if (to < 0 || to >= c.list.length || to === i) return false; Object.assign(chosen, { p: c.p }); return act('chord.move', { p: c.p, i, to }, id); };
-const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.dup', { p: c.p, i }, id); };
+const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.duplicate', { p: c.p, i }, id); };
 /** one step up or down through the inversions there are. Silent at either end: there is no more */
 function turn(k, i, d, id) {
   const c = of(k); Object.assign(chosen, { p: c.p, sel: i });

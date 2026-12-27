@@ -80,7 +80,7 @@
     "LOCK": "Repeats the same line until the seed changes. When it is off, the line goes on changing.",
     "ROOT": "Sets the note near which the line starts."
    },
-   "example": "track.select t=1\nmangle.add type=\"ACID\"",
+   "example": "track.select track=1\nmangle.add type=\"ACID\"",
    "see": [
     "mangles:SLIDE",
     "mangles:EUCLID",
@@ -186,7 +186,7 @@
     "SLIDE": "Sets how many notes slide in from the one before, in percent.",
     "ACCENT": "Sets how many notes are accented, in percent."
    },
-   "example": "track.select t=1\nmangle.add type=\"SLIDE\"",
+   "example": "track.select track=1\nmangle.add type=\"SLIDE\"",
    "see": [
     "mangles:ACID",
     "mangles:VELOCITY",
@@ -312,7 +312,7 @@
     "K3": "Sets the third setting, `k3` in the program.",
     "K4": "Sets the fourth setting, `k4` in the program."
    },
-   "example": "track.select t=2\nmangle \"FALL AWAY\"\n  vel = vel * fade(20, index) / 1000\nend",
+   "example": "track.select track=2\nmangle \"FALL AWAY\"\n  vel = vel * fade(20, index) / 1000\nend",
    "see": [
     "words-note",
     "words-mangle",

@@ -146,8 +146,8 @@ song.name value="THREE FINGERS"
 song.bpm value=80
 setup(1, 0, "CHORD", 78, [0, 0, 30])
 sound.init
-track.select t=1
-mod.wire src="PRESSURE" dst="CUTOFF" amt=70
+track.select track=1
+mod.wire source="PRESSURE" target="CUTOFF" amount=70
 patch.value key="cut" value=50
 note.add notes=[{s: 0, n: 57, l: 14, v: 90}, {s: 0, n: 60, l: 14, v: 90}, {s: 0, n: 64, l: 14, v: 90}]
 let s = copy(song)
@@ -168,15 +168,15 @@ A script can set the zones, and the port and the channel of a track. The song ke
 use "songs"
 song.init
 zone.add
-zone.track value=1 z=0
-zone.hi value=59 z=0
+zone.track value=1 zone=0
+zone.hi value=59 zone=0
 zone.add
-zone.track value=2 z=1
-zone.lo value=60 z=1
-track.midiPort t=3 value=1
-track.midiOutCh t=3 value=5
+zone.track value=2 zone=1
+zone.lo value=60 zone=1
+track.midiPort track=3 value=1
+track.midiOutCh track=3 value=5
 for z in song.zones as i
-  say "Zone " + str(i + 1) + ": keys " + z.lo + " to " + z.hi + ", track " + str(z.t + 1)
+  say f"Zone {i + 1}: keys {z.lo} to {z.hi}, track {z.t + 1}"
 end
 ```
 

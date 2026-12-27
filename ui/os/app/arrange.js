@@ -265,11 +265,11 @@ A.transitionControls=k=>{
     {id:'txStart',label:'Start beat',min,max,get:()=>start+1,
       fmt:n=>n===max?n+' · End':String(n),
       tip:'Start beat in this section. Move all the way right to follow the section end.',
-      set:n=>C.exec('section.txLen',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
+      set:n=>C.exec('section.txLength',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
     {id:'txDuration',label:'Duration',min:1,max:size-(pinned?lead*4:start),get:()=>beats,
       fmt:n=>n+(n===1?' beat':' beats'),
       tip:pinned?'Duration in beats. The end stays fixed.':'Duration in beats. The start stays fixed.',
-      set:n=>C.exec('section.txLen',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
+      set:n=>C.exec('section.txLength',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
   ];
 };
 // Both displays choose the transition on this particular use of the scene.
@@ -278,7 +278,7 @@ A.transitionChoices=k=>{
   return {
     modes:[{cmd:'section.transition',args:{k,mode:''},label:'NONE',icon:'del',on:!tr},
       ...M.TRANSITIONS.map(({name:mode,tip})=>({cmd:'section.transition',args:{k,mode},label:mode,icon:A.txIcon(mode),tip,on:tr?.mode===mode}))],
-    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
+    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLength',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
   };
 };
 /** the notes of those who sing words in a section @param {Song} s @param {number} k @returns {{ notes: Note[], len: number }[]} */
@@ -349,7 +349,7 @@ C.defs('arrange', [
       }
       Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
       return ops; } },
-  { id: 'section.txLen', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
+  { id: 'section.txLength', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
     when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition && (a.value!=null || a.beats>0), whyNot: 'Give the section a transition first',
     tip: (c, a) => a.beats ? 'Place a transition lasting '+a.beats+' beats' : a.value!=null ? 'Set the duration to '+M.REMIX_LENGTHS[clamp(a.value|0,0,5)].toLowerCase() : 'Set the duration of this transition',
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 6) } : null; },

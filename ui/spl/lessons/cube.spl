@@ -14,8 +14,8 @@ step("A cube from a function")
 song.init
 song.name value="CUBE"
 song.bpm value=96
-track.select t=2
-track.rename t=2 value="CUBE"
+track.select track=2
+track.rename track=2 value="CUBE"
 sound.init
 let c = cube_as("LESSON", "wave", [4, 4, 1], corner)
 play_on(c, "A")
@@ -24,8 +24,8 @@ say "Sixteen waves, worked out by one function, sit at the corners of a square. 
 say "Listen to the plain hum. Every other corner is a step away from it."
 
 step("Hear a corner")
-op.value k=0 key="pos" value=127
-op.value k=0 key="posY" value=127
+op.value operator=0 key="pos" value=127
+op.value operator=0 key="posY" value=127
 say "The far corner: a saw folded three times over. Is it brighter, or only rougher?"
 
 step("Name places")
@@ -33,7 +33,7 @@ mark(c, "hum", [0, 0, 0])
 mark(c, "buzz", [127, 0, 0])
 mark(c, "grit", [127, 127, 0])
 mark(c, "glass", [0, 127, 0])
-say "Four places with names: hum, buzz, grit and glass. The sound stands nearest " + near(c) + "."
+say f"Four places with names: hum, buzz, grit and glass. The sound stands nearest {near(c)}."
 
 step("Draw a path")
 let walk = path(["hum", 1, "buzz", 1, "grit", 1, "glass", 1, {loop: "hum"}])

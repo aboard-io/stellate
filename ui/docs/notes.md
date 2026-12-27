@@ -217,7 +217,7 @@ With several notes chosen, the settings work on all of them.
 
 A pattern has between 1 and 256 steps. Patterns of different lengths can play together, and each one repeats at its own length.
 
-The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Double length** in the same menu repeats the notes in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
+The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Double length** in the same menu repeats the notes in the second half. The command [`pattern.length`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
 
 ## One pattern in several parts
 
@@ -321,8 +321,8 @@ song.bpm value=96
 song.key value=7
 song.scale value="MAJOR"
 setup(2, 0, "KEYS", 70, [0, 0, 22])
-preset.load for="patch" name="Felt piano, sampled" t=2
-pattern.len value=32
+preset.load for="patch" name="Felt piano, sampled" track=2
+pattern.length value=32
 note.add notes=[
   {s: 0, n: 67, l: 4, v: 90},
   {s: 4, n: 71, l: 4, v: 80},
@@ -339,8 +339,8 @@ note.add notes=[
 
 ```spl staff
 setup(3, 0, "LEFT HAND", 58, [0, 0, 22])
-preset.load for="patch" name="Felt piano, sampled" t=3
-phrase.put t=3 bar=1 bars=2 text="g2@4 [d3,g3,b3]@4 [d3,g3,b3]@8 | c3@4 [e3,g3,c4]@4 d3@2 [f#3,a3,c4]@6"
+preset.load for="patch" name="Felt piano, sampled" track=3
+phrase.put track=3 bar=1 bars=2 text="g2@4 [d3,g3,b3]@4 [d3,g3,b3]@8 | c3@4 [e3,g3,c4]@4 d3@2 [f#3,a3,c4]@6"
 ```
 
 ### Changing notes by a rule
@@ -357,7 +357,7 @@ let lean = slider("lean", "Get louder through the bar", -60, 60, 0)
 ```
 
 ```spl staff
-track.select t=2
+track.select track=2
 let was = song.tracks[2].patterns[0].notes
 let out = []
 for x in was
@@ -372,7 +372,7 @@ end
 pattern.clear
 note.add notes=out
 let keys_ = sort(map(out, key_of))
-say str(len(out)) + " notes, from " + notename(keys_[0]) + " to " + notename(keys_[len(keys_) - 1])
+say f"{len(out)} notes, from {notename(keys_[0])} to {notename(keys_[len(keys_) - 1])}"
 def key_of(x)
   return x.n
 end
@@ -392,9 +392,9 @@ let late = slider("late", "How late the quiet ones are", 0, 40, 12)
 
 ```spl
 setup(1, 1, "BASS", 74, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
+preset.load for="patch" name="Fat saw bass" track=1
 patch.value key="glideMode" value=2
-pattern.len value=16
+pattern.length value=16
 let line_ = [43, 43, 50, 43, 55, 50, 41, 42]
 let k = 0
 for hit in on.value as s
@@ -404,7 +404,7 @@ for hit in on.value as s
     k = k + 1
   end
 end
-say str(k) + " notes in the bar"
+say f"{k} notes in the bar"
 ```
 
 ### A SUB in a script
@@ -412,9 +412,9 @@ say str(k) + " notes in the bar"
 `sub`, from [the `songs` library](ref/lib-songs.md), takes a first step, a length, a lowest and a highest key, how many times version A plays, and the other versions.
 
 ```spl
-track.select t=2
+track.select track=2
 pattern.clear
-pattern.len value=32
+pattern.length value=32
 note.add notes=was
 sub(24, 8, 48, 96, 3, [[n(0, 67, 2, 90), n(2, 69, 2, 92), n(4, 71, 2, 96), n(6, 74, 2, 104)]])
 say "The last half bar plays as written three times. The fourth time, it goes up to D."
@@ -425,12 +425,12 @@ say "The last half bar plays as written three times. The fourth time, it goes up
 The next cell writes a bar where four notes take turns, and the last of them brings a high note with it.
 
 ```spl
-track.select t=2
+track.select track=2
 pattern.clear
 note.add notes=[n(0, 57, 2, 104), n(4, 60, 2, 96), n(8, 64, 2, 96), n(12, 67, 2, 100), n(14, 76, 2, 90)]
-sub.add s=0 len=16 lo=48 hi=84
-sub.group k=0 notes=[[0, 57], [4, 60], [8, 64], [12, 67]] how="IN TURN" n=2
-sub.line k=0 from=[12, 67] to=[14, 76] when="PLAYS" then="PLAY"
+sub.add step=0 length=16 low=48 high=84
+sub.group sub=0 notes=[[0, 57], [4, 60], [8, 64], [12, 67]] how="IN TURN" count=2
+sub.line sub=0 from=[12, 67] to=[14, 76] when="PLAYS" then="PLAY"
 say "Two notes each time round, and the high one with the last"
 ```
 
@@ -439,10 +439,10 @@ say "Two notes each time round, and the high one with the last"
 `sub.life` sets a rule, a first picture and how cells become notes. The rule is a name from the menu or text such as `B36/S23`.
 
 ```spl
-track.select t=2
+track.select track=2
 pattern.clear
-sub.add s=0 len=16 lo=48 hi=72
-sub.life k=0 rule="CONWAY" shape="gliders" keys="FIVE" most=3
+sub.add step=0 length=16 low=48 high=72
+sub.life sub=0 rule="CONWAY" shape="gliders" keys="FIVE" most=3
 say "Two gliders cross the bar, a new picture each time round"
 ```
 

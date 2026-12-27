@@ -50,7 +50,7 @@ const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step
 /** @type {[string, string, string, string, string, ((v: number) => string)?, number?][]} */
 const NUMS = [
-  ['voice.len', 'len', 'TRACT LENGTH', 'LENGTH', 'How long the throat is, in cm. Shorter sounds higher and younger', cm, 0.1],
+  ['voice.length', 'len', 'TRACT LENGTH', 'LENGTH', 'How long the throat is, in cm. Shorter sounds higher and younger', cm, 0.1],
   ['voice.rd', 'rd', 'RD', 'RD', 'The glottis, pressed at 0.3 to breathy at 2.7', dec2, 0.05],
   ['voice.effort', 'effort', 'EFFORT', 'EFFORT', 'How hard they sing. Loud rings and soft is dark (velocity moves it)'],
   ['voice.ring', 'singRing', 'RING', 'RING', 'The bright ring of a trained voice'],

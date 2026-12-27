@@ -274,7 +274,7 @@ const trackMenu = (el, t) => {
     ] : [],
     '-',
     { label: msg('daw-rename'), go: () => ask(el, to, nice(tr.name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) },
-    { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.dup', { t }) },
+    { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.duplicate', { t }) },
     { label: msg('daw-move-up'), off: !t, go: move(-1) },
     { label: msg('daw-move-down'), off: t >= tracks.length - 1, go: move(1) },
     '-',

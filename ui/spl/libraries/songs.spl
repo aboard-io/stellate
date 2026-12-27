@@ -5,19 +5,19 @@ use "notes"
 
 # a track shown and set up: its mode (0 POLY, 1 MONO, 2 DRUMS), name, level and its three sends
 def setup(t, mode, name, level, sends)
-  track.select t=t
-  track.mode v=mode
-  track.rename t=t value=name
-  track.level t=t value=level
+  track.select track=t
+  track.mode mode=mode
+  track.rename track=t value=name
+  track.level track=t value=level
   for v in sends as k
-    track.send t=t k=k value=v
+    track.send track=t send=k value=v
   end
 end
 
 # the song down to N tracks, the last ones taken away
 def tracks(n)
   while len(song.tracks) > n
-    track.select t=len(song.tracks) - 1
+    track.select track=len(song.tracks) - 1
     track.remove
   end
 end
@@ -25,15 +25,15 @@ end
 # sequence P as these chords, each [numeral, quality] a bar of 4 beats
 def sequence(p, chords)
   while len(song.progs[p].chords) < len(chords)
-    chord.add i=len(song.progs[p].chords) - 1 p=p
+    chord.add after=len(song.progs[p].chords) - 1 progression=p
   end
   while len(song.progs[p].chords) > len(chords)
-    chord.remove i=len(song.progs[p].chords) - 1 p=p
+    chord.remove chord=len(song.progs[p].chords) - 1 progression=p
   end
   for c in chords as i
-    chord.deg i=i p=p value=c[0]
-    chord.q i=i p=p value=c[1]
-    chord.beats i=i p=p value=4
+    chord.deg chord=i progression=p value=c[0]
+    chord.q chord=i progression=p value=c[1]
+    chord.beats chord=i progression=p value=4
   end
 end
 
@@ -41,7 +41,7 @@ end
 # KICK SNARE CLAP HAT OPEN TOM RIM BELL. A hit at LEVEL, a closed hat at HAT, a loud one at LOUD (accented if ACCENT)
 def beat(name, lines, level, hat, loud, accent)
   pattern.name value=name
-  pattern.len value=16
+  pattern.length value=16
   let loud_hit = loud
   if accent
     loud_hit = {v: loud, a: 1}
@@ -54,47 +54,47 @@ end
 # (-1: silent)
 def part(k, name, bars, pats)
   if k > 0
-    section.select k=k - 1
+    section.select section=k - 1
     section.add
   end
   for p in pats as t
-    cell.set k=k t=t p=p
+    cell.set section=k track=t pattern=p
   end
   let id = song.sections[k].scene
   for sc in song.scenes as i
     if sc.id == id
-      scene.rename i=i value=name
+      scene.rename scene=i value=name
     end
   end
-  section.bars k=k bars=bars
+  section.bars section=k bars=bars
 end
 
 # scene I again, as section K, BARS long
 def again(k, i, bars)
-  section.append i=i
+  section.append scene=i
   if k < len(song.sections) - 1
-    section.move k=len(song.sections) - 1 to=k
+    section.move section=len(song.sections) - 1 to=k
   end
-  section.bars k=k bars=bars
+  section.bars section=k bars=bars
 end
 
 # a lane on the shown pattern to DST, a value a step
 def lane(dst, vals)
-  lane.add dst=dst
+  lane.add target=dst
   let j = len(song.tracks[here.track].patterns[here.pattern].lanes) - 1
   for v in vals as s
-    lane.set j=j s=s v=v
+    lane.set lane=j step=s value=v
   end
 end
 
 # a SUB on the shown pattern (from step S for STEPS, rows LO to HI): its variant A the notes written there, played REP
 # times, then each further variant a list of notes, steps counted from the SUB's start, played once
 def sub(s, steps, lo, hi, rep, vars)
-  sub.add s=s len=steps lo=lo hi=hi
+  sub.add step=s length=steps low=lo high=hi
   let k = len(song.tracks[here.track].patterns[here.pattern].subs) - 1
   for notes in vars as v
-    sub.addVar k=k
-    sub.show k=k v=v + 1
+    sub.addVar sub=k
+    sub.show sub=k variation=v + 1
     let at = []
     for n in notes
       let o = copy(n)
@@ -103,20 +103,20 @@ def sub(s, steps, lo, hi, rep, vars)
     end
     note.add notes=at
   end
-  sub.show k=k v=0
-  sub.rep k=k v=0 value=rep
+  sub.show sub=k variation=0
+  sub.rep sub=k variation=0 value=rep
 end
 
 # a lane that plays once through, then holds its last value (a fade in or out)
 def fade(dst, vals)
   lane(dst, vals)
-  lane.play j=len(song.tracks[here.track].patterns[here.pattern].lanes) - 1 v=1
+  lane.play lane=len(song.tracks[here.track].patterns[here.pattern].lanes) - 1 mode=1
 end
 
 # N values from A to B, evenly
 def ramp(n, a, b)
   let out = []
-  for i in range(n)
+  for i in 0..n
     push(out, round(a + (b - a) * i / (n - 1)))
   end
   return out
@@ -185,7 +185,7 @@ end
 # the pattern shown, named and sized, its notes
 def pattern(name, steps, notes)
   pattern.name value=name
-  pattern.len value=steps
+  pattern.length value=steps
   note.add notes=notes
 end
 
@@ -197,26 +197,26 @@ end
 # the ARP mangle on the pattern shown: up and down, in eighths, one octave
 def arp()
   mangle.add type="ARP"
-  mangle.param i=0 k="mode" value=2
-  mangle.param i=0 k="rate" value=0
-  mangle.param i=0 k="oct" value=1
-  mangle.param i=0 k="gate" value=60
+  mangle.param slot=0 setting="mode" value=2
+  mangle.param slot=0 setting="rate" value=0
+  mangle.param slot=0 setting="oct" value=1
+  mangle.param slot=0 setting="gate" value=60
 end
 
 # a drum track: its kit, level and sends (its FOLLOW is OFF: a drum track follows nothing)
 def drums(t, name, kit, level, sends)
   setup(t, 2, name, level, sends)
-  preset.load for="kit" name=kit t=t
+  preset.load for="kit" name=kit track=t
 end
 
 # a singer: the track a VOX LEAD, one voice of the type WHO
 def singer(t, name, who, level, pan, sends)
   setup(t, 1, name, level, sends)
-  preset.load for="patch" name="Lead singer, sung" t=t
-  op.select k=0
+  preset.load for="patch" name="Lead singer, sung" track=t
+  op.select operator=0
   voice.type value=who
-  track.pan t=t value=pan
-  track.follow t=t value=0
+  track.pan track=t value=pan
+  track.follow track=t value=0
 end
 
 # section K plays chord sequence P
@@ -224,7 +224,7 @@ def changes(k, p)
   let id = song.sections[k].scene
   for sc in song.scenes as i
     if sc.id == id
-      scene.prog k=i p=p
+      scene.prog scene=i progression=p
     end
   end
 end
@@ -233,11 +233,11 @@ end
 def cue(bar, ch, what, wipe, beats)
   vid.cueAdd
   let k = len(song.video.cues) - 1
-  vid.cueCh k=k value=ch
-  vid.cueDo k=k value=what
-  vid.cueWipe k=k value=wipe
-  vid.cueBeats k=k value=beats
-  vid.cueBar k=k value=bar
+  vid.cueCh cue=k value=ch
+  vid.cueDo cue=k value=what
+  vid.cueWipe cue=k value=wipe
+  vid.cueBeats cue=k value=beats
+  vid.cueBar cue=k value=bar
 end
 
 # a LEVEL lane's values: a fraction of the track's level (0..100), as 0..127
@@ -264,9 +264,9 @@ def progression(name, chords)
   if p < 0
     prog.new
     p = len(song.progs) - 1
-    prog.rename p=p value=name
+    prog.rename progression=p value=name
   end
-  prog.chords p=p chords=chords
+  prog.chords progression=p chords=chords
   return p
 end
 
@@ -287,5 +287,5 @@ end
 
 # the sequence called NAME kept in the set called SET, for every song (the user's library)
 def keep_progression(name, set)
-  prog.set.keep p=progression_named(name) set=set
+  prog.set.keep progression=progression_named(name) set=set
 end

@@ -6,7 +6,7 @@
 # @about Slow oscillators bending a fast one, the balanced modulator shaking the result.
 use "matrix-systems"
 
-track.select t=1
+track.select track=1
 let r = rack("MATRIX SIREN")
 let c = maincabinet(r)
 sequencewing(r, c)
@@ -40,6 +40,6 @@ turn("1006 FILTAMP", "ladder", "res", 0.1)
 
 play(r, 1100)
 patch.value key="gain" value=-2.30
-pattern.len value=32
+pattern.length value=32
 note.add notes=[{s: 0, n: 57, l: 32, v: 100}]
-say "MATRIX SIREN: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"MATRIX SIREN: {song.micro[len(song.micro) - 1].cost} cycles"

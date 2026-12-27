@@ -29,12 +29,12 @@ effect COMPRESSOR
   handle THRESHOLD across
   handle RATIO up
   live level gain change
-  preset "Even out a voice" { THRESHOLD: "-24dB", RATIO: "3:1", ATTACK: "5ms", RELEASE: "120ms" }
-  preset "Steady the bass" { THRESHOLD: "-26dB", RATIO: "4:1", ATTACK: "20ms", RELEASE: "200ms" }
-  preset "Snap on the drums" { THRESHOLD: "-20dB", RATIO: "4:1", ATTACK: "30ms", RELEASE: "80ms" }
-  preset "Glue a group" { THRESHOLD: "-18dB", RATIO: "2:1", ATTACK: "30ms", RELEASE: "300ms" }
-  preset "Bring up the room" { THRESHOLD: "-42dB", RATIO: "10:1", ATTACK: "0.5ms", RELEASE: "60ms" }
-  preset "Catch the peaks" { THRESHOLD: "-12dB", RATIO: "12:1", ATTACK: "0.3ms", RELEASE: "50ms" }
+  preset "Even out a voice" {THRESHOLD: "-24dB", RATIO: "3:1", ATTACK: "5ms", RELEASE: "120ms"}
+  preset "Steady the bass" {THRESHOLD: "-26dB", RATIO: "4:1", ATTACK: "20ms", RELEASE: "200ms"}
+  preset "Snap on the drums" {THRESHOLD: "-20dB", RATIO: "4:1", ATTACK: "30ms", RELEASE: "80ms"}
+  preset "Glue a group" {THRESHOLD: "-18dB", RATIO: "2:1", ATTACK: "30ms", RELEASE: "300ms"}
+  preset "Bring up the room" {THRESHOLD: "-42dB", RATIO: "10:1", ATTACK: "0.5ms", RELEASE: "60ms"}
+  preset "Catch the peaks" {THRESHOLD: "-12dB", RATIO: "12:1", ATTACK: "0.3ms", RELEASE: "50ms"}
 
   state mk = 0
   state mkOn = 0

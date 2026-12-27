@@ -17,7 +17,7 @@
     "t": "The track, counted from 0. Without it, every melodic track that does not follow."
    },
    "needs": "a track that does not follow the chords",
-   "example": "follow.none\nfollow.adopt t=2",
+   "example": "follow.none\nfollow.adopt track=2",
    "see": [
     "follow.all",
     "track.follow",
@@ -49,7 +49,7 @@
     "value": "The name of the groove. A groove of yours with the same name is replaced."
    },
    "changes": "the presets of this browser, not the song",
-   "example": "track.select t=0\nnote.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]\ngroove.save value=\"PLAIN BEAT\"",
+   "example": "track.select track=0\nnote.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]\ngroove.save value=\"PLAIN BEAT\"",
    "see": [
     "library.keep",
     "preset.load"
@@ -148,7 +148,7 @@
     "tap": "`true` starts and ends the note at once.",
     "key": "The key that was pressed, which the keyboard on the screen shows as down."
    },
-   "example": "track.select t=2\nkeys.note n=60 tap=true",
+   "example": "track.select track=2\nkeys.note pitch=60 tap=true",
    "see": [
     "keys.play",
     "keys.octUp",
@@ -157,7 +157,7 @@
   },
   "keys.octDown": {
    "about": "Moves the computer keyboard down an octave, to 3 octaves below its usual place at most.",
-   "example": "keys.octDown\nkeys.note n=48 tap=true\nkeys.octUp",
+   "example": "keys.octDown\nkeys.note pitch=48 tap=true\nkeys.octUp",
    "see": [
     "keys.octUp",
     "keys.note"
@@ -165,7 +165,7 @@
   },
   "keys.octUp": {
    "about": "Moves the computer keyboard up an octave, to 3 octaves above its usual place at most.",
-   "example": "keys.octUp\nkeys.note n=72 tap=true\nkeys.octDown",
+   "example": "keys.octUp\nkeys.note pitch=72 tap=true\nkeys.octDown",
    "see": [
     "keys.octDown",
     "keys.note"
@@ -183,14 +183,14 @@
    "ranges": {
     "vel": "1 to 127"
    },
-   "example": "track.select t=2\nkeys.play n=64 vel=70 tap=true",
+   "example": "track.select track=2\nkeys.play pitch=64 velocity=70 tap=true",
    "see": [
     "keys.note"
    ]
   },
   "play.duetAnswer": {
    "about": "Plays an answer to your phrase in the duet studio, in the style that is chosen.",
-   "example": "track.select t=2\nplay.duetNote deg=0\nplay.duetNote deg=2\nplay.duetAnswer",
+   "example": "track.select track=2\nplay.duetNote degree=0\nplay.duetNote degree=2\nplay.duetAnswer",
    "see": [
     "play.duetStyle",
     "play.duetKeep",
@@ -199,7 +199,7 @@
   },
   "play.duetClear": {
    "about": "Empties your phrase and the answer in the duet studio.",
-   "example": "play.duetClear\nplay.duetNote deg=4",
+   "example": "play.duetClear\nplay.duetNote degree=4",
    "see": [
     "play.duetNote"
    ]
@@ -207,7 +207,7 @@
   "play.duetKeep": {
    "about": "Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. The phrase starts at step 0 and the answer at step 8.",
    "needs": "a track that is not an audio track",
-   "example": "track.select t=2\nplay.duetClear\nplay.duetNote deg=0\nplay.duetNote deg=2\nplay.duetNote deg=4\nplay.duetKeep",
+   "example": "track.select track=2\nplay.duetClear\nplay.duetNote degree=0\nplay.duetNote degree=2\nplay.duetNote degree=4\nplay.duetKeep",
    "see": [
     "play.duetNote",
     "play.duetAnswer"
@@ -221,7 +221,7 @@
    "ranges": {
     "deg": "0 to 12"
    },
-   "example": "track.select t=2\nplay.duetClear\nplay.duetNote deg=0\nplay.duetNote deg=4",
+   "example": "track.select track=2\nplay.duetClear\nplay.duetNote degree=0\nplay.duetNote degree=4",
    "see": [
     "play.duetAnswer",
     "play.duetKeep",
@@ -244,7 +244,7 @@
   "play.gardenCapture": {
    "about": "Writes the melody of the garden studio into the current pattern of the selected track, in place of its notes. A plant further right plays later, and a higher one plays a higher note.",
    "needs": "a track that is not an audio track",
-   "example": "track.select t=2\nplay.gardenCapture",
+   "example": "track.select track=2\nplay.gardenCapture",
    "see": [
     "play.gardenTool",
     "play.gardenClear"
@@ -310,7 +310,7 @@
    "ranges": {
     "d": "-1 or 1"
    },
-   "example": "play.pocketOct d=1\nplay.pocketOct d=-1",
+   "example": "play.pocketOct by=1\nplay.pocketOct by=-1",
    "see": [
     "play.pocketMode"
    ]
@@ -353,7 +353,7 @@
    "ranges": {
     "dir": "-1 or 1"
    },
-   "example": "play.solarChord dir=1",
+   "example": "play.solarChord way=1",
    "see": [
     "play.solarCommit",
     "chords"
@@ -362,7 +362,7 @@
   "play.solarCommit": {
    "about": "Writes the orbits into the song: each track that is not muted gets a rhythm of evenly spread hits, on the notes of the chord.",
    "changes": "the notes in the current pattern of each track that has an orbit, in place of the old ones",
-   "example": "play.solarOrbit t=1 radius=0.8 steps=5\nplay.solarCommit",
+   "example": "play.solarOrbit track=1 radius=0.8 steps=5\nplay.solarCommit",
    "see": [
     "play.solarOrbit",
     "play.solarChord",
@@ -380,7 +380,7 @@
     "steps": "1 to 12"
    },
    "changes": "the send of the track to effect A. The notes change with `play.solarCommit`",
-   "example": "play.solarOrbit t=2 radius=0.8 steps=5",
+   "example": "play.solarOrbit track=2 radius=0.8 steps=5",
    "see": [
     "play.solarCommit",
     "track.send"
@@ -395,7 +395,7 @@
     "cue": "POCKET, BREAK, SWELL, SOLO, FILL"
    },
    "changes": "the mute, the level and the first send of the tracks",
-   "example": "track.select t=5\nplay.stageCue cue=\"SOLO\"",
+   "example": "track.select track=5\nplay.stageCue cue=\"SOLO\"",
    "see": [
     "play.stageEnergy",
     "track.mute",
@@ -405,7 +405,7 @@
   "play.stageEnergy": {
    "about": "Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.",
    "changes": "the mute and the level of the track",
-   "example": "play.stageEnergy t=2\nsay song.tracks[2].level",
+   "example": "play.stageEnergy track=2\nsay song.tracks[2].level",
    "see": [
     "play.stageCue",
     "track.level"
@@ -422,7 +422,7 @@
     "y": "0.04 to 0.96"
    },
    "changes": "the pan, the level and the first send of the track",
-   "example": "play.stagePos t=2 x=-0.5 y=0.3",
+   "example": "play.stagePos track=2 x=-0.5 y=0.3",
    "see": [
     "track.pan",
     "play.stageCue"
@@ -437,7 +437,7 @@
    "ranges": {
     "k": "0 to 3"
    },
-   "example": "play.storyCaption k=0 text=\"The street before anyone is awake\"",
+   "example": "play.storyCaption scene=0 text=\"The street before anyone is awake\"",
    "see": [
     "play.storyMood",
     "play.storyKeep"
@@ -446,7 +446,7 @@
   "play.storyKeep": {
    "about": "Writes the four panels of the storyboard studio into the song: four chords, four scenes with the names of the panels, and four sections.",
    "changes": "the first chord sequence, the scenes and the sections. Scenes and sections that are missing are added",
-   "example": "play.storyMood k=2 mood=\"TWIST\"\nplay.storyKeep",
+   "example": "play.storyMood scene=2 mood=\"TWIST\"\nplay.storyKeep",
    "see": [
     "play.storyMood",
     "timeline"
@@ -463,7 +463,7 @@
     "mood": "BRIGHTER, DARKER, TWIST"
    },
    "changes": "one chord of the first chord sequence of the song",
-   "example": "play.storyMood k=1 mood=\"DARKER\"",
+   "example": "play.storyMood scene=1 mood=\"DARKER\"",
    "see": [
     "play.storySelect",
     "play.storyKeep",
@@ -478,7 +478,7 @@
    "ranges": {
     "k": "0 to 3"
    },
-   "example": "play.storySelect k=2",
+   "example": "play.storySelect scene=2",
    "see": [
     "play.storyMood"
    ]
@@ -524,7 +524,7 @@
    "ranges": {
     "i": "0 to 9"
    },
-   "example": "play.subwayClear\nplay.subwayStop i=0\nplay.subwayStop i=8\nplay.subwayStop i=3\nplay.subwayCommit",
+   "example": "play.subwayClear\nplay.subwayStop stop=0\nplay.subwayStop stop=8\nplay.subwayStop stop=3\nplay.subwayCommit",
    "see": [
     "play.subwayCommit",
     "play.subwayClear",
@@ -611,7 +611,7 @@
    },
    "errors": "`keys.hear REFUSED` when there are no notes or the track does not exist.",
    "notes": "The song does not change.",
-   "example": "keys.hear notes=[60, 64, 67] ms=300",
+   "example": "keys.hear notes=[60, 64, 67] length=300",
    "see": [
     "note.add",
     "transport.play"

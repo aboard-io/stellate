@@ -34,7 +34,7 @@ pose(8, 260, 100, 160, 0)
 pose(16, 60, 100, 100, 0)
 caption("ROUND AND BACK", 160, 180, 12, 3)
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 The disc goes to the right in half a bar, grows, and comes back.
@@ -77,10 +77,10 @@ Table: Functions of the neon library
 song.init
 motion.new bars=1 palette=[[1, 1, 1, 3], [4, 15, 8, 4]]
 motion.bg value=1
-motion.add kind="POLY" n=4 x=97 y=37 w=24 h=24 col=4
-motion.path pts=[[97,37],[223,37],[223,163],[97,163],[97,37]]
+motion.add kind="POLY" count=4 x=97 y=37 width=24 height=24 colour=4
+motion.path points=[[97,37],[223,37],[223,163],[97,163],[97,37]]
 motion.set key="follow" value=1
-motion.air ch=0
+motion.air layer=0
 ```
 
 See **Four Corners**, **Pendulum Wave** and **Paper Iris**.
@@ -93,10 +93,10 @@ See **Four Corners**, **Pendulum Wave** and **Paper Iris**.
 song.init
 motion.new bars=2 palette=[[1, 1, 1, 3], [2, 8, 8, 14]]
 motion.bg value=1
-solid.add kind="CUBE" x=160 y=100 w=120 col=168
+solid.add kind="CUBE" x=160 y=100 width=120 colour=168
 solid.spin turns=1
 solid.cam key="pitch" value=18
-motion.air ch=0
+motion.air layer=0
 ```
 
 - [`solid.spin`](ref/cmd-sound.md#solid-spin) turns the shape that was added last a whole number of times in the scene.
@@ -131,7 +131,7 @@ design.pixel name="CHECKS" palette="MIAMI" nodes=[
   ["go", "ADD", 270, 90, {"a": "both", "b": "t"}],
   ["out", "OUT", 390, 90, {"v": "go"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
 ```
 
@@ -197,8 +197,8 @@ A program with `READ` or `BOX2` changes the picture of the layer and does not dr
 
 ```spl
 song.init
-vid.gen ch=0 value=4
-vid.fader ch=0 value=255
+vid.gen layer=0 value=4
+vid.fader layer=0 value=255
 design.tool value=1
 design.pixel name="FOLD" nodes=[
   ["x", "X", 30, 20],
@@ -212,7 +212,7 @@ design.pixel name="FOLD" nodes=[
   ["there", "READ", 510, 80, {"x": "from", "y": "y"}],
   ["out", "OUT", 630, 80, {"v": "there"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
 ```
 
@@ -232,7 +232,7 @@ design.pixel name="ACROSS" wipe=true nodes=[
   ["when", "DIV", 270, 20, {"a": "far", "b": "w"}],
   ["out", "OUT", 390, 20, {"v": "when"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
 ```
 
@@ -266,10 +266,10 @@ design.pixel name="RINGS" palette="ICE" nodes=[
   ["m", "MULT", 300, 50, {"a": "d", "b": "many"}],
   ["out", "OUT", 390, 50, {"v": "m"}]
 ]
-design.control k=0 start=12 label="Density" tip="How many rings there are."
-vid.sel ch=0
+design.control knob=0 start=12 label="Density" tip="How many rings there are."
+vid.sel layer=0
 design.use
-vid.knob ch=0 j=0 value=dense.value
+vid.knob layer=0 knob=0 value=dense.value
 ```
 
 [`vid.knob`](ref/cmd-video.md#vid-knob) turns the knob of a layer from a script.
@@ -280,8 +280,8 @@ A backdrop is a picture generator with its settings chosen. [`vid.place`](ref/cm
 
 ```spl
 song.init
-vid.place ch=1 bar=0 backdrop="SUNSET DRIVE"
-vid.place ch=1 bar=4 generator=0
+vid.place layer=1 bar=0 backdrop="SUNSET DRIVE"
+vid.place layer=1 bar=4 generator=0
 ```
 
 The first line saves the backdrop among the scenes of the song and shows it from the first bar. The second line shows the same scene again from bar 5. Channels and bars count from 0.
@@ -292,8 +292,8 @@ The first line saves the backdrop among the scenes of the song and shows it from
 
 ```spl
 song.init
-vid.place ch=0 bar=0 backdrop="SUNSET DRIVE"
-vid.mangle k=0 reset=1 reverse=1 rate=200 repeat=4 mirror=1
+vid.place layer=0 bar=0 backdrop="SUNSET DRIVE"
+vid.mangle cue=0 reset=1 reverse=1 rate=200 repeat=4 mirror=1
 say here.clip
 ```
 

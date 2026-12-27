@@ -18,29 +18,29 @@ motion.new bars=2 palette=[
 ]
 motion.bg value=1
 
-for i in range(1, 5)
-  disc(160, 100, i*45, i*45, 2)
+for i in 1..5
+  disc(160, 100, i * 45, i * 45, 2)
   outline()
 end
 box(160, 100, 200, 1, 2)
 box(160, 100, 1, 190, 2)
-for i in range(3)
-  paper(160,100,[[0,0],[89,-13],[90,0]],2+i)
-  turn(0, i*9)
-  turn(32, i*9 + 360*sweep.value)
+for i in 0..3
+  paper(160, 100, [[0, 0], [89, -13], [90, 0]], 2 + i)
+  turn(0, i * 9)
+  turn(32, i * 9 + 360 * sweep.value)
 end
-for i in range(3)
-  let a = 2.4*i + 1
-  let x = 160 + round(radius.value*cos(a))
-  let y = 100 + round(radius.value*sin(a))
+for i in 0..3
+  let a = 2.4 * i + 1
+  let x = 160 + round(radius.value * cos(a))
+  let y = 100 + round(radius.value * sin(a))
   disc(x, y, 6, 6, 5)
   disc(x, y, 18, 18, 4)
   outline()
-  pose(0,x,y,40,0)
-  pose(16,x,y,105,0)
-  pose(32,x,y,40,0)
+  pose(0, x, y, 40, 0)
+  pose(16, x, y, 105, 0)
+  pose(32, x, y, 40, 0)
 end
 caption("N", 160, 9, 9, 5)
 
 motion.at value=0
-motion.air ch=0
+motion.air layer=0

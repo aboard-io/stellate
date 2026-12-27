@@ -281,7 +281,7 @@ end
 def rising_lift_curve(num_bars)
   let out = []
   let half = num_bars / 2
-  for i in range(num_bars)
+  for i in 0..num_bars
     if i == num_bars - 1
       push(out, 2)
     else
@@ -366,7 +366,7 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
         role: step_id,
         genre: sib,
         seed: sib_sd,
-        label: "Like " + sib,
+        label: f"Like {sib}",
         sub: "As a genre near this one plays it",
         badge: "Kin Style"
       })

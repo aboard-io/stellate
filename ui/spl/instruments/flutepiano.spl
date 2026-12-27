@@ -17,4 +17,4 @@ control(i, "RING", "How long the strings ring on after the breath", 0.5, [move("
 control(i, "EDGE", "Where the jet meets the edge: breathy to hollow", 0.5, [move("jet", "offset", 0, 0.2, "linear")])
 keys_for(i, 43, 91)
 i.gain = 0.4
-design.instrument inst=i
+design.instrument instrument=i

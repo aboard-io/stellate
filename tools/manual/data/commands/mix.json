@@ -12,7 +12,7 @@
  "commands": {
   "mix.flat": {
    "about": "Puts every track back to a level of 80, in the centre, with no sends.",
-   "example": "track.level t=1 value=100\ntrack.pan t=2 value=-30\nmix.flat",
+   "example": "track.level track=1 value=100\ntrack.pan track=2 value=-30\nmix.flat",
    "see": [
     "mix.smart",
     "track.level"
@@ -36,7 +36,7 @@
    "about": "Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz. The voice itself comes up a little. When the voice rests, nothing changes.",
    "notes": "A song that Compose writes with a sung lead has this already.",
    "needs": "a track that sings words",
-   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nop.kind k=0 type=\"VOICE\"\nmix.voiceRoom",
+   "example": "track.select track=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nop.kind operator=0 type=\"VOICE\"\nmix.voiceRoom",
    "see": [
     "mix.smart",
     "voice.phrasing",
@@ -57,7 +57,7 @@
     "v": "The mix to hear: 0 is A and 1 is B."
    },
    "notes": "The mix that you leave is kept as you left it.",
-   "example": "mix.ab v=0\nmix.ab v=1\ntrack.level t=1 value=100\nmix.ab v=0",
+   "example": "mix.ab mix=0\nmix.ab mix=1\ntrack.level track=1 value=100\nmix.ab mix=0",
    "see": [
     "mix.abForget",
     "mix.smart"
@@ -66,7 +66,7 @@
   "mix.abForget": {
    "about": "Keeps the mix that you hear and forgets the other one.",
    "needs": "two mixes, from `mix.ab`",
-   "example": "mix.ab v=0\nmix.ab v=1\nmix.abForget",
+   "example": "mix.ab mix=0\nmix.ab mix=1\nmix.abForget",
    "see": [
     "mix.ab"
    ]
@@ -221,7 +221,7 @@
     "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is send A. Each is from 0 to 127. The `t` is the time in milliseconds."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
+   "example": "track.select track=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
    "see": [
     "mix.wander",
     "place.path"
@@ -233,7 +233,7 @@
     "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nmix.wander seed=4",
+   "example": "track.select track=5\nmix.wander seed=4",
    "see": [
     "mix.path",
     "place.orbit"
@@ -244,7 +244,7 @@
    "args": {
     "value": "The effect, by name or by its place in the list, counted from 0."
    },
-   "example": "track.send t=2 k=2 value=40\nfx.type k=2 value=\"PLATE\"",
+   "example": "track.send track=2 send=2 value=40\nfx.type effect=2 value=\"PLATE\"",
    "see": [
     "fx.param",
     "fx.ret",
@@ -254,7 +254,7 @@
   },
   "fx.init": {
    "about": "Takes a shared effect out of its place, which leaves it OFF.",
-   "example": "fx.init k=1",
+   "example": "fx.init effect=1",
    "see": [
     "fx.type"
    ]
@@ -270,7 +270,7 @@
     "For ECHO and TAPE ECHO, the settings are TIME, FEEDBACK, TONE and WOW. For PING-PONG, the last one is SPREAD.",
     "For PLATE, the settings are DECAY, DAMPING, PRE-DELAY and WIDTH. The list of send effects has the names for every effect."
    ],
-   "example": "fx.type k=0 value=\"ECHO\"\nfx.param k=0 j=1 value=65",
+   "example": "fx.type effect=0 value=\"ECHO\"\nfx.param effect=0 setting=1 value=65",
    "see": [
     "fx.type",
     "fx.div",
@@ -282,7 +282,7 @@
    "args": {
     "value": "The level in percent."
    },
-   "example": "fx.ret k=2 value=50",
+   "example": "fx.ret effect=2 value=50",
    "see": [
     "track.send",
     "fx.param"
@@ -291,7 +291,7 @@
   "fx.sync": {
    "about": "Turns tempo sync on or off for a shared effect. With it, the time or the rate of the effect is a note length, which `fx.div` sets. The ECHO in a new song has it on.",
    "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER or PHASER",
-   "example": "fx.sync k=0\nsay song.fx[0].sync",
+   "example": "fx.sync effect=0\nsay song.fx[0].sync",
    "see": [
     "fx.div",
     "song.bpm"
@@ -306,7 +306,7 @@
     "value": "a name in the list"
    },
    "needs": "an effect with sync on. Turn it on with `fx.sync`",
-   "example": "fx.type k=0 value=\"ECHO\"\nfx.div k=0 value=\"1/4\"",
+   "example": "fx.type effect=0 value=\"ECHO\"\nfx.div effect=0 value=\"1/4\"",
    "see": [
     "fx.sync",
     "fx.param"
@@ -318,7 +318,7 @@
     "value": "The amount in percent."
    },
    "needs": "another effect after this one. `fx.order` sets the order",
-   "example": "fx.feed k=0 value=40",
+   "example": "fx.feed effect=0 value=40",
    "see": [
     "fx.order",
     "fx.reverbLast"
@@ -435,7 +435,7 @@
     "value": "dB"
    },
    "changes": "the field `boost` of the effect",
-   "example": "fx.boost k=2 value=6\nsay song.fx[2].boost",
+   "example": "fx.boost effect=2 value=6\nsay song.fx[2].boost",
    "see": [
     "fx.ret",
     "fx.type"
@@ -453,7 +453,7 @@
    "needs": "a track with a free insert, when `t` is given",
    "changes": "the inserts of the track, or the first send effect",
    "errors": "`mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.",
-   "example": "mix.aging id=\"tape\" t=2\nsay song.tracks[2].inserts[0].type",
+   "example": "mix.aging id=\"tape\" track=2\nsay song.tracks[2].inserts[0].type",
    "see": [
     "insert.add",
     "fx.type"
@@ -607,7 +607,7 @@
     "value": "The effect, by its name such as `\"HALL\"` or by its number in the list of effects. It starts with its own usual settings. Without it, the new place is empty."
    },
    "needs": "fewer than eight shared effects in the song",
-   "example": "fx.add\nfx.type k=3 value=\"HALL\"\ntrack.send t=1 k=3 value=40",
+   "example": "fx.add\nfx.type effect=3 value=\"HALL\"\ntrack.send track=1 send=3 value=40",
    "see": [
     "fx.order",
     "fx.feed"

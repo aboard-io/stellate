@@ -519,7 +519,7 @@ function buildWestSplScript(state) {
   return [
     '# WEST DISTRIBUTOR — exported to native Stellate WEST 200 rack',
     'use "west200"',
-    'track.select t=2',
+    'track.select track=2',
     'let r = rack("WEST DISTRIBUTOR")',
     'style(r, "west")',
     'let fn = functions281(r, "281 FUNCTIONS")',

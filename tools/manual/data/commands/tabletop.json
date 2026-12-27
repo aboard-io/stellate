@@ -14,7 +14,7 @@
    },
    "needs": "a track",
    "changes": "the track's instrument",
-   "example": "tabletop.use t=0 preset=\"first\"",
+   "example": "tabletop.use track=0 preset=\"first\"",
    "see": [
     "tabletop.add",
     "tabletop.off"
@@ -27,7 +27,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.off",
+   "example": "tabletop.use track=0\ntabletop.off",
    "see": [
     "tabletop.use"
    ]
@@ -43,7 +43,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.add kind=\"fan\" x=60 y=0",
+   "example": "tabletop.use track=0\ntabletop.add kind=\"fan\" x=60 y=0",
    "see": [
     "tabletop.tie",
     "tabletop.take"
@@ -57,7 +57,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.take slot=1",
+   "example": "tabletop.use track=0\ntabletop.take slot=1",
    "see": [
     "tabletop.add"
    ]
@@ -72,7 +72,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.move slot=1 x=20 y=-10",
+   "example": "tabletop.use track=0\ntabletop.move slot=1 x=20 y=-10",
    "see": [
     "tabletop.turn"
    ]
@@ -86,7 +86,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.turn slot=1 value=90",
+   "example": "tabletop.use track=0\ntabletop.turn slot=1 value=90",
    "see": [
     "tabletop.move"
    ]
@@ -100,7 +100,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.place things=[[1,20,-10,45]]",
+   "example": "tabletop.use track=0\ntabletop.place things=[[1,20,-10,45]]",
    "see": [
     "tabletop.move",
     "tabletop.turn"
@@ -116,7 +116,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.set slot=1 key=\"SPEED\" value=40",
+   "example": "tabletop.use track=0\ntabletop.set slot=1 key=\"SPEED\" value=40",
    "see": [
     "tabletop.preset",
     "tabletop.gesture"
@@ -131,7 +131,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.preset slot=1 name=\"Slow and close\"",
+   "example": "tabletop.use track=0\ntabletop.preset slot=1 name=\"Slow and close\"",
    "see": [
     "tabletop.set"
    ]
@@ -149,7 +149,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.untie string=0\ntabletop.tie from=0 to=1",
+   "example": "tabletop.use track=0\ntabletop.untie string=0\ntabletop.tie from=0 to=1",
    "see": [
     "tabletop.untie",
     "tabletop.string"
@@ -163,7 +163,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.untie string=1",
+   "example": "tabletop.use track=0\ntabletop.untie string=1",
    "see": [
     "tabletop.tie",
     "tabletop.mic"
@@ -178,7 +178,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.string string=0 value=60",
+   "example": "tabletop.use track=0\ntabletop.string string=0 value=60",
    "see": [
     "tabletop.tie"
    ]
@@ -191,7 +191,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.choose slot=1"
+   "example": "tabletop.use track=0\ntabletop.choose slot=1"
   },
   "tabletop.mic": {
    "about": "Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.",
@@ -204,7 +204,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.mic k=0 x=-60 y=40",
+   "example": "tabletop.use track=0\ntabletop.mic mic=0 x=-60 y=40",
    "see": [
     "tabletop.untie"
    ]
@@ -218,7 +218,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0 preset=\"harp-window\"\ntabletop.pour x=0 y=0 grams=20"
+   "example": "tabletop.use track=0 preset=\"harp-window\"\ntabletop.pour x=0 y=0 grams=20"
   },
   "tabletop.cloth": {
    "about": "Lays a cloth on the Table, or takes it off. With a cloth no knock goes from one thing to another.",
@@ -228,7 +228,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.cloth value=true"
+   "example": "tabletop.use track=0\ntabletop.cloth value=true"
   },
   "tabletop.bars": {
    "about": "Sets how often everything goes back to where it was put. This is what makes a song the same each time it is played.",
@@ -238,7 +238,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.bars value=8"
+   "example": "tabletop.use track=0\ntabletop.bars value=8"
   },
   "tabletop.level": {
    "about": "Sets how loud the whole Table is.",
@@ -248,7 +248,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.level value=80"
+   "example": "tabletop.use track=0\ntabletop.level value=80"
   },
   "tabletop.light": {
    "about": "Sets how bright the lamp over the Table is. It changes nothing in the sound.",
@@ -258,7 +258,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.light value=40"
+   "example": "tabletop.use track=0\ntabletop.light value=40"
   },
   "tabletop.from": {
    "about": "Chooses whether the track's own sound is played into the Table, or only its notes.",
@@ -268,7 +268,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.from value=\"KEYS\"",
+   "example": "tabletop.use track=0\ntabletop.from value=\"KEYS\"",
    "see": [
     "tabletop.choose"
    ]
@@ -283,7 +283,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80,32,20]",
+   "example": "tabletop.use track=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80,32,20]",
    "see": [
     "tabletop.forget"
    ]
@@ -297,7 +297,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80]\ntabletop.forget",
+   "example": "tabletop.use track=0\ntabletop.gesture slot=1 key=\"SPEED\" list=[0,20,16,80]\ntabletop.forget",
    "see": [
     "tabletop.gesture"
    ]
@@ -310,7 +310,7 @@
    },
    "needs": "a Table with a thing on it that strikes",
    "changes": "the tracks: a new one, last",
-   "example": "tabletop.use t=0 preset=\"ball\"\ntabletop.print",
+   "example": "tabletop.use track=0 preset=\"ball\"\ntabletop.print",
    "see": [
     "tabletop.gesture"
    ]
@@ -322,7 +322,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0\ntabletop.bring preset=\"drums\"",
+   "example": "tabletop.use track=0\ntabletop.bring preset=\"drums\"",
    "see": [
     "tabletop.use",
     "tabletop.shift"
@@ -337,7 +337,7 @@
    },
    "needs": "a Table in the song",
    "changes": "the Table",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.shift slot=0 x=20 y=-10",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.shift slot=0 x=20 y=-10",
    "see": [
     "tabletop.move"
    ]
@@ -351,7 +351,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheel's pegs",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pin slot=1 step=10 high=60",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.pin slot=1 step=10 high=60",
    "see": [
     "tabletop.unpin",
     "tabletop.slide",
@@ -366,7 +366,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheel's pegs",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.unpin slot=1 step=0",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.unpin slot=1 step=0",
    "see": [
     "tabletop.pin",
     "tabletop.pins"
@@ -382,7 +382,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheel's pegs",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.slide slot=1 step=8 to=8.25",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.slide slot=1 step=8 to=8.25",
    "see": [
     "tabletop.pin"
    ]
@@ -395,7 +395,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheel's pegs",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]",
    "see": [
     "tabletop.pin",
     "tabletop.pegs"
@@ -408,7 +408,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheels",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pegs wheels={\"1\": {\"pins\": [[0, 90], [5, 70]], \"count\": 12}}",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.pegs wheels={\"1\": {\"pins\": [[0, 90], [5, 70]], \"count\": 12}}",
    "see": [
     "tabletop.pins",
     "tabletop.pattern"
@@ -422,7 +422,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the wheels, and how far out of beat the drive is",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pattern name=\"FUNK\"",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.pattern name=\"FUNK\"",
    "see": [
     "tabletop.learn",
     "tabletop.pegs"
@@ -437,7 +437,7 @@
    },
    "needs": "a Table with a peg wheel, and a drum track with notes",
    "changes": "the wheels",
-   "example": "track.select t=0\nfor s in [0, 7, 10]\n  drum.hit pad=0 s=s\nend\ntabletop.use t=1 preset=\"drums\"\ntabletop.learn track=0",
+   "example": "track.select track=0\nfor s in [0, 7, 10]\n  drum.hit pad=0 step=s\nend\ntabletop.use track=1 preset=\"drums\"\ntabletop.learn track=0",
    "see": [
     "tabletop.pattern",
     "tabletop.printAll"
@@ -450,7 +450,7 @@
    },
    "needs": "a Table with a peg wheel on it",
    "changes": "the tracks: a new one, last",
-   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.printAll",
+   "example": "tabletop.use track=0 preset=\"drums\"\ntabletop.printAll",
    "see": [
     "tabletop.print",
     "tabletop.learn"
@@ -467,7 +467,7 @@
    },
    "needs": "a Table with a piano on it",
    "changes": "the piano",
-   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.lay slot=0 what=\"coin\" key=67 along=45",
+   "example": "tabletop.use track=0 preset=\"piano-prepared\"\ntabletop.lay slot=0 what=\"coin\" key=67 along=45",
    "see": [
     "tabletop.carry",
     "tabletop.lift"
@@ -484,7 +484,7 @@
    },
    "needs": "a Table with something on a piano's strings",
    "changes": "the piano",
-   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.carry slot=0 one=0 along=40",
+   "example": "tabletop.use track=0 preset=\"piano-prepared\"\ntabletop.carry slot=0 one=0 along=40",
    "see": [
     "tabletop.lay",
     "tabletop.lift"
@@ -499,7 +499,7 @@
    },
    "needs": "a Table with something on a piano's strings",
    "changes": "the piano",
-   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.lift slot=0 one=0",
+   "example": "tabletop.use track=0 preset=\"piano-prepared\"\ntabletop.lift slot=0 one=0",
    "see": [
     "tabletop.lay",
     "tabletop.carry"
@@ -516,7 +516,7 @@
    },
    "needs": "a Table with a piano on it",
    "changes": "nothing",
-   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.pluck slot=0 key=55 along=30 how=60",
+   "example": "tabletop.use track=0 preset=\"piano-prepared\"\ntabletop.pluck slot=0 key=55 along=30 how=60",
    "see": [
     "tabletop.finger"
    ]
@@ -532,7 +532,7 @@
    },
    "needs": "a Table with a piano on it",
    "changes": "nothing",
-   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.finger slot=0 key=48 along=50",
+   "example": "tabletop.use track=0 preset=\"piano-prepared\"\ntabletop.finger slot=0 key=48 along=50",
    "see": [
     "tabletop.pluck"
    ]

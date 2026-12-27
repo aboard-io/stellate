@@ -53,7 +53,7 @@ function record(q) {
     delete args.value;
     delete args.k;
   }
-  if ((id === 'track.dup' || id === 'track.remove') && args.t == null) args.t = front.track;
+  if ((id === 'track.duplicate' || id === 'track.remove') && args.t == null) args.t = front.track;
   if (id === 'insert.add' || id === 'insert.program') args.slot = A.U.mix.slot;
   if (id === 'drum.hit' && args.on == null) {
     const p = M.song.tracks[front.track]?.patterns[front.pattern ?? 0];
@@ -205,15 +205,15 @@ function source(from) {
     const to = implicit(s) ? track(front.track) : '';
     if (to !== aim) {
       aim = to;
-      if (to) body.push('track.select t=' + to);
+      if (to) body.push('track.select track=' + to);
       selected = '';
     }
     if (to && s.op?.path[2] === 'kit' && args.pad == null)
-      body.push('pad.select t=' + to + ' pad=' + s.op.path[3]);
+      body.push('pad.select track=' + to + ' pad=' + s.op.path[3]);
     if (id.startsWith('sel.') && id !== 'sel.paste') {
       // Duplication selects the copies. Leave that selection in place when
       // the next command used it, even if the caller has more notes.
-      if (JSON.stringify(front.notes) !== selected) body.push('sel.set idxs=' + indices(front.notes));
+      if (JSON.stringify(front.notes) !== selected) body.push('sel.set notes=' + indices(front.notes));
       selected = JSON.stringify(s.after ?? front.notes);
     } else selected = '';
     if (s.at != null) body.push('motion.at value=' + s.at);
@@ -239,7 +239,7 @@ function source(from) {
         of === 'tracks' && tracks[v] ? track(v) :
         of === 'sections' && v === first.section ? 'here.section' :
         answers.has(s) && k === s.control?.name ? answers.get(s) : P.literalText(v);
-      words.push(k + '=' + expr);
+      words.push(C.wordOf(id, k) + '=' + expr);
     }
     body.push(words.join(' '));
     if (s.added != null) {
@@ -335,7 +335,7 @@ C.defs('global', [
     icon: 'keys', args: { name: 'str', key: 'str' },
     when: (c, a) => !keyReason(a), whyNot: (c, a) => keyReason(a),
     run: (c, a) => own.bind(a.name, a.key.toUpperCase()) || fail(msg('script-this-browser-would-not-keep-it')) },
-  { id: 'macro.delete', label: msg('macro-delete'), tip: msg('macro-delete-tip'),
+  { id: 'macro.remove', label: msg('macro-delete'), tip: msg('macro-delete-tip'),
     icon: 'trash', args: { name: 'str' }, when: (c, a) => !!own.get(a.name),
     whyNot: msg('macro-missing'),
     run: (c, a) => own.drop(a.name) || fail(msg('script-this-browser-would-not-keep-it')) },

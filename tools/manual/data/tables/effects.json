@@ -63,7 +63,7 @@
     "fx.sync",
     "fx.div"
    ],
-   "example": "fx.type k=1 value=5"
+   "example": "fx.type effect=1 value=5"
   },
   "PING-PONG": {
    "about": "Repeats the sound on the left and the right in turn.",

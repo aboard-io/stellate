@@ -18,7 +18,7 @@
     "k": "The scene, counted from 0.",
     "p": "The sequence, counted from 0."
    },
-   "example": "prog.library lib=2\nscene.prog k=0 p=1",
+   "example": "prog.library sequence=2\nscene.prog scene=0 progression=1",
    "see": [
     "scene.newProg",
     "prog.toArrange",
@@ -31,10 +31,10 @@
     "k": "The scene, counted from 0.",
     "open": "`true`, or leaving it out, opens the new sequence on the CHORDS page. `false` makes it and leaves the page as it is."
    },
-   "example": "scene.newProg k=0\nsay len(song.progs)",
+   "example": "scene.newProg scene=0\nsay len(song.progs)",
    "see": [
     "scene.prog",
-    "prog.dup"
+    "prog.duplicate"
    ]
   },
   "scene.launch": {
@@ -42,7 +42,7 @@
    "args": {
     "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is."
    },
-   "example": "scene.launch i=0",
+   "example": "scene.launch scene=0",
    "see": [
     "section.launch",
     "form.go",
@@ -54,13 +54,13 @@
    "args": {
     "value": "The name, up to 24 characters."
    },
-   "example": "scene.rename i=0 value=\"VERSE\"",
+   "example": "scene.rename scene=0 value=\"VERSE\"",
    "see": []
   },
-  "scene.delete": {
+  "scene.remove": {
    "about": "Deletes a scene and every section that plays it. The patterns stay on their tracks.",
    "needs": "at least 2 scenes. The last one cannot be deleted",
-   "example": "section.copy k=0 vary=1\nscene.delete i=1\nsay len(song.scenes)",
+   "example": "section.copy section=0 vary=1\nscene.remove scene=1\nsay len(song.scenes)",
    "see": [
     "section.remove"
    ]
@@ -84,7 +84,7 @@
   },
   "section.append": {
    "about": "Adds a section of 4 bars at the end of the song for a scene that is already there.",
-   "example": "section.append i=0\nsection.bars k=1 bars=16",
+   "example": "section.append scene=0\nsection.bars section=1 bars=16",
    "see": [
     "section.add",
     "section.scene",
@@ -97,7 +97,7 @@
     "add": "Whether to add a new section at the place `k` and move the later ones along. Without it, section `k` changes its scene."
    },
    "notes": "A new section is as long as the last use of the scene. If no section uses the scene, it is 4 bars.",
-   "example": "section.copy k=0 vary=1\nsection.scene k=1 i=0",
+   "example": "section.copy section=0 vary=1\nsection.scene section=1 scene=0",
    "see": [
     "section.append",
     "section.copy",
@@ -109,16 +109,16 @@
    "args": {
     "vary": "A track, counted from 0, whose pattern is copied too. Without it, both scenes use the same patterns."
    },
-   "example": "section.copy k=0 vary=1\nsay song.scenes[1].name",
+   "example": "section.copy section=0 vary=1\nsay song.scenes[1].name",
    "see": [
     "section.ghost",
     "section.unlink",
-    "pattern.dup"
+    "pattern.duplicate"
    ]
   },
   "section.ghost": {
    "about": "Repeats a section after itself with the same scene. A change to the scene changes both sections.",
-   "example": "section.ghost k=0",
+   "example": "section.ghost section=0",
    "see": [
     "section.copy",
     "section.unlink"
@@ -127,7 +127,7 @@
   "section.unlink": {
    "about": "Gives a section a scene of its own when several sections share one. The other sections keep the old scene.",
    "needs": "a scene that at least 2 sections play",
-   "example": "section.ghost k=0\nsection.unlink k=1",
+   "example": "section.ghost section=0\nsection.unlink section=1",
    "see": [
     "section.ghost",
     "section.copy"
@@ -138,9 +138,9 @@
    "args": {
     "own": "`true` takes the scene and the patterns that nothing else plays away too."
    },
-   "example": "section.ghost k=0\nsection.remove k=1",
+   "example": "section.ghost section=0\nsection.remove section=1",
    "see": [
-    "scene.delete",
+    "scene.remove",
     "section.scene"
    ]
   },
@@ -149,7 +149,7 @@
    "args": {
     "to": "The new place, counted from 0."
    },
-   "example": "section.add\nsection.move k=1 to=0",
+   "example": "section.add\nsection.move section=1 to=0",
    "see": [
     "section.scene",
     "section.remove"
@@ -160,7 +160,7 @@
    "args": {
     "bars": "The length in bars, from 1 to 256."
    },
-   "example": "section.bars k=0 bars=16",
+   "example": "section.bars section=0 bars=16",
    "see": [
     "section.append",
     "form.wander"
@@ -172,14 +172,14 @@
     "show": "Whether to show the section. Without it, the page stays as it is."
    },
    "changes": "the screen, not the song",
-   "example": "section.append i=0\nsection.select k=1 show=true",
+   "example": "section.append scene=0\nsection.select section=1 show=true",
    "see": [
     "section.launch"
    ]
   },
   "section.launch": {
    "about": "Plays the song from the start of a section. During playback the change comes at the next bar.",
-   "example": "section.append i=0\nsection.launch k=1",
+   "example": "section.append scene=0\nsection.launch section=1",
    "see": [
     "scene.launch",
     "arrange.locate"
@@ -192,7 +192,7 @@
     "v": "The sound: 0 is the sound of the track, and 1 and up are the other sounds that it keeps. The value -1 makes no change here."
    },
    "needs": "a track that keeps more than one sound, for a value above 0. Add one with `sound.add`",
-   "example": "track.select t=1\nsound.add\nsection.append i=0\nsection.pc k=1 t=1 v=1",
+   "example": "track.select track=1\nsound.add\nsection.append scene=0\nsection.pc section=1 track=1 sound=1",
    "see": [
     "sound.add",
     "section.select"
@@ -208,11 +208,11 @@
    "notes": [
     "The kinds that change speed or direction are SLOWDOWN, SPEED UP, HALF TIME, DOUBLE TIME, REVERSE, SCRATCH, BRAKE, BOUNCE, BACKSPIN and TAKEOFF. The kinds that cut the bar are STUTTER, SHUFFLE, GATE, CHOPPER, SPLICER, RATCHET and TRIPWIRE. The others are BUILD, ECHO OUT, FILTER DROP, PICKUP, AUTO, VAPOUR, BREATH and DROPIFY.",
     "The operations are STUTTER, SLOWDOWN, SPEEDUP, HALF, DOUBLE, REVERSE, SHUFFLE, SCRATCH, GATE, BUILD, ECHOOUT, FILTERDROP, PICKUP, AUTO, CHOPPER, SPLICER, DRY and REST. AUTO and SPLICER must be the only step.",
-    "A new transition lasts 1 bar. Change it with `section.txLen`."
+    "A new transition lasts 1 bar. Change it with `section.txLength`."
    ],
-   "example": "section.append i=0\nsection.transition k=0 mode=\"BUILD CUT\" steps=[{op: \"BUILD\", parts: 6}, {op: \"REST\", parts: 2}]",
+   "example": "section.append scene=0\nsection.transition section=0 mode=\"BUILD CUT\" steps=[{op: \"BUILD\", parts: 6}, {op: \"REST\", parts: 2}]",
    "see": [
-    "section.txLen",
+    "section.txLength",
     "section.autoTx"
    ]
   },
@@ -220,13 +220,13 @@
    "about": "Adds a transition to each section that needs one, chosen from the names of the scenes. A section that already has a transition keeps it.",
    "notes": "A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN. None of them plays over sung words. A transition starts after the last word, and is shorter if it must be. Where there is no room, a FILTER DROP takes its place, or nothing.",
    "needs": "at least 2 sections",
-   "example": "section.copy k=0 vary=1\nscene.rename i=0 value=\"VERSE\"\nscene.rename i=1 value=\"CHORUS\"\nsection.autoTx",
+   "example": "section.copy section=0 vary=1\nscene.rename scene=0 value=\"VERSE\"\nscene.rename scene=1 value=\"CHORUS\"\nsection.autoTx",
    "see": [
     "section.transition",
     "scene.rename"
    ]
   },
-  "section.txLen": {
+  "section.txLength": {
    "about": "Sets the length of a transition, and where in the section it starts.",
    "args": {
     "value": "The length: 0 is 1/4 bar, 1 is 1/2 bar, 2 is 1 bar, 3 is 2 bars, 4 is 4 bars and 5 is 8 bars.",
@@ -234,14 +234,14 @@
     "beat": "The beat of the section where the transition starts, counted from 0. A negative number puts it at the end again. Without it, the start does not change."
    },
    "needs": "a transition in the section, and either `value` or `beats`",
-   "example": "section.append i=0\nsection.transition k=0 mode=\"BUILD\"\nsection.txLen k=0 beats=6",
+   "example": "section.append scene=0\nsection.transition section=0 mode=\"BUILD\"\nsection.txLength section=0 beats=6",
    "see": [
     "section.transition"
    ]
   },
   "form.go": {
    "about": "Plays a scene. While `form.take` records, the scene also becomes a section of the song.",
-   "example": "form.go i=0",
+   "example": "form.go scene=0",
    "see": [
     "form.take",
     "scene.launch"
@@ -262,7 +262,7 @@
     "seed": "A number that chooses the order. The same seed gives the same song, and without it each call gives a new one."
    },
    "needs": "at least 2 scenes",
-   "example": "section.copy k=0 vary=1\nform.wander seed=5\nsay len(song.sections)",
+   "example": "section.copy section=0 vary=1\nform.wander seed=5\nsay len(song.sections)",
    "see": [
     "form.take",
     "section.move"
@@ -280,15 +280,15 @@
     "transport.play"
    ]
   },
-  "remix.len": {
+  "remix.length": {
    "about": "Sets the length of the transitions that the pads play.",
    "args": {
     "value": "The length: 0 is 1/4 bar, 1 is 1/2 bar, 2 is 1 bar, 3 is 2 bars, 4 is 4 bars and 5 is 8 bars."
    },
    "changes": "the pads, not the song",
-   "example": "remix.len value=1",
+   "example": "remix.length value=1",
    "see": [
-    "section.txLen"
+    "section.txLength"
    ]
   },
   "remix.hold": {
@@ -297,7 +297,7 @@
     "v": "The way: 1 is HOLD and 0 is LATCH."
    },
    "changes": "the pads, not the song",
-   "example": "remix.hold v=0",
+   "example": "remix.hold hold=0",
    "see": []
   },
   "remix.target": {
@@ -398,7 +398,7 @@
    "ranges": {
     "value": "depends on `key`"
    },
-   "example": "place.render value=\"PHONES\"\ntrack.select t=2\nplace.value key=\"az\" value=-45\nplace.value key=\"dist\" value=4",
+   "example": "place.render value=\"PHONES\"\ntrack.select track=2\nplace.value key=\"az\" value=-45\nplace.value key=\"dist\" value=4",
    "see": [
     "place.render",
     "place.path",
@@ -407,7 +407,7 @@
   },
   "place.doppler": {
    "about": "Turns the Doppler effect on or off for the selected track. With it, the pitch of the track bends as it moves closer or farther away.",
-   "example": "track.select t=5\nplace.doppler",
+   "example": "track.select track=5\nplace.doppler",
    "see": [
     "place.air",
     "place.path"
@@ -415,7 +415,7 @@
   },
   "place.air": {
    "about": "Turns the effect of air on or off for the selected track. With it, a track far away loses its high sounds. It is on in a new track.",
-   "example": "track.select t=5\nplace.air",
+   "example": "track.select track=5\nplace.air",
    "see": [
     "place.doppler",
     "place.value"
@@ -423,7 +423,7 @@
   },
   "place.reset": {
    "about": "Puts the selected track back in front of the listener, 2 metres away.",
-   "example": "track.select t=2\nplace.value key=\"az\" value=90\nplace.reset",
+   "example": "track.select track=2\nplace.value key=\"az\" value=90\nplace.reset",
    "see": [
     "place.value",
     "place.still"
@@ -432,7 +432,7 @@
   "place.orbit": {
    "about": "Moves the selected track once round the listener in each pass of its pattern. The movement is 3 lanes in the pattern.",
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nplace.orbit",
+   "example": "track.select track=5\nplace.orbit",
    "see": [
     "place.path",
     "place.still",
@@ -445,7 +445,7 @@
     "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes round the listener, `y` is the distance and `z` is the height, each from 0 to 127. The `t` is the time in milliseconds."
    },
    "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select t=5\nplace.path places=[{x: 0, y: 30, z: 64, t: 0}, {x: 64, y: 90, z: 80, t: 1000}, {x: 127, y: 30, z: 64, t: 2000}]",
+   "example": "track.select track=5\nplace.path places=[{x: 0, y: 30, z: 64, t: 0}, {x: 64, y: 90, z: 80, t: 1000}, {x: 127, y: 30, z: 64, t: 2000}]",
    "see": [
     "place.orbit",
     "place.still",
@@ -455,7 +455,7 @@
   "place.still": {
    "about": "Stops the movement of the selected track by deleting its position lanes. The track stays where its position is set.",
    "needs": "a movement in the pattern, from `place.orbit` or `place.path`",
-   "example": "track.select t=5\nplace.orbit\nplace.still",
+   "example": "track.select track=5\nplace.orbit\nplace.still",
    "see": [
     "place.orbit",
     "place.reset"
@@ -481,7 +481,7 @@
    "needs": "a scene",
    "changes": "the pattern each track has in front",
    "errors": "`scene.now REFUSED` when there is no such scene.",
-   "example": "section.add blank=true bars=2\nscene.now i=1",
+   "example": "section.add blank=true bars=2\nscene.now scene=1",
    "see": [
     "scene.launch",
     "section.launch"
@@ -492,7 +492,7 @@
    "needs": "a section",
    "changes": "the lengths of the patterns of the scene",
    "errors": "`section.fitMeter REFUSED` when there is no such section.",
-   "example": "song.meter num=3 den=4\nsection.fitMeter k=0\nsay song.tracks[2].patterns[0].len",
+   "example": "song.meter beats=3 unit=4\nsection.fitMeter section=0\nsay song.tracks[2].patterns[0].len",
    "see": [
     "song.meter",
     "pattern.double"
@@ -513,7 +513,7 @@
    "needs": "a section, with room for a scene and for a pattern on each track",
    "changes": "the sections, the scenes and the patterns of the tracks",
    "errors": "`section.own REFUSED` when the song holds 64 scenes or 512 sections, or a track holds 64 patterns.",
-   "example": "section.own k=0 name=\"COPY\" bars=4\nsay len(song.sections)",
+   "example": "section.own section=0 name=\"COPY\" bars=4\nsay len(song.sections)",
    "see": [
     "section.copy",
     "cell.copyNotes"
@@ -533,7 +533,7 @@
    "needs": "a section with a transition",
    "changes": "the transition of the section",
    "errors": "`section.txAmount REFUSED` when the section has no transition. `section.transition` gives it one.",
-   "example": "section.transition k=0 mode=\"BUILD\"\nsection.txAmount k=0 value=60\nsay song.sections[0].transition.amount",
+   "example": "section.transition section=0 mode=\"BUILD\"\nsection.txAmount section=0 value=60\nsay song.sections[0].transition.amount",
    "see": [
     "section.txMix",
     "section.transition"
@@ -553,7 +553,7 @@
    "needs": "a section with a transition",
    "changes": "the transition of the section",
    "errors": "`section.txMix REFUSED` when the section has no transition. `section.transition` gives it one.",
-   "example": "section.transition k=0 mode=\"BUILD\"\nsection.txMix k=0 value=40\nsay song.sections[0].transition.mix",
+   "example": "section.transition section=0 mode=\"BUILD\"\nsection.txMix section=0 value=40\nsay song.sections[0].transition.mix",
    "see": [
     "section.txAmount",
     "section.transition"

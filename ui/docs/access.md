@@ -184,12 +184,12 @@ song.bpm value=110
 drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x..."}, 100, 70, 118, 0)
 setup(1, 1, "BASS", 80, [0, 0, 0])
-phrase.put t=1 bar=1 bars=1 text="c2@4 c2@4 g2@4 c2@4"
-say "Tempo " + song.bpm
-say len(song.sections) + " section"
-for i in range(2)
+phrase.put track=1 bar=1 bars=1 text="c2@4 c2@4 g2@4 c2@4"
+say f"Tempo {song.bpm}"
+say f"{len(song.sections)} section"
+for i in 0..2
   let track = song.tracks[i]
-  say track.name + ": " + len(track.patterns[0].notes) + " notes"
+  say f"{track.name}: {len(track.patterns[0].notes)} notes"
 end
 ```
 

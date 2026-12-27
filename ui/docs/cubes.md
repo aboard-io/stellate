@@ -65,14 +65,14 @@ song.init
 song.name value="INSIDE THE CUBE"
 song.bpm value=90
 setup(2, 0, "CUBE", 76, [20, 20, 35])
-preset.load for="patch" name="Soft saw pad" t=2
+preset.load for="patch" name="Soft saw pad" track=2
 preset.load for="fx" slot=2 name="Big hall"
-op.table k=0 value=35
-op.value k=0 key="pos" value=here_now.x
-op.value k=0 key="posY" value=here_now.y
-op.value k=0 key="posZ" value=here_now.z
+op.table operator=0 value=35
+op.value operator=0 key="pos" value=here_now.x
+op.value operator=0 key="posY" value=here_now.y
+op.value operator=0 key="posZ" value=here_now.z
 patch.value key="cut" value=112
-phrase.put t=2 bar=1 bars=4 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16 | [f2,c3,ab3]@16 | [g2,d3,b3]@16"
+phrase.put track=2 bar=1 bars=4 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16 | [f2,c3,ab3]@16 | [g2,d3,b3]@16"
 ```
 
 Listen for the vowels, which change with the place of the point.
@@ -113,15 +113,15 @@ let walk = slider("walk", "Number of the walk", 1, 50, 7)
 song.init
 song.name value="WANDER"
 song.bpm value=70
-track.select t=2
+track.select track=2
 sound.init
-op.shape k=0 table="ANALOG CUBE"
+op.shape operator=0 table="ANALOG CUBE"
 for key in ["pos", "posY", "posZ"]
-  op.value k=0 key=key value=64
+  op.value operator=0 key=key value=64
 end
-cube.wander k=0 seed=walk.value
+cube.wander operator=0 seed=walk.value
 patch.value key="cut" value=112
-phrase.put t=2 bar=1 bars=4 text="[c3,g3,d4]@16 | ~@16 | [bb2,f3,c4]@16 | ~@16"
+phrase.put track=2 bar=1 bars=4 text="[c3,g3,d4]@16 | ~@16 | [bb2,f3,c4]@16 | ~@16"
 ```
 
 Listen for the tone, which changes through each chord and comes back to where it was. The same number always gives the same walk. [A walk through it](#a-walk-through-it) makes a path place by place.
@@ -147,7 +147,7 @@ To make a cube from the sound of a track:
 
 1. Open the [Script room](#room:script/in).
 2. Click the line at its foot.
-3. Type `track.select t=1`, with the number of your track counted from 0, and press Return.
+3. Type `track.select track=1`, with the number of your track counted from 0, and press Return.
 4. Type `table.cube`, and press Return.
    After some seconds a new track plays the cube, and the first track keeps its sound.
 
@@ -172,7 +172,7 @@ end
 song.init
 song.name value="GROWL"
 song.bpm value=110
-track.select t=2
+track.select track=2
 sound.init
 let c = cube_as("GROWL", "wave", [4, 4, 2], growl)
 play_on(c, "A")
@@ -197,7 +197,7 @@ read(c, "bite")
 `path` makes a path from places and times, and `drive` ties the cube to it. The next cell goes from `low` to `bite` in a quarter note, to `dirt` in another, and back in a half note. A second path is added to it, mirrored in Y and moved in X.
 
 ```spl
-track.select t=2
+track.select track=2
 let hook = path(["low", "1/4", "bite", "1/4", "dirt", "1/2", {loop: "low"}])
 drive(c, hook + slide_path(mirror_path(hook, "y"), [20, 0, 0]))
 ```

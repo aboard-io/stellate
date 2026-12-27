@@ -34,7 +34,7 @@ The library in this chapter makes the patterns of English bell ringing. Each rou
 # one round with neighbours swapped in pairs, from place FROM (0 or 1)
 def swap(round_, from)
   let out = copy(round_)
-  for i in range(from, len(out) - 1, 2)
+  for i in from..len(out) - 1 by 2
     out[i] = round_[i + 1]
     out[i + 1] = round_[i]
   end
@@ -51,9 +51,9 @@ The plain hunt changes over from the first place, then from the second, and so o
 ```spl
 # the plain hunt on N bells: a list of rounds, from 1 2 3 .. back to it
 def hunt(n)
-  let row = range(1, n + 1)
+  let row = 1..n + 1
   let out = [row]
-  repeat n * 2 as i
+  for i in 0..n * 2
     row = swap(row, i % 2)
     push(out, row)
   end
@@ -110,11 +110,11 @@ let peal = ring(hunt(n), tones, 1, 1)
 let last_ = peal[len(peal) - 1]
 let steps_ = ceil((last_.s + 1) / 16) * 16
 setup(2, 0, "BELLS", 80, [0, 0, 45])
-preset.load for="patch" name="Tubular bells, sampled" t=2
-track.select t=2
-pattern.len value=steps_
+preset.load for="patch" name="Tubular bells, sampled" track=2
+track.select track=2
+pattern.length value=steps_
 note.add notes=peal
-section.bars k=0 bars=ceil(steps_ / 16)
+section.bars section=0 bars=ceil(steps_ / 16)
 ```
 
 Listen for the first bell of each round, which is louder. The highest bell, which is number 1, moves one place later in each round.
@@ -127,22 +127,22 @@ A test calls a function and compares the result with what must be true. Here, ev
 # "" when ROUNDS can be rung, or what is wrong
 def fault(rounds)
   for row in rounds as r
-    if str(sort(copy(row))) != str(range(1, len(row) + 1))
-      return "Round " + str(r + 1) + " has not got every bell once"
+    if str(sort(copy(row))) != str(1..len(row) + 1)
+      return f"Round {r + 1} has not got every bell once"
     end
     if r > 0
       for b in row as i
         if abs(index(rounds[r - 1], b) - i) > 1
-          return "Bell " + str(b) + " jumps in round " + str(r + 1)
+          return f"Bell {b} jumps in round {r + 1}"
         end
       end
     end
   end
   return ""
 end
-for n in range(4, 13)
+for n in 4..13
   let wrong = fault(hunt(n))
-  say str(n) + " bells: " + (wrong == "" ? "can be rung, " + str(len(hunt(n)) - 1) + " changes" : wrong)
+  say f"{n} bells: " + (wrong == "" ? f"can be rung, {len(hunt(n)) - 1} changes" : wrong)
 end
 say fault([[1, 2, 3, 4], [4, 1, 2, 3]])
 ```
@@ -154,9 +154,9 @@ A library can also stop the script with [`fail`](spl-statements.md#fail) when it
 ```spl alone
 def bells(n)
   if n < 3 or n > 12
-    fail("bells: 3 to 12, not " + str(n))
+    fail(f"bells: 3 to 12, not {n}")
   end
-  return range(1, n + 1)
+  return 1..n + 1
 end
 say bells(5)
 ```
@@ -167,10 +167,10 @@ Plain Bob is a longer pattern made from `swap`. It rings the plain hunt. Each ti
 
 ```spl
 def bob(n)
-  let row = range(1, n + 1)
+  let row = 1..n + 1
   let out = [row]
   repeat 500
-    repeat n * 2 as i
+    for i in 0..n * 2
       if i == n * 2 - 1
         let kept = copy(row)
         row = swap(row, 0)
@@ -188,7 +188,7 @@ def bob(n)
   return out
 end
 let rung = bob(6)
-say str(len(rung) - 1) + " changes"
+say f"{len(rung) - 1} changes"
 say fault(rung) == "" ? "Can be rung" : fault(rung)
 ```
 
@@ -201,17 +201,17 @@ let tones = reverse(scale_run("D4", "MAJOR", 6))
 let peal = ring(bob(6), tones, 1, 1)
 let steps_ = 256
 setup(2, 0, "BELLS", 80, [0, 0, 45])
-preset.load for="patch" name="Tubular bells, sampled" t=2
-track.select t=2
-pattern.len value=steps_
+preset.load for="patch" name="Tubular bells, sampled" track=2
+track.select track=2
+pattern.length value=steps_
 def before(x)
   return x.s < 256
 end
 note.add notes=filter(peal, before)
-section.bars k=0 bars=16
+section.bars section=0 bars=16
 setup(3, 0, "VOICES", 54, [0, 20, 40])
-preset.load for="patch" name="Warm pad, sampled" t=3
-phrase.put t=3 bar=1 bars=4 text="[d3,a3,f#4]@16 | [b2,f#3,d4]@16 | [g2,d3,b3]@16 | [a2,e3,c#4]@16"
+preset.load for="patch" name="Warm pad, sampled" track=3
+phrase.put track=3 bar=1 bars=4 text="[d3,a3,f#4]@16 | [b2,f#3,d4]@16 | [g2,d3,b3]@16 | [a2,e3,c#4]@16"
 ```
 
 ## Comments that people read
@@ -322,8 +322,8 @@ lesson("HELD NOTE")
 
 step("The low one")
 song.init
-preset.load for="patch" name="FM piano, sampled" t=2
-track.select t=2
+preset.load for="patch" name="FM piano, sampled" track=2
+track.select track=2
 note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
 say "One note, four beats long."
 
@@ -340,7 +340,7 @@ Table: Tags inside a step
 | Tag | What it does |
 | --- | --- |
 | `@explore pitch last 2` | Waits until the person changes the pitch of the last two notes. Other forms are `time last 1` and `move pad 0`. |
-| `@try step.slide s=2` | Offers a command, which runs when the person presses it. |
+| `@try step.slide step=2` | Offers a command, which runs when the person presses it. |
 | `@view picture` | Shows the picture, the `steps` or the `chords` during the step. Above the first step, it holds for all steps. |
 | `@beats 8` | The length of the listening. It is 4 without the tag. |
 | `@course counterpoint FUX` | A button to a course, at the end. |
@@ -358,7 +358,7 @@ Names of commands, presets, songs and knobs are not translated. Use [`format`](r
 
 ```spl alone
 let knob_name = "Cutoff"
-say format("Turn {knob} up", {knob: knob_name})
+say f"Turn {knob_name} up"
 ```
 
 ## Errors

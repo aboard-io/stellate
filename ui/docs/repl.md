@@ -172,10 +172,10 @@ A line that is not a command runs as SPL. `1 + 2 * 3` prints 7. The commands mak
 
 ```spl
 let bass = song.tracks[1].patterns[0]
-say "The bass has " + len(bass.notes) + " notes in " + bass.len + " steps."
+say f"The bass has {len(bass.notes)} notes in {bass.len} steps."
 for n in bass.notes
   if n.a
-    say "step " + n.s + " is accented"
+    say f"step {n.s} is accented"
   end
 end
 ```

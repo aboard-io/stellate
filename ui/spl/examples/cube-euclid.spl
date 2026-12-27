@@ -5,7 +5,7 @@ def edge(x, y, z)
   return blend("triangle", pulse_wave(0.2 + y * 0.6), x)
 end
 song.init
-track.select t=2
+track.select track=2
 sound.init
 let c = cube_as("EDGE", "wave", [3, 3], edge)
 play_on(c, "A")

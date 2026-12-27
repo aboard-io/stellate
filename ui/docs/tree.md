@@ -64,7 +64,7 @@ end
 seed(which.value)
 let tree = grow(160, 178, 0, 44, 1, spread.value, shorter.value, uneven.value)
 let all_ = branches(tree)
-say str(len(all_)) + " branches"
+say f"{len(all_)} branches"
 ```
 
 The cell prints the number of branches: 31, which is 1 + 2 + 4 + 8 + 16.
@@ -169,7 +169,7 @@ def fall_notes(leaves)
   let run_ = scale_run("D2", "PENTA MAJOR", 26)
   let out = []
   for f in leaves
-    for i in range(f.steps)
+    for i in 0..f.steps
       push(out, {s: f.from + i * 2, n: run_[clamp((f.steps - i) * 2, 0, 25)] + 12, l: 2, v: round(96 - i * 5)})
     end
   end
@@ -219,7 +219,7 @@ def leafy(b, size)
   end
   let out = []
   let hub = [round(tips[0].tx - b.x), round(tips[0].ty - b.y)]
-  for i in range(10)
+  for i in 0..10
     let t = tips[i % len(tips)]
     let cx = t.tx - b.x + randint(-9, 9)
     let cy = t.ty - b.y + randint(-9, 9)
@@ -240,7 +240,7 @@ def stand_(b, t, wind, last)
   end
   pose(t + 8, x, y, 100, 0)
   if wind > 0
-    for i in range(1, floor((last - t - 8) / 10))
+    for i in 1..floor((last - t - 8) / 10)
       pose(t + 8 + i * 10, x, y, 100, round(sin(i * 1.7 + b.x) * wind))
     end
   end
@@ -254,17 +254,17 @@ def sky(inks)
   motion.scene value=0
   motion.new slot=0 bars=16 palette=inks
   motion.bg value=1
-  for i in range(3)
+  for i in 0..3
     let at = 64 + i * 64
     box(480, 100, 320, 200, 2 + i)
     glide(at - 6, 480, 100)
     glide(at + 2, 160, 100)
   end
   disc(30, 120, 30, 30, 9)
-  for i in range(9)
+  for i in 0..9
     glide(i * 32, 20 + i * 35, 120 - round(sin(i / 8 * 3.14159) * 88))
   end
-  for i in range(4)
+  for i in 0..4
     let at = i * 64
     paper(i == 0 ? 160 : 510, 190, [[-170, 16], [-170, -6], [-90, -11], [0, -14], [80, -12], [170, -4], [170, 16]], 5 + i)
     if i > 0
@@ -273,7 +273,7 @@ def sky(inks)
     end
   end
   motion.at value=0
-  motion.air ch=3
+  motion.air layer=3
 end
 def wood(tree, starts, wind, inks)
   motion.scene value=1
@@ -291,14 +291,14 @@ def wood(tree, starts, wind, inks)
     end
   end
   motion.at value=0
-  motion.air ch=2
-  vid.blend ch=2 value=4
+  motion.air layer=2
+  vid.blend layer=2 value=4
 end
 def foliage(tree, leaves, wind, inks)
   motion.scene value=2
   motion.new slot=2 bars=16 palette=inks
   motion.bg value=0
-  for season in range(2)
+  for season in 0..2
     let k = 0
     for limb in tree.kids
       for bough in limb.kids
@@ -310,7 +310,7 @@ def foliage(tree, leaves, wind, inks)
         pose(0, x, y, 0, 0)
         pose(from, x, y, 0, 0)
         pose(from + 10, x, y, 100, 0)
-        for i in range(1, floor((to - from - 10) / 10))
+        for i in 1..floor((to - from - 10) / 10)
           pose(from + 10 + i * 10, x, y, 100, round(sin(i * 1.7 + bough.x) * wind))
         end
         pose(to, x, y, season == 0 ? 100 : 60, 0)
@@ -323,14 +323,14 @@ def foliage(tree, leaves, wind, inks)
     paper(round(f.x), round(f.y), [[-6, 0], [0, -4], [6, 0], [0, 4]], 12 + i % 2 * 2)
     pose(0, round(f.x), round(f.y), 0, 0)
     pose(f.from - 1, round(f.x), round(f.y), 0, 0)
-    for j in range(f.steps + 1)
+    for j in 0..f.steps + 1
       pose(f.from + j * 2, round(f.x + sin(j * 1.6) * (6 + wind) + j * wind * 0.8), round(f.y + (182 - f.y) * j / f.steps), 100, j * 50)
     end
     pose(204 + i, round(f.x + sin(f.steps * 1.6) * (6 + wind) + f.steps * wind * 0.8), 182, 0, 0)
   end
   motion.at value=0
-  motion.air ch=1
-  vid.blend ch=1 value=4
+  motion.air layer=1
+  vid.blend layer=1 value=4
 end
 ```
 
@@ -348,13 +348,13 @@ song.key value=2
 song.scale value="MAJOR"
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Long hall"
-section.bars k=0 bars=16
+section.bars section=0 bars=16
 let fell = falling(all_, 130)
 def give(t, name, sound, level, sends, notes)
   setup(t, 0, name, level, sends)
-  preset.load for="patch" name=sound t=t
-  track.select t=t
-  pattern.len value=256
+  preset.load for="patch" name=sound track=t
+  track.select track=t
+  pattern.length value=256
   note.add notes=notes
 end
 give(2, "SPRING", "Kalimba, sampled", 80, [18, 0, 30], growing(all_, starts))
@@ -379,7 +379,7 @@ end
 give(3, "AIR", "Warm pad, sampled", 48, [0, 24, 44], air)
 drums(0, "RAIN AND FEET", "Brush kit, sampled", 50, [0, 0, 20])
 let feet = []
-for s in range(64, 176)
+for s in 64..176
   if s % 16 == 0 or s % 16 == 10
     push(feet, {s: s, n: 0, l: 1, v: 84})
   end
@@ -387,18 +387,18 @@ for s in range(64, 176)
     push(feet, {s: s, n: 3, l: 1, v: 60})
   end
 end
-track.select t=0
-pattern.len value=256
+track.select track=0
+pattern.length value=256
 note.add notes=feet
 let inks = [[1, 9, 13, 15], [2, 5, 10, 15], [3, 15, 10, 6], [4, 9, 10, 13], [5, 6, 11, 5], [6, 4, 9, 3], [7, 10, 7, 3], [8, 14, 15, 15], [9, 15, 14, 7], [10, 5, 3, 2], [11, 3, 10, 3], [12, 14, 6, 1], [13, 5, 12, 4], [14, 15, 10, 1]]
 sky(inks)
 wood(tree, starts, wind.value, inks)
 seed(which.value)
 foliage(tree, fell, wind.value, inks)
-vid.gen ch=0 value=4
-vid.preset ch=0 k=2
-vid.fader ch=0 value=255
-vid.blend ch=0 value=2
+vid.gen layer=0 value=4
+vid.preset layer=0 preset=2
+vid.fader layer=0 value=255
+vid.blend layer=0 value=2
 cue(12, 0, 2, 0, 8)
 ```
 

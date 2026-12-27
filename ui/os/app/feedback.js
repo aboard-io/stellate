@@ -30,7 +30,7 @@ C.defs('ui', [
     (/** @type {any} */ c, /** @type {any} */ a) => A.feedback.change(a.id, { text: a.text }), { id: 'str', text: 'str' }, ofOne),
   one('feedback.close', 'CLOSE A COMMENT', 'It is done with. It stays under Closed in the list', put('closed'), { id: 'str' }, ofOne),
   one('feedback.reopen', 'OPEN A COMMENT AGAIN', 'It is not done with after all', put('open'), { id: 'str' }, ofOne),
-  one('feedback.delete', 'DELETE A COMMENT', 'Take it out of the list. Opening it again brings it back', put('deleted'), { id: 'str' }, ofOne),
+  one('feedback.remove', 'DELETE A COMMENT', 'Take it out of the list. Opening it again brings it back', put('deleted'), { id: 'str' }, ofOne),
   one('feedback.notes', 'COMMENTS AS DATA', 'Every comment that is not deleted, with its state and its answers', () => {
     const items = A.feedback.notes().filter((/** @type {any} */ n) => n.state !== 'deleted');
     Host.say(items.filter((/** @type {any} */ n) => n.state === 'open').length + ' open of ' + items.length);

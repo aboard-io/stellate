@@ -5,7 +5,7 @@
 # @about A tone that climbs for ever, through three moving peaks and a ringing phaser.
 use "euro-systems"
 
-track.select t=1
+track.select track=1
 let r = eurorack("STAIRCASE", 2, 84)
 let e = endless(r, "ENDLESS")
 let p = threepeaks(r, "THREE PEAKS")
@@ -21,6 +21,6 @@ turn("PHASER", "fb", "v", 0.6)
 
 play(r, 1200)
 patch.value key="gain" value=10.90
-pattern.len value=32
+pattern.length value=32
 note.add notes=[{s: 0, n: 45, l: 32, v: 104}]
-say "STAIRCASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"STAIRCASE: {song.micro[len(song.micro) - 1].cost} cycles"

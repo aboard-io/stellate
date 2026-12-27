@@ -5,4 +5,4 @@ def tide(x, y, z)
   return fold("sine", x * 5)
 end
 let c = cube_as("TIDE", "wave", [8], tide)
-say "TIDE: a row of " + str(len(c.frames)) + " waves"
+say f"TIDE: a row of {len(c.frames)} waves"

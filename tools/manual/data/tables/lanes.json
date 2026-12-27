@@ -144,7 +144,7 @@
  },
  "about": "Lists what a lane of a pattern can move, step by step.",
  "intro": "A lane is a row of values drawn under a pattern, one for each step, from 0 to 127. A step without a value holds the one before it. When the pattern repeats, the lane repeats with it.\n\nA lane that writes a control replaces its setting while the lane plays. The table, vowel and FM lanes move the sound about its own setting instead, and 64 leaves it alone. The BEND lane adds its value to the setting, and 0 leaves it alone. The second half of the table has the gestures of the modelled instruments.",
- "example": "lane.add dst=\"CUTOFF\"\nlane.set j=0 s=0 v=30\nlane.set j=0 s=8 v=110",
+ "example": "lane.add target=\"CUTOFF\"\nlane.set lane=0 step=0 value=30\nlane.set lane=0 step=8 value=110",
  "guide": [
   "automation",
   "rhythm"

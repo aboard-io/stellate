@@ -35,7 +35,7 @@ test "sorting is settled, and keeps every item" for items in any_list(any_int(-9
   let once = sort(items)
   expect sort(once) is once
   expect len(once) is len(items)
-  for i in range(1, len(once))
+  for i in 1..len(once)
     expect once[i - 1] <= once[i]
   end
 end

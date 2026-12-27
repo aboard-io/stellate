@@ -353,7 +353,7 @@ use "songs"
 song.init
 song.name value="SMALL RACK"
 song.bpm value=100
-track.select t=1
+track.select track=1
 let r = rack("SMALL RACK")
 let osc = vco(r, "OSC")
 let filt = vcf(r, "FILTER")
@@ -367,7 +367,7 @@ patch(filt.out, amp.input)
 patch(long.out, amp.cv)
 patch(amp.out, r.out)
 play(r, 600)
-phrase.put t=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
+phrase.put track=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
 ```
 
 Listen for the filter, which opens at the start of each note and closes again.
@@ -376,7 +376,7 @@ Listen for the filter, which opens at the start of each note and closes again.
 
 ```spl
 group.add
-track.auxOut t=1 k=0 value=1
+track.auxOut track=1 output=0 value=1
 say song.tracks[1].auxOut
 ```
 

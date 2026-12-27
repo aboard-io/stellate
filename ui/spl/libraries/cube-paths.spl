@@ -6,12 +6,12 @@ use "euclid"
 # (three numbers from one to three; missing ones 0)
 def cube_xyz(p, where)
   if type(p) != "list" or len(p) < 1 or len(p) > 3
-    fail where + ": a place is [x, y, z], each 0 to 127"
+    fail f"{where}: a place is [x, y, z], each 0 to 127"
   end
   let out = []
   for v in p
-    if type(v) != "number"
-      fail where + ": a place is [x, y, z], each 0 to 127, not " + str(p)
+    if type(v) != "num"
+      fail f"{where}: a place is [x, y, z], each 0 to 127, not {p}"
     end
     push(out, v)
   end
@@ -53,17 +53,17 @@ def path(items)
       places = places + 1
     end
     if what == "time"
-      cube_time(x, "path, item " + i)
+      cube_time(x, f"path, item {i}")
     end
     if what == ""
-      fail "path, item " + i + ": " + slice(str(x), 0, 30) + " is no place, time or setting"
+      fail f"path, item {i}: {slice(str(x), 0, 30)} is no place, time or setting"
     end
   end
   if places == 0
     fail "path: no places in it"
   end
   if places > 16
-    fail "path: " + places + " places; a path holds 16"
+    fail f"path: {places} places; a path holds 16"
   end
   return copy(items)
 end
@@ -71,7 +71,7 @@ end
 # (what an item of a path is: "place", "time", "set" or "")
 def cube_item(x)
   let t = type(x)
-  if t == "number"
+  if t == "num"
     return "time"
   end
   if t == "list"
@@ -86,7 +86,7 @@ def cube_item(x)
     end
     return ""
   end
-  if t == "string" and len(x) > 0
+  if t == "str" and len(x) > 0
     if index("0123456789.", x[0]) >= 0
       return "time"
     end
@@ -97,9 +97,9 @@ end
 
 # (a time in bars, or in ms: {bars: n} or {ms: n})
 def cube_time(x, where)
-  if type(x) == "number"
+  if type(x) == "num"
     if x < 0
-      fail where + ": a time is 0 or more"
+      fail f"{where}: a time is 0 or more"
     end
     return {bars: x}
   end
@@ -124,7 +124,7 @@ def cube_time(x, where)
       return {ms: n}
     end
   end
-  fail where + ": a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not " + x
+  fail f"{where}: a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not {x}"
 end
 
 # (the tempo divisions a path's place can keep, in bars, by their names on the screen)
@@ -137,7 +137,7 @@ end
 def cube_leg(t, where)
   if has(t, "ms")
     if t.ms > 600000
-      fail where + ": a leg of " + t.ms + " ms; ten minutes at most"
+      fail f"{where}: a leg of {t.ms} ms; ten minutes at most"
     end
     return {time: round(t.ms), sync: 0}
   end
@@ -150,7 +150,7 @@ def cube_leg(t, where)
     end
   end
   if ms > 600000
-    fail where + ": a leg of " + round(ms) + " ms at " + song.bpm + " BPM; ten minutes at most"
+    fail f"{where}: a leg of {round(ms)} ms at {song.bpm} BPM; ten minutes at most"
   end
   return {time: round(ms), sync: 0}
 end
@@ -158,7 +158,7 @@ end
 # the path moved by BY: [dx, dy, dz] (a number moves X). A transposition, a sequence
 def slide_path(p, by)
   let d = by
-  if type(d) == "number"
+  if type(d) == "num"
     d = [d, 0, 0]
   end
   d = cube_xyz(d, "slide_path")
@@ -175,7 +175,7 @@ def mirror_path(p, axes)
   for ch in lower(str(s))
     let a = index("xyz", ch)
     if a < 0
-      fail "mirror_path: the axes are letters x, y and z, not " + ch
+      fail f"mirror_path: the axes are letters x, y and z, not {ch}"
     end
     m[a] = 1
   end
@@ -208,15 +208,15 @@ end
 
 # the path's times multiplied by K: 2 takes twice as long (augmentation), 0.5 half (diminution)
 def stretch_path(p, k)
-  if type(k) != "number" or k < 0
+  if type(k) != "num" or k < 0
     fail "stretch_path: a number, 0 or more"
   end
   let out = []
   for x in path(p) as i
     if cube_item(x) == "time"
-      let t = cube_time(x, "stretch_path, item " + i)
+      let t = cube_time(x, f"stretch_path, item {i}")
       if has(t, "ms")
-        push(out, str(t.ms * k) + " ms")
+        push(out, f"{t.ms * k} ms")
       else
         push(out, t.bars * k)
       end
@@ -264,7 +264,7 @@ def steps_path(places, each)
     end
     push(out, places[i])
     if has(t, "ms")
-      push(out, str(t.ms * n) + " ms")
+      push(out, f"{t.ms * n} ms")
     else
       push(out, t.bars * n)
     end
@@ -312,27 +312,27 @@ def cube_path(c, p)
       push(sets, x)
     end
     if what == "time"
-      let t = cube_time(x, "path, item " + i)
+      let t = cube_time(x, f"path, item {i}")
       if len(places) == 0
         back = t
       else
         if leg != none
-          fail "path, item " + i + ": two times in a row"
+          fail f"path, item {i}: two times in a row"
         end
         leg = t
       end
     end
     if what == "place"
-      let at = cube_place(c, x, "path, item " + i)
+      let at = cube_place(c, x, f"path, item {i}")
       let l = {time: 0, sync: 0}
       if leg != none
-        l = cube_leg(leg, "path, item " + i)
+        l = cube_leg(leg, f"path, item {i}")
       end
       push(places, {x: at[0], y: at[1], z: at[2], time: l.time, sync: l.sync, smooth: 0})
-      if type(x) == "string"
+      if type(x) == "str"
         push(names, x)
       else
-        if type(x) == "map" and type(x.at) == "string"
+        if type(x) == "map" and type(x.at) == "str"
           push(names, x.at)
         else
           push(names, none)
@@ -369,22 +369,22 @@ def cube_path(c, p)
     end
   end
   if len(places) > 16
-    fail "path: " + len(places) + " places; a path holds 16"
+    fail f"path: {len(places)} places; a path holds 16"
   end
   return {places: places, loop: loop, rel: rel}
 end
 
 # (a loop or release point: a place's number, or the first place of that name)
 def cube_point(v, names, what)
-  if type(v) == "number"
+  if type(v) == "num"
     if v < 0 or v >= len(names) or v != floor(v)
-      fail "path: the " + what + " point is a place, 0 to " + (len(names) - 1)
+      fail f"path: the {what} point is a place, 0 to {len(names) - 1}"
     end
     return v
   end
   let i = index(names, v)
   if i < 0
-    fail "path: the " + what + " point " + str(v) + " is not a place on it"
+    fail f"path: the {what} point {v} is not a place on it"
   end
   return i
 end
@@ -432,17 +432,17 @@ def record(g)
     let at = none
     let t = 0
     if type(q) == "map" and has(q, "at") and has(q, "t")
-      at = cube_xyz(q.at, "record, place " + i)
+      at = cube_xyz(q.at, f"record, place {i}")
       t = q.t
     else
       if type(q) != "list" or len(q) != 4
-        fail "record, place " + i + ": [x, y, z, ms] or {at: [x, y, z], t: ms}, not " + slice(str(q), 0, 30)
+        fail f"record, place {i}: [x, y, z, ms] or {{at: [x, y, z], t: ms}}, not {slice(str(q), 0, 30)}"
       end
-      at = cube_xyz(slice(q, 0, 3), "record, place " + i)
+      at = cube_xyz(slice(q, 0, 3), f"record, place {i}")
       t = q[3]
     end
-    if type(t) != "number"
-      fail "record, place " + i + ": its time is a number of ms from the start"
+    if type(t) != "num"
+      fail f"record, place {i}: its time is a number of ms from the start"
     end
     let kept = []
     for v in at
@@ -454,15 +454,15 @@ def record(g)
   let take = min(15, n)
   let out = []
   let prev = -1
-  for k in range(take)
+  for k in 0..take
     let i = round(k * (n - 1) / (take - 1))
     if prev >= 0
-      push(out, str(max(20, round(pts[i].t - pts[prev].t))) + " ms")
+      push(out, f"{max(20, round(pts[i].t - pts[prev].t))} ms")
     end
     push(out, pts[i].at)
     prev = i
   end
-  push(out, str(max(20, round((pts[n - 1].t - pts[0].t) / max(1, take - 1)))) + " ms")
+  push(out, f"{max(20, round((pts[n - 1].t - pts[0].t) / max(1, take - 1)))} ms")
   push(out, {loop: 0, smooth: true})
   return path(out)
 end
@@ -476,13 +476,13 @@ def wander(place, n)
   end
   let at = copy(home)
   let out = [copy(home)]
-  for i in range(1, 8)
-    for a in range(3)
+  for i in 1..8
+    for a in 0..3
       r = (r * 16807) % 2147483647
       at[a] = cube_bounce(at[a] + (r / 2147483647 - 0.5) * 56 + (home[a] - at[a]) * 0.25)
     end
     r = (r * 16807) % 2147483647
-    push(out, str(1400 + round(r / 2147483647 * 1600)) + " ms")
+    push(out, f"{1400 + round(r / 2147483647 * 1600)} ms")
     push(out, copy(at))
   end
   push(out, "2000 ms")
@@ -539,12 +539,12 @@ end
 def save_path(name, p)
   let c = {name: "save_path", marks: {}, wrap: [false, false, false]}
   for x in path(p)
-    if type(x) == "string" and cube_item(x) == "place"
-      fail "save_path: " + x + " is a place's name: lay the path through its cube first, save_path(name, along(c, p))"
+    if type(x) == "str" and cube_item(x) == "place"
+      fail f"save_path: {x} is a place's name: lay the path through its cube first, save_path(name, along(c, p))"
     end
   end
   let w = cube_path(c, p)
-  paths.save name=name places=w.places loop=w.loop rel=w.rel
+  paths.save name=name places=w.places loop=w.loop release=w.rel
   return upper(str(name))
 end
 
@@ -558,7 +558,7 @@ def path_named(name)
       end
     end
   end
-  fail "path_named: no path called " + want + " in the song's library"
+  fail f"path_named: no path called {want} in the song's library"
 end
 
 # (a path as the song keeps it, {places: [{x, y, z, time, sync, smooth}], loop, rel}, as a path value)
@@ -571,7 +571,7 @@ def cube_list(w)
       if q.sync != none and q.sync > 0
         push(out, words[q.sync])
       else
-        push(out, str(round(q.time)) + " ms")
+        push(out, f"{round(q.time)} ms")
       end
       if not q.smooth
         smooth = false
@@ -581,7 +581,7 @@ def cube_list(w)
   end
   let first = w.places[0]
   if w.loop == 0 and len(w.places) > 1 and first.time != none and first.time > 0
-    push(out, str(round(first.time)) + " ms")
+    push(out, f"{round(first.time)} ms")
   end
   let set = {}
   let any = false

@@ -115,12 +115,12 @@ def judge(low, high)
   for n in low as i
     let gap = (high[i] - n) % 12
     if index(consonant, gap) < 0
-      push(wrong, "note " + (i + 1) + ": " + gap + " semitones is a dissonance")
+      push(wrong, f"note {i + 1}: {gap} semitones is a dissonance")
     end
     if i > 0
       let was = (high[i - 1] - low[i - 1]) % 12
       if gap == was and (gap == 7 or gap == 0) and high[i] != high[i - 1]
-        push(wrong, "note " + (i + 1) + ": two " + (gap == 7 ? "fifths" : "octaves") + " in a row")
+        push(wrong, f"note {i + 1}: two " + (gap == 7 ? "fifths" : "octaves") + " in a row")
       end
     end
   end
@@ -190,14 +190,14 @@ song.bpm value=112
 song.key value=2
 song.scale value="DORIAN"
 setup(2, 0, "ANSWER", 74, [0, 0, 30])
-track.pan t=2 value=30
-pattern.len value=96
+track.pan track=2 value=30
+pattern.length value=96
 note.add notes=held(over, 0, 88)
 setup(3, 0, "CANTUS", 74, [0, 0, 30])
-track.pan t=3 value=-30
-pattern.len value=96
+track.pan track=3 value=-30
+pattern.length value=96
 note.add notes=held(cantus, 0, 88)
-section.bars k=0 bars=6
+section.bars section=0 bars=6
 ```
 
 Change a note of the cantus in the first cell of this section, and the search gives another line.
@@ -221,9 +221,9 @@ song.key value=7
 let tune_ = [[0, 67, 4], [4, 69, 2], [6, 71, 2], [8, 74, 8], [16, 71, 4], [20, 72, 2], [22, 74, 2], [24, 79, 8], [32, 74, 4], [36, 76, 4], [40, 74, 2], [42, 71, 2], [44, 67, 4], [48, 74, 6], [54, 72, 2], [56, 71, 4], [60, 67, 4]]
 let parts = [[2, -40], [3, 0], [7, 40]]
 for p in parts as v
-  setup(p[0], 0, "VOICE " + (v + 1), 66, [0, 0, 25])
-  track.pan t=p[0] value=p[1]
-  pattern.len value=64
+  setup(p[0], 0, f"VOICE {v + 1}", 66, [0, 0, 25])
+  track.pan track=p[0] value=p[1]
+  pattern.length value=64
   let mine = []
   for x in tune_
     push(mine, {s: (x[0] + v * wait.value) % 64, n: x[1] - (v == 2 ? 12 : 0), l: min(x[2], 64 - (x[0] + v * wait.value) % 64), v: 90})
@@ -244,14 +244,14 @@ song.key value=9
 song.scale value="MINOR"
 let order = []
 for v in [2, 5, 1, 3] as i
-  track.rename t=v value="VOICE " + (i + 1)
-  track.send t=v k=2 value=20
+  track.rename track=v value=f"VOICE {i + 1}"
+  track.send track=v send=2 value=20
   push(order, v)
 end
-phrase.put t=2 bar=1 bars=2 text="a4@2 b4@2 c5@2 a4@2 e5@4 d5@2 c5@2 | b4@2 e4@2 g#4@2 b4@2 a4@8"
+phrase.put track=2 bar=1 bars=2 text="a4@2 b4@2 c5@2 a4@2 e5@4 d5@2 c5@2 | b4@2 e4@2 g#4@2 b4@2 a4@8"
 phrase.fugue tracks=order bar=1 bars=2 develop=true
-section.select k=0
-say len(song.sections) + " sections from two bars"
+section.select section=0
+say f"{len(song.sections)} sections from two bars"
 ```
 
 ## Notes

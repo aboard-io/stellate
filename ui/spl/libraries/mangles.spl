@@ -22,7 +22,7 @@ end
 
 # knob K (1 to 4): its name, and where it starts (0 to 127)
 def mangle_knob(k, name, start)
-  design.knob k=k - 1 value=name start=start
+  design.knob knob=k - 1 value=name start=start
 end
 
 # a node of a kind (ADD, PICK, DICE ...: THE BLOCKS, NOTES) by its own name, at its place on the board

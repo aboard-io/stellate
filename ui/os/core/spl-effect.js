@@ -741,13 +741,25 @@
     }
     return out;
   }
+  // for i in 0..4: written out, as repeat 4 is, with a name for the count
+  const COUNTS = /^for\s+(\w+)\s+in\s+(.+?)\s*\.\.\s*(.+)$/;
+  /** @param {any[]} list */
+  function counted(list) {
+    for (const s of list) {
+      if (s.k === 'for' && s.e?.k === 'range') {
+        if (s.e.by) throw bad(s.line, 'A loop in an effect counts by one: for ' + s.v + ' in 0..4');
+        Object.assign(s, { k: 'repeat', from: s.e.a, e: s.e.b, as: s.v });
+      }
+      for (const b of [s.body, s.yes, s.no]) if (Array.isArray(b)) counted(b);
+    }
+  }
   /** parse a `dsp` module AST record into a callable effect def object */
   function compileDspRec(rec, SP, libName) {
     const bodyLines = lowerDspBody(rec.lines, SP, chipOps);
     const wrapped = 'def ' + rec.f + '(' + rec.ps.join(', ') + ')\n' + bodyLines.join('\n') + '\nend';
     const parsed = SP.parse(wrapped);
     if (!parsed.ok) throw bad(rec.line + (parsed.line || 1) - 1, (libName ? 'LIBRARY ' + libName.toUpperCase() + ': ' : '') + (parsed.error || 'ERROR'));
-    const d = parsed.defs[rec.f];
+    const d = parsed.defs[rec.f]; counted(d.body);
     return { ...d, params: rec.params || d.params, retType: rec.retType || d.retType, exported: !!rec.exported, lib: libName || null, line: rec.line, isDsp: true };
   }
   /**
@@ -816,7 +828,7 @@
         body.push(l.text);
         continue;
       }
-      if (OPENS.test(t)) open.push({what:t.split(/\W/)[0],code:false});
+      if (OPENS.test(t)) open.push({what:COUNTS.test(t)?'repeat':t.split(/\W/)[0],code:false}); // (for i in 0..4 is a repeat that counts)
       else if (ENDS.test(t)) open.pop();
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
@@ -998,6 +1010,7 @@
     const r = SP.parse(body.map((row,i)=>lowered.get(i)??row).join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
+    counted(r.prog || []); for (const d of Object.values(r.defs || {})) counted(/** @type {any} */ (d).body);
     /** @type {Record<string, any>} */ const allDefs = Object.assign(Object.create(null), r.defs || {});
     for (const [dn, rec] of Object.entries(r.dsps || {})) {
       allDefs[dn] = compileDspRec(rec, SP, null);
@@ -1030,7 +1043,7 @@
           if (sub.alias) libNs.set(sub.alias, loaded.defs);
           else Object.assign(internal, loaded.defs);
         }
-        for (const [fn, d] of Object.entries(lpr.defs || {})) internal[fn] = Object.assign({}, d, { lib: lp, env: internal, ns: libNs });
+        for (const [fn, d] of Object.entries(lpr.defs || {})) { counted(d.body); internal[fn] = Object.assign({}, d, { lib: lp, env: internal, ns: libNs }); }
         for (const [dn, rec] of Object.entries(lpr.dsps || {})) {
           const cd = compileDspRec(rec, SP, lp);
           cd.env = internal; cd.ns = libNs;
@@ -2104,10 +2117,10 @@
               faster(s,env,/** @type {number} */ (fast.get(s.line)));
               break;
             }
-            const n = ex(s.e, env);
+            const low = s.from ? ex(s.from, env) : { c: 0 }, from = isC(low) ? low.c : NaN, top = ex(s.e, env), n = isC(top) && !top.b ? { c: top.c - from } : top;
             if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'REPEAT IN AN EFFECT: A NUMBER, 0 TO ' + MAX_UNROLL + ' (IT IS WRITTEN OUT)');
             for (let i = 0; i < Math.floor(n.c); ++i) {
-              const own = new Map(env); if (s.as) own.set(s.as, { kind: 'const', v: { c: i } });
+              const own = new Map(env); if (s.as) own.set(s.as, { kind: 'const', v: { c: from + i } });
               sts(s.body, own, single && n.c===1); settle(own); for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k)));
             }
             break;
@@ -2615,7 +2628,7 @@
             if (!still) out.push('let up'+k+n+' = up_(cell_('+now.me+', "u'+k+n+'", 39, 0), 0, hb_, ['+(b?'bit_('+n+')':n)+'], '+rate+')');
           }
           for (const {n} of sent) out.push('let dn'+k+n+' = []');
-          out.push('let '+me+' = kid_('+now.me+', "'+k+'")','repeat '+rate+' as t'+k,'let '+cx+' = ctx_('+now.cx+', '+rate+', t'+k+')');
+          out.push('let '+me+' = kid_('+now.me+', "'+k+'")','for t'+k+' in 0..'+rate,'let '+cx+' = ctx_('+now.cx+', '+rate+', t'+k+')');
           for (const {n,b,still} of kept) out.push(n+' = '+(still?'keep'+k+n:'up'+k+n+'[t'+k+']'+(b?' > 0.5':'')));
           open.push({kind:'part',me,cx,own:new Map(),free:new Set(['sr']),done:()=>{
             for (const {n,b} of sent) out.push('push(dn'+k+n+', '+(b?'bit_('+n+')':n)+')');
@@ -2625,12 +2638,12 @@
           }});
           continue;
         }
-        const loop=/^repeat\s+(.+?)(?:\s+as\s+(\w+))?$/.exec(t);
+        const loop=/^repeat\s+(.+)$/.exec(t) || COUNTS.exec(t);
         if (loop) {
-          const k='r'+(++place), pass=loop[2]||'i'+k, me='me'+k+'_';
+          const k='r'+(++place), pass=loop[2]?loop[1]:'i'+k, me='me'+k+'_';
           // (a stereo loop's channel, written out before: its lines count as the top's)
           if (loop[1]==='1' && !loop[2] && open.every(s=>s.kind==='top')) { out.push('repeat 1'); open.push({...now,own:new Map(),done:undefined}); continue; }
-          out.push('repeat '+say(loop[1])+' as '+pass,'let '+me+' = kid_('+now.me+', "'+k+'_" + '+pass+')');
+          out.push('for '+pass+' in '+(loop[2]?say(loop[2])+'..'+say(loop[3]):'0..'+say(loop[1])),'let '+me+' = kid_('+now.me+', "'+k+'_" + '+pass+')');
           open.push({kind:'repeat',me,cx:now.cx,own:new Map(),free:now.free});
           continue;
         }
@@ -2687,7 +2700,7 @@ def up_(s, i, c, xs, rate)
 end
 def down_(s, i, c, xs, rate)
   let ys = []
-  repeat len(xs) / 2 as j
+  for j in 0..len(xs) / 2
     push(ys, (half_(s, i, c, 0, xs[2 * j]) + half_(s, i + 6, c, 1, s[i + 12])) / 2)
     s[i + 12] = xs[2 * j + 1]
   end
@@ -2793,7 +2806,7 @@ end`);
     const shapes=r.main.filter(s=>/^\s*(softClip|waveFold)\s*\(/.test(s)).length;
     if (shapes || owns) out.push('let paths_ = list('+152*shapes+', 0)', 'let hb_ = '+JSON.stringify(MC.halfBand), `
 def half_(s, base, coeff, phase, x)
-  repeat 3 as j
+  for j in 0..3
     let i = base + j * 2
     let y = coeff[phase + j * 2] * (x - s[i + 1]) + s[i]
     s[i] = x
@@ -2917,7 +2930,7 @@ end`);
     if (shared) out.push('let blockSeeds_ = list('+shared+', 0)', 'let draws_ = list('+shared*interval+', 0)',
       'def draw_(s, data, i, lane, n, count, initial)', '  let start = lane * '+interval,
       '  let offset = n % '+interval, '  if offset == 0', '    if n == 0 and i == lane', '      s[i] = initial', '    end',
-      '    repeat min('+interval+', count - n) as j', '      data[start + j] = noise_(s, i, 1, initial)',
+      '    for j in 0..min('+interval+', count - n)', '      data[start + j] = noise_(s, i, 1, initial)',
       '    end', '  end', '  return data[start + offset]', 'end');
     out.push('def stepMask(marks, position)', '  let i = floor(position) % len(marks)',
       '  if slice(marks, i, i + 1) == "x"', '    return 1', '  end', '  return 0', 'end');
@@ -2942,7 +2955,7 @@ end`);
       'def lag_(s, i, x, amount)', '  s[i] = s[i] + (x - s[i]) * amount', '  return s[i]', 'end');
     const holds=r.prog.code?.filter(c=>c[0]==='BSH').length || 0;
     if (holds || owns) out.push('let held_ = list('+2*holds+', 0)',
-      'def hold_(h, i, x, trigger)', '  let on = trigger', '  if type(trigger) == "number"', '    on = trigger > 0.5', '  end',
+      'def hold_(h, i, x, trigger)', '  let on = trigger', '  if type(trigger) == "num"', '    on = trigger > 0.5', '  end',
       '  if on and not h[i+1]', '    h[i] = x', '  end', '  h[i+1] = on', '  return h[i]', 'end');
     const envelopes=r.prog.code?.filter(c=>c[0]==='BENV').length || 0;
     if (envelopes || owns) out.push('let env_ = list('+envelopes+', 0)',

@@ -9,7 +9,7 @@
 # @about Two sines struck through low pass gates, two against three.
 use "west200-cabinet"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST CABINET BONGOS")
 style(r, "west")
 let c = cabinet200(r)
@@ -22,9 +22,9 @@ set("258dualosc1.shapea", "b", 0)
 set("258dualosc1.shapeb", "b", 0)
 # the hands: channel 1 every 0.12 s, channel 3 every 0.18 s
 for ch in [["1", 0.06], ["3", 0.09]]
-  set("281functions1.f" + ch[0], "mode", 1)
-  set("281functions1.f" + ch[0], "rise", ch[1])
-  set("281functions1.f" + ch[0], "fall", ch[1])
+  set(f"281functions1.f{ch[0]}", "mode", 1)
+  set(f"281functions1.f{ch[0]}", "rise", ch[1])
+  set(f"281functions1.f{ch[0]}", "fall", ch[1])
 end
 patch(c.duo1.outa, c.lpg1.in1)
 patch(c.fn1.peak1, c.lpg1.cv1)
@@ -35,7 +35,7 @@ set("292gates1.lpg2", "fall", 160)
 # the high drum's tuning, a stage a strike
 let tune = [0, 0, 0.25, 0, 0.417, 0, 0.25, 0.167, 0, 0, 0.583, 0, 0.417, 0.25, 0, 0.167]
 for v in tune as k
-  set("246sequencer.a" + str(k + 1), "amt", v)
+  set(f"246sequencer.a{k + 1}", "amt", v)
 end
 patch(c.fn1.peak1, c.long.pulsein)
 patch(c.long.rowa, c.duo1.pitcha)
@@ -45,6 +45,6 @@ patch(c.mix.out, r.out)
 
 play(r, 900)
 patch.value key="gain" value=2.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say "WEST CABINET BONGOS: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"WEST CABINET BONGOS: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles"

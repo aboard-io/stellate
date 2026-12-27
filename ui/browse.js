@@ -54,7 +54,7 @@ async function mine(add) {
   }
   if (root.S88Rooms) for (const name of root.S88Scripts.all()) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
-      says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.delete', { name }) });
+      says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }

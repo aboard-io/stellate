@@ -60,7 +60,7 @@ let notes = [
   {s: 6, n: 36, l: 2, v: 90},
   {s: 10, n: 43, l: 4, v: 100},
 ]
-track.select t=1
+track.select track=1
 note.add notes=notes
 say len(song.tracks[1].patterns[0].notes)
 ```
@@ -91,7 +91,7 @@ Give a number a name when its meaning is not visible.
 let bar = 16
 let bars = 4
 let hits = []
-for s in range(0, bar * bars, bar / 2)
+for s in 0..bar * bars by bar / 2
   push(hits, s)
 end
 say hits
@@ -124,12 +124,12 @@ A function that returns notes is more useful than one that writes them in the so
 ```spl alone
 def pulse(n, from, to, gap)
   let out = []
-  for s in range(from, to, gap)
+  for s in from..to by gap
     push(out, {s: s, n: n, l: 1, v: 90})
   end
   return out
 end
-track.select t=0
+track.select track=0
 note.add notes=pulse(3, 0, 16, 2) + pulse(0, 0, 16, 8)
 say len(song.tracks[0].patterns[0].notes)
 ```
@@ -163,7 +163,7 @@ A comment over a `def` says what the function returns, and names its parameters 
 # the steps of N hits spread over STEPS places, from the first
 def spread(n, steps)
   let out = []
-  repeat n as i
+  for i in 0..n
     push(out, floor(i * steps / n))
   end
   return out
@@ -215,10 +215,10 @@ song.key value="D"
 song.scale value="DORIAN"
 
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 text="d2 _ a1 c2 | d2 _ f2 e2 | g1 _ d2 f2 | a1 _ c2 a1"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 text="d2 _ a1 c2 | d2 _ f2 e2 | g1 _ d2 f2 | a1 _ c2 a1"
 
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 ```
 
 ## Tools for style

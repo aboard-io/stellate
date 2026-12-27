@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { migrateSource } from '../tools/spl-migrate.mjs';
+import { rewriter } from '../tools/spl-one.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIB_ROOT = path.join(ROOT, 'ui/spl/libraries');
@@ -148,7 +148,7 @@ say fns[1](6)
 say fns[2]()
 say add(4, 5)
 say forty2()
-say call(add, 10, 20)
+say fns[1](29)
 say make_adder(100)(7)
 
 # Closure-in-loop captures distinct per-iteration value
@@ -159,7 +159,7 @@ end
 say [makers[0](), makers[1](), makers[2]()]
 `);
   check(r.ok && JSON.stringify(r.out) === JSON.stringify(['15', '17', '36', '7', '9', '9', '42', '30', '107', '[0, 10, 20]']),
-    'nested def closures, lambdas, direct calls, call() compat, per-iteration loop closure: ' + JSON.stringify(r.ok ? r.out : r.error));
+    'nested def closures, lambdas, direct calls, per-iteration loop closure: ' + JSON.stringify(r.ok ? r.out : r.error));
 }
 
 // ---------------------------------------------------------------- 4. Default args, named args & spread
@@ -193,13 +193,13 @@ say merged.mode
 {
   const r = await run(`
 let excl = 0..5
-let incl = 0..=5
+let steps = 0..6 by 2
 let sumFor = 0
 for i in 0..4
   sumFor = sumFor + i
 end
 let sumInc = 0
-for i in 0..=4
+for i in 4..0 by -1
   sumInc = sumInc + i
 end
 let [first, second, ...rest] = [10, 20, 30, 40]
@@ -211,7 +211,7 @@ let name = "Bass"
 let fmsg = f"Track {track}: {name} {{ok}}"
 let plain = "Turn {knob} up"
 say excl
-say incl
+say steps
 say sumFor
 say sumInc
 say f"{first},{second},{rest}"
@@ -221,8 +221,8 @@ say fmsg
 say plain
 `);
   check(r.ok && JSON.stringify(r.out) === JSON.stringify([
-    '[0, 1, 2, 3, 4]', '[0, 1, 2, 3, 4, 5]', '6', '10', '10,20,[30, 40]', '800,0.7', '[72, 76, 79]', 'Track 3: Bass {ok}', 'Turn {knob} up',
-  ]), 'ranges ../..=, destructuring, list comprehensions, f-strings & literal plain strings: ' + JSON.stringify(r.ok ? r.out : r.error));
+    '[0, 1, 2, 3, 4]', '[0, 2, 4]', '6', '10', '10,20,[30, 40]', '800,0.7', '[72, 76, 79]', 'Track 3: Bass {ok}', 'Turn {knob} up',
+  ]), 'ranges, by, destructuring, list comprehensions, f-strings & literal plain strings: ' + JSON.stringify(r.ok ? r.out : r.error));
 
   const leak = await run('let xs = [n * 2 for n in 0..3]\nsay n');
   check(!leak.ok && /NO NAME N/.test(leak.error), 'comprehension loop var does not leak');
@@ -388,37 +388,33 @@ end
     'S88SplFmt formats SPL v2 canonically and is strictly idempotent');
 }
 
-// ---------------------------------------------------------------- 11. tools/spl-migrate.mjs round-trip semantics
+// ---------------------------------------------------------------- 11. tools/spl-one.mjs: what is written two ways is put into one
 {
-  const v1 = `
-def inc(x)
-  return x + 1
-end
-def dbl(x)
-  return x * 2
-end
-let fn = dbl
+  // (a registry of one command)
+  const words = { 'track.level': { t: 'track', value: 'value' } };
+  const one = rewriter({ get: id => words[id], wordOf: (id, k) => words[id][k] || k, keyOfWord: (id, w) => Object.keys(words[id]).find(k => words[id][k] === w) });
+  const old = `let fn = dbl
 let a = call(fn, 5)
 let rs = range(1, 5)
-let r3 = range(0, 10, 2)
-let piped = dbl(inc(3))
-let msg = "Val {raw}: " + str(piped) + "!"
-# call(fn, 9) and range(1, 2) stay untouched in comments
-say a
-say rs
-say r3
-say piped
-say msg
-`;
-  const mig = migrateSource(v1);
-  const r1 = await run(v1);
-  const r2 = await run(mig.output);
-  check(mig.changed && mig.stats.calls >= 1 && mig.stats.ranges === 1 && mig.stats.pipes >= 1 && mig.stats.fstrings >= 1
-    && mig.output.includes('range(0, 10, 2)')
-    && mig.output.includes('# call(fn, 9) and range(1, 2)')
-    && mig.output.includes('f"Val {{raw}}: {piped}!"')
-    && r1.ok && r2.ok && JSON.stringify(r1.out) === JSON.stringify(r2.out),
-    'spl-migrate.mjs rewrites v1->v2 safely with identical runtime semantics: ' + JSON.stringify(mig.stats));
+let r3 = range(0, n + 1, 2)
+let total = sum(range(4)) + range(3)[1]
+let m = "Val {raw}: " + str(a) + "!"
+let s = 2 + 3 + " BARS"
+# call(fn, 9) stays, track.level t=1 does not
+repeat len(rs) as i
+  track.level t=i value=range(3)[0]
+end`, now = `let fn = dbl
+let a = fn(5)
+let rs = 1..5
+let r3 = 0..n + 1 by 2
+let total = sum(0..4) + (0..3)[1]
+let m = f"Val {{raw}}: {a}!"
+let s = f"{2 + 3} BARS"
+# call(fn, 9) stays, track.level track=1 does not
+for i in 0..len(rs)
+  track.level track=i value=(0..3)[0]
+end`;
+  check(one(old) === now && one(now) === now, 'spl-one: two spellings become one, and one stays: ' + one(old).split('\n').filter((l, i) => l !== now.split('\n')[i]).join(' / '));
 }
 
 // ---------------------------------------------------------------- 12. tools/spl-cli.mjs subcommands
@@ -439,14 +435,14 @@ say msg
   const cFmt = await runCli(['fmt', scriptPath, '--check']);
   const cAsm = await runCli(['asm', fxPath, '--json']);
   const cCheck = await runCli(['check', fxPath, '--json']);
-  const cMig = await runCli(['migrate', scriptPath, '--check']);
+  const cOne = await runCli(['one', scriptPath, '--check']);
   check(cRun.code === 0 && cRun.out.trim() === '[0, 2, 4, 6]', 'spl-cli run works: ' + cRun.out.trim());
   check(cFmt.code === 0, 'spl-cli fmt --check works');
   const asmJson = cAsm.code === 0 ? JSON.parse(cAsm.out) : null;
   check(asmJson && asmJson.instructions > 0 && asmJson.cost > 0 && asmJson.ssa, 'spl-cli asm outputs microcode, cost, and SSA stats');
   const checkJson = cCheck.code === 0 ? JSON.parse(cCheck.out) : null;
   check(checkJson && checkJson.ok === true, 'spl-cli check verifies dsp-importing effect');
-  check(cMig.code === 0, 'spl-cli migrate --check works');
+  check(cOne.code === 0, 'spl-cli one --check works: ' + cOne.out + cOne.err);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 

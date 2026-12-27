@@ -582,4 +582,3 @@ end
 def haspitches(n)
   return {pitches: n}
 end
-

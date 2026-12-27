@@ -12,18 +12,18 @@ def kit(bar, lines)
 end
 def voice(t, mode, name, sound, level, sends)
   setup(t, mode, name, level, sends)
-  preset.load for="patch" name=sound t=t
-  track.follow t=t value=0
+  preset.load for="patch" name=sound track=t
+  track.follow track=t value=0
 end
 # a track whose sound is one operator: LAYER, the other three silent, the first set from an OPERATOR SOUND
 def one(t, mode, name, base, opsound, level, sends)
   voice(t, mode, name, base, level, sends)
   sound.algo value=11
   for k in [1, 2, 3]
-    op.kind k=k type="OFF"
+    op.kind operator=k type="OFF"
   end
-  op.kind k=0 type=opsound[0]
-  preset.load for="op" name=opsound[1] op=0 t=t
+  op.kind operator=0 type=opsound[0]
+  preset.load for="op" name=opsound[1] operator=0 track=t
 end
 
 # ---- the song
@@ -58,7 +58,7 @@ let croots = [31, 33, 30, 35]
 def eighths(roots)
   let out = []
   for r in roots as b
-    for e in range(8)
+    for e in 0..8
       let up = 0
       if e == 3 or e == 7
         up = 12
@@ -74,8 +74,8 @@ pattern("CHORUS EIGHTHS", 64, eighths(croots))
 
 # ---- the choir: an ADD on RESYNTH, the found partials of CHOIR AAH, held chords
 one(2, 0, "CHOIR", "Warm pad, sampled", ["ADD", "Choir partials"], 42, [10, 0, 34])
-env.value where="menv" k=0 key="d" value=1500   # (the filter envelope a pad's, so ENV opens the choir on its
-                                                #  long chords; at ENV 0, as written, it moves nothing)
+env.value where="menv" operator=0 key="d" value=1500   # (the filter envelope a pad's, so ENV opens the choir on its
+#  long chords; at ENV 0, as written, it moves nothing)
 def held(chords)
   let out = []
   for c in chords as b
@@ -94,7 +94,7 @@ voice(3, 0, "ARP", "FM piano, sampled", 36, [0, 30, 0])
 def arp(chords)
   let out = []
   for c in chords as b
-    for s in range(16)
+    for s in 0..16
       let v = 70
       if s % 4 == 0
         v = 94
@@ -124,14 +124,14 @@ voice(5, 1, "RISER", "Riser", 30, [0, 0, 40])
 pattern("RISE", 16, [{s: 0, n: 62, l: 16, v: 90}])
 
 # ---- the arrangement:     KIT BASS CHOIR ARP LEAD RISER
-part(0, "INTRO", 4,          [-1, -1, 0, 0, -1, -1])
-part(1, "VERSE", 8,          [0, 0, 0, 0, -1, -1])
-part(2, "BUILD", 1,          [2, 0, 0, 0, -1, 0])
-part(3, "CHORUS", 8,         [1, 1, 1, 1, 0, -1])
-part(4, "VERSE 2", 8,        [0, 0, 0, 0, -1, -1])
-part(5, "BRIDGE", 4,         [-1, 1, 1, -1, -1, -1])
-part(6, "LAST CHORUS", 8,    [1, 1, 1, 1, 0, -1])
-part(7, "OUT", 4,            [0, -1, 0, 0, -1, -1])
+part(0, "INTRO", 4, [-1, -1, 0, 0, -1, -1])
+part(1, "VERSE", 8, [0, 0, 0, 0, -1, -1])
+part(2, "BUILD", 1, [2, 0, 0, 0, -1, 0])
+part(3, "CHORUS", 8, [1, 1, 1, 1, 0, -1])
+part(4, "VERSE 2", 8, [0, 0, 0, 0, -1, -1])
+part(5, "BRIDGE", 4, [-1, 1, 1, -1, -1, -1])
+part(6, "LAST CHORUS", 8, [1, 1, 1, 1, 0, -1])
+part(7, "OUT", 4, [0, -1, 0, 0, -1, -1])
 # the chorus's chords in its sections
 let chorus = [["IV", "MAJ"], ["V", "MAJ"], ["III", "MIN"], ["VI", "MIN"]]
 prog.new
@@ -140,20 +140,20 @@ for k in [3, 5, 6]
   let id = song.sections[k].scene
   for sc in song.scenes as i
     if sc.id == id
-      scene.prog k=i p=1
+      scene.prog scene=i progression=1
     end
   end
 end
 
 # ---- the transitions: how each section goes into the next
-section.transition k=0 mode="SPEED UP"
-section.transition k=1 mode="FILTER DROP"
-section.transition k=3 mode="STUTTER"
-section.transition k=4 mode="GATE"
-section.transition k=5 mode="BUILD"
-section.txLen k=5 value=3
-section.transition k=6 mode="SLOWDOWN"
-section.txLen k=6 value=3
+section.transition section=0 mode="SPEED UP"
+section.transition section=1 mode="FILTER DROP"
+section.transition section=3 mode="STUTTER"
+section.transition section=4 mode="GATE"
+section.transition section=5 mode="BUILD"
+section.txLength section=5 value=3
+section.transition section=6 mode="SLOWDOWN"
+section.txLength section=6 value=3
 
 # ---- the film. Channel 1 WORDS (the titles, on cues), 2 a CLIP (the chart, drawn by SOLID into slot 3), 3 the rocket
 # (MOTION, slot 4), 4 the plasma under it all, pulsed by the bass
@@ -161,47 +161,47 @@ motion.new slot=2 bars=4
 motion.bg value=0
 solid.cam key="pitch" value=30
 solid.cam key="eye" value=560
-solid.light n=0 key="az" value=-35
-solid.light n=0 key="el" value=50
-solid.light n=0 key="level" value=75
+solid.light light=0 key="az" value=-35
+solid.light light=0 key="el" value=50
+solid.light light=0 key="level" value=75
 solid.amb value=30
-solid.add kind="CHART" chart="PIE" data={SALES: 42, RENT: 18, ADS: 12, TAX: 9} x=96 y=112 w=150 col=40
+solid.add kind="CHART" chart="PIE" data={SALES: 42, RENT: 18, ADS: 12, TAX: 9} x=96 y=112 width=150 colour=40
 solid.spin turns=1 tip=0
 solid.grow beats=8
-solid.add kind="CHART" chart="BARS" data={Q1: 5, Q2: 7, Q3: 6, Q4: 9} x=234 y=150 w=150 col=160
+solid.add kind="CHART" chart="BARS" data={Q1: 5, Q2: 7, Q3: 6, Q4: 9} x=234 y=150 width=150 colour=160
 solid.grow beats=8
 motion.at value=0
-motion.air ch=1
+motion.air layer=1
 
-vid.gen ch=3 value=1
-vid.fader ch=3 value=255
-vid.gen ch=1 value=8
-vid.clip ch=1 value=2
-vid.blend ch=1 value=4
-vid.fader ch=1 value=255
-vid.gen ch=0 value=7
-vid.text ch=0 value="QUARTERLY/RESULTS"
-vid.font ch=0 value=1
-vid.look ch=0 value=0
-vid.blend ch=0 value=0
-vid.fader ch=0 value=255
-vid.y ch=0 value=-62
+vid.gen layer=3 value=1
+vid.fader layer=3 value=255
+vid.gen layer=1 value=8
+vid.clip layer=1 value=2
+vid.blend layer=1 value=4
+vid.fader layer=1 value=255
+vid.gen layer=0 value=7
+vid.text layer=0 value="QUARTERLY/RESULTS"
+vid.font layer=0 value=1
+vid.look layer=0 value=0
+vid.blend layer=0 value=0
+vid.fader layer=0 value=255
+vid.y layer=0 value=-62
 
 # the cues: the chart in for each chorus and out after, the titles on the bars they belong to
-vid.cueAdd bar=0 ch=1 do="CUT OUT"
-vid.cueAdd bar=13 ch=1 do="WIPE IN" wipe=10
-vid.cueAdd bar=21 ch=1 do="WIPE OUT" wipe=3
-vid.cueAdd bar=33 ch=1 do="WIPE IN" wipe=14
-vid.cueAdd bar=45 ch=1 do="WIPE OUT" wipe=12
-vid.cueWords bar=4 ch=0 value="FIRST QUARTER"
-vid.cueWords bar=13 ch=0 value="GROWTH"
-vid.cueWords bar=21 ch=0 value="SECOND QUARTER"
-vid.cueWords bar=29 ch=0 value="SYNERGY"
-vid.cueWords bar=33 ch=0 value="RECORD YEAR"
-vid.cueWords bar=41 ch=0 value="THANK YOU"
+vid.cueAdd bar=0 layer=1 do="CUT OUT"
+vid.cueAdd bar=13 layer=1 do="WIPE IN" wipe=10
+vid.cueAdd bar=21 layer=1 do="WIPE OUT" wipe=3
+vid.cueAdd bar=33 layer=1 do="WIPE IN" wipe=14
+vid.cueAdd bar=45 layer=1 do="WIPE OUT" wipe=12
+vid.cueWords bar=4 layer=0 value="FIRST QUARTER"
+vid.cueWords bar=13 layer=0 value="GROWTH"
+vid.cueWords bar=21 layer=0 value="SECOND QUARTER"
+vid.cueWords bar=29 layer=0 value="SYNERGY"
+vid.cueWords bar=33 layer=0 value="RECORD YEAR"
+vid.cueWords bar=41 layer=0 value="THANK YOU"
 
 # the plasma breathes with the bass: its LFO on the picture's zoom (MOD on VIDEO)
-track.select t=1
-mod.modulate dst="VID 4 ZOOM" t=1
-section.select k=0
-say "QUARTERLY RESULTS: " + len(song.sections) + " SECTIONS, " + len(song.video.cues) + " CUES"
+track.select track=1
+mod.modulate target="VID 4 ZOOM" track=1
+section.select section=0
+say f"QUARTERLY RESULTS: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES"

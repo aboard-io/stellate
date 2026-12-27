@@ -139,7 +139,7 @@
     "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number"
    },
    "returns": "a map with `at`, the place, and `miss`, how many hits of the place fall on other steps",
-   "example": "use \"cube-rhythm\"\ntrack.select t=0\nnote.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]\nsay bar_place(0, here.pattern, 0)",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nnote.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]\nsay bar_place(0, here.pattern, 0)",
    "see": [
     "cube-rhythm:rhythm_place",
     "cube-rhythm:rhythm_make"
@@ -147,7 +147,7 @@
   },
   "rhythm_make": {
    "about": "Writes one row of the selected pattern from a place, between the corners \"METRIC\" and \"SYNC\". The hits that the row had are replaced.",
-   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(0, [32, 0, 0])\nfor note in song.tracks[0].patterns[here.pattern].notes\n  say \"Kick on step \" + note.s\nend",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nrhythm_make(0, [32, 0, 0])\nfor note in song.tracks[0].patterns[here.pattern].notes\n  say f\"Kick on step {note.s}\"\nend",
    "see": [
     "cube-rhythm:rhythm_make_from",
     "cube-rhythm:sweep_density",
@@ -166,7 +166,7 @@
     "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number",
     "place": "(list) The place, `[density, syncopation, turn]`, each 0 to 127"
    },
-   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make_from(3, [56, 0, 0], \"EUCLID 7\", \"SYNC\")\nsay \"\" + len(song.tracks[0].patterns[here.pattern].notes) + \" hats\"",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nrhythm_make_from(3, [56, 0, 0], \"EUCLID 7\", \"SYNC\")\nsay f\"{len(song.tracks[0].patterns[here.pattern].notes)} hats\"",
    "see": [
     "cube-rhythm:rhythm_make",
     "rhythm.make"
@@ -179,7 +179,7 @@
     "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number"
    },
    "errors": "`rhythm.density REFUSED` when every step of the row plays, or when there is no hit to remove",
-   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(0, [32, 0, 0])\nsweep_density(0, 1)\nsay \"\" + len(song.tracks[0].patterns[here.pattern].notes) + \" kicks\"",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nrhythm_make(0, [32, 0, 0])\nsweep_density(0, 1)\nsay f\"{len(song.tracks[0].patterns[here.pattern].notes)} kicks\"",
    "see": [
     "cube-rhythm:rhythm_make",
     "rhythm.density"
@@ -193,7 +193,7 @@
     "f": "(whole number) How far from the first to the second, in percent"
    },
    "errors": "`rhythm.feel REFUSED` when the pattern has no notes or a feel has another name",
-   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(3, [127, 0, 0])\nfeel_mix(\"STRAIGHT\", \"SWING\", 60)\nlet notes = song.tracks[0].patterns[here.pattern].notes\nsay \"Step 1 is \" + notes[1].o + \" hundredths of a step late, velocity \" + notes[1].v",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nrhythm_make(3, [127, 0, 0])\nfeel_mix(\"STRAIGHT\", \"SWING\", 60)\nlet notes = song.tracks[0].patterns[here.pattern].notes\nsay f\"Step 1 is {notes[1].o} hundredths of a step late, velocity {notes[1].v}\"",
    "see": [
     "rhythm.feel",
     "song.swing"
@@ -204,7 +204,7 @@
    "params": {
     "mode": "(string) \"FREE\" lets the patterns go on counting from the start of the song. Any other word counts as \"RESET\", and the patterns start again"
    },
-   "example": "use \"cube-rhythm\"\ntrack.select t=1\npart_clock(\"FREE\")\nsay song.tracks[1].clock",
+   "example": "use \"cube-rhythm\"\ntrack.select track=1\npart_clock(\"FREE\")\nsay song.tracks[1].clock",
    "see": [
     "track.clock"
    ]

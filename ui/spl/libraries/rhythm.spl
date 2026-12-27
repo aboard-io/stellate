@@ -38,9 +38,9 @@ def count_aloud(i, per_beat)
     return at + [" ", " trip", " let"][sub]
   end
   if per_beat == 2
-    return at + " and"
+    return f"{at} and"
   end
-  return at + "." + str(sub + 1)
+  return f"{at}.{sub + 1}"
 end
 
 # a duration in quarter-note beats, COUNT of PARTS, reduced: {count, parts}. The bound keeps both cross-products and

@@ -112,8 +112,8 @@ lesson("HELD NOTE")
 
 step("The low one")
 song.init
-preset.load for="patch" name="FM piano, sampled" t=2
-track.select t=2
+preset.load for="patch" name="FM piano, sampled" track=2
+track.select track=2
 note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
 say "One note, four beats long."
 
@@ -128,7 +128,7 @@ The number after `@study` is its place among the lessons. Keep the first `say` o
 | Tag inside a step | Does |
 | --- | --- |
 | `# @explore pitch last 2` | Waits for the player to change the pitch of the last two notes. Also `time last 1` and `move pad 0` |
-| `# @try step.slide s=2` | Suggests a command, which runs only if they press it |
+| `# @try step.slide step=2` | Suggests a command, which runs only if they press it |
 | `# @view picture` | Shows the picture, `steps` or `chords` while it plays. Above the first step, it holds for all |
 | `# @beats 8` | How long the step's listening lasts. It is 4 without it |
 | `# @course counterpoint FUX` | At the end, a button to a course |

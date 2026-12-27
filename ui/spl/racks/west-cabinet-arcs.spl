@@ -8,7 +8,7 @@
 # @about The arbitrary function generator drawing a melody, its curves and its times.
 use "west200-cabinet"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST CABINET ARCS")
 style(r, "west")
 let c = cabinet200(r)
@@ -35,7 +35,7 @@ set("292gates1.off2", "v", 0.35)
 # four bands of the comb, and the springs
 patch(c.lpg1.out1, c.comb.input)
 for hz in [100, 350, 700, 1400, 3200, 7000]
-  set("295comb.level" + str(hz), "amt", 0.25)
+  set(f"295comb.level{hz}", "amt", 0.25)
 end
 patch(c.comb.out, c.face.in1)
 patch(c.lpg1.out2, c.face.in2)
@@ -45,6 +45,6 @@ patch(c.dly.out, r.out)
 
 play(r, 1200)
 patch.value key="gain" value=0.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=[{s: 0, n: 45, l: 32, v: 110}]
-say "WEST CABINET ARCS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"WEST CABINET ARCS: {song.micro[len(song.micro) - 1].cost} cycles"

@@ -8,7 +8,7 @@ let round = "c4@2! e4@2 e4@2 c4@2 c4@2! e4@2 e4@2 c4@2 e4@2 e4@2 e4@2 c4@2 c4@2!
 let land = " c4@2! -@2 "
 
 let example = {
-name: "Tihai",
+  name: "Tihai",
   native: "तिहाई",
   kind: "cadence",
   place: "North India",
@@ -16,7 +16,7 @@ name: "Tihai",
   who: "Players of tabla, sitar and other instruments, and dancers of kathak",
   bpm: 100,
   parts: [
-    {name: "DRUM", sound: "Log drum, sampled", text: round + " | " + phrase + land + phrase + land + phrase + " | " + round},
+    {name: "DRUM", sound: "Log drum, sampled", text: f"{round} | {phrase}{land}{phrase}{land}{phrase} | {round}"},
     {name: "BEAT ONE", sound: "Vibraphone, model", text: "c5@4? -@28 | -@32 | c5@4? -@28"},
   ],
   marks: [

@@ -32,7 +32,7 @@ effect "PING-PONG"
   line pong = 3.1
 
   # Straight, triplet and dotted divisions in beats.
-  let beats = [0.25, 1/3, 0.5, 0.75, 2/3, 1, 1.5, 2, 4][scaled(TIME)]
+  let beats = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4][scaled(TIME)]
 
   # Leave room for the slight wander of both playback heads.
   let limit = floor(3.1 * sr) - 4 - 0.02 * sr

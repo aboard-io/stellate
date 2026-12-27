@@ -162,7 +162,7 @@ const planMove = a => {
   return { error: '', w, sp, ns: f(ns, a.by == null ? undefined : +a.by, keyOf(), sp).filter(x => x.n >= 0 && x.n <= 127 && x.s >= sp[0] && x.s < sp[1]) };
 };
 /** a planned put or move, written: one undo step; the track shown stays the one it was @param {any} p @param {string} label */
-const doPut = (p, label) => { const t0 = U.track; step(label, () => { if (U.track !== p.w.t) C.exec('track.select', { t: p.w.t }); if (p.grow) C.exec('pattern.len', { value: p.grow }); put(/** @type {any} */ (whereOf(p.w.t)), p.sp, p.ns, label); if (U.track !== t0) C.exec('track.select', { t: t0 }); }); };
+const doPut = (p, label) => { const t0 = U.track; step(label, () => { if (U.track !== p.w.t) C.exec('track.select', { t: p.w.t }); if (p.grow) C.exec('pattern.length', { value: p.grow }); put(/** @type {any} */ (whereOf(p.w.t)), p.sp, p.ns, label); if (U.track !== t0) C.exec('track.select', { t: t0 }); }); };
 /** a fugue from a figure (a span of the track: a bar from bar= when it does not say): a voice a melodic track, this
  * one first; stage= (1 to 6): only so far (os/music/phrase.js fugue). A pattern holds four bars: a longer fugue is laid
  * along the song, four bars a section (each voice's patterns FUGUE 2, FUGUE 3 ..., a scene of the same name each, from
@@ -200,7 +200,7 @@ const doFugue = (p, label) => {
           pats[v][c] = i;
         }
         const from = c * CHUNK, len = lenOfChunk(c), pat = tr().patterns[tr().cur || 0];
-        C.exec('pattern.len', { value: len });
+        C.exec('pattern.length', { value: len });
         for (let i = pat.notes.length - 1; i >= 0; --i) C.exec('note.remove', { i });
         const ns = r.voices[v].filter((/** @type {any} */ x) => x.s >= from && x.s < from + len).map((/** @type {any} */ x) => ({ s: x.s - from, n: x.n, l: Math.min(x.l, from + len - x.s), v: 100 - 6 * v }));
         if (ns.length) C.exec('note.add', { notes: ns });
@@ -248,7 +248,7 @@ function fugueWord(ws, line) {
   K.out('A FUGUE IN ' + ts.length + ' VOICES, ' + bars + ' BARS' + (secs > 1 ? ' (' + secs + ' SECTIONS OF THE SONG)' : '') + ', FROM ' + spanName(sp) + ': ' + ts.map((/** @type {number} */ t, /** @type {number} */ v) => 'VOICE ' + (v + 1) + ' ' + M.song.tracks[t].name).join(', '));
   for (const l of r.plan) K.out(l);
   if (dev) K.out('THE MANGLES: HUMANIZE ON EACH; THE EPISODE\'S SECOND TIME ROUND FLIPPED IN VOICE 1, BACKWARDS IN VOICE 2');
-  cur().sel = null; cur().at = 0; links([['PLAY IT', secs > 1 ? 'section.launch k=' + (U.arrange.at | 0) : 'play'], ['UNDO', 'undo'], ['SHOW VOICE 1', 'sel all'], ['LOOP', 'loop']]);
+  cur().sel = null; cur().at = 0; links([['PLAY IT', secs > 1 ? 'section.launch section=' + (U.arrange.at | 0) : 'play'], ['UNDO', 'undo'], ['SHOW VOICE 1', 'sel all'], ['LOOP', 'loop']]);
 }
 W.fugue = fugueWord;
 /** the cursor moved by its unit, k times; what it lands on said and heard @param {number} k */

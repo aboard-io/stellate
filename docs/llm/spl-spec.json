@@ -39,7 +39,6 @@
   "builtinFunctions": [
     "abs",
     "atan2",
-    "call",
     "ceil",
     "clamp",
     "copy",
@@ -48,7 +47,6 @@
     "fill",
     "float32",
     "floor",
-    "format",
     "has",
     "index",
     "join",
@@ -68,7 +66,6 @@
     "push",
     "rand",
     "randint",
-    "range",
     "reverse",
     "round",
     "seed",
@@ -2620,79 +2617,70 @@
   },
   "commands": {
     "ants.keep": [
-      "t",
-      "p",
-      "value"
+      "track",
+      "pattern",
+      "seed",
+      "preset"
     ],
-    "ants.plan": [],
+    "ants.plan": [
+      "seed",
+      "preset"
+    ],
     "aquarium.set": [
-      "t",
+      "track",
       "key",
       "value"
     ],
     "aquarium.tap": [
-      "t",
-      "value"
+      "track"
     ],
     "aquarium.use": [
-      "t",
-      "preset",
-      "value"
+      "track",
+      "preset"
     ],
     "arrange.locate": [
-      "bar",
-      "value"
+      "bar"
     ],
     "arrange.take": [
-      "bars",
-      "value"
+      "bars"
     ],
     "aud.kind": [
       "value"
     ],
     "aud.loop": [
       "on",
-      "kind",
-      "value"
+      "kind"
     ],
-    "aud.stop": [
-      "value"
-    ],
+    "aud.stop": [],
     "audio.angle": [
       "value"
     ],
     "audio.clip": [
-      "k",
-      "value"
+      "clip"
     ],
-    "audio.cube": [
-      "value"
-    ],
+    "audio.cube": [],
     "audio.edit": [
-      "op",
-      "value"
+      "what"
     ],
-    "audio.effect": [
-      "value"
-    ],
+    "audio.effect": [],
     "audio.fx": [
       "value"
     ],
     "audio.gain": [
       "value"
     ],
-    "audio.import": [
-      "value"
-    ],
+    "audio.import": [],
     "audio.input": [
-      "on",
-      "value"
+      "on"
     ],
-    "audio.join": [],
+    "audio.join": [
+      "clip",
+      "next",
+      "back"
+    ],
     "audio.place": [
       "id",
-      "at",
-      "value"
+      "at"
     ],
     "audio.recCount": [
       "value"
@@ -2703,44 +2691,30 @@
     "audio.record": [
       "from",
       "to",
-      "count",
-      "value"
+      "count"
     ],
     "audio.recOut": [
       "value"
     ],
-    "audio.recStop": [
-      "value"
-    ],
+    "audio.recStop": [],
     "audio.sample": [
-      "group",
-      "value"
+      "group"
     ],
     "audio.select": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
-    "audio.selectAll": [
-      "value"
-    ],
-    "audio.selectNone": [
-      "value"
-    ],
+    "audio.selectAll": [],
+    "audio.selectNone": [],
     "audio.split": [
-      "k",
-      "at",
-      "value"
+      "clip",
+      "at"
     ],
     "audio.stretchBy": [
       "value"
     ],
-    "audio.trim": [
-      "value"
-    ],
-    "audio.untrim": [
-      "value"
-    ],
+    "audio.trim": [],
+    "audio.untrim": [],
     "audio.value": [
       "key",
       "value"
@@ -2754,85 +2728,66 @@
       "param",
       "module",
       "label",
-      "lo",
-      "hi",
+      "low",
+      "high",
       "name",
-      "points",
-      "value"
+      "points"
     ],
     "auto.clear": [
-      "id",
-      "value"
+      "id"
     ],
     "auto.curve": [
       "id",
       "index",
-      "curve",
-      "value"
+      "curve"
     ],
     "auto.mode": [
       "id",
-      "mode",
-      "value"
+      "mode"
     ],
     "auto.point": [
       "id",
       "bar",
-      "val",
+      "value",
       "curve",
-      "index",
-      "value"
+      "index"
     ],
-    "auto.pointDel": [
+    "auto.pointRemove": [
       "id",
-      "index",
-      "value"
+      "index"
     ],
     "auto.points": [
       "id",
-      "points",
-      "value"
+      "points"
     ],
     "auto.preset": [
       "id",
       "kind",
-      "k",
-      "value"
+      "cycles"
     ],
     "auto.rec": [
-      "on",
-      "value"
+      "on"
     ],
     "auto.remove": [
-      "id",
-      "value"
+      "id"
     ],
     "auto.repeat": [
       "id",
-      "k",
-      "value"
+      "cycles"
     ],
     "auto.show": [
-      "on",
-      "value"
+      "on"
     ],
     "auto.toggle": [
-      "id",
-      "value"
+      "id"
     ],
-    "band.another": [
-      "value"
-    ],
-    "band.dice": [
-      "value"
-    ],
+    "band.another": [],
+    "band.dice": [],
     "band.hand": [
-      "staff",
-      "value"
+      "staff"
     ],
     "band.hold": [
-      "part",
-      "value"
+      "part"
     ],
     "band.length": [
       "value"
@@ -2841,27 +2796,22 @@
       "value"
     ],
     "band.member": [
-      "m",
-      "value"
+      "member"
     ],
     "band.mixAmount": [
       "value"
     ],
     "band.mixIn": [
-      "genre",
-      "value"
+      "genre"
     ],
     "band.newSong": [
-      "genre",
-      "value"
+      "genre"
     ],
     "band.pick": [
-      "name",
-      "value"
+      "name"
     ],
     "band.play": [
-      "name",
-      "value"
+      "name"
     ],
     "band.seed": [
       "value"
@@ -2869,12 +2819,9 @@
     "band.slider": [
       "value"
     ],
-    "band.sliderCommit": [
-      "value"
-    ],
+    "band.sliderCommit": [],
     "band.sliderCompare": [
-      "on",
-      "value"
+      "on"
     ],
     "band.sliderCross": [
       "layer",
@@ -2882,31 +2829,23 @@
     ],
     "band.sliderHold": [
       "layer",
-      "on",
-      "value"
+      "on"
     ],
     "band.sliderLayer": [
       "layer",
       "value"
     ],
-    "band.sliderReset": [
-      "value"
-    ],
+    "band.sliderReset": [],
     "band.sliderSeed": [
       "value"
     ],
     "band.sliderTarget": [
       "genre",
       "blend",
-      "mix",
-      "value"
+      "mix"
     ],
-    "band.undo": [
-      "value"
-    ],
-    "beat.keep": [
-      "value"
-    ],
+    "band.undo": [],
+    "beat.keep": [],
     "beat.late": [
       "row",
       "value"
@@ -2914,109 +2853,100 @@
     "beat.put": [
       "row",
       "pulse",
-      "on",
-      "value"
+      "on"
     ],
     "beat.row": [
       "row",
-      "alone",
-      "value"
+      "alone"
     ],
     "beat.tap": [
       "pad",
-      "at",
-      "value"
+      "at"
     ],
     "beat.turn": [
-      "by",
-      "value"
+      "by"
     ],
     "beat.use": [
-      "id",
-      "value"
+      "id"
     ],
     "cell.clear": [
-      "value"
+      "track",
+      "at"
     ],
     "cell.clearAll": [
-      "list",
-      "value"
+      "list"
     ],
     "cell.copy": [
-      "t",
-      "at",
-      "value"
+      "track",
+      "at"
     ],
     "cell.copyAll": [
-      "list",
-      "value"
+      "list"
     ],
     "cell.copyNotes": [
-      "k",
+      "section",
       "open",
-      "t",
-      "value"
+      "track"
     ],
     "cell.editNotes": [
-      "k",
-      "t",
+      "section",
+      "track",
       "pad",
-      "lane",
-      "value"
+      "lane"
     ],
     "cell.move": [
+      "track",
+      "at",
       "to",
-      "toT",
-      "copy",
-      "value"
+      "toTrack",
+      "copy"
     ],
     "cell.moveAll": [
       "list",
       "by",
       "down",
-      "copy",
-      "value"
+      "copy"
     ],
     "cell.newNotes": [
       "alone",
-      "k",
-      "len",
+      "section",
+      "length",
       "open",
-      "t",
-      "value"
+      "track"
     ],
     "cell.pad": [
       "alone",
-      "k",
+      "section",
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "cell.paste": [
-      "value"
+      "track",
+      "at"
     ],
     "cell.pasteAll": [
-      "t",
-      "at",
-      "value"
+      "track",
+      "at"
     ],
     "cell.repeat": [
-      "value"
+      "track",
+      "at"
     ],
     "cell.set": [
       "alone",
-      "k",
-      "p",
-      "t",
-      "value"
+      "section",
+      "pattern",
+      "track"
     ],
     "cell.split": [
-      "value"
+      "track",
+      "at"
     ],
     "cell.trim": [
+      "track",
+      "at",
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "chalk.change": [
       "list",
@@ -3026,56 +2956,46 @@
       "flip",
       "back",
       "copy",
-      "t",
-      "value"
+      "track"
     ],
     "chalk.draw": [
       "strokes",
-      "t",
-      "value"
+      "track"
     ],
     "chalk.new": [
       "kind",
       "name",
-      "lock",
-      "value"
+      "lock"
     ],
     "chalk.remove": [
       "list",
-      "t",
-      "value"
+      "track"
     ],
     "chalk.rub": [
       "path",
       "wide",
       "high",
-      "t",
-      "value"
+      "track"
     ],
     "chalk.save": [
-      "t",
-      "value"
+      "track"
     ],
     "chalk.set": [
       "how",
       "hide",
-      "t",
-      "value"
+      "track"
     ],
     "chalk.straighten": [
       "value",
       "list",
-      "t"
+      "track"
     ],
     "chance.do": [
       "name",
       "at",
-      "to",
-      "value"
+      "to"
     ],
-    "chance.keep": [
-      "value"
-    ],
+    "chance.keep": [],
     "chance.seed": [
       "value"
     ],
@@ -3083,90 +3003,70 @@
       "name",
       "value"
     ],
-    "changes.answer": [
-      "value"
-    ],
+    "changes.answer": [],
     "changes.grow": [
-      "off",
-      "value"
+      "off"
     ],
     "changes.hit": [
-      "s",
-      "value"
+      "step"
     ],
-    "changes.keep": [
-      "value"
-    ],
+    "changes.keep": [],
     "changes.key": [
-      "key",
-      "value"
+      "key"
     ],
     "changes.move": [
       "voice",
       "by",
-      "i",
-      "scale",
-      "value"
+      "place",
+      "scale"
     ],
     "changes.note": [
       "name",
-      "at",
-      "value"
+      "at"
     ],
     "changes.partial": [
-      "k",
-      "value"
+      "partial"
     ],
     "changes.put": [
       "word",
-      "i",
-      "value"
+      "place"
     ],
     "changes.select": [
-      "i",
-      "value"
+      "place"
     ],
     "changes.tap": [
-      "at",
-      "value"
+      "at"
     ],
     "changes.version": [
-      "i",
-      "value"
+      "version"
     ],
-    "chip.add": [
-      "value"
-    ],
+    "chip.add": [],
     "chip.bar": [
-      "mac",
-      "i",
+      "macro",
+      "step",
       "value"
     ],
-    "chip.bus": [
-      "value"
-    ],
+    "chip.bus": [],
     "chip.clear": [
-      "mac",
-      "value"
+      "macro"
     ],
     "chip.mode": [
-      "mac",
+      "macro",
       "value"
     ],
     "chip.op": [
-      "k",
+      "operator",
       "value"
     ],
     "chip.place": [
-      "i",
+      "place",
       "x",
       "y",
       "z",
-      "add",
-      "value"
+      "add"
     ],
     "chip.point": [
-      "mac",
+      "macro",
       "key",
       "value"
     ],
@@ -3174,213 +3074,266 @@
       "value"
     ],
     "chip.record": [
-      "places",
-      "value"
+      "places"
     ],
-    "chip.remove": [
-      "value"
-    ],
+    "chip.remove": [],
     "chip.set": [
-      "mac",
-      "v",
+      "macro",
+      "values",
       "loop",
-      "rel",
-      "mode",
-      "value"
+      "release",
+      "mode"
     ],
     "chip.start": [
-      "name",
-      "value"
+      "name"
     ],
     "chip.tick": [
-      "mac",
-      "d",
-      "value"
+      "macro",
+      "by"
     ],
     "chip.unplace": [
-      "i",
-      "value"
+      "place"
     ],
     "chip.value": [
       "key",
       "value"
     ],
     "chip.voice": [
-      "k",
+      "operator",
       "value"
     ],
     "chip.wander": [
-      "seed",
-      "value"
+      "seed"
     ],
     "chip.wave": [
-      "w",
-      "value"
+      "wave"
     ],
     "chip.wram": [
-      "i",
+      "step",
       "value"
     ],
     "chord.add": [
-      "i",
-      "p",
-      "chord",
-      "value"
+      "after",
+      "progression",
+      "chord"
     ],
     "chord.addBass": [
-      "i",
-      "p",
-      "on",
+      "chord",
+      "progression",
+      "on"
+    ],
+    "chord.bass": [
+      "chord",
+      "progression",
       "value"
     ],
-    "chord.bass": [],
     "chord.beats": [
       "beats",
-      "i",
-      "p",
+      "chord",
+      "progression",
       "value"
     ],
-    "chord.deg": [],
-    "chord.dup": [
-      "i",
-      "p",
+    "chord.deg": [
+      "chord",
+      "progression",
       "value"
+    ],
+    "chord.duplicate": [
+      "chord",
+      "progression"
     ],
     "chord.fifth": [
-      "d",
-      "i",
-      "p",
-      "value"
+      "by",
+      "chord",
+      "progression"
     ],
     "chord.inv": [
-      "i",
-      "p",
+      "chord",
+      "progression",
       "value"
     ],
     "chord.invert": [
-      "d",
-      "i",
-      "p",
-      "value"
+      "by",
+      "chord",
+      "progression"
     ],
     "chord.kind": [
-      "i",
-      "p",
-      "q",
-      "value"
+      "chord",
+      "progression",
+      "kind"
     ],
     "chord.move": [
-      "i",
-      "p",
-      "to",
-      "value"
+      "chord",
+      "progression",
+      "to"
     ],
     "chord.pedal": [
-      "i",
-      "p",
+      "chord",
+      "progression",
       "note",
-      "span",
-      "value"
+      "span"
     ],
     "chord.q": [
-      "i",
-      "p",
+      "chord",
+      "progression",
       "value"
     ],
     "chord.remove": [
-      "i",
-      "p",
+      "chord",
+      "progression"
+    ],
+    "chord.root": [
+      "chord",
+      "progression",
       "value"
     ],
-    "chord.root": [],
     "chord.select": [
-      "i",
-      "p",
-      "value"
+      "chord",
+      "progression"
     ],
     "chord.semitone": [
-      "d",
-      "i",
-      "p",
-      "value"
+      "by",
+      "chord",
+      "progression"
     ],
     "chord.suggest": [
       "chord",
-      "i",
-      "p",
-      "value"
+      "after",
+      "progression"
     ],
     "chord.triad": [
-      "i",
+      "chord",
       "minor",
-      "p",
-      "pc",
-      "value"
+      "progression",
+      "root"
     ],
     "chord.voicing": [
-      "i",
-      "p",
-      "notes",
-      "value"
+      "chord",
+      "progression",
+      "notes"
     ],
     "chord.walk": [
-      "i",
+      "chord",
       "move",
-      "p",
+      "progression"
+    ],
+    "chordHarp.choose": [
+      "control",
       "value"
     ],
-    "chordHarp.erase": [
-      "value"
-    ],
+    "chordHarp.clear": [],
+    "chordHarp.erase": [],
     "chordHarp.keep": [
-      "t",
-      "value"
+      "track"
     ],
     "chordHarp.pluck": [
       "value"
     ],
-    "chordHarp.strum": [
+    "chordHarp.put": [
       "value"
     ],
+    "chordHarp.strum": [],
     "chordHarp.sweep": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "chords.pick": [
       "value"
     ],
+    "clip.add": [
+      "clip"
+    ],
+    "clip.crossfade": [
+      "clip",
+      "length"
+    ],
+    "clip.duplicate": [
+      "clip",
+      "grid"
+    ],
+    "clip.fit": [
+      "clip",
+      "bpm",
+      "down",
+      "hits"
+    ],
+    "clip.mark": [
+      "clip",
+      "frame",
+      "at"
+    ],
+    "clip.markMove": [
+      "clip",
+      "marker",
+      "at",
+      "was"
+    ],
+    "clip.move": [
+      "clip",
+      "at",
+      "was"
+    ],
+    "clip.mute": [
+      "clip"
+    ],
+    "clip.remove": [
+      "clip"
+    ],
+    "clip.reverse": [
+      "clip"
+    ],
+    "clip.set": [
+      "clip",
+      "set"
+    ],
+    "clip.slip": [
+      "clip",
+      "by",
+      "was"
+    ],
+    "clip.split": [
+      "clip",
+      "at"
+    ],
+    "clip.straighten": [
+      "clip",
+      "grid",
+      "amount",
+      "hits"
+    ],
+    "clip.trim": [
+      "clip",
+      "start",
+      "end",
+      "was"
+    ],
+    "clip.unmark": [
+      "clip",
+      "marker"
+    ],
     "colour.apart": [
       "part",
-      "cents",
-      "value"
+      "cents"
     ],
     "colour.block": [
-      "name",
-      "value"
+      "name"
     ],
     "colour.give": [
       "note",
-      "part",
-      "value"
+      "part"
     ],
     "colour.guess": [
-      "name",
-      "value"
+      "name"
     ],
-    "colour.keep": [
-      "value"
-    ],
+    "colour.keep": [],
     "colour.layer": [
       "part",
       "block",
-      "on",
-      "value"
+      "on"
     ],
     "colour.letter": [
       "block",
-      "letter",
-      "value"
+      "letter"
     ],
     "colour.level": [
       "part",
@@ -3388,289 +3341,237 @@
     ],
     "colour.octave": [
       "part",
-      "by",
-      "value"
+      "by"
     ],
     "colour.part": [
-      "part",
-      "value"
+      "part"
     ],
     "colour.sound": [
       "part",
-      "name",
-      "value"
+      "name"
     ],
     "colour.tap": [
-      "at",
-      "value"
+      "at"
     ],
     "colour.unblock": [
-      "block",
-      "value"
+      "block"
     ],
-    "console.clear": [
-      "value"
+    "comp.audition": [
+      "id",
+      "lane"
     ],
-    "console.line": [
-      "value"
+    "comp.choose": [
+      "id",
+      "lane",
+      "from",
+      "to"
     ],
-    "console.open": [
-      "value"
+    "comp.flatten": [
+      "id",
+      "media"
     ],
-    "controls.back": [
-      "value"
+    "comp.make": [
+      "clip",
+      "length",
+      "name"
     ],
+    "comp.remove": [
+      "id"
+    ],
+    "comp.set": [
+      "id",
+      "name",
+      "fade",
+      "lane",
+      "laneName",
+      "laneColour"
+    ],
+    "controls.back": [],
     "controls.bar": [
-      "by",
-      "value"
+      "by"
     ],
     "controls.enter": [
-      "row",
-      "value"
+      "row"
     ],
-    "controls.menu": [
-      "value"
-    ],
+    "controls.menu": [],
     "controls.move": [
-      "by",
-      "value"
+      "by"
     ],
     "controls.octave": [
-      "by",
-      "value"
+      "by"
     ],
     "controls.open": [
-      "path",
-      "value"
+      "path"
     ],
     "controls.pad": [
-      "k",
+      "pad",
       "on",
       "tap",
-      "vel",
-      "value"
+      "velocity"
     ],
     "controls.pads": [
-      "mode",
-      "value"
+      "mode"
     ],
     "controls.page": [
-      "by",
-      "value"
+      "by"
     ],
     "controls.set": [
-      "k",
-      "to",
-      "value"
+      "knob",
+      "to"
     ],
     "controls.step": [
-      "s",
-      "value"
+      "step"
     ],
     "controls.touch": [
-      "k",
-      "on",
-      "value"
+      "knob",
+      "on"
     ],
     "controls.track": [
-      "t",
-      "value"
+      "track"
     ],
     "controls.turn": [
-      "k",
-      "by",
-      "value"
+      "knob",
+      "by"
     ],
     "controls.use": [
       "knobs",
       "pads",
-      "steps",
-      "value"
+      "steps"
     ],
-    "controls.where": [
-      "value"
-    ],
+    "controls.where": [],
     "copier.bin": [
-      "sheet",
-      "value"
+      "sheet"
     ],
     "copier.copy": [
       "sheet",
       "size",
-      "times",
-      "value"
+      "times"
     ],
     "copier.glass": [
-      "t",
+      "track",
       "bar",
-      "bars",
-      "value"
+      "bars"
     ],
     "copier.hear": [
-      "sheet",
-      "value"
+      "sheet"
     ],
     "copier.keep": [
       "sheet",
-      "t",
-      "bar",
-      "value"
+      "track",
+      "bar"
     ],
     "copier.lamp": [
       "sizes",
-      "sheet",
-      "value"
+      "sheet"
     ],
     "copier.lay": [
-      "sheet",
-      "value"
+      "sheet"
     ],
     "copier.set": [
       "key",
       "value"
     ],
-    "copier.stop": [
-      "value"
-    ],
+    "copier.stop": [],
     "copier.use": [
-      "preset",
-      "value"
+      "preset"
     ],
-    "course.back": [
-      "value"
-    ],
-    "course.cantus": [
-      "value"
-    ],
+    "course.back": [],
+    "course.cantus": [],
     "course.card": [
-      "open",
-      "value"
+      "open"
     ],
-    "course.check": [
-      "value"
-    ],
-    "course.find": [
-      "value"
-    ],
+    "course.check": [],
+    "course.find": [],
     "course.forget": [
-      "name",
-      "value"
+      "name"
     ],
     "course.hear": [
-      "which",
-      "value"
+      "which"
     ],
-    "course.map": [
-      "value"
-    ],
+    "course.map": [],
     "course.mark": [
-      "number",
-      "value"
+      "number"
     ],
     "course.mend": [
-      "k",
-      "value"
+      "mistake"
     ],
-    "course.next": [
-      "value"
-    ],
+    "course.next": [],
     "course.open": [
-      "name",
-      "value"
+      "name"
     ],
     "course.place": [
-      "s",
-      "n",
-      "value"
+      "step",
+      "pitch"
     ],
     "course.read": [
-      "step",
-      "value"
+      "step"
     ],
-    "course.restore": [
-      "value"
-    ],
+    "course.restore": [],
     "course.resume": [
-      "name",
-      "value"
+      "name"
     ],
     "course.show": [
-      "which",
-      "value"
+      "which"
     ],
-    "course.skip": [
-      "value"
-    ],
-    "course.stop": [
-      "value"
-    ],
+    "course.skip": [],
+    "course.stop": [],
     "course.visit": [
       "phase",
-      "cantus",
-      "value"
+      "cantus"
     ],
     "cube.make": [
-      "script",
-      "value"
+      "script"
     ],
     "cube.path": [
-      "k",
-      "value"
+      "operator"
     ],
     "cube.rec": [
-      "id",
-      "value"
+      "id"
     ],
     "cube.try": [
       "name",
-      "lfo",
-      "value"
+      "lfo"
     ],
     "cube.wander": [
-      "k",
-      "seed",
-      "value"
+      "operator",
+      "seed"
     ],
     "design.add": [
       "type",
       "x",
       "y",
       "id",
-      "mod",
-      "ins",
-      "outs",
+      "module",
+      "inputs",
+      "outputs",
       "knobs",
       "face",
       "row",
       "unit",
       "port",
-      "config",
-      "value"
+      "config"
     ],
     "design.block.add": [
       "name",
       "x",
-      "y",
-      "value"
+      "y"
     ],
     "design.block.remove": [
-      "name",
-      "value"
+      "name"
     ],
     "design.block.save": [
       "value"
     ],
     "design.case": [
       "rows",
-      "hp",
+      "width",
       "depth",
       "plus",
       "minus",
-      "five",
-      "value"
+      "five"
     ],
     "design.control": [
-      "k",
+      "knob",
       "start",
       "label",
       "group",
@@ -3678,8 +3579,7 @@
       "low",
       "high",
       "unit",
-      "tip",
-      "value"
+      "tip"
     ],
     "design.cube": [
       "value"
@@ -3694,8 +3594,7 @@
       "whole",
       "curve",
       "size",
-      "cap",
-      "value"
+      "cap"
     ],
     "design.dsp": [
       "name",
@@ -3703,8 +3602,7 @@
       "knobs",
       "defaults",
       "nodes",
-      "wires",
-      "value"
+      "wires"
     ],
     "design.edit": [
       "value"
@@ -3714,46 +3612,43 @@
       "value"
     ],
     "design.genre.bars": [
-      "c",
+      "section",
       "value"
     ],
     "design.genre.beat.add": [
       "from",
       "name",
       "value",
-      "sec"
+      "section"
     ],
     "design.genre.beat.hit": [
-      "k",
+      "beat",
       "lane",
       "step",
       "value",
       "drag"
     ],
     "design.genre.beat.remove": [
-      "k",
-      "value"
+      "beat"
     ],
     "design.genre.beat.rename": [
-      "k",
+      "beat",
       "value"
     ],
     "design.genre.beat.set": [
-      "k",
+      "beat",
       "value",
       "name"
     ],
-    "design.genre.blank": [
-      "value"
-    ],
+    "design.genre.blank": [],
     "design.genre.cell": [
-      "t",
-      "v",
+      "track",
+      "variation",
       "step",
       "value"
     ],
     "design.genre.chords": [
-      "c",
+      "section",
       "value",
       "name"
     ],
@@ -3761,11 +3656,10 @@
       "value"
     ],
     "design.genre.codeExample": [
-      "river",
-      "value"
+      "river"
     ],
     "design.genre.colour": [
-      "m",
+      "member",
       "insert",
       "amount",
       "mix",
@@ -3775,14 +3669,13 @@
       "lfo",
       "depth",
       "sync",
-      "pan",
-      "value"
+      "pan"
     ],
     "design.genre.curve": [
       "value"
     ],
     "design.genre.cycle": [
-      "c",
+      "section",
       "bar",
       "value"
     ],
@@ -3795,8 +3688,7 @@
     ],
     "design.genre.drum": [
       "lane",
-      "step",
-      "value"
+      "step"
     ],
     "design.genre.drums": [
       "value"
@@ -3806,8 +3698,7 @@
     ],
     "design.genre.feel": [
       "swing",
-      "on",
-      "value"
+      "on"
     ],
     "design.genre.field": [
       "path",
@@ -3815,22 +3706,17 @@
     ],
     "design.genre.flag": [
       "name",
-      "on",
-      "value"
+      "on"
     ],
     "design.genre.fromSong": [
-      "show",
-      "value"
+      "show"
     ],
     "design.genre.hear": [
-      "i",
-      "value"
+      "section"
     ],
-    "design.genre.hearStop": [
-      "value"
-    ],
+    "design.genre.hearStop": [],
     "design.genre.hit": [
-      "v",
+      "variation",
       "lane",
       "step",
       "value"
@@ -3846,57 +3732,48 @@
       "value"
     ],
     "design.genre.length": [
-      "t",
-      "value"
+      "track"
     ],
     "design.genre.lift": [
       "value"
     ],
     "design.genre.listen": [
-      "t",
-      "v",
-      "value"
+      "track",
+      "variation"
     ],
-    "design.genre.make": [
-      "value"
-    ],
+    "design.genre.make": [],
     "design.genre.map": [
       "x",
       "y",
-      "placed",
-      "value"
+      "placed"
     ],
     "design.genre.member": [
-      "m",
+      "member",
       "sound",
       "who",
       "look",
       "trim",
-      "tone",
-      "value"
+      "tone"
     ],
     "design.genre.motion": [
-      "m",
+      "member",
       "type",
       "low",
-      "high",
-      "value"
+      "high"
     ],
     "design.genre.must": [
       "role",
-      "on",
-      "value"
+      "on"
     ],
     "design.genre.name": [
       "value",
       "family"
     ],
     "design.genre.norep": [
-      "on",
-      "value"
+      "on"
     ],
     "design.genre.note": [
-      "t",
+      "track",
       "step",
       "value"
     ],
@@ -3904,21 +3781,19 @@
       "value"
     ],
     "design.genre.num": [
-      "f",
+      "field",
       "value"
     ],
     "design.genre.open": [
-      "name",
-      "value"
+      "name"
     ],
     "design.genre.origin": [
       "year",
       "place",
-      "source",
-      "value"
+      "source"
     ],
     "design.genre.pick": [
-      "f",
+      "field",
       "value"
     ],
     "design.genre.place": [
@@ -3931,65 +3806,54 @@
       "from",
       "name",
       "value",
-      "sec"
+      "section"
     ],
     "design.genre.prog.chord": [
-      "p",
-      "i",
-      "deg",
-      "q",
+      "progression",
+      "chord",
+      "degree",
+      "kind",
       "beats",
-      "drag",
-      "value"
+      "drag"
     ],
     "design.genre.prog.chordAdd": [
-      "p",
+      "progression",
       "at",
-      "deg",
-      "value"
+      "degree"
     ],
     "design.genre.prog.chordRemove": [
-      "p",
-      "i",
-      "value"
+      "progression",
+      "chord"
     ],
     "design.genre.prog.remove": [
-      "p",
-      "value"
+      "progression"
     ],
     "design.genre.prog.rename": [
-      "p",
+      "progression",
       "value"
     ],
     "design.genre.prog.set": [
-      "p",
+      "progression",
       "value",
       "name"
     ],
     "design.genre.range": [
-      "f",
+      "field",
       "value"
     ],
     "design.genre.record": [
-      "places",
-      "value"
+      "places"
     ],
-    "design.genre.redo": [
-      "value"
-    ],
+    "design.genre.redo": [],
     "design.genre.remove": [
-      "name",
-      "value"
+      "name"
     ],
-    "design.genre.reseed": [
-      "value"
-    ],
+    "design.genre.reseed": [],
     "design.genre.rows": [
-      "by",
-      "value"
+      "by"
     ],
     "design.genre.rule": [
-      "f",
+      "field",
       "value"
     ],
     "design.genre.save": [
@@ -3998,160 +3862,142 @@
     "design.genre.score": [
       "value"
     ],
-    "design.genre.script": [
-      "value"
-    ],
+    "design.genre.script": [],
     "design.genre.search": [
       "value"
     ],
     "design.genre.sec.add": [
       "role",
       "bars",
-      "reps",
+      "repeats",
       "keep",
       "bass",
       "keys",
       "lead",
-      "drums",
-      "value"
+      "drums"
     ],
     "design.genre.sec.bars": [
-      "i",
+      "section",
       "value"
     ],
     "design.genre.sec.beat": [
-      "i",
+      "section",
       "value"
     ],
-    "design.genre.sec.clear": [
-      "value"
-    ],
+    "design.genre.sec.clear": [],
     "design.genre.sec.copy": [
-      "i",
-      "value"
+      "section"
     ],
-    "design.genre.sec.fill": [
-      "value"
-    ],
+    "design.genre.sec.fill": [],
     "design.genre.sec.keep": [
-      "i",
+      "section",
       "value"
     ],
     "design.genre.sec.move": [
-      "i",
-      "by",
-      "value"
+      "section",
+      "by"
     ],
     "design.genre.sec.parts": [
-      "i",
-      "prog",
+      "section",
+      "progression",
       "bass",
       "keys",
       "lead",
-      "drums",
-      "value"
+      "drums"
     ],
     "design.genre.sec.pick": [
-      "i",
-      "value"
+      "section"
     ],
     "design.genre.sec.prog": [
-      "i",
+      "section",
       "value"
     ],
     "design.genre.sec.remove": [
-      "i",
-      "value"
+      "section"
     ],
     "design.genre.sec.reps": [
-      "i",
+      "section",
       "value"
     ],
     "design.genre.sec.role": [
-      "i",
+      "section",
       "value"
     ],
     "design.genre.sec.size": [
-      "i",
+      "section",
       "bars",
-      "drag",
-      "value"
+      "drag"
     ],
     "design.genre.sec.to": [
-      "i",
+      "section",
       "to",
-      "drag",
-      "value"
+      "drag"
     ],
     "design.genre.sec.tune": [
-      "i",
-      "c",
+      "section",
+      "part",
       "value"
     ],
     "design.genre.sec.use": [
-      "i",
-      "t",
+      "section",
+      "track",
       "value"
     ],
     "design.genre.seed": [
       "value"
     ],
     "design.genre.seq": [
-      "t",
-      "v",
-      "value"
+      "track",
+      "variation"
     ],
     "design.genre.sound": [
-      "m",
+      "member",
       "value"
     ],
     "design.genre.span": [
-      "f",
+      "field",
       "value"
     ],
     "design.genre.tags": [
       "value"
     ],
     "design.genre.take": [
-      "t",
-      "name",
-      "value"
+      "track",
+      "name"
     ],
     "design.genre.tradition": [
       "value"
     ],
     "design.genre.tune.add": [
-      "c",
+      "part",
       "from",
       "name",
       "value",
-      "sec"
+      "section"
     ],
     "design.genre.tune.cell": [
-      "c",
-      "k",
+      "part",
+      "theme",
       "step",
       "value",
       "drag"
     ],
     "design.genre.tune.length": [
-      "c",
-      "k",
-      "value"
+      "part",
+      "theme"
     ],
     "design.genre.tune.remove": [
-      "c",
-      "k",
-      "value"
+      "part",
+      "theme"
     ],
     "design.genre.tune.rename": [
-      "c",
-      "k",
+      "part",
+      "theme",
       "value"
     ],
     "design.genre.tune.set": [
-      "c",
-      "k",
+      "part",
+      "theme",
       "value",
       "name"
     ],
@@ -4159,39 +4005,35 @@
       "value"
     ],
     "design.genre.type": [
-      "t",
+      "track",
       "value"
     ],
-    "design.genre.undo": [
-      "value"
-    ],
+    "design.genre.undo": [],
     "design.genre.var.add": [
-      "t",
+      "track",
       "kind",
-      "n",
-      "w",
+      "amount",
+      "weight",
       "text",
-      "name",
-      "value"
+      "name"
     ],
     "design.genre.var.kind": [
-      "t",
-      "v",
+      "track",
+      "variation",
       "value"
     ],
     "design.genre.var.n": [
-      "t",
-      "v",
+      "track",
+      "variation",
       "value"
     ],
     "design.genre.var.remove": [
-      "t",
-      "v",
-      "value"
+      "track",
+      "variation"
     ],
     "design.genre.var.w": [
-      "t",
-      "v",
+      "track",
+      "variation",
       "value"
     ],
     "design.genre.vary": [
@@ -4201,8 +4043,7 @@
       "value"
     ],
     "design.genre.wander": [
-      "seed",
-      "value"
+      "seed"
     ],
     "design.genre.year": [
       "value"
@@ -4211,23 +4052,18 @@
       "value"
     ],
     "design.hear": [
-      "note",
-      "value"
+      "note"
     ],
-    "design.hearOn": [
-      "value"
-    ],
+    "design.hearOn": [],
     "design.instrument": [
-      "inst",
-      "k",
-      "value"
+      "instrument",
+      "voice"
     ],
     "design.juice": [
-      "amount",
-      "value"
+      "amount"
     ],
     "design.knob": [
-      "k",
+      "knob",
       "start",
       "value"
     ],
@@ -4235,8 +4071,7 @@
       "row",
       "side",
       "line",
-      "on",
-      "value"
+      "on"
     ],
     "design.look": [
       "name",
@@ -4244,40 +4079,33 @@
       "value",
       "wear"
     ],
-    "design.matrix": [
-      "value"
-    ],
+    "design.matrix": [],
     "design.model": [
       "unit",
-      "mod",
+      "module",
       "id",
       "patch",
       "config",
       "x",
       "y",
       "face",
-      "row",
-      "value"
+      "row"
     ],
     "design.module": [
-      "lib",
-      "fn",
-      "value"
+      "library",
+      "function"
     ],
     "design.move": [
       "id",
       "x",
-      "y",
-      "value"
+      "y"
     ],
     "design.net": [
       "net",
-      "k",
-      "value"
+      "voice"
     ],
     "design.new": [
-      "factory",
-      "value"
+      "factory"
     ],
     "design.open": [
       "value",
@@ -4300,11 +4128,10 @@
       "palette",
       "black",
       "knobs",
-      "wipe",
-      "value"
+      "wipe"
     ],
     "design.place": [
-      "mod",
+      "module",
       "row",
       "x",
       "depth",
@@ -4312,15 +4139,14 @@
       "minus",
       "five",
       "group",
-      "plate",
-      "value"
+      "plate"
     ],
     "design.preview": [
-      "k",
+      "note",
       "value",
       "hit",
       "side",
-      "note",
+      "pitch",
       "hold",
       "velocity",
       "dry",
@@ -4330,18 +4156,14 @@
       "value"
     ],
     "design.program": [
-      "prog",
-      "value"
+      "progression"
     ],
     "design.rackLook": [
       "value"
     ],
-    "design.remove": [
-      "value"
-    ],
+    "design.remove": [],
     "design.removeNode": [
-      "id",
-      "value"
+      "id"
     ],
     "design.rename": [
       "about",
@@ -4349,39 +4171,32 @@
     ],
     "design.ride": [
       "id",
-      "name",
-      "value"
+      "name"
     ],
-    "design.script": [
-      "value"
-    ],
+    "design.script": [],
     "design.select": [
-      "id",
-      "value"
+      "id"
     ],
     "design.setting": [
-      "k",
+      "setting",
       "value"
     ],
     "design.side": [
       "id",
-      "dir",
+      "way",
       "port",
-      "side",
-      "value"
+      "side"
     ],
     "design.signal": [
-      "n",
-      "sweep",
-      "value"
+      "signal",
+      "sweep"
     ],
     "design.slider": [
       "id",
-      "dir",
+      "way",
       "port",
       "side",
-      "line",
-      "value"
+      "line"
     ],
     "design.source": [
       "value"
@@ -4389,13 +4204,11 @@
     "design.studio": [
       "name",
       "card",
-      "tool",
-      "value"
+      "tool"
     ],
     "design.studioPiece": [
       "card",
-      "k",
-      "value"
+      "piece"
     ],
     "design.text": [
       "value",
@@ -4404,9 +4217,7 @@
     "design.textDraft": [
       "value"
     ],
-    "design.textRevert": [
-      "value"
-    ],
+    "design.textRevert": [],
     "design.tool": [
       "value"
     ],
@@ -4414,16 +4225,12 @@
       "to",
       "in",
       "from",
-      "out",
-      "value"
+      "out"
     ],
-    "design.use": [
-      "value"
-    ],
+    "design.use": [],
     "design.whole": [
       "id",
-      "fx",
-      "value"
+      "fx"
     ],
     "design.wire": [
       "from",
@@ -4432,33 +4239,25 @@
       "in",
       "add",
       "cord",
-      "normal",
-      "value"
-    ],
-    "disk.delete": [
-      "name",
-      "value"
+      "normal"
     ],
     "disk.open": [
       "file",
       "kind",
-      "name",
-      "value"
+      "name"
     ],
-    "dj.blendGo": [
-      "value"
+    "disk.remove": [
+      "name"
     ],
+    "dj.blendGo": [],
     "dj.blendPath": [
-      "places",
-      "value"
+      "places"
     ],
     "dj.blendWander": [
-      "seed",
-      "value"
+      "seed"
     ],
     "dj.cue": [
-      "deck",
-      "value"
+      "deck"
     ],
     "dj.eq": [
       "deck",
@@ -4471,204 +4270,199 @@
     ],
     "dj.kept": [
       "deck",
-      "name",
-      "value"
+      "name"
     ],
     "dj.load": [
       "deck",
-      "genre",
-      "value"
+      "genre"
     ],
     "dj.nudge": [
       "deck",
-      "dir",
-      "value"
+      "way"
     ],
     "dj.pitch": [
       "deck",
       "value"
     ],
     "dj.play": [
-      "deck",
-      "value"
+      "deck"
     ],
     "dj.seek": [
       "deck",
-      "at",
-      "value"
+      "at"
     ],
     "dj.song": [
       "deck",
       "file",
-      "name",
-      "value"
+      "name"
     ],
     "dj.sync": [
-      "deck",
-      "value"
+      "deck"
     ],
     "dj.xfade": [
       "value"
     ],
     "dnb.block": [
-      "i",
-      "value"
+      "block"
     ],
     "dnb.note": [
-      "s",
-      "n",
-      "l",
-      "value"
+      "step",
+      "pitch",
+      "length"
     ],
     "dnb.pitch": [
       "value"
     ],
     "dnb.put": [
-      "s",
-      "value"
+      "step"
     ],
     "dnb.slice": [
-      "k",
-      "value"
+      "slice"
     ],
     "drone.back": [
-      "value"
+      "track"
     ],
     "drone.carry": [
-      "k",
-      "v",
-      "value"
+      "effect",
+      "voice",
+      "track"
     ],
+    "drone.choose": [
+      "control",
+      "value",
+      "track"
+    ],
+    "drone.clear": [],
     "drone.connect": [
       "lfo",
       "to",
-      "amt",
-      "value"
+      "amount",
+      "track"
     ],
     "drone.disconnect": [
       "lfo",
       "to",
-      "value"
+      "track"
     ],
     "drone.example": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.forget": [
       "value"
     ],
     "drone.go": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.hold": [
-      "value"
+      "track"
     ],
     "drone.insert": [
       "type",
-      "v",
-      "value"
+      "voice",
+      "track"
     ],
-    "drone.keep": [
-      "value"
-    ],
+    "drone.keep": [],
     "drone.load": [
       "value"
     ],
     "drone.out": [
       "from",
-      "amt",
-      "value"
+      "amount",
+      "track"
     ],
     "drone.peg": [
-      "v",
+      "voice",
       "hole",
       "high",
-      "value"
+      "track"
     ],
-    "drone.play": [
-      "value"
+    "drone.play": [],
+    "drone.put": [
+      "value",
+      "track"
     ],
     "drone.remove": [
-      "k",
-      "value"
+      "effect",
+      "track"
     ],
     "drone.save": [
       "value"
     ],
-    "drone.song": [
+    "drone.set": [
+      "control",
+      "track",
       "value"
     ],
+    "drone.song": [],
     "drone.stay": [
-      "value"
+      "track"
     ],
-    "drone.stop": [
-      "value"
-    ],
+    "drone.stop": [],
     "drone.store": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.tie": [
       "from",
       "to",
-      "amt",
-      "value"
+      "amount",
+      "track"
     ],
     "drone.tuning": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.untie": [
       "from",
       "to",
-      "value"
+      "track"
     ],
     "drone.unwire": [
       "from",
       "to",
-      "value"
+      "track"
     ],
     "drone.use": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.wire": [
       "from",
       "to",
-      "amt",
-      "value"
+      "amount",
+      "track"
     ],
     "drum.accent": [
       "pad",
-      "s",
-      "value"
+      "step"
     ],
     "drum.accentStep": [
       "on",
-      "s",
-      "value"
+      "step"
     ],
     "drum.clear": [
-      "pad",
-      "value"
+      "pad"
     ],
     "drum.euclid": [
       "hits",
       "pad",
-      "turn",
-      "value"
+      "turn"
     ],
     "drum.fill": [
       "pad",
       "every",
       "from",
-      "v",
-      "value"
+      "velocity"
     ],
     "drum.hit": [
-      "a",
-      "f",
+      "accent",
+      "flam",
       "on",
       "pad",
-      "s",
-      "v",
-      "value"
+      "step",
+      "velocity"
     ],
     "drum.length": [
       "pad",
@@ -4677,63 +4471,48 @@
     "drum.pad": [
       "pad",
       "tap",
-      "vel",
-      "value"
+      "velocity"
     ],
     "drum.shift": [
       "pad",
-      "by",
-      "value"
+      "by"
     ],
     "drum.sound": [
-      "pad",
-      "value"
+      "pad"
     ],
     "drum.velocity": [
-      "i",
-      "v",
-      "value"
+      "note",
+      "velocity"
     ],
-    "drv.add": [
-      "value"
-    ],
+    "drv.add": [],
     "drv.clear": [
-      "tab",
-      "value"
+      "tab"
     ],
     "drv.ops": [
-      "k",
-      "tab",
-      "value"
+      "operator",
+      "tab"
     ],
     "drv.preset": [
-      "name",
-      "value"
+      "name"
     ],
-    "drv.remove": [
-      "value"
-    ],
+    "drv.remove": [],
     "drv.row.add": [
-      "c",
-      "tab",
-      "value"
-    ],
-    "drv.row.del": [
-      "tab",
-      "value"
+      "kind",
+      "tab"
     ],
     "drv.row.flag": [
-      "bit",
-      "i",
-      "value"
+      "flag",
+      "row"
+    ],
+    "drv.row.remove": [
+      "tab"
     ],
     "drv.row.sel": [
-      "i",
-      "tab",
-      "value"
+      "row",
+      "tab"
     ],
     "drv.row.value": [
-      "i",
+      "row",
       "key",
       "tab",
       "value"
@@ -4742,803 +4521,996 @@
       "key",
       "value"
     ],
-    "edit.redo": [
-      "value"
-    ],
-    "edit.undo": [
-      "value"
-    ],
+    "edit.redo": [],
+    "edit.undo": [],
     "env.add": [
       "where",
-      "k",
-      "value"
+      "operator"
     ],
     "env.beats": [
       "where",
-      "k",
-      "value"
+      "operator"
     ],
     "env.invert": [
       "where",
-      "k",
-      "value"
+      "operator"
     ],
     "env.kind": [
       "where",
-      "k",
-      "kind",
-      "value"
+      "operator",
+      "kind"
+    ],
+    "env.le": [
+      "where",
+      "operator"
     ],
     "env.loop": [
       "where",
-      "k",
+      "operator",
       "value"
+    ],
+    "env.ls": [
+      "where",
+      "operator"
     ],
     "env.mseg": [
       "where",
-      "k",
-      "value"
+      "operator"
     ],
     "env.pick": [
       "where",
-      "k",
-      "i",
-      "value"
+      "operator",
+      "point"
     ],
     "env.point": [
       "where",
-      "k",
-      "i",
+      "operator",
+      "point",
       "key",
       "value"
     ],
     "env.put": [
       "where",
-      "k",
-      "env",
-      "value"
+      "operator",
+      "envelope"
     ],
     "env.remove": [
       "where",
-      "k",
-      "value"
+      "operator"
     ],
     "env.shape": [
       "where",
-      "k",
-      "shape",
-      "value"
+      "operator",
+      "shape"
+    ],
+    "env.sus": [
+      "where",
+      "operator"
     ],
     "env.value": [
-      "k",
+      "operator",
       "key",
       "where",
       "value"
     ],
     "eq.flat": [
-      "t",
+      "track",
       "pad",
-      "g",
-      "value"
+      "bus"
     ],
     "eq.set": [
       "eq",
-      "t",
+      "track",
       "pad",
-      "g",
-      "value"
+      "bus"
+    ],
+    "faults.copy": [],
+    "faults.list": [],
+    "feedback.add": [
+      "text",
+      "on"
+    ],
+    "feedback.choose": [],
+    "feedback.close": [
+      "id"
+    ],
+    "feedback.edit": [
+      "id",
+      "text"
+    ],
+    "feedback.list": [],
+    "feedback.notes": [],
+    "feedback.remove": [
+      "id"
+    ],
+    "feedback.reopen": [
+      "id"
     ],
     "file.rename": [
       "value"
     ],
+    "film.add": [
+      "at",
+      "from",
+      "scene"
+    ],
+    "film.change": [
+      "scene",
+      "from",
+      "set"
+    ],
+    "film.duplicate": [
+      "scene",
+      "from"
+    ],
+    "film.fx": [
+      "scene",
+      "id",
+      "from",
+      "slot",
+      "type",
+      "set"
+    ],
+    "film.grade": [
+      "scene",
+      "id",
+      "from",
+      "set"
+    ],
+    "film.key": [
+      "scene",
+      "id",
+      "from",
+      "at",
+      "pose",
+      "ease",
+      "off"
+    ],
+    "film.layer": [
+      "scene",
+      "from",
+      "layer",
+      "on"
+    ],
     "film.link": [
-      "film",
-      "value"
+      "film"
     ],
     "film.load": [
-      "film",
+      "film"
+    ],
+    "film.move": [
+      "scene",
+      "from",
+      "to"
+    ],
+    "film.own": [
+      "scene",
+      "from",
+      "on"
+    ],
+    "film.place": [
+      "scene",
+      "id",
+      "from",
+      "at",
+      "layer",
+      "length",
+      "snap"
+    ],
+    "film.put": [
+      "scene",
+      "from",
+      "thing"
+    ],
+    "film.rate": [
+      "scene",
+      "id",
+      "from",
+      "rate",
+      "reverse",
+      "loop",
+      "fit"
+    ],
+    "film.remove": [
+      "scene",
+      "from"
+    ],
+    "film.ripple": [
+      "scene",
+      "id",
+      "from",
+      "gap"
+    ],
+    "film.set": [
+      "scene",
+      "from",
+      "settings"
+    ],
+    "film.source": [
+      "scene",
+      "id",
+      "from",
+      "to",
+      "slip",
+      "film"
+    ],
+    "film.split": [
+      "scene",
+      "id",
+      "from",
+      "at",
+      "snap"
+    ],
+    "film.thingDuplicate": [
+      "scene",
+      "id",
+      "from"
+    ],
+    "film.thingOrder": [
+      "scene",
+      "id",
+      "from",
+      "way"
+    ],
+    "film.thingRemove": [
+      "scene",
+      "id",
+      "from"
+    ],
+    "film.thingSet": [
+      "scene",
+      "id",
+      "from",
+      "set"
+    ],
+    "film.thingShow": [
+      "scene",
+      "id",
+      "from",
+      "on"
+    ],
+    "film.thingSwap": [
+      "scene",
+      "id",
+      "from",
+      "thing"
+    ],
+    "film.trim": [
+      "scene",
+      "id",
+      "from",
+      "edge",
+      "to",
+      "snap",
+      "ripple"
+    ],
+    "filmLab.choose": [
+      "control",
       "value"
     ],
-    "filter.lay": [
-      "i",
+    "filmLab.clear": [],
+    "filmLab.keep": [],
+    "filmLab.mark": [
+      "strip",
+      "frame",
+      "points",
+      "tool",
+      "width"
+    ],
+    "filmLab.movie": [],
+    "filmLab.open": [
       "value"
+    ],
+    "filmLab.put": [
+      "value"
+    ],
+    "filmLab.set": [
+      "control",
+      "value"
+    ],
+    "filmLab.sheet": [],
+    "filmLab.source": [
+      "strip",
+      "value"
+    ],
+    "filmLab.unmark": [
+      "strip"
+    ],
+    "filter.lay": [
+      "path"
     ],
     "filter.record": [
       "places",
-      "name",
-      "value"
+      "name"
     ],
     "filter.type": [
       "value",
       "which",
-      "cut",
-      "res",
+      "cutoff",
+      "resonance",
       "shape"
     ],
     "filter.wander": [
-      "seed",
-      "value"
+      "seed"
     ],
-    "fm.bankSave": [
-      "value"
-    ],
+    "fm.bankSave": [],
     "fm.export": [
-      "k",
-      "value"
+      "operator"
     ],
     "fm.exportBank": [
-      "k",
-      "value"
+      "operator"
     ],
-    "fm.import": [
-      "value"
-    ],
-    "fm.listen": [
-      "value"
-    ],
+    "fm.import": [],
+    "fm.listen": [],
     "fm.name": [
-      "k",
+      "operator",
       "value"
     ],
     "fm.send": [
-      "k",
-      "value"
+      "operator"
     ],
     "fm.slotHear": [
-      "i",
-      "value"
+      "slot"
     ],
     "fm.slotMove": [
-      "i",
-      "d",
-      "value"
+      "slot",
+      "by"
     ],
     "fm.slotName": [
-      "i",
+      "slot",
       "value"
     ],
     "fm.slotSend": [
-      "i",
-      "t",
-      "value"
+      "slot",
+      "track"
     ],
     "fm.slotStore": [
-      "i",
-      "value"
+      "slot"
     ],
     "fm.value": [
-      "k",
-      "i",
+      "operator",
+      "number",
       "value"
     ],
     "follow.adopt": [
-      "t",
-      "value"
+      "track"
     ],
-    "follow.all": [
-      "value"
-    ],
-    "follow.none": [
-      "value"
-    ],
+    "follow.all": [],
+    "follow.none": [],
     "fork.chord": [
       "cents",
       "to",
-      "l",
-      "value"
+      "length"
     ],
     "fork.scale": [
       "cents",
       "period",
       "where",
-      "t",
+      "track",
       "part",
       "weak",
-      "name",
-      "value"
+      "name"
     ],
     "fork.set": [
       "key",
       "value",
-      "t"
+      "track"
     ],
     "fork.use": [
       "preset",
-      "t",
-      "fresh",
-      "value"
+      "track",
+      "fresh"
     ],
     "form.go": [
-      "i",
-      "value"
+      "scene"
     ],
-    "form.take": [
-      "value"
-    ],
+    "form.take": [],
     "form.wander": [
-      "seed",
-      "value"
+      "seed"
     ],
     "fourth.add": [
       "kind",
       "teeth",
-      "value"
+      "by",
+      "at",
+      "on",
+      "x",
+      "y",
+      "to",
+      "track"
     ],
     "fourth.bare": [
       "part",
-      "value"
+      "track"
     ],
     "fourth.chain": [
       "part",
       "from",
-      "value"
+      "track"
     ],
-    "fourth.keep": [
-      "value"
+    "fourth.choose": [
+      "control",
+      "value",
+      "track"
     ],
+    "fourth.clear": [],
+    "fourth.keep": [],
     "fourth.move": [
       "part",
       "pin",
       "turn",
       "tongue",
       "high",
-      "value"
+      "track"
     ],
     "fourth.pin": [
       "part",
       "turn",
       "tongue",
       "high",
-      "value"
+      "track"
     ],
     "fourth.place": [
       "part",
-      "value"
+      "by",
+      "at",
+      "on",
+      "x",
+      "y",
+      "to",
+      "track"
     ],
-    "fourth.play": [
-      "value"
-    ],
+    "fourth.play": [],
     "fourth.print": [
-      "t",
-      "value"
+      "track"
+    ],
+    "fourth.put": [
+      "value",
+      "track"
     ],
     "fourth.restep": [
       "part",
       "step",
       "turn",
       "high",
+      "track"
+    ],
+    "fourth.set": [
+      "control",
+      "track",
       "value"
     ],
     "fourth.sound": [
       "part",
-      "value"
+      "value",
+      "track"
     ],
     "fourth.stairs": [
       "part",
-      "value"
+      "value",
+      "track"
     ],
     "fourth.step": [
       "part",
       "turn",
       "high",
-      "value"
+      "track"
     ],
-    "fourth.stop": [
-      "value"
-    ],
+    "fourth.stop": [],
     "fourth.take": [
       "part",
-      "value"
+      "track"
     ],
     "fourth.unpin": [
       "part",
       "pin",
-      "value"
+      "track"
     ],
     "fourth.unstep": [
       "part",
       "step",
-      "value"
+      "track"
     ],
     "fourth.use": [
-      "value"
+      "value",
+      "track"
     ],
     "free.clipAdd": [
-      "t",
-      "clip",
-      "value"
+      "track",
+      "clip"
     ],
     "free.clipMove": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
       "start",
-      "was",
-      "value"
+      "was"
     ],
     "free.clipRemove": [
-      "t",
-      "k",
-      "id",
-      "value"
+      "track",
+      "clip",
+      "id"
     ],
     "free.clipResize": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
       "start",
-      "dur",
+      "length",
       "offset",
-      "was",
-      "value"
+      "was"
     ],
     "free.clipSet": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "set",
-      "value"
+      "set"
     ],
     "free.clipSplit": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "at",
-      "value"
+      "at"
     ],
     "free.clipWarp": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "warpPts",
-      "value"
+      "warpPoints"
     ],
     "free.noteAdd": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "note",
-      "value"
+      "note"
     ],
     "free.noteEdit": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "i",
       "note",
-      "value"
+      "settings"
     ],
     "free.noteRemove": [
-      "t",
-      "k",
+      "track",
+      "clip",
       "id",
-      "i",
-      "value"
+      "note"
     ],
     "fx.add": [
       "value"
     ],
     "fx.boost": [
-      "k",
+      "effect",
       "value"
     ],
     "fx.div": [
-      "k",
+      "effect",
       "value"
     ],
     "fx.feed": [
-      "k",
+      "effect",
       "value"
     ],
     "fx.init": [
-      "k",
-      "value"
+      "effect"
     ],
     "fx.order": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "fx.param": [
-      "j",
-      "k",
+      "setting",
+      "effect",
       "value"
     ],
     "fx.ret": [
-      "k",
+      "effect",
       "value"
     ],
-    "fx.reverbLast": [
-      "value"
-    ],
+    "fx.reverbLast": [],
     "fx.sync": [
-      "k",
-      "value"
+      "effect"
     ],
     "fx.type": [
-      "k",
+      "effect",
       "value"
     ],
     "game.make": [
-      "text",
+      "text"
+    ],
+    "glitches.copy": [],
+    "glitchLab.choose": [
+      "control",
       "value"
     ],
-    "go.to": [
-      "address",
+    "glitchLab.clear": [],
+    "glitchLab.keep": [],
+    "glitchLab.movie": [],
+    "glitchLab.open": [
       "value"
+    ],
+    "glitchLab.put": [
+      "value"
+    ],
+    "glitchLab.set": [
+      "control",
+      "value"
+    ],
+    "glitchLab.setWipe": [],
+    "glitchLab.sheet": [],
+    "glitchLab.source": [
+      "strip",
+      "value"
+    ],
+    "go.all": [],
+    "go.arrange": [],
+    "go.back": [],
+    "go.chords": [],
+    "go.close": [],
+    "go.design": [],
+    "go.files": [],
+    "go.map": [],
+    "go.mix": [],
+    "go.mod": [],
+    "go.notes": [],
+    "go.place": [
+      "id"
+    ],
+    "go.places": [
+      "text"
+    ],
+    "go.shell": [
+      "name"
+    ],
+    "go.side": [
+      "on"
+    ],
+    "go.song": [],
+    "go.sound": [],
+    "go.studios": [],
+    "go.table": [],
+    "go.to": [
+      "address"
+    ],
+    "go.vid": [],
+    "go.where": [],
+    "go.zoom": [
+      "by"
     ],
     "graphical.cell": [
       "step",
       "row",
-      "on",
+      "on"
+    ],
+    "graphical.choose": [
+      "control",
       "value"
     ],
+    "graphical.clear": [],
     "graphical.discs": [
       "to",
-      "t",
-      "value"
+      "track"
     ],
     "graphical.keep": [
-      "t",
+      "track"
+    ],
+    "graphical.play": [],
+    "graphical.put": [
       "value"
     ],
-    "graphical.play": [
-      "value"
-    ],
-    "graphical.rhythmicon": [
-      "value"
-    ],
-    "graphical.stop": [
-      "value"
-    ],
-    "graphical.wipe": [
-      "value"
-    ],
+    "graphical.rhythmicon": [],
+    "graphical.stop": [],
+    "graphical.wipe": [],
     "groove.save": [
       "value"
     ],
-    "group.add": [
-      "value"
-    ],
+    "group.add": [],
     "group.drums": [
-      "t",
-      "value"
+      "track"
     ],
     "group.eq": [
       "band",
-      "g",
+      "bus",
       "value"
     ],
     "group.eqOn": [
-      "g",
-      "value"
+      "bus"
     ],
     "group.fbLoop": [
-      "g",
+      "bus",
       "value"
     ],
     "group.level": [
-      "g",
+      "bus",
       "value"
     ],
     "group.mute": [
-      "g",
-      "value"
+      "bus"
     ],
     "group.out": [
-      "g",
+      "bus",
       "value"
     ],
     "group.pan": [
-      "g",
+      "bus",
       "value"
     ],
     "group.remove": [
-      "g",
-      "value"
+      "bus"
     ],
     "group.rename": [
-      "g",
+      "bus",
       "value"
     ],
     "group.select": [
-      "g",
-      "value"
+      "bus"
     ],
     "group.send": [
-      "g",
-      "k",
+      "bus",
+      "send",
       "value"
     ],
     "group.sendPre": [
-      "g",
-      "k",
-      "value"
+      "bus",
+      "send"
     ],
     "group.solo": [
-      "g",
-      "value"
+      "bus"
     ],
-    "group.studio": [
-      "value"
-    ],
+    "group.studio": [],
     "group.vca": [
-      "g",
+      "bus",
       "value"
     ],
     "hand.lane": [
-      "dst",
+      "target",
       "what",
       "to",
-      "p",
-      "t",
-      "value"
+      "pattern",
+      "track"
     ],
     "hand.notes": [
       "to",
       "pad",
-      "p",
-      "t",
-      "value"
+      "pattern",
+      "track"
     ],
     "hand.set": [
       "key",
       "value",
-      "t"
+      "track"
     ],
     "hand.use": [
       "preset",
-      "t",
-      "fresh",
-      "value"
+      "track",
+      "fresh"
     ],
     "hand.wipe": [
-      "t",
-      "value"
+      "track"
     ],
     "hand.write": [
       "strokes",
       "beats",
       "fresh",
-      "t",
-      "value"
+      "track"
     ],
     "hear.add": [
-      "made",
-      "value"
+      "made"
     ],
-    "hear.keep": [
-      "value"
-    ],
+    "hear.keep": [],
     "hear.part": [
-      "n",
-      "on",
-      "value"
+      "part",
+      "on"
     ],
     "hear.pick": [
-      "i",
-      "value"
+      "choice"
     ],
     "hear.set": [
-      "k",
+      "setting",
       "value"
     ],
     "hear.tap": [
-      "at",
-      "value"
+      "at"
     ],
     "init.part": [
-      "i",
-      "value"
+      "part"
     ],
     "insert.add": [
-      "t",
+      "track",
       "type",
       "slot",
       "pad",
-      "g",
-      "loss",
-      "value"
+      "bus",
+      "loss"
     ],
     "insert.bypass": [
       "slot",
-      "t",
+      "track",
       "pad",
-      "g",
-      "loss",
-      "value"
+      "bus",
+      "loss"
     ],
     "insert.copy": [
       "slot",
-      "t",
+      "track",
       "to",
-      "toT",
+      "toTrack",
       "pad",
-      "g",
-      "value"
+      "bus"
     ],
     "insert.duration": [
-      "t",
+      "track",
       "pad",
-      "g",
+      "bus",
       "slot",
       "value"
     ],
     "insert.fir": [
-      "k",
+      "tap",
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g",
+      "bus",
       "loss"
     ],
     "insert.gate": [
-      "k",
+      "step",
       "slot",
-      "t",
+      "track",
       "pad",
-      "g",
-      "loss",
-      "value"
+      "bus",
+      "loss"
     ],
     "insert.key": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g"
+      "bus"
     ],
     "insert.keyHp": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g"
+      "bus"
     ],
     "insert.lay": [
-      "t",
+      "track",
       "slot",
-      "i",
-      "value"
+      "path"
     ],
     "insert.makeRoom": [
-      "t",
+      "track",
       "key",
-      "keyPad",
-      "value"
+      "keyPad"
     ],
     "insert.mix": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g",
+      "bus",
       "loss"
     ],
     "insert.mode": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g",
+      "bus",
       "loss"
     ],
     "insert.move": [
       "slot",
-      "t",
+      "track",
       "to",
-      "toT",
+      "toTrack",
       "pad",
-      "g",
-      "value"
+      "bus"
     ],
-    "insert.param": [],
-    "insert.path": [
-      "t",
+    "insert.param": [
+      "setting",
       "slot",
-      "places",
-      "value"
+      "track",
+      "value",
+      "pad",
+      "bus",
+      "loss"
+    ],
+    "insert.path": [
+      "track",
+      "slot",
+      "places"
     ],
     "insert.prog": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g",
+      "bus",
       "loss"
     ],
     "insert.program": [
-      "prog",
-      "t",
+      "program",
+      "track",
       "slot",
-      "p",
-      "g",
-      "loss",
-      "value"
+      "knobs",
+      "bus",
+      "loss"
     ],
     "insert.remove": [
       "slot",
-      "t",
+      "track",
       "keep",
       "pad",
-      "g",
-      "loss",
-      "value"
+      "bus",
+      "loss"
     ],
     "insert.type": [
       "slot",
-      "t",
+      "track",
       "value",
       "pad",
-      "g",
+      "bus",
       "loss"
     ],
     "insert.wander": [
-      "t",
+      "track",
       "slot",
-      "seed",
-      "value"
+      "seed"
     ],
     "instrument.assign": [
-      "t",
-      "key",
-      "value"
+      "track",
+      "key"
     ],
     "instrument.cc": [
-      "t",
-      "cc",
-      "key",
-      "value"
+      "track",
+      "controller",
+      "key"
     ],
     "instrument.notes": [
-      "t",
+      "track",
       "value"
     ],
     "instrument.put": [
-      "t",
-      "data",
-      "value"
+      "track",
+      "data"
     ],
     "instrument.release": [
-      "t",
-      "key",
-      "value"
+      "track",
+      "key"
     ],
     "instrument.state": [
-      "t",
-      "state",
-      "value"
+      "track",
+      "state"
     ],
     "io.bus.add": [
-      "dir",
+      "way",
       "name",
       "width",
-      "firstCh",
-      "value"
+      "firstChannel"
     ],
     "io.bus.remove": [
-      "dir",
-      "index",
-      "value"
+      "way",
+      "index"
     ],
     "io.bus.rename": [
-      "dir",
+      "way",
       "index",
-      "name",
-      "value"
+      "name"
     ],
     "io.hwInsert.set": [
       "sendBus",
       "returnBus",
       "latencySamples",
-      "calibrated",
-      "value"
+      "calibrated"
     ],
     "io.lowLatency": [
       "limitMs",
-      "active",
-      "value"
+      "active"
     ],
     "io.midi.set": [
       "portId",
@@ -5547,398 +5519,356 @@
       "enabled",
       "clock",
       "sync",
-      "mpe",
+      "expression",
       "channel",
-      "offsetMs",
-      "value"
+      "offsetMs"
     ],
     "io.track.arm": [
-      "t",
+      "track",
       "value"
     ],
     "io.track.cueSend": [
-      "t",
+      "track",
       "cue",
       "value"
     ],
     "io.track.inputBus": [
-      "t",
+      "track",
       "value"
     ],
     "io.track.monitor": [
-      "t",
+      "track",
       "value"
     ],
     "io.track.outputBus": [
-      "t",
+      "track",
       "value"
     ],
     "jam.accept": [
-      "code",
-      "value"
+      "code"
     ],
     "jam.join": [
       "room",
       "mode",
-      "url",
-      "value"
+      "url"
     ],
-    "jam.leave": [
-      "value"
-    ],
+    "jam.leave": [],
     "jam.name": [
       "value"
     ],
-    "jam.offer": [
-      "value"
-    ],
-    "jam.sync": [
-      "value"
-    ],
-    "jam.syncPlay": [
-      "value"
-    ],
+    "jam.offer": [],
+    "jam.sync": [],
+    "jam.syncPlay": [],
     "keys.hear": [
       "notes",
-      "t",
-      "ms",
-      "vel",
-      "value"
+      "track",
+      "length",
+      "velocity"
     ],
     "keys.modwheel": [
       "value"
     ],
     "keys.note": [
       "key",
-      "n",
+      "pitch",
       "on",
-      "tap",
-      "value"
+      "tap"
     ],
-    "keys.octDown": [
-      "value"
-    ],
-    "keys.octUp": [
-      "value"
-    ],
+    "keys.octDown": [],
+    "keys.octUp": [],
     "keys.play": [
-      "n",
+      "pitch",
       "on",
       "tap",
-      "vel",
-      "own",
-      "value"
+      "velocity",
+      "own"
     ],
     "lane.add": [
-      "dst",
-      "value"
+      "target"
     ],
     "lane.automate": [
-      "dst",
-      "t",
-      "value"
+      "target",
+      "track"
+    ],
+    "lane.clear": [
+      "lane"
     ],
     "lane.draw": [
-      "dst",
-      "vals",
-      "points",
-      "value"
+      "target",
+      "values",
+      "points"
     ],
     "lane.dst": [
-      "dst",
-      "j",
-      "value"
+      "target",
+      "lane"
     ],
     "lane.humanize": [
       "amount",
-      "j",
-      "seed",
-      "value"
+      "lane",
+      "seed"
     ],
     "lane.intensity": [
-      "j",
+      "lane",
       "value"
     ],
+    "lane.invert": [
+      "lane"
+    ],
     "lane.length": [
-      "j",
+      "lane",
       "value"
     ],
     "lane.line": [
-      "j",
-      "s0",
-      "s1",
-      "v0",
-      "v1",
-      "value"
+      "lane",
+      "from",
+      "to",
+      "low",
+      "high"
     ],
     "lane.on": [
-      "j",
-      "value"
+      "lane"
     ],
     "lane.play": [
-      "j",
-      "v",
-      "value"
+      "lane",
+      "mode"
+    ],
+    "lane.ramp": [
+      "lane"
     ],
     "lane.randomize": [
-      "j",
-      "seed",
-      "value"
+      "lane",
+      "seed"
     ],
     "lane.remove": [
-      "j",
-      "value"
+      "lane"
     ],
     "lane.set": [
-      "j",
-      "s",
-      "v",
+      "lane",
+      "step",
       "value"
     ],
     "lane.shape": [
-      "j",
+      "lane",
       "value"
+    ],
+    "lane.smooth": [
+      "lane"
     ],
     "lfo.delay": [
-      "k",
-      "value"
-    ],
-    "lfo.depth": [
-      "k",
-      "value"
-    ],
-    "lfo.glide": [
-      "k",
-      "value"
-    ],
-    "lfo.phase": [
-      "k",
-      "value"
-    ],
-    "lfo.point": [
-      "k",
-      "i",
-      "at",
-      "level",
-      "bend",
-      "value"
-    ],
-    "lfo.pointAdd": [
-      "k",
-      "at",
-      "level",
-      "value"
-    ],
-    "lfo.pointRemove": [
-      "k",
-      "i",
-      "value"
-    ],
-    "lfo.pos": [
-      "k",
-      "value"
-    ],
-    "lfo.posY": [
-      "k",
-      "value"
-    ],
-    "lfo.posZ": [
-      "k",
-      "value"
-    ],
-    "lfo.put": [
-      "k",
       "lfo",
       "value"
     ],
+    "lfo.depth": [
+      "lfo",
+      "value"
+    ],
+    "lfo.glide": [
+      "lfo",
+      "value"
+    ],
+    "lfo.phase": [
+      "lfo",
+      "value"
+    ],
+    "lfo.point": [
+      "lfo",
+      "step",
+      "at",
+      "level",
+      "bend"
+    ],
+    "lfo.pointAdd": [
+      "lfo",
+      "at",
+      "level"
+    ],
+    "lfo.pointRemove": [
+      "lfo",
+      "step"
+    ],
+    "lfo.pos": [
+      "lfo",
+      "value"
+    ],
+    "lfo.posY": [
+      "lfo",
+      "value"
+    ],
+    "lfo.posZ": [
+      "lfo",
+      "value"
+    ],
+    "lfo.put": [
+      "lfo",
+      "settings"
+    ],
     "lfo.rate": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.record": [
-      "k",
+      "lfo",
       "places",
-      "name",
-      "value"
+      "name"
     ],
     "lfo.retrig": [
-      "k",
-      "value"
+      "lfo"
     ],
     "lfo.runs": [
-      "k",
-      "how",
-      "value"
+      "lfo",
+      "how"
     ],
     "lfo.shape": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.skew": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.step": [
-      "i",
-      "k",
+      "step",
+      "lfo",
       "value"
     ],
     "lfo.steps": [
-      "k",
-      "n",
-      "value"
+      "lfo",
+      "steps"
     ],
     "lfo.sync": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.table": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.uni": [
-      "k",
-      "value"
+      "lfo"
     ],
     "lfo.wait": [
-      "k",
+      "lfo",
       "value"
     ],
     "lfo.wander": [
-      "k",
-      "seed",
-      "value"
+      "lfo",
+      "seed"
     ],
     "library.alike": [
       "id",
-      "t",
+      "track",
       "pad",
       "clip",
       "toward",
       "kind",
-      "max",
-      "value"
+      "max"
     ],
     "library.find": [
       "text",
       "shelf",
-      "max",
-      "value"
+      "max"
     ],
     "library.forget": [
-      "id",
-      "value"
+      "id"
     ],
     "library.hear": [
       "id",
-      "point",
-      "value"
+      "point"
     ],
-    "library.hush": [
-      "value"
-    ],
+    "library.hush": [],
     "library.keep": [
       "value"
     ],
     "library.point": [
-      "on",
-      "value"
+      "on"
     ],
     "library.use": [
       "id",
-      "t",
+      "track",
       "pad",
       "clip",
-      "add",
-      "value"
+      "add"
     ],
     "life.cell": [
       "step",
       "row",
-      "on",
-      "value"
+      "on"
     ],
     "life.cells": [
-      "cells",
+      "cells"
+    ],
+    "life.choose": [
+      "control",
       "value"
     ],
-    "life.grow": [
-      "value"
-    ],
+    "life.clear": [],
+    "life.grow": [],
     "life.keep": [
-      "t",
-      "as",
-      "value"
+      "track",
+      "as"
     ],
     "life.play": [
-      "t",
+      "track"
+    ],
+    "life.put": [
       "value"
     ],
     "life.rule": [
       "value"
     ],
+    "life.set": [
+      "control",
+      "value"
+    ],
     "life.shape": [
       "value"
     ],
-    "life.stop": [
-      "value"
-    ],
+    "life.stop": [],
     "limits.converter": [
       "value"
     ],
     "limits.preset": [
-      "name",
-      "value"
+      "name"
     ],
     "limits.set": [
       "key",
       "value"
     ],
     "line.flip": [
-      "way",
-      "value"
+      "way"
     ],
     "line.hear": [
-      "part",
-      "value"
+      "part"
     ],
-    "line.keep": [
-      "value"
-    ],
+    "line.keep": [],
     "line.lay": [
       "name",
-      "take",
-      "value"
+      "take"
     ],
     "line.low": [
-      "d",
-      "value"
+      "degree"
     ],
     "line.note": [
-      "i",
-      "d",
+      "note",
+      "by",
       "on",
       "long",
       "from",
-      "grace",
-      "value"
+      "grace"
     ],
     "line.pick": [
-      "name",
-      "value"
+      "name"
     ],
     "line.play": [
-      "d",
-      "value"
+      "degree"
     ],
     "line.set": [
       "what",
       "value",
-      "d"
+      "by"
     ],
     "line.use": [
-      "id",
-      "value"
+      "id"
     ],
     "loop.bar": [
       "value"
@@ -5947,203 +5877,156 @@
       "value"
     ],
     "loop.clear": [
-      "k",
-      "value"
+      "loop"
     ],
-    "loop.cycle": [
-      "value"
-    ],
+    "loop.cycle": [],
     "loop.double": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.dub": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.fade": [
-      "k",
+      "loop",
       "value"
     ],
     "loop.half": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.keep": [
-      "k",
-      "value"
+      "loop"
     ],
-    "loop.learn": [
-      "value"
-    ],
+    "loop.learn": [],
     "loop.length": [
-      "k",
+      "loop",
       "value"
     ],
     "loop.level": [
-      "k",
+      "loop",
       "value"
     ],
-    "loop.monitor": [
-      "value"
-    ],
+    "loop.monitor": [],
     "loop.pick": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.play": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.rec": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.redo": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.reverse": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.stop": [
-      "k",
-      "value"
+      "loop"
     ],
     "loop.track": [
-      "k",
+      "loop",
       "value"
     ],
     "loop.trim": [
       "value"
     ],
     "loop.undo": [
-      "k",
-      "value"
+      "loop"
     ],
     "loss.age": [
-      "k",
-      "value"
+      "loop"
     ],
-    "loss.capture": [
-      "value"
-    ],
+    "loss.capture": [],
     "loss.dry": [
       "value"
     ],
     "loss.grid": [
-      "k",
-      "tracks",
-      "value"
+      "loop",
+      "tracks"
     ],
     "loss.length": [
-      "k",
+      "loop",
       "value",
       "tracks"
     ],
     "loss.listen": [
-      "k",
-      "key",
-      "value"
+      "loop",
+      "key"
     ],
     "loss.phase": [
-      "k",
-      "value"
+      "loop"
     ],
     "loss.reset": [
-      "k",
-      "value"
+      "loop"
     ],
     "loss.send": [
-      "k",
-      "t",
+      "loop",
+      "track",
       "value"
     ],
     "loss.set": [
-      "k",
+      "loop",
       "key",
       "value"
     ],
     "loss.source": [
-      "k",
-      "value"
+      "loop"
     ],
-    "loss.stopAll": [
-      "value"
-    ],
-    "machine.archive": [
-      "value"
-    ],
+    "loss.stopAll": [],
+    "machine.archive": [],
     "machine.dac": [
       "value"
     ],
-    "machine.gm": [
-      "value"
-    ],
-    "machine.led": [
-      "value"
-    ],
-    "macro.cancel": [
-      "value"
-    ],
-    "macro.delete": [
-      "name",
-      "value"
-    ],
+    "machine.gm": [],
+    "machine.led": [],
+    "macro.cancel": [],
     "macro.edit": [
       "name",
-      "text",
-      "value"
+      "text"
     ],
     "macro.key": [
       "name",
-      "key",
-      "value"
+      "key"
+    ],
+    "macro.remove": [
+      "name"
     ],
     "macro.run": [
       "name",
-      "values",
-      "value"
+      "values"
     ],
     "macro.start": [
-      "name",
-      "value"
+      "name"
     ],
     "macro.stop": [
-      "name",
-      "value"
+      "name"
     ],
     "mangle.add": [
-      "op",
-      "type",
-      "value"
+      "operator",
+      "type"
     ],
     "mangle.bypass": [
-      "i",
-      "op",
-      "value"
+      "slot",
+      "operator"
     ],
     "mangle.left": [
-      "i",
-      "op",
-      "value"
+      "slot",
+      "operator"
     ],
     "mangle.param": [
-      "i",
-      "k",
-      "op",
+      "slot",
+      "setting",
+      "operator",
       "value"
     ],
     "mangle.remove": [
-      "i",
-      "op",
-      "value"
+      "slot",
+      "operator"
     ],
     "mangle.right": [
-      "i",
-      "op",
-      "value"
+      "slot",
+      "operator"
     ],
     "mangle.saveSet": [
       "value"
@@ -6153,29 +6036,24 @@
       "name",
       "timeBase",
       "at",
-      "color",
-      "value"
+      "color"
     ],
     "marker.remove": [
       "id",
-      "index",
-      "value"
+      "index"
     ],
     "midi.clock": [
-      "p",
-      "value"
+      "port"
     ],
     "midi.clockIn": [
       "value"
     ],
     "midi.learn": [
       "at",
-      "cc",
-      "value"
+      "controller"
     ],
     "midi.move": [
-      "cc",
-      "v",
+      "controller",
       "value"
     ],
     "midi.mpe": [
@@ -6185,336 +6063,314 @@
       "value"
     ],
     "midi.offset": [
-      "p",
+      "port",
       "value"
     ],
     "midi.port": [
-      "p",
+      "port",
       "value"
     ],
     "midi.source": [
       "value"
     ],
-    "midi.web": [
-      "value"
-    ],
+    "midi.web": [],
     "mishear.again": [
-      "seed",
-      "value"
+      "seed"
     ],
     "mishear.how": [
-      "how",
-      "value"
+      "how"
     ],
     "mishear.keep": [
       "who",
+      "track",
+      "pattern",
       "line",
-      "seed",
-      "value"
+      "seed"
     ],
     "mishear.keepAll": [
+      "track",
+      "pattern",
       "line",
-      "seed",
-      "value"
+      "seed"
     ],
     "mishear.line": [
-      "line",
-      "value"
+      "line"
     ],
     "mishear.move": [
       "who",
-      "to",
-      "value"
+      "to"
     ],
     "mix.ab": [
-      "v",
-      "value"
+      "mix"
     ],
-    "mix.abForget": [
-      "value"
-    ],
+    "mix.abForget": [],
     "mix.aging": [
       "id",
-      "t",
+      "track"
+    ],
+    "mix.bits": [
       "value"
     ],
+    "mix.bus": [],
+    "mix.busAtk": [
+      "value"
+    ],
+    "mix.busHp": [
+      "value"
+    ],
+    "mix.busMake": [
+      "value"
+    ],
+    "mix.busMix": [
+      "value"
+    ],
+    "mix.busRatio": [
+      "value"
+    ],
+    "mix.busRel": [
+      "value"
+    ],
+    "mix.busThr": [
+      "value"
+    ],
+    "mix.ceiling": [
+      "value"
+    ],
+    "mix.comp": [],
     "mix.console": [
       "value"
     ],
     "mix.consoleAmount": [
       "value"
     ],
-    "mix.consoleOff": [
-      "value"
-    ],
+    "mix.consoleOff": [],
+    "mix.dither": [],
     "mix.eq": [
       "band",
       "value"
     ],
-    "mix.eqOn": [
-      "value"
-    ],
+    "mix.eqOn": [],
     "mix.era": [
       "value"
     ],
-    "mix.flat": [
+    "mix.flat": [],
+    "mix.forget": [],
+    "mix.gain": [
       "value"
     ],
-    "mix.forget": [
+    "mix.glue": [
       "value"
     ],
-    "mix.learn": [
-      "value"
-    ],
+    "mix.learn": [],
+    "mix.limiter": [],
     "mix.listen": [
       "value"
     ],
-    "mix.mono": [
+    "mix.mono": [],
+    "mix.monoBass": [],
+    "mix.monoHz": [
       "value"
     ],
     "mix.path": [
-      "places",
-      "value"
+      "places"
     ],
-    "mix.pdc": [
-      "value"
-    ],
-    "mix.reset": [
-      "value"
-    ],
+    "mix.pdc": [],
+    "mix.reset": [],
     "mix.smart": [
       "eq",
-      "inserts",
-      "value"
+      "inserts"
     ],
-    "mix.smartUndo": [
-      "value"
-    ],
-    "mix.summing": [
-      "value"
-    ],
+    "mix.smartUndo": [],
+    "mix.summing": [],
     "mix.summingDrive": [
       "value"
     ],
-    "mix.voiceRoom": [
+    "mix.tape": [
       "value"
     ],
+    "mix.voiceRoom": [],
     "mix.wander": [
-      "seed",
+      "seed"
+    ],
+    "mix.width": [
       "value"
     ],
     "mod.add": [
-      "g",
-      "value"
+      "group"
     ],
     "mod.amt": [
-      "k",
+      "route",
       "value"
     ],
     "mod.dst": [
-      "k",
+      "route",
       "value"
     ],
     "mod.group": [
-      "k",
+      "route",
       "value"
     ],
-    "mod.init": [
-      "value"
-    ],
+    "mod.init": [],
     "mod.modulate": [
-      "dst",
-      "t",
-      "src",
-      "stay",
-      "value"
+      "target",
+      "track",
+      "source",
+      "stay"
     ],
     "mod.remove": [
-      "k",
-      "value"
+      "route"
     ],
     "mod.src": [
-      "k",
+      "route",
       "value"
     ],
     "mod.sweep": [
-      "k",
-      "value"
+      "operator"
     ],
     "mod.via": [
-      "k",
+      "route",
       "value"
     ],
     "mod.wire": [
-      "src",
-      "dst",
-      "amt",
+      "source",
+      "target",
+      "amount",
       "one",
-      "lfo",
-      "value"
+      "lfo"
     ],
     "model.begin": [
-      "name",
-      "value"
+      "name"
     ],
-    "model.choose": [
-      "value"
-    ],
-    "model.clear": [
-      "value"
-    ],
+    "model.choose": [],
+    "model.clear": [],
     "model.compare": [
-      "model",
-      "value"
+      "model"
     ],
-    "model.guess": [
-      "value"
-    ],
+    "model.guess": [],
     "model.keep": [
-      "name",
-      "value"
+      "name"
     ],
-    "model.make": [
-      "value"
-    ],
+    "model.make": [],
     "model.note": [
-      "n",
+      "note",
       "key",
       "start",
-      "end",
-      "value"
+      "end"
     ],
-    "model.open": [
-      "value"
-    ],
+    "model.open": [],
     "model.play": [
-      "n",
-      "on",
-      "value"
+      "note",
+      "on"
     ],
-    "model.record": [
-      "value"
-    ],
-    "model.stop": [
-      "value"
-    ],
+    "model.record": [],
+    "model.stop": [],
     "model.use": [
-      "n",
-      "on",
-      "value"
+      "note",
+      "on"
     ],
     "morph.aimPoint": [
       "x",
       "y",
-      "z",
-      "value"
+      "z"
     ],
-    "morph.clear": [
-      "value"
-    ],
-    "morph.delLeg": [
-      "k",
-      "value"
-    ],
+    "morph.clear": [],
     "morph.from": [
       "axis",
       "value"
     ],
     "morph.leg": [
-      "k",
-      "steps",
-      "value"
+      "leg",
+      "steps"
     ],
     "morph.loop": [
       "value"
     ],
     "morph.move": [
-      "k",
+      "leg",
       "x",
       "y",
-      "z",
-      "value"
+      "z"
     ],
-    "morph.on": [
-      "value"
-    ],
+    "morph.on": [],
     "morph.point": [
       "axis",
-      "k",
+      "leg",
       "value"
+    ],
+    "morph.removeLeg": [
+      "leg"
     ],
     "morph.sync": [
-      "k",
-      "value"
+      "leg"
     ],
     "morph.time": [
-      "k",
+      "leg",
       "sync",
-      "time",
-      "value"
+      "time"
     ],
     "moth.lamp": [
-      "t",
-      "hz",
-      "value"
+      "track",
+      "frequency"
     ],
     "moth.set": [
-      "t",
+      "track",
       "key",
       "value"
     ],
     "moth.use": [
-      "t",
-      "preset",
-      "value"
+      "track",
+      "preset"
     ],
     "motion.add": [
+      "kind",
+      "text",
+      "x",
+      "y",
+      "width",
+      "height",
+      "colour",
+      "count",
       "font",
-      "fit",
-      "value"
+      "fit"
     ],
     "motion.air": [
-      "ch",
-      "key",
-      "value"
+      "layer",
+      "key"
     ],
     "motion.at": [
       "value"
     ],
-    "motion.del": [
+    "motion.bars": [
+      "value"
+    ],
+    "motion.bg": [
       "value"
     ],
     "motion.ease": [
       "value"
     ],
     "motion.home": [
-      "ch",
-      "value"
+      "layer"
     ],
     "motion.key": [
       "x",
       "y",
       "z",
-      "s",
-      "r",
-      "rx",
-      "ry",
-      "p",
-      "g",
-      "value"
+      "size",
+      "turn",
+      "turnX",
+      "turnY",
+      "along",
+      "grow"
     ],
-    "motion.keyDel": [],
     "motion.keyGo": [
-      "d",
-      "value"
+      "by"
     ],
+    "motion.keyRemove": [],
     "motion.layer": [
-      "ch",
-      "value"
+      "layer"
     ],
-    "motion.loop": [
-      "value"
-    ],
+    "motion.loop": [],
     "motion.name": [
       "value"
     ],
@@ -6522,36 +6378,34 @@
       "independent",
       "slot",
       "bars",
-      "palette",
-      "value"
+      "palette"
     ],
     "motion.path": [
-      "pts",
-      "value"
+      "points"
     ],
     "motion.pick": [
       "value"
     ],
     "motion.points": [
-      "pts",
-      "value"
+      "points"
     ],
     "motion.pose": [
       "key",
       "value"
     ],
     "motion.raise": [
-      "d",
-      "value"
+      "by"
     ],
-    "motion.remove": [
-      "value"
-    ],
+    "motion.remove": [],
+    "motion.removeShape": [],
     "motion.scene": [
       "value"
     ],
     "motion.set": [
       "key",
+      "value"
+    ],
+    "motion.slot": [
       "value"
     ],
     "motion.text": [
@@ -6560,314 +6414,285 @@
     "motion.track": [
       "value"
     ],
-    "motion.wait": [
-      "value"
-    ],
-    "neuron.clear": [
-      "value"
-    ],
+    "motion.wait": [],
+    "neuron.clear": [],
     "neuron.route": [
-      "src",
-      "dst",
+      "source",
+      "target",
       "mode",
-      "amt",
-      "value"
+      "amount"
+    ],
+    "newSchool.move": [
+      "slot",
+      "id",
+      "cable",
+      "track",
+      "signal",
+      "port",
+      "amount"
+    ],
+    "newSchool.plug": [
+      "slot",
+      "id",
+      "track",
+      "signal",
+      "port",
+      "amount"
+    ],
+    "newSchool.unplug": [
+      "slot",
+      "id",
+      "cable"
     ],
     "note.add": [
       "mono",
       "notes",
-      "words",
-      "value"
+      "words"
     ],
     "note.arp": [
       "every",
-      "n",
+      "pitch",
       "octaves",
-      "s",
+      "step",
       "seed",
       "to",
-      "v",
-      "way",
-      "value"
+      "velocity",
+      "way"
     ],
     "note.chord": [
-      "l",
-      "n",
-      "s",
+      "length",
+      "pitch",
+      "step",
       "shape",
-      "v",
-      "value"
+      "velocity"
     ],
     "note.edit": [
-      "i",
-      "l",
-      "n",
-      "o",
-      "s",
-      "value"
+      "note",
+      "length",
+      "pitch",
+      "offset",
+      "step"
     ],
     "note.join": [
-      "i",
-      "value"
+      "note"
     ],
     "note.lead": [
-      "i",
+      "note",
       "value"
     ],
     "note.remove": [
-      "i",
-      "value"
+      "note"
     ],
     "note.split": [
-      "i",
-      "at",
-      "value"
+      "note",
+      "at"
     ],
     "note.word": [
-      "i",
+      "note",
       "value"
     ],
-    "notes.abc": [
-      "value"
-    ],
+    "notes.abc": [],
     "notes.erase": [
-      "idxs",
-      "value"
+      "notes"
     ],
     "notes.put": [
-      "notes",
-      "value"
+      "notes"
     ],
     "notes.set": [
-      "to",
-      "value"
+      "to"
     ],
     "notes.shape": [
       "line",
-      "idxs",
-      "value"
+      "notes"
     ],
-    "notes.svg": [
-      "value"
-    ],
+    "notes.svg": [],
     "notes.transpose": [
-      "d",
-      "value"
+      "by"
     ],
     "notice.hear": [
-      "what",
-      "value"
+      "what"
     ],
     "notice.listen": [
-      "t",
+      "track",
       "bar",
-      "bars",
-      "value"
+      "bars"
     ],
     "notice.live": [
-      "t",
-      "value"
+      "track"
     ],
     "notice.print": [
-      "t",
+      "track",
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "notice.set": [
       "key",
       "value"
     ],
-    "notice.stop": [
-      "value"
-    ],
+    "notice.stop": [],
     "notice.use": [
-      "preset",
-      "value"
+      "preset"
     ],
     "op.chorus": [
-      "k",
+      "operator",
       "value"
     ],
     "op.copy": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.init": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.keep": [
-      "k",
+      "operator",
       "value"
     ],
     "op.kind": [
-      "k",
-      "type",
-      "value"
+      "operator",
+      "type"
     ],
     "op.live": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.model": [
-      "k",
+      "operator",
       "set",
-      "inst",
-      "value"
+      "model"
     ],
     "op.modular": [
-      "k",
-      "name",
-      "value"
+      "operator",
+      "name"
     ],
     "op.morph": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.morphAxis": [
-      "k",
+      "operator",
       "value"
     ],
     "op.morphDepth": [
-      "k",
+      "operator",
       "value"
     ],
     "op.partial": [
-      "h",
-      "k",
+      "partial",
+      "operator",
       "value"
     ],
     "op.point": [
-      "k",
+      "operator",
       "x",
       "y",
       "z",
-      "free",
-      "value"
+      "free"
     ],
     "op.put": [
-      "k",
-      "op",
+      "operator",
+      "settings",
       "fresh",
       "off",
-      "set",
-      "value"
+      "set"
     ],
     "op.rack": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.rackKnob": [
-      "k",
-      "n",
+      "operator",
+      "knob",
       "value"
     ],
     "op.resynth": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.rsPartial": [
-      "h",
-      "k",
+      "partial",
+      "operator",
       "value"
     ],
     "op.sample": [
       "group",
-      "k",
-      "value"
+      "operator"
     ],
     "op.select": [
-      "k",
-      "value"
+      "operator"
     ],
     "op.shape": [
-      "k",
+      "operator",
       "table",
-      "x",
-      "value"
+      "x"
     ],
     "op.slice": [
-      "k",
+      "operator",
       "value"
     ],
     "op.table": [
-      "k",
+      "operator",
       "value"
     ],
     "op.trick": [
-      "k",
+      "operator",
       "key",
       "value"
     ],
     "op.value": [
-      "k",
+      "operator",
       "key",
       "value"
     ],
     "pad.eq": [
       "band",
       "pad",
-      "t",
+      "track",
       "value"
     ],
     "pad.eqOn": [
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.level": [
       "pad",
-      "t",
+      "track",
       "value"
     ],
     "pad.mute": [
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.pan": [
       "pad",
-      "t",
+      "track",
       "value"
     ],
     "pad.reset": [
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.select": [
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.send": [
-      "k",
+      "send",
       "pad",
-      "t",
+      "track",
       "value"
     ],
     "pad.sendPre": [
-      "k",
+      "send",
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.solo": [
       "pad",
-      "t",
-      "value"
+      "track"
     ],
     "pad.whole": [
       "what",
       "value"
     ],
-    "paint.addFrame": [
-      "value"
-    ],
+    "paint.addFrame": [],
     "paint.air": [
-      "ch",
-      "value"
+      "layer"
     ],
     "paint.beats": [
       "value",
@@ -6887,82 +6712,110 @@
     "paint.brushHandle": [],
     "paint.brushOutline": [],
     "paint.brushTurn": [],
-    "paint.clear": [
-      "value"
-    ],
+    "paint.clear": [],
     "paint.colour": [
-      "k",
+      "colour",
       "value"
     ],
     "paint.copyColour": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
-    "paint.cycleAdd": [
-      "value"
+    "paint.cycleAdd": [],
+    "paint.cycleFrom": [
+      "cycle"
     ],
-    "paint.cycleDel": [
-      "k",
-      "value"
-    ],
-    "paint.cycleFrom": [],
     "paint.cycleRange": [
       "value"
     ],
+    "paint.cycleRemove": [
+      "cycle"
+    ],
     "paint.cycleSet": [
-      "k",
+      "cycle",
       "key",
       "value"
     ],
-    "paint.delFrame": [
-      "value"
-    ],
-    "paint.exchange": [
-      "value"
-    ],
+    "paint.exchange": [],
     "paint.fg": [
       "value"
     ],
     "paint.frame": [
       "value"
     ],
-    "paint.freeMask": [
-      "value"
-    ],
+    "paint.freeMask": [],
     "paint.grab": [
-      "pts",
-      "value"
+      "points"
     ],
     "paint.gun": [
-      "gun",
+      "channel",
       "value"
     ],
-    "paint.invertMask": [
-      "value"
-    ],
-    "paint.makeSafe": [
-      "value"
-    ],
+    "paint.invertMask": [],
+    "paint.makeSafe": [],
     "paint.mode": [
       "value"
     ],
-    "paint.move.": [
+    "paint.move.cyclic": [
       "value"
     ],
-    "paint.move.draw": [
+    "paint.move.draw": [],
+    "paint.move.dx": [
+      "value"
+    ],
+    "paint.move.dy": [
+      "value"
+    ],
+    "paint.move.dz": [
+      "value"
+    ],
+    "paint.move.ease": [
+      "value"
+    ],
+    "paint.move.eye": [
+      "value"
+    ],
+    "paint.move.hold": [
       "value"
     ],
     "paint.move.place": [
-      "pts",
-      "value"
+      "points"
     ],
     "paint.move.preset": [
       "value"
     ],
-    "paint.new": [
-      "copy",
+    "paint.move.ramp": [
       "value"
+    ],
+    "paint.move.steps": [
+      "value"
+    ],
+    "paint.move.still": [
+      "value"
+    ],
+    "paint.move.trails": [
+      "value"
+    ],
+    "paint.move.turnX": [
+      "value"
+    ],
+    "paint.move.turnY": [
+      "value"
+    ],
+    "paint.move.turnZ": [
+      "value"
+    ],
+    "paint.move.way": [
+      "value"
+    ],
+    "paint.move.x": [
+      "value"
+    ],
+    "paint.move.y": [
+      "value"
+    ],
+    "paint.new": [
+      "copy"
     ],
     "paint.opt": [
       "key",
@@ -6971,747 +6824,665 @@
     "paint.palette": [
       "value"
     ],
-    "paint.photo.drop": [
-      "value"
-    ],
-    "paint.photo.import": [
-      "value"
-    ],
-    "paint.photo.keep": [
-      "value"
-    ],
+    "paint.photo.drop": [],
+    "paint.photo.import": [],
+    "paint.photo.keep": [],
     "paint.photo.set": [
       "key",
       "value"
     ],
-    "paint.photo.take": [
-      "value"
-    ],
+    "paint.photo.take": [],
     "paint.pick": [
-      "pts",
-      "value"
+      "points"
     ],
-    "paint.pickup": [
-      "value"
-    ],
-    "paint.protect": [
-      "value"
-    ],
+    "paint.pickup": [],
+    "paint.protect": [],
+    "paint.removeFrame": [],
     "paint.slot": [
       "value"
     ],
     "paint.spread": [
       "from",
       "to",
-      "cycle",
-      "value"
+      "cycle"
     ],
     "paint.step": [
-      "d",
-      "value"
+      "by"
     ],
     "paint.stroke": [
-      "pts",
+      "points",
       "tool",
-      "fg",
-      "frame",
-      "value"
+      "colour",
+      "frame"
     ],
     "paint.swap": [
-      "a",
-      "b",
-      "value"
+      "from",
+      "to"
     ],
-    "paint.text.brush": [
-      "value"
-    ],
+    "paint.text.brush": [],
     "paint.text.face": [
+      "value"
+    ],
+    "paint.text.outline": [
+      "value"
+    ],
+    "paint.text.shadow": [
+      "value"
+    ],
+    "paint.text.size": [
       "value"
     ],
     "paint.text.words": [
       "value"
     ],
     "paint.tool": [
-      "key",
-      "value"
+      "key"
     ],
     "patch.set": [
-      "fields",
-      "value"
+      "fields"
     ],
     "patch.value": [
       "key",
       "value"
     ],
-    "path.add": [
-      "value"
-    ],
+    "path.add": [],
     "path.addPlace": [
-      "n",
+      "path",
       "x",
       "y",
       "z",
       "time",
-      "at",
-      "value"
-    ],
-    "path.delPlace": [
-      "n",
-      "i",
-      "value"
+      "at"
     ],
     "path.place": [
-      "n",
-      "i",
+      "path",
+      "place",
       "key",
       "value"
     ],
     "path.point": [
-      "n",
+      "path",
       "key",
       "value"
     ],
     "path.remove": [
-      "n",
-      "value"
+      "path"
+    ],
+    "path.removePlace": [
+      "path",
+      "place"
     ],
     "path.set": [
-      "n",
+      "path",
       "places",
       "loop",
-      "rel",
-      "value"
+      "release"
     ],
     "path.tool": [
-      "n",
-      "how",
-      "value"
+      "path",
+      "how"
     ],
     "paths.addPlace": [
-      "i",
+      "path",
       "at",
-      "f",
+      "along",
       "x",
       "y",
-      "z",
-      "value"
+      "z"
     ],
     "paths.clock": [
-      "i",
+      "path",
       "key",
       "value"
     ],
     "paths.colour": [
-      "i",
+      "path",
       "value"
     ],
     "paths.copy": [
-      "i",
-      "value"
-    ],
-    "paths.delete": [
-      "i",
-      "value"
-    ],
-    "paths.delPlace": [
-      "i",
-      "k",
-      "value"
+      "path"
     ],
     "paths.derive": [
-      "i",
+      "path",
       "how",
       "axes",
       "by",
-      "k",
-      "ms",
-      "n",
-      "value"
+      "times",
+      "late",
+      "steps"
     ],
     "paths.free": [
-      "i",
-      "value"
+      "path"
     ],
     "paths.fromMorph": [
-      "k",
-      "value"
+      "operator"
     ],
     "paths.keep": [
-      "n",
-      "value"
+      "path"
     ],
     "paths.lay": [
-      "i",
-      "k",
-      "value"
+      "path",
+      "place"
     ],
     "paths.name": [
-      "i",
+      "path",
       "value"
     ],
     "paths.new": [
-      "name",
-      "value"
+      "name"
     ],
     "paths.place": [
-      "i",
-      "k",
+      "path",
+      "place",
       "x",
       "y",
       "z",
       "time",
-      "smooth",
-      "value"
+      "smooth"
     ],
     "paths.point": [
-      "i",
+      "path",
       "key",
-      "k",
-      "value"
+      "place"
     ],
     "paths.record": [
-      "k",
+      "operator",
       "places",
-      "name",
-      "value"
+      "name"
+    ],
+    "paths.remove": [
+      "path"
+    ],
+    "paths.removePlace": [
+      "path",
+      "place"
     ],
     "paths.save": [
       "name",
       "places",
       "loop",
-      "rel",
-      "value"
+      "release"
     ],
     "paths.tool": [
-      "i",
-      "how",
-      "value"
+      "path",
+      "how"
     ],
-    "pattern.clear": [
-      "value"
-    ],
-    "pattern.delete": [
-      "value"
-    ],
-    "pattern.double": [
-      "value"
-    ],
-    "pattern.dup": [
-      "value"
-    ],
+    "pattern.clear": [],
+    "pattern.double": [],
+    "pattern.duplicate": [],
     "pattern.launch": [
-      "i",
-      "value"
+      "pattern"
     ],
-    "pattern.len": [
+    "pattern.length": [
       "value"
     ],
     "pattern.name": [
       "value"
     ],
-    "pattern.new": [
-      "value"
-    ],
+    "pattern.new": [],
     "pattern.put": [
-      "pattern",
-      "value"
+      "pattern"
     ],
     "pattern.queue": [
-      "t",
+      "track",
       "value",
       "light"
     ],
-    "phrase.fugue": [],
-    "phrase.move": [],
-    "phrase.put": [],
-    "place.air": [
-      "value"
+    "pattern.remove": [],
+    "phrase.fugue": [
+      "voices",
+      "develop",
+      "stage",
+      "tracks",
+      "track",
+      "bar",
+      "bars",
+      "from",
+      "steps"
     ],
-    "place.doppler": [
-      "value"
+    "phrase.move": [
+      "how",
+      "by",
+      "track",
+      "bar",
+      "bars",
+      "from",
+      "steps"
     ],
-    "place.orbit": [
-      "value"
+    "phrase.put": [
+      "text",
+      "style",
+      "track",
+      "bar",
+      "bars",
+      "from",
+      "steps"
     ],
+    "place.air": [],
+    "place.doppler": [],
+    "place.orbit": [],
     "place.path": [
-      "places",
-      "value"
+      "places"
     ],
     "place.render": [
       "value"
     ],
-    "place.reset": [
-      "value"
-    ],
-    "place.still": [
-      "value"
-    ],
+    "place.reset": [],
+    "place.still": [],
     "place.value": [
       "key",
       "value"
     ],
-    "play.duetAnswer": [
-      "value"
-    ],
-    "play.duetClear": [
-      "value"
-    ],
-    "play.duetKeep": [
-      "value"
-    ],
+    "play.duetAnswer": [],
+    "play.duetClear": [],
+    "play.duetKeep": [],
     "play.duetNote": [
-      "deg",
-      "value"
+      "degree"
     ],
     "play.duetStyle": [
-      "style",
-      "value"
+      "style"
     ],
-    "play.gardenCapture": [
-      "value"
-    ],
-    "play.gardenClear": [
-      "value"
-    ],
+    "play.gardenCapture": [],
+    "play.gardenClear": [],
     "play.gardenTool": [
-      "tool",
-      "value"
+      "tool"
     ],
     "play.gardenWeather": [
-      "preset",
-      "value"
+      "preset"
     ],
     "play.pocketMode": [
-      "mode",
-      "value"
+      "mode"
     ],
     "play.pocketOct": [
-      "d",
-      "value"
+      "by"
     ],
     "play.pocketVoice": [
-      "preset",
-      "value"
+      "preset"
     ],
     "play.run": [
-      "on",
-      "value"
+      "on"
     ],
     "play.solarChord": [
-      "dir",
-      "value"
+      "way"
     ],
-    "play.solarCommit": [
-      "value"
-    ],
+    "play.solarCommit": [],
     "play.solarOrbit": [
-      "t",
+      "track",
       "radius",
-      "steps",
-      "value"
+      "steps"
     ],
     "play.stageCue": [
-      "cue",
-      "value"
+      "cue"
     ],
     "play.stageEnergy": [
-      "t",
-      "value"
+      "track"
     ],
     "play.stagePos": [
-      "t",
+      "track",
       "x",
-      "y",
-      "value"
+      "y"
     ],
     "play.storyCaption": [
-      "k",
-      "text",
-      "value"
+      "scene",
+      "text"
     ],
-    "play.storyKeep": [
-      "value"
-    ],
+    "play.storyKeep": [],
     "play.storyMood": [
-      "k",
-      "mood",
-      "value"
+      "scene",
+      "mood"
     ],
     "play.storySelect": [
-      "k",
-      "value"
+      "scene"
     ],
-    "play.subwayClear": [
-      "value"
-    ],
-    "play.subwayCommit": [
-      "value"
-    ],
+    "play.subwayClear": [],
+    "play.subwayCommit": [],
     "play.subwayLine": [
-      "line",
-      "value"
+      "line"
     ],
     "play.subwayStop": [
-      "i",
-      "value"
+      "stop"
     ],
     "plugin.bypass": [
-      "t",
-      "slot",
-      "value"
+      "track",
+      "slot"
     ],
     "plugin.freeze": [
-      "t",
+      "track",
       "slot",
       "frozen",
-      "frozenMediaId",
-      "value"
+      "frozenMediaId"
     ],
     "plugin.load": [
-      "t",
+      "track",
       "slot",
-      "plugin",
-      "value"
+      "plugin"
     ],
     "plugin.macro": [
-      "t",
+      "track",
       "slot",
       "index",
       "value"
     ],
     "plugin.remove": [
-      "t",
-      "slot",
-      "value"
+      "track",
+      "slot"
     ],
     "plugin.state": [
-      "t",
+      "track",
       "slot",
-      "state",
-      "value"
+      "state"
+    ],
+    "pointer.drag": [
+      "on",
+      "at",
+      "to",
+      "via",
+      "keys"
     ],
     "pointer.log": [
-      "most",
-      "value"
+      "most"
+    ],
+    "pointer.over": [
+      "on",
+      "at",
+      "keys"
+    ],
+    "pointer.pinch": [
+      "on",
+      "by",
+      "at"
     ],
     "pointer.play": [
-      "log",
-      "value"
+      "log"
+    ],
+    "pointer.press": [
+      "on",
+      "at",
+      "keys"
+    ],
+    "pointer.rest": [
+      "on",
+      "at",
+      "keys"
+    ],
+    "pointer.scroll": [
+      "on",
+      "x",
+      "y"
     ],
     "pointer.show": [
-      "way",
-      "value"
+      "way"
+    ],
+    "pointer.twice": [
+      "on",
+      "at",
+      "keys"
     ],
     "post.bell": [
-      "t",
-      "value"
+      "track"
     ],
     "post.do": [
       "id",
-      "t",
-      "value"
+      "track"
     ],
     "post.move": [
       "row",
-      "col",
+      "column",
       "toRow",
-      "toCol",
-      "t",
-      "value"
+      "toColumn",
+      "track"
     ],
     "post.nextDoor": [
-      "track",
-      "t",
-      "value"
+      "from",
+      "track"
     ],
     "post.put": [
       "row",
-      "col",
-      "t",
-      "value"
+      "column",
+      "track"
     ],
     "post.snail": [
       "row",
-      "col",
-      "t",
-      "value"
+      "column",
+      "track"
     ],
     "post.use": [
-      "t",
-      "value"
-    ],
-    "preset.delete": [
-      "kind",
-      "name",
-      "value"
+      "track"
     ],
     "preset.hear": [
       "for",
-      "name",
-      "value"
+      "name"
     ],
     "preset.load": [
       "for",
       "name",
       "pad",
       "slot",
-      "t",
-      "op",
-      "value"
+      "track",
+      "operator"
+    ],
+    "preset.remove": [
+      "kind",
+      "name"
     ],
     "prog.chords": [
-      "p",
-      "chords",
-      "value"
+      "progression",
+      "chords"
     ],
-    "prog.dup": [
-      "p",
-      "value"
+    "prog.duplicate": [
+      "progression"
     ],
     "prog.fifth": [
-      "d",
-      "p",
-      "value"
+      "by",
+      "progression"
     ],
     "prog.find": [
-      "pickup",
-      "value"
+      "pickup"
     ],
     "prog.keep": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.lay": [
-      "p",
-      "i",
-      "value"
+      "progression",
+      "path"
     ],
     "prog.library": [
-      "lib",
-      "value"
+      "sequence"
     ],
     "prog.loop": [
-      "p",
-      "value"
+      "progression"
     ],
-    "prog.new": [
-      "value"
-    ],
+    "prog.new": [],
     "prog.parallel": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.path": [
-      "p",
-      "path",
-      "value"
+      "progression",
+      "path"
     ],
     "prog.record": [
-      "p",
-      "places",
-      "value"
+      "progression",
+      "places"
     ],
     "prog.relative": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.remove": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.rename": [
-      "p",
+      "progression",
       "value"
     ],
     "prog.reverse": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.rotate": [
-      "d",
-      "p",
-      "value"
+      "by",
+      "progression"
     ],
     "prog.semitone": [
-      "d",
-      "p",
-      "value"
+      "by",
+      "progression"
     ],
     "prog.set.add": [
-      "i",
+      "sequence",
       "set",
-      "scene",
-      "value"
+      "scene"
     ],
     "prog.set.keep": [
-      "p",
-      "set",
-      "value"
+      "progression",
+      "set"
     ],
     "prog.set.remove": [
-      "i",
-      "set",
-      "value"
+      "sequence",
+      "set"
     ],
     "prog.set.rename": [
-      "i",
+      "sequence",
       "set",
       "value"
     ],
     "prog.smooth": [
-      "p",
-      "value"
+      "progression"
     ],
     "prog.time": [
       "how",
-      "p",
-      "value"
+      "progression"
     ],
     "prog.toArrange": [
-      "k",
-      "p",
-      "value"
+      "scene",
+      "progression"
     ],
     "prog.transpose": [
-      "d",
-      "p",
-      "value"
+      "by",
+      "progression"
     ],
     "prog.wander": [
-      "p",
-      "seed",
-      "value"
+      "progression",
+      "seed"
     ],
     "prog.write": [
       "text",
-      "p",
-      "value"
+      "progression"
     ],
     "rack.apart": [
       "name",
-      "value"
+      "corner"
     ],
     "rack.aux": [
-      "k",
-      "to",
-      "value"
+      "output",
+      "to"
     ],
     "rack.case": [
       "size",
-      "value"
+      "corner"
     ],
     "rack.copy": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
-    "rack.cube": [
-      "value"
-    ],
+    "rack.cube": [],
     "rack.effect": [
-      "t",
-      "value"
+      "track"
     ],
     "rack.face": [
       "name",
       "set",
-      "quick",
-      "value"
+      "quick"
     ],
-    "rack.flat": [],
+    "rack.flat": [
+      "corner"
+    ],
     "rack.inside": [
       "name",
       "run",
-      "args",
-      "value"
+      "args"
     ],
     "rack.instrument": [
       "name",
       "family",
       "slots",
       "module",
-      "replace",
-      "value"
+      "replace"
     ],
     "rack.juice": [
       "value",
-      "quick"
+      "quick",
+      "corner"
     ],
     "rack.keys": [
-      "name",
-      "value"
+      "name"
     ],
     "rack.link": [
       "row",
       "side",
       "line",
       "on",
-      "value"
+      "corner"
     ],
     "rack.look": [
       "name",
-      "value"
+      "corner"
     ],
     "rack.module": [
-      "def",
+      "module",
       "effect",
       "row",
       "before",
       "spot",
-      "value"
+      "corner"
     ],
     "rack.move": [
       "name",
       "row",
       "before",
       "x",
-      "value"
+      "corner"
     ],
     "rack.param": [
       "node",
       "name",
       "value",
       "even",
-      "quick"
+      "quick",
+      "corner"
     ],
     "rack.patch": [
-      "entry",
-      "value"
+      "entry"
     ],
     "rack.program": [
       "name",
-      "id",
-      "value"
+      "id"
     ],
     "rack.remove": [
       "name",
-      "value"
+      "corner"
     ],
     "rack.slider": [
       "id",
-      "dir",
+      "way",
       "port",
       "side",
       "line",
-      "value"
+      "corner"
     ],
     "rack.stage": [
       "node",
-      "k",
+      "stage",
       "quick",
-      "value"
+      "corner"
     ],
     "rack.tune": [
-      "name",
-      "value"
+      "name"
     ],
     "rack.unwire": [
       "cords",
-      "value"
+      "corner"
     ],
     "rack.vary": [
       "amount",
-      "value"
+      "corner"
     ],
     "rack.wire": [
       "from",
@@ -7721,31 +7492,45 @@
       "add",
       "cord",
       "lifted",
+      "corner"
+    ],
+    "radiophonic.choose": [
+      "control",
       "value"
     ],
+    "radiophonic.clear": [],
     "radiophonic.keep": [
-      "name",
-      "value"
+      "name"
     ],
     "radiophonic.play": [
-      "deck",
+      "deck"
+    ],
+    "radiophonic.put": [
       "value"
     ],
-    "radiophonic.stop": [
+    "radiophonic.set": [
+      "control",
       "value"
     ],
-    "radiophonic.wav": [
-      "value"
+    "radiophonic.stop": [],
+    "radiophonic.wav": [],
+    "reference.choose": [
+      "take"
     ],
-    "reference.measure": [
-      "value"
+    "reference.clear": [],
+    "reference.compare": [
+      "on"
     ],
-    "reference.open": [
-      "value"
+    "reference.loop": [
+      "from",
+      "to"
     ],
-    "reference.reach": [
-      "value"
+    "reference.match": [
+      "on"
     ],
+    "reference.measure": [],
+    "reference.open": [],
+    "reference.reach": [],
     "reference.target": [
       "purpose",
       "value"
@@ -7753,17 +7538,14 @@
     "remix.amount": [
       "value"
     ],
-    "remix.dice": [
-      "value"
-    ],
+    "remix.dice": [],
     "remix.edit": [
       "value"
     ],
     "remix.hold": [
-      "v",
-      "value"
+      "hold"
     ],
-    "remix.len": [
+    "remix.length": [
       "value"
     ],
     "remix.mix": [
@@ -7779,219 +7561,143 @@
       "value"
     ],
     "rhythm.density": [
-      "a",
-      "b",
-      "d",
-      "n",
-      "pad",
-      "value"
+      "from",
+      "to",
+      "by",
+      "steps",
+      "pad"
     ],
     "rhythm.feel": [
-      "a",
-      "b",
-      "f",
-      "value"
+      "from",
+      "to",
+      "amount"
     ],
     "rhythm.make": [
-      "a",
-      "b",
-      "n",
+      "from",
+      "to",
+      "steps",
       "pad",
       "x",
       "y",
-      "z",
-      "value"
+      "z"
     ],
     "rhythm.path": [
       "places",
       "sweep",
-      "n",
-      "pad",
-      "value"
+      "steps",
+      "pad"
     ],
+    "roll.brush": [],
     "roll.chord": [
       "value"
     ],
-    "roll.draw": [
-      "value"
-    ],
+    "roll.draw": [],
+    "roll.eraser": [],
     "roll.fold": [
       "value"
     ],
-    "roll.select": [
-      "value"
-    ],
+    "roll.glue": [],
+    "roll.line": [],
+    "roll.loudness": [],
+    "roll.scissors": [],
+    "roll.select": [],
     "roll.snap": [
       "value"
     ],
     "roll.zoom": [
       "axis",
-      "d",
-      "to",
-      "value"
+      "by",
+      "to"
     ],
-    "room.another": [
-      "value"
-    ],
-    "room.apply": [
-      "value"
-    ],
-    "room.back": [
-      "value"
-    ],
-    "room.backtrack": [
-      "value"
-    ],
+    "room.another": [],
+    "room.apply": [],
+    "room.back": [],
+    "room.backtrack": [],
     "room.block": [
-      "name",
-      "value"
+      "name"
     ],
     "room.block.take": [
-      "i",
-      "value"
+      "block"
     ],
     "room.chord": [
-      "d",
-      "value"
+      "degree"
     ],
     "room.chord.clear": [
-      "i",
-      "value"
+      "chord"
     ],
-    "room.chords.play": [
-      "value"
-    ],
+    "room.chords.play": [],
     "room.coach": [
-      "mode",
-      "value"
+      "mode"
     ],
-    "room.compare": [
-      "value"
-    ],
-    "room.copy": [
-      "value"
-    ],
+    "room.compare": [],
+    "room.copy": [],
     "room.ear.pick": [
-      "i",
-      "value"
+      "choice"
     ],
-    "room.ear.play": [
-      "value"
-    ],
-    "room.edit": [
-      "value"
-    ],
-    "room.example": [
-      "value"
-    ],
-    "room.floppy": [
-      "value"
-    ],
-    "room.form.play": [
-      "value"
-    ],
-    "room.fresh": [
-      "value"
-    ],
+    "room.ear.play": [],
+    "room.edit": [],
+    "room.example": [],
+    "room.floppy": [],
+    "room.form.play": [],
+    "room.fresh": [],
     "room.genre": [
-      "name",
-      "value"
+      "name"
     ],
-    "room.hearFix": [
-      "value"
-    ],
-    "room.leave": [
-      "value"
-    ],
-    "room.lesson": [
-      "value"
-    ],
+    "room.hearFix": [],
+    "room.leave": [],
+    "room.lesson": [],
     "room.melody.bars": [
-      "n",
-      "value"
+      "bars"
     ],
-    "room.melody.bed": [
-      "value"
-    ],
-    "room.melody.clear": [
-      "value"
-    ],
-    "room.melody.copy": [
-      "value"
-    ],
+    "room.melody.bed": [],
+    "room.melody.clear": [],
+    "room.melody.copy": [],
     "room.melody.half": [
-      "h",
-      "value"
+      "half"
     ],
-    "room.melody.len": [
-      "d",
-      "value"
+    "room.melody.length": [
+      "by"
     ],
-    "room.melody.minor": [
-      "value"
-    ],
+    "room.melody.minor": [],
     "room.melody.pick": [
-      "s",
-      "value"
+      "step"
     ],
-    "room.melody.roll": [
-      "value"
-    ],
+    "room.melody.roll": [],
     "room.melody.step": [
-      "d",
-      "value"
+      "by"
     ],
     "room.melody.tap": [
-      "s",
-      "n",
-      "l",
-      "value"
+      "step",
+      "pitch",
+      "length"
     ],
     "room.mix.set": [
       "value"
     ],
-    "room.next": [
-      "value"
-    ],
+    "room.next": [],
     "room.open": [
       "name",
-      "genre",
-      "value"
+      "genre"
     ],
     "room.part": [
-      "t",
-      "value"
+      "part"
     ],
     "room.pick": [
-      "s",
-      "value"
+      "step"
     ],
-    "room.play": [
-      "value"
-    ],
-    "room.roll": [
-      "value"
-    ],
-    "room.show": [
-      "value"
-    ],
-    "room.stay": [
-      "value"
-    ],
+    "room.play": [],
+    "room.roll": [],
+    "room.show": [],
+    "room.stay": [],
     "room.step": [
-      "k",
-      "value"
+      "step"
     ],
-    "room.try": [
-      "value"
-    ],
+    "room.try": [],
     "sample.audition": [
-      "group",
-      "value"
+      "group"
     ],
     "sample.chop": [
-      "how",
-      "value"
+      "how"
     ],
     "sample.chopBy": [
       "value"
@@ -8008,60 +7714,41 @@
     "sample.interp": [
       "value"
     ],
-    "sample.loopFind": [
-      "value"
-    ],
-    "sample.loopNext": [
-      "value"
-    ],
-    "sample.play": [
-      "value"
-    ],
-    "sample.resample": [
-      "value"
-    ],
-    "sample.toKeys": [
-      "value"
-    ],
-    "sample.toKit": [
-      "value"
-    ],
+    "sample.loopFind": [],
+    "sample.loopNext": [],
+    "sample.play": [],
+    "sample.resample": [],
+    "sample.toKeys": [],
+    "sample.toKit": [],
     "sample.use": [
       "group",
-      "t",
+      "track",
       "pad",
-      "op",
-      "value"
+      "operator"
     ],
     "scale.write": [
-      "text",
-      "value"
-    ],
-    "scene.delete": [
-      "i",
-      "value"
+      "text"
     ],
     "scene.launch": [
-      "i",
-      "light",
-      "value"
+      "scene",
+      "light"
     ],
     "scene.newProg": [
-      "k",
-      "open",
-      "value"
+      "scene",
+      "open"
     ],
     "scene.now": [
-      "i",
-      "value"
+      "scene"
     ],
     "scene.prog": [
-      "k",
-      "p",
-      "value"
+      "scene",
+      "progression"
+    ],
+    "scene.remove": [
+      "scene"
     ],
     "scene.rename": [
-      "i",
+      "scene",
       "value"
     ],
     "score.begin": [
@@ -8070,375 +7757,356 @@
       "bpm",
       "bars",
       "sound",
-      "name",
-      "value"
+      "name"
     ],
     "score.change": [
+      "bars",
+      "hand",
+      "track",
       "how",
-      "by",
-      "value"
+      "by"
     ],
     "score.chord": [
       "bars",
       "chords",
-      "style",
-      "value"
+      "style"
     ],
     "score.copy": [
+      "bars",
+      "hand",
+      "track",
       "to",
       "times",
       "step",
       "into",
-      "rest",
-      "value"
+      "rest"
     ],
     "score.hear": [
       "bars",
-      "over",
-      "value"
+      "over"
     ],
     "score.quicken": [
+      "bars",
+      "hand",
+      "track",
       "each",
-      "beat",
-      "value"
+      "beat"
     ],
-    "score.read": [],
+    "score.read": [
+      "bars",
+      "hand",
+      "track"
+    ],
     "score.shade": [
+      "bars",
+      "hand",
+      "track",
       "from",
       "to",
       "arch",
       "every",
-      "accent",
-      "value"
+      "accent"
     ],
     "score.under": [
       "bars",
       "chords",
-      "style",
-      "value"
+      "style"
     ],
     "score.write": [
       "bar",
       "right",
       "left",
       "notes",
-      "t",
-      "value"
+      "track"
     ],
     "sdk.builder": [
       "fromRoom",
       "fromPlay",
       "template",
-      "mode",
-      "value"
+      "mode"
     ],
     "sdk.builder.add": [
       "kind",
-      "side",
-      "value"
+      "side"
     ],
-    "sdk.builder.autofix": [
-      "value"
-    ],
-    "sdk.builder.close": [
-      "value"
-    ],
+    "sdk.builder.autofix": [],
+    "sdk.builder.close": [],
     "sdk.builder.codeApply": [
-      "src",
-      "value"
-    ],
-    "sdk.builder.delete": [
-      "path",
-      "value"
+      "source"
     ],
     "sdk.builder.generate": [
-      "idea",
-      "value"
+      "idea"
     ],
     "sdk.builder.llmConfig": [
       "endpoint",
       "apiKey",
       "model",
       "preset",
-      "open",
-      "value"
+      "open"
     ],
     "sdk.builder.mode": [
-      "mode",
-      "value"
+      "mode"
     ],
-    "sdk.builder.openSpl": [
-      "value"
-    ],
+    "sdk.builder.openSpl": [],
     "sdk.builder.paste": [
-      "src",
-      "value"
+      "source"
     ],
-    "sdk.builder.prompt": [
-      "value"
-    ],
-    "sdk.builder.redo": [
-      "value"
-    ],
+    "sdk.builder.prompt": [],
+    "sdk.builder.redo": [],
     "sdk.builder.refine": [
-      "idea",
-      "value"
+      "idea"
     ],
-    "sdk.builder.save": [
-      "value"
+    "sdk.builder.remove": [
+      "path"
     ],
+    "sdk.builder.save": [],
     "sdk.builder.slot": [
-      "slot",
-      "value"
+      "slot"
     ],
     "sdk.builder.template": [
-      "name",
-      "value"
+      "name"
     ],
-    "sdk.builder.undo": [
-      "value"
-    ],
-    "sdk.copySpec": [
-      "value"
-    ],
-    "sdk.exportFloppy": [
-      "value"
-    ],
-    "sdk.list": [
-      "value"
-    ],
-    "sdk.shareUrl": [
-      "value"
-    ],
-    "sdk.validate": [
-      "value"
-    ],
+    "sdk.builder.undo": [],
+    "sdk.copySpec": [],
+    "sdk.exportFloppy": [],
+    "sdk.list": [],
+    "sdk.shareUrl": [],
+    "sdk.validate": [],
     "section.add": [
       "at",
       "bars",
       "blank",
-      "name",
-      "value"
+      "name"
     ],
     "section.append": [
-      "i",
-      "value"
+      "scene"
     ],
-    "section.autoTx": [
-      "value"
-    ],
+    "section.autoTx": [],
     "section.bars": [
       "bars",
-      "k",
-      "value"
+      "section"
     ],
     "section.copy": [
-      "k",
-      "vary",
-      "value"
+      "section",
+      "vary"
     ],
     "section.fitMeter": [
-      "k",
-      "value"
+      "section"
     ],
     "section.ghost": [
-      "k",
-      "value"
+      "section"
     ],
     "section.launch": [
-      "k",
-      "value"
+      "section"
     ],
     "section.move": [
-      "k",
+      "section",
       "to",
-      "copy",
-      "value"
+      "copy"
     ],
     "section.own": [
-      "k",
+      "section",
       "tracks",
       "patterns",
       "here",
       "name",
-      "bars",
-      "value"
+      "bars"
     ],
     "section.pc": [
-      "k",
-      "t",
-      "v",
-      "value"
+      "section",
+      "track",
+      "sound"
     ],
     "section.remove": [
-      "k",
-      "own",
-      "value"
+      "section",
+      "own"
     ],
     "section.scene": [
-      "k",
-      "i",
-      "add",
-      "value"
+      "section",
+      "scene",
+      "add"
     ],
     "section.select": [
-      "k",
-      "show",
-      "value"
+      "section",
+      "show"
     ],
     "section.transition": [
-      "k",
+      "section",
       "mode",
       "steps",
-      "source",
+      "source"
+    ],
+    "section.txAmount": [
+      "section",
       "value"
     ],
-    "section.txLen": [
-      "k",
+    "section.txLength": [
+      "section",
       "value",
       "beat",
       "beats"
     ],
+    "section.txMix": [
+      "section",
+      "value"
+    ],
     "section.unlink": [
-      "k",
-      "value"
+      "section"
     ],
-    "sel.all": [
-      "value"
-    ],
+    "sel.all": [],
     "sel.arp": [
       "every",
       "octaves",
       "seed",
       "to",
-      "way",
-      "value"
+      "way"
     ],
     "sel.chord": [
-      "shape",
-      "value"
+      "shape"
     ],
-    "sel.copy": [
-      "value"
-    ],
+    "sel.copy": [],
     "sel.copyTo": [
-      "dn",
-      "ds",
-      "exact",
-      "value"
+      "up",
+      "later",
+      "exact"
     ],
-    "sel.cut": [
-      "value"
-    ],
-    "sel.delete": [
-      "value"
-    ],
-    "sel.dup": [
-      "value"
-    ],
+    "sel.cut": [],
+    "sel.duplicate": [],
     "sel.field": [
-      "k",
+      "field",
       "value"
     ],
-    "sel.flip": [
-      "value"
-    ],
+    "sel.flip": [],
     "sel.humanize": [
       "amount",
-      "seed",
-      "value"
+      "seed"
     ],
-    "sel.join": [
-      "value"
-    ],
-    "sel.legato": [
-      "value"
-    ],
+    "sel.join": [],
+    "sel.legato": [],
     "sel.length": [
-      "dl",
-      "value"
+      "longer"
     ],
     "sel.louder": [
-      "by",
-      "value"
+      "by"
     ],
     "sel.move": [
-      "dn",
-      "ds",
+      "up",
+      "later",
       "exact",
-      "wrap",
-      "value"
+      "wrap"
     ],
-    "sel.none": [
-      "value"
-    ],
+    "sel.none": [],
     "sel.nudge": [
-      "dn",
-      "ds",
+      "up",
+      "later",
       "exact",
-      "wrap",
-      "value"
+      "wrap"
     ],
     "sel.paste": [
-      "at",
-      "value"
+      "at"
     ],
-    "sel.quantize": [
-      "value"
-    ],
+    "sel.quantize": [],
+    "sel.remove": [],
     "sel.repeat": [
       "every",
       "to",
-      "shape",
-      "value"
+      "shape"
     ],
-    "sel.reverse": [
-      "value"
-    ],
+    "sel.reverse": [],
     "sel.set": [
       "add",
-      "idxs",
-      "value"
+      "notes"
     ],
-    "sel.slide": [
-      "value"
-    ],
-    "sel.split": [
-      "value"
-    ],
+    "sel.slide": [],
+    "sel.split": [],
     "sel.stretch": [
-      "dl",
-      "value"
+      "longer"
     ],
     "sel.strum": [
-      "by",
-      "value"
+      "by"
     ],
     "sel.time": [
       "by",
-      "from",
-      "value"
+      "from"
     ],
     "sel.toggle": [
-      "i",
-      "value"
+      "note"
     ],
     "sel.velocity": [
-      "v",
+      "velocity"
+    ],
+    "signs.across": [
+      "sign",
+      "by"
+    ],
+    "signs.draw": [
+      "kind",
+      "x",
+      "y",
+      "width",
+      "to"
+    ],
+    "signs.keep": [],
+    "signs.lift": [
+      "sign",
+      "by"
+    ],
+    "signs.long": [
+      "sign",
+      "by",
+      "to"
+    ],
+    "signs.mark": [
+      "sign"
+    ],
+    "signs.octave": [
+      "sign",
+      "by"
+    ],
+    "signs.rub": [
+      "sign"
+    ],
+    "signs.set": [
+      "what",
       "value"
     ],
-    "signs.keep": [
-      "value"
+    "signs.shift": [
+      "shape",
+      "x",
+      "y"
+    ],
+    "signs.split": [
+      "place",
+      "sign"
     ],
     "signs.tap": [
-      "at",
-      "value"
+      "at"
+    ],
+    "signs.tilt": [
+      "sign",
+      "by"
     ],
     "signs.use": [
-      "id",
-      "value"
+      "id"
     ],
-    "solid.add": [],
+    "signs.write": [
+      "place",
+      "sign"
+    ],
+    "solid.add": [
+      "kind",
+      "text",
+      "x",
+      "y",
+      "width",
+      "height",
+      "colour",
+      "count",
+      "item",
+      "mesh",
+      "data",
+      "chart"
+    ],
     "solid.amb": [
       "value"
     ],
@@ -8449,80 +8117,84 @@
     "solid.camEase": [
       "value"
     ],
-    "solid.camKey": [
-      "value"
-    ],
-    "solid.camKeyDel": [
-      "value"
-    ],
+    "solid.camKey": [],
+    "solid.camKeyRemove": [],
     "solid.data": [
       "value"
     ],
     "solid.grow": [
-      "beats",
-      "value"
+      "beats"
     ],
-    "solid.import": [
-      "value"
-    ],
+    "solid.import": [],
     "solid.light": [
-      "n",
+      "light",
       "key",
       "value"
     ],
     "solid.spin": [
       "turns",
-      "tip",
-      "value"
+      "tip"
     ],
     "song.audition": [
-      "song",
-      "value"
+      "song"
     ],
     "song.auditionEnd": [
       "keep",
-      "song",
+      "song"
+    ],
+    "song.bpm": [
       "value"
     ],
-    "song.bpm": [],
     "song.edit": [
       "ops",
-      "label",
-      "value"
+      "label"
     ],
-    "song.export": [],
-    "song.exportStop": [
-      "value"
+    "song.export": [
+      "mix",
+      "stems",
+      "stemsThroughMaster",
+      "broadcast",
+      "als",
+      "abl",
+      "dawproject",
+      "midi",
+      "musicxml",
+      "split",
+      "disk",
+      "project",
+      "score",
+      "format",
+      "rate",
+      "range",
+      "from",
+      "to",
+      "tail"
     ],
+    "song.exportStop": [],
     "song.import": [
       "data",
       "text",
       "name",
-      "add",
-      "value"
+      "add"
     ],
-    "song.init": [
-      "value"
-    ],
+    "song.init": [],
     "song.key": [
       "value"
     ],
     "song.load": [
       "song",
-      "fresh",
-      "value"
+      "fresh"
     ],
     "song.master": [
       "value"
     ],
     "song.meter": [
-      "den",
-      "num",
+      "unit",
+      "beats",
       "groups",
       "unmetered",
       "cycleName",
-      "step",
-      "value"
+      "step"
     ],
     "song.mode": [
       "value"
@@ -8530,8 +8202,7 @@
     "song.modulate": [
       "key",
       "move",
-      "scale",
-      "value"
+      "scale"
     ],
     "song.name": [
       "value"
@@ -8543,9 +8214,8 @@
       "value"
     ],
     "song.ref": [
-      "n",
-      "hz",
-      "value"
+      "note",
+      "frequency"
     ],
     "song.scale": [
       "value"
@@ -8556,61 +8226,50 @@
     "song.swing": [
       "value"
     ],
-    "song.tapTempo": [
-      "value"
-    ],
+    "song.tapTempo": [],
     "song.tuning": [
       "value"
     ],
-    "sound.add": [
-      "value"
+    "song.zoom": [
+      "by"
     ],
+    "sound.add": [],
     "sound.algo": [
       "value"
     ],
     "sound.audition": [
       "on",
-      "tap",
-      "value"
+      "tap"
     ],
     "sound.blend": [
       "x",
-      "y",
-      "value"
+      "y"
     ],
-    "sound.blended": [
-      "value"
-    ],
+    "sound.blended": [],
     "sound.builtGm": [
       "value"
     ],
     "sound.builtHybrid": [
-      "name",
-      "value"
+      "name"
     ],
     "sound.edit": [
-      "p",
-      "value"
+      "sound"
     ],
     "sound.feed": [
       "from",
       "to",
       "mode",
-      "amt",
-      "value"
+      "amount"
     ],
     "sound.gm": [
       "value"
     ],
-    "sound.init": [
-      "value"
-    ],
+    "sound.init": [],
     "sound.join": [
       "from",
       "to",
       "mode",
-      "amt",
-      "value"
+      "amount"
     ],
     "sound.keep": [
       "value"
@@ -8619,413 +8278,365 @@
       "value"
     ],
     "sound.pad": [
-      "pad",
-      "value"
+      "pad"
     ],
     "sound.put": [
       "sound",
       "name",
       "lyric",
       "kept",
-      "card",
-      "value"
+      "card"
     ],
     "sound.remove": [
-      "p",
-      "value"
+      "sound"
     ],
-    "sound.round": [
-      "value"
-    ],
+    "sound.round": [],
     "sound.voice": [
-      "k",
-      "op",
-      "value"
+      "voice",
+      "settings"
     ],
-    "spl.action": [
-      "action",
-      "row",
-      "value"
+    "step.accent": [
+      "step"
     ],
-    "spl.applyEffect": [
-      "value"
-    ],
-    "spl.applyVoice": [
-      "value"
-    ],
-    "spl.compare": [
-      "action",
-      "i",
-      "value"
-    ],
-    "spl.control": [
-      "key",
-      "value",
-      "scene"
-    ],
-    "spl.effect": [
-      "k",
-      "value",
-      "source",
-      "hit",
-      "side",
-      "note",
-      "hold",
-      "velocity",
-      "dry",
-      "band"
-    ],
-    "spl.example": [
-      "value"
-    ],
-    "spl.field": [
-      "key",
-      "value",
-      "scene"
-    ],
-    "spl.insert": [
-      "id",
-      "include",
-      "value"
-    ],
-    "spl.listen": [
-      "draft",
-      "value"
-    ],
-    "spl.open": [
-      "name",
-      "preview",
-      "ch",
-      "layer",
-      "bar",
-      "clip",
-      "value"
-    ],
-    "spl.panel": [
-      "value"
-    ],
-    "spl.picture": [
-      "ch",
-      "words",
-      "bypass",
-      "scene",
-      "copy",
-      "at",
-      "source",
-      "playing",
-      "j",
-      "value"
-    ],
-    "spl.recall": [
-      "k",
-      "value"
-    ],
-    "spl.run": [
-      "value"
-    ],
-    "spl.savePicture": [
-      "copy",
-      "only",
-      "value"
-    ],
-    "spl.scope": [
-      "only",
-      "k",
-      "value"
-    ],
-    "spl.test": [
-      "name",
-      "value"
-    ],
-    "spl.text": [
-      "value"
-    ],
-    "spl.tool": [
-      "name",
-      "value"
-    ],
-    "spl.update": [
-      "token",
-      "value"
-    ],
-    "spl.video": [
-      "value"
-    ],
-    "spl.voice": [
-      "k",
-      "value",
-      "source",
-      "hear"
+    "step.gate": [
+      "step"
     ],
     "step.pitch": [
-      "n",
-      "s",
-      "value"
+      "pitch",
+      "step"
+    ],
+    "step.slide": [
+      "step"
+    ],
+    "step.tie": [
+      "step"
     ],
     "step.velocity": [
-      "s",
-      "v",
-      "value"
+      "step",
+      "velocity"
     ],
     "stoats.keep": [
-      "scene",
-      "value"
+      "scene"
     ],
     "stoats.level": [
       "id",
-      "again",
-      "value"
+      "again"
     ],
     "stoats.put": [
       "cells",
-      "t",
-      "p",
-      "value"
+      "track",
+      "pattern"
     ],
     "stoats.row": [
       "pad",
       "row",
-      "t",
-      "p",
-      "value"
+      "track",
+      "pattern"
     ],
     "stoats.shuffle": [
       "value",
-      "t"
+      "track"
     ],
     "studio.keys": [
       "name",
       "card",
-      "k",
-      "t",
-      "group",
-      "value"
+      "keyboard",
+      "track",
+      "group"
     ],
     "studio.put": [
       "name",
       "card",
       "tool",
-      "t",
-      "value"
+      "track"
     ],
     "sub.add": [
-      "hi",
-      "len",
-      "lo",
-      "s",
-      "value"
+      "high",
+      "length",
+      "low",
+      "step"
     ],
     "sub.addVar": [
-      "k",
-      "value"
-    ],
-    "sub.delVar": [
-      "k",
-      "v",
-      "value"
+      "sub"
     ],
     "sub.dissolve": [
-      "k",
-      "g",
-      "value"
+      "sub",
+      "group"
     ],
-    "sub.dupVar": [
-      "k",
-      "value"
+    "sub.duplicateVar": [
+      "sub"
     ],
     "sub.group": [
-      "k",
+      "sub",
       "notes",
-      "g",
+      "group",
       "how",
-      "n",
-      "value"
+      "count"
     ],
-    "sub.life": [],
+    "sub.life": [
+      "sub",
+      "rule",
+      "shape",
+      "cells",
+      "seed",
+      "fill",
+      "wrap",
+      "end",
+      "every",
+      "step",
+      "keys",
+      "most",
+      "join",
+      "velocity",
+      "flat",
+      "fresh"
+    ],
     "sub.line": [
-      "k",
+      "sub",
       "from",
       "to",
       "when",
-      "then",
-      "value"
+      "then"
     ],
     "sub.move": [
-      "k",
-      "lo",
-      "s",
-      "value"
+      "sub",
+      "low",
+      "step"
     ],
     "sub.moveVar": [
-      "k",
+      "sub",
       "to",
-      "v",
-      "value"
+      "variation"
     ],
     "sub.mutate": [
-      "k",
-      "seed",
-      "value"
+      "sub",
+      "seed"
     ],
     "sub.pick": [
-      "k",
-      "value"
+      "sub"
+    ],
+    "sub.removeVar": [
+      "sub",
+      "variation"
     ],
     "sub.rep": [
-      "k",
-      "v",
+      "sub",
+      "variation",
       "value"
     ],
     "sub.resize": [
-      "hi",
+      "high",
       "how",
-      "k",
-      "len",
-      "lo",
-      "s",
-      "value"
+      "sub",
+      "length",
+      "low",
+      "step"
     ],
     "sub.show": [
-      "k",
-      "v",
-      "value"
+      "sub",
+      "variation"
     ],
     "sub.type": [
-      "k",
-      "type",
-      "value"
+      "sub",
+      "type"
     ],
     "sub.ungroup": [
-      "k",
-      "g",
-      "value"
+      "sub",
+      "group"
     ],
     "sub.unline": [
-      "k",
+      "sub",
       "to",
+      "from"
+    ],
+    "sung.find": [
+      "track",
+      "clip"
+    ],
+    "sung.harmony": [
+      "track",
+      "clip",
+      "by",
+      "name"
+    ],
+    "sung.join": [
+      "track",
+      "clip",
+      "notes"
+    ],
+    "sung.match": [
+      "track",
+      "clip",
+      "notes",
       "from",
-      "value"
+      "octave",
+      "was"
     ],
-    "synthbook.hear": [
-      "value"
+    "sung.move": [
+      "track",
+      "clip",
+      "notes",
+      "by",
+      "cents",
+      "steps",
+      "to",
+      "snap",
+      "was"
     ],
+    "sung.notes": [
+      "track",
+      "clip",
+      "notes",
+      "to",
+      "name"
+    ],
+    "sung.quantise": [
+      "track",
+      "clip",
+      "notes",
+      "grid",
+      "amount"
+    ],
+    "sung.remove": [
+      "track",
+      "clip",
+      "notes"
+    ],
+    "sung.reset": [
+      "track",
+      "clip",
+      "notes"
+    ],
+    "sung.select": [
+      "track",
+      "clip",
+      "notes"
+    ],
+    "sung.set": [
+      "track",
+      "clip",
+      "notes",
+      "drift",
+      "vibrato",
+      "bend",
+      "gain",
+      "throat"
+    ],
+    "sung.snap": [
+      "track",
+      "clip",
+      "notes",
+      "to",
+      "key",
+      "scale",
+      "amount",
+      "drift",
+      "was"
+    ],
+    "sung.split": [
+      "track",
+      "clip",
+      "notes",
+      "at"
+    ],
+    "sung.stop": [
+      "track",
+      "clip"
+    ],
+    "sung.time": [
+      "track",
+      "clip",
+      "notes",
+      "start",
+      "end",
+      "by",
+      "was"
+    ],
+    "synthbook.clear": [],
+    "synthbook.hear": [],
     "synthbook.hold": [
       "value"
     ],
-    "synthbook.hush": [
-      "value"
-    ],
+    "synthbook.hush": [],
     "synthbook.keep": [
-      "t",
-      "riff",
-      "value"
+      "track",
+      "riff"
     ],
     "synthbook.note": [
       "value",
-      "vel"
+      "velocity"
     ],
     "synthbook.open": [
       "value"
     ],
-    "synthbook.play": [
+    "synthbook.play": [],
+    "synthbook.put": [
       "value"
     ],
     "synthbook.record": [
       "value",
       "stay"
     ],
-    "synthbook.reset": [
+    "synthbook.reset": [],
+    "synthbook.set": [
+      "control",
       "value"
     ],
-    "synthbook.stop": [
-      "value"
-    ],
+    "synthbook.stop": [],
     "synthbook.strange": [
       "value"
     ],
-    "synthbook.whole": [
-      "value"
-    ],
-    "table.addFrame": [
-      "value"
-    ],
-    "table.aim": [
-      "value"
-    ],
+    "synthbook.whole": [],
+    "table.addFrame": [],
+    "table.aim": [],
     "table.aimAt": [
-      "f",
-      "value"
+      "frame"
     ],
-    "table.copy": [
-      "value"
-    ],
-    "table.cube": [
-      "value"
-    ],
-    "table.delete": [
-      "value"
-    ],
-    "table.delFrame": [
-      "value"
-    ],
+    "table.copy": [],
+    "table.cube": [],
     "table.draw": [
       "data",
-      "f",
-      "value"
+      "frame"
     ],
     "table.drawFrame": [
-      "f",
-      "value"
+      "frame"
     ],
-    "table.dupFrame": [
-      "value"
-    ],
+    "table.duplicateFrame": [],
     "table.frame": [
-      "f",
-      "value"
+      "frame"
     ],
     "table.frameOp": [
-      "kind",
-      "value"
+      "kind"
     ],
     "table.harmonics": [
-      "f",
-      "hs",
-      "value"
+      "frame",
+      "levels"
     ],
     "table.morphTo": [
-      "f",
-      "value"
+      "frame"
     ],
-    "table.moveFrame": [
-      "value"
-    ],
-    "table.new": [
-      "value"
-    ],
+    "table.moveFrame": [],
+    "table.new": [],
     "table.newCube": [
-      "size",
-      "value"
+      "size"
     ],
     "table.open": [
-      "t",
-      "value"
+      "track"
     ],
     "table.place": [
       "x",
-      "y",
-      "value"
+      "y"
     ],
     "table.playFrom": [
-      "f",
-      "value"
+      "frame"
     ],
     "table.put": [
       "name",
       "frames",
-      "dims",
-      "value"
+      "sides"
     ],
+    "table.remove": [],
+    "table.removeFrame": [],
     "table.rename": [
       "value"
     ],
@@ -9033,104 +8644,295 @@
       "value"
     ],
     "table.shape": [
-      "name",
-      "value"
+      "name"
     ],
-    "table.use": [
-      "value"
+    "table.use": [],
+    "tabletop.add": [
+      "kind",
+      "x",
+      "y",
+      "turn",
+      "track"
+    ],
+    "tabletop.bars": [
+      "value",
+      "track"
+    ],
+    "tabletop.bring": [
+      "preset",
+      "track"
+    ],
+    "tabletop.carry": [
+      "slot",
+      "one",
+      "key",
+      "along",
+      "track"
+    ],
+    "tabletop.choose": [
+      "slot",
+      "track"
+    ],
+    "tabletop.cloth": [
+      "value",
+      "track"
+    ],
+    "tabletop.finger": [
+      "slot",
+      "key",
+      "along",
+      "press",
+      "track"
+    ],
+    "tabletop.forget": [
+      "slot",
+      "key",
+      "track"
+    ],
+    "tabletop.from": [
+      "value",
+      "track"
+    ],
+    "tabletop.gesture": [
+      "slot",
+      "key",
+      "list",
+      "track"
+    ],
+    "tabletop.lay": [
+      "slot",
+      "what",
+      "key",
+      "along",
+      "track"
     ],
     "tabletop.learn": [
-      "track",
+      "from",
       "bar",
-      "t",
-      "value"
+      "track"
+    ],
+    "tabletop.level": [
+      "value",
+      "track"
+    ],
+    "tabletop.lift": [
+      "slot",
+      "one",
+      "track"
+    ],
+    "tabletop.light": [
+      "value",
+      "track"
+    ],
+    "tabletop.mic": [
+      "mic",
+      "x",
+      "y",
+      "z",
+      "track"
+    ],
+    "tabletop.move": [
+      "slot",
+      "x",
+      "y",
+      "track"
     ],
     "tabletop.off": [
-      "t",
-      "value"
+      "track"
     ],
     "tabletop.pattern": [
       "name",
-      "t",
-      "value"
+      "track"
+    ],
+    "tabletop.pegs": [
+      "wheels",
+      "track"
+    ],
+    "tabletop.pin": [
+      "slot",
+      "step",
+      "high",
+      "track"
+    ],
+    "tabletop.pins": [
+      "slot",
+      "list",
+      "track"
+    ],
+    "tabletop.place": [
+      "things",
+      "mics",
+      "track"
+    ],
+    "tabletop.pluck": [
+      "slot",
+      "key",
+      "along",
+      "how",
+      "track"
+    ],
+    "tabletop.pour": [
+      "x",
+      "y",
+      "grams",
+      "track"
+    ],
+    "tabletop.preset": [
+      "slot",
+      "name",
+      "track"
     ],
     "tabletop.print": [
       "slot",
-      "t",
-      "value"
+      "track"
     ],
     "tabletop.printAll": [
-      "t",
-      "value"
+      "track"
+    ],
+    "tabletop.set": [
+      "slot",
+      "key",
+      "value",
+      "track"
+    ],
+    "tabletop.shift": [
+      "slot",
+      "x",
+      "y",
+      "track"
+    ],
+    "tabletop.slide": [
+      "slot",
+      "step",
+      "to",
+      "high",
+      "track"
+    ],
+    "tabletop.string": [
+      "string",
+      "value",
+      "track"
+    ],
+    "tabletop.take": [
+      "slot",
+      "track"
+    ],
+    "tabletop.tie": [
+      "from",
+      "to",
+      "fromEnd",
+      "toEnd",
+      "level",
+      "belt",
+      "track"
+    ],
+    "tabletop.turn": [
+      "slot",
+      "value",
+      "track"
+    ],
+    "tabletop.unpin": [
+      "slot",
+      "step",
+      "track"
+    ],
+    "tabletop.untie": [
+      "string",
+      "track"
     ],
     "tabletop.use": [
-      "t",
+      "track",
       "preset",
-      "notes",
-      "value"
+      "notes"
     ],
     "tape.cut": [
       "strip",
-      "at",
-      "value"
+      "at"
     ],
     "tape.feedback": [
       "value"
     ],
-    "tape.fresh": [
-      "value"
-    ],
+    "tape.fresh": [],
     "tape.gap": [
       "value"
     ],
     "tape.grab": [
       "back",
-      "len",
-      "value"
+      "length"
     ],
     "tape.loop": [
       "strip",
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "tape.move": [
       "strip",
-      "i",
-      "to",
-      "value"
+      "piece",
+      "to"
     ],
     "tape.out": [
       "strip",
-      "i",
-      "value"
+      "piece"
     ],
-    "tape.play": [
-      "value"
-    ],
-    "tape.record": [
-      "value"
-    ],
+    "tape.play": [],
+    "tape.record": [],
     "tape.reel": [
-      "dir",
-      "value"
+      "way"
     ],
     "tape.reverse": [
-      "on",
-      "value"
+      "on"
     ],
     "tape.speed": [
       "value"
     ],
     "tape.tool": [
-      "tool",
-      "value"
+      "tool"
     ],
     "tape.wear": [
       "value"
     ],
+    "tapeAir.amp": [
+      "value"
+    ],
+    "tapeAir.hear": [
+      "value"
+    ],
+    "tapeAir.mic": [
+      "x",
+      "y",
+      "turn"
+    ],
+    "tapeAir.micLevel": [
+      "mic",
+      "value"
+    ],
+    "tapeAir.micMove": [
+      "mic",
+      "x",
+      "y"
+    ],
+    "tapeAir.micTake": [
+      "mic"
+    ],
+    "tapeAir.speaker": [
+      "x",
+      "y",
+      "turn"
+    ],
+    "tapeAir.speakerLevel": [
+      "speaker",
+      "value"
+    ],
+    "tapeAir.speakerMove": [
+      "speaker",
+      "x",
+      "y"
+    ],
+    "tapeAir.speakerTake": [
+      "speaker"
+    ],
     "tapeAir.speakerTurn": [
-      "k",
+      "speaker",
       "value"
     ],
     "tapeTable.add": [
@@ -9138,13 +8940,16 @@
       "x",
       "y",
       "at",
-      "z",
-      "value"
+      "z"
     ],
-    "tapeTable.again": [
+    "tapeTable.again": [],
+    "tapeTable.always": [
       "value"
     ],
     "tapeTable.arm": [
+      "value"
+    ],
+    "tapeTable.back": [
       "value"
     ],
     "tapeTable.bars": [
@@ -9154,33 +8959,36 @@
       "value"
     ],
     "tapeTable.clean": [
-      "k",
+      "head"
+    ],
+    "tapeTable.clear": [],
+    "tapeTable.cut": [
       "value"
     ],
-    "tapeTable.clear": [
+    "tapeTable.dish": [
+      "value"
+    ],
+    "tapeTable.dist": [
+      "thing",
       "value"
     ],
     "tapeTable.drone": [
       "value"
     ],
-    "tapeTable.dub": [
-      "value"
-    ],
-    "tapeTable.erase": [
-      "value"
-    ],
-    "tapeTable.even": [
-      "value"
-    ],
+    "tapeTable.dub": [],
+    "tapeTable.erase": [],
+    "tapeTable.even": [],
     "tapeTable.every": [
-      "k",
+      "thing",
+      "value"
+    ],
+    "tapeTable.feed": [
       "value"
     ],
     "tapeTable.flick": [
-      "k",
-      "vx",
-      "vy",
-      "value"
+      "thing",
+      "speedX",
+      "speedY"
     ],
     "tapeTable.from": [
       "value"
@@ -9188,32 +8996,62 @@
     "tapeTable.grid": [
       "value"
     ],
+    "tapeTable.headAt": [
+      "head",
+      "value"
+    ],
     "tapeTable.headKind": [
-      "k",
+      "head",
+      "value"
+    ],
+    "tapeTable.headLevel": [
+      "head",
+      "value"
+    ],
+    "tapeTable.headPan": [
+      "head",
       "value"
     ],
     "tapeTable.headSet": [
-      "k",
+      "head",
       "what",
       "value"
     ],
     "tapeTable.headState": [
-      "k",
+      "head",
       "value"
     ],
     "tapeTable.height": [
-      "k",
+      "thing",
       "value",
       "snap"
     ],
+    "tapeTable.hiss": [
+      "value"
+    ],
+    "tapeTable.hold": [
+      "value"
+    ],
+    "tapeTable.keep": [
+      "value"
+    ],
     "tapeTable.later": [
+      "value"
+    ],
+    "tapeTable.lean": [
+      "value"
+    ],
+    "tapeTable.level": [
+      "value"
+    ],
+    "tapeTable.light": [
       "value"
     ],
     "tapeTable.lock": [
       "value"
     ],
     "tapeTable.material": [
-      "k",
+      "thing",
       "value"
     ],
     "tapeTable.more": [
@@ -9221,24 +9059,43 @@
       "folds"
     ],
     "tapeTable.move": [
-      "k",
+      "thing",
       "x",
       "y",
-      "snap",
+      "snap"
+    ],
+    "tapeTable.on": [
+      "value"
+    ],
+    "tapeTable.period": [
+      "thing",
+      "value"
+    ],
+    "tapeTable.place": [
+      "thing",
+      "value"
+    ],
+    "tapeTable.press": [
+      "thing",
       "value"
     ],
     "tapeTable.pull": [
-      "cm",
-      "hold",
-      "value"
+      "length",
+      "hold"
     ],
-    "tapeTable.record": [
-      "value"
-    ],
-    "tapeTable.remove": [
+    "tapeTable.record": [],
+    "tapeTable.remove": [],
+    "tapeTable.rock": [
       "value"
     ],
     "tapeTable.rocks": [
+      "value"
+    ],
+    "tapeTable.rough": [
+      "thing",
+      "value"
+    ],
+    "tapeTable.run": [
       "value"
     ],
     "tapeTable.secs": [
@@ -9249,27 +9106,46 @@
       "to",
       "value"
     ],
+    "tapeTable.seed": [
+      "value"
+    ],
     "tapeTable.send": [
       "slot",
       "value"
     ],
     "tapeTable.size": [
-      "k",
+      "thing",
       "value"
     ],
     "tapeTable.speed": [
       "value"
     ],
+    "tapeTable.spin": [
+      "thing",
+      "value"
+    ],
+    "tapeTable.strength": [
+      "thing",
+      "value"
+    ],
+    "tapeTable.swing": [
+      "thing",
+      "value"
+    ],
     "tapeTable.take": [
-      "k",
+      "thing"
+    ],
+    "tapeTable.tilt": [
+      "value"
+    ],
+    "tapeTable.turn": [
+      "thing",
       "value"
     ],
     "tapeTable.use": [
       "value"
     ],
-    "tempo.clear": [
-      "value"
-    ],
+    "tempo.clear": [],
     "tempo.here": [
       "value",
       "bar"
@@ -9278,33 +9154,26 @@
       "bar",
       "bpm",
       "index",
-      "to",
-      "value"
+      "to"
     ],
-    "tempo.pointDel": [
-      "index",
-      "value"
+    "tempo.pointRemove": [
+      "index"
     ],
     "tempo.points": [
-      "points",
-      "value"
+      "points"
     ],
     "tempo.shape": [
       "index",
-      "to",
-      "value"
+      "to"
     ],
     "theory.clear": [
-      "what",
-      "value"
+      "what"
     ],
     "theory.fit": [
-      "t",
-      "value"
+      "track"
     ],
     "theory.guide": [
-      "id",
-      "value"
+      "id"
     ],
     "theory.use": [
       "id",
@@ -9312,52 +9181,43 @@
       "play",
       "tempo",
       "notes",
-      "swing",
-      "value"
+      "swing"
     ],
-    "theory.why": [
-      "value"
-    ],
+    "theory.why": [],
     "track.add": [
       "mode",
       "kind",
-      "apart",
-      "value"
+      "apart"
     ],
     "track.addFree": [
-      "freeKind",
+      "kind",
       "timeBase",
       "fps",
-      "name",
-      "value"
+      "name"
     ],
     "track.addPreset": [
       "kind",
       "name",
-      "as",
-      "value"
+      "as"
     ],
     "track.autoMode": [
-      "t",
-      "autoMode",
-      "value"
+      "track",
+      "mode"
     ],
     "track.auxOut": [
-      "k",
-      "t",
+      "output",
+      "track",
       "value"
     ],
     "track.bounceInPlace": [
-      "t",
+      "track",
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "track.capture": [
-      "t",
+      "track",
       "tempo",
-      "bar",
-      "value"
+      "bar"
     ],
     "track.clock": [
       "value"
@@ -9369,63 +9229,57 @@
       "value"
     ],
     "track.drums": [
-      "t",
-      "on",
-      "value"
+      "track",
+      "on"
     ],
-    "track.dup": [
-      "t",
-      "value"
+    "track.duplicate": [
+      "track"
     ],
     "track.dynamics": [
       "value"
     ],
     "track.eq": [
       "band",
-      "t",
+      "track",
       "value"
     ],
     "track.eqCut": [
-      "t",
+      "track",
       "value"
     ],
     "track.eqOn": [
-      "t",
-      "value"
+      "track"
     ],
     "track.follow": [
-      "t",
+      "track",
       "value"
     ],
     "track.freeze": [
-      "t",
-      "value"
+      "track"
     ],
     "track.groove": [
       "value"
     ],
     "track.hand": [
-      "hand",
-      "value"
+      "hand"
     ],
     "track.human": [
       "value"
     ],
     "track.knob": [
-      "t",
+      "track",
       "key",
       "value"
     ],
     "track.knobs": [
-      "t",
-      "set",
-      "value"
+      "track",
+      "set"
     ],
     "track.lang": [
       "value"
     ],
     "track.level": [
-      "t",
+      "track",
       "value"
     ],
     "track.lock": [
@@ -9433,8 +9287,7 @@
       "pull",
       "grid",
       "time",
-      "t",
-      "value"
+      "track"
     ],
     "track.lyric": [
       "value"
@@ -9442,43 +9295,39 @@
     "track.mic": [
       "value",
       "near",
-      "t"
+      "track"
     ],
     "track.midiCh": [
-      "t",
+      "track",
       "value"
     ],
     "track.midiLocal": [
-      "t",
-      "value"
+      "track"
     ],
     "track.midiOutCh": [
-      "t",
+      "track",
       "value"
     ],
     "track.midiPort": [
-      "t",
+      "track",
       "value"
     ],
     "track.mode": [
-      "v",
-      "value"
+      "mode"
     ],
     "track.move": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "track.mute": [
-      "t",
-      "value"
+      "track"
     ],
     "track.out": [
-      "t",
+      "track",
       "value"
     ],
     "track.pan": [
-      "t",
+      "track",
       "value"
     ],
     "track.para": [
@@ -9488,77 +9337,67 @@
       "value"
     ],
     "track.phase": [
-      "t",
-      "value"
+      "track"
     ],
     "track.playsInto": [
-      "t",
+      "track",
       "value"
     ],
     "track.remove": [
-      "t",
-      "value"
+      "track"
     ],
     "track.rename": [
-      "t",
+      "track",
       "value"
     ],
     "track.role": [
-      "t",
+      "track",
       "value"
     ],
     "track.select": [
-      "t",
-      "value"
+      "track"
     ],
     "track.send": [
-      "k",
-      "t",
+      "send",
+      "track",
       "value"
     ],
     "track.sendPre": [
-      "k",
-      "t",
-      "value"
+      "send",
+      "track"
     ],
     "track.setTimeBase": [
-      "t",
+      "track",
       "timeBase",
       "fps",
-      "convert",
-      "value"
+      "convert"
     ],
     "track.shuffle": [
       "value"
     ],
-    "track.snap": [
-      "value"
-    ],
+    "track.snap": [],
     "track.solo": [
-      "t",
-      "value"
+      "track"
     ],
     "track.studio": [
-      "t",
+      "track",
       "id",
       "preset",
       "state",
-      "name",
-      "value"
+      "name"
     ],
     "track.tuning": [
       "value"
     ],
     "track.unfreeze": [
-      "t",
-      "value"
+      "track"
     ],
     "track.vca": [
-      "t",
+      "track",
       "value"
     ],
     "track.width": [
-      "t",
+      "track",
       "value"
     ],
     "track.word": [
@@ -9568,202 +9407,149 @@
       "value"
     ],
     "transport.fill": [
-      "on",
-      "value"
+      "on"
     ],
     "transport.from": [
-      "bar",
-      "value"
+      "bar"
     ],
     "transport.locate": [
-      "bar",
-      "value"
+      "bar"
     ],
-    "transport.loop": [
-      "value"
-    ],
+    "transport.loop": [],
     "transport.loopBars": [
       "from",
       "to",
       "label",
       "kind",
-      "sec",
+      "section",
       "bar",
-      "chord",
-      "value"
+      "chord"
     ],
-    "transport.loopOff": [
-      "value"
-    ],
-    "transport.metro": [
-      "value"
-    ],
+    "transport.loopOff": [],
+    "transport.metro": [],
     "transport.play": [
-      "on",
-      "value"
+      "on"
     ],
-    "transport.rec": [
-      "value"
-    ],
-    "transport.stop": [
-      "value"
-    ],
-    "transport.toggle": [
-      "value"
-    ],
+    "transport.rec": [],
+    "transport.stop": [],
+    "transport.toggle": [],
     "tune.chord": [
-      "k",
-      "value"
+      "note"
     ],
-    "tune.down": [
-      "value"
-    ],
+    "tune.down": [],
     "tune.finger": [
-      "at",
-      "value"
+      "at"
     ],
     "tune.hear": [
-      "k",
-      "value"
+      "choice"
     ],
     "tune.home": [
-      "k",
-      "value"
+      "note"
     ],
-    "tune.keep": [
-      "value"
-    ],
-    "tune.less": [
-      "value"
-    ],
+    "tune.keep": [],
+    "tune.less": [],
     "tune.move": [
-      "cents",
-      "value"
+      "cents"
     ],
     "tune.play": [
-      "k",
-      "value"
+      "note"
     ],
     "tune.shift": [
-      "by",
-      "value"
+      "by"
     ],
     "tune.size": [
-      "cents",
-      "value"
+      "cents"
     ],
     "tune.tell": [
-      "k",
-      "value"
+      "choice"
     ],
     "tune.touch": [
-      "at",
-      "value"
+      "at"
     ],
-    "tune.up": [
-      "value"
-    ],
+    "tune.up": [],
     "tune.use": [
-      "id",
-      "value"
+      "id"
     ],
     "tuning.carry": [
       "back",
-      "t",
-      "value"
+      "track"
     ],
     "tuning.export": [
-      "where",
-      "value"
+      "where"
     ],
     "tuning.import": [
-      "where",
-      "value"
+      "where"
     ],
     "tuning.kbm": [
-      "where",
-      "value"
+      "where"
     ],
     "tuning.set": [
-      "t",
-      "where",
-      "value"
+      "tuning",
+      "where"
     ],
     "tuning.write": [
       "text",
-      "where",
-      "value"
+      "where"
     ],
     "vector.at": [
       "x",
-      "y",
-      "value"
+      "y"
     ],
-    "vector.on": [
-      "value"
-    ],
+    "vector.on": [],
     "vector.orbit": [
       "value"
     ],
     "verse.flip": [
-      "k",
-      "t",
-      "value"
+      "syllable",
+      "track"
     ],
-    "verse.keep": [
-      "value"
-    ],
+    "verse.keep": [],
     "verse.long": [
-      "k",
+      "syllable",
       "by",
-      "t",
-      "value"
+      "track"
     ],
     "verse.move": [
-      "k",
+      "syllable",
       "by",
-      "t",
-      "value"
+      "track"
     ],
     "verse.notes": [
-      "k",
+      "syllable",
       "by",
-      "t",
-      "value"
+      "track"
     ],
     "verse.pitch": [
-      "k",
+      "syllable",
       "by",
-      "j",
-      "t",
-      "value"
+      "part",
+      "track"
     ],
     "verse.say": [
-      "k",
+      "syllable",
       "word",
-      "t",
-      "value"
+      "track"
     ],
     "verse.set": [
       "what",
       "value"
     ],
     "verse.slide": [
-      "by",
-      "value"
+      "by"
     ],
     "verse.tap": [
-      "at",
-      "value"
+      "at"
     ],
     "verse.use": [
-      "id",
-      "value"
+      "id"
     ],
     "verse.weigh": [
-      "k",
+      "syllable",
       "to",
-      "t",
+      "track"
+    ],
+    "vid.a": [
+      "layer",
       "value"
     ],
     "vid.aa": [
@@ -9771,137 +9557,242 @@
     ],
     "vid.backdrop": [
       "name",
-      "gen",
+      "generator",
       "speed",
       "knobs",
-      "seed",
+      "seed"
+    ],
+    "vid.blend": [
+      "layer",
       "value"
     ],
     "vid.boxAd": [
-      "n",
+      "item",
       "value"
     ],
-    "vid.boxAdd": [
+    "vid.boxAdd": [],
+    "vid.boxBars": [
+      "item",
       "value"
     ],
     "vid.boxBg": [
-      "n",
+      "item",
       "value"
     ],
-    "vid.boxDel": [
-      "n",
+    "vid.boxCrawl": [
+      "item",
       "value"
     ],
-    "vid.boxDup": [
-      "n",
+    "vid.boxDuplicate": [
+      "pitch"
+    ],
+    "vid.boxEvery": [
+      "item",
+      "value"
+    ],
+    "vid.boxFont": [
+      "item",
+      "value"
+    ],
+    "vid.boxKind": [
+      "item",
+      "value"
+    ],
+    "vid.boxLength": [
+      "pitch",
+      "value"
+    ],
+    "vid.boxLook": [
+      "item",
       "value"
     ],
     "vid.boxMove": [
-      "n",
-      "d",
+      "item",
+      "by"
+    ],
+    "vid.boxMusic": [
+      "item",
       "value"
     ],
     "vid.boxPre": [
-      "n",
+      "item",
       "value"
     ],
     "vid.boxRandom": [
-      "n",
+      "item"
+    ],
+    "vid.boxRemove": [
+      "pitch"
+    ],
+    "vid.boxSecs": [
+      "item",
       "value"
     ],
     "vid.boxSkip": [
-      "n",
+      "item"
+    ],
+    "vid.boxText": [
+      "item",
       "value"
     ],
     "vid.boxWipe": [
-      "n",
+      "item",
       "value"
     ],
     "vid.capture": [
-      "ch",
-      "name",
-      "value"
+      "layer",
+      "name"
     ],
-    "vid.cart": [
-      "value"
-    ],
+    "vid.cart": [],
     "vid.clip": [
-      "ch",
+      "layer",
       "value"
     ],
-    "vid.clipDel": [
+    "vid.clipCat": [
       "slot",
       "value"
     ],
     "vid.clipFill": [
-      "slot",
-      "value"
+      "slot"
     ],
     "vid.clipImport": [
+      "slot"
+    ],
+    "vid.clipLength": [
+      "cue",
+      "value"
+    ],
+    "vid.clipLicence": [
       "slot",
       "value"
     ],
-    "vid.clipLength": [
-      "k",
+    "vid.clipName": [
+      "slot",
+      "value"
+    ],
+    "vid.clipNote": [
+      "slot",
       "value"
     ],
     "vid.clipPick": [
+      "slot"
+    ],
+    "vid.clipRemove": [
+      "slot"
+    ],
+    "vid.clipTest": [
+      "slot"
+    ],
+    "vid.clipTitle": [
       "slot",
       "value"
     ],
-    "vid.clipTest": [
+    "vid.clipYear": [
       "slot",
       "value"
     ],
     "vid.cueAdd": [
       "bar",
-      "ch",
+      "layer",
       "do",
-      "wipe",
+      "wipe"
+    ],
+    "vid.cueBar": [
+      "cue",
       "value"
     ],
-    "vid.cueDel": [
-      "k",
+    "vid.cueBcol": [
+      "cue",
+      "value"
+    ],
+    "vid.cueBeats": [
+      "cue",
+      "value"
+    ],
+    "vid.cueBorder": [
+      "cue",
+      "value"
+    ],
+    "vid.cueCh": [
+      "cue",
+      "value"
+    ],
+    "vid.cueDo": [
+      "cue",
       "value"
     ],
     "vid.cuePlay": [
-      "k",
-      "value"
+      "cue"
+    ],
+    "vid.cueRemove": [
+      "cue"
     ],
     "vid.cueRev": [
-      "k",
+      "cue"
+    ],
+    "vid.cueSoft": [
+      "cue",
       "value"
     ],
     "vid.cueText": [
-      "k",
+      "cue",
       "value"
     ],
     "vid.cueWipe": [
-      "k",
+      "cue",
       "value"
     ],
     "vid.cueWords": [
       "bar",
-      "ch",
+      "layer",
       "value"
     ],
-    "vid.disk": [
+    "vid.d": [
+      "layer",
+      "value"
+    ],
+    "vid.depth": [
+      "value"
+    ],
+    "vid.disk": [],
+    "vid.echo": [
+      "value"
+    ],
+    "vid.echoMix": [
+      "value"
+    ],
+    "vid.env": [
+      "layer"
+    ],
+    "vid.eye": [
+      "layer",
+      "value"
+    ],
+    "vid.fader": [
+      "layer",
       "value"
     ],
     "vid.findClip": [
-      "k",
-      "ch",
+      "cue",
+      "layer"
+    ],
+    "vid.font": [
+      "layer",
       "value"
     ],
     "vid.fps": [
       "value"
     ],
     "vid.from": [
-      "ch",
+      "layer",
       "value"
     ],
     "vid.fx": [
-      "ch",
+      "layer",
+      "value"
+    ],
+    "vid.gen": [
+      "layer",
       "value"
     ],
     "vid.generatorName": [
@@ -9909,124 +9800,194 @@
       "value"
     ],
     "vid.independent": [
-      "k",
-      "value"
+      "cue"
     ],
     "vid.join": [
-      "k",
+      "cue",
       "value",
       "beats"
     ],
-    "vid.kara": [
-      "value"
-    ],
-    "vid.karaBars": [
-      "value"
-    ],
+    "vid.kara": [],
+    "vid.karaBars": [],
     "vid.karaFrom": [
       "value"
     ],
-    "vid.karaSing": [
-      "value"
-    ],
+    "vid.karaSing": [],
     "vid.knob": [
-      "ch",
-      "j",
+      "layer",
+      "knob",
       "value"
     ],
     "vid.layer": [
-      "ch",
+      "layer",
       "slot",
-      "generator",
+      "generator"
+    ],
+    "vid.level": [
+      "layer"
+    ],
+    "vid.libCat": [
+      "film",
       "value"
     ],
-    "vid.libLen": [
+    "vid.libLength": [
+      "value"
+    ],
+    "vid.libLicence": [
+      "film",
+      "value"
+    ],
+    "vid.libName": [
+      "film",
+      "value"
+    ],
+    "vid.libNote": [
+      "film",
       "value"
     ],
     "vid.libPick": [
-      "k",
-      "value"
+      "film"
     ],
-    "vid.libPut": [
-      "value"
-    ],
+    "vid.libPut": [],
     "vid.libSlot": [
       "value"
     ],
-    "vid.mangle": [],
+    "vid.libTitle": [
+      "film",
+      "value"
+    ],
+    "vid.libYear": [
+      "film",
+      "value"
+    ],
+    "vid.look": [
+      "layer",
+      "value"
+    ],
+    "vid.loopA": [
+      "layer",
+      "value"
+    ],
+    "vid.loopB": [
+      "layer",
+      "value"
+    ],
+    "vid.mangle": [
+      "cue",
+      "value",
+      "reset",
+      "stride",
+      "alternate",
+      "flip",
+      "rate",
+      "offset",
+      "repeat",
+      "reverse",
+      "hold",
+      "mirror",
+      "crop",
+      "cycle",
+      "bypass"
+    ],
+    "vid.mute": [
+      "layer"
+    ],
     "vid.photoCat": [
       "value"
     ],
-    "vid.photoPaint": [
-      "value"
-    ],
+    "vid.photoPaint": [],
     "vid.photoPick": [
-      "k",
-      "value"
+      "photo"
     ],
-    "vid.photoPut": [
-      "value"
+    "vid.photoPut": [],
+    "vid.ping": [
+      "layer"
     ],
     "vid.place": [
       "backdrop",
-      "ch",
+      "layer",
       "bar",
       "slot",
-      "generator",
-      "value"
+      "generator"
     ],
     "vid.preset": [
-      "ch",
-      "k",
-      "value"
+      "layer",
+      "preset"
     ],
     "vid.previewLoop": [
       "backdrop",
       "slot",
       "generator",
-      "k",
+      "cue",
       "value",
       "before"
     ],
-    "vid.previewMix": [
+    "vid.previewMix": [],
+    "vid.prog": [
+      "layer",
       "value"
     ],
-    "vid.prog": [],
     "vid.pulse": [
       "value"
     ],
-    "vid.random": [
-      "ch",
+    "vid.r": [
+      "layer",
       "value"
     ],
-    "vid.render": [
+    "vid.random": [
+      "layer"
+    ],
+    "vid.render": [],
+    "vid.rotX": [
+      "layer",
+      "value"
+    ],
+    "vid.rotY": [
+      "layer",
+      "value"
+    ],
+    "vid.rotZ": [
+      "layer",
+      "value"
+    ],
+    "vid.s": [
+      "layer",
       "value"
     ],
     "vid.saveVariation": [
-      "k",
+      "cue"
+    ],
+    "vid.scan": [
       "value"
     ],
     "vid.screen": [
       "value"
     ],
     "vid.scrub": [
-      "step",
+      "step"
+    ],
+    "vid.seed": [
+      "layer",
       "value"
     ],
     "vid.sel": [
-      "ch",
-      "value"
+      "layer"
     ],
     "vid.social": [
-      "format",
-      "value"
+      "format"
+    ],
+    "vid.solo": [
+      "layer"
     ],
     "vid.source": [
-      "ch",
+      "layer"
+    ],
+    "vid.speed": [
+      "layer",
       "value"
     ],
     "vid.text": [
-      "ch",
+      "layer",
       "value"
     ],
     "vid.title": [
@@ -10035,117 +9996,296 @@
       "look",
       "speed",
       "knobs",
-      "seed",
+      "seed"
+    ],
+    "vid.trails": [
+      "value"
+    ],
+    "vid.trig": [
+      "layer",
       "value"
     ],
     "vid.view": [
       "value"
     ],
     "vid.visible": [
-      "ch",
-      "on",
-      "value"
+      "layer",
+      "on"
     ],
     "vid.wide": [
       "value"
     ],
     "vid.wipeSheet": [
-      "k",
-      "value"
+      "cue"
     ],
     "vid.wipeTry": [
       "value",
-      "k"
+      "cue"
     ],
     "vid.wprog": [
-      "ch",
+      "layer",
       "value"
     ],
+    "vid.x": [
+      "layer",
+      "value"
+    ],
+    "vid.y": [
+      "layer",
+      "value"
+    ],
+    "vid.zoom": [
+      "layer",
+      "value"
+    ],
+    "videotape.clear": [],
     "videotape.keep": [
-      "to",
+      "to"
+    ],
+    "videotape.put": [
       "value"
     ],
-    "voice.aim": [
+    "videotape.set": [
+      "control",
       "value"
     ],
+    "voice.aim": [],
     "voice.aimPoint": [
       "x",
-      "y",
+      "y"
+    ],
+    "voice.blend": [
       "value"
     ],
     "voice.breath": [
       "value"
     ],
+    "voice.coarse": [
+      "value"
+    ],
     "voice.cons": [
       "value"
     ],
+    "voice.diction": [
+      "value"
+    ],
+    "voice.effort": [
+      "value"
+    ],
     "voice.engine": [
-      "k",
+      "operator",
+      "value"
+    ],
+    "voice.fine": [
+      "value"
+    ],
+    "voice.fry": [
       "value"
     ],
     "voice.glottis": [
       "value"
     ],
+    "voice.growl": [
+      "value"
+    ],
     "voice.harmony": [
+      "value"
+    ],
+    "voice.inhale": [
+      "value"
+    ],
+    "voice.just": [
       "value"
     ],
     "voice.keep": [
       "value"
     ],
     "voice.leg": [
-      "k",
-      "steps",
+      "leg",
+      "steps"
+    ],
+    "voice.legato": [
+      "value"
+    ],
+    "voice.length": [
       "value"
     ],
     "voice.mixed": [
       "value"
     ],
-    "voice.own.": [
+    "voice.nasal": [
       "value"
     ],
-    "voice.pathClear": [
+    "voice.open": [
       "value"
     ],
+    "voice.overshoot": [
+      "value"
+    ],
+    "voice.own.apart": [
+      "value"
+    ],
+    "voice.own.bounce": [
+      "value"
+    ],
+    "voice.own.breath": [
+      "value"
+    ],
+    "voice.own.buzz": [
+      "value"
+    ],
+    "voice.own.cackle": [
+      "value"
+    ],
+    "voice.own.cubeReg": [
+      "value"
+    ],
+    "voice.own.fewest": [
+      "value"
+    ],
+    "voice.own.flip": [
+      "value"
+    ],
+    "voice.own.gain": [
+      "value"
+    ],
+    "voice.own.growl": [
+      "value"
+    ],
+    "voice.own.hi": [
+      "value"
+    ],
+    "voice.own.jitter": [
+      "value"
+    ],
+    "voice.own.keep": [
+      "value"
+    ],
+    "voice.own.len": [
+      "value"
+    ],
+    "voice.own.lo": [
+      "value"
+    ],
+    "voice.own.nasal": [
+      "value"
+    ],
+    "voice.own.press": [
+      "value"
+    ],
+    "voice.own.round": [
+      "value"
+    ],
+    "voice.own.scat": [
+      "value"
+    ],
+    "voice.own.sharp": [
+      "value"
+    ],
+    "voice.own.shimmer": [
+      "value"
+    ],
+    "voice.own.snap": [
+      "value"
+    ],
+    "voice.own.speed": [
+      "value"
+    ],
+    "voice.own.swoop": [
+      "value"
+    ],
+    "voice.own.tail": [
+      "value"
+    ],
+    "voice.own.unvoiced": [
+      "value"
+    ],
+    "voice.own.vibDepth": [
+      "value"
+    ],
+    "voice.own.vibRate": [
+      "value"
+    ],
+    "voice.own.whistle": [
+      "value"
+    ],
+    "voice.own.wobble": [
+      "value"
+    ],
+    "voice.pathClear": [],
     "voice.pathLoop": [
       "value"
     ],
-    "voice.pathOn": [
+    "voice.pathOn": [],
+    "voice.phrasing": [
+      "value"
+    ],
+    "voice.pull": [
       "value"
     ],
     "voice.rate": [
       "value"
     ],
-    "voice.say": [
+    "voice.rd": [
+      "value"
+    ],
+    "voice.ring": [
+      "value"
+    ],
+    "voice.say": [],
+    "voice.scatter": [
+      "value"
+    ],
+    "voice.scoop": [
+      "value"
+    ],
+    "voice.shape": [
       "value"
     ],
     "voice.singerEngine": [
-      "s",
+      "singer",
       "value"
     ],
     "voice.singers": [
-      "k",
+      "operator",
+      "value"
+    ],
+    "voice.spread": [
       "value"
     ],
     "voice.square": [
       "x",
-      "y",
+      "y"
+    ],
+    "voice.stage": [
       "value"
     ],
     "voice.style": [
-      "k",
+      "operator",
       "value"
     ],
     "voice.sung": [
-      "t",
+      "track",
       "as",
-      "most",
+      "most"
+    ],
+    "voice.tongue": [
       "value"
     ],
     "voice.type": [
-      "k",
+      "operator",
       "value"
     ],
     "voice.vib": [
+      "value"
+    ],
+    "voice.vibDelay": [
+      "value"
+    ],
+    "voice.vibRate": [
+      "value"
+    ],
+    "voice.vibReg": [
       "value"
     ],
     "voice.vowel": [
@@ -10154,182 +10294,165 @@
     "voice.wave": [
       "value"
     ],
+    "voice.wavePos": [
+      "value"
+    ],
+    "voice.wharm": [
+      "value"
+    ],
+    "voice.whistle": [
+      "value"
+    ],
     "voices.enter": [
       "voice",
       "at",
-      "by",
-      "value"
+      "by"
     ],
     "voices.hear": [
       "voice",
-      "alone",
-      "value"
+      "alone"
     ],
-    "voices.keep": [
-      "value"
-    ],
+    "voices.keep": [],
     "voices.move": [
       "voice",
-      "by",
-      "value"
+      "by"
     ],
     "voices.sing": [
       "on",
-      "at",
-      "value"
+      "at"
     ],
     "voices.tune": [
       "voice",
       "value"
     ],
     "voices.use": [
-      "id",
-      "value"
+      "id"
     ],
     "voices.write": [
       "voice",
       "place",
-      "note",
-      "value"
+      "note"
     ],
     "weather.set": [
-      "t",
+      "track",
       "key",
       "value"
     ],
     "weather.umbrella": [
-      "t",
-      "side",
-      "value"
+      "track",
+      "side"
     ],
     "weather.use": [
-      "t",
-      "preset",
+      "track",
+      "preset"
+    ],
+    "west.choose": [
+      "control",
       "value"
     ],
+    "west.clear": [],
     "west.keep": [
-      "t",
-      "value"
+      "track"
     ],
     "west.lead": [
       "from",
-      "to",
-      "value"
+      "to"
     ],
     "west.note": [
       "value",
-      "vel"
+      "velocity"
     ],
     "west.pin": [
-      "to",
+      "to"
+    ],
+    "west.play": [],
+    "west.put": [
       "value"
     ],
-    "west.play": [
+    "west.resetLeads": [],
+    "west.set": [
+      "control",
       "value"
     ],
-    "west.resetLeads": [
-      "value"
-    ],
-    "west.stop": [
-      "value"
-    ],
-    "west.strike": [
-      "value"
-    ],
+    "west.stop": [],
+    "west.strike": [],
     "west.use": [
       "value"
     ],
     "words.edit": [
-      "i",
-      "value"
+      "note"
     ],
     "words.flow": [
-      "syl",
-      "text",
-      "value"
+      "syllables",
+      "text"
     ],
-    "words.open": [
-      "value"
-    ],
+    "words.open": [],
     "words.pron": [
       "word",
       "value"
     ],
     "words.section": [
-      "k",
+      "section",
       "silent",
-      "syl",
-      "text",
-      "value"
+      "syllables",
+      "text"
     ],
     "words.set": [
-      "idxs",
-      "syl",
-      "value"
+      "notes",
+      "syllables"
     ],
-    "words.track": [
-      "value"
-    ],
+    "words.track": [],
     "words.unpron": [
-      "word",
-      "value"
+      "word"
     ],
     "words.voices": [
       "how",
       "beats",
       "apart",
-      "hum",
-      "value"
+      "under"
     ],
-    "zone.add": [
-      "value"
-    ],
+    "zone.add": [],
     "zone.ch": [
-      "z",
+      "zone",
       "value"
     ],
-    "zone.clear": [
-      "value"
-    ],
+    "zone.clear": [],
     "zone.hi": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.learn": [
-      "z",
-      "end",
-      "value"
+      "zone",
+      "end"
     ],
     "zone.lo": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.pedal": [
-      "z",
-      "value"
+      "zone"
     ],
     "zone.remove": [
-      "z",
-      "value"
+      "zone"
     ],
     "zone.thru": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.tr": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.track": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.vhi": [
-      "z",
+      "zone",
       "value"
     ],
     "zone.vlo": [
-      "z",
+      "zone",
       "value"
     ]
   },

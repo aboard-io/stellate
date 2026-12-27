@@ -8,9 +8,9 @@ step("Home")
 song.init
 song.name value="HOME"
 song.bpm value=72
-track.select t=2
-track.rename t=2 value="PIANO"
-preset.load for="patch" name="Grand piano, model" t=2
+track.select track=2
+track.rename track=2 value="PIANO"
+preset.load for="patch" name="Grand piano, model" track=2
 note.add notes=[{s: 0, n: 48, l: 7, v: 82}, {s: 0, n: 64, l: 7, v: 75}, {s: 0, n: 67, l: 7, v: 76}]
 say "Hum C over this C major chord. Keep humming through the silence."
 
@@ -24,7 +24,7 @@ say "F turns the G chord into G7. Follow that F down to E at the start of the ne
 say "Play it again. This time follow B up to C. Two half steps lead home."
 
 step("A different arrival")
-note.edit i=0 n=45
+note.edit note=0 pitch=45
 note.add notes=[{s: 0, n: 60, l: 7, v: 76}]
 say "The bass starts on A. Hear G7 lead to A minor seventh instead of C major."
 say "Choose BACK to compare these cadences. Which would you put at the end of a verse?"

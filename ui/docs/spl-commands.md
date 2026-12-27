@@ -17,9 +17,9 @@ A command is a statement of its own. Its name has at least two parts, joined by 
 
 ```spl alone
 song.bpm value=96
-track.select t=2
-phrase.put t=2 bar=1 text="c4 eb4 g4 bb4"
-insert.add type="ENSEMBLE" t=2
+track.select track=2
+phrase.put track=2 bar=1 text="c4 eb4 g4 bb4"
+insert.add type="ENSEMBLE" track=2
 say song.tracks[2].inserts[0].type
 ```
 
@@ -53,7 +53,7 @@ A command name is not a value. It cannot be kept in a variable, and it cannot be
 
 ## Checking of arguments
 
-Before a command runs, its arguments are checked against its declaration. The page of each command shows the declaration as a line, such as `track.select t=WHOLE`. Square brackets mark an argument that can be left out.
+Before a command runs, its arguments are checked against its declaration. The page of each command shows the declaration as a line, such as `track.select track=WHOLE`. Square brackets mark an argument that can be left out.
 
 Table: Types of an argument
 
@@ -77,7 +77,7 @@ Line 1: NO COMMAND song.bmp. Did you mean song.bpm?
 ```
 
 ```text wrong
-track.select t="2"
+track.select track="2"
 ```
 
 ```result
@@ -100,7 +100,7 @@ note.add notes=[{n: 60}] t=2
 Line 1: NOTE.ADD: TAKES NO T
 ```
 
-The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select t=2` before it.
+The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select track=2` before it.
 
 An argument that is written twice has its last value.
 
@@ -126,7 +126,7 @@ song.scale value="DORIAN"
 say song.scale
 song.key value="Bb"
 say song.key
-track.select t=2
+track.select track=2
 track.div value="1/32"
 say song.tracks[2].div
 ```
@@ -144,7 +144,7 @@ DORIAN
 A command can be correct and still not be possible now. The preset does not exist, the track has three inserts already, or the page has nothing to work on. The command refuses, and the script stops.
 
 ```text wrong
-insert.add t=2 type="NOPE"
+insert.add track=2 type="NOPE"
 ```
 
 ```result
@@ -154,7 +154,7 @@ Line 1: insert.add REFUSED: NO INSERT CALLED NOPE
 The words after `REFUSED` are the reason. Some commands give none.
 
 ```text wrong
-track.select t=99
+track.select track=99
 ```
 
 ```result
@@ -173,10 +173,10 @@ A script cannot ask whether a command would refuse. Test the condition first.
 ```spl alone
 def add_effect(t, name)
   if len(song.tracks[t].inserts) >= 3
-    say song.tracks[t].name + " has no free insert"
+    say f"{song.tracks[t].name} has no free insert"
     return none
   end
-  insert.add t=t type=name
+  insert.add track=t type=name
 end
 repeat 4
   add_effect(2, "ENSEMBLE")
@@ -197,17 +197,17 @@ Table: How to select from a script
 
 | To select | Command |
 | --- | --- |
-| A track | [`track.select t=2`](ref/cmd-track.md#track-select) |
+| A track | [`track.select track=2`](ref/cmd-track.md#track-select) |
 | A pattern of that track | [`pattern.launch`](ref/cmd-pattern.md#pattern-launch) |
-| A section | [`section.select k=1`](ref/cmd-arrange.md#section-select) |
+| A section | [`section.select section=1`](ref/cmd-arrange.md#section-select) |
 | All notes of the pattern | [`sel.all`](ref/cmd-select.md#sel-all) |
 | Some notes, by their places in the list | [`sel.set`](ref/cmd-select.md#sel-set) |
 
 ```spl alone
-track.select t=2
+track.select track=2
 phrase.put text="c4 eb4 g4 bb4"
-sel.set idxs=[1, 3]
-sel.velocity v=60
+sel.set notes=[1, 3]
+sel.velocity velocity=60
 for x in song.tracks[2].patterns[0].notes
   say x.v
 end
@@ -233,7 +233,7 @@ A command that asks for confirmation when you click it does not ask in a script.
 A command that asks for text needs that text as `value`.
 
 ```text wrong
-track.rename t=2
+track.rename track=2
 ```
 
 ```result
@@ -254,10 +254,10 @@ A command is checked, run and recorded each time, and a run has at most 5,000. W
 
 ```spl alone
 let notes = []
-for s in range(0, 16, 2)
+for s in 0..16 by 2
   push(notes, {s: s, n: 60 + s, l: 2, v: 90})
 end
-track.select t=2
+track.select track=2
 note.add notes=notes
 say len(song.tracks[2].patterns[0].notes)
 ```

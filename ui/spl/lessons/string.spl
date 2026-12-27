@@ -8,21 +8,21 @@ step("A pluck")
 song.init
 song.name value="STRING"
 song.bpm value=78
-track.select t=2
-track.rename t=2 value="STRING"
-preset.load for="patch" name="Plucked string, synth" t=2
+track.select track=2
+track.rename track=2 value="STRING"
+preset.load for="patch" name="Plucked string, synth" track=2
 note.add notes=[{s: 0, n: 52, l: 16, v: 94}]
 say "Listen past the attack. Does the string lose its brightness before it falls silent?"
 
 step("Damping")
-op.value k=0 key="damp" value=96
+op.value operator=0 key="damp" value=96
 say "The string loses energy with each vibration. More damping shortens the ring."
 say "Try BACK and compare the tail of the same E."
 
 step("Let it ring")
-op.value k=0 key="damp" value=15
+op.value operator=0 key="damp" value=15
 say "Compare the sound after two beats with the first instant of the pluck."
-# @try op.value k=0 key="damp" value=50
+# @try op.value operator=0 key="damp" value=50
 
 step("Overlapping strings")
 note.add notes=[{s: 4, n: 59, l: 12, v: 72}, {s: 8, n: 66, l: 8, v: 68}]
@@ -45,4 +45,4 @@ step("Retune the string")
 turn_on(2, 0, "TUNE", 79)
 say "The loop is shorter now, tuned close to E. Does the emphasis shift to the second pluck?"
 say "Write a melody that makes the string sing on just one beat."
-# @try insert.param t=2 slot=0 k=0 value=50
+# @try insert.param track=2 slot=0 setting=0 value=50

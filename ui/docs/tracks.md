@@ -181,8 +181,8 @@ use "songs"
 song.init
 song.name value="GLIDE"
 song.bpm value=100
-track.select t=2
-track.mode v=1
+track.select track=2
+track.mode mode=1
 sound.init
 patch.value key="cut" value=70
 patch.value key="glide" value=90
@@ -241,9 +241,9 @@ The next cell splits the keyboard. The keys under middle C play track 1, and the
 
 ```spl
 song.init
-track.select t=1
+track.select track=1
 zone.add
-track.select t=2
+track.select track=2
 zone.add
 say song.zones
 ```
@@ -262,10 +262,10 @@ song.bpm value=112
 drums(0, "KIT", "Electro kit", 84, [0, 0, 6])
 setup(1, 1, "BASS", 80, [0, 0, 0])
 setup(2, 0, "KEYS", 70, [10, 0, 20])
-preset.load for="patch" name="FM bass" t=1
-preset.load for="patch" name="Soft saw pad" t=2
-phrase.put t=1 bar=1 bars=1 text="[c2]@3 [c2]@1 ~@2 [eb2]@2 [g1]@8"
-phrase.put t=2 bar=1 bars=1 text="[c4,eb4,g4]@16"
+preset.load for="patch" name="FM bass" track=1
+preset.load for="patch" name="Soft saw pad" track=2
+phrase.put track=1 bar=1 bars=1 text="[c2]@3 [c2]@1 ~@2 [eb2]@2 [g1]@8"
+phrase.put track=2 bar=1 bars=1 text="[c4,eb4,g4]@16"
 track.move from=2 to=0
 let names = []
 for t in song.tracks
@@ -276,7 +276,7 @@ say names
 
 Listen for the bass line under one held chord. The names show that KEYS is now first.
 
-The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.dup`, `track.remove`, `track.move`, `track.mute`, `track.solo`, `track.level` and `track.pan`. [The track commands](ref/cmd-track.md) lists them all, with their arguments.
+The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.duplicate`, `track.remove`, `track.move`, `track.mute`, `track.solo`, `track.level` and `track.pan`. [The track commands](ref/cmd-track.md) lists them all, with their arguments.
 
 ## Notes
 

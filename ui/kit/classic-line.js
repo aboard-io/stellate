@@ -150,7 +150,7 @@ function bind(el, o) {
     else if (/^oct/.test(what)) root.S88ClassicPegs.shift(t, o, what === 'oct+' ? 12 : -12);
     else if (what === 'pat-') go(p - 1); else if (what === 'pat+') go(p + 1);
     else if (what === 'new') { const n = tr.patterns.length; if (exec(t, 'pattern.new', {}) !== false) go(n); }
-    else if (what === 'len') exec(t, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] });
+    else if (what === 'len') exec(t, 'pattern.length', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] });
     else if (what === 'clear') put(steps.map(s => ({ ...s, t: 'rest', was: null })), 'CLEAR');
     else { const [, k, way] = /^(pitch|time)([+-])$/.exec(what) || []; if (k) put(roll(steps, k, way === '+' ? 1 : -1), k.toUpperCase()); }
   }

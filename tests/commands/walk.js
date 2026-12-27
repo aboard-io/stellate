@@ -24,12 +24,12 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
       heard: s.tracks.find((/** @type {any} */ t) => t.name === 'T2').patch.n9Input.map((/** @type {any} */ x) => n(x[0])), band: s.band.members.map(n), added: s.band.added.map((/** @type {any} */ x) => n(x.track)), layers: s.band.layers.map((/** @type {any} */ x) => [n(x.track), n(x.of)]) }; };
     const was = names(song);
     assert.deepStrictEqual(names(await go(song, ['track.move', { from: 1, to: 4 }])), was, 'moved');
-    const now = names(await go(song, ['track.dup', { t: 0 }])); delete now.words[M.song.tracks[1].name]; assert.deepStrictEqual(now, was, 'and past a copy');
+    const now = names(await go(song, ['track.duplicate', { t: 0 }])); delete now.words[M.song.tracks[1].name]; assert.deepStrictEqual(now, was, 'and past a copy');
     const less = names(await go(song, ['track.remove', { t: 4 }]));
     assert.deepStrictEqual([less.loops, less.heard, less.band, less.added, less.layers, less.words.T5, less.remix], [['T2', -1], ['T1'], ['T0', 'T1', -1, -1], [], [], 'T1', 'T3'], 'one that is gone is named by nobody');
   };
   T['walk: a copy of a track listens to what the first one listens to, though that has moved along'] = async () => {
-    const s = await go(wired(s => { s.tracks[1].inserts[1].key = 4; s.tracks[1].inserts[1].keyPad = -1; s.tracks[1].wordsFrom = 3; }), ['track.dup', { t: 1 }]);
+    const s = await go(wired(s => { s.tracks[1].inserts[1].key = 4; s.tracks[1].inserts[1].keyPad = -1; s.tracks[1].wordsFrom = 3; }), ['track.duplicate', { t: 1 }]);
     assert.deepStrictEqual([1, 2].map(t => [s.tracks[t].inserts[1].key, s.tracks[t].wordsFrom]), [[5, 4], [5, 4]]);
   };
   // ------------------------------------------------------------------------------------------------ groups and inserts
@@ -72,7 +72,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
   };
   T['walk: karaoke, a motion scene and the tape take any track of a song of more than sixteen, and follow it'] = async () => {
     W.start(wired()); while (M.song.tracks.length < 18) G.S88C.exec('track.add', { mode: 0 });
-    const s = await go(O.clone(M.song), ['vid.karaFrom', { value: 17 }], ['motion.new', {}], ['motion.track', { value: 17 }], ['tapeTable.use', { value: 'BARK' }], ['tapeTable.from', { value: 16 }], ['track.dup', { t: 2 }]);
+    const s = await go(O.clone(M.song), ['vid.karaFrom', { value: 17 }], ['motion.new', {}], ['motion.track', { value: 17 }], ['tapeTable.use', { value: 'BARK' }], ['tapeTable.from', { value: 16 }], ['track.duplicate', { t: 2 }]);
     assert.deepStrictEqual([s.video.kara.t, s.video.motion[0].track, s.tapeTable.from], [17, 17, 17]);
   };
   T['walk: a voice given to THE SINGER is saved whole'] = async () => { const s = wired(); s.tracks[1].patch.ops[0] = M.op({ type: 'VOICE' }); const S = G.S88Schema.migrate(O.clone(s)); await go(S, ['voice.sung', { t: 1 }]); };

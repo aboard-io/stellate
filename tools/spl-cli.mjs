@@ -5,7 +5,7 @@
 //   check <file.spl...> [--json]             Parse, type-check, and compile effects
 //   fmt <file.spl...> [--write | --check]    Format SPL canonically via S88SplFmt
 //   asm <file.spl> [--json]                  Compile an effect and dump DSP-88 microcode & cycle cost
-//   migrate <file-or-dir...> [--check|--diff|--write]   Run SPL v1 -> v2 migration codemod
+//   one [file-or-dir...] [--check|--diff|--write]   Put scripts, examples and templates in SPL's one spelling (tools/spl-one.mjs)
 //   test [name or file...]                   Run the tests written in SPL (docs/SPL-TESTS.md)
 //   lsp                                      Start stdio JSON-RPC 2.0 LSP server
 
@@ -15,7 +15,6 @@ import vm from 'node:vm';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifySplFile } from './spl_verify.mjs';
-import { migrateSource, diffText } from './spl-migrate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIB_ROOT = path.join(ROOT, 'ui/spl/libraries');
@@ -75,7 +74,7 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
     '  check <file.spl...> [--json]',
     '  fmt <file.spl...> [--write | --check]',
     '  asm <file.spl> [--json]',
-    '  migrate <file-or-dir...> [--check | --diff | --write]',
+    '  one [file-or-dir...] [--check | --diff | --write]',
     '  test [name or file...]',
     '  lsp',
   ].join('\n'));
@@ -179,23 +178,9 @@ if (cmd === 'asm') {
   }
 }
 
-if (cmd === 'migrate') {
-  if (!files.length) { console.error('Usage: spl migrate <file-or-dir...> [--check | --diff | --write]'); process.exit(2); }
-  const mode = rest.includes('--write') ? 'write' : rest.includes('--check') ? 'check' : 'diff';
-  const list = expandSplFiles(files);
-  let changed = 0;
-  for (const f of list) {
-    const src = fs.readFileSync(f, 'utf8');
-    const res = migrateSource(src);
-    if (!res.changed) continue;
-    changed++;
-    const rel = path.relative(process.cwd(), f);
-    if (mode === 'write') { fs.writeFileSync(f, res.output); console.log(`migrated ${rel}`); }
-    else if (mode === 'diff') console.log(diffText(rel, src, res.output));
-    else console.log(`would migrate ${rel}`);
-  }
-  if (mode === 'check' && changed > 0) process.exit(1);
-  process.exit(0);
+if (cmd === 'one') {
+  // every script and example in the one spelling (tools/spl-one.mjs)
+  process.exit(await runChild(path.join(ROOT, 'tools/spl-one.mjs'), process.argv.slice(3)));
 }
 
 if (cmd === 'test') {

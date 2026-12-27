@@ -308,9 +308,9 @@ A script can do everything that you do in the lab. The commands start with `dron
 ```spl
 song.init
 drone.use value="glass"
-drone.tie from="v1" to="f3" amt=45
-drone.connect lfo=2 to="v1>f3" amt=30
-drone.insert type="ENSEMBLE" v=2
+drone.tie from="v1" to="f3" amount=45
+drone.connect lfo=2 to="v1>f3" amount=30
+drone.insert type="ENSEMBLE" voice=2
 drone.keep
 ```
 
@@ -341,7 +341,7 @@ A command that ends in `.set` turns a control to a number, and one that ends in 
 life.rule value="CONWAY"
 life.shape value="GLIDER"
 life.choose control="keys" value="FIVE NOTES"
-life.keep t=2
+life.keep track=2
 ```
 
 ## Tape Table

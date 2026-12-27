@@ -7,7 +7,7 @@
 # @about Short strikes through a low pass gate, pitched by chance.
 use "west200-cabinet"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST SUITCASE BONGOS")
 style(r, "west")
 let c = suitcase208(r, 0.14)
@@ -25,7 +25,7 @@ patch(c.osc.out, c.gates.in1)
 patch(c.seq.rowa, c.gates.cv1)
 let loud = [0.9, 0.05, 0.5, 0.1, 0.7]
 for v in loud as k
-  set("208sequencer.a" + str(k + 1), "amt", v)
+  set(f"208sequencer.a{k + 1}", "amt", v)
 end
 set("208gates.lpg1", "fall", 120)
 set("208gates.lpg1", "attack", 1)
@@ -35,6 +35,6 @@ patch(c.mix.out, r.out)
 
 play(r, 500)
 patch.value key="gain" value=-4.80
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say "WEST SUITCASE BONGOS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"WEST SUITCASE BONGOS: {song.micro[len(song.micro) - 1].cost} cycles"

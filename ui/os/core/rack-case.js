@@ -285,7 +285,7 @@ const keep = (/** @type {any} */ g, /** @type {string} */ src) => { const o = ow
 /** the case as the SPL that makes it @param {any} g @returns {string[]} */
 const script = g => {
   const c = g.case; if (!c) return []; const q = JSON.stringify, out = ['design.case ' + Object.keys(SIZES).map(k => k + '=' + c[k]).join(' ')], has = new Set(g.nodes.map((/** @type {any} */ n) => n.mod));
-  for (const [name, m] of Object.entries(c.mods || {})) if (has.has(name)) out.push('design.place mod=' + q(name) + Object.entries(/** @type {any} */ (m)).map(([k, v]) => ' ' + k + '=' + q(v)).join(''));
+  for (const [name, m] of Object.entries(c.mods || {})) if (has.has(name)) out.push('design.place module=' + q(name) + Object.entries(/** @type {any} */ (m)).map(([k, v]) => ' ' + (root.S88C?.wordOf?.('design.place', k) || k) + '=' + q(v)).join(''));
   for (const src of new Set(Object.values(c.own || {}))) out.push('design.own value=' + q(src));
   return out;
 };

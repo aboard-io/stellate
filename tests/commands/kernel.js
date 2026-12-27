@@ -270,7 +270,7 @@ module.exports = (H, assert) => {
       await C.exec('song.init',{}, {confirmed:true});
       V.selectTrack(1);
       C.exec('note.add',{notes:[{s:0,n:60,l:1}]});
-      C.exec('pattern.len',{value:12});
+      C.exec('pattern.length',{value:12});
       C.exec('section.bars',{k:0,bars:3});
       const line=()=>window.S88App.sceneGuide(M.song,0).line;
       for (const [value,n] of [2,4,8,3,6].entries()) {
@@ -589,7 +589,7 @@ module.exports = (H, assert) => {
     assert(P().paths[0].places[2].smooth === 1 && P().paths[0].places[1].time === 900, 'a place set by its command');
     C.exec('path.point', { n: 0, key: 'loop', value: 0 }); assert.strictEqual(P().paths[0].loop, 0, 'a loop point');
     C.exec('path.addPlace', { n: 0, x: 50 }); assert.strictEqual(P().paths[0].places.length, 4, 'a place more');
-    C.exec('path.delPlace', { n: 0, i: 0 }); assert(P().paths[0].places.length === 3 && P().paths[0].loop === -1 && P().paths[0].rel === 0, 'a place off: the points move with it (the loop was on it: gone)');
+    C.exec('path.removePlace', { n: 0, i: 0 }); assert(P().paths[0].places.length === 3 && P().paths[0].loop === -1 && P().paths[0].rel === 0, 'a place off: the points move with it (the loop was on it: gone)');
     assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(0, 0)], 'PATH 1 X'); assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(3, 2)], 'PATH 4 Z');
     // a walk as the engine's (Path.h): held at the release point, then on to the last
     const pth = P().paths[0], r = M.pathStart(pth); M.pathStep(r, pth, false, 2000); assert.strictEqual(r.at[0], pth.places[0].x, 'held on the release point');

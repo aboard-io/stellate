@@ -50,8 +50,8 @@ const lines = g => {
 /** the matrix as the SPL that sets it @param {any} g @returns {string[]} */
 const script = g => {
   const X = g.matrix; if (!X) return []; const q = JSON.stringify, has = new Set(g.nodes.map((/** @type {any} */ n) => n.id)), out = ['design.matrix'];
-  for (const [k, s] of Object.entries(X.sides || {})) { const [dir, id, port] = k.split('|'); if (has.has(id)) out.push(`design.side id=${q(id)} dir=${q(dir)} port=${port} side=${q(s === 'a' ? 'above' : 'both')}`); }
-  for (const [k, line] of Object.entries(X.set || {})) { const [s, dir, id, port] = k.split('|'); if (has.has(id)) out.push(`design.slider id=${q(id)} dir=${q(dir)} port=${port} side=${q(s === 'a' ? 'above' : 'below')} line=${line}`); }
+  for (const [k, s] of Object.entries(X.sides || {})) { const [dir, id, port] = k.split('|'); if (has.has(id)) out.push(`design.side id=${q(id)} way=${q(dir)} port=${port} side=${q(s === 'a' ? 'above' : 'both')}`); }
+  for (const [k, line] of Object.entries(X.set || {})) { const [s, dir, id, port] = k.split('|'); if (has.has(id)) out.push(`design.slider id=${q(id)} way=${q(dir)} port=${port} side=${q(s === 'a' ? 'above' : 'below')} line=${line}`); }
   for (const k of X.links || []) { const [row, s, line] = k.split('|'); out.push(`design.link row=${row} side=${q(s === 'a' ? 'above' : 'below')} line=${line}`); }
   return out;
 };

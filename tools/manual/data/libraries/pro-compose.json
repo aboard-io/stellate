@@ -11,7 +11,7 @@
    "about": "Returns the six steps of the motif composer, with the text that each shows.",
    "params": {},
    "returns": "a list of maps with `id`, `title`, `q` and `hint`",
-   "example": "use \"pro-compose\"\nfor s in pro_steps()\n  say s.id + \": \" + s.title\nend",
+   "example": "use \"pro-compose\"\nfor s in pro_steps()\n  say f\"{s.id}: {s.title}\"\nend",
    "see": [
     "step-compose:guide_steps"
    ]
@@ -22,7 +22,7 @@
     "role": "(string) The role: `\"drums\"`, `\"bass\"`, `\"keys\"` or `\"lead\"`. Any other text gives the recipes for drums."
    },
    "returns": "a list of recipes: 7 for drums, 7 for bass, 6 for keys and 10 for lead",
-   "example": "use \"pro-compose\"\nfor r in pro_role_recipes(\"bass\")\n  say r.id + \": \" + r.name\nend",
+   "example": "use \"pro-compose\"\nfor r in pro_role_recipes(\"bass\")\n  say f\"{r.id}: {r.name}\"\nend",
    "see": [
     "pro_find_recipe",
     "pro_arc_presets"
@@ -32,7 +32,7 @@
    "about": "Returns the four plans for a whole song.",
    "params": {},
    "returns": "a list of maps with `id`, `name`, `desc` and `sections`. A section has `name`, `bars`, `on`, which roles play, and `rec`, the recipe of each role",
-   "example": "use \"pro-compose\"\nfor arc in pro_arc_presets()\n  say arc.name + \", \" + len(arc.sections) + \" sections\"\nend\nsay pro_arc_presets()[0].sections[2].rec",
+   "example": "use \"pro-compose\"\nfor arc in pro_arc_presets()\n  say f\"{arc.name}, {len(arc.sections)} sections\"\nend\nsay pro_arc_presets()[0].sections[2].rec",
    "see": [
     "pro_role_recipes",
     "pro_build_section_notes"
@@ -75,7 +75,7 @@
     "recipe_id": "(string) The id of a recipe for the role."
    },
    "returns": "a list of notes for `note.add`. With no notes in the bar it is empty, except for keys",
-   "example": "use \"pro-compose\"\nlet motif = pro_starter_motif(\"lead\", 9, \"MINOR\", \"rising\")\nlet chords = [{root: 9, tones: [0, 3, 7]}, {root: 5, tones: [0, 4, 7]}, {root: 0, tones: [0, 4, 7]}, {root: 7, tones: [0, 4, 7]}]\ntrack.select t=5\npattern.len value=64\nnote.add notes=pro_build_section_notes(\"lead\", motif, 4, 16, 9, \"MINOR\", chords, \"develop\")",
+   "example": "use \"pro-compose\"\nlet motif = pro_starter_motif(\"lead\", 9, \"MINOR\", \"rising\")\nlet chords = [{root: 9, tones: [0, 3, 7]}, {root: 5, tones: [0, 4, 7]}, {root: 0, tones: [0, 4, 7]}, {root: 7, tones: [0, 4, 7]}]\ntrack.select track=5\npattern.length value=64\nnote.add notes=pro_build_section_notes(\"lead\", motif, 4, 16, 9, \"MINOR\", chords, \"develop\")",
    "see": [
     "pro_find_recipe",
     "pro_starter_motif",
@@ -91,7 +91,7 @@
     "style_id": "(string) The style: `\"pulse\"` for bass, `\"rising\"` for lead, `\"four\"` for drums, or `\"clear\"` for an empty bar. Any other text gives the second bar of the role."
    },
    "returns": "a list of notes for `note.add`",
-   "example": "use \"pro-compose\"\ntrack.select t=1\nnote.add notes=pro_starter_motif(\"bass\", 9, \"MINOR\", \"pulse\")",
+   "example": "use \"pro-compose\"\ntrack.select track=1\nnote.add notes=pro_starter_motif(\"bass\", 9, \"MINOR\", \"pulse\")",
    "see": [
     "pro_build_section_notes",
     "note.add"

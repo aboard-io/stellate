@@ -240,7 +240,7 @@ const run = async (src, o) => {
     'patch.value': a => { track(t).patch[a.key] = +a.value; },
     'insert.add': a => { track(a.t != null ? a.t | 0 : t).inserts.push(String(a.type)); },
     'insert.remove': a => { track(a.t != null ? a.t | 0 : t).inserts.splice(a.slot | 0, 1); },
-    'pattern.len': a => { track(t).len = clamp(a.value | 0, 1, 256); },
+    'pattern.length': a => { track(t).len = clamp(a.value | 0, 1, 256); },
     'note.add': a => { track(t).notes.push(...a.notes.map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;

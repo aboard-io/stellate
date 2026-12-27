@@ -130,13 +130,13 @@ On the page, the **Sound** tab in the drawer is drawn by `ui/daw.js`, `ui/daw-pa
 
 ```spl
 song.init
-track.select t=1
-op.kind k=0 type="OSC"
+track.select track=1
+op.kind operator=0 type="OSC"
 patch.value key="filter" value=12
 patch.value key="cut" value=50
 patch.value key="fenv" value=60
-mod.wire src="LFO 1" dst="CUTOFF" amt=20
-phrase.put t=1 bar=1 bars=1 text="a2@4 c3@4 e3@4 a3@4"
+mod.wire source="LFO 1" target="CUTOFF" amount=20
+phrase.put track=1 bar=1 bars=1 text="a2@4 c3@4 e3@4 a3@4"
 ```
 
 Tests: `tests/s88sound.cpp`, `tests/s88test.cpp`, `tests/s88tune.cpp`, `tests/s88golden.cpp`, `tests/s88measure.cpp`, `tests/s88budget.cpp` and `tests/neural9.test.mjs`.
@@ -159,10 +159,10 @@ The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left` an
 
 ```spl
 song.init
-preset.load for="patch" name="Poly synth" t=1
-track.select t=1
-mangle.add type="ARP" op=0
-phrase.put t=1 bar=1 bars=1 text="[a3,c4,e4]@16"
+preset.load for="patch" name="Poly synth" track=1
+track.select track=1
+mangle.add type="ARP" operator=0
+phrase.put track=1 bar=1 bars=1 text="[a3,c4,e4]@16"
 ```
 
 Tests: `tests/s88opmangle.cpp`, `tests/commands/opmangle.js`, `tests/mangle.test.mjs`.
@@ -377,7 +377,7 @@ The engine (`patchCost` in `Model.cpp`), the interface (`M.patchCost`) and the b
 
 ### 57.7 Editing release velocity
 
-`sel.field` with `k="rv"` sets the release velocity of the selected notes. A MIDI recording keeps it. Test: `tests/commands/kernel.js`.
+`sel.field` with `field="rv"` sets the release velocity of the selected notes. A MIDI recording keeps it. Test: `tests/commands/kernel.js`.
 
 ### 57.8 RESYNTH kept and edited
 
@@ -390,7 +390,7 @@ RESYNTH listens to a sample as it plays and rebuilds it from sixteen partials an
 | `r` | Each partial's frequency, over the sample's pitch |
 | `n`, `g` | The noise between them, and the overall gain |
 
-`op.rsPartial` changes one partial, or the noise at `h=16`.
+`op.rsPartial` changes one partial, or the noise at `partial=16`.
 
 ### 57.9 Keeping a sound
 
@@ -479,11 +479,11 @@ MIX set to CONSOLE runs the voices through the console's uneven mixer, so they p
 
 ```spl
 song.init
-track.select t=1
+track.select track=1
 chip.add
-chip.voice k=0 value=1
-chip.set mac=0 v=[0, 4, 7] loop=0
-phrase.put t=1 bar=1 bars=1 text="a3@16"
+chip.voice operator=0 value=1
+chip.set macro=0 values=[0, 4, 7] loop=0
+phrase.put track=1 bar=1 bars=1 text="a3@16"
 ```
 
 `chip.start` begins from a ready program. The commands are in `ui/os/app/chip.js`. Tests: `tests/s88chip.cpp`, `tests/chip.test.mjs`.
@@ -518,10 +518,10 @@ When the key comes up, it plays on from the sustain point, or from the loop's en
 
 ```spl
 song.init
-track.select t=1
-env.mseg where="op" k=0
-env.point where="op" k=0 i=1 key="t" value=200
-phrase.put t=1 bar=1 bars=1 text="a3@16"
+track.select track=1
+env.mseg where="op" operator=0
+env.point where="op" operator=0 point=1 key="t" value=200
+phrase.put track=1 bar=1 bars=1 text="a3@16"
 ```
 
 Tests: `tests/s88voicefx.cpp`.
@@ -540,10 +540,10 @@ A POLY track can play its notes through one shared filter, as string machines di
 
 ```spl
 song.init
-preset.load for="patch" name="Poly synth" t=2
-track.select t=2
+preset.load for="patch" name="Poly synth" track=2
+track.select track=2
 track.para value="PARA"
-phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [f3,a3,c4]@8"
+phrase.put track=2 bar=1 bars=1 text="[a3,c4,e4]@8 [f3,a3,c4]@8"
 ```
 
 Test: `tests/s88voicefx.cpp`.

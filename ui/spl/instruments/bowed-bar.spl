@@ -14,4 +14,4 @@ control(i, "PLACE", "Where the bow meets the bar, the end or further in", 0.6, [
 control(i, "RING", "How long the bar rings after the bow lifts", 0.5, [move("bar", "t60", 0.5, 10, "exp")])
 keys_for(i, 36, 84)
 i.gain = 1300
-design.instrument inst=i
+design.instrument instrument=i

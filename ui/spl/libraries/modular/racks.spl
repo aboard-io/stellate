@@ -48,28 +48,28 @@ end
 def colourways(name)
   if name == "cabinet"
     return [["BLACK", {metal: "satin", plate: "#17181b", ink: "#f1f1ea", rail: "#0c0c0d", case: "#5e3b24", skirt: "#17181b", cap: "#f1f1ee"}],
-            ["SILVER", {metal: "brushed", plate: "#c9ccd0", ink: "#15181c", rail: "#0c0c0d", case: "#6e4930", skirt: "#17181b", cap: "#17181b"}],
-            ["BRONZE", {metal: "satin", plate: "#4b3626", ink: "#f4e6c6", rail: "#0c0c0d", case: "#3b2418", skirt: "#1d1713", cap: "#f1e6cc"}],
-            ["IVORY", {metal: "satin", plate: "#e5dabf", ink: "#2a2018", rail: "#0c0c0d", case: "#7d4e2c", skirt: "#3a271c", cap: "#3a271c"}]]
+      ["SILVER", {metal: "brushed", plate: "#c9ccd0", ink: "#15181c", rail: "#0c0c0d", case: "#6e4930", skirt: "#17181b", cap: "#17181b"}],
+      ["BRONZE", {metal: "satin", plate: "#4b3626", ink: "#f4e6c6", rail: "#0c0c0d", case: "#3b2418", skirt: "#1d1713", cap: "#f1e6cc"}],
+      ["IVORY", {metal: "satin", plate: "#e5dabf", ink: "#2a2018", rail: "#0c0c0d", case: "#7d4e2c", skirt: "#3a271c", cap: "#3a271c"}]]
   end
   if name == "west"
     return [["ALUMINIUM", {metal: "brushed", plate: "#dcdee1", ink: "#17489c", rail: "#0c0c0d", case: "#9a673c", skirt: "#17181b", cap: "#f1f1ee"}],
-            ["CREAM", {metal: "satin", plate: "#ece3c9", ink: "#1c2d6b", rail: "#0c0c0d", case: "#8a5730", skirt: "#17181b", cap: "#f1f1ee"}],
-            ["GREY", {metal: "satin", plate: "#aeb3b5", ink: "#16245c", rail: "#0c0c0d", case: "#5e3b24", skirt: "#17181b", cap: "#f1f1ee"}],
-            ["RED", {metal: "satin", plate: "#a8261f", ink: "#f6ead2", rail: "#0c0c0d", case: "#4a2c1c", skirt: "#17181b", cap: "#f1f1ee"}],
-            ["DARK", {metal: "satin", plate: "#202328", ink: "#e9dfc3", rail: "#0c0c0d", case: "#8a5730", skirt: "#17181b", cap: "#f1f1ee"}]]
+      ["CREAM", {metal: "satin", plate: "#ece3c9", ink: "#1c2d6b", rail: "#0c0c0d", case: "#8a5730", skirt: "#17181b", cap: "#f1f1ee"}],
+      ["GREY", {metal: "satin", plate: "#aeb3b5", ink: "#16245c", rail: "#0c0c0d", case: "#5e3b24", skirt: "#17181b", cap: "#f1f1ee"}],
+      ["RED", {metal: "satin", plate: "#a8261f", ink: "#f6ead2", rail: "#0c0c0d", case: "#4a2c1c", skirt: "#17181b", cap: "#f1f1ee"}],
+      ["DARK", {metal: "satin", plate: "#202328", ink: "#e9dfc3", rail: "#0c0c0d", case: "#8a5730", skirt: "#17181b", cap: "#f1f1ee"}]]
   end
   if name == "hundred"
     return [["ALUMINIUM", {metal: "satin", plate: "#d3d2cb", ink: "#2a5f94", rail: "#0c0c0d", case: "#4a3022", skirt: "#17181b", cap: "#17181b"}],
-            ["BLUE", {metal: "satin", plate: "#2c4a6b", ink: "#dbe8f2", rail: "#0c0c0d", case: "#6e4930", skirt: "#17181b", cap: "#17181b"}],
-            ["CREAM", {metal: "satin", plate: "#e8dfc6", ink: "#7a2f22", rail: "#0c0c0d", case: "#5e3b24", skirt: "#17181b", cap: "#17181b"}],
-            ["BLACK", {metal: "satin", plate: "#1b1c1f", ink: "#b9d3e6", rail: "#0c0c0d", case: "#7d4e2c", skirt: "#17181b", cap: "#17181b"}]]
+      ["BLUE", {metal: "satin", plate: "#2c4a6b", ink: "#dbe8f2", rail: "#0c0c0d", case: "#6e4930", skirt: "#17181b", cap: "#17181b"}],
+      ["CREAM", {metal: "satin", plate: "#e8dfc6", ink: "#7a2f22", rail: "#0c0c0d", case: "#5e3b24", skirt: "#17181b", cap: "#17181b"}],
+      ["BLACK", {metal: "satin", plate: "#1b1c1f", ink: "#b9d3e6", rail: "#0c0c0d", case: "#7d4e2c", skirt: "#17181b", cap: "#17181b"}]]
   end
   if name == "east"
     return [["BLACK", {metal: "wrinkle", plate: "#24272b", ink: "#f0e8d2", rail: "#0c0c0d", case: "#2a2c31", skirt: "#17181b", cap: "#e8dcc0"}],
-            ["WALNUT", {metal: "wrinkle", plate: "#5a3620", ink: "#f1e2bd", rail: "#0c0c0d", case: "#33241b", skirt: "#17181b", cap: "#e8dcc0"}],
-            ["SILVER", {metal: "satin", plate: "#b9bcc1", ink: "#15181c", rail: "#0c0c0d", case: "#33363c", skirt: "#17181b", cap: "#2a2c31"}],
-            ["YELLOW", {metal: "satin", plate: "#edbf33", ink: "#17181b", rail: "#0c0c0d", case: "#26282d", skirt: "#17181b", cap: "#26282d"}]]
+      ["WALNUT", {metal: "wrinkle", plate: "#5a3620", ink: "#f1e2bd", rail: "#0c0c0d", case: "#33241b", skirt: "#17181b", cap: "#e8dcc0"}],
+      ["SILVER", {metal: "satin", plate: "#b9bcc1", ink: "#15181c", rail: "#0c0c0d", case: "#33363c", skirt: "#17181b", cap: "#2a2c31"}],
+      ["YELLOW", {metal: "satin", plate: "#edbf33", ink: "#17181b", rail: "#0c0c0d", case: "#26282d", skirt: "#17181b", cap: "#26282d"}]]
   end
   return []
 end
@@ -84,12 +84,12 @@ end
 def play(r, hold)
   # (a rack has its own filters: the track's stays off until it is asked for)
   patch.value key="filter" value=0
-  op.select k=0
+  op.select operator=0
   design.use
-  op.live k=0
-  env.value k=0 key="a" where="op" value=1
-  env.value k=0 key="s" where="op" value=100
-  env.value k=0 key="r" where="op" value=hold
+  op.live operator=0
+  env.value operator=0 key="a" where="op" value=1
+  env.value operator=0 key="s" where="op" value=100
+  env.value operator=0 key="r" where="op" value=hold
 end
 
 # ---- a module's own words (used by the modules below)
@@ -98,7 +98,7 @@ end
 def module(r, name)
   let face = r.style
   if r.role != ""
-    face = r.style + ":" + r.role
+    face = f"{r.style}:{r.role}"
   end
   let row = 0
   if has(r, "row")
@@ -118,11 +118,11 @@ end
 # a node of module M: PART its name inside (the node is "vco1.saw"), TYPE its kind; INS and OUTS its sockets that are
 # jacks, KNOBS its settings that are knobs ({hz: "FM", depth: "LEVEL"}: a socket and its name on the faceplate)
 def node(m, part, kind, ins, outs, knobs)
-  let id = m.p + "." + part
+  let id = f"{m.p}.{part}"
   if m.face == ""
-    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y row=m.row
+    design.add type=kind id=id module=m.name inputs=ins outputs=outs knobs=knobs x=m.x y=m.y row=m.row
   else
-    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y face=m.face row=m.row
+    design.add type=kind id=id module=m.name inputs=ins outputs=outs knobs=knobs x=m.x y=m.y face=m.face row=m.row
   end
   m.y = m.y + 44
   return id
@@ -154,13 +154,13 @@ def panel(r, names, start)
   let m = module(r, "PANEL")
   let j = {}
   for nm in names as k
-    let id = node(m, "k" + str(k + 1), "KNOB", {}, {v: nm}, {})
+    let id = node(m, f"k{k + 1}", "KNOB", {}, {v: nm}, {})
     set(id, "knob", k)
-    design.knob k=k value=nm
+    design.knob knob=k value=nm
     if k > 0
-      design.setting k=k value=start[k - 1]
+      design.setting setting=k value=start[k - 1]
     end
-    j["k" + str(k + 1)] = jack(id, 0)
+    j[f"k{k + 1}"] = jack(id, 0)
   end
   return j
 end

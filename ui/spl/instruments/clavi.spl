@@ -15,4 +15,4 @@ control(i, "DAMP", "The yarn on the strings: how quickly a note dies", 0.4, [mov
 control(i, "BRIGHT", "How much of the top the bridge lets through", 0.5, [move("string", "bridge cutoff", 2000, 14000, "exp")])
 keys_for(i, 29, 79)
 i.gain = 20
-design.instrument inst=i
+design.instrument instrument=i

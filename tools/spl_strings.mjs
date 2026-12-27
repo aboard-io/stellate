@@ -45,7 +45,6 @@ export const WORDS = new Set(['title', 'about', 'goal', 'ask', 'recap', 'done', 
   'guide', 'listen', 'listenFor', 'play', 'left', 'right', 'touch']);
 const HINT_MAPS = new Set(['hints', 'labels', 'tips']); // (a map of words by key: every string in it is words)
 // the hosts' own functions that take words (no def to read their parameters from)
-const BUILTIN = { format: ['text', 'values'] };
 const TAGS = /^#\s*@(title|about|module|focus|gallery|section)\s+(.+)$/, STUDY = /^#\s*@study\s+\d+\s+(.+)$/;
 // How long a string may be where it is shown, as tools/spl_catalog.mjs checks it: [where (a script id or a prefix
 // of one), how it was found, the most characters]. A string used in several places keeps the shortest; --apply
@@ -95,7 +94,7 @@ const libPath = new Map(scripts().filter(([id]) => id.startsWith('libraries/')).
 const parsed = (/** @type {string} */ p) => { if (!parsedCache.has(p)) parsedCache.set(p, S.parse(fs.readFileSync(p, 'utf8'))); return parsedCache.get(p); };
 /** a script's defs and its libraries', by name: their parameter names */
 function paramsOf(/** @type {any} */ prog) {
-  /** @type {Record<string, string[]>} */ const ps = { ...BUILTIN }; const seen = new Set();
+  /** @type {Record<string, string[]>} */ const ps = {}; const seen = new Set();
   const add = (/** @type {any} */ pr) => { for (const [f, d] of Object.entries(pr.defs || {})) ps[f] = /** @type {any} */ (d).ps; for (const u of pr.uses || []) if (!seen.has(u) && libPath.has(u)) { seen.add(u); add(parsed(libPath.get(u))); } };
   add(prog); return ps;
 }
@@ -126,6 +125,8 @@ export function wordsOf(/** @type {string} */ src, kind = '') {
       case 'call': { const names = ps[e.f] || []; e.args.forEach((/** @type {any} */ a, /** @type {number} */ i) => walk(a, line, words || WORDS.has(names[i]), WORDS.has(names[i]) ? e.f + '(' + names[i] + ')' : how)); return; }
       case 'let': { const own = WORDS.has(e.n) && (e.e.k === 'lit' || e.e.k === 'bin'); walk(e.e, line, words || own, own ? 'let ' + e.n : how); return; } // (let title = "...", not let label = field("key", ...))
       case 'cmd': for (const [key, v] of Object.entries(e.args || {})) walk(v, line, WORDS.has(key), e.id + ' ' + key + '='); return;
+      // (f"BAR {n} OF {m}": one sentence, its values where they stand)
+      case 'fstr': { const said = JSON.parse('"' + e.raw + '"'); if (words && /[A-Za-z]{2}/.test(said.replace(/\{[^{}]*\}/g, ''))) out.push([said, lineOf(said, line), how]); return; }
       case 'bin': walk(e.a, line, words, how); walk(e.b, line, words, how); return;
       default: for (const [key, v] of Object.entries(e)) if (key !== 'cs' && key !== 'k' && v && typeof v === 'object') walk(v, line, words, how);
     }
@@ -145,7 +146,7 @@ function catalog() {
     let found; try { const src = fs.readFileSync(p, 'utf8'); found = p.endsWith('.json') ? dataWords(id, src) : wordsOf(src, id.split('/')[0]); } catch (e) { throw Error(id + ': ' + /** @type {Error} */ (e).message); }
     for (const [text, line, how] of found) {
       const w = words.get(text) || { id: idOf(text), text, at: [] };
-      const vars = [...text.matchAll(/\{([a-z][a-z0-9]*)\}/gi)].map(m => m[1]); if (vars.length) w.vars = vars;
+      const vars = [...text.matchAll(/(?<!\{)\{([a-z][^{}]*)\}/gi)].map(m => m[1]); if (vars.length) w.vars = vars;
       const where = id + ':' + line + (how ? ' ' + how : '');
       if (!w.at.includes(where)) w.at.push(where);
       const max = limitOf(where); if (max < (w.max ?? Infinity)) w.max = max;

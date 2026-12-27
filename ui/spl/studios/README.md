@@ -184,7 +184,7 @@ A knob takes 0 to 100, or what it reads in quotes.
 use "studios"
 tool(0, "TAPE LOOP", {length: "500ms", again: "57%", tone: "1.5kHz", mix: 50})
 tool(1, "TAPE LOOP", {length: "1 bar", again: "38%"})
-insert.duration t=1 slot=0 value="2 beats"
+insert.duration track=1 slot=0 value="2 beats"
 ```
 
 It goes to the nearest place the knob has. Tape Loop's length can be a time or a length of music: `"1 bar"`, `"2 beats"`, `"1/8"`, `"dotted 1/8"`. `"Free ms"` goes back to a time. With `"1 bar"` its four heads are a beat apart.
@@ -194,11 +194,11 @@ It goes to the nearest place the knob has. Tape Loop's length can be a time or a
 A loop machine can be told how long to record before it starts.
 
 ```spl
-loss.length k=0 tracks=1 value="3 beats"
-loss.length k=1 tracks=1 value="1 bar"
+loss.length loop=0 tracks=1 value="3 beats"
+loss.length loop=1 tracks=1 value="1 bar"
 ```
 
-It takes 1 to 64 steps, written as beats, bars or `"7 steps"`. For an outside input use `loop.length k=2 value="dotted 1/8"`, or `"Free"` to stop it by hand.
+It takes 1 to 64 steps, written as beats, bars or `"7 steps"`. For an outside input use `loop.length loop=2 value="dotted 1/8"`, or `"Free"` to stop it by hand.
 
 ### Wire a studio tool
 

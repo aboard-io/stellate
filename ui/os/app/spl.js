@@ -43,7 +43,8 @@ const host = {
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
-  inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([key]) => key) : null, () => A.splCommands()))(id, keys),
+  inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([word]) => word) : null, () => A.splCommands()))(id, keys),
+  args: C.given,
   check: (id, args) => {
     if (id==='loss.set' && typeof args.key==='string') {
       const error=A.lossIssue(args.key,args.value);
@@ -51,11 +52,21 @@ const host = {
     }
     const values=named(id,args);
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
-    const bad=C.checkArgs(id,values);
-    return bad.length ? bad : notNumber(id,values);
+    const bad=C.sayArgs(id,values);
+    if (bad.length) return bad;
+    const word=notNumber(id,values), far=word.length ? '' : C.pastRange(id,values);
+    return far ? [far] : word;
   },
   exec: (id, args, o) => C.exec(id, named(id, args), { confirmed: true, ...o }),
-  whyNot: (id, args) => C.whyNot(id, named(id,args)),
+  // (the graph first: that there is no track 9 says more than that a track must be chosen)
+  whyNot: (id, args) => {
+    const a=named(id,args), far=C.outOfReach(id,a) || C.whyNot(id,a);
+    if (far) return far;
+    const choices=typeof a.value==='string' && C.argsOf(id,a).find(x=>x.name==='value')?.choices;
+    if (!choices || !choices.length) return '';
+    const labels=choices.map((/** @type {any} */ x)=>String(x?.label ?? x)), hint=P.nearby(a.value,labels);
+    return 'value is '+JSON.stringify(a.value)+'. '+(hint ? 'Did you mean '+JSON.stringify(hint)+'?' : 'It is one of '+labels.slice(0,12).join(', ')+(labels.length>12 ? ' and '+(labels.length-12)+' more' : ''));
+  },
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
     get notes() { return C.front().notes; },
@@ -90,7 +101,7 @@ A.splHost = host; // (the headless scripts' spl lines: src/machine/main.cpp)
 // section, but never attach an entire song generator to one of its moves.
 A.transitionScript = p => {
   if (!p.ok || !p.prog?.length) return false;
-  const last = p.prog[p.prog.length-1], k = last.args?.k;
+  const last = p.prog[p.prog.length-1], k = last.args?.section;
   return last.id === 'section.transition' && !!last.args.steps && k?.here && k.path.join('.') === 'section' &&
     !p.prog.slice(0,-1).some(s => s.cmd) && !Object.values(p.defs || {}).some(d => d.cmd);
 };
@@ -1238,7 +1249,7 @@ function backdropSource(scene) {
     ' font='+JSON.stringify(scene.font)+' look='+JSON.stringify(scene.look)+
     ' seed='+seed+' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
   const icon=A.vid.backdrops.find(p=>p.hint===gen)?.icon || 'pVid';
-  return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' gen="'+gen+'" seed='+seed+
+  return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' generator="'+gen+'" seed='+seed+
     ' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
 }
 /** @type {ReturnType<typeof savedBackdrop>} */
@@ -1413,7 +1424,7 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
   const family=A.splWipes[id];
   const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
-  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
     tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
@@ -1519,13 +1530,14 @@ A.splTopics=()=>{
   return [...commandTopics.values()].filter(t=>t.count);
 };
 
+// What a script gives a command: [word, type], the words of ui/os/core/arg-words.js.
 // A value command can take value= even when its registry entry only
 // declares the arguments used to locate the control.
 A.splArgs=id=>{
   const spec=C.get(id), args={...spec?.args};
   if (spec?.value && !args.value) args.value='num';
   else if (spec?.prompt && !args.value) args.value='str';
-  return Object.entries(args).filter(([,type])=>!type.startsWith('fn'));
+  return Object.entries(args).filter(([,type])=>!type.startsWith('fn')).map(([key,type])=>[C.wordOf(id,key),type]);
 };
 A.splTemplate=(id,include=[])=>id+A.splArgs(id).filter(([key,type])=>!type.endsWith('?') || include.includes(key)).map(([name,type])=>{
   const first=type.replace(/\?$/,'').split('|')[0];
@@ -1627,8 +1639,8 @@ function channelSource(target) {
   const {program,ch,settings}=target;
   const graph=A.designText(program).replace(/^design\.rename .*\n/m,'');
   const used=new Set((program.px||[]).filter(q=>q[0]===1 && q[4]>=8 && q[4]<16).map(q=>q[4]-8));
-  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob ch='+ch+' j='+j+' value='+settings[j]);
-  const src=graph+'vid.sel ch='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
+  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob layer='+ch+' knob='+j+' value='+settings[j]);
+  const src=graph+'vid.sel layer='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
   return src.length<=20000 && readPixel(src) ? src : '';
 }
 /** @param {InstalledPixel} target @param {number} [sceneIndex] */
@@ -1729,7 +1741,7 @@ function readPixel(src) {
   if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
   if (list.length===1 && list[0].id==='vid.title') {
     try {
-      const a=window.S88Pix.literalArgs(list[0].args), card=A.vid.titleCard(M.song,a);
+      const a=C.argsIn('vid.title',window.S88Pix.literalArgs(list[0].args)), card=A.vid.titleCard(M.song,a);
       if (typeof card==='string') return null;
       return {ch:0,backdrop:'WORDS',title:card.text,seed:card.seed,program:{kind:'BACKDROP',name:'TITLE'},
         knobs:{...a.knobs,8:card.speed,9:A.vid.FONTS.indexOf(card.font),10:A.vid.LOOKS.indexOf(card.look)}};
@@ -1738,7 +1750,7 @@ function readPixel(src) {
   if (list.length===1 && list[0].id==='vid.backdrop') {
     const X=window.S88Pix;
     try {
-      const a=X.literalArgs(list[0].args);
+      const a=C.argsIn('vid.backdrop',X.literalArgs(list[0].args));
       if (X.backdropError(a)) return null;
       return {ch:0,backdrop:a.gen,seed:a.seed??1,program:{kind:'BACKDROP',name:a.name},knobs:{...a.knobs,8:a.speed}};
     } catch { return null; }
@@ -1748,7 +1760,7 @@ function readPixel(src) {
   const args=[];
   for (const s of list) {
     let a;
-    try { a=window.S88Pix.literalArgs(s.args); } catch { return null; }
+    try { a=C.argsIn(s.id,window.S88Pix.literalArgs(s.args)); } catch { return null; }
     if (host.check(s.id,a).length) return null;
     args.push(a);
   }

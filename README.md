@@ -28,9 +28,9 @@ Save this as `build/hello.spl`:
 ```spl
 song.init
 song.bpm value=100
-track.select t=1
+track.select track=1
 note.add notes=[{s: 0, n: 38, l: 4, v: 100}, {s: 8, n: 45, l: 2, v: 90}]
-say song.tracks[1].name + " has " + str(len(song.tracks[1].patterns[0].notes)) + " notes"
+say f"{song.tracks[1].name} has {len(song.tracks[1].patterns[0].notes)} notes"
 ```
 
 Run it with Node. You get a song file and no window opens:

@@ -8,7 +8,7 @@ def everything(kinds)
   let out = []
   for kind in kinds
     for name in scripts(kind)
-      push(out, kind + "/" + name)
+      push(out, f"{kind}/{name}")
     end
   end
   return out

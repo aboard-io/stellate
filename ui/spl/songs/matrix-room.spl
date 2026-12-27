@@ -7,7 +7,7 @@ use "matrix-systems"
 
 def cabinet(t, mode, name, level, sends)
   setup(t, mode, name, level, sends)
-  track.follow t=t value=0
+  track.follow track=t value=0
   return rack(name)
 end
 
@@ -68,7 +68,7 @@ turn("1006 FILTAMP", "ladder", "res", 0)
 turn("1006 FILTAMP", "i1", "amt", 1)
 shape("1003 ENVELOPES", 1, 1, 100, 1, 300)
 play(r, 500)
-track.pan t=1 value=-16
+track.pan track=1 value=-16
 pattern("HELD", 64, [{s: 0, n: 50, l: 16, v: 96}, {s: 16, n: 46, l: 16, v: 92}, {s: 32, n: 43, l: 16, v: 92}, {s: 48, n: 45, l: 15, v: 96}])
 
 # ---- the bell: a sine and one 2.76 times it, multiplied, with a little of the first to say its note
@@ -88,9 +88,9 @@ turn("1006 FILTAMP", "cut", "v", 24)
 turn("1006 FILTAMP", "ladder", "res", 0.05)
 shape("1003 ENVELOPES", 1, 1, 2600, 0, 1800)
 play(r, 2200)
-track.pan t=2 value=18
+track.pan track=2 value=18
 let tune = [{s: 0, n: 74, l: 4, v: 104}, {s: 6, n: 77, l: 2, v: 84}, {s: 8, n: 76, l: 6, v: 96}, {s: 20, n: 74, l: 4, v: 92}, {s: 26, n: 72, l: 2, v: 80}, {s: 28, n: 70, l: 4, v: 96},
-            {s: 36, n: 70, l: 4, v: 92}, {s: 40, n: 74, l: 6, v: 104}, {s: 50, n: 73, l: 4, v: 100}, {s: 56, n: 69, l: 8, v: 92}]
+  {s: 36, n: 70, l: 4, v: 92}, {s: 40, n: 74, l: 6, v: 104}, {s: 50, n: 73, l: 4, v: 100}, {s: 56, n: 69, l: 8, v: 92}]
 pattern("TUNE", 64, tune)
 
 # ---- the bass
@@ -107,11 +107,11 @@ play(r, 400)
 pattern("ROOTS", 64, [{s: 0, n: 50, l: 10, v: 104}, {s: 12, n: 45, l: 3, v: 84}, {s: 16, n: 46, l: 12, v: 104}, {s: 32, n: 43, l: 10, v: 104}, {s: 44, n: 50, l: 3, v: 84}, {s: 48, n: 45, l: 14, v: 104}])
 
 #                     STRINGS WOOD BELL BASS
-part(0, "WOOD", 4,     [-1, 0, -1, -1])
-part(1, "ROOM", 4,     [0, 0, -1, -1])
-part(2, "TUNE", 8,     [0, 0, 0, 0])
-part(3, "STILL", 4,    [0, -1, 0, -1])
-part(4, "AGAIN", 8,    [0, 0, 0, 0])
-part(5, "OUT", 4,      [-1, 0, -1, -1])
-section.select k=0
-say "MATRIX ROOM: " + len(song.sections) + " SECTIONS"
+part(0, "WOOD", 4, [-1, 0, -1, -1])
+part(1, "ROOM", 4, [0, 0, -1, -1])
+part(2, "TUNE", 8, [0, 0, 0, 0])
+part(3, "STILL", 4, [0, -1, 0, -1])
+part(4, "AGAIN", 8, [0, 0, 0, 0])
+part(5, "OUT", 4, [-1, 0, -1, -1])
+section.select section=0
+say f"MATRIX ROOM: {len(song.sections)} SECTIONS"

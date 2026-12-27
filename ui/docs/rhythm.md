@@ -82,8 +82,8 @@ euclid(8, 3, 0)
 [`picture`](ref/lib-euclid.md#picture) draws the same list as text. This cell shows 2 to 7 hits in 8 steps and in 16.
 
 ```spl
-for hits in range(2, 8)
-  say hits + " in 8   " + picture(8, hits, 0) + "      " + hits + " in 16   " + picture(16, hits, 0)
+for hits in 2..8
+  say f"{hits} in 8   {picture(8, hits, 0)}      {hits} in 16   {picture(16, hits, 0)}"
 end
 ```
 
@@ -155,16 +155,16 @@ song.bpm value=120
 song.scale value="DORIAN"
 let loops = [[2, 16, 5, 60], [3, 12, 4, 67], [5, 10, 3, 72], [7, 14, 5, 77]]
 for x in loops as i
-  setup(x[0], 0, "LOOP " + x[1], 62, [20, 0, 30])
-  track.pan t=x[0] value=[-40, 30, -15, 44][i]
-  pattern.len value=x[1]
+  setup(x[0], 0, f"LOOP {x[1]}", 62, [20, 0, 30])
+  track.pan track=x[0] value=[-40, 30, -15, 44][i]
+  pattern.length value=x[1]
   let notes = []
   for s in onsets(x[1], x[2], 0) as j
     push(notes, {s: s, n: x[3] + [0, 3, 7, 10, 12][j], l: 2, v: 92 - j * 6})
   end
   note.add notes=notes
 end
-section.bars k=0 bars=32
+section.bars section=0 bars=32
 ```
 
 ### A bar of seven
@@ -176,14 +176,14 @@ song.init
 song.name value="SEVEN"
 song.bpm value=126
 drums(0, "KIT", "Electro kit", 80, [0, 0, 10])
-pattern.len value=14
+pattern.length value=14
 let groups = [4, 4, 6]
 let at = 0
 for g in groups
   note.add notes=[{s: at, n: 0, l: 1, v: 114}, {s: at + g - 2, n: 1, l: 1, v: 96}]
   at = at + g
 end
-for s in range(0, 14, 2)
+for s in 0..14 by 2
   note.add notes=[{s: s, n: 3, l: 1, v: s == 0 ? 90 : 68}]
 end
 ```

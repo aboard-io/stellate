@@ -8,7 +8,7 @@ let room = {
   surface: "sdk",
   keep_song: true,
   track: 1,
-  state: { life_gen: 0, auto_evolve: true },
+  state: {life_gen: 0, auto_evolve: true},
   layout: split_vw([
     jam_bar(),
     split_hw([

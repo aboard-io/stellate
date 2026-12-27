@@ -32,7 +32,7 @@ A statement takes one line. [A line inside an open bracket](spl-lexical.md#conti
 `if`, `repeat`, `for`, `while` and `def` begin a block, and `end` on its own line ends it. Blocks can stand inside one another. Each `end` belongs to the last block that is still open.
 
 ```spl alone
-for i in range(2)
+for i in 0..2
   if i > 0
     say "again"
   else
@@ -231,8 +231,8 @@ end
 `repeat` runs its statements a number of times. The name after `as` holds the number of the present time round, counted from 0.
 
 ```spl alone
-repeat 3 as i
-  say "bar " + (i + 1)
+for i in 0..3
+  say f"bar {i + 1}"
 end
 ```
 
@@ -274,11 +274,11 @@ Table: What for goes through
 
 ```spl alone
 for pad in ["kick", "snare"] as i
-  say i + " " + pad
+  say f"{i} {pad}"
 end
 let note = {n: 60, v: 100}
 for part in note
-  say part + " is " + note[part]
+  say f"{part} is {note[part]}"
 end
 ```
 
@@ -293,7 +293,7 @@ To count through numbers, use [`range`](ref/functions.md#range). The end of the 
 
 ```spl alone
 let sum_ = 0
-for i in range(1, 5)
+for i in 1..5
   sum_ = sum_ + i
 end
 say sum_
@@ -389,7 +389,7 @@ A name that is made with `let` inside a loop is new each time round, and it is g
 
 ```spl alone
 let i = "before"
-repeat 2 as i
+for i in 0..2
   let double = i * 2
   say double
 end
@@ -409,7 +409,7 @@ To keep a result, make the name before the loop and assign it inside.
 `say` prints one value. In a cell of this manual the line appears under the cell. In the console it appears after the command. [How a value is shown](spl-types.md#how-a-value-is-shown) gives the form.
 
 ```spl alone
-say "tempo " + song.bpm
+say f"tempo {song.bpm}"
 say [1, 2]
 say ""
 ```
@@ -456,7 +456,7 @@ A line that begins with a dotted name is a command. Arguments follow as `name=va
 
 ```spl alone
 song.bpm value=96
-track.select t=2
+track.select track=2
 say song.bpm
 ```
 
@@ -494,7 +494,7 @@ Line 1: WHAT IS 1?
 
 ```spl
 let curve = []
-for i in range(64)
+for i in 0..64
   push(curve, sin(i / 64 * 6.2832))
 end
 curve

@@ -121,7 +121,7 @@ C.defs('global', [
   { id: 'tempo.shape', args: { index: 'int', to: 'str?' }, label: 'TEMPO SHAPE', icon: 'pMod', tip: 'How the tempo goes on from this point: held, a line, late or early', when: (c, a) => !!tempoOf(c.s)[a.index] && (a.to == null || M.TEMPO_TO.includes(a.to)), whyNot: 'A point of the tempo curve',
     needs: () => ['tempo.point', { bar: 4, bpm: 90 }], gen: (c, r) => tempoOf(c.s).length ? { index: Math.floor(r() * tempoOf(c.s).length) } : null,
     run: (c, a) => { const pts = tempoOf(c.s), T = M.TEMPO_TO; pts[a.index].to = a.to || T[(T.indexOf(pts[a.index].to || 'HOLD') + 1) % T.length]; return [O.set(['tempo'], pts)]; } },
-  { id: 'tempo.pointDel', args: { index: 'int' }, label: 'REMOVE TEMPO POINT', icon: 'trash', tip: 'Take this point out of the tempo curve', when: (c, a) => !!tempoOf(c.s)[a.index], whyNot: 'No such point',
+  { id: 'tempo.pointRemove', args: { index: 'int' }, label: 'REMOVE TEMPO POINT', icon: 'trash', tip: 'Take this point out of the tempo curve', when: (c, a) => !!tempoOf(c.s)[a.index], whyNot: 'No such point',
     needs: () => ['tempo.point', { bar: 4, bpm: 90 }], gen: (c, r) => tempoOf(c.s).length ? { index: Math.floor(r() * tempoOf(c.s).length) } : null,
     run: (c, a) => [O.set(['tempo'], tempoOf(c.s).filter((_, i) => i !== a.index))] },
   { id: 'tempo.clear', args: {}, label: 'CLEAR TEMPO CURVE', icon: 'init', tip: 'One tempo all through: no points and no swell', when: c => tempoOf(c.s).length > 0 || !!c.s.swell, whyNot: 'The tempo is steady already', needs: () => ['song.swell', { value: 10 }], gen: () => ({}),

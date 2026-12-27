@@ -250,37 +250,37 @@ sequence(0, [["i", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
 drums(0, "DRUMS", "Club kit", 72, [0, 0, 8])
 beat("MAIN", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 100, 70, 118, 0)
 setup(1, 1, "BASS", 74, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 bar=1 bars=4 text="c2@2 ~@2 c2@4 g1@4 c2@4 | ab1@2 ~@2 ab1@4 eb2@4 ab1@4 | eb2@2 ~@2 eb2@4 bb1@4 eb2@4 | bb1@2 ~@2 bb1@4 f2@4 bb1@4"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 bar=1 bars=4 text="c2@2 ~@2 c2@4 g1@4 c2@4 | ab1@2 ~@2 ab1@4 eb2@4 ab1@4 | eb2@2 ~@2 eb2@4 bb1@4 eb2@4 | bb1@2 ~@2 bb1@4 f2@4 bb1@4"
 setup(3, 0, "PAD", 50, [0, 30, 40])
-preset.load for="patch" name="Soft saw pad" t=3
-phrase.put t=3 bar=1 bars=4 text="[c4,eb4,g4]@16 | [c4,eb4,ab4]@16 | [bb3,eb4,g4]@16 | [bb3,d4,f4]@16"
+preset.load for="patch" name="Soft saw pad" track=3
+phrase.put track=3 bar=1 bars=4 text="[c4,eb4,g4]@16 | [c4,eb4,ab4]@16 | [bb3,eb4,g4]@16 | [bb3,d4,f4]@16"
 setup(5, 0, "LEAD", 58, [35, 0, 25])
-preset.load for="patch" name="Square lead" t=5
-phrase.put t=5 bar=1 bars=4 text="g4@6 f4@2 eb4@8 | c5@6 bb4@2 ab4@8 | g4@4 bb4@4 g4@8 | f4@4 d4@4 bb3@8"
+preset.load for="patch" name="Square lead" track=5
+phrase.put track=5 bar=1 bars=4 text="g4@6 f4@2 eb4@8 | c5@6 bb4@2 ab4@8 | g4@4 bb4@4 g4@8 | f4@4 d4@4 bb3@8"
 ```
 
 The next cell puts the patterns in five sections. `part` takes a position, a name and a length in bars. Then it takes one number for each track: the pattern to play, or -1 for none. The tracks enter one after another, and the drums leave in the fourth section.
 
 ```spl
-section.bars k=0 bars=4
+section.bars section=0 bars=4
 part(0, "PAD", 4, [-1, -1, -1, 0, -1, -1, -1, -1])
 part(1, "BASS", 4, [-1, 0, -1, 0, -1, -1, -1, -1])
 part(2, "ALL", 8, [0, 0, -1, 0, -1, 0, -1, -1])
 part(3, "BREAK", 4, [-1, -1, -1, 0, -1, 0, -1, -1])
 part(4, "ALL AGAIN", 8, [0, 0, -1, 0, -1, 0, -1, -1])
 for x in song.sections as i
-  say str(i + 1) + ". " + song.scenes[i].name + ", " + x.bars + " bars"
+  say f"{i + 1}. {song.scenes[i].name}, {x.bars} bars"
 end
 ```
 
 [`section.copy`](ref/cmd-arrange.md#section-copy) does the work of **Duplicate**. With `vary`, it also gives one track a pattern of its own. Here the copy of the third section has another melody.
 
 ```spl
-track.select t=5
-section.copy k=2 vary=5
-phrase.put t=5 bar=1 bars=4 text="eb5@6 d5@2 c5@8 | eb5@6 c5@2 ab4@8 | bb4@4 g4@4 eb5@8 | d5@4 f5@4 d5@8"
-say "The lead now has " + len(song.tracks[5].patterns) + " patterns, and the song " + len(song.sections) + " sections."
+track.select track=5
+section.copy section=2 vary=5
+phrase.put track=5 bar=1 bars=4 text="eb5@6 d5@2 c5@8 | eb5@6 c5@2 ab4@8 | bb4@4 g4@4 eb5@8 | d5@4 f5@4 d5@8"
+say f"The lead now has {len(song.tracks[5].patterns)} patterns, and the song {len(song.sections)} sections."
 ```
 
 Choose a transition and a starting point with these two controls. The cell after them applies the transition to the last bar of a section. Listen for the change after 4 bars.
@@ -293,13 +293,13 @@ let where_ = slider("where", "Start from section", 1, 5, 3)
 
 ```spl
 let names_ = ["STUTTER", "SLOWDOWN", "BUILD", "FILTER DROP", "ECHO OUT", "REVERSE", "GATE", "BRAKE", "BREATH"]
-section.bars k=2 bars=4
-section.transition k=2 mode=names_[how.value]
-section.txLen k=2 value=2
+section.bars section=2 bars=4
+section.transition section=2 mode=names_[how.value]
+section.txLength section=2 value=2
 repeat where_.value - 1
-  section.remove k=0
+  section.remove section=0
 end
-say names_[how.value] + " over the last bar of a section. The song starts at section " + where_.value + "."
+say f"{names_[how.value]} over the last bar of a section. The song starts at section {where_.value}."
 ```
 
 Table: Commands for sections
@@ -312,7 +312,7 @@ Table: Commands for sections
 | [`section.remove`](ref/cmd-arrange.md#section-remove) | Removes a section. |
 | [`section.unlink`](ref/cmd-arrange.md#section-unlink) | Gives a section a scene of its own. |
 | [`section.transition`](ref/cmd-arrange.md#section-transition) | Puts a transition at the end of a section. |
-| [`section.txLen`](ref/cmd-arrange.md#section-txlen) | Sets the length and the start of a transition. |
+| [`section.txLength`](ref/cmd-arrange.md#section-txlen) | Sets the length and the start of a transition. |
 | [`song.swing`](ref/cmd-song.md#song-swing) | Sets the swing. |
 
 ## Notes

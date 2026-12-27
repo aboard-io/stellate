@@ -6,14 +6,14 @@
 # @about A drawn wave, a slow sample clock and a filter.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("LIGHT-PEN SAMPLER")
 style(r, "east")
 let m = module(r, "WAVE BUFFER")
 let sum = ""
-for k in range(1, 12)
+for k in 1..12
   for q in [["s", ""], ["c", " + 0.25"]]
-    let w = formula(m, "w" + q[0] + str(k), "sine(A * " + str(k) + q[1] + ")", {})
+    let w = formula(m, f"w{q[0]}{k}", f"sine(A * {k}{q[1]})", {})
     let g = node(m, q[0] + str(k), "GAIN", {}, {}, {amt: upper(q[0]) + str(k)})
     patch(r.keys, jack(w, 0))
     wire(w, g, 0)
@@ -21,7 +21,7 @@ for k in range(1, 12)
     if sum == ""
       sum = g
     else
-      let a = node(m, "a" + q[0] + str(k), "ADD", {}, {}, {})
+      let a = node(m, f"a{q[0]}{k}", "ADD", {}, {}, {})
       wire(sum, a, 0)
       wire(g, a, 1)
       sum = a
@@ -57,6 +57,6 @@ patch(vca.out, r.out)
 design.whole id="sampler"
 play(r, 1200)
 patch.value key="gain" value=0.00
-pattern.len value=16
+pattern.length value=16
 # its two step rows, as the drawing has them: the second a fifth over an octave up
 note.add notes=[{s: 0, n: 41, l: 1.5, v: 100}, {s: 3, n: 41, l: 1.5, v: 100}, {s: 6, n: 41, l: 1.5, v: 100}, {s: 8, n: 41, l: 1.5, v: 100}, {s: 12, n: 41, l: 1.5, v: 100}, {s: 14, n: 41, l: 1.5, v: 100}, {s: 2, n: 60, l: 1.5, v: 100}, {s: 4, n: 60, l: 1.5, v: 100}, {s: 9, n: 60, l: 1.5, v: 100}, {s: 11, n: 60, l: 1.5, v: 100}, {s: 15, n: 60, l: 1.5, v: 100}]

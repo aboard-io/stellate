@@ -150,7 +150,7 @@ for n in ["C3", "G3"] as i        # for
   end
 end
 tones[0] = tones[0] + 12          # assign
-track.select t=2                  # command
+track.select track=2                  # command
 say tones                         # say
 ```
 

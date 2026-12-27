@@ -21,7 +21,7 @@ You make a scene of two bars with a mark, its reflection, and a bell for each. B
 ```spl
 use "neon"
 def stroke(x, flip, ink)
-  for i in range(7)
+  for i in 0..7
     disc(x + flip * i * 9, 130 - i * 10, 22 - i * 2, 22 - i * 2, ink)
     outline()
   end
@@ -38,7 +38,7 @@ motion.new bars=2 palette=[[1, 15, 14, 11], [2, 2, 3, 6], [3, 14, 4, 3]]
 motion.bg value=1
 stroke(50, 1, 2)
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 The mark is on the left, and the right side is empty.
@@ -61,14 +61,14 @@ song.name value="ONE PICTURE"
 song.bpm value=100
 preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "MARK", 66, [0, 0, 45])
-preset.load for="patch" name="Glass bell, 6-op" t=2
-pattern.len value=32
+preset.load for="patch" name="Glass bell, 6-op" track=2
+pattern.length value=32
 note.add notes=line([[0, 67, 8]], 96) + line([[wait.value * 4, 74, 8]], 80)
 
 motion.new bars=2 palette=[[1, 15, 14, 11], [2, 2, 3, 6], [3, 14, 4, 3]]
 motion.bg value=1
 stroke(50, 1, 2)
-for i in range(7)
+for i in 0..7
   disc(500, 130 - i * 10, 22 - i * 2, 22 - i * 2, 3)
   outline()
   pose(0, 500, 130 - i * 10, 100, 0)
@@ -77,7 +77,7 @@ for i in range(7)
   pose(32, 270 - i * 9, 130 - i * 10, 100, 0)
 end
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 Listen for the second bell, which is higher and comes with the reflection. Set the wait to 1, and the second bell follows the first closely. Set it to 7, and the two marks are heard as separate events.

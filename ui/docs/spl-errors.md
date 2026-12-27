@@ -1161,7 +1161,7 @@ Line 1: NO COMMAND song.temp
 The command has no argument with that name. When the name is `t`, select the track first with `track.select`.
 
 ```text wrong
-pattern.len t=2 value=32
+pattern.length t=2 value=32
 ```
 
 ```result
@@ -1185,7 +1185,7 @@ Line 1: TRACK.SELECT: NEEDS T
 The value of an argument has the wrong type. `INT` is a whole number, `NUM` a number, `STR` a string, `BOOL` true or false, `OBJ` a map.
 
 ```text wrong
-track.select t="BASS"
+track.select track="BASS"
 ```
 
 ```result
@@ -1197,7 +1197,7 @@ Line 1: TRACK.SELECT: T IS "BASS", NOT INT
 The command cannot be done now. The reason follows when the command gives one. [Refusal](spl-commands.md#refusal) lists what to check when it does not.
 
 ```text wrong
-preset.load for="patch" name="NO SUCH SOUND" t=2
+preset.load for="patch" name="NO SUCH SOUND" track=2
 ```
 
 ```result
@@ -1209,7 +1209,7 @@ Line 1: preset.load REFUSED
 The command asks for a text when it is clicked. In a script, give it as `value`.
 
 ```text wrong
-track.rename t=2
+track.rename track=2
 ```
 
 ```result

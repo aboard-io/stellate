@@ -25,8 +25,8 @@ song.name value="ONE BAR"
 song.bpm value=112
 song.key value=9
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-phrase.put t=1 bar=1 bars=1 text="a1@2 ~@2 a1@2 c2@2 ~@2 a1@2 g1@4"
+preset.load for="patch" name="Fat saw bass" track=1
+phrase.put track=1 bar=1 bars=1 text="a1@2 ~@2 a1@2 c2@2 ~@2 a1@2 g1@4"
 ```
 
 In a phrase `@2` is a length in steps, `~` a rest, `[a3,c4,e4]` a chord and `|` a bar line. A note with no `@` lasts four steps.
@@ -441,10 +441,10 @@ How they play:
 use "songs"
 song.init
 setup(1, 0, "KEYS", 70, [0, 0, 20])
-phrase.put t=1 bar=1 bars=1 text="[a3,c4,e4]@16"
-track.select t=1
+phrase.put track=1 bar=1 bars=1 text="[a3,c4,e4]@16"
+track.select track=1
 mangle.add type="ARP"
-mangle.param i=0 k="oct" value=2
+mangle.param slot=0 setting="oct" value=2
 ```
 
 The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or built with the `design.*` commands ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
@@ -509,9 +509,9 @@ The engine is in one of two modes. In the song it plays the sections in order. I
 | Commands | For |
 | --- | --- |
 | `transport.play`, `transport.loop`, `transport.stop`, `transport.rec`, `transport.fill` | playing the song, looping the scene, recording, holding the FILL notes on |
-| `scene.launch`, `scene.rename`, `scene.delete`, `scene.prog` | scenes |
+| `scene.launch`, `scene.rename`, `scene.remove`, `scene.prog` | scenes |
 | `section.add`, `section.append`, `section.copy`, `section.ghost`, `section.unlink`, `section.move`, `section.bars`, `section.scene`, `section.remove` | the order; `ghost` repeats a section with the same scene, `copy` with a scene of its own |
-| `section.transition`, `section.txLen`, `section.autoTx` | transitions |
+| `section.transition`, `section.txLength`, `section.autoTx` | transitions |
 | `cell.set`, `cell.newNotes`, `cell.copyNotes`, `cell.pad` | one track in one section |
 | `cell.move`, `cell.trim`, `cell.split`, `cell.repeat`, `cell.clear`, `cell.copy`, `cell.paste` | a clip of a track where it is on the bars, from 0: `at` is a bar it plays in. ([below](#clips)) |
 
@@ -718,7 +718,7 @@ The engine has the same automata in `src/stellate88/Life.cpp`. `tools/life_fixtu
 | --- | --- |
 | `sub.add`, `sub.resize`, `sub.move`, `sub.dissolve` | the box; dissolving leaves the shown notes, or picture `g` of a LIFE SUB |
 | `sub.type`, `sub.life` | its type, and the settings of LIFE |
-| `sub.addVar`, `sub.dupVar`, `sub.delVar`, `sub.moveVar`, `sub.rep` | its variants |
+| `sub.addVar`, `sub.duplicateVar`, `sub.removeVar`, `sub.moveVar`, `sub.rep` | its variants |
 | `sub.pick`, `sub.show` | which box and which variant is in hand |
 
 Making a box smaller never removes the pattern's notes. It drops the notes of the other variants that fall outside.
@@ -915,7 +915,7 @@ Both screens have EQUAL, JUST, PYTHAGOREAN, MEANTONE, 19 EQUAL, 24 EQUAL, RAST, 
 use "songs"
 song.init
 setup(3, 0, "ORGAN", 70, [0, 0, 20])
-phrase.put t=3 bar=1 bars=1 text="[c3,g3,e4]@16"
+phrase.put track=3 bar=1 bars=1 text="[c3,g3,e4]@16"
 song.tuning value=1
 ```
 

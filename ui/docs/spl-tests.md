@@ -208,7 +208,7 @@ The values depend on the name of the test and its file only, so a test has the s
 
 ```spl
 test "a square wave is heard, does not clip, and ends"
-  track.select t=2
+  track.select track=2
   let s = sound(1, [[0, "A3", 8]])
   expect s.silent is false
   expect s.peak < 1
@@ -266,7 +266,7 @@ One test with `scripts` or `presets` as its list holds for a whole folder, also 
 
 ```spl
 test "{name} is a mangle that is read" for name in scripts("mangles")
-  expect reads(script("mangles/" + name)) is none
+  expect reads(script(f"mangles/{name}")) is none
 end
 ```
 

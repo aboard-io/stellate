@@ -8,7 +8,7 @@
 # @about Two oscillators made a bell by the frequency shifter.
 use "cabinet-systems"
 
-track.select t=1
+track.select track=1
 let r = rack("CABINET 55 BELL")
 style(r, "cabinet")
 let c = cabinet55(r, 6)
@@ -33,6 +33,6 @@ patch(c.rev.out, r.out)
 
 play(r, 2500)
 patch.value key="gain" value=-3.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 64, l: 2, v: 110}, {s: 4, n: 67, l: 2, v: 100}, {s: 8, n: 60, l: 4, v: 110}, {s: 12, n: 72, l: 2, v: 90}]
-say "CABINET 55 BELL: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"CABINET 55 BELL: {song.micro[len(song.micro) - 1].cost} cycles"

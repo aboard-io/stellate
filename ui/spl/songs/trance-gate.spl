@@ -18,7 +18,7 @@ tracks(6)
 
 # ---- the drums: the CLUB kit
 setup(0, 2, "DRUMS", 72.3, [0, 0, 10])
-preset.load for="kit" name="Club kit" t=0
+preset.load for="kit" name="Club kit" track=0
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x.", H: "xxxxxxxxxxxxxxxx"}, 104, 76, 120, 0)
 pattern.new
 beat("INTRO", {K: "x...x...x...x...", H: "..x...x...x...x."}, 104, 76, 120, 0)
@@ -27,13 +27,13 @@ beat("ROLL", {K: "x...x...x...x...", S: "x.x.x.x.xxxxXXXX"}, 104, 76, 120, 0)
 
 # ---- the bass on the offbeats, its sub under 70 Hz left to the kick, 3 dB down
 setup(1, 1, "BASS", 100, [0, 0, 0])
-preset.load for="patch" name="Fat saw bass" t=1
-track.eq t=1 band="low" value=51.2
-track.eq t=1 band="lowF" value=49.8
+preset.load for="patch" name="Fat saw bass" track=1
+track.eq track=1 band="low" value=51.2
+track.eq track=1 band="lowF" value=49.8
 pattern.name value="OFFBEAT"
-pattern.len value=64
+pattern.length value=64
 let bass = []
-for s in range(64)
+for s in 0..64
   if s % 4 == 2
     push(bass, {s: s, n: 45, l: 2, v: 100})
   end
@@ -42,10 +42,10 @@ note.add notes=bass
 
 # ---- the pad, a chord a bar, gated
 setup(2, 0, "GATE PAD", 28.2, [30, 20, 35])
-preset.load for="patch" name="Supersaw" t=2
-preset.load for="insert" name="Trance gate" t=2
+preset.load for="patch" name="Supersaw" track=2
+preset.load for="insert" name="Trance gate" track=2
 pattern.name value="CHORDS"
-pattern.len value=64
+pattern.length value=64
 let pad = []
 for c in [[57, 60, 64, 69], [60, 64, 69, 72], [52, 57, 60, 64], [57, 60, 64, 69]] as i
   for n in c
@@ -56,9 +56,9 @@ note.add notes=pad
 
 # ---- the lead's theme
 setup(3, 1, "LEAD", 51.7, [40, 0, 35])
-preset.load for="patch" name="Saw lead" t=3
+preset.load for="patch" name="Saw lead" track=3
 pattern.name value="THEME"
-pattern.len value=64
+pattern.length value=64
 let theme = []
 for x in [[0, 76, 4], [4, 72, 2], [6, 74, 2], [8, 76, 6], [16, 81, 4], [20, 79, 2], [22, 76, 2], [24, 72, 6], [32, 69, 4], [36, 72, 4], [40, 76, 6], [48, 76, 6], [56, 72, 6]]
   push(theme, {s: x[0], n: x[1], l: x[2], v: 100})
@@ -67,19 +67,19 @@ note.add notes=theme
 
 # ---- the riser: one note, four bars
 setup(4, 0, "RISER", 34.1, [20, 0, 40])
-preset.load for="patch" name="Riser" t=4
+preset.load for="patch" name="Riser" track=4
 pattern.name value="RISE"
-pattern.len value=64
+pattern.length value=64
 note.add notes=[{s: 0, n: 57, l: 64, v: 90}]
 
 # ---- the choir: ooh, ah, a note a bar
 setup(5, 0, "CHOIR", 17.6, [20, 20, 60])
-preset.load for="patch" name="Chorus of women, sung" t=5
+preset.load for="patch" name="Chorus of women, sung" track=5
 pattern.name value="AAH"
-pattern.len value=64
+pattern.length value=64
 note.add notes=[{s: 0, n: 81, l: 15, v: 80}, {s: 16, n: 84, l: 15, v: 80}, {s: 32, n: 76, l: 15, v: 80}, {s: 48, n: 81, l: 15, v: 80}]
 for w in ["ooh", "ah", "ooh", "ah"] as i
-  note.word i=i value=w
+  note.word note=i value=w
 end
 
 # ---- the arrangement; the fill's bar starts the sequence on its fourth chord
@@ -92,9 +92,9 @@ part(5, "BREAKDOWN", 4, [-1, -1, 0, -1, -1, 0])
 part(6, "BUILD 3", 4, [2, -1, 0, -1, 0, 0])
 part(7, "PEAK", 16, [0, 0, 0, 0, -1, 0])
 again(8, 0, 4)
-prog.dup p=0
-prog.rename p=1 value="CHORDS @4"
+prog.duplicate progression=0
+prog.rename progression=1 value="CHORDS @4"
 sequence(1, [["VII", "MAJ"], ["I", "MIN"], ["VI", "MAJ"], ["III", "MAJ"]])
-scene.prog k=4 p=1
-section.select k=0
-say "TRANCE GATE: " + len(song.sections) + " SECTIONS"
+scene.prog scene=4 progression=1
+section.select section=0
+say f"TRANCE GATE: {len(song.sections)} SECTIONS"

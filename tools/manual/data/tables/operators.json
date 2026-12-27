@@ -8,7 +8,7 @@
     "ref-filters",
     "sound"
    ],
-   "example": "track.select t=2\nop.kind k=1 type=\"OSC\""
+   "example": "track.select track=2\nop.kind operator=1 type=\"OSC\""
   },
   "FM": {
    "about": "Plays a sine that can feed back into itself, which adds harmonics up to a rough saw. It is the operator to use for changing another one, since a pure wave gives a clear result.",
@@ -26,7 +26,7 @@
     "ref-wavetables",
     "cubes"
    ],
-   "example": "track.select t=2\nop.kind k=1 type=\"TABLE\""
+   "example": "track.select track=2\nop.kind operator=1 type=\"TABLE\""
   },
   "PD": {
    "about": "Plays a sine read at an uneven speed, which bends it toward brighter waves. The three RESO models add a peak that sounds like a filter.",

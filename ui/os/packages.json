@@ -338,6 +338,7 @@
     "transport.js",
     "commands.js",
     "ask.js",
+    "arg-words.js",
     "menu.js",
     "micro.js",
     "micro-wasm.js",

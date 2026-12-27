@@ -8,7 +8,7 @@
 # @about Three oscillators, a ring modulator, a filter and a joystick, joined by pins.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("VCS3 PINS")
 style(r, "east")
 let o1 = oscillator(r, "OSC 1", 1)
@@ -25,7 +25,7 @@ set("trapezoid.r", "v", 300)
 let joy = module(r, "JOYSTICK")
 def way(m, part, name)
   let n = node(m, part, "NUMBER", {}, {}, {v: name})
-  let s = node(m, part + "s", "SMOOTH", {}, {out: name}, {})
+  let s = node(m, f"{part}s", "SMOOTH", {}, {out: name}, {})
   set(n, "v", 0)
   set(s, "ms", 20)
   wire(n, s, 0)
@@ -41,7 +41,7 @@ row(r)
 let board = module(r, "MATRIX")
 let src = []
 for s in [o1.saw, o2.pulse, o3.tri, nz.white, jack(rl, 0), trap.out, jx, jy] as j
-  let c = node(board, "in" + str(j + 1), "CONTROL", {}, {}, {})
+  let c = node(board, f"in{j + 1}", "CONTROL", {}, {}, {})
   patch(s, jack(c, 0))
   push(src, jack(c, 0))
 end
@@ -51,13 +51,13 @@ let into = []
 for c in cols as k
   let sum = ""
   for s in src as j
-    let g = node(board, "r" + str(j + 1) + "c" + str(k + 1), "Cx", {}, {}, {b: rows[j] + " " + c})
+    let g = node(board, f"r{j + 1}c{k + 1}", "Cx", {}, {}, {b: f"{rows[j]} {c}"})
     set(g, "b", 0)
     patch(s, jack(g, 0))
     if j == 0
       sum = g
     else
-      let a = node(board, "a" + str(j) + "c" + str(k + 1), "C+", {}, {}, {})
+      let a = node(board, f"a{j}c{k + 1}", "C+", {}, {}, {})
       wire(sum, a, 0)
       wire(g, a, 1)
       sum = a
@@ -82,10 +82,10 @@ patch(jack(both, 0), vca.input)
 patch(trap.out, vca.cv)
 patch(vca.out, r.out)
 for p in ["r1c1", "r2c1", "r6c8"]
-  set("matrix." + p, "b", 0.6)
+  set(f"matrix.{p}", "b", 0.6)
 end
 design.whole id="vcs3"
 play(r, 2000)
 patch.value key="gain" value=0.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 4, n: 55, l: 4, v: 100}, {s: 8, n: 62, l: 4, v: 100}, {s: 12, n: 51, l: 4, v: 100}]

@@ -20,6 +20,6 @@ let piece = piece85("ONE BOX", 124,
   ],
   [0, 1])
 
-track.select t=1
+track.select track=1
 eighty_five(rack("STELLATE 85"), piece, "CHIP", {})
-pattern.len value=32
+pattern.length value=32

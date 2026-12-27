@@ -84,7 +84,7 @@ let title = "Night bus"
 say len(title)
 say title[0]
 say slice(title, 0, 5)
-say title + ", " + 2
+say f"{title}, {2}"
 ```
 
 ```result
@@ -129,7 +129,7 @@ Table: What counts as false
 
 ```spl alone
 for x in [0, "", none, [], {}, "0"]
-  say str(x) + " counts as " + (x ? "true" : "false")
+  say f"{x} counts as " + (x ? "true" : "false")
 end
 ```
 
@@ -153,7 +153,7 @@ let tones = [60, 63, 67]
 push(tones, 70)
 tones[1] = 64
 say tones
-say tones[0] + " to " + tones[-1]
+say f"{tones[0]} to {tones[-1]}"
 say len(tones)
 ```
 

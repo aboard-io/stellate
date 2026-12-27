@@ -15,7 +15,7 @@
    "args": {
     "value": "The place in the list of sets, counted from 0. A number past the end gives the last set."
    },
-   "example": "track.select t=2\ntable.set value=36",
+   "example": "track.select track=2\ntable.set value=36",
    "see": [
     "table.use",
     "op.table",
@@ -41,7 +41,7 @@
    "see": [
     "table.new",
     "table.rename",
-    "table.delete"
+    "table.remove"
    ]
   },
   "table.rename": {
@@ -56,18 +56,18 @@
     "table.copy"
    ]
   },
-  "table.delete": {
+  "table.remove": {
    "about": "Deletes the set shown from the song.",
    "needs": "a set of the song",
-   "example": "table.new\ntable.delete",
+   "example": "table.new\ntable.remove",
    "see": [
     "table.new",
-    "table.delFrame"
+    "table.removeFrame"
    ]
   },
   "table.use": {
    "about": "Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.",
-   "example": "track.select t=2\ntable.set value=36\ntable.use",
+   "example": "track.select track=2\ntable.set value=36\ntable.use",
    "see": [
     "op.table",
     "op.shape",
@@ -99,7 +99,7 @@
   },
   "table.frame": {
    "about": "Selects a frame of the set. The drawing commands act on it.",
-   "example": "table.set value=30\ntable.frame f=3",
+   "example": "table.set value=30\ntable.frame frame=3",
    "see": [
     "table.drawFrame"
    ]
@@ -109,36 +109,36 @@
    "needs": "a set of the song with fewer than 8 frames",
    "example": "table.new\ntable.addFrame\ntable.shape name=\"SAW\"",
    "see": [
-    "table.dupFrame",
-    "table.delFrame",
+    "table.duplicateFrame",
+    "table.removeFrame",
     "table.new"
    ]
   },
-  "table.dupFrame": {
+  "table.duplicateFrame": {
    "about": "Puts a copy of the selected frame after it, and selects the copy.",
    "needs": "a row of fewer than 8 frames",
-   "example": "table.new\ntable.dupFrame",
+   "example": "table.new\ntable.duplicateFrame",
    "see": [
     "table.addFrame",
     "table.moveFrame"
    ]
   },
-  "table.delFrame": {
+  "table.removeFrame": {
    "about": "Deletes the selected frame.",
    "needs": "a row of 2 frames or more. A cube keeps all its frames",
-   "example": "table.set value=30\ntable.delFrame",
+   "example": "table.set value=30\ntable.removeFrame",
    "see": [
-    "table.dupFrame",
-    "table.delete"
+    "table.duplicateFrame",
+    "table.remove"
    ]
   },
   "table.moveFrame": {
    "about": "Moves the selected frame one place later. It changes places with the frame after it.",
    "needs": "a row, with the selected frame not the last",
-   "example": "table.set value=30\ntable.frame f=0\ntable.moveFrame",
+   "example": "table.set value=30\ntable.frame frame=0\ntable.moveFrame",
    "see": [
     "table.frame",
-    "table.dupFrame"
+    "table.duplicateFrame"
    ]
   },
   "table.draw": {
@@ -147,7 +147,7 @@
     "data": "The 256 numbers in base64, each one a byte from -127 to 127."
    },
    "notes": "From a script, `table.put` is simpler to use: it takes numbers.",
-   "example": "table.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ntable.draw f=0 data=high + \"f3+B\" + low + \"gQ==\"",
+   "example": "table.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ntable.draw frame=0 data=f\"{high}f3+B{low}gQ==\"",
    "see": [
     "table.put",
     "table.harmonics"
@@ -158,7 +158,7 @@
    "args": {
     "hs": "The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on."
    },
-   "example": "table.new\ntable.harmonics f=0 hs=[1, 0, 0.33, 0, 0.2]",
+   "example": "table.new\ntable.harmonics frame=0 levels=[1, 0, 0.33, 0, 0.2]",
    "see": [
     "table.shape",
     "table.put",
@@ -172,7 +172,7 @@
     "frames": "The frames, 1 to 64 of them. Each is a list of 256 numbers from -1 to 1.",
     "dims": "The sides of a cube, as `[x, y, z]`, with at most 4 frames a side. Without it, the frames are a row."
    },
-   "example": "def saw(i)\n  return 1 - i / 128\nend\ndef square(i)\n  return i < 128 ? 1 : -1\nend\ntable.put name=\"TWO WAVES\" frames=[map(range(256), saw), map(range(256), square)]",
+   "example": "def saw(i)\n  return 1 - i / 128\nend\ndef square(i)\n  return i < 128 ? 1 : -1\nend\ntable.put name=\"TWO WAVES\" frames=[map(0..256, saw), map(0..256, square)]",
    "see": [
     "table.new",
     "table.harmonics",
@@ -189,7 +189,7 @@
     "size": "2 to 4"
    },
    "needs": "fewer than 64 sets in the song",
-   "example": "track.select t=2\ntable.set value=30\ntable.newCube size=2",
+   "example": "track.select track=2\ntable.set value=30\ntable.newCube size=2",
    "see": [
     "table.put",
     "morph.aimPoint",
@@ -198,14 +198,14 @@
   },
   "table.drawFrame": {
    "about": "Selects a frame.",
-   "example": "table.set value=30\ntable.drawFrame f=2",
+   "example": "table.set value=30\ntable.drawFrame frame=2",
    "see": [
     "table.frame"
    ]
   },
   "table.morphTo": {
    "about": "Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.",
-   "example": "track.select t=2\ntable.set value=30\ntable.use\ntable.morphTo f=7",
+   "example": "track.select track=2\ntable.set value=30\ntable.use\ntable.morphTo frame=7",
    "see": [
     "table.aimAt",
     "morph.on",
@@ -214,7 +214,7 @@
   },
   "table.playFrom": {
    "about": "Sets the place in the set where the selected operator starts, on a frame.",
-   "example": "track.select t=2\ntable.set value=30\ntable.playFrom f=3",
+   "example": "track.select track=2\ntable.set value=30\ntable.playFrom frame=3",
    "see": [
     "table.place",
     "table.morphTo"
@@ -222,7 +222,7 @@
   },
   "table.aim": {
    "about": "Starts AIM, where each click on a frame adds a leg to the path of the selected operator. Used again, it ends AIM.",
-   "example": "track.select t=2\ntable.set value=30\ntable.aim",
+   "example": "track.select track=2\ntable.set value=30\ntable.aim",
    "see": [
     "table.aimAt",
     "morph.clear"
@@ -230,7 +230,7 @@
   },
   "table.aimAt": {
    "about": "Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.",
-   "example": "track.select t=2\ntable.set value=30\ntable.use\ntable.aimAt f=7\ntable.aimAt f=2",
+   "example": "track.select track=2\ntable.set value=30\ntable.use\ntable.aimAt frame=7\ntable.aimAt frame=2",
    "see": [
     "morph.aimPoint",
     "table.morphTo",
@@ -247,7 +247,7 @@
     "x": "0 to 127",
     "y": "0 to 127"
    },
-   "example": "track.select t=2\ntable.set value=36\ntable.place x=64 y=20",
+   "example": "track.select track=2\ntable.set value=36\ntable.place x=64 y=20",
    "see": [
     "table.playFrom",
     "op.value",
@@ -260,14 +260,14 @@
     "t": "The track, counted from 0."
    },
    "needs": "a track with a TABLE operator that is not in DRUMS",
-   "example": "table.open t=2",
+   "example": "table.open track=2",
    "see": []
   },
   "table.cube": {
    "about": "Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. A new track plays the cube, or the same track when the song has no room for another.",
    "needs": "a track in POLY or MONO, and fewer than 16 recorded cubes in the song",
    "changes": "the song's list `cubes`",
-   "example": "track.select t=2\ntable.cube",
+   "example": "track.select track=2\ntable.cube",
    "see": [
     "audio.cube",
     "sample.resample",

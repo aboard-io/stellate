@@ -30,7 +30,7 @@ say round(midi_to_hz(60))
 A `def` can also stand inside a loop, an `if` or another `def`. It is made when the run reaches its line, and it sees the names around it.
 
 ```spl alone
-repeat 2 as i
+for i in 0..2
   def tens()
     return (i + 1) * 10
   end
@@ -124,7 +124,7 @@ end
 let x = {n: 60, v: 80}
 let step = 10
 louder(x, step)
-say x.v + " " + step
+say f"{x.v} {step}"
 ```
 
 ```result
@@ -251,14 +251,14 @@ end
 song.init
 song.bpm value=108
 setup(2, 0, "BELLS", 78, [0, 20, 30])
-preset.load for="patch" name="Kalimba, sampled" t=2
-track.select t=2
-pattern.len value=64
+preset.load for="patch" name="Kalimba, sampled" track=2
+track.select track=2
+pattern.length value=64
 let grown = grow(shape.value, 0, 64, 4, depth.value)
 if len(grown) > 0
   note.add notes=grown
 end
-say len(grown) + " notes"
+say f"{len(grown)} notes"
 ```
 
 At a depth of 1 the line has three long notes. Each further level replaces every note by the same shape at a quarter of the length.
@@ -338,7 +338,7 @@ def down(n)
   return n - 1
 end
 let way = song.bpm > 100 ? up : down
-say call(way, 60)
+say way(60)
 ```
 
 ```result
@@ -353,13 +353,13 @@ A function can contain commands. It is then a way to give a name to a piece of w
 
 ```spl alone
 def part(t, name, text)
-  track.select t=t
-  track.rename t=t value=name
-  phrase.put t=t text=text
+  track.select track=t
+  track.rename track=t value=name
+  phrase.put track=t text=text
 end
 part(1, "LOW", "c2 c2 g1 c2")
 part(2, "HIGH", "[c4,eb4,g4]@8 ~@8")
-say song.tracks[1].name + " " + song.tracks[2].name
+say f"{song.tracks[1].name} {song.tracks[2].name}"
 ```
 
 ```result
@@ -370,7 +370,7 @@ Such a function is called by its name. It can be called inside an expression, an
 
 ```text wrong
 def quiet(t)
-  track.level t=t value=20
+  track.level track=t value=20
 end
 map([1, 2], quiet)
 ```
@@ -383,7 +383,7 @@ A function that calls such a function is refused in the same way. Use a `for` lo
 
 ```spl alone
 def quiet(t)
-  track.level t=t value=20
+  track.level track=t value=20
 end
 for t in [1, 2]
   quiet(t)

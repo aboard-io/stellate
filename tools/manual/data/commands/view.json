@@ -14,7 +14,7 @@
    },
    "needs": "a pattern with notes, on a track that is not an audio track",
    "changes": "the library of this browser, not the song",
-   "example": "track.select t=1\nphrase.put text=\"c2 . eb . g . bb .\"\nlibrary.keep value=\"NIGHT BASS\"",
+   "example": "track.select track=1\nphrase.put text=\"c2 . eb . g . bb .\"\nlibrary.keep value=\"NIGHT BASS\"",
    "see": [
     "groove.save"
    ]
@@ -71,7 +71,7 @@
    "ranges": {
     "key": "glide, glideMode, accent, filter, fshape, cut, res, fenv, drive, keytrack, level, width, panMode, bits, rate, law, choke, age, board, hammerNoise, sympathy, handling, player, slop"
    },
-   "example": "track.select t=1\npatch.value key=\"cut\" value=60\npatch.value key=\"res\" value=45",
+   "example": "track.select track=1\npatch.value key=\"cut\" value=60\npatch.value key=\"res\" value=45",
    "see": [
     "op.kind",
     "sound"
@@ -86,7 +86,7 @@
    "changes": "the sound of the track",
    "errors": "`patch.set REFUSED` when the track has no sound of its own, or a field is not a pair.",
    "notes": "A place that already has the value is left as it is.",
-   "example": "track.select t=2\npatch.set fields=[[\"cut\", 40], [\"res\", 30]]\nsay song.tracks[2].patch.cut",
+   "example": "track.select track=2\npatch.set fields=[[\"cut\", 40], [\"res\", 30]]\nsay song.tracks[2].patch.cut",
    "see": [
     "sound.put"
    ]
@@ -115,7 +115,7 @@
     "clip": "Put a recording in the place of this clip of an audio track, counted from 0."
    },
    "notes": "Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.",
-   "example": "library.use id=\"patches:poly-synth\" t=1",
+   "example": "library.use id=\"patches:poly-synth\" track=1",
    "see": [
     "library.find",
     "library.alike",
@@ -247,7 +247,7 @@
     "max": "How many to give, 20 when it is left out."
    },
    "notes": "The comparison is by ear: each sound has been played and measured, and its name does not count. A program that runs the command gets the list.",
-   "example": "track.select t=2\nlibrary.alike id=\"patches:poly-synth\" max=5",
+   "example": "track.select track=2\nlibrary.alike id=\"patches:poly-synth\" max=5",
    "see": [
     "library.find",
     "library.use"
@@ -331,11 +331,11 @@
    "needs": "the page, open",
    "see": [
     "feedback.close",
-    "feedback.delete"
+    "feedback.remove"
    ],
    "why": "It needs the page, which has the comments."
   },
-  "feedback.delete": {
+  "feedback.remove": {
    "about": "Takes a comment out of the list.",
    "args": {
     "id": "Its id, as `feedback.notes` gives it."

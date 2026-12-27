@@ -5,7 +5,7 @@
 # @about Struck bright, and falling to a hum.
 use "classics"
 
-track.select t=1
+track.select track=1
 wave_cube(rack("WAVE CUBE BELLS"), "FM CUBE", {x: 0.62, y: 0.3, z: 0.1, touch: 0.5, fall: 0.8, time: 1.6, attack: 0.001, decay: 3.2, sustain: 0, release: 2.2})
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(60, [[0, 4, [0]], [3, 4, [7]], [6, 4, [14]], [10, 6, [11]], [16, 4, [-3]], [19, 4, [4]], [22, 4, [12]], [26, 6, [7]]])

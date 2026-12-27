@@ -120,9 +120,9 @@ say [1, 2] + [3]
 `+` groups from the left, so numbers before the first string are added first.
 
 ```spl alone
-say 1 + 2 + " bars"
-say "bars: " + 1 + 2
-say "bars: " + (1 + 2)
+say f"{1 + 2} bars"
+say f"bars: {1}{2}"
+say f"bars: {1 + 2}"
 ```
 
 ```result
@@ -406,7 +406,7 @@ Each time a list or a map literal is reached, a new list or map is made. The val
 
 ```spl alone
 let rows = []
-repeat 2 as i
+for i in 0..2
   push(rows, [i, i * 2])
 end
 say rows

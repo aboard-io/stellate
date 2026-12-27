@@ -7,7 +7,7 @@
 # @about Eight seconds of tape a key: flute, strings and choir.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("MELLOTRON M400")
 style(r, "east")
 let c = module(r, "CAPSTAN")
@@ -41,7 +41,7 @@ patch(wowed, s2.pitch)
 patch(wowed, s3.pitch)
 row(r)
 def band(m, part, from, hz, q)
-  let h = node(m, part + "hz", "HERTZ", {}, {}, {})
+  let h = node(m, f"{part}hz", "HERTZ", {}, {}, {})
   let f = node(m, part, "BANDPASS", {}, {}, {})
   set(h, "hz", hz)
   set(f, "q", q)
@@ -128,5 +128,5 @@ patch(jack(g, 0), r.out)
 design.whole id="mellotron"
 play(r, 600)
 patch.value key="gain" value=0.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 59, l: 4, v: 100}, {s: 8, n: 57, l: 4, v: 100}, {s: 12, n: 64, l: 4, v: 100}]

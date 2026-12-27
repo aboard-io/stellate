@@ -6,7 +6,7 @@
 # @about A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato.
 use "euro-systems"
 
-track.select t=1
+track.select track=1
 let r = eurorack("BOWED WOOD", 2, 104)
 let k = keyed(r, "KEYS")
 let e = envelope(r, "ENVELOPE")
@@ -30,6 +30,6 @@ turn("VCA", "c1", "amt", 3)
 
 play(r, 500)
 patch.value key="gain" value=-14.80
-pattern.len value=32
+pattern.length value=32
 note.add notes=[{s: 0, n: 55, l: 8, v: 90}, {s: 8, n: 62, l: 7, v: 96}, {s: 16, n: 60, l: 4, v: 88}, {s: 20, n: 58, l: 4, v: 88}, {s: 24, n: 57, l: 8, v: 100}]
-say "BOWED WOOD: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
+say f"BOWED WOOD: {song.micro[len(song.micro) - 1].cost} cycles"

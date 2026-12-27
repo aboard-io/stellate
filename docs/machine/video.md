@@ -26,13 +26,13 @@ This script puts a plasma on layer 2, a title on layer 1 over it, and two events
 
 ```spl
 song.bpm value=112
-vid.gen ch=1 value=1
-vid.preset ch=1 k=1
-vid.text ch=0 value="NIGHT TRAIN/PART ONE"
-vid.cueAdd bar=2 ch=1 do="WIPE IN" wipe=8
-vid.cueBeats k=0 value=2
-vid.cueSoft k=0 value=16
-vid.cueWords bar=4 ch=0 value="PART TWO"
+vid.gen layer=1 value=1
+vid.preset layer=1 preset=1
+vid.text layer=0 value="NIGHT TRAIN/PART ONE"
+vid.cueAdd bar=2 layer=1 do="WIPE IN" wipe=8
+vid.cueBeats cue=0 value=2
+vid.cueSoft cue=0 value=16
+vid.cueWords bar=4 layer=0 value="PART TWO"
 vid.pulse value=1
 vid.aa value=2
 ```
@@ -216,12 +216,12 @@ A layer is in from the start unless its first cue brings it in. While stopped wi
 A cue that brings a layer in can also bring a scene: a saved generator, a painting or a Motion scene. `vid.place` makes one. `vid.join` splices it to the scene before with a dissolve or a two-scene wipe, for at most the beats until the next cue and never more than 64. This example dissolves from one saved scene to another.
 
 ```spl
-vid.backdrop name="STORM" gen="PLASMA" speed=40 knobs=[2, 90, 60]
-vid.backdrop name="RUN" gen="TUNNEL" speed=90 knobs=[60, 3]
-vid.place ch=1 bar=0 generator=0
-vid.place ch=1 bar=4 generator=1
-vid.join k=1 value=1 beats=4
-vid.mangle k=1 rate=200 repeat=16 mirror=1
+vid.backdrop name="STORM" generator="PLASMA" speed=40 knobs=[2, 90, 60]
+vid.backdrop name="RUN" generator="TUNNEL" speed=90 knobs=[60, 3]
+vid.place layer=1 bar=0 generator=0
+vid.place layer=1 bar=4 generator=1
+vid.join cue=1 value=1 beats=4
+vid.mangle cue=1 rate=200 repeat=16 mirror=1
 ```
 
 **Karaoke** (`vid.kara`, `vid.karaFrom`). Two lines of at most 26 letters lie over the picture. The first is white and turns cyan as far as the singing has come. The second is grey. Up to four dots count in.
@@ -305,7 +305,7 @@ TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 
 **Films.** LIBRARY's FILMS are videos: H.264 with a whole picture twice a second and the film's own sound, four to eight seconds long, in `ui/clips/` and listed in `ui/clips/index.json`, each with a JPEG for its poster. `ui/os/video/footage.js` reads their pictures by time (WebCodecs, or a `<video>` where there is none). A clip slot takes 64 of its pictures at most, 12 a second. Some are cut from public films on archive.org (`tools/make_clips.mjs`, `tools/clips.json`). The rest are the machine's own (`tools/make_factory_clips.mjs`).
 
-`vid.libPick` picks one, `vid.libLen` chooses how many frames to bring (MOST that fits, 8, 16, 32 or 64, taken evenly), and `vid.libPut` puts it in a slot with its card. A card's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE can all be edited. In the library the edits are kept in the browser (`s88.vse.clipnotes`). In a slot they are the song's. The page a film came from is kept in the clip as `url` and is not shown.
+`vid.libPick` picks one, `vid.libLength` chooses how many frames to bring (MOST that fits, 8, 16, 32 or 64, taken evenly), and `vid.libPut` puts it in a slot with its card. A card's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE can all be edited. In the library the edits are kept in the browser (`s88.vse.clipnotes`). In a slot they are the song's. The page a film came from is kept in the clip as `url` and is not shown.
 
 | Source | Settings, from `k[0]` on |
 |---|---|
@@ -352,12 +352,12 @@ paint.slot value=0
 paint.brush value=4
 paint.tool key="GRADIENT"
 paint.opt key="range" value=16
-paint.stroke tool="GRADIENT" pts=[[10, 10]] fg=128
-paint.stroke tool="SOLIDOVAL" pts=[[160, 90], [200, 90]] fg=9
+paint.stroke tool="GRADIENT" points=[[10, 10]] colour=128
+paint.stroke tool="SOLIDOVAL" points=[[160, 90], [200, 90]] colour=9
 paint.addFrame
-paint.stroke tool="LINE" pts=[[40, 150], [280, 150]] fg=1
+paint.stroke tool="LINE" points=[[40, 150], [280, 150]] colour=1
 paint.beats value=4
-paint.air ch=2
+paint.air layer=2
 ```
 
 #### Pictures and frames
@@ -365,7 +365,7 @@ paint.air ch=2
 A picture is a clip: one frame, or up to 64 for an animation. **Index 0 is the key.** On a KEY layer, what is painted in 0 shows the layers under it.
 
 - The first eight pictures are the sprite slots ([43.8](#438-sources-clips-cues-and-karaoke)). `paint.new` makes an independent picture outside them, for the sequence. `paint.new copy=1` copies the one shown.
-- `paint.addFrame` adds a copy of the frame after it. `paint.delFrame` removes the frame. `paint.clear` fills it with the background colour. `paint.frame` and `paint.step` choose a frame.
+- `paint.addFrame` adds a copy of the frame after it. `paint.removeFrame` removes the frame. `paint.clear` fills it with the background colour. `paint.frame` and `paint.step` choose a frame.
 - `paint.air ch` makes the picture a layer's default.
 
 A painted clip stores one string for each frame (`fd`), so one stroke stores one frame. A clip that arrives with all its frames in `data` is split the first time it is painted.
@@ -521,7 +521,7 @@ design.pixel name="WEAVE" palette="ICE" nodes=[
   ["sum", "ADD", 270, 90, {"a": "mix", "b": "t"}],
   ["out", "OUT", 390, 90, {"v": "sum"}]
 ]
-vid.sel ch=1
+vid.sel layer=1
 design.use
 ```
 
@@ -616,14 +616,14 @@ A scene is shapes on a 320 x 200 stage, each with keys on a timeline of sixteent
 ```spl
 motion.new bars=2 palette=[[1, 1, 1, 4], [2, 15, 11, 3], [3, 15, 4, 5]]
 motion.bg value=1
-motion.add kind="BOX" x=40 y=150 w=40 h=40 col=2
-motion.key s=100 r=0
+motion.add kind="BOX" x=40 y=150 width=40 height=40 colour=2
+motion.key size=100 turn=0
 motion.ease value=2
 motion.at value=16
-motion.key x=280 r=180
-motion.add kind="TEXT" text="TWO BARS" x=160 y=50 h=24 col=3
+motion.key x=280 turn=180
+motion.add kind="TEXT" text="TWO BARS" x=160 y=50 height=24 colour=3
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 More examples are in [Pictures that hear the music](../../ui/docs/pictures.md). `motion.air ch key=true` puts the scene on a layer with the KEY blend.
@@ -710,7 +710,7 @@ The commands are `solid.*`. A solid is a shape with the same keys as the flat on
 
 **Kinds:** CUBE, BALL, TUBE, CONE, RING, LATHE (a profile turned round), LETTER (text with depth), TEAPOT, MODEL and CHART. `shade` is FLAT, SMOOTH or WIRE, and `dither` mixes the steps. `n`, 3 to 24, is the steps round. A solid is shaded along the sixteen palette entries of its colour's row.
 
-**Camera and lights.** `solid.cam` sets `yaw` (±360), `pitch` (±90, up looks down on the scene) and `eye` (64 to 4000). `solid.light n key value` sets one of two lights: `az`, `el` and `level` (0 to 100). `solid.amb` is the even light, 0 to 100. All of these can have keys: `solid.camKey` adds one at the cursor, at most 32. `solid.camKeyDel` and `solid.camEase` edit it. Once there is a key, a change to the camera or a light is made at the cursor.
+**Camera and lights.** `solid.cam` sets `yaw` (±360), `pitch` (±90, up looks down on the scene) and `eye` (64 to 4000). `solid.light n key value` sets one of two lights: `az`, `el` and `level` (0 to 100). `solid.amb` is the even light, 0 to 100. All of these can have keys: `solid.camKey` adds one at the cursor, at most 32. `solid.camKeyRemove` and `solid.camEase` edit it. Once there is a key, a change to the camera or a light is made at the cursor.
 
 **The mesh in the list** is in 4,096ths: a count of corners, each x, y, z and its normal, then a count of faces, each a count of corners and their numbers. Faces are anticlockwise seen from outside. A face turned away is not drawn. The solids of a scene share a depth buffer.
 

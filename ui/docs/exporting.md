@@ -146,21 +146,21 @@ song.init
 song.name value="TEXT OUT"
 song.bpm value=96
 setup(0, 1, "TUNE", 74, [0, 0, 20])
-preset.load for="patch" name="Tine piano, FM" t=0
-phrase.put t=0 bar=1 bars=2 text="a4@4 c5@2 d5@2 e5@4 ~@4 | d5@2 c5@2 a4@8 ~@4"
+preset.load for="patch" name="Tine piano, FM" track=0
+phrase.put track=0 bar=1 bars=2 text="a4@4 c5@2 d5@2 e5@4 ~@4 | d5@2 c5@2 a4@8 ~@4"
 def line_of(notes, length)
   let names = ["c", "c#", "d", "eb", "e", "f", "f#", "g", "ab", "a", "bb", "b"]
   let words = []
   let at = 0
   for x in notes
     if x.s > at
-      push(words, "~@" + str(x.s - at))
+      push(words, f"~@{x.s - at}")
     end
-    push(words, names[x.n % 12] + str(floor(x.n / 12) - 1) + "@" + str(x.l))
+    push(words, f"{names[x.n % 12] + str(floor(x.n / 12) - 1)}@{x.l}")
     at = x.s + x.l
   end
   if at < length
-    push(words, "~@" + str(length - at))
+    push(words, f"~@{length - at}")
   end
   return join(words, " ")
 end

@@ -98,7 +98,7 @@ Table: Order in each form
 
 ```spl alone
 def show(n)
-  say "read " + n
+  say f"read {n}"
   return n
 end
 let xs = [show(1), show(2) * show(3)]
@@ -123,11 +123,11 @@ A script does not run while the music plays. It writes the song, and the song is
 `rand`, `randint` and `pick` take their numbers from one series. The series starts at the same point in every run, so a script gives the same result each time it runs.
 
 ```spl alone
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 seed(7)
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 seed(7)
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 ```
 
 ```result
@@ -222,7 +222,7 @@ The steps for sound and notes are recorded by the program in the usual way, so u
 
 ```spl alone
 let before = song.tracks[2].patterns[0]
-track.select t=2
+track.select track=2
 note.add notes=[{s: 0, n: 60}]
 say len(before.notes)
 say len(song.tracks[2].patterns[0].notes)

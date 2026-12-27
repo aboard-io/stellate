@@ -12,34 +12,34 @@ step("One wave")
 song.init
 song.name value="BELL"
 song.bpm value=80
-track.select t=2
-track.rename t=2 value="BELL"
-preset.load for="patch" name="FM bell" t=2
-op.value k=3 key="level" value=0
-op.value k=2 key="level" value=0
-op.value k=0 key="level" value=0
-phrase.put t=2 bar=1 text="d4 ~ ~ ~"
+track.select track=2
+track.rename track=2 value="BELL"
+preset.load for="patch" name="FM bell" track=2
+op.value operator=3 key="level" value=0
+op.value operator=2 key="level" value=0
+op.value operator=0 key="level" value=0
+phrase.put track=2 bar=1 text="d4 ~ ~ ~"
 say "Hum the pitch after the strike. Oscillator B carries it. We call B the carrier."
 
 step("A second wave")
-op.value k=0 key="ratio" value=5
-op.value k=0 key="level" value=52
+op.value operator=0 key="ratio" value=5
+op.value operator=0 key="level" value=52
 say "Listen for new tones around the pitch you hummed. Can you still find it?"
 say "A changes the pitch of B very quickly. A is the modulator. It cycles twice for each cycle of B."
 say "Type route A to follow the signal."
 
 step("A metallic edge")
-op.value k=0 key="ratio" value=8
+op.value operator=0 key="ratio" value=8
 say "Compare the attack with BACK and NEXT. Which sounds more metallic?"
 say "The carrier stays on D. The modulator now makes seven cycles while the carrier makes two."
 
 step("Let it ring")
-env.value k=0 where="op" key="d" value=280
-env.value k=0 where="op" key="r" value=140
+env.value operator=0 where="op" key="d" value=280
+env.value operator=0 where="op" key="r" value=140
 say "The modulator fades first. How long does the carrier keep ringing?"
-# @try env.value k=0 where="op" key="d" value=900
+# @try env.value operator=0 where="op" key="d" value=900
 
 step("A call")
-phrase.put t=2 bar=1 bars=1 text="d4 ~ [a4 f4] ~"
+phrase.put track=2 bar=1 bars=1 text="d4 ~ [a4 f4] ~"
 say "Listen for the tail of D under the answering notes."
 say "Choose SHOW. Write a call with a long silence and a quick reply. How much space does your bell need?"

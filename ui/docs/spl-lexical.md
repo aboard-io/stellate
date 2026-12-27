@@ -65,7 +65,7 @@ Line 1: AN EXPRESSION ENDS TOO SOON
 A long command is continued by a bracket in one of its values.
 
 ```spl alone
-track.select t=2
+track.select track=2
 note.add notes=[
   {s: 0, n: 60, l: 4},
   {s: 4, n: 64, l: 4},
@@ -261,8 +261,8 @@ SPL has no literal for a note, a chord or a duration. They are written as string
 use "pitch"
 say pitch("C4")
 say pitch("F#3")
-track.select t=2
-phrase.put t=2 text="c4 e4 g4"
+track.select track=2
+phrase.put track=2 text="c4 e4 g4"
 ```
 
 ```result

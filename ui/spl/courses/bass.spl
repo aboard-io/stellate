@@ -13,22 +13,22 @@ song.name value="BASS LINES"
 song.bpm value=100
 song.key value=0
 song.scale value="MAJOR"
-track.select t=1
-track.mode v=1
-preset.load for="patch" name="Finger bass, model" t=1
-track.rename t=1 value="BASS"
-track.select t=2
-track.mode v=0
-preset.load for="patch" name="Tine piano, model" t=2
-track.rename t=2 value="KEYS"
-track.select t=3
-track.mode v=0
-preset.load for="patch" name="Tine piano, model" t=3
-track.rename t=3 value="EX KEYS"
-track.select t=5
-track.mode v=1
-preset.load for="patch" name="Finger bass, model" t=5
-track.rename t=5 value="EX BASS"
+track.select track=1
+track.mode mode=1
+preset.load for="patch" name="Finger bass, model" track=1
+track.rename track=1 value="BASS"
+track.select track=2
+track.mode mode=0
+preset.load for="patch" name="Tine piano, model" track=2
+track.rename track=2 value="KEYS"
+track.select track=3
+track.mode mode=0
+preset.load for="patch" name="Tine piano, model" track=3
+track.rename track=3 value="EX KEYS"
+track.select track=5
+track.mode mode=1
+preset.load for="patch" name="Finger bass, model" track=5
+track.rename track=5 value="EX BASS"
 
 phase("THE ROOT")
 card("The outlined notes are chords. The solid line is the bass.")
@@ -153,10 +153,10 @@ card("An accent opens the filter and adds force. Hear how a bright note shifts t
 card("Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.")
 song.bpm value=126
 song.scale value="MINOR"
-track.select t=1
-preset.load for="patch" name="Acid bass" t=1
-track.select t=5
-preset.load for="patch" name="Acid bass" t=5
+track.select track=1
+preset.load for="patch" name="Acid bass" track=1
+track.select track=5
+preset.load for="patch" name="Acid bass" track=5
 example("bass:acid")
 changes(3, "cm cm ab bb")
 bassline(5, "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^", 1)
@@ -165,7 +165,7 @@ task("Write sixteenths under Cm, Ab, Fm and G. Begin each bar on the root. Add a
 changes(2, "cm ab fm g")
 silence(1)
 answer()
-track.select t=1
-track.mode v=1
+track.select track=1
+track.mode mode=1
 bassline(1, "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1", 1)
 check("bass:acid")

@@ -20,7 +20,7 @@ const host = { song: () => song, has: id => /^(song|track)\./.test(id), check: (
 const run = src => P.run(src, host);
 
 {
-  const r = await run('# a comment\nlet n = 2\nrepeat 3 as i\n  n = n + i * 2\n  if i == 1\n    say "ONE " + song.tracks[i].name\n  else\n    say "I " + i\n  end\nend\nsong.bpm value=n * 10 + len(song.tracks)\nsay song.bpm');
+  const r = await run('# a comment\nlet n = 2\nfor i in 0..3\n  n = n + i * 2\n  if i == 1\n    say "ONE " + song.tracks[i].name\n  else\n    say "I " + i\n  end\nend\nsong.bpm value=n * 10 + len(song.tracks)\nsay song.bpm');
   check(r.ok && song.bpm === 82 && JSON.stringify(r.out) === '["I 0","ONE B","I 2","82"]' && r.cmds === 1, 'LET, REPEAT AS, IF ELSE, SAY, a read of the song, a command: ' + JSON.stringify(r));
 }
 {
@@ -38,13 +38,13 @@ const fails = [
   ['repeat 3', 1, 'WITHOUT END'], ['let 3 = 4', 1, 'LET WANTS A NAME'], ['x = 1', 1, 'NO NAME X'], ['let a = 1\nlet a = 2', 2, 'ALREADY'],
   ['say (1 + ', 1, 'Add ) to close ('], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],
   ['repeat 9999999\nend', 1, 'AT MOST'], ['say 1/0', 1, 'DIVIDED BY 0'], ['nope.cmd', 1, 'NO COMMAND'], ['else', 1, 'ELSE WITHOUT IF'],
-  ['spl 3', 1, 'WHAT IS SPL?'], ['\n\ntrack.refuse', 3, 'REFUSED: NOT NOW'], ['song.ask', 1, 'ASKS FOR A VALUE'], ['track.select t="x"', 1, 'NOT INT'],
+  ['spl 3', 1, 'WHAT IS SPL?'], ['\n\ntrack.refuse', 3, 'track.refuse cannot run here: NOT NOW'], ['song.ask', 1, 'song.ask asks for a value. Give it value='], ['track.select track="x"', 1, 't is "x", not int'],
   ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'Add "'], ['say 1 $ 2', 1, 'WHAT IS $'], ['song.bpm 4', 1, 'NAME=VALUE'],
   ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'STEPS'],
   // a reserved word as a name says so (break, continue: SPL's words; list, type: its functions)
   ['let break = 1', 1, 'BREAK IS A RESERVED WORD'], ['break = 1', 1, 'BREAK IS A RESERVED WORD'], ['say 1 + break', 1, 'BREAK IS A RESERVED WORD'],
   ['def f(list)\nend', 1, 'LIST IS RESERVED'], ['def type(a)\nend', 1, 'TYPE IS RESERVED'], ['for type in [1]\nend', 1, 'TYPE IS RESERVED'],
-  ['for x in [1] as list\nend', 1, 'LIST IS RESERVED'], ['repeat 2 as continue\nend', 1, 'CONTINUE IS A RESERVED WORD'], ['repeat 4096 as i\n  song.bpm value=1\n  song.bpm value=2\nend', 2, 'COMMANDS'],
+  ['for x in [1] as list\nend', 1, 'LIST IS RESERVED'], ['for continue in 0..2\nend', 1, 'CONTINUE IS A RESERVED WORD'], ['for i in 0..4096\n  song.bpm value=1\n  song.bpm value=2\nend', 2, 'COMMANDS'],
 ];
 for (const [src, line, want] of fails) {
   const r = await run(src);
@@ -54,19 +54,19 @@ for (const [src, line, want] of fails) {
 check(!('VERSION' in P) && !('version' in P.parse('say 1')), 'one SPL grammar without a version field');
 
 // ---- SPL (docs/STELLATE88.md 54): lists, maps, functions, FOR, WHILE, BREAK, CONTINUE, setting parts, libraries
-const libs = { euclid: 'def hits(steps, n, rot)\n  let out = []\n  for i in range(steps)\n    push(out, floor(((i + rot) % steps) * n / steps) != floor((((i + rot) % steps) - 1) * n / steps))\n  end\n  return out\nend',
+const libs = { euclid: 'def hits(steps, n, rot)\n  let out = []\n  for i in 0..steps\n    push(out, floor(((i + rot) % steps) * n / steps) != floor((((i + rot) % steps) - 1) * n / steps))\n  end\n  return out\nend',
   twice: 'use "euclid"\ndef twice(x)\n  return x * 2\nend', bad: 'say 1', loop: 'use "loop"\ndef f()\n  return 1\nend' };
 const host2 = Object.assign({}, host, { lib: n => libs[n] ?? null });
 const run2 = src => P.run(src, host2);
-// call(f, ...): a function given by its name, a script's or a library's; a def's name alone is the function (as its
-// name); one that runs a command is refused, as is a name that is no function; call itself is reserved
+// a function given by its name, a script's or a library's: a def's name alone is the function; one that runs a command is
+// refused inside an expression, as is a name that is no function
 {
-  const libs3 = Object.assign({}, libs, { each: 'def each(f, xs)\n  let o = []\n  for x in xs\n    push(o, call(f, x))\n  end\n  return o\nend\ndef dbl(x)\n  return x * 2\nend' });
+  const libs3 = Object.assign({}, libs, { each: 'def each(f, xs)\n  let o = []\n  for x in xs\n    push(o, f(x))\n  end\n  return o\nend\ndef dbl(x)\n  return x * 2\nend' });
   const host3 = Object.assign({}, host, { lib: n => libs3[n] ?? null });
-  const r = await P.run('use "each"\ndef sq(x)\n  return x * x\nend\nsay each(sq, [1, 2, 3])\nsay each(dbl, [4])\nlet g = sq\nsay call(g, 5)\nsay g\nrepeat 2 as i\n  say call("sq", i)\nend', host3);
-  check(r.ok && r.out.join('|') === '[1, 4, 9]|[8]|25|sq|0|1', 'call(): a script\'s function passed to a library\'s, a library\'s passed back, by a name held in a variable, in a loop: ' + (r.error || r.out.join('|')));
-  for (const [src, line, want] of [['say call("nope", 1)', 1, 'CALL WANTS A FUNCTION'], ['def f(a)\n  return a\nend\nsay call(f)', 4, 'F TAKES 1, GOT 0'],
-    ['def f()\n  song.bpm value=3\nend\nsay call(f)', 4, 'RUNS A COMMAND'], ['say call()', 1, 'CALL WANTS A FUNCTION'], ['def call(x)\nend', 1, 'CALL IS RESERVED'], ['say nothing_here', 1, 'NO NAME NOTHING_HERE']]) {
+  const r = await P.run('use "each"\ndef sq(x)\n  return x * x\nend\nsay each(sq, [1, 2, 3])\nsay each(dbl, [4])\nlet g = sq\nsay g(5)\nsay g\nfor i in 0..2\n  say g(i)\nend', host3);
+  check(r.ok && r.out.join('|') === '[1, 4, 9]|[8]|25|sq|0|1', 'a script\'s function passed to a library\'s, a library\'s passed back, by a name held in a variable, in a loop: ' + (r.error || r.out.join('|')));
+  for (const [src, line, want] of [['let f = "nope"\nsay f(1)', 2, 'NOT NOPE'], ['def f(a)\n  return a\nend\nlet g = f\nsay g()', 5, 'F TAKES 1, GOT 0'],
+    ['def f()\n  song.bpm value=3\nend\nlet g = f\nsay g()', 5, 'RUNS A COMMAND'], ['def len(x)\nend', 1, 'LEN IS RESERVED'], ['say nothing_here', 1, 'NO NAME NOTHING_HERE']]) {
     const b = await P.run(src, host3);
     check(!b.ok && b.line === line && b.error.includes(want), JSON.stringify(src).slice(0, 40) + ': line ' + line + ', ' + want + ' (' + b.line + ': ' + b.error + ')');
   }
@@ -113,7 +113,7 @@ seed(5)
 let a = rand()
 seed(5)
 say a == rand() and a >= 0 and a < 1
-say range(2, 10, 3)
+say 2..10 by 3
 say has(m, "name") and not has(m, "x") and has([1, 2], 2)`);
   const want = ['[9, 1, 2, 4]', '{name: "AB", two words: 2, three: 4}', '610', '' + (9 * 0 + 2 * 2 + 4 * 3), '5', 'true,false,false,true,false,false,true,false', '42', '[1, 2, 3, 2, 1]', 'STEL EIGHTY none', 'B list map', 'true', '[2, 5, 8]', 'true'];
   check(r.ok && JSON.stringify(r.out) === JSON.stringify(want), 'SPL: lists, maps, recursion, FOR AS, CONTINUE, WHILE, BREAK, a library using another, the functions: ' + JSON.stringify(r.ok ? r.out : r));
@@ -146,7 +146,7 @@ for (const [src, line, want] of fails2) {
   }
   const spelling = await music(`use "course"
 use "lesson"
-repeat 128 as k
+for k in 0..128
   if pitch(notename(k)) != k
     fail "Round trip failed at " + str(k)
   end
@@ -214,7 +214,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
 // bounds a host gives; recursion as deep as the bound; the IR's types and its numeric subset
 {
   const later = Object.assign({}, host, { has: () => true, exec: id => id === 'x.later' ? Promise.resolve(true) : true });
-  const r = await P.run('def g(n)\n  x.later\n  return n * 5\nend\nlet s = 0\nrepeat 3 as i\n  s = s + g(i)\nend\nlet xs = [0, 0]\nxs[g(0)] = g(1) + 1\nsay s\nsay xs', later);
+  const r = await P.run('def g(n)\n  x.later\n  return n * 5\nend\nlet s = 0\nfor i in 0..3\n  s = s + g(i)\nend\nlet xs = [0, 0]\nxs[g(0)] = g(1) + 1\nsay s\nsay xs', later);
   check(r.ok && r.out.join('|') === '15|[6, 0]' && r.cmds === 5, 'a def that waits on its command, called in a loop and in a part set: ' + JSON.stringify(r));
   const b = await P.run('let i = 0\nwhile true\n  i = i + 1\nend', Object.assign({}, host, { steps: 1000 }));
   check(!b.ok && b.line === 2 && b.error === 'MORE THAN 1000 STEPS', 'a host\'s own bound stops a loop at its line: ' + b.line + ': ' + b.error);
@@ -1099,7 +1099,7 @@ end`);
   const mo = MC.machine(many, SR).run(new Float32Array(64), new Float32Array(64), many.defaults);
   check(many.knobs.length === 16 && mo.L[10] === Math.fround(0.9) && mo.R[10] === Math.fround(0.24), 'sixteen knobs: K16 and K5 read as the insert sets them');
   // through SPL itself: an effect block among the script's lines, its own IFs and REPEATs ending inside it
-  const pr = S.parse('# a gain, written out\neffect GAIN\n  knob G = 50\n  repeat 2 as i\n    if i == 1\n      left = left * G\n    end\n  end\nend\nsay 1');
+  const pr = S.parse('# a gain, written out\neffect GAIN\n  knob G = 50\n  for i in 0..2\n    if i == 1\n      left = left * G\n    end\n  end\nend\nsay 1');
   const call1 = pr.ok && pr.prog[0].e;
   check(pr.ok && pr.uses.includes('effects') && call1.f === 'effect_build' && call1.args[0].args[0].v.spl.startsWith('# a gain, written out\neffect GAIN') && pr.prog[1].k === 'say',
     'an effect block in a script: its own ENDs inside it, built by the effects library, its comments kept');
@@ -1143,16 +1143,16 @@ end`);
   for (const [rate, late] of [[2, 3], [4, 5], [8, 6]])
     await held('OVERSAMPLE ' + rate + ' round a loop with a state', 'knob C = 60\nlet dry = left\noversample ' + rate + '\n  state a = 0\n  a = a + (1 - exp(-6.28 * 1000 * (C + 0.1) / sr)) * (saturate(left * 3 - a) - a)\n  left = a\nend\nleft = left + dry * 0.5', late,
       m => m.prog.code.filter(c => c[0] === 'BUP').length === 1 && MC.verify(m.prog).cost > 2 * [12, 36, 84][Math.log2(rate) - 1]);
-  await held('filters, followers and copies inside a faster block', one + 'oversample 4\n  let w = svfHigh(saturate(left * 5), 500, 0.3)\n  let e = follow(abs(w), 3, 30)\n  let s = 0\n  repeat 3 as i\n    s = s + one(w, 300 * (i + 1))\n  end\n  left = s * e\nend\nright = one(right, 300)', 5);
+  await held('filters, followers and copies inside a faster block', one + 'oversample 4\n  let w = svfHigh(saturate(left * 5), 500, 0.3)\n  let e = follow(abs(w), 3, 30)\n  let s = 0\n  for i in 0..3\n    s = s + one(w, 300 * (i + 1))\n  end\n  left = s * e\nend\nright = one(right, 300)', 5);
   await held('two blocks, one after the other', 'oversample 2\n  left = saturate(left * 3)\nend\nleft = left * 0.5 + right * 0.1\noversample 8\n  left = saturate(left * 3)\nend', 9);
   await held('two blocks side by side', 'oversample 4\n  left = saturate(left * 3)\nend\noversample 4\n  right = saturate(right * 3)\nend', 5);
   await held('OVERSAMPLE for each side of a stereo loop', 'for x in stereo\n  oversample 4\n    state z = 0\n    z = z + 0.2 * (x - z)\n    x = softLimit(z * 5)\n  end\nend', 5);
   await held('a delay round a faster block, read with blockTap', 'line e = 0.2\nlet y = blockTap(e, 700)\nlet m = left + y * 0.6\noversample 4\n  m = saturate(m * 1.5)\nend\nwrite(e, m)\nleft = left + y', 0);
   await held('a function keeps its own at each call, one inside another, in an IF and after AND', one + 'def two(x)\n  state z = 0.1\n  z = z + 0.2 * (one(x, 500) - z)\n  return z\nend\nlet s = two(left)\nif left > 0 and one(right, 900) > 0\n  s = s + two(right)\nend\nleft = s\nright = one(one(right, 300), 600)', 0);
-  await held('copies in a REPEAT, each with a line, a filter and its place across the sound', 'knob D = 20\n' + comb + 'let a = 0\nlet b = 0\nrepeat 4 as i\n  let y = comb(left, 200 * exp2((i - 1.5) * D * 0.1), 0.7)\n  let r = bandpass(y, 300 * (i + 1), 4)\n  a = a + r * cosTurns(i / 12)\n  b = b + r * sinTurns(i / 12)\nend\nleft = a\nright = b', 0, m => m.prog.lines.length === 4);
-  await held('copies start where their number says', 'let s = 0\nrepeat 4 as i\n  state p = i / 4\n  p = p + (200 + i) / sr\n  p = p - floor(p)\n  s = s + p * 2 - 1\nend\nleft = s * 0.1', 0);
+  await held('copies in a REPEAT, each with a line, a filter and its place across the sound', 'knob D = 20\n' + comb + 'let a = 0\nlet b = 0\nfor i in 0..4\n  let y = comb(left, 200 * exp2((i - 1.5) * D * 0.1), 0.7)\n  let r = bandpass(y, 300 * (i + 1), 4)\n  a = a + r * cosTurns(i / 12)\n  b = b + r * sinTurns(i / 12)\nend\nleft = a\nright = b', 0, m => m.prog.lines.length === 4);
+  await held('copies start where their number says', 'let s = 0\nfor i in 0..4\n  state p = i / 4\n  p = p + (200 + i) / sr\n  p = p - floor(p)\n  s = s + p * 2 - 1\nend\nleft = s * 0.1', 0);
   { // the copies are what typing them out makes
-    const typed = E.from('effect A\nstate a = 0\nstate b = 0\na = a + 0.1 * (left - a)\nb = b + 0.2 * (left - b)\nleft = 0 + a + b\nend'), made = E.from('effect A\ndef low(x, g)\n  state y = 0\n  y = y + g * (x - y)\n  return y\nend\nlet s = 0\nrepeat 2 as i\n  s = s + low(left, 0.1 * (i + 1))\nend\nleft = s\nend');
+    const typed = E.from('effect A\nstate a = 0\nstate b = 0\na = a + 0.1 * (left - a)\nb = b + 0.2 * (left - b)\nleft = 0 + a + b\nend'), made = E.from('effect A\ndef low(x, g)\n  state y = 0\n  y = y + g * (x - y)\n  return y\nend\nlet s = 0\nfor i in 0..2\n  s = s + low(left, 0.1 * (i + 1))\nend\nleft = s\nend');
     const [t, m] = [typed, made].map(e => MC.machine(e.prog, sr).run(Float32Array.from(inL), Float32Array.from(inR), [], 120).L);
     check(t.every((q, i) => q === m[i]) && MC.verify(typed.prog).cost === MC.verify(made.prog).cost, 'two copies of a function sound as the two typed out, at the same cost');
   }

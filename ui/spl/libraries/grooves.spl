@@ -61,7 +61,7 @@ def cycle(name)
   all["MIXOVAMP"] = "I VII IV I"
   all["FLOAT"] = "III IV I VII"
   if not has(all, name)
-    fail "NO CHANGES CALLED " + name
+    fail f"NO CHANGES CALLED {name}"
   end
   return {name: name, chords: all[name]}
 end

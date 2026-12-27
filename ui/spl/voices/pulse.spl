@@ -6,7 +6,7 @@ design.tool value=5
 design.new
 design.removeNode id="s"
 design.rename value="PULSE"
-design.control k=0 label="Shape" unit="%" tip="Start square, then narrow the pulse."
+design.control knob=0 label="Shape" unit="%" tip="Start square, then narrow the pulse."
 design.move id="in" x=30 y=150
 design.move id="out" x=560 y=150
 design.add type="KNOB" id="w" x=30 y=40

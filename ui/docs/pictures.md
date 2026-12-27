@@ -56,7 +56,7 @@ motion.new bars=1 palette=[
   [5, 5, 8, 15]
 ]
 motion.bg value=1
-for i in range(4)
+for i in 0..4
   disc(56 + i * 70, 100, 44, 44, 2 + i)
   outline()
   pose(0, 56 + i * 70, 100, i == 0 ? 160 : 60, 0)
@@ -67,7 +67,7 @@ for i in range(4)
   pose(min(16, i * 4 + 4), 56 + i * 70, 100, 60, 0)
 end
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 Compare the lamps with the four kicks.
@@ -95,12 +95,12 @@ song.key value=2
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "BELL", 66, [30, 0, 40])
-preset.load for="patch" name="Glass bell, 6-op" t=2
-pattern.len value=64
+preset.load for="patch" name="Glass bell, 6-op" track=2
+pattern.length value=64
 note.add notes=line(tune, 92)
 setup(3, 0, "PAD", 62, [0, 20, 50])
-preset.load for="patch" name="Halo pad, sampled" t=3
-phrase.put t=3 bar=1 bars=4 text="[d3,a3,f4]@16 | [bb2,f3,d4]@16 | [f2,c4,a4]@16 | [g2,d3,b3]@8 [a2,e3,c#4]@8"
+preset.load for="patch" name="Halo pad, sampled" track=3
+phrase.put track=3 bar=1 bars=4 text="[d3,a3,f4]@16 | [bb2,f3,d4]@16 | [f2,c4,a4]@16 | [g2,d3,b3]@8 [a2,e3,c#4]@8"
 
 motion.new bars=4 palette=[
   [1, 0, 0, 2],
@@ -112,7 +112,7 @@ motion.new bars=4 palette=[
   [7, 2, 1, 6]
 ]
 motion.bg value=1
-for tail in range(6)
+for tail in 0..6
   let j = 5 - tail
   disc(20, 100, 26 - j * 3, 26 - j * 3, 2 + j)
   outline()
@@ -122,7 +122,7 @@ for tail in range(6)
   end
 end
 motion.at value=0
-motion.air ch=0
+motion.air layer=0
 ```
 
 Watch the first disc and listen for the pitch. The other discs follow it one step later each.
@@ -134,7 +134,7 @@ A pixel program runs for every pixel of every frame. It starts from the place of
 To make a pixel picture:
 
 1. Write the nodes of the program in `design.pixel`.
-2. Select a layer with `vid.sel ch=0`.
+2. Select a layer with `vid.sel layer=0`.
 3. Write `design.use` to put the picture on the layer.
 4. Run the cell.
    The picture appears under the cell.
@@ -154,8 +154,8 @@ song.bpm value=126
 drums(0, "KIT", "Chip kit", 70, [0, 0, 0])
 beat("CHIP", {K: "x..x..x.x..x..x.", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 60, 118, 0)
 setup(5, 1, "CHIP", 44, [25, 0, 0])
-preset.load for="patch" name="Chip duty sweep" t=5
-phrase.put t=5 bar=1 bars=1 text="a3@1 e4@1 a4@1 c5@1 e5@1 c5@1 a4@1 e4@1 g3@1 d4@1 g4@1 b4@1 d5@1 b4@1 g4@1 d4@1"
+preset.load for="patch" name="Chip duty sweep" track=5
+phrase.put track=5 bar=1 bars=1 text="a3@1 e4@1 a4@1 c5@1 e5@1 c5@1 a4@1 e4@1 g3@1 d4@1 g4@1 b4@1 d5@1 b4@1 g4@1 d4@1"
 design.pixel name="MUNCHING" palette=["RAINBOW", "FIRE", "ICE"][paints.value] nodes=[
   ["x", "X", 30, 20],
   ["y", "Y", 30, 80],
@@ -167,7 +167,7 @@ design.pixel name="MUNCHING" palette=["RAINBOW", "FIRE", "ICE"][paints.value] no
   ["ad", "ADD", 270, 90, {"a": "xo", "b": "t2"}],
   ["out", "OUT", 390, 90, {"v": "ad"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
 ```
 
@@ -195,7 +195,7 @@ design.pixel name="RIPPLE" palette="FIRE" nodes=[
   ["up", "ADD", 570, 90, {"a": "s", "b": 128}],
   ["out", "OUT", 660, 90, {"v": "up"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
 ```
 

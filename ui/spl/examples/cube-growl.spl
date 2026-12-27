@@ -6,7 +6,7 @@ def growl(x, y, z)
 end
 song.init
 song.bpm value=110
-track.select t=2
+track.select track=2
 sound.init
 let c = cube_as("GROWL", "wave", [4, 4, 2], growl)
 play_on(c, "A")

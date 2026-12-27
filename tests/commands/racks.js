@@ -212,14 +212,14 @@ module.exports = (H, assert) => {
     assert(make('Twin'));
     C.exec('auto.add', { track: 1, param: 'host:Blend' });
     const lane = () => M.song.automation[0].target.track;
-    C.exec('track.dup', { t: 1 });
+    C.exec('track.duplicate', { t: 1 });
     assert.notEqual(hosts.at(M.song, 1).design, hosts.at(M.song, 2).design);
     C.exec('instrument.release', { t: 2, key: 'Blend' });
     assert(hosts.face(M.song, 1));
     assert(!hosts.face(M.song, 2));
     Doc.undo();
     Doc.undo();
-    C.exec('track.dup', { t: 0 });
+    C.exec('track.duplicate', { t: 0 });
     assert.equal(lane(), 2);
     C.exec('track.move', { from: 2, to: 1 });
     assert.equal(lane(), 1);

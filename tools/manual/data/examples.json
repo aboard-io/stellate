@@ -27,10 +27,10 @@
   "src": "audio.recOut value=13"
  },
  "audio.sample": {
-  "src": "track.mode v=3\naudio.sample group=\"STD RIDE\""
+  "src": "track.mode mode=3\naudio.sample group=\"STD RIDE\""
  },
  "audio.split": {
-  "src": "track.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=22050 to=44100\naudio.split"
+  "src": "track.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=22050 to=44100\naudio.split"
  },
  "audio.stretchBy": {
   "src": "audio.stretchBy value=14"
@@ -51,7 +51,7 @@
   "src": "band.lyric value=\"sing a song of night\""
  },
  "band.member": {
-  "src": "band.member m=3"
+  "src": "band.member member=3"
  },
  "band.mixIn": {
   "src": "band.mixIn genre=\"SITCOM THEME\""
@@ -66,34 +66,34 @@
   "src": "band.newSong genre=\"SITCOM THEME\"\nband.undo"
  },
  "cell.copyNotes": {
-  "src": "cell.copyNotes k=0 t=5"
+  "src": "cell.copyNotes section=0 track=5"
  },
  "cell.editNotes": {
-  "src": "cell.editNotes k=0 t=5"
+  "src": "cell.editNotes section=0 track=5"
  },
  "cell.newNotes": {
-  "src": "cell.newNotes k=0 t=5 alone=false"
+  "src": "cell.newNotes section=0 track=5 alone=false"
  },
  "cell.set": {
-  "src": "cell.set k=0 t=5 p=-1 alone=false"
+  "src": "cell.set section=0 track=5 pattern=-1 alone=false"
  },
  "chip.add": {
   "src": "chip.add"
  },
  "chip.bar": {
-  "src": "chip.add\nchip.tick mac=0 d=1\nchip.bar mac=0 i=0 value=8"
+  "src": "chip.add\nchip.tick macro=0 by=1\nchip.bar macro=0 step=0 value=8"
  },
  "chip.bus": {
   "src": "chip.bus"
  },
  "chip.clear": {
-  "src": "chip.add\nchip.tick mac=6 d=1\nchip.clear mac=6"
+  "src": "chip.add\nchip.tick macro=6 by=1\nchip.clear macro=6"
  },
  "chip.mode": {
-  "src": "chip.add\nchip.mode mac=1 value=1"
+  "src": "chip.add\nchip.mode macro=1 value=1"
  },
  "chip.op": {
-  "src": "chip.op k=3 value=4"
+  "src": "chip.op operator=3 value=4"
  },
  "chip.ratio": {
   "src": "chip.add\nchip.ratio value=4"
@@ -105,70 +105,70 @@
   "src": "chip.add\nchip.remove"
  },
  "chip.set": {
-  "src": "chip.add\nchip.set mac=6 v=[2, 1] loop=0"
+  "src": "chip.add\nchip.set macro=6 values=[2, 1] loop=0"
  },
  "chip.start": {
   "src": "chip.start name=\"WAVE BASS\""
  },
  "chip.tick": {
-  "src": "chip.add\nchip.tick mac=6 d=1"
+  "src": "chip.add\nchip.tick macro=6 by=1"
  },
  "chip.wander": {
   "src": "chip.add\nchip.wander seed=8378"
  },
  "chip.wave": {
-  "src": "chip.add\nchip.wave w=1"
+  "src": "chip.add\nchip.wave wave=1"
  },
  "chord.add": {
-  "src": "chord.add p=0 i=3"
+  "src": "chord.add progression=0 after=3"
  },
  "chord.addBass": {
-  "src": "chord.addBass p=0 i=2 on=true"
+  "src": "chord.addBass progression=0 chord=2 on=true"
  },
  "chord.bass": {
-  "src": "chord.bass p=0 i=2 value=4"
+  "src": "chord.bass progression=0 chord=2 value=4"
  },
  "chord.beats": {
-  "src": "chord.beats p=0 i=2 beats=7"
+  "src": "chord.beats progression=0 chord=2 beats=7"
  },
  "chord.deg": {
-  "src": "chord.deg p=0 i=2 value=3"
+  "src": "chord.deg progression=0 chord=2 value=3"
  },
- "chord.dup": {
-  "src": "chord.dup p=0 i=2"
+ "chord.duplicate": {
+  "src": "chord.duplicate progression=0 chord=2"
  },
  "chord.fifth": {
-  "src": "chord.fifth p=0 i=2 d=-1"
+  "src": "chord.fifth progression=0 chord=2 by=-1"
  },
  "chord.inv": {
-  "src": "chord.inv p=0 i=2 value=1"
+  "src": "chord.inv progression=0 chord=2 value=1"
  },
  "chord.move": {
-  "src": "chord.move p=0 i=2 to=1"
+  "src": "chord.move progression=0 chord=2 to=1"
  },
  "chord.pedal": {
-  "src": "chord.pedal p=0 i=2 note=4 span=2"
+  "src": "chord.pedal progression=0 chord=2 note=4 span=2"
  },
  "chord.q": {
-  "src": "chord.q p=0 i=2 value=7"
+  "src": "chord.q progression=0 chord=2 value=7"
  },
  "chord.remove": {
-  "src": "chord.remove p=0 i=2"
+  "src": "chord.remove progression=0 chord=2"
  },
  "chord.root": {
-  "src": "chord.root p=0 i=2 value=4"
+  "src": "chord.root progression=0 chord=2 value=4"
  },
  "chord.semitone": {
-  "src": "chord.semitone p=0 i=2 d=-1"
+  "src": "chord.semitone progression=0 chord=2 by=-1"
  },
  "chord.suggest": {
-  "src": "chord.suggest p=0 i=2 chord={deg: \"i\", q: \"MIN\", inv: 0, beats: 8}"
+  "src": "chord.suggest progression=0 after=2 chord={deg: \"i\", q: \"MIN\", inv: 0, beats: 8}"
  },
  "chord.voicing": {
-  "src": "chord.voicing p=0 i=2 notes=[52, 64, 66]"
+  "src": "chord.voicing progression=0 chord=2 notes=[52, 64, 66]"
  },
  "chord.walk": {
-  "src": "chord.walk p=0 i=2 move=\"L\""
+  "src": "chord.walk progression=0 chord=2 move=\"L\""
  },
  "course.map": {
   "src": "course.open name=\"counterpoint\"\ncourse.map"
@@ -180,7 +180,7 @@
   "src": "course.open name=\"counterpoint\"\ncourse.visit phase=1 cantus=1"
  },
  "cube.path": {
-  "src": "cube.path k=0"
+  "src": "cube.path operator=0"
  },
  "cube.rec": {
   "src": "cube.rec id=\"test\""
@@ -189,16 +189,16 @@
   "src": "cube.try name=\"HORN CUBE\""
  },
  "cube.wander": {
-  "src": "cube.wander k=0 seed=2843"
+  "src": "cube.wander operator=0 seed=2843"
  },
  "design.dsp": {
   "src": "design.dsp name=\"THRU\" knobs=[\"P1\", \"P2\", \"P3\", \"P4\"] nodes=[[\"in\", \"IN\", 30, 150], [\"out\", \"OUT\", 240, 150]] wires=[[\"in\", \"L\", \"out\", \"L\"], [\"in\", \"R\", \"out\", \"R\"]]"
  },
  "design.genre.bars": {
-  "src": "design.genre.bars c=2 value=2"
+  "src": "design.genre.bars section=2 value=2"
  },
  "design.genre.beat.remove": {
-  "src": "design.genre.beat.add\ndesign.genre.beat.remove k=1"
+  "src": "design.genre.beat.add\ndesign.genre.beat.remove beat=1"
  },
  "design.genre.blank": {
   "src": "design.genre.blank"
@@ -216,7 +216,7 @@
   "src": "design.genre.hear"
  },
  "design.genre.motion": {
-  "src": "design.genre.motion m=2 type=\"BBD\" low=8 high=24"
+  "src": "design.genre.motion member=2 type=\"BBD\" low=8 high=24"
  },
  "design.genre.notes": {
   "src": "design.genre.notes value=\"LATE NIGHTS\""
@@ -228,10 +228,10 @@
   "src": "design.genre.prog.add from=2"
  },
  "design.genre.prog.chord": {
-  "src": "design.genre.prog.chord p=5 i=2 q=\"MIN\""
+  "src": "design.genre.prog.chord progression=5 chord=2 kind=\"MIN\""
  },
  "design.genre.range": {
-  "src": "design.genre.range f=\"lo\" value=134"
+  "src": "design.genre.range field=\"lo\" value=134"
  },
  "design.genre.rows": {
   "src": "design.genre.rows by=1"
@@ -240,31 +240,31 @@
   "src": "design.genre.search value=\"\""
  },
  "design.genre.sec.beat": {
-  "src": "design.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.beat i=0 value=1"
+  "src": "design.genre.sec.add role=\"VERSE\"\ndesign.genre.sec.beat section=0 value=1"
  },
  "design.genre.sec.size": {
-  "src": "design.genre.sec.size i=2 bars=8"
+  "src": "design.genre.sec.size section=2 bars=8"
  },
  "design.genre.seq": {
-  "src": "design.genre.seq t=3 v=0"
+  "src": "design.genre.seq track=3 variation=0"
  },
  "design.genre.take": {
-  "src": "design.genre.take t=3 name=\"GYPSY JAZZ LEAD\""
+  "src": "design.genre.take track=3 name=\"GYPSY JAZZ LEAD\""
  },
  "design.genre.tune.length": {
-  "src": "design.genre.tune.length c=2 k=0"
+  "src": "design.genre.tune.length part=2 theme=0"
  },
  "design.genre.tune.set": {
-  "src": "design.genre.tune.set c=2 k=0 value=\"1.1.5.5.6.6.5---\""
+  "src": "design.genre.tune.set part=2 theme=0 value=\"1.1.5.5.6.6.5---\""
  },
  "design.genre.tuning": {
   "src": "design.genre.tuning value=10"
  },
  "design.genre.var.add": {
-  "src": "design.genre.var.add t=3 kind=\"REV\""
+  "src": "design.genre.var.add track=3 kind=\"REV\""
  },
  "design.genre.var.w": {
-  "src": "design.genre.var.w t=3 v=2 value=3"
+  "src": "design.genre.var.w track=3 variation=2 value=3"
  },
  "design.genre.wander": {
   "src": "design.genre.wander seed=8378"
@@ -276,13 +276,13 @@
   "src": "design.new factory=11"
  },
  "design.program": {
-  "src": "design.program prog={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: [[\"SAMPLE\", 0, 0, 0], [\"KLAST\", 8, 0, 0], [\"KLAST\", 9, 1, 0], [\"BK\", 2, 8, 0], [\"BK\", 3, 9, 0], [\"END\", 0, 0, 0], [\"BMULK\", 0, 2, 0], [\"BMULK\", 1, 3, 0]], tool: \"MUSIC EFFECT\", cost: 22, spl: \"effect \\\"HALF\\\"\\n  knob LEVEL = 50\\n  left = left * LEVEL\\n  right = right * LEVEL\\nend\"}"
+  "src": "design.program progression={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: [[\"SAMPLE\", 0, 0, 0], [\"KLAST\", 8, 0, 0], [\"KLAST\", 9, 1, 0], [\"BK\", 2, 8, 0], [\"BK\", 3, 9, 0], [\"END\", 0, 0, 0], [\"BMULK\", 0, 2, 0], [\"BMULK\", 1, 3, 0]], tool: \"MUSIC EFFECT\", cost: 22, spl: \"effect \\\"HALF\\\"\\n  knob LEVEL = 50\\n  left = left * LEVEL\\n  right = right * LEVEL\\nend\"}"
  },
  "design.studio": {
   "src": "design.studio card=2 tool=0"
  },
  "design.studioPiece": {
-  "src": "design.studioPiece card=2 k=1"
+  "src": "design.studioPiece card=2 piece=1"
  },
  "design.tool": {
   "src": "design.tool value=5"
@@ -303,10 +303,10 @@
   "src": "dj.xfade value=83.7933"
  },
  "drum.accentStep": {
-  "src": "drum.hit pad=0 s=0\ndrum.accentStep s=0"
+  "src": "drum.hit pad=0 step=0\ndrum.accentStep step=0"
  },
  "drum.hit": {
-  "src": "drum.hit s=10 pad=6"
+  "src": "drum.hit step=10 pad=6"
  },
  "drum.length": {
   "src": "drum.length pad=6 value=176"
@@ -315,28 +315,28 @@
   "src": "drum.pad pad=6 tap=true"
  },
  "drum.velocity": {
-  "src": "drum.hit pad=0 s=0\ndrum.velocity i=0 v=88"
+  "src": "drum.hit pad=0 step=0\ndrum.velocity note=0 velocity=88"
  },
  "drv.add": {
   "src": "drv.add"
  },
  "drv.clear": {
-  "src": "drv.add\ndrv.row.add tab=0 c=0\ndrv.clear tab=0"
+  "src": "drv.add\ndrv.row.add tab=0 kind=0\ndrv.clear tab=0"
  },
  "drv.ops": {
-  "src": "drv.ops tab=1 k=0"
+  "src": "drv.ops tab=1 operator=0"
  },
  "drv.remove": {
   "src": "drv.add\ndrv.remove"
  },
- "drv.row.del": {
-  "src": "drv.add\ndrv.row.add tab=0 c=0\ndrv.row.del tab=0"
+ "drv.row.remove": {
+  "src": "drv.add\ndrv.row.add tab=0 kind=0\ndrv.row.remove tab=0"
  },
  "drv.row.sel": {
-  "src": "drv.add\ndrv.row.add tab=0 c=0\ndrv.row.sel tab=0 i=0"
+  "src": "drv.add\ndrv.row.add tab=0 kind=0\ndrv.row.sel tab=0 row=0"
  },
  "drv.row.value": {
-  "src": "drv.add\ndrv.row.add tab=0 c=0\ndrv.row.value tab=0 i=0 key=\"v\" value=38"
+  "src": "drv.add\ndrv.row.add tab=0 kind=0\ndrv.row.value tab=0 row=0 key=\"v\" value=38"
  },
  "drv.value": {
   "src": "drv.value key=\"hr\" value=2"
@@ -345,13 +345,13 @@
   "src": "edit.undo"
  },
  "env.mseg": {
-  "src": "env.mseg where=\"op\" k=2"
+  "src": "env.mseg where=\"op\" operator=2"
  },
  "env.point": {
-  "src": "env.mseg where=\"menv\" k=0\nenv.point where=\"menv\" k=0 i=1 key=\"c\" value=-22"
+  "src": "env.mseg where=\"menv\" operator=0\nenv.point where=\"menv\" operator=0 point=1 key=\"c\" value=-22"
  },
  "env.value": {
-  "src": "env.value where=\"op\" k=1 key=\"r\" value=1116"
+  "src": "env.value where=\"op\" operator=1 key=\"r\" value=1116"
  },
  "song.export": {
   "src": "song.export"
@@ -360,7 +360,7 @@
   "src": "file.rename value=\"NAME 7\""
  },
  "filter.lay": {
-  "src": "paths.new\nfilter.lay i=0"
+  "src": "paths.new\nfilter.lay path=0"
  },
  "filter.record": {
   "src": "filter.record places=[{x: 107, y: 87, z: 64, t: 0}, {x: 50, y: 47, z: 47, t: 467}, {x: 66, y: 46, z: 64, t: 1400}]"
@@ -369,70 +369,70 @@
   "src": "filter.wander seed=8379"
  },
  "fm.export": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.export k=0"
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.export operator=0"
  },
  "fm.exportBank": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.exportBank k=0"
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.exportBank operator=0"
  },
  "fm.listen": {
   "src": "fm.listen"
  },
  "fm.name": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.name k=0 value=\"VOICE 82\""
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.name operator=0 value=\"VOICE 82\""
  },
  "fm.send": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.send k=0"
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.send operator=0"
  },
  "fm.slotHear": {
-  "src": "track.select t=7\ntrack.remove\nfm.slotHear i=26"
+  "src": "track.select track=7\ntrack.remove\nfm.slotHear slot=26"
  },
  "fm.slotMove": {
-  "src": "fm.slotMove i=26 d=1"
+  "src": "fm.slotMove slot=26 by=1"
  },
  "fm.slotName": {
-  "src": "fm.slotName i=26 value=\"SLOT 67\""
+  "src": "fm.slotName slot=26 value=\"SLOT 67\""
  },
  "fm.slotStore": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.slotStore i=12"
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.slotStore slot=12"
  },
  "fm.value": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.value k=0 i=121 value=68"
+  "src": "op.kind operator=0 type=\"FM6\"\nfm.value operator=0 number=121 value=68"
  },
  "follow.all": {
-  "src": "track.follow t=1 value=0\nfollow.all"
+  "src": "track.follow track=1 value=0\nfollow.all"
  },
  "follow.none": {
   "src": "follow.none"
  },
  "form.go": {
-  "src": "form.go i=0"
+  "src": "form.go scene=0"
  },
  "fx.div": {
-  "src": "fx.div k=0 value=2"
+  "src": "fx.div effect=0 value=2"
  },
  "fx.feed": {
-  "src": "fx.feed k=1 value=69"
+  "src": "fx.feed effect=1 value=69"
  },
  "fx.init": {
-  "src": "fx.init k=2"
+  "src": "fx.init effect=2"
  },
  "fx.order": {
   "src": "fx.order from=2 to=1"
  },
  "fx.param": {
-  "src": "fx.param k=2 j=2 value=40"
+  "src": "fx.param effect=2 setting=2 value=40"
  },
  "fx.ret": {
-  "src": "fx.ret k=2 value=69"
+  "src": "fx.ret effect=2 value=69"
  },
  "fx.reverbLast": {
   "src": "fx.reverbLast"
  },
  "fx.sync": {
-  "src": "fx.sync k=1"
+  "src": "fx.sync effect=1"
  },
  "fx.type": {
-  "src": "fx.type k=2 value=13"
+  "src": "fx.type effect=2 value=13"
  },
  "groove.save": {
   "src": "groove.save value=\"G82\""
@@ -441,46 +441,46 @@
   "src": "group.add"
  },
  "group.eq": {
-  "src": "group.add\ngroup.eq g=0 band=\"high\" value=50"
+  "src": "group.add\ngroup.eq bus=0 band=\"high\" value=50"
  },
  "group.eqOn": {
-  "src": "group.add\ngroup.eqOn g=0"
+  "src": "group.add\ngroup.eqOn bus=0"
  },
  "group.level": {
-  "src": "group.add\ngroup.level g=0 value=69"
+  "src": "group.add\ngroup.level bus=0 value=69"
  },
  "group.mute": {
-  "src": "group.add\ngroup.mute g=0"
+  "src": "group.add\ngroup.mute bus=0"
  },
  "group.pan": {
-  "src": "group.add\ngroup.pan g=0 value=37"
+  "src": "group.add\ngroup.pan bus=0 value=37"
  },
  "group.remove": {
-  "src": "group.add\ngroup.remove g=0"
+  "src": "group.add\ngroup.remove bus=0"
  },
  "group.rename": {
-  "src": "group.add\ngroup.rename g=0 value=\"BUS 6\""
+  "src": "group.add\ngroup.rename bus=0 value=\"BUS 6\""
  },
  "group.select": {
-  "src": "group.add\ngroup.select g=0"
+  "src": "group.add\ngroup.select bus=0"
  },
  "group.send": {
-  "src": "group.add\ngroup.send g=0 k=2 value=40"
+  "src": "group.add\ngroup.send bus=0 send=2 value=40"
  },
  "group.sendPre": {
-  "src": "group.add\ngroup.sendPre g=0 k=2"
+  "src": "group.add\ngroup.sendPre bus=0 send=2"
  },
  "group.solo": {
-  "src": "group.add\ngroup.solo g=0"
+  "src": "group.add\ngroup.solo bus=0"
  },
  "insert.add": {
-  "src": "insert.add t=6 type=\"SPONSOR DUCK\""
+  "src": "insert.add track=6 type=\"SPONSOR DUCK\""
  },
  "insert.mode": {
-  "src": "insert.add t=0 type=\"MULTIMODE\"\ninsert.mode t=0 slot=0 value=33"
+  "src": "insert.add track=0 type=\"MULTIMODE\"\ninsert.mode track=0 slot=0 value=33"
  },
  "insert.prog": {
-  "src": "design.new factory=0\ninsert.add t=0 type=\"USER\"\ninsert.prog t=0 slot=0 value=0"
+  "src": "design.new factory=0\ninsert.add track=0 type=\"USER\"\ninsert.prog track=0 slot=0 value=0"
  },
  "jam.accept": {
   "src": "jam.accept"
@@ -495,112 +495,112 @@
   "src": "keys.modwheel value=0.8379"
  },
  "keys.note": {
-  "src": "keys.note n=68 tap=true"
+  "src": "keys.note pitch=68 tap=true"
  },
  "keys.octUp": {
   "src": "keys.octUp"
  },
  "keys.play": {
-  "src": "keys.play n=76 vel=100 tap=true"
+  "src": "keys.play pitch=76 velocity=100 tap=true"
  },
  "lane.automate": {
-  "src": "lane.automate dst=\"INSERT 2 P11\" t=5"
+  "src": "lane.automate target=\"INSERT 2 P11\" track=5"
  },
  "lane.clear": {
-  "src": "lane.clear j=-1"
+  "src": "lane.clear lane=-1"
  },
  "lane.invert": {
-  "src": "lane.invert j=-1"
+  "src": "lane.invert lane=-1"
  },
  "lane.line": {
-  "src": "lane.line j=-1 s0=6 s1=10 v0=47 v1=47"
+  "src": "lane.line lane=-1 from=6 to=10 low=47 high=47"
  },
  "lane.ramp": {
-  "src": "lane.ramp j=-1"
+  "src": "lane.ramp lane=-1"
  },
  "lane.randomize": {
-  "src": "lane.randomize j=-1 seed=686"
+  "src": "lane.randomize lane=-1 seed=686"
  },
  "lane.set": {
-  "src": "lane.set j=-1 s=10 v=50"
+  "src": "lane.set lane=-1 step=10 value=50"
  },
  "lfo.delay": {
-  "src": "lfo.delay k=3 value=3429"
+  "src": "lfo.delay lfo=3 value=3429"
  },
  "lfo.depth": {
-  "src": "lfo.depth k=3 value=69"
+  "src": "lfo.depth lfo=3 value=69"
  },
  "lfo.glide": {
-  "src": "lfo.shape k=0 value=12\nlfo.glide k=0 value=40"
+  "src": "lfo.shape lfo=0 value=12\nlfo.glide lfo=0 value=40"
  },
  "lfo.pos": {
-  "src": "lfo.pos k=0 value=107"
+  "src": "lfo.pos lfo=0 value=107"
  },
  "lfo.posY": {
-  "src": "lfo.table k=0 value=35\nlfo.posY k=0 value=51"
+  "src": "lfo.table lfo=0 value=35\nlfo.posY lfo=0 value=51"
  },
  "lfo.rate": {
-  "src": "lfo.rate k=3 value=87"
+  "src": "lfo.rate lfo=3 value=87"
  },
  "lfo.record": {
-  "src": "lfo.record k=3 places=[{x: 87, y: 0, z: 0, t: 0}, {x: 50, y: 0, z: 0, t: 634}, {x: 47, y: 0, z: 0, t: 1400}]"
+  "src": "lfo.record lfo=3 places=[{x: 87, y: 0, z: 0, t: 0}, {x: 50, y: 0, z: 0, t: 634}, {x: 47, y: 0, z: 0, t: 1400}]"
  },
  "lfo.retrig": {
-  "src": "lfo.retrig k=3"
+  "src": "lfo.retrig lfo=3"
  },
  "lfo.shape": {
-  "src": "lfo.shape k=3 value=9"
+  "src": "lfo.shape lfo=3 value=9"
  },
  "lfo.step": {
-  "src": "lfo.step k=0 i=13 value=37"
+  "src": "lfo.step lfo=0 step=13 value=37"
  },
  "lfo.steps": {
-  "src": "lfo.steps k=0 n=32"
+  "src": "lfo.steps lfo=0 steps=32"
  },
  "lfo.sync": {
-  "src": "lfo.sync k=3 value=14"
+  "src": "lfo.sync lfo=3 value=14"
  },
  "lfo.table": {
-  "src": "lfo.table k=0 value=82"
+  "src": "lfo.table lfo=0 value=82"
  },
  "lfo.uni": {
-  "src": "lfo.uni k=3"
+  "src": "lfo.uni lfo=3"
  },
  "lfo.wander": {
-  "src": "lfo.wander k=3 seed=6860"
+  "src": "lfo.wander lfo=3 seed=6860"
  },
  "loop.cycle": {
   "src": "loop.cycle"
  },
  "loop.fade": {
-  "src": "loop.fade k=3 value=69"
+  "src": "loop.fade loop=3 value=69"
  },
  "loop.learn": {
   "src": "loop.learn"
  },
  "loop.length": {
-  "src": "loop.length k=3 value=44"
+  "src": "loop.length loop=3 value=44"
  },
  "loop.level": {
-  "src": "loop.level k=3 value=137"
+  "src": "loop.level loop=3 value=137"
  },
  "loop.monitor": {
   "src": "loop.monitor"
  },
  "loop.pick": {
-  "src": "loop.pick k=3"
+  "src": "loop.pick loop=3"
  },
  "loop.rec": {
-  "src": "loop.rec k=3"
+  "src": "loop.rec loop=3"
  },
  "loop.track": {
-  "src": "loop.track k=3 value=5"
+  "src": "loop.track loop=3 value=5"
  },
  "loop.trim": {
   "src": "loop.trim value=14"
  },
  "loss.source": {
-  "src": "loss.source k=3"
+  "src": "loss.source loop=3"
  },
  "machine.archive": {
   "src": "machine.archive"
@@ -618,19 +618,19 @@
   "src": "mangle.add type=\"JOIN\""
  },
  "mangle.remove": {
-  "src": "mangle.add type=\"THIN\"\nmangle.remove i=0"
+  "src": "mangle.add type=\"THIN\"\nmangle.remove slot=0"
  },
  "mangle.saveSet": {
   "src": "mangle.add type=\"THIN\"\nmangle.saveSet value=\"SET 39\""
  },
  "midi.clock": {
-  "src": "midi.clock p=3"
+  "src": "midi.clock port=3"
  },
  "midi.offset": {
-  "src": "midi.offset p=3 value=21"
+  "src": "midi.offset port=3 value=21"
  },
  "mix.ab": {
-  "src": "mix.ab v=1"
+  "src": "mix.ab mix=1"
  },
  "mix.bits": {
   "src": "mix.bits value=14"
@@ -690,55 +690,55 @@
   "src": "mix.wander seed=8378"
  },
  "mod.add": {
-  "src": "mod.add g=15"
+  "src": "mod.add group=15"
  },
  "mod.amt": {
-  "src": "mod.amt k=5 value=37"
+  "src": "mod.amt route=5 value=37"
  },
  "mod.dst": {
-  "src": "mod.dst k=5 value=\"PAD 1 SEND C\""
+  "src": "mod.dst route=5 value=\"PAD 1 SEND C\""
  },
  "mod.group": {
-  "src": "mod.group k=5 value=12"
+  "src": "mod.group route=5 value=12"
  },
  "mod.init": {
   "src": "mod.init"
  },
  "mod.modulate": {
-  "src": "mod.modulate dst=\"INSERT 2 P11\" t=5"
+  "src": "mod.modulate target=\"INSERT 2 P11\" track=5"
  },
  "mod.src": {
-  "src": "mod.src k=5 value=19"
+  "src": "mod.src route=5 value=19"
  },
  "mod.via": {
-  "src": "mod.via k=5 value=19"
+  "src": "mod.via route=5 value=19"
  },
  "mod.wire": {
-  "src": "mod.wire src=\"LFO 2\" dst=\"PAD 1 SEND C\" amt=-21"
+  "src": "mod.wire source=\"LFO 2\" target=\"PAD 1 SEND C\" amount=-21"
  },
  "morph.aimPoint": {
   "src": "morph.aimPoint x=107 y=87 z=50"
  },
- "morph.delLeg": {
-  "src": "morph.delLeg k=1"
+ "morph.removeLeg": {
+  "src": "morph.removeLeg leg=1"
  },
  "morph.from": {
   "src": "table.newCube size=2\nmorph.from axis=2 value=87"
  },
  "morph.leg": {
-  "src": "morph.leg k=1 steps=1"
+  "src": "morph.leg leg=1 steps=1"
  },
  "morph.loop": {
   "src": "morph.loop value=2"
  },
  "morph.point": {
-  "src": "morph.aimPoint x=64 y=64 z=64\nmorph.point k=0 axis=1 value=96"
+  "src": "morph.aimPoint x=64 y=64 z=64\nmorph.point leg=0 axis=1 value=96"
  },
  "morph.time": {
-  "src": "morph.time k=1 sync=5"
+  "src": "morph.time leg=1 sync=5"
  },
  "motion.air": {
-  "src": "motion.new\nmotion.air ch=3"
+  "src": "motion.new\nmotion.air layer=3"
  },
  "motion.at": {
   "src": "motion.new\nmotion.at value=27"
@@ -746,17 +746,17 @@
  "motion.bars": {
   "src": "motion.new\nmotion.bars value=14"
  },
- "motion.del": {
-  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.del"
+ "motion.removeShape": {
+  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.removeShape"
  },
  "motion.key": {
   "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.key x=254 y=129"
  },
- "motion.keyDel": {
-  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=4\nmotion.key\nmotion.keyDel"
+ "motion.keyRemove": {
+  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=4\nmotion.key\nmotion.keyRemove"
  },
  "motion.layer": {
-  "src": "motion.layer ch=3"
+  "src": "motion.layer layer=3"
  },
  "motion.loop": {
   "src": "motion.new\nmotion.loop"
@@ -765,13 +765,13 @@
   "src": "motion.new"
  },
  "motion.path": {
-  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.path pts=[[254, 129], [131, 79], [124, 49], [165, 77]]"
+  "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.path points=[[254, 129], [131, 79], [124, 49], [165, 77]]"
  },
  "motion.pick": {
   "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.pick value=0"
  },
  "motion.points": {
-  "src": "motion.new\nmotion.add kind=\"POLY\"\nmotion.points pts=[[0, -40], [43, -20], [25, 10], [25, 30], [0, 40]]"
+  "src": "motion.new\nmotion.add kind=\"POLY\"\nmotion.points points=[[0, -40], [43, -20], [25, 10], [25, 30], [0, 40]]"
  },
  "motion.pose": {
   "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.pose key=\"r\" value=134"
@@ -801,91 +801,91 @@
   "src": "note.add notes=[{s: 13, n: 5, l: 2}] mono=false"
  },
  "note.edit": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.edit i=1 s=10 l=2"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.edit note=1 step=10 length=2"
  },
  "note.lead": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.lead i=1 value=99"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.lead note=1 value=99"
  },
  "note.remove": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.remove i=1"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.remove note=1"
  },
  "note.word": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.word i=1 value=\"/HH AY1/\""
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.word note=1 value=\"/HH AY1/\""
  },
  "notes.abc": {
-  "src": "track.select t=7\ntrack.remove\nnotes.abc"
+  "src": "track.select track=7\ntrack.remove\nnotes.abc"
  },
  "op.chorus": {
-  "src": "op.chorus k=0 value=1.005"
+  "src": "op.chorus operator=0 value=1.005"
  },
  "op.copy": {
-  "src": "op.copy k=3"
+  "src": "op.copy operator=3"
  },
  "op.init": {
-  "src": "op.init k=0"
+  "src": "op.init operator=0"
  },
  "op.keep": {
-  "src": "op.kind k=0 type=\"PIANO\"\nop.keep k=0 value=\"MINE 79\""
+  "src": "op.kind operator=0 type=\"PIANO\"\nop.keep operator=0 value=\"MINE 79\""
  },
  "op.kind": {
-  "src": "op.kind k=3 type=\"FM6\""
+  "src": "op.kind operator=3 type=\"FM6\""
  },
  "op.live": {
-  "src": "design.tool value=5\ndesign.new\ndesign.use\nop.live k=0"
+  "src": "design.tool value=5\ndesign.new\ndesign.use\nop.live operator=0"
  },
  "op.morph": {
-  "src": "op.morph k=0"
+  "src": "op.morph operator=0"
  },
  "op.resynth": {
-  "src": "op.kind k=0 type=\"ADD\"\nop.value k=0 key=\"wave\" value=1\nop.resynth k=0"
+  "src": "op.kind operator=0 type=\"ADD\"\nop.value operator=0 key=\"wave\" value=1\nop.resynth operator=0"
  },
  "op.sample": {
-  "src": "op.sample k=3 group=\"BRUSH HAT\""
+  "src": "op.sample operator=3 group=\"BRUSH HAT\""
  },
  "op.select": {
-  "src": "op.select k=3"
+  "src": "op.select operator=3"
  },
  "op.shape": {
-  "src": "op.shape k=2 table=\"NOISE\" x=0"
+  "src": "op.shape operator=2 table=\"NOISE\" x=0"
  },
  "op.table": {
-  "src": "op.table k=0 value=28"
+  "src": "op.table operator=0 value=28"
  },
  "op.trick": {
-  "src": "op.trick k=3 key=\"ring\" value=1"
+  "src": "op.trick operator=3 key=\"ring\" value=1"
  },
  "op.value": {
-  "src": "op.value k=2 key=\"drive\" value=1"
+  "src": "op.value operator=2 key=\"drive\" value=1"
  },
  "pad.eq": {
-  "src": "pad.eq t=4 pad=5 band=\"mid\" value=47"
+  "src": "pad.eq track=4 pad=5 band=\"mid\" value=47"
  },
  "pad.eqOn": {
-  "src": "pad.eqOn t=4 pad=5"
+  "src": "pad.eqOn track=4 pad=5"
  },
  "pad.level": {
-  "src": "pad.level t=4 pad=5 value=50"
+  "src": "pad.level track=4 pad=5 value=50"
  },
  "pad.mute": {
-  "src": "pad.mute t=4 pad=5"
+  "src": "pad.mute track=4 pad=5"
  },
  "pad.pan": {
-  "src": "pad.pan t=4 pad=5 value=-21"
+  "src": "pad.pan track=4 pad=5 value=-21"
  },
  "pad.select": {
-  "src": "pad.select t=4 pad=5"
+  "src": "pad.select track=4 pad=5"
  },
  "pad.send": {
-  "src": "pad.send t=4 pad=5 k=1 value=37"
+  "src": "pad.send track=4 pad=5 send=1 value=37"
  },
  "pad.sendPre": {
-  "src": "pad.sendPre t=4 pad=5 k=1"
+  "src": "pad.sendPre track=4 pad=5 send=1"
  },
  "paint.air": {
-  "src": "paint.stroke pts=[[12, 12]]\npaint.air ch=3"
+  "src": "paint.stroke points=[[12, 12]]\npaint.air layer=3"
  },
  "paint.beats": {
-  "src": "paint.stroke pts=[[12, 12]]\npaint.beats value=14"
+  "src": "paint.stroke points=[[12, 12]]\npaint.beats value=14"
  },
  "paint.bg": {
   "src": "paint.bg value=214"
@@ -894,10 +894,10 @@
   "src": "paint.brushColour"
  },
  "paint.brushFlipX": {
-  "src": "paint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushFlipX"
+  "src": "paint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushFlipX"
  },
  "paint.brushFlipY": {
-  "src": "paint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushFlipY"
+  "src": "paint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushFlipY"
  },
  "paint.brushHalve": {
   "src": "paint.brushHalve"
@@ -906,7 +906,7 @@
   "src": "paint.brushOutline"
  },
  "paint.brushTurn": {
-  "src": "paint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[40, 30], [71, 53]]\npaint.brushTurn"
+  "src": "paint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushTurn"
  },
  "paint.clear": {
   "src": "paint.clear"
@@ -918,13 +918,13 @@
   "src": "paint.cycleAdd"
  },
  "paint.cycleFrom": {
-  "src": "paint.cycleAdd\npaint.cycleFrom k=0"
+  "src": "paint.cycleAdd\npaint.cycleFrom cycle=0"
  },
  "paint.cycleRange": {
   "src": "paint.cycleAdd\npaint.cycleRange value=0"
  },
  "paint.cycleSet": {
-  "src": "paint.cycleAdd\npaint.cycleSet k=0 key=\"on\" value=0"
+  "src": "paint.cycleAdd\npaint.cycleSet cycle=0 key=\"on\" value=0"
  },
  "paint.fg": {
   "src": "paint.fg value=214"
@@ -933,10 +933,10 @@
   "src": "paint.freeMask"
  },
  "paint.grab": {
-  "src": "paint.stroke pts=[[40, 30], [70, 50]] tool=\"DRAW\" fg=1\npaint.grab pts=[[268, 137], [261, 130]]"
+  "src": "paint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[268, 137], [261, 130]]"
  },
  "paint.gun": {
-  "src": "paint.gun gun=2 value=10"
+  "src": "paint.gun channel=2 value=10"
  },
  "paint.makeSafe": {
   "src": "paint.makeSafe"
@@ -1038,67 +1038,67 @@
   "src": "path.add"
  },
  "path.addPlace": {
-  "src": "path.add\npath.addPlace n=0 x=87 y=50 z=47"
+  "src": "path.add\npath.addPlace path=0 x=87 y=50 z=47"
  },
- "path.delPlace": {
-  "src": "path.add\npath.delPlace n=0 i=1"
+ "path.removePlace": {
+  "src": "path.add\npath.removePlace path=0 place=1"
  },
  "path.point": {
-  "src": "path.add\npath.point n=0 key=\"rel\" value=0"
+  "src": "path.add\npath.point path=0 key=\"rel\" value=0"
  },
  "path.remove": {
-  "src": "path.add\npath.remove n=0"
+  "src": "path.add\npath.remove path=0"
  },
  "path.tool": {
-  "src": "path.add\npath.tool n=0 how=\"faster\""
+  "src": "path.add\npath.tool path=0 how=\"faster\""
  },
  "paths.addPlace": {
-  "src": "paths.new\npaths.addPlace i=0 at=2 f=0.5 x=50"
+  "src": "paths.new\npaths.addPlace path=0 at=2 along=0.5 x=50"
  },
  "paths.clock": {
-  "src": "paths.new\npaths.clock i=0 key=\"bars\" value=1"
+  "src": "paths.new\npaths.clock path=0 key=\"bars\" value=1"
  },
  "paths.colour": {
-  "src": "paths.new\npaths.colour i=0 value=5"
+  "src": "paths.new\npaths.colour path=0 value=5"
  },
- "paths.delete": {
-  "src": "paths.new\npaths.delete i=0"
+ "paths.remove": {
+  "src": "paths.new\npaths.remove path=0"
  },
  "paths.free": {
-  "src": "paths.new\npaths.free i=0"
+  "src": "paths.new\npaths.free path=0"
  },
  "paths.lay": {
-  "src": "track.select t=7\ntrack.remove\npaths.new\npaths.lay i=0 k=0"
+  "src": "track.select track=7\ntrack.remove\npaths.new\npaths.lay path=0 place=0"
  },
  "paths.name": {
-  "src": "paths.new\npaths.name i=0 value=\"P685\""
+  "src": "paths.new\npaths.name path=0 value=\"P685\""
  },
  "paths.new": {
   "src": "paths.new name=\"P82\""
  },
  "paths.place": {
-  "src": "paths.new\npaths.place i=0 k=1 x=50 time=434"
+  "src": "paths.new\npaths.place path=0 place=1 x=50 time=434"
  },
  "paths.point": {
-  "src": "paths.new\npaths.point i=0 key=\"rel\" k=0"
+  "src": "paths.new\npaths.point path=0 key=\"rel\" place=0"
  },
  "paths.save": {
   "src": "paths.save name=\"SAVED\" places=[{x: 107}, {x: 87, y: 50, time: 500}] loop=0"
  },
  "paths.tool": {
-  "src": "paths.new\npaths.tool i=0 how=\"faster\""
+  "src": "paths.new\npaths.tool path=0 how=\"faster\""
  },
  "pattern.clear": {
   "src": "pattern.clear"
  },
- "pattern.dup": {
-  "src": "pattern.dup"
+ "pattern.duplicate": {
+  "src": "pattern.duplicate"
  },
  "pattern.launch": {
-  "src": "pattern.launch i=0"
+  "src": "pattern.launch pattern=0"
  },
- "pattern.len": {
-  "src": "pattern.len value=54"
+ "pattern.length": {
+  "src": "pattern.length value=54"
  },
  "pattern.name": {
   "src": "pattern.name value=\"P82\""
@@ -1107,13 +1107,13 @@
   "src": "pattern.new"
  },
  "pattern.queue": {
-  "src": "pattern.queue t=6 value=0"
+  "src": "pattern.queue track=6 value=0"
  },
  "phrase.fugue": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.fugue voices=4 stage=5"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.fugue voices=4 stage=5"
  },
  "phrase.move": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.move how=\"harm\" by=3"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.move how=\"harm\" by=3"
  },
  "place.air": {
   "src": "place.air"
@@ -1152,7 +1152,7 @@
   "src": "play.pocketMode mode=\"HARP\""
  },
  "play.pocketOct": {
-  "src": "play.pocketOct d=1"
+  "src": "play.pocketOct by=1"
  },
  "play.pocketVoice": {
   "src": "play.pocketVoice preset=\"PIANO\""
@@ -1161,25 +1161,25 @@
   "src": "play.run"
  },
  "play.solarChord": {
-  "src": "play.solarChord dir=1"
+  "src": "play.solarChord way=1"
  },
  "play.solarCommit": {
   "src": "play.solarCommit"
  },
  "play.stageEnergy": {
-  "src": "play.stageEnergy t=0"
+  "src": "play.stageEnergy track=0"
  },
  "play.stagePos": {
-  "src": "play.stagePos t=0 x=0 y=0.35"
+  "src": "play.stagePos track=0 x=0 y=0.35"
  },
  "play.storyCaption": {
-  "src": "play.storyCaption k=0 text=\"Warm light over the drums\""
+  "src": "play.storyCaption scene=0 text=\"Warm light over the drums\""
  },
  "play.storyMood": {
-  "src": "play.storyMood k=0 mood=\"BRIGHTER\""
+  "src": "play.storyMood scene=0 mood=\"BRIGHTER\""
  },
  "play.storySelect": {
-  "src": "play.storySelect k=0"
+  "src": "play.storySelect scene=0"
  },
  "play.subwayClear": {
   "src": "play.subwayClear"
@@ -1190,77 +1190,77 @@
  "play.subwayLine": {
   "src": "play.subwayLine line=\"GOLD\""
  },
- "preset.delete": {
-  "src": "preset.delete kind=\"grooves\" name=\"G82\""
+ "preset.remove": {
+  "src": "preset.remove kind=\"grooves\" name=\"G82\""
  },
  "prog.chords": {
-  "src": "prog.chords p=0 chords=[{deg: \"I\", q: \"MAJ\", beats: 4}, {deg: \"V\", q: \"MIN\", beats: 4}]"
+  "src": "prog.chords progression=0 chords=[{deg: \"I\", q: \"MAJ\", beats: 4}, {deg: \"V\", q: \"MIN\", beats: 4}]"
  },
- "prog.dup": {
-  "src": "prog.dup p=0"
+ "prog.duplicate": {
+  "src": "prog.duplicate progression=0"
  },
  "prog.fifth": {
-  "src": "prog.fifth p=0 d=1"
+  "src": "prog.fifth progression=0 by=1"
  },
  "prog.keep": {
-  "src": "prog.keep p=0"
+  "src": "prog.keep progression=0"
  },
  "prog.library": {
-  "src": "prog.library lib=12"
+  "src": "prog.library sequence=12"
  },
  "prog.loop": {
-  "src": "prog.loop p=0"
+  "src": "prog.loop progression=0"
  },
  "prog.new": {
   "src": "prog.new"
  },
  "prog.parallel": {
-  "src": "prog.parallel p=0"
+  "src": "prog.parallel progression=0"
  },
  "prog.path": {
-  "src": "prog.path p=0 path=[{at: [1, 1, 0], beats: 4}, {at: [0, 2, 0], beats: 4}, {at: [0, 1, 0], beats: 4}, {at: [2, 1, 0], beats: 4}, {at: [2, 2, 0], beats: 4}]"
+  "src": "prog.path progression=0 path=[{at: [1, 1, 0], beats: 4}, {at: [0, 2, 0], beats: 4}, {at: [0, 1, 0], beats: 4}, {at: [2, 1, 0], beats: 4}, {at: [2, 2, 0], beats: 4}]"
  },
  "prog.record": {
-  "src": "prog.record p=0 places=[{x: 50, y: 47, z: 47, t: 0}, {x: 23, y: 66, z: 46, t: 500}, {x: 28, y: 36, z: 14, t: 1000}, {x: 121, y: 51, z: 56, t: 1500}, {x: 96, y: 79, z: 60, t: 2000}]"
+  "src": "prog.record progression=0 places=[{x: 50, y: 47, z: 47, t: 0}, {x: 23, y: 66, z: 46, t: 500}, {x: 28, y: 36, z: 14, t: 1000}, {x: 121, y: 51, z: 56, t: 1500}, {x: 96, y: 79, z: 60, t: 2000}]"
  },
  "prog.relative": {
-  "src": "prog.relative p=0"
+  "src": "prog.relative progression=0"
  },
  "prog.rename": {
-  "src": "prog.rename p=0 value=\"SEQ 67\""
+  "src": "prog.rename progression=0 value=\"SEQ 67\""
  },
  "prog.reverse": {
-  "src": "prog.reverse p=0"
+  "src": "prog.reverse progression=0"
  },
  "prog.rotate": {
-  "src": "prog.rotate p=0 d=1"
+  "src": "prog.rotate progression=0 by=1"
  },
  "prog.semitone": {
-  "src": "prog.semitone p=0 d=1"
+  "src": "prog.semitone progression=0 by=1"
  },
  "prog.set.add": {
-  "src": "prog.set.add set=\"GENERAL\" i=10"
+  "src": "prog.set.add set=\"GENERAL\" sequence=10"
  },
  "prog.set.keep": {
-  "src": "prog.set.keep p=0 set=\"SET 2\""
+  "src": "prog.set.keep progression=0 set=\"SET 2\""
  },
  "prog.set.remove": {
-  "src": "prog.set.keep p=0 set=\"MY SEQUENCES\"\nprog.set.remove set=\"MY SEQUENCES\" i=0"
+  "src": "prog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.remove set=\"MY SEQUENCES\" sequence=0"
  },
  "prog.set.rename": {
-  "src": "prog.set.keep p=0 set=\"MY SEQUENCES\"\nprog.set.rename set=\"MY SEQUENCES\" value=\"SET 6\""
+  "src": "prog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.rename set=\"MY SEQUENCES\" value=\"SET 6\""
  },
  "prog.time": {
-  "src": "prog.time p=0 how=\"half\""
+  "src": "prog.time progression=0 how=\"half\""
  },
  "prog.toArrange": {
-  "src": "prog.toArrange p=0 k=0"
+  "src": "prog.toArrange progression=0 scene=0"
  },
  "prog.transpose": {
-  "src": "prog.transpose p=0 d=1"
+  "src": "prog.transpose progression=0 by=1"
  },
  "prog.wander": {
-  "src": "prog.wander p=0 seed=6859"
+  "src": "prog.wander progression=0 seed=6859"
  },
  "remix.dice": {
   "src": "remix.dice"
@@ -1269,10 +1269,10 @@
   "src": "remix.edit value=5"
  },
  "remix.hold": {
-  "src": "remix.hold v=1"
+  "src": "remix.hold hold=1"
  },
- "remix.len": {
-  "src": "remix.len value=5"
+ "remix.length": {
+  "src": "remix.length value=5"
  },
  "remix.mix": {
   "src": "remix.mix value=84"
@@ -1284,7 +1284,7 @@
   "src": "remix.slice value=4"
  },
  "rhythm.density": {
-  "src": "rhythm.density d=1 pad=5"
+  "src": "rhythm.density by=1 pad=5"
  },
  "rhythm.make": {
   "src": "rhythm.make x=107 y=87 z=50 pad=2"
@@ -1302,7 +1302,7 @@
   "src": "roll.fold value=3"
  },
  "roll.zoom": {
-  "src": "roll.zoom axis=\"y\" d=1"
+  "src": "roll.zoom axis=\"y\" by=1"
  },
  "room.mix.set": {
   "src": "room.mix.set value=50"
@@ -1311,37 +1311,37 @@
   "src": "room.open name=\"acid-line\""
  },
  "room.part": {
-  "src": "room.part t=2"
+  "src": "room.part part=2"
  },
  "room.step": {
-  "src": "room.step k=0"
+  "src": "room.step step=0"
  },
  "sample.chopBy": {
   "src": "sample.chopBy value=6"
  },
  "sample.codec": {
-  "src": "op.kind k=0 type=\"SAMPLE\"\nsample.codec value=1"
+  "src": "op.kind operator=0 type=\"SAMPLE\"\nsample.codec value=1"
  },
  "sample.importEra": {
   "src": "sample.importEra value=4"
  },
  "sample.interp": {
-  "src": "op.kind k=0 type=\"SAMPLE\"\nsample.interp value=1"
+  "src": "op.kind operator=0 type=\"SAMPLE\"\nsample.interp value=1"
  },
  "sample.loopNext": {
   "src": "sample.loopFind\nsample.loopNext"
  },
  "sample.toKeys": {
-  "src": "track.select t=7\ntrack.remove\nsample.toKeys"
+  "src": "track.select track=7\ntrack.remove\nsample.toKeys"
  },
  "scene.launch": {
-  "src": "scene.launch i=0"
+  "src": "scene.launch scene=0"
  },
  "scene.newProg": {
-  "src": "scene.newProg k=0"
+  "src": "scene.newProg scene=0"
  },
  "scene.prog": {
-  "src": "scene.prog k=0 p=0"
+  "src": "scene.prog scene=0 progression=0"
  },
  "sdk.builder": {
   "src": "sdk.builder"
@@ -1368,64 +1368,64 @@
   "src": "section.add"
  },
  "section.bars": {
-  "src": "section.bars k=0 bars=11"
+  "src": "section.bars section=0 bars=11"
  },
  "section.copy": {
-  "src": "section.copy k=0"
+  "src": "section.copy section=0"
  },
  "section.ghost": {
-  "src": "section.ghost k=0"
+  "src": "section.ghost section=0"
  },
  "section.pc": {
-  "src": "section.pc k=0 t=5 v=-1"
+  "src": "section.pc section=0 track=5 sound=-1"
  },
  "section.remove": {
-  "src": "section.remove k=0"
+  "src": "section.remove section=0"
  },
  "section.scene": {
-  "src": "section.scene k=0 i=0 add=true"
+  "src": "section.scene section=0 scene=0 add=true"
  },
  "section.transition": {
-  "src": "section.transition k=0 mode=\"BUILD\""
+  "src": "section.transition section=0 mode=\"BUILD\""
  },
  "sel.all": {
   "src": "sel.all"
  },
  "sel.copy": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy"
  },
  "sel.cut": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.cut"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.cut"
  },
  "sel.flip": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.flip"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.flip"
  },
  "sel.join": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.join"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.join"
  },
  "sel.length": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.length dl=-1"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.length longer=-1"
  },
  "sel.move": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.move ds=2 dn=-2"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.move later=2 up=-2"
  },
  "sel.none": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.none"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.none"
  },
  "sel.paste": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy\nsel.paste"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy\nsel.paste"
  },
  "sel.quantize": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.quantize"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.quantize"
  },
  "sel.reverse": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.reverse"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.reverse"
  },
  "sel.toggle": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.toggle i=1"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.toggle note=1"
  },
  "sel.velocity": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.velocity v=51"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.velocity velocity=51"
  },
  "solid.add": {
   "src": "motion.new\nsolid.add item=\"FOOD/CANDY\""
@@ -1446,7 +1446,7 @@
   "src": "solid.import"
  },
  "solid.light": {
-  "src": "motion.new\nsolid.light n=1 key=\"level\" value=40"
+  "src": "motion.new\nsolid.light light=1 key=\"level\" value=40"
  },
  "solid.spin": {
   "src": "motion.new\nsolid.add kind=\"CUBE\"\nsolid.spin turns=2"
@@ -1455,7 +1455,7 @@
   "src": "song.bpm value=207"
  },
  "song.init": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsong.init"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsong.init"
  },
  "song.key": {
   "src": "song.key value=10"
@@ -1494,7 +1494,7 @@
   "src": "sound.audition tap=true"
  },
  "sound.builtHybrid": {
-  "src": "track.select t=7\ntrack.remove\nsound.builtHybrid name=\"magnetic-rain-plate\""
+  "src": "track.select track=7\ntrack.remove\nsound.builtHybrid name=\"magnetic-rain-plate\""
  },
  "sound.init": {
   "src": "sound.init"
@@ -1509,46 +1509,46 @@
   "src": "sound.pad pad=6"
  },
  "step.accent": {
-  "src": "track.select t=1\nstep.accent s=13"
+  "src": "track.select track=1\nstep.accent step=13"
  },
  "step.gate": {
-  "src": "track.select t=1\nstep.gate s=13"
+  "src": "track.select track=1\nstep.gate step=13"
  },
  "step.pitch": {
-  "src": "track.select t=1\nstep.pitch s=13 n=65"
+  "src": "track.select track=1\nstep.pitch step=13 pitch=65"
  },
  "step.slide": {
-  "src": "track.select t=1\nstep.slide s=13"
+  "src": "track.select track=1\nstep.slide step=13"
  },
  "step.velocity": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nstep.velocity s=8 v=88"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nstep.velocity step=8 velocity=88"
  },
  "studio.keys": {
-  "src": "studio.keys card=2 k=0"
+  "src": "studio.keys card=2 keyboard=0"
  },
  "sub.add": {
-  "src": "sub.add s=13 len=3 lo=3 hi=4"
+  "src": "sub.add step=13 length=3 low=3 high=4"
  },
  "sub.addVar": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.addVar k=0"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.addVar sub=0"
  },
  "sub.dissolve": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.dissolve k=0"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.dissolve sub=0"
  },
- "sub.dupVar": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.dupVar k=0"
+ "sub.duplicateVar": {
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.duplicateVar sub=0"
  },
  "sub.move": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.move k=0 s=1 lo=0"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.move sub=0 step=1 low=0"
  },
  "sub.moveVar": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.addVar k=0\nsub.moveVar k=0 v=0 to=1"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.addVar sub=0\nsub.moveVar sub=0 variation=0 to=1"
  },
  "sub.rep": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.rep k=0 v=0 value=7"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.rep sub=0 variation=0 value=7"
  },
  "sub.show": {
-  "src": "sub.add s=0 len=1 lo=0 hi=0\nsub.show k=0 v=0"
+  "src": "sub.add step=0 length=1 low=0 high=0\nsub.show sub=0 variation=0"
  },
  "table.addFrame": {
   "src": "table.new\ntable.addFrame"
@@ -1557,25 +1557,25 @@
   "src": "table.aim"
  },
  "table.aimAt": {
-  "src": "table.aimAt f=7"
+  "src": "table.aimAt frame=7"
  },
  "table.draw": {
-  "src": "table.draw f=0 data=\"AAkMExkQNisZNh9wR0x9cVp5Njk8cEFzWklHdFElZn8Af37bfXt6aGqelm1wZuGCgVWDTK9BPJ59r37EfoTn9IF/f39+in6RlmJ7eq96eKum2H3qcJMGjVpRRzMxYF5TWlhmglGFTHqLRJB/i4aDM4GCbbQlv8QcR6/bxAwcEwMADO0TMTzKK+diat5HTJN+f17KeoLBgXO5UUd7kCV+qACkftvEe3qvdXOTbZAWH16LiohJUZA8nqavJR96E4H0AAz0fII8R1FqYl6GdYd9OYuMjZqWA5DwWpiahcSgtKQAgYKCr4yIr7melpOLg4WHz4+TtLmkq+Smwe3S5/fn9w==\""
+  "src": "table.draw frame=0 data=\"AAkMExkQNisZNh9wR0x9cVp5Njk8cEFzWklHdFElZn8Af37bfXt6aGqelm1wZuGCgVWDTK9BPJ59r37EfoTn9IF/f39+in6RlmJ7eq96eKum2H3qcJMGjVpRRzMxYF5TWlhmglGFTHqLRJB/i4aDM4GCbbQlv8QcR6/bxAwcEwMADO0TMTzKK+diat5HTJN+f17KeoLBgXO5UUd7kCV+qACkftvEe3qvdXOTbZAWH16LiohJUZA8nqavJR96E4H0AAz0fII8R1FqYl6GdYd9OYuMjZqWA5DwWpiahcSgtKQAgYKCr4yIr7melpOLg4WHz4+TtLmkq+Smwe3S5/fn9w==\""
  },
  "table.drawFrame": {
-  "src": "table.drawFrame f=7"
+  "src": "table.drawFrame frame=7"
  },
- "table.dupFrame": {
-  "src": "table.set value=15\ntable.dupFrame"
+ "table.duplicateFrame": {
+  "src": "table.set value=15\ntable.duplicateFrame"
  },
  "table.frameOp": {
   "src": "table.frameOp kind=\"REV\""
  },
  "table.harmonics": {
-  "src": "table.harmonics f=0 hs=[0.8379, 0.686, 0.3973, 0.3718, 0.3718, 0.1857, 0.5199, 0.3615, 0.2193, 0.2843, 0.1146, 0.9473, 0.3986, 0.4406, 0.7504, 0.6185]"
+  "src": "table.harmonics frame=0 levels=[0.8379, 0.686, 0.3973, 0.3718, 0.3718, 0.1857, 0.5199, 0.3615, 0.2193, 0.2843, 0.1146, 0.9473, 0.3986, 0.4406, 0.7504, 0.6185]"
  },
  "table.morphTo": {
-  "src": "table.morphTo f=7"
+  "src": "table.morphTo frame=7"
  },
  "table.moveFrame": {
   "src": "table.moveFrame"
@@ -1587,7 +1587,7 @@
   "src": "table.newCube size=4"
  },
  "table.open": {
-  "src": "table.open t=7"
+  "src": "table.open track=7"
  },
  "table.place": {
   "src": "table.place x=107 y=87"
@@ -1602,10 +1602,10 @@
   "src": "table.use"
  },
  "tape.grab": {
-  "src": "tape.grab back=18 len=2"
+  "src": "tape.grab back=18 length=2"
  },
  "track.addPreset": {
-  "src": "track.select t=7\ntrack.remove\ntrack.addPreset kind=\"kit\" name=\"MODELED ACOUSTIC\""
+  "src": "track.select track=7\ntrack.remove\ntrack.addPreset kind=\"kit\" name=\"MODELED ACOUSTIC\""
  },
  "track.clock": {
   "src": "track.clock value=\"FREE\""
@@ -1616,20 +1616,20 @@
  "track.div": {
   "src": "track.div value=4"
  },
- "track.dup": {
-  "src": "track.select t=7\ntrack.remove\ntrack.dup"
+ "track.duplicate": {
+  "src": "track.select track=7\ntrack.remove\ntrack.duplicate"
  },
  "track.eq": {
-  "src": "track.eq t=6 band=\"midQ\" value=50"
+  "src": "track.eq track=6 band=\"midQ\" value=50"
  },
  "track.eqCut": {
-  "src": "track.eqCut t=6 value=87"
+  "src": "track.eqCut track=6 value=87"
  },
  "track.eqOn": {
-  "src": "track.eqOn t=6"
+  "src": "track.eqOn track=6"
  },
  "track.follow": {
-  "src": "track.follow t=7 value=2"
+  "src": "track.follow track=7 value=2"
  },
  "track.groove": {
   "src": "track.groove value=68"
@@ -1638,64 +1638,64 @@
   "src": "track.human value=84"
  },
  "track.lang": {
-  "src": "track.select t=1\ntrack.lang value=\"JA\""
+  "src": "track.select track=1\ntrack.lang value=\"JA\""
  },
  "track.level": {
-  "src": "track.level t=6 value=69"
+  "src": "track.level track=6 value=69"
  },
  "track.midiCh": {
-  "src": "track.midiCh t=6 value=11"
+  "src": "track.midiCh track=6 value=11"
  },
  "track.midiLocal": {
-  "src": "track.midiLocal t=6"
+  "src": "track.midiLocal track=6"
  },
  "track.midiOutCh": {
-  "src": "track.midiOutCh t=6 value=11"
+  "src": "track.midiOutCh track=6 value=11"
  },
  "track.midiPort": {
-  "src": "track.midiPort t=6 value=3"
+  "src": "track.midiPort track=6 value=3"
  },
  "track.mode": {
-  "src": "track.mode v=3"
+  "src": "track.mode mode=3"
  },
  "track.move": {
   "src": "track.move from=6 to=5"
  },
  "track.mute": {
-  "src": "track.mute t=6"
+  "src": "track.mute track=6"
  },
  "track.auxOut": {
-  "src": "track.auxOut t=6 k=0 value=0"
+  "src": "track.auxOut track=6 output=0 value=0"
  },
  "track.out": {
-  "src": "track.out t=6 value=0"
+  "src": "track.out track=6 value=0"
  },
  "track.pan": {
-  "src": "track.pan t=6 value=37"
+  "src": "track.pan track=6 value=37"
  },
  "track.paraTrig": {
-  "src": "track.select t=7\ntrack.remove\ntrack.para value=\"PARA\"\ntrack.paraTrig value=\"ANY\""
+  "src": "track.select track=7\ntrack.remove\ntrack.para value=\"PARA\"\ntrack.paraTrig value=\"ANY\""
  },
  "track.phase": {
-  "src": "track.phase t=6"
+  "src": "track.phase track=6"
  },
  "track.remove": {
   "src": "track.remove"
  },
  "track.rename": {
-  "src": "track.rename t=6 value=\"T67\""
+  "src": "track.rename track=6 value=\"T67\""
  },
  "track.role": {
-  "src": "track.role t=6 value=\"PAD\""
+  "src": "track.role track=6 value=\"PAD\""
  },
  "track.select": {
-  "src": "track.select t=6"
+  "src": "track.select track=6"
  },
  "track.send": {
-  "src": "track.send t=6 k=2 value=40"
+  "src": "track.send track=6 send=2 value=40"
  },
  "track.sendPre": {
-  "src": "track.sendPre t=6 k=2"
+  "src": "track.sendPre track=6 send=2"
  },
  "track.shuffle": {
   "src": "track.shuffle value=33"
@@ -1704,19 +1704,19 @@
   "src": "track.snap"
  },
  "track.solo": {
-  "src": "track.solo t=6"
+  "src": "track.solo track=6"
  },
  "track.tuning": {
-  "src": "track.select t=1\ntrack.tuning value=10"
+  "src": "track.select track=1\ntrack.tuning value=10"
  },
  "track.width": {
-  "src": "track.width t=6 value=137"
+  "src": "track.width track=6 value=137"
  },
  "track.playsInto": {
-  "src": "track.playsInto t=3 value=3"
+  "src": "track.playsInto track=3 value=3"
  },
  "track.wordsFrom": {
-  "src": "track.select t=1\ntrack.wordsFrom value=7"
+  "src": "track.select track=1\ntrack.wordsFrom value=7"
  },
  "transport.fill": {
   "src": "transport.fill on=false"
@@ -1737,76 +1737,76 @@
   "src": "tuning.import where=\"song\""
  },
  "tuning.set": {
-  "src": "tuning.set where=\"song\" t={name: \"X\", scale: [700, 1200], root: 60}"
+  "src": "tuning.set where=\"song\" tuning={name: \"X\", scale: [700, 1200], root: 60}"
  },
  "tutorial.start": {
   "src": "tutorial.start key=\"minuet\""
  },
  "vid.a": {
-  "src": "vid.a ch=3 value=83"
+  "src": "vid.a layer=3 value=83"
  },
  "vid.aa": {
   "src": "vid.aa value=2"
  },
  "vid.backdrop": {
-  "src": "vid.backdrop name=\"GLOBE\" gen=\"GLOBE\" speed=64 knobs=[]"
+  "src": "vid.backdrop name=\"GLOBE\" generator=\"GLOBE\" speed=64 knobs=[]"
  },
  "vid.blend": {
-  "src": "vid.blend ch=3 value=3"
+  "src": "vid.blend layer=3 value=3"
  },
  "vid.boxAdd": {
   "src": "vid.boxAdd"
  },
- "vid.boxDel": {
-  "src": "vid.boxDel n=3"
+ "vid.boxRemove": {
+  "src": "vid.boxRemove item=3"
  },
  "vid.boxEvery": {
-  "src": "vid.boxEvery n=0 value=6"
+  "src": "vid.boxEvery item=0 value=6"
  },
  "vid.boxFont": {
-  "src": "vid.boxFont n=0 value=13"
+  "src": "vid.boxFont item=0 value=13"
  },
  "vid.boxKind": {
-  "src": "vid.boxKind n=6 value=3"
+  "src": "vid.boxKind item=6 value=3"
  },
- "vid.boxLen": {
-  "src": "vid.boxLen n=6 value=2"
+ "vid.boxLength": {
+  "src": "vid.boxLength item=6 value=2"
  },
  "vid.boxLook": {
-  "src": "vid.boxLook n=6 value=2"
+  "src": "vid.boxLook item=6 value=2"
  },
  "vid.boxMove": {
-  "src": "vid.boxMove n=6 d=1"
+  "src": "vid.boxMove item=6 by=1"
  },
  "vid.boxMusic": {
-  "src": "vid.boxMusic n=0 value=360"
+  "src": "vid.boxMusic item=0 value=360"
  },
  "vid.boxPre": {
-  "src": "vid.boxPre n=0 value=2"
+  "src": "vid.boxPre item=0 value=2"
  },
  "vid.boxRandom": {
-  "src": "vid.boxRandom n=6"
+  "src": "vid.boxRandom item=6"
  },
  "vid.boxSecs": {
-  "src": "vid.boxSecs n=6 value=412"
+  "src": "vid.boxSecs item=6 value=412"
  },
  "vid.boxSkip": {
-  "src": "vid.boxSkip n=6"
+  "src": "vid.boxSkip item=6"
  },
  "vid.boxText": {
-  "src": "vid.boxText n=6 value=\"MORE AFTER THIS\""
+  "src": "vid.boxText item=6 value=\"MORE AFTER THIS\""
  },
  "vid.boxWipe": {
-  "src": "vid.boxWipe n=6 value=22"
+  "src": "vid.boxWipe item=6 value=22"
  },
  "vid.capture": {
-  "src": "vid.capture ch=3"
+  "src": "vid.capture layer=3"
  },
  "vid.cart": {
   "src": "vid.cart"
  },
  "vid.clip": {
-  "src": "vid.clip ch=3 value=5"
+  "src": "vid.clip layer=3 value=5"
  },
  "vid.clipCat": {
   "src": "vid.clipTest slot=0\nvid.clipCat slot=0 value=\"\""
@@ -1818,7 +1818,7 @@
   "src": "vid.clipImport slot=6"
  },
  "vid.clipLength": {
-  "src": "vid.cueAdd ch=0 bar=0 do=\"CUT IN\"\nvid.clipLength k=0 value=1"
+  "src": "vid.cueAdd layer=0 bar=0 do=\"CUT IN\"\nvid.clipLength cue=0 value=1"
  },
  "vid.clipName": {
   "src": "vid.clipTest slot=0\nvid.clipName slot=0 value=\"\""
@@ -1836,37 +1836,37 @@
   "src": "vid.clipTest slot=0\nvid.clipYear slot=0 value=\"\""
  },
  "vid.cueAdd": {
-  "src": "vid.cueAdd bar=21 ch=1 do=\"CUT OUT\""
+  "src": "vid.cueAdd bar=21 layer=1 do=\"CUT OUT\""
  },
  "vid.cueBar": {
-  "src": "vid.cueAdd\nvid.cueBar k=0 value=685"
+  "src": "vid.cueAdd\nvid.cueBar cue=0 value=685"
  },
  "vid.cueBcol": {
-  "src": "vid.cueAdd\nvid.cueBcol k=0 value=5"
+  "src": "vid.cueAdd\nvid.cueBcol cue=0 value=5"
  },
  "vid.cueBeats": {
-  "src": "vid.cueAdd\nvid.cueBeats k=0 value=44"
+  "src": "vid.cueAdd\nvid.cueBeats cue=0 value=44"
  },
  "vid.cueCh": {
-  "src": "vid.cueAdd\nvid.cueCh k=0 value=2"
+  "src": "vid.cueAdd\nvid.cueCh cue=0 value=2"
  },
- "vid.cueDel": {
-  "src": "vid.cueAdd\nvid.cueDel k=0"
+ "vid.cueRemove": {
+  "src": "vid.cueAdd\nvid.cueRemove cue=0"
  },
  "vid.cueDo": {
-  "src": "vid.cueAdd\nvid.cueDo k=0 value=3"
+  "src": "vid.cueAdd\nvid.cueDo cue=0 value=3"
  },
  "vid.cueSoft": {
-  "src": "vid.cueAdd\nvid.cueSoft k=0 value=44"
+  "src": "vid.cueAdd\nvid.cueSoft cue=0 value=44"
  },
  "vid.cueText": {
-  "src": "vid.cueWords\nvid.cueText k=0 value=\"Tonight\""
+  "src": "vid.cueWords\nvid.cueText cue=0 value=\"Tonight\""
  },
  "vid.cueWords": {
-  "src": "vid.cueWords bar=21 ch=1 value=\"CHORUS\""
+  "src": "vid.cueWords bar=21 layer=1 value=\"CHORUS\""
  },
  "vid.d": {
-  "src": "vid.d ch=3 value=83"
+  "src": "vid.d layer=3 value=83"
  },
  "vid.depth": {
   "src": "vid.depth value=54"
@@ -1878,28 +1878,28 @@
   "src": "vid.echoMix value=214"
  },
  "vid.env": {
-  "src": "vid.env ch=3"
+  "src": "vid.env layer=3"
  },
  "vid.eye": {
-  "src": "vid.eye ch=3 value=723"
+  "src": "vid.eye layer=3 value=723"
  },
  "vid.findClip": {
-  "src": "vid.findClip k=-1 ch=0"
+  "src": "vid.findClip cue=-1 layer=0"
  },
  "vid.font": {
-  "src": "vid.font ch=3 value=13"
+  "src": "vid.font layer=3 value=13"
  },
  "vid.fps": {
   "src": "vid.fps value=1"
  },
  "vid.from": {
-  "src": "vid.from ch=3 value=6"
+  "src": "vid.from layer=3 value=6"
  },
  "vid.fx": {
-  "src": "design.open tool=1 value=13\nvid.fx ch=3 value=1"
+  "src": "design.open tool=1 value=13\nvid.fx layer=3 value=1"
  },
  "vid.gen": {
-  "src": "vid.gen ch=3 value=10"
+  "src": "vid.gen layer=3 value=10"
  },
  "vid.kara": {
   "src": "vid.kara"
@@ -1911,43 +1911,43 @@
   "src": "vid.karaFrom value=7"
  },
  "vid.knob": {
-  "src": "vid.knob ch=3 j=4 value=3"
+  "src": "vid.knob layer=3 knob=4 value=3"
  },
  "vid.level": {
-  "src": "vid.level ch=3"
+  "src": "vid.level layer=3"
  },
  "vid.libCat": {
-  "src": "vid.libCat k=21 value=\"\""
+  "src": "vid.libCat film=21 value=\"\""
  },
- "vid.libLen": {
-  "src": "vid.libLen value=4"
+ "vid.libLength": {
+  "src": "vid.libLength value=4"
  },
  "vid.libLicence": {
-  "src": "vid.libLicence k=21 value=\"\""
+  "src": "vid.libLicence film=21 value=\"\""
  },
  "vid.libName": {
-  "src": "vid.libName k=2 value=\"\""
+  "src": "vid.libName film=2 value=\"\""
  },
  "vid.libNote": {
-  "src": "vid.libNote k=2 value=\"\""
+  "src": "vid.libNote film=2 value=\"\""
  },
  "vid.libPick": {
-  "src": "vid.libPick k=2"
+  "src": "vid.libPick film=2"
  },
  "vid.libPut": {
   "src": "vid.libPut"
  },
  "vid.libYear": {
-  "src": "vid.libYear k=21 value=\"\""
+  "src": "vid.libYear film=21 value=\"\""
  },
  "vid.loopA": {
-  "src": "vid.loopA ch=3 value=43"
+  "src": "vid.loopA layer=3 value=43"
  },
  "vid.loopB": {
-  "src": "vid.loopB ch=3 value=44"
+  "src": "vid.loopB layer=3 value=44"
  },
  "vid.mute": {
-  "src": "vid.mute ch=3"
+  "src": "vid.mute layer=3"
  },
  "vid.photoCat": {
   "src": "vid.photoCat value=0"
@@ -1956,31 +1956,31 @@
   "src": "vid.photoPaint"
  },
  "vid.photoPick": {
-  "src": "vid.photoPick k=3"
+  "src": "vid.photoPick photo=3"
  },
  "vid.ping": {
-  "src": "vid.ping ch=3"
+  "src": "vid.ping layer=3"
  },
  "vid.preset": {
-  "src": "vid.preset ch=3 k=2"
+  "src": "vid.preset layer=3 preset=2"
  },
  "vid.prog": {
-  "src": "design.open tool=1 value=0\nvid.gen ch=0 value=14\nvid.prog ch=0 value=0"
+  "src": "design.open tool=1 value=0\nvid.gen layer=0 value=14\nvid.prog layer=0 value=0"
  },
  "vid.r": {
-  "src": "vid.r ch=3 value=83"
+  "src": "vid.r layer=3 value=83"
  },
  "vid.random": {
-  "src": "vid.random ch=3"
+  "src": "vid.random layer=3"
  },
  "vid.render": {
   "src": "vid.render"
  },
  "vid.rotX": {
-  "src": "vid.rotX ch=3 value=134"
+  "src": "vid.rotX layer=3 value=134"
  },
  "vid.rotY": {
-  "src": "vid.rotY ch=3 value=134"
+  "src": "vid.rotY layer=3 value=134"
  },
  "vid.screen": {
   "src": "vid.screen value=2"
@@ -1989,280 +1989,280 @@
   "src": "vid.scrub step=0"
  },
  "vid.seed": {
-  "src": "vid.seed ch=3 value=6860"
+  "src": "vid.seed layer=3 value=6860"
  },
  "vid.sel": {
-  "src": "vid.sel ch=3"
+  "src": "vid.sel layer=3"
  },
  "vid.speed": {
-  "src": "vid.speed ch=3 value=175"
+  "src": "vid.speed layer=3 value=175"
  },
  "vid.title": {
   "src": "vid.title text=\"NIGHT WATCH\" font=\"WIDE\" look=\"CHROME\" speed=64 knobs=[1]"
  },
  "vid.trig": {
-  "src": "vid.trig ch=3 value=1"
+  "src": "vid.trig layer=3 value=1"
  },
  "vid.visible": {
-  "src": "vid.visible ch=3 on=1"
+  "src": "vid.visible layer=3 on=1"
  },
  "vid.wipeTry": {
   "src": "vid.wipeTry value=26"
  },
  "vid.wprog": {
-  "src": "design.open tool=4 value=0\nvid.wprog ch=3 value=1"
+  "src": "design.open tool=4 value=0\nvid.wprog layer=3 value=1"
  },
  "vid.x": {
-  "src": "vid.x ch=3 value=119"
+  "src": "vid.x layer=3 value=119"
  },
  "vid.zoom": {
-  "src": "vid.zoom ch=3 value=713"
+  "src": "vid.zoom layer=3 value=713"
  },
  "voice.aim": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.aim"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.aim"
  },
  "voice.aimPoint": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.aimPoint x=108 y=0"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.aimPoint x=108 y=0"
  },
  "voice.blend": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.blend value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.blend value=40"
  },
  "voice.breath": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.breath value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.breath value=40"
  },
  "voice.coarse": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.coarse value=-10"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.coarse value=-10"
  },
  "voice.cons": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.cons value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.cons value=40"
  },
  "voice.diction": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.diction value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.diction value=40"
  },
  "voice.effort": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.effort value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.effort value=40"
  },
  "voice.engine": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.engine value=2"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.engine value=2"
  },
  "voice.fine": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.fine value=-10"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.fine value=-10"
  },
  "voice.fry": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.fry value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.fry value=40"
  },
  "voice.glottis": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.glottis value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.glottis value=1"
  },
  "voice.growl": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.growl value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.growl value=40"
  },
  "voice.harmony": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.harmony value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.harmony value=1"
  },
  "voice.inhale": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.inhale value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.inhale value=40"
  },
  "voice.just": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.just value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.just value=40"
  },
  "voice.keep": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.keep value=\"MINE 39\""
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.keep value=\"MINE 39\""
  },
  "voice.leg": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.aimPoint x=30 y=100\nvoice.leg k=0 steps=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.aimPoint x=30 y=100\nvoice.leg leg=0 steps=1"
  },
  "voice.legato": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.legato value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.legato value=40"
  },
- "voice.len": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.len value=7.6"
+ "voice.length": {
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.length value=7.6"
  },
  "voice.nasal": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.nasal value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.nasal value=40"
  },
  "voice.open": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.open value=-20"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.open value=-20"
  },
  "voice.overshoot": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.overshoot value=5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.overshoot value=5"
  },
  "voice.own.apart": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.apart value=50"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.apart value=50"
  },
  "voice.own.bounce": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.bounce value=6"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.bounce value=6"
  },
  "voice.own.breath": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.breath value=0.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.breath value=0.5"
  },
  "voice.own.buzz": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.buzz value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.buzz value=1"
  },
  "voice.own.cackle": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.cackle value=0.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.cackle value=0.5"
  },
  "voice.own.cubeReg": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.cubeReg value=0"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.cubeReg value=0"
  },
  "voice.own.fewest": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.fewest value=3"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.fewest value=3"
  },
  "voice.own.flip": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.flip value=3.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.flip value=3.5"
  },
  "voice.own.gain": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.gain value=1.05"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.gain value=1.05"
  },
  "voice.own.growl": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.growl value=50"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.growl value=50"
  },
  "voice.own.hi": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.hi value=64"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.hi value=64"
  },
  "voice.own.jitter": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.jitter value=0.05"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.jitter value=0.05"
  },
  "voice.own.keep": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.keep value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.keep value=1"
  },
- "voice.own.len": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.len value=19"
+ "voice.own.length": {
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.length value=19"
  },
  "voice.own.lo": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.lo value=64"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.lo value=64"
  },
  "voice.own.nasal": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.nasal value=50"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.nasal value=50"
  },
  "voice.own.press": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.press value=0.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.press value=0.5"
  },
  "voice.own.round": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.round value=0.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.round value=0.5"
  },
  "voice.own.scat": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.scat value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.scat value=1"
  },
  "voice.own.sharp": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.sharp value=0"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.sharp value=0"
  },
  "voice.own.shimmer": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.shimmer value=0.25"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.shimmer value=0.25"
  },
  "voice.own.snap": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.snap value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.snap value=1"
  },
  "voice.own.speed": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.speed value=2.15"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.speed value=2.15"
  },
  "voice.own.swoop": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.swoop value=6"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.swoop value=6"
  },
  "voice.own.tail": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.tail value=2000"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.tail value=2000"
  },
  "voice.own.unvoiced": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.unvoiced value=1"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.unvoiced value=1"
  },
  "voice.own.vibDepth": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.vibDepth value=2"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.vibDepth value=2"
  },
  "voice.own.vibRate": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.vibRate value=1.6"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.vibRate value=1.6"
  },
  "voice.own.whistle": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.whistle value=50"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.whistle value=50"
  },
  "voice.own.wobble": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.own.wobble value=0.5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.own.wobble value=0.5"
  },
  "voice.pathLoop": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathLoop value=2"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.aimPoint x=30 y=100\nvoice.pathLoop value=2"
  },
  "voice.pathOn": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.aimPoint x=30 y=100\nvoice.pathOn"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.aimPoint x=30 y=100\nvoice.pathOn"
  },
  "voice.pull": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.pull value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.pull value=40"
  },
  "voice.rate": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.rate value=135"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.rate value=135"
  },
  "voice.rd": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.rd value=1.25"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.rd value=1.25"
  },
  "voice.ring": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.ring value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.ring value=40"
  },
  "voice.say": {
   "src": "voice.say"
  },
  "voice.scatter": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.scatter value=5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.scatter value=5"
  },
  "voice.scoop": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.scoop value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.scoop value=40"
  },
  "voice.shape": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.shape value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.shape value=40"
  },
  "voice.singerEngine": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.singerEngine s=3 value=0"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.singerEngine singer=3 value=0"
  },
  "voice.singers": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.singers value=2"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.singers value=2"
  },
  "voice.spread": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.spread value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.spread value=40"
  },
  "voice.square": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.square x=108 y=0"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.square x=108 y=0"
  },
  "voice.stage": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.stage value=5"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.stage value=5"
  },
  "voice.style": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.style value=3"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.style value=3"
  },
  "voice.tongue": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.tongue value=-20"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.tongue value=-20"
  },
  "voice.type": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.type value=15"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.type value=15"
  },
  "voice.vib": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.vib value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vib value=40"
  },
  "voice.vibDelay": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.vibDelay value=800"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vibDelay value=800"
  },
  "voice.vibRate": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.vibRate value=5.4"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vibRate value=5.4"
  },
  "voice.vibReg": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.vibReg value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vibReg value=40"
  },
  "voice.vowel": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.vowel value=-20"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vowel value=-20"
  },
  "voice.wave": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.glottis value=1\nvoice.wave value=46"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.glottis value=1\nvoice.wave value=46"
  },
  "voice.wavePos": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.glottis value=1\nvoice.wavePos value=60"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.glottis value=1\nvoice.wavePos value=60"
  },
  "voice.wharm": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.wharm value=3"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wharm value=3"
  },
  "voice.whistle": {
-  "src": "op.kind k=1 type=\"VOICE\"\nvoice.whistle value=40"
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.whistle value=40"
  },
  "words.open": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.open"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.open"
  },
  "words.set": {
-  "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.set idxs=[1, 0] syl=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"
+  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.set notes=[1, 0] syllables=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"
  },
  "words.unpron": {
   "src": "words.pron word=\"read\" value=\"R IY1 D\"\nwords.unpron word=\"read\""
@@ -2274,49 +2274,49 @@
   "src": "zone.add\nzone.clear"
  },
  "zone.hi": {
-  "src": "zone.add\nzone.hi z=0 value=87"
+  "src": "zone.add\nzone.hi zone=0 value=87"
  },
  "zone.learn": {
-  "src": "zone.add\nzone.learn z=0 end=\"hi\""
+  "src": "zone.add\nzone.learn zone=0 end=\"hi\""
  },
  "zone.lo": {
-  "src": "zone.add\nzone.lo z=0 value=87"
+  "src": "zone.add\nzone.lo zone=0 value=87"
  },
  "zone.remove": {
-  "src": "zone.add\nzone.remove z=0"
+  "src": "zone.add\nzone.remove zone=0"
  },
  "zone.thru": {
-  "src": "zone.add\nzone.thru z=0 value=3"
+  "src": "zone.add\nzone.thru zone=0 value=3"
  },
  "zone.tr": {
-  "src": "zone.add\nzone.tr z=0 value=9"
+  "src": "zone.add\nzone.tr zone=0 value=9"
  },
  "zone.vhi": {
-  "src": "zone.add\nzone.vhi z=0 value=88"
+  "src": "zone.add\nzone.vhi zone=0 value=88"
  },
  "zone.vlo": {
-  "src": "zone.add\nzone.vlo z=0 value=88"
+  "src": "zone.add\nzone.vlo zone=0 value=88"
  },
  "cell.move": {
-  "src": "cell.move t=5 at=0 to=1"
+  "src": "cell.move track=5 at=0 to=1"
  },
  "cell.repeat": {
-  "src": "cell.repeat t=5 at=0"
+  "src": "cell.repeat track=5 at=0"
  },
  "cell.trim": {
-  "src": "cell.trim t=5 at=0 to=2"
+  "src": "cell.trim track=5 at=0 to=2"
  },
  "cell.split": {
-  "src": "cell.split t=5 at=1"
+  "src": "cell.split track=5 at=1"
  },
  "cell.clear": {
-  "src": "cell.clear t=5 at=0"
+  "src": "cell.clear track=5 at=0"
  },
  "cell.copy": {
-  "src": "cell.copy t=5 at=0"
+  "src": "cell.copy track=5 at=0"
  },
  "cell.paste": {
-  "src": "cell.copy t=5 at=0\ncell.paste t=5 at=4"
+  "src": "cell.copy track=5 at=0\ncell.paste track=5 at=4"
  },
  "cell.moveAll": {
   "src": "cell.moveAll list=[[5,0]] by=1"
@@ -2328,6 +2328,6 @@
   "src": "cell.copyAll list=[[5,0]]"
  },
  "cell.pasteAll": {
-  "src": "cell.copyAll list=[[5,0]]\ncell.pasteAll t=5 at=4"
+  "src": "cell.copyAll list=[[5,0]]\ncell.pasteAll track=5 at=4"
  }
 }

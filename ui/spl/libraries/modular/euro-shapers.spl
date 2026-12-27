@@ -65,17 +65,17 @@ def lowpassgate(r, name)
   let m = unit(r, name, "FILTER", 32, 40, 30, "#e7dfc8")
   let j = {}
   for k in [1, 2]
-    let n = " " + str(k)
-    let c = att(m, "c" + str(k), "CV" + n, "OPEN" + n, 1)
-    let g = node(m, "g" + str(k), "LPG", {in: "IN" + n}, {out: "OUT" + n}, {fall: "FALL" + n, mode: "MODE" + n})
+    let n = f" {k}"
+    let c = att(m, f"c{k}", f"CV{n}", f"OPEN{n}", 1)
+    let g = node(m, f"g{k}", "LPG", {in: f"IN{n}"}, {out: f"OUT{n}"}, {fall: f"FALL{n}", mode: f"MODE{n}"})
     dialed(g, "fall", 300, "ms", 5, 5000)
     design.dial id=g name="fall" unit="ms" low=5 high=5000 kind="knob"
     capped(g, "fall", "sm", "green")
     dialed(g, "mode", 0, "BOTH/LEVEL/TONE", 0, 2)
     wire(c, g, 1)
-    j["in" + str(k)] = jack(g, 0)
-    j["cv" + str(k)] = jack(c, 0)
-    j["out" + str(k)] = jack(g, 0)
+    j[f"in{k}"] = jack(g, 0)
+    j[f"cv{k}"] = jack(c, 0)
+    j[f"out{k}"] = jack(g, 0)
   end
   return j
 end
@@ -87,15 +87,15 @@ def amplifiers(r, name)
   let j = {}
   let outs = []
   for k in [1, 2]
-    let n = " " + str(k)
-    let b = pot(m, "b" + str(k), "BIAS" + n, 0, "%", 0, 100)
-    let c = att(m, "c" + str(k), "CV" + n, "CV AMT" + n, 1)
-    let g = node(m, "g" + str(k), "MULT", {a: "IN" + n}, {out: "OUT" + n}, {})
-    wire(two(m, "s" + str(k), "ADD", b, c), g, 1)
+    let n = f" {k}"
+    let b = pot(m, f"b{k}", f"BIAS{n}", 0, "%", 0, 100)
+    let c = att(m, f"c{k}", f"CV{n}", f"CV AMT{n}", 1)
+    let g = node(m, f"g{k}", "MULT", {a: f"IN{n}"}, {out: f"OUT{n}"}, {})
+    wire(two(m, f"s{k}", "ADD", b, c), g, 1)
     outs = outs + [g]
-    j["in" + str(k)] = jack(g, 0)
-    j["cv" + str(k)] = jack(c, 0)
-    j["out" + str(k)] = jack(g, 0)
+    j[f"in{k}"] = jack(g, 0)
+    j[f"cv{k}"] = jack(c, 0)
+    j[f"out{k}"] = jack(g, 0)
   end
   let s = node(m, "sum", "ADD", {}, {out: "SUM"}, {})
   wire(outs[0], s, 0)
@@ -147,16 +147,16 @@ def mixer4(r, name)
   let m = unit(r, name, "UTILITY", 25, 30, 30, "")
   let j = {}
   let sum = ""
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    let g = node(m, f"g{n}", "GAIN", {in: f"IN {n}"}, {}, {amt: f"LEVEL {n}"})
     dialed(g, "amt", 0.6, "%", 0, 100)
     design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
-    j["in" + n] = jack(g, 0)
+    j[f"in{n}"] = jack(g, 0)
     if k == 0
       sum = g
     else
-      sum = two(m, "t" + n, "ADD", sum, g)
+      sum = two(m, f"t{n}", "ADD", sum, g)
     end
   end
   let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {amt: "MASTER"})
@@ -174,12 +174,12 @@ def stereomixer(r, name)
   let m = unit(r, name, "UTILITY", 25, 45, 45, "")
   let x = fourpans(m)
   let j = {left: jack(x.left, 0), right: jack(x.right, 0)}
-  for k in range(4)
+  for k in 0..4
     dialed(x.g[k], "amt", 0.6, "%", 0, 100)
     design.dial id=x.g[k] name="amt" unit="%" low=0 high=100 kind="slider"
     capped(x.p[k], "pan", "sm", "yellow")
-    j["in" + str(k + 1)] = jack(x.g[k], 0)
-    j["pan" + str(k + 1)] = jack(x.p[k], 2)
+    j[f"in{k + 1}"] = jack(x.g[k], 0)
+    j[f"pan{k + 1}"] = jack(x.p[k], 2)
   end
   dialed(x.all, "v", 1, "%", 0, 200)
   capped(x.all, "v", "md", "black")
@@ -294,7 +294,7 @@ def threebands(r, name)
   let x1 = node(m, "x1", "XOVER", {in: "IN"}, {}, {})
   let x2 = node(m, "x2", "XOVER", {}, {}, {})
   for q in [[x1, 250], [x2, 2500]] as k
-    let h = node(m, "h" + str(k + 1), "HERTZ", {}, {}, {})
+    let h = node(m, f"h{k + 1}", "HERTZ", {}, {}, {})
     set(h, "hz", q[1])
     wire(h, q[0], 1)
   end
@@ -323,7 +323,7 @@ def echo(r, name)
   dialed(g, "amt", 0.8, "%", 0, 100)
   capped(g, "amt", "md", "pale")
   wire(f, g, 0)
-  insert.add t=here.track type="BBD"
+  insert.add track=here.track type="BBD"
   return {input: jack(f, 0), out: jack(g, 0)}
 end
 
@@ -335,8 +335,8 @@ def springs(r, name)
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let prev = i
   for q in [350, 900, 2200] as k
-    let h = node(m, "h" + str(k), "HERTZ", {}, {}, {})
-    let a = node(m, "a" + str(k), "ALLPASS", {}, {}, {})
+    let h = node(m, f"h{k}", "HERTZ", {}, {}, {})
+    let a = node(m, f"a{k}", "ALLPASS", {}, {}, {})
     set(h, "hz", q)
     set(a, "q", 0.6)
     wire(prev, a, 0)
@@ -348,7 +348,7 @@ def springs(r, name)
   capped(mix, "x", "sm", "pale")
   wire(i, mix, 0)
   wire(prev, mix, 1)
-  insert.add t=here.track type="SPRING"
+  insert.add track=here.track type="SPRING"
   return {input: jack(i, 0), out: jack(mix, 0)}
 end
 
@@ -391,14 +391,14 @@ end
 def auxout(r, name)
   let m = unit(r, name, "UTILITY", 25, 30, 30, "#1d2126")
   let j = {}
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let g = node(m, "o" + n, "AUX OUT", {L: n + " L", R: n + " R"}, {}, {amt: "LEVEL " + n})
+    let g = node(m, f"o{n}", "AUX OUT", {L: f"{n} L", R: f"{n} R"}, {}, {amt: f"LEVEL {n}"})
     set(g, "n", k + 1)
     dialed(g, "amt", 0.7, "%", 0, 100)
     capped(g, "amt", "md", "black")
-    j["l" + n] = jack(g, 0)
-    j["r" + n] = jack(g, 1)
+    j[f"l{n}"] = jack(g, 0)
+    j[f"r{n}"] = jack(g, 1)
   end
   return j
 end

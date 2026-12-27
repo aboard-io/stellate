@@ -13,7 +13,7 @@
 #   use "instrument"
 #   use "gm-bank"
 #   let i = gm_program(0)  # 0..127
-#   design.instrument inst=json(i)
+#   design.instrument instrument=json(i)
 
 use "instrument"
 use "gm-table"

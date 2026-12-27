@@ -570,14 +570,14 @@
     return variants.map((ns,i)=>{
       const label=variants.length>1 && tiles[i] ? tiles[i] : '';
       return ['# @title '+(label||w.title),'# @about '+w.about,'','design.tool value=4',
-        'design.pixel name='+JSON.stringify(label||w.name)+' wipe=true nodes=[',ns.map(line).join(',\n'),']','vid.sel ch=0','design.use',''].join('\n');
+        'design.pixel name='+JSON.stringify(label||w.name)+' wipe=true nodes=[',ns.map(line).join(',\n'),']','vid.sel layer=0','design.use',''].join('\n');
     });
   }
   // A backdrop is data (ui/backdrops/NN-name.json: name, icon, about, preset?, gen, speed, knobs, seed?); Script
   // shows it as the one command that makes the scene
   /** @param {{ name: string, about?: string, gen: string, speed: number, knobs: number[], seed?: number }} d */
   function backdropScript(d) {
-    return (d.about ? '# @about '+d.about+'\n\n' : '')+'vid.backdrop name='+JSON.stringify(d.name)+' gen='+JSON.stringify(d.gen)+' speed='+Number(d.speed)+
+    return (d.about ? '# @about '+d.about+'\n\n' : '')+'vid.backdrop name='+JSON.stringify(d.name)+' generator='+JSON.stringify(d.gen)+' speed='+Number(d.speed)+
       ' knobs=['+d.knobs.map(Number).join(', ')+']'+(d.seed!=null ? ' seed='+Number(d.seed) : '')+'\n';
   }
   // The Script command and the catalogue accept the same VSE register values.

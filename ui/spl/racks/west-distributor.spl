@@ -10,7 +10,7 @@
 # @about Four voices of three sources each, turned round five outputs by four dials.
 use "west"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST DISTRIBUTOR")
 style(r, "west")
 
@@ -18,7 +18,7 @@ style(r, "west")
 let dials = []
 for hz in [0.22, 0.16, 0.34, 0.11] as c
   let n = str(c + 1)
-  let m = module(r, "DIAL " + n)
+  let m = module(r, f"DIAL {n}")
   # (a ramp's own rate is in cycles of the note: this one is told its turns a second)
   let speed = node(m, "speed", "HERTZ", {}, {}, {hz: "RATE"})
   set(speed, "hz", hz)
@@ -37,23 +37,23 @@ for hz in [0.22, 0.16, 0.34, 0.11] as c
   # does for A and C, which face each other, and one for D and B
   let volts = []
   for turned in [0.125, 0.375] as k
-    let lean = formula(m, "lean" + str(k + 1), ["sine(A + 0.125)", "sine(A + 0.375)"][k], {})
+    let lean = formula(m, f"lean{k + 1}", ["sine(A + 0.125)", "sine(A + 0.375)"][k], {})
     wire(place, lean, 0)
-    let far1 = node(m, "arm" + str(k + 1), "GAIN", {}, {}, {})
+    let far1 = node(m, f"arm{k + 1}", "GAIN", {}, {}, {})
     wire(lean, far1, 0)
     wire(far, far1, 1)
-    let arm = node(m, "at" + str(k + 1), "CONTROL", {}, {}, {})
+    let arm = node(m, f"at{k + 1}", "CONTROL", {}, {}, {})
     wire(far1, arm, 0)
     for o in [["A", "C"], ["D", "B"]][k] as j
-      let near = formula(m, "near" + o, ["0.5 - A * 0.5", "0.5 + A * 0.5"][j], {})
+      let near = formula(m, f"near{o}", ["0.5 - A * 0.5", "0.5 + A * 0.5"][j], {})
       wire(arm, near, 0)
-      let twice = node(m, "twice" + o, "MULT", {}, {}, {})
+      let twice = node(m, f"twice{o}", "MULT", {}, {}, {})
       wire(near, twice, 0)
       wire(near, twice, 1)
-      let knob = node(m, "k" + o, "GAIN", {}, {}, {amt: o})
+      let knob = node(m, f"k{o}", "GAIN", {}, {}, {amt: o})
       set(knob, "amt", 0.85)
       wire(twice, knob, 0)
-      let out = node(m, "v" + o, "CONTROL", {}, {v: o}, {})
+      let out = node(m, f"v{o}", "CONTROL", {}, {v: o}, {})
       wire(knob, out, 0)
       push(volts, out)
     end
@@ -70,8 +70,8 @@ for hz in [0.22, 0.16, 0.34, 0.11] as c
   wire(four, quarter, 0)
   let notes = node(m, "notes", "ROW", {}, {v: "NOTE"}, {})
   set(notes, "stages", 4)
-  for s in range(4)
-    set(notes, "v" + str(s + 1), ([0, 1, 0, -1][c] * 12 + [0, 3, 5, 7, 10, 12, 15, 19][(s + c * 2) % 8]) / 12)
+  for s in 0..4
+    set(notes, f"v{s + 1}", ([0, 1, 0, -1][c] * 12 + [0, 3, 5, 7, 10, 12, 15, 19][ (s + c * 2) % 8]) / 12)
   end
   wire(quarter, notes, 0)
   # (the gate falls over the quarter, the mallet's faster)
@@ -172,34 +172,34 @@ let levels = [[0.72, 0.58, 0.34], [0.54, 0.42, 0.48], [0.64, 0.36, 0.3], [0.24, 
 let from = [[sine1, fold1, 0], [a2, b2, ring], [knock, ping, bar], [wind, fluct, stored]]
 let dist = module(r, "DISTRIBUTOR")
 let lines = []
-for c in range(4)
+for c in 0..4
   let all = 0
-  for k in range(3)
+  for k in 0..3
     if c == 0 and k == 2
       set(shaken, "amt", 0.2)
     else
-      let g = node(mix, "m" + str(c + 1) + str(k + 1), "GAIN", {}, {}, {amt: names[c][k]})
+      let g = node(mix, f"m{c + 1}{k + 1}", "GAIN", {}, {}, {amt: names[c][k]})
       set(g, "amt", levels[c][k])
       wire(from[c][k], g, 0)
       if k == 0
         all = g
       else
-        let a = node(mix, "a" + str(c + 1) + str(k + 1), "ADD", {}, {}, {})
+        let a = node(mix, f"a{c + 1}{k + 1}", "ADD", {}, {}, {})
         wire(all, a, 0)
         wire(g, a, 1)
         all = a
       end
     end
   end
-  let open = node(mix, "open" + str(c + 1), "C+", {a: "OPEN " + str(c + 1)}, {}, {})
+  let open = node(mix, f"open{c + 1}", "C+", {a: f"OPEN {c + 1}"}, {}, {})
   set(open, "b", 1)
-  let opened = node(mix, "opened" + str(c + 1), "GAIN", {}, {}, {})
+  let opened = node(mix, f"opened{c + 1}", "GAIN", {}, {}, {})
   wire(all, opened, 0)
   wire(open, opened, 1)
-  let level = node(dist, "level" + str(c + 1), "GAIN", {}, {}, {amt: "LEVEL " + str(c + 1)})
+  let level = node(dist, f"level{c + 1}", "GAIN", {}, {}, {amt: f"LEVEL {c + 1}"})
   set(level, "amt", [0.82, 0.74, 0.76, 0.62][c])
   wire(opened, level, 0)
-  let struck = node(dist, "gate" + str(c + 1), "MULT", {}, {}, {})
+  let struck = node(dist, f"gate{c + 1}", "MULT", {}, {}, {})
   wire(dials[c].gate, struck, 0)
   wire(level, struck, 1)
   push(lines, struck)
@@ -209,18 +209,18 @@ end
 let outs = []
 for o in ["A", "B", "C", "D", "E"] as k
   let all = 0
-  for c in range(4)
+  for c in 0..4
     let n = str(c + 1) + o
-    let pin = node(dist, "pin" + n, "C+", {a: n}, {}, {b: n + " PIN"})
+    let pin = node(dist, f"pin{n}", "C+", {a: n}, {}, {b: f"{n} PIN"})
     set(pin, "b", 0)
     wire(dials[c].volts[k], pin, 0)
-    let g = node(dist, "x" + n, "GAIN", {}, {}, {})
+    let g = node(dist, f"x{n}", "GAIN", {}, {}, {})
     wire(lines[c], g, 0)
     wire(pin, g, 1)
     if c == 0
       all = g
     else
-      let a = node(dist, "s" + str(c + 1) + o, "ADD", {}, {}, {})
+      let a = node(dist, f"s{c + 1}{o}", "ADD", {}, {}, {})
       wire(all, a, 0)
       wire(g, a, 1)
       all = a
@@ -230,16 +230,16 @@ for o in ["A", "B", "C", "D", "E"] as k
 end
 # the back of the room is duller, and the middle is in both
 def side(dist, n, front, rear, middle, master)
-  let far = node(dist, "far" + n, "LOWPASS", {}, {}, {})
+  let far = node(dist, f"far{n}", "LOWPASS", {}, {}, {})
   set(far, "hz", 1500)
   wire(rear, far, 0)
-  let both = formula(dist, "both" + n, "A + B", {})
+  let both = formula(dist, f"both{n}", "A + B", {})
   wire(front, both, 0)
   wire(far, both, 1)
-  let mid = formula(dist, "mid" + n, "A + B", {})
+  let mid = formula(dist, f"mid{n}", "A + B", {})
   wire(both, mid, 0)
   wire(middle, mid, 1)
-  let g = node(dist, "out" + n, "GAIN", {}, {out: n}, {})
+  let g = node(dist, f"out{n}", "GAIN", {}, {out: n}, {})
   wire(mid, g, 0)
   wire(master, g, 1)
   return g
@@ -251,5 +251,5 @@ patch(jack(side(dist, "R", outs[1], outs[2], outs[4], master), 0), {id: "out", p
 design.whole id="west" fx=["SPRING"]
 play(r, 6000)
 patch.value key="gain" value=7.00
-pattern.len value=16
+pattern.length value=16
 note.add notes=[{s: 0, n: 48, l: 16, v: 110}]

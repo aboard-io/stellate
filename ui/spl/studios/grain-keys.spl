@@ -12,30 +12,30 @@ song.bpm value=72
 stage(3, 4)
 
 # ---- the choir as grains: two chords, the grains' place moving through the recording
-track.select t=0
-track.rename t=0 value="GRAIN CHOIR"
-track.level t=0 value=96
+track.select track=0
+track.rename track=0 value="GRAIN CHOIR"
+track.level track=0 value=96
 keyboard(0, "GRAINS", "CHOIR AAH")
 score("TWO CHORDS", 64, [[0, 57, 30, 96], [0, 60, 30, 88], [0, 64, 30, 90], [32, 55, 30, 96], [32, 59, 30, 88], [32, 62, 30, 90]])
 glide("TABLE X", 5, 80)
 
 # ---- a bell an octave and two down: the tape at half and a quarter of its speed
-track.select t=1
-track.rename t=1 value="SLOW BELL"
-track.level t=1 value=80
+track.select track=1
+track.rename track=1 value="SLOW BELL"
+track.level track=1 value=80
 keyboard(1, "VARISPEED", "HAND BELL")
 score("LOW", 64, [[0, 48, 16, 100], [16, 43, 16, 90], [32, 36, 16, 100], [48, 43, 16, 90]])
 
 # ---- the bell again, thrown into short struck grains
-track.select t=2
-track.rename t=2 value="BELL DUST"
-track.level t=2 value=70
+track.select track=2
+track.rename track=2 value="BELL DUST"
+track.level track=2 value=70
 keyboard(2, "GRAINS", "HAND BELL")
-op.value k=0 key="posY" value=30
-op.value k=0 key="posZ" value=110
-op.value k=0 key="dens" value=60
-op.value k=0 key="detune" value=60
-op.value k=0 key="pw" value=90
+op.value operator=0 key="posY" value=30
+op.value operator=0 key="posZ" value=110
+op.value operator=0 key="dens" value=60
+op.value operator=0 key="detune" value=60
+op.value operator=0 key="pw" value=90
 score("DUST", 64, [[8, 72, 20, 90], [40, 79, 20, 84]])
-track.send t=2 k=2 value=40
-say "GRAIN KEYS: " + len(song.tracks) + " TRACKS, THE CHOIR AND THE BELL FROM THE KEYS"
+track.send track=2 send=2 value=40
+say f"GRAIN KEYS: {len(song.tracks)} TRACKS, THE CHOIR AND THE BELL FROM THE KEYS"

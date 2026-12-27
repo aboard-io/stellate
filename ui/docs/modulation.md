@@ -176,13 +176,13 @@ song.name value="MOVES"
 song.bpm value=100
 setup(2, 0, "SOUND", 74, [10, 0, 25])
 sound.init
-op.kind k=0 type="TABLE"
-op.table k=0 value=0
-op.value k=0 key="pos" value=85
+op.kind operator=0 type="TABLE"
+op.table operator=0 value=0
+op.value operator=0 key="pos" value=85
 patch.value key="filter" value=12
 patch.value key="cut" value=62
 patch.value key="res" value=35
-phrase.put t=2 bar=1 bars=2 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16"
+phrase.put track=2 bar=1 bars=2 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16"
 ```
 
 ### An LFO in a script
@@ -196,10 +196,10 @@ let far = slider("far", "How far it moves the filter", -100, 100, 45)
 ```
 
 ```spl
-track.select t=2
-lfo.shape k=0 value=shape_.value
-lfo.sync k=0 value=[3, 6, 9, 12, 14, 15][every.value]
-mod.wire src="LFO 1" dst="CUTOFF" amt=far.value
+track.select track=2
+lfo.shape lfo=0 value=shape_.value
+lfo.sync lfo=0 value=[3, 6, 9, 12, 14, 15][every.value]
+mod.wire source="LFO 1" target="CUTOFF" amount=far.value
 ```
 
 ### A wave drawn in steps
@@ -210,21 +210,21 @@ The shape DRAWN has 16 or 32 steps from −100 to 100. The first of these cells 
 let turns = slider("turns", "Waves in the bar", 1, 8, 3)
 let fall = slider("fall", "Fall away", 0, 100, 60)
 let drawn = []
-for i in range(16)
+for i in 0..16
   push(drawn, round(100 * cos(i / 16 * 6.2832 * turns.value) * (1 - fall.value / 100 * i / 16)))
 end
 drawn
 ```
 
 ```spl
-track.select t=2
-lfo.shape k=0 value=11
-lfo.steps k=0 n=16
-lfo.sync k=0 value=14
+track.select track=2
+lfo.shape lfo=0 value=11
+lfo.steps lfo=0 steps=16
+lfo.sync lfo=0 value=14
 for v in drawn as i
-  lfo.step k=0 i=i value=v
+  lfo.step lfo=0 step=i value=v
 end
-mod.wire src="LFO 1" dst="CUTOFF" amt=70
+mod.wire source="LFO 1" target="CUTOFF" amount=70
 ```
 
 ### An envelope on the filter
@@ -243,19 +243,19 @@ song.init
 song.name value="ONE SHOT"
 song.bpm value=100
 setup(2, 0, "STABS", 74, [30, 0, 20])
-preset.load for="patch" name="Poly synth" t=2
+preset.load for="patch" name="Poly synth" track=2
 mod.init
 patch.value key="filter" value=12
 patch.value key="cut" value=34
 patch.value key="res" value=40
-env.value where="menv" k=0 key="a" value=a.value
-env.value where="menv" k=0 key="d" value=d.value
-env.value where="menv" k=0 key="s" value=0
-mod.wire src="MOD ENV" dst="CUTOFF" amt=much.value
+env.value where="menv" operator=0 key="a" value=a.value
+env.value where="menv" operator=0 key="d" value=d.value
+env.value where="menv" operator=0 key="s" value=0
+mod.wire source="MOD ENV" target="CUTOFF" amount=much.value
 if jump.value != 0
-  mod.wire src="MOD ENV" dst="PITCH" amt=jump.value
+  mod.wire source="MOD ENV" target="PITCH" amount=jump.value
 end
-phrase.put t=2 bar=1 bars=2 text="[c3,eb3,g3]@3 ~@3 [c3,eb3,g3]@2 ~@4 [bb2,d3,f3]@4 | [ab2,c3,eb3]@3 ~@3 [ab2,c3,eb3]@2 ~@4 [bb2,d3,f3]@4"
+phrase.put track=2 bar=1 bars=2 text="[c3,eb3,g3]@3 ~@3 [c3,eb3,g3]@2 ~@4 [bb2,d3,f3]@4 | [ab2,c3,eb3]@3 ~@3 [ab2,c3,eb3]@2 ~@4 [bb2,d3,f3]@4"
 ```
 
 ### Velocity and chance
@@ -272,13 +272,13 @@ song.init
 song.name value="HANDS"
 song.bpm value=116
 setup(2, 0, "PLUCK", 76, [25, 0, 25])
-preset.load for="patch" name="Synth pluck" t=2
+preset.load for="patch" name="Synth pluck" track=2
 patch.value key="cut" value=48
-mod.wire src="VELOCITY" dst="CUTOFF" amt=touch.value
-mod.wire src="RANDOM" dst="PAN" amt=scatter.value
-pattern.len value=32
+mod.wire source="VELOCITY" target="CUTOFF" amount=touch.value
+mod.wire source="RANDOM" target="PAN" amount=scatter.value
+pattern.length value=32
 let out = []
-for i in range(32)
+for i in 0..32
   let loud = 40 + round(80 * abs(sin(i * 0.55)))
   push(out, {s: i, n: [48, 55, 60, 63, 67, 70, 72, 63][i % 8], l: 1, v: loud})
 end
@@ -294,7 +294,7 @@ song.init
 song.name value="A WALK"
 song.bpm value=100
 setup(2, 0, "WALKER", 74, [20, 0, 35])
-preset.load for="patch" name="Chorus pad" t=2
+preset.load for="patch" name="Chorus pad" track=2
 mod.init
 patch.value key="filter" value=16
 patch.value key="cut" value=40
@@ -306,11 +306,11 @@ let walk = [
   {x: 0, y: 64, z: 64, time: 2400}
 ]
 path.add
-path.set n=0 places=walk loop=0
-mod.wire src="PATH 1 X" dst="CUTOFF" amt=70
-mod.wire src="PATH 1 Y" dst="RESONANCE" amt=45
-mod.wire src="PATH 1 Z" dst="PAN" amt=60
-phrase.put t=2 bar=1 bars=2 text="[c3,g3,d4,eb4]@32"
+path.set path=0 places=walk loop=0
+mod.wire source="PATH 1 X" target="CUTOFF" amount=70
+mod.wire source="PATH 1 Y" target="RESONANCE" amount=45
+mod.wire source="PATH 1 Z" target="PAN" amount=60
+phrase.put track=2 bar=1 bars=2 text="[c3,g3,d4,eb4]@32"
 ```
 
 ### A route that controls a route
@@ -322,13 +322,13 @@ song.init
 song.name value="VIA"
 song.bpm value=84
 setup(5, 1, "LEAD", 74, [30, 0, 30])
-preset.load for="patch" name="Square lead" t=5
+preset.load for="patch" name="Square lead" track=5
 mod.init
-lfo.shape k=0 value=0
-lfo.sync k=0 value=0
-lfo.rate k=0 value=76
-mod.wire src="LFO 1" dst="PITCH" amt=6
-mod.via k=0 value=5
+lfo.shape lfo=0 value=0
+lfo.sync lfo=0 value=0
+lfo.rate lfo=0 value=76
+mod.wire source="LFO 1" target="PITCH" amount=6
+mod.via route=0 value=5
 note.add notes=[{s: 0, n: 67, l: 6, v: 24}, {s: 6, n: 70, l: 2, v: 40}, {s: 8, n: 72, l: 8, v: 127}]
 for r in song.tracks[5].patch.mod
   if r.src > 0

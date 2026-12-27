@@ -4,7 +4,7 @@ use "music"
 song.init
 song.name value="THE FOURTH HAND"
 song.bpm value=112
-song.meter num=3 den=4
+song.meter beats=3 unit=4
 fourth.use value="empty"
 # a gear on the first wheel, a disc on that for the tune, and a gear beyond it to make room (at: degrees round the wheel it is set against)
 fourth.add kind="gear" teeth=24 by=1 at=41
@@ -17,10 +17,10 @@ fourth.bare
 fourth.set control="g5.low" value=48
 # the tune: up the chord, then down to the note that leads home. turn: where on the disc, 0 to 1. A higher pin speaks louder
 for pin in [[0, 7, 0.34], [4, 9, 0.2], [8, 11, 0.26], [12, 10, 0.32], [16, 8, 0.18], [20, 6, 0.24]]
-  fourth.pin part=3 turn=pin[0]/24 tongue=pin[1] high=pin[2]
+  fourth.pin part=3 turn=pin[0] / 24 tongue=pin[1] high=pin[2]
 end
 for pin in [[0, 0, 0.3], [4, 4, 0.12], [8, 4, 0.12]]
-  fourth.pin part=5 turn=pin[0]/12 tongue=pin[1] high=pin[2]
+  fourth.pin part=5 turn=pin[0] / 12 tongue=pin[1] high=pin[2]
 end
 # a new cam has one step, at its start: another, half way round
 fourth.step part=6 turn=0.5 high=0.16
@@ -31,4 +31,4 @@ fourth.set control="drive.fly" value=25
 fourth.set control="felt" value=15
 # kept: a track with the machine as its instrument
 fourth.keep
-section.bars k=0 bars=16
+section.bars section=0 bars=16

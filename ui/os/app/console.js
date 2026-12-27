@@ -128,7 +128,7 @@ const WORDS = {
       return;
     }
     if (w[0] === 'macro') return WORDS.macro([], 'macro');
-    if (w[0] === 'spl') { out('SPL: let n = 4 · repeat 4 as i ... end · for x in xs ... end · if n > 2 ... else ... end · def f(a) ... return a end · use "songs" · say "TEXT"'); out('FUNCTIONS: ' + P.FUNCS.join(' ')); return; }
+    if (w[0] === 'spl') { out('SPL: let n = 4 · for i in 0..4 ... end · for x in xs ... end · if n > 2 ... else ... end · def f(a) ... return a end · use "songs" · say "TEXT"'); out('FUNCTIONS: ' + P.FUNCS.join(' ')); return; }
     const q = w[0].toLowerCase(), ids = commands().filter(id => id === q || id.startsWith(q + '.') || (q.includes('.') ? id.startsWith(q) : false));
     const hits = ids.length ? ids : commands().filter(id => id.includes(q) || C.labelOf(id, {}).toLowerCase().includes(q));
     if (!hits.length) return err('NOTHING CALLED ' + q.toUpperCase() + '. help LISTS THE PARTS');

@@ -70,7 +70,7 @@ let add = (a, b) => a + b
 let forty_two = () => 42
 let fns = [sq, x => x + 1]
 say fns[0](6)                  # 36
-say call(add, 2, 3)            # 5 (legacy call() stays supported)
+say add(2, 3)            # 5 (legacy call() stays supported)
 ```
 
 ---

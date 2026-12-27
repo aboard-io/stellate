@@ -28,15 +28,15 @@ end
 # a pitched track: its mode (0 POLY, 1 MONO), sound, level and sends; its notes written as they sound
 def voice(t, mode, name, sound, level, sends)
   setup(t, mode, name, level, sends)
-  preset.load for="patch" name=sound t=t
-  track.follow t=t value=0
+  preset.load for="patch" name=sound track=t
+  track.follow track=t value=0
 end
 # a mangle on the pattern shown, its settings a map; it goes after the ones there
 def mangle(kind, settings)
   mangle.add type=kind
   let i = len(song.tracks[here.track].patterns[here.pattern].mangles) - 1
   for k in keys(settings)
-    mangle.param i=i k=k value=settings[k]
+    mangle.param slot=i setting=k value=settings[k]
   end
 end
 
@@ -58,7 +58,7 @@ tracks(5)
 
 # ---- the kit: four on the floor; then hats and a clap; then the open hat and the ride
 drums(0, "KIT", "Club kit", 74, [0, 0, 8])
-preset.load for="insert" name="Bus glue" t=0
+preset.load for="insert" name="Bus glue" track=0
 pattern("KICK", 16, kit(0, {K: "x...x...x...x..."}))
 pattern.new
 pattern("HATS", 16, kit(0, {K: "x...x...x...x...", C: "....x.......x...", H: "x.x.x.xxx.x.x.xx"}))
@@ -74,7 +74,7 @@ pattern("BREAK", 64, kit(0, ticks) + kit(1, ticks) + kit(2, ticks) + kit(3, roll
 
 # ---- the line, by hand: two bars. The first bar asks, the second answers a third higher and falls back
 voice(1, 1, "ACID", "Acid bass", 14, [28, 0, 8])
-preset.load for="insert" name="Tape drive" t=1
+preset.load for="insert" name="Tape drive" track=1
 let asks = [acid(0, 0, 1, 0, 1), acid(1, 0, 1, 0, 0), acid(3, 10, 1, 0, 0), acid(4, 12, 2, 1, 1), acid(7, 7, 1, 0, 0), acid(8, 0, 1, 0, 1), acid(10, 3, 1, 0, 0), acid(11, 5, 2, 1, 0), acid(13, 7, 1, 0, 1), acid(14, 10, 1, 0, 0), acid(15, 12, 1, 1, 0)]
 let answers = [acid(0, 0, 1, 0, 1), acid(2, 0, 1, 0, 0), acid(3, 15, 2, 1, 1), acid(6, 12, 1, 0, 0), acid(7, 10, 1, 1, 0), acid(8, 8, 2, 0, 1), acid(10, 7, 1, 0, 0), acid(12, 0, 1, 0, 1), acid(13, 12, 1, 1, 0), acid(14, 7, 1, 0, 0), acid(15, 6, 1, 1, 0)]
 let line = asks + shift_notes(answers, 16)
@@ -85,7 +85,7 @@ lane("CUTOFF", ramp(32, 18, 44))
 pattern.new
 pattern("LINE", 32, line)
 let turn = []
-for k in range(32)
+for k in 0..32
   push(turn, 46 + round(30 * sin(k / 32 * 3.141592653589793)))
 end
 lane("CUTOFF", turn)
@@ -98,7 +98,7 @@ fade("CUTOFF", ramp(32, 76, 16))
 
 # ---- the machine's line: one note, and the ACID mangle writes the rest from its SEED. SCALE keeps it in A minor
 voice(2, 1, "MACHINE", "Rubber acid bass", 38, [22, 0, 10])
-track.pan t=2 value=24
+track.pan track=2 value=24
 pattern("SEED 88", 16, [acid(0, 12, 1, 0, 1)])
 mangle("ACID", {seed: 88, steps: 16, density: 60, slide: 35, accent: 30, range: 2, lock: 1, note: 45})
 mangle("SCALE", {})
@@ -106,7 +106,7 @@ pattern.new
 pattern("SEED 77", 16, [acid(0, 12, 1, 0, 1)])
 mangle("ACID", {seed: 77, steps: 16, density: 70, slide: 30, accent: 35, range: 2, lock: 1, note: 45})
 mangle("SCALE", {})
-track.pan t=1 value=-14
+track.pan track=1 value=-14
 
 # ---- the sub: the roots, four bars; DEVELOP's OCTAVES on every fourth bar
 voice(3, 1, "SUB", "Boom sub bass", 76, [0, 0, 0])
@@ -119,7 +119,7 @@ mangle("DEVELOP", {word: 6, every: 4, on: 4})
 
 # ---- the stabs: the chords on the offbeats, a hand on them, moved every fourth bar (the factory's DEVELOP)
 voice(4, 0, "STABS", "Rave chord stab", 24, [30, 18, 22])
-track.pan t=4 value=10
+track.pan track=4 value=10
 let stabs = []
 for c in [[57, 60, 64], [57, 60, 64], [57, 60, 65], [55, 59, 62]] as b
   for s in [2, 6, 10, 14]
@@ -134,12 +134,12 @@ mangle("DEVELOP", {word: 1, every: 4, on: 4})
 
 # ---- the arrangement: which pattern each track plays in each section (-1: silent)
 #                         KIT ACID MACHINE SUB STABS
-part(0, "BY HAND", 8,    [0, 0, -1, -1, -1])
-part(1, "HATS", 8,       [1, 1, -1, 0, -1])
+part(0, "BY HAND", 8, [0, 0, -1, -1, -1])
+part(1, "HATS", 8, [1, 1, -1, 0, -1])
 part(2, "BY MACHINE", 8, [2, 1, 0, 0, -1])
-part(3, "BREAK", 4,      [3, 2, -1, -1, 0])
-part(4, "BOTH", 8,       [2, 1, 0, 0, 0])
+part(3, "BREAK", 4, [3, 2, -1, -1, 0])
+part(4, "BOTH", 8, [2, 1, 0, 0, 0])
 part(5, "A NEW SEED", 8, [2, 1, 1, 0, 0])
-part(6, "OUT", 4,        [0, 3, -1, 0, -1])
-section.select k=0
-say "ACID LINE: " + len(song.sections) + " SECTIONS"
+part(6, "OUT", 4, [0, 3, -1, 0, -1])
+section.select section=0
+say f"ACID LINE: {len(song.sections)} SECTIONS"
