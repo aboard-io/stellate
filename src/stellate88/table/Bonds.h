@@ -16,7 +16,8 @@ constexpr int MOST_PARTS = 24, MOST = 64;
 struct Bond {
     int a = 0, b = -1;                                        // which parts, and -1 for what the form hangs from
     Vec at, n;                                                // where, and from a to b
-    float area = 0, bends = 0;                                // square cm; and the least section modulus, cubic cm
+    Vec u;                                                    // one way along the cut, of length 1; the other is across it and n
+    float area = 0, about = 0, over = 0;                      // square cm; and the section modulus, cubic cm: turned about u, and about the other. A board on edge stands a lot more than one that lies flat
     float pull = 0, shear = 0;                                // what a square centimetre of it stands, dyn. Of a hold: 0
     float force = 0, moment = 0;                              // what a hold stands: dyn, and dyn cm. No moment: it is a hinge
     float cost = 0;                                           // what it takes to tear it, erg. 0: it does not give at all
@@ -77,7 +78,7 @@ inline int all(const Form& f, Bond* to) {
             const Vec along_ = end[1] - end[0]; const float l = length(along_), t = 2 * f.part[a].solid.half.y;
             Bond k; k.a = a; k.b = b; k.at = (end[0] + end[1]) * 0.5f; k.n = Vec { along_.z, 0, -along_.x } * (1 / l);
             if (dot(k.n, f.part[b].solid.centre - f.part[a].solid.centre) < 0) k.n = k.n * -1;
-            k.area = l * t; k.bends = l * t * std::min(l, t) / 6; k.pull = m.strong * 1e7f; k.shear = 0.6f * k.pull; k.cost = m.tough * 1e6f * k.area; k.runs = m.tough < 0.1f;
+            k.u = along_ * (1 / l); k.area = l * t; k.about = l * t * t / 6; k.over = t * l * l / 6; k.pull = m.strong * 1e7f; k.shear = 0.6f * k.pull; k.cost = m.tough * 1e6f * k.area; k.runs = m.tough < 0.1f;
             to[many++] = k;
             continue;
         }
@@ -88,7 +89,8 @@ inline int all(const Form& f, Bond* to) {
         if (over[thin] < -0.3f || x < 0.4f || y < 0.4f) continue;
         const Stuff m = made(f.part[a].of), o = made(f.part[b].of), &weak = m.strong * (thin == f.grain ? 1 : m.split) < o.strong * (thin == f.grain ? 1 : o.split) ? m : o;
         Bond k;
-        k.a = a; k.b = b; k.area = x * y; k.bends = x * y * std::min(x, y) / 6;
+        k.a = a; k.b = b; k.area = x * y; k.about = x * y * y / 6; k.over = y * x * x / 6;
+        k.u = { (thin + 1) % 3 == 0 ? 1.f : 0, (thin + 1) % 3 == 1 ? 1.f : 0, (thin + 1) % 3 == 2 ? 1.f : 0 }; // (along x)
         const float sign = get(q.middle, thin) > get(p.middle, thin) ? 1.f : -1.f;
         k.n = { thin == 0 ? sign : 0, thin == 1 ? sign : 0, thin == 2 ? sign : 0 };
         k.at = { 0.5f * (std::max(p.lo.x, q.lo.x) + std::min(p.hi.x, q.hi.x)), 0.5f * (std::max(p.lo.y, q.lo.y) + std::min(p.hi.y, q.hi.y)), 0.5f * (std::max(p.lo.z, q.lo.z) + std::min(p.hi.z, q.hi.z)) };
@@ -193,17 +195,17 @@ inline void bears(const Form& f, const Bond* k, int many, uint32_t parts, uint64
 }
 // how near that bond is to giving: 1, and it gives
 inline float near(const Bond& k, const Bears& q) {
-    const float turn = length(q.turn);
-    if (k.b < 0) return length(q.push) / std::max(1.f, k.force) + (k.moment > 0 ? turn / k.moment : 0);
+    if (k.b < 0) return length(q.push) / std::max(1.f, k.force) + (k.moment > 0 ? length(q.turn) / k.moment : 0);
     const float pulled = std::max(0.f, dot(q.push, k.n)), twist = std::fabs(dot(q.turn, k.n)), across = std::sqrt(std::max(0.f, dot(q.push, q.push) - dot(q.push, k.n) * dot(q.push, k.n)));
-    return (pulled / k.area + std::sqrt(std::max(0.f, turn * turn - twist * twist)) / k.bends) / k.pull + (across / k.area + 0.5f * twist / k.bends) / k.shear;
+    const float one = std::fabs(dot(q.turn, k.u)), two = std::fabs(dot(q.turn, cross(k.n, k.u))); // (at the corner where both pull)
+    return (pulled / k.area + one / k.about + two / k.over) / k.pull + (across / k.area + 0.5f * twist / std::min(k.about, k.over)) / k.shear;
 }
 // a blow with so much in it, erg. tired: what each bond has lost already, 255 all. Whether any gave
 inline bool blow(const Form& f, const Bond* k, int many, uint32_t parts, uint64_t& gone, uint8_t* tired, const float* grams, const Load& l, float& energy, float how) {
     bool any = false, held = false;
     with(k, many, parts, gone, l.part, held);
     const bool hung = held;
-    for (int round = 0; round < 6 && energy > 0; ++round) {
+    for (int round = 0; round < 16 && energy > 0; ++round) {          // (a box of twenty boards is through in eleven at the most, half a millisecond)
         Bears b[MOST];
         bears(f, k, many, parts, gone, grams, l, b);
         float worst = 0, much[MOST];

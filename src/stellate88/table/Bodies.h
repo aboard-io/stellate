@@ -52,7 +52,7 @@ struct Moving {
     Pose is;
     Vec v, spin;
     float arm = 0;                                            // how long the arm is that it sits on
-    float grams = 0, r = 0, drag = 0, bounce = -1, rolled = 0, lost = 0; // r: a ball's, else 0. drag: how much the wind has of it. bounce: its own, if not its stuff's
+    float grams = 0, r = 0, drag = 0, rolled = 0, lost = 0;   // r: a ball's, else 0. drag: how much the wind has of it
     const Form* like = nullptr;
     float big = 1;                                            // so much larger than its form says
     bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
@@ -65,7 +65,9 @@ struct Moving {
 };
 
 // one body of a thing that is broken, for the song: everything in the thing's own place. free: it lies about, and `at` says where
-constexpr int MOST_SHARDS = 64;
+constexpr int MOST_PIECES = 40;    // that lie or fly about on one table, those the song puts there among them: past that nothing more comes off
+constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
+constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
 struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
@@ -76,6 +78,7 @@ struct Strike {
     Vec at, normal;                   // where, and which way the other's surface looks there
     Vec from, v;                      // where the body's middle was at that moment, and how fast it came
     float speed = 0, push = 0;        // how fast they closed, cm a second; how hard it was, gram cm a second
+    float back = 0;                   // the share of that speed with which they part again
     float grams = 0, secs = 0, r = 0; // how much was behind it; how long it lasted; how round it is where it touched
     float wide = 0;                   // how far apart the places are at which it touches, cm
     float when = 0;                   // samples into the step
@@ -94,6 +97,7 @@ public:
     // Its memory, some megabytes, is taken where something on the table goes about, and not before. Off the audio thread; adopt() on it, at the start of a block:
     // true once, when there is something to go about in from now on. Until then nothing can be put there, and put() says -1
     void make();
+    bool exists() const { return owned.load(std::memory_order_acquire) != nullptr; } // is it there already
     static size_t needs(bool block);                          // how much that is, or the largest block of it (Reckon.cpp)
     bool adopt();
     bool ready() const { return engine != nullptr; }
@@ -116,7 +120,8 @@ public:
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
     void drags(int body, float how, float bounce = -1, int kind = 0); // what the wind has of it, how it bounces, what it is called in the picture
     // ---- what breaks (Bonds.h). A blow of that push (gram cm a second) over so many seconds, with so much in it (erg), on a body or on one of the thing's own
-    // pieces (Form::solids). how: 1 as its stuff says, 2 twice as easily, 0 never. What it says: how many pieces came off
+    // pieces (Form::solids). how: 1 as its stuff says, 2 twice as easily, 0 never. What it says: how many pieces came off. Where there is no room for them all, none does.
+    // While a blow is being told of, all that is asked for here comes out of what that one blow had in it
     int cracks(World& w, int body, Vec at, Vec way, float push, float secs, float energy, float how = 1);
     int cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how = 1);
     bool off(int slot, int form) const { const Form* f = formOf(slot, form); return f && f->solids && (now->off[slot] & f->solids); }
@@ -129,7 +134,7 @@ public:
     uint32_t parts(int slot, int form) const;                 // which of that one's parts are still where they belong
     uint64_t gave(int slot, int form) const;                  // and which of its bonds have given, in the order in which bonds::all has them
     int broken(const World& w, Shard* to, int most) const;   // all that is broken, for the song
-    void breaks(World& w, const Shard& b);                   // and that again. Before the thing builds
+    void breaks(World& w, const Shard* all, int many, int slot); // and that again: those of that slot. Before the thing builds. All of it, or, where there is no room, none
     // ---- machines (Swing.h has an arm and a rope made of these)
     void grips(int body, float friction);                     // whatever its stuff would hold with
     void weighs(int body, float grams, float arm = 0);        // whatever its stuff would make of its size. arm: at the end of one so long, that is stiff and has a weight of its own
@@ -160,9 +165,14 @@ public:
     int many() const { return now->many; }
     void rate(double sr_) { sr = sr_; }
     bool built(int slot) const { for (const Moving& m : now->body) if (m.on && m.slot == slot && m.held != Held::FREE) return true; return false; }
-    // all as it stands before the first step of a round, with nothing of anybody's there
+    // all as it stands, with nothing of anybody's there: before the first step of a round, or at whatever step it is by now
     void bare(const World& w);
     void seam(double round) { now->next -= round; for (int i = 0; i < now->waits; ++i) now->wait[i].time -= round; } // (a round was so many seconds long, and time counts from nothing again)
+    // nothing is there, and nothing is broken: then the time is all there is to keep of it
+    bool empty() const { return !now->many && !now->waits && !now->hurt; }
+    double clock() const { return now->next; }
+    void clock(double next) { now->next = next; }
+    bool full() const;                                        // it had to go into the last of its memory: everything on it has to be put there anew (Tabletop.cpp, mends)
     void step(World& w);                                      // moves, and tells of what falls into this step
     size_t size() const;                                      // of a picture of it, now
     void keep(unsigned char* to) const;
@@ -178,6 +188,7 @@ private:
     struct Lead { Pose to, was; bool on = false; int goes = 0; }; // where it is; where it was at the last step of the engine's; whether it was told since, and in how many more steps it must be led to where it stands
     struct Waits { double time = 0; Strike s; };
     static constexpr int MOST_WAITS = 192;
+    static constexpr double AWAY = 0.0005;                    // the engine's sub-steps of a thousandth fall half a step too far: so much of G is given back
     struct Stands { const void* kind = nullptr; float x = 0, y = 0, turn = 0, arm = 0, rim = 0; };
     // all that moves, over what the engine itself has: plain, and copied with it
     struct Now {
@@ -189,14 +200,14 @@ private:
         int waits = 0, many = 0, free = 0, high = 0;            // (high: past the last one that is there)
         long led = 0;                                         // the step of the table's in which that was
         double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
-        bool moving = false, fresh = true;
-        uint32_t bumps = 0;
+        bool moving = false, used = false, hurt = false;      // used: something was put there since it was bare. hurt: and something is broken, or was
         uint64_t off[24] = {};                                // the solids that each thing has lost
         int hung[24]; Now() { std::fill_n(hung, 24, -1); }                                         // the body that is the thing itself, -1 while it stands
-        struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[24]; // (body -1: one that is where it belongs, whatever its number is)
+        struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[MOST_WOUNDS]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
     float when = 0;                                           // samples into the step: of the blow that is being told of
+    float budget = -1;                                        // erg: what is left in it. -1: none is
     Engine* engine = nullptr;                                 // the audio thread's, once it has adopted it
     std::atomic<Engine*> owned { nullptr };                    // whoever made it owns it
     bool fits(int shapes) const;                              // is there room for one more body of so many, whatever the engine then asks for on its way
@@ -209,11 +220,12 @@ private:
     void meets(const World& w, const Moving* was);
     void waits(double time, const Strike& s);
     void tell(World& w, const Strike& s);
-    static constexpr int MOST_PIECES = 40;
     const Form* formOf(int slot, int form) const;
     Now::Wound* wound(int slot, int form, int body, bool make);
-    int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail);
-    int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float energy, float how);
+    bool room(int bodies, int shapes, int wounds) const;      // for so many pieces more
+    int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail); // (room() has said yes)
+    void sheds(int slot, uint64_t solids, float grams);       // what stands or hangs there has lost those of its solids
+    int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how);
     void hang(const World& w, int slot, Pose at);
     float stays(const World& w, int slot);
 };

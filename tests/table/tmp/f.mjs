@@ -1,0 +1,2 @@
+import { start, table } from '../harness.mjs';
+for (const more of [[], [['harp', 210, 56, {}, 90]]]) { const e = await start(table([['ball', 0, 0, { BAT: 100, PUSH: 70 }],['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],...more])); let o=[]; for (let i=0;i<24;++i){e.render(.25); const t=e.status().tabletop,l=t.loose[0]; o.push(l? l.slice(1,4).map(v=>v.toFixed(1)).join('/')+' '+JSON.stringify(t.bodies.slice(0,2).map(q=>q.slice(0,4))):'-');} console.log(o.join('\n')); }

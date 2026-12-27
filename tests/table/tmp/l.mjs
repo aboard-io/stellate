@@ -1,0 +1,3 @@
+import { start, change, usual, T, table } from '../harness.mjs';
+const jump = b => { let d = 0, at=0; for (const x of [b.L, b.R]) for (let i = 2; i < x.length; ++i) {const v=Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]); if(v>d){d=v;at=i}} return [d.toFixed(3),at]; };
+const k=T.kind('tuner'); { const e = await start(usual('tuner'), {note:48}); console.log('calm', jump(e.render(1))); for (const d of k.dials.filter(x => x.curve === 'linear' || x.curve === 'exp')) for (const v of [100,0]) { change(e, usual('tuner',{[d.id]:v})); const r=e.render(.25); const j=jump(r); console.log(d.id,v,j, [...r.L.slice(j[1]-3,j[1]+3)].map(x=>x.toFixed(3)).join(' ')); } }

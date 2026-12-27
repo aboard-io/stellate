@@ -102,6 +102,7 @@ struct Swing {
             const float from = std::min(to - turns * float(due), to - 0.002f / long_);
             const Pose p = pose(from);
             w.bodies->loose(body);
+            w.bodies->weighs(body, w.bodies->of(body).grams, length(arm)); // (each stroke has an arm of its own length)
             w.bodies->flies(w, body, p, cross(axis * turns, about_(arm, axis, from)), axis * turns);
             w.bodies->hinge(body, at, axis); zero = from;
             state = FLIES; stroke = n; over = -float(std::max(0., due));

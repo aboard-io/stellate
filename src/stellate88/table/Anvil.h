@@ -9,14 +9,12 @@ namespace tabletop {
 
 class Anvil : public Thing {
     using D = dials::anvil;
-    struct Body { machine::Works works; float up = 0; int teeth = 0; float rope = 0; Drop drop; } b;
+    struct Body { machine::Works works; float up = 0; int teeth = 0; float rope = 0, weight = 0; Drop drop; } b; // (weight: that it was made for)
     machine::Clatter iron;
-    machine::Looks looks;
 
     // iron, as large as it is heavy; and how high the wheel is that its rope comes over
     static float big(float kilos) { return 5.2f * std::cbrt(kilos); }
     float jib(const World& w) const { return std::max(103.f, b.works.roof + w.dial(D::HIGH) + big(w.dial(D::WEIGHT)) + 2.6f) + 2.6f; }
-    float weight = 0; // (that the body was made for)
 
 public:
     void* body() override { return &b; }
@@ -32,7 +30,7 @@ public:
         const float top = jib(w);
         b.drop.hangs(w, w.me().kind->form[0], kilos * 1000, size, { at.x, at.y, top }, b.works.roof + size * 0.5f + w.dial(D::HIGH) * b.up + 0.2f);
         if (b.drop.body >= 0) b.drop.looks(w, top - size * 0.6f);
-        weight = kilos;
+        b.weight = kilos;
     }
     bool met(World&, const Strike& s) override { if (s.body == b.drop.body && !s.rub && b.drop.falls) b.up = 0; return false; }
     void turned(World&, float rev) override { b.works.turned(rev); }
@@ -64,8 +62,8 @@ public:
         else if (left >= 0 && whole > 0) b.up = std::min(wound(whole - left, whole, fall), most(whole, fall));
         if (!b.drop.falls && w.now % 16 == 0) {
             const Vec at = machine::before(w.me(), w.dial(D::REACH), 0, 0);
-            if (weight != w.dial(D::WEIGHT) || std::fabs(at.x - b.drop.top.x) + std::fabs(at.y - b.drop.top.y) > 0.05f) { if (b.drop.tile >= 0) w.bodies->take(b.drop.tile); w.bodies->take(b.drop.body); builds(w); }
-            else if (looks.now(w, 256)) { b.works.looks(w, at); b.drop.looks(w, jib(w) - big(weight) * 0.6f); }
+            if (b.weight != w.dial(D::WEIGHT) || std::fabs(at.x - b.drop.top.x) + std::fabs(at.y - b.drop.top.y) > 0.05f) { if (b.drop.tile >= 0) w.bodies->take(b.drop.tile); w.bodies->take(b.drop.body); builds(w); }
+            else if (w.now % 256 == 0) { b.works.looks(w, at); b.drop.looks(w, jib(w) - big(b.weight) * 0.6f); } // (whoever listens or not: it is how far it falls)
             if (b.up > 0.01f) b.drop.winds(w, b.drop.land + high * b.up);
         }
         const int teeth = int(b.up * 18);

@@ -34,8 +34,8 @@ struct Spec {
     Put put[MOST_THINGS];
     float raw[MOST_THINGS][MOST_DIALS] = {}; // the dials, 0..100
     std::vector<String> strings;     // sound first, in the order they are played; belts after
-    std::vector<Lane> lanes;
-    uint32_t laned[tabletop::MOST_THINGS] = {}; // which dials of each thing have one
+    std::vector<Lane> lanes;         // one for a dial at the most
+    int16_t lane[MOST_THINGS][MOST_DIALS]; // which of those each dial has, -1 none
     Hand hand[HANDS];
     int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
     int chosen = -1;                 // whose keys the track's notes are
@@ -50,8 +50,9 @@ struct Spec {
     std::vector<Lies> thrown;        // what was thrown and lies about (Thrown.h), as it lies
     std::vector<Shard> broken;       // what broke, each in its own thing's place
     // What the song itself throws: when in the round, what, from where, how fast. It belongs to the round, as every blow does
-    struct Fling { double at = 0; int what = 0; Pose from; Vec v, spin; };
-    std::vector<Fling> flings;
+    struct Fling { double at = 0; int what = 0; Pose from; Vec v, spin; bool operator==(const Fling& o) const { static_assert(sizeof o == 64); return !std::memcmp(this, &o, sizeof o); } };
+    std::vector<Fling> flings;       // in the order in which they go
+    uint64_t rest = 0;               // all of the text but those, as one number: is it only they that are other ones
     std::vector<std::pair<double, Vec>> walk[2]; // where each microphone is carried, and when it is there
     float pourX = 0, pourY = 0, grams = 0;
     float level = 1, cloth = 0, bars = 4;
@@ -84,6 +85,7 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    bool moves() const;              // is there something on it already in which bodies go about (Bodies::make)
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     // what of a thing on it is broken by now, twelves: which form of it, its parts, its broken bonds (two halves), whether it lies about, and how (x, y, z; x, y, z, w)
     std::vector<double> broken(int slot) const;

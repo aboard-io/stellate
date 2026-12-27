@@ -29,6 +29,16 @@ int dialOf(const Kind& k, const std::string& id) {
     return -1;
 }
 
+// what a text is, as one number, leaving out that list in it
+uint64_t without(const std::string& t, const char* list) {
+    const size_t from = t.find(list);
+    size_t to = from;
+    if (from != std::string::npos) { int deep = 0; for (to = t.find('[', from); to < t.size(); ++to) if (t[to] == '[') ++deep; else if (t[to] == ']' && --deep == 0) { ++to; break; } }
+    uint64_t h = 14695981039346656037ull;
+    for (size_t i = 0; i < t.size(); ++i) { if (i == from) { i = to; if (i >= t.size()) break; } h = (h ^ uint8_t(t[i])) * 1099511628211ull; }
+    return h;
+}
+
 // the order things sound in: one after all that lead to it. Where strings go round, the one that would be waited for for
 // ever is drawn slack: it carries what went in a step ago, and no more than it can hold
 void putInOrder(Spec& s) {
@@ -55,7 +65,9 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     s.serial = ++serials;
     bool ok = false;
     const Json j = Json::parse(text, &ok);
+    for (auto& l : s.lane) std::fill(std::begin(l), std::end(l), int16_t(-1));
     if (!ok || !j.isObject()) return out;
+    s.rest = without(text, "\"flings\":[");
     s.seed = uint32_t(j["seed"].integer(1));
     s.bars = std::clamp(num(j, "bars", 4), 1.f, 64.f);
     s.level = std::clamp(num(j, "level", 100), 0.f, 200.f) * 0.01f;
@@ -70,8 +82,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     }
     const Json& pour = j["pour"];
     if (pour.size() == 3) {
-        s.pourX = float(pour[0].num(0));
-        s.pourY = float(pour[1].num(0));
+        s.pourX = std::clamp(float(pour[0].num(0)), -1e5f, 1e5f);
+        s.pourY = std::clamp(float(pour[1].num(0)), -1e5f, 1e5f);
         s.grams = std::clamp(float(pour[2].num(0)), 0.f, 1000.f);
     }
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
@@ -85,7 +97,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         p.kind = &KIND[k];
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
-        p.turn = num(t, "turn", 0) * 0.01745329f;
+        p.turn = std::clamp(num(t, "turn", 0), -1e5f, 1e5f) * 0.01745329f;
         for (int d = 0; d < p.kind->many; ++d) {
             s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
             p.dial[d] = meant(p.kind->dials[d], s.raw[i][d]);
@@ -130,14 +142,17 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         p.wearing = uint32_t(t["mends"].integer(0));
         for (const Json& q : t["worn"].items()) { // [what, which key or leg, how]
             if (s.worn[i].size() >= size_t(MOST_WORN)) break;
-            const Put::Worn o { q[0].integer(-1), q[1].integer(0), float(q[2].num(0)) };
+            const Put::Worn o { q[0].integer(-1), q[1].integer(0), std::clamp(float(q[2].num(0)), -1e6f, 1e6f) };
             s.worn[i].push_back(o);
-            p.wearing = p.wearing * 31u + uint32_t(o.what * 7 + o.which) * 131u + uint32_t(int(o.how * 16));
+            p.wearing = p.wearing * 31u + (uint32_t(o.what) * 7u + uint32_t(o.which)) * 131u + uint32_t(int(o.how * 16));
         }
         p.worn = s.worn[i].data(); p.wears = int(s.worn[i].size());
-        int many = 0;
-        for (const Json& q : t["broken"].items()) { // [which form of it or -1, its parts, its broken bonds, and the rest of them, and if it lies about: x, y, z, and how it lies: x, y, z, w]
-            if (++many > MOST_SHARDS) break;
+        // (one table has so many pieces about and no more. What has too many of them for that is whole: half a thing is none)
+        const size_t before = s.broken.size(); int lie = 0;
+        const Json& broke = t["broken"];
+        for (const Json& q : broke.items()) if (q.size() >= 11 && q[0].integer(0) >= 0) ++lie;
+        for (const Shard& b : s.broken) if (b.free && b.form >= 0) ++lie;
+        if (before + broke.size() <= size_t(MOST_SHARDS) && lie <= MOST_PIECES) for (const Json& q : broke.items()) { // [which form of it or -1, its parts, its broken bonds, and the rest of them, and if it lies about: x, y, z, and how it lies: x, y, z, w]
             const auto v = [&](size_t k, float most) { return std::clamp(float(q[k].num(0)), -most, most); };
             const auto half = [&](size_t k) { return uint64_t(std::clamp(q[k].num(0), 0., 4294967295.)); };
             Shard b; b.slot = i; b.form = std::clamp(int(q[0].integer(0)), -1, 63); b.parts = uint32_t(half(1)); b.bonds = half(2) | half(3) << 32; b.free = q.size() >= 11;
@@ -147,7 +162,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
             }
             s.broken.push_back(b);
-            for (size_t k = 0; k < q.size() && k < 12; ++k) p.wearing = (p.wearing ^ uint32_t(int64_t(q[k].num(0) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
+            for (size_t k = 0; k < q.size() && k < 12; ++k) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[k].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
         }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
@@ -189,15 +204,23 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         const int d = dialOf(*s.put[i].kind, t[2].str(""));
         if (d >= 0) s.hand[h] = { i, d };
     }
+    size_t points = 0;
     for (const Json& t : j["gestures"].items()) { // [thing, dial, [at, to, at, to ...]]
         const int i = t[0].integer(-1);
         if (!there(i)) continue;
         Lane l;
         l.thing = i;
         l.dial = dialOf(*s.put[i].kind, t[1].str(""));
+        if (l.dial < 0) continue;
         const Json& v = t[2];
-        for (size_t k = 0; k + 1 < v.size(); k += 2) l.at.push_back({ v[k].num(0), std::clamp(float(v[k + 1].num(0)), 0.f, 100.f) });
-        if (l.dial >= 0 && !l.at.empty()) { s.laned[i] |= uint32_t(1) << l.dial; s.lanes.push_back(std::move(l)); }
+        for (size_t k = 0; k + 1 < v.size() && points < MOST_POINTS; k += 2) {
+            const double when = std::clamp(v[k].num(0), -1e9, 1e9);
+            if (!l.at.empty() && when < l.at.back().first) continue; // (in order, or not at all)
+            l.at.push_back({ when, std::clamp(float(v[k + 1].num(0)), 0.f, 100.f) }); ++points;
+        }
+        if (l.at.empty()) continue;
+        if (int16_t& one = s.lane[i][l.dial]; one >= 0) s.lanes[size_t(one)] = std::move(l); // (the last that is said of a dial)
+        else { one = int16_t(s.lanes.size()); s.lanes.push_back(std::move(l)); }
     }
     if (const Json& q = j["room"]; q.isObject()) {
         RoomIs& o = s.room;
@@ -210,28 +233,32 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     if (!there(s.chosen)) s.chosen = -1;
     for (int m = 0; m < 2; ++m) {
         const Json& q = j["mics"][m];
-        s.mic[m] = { float(q[0].num(m ? 20 : -20)), float(q[1].num(60)), float(q[2].num(45)) };
+        const auto far = [](const Json& v, double none) { return std::clamp(float(v.num(none)), -1e4f, 1e4f); };
+        s.mic[m] = { far(q[0], m ? 20 : -20), far(q[1], 60), far(q[2], 45) };
         for (const Json& t : j["walk"][m].items()) { // [when, x, y, z]
             if (s.walk[m].size() >= MOST_WALK) break;
-            const Vec to { float(t[1].num(0)), float(t[2].num(0)), float(t[3].num(45)) };
-            if (s.walk[m].empty() || t[0].num(0) > s.walk[m].back().first) s.walk[m].push_back({ t[0].num(0), to });
+            const Vec to { far(t[1], 0), far(t[2], 0), far(t[3], 45) };
+            const double when = std::clamp(t[0].num(0), 0., 1e6);
+            if (s.walk[m].empty() || when > s.walk[m].back().first + 1e-6) s.walk[m].push_back({ when, to });
         }
     }
     for (const Json& t : j["flings"].items()) { // [when, which, x, y, z, how fast: x, y, z, how it turns: x, y, z]
         if (s.flings.size() >= MOST_FLINGS) break;
         const auto v = [&](int k, float most) { return std::clamp(float(t[size_t(k)].num(0)), -most, most); };
         Spec::Fling f;
-        f.at = t[0].num(0); f.what = std::clamp(t[1].integer(0), 0, int(thrown::WHATS) - 1);
+        f.at = std::clamp(t[0].num(0), 0., 1e6); f.what = std::clamp(t[1].integer(0), 0, int(thrown::WHATS) - 1);
         f.from = { { v(2, 1800), v(3, 1800), v(4, 1800) }, {} };
         f.v = { v(5, 3000), v(6, 3000), v(7, 3000) }; f.spin = { v(8, 60), v(9, 60), v(10, 60) };
         s.flings.push_back(f);
     }
+    std::stable_sort(s.flings.begin(), s.flings.end(), [](const Spec::Fling& a, const Spec::Fling& b) { return a.at < b.at; });
     return out;
 }
 
 // ------------------------------------------------------------------------------------------------ the table, running
 constexpr int PACE = 12;       // how many times as fast as the song the table goes to where the song has jumped, played live: it does so much and no more in one block
 constexpr int KEPT = 16;       // places a round is kept at
+constexpr double ROUNDS = 16 * 64; // sixteenths: the longest round there is, and as much as is asked for at once (hits)
 constexpr size_t BODY = 2304;  // the most a thing's body may be, in bytes
 
 // what the audio thread has written down for whoever asks on another: the last whole one. The writer never waits; a reader who is overtaken reads again
@@ -277,18 +304,22 @@ struct Unit::State {
     float pourX = 0, pourY = 0, grams = 0;
     // What was thrown and lies about, as the song has it: bodies of nobody's. And what is in the air: a hand's, not the song's, so it goes on
     // over the end of a round and wherever the song jumps. Once it lies still the page writes it down, and it is one of the song's
-    struct Toss { std::atomic<int> is { Unit::Lain::NONE }; uint32_t n = 0; int what = 0, one = -1, on = -1; std::atomic<int> body { -1 }; Pose at; Vec v, spin; float secs = 0; };
+    // Whoever throws writes down n and `asked`, and says ASKED. From then on it is the audio thread's, which has its own copy of all that (`own`) and says where it came to lie
+    // (`at`, `on`) before it says LIES. Whoever throws may take it again when it is over and no body belongs to it any more
+    struct Asked { int what = 0, one = -1; Pose at; Vec v, spin; };
+    struct Toss { std::atomic<int> is { Unit::Lain::NONE }, body { -1 }; uint32_t n = 0; Asked asked; Pose at; int on = -1; Asked own; float secs = 0; };
     static constexpr int TOSSES = 4;
     static constexpr float UNSAID = 10;
     static constexpr float LONGEST = 8;                           // seconds. Whatever still rolls then is taken as it is
     Toss toss[TOSSES];
     Spec::Lies lies[MOST_THROWN]; int lying = 0;
     int laid[MOST_THROWN];
+    bool byHand = false; // something was thrown since the round began: how it all stands by now is not only the song's doing
     void scatter() {
         w.self = -1;
         for (int i = 0; i < lying; ++i) {
             bool taken = false; // (it is the one that is in the air)
-            for (const Toss& q : toss) taken = taken || (q.one == i && (q.is.load() == Lain::FLIES || q.is.load() == Lain::LIES));
+            for (const Toss& q : toss) taken = taken || ((q.is.load() == Lain::FLIES || q.is.load() == Lain::LIES) && q.own.one == i);
             laid[i] = taken ? -1 : thrown::put(w, bodies, lies[i].what, lies[i].at);
             if (laid[i] >= 0) bodies.sleeps(laid[i]);
         }
@@ -296,7 +327,7 @@ struct Unit::State {
     void scatter(const Spec& s) { // the song has other ones
         if (std::equal(lies, lies + lying, s.thrown.begin(), s.thrown.end())) return;
         for (int i = 0; i < lying; ++i) if (laid[i] >= 0) bodies.take(laid[i]);
-        for (Toss& q : toss) if (q.is.load() == Lain::LIES) { if (q.body >= 0) bodies.take(q.body); q.body = q.one = -1; }
+        for (Toss& q : toss) if (q.is.load() == Lain::LIES && q.body >= 0) { bodies.take(q.body); q.own.one = -1; q.body = -1; }
         lie(s);
         scatter();
     }
@@ -306,9 +337,10 @@ struct Unit::State {
     void fly() {
         for (Toss& q : toss) if (q.is.load(std::memory_order_acquire) == Lain::ASKED) {
             w.self = -1;
-            q.secs = 0; q.is.store(Lain::FLIES);
-            if (q.one >= 0 && q.one < lying && laid[q.one] >= 0) { bodies.take(laid[q.one]); laid[q.one] = -1; }
-            q.body = thrown::put(w, bodies, q.what, q.at, q.v, q.spin);
+            q.own = q.asked;
+            q.secs = 0; q.is.store(Lain::FLIES); byHand = true;
+            if (const int one = q.own.one; one >= 0 && one < lying && laid[one] >= 0) { bodies.take(laid[one]); laid[one] = -1; }
+            q.body = thrown::put(w, bodies, q.own.what, q.own.at, q.own.v, q.own.spin);
             if (q.body < 0) q.is.store(Lain::GONE);
             idle = 0;
         }
@@ -317,12 +349,12 @@ struct Unit::State {
     bool catches() {
         bool any = false;
         for (Toss& q : toss) if (q.is.load() == Lain::FLIES && q.body >= 0) {
-            if (bodies.there(q.body)) { const Moving& m = bodies.of(q.body); q.at = m.is; q.v = m.v; q.spin = m.spin; bodies.take(q.body); any = true; }
+            if (bodies.there(q.body)) { const Moving& m = bodies.of(q.body); q.own.at = m.is; q.own.v = m.v; q.own.spin = m.spin; bodies.take(q.body); any = true; }
             q.body = -1;
         } else if (q.is.load() == Lain::LIES) q.body = -1; // (nobody has written it down)
         return any;
     }
-    void releases() { w.self = -1; for (Toss& q : toss) if (q.is.load() == Lain::FLIES && q.body < 0) q.body = thrown::put(w, bodies, q.what, q.at, q.v, q.spin); }
+    void releases() { w.self = -1; for (Toss& q : toss) if (q.is.load() == Lain::FLIES && q.body < 0) { q.body = thrown::put(w, bodies, q.own.what, q.own.at, q.own.v, q.own.spin); byHand = true; } }
     void lands() {
         for (Toss& q : toss) if (q.is.load(std::memory_order_relaxed) == Lain::FLIES) {
             if (!bodies.there(q.body)) { q.body = -1; q.is.store(Lain::GONE, std::memory_order_release); continue; }
@@ -342,6 +374,10 @@ struct Unit::State {
         Knock knocks[World::MOST_KNOCKS];
         int nKnocks = 0;
         World::Limbs limbs[MOST_THINGS];
+        Vec mic[2];
+        int laid[MOST_THROWN], flung = 0;
+        std::pair<int, int> leant[MOST_THINGS]; int nLeant = 0;
+        double clock = 0;                     // where the bodies' time was, where none of them were there
         unsigned char body[MOST_THINGS][BODY];
         int64_t album = -1; size_t pages = 0; // where the bodies are in it, and how much of it is this place's. -1: nobody's were there. -2: there was no room for them, or another round has it by now
     };
@@ -368,21 +404,22 @@ struct Unit::State {
         boards.provision(sr, 0.07f);
         rings.provision(sr); bodies.rate(sr);
         static_assert(sizeof(Shard) % 4 == 0 && std::is_trivially_copyable_v<Shard>);
-        shards.make(MOST_SHARDS * 2 * sizeof(Shard) / 4);
+        shards.make(MOST_SHARDS * sizeof(Shard) / 4);
         w.bodies = &bodies; w.rings = &rings;
         band.provision(sr); band.rest();
+        size_t n = 1024;
+        while (double(n) < sr * 0.045) n *= 2; // (fifteen metres of air. For every place there is: whoever comes to stand there while it plays finds it)
+        for (Air& a : w.air) a.line.assign(n, 0.f);
         for (auto& a : made)
             for (auto& p : a) p.store(nullptr, std::memory_order_relaxed);
     }
     ~State() { for (auto& a : made) for (auto& p : a) delete p.load(); for (auto& p : wear) delete p.load(); }
 
     void provision(const Spec& s) {
-        size_t n = 1024;
-        while (double(n) < sr * 0.045) n *= 2; // (fifteen metres of air)
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
-            if (k->out && w.air[i].line.empty()) w.air[i].line.assign(n, 0.f);
+
             auto& at = made[i][k - KIND];
             if (k->wears && !wear[i].load(std::memory_order_acquire)) { auto p = std::make_unique<Page>(); p->make(MOST_WORN * 3); wear[i].store(p.release(), std::memory_order_release); }
             if (!k->make || at.load(std::memory_order_acquire)) continue;
@@ -401,23 +438,42 @@ struct Unit::State {
     void says(int n, bool now) {
         if ((unsaid += n) < int(sr * 0.01) && !now) return;
         unsaid = 0;
-        Shard all[MOST_SHARDS * 2];
-        const int many = bodies.broken(w, all, MOST_SHARDS * 2);
+        Shard all[MOST_SHARDS];
+        const int many = bodies.broken(w, all, MOST_SHARDS);
         if (many || hurt) shards.write(all, size_t(many) * sizeof(Shard) / 4);
         hurt = many > 0;
         float list[MOST_WORN * 3];
         for (int i = 0; i < w.things; ++i) if (Page* p = wear[i].load(std::memory_order_acquire); p && w.thing[i]) p->write(list, size_t(w.thing[i]->worn(list, MOST_WORN)) * 3);
     }
 
+    // What the song throws, as it was when the round was reckoned so far. Another one where that is over already, or one gone: what came of it is wrong, and the table goes back to
+    // before it and comes here again (`again`). The places kept before that are still good, if nothing else of the song is another
+    Spec::Fling flings_[MOST_FLINGS]; int many = 0, flung = 0; // (flung: how many of them have gone in this round)
+    uint64_t rest = 0; float bars = 0; bool again = false;
+    void throws(const Spec& s, uint32_t was_, bool first) {
+        const int n = int(s.flings.size());
+        int same = 0; while (same < std::min(n, many) && s.flings[size_t(same)] == flings_[same]) ++same;
+        double early = 1e18; // (the first that is another)
+        if (same < n) early = s.flings[size_t(same)].at;
+        if (same < many) early = std::min(early, flings_[same].at);
+        if (!first && (s.bars != bars || early < double(w.now) * STEP * w.inc16)) again = true;
+        if (!first && s.rest == rest) for (Place& p : kept) if (p.serial == was_ && double(p.step) * STEP * p.inc16 <= early) p.serial = s.serial;
+        std::copy_n(s.flings.begin(), n, flings_); many = n; rest = s.rest; bars = s.bars;
+    }
+    // all that is broken of those, as the song has it
+    void broken(const Spec& s, int i) { bodies.breaks(w, s.broken.data(), int(s.broken.size()), i); }
+
     // ---- what the song says now, taken over at the start of a block
     void take(const Spec& s, bool running) {
         if (s.serial == serial) return;
         const bool first = serial == 0;
         uint32_t mended = 0;
+        const uint32_t before = serial;
         serial = s.serial;
         w.sr = sr; w.dt = float(STEP / sr);
         w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
         w.things = s.things;
+        throws(s, before, first);
         room = s.room;
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
@@ -446,11 +502,11 @@ struct Unit::State {
             for (Loose& q : w.loose) if (q.on && q.from == i) q.on = 0;
             bodies.gather(i);
             stand(s, i);
-            if (w.thing[i] && !first) { w.thing[i]->reset(); for (const Shard& q : s.broken) if (q.slot == i) bodies.breaks(w, q); start(i); }
+            if (w.thing[i] && !first) { w.thing[i]->reset(); broken(s, i); start(i); }
         }
         for (int i = 0; i < s.things; ++i) if (mended >> i & 1 && w.thing[i]) { // (whole again, or as broken as the song says)
             bodies.gather(i);
-            for (const Shard& q : s.broken) if (q.slot == i) bodies.breaks(w, q);
+            broken(s, i);
             start(i, true, true);
         }
         leads(s);
@@ -459,8 +515,9 @@ struct Unit::State {
         pourX = s.pourX;
         pourY = s.pourY;
         if (!running) {
-            if (first) restart(s, 0);
+            if (first || again) restart(s, first ? 0 : round);
             else if (poured) pour(s);
+            again = false;
         }
         if (!first) scatter(s);
         idle = 0;
@@ -490,7 +547,6 @@ struct Unit::State {
     void restart(const Spec& s, long r) {
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset(); rings.reset(); band.rest();
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
-        for (int m = 0; m < 2; ++m) mic[m] = micAt(s, m);
         for (int i = 0; i < s.things; ++i) {
             w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
@@ -502,23 +558,37 @@ struct Unit::State {
     // even when a key is released or struck again on this sample.
     void beginRound(const Spec& s, long r, int held = -1, bool goesOn = true) {
         idle = 0;
-        round = r;
+        round = r; flung = 0;
+        for (int m = 0; m < 2; ++m) mic[m] = micAt(s, m);
         const double gone = (double(w.now - 1) * STEP + w.span) / sr; // (how long the round was that is over)
         w.now = 0;
         for (auto& l : w.limbs) l = {};
         w.nPresses = 0;
         w.nHits = w.nKnocks = 0;
         w.jolt = 0;
+        nLeant = 0;
+        byHand = false;
         const bool caught = catches(), rolls = goesOn && bodies.free();
         const auto goes = [&](int slot) { return rolls && slot >= 0 && slot < s.things && w.thing[slot] && w.thing[slot]->carries(); };
         for (Loose& q : w.loose) if (q.on && !goes(q.from)) q.on = 0;
         for (int i = -1; i < MOST_THINGS; ++i) if (!goes(i)) bodies.gather(i);
-        for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
+        for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, handWas, 1); }
         if (bodies.free()) bodies.seam(gone); else { for (int i = -1; i < MOST_THINGS; ++i) bodies.gather(i); bodies.bare(w); }
-        for (const Shard& b : s.broken) if (!bodies.built(b.slot)) bodies.breaks(w, b);
+        for (int i = 0; i < s.things; ++i) if (!bodies.built(i)) broken(s, i);
         for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held || carries >> s.order[k] & 1, goesOn);
         pour(s);
         lie(s);
+        scatter();
+        if (caught) releases();
+    }
+    // The bodies have used up their memory (Bodies::full: a great many have come and gone in one round). What the song puts there is put there anew, as at a seam;
+    // what else lay about is gone. It is so at the same step, whoever comes by there
+    void mends(const Spec& s) {
+        const bool caught = catches();
+        for (Loose& q : w.loose) q.on = 0;
+        bodies.bare(w);
+        for (int i = 0; i < s.things; ++i) broken(s, i);
+        for (int k = 0; k < s.many; ++k) start(s.order[k], true, true);
         scatter();
         if (caught) releases();
     }
@@ -531,7 +601,7 @@ struct Unit::State {
         }
     }
     void keep(const Spec& s) {
-        if (tossing()) return; // (that is not the song's)
+        if (byHand || tossing()) return; // (that is not the song's)
         const long per = std::max(1L, long(16 * s.bars / w.inc16 / STEP) / KEPT);
         if (w.now % per || w.now / per >= KEPT) return;
         Place& p = kept[size_t(w.now / per)];
@@ -542,9 +612,12 @@ struct Unit::State {
         std::copy_n(w.knocks, World::MOST_KNOCKS, p.knocks);
         p.nKnocks = w.nKnocks;
         std::copy_n(w.limbs, MOST_THINGS, p.limbs);
+        std::copy_n(mic, 2, p.mic); std::copy_n(laid, MOST_THROWN, p.laid); p.flung = flung;
+        std::copy_n(leant, MOST_THINGS, p.leant); p.nLeant = nLeant;
+        p.clock = bodies.clock();
         for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(p.body[i], t->body(), t->bodySize());
         const size_t n = bodies.size();
-        if (!bodies.any() && bodies.still()) { p.album = -1; return; }
+        if (bodies.empty()) { p.album = -1; return; }
         if (p.album < 0 || p.pages < n) { // (a little over, for when it comes by here again)
             p.pages = n + n / 8;
             p.album = filled + p.pages <= bodies.pages() ? int64_t(filled) : -2;
@@ -567,18 +640,23 @@ struct Unit::State {
             if (p.serial == s.serial && p.round == r && p.album > -2 && p.step > 0 && p.step <= target && std::fabs(p.inc16 - inc) < 1e-12 && (!best || p.step > best->step)) best = &p;
         const double start = double(r) * all;
         w.pos16 = start;
-        if (kept[0].round != r || kept[0].serial != s.serial) forget();
+        if (!best && (kept[0].round != r || kept[0].serial != s.serial)) forget(); // (not from under the one that it goes to)
         freed = catches() || (coming && freed);
         restart(s, r);
         if (best) {
             w.now = best->step;
-            std::copy_n(best->put, MOST_THINGS, w.put); // (kept by the same song's text, so what they point to is there)
+            for (int i = 0; i < s.things; ++i) { // (kept by the same song's text, but for what it throws: what they point to is where this one has it)
+                Put& p = w.put[i]; p = best->put[i];
+                p.roll = s.put[i].roll; p.worn = s.put[i].worn;
+            }
             std::copy_n(&best->raw[0][0], MOST_THINGS * MOST_DIALS, &raw[0][0]);
             std::copy_n(best->loose, MOST_LOOSE, w.loose);
             std::copy_n(best->knocks, World::MOST_KNOCKS, w.knocks);
             w.nKnocks = best->nKnocks;
-            if (best->album >= 0) bodies.back(bodies.album() + best->album);
+            if (best->album >= 0) bodies.back(bodies.album() + best->album); else bodies.clock(best->clock);
             std::copy_n(best->limbs, MOST_THINGS, w.limbs);
+            std::copy_n(best->mic, 2, mic); std::copy_n(best->laid, MOST_THROWN, laid); flung = best->flung;
+            std::copy_n(best->leant, MOST_THINGS, leant); nLeant = best->nLeant;
             for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), best->body[i], t->bodySize());
         }
         coming = true;
@@ -622,7 +700,7 @@ struct Unit::State {
         if (hands) for (int h = 0; h < HANDS; ++h) held = held || s.hand[h].thing == i;
         for (int d = 0; d < to.kind->many; ++d) {
             float want = s.raw[i][d];
-            if (w.running && s.laned[i] >> d & 1) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
+            if (w.running && s.lane[i][d] >= 0) want = laneAt(s.lanes[size_t(s.lane[i][d])], w.pos16, want);
             if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
             float& at = raw[i][d];
             if (at == want) continue;
@@ -671,12 +749,16 @@ struct Unit::State {
         const float f = float((pos - last->first) / (next->first - last->first));
         return last->second + (next->second - last->second) * (f * f * (3 - 2 * f));
     }
-    // what the song throws in this step
+    // what the song throws in this step: each at its own sample of the round, and once
     void flings(const Spec& s) {
-        const double pos = w.pos16 - double(round) * 16 * double(s.bars), to = pos + double(w.span) * w.inc16;
-        for (const Spec::Fling& f : s.flings) if (f.at >= pos && f.at < to) {
+        if (flung >= int(s.flings.size()) || !(w.inc16 > 0)) return;
+        const long now = long(std::floor((w.pos16 - double(round) * 16 * double(s.bars)) / w.inc16 + 1e-4));
+        for (; flung < int(s.flings.size()); ++flung) {
+            const Spec::Fling& f = s.flings[size_t(flung)];
+            const long late = long(std::floor(f.at / w.inc16 + 1e-4)) - now;
+            if (late >= w.span) return;
             w.self = -1;
-            thrown::put(w, bodies, f.what, f.from, f.v, f.spin);
+            thrown::put(w, bodies, f.what, f.from, f.v, f.spin, float(std::max(0L, late)));
         }
     }
     void step(const Spec& s, const float* hands, bool keeps) {
@@ -698,6 +780,7 @@ struct Unit::State {
         tellKnocks();
         if (!w.silent) rings.step(w.span);
         bodies.step(w);
+        if (bodies.full()) mends(s);
         if (!w.silent) lands();
         for (Loose& q : w.loose) if (q.on) {
             const Moving& m = bodies.of(q.body);
@@ -753,8 +836,9 @@ struct Unit::State {
             else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { mixL[x] += in[i].l[0][x]; mixR[x] += in[i].r[0][x]; } // the way out
             float pk = 0;
-            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(out[i].l[e][x]), std::fabs(out[i].r[e][x])));
-            if (!k.out) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(in[i].l[0][x]), std::fabs(in[i].r[0][x])));
+            const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
+            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
+            if (!k.out) for (int x = 0; x < n; ++x) { up(in[i].l[0][x]); up(in[i].r[0][x]); }
             if (!(pk < 64)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
             loud[i] = std::max(pk, loud[i] * (1 - 0.0004f * float(n)));
             for (size_t c = 0; c < s.strings.size(); ++c) {
@@ -801,7 +885,7 @@ struct Unit::State {
             R[x] = std::isfinite(b) ? std::clamp(b, -4.f, 4.f) : 0.f;
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
-        if (std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)
+        if (into + n >= w.span && std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)
         w.next += uint32_t(n);
         w.samples = 0;
         w.nHits = 0;
@@ -850,6 +934,8 @@ struct Unit::State {
     void run(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         if (bodies.adopt()) { bodies.bare(w); for (Place& p : kept) p.serial = 0; } // (from here on something can go about)
         const bool other = s.serial != serial;
+        bool moved = false;
+        for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         take(s, clk.running);
         fly();
         sit(s, c);
@@ -857,12 +943,10 @@ struct Unit::State {
         const double all = 16. * double(s.bars);
         w.reel = s.tape >= 0 ? c.reel : nullptr;
         w.reelAt = 0;
-        bool moved = false;
-        for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         if (moved) idle = 0;
         const long most = c.live ? long(PACE) * std::max(1, n / STEP) : LONG_MAX;
         if (!clk.running && coming) { coming = false; if (freed) releases(); left = 0; }
-        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01 || (coming && clk.pos16 >= double(round + 1) * all - 1e-9))) { w.running = true; keys(s, c); jump(s, clk.pos16, clk.inc16, hands, most); idle = 0; }
+        if (clk.running && (!ran || again || std::fabs(clk.pos16 - expect) > 0.01 || (coming && clk.pos16 >= double(round + 1) * all - 1e-9))) { w.running = true; again = false; keys(s, c); jump(s, clk.pos16, clk.inc16, hands, most); idle = 0; }
         else if (coming) { keys(s, c); comes(s, clk.pos16, clk.inc16, hands, most); }
         else if (!clk.running && ran) idle = 0;
         w.running = clk.running;
@@ -1026,13 +1110,14 @@ uint32_t Unit::toss(int what, Pose at, Vec v, Vec spin, int one) {
     State* t = state.load();
     if (!t || what < 0 || what >= thrown::WHATS) return 0;
     State::Toss* q = nullptr; uint32_t last = 0;
-    for (State::Toss& o : t->toss) { last = std::max(last, o.n); if (const int is = o.is.load(std::memory_order_acquire); is != Lain::ASKED && is != Lain::FLIES && o.body < 0 && (!q || o.n < q->n)) q = &o; }
+    for (State::Toss& o : t->toss) { last = std::max(last, o.n); if (const int is = o.is.load(std::memory_order_acquire); is != Lain::ASKED && is != Lain::FLIES && o.body.load(std::memory_order_acquire) < 0 && (!q || o.n < q->n)) q = &o; }
     if (!q) return 0;
     t->bodies.make();
-    q->n = last + 1; q->what = what; q->one = one; q->at = at; q->v = v; q->spin = spin;
+    q->n = last + 1; q->asked = { what, one, at, v, spin };
     q->is.store(Lain::ASKED, std::memory_order_release);
     return q->n;
 }
+bool Unit::moves() const { Reader reader(*this); const State* t = state.load(); return t && t->bodies.exists(); }
 Unit::Lain Unit::lain(uint32_t n) const {
     Reader reader(*this);
     Lain l;
@@ -1121,10 +1206,11 @@ bool goes(const Spec& s) {
 
 std::vector<Hit> hits(const Spec& s, int which, double from16, double to16, double bpm, double sr, int note, bool held) {
     std::vector<Hit> out;
+    from16 = std::clamp(from16, 0., 1e6); to16 = std::min(to16, from16 + ROUNDS);
     const auto t = std::make_unique<Unit::State>(sr);
     t->provision(s);
     if (t->bodies.adopt()) t->bodies.bare(t->w);
-    t->take(s, true);
+    t->take(s, true); t->again = false;
     World& w = t->w;
     w.running = true;
     const double inc = bpm / 15 / sr;

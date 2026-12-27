@@ -47,15 +47,12 @@ test('water, a delayed impulse and contact with the four shapes', () => {
 
 test('a rolling ball hits the end of a harp, but clears the space beside it', async () => {
   const roll = async (y, turn) => {
-    const e = await start(table([
-      ['ball', 0, 0, { BAT: 100, PUSH: 70 }],
-      ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],
-      ['harp', 210, y, {}, turn],
-    ]));
-    e.render(7);
-    return e.status().tabletop.loose[0][1];
+    const e = await start(table([['harp', 210, y, {}, turn]]), { note: null });
+    e.call('tabletopThrow', 0, 0, 1, [100, 4, 3.4], [300, 0, 0], [0, 0, 0], [0, 0, 0, 1], -1); // (a tennis ball, along the table)
+    let far = 0; for (let i = 0; i < 20; ++i) { e.render(0.1); far = Math.max(far, e.status().tabletop.bodies.find(b => b[1] === -1)?.[3] ?? 0); }
+    return far;
   };
-  assert(await roll(56, 0) < 200);
-  assert(await roll(56, 90) > 225);
-  assert(await roll(7, 180) < 200);
+  { const far = await roll(56, 0); assert(far < 200, String(far)); }
+  { const far = await roll(56, 90); assert(far > 225, String(far)); }
+  { const far = await roll(7, 180); assert(far < 200, String(far)); }
 });

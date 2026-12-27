@@ -42,9 +42,9 @@ class Rings {
         float l = std::max({ size.x, size.y, size.z }), t = std::min({ size.x, size.y, size.z }), w = std::max(0.1f, size.x + size.y + size.z - l - t);
         t = std::max(0.05f, t);
         const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bend = 1.028f * t;
-        const float thick = 1 / std::sqrt(1 + 12 * t * t / (l * l)); // (what is as thick as it is long does not bend like a bar)
-        const float hz[MODES] = { bend * speed / (l * l) * thick, 2.757f * bend * speed / (l * l) * thick, bend * wide / (w * w), 5.404f * bend * speed / (l * l) * thick,
-            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bend * speed / (l * l) * thick, 2.757f * bend * wide / (w * w), 1.35f * t / (l * w) * std::sqrt(speed * wide) };
+        const float thick = 1 / std::sqrt(1 + 12 * t * t / (l * l)), stout = 1 / std::sqrt(1 + 12 * t * t / (w * w)); // (what is as thick as it is long does not bend like a bar, nor what is as thick as it is wide across that)
+        const float hz[MODES] = { bend * speed / (l * l) * thick, 2.757f * bend * speed / (l * l) * thick, bend * wide / (w * w) * stout, 5.404f * bend * speed / (l * l) * thick,
+            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bend * speed / (l * l) * thick, 2.757f * bend * wide / (w * w) * stout, 1.35f * t / (l * w) * std::sqrt(speed * wide) };
         v.many = 0;
         const float area = l * w;
         for (int i = 0; i < MODES; ++i) {
@@ -102,6 +102,7 @@ class Rings {
                 }
             }
             const int m = to - from;
+            const bool ends = into + to >= lasted; // (what has died away is let go where the step ends, and not where the host happens to cut it)
             float y[STEP];
             for (Voice& v : voice) if (v.who >= 0) {
                 std::fill_n(y, m, 0.f);
@@ -109,11 +110,12 @@ class Rings {
                 for (int k = 0; k < v.many; ++k) {
                     float re = v.re[k], im = v.im[k]; const float c = v.c[k], s = v.s[k];
                     for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
-                    World::settle(re); World::settle(im); v.re[k] = re; v.im[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
+                    if (ends) { World::settle(re); World::settle(im); }
+                    v.re[k] = re; v.im[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
                 }
-                v.loud = most;
+                if (ends) v.loud = most;
                 for (int i = 0; i < m; ++i) { l[from + i] += y[i] * v.l; r[from + i] += y[i] * v.r; }
-                if (most < 1e-6f) v = {};
+                if (ends && most < 1e-6f) v = {};
             }
             if (board > 0) {
                 std::fill_n(y, m, 0.f);
@@ -121,9 +123,10 @@ class Rings {
                 for (int k = 0; k < BOARD; ++k) {
                     float re = bre[k], im = bim[k]; const float c = bc[k], s = bs[k];
                     for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
-                    World::settle(re); World::settle(im); bre[k] = re; bim[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
+                    if (ends) { World::settle(re); World::settle(im); }
+                    bre[k] = re; bim[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
                 }
-                board = most < 1e-6f ? 0 : most;
+                if (ends) board = most < 1e-6f ? 0 : most;
                 for (int i = 0; i < m; ++i) { l[from + i] += y[i] * bl[0]; r[from + i] += y[i] * br[0]; }
             }
             for (Click& c : click) if (c.at >= 0) for (int i = 0; i < m; ++i) {

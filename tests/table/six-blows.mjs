@@ -1,6 +1,6 @@
-// Six blows on the Table as wave files, to be heard without being told which is which.
-//   S88_ENGINE_DIR=build/mine node tests/table/six-blows.mjs DIR [--blind]
-// --blind: they are called 1.wav to 6.wav in an order by chance, and key.txt says which is which. All 8 dB under what the engine gives, which goes over full scale.
+// Six blows on the Table as wave files, to be heard without being told which is which, and with --air two stretches of "Air, with bricks".
+//   S88_ENGINE_DIR=build/mine node tests/table/six-blows.mjs DIR [--blind] [--air]
+// --blind: they are called 1.wav to 6.wav in an order by chance, and key.txt says which is which. All 8 dB under what the engine gives, which goes over full scale, and the two stretches 14.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { table, start, peak, rms, db, T } from './harness.mjs';
@@ -10,11 +10,11 @@ import { with_ } from './players.mjs';
 const RATE = 48000, [dir] = process.argv.slice(2).filter(a => !a.startsWith('--')), blind = process.argv.includes('--blind');
 if (!dir) { console.error('node tests/table/six-blows.mjs DIR [--blind]'); process.exit(1); }
 const DOWN = 0.4; // (they go over full scale, and all come down alike)
-const wave = ({ L, R }) => {
+const wave = ({ L, R, down = DOWN }) => {
   const b = Buffer.alloc(44 + L.length * 6); b.write('RIFF'); b.writeUInt32LE(b.length - 8, 4); b.write('WAVEfmt ', 8);
   [[16, 4, 16], [1, 2, 20], [2, 2, 22], [RATE, 4, 24], [RATE * 6, 4, 28], [6, 2, 32], [24, 2, 34]].forEach(([v, n, at]) => b.writeUIntLE(v, at, n));
   b.write('data', 36); b.writeUInt32LE(L.length * 6, 40);
-  for (let i = 0; i < L.length; ++i) [L[i], R[i]].forEach((v, k) => b.writeIntLE(Math.round(Math.max(-1, Math.min(1, v * DOWN)) * 8388607), 44 + i * 6 + k * 3, 3));
+  for (let i = 0; i < L.length; ++i) [L[i], R[i]].forEach((v, k) => b.writeIntLE(Math.round(Math.max(-1, Math.min(1, v * down)) * 8388607), 44 + i * 6 + k * 3, 3));
   return b;
 };
 /** dials in their own units */
@@ -38,6 +38,12 @@ const BLOWS = {
   'boot on bass drum': () => works(table([['kick'], ['boot', 7, 56, dials('boot', { EVERY: 0, AT: 25, FORCE: 900, TOE: 0, REACH: 60 }), 270], ['out', 120, 0]], [[0, 0, 2, 0]]), {}, 4),
   'breaking pane': () => thrown([['pane'], ['out', 60, 60]], 'brick', [4, 60, 24], [0, -500, 60], 4),
 };
+/** so many seconds of that start, from the bar before them on */
+const air = async (from, to) => {
+  const p = T.START.find(q => q.id === 'bricks'), bar = 240 / p.brings.bpm, first = Math.floor(from / bar), e = await start(T.state(p), { note: null, bars: 32, bpm: p.brings.bpm, from: first });
+  e.render(from - first * bar); return { ...e.render(to - from), e, down: DOWN / 2 };
+};
+if (process.argv.includes('--air')) Object.assign(BLOWS, { 'air 60 to 78': () => air(60, 78), 'air 105 to 125': () => air(105, 125) });
 
 mkdirSync(dir, { recursive: true });
 const names = Object.keys(BLOWS), order = names.map((_, i) => i); if (blind) for (let i = order.length - 1; i > 0; --i) { const k = Math.floor(Math.random() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
