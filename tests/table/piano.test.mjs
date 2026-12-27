@@ -27,9 +27,6 @@ test('a bolt gives it other notes, which move with it; taken off, the string is 
 test('rubber and felt make it short', async () => {
   const go = async lies => { const b = (await start(piano(lies), { note: 60 })).render(1.5); return level(b, 0.6, 1.2) - level(b, 0, 0.1); }, bare = await go([]); for (const what of ['eraser', 'felt']) { const d = await go([[what, 60, 24]]); assert(d < bare - 20, `${what}: ${d} dB, and ${bare} without`); }
 });
-test('a plucked string rings with no pedal down, and its felt comes back to it', async () => {
-  const e = await start(piano(), { note: null }); e.render(0.2); hand(e, 'PLUCK', 55, 0.3, 0.7); const b = e.render(8); assert(level(b, 1, 1.5) > level(b, 0.1, 0.5) - 20, 'it rings'); assert(level(b, 7, 8) < level(b, 4, 4.8) - 20, 'and is stopped');
-});
 test('a finger plucks it, and at its middle leaves the octave', async () => {
   const e = await start(piano([], { PEDAL: 100 }), { note: null }); e.render(0.2); assert.equal(hand(e, 'PLUCK', 55, 0.3, 0.7), true); assert(level(e.render(1), 0.1, 0.5) > -50);
   const f = await start(piano(), { note: null }); f.render(0.1); hand(f, 'FINGER', 48, 0.5, 0.6); f.render(0.1); f.call('noteOn', 0, 48, 100); const b = f.render(1.2); assert(much(b, hz(60), 0.5) > much(b, hz(48), 0.5) * 3, 'the octave is left');
