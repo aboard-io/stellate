@@ -9,7 +9,7 @@ import { held, whole } from './room.mjs';
 
 const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table';
 await mkdir(shots, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ args: ['--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 400)));

@@ -2,9 +2,9 @@
 //   node tests/table/piano.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, table, change, rms, db, T, M, SR, peak } from './harness.mjs';
+import { standard, start, table, change, rms, db, T, M, SR, peak, same } from './harness.mjs';
 
-standard('piano', { silent: {} });
+standard('piano', { silent: {}, near: 3e-5 }); // (its strings ring for seconds, and what is led in shakes them)
 
 /** a piano and the way out, with things on its strings */
 const piano = (lies = [], set = {}, more = []) => { const s = table([['piano', 0, 0, set], ['out', 80, 0], ...more], [[0, 0, 1, 0]], { from: 'KEYS', chosen: 0 }); return T.state({ ...s, things: s.things.map(t => (t.kind === 'piano' ? { ...t, lies } : t)) }); };
@@ -44,4 +44,9 @@ test('what lies there is saved with the song, a dozen at most, clear of the hamm
 test('sixteen notes and five things on the strings: what they cost', async () => {
   const lies = [['bolt', 48, 31], ['screw', 51, 30], ['eraser', 60, 24], ['paper', 67, 40], ['chain', 72, 40]], e = await start(piano(lies), { note: null }), none = await start(piano(), { note: null }); none.render(1); const base = none.render(4).ms / 40;
   for (let i = 0; i < 16; ++i) e.call('noteOn', 0, 40 + i * 2, 100); e.render(0.3); const on = e.render(4).ms / 40; console.log(`  16 notes, 5 things: ${(on - base).toFixed(1)} % of a core`); assert(peak(e.render(0.5)) < 4);
+});
+
+test('from its keys it is the same to the last digit in blocks of any size, with things on its strings', async () => {
+  const go = async blocks => (await start(piano([['bolt', 48, 31], ['coin', 48, 50]]), { note: 48 })).render(3, blocks), a = await go([128]);
+  assert(peak(a) > 0.01); same(a, await go([64])); same(a, await go([128, 32, 256, 16]));
 });

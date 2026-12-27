@@ -33,10 +33,10 @@ constexpr Made MADE[WHATS + 1] = {
     { 1, true, 4.5e-3, 0.5e-6, 1.1e5, 0.06, 1, 0, 0, 0, 1e-3, 0.02 },         // a screw, its nut loose
     { 1, true, 4e-3, 1.2e-6, 5e3, 0.22, 1, 0, 0, 0.12, 9e-3, 0.5 },            // an eraser
     { 5, true, 0.7e-3, 0.4e-6, 0.8e3, 0.12, 1, 0, 0, 0.35, 12e-3, 0.4 },       // felt, woven through
-    { 1, false, 4e-3, 2.1e-7, 0.9e5, 0, 0.6, 0, 0.004, 0, 3e-3, 0.004 },   // a coin
-    { 5, false, 0.16e-3, 1.2e-8, 9e3, 0, 0.6, 60, 0.03, 0, 5e-3, 0.02 },      // paper
-    { 4, false, 1.1e-3, 1.2e-8, 1.6e5, 0, 0.7, 18, 0.004, 0, 1.2e-3, 0.004 }, // a chain
-    { 1, false, 2.7e-3, 7e-7, 5e3, 0, 0.78, 0, 0.0012, 0, 5e-3, 0 },          // a table tennis ball
+    { 1, false, 5e-3, 2.6e-7, 3e4, 0, 0.3, 12, 0.02, 0, 6e-3, 0.01 },        // a coin
+    { 5, false, 0.16e-3, 1.2e-8, 7e3, 0, 0.5, 60, 0.03, 0, 6e-3, 0.02 },      // paper
+    { 4, false, 1.1e-3, 1.2e-8, 3e4, 0, 0.35, 18, 0.012, 0, 4e-3, 0.008 },   // a chain
+    { 1, false, 2.7e-3, 7e-7, 5e3, 0, 0.6, 0, 0.003, 0, 5e-3, 0 },           // a table tennis ball
     { 1, true, 2e-3, 4e-7, 1.5e3, 0.5, 1, 0, 0, 1.1, 8e-3, 0.8 },             // a finger
 };
 constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its thread, and its mass
@@ -318,7 +318,7 @@ void Strings::meet(Hammer& a) {
             q.zr[4][n] += r * q.sr2[n] - i * q.si2[n]; q.zi[4][n] += r * q.si2[n] + i * q.sr2[n];
         }
         q.f += f * float(a.rest);
-        const double share = F / q.o.forceRef, kin = F * 0.1 * (a.own ? 0.3 : s88m::pow(share, q.o.knockPow)) * q.o.gain;
+        const double share = F / q.o.forceRef, kin = F * 0.075 * (a.own ? 0.3 : s88m::pow(share, q.o.knockPow)) * q.o.gain;
         for (int j = 0; j < CASE; ++j) cIn[j] += float(kin * q.o.knock[j]);
         gX += float(F * (a.own ? 1 : s88m::pow(share, q.o.boardPow)) * q.o.board * (a.own ? 0.3 : 1) * q.o.gain);
         ring = 1.5;
