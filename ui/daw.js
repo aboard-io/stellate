@@ -668,11 +668,13 @@ function clockOf({ steps, bpm, metre }) {
   lastPos = '';
   for (const [at, text] of [['.pos', say], ['.clock', clockTime(secs)]]) {
     const e = $(at);
-    if (e && e.textContent !== text) e.textContent = text;
+    if (e) worded(e, text);
   }
 }
 /** where the song is, on the display: the bar and beat, and the time since its start */
 let timed = { song: null, map: null }, shownTempo = {};
+/** other words where there were some: in the same text, which makes nothing new */
+const worded = (e, text) => { const was = e.firstChild; if (was?.nodeType === 3 && !was.nextSibling) { if (was.data !== text) was.data = text; } else e.textContent = text; };
 function clock(b) {
   if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
@@ -684,11 +686,11 @@ function clock(b) {
     if (speed?.isConnected && speed.textContent !== said) { speed.textContent = said; speed.parentElement.setAttribute('aria-label', tempoLabel(said)); }
     if (!was && !P.typing) followTempo?.(v);
   }
-  if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
+  if (text !== lastPos || e && !e.firstChild) { lastPos = text; if (e) worded(e, text); }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
   const secs = Math.max(0, timed.map?.at ? timed.map.at(b * 16) : b * 240 / (S().bpm || 120)), now = clockTime(secs);
-  if (c.textContent !== now) c.textContent = now;
+  worded(c, now);
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, lastPos = '', wasOn = false, wasWait = false;

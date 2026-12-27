@@ -52,16 +52,19 @@
 .bar.small .lcd .pos { font-size: 14px; min-width: 0; flex: 1; padding: 0 3px !important }
 
 /* ---- a meter: how loud something is now */
+/* What moves while a song plays (the meters, the clocks, the play line) has a small picture of its own. On the page's it made Safari
+   copy the whole window anew thirty times a second, three copies of it kept: docs/SOUND-BUFFER.md, What is drawn */
+.lvl, .lcd > :is(.pos, .clock) { will-change: transform }
 .lvl { position: relative; display: block; pointer-events: none; border-radius: 2px; background: #c9cdcb; overflow: hidden }
 .lvl-up { position: absolute; inset: 0; clip-path: inset(100% 0 0); background: linear-gradient(0deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 /* (the line is the highest peak of the last moment; a red end, that it was too loud) */
-.lvl-top { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #3c4348; opacity: 0 }
-.lvl.over .lvl-top { inset: 0 0 auto !important; height: 3px; background: var(--pl-hot); opacity: 1 !important }
+/* (as large as the meter, and cut to its line: nothing is laid out again) */
+.lvl-top { position: absolute; inset: 0; background: #3c4348; opacity: 0 }
+.lvl.over .lvl-top { clip-path: inset(0 0 calc(100% - 3px)) !important; background: var(--pl-hot); opacity: 1 !important }
 /* (one that lies down) */
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl { --flat: 1 }
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl-top { inset: 0 auto 0 0; width: 2px; height: auto }
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { inset: 0 0 0 auto !important; width: 3px; height: auto }
+:is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { clip-path: inset(0 0 0 calc(100% - 3px)) !important }
 
 /* ---- the head of the dock, and the tabs of a phone */
 .dockhead { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 3px; padding: 0 6px; background: var(--ground); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
