@@ -6,6 +6,7 @@ import { standard, start, change, peak, rms, db, SR, instrument } from './harnes
 
 standard('snare', { note: 38, silent: {}, air: true, edge: 12 });
 const snare = instrument('snare'), play = async (o, lies, n = 38, notes = [[0, n, 4]], secs = 0.6) => (await start(snare(o, lies), { notes })).render(secs), at = (b, from, to) => db(rms(b, from * SR, to * SR));
+/** how high its coins are, cm */ const flight = e => Array.from(e.status().tabletop.more).slice(26, 38).map(v => v / 10);
 const top = (o, lo = 60, hi = 900) => { let best = 0, hz = 0; const z = Math.floor(0.12 * SR); for (let f = lo; f < hi; f += 4) { let r = 0, i = 0; for (let n = 0; n < z; ++n) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / z), p = 2 * Math.PI * f * n / SR; r += o.L[n] * w * Math.cos(p); i += o.L[n] * w * Math.sin(p); } const v = Math.hypot(r, i); if (v > best) { best = v; hz = f; } } return hz; };
 const highs = o => { let d = 0, s = 0; for (let n = 1; n < 0.12 * SR; ++n) { d += (o.L[n] - o.L[n - 1]) ** 2; s += o.L[n] ** 2; } return 10 * Math.log10(d / s); };
 
@@ -15,7 +16,7 @@ test('a tighter skin is higher, and what lies on it brings it down', async () =>
 });
 test('a coin holds what it lies on: much in the middle, little at the rim', async () => { const o = { WIRES: 0 }, plain = peak(await play(o)), middle = peak(await play(o, [['coin', 40, 0]])), rim = peak(await play(o, [['coin', 40, 95]])); assert(middle < 0.8 * plain && rim > 0.85 * plain, `${plain} ${middle} ${rim}`); });
 test('a coin jumps, falls and bounces', async () => {
-  const e = await start(snare({}, [['coin', 10, 20]]), { notes: [[0, 38, 2]] }), up = []; for (let i = 0; i < 40; ++i) { e.render(0.03); up.push(e.status().tabletop.things[0][3 + 4]); }
+  const e = await start(snare({}, [['coin', 10, 20]]), { notes: [[0, 38, 2]] }), up = []; for (let i = 0; i < 40; ++i) { e.render(0.03); up.push(flight(e)[0]); }
   assert(Math.max(...up) > 2, up.join(' ')); assert.equal(up.at(-1), 0); let hops = 0; for (let i = 1; i < up.length; ++i) if (up[i] > up[i - 1] && (i < 2 || up[i - 1] <= up[i - 2])) ++hops; assert(hops >= 2, 'hops ' + hops);
 });
 test('a slit takes its ring', async () => { const whole = at(await play({ WIRES: 0 }), 0.03, 0.1), slit = at(await play({ WIRES: 0 }, [['slit', 34, 0]]), 0.03, 0.1); assert(slit < whole - 8, `${whole} ${slit}`); });
@@ -27,11 +28,12 @@ test('no two loud strokes are the same: in their sound more than in how loud the
   const sd = l => { const m = l.reduce((a, b) => a + b, 0) / l.length; return Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length); };
   for (let i = 0; i < F.length; ++i) { const v = sd(rows.map(r => r[i])); assert(v > 0.6 && v < 2.6, `${F[i]} Hz: ${v} dB`); } const tone = sd(rows.map(r => r[2] - r[0])); assert(tone > 0.8, 'and the high against the low ' + tone);
 });
-const strokes = async (ROLL, secs = 1.4) => { const e = await start(snare({ ROLL }), { note: null }), l = []; e.call('noteOn', 0, 38, 90); let was = [0, 0]; for (let i = 0; i * 64 < secs * SR; ++i) { e.render(64 / SR); const t = told(e), now = [t[0], t[10]]; for (const h of [0, 1]) if (now[h] !== was[h]) l.push({ at: i * 64 / SR, h, how: t[2] }); was = now; } return l; };
+const strokes = async (ROLL, secs = 1.4, n = 38) => { const e = await start(snare({ ROLL }), { note: null }), l = []; e.call('noteOn', 0, n, 90); let was = [0, 0]; for (let i = 0; i * 64 < secs * SR; ++i) { e.render(64 / SR); const t = told(e), now = [t[0], t[10]]; for (const h of [0, 1]) if (now[h] !== was[h]) l.push({ at: i * 64 / SR, h, how: t[2] }); was = now; } return l; };
 test('a roll is made of bounces: a hand drops its stick, and each time it comes back sooner and softer; then the other hand', async () => {
   const l = await strokes(70); assert(l.length > 22, l.length); const right = l.filter(q => q.h === 1); let runs = 0, i = 0; while (i + 3 < right.length) { const g = [1, 2, 3].map(k => right[i + k].at - right[i + k - 1].at), f = [0, 1, 2, 3].map(k => right[i + k].how); if (g[0] > g[1] && g[1] >= g[2] - 0.003 && f[0] > f[1] && f[1] > f[2]) { ++runs; i += 3; } else ++i; } assert(runs >= 3, 'runs ' + runs + ' ' + JSON.stringify(right.slice(0, 9)));
   const one = await strokes(8, 2); assert(one.every((q, k) => !k || q.h !== one[k - 1].h), 'low, it is one stroke from each hand'); assert(one.length > 6 && one.length < 13, one.length);
 });
+test('a roll over the rim is the left hand alone, for no other stick can lie there', async () => { const l = await strokes(70, 1.4, 37); assert(l.length > 8, l.length); assert(l.every(q => q.h === 0), 'hands ' + l.map(q => q.h).join('')); });
 test('one that is soft is the left hand, two together are two hands, and C sharp is laid by the left', async () => {
   const go = async notes => { const e = await start(snare({}), { note: null }); for (const [n, v] of notes) e.call('noteOn', 0, n, v); e.render(0.05); const t = told(e); return [t[0], t[10]]; };
   assert.deepEqual(await go([[38, 110]]), [0, 1]); assert.deepEqual(await go([[38, 30]]), [1, 0]); assert.deepEqual(await go([[38, 110], [40, 100]]), [1, 1]); assert.deepEqual(await go([[37, 110]]), [1, 0]);
@@ -60,11 +62,25 @@ test('the seventh thing laid on it counts as much as the first', async () => {
   const light = await go(false), heavy = await go(true); assert(heavy < light - 5, `${light} ${heavy}`);
 });
 test('a coin in the air is not carried: the skin goes up when it has left', async () => {
-  const hz = async lies => { const e = await start(snare({ WIRES: 0, RING: 100 }, lies), { note: null }); e.call('noteOn', 0, 38, 127); const b = e.render(0.12); return [top(b, 100, 400), told(e)[4]]; };
+  const hz = async lies => { const e = await start(snare({ WIRES: 0, RING: 100 }, lies), { note: null }); e.call('noteOn', 0, 38, 127); const b = e.render(0.12); return [top(b, 100, 400), flight(e)[0]]; };
   const [bare] = await hz([]), [flown, up] = await hz([['coin', 4, 0]]); assert(up > 0.5, 'it flies ' + up); assert(Math.abs(flown - bare) < bare * 0.06, `${bare} ${flown}`);
 });
 test('a coin that is taken away does not give its flight to the next', async () => {
-  const e = await start(snare({}, [['coin', 3, 5], ['coin', 40, 95]]), { note: null }); e.call('noteOn', 0, 38, 127); e.render(0.06); const was = told(e); assert(was[4] > was[5] + 1, was.slice(4, 6).join()); change(e, snare({}, [['coin', 40, 95]])); e.render(0.002); assert(Math.abs(told(e)[4] - was[5]) < 1, `${was[5]} ${told(e)[4]}`);
+  const e = await start(snare({}, [['coin', 3, 5], ['coin', 40, 95]]), { note: null }); e.call('noteOn', 0, 38, 127); e.render(0.06); const was = flight(e); assert(was[0] > was[1] + 1, was.slice(0, 2).join()); change(e, snare({}, [['coin', 40, 95]])); e.render(0.002); assert(Math.abs(flight(e)[0] - was[1]) < 1, `${was[1]} ${flight(e)[0]}`);
+});
+test('twelve coins jump, each as high as it is told, and each is drawn there', async () => {
+  const lies = Array.from({ length: 12 }, (_, i) => ['coin', 2 + i, 8 * i]), e = await start(snare({}, lies), { note: null }); e.call('noteOn', 0, 38, 127); e.render(0.05); const up = flight(e); assert(up.every(v => v > 0.3), 'up ' + up);
+  const { drawn } = await import('./drawn.mjs'), coins = more => drawn('snare', { lies, more, told: Array(12).fill(0) }).filter(p => p.name === 'coin').map(p => Math.min(...p.points.map(q => q[1]))), rest = coins([]), one = coins(Object.assign(Array(37).fill(0), { 36: 40 }));
+  assert.equal(one.length, 12); assert(one[11] > rest[11] + 2.5, `the twelfth ${rest[11]} ${one[11]}`); assert(Math.abs(one[4] - rest[4]) < 1e-6);
+});
+test('a finger strikes the skin where it lies: every place is near a grip that is as far from the middle', async () => {
+  const { Stand } = await import('./drawn.mjs'), g = Stand.LOOKS.snare.grips({ v: () => 50, lies: [] }).filter(q => q.part === 0);
+  for (let i = 0; i < 200; ++i) { const r = Math.sqrt((i + 0.5) / 200) * 16.8, a = i * 2.4, x = r * Math.cos(a), z = r * Math.sin(a), d = q => Math.hypot(q.at[0] - x, q.at[2] - z), n = g.reduce((p, q) => (d(q) < d(p) ? q : p)); assert(d(n) < 5.4, `${d(n)} cm from any at ${r}`); assert(Math.abs(n.along * 17.8 - r) < 4, `at ${r} it is struck at ${n.along * 17.8}`); }
+});
+test('the lugs stand square to the shell, and a wire is wound', async () => {
+  const { drawn } = await import('./drawn.mjs'), all = drawn('snare'), p = all.find(q => q.name === 'lugs').points, one = p.length / 8; for (let i = 0; i < 8; ++i) { const a = Math.PI / 8 * (1 + 2 * i), u = p.slice(i * one, (i + 1) * one).map(q => -q[0] * Math.sin(a) + q[2] * Math.cos(a)); assert(Math.max(...u) - Math.min(...u) < 1.75, `lug ${i} is ${Math.max(...u) - Math.min(...u)} wide`); }
+  const w = drawn('snare').find(q => q.name === 'wires').points.slice(0, 4 * 58 * 3); // (the first wire from its one end: its middle line goes round, and is never all to one side)
+  const ys = w.map(q => q[1]); assert(new Set(ys.map(v => v.toFixed(3))).size > 6, 'round it goes');
 });
 // ---- ruined and tuned (docs/TABLE-THINGS.md, "A blow")
 const byIt = async (kind, x, y, turn, set, WIRES = 0) => {

@@ -24,7 +24,14 @@ try {
       const at = await p.at(near[2], near[3]); if (phone) await page.touchscreen.tap(...at); else await page.mouse.click(...at); await p.waitForTimeout(80); taps.push(near[0]);
     }
     const missed = []; for (let n = low; n <= high; ++n) if (!found[n]) missed.push(n); assert.deepEqual(missed, [], `${kind} ${width}: not in sight anywhere`);
-    assert.deepEqual(await p.evaluate(() => window.downs), taps, `${kind} ${width}: what was tapped sounds`); assert(taps.length > 2); await page.close(); console.log(`ok   ${kind} ${width}: ${high - low + 1} found, ${taps.length} tapped`);
+    assert.deepEqual(await p.evaluate(() => window.downs), taps, `${kind} ${width}: what was tapped sounds`); assert(taps.length > 2);
+    // (one sweep of a finger, seen in three places only: all that lies between sounds, one after another)
+    if (!phone) {
+      const near = await p.evaluate(kind => { const P = S88Table.page, L = P.stand.look(kind), r = document.querySelector('.tb canvas').getBoundingClientRect(), v = P.room, q = L.spot('key', 62); P.stand.close(0, 'keys', kind === 'marimba' ? q[0] : q[2], 46); if (v.state.goal) { v.state.view = { ...v.state.view, ...v.state.goal }; v.state.goal = null; } window.downs = []; return [r.left, r.top]; }, kind); await p.waitForTimeout(350);
+      const sweep = await p.evaluate(([kind, x, y]) => [57, 60, 67].map(k => { const P = S88Table.page, q = P.room.at(P.stand.spot(0, P.stand.look(kind).spot('key', k))); return [x + q[0], y + q[1]]; }), [kind, ...near]), spots = [];
+      for (const q of sweep) spots.push(await p.at(...q)); await page.mouse.move(...spots[0]); await page.mouse.down(); await page.mouse.move(...spots[1]); await page.mouse.move(...spots[2]); await page.mouse.up(); await p.waitForTimeout(150);
+      const heard = await p.evaluate(() => window.downs), white = n => ![1, 3, 6, 8, 10].includes(n % 12); assert.deepEqual(heard.filter(white), [57, 59, 60, 62, 64, 65, 67], `${kind}: a sweep plays ` + heard); }
+    await page.close(); console.log(`ok   ${kind} ${width}: ${high - low + 1} found, ${taps.length} tapped`);
   }
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

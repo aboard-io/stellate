@@ -11,7 +11,7 @@ struct Rung {
     struct Shape { float hz, secs, loud, turns; }; // (turns: how often it changes sides from one end of the body to the other)
     unit::ModeBank bank;
     Press<MODES> press;
-    struct Due { int at = -1; float force = 0, place = 0, soft = 0; uint32_t n = 0; } due[4];
+    struct Due { int at = -1; float force = 0, place = 0, soft = 0; uint32_t n = 0; } due[8];
     const Shape* shape = nullptr;
     int many = 0;
     double sr = 48000;
@@ -32,7 +32,13 @@ struct Rung {
         for (int i = 0; i < many; ++i) bank.mode(i, double(shape[i].hz) * double(lower), 6.9 / double(shape[i].secs) * (1 + double(damp)));
     }
     void hit(float force, float place, float soft, float when, uint32_t n) {
-        for (Due& d : due) if (d.at < 0) { d = { std::clamp(int(when), 0, STEP - 1), std::min(force, 2.f), std::clamp(place, 0.f, 1.f), soft, n }; return; }
+        const int at = std::clamp(int(when), 0, STEP - 1);
+        for (Due& d : due) if (d.at < 0) { d = { at, std::min(force, 2.f), std::clamp(place, 0.f, 1.f), soft, n }; return; }
+        // (more than it can keep apart within a third of a millisecond: the two that are nearest are one blow, and none is lost)
+        Due* q = due;
+        for (Due& d : due) if (std::abs(d.at - at) < std::abs(q->at - at)) q = &d;
+        if (force > q->force) { q->place = std::clamp(place, 0.f, 1.f); q->soft = soft; q->n = n; }
+        q->force = std::min(2.f, std::sqrt(q->force * q->force + force * force));
     }
     static float softOf(int with) { return with == FELT ? 1.f : with == RUBBER ? 0.55f : with == WOOD ? 0.16f : with == BRASS ? 0.04f : 0.f; }
     // how hard something so heavy hits something that weighs so much

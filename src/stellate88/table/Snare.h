@@ -20,8 +20,8 @@ namespace tabletop {
 class Snare : public Thing {
     using D = dials::snare;
     enum Takes { COIN, CLOTH, WATER, SLIT };
-    static constexpr int DRUM = 10, SIDE = 15, COINS = 6; // (StruckTables.h)
-    static constexpr int LUGS = 8, CUTS = 4, MORE = LUGS + 1 + 4 * CUTS;
+    static constexpr int DRUM = 10, SIDE = 15, COINS = MOST_LAID; // (StruckTables.h)
+    static constexpr int LUGS = 8, CUTS = 4, MORE = LUGS + 1 + 4 * CUTS + COINS;
     static constexpr float WIDE = 17.8f, RODS = 18.9f, SKIN = 75, HIGH = 72; // cm to the rim; grams, with the air that goes along; cm over the table
     static constexpr Rung::Shape SHAPE[7] = { { 318, 0.16f, 1.2f, 0 }, { 474, 0.22f, 1, 1 }, { 905, 0.2f, 0.8f, 2 }, { 1480, 0.16f, 0.6f, 3 }, { 2210, 0.12f, 0.5f, 4 }, { 3150, 0.1f, 0.4f, 5 }, { 4700, 0.06f, 0.3f, 6 } };
     struct Body {
@@ -37,7 +37,7 @@ class Snare : public Thing {
     std::vector<struck::Skin> skin;          // as it is now, and the stick over the rim
     alignas(16) float head[kind::memLen], over[kind::memLen];
     bool rings = false, sides = false, fresh = true;
-    struct Due { int at = -1, on = 0; struck::Play p; float force = 0; } due[8]; // (what falls within this step)
+    struct Due { int at = -1, on = 0; struck::Play p; float force = 0; } due[16]; // (what falls within this step)
     Rung shell, change;                      // the shell, and the coins themselves
     double sr = 48000;
     static constexpr int SEEN = 6 + 3 * MOST_LAID;
@@ -129,7 +129,11 @@ class Snare : public Thing {
     }
     // ---- a blow
     void falls(int on, const struck::Play& p, float force, float when) {
-        for (Due& d : due) if (d.at < 0) { d = { std::clamp(int(when), 0, STEP - 1), on, p, force }; return; }
+        const int at = std::clamp(int(when), 0, STEP - 1);
+        Due* q = nullptr;
+        for (Due& d : due) if (d.at < 0) { d = { at, on, p, force }; return; } else if (d.on == on && (!q || std::abs(d.at - at) < std::abs(q->at - at))) q = &d;
+        // (more than can be kept apart within one step: they are one blow, and none is lost)
+        if (q) { q->force = std::sqrt(q->force * q->force + force * force); q->p.vel = std::max(q->p.vel, p.vel); }
     }
     void starts(const Due& d) {
         float* m = d.on ? over : head; bool& on = d.on ? sides : rings;
@@ -222,7 +226,9 @@ public:
                 q.how *= 0.90f * back + 0.09f; q.gap *= back + 0.06f; q.next += q.gap; --q.left;
                 strike(w, b.note, std::max(0.05f, q.how), i, 1, when);
             }
-            if ((b.turn -= dt) <= 0) drops(w, 1 - b.last_drop, b.strong * (0.72f + 0.16f * World::some(b.blows * 17u)), float(sr) * std::max(0.f, b.turn + dt));
+            // (only the left hand can lay its stick over the rim: that roll is all its own)
+            if (b.note % 12 == 1) b.stick[1].left = 0;
+            if ((b.turn -= dt) <= 0) drops(w, b.note % 12 == 1 ? 0 : 1 - b.last_drop, b.strong * (0.72f + 0.16f * World::some(b.blows * 17u)), float(sr) * std::max(0.f, b.turn + dt));
         } else for (Body::Stick& q : b.stick) q.left = 0;
         b.rung *= 1 - 7 * dt;
         for (int i = 0; i < COINS; ++i) {
@@ -262,9 +268,10 @@ public:
     }
     // ---- struck: on the skin, or on the shell
     void hit(World& w, const Blow& q) {
-        const auto at = w.me().local(q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
+        const auto at = w.me().local(q.met.on ? q.met.at : q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
         const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || q.way.z < -0.7f;
-        // (on the hoop it is both)
+        // (beside the drum there is only its stand. On the hoop it is both)
+        if (r > 1.15f) { ++b.blows; if (heard) shell.hit(0.3f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed); return; }
         if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
         if (top && q.sharp > 0.5f && r < 0.97f && q.joules() > 0.5f) cuts(at, q.lies - w.me().turn, std::min(q.wide * 1.3f, 5 + 4 * q.joules()));
         if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
@@ -299,13 +306,13 @@ public:
         shell.settle(); change.settle();
     }
     bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !sides && shell.quiet() && change.quiet(); }
-    int tell(float* to) const override { // (how often each stick has struck, how far the skin swings, how hard and where the last one fell, and how high the coins are)
+    int tell(float* to) const override { // (how often each stick has struck, how far the skin swings, how hard and where the last one fell)
         to[0] = float(b.stick[0].hits % 1024); to[1] = b.rung; to[2] = b.how; to[3] = float(b.note >= 0 && b.note % 12 == 1);
-        for (int i = 0; i < COINS; ++i) to[4 + i] = b.coin[i].up;
+        std::fill_n(to + 4, 6, 0.f);
         to[10] = float(b.stick[1].hits % 1024); to[11] = b.place;
         return 12;
     }
-    // how far each lug was turned, 128 not at all; then how many cuts, and of each its place (cm, 128 the middle), its turn (0..255 half round) and its length
+    // how far each lug was turned, 128 not at all; then how many cuts, and of each its place (cm, 128 the middle), its turn (0..255 half round) and its length; then how high each coin is, 10 to a cm
     int more(uint8_t* to, int most) const override {
         if (most < MORE) return 0;
         const auto byte = [](float v) { return uint8_t(std::clamp(v, 0.f, 255.f)); };
@@ -316,6 +323,7 @@ public:
             uint8_t* q = to + LUGS + 1 + 4 * i;
             q[0] = byte(128 + 6 * c.x); q[1] = byte(128 + 6 * c.y); q[2] = byte(255 * (half - std::floor(half))); q[3] = byte(5 * c.cm);
         }
+        for (int i = 0; i < COINS; ++i) to[LUGS + 1 + 4 * CUTS + i] = byte(10 * b.coin[i].up);
         return MORE;
     }
 };
