@@ -305,6 +305,7 @@ function laneFor(at) {
   const m = /^tracks\.(\d+)\.(?:kit\.(\d+)\.)?(.+)$/.exec(at || '');
   if (!m) return null;
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
+  if (g.TR.midiInto(t) >= 0) return null;
   const id = pad >= 0 ? OF_DRUM.find(k => AU.pads[k].at.join('.') === m[3])
     : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
   if (!id) return null;
@@ -312,6 +313,8 @@ function laneFor(at) {
   return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };
 }
 function laneMenu(el, t, pad) {
+  // (what moves the sound of a track that plays another's instrument is on that one)
+  if (g.TR.midiInto(t) >= 0) return laneMenu(el, g.TR.midiInto(t));
   if (pad >= 0) return drumMenu(el, t, pad);
   const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...Object.keys(WHAT)];
   const rows = entries.filter(id => {
@@ -329,7 +332,9 @@ function laneMenu(el, t, pad) {
     ...rows], { label: msg('rows-automation') });
 }
 function laneRow(l, W, tall = 48, alone = false) {
-  const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127, off = l.on === 0 || l.on === false;
+  const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
+  // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
+  const into = whole(l) ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
   const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return l.target.param === 'level' ? window.S88DawTracks.dbText(x) :
     drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
   const what = whole(l) ? msg('rows-song-level') : sayLane(l, alone);
@@ -348,7 +353,7 @@ function laneRow(l, W, tall = 48, alone = false) {
     ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
-  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off ? ' off' : '') }, h('b', null, what),
+  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, what), idle && h('small', null, msg('rows-off')),
     h('button', { type: 'button', class: 'pl-b pl-q',
       'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
     cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
@@ -357,7 +362,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], text, min: 1,
     at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5,
     set: (p, id) => act('auto.points', { id: l.id, points: AU.clean(p) }, id), done: paint });
-  if (off) row.style.opacity = 0.4;
+  if (off || idle) row.style.opacity = 0.4;
   return { id: l.id, h: tall, head, row };
 }
 // played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back

@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops;
-const E = window.S88Edits, D = window.S88Doc;
+const E = window.S88Edits, D = window.S88Doc, msg = /** @type {any} */ (window).S88L10n.t;
 const live = ['level','pan','sends','sendPre','mute','solo','out','vca','lossSends'];
 const outside = new Set([...live,'name','color','role','cur','freeze','midiCh','midiPort','midiOutCh']);
 const mixer = l => !l.target.module && !(l.target.pad >= 0) &&
@@ -130,7 +130,8 @@ function bounce(s,t,media,from) {
   const ops = E.addTrack(s,{ patch:neutral(), ...mixOf(tr), mode:4, name:(tr.name.slice(0,17) + ' audio'),
     mute:0, clips:[{ media, at:(from-1)*16, lock:0 }] });
   if (!ops.length) return false;
-  ops.push(O.set(['tracks',t,'mute'],1),O.set(['tracks',t,'solo'],0));
+  // (the notes of the tracks that play into it are in the take too)
+  for (const k of [t,...E.handsOf(s,t)]) ops.push(O.set(['tracks',k,'mute'],1),O.set(['tracks',k,'solo'],0));
   const moves = (s.automation || []).filter(l => belongs(l,t) && mixer(l));
   let count = (s.automation || []).length;
   for (const l of moves) {
@@ -160,10 +161,16 @@ async function print(c,a,copy) {
       (copy && now.tracks.length >= A.maxTracks()) || sourceChanged(s,now,t)) return false;
   return copy ? bounce(now,t,media,from) : [O.set(['tracks',t,'freeze'],{ media })];
 }
+// A track that plays another's instrument has no sound of its own to print: its notes are in that one's take
+const sounds = (c,a) => E.playsInto(c.s,a.t ?? c.t) < 0;
+const whyNot = (c,a) => {
+  const t = a.t ?? c.t, to = E.playsInto(c.s,t);
+  return to < 0 ? '' : msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
+};
 C.defs('track', [
   { id:'track.freeze', label:'Freeze track', icon:'mAUDIO', args:{ t:'int?' },
     tip:'Render the instrument and effects. Keep level, pan and sends live.',
-    writes:['tracks'], run:(c,a) => print(c,a,false) },
+    writes:['tracks'], when:sounds, whyNot, run:(c,a) => print(c,a,false) },
   { id:'track.unfreeze', label:'Unfreeze track', icon:'mAUDIO', args:{ t:'int?' },
     tip:'Play the original instrument and effects again.', writes:['tracks'],
     when:(c,a) => !!c.s.tracks[a.t ?? c.t]?.freeze, whyNot:'Freeze this track first.',
@@ -171,6 +178,6 @@ C.defs('track', [
   { id:'track.bounceInPlace', label:'Bounce in place', icon:'mAUDIO',
     args:{ t:'int?', from:'int?', to:'int?' },
     tip:'Render the track or a range of bars beside it and mute the original.',
-    run:(c,a) => print(c,a,true) }
+    when:sounds, whyNot, run:(c,a) => print(c,a,true) }
 ].map((/** @type {any} */ c) => ({ ...c, gen: () => (c.id === 'track.unfreeze' ? {} : null) }))); // (the others render the song: no random walk)
 })();

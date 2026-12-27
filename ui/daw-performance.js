@@ -49,6 +49,8 @@ async function printTrack(g,t,id,range = {}) {
 }
 function trackItems(g,t) {
   const tr = M.song.tracks[t], sec = M.song.sections[g.U.k];
+  // (it plays another track's instrument, which has the sound: ui/os/app/freeze.js)
+  if (g.TR.midiInto(t) >= 0) return [];
   const from = g.secStart(g.U.k) + 1;
   const run = (id, range) => printTrack(g,t,id,range);
   return [

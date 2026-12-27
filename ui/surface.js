@@ -188,6 +188,7 @@ function heed() {
       if (!was.shut) return void requestAnimationFrame(g.paint);
     }
     if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
+      if (q.t != null && mapped()) U.bus = null;
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
@@ -288,6 +289,9 @@ function work(region, thing) {
     region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     // (a phone has one mixer, on the Map as in the song)
+    // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
+    const { t } = Places.meaning(thing.id);
+    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
@@ -1069,9 +1073,10 @@ const saidOf = new Map();
 /** which track it is, and where in the song it plays, which the picture shows and a listener cannot see */
 function trackSaid(t) {
   const s = S(), tr = s.tracks[t], index = t + 1;
-  const name = tr.freeze ? W.S88L10n.list([g.nice(tr.name), W.S88Performance.frozen(tr)]) : g.nice(tr.name);
+  const into = g.TR.midiInto(t), to = into >= 0 ? g.nice(s.tracks[into].name) : '';
+  const name = to ? msg('midi-to-of', { name: g.nice(tr.name), to }) : tr.freeze ? W.S88L10n.list([g.nice(tr.name), W.S88Performance.frozen(tr)]) : g.nice(tr.name);
   // Kept until something it says has changed: the rows are made again at every edit, and while a line of movement plays.
-  const from = [s.sections, s.scenes, tr.name, tr.patterns, tr.clips, tr.freeClips, tr.mode, tr.freeze, W.S88L10n.lang()];
+  const from = [s.sections, s.scenes, tr.name, tr.patterns, tr.clips, tr.freeClips, tr.mode, tr.freeze, to, W.S88L10n.lang()];
   const kept = saidOf.get(t);
   if (kept && kept.from.every((x, i) => x === from[i])) return kept.text;
   const text = tr.free ? msg('surface-track-said-clips', { name, index, count: (tr.freeClips || []).length }) : playsIn(t, tr, name, index);

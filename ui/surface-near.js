@@ -24,7 +24,7 @@ function firstChange(e) {
 W.addEventListener('pointermove', firstChange, { passive: true });
 
 W.S88SurfaceNear = g => {
-const { mute, solo, volume, place, meter } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
+const { mute, solo, volume, place, meter, midiInto, midiTo } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
 const nameOf = t => g.nice(S().tracks[t].name);
 /** the settings of an effect that matter most, by the look that the control of each has: large ones first */
 const SIZES = 'LMS';
@@ -50,7 +50,9 @@ const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, n
  * phone, where a channel is higher than it is wide */
 function strip(t, n, narrow) {
   const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = sendsOf();
-  const keys = [mute(t, name, tr), solo(t, name, tr)], loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
+  const keys = [mute(t, name, tr), solo(t, name, tr)];
+  if (midiInto(t) >= 0) return [h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && midiTo(t, 'near' + t)), narrow && row('', midiTo(t, 'near' + t))];
+  const loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
   return [
     h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && loud), narrow && row('', loud),
     n > 1 && row(msg('track-pan'), place('near.pn' + t, name, [...path, 'pan'], tr.pan), narrow ? ' over' : ''),
@@ -68,7 +70,7 @@ function rowsIn(w, high) {
 }
 const head = t => {
   const tr = S().tracks[t], name = nameOf(t);
-  return [h('div', { class: 'near-row' }, mute(t, name, tr), solo(t, name, tr)), h('div', { class: 'near-row' }, volume('near.lv' + t, name, ['tracks', t, 'level'], tr.level, g.color(t)))];
+  return [h('div', { class: 'near-row' }, mute(t, name, tr), solo(t, name, tr)), h('div', { class: 'near-row' }, midiInto(t) >= 0 ? midiTo(t, 'near' + t) : volume('near.lv' + t, name, ['tracks', t, 'level'], tr.level, g.color(t)))];
 };
 const master = () => [fader({ id: 'near.master', label: msg('daw-master'), value: toUp(S().master), def: toUp(80), max: 100, color: INK,
   format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint }), meter('master')];
@@ -94,7 +96,8 @@ function cards(at, edge) {
     if (!n && edge >= 2 * R + 16 && high / 2 >= 2 * R + 16) out.push(['head' + t,
       { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
     const chain = at.of(`t${t}.effects`);
-    if (!seen(chain)) return;
+    // (one that plays another's instrument goes through that one's effects)
+    if (!seen(chain) || midiInto(t) >= 0) return;
     const used = (tr.inserts || []).filter(busy).length, { w, gap } = W.S88SurfacePlan.slots(chain.w, used), foot = footOf(w, chain.h);
     if (w >= 60 && chain.h >= R) {
       const q = { x: chain.x + used * (w + gap) + (w - R) / 2, y: chain.y + (chain.h - R) / 2, w: R, h: R };

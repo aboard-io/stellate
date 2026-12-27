@@ -162,12 +162,12 @@ A piano has one set of strings, one soundboard and one pedal, whichever hand pla
 
 To play the left hand on the piano of the right hand:
 
-1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
-2. Click the name of the left hand's track in the box **Where it goes**.
-3. Choose the instrument of the other track, under **It plays**.
-   An arrow joins the two names.
+1. Click the three dots on the head of the left hand's track, and choose **MIDI to**.
+2. Choose the track with the instrument.
 
-To give the track its own sound again, choose **Its own instrument** in the same menu.
+The track is now marked **MIDI**. In place of its volume and place it has a menu with the name of the track it plays. The last item of that menu opens the instrument. To give the track its own sound again, choose **Own instrument** there.
+
+The **Console** of the mixer has the same choice: click the name of the track in the box **Where it goes**. An arrow joins the two names.
 
 What each track keeps, and what they share:
 
@@ -178,6 +178,7 @@ What each track keeps, and what they share:
 - The sustain, sostenuto and soft pedals are shared. A pedal lane on either track holds the notes of both.
 - **M** on the instrument's track silences its own notes only. The other hand plays on.
 - An exported stem of the instrument has all the hands in it.
+- Only the instrument's track can be frozen, with the notes of all the hands. No other track can start to play into it until it is unfrozen.
 
 Only a track that plays its own instrument can be played into, so tracks cannot form a chain or a loop. Notes play into notes, and drums into drums. A track of recordings has no instrument to share. If the instrument's track is removed, the others play their own sounds.
 
