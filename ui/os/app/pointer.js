@@ -19,6 +19,7 @@ const AT = { at: 'obj?', keys: KEYS };
 /** the shorter ways @type {Record<string, { label: string, say: string, why: string }>} */
 const WAYS = {
   run: { label: 'DRAW A RUN', say: 'Hold Shift and draw with the pencil: one stroke writes a note at each step it passes', why: 'Those notes went by step. One stroke with Shift writes them all' },
+  shape: { label: 'DRAW A NEW LINE', say: 'Hold Shift and draw over notes with the pencil. They keep their rhythm and take the line', why: 'Those notes were moved one at a time. One stroke with Shift moves them all' },
   move: { label: 'MOVE A NOTE', say: 'Drag a note up or down to change its pitch. It keeps its length', why: 'That note was taken out and written again. It can be dragged to its new pitch' },
   twice: { label: 'TAKE A NOTE OUT', say: 'Press a note twice to take it out. The pencil can stay in your hand', why: 'You changed to the eraser and back. A double press takes a note out with any tool' },
   hands: { label: 'CHANGE HANDS', say: 'Press a faint note of the other hand, and that hand comes to the front', why: 'You went up to the tracks to change hands. The other hand is on this grid already' },
@@ -33,6 +34,8 @@ function shorter(s) {
     const by = end.slice(1).map((m, i) => m.at.n - end[i].at.n), far = end.slice(1).map((m, i) => m.at.s - end[i].at.s);
     if (far[0] > 0 && far[0] === far[1] && by[0] * by[1] > 0 && by.every(v => Math.abs(v) < 3)) out.push('run');
   }
+  const moved = (/** @type {any} */ m) => m?.hand === 'drag' && m.did.includes('notes.set') && m.at?.s != null && m.to && Math.abs(m.at.s - m.to.s) < 0.5 && m.at.n !== m.to.n;
+  if (l.slice(-2).length === 2 && l.slice(-2).every(moved)) out.push('shape');
   if (rub >= 0 && after.length < 5 && after.some(m => wrote(m) && l[rub].at && Math.abs(m.at.s - l[rub].at.s) < 0.01)) out.push('move');
   if (rub >= 0 && after.length < 5 && l[rub].hand === 'press' && after.some(m => m.did.includes('roll.draw')) && l.slice(0, rub).some(m => m.did.includes('roll.eraser'))) out.push('twice');
   const two = window.S88Piece.hands(s, window.S88App.U.track), trips = l.filter(m => m.did.includes('track.select'));

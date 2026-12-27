@@ -602,6 +602,8 @@ interface NotesParts {
 }
 
 interface S88AppApi {
+  /** notes that keep their rhythm and take a line's pitches (ui/os/app/notes.js) */
+  shaped(notes: Note[], line: [number, number][], put: (step: number, n: number) => any, only?: number[]): [number, any][];
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
   score: { about(s: any, a: any, other?: string): any; line(notes: any[], x: any): string; write(s: any, a: any): any;
     /** the chord and style under each bar, or null */ base(s: any): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };

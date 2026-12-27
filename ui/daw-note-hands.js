@@ -4,7 +4,7 @@
 //   edge makes it longer, a double press takes it out. Shift keeps a drag straight, Alt leaves the note and moves a copy, Cmd is
 //   off the grid. A press on a note of the other hand brings that hand to the front
 //   on the empty grid the tool says what happens: Select draws a box, Pencil writes one note as long as it is dragged, Brush a run
-//   of them along the row. With Shift the pencil writes a run that goes up and down with the stroke. With Alt it writes the very key that is pressed, in the key or not. The Eraser takes out all it touches, and moves nothing
+//   of them along the row. With Shift one stroke of the pencil is a line: a run where nothing is, and where notes are they keep their rhythm and take the line. With Alt it writes the very key that is pressed, in the key or not. The Eraser takes out all it touches, and moves nothing
 // While the hand is at it nothing is written: what it will be is worked out here and drawn, and what a note passes over on its way is
 // left alone. Let go, it is one command, so one step of Undo; a second finger, and it has never been. Defines window.S88DawNoteHands.
 (function () {
@@ -170,6 +170,25 @@ return x => {
       last = { s: s1, n: n1 }; make();
     }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'PAINT NOTES'); });
   }
+  /** a line over notes that are there: a stroke with the pencil and Shift from where one of them sounds. They keep their rhythm and take
+   *  its pitches: those that are chosen, where several are, or else all it passes. Not moved: it is a press on that note */
+  function shape(ev, w, i) {
+    const base = notes(), sel = x.sel(), only = sel.length > 1 ? sel.slice() : null, r2 = v => Math.round(v * 100) / 100, pitch = Y => x.rows[clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1)];
+    const starts = [...new Set(base.filter((_, j) => !only || only.includes(j)).map(n => r2(at(n))))].sort((a, b) => a - b), from = starts.filter(s => s <= w.s + 0.01).pop() ?? w.s, laid = new Map([[from, w.Y]]);
+    let last = w, going = false, to = [], line = [];
+    x.drag(ev, e => {
+      const p = x.where(e);
+      if (!going && Math.hypot(p.X - w.X, p.Y - w.Y) < FAR) return;
+      going = true;
+      for (const s of starts) { const m = s + 0.5, a = Math.min(last.s, p.s), b = Math.max(last.s, p.s); if (s > from && m >= a && m <= b) laid.set(s, b - a < 0.001 ? p.Y : last.Y + (p.Y - last.Y) * (m - last.s) / (p.s - last.s)); } // (at the middle of its first step, where a hand aims)
+      last = p;
+      line = [...laid].map(([s, Y]) => [s, pitch(Y)]).sort((a, b) => a[0] - b[0]);
+      to = window.S88App.shaped(base, line, (s, n) => locked(s, [n])[0], only);
+      const now = new Map(to), on = base.map((_, j) => j).filter(j => laid.has(r2(at(base[j]))) && (!only || only.includes(j)));
+      seen(base.map((n, j) => now.has(j) ? { ...n, ...now.get(j) } : n), on);
+      const top = base[on.at(-1)]; if (top) x.hear((now.get(on.at(-1)) || top).n);
+    }, () => { shown = null; if (going) { if (to.length) x.run('notes.shape', { line, ...(only && { idxs: only }) }); } else if (i >= 0) x.run('sel.toggle', { i }); });
+  }
   /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
   function stroke(ev, w) {
     const base = notes(), s0 = cell(w.s), k = long(s0), laid = new Map(), room = x.len(w.n) - s0; if (room <= 0) return;
@@ -211,6 +230,7 @@ return x => {
     if (z === TOOL.SCISSORS) { if (i >= 0) x.run('note.split', { i, at: cutAt(w) }); return; }
     if (z === TOOL.GLUE) { if (i >= 0) x.run('note.join', { i }); return; }
     if (z === TOOL.LOUD) return i >= 0 ? x.louder(ev, i) : box(ev);
+    if (z === TOOL.PENCIL && ev.shiftKey && !drum && !alt && (i >= 0 || notes().some(n => at(n) <= w.s + 0.01 && at(n) + n.l > w.s + 0.01))) return shape(ev, w, i);
     const end = edge(w, touch);
     if (end >= 0) return onNote(ev, w, end, true);
     if (i >= 0) { if (drum) U.pad = w.n; return onNote(ev, w, i, false); }

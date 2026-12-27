@@ -95,5 +95,14 @@ module.exports = (H, assert) => {
     const h = of(offers(), 'score.chord'); assert.deepStrictEqual(h?.args, { bars: 3, chords: 'G' });
     assert.match((await C.run('score.chord', { bars: 1 })).why, /Say a chord/); assert.match((await C.run('score.chord', { bars: 1, chords: 'H' })).why, /not a chord/);
   };
+  T['pointer: one stroke gives notes that are there a new line, in their own rhythm'] = async () => {
+    const d = await at74(); for (const [s, l] of [[0, 4], [4, 2], [6, 2], [8, 4], [12, 12]]) if (!d.pat().notes.some(n => n.s === s)) d.note(s, 74, l);
+    const l = () => d.pat().notes.slice().sort((a, b) => a.s - b.s), had = l().map(n => [n.s, n.l]), first = l()[0].s;
+    C.hand.reach('notes', { s: first, n: 73 });
+    const m = C.hand.drag('notes', { s: first + 0.5, n: 71 }, { s: 13, n: 76 }, { shift: true }); assert(m.ok, m.why); assert.deepStrictEqual(m.did, ['notes.shape']);
+    assert.deepStrictEqual(l().map(n => [n.s, n.l]), had); const n = l().filter(q => q.s <= 13).map(q => q.n); assert.strictEqual(n[0], 71); assert.strictEqual(n.at(-1), 76); assert(n.every((v, i) => !i || v >= n[i - 1]), n.join());
+    assert((await C.run('notes.shape', { line: [[0, 79], [12, 67]] })).ok); assert.strictEqual(l()[0].n, 79);
+    assert.match((await C.run('notes.shape', { line: [] })).why, /points/);
+  };
   return T;
 };

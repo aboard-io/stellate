@@ -44,6 +44,16 @@ const CHANGES = [['another chord in bar 4', { bars: '4', chords: 'Em' }], ['anot
     if (l) l.forEach((c, i) => press('Chord of bar ' + (from + i), 80 + (from + i) * 160, 500, 'score.chord', { bars: from + i, chords: c }));
     else { if (to - from < 7) hand.drag((hand.put('ruler', { box: () => ({ x: 64, y: 500, w: 1376, h: 20 }), point: q => ({ x: q.bar * 172 - 86, y: 10 }) }), 'ruler'), { bar: from }, { bar: to }); press('Style', 700, 440, 'score.chord', a); }
   }));
+  // a tune over the base, while it goes round, and another mind about how its first four bars go: up to the third bar, not down
+  const TUNE = [[0, 74, 4], [4, 72, 2], [6, 71, 2], [8, 69, 4], [12, 72, 4], [16, 71, 2], [18, 69, 2], [20, 67, 4], [24, 69, 4], [28, 67, 4], [32, 66, 4], [36, 67, 12]], LINE = [[0, 67], [24, 74], [36, 71]];
+  const tune = () => song().tracks[0].patterns[0].notes; d.hand2('right'); if (d.U.t) d.run('track.select', { t: 0 }); d.tool('roll.draw');
+  await cost(() => { for (const [s, n, l] of TUNE) d.note(s, n, l); });
+  const was = copy(tune()), want = window.S88App.shaped(tune(), LINE, (q, n) => window.S88App.lock.put(song(), 0, q, n)).map(([i, x]) => [tune()[i], x.n]).map(([n, to]) => ({ s: n.s, l: n.l, n: n.n, to })), goal = was.map(n => ({ ...n, n: want.find(x => x.s === n.s)?.to ?? n.n }));
+  rows.push(['the tune goes another way', await cost(() => { for (const q of want) { hand.reach('notes', q); hand.reach('notes', { s: q.s, n: q.to }); if (d.sel().length > 1) hand.press('notes', q); hand.drag('notes', { s: q.s, n: q.n }, { s: q.s, n: q.to }); } })]);
+  const one = JSON.stringify(copy(tune())) === JSON.stringify(goal); while (JSON.stringify(copy(tune())) !== JSON.stringify(was) && d.run('edit.undo') !== false);
+  app.push(await cost(() => { hand.reach('notes', { s: 12, n: 71 }); const m = hand.drag('notes', { s: 0.5, n: 67 }, { s: 36.5, n: 71 }, { shift: true }, [{ s: 24.5, n: 74 }]); if (!m.ok) w(m.why); }));
+  // (a stroke is a hand's: a note may land the next key of the scale over)
+  w(one && copy(tune()).every((n, i) => n.s === goal[i].s && n.l === goal[i].l && Math.abs(n.n - goal[i].n) < 3) ? 'the tune goes the same way both times, in its own rhythm' : `THE TUNES DIFFER ${one} ${copy(tune()).map(n => n.n)} for ${goal.map(n => n.n)}`);
   const ok = JSON.stringify(copy(left())) === JSON.stringify(goals.at(-1));
   w('                               by hand            with the base');
   rows.forEach(([name, a], i) => w(name.padEnd(30) + String(a.n).padStart(3) + ' motions ' + a.time.toFixed(0).padStart(3) + ' s   ' + String(app[i].n).padStart(3) + ' motions ' + app[i].time.toFixed(0).padStart(3) + ' s' + (a.bad ? `   (${a.bad} notes not reached)` : '')));
