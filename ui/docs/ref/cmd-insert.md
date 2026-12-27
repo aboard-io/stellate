@@ -2,9 +2,9 @@
 
 <!-- reference -->
 
-An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.
+An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.
 
-A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.
+A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The sound goes through them in that order.
 
 Say whose insert you mean in every command, even for the selected track:
 
@@ -12,7 +12,7 @@ Say whose insert you mean in every command, even for the selected track:
 | --- | --- |
 | `t=2` | a track |
 | `t=0 pad=3` | one pad of a drum track |
-| `g=0` | a group |
+| `g=0` | a bus, or the master with `g=-1` |
 | `loss=0` | one of the 4 loops |
 
 For `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.
@@ -27,6 +27,7 @@ Table: Commands on this page
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
+| [`insert.div`](#insert-div) | Sets the note length for the time or the rate of an effect, and turns its sync on. |
 | [`insert.duration`](#insert-duration) | Sets the length of the loop in a TAPE LOOP insert to a note length. |
 | [`insert.fir`](#insert-fir) | Sets one of the 8 numbers that shape the tone of a FIR ECHO. |
 | [`insert.gate`](#insert-gate) | Turns one step of a gate on or off. |
@@ -42,6 +43,7 @@ Table: Commands on this page
 | [`insert.prog`](#insert-prog) | Chooses the design that a USER insert runs. |
 | [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes an insert out. |
+| [`insert.sync`](#insert-sync) | Turns tempo sync on or off for an echo, or for an effect that turns. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
 | [`moth.lamp`](#moth-lamp) | Leads the first working moth to a frequency. |
@@ -162,10 +164,10 @@ Table: Arguments of insert.add
 | `type` | string | Yes |  |  | The kind of insert, such as `"COMPRESSOR"` or `"TAPE ECHO"`. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
-Errors: No track, group or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.
+Errors: No track, bus or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.
 
 > **Note:** A pad cannot have a CHOPPER.
 
@@ -195,7 +197,7 @@ Table: Arguments of insert.bypass
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -226,7 +228,7 @@ Table: Arguments of insert.copy
 | `to` | whole number | No |  |  | The place for the copy, counted from 0. Without it, the copy goes after the last insert. |
 | `toT` | whole number | No |  |  | The track for the copy, counted from 0. Without it, the copy stays on the same track. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 ```spl alone
 insert.add t=2 type="ENSEMBLE"
@@ -239,6 +241,36 @@ song.tracks[3].inserts length: was 0, now 1
 ```
 
 See also: [`insert.move`](cmd-insert.md#insert-move), [`insert.add`](cmd-insert.md#insert-add).
+
+## insert.div
+
+```text
+insert.div value=WHOLE [slot=WHOLE] [t=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+```
+
+Sets the note length for the time or the rate of an effect, and turns its sync on.
+
+Table: Arguments of insert.div
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes | a name in the list |  | The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32. |
+| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+
+```spl alone
+insert.add t=2 type="ECHO"
+insert.div t=2 slot=0 value="1/4"
+```
+
+```result
+song.tracks[2].inserts[0].sync: added -1
+```
+
+See also: [`insert.sync`](cmd-insert.md#insert-sync), [`insert.param`](cmd-insert.md#insert-param).
 
 ## insert.duration
 
@@ -254,7 +286,7 @@ Table: Arguments of insert.duration
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"1/8"`, `"1 beat"` or `"1 bar"`, or a number of steps from 1 to 16, where 4 steps are a beat. The value 0 sets the length in milliseconds with the LENGTH knob. |
 
@@ -292,7 +324,7 @@ Table: Arguments of insert.fir
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The value, from -128 to 127. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FIR ECHO.
@@ -325,7 +357,7 @@ Table: Arguments of insert.gate
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: an insert with steps, such as a TRANCE GATE.
@@ -358,7 +390,7 @@ Table: Arguments of insert.key
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 Needs: an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER.
 
@@ -390,7 +422,7 @@ Table: Arguments of insert.keyHp
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The strength of the filter, from 0 to 127. 0 is no filter. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 Needs: an insert with a control input that measures how loud the sound is, such as a COMPRESSOR.
 
@@ -480,7 +512,7 @@ Table: Arguments of insert.mix
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -510,7 +542,7 @@ Table: Arguments of insert.mode
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes.
@@ -543,7 +575,7 @@ Table: Arguments of insert.move
 | `to` | whole number | No |  |  | The new place, counted from 0. Without it, the insert goes after the last one. |
 | `toT` | whole number | No |  |  | The new track, counted from 0. Without it, the insert stays on the same track. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 ```spl alone
 insert.add t=2 type="ECHO"
@@ -578,7 +610,7 @@ Table: Arguments of insert.param
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -638,7 +670,7 @@ Table: Arguments of insert.prog
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a USER insert.
@@ -671,12 +703,12 @@ Table: Arguments of insert.program
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `p` | list | No | 0 to 127 for each |  | Its knobs, each 0 to 127. Without them, the ones the program starts with. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a design that is a working music effect. Changes: the inserts, and the programs of the song when `prog` is a map.
 
-Errors: `insert.program REFUSED` when no track, group or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.
+Errors: `insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.
 
 ```spl alone
 design.new factory=0
@@ -706,7 +738,7 @@ Table: Arguments of insert.remove
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `keep` | true or false | No |  |  | `true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -719,6 +751,38 @@ song.tracks[2].inserts length: was 1, now 0
 ```
 
 See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-insert.md#insert-move).
+
+## insert.sync
+
+```text
+insert.sync [slot=WHOLE] [t=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+```
+
+Turns tempo sync on or off for an echo, or for an effect that turns. With it, its time or its rate is a note length, which `insert.div` sets.
+
+Table: Arguments of insert.sync
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+
+Needs: an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER, PHASER or another effect with a time.
+
+```spl alone
+insert.add t=2 type="ECHO"
+insert.sync t=2 slot=0
+```
+
+```result
+song.tracks[2].inserts[0].p[0]: was 5, now 50
+song.tracks[2].inserts[0].sync: added 0
+```
+
+See also: [`insert.div`](cmd-insert.md#insert-div), [`song.bpm`](cmd-song.md#song-bpm).
 
 ## insert.type
 
@@ -736,7 +800,7 @@ Table: Arguments of insert.type
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number or string | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone

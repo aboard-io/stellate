@@ -98,7 +98,7 @@ With the keyboard, move to an LFO and press Enter. Tab goes through the controls
 
 A blue line on the edge of a control shows how far it can be taken, and a blue mark shows where it is now. The setting that you made stays where it was. While a note sounds, the marks follow its sound. When nothing sounds the LFOs run on, so that you can see what you set, and they rest after half a minute.
 
-A group, the master and the return of a shared effect cannot be moved in this way. Use [automation](automation.md) for those.
+The level of a bus and the master cannot be moved in this way. Use [automation](automation.md) for those.
 
 ## LFOs along the song
 

@@ -1,6 +1,6 @@
 {
  "title": "Mixer",
- "about": "The tab **Mixer** has a strip for each track, then the groups, the shared effects and the master. **Effects** and **Sends** at the top show more of each strip.",
+ "about": "The tab **Mixer** has a strip for each track, then the buses, then the master. **Effects** and **Sends** at the top show more of each strip.",
  "address": "#mix",
  "do": [
   "click:Effects",
@@ -23,28 +23,42 @@
    "part": "The mixer",
    "name": "Sends",
    "range": "ON, OFF",
-   "about": "Shows how much of every track goes to each shared effect."
+   "about": "Shows how much of every track goes to each bus."
   },
   {
    "part": "The mixer",
    "name": "Its menu",
    "range": "Menu",
-   "about": "Opens the console, balances the levels, or adds a group.",
+   "about": "Opens the console, balances the levels, or adds a bus.",
    "on": "More for the mixer"
   },
   {
    "part": "A strip",
    "name": "The output",
    "range": "Menu",
-   "about": "Sends the track to Master or to a group.",
+   "about": "Sends the track to Master or to a bus.",
    "on": "/^Output of /"
+  },
+  {
+   "part": "A strip",
+   "name": "Add effect",
+   "range": "Menu",
+   "about": "Puts an effect at the end of the chain of a track, a bus or the master.",
+   "on": "/^Add effect to /"
   },
   {
    "part": "A strip",
    "name": "A send",
    "range": "Silent to the loudest, in dB",
-   "about": "Sends some of the track to a shared effect.",
+   "about": "Sends some of the track to a bus.",
    "on": "/^Send of /"
+  },
+  {
+   "part": "A strip",
+   "name": "Send",
+   "range": "Menu",
+   "about": "Adds a send to a bus of the song, or to a new one.",
+   "on": "/^Add a send to |^Add send/"
   },
   {
    "part": "A strip",
@@ -87,6 +101,13 @@
    "range": "ON, OFF",
    "about": "Chooses the track. A double-click opens its devices.",
    "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice|Ping-pong|Ensemble|Hall|Master)$/"
+  },
+  {
+   "part": "The buses",
+   "name": "Bus",
+   "range": "Button",
+   "about": "Adds a bus after the last one.",
+   "on": "Add bus"
   }
  ]
 }

@@ -47,6 +47,7 @@ Table: Commands on this page
 | [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
 | [`prog.dup`](#prog-dup) | Copies a sequence and adds the copy to the song. |
 | [`prog.fifth`](#prog-fifth) | Moves every chord of a sequence a step round the circle of fifths. |
+| [`prog.find`](#prog-find) | Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes. |
 | [`prog.keep`](#prog-keep) | Saves the chords of a sequence as a path in the song. |
 | [`prog.lay`](#prog-lay) | Replaces the chords of a sequence with a path that the song keeps. |
 | [`prog.library`](#prog-library) | Adds a sequence from the list of common ones. |
@@ -694,6 +695,22 @@ and 1 more changes
 ```
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
+
+## prog.find
+
+```text
+prog.find [pickup=NUMBER]
+```
+
+Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes.
+
+Table: Arguments of prog.find
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pickup` | number | No |  |  |  |
+
+See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
 
 ## prog.keep
 

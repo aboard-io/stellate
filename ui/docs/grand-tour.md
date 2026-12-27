@@ -18,7 +18,7 @@ To hear the finished piece at once, run the last cell. It first runs the cells t
 
 ## The plan
 
-This cell makes the song, its key, its tempo and its three shared effects. It keeps the chords in a list that the later cells use, and prints them. It makes no sound yet.
+This cell makes the song, its key, its tempo and its three buses. It keeps the chords in a list that the later cells use, and prints them. It makes no sound yet.
 
 ```spl
 use "songs"

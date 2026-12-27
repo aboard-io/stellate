@@ -776,7 +776,7 @@ Table: Effects. The order
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
+| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-inserts.md) lists them. |
 | **Make room for…** | Menu | Makes this track dip when another track hits. |
 
 Table: Effects. EQ
@@ -805,21 +805,21 @@ Table: Effects. Each effect
 | **Open** | Button | The name of the effect. It opens the face of the effect, with all of its settings, in the place of the editor. |
 | **On** | ON, OFF | Turns the effect on and off. |
 | **Its menu** | Menu | The three dots hold what you can do with the effect, such as moving it and removing it. |
-| **Its own settings** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-effects.md) lists them. |
+| **Its own settings** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-inserts.md) lists them. |
 | **Amount** | 0 to 100 | Sets how much of the effect you hear. |
 
 Table: Effects. Channel
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a group. |
+| **The output** | Menu | Sends the track to Master or to a bus. |
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. It is the same setting as on the head of the track. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **A send** | 0 to 100 | Sends some of the track to a shared effect, which has its name here. |
 
 ## Mixer
 
-The tab **Mixer** has a strip for each track, then the groups, the shared effects and the master. **Effects** and **Sends** at the top show more of each strip.
+The tab **Mixer** has a strip for each track, then the buses, then the master. **Effects** and **Sends** at the top show more of each strip.
 
 Open it at `#mix`.
 
@@ -828,15 +828,17 @@ Table: Mixer. The mixer
 | Control | Range | Function |
 | --- | --- | --- |
 | **Effects** | ON, OFF | Shows the effects of every track in its strip. |
-| **Sends** | ON, OFF | Shows how much of every track goes to each shared effect. |
-| **Its menu** | Menu | Opens the console, balances the levels, or adds a group. |
+| **Sends** | ON, OFF | Shows how much of every track goes to each bus. |
+| **Its menu** | Menu | Opens the console, balances the levels, or adds a bus. |
 
 Table: Mixer. A strip
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a group. |
-| **A send** | Silent to the loudest, in dB | Sends some of the track to a shared effect. |
+| **The output** | Menu | Sends the track to Master or to a bus. |
+| **Add effect** | Menu | Puts an effect at the end of the chain of a track, a bus or the master. |
+| **A send** | Silent to the loudest, in dB | Sends some of the track to a bus. |
+| **Send** | Menu | Adds a send to a bus of the song, or to a new one. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **Mute** | ON, OFF | Silences the track. |
 | **Solo** | ON, OFF | Plays this track and no other. |
@@ -844,9 +846,15 @@ Table: Mixer. A strip
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. Drag it up and down. |
 | **The name** | ON, OFF | Chooses the track. A double-click opens its devices. |
 
+Table: Mixer. The buses
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Bus** | Button | Adds a bus after the last one. |
+
 ## Console
 
-**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways between the tracks, the groups and the shared effects.
+**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the master.
 
 Open it at `#mix`.
 
@@ -860,16 +868,9 @@ Table: Console. Where it goes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Goes to** | Menu | Sends the track to the master or to a group. You can drag it there too. |
-| **A group** | Menu | Renames the group, or takes it away. |
-| **New group** | Button | Makes a group. Drag tracks to it to turn them up and down together. |
-
-Table: Console. Shared effects
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Order** | Drag | Changes the order of the shared effects. |
-| **Into the next** | 0 to 100 | Sets how much of one shared effect goes on into the next. |
+| **Goes to** | Menu | Sends the track to the master or to a bus. You can drag it there too. |
+| **A bus** | Menu | Opens the menu of the bus, with its name, its colour and its place. |
+| **New bus** | Button | Makes a bus. Drag tracks to it to turn them up and down together. |
 
 Table: Console. Master
 
@@ -914,14 +915,12 @@ Table: Console. Master: Out
 | **Dither** | ON, OFF | Hides the steps under a very soft noise. |
 | **Width** | 0 to 200 percent | Makes the song narrower or wider. At 0 all of it is in the middle. |
 
-Table: Console. Groups and buses
+Table: Console. VCA
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The group that this track’s level follows** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
-| **Add send bus** | Button | Adds a shared effect that tracks can send to. |
-| **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
-| **The level of a group** | 0 to 200 percent | Turns every track of the group up or down together. |
+| **A bus** | 0 to 200 percent | Turns the tracks that follow this bus up or down, wherever they play. |
+| **Level follows** | None, or a bus | Lets one fader turn the chosen track with others. |
 
 ## Perform
 
@@ -1349,10 +1348,9 @@ Table: The chord editor
 | **Scale** | 16 choices | Sets the scale of the song. |
 | **Loop chords** | ON, OFF | Plays the chords again and again. |
 | **Smooth bass** | Button | Chooses inversions that help the bass move in smaller steps. |
-| **Notes** | ON, OFF | Shows the notes of each chord, and where they go. |
-| **Known progressions** | Menu | Puts in a progression that many songs use. |
+| **Progressions** | Menu | Puts in a progression that many songs use. |
 | **More about chords** | Menu | Opens the tuning, and the music of the world. |
-| **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
+| **Shared chords** | Menu | Shows how many parts share these chords, and gives this part chords of its own. |
 
 Table: The chord editor. Chords along the part
 
@@ -1364,7 +1362,7 @@ Table: The chord editor. Chords along the part
 | **Invert down** | Button | Goes to the next inversion down. |
 | **Add a chord** | Menu | Adds a chord after the last one. |
 
-Table: The chord editor. The notes of each chord
+Table: The chord editor. Notes
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -1378,35 +1376,38 @@ Table: The chord editor. This chord
 | **Move later** | Button | Puts the chord after the next one. |
 | **Copy** | Button | Puts the same chord in again after it. |
 | **Remove** | Button | Takes the chord out. |
-| **A beat shorter** | Button | Takes a beat off the chord. |
 | **Length** | 1 to 16 beats | Sets how long the chord lasts. |
-| **A beat longer** | Button | Adds a beat to the chord. |
 | **Inversion** | 3 or 4 choices | Chooses the note of the chord that is lowest. |
 
-Table: The chord editor. What could come next
+Table: The chord editor. Next
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Pressing a chord** | Add after, Change, Only hear it | Sets what a press on a chord does here and in the pictures. |
+| **Pressing a chord** | Add, Replace, Preview | Sets what a press on a chord does here and in the pictures. |
 | **A chord offered** | Button | Adds the chord, or puts it in the place of the chosen one. |
 | **Hear the move** | Button | Plays the move to that chord. The song does not change. |
 
-Table: The chord editor. Kind of chord
+Table: The chord editor. Kind
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Kind** | 18 choices | Chooses the kind of the chord. |
+
+Table: The chord editor. Bass
+
+| Control | Range | Function |
+| --- | --- | --- |
 | **Bass note** | 13 choices | Puts another note under the chord. |
 | **Held bass** | 13 choices | Holds one bass note under the chords that follow. |
 | **Root below** | ON, OFF | Adds the root one octave lower. |
 
-Table: The chord editor. Chords that fit
+Table: The chord editor. Key
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
 
-Table: The chord editor. How each sound follows
+Table: The chord editor. Follow
 
 | Control | Range | Function |
 | --- | --- | --- |

@@ -105,6 +105,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Add strings and a cello](../play-minuet.md#add-strings-and-a-cello), Follow along: Minuet
 - [Add the bass](../play-rock.md#add-the-bass), Follow along: Rock
 - [Add the music box and the cello](../clocks.md#add-the-music-box-and-the-cello), The clock shop
+- [Adding a bus](../mixing.md#adding-a-bus), Mixing
 - [Adding a file to STELLATE](../libraries.md#adding-a-file-to-stellate), Writing a library
 - [Adding a mangle in the tab Notes](../mangles.md#adding-a-mangle-in-the-tab-notes), Mangles and transform lanes
 - [Adding a mangle on the command line](../mangles.md#adding-a-mangle-on-the-command-line), Mangles and transform lanes
@@ -193,6 +194,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Building the form of a song](../timeline.md#building-the-form-of-a-song), Arranging a song
 - [BUILT](ref-operators.md#built), Operators
 - [Built-in functions](functions.md)
+- [Bus](../song-format.md#bus), The song format
 - [By a script that does it](../commands.md#by-a-script-that-does-it), Commands and the console
 - [By the change in the song](../commands.md#by-the-change-in-the-song), Commands and the console
 - [By the name](../commands.md#by-the-name), Commands and the console
@@ -332,7 +334,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Copying and sharing](../spl-types.md#copying-and-sharing), Types and values
 - [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
-- [CRUSHER](ref-effects.md#crusher), Send effects
 - [CRUSHER](ref-inserts.md#crusher), Insert effects
 - [Cube](ref-wavetables.md#cube), Wave sets
 - [Cubes](../cubes.md)
@@ -377,7 +378,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing the shape](../modulation.md#drawing-the-shape), Modulation
 - [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
 - [Drive](../drive.md)
-- [DRIVE](ref-effects.md#drive), Send effects
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
 - [Drone Lab](../racks.md#drone-lab), Modular racks
@@ -398,7 +398,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## E
 
 - [Echo](../effects-rack.md#echo), The effects rack
-- [ECHO](ref-effects.md#echo), Send effects
 - [ECHO](ref-inserts.md#echo), Insert effects
 - [ECHO](ref-mangles.md#echo), Mangles
 - [Editing a clip](../recording.md#editing-a-clip), Recording audio
@@ -410,7 +409,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ELSE WITHOUT IF](../spl-errors.md#else-without-if), Error messages
 - [END WITH NOTHING TO END](../spl-errors.md#end-with-nothing-to-end), Error messages
 - [Engineering notes](../engineering.md)
-- [ENSEMBLE](ref-effects.md#ensemble), Send effects
 - [ENSEMBLE](ref-inserts.md#ensemble), Insert effects
 - [Envelope](../song-format.md#envelope), The song format
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
@@ -490,7 +488,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
 - [FIR ECHO](ref-inserts.md#fir-echo), Insert effects
 - [Fitting reports](../engineering.md#fitting-reports), Engineering notes
-- [FLANGER](ref-effects.md#flanger), Send effects
 - [FLANGER](ref-inserts.md#flanger), Insert effects
 - [FM](ref-operators.md#fm), Operators
 - [FM](ref-wavetables.md#fm), Wave sets
@@ -539,7 +536,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## G
 
-- [GATED](ref-effects.md#gated), Send effects
 - [GATED](ref-inserts.md#gated), Insert effects
 - [Generative music](../generative.md)
 - [Genre design commands](cmd-design-genre.md)
@@ -556,8 +552,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Grammar](../spl-grammar.md)
 - [GRANULAR](ref-inserts.md#granular), Insert effects
 - [GROOVE](ref-mangles.md#groove), Mangles
-- [Group](../song-format.md#group), The song format
-- [Grouping tracks on a bus](../mixing.md#grouping-tracks-on-a-bus), Mixing
 - [Grow the tree](../tree.md#grow-the-tree), A tree in four seasons
 - [Growing an idea into a line](../genres.md#growing-an-idea-into-a-line), Genres and the composer
 - [Growing notes in a script](../notes.md#growing-notes-in-a-script), Notes and the note editor
@@ -568,7 +562,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## H
 
 - [H to L](../glossary.md#h-to-l), Glossary
-- [HALL](ref-effects.md#hall), Send effects
 - [HALL](ref-inserts.md#hall), Insert effects
 - [HALL 16](ref-inserts.md#hall-16), Insert effects
 - [hand](ref-articulations.md#hand), Articulations
@@ -576,7 +569,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hand transition](../song-format.md#hand-transition), The song format
 - [Handwriting](../studios.md#handwriting), Studios and rooms
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
-- [HARMONIZER](ref-effects.md#harmonizer), Send effects
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
 - [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
@@ -941,7 +933,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PD](ref-operators.md#pd), Operators
 - [Perform](../song-format.md#perform), The song format
 - [Perform](ref-controls.md#perform), Controls
-- [PHASER](ref-effects.md#phaser), Send effects
 - [PHASER](ref-inserts.md#phaser), Insert effects
 - [Phases and the beat](../effects.md#phases-and-the-beat), The effect block
 - [Phrases](../spl-notation.md#phrases), Notation in strings
@@ -956,7 +947,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Picture program nodes](words-pixel.md)
 - [Picture programs](../spl-pictures.md)
 - [Pictures](../pictures.md)
-- [PING-PONG](ref-effects.md#ping-pong), Send effects
 - [PING-PONG](ref-inserts.md#ping-pong), Insert effects
 - [PING-PONG II](ref-inserts.md#ping-pong-ii), Insert effects
 - [Pitch and harmony](../effects-rack.md#pitch-and-harmony), The effects rack
@@ -967,7 +957,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
-- [PLATE](ref-effects.md#plate), Send effects
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
@@ -979,6 +968,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing live](../live.md)
 - [Playing one instrument from several tracks](../mixing.md#playing-one-instrument-from-several-tracks), Mixing
 - [Playing the examples](../about-manual.md#playing-the-examples), About this manual
+- [Playing tracks through a bus](../mixing.md#playing-tracks-through-a-bus), Mixing
+- [Playing tracks through a bus](../tracks.md#playing-tracks-through-a-bus), Tracks
 - [PLUCK](ref-operators.md#pluck), Operators
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [POST OFFICE](ref-inserts.md#post-office), Insert effects
@@ -1042,14 +1033,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Repeating a phrase with growth](../scores.md#repeating-a-phrase-with-growth), Taking scores apart
 - [REPL commands](ref-repl.md)
 - [Reserved words](../spl-lexical.md#reserved-words), Lexical structure
-- [RESONATOR](ref-effects.md#resonator), Send effects
 - [RESONATOR](ref-inserts.md#resonator), Insert effects
 - [Restoring notes](../sung-notes.md#restoring-notes), Putting a voice in tune
 - [Return](../spl-functions.md#return), Functions
 - [Return data and not music](../libraries.md#return-data-and-not-music), Writing a library
 - [RETURN OUTSIDE A FUNCTION](../spl-errors.md#return-outside-a-function), Error messages
 - [Reverb](../effects-rack.md#reverb), The effects rack
-- [REVERSE](ref-effects.md#reverse), Send effects
 - [REVERSE](ref-inserts.md#reverse), Insert effects
 - [Rhythm](../effects-rack.md#rhythm), The effects rack
 - [Rhythm](../spl-cookbook.md#rhythm), Recipes
@@ -1057,11 +1046,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RING MOD](ref-inserts.md#ring-mod), Insert effects
 - [River](../river.md)
 - [ROLL](ref-mangles.md#roll), Mangles
-- [ROOM](ref-effects.md#room), Send effects
 - [ROOM](ref-inserts.md#room), Insert effects
 - [Room and studio commands](cmd-room.md)
 - [Rooms](../studio-window.md#rooms), The window
-- [ROTARY](ref-effects.md#rotary), Send effects
 - [ROTARY](ref-inserts.md#rotary), Insert effects
 - [Route](../song-format.md#route), The song format
 - [Rules and chance](../theory.md#rules-and-chance), Music of the world
@@ -1104,13 +1091,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
 - [Seeing the instrument and placing the microphones](../models.md#seeing-the-instrument-and-placing-the-microphones), Models of instruments
 - [Selection commands](cmd-select.md)
-- [Send effect](../song-format.md#send-effect), The song format
-- [Send effects](ref-effects.md)
 - [Sending a fault](../troubleshooting.md#sending-a-fault), Troubleshooting
 - [Sending a song as a link](../files.md#sending-a-song-as-a-link), Songs and files
 - [Sending parts of a rack to the mixer](../racks.md#sending-parts-of-a-rack-to-the-mixer), Modular racks
 - [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual
-- [Sending tracks through a group](../tracks.md#sending-tracks-through-a-group), Tracks
 - [Session](ref-repl.md#session), REPL commands
 - [Set the filter](../acid.md#set-the-filter), An acid line
 - [Set the journey](../night-train.md#set-the-journey), Night train
@@ -1130,7 +1114,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
 - [Shaping each note with an envelope](../modulation.md#shaping-each-note-with-an-envelope), Modulation
 - [Sharing an effect between tracks](../mixing.md#sharing-an-effect-between-tracks), Mixing
-- [SHIMMER](ref-effects.md#shimmer), Send effects
 - [SHIMMER](ref-inserts.md#shimmer), Insert effects
 - [SHOEBOX](ref-inserts.md#shoebox), Insert effects
 - [Short forms in SPL](../song-format.md#short-forms-in-spl), The song format
@@ -1171,7 +1154,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sounds](../spl-tests.md#sounds), Tests
 - [Sounds for one finger at a time](../models.md#sounds-for-one-finger-at-a-time), Models of instruments
 - [Sources, routes and destinations](../modulation.md#sources-routes-and-destinations), Modulation
-- [SPACE](ref-effects.md#space), Send effects
 - [SPACE](ref-inserts.md#space), Insert effects
 - [Special reverb](../effects-rack.md#special-reverb), The effects rack
 - [SPECTRA](ref-operators.md#spectra), Operators
@@ -1187,7 +1169,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Splitting the keyboard with zones](../tracks.md#splitting-the-keyboard-with-zones), Tracks
 - [SPONSOR DUCK](ref-inserts.md#sponsor-duck), Insert effects
 - [Spread copies over the stereo field](../spl-cookbook.md#spread-copies-over-the-stereo-field), Recipes
-- [SPRING](ref-effects.md#spring), Send effects
 - [SPRING](ref-inserts.md#spring), Insert effects
 - [Stability and versions](../spl-stability.md)
 - [Start with the smallest function](../libraries.md#start-with-the-smallest-function), Writing a library
@@ -1245,7 +1226,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [TANK](ref-inserts.md#tank), Insert effects
 - [Tape](../aging.md#tape), Ageing and loss
 - [TAPE](ref-inserts.md#tape), Insert effects
-- [TAPE ECHO](ref-effects.md#tape-echo), Send effects
 - [TAPE ECHO](ref-inserts.md#tape-echo), Insert effects
 - [Tape Table](../studios.md#tape-table), Studios and rooms
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
@@ -1504,7 +1484,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tools for style](../spl-style.md#tools-for-style), Script style
 - [Track](../song-format.md#track), The song format
 - [Track sound](../song-format.md#track-sound), The song format
-- [Track, group and zone commands](cmd-track.md)
+- [Track, bus and zone commands](cmd-track.md)
 - [TRACK/MIX](ref-destinations.md#track-mix), Modulation destinations
 - [Tracker rows](../spl-notation.md#tracker-rows), Notation in strings
 - [Tracks](../tracks.md)
@@ -1534,7 +1514,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Turning the sound on with a phone](../phone.md#turning-the-sound-on-with-a-phone), STELLATE on a phone
 - [Tutorials](../spl-blocks.md#tutorials), Blocks and other programs
 - [Two consoles](../commands.md#two-consoles), Commands and the console
-- [Two decks in two groups](../live.md#two-decks-in-two-groups), Playing live
+- [Two decks on two buses](../live.md#two-decks-on-two-buses), Playing live
 - [Two kinds of command](../commands.md#two-kinds-of-command), Commands and the console
 - [Two layers](../video.md#two-layers), Video
 - [Two lengths at once](../spl-cookbook.md#two-lengths-at-once), Recipes

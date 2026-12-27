@@ -174,7 +174,7 @@ To keep both sounds, click **Add it to the song** instead. It makes a new track 
 
 A drone has controls for all four voices together and a set for each voice. You can also change a wave, a recording or a layer. If you change one of these parts, **Use on** gives the track the whole sound you heard.
 
-Try an effect in the same way. An effect for one track goes at the end of its effects. A shared effect has a level of its own. **Use on** sends the track to it. Other tracks that use that effect hear the change too.
+Try an effect in the same way. An effect for one track goes at the end of its effects. An effect for sharing goes on a bus, and **Use on** sends the track to it. The other tracks that are sent to that bus hear the change too.
 
 The buttons stay at the top as you scroll down. **Stop** ends the phrase. **Hear** plays it again. To leave without keeping the changes, press Escape or go further away. The sound stops.
 
@@ -186,7 +186,7 @@ Table: What a click does on the map
 | A sound or a kit | Plays it and shows its controls. |
 | An instrument you kept from a studio | Puts it on the track. |
 | A part of a sound or a pattern | Plays an example. |
-| An effect | Plays an example. Single effects and shared effects have controls. |
+| An effect | Plays an example. It has controls. |
 | A song or a score | Keeps a copy of the open song, then opens this one. |
 | A genre | Keeps a copy of the open song, then writes a song in this genre. |
 | A studio, a rack, a lesson or a script | Opens it. |
@@ -217,9 +217,9 @@ To put an effect from the Library on a track:
    The list shows the families, such as Echo and Space.
 3. Click an effect.
 4. Click **Use on**, which has the name of the track after it.
-   An effect for this track comes last in its row of effects. A shared effect receives sound from the track.
+   An effect for this track comes last in its row of effects. One for sharing goes on a bus, and the track is sent to it.
 
-A track has a fixed number of places for effects. When all of them are taken, remove one first. [Effects](effects-rack.md) describes them.
+[Effects](effects-rack.md) describes them.
 
 ## Making a song from a genre
 

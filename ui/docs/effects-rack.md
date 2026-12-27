@@ -2,11 +2,11 @@
 
 <!-- guide -->
 
-An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Devices**, in the editor under the song, holds the ones of the chosen track.
+An insert is an effect that the whole sound of one track goes through. A track, a bus, a drum pad and the master each have a chain of them, as long as you like. The tab **Devices**, in the editor under the song, holds the ones of the chosen track.
 
 ## Purpose
 
-Use an insert for an effect that belongs to one track: a compressor on a bass, a distortion on a lead, a tremolo on a chord. For a room or an echo that several tracks share, use [a shared effect](mixing.md#sharing-an-effect-between-tracks) instead. For a change that should happen in one bar only, use [a transition](timeline.md) or [automation](automation.md).
+Use an insert for an effect that belongs to one track: a compressor on a bass, a distortion on a lead, a tremolo on a chord. For a room or an echo that several tracks share, put the effect on [a bus](mixing.md#sharing-an-effect-between-tracks) instead. For a change that should happen in one bar only, use [a transition](timeline.md) or [automation](automation.md).
 
 This chapter explains the effects of a track, and then plays them by kind, so that you can compare them. [The effect types](ref/ref-inserts.md) lists every effect with its settings, ranges and defaults.
 
@@ -14,7 +14,7 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 ![The tab Devices with two effects: 1 the box of an effect, 2 its picture, 3 how loud the sound is before and after it, 4 its main setting, 5 its switch, 6 its menu, 7 adds another effect](img/effects-rack-inserts.png)
 
-The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
+The sound goes through the effects from left to right, and then through the equaliser, the level and the sends.
 
 The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. Its picture is the shape of the settings. The bars **In** and **Out** show how loud the sound is before the effect and after it. A click on the picture opens such an effect over the whole tab, with all its settings. The other effects show everything in their box.
 
@@ -100,7 +100,7 @@ To find an effect in the menu, type a part of its name, or what it does, such as
 
 To hear an effect before you add it, press Space on it, or click the sign at the right of its name. On a touch screen, hold your finger on it. The track plays through the effect by itself, and the song stays as it was.
 
-The same menu opens for a group, for one drum, and for an effect that all the tracks share. There is a **+** on each side of every effect, so you choose the place of a new one.
+The same menu opens for a bus, for one drum and for the master. There is a **+** on each side of every effect, so you choose the place of a new one.
 
 An effect can also come with its settings already made. The shelf **Effects** of the Library holds them by kind.
 
@@ -732,7 +732,7 @@ Table: Commands for inserts
 
 ## Related topics
 
-- [Mixing](mixing.md) describes the sends, the groups and the side chain.
+- [Mixing](mixing.md) describes the sends, the buses and the side chain.
 - [Writing an effect](effects.md) makes an effect that is not here.
 - [The effect types](ref/ref-inserts.md) has every setting of every insert.
 - [Commands for inserts](ref/cmd-insert.md) lists the commands with their arguments.

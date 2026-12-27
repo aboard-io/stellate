@@ -133,10 +133,12 @@ To put two tracks in one room:
 1. Press X to open the mixer.
 2. Click **Send** in the strip of the first track.
    If you do not see it, click **Sends** at the top.
-3. Choose **New bus with an effect**, and then **Hall**.
+3. Choose **New bus with an effect**.
+4. Choose **Hall**.
    A bus with the hall appears, and the track has a slider with its name.
-4. Drag the slider to the right.
-5. Click **Send** in the strip of the second track, and choose the bus.
+5. Drag the slider to the right.
+6. Click **Send** in the strip of the second track.
+7. Choose the bus.
    Both tracks sound in the same room.
 
 The level of the bus sets how much of the room is in the mix. A double-click on its name opens its effects, each with [a picture](effects-rack.md#reading-the-picture) of what it does. Leave **Amount** of a hall at 100, since the tracks are heard without it already. For an echo, **In time** chooses a length of the song, or **Free**.
@@ -172,8 +174,9 @@ To play the left hand on the piano of the right hand:
 
 1. Click the three dots on the head of the left hand's track, and choose **MIDI to**.
 2. Choose the track with the instrument.
+   The track is marked **MIDI**.
 
-The track is now marked **MIDI**. In place of its volume and place it has a menu with the name of the track it plays. The last item of that menu opens the instrument. To give the track its own sound again, choose **Own instrument** there.
+In place of its volume and place it has a menu with the name of the track it plays. The last item of that menu opens the instrument. To give the track its own sound again, choose **Own instrument** there.
 
 The **Console** of the mixer has the same choice: click the name of the track in the box **Where it goes**. An arrow joins the two names.
 

@@ -37,7 +37,7 @@ Table: Commands on this page
 | [`pad.pan`](#pad-pan) | Moves a pad to the left or the right. |
 | [`pad.reset`](#pad-reset) | Resets the strip of a pad: its level, pan, sends and EQ. |
 | [`pad.select`](#pad-select) | Selects a track and one of its pads, for the pages and for the commands that act on the selected pad. |
-| [`pad.send`](#pad-send) | Sets how much of a pad goes to one of the three effects. |
+| [`pad.send`](#pad-send) | Sets how much of a pad goes to a bus. |
 | [`pad.sendPre`](#pad-sendpre) | Switches a send of a pad between before the level and after it. |
 | [`pad.solo`](#pad-solo) | Plays only this pad of the kit, in every section, or ends that. |
 | [`pad.whole`](#pad-whole) | Tunes or shortens every operator of the selected pad at once, as far apart as they were. |
@@ -717,20 +717,21 @@ See also: [`drum.pad`](cmd-drum.md#drum-pad), [`sound.pad`](cmd-sound.md#sound-p
 pad.send k=WHOLE pad=WHOLE t=WHOLE value=WHOLE
 ```
 
-Sets how much of a pad goes to one of the three effects.
+Sets how much of a pad goes to a bus.
 
 Table: Arguments of pad.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
+| `k` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `t` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 100 |  | The amount. |
 
-Needs: a track in DRUMS.
+Needs: a track in DRUMS, and a bus.
 
 ```spl alone
+bus.add type="ROOM"
 pad.send t=0 pad=1 k=0 value=40
 ```
 
@@ -738,7 +739,7 @@ pad.send t=0 pad=1 k=0 value=40
 song.tracks[0].kit[1].strip: added a map
 ```
 
-See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [The effect block](../effects.md), [`track.send`](cmd-track.md#track-send).
+See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [`bus.add`](cmd-track.md#bus-add), [`track.send`](cmd-track.md#track-send).
 
 ## pad.sendPre
 
@@ -746,19 +747,20 @@ See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [The effect block](../effect
 pad.sendPre k=WHOLE pad=WHOLE t=WHOLE
 ```
 
-Switches a send of a pad between before the level and after it. Before the level, the effect stays as loud when you turn the pad down.
+Switches a send of a pad between before the level and after it. Before the level, the bus gets as much when you turn the pad down.
 
 Table: Arguments of pad.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
+| `k` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `t` | whole number | Yes |  |  | The drum track, counted from 0. |
 
-Needs: a track in DRUMS.
+Needs: a track in DRUMS, and a bus.
 
 ```spl alone
+bus.add type="ROOM"
 pad.sendPre t=0 pad=1 k=0
 ```
 
