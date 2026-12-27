@@ -1,0 +1,60 @@
+# A leg of steel for a kick drum. It treads a board, a chain pulls a beater, and a spring brings it back.
+# @title Foot
+# @about A leg of steel for a kick drum. It treads a board, a chain pulls a beater, and a spring brings it back.
+thing foot v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob FORCE = 50
+  knob SPRING = 60
+  knob BURY = 0
+  knob HEAD = 0
+  native foot
+  stands 74 24 56
+  weighs 5200
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 36
+  solid cylinder 0 0 6 1.8 40
+  solid box 3 -1.6 40 9 5.6 8.6
+  solid box 21 0 0 24 8 1.6
+  solid box 29 0 1.6 5 3 10
+  solid box 27.6 5.7 0 8.6 1.2 13
+  solid box 27.6 -5.7 0 8.6 1.2 13
+  price 0.5
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 3 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "Four"
+  mark TUNE 33.33 "A groove"
+  mark TUNE 66.67 "One and three"
+  mark TUNE 100 "A waltz"
+  control FORCE "Force" linear 5 100 "%" "How hard it treads."
+  control SPRING "Spring" linear 0 100 "%" "How fast it brings the beater back. A second stroke that comes sooner is softer."
+  control BURY "Buried" linear 0 100 "%" "How deep the beater stays in the skin while the note lasts. 0: it comes off at once."
+  control HEAD "Beater" choice 0 100 "" "What it hits with."
+  mark HEAD 0 "Felt"
+  mark HEAD 100 "Wood"
+  main FORCE
+  group "Plays" TUNE
+  group "Stroke" FORCE SPRING BURY
+  group "Beater" HEAD
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle FORCE up
+  handle SPRING across
+  preset "Four on the floor" TUNE 0 FORCE 50 SPRING 60 BURY 0 HEAD 0
+  preset "Dead drum" TUNE 1 BURY 90 FORCE 60
+  preset "No spring" SPRING 0 TUNE 1 FORCE 70
+  preset "Hates it" TUNE 1 FORCE 100 HEAD 100 WORN 85 WEAR 60
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."

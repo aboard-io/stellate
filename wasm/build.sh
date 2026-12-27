@@ -22,6 +22,8 @@ if [ -n "$MT" ] || [ -n "$PTHREADS" ]; then
   OBJ=build-wasm-mt
   OUT_BASE="${S88_ENGINE_DIR:-ui}/s88engine-mt"
 fi
+# the list of the Table's things comes first: an engine built with an old one leaves the new things out, and says nothing
+node tools/table-things.mjs >/dev/null || exit 1
 mkdir -p "${S88_ENGINE_DIR:-ui}"
 CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math

@@ -1,0 +1,30 @@
+{
+  "id": "table/kick",
+  "sentence": "A kick drum with a pillow in it, which one can see and pull out.",
+  "near": { "at": [0, 27, 18], "wide": 74, "high": 60, "from": 28, "down": 14, "phone": { "wide": 66 } },
+  "chain": {
+    "makes": "A beater on a skin",
+    "shapes": "The air between two skins, a hole for it to leave by, and a pillow",
+    "stands": "On its hoop and two spurs"
+  },
+  "play": {
+    "how": "Any key is a stroke. Hold it, and the beater stays in the skin. Pull the pillow out while it plays.",
+    "range": [24, 48],
+    "riff": [[0, 36, 2], [6, 36, 1], [8, 36, 2], [14, 36, 1]]
+  },
+  "question": "Take the front skin off: is the drum louder, or only shorter?",
+  "defines": [
+    { "what": "There is a pillow in it", "listen": "It is over almost at once.", "remove": { "set": "PILLOW", "to": 0 }, "then": "It goes on, and has a pitch.", "measure": { "of": "how long it lasts", "goes": "up" } },
+    { "what": "It has two skins", "listen": "Under the knock there is a push of air.", "remove": { "set": "FRONT", "to": 0 }, "then": "A tub.", "measure": { "of": "loudness under 120 Hz", "goes": "down" } },
+    { "what": "It can be heard", "listen": "One feels it as well.", "remove": { "set": "LOUD", "to": 0 }, "then": "It is somewhere else.", "measure": { "of": "loudness", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Let go", "why": "Slack, with one lug hanging and no pillow. It is a tent in the wind." }
+  ],
+  "relatives": [
+    { "id": "table/snare", "why": "It stands beside it, and is struck by hand." },
+    { "id": "table/boot", "why": "A foot too, and this is what it was for." }
+  ],
+  "history": "It was carried and struck from the side until somebody laid it on the floor and kicked it. The pillow came with the microphones.",
+  "care": "Take the coins out before you carry it down the stairs."
+}

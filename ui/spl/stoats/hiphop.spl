@@ -1,0 +1,165 @@
+# @title Hip hop
+# @about Drums cut from old records and set down again by hand, a little late.
+# Easy ones first. What the words of a pattern mean, and what its rows can say: docs/STOATS.md.
+let family = {
+  name: "Hip hop",
+  about: "Drums cut from old records and set down again by hand, a little late.",
+  group: "city",
+  kit: "Lo-fi kit, sampled",
+  sky: "rain",
+  patterns: {
+    "hh-machine-rap": {
+      name: "Machine rap", tempo: 100, kit: "Boom machine kit", level: 2, from: ["backbeat-plain"],
+      drums: {
+        kick: "x... ..xx .... ....",
+        snare: ".... X... .... X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "a doubled kick, then nothing", why: "Two short kicks and a hole. The voice goes into the hole.",
+      listen: "After the first snare the kick speaks twice. What does it do in the second half?",
+    },
+    "hh-sleepy": {
+      name: "Sleepy loop", tempo: 78, swing: 62, level: 2, from: ["soul-pocket"],
+      drums: {
+        kick: "x... ...x ..x. ....",
+        snare: ".... x... .... x...",
+        hat: "o.o. o.o. o.o. o.o.",
+      },
+      adds: "one swung kick under even hats",
+      why: "Nothing is loud. The hats stay even, and only the short kick before the third beat comes late. It is made for reading and rain.",
+      listen: "Two kicks miss the beat. Which of them is only a moment too early for it?",
+    },
+    "hh-crunk": {
+      name: "Crowd shouter", tempo: 76, kit: "Boom machine kit", level: 2, from: ["hh-machine-rap"],
+      drums: {
+        kick: "X... ..x. ..x. ....",
+        snare: ".... X... .... X...",
+        clap: ".... X... .... X...",
+        hat: "xxxx xxxx xxxx xxxx",
+      },
+      adds: "slow drums under fast hats",
+      why: "The hats run and the kick stands wide apart. The gap is for the crowd to shout into.",
+      listen: "The hat is four times as quick as your foot. The kick hardly moves.",
+    },
+    "hh-boom-bap": {
+      name: "Boom bap", tempo: 90, swing: 62, level: 3, from: ["hh-machine-rap"],
+      drums: {
+        kick: "X... ...x .xx. ....",
+        snare: ".... X... .... X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "heavy drums that swing",
+      why: "A heavy kick, a hard snare, and a shuffle in the sixteenths that you feel in the neck. New York nodded to it around 1990.",
+      listen: "The hats sound straight. The swing is in the kick: listen to it alone.",
+    },
+    "hh-break-loop": {
+      name: "Slowed-down break", tempo: 92, swing: 56, kit: "Twelve-bit kit, sampled", level: 3,
+      from: ["hh-boom-bap", "funk-ghosts"],
+      drums: {
+        kick: "X.x. .... ..x. ....",
+        snare: ".... X..o .o.. X...",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "funk ghosts at a slower pace",
+      why: "Take a funk break, play it slower, and the ghosts have time to be heard. Many rap records were built on a bar or two like it.",
+      listen: "The snare has two loud words and two quiet ones between them.",
+    },
+    "hh-jazz": {
+      name: "Ride and rhyme", tempo: 94, swing: 62, kit: "Jazz kit, sampled", names: {bell: "Ride"}, level: 3,
+      from: ["hh-boom-bap", "jazz-ride"],
+      drums: {
+        kick: "X..x ...x ..x. ....",
+        snare: ".... X... .... X...",
+        bell: "x... x.x. x... x.x.",
+      },
+      adds: "a jazz cymbal over a hard snare",
+      why: "The ride keeps the time that the hat would have kept, and the whole beat turns warm and a little smoky.",
+      listen: "The cymbal does not play every eighth. Which beats have two?",
+    },
+    "hh-west": {
+      name: "West-coast roll", tempo: 94, swing: 56, level: 3, from: ["hh-machine-rap"],
+      drums: {
+        kick: "X..x ...x x.x. ....",
+        snare: ".... X... .... X...",
+        clap: ".... x... .... x...",
+        hat: "x.x. x.x. x.x. x...",
+        open: ".... .... .... ..x.",
+      },
+      adds: "two kicks across the middle",
+      why: "Low, wide and unhurried. Two kicks run together across the middle of the bar, and the open hat closes it.",
+      listen: "Two kicks stand side by side. Which of them is on a beat?",
+    },
+    "hh-electro": {
+      name: "Electro", tempo: 124, kit: "Electro kit", level: 3, from: ["hh-machine-rap"],
+      drums: {
+        kick: "X..x ..x. ..x. ....",
+        snare: ".... X... .... X...",
+        hat: "xxxx xxxx xxxx xxxx",
+        bell: "x.x. .x.x ..x. x...",
+      },
+      adds: "a machine playing syncopation",
+      why: "The kick refuses the four-square of disco and the hats do not breathe at all. Dancers answered by moving like machines.",
+      listen: "The kicks are three, three and four steps apart, and then there is a hole.",
+    },
+    "hh-bass": {
+      name: "Bass music", tempo: 130, kit: "Boom machine kit", level: 3, from: ["hh-electro"],
+      drums: {
+        kick: "X..x ..x. .... ..x.",
+        clap: ".... X... .... X...",
+        hat: "xx.x xxxx xx.x xxxx",
+        open: "..x. .... ..x. ....",
+      },
+      adds: "the kick as the bass line",
+      why: "In Miami the kick was tuned low and left to ring until car boots shook. It hits early in the bar and again just before the end.",
+      listen: "There is a long gap in the kick. Which beat falls into it?",
+    },
+    "hh-south": {
+      name: "Southern stutter", tempo: 80, kit: "Boom machine kit", level: 4, from: ["hh-crunk"],
+      drums: {
+        kick: "X..x ...x ..x. ....",
+        clap: ".... X... .... X...",
+        hat: "x.x. x.xx x.x. xx2x.",
+      },
+      adds: "hats that trip",
+      why: "The hat goes evenly until it suddenly does not. A pair of quick strokes near the end is the wink.",
+      listen: "Hear the hat alone. Most of it is plain. Where does it stumble?",
+    },
+    "hh-bounce": {
+      name: "Bounce", tempo: 98, kit: "Boom machine kit", level: 4, from: ["hh-south"],
+      drums: {
+        kick: "X..x ..x. ..Xx ....",
+        snare: ".... X..o .... X...",
+        clap: ".... .... .... x.x.",
+        hat: "x.x. x.x. x.x. x.x.",
+      },
+      adds: "a kick that calls for an answer",
+      why: "New Orleans block parties run on it: three kicks in tresillo, then a heavy pair, and claps to close. The caller shouts between them.",
+      listen: "The first three kicks are an old friend from the building blocks.",
+    },
+    "hh-memphis": {
+      name: "Night drive", tempo: 74, kit: "Boom machine kit", names: {bell: "Cowbell"}, level: 4,
+      from: ["hh-crunk"],
+      drums: {
+        kick: "X... .x.X ..x. .x..",
+        snare: ".... X... .... X...",
+        hat: "x.x. x.x. x.x. x.x.",
+        bell: "x..x ..x. x..x ..x.",
+      },
+      adds: "a cowbell tune over a crooked kick",
+      why: "The cowbell plays tresillos like a warning, and the kick steps unevenly underneath. It was made for tapes sold out of cars.",
+      listen: "The bell is regular. The kick lands off the beat almost every time.",
+    },
+    "hh-stumble": {
+      name: "The stumble", tempo: 86, swing: 64, level: 5, from: ["hh-boom-bap", "soul-neo"],
+      drums: {
+        kick: "X..x ...x ..x. .x..",
+        snare: ".... X... .... X.o.",
+        hat: "x.xo x.x. xox. x.x.",
+        rim: ".... .... ...x ....",
+      },
+      adds: "a beat that seems to trip",
+      why: "The snare holds the beat, and the small strokes round it come late. It falls and catches itself in the same place every time: that is how you know it is meant.",
+      listen: "Hold on to the snare. Then find the kick that comes just after four.",
+    },
+  },
+}

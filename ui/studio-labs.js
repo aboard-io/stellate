@@ -64,7 +64,7 @@ const APPS = [
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
-  { id: 'model-d', get title() { return msg('studio-labs-model-d-sketch'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-1970-moog-model-d'); } },
+  { id: 'model-d', get title() { return msg('studio-labs-model-d-sketch'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-mono-synth-of-1970'); } },
   { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-ten-moving-pictures-to-shape-a'); } },
   { id: 'solar', get title() { return msg('studio-labs-solar-system'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-four-rings-of-different-lengths-turning'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },

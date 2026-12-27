@@ -1,0 +1,37 @@
+{
+  "id": "table/paper",
+  "sentence": "A sheet that hangs so close before a comb that a loud note makes it slap the teeth.",
+  "chain": {
+    "makes": "Nothing by itself: it is moved by what sounds in front of it",
+    "shapes": "What the sheet weighs and how tight it is, and how far away the comb stands",
+    "stands": "Before a bell, on a string, or anywhere that it can hear"
+  },
+  "near": { "at": [0, 88, 0], "wide": 46, "high": 38, "from": -108, "down": 8, "phone": { "wide": 40 } },
+  "play": {
+    "how": "Play a long note and let it grow. At some loudness the paper joins in, on your note.",
+    "range": [40, 72],
+    "riff": [[0, 46, 7], [8, 53, 3], [11, 51, 2], [14, 50, 6]]
+  },
+  "question": "How softly can you play before the buzz stops?",
+  "defines": [
+    { "what": "It has to reach the comb", "listen": "The buzz is there or it is not. It does not fade.",
+      "remove": { "set": "GAP", "to": 100 }, "then": "The sheet moves and touches nothing.",
+      "measure": { "of": "loudness above 2000 Hz", "goes": "down" } },
+    { "what": "It buzzes on the note", "listen": "The sheet meets the teeth once in each wave, so the buzz goes up and down with the tune.",
+      "remove": { "set": "HEARS", "to": 0 }, "then": "With no string to it, nothing drives it.",
+      "measure": { "of": "loudness", "goes": "down" } },
+    { "what": "It weighs next to nothing", "listen": "Even a soft low note throws it.",
+      "remove": { "set": "KIND", "to": 66.7 }, "then": "A card hardly moves, and stays quiet.",
+      "measure": { "of": "loudness above 2000 Hz", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "A card in the bell", "why": "Too heavy to fly. It takes the edge off the horn and rattles only when he blows hard." },
+    { "name": "It will not last", "why": "Each loud note tears it a little further. In the next round there is a new sheet." }
+  ],
+  "relatives": [
+    { "id": "table/trombone", "why": "What sounds best into it." },
+    { "id": "table/snare", "why": "Its wires do the same to a skin." }
+  ],
+  "history": "Children have hummed at paper on a comb for as long as there has been thin paper. The kazoo is the same thing with a tube.",
+  "care": "Keep it dry, or lay it flat between two books."
+}

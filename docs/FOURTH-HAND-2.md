@@ -120,6 +120,5 @@ third and fourth disc.
   lab's.
 - Seen in Chromium only, drawn by software: 17 to 22 ms a frame at 1440 by 720. Not measured on a phone, nor in another browser.
 - `tests/browser/pulse-phone.mjs` fails here, and did before this work.
-- The starts are in `ui/spl/clockworks`. They are to go to `ui/spl/rooms/fourth.spl` when `next` has it.
 - **Nobody has listened.** Loudness, peaks and timing are measured. How it sounds is for an ear:
   `WAV=1 node tests/fourth-hand.test.mjs` writes each machine to `build/watch`, 18 s of each.

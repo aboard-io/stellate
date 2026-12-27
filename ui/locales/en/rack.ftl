@@ -412,7 +412,7 @@ rack-preset-export = Export preset
 rack-preset-export-tip = Save the preset as a file, to use in another browser or to give away
 rack-preset-import = Import preset
 rack-preset-import-tip = Read a preset file, keep it with yours and play it on the track
-# $synth is the instrument the preset belongs to: "Low bells is saved with Juno-60".
+# $synth is the instrument the preset belongs to: "Low bells is saved with 6 Voice + Chorus".
 rack-preset-saved = { $name } is saved with { $synth }
 rack-preset-exported = { $name } is exported
 rack-open = Open the case

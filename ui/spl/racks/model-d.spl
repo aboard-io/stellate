@@ -1,13 +1,13 @@
-# MODEL D: 1970 three-oscillator transistor ladder mono synth running on native UnitWalnut.
-# Editable in SPL and wired to the hand-drawn Model D Sketch surface (ui/model-d.js).
+# 3 OSCILLATOR MONO: 1970 three-oscillator transistor ladder mono synth running on native UnitWalnut.
+# Editable in SPL and wired to the hand-drawn mono synth Sketch surface (ui/model-d.js).
 # Run from an empty machine: node tools/spl.js ui/spl/racks/model-d.spl
 # @icon studioEast
-# @title Model D
+# @title 3 Oscillator Mono
 # @about Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.
 use "classics"
 
 track.select track=1
-walnut(rack("MODEL D"), {
+walnut(rack("3 OSCILLATOR MONO"), {
   tune: 0,
   glide: 0.26,
   mod_mix: 0.18,

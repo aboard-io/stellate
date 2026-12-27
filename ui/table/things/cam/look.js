@@ -25,13 +25,13 @@ S88TableLook('cam', {
   },
   draw(P, t) {
     const { steps: n, r, arm, sign, at, teeth } = t.rim, turned = sign * at * T / n, what = t.v('SHAPE'), place = t.v('PLACE') / 100, wide = Math.min(1, (r - 0.1) / 3.4);
-    P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel'); P.part('gear_' + n, 'metal', 'brass', { turn: teeth + turned });
-    P.part((sign > 0 ? 'camA_' : 'camB_') + what, 'metal', 'copper', { turn: turned + sign * place * T });
+    P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel'); P.part('gear_' + n, 'brass', null, { turn: teeth + turned });
+    P.part((sign > 0 ? 'camA_' : 'camB_') + what, 'bronze', 'copper', { turn: turned + sign * place * T });
     // (the finger lies at the cam's edge, unless it has left it)
     const y = Math.max(high(what, at / n + place), t.told.length > 2 && !t.still ? t.eased(2) : 0), x = LOW + GOES * y, X = arm + 4.6;
-    P.part('wheel', 'metal', 'steel', { x: x + 0.02, y: 7.85 });
-    P.part('rod', 'metal', 'steel', { x: x + 0.6, y: 7.85, size: [arm + 11.6 - LOW, 1, 1] }); P.part('pad', 'enamel', 'blue', { x: x + arm + 11.8 - LOW, y: 7.85 });
-    P.part('guide', 'wood', 'beech', { x: X }); const from = x + 1.9, to = X - 1.5; P.part('stop', 'metal', 'brass', { x: from, y: 7.85 }); P.part('coil', 'metal', 'steel', { x: from, y: 7.85, size: [Math.max(0.6, to - from), 1, 1] });
+    P.part('wheel', 'springSteel', null, { x: x + 0.02, y: 7.85 });
+    P.part('rod', 'springSteel', null, { x: x + 0.6, y: 7.85, size: [arm + 11.6 - LOW, 1, 1] }); P.part('pad', 'enamel', 'blue', { x: x + arm + 11.8 - LOW, y: 7.85 });
+    P.part('guide', 'beech', null, { x: X }); const from = x + 1.9, to = X - 1.5; P.part('stop', 'brass', null, { x: from, y: 7.85 }); P.part('coil', 'springSteel', null, { x: from, y: 7.85, size: [Math.max(0.6, to - from), 1, 1] });
   },
 });
 })();

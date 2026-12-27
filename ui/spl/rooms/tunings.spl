@@ -1,0 +1,248 @@
+# @title Tunings for drones
+# @about Where the Drone Lab's voices can stand, and four notes of each to try.
+# One period, carried up and down over the lab's range: ratios to the root, or cents above it, or equal: so many even
+# steps. names: what the degrees are called, when a number is not enough. period: a ratio, when it is not the octave.
+# Or the whole range by hand: whole, a list of ratios, or pitches: [name, ratio] each. tries: [name, four ratios,
+# what to listen for].
+
+# one note, and that note a few cents off, over again at the fifth and the octaves
+def near_unisons()
+  let out = []
+  for at in ["1/4", "1/2", "1", "3/2", "2", "3", "4"]
+    let parts = split(at, "/")
+    let r = num(parts[0])
+    if len(parts) == 2
+      r = r / num(parts[1])
+    end
+    for c in [-40, -25, -12, -5, -2, 0, 2, 5, 12, 25, 40]
+      let name = at
+      if c > 0
+        name = f"{at}+{c}"
+      elif c < 0
+        name = f"{at}−{abs(c)}"
+      end
+      push(out, [name, r * pow(2, c / 1200)])
+    end
+  end
+  return out
+end
+
+let tunings = {
+  # ---- whole-number ratios
+  just: {
+    name: "JUST", group: "Whole-number ratios",
+    about: "The simplest ratios in reach, mixed: threes, fives and sevens. Two voices a simple ratio apart share harmonics, so they lock and stop beating.",
+    whole: "1/4 1/2 3/4 7/8 1 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 7/4 15/8 2 9/4 5/2 3 7/2 4 5 6 7 8",
+    tries: [
+      ["ROOT AND FIFTH", "1 3/2 1/2 2", "The oldest drone there is"],
+      ["MAJOR", "1 5/4 3/2 1/2", "4:5:6. Every note is a harmonic of one low note"],
+      ["MINOR", "1 6/5 3/2 1/2", "10:12:15"],
+      ["SEVENTH", "1 5/4 3/2 7/4", "4:5:6:7. The seventh sits still, 31 cents under the piano's"],
+    ],
+  },
+  ptolemy: {
+    name: "FIVE-LIMIT", group: "Whole-number ratios",
+    about: "Twelve notes from twos, threes and fives. The thirds and sixths are smooth; other keys would not be.",
+    ratios: "1 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 9/5 15/8",
+    tries: [
+      ["MAJOR SEVENTH", "1 5/4 3/2 15/8", "8:10:12:15"],
+      ["MINOR SIXTH", "1 6/5 3/2 8/5", "A close, dark cluster at the top"],
+      ["SIXTH", "1 5/4 3/2 5/3", "Two chords in one: the root's major and the sixth's minor"],
+    ],
+  },
+  pythagoras: {
+    name: "PYTHAGOREAN", group: "Whole-number ratios",
+    about: "Nothing but pure fifths, stacked. The fifths are still; the thirds are wide and beat.",
+    ratios: "1 256/243 9/8 32/27 81/64 4/3 729/512 3/2 128/81 27/16 16/9 243/128",
+    tries: [
+      ["STACKED FIFTHS", "1 3/2 9/8 27/16", "Open, and quite still"],
+      ["WIDE THIRD", "1 81/64 3/2 1/2", "Against 5/4 it is 22 cents wide: hear it beat"],
+      ["FOURTHS", "1 4/3 16/9 32/27", "The same stack, downward"],
+    ],
+  },
+  septimal: {
+    name: "SEVENS", group: "Whole-number ratios",
+    about: "Twelve notes with sevens in them: a low third, a low seventh and a wide second that no piano has.",
+    ratios: "1 21/20 9/8 7/6 5/4 4/3 7/5 3/2 14/9 5/3 7/4 15/8",
+    tries: [
+      ["LOW MINOR", "1 7/6 3/2 7/4", "12:14:18:21. Darker than minor"],
+      ["LOCKED TRITONE", "1 7/5 2 1/2", "A tritone that holds still"],
+      ["BLUES", "1 5/4 3/2 7/6", "Both thirds at once"],
+    ],
+  },
+  harmonic: {
+    name: "OVERTONES", group: "Whole-number ratios",
+    about: "The harmonics of one string, 1 to 32 of them, over a root three octaves down. Any set of them fuses into one sound.",
+    pitches: [[f"H{n}", n / 8] for n in 2..63 if n <= 32 or n % 4 == 0],
+    tries: [
+      ["8 TO 11", "8/8 9/8 10/8 11/8", "Four neighbours on one string"],
+      ["ODD ONES", "8/8 10/8 14/8 22/8", "4:5:7:11"],
+      ["HIGH CLUSTER", "16/8 17/8 18/8 19/8", "It makes a low note of its own, the difference between them"],
+      ["7, 9, 11, 13", "7/8 9/8 11/8 13/8", "No octave, no fifth"],
+    ],
+  },
+  undertone: {
+    name: "UNDERTONES", group: "Whole-number ratios",
+    about: "Overtones upside down: one high note divided by 1, 2, 3 and on. The voices share a harmonic, not a root.",
+    pitches: [[f"8/{32 - i}", 8 / (32 - i)] for i in 0..32],
+    tries: [
+      ["MINOR FROM ABOVE", "8/8 8/6 8/5 8/4", "1/4 : 1/5 : 1/6, the mirror of major"],
+      ["FOUR NEIGHBOURS", "8/8 8/9 8/10 8/11", "Dark and close"], ["SEVENS BELOW", "8/7 8/6 8/9 8/4", ""],
+    ],
+  },
+  primes: {
+    name: "PRIMES", group: "Whole-number ratios",
+    about: "Harmonics 17, 19, 23, 29 and 31 brought down into one octave. With plain waves it is a slow crowd of beats that changes as you move your head.",
+    ratios: "1 17/16 9/8 19/16 5/4 21/16 11/8 23/16 3/2 13/8 27/16 7/4 29/16 15/8 31/16",
+    tries: [
+      ["SEVEN, NINE, SEVENTEEN", "1 7/4 9/8 17/16", ""],
+      ["THE THIRTIES", "29/16 31/16 2 1", "Two and four harmonics apart, high up"],
+      ["ELEVEN AND THIRTEEN", "1 11/8 13/8 1/2", "Halfway between the piano's keys"],
+    ],
+  },
+  welltuned: {
+    name: "YOUNG'S PIANO", group: "Whole-number ratios",
+    about: "The twelve notes La Monte Young tuned a piano to in 1964: threes and sevens and nothing else. No fives, so no ordinary thirds.",
+    ratios: "1 567/512 9/8 147/128 21/16 1323/1024 189/128 3/2 49/32 7/4 441/256 63/32",
+    tries: [
+      ["OPENING", "1 3/2 7/4 9/8", "8:9:12:14"], ["BETWEEN THE KEYS", "1 21/16 3/2 63/32", ""],
+      ["CLOUD", "7/4 441/256 1 3/2", "Two notes 27 cents apart, over a fifth"],
+    ],
+  },
+  partch: {
+    name: "PARTCH, 43", group: "Whole-number ratios",
+    about: "Harry Partch's forty-three steps to the octave, from ratios up to eleven. He built instruments to play them.",
+    ratios: "1 81/80 33/32 21/20 16/15 12/11 11/10 10/9 9/8 8/7 7/6 32/27 6/5 11/9 5/4 14/11 9/7 21/16 4/3 27/20 11/8 7/5 10/7 16/11 40/27 3/2 32/21 14/9 11/7 8/5 18/11 5/3 27/16 12/7 7/4 16/9 9/5 20/11 11/6 15/8 40/21 64/33 160/81",
+    tries: [
+      ["OTONALITY", "1 5/4 7/4 11/8", "Four of the six notes of his major"],
+      ["UTONALITY", "1 8/5 8/7 16/11", "And of his minor"],
+      ["NEUTRAL", "1 11/9 3/2 11/6", "Neither major nor minor"],
+    ],
+  },
+
+  # ---- around the world
+  shruti: {
+    name: "TWENTY-TWO SHRUTI", group: "Around the world",
+    about: "The twenty-two places in the octave of North Indian theory, as whole-number ratios. A raga takes five to seven. Players do not all agree on the figures.",
+    ratios: "1 256/243 16/15 10/9 9/8 32/27 6/5 5/4 81/64 4/3 27/20 45/32 729/512 3/2 128/81 8/5 5/3 27/16 16/9 9/5 15/8 243/128",
+    tries: [
+      ["SA PA", "1 3/2 1/2 2", "The tanpura's own tuning"], ["SA MA", "1 4/3 1/2 2", "For ragas that leave Pa out"],
+      ["BHAIRAV'S EDGE", "1 16/15 3/2 8/5", "The low second and sixth lean on their neighbours"],
+    ],
+  },
+  rast: {
+    name: "NEUTRAL SECONDS", group: "Around the world",
+    about: "A scale with thirds and sevenths halfway between major and minor, near the Arabic rast. Players place them by ear, and by city.",
+    cents: [0, 204, 355, 498, 702, 906, 1057], names: ["1", "2", "3 neutral", "4", "5", "6", "7 neutral"],
+    tries: [
+      ["NEUTRAL TRIAD", "1 1.2276 3/2 1/2", "The third will not settle"],
+      ["FIFTHS AND SEVENTH", "1 3/2 1.8415 1/2", ""],
+    ],
+  },
+  slendro: {
+    name: "SLENDRO", group: "Around the world",
+    about: "Five nearly even steps, one of the two gamelan scales of Java and Bali. No two gamelans are tuned alike; this is one of them, roughly.",
+    cents: [0, 231, 474, 717, 955], names: "1 2 3 5 6",
+    tries: [
+      ["OPEN", "1 1.513 1.1427 2", ""],
+      ["CLUSTER", "1 1.1427 1.3149 1.7362", "Even steps: no note asks to be the root"],
+    ],
+  },
+  pelog: {
+    name: "PELOG", group: "Around the world",
+    about: "The other gamelan scale: seven uneven steps, small ones beside large. Roughly, as one set has it.",
+    cents: [0, 120, 270, 540, 670, 785, 950],
+    tries: [["SMALL STEP", "1 1.0718 1.4727 1/2", ""], ["BELLS", "1 1.3660 1.7311 2.1435", ""]],
+  },
+
+  # ---- even steps
+  et12: {
+    name: "TWELVE EQUAL", group: "Even steps",
+    about: "The piano's. Every interval but the octave is a little out: listen for the slow beating in the thirds.",
+    equal: 12, names: "1 b2 2 b3 3 4 b5 5 b6 6 b7 7",
+    tries: [
+      ["MAJOR", "1 1.25992 1.49831 1/2", "The third is 14 cents wide of 5/4"],
+      ["FIFTHS", "1 1.49831 1.12246 1/2", "Two cents narrow: one slow beat every few seconds"],
+      ["WHOLE TONES", "1 1.12246 1.25992 1.41421", ""],
+    ],
+  },
+  meantone: {
+    name: "MEANTONE", group: "Even steps",
+    about: "The keyboard of the 1500s and 1600s. Its major thirds are pure and its fifths give way a little, but one, the wolf, howls.",
+    cents: [0, 76, 193, 310, 386, 503, 579, 697, 773, 890, 1007, 1083], names: "1 b2 2 b3 3 4 b5 5 b6 6 b7 7",
+    tries: [
+      ["SWEET MAJOR", "1 1.25 1.4953 1/2", ""], ["THE WOLF", "1.5630 2.3921 1.5630 1", "A fifth 35 cents wide"],
+    ],
+  },
+  et19: {
+    name: "NINETEEN EQUAL", group: "Even steps",
+    about: "Nineteen even steps. Its minor third is almost pure, and the black keys come in twos.",
+    equal: 19, tries: [["MINOR", "1 1.2001 1.4938 1/2", ""], ["THIRD TONES", "1 1.0757 1.1571 1.2447", ""]],
+  },
+  et24: {
+    name: "QUARTER TONES", group: "Even steps",
+    about: "The piano's twelve and the twelve between them.",
+    equal: 24,
+    tries: [
+      ["BETWEEN", "1 1.2241 1.4983 1/2", "A third halfway"],
+      ["ELEVENTH", "1 1.3740 1.4983 2", "Close to the eleventh harmonic"],
+      ["CRUSHED", "1 1.0293 1.0595 1.0905", "Quarter tones side by side"],
+    ],
+  },
+  et31: {
+    name: "THIRTY-ONE EQUAL", group: "Even steps",
+    about: "Thirty-one even steps: fine thirds and a true-sounding seventh, in every key. Huygens worked it out in the 1600s.",
+    equal: 31,
+    tries: [
+      ["SEVENTH CHORD", "1 1.25060 1.49552 1.74895", "Nearly 4:5:6:7"],
+      ["FIFTH TONES", "1 1.0226 1.0457 1.0693", ""],
+    ],
+  },
+  et7: {
+    name: "SEVEN EQUAL", group: "Even steps",
+    about: "Seven even steps, near some Thai and West African tunings. Every third is neutral.",
+    equal: 7,
+    tries: [
+      ["ANY CHORD", "1 1.2190 1.4860 1.8114", "They are all the same chord"],
+      ["FIFTHS", "1 1.4860 1.1041 1/2", "16 cents narrow: they churn"],
+    ],
+  },
+
+  # ---- no octave
+  bohlen: {
+    name: "BOHLEN-PIERCE", group: "No octave",
+    about: "Thirteen steps to a twelfth, 3/1, instead of an octave. It is made of odd harmonics: try it with hollow waves.",
+    ratios: "1 27/25 25/21 9/7 7/5 75/49 5/3 9/5 49/25 15/7 7/3 63/25 25/9", period: 3,
+    tries: [
+      ["3:5:7", "1 5/3 7/3 3", "Its major chord"], ["5:7:9", "1 7/5 9/5 3", "And its minor"],
+      ["STRANGE HOME", "1 9/7 5/3 1/3", ""],
+    ],
+  },
+  alpha: {
+    name: "CARLOS ALPHA", group: "No octave",
+    about: "Wendy Carlos's steps of 78 cents: good thirds and fifths, and no octave anywhere.",
+    pitches: [[f"{i}α", pow(2, i * 77.965 / 1200)] for i in -30..48 if i * 77.965 >= -2400 and i * 77.965 <= 3600.2],
+    tries: [
+      ["NEAR MAJOR", "1 1.1973 1.4997 1.2525", ""],
+      ["MISSED OCTAVE", "1 1.9646 1.4997 0.5090", "Fifteen steps: 30 cents short"],
+    ],
+  },
+  golden: {
+    name: "GOLDEN", group: "No octave",
+    about: "Everything from the golden ratio, 833 cents. Its sums and differences are its own notes again, so ring modulation stays in tune.",
+    cents: [0, 99.27, 235.77, 366.91, 466.18, 597.32, 733.82], names: "1 2 3 4 5 6 7", period: pow(2, 833.09 / 1200),
+    tries: [
+      ["PHI", "1 1.6180 2.6180 0.6180", "Each is the sum of the two below it"],
+      ["INSIDE", "1 1.2360 1.6180 1.3090", ""],
+    ],
+  },
+  unisons: {
+    name: "NEAR UNISONS", group: "No octave",
+    about: "One note, and that note a few cents off, over again at the fifth and the octaves. All the movement is beating.",
+    pitches: near_unisons(),
+    tries: [
+      ["SLOW", "1 1.00116 0.99885 1/2", "A beat every few seconds"], ["CHORUS", "1 1.00696 0.99309 1.00289", ""],
+      ["ROUGH", "1 1.0234 0.97716 1/2", "Too fast to count"],
+    ],
+  },
+}

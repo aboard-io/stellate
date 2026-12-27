@@ -10,8 +10,8 @@ S88TableLook('in', {
   }),
   draw(P, t) {
     const push = t.loud * 0.42, how = [t.loud];
-    P.part('feet', 'rubber', 'black'); P.part('box', 'wood', 'walnut', { y: 10.3 }); P.part('face', 'felt', [0.06, 0.115, 0.085], { x: 5.45, y: 10.3 });
-    P.in({ x: 5.7, y: 7.2 }, () => { P.part('ring', 'steel', 'white'); P.part('cone', 'paper', [0.16, 0.15, 0.14], { x: push, how }); P.part('cap', 'paper', [0.30, 0.28, 0.25], { x: push, how }); P.light(0.6, 0, 0, 7, 'sound', t.loud * 0.5); });
-    P.part('high', 'paper', [0.30, 0.28, 0.25], { x: 5.7, y: 15.2 }); P.part('socket', 'metal', 'brass', { x: -5.4, y: 3, tip: Math.PI / 2 });
+    P.part('feet', 'rubber'); P.part('box', 'walnut', null, { y: 10.3 }); P.part('face', 'damperFelt', [0.06, 0.115, 0.085], { x: 5.45, y: 10.3 });
+    P.in({ x: 5.7, y: 7.2 }, () => { P.part('ring', 'springSteel'); P.part('cone', 'paper', [0.16, 0.15, 0.14], { x: push, how }); P.part('cap', 'paper', [0.30, 0.28, 0.25], { x: push, how }); P.light(0.6, 0, 0, 7, 'sound', t.loud * 0.5); });
+    P.part('high', 'paper', [0.30, 0.28, 0.25], { x: 5.7, y: 15.2 }); P.part('socket', 'brass', null, { x: -5.4, y: 3, tip: Math.PI / 2 });
   },
 });

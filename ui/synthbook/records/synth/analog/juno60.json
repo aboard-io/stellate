@@ -1,6 +1,6 @@
 {
   "id": "synth/analog/juno60",
-  "title": "Juno-60",
+  "title": "Six voice + chorus",
   "sentence": "One steady oscillator, one filter, and a chorus that everyone leaves on.",
   "sound": "page:juno60",
   "chain": {
@@ -64,7 +64,7 @@
   "history": {
     "text": [
       {
-        "say": "Roland brought it out in 1982 as the affordable one, with six voices and a memory. A clock in place of a free oscillator kept it in tune, which was the whole point at the time.",
+        "say": "It came out in Japan in 1982 as the affordable one, with six voices and a memory. A clock in place of a free oscillator kept it in tune, which was the whole point at the time.",
         "sure": "known",
         "from": [0]
       },

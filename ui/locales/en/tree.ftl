@@ -1065,6 +1065,9 @@ tree-butterfly = Butterfly
 # Track > Sound > Layer > Voice
 tree-buzz = Buzz
 
+# Labs > The Table
+tree-by = By
+
 # Choice for Spread
 tree-by-key = By key
 
@@ -2097,7 +2100,7 @@ tree-draw-the-tempo = Draw the tempo
 # A layer of the kind Phys
 tree-drawbars = Drawbars
 
-# Choice for Lfo.shape
+# Track > Pattern
 tree-drawn = Drawn
 
 # Labs
@@ -2525,6 +2528,9 @@ tree-felt = Felt
 
 # Track > Sound > Layer > Voice
 tree-fewest = Fewest
+
+# Track > Pattern > Note
+tree-fi = Fi
 
 # Chords
 tree-fifth = Fifth
@@ -5571,7 +5577,7 @@ tree-learn-my-changes = Learn my changes
 # Choice for layer Engine
 tree-learned = Learned
 
-# Studios > Room
+# Labs > The Table
 tree-leave = Leave
 
 # Track > Sound > Rack
@@ -7299,6 +7305,9 @@ tree-other = Other
 # The effect Sawmill
 tree-other-sizes = Other sizes
 
+# The effect Sawmill
+tree-other-slices = Other slices
+
 # Choice for Guitar model
 tree-oud = Oud
 
@@ -8324,6 +8333,9 @@ tree-play-the-song-from = Play the song from
 
 # Track > Clip
 tree-play-the-whole-take = Play the whole take
+
+# Play > Listen
+tree-play-what-is-written = Play what is written
 
 # Track > Sound > Layer
 tree-playback = Playback
@@ -10101,7 +10113,7 @@ tree-steps-8 = Steps 8
 # A layer of the kind Piano
 tree-stiff = Stiff
 
-# Picture > Paint > Move
+# Track
 tree-still = Still
 
 # A layer of the kind Wild

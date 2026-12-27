@@ -759,7 +759,7 @@ function compilePage(spec, state) {
     </g>`);
   });
 
-  // Pin Matrix (VCS3)
+  // Pin matrix
   (spec.matrices || []).forEach((mx, i) => {
     const rows = mx.rows || 8, cols = mx.cols || 8;
     const cw = mx.w / cols, ch = mx.h / rows;
@@ -875,7 +875,7 @@ function compilePage(spec, state) {
     parts.push(`<g class="sb-steps">${stRow.label ? hw(stRow.label, stRow.x - 8, stRow.y + (stRow.h || 34) * 0.62, { size: 8.4, align: 'end', seed: 1650 + ri }) : ''}${els}</g>`);
   });
 
-  // Ondes Martenot continuous ribbon strip
+  // The continuous ribbon strip
   if (spec.ribbon) {
     const rb = spec.ribbon;
     parts.push(`<g class="sb-ribbon" data-sb-ribbon="1" data-x="${rb.x}" data-w="${rb.w}" data-low="${rb.low || 48}" data-high="${rb.high || 79}">

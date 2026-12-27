@@ -1,8 +1,8 @@
 {
   "id": "model/plucked/dobro",
-  "title": "Dobro",
+  "title": "Resonator guitar",
   "sentence": "A guitar with a spun metal cone in place of a top, and a steel bar in place of fingers.",
-  "sound": "patches:dobro-model",
+  "sound": "patches:resonator-guitar-model",
   "chain": {
     "makes": "Finger picks on heavy strings. The left hand never presses: a polished bar slides along them.",
     "shapes": "A thin cone of aluminium under the bridge, in a well cut into the box.",
@@ -120,7 +120,7 @@
         ]
       },
       {
-        "say": "In 1928 he and his brothers began their own firm. Dobro is short for Dopyera Brothers, and means good in Slovak.",
+        "say": "In 1928 he and his brothers began their own firm, and its name became what many players call any guitar of the kind.",
         "sure": "known",
         "from": [
           0

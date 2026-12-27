@@ -41,6 +41,7 @@ struct Played {
         float ring = 50, set = 0, more = 0;           // DECAY; what the model calls BODY, SNAP or KNOCK; and CONSTANT
         float gain = 1, loose = 1.4f, twin = 0.06f;   // how much each partial is its own, dB; how much of it is a second one beside it
         float mouth = 1;                              // how far the tube under it is open
+        bool bare = false;                            // no tube is under it, whatever becomes of the tubes
         bool string = false;
         float when = 0;                               // samples into the step
         const Deeds* deeds = nullptr;                 // what was done to it, kept by whoever strikes it
@@ -92,9 +93,7 @@ struct Played {
         if (!to) for (Slot& s : slots) if (&s != was && (!to || (s.goes && !to->goes) || (s.goes == to->goes && s.fade < to->fade) || (s.goes == to->goes && s.fade == to->fade && s.born < to->born))) to = &s;
         if (!to) return;
         const int wait = std::clamp(int(how.when), 0, STEP - 1);
-        if (to->model && to->fade > 1e-3f) {
-            leaves(*to);
-        }
+        if (to->model && to->fade > 1e-3f) leaves(*to);
         std::memset(to->st, 0, sizeof to->st);
         std::memset(to->buf, 0, sizeof to->buf);
         to->how = how;
@@ -109,6 +108,7 @@ struct Played {
         model.start({ to->buf, to->st }, c);
         if (was) {
             if (how.string && was->model == &model) { guitar::inherit(to->buf, was->buf, nullptr); was->model = nullptr; to->wait = 0; } // (at once: a string is never without its sound for part of a step)
+            else if (was->wait > wait) { to->goes = true; to->last = was->wait; } // (within one step the later blow may come first)
             else { was->goes = true; was->last = wait; }
         }
         model.block({ to->buf, to->st }, c);
@@ -128,8 +128,8 @@ struct Played {
         }
     }
     // one that is sounding, to open and shut the tube under it
-    void open(int what, float mouth) { for (Slot& s : slots) if (s.model && s.what == what) s.mouth = mouth; }
-    void open(float mouth) { for (Slot& s : slots) if (s.model) s.mouth = mouth; }
+    void open(int what, float mouth) { for (Slot& s : slots) if (s.model && s.what == what && !s.how.bare) s.mouth = mouth; }
+    void open(float mouth) { for (Slot& s : slots) if (s.model && !s.how.bare) s.mouth = mouth; }
     template <class F> void tick(F&& each) { // (each: a sample of one of them, and which it is)
         for (Slot& s : slots) if (s.model) {
             if (s.goes) { if (s.last > 0) --s.last; else s.fade *= dies; }

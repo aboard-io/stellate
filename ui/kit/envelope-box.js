@@ -129,9 +129,10 @@ function plot(q, o) {
     h('button', { type: 'button', class: 'rg-name', title: o.label, 'data-k': 'env:' + q.t + '.' + (q.pad ?? '') + q.which, ...(o.flip ? { 'aria-expanded': String(!!o.open), onclick: o.flip } : { 'aria-haspopup': 'dialog', onclick: () => open(q) }) }, o.flip && P.icon(o.open ? 'up' : 'down', 12), h('span', null, o.label)), way, say,
     o.parts && !o.open && h('span', { class: 'rg-in' }, Object.values(o.parts)));
   e.style.setProperty('--c', o.color || CT.HUES.time);
-  let span = 0, dots = [], rule = [];
+  // (its width, asked once: a wave that moves it draws it each frame)
+  let wide = 0, span = 0, dots = [], rule = [];
   const n = v => v.toFixed(2), now = () => envOf(q), kindNow = () => kindAt(q), grid = () => o.grid?.() || 0, staged = () => STEPS[kindNow()];
-  const layout = (env, kind) => stages(env, kind, way.clientWidth || (o.big ? 700 : 220), o.big ? 66 : 44, o.big ? 26 : 6, span);
+  const layout = (env, kind) => stages(env, kind, (wide ||= way.clientWidth) || (o.big ? 700 : 220), o.big ? 66 : 44, o.big ? 26 : 6, span);
   const time = (env, i) => { const p = D.envPoints(env); return i < p.length ? p[i][0] : env.r || 0; }, inWords = (env, t, r) => (env.beats && !r ? msg('envelope-beats', { value: U.number(t / 1000, { upTo: 2 }) }) : U.ms(t));
   const words = i => { const env = now(), p = D.envPoints(env), kind = D.envKind(env); return i >= p.length ? inWords(env, env.r || 0, true) : inWords(env, p[i][0]) + (lifts(kind, i) ? ', ' + U.percent(p[i][1]) : ''); };
   const nameOf = i => { const env = now(), l = D.envPoints(env), s = STAGES[D.envKind(env)]; return i >= l.length ? msg('envelope-release') : s ? s[i].map(k => msg('envelope-' + k)).join(', ') : msg('envelope-point', { index: i + 1 }); };
@@ -279,7 +280,7 @@ function plot(q, o) {
   e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v >= 2); return e; };
   draw();
   // (its words and rings go by its width, which it has once it stands on the page)
-  if (root.ResizeObserver) { let stood = false; const ro = new ResizeObserver(() => { if (e.isConnected) { stood = true; draw(); } else if (stood) ro.disconnect(); }); ro.observe(way); } // (one that has gone is let go)
+  if (root.ResizeObserver) { let stood = false; const ro = new ResizeObserver(() => { if (e.isConnected) { stood = true; wide = way.clientWidth; draw(); } else if (stood) ro.disconnect(); }); ro.observe(way); } // (one that has gone is let go)
   return e;
 }
 /** what each point of a kind is called */

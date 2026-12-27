@@ -15,7 +15,9 @@ root.S88DawBlank = () => {
   TRACKS.forEach(([name, mode, sound], i) => {
     const tr = s.tracks[i];
     Object.assign(tr, { name, mode });
-    if (mode === 3) Object.assign(tr, { kit, follow: 'OFF' });
+    // (a part plays what is drawn, and a chord that is changed moves what is drawn: os/doc/chord-move.js)
+    tr.follow = 'OFF';
+    if (mode === 3) tr.kit = kit;
     else tr.patch = M.patch(O.clone(kept('patches', sound).patch || {}));
     tr.patterns = [{ name: 'A', len: 32, notes: [], mangles: [], lanes: [] }];
   });

@@ -109,6 +109,8 @@ it, so a loop, a jump and an export agree. `tabletop.wear` breaks one thing, `ta
 **A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as a rough
 contact on the case and whatever is loose on it (`table/Rough.h`), which has no note of its own; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
 
+**The air** ([ROUND-3-piano.md](table/ROUND-3-piano.md#second-part-the-piano-answers)). What sounds near the open piano sets its undamped strings going, with no string led to it: a trombone, a drum, what the track plays. The start *Trombone into the piano* has it. Test: `node tests/table/piano-air.test.mjs`.
+
 **The action** ([ROUND-3-piano.md](table/ROUND-3-piano.md)). A damper stirs when its key is 45 % down and is clear at 55 %; the pedal lifts all of them, and half way the felt only brushes the strings.
 What touches a string without its key (a hand, a mallet, a brick, a loose end) sounds under that damper. *Silent keys* under the picture lets a hand put keys down without a hammer. The
 tuning machine puts its string's key down itself. The picture gets how far each key is down and each damper up from the engine, a byte a key.
@@ -164,6 +166,8 @@ later and more softly from farther away. A thing that listens hears both, tied o
 A Harp answers what sounds near it at its strings’ fundamentals. Each string loses part of
 its vibration every sample and takes in at most that much from the room. At full HEARS the combined answer
 returns at most three quarters of the strongest sound that arrived. A wired signal still drives the bridge directly.
+
+**A room.** Several tracks can each play their own thing on one Table, heard by near microphones and a pair: docs/ROOM.md.
 
 **Water.** Choose Pour water on a thing to pour 20 grams there at the start of each round.
 With the song stopped, setting or moving the pour wets the spot immediately.

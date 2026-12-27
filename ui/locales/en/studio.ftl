@@ -1362,6 +1362,9 @@ harmony-follow-by-semitones = By semitones
 # The notes of the chord that is playing.
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
+# The notes play as they are drawn, and a chord that is changed moves what is drawn.
+harmony-follow-notes = Move the notes
+harmony-follow-more = Follow: { $count } more
 harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->
@@ -1409,6 +1412,12 @@ harmony-length = Length
 harmony-length-of = Length of { $name }
 harmony-make-every-sound-follow = Make every sound follow
 harmony-more = More about chords
+# A part whose own notes already change with the chords, and that follows the chords as well, so that it is moved twice.
+harmony-moved-twice = { $count ->
+    [one] { $names } already plays these chords and is moved again.
+   *[other] { $names } already play these chords and are moved again.
+}
+harmony-play-what-is-written = Play what’s written
 harmony-moves = { $way ->
     [up] { $from } up { $far } to { $to }
    *[down] { $from } down { $far } to { $to }
@@ -2486,13 +2495,18 @@ rows-what-to-add = What to add
 
 ## Score
 
-score-a-picture = Page as SVG
+score-a-picture = Score as SVG
 score-abc-notation-change-it-or-paste = ABC notation. Change it, or paste a tune here.
 score-as-it-was = As it was
 score-beats-in-a-bar = Beats in a bar
+score-chords = Chords
+# A button: the names of the song's chords are written over the notes.
+score-chords-tip = The song’s chords, over the notes
 score-choose-a-sound-to-see-its = Choose a sound to see its notes.
 score-every-sound-in-this-part-gets = Every sound in this part gets a pattern one bar long
 # Makes the notes as large as the page allows.
+score-fingering = Fingering
+score-fingering-tip = Which finger plays a key: 1 is the thumb. Pale numbers are suggested, not printed
 score-fit-notes = Fit notes
 score-metre = Metre
 score-musicxml = Song as MusicXML
@@ -2505,8 +2519,6 @@ score-notes-written-in = { $count ->
         [one] One note written in
        *[other] { $count } notes written in
     }
-# The notes of one instrument alone, as an orchestra player has them.
-score-one-part = One part
 # The notes of one instrument, as an orchestra player has them.
 score-part = Part
 score-save-the-score-as-a-file = Save the score as a file
@@ -2514,7 +2526,6 @@ score-saved = Saved { $name }
 score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
-score-shows = Shows
 score-size = Size
 score-larger = Larger
 score-smaller = Smaller
@@ -2523,7 +2534,6 @@ score-step = { $note }, step { $step }
 score-text = Text
 score-this-sound-has-no-notes-in = This sound has no notes in this part.
 score-what-note-a-beat-is = What note a beat is
-score-whole-song = Whole song
 # Which instrument’s musical notes are shown.
 score-whose-notes = Whose notes
 score-write-it-in = Write it in
@@ -3787,7 +3797,7 @@ studio-labs-beats-there-and-back = { $count ->
     }
 studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
-studio-labs-buchla-100 = Buchla 100
+studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
 studio-labs-chord = Chord
@@ -3833,7 +3843,7 @@ studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-graphical-sound = Graphical sound
 studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
-studio-labs-hand-drawn-1970-moog-model-d = Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
+studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
 studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
 studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-harp-strings = Harp strings
@@ -3846,7 +3856,7 @@ studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-model-d-sketch = Model D sketch
+studio-labs-model-d-sketch = 3 oscillator mono
 studio-labs-next-ball = Next ball
 studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
@@ -4696,7 +4706,7 @@ hw-controls-value-of = { $name } value
 sys-aging = { $name } aging
 sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
 sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
-sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated 808 beats and robotic FM arpeggios.
+sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated drum machine beats and robotic FM arpeggios.
 sys-modules-build-a-chord = Build a chord
 sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
 sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
@@ -4737,7 +4747,7 @@ sys-modules-record-a-song-into-four-loops = Record a song into four loops and li
 sys-modules-room = Room
 sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
 sys-modules-song-form-studio = Song form studio
-sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant 303 bassline twisting over punchy drums.
+sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant acid bassline twisting over punchy drums.
 sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
 sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
 # A way to make a recording sound old.
@@ -4788,9 +4798,9 @@ studio-runner-four-on-the-floor-with-off = Four on the floor with off-beat hats 
 studio-runner-one-drop-space-skank-chords-and = One-drop space, skank chords, and long tape echo throws
 studio-runner-open-it-here = Open it here
 studio-runner-rapid-chopped-breakbeat-riding-over-a = Rapid chopped breakbeat riding over a deep rolling sub
-studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline twisting over punchy drum machines
+studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant acid bassline twisting over punchy drum machines
 studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
-studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
+studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated drum machine rhythms with icy machine arpeggios
 studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
 studio-runner-add-and-play = Add and play
 studio-runner-add-and-play-tip = Put it on the track and play the song
@@ -5232,11 +5242,6 @@ fork-recording = Recording: { $name }
 fork-second = A second sound
 fork-second-none = No second sound
 fork-presets = Forks
-fork-preset-dinner = Dinner fork
-fork-preset-salad = Salad fork
-fork-preset-carving = Carving fork
-fork-preset-bent = The bent one
-fork-preset-toy = Doll's fork
 fork-send = Use it
 fork-send-keep = Put this fork on a track
 fork-send-track = Tune { $track } to these notes
@@ -6233,6 +6238,42 @@ genre-reading-articles = Read in Wikipedia
 genre-reading-sources = Where this is from
 genre-reading-sure = How sure
 genre-reading-own = Not from Wikipedia
+# ---- A band in a room: tracks that each play one thing on the Table
+stand-room = Room
+stand-put = Put it in the room
+stand-put-tip = This track plays an instrument that stands in the room, among the others, with its notes and effects as they are. Its own sound is kept.
+stand-add = Add a player
+stand-add-tip = Stand another instrument in the room, with a track of its own to play it.
+stand-by = Played by
+stand-by-tip = Which track plays this instrument. One that nobody plays still hears the others.
+stand-leave = Leave the room
+stand-leave-tip = This track plays its own sound again. The instrument stays, and hears the others.
+stand-plays = Plays: { $name }
+stand-played = Played by { $name }
+stand-track = { $name } (track { $index })
+stand-nobody = Nobody: it only listens
+stand-new = A new track
+stand-in = In the room
+stand-open = Show it in the room
+stand-why-room = This track is the room itself
+stand-why-audio = An audio track has no notes to play it with
+stand-why-into = This track plays another track’s instrument
+stand-why-not-in = This track does not stand in the room
+room-about = A player: this track plays an instrument that stands in the room, and is heard by the microphone near it.
+tabletop-room-tip = How large the room is, what its walls are made of, and how much of it is heard.
+room-size = Size
+room-mix = Dry to room
+room-mix-tip = From each instrument’s own microphone, on its own track, to the pair that hears them all.
+room-high = High
+room-walls = Walls
+room-walls-curtain = Curtains
+room-walls-wood = Wood
+room-walls-plaster = Plaster
+room-walls-stone = Stone
+room-size-booth = Small
+room-size-studio = Studio
+room-size-hall = Hall
+room-size-church = Church
 # ---- The Table: things on one table that act on each other
 tabletop-title = The Table
 tabletop-about = Things that stand on one table and act on each other, by wind, by knocks, by falling and by strings.
@@ -6309,6 +6350,25 @@ tabletop-pegs = Set all the pegs
 tabletop-pegs-tip = The pegs of several wheels at once, and how many steps each wheel has.
 tabletop-lay = Lay on the strings
 tabletop-lay-tip = Lay something on a piano’s strings, or do something to another instrument: what, how much, and how far along.
+tabletop-make = Make a part of something else
+tabletop-make-tip = Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it.
+tabletop-made-of = What it is made of
+tabletop-made-all = All of them
+tabletop-made-part = { $part }: { $of }
+tabletop-of-aluminium = Aluminium
+tabletop-of-beech = Beech
+tabletop-of-brass = Brass
+tabletop-of-copper = Copper
+tabletop-of-glass = Glass
+tabletop-of-gut = Gut
+tabletop-of-hammerFelt = Felt
+tabletop-of-iron = Iron
+tabletop-of-leather = Leather
+tabletop-of-maple = Maple
+tabletop-of-nylon = Nylon
+tabletop-of-rosewood = Rosewood
+tabletop-of-springSteel = Steel
+tabletop-why-not-made = It cannot be made of that.
 tabletop-carry = Move what lies on the strings
 tabletop-carry-tip = Carry it along its string or to another. Every place sounds different.
 tabletop-lift = Take off the strings
@@ -6404,6 +6464,7 @@ tabletop-gather = Pick everything up
 tabletop-gather-tip = Take away what was thrown.
 tabletop-why-no-throw = It cannot be thrown: its physics did not load.
 tabletop-the-roll = Its roll
+tabletop-mend-player-tip = New chain, new cam, every screw tight.
 tabletop-ruin = What is left of it
 tabletop-whole = Nothing is broken.
 tabletop-roll-holes = { $name }, { $count ->
@@ -6437,6 +6498,7 @@ tabletop-left-legs = { $count ->
     [one] 1 leg gone
    *[other] { $count } legs gone
 }
+tabletop-left-worn = Worn { $much }
 tabletop-left-board = The board is cracked by { $much }
 tabletop-why-no-roll = It takes no roll of paper
 tabletop-why-no-paper = There is no paper in it
@@ -6734,13 +6796,6 @@ fourth-track = Fourth Hand
 fourth-track-drum = Fourth Hand drums
 fourth-on = On
 fourth-off = Off
-fourth-start-lullaby = Lullaby
-fourth-start-tune = A tune
-fourth-start-three = Three against four
-fourth-start-beat = A beat
-fourth-start-apart = Drifting apart
-fourth-start-five = Five against eight
-fourth-start-empty = Empty plate
 fourth-weight = Weight
 fourth-weight-about = A heavier weight can drive more parts. If the wheels stall, increase the weight or reduce the load.
 fourth-kg = { $value } kg

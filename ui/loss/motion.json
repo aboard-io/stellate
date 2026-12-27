@@ -25,26 +25,7 @@
       "initial": 4,
       "tip": "Beats follow tempo. Hertz runs at a constant rate",
       "values": [1, 2, 3, 4, 6, 8, 12, 16, 32, 64, -5, -10, -25, -50, -100, -200, -400, -800],
-      "options": [
-        "1/4 beat",
-        "1/2 beat",
-        "3/4 beat",
-        "1 beat",
-        "1.5 beats",
-        "2 beats",
-        "3 beats",
-        "4 beats",
-        "8 beats",
-        "16 beats",
-        "0.05 Hz",
-        "0.1 Hz",
-        "0.25 Hz",
-        "0.5 Hz",
-        "1 Hz",
-        "2 Hz",
-        "4 Hz",
-        "8 Hz"
-      ]
+      "options": ["1/4 beat", "1/2 beat", "3/4 beat", "1 beat", "1.5 beats", "2 beats", "3 beats", "4 beats", "8 beats", "16 beats", "0.05 Hz", "0.1 Hz", "0.25 Hz", "0.5 Hz", "1 Hz", "2 Hz", "4 Hz", "8 Hz"]
     },
     {
       "key": "shape",

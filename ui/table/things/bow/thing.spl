@@ -1,0 +1,51 @@
+# A crank that draws a bow to and fro. Each note is a stroke, and it turns round where a player would.
+# @title Bow
+# @about A crank that draws a bow to and fro. Each note is a stroke, and it turns round where a player would.
+thing bow v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob SPEED = 50
+  knob PRESS = 50
+  native bow
+  stands 30 34 62
+  weighs 5600
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 26
+  solid cylinder 0 0 6 1.8 34
+  solid box 0 -1.6 31.6 3 5 3
+  solid box 0 -7 0 6 14 2.4
+  solid box 0 -12.7 0 5 4 13.8
+  price 0.6
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 3 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "A tune"
+  mark TUNE 33.33 "Long bows"
+  mark TUNE 66.67 "Sawing"
+  mark TUNE 100 "A bass line"
+  control SPEED "Speed" linear 10 100 "%" "How fast it draws, and so how much hair a note gets."
+  control PRESS "Leans" linear 0 100 "%" "How hard it leans on the string."
+  main SPEED
+  group "Plays" TUNE
+  group "Stroke" SPEED PRESS
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle SPEED across
+  handle PRESS up
+  preset "A pupil" TUNE 0 SPEED 50 PRESS 50
+  preset "All of it" TUNE 1 SPEED 30 PRESS 45
+  preset "Sawmill" TUNE 2 SPEED 90 PRESS 100
+  preset "Firewood" TUNE 2 SPEED 80 PRESS 90 WORN 90 WEAR 50
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."

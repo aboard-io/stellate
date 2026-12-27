@@ -48,19 +48,22 @@ const PF = /** @type {Record<string, [string, number, number, number, string]>} 
 /** the layers of a sound that sound @param {CommandCtx} c @returns {number[]} */
 const soundsOf = c => ((O.get(c.s, A.soundPath(c)) || {}).ops || []).flatMap((/** @type {any} */ o, /** @type {number} */ k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
 const where3 = (/** @type {CommandArgs} */ a) => a.where === 'op' || a.where === 'menv'; // (a TABLE's MORPH envelope stays A D S R)
-/** the shapes an envelope can be drawn as @type {Record<string, Partial<Env>>} */
+// the shapes an envelope can be drawn as
+// <spl envelopes> made by tools/content.mjs from ui/spl/starts/envelopes.spl: change it there
+/** @type {Record<string, Partial<Env>>} */
 A.MSEG_SHAPES = {
-  pluck:  { pts: [[8, 100, -40], [260, 12, -55], [480, 0, -35]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 300 },
-  swell:  { pts: [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 4200 },
+  pluck: { pts: [[8, 100, -40], [260, 12, -55], [480, 0, -35]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 300 },
+  swell: { pts: [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 4200 },
   tail30: { pts: [[40, 100, -50], [2500, 72, -10], [8000, 42, -15], [19000, 0, -35]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 28000 },
-  pulse:  { pts: [[10, 100, 0], [180, 15, -45], [10, 100, 0], [180, 15, -45], [320, 0, -20]], sus: -1, ls: 0, le: 2, loop: 'REPEAT', r: 450 },
+  pulse: { pts: [[10, 100, 0], [180, 15, -45], [10, 100, 0], [180, 15, -45], [320, 0, -20]], sus: -1, ls: 0, le: 2, loop: 'REPEAT', r: 450 },
   bounce: { pts: [[10, 100, -30], [240, 0, 50], [180, 72, -30], [200, 0, 50], [140, 46, -30], [220, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 220 },
-  clap:   { pts: [[2, 100, 0], [11, 12, 60], [2, 95, 0], [12, 10, 60], [2, 100, 0], [14, 45, 70], [260, 0, 70]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 200 },
+  clap: { pts: [[2, 100, 0], [11, 12, 60], [2, 95, 0], [12, 10, 60], [2, 100, 0], [14, 45, 70], [260, 0, 70]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 200 },
   reverse: { pts: [[900, 100, -75], [12, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 60 },
-  sway:   { pts: [[400, 100, 0], [900, 40, 0], [900, 80, 0]], sus: -1, ls: 0, le: 2, loop: 'ALTERNATE', r: 900 },
-  duck:   { pts: [[4, 100, 0], [30, 8, 40], [330, 100, -45]], sus: 2, ls: -1, le: -1, loop: 'NONE', r: 300 },
-  stair:  { pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 380 },
+  sway: { pts: [[400, 100, 0], [900, 40, 0], [900, 80, 0]], sus: -1, ls: 0, le: 2, loop: 'ALTERNATE', r: 900 },
+  duck: { pts: [[4, 100, 0], [30, 8, 40], [330, 100, -45]], sus: 2, ls: -1, le: -1, loop: 'NONE', r: 300 },
+  stair: { pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 380 },
 };
+// </spl>
 const clearOf = (/** @type {any} */ e, /** @type {any} */ change) => { const next = Object.assign({}, e || {}, O.clone(change)); for (const k of Object.keys(next)) if (next[k] == null) delete next[k]; return next; };
 /** the kinds there are to choose from, of every layer or of one @param {CommandCtx} c @param {CommandArgs} a @returns {string[]} */
 const kindsAt = (c, a) => D.envKinds(a.where === 'layers' ? soundsOf(c).map(k => A.soundOp(c, k)).find(D.envOwn) : opOf(c, a));

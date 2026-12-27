@@ -38,14 +38,14 @@ S88TableLook('airbed', {
     const kpa = t.eased(0), high = Math.max(0.12, 1 - t.eased(1) / TOP), sunk = t.eased(2), limp = Math.max(0, 1 - kpa / Math.max(0.05, t.v('TAUT') * 0.8)), kind = t.v('VOICE'), kg = t.v('LOAD');
     // (the welds hold it in; between them it swells as hard as it is blown up)
     P.part('bed', 'skin', 'blue', { size: [1, high, 1], glow: limp, how: [0.5 * Math.min(1.5, kpa / 1.2) * (1 - limp), 12, 2] });
-    P.part('trim', 'rubber', 'black');
+    P.part('trim', 'rubber');
     // what is in the valves hangs as the air goes, and lifts its head to speak
     const held = Math.round((t.told[5] % 1 || 0) * 10) - 1, inside = Math.floor((t.told[5] || 0) + 0.001);
     VALVES.forEach(([z, r], i) => {
       const way = t.eased(6 + i), brass = kind === 2 || kind === 1 && i < 3, on = Math.max(0, Math.min(1, way * 1.4));
       P.in({ x: EDGE, y: Math.max(r * 0.42, 7.5 * high), z, tip: -0.42 * limp + 0.07 * on }, () => {
-        P.part('collar', 'rubber', 'black', { size: brass ? r * 0.62 : r * 0.75 });
-        if (brass) P.part('horn', 'metal', 'brass', { size: r, x: r * 0.2 }); else P.part('reed', 'metal', 'grey', { size: r * 0.92, x: r * 0.15 });
+        P.part('collar', 'rubber', null, { size: brass ? r * 0.62 : r * 0.75 });
+        if (brass) P.part('horn', 'brass', null, { size: r, x: r * 0.2 }); else P.part('reed', 'metal', 'grey', { size: r * 0.92, x: r * 0.15 });
         const at = brass ? { x: r * 2.48, y: r * 1.24, tip: 1.02 - Math.PI / 2, size: r * 0.46 } : { x: r * 1.61, y: 0, tip: -Math.PI / 2, size: [r * 0.36, 0.3, r * 0.1] };
         if (on > 0.02) { P.part('mouth', 'lamp', 'sound', { ...at, glow: (brass ? 1.2 : 0.75) * on }); P.light(at.x + r * 0.5, at.y + r * 0.6, 0, 3 * r, 'sound', (brass ? 0.34 : 0.07) * on); }
         if (held === i && inside > 0) P.part('ball', 'marble', 'green', { x: at.x, y: at.y + (brass ? 0.5 : 0), size: [0.8, 0.8, 0.8 + 0.35 * on] });
@@ -53,22 +53,22 @@ S88TableLook('airbed', {
     });
     // the marbles that wait lie against the skin and show through it
     for (let i = held >= 0 ? 1 : 0; i < inside; ++i) P.part('ball', 'skin', 'blue', { x: 4.2, y: TOP * high - 0.35, z: -30 + i * 7, size: 1.1 });
-    if (kg > 0.3) { const tall = 0.75 + kg / 60; P.in({ x: CASE[0], y: Math.max(0.2, TOP * high - sunk - 0.3), z: CASE[1] }, () => { P.part('case', 'enamel', 'red', { size: [1, tall, 1] }); P.part('brass', 'metal', 'brass', { size: [1, tall, 1] }); }); }
+    if (kg > 0.3) { const tall = 0.75 + kg / 60; P.in({ x: CASE[0], y: Math.max(0.2, TOP * high - sunk - 0.3), z: CASE[1] }, () => { P.part('case', 'enamel', 'red', { size: [1, tall, 1] }); P.part('brass', 'brass', null, { size: [1, tall, 1] }); }); }
     // the valve it is filled by, and the plug: in, or beside its hole
-    P.part('collar', 'rubber', 'black', { x: FILL[0], y: TOP * high - 0.4, z: FILL[1], tip: Math.PI / 2, size: 2.2 });
-    P.part('collar', 'rubber', 'black', { x: -9, y: 6 * high, z: 47, turn: Math.PI / 2, size: 2.4 });
+    P.part('collar', 'rubber', null, { x: FILL[0], y: TOP * high - 0.4, z: FILL[1], tip: Math.PI / 2, size: 2.2 });
+    P.part('collar', 'rubber', null, { x: -9, y: 6 * high, z: 47, turn: Math.PI / 2, size: 2.4 });
     if (t.v('PLUG')) P.part('ball', 'rubber', 'white', { x: -3, y: 0.9, z: 52, size: [1.3, 0.9, 1.3] }); else P.part('ball', 'rubber', 'white', { x: -9, y: 6 * high, z: 49, size: [1.3, 1.3, 0.9] });
     // the foot pump: hinged at the back, its bellows between two boards
     const down = soft(Math.max(0, Math.min(1, t.eased(3)))), lift = 0.44 - 0.36 * down;
     P.in({ x: PUMP[0], z: PUMP[1] }, () => {
-      P.part('board', 'wood', 'beech', { y: 0.7, size: [14.5, 1.3, 13] });
-      P.part('folds', 'rubber', 'black', { x: 0.8, y: 1.3, size: [5.2, 0.6 + 7.6 * Math.sin(lift), 5.2], tip: lift * 0.5 });
-      P.in({ x: -6.8, y: 1.7, tip: lift }, () => P.part('board', 'wood', 'beech', { x: 6.8, y: 0.5, size: [14, 1.1, 11.5] }));
+      P.part('board', 'beech', null, { y: 0.7, size: [14.5, 1.3, 13] });
+      P.part('folds', 'rubber', null, { x: 0.8, y: 1.3, size: [5.2, 0.6 + 7.6 * Math.sin(lift), 5.2], tip: lift * 0.5 });
+      P.in({ x: -6.8, y: 1.7, tip: lift }, () => P.part('board', 'beech', null, { x: 6.8, y: 0.5, size: [14, 1.1, 11.5] }));
     });
     // the regulator: a small bellows with a board on it, that stands as high as it is full
     const bag = 1.4 + 7 * Math.max(0, Math.min(1, t.eased(4)));
     P.part('folds', 'rubber', 'red', { x: BAG[0], y: 0.5, z: BAG[1], size: [4.4, bag, 4.4] });
-    P.part('board', 'wood', 'walnut', { x: BAG[0], y: bag + 0.9, z: BAG[1], size: [9.4, 0.9, 9.4] });
+    P.part('board', 'walnut', null, { x: BAG[0], y: bag + 0.9, z: BAG[1], size: [9.4, 0.9, 9.4] });
   },
   loose(P, b) { P.part('ball', 'marble', 'green', { size: b.r, roll: b.rolled || 0 }); },
 });

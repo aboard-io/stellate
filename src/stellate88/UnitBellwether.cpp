@@ -19,20 +19,20 @@ using namespace coast;
 
 struct Bellwether : Unit {
     enum { Cross, Tune, Timbre, Lean, West, WestRatio, Beat, Hand, Loose, Index, Ratio, Feedback, Bite, Rest, Attack, Decay, Sustain, Release, Ring, Touch, Volume, FmIn };
-    Slide cross, fold, lean, a, d, fb, vol, inc, ra, rd, place; Folder folder; Down4 half; Gate gate; Swell env; Lead dc; Dice dice;
+    Slide cross, fold, lean, a, d, fb, vol, inc, ra, rd, place, press; Folder folder; Down4 half; Gate gate; Swell env; Lead dc; Dice dice;
     // the phases of the principal, the free hand and the locked one, in cycles; and how far round the free one has gone of itself
     double pc = 0, pa = 0, pd = 0, gone = 0, back[2] = {};
-    double bell = 0, bellK = 0, struck = 0, bite = 0, biteK = 0, rest = 0, stay = 0, vel = 1, beat = 0, slack = 0, drift = 0, wander = 0, quiet = 0;
+    double bell = 0, bellK = 0, struck = 0, bite = 0, biteK = 0, rest = 0, stay = 0, vel = 1, beat = 0, slack = 0, drift = 0, wander = 0, quiet = 0, pace[4] = {};
     bool fresh = true, held = false;
 
     void reset() override {
-        for (Slide* q : { &cross, &fold, &lean, &a, &d, &fb, &vol, &inc, &ra, &rd, &place }) *q = Slide();
-        folder = Folder(); Folder::loud(1); half.reset(); gate.reset(); env = Swell(); dc.s = 0; dc.set(0, TAU * 8, sr); dice.seed(7);
+        for (Slide* q : { &cross, &fold, &lean, &a, &d, &fb, &vol, &inc, &ra, &rd, &place, &press }) *q = Slide();
+        folder = Folder(); Folder::loud(1); { const double k[4] = { .012, .003, .05, .02 }; for (int i = 0; i < 4; ++i) pace[i] = paced(k[i], 48000, sr); } half.reset(); gate.reset(); env = Swell(); dc.s = 0; dc.set(0, TAU * 8, sr); dice.seed(7);
         pc = pa = pd = gone = back[0] = back[1] = bell = struck = bite = wander = drift = quiet = 0; fresh = true; held = false; vel = 1; rest = stay = slack = beat = 0;
     }
     void start(const NoteOn& n) override {
         vel = n.vel; if (n.slur && held) return;
-        if (bell < 1e-3 && gate.light < 1e-3) { fresh = true; pc = pd = 0; back[0] = back[1] = 0; dice.seed(n.seed); pa = gone = 2; } // (2: thrown in control, where LOOSE is known)
+        if (bell < 1e-3 && gate.light < 1e-3) { fresh = true; folder = Folder(); pc = pd = 0; back[0] = back[1] = 0; dice.seed(n.seed); pa = gone = 2; } // (2: thrown in control, where LOOSE is known)
         held = true; env.at = 1; struck = 1; bite = 1; quiet = 0;
     }
     void control(const Block& c) override {
@@ -45,7 +45,7 @@ struct Bellwether : Unit {
         a.set(std::min(9 * sq(West) * touch, most(in[WestRatio])), fresh); d.set(std::min(14 * sq(Index) * touch, most(in[Ratio])), fresh);
         cross.to = in[Cross]; const double x = fresh ? cross.to : cross.v, spread = 1 + a.to * sine(.25 + .25 * x) * ra.to + d.to * sine(.25 * x) * std::max(rest, bite) * rd.to;
         fold.set(std::min(in[Timbre] * (.45 + .55 * touch), std::max(0., .25 * s88m::log2(12000 / (hz * spread)))), fresh); // (nor a fold so deep that its own corners would: the wider what goes into it already is, the less)
-        lean.set(in[Lean], fresh); fb.set(.42 * in[Feedback], fresh); cross.set(in[Cross], fresh); vol.set(in[Volume], fresh); beat = in[Beat];
+        lean.set(in[Lean], fresh); fb.set(.42 * in[Feedback], fresh); cross.set(in[Cross], fresh); vol.set(in[Volume], fresh); press.set(vel, fresh); beat = in[Beat];
         const double high = std::clamp(s88m::log2(std::max(20., c.hz) / 261.63), -3., 4.);
         held = c.held; env.set(in[Attack], in[Decay], in[Sustain], in[Release], sr); if (!held) env.at = 0;
         gate.set(held ? .5 * in[Decay] + .02 : .8 * in[Release], sr);
@@ -57,14 +57,14 @@ struct Bellwether : Unit {
         fresh = false;
     }
     void end(const float* in, float* o) override {
-        const double k = .012; cross.to = std::clamp(double(in[Cross]), 0., 1.); // (some 2 ms: a cord may sweep it as fast as an envelope)
-        const double x = cross.run(k), w = sine(.25 + .25 * x), e = sine(.25 * x), F = fold.run(k), S = lean.run(k), A = a.run(.003), D = d.run(.003), V = vol.run(k), go = inc.run(.05), r1 = ra.run(k), r2 = rd.run(k), at = place.run(k);
+        const double k = pace[0]; cross.to = std::clamp(double(in[Cross]), 0., 1.); // (some 2 ms: a cord may sweep it as fast as an envelope)
+        const double x = cross.run(k), w = sine(.25 + .25 * x), e = sine(.25 * x), F = fold.run(k), S = lean.run(k), A = a.run(pace[1]), D = d.run(pace[1]), V = vol.run(k), go = inc.run(pace[2]), r1 = ra.run(k), r2 = rd.run(k), at = place.run(k);
         gate.lamp(env.run());
-        if (struck > 0) { bell += (1 - bell) * .02; struck -= 1 / (.006 * sr); } else bell += ((held ? .5 * stay : 0) - bell) * bellK;
+        if (struck > 0) { bell += (1 - bell) * pace[3]; struck -= 1 / (.006 * sr); } else bell += ((held ? .5 * stay : 0) - bell) * bellK;
         bite += (rest - bite) * biteK;
         // the hands, as long as they are now: the free one goes with the light in the gate, the locked one with a fall of its own
         const double la = A * w * (.4 + .6 * gate.light), ld = D * e * bite, g = .5 * s88m::exp2(4.2 * F * w * (.35 + .65 * gate.light) + .1), off = .55 * S * w * g, level = 1 / Folder::loud(g);
-        const double own = go * r1 * drift + beat / (4 * sr), free = go * r1 + own, self = fb.run(k) * (.3 + .7 * bite) * e * .5, push = 6 * in[FmIn] / TAU;
+        const double own = go * r1 * drift + beat / (4 * sr), free = go * r1 + own, self = fb.run(k) * (.3 + .7 * bite) * e * .5, push = 6 * sound(in[FmIn]) / TAU;
         double y[4];
         for (double& q : y) {
             pc += go; pa += free; pd += go * r2; gone += own;
@@ -73,7 +73,7 @@ struct Bellwether : Unit {
         }
         pc = turn(pc); pa = turn(pa); pd = turn(pd); gone = turn(gone);
         const double east = e * e, loud = (1 - east) * gate.light + east * bell;
-        o[0] = float(.42 * V * (.55 + .45 * vel) * gate.run(dc.run(half.down(y)), east, sr, bell));
+        o[0] = float(.42 * V * (.55 + .45 * press.run(.25 * k)) * gate.run(dc.run(half.down(y)), east, sr, bell));
         o[1] = float(sine(pa + at)); o[2] = float(back[0]); o[3] = float(la); o[4] = float(ld); o[5] = float(turn(gone + at)); o[6] = float(loud); o[7] = float(s88m::log2(std::max(1e-3, double(4 * go * sr))));
         quiet = held || loud > 3e-4 ? 0 : quiet + 1 / sr;
     }

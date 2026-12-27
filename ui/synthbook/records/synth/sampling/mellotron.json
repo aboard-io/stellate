@@ -1,6 +1,6 @@
 {
   "id": "synth/sampling/mellotron",
-  "title": "Mellotron M400",
+  "title": "Tape keyboard",
   "sentence": "Under every key a strip of tape, with eight seconds of somebody playing.",
   "sound": "page:mellotron",
   "chain": {
@@ -64,12 +64,12 @@
   "history": {
     "text": [
       {
-        "say": "Harry Chamberlin of California built keyboards that played tapes from the late 1940s. His salesman took two of them to Birmingham, England, where the Bradley brothers built their own from 1963.",
+        "say": "An inventor in California built keyboards that played tapes from the late 1940s. His salesman took two of them to Birmingham, England, where three brothers built their own from 1963.",
         "sure": "known",
         "from": [0]
       },
       {
-        "say": "The Musicians' Union feared for its members. The M400 of 1970 was the light one, and most of the records with a Mellotron on them have that model.",
+        "say": "The Musicians' Union feared for its members. The model of 1970 was the light one, and most of the records with a tape keyboard on them have that model.",
         "sure": "likely",
         "from": [0]
       }
@@ -77,7 +77,7 @@
     "sources": [
       {
         "by": "Frank Samagaio",
-        "title": "The Mellotron Book",
+        "title": "A book on the tape keyboard",
         "year": 2002,
         "where": "ProMusic Press"
       },

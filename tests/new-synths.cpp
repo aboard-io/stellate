@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <functional>
+#include <set>
 #include <map>
 #include <memory>
 #include <string>
@@ -25,17 +26,17 @@ double db(double x) { return 20 * std::log10(std::fabs(x) + 1e-12); }
 
 /** a unit and whoever plays it: the clock, the keys that are down, the note it has */
 struct Desk {
-    const unit::Decl* d; double sr; std::unique_ptr<unit::Unit> u; std::vector<float> in; StruckNotes keys; double hz = 440, vel = 0; bool held = false; long long n = 0; Wave x; std::function<float(long long)> mic; // (what goes into its jack MIC)
+    const unit::Decl* d; double sr; std::unique_ptr<unit::Unit> u; std::vector<float> in; StruckNotes keys; double hz = 440, vel = 0; uint32_t seed = 9; int out_ = 0, block = 16; bool held = false; long long n = 0; Wave x; std::function<float(long long)> mic; // (what goes into its jack MIC)
     Desk(const char* name, double rate, const Set& set = {}) : d(unit::find(name)), sr(rate) { std::string why; u = d->make(*d, Json(), sr, &why); for (const auto& i : d->in) in.push_back(set.count(i.name) ? set.at(i.name) : i.def); }
     void turn(const std::string& name, float v) { const int i = d->findIn(name); if (i >= 0) in[size_t(i)] = v; }
     void down(int key, float v = .8f, bool slur = false) {
-        unit::NoteOn o; o.key = key; o.hz = hz = 440 * std::pow(2., (key - 69) / 12.); o.vel = v; vel = v; o.slur = slur; held = true; o.seed = 9; keys.down[key >> 5] |= 1u << (key & 31); u->start(o);
+        unit::NoteOn o; o.key = key; o.hz = hz = 440 * std::pow(2., (key - 69) / 12.); o.vel = v; vel = v; o.slur = slur; held = true; o.seed = seed; keys.down[key >> 5] |= 1u << (key & 31); u->start(o);
     }
     void up(int key) { keys.down[key >> 5] &= ~(1u << (key & 31)); held = (keys.down[0] | keys.down[1] | keys.down[2] | keys.down[3]) != 0; }
     void run(double secs) {
-        float out[unit::maxOut] = {}; for (const long long to = n + llround(secs * sr / 16) * 16; n < to; n += 16) {
-            unit::Block b; b.in = in.data(); b.hz = hz; b.held = held; b.vel = float(vel); b.n = 16; b.song.time = n / sr; b.song.beat = 2 * b.song.time; b.song.step = 2 / sr; b.song.running = true; b.song.struck = &keys; u->control(b);
-            for (int i = 0; i < 16; ++i) { if (mic) in[size_t(d->findIn("mic"))] = mic(n + i); u->end(in.data(), out); x.push_back(out[0]); }
+        float out[unit::maxOut] = {}; for (const long long to = n + llround(secs * sr / 16) * 16; n < to; n += block) {
+            unit::Block b; b.in = in.data(); b.hz = hz; b.held = held; b.vel = float(vel); b.n = block; b.song.time = n / sr; b.song.beat = 2 * b.song.time; b.song.step = 2 / sr; b.song.running = true; b.song.struck = &keys; u->control(b);
+            for (int i = 0; i < block; ++i) { if (mic) in[size_t(d->findIn("mic"))] = mic(n + i); u->end(in.data(), out); x.push_back(out[out_]); }
         }
     }
     void again() { u->reset(); keys = StruckNotes(); held = false; n = 0; vel = 0; hz = 440; x.clear(); }
@@ -111,7 +112,7 @@ void clicks() {
 void rates() {
     for (const char* name : UNITS) if (wanted(std::string("rates ") + name)) {
         double loud = 0, tail = 0; Wave x[3]; const double R[3] = { 48000, 44100, 96000 }; double L[3], T[3]; const unit::Decl* d = unit::find(name); (void)d;
-        for (int r = 0; r < 3; ++r) { Desk k(name, R[r]); k.down(52); k.run(1.03); k.up(52); k.run(1.5); k.x = ears(k.x, R[r]); L[r] = rms(k.x, R[r], .02, 1); T[r] = rms(k.x, R[r], 1.05, 1.63); }
+        for (int r = 0; r < 3; ++r) { L[r] = T[r] = 0; for (uint32_t seed = 9; seed < 25; ++seed) { Desk k(name, R[r]); k.seed = seed; k.down(52); k.run(1.03); k.up(52); k.run(.6); k.x = ears(k.x, R[r]); const double l = rms(k.x, R[r], .02, 1), t = rms(k.x, R[r], 1.05, 1.63); L[r] += l * l; T[r] += t * t; } L[r] = std::sqrt(L[r] / 16); T[r] = std::sqrt(T[r] / 16); }
         for (int r = 1; r < 3; ++r) { if (std::fabs(db(L[r] / L[0])) > std::fabs(loud)) loud = db(L[r] / L[0]); if (T[0] > .003 * L[0] && std::fabs(db(T[r] / T[0])) > std::fabs(tail)) tail = db(T[r] / T[0]); }
         check(std::fabs(loud) < 1, std::string("rates ") + name + ", held", loud, "within 1 dB of 48 kHz"); check(std::fabs(tail) < 1.5, std::string("rates ") + name + ", let go", tail, "within 1.5 dB of 48 kHz");
     }
@@ -163,9 +164,55 @@ void lean() {
     if (!wanted("keys sextant")) return; double l[2][2]; for (int on : { 0, 1 }) for (int hi : { 0, 1 }) { Desk k("sextant", 48000, { { "keys", on ? -.5f : 0.f } }); k.down(hi ? 84 : 60); k.run(.5); l[on][hi] = rms(k.x, 48000, .05, .5); }
     check(std::fabs(db(l[1][0] / l[0][0])) < .1, "keys sextant, at -.5 middle C moves by, dB", db(l[1][0] / l[0][0]), "under .1"); check(std::fabs(db(l[1][1] / l[0][1]) + 6) < .3, "keys sextant, at -.5 two octaves up moves by, dB", db(l[1][1] / l[0][1]), "-6");
 }
+// ---- round 3
+double bend(const Wave& x, double sr, double a, double b) { double m = 0; for (size_t i = std::max(size_t(2), size_t(a * sr)); i < size_t(b * sr) && i < x.size(); ++i) m = std::max(m, std::fabs(double(x[i]) - 2 * x[i - 1] + x[i - 2])); return m; }
+double hzOf(int key) { return 440 * std::pow(2., (key - 69) / 12.); }
+void third() {
+    if (wanted("bump spindrift")) { // a stroke alone, no breath: what is under the note as it begins
+        double low = 0, all_ = 0; Desk k("spindrift", 48000, { { "breath", 0 }, { "pulse", 0 }, { "strike", 1 }, { "colour", 0 }, { "mix", 0 } }); k.down(81); k.run(.012); double y = 0; const double g = 1 - std::exp(-2 * 3.14159265 * 200 / 48000); for (float v : k.x) { y += (v - y) * g; low += y * y; all_ += double(v) * v; }
+        check(db(std::sqrt(low / all_)) < -12, "bump spindrift, under 200 Hz in the first 12 ms of A5, dB of all of it", db(std::sqrt(low / all_)), "under -12: it begins on the note");
+    }
+    if (wanted("second spindrift")) { Desk k("spindrift", 48000, { { "breath", 0 }, { "pulse", 0 }, { "strike", 1 }, { "mix", 1 }, { "ring2", 10 }, { "top", 1 }, { "meet", 0 }, { "second", 12 } }); k.hz = 3000; unit::NoteOn o; o.hz = 3000; o.vel = 1; k.held = true; k.vel = 1; k.u->start(o); k.run(1);
+        double best = 0, at = 0; for (double hz = 5600; hz < 6100; hz += 2) { const double t = tone(k.x, 48000, .2, .9, hz); if (t > best) { best = t; at = hz; } } check(std::fabs(1200 * std::log2(at / 6000)) < 8, "second spindrift, an octave over 3 kHz, cents off", 1200 * std::log2(at / 6000), "within 8"); }
+    if (wanted("miss triphammer")) { // cam 3 strikes an octave up, cam 4 misses: the note goes on where it is
+        Desk k("triphammer", 48000, { { "decay", 3 }, { "env1", 0 }, { "env2", 0 }, { "vol2", 0 }, { "noise", 0 }, { "wave1", 1 }, { "cutoff", 8000 }, { "clock", 3 } }); k.down(60); k.run(.5); const double up = tone(k.x, 48000, .39, .49, hzOf(60 - 24 + 12)), low = tone(k.x, 48000, .39, .49, hzOf(60 - 24)); check(up > 5 * low, "miss triphammer, a cam that misses: the note that rings over the one of the cam, dB", db(up / low), "over 14");
+    }
+    for (const char* n : { "triphammer", "taproot" }) if (wanted(std::string("late ") + n)) { // let go on the very block in which the clock turns
+        Desk k(n, 48000, { { "decay", .06f }, { "loud_decay", .06f }, { "clock", 0 }, { "ring1", 0 }, { "pitch2", 0 }, { "force2", 1 } }); k.down(48); while (k.n + 16 <= 24000) k.run(16 / 48000.); k.up(48); const size_t at = k.x.size(); k.run(.1); double most = 0; for (size_t i = at; i < k.x.size(); ++i) most = std::max(most, std::fabs(double(k.x[i]))); check(most < .02, std::string("late ") + n + ", let go as the clock turns: what is struck after it", most, "under .02");
+    }
+    if (wanted("root taproot")) { Desk k("taproot", 48000, { { "run", 0 }, { "vol1", 0 }, { "vol2", 0 }, { "root1_vol", 0 }, { "root2_vol", 0 }, { "root3_vol", 0 }, { "root4_vol", 1 }, { "root4", 0 }, { "freq2", 0 }, { "wave2", 0 }, { "cutoff", 12000 }, { "loud_decay", 5 }, { "drift", 0 } }); k.down(28); k.run(.09);
+        double low = 0, own = 0; const double hz = hzOf(28); low = tone(k.x, 48000, 0, .072, hz / 2); own = tone(k.x, 48000, 0, .072, hz); check(own > 3 * low, "root taproot, a root at 1 from its first turn: the note over the half of it, dB", db(own / low), "over 9.5"); }
+    if (wanted("turn turnstile")) {
+        const Set s = { { "share", 2 }, { "unwell", 0 }, { "sustain", 1 }, { "loud_sustain", 1 } }; float o[16]; const auto many = [&](Desk& k) { k.u->says(o, 12); int n = 0; for (int i = 0; i < 4; ++i) n += o[6 + i] > .02f; return n; };
+        { Desk k("turnstile", 48000, s); k.down(60); k.run(.1); const int n = many(k); check(n == 1, "turn turnstile, in turn, one key as it begins: how many sound", n, "1"); }
+        { Desk k("turnstile", 48000, s); for (int i = 0; i < 5; ++i) { k.down(64); k.run(.05); k.up(64); k.run(.1); } k.down(64); k.run(.1); const int n = many(k); check(n == 1, "turn turnstile, in turn, one key again and again: how many sound", n, "1"); }
+        { Set q = s; q["share"] = 0; Desk k("turnstile", 48000, q); for (int key : { 48, 55, 60, 64 }) k.down(key); k.run(.1); k.turn("share", 1); k.run(.1); k.u->says(o, 12); std::set<int> had; for (int i = 0; i < 4; ++i) had.insert(int(o[2 + i])); check(had.size() == 4, "turn turnstile, all on one, then shared out with four keys down: how many keys are had", double(had.size()), "4"); }
+        { Desk k("turnstile", 48000, { { "wave4", 0 }, { "freq4", 0 } }); k.out_ = 1; k.down(84); k.run(.2); int same = 0; for (size_t i = 5000; i < k.x.size(); ++i) same += k.x[i] == k.x[i - 1]; check(same < 10, "turn turnstile, its fourth oscillator's own way out: samples that are the one before again", same, "none: it is not held for a block"); }
+    }
+    if (wanted("top vespers")) { for (double sr : { 48000., 96000. }) { Desk k("vespers", sr, { { "strings16", 0 }, { "strings8", 0 }, { "strings4", 0 }, { "ensemble", 0 }, { "tone", 16000 } }); k.turn("strings4", 1); k.down(120); k.run(.6); const double flat = tone(k.x, sr, .2, .6, hzOf(120)); check(db(flat) < -60, std::string("top vespers, 4' at key 120, ") + (sr > 5e4 ? "96" : "48") + " kHz: what sounds an octave flat, dB", db(flat), "under -60"); } }
+    if (wanted("mic vespers")) { Desk k("vespers", 48000, { { "through", 1 } }); for (uint64_t& w : k.u->plugged) w = ~0ull; k.mic = [](long long n) { return n > 4800 && n < 4900 ? NAN : .1f * float(std::sin(n * .1)); }; k.down(60); k.run(.5); const double l = rms(k.x, 48000, .2, .5); check(l > 1e-3 && l < 4, "mic vespers, after a cord that was no number for two milliseconds", l, "it still sounds"); }
+    if (wanted("canon roundelay")) { // eight notes a beat, the last voice 32 beats behind: every one is sung
+        Desk k("roundelay", 48000, { { "play", 2 }, { "after", 16 }, { "level1", 0 }, { "level2", 0 }, { "level3", 1 }, { "decay", .05f }, { "sustain", 0 }, { "release", .03f }, { "attack", .001f } }); for (int i = 0; i < 160; ++i) { k.down(60 + i % 7); k.run(1 / 32.); k.up(60 + i % 7); k.run(1 / 32.); }
+        k.run(17); int n = 0; double was = 0, e = 0; bool up = false; for (size_t i = 0; i < k.x.size(); ++i) { e += (std::fabs(double(k.x[i])) - e) * .003; if (!up && e > .02) { up = true; ++n; } if (up && e < .012) up = false; } (void)was; check(n > 150, "canon roundelay, 160 quick notes, 32 beats later: how many are sung", n, "over 150");
+    }
+    // what is chosen while a note sounds goes over, and does not jump
+    struct Go { const char* unit; const char* what; float from, to; Set set; }; const Go all_[] = { { "tandem", "loud_by", 0, 1, { { "sustain", .1f }, { "decay", .05f } } }, { "tandem", "third_is", 0, 1, { { "third", 1 } } }, { "tandem", "wave1", 0, 1, {} }, { "triphammer", "wave1", 0, 1, { { "run", 0 }, { "decay", 5 } } },
+        { "taproot", "wave1", 0, 1, { { "run", 0 }, { "loud_decay", 5 } } }, { "snapper", "wave1", 0, 1, {} }, { "snapper", "chip", 0, 1, {} }, { "promenade", "gate", 0, 1, { { "sustain", .05f }, { "decay", .05f } } }, { "promenade", "sub", 0, 1, {} }, { "promenade", "saw", 1, 0, {} }, { "chandelier", "saw1", 1, 0, {} }, { "turnstile", "wave1", 0, 2, {} } };
+    for (const Go& q : all_) if (wanted(std::string("over ") + q.unit + " " + q.what)) { Set s = q.set; s["cutoff"] = 500; s["lp_cutoff"] = 500; s[q.what] = q.from; Desk k(q.unit, 48000, s); if (k.d->findIn(q.what) < 0) { check(false, std::string("over ") + q.unit + ": it has no " + q.what, 0, "a setting"); continue; } double worst = 0;
+        k.down(40); k.run(.5); for (int i = 0; i < 6; ++i) { const double t = k.n / 48000.; k.turn(q.what, i & 1 ? q.from : q.to); k.run(.0531); const double at = bend(k.x, 48000, t, t + .003), by = std::max(bend(k.x, 48000, t - .03, t), bend(k.x, 48000, t + .02, t + .053)); worst = std::max(worst, at / std::max(by, 1e-5)); } check(worst < 6, std::string("over ") + q.unit + ", " + q.what + " turned as it sounds: its sharpest against its neighbours", worst, "under 6"); }
+    // a slur with another touch is no jump of loudness
+    for (const char* n : { "bellwether", "spindrift" }) if (wanted(std::string("slur ") + n)) { Desk k(n, 48000, { { "touch", 0 }, { "sustain", 1 }, { "breath", 0 }, { "pulse", 1 }, { "cross", 0 }, { "west", 0 }, { "timbre", 0 } }); double worst = 0; k.down(40, 1); k.run(.6); for (int i = 0; i < 6; ++i) { const double t = k.n / 48000.; k.down(40, i & 1 ? 1 : .05f, true); k.run(.0531); worst = std::max(worst, bend(k.x, 48000, t, t + .002) / std::max(bend(k.x, 48000, t - .03, t), bend(k.x, 48000, t + .02, t + .053))); } check(worst < 15, std::string("slur ") + n + ", a soft key slurred to a hard one: its sharpest against its neighbours", worst, "under 15 (it was 3549)"); }
+    if (wanted("zero chandelier")) { // TO ZERO: quick keys, and the loudness is never over what one key makes
+        double most[2]; for (int zero : { 0, 1 }) { Desk k("chandelier", 48000, { { "loud_attack", .001f }, { "attack", .001f }, { "loud_sustain", 1 }, { "sustain", 1 }, { "zero", float(zero) }, { "unwell", 0 }, { "cutoff", 300 }, { "contour", 0 }, { "mix2", 0 }, { "mix3", 0 }, { "level", .3f } }); k.down(60); k.run(.3); for (int i = 0; i < 12; ++i) { k.down(60); k.run(.004); } most[zero] = 0; for (size_t i = 14400; i < k.x.size(); ++i) most[zero] = std::max(most[zero], std::fabs(double(k.x[i]))); }
+        check(most[1] < 1.12 * most[0], "zero chandelier, twelve keys in 48 ms: its peak against one that is held", most[1] / most[0], "under 1.12"); }
+    if (wanted("follow chandelier")) { // the one slider, over what the two switches do
+        double at[3]; const float how[3] = { 0, .5f, 1 }; for (int i = 0; i < 3; ++i) { Desk k("chandelier", 48000, { { "cutoff", 200 }, { "contour", 0 }, { "sustain", 1 }, { "loud_sustain", 1 }, { "key_third", 1 }, { "key_two", 1 }, { "key_follow", how[i] }, { "unwell", 0 }, { "mix2", 0 }, { "mix3", 0 }, { "emphasis", 0 } }); k.down(84); k.run(.5); at[i] = db(rms(k.x, 48000, .2, .5)); }
+        check(at[1] > at[0] + 3 && at[2] > at[1] + 3, "follow chandelier, two octaves up, KEYS at half and at all over none, dB", std::min(at[1] - at[0], at[2] - at[1]), "each over 3 louder"); }
+    if (wanted("low sextant")) { Desk k("sextant", 48000, { { "keys", 1 }, { "level", 1 } }), one("sextant", 48000); k.down(96); one.down(96); k.run(.3); one.run(.3); const double d = db(rms(k.x, 48000, .02, .3) / rms(one.x, 48000, .02, .3)); check(d < 12.1, "low sextant, KEYS and LEVEL at the top, three octaves up, dB louder", d, "12 at the most"); }
+}
 void sane() {
     if (!wanted("sane spindrift")) return; Desk k("spindrift", 48000), was("spindrift", 48000); const int i = k.d->findIn("in"); for (Desk* q : { &k, &was }) { q->down(57); q->run(.3); } k.in[size_t(i)] = NAN; k.run(.002); k.in[size_t(i)] = 0; k.run(.6); was.run(.6); const double d = db(rms(k.x, 48000, .6, .88) / rms(was.x, 48000, .6, .88));
     check(std::fabs(d) < 3, "sane spindrift, 0.3 s after a value that is no number, dB from one that had none", d, "within 3");
 }
 } // namespace
-int main(int argc, char** argv) { if (argc > 1 && !std::strcmp(argv[1], "all")) { all = true; if (argc > 2) only = argv[2]; } else if (argc > 1) only = argv[1]; reset(); clicks(); rates(); chord(); low(); still(); noises(); speech(); lean(); sane(); std::printf("%d failed\n", failures); return failures != 0; }
+int main(int argc, char** argv) { if (argc > 1 && !std::strcmp(argv[1], "all")) { all = true; if (argc > 2) only = argv[2]; } else if (argc > 1) only = argv[1]; reset(); clicks(); rates(); chord(); low(); still(); noises(); speech(); lean(); third(); sane(); std::printf("%d failed\n", failures); return failures != 0; }

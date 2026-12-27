@@ -1,6 +1,6 @@
 {
   "id": "synth/analog/matrix12",
-  "title": "Matrix-12",
+  "title": "Twelve voice, filtered",
   "sentence": "Twelve voices, and a web in which anything may move anything.",
   "sound": "page:matrix12",
   "chain": {
@@ -64,7 +64,7 @@
   "history": {
     "text": [
       {
-        "say": "Tom Oberheim's company showed the Xpander in 1984, six voices with no keyboard. The Matrix-12 of 1985 is two of them in one case, with keys.",
+        "say": "An American company showed six voices with no keyboard in 1984. The machine of 1985 is two of them in one case, with keys.",
         "sure": "known",
         "from": [0]
       },
@@ -77,7 +77,7 @@
     "sources": [
       {
         "by": "Electronics & Music Maker",
-        "title": "Oberheim Matrix 12",
+        "title": "A review of the keyboard",
         "year": 1985,
         "where": "June"
       },

@@ -1,0 +1,53 @@
+# It runs a trombone's slide to the place of each note, and pumps the breath. A fast tune makes it frantic.
+# @title Slide
+# @about It runs a trombone's slide to the place of each note, and pumps the breath. A fast tune makes it frantic.
+thing slide v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob QUICK = 60
+  knob LOOSE = 10
+  knob BREATH = 62
+  native slide
+  stands 20 24 206
+  weighs 9200
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 104
+  solid cylinder 0 0 6 1.8 176
+  solid box 0 0 116 5 5 3
+  solid box 2 0 177 5 5 7
+  price 0.6
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 3 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "A walk"
+  mark TUNE 33.33 "Long notes"
+  mark TUNE 66.67 "Too fast"
+  mark TUNE 100 "Smears"
+  control QUICK "Quick" exp 60 600 "cm/s" "How fast it can go. Too slow for the tune, and one hears the way."
+  control LOOSE "Loose" linear 0 100 "%" "It runs past the place, and has to find it again."
+  control BREATH "Breath" linear 5 100 "%" "How hard the bellows blows."
+  main QUICK
+  group "Plays" TUNE
+  group "Arm" QUICK LOOSE
+  group "Lungs" BREATH
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle QUICK up
+  handle BREATH across
+  preset "Sober" TUNE 0 QUICK 60 LOOSE 5 BREATH 62
+  preset "After supper" TUNE 3 QUICK 20 LOOSE 60 BREATH 75
+  preset "Frantic" TUNE 2 QUICK 100 LOOSE 45 BREATH 80
+  preset "A trail of oil" TUNE 1 QUICK 0 LOOSE 90 WORN 40
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."

@@ -15,7 +15,7 @@ round every 12 sixteenths: three against four, made by cutting teeth. So the rat
 | The instrument: reads the state, plays, reports | `src/stellate88/FourthHand.*` |
 | The state, where things mesh, what can be done to it | `ui/os/core/lab-fourth.js`, `ui/os/core/fourth-plate.js` |
 | Commands, `fourth.*` | `ui/os/app/lab-fourth.js` |
-| The machines to start from, as scripts | `ui/spl/clockworks/*.spl`, baked by `tools/fourth-starts.mjs` |
+| The machines to start from, as scripts | `ui/spl/rooms/fourth.spl`, written into the page by `tools/content.mjs` |
 | Its sound while it is on no track | `ui/os/core/fourth-player.js` |
 | The page: the bench, the camera, the hands | `ui/fourth-hand.js`, `ui/fourth-hand.css` |
 | The card of the part in hand, the settings, the plain view | `ui/fourth-hand-card.js` |

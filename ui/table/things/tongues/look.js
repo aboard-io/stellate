@@ -19,16 +19,16 @@ S88TableLook('tongues', {
     return out;
   },
   draw(P, t) {
-    P.part('foot', 'rubber', 'black'); P.part('shell', 'enamel', 'teal', { how: [t.loud] });
+    P.part('foot', 'rubber'); P.part('shell', 'enamel', 'teal', { how: [t.loud] });
     for (let k = 0; k < MANY; ++k) {
       const hit = t.still ? 0 : t.eased(k), a = k / MANY * T;
-      P.part('cut' + k, 'flat', [0.012, 0.014, 0.016], { turn: a, glow: 1 }); P.part('tongue' + k, 'metal', 'steel', { turn: a, y: 0.04 * hit * Math.sin(t.secs * 70), how: [hit] });
+      P.part('cut' + k, 'flat', [0.012, 0.014, 0.016], { turn: a, glow: 1 }); P.part('tongue' + k, 'springSteel', null, { turn: a, y: 0.04 * hit * Math.sin(t.secs * 70), how: [hit] });
       if (hit > 0.05) P.light(Math.cos(a) * 9, 12, Math.sin(a) * 9, 7, 'sound', hit * 0.25);
     }
-    P.part('spindle', 'metal', 'brass'); const turn = t.told.length ? t.goes(8, 9) * T : 0, SET = [0, 3, 5];
-    for (let f = 0; f < t.v('ARMS'); ++f) P.in({ turn: turn + SET[f] / MANY * T }, () => { P.part('arm', 'metal', 'brass'); P.part('finger', 'felt', 'red', { x: 10.2, y: 8.7 }); });
+    P.part('spindle', 'brass'); const turn = t.told.length ? t.goes(8, 9) * T : 0, SET = [0, 3, 5];
+    for (let f = 0; f < t.v('ARMS'); ++f) P.in({ turn: turn + SET[f] / MANY * T }, () => { P.part('arm', 'brass'); P.part('finger', 'damperFelt', 'red', { x: 10.2, y: 8.7 }); });
     // the hand's own mallet, over the tongue it struck last
-    P.in({ turn: Math.min(MANY - 1, t.v('SWEEP') / 100 * MANY) / MANY * T }, () => P.in({ x: 7.6, y: dome(7.6) + 1.2 }, () => { P.part('head', 'felt', 'blue'); P.part('mallet', 'wood', 'beech'); }));
+    P.in({ turn: Math.min(MANY - 1, t.v('SWEEP') / 100 * MANY) / MANY * T }, () => P.in({ x: 7.6, y: dome(7.6) + 1.2 }, () => { P.part('head', 'damperFelt', 'blue'); P.part('mallet', 'beech'); }));
   },
 });
 })();

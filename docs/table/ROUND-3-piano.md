@@ -101,3 +101,61 @@ the mallets were short there before, and shorter than now in the bass. The vindi
 ## Lines in files that others share
 
 `Thing.h` (`MOST_MORE`, `Blow::press`), in a commit of its own. `Clavinet.h` and `Snare.h` leave such a blow alone. `Tabletop.cpp`, `World.h`, `PianoRoll.h`, `Played.h`, `page.js` and `grip-hand.js` were not touched.
+
+# Second part: the piano answers
+
+Asked: play a trombone into an open piano and hear the resonance; every model takes in the sound that comes to it. So it does, with no string led to it.
+
+To listen, dry: `S88_ENGINE_DIR=build/mine node tools/listen/piano-air.mjs [folder]`. Test: `tests/table/piano-air.test.mjs`, five of whose six fail on the engine before (the sixth asks that nothing runs away, which nothing did). In a
+browser: `tests/browser/table-piano-air.mjs`. Pictures: `piano-air-desk.jpg`, `piano-air-phone.jpg`. The start is **Trombone into the piano**.
+
+## How it hears
+
+`PreparedPiano.h`, `EARS`. It listens with `World::heard`, as every thing does, at three places over the board, and takes the middle of the three. That is a pressure. It becomes a push on the bridges, and goes to
+the strings the way the knock of a chain or the jolt of a leg does. Which strings answer is not decided anywhere: those whose dampers are up do, by the pedal, by a key that is held, by the sostenuto, and at the top where there
+are none. Nothing is played back that is not a string of the piano.
+
+**The level, and why.** What a board gives out for a push at the bridge and what push the bridge has from a pressure at the board are one number, by reciprocity. So it was not chosen but worked out from how loud our own strings are:
+their mf C4 is taken as 85 dB at a metre. Then one unit of our sound is 25 Pa at 30 cm, and 24 N on the bridge at 233 Hz, and less above in proportion to the pitch. That is what a pressure on half a square metre
+of board would do, of the 1.7 it has. The lid keeps out what it keeps in: the same filter both ways. There is no dial for it.
+
+## What it does, measured
+
+A trombone in the bend of the piano, its bell over the strings, B flat, F and B flat, loud. The horn's own string to the way out is at 5 %, the piano's at 100, so the piano is heard as with a microphone inside it.
+
+| Take | While the last note sounds | 0.25 to 0.75 s after | 2 to 3 s after |
+| --- | --- | --- | --- |
+| pedal down | -25.6 dB | **-47.0** | -64.8 |
+| pedal up | -26.6 | -87.3 | nothing |
+| B flat, F, B flat, D, F held without a sound | -25.8 | **-47.9** | -72.1 |
+| C, E, G, B, E held without a sound | -26.7 | -79.2 | -91.2 |
+| pedal down, lid shut | -26.6 | -56.1 | -74.0 |
+| pedal down, from 2.6 m off | -26.7 | -60.3 | -75.9 |
+| a clarinet, pedal down | -20.6 | -48.2 | -60.6 |
+| a snare, pedal down | -30.8 | -48.8 | -70.3 |
+
+- With both strings to the way out full up, the ring is 45 to 50 dB under the horn: there, and small. In the start the piano is miked closer, so that one hears it in every rest.
+- What the track plays through the way in does it too: a speaker beside the piano.
+- **Nothing runs away.** Two pianos, two harps, a cello, a guitar and a speaker that all hear each other, everything open and as loud as it goes, at three lids: they fall silent.
+- **Price:** none that could be measured, with the ears and without.
+- **The older starts** (the waltz, the vindictive piano) are within 0.3 dB of what they were, in the bars that were measured: the waltz 16 to 47, the vindictive piano 0 to 31.
+
+## By hand
+
+- A piano on the Table used to take the keys on the page for itself, whatever was chosen. Now another instrument that has been chosen gets its eight notes there, and the piano its keyboard again when it is chosen or played. Without that
+  nobody could have played the trombone on a telephone.
+- A foot on the pedal in the picture leaves the keys to whoever has them.
+- A thing may bring more than one table to start from: `start.json` may be a list.
+
+## Its parts
+
+What moves as a body or breaks is for the physics engine. Its sizes, weights, how it is held and what that stands: [PIANO.md, The parts of the piano on the Table](../PIANO.md#the-parts-of-the-piano-on-the-table). Nothing was written here for it.
+
+## Left, and in doubt
+
+- **Nobody here can hear.** Whether the ring is as strong as in a room is for an ear. One number moves it: `PUSH`. It hangs on the 85 dB, which is an estimate.
+- **Slack notes ring less.** Our trombone is up to 6 cents under the piano, and a string takes little from a note beside its own. A player would go to where it rings.
+- **The snare's own rattle** from the piano is as the snare has it; nothing was added.
+- **The three ears** are fixed places. A bell right over the top strings is heard no more by those than by the bass.
+- **The machines** no longer have to be tied to be heard by open strings: a mallet's knock in the air reaches them, very softly.
+- **While the trombone has the keys** the page's three pedals are not shown. The pedal in the picture works, and *Sustain* is the piano's first dial.

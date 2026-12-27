@@ -27,6 +27,7 @@ inline double cornerOf(double oct, double half) {
     return 2 * s * k / (k * k - s * s);
 }
 
+inline float near_(float v, float to, double sr) { const float by = float(1 / (.004 * sr)); return v < to ? std::min(to, v + by) : std::max(to, v - by); }
 struct Lanes {
     static constexpr int N = 4; static constexpr double WHOLE = 4294967296.; static constexpr uint32_t HALF = 1u << 31;
     uint32_t ph[N] = {}, inc[N] = {}, next[N] = {}, duty[N] = { HALF, HALF, HALF, HALF }; // (next: the corner it comes to)

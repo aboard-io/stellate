@@ -6,7 +6,7 @@ S88TableLook('out', {
     rim: K.lathe([[1.8, 0], [1.8, 0.35], [1.4, 0.5]], 28), screws: K.join(...[[-3.2, -1.9], [3.2, -1.9], [-3.2, 1.9], [3.2, 1.9]].map(([x, z]) => [K.lathe([[0.36, 0], [0.3, 0.16], [0.001, 0.18]], 14), K.at(x, 0, z)])),
   }),
   draw(P, t) {
-    P.part('box', 'enamel', 'red', { y: 2.1 }); P.part('plate', 'steel', 'white', { y: 4.15 }); P.part('screws', 'metal', 'brass', { y: 4.25 }); P.part('socket', 'metal', 'brass', { x: -4.3, y: 2.2, tip: Math.PI / 2 });
-    P.part('rim', 'metal', 'brass', { x: 1.4, y: 4.25 }); P.part('lamp', 'lamp', 'sound', { x: 1.4, y: 4.4, glow: 0.08 + t.loud * 2.2 }); P.light(1.4, 5.4, 0, 6, 'sound', t.loud * 0.9);
+    P.part('box', 'enamel', 'red', { y: 2.1 }); P.part('plate', 'springSteel', null, { y: 4.15 }); P.part('screws', 'brass', null, { y: 4.25 }); P.part('socket', 'brass', null, { x: -4.3, y: 2.2, tip: Math.PI / 2 });
+    P.part('rim', 'brass', null, { x: 1.4, y: 4.25 }); P.part('lamp', 'lamp', 'sound', { x: 1.4, y: 4.4, glow: 0.08 + t.loud * 2.2 }); P.light(1.4, 5.4, 0, 6, 'sound', t.loud * 0.9);
   },
 });

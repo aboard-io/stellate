@@ -562,7 +562,7 @@ async function buildLoop(n, what, host, w) {
       const palette = A.chordPalette(M.song); chordAdd.set([['', 'Add a chord'], ...palette.map((/** @type {any} */ x, /** @type {number} */ i) => [i, H.name(x.chord, M.song), x.inKey ? 'In the key' : 'Any root'])], '');
       const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); const kinds = A.chordQualities(M.song, c); quality.set(kinds.map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? 'Notes outside the key' : 'In the key']), kinds.findIndex(q => q.label === c.q)); }
       own.hidden = !M.song.scenes.some((/** @type {any} */ x) => x.id !== sel && A.progOfScene(M.song, x) === prog());
-      for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), M.song.tracks[f.q].follow);
+      for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), A.followOf(M.song.tracks[f.q]));
     });
   };
 
