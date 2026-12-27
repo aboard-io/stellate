@@ -29,14 +29,20 @@ namespace {
 int failures = 0;
 void check(bool ok, const std::string& what) { if (!ok) ++failures; if (!ok || std::getenv("ALL")) printf("%s %s\n", ok ? "ok" : "FAIL", what.c_str()); }
 
+#ifdef __APPLE__
+constexpr size_t KEPT = 0, OTHER = 0;
+#else
+constexpr size_t OTHER = 100; // (what is reckoned is the browser's library and the Mac's: another's strings are 8 bytes longer. A hundredth, and 1 KB)
+constexpr size_t KEPT = 1 << 20; // (glibc counts the small pieces it was given back and keeps at hand as in use: up to seven of each size a thread, and the bins)
+#endif
 // slack: how far over it may be, and still be a fair guess
 template <class Make> void weigh(const std::string& name, const Need& n, double slack, Make make) {
     const size_t was = allInUse();
     live = big = peak = 0; on = true;
-    { auto x = make(); on = false; live = std::max(live, allInUse() - std::min(was, allInUse())); }
+    { auto x = make(); on = false; live = std::max(live, allInUse() - std::min(was + KEPT, allInUse())); }
     char b[200];
     std::snprintf(b, sizeof b, "%s: reckoned %.0f KB (blocks of %.0f), took %.0f (peak %.0f, blocks of %.0f)", name.c_str(), n.most() / 1024., n.piece / 1024., live / 1024., peak / 1024., big / 1024.);
-    check(n.most() >= live && n.piece + 1024 >= std::min(big, n.most()), b);
+    check(n.most() + (OTHER ? n.most() / OTHER + 1024 : 0) >= live && n.piece + 1024 >= std::min(big, n.most()), b);
     check(double(n.most()) <= double(std::max(peak, live)) * slack + 140 * 1024, std::string("not too much, ") + b);
 }
 
