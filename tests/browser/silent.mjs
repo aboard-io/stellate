@@ -12,7 +12,7 @@ self.onmessage = ({ data: d }) => {
   const p = new Made[d.name]({ processorOptions: d.options }), out = [[new Float32Array(128), new Float32Array(128)]]; let from = performance.now();
   const go = setInterval(() => {
     const now = performance.now(); if (now - from - currentTime * 1000 > 200) from = now - currentTime * 1000 - 10;
-    while (currentTime * 1000 < now - from) { if (!p.process([[]], out)) return clearInterval(go); self.currentFrame += 128; self.currentTime = self.currentFrame / d.rate; }
+    while (currentTime * 1000 < now - from) { if (!p.process([[]], out)) return clearInterval(go), self.close(); self.currentFrame += 128; self.currentTime = self.currentFrame / d.rate; }
   }, 8);
 };`;
 /** in the page, before anything of its own: what the browser has for sound is replaced */

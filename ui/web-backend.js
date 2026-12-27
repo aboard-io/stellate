@@ -69,7 +69,11 @@ function ensureTapTransport() {
     node.port.postMessage({ type: 'tapPool', bufs }, bufs);
   }
 }
+/** What was read of a sound that is not heard yet waits for it, in buffers used again and again @type {{ at: number, len: number, bytes: Uint8Array }[]} */
+const tapLater = [], tapSpare = /** @type {typeof tapLater} */ ([]);
 function pollTapSab() {
+  const now = performance.now();
+  while (tapLater.length && tapLater[0].at <= now) { const q = /** @type {typeof tapLater[0]} */ (tapLater.shift()); emitTapBytes(q.bytes, q.len); tapSpare.push(q); }
   if (!tapSabHdr || !tapSabData || !tapSabCopy || tapActive <= 0) return;
   const seq = Atomics.load(tapSabHdr, 0);
   if (seq === tapSabSeq) return;
@@ -80,7 +84,12 @@ function pollTapSab() {
   for (let i = 0; i < len; ++i) tapSabCopy[i] = tapSabData[start + i];
   tapSabSeq = seq;
   Atomics.store(tapSabHdr, 4, seq);
-  emitTapBytes(tapSabCopy, len);
+  const late = (aheadOf(node)?.ready() || 0) * 128000 / (ctx?.sampleRate || 48000);
+  if (late < 16 && !tapLater.length) return emitTapBytes(tapSabCopy, len);
+  const q = tapSpare.pop() || { at: 0, len: 0, bytes: new Uint8Array(0) };
+  if (q.bytes.length < len) q.bytes = new Uint8Array(len * 2);
+  q.bytes.set(tapSabCopy.subarray(0, len)); q.len = len; q.at = now + late;
+  tapLater.push(q);
 }
 function syncTapPoll() {
   if (tapActive > 0 && tapSabHdr && !tapPollTimer) {
@@ -278,6 +287,7 @@ function drop(n) {
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
 function renewed() {
+  tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
   for (const fn of listeners.s88renewed || []) fn('');
 }

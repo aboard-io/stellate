@@ -146,7 +146,7 @@ async function testWorkletAndWebBackend(useSab) {
     performance: { now: () => nowMs },
     AudioWorkletProcessor: class { constructor() { this.port = { onmessage: null, postMessage: () => {}, close: () => {} }; } },
     registerProcessor: (_name, Ctor) => { workletCtx._Ctor = Ctor; },
-    S88Engine: async () => makeMockWasm(),
+    S88Engine: { of: async () => makeMockWasm() },
     console,
   });
   vm.runInContext(fs.readFileSync(path.join(UI, 'worklet.js'), 'utf8'), workletCtx, { filename: 'worklet.js' });
@@ -161,7 +161,7 @@ async function testWorkletAndWebBackend(useSab) {
     atob: s => Buffer.from(s, 'base64').toString('binary'),
     btoa: s => Buffer.from(s, 'binary').toString('base64'),
     TextDecoder, TextEncoder,
-    setTimeout: (fn) => { Promise.resolve().then(fn); return 1; },
+    setTimeout: (fn, ms) => { if (!(ms > 5000)) Promise.resolve().then(fn); return 1; },
     clearTimeout: () => {},
     setInterval: (fn, ms) => { const id = nextIv++; intervals.set(id, { fn, ms }); return id; },
     clearInterval: id => { intervals.delete(id); },
@@ -173,7 +173,7 @@ async function testWorkletAndWebBackend(useSab) {
     location: { search: '', hash: '' },
     navigator: {},
     URLSearchParams,
-    fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16), text: async () => '[]', json: async () => [] }),
+    fetch: async () => ({ ok: true, arrayBuffer: async () => Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0).buffer, text: async () => '[]', json: async () => [] }),
     addEventListener: () => {},
     removeEventListener: () => {},
     AudioContext: class {
@@ -217,7 +217,7 @@ async function testWorkletAndWebBackend(useSab) {
   vm.runInContext(fs.readFileSync(path.join(UI, 'bridge.js'), 'utf8'), pageCtx, { filename: 'bridge.js' });
 
   // Wait for worklet ready + M.ready
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  await new Promise(r => setTimeout(r, 50)); // (the program is compiled for real)
   assert.equal(pageCtx.S88Web.tapMode(), useSab ? 'sab' : 'transfer');
 
   const M = pageCtx.S88;
@@ -247,7 +247,7 @@ async function testWorkletAndWebBackend(useSab) {
   stops.push(again);
 
   // Let tapWatch promises settle
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  for (let i = 0; i < 40; ++i) await Promise.resolve();
 
   // Render enough 128-frame audio blocks to trigger 3 tap ticks (48000 / 30 = 1600 frames => 13 blocks each)
   const out = [[new Float32Array(128), new Float32Array(128)]];
@@ -287,7 +287,7 @@ async function testWorkletAndWebBackend(useSab) {
   for (let i = 0; i < 60; ++i) workletProc.process([], out);
   pageCtx.document.visibilityState = 'hidden';
   for (const fn of visibility) fn();
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  for (let i = 0; i < 400; ++i) await Promise.resolve();
   const paused = workletProc.tapActive;
   if (!useSab) {
     assert.equal(workletProc.tapPool.length, 3);
@@ -296,7 +296,7 @@ async function testWorkletAndWebBackend(useSab) {
   }
   pageCtx.document.visibilityState = 'visible';
   for (const fn of visibility) fn();
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  for (let i = 0; i < 400; ++i) await Promise.resolve();
   assert.equal(workletProc.tapActive, 8);
 
   // Simulated ten minutes at 48 kHz, including alternating 12/13-quantum ticks.
@@ -377,7 +377,7 @@ async function testJuceBridgeAndNativePacket() {
   pageCtx.globalThis = pageCtx;
   vm.runInContext(fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), pageCtx, { filename: 'model.js' });
   vm.runInContext(fs.readFileSync(path.join(UI, 'bridge.js'), 'utf8'), pageCtx, { filename: 'bridge.js' });
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  for (let i = 0; i < 400; ++i) await Promise.resolve();
 
   const M = pageCtx.S88;
   assert.equal(M.backend, 'juce');
@@ -386,7 +386,7 @@ async function testJuceBridgeAndNativePacket() {
   const s1 = M.watch({ t: 0, slot: 1 }, 'level', d => { gotL = { live: d.live, in0: d.in[d.in.length - 1], out0: d.out[d.out.length - 1] }; });
   const s2 = M.watch({ t: 0, slot: 1 }, 'spectrum', d => { gotS = { live: d.live, len: d.in.length, max: Math.max(...d.in) }; });
   const s3 = M.watch({ t: 0, slot: 1 }, 'hits', d => { gotH = { live: d.live, n: d.hits.length }; });
-  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  for (let i = 0; i < 400; ++i) await Promise.resolve();
 
   const payloadB64 = b64 || Buffer.from(buildPacket([
     { id: 0, kind: 0, bands: 1, fresh: true, count: 4, at: 1, values: [-10, -10, -10, -10] },
