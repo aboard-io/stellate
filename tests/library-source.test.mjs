@@ -11,6 +11,7 @@ const source = need('../ui/library-source.js');
 const H = need('./headless').boot();
 await H.ready;
 const l10n = need('../ui/lib/l10n');
+need('../ui/music-labels');
 need('../ui/doc-search');
 need('../ui/library-families');
 need('../ui/sound-kinds');

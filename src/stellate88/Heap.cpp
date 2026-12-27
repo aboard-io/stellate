@@ -18,9 +18,9 @@ namespace heap {
 namespace {
 size_t kept = 0, most = 0, highest = TOP;
 bool pretending = false, larger = false;
-void* cushion = nullptr;
 
 #ifdef __EMSCRIPTEN__
+void* cushion = nullptr;
 // (operator new found nothing: once more, without the cushion. Nothing asked for with fits() comes to this)
 void nothingLeft() {
 #ifdef S88_TRAP_NEW

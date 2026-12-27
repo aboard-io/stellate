@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance,
   S88L10n: require(ui('lib/l10n/index.js')) });
 ctx.window = ctx;
-for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/hosts.js', 'os/core/host-studios.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
+for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/host-studios.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const D = ctx.S88DroneVoices, M = ctx.S88, T = ctx.S88DroneTunings, H = ctx.S88Hosts, O = ctx.S88Ops, E = ctx.S88Edits, S = ctx.S88Schema;
 const S88Engine = require(ui('s88engine.js')), wasmBinary = readFileSync(ui('s88engine.wasm')), SR = 48000, N = 128;
 

@@ -296,6 +296,7 @@ interface S88EditsApi {
   cleared(is: Song, t: number, p: number, was: Note[]): Op[];
   oneAtATime(was: Song | null, is: Song, ops?: Op[]): Op[] | null;
   byRule: WeakSet<Op>;
+  asHeard: WeakSet<Op>;
   clearPattern(s: Song, t: number, p: number): Op[];
   replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes

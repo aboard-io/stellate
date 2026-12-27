@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 global.window = global;
 global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-for (const f of ['model', 'os/core/defs', 'os/host/host', 'os/music/theory', 'os/music/chord-line', 'os/music/phrase', 'os/doc/ops', 'os/doc/names', 'os/doc/fold', 'os/doc/schema', 'os/doc/edits', 'os/doc/store', 'os/core/spl']) require('../ui/' + f + '.js');
+for (const f of ['model', 'os/core/defs', 'os/host/host', 'os/music/theory', 'os/music/chord-kinds', 'os/music/chord-line', 'os/music/phrase', 'os/doc/ops', 'os/doc/names', 'os/doc/fold', 'os/doc/schema', 'os/doc/edits', 'os/doc/store', 'os/core/spl']) require('../ui/' + f + '.js');
 require('../ui/stellate.js');
 require('../ui/repl-engine.js');
 const { S88: M, S88Doc: Doc, S88Ops: O, S88Edits: E, S88Repl } = window;
@@ -19,7 +19,7 @@ function start(mode = 1) {
   assert.notEqual(Doc.load(JSON.parse(JSON.stringify(s))), false);
   track = M.song.tracks.findIndex(t => t.mode === mode);
   if (track < 0) { track = M.song.tracks.findIndex(t => t.mode !== 3); Doc.dispatch([O.set(['tracks', track, 'mode'], mode)], 'MODE'); }
-  sec = 0;
+  sec = Math.max(0, M.song.sections.findIndex((_, k) => E.sceneOf(M.song, k)?.pats[track] >= 0)); // (a new song's first section may have no drums in it)
   eng = S88Repl.create({
     song: () => M.song, activeTrack: () => track, setActiveTrack: t => { track = t; }, selectedSec: () => sec, setSelectedSec: k => { sec = k; },
     activePat: () => { const sc = E.sceneOf(M.song, sec); return sc && sc.pats[track] === -1 ? -1 : M.song.tracks[track].cur || 0; }, // (as the Studio: -1 where the track rests) setActivePat: p => { if ((M.song.tracks[track].cur || 0) !== p) Doc.dispatch([O.set(['tracks', track, 'cur'], p)], 'CUR'); },
@@ -37,7 +37,7 @@ await test('chord writes a line of chords, bars and all, and changes nothing whe
   const has = () => M.song.progs[0].chords.map(c => [c.root || c.deg, c.q, c.beats].join(' '));
   await ok('chord C | Am F | G7'); assert.deepEqual(has(), ['C MAJ 4', 'A MIN 2', 'F MAJ 2', 'G 7 4']);
   assert.match(await ok('chord'), /C \| Am F \| G7/); await ok('chord ii7 V7 I@2'); assert.deepEqual(has(), ['II M7 4', 'V 7 4', 'I MAJ 8']);
-  await no('chord C Hm G', /Hm is not a chord/); await ok('undo'); assert.deepEqual(has()[0], 'C MAJ 4');
+  await no('chord C Xm G', /Xm is not a chord/); await ok('undo'); assert.deepEqual(has()[0], 'C MAJ 4');
 });
 
 await test('slide and accent mark the notes on steps, and off clears them', async () => {

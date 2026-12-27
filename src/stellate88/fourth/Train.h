@@ -113,7 +113,7 @@ inline void Works::plan() {
     for (int i = 0; i < 40; ++i) { const double mid = (lo + hi) / 2; (mid + at(way, mid) < 0 ? lo : hi) = mid; }
     early = lo;
     float a[WAVE + 1], b[WAVE + 1];
-    for (int i = 0; i <= WAVE; ++i) { const double t = 2. * i / WAVE; a[i] = float(at(way, t + early) + early); b[i] = at(speed, t + early); }
+    for (int i = 0; i <= WAVE; ++i) { const double t = 2. * i / WAVE; a[i] = float(at(way, t + early) + early); b[i] = float(at(speed, t + early)); }
     std::copy(a, a + WAVE + 1, way);
     std::copy(b, b + WAVE + 1, speed);
 }

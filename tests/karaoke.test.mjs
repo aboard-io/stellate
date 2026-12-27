@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const ctx = vm.createContext({ window: {}, Float32Array, Math });
-vm.runInContext(readFileSync(new URL('../ui/os/app/karaoke.js', import.meta.url), 'utf8'), ctx);
+ctx.window.S88 = { song: {} };
+for (const f of ['music/tuning-line.js', 'app/karaoke.js']) vm.runInContext(readFileSync(new URL('../ui/os/' + f, import.meta.url), 'utf8'), ctx);
 const KA = ctx.window.S88App.kara;
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };

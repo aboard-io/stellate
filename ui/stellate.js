@@ -177,6 +177,8 @@ B.isFactoryGenre = name => FACTORY.some(g => g.name === name);
 B.genreFile = id => { const g = FACTORY.find(x => x.name.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') === id); return g && g.folder ? 'genres/' + g.folder + '/' + id : ''; };
 B.genres = () => listedGenres || (listedGenres = genreRows());
 B.genre = name => BY.has(/** @type {string} */ (name)) ? deepen(clone(/** @type {BandGenre} */ (BY.get(/** @type {string} */ (name))))) : null;   // (with what the arranger derives for it: section 28)
+/** a genre as its script has it, before the cast gives his parts to others (withoutHim): what its reading is about (tools/genre-check.js) */
+B.genreAsWritten = name => NAMES.has(name) ? clone(whole(NAMES.get(name))) : null;
 B.stellateGenre = name => BY.has(name) ? clone(/** @type {BandGenre} */ (BY.get(name))) : null;   // (as Stellate made it)
 /** the drums it is written with, without unpacking it @param {string} name */
 B.drumsOf = name => NAMES.get(name)?.drums || {};
@@ -571,7 +573,7 @@ function withoutHim(g) {
     const was = B.soundFor(g, m), now = instead(was, m === 3);
     if (now === was) continue;
     out.sounds[m] = 'PATCH:' + now;
-    if (m === 3 && !hers) { out.who = [...(g.who || ['', '', ''])]; out.who[2] = player; out.flags = (g.flags || []).filter(f => f !== 'HARM'); }
+    if (m === 3 && !hers) { out.who = [...(g.who || ['', '', ''])]; out.who[2] = player; out.flags = (g.flags || []).filter(f => f !== 'HARM'); if (g.octaves?.[3]) out.octaves = { ...g.octaves, 3: 0 }; }   // (an octave down was for his voice)
     if (out.choose?.sounds?.[m]) delete out.choose.sounds[m];
   }
   for (const x of out.extras || []) if (x.sound) x.sound = instead(x.sound, false);

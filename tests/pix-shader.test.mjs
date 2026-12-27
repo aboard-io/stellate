@@ -247,17 +247,20 @@ async function runEncoderTest(name, opts) {
       async flush() {}
       close() {}
     },
+    // (each is tried with one picture first and closed, and another made for the film: what stays configured is what is not closed)
     VideoEncoder: class {
+      constructor(on) { this.on = on; }
       static async isConfigSupported(cfg) {
         asked.push({ codec: cfg.codec, hw: cfg.hardwareAcceleration || null });
         return { supported: !!opts.support(cfg) };
       }
       configure(cfg) {
         if (opts.throwConfigure && opts.throwConfigure(cfg)) throw new Error('hw refused');
-        configured.push({ codec: cfg.codec, hw: cfg.hardwareAcceleration || null });
+        configured.push(this.set = { codec: cfg.codec, hw: cfg.hardwareAcceleration || null });
       }
+      encode() { if (opts.stops && opts.stops(this.set)) this.on.error(new Error('no picture')); else this.on.output({}, {}); }
       async flush() {}
-      close() {}
+      close() { if (configured.includes(this.set)) configured.splice(configured.indexOf(this.set), 1); }
     },
   };
   const prevWin = globalThis.window, prevDoc = globalThis.document;
@@ -314,6 +317,12 @@ await runEncoderTest('encoder retries default config if VideoEncoder.configure t
     assert.equal(configured[0].codec, 'vp09.00.31.08');
     assert.equal(configured[0].hw, null);
   },
+});
+
+await runEncoderTest('encoder that says yes to the hardware and then codes no picture gives way to the default config', {
+  support: cfg => cfg.codec === 'vp09.00.31.08',
+  stops: set => set.hw === 'prefer-hardware',
+  verify: ({ configured }) => assert.deepEqual(configured, [{ codec: 'vp09.00.31.08', hw: null }]),
 });
 
 console.log(`ALL ${passed} pix-shader tests passed`);

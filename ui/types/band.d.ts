@@ -497,6 +497,7 @@ interface BandApi {
   setOwnGenres(list: BandGenre[] | null | undefined): number;
   setWrittenGenres(list: BandGenre[] | null | undefined): number;
   isFactoryGenre(name: string): boolean;
+  genreAsWritten(name: string): BandGenre | null;
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
