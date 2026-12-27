@@ -172,6 +172,37 @@ static void testZeroAudioThreadAllocations(Suite& t) {
     t.ok("zero heap allocations verified across Engine, InsertProc, and FxSlotProc");
 }
 
+// Six players in a room (docs/ROOM.md; the song is what the page sends for the start `everybody`, its first two bars): they strike, hear
+// each other, fall silent and doze, and nothing of it asks for memory
+static void testRoomAllocations(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 512);
+    const std::string song = readFile(std::string(S88_UI_DIR) + "/../tests/table/room-song.json");
+    if (!t.check(!song.empty() && st.setSong(song), "loaded the room's song")) return;
+    std::vector<float> L(513, 0.f), R(513, 0.f);
+    for (int i = 0; i < 8; ++i) st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
+    st.engine().collectGarbage();
+    Command play, stop;
+    play.type = Command::Play;
+    stop.type = Command::Stop;
+    st.command(play);
+    size_t allocs = 0;
+    float peak = 0;
+    {
+        ScopedNoAlloc guard;
+        const int sizes[] = { 1, 17, 64, 256, 512, 128 };
+        for (int b = 0; b < 1200; ++b) {
+            if (b == 900) st.command(stop);
+            const int n = sizes[b % 6];
+            st.engine().process(L.data(), R.data(), nullptr, n, nullptr, 0);
+            for (int i = 0; i < n; ++i) peak = std::max(peak, std::abs(L[size_t(i)]));
+        }
+        allocs = guard.allocCount();
+    }
+    t.check(peak > 0.05f, "the room is heard");
+    t.check(allocs == 0, "a room of six performed " + std::to_string(allocs) + " allocations in process()");
+}
+
 static void testThreadedLockFreeStress(Suite& t) {
     Studio st;
     st.prepare(48000.0, 512);
@@ -320,6 +351,7 @@ static void testBlockSizeInvariance(Suite& t) {
 int main(int argc, char** argv) {
     Suite suite("s88rtcontract");
     suite.add("zero-audio-thread-allocations", testZeroAudioThreadAllocations);
+    suite.add("a-band-in-a-room-allocates-nothing", testRoomAllocations);
     suite.add("threaded-lock-free-stress", testThreadedLockFreeStress);
     suite.add("block-size-invariance", testBlockSizeInvariance);
     return suite.run(argc, argv);
