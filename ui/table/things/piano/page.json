@@ -1,6 +1,7 @@
 {
   "id": "table/piano",
   "sentence": "A concert grand with its lid up, and a tray of things to lay on its strings.",
+  "sounds": { "at": [0, 72, 0], "r": 30, "way": [0, 1, 0], "wide": 110 },
   "chain": {
     "makes": "A hammer, a finger, or something that falls on the strings",
     "shapes": "Two hundred and forty-three strings of steel and copper, and whatever lies on them or stands between them",

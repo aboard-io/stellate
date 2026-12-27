@@ -24,6 +24,8 @@
 
 ## Next
 
+- [Room physics](ROOM-PHYSICS.md) — share solid bounds, test baffles and floor reflections, model a suspended plate and give mixer inserts physical rack faces.
+
 - Plug-in hosting in the Mac app: out-of-process VST3/AU worker, native offline export, and auto-freeze ([PLUGIN-HOSTING.md](PLUGIN-HOSTING.md); five questions open).
 - Ableton Move, as instruments first: Controls face on one menu tree, baked Schwung instruments, then standalone ([CONTROLS.md](CONTROLS.md)).
 - The iPhone and Mac apps: end-to-end hardware checks and the iOS AUv3 bundle ([TARGETS.md](TARGETS.md), [IPHONE.md](IPHONE.md)).

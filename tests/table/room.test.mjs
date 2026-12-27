@@ -90,8 +90,11 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     }
   });
   test('the open piano answers the horn in a rest, and one that is damped does not', async () => {
-    const go = async PEDAL => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
-    const open = await go(100), shut = await go(0); assert(open > 1e-3 && open > shut * 6, `open ${db(open)}, damped ${db(shut)}`);
+    const go = async (PEDAL, LID = 100) => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL, LID }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
+    // At this distance only the three pressure samples through the lid drive
+    // the strings. A second feed straight to the bridge masks the lid loss.
+    const open = db(await go(100)), closed = db(await go(100, 0)), damped = db(await go(0));
+    assert(open > -80 && open < -65 && open - closed > 5 && open - damped > 30, JSON.stringify({ open, closed, damped }));
   });
   test('nobody plays the snare, and it answers the horn: with its wires on far more, with its ear shut not at all', async () => {
     const go = async set => { const s = T.state({ ...table([['trombone', -110, -10, {}, 12], ['snare', 0, 80, set]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 46, 6, 115]] }, { slot: 1 }])); let top = 0; for (let i = 0; i < 9; ++i) { e.render(0.1); top = Math.max(top, e.status().tabletop.things[1][0]); } return top; };

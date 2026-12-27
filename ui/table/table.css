@@ -98,3 +98,19 @@
 .tb-pegs em { position: absolute; inset: auto 0 3px; font-weight: 600; font-size: 11px; line-height: 1; font-style: normal; text-align: center; color: #fff; pointer-events: none; }
 /* near a thing: its name is the way back. On a narrow screen it stands on the picture, so that the bar over it stays one line */
 @media (max-width: 700px) { .tb .tb-title { position: absolute; z-index: 4; left: 12px; top: calc(var(--tap, 44px) + 26px); background: rgba(24, 21, 20, .74); color: #fff; box-shadow: none; } }
+
+/* One bank per microphone strip. The light is the mixer's bypass state. */
+.tb .tb-rack > div { display:flex; flex-direction:column; align-items:stretch; gap:3px; }
+.tb .tb-unit { display:grid; grid-template-columns:minmax(84px,1fr) minmax(110px,1.3fr) 44px; align-items:center; gap:4px;
+  padding:5px 9px; border:1px solid #15191b; border-radius:5px; background:linear-gradient(#41474b,#282e33); box-shadow:inset 0 1px #ffffff30; }
+.tb .tb-unit .rg { min-width:0; color:#20272b; }
+.tb .tb-unit .pl-b { min-width:0; padding:5px; background:#212529; color:#f5ebd6; border:1px solid #596065; border-radius:4px; font:700 12px monospace; }
+.tb .tb-unit .pl-b[aria-pressed]::before { content:''; flex:0 0 7px; height:7px; border-radius:50%; background:#777; }
+.tb .tb-unit .pl-b[aria-pressed=true]::before { background:#a2f794; box-shadow:0 0 7px #72e67d; }
+.tb .tb-rack { min-width:0; max-width:100%; }
+.tb .tb-unit .pl-b { min-height:44px; }
+.tb .tb-params { background:#31383c; color:#e1e3dc; border-radius:0 0 5px 5px; padding:0 9px 4px; }
+.tb .tb-params summary { min-height:44px; line-height:32px; padding:6px 4px; cursor:pointer; font-size:12px; font-weight:650; }
+.tb .tb-params .rg { min-width:0; color:#20272b; margin:3px 0; }
+.pl.tb .tb-finishes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+.pl.tb .tb-finishes button { white-space:normal; overflow-wrap:anywhere; }

@@ -3,6 +3,17 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+// A rack is a view of the owner's inserts. A stand points to the close
+// signal and the tabletop track to the pair. Never copy DSP into a thing.
+function racks(song, owner, inserts) {
+  if (owner < 0) return [];
+  return song.tracks.flatMap((tr, t) => {
+    if (t !== owner && tr.host?.id !== 'stand') return [];
+    return [{ t, slot: t === owner ? null : tr.host.state.slot, name: tr.name,
+      units: inserts(tr).flatMap((x, slot) => x && x.type !== 'OFF'
+        ? [{ slot, type: x.type, on: x.on !== 0, mix: x.mix ?? 100, p: x.p, mode: x.mode, sync: x.sync, prog: x.prog }] : []) }];
+  });
+}
 /** @param {any} on what the page gives: its buttons, its sets, its slider and how it runs a command */
 const make = ({ btn, set, byDrag, run, say, choose }) => {
   const { S88: M, S88App: A, S88Tabletop: T, S88Plain: P } = root, S = T.stands;
@@ -18,16 +29,52 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   /** the room, if this Table has one */
   const about = s => {
     const q = s.room; if (!q) return null; const near = SIZES.reduce((a, b) => (Math.abs(Math.log(b[1] * b[2] / (q.w * q.d))) < Math.abs(Math.log(a[1] * a[2] / (q.w * q.d))) ? b : a))[0];
+    const walls = P.choice(msg('room-walls'), T.WALLS.map(w => [w, msg('room-walls-' + w.toLowerCase())]), q.walls, walls => run('tabletop.room', { walls }));
+    walls.classList.add('tb-finishes');
     return set(msg('stand-room'), byDrag(msg('room-mix'), q.mix, 0, 100, v => root.S88Units.percent(v), (mix, g) => run('tabletop.room', { mix }, g), { def: 50, about: msg('room-mix-tip') }),
       P.choice(msg('room-size'), SIZES.map(z => [z[0], msg('room-size-' + z[0])]), near, id => { const z = SIZES.find(x => x[0] === id); run('tabletop.room', { w: z[1], d: z[2], h: z[3] }); }),
-      P.choice(msg('room-walls'), T.WALLS.map(w => [w, msg('room-walls-' + w.toLowerCase())]), q.walls, walls => run('tabletop.room', { walls })));
+      walls);
   };
+  const expanded = new Set();
+  const snapshot = () => racks(M.song, A.tabletopTrack(), A.inserts);
+  const rack = slot => snapshot().filter(row => row.slot === slot).map(({ t, units }) => {
+    const name = track(t), { h } = P, add = msg('mixer-add-effect-to', { name });
+    const available = () => [...new Set(['PLATE', 'ROOM', 'HALL', ...root.S88D.INSERTS])].filter(type => type !== 'OFF' && root.S88C.when('insert.add', { t, type }));
+    const unit = x => {
+      const at = { t, slot: x.slot }, id = 'rack-' + t + '-' + x.slot;
+      const label = msg('mixer-effect-of', { effect: x.type, track: name });
+      const params = root.S88D.insertParams(x, M.song);
+      const face = h('div', { class: 'tb-unit' },
+        btn(x.type, null, () => run('insert.bypass', at), { on: x.on, name: label, tip: msg(x.on ? 'mixer-turn-off' : 'mixer-turn-on'), k: id }),
+        byDrag(msg('tabs-mix'), x.mix, 0, 100, v => root.S88Units.percent(v),
+          (value, g) => run('insert.mix', { ...at, value: Math.round(value) }, id + g), { def: 100, about: label, id }),
+        btn(null, 'bin', () => run('insert.remove', at), { name: msg('app-remove') + ' ' + label, k: id + '-remove' }));
+      const key = id + '-' + x.type;
+      const controls = params.length && h('details', { class: 'tb-params' },
+        h('summary', null, msg('mod-settings')), ...params.map((q, k) =>
+          byDrag(q.label, x.p?.[k] ?? q.def, q.min ?? 0, q.max ?? 100,
+            v => q.list?.[Math.round(v)] ?? String(v),
+            (value, g) => run('insert.param', { ...at, k, value }, key + '-' + k + g),
+            { id: key + '-' + k, def: q.def, about: q.help || q.label, step: q.step || 1 })));
+      if (controls) {
+        controls.open = expanded.has(key);
+        controls.ontoggle = () => controls.open ? expanded.add(key) : expanded.delete(key);
+      }
+      return h('div', { class: 'tb-case', 'data-unit': x.type }, face, controls || null);
+    };
+    const section = set(msg('mixer-effects') + ' · ' + name, ...units.map(unit),
+      btn(msg('districts-add-effect'), 'down', el => P.menu(el, available().map(type =>
+        ({ label: type, go: () => run('insert.add', { t, type }) })), { label: add }),
+        { menu: true, k: 'rack-add-' + t, name: add, off: !available().length }));
+    section.classList.add('tb-rack');
+    return section;
+  });
   /** another player: what it plays, stood in the room with a track of its own */
   const add = kind => { if (run('stand.add', { kind }) === false) return; const t = A.tabletop().things.at(-1); choose('g' + t.slot); say(msg('stand-played', { name: track(A.standBy(t.slot)[0]) })); };
   const menu = e => P.menu(e, A.standKinds().map(k => ({ label: k.label, go: () => add(k.value) })), { label: msg('stand-add') });
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own */
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
-  return { at, about, menu, hand };
+  return { at, about, menu, hand, snapshot, rack };
 };
-root.S88TablePlayers = { make };
+root.S88TablePlayers = { make, racks };
 })(typeof window !== 'undefined' ? window : globalThis);
