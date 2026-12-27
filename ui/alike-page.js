@@ -294,9 +294,11 @@ function find(kept) {
 function paintList() {
   list.setAttribute('aria-label', msg('alike-sounds-like', { name: from.name }));
   list.replaceChildren(...rows.map((r, i) => {
-    const words = i ? wordsOf(r) : msg('alike-started-from'), row = h('div', { role: 'option', class: 'row two' + (i ? '' : ' start'), 'data-item': r.id || '', 'data-i': i },
-      W.S88LibraryView.sign(r.icon, 18), h('span', {}, h('b', {}, r.name), h('em', {}, words)), h('span', { class: 'dots', 'aria-hidden': 'true' }, '⋯'));
-    row.setAttribute('aria-label', [r.name, words, r.says].filter(Boolean).join(', '));
+    const words = i ? wordsOf(r) : msg('alike-started-from'), row = h('div', { role: 'option', class: 'row' + (i ? '' : ' start'), 'data-item': r.id || '', 'data-i': i },
+      W.S88LibraryView.sign(r.icon, 18), h('span', {}, h('b', {}, r.name)), h('span', { class: 'dots', 'aria-hidden': 'true' }, '⋯'));
+    // (how it differs is said by the tip, and to a screen reader)
+    row.title = words;
+    row.setAttribute('aria-label', [r.name, words].filter(Boolean).join(', '));
     // (a press uses it. What it starts from is in its place already, and is heard)
     row.onclick = () => { if (!i) return choose(0); mark(i); use(); };
     return row;

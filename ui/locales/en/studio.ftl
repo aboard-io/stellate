@@ -6948,7 +6948,6 @@ mod-chip-title = { $source } of { $name }. Drag it onto a control to move that, 
 mod-chip-keys = Enter picks it up, Space opens its settings
 mod-none-here = A recording has no LFOs
 mod-move-of = To move { $name }
-mod-how = Hold one and drag it onto a control. Press it for its settings.
 mod-picked-up = { $source } is picked up. Tab goes to what it can move, Enter puts it there, Escape lets it go.
 mod-let-go = Let go of, and nothing is changed
 mod-already = { $name }, moved by { $amount } already

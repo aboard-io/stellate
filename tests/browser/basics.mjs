@@ -46,7 +46,7 @@ try {
     assert.deepEqual(await whole(),[],'the bar at ' + width);
   }
   await menuOf(/^Keep last take/);
-  await p.getByRole('menuitem',{ name:/Keep the song tempo/ }).tap();
+  await p.getByRole('menuitem',{ name:/Keep song tempo/ }).tap();
   assert.equal(await p.evaluate(() => S88.song.tracks[2].patterns.at(-1).notes[0].v),87);
   await p.setViewportSize({ width:1440,height:900 });
   const menu = async name => {

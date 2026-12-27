@@ -95,7 +95,7 @@ function own(k) {
 // ======================================================================= menus
 /** what a menu hangs from, found again when the page was drawn since */
 const still = el => el.isConnected ? el : document.querySelector(`[data-k="${CSS.escape(el.dataset.k)}"]`) || document.body;
-/** chords to put after this one, each with its reason in a few words */
+/** chords to put after this one */
 function adding(el, k, i) {
   const c = of(k), l = Why.offers(c.list, S(), c.list.length ? i : -1, c);
   menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, { label: msg('chords-line') + '\u2026', go: () => typing(still(el), k) }, ...l.map(f => ({ label: f.name, go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });

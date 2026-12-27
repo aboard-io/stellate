@@ -466,7 +466,7 @@ const roomFor = (t, el) => { const s = S(), all = s.tracks.map((x, i) => [x, i])
   if (!all.length) return say(msg('fxface-make-room-none'));
   menu(el, all.map(([x, i]) => {
     const pad = x.mode === 3 ? padsOf(x).findIndex(name => /\b(kick|bass drum|bd)\b/i.test(name)) : -1;
-    return { label: nice(x.name), go: () => put({ key: i, keyPad: pad }) };
+    return { label: nice(x.name) + (pad >= 0 ? ' · ' + padsOf(x)[pad] : ''), go: () => put({ key: i, keyPad: pad }) };
   }), { label: msg('fxface-make-room') }); };
 /** a shared effect's own settings. One that can keep the song's time says how: free, by its first knob, or a length of the song */
 const sharedKnobs = (i, o) => { const f = S().fx[i], d = M.FX_PARAM_DEFS[f.type], kind = M.FX_SYNC[f.type], F = ['fx', i], divs = kind === 'ECHO' ? M.ECHO_SYNC : M.RATE_SYNC, first = (M.FX_PARAMS[f.type] || [])[0];

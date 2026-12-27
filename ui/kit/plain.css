@@ -30,7 +30,7 @@
 .pl-seg { display: inline-flex; max-width: 100%; box-sizing: border-box; background: var(--pl-well); border-radius: 6px; padding: 3px; box-shadow: var(--pl-sunk) }
 .pl .pl-seg button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; min-height: 36px; padding: 0 12px; border-radius: 3px; font-weight: 600; white-space: nowrap }
 .pl .pl-seg button[aria-pressed=true] { background: linear-gradient(#fff, #f1f3f3); box-shadow: var(--pl-lift) }
-.pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: 70vh; overflow: auto }
+.pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 16px); overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 6px 6px }
 .tempos { display: flex; flex-wrap: wrap; gap: var(--mod); box-sizing: border-box; width: min(calc(var(--six) * 1.5), 94vw - 12px); padding: 6px }
 .tempos > .pl-b { flex: none; width: var(--unit); height: var(--unit); min-height: 0; padding: 0 } .tempos > .rg { flex: 1 1 0 } .tempos > .rg:last-child { flex-basis: 100% }

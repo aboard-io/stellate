@@ -147,7 +147,6 @@ body { background: #f4f3ee }
 .pl .alike .steer .pl-seg button { padding: 0 6px; font-size: .875rem }
 @media (pointer: coarse) { .pl .alike .steer .pl-seg button { min-height: var(--tap); min-width: var(--tap) } }
 .alike .found { flex: 1; min-height: 0 }
-.finder .row.two { min-height: 3.1rem }
 .finder .row.start:not([aria-selected=true]) { background: var(--paper) }
 .finder .row.start { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--soft) }
 .alike .nothing { padding: 18px 18px; color: var(--pl-soft); text-align: center }

@@ -74,7 +74,7 @@ try {
   assert.deepEqual(await song(0), original);
   assert.ok(await p.locator('.ff-listen').isDisabled());
   await tidy(p, 'comparing'); await d.shot('pump-compare');
-  await key(id(0) + '.preset').click(); await p.getByText('Keep this one', { exact: false }).click(); await rest();
+  await key(id(0) + '.preset').click(); await p.getByText('Keep this version', { exact: false }).click(); await rest();
   const kept = await song(0); assert.equal(kept.mix, 37); assert.notDeepEqual(kept.p, original.p); assert.ok(!(kept.key >= 0));
   await d.undo(); await rest(); assert.deepEqual(await song(0), original);
   ok('A and B keep separate presets, Mix and trigger, then one Undo');
@@ -127,7 +127,7 @@ try {
     S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
   });
   await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Make room/ }).click();
-  await p.getByText('its kick').first().click(); await rest();
+  await p.getByText(/ · Kick/i).first().click(); await rest();
   const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
   await d.shot('kick');
 

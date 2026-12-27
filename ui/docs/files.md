@@ -54,10 +54,10 @@ Table: The menu of the song
 | **Open file…** | Opens a file from your computer. |
 | **Save** | Saves the song in this browser, in place of what you saved before. |
 | **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
+| **Save as disk** | Saves the picture that holds the song. |
 | **Rename…** | Changes the name of the song. |
 | **Previous versions…** | Opens the song as it was before. |
 | **Export…** | Opens [the Export room](exporting.md). |
-| **Save as disk** | Saves the picture that holds the song. |
 | **Copy link** | Copies the address that holds the song. |
 | **Chords**, **Perform**, **Video** | Open that tab under the song. |
 | **Start page** | Shows the choices that the page began with. |

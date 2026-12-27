@@ -51,9 +51,9 @@ async function visit(width) {
     for (let i = 0; i < 26; ++i) { most = Math.max(most, await p.evaluate(() => window.rms())); await p.waitForTimeout(50); }
     return 20 * Math.log10(most + 1e-9);
   };
-  const near = () => p.waitForFunction(() => document.querySelector('.finder.liking .alike:not([aria-busy]) .row.two[aria-selected=true]'), null, { timeout: 60000 });
+  const near = () => p.waitForFunction(() => document.querySelector('.finder.liking .alike:not([aria-busy]) [role=option][aria-selected=true]'), null, { timeout: 60000 });
   const song = () => p.evaluate(() => JSON.stringify(window.S88.song));
-  const rows = () => p.$$eval('.alike .row.two', l => l.map(r => ({ name: r.querySelector('b').textContent, words: r.querySelector('em').textContent, id: r.dataset.item })));
+  const rows = () => p.$$eval('.alike [role=option]', l => l.map(r => ({ name: r.querySelector('b').textContent, words: r.title, id: r.dataset.item })));
   const title = () => p.textContent('.finder .way');
   const cmd = (id, a) => p.evaluate(([id, a]) => window.S88C.exec(id, a), [id, a]);
 
@@ -103,7 +103,7 @@ async function visit(width) {
   await press('.steer [data-k=way-darker]'); await press('.steer [data-k=way-shorter]');
   // used: one Undo takes it back
   const past = await p.evaluate(() => window.S88Doc.history.length);
-  await press('.alike .row.two:nth-child(2)');
+  await press('.alike [role=option]:nth-child(2)');
   await p.waitForFunction(n => window.S88Doc.history.length === n + 1, past);
   assert.notEqual(await song(), was);
   await cmd('edit.undo');
@@ -133,11 +133,12 @@ async function visit(width) {
   assert(t >= 0);
   const kits = await cmd('library.alike', { t });
   assert(kits.items.length > 5);
-  assert.deepEqual(kits.items.map(x => x.id).filter(x => !x.startsWith('kits:')), [], 'kits only');
+  // (two of the racks are drum machines)
+  assert.deepEqual(kits.items.map(x => x.id).filter(x => !/^(kits:|rack:(club|boom)$)/.test(x)), [], 'kits only');
   const drum = await cmd('library.alike', { t, pad: 0 });
   assert(drum.items.length > 10 && !drum.items.some(x => x.id.startsWith('kits:')));
   await near();
-  await p.locator('.alike .row.two').first().focus();
+  await p.locator('.alike [role=option]').first().focus();
   await p.keyboard.press('ArrowDown');
   assert(await level() > -50, 'a drum is heard');
   await shot('4-drum');
@@ -165,7 +166,7 @@ async function visit(width) {
   await p.waitForFunction(() => /My snare/.test(document.querySelector('.finder .way').textContent), null, { timeout: 30000 });
   const like = await rows();
   assert(like.slice(1, 6).some(r => /snare/i.test(r.name)), JSON.stringify(like.slice(0, 6)));
-  await p.locator('.alike .row.two').first().click();
+  await p.locator('.alike [role=option]').first().click();
   assert(await level() > -50, 'the file is heard');
   await shot('6-file');
   assert.equal(await song(), was, 'it is not put in the song');
@@ -180,7 +181,7 @@ async function visit(width) {
   const clip = await cmd('library.alike', { t: a, clip: 0 });
   assert(clip.items.length > 10 && clip.items.every(x => x.id.startsWith('recordings:')), JSON.stringify(clip).slice(0, 300));
   const old = await p.evaluate(a => window.S88.song.tracks[a].clips[0], a), steps = await p.evaluate(() => window.S88Doc.history.length);
-  await press('.alike .row.two:nth-child(2)');
+  await press('.alike [role=option]:nth-child(2)');
   await p.waitForFunction(([a, m]) => window.S88.song.tracks[a].clips[0].media !== m, [a, old.media], { timeout: 20000 });
   const now = await p.evaluate(a => window.S88.song.tracks[a].clips[0], a);
   assert.deepEqual([now.at, now.gain], [old.at, old.gain]);

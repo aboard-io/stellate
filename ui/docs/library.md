@@ -134,7 +134,7 @@ To find sounds like one in the Library:
 
 1. Open the Library, and press the arrows until you hear a sound.
 2. Press the key . (full stop), or choose **Find similar sounds** from the three dots.
-   The Library lists the nearest sounds, nearest first. Under each name it says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
+   The Library lists the nearest sounds, nearest first. The tip of a name says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
 3. Press the down arrow, or rest the pointer on a name.
    The sound plays the same notes, about as loud. The song does not change.
 4. Click the one you want, or press Return.
