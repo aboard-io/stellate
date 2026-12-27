@@ -929,7 +929,30 @@ int cost(const float* p) {
     if (std::fabs(p[TONE] - 50) > 0.01f) c += 40;
     return c;
 }
-// A short mixed path uses the rack's four-point converter with the same integrals.
+// Stereo oversampled stream, packed alongside its untouched dry reference.
+// Average the curve over each step, using the same definitions as Furnace.
+void bendSteps(simd::f4* v,int times,double* previous,int curve,double amount,double lean) {
+    const auto s=setOf(curve,amount);
+    const double b=leanOf(s,lean);
+    with(s,[&](const auto& c) {
+        const double rest=c.f(curve::all(b))[0];
+        for (int i=0;i<times;i+=2) {
+            // Store input, not the biased operating point. Silence after
+            // reset must not integrate a fictitious step from zero to b.
+            const d4 raw=simd::tod(simd::f4{v[i][0],v[i][1],v[i+1][0],v[i+1][1]});
+            const d4 x=raw*s.g+b;
+            const d4 prev{previous[0]*s.g+b,previous[1]*s.g+b,x[0],x[1]}, step=x-prev;
+            const auto far=simd::abs(step)>1e-3;
+            const auto f=c.F(x);
+            const auto fp=c.F(prev);
+            const auto avg=(f-fp)/simd::sel(far,step,curve::all(1));
+            const auto y=simd::tof((simd::all(far)?avg:simd::sel(far,avg,c.f(.5*(x+prev))))-rest);
+            previous[0]=raw[2]; previous[1]=raw[3];
+            v[i][0]=y[0]; v[i][1]=y[1]; v[i+1][0]=y[2]; v[i+1][1]=y[3];
+        }
+        return 0;
+    });
+}
 double nearBend(Near& memory, int curve, double amount, double lean, double x) {
     const Set s = setOf(curve, amount);
     const double b = leanOf(s, lean);

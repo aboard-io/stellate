@@ -26,14 +26,22 @@ Need kb(double n, double piece, double sr) { return { size_t(n * longer(sr) * KB
 
 // a program of the library's (FxLib.h)
 Need libNeed(int type, double sr) {
+    if(isLab(type)) {
+        Need n(96*KB,96*KB);
+        if(lab::blockOf(type)==lab::Block::filter) {
+            size_t line=2048;
+            while(line<sr/20+3) line*=2;
+            n+=Need(4*line*sizeof(float)+16*KB,2*line*sizeof(float));
+        }
+        return n;
+    }
     switch (type) {
     case INS_HALL16: return kb(310, 27, sr);
     case INS_TANK: return kb(320, 45, sr);
     case INS_CLOUD: return kb(970, 450, sr);
     case INS_GRANULAR: return kb(1830, 1700, sr);
     case INS_POST: return kb(4000, 2700, sr);
-    case INS_FUZZLAB: return kb(480, 380, sr); // one second of stereo return plus guard
-    case INS_FILTERLAB: return { 96 * KB, 96 * KB };
+
     case INS_FURNACE: return kb(740, 520, sr); // (its loop, 1.2 s, and three combs)
     case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
     case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)
@@ -96,6 +104,12 @@ Need rackNeed(const graph::Program& p, double sr) {
         const std::string& name = s.d != nullptr ? s.d->name : s.name;
         InsertSlot of;
         if (name.compare(0, 3, "fx:") == 0) for (int t = 1; t < INS_COUNT; ++t) if (name.compare(3, std::string::npos, INSERT_NAMES[t]) == 0) of.type = t;
+        if(name=="fx:lab") {
+            of.type=insertTypeIndex(s.config["lab"].str(""));
+            if(!isLab(of.type)) of.type=INS_OFF;
+            for(int i=0;i<insertKnobs(of.type);i++) of.p[i]=float(s.config["p"][size_t(i)].num(insertUnset(of.type,i)));
+            for(const auto& k:s.config["cv"].items()) if(k.integer(-1)==157) of.labReturn=true;
+        }
         n += of.type != INS_OFF ? insertNeed(of, Song(), sr) : Need(48 * KB, 24 * KB);
     }
     return n;
@@ -108,6 +122,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (insertSendFx(t) != FX_OFF) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
+    if(lab::needsReturn(s)) n+=kb(380,380,sr);
     if (t == INS_CAMSHAFT) { const size_t b = camshaft::bytes(s.cams.get(), sr); n += Need(b, std::min(b, size_t(sr * 1.6) * sizeof(float))); }
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);

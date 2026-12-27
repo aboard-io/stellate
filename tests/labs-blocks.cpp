@@ -37,6 +37,22 @@ int main() {
     rows[94]=1;
     a.route(rows,v,2,steps);
     assert(v[1]==50);
+    int clocks[]{1+(3<<10),2+8,3+8+(2<<6)+(1<<10),4+8};
+    double turns[]{3.25}, hz[]{2};
+    Movement::Time time{clocks,turns,hz,5,2.5,120,0,true};
+    Movement m;
+    float p[18]{};
+    m.tick(p,48000,0,false,30,&time);
+    assert(std::abs(m.src[1]-1)<1e-8); // five beats at one turn in four
+    assert(std::abs(m.src[2]-1)<1e-8);
+    assert(std::abs(m.src[3]+std::sqrt(.5))<1e-8); // 4.875 turns
+    assert(std::abs(m.src[4]-sin(.0025*2*M_PI))<1e-8);
+    turns[0]=4;
+    m.tick(p,48000,0,false,30,&time);
+    assert(m.src[4]==0);
+    time.turns=nullptr;
+    m.tick(p,48000,0,false,30,&time);
+    assert(m.src[2]==0 && m.src[3]==0 && m.src[4]==0);
     Change c;
     for (int i=0;i<150;++i) c.advance(true,48000);
     assert(c.wet==0);

@@ -1,3 +1,4 @@
+# @lab 2 filter 100 336
 use "frame" as F
 use "filters" as K
 
@@ -27,7 +28,7 @@ export def layout()
                 ["Ringing teeth", {KIND1: K.choice(21), KIND2: 0, CUTOFF: 45, RESONANCE: 61, OUTPUT: 44}],
                 ["Steep window", {KIND1: K.choice(38), KIND2: K.choice(24), OFFSET2: 36, CUTOFF: 72}],
                 ["Flat", {KIND1: 0, KIND2: 0, SAFE: 0}]]
-  let frame = F.make(front, parts, ["Series", "Parallel", "By band"], sounds)
+  let frame = F.make("filter", front, parts, ["Series", "Parallel", "By band"], sounds)
   frame.solvers = K.solvers()
   return frame
 end

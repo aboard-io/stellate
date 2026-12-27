@@ -151,6 +151,7 @@ float SongLane::height(double bar) const {
 
 void readLanes(Song& s, const Json& j) {
     s.autos.clear();
+    s.labLane=false;
     for (const Json& l : j["autos"].items()) {
         if (int(s.autos.size()) >= LANES_MOST) break;
         SongLane x;
@@ -170,6 +171,18 @@ void readLanes(Song& s, const Json& j) {
             float v = 0;
             if (int(x.ways.size()) >= LANE_PLACES || !laneRead(s, way.to, v)) continue;
             for (const Json& m : w["m"].items()) if (way.map.size() < 256) way.map.push_back(float(m.num(0)));
+            const auto& a=way.to;
+            if(a.kind==LK_MIX && !x.points.empty()) {
+                auto mark=[&](InsertRow& slots) {
+                    if(slots.has(a.b) && isLab(slots[a.b].type)) {
+                        s.labLane=true;
+                        if(a.c==157) slots[a.b].labReturn=true;
+                    }
+                };
+                if(a.f==MIX_TRK_INS_P || a.f==MIX_TRK_INS_MIX) mark(s.tracks[a.a].inserts);
+                if(a.f==MIX_BUS_INS_P || a.f==MIX_BUS_INS_MIX) mark(s.buses[a.a].inserts);
+                if(a.f==MIX_MST_INS_P || a.f==MIX_MST_INS_MIX) mark(s.mix.inserts);
+            }
             x.ways.push_back(std::move(way));
         }
         if (x.points.empty()) x.ways.clear();

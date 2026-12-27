@@ -151,6 +151,7 @@ public:
             bypass = 1;
             return false;
         }
+        if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
     }
@@ -227,6 +228,7 @@ private:
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
+    std::atomic<fxl::Fx*> fuzzMade{nullptr};
     std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
@@ -288,6 +290,10 @@ private:
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;
+    float labDry[2][64]{};
+    double labBridge[2]{};
+    int labAt=0;
+    bool labAsleep=false;
     // its parameters as the last block left them: when they move (a route, a lane, a perform move), a block glides from
     // there (per sample, a filter's coefficients every 16), and a synced rate's change keeps the phase where it is
     float lastP[4] = {};

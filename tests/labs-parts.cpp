@@ -73,6 +73,9 @@ int main() {
         p[157]=76;
         p[158]=float(100*std::log(110.)/std::log(1000.));
         float impulse[256]{}, zero[256]{};
+        InsertSlot slot; slot.type=INS_FUZZLAB;
+        std::copy_n(p.data(),160,slot.p);
+        host->provision(slot);
         impulse[0]=.1f;
         host->process(p.data(),impulse,zero,a,b,256,{});
         assert(host->waiting() && a[0]==impulse[0]);

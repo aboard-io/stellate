@@ -446,13 +446,13 @@ effect FUZZLAB
   preset "Mix polish" {DRIVE: 29, TONE: 53, BITE: 50, TOUCH: 50, KIND2: 68, AMOUNT2: 12, SAFE: 0}
   preset "Keep the bottom" {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, LEVEL1: 16, KIND2: 79, BAND2: 33, AMOUNT2: 80, BLEND2: 25, SAFE: 0, EVEN: 0}
   preset "Kit together" {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35, OUTPUT: 55}
-  preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, OUTPUT: 53}
+  preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, KIND4: 4, OUTPUT: 53}
   preset "Answer the pluck" {KIND1: 4, OUTPUT: 44.5, RETURN: 55, TUNE: 68.05}
   preset "Snare wire" {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31, OUTPUT: 46}
   preset "Room microphones" {JOIN: 25, BALANCE: 28, KIND2: 18, AMOUNT2: 22, KIND3: 89, AMOUNT3: 70, OUTPUT: 48}
   preset "Three guitars" {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}
-  preset "Open combo" {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 82, OUTPUT: 56}
-  preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 22, OUTPUT: 44}
+  preset "Open combo" {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 92, KIND3: 4, OUTPUT: 57}
+  preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 22, OUTPUT: 41}
   preset "Glass bell" {KIND1: 21, KIND2: 43, AMOUNT2: 42, OUTPUT: 38.5}
   preset "Soft edge" {DRIVE: 61, BITE: 25, TOUCH: 50, KIND1: 4, OUTPUT: 42.5}
   preset "Pinched gate" {KIND1: 54, AMOUNT1: 28, OUTPUT: 41.5}
@@ -464,7 +464,7 @@ effect FUZZLAB
   preset "One side" {KIND1: 25, AMOUNT1: 25, OUTPUT: 47.5}
   preset "Old converter" {KIND1: 50, AMOUNT1: 42, OUTPUT: 53}
   preset "Small radio" {KIND1: 82, AMOUNT1: 20, KIND2: 18, AMOUNT2: 34, KIND3: 79, AMOUNT3: 75, OUTPUT: 55}
-  preset "Worn groove" {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 47.5}
+  preset "Worn groove" {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 44.5}
   preset "Side warmth" {DRIVE: 75, TONE: 70, BITE: 70, OUTPUT: 31, CHANNEL: 100}
   native "FUZZLAB"
 end

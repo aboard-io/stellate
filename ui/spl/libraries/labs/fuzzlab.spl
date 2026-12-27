@@ -1,3 +1,4 @@
+# @lab 1 drive 65 575
 use "frame" as F
 use "lab-parts" as P
 
@@ -13,13 +14,13 @@ export def layout()
                 ["Mix polish", {DRIVE: 29, TONE: 53, BITE: 50, TOUCH: 50, KIND2: 68, AMOUNT2: 12, SAFE: 0}, 25],
                 ["Keep the bottom", {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, LEVEL1: 16, KIND2: 79, BAND2: 33, AMOUNT2: 80, BLEND2: 25, EVEN: 0, SAFE: 0}, 75],
                 ["Kit together", {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35, OUTPUT: 55}],
-                ["Broken speaker", {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, OUTPUT: 53}, 16],
+                ["Broken speaker", {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, KIND4: 4, OUTPUT: 53}, 12],
                 ["Answer the pluck", {KIND1: 4, RETURN: 55, TUNE: 68.05, OUTPUT: 44.5}, 44],
                 ["Snare wire", {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31, OUTPUT: 46}, 20],
                 ["Room microphones", {JOIN: 25, KIND2: 18, AMOUNT2: 22, BALANCE: 28, KIND3: 89, AMOUNT3: 70, OUTPUT: 48}],
-                ["Three guitars", {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}, 20],
-                ["Open combo", {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 82, OUTPUT: 56}, 20],
-                ["Keys on old tape", {KIND1: 64, KIND2: 100, AMOUNT2: 22, OUTPUT: 44}],
+                ["Three guitars", {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}, 10],
+                ["Open combo", {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 92, KIND3: 4, OUTPUT: 57}, 20],
+                ["Keys on old tape", {KIND1: 64, KIND2: 100, AMOUNT2: 22, OUTPUT: 41}],
                 ["Glass bell", {KIND1: 21, KIND2: 43, AMOUNT2: 42, OUTPUT: 38.5}, 38],
                 ["Soft edge", {KIND1: 4, DRIVE: 61, BITE: 25, TOUCH: 50, OUTPUT: 42.5}, 53],
                 ["Pinched gate", {KIND1: 54, AMOUNT1: 28, OUTPUT: 41.5}, 38],
@@ -31,7 +32,7 @@ export def layout()
                 ["One side", {KIND1: 25, AMOUNT1: 25, OUTPUT: 47.5}],
                 ["Old converter", {KIND1: 50, AMOUNT1: 42, OUTPUT: 53}],
                 ["Small radio", {KIND1: 82, AMOUNT1: 20, KIND2: 18, AMOUNT2: 34, KIND3: 79, AMOUNT3: 75, OUTPUT: 55}, 13],
-                ["Worn groove", {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 47.5}, 41],
+                ["Worn groove", {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 44.5}, 41],
                 ["Side warmth", {CHANNEL: 100, DRIVE: 75, TONE: 70, BITE: 70, OUTPUT: 31}]]
-  return F.make(front, parts, ["Series", "Parallel", "2 bands", "3 bands", "4 bands"], sounds)
+  return F.make("drive", front, parts, ["Series", "Parallel", "2 bands", "3 bands", "4 bands"], sounds)
 end

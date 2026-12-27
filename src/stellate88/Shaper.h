@@ -158,6 +158,7 @@ struct Near {
     // Stateful curves need all four time steps even when the input stands still.
     // Centre each step as in run(), but advance the circuit exactly once per step.
     template<class Tick> double circuit(double x, Tick tick) {
+        if (!std::isfinite(x) || std::abs(x)<1e-30) x=0;
         if (!met) { met = true; x1 = x2 = x3 = x4 = px = x; v0 = v1 = v2 = {}; }
         const simd::d4 q = U0*x + U1*x1 + U2*x2 + U3*x3 + U4*x4;
         simd::d4 mean;

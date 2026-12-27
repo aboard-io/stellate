@@ -33,13 +33,13 @@ struct Match {
 // Per channel and stage, at four times the input rate. The plan is reset on
 // circuit changes. All capacitors and followers approach bounded targets.
 struct Drive {
-    double gate=0, coupling=0, collector=0, supply=0, flux=0, field=0;
+    double previous=0, gate=0, coupling=0, collector=0, supply=0, flux=0, field=0;
     double treble=0, air=0, bass=0, growl=0, charge=0;
     static double knee(double x) { return x/std::sqrt(1+x*x); }
     double run(int kind,double x,double g,double b,double dt) {
         const double u=x*g;
         auto pole=[dt](double& z,double a,double rate) {
-            return z=clean(z+std::min(1.,dt*rate)*(a-z));
+            return z=clean(z+(1-s88m::exp(-dt*rate))*(a-z));
         };
         switch (kind) {
         case 15: { // starved supply, with a closing threshold
@@ -47,7 +47,12 @@ struct Drive {
             pole(gate,level,level>gate?1800:38);
             const double open=std::clamp((gate-.003)*60.,0.,1.);
             const double rail=.16+.62*open;
-            return open*(std::clamp(u+b,-rail,.72*rail)-std::clamp(b,-rail,.72*rail));
+            // Integral of the moving asymmetric clip at this step's rails.
+            auto clip=[&](double t){ return std::clamp(t,-rail,.72*rail); };
+            auto area=[&](double t){ double v=clip(t);return v*(t-.5*v); };
+            const double a=previous*g+b, z=u+b;
+            previous=x;
+            return open*((std::abs(z-a)<1e-6 ? clip(.5*(a+z)) : (area(z)-area(a))/(z-a))-clip(b));
         }
         case 16: { // two junctions with AC coupling and collector feedback
             const double a=knee(u+b-.16*collector)-knee(b);
@@ -89,6 +94,7 @@ struct Drive {
 // The return surrounds a wire after the sum. No active circuit, gain or
 // independent noise is in its feedback path. Linear interpolation has norm 1.
 struct Return {
+    Return* older=nullptr; // control thread reclaims detached buffers
     struct Frame { float l,r; };
     std::vector<Frame> ring;
     int at=0, valid=0, tail=0;
@@ -100,7 +106,8 @@ struct Return {
         feedback=(negative?-.95:.95)*norm(amount)/1.01;
     }
     Stereo run(Stereo x) {
-        if (!feedback || delay<1) { reset(); return x; }
+        x=x.flush();
+        if (ring.empty() || !feedback || delay<1 || delay+1>ring.size()) { reset(); return x; }
         auto read=[&](int n) -> Stereo {
             if (n>valid) return {};
             auto q=ring[at>=n?at-n:at-n+int(ring.size())];
@@ -110,6 +117,7 @@ struct Return {
         auto limit=[](double a) { return std::clamp(a,-.25,.25); };
         const Stereo echo=blend(read(n),read(n+1),delay-n)*feedback;
         Stereo y=x+Stereo{limit(echo.l),limit(echo.r)};
+        if (!std::isfinite(y.l) || !std::isfinite(y.r)) { reset(); return x; }
         auto store=[](double a) { return float(std::abs(a)<1e-8 ? 0 : std::clamp(a,-2.,2.)); };
         ring[at]={store(y.l),store(y.r)};
         if (ring[at].l || ring[at].r) tail=int(ring.size());

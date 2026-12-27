@@ -1,0 +1,22 @@
+# @lab 3 dynamics 75 290
+use "frame" as F
+def section(n, start)
+  return [[f"KIND{n}", "Part", start, ["Off", "Gate", "Compress", "Punch", "De-ess", "Duck", "Pump", "Swell"]],
+          [f"BAND{n}", "Band", 0, ["Low", "Middle", "High"]],
+          [f"OFFSET{n}", "Threshold offset", 50, "linear", -24, 24, "dB"],
+          [f"EDGE{n}", "Ratio factor", 50, "exp", 0.25, 4, "×"],
+          [f"SHAPE{n}", "Time factor", 50, "exp", 0.25, 4, "×"],
+          [f"BLEND{n}", "Blend", 100, "linear", 0, 100, "%"],
+          [f"LEVEL{n}", "Level", 50, "linear", -18, 18, "dB"]]
+end
+export def layout()
+  let front = [["THRESHOLD", "Threshold", 70, "linear", -60, 0, "dB"],
+               ["RATIO", "Ratio", 25, "exp", 1, 16, "×"],
+               ["ATTIME", "Attack", 18, "linear", 0, 100, "ms"],
+               ["RELTIME", "Release", 14, "linear", 0, 1000, "ms"]]
+  let parts = [section(1,29), section(2,0), section(3,0)]
+  let bank = [["Level a line", {}], ["Duck the bass", {JOIN:100, KIND1:71, RATIO:75, ATTIME:2}, 100],
+              ["Sibilance", {KIND1:57, ATTIME:1, RELTIME:7, THRESHOLD:50}, 100],
+              ["Catch peaks", {KIND1:0, CEILING:100}, 100]]
+  return F.make("dynamics", front, parts, ["Series", "Parallel", "3 bands"], bank)
+end

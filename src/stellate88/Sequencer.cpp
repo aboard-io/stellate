@@ -254,7 +254,7 @@ void Engine::freshTake() {
     wentBack = 0; cameTo = -1;
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
-    for (int g = 0; g < cur->song.nBuses; ++g) for (const InsertSlot& s : cur->song.buses[size_t(g)].inserts) if (InsertProc* p = procOf(s)) p->restart(); // (the buses' effects' oscillators too)
+    for (int g = 0; g < cur->song.nBuses; ++g) for (const InsertSlot& s : cur->song.buses[size_t(g)].inserts) if (!isLab(s.type)) if (InsertProc* p = procOf(s)) p->restart(); // (the buses' effects' oscillators too)
     for (bool& h : insHush) h = false; // (the designs heard again)
     busHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
@@ -318,6 +318,17 @@ void Engine::stop() {
 }
 
 void Engine::relocate(double pos) {
+    // Play, a running locate and a host discontinuity share this entry.
+    auto labs=[](const InsertRow& row){
+        for(const auto& s:row) if(isLab(s.type)) if(auto p=procOf(s)) p->restart();
+    };
+    labs(cur->song.mix.inserts);
+    for(const auto& tr:cur->song.tracks) {
+        labs(tr.inserts);
+        for(const auto& pad:tr.kit) labs(pad.strip.inserts);
+    }
+    for(int g=0;g<cur->song.nBuses;++g) labs(cur->song.buses[g].inserts);
+    for(const auto& row:cur->song.loss) labs(row.inserts);
     if (cameTo > pos + 1e-6) wentBack += std::round((cameTo - pos) * 96) / 96;
     cameTo = pos;
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)

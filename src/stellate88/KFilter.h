@@ -23,6 +23,10 @@ struct KFilter {
             const double y = b[k][0] * x + z[k][0];
             z[k][0] = b[k][1] * x - a[k][0] * y + z[k][1];
             z[k][1] = b[k][2] * x - a[k][1] * y;
+            for (double& v : z[k]) {
+                if (!std::isfinite(v)) { for (auto& pair:z) pair[0]=pair[1]=0; return 0; }
+                if (std::max(std::abs(z[k][0]),std::abs(z[k][1]))<1e-60) z[k][0]=z[k][1]=0;
+            }
             x = y;
         }
         return std::isfinite(x) ? x : 0;

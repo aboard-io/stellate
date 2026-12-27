@@ -1372,15 +1372,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
+            const Voice* wave=nullptr;
             tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); tctx.sostenuto = rt.sostenuto;
             std::copy_n(rt.struck.down, 4, tctx.down);
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
+                if(tr.labWaves && v.on && v.fadeStep<=0 &&
+                    (!wave || (v.held && !wave->held) || (v.held==wave->held && v.age>wave->age))) wave=&v;
                 if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
                 if (v.age > best) {
                     best = v.age;
                     tctx.note = v.note;
                     tctx.velocity = v.vel;
+                }
+            }
+            if(wave) {
+                tctx.waveOwner=true;
+                for(int j=0;j<4;j++) {
+                    tctx.waveHz[j]=wave->labHz[j];
+                    tctx.waveTurns[j]=wave->labTurns[j]-n*wave->labHz[j]/sr+patchOf(*wave).lfo[size_t(j)].phase/360;
                 }
             }
         }
@@ -1443,7 +1453,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
                                           insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
-                    const bool hostKey = inputKey && !t && !k && slot.type == INS_SURGICAL;
+                    const bool hostKey = inputKey && !t && !k && (slot.type == INS_SURGICAL || isLab(slot.type));
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
@@ -2070,7 +2080,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
     // (outBase is how far into it the piece begins), so none is copied and none can be left out for want of room
     int done = 0, mi = 0;
-    const int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
+    // Bound external movement at the same cadence as the lab matrix.
+    bool movingLab=cur && cur->song.labLane;
+    if(cur && n>16) for(int t=0;t<cur->song.nTracks && !movingLab;++t) movingLab=cur->song.tracks[t].labMoves;
+    const int most = movingLab ? std::min(maxBlock,16) : lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
     while (n - done > most) {
         const int end = done + most;
         const int m0 = mi;

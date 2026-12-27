@@ -4,114 +4,296 @@
 #include "Filter.h"
 #include "LabFilters.h"
 #include "LabDrive.h"
+#include "LabDynamics.h"
 #include "Furnace.h"
+#include "Micro.h"
 #include <array>
+#include <atomic>
 
 namespace s88::lab {
+
 #include "LabPaths.inc"
-static_assert(std::size(Fuzzlab::defaults)==160 && std::size(Filterlab::defaults)==143);
+#include "LabKernels.inc"
+
+// The compiler emitted this program from follow-band.spl. No parsing,
+// allocation, or compilation on the audio thread.
+struct Detector {
+    mc::Machine machine;
+    bool ready=false, active=false;
+    void prepare(double sr) {
+        mc::Prog p;
+        p.name="LABEAR";
+        p.code.assign(std::begin(earCode),std::end(earCode));
+        ready=mc::verify(p) && p.cost==earCost && machine.load(p,sr);
+        active=false;
+    }
+    void reset() {
+        if(active) machine.reset();
+        active=false;
+    }
+    void run(float* l,float* r,int n) {
+        if(!ready) return;
+        active=true;
+        float knobs[mc::NKNOB]{};
+        machine.run(l,r,l,r,n,knobs,120,0,0);
+    }
+};
 float start(int type,int q) {
-    if (q<0 || q>=insertKnobs(type)) return 50;
-    return type==INS_FILTERLAB ? Filterlab::defaults[q] : Fuzzlab::defaults[q];
+    if(q>=0 && q<insertKnobs(type)) switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return name::defaults[q];
+#include "LabRegistry.inc"
+#undef LAB
+    }
+    return 50;
 }
 bool steps(int type,int q) {
-    if (q<0 || q>=insertKnobs(type)) return false;
-    return type==INS_FILTERLAB ? Filterlab::discrete[q] : Fuzzlab::discrete[q];
+    if(q>=0 && q<insertKnobs(type)) switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return name::discrete[q];
+#include "LabRegistry.inc"
+#undef LAB
+    }
+    return false;
 }
 int choice(double value,int last) { return int(norm(value)*last+.5); }
-int cost(int type,const float* p) {
-    bool filter = type==INS_FILTERLAB;
-    int matrix = filter ? Filterlab::matrix : Fuzzlab::matrix;
-    int mode = choice(p[4],filter?2:4);
-    int total = (filter?124:204) + 64*std::max(0,mode-1);
+bool needsReturn(const InsertSlot& s) {
+    if(blockOf(s.type)!=Block::drive) return false;
+    if(s.labReturn || s.p[157]>0) return true;
+    for(int k=60;k<156;k+=3) if(choice(s.p[k],100)%8 && choice(s.p[k+1],100)==60) return true;
+    return false;
+}
+int latency(const float* p,double sr) {
+    int n=0;
+    for(int k=9;k<37;k+=7) {
+        int id=choice(p[k],28);
+        n+=(id>=1 && id<=13) || (id>=15 && id<=21);
+    }
+    return int(std::round(n*(sr>50000?2.1:3.75)));
+}
+template<class L> int price(const float* p) {
+    constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
+    constexpr int matrix=L::matrix;
+    int mode=choice(p[4],L::last[4]);
+    if(dynamics && mode==2) mode=3;
+    int total=(dynamics?130+300*(p[matrix+97]>=50):filter?124:204) + 64*std::max(0,mode-1);
     for (int k=9;k<matrix-23;k+=7) {
-        int kind = choice(p[k],filter?int(std::size(Filterlab::solver))-1:28);
-        if (kind) total += filter ? (kind<=4 ? 106 : 340) : (kind==12 || kind==13 || kind==16 || kind==17) ? 460 : 280;
+        int kind = choice(p[k],L::last[k]);
+        if (kind) total += dynamics ? 160 : filter ? (kind<=4 ? 106 : 340) : (kind==12 || kind==13 || kind==16 || kind==17) ? 460 : 280;
     }
     for (int r=matrix;r<matrix+96;r+=3) if (p[r]>=.5) total+=4;
+    if((!dynamics && p[3]!=50) || (Movement::used(p+matrix)&224)) total+=earCost;
     return total;
 }
 
+int cost(int type,const float* p) {
+    switch(type) {
+#define LAB(id,name,n,base,matrix,block) case INS_##id: return price<name>(p);
+#include "LabRegistry.inc"
+#undef LAB
+    default: return 0;
+    }
+}
+
+struct Ramp {
+    double v=0, step=0;
+    void set(double to,bool fresh) {
+        if(fresh) v=to;
+        step=(to-v)/16;
+    }
+    double next() { return v+=step; }
+};
 struct Section {
+    Dynamics dynamics;
     isd::Filter filter;
-    float history[2*isd::XFilter::LINE]{};
-    Near near[2];
+    std::vector<isd::Filter> variants;
+    int lastVariant=0;
+    // Discrete tap mixes and orders need independent histories during a sweep.
+    void configure(int solver,double fc,double q,double sr,bool fresh,double position) {
+        using namespace isd;
+        switch(solver) {
+        case FILTER_CHIP12: lastVariant=6; break;
+        case FILTER_LED12: lastVariant=1; break;
+        case FILTER_PHASER: lastVariant=5; break;
+        case FILTER_BUTTER: lastVariant=3; break;
+        case FILTER_SLOPE: lastVariant=4; break;
+        default: lastVariant=0;
+        }
+        shape.set(position*lastVariant,fresh);
+        for(int j=0;j<=lastVariant;++j) {
+            auto& f=j?variants[j-1]:filter;
+            f.set(solver,fc,q,sr,false,fresh?0:16,lastVariant?double(j)/lastVariant:position);
+            f.flush();
+        }
+    }
+    std::vector<float> history;
+    Over4 over, reference[2];
     Drive circuit[2];
-    Match alignment[5]; // blended input, other lanes, matched dry
+    double previous[2]{};
     bool converts() const { return (kind>=1 && kind<=13) || (kind>=15 && kind<=21); }
     Circuits analogue[2];
-    double g=0, res=0, shape=0;
-    Stereo hold, dc;
+    Ramp g, res, shape;
+    Stereo hold, cabinet;
+    double fast=0, last=0, counter=0, sub=0;
     double env=0, phase=0, gain=1, bias=0, amount=0, level=1, mix=1;
-    int kind=0, band=0, counter=0;
+    int kind=0, band=0;
     uint32_t dice=1;
-    Section() { filter.xf.lend(history); }
-    void reset() {
+    void prepare(double sr,bool filters) {
+        if(filters) {
+            variants.resize(6);
+            int n=isd::XFilter::LINE;
+            while(n<sr/20+3) n*=2;
+            history.resize(2*n);
+            filter.xf.lend(history.data(),n);
+            for(auto& a:analogue) a.prepare(sr);
+        }
+        over.prepare(sr);
+        for(auto& o:reference) o.prepare(sr);
+    }
+    void reset(bool samePath=false) {
+        dynamics={};
+        for(auto& f:variants) f.reset();
         filter.reset();
         for (auto& c:circuit) c={};
-        for (auto& m:alignment) m={};
-        for (auto& n:near) n.calm();
+        over.reset();
+        if(!samePath) for(auto& o:reference) o.reset();
+        previous[0]=previous[1]=fast=last=sub=0;
         for (auto& a:analogue) a.reset();
 
         env = phase = 0;
-        hold = dc = {};
+        hold = cabinet = {};
         counter = 0;
         dice = 1;
     }
     Stereo filtered(Stereo x) {
         if (kind>40) {
-            Stereo y{analogue[0].run(kind,x.l,g,res,shape), analogue[1].run(kind,x.r,g,res,shape)};
+            double freq=g.next(),q=res.next(),m=shape.next();
+            Stereo y{analogue[0].run(kind,x.l,freq,q,m), analogue[1].run(kind,x.r,freq,q,m)};
             if (std::isfinite(y.l) && std::isfinite(y.r)) return y;
             reset(); return {};
         }
         float l=float(x.l), r=float(x.r);
         filter.tick(l,r);
+        if(lastVariant) {
+            double pos=std::clamp(shape.next(),0.,double(lastVariant));
+            Stereo sum=Stereo{l,r}*std::max(0.,1-pos);
+            for(int j=1;j<=lastVariant;++j) {
+                auto& f=variants[j-1];
+                float a=float(x.l),b=float(x.r);
+                f.tick(a,b);
+                if(!std::isfinite(a) || !std::isfinite(b)) {f.reset();continue;}
+                sum=sum+Stereo{a,b}*std::max(0.,1-std::abs(j-pos));
+            }
+            if(std::isfinite(l) && std::isfinite(r)) return sum;
+        }
         if (!std::isfinite(l) || !std::isfinite(r)) { filter.reset(); return {}; }
         return {l,r};
     }
     Stereo bend(Stereo x,double sr) {
-        if (kind==22 || kind==23 || kind==24) return filtered(x);
+        if (kind==22 || kind==23) return filtered(x);
+        if (kind==24) {
+            auto low=filtered(x);
+            cabinet=(cabinet+(low-cabinet)*(1-s88m::exp(-570/sr))).flush();
+            return low-cabinet;
+        }
         const double peak=std::max(std::abs(x.l),std::abs(x.r));
         env = clean(env+(peak-env)*std::min(1.,(peak>env?150.:9.)/sr));
         const double d = std::max(0.,amount/48);
         switch (kind) {
         case 14: case 28: { // rate hold and quantisation, with optional stepped transport
-            if (--counter<=0) {
-                counter = 1+int(d*(kind==14?48:9));
+            if (counter<=0) {
+                counter += (1+int(d*(kind==14?48:9)))*sr/48000;
                 const double q = s88m::exp2(15-13*d);
                 hold = {std::round(x.l*q)/q,std::round(x.r*q)/q};
             }
+            --counter;
             return kind==14 ? hold : blend(x,hold,d);
         }
-        case 25: return x*(1+d*std::clamp(peak/(env+.01)-1.,-.8,3.));
+        case 25:
+            fast=clean(fast+(peak-fast)*(peak>fast?1000.:80.)/sr);
+            return x*(1+d*std::clamp(fast/(env+.01)-1.,-.8,3.));
         case 26: return x*(1/(1+d*std::max(0.,env-.08)*5));
-        case 27:
-            phase += 55/sr;
-            phase -= std::floor(phase);
-            return x+Stereo{1,1}*(d*env*s88m::sin(6.283185307179586*phase));
+        case 27: {
+            // Toggle on positive crossings, smooth the divider's edges.
+            double mono=x.l+x.r;
+            if(last<=0 && mono>0) phase=1-phase;
+            last=mono;
+            sub=clean(sub+((2*phase-1)*env-sub)*800/sr);
+            return x+Stereo{1,1}*(d*sub);
         }
-        auto one=[&](int ch,double v) {
-            if (kind>=15) return near[ch].circuit(v,[&](double sample) {
-                return circuit[ch].run(kind,sample,gain,bias,.25/sr);
-            });
-            if (kind==11) {
+        }
+        return x;
+    }
+    Stereo convert(Stereo x,Stereo& dry,double sr) {
+        simd::f4 v[4];
+        auto in=x;
+        if(kind==11) {
+            auto noise=[&](){
                 dice=1664525u*dice+1013904223u;
-                v*=1+d*(double(dice)/2147483648.-1);
-            }
-            return furnace::nearBend(near[ch],kind-1,amount,bias,v);
-        };
-        Stereo y{one(0,x.l),one(1,x.r)};
-        dc=(dc+(y-dc)*(31.41592654/sr)).flush();
-        return y-dc;
+                return 1+std::max(0.,amount/48)*(double(dice)/2147483648.-1);
+            };
+            in={x.l*noise(),x.r*noise()};
+        }
+        over.up({float(in.l),float(in.r),float(x.l),float(x.r)},v);
+        if(kind<15) furnace::bendSteps(v,over.times,previous,kind-1,amount,bias);
+        else for(int j=0;j<over.times;j++) for(int c=0;c<2;c++)
+            v[j][c]=float(circuit[c].run(kind,v[j][c],gain,bias,1/(sr*over.times)));
+        auto y=over.down(v);
+        dry={y[2],y[3]};
+        return {y[0],y[1]};
+    }
+    void align(Stereo& matched,Stereo* lanes,int n,int skip) {
+        Stereo* p[4]={&matched};
+        int used=1;
+        for(int j=0;j<n;j++) if(j!=skip) p[used++]=lanes+j;
+        for(int j=0;j<used;j+=2) {
+            simd::f4 v[4];
+            auto a=*p[j],b=p[j+1]?*p[j+1]:Stereo{};
+            auto& o=reference[j/2];
+            o.up({float(a.l),float(a.r),float(b.l),float(b.r)},v);
+            auto y=o.down(v);
+            *p[j]={y[0],y[1]};
+            if(p[j+1]) *p[j+1]={y[2],y[3]};
+        }
     }
 };
 
 template<class Layout> struct Host final : fxl::Fx {
-    static constexpr bool filter = std::is_same_v<Layout,Filterlab>;
-    static constexpr int count = filter ? 2 : 4, sources = Layout::sources, matrix = Layout::matrix;
+    static constexpr bool filter=Layout::block==Block::filter, drive=Layout::block==Block::drive;
+    static constexpr bool dynamics=Layout::block==Block::dynamics;
+    Detector detector;
+    Ceiling ceiling;
+    bool linked=false;
+    int recall=0;
+    double key=0, beat=0, high=0;
+    static constexpr int count = Layout::count, sources = Layout::sources, matrix = Layout::matrix;
     static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
     Section stages[count];
     Return loop;
+    std::atomic<Return*> incoming{nullptr}, retired{nullptr};
+    bool requested=false;
+    ~Host() override { delete incoming.load(); reclaim(); }
+    void reclaim() override {
+        auto p=retired.exchange(nullptr);
+        while(p) {auto next=p->older;delete p;p=next;}
+    }
+    void receive() override {
+        if(auto next=incoming.exchange(nullptr)) {
+            loop.ring.swap(next->ring);
+            loop.reset();
+            next->older=retired.load();
+            while(!retired.compare_exchange_weak(next->older,next)) {}
+        }
+    }
+    bool provided(const InsertSlot& slot) const override { return requested==needsReturn(slot); }
+    void provision(const InsertSlot& slot) override {
+        if constexpr(!drive) return;
+        reclaim();
+        bool need=lab::needsReturn(slot);
+        if(requested==need) return;
+        auto next=new Return;
+        if(need) next->prepare(sr);
+        delete incoming.exchange(next);
+        requested=need;
+    }
     Even match;
     int channel=0;
     float calibration[sources]{};
@@ -127,40 +309,49 @@ template<class Layout> struct Host final : fxl::Fx {
             m[5+2*i]=float(v[12+7*i]);
         }
         m[12]=float(movement.src[7]); m[13]=float(match.gain);
-        m[14]=float(channel); m[15]=filter?2:4;
+        m[14]=float(channel); m[15]=count;
         return 16;
     }
     double sr=48000, v[matrix+3]{}, g[3]{}, peak=0, in=1, out=1, balance=0, tone=1, corner=0;
+    Ramp cuts[3];
+    bool converted=false;
     int mode=0, order[count]{}, left=0;
     float saved[size]{}, dry[2][256]{};
     bool fresh=true, pending=false, safe=false;
+    int quiet=0;
     Tree wetTree, dryTree;
     Movement movement;
     Change fade;
-    Stereo original, wet, matched, lanes[4], pre, post;
+    Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
         sr=rate;
         match.prepare(sr);
-        if (!filter) { loop.prepare(sr); Match::taps(); }
-        for (auto& s:stages) for (auto& a:s.analogue) a.prepare(sr);
+        detector.prepare(sr);
+        if (!loop.ring.empty()) loop.prepare(sr);
+        for(auto& s:stages) s.prepare(sr,filter);
         corner = 1-s88m::exp(-6283.185307/sr);
-        if (!filter) furnace::shape(furnace::GLASS,1,0,0); // initialise the shared table off audio
+        high=1-s88m::exp(-31415.92654/sr);
+        if constexpr(dynamics) TruePeak::taps();
+        if (drive) furnace::shape(furnace::GLASS,1,0,0); // initialise the shared table off audio
         reset();
     }
-    void clear() {
-        loop.reset(); match.reset();
-        wetTree = dryTree = {};
-        pre = post = {};
-        for (auto& s:stages) s.reset();
+    void clear(bool samePath=false) {
+        detector.reset();
+        loop.reset(); match.reset(); ceiling={};
+        wetTree={};
+        if(!samePath) dryTree={};
+        pre = post = dc = {}; movement={}; peak=0;
+        for (auto& s:stages) s.reset(samePath);
     }
     void reset() override {
         clear();
-        fresh=true; pending=false; left=0; peak=0; movement={}; fade={};
+        quiet=0; fresh=true; pending=false; left=0; peak=0; movement={}; fade={};
     }
     void missed() override { reset(); }
     const float* lateDry(int c) const override { return dry[c]; }
     double estimate(const float* p) const {
         const double input=db((p[sources+18]-50)*.48);
+        if constexpr(dynamics) return 1;
         Even::Profile lanes[4];
         if constexpr(filter) {
             // Compensate only the push into the soft clipper. Closing a
@@ -201,36 +392,45 @@ template<class Layout> struct Host final : fxl::Fx {
         }
         return wet>1e-12 ? std::sqrt(ref/wet) : 1;
     }
-    void control(const float* p,bool held) {
+    void control(const float* p,bool held,const Movement::Time& time) {
         float modulators[18];
         for (int i=0;i<18;++i) modulators[i]=fresh ? p[sources+i] : float(v[sources+i]);
-        movement.tick(modulators,sr,peak,held || peak>.025);
+        const int used=Movement::used(p+matrix);
+        movement.tick(modulators,sr,peak,held || peak>.025,used | (!dynamics && p[3]!=50 ? 128:0),&time);
         peak=0;
         double target[matrix+3]{};
         std::copy_n(p,matrix,target);
         // Destination codes after Order refer to the appended continuous fields.
-        if constexpr(!filter) { target[matrix]=p[extra+1]; target[matrix+1]=p[extra+2]; }
-        shift=float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix));
+        if constexpr(drive) { target[matrix]=p[extra+1]; target[matrix+1]=p[extra+2]; }
+        if constexpr(dynamics) target[matrix+1]=p[extra+2];
+        shift=used?float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix)):0;
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
-            v[k] = fresh || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
-        mode=choice(v[4],filter?2:4);
+            v[k] = fresh || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
+        mode=choice(v[4],Layout::last[4]);
+        if constexpr(dynamics) {
+            if(mode==2) mode=3;
+            linked=p[extra+1]>=50;
+            ceiling.top=db(.12*v[matrix+1]-12);
+            ceiling.release=1-s88m::exp(-10/sr);
+        }
         balance=norm(v[6]);
         in=db((v[sources+18]-50)*.48);
         out=db((v[sources+19]-50)*.36);
         safe=v[sources+20]>=50;
 
         channel=choice(p[extra],4);
-        if constexpr(!filter) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
+        if constexpr(drive) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
         const double follow=movement.src[7]*(v[3]-50)/50;
         if (filter) in*=db(v[2]*.24);
         else tone=db((v[1]-50)*.18);
         double hz=scale(v[5],30,3000);
         for (int i=0;i<mode-1;++i) {
             if (i) hz=std::max(hz*1.259921, i==1 ? scale(v[7],100,8100) : scale(v[8],300,16000));
-            g[i]=s88m::tan(3.141592653589793*std::min(.45,hz/sr));
+            cuts[i].set(s88m::tan(3.141592653589793*std::min(.45,hz/sr)),fresh);
         }
-        int perm=choice(v[matrix-1],filter?1:23);
+        converted=false;
+        int perm=choice(v[matrix-1],Layout::last[matrix-1]);
         for (int i=0;i<count;++i) order[i]=i;
         for (int i=0;i<count;++i) {
             const int j=i+perm%(count-i);
@@ -238,27 +438,34 @@ template<class Layout> struct Host final : fxl::Fx {
             perm/=count-i;
             auto& s=stages[i];
             const double* q=v+9+7*i;
-            s.kind=choice(q[0],filter?int(std::size(Filterlab::solver))-1:28);
+            s.kind=choice(q[0],Layout::last[9+7*i]);
             if (!s.kind) continue;
-            s.band=std::min(std::max(0,mode-1),choice(q[1],filter?1:3));
+            s.band=std::min(std::max(0,mode-1),choice(q[1],Layout::last[10+7*i]));
             s.mix=norm(q[5]);
             s.level=db((q[6]-50)*.36);
-            if constexpr(filter) {
+            if constexpr(dynamics) s.dynamics.set(v,q,sr);
+            else if constexpr(filter) {
                 const double fc=scale(v[0],20,20000)*s88m::exp2((q[2]-50)/6+follow*4);
                 const int solver=Layout::solver[s.kind];
-                s.res=norm(v[1]+2*(q[3]-50));
-                s.shape=norm(q[4]);
+                double res=norm(v[1]+2*(q[3]-50)),shape=norm(q[4]);
                 if (solver>40) {
                     // The two Built radiators take Hz and perform their own prewarp.
-                    s.g=solver==55 || solver==56 ? std::clamp(fc,20.,sr*.42)
-                        : s88m::tan(3.141592653589793*std::clamp(fc/sr,.0001,.42));
-                } else s.filter.set(solver,std::clamp(fc,20.,.45*sr),s.res,sr,false,fresh?0:16,s.shape);
+                    s.res.set(res,fresh); s.shape.set(shape,fresh);
+                    s.g.set(solver==55 || solver==56 ? std::clamp(fc,20.,sr*.42)
+                        : s88m::tan(3.141592653589793*std::clamp(fc/sr,.0001,.42)),fresh);
+                } else s.configure(solver,std::clamp(fc,20.,.45*sr),res,sr,fresh,shape);
                 s.filter.flush();
             } else {
                 const double weight=norm(q[4]), bite=(v[2]-50)/50;
                 s.amount=std::clamp(q[2]*.48+weight*(v[0]*.48-12+follow*12),-12.,48.);
                 s.bias=std::clamp((q[3]-50)/50+.45*bite*std::abs(bite)*weight,-1.,1.);
                 s.gain=db(s.amount);
+                if(s.converts()) {
+                    converted=true;
+                    s.over.flush();
+                    for(auto& o:s.reference) o.flush();
+                }
+                s.filter.flush();
                 if (s.kind>=22 && s.kind<=24)
                     s.filter.set(s.kind==23 ? isd::FILTER_HIGH : isd::FILTER_LP12,
                         std::min(.45*sr,scale(q[2],40,19200)),.3,sr,false,fresh?0:16);
@@ -277,15 +484,16 @@ template<class Layout> struct Host final : fxl::Fx {
         wet=original*in;
         if (channel==1 || channel==3) wet.r=0;
         if (channel==2 || channel==4) wet.l=0;
-        if constexpr(!filter) {
+        if constexpr(drive) {
             pre=(pre+(wet-pre)*corner).flush();
             wet=pre+(wet-pre)*tone;
-        } else if (in>1) {
+        } else if (filter && in>1) {
             wet={s88m::tanh(wet.l),s88m::tanh(wet.r)};
         }
         if (mode==1) lanes[0]=lanes[1]=wet;
     }
     void split() {
+        for(int j=0;j<mode-1;j++) g[j]=cuts[j].next();
         Stereo d[4];
         wetTree.run(wet,g,mode-1,lanes);
         dryTree.run(original,g,mode-1,d);
@@ -297,23 +505,27 @@ template<class Layout> struct Host final : fxl::Fx {
         if (!s.kind) return;
         Stereo& x=mode==0 ? wet : lanes[mode==1 ? i%2 : s.band];
 
-        Stereo y=filter ? s.filtered(x) : s.bend(x,sr);
-        if (!filter && s.converts()) {
-            matched=s.alignment[4].run(matched);
-            if (!mode) x=s.alignment[0].run(x);
-            else for (int j=0;j<std::max(mode,2);++j)
-                lanes[j]=s.alignment[j].run(lanes[j]);
-        }
+        Stereo y;
+        if constexpr(dynamics) y=s.dynamics.run(s.kind,x,key,beat,high);
+        else if (filter) y=s.filtered(x);
+        else if(s.converts()) {
+            y=s.convert(x,x,sr);
+            s.align(matched,lanes,mode?std::max(2,mode):0,mode==1?i%2:s.band);
+        } else y=s.bend(x,sr);
         x=blend(x,y*s.level,s.mix);
     }
     void sum() { wet=lanes[0]; for (int i=1;i<mode;++i) wet=wet+lanes[i]; }
     void parallel() { wet=blend(lanes[0],lanes[1],balance); }
     void output() {
-        if constexpr(!filter) {
+        if constexpr(drive) {
+            if(converted) {
+                dc=(dc+(wet-dc)*(31.41592654/sr)).flush();
+                wet=wet-dc;
+            }
             post=(post+(wet-post)*corner).flush();
             wet=post+(wet-post)*(.2+.8/tone);
         }
-        if constexpr(!filter) wet=loop.run(wet);
+        if constexpr(drive) wet=loop.run(wet);
         wet=wet*match.run();
         wet=wet*out;
         auto limit=[&](double x) {
@@ -321,39 +533,110 @@ template<class Layout> struct Host final : fxl::Fx {
             if (!safe || std::abs(x)<=.8) return std::clamp(x,-8.,8.);
             return std::copysign(.8+.2*s88m::tanh(5*(std::abs(x)-.8)),x);
         };
-        wet={limit(wet.l),limit(wet.r)};
+
         if (channel==1 || channel==3) wet.r=matched.r;
         if (channel==2 || channel==4) wet.l=matched.l;
         if (channel>=3) {
             auto decode=[](Stereo x) -> Stereo { return {x.l+x.r,x.l-x.r}; };
             wet=decode(wet); matched=decode(matched);
         }
+        wet=blend(matched,wet,fade.wet);
+        wet={limit(wet.l),limit(wet.r)};
     }
     void process(const float* p,float* l,float* r,float* yl,float* yr,int n,const FxCtx& c) override {
-        const int type=filter ? INS_FILTERLAB : INS_FUZZLAB;
-        if (cost(type,p)>1536) p=fresh ? Layout::defaults : saved;
-        pending=false;
+        if(n>256) {
+            for(int j=0;j<n;j+=256) {
+                FxCtx part=c;
+                part.pos16+=j*c.inc16;
+                if(part.side) part.side+=j;
+                if(part.waveOwner) for(int w=0;w<4;++w) part.waveTurns[w]+=j*part.waveHz[w]/sr;
+                process(p,l+j,r+j,yl+j,yr+j,std::min(256,n-j),part);
+            }
+            return;
+        }
+        if constexpr(drive) receive();
+        // A resting insert with no clocks, gates or key can skip the
+        // control loop too. Wake on the first nonzero frame in any block.
+        int span=0;
+        if(fresh && !c.side && !c.held && !Movement::used(p+matrix)) {
+            while(span<n && !l[span] && !r[span]) ++span;
+            if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
+            if(span==n) return;
+        }
+        constexpr int type=Layout::type;
+        // Admission normally happens before publication. Malformed external
+        // snapshots must sound the same whether or not a previous plan ran.
+        if (cost(type,p)>1536) p=Layout::defaults;
+        pending=!fresh && c.labRecall!=recall;
         for (int k=0;k<size;++k) {
-            if (!fresh && Layout::discrete[k] && (k<matrix || k>=extra) && saved[k]!=p[k]) pending=true;
+            if (!fresh && Layout::discrete[k] && choice(saved[k],Layout::last[k])!=choice(p[k],Layout::last[k])) pending=true;
         }
         if (!pending && p!=saved) std::copy_n(p,size,saved);
-        for (int i=0;i<n;++i) {
+        float bandL[256],bandR[256];
+        int bandEnd=span;
+        bool listening=false;
+        for (int i=span;i<n;++i) {
             if (fade.advance(pending,sr)) {
-                clear();
+                bool same=choice(p[4],Layout::last[4])==choice(saved[4],Layout::last[4]) &&
+                          choice(p[extra],4)==channel && c.labRecall==recall;
+                clear(same);
+                bandEnd=i;
                 std::copy_n(p,size,saved);
                 pending=false; fresh=true; left=0;
             }
-            original={l[i],r[i]};
-            peak=std::max({peak,std::abs(original.l),std::abs(original.r)});
-            if (!left) { control(saved,c.held); left=16; }
+            if(i==bandEnd) {
+                listening=(!dynamics && saved[3]!=50) || (Movement::used(saved+matrix)&224);
+                // Never run a detector past a plan boundary.
+                bandEnd=pending ? i+1:n;
+                if(listening) {
+                    for(int j=i;j<bandEnd;j++) {
+                        bandL[j]=float(clean(c.side?c.side[j]:l[j]));
+                        bandR[j]=float(clean(c.side?c.side[j]:r[j]));
+                    }
+                    detector.run(bandL+i,bandR+i,bandEnd-i);
+                } else detector.reset();
+            }
+            original=Stereo{l[i],r[i]}.flush();
+            double pos=c.pos16+(i-c.late)*c.inc16;
+            beat=.25*(c.grid?c.grid->place(pos):pos);
+            if (!left) {
+                if(!pending) recall=c.labRecall;
+                Movement::Time time{c.labClock,c.waveOwner?c.waveTurns:nullptr,c.waveHz,beat,
+                    beat*60/std::max(1.,c.bpm),c.bpm,(i-c.late)/sr,c.running};
+                control(saved,c.held,time); left=16;
+            }
             --left; shifts[i]=shift;
-            if (channel>=3) original={(l[i]+double(r[i]))*.5,(l[i]-double(r[i]))*.5};
-            Layout::play(mode,*this);
-            original={l[i],r[i]};
-            wet=blend(original,wet,fade.wet);
-            matched=blend(original,matched,fade.wet);
+            if (channel>=3) original={(original.l+original.r)*.5,(original.l-original.r)*.5};
+            const double heard=c.side ? std::abs(clean(c.side[i])) :
+                std::max(channel==2 || channel==4 ? 0.:std::abs(original.l),
+                         channel==1 || channel==3 ? 0.:std::abs(original.r));
+            key=heard;
+            if(listening) {
+                Stereo band{bandL[i],bandR[i]};
+                if(!c.side && channel>=3) band={(band.l+band.r)*.5,(band.l-band.r)*.5};
+                if(!c.side && (channel==1 || channel==3)) band.r=0;
+                if(!c.side && (channel==2 || channel==4)) band.l=0;
+                peak=std::max({peak,std::abs(band.l),std::abs(band.r)});
+            }
+            Layout::play(dynamics && mode==3 ? 2 : mode,*this);
+            if constexpr(dynamics) if(linked) ceiling.run(wet,matched);
             yl[i]=float(wet.l); yr[i]=float(wet.r);
             dry[0][i]=float(matched.l); dry[1][i]=float(matched.r);
+            // Do not discard an unheard comb or an active Return. Count
+            // exact silence, since a ringing filter can cross zero.
+            if(!original.l && !original.r && !wet.l && !wet.r && !matched.l && !matched.r
+               && !c.side && !c.held && !pending && !loop.tail) {
+                if(++quiet>=int(sr) && !left) {
+                    quiet=0;
+                    if(!Movement::used(saved+matrix)) {
+                        reset();
+                        while(i+1<n && !l[i+1] && !r[i+1]) {
+                            ++i; yl[i]=yr[i]=dry[0][i]=dry[1][i]=shifts[i]=0;
+                        }
+                        bandEnd=i+1;
+                    }
+                }
+            } else quiet=0;
         }
     }
 };
@@ -362,7 +645,11 @@ static_assert(sizeof(Host<Fuzzlab>) <= 96*1024 && sizeof(Host<Filterlab>) <= 96*
 }
 namespace s88::fxl {
 std::unique_ptr<Fx> makeLab(int type) {
-    if (type==INS_FILTERLAB) return std::make_unique<lab::Host<lab::Filterlab>>();
-    return std::make_unique<lab::Host<lab::Fuzzlab>>();
+    switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return std::make_unique<lab::Host<lab::name>>();
+#include "LabRegistry.inc"
+#undef LAB
+    default: return {};
+    }
 }
 }

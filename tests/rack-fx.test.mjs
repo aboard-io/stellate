@@ -24,7 +24,7 @@ const list = FX.all();
 const starts = d => Object.fromEntries(d.settings.map(q => [q.port, q.def * (q.by || 1)]));
 
 test('lab front, Mix and the full board address the same rack ports', async () => {
-  for (const type of ['FILTERLAB','FUZZLAB']) {
+  for (const type of Object.keys(M.LABS)) {
     const {graph}=await effect(type);
     const m=R.rackOf(graph).modules.find(m=>m.name==='FX');
     assert.equal(FX.front(m).knobs.length,5);
@@ -38,10 +38,14 @@ test('lab front, Mix and the full board address the same rack ports', async () =
   }
 });
 
-test('the two effect labs run on a rack cord', async () => {
-  for (const type of ['FILTERLAB', 'FUZZLAB']) {
+test('the effect labs run on a rack cord', async () => {
+  for (const type of Object.keys(M.LABS)) {
     const x = await effect(type), song = await mount(x), e = await playing(song);
-    const check = e.call('net.check', JSON.stringify(Net.netOf(x.entry)));
+    const net=Net.netOf(x.entry), slot=net.slots.find(s=>s.unit==='fx:lab');
+    assert.equal(slot.config.lab,type);
+    assert.deepEqual(slot.config.p,M.insert({type}).p);
+    assert.equal(Units.get('fx:lab').in.length,12);
+    const check = e.call('net.check', JSON.stringify(net));
     assert(check.ok, check.why);
     e.call('noteOn', 1, 45, 110);
     const on = e.stereo(.5);
@@ -54,6 +58,7 @@ test('every effect there is: the inserts but the three that are none and the one
   assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'OFF', 'USER']);
   assert.equal(list.length, window.S88.INSERT_TYPES.length - 4 + Object.keys(MC.OWN).length);
   for (const d of list) { assert(FX.KINDS.some(k => k[0] === d.kind), d.name + ' is on no shelf: ' + d.kind); 
+    if(M.LABS[d.name]) { assert(Units.get('fx:lab')); continue; }
     const u = Units.get(d.unit); assert(u, d.unit); for (const q of d.settings) assert(u.in.some(i => i.name === q.port), d.name + ' ' + q.port);
     assert(d.about.length > 5, d.name); assert(!d.settings.some(q => !q.name), d.name); }
 });
@@ -107,7 +112,7 @@ test('a rack holds four heavy effects, by the engine\'s count as by its own, and
   const e = await engine(M.song), slot = n => ({ name: 's' + n, unit: 'fx:SPRING', level: 1 }), net = k => JSON.stringify({ v: 2, slots: Array.from({ length: k }, (_, n) => slot(n)), cables: [] });
   assert.equal(e.call('net.check', net(4)).ok, true); assert.match(e.call('net.check', net(5)).why, /4 heavy/);
   // (each effect alone, five times over: the engine refuses where the rack does)
-  for (const d of list) { const s = FX.slot({ unit: d.unit, p: {}, config: d.program ? { program: d.program } : null }), set = starts(d);
+  for (const d of list) { const s = FX.slot({ unit: d.unit, p: {}, config: d.program ? { program: d.program } : null }), set = M.LABS[d.name] ? {} : starts(d);
     const k = e.call('net.check', JSON.stringify({ v: 2, slots: Array.from({ length: 5 }, (_, n) => ({ name: 's' + n, level: 1, ...s, set })), cables: [] }));
     assert.equal(!k.ok, FX.slotsOf(d.cost(0)) >= FX.HEAVY, d.name + ' ' + k.why); }
 });

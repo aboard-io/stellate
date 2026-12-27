@@ -559,7 +559,7 @@ float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane,
 
 void resolveDests(Track& tr) {
     tr.nGenV = 0;
-    tr.genT = false;
+    tr.genT = tr.labMoves = false;
     tr.sendMoves = tr.busMoves = 0;
     tr.nCodeLane = 0;
     tr.genSimd = true;
@@ -570,6 +570,10 @@ void resolveDests(Track& tr) {
         if (D.code || D.field == F_T_PADMUTE) return -1; // (a pad's mute: the sequencer reads its lane, Sequencer.cpp)
         if (const int k = destSlot(d); k >= 0) { // (one the track has not got moves nothing)
             if (!tr.inserts.has(k)) return -1;
+            if(isLab(tr.inserts[k].type)) {
+                tr.labMoves=true;
+                if(d==insertDest(k,157)) tr.inserts[k].labReturn=true;
+            }
             tr.moreDests = std::max(tr.moreDests, (k - destsTabled + 1) * destsAnInsert);
         }
         if (D.scope == DS_TRACK) { tr.genT = true; if (D.field == F_T_SEND) tr.sendMoves |= 1u << D.op; if (D.field == F_T_FXP) tr.busMoves |= 1u << D.op; return -1; }

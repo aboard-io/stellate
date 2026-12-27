@@ -44,7 +44,9 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   console.log(type,'default',gain.toFixed(3),'dB');
   assert.ok(Math.abs(gain)<1);
   assert.notDeepEqual(wet,dry);
-  assert.ok((await render([{...x,mix:0}])).every((a,i)=>a===dry[i]),'dry');
+  const delayed=await render([{...x,mix:0}]);
+  const lag=type==='FUZZLAB'?4:0;
+  assert.ok(delayed.every((a,i)=>i<lag || a===dry[i-lag]),'bit exact dry at the reported delay');
   const y=structuredClone(x);
   y.p.splice(mat,3,1,0,65);
   assert.notDeepEqual(await render([y]),wet,'local wave');
@@ -62,7 +64,7 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   assert.notDeepEqual(await render([x],held('tone'),0,'lane'),wet,'automation lane');
   const partial={...x,mix:37}, heard=await render([partial]);
   const difference=await render([partial],held('tone'),0,'listen');
-  assert.ok(rms(heard.map((v,i)=>v+difference[i]-dry[i]))<1e-6,'Listen reconstructs dry');
+  assert.ok(rms(heard.map((v,i)=>v+difference[i]-delayed[i]))<1e-6,'Listen reconstructs dry');
   const swapped=await render([x],held('tone'),type==='FILTERLAB'?4:11);
   assert.notDeepEqual(swapped,wet);
   assert.equal(clicks(swapped),0,'swap');

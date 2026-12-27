@@ -1,4 +1,4 @@
-# Price includes the short converter and the mean over its four steps (Shaper.h).
+# Price includes Over4 and the mean over its steps (Shaper.h).
 # The voice and rack kernels keep state across samples, outside the numeric SPL compiler.
 export def bends()
   return ["Off", "Soft", "Tape", "Valve", "Diode", "Hard", "Fold", "Half", "Full", "Poly",

@@ -12,7 +12,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,type==='FUZZLAB'?24:20);
+  assert.equal(sheet.presets.length,type==='LIMITLAB'?4:type==='FUZZLAB'?24:20);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
@@ -21,6 +21,16 @@ for (const type of Object.keys(M.LABS)) {
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);
   assert.equal(get().mix,mix);
   assert.deepEqual(get().p,test);
+  const cycle=test.slice(), row=sheet.lab.matrix;
+  cycle.splice(row,6,1,65,80,2,64,90);
+  assert.equal(C.exec('insert.lab',{...at,type,p:cycle}),false);
+  assert.equal(get().labRecall,1);
+  const labClock=[1,2+8,3+16+128+1024,4];
+  assert.equal(C.exec('insert.lab',{...at,type,p:test,labClock:[7,0,0,0]}),false);
+  assert.notEqual(C.exec('insert.lab',{...at,type,p:test,labClock,recall:0}),false);
+  assert.equal(get().labRecall,1);
+  assert.deepEqual(B.decode(type,B.encode(get())).labClock,labClock);
+  D.undo();
   const saved=B.encode(get()), doc=JSON.stringify(M.song);
   assert.deepEqual(B.decode(type,saved).p,test);
   assert.throws(()=>B.decode(type,saved+'\nsong.new'));
@@ -133,7 +143,7 @@ for (const type of Object.keys(M.LABS)) {
       }
       window.S88Hold=hold;
     }
-  } else {
+  } else if(type==="FUZZLAB") {
     ctx.host.song=()=>({bpm:120});
     const q=B.field(ctx,158);
     for (const [s,hz] of [['A2',110],['500 ms',2],['1/8',4],['220 Hz',220]])

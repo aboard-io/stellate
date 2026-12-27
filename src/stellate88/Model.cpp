@@ -100,7 +100,11 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT", "FUZZLAB", "FILTERLAB" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT",
+#define LAB(id,name,n,price,matrix,block) #id,
+#include "LabRegistry.inc"
+#undef LAB
+};
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -236,7 +240,11 @@ const int INS_COST[INS_COUNT] = {
     400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
     24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
     355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
-    484, 336, // FUZZLAB and FILTERLAB as they start (lab::cost)
+
+#define LAB(id,name,n,price,matrix,block) price,
+#include "LabRegistry.inc"
+#undef LAB
+
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -363,6 +371,11 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
+    if(isLab(is.type)) {
+        is.labRecall=ins["labRecall"].integer(0);
+        for(int j=0;j<4;j++) is.labClock[j]=ins["labClock"][size_t(j)].integer(0);
+        is.labReturn=ins["labReturn"].integer(0)!=0;
+    }
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -40, 40); // (spec 74: a library insert preset's trim)
@@ -2093,6 +2106,11 @@ static void readTrack(Song& s, const Json& j, int t) {
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
+    tr.labWaves=0;
+    for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
+        int source=(word>>3)&7;
+        if((word&7)>=2 && source>0 && source<=4) tr.labWaves|=1u<<(source-1);
+    }
     tr.decay = num(tj, "decay", 50);
     eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
     tr.baseEq = tr.eq;

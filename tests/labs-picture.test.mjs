@@ -16,8 +16,13 @@ for (const type of Object.keys(M.LABS)) {
   const stopped=shape.look(310,180);
   assert.equal(stopped.word,'settings');
   const test=shape.look(310,180,'',{see:u=>X.measure(engine,u)});
-  assert.equal(test.word,'test');
-  assert.notEqual(test.html,stopped.html);
+  if(type==='LIMITLAB') {
+    assert.equal(test.word,'settings');
+    assert.deepEqual(Object.keys(test.at),['x0','y1']);
+  } else {
+    assert.equal(test.word,'test');
+    assert.notEqual(test.html,stopped.html);
+  }
   assert.doesNotMatch(test.html,/NaN|Infinity/);
   if (type==='FILTERLAB') {
     assert.match(test.html,/\+12<.*0 dB<.*-24<.*-48</);
@@ -47,7 +52,7 @@ for (const type of Object.keys(M.LABS)) {
       assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.match(d.html,type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
+      assert.match(d.html,type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
       live.push(d.at[type==='FILTERLAB'?'x11':'x0'][0]);
     }
   }

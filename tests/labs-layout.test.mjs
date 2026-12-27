@@ -3,7 +3,7 @@ import { layout, pathCode } from '../tools/spl_labs.mjs';
 const trial = `use "frame" as F
 def layout()
   let k = ["PUSH", "Push", 50, "linear", 0, 100, "%"]
-  return F.make([k,k,k,k], [[k,k,k,k,k,k,k]], ["One", "Pair", "Bands"], [["Test", {PUSH: 20}]])
+  return F.make("filter", [k,k,k,k], [[k,k,k,k,k,k,k]], ["One", "Pair", "Bands"], [["Test", {PUSH: 20}]])
 end`;
 const l = await layout(trial);
 assert.deepEqual(l.paths[2], ['input','split','part0','sum','output']);

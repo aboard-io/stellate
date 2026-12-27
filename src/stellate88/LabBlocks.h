@@ -58,10 +58,55 @@ struct Tree {
 
 struct Movement {
     double phase[4]{}, src[8]{}, ear = 0;
-    void tick(const float* p, double sr, double peak, bool gate) {
+    // Clock word: mode (0 Hz, 1 division, 2 follow, 3 multiply, 4 restart),
+    // source (song beat or track waves 1..4), numerator and denominator minus one.
+    struct Time {
+        const int* words=nullptr;
+        const double *turns=nullptr,*hz=nullptr;
+        double beat=0, seconds=0, bpm=120, offset=0;
+        bool running=false;
+    };
+    int missing=0;
+    double before[4]{};
+    bool begun[4]{};
+    static int index(float v) { return int(std::clamp(v,0.f,100.f)+.5f); }
+    static int used(const float* rows) {
+        int mask=0;
+        for(int i=0;i<32;i++,rows+=3) {
+            int code=index(rows[0]);
+            if(code%8 && code<64) mask|=(1<<(code%8))|(1<<(code/8));
+        }
+        return mask&254;
+    }
+    void tick(const float* p,double sr,double peak,bool gate,int mask=254,const Time* time=nullptr) {
+        missing=0;
         for (int i=0;i<4;++i) {
+            if(!(mask & (2<<i))) { begun[i]=false; src[i+1]=0; continue; }
             const float* q = p+3*i;
-            double t = phase[i]+norm(q[2]);
+            unsigned word=time && time->words ? unsigned(time->words[i]) : 0;
+            int mode=word&7, source=(word>>3)&7;
+            double ratio=(1.+((word>>6)&15))/(1.+((word>>10)&15));
+            double rate=scale(q[0],.02,20);
+            bool song=time && time->running;
+            double t=phase[i];
+            if(song && !begun[i]) t=time->seconds*rate;
+            if(time && mode>=1 && mode<=4) {
+                if(mode>=2 && source && (!time->turns || source>4)) {
+                    missing|=2<<i;src[i+1]=0; begun[i]=false; continue;
+                }
+                double hz=mode==1 || !source ? time->bpm/60 : time->hz[source-1];
+                double turns=mode==1 || !source ? time->beat : time->turns[source-1]+time->offset*hz;
+                if(mode==4) {
+                    if(!begun[i] || std::floor(turns)!=std::floor(before[i]) || turns<before[i])
+                        t=hz>0 ? (turns-std::floor(turns))*rate/hz : 0;
+                } else if(song || mode!=1) t=turns*(mode==2?1:ratio);
+                else rate=hz*ratio;
+                before[i]=turns;
+            }
+            begun[i]=true;
+            phase[i]=t+16/sr*rate;
+            phase[i]-=std::floor(phase[i]);
+            t+=norm(q[2]);
             t -= std::floor(t);
             switch (int(norm(q[1])*3+.5)) {
             case 0: src[i+1] = s88m::sin(t*6.283185307179586); break;
@@ -69,37 +114,46 @@ struct Movement {
             case 2: src[i+1] = 2*t-1; break;
             default: src[i+1] = t < .5 ? 1 : -1;
             }
-            phase[i] += 16/sr*scale(q[0],.02,20);
-            phase[i] -= std::floor(phase[i]);
+
         }
         auto follow = [sr](double& level, double goal, double ms) {
             level = clean(level+(goal-level)*(1-s88m::exp(-16000/(sr*ms))));
         };
         for (int i=0;i<2;++i)
-            follow(src[5+i],gate,gate ? scale(p[12+i*2],1,2000) : scale(p[13+i*2],5,5000));
+            if(mask & (32<<i)) follow(src[5+i],gate,gate ? scale(p[12+i*2],1,2000) : scale(p[13+i*2],5,5000));
+        if(!(mask&128)) {ear=src[7]=0;return;}
         follow(ear,peak,peak>ear ? scale(p[16],1,1000) : scale(p[17],5,5000));
         double t = std::clamp((ear-.015849)/(.251189-.015849),0.,1.);
         src[7] = t*t*(3-2*t);
     }
-    double depths[32]{};
     static bool movesMix(const float* rows) {
-        for (int i=0;i<32;++i,rows+=3) if (rows[0]>=.5 && rows[1]>=98.5 && rows[1]<99.5) return true;
+        for (int i=0;i<32;++i,rows+=3)
+            if (index(rows[0])<64 && index(rows[0])%8 && index(rows[1])==99) return true;
         return false;
     }
     double route(const float* rows, double* values, int count, const bool* steps,int end=100) {
-        double mix=0, next[32]{};
-
-        for (int i=0;i<32;++i,rows+=3) {
-            int code = int(std::clamp(rows[0],0.f,100.f)+.5f), k = int(std::clamp(rows[1],0.f,100.f)+.5f);
-            int via = code/8;
-            if (!(code%8) || via>7) continue;
-            double v = !via ? 1 : via<=4 ? .5+.5*src[via] : src[via];
-            const double amount=src[code%8]*v*(200*norm(rows[2]+depths[i])-100);
-            if (k==99) mix+=amount*.01;
-            else if (k>=64 && k<96) next[k-64]+=amount;
-            else if (k<count && (k>=end || !steps[k])) values[k]+=amount;
+        // A row has at most one outgoing edge. Process leaves first.
+        // Cyclic rows in a malformed import never become ready.
+        double mix=0, depth[32]{};
+        int dependencies[32]{}, queue[32], n=0;
+        for(int i=0;i<32;i++) {
+            int code=index(rows[3*i]), k=index(rows[3*i+1]);
+            if(code%8 && code<64 && k>=64 && k<96) ++dependencies[k-64];
         }
-        std::copy_n(next,32,depths); // feedback takes one control interval
+        for(int i=0;i<32;i++) if(!dependencies[i]) queue[n++]=i;
+        for(int j=0;j<n;j++) {
+            int i=queue[j];
+            auto q=rows+3*i;
+            int code=index(q[0]), k=index(q[1]), via=code/8;
+            if (!(code%8) || via>7) continue;
+            double v = (missing&(1<<via)) ? 0 : !via ? 1 : via<=4 ? .5+.5*src[via] : src[via];
+            const double amount=src[code%8]*v*std::clamp(2*q[2]-100+depth[i],-100.,100.);
+            if(k==99) mix+=amount*.01;
+            else if(k>=64 && k<96) {
+                depth[k-64]+=amount;
+                if(!--dependencies[k-64]) queue[n++]=k-64;
+            } else if(k<count && (k>=end || !steps[k])) values[k]+=amount;
+        }
         for (int k=0;k<count;++k) values[k] = std::clamp(values[k],0.,100.);
         return std::clamp(mix,-1.,1.);
     }

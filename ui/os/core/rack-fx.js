@@ -105,7 +105,7 @@ const ofType = (/** @type {Any} */ t) => ({
   mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
   // P: its settings as they are, for one whose price they change (MULTIMODE's DRIVE). Else as it starts
   cost: (/** @type {number} */ mode, /** @type {number[]} */ p = t.params.map((/** @type {Any} */ q) => q.def)) =>
-    t.name === 'FUZZLAB' ? 1536 : t.name === 'FILTERLAB' ? 996 :
+    M().LABS?.[t.name] ? 1536 :
       M().insertCost({ micro: [] }, { type: t.name, mode, p }),
 });
 const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
@@ -241,9 +241,15 @@ const unit = n => {
 /** the slot of the patch it is: { unit, config } @param {Any} n @param {Any} [o] { scale, key } */
 const slot = (n, o = {}) => {
   const d = ofNode(n); if (!d) return { unit: n.unit }; const c = /** @type {Any} */ ({});
+  if (M().LABS?.[d.name]) {
+    c.lab=d.name;
+    c.p=M().insert({type:d.name}).p;
+    c.cv=[];
+    if(n.config?.labClock) c.labClock=n.config.labClock;
+  }
   if (d.modes) c.mode = modeOf(n); if (d.program) c.program = d.program;
   if (o.scale) { c.scale = o.scale; c.key = o.key || 0; }
-  return { unit: d.unit, ...(Object.keys(c).length ? { config: c } : {}) };
+  return { unit: c.lab ? 'fx:lab' : d.unit, ...(Object.keys(c).length ? { config: c } : {}) };
 };
 
 // ================================================================ its panel
@@ -297,6 +303,7 @@ function labSlot(g,mod,edit) {
   if (!d || !M().LABS?.[d.name]) return null;
   const ports=new Map(nodes.filter((/** @type {Any} */ n)=>n.type==='MODEL IN').map((/** @type {Any} */ n)=>[n.port,n]));
   const x=M().insert({type:d.name});
+  if(model.config?.labClock) x.labClock=model.config.labClock.slice();
   const list=settings(d);
   for (const [i,q] of list.entries()) {
     const value=ports.get(q.id)?.p?.v ?? q.def;
@@ -304,6 +311,7 @@ function labSlot(g,mod,edit) {
     else x.p[i]=value;
   }
   if (!edit) return x;
+  if (edit.labClock) model.config={...model.config,labClock:edit.labClock.slice()};
   if (edit.p) x.p=edit.p.slice();
   if (edit.k!=null) x.p[edit.k]=edit.value;
   if (edit.mix!=null) x.mix=edit.mix;

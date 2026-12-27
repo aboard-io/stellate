@@ -1282,6 +1282,7 @@ window.S88App.splFiles = {
     "fuzzlab",
     "half-squash",
     "key-swell",
+    "limitlab",
     "line-enhancer",
     "lo-fi",
     "look-comp",
@@ -1401,6 +1402,7 @@ window.S88App.splFiles = {
     "filterlab",
     "filters",
     "fm",
+    "follow-band",
     "frame",
     "fuzzlab",
     "games",
@@ -1416,6 +1418,7 @@ window.S88App.splFiles = {
     "lab-parts",
     "lab-presets",
     "lesson",
+    "limitlab",
     "line",
     "lists",
     "mangles",
@@ -3174,6 +3177,7 @@ window.S88App.splPaths = {
   "effects/de-esser": "effects/dynamics/de-esser",
   "effects/duck": "effects/dynamics/duck",
   "effects/key-swell": "effects/dynamics/key-swell",
+  "effects/limitlab": "effects/dynamics/limitlab",
   "effects/look-comp": "effects/dynamics/look-comp",
   "effects/mortar": "effects/dynamics/mortar",
   "effects/noise-gate": "effects/dynamics/noise-gate",
@@ -3237,10 +3241,12 @@ window.S88App.splPaths = {
   "instruments/talking-acid": "instruments/hybrids/talking-acid",
   "libraries/filterlab": "libraries/labs/filterlab",
   "libraries/filters": "libraries/labs/filters",
+  "libraries/follow-band": "libraries/labs/follow-band",
   "libraries/frame": "libraries/labs/frame",
   "libraries/fuzzlab": "libraries/labs/fuzzlab",
   "libraries/lab-parts": "libraries/labs/lab-parts",
   "libraries/lab-presets": "libraries/labs/lab-presets",
+  "libraries/limitlab": "libraries/labs/limitlab",
   "libraries/movement": "libraries/labs/movement",
   "libraries/path": "libraries/labs/path",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
@@ -3421,10 +3427,12 @@ window.S88App.splLibraries = {
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
   "filterlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","filters"]},
   "filters": {"funcs":{"types":[],"solvers":[],"choice":["i"],"section":["n","start","side","offset","edge"]},"fields":{},"uses":[]},
-  "frame": {"funcs":{"make":["front","parts","joins","recipes"]},"fields":{},"uses":["path","movement","lab-presets"]},
+  "follow-band": {"funcs":{},"fields":{},"uses":[]},
+  "frame": {"funcs":{"make":["block","front","parts","joins","recipes"]},"fields":{},"uses":["path","movement","lab-presets"]},
   "fuzzlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","lab-parts"]},
   "lab-parts": {"funcs":{"bends":[],"stage":["n","start"]},"fields":{},"uses":[]},
   "lab-presets": {"funcs":{"expand":["fields","recipes"]},"fields":{},"uses":[]},
+  "limitlab": {"funcs":{"section":["n","start"],"layout":[]},"fields":{},"uses":["frame"]},
   "movement": {"funcs":{"movement":[],"routes":[]},"fields":{},"uses":[]},
   "path": {"funcs":{"path":["mode","many"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
@@ -3860,6 +3868,12 @@ window.S88App.splMetadata = {
     "icon": "fx:TRANSIENT",
     "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
   },
+  "effects/limitlab": {
+    "title": "Limitlab",
+    "insert": "LIMITLAB",
+    "icon": "fx:LIMITER",
+    "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path."
+  },
   "effects/look-comp": {
     "title": "Look Comp",
     "factory": "14",
@@ -4233,6 +4247,10 @@ window.S88App.splMetadata = {
   "libraries/dsp": {
     "title": "DSP Building Blocks",
     "about": "Composable sample-rate DSP modules usable via use \"dsp\" as dsp and | pipes."
+  },
+  "libraries/follow-band": {
+    "title": "Follow band",
+    "about": "Band-limit the outside key or the unprocessed input before the shared envelope."
   },
   "loss/digital": {
     "title": "Digital memory",

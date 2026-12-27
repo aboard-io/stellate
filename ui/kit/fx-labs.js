@@ -18,7 +18,7 @@ function order(n, code) {
 
 // Group by the job of the sound, keeping the original choice numbers in songs.
 function groups(kind, pick) {
-  const jobs = kind === 'filter' ? {
+  const jobs = kind === 'dynamics' ? { level:[1,2,3,4,5,6,7] } : kind === 'filter' ? {
     cuts: [1,2,3,4,5,22,23,24,25,38,39,40],
     peaks: [6,7,26,27,48,56],
     round: [8,9,10,11,12,41,42,43,44,45,46,47,52,55],
@@ -49,7 +49,7 @@ function field(ctx, k) {
 
 // Last 16 values of the insert status row, exported by the lab host.
 function position(sheet,row,k) {
-  if (!row || row.length!==sheet.params.length+19 || row.at(-1)!==(sheet.lab.kind==='filter'?2:4)) return;
+  if (!row || row.length!==sheet.params.length+19 || row.at(-1)!==(sheet.lab.sources-9)/7) return;
   if (k>=0 && k<4) return row.at(k-16);
   if (k>=11 && k<sheet.lab.sources && (k-11)%7<2)
     return row.at(-12+2*Math.floor((k-11)/7)+(k-11)%7);
@@ -57,7 +57,7 @@ function position(sheet,row,k) {
 
 function board({ h, ctx, sheet, control, shown, status, wider }) {
   const { host } = ctx, { sources, matrix } = sheet.lab;
-  const count = (sources - 9) / 7, last = count === 2 ? 1 : 23;
+  const count = (sources - 9) / 7, last = sheet.lab.orders;
   const btn = (label, action) => h('button', { type: 'button', class: 'pl-b pl-q', onclick: action }, label);
   const pick = (label, items, v, change) => h('select', { class: 'pl-pick', 'aria-label': label,
     onchange: e => change(+e.target.value) }, items.map(([value, s]) => h('option', { value, selected: value === v }, s)));
@@ -74,7 +74,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
   const change = action => {
     const p = ctx.full();
     action(p);
-    ctx.recall(p);
+    ctx.recall(p,{recall:0});
   };
   ctx.admit = p => {
     if (W.S88.labCost(ctx.x().type, p) <= 1536) return true;
@@ -90,7 +90,8 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
       if (extra.mix != null) draft.mix = extra.mix;
       ctx.drafts.audio.changed();
     } else {
-      const args = { type, p };
+      const args = { type, p, recall:extra.recall??1 };
+      if (args.recall) args.labClock=extra.labClock || [0,0,0,0];
       if (extra.mix != null) args.mix = extra.mix;
       if (extra.on != null) args.on = extra.on;
       if (host.run('insert.lab', args) === false) return status(msg('full'));
@@ -201,9 +202,9 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
       pane.classList.toggle('matrix', page === 'matrix');
       if (page === 'path') {
         pane.append(add(4));
-        if (p[4] >= (count === 2 ? 100 : 50)) {
+        if (p[4] >= (count < 4 ? 75 : 38)) {
           pane.append(add(5));
-          if (count === 4 && p[4] >= 75) pane.append(add(7));
+          if ((count === 4 && p[4] >= 63) || count===3) pane.append(add(7));
           if (count === 4 && p[4] === 100) pane.append(add(8));
         } else if (p[4]) pane.append(add(6));
         for (let k = matrix - 5; k < matrix - 1; ++k) pane.append(add(k));
@@ -213,7 +214,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         const k = 9 + 7 * selected;
         pane.append(add(k));
         if (p[k]) {
-          if (p[4] >= (count === 2 ? 100 : 50)) pane.append(add(k + 1));
+          if (p[4] >= (count < 4 ? 75 : 38)) pane.append(add(k + 1));
           const part = Math.round(p[k]*.28);
           const simple = count === 4 && (part === 14 || part >= 22);
           for (const j of simple ? [2, 5, 6] : [2, 3, 4, 5, 6]) pane.append(add(k + j));
@@ -245,6 +246,21 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
             pane.append(h('div', { class: 'lab-wire' }, h('span', null, label + (p[k] > 7 ? ' · ' + msg('via') + ' ' + wave(p[k] >> 3) : '')),
               add(k + 2), btn(msg('remove'), () => change(v => { v[k] = v[k + 1] = 0; v[k + 2] = 50; }))));
           }
+          if(src<=4 && !ctx.drafts && !ctx.host.id.startsWith('rack')) {
+            const clocks=Array.from(ctx.x().labClock || [0,0,0,0]), i=src-1, code=clocks[i];
+            const mode=code&7;
+            const set=(value,shift,bits)=>{
+              clocks[i]=(code & ~(bits<<shift)) | (value<<shift);
+              if(host.run('insert.lab',{type:ctx.x().type,p,labClock:clocks,recall:0})!==false) {
+                key=''; host.paint(); show();
+              }
+            };
+            const list=labels=>labels.map((s,i)=>[i,s]);
+            pane.append(pick(msg('clock'),list(['Hz',msg('division'),msg('follow-clock'),msg('multiply'),msg('restart')]),mode,v=>set(v,0,7)));
+            if(mode>=2) pane.append(pick(msg('clock-source'),list([msg('beat'),...sequence(4).map(j=>msg('track')+' · '+wave(j+1))]),code>>3&7,v=>set(v,3,7)));
+            if(mode===1 || mode===3) for(const shift of [6,10])
+              pane.append(pick(msg(shift===6?'turns':'beats'),list(sequence(16).map(j=>String(j+1))),code>>shift&15,v=>set(v,shift,15)));
+          }
           const base = sources + (src <= 4 ? 3 * (src - 1) : 12 + 2 * (src - 5));
           for (let j = 0; j < (src <= 4 ? 3 : 2); j++) pane.append(add(base + j));
         } else for (const [k, i, from, by] of trackWires) {
@@ -267,7 +283,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
 }
 
 // A portable SPL data literal. Only a bounded list of numbers is accepted on import.
-const encode = x => '# ' + x.type + ' 1\nlet sound = ' + JSON.stringify([x.mix, x.on, ...x.p]) + '\n';
+const encode = x => '# ' + x.type + ' 1\nlet sound = ' + JSON.stringify([x.mix, x.on, ...x.p,...(x.labClock || [])]) + '\n';
 function decode(type, text) {
   const prefix = '# ' + type + ' 1\nlet sound = ';
   if (text.length > 8192 || !text.startsWith(prefix)) throw Error(type);
@@ -275,9 +291,11 @@ function decode(type, text) {
   const spec=W.S88.LABS[type];
   if (Array.isArray(a) && a.length===spec.matrix+98)
     a.push(...spec.fields.slice(spec.matrix+96).map(q=>q[2]));
+  const labClock=Array.isArray(a) && a.length===spec.fields.length+6 ? a.splice(-4) : [0,0,0,0];
+  if (!labClock.every(v=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4)) throw Error(type);
   if (!Array.isArray(a) || a.length !== W.S88.LABS[type].fields.length + 2 ||
       !a.every(v => Number.isFinite(v) && v >= 0 && v <= 100) || ![0, 1].includes(a[1])) throw Error(type);
-  return { type, mix: a[0], on: a[1], p: a.slice(2) };
+  return { type, mix: a[0], on: a[1], p: a.slice(2), labClock };
 }
 function library(ctx, status) {
   const type = ctx.x().type, id = 's88.labs.' + type;
@@ -296,7 +314,7 @@ function library(ctx, status) {
     try { const value = decode(type, text); ctx.recall(value.p, value); }
     catch { status(msg('failed')); }
   };
-  const current = () => encode({ type, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
+  const current = () => encode({ type, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
   return [{ label: msg('save'), go: () => naming(current()) },
     { label: msg('export'), go() {
       const a = document.createElement('a');
@@ -316,6 +334,7 @@ function library(ctx, status) {
 // Stopped faces use an engine probe, with a settings sketch while it arrives.
 let gesture=0;
 function shape(face) {
+  const dynamics=face.sheet.lab.kind==='dynamics', count=(face.sheet.lab.sources-9)/7;
   const filter = face.sheet.lab.kind === 'filter', small = face.small;
   let w = 1, h = 1, peaks=null, last=null, when=0, spectrum=null, marks=[];
   const trail=[];
@@ -336,14 +355,17 @@ function shape(face) {
     const row=W.S88.status?.mix?.insertNow?.find(r=>r[0]===id && r[1]===loc.slot);
     if (row!==last) { last=row; when=performance.now(); }
     return row && performance.now()-when<250 && row.length===face.sheet.params.length+19 &&
-      row.at(-1)===(filter?2:4) ? row.slice(-16) : null;
+      row.at(-1)===count ? row.slice(-16) : null;
   }
   // A and B edit their own offsets. The two reference sliders still
   // move both. The same gesture ID covers both axes, including in a rack.
   const span = 6 * Math.log2(1000);
   const pitch = (p,k) => clamp(p[0] + (p[k]-50)*100/span);
   const resonance = (p,k) => clamp(p[1] + 2*(p[k+1]-50));
-  const handles = filter ? [11,18].map((k,part) => ({
+  const handles = dynamics ? [
+    {k:0,role:'x',drag:(dx,dy,v)=>clamp(v+dx*100/w)},
+    {k:1,role:'y',drag:(dx,dy,v)=>clamp(v+dy*100/h)}
+  ] : filter ? [11,18].map((k,part) => ({
     k, part, role: 'x',
     bind(e, el, show) {
       const label = msg('point', { name: part ? 'B' : 'A' });
@@ -405,14 +427,14 @@ function shape(face) {
   function look(width, height, word, track) {
     const measured=meter(word), p=face.p().slice();
     const live=word && peaks && Math.max(...peaks)>-90;
-    const test=!small && !live && track && face.unit && track.see(face.unit({view:filter?'response':'transfer'}));
+    const test=!dynamics && !small && !live && track && face.unit && track.see(face.unit({view:filter?'response':'transfer'}));
     if (measured) {
       for (let k=0;k<4;k++) p[k]=measured[k];
-      for (let i=0;i<(filter?2:4);i++) {
+      for (let i=0;i<count;i++) {
         p[11+7*i]=measured[4+2*i]; p[12+7*i]=measured[5+2*i];
       }
       if (filter) p[0]+=measured[12]*(p[3]-50)/50*4*10.0343;
-      else p[0]+=measured[12]*(p[3]-50)/50*25;
+      else if(!dynamics) p[0]+=measured[12]*(p[3]-50)/50*25;
     }
     const at = {}, a = small ? 2 : 36, b = small ? 2 : filter ? 24 : 48;
     w = Math.max(1, width - a - (small?2:filter?24:18)); h = Math.max(1, height - b - (small ? 2 : 30));
@@ -424,7 +446,18 @@ function shape(face) {
     for (let i = 0; i <= 4; ++i) html += '<path stroke="#9da6ab" opacity=".25" d="M' + X(i/4) + ' ' + b + 'v' + h + (filter ? '' : 'M' + a + ' ' + Y(i/4) + 'h' + w) + '"/>';
     let text = '';
     const kind = k => Math.round(p[k] * (filter ? .57 : .28));
-    if (filter) {
+    if(dynamics) {
+      const knee=p[0]/100, ratio=16**(p[1]/100);
+      const curve=u=>u<knee?u:knee+(u-knee)/ratio;
+      html+=line('M'+X(0)+' '+Y(0)+'L'+X(1)+' '+Y(1))+graph(curve);
+      html+=label(X(.1),height-8,'−60 dB')+label(X(.94),height-8,'0 dB');
+      if(p[face.sheet.lab.matrix+97]>=50) {
+        const y=Y(.8+.002*p[face.sheet.lab.matrix+98]);
+        html+=line('M'+X(0)+' '+y+'H'+X(1),'fs-limit');
+      }
+      at.x0=[X(knee),Y(knee)]; at.y1=[X(.98),Y(curve(.98))];
+      text=msg('reference')+' · '+(.6*p[0]-60).toFixed(1)+' dB · '+ratio.toFixed(1)+'×';
+    } else if (filter) {
       const sections = [9, 16].map(k => ({
         f: pitch(p,k+2) / 100,
         r: resonance(p,k+2) / 100, kind: kind(k)
@@ -491,7 +524,7 @@ function shape(face) {
     return { html, at, word: live ? word : test ? 'test' : 'settings', text };
   }
   function mount(el) {
-    if (small || filter) return;
+    if (small || filter || dynamics) return;
     const {h}=W.S88Plain;
     marks=sequence(4).map(i=>h('button',{
       type:'button', onclick:()=>face.choose(i), 'aria-label':face.sheet.params[9+7*i].label
