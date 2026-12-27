@@ -367,7 +367,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   ]);
   const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, what), idle && h('small', null, msg('rows-off')),
     h('button', { type: 'button', class: 'pl-b pl-q',
-      'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
+      'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), 'data-k': 'lane.' + l.id, onclick: options }, icon('more', 15)),
     cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
   const label = whole(l) ? msg('rows-lane-song-level') :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });
