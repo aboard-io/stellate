@@ -1758,12 +1758,47 @@
   ]
  },
  {
+  "name": "freqlab",
+  "title": "Freqlab",
+  "about": "Freqlab cuts or lifts parts of a sound. Use up to eight sections in a row. Each section can listen to the sound it gets or to a second track.",
+  "part": "studio",
+  "group": "Mixing",
+  "number": "2.21",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "editing-the-curve",
+    "text": "Editing the curve"
+   },
+   {
+    "id": "making-room-for-a-kick",
+    "text": "Making room for a kick"
+   },
+   {
+    "id": "three-bands",
+    "text": "Three bands"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "fuzzlab",
   "title": "Fuzzlab",
   "about": "Fuzzlab is an effect that bends a sound in up to four parts. Each part can work on the whole sound or on one band of frequencies.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.21",
+  "number": "2.22",
   "cells": 1,
   "heads": [
    {
@@ -1793,12 +1828,47 @@
   ]
  },
  {
+  "name": "delaylab",
+  "title": "Delaylab",
+  "about": "Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.",
+  "part": "studio",
+  "group": "Mixing",
+  "number": "2.23",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "placing-the-replies",
+    "text": "Placing the replies"
+   },
+   {
+    "id": "making-one-tap-repeat",
+    "text": "Making one tap repeat"
+   },
+   {
+    "id": "saving-a-pattern",
+    "text": "Saving a pattern"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "pump",
   "title": "Pump",
   "about": "Pump turns a sound down and lets it come back, on every beat or whenever another track hits. It makes room for a kick, or makes a held chord breathe with the song.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.22",
+  "number": "2.24",
   "cells": 1,
   "heads": [
    {
@@ -1841,7 +1911,7 @@
   "about": "Drive pushes a sound into a limit, so that its loud parts bend. Bending adds harmonics, which are new sounds above each note. A little makes a voice warm, and a lot makes a guitar growl.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.23",
+  "number": "2.25",
   "cells": 0,
   "heads": [
    {
@@ -1872,7 +1942,7 @@
   "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.24",
+  "number": "2.26",
   "cells": 0,
   "heads": [
    {
@@ -1907,7 +1977,7 @@
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.25",
+  "number": "2.27",
   "cells": 13,
   "heads": [
    {
@@ -1977,7 +2047,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.26",
+  "number": "2.28",
   "cells": 8,
   "heads": [
    {
@@ -2026,7 +2096,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.27",
+  "number": "2.29",
   "cells": 11,
   "heads": [
    {
@@ -2119,7 +2189,7 @@
   "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.28",
+  "number": "2.30",
   "cells": 0,
   "heads": [
    {
@@ -2150,7 +2220,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.29",
+  "number": "2.31",
   "cells": 1,
   "heads": [
    {

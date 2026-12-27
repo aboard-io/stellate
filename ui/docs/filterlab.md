@@ -6,7 +6,7 @@ Filterlab is an effect with two filters, A and B. You can move them together or 
 
 ## Purpose
 
-Use Filterlab to take the rumble out of a recording, soften a bright part or make a chord open up as it gets louder. For a narrow correction at one frequency, use [Surgical EQ](ref/ref-inserts.md#surgical-eq).
+Use Filterlab to take the rumble out of a recording, soften a bright part or make a chord open up as it gets louder. For a narrow correction at one frequency, use [Freqlab](freqlab.md).
 
 ## The picture
 

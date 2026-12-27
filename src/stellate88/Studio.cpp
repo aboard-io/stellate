@@ -378,7 +378,7 @@ static bool admittedLab(const Json& slot) {
             if(source>=64 || !(source%8)) break;
             if(seen&(1u<<j)) return false;
             seen|=1u<<j;
-            j=int(r[1]+.5f)-64;
+            j=r[1]==std::floor(r[1]) ? int(r[1])-64 : -1;
         }
     }
     return true;

@@ -24,6 +24,14 @@ for (const type of Object.keys(M.LABS)) {
     assert.notEqual(test.html,stopped.html);
   }
   assert.doesNotMatch(test.html,/NaN|Infinity/);
+  if (type==='FREQLAB') {
+    const curve=X.measure(engine,{...x,view:'response'}).curves[0];
+    assert.ok(Math.abs(curve[36]+1.5)<.2,curve[36]);
+    assert.ok(Math.abs(curve[82])<.1);
+    x.p[4]=100; x.p[5]=75; x.p[9]=0;
+    assert.notEqual(shape.look(310,180).html,stopped.html);
+    x.p=M.insert({type}).p;
+  }
   if (type==='FILTERLAB') {
     assert.match(test.html,/\+12<.*0 dB<.*-24<.*-48</);
     assert.doesNotMatch(test.html,/ Q<|%/);
@@ -49,11 +57,12 @@ for (const type of Object.keys(M.LABS)) {
       const d=shape.look(310,180,'live');
       const row=M.status.mix.insertNow.find(r=>r[0]===0&&r[1]===0);
       assert.ok(Number.isFinite(B.position(sheet,row,0)));
-      assert.equal(B.position(sheet,row,18),row.at(-10));
+      if(sheet.lab.count>4) assert.equal(B.position(sheet,row,11),row[14]);
+      else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.match(d.html,type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
-      live.push(d.at[type==='FILTERLAB'?'x11':'x0'][0]);
+      assert.match(d.html,type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
+      live.push(d.at[sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
     }
   }
   off.forEach(stop=>stop());
@@ -64,10 +73,10 @@ for (const type of Object.keys(M.LABS)) {
 }
 
 // The bridge must watch the same strip that supplies slider positions.
-for(const g of [-1,0]) {
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB']) for(const g of [-1,0]) {
   const place=F.meterPlace({at:{g,slot:0}});
   assert.deepEqual(place,{bus:g,slot:0});
-  const x=M.insert({type:'FILTERLAB'}), sheet=F.sheetOf(x,M.song);
+  const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
   x.p.splice(sheet.lab.matrix,3,1,0,75);
   const s=song({out:g+1});
   if(g===0)s.buses=[{name:'Bus',level:100,inserts:[x]}];

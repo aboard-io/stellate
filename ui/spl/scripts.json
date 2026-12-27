@@ -1,6 +1,15 @@
 {
  "effects": [
   {
+   "id": "delaylab",
+   "name": "DELAYLAB",
+   "path": "spl/effects/delay/delaylab.spl",
+   "about": "Place answers on the beat and choose which one repeats.",
+   "folder": "delay",
+   "makes": "DELAYLAB",
+   "icon": "fx:ECHO"
+  },
+  {
    "id": "doubler",
    "name": "DOUBLER",
    "path": "spl/effects/delay/doubler.spl",
@@ -346,6 +355,15 @@
    "folder": "filter",
    "makes": "FORMANT",
    "icon": "fx:FORMANT"
+  },
+  {
+   "id": "freqlab",
+   "name": "FREQLAB",
+   "path": "spl/effects/filter/freqlab.spl",
+   "about": "Add a point to cut a ring or lift a note. Let a second track move the curve.",
+   "folder": "filter",
+   "makes": "FREQLAB",
+   "icon": "fx:FILTER"
   },
   {
    "id": "line-enhancer",

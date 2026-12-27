@@ -67,6 +67,7 @@ private:
 };
 
 // ECHO, PING-PONG and TAPE ECHO: tempo-synced times (as before) through a tape path in the feedback
+namespace lab { struct TapBank; }
 class Echo {
 public:
     void prepare(double sr, double secs = 3.1); // secs: the longest time, and what its memory is
@@ -77,6 +78,7 @@ public:
     double holds() const { return std::max({ now, target, timeAt(bpm) }); } // samples a sound is in the line before it is heard (a time still moving: the longest)
 
 private:
+    friend struct lab::TapBank;
     float tape(float x, int c); // the feedback's tape: band, head bump, saturation
     double sr = 48000;
     int type = FX_ECHO;

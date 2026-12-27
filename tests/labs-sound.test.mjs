@@ -38,11 +38,11 @@ async function render(inserts, patch = held('tone'), swap = 0, place = 'track') 
 
 const dry = await render([]);
 assert.ok(rms(dry)>.001);
-for (const type of ['FILTERLAB','FUZZLAB']) {
+for (const type of ['FILTERLAB','FUZZLAB','FREQLAB','DELAYLAB']) {
   const x=M.insert({type}), wet=await render([x]), mat=M.LABS[type].matrix;
   const gain=20*Math.log10(rms(wet)/rms(dry));
   console.log(type,'default',gain.toFixed(3),'dB');
-  assert.ok(Math.abs(gain)<1);
+  assert.ok(Math.abs(gain)<(type==='DELAYLAB'||type==='FREQLAB'?3:1));
   assert.notDeepEqual(wet,dry);
   const delayed=await render([{...x,mix:0}]);
   const lag=type==='FUZZLAB'?4:0;
@@ -50,6 +50,7 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   const y=structuredClone(x);
   y.p.splice(mat,3,1,0,65);
   assert.notDeepEqual(await render([y]),wet,'local wave');
+  if(type==='FILTERLAB'||type==='FUZZLAB') {
   const follow=structuredClone(x);
   follow.p[3]=50;
   const base=M.labCost(type,follow.p);
@@ -61,6 +62,7 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   const change=rms(reaches.map((v,i)=>v-neutral[i]));
   console.log(type,'wave to follower',change);
   assert.ok(change>1e-6);
+  }
   const movingMix=structuredClone(x);
   movingMix.mix=0;
   movingMix.p.splice(mat,3,1,99,75);
@@ -76,14 +78,14 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   const partial={...x,mix:37}, heard=await render([partial]);
   const difference=await render([partial],held('tone'),0,'listen');
   assert.ok(rms(heard.map((v,i)=>v+difference[i]-delayed[i]))<1e-6,'Listen reconstructs dry');
-  const swapped=await render([x],held('tone'),type==='FILTERLAB'?4:11);
+  const swapped=await render([x],held('tone'),type==='FILTERLAB'?4:type==='DELAYLAB'?1:type==='FREQLAB'?23:11);
   assert.notDeepEqual(swapped,wet);
   assert.equal(clicks(swapped),0,'swap');
   const drag=turn(e,{song:song({inserts:[x],patch:held('tone')}),path:['tracks',0,'inserts',0,'p',0],lo:32,hi:76},512);
   assert.equal(clicks(drag.L.slice(12000)),0,'drag');
   console.log('ok   dry, movement, swap and quick drag');
   const silentRoute = structuredClone(x);
-  silentRoute.p.splice(mat,3,1,type === 'FILTERLAB' ? 13 : 18,80);
+  silentRoute.p.splice(mat,3,1,type === 'FILTERLAB' ? 13 : type==='FREQLAB'?21:18,80);
   // A's simple Low ignores Shape. Fuzzlab's second part is off. Both hosts stay wet.
   assert.deepEqual(await render([silentRoute,x]),await render([x,x]),'local wave cannot move its neighbour');
   const pick=held('tone',{lfo:[{rate:64,shape:0,depth:100}],mod:[{src:2,dst:'INSERT 1 P10',amt:32}]});
@@ -98,9 +100,9 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
 
 // Deleting the slot shortens the row, unlike a retained OFF slot.
 
-async function removeLab(place,keep=false,refresh=false) {
- const e=await require('../tools/spl-engine.js')(48000),slot=M.insert({type:'LIMITLAB'});
- slot.mix=100;slot.p[150]=100;slot.p[9]=0;
+async function removeLab(place,keep=false,refresh=false,type='LIMITLAB') {
+ const e=await require('../tools/spl-engine.js')(48000),slot=M.insert({type});
+ if(type==='LIMITLAB'){slot.mix=100;slot.p[150]=100;slot.p[9]=0;}
  const doc=song({patch:held('tone')});
  const t=doc.tracks[0];
  let row=t;
@@ -123,7 +125,7 @@ async function removeLab(place,keep=false,refresh=false) {
  console.log('remove',place,keep,refresh,before,step);
  assert.ok(before>0 && step<1.5*before);
 }
-for(const p of ['track','bus','master','pad'])await removeLab(p);
+for(const p of ['track','bus','master','pad'])for(const type of ['LIMITLAB','FREQLAB','DELAYLAB'])await removeLab(p,false,false,type);
 await removeLab('pad',true);
 await removeLab('track',false,true);
 
@@ -152,8 +154,8 @@ async function padTail(alt,other=false) {
 await padTail(false);await padTail(true);await padTail(false,true);
 
 // The first block must already use the external control cadence.
-async function motion(bus,block) {
- const x=M.insert({type:'FILTERLAB'}),dst=bus?'FX A P1':'INSERT 1 P1';
+async function motion(bus,block,type) {
+ const x=M.insert({type}),dst=bus?'FX A P1':'INSERT 1 P1';
  const patch=held('tone',{lfo:[{rate:85,shape:0,depth:100}],mod:[{src:2,dst,amt:38}]});
  const s=song({patch,inserts:bus?[]:[x],out:+bus});
  if(bus)s.buses=[{name:'Bus',level:100,inserts:[x]}];
@@ -165,8 +167,29 @@ async function motion(bus,block) {
  engine.free();
  return y;
 }
-for(const bus of [false,true]){
- const a=await motion(bus,128),b=await motion(bus,16);
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB']) for(const bus of [false,true]){
+ const a=await motion(bus,128,type),b=await motion(bus,16,type);
  assert.ok(rms(a)>.001);
  assert.deepEqual(a,b,bus?'bus control cadence':'track control cadence');
+}
+
+// The answer falls after more than half a second of silent export blocks.
+{
+  const {readFileSync}=require('node:fs');
+  require('../ui/export-core.js');
+  const dir=process.env.S88_ENGINE_DIR || 'ui', rate=48000;
+  const factory=require('../'+dir+'/s88engine.js');
+  const engine=await S88Export.openEngine(factory,{program:readFileSync(dir+'/s88engine.wasm')},rate);
+  const delay=M.insert({type:'DELAYLAB',mix:100});
+  delay.p[0]=100; delay.p[1]=delay.p[3]=0;
+  const s=song({inserts:[delay]},{bpm:120});
+  const job={song:s,rate,format:'32f',times:[0,.125],from:0,to:1,tail:3,meter:{num:4,den:4}};
+  const result=await S88Export.render(engine,job);
+  assert.ok(result.seconds>2);
+  const wav=Buffer.from(await new Blob(result.files[0].parts).arrayBuffer());
+  const at=wav.indexOf('data')+8;
+  let peak=0;
+  for(let i=at+2*rate*8;i<wav.length;i+=8)peak=Math.max(peak,Math.abs(wav.readFloatLE(i)));
+  assert.ok(peak>.001,'late answer in export');
+  console.log('export tail',result.seconds,peak);
 }

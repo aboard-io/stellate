@@ -12,10 +12,10 @@ const W = window, msg = W.S88L10n.t, P = W.S88Plain, { h, icon } = P, SMALL = 64
 /** a kind: its name in the library, the colour of its cards (kit/fx-face.css), and those most used, first */
 const KINDS = [
   ['space', () => msg('folder-space'), 'space', 'HALL 16|PLATE|ROOM|SPRING|SHIMMER|CLOUD'],
-  ['echo', () => msg('folder-echo'), 'echo', 'ECHO|PING-PONG|TAPE ECHO|BBD'],
+  ['echo', () => msg('folder-echo'), 'echo', 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|BBD'],
   ['modulation', () => msg('folder-modulation'), 'movement', 'ENSEMBLE|PHASER|FLANGER|ROTARY|TREMOLO|AUTOPAN'],
   ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL'],
-  ['filter', () => msg('folder-filter'), 'eq', 'FILTERLAB|SURGICAL EQ|FILTER|EXCITER'],
+  ['filter', () => msg('folder-filter'), 'eq', 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|EXCITER'],
   ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
   ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB|DRIVE|FURNACE|AMP|FUZZ'],
   ['wear', () => msg('folder-wear'), 'drive', 'TAPE|CRUSHER|LO-FI|VINYL'],

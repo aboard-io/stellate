@@ -4,6 +4,25 @@ Build plan · 27 December 2026 · [For the owner](EFFECT-LABS-SHORT.md) · [Face
 
 Start with a bass that disappears on a small speaker. In Fuzzlab choose **Keep the bottom**. Put a valve on the upper band, move the dividing line and dig into the strings. Can you follow the notes at low volume? Does the kick still have room? Check in mono and compare at equal loudness with the drums playing. That is the first listening test.
 
+## The five shipping labs
+
+Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md) and [Delaylab](../ui/docs/delaylab.md) use the [same SPL frame](../ui/spl/libraries/labs/frame.spl). The rest of this document describes the target for all nine. The two new descriptions share the editor, clocks, matrix, audition, preset bank and song storage. Their parts have permanent letters. Moving a section changes its order, moving a tap changes its time, and the wires stay with the letter.
+
+### Which sound moves where
+
+| Existing sound | Place in the five labs | What stays available |
+|---|---|---|
+| Surgical EQ | Freqlab uses the original bell, shelves, cuts at 12, 24 and 48 dB/octave, notch, tilt, channel selection and dynamics. A local detector hears the input to its section. | Existing song reader and native face. Converted songs retain the external key. |
+| Line Enhancer, Smoother | Predict and Smooth use the SPL programs. Each can appear once. | Editable source and teaching examples. |
+| Isolator, Mid Side, Steep Band | Three handles, Clear side bass and Thin window. The matched Isolator costs three places. The steep cuts cover the job with a different response from an elliptic filter. | Original patches, voice filters, console EQ and its automation. Ringing sweeps belong in Filterlab. |
+| Echo, Ping-Pong, Tape Echo | Delaylab's Echo, Pingpong and Reel heads keep the original repeat processors, divisions, spread or motion and free times. | Readers for saved inserts and the compact send format. |
+| Ping-Pong II, Mail Echo, Cloud, FIR Echo, long BBD | Ball, Mail, Cloud, Chip and Buckets use those processors. | Custom FIR coefficients stay with the old reader. Short BBD chorus and flange still have their own uses. |
+| SPL Echo, machine echo, tape patch, ping-pong and float delay | Start with Shared quarter, One answer, Tape sway, Across the room or Open fifth. | The lessons and editable circuits keep their own timing and feedback. |
+
+The [listening table](EFFECT-LABS-MOVES.md) compares starting sounds. Factory song conversion uses the settings of each insert. Of 540 genre seeds, 385 use a folded delay. Expansion happens after the arranger chooses the mix. No seed gained a DSP bypass. Stereo subtraction over the opening four seconds of each of 28 converted songs at 48 kHz gave a worst RMS difference of −136.1 dBFS. Some openings are silent. The [Stage 7 report](../build/LABS-STAGE7.md) gives separate tests with sounding inputs.
+
+Delaylab's ordinary taps have a six-second ceiling. A change of time crossfades readers over 24 ms or slews one reader in Tape mode. Reverse uses two overlapping 16 ms windows. Only the selected tap feeds back. Its level, the outgoing and incoming send weights, interpolation and the four colour stages all preserve the 0.95 upper bound per trip around the loop. An original head replaces the tap bank and has its own controls and history.
+
 ## What the owner decided
 
 **A lab's waves stay in that lab.** They move that lab's own settings and nothing else. To move something elsewhere, or the same thing in two places, use the track's LFOs, which reach into every lab. No wave is dragged out, shared or copied.

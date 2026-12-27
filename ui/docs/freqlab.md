@@ -1,0 +1,44 @@
+# Freqlab
+
+<!-- guide -->
+
+Freqlab cuts or lifts parts of a sound. Use up to eight sections in a row. Each section can listen to the sound it gets or to a second track.
+
+## Purpose
+
+Start with **Clear mud** on a crowded guitar. It takes out 1.5 dB around 280 Hz. Raise **Amount** to find the part that hides the notes, then bring it back until the guitar still has some body. For a ringing sweep, try [Filterlab](filterlab.md).
+
+## Editing the curve
+
+Touch an empty place to add a bell. Drag left or right for frequency and up or down for gain. The two smaller handles either side of the selected bell change its width. An arrow key moves the point one step. Hold Shift for fine steps. Escape cancels a drag.
+
+When points overlap, pick a letter in **Parts**. Use **+** to add a section. Use **−**, Delete or a double tap on a point to remove it. The arrows beside a letter change which section hears the sound first.
+
+**Shift** moves the frequencies together. **Amount** scales boosts and cuts. **Width** opens or narrows the bells. **Range** changes how far the detectors move them. The gray spectrum follows the input and rests in silence. The response test plays a short signal through the filters. It leaves out Mix and the final trim.
+
+## Making room for a kick
+
+1. Put Freqlab on the bass and choose **Room for the kick**.
+2. Open **Path** and set **Hears** to the kick.
+3. Choose A and set **Detector** to **Hears**. Lower **Threshold** until the bass dips on the beat.
+4. Use a negative **Dynamic range** for a dip. Shorten **Release** until the next bass note comes through.
+
+**Local** responds to the band at that point in the row. **Mid** changes what the speakers share and **Side** changes what differs between them. **Predict** follows repeated sounds. **Smooth** softens the steady parts of a note.
+
+## Three bands
+
+Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and High take three of the eight places. **Split** sets the lower crossing. The other is three octaves higher. The crossings turn the phase, so Listen can include some of the original note even when the gains match.
+
+## In SPL
+
+This puts a shallow bell on the second track.
+
+```spl
+song.init
+insert.add track=1 type="FREQLAB"
+```
+
+## Related topics
+
+- [The effects rack](effects-rack.md) explains Compare and Listen.
+- [Delaylab](delaylab.md) puts repeats on the beat.

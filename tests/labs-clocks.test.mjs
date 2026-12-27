@@ -6,10 +6,13 @@ const require=createRequire(import.meta.url);
 global.window=global;
 require('../ui/model.js');
 const M=window.S88;
+const rms=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length);
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB']) {
 async function take(clock,rate=70,block=128,render=false) {
   const e=await require('../tools/spl-engine.js')(48000);
-  const slot=M.insert({type:'FILTERLAB'});
-  slot.p.splice(M.LABS.FILTERLAB.matrix,3,1,0,75);
+  const slot=M.insert({type});
+  if(type==='DELAYLAB'){slot.p[11]=3; slot.p[12]=50; slot.mix=45;}
+  slot.p.splice(M.LABS[type].matrix,3,1,type==='DELAYLAB'?12:0,75);
   slot.labClock=[clock,0,0,0];
   const patch=held('tone',{lfo:[{},{},{},{rate,retrig:1}]});
   assert.ok(e.call('setSong',JSON.stringify(song({patch,inserts:[slot]}))));
@@ -20,7 +23,6 @@ async function take(clock,rate=70,block=128,render=false) {
   assert.ok(y.every(Number.isFinite));
   return y;
 }
-const rms=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length);
 const slow=await take(34,45), fast=await take(34,85);
 const divided=await take(1025), beat=await take(1);
 const multiply=await take(35+128+1024,45), restart=await take(36,85);
@@ -34,6 +36,7 @@ for(const [name,a,b] of [['render length',slow,await take(34,45,128,true)],['chu
   assert.ok(d<1e-6);
 }
 
+}
 const e=await require('../tools/spl-engine.js')(48000);
 const x=M.insert({type:'FUZZLAB'}), doc=song({inserts:[x]});
 assert.ok(e.call('setSong',JSON.stringify(doc)));

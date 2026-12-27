@@ -12,12 +12,12 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,type==='LIMITLAB'?4:type==='FUZZLAB'?24:20);
+  assert.equal(sheet.presets.length,type==='LIMITLAB'?4:type==='FUZZLAB'?24:type==='FILTERLAB'?20:16);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
   const mix=sheet.presets[2].mix;
-  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81}[type]);
+  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16}[type]);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);
   assert.equal(get().mix,mix);
   assert.deepEqual(get().p,test);
@@ -57,12 +57,22 @@ for (const type of Object.keys(M.LABS)) {
   const tabs=board.children[1].children[0];
   const group=tabs.children.find(e=>e.class==='lab-order');
   assert.match(group.children[0].children[0],/^B ·/);
-  const earlier=group.children.find(e=>e.title==='Earlier');
-  assert.equal(earlier.children[0],'←');
-  earlier.onclick();
-  assert.ok(get().p[sheet.lab.matrix-1]>0);
+  if(type==='DELAYLAB') {
+    tabs.children.find(e=>e.children[0]==='Path').onclick();
+    const snap=board.children[1].children[1].children.find(e=>e['aria-label']==='Snap taps');
+    snap.onchange({target:{value:4}});
+    assert.ok(Math.abs(get().p[11]-100/6)<.001);
+    assert.equal(get().p[16],x.p[16],'an inactive tap stays put');
+    assert.deepEqual(get().labClock,x.labClock);
+  } else {
+    const earlier=group.children.find(e=>e.title==='Earlier');
+    assert.equal(earlier.children[0],'←');
+    earlier.onclick();
+    assert.ok(get().p[sheet.lab.matrix-1]>0);
+  }
   D.undo();
   const atRoute=sheet.lab.matrix;
+  const targetField=type==='FREQLAB'?21:18;
   // Exercise the pointer handler against a picture handle and a plain slider.
   const chip=board.children[0].children.at(-1).children[3];
   const hold=window.S88Hold, oldDocument=global.document;
@@ -92,11 +102,11 @@ for (const type of Object.keys(M.LABS)) {
   drag({k:ctx.host.id+'.p.0'});
   assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,0,60]);
   D.undo();
-  drag({song:ctx.host.id+'.p.18'});
+  drag({song:ctx.host.id+'.p.'+targetField});
   global.document=oldDocument;
   window.S88Hold=hold;
-  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,18,60]);
-  assert.deepEqual(ctx.localReach(18,50),[30,70]);
+  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,targetField,60]);
+  assert.deepEqual(ctx.localReach(targetField,50),[30,70]);
   board.dropWave(3,'mix');
   assert.deepEqual(get().p.slice(atRoute+3,atRoute+6),[3,99,60]);
   board.dropWave(2,atRoute+2);
@@ -153,7 +163,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.ok(owners.every(n=>n<=1));
   assert.ok(undone);
   assert.deepEqual(draft,labClock);
-  assert.equal(even,type!=='LIMITLAB');
+  assert.equal(even,['FUZZLAB','FILTERLAB'].includes(type));
   if(weights.length) assert.deepEqual(weights,[true,true,true,true,true,false,false,false]);
   const add=()=>pane.children.find(e=>e.children?.[0]==='Add route').onclick();
   add();
@@ -174,13 +184,14 @@ for (const type of Object.keys(M.LABS)) {
     assert.equal(C.exec('insert.lab',{...at,type,p:heavy}),false);
     assert.deepEqual(get().p,before);
   }
-  if (type==='FILTERLAB') {
+  if (['FILTERLAB','FREQLAB','DELAYLAB'].includes(type)) {
     const face={sheet,p:ctx.full,selected:()=>ctx.selected,done(){},
       put:(k,value,merge)=>C.exec('insert.param',{...at,k,value},{merge})};
     const shape=B.shape(face);
     shape.look(310,180);
+    if(type==='DELAYLAB') C.exec('insert.param',{...at,k:12,value:55});
     const before=ctx.full();
-    for (const handle of shape.handles) {
+    for (const handle of shape.handles.filter(h=>h.bind && (type==='FILTERLAB' || !h.part))) {
       const events={}, k=handle.k;
       const attrs={};
       handle.bind({setAttribute(k,v){attrs[k]=v;},focus(){},addEventListener:(name,fn)=>events[name]=fn},
@@ -240,14 +251,23 @@ for (const type of Object.keys(M.LABS)) {
 }
 // The menu is smaller, the stored type and all its settings survive.
 const rack=window.S88RackCase.shelves({case:{}},{all:[],song:M.song});
-for (const name of ['FUZZLAB','FILTERLAB','MULTIMODE','SURGICAL EQ','DRIVE']) {
-  assert.equal(M.offeredInserts().some(x=>x.name===name),name!=='MULTIMODE',name);
-  assert.equal(rack.some(x=>x.title==='EURO '+name),name!=='MULTIMODE',name);
+for (const name of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','FIR ECHO','CLOUD','MAIL ECHO','PING-PONG II','DRIVE']) {
+  assert.equal(M.offeredInserts().some(x=>x.name===name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','DRIVE'].includes(name),name);
+  assert.equal(rack.some(x=>x.title==='EURO '+name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','DRIVE'].includes(name),name);
 }
-const old=M.insert({type:'MULTIMODE',mode:29,p:[62,30,40,33]});
-assert.ok(D.load(song({inserts:[old]})));
-assert.deepEqual(M.song.tracks[0].inserts[0],old);
-assert.ok(window.S88RackFx.of(old.type));
+for (const type of ['MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','PING-PONG II','MAIL ECHO','CLOUD','FIR ECHO']) {
+  const old=M.insert(type==='MULTIMODE'?{type,mode:29,p:[62,30,40,33]}:{type});
+  assert.ok(D.load(song({inserts:[old]})));
+  assert.deepEqual(M.song.tracks[0].inserts[0],old);
+  assert.ok(window.S88RackFx.of(type));
+  if(!['SURGICAL EQ','MULTIMODE'].includes(type)){
+    const next=M.delayRecipe(old);
+    assert.equal(next.type,'DELAYLAB');
+    assert.equal(next.mix,old.mix);
+    assert.ok(next.p.every(Number.isFinite));
+    assert.equal(M.delayRecipe(next),next);
+  }
+}
 assert.deepEqual([...window.S88L10n.missing.keys()].filter(k=>k.includes('/labs-')),[]);
 assert.deepEqual(H.errors,[]);
 

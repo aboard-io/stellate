@@ -338,6 +338,9 @@ async function render(eng, job, io = {}) {
     const k = a[2].join('.'), t = texts.get(k) || { text: a[2].reduce((/** @type {any} */ o, /** @type {any} */ q) => o[q], song), doc: null }; texts.set(k, t); if (!t.doc) t.doc = JSON.parse(t.text);
     for (const [p, v] of a[3]) { let o = t.doc; for (let i = 0; i < p.length - 1; ++i) o = o[p[i]]; o[p[p.length - 1]] = v; } return eng.call('setValues', [[a[2], JSON.stringify(t.doc)]]);
   };
+  // A silent gap before a late tap is still part of the performance.
+  // The longest reachable read includes the pitch splice. Honour the user's cap.
+  const gap = JSON.stringify(job.song).includes('DELAYLAB') ? rate*6.05 : rate/2;
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
@@ -357,7 +360,7 @@ async function render(eng, job, io = {}) {
     const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
     const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
     done += n;
-    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? rate / 2 : rate * 3) + more) { end = Math.max(stopAt, done - more); break; } }
+    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? gap : Math.max(gap,rate * 3)) + more) { end = Math.max(stopAt, done - more); break; } }
     if (!await chores()) return null;
   }
   flushMix(); flushStems();
@@ -397,7 +400,7 @@ async function render(eng, job, io = {}) {
         let a = Math.min(sSkip, n); sSkip -= a; const e = Math.min(n, end - (sd - late));
         while (a < e) { const m = Math.min(e - a, SIZE - bn); bufL.set(o[0].subarray(a, a + m), bn); bufR.set(o[1].subarray(a, a + m), bn); bn += m; a += m; if (bn === SIZE) { sw.add(bufL.slice(0, bn), bufR.slice(0, bn)); bn = 0; } }
         sd += n;
-        if (sStop && tail) { sQuiet = pk < 3.2e-5 ? sQuiet + n : 0; if (sQuiet >= rate / 2 + late) break; }
+        if (sStop && tail) { sQuiet = pk < 3.2e-5 ? sQuiet + n : 0; if (sQuiet >= gap + late) break; }
         if (io.stopped && io.stopped()) return null;
       }
       if (bn) sw.add(bufL.slice(0, bn), bufR.slice(0, bn));

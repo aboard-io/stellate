@@ -322,7 +322,7 @@ void Echo::restart() {
 }
 
 double Echo::timeAt(double tempo) const {
-    const double most = double(dl[0].buf.size()) - 8 - sr * 0.02;
+    const double most = std::min(double(dl[0].buf.size()), std::floor(sr*3.1)+4) - 8 - sr * 0.02;
     return sync ? beatFits(60.0 / tempo * ECHO_SYNC_BEATS[std::clamp(div, 0, numEchoSync - 1)] * sr, most) : std::min((0.06 + p[0] * 0.9) * sr, most);
 }
 

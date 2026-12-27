@@ -35,6 +35,15 @@ async function shoot(type, width, height) {
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
+    } else if (type==='FREQLAB'||type==='DELAYLAB') {
+      const grip=lab.locator('.fs-grip[data-song$=".11"]');
+      const box=await grip.boundingBox();
+      assert.ok(box.width>=44 && box.height>=44);
+      await grip.focus();
+      await grip.press('ArrowRight');
+      await grip.press('ArrowDown');
+      assert.equal(await grip.evaluate(el=>el===document.activeElement),true);
+      await lab.locator('.lab-tabs select').selectOption('1');
     } else if (type==='LIMITLAB') await lab.locator('.lab-tabs button').filter({hasText:'B ·'}).click();
     else await lab.locator('.lab-marks button').nth(1).click();
     await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
@@ -63,6 +72,6 @@ async function shoot(type, width, height) {
   finally { await p.close(); }
 }
 try {
-  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

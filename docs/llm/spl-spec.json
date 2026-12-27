@@ -1077,6 +1077,14 @@
         "tonalquality"
       ]
     },
+    "labs/delaylab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
+      ]
+    },
     "labs/filterlab": {
       "uses": [
         "frame",
@@ -1108,7 +1116,16 @@
         "lab-presets"
       ],
       "exports": [
+        "assemble",
         "make"
+      ]
+    },
+    "labs/freqlab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
       ]
     },
     "labs/fuzzlab": {

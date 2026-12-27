@@ -5,6 +5,8 @@
 #include "LabFilters.h"
 #include "LabDrive.h"
 #include "LabDynamics.h"
+#include "LabTaps.h"
+#include "SurgicalEq.h"
 #include "Furnace.h"
 #include "Micro.h"
 #include <array>
@@ -20,13 +22,14 @@ namespace s88::lab {
 struct Detector {
     mc::Machine machine;
     bool ready=false, active=false;
-    void prepare(double sr) {
+    template<size_t N> void load(double sr,const mc::Ins (&code)[N],int cost) {
         mc::Prog p;
         p.name="LABEAR";
-        p.code.assign(std::begin(earCode),std::end(earCode));
-        ready=mc::verify(p) && p.cost==earCost && machine.load(p,sr);
+        p.code.assign(std::begin(code),std::end(code));
+        ready=mc::verify(p) && p.cost==cost && machine.load(p,sr);
         active=false;
     }
+    void prepare(double sr) { load(sr,earCode,earCost); }
     void reset() {
         if(active) machine.reset();
         active=false;
@@ -72,6 +75,24 @@ int latency(const float* p,double sr) {
 template<class L> int price(const float* p,bool admission=true) {
     constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
     constexpr int matrix=L::matrix;
+    if constexpr(L::block==Block::eq || L::block==Block::delay) {
+        constexpr bool eq=L::block==Block::eq;
+        int total=eq?80:156, slots=0, predict=0, smooth=0;
+        if(eq && p[4]>=50) { slots=3; total+=205; }
+        for(int i=9;i<L::sources;i+=L::stride) {
+            int id=choice(p[i],L::last[i]);
+            if(!id) continue;
+            ++slots;
+            if(!eq) total+=36;
+            else if(id==12) {total+=predictCost; ++predict;}
+            else if(id==13) {total+=smoothCost; ++smooth;}
+            else total+=id==6 || id==9 ? 200:120;
+        }
+        if(eq && (slots>8 || predict>1 || smooth>1)) return 1537;
+        if(!eq) for(int j=5;j<9;++j) if(choice(p[j],6)) total+=36;
+        for(int r=matrix;r<matrix+96;r+=3) if(p[r]>=.5) total+=4;
+        return total+((Movement::used(p+matrix)&224)?earCost:0);
+    }
     int mode=choice(p[4],L::last[4]);
     if(dynamics && mode==2) mode=3;
     int total=(dynamics?130+300*(p[matrix+97]>=50):filter?124:204) + 64*std::max(0,mode-1);
@@ -256,9 +277,57 @@ struct Section {
     }
 };
 
+// Run the actual Surgical sections in short vectors, with the same
+// settings as their standalone face. The two adaptive parts are SPL.
+struct Spectrum {
+    SurgicalEq bank;
+    Detector predict,smooth;
+    float l[32],r[32],key[32];
+    int at=0,n=0;
+    bool external=false;
+    void prepare(double sr) {
+        predict.load(sr,predictCode,predictCost);
+        smooth.load(sr,smoothCode,smoothCost);
+    }
+    void reset() { bank.reset(); predict.reset(); smooth.reset(); }
+    void begin(float* a,float* b,const float* side,int frames,double in,int channel) {
+        n=frames; at=0; external=side;
+        for(int i=0;i<n;i++) {
+            double x=clean(a[i])*in,y=clean(b[i])*in;
+            l[i]=float(channel>=3?(x+y)*.5:x);
+            r[i]=float(channel>=3?(x-y)*.5:y);
+            if(channel==1 || channel==3) r[i]=0;
+            if(channel==2 || channel==4) l[i]=0;
+            if(side) key[i]=float(clean(side[i]));
+        }
+    }
+    void part(int i,const double* v,double sr) {
+        if(at) return;
+        auto q=v+9+10*i;
+        int id=choice(q[0],13);
+        if(!id) return;
+        if(id>=12) {
+            auto& d=id==12?predict:smooth;
+            float knobs[mc::NKNOB]={float(q[2]),float(q[4]),float(q[3]),float(100/1.4)};
+            if(d.ready) {d.active=true; d.machine.run(l,r,l,r,n,knobs,120,0,0);}
+            return;
+        }
+        float p[10]={float(q[2]+(v[0]-50)*.203795),
+            float(50+(q[3]-50)*v[1]*.02),
+            float(q[4]-24.719*s88m::log(.25+.0175*v[2])),0,
+            float(q[1]),float(q[5]),float(50+(q[6]-50)*v[3]*.02),
+            float(q[7]),float(q[8]),float(q[9])};
+        bank.section(i,id-1,p,sr,l,r,external?key:nullptr,n);
+    }
+};
+struct Empty {};
 template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool filter=Layout::block==Block::filter, drive=Layout::block==Block::drive;
     static constexpr bool dynamics=Layout::block==Block::dynamics;
+    static constexpr bool freq=Layout::block==Block::eq, taps=Layout::block==Block::delay;
+    static constexpr bool follows=filter || drive;
+    std::conditional_t<freq,Spectrum,Empty> eq;
+    std::conditional_t<taps,TapBank,Empty> echoes;
     Detector detector;
     Ceiling ceiling;
     bool linked=false;
@@ -266,7 +335,7 @@ template<class Layout> struct Host final : fxl::Fx {
     double key=0, beat=0, high=0;
     static constexpr int count = Layout::count, sources = Layout::sources, matrix = Layout::matrix;
     static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
-    Section stages[count];
+    Section stages[freq || taps ? 1 : count];
     Return loop;
     std::atomic<Return*> incoming{nullptr}, retired{nullptr};
     bool requested=false;
@@ -283,8 +352,9 @@ template<class Layout> struct Host final : fxl::Fx {
             while(!retired.compare_exchange_weak(next->older,next)) {}
         }
     }
-    bool provided(const InsertSlot& slot) const override { return requested==needsReturn(slot); }
+    bool provided(const InsertSlot& slot) const override { if constexpr(taps) return echoes.provided(slot.p); return requested==needsReturn(slot); }
     void provision(const InsertSlot& slot) override {
+        if constexpr(taps) echoes.provision(slot.p);
         if constexpr(!drive) return;
         reclaim();
         bool need=lab::needsReturn(slot);
@@ -300,14 +370,19 @@ template<class Layout> struct Host final : fxl::Fx {
     float inputTrim=0;
     float shift=0, shifts[256]{};
     const float* mixOffset() const override { return shifts; }
-    bool waiting() const override { return loop.tail>0; }
+    bool waiting() const override { if constexpr(taps) return echoes.tail>0; return loop.tail>0; }
+    void effective(float* p,int n) const override {
+        if constexpr(freq || taps) if(n==size && !fresh)
+            for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
+    }
     int meters(float* m) const override {
         // Effective front controls and the local offsets after all modulation.
         for (int k=0;k<4;++k) m[k]=float(v[k]);
-        for (int i=0;i<count;++i) {
-            m[4+2*i]=float(v[11+7*i]);
-            m[5+2*i]=float(v[12+7*i]);
+        for (int i=0;i<std::min(count,4);++i) {
+            m[4+2*i]=float(v[11+Layout::stride*i]);
+            m[5+2*i]=float(v[12+Layout::stride*i]);
         }
+        if constexpr(freq) for(int i=0;i<8;i++) m[4+i]=eq.bank.move(i);
         m[12]=float(movement.src[7]); m[13]=float(match.gain);
         m[14]=float(channel); m[15]=count;
         return 16;
@@ -327,6 +402,8 @@ template<class Layout> struct Host final : fxl::Fx {
     Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
         sr=rate;
+        if constexpr(freq) eq.prepare(sr);
+        if constexpr(taps) echoes.prepare(sr);
         match.prepare(sr);
         detector.prepare(sr);
         receive(); // preparation is exclusive, including a pending Return
@@ -339,6 +416,8 @@ template<class Layout> struct Host final : fxl::Fx {
         reset();
     }
     void clear(bool samePath=false) {
+        if constexpr(freq) eq.reset();
+        if constexpr(taps) echoes.reset(samePath);
         detector.reset();
         loop.reset(); match.reset(); ceiling={};
         wetTree={};
@@ -398,8 +477,8 @@ template<class Layout> struct Host final : fxl::Fx {
     void control(const float* p,bool held,const Movement::Time& time) {
         float modulators[18];
         for (int i=0;i<18;++i) modulators[i]=fresh ? p[sources+i] : float(v[sources+i]);
-        const int used=Movement::used(p+matrix,!dynamics);
-        movement.tick(modulators,sr,peak,held || peak>.025,used | (!dynamics && p[3]!=50 ? 128:0),&time);
+        const int used=Movement::used(p+matrix,follows);
+        movement.tick(modulators,sr,peak,held || peak>.025,used | (follows && p[3]!=50 ? 128:0),&time);
         peak=0;
         double target[matrix+3]{};
         std::copy_n(p,matrix,target);
@@ -409,8 +488,8 @@ template<class Layout> struct Host final : fxl::Fx {
         shift=used?float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix)):0;
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
-            v[k] = fresh || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
-        mode=choice(v[4],Layout::last[4]);
+            v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
+        mode=freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
             if(mode==2) mode=3;
             linked=p[extra+1]>=50;
@@ -424,6 +503,22 @@ template<class Layout> struct Host final : fxl::Fx {
 
         channel=choice(p[extra],4);
         if constexpr(drive) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
+        if constexpr(freq || taps) {
+            constexpr int many=taps?4:8;
+            int perm=choice(v[matrix-1],Layout::last[matrix-1]);
+            for(int i=0;i<many;i++) order[i]=i;
+            for(int i=0;i<many;i++) {
+                std::swap(order[i],order[i+perm%(many-i)]);
+                perm/=many-i;
+            }
+            if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
+            if constexpr(freq) if(v[4]>=50) {
+                double f=scale(v[8],100,800)*s88m::exp2((v[0]-50)/50);
+                for(int i=0;i<2;i++,f*=8) g[i]=s88m::tan(3.14159265*std::min(.45,f/sr));
+            }
+            fresh=false;
+            return;
+        }
         const double follow=movement.src[7]*(v[3]-50)/50;
         if (filter) in*=db(v[2]*.24);
         else tone=db((v[1]-50)*.18);
@@ -504,6 +599,8 @@ template<class Layout> struct Host final : fxl::Fx {
         for (int i=1;i<mode;++i) matched=matched+d[i];
     }
     void part(int i) {
+        if constexpr(freq) return eq.part(order[i],v,sr);
+        if constexpr(taps) return echoes.add(i);
         Section& s=stages[order[i]];
         if (!s.kind) return;
         Stereo& x=mode==0 ? wet : lanes[mode==1 ? i%2 : s.band];
@@ -520,6 +617,18 @@ template<class Layout> struct Host final : fxl::Fx {
     void sum() { wet=lanes[0]; for (int i=1;i<mode;++i) wet=wet+lanes[i]; }
     void parallel() { wet=blend(lanes[0],lanes[1],balance); }
     void output() {
+        if constexpr(taps) wet=echoes.finish(wet,key,beat);
+        if constexpr(freq) {
+            wet={eq.l[eq.at],eq.r[eq.at]}; ++eq.at;
+            if(v[4]>=50) {
+                wetTree.run(wet,g,2,lanes);
+                Stereo d[4];
+                dryTree.run(original,g,2,d);
+                matched=d[0]+d[1]+d[2];
+                wet={};
+                for(int i=0;i<3;i++) wet=wet+lanes[i]*std::max(0.,1+(v[5+i]-50)*v[1]*.0004);
+            }
+        }
         if constexpr(drive) {
             if(converted) {
                 dc=(dc+(wet-dc)*(31.41592654/sr)).flush();
@@ -562,10 +671,12 @@ template<class Layout> struct Host final : fxl::Fx {
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
         int span=0;
-        if(fresh && !c.side && !c.held && !Movement::used(p+matrix)) {
+        if(fresh && !(taps && p[extra+2]>=6.25) && !c.side && !c.held && !Movement::used(p+matrix)) {
             while(span<n && !l[span] && !r[span]) ++span;
             if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
             if(span==n) return;
+            // Keep the first partial detector window aligned with Surgical EQ.
+            if constexpr(freq) span=0;
         }
         // Price the published connections here. Touch/Follow may already
         // carry CV or automation, so its instantaneous value cannot reject them.
@@ -575,23 +686,28 @@ template<class Layout> struct Host final : fxl::Fx {
         for (int k=0;k<size;++k) {
             if (!fresh && !(dynamics && k==matrix-2) && Layout::discrete[k] && choice(saved[k],Layout::last[k])!=choice(p[k],Layout::last[k])) pending=true;
         }
+        // The readers glide independently. Changing colour or writer
+        // leaves the recording in place, including on preset recall.
+        if constexpr(taps) pending=!fresh && (choice(saved[extra+2],8)!=choice(p[extra+2],8) ||
+                choice(saved[extra+6],4)!=choice(p[extra+6],4) ||
+                choice(saved[extra],4)!=choice(p[extra],4));
         if (!pending && p!=saved) std::copy_n(p,size,saved);
         float bandL[256],bandR[256];
-        int bandEnd=span;
+        int bandEnd=span, eqEnd=span;
         bool listening=false;
         for (int i=span;i<n;++i) {
             if(warm) --warm;
             else if (fade.advance(pending,sr)) {
                 bool same=choice(p[4],Layout::last[4])==choice(saved[4],Layout::last[4]) &&
                           choice(p[extra],4)==channel && c.labRecall==recall;
-                clear(same);
+                clear(taps || same); eqEnd=i;
                 warm=delay;
                 bandEnd=i;
                 std::copy_n(p,size,saved);
                 pending=false; fresh=true; left=0;
             }
             if(i==bandEnd) {
-                listening=(!dynamics && saved[3]!=50) || (Movement::used(saved+matrix,!dynamics)&224);
+                listening=(follows && saved[3]!=50) || (Movement::used(saved+matrix,follows)&224);
                 // Never run a detector past a plan boundary.
                 bandEnd=pending ? i+1:n;
                 if(listening) {
@@ -625,6 +741,16 @@ template<class Layout> struct Host final : fxl::Fx {
                 if(!c.side && (channel==2 || channel==4)) band.l=0;
                 peak=std::max({peak,std::abs(band.l),std::abs(band.r)});
             }
+            if constexpr(taps) if(echoes.head && i==eqEnd) {
+                eqEnd=std::min(i+left+1,n);
+                echoes.playHead(l+i,r+i,eqEnd-i,c,in,channel);
+            }
+            if constexpr(freq) if(i==eqEnd) {
+                // The original Surgical detector integrates 32 frames.
+                // A routed section also follows the 16-frame control tick.
+                eqEnd=std::min(i+(Movement::used(saved+matrix)?left+1:32),n);
+                eq.begin(l+i,r+i,c.side?c.side+i:nullptr,eqEnd-i,in,channel);
+            }
             Layout::play(dynamics && mode==3 ? 2 : mode,*this);
             if constexpr(dynamics) if(linked) ceiling.run(wet,matched);
             // Both sides of Mix cross the same continuously fed dry line.
@@ -642,7 +768,7 @@ template<class Layout> struct Host final : fxl::Fx {
                         through.l=std::clamp(through.l,-1.,1.);
                         through.r=std::clamp(through.r,-1.,1.);
                     }
-                    wet=blend(through,wet,fade.wet);
+                    wet=blend(taps?Stereo{}:through,wet,fade.wet);
                 }
             }
             yl[i]=float(wet.l); yr[i]=float(wet.r);
@@ -650,7 +776,7 @@ template<class Layout> struct Host final : fxl::Fx {
             // Do not discard an unheard comb or an active Return. Count
             // exact silence, since a ringing filter can cross zero.
             if(!original.l && !original.r && !wet.l && !wet.r && !matched.l && !matched.r
-               && !c.side && !c.held && !pending && !loop.tail) {
+               && !c.side && !c.held && !pending && !waiting()) {
                 if(++quiet>=int(sr) && !left) {
                     quiet=0;
                     if(!Movement::used(saved+matrix)) {
@@ -658,7 +784,7 @@ template<class Layout> struct Host final : fxl::Fx {
                         while(i+1<n && !l[i+1] && !r[i+1]) {
                             ++i; yl[i]=yr[i]=dry[0][i]=dry[1][i]=shifts[i]=0;
                         }
-                        bandEnd=i+1;
+                        eqEnd=bandEnd=i+1;
                     }
                 }
             } else quiet=0;

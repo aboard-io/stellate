@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10333,
+ "count": 10337,
  "strings": [
   {
    "id": "001698d357",
@@ -10588,7 +10588,7 @@
    "id": "24d43bc601",
    "text": "Low-pass ladder",
    "at": [
-    "sounds/filters:8 map:title"
+    "sounds/filters:14 map:title"
    ]
   },
   {
@@ -22077,13 +22077,6 @@
    ]
   },
   {
-   "id": "4ac4ac69c6",
-   "text": "Check len(part) == 7",
-   "at": [
-    "libraries/frame:21 fail"
-   ]
-  },
-  {
    "id": "4ac973b852",
    "text": "Sponsor Duck",
    "at": [
@@ -27483,6 +27476,13 @@
    "text": "A jet of air on a tube.",
    "at": [
     "presets/kinds:69 map:about"
+   ]
+  },
+  {
+   "id": "5cb89fb18c",
+   "text": "Check len(fields) <= 224",
+   "at": [
+    "libraries/frame:63 fail"
    ]
   },
   {
@@ -33354,7 +33354,7 @@
    "text": "Wah",
    "at": [
     "effects/wah:1 @title",
-    "sounds/filters:15 map:title"
+    "sounds/filters:21 map:title"
    ],
    "max": 40
   },
@@ -35695,6 +35695,13 @@
     "studios/sound-missing:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "773d5f44f6",
+   "text": "Check len(part) == len(parts[0])",
+   "at": [
+    "libraries/frame:25 fail"
+   ]
   },
   {
    "id": "773eed3409",
@@ -43776,6 +43783,15 @@
    ]
   },
   {
+   "id": "929c8d8203",
+   "text": "Freqlab",
+   "at": [
+    "effects/freqlab:2 @title",
+    "sounds/filters:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "929e0def0b",
    "text": "Too slow to dance to",
    "at": [
@@ -46035,6 +46051,15 @@
    "at": [
     "studios/sound-beating:21 comparing(recap)"
    ]
+  },
+  {
+   "id": "99b6c14c86",
+   "text": "Place answers on the beat and choose which one repeats.",
+   "at": [
+    "effects/delaylab:5 @about",
+    "effects/delaylab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "99bc29c352",
@@ -63407,7 +63432,7 @@
    "id": "d3f3151b92",
    "text": "Tape echo",
    "at": [
-    "sounds/echo:8 map:title",
+    "sounds/echo:14 map:title",
     "studios/tape:60 tapestep(goal)"
    ]
   },
@@ -69739,6 +69764,15 @@
    ]
   },
   {
+   "id": "e84600772b",
+   "text": "Delaylab",
+   "at": [
+    "effects/delaylab:2 @title",
+    "sounds/echo:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e846b6d7c8",
    "text": "Pails that spill, a clock that wanders, a soft top.",
    "at": [
@@ -70123,6 +70157,15 @@
    "at": [
     "studios/drum-and-bass:196 because(why)"
    ]
+  },
+  {
+   "id": "e95c78c307",
+   "text": "Add a point to cut a ring or lift a note. Let a second track move the curve.",
+   "at": [
+    "effects/freqlab:5 @about",
+    "effects/freqlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "e96184c038",
@@ -75278,13 +75321,6 @@
     "theory/meantone:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fa6beaaf2c",
-   "text": "Check len(fields) <= 160",
-   "at": [
-    "libraries/frame:48 fail"
-   ]
   },
   {
    "id": "fa6c4ba8fb",

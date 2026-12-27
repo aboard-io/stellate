@@ -2,3 +2,5 @@
 LAB(FUZZLAB,Fuzzlab,160,575,60,drive)
 LAB(FILTERLAB,Filterlab,143,336,46,filter)
 LAB(LIMITLAB,Limitlab,152,290,53,dynamics)
+LAB(FREQLAB,Freqlab,209,200,112,eq)
+LAB(DELAYLAB,Delaylab,215,192,112,delay)

@@ -179,7 +179,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
 struct InsertSlot;
 namespace lab {
-enum class Block {none,drive,filter,dynamics};
+enum class Block {none,drive,filter,dynamics,eq,delay};
 inline Block blockOf(int type) {
     switch(type) {
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
@@ -546,7 +546,7 @@ struct Driver {
 namespace surgical {
 constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
 }
-constexpr int insertCapacity = 160, insertWideKnobs = surgical::slope + 8, sawmillKnobs = 155; // (SAWMILL: 27 and 32 steps of four, Sawmill.h)
+constexpr int insertCapacity = 224, insertWideKnobs = surgical::slope + 8, sawmillKnobs = 155; // (SAWMILL: 27 and 32 steps of four, Sawmill.h)
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
