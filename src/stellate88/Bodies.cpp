@@ -369,6 +369,7 @@ void Bodies::faces(int n) {
     if (!there(n) || now->body[n].slot < 0) return;
     Turned turn(engine->arena);
     now->body[n].faces = true;
+    if (now->body[n].held == Held::FREE) return;              // (it meets everyone as it is)
     b3ShapeId of_[64];
     const int many = b3Body_GetShapes(b3LoadBodyId(now->id[n]), of_, 64);
     b3Filter f = b3DefaultFilter(); f.categoryBits = coarse(now->body[n].slot); f.maskBits = FREE;
@@ -736,9 +737,10 @@ void Bodies::tell(World& w, const Strike& s) {
     const Moving m = now->body[s.body];
     bool mine = false, its = false;
     if (m.slot >= 0 && m.slot < w.things && w.thing[m.slot]) { w.self = m.slot; mine = w.thing[m.slot]->met(w, s); }
-    if (there(s.body)) its = w.strikes(s, now->body[s.body]);
+    const bool all = mine && m.faces && !m.whole && s.other < 0 && s.slot < 0; // (a thing that came down itself, and says how that sounds, the wood under it too, and how the table feels it)
+    if (there(s.body) && !all) its = w.strikes(s, now->body[s.body]);
     w.self = was;
-    if (!w.unheard(int(s.when))) w.sounds(s, m, mine, its);
+    if (!all && !w.unheard(int(s.when))) w.sounds(s, m, mine, its);
     // and what it was too much for. (Whoever sees to its own breaking says 0)
     if (s.rub || s.speed < 14) return;
     const float energy = 0.5f * s.grams * s.speed * s.speed;

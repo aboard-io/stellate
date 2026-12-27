@@ -3,7 +3,7 @@
 // (src/stellate88/table/TheDrop.h), worked out again here from the time that is left, so that it lands on the sound.
 (function () {
 'use strict';
-const DEEP = 30, LEG = 62, LIES = 9, HOOK = 74, G = 981, MID = [-6, -10]; // cm: MID is over what it weighs
+const clamp1 = v => Math.max(-1, Math.min(1, v)), DEEP = 30, LEG = 62, LIES = 9, HOOK = 74, G = 981, MID = [-6, -10]; // cm: MID is over what it weighs
 // its outline from the bass cheek round the tail to the treble cheek
 const EDGE = (() => {
   const p = [[-73, -73], [-30, -73], [18, -73], [44, -72], [60, -67], [70, -55], [74, -39], [71, -22], [62, -7], [48, 6], [32, 17], [17, 30], [5, 46], [-4, 60], [-14, 70], [-28, 73], [-50, 73], [-73, 73]], out = [];
@@ -50,13 +50,13 @@ S88TableLook('the-drop', {
     const told = t.told, clock = t.goes(2, 3), hangs = t.v('HEIGHT'), state = told.length ? told[1] : t.v('DROP') && !t.v('LANDS') ? 3 : 0;
     const left = told.length ? (0.5 - clock) * 8 : -9, from = state === 1 ? told[0] : told[5] || 0, falls = (state > 1 && told[4]) || Math.sqrt(2 * from / G);
     let z = told.length ? t.eased(0) : hangs, gone = 0;
-    if (state && left < falls) { gone = falls - left; z = left > 0 ? from * (1 - Math.pow(gone / falls, 2)) : 0; if (left <= 0 && left > -1 && from) { const up = 0.24 * from / falls, s = -left; z = Math.max(0, up * s - G * s * s / 2); } }
-    else if (state === 3) z = 0; else if (state) z = from;
+    if (state && left < falls) { gone = falls - left; z = state === 3 ? t.eased(0) : Math.max(0, from - Math.max(0, from / falls - G * falls / 2) * gone - G * gone * gone / 2); }
+    else if (state === 3) z = told.length ? t.eased(0) : 0; else if (state) z = from;
     // the legs give way as it lands. Hoisted, they are under it again
     const down = state && left < 0 ? Math.min(1, -left / 0.11) : state ? 0 : Math.max(0, 1 - z / 12), low = LEG + (LIES - LEG) * down * down;
     const smear = [Math.min(1, t.eased(9) || 0)], sx = t.eased(6), sz = t.eased(7), y = z + low, hot = Math.min(1.1, t.loud * 1.4), at = (state && from) || (state === 3 ? hangs : z);
     P.part('pad', 'enamel', 'green'); P.part('cone', 'paper', [0.10, 0.095, 0.09]); P.light(0, 3, 0, 15, 'sound', t.loud * 0.3 * (1 - down));
-    P.in({ x: sx, y, z: sz, roll: sz / 420 + 0.035 * down, tip: sx / 420 - 0.022 * down }, () => {
+    P.in({ x: sx, y, z: sz, roll: (state === 3 ? Math.asin(clamp1(t.eased(11) || 0)) : sz / 420) + 0.035 * down, tip: (state === 3 ? Math.asin(clamp1(t.eased(10) || 0)) : sx / 420) - 0.022 * down }, () => {
       P.part('case', 'enamel', 'black', { how: smear }); P.part('board', 'beech'); P.part('plate', 'brass', null, { how: smear }); P.part('keys', 'enamel', 'cream');
       P.part('strings', 'cord', [0.46, 0.47, 0.50], { glow: hot }); P.part('wound', 'cord', [0.42, 0.22, 0.13], { glow: hot });
       // as much felt as there are notes without a voice

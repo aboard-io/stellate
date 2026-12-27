@@ -21,7 +21,8 @@ namespace tabletop {
 class TheDrop : public Thing {
     using D = dials::the_drop;
     static constexpr float G = 981, HIGHEST = 180;        // cm a second a second; cm
-    static constexpr float AGAIN = 0.12f;                 // of its speed, thrown back by the wood
+    static constexpr float AGAIN = 0.12f;                 // of its speed, thrown back by the wood: a case full of joints that give
+    static constexpr float GRAMS = 290000;
     static constexpr float HALF = 74;                     // cm: half as broad as it is
     static constexpr double PAST = -1e9;
     static constexpr float CEILING = 0.66f;               // the most that the two together come to: the mixer's filters may raise a peak by half
@@ -32,8 +33,7 @@ class TheDrop : public Thing {
         double land = PAST;          // the place it lands on, in sixteenths, when it was let go by hand
         double left = 0;             // seconds until it lands (or, below 0, since)
         float was = 0, z = 0;        // cm between it and the wood, at this step's start and end
-        float from = 0, takes = 0;   // where it was let go, and how long it falls
-        float speed = 0;             // it landed with, cm a second
+        float from = 0, takes = 0;   // where it was let go, and how long until the beat
         float hard = 0;              // the blow in this step, 1 from the highest place there is
         float owed = 0;              // the knock that the wood has still to be given
         float tap = 0, tapped = 0;   // a knock felt through the wood, and in this step
@@ -43,6 +43,9 @@ class TheDrop : public Thing {
         int hit = -1;                // the sample of this step it lands on
         int state = HANGS, on = 0, byHand = 0;
         int body = -1; Vec at;       // it, as the table's bodies have it, and where that was led to
+        int loose = 0;               // it goes its own way: it has been let go, and falls, lands and lies as the bodies' engine says
+        float lie[2] = {};           // how it lies, if it came down on something: how much higher along it and across
+        int told = 0;                // the blow of that sample has been heard
         int struck = 0, fresh = 1;   // the notes played, as twelve bits, and whether the next begins a new chord
     } b;
 
@@ -69,7 +72,8 @@ public:
             w.thump = was + (w.silent ? 0.f : 0.10f * owing * std::min(1.f, w.dial(D::CRASH) * 0.0125f)); // (catching up, nobody hears it)
         }
         b.was = b.z;
-        b.hit = -1;
+        if (b.hit >= 0 && b.told) { b.hit = -1; b.told = 0; }
+        if (b.hit >= 0) b.told = 1;  // (told of after the last step, and heard in that)
         b.tapped = b.tap;
         b.tap = 0;
         const double at = w.pos16, secs = 1 / std::max(1e-12, w.inc16 * w.sr); // seconds in a sixteenth
@@ -79,7 +83,7 @@ public:
             b.byHand = !(w.running && chosen(w) >= soonest);
             if (b.byHand) b.land = std::ceil(soonest / 16 - 1e-6) * 16;
             b.state = WAITS;
-        } else if (!on && b.on) { b.state = HANGS; b.byHand = 0; b.speed = b.gust = 0; }
+        } else if (!on && b.on) { b.state = HANGS; b.byHand = 0; b.gust = 0; hoists(w); }
         b.on = on;
 
         if (on && b.state != DOWN) {
@@ -89,19 +93,15 @@ public:
             b.left = holds ? 9 : (to - at) * secs;
             if (!holds) {
                 if (b.state == HANGS) b.state = WAITS;
-                if (b.state == WAITS && b.left <= falls(b.z)) { b.state = FALLS; b.from = b.z; b.takes = float(b.left); }
-                const int off = int(std::floor((to - at) / w.inc16 + 0.5));
-                if (off < STEP) land(std::max(0, off), b.takes > 0.02f ? 2 * b.from / b.takes : std::sqrt(2 * G * std::max(b.z, b.from)));
+                if (b.state == WAITS && b.left <= falls(b.z)) lets(w);
             }
-            if (b.state == FALLS) { const float t = std::max(0.f, float(b.left) - w.dt) / b.takes; b.z = b.from * (1 - (1 - t) * (1 - t)); }
         }
-        if (b.state == DOWN) {
-            const float up = AGAIN * b.speed, again = 2 * up / G, s0 = -float(b.left);
-            if (b.hit < 0) b.left = std::max(-9., b.left - w.dt);
-            const float s = -float(b.left);
-            if (s0 < again && s >= again && up > 1) { b.hit = std::clamp(int((again - s0) * float(w.sr)), 0, STEP - 1); b.hard = up / fastest(); b.owed = b.hard; }
-            b.z = s < again && s > 0 ? std::max(0.f, up * s - 0.5f * G * s * s) : 0;
-        } else if (b.state != FALLS) { // hoisted, or on its way to where it is to hang
+        if (b.state == DOWN) b.left = std::max(-9., b.left - w.dt);
+        if (b.loose) {
+            const Moving& m = w.bodies->of(b.body);
+            const Vec x = along(m.is.turn, { 1, 0, 0 }), y = along(m.is.turn, { 0, 1, 0 });
+            b.z = std::max(0.f, m.is.at.z); b.x = m.is.at.x - w.me().x; b.y = m.is.at.y - w.me().y; b.lie[0] = x.z; b.lie[1] = y.z;
+        } else if (b.state != FALLS && b.state != DOWN) { // hoisted, or on its way to where it is to hang
             const float to = w.dial(D::HEIGHT), more = (to - b.z) * std::min(1.f, w.dt * 5);
             b.z = std::fabs(to - b.z) < 0.02f ? to : b.z + more;
         }
@@ -109,8 +109,8 @@ public:
         // the air from under it, and what the rope does in a wind
         b.gust = b.state == FALLS ? std::min(900.f, (b.was - b.z) / w.dt * 0.5f * HALF / (b.z + 12)) : b.gust * (1 - std::min(1.f, w.dt * 9));
         if (b.gust < 1) b.gust = 0;
-        if (b.state == DOWN) { b.x = b.y = b.vx = b.vy = 0; }
-        else {
+        if (b.state == DOWN && !b.loose) { b.x = b.y = b.vx = b.vy = 0; }
+        else if (!b.loose) {
             const Vec v = w.wind({ w.me().x, w.me().y, b.z + 20 }, w.self);
             b.vx += (v.x * 0.02f - SWING * SWING * b.x - 0.25f * b.vx) * w.dt; b.vy += (v.y * 0.02f - SWING * SWING * b.y - 0.25f * b.vy) * w.dt;
             b.x += b.vx * w.dt; b.y += b.vy * w.dt;
@@ -119,16 +119,30 @@ public:
         b.shake *= 1 - std::min(1.f, w.dt * 7);
         if (b.shake < 1e-3f) b.shake = 0;
         b.wet = std::max(0.f, b.wet - w.dt / 24);
-        if (const Vec to = there(w); b.body >= 0 && length(to - b.at) > 1e-3f) { b.at = to; w.bodies->lead(b.body, { to, about({ 0, 0, 1 }, w.me().turn) }); }
+        if (const Vec to = there(w); !b.loose && b.body >= 0 && length(to - b.at) > 1e-3f) { b.at = to; w.bodies->lead(b.body, { to, about({ 0, 0, 1 }, w.me().turn) }); }
         byHandAt = b.byHand ? b.land : PAST;
         wouldBe = at + STEP * w.inc16;
     }
 
     Vec there(const World& w) const { Vec p = w.me().place({ 0, 0, b.z }); p.x += b.x; p.y += b.y; return p; }
     void builds(World& w) override {
+        if (b.state == DOWN) { frees(w, 0, {}, 0); w.bodies->sleeps(b.body); return; }
+        b.loose = 0;
         b.at = there(w);
         b.body = w.bodies->put(w, forms::the_drop::LIST[forms::the_drop::PIANO], { b.at, about({ 0, 0, 1 }, w.me().turn) }, Held::LED);
         w.bodies->faces(b.body);
+    }
+    // it has come down on something: on the table, or on what stood there
+    bool met(World& w, const Strike& s) override {
+        if (s.body != b.body || !b.loose || s.rub) return false;
+        const float hard = std::min(1.f, s.push / (GRAMS * (1 + AGAIN) * fastest()));
+        if (hard < 0.004f) return true;
+        const int at = std::clamp(int(s.when), 0, STEP - 1);
+        if (b.hit >= 0 && !b.told) { b.hard = std::min(1.f, b.hard + hard); b.hit = std::min(b.hit, at); } // (several of its corners at once)
+        else { b.hit = at; b.told = 0; b.hard = hard; }
+        if (b.state == FALLS) { b.state = DOWN; b.left = 0; b.shake = 1; b.owed = std::min(1.f, 0.3f + 0.7f * b.hard); }
+        else b.owed = std::max(b.owed, b.hard);
+        return true;
     }
 
     // ---- the five questions
@@ -277,8 +291,8 @@ public:
         const double left = std::clamp(b.left, -3.5, 3.5);
         t[0] = b.z; t[1] = float(b.state);
         t[2] = lets ? float(0.5 - left / 8) : 0; t[3] = lets && left > -3.5 && left < 3.5 ? 0.125f : 0;
-        t[4] = b.takes; t[5] = b.from; t[6] = b.x; t[7] = b.y; t[8] = float(~openNow & 0xFFF); t[9] = b.shake;
-        return 10;
+        t[4] = b.takes; t[5] = b.from; t[6] = b.x; t[7] = b.y; t[8] = float(~openNow & 0xFFF); t[9] = b.shake; t[10] = b.lie[0]; t[11] = b.lie[1];
+        return 12;
     }
 
 private:
@@ -302,14 +316,26 @@ private:
     // the place the song says, or none
     double chosen(const World& w) const { const float bar = w.dial(D::LANDS); return bar > 0 ? 16. * (double(bar) - 1) : PAST; }
     double place(const World& w) const { return b.byHand ? b.land : chosen(w); }
-    void land(int off, float speed) {
-        b.hit = off;
-        b.speed = speed;
-        b.hard = std::min(1.f, speed / fastest());
-        b.owed = std::min(1.f, 0.3f + 0.7f * b.hard);
-        b.shake = 1;
-        b.state = DOWN;
-        b.left = 0;
+    // the rope is let go of: from so high, that fast. late: samples into this step
+    void frees(World& w, float high, Vec v, float late) {
+        w.bodies->take(b.body);
+        const Vec p { w.me().x + b.x, w.me().y + b.y, high };
+        b.body = w.bodies->put(w, forms::the_drop::LIST[forms::the_drop::PIANO], { p, about({ 0, 0, 1 }, w.me().turn) }, Held::FREE, v, {}, late);
+        w.bodies->weighs(b.body, GRAMS); w.bodies->drags(b.body, 0, AGAIN); w.bodies->faces(b.body);
+        b.loose = b.body >= 0;
+        if (!b.loose) { b.state = DOWN; b.z = 0; } // (there is no room for one more)
+    }
+    // now, so that it is down on the beat: a little faster than from rest where there is less time than that
+    void lets(World& w) {
+        const float t = std::max(0.f, float(b.left));
+        b.state = FALLS; b.takes = t; b.from = b.z;
+        if (t < 0.02f) { const float fast = std::sqrt(2 * G * b.z); frees(w, 0.5f, { 0, 0, -fast }, std::max(0.f, (t - 0.5f / std::max(1.f, fast)) * float(sr))); }
+        else frees(w, b.z, { b.vx, b.vy, std::min(0.f, 0.5f * G * t - b.z / t) }, 0);
+    }
+    void hoists(World& w) {
+        if (!b.loose) return;
+        w.bodies->take(b.body); b.loose = 0; b.lie[0] = b.lie[1] = 0; b.vx = b.vy = 0;
+        builds(w);
     }
     // the notes whose strings have no felt between them, as twelve bits
     int open(const World& w) const {
