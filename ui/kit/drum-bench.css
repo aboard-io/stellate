@@ -12,9 +12,10 @@
 .db-key:focus-visible, .db-page:focus-visible, .db-tile:focus-visible, .db-step:focus-visible, .db-hole:focus-visible, .db-row:focus-visible { outline: 2px solid #101214; outline-offset: 1px; box-shadow: 0 0 0 4px #fff; z-index: 3; }
 .db-key:disabled { opacity: 0.35; cursor: default; }
 /* nothing in it yet: the first thing to press */
-.db-call.is-asking { background: var(--lit, #ffd27a); animation: db-asks 2.4s ease-in-out infinite; }
-@keyframes db-asks { 50% { box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), 0 0 0 4px rgba(255, 255, 255, 0.45); } }
-@media (prefers-reduced-motion: reduce) { .db-call.is-asking { animation: none; } }
+.db-call.is-asking { background: var(--lit, #ffd27a); } /* (its ring is a layer of its own, so that it is not painted again and again) */
+.db-call.is-asking::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45); pointer-events: none; opacity: 0; will-change: opacity; animation: db-asks 2.4s ease-in-out infinite; }
+@keyframes db-asks { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .db-call.is-asking::after { animation: none; } }
 /* a drum, and its hits under its name */
 .db-tile[aria-pressed="true"] { background: var(--lit); box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.4), 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
 .db-tile[aria-pressed="true"] svg { --pt-ink: #1b1c20 !important; }
