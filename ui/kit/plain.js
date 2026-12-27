@@ -27,12 +27,12 @@ const ICONS = {
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
   flip: 'M3 12h18M6 8l6-5 6 5zM6 16l6 5 6-5z', paper: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', togrid: 'M4 14h16M4 20h16M4 14v6M12 14v6M20 14v6M12 3v7M8.500 7l3.500 3.500L15.500 7',
-  play: 'M8 5l11 7-11 7z', copy: 'M9 9h11v11H9zM5 15V4h11',
+  play: 'M8 5l11 7-11 7z', link: 'M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200', copy: 'M9 9h11v11H9zM5 15V4h11',
   fwd: 'M9 6l6 6-6 6', back1: 'M15 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
   mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
   drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
-  midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
+  midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', mute: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
 const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d && w === 2.2) w = size < 26 ? 1.25 : 0.9;
@@ -295,7 +295,8 @@ const tools = o => {
 let shut = null;
 const dismissed = new WeakSet();
 const closeMenu = () => { if (shut) shut(); };
-/** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
+/** a menu under an element. items: {label, go, on, bad, off} | {head} | '-' | an element. A row is its name and nothing beside it, but for
+ *  keys, the keys that do the same, and sub, which is a sign that another menu follows (tests/menus.test.mjs) */
 /** o: label, its name; closed, what is done when it has gone, however that was */
 function menu(at, items, o = {}) {
   closeMenu();
@@ -316,13 +317,14 @@ function menu(at, items, o = {}) {
       const role = slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
       box.append(h('button', { type: 'button', role: i.on == null ? 'menuitem' : role,
         'aria-checked': i.on == null ? null : String(!!i.on),
-        class: i.bad ? 'bad' : '', disabled: i.off,
+        class: i.bad ? 'bad' : '', disabled: !!i.off,
+        title: typeof i.off === 'string' ? i.off : null, // (why not)
         onclick: () => {
           closeMenu();
           if (slider) at.focus({ preventScroll: true });
           i.go();
         }
-      }, h('span', null, lfos(i.label)), i.note != null && h('small', null, i.note)));
+      }, h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), i.sub && icon('fwd', 14)));
     }
   }
   (document.querySelector('.pl') || document.body).append(box);

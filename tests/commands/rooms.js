@@ -23,7 +23,7 @@ module.exports = (H, assert) => {
           if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); }
         }
         assert(A.roomMet(), 'step ' + (k + 1) + ' met by what it shows: ' + spec.lesson[k].goal);
-        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap');
+        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap'); if (U.room.won) await C.exec('room.next');
       }
       const last = spec.lesson.length - 1;
       assert.strictEqual(U.room.step, last, 'on to the last step'); assert(spec.lesson[last].check.listened > 0 && !A.roomMet(), 'the last step listens, and waits');
@@ -50,7 +50,7 @@ module.exports = (H, assert) => {
           if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); }
         }
         assert(A.roomMet(), 'step ' + (k + 1) + ' met by what it shows: ' + spec.lesson[k].goal);
-        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap');
+        A.roomTick(); assert(U.room.done[k], 'step ' + (k + 1) + ' done'); assert(U.room.praise, 'GOOD and its recap'); if (U.room.won) await C.exec('room.next');
       }
       const last = spec.lesson.length - 1;
       assert.strictEqual(U.room.step, last, 'on to the last step'); assert(spec.lesson[last].check.listened > 0 && !A.roomMet(), 'the last step listens, and waits');
@@ -77,6 +77,20 @@ module.exports = (H, assert) => {
       }
     } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
   };
+  T['rooms: a step that is done is heard before the next one, stays done after an undo, and waits for the hand and for STAY'] = () => inRoom('form', async () => {
+    const real = Date.now; let at = real();
+    const run = (/** @type {number} */ ms) => { for (let t = 0; t < ms; t += 100) { at += 100; A.roomTick(); } };
+    Date.now = () => at; C.exec('transport.stop'); U.room.paused = 1; // (nothing plays: a short pause)
+    try {
+      U.room.hand = 1; C.exec('room.block', { name: 'INTRO' }); run(500); assert(!U.room.done[0], 'a hand that is still at it is not there yet');
+      U.room.hand = 0; const cheer = U.room.cheer; run(100); assert(U.room.done[0] && U.room.won && U.room.step === 0 && U.room.praise, 'done, and still on its step'); assert.strictEqual(U.room.cheer, cheer + 1, 'it is marked');
+      run(1000); assert(U.room.step === 0 && U.room.part > 0, 'being heard');
+      C.exec('room.block.take', { i: 0 }); run(1000); assert(!A.roomMet() && U.room.done[0] && U.room.won && U.room.step === 0, 'taken back: it stays done, and does not jump'); assert.strictEqual(U.room.cheer, cheer + 1, 'and is not marked again');
+      U.room.hand = 1; run(20000); assert.strictEqual(U.room.step, 0, 'a hand that holds something is waited for'); U.room.hand = 0;
+      run(20000); assert.strictEqual(U.room.step, 1, 'and then it goes on by itself');
+      for (const name of ['INTRO', 'VERSE', 'CHORUS']) C.exec('room.block', { name }); run(300); assert(U.room.won); C.exec('room.stay'); run(60000); assert(U.room.step === 1 && U.room.won, 'STAY stays'); C.exec('room.next'); assert.strictEqual(U.room.step, 2, 'and NEXT goes on');
+    } finally { Date.now = real; }
+  });
   T['rooms: a room lays its own tuning on the song; tune() shows another and puts it back, tuned() checks it; a tuning not known is refused'] = async () => {
     const start = V.clone(M.song), src = (t) => ['# @title My Rast', 'use "room"', 'let room = {', '  title: "MY RAST", surface: "rack", setup: "racks/acid-box", track: 1, tuning: "' + t + '", steps: true, knobs: [],',
       '  lesson: [step("Hear the equal third", [tune("EQUAL"), listen(600)], "Set TUNING on CHORDS to EQUAL and listen to the third.", tuned("EQUAL"), "Equal, the third is a semitone wider or narrower than the three quarters of a tone in Rast.")]', '}'].join('\n');
@@ -85,7 +99,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.room.id, 'my-rast'); assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'the room in its tuning');
       const shown = C.exec('room.show'); for (let i = 0; i < 40 && U.room.phase === 'show'; ++i) { H.wait(250); await H.tick(1); } await shown;
       assert.strictEqual(M.song.tuning && M.song.tuning.name, 'RAST', 'shown in EQUAL, put back');
-      C.exec('song.tuning', { value: 0 }); A.roomTick(); assert(U.room.done[0] && U.room.finished, 'EQUAL: done, the room finished'); assert.strictEqual(M.song.tuning, null);
+      C.exec('song.tuning', { value: 0 }); A.roomTick(); if (U.room.won) await C.exec('room.next'); assert(U.room.done[0] && U.room.finished, 'EQUAL: done, the room finished'); assert.strictEqual(M.song.tuning, null);
       C.exec('room.leave');
       await assert.rejects(() => A.roomRun(src('NOPE')), /No tuning called NOPE/, 'a tuning not known refused');
     } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-rast'); A.roomDropTakes('my-rast'); A.setSong(JSON.stringify(start)); H.frames(1); }
@@ -148,7 +162,7 @@ module.exports = (H, assert) => {
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
     assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'OUTRO'], 'the band\'s sections, by what they do');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };
-    const done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k] && (U.room.step === k + 1 || !!U.room.finished); };
+    const done = (/** @type {number} */ k) => { A.roomTick(); if (U.room.won) C.exec('room.next'); return !!U.room.done[k] && (U.room.step === k + 1 || !!U.room.finished); };
     put(['INTRO']); assert(done(0), 'the intro, and on by itself');
     put(['VERSE', 'CHORUS']); assert(done(1));
     put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'THE CHORUS TWICE'); put(['CHORUS']); assert(done(2));

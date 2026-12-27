@@ -11,7 +11,9 @@ mangle CHORD
   copies = tones
   row = pick(copy < 2, 22074322, pick(copy < 3, 44009444, pick(copy < 4, 65000060, 80000000)))
   up = pick(copy, digit(row, KIND), 0)    # the tone's scale steps above the note
-  t = pick(KIND == 5, note + 7 * copy, degrees(note, up))
+  # In twelve keep the original seven-degree shape even on shorter scales.
+  scaled = pick((up == 7) * (octave - 12), note + octave, degrees(note, up))
+  t = pick(KIND == 5, semitones(note, 7 * copy), scaled)
   low = copy < min(INVERSION, tones - 1) # the lowest tones, an octave up
-  note = t + 12 * (low + copy * SPREAD / 2)
+  note = t + octave * (low + copy * SPREAD / 2)
 end

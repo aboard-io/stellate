@@ -3,7 +3,8 @@
 // a Worker instead and keeps a ring of blocks filled in shared memory; the worklet only copies them out. How many are kept ready can
 // change at any moment (web-backend.js: many while a song only plays, few under a hand), with the same engine and the same sound.
 //   the page      S88Ahead.node(ac, {program, memory, inputs}) -> an AudioWorkletNode whose port is the engine's, as if it ran there
-//                 node.ahead: want(blocks), ready() blocks, late() seconds between the engine and the worklet, dry() blocks missed
+//                 node.ahead: want(blocks), ready() blocks, late() seconds between the engine and the worklet, dry() blocks missed,
+//                 playing(on): whether what is missed counts
 //   the worker    ui/worklet.js's own processor, in a scope made to look like a worklet's
 //   the worklet   's88-ahead': copies a block, says that it has
 // The engine's clock (currentFrame) is the audio's at the time that a block will be heard, so MIDI out and a clock in need nothing.
@@ -12,8 +13,9 @@
 'use strict';
 const SIZE = 128, BLOCKS = 256, INS = 32, MOST = 240;
 // the head: blocks made, blocks read, a count that wakes the worker, messages sent to it, blocks to keep ready, where a new stretch
-// begins (what was made before it is not wanted any more), the end, blocks missed, the microphone's blocks, and whether it is on
-const MADE = 0, READ = 1, BEAT = 2, SENT = 3, WANT = 4, CUT = 5, END = 6, DRY = 7, MIC = 8, MICON = 9;
+// begins (what was made before it is not wanted any more), the end, blocks missed, the microphone's blocks, whether it is on, and whether the
+// page says that the song plays
+const MADE = 0, READ = 1, BEAT = 2, SENT = 3, WANT = 4, CUT = 5, END = 6, DRY = 7, MIC = 8, MICON = 9, PLAY = 10;
 const BASE = 0, WALL = 1, BEHIND = 2; // (the audio's frame less the ring's; the worklet's clock, and how far the sound was behind it)
 const HEAD = 128, BYTES = HEAD + (BLOCKS + INS) * 2 * SIZE * 4;
 /** @type {(H: Int32Array, k: number) => number} */
@@ -73,7 +75,7 @@ else if (typeof root.importScripts === 'function') {
   /** what leaves nothing in the ring of what was there. (A new place while it plays is gone to at the end of the bar, by the engine) */
   const STOPS = /^(stop|allOff)$/;
   /** @type {any} */ let P = null, R = /** @type {any} */ (null);
-  let got = 0, ins = 0, played = 0, blocks = 0;
+  let got = 0, ins = 0, played = 0, blocks = 0, dry = 0, wall = 0;
   const held = /** @type {any[]} */ ([]); // (statuses, each with the block it was made after)
   const nothing = /** @type {Float32Array[][]} */ ([[]]);
   const silent = [[new Float32Array(SIZE), new Float32Array(SIZE)]];
@@ -93,7 +95,16 @@ else if (typeof root.importScripts === 'function') {
     close() { P = null; Atomics.store(R.H, END, 1); root.close(); },
   };
   /** the statuses whose sound has been read out, or all */
-  const tell = (/** @type {boolean} */ all) => { const at = load(R.H, READ); while (held.length && (all || held[0][0] < at)) { const [, m, t] = held.shift(); root.postMessage(m, t); } };
+  const tell = (/** @type {boolean} */ all) => { const at = load(R.H, READ); while (held.length && (all || held[0][0] < at)) { const [, m, t] = held.shift(); m.now = m.due = root.__s88now(); root.postMessage(m, t); } };
+  /** the log of what went wrong (ui/glitches.js): blocks that were not ready, and the audio's own stops, by its own clock */
+  function watch() {
+    const g = P && P.meter; if (!g) return;
+    const { H, T } = R, was = dry, now = root.__s88now();
+    g.playing = !!H[PLAY]; g.most = Math.max(1, H[WANT]) * g.budget;
+    dry = load(H, DRY);
+    if (dry > was && g.playing) g.dry.add((dry - was) * g.budget, now, dry - was);
+    if (T[WALL] !== wall) { wall = T[WALL]; g.clock(now, now - T[BEHIND] * 1000); }
+  }
   function make() {
     const { H, out, mic } = R, k = blocks; let inputs = nothing;
     root.currentFrame = frameOf(k); root.currentTime = root.currentFrame / root.sampleRate;
@@ -112,6 +123,7 @@ else if (typeof root.importScripts === 'function') {
     const H = R.H;
     for (;;) {
       const beat = load(H, BEAT);
+      watch();
       for (;;) {
         const at = load(H, READ), ready = blocks - Math.max(at, H[CUT]); // (after a Stop only what is new counts)
         if (ready >= H[WANT] || blocks - at > BLOCKS - 8 || ready > 1 && load(H, SENT) !== got) break;
@@ -130,8 +142,8 @@ else if (typeof root.importScripts === 'function') {
       R = open(d.sab); root.sampleRate = d.rate; root.currentFrame = root.currentTime = 0;
       root.AudioWorkletProcessor = class { constructor() { /** @type {any} */ (this).port = port; } };
       /** @type {any} */ let Made; root.registerProcessor = (/** @type {string} */ _, /** @type {any} */ c) => { Made = c; };
-      root.importScripts('s88engine.js?v=108', 'clockin.js?2', 'worklet.js?21');
-      P = new Made({ processorOptions: { program: d.program, memory: d.memory } });
+      root.importScripts(...d.files);
+      P = new Made({ processorOptions: { program: d.program, memory: d.memory, ahead: true } });
       return;
     }
     ++got;
@@ -149,14 +161,14 @@ else {
    *  @param {any} ac @param {unknown} asked its latencyHint @param {boolean} safari */
   X.wanted = (ac, asked, safari) => typeof SharedArrayBuffer !== 'undefined' && !!root.crossOriginIsolated && typeof root.Worker === 'function'
     && (safari || !/firefox|fxios/i.test(root.navigator.userAgent) && typeof asked === 'number' && ac.baseLatency > 0 && ac.baseLatency < 0.005);
-  /** @param {any} ac @param {{ program: WebAssembly.Module, memory: number, inputs: number, blocks?: number }} o */
+  /** @param {any} ac @param {{ files: string[], program: WebAssembly.Module, memory: number, inputs: number, blocks?: number }} o */
   X.node = (ac, o) => {
     const sab = new SharedArrayBuffer(BYTES), { H } = open(sab), rate = ac.sampleRate;
     H[WANT] = o.blocks || 8;
     const n = new root.AudioWorkletNode(ac, 's88-ahead', { numberOfInputs: o.inputs, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { sab } });
-    const w = new root.Worker('sound-ahead.js?1');
+    const w = new root.Worker('sound-ahead.js?2');
     const wake = () => { Atomics.add(H, BEAT, 1); Atomics.notify(H, BEAT); };
-    w.postMessage({ type: 'ahead', sab, rate, program: o.program, memory: o.memory });
+    w.postMessage({ type: 'ahead', sab, rate, files: o.files, program: o.program, memory: o.memory });
     const port = {
       onmessage: /** @type {((e: any) => void) | null} */ (null),
       postMessage(/** @type {any} */ m, /** @type {any} */ t) {
@@ -174,6 +186,7 @@ else {
       ready: () => load(H, MADE) - load(H, READ),
       late: () => H[WANT] * SIZE / rate,
       dry: () => load(H, DRY),
+      playing(/** @type {boolean} */ on) { H[PLAY] = on ? 1 : 0; },
     };
     return n;
   };

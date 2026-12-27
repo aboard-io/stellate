@@ -102,7 +102,7 @@ function chordsAlong() {
   });
   return out;
 }
-const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
+const hueOf = c => HUES[Math.max(0, DEG.indexOf(window.S88Chords.numeral(c, S()).replace(/^[b#]+/, '').toUpperCase()))];
 /** the chord editor under the song, at this chord */
 const openChord = (k, i) => { U.tab = 'chords'; U.shut = false; F.pick(k, i); };
 /** Too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit. A press on it opens the
@@ -485,7 +485,7 @@ const songKey = () => String(S().id || '') + '|' + S().name;
 /** each song has a video of its own: the one kept, or one written to fit its parts */
 const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) { let kept = null; try { kept = JSON.parse(localStorage.getItem(VKEY)); } catch (e) { /* (none) */ } rt.proj = VE().filmProject(S()) || (kept && kept.key === vkey ? VE().normalizeProject(kept.proj) : VE().composeVideoForSong(S(), S().genre || '', 1)); V.vid_sel_scene = 0; V.vid_sel_obj = ''; } } return rt.proj; };
 const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vkey, proj: rt.proj })); } catch (e) { /* (a picture too large to keep) */ } };
-function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
+function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   VE().plugIn();
   window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
@@ -517,7 +517,7 @@ function stretch(ev, n0, ppb, done, most = 64) {
   words();
 }
 function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: msg('rows-how-it-comes-in') }); }
-async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, note: l.length, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
+async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, sub: true, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
 /** the video, its scene, what is in it, and the thing that is chosen, as modules */
 function videoMods() {
   if (!needVideo()) return [{ el: h('p', { class: 'none' }, msg('rows-loading-the-video')), w: [4, 6, 99] }]; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: 1280, height: 720, role: 'img', 'aria-label': msg('rows-the-video'), title: msg('rows-press-twice-for-the-full-screen'), ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
@@ -552,8 +552,8 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));
   },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
-    { label: msg('rows-all-automation'), note: A.lanesSeen.any() ? '\u2713' : '', on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
+    { label: msg('rows-all-automation'), on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

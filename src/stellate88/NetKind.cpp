@@ -237,6 +237,9 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
     bool any = false;
     for (int i = 0; i < most && i < int(l.size()); ++i) {
         Pool* p = at[i].pool; const Use& u = *l[size_t(i)];
+        const float from = over[i];
+        if (asked[i] >= 0) over[i] = asked[i];
+        asked[i] = -1;
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
         Shared* s = p->sharedOf(t, i); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
@@ -244,7 +247,8 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
         for (int k = 0; k < 3; ++k) c.knob[k] = kind::clip(c.knob[k] + s->moved[k], 0, 1);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
-        for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
+        if (from == 1 && over[i] == 1) for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
+        else for (int k = 0; k < n; ++k) { const float g = gain * u.level * (from + (over[i] - from) * float(k + 1) / float(n)); L[k] += a[k] * g; R[k] += b[k] * g; }
         any = true;
     }
     return any;

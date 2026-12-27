@@ -155,16 +155,25 @@ H.VOICE_BASE = 60;
 H.voicingRoot = (ch, s) => H.VOICE_BASE + mod(soundingRoot(ch, s) - 60, perOf(s)); // (60 is C4 in every tuning)
 /** keys to the octave, and the key at a pitch @param {any} s */
 const perOf = s => keysOf(s)?.per || 12, keyAt = (/** @type {any} */ s, /** @type {number} */ x) => { const o = keysOf(s); return o ? o.near(x) : x; };
-/** @param {number[]} notes @param {number} pc @returns {number} the highest note of pitch class pc below them all */
-const below = (notes, pc, per = 12) => { let n = Math.min(...notes) - 1; while (mod(n, per) !== pc) n--; return n; };
+/** The highest note of this class below them all, or its lowest playable key.
+ * @param {number[]} notes @param {number} pc */
+const below = (notes, pc, per = 12) => {
+  const top = Math.min(...notes) - 1, n = top - mod(top - pc, per);
+  if (per === 12) return Math.max(0, n);
+  return n >= 0 ? n : pc <= 127 ? pc : null;
+};
 /** the chord's own notes: an explicit voicing as written, else voice-led near `near` @param {ChordLike} ch @param {KeyScale} s @param {number} near */
 const ownNotes = (ch, s, near) => {
-  if (Array.isArray(ch.voicing) && ch.voicing.length) { const r = H.voicingRoot(ch, s), own = keysOf(s)?.put(ch)?.voicing || ch.voicing.map(v => Math.floor(v + 0.5)); return own.map((/** @type {number} */ v) => Math.max(0, Math.min(127, r + v))).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b); }
+  if (Array.isArray(ch.voicing) && ch.voicing.length) {
+    const r = H.voicingRoot(ch, s), o = keysOf(s), own = o?.put(ch)?.voicing || ch.voicing.map(v => Math.floor(v + 0.5));
+    return own.map((/** @type {number} */ v) => o ? o.within(r + v) : Math.max(0, Math.min(127, r + v)))
+      .filter((/** @type {number} */ n) => n <= 127).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
+  }
   return null;
 };
 H.spell = (ch, s, near = 60) => {
   const own = ownNotes(ch, s, near), notes = own || spellAuto(ch, s, near);
-  if (ch.addBass && notes.length) notes.unshift(Math.max(0, below(notes, soundingRoot(ch, s), perOf(s))));
+  if (ch.addBass && notes.length) { const b = below(notes, soundingRoot(ch, s), perOf(s)); if (b != null) notes.unshift(b); }
   return notes;
 };
 /** @param {ChordLike} ch @param {KeyScale} s @param {number} near @returns {number[]} */
@@ -209,7 +218,7 @@ H.voiced = (chords, s) => {
     const all = tones.slice();
     /** @type {{ tones: number[], notes: number[], mine: boolean, bass: number | null, pedal: number | null, pedalFrom: number }} */
     const v = { tones, notes: all, mine: !!own, bass: null, pedal: null, pedalFrom: -1 };
-    if (ch.addBass && all.length) { v.bass = Math.max(0, below(all, soundingRoot(ch, s), perOf(s))); all.unshift(v.bass); }
+    if (ch.addBass && all.length) { v.bass = below(all, soundingRoot(ch, s), perOf(s)); if (v.bass != null) all.unshift(v.bass); }
     return v;
   });
   // a held bass is one note, so it lies under every chord it is held under
@@ -218,7 +227,7 @@ H.voiced = (chords, s) => {
     if (!pd || pc < 0) return;
     const run = out.slice(pd.from, pd.from + pd.span).filter((w, j) => H.pedalAt(chords, pd.from + j)?.from === pd.from);
     v.pedalFrom = pd.from;
-    v.pedal = Math.max(0, below(run.flatMap(w => w.bass == null ? w.tones : [w.bass, ...w.tones]), pc, perOf(s)));
+    v.pedal = below(run.flatMap(w => w.bass == null ? w.tones : [w.bass, ...w.tones]), pc, perOf(s));
   });
   out.forEach(v => { if (v.pedal != null) v.notes.unshift(v.pedal); });
   return out;
@@ -258,7 +267,8 @@ H.toText = chords => chords.map(ch => {
 /** @type {Record<string, string[]>} */
 const NEXT = { I: ['IV', 'V', 'VI', 'II'], II: ['V', 'IV', 'VII'], III: ['VI', 'IV'], IV: ['V', 'I', 'II'], V: ['I', 'VI', 'IV'], VI: ['IV', 'II', 'V'], VII: ['I', 'III', 'VI'] };
 H.suggest = (ch, s, genre) => {
-  if (M.suggestChords) try { const r = M.suggestChords(ch, s, genre); if (Array.isArray(r) && r.length) return r; } catch (e) { /* ours */ }
+  // (a score's chord has a letter and no degree: it is told by the degree it stands on)
+  if (M.suggestChords) try { const r = M.suggestChords(ch && !ch.deg ? { ...ch, deg: H.numeral(ch, s) } : ch, s, genre); if (Array.isArray(r) && r.length) return r; } catch (e) { /* ours */ }
   const d = ch && ch.deg ? String(ch.deg).replace(/^[b#]/, '').toUpperCase() : 'I';
   return (NEXT[d] || NEXT.I).map(x => ({ deg: x, q: H.diatonic(x, s), inv: 0, beats: (ch && ch.beats) || 4 }));
 };
@@ -301,6 +311,8 @@ const degreeOf = (rel, s) => {
   if (d < 0) { d = sc.indexOf(mod(r - 1, 12)); acc = '#'; }
   return acc + H.DEGREES[Math.max(0, d)];
 };
+/** the numeral a chord stands on, also when it is written by its letter @param {ChordLike} ch @param {KeyScale} s */
+H.numeral = (ch, s) => ch.deg || degreeOf(H.rootPc(ch, s) - (s.key || 0), s);
 H.place = (ch, s) => {
   const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] ?? (H.intervals(q).includes(3) && !H.intervals(q).includes(4) ? 1 : 0);
   const [x, y] = H.latticeOf(H.rootPc(ch, s) - (s.key || 0));

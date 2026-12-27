@@ -13,8 +13,8 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   await lesson('rhythm-tintal'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.rhythmRoom.at() > 0, null, { timeout: 30000 }); await shot('1');
   // tapped on the beat as it is heard, by the page's own clock: a real press each time
   await f.evaluate(() => { const w = window.S88LessonRoom.kernel, R = w.S88App.rhythmRoom; let was = -1; window.beats = setInterval(() => { const at = R.at(); if (at == null) return; const k = Math.floor((at + 0.25) / 4); if (k !== was) { was = k; const b = document.querySelector('.ry-pad'); if (b) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } } }, 8); });
-  await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 1, null, { timeout: 30000 }); await K(() => clearInterval(window.beats)); await shot('2');
-  assert(await K(() => document.querySelector('.lr-learned').textContent.length > 10), 'what was learned is said');
+  await f.waitForFunction(() => document.querySelector('.lr-learned').textContent.length > 10 && document.querySelector('.lr-count svg'), null, { timeout: 30000 }); await K(() => clearInterval(window.beats)); // (said, with its sign, while what was done is heard; then the next step comes by itself)
+  await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.step === 1, null, { timeout: 30000 }); await shot('2');
   // a hit put in by the keyboard
   await to(4); await f.waitForSelector('.tr-spot'); const spot = f.locator('.tr-spot').first(); await spot.focus(); await page.keyboard.press('Enter'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.roomScore().have === 1);
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('Space'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.roomScore().have === 2); await shot('5');

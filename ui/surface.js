@@ -389,13 +389,13 @@ function roomBody(box, thing) {
   // (a studio has a sound of its own)
   if (!own && g.playing()) g.play();
   const el = own
-    ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' }, h('p', { class: 'rwait', role: 'status' }, msg('surface-opening')))
+    ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' })
     : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
   if (!own) W.S88Pinch.through(el);
   mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
   box.append(mine.box);
   document.body.classList.add('roomed');
-  if (own) fill(mine, el, e).catch(x => {
+  if (own) W.S88Loading.after.wait('room ' + id, fill(mine, el, e)).catch(x => {
     W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
   });

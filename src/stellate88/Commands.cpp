@@ -116,6 +116,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "getPageSong") return pageSong();
     if (cmd == "setValues") return setValues(a[0]);
     if (cmd == "editSong") return editSong(a[0]);
+    if (cmd == "knobSteps") { // (an insert's type by its number: which of its knobs go to a new place at once, the others along the way there: Turning.h)
+        Json r = Json::array();
+        for (int q = 0; q < insertCapacity; ++q) if (knobSteps(I(0, 0), q)) r.push(Json(double(q)));
+        return r;
+    }
     if (cmd == "net.units") return unit::describe(); // (Unit.h: every unit a NET patch may use, its inputs, outputs and ports)
     if (cmd == "net.check") { // {net: a patch or a cube, or its text}: whether it plays, why not, a voice's slots
         const Json& n = a[0].isObject() && a[0].has("net") ? a[0]["net"] : a[0];
@@ -781,7 +786,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "remixStop") { C c { C::RemixStop, a[0].isNumber() || a[0].type() == Json::Type::Bool ? int(a[0].num(0) != 0) : 0 }; command(c); return true; }
     if (cmd == "stutter") { C c { C::Stutter, int(B(0)), I(1, 2) }; c.x = float(a[2].isNumber() ? D(2) : 1.0); if (c.x > 1) c.x /= 100; command(c); return true; }
     if (cmd == "bake") return render(I(0), I(1), 0)["notes"]; // (the old name: render's notes)
-    if (cmd == "noteEval") { // (49, MANGLER DESIGN: the tests) one run of a note program: [design {kind, nm}, inputs, salt, key, scale steps, chord {root, tones}] -> [note, vel, shift, len, more]
+    if (cmd == "noteEval") { // (49, MANGLER DESIGN: the tests) one run of a note program: [design {kind, nm}, inputs, salt, key, scale steps, chord {root, tones}, tuning?] -> [note, vel, shift, len, more]
         const NoteProg p = noteProgFromJson(a[0]);
         if (!p.ok) return Json(nullptr);
         int32_t in[NOTE_INS] = {}, out[4] = {};
@@ -791,7 +796,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (sc.empty()) sc.push_back(0);
         Chord ch; ch.root = a[5]["root"].integer(0); ch.n = 0;
         for (const Json& x : a[5]["tones"].items()) if (ch.n < maxTones) ch.tones[ch.n++] = x.integer(0);
-        const bool more = noteRun(p, in, uint32_t(a[2].num(0)), I(3) % 12, sc, ch, out);
+        const auto oct = a[6].isObject() ? keyOctave(a[6], 0, "MAJOR") : nullptr;
+        const bool more = noteRun(p, in, uint32_t(a[2].num(0)), I(3) % (oct ? oct->per : 12), sc, ch, out, oct.get());
         Json r = Json::array();
         for (int k = 0; k < 4; ++k) r.push(Json(double(out[k])));
         r.push(Json(more ? 1.0 : 0.0)); // (an EMIT ended the run: another copy follows, inputs[14] one more)

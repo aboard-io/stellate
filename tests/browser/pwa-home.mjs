@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, root, serve } from './site.mjs';
 
 const sw = readFileSync(root + 'dist/web/sw.js', 'utf8'), version = /VERSION = '(\w+)'/.exec(sw)[1]; let newer = false;
-const site = await serve(root + 'dist/web', (path, data) => newer && /sw\.js$/.test(path) ? Buffer.from(sw.replaceAll(version, '2222222222222222')) : data);
+const site = await serve(root + 'dist/web', (path, data) => newer && /sw\.js$|build\.txt$/.test(path) ? Buffer.from(data.toString().replaceAll(version, '2222222222222222')) : data);
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1320, height: 850 } }), page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));

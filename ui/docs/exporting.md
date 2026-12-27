@@ -20,7 +20,7 @@ Table: What leaves, where and as what
 | The notes for a notation program | The same, **The notes** as MusicXML | A `.musicxml` file |
 | The pictures with the song | The same, **Video** | A video file |
 | Notation as a picture | [The Score room](score.md), **Save** | An `.svg` file |
-| The song, to open again | **Save as a disk** in the menu of the song | A `.png` picture |
+| The song, to open again | **Save as disk** in the menu of the song | A `.png` picture |
 
 ## Exporting the song as sound
 

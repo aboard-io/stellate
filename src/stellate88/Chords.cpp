@@ -66,7 +66,7 @@ bool degreeRoot(const std::string& d, int key, const std::string& scale, int& ro
 
 bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats, const KeyOctave* oct) {
     beats = 4;
-    if (j.isString()) { const bool ok = parseChord(j.str(), key, scale, out); if (ok && oct != nullptr) out = oct->put(out); return ok; }
+    if (j.isString()) return parseChord(j.str(), key, scale, out, oct);
     if (!j.isObject()) return false;
     Chord c;
     bool minor = false;
@@ -179,7 +179,9 @@ Json chordToJson(const std::string& tok, int beats) {
 
 int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out, int per) {
     low = std::clamp(low, 0, 115);
-    const int bassNote = low + ((c.bass - low) % per + per) % per;
+    int bassNote = low + ((c.bass - low) % per + per) % per;
+    if (bassNote > 127) bassNote -= per;
+    if (bassNote < 0) return 0; // no key of this class, even at the bottom
     int pcs[maxTones], np = 0;
     for (int k = 0; k < c.n; ++k) {
         const int pc = ((c.root + c.tones[k]) % per + per) % per;

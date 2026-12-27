@@ -46,7 +46,7 @@ const scaleOf = (/** @type {CommandCtx} */ c) => /** @type {{ key: number, scale
 /** the pitches of the chord at a step, from N up: the song's, if N is in it, else the scale's own on N, else the song's above N
  * @param {CommandCtx} c @param {number} s @param {number} n */
 const pitchesAt = (c, s, n) => {
-  const o = M.octave(c.s, c.tr), per = o ? o.per : 12, ch = songChord(c, s), at = o && ch ? window.S88Octave.chord(ch, c.s, c.tr) : null, p = o ? null : M.chordPcs(ch, c.s.key || 0, c.s.scale || 'MAJOR'), pcs = at ? [...new Set(at.tones.map((/** @type {number} */ x) => (at.root + x) % per))] : p ? [...new Set(p.tones.map((/** @type {number} */ x) => (p.root + x) % 12))] : [];
+  const o = M.octave(c.s, c.tr), per = o ? o.per : 12, ch = songChord(c, s), at = (o || M.octave(c.s)) && ch ? window.S88Octave.chord(ch, c.s, c.tr) : null, p = o ? null : M.chordPcs(ch, c.s.key || 0, c.s.scale || 'MAJOR'), pcs = at ? [...new Set(at.tones.map((/** @type {number} */ x) => (at.root + x) % per))] : p ? [...new Set(p.tones.map((/** @type {number} */ x) => (p.root + x) % 12))] : [];
   const up = () => { const out = []; for (let q = n; q <= 127 && out.length < pcs.length; ++q) if (pcs.includes(q % per)) out.push(q); return out; };
   if (pcs.includes(n % per)) return up();
   const own = H.rollPitches(n, /** @type {any} */ (o ? { ...c.s, tuning: c.tr.tuning || c.s.tuning } : scaleOf(c)), 'TRIAD').filter((/** @type {number} */ q) => q >= 0 && q <= 127);

@@ -343,7 +343,7 @@ The song carries the program with it. [Mangles in SPL](spl-mangles.md) describes
 - A mangle that does not fit the kind of track does nothing. An arpeggio on a drum track is an example.
 - A bar on one track can have at most 384 notes after the mangles.
 - The score shows the pattern, not the result of its mangles.
-- A pattern can play in several parts of the song. A lane or a mangle then works in all of them. **Make this one different** gives the part a pattern of its own.
+- A pattern can play in several parts of the song. A lane or a mangle then works in all of them. **Make unique** gives the part a pattern of its own.
 
 ## Related topics
 

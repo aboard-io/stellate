@@ -42,12 +42,26 @@ window.S88Host.use({
   },
 });
 
+/** The site has a newer release than this page: said until it is put away, and again when something is wanted that this page can no longer
+ * have. What plays goes on. The song is kept as it is now, and the reload opens it where it was */
+let shown = /** @type {HTMLElement | null} */ (null), away = -1e9;
+function newer() {
+  document.title = msg('app-title-update-ready');
+  dispatchEvent(new Event('s88newer'));
+  if (shown?.isConnected || performance.now() - away < 3000) return;
+  const { h } = window.S88Plain, words = msg('app-a-newer-one-is-ready');
+  shown = h('div', { class: 'say alone newer', onclick: () => { shown?.remove(); away = performance.now(); } }, h('span', null, words),
+    h('button', { type: 'button', class: 'pl-b', onclick: ev => { ev.stopPropagation(); location.reload(); } }, msg('app-reload')));
+  document.body.append(shown); window.S88Keymaps?.announce(words);
+}
+if (window.S88Later) window.S88Later.onNewer = newer;
+
 /** Ask for the offline copy once the page is up: it fetches everything, so the sounds go first. Not in the apps or a plug-in, which have their own files */
 async function offline() {
   const workers = navigator.serviceWorker, build = document.documentElement.dataset.build, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (window.__JUCE__ || window.top !== window || !workers || !(location.protocol === 'https:' || local)) return;
   if (build !== 'dev') {
-    workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; document.title = msg('app-title-update-ready'); g().say(msg('app-a-newer-one-is-ready')); });
+    workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; window.S88Later.newer(); });
     const ask = () => workers.controller && workers.controller.postMessage('stellate.build'); workers.addEventListener('controllerchange', ask); ask();
   }
   try { await window.S88.ready; if (window.S88Web && window.S88Web.banks) await window.S88Web.banks(); await workers.register('sw.js?editor=1', { updateViaCache: 'none' }); } catch { /* no offline copy here, as in a private window: nothing else is lost by it */ }

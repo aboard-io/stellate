@@ -283,11 +283,15 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
             if (p2 == "level") return make(MIX_GRP_LEVEL, g);
             if (p2 == "pan") return make(MIX_GRP_PAN, g);
             if (p2 == "fbLoop") return make(MIX_GRP_FBLOOP, g);
+            if (p2 == "vca") return make(MIX_GRP_VCA, g);
             if (p2 == "mute") return make(MIX_GRP_MUTE, g);
             if (p2 == "solo") return make(MIX_GRP_SOLO, g);
         } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
             const int s = path[size_t(3)].integer(-1);
             if (s >= 0 && s < numFx) return make(MIX_GRP_SEND, g, s);
+        } else if (n == 4 && p2 == "eq" && path[size_t(3)].isString()) {
+            const int ei = eqFieldIndex(path[size_t(3)].str(""));
+            if (ei >= 0) return make(MIX_GRP_EQ, g, ei);
         } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
             const int k = path[size_t(3)].integer(-1);
             const std::string p4 = path[size_t(4)].str("");
@@ -326,12 +330,29 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
 }
 } // namespace
 
+// a sound's setting that goes from one end to the other without a step, as the engine knows it (Turning.h): tracks.t.patch.cut,
+// tracks.t.patch.ops.k.level, and a pad's, tracks.t.kit.p....; false: any other
+static bool turnOf(const Json& path, TurnKey& k) {
+    size_t at = 3;
+    k = {};
+    k.b = path[size_t(1)].integer(-1);
+    k.c = k.d = -1;
+    if (path[size_t(2)].str("") == "kit") k.c = path[at++].integer(-2);
+    if (k.b < 0 || k.c < -1) return false;
+    const bool op = path[at].str("") == "ops";
+    if (op) { k.d = path[at + 1].integer(-1); if (k.d < 0) return false; at += 2; }
+    if (path.size() != at + 1) return false;
+    k.field = soundField(path[at].str(""), op);
+    return k.field >= 0;
+}
+
 bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
     std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
+    std::vector<TurnKey> turned; // (a sound's settings that a hand moves)
     std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
     std::vector<std::pair<int, int>> fourths;   // (and the Fourth Hand's)
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
@@ -367,6 +388,7 @@ bool Studio::setValues(const Json& edits) {
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "tabletop" && e[size_t(1)].isString()) { tabletops.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "fourth" && e[size_t(1)].isString()) { fourths.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
+        if (TurnKey k; inPatch && e[size_t(1)].isNumber() && turnOf(path, k)) turned.push_back(k);
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -444,6 +466,7 @@ bool Studio::setValues(const Json& edits) {
     *last = s;
     auto snap = std::make_unique<Snapshot>();
     snap->song = std::move(s);
+    snap->turned = std::move(turned);
     snap->bank = bnk;
     lookUp(*snap);
     bool clips = false;

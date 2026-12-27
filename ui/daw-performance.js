@@ -10,8 +10,8 @@ function keep(g, el) {
   const result = C.exec('track.capture',{ t,bar });
   if (!result) return g.say(msg('keep-room'));
   if (!result.bpm) return g.paint();
-  const choose = (label,tempo,rate) => ({
-    label, note:window.S88Units.bpm(M.bpmIn(result.bpm*rate)),
+  const choose = (tempo,rate,label = window.S88Units.bpm(M.bpmIn(result.bpm*rate))) => ({
+    label,
     go:() => {
       if (!C.exec('track.capture',{ t,bar,tempo })) g.say(msg('keep-room'));
       g.paint();
@@ -19,10 +19,8 @@ function keep(g, el) {
   });
   menu(el,[
     { head:M.song.tracks[t].name },
-    { head:result.first ? msg('keep-pickup',{ ms:result.first }) : msg('keep-first') },
-    choose(msg('keep-guess'),'use',1), choose(msg('keep-half'),'half',.5),
-    choose(msg('keep-double'),'double',2),
-    choose(msg('keep-tempo'),'keep',M.song.bpm/result.bpm),
+    choose('use',1), choose('half',.5), choose('double',2),
+    choose('keep',M.song.bpm/result.bpm,msg('keep-tempo')), '-',
     { label:msg('app-cancel'), go:() => {} }
   ],{ label:msg('keep-playing') });
 }
@@ -54,14 +52,13 @@ function trackItems(g,t) {
   const from = g.secStart(g.U.k) + 1;
   const run = (id, range) => printTrack(g,t,id,range);
   return [
-    tr.freeze && { head:frozen(tr) },
     tr.freeze && { label:msg('print-thaw'), go:() => g.act('track.unfreeze',{ t }) },
-    (!tr.freeze || tr.freeze.stale) && { label:msg('print-freeze'), note:msg('print-inside'),
+    (!tr.freeze || tr.freeze.stale) && { label:msg(tr.freeze ? 'print-refreeze' : 'print-freeze'),
       go:() => run('track.freeze') },
     { label:msg('print-bounce'), off:M.song.tracks.length >= A.maxTracks(),
       go:() => run('track.bounceInPlace') },
-    sec && { label:msg('print-part'), note:g.secName(g.U.k), off:M.song.tracks.length >= A.maxTracks(),
-      go:() => run('track.bounceInPlace',{ from,to:from + g.secBars(sec) - 1 }) }, '-'
+    sec && { label:msg('print-part'), off:M.song.tracks.length >= A.maxTracks(),
+      go:() => run('track.bounceInPlace',{ from,to:from + g.secBars(sec) - 1 }) }
   ];
 }
 window.S88Performance = { keep, tempoItems, trackItems, frozen,

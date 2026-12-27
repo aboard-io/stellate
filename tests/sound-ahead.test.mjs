@@ -19,7 +19,7 @@ async function ahead(want) {
   vm.runInContext(text('sound-ahead.js'), W);
   const C = vm.createContext({ ...common, Atomics, AudioWorkletProcessor: class {}, registerProcessor: (_, c) => { Thin = c; } }); vm.runInContext(text('sound-ahead.js'), C);
   const thin = new Thin({ processorOptions: { sab } }), post = d => { Atomics.add(H, SENT, 1); nap(() => W.onmessage({ data: d })); };
-  W.onmessage({ data: { type: 'ahead', sab, rate: 48000 } }); await new Promise(r => setTimeout(r, 20));
+  W.onmessage({ data: { type: 'ahead', sab, rate: 48000, files: ['clockin.js', 'worklet.js'] } }); await new Promise(r => setTimeout(r, 20));
   const read = (blocks, feed = true) => { const out = new Float32Array(blocks * 256), l = new Float32Array(128), r = new Float32Array(128);
     for (let k = 0; k < blocks; ++k) { l.fill(0); r.fill(0); thin.process([[]], [[l, r]]); C.currentFrame += 128; C.currentTime = C.currentFrame / 48000; out.set(l, k * 256); out.set(r, k * 256 + 128); if (feed) post({ type: 'nothing' }); }
     return out; };
@@ -48,8 +48,9 @@ for (const want of [4, 15, 68]) {
   assert.equal(a.status().at(-1).transport.playing, false);
   a.post(call('play')); a.read(200);
   // none ready for four blocks: down, silent, up, each without a step
-  a.read(100); const far = a.H[MADE] - a.H[READ]; a.read(far - 1, false); const z = a.read(6, false), dry = a.H[7]; assert.equal(dry, 5);
+  a.H[10] = 1; a.read(100); const far = a.H[MADE] - a.H[READ]; a.read(far - 1, false); const z = a.read(6, false), dry = a.H[7]; assert.equal(dry, 5);
   assert.equal(top(z, 512, 1536), 0, 'silent'); a.post({ type: 'nothing' }); const up = a.read(100); assert.ok(step(z) < 0.1 && step(up) < 0.1); assert.equal(a.H[7], 5);
+  const log = a.said.filter(d => d.type === 'status' && d.glitches).flatMap(d => d.glitches.items); assert.deepEqual(log.filter(g => g.kind === 'dry').map(g => g.blocks), [5], 'and the log has it');
 }
 { // fewer wanted: none is dropped, no more are made until as many are left
   const a = await ahead(68); a.post({ type: 'nothing' }); assert.equal(a.H[MADE], 68); a.H[WANT] = 4; const made = a.H[MADE]; a.read(60); assert.equal(a.H[MADE], made); a.read(20); assert.equal(a.H[MADE] - a.H[READ], 4); }

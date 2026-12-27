@@ -86,23 +86,46 @@ const controls = vars => [...vars.values()].flatMap(v => root.S88DocCells.contro
 function editor({ src, changed, run }) {
   const Ide = root.S88Ide, ta = h('textarea', { spellcheck: false, autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': msg('script-script'), 'data-k': 'script-text' }), code = h('pre', { 'aria-hidden': 'true' }), gut = h('div', { class: 'gut', 'aria-hidden': 'true' }), pop = h('div', { class: 'comp', role: 'listbox', id: 'spl-words', hidden: true, 'aria-label': msg('script-what-can-come-here') });
   const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine(bad.line) }), page = h('div', { class: 'page' }, code, ta, pop), el = h('div', { class: 'ed', 'data-scroll': 'script' }, gut, page); let bad = null, timer = 0, items = [], at = 0, rep = 0;
+  const narrow = matchMedia('(max-width: 820px)');
+  const wrap = () => {
+    ta.wrap = narrow.matches ? 'soft' : 'off';
+    if (narrow.matches) el.scrollLeft = ta.scrollLeft = 0;
+    pop.hidden = true;
+  };
+  wrap();
+  narrow.addEventListener('change', wrap);
+  // The caret is in a transparent textarea. Measure its place in the matching
+  // highlighted line, where a long word may have wrapped several times.
+  function caret(row, column) {
+    const line = code.children[row], nodes = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
+      if (column > n.length) { column -= n.length; continue; }
+      const r = document.createRange();
+      r.setStart(n, column);
+      r.collapse(true);
+      const box = r.getBoundingClientRect(), origin = page.getBoundingClientRect();
+      if (box.height) return { x: box.left - origin.left, y: box.bottom - origin.top };
+    }
+    return { x: 0, y: line.offsetTop + line.offsetHeight };
+  }
   const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; };
   const show = b => { bad = b && b.line >= 0 ? b : null; says.hidden = !bad; if (bad) says.textContent = bad.line ? msg('script-error-at-line', { line: bad.line, error: plain(bad.error) }) : plain(bad.error); draw(); };
   const check = () => { const r = Ide.analyze(ta.value, ta.value, 'full', null, 'SCRIPT', {}); show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }); };
-  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, (n - 4) * lineH()); };
+  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, narrow.matches ? (code.children[n - 1]?.offsetTop || 0) - 3 * lineH() : (n - 4) * lineH()); };
   const lineH = () => parseFloat(getComputedStyle(code).lineHeight), hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
   const put = (text, back = 0) => { if (back) ta.setSelectionRange(ta.selectionStart - back, ta.selectionEnd); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
   const take = i => { const x = items[i]; hide(); if (x) { ta.focus(); put(x.insert, x.replace || 0); hide(); } };
   function suggest(force) { const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return hide(); const r = Ide.getCompletions(ta.value, pos, ta.value, '', 'SCRIPT', 'spl'); if (!force && !r.word) return hide(); items = r.items.filter(x => x.insert).slice(0, 8); if (!items.length) return hide(); at = 0; rep = r.word.length;
     const line = ta.value.slice(0, pos).split('\n'), px = parseFloat(getComputedStyle(code).fontSize) * 0.602; pop.replaceChildren(...items.map((x, i) => h('div', { role: 'option', id: 'spl-w' + i, 'aria-selected': String(!i), onpointerdown: e => { e.preventDefault(); take(i); } }, h('b', null, x.label), h('small', null, plain(x.doc || (x.sig !== x.label ? x.sig : '') || '')))));
-    pop.hidden = false; const y = line.length * lineH() + 12, left = Math.max(0, (line[line.length - 1].length - rep) * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
+    const column = line.at(-1).length, point = narrow.matches && caret(line.length - 1, column);
+    pop.hidden = false; const y = point ? point.y : line.length * lineH() + 12, left = Math.max(0, (point ? point.x : column * px) - rep * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
   ta.addEventListener('input', e => { bad = null; draw(); changed(ta.value); clearTimeout(timer); timer = setTimeout(check, 350); if (e.inputType && /^insertText|^delete/.test(e.inputType)) suggest(); else hide(); });
   ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', hide);
   ta.addEventListener('keydown', e => { const cmd = e.metaKey || e.ctrlKey; e.stopPropagation(); // (the page's own keys play notes and leave the room: not while a script is being typed)
     if (!pop.hidden) { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); at = (at + d + items.length) % items.length; [...pop.children].forEach((c, i) => { c.setAttribute('aria-selected', String(i === at)); if (i === at) c.scrollIntoView({ block: 'nearest' }); }); ta.setAttribute('aria-activedescendant', 'spl-w' + at); return; } if ((e.key === 'Enter' || e.key === 'Tab') && !cmd) { e.preventDefault(); take(at); return; } if (e.key === 'Escape') { hide(); return; } if (/^Arrow|Home|End/.test(e.key)) hide(); }
     if (cmd && e.key === 'Enter') { e.preventDefault(); run(); } else if (e.ctrlKey && e.key === ' ') { e.preventDefault(); suggest(true); } else if (e.key === 'Escape') { const b = el.closest('.nroom').querySelector('[data-k=script-run]'); if (b) b.focus(); }
     else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put('  '); } else if (e.key === 'Enter' && !cmd) { const line = ta.value.slice(0, ta.selectionStart).split('\n').pop(), ind = /^ */.exec(line)[0], deep = /^\s*(for|if|else|while|repeat|def|effect|mangle|voice|chain|fused|per_block)\b/.test(line) && !/\bend\s*$/.test(line) ? '  ' : ''; if (ind || deep) { e.preventDefault(); put('\n' + ind + deep); } } });
-  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, get value() { return ta.value; } };
+  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, close() { narrow.removeEventListener('change', wrap); clearTimeout(timer); }, get value() { return ta.value; } };
 }
 
 // ---- the console: one line at a time, on the open song
@@ -160,9 +183,12 @@ root.S88Rooms.made.script = async (el, g, id) => {
     // (a slider moved: this run takes the place of the last one, if nothing has been done since)
     const replace = again && last && last === M.song;
     if (replace) C.exec('edit.undo', {});
+    const before = D.history.at(-1);
     const r = await runHere(g, ed.value, values, mine);
     if (replace && !r.ok) C.exec('edit.redo', {});
-    last = r.ok ? M.song : null;
+    // A script can succeed without making an undo step. In that case a
+    // slider must leave the user's preceding edit alone.
+    last = r.ok && D.history.at(-1) !== before ? M.song : null;
     settle('run', r);
     g.paint();
   }
@@ -234,15 +260,16 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }, 1);
   const more = at => menu(at, [
     { label: msg('script-new-script'), go: () => g.enter('room:script') },
-    ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine,
-      go: () => g.enter('spl:mine/' + n) })),
     { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } },
     { label: msg('script-this-song-as-a-script'), go: () => start(root.S88SongSpl.write(M.song)) },
     '-', { label: msg('script-open-a-file'), go: file },
     { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
       name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
     '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
-    mine && { label: msg('macro-key'), note: own.key(mine), go: () => bind(at) },
+    ...own.all().length ? [{ head: msg('decks-yours') }, ...own.all().map(n => ({
+      label: n, on: n === mine, go: () => g.enter('spl:mine/' + n) }))] : [],
+    mine && '-',
+    mine && { label: msg('macro-key'), keys: own.key(mine), go: () => bind(at) },
     mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
       if (!C.exec('macro.delete', { name: mine })) return;
       first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
@@ -251,6 +278,6 @@ root.S88Rooms.made.script = async (el, g, id) => {
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
   el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el)); draw();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

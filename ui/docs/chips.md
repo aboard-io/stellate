@@ -44,9 +44,8 @@ To hear one voice play a chord:
 
 1. Click a note of a melodic track, to choose the track.
 2. Show the browser with the button at the left of the bar, or press B.
-3. Type `chip major chord` in the field **Search sounds, effects, songs**.
+3. Type `chip major chord` in the field **Search**.
 4. Click **Chip major chord**.
-5. Click **Use on**, which has the name of the track after it.
    The notes of the chord follow each other every 20 ms.
 
 [`chip.start`](ref/cmd-chip.md#chip-start) puts one of nine ready chips on the sound that a track has. To do it on the open song, type two lines at the end of [its script](tracks.md#running-a-command-on-the-open-song):

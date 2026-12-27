@@ -37,10 +37,11 @@ function build(M) {
   // ===================================================================== the song (docs/STELLATE88.md section 1)
   // an envelope's MSEG (section 64): with points (each [ms, level 0..100, curve -100..100]) they replace A D S R; sus, ls
   // and le name points (-1 none), loop NONE, REPEAT, ALTERNATE or HOLD, inv turns it upside down; beats: the points' times are
-  // thousandths of a beat, and not ms (sent to the engine as ms: S88D.envPlayed)
+  // thousandths of a beat, and not ms (sent to the engine as ms: S88D.envPlayed). over: laid over a sound that shapes its own notes
+  // (os/core/envelope-kinds.js); ring: the sound plays on under its release, and does not end as the instrument does
   const env = obj({ a: num(0, 60000, 2), d: num(0, 60000, 400), s: num(0, 100, 80), r: num(0, 60000, 300),
     pts: arr(arr(num(-100, 60000, 0), 3, 3), 0, 16), sus: int(-1, 15, -1), ls: int(-1, 15, -1), le: int(-1, 15, -1),
-    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0), beats: bit(0) });
+    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0), beats: bit(0), over: bit(0), ring: bit(0) });
   // a stage goes to a frame (to), or on a cube to a point (x, y, z 0..127, no `to`): the engine's Op::Stage
   const stage = obj({ to: int(0, 63, 2), x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 64, 0) });
   // morph.from: a frame, or a point on a cube ({x, y, z} 0..127)
@@ -111,8 +112,11 @@ function build(M) {
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
   // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)
   // rate under 0: slower than 50 s a cycle; phase: where in its cycle it starts, degrees
+  // pts: DRAWN's points, in place of its steps: [place in the turn 0..1000, level, bend of the line into it]. skew: where the turn's
+  // middle is. wait: ms before it begins (delay: how long it then takes to come in). once: one turn a note. share: one for all the notes
   const lfo = obj({ shape: int(0, 13, 0), rate: num(-64, 127, 50), phase: num(0, 360, 0), div: int(0, 20, 0), delay: num(0, 10000, 0), retrig: bit(1), uni: bit(0),
-    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0) });
+    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0),
+    pts: arr(arr(int(-100, 1000, 0), 3, 3), 0, 16), skew: num(-100, 100, 0), wait: num(0, 10000, 0), once: bit(0), share: bit(0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
   const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(Object.assign(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), { also: (/** @type {any} */ v) => typeof v === 'string' && !!M.destOf?.(v) }), int(0, 24, 0)), amt: num(-100, 100, 0),

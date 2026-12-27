@@ -23,14 +23,38 @@ const SineTable sineTable;
 constexpr float VOICE_HEADROOM = 16.f;
 
 namespace {
-float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo, float posAdd) {
-    const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, L.rate < 0 ? LFO_RATE_LOW : 0, 127) / 127 * 12); // (a rate set under 0: slower than 50 s)
+double lfoHz(const Lfo& L, float rateAdd, double bpm, Memo& memo) {
+    return L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, L.rate < 0 ? LFO_RATE_LOW : 0, 127) / 127 * 12); // (a rate set under 0: slower than 50 s)
+}
+// DRAWN's points at P, 0..1 of the turn: the line into the first comes round from the last
+float lfoPoints(const Lfo& L, double p) {
+    const float x = float(p * 1000);
+    int i = 0;
+    while (i < L.nPts && float(L.pts[size_t(i)].x) <= x) ++i;
+    const LfoPoint &a = L.pts[size_t(i > 0 ? i - 1 : L.nPts - 1)], &b = L.pts[size_t(i < L.nPts ? i : 0)];
+    const float x0 = float(a.x) - (i > 0 ? 0.f : 1000.f), x1 = float(b.x) + (i < L.nPts ? 0.f : 1000.f);
+    const float f = x1 > x0 ? msegCurve((x - x0) / (x1 - x0), float(b.bend) / 100) : 1.f;
+    return (float(a.y) + float(b.y - a.y) * f) / 100;
+}
+// the throw of an LFO that is shared, for its turn N: the same for whoever asks
+float lfoThrow(int64_t n, int k) {
+    uint32_t h = uint32_t(n) * 2654435761u ^ (uint32_t(k) + 1) * 0x9E3779B9u;
+    h ^= h >> 16; h *= 0x85EBCA6Bu; h ^= h >> 13; h *= 0xC2B2AE35u; h ^= h >> 16;
+    return float(h >> 8) / float(1 << 23) - 1;
+}
+// along: the seconds that a rounded one has gone on (dt, but for a shared one, whose place is set from outside: its dt is 0).
+// last: what a rounded one gave last, or null; fresh: it has given nothing yet
+float lfoValue(const Lfo& L, double hz, double* ph, float* hold, int k, double lfoT, double dt, uint32_t r, float posAdd, double along, float& last, bool fresh) {
+    const bool waits = L.wait > 0 && lfoT * 1000 < L.wait;
+    if (waits && (L.retrig || L.once)) dt = 0; // (its turn begins when it does)
     double prev = ph[k];
     double p = ph[k] + hz * dt;
-    p -= std::floor(p);
+    if (L.once) p = std::min(p, 1 - 1e-9); else p -= std::floor(p);
     ph[k] = p;
-    if (L.phase > 0) { prev += L.phase; prev -= std::floor(prev); p += L.phase; p -= std::floor(p); }
+    if (L.phase != 0) { const float at = L.phase / 360; prev += at; prev -= std::floor(prev); p += at; p -= std::floor(p); }
     if (p < prev) { hold[k + 2] = hold[k]; hold[k] = float(r >> 8) / float(1 << 23) - 1; }
+    if (waits) return 0;
+    if (L.skew != 0) { const double c = 0.5 + double(L.skew) / 200 * 0.98; p = p < c ? p / c * 0.5 : 0.5 + (p - c) / (1 - c) * 0.5; }
     float y = 0;
     // a closed-form shape a route to LFO n SHAPE moves is read from LFO SHAPES, from its place (docs/CUBE.md)
     const int place = lfoPlace(L.shape);
@@ -48,7 +72,8 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
     case 9: y = float(std::fabs(s88m::sin(PI * p)) * 2 - 1); break;
     case 10: y = float((s88m::exp(p * 4) - 1) / (s88m::exp(4.0) - 1) * 2 - 1); break;
     case 11:
-        if (L.nSteps > 0) { // the drawn steps (section 31), each glided into from the last over GLIDE of a step
+        if (L.nPts > 0) y = lfoPoints(L, p);
+        else if (L.nSteps > 0) { // the drawn steps (section 31), each glided into from the last over GLIDE of a step
             const double x = p * L.nSteps;
             const int i = std::min(L.nSteps - 1, int(x));
             const float cur = L.steps[size_t(i)] / 100, g = L.glide / 100, f = float(x - i);
@@ -74,8 +99,13 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
         break;
     default: break;
     }
+    if (L.glide > 0 && L.shape != LFO_GLIDESH && !(L.shape == LFO_DRAWN && L.nPts == 0)) { // (those two glide from step to step)
+        const double g = double(L.glide) / 100;
+        last = fresh ? y : last + (y - last) * float(1 - s88m::exp(-along * hz / (0.35 * g * g)));
+        y = last;
+    } else last = y;
     if (L.uni) y = (y + 1) / 2;
-    return y * (L.delay > 0 ? float(clampd(lfoT * 1000 / L.delay, 0, 1)) : 1.f);
+    return y * (L.delay > 0 ? float(clampd((lfoT * 1000 - L.wait) / L.delay, 0, 1)) : 1.f);
 }
 
 inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
@@ -91,9 +121,16 @@ inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
         const float sus = e.s / 100;
         s.env += (sus - s.env) * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, e.d * sr / 1000)));
     } else if (s.st == 4) {
-        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : std::max(e.r, s.ring)) * sr / 1000)));
+        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : e.ring ? e.r : std::max(e.r, s.ring)) * sr / 1000)));
         if (s.env < 2e-4f + leak) { s.env = 0; s.st = 0; s.done = true; }
     }
+}
+
+// an envelope over an instrument that shapes its own notes: is there one, and its step. Key up without a release of its own, it stays
+// where it has come to, and the instrument ends the note as it does
+inline bool laidOver(const Env& e) { return e.over || e.m.n > 0; }
+inline void layOver(OpState& s, const Env& e, int n, float leak, double sr) {
+    if (s.st != 4 || e.ring || e.m.n > 0) envStep(s, e, n, leak, sr);
 }
 
 const double DAC_RATES[4] = { 0, 32000, 22050, 11025 };
@@ -395,6 +432,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
     v.rnd = srand(t);
     v.lfoT = 0;
+    v.lfoNew = 15;
     v.fresh = true;
     v.lfoAdd[0] = v.lfoAdd[1] = v.lfoAdd[2] = v.lfoAdd[3] = 0;
     v.lfoPosAdd[0] = v.lfoPosAdd[1] = v.lfoPosAdd[2] = v.lfoPosAdd[3] = 0;
@@ -410,7 +448,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.body = {};
     for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = v.n9InEnv[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
-        if (P.lfoUsed[k] && P.lfo[size_t(k)].retrig) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
+        if (P.lfoUsed[k] && (P.lfo[size_t(k)].retrig || P.lfo[size_t(k)].once)) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
     v.panOff = P.panMode == 1 ? (rt.altPan = -rt.altPan) * w * 0.8f : P.panMode == 2 ? srand(t) * w : P.panMode == 3 ? clampf(float(note - 60) / 24, -1, 1) * w : 0;
     const float macroAge = tr.mode == MODE_DRUMS ? tr.patch.age : 0;
@@ -853,12 +891,14 @@ void Engine::release(Voice& v, bool fast) {
     if (v.held) v.liftedAt = sampleClock + uint64_t(std::max(0, blockPos));
     v.held = false;
     v.released = true;
-    for (auto& c : v.choirs) if (c) c->release();
+    // (a voice whose release is its envelope's sings on under it)
+    const auto sungOut = [&](int i) { return !fast && cur != nullptr && patchOf(v).ops[size_t(i)].env.ring; };
+    for (int i = 0; i < numOps; ++i) if (v.choirs[i] && !sungOut(i)) v.choirs[i]->release();
     const bool singing = v.spOn && !v.spDone && !fast;
     for (int i = 0; i < numOps; ++i) {
         OpState& s = v.ops[i];
         // the choir lets its envelope go when the word's last sounds are sung
-        if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)])) continue;
+        if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)]) && !sungOut(i)) continue;
         if (s.st && s.st < 4) s.st = 4;
         if (fast) s.fast = true;
         // (a bow leaves the string ringing: BowPlayer.h)
@@ -957,10 +997,31 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
     const bool horn = P.player > 0 && P.ops[0].type == OP_BRASS && P.ops[0].wave != 5 && v.gesture.slot >= 0 && v.gesture.hit.on;
     const touch::Lipped lipped = horn ? touch::lipped(v.gesture.hit, P.ops[0].wave, P.player * .02f) : touch::Lipped {};
-    float lv0 = lfoValue(P.lfo[0], horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[0], v.lfoPosAdd[0]);
-    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[1], v.lfoPosAdd[1]);
-    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
-    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
+    const auto lfo = [&](int k, float rateAdd) {
+        const Lfo& L = P.lfo[size_t(k)];
+        double* ph = v.lfoPh + (k & 2);
+        float* hold = v.lfoHold + (k & 2) * 2;
+        const double hz = lfoHz(L, rateAdd, bpm, v.mLfo[k]);
+        const bool shared = L.share && !L.retrig && !L.once && v.layer < 0 && v.pad < 0;
+        if (shared) {
+            TrackRt::Turns& T = rt.lfoTurns[k];
+            const uint64_t now = sampleClock + uint64_t(i + n);
+            if (T.from != cardOrigin) { T.turns = 0; T.at = T.from = cardOrigin; }
+            const double turns = T.turns + double(int64_t(now - T.at)) / sr * hz;
+            if (now > T.at) { T.turns = turns; T.at = now; }
+            v.lfoPh[k] = turns - std::floor(turns);
+            const int64_t turn = int64_t(std::floor(turns + double(L.phase) / 360));
+            hold[k & 1] = lfoThrow(turn, k); hold[(k & 1) + 2] = lfoThrow(turn - 1, k);
+        }
+        const uint8_t bit = uint8_t(1 << k);
+        const float y = lfoValue(L, hz, ph, hold, k & 1, v.lfoT, shared ? 0 : dt, throwOf(v), v.lfoPosAdd[k], dt, v.lfoLag[k], v.lfoNew & bit);
+        if (!(L.wait > 0 && v.lfoT * 1000 < L.wait)) v.lfoNew = uint8_t(v.lfoNew & ~bit);
+        return y;
+    };
+    float lv0 = lfo(0, horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0]);
+    float lv1 = lfo(1, v.lfoAdd[1]);
+    float lv2 = P.lfoUsed[2] ? lfo(2, v.lfoAdd[2]) : 0.f;
+    float lv3 = P.lfoUsed[3] ? lfo(3, v.lfoAdd[3]) : 0.f;
     lv0 *= horn ? v.lfoAmt[0] - lipped.less * P.lfo[0].depth / 100 : v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(reg(v.t, v.note) - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };
@@ -1194,29 +1255,28 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (o.type == OP_DRUM) {
             // the circuit has its own envelopes; the operator's env.d scales them (above), a fast release fades it
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            s.env = s.dr.done ? 0.f : std::max(s.dr.amp, 0.05f) * s.gain;
+            const bool laid = laidOver(o.env);
+            if (laid) layOver(s, o.env, n, leak, esr);
+            else s.env = s.dr.done ? 0.f : std::max(s.dr.amp, 0.05f) * s.gain;
             if (s.dr.done || s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
             if (!s.done && A.out[k]) alive = true;
-            opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain;
+            opLv[k] = s.done ? 0 : o.level / 100 * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain * (laid ? s.env : 1.f);
         } else if (o.type >= OP_PHYS && kind::ownsEnvelope(o.type)) {
-            // (section 70) an FM voice's envelopes are its own: the operator's envelope and VEL are not applied, and the
-            // note lasts until its carriers have died away; a fast release (a stolen voice) fades it as a drum's.
-            // When Neural9 OP_BUILT carries an MSEG (o.env.m.n > 0), step msegStep so full multi-stage curves apply.
+            // (section 70) the model shapes its own notes: VEL is not applied, and the note lasts until the model has died away; a
+            // fast release (a stolen voice) fades it as a drum's. An envelope that a hand has set, or that has points, is laid over it
             if (s.fast) s.gain *= float(s88m::exp(-n / (0.008 * sr)));
-            const bool useMseg = (o.type == OP_BUILT && o.env.m.n > 0);
-            if (useMseg) {
-                envStep(s, o.env, n, leak, esr);
-                if (s.gain < 1e-3f) { s.done = true; s.st = 0; s.env = 0; }
-                if (!s.done && A.out[k]) alive = true;
-                opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
-            } else {
-                const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
-                const bool kOver = (o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type);
-                if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-                s.env = s.done ? 0.f : 1.f;
-                if (!s.done && A.out[k]) alive = true;
-                opLv[k] = s.done ? 0 : o.level / 100 * ol[k] * s.gain;
-            }
+            const bool drawn = o.env.m.n > 0, shared = para && A.out[k], builtDrawn = drawn && o.type == OP_BUILT;
+            const bool laid = !s.done && (builtDrawn || (!shared && (laidOver(o.env) || (o.env.ring && s.st == 4))));
+            if (!laid) s.env = 1.f;
+            else if (builtDrawn) envStep(s, o.env, n, leak, esr);
+            else layOver(s, o.env, n, leak, esr);
+            const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
+            const bool kOver = !builtDrawn && ((o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type));
+            if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
+            if (s.done) s.env = 0;
+            if (o.netUse) rt.nets.open(o.netUse->seat, laidOver(o.env) ? s.env : 1.f);
+            if (!s.done && A.out[k]) alive = true;
+            opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
         } else {
             if (para && A.out[k]) { // a key's gate: open in 2 ms; let go, shut in 8 ms (the last keys ring on through the shared release)
                 if (s.st == 1 || s.st == 2) s.env = std::min(1.f, s.env + float(n / (0.002 * sr)));

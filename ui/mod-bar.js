@@ -46,13 +46,13 @@ function chip(src) {
   const me = { e, src, show() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
     const n = none ? 0 : (p.mod || []).filter(r => V.uses(r, src)).length;
-    const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && JSON.stringify(l)].join('|');
+    const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && W.S88Moving?.chosen(t, pad) === i, i >= 0 && JSON.stringify(l)].join('|');
     if (now === key) return;
     key = now;
     name.replaceChildren(...(i >= 0 ? [h('i', null, msg('mod-lfo') + ' '), String(i + 1)] : [V.name(src)]));
     count.textContent = n || '';
     const used = n > 0;
-    e.classList.toggle('idle', !used);
+    e.classList.toggle('idle', !used); e.classList.toggle('chosen', i >= 0 && W.S88Moving?.chosen(t, pad) === i);
     if (!used) dot.style.display = 'none';
     e.setAttribute('aria-disabled', String(none));
     const of = pad >= 0 ? g.nice(M.song.tracks[t].kit[pad].name || '') : g.nice(tr?.name || '');
@@ -78,7 +78,7 @@ function chip(src) {
 function sheet(at, all) {
   const { t, pad, tr } = whose(), of = pad >= 0 ? tr.kit[pad].name : tr.name;
   const box = h('div', { class: 'mvsheet mvbar' }, h('h4', null, msg('mod-move-of', { name: g.nice(of || '') })),
-    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)), h('p', null, msg('mod-how')));
+    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)));
   P.menu(at, [box], { label: msg('mod-chips') });
 }
 

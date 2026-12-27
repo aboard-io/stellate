@@ -59,7 +59,7 @@ try {
   // a preset, and two versions side by side
   await key(id(0) + '.preset').click(); await p.getByRole('menuitemradio', { name: 'Four on the floor' }).click(); await rest(); assert.equal(await key(id(0) + '.preset').textContent(), 'Four on the floor'); assert.equal((await song(0)).p[3], 0);
   const original = await song(0);
-  await key(id(0) + '.preset').click(); await p.getByText('Compare two versions').click(); await rest();
+  await key(id(0) + '.preset').click(); await p.getByText('Compare A/B').click(); await rest();
   await key(id(0) + '.preset').click(); await p.getByText('Slow breath').click(); await rest();
   await key(id(0) + '.key').selectOption({ index: 0 });
   await p.locator('.ff-wider').click();
@@ -74,7 +74,7 @@ try {
   assert.deepEqual(await song(0), original);
   assert.ok(await p.locator('.ff-listen').isDisabled());
   await tidy(p, 'comparing'); await d.shot('pump-compare');
-  await key(id(0) + '.preset').click(); await p.getByText('Keep this one', { exact: false }).click(); await rest();
+  await key(id(0) + '.preset').click(); await p.getByText('Keep this version', { exact: false }).click(); await rest();
   const kept = await song(0); assert.equal(kept.mix, 37); assert.notDeepEqual(kept.p, original.p); assert.ok(!(kept.key >= 0));
   await d.undo(); await rest(); assert.deepEqual(await song(0), original);
   ok('A and B keep separate presets, Mix and trigger, then one Undo');
@@ -83,7 +83,7 @@ try {
   await key(id(0) + '.preset').click(); await p.getByRole('menuitemradio', { name: 'Four on the floor' }).click(); await key(id(0) + '.p.0.menu').click(); await d.shot('move-this'); const src = p.locator('[role^=menuitem]').filter({ hasText: /^LFO 1|Wave 1/i }).first();
   const label = (await src.textContent()).trim(); await src.click(); await rest(300); await d.shot('mover'); await p.keyboard.press('Escape'); await rest();
   assert.equal(await p.locator('.ff .ff-reach').count(), 1, 'its reach along the bar'); assert(await p.locator('.ff-pic .fs-ghost, .ff-pic .fs-reach').count() >= 1, 'and in the picture'); assert.equal(await p.locator('.ff-by button').first().textContent(), label); await tidy(p, 'moved'); await d.shot('moved');
-  await p.locator('.ff-by button').first().click(); await p.getByText('Take it off').click(); await rest(); assert.equal(await p.locator('.ff .ff-reach').count(), 0); ok(label + ' moves the depth, is named there, and is taken off there');
+  await p.locator('.ff-by button').first().click(); await p.getByText('Remove', { exact: true }).click(); await rest(); assert.equal(await p.locator('.ff .ff-reach').count(), 0); ok(label + ' moves the depth, is named there, and is taken off there');
 
   // off, more, listen, close
   await key(id(0) + '.on').click(); await rest(); assert.equal((await song(0)).on, 0); await d.shot('off'); await key(id(0) + '.on').click();
@@ -127,7 +127,7 @@ try {
     S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
   });
   await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Make room/ }).click();
-  await p.getByText('its kick').first().click(); await rest();
+  await p.getByText(/ · Kick/i).first().click(); await rest();
   const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
   await d.shot('kick');
 

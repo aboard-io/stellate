@@ -18,7 +18,7 @@ Table: The bar, from left to right
 | --- | --- |
 | The button at the left | Shows and hides [the browser](#the-browser). B does the same. |
 | The name of the song | Opens the menu of the song: [open, keep, rename, export](files.md), and **Chords**, **Perform** and **Video**. |
-| **Back to the start** | Puts the play line at the first bar. Return does the same. |
+| **Back to start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the track whose dot is lit. R does the same. |
 | **Loop** | Plays the bars that you marked over the bar numbers again and again. L does the same. |
@@ -105,7 +105,7 @@ Table: The rooms
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
 | **Chords** | [Chords](chords.md) for a whole part. | **Fill the window** in the menu with three dots in **Chords** |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **Write a new song…** in the menu of the song |
-| **Music of the world** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
+| **World music** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
 | **Tuning** | [Scales and tunings](tunings.md). | **Tuning** in the menu of the instrument, in the **Devices** tab |
 | **Inputs and outputs** | [The connections](recording.md) of the computer. | |
 | **Script** | [A script](spl.md), and the command line. | A script in the Library |

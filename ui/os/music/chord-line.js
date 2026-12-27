@@ -21,8 +21,13 @@ const SOL = /** @type {Record<string, string>} */ ({ Do: 'C', Re: 'D', 'R\u00e9'
 /** a name's letter and its sign: C, F#, Bb; as sung, Do Re Mi; and H, the B of Germany @param {string} w @param {any} [s] @returns {[string, string] | null} */
 const letter = (w, s) => {
   // (a key of the song's tuning between two names, as the page writes them: C\u00bd#m7, E\u2193)
-  const own = /^([A-H])((?:\u00bd?[#b]|[\u2191\u2193])*(?:\u00bd[#b]|[\u2191\u2193]))(.*)$/.exec(w), o = own && root.S88.octave?.(s), k = o ? o.spelt(own[1].replace('H', 'B') + own[2]) : null;
-  if (own) return k == null ? null : [/** @type {any} */ (o).written(k), own[3]];
+  const own = /^([A-Ha-h])((?:\u00bd?[#b]|[\u2191\u2193^v])*(?:\u00bd[#b]|[\u2191\u2193^v]))(.*)$/.exec(w), o = own && root.S88.octave?.(s), k = o ? o.spelt(own[1].toUpperCase().replace('H', 'B') + own[2]) : null;
+  if (own) {
+    if (!o || k == null) return null;
+    // Across a twelfth the nearest pitch name can refer to a different key.
+    const written = o.fifth ? o.written(k) : own[1].toUpperCase().replace('H', 'B') + own[2].replace(/\u00bd#|\u2191/g, '^').replace(/\u00bdb|\u2193/g, 'v');
+    return [written, own[3]];
+  }
   const sung = /^(Do|R[e\u00e9]|Mi|Fa|Sol|La|Si)([#b]?)(?![a-z]*[A-Z]?[iu])(.*)$/.exec(w), n = /^([A-Ha-h])([#b]?)(.*)$/.exec(w);
   if (sung && H.parseKind(sung[3]) && !(n && H.parseKind(n[3]))) return [SOL[sung[1]] + sung[2], sung[3]];
   return n && [n[1].toUpperCase().replace('H', 'B') + n[2], n[3]];
@@ -49,7 +54,7 @@ function one(word, s) {
   }
   const six = /^(It|Fr|Ger)\+?6$/.exec(w); if (six) return { deg: degreeAt(8, s), q: SIXTH[six[1]], beats: 4, inv: 0 };
   if (/^N6?$/.test(w)) return { deg: degreeAt(1, s), q: 'MAJ', beats: 4, inv: w === 'N6' ? 1 : 0 };
-  const cut = /^(.*?)(?:\/([A-Ha-h][#b]?|DEG))?$/.source.replace('DEG', DEG), [, name, low] = new RegExp(cut).exec(w) || [];
+  const cut = /^(.*?)(?:\/([A-Ha-h](?:\u00bd?[#b]|[\u2191\u2193^v])*|DEG))?$/.source.replace('DEG', DEG), [, name, low] = new RegExp(cut).exec(w) || [];
   const d = new RegExp('^(' + DEG + ')(.*)$').exec(name), num = /^([b#]?)([1-7])(?!\d*x)(.*)$/.exec(name);
   /** @type {Chord | null} */ let c = null; let inv = 0;
   // (a degree goes first: no chord's letter is an I or a V)
@@ -68,7 +73,10 @@ function one(word, s) {
     const home = { key: H.rootPc({ deg: low.replace(/[iv]+/, x => x.toUpperCase()) }, s), scale: /[iv]/.test(low) ? 'HARMONIC MIN' : 'MAJOR' }, r = H.rootPc({ deg: c.deg }, home) - (s.key || 0), f = H.family(c.q);
     c.deg = degreeAt(r, s, f.dim || f.dominant);
   } else if (low) {
-    const bass = (low[0].toUpperCase().replace('H', 'B')) + low.slice(1), up = mod(H.rootPc({ root: bass }, s) - H.rootPc(c, s)), at = tonesOf(c).map(mod).indexOf(up);
+    const parsed = letter(low, s); if (!parsed || parsed[1]) return null;
+    const bass = parsed[0], o = root.S88.octave?.(s), keyed = o?.put({ ...c, bass });
+    const at = o && keyed ? keyed.tones.findIndex((/** @type {number} */ t) => (keyed.root + t - keyed.bass) % o.per === 0)
+      : tonesOf(c).map(mod).indexOf(mod(H.rootPc({ root: bass }, s) - H.rootPc(c, s)));
     // (a note of the chord: the chord turned. Any other: a bass under it)
     if (at > 0) c.inv = at; else if (at) c.bass = bass;
   }
@@ -81,7 +89,8 @@ function stacked(c, q, s) {
 }
 /** a chord as it is written @param {Chord} c @param {KeyScale} s */
 function symbol(c, s) {
-  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), six = (/** @type {string} */ t) => (t === '6' ? 'add6' : t), low = c.bass && H.rootShown(c.bass, s) || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
+  const o = c.inv && root.S88.octave?.(s), keyed = o && o.fifth && o.put(c);
+  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), six = (/** @type {string} */ t) => (t === '6' ? 'add6' : t), low = c.bass && H.rootShown(c.bass, s) || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? keyed && o ? o.name(keyed.bass - keyed.lift, false) : H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
   let word = c.root ? H.rootShown(c.root, s) + as : '';
   if (c.root && !low && /add.*add|^\{/.test(as)) word = stacked(c, q, s) || word;
   if (!word) {

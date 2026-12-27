@@ -23,7 +23,7 @@ function place(list, n, R, deep) {
 const across = lines => {
   let rows = 0, left = null;
   for (const q of lines) {
-    const whole = !!q.rise || (q.matches('.rg') && q.says().length > 16);
+    const whole = !!q.rise || q.matches('.lfo-to') || (q.matches('.rg') && q.says().length > 16);
     if (whole && left) left.classList.add('whole');
     q.classList.toggle('whole', whole);
     if (whole || !left) rows += q.units || 1;
@@ -35,7 +35,7 @@ const across = lines => {
 /** EVERYTHING IS A LINE (docs/GRID.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
-const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b') && !e.querySelector('.pc-cube');
+const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b, .lfo-to') && !e.querySelector('.pc-cube');
 const pile = (list, tall, phone) => {
   if (list.some(e => e.matches('.rg-pile, .rg-ups'))) return list;
   let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
@@ -53,15 +53,16 @@ const pile = (list, tall, phone) => {
     // Count the gaps at column breaks before giving spare rows to the flexible shapes.
     const needs = r => { let n = 1, at = 0; for (const d of down) { if (at + d > r) { n++; at = 0; } at += d; } return n; };
     const beside = phone ? 2 : needs(tall);
-    const shaped = lines.flatMap((q, i) => q.rise && !q.units ? [i] : []);
+    // (an envelope grows from the two lines that it has at least)
+    const shaped = lines.flatMap((q, i) => q.rise && (!q.units || q.grows) ? [i] : []);
     if (shaped.length) {
       let rise = phone ? 1 : Math.min(4, tall);
       while (true) {
-        for (const i of shaped) down[i] = rise;
+        for (const i of shaped) down[i] = Math.max(lines[i].units || 1, rise);
         if (rise === 1 || needs(tall) <= beside) break;
         --rise;
       }
-      for (const i of shaped) lines[i].rise(rise);
+      for (const i of shaped) lines[i].rise(down[i]);
     }
     let rows = phone ? across(lines) : Math.max(...down, Math.ceil(down.reduce((a, b) => a + b, 0) / beside));
     while (!phone && rows < tall && needs(rows) > beside) rows++;
@@ -91,7 +92,7 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
 /** lay modules out in BODY. A module: {id, name, title (in place of the name, an element), icon, acts, actsW, off, cls, attrs, sections, last}, or {el, w} for a
  *  thing with no card of its own. A section: {name, list, body: element or (width, height, tall) => element, w: [least, wanted, most], fits: on a phone, as tall as what is in it}. The first
  *  is always shown. more: a function that gives the rest, asked for when it is open. last: how many of the first's controls, from the end, are always shown. extra: controls for the
- *  first where it has cells to spare. most: columns of controls when closed */
+ *  first where it has cells to spare. most: columns of controls when closed. all: there is nothing to open, every section stands there */
 /** what says that a body has more at its sides, as it was laid out last */
 const edges = new WeakMap();
 /** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side. So has
@@ -102,12 +103,12 @@ function lay(body, mods, { wraps = false } = {}) {
   const phone = W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
   const tall = Math.max(3, Math.floor((room + IN) / LINE));
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
-    const is = open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
+    const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
     if (!is && whole.length && columns(list, R) > most) {
       const keep = m.last ? whole.slice(-m.last) : [], rest = m.last ? whole.slice(0, -m.last) : whole, some = n => pile(rest.slice(0, n).concat(keep), tall, phone);
       let n = rest.length; while (n > 1 && columns(some(n), R) > most) n--; show = some(n); cut = true; }
     const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile(shapes((s.list || []).filter(Boolean), m.id + i), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? (typeof s.w === 'function' ? s.w(room, tall) : s.w) || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text - 2 * PADX + IN) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
-    return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
+    return { m, is, shown, can: !m.all && (cut || is || !!m.more || m.sections.length > 1) }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
   const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
   const units = a => a.m.el ? a.cur : a.shown.reduce((n, s) => n + s.cols + (s.b[0] ? s.cur : 0), 0);

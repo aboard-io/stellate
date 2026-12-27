@@ -136,6 +136,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
 - [An LFO in a script](../modulation.md#an-lfo-in-a-script), Modulation
+- [An LFO out of a wave cube](../modulation.md#an-lfo-out-of-a-wave-cube), Modulation
 - [Analysis](../song-format.md#analysis), The song format
 - [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
@@ -373,6 +374,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
+- [Drawing the shape](../modulation.md#drawing-the-shape), Modulation
 - [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
 - [Drive](../drive.md)
 - [DRIVE](ref-effects.md#drive), Send effects
@@ -583,6 +585,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hear two of the ideas](../lessons.md#hear-two-of-the-ideas), Lessons and listening
 - [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library
+- [Hearing a thing](../library.md#hearing-a-thing), The Library
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
 - [Hiding the lines](../automation.md#hiding-the-lines), Automation
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
@@ -617,6 +620,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
 - [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
+- [Instruments with a shape of their own](../envelopes.md#instruments-with-a-shape-of-their-own), Envelopes
 - [Inversions](../chords.md#inversions), Chords and voices
 - [Isolation and limits](../spl-tests.md#isolation-and-limits), Tests
 
@@ -696,6 +700,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
 - [LO-FI](ref-inserts.md#lo-fi), Insert effects
+- [Loading a thing](../library.md#loading-a-thing), The Library
 - [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
 - [Long loops](../studios.md#long-loops), Studios and rooms
@@ -1305,6 +1310,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
 - [The effects rack](../effects-rack.md)
+- [The envelope of the filter](../envelopes.md#the-envelope-of-the-filter), Envelopes
 - [The envelopes of a sound](../envelopes.md#the-envelopes-of-a-sound), Envelopes
 - [The euclid library](lib-euclid.md)
 - [The euro library](lib-euro.md)

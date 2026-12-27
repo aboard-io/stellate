@@ -111,6 +111,10 @@ passed its null tests on the factory songs.
 - **The place.** The engine reports where every operator reads now.
 - **The LFO cube.** LFO shape CUBE reads a set's frames; LFO SHAPES holds the nine periodic shapes. `LFO 1..4 SHAPE`
   are destinations, so one LFO can turn another's shape.
+- **Cubes made for LFOs.** `LFO SWELLS`, `RAMPS`, `STEPS`, `GATES` and `WALKS`, 3 by 3 by 3 frames of 256 each, worked out when
+  a song first names one (`ensureRaw` in Tables.cpp, `M.SLOW` in ui/model.js: the same arithmetic twice, held together by
+  tests/lfo.test.mjs). About 27 KB a set, one interpolated read a control block. `LFO 1..4 Y`, `Z`, `SKEW` and `PHASE` are
+  destinations as well. The card is ui/daw-lfo.js, its picture ui/kit/lfo-shape.js.
 
 What is not built is listed once, at the end of this document ("What is not built").
 

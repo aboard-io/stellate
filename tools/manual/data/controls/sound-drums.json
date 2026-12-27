@@ -169,7 +169,7 @@
   },
   {
    "part": "The pad",
-   "name": "Sounds like this",
+   "name": "Find similar sounds",
    "range": "Button",
    "about": "Lists the drums of the Library that are nearest to this one."
   },

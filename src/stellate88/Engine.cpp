@@ -244,6 +244,9 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         leaveOut(S); // (the notes come first, and the effects have what is left)
         makeParts(S);
     }
+    // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
+    std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
+    if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
 
@@ -334,6 +337,10 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     const bool another = cur != nullptr && (cur->song.name != p->song.name || cur->song.seed != p->song.seed);
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
     if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
+    // (a sound's settings under a hand: where they are now, in the song going out)
+    float stood[16];
+    const int turns = cur != nullptr && !another ? int(std::min(p->turned.size(), std::size(stood))) : 0;
+    for (int i = 0; i < turns; ++i) { const float* at = turnPlace(cur->song, p->turned[size_t(i)]); stood[i] = at != nullptr ? *at : std::numeric_limits<float>::quiet_NaN(); }
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
@@ -353,6 +360,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (another) voices.leave();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
+    if (another) turning.clear();
+    turning.follow(S, p->turned.data(), turns); // (Turning.h)
+    for (int i = 0; i < turns; ++i) if (stood[i] == stood[i]) turning.from(S, p->turned[size_t(i)], stood[i], sampleClock, sr);
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         rt.barDirty = true; // the bar is built again from the new song, from where it is
@@ -1649,7 +1659,7 @@ void Engine::voiceShow(int t) {
     st.lfoRun[t] = vi >= 0;
     if (vi >= 0) for (int k = 0; k < 4; ++k) {
         const auto& v = voices[size_t(t * numVoices + vi)];
-        const double at = v.lfoPh[k] + double(P.lfo[size_t(k)].phase);
+        const double at = v.lfoPh[k] + double(P.lfo[size_t(k)].phase) / 360;
         st.lfoNow[t][k][0] = float(at - std::floor(at));
         st.lfoNow[t][k][1] = v.lfoNow[k];
     }
@@ -1658,10 +1668,12 @@ void Engine::voiceShow(int t) {
         const int place = lfoPlace(L.shape);
         st.lfoOn[t][k] = vi >= 0 && (L.shape == LFO_CUBE || place >= 0);
         if (!st.lfoOn[t][k]) continue;
-        const float add = voices[size_t(t * numVoices + vi)].lfoPosAdd[k];
+        const Voice& v = voices[size_t(t * numVoices + vi)];
+        const Lfo& Z = patchOf(v).lfo[size_t(k)]; // (its own copy: with what the routes make of Y and Z)
+        const float add = v.lfoPosAdd[k];
         st.lfoPos[t][k][0] = clampf((L.shape == LFO_CUBE ? L.pos : float(place) * 127.f / 8.f) + add, 0, 127);
-        st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? L.posY : 0.f;
-        st.lfoPos[t][k][2] = L.shape == LFO_CUBE ? L.posZ : 0.f;
+        st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? Z.posY : 0.f;
+        st.lfoPos[t][k][2] = L.shape == LFO_CUBE ? Z.posZ : 0.f;
     }
     for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
         st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;

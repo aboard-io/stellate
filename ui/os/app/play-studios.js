@@ -732,7 +732,8 @@ C.defs('studios', [
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'STORY', chords: ensureChords() }];
       const chs = progs[0].chords && progs[0].chords.length ? progs[0].chords : ensureChords();
       while (chs.length <= k) chs.push(fillChord(chs.length));
-      chs[k] = mutateChord(chs[k], mood);
+      const { root: letter, ...was } = chs[k]; // (a mood turns a degree: a chord written by letter is put on its own)
+      chs[k] = mutateChord({ ...was, deg: window.S88Chords.numeral(chs[k], c.s) }, mood);
       progs[0].chords = chs;
       playChord(chs[k]);
       Host.say('SCENE ' + (k + 1) + ' ' + mood + ': ' + H.name(chs[k], M.song));

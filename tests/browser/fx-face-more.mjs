@@ -81,7 +81,7 @@ try {
   }
   // the preset that is hard and robotic, and its picture
   const original = await d.song(1);
-  await d.face(1); await p.locator('.ff-preset').click(); await p.getByText('Compare two versions').click();
+  await d.face(1); await p.locator('.ff-preset').click(); await p.getByText('Compare A/B').click();
   await p.locator('.ff-preset').click(); await p.getByText('Hard and robotic').click(); await rest();
   await d.shot('pitch-comparing'); await p.locator('.ff-close').click(); await rest();
   assert.deepEqual(await d.song(1), original, 'closing discards both versions');

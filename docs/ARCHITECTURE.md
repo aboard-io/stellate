@@ -39,6 +39,7 @@ In Node, `tests/headless.js` loads the same packages.
 | The manual's chapters | [chapter.js](../ui/chapter.js), [doc-cells-plane.js](../ui/doc-cells-plane.js) |
 | What shared parts and commands ask of the page | [home.js](../ui/home.js) |
 | Controls, colours, icons | [kit/plain.js](../ui/kit/plain.js), `ui/kit/plain.css`, `ui/kit/icons.js` |
+| What is still coming, as the page starts and later | the string in `ui/index.html`, [kit/loading.js](../ui/kit/loading.js), the end of `ui/surface.css` |
 
 - The scripts a song needs download together and run in order. The rest run when they are first used ([Web startup](#web-startup)). A room's own files are fetched when it opens.
 - Every edit to the song is a command (`S88C.exec`), or a `Doc.dispatch` of one step. A drag is one step. So all of it can be undone and scripted.
@@ -145,7 +146,7 @@ Follow [Tremolo](../ui/spl/effects/modulation/tremolo.spl) from the editor to an
 1. **Read the draft.** [The SPL reader](../ui/os/core/spl.js) splits statements into tokens. The editor passes a command check to the parser. [The editor](../ui/os/app/spl-editor.js) compares command and argument names with the registry without evaluating their values. The console, completion and command browser share the argument list. For Tab, the reader can recover names above the caret even before the last `end` exists. The [catalog builder](../tools/spl_catalog.mjs) indexes library definitions and imports.
 2. **Compile the effect.** The reader passes the `effect` block to [the effect compiler](../ui/os/core/spl-effect.js). It reads declarations and maps the signal expressions back to their source lines. In Tremolo, `speed` depends on a knob. Its calculation goes before `SAMPLE`. The `beatPhase(1 / speed)` call compiles to a `BCLOCK` block before `SAMPLE`. Inside the loop, `KLAST` reads the phase for each sample. Both channels use the same gain. Clocked effects preview one bar at the current tempo. The compiler checks the emitted instructions with [the JavaScript verifier](../ui/os/core/micro.js).
 3. **Install the program.** Running the block calls [effect_build](../ui/spl/libraries/effects.spl). Its `design.program` command stores the program in the song. Use the design on a track to put its index in a USER insert. The faceplate changes knob values by index. Moving a control on screen leaves its parameter address intact.
-4. **Process the track.** [InsertProc::user](../src/stellate88/Insert.cpp) supplies the stereo buffers, controls and clock. [Micro.cpp](../src/stellate88/Micro.cpp) verifies the program on the engine side and runs the instructions in `Machine::run`. The browser builds this same C++ for WebAssembly. In silence the program rests: [MicroRest.cpp](../src/stellate88/MicroRest.cpp) works out from its instructions whether it may ([49.13](machine/microcode.md#4913-at-rest)). [Process.cpp](../src/stellate88/Process.cpp) measures the signal before and after the insert for Design.
+4. **Process the track.** [InsertProc::user](../src/stellate88/Insert.cpp) supplies the stereo buffers, controls and clock. A control that a hand turns arrives about twenty times a second; [Turning.h](../src/stellate88/Turning.h) carries it from one step to the next, because a value that jumps clicks. [Micro.cpp](../src/stellate88/Micro.cpp) verifies the program on the engine side and runs the instructions in `Machine::run`. The browser builds this same C++ for WebAssembly. In silence the program rests: [MicroRest.cpp](../src/stellate88/MicroRest.cpp) works out from its instructions whether it may ([49.13](machine/microcode.md#4913-at-rest)). [Process.cpp](../src/stellate88/Process.cpp) measures the signal before and after the insert for Design.
 
 The [editor tests](../tests/commands/spl.js) check spelling, imports and undo. [SPL tests](../tests/spl.test.mjs) compare the compiled output with reference calculations. [Insert tests](../tests/insert-levels.test.mjs) check the signals on each side of the insert.
 
@@ -177,7 +178,15 @@ node tools/later.mjs            # writes the index (--report: what starts and wh
 node tests/later.test.mjs       # the index is up to date, and no more starts than before
 ```
 
-For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, puts the scripts that wait in one file, `parts.js`, fetched when the page is idle, and packs the data it starts with, so a page makes about 15 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
+For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, puts the scripts that wait in one file, `parts-*.js`, fetched when the page is idle, and packs the data it starts with, so a page makes about 15 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
+
+A page may be open while the next release comes to its site. It runs nothing of that release ([later.js](../ui/later.js)):
+
+- `ui/later-index.js` has a hash of each script that waits. A text that has another is not run. The build works out its own.
+- Before any other script is fetched late (a room, a worker, the engine's files, a language's script), the page asks which release the site has: `build.txt` in the build, `ui/later-index.js` in `ui`. A new place that fetches a script late calls `S88Later.sure()` first.
+- When it is another release, the page keeps the song and shows **Reload**, the same notice as after the service worker's update. What plays goes on. The reload has the same song and address.
+- The packs and `parts-*.js` have their contents' hash in their names. A build into the same folder, and a deploy, keep the last release's, so an open page still finds its own.
+- In `ui`, a script that was only edited runs, with a line in the console, until `node tools/later.mjs` is run and the page is loaded again.
 
 The engine and the screen share one download of the wavetables, which the page keeps as a file.
 
@@ -203,6 +212,7 @@ These tests serve `dist/web`, so make it first:
 | `node tests/browser/run.mjs pwa-startup` | Acid, Pulse and Loss open online and offline, with their sound and drafts, at every address |
 | `node tests/browser/run.mjs pwa-studio` | The page can be installed, works offline and keeps its draft and lessons |
 | `node tests/browser/run.mjs pwa-update` | A new release arrives while Acid plays. The song goes on, the page's title says **Update ready**, and a reload has the new release and the same draft |
+| `node tests/browser/run.mjs newer-release` | The files under an open page change, from `ui` and in the build. **Chords** shows a notice with **Reload** and no fault, and the reload has the same song |
 | `node tests/browser/run.mjs pwa-recovery` | A phone that still has the first Acid release gets the current one, and its draft |
 
 The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current page. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.

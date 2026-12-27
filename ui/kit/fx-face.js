@@ -99,14 +99,13 @@ function control(ctx, k, big) {
     P().menu(ctl, [h('label', { class: 'ff-type' }, h('span', null, name), box, h('small', null, msg('fxface-from-to', { low: valueOf(q, q.min, nice), high: valueOf(q, q.max, nice) })))], { label: name }); box.select();
   }
   function menu(under) {
-    const mv = ctx.moves, list = q.pick ? [] : mv.routes(k), items = [h('p', { class: 'ff-tip' }, q.tip || name)];
-    if (!pick) items.push({ label: msg('fxface-type-a-number'), note: valueOf(q, read(), nice), go: type });
-    if (Math.round(read()) !== Math.round(q.def)) items.push({ label: msg('fxface-back-to-start'), note: valueOf(q, q.def, nice), go: () => { ctx.put(k, q.def, once()); host.paint(); } });
+    const mv = ctx.moves, list = q.pick ? [] : mv.routes(k), items = [{ head: name }];
+    if (!pick) items.push({ label: msg('fxface-type-a-number'), go: type });
+    if (Math.round(read()) !== Math.round(q.def)) items.push({ label: msg('fxface-back-to-start'), go: () => { ctx.put(k, q.def, once()); host.paint(); } });
     if (ctx.drafts || host.single || q.movable === false) return P().menu(under, items, { label: name });
+    if (mv.why || k !== 'mix' && !mv.dest(k)) return P().menu(under, items, { label: name });
     items.push('-', { head: msg('fxface-move-this') });
-    if (mv.why) items.push(h('p', { class: 'ff-tip' }, msg(mv.why)));
-    else if (k !== 'mix' && !mv.dest(k)) items.push(h('p', { class: 'ff-tip' }, msg('fxface-cannot-move')));
-    else for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), check: true, on: !!has, note: has ? has[0].amt + '%' : null, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
+    for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), check: true, on: !!has, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
     P().menu(under, items, { label: name });
   }
   /** one source: how far it reaches, and the way to take it off */
@@ -560,9 +559,9 @@ function face(host, o = {}) {
     menu(at, [heading(x, host.song(), sheet.name), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
       { label: msg('fxface-as-it-starts'), on: sheet.params.every(q => q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def), go: () => { ctx.many(sheet.params.map(q => q.def), once()); host.paint(); show(); } }, '-',
       ...(c ? [
-        { label: msg('fxface-stop-comparing'), note: c.on.toUpperCase(), go: () => finish(true) },
+        { label: msg('fxface-stop-comparing'), go: () => finish(true) },
         { label: msg('fxface-cancel'), go: () => finish(false) }
-      ] : [{ label: msg('fxface-compare'), note: 'A  B', go: () => {
+      ] : [{ label: msg('fxface-compare'), go: () => {
         hear(false);
         watch();
         const drafts = ctx.drafts = { original: snapshot(x), a: snapshot(x), b: snapshot(x), on: 'b' };

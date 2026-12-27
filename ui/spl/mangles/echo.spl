@@ -16,5 +16,5 @@ mangle ECHO
   shift = copy * gap
   len = pick(copy, min(len, (gap * 9 + 5) / 10), len)
   vel = max(1, vel * fade(DECAY, copy) / 1000)
-  note = note + copy * (max(0, min(48, PITCH)) - 24)
+  note = semitones(note, copy * (max(0, min(48, PITCH)) - 24))
 end

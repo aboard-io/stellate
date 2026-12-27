@@ -61,7 +61,7 @@ Table: Settings of Pump
 
 **Listen** plays only what the dip takes away. It follows **Mix** and stops when you close Pump. It leaves the song and Undo alone.
 
-In the web app, choose **Compare two versions** under **Preset**. B starts with the sound of A. Change either version, including Mix and Hears. Wait for **Loudness matched**, then switch between A and B to hear the same passage. The quieter version sets the listening level. Keep one version to write it into the song in one step, without the listening adjustment. Closing the face discards both drafts.
+In the web app, choose **Compare A/B** under **Preset**. B starts with the sound of A. Change either version, including Mix and Hears. Wait for **Loudness matched**, then switch between A and B to hear the same passage. The quieter version sets the listening level. Keep one version to write it into the song in one step, without the listening adjustment. Closing the face discards both drafts.
 
 Table: Presets of Pump
 

@@ -31,6 +31,7 @@ function heard(id) {
   const p = (async () => {
     const t = info(id), n = Math.min(t.frames, t.rate * 1200), x = new Float32Array(n);
     await read(id, (d, at) => { for (let i = 0; i * 2 < d.length && at + i < n; ++i) { const m = (d[i * 2] + d[i * 2 + 1]) / 2; x[at + i] = Math.abs(m) > 5e-8 ? m : d[i * 2]; } }); // (left and right turned over against each other would be silence)
+    await window.S88Later?.sure();
     const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || 'it stopped')); w.postMessage({ x, rate: t.rate }, [x.buffer]); }); } finally { w.terminate(); }
   })();
   listened.set(id, p); p.catch(() => listened.delete(id)); return p;

@@ -632,6 +632,27 @@ int opIndex(const std::string& name) {
     return -1;
 }
 
+// While a knob moves, how many samples a program runs between two readings of its knobs. A line read at a place the knobs
+// set is read a sample at a time, so the place slides. A register that goes on from its last chunk's by a step a chunk (a scalar
+// read before it is written; the last sample of a block, KLAST, is no step) would go faster in short ones: such a program keeps
+// the chunk it was written for
+static int turnOf(const Prog& p) {
+    bool lines = false, counts = false, region = false;
+    bool set[256] = {}, asked[256] = {};
+    for (const Ins& in : p.code) {
+        if (in.op == NATIVE || isFrameOp(in.op)) return PIECE; // (blocks of their own inside)
+        lines = lines || in.op == DTAP || in.op == DCUBIC || in.op == DLOOP || in.op == BCOMB || in.op == BRING;
+        if (in.op == SAMPLE || in.op == END) region = in.op == SAMPLE;
+        const OpInfo& o = OPS[in.op];
+        if (region || !o.scalar) continue; // (in a region everything goes by the sample already)
+        if (in.op == KLAST) { set[in.d] = true; continue; }
+        if (o.a == K_K && !set[in.a]) asked[in.a] = true;
+        if (o.b == K_K && !set[in.b]) asked[in.b] = true;
+        if (o.d == K_KW) { counts = counts || asked[in.d]; set[in.d] = true; }
+    }
+    return counts ? CHUNK : lines ? 1 : PIECE;
+}
+
 bool verify(Prog& p, int capacity) {
     p.ok = false;
     p.cost = 0;
@@ -808,9 +829,34 @@ bool verify(Prog& p, int capacity) {
         const int bindings[] = { p.tapGainK, p.tapGainB, p.tapHitK, p.tapHitB };
         p.hash = fnv(p.hash, bindings, sizeof bindings);
     }
+    p.turn = turnOf(p);
     p.error.clear();
     p.ok = true;
     return true;
+}
+
+// the knobs that are lists or switches, by what the program's own text says of each (ui/spl: "switch MONO ...",
+// "control SHAPE "Shape" choice ..."; one from end to end is linear, exp or powers): a bit each
+static unsigned steppedKnobs(const Json& j) {
+    const Json& names = j["knobs"];
+    if (!j["spl"].isString() || !names.isArray()) return 0;
+    const std::string& text = j["spl"].str();
+    unsigned bits = 0;
+    for (size_t at = 0; at < text.size();) {
+        const size_t end = std::min(text.find('\n', at), text.size());
+        const size_t from = text.find_first_not_of(" \t", at);
+        const std::string line = from < end ? text.substr(from, end - from) : std::string();
+        at = end + 1;
+        const bool sw = line.rfind("switch ", 0) == 0;
+        if (!sw && line.rfind("control ", 0) != 0) continue;
+        const size_t a = sw ? 7 : 8, b = std::min(line.find(' ', a), line.size());
+        const std::string name = line.substr(a, b - a);
+        const size_t q1 = line.find('"', b), q2 = q1 == std::string::npos ? q1 : line.find('"', q1 + 1);
+        const std::string kind = q2 == std::string::npos ? std::string() : line.substr(std::min(q2 + 2, line.size()));
+        if (!sw && (kind.rfind("linear", 0) == 0 || kind.rfind("exp", 0) == 0 || kind.rfind("powers", 0) == 0)) continue;
+        for (size_t q = 0; q < std::min(names.size(), size_t(NKNOB)); ++q) if (names[q].str("") == name) bits |= 1u << q;
+    }
+    return bits;
 }
 
 Prog fromJson(const Json& j) {
@@ -823,6 +869,7 @@ Prog fromJson(const Json& j) {
     p.name = j["name"].str("USER");
     if (p.name.size() > 24) p.name.resize(24);
     p.wide = j["wide"].integer(0) != 0;
+    p.steps = steppedKnobs(j);
     const Json& ls = j["lines"];
     if (ls.isArray()) {
         if (ls.items().size() > size_t(NLINE)) { p.error = "TOO MANY LINES"; return p; }

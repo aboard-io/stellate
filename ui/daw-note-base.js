@@ -48,7 +48,7 @@ function choose(el, b, base) {
   const now = base.bars[b], bars = String(b + 1), lo = Math.max(1, Math.min(b + 1, base.bars.length - 1)), hi = Math.min(base.bars.length, lo + 1), all = `1-${base.bars.length}`;
   const other = h('form', { class: 'neany', onsubmit: e => { e.preventDefault(); const v = e.target.elements[0].value.trim(); if (v) { P.closeMenu(); ask('score.chord', { bars, chords: v }); } } },
     h('input', { 'data-k': 'base:any', 'aria-label': msg('notes-base-any'), placeholder: msg('notes-base-any-example'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => e.stopPropagation() }), h('button', { class: 'pl-b' }, msg('notes-base-any-do')));
-  P.menu(el, [{ head: msg('notes-base-chord', { bar: b + 1 }) }, other, ...base.near(b).map(c => ({ label: c.name, note: c.all ? msg('notes-base-fits') : '', on: c.name === now.name, go: () => ask('score.chord', { bars, chords: c.name }) })),
+  P.menu(el, [{ head: msg('notes-base-chord', { bar: b + 1 }) }, other, ...base.near(b).map(c => ({ label: c.name, on: c.name === now.name, go: () => ask('score.chord', { bars, chords: c.name }) })),
     '-', { label: msg('notes-base-loop', { from: lo, to: hi }), go: () => ask('score.hear', { bars: lo + '-' + hi, over: true }) },
     { head: msg('notes-base-played') }, ...base.styles.map(st => ({ label: msg('notes-base-style-' + st), on: st === now.style, go: () => ask('score.chord', { bars, style: st }) })),
     '-', { label: msg('notes-base-everywhere', { style: msg('notes-base-style-' + (now.style || base.styles[0])) }), go: () => ask('score.chord', { bars: all, style: now.style || base.styles[0] }) }], { label: msg('notes-base-chord', { bar: b + 1 }) });

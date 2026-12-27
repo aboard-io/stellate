@@ -8,7 +8,7 @@ type Init = Record<string, any> | null | undefined;
 
 /** an envelope: attack ms, decay ms, sustain %, release ms */
 /** an envelope: A D S R, or with pts an MSEG (section 64): [ms, level, curve] each, sus/ls/le point numbers, loop, inv */
-interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number; beats?: number }
+interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number; beats?: number; over?: number; ring?: number }
 /** an operator (M.op); its type's fields as the engine reads them */
 /** a voice's values (the engine's VoiceTypeInfo; an operator's own "voice", or a factory voice of M.VOICES) */
 interface VoiceValues {
@@ -53,6 +53,8 @@ interface PathWalk { seg: number; from: number; t: number; f: number; a: number[
 /** an LFO (M.lfo); steps: DRAWN's table */
 interface Lfo {
   shape: number; rate: number; div: number; delay: number; retrig: number; uni: number; depth: number; glide: number; phase?: number; steps: number[];
+  /** DRAWN's points, in place of its steps: [place in the turn 0..1000, level, bend of the line into it] */
+  pts?: number[][]; skew?: number; wait?: number; once?: number; share?: number;
   sync?: number; [k: string]: any;
 }
 /** a modulation route (M.route); dst a destination's id (M.DESTS) */
@@ -440,6 +442,11 @@ interface S88Model {
   breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
   tempoAt(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[] | null; sections?: { bars?: number; repeat?: number }[] }, cell?: number | null): number;
   tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
+  LFO_POINTS_MAX: number;
+  /** where a line through points stands at P of the turn, -1..1 */
+  lfoPoints(pts: number[][], p: number): number;
+  /** the cubes made to go slowly through: the names of the three ways, and the shape at a place in it */
+  SLOW: Record<string, [string[], (x: number, y: number, z: number, p: number) => number]>;
   lfoPicture(L: Partial<Lfo> & { shape: number }, cycles: number, pts: number): number[];
 
   /** the band composer (ui/stellate.js; band.d.ts), once it has loaded */

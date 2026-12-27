@@ -298,10 +298,10 @@ const part = (body, t) => {
     go(tuneWord(), 'sung.snap', { notes: scope() }),
     go(msg('sung-to-the-grid'), 'sung.quantise', { grid: d0.snap() || 2 }),
     scope().some(i => N.edited(list()[i])) &&
-      go(restoreWord(), 'sung.reset', { notes: scope() }, { note: msg('sung-restore-help') }), '-',
+      go(restoreWord(), 'sung.reset', { notes: scope() }), '-',
     go(msg('sung-write-notes'), 'sung.notes', {}), { label: msg('sung-match'), off: !others().length, go: () => menu(el, [{ head: msg('sung-match-head') }, ...others().map(([q, j]) => go(nice(q.name), 'sung.match', { from: j, octave: true }))], { label: msg('sung-match') }) },
     { label: msg('sung-harmony'), off: !C.when('sung.harmony', at), go: () => menu(el, [[2, 'sung-third-above'], [-2, 'sung-third-below'], [4, 'sung-fifth-above'], [-3, 'sung-fourth-below'], [7, 'sung-octave-above'], [-7, 'sung-octave-below']].map(([by, w]) => go(msg(w), 'sung.harmony', { by })), { label: msg('sung-harmony') }) }, '-',
-    { label: msg('sung-listen-again'), note: msg('sung-replace-help'), go: () => again(el) },
+    { label: msg('sung-listen-again'), go: () => again(el) },
   ], { label: msg('sung-more') });
   let d0 = { snap: () => 1 }, asked = 0;
   // (the engine makes the new sound by itself, and the last one plays until it is there: a word says so)

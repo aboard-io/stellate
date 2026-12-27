@@ -52,6 +52,15 @@ C.defs('ui', [
     else Host.say(items.at(-1).split('\n').slice(0, 2).join('. '));
     return { n: items.length, items };
   }),
+  one('glitches.copy', 'COPY AUDIO GLITCHES', 'Copy the audio glitch log as text', async () => {
+    const log = window.S88Glitches, n = log.list.length, text = log.text();
+    if (!n) Host.say(t('glitch-none'));
+    else {
+      try { await navigator.clipboard.writeText(text); Host.say(t('glitch-copied')); }
+      catch { Host.say(text); }
+    }
+    return { n, text };
+  }, {}, { icon: 'chat', when: () => !!window.S88Glitches, whyNot: 'This needs the page' }),
   fault('faults.copy', 'COPY FAULTS', 'Copy recent faults to the clipboard as text', async () => {
     await Faults().ready();
     const n = Faults().list.length;

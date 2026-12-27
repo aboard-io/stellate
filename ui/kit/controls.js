@@ -10,6 +10,8 @@ const P = root.S88Plain, { h, valued } = P, clamp = (v, lo, hi) => Math.max(lo, 
 /** what a setting does to the sound, as a colour */
 const HUES = { level: '#22875a', tone: '#b8420f', pitch: '#3a63cc', time: '#7d4cc2', space: '#0f8193', grit: '#c02a45', move: '#a26c00', voice: '#bd3783', plain: '#59626a' };
 const ICONS = {
+  // (the marks of an LFO's handles, on their sliders too: ui/kit/lfo-shape.js)
+  triangle: 'M12 6l7 12H5z', triangleDown: 'M5 6h14l-7 12z', diamond: 'M12 4l8 8-8 8-8-8z',
   level: 'M4 14v-4M9 18V6M14 21V3M19 15V9', bright: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19', edge: 'M2 18h7l3-14 3 14h7', sweep: 'M3 18c5 0 5-12 9-12s4 7 9 7',
   keys: 'M4 5h16v14H4zM9.300 11v8M14.700 11v8M9.300 5v6M14.700 5v6', touch: 'M12 3v10M7.500 9l4.500 4.500L16.500 9M4 19h16', fork: 'M8 3v6a4 4 0 008 0V3M12 13v8', note: 'M9 18V5l10-2v12M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 15a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z',
   sides: 'M12 5v14M8 8l-4 4 4 4M16 8l4 4-4 4', wide: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', attack: 'M4 19L16 5v14', decay: 'M4 5c2 9 7 13 16 14', hold: 'M4 19V9h16v10', release: 'M3 6h6c2 8 5 12 12 12', wave: 'M2 12c3.300-10 6.600-10 10 0s6.700 10 10 0', depth: 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4',
@@ -157,11 +159,14 @@ function gather(list, id, opened, flip) {
     const env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }
     const mine = list.filter(q => !used.has(q) && whose(q) === whose(e) && (env ? /^[adsr]$/ : /^eq\w/).test(key(q))), parts = Object.fromEntries(mine.map(q => [key(q), q]));
     const Env = root.S88EnvelopeBox, place = env && Env?.ready ? Env.at(whose(e)) : null;
-    // (one that is made of points: they are its settings)
-    if (place && Env.drawn(place)) { mine.forEach(q => used.add(q)); out.push(Env.strip(place)); continue; }
+    // (one that is made of points: they are its settings. Of one that is not, its four are kept in it, and laid out under it)
+    if (place) {
+      const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), points = Env.drawn(place); mine.forEach(q => { used.add(q); q.stand(false); });
+      out.push(points ? Env.strip(place) : Env.strip(place, { parts, read: e.reads, open, flip: () => flip(at) })); if (open && !points) out.push(...mine); continue;
+    }
     if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
     mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
-    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; if (place) root.S88ShapeBox.headed(shape, Env.kind(place)); out.push(shape); if (open) out.push(...mine);
+    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
   }
   return out;
 }

@@ -1,7 +1,10 @@
 // HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
 // a document's cell are all heard through it (ui/browse.js, ui/doc-cells-plane.js). Defines S88Audition:
+//   page, library               the page's two players
 //   player()                    an engine that plays any song object: play(id, song, its own recordings, bar, gain), stop(), end(), data(), peak(),
-//                               change(song): the same thing playing, with only what moved in it sent
+//                               change(song): the same thing playing, with only what moved in it sent; ready(): the engine made, before it is
+//                               asked to play. play's last argument, when(): asked just before the first note, { ms, bar? }: how long it waits still, and where it begins
+//                               player({ memory }): one that takes no more than so many MB
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
 //   roles(kit)                  the numbers of a kit's kick, snare, closed hat and open hat
 //   plain(song)                 the same song with nothing on its way out that depends on how loud it is
@@ -26,12 +29,13 @@ function wake(ac) {
 }
 /** whether a song plays recordings, which the engine is sent the first time one does */
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
-function player() {
+function player(of = {}) {
   const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
-  let coming = null, visit = 0, asleep;
+  let coming = null, visit = 0, asleep, silent = 0; // (silent: when what was heard last has faded)
   const make = async owner => {
     if (!root.S88Web) throw new Error(root.S88L10n.t('audition-one-engine')); // (the browser can start a second)
     const e = await root.S88Web.engine({
+      memory: of.memory,
       status: s => { if (visit === owner) p.status = s; },
       failed: () => { if (visit === owner) p.end(); }
     });
@@ -48,15 +52,16 @@ function player() {
   };
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
   /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
-  p.play = async (id, song, media = [], at = 0, gain = 1) => {
+  p.play = async (id, song, media = [], at = 0, gain = 1, when = null) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     asleep?.(); asleep = wake(e.context);
-    const go = p.on === id; if (!go) { fade(0); p.on = id; }
+    const go = p.on === id; if (!go) { if (p.on) { fade(0); silent = performance.now() + 60; } p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
     if (!p.sent.has('singer-man') && song.tracks.some(t => root.S88.hasMan(t))) { p.sent.add('singer-man'); await e.singerMan(); if (mine !== p.turn) return false; }
     for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); if (mine !== p.turn) return false; p.sent.add(name); }
     if (!go) {
-      await pause(60);
+      const rest = silent - performance.now();
+      if (rest > 0) await pause(rest);
       if (mine !== p.turn) return false;
       await e.call('stop');
       if (mine !== p.turn) return false;
@@ -73,6 +78,16 @@ function player() {
       if (mine !== p.turn) return false;
       await e.call('locate', loc);
       if (mine !== p.turn) return false;
+      if (when) {
+        // (what it plays is there first, so that nothing is waited for after the beat)
+        await Promise.race([e.settled(), pause(1500)]);
+        if (mine !== p.turn) return false;
+        const { ms, bar } = await when(), then = performance.now() + ms;
+        if (mine !== p.turn) return false;
+        if (bar != null) await e.call('locate', { bar });
+        await pause(Math.max(0, then - performance.now()));
+        if (mine !== p.turn) return false;
+      }
       await e.call('play');
       if (e.context.state === 'suspended') await e.context.resume();
       if (mine !== p.turn) return false;
@@ -89,7 +104,8 @@ function player() {
     if (edits && !edits.length) return true;
     return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is))) !== false;
   };
-  p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
+  p.ready = async () => !!await start();
+  p.stop = async () => { ++p.turn; if (p.on) silent = performance.now() + 80; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
   p.end = () => {
     ++visit; ++p.turn; coming = null;
     asleep?.(); asleep = null;
@@ -132,6 +148,16 @@ function held(song, { note = 60, pad = -1 } = {}) {
   return plain(song);
 }
 const probe = (ops, how = {}) => held(sample(ops, { notes: [[0, 60, HELD, 100]] }, { drums: how.pad >= 0 }), how);
-let one = null;
-root.S88Audition = { player, sample, sampled, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
+// The page has two players: the library's takes no more memory than an engine begins with, whatever it is asked to play. One of them
+// plays at a time, and the other's engine is let go first.
+const pair = {};
+function shared(name, of) {
+  if (pair[name]) return pair[name];
+  const p = pair[name] = player(of), { play, ready } = p, alone = () => { for (const q of Object.values(pair)) if (q !== p && (q.engine || q.on)) q.end(); };
+  p.play = (...a) => { alone(); return play(...a); };
+  p.ready = () => { alone(); return ready(); };
+  return p;
+}
+root.S88Audition = { player, sample, sampled, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return shared('page'); },
+  /** and the library's */ get library() { return shared('library', { memory: 64 }); } };
 })(window);

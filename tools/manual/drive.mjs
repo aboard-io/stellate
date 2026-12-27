@@ -16,9 +16,9 @@
 //   text[:TARGET]        the words there          eval:JAVASCRIPT      say what it gives (S88.song is the song)
 //   shot:FILE.png[:TARGET]   a picture            size:390,844         the window's size, first
 import { readFileSync } from 'node:fs';
-import { chromium, serve, root } from '../../tests/browser/site.mjs';
+import { chromium, site, root } from '../../tests/browser/site.mjs';
 
-const ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
+const ARGS = ['--disable-audio-output', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
 /** where an editor stands: under the song, over it on a phone, and grown from its place on the map */
 const EDITOR = '[data-in=work], [data-in=screen], [data-in=lock]';
 const KINDS = { wav: 'audio/wav', mid: 'audio/midi', mp3: 'audio/mpeg' };
@@ -81,7 +81,7 @@ function hold([b, name, type, x, y, drop]) {
 
 /** a page, ready: { page, at, browser, find, act, go, box, errors }. fresh: with an empty song */
 export async function open({ size = [1440, 900], scale = 1, fresh = false } = {}) {
-  const at = await serve(root + '/ui'), browser = await chromium.launch({ args: ARGS });
+  const at = site, browser = await chromium.launch({ args: ARGS });
   const phone = size[0] < 500 ? { hasTouch: true, isMobile: true } : {};
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, ...phone });
   const errors = [], home = at.replace(/\/?$/, '/') + '#song'; // (the plain address is the start page)

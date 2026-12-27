@@ -64,7 +64,7 @@ assert.equal(api.t('app-play'), 'Play');
 assert.equal(api.missing.get('ur/app-play'), 1);
 assert.equal(api.t('unknown'), 'unknown');
 assert.ok(api.t('app-use-on', { name: 'A' }).includes('\u2068A\u2069'));
-assert.equal(labels.METER_PRESETS[0].label(), '4/4 Common');
+assert.equal(labels.METER_PRESETS[0].label(), '4/4');
 assert.equal(labels.noteName(60), 'C4');
 
 const element = () => ({
@@ -75,8 +75,8 @@ const button = api.el(element(), 'app-fit-button');
 assert.equal(button.textContent, 'Fit');
 assert.equal(button['aria-label'], 'Fit view');
 assert.match(button.title, /song/);
-const input = api.el(element(), 'finder-search');
-assert.equal(input.placeholder, 'Search sounds, effects, songs');
+const input = api.el(element(), 'video-room-find');
+assert.equal(input.placeholder, 'Find');
 assert.equal(input.textContent, 'icon');
 const table = api.table(() => [api.t('app-play')]);
 const changes = [];
@@ -98,7 +98,7 @@ assert.equal(api.t('export-summary', {
 assert.ok(api.t('app-use-on', { name: 'صوت' }).includes('\u2068صوت\u2069'));
 assert.equal(storage['s88.lang'], 'en');
 assert.deepEqual(changes, ['ar-XB', 'en-XA']);
-assert.match(api.t('notes-pattern-bars', { count: 1 }), /One bar/);
+assert.match(api.t('notes-pattern-bars', { count: 1 }), /bar$/);
 assert.match(api.t('notes-pattern-bars', { count: 2 }), /bars/);
 assert.equal(api.t('voice-open-face', { kind: 'rack' }), 'Open the rack');
 assert.equal(api.t('voice-open-face', { kind: 'unknown' }), 'Open the studio');

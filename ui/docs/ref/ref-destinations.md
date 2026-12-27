@@ -320,6 +320,22 @@ Table: Controls of LFOS
 | **LFO 2 GLIDE** | 0 to 100 | **LFO2G** operator | Moves **LFO 2 GLIDE**. |
 | **LFO 3 GLIDE** | 0 to 100 | **LFO3G** operator | Moves **LFO 3 GLIDE**. |
 | **LFO 4 GLIDE** | 0 to 100 | **LFO4G** operator | Moves **LFO 4 GLIDE**. |
+| **LFO 1 Y** | 0 to 127 | **LFO1** operator | Moves **LFO 1 Y**. |
+| **LFO 1 Z** | 0 to 127 | **LFO1** operator | Moves **LFO 1 Z**. |
+| **LFO 1 SKEW** | -100 to 100 | **LFO1** operator | Moves **LFO 1 SKEW**. |
+| **LFO 1 PHASE** | -360 to 360 | **LFO1** operator | Moves **LFO 1 PHASE**. |
+| **LFO 2 Y** | 0 to 127 | **LFO2** operator | Moves **LFO 2 Y**. |
+| **LFO 2 Z** | 0 to 127 | **LFO2** operator | Moves **LFO 2 Z**. |
+| **LFO 2 SKEW** | -100 to 100 | **LFO2** operator | Moves **LFO 2 SKEW**. |
+| **LFO 2 PHASE** | -360 to 360 | **LFO2** operator | Moves **LFO 2 PHASE**. |
+| **LFO 3 Y** | 0 to 127 | **LFO3** operator | Moves **LFO 3 Y**. |
+| **LFO 3 Z** | 0 to 127 | **LFO3** operator | Moves **LFO 3 Z**. |
+| **LFO 3 SKEW** | -100 to 100 | **LFO3** operator | Moves **LFO 3 SKEW**. |
+| **LFO 3 PHASE** | -360 to 360 | **LFO3** operator | Moves **LFO 3 PHASE**. |
+| **LFO 4 Y** | 0 to 127 | **LFO4** operator | Moves **LFO 4 Y**. |
+| **LFO 4 Z** | 0 to 127 | **LFO4** operator | Moves **LFO 4 Z**. |
+| **LFO 4 SKEW** | -100 to 100 | **LFO4** operator | Moves **LFO 4 SKEW**. |
+| **LFO 4 PHASE** | -360 to 360 | **LFO4** operator | Moves **LFO 4 PHASE**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [LFO shapes and rates](ref-lfo.md), [Modulation](../modulation.md).
 

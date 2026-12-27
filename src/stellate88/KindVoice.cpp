@@ -434,6 +434,7 @@ ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 // Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     const int i = int(c.now - sampleClock);
+    c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
     const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
     int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.n9Input[k].track; c.look = looksAt(v, int(k)); }
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
@@ -491,7 +492,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     }
     const int near = v.pad >= 0 ? note : reg(v.t, note);
     lend(c, o, cur->bank, near);
-    c.key = noteHz(near == note ? note : keyPitch(v.t, note));
+    const bool tuned = v.pad < 0 && v.t >= 0 && v.t < numTracks && cur->song.tracks[size_t(v.t)].oct;
+    c.key = noteHz(tuned ? keyPitch(v.t, note) : note);
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
     c.bpm = bpmSong; c.pace = bpm;
@@ -561,8 +563,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.pos = pos;
     c.posY = posY;
     c.posZ = posZ;
-    c.env = s.env;
-    c.held = s.st == 1 || s.st == 2;
+    c.env = kind::ownsEnvelope(o.type) ? (s.done ? 0.f : 1.f) : s.env; // (one laid over it is not the model's to know)
+    c.held = s.st == 1 || s.st == 2 || (s.st == 4 && o.env.ring && !s.fast);
     c.drum = (v.pad >= 0);
     c.track = v.t;
     c.x = expression(v);

@@ -32,35 +32,47 @@ Right-click a chord to see all these actions. On a phone, press and hold. Use th
 
 ## The editor Chords
 
-![The chord editor: 1 part, 2 key, 3 scale, 4 loop chords, 5 smooth bass, 6 show notes, 7 known progressions, 8 chord row, 9 add a chord, 10 selected chord, 11 what pressing a card does, 12 suggested next chord, 13 chords that fit](img/chords-window.png)
+![The chord editor: 1 part, 2 key, 3 scale, 4 loop chords, 5 typed chords, 6 smooth bass, 7 progressions, 8 chord row, 9 add a chord, 10 selected chord, 11 kinds of chord, 12 what pressing a card does, 13 suggested next chord, 14 circle, 15 chords in the key](img/chords-window.png)
 
-The editor opens below the song. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
+The editor opens below the song, beside **Devices** and **Mixer**. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
 
-Edit the top row just as you would in the song. Below it you’ll find the selected chord, suggestions for what to play next and two diagrams for exploring other chords.
+Edit the row of chords just as you would in the song. Below it, panels stand side by side. Press the name of a folded panel to open it. The selected chord stays where it is. In a taller window more panels are open at once.
+
+Table: The panels of the editor
+
+| Panel | What you’ll find |
+| --- | --- |
+| The selected chord | Its length, its inversion and buttons to move, copy or remove it. |
+| **Kind** | The chord type, such as **Major** or **Sus 4**. You can also type one. |
+| **Bass** | A custom bass note, a held bass note and the root below. With enough height these join the selected chord. |
+| **Next** | Suggestions for the next chord, each with a reason. |
+| **Key** | The chords of the key, the circle of fifths and the lattice. |
+| **Notes** | A line for each note so you can follow it into the next chord. |
+| **Follow** | How each track follows the chords. |
 
 Table: The controls of the editor
 
 | Control | Function |
 | --- | --- |
 | **Loop chords** | Plays the progression on repeat without the rest of the song. |
-| **Smooth bass** | Minimises the total distance the bass moves and lists the chords it changed. The first chord and any custom bass notes stay as you set them. |
-| **Notes** | Shows a line for each note so you can follow it into the next chord. |
-| **Known progressions** | Replaces the current chords with a progression such as a 12-bar blues. |
-| **Different chords for** and the part name | Makes a separate copy for this part. You’ll see this option when other parts share its chords. |
+| The line of typed chords | Shows the progression. Type a new one, such as `Am F C G`, and press **Write**. |
+| **Smooth bass** | Minimises the total distance the bass moves and tells you what it changed. The first chord and any custom bass notes stay as you set them. |
+| **Progressions** | Replaces the current chords with a progression such as a 12-bar blues. |
+| The link sign and a number | Shows how many parts share these chords. Press it and choose **Make unique** to make a separate copy. |
 | **Length** | Sets the number of beats for this chord. |
-| **Lowest note** | Chooses which chord note to put in the bass. This sets the inversion. |
+| The chord notes from **root** to **3rd** | Choose which chord note to put in the bass. This sets the inversion. |
 | **Kind** | Sets the chord type, such as **Major 7** or **Sus 4**. See [The chord qualities](ref/ref-chords.md) for the notes in each type. |
-| **Custom bass note** | Lets you put any note in the bass, even one outside the chord. |
-| **Hold bass note** | Keeps one low note sounding as the chords change. Musicians call this a pedal. |
+| **Bass note** | Lets you put any note in the bass, even one outside the chord. |
+| **Held bass** | Keeps one low note sounding as the chords change. Musicians call this a pedal. |
 | **Root below** | Adds the note the chord is named after (the root) an octave lower. |
 
-On a phone, open the three-dot menu for the key, scale, **Smooth bass**, **Notes** and **Known progressions**.
+On a phone the chords stay at the top and you choose one panel at a time. Open the three-dot menu for the key, scale, **Type chords**, **Smooth bass** and **Progressions**.
 
-A short progression repeats to fill the part. If it runs over, a red line marks the end of the part. The editor tells you how many beats you’ll miss.
+A short progression repeats to fill the part. If it runs over, the chords past the end are striped. A red label tells you how many beats you’ll miss.
 
 ## Why a chord could come next
 
-Press the triangle on a card under **What could come next** to hear the change without editing the song. Try a few with the same starting chord. You’ll see up to seven suggestions, each labelled by what you might hear.
+Press the triangle on a card under **Next** to hear the change without editing the song. Try a few with the same starting chord. You’ll see up to seven suggestions, each labelled by what you might hear.
 
 - **Resolve** suggests a chord you could finish on.
 - **Move on** keeps the phrase going in the same key.
@@ -70,21 +82,21 @@ Press the triangle on a card under **What could come next** to hear the change w
 
 After C, the Am7 card says “Keep every note of C”. If you’re singing C, E or G, you can carry on singing it over Am7. The extra note, A, gives you a change to minor underneath the tune.
 
-The small print shows which notes stay and how far the others move. The note after a slash is the bass note. Play G7/B then C. The bass rises from B to C by a *semitone*, the smallest step on a piano. Two semitones make a tone.
+Point at a card for the full reason. On a phone, press and hold the card. You’ll see which notes stay and how far the others move. The note after a slash is the bass note. Play G7/B then C. The bass rises from B to C by a *semitone*, the smallest step on a piano. Two semitones make a tone.
 
 Roman numerals tell you which scale note a chord is built on. In C major, I is C, ii is D minor, IV is F and V is G. Musicians call the first note and its chord the *tonic*. The fifth note and its chord are called the *dominant*. Play G7 then C to hear the tension of the dominant ease on the tonic.
 
-Press a card to add the chord. Choose **Change** followed by the selected chord’s name to replace it instead. With **Only hear it** selected, pressing a card just plays the change.
+Press a card to add the chord. Choose **Replace** to put it in place of the selected chord instead. With **Preview** selected, pressing a card just plays the change.
 
 ## Writing a progression
 
 1. Press a chord in the part you want to edit.
-2. If you see **Different chords for** followed by the part name, press it to leave the other parts alone.
-3. Under **What could come next**, choose **Add after** and the chord name. Press a card to insert the next chord and select it.
+2. If you see a link sign beside the part name, press it and choose **Make unique** to leave the other parts alone.
+3. Under **Next**, choose **Add**. Press a card to insert the next chord and select it.
 4. Keep choosing cards to build the progression.
 5. Press **Loop chords**. Listen to the change from the last chord back to the first as well.
 
-You can also choose a chord under **Chords that fit** or press one on either diagram.
+You can also open **Key** and press a chord in the list, on the circle or on the lattice.
 
 On the circle, look for major chords on the outside ring and minor chords one ring in. Move one place clockwise on either ring to go up a fifth, for example from C to G.
 
@@ -92,7 +104,7 @@ On the lattice, the corners of each triangle give you the notes of a three-note 
 
 ## Inversions
 
-Play C, Am7 and F with the roots in the bass. You’ll hear C, A, F. Now select Am7 and choose **Am7/E** under **Lowest note**. The bass goes C, E, F. Use that version if you’d like a rising line with just a semitone into F.
+Play C, Am7 and F with the roots in the bass. You’ll hear C, A, F. Now select Am7 and press the button marked **E**. The bass goes C, E, F. Use that version if you’d like a rising line with just a semitone into F.
 
 A chord with its root at the bottom is in *root position*. Put another chord note at the bottom and you have an *inversion*. Compare these two chords with E in the bass.
 
@@ -103,7 +115,7 @@ For an even smaller change, play C/E followed by Am7/E. Keep E in the bass, hold
 
 Select a chord. Press its up or down arrow or drag it vertically to move through the bass notes one at a time. The chord shows the inversion and a short description such as “1st inversion · bass steps up to F”.
 
-**Lowest note** lists the choices from low to high. To pick **smoothest**, the editor checks how far the bass moves into this chord and on to the next. It favours a bass that holds the same note or moves in steps. Below the buttons you can compare that choice with your own.
+The buttons in the panel of the selected chord run from the root upwards. A green dot marks the smoothest choice. To pick it, the editor checks how far the bass moves into this chord and on to the next. It favours a bass that holds the same note or moves in steps.
 
 Play the song to hear your inversions, custom or held bass notes and any notes you’ve placed by hand. Here’s how each track follows the chords.
 
@@ -113,7 +125,7 @@ Play the song to hear your inversions, custom or held bass notes and any notes y
 
 With the root at the bottom, the chord sounds just as it did before.
 
-Tracks set to **As written** ignore the chords. Below the inversion buttons, press **Make every sound follow** beside the track names.
+Tracks set to **As written** ignore the chords. Open **Follow** and press **Make every sound follow**.
 
 ## Changing the key
 
@@ -123,15 +135,15 @@ Use the next menu to change the scale. Notes and chords move to the correspondin
 
 ## Moving one voice of a chord
 
-Press **Notes** and follow one line from chord to chord. That line is a *voice*. The way the individual voices move between chords is called *voice leading*. The editor chooses octaves that keep the moves small.
+Open **Notes** and follow one line from chord to chord. That line is a *voice*. The way the individual voices move between chords is called *voice leading*. The editor chooses octaves that keep the moves small.
 
-1. Select a chord in the top row to see the note names on its lines.
+1. Select a chord in the row to see the note names on its lines.
 2. Drag one line up or down. Listen to what changes when the other notes stay put.
 3. Press **Place the notes for me** to let the editor choose the octaves again.
 
 ## How a track follows the chords
 
-Use **How each sound follows** at the bottom of the editor to decide which tracks change with the chords. The first chord is the reference for the notes in the pattern.
+Open **Follow** to decide which tracks change with the chords. The first chord is the reference for the notes in the pattern.
 
 Table: The ways a track can follow
 

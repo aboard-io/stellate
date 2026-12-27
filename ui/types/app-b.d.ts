@@ -11,6 +11,7 @@ interface S88AppApi {
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
+  lfoRuns(L: Partial<Lfo>): string; // (mod.js) note, once, free or shared
   /** the same for each way of a wave cube */
   cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
   /** where a route takes a setting, and the routes to one with how far they take it */
@@ -123,7 +124,7 @@ interface S88AppApi {
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
-  layersShape(t: number, f: string): { heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): any[] };
+  layersShape(t: number, f: string): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): any[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<any>; // (dj.js)
@@ -753,6 +754,10 @@ interface Window {
   };
 }
 interface MacroStep {
+  tracks: CommandTrack[];
+  added?: number;
+  after?: number[];
+  label?: string;
   id: string;
   args: CommandArgs;
   front: Required<FrontPlace>;

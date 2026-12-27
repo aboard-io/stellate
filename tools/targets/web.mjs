@@ -12,10 +12,17 @@ import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { Script } from 'node:vm';
 import { loadList } from '../os_files.mjs';
-import { bundle, offline } from './web-bundle.mjs';
+import { bundle, offline, NAMED } from './web-bundle.mjs';
 
-/** @param {{ root: string, out: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
-export function build({ root: ROOT, out: OUT, target }) {
+/** The copy is written beside OUT and put in its place whole, so a page that is open from there never finds half of a release
+ * @param {{ root: string, out: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
+export function build(at) {
+  const next = at.out + '.new-' + process.pid;
+  try { const made = write({ ...at, out: next, was: at.out }); fs.rmSync(at.out, { recursive: true, force: true }); fs.renameSync(next, at.out); return made; }
+  finally { fs.rmSync(next, { recursive: true, force: true }); }
+}
+/** @param {{ root: string, out: string, was: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
+function write({ root: ROOT, out: OUT, was, target }) {
   const UI = path.join(ROOT, 'ui');
   // In an app (the target "pages", cmake/app-pages.cmake) every file is there already: no service worker and nothing for
   // one, no sounds packed for the way, no old addresses. The browser's engine stays: song scripts run on it (ui/kernel.js).
@@ -67,7 +74,10 @@ export function build({ root: ROOT, out: OUT, target }) {
   for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
-  fs.rmSync(OUT, { recursive: true, force: true });
+  // (a page of the last release that is open now asks for its own packs by their names: they stay until the next)
+  const last = /** @type {[string, Buffer][]} */ ([]);
+  if (!inApp && fs.existsSync(path.join(was, 'build.txt'))) for (const f of fs.readFileSync(path.join(was, 'build.txt'), 'utf8').split('\n')) if (NAMED.test(f) && !files.includes(f) && fs.existsSync(path.join(was, f))) last.push([f, fs.readFileSync(path.join(was, f))]);
+  for (const [f, data] of last) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, f), data); }
   let bytes = 0;
   for (const rel of files) {
     const data = read(rel);
@@ -91,16 +101,18 @@ export function build({ root: ROOT, out: OUT, target }) {
     if (stamped !== page) fs.writeFileSync(path.join(OUT, rel), stamped);
   }
   if (inApp) { if (OVER) fs.rmSync(OVER, { recursive: true, force: true }); return { version }; }
+  // which release the site has, for a page that has been open a while (S88Later.same), and which files are its own by name
+  fs.writeFileSync(path.join(OUT, 'build.txt'), [version, ...files.filter(f => NAMED.test(f)), ''].join('\n')); files.push('build.txt');
   // The worker caches each chapter and the search index on first use.
   const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|\.js\.map$|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
   const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav$|^banks\//.test(f))); // (the sound banks' parts: the worker fetches each by itself, past those the page has just had)
-  const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
+  const worker = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
     .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
     .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`)
     .replace('const PACKS = []; /* @PACKS */', `const PACKS = ${JSON.stringify(packs)}; /* @PACKS */`);
-  new Script(out,{filename:'sw.js'});
-  if (!out.includes(stamp) || !generated.get('model.js').includes(stamp) || !out.includes(version) || !out.includes('"index.html"') || !out.includes('offline-0.bin')) { throw new Error('The markers in ui/sw.js were not found'); }
-  fs.writeFileSync(path.join(OUT, 'sw.js'), out);
+  new Script(worker,{filename:'sw.js'});
+  if (!worker.includes(stamp) || !generated.get('model.js').includes(stamp) || !worker.includes(version) || !worker.includes('"index.html"') || !worker.includes('offline-0.bin')) { throw new Error('The markers in ui/sw.js were not found'); }
+  fs.writeFileSync(path.join(OUT, 'sw.js'), worker);
   fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
   if (OVER) fs.rmSync(OVER, { recursive: true, force: true });
   return { version };

@@ -69,7 +69,7 @@ interface S88DefsApi {
   /** the filter library (section 50): [name, group, slots, shape label, tip]; its types as grouped options; a type's SHAPE label ('' for none) */
   FILTER_LIB: [string, string, number, string, string][]; filterOpts(): { label: string; group: string; tip: string }[]; filterShape(f: number): string;
   /** (filter-curves.js) */
-  ENV_KINDS: string[]; envKind(env: any): string; envAs(env: any, kind: string): any; envPoints(env: any): [number, number, number][]; envGate(env: any): number;
+  ENV_KINDS: string[]; envKind(env: any, op?: any): string; envKinds(op?: any): string[]; envOwn(op: any): boolean; envShown(env: any, op?: any): any; envTouch(op: any, env: any, change: any): any; envAs(env: any, kind: string, op?: any): any; envPoints(env: any): [number, number, number][]; envGate(env: any): number;
   envBend(x: number, bend: number): number; envMs(env: any, bpm: number): any; envInBeats(env: any, on: boolean, bpm: number): any; envPlayed(song: any): any;
   FILTER_FAMILIES: [string, string[]][]; filterFamily(type: number): string | null; filterStart(type: number): { cut: number; shape: number; res: number };
   filterGain(type: number, cut?: number, res?: number, shape?: number): (hz: number) => number;
@@ -95,7 +95,7 @@ interface S88DefsApi {
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
   /** pictures of sound (docs/HIG.md 9), each a function to plot */
   filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
-  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
+  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; lfoPoints(L: Partial<Lfo>): number[][] | null; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
   SMOOTH: string[]; SMOOTH_SHORT: string[]; SMOOTH_TIP: string[];
   TRACK_PARAMS: string[];
@@ -334,7 +334,7 @@ interface UiState {
   cubeSel: Record<string, number>;
   /** the cube laid over the page large (cube.focus, EXPAND), by its id; null: none */
   cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathAxis: number; pathEdit: number;
-  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
+  room: { won: number; goes: number; part: number; cheer: number; hand: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
   course: { open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number };
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
   midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
@@ -607,6 +607,7 @@ interface S88ChordsApi {
   OFF_LATTICE: string[];
   MOVES: string[];
   latticeOf(rel: number): [number, number];
+  numeral(ch: ChordLike, s: KeyScale): string;
   latticePc(x: number, y: number): number;
   latticeQuality(z: number, add?: string): string;
   /** a chord's place, written from home, with what else it carries */
@@ -786,7 +787,7 @@ interface S88TuningLineApi {
   facts(t: any): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
   named(name: string): any; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
   keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number; moved(song: any, track: any): number;
-  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number): number | null; placeOf(s: any, tr: any, n: number): number | null;
+  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number, unrestricted?: boolean): number | null; placeOf(s: any, tr: any, n: number): number | null;
   reference(s: any, tr?: any): { n: number; hz: number; own: boolean };
   noteOf(hz: number): number; hzOf(n: number): number; noteName(n: number): string; equal(n: number, turn: number): number[];
   library(): { name: string; t: any; tip?: string; also?: string[] }[];
@@ -875,6 +876,11 @@ interface S88WorldApi {
   trackOf(song: Song): number; trackName(r: WorldThing): string;
 }
 declare var S88World: S88WorldApi;
+
+/** ui/os/core/ending.js: window.S88Ending, how long what was made in a lesson is heard before the next step */
+interface EndingAt { pos?: number | null; loop?: number; bar?: number; bpm?: number; read?: number; heard?: boolean }
+interface EndingWait { left: number; all: number; part: number; go: boolean; spent: number; held: boolean; now: number; key: string }
+declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o: EndingAt & { now: number; playing?: boolean; held?: boolean; edits?: any }): EndingWait; read(s: string): number };
 /** any scale, by name or by its notes (ui/os/music/scales.js) */
 interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
 interface S88KnownScale { name: string; group: string; steps: number[]; id?: string }
@@ -1117,9 +1123,9 @@ declare var S88NoteFiles: { is(file: File): boolean; open(g: any, file: File): P
 interface S88NoteApi {
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; COPIES: number; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>): { ok: boolean; error: string };
-  run(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }): number[];
+  run(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }, octave?: S88OctaveOf | null): number[];
   /** every note one note becomes: [note, velocity, shift, length, copy] a copy (EMIT) */
-  notes(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }): number[][];
+  notes(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }, octave?: S88OctaveOf | null): number[][];
   fade(a: number, b: number): number;
   listing(p: Partial<MicroProg>): string[];
   hash32(a: number, b?: number, c?: number, d?: number): number;

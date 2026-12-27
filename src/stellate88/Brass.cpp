@@ -353,11 +353,12 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.kCtl = rate(0.007, fsR); S.kLip = rate(0.004, fsR);
     S.dcR = float(s88m::exp(-2 * PI * 8 / fsR)); S.relG = float(s88m::exp(-1 / (0.03 * fsR)));
     // ---- the breath's envelope: the operator's own (the model shapes its loudness: Kinds.h done)
-    S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
+    const Breath breath = breathOf(c);
+    S.eA = float(breath.a < 1 ? 1 : breath.a) / 1000;
     if (S.rise != 0) S.eA *= float(s88m::exp2(double(S.rise)));
-    S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
-    S.eS = clip(o.env.s / 100, 0, 1);
-    S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
+    S.eD = float(breath.d < 1 ? 1 : breath.d) / 1000;
+    S.eS = clip(breath.s / 100, 0, 1);
+    S.eR = float(breath.r < 5 ? 5 : breath.r) / 1000;
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);

@@ -109,7 +109,7 @@ const takes = new Map();
 /** a recording of the library as a clip at the start: its sound is put with the song's own recordings the first time */
 async function clip(i) {
   const x = M().samples.find(q => q && (q.group || q.name) === i.ref), T = root.S88Takes; let id = takes.get(i.ref);
-  if (!id || !T.info(id)) { const two = new Float32Array(x.data.length * 2); x.data.forEach((v, k) => { two[k * 2] = two[k * 2 + 1] = v; }); id = await T.add({ name: i.name, rate: x.rate }, two); if (!(id > 0)) throw new Error('The recording could not be added'); takes.set(i.ref, id); }
+  if (!id || !T.info(id)) { const data = await M().sampleData(x), two = new Float32Array(data.length * 2); data.forEach((v, k) => { two[k * 2] = two[k * 2 + 1] = v; }); id = await T.add({ name: i.name, rate: x.rate }, two); if (!(id > 0)) throw new Error('The recording could not be added'); takes.set(i.ref, id); }
   return { media: id, at: 0, lock: 0, bpm: song().bpm, name: i.name.slice(0, 40) };
 }
 /** the bar after the last of the CLIPS */

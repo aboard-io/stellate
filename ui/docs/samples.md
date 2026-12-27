@@ -19,10 +19,10 @@ To play a sampled instrument:
 1. Click the head of a melodic track.
 2. Click **Replace** on the tab **Devices**.
    The Library opens at the sounds.
-3. Type `cello, sampled` in the field **Search sounds, effects, songs**.
+3. Type `cello, sampled` in the field **Search**.
 4. Click **Cello, sampled**.
    The track plays with the new sound.
-   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
+   To hear a sound first, rest the pointer on its name, or hold your finger on it.
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 

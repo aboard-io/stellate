@@ -71,7 +71,7 @@ assert.equal(await menu.count(), 0);
 await desk.evaluate(() => window.S88Surface.visit('song', 0));
 await desk.locator('[data-k="dock.mixer"]').click();
 await desk.locator('[data-k="mx.menu"]').click();
-await item('Add a shared effect').click();
+await item('Add shared effect').click();
 await menu.locator('.fxm-r[data-fx=HARMONIZER]').hover();
 assert.deepEqual(await cut(desk), []);
 const shared = () => desk.evaluate(() => window.S88.song.fx.map(f => f.type)), was = await shared();

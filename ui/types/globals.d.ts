@@ -7,6 +7,18 @@ declare var S88SoundBuffer: any;
 declare var S88Ahead: any;
 /** what is said when something goes wrong (ui/faults.js): loaded first in every page, room, worker and audio worklet; not in node */
 declare var S88Faults: any;
+interface GlitchRow {
+  ms: number; time: string; release: string; browser: string;
+  kind: 'gap' | 'slow' | 'jump' | 'silence'; count: number; amount: number;
+  blocks: number; call: string; callMs: number; bar: number | null;
+  view: string; size: string; press: number | null; scroll: number | null;
+  scrolling: boolean; command: string; commandAgo: number | null; songAgo: number | null;
+  stall: number; avg: number; peak: number; heap: number | null;
+}
+declare var S88Glitches: {
+  list: GlitchRow[]; text(): string; reset(): void; command(id: string): void;
+  status(at: number, data: any, bar?: number): void;
+};
 declare var S88SoundCarry: any;
 declare var S88Rehearsal: any;
 declare var S88Web: S88WebApi | undefined;

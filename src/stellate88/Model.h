@@ -218,6 +218,10 @@ enum MsegLoop { ML_NONE, ML_REPEAT, ML_ALTERNATE, ML_HOLD, ML_COUNT };
 struct Mseg { int n = 0, sus = -1, ls = -1, le = -1, loop = ML_NONE, inv = 0; float t[msegMax] = {}, l[msegMax] = {}, c[msegMax] = {}; };
 struct Env {
     float a = 2, d = 400, s = 80, r = 300;
+    // over: laid over an instrument that shapes its own notes (kind::ownsEnvelope, a drum's circuit). Without it, and without points,
+    // such an instrument plays as it is and these numbers are not read. ring: the release is this one, and what is played goes on
+    // under it; without it the instrument's own player lets go
+    bool over = false, ring = false;
     Mseg m;
     Env() = default;
     Env(float a0, float d0, float s0, float r0) : a(a0), d(d0), s(s0), r(r0) {}
@@ -394,6 +398,10 @@ void applyTypeDefaults(Op& o, int type);
 // division, lfoDivOfSync); depth: LFO n AMOUNT's base (0..100, routes raise it or lower it); glide: GLIDE S&H's and DRAWN's
 // glide between steps (0..100 % of a step); steps: DRAWN's drawn table (16 or 32 steps, -100..100; none: the old drawn
 // curve, table 16)
+// pts: DRAWN's points, where there are any: up to 16, each at a place in the turn (x, 0..1000), a level (y, -100..100) and
+// the bend of the line into it (as an MSEG's leg, -100..100). The line into the first comes round from the last
+struct LfoPoint { int16_t x = 0; int8_t y = 0, bend = 0; };
+constexpr int lfoPointsMax = 16;
 struct Lfo {
     int shape = 0; float rate = 50; int sync = 0; float delay = 0; int retrig = 1, uni = 0;
     // CUBE (docs/CUBE.md): the shape is read from a wave set's frames, at pos, posY and posZ (0..127); LFO n
@@ -401,8 +409,14 @@ struct Lfo {
     std::string table = "LFO SHAPES";
     const WaveSet* tab = nullptr;
     float pos = 0, posY = 0, posZ = 0;
-    float depth = 100, glide = 0;
-    float phase = 0; // where in its cycle it starts, 0..1 (the song's 0..360 degrees): two LFOs of one rate, held apart
+    float depth = 100, glide = 0; // (glide: of a shape without steps, how rounded it is: a lag as long as that part of its turn)
+    float phase = 0; // where in its cycle it starts, in degrees: two LFOs of one rate, held apart
+    float skew = 0;  // -100..100: where the middle of its turn is, early or late. A SQUARE's width
+    float wait = 0;  // ms before it begins at all (delay, after it: how long it takes to come in)
+    int once = 0;    // one turn for each note, and it stays where that ends
+    int share = 0;   // free, and one for all the notes of its track: it goes on between them, from PLAY on
+    int nPts = 0;
+    std::array<LfoPoint, lfoPointsMax> pts {};
     int nSteps = 0;
     std::array<float, 32> steps {};
 };
@@ -709,7 +723,7 @@ struct Chord { int root = 0, bass = 0, n = 0; int tones[maxTones] = {}; int lift
 // "i VI III VII" (Roman numerals in the key and scale), or "Dm7 Bb C/E F#m7b5" (names). Unknown tokens are skipped.
 struct KeyOctave;
 std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale, const KeyOctave* oct = nullptr);
-bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out);
+bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out, const KeyOctave* oct = nullptr);
 // Song version 3's chord: { deg: 'ii' | root: 'D', q: 'M7', inv: 0, bass?: 'F', beats: 4, tr?: 0 }. q is one of
 // CHORD_QUALITIES or, for any other chord there is, its notes over the root: "0 4 7 10 13" (ui/os/music/chord-kinds.js)
 constexpr int numQualities = 18;
@@ -731,6 +745,7 @@ struct KeyOctave {
     bool seven = false;         // the scale has a note to a letter
     double period = 12;         // the octave, in half steps
     std::vector<float> at;      // the pitch of keys 60 .. 60 + per - 1 (69 is A), before any reference moves them
+    int home(int pc) const;     // a class on the keyboard, in the repeat beginning at 60
     double pitch(int k) const;
     int near(double pitch) const;
     int over(int root, double halfSteps, unsigned has) const;
@@ -1311,7 +1326,7 @@ Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* 
 Chord homeChord(const Song& s, int scene);
 // A note written against `home` as it sounds under `ch` (FollowMode), and back (-1 when no written note sounds as n)
 int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how); // (the chords as the track has them: chordOn)
-int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int how);
+int unfollowTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how);
 Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the song in a track's keys (the same, unless the track has an octave of its own)
 // Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
 // (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need

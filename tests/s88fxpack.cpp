@@ -196,7 +196,7 @@ int main() {
         const double share = bandPower(sp, N, 640, 680) / (bandPower(sp, N, 50, 20000) + 1e-30);
         check(share > 0.85, "HARMONIZER: " + f2(share * 100) + "% of what comes out is the fifth");
         // HARMONY: a diatonic interval in the key and scale, the chord track's tones first
-        const uint16_t cmaj = pack::scaleMask("MAJOR"), amin = pack::scaleMask("MINOR");
+        const uint16_t cmaj = pack::scaleMask(scaleSteps("MAJOR")), amin = pack::scaleMask(scaleSteps("MINOR"));
         check(pack::harmonyShift(64, 4, 0, cmaj, 0) == 3 && pack::harmonyShift(60, 4, 0, cmaj, 0) == 4 && pack::harmonyShift(62, 3, 0, cmaj, 0) == 3,
               "HARMONY a third up in C major: E > G (3), C > E (4), D > F (3)");
         check(pack::harmonyShift(69, 7, 9, amin, 0) == 7 && pack::harmonyShift(71, 7, 9, amin, 0) == 6 && pack::harmonyShift(64, -12, 9, amin, 0) == -12,

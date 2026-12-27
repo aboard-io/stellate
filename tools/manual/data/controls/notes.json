@@ -46,7 +46,7 @@
    "about": "Sets how long the pattern is before it repeats. Twice as long has the notes again in the second half."
   },
   {
-   "name": "Make this one different",
+   "name": "Make unique",
    "range": "Button",
    "about": "Gives the chosen part notes of its own, when other parts play the same ones.",
    "sometimes": true
@@ -97,19 +97,19 @@
   },
   {
    "part": "Time",
-   "name": "Backwards",
+   "name": "Reverse",
    "range": "Button",
    "about": "Turns the pattern round in time."
   },
   {
    "part": "Time",
-   "name": "Twice as fast",
+   "name": "Double speed",
    "range": "Button",
    "about": "Halves the length of the pattern."
   },
   {
    "part": "Time",
-   "name": "Twice as slow",
+   "name": "Half speed",
    "range": "Button",
    "about": "Doubles the length of the pattern."
   },
@@ -139,7 +139,7 @@
   },
   {
    "part": "Pitch",
-   "name": "Upside down",
+   "name": "Invert",
    "range": "Button",
    "about": "Turns high notes low and low notes high."
   },
@@ -151,25 +151,25 @@
   },
   {
    "part": "Velocity",
-   "name": "Swell",
+   "name": "Crescendo",
    "range": "Button",
    "about": "Makes the notes go from quiet to loud."
   },
   {
    "part": "Velocity",
-   "name": "Fade",
+   "name": "Diminuendo",
    "range": "Button",
    "about": "Makes the notes go from loud to quiet."
   },
   {
    "part": "Velocity",
-   "name": "Up and back",
+   "name": "Rise and fall",
    "range": "Button",
    "about": "Makes the notes louder to the middle, and quiet again."
   },
   {
    "part": "Velocity",
-   "name": "All the same",
+   "name": "Equalise",
    "range": "Button",
    "about": "Gives every note the same loudness."
   },
@@ -200,7 +200,7 @@
   },
   {
    "part": "View",
-   "name": "These notes as sheet music",
+   "name": "Show score",
    "range": "Button",
    "about": "Opens the Score room with these notes."
   }

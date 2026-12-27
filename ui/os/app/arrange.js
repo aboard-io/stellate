@@ -442,7 +442,7 @@ C.defs('arrange', [
   { id: 'section.ghost', args: { k: 'int' }, whyNot: 'The song holds 512 parts at most', label: 'REPEAT', short: 'REPEAT', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, tip: 'Play this part again. Both follow the same pattern choices', gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
   { id: 'section.unlink', args: { k: 'int' }, label: 'UNLINK', short: 'UNLINK', icon: 'scoreUnlink',
     when: (c,a) => hasSec(c,a) && E.sceneSections(c.s,a.k).length>1 && E.sceneRoom(c.s),
-    whyNot: c => E.sceneRoom(c.s) ? 'This part plays only here. Repeat it first' : E.SCENES_FULL,
+    whyNot: c => E.sceneRoom(c.s) ? 'This part plays only here. Duplicate it first' : E.SCENES_FULL,
     tip: 'Choose patterns for this section alone. Use Copy Notes to change the notes too', gen: secArgs,
     run: (c,a) => E.unlinkSection(c.s,a.k) },
   { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? 'PATTERNS OF ITS OWN' : a.patterns ? 'NEW SECTION OF ITS OWN' : 'COPY SECTION AND NOTES', icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns'], gen: secArgs,

@@ -88,7 +88,7 @@ To shape the envelope of the first layer:
 7. Play a note.
    You hear the new shape.
 
-You can also drag the points of the drawing: the first is the attack, the next the decay and **Sustain**, and the last the release.
+You can also drag the handles of the drawing: attack, decay, sustain and release, from left to right. A piano, a guitar or a drum shapes its own notes, and its envelope says **Natural** until you move it.
 
 The box **Shape** moves the envelopes of every layer together. The box **Envelopes** has a line for each layer. In an algorithm where a layer is a modulator, its envelope changes the tone and not the level.
 
@@ -153,7 +153,7 @@ To build a sound from operators:
    The tone changes at the next note.
 7. Do the same for the other layers.
 
-The [Script room](#room:script/in) has every value of the sound as text. **This song, as a script** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
+The [Script room](#room:script/in) has every value of the sound as text. **New from song** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
 
 This is a patch of four operators in TWO PAIRS:
 

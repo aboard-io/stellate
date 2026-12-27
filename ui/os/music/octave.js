@@ -60,6 +60,7 @@ class Octave {
   halves(from, k, has) { const x = this.pitch(k) - this.pitch(from), s = nearest(x); return Math.max(-48, Math.min(48, from + this.over(from, s, has) === k ? s : Math.round(x * 1000) / 1000)); }
   /** a key of twelve, on the key of the tuning that is the same note: in the scale by its place there, else by how it is spelt */
   fromTwelve(n) {
+    if (Math.abs(this.period - 12) >= 0.35) return this.within(this.near(n));
     const r = n - this.songKey, up = Math.floor(r / 12), p = r - 12 * up, l = M().scaleSteps(this.scale) || MAJOR, i = l.length === this.steps.length ? l.indexOf(p) : -1;
     const c = this.near(60), home = c + mod(this.key - c, this.per), k = home + (i >= 0 ? this.steps[i] : this.over(home, p)) + (up - 5) * this.per;
     return this.within(k);
@@ -111,8 +112,11 @@ class Octave {
       const acc = [...m[1]].reduce((a, x) => a + (x === '#' ? 1 : -1), 0), sc = this.seven && this.steps.length === 7 ? this.steps : this.laid(MAJOR);
       if (sc.length === 7) { r = this.key + sc[['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].indexOf(m[2].toUpperCase())]; r += this.fifth ? acc * this.sharp : this.over(r, acc); }
     }
-    const tones = p.tones.map((t, i) => this.over(r, raw.length === p.tones.length ? raw[i] : t, has)), b0 = mod(p.bass - p.lift, 12), at = p.tones.findIndex(t => mod(r0 + t, 12) === b0);
+    // Two written tones can share a rounded semitone and still occupy distinct keys.
+    const tones = raw.map(t => this.over(r, t, has)), b0 = mod(p.bass - p.lift, 12), at = raw.findIndex(t => mod(r0 + nearest(t), 12) === b0);
     const b = c.bass && this.spelt(c.bass) != null ? this.spelt(c.bass) : b0 === r0 ? r : at >= 0 ? r + tones[at] : pc(b0 - this.songKey), o = { root: mod(r + up, this.per), bass: mod(b + up, this.per), tones, lift: up, q: p.q, has };
+    const pedal = this.spelt(c.pedal?.note);
+    if (pedal != null) Object.assign(o, { pedal: mod(pedal + up, this.per) });
     if (Array.isArray(c.voicing) && c.voicing.length) Object.assign(o, { voicing: c.voicing.map(v => this.over(r, v, has)) });
     return o;
   }
@@ -139,7 +143,10 @@ class Octave {
   /** a note with no sign: a white row */
   plain(k) { return !!this.fifth && !this.parts(k).sign; }
   /** a root as people read it: C\u00bd# for C^. One with a plain name stays as it is written */
-  shown(root) { const k = /[\^v]/.test(root) ? this.spelt(root) : null; return k == null ? root : this.name(k, false); }
+  shown(root) {
+    if (!this.fifth) return root.replace(/\^/g, '\u2191').replace(/v/g, '\u2193');
+    const k = /[\^v]/.test(root) ? this.spelt(root) : null; return k == null ? root : this.name(k, false);
+  }
   /** the roots to choose from, from C up: twelve by their names in the key, with their places there, and the keys between, from 12 on @param {string[]} names */
   roots(names) {
     const c = this.near(60), l = names.map((label, value) => ({ label, value, at: mod(this.spelt(label) - c, this.per) })), had = new Set(l.map(q => q.at));
@@ -168,12 +175,17 @@ function of(s, tr) {
 /** a chord on a song's keys, brought to a track that is tuned otherwise: each note to the key that sounds nearest */
 function bring(c, from, to) {
   if (from === to || !to) return c;
-  const pitch = k => from ? from.pitch(k) : k, home = from ? 60 + mod(c.root - 60, from.per) : 60 + c.root, r = to.near(pitch(home)), pc = k => mod(to.near(pitch(k)), to.per);
-  return { ...c, root: mod(r, to.per), bass: c.bass === c.root ? mod(r, to.per) : pc(c.bass), tones: c.tones.map(t => to.near(pitch(home + t)) - r), lift: to.near(to.pitch(60) + pitch(60 + c.lift) - pitch(60)) - 60, ...c.voicing ? { voicing: c.voicing.map(t => to.near(pitch(home + t)) - r) } : {} };
+  const pitch = k => from ? from.pitch(k) : k, place = k => 60 + mod(k - 60, from?.per || 12);
+  const home = place(c.root), r = to.near(pitch(home)), pc = k => mod(to.near(pitch(place(k))), to.per);
+  return { ...c, root: mod(r, to.per), bass: c.bass === c.root ? mod(r, to.per) : pc(c.bass), ...c.pedal >= 0 ? { pedal: pc(c.pedal) } : {}, tones: c.tones.map(t => to.near(pitch(home + t)) - r), lift: to.near(to.pitch(60) + pitch(60 + c.lift) - pitch(60)) - 60, ...c.voicing ? { voicing: c.voicing.map(t => to.near(pitch(home + t)) - r) } : {} };
 }
 /** a chord of the song in a track's keys, as M.chordPcs says one @param {any} c @param {any} s @param {any} [tr] */
 function chord(c, s, tr) {
   const from = of(s), to = tr && tr.tuning ? of(s, tr) : from, p = M().chordKeyed(c, s.key || 0, s.scale, s);
+  if (p && !from && c.pedal?.note) {
+    const pedal = M().chordPcs({ root: c.pedal.note, tr: c.tr });
+    if (pedal) return bring({ ...p, pedal: pedal.root }, from, to);
+  }
   return p && bring(p, from, to);
 }
 const api = { of, bring, chord };

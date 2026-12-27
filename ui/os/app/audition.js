@@ -9,8 +9,8 @@ const { S88: M, S88App: A } = window;
 function nearest(pool, n) {
   return pool.reduce((a, b) => Math.abs(b-n) < Math.abs(a-n) ? b : a);
 }
-const scaleOf = song =>
-  Array.from({ length:128 },(_,i) => i).filter(n => M.inScale(n,song));
+const scaleOf = (song,tr) =>
+  Array.from({ length:128 },(_,i) => i).filter(n => M.inScale(n,song,tr));
 
 // Notes that start together move together. The strongest voice leads.
 function gather(pat, scale) {
@@ -82,7 +82,7 @@ function target(c, a) {
 let preview;
 function tuning(song,t) {
   const { key,scale,meter } = song;
-  return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div,song.tracks[t]?.mode].join('/');
+  return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div,song.tracks[t]?.mode,JSON.stringify(song.tracks[t]?.tuning || song.tuning)].join('/');
 }
 const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audioRec?.armed
   || window.S88Ops.get(M.song,['tapeTable','arm']) >= 0
