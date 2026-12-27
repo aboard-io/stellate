@@ -18,6 +18,7 @@
 #pragma once
 #include "Blown.h"
 #include "Rung.h"
+#include <algorithm>
 
 namespace s88 {
 namespace tabletop {
@@ -55,6 +56,10 @@ private:
         float slide = 0;        // semitones
         uint32_t bubbles = 0, blows = 0;
         float bubble = 1;       // how large the last one was, cm
+        // what blows have done to it in this round. The next one begins with it whole, and so does the hand that puts it together (PARTS)
+        int dial = 0, off = 0;  // what the song says is off (Parts), and what has been knocked off
+        float dent[3] = {}, where[3] = {}, sore[2] = {}; // how deep in per cent and how far along the tube; what the joints of bell and slide have borne, joules
+        float leak = 0;         // how high the tank has a hole, cm: it holds no more
     } b;
     Blown horn;
     Deeds deeds;
@@ -127,7 +132,7 @@ private:
     }
     void water(World& w) {
         const bool deep = bell(parts), blows = b.he.held && b.he.air > 0.02f;
-        const float want = std::min(26.f, w.dial(D::WATER) + LIFT * drawn()) - 15 * b.kick, // (the tank is no higher)
+        const float want = std::min(b.leak > 0 ? b.leak - RIM : 26.f, w.dial(D::WATER) + LIFT * drawn()) - 15 * b.kick, // (the tank is no higher)
              fast = (b.kick > 0 ? 70 : 40) * w.dt;
         b.level += std::clamp(want - b.level, -fast, fast);
         b.kick = std::max(0.f, b.kick - w.dt / 1.1f);
@@ -222,6 +227,7 @@ private:
         }
         // glass marbles as wide as the tube, nearly: the air goes round each of them
         if (many > 0 && d.spots < Deeds::MOST) d.spot[d.spots++] = Deeds::squeeze(at_ / many, many * 1.2f, 0.55f, std::min(0.35f, 0.006f * many));
+        for (int i = 0; i < 3; ++i) if (b.dent[i] > 0 && d.spots < Deeds::MOST) d.spot[d.spots++] = Deeds::squeeze(b.where[i], 3, 1 - b.dent[i] * 0.0097f, 0.0004f * b.dent[i]);
         marbles = many;
         const float from = b.slide;
         b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
@@ -260,7 +266,9 @@ public:
     void key(World& w, int note, float how) override { if (note < 0 || note > 127) return; b.he.key(w, note, how); if (!w.silent) horn.begin(w, b.he); }
 
     void step(World& w) override {
-        parts = std::clamp(int(w.dial(D::PARTS) + 0.5f), 0, 3);
+        const int asked = std::clamp(int(w.dial(D::PARTS) + 0.5f), 0, 3);
+        if (asked != b.dial) { b.dial = asked; b.off = 0; b.sore[0] = b.sore[1] = 0; }
+        parts = asked | b.off;
         horn.breath = w.dial(D::BREATH) * 0.01f; horn.lip = w.dial(D::LIPS) * 0.01f;
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
         eccentric(w);
@@ -278,10 +286,29 @@ public:
     }
 
     // ---- struck
+    // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
+    void harm(const Blow& q, Vec p) {
+        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+        if (hard < 1) return;
+        if (q.met.solid >= 1 && q.met.solid <= 4) { // (thing.spl's four panes)
+            const float to = std::clamp(p.z - 10 - 6 * hard, 12.f, 130.f);
+            b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
+            return;
+        }
+        const int side = p.x > 0 ? 0 : 1; // the bell's, or the slide's
+        if (p.z < 40 || (parts & (side ? NO_SLIDE : NO_BELL))) return;
+        const float at = side ? std::clamp((142 - p.z) / 274, 0.02f, 0.55f) : std::clamp(1 - (p.z - RIM) / 274, 0.75f, 0.99f);
+        int k = 0;
+        for (int i = 0; i < 3; ++i) if (b.dent[i] <= 0 || std::fabs(b.where[i] - at) < 0.03f) { k = i; break; } else if (b.dent[i] < b.dent[k]) k = i;
+        b.where[k] = at; b.dent[k] = std::min(78.f, std::max(8.f, b.dent[k]) + 5 * hard);
+        b.sore[side] += hard;
+        if (b.sore[side] > 45) { b.off |= side ? NO_SLIDE : NO_BELL; b.sore[side] = 0; b.joltV -= 40; }
+    }
     void hand(World& w, Touch what, int part, float at, float how) override { if (what == HIT) hit(w, 450, 30 + 370 * how * how, part == 0 && bell(parts) ? at : 1.2f, 0, 0); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
-        const Vec p = w.me().local(q.at);
+        const Vec p = w.me().local(q.met.at);
+        harm(q, p);
         const float rim = bell(parts) ? RIM : 2.4f; // (taken off, it stands at the bottom)
         const bool there = std::hypot(p.x - 7, p.y) < 12 && p.z > rim - 4 && p.z < rim + 40;
         hit(w, q.grams, q.speed, there ? std::clamp((p.z - rim) / 40, 0.f, 1.f) : 1.3f, softOf(q.with), q.when);
@@ -358,8 +385,10 @@ public:
     int tell(float* to) const override {
         to[0] = b.slide; to[1] = std::clamp(lips, 0.f, 1.f); to[2] = b.left; to[3] = b.whole; // (2, 3 and 5: a machine's stroke, ui/table/stand.js)
         to[4] = b.he.held ? std::min(1.f, 1.3f * b.he.air) : 0; to[5] = 1 - b.arm; to[6] = b.level; to[7] = b.in + b.surge; to[8] = b.vent + 2 * b.kick;
-        to[9] = float(b.bubbles % 1000) + 0.99f * b.wheel; // (how many so far, and after the point how far the wheel is round)
-        to[10] = std::min(1.f, float(std::sqrt(std::max(0.0, brass.energy()))) * 1.5f); to[11] = std::clamp(b.jolt, -3.f, 3.f);
+        // (how many so far, and after the point how far the wheel is round; in thousands what is knocked off, 0..3, and 4 for every ten cm of the hole in the tank)
+        to[9] = float(b.bubbles % 1000 + 1000 * (b.off + 4 * (b.leak > 0 ? 1 + int(b.leak / 10) : 0))) + 0.99f * b.wheel;
+        const int k = int(std::max_element(b.dent, b.dent + 3) - b.dent); // (and before the point the worst dent: where, in 32nds, and 32 for every ten per cent)
+        to[10] = float(int(b.where[k] * 31 + 0.5f) + 32 * int(b.dent[k] / 10 + 0.5f)) + 0.99f * std::min(1.f, float(std::sqrt(std::max(0.0, brass.energy()))) * 1.5f); to[11] = std::clamp(b.jolt, -3.f, 3.f);
         return 12;
     }
 };

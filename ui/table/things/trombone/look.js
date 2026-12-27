@@ -25,7 +25,9 @@ const live = (t, id, i, most, speed) => {
   if (Math.abs(t.told[i] - to) < 0.3) q.hand = false; if (!q.hand || q.quiet < 0.3) { q.at = null; return t.eased(i); }
   q.at ??= t.eased(i); return (q.at += Math.max(-speed * t.dt, Math.min(speed * t.dt, to - q.at)));
 };
-const parts = t => Math.round(t.at('PARTS') / 100 * 3), mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, live(t, 'SLIDE', 0, 99, 14)));
+// what blows have done to it, as the engine says it (Trombone.h, tell): the joints that let go, the hole in the tank, the worst dent
+const hurt = t => { const n = t.told.length > 10 ? Math.floor(t.told[9] / 1000) : 0, d = t.told.length > 10 ? Math.floor(t.told[10]) : 0; return { off: n & 3, leak: n >> 2 ? (n >> 2) * 10 - 5 : 0, dent: (d >> 5) * 10, at: (d & 31) / 31 }; };
+const parts = t => Math.round(t.at('PARTS') / 100 * 3) | hurt(t).off, mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, live(t, 'SLIDE', 0, 99, 14)));
 const face = t => RIM + live(t, 'WATER', 6, 26, 60), swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
@@ -39,7 +41,8 @@ S88TableLook('trombone', {
     const cone = (list, n = 40) => K.lathe(list, n);
     return {
       tank: K.join(...glass), foot: K.join([K.box(W + 2, 1.6, D + 2, 0.4), K.at(0, 0.8, 0)]), water: K.box(W - 0.8, 1, D - 0.8, 0.02), face: K.box(W - 0.9, 0.1, D - 0.9, 0.02),
-      post: K.join([K.lathe([[0.9, 1.6], [0.9, 176], [0.001, 176.4]], 20), K.at((IN + OUT) / 2, 0, POST)], [K.box(1.2, 1.2, -POST, 0.3), K.at(OUT, 150, POST / 2)], [K.box(1.2, 1.2, -POST, 0.3), K.at(OUT, 164, POST / 2)], [K.box(6, 1.2, 1.2, 0.3), K.at((IN + OUT) / 2 + 2, 150, POST)], [K.box(6, 1.2, 1.2, 0.3), K.at((IN + OUT) / 2 + 2, 164, POST)]),
+      crack: K.join(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const a = i * 0.698 + 0.3 * Math.sin(i * 5), l = 2.2 + 1.8 * Math.abs(Math.sin(i * 7)); return [K.box(l, 0.16, 0.12, 0.03), K.mul(K.tip(a), K.at(0.9 + l / 2, 0, 0))]; })), guide: K.lathe([[0.5, 0], [0.5, 1]], 14),
+      post: K.join([K.box(1.1, 1.1, 2 - POST, 0.3), K.at(IN, 170, POST / 2)], [K.box(6, 1.1, 1.1, 0.3), K.at((IN + OUT) / 2 - 2, 170, POST)], [K.lathe([[0.9, 1.6], [0.9, 176], [0.001, 176.4]], 20), K.at((IN + OUT) / 2, 0, POST)], [K.box(1.2, 1.2, -POST, 0.3), K.at(OUT, 150, POST / 2)], [K.box(1.2, 1.2, -POST, 0.3), K.at(OUT, 164, POST / 2)], [K.box(6, 1.2, 1.2, 0.3), K.at((IN + OUT) / 2 + 2, 150, POST)], [K.box(6, 1.2, 1.2, 0.3), K.at((IN + OUT) / 2 + 2, 164, POST)]),
       tube: K.lathe([[0.74, 0], [0.74, 1]], 20), sleeve: K.lathe([[0.98, 0], [0.98, 1]], 20), cuff: K.lathe([[1.0, -1.1], [1.25, -1], [1.25, 1], [1.0, 1.1]], 24),
       bow: K.join([K.tube(arc(0, 0, r1, PI, 2 * PI), 0.98, 18)], [K.lathe([[0.001, -1.1], [0.55, -1], [0.55, 0.2]], 16), K.at(0, -r1 - 0.6, 0)]), arch: K.join([K.tube(arc(0, 0, r2, PI, 0), 0.8, 18)], [K.tube([[-r2 * 0.82, r2 * 0.5, 0], [r2 * 0.82, r2 * 0.5, 0]], 0.3, 10)]),
       brace: K.join([K.lathe([[0.42, -r1 + 0.8], [0.42, r1 - 0.8]], 14), K.tip(PI / 2)]), grip: K.join([K.lathe([[0.001, -r1 + 1.1], [0.95, -r1 + 1.2], [1.1, 0], [0.95, r1 - 1.2], [0.001, r1 - 1.1]], 24), K.tip(PI / 2)]),
@@ -68,7 +71,7 @@ S88TableLook('trombone', {
     };
   },
   draw(P, t) {
-    const whole = parts(t), far = pulled(t), low = BOW - far, high = Math.max(1, face(t)), told = t.told.length > 9, ring = t.still ? 0 : told ? t.eased(10) : 0, shake = told && !t.still ? t.eased(11) : 0, blur = [Math.min(1, ring * 1.4)], breath = told ? t.eased(4) : 0, tone = t.still ? 0 : Math.min(1, 0.7 * breath + 0.5 * ring), k = t.keep;
+    const whole = parts(t), far = pulled(t), low = BOW - far, high = Math.max(1, face(t)), told = t.told.length > 9, ring = t.still || !told ? 0 : t.told[10] % 1, shake = told && !t.still ? t.eased(11) : 0, blur = [Math.min(1, ring * 1.4)], breath = told ? t.eased(4) : 0, tone = t.still ? 0 : Math.min(1, 0.7 * breath + 0.5 * ring), k = t.keep;
     const bell = whole === 0 || whole === 2, slide = whole === 0 || whole === 1, sunk = -(RIM - 2.4), fell = -(BOW - 12);
     P.part('foot', 'wood', 'walnut', { x: CX }); P.part('board', 'enamel', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'metal', 'steel');
     // ---- the player: a chest that is pressed, and two lips over the mouthpiece
@@ -76,9 +79,10 @@ S88TableLook('trombone', {
     P.in({ x: mouth, y: shake * 0.4 }, () => {
       P.part('cup', 'metal', 'steel', { y: TOP });
       for (const s of [-1, 1]) P.part('lip', 'rubber', 'red', { x: s * (0.9 + open * 0.5), y: from, size: [1, 0.8, 1] });
-      P.part('cheek', 'wood', 'beech', { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', 'black', { y }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
+      P.part('cheek', 'wood', 'beech', { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', 'black', { y, size: [1, tall / 4.4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
       P.part('lid', 'wood', 'beech', { y: from + 3.4 + tall });
     });
+    P.part('guide', 'metal', 'steel', { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
     // ---- the horn
     P.in({ y: whole === 3 ? fell : slide ? shake * 0.4 : fell, x: 0 }, () => {
       P.part('tube', 'metal', 'steel', { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); P.part('tube', 'metal', 'steel', { x: OUT, y: BOW + 4, size: [1, TOP - BOW - 4, 1] });
@@ -95,11 +99,11 @@ S88TableLook('trombone', {
       const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'paper', 'blue', { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'paper', 'blue', { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'metal', 'blue', { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', 'blue', { x: BELL, y: RIM - 1 }); P.part('stick', 'wood', 'beech', { x: BELL, y: RIM - 1 }); }
     });
     // ---- what hands have done to it, on the tube where it was done. Where something is inside there is a glass sleeve to see it
-    for (const [what, much, where] of t.lies) {
+    const harm = hurt(t); for (const [what, much, where, blow] of harm.dent ? [...t.lies, ['dent', harm.dent, harm.at * 100, true]] : t.lies) {
       const p = along(where / 100, slide ? far : 0), q = along(Math.min(1, where / 100 + 0.004), slide ? far : 0), lean = Math.atan2(q[1] - p[1], q[0] - p[0]) - PI / 2, up = p[0] === BELL ? p[1] - RIM : 99, r = Math.max(1, wide(up) / 1), onSlide = where / 100 < 0.62, y = (onSlide ? slide : bell) ? 0 : onSlide ? fell : sunk;
       P.in({ x: p[0], y: p[1] + y, tip: lean }, () => {
         if (what === 'hole') P.in({ z: r + 0.02, roll: PI / 2 }, () => { P.part('dark', 'flat', 'black', { size: [much / 20, 1, much / 20], y: 0.12 }); P.part('ring', 'rubber', 'blue', { size: Math.max(0.55, much / 20) }); });
-        else if (what === 'dent') { P.part('squeezed', 'metal', 'brass', { size: [r * (1.25 - much / 400), 1, r * 1.1] }); P.part('collar', 'rubber', 'blue', { y: 2.6, size: [r, 0.6, r] }); P.part('collar', 'rubber', 'blue', { y: -2.6, size: [r, 0.6, r] }); }
+        else if (what === 'dent') { P.part('squeezed', 'metal', 'brass', { size: [r * (1.25 - much / 400), 1, r * 1.1] }); if (blow) return; P.part('collar', 'rubber', 'blue', { y: 2.6, size: [r, 0.6, r] }); P.part('collar', 'rubber', 'blue', { y: -2.6, size: [r, 0.6, r] }); }
         else {
           const long = what === 'rag' ? Math.min(12, 2 + much * 0.4) : Math.min(12, 2.4 + much * 0.35), n = Math.min(12, Math.ceil(much));
           P.part('sight', 'glass', [0.85, 0.92, 0.95], { size: [r, long, r] }); for (const s of [-1, 1]) P.part('collar', 'rubber', 'blue', { y: s * long, size: r });
@@ -119,11 +123,12 @@ S88TableLook('trombone', {
     // ---- the water, its tap, and what comes up through it
     P.part('valve', 'metal', 'brass', { x: EDGE - 4, y: H + 9, z: 13 }); P.part('wheel', 'rubber', 'blue', { x: EDGE - 3, y: H + 11.6, z: 13, turn: high * 0.35 });
     P.part('riser', 'metal', 'brass', { x: EDGE + 1.6, z: 13 });
-    const gone = told ? Math.floor(t.told[9]) : 0; if (k.count !== gone) { if (k.count != null && gone) { const a = t.dice(gone) * PI, big = t.told[8] > 1.4 ? 2.2 : 1; (k.air ||= []).push({ x: BELL + Math.cos(a) * 11.5, z: Math.sin(a) * 11.5, y: RIM - 0.8, r: big * (0.55 + 0.8 * t.dice(gone + 9)) }); } k.count = gone; }
+    const gone = told ? Math.floor(t.told[9]) % 1000 : 0; if (k.count !== gone) { if (k.count != null && gone) { const a = t.dice(gone) * PI, big = t.told[8] > 1.4 ? 2.2 : 1; (k.air ||= []).push({ x: BELL + Math.cos(a) * 11.5, z: Math.sin(a) * 11.5, y: RIM - 0.8, r: big * (0.55 + 0.8 * t.dice(gone + 9)) }); } k.count = gone; }
     if (k.air) k.air = k.air.filter(q => { q.y += t.dt * 34; if (q.y > high - q.r) return false; for (const [dx, dy, s] of [[0, 0, 1], [1.4, -2.2, 0.5], [-1.1, -3.6, 0.35]]) if (q.y + dy > RIM - 1) P.part('ball', 'steel', [0.86, 0.95, 0.97], { x: q.x + dx + 0.4 * Math.sin(q.y * 0.6), y: q.y + dy, z: q.z, size: [q.r * s * 1.25, q.r * s * 0.8, q.r * s * 1.25] }); return true; });
     P.light(BELL, RIM - 6, 0, 34, 'sound', Math.min(0.5, tone * 0.6));
     // (clear water has no colour of its own on a picture: what is behind it takes it, as a white bath does)
     P.part('behind', 'enamel', [0.36, 0.66, 0.68], { x: CX, y: 1.7 + (high - 1.7) / 2, z: -D / 2 + 0.75, size: [1, high - 1.7, 1] });
+    if (harm.leak) { P.part('crack', 'enamel', [0.92, 0.97, 0.98], { x: CX + 14, y: harm.leak, z: D / 2 + 0.5, size: [1.6, 1.6, 1] }); if (high > harm.leak + 0.6) P.part('guide', 'steel', [0.80, 0.93, 0.95], { x: CX + 14, y: 1.7, z: D / 2 + 1.6, size: [1.2, harm.leak - 1.7, 1.2] }); }
     P.part('tank', 'glass', [0.94, 0.98, 0.97], { x: CX }); P.part('line', 'enamel', [0.55, 0.88, 0.90], { x: CX, y: high, glow: 0.5 }); P.part('water', 'glass', [0.10, 0.52, 0.56], { glow: 0.3, x: CX, y: 1.7 + (high - 1.7) / 2, size: [1.035, high - 1.7, 1.05] }); // (just outside the glass: of what is clear only the nearest is seen)
     P.part('face', 'water', [0.30, 0.95, 1], { x: CX, y: high, tip: told && !t.still ? Math.max(-0.03, Math.min(0.03, 0.006 * Math.min(4, t.eased(7) - 1) + 0.01 * tone * Math.sin(t.secs * 9))) : 0, how: [0, 0, 24] });
   },

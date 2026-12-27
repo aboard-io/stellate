@@ -42,6 +42,18 @@ picture. Both looks now go where the hand put them (`live`). The clarinet's reed
 | Square starts and stops, notes that change like an organ's | mended: tongue, breath and slur are three things; a long note is never quite still, nor twice the same | every note from 48 to 89 within 0.15 of a semitone |
 | | A drowned low note was choked to nothing after two seconds; it now gurgles on | 6 dB louder in bar 8 of its start |
 
+## The second reviewer
+
+| point | | |
+|---|---|---|
+| 1, 2 Fingers in a row through the air; 8 pads; a closed cone for a mouthpiece | true of the first round, mended above | |
+| 3, 7 The bellows have no lid and nothing holds their top | true, mended: a wooden lid that slides on a pin from the post | c and t, `guide` |
+| 4, 5 The slide's arm between the tubes; the hammer 0.9 cm short | true of the first round, mended above | |
+| 6 Without water the slide still stands in it | true of the picture, not of the sound, and left: WATER = 0 is water 10 cm under the bell. The slide is a closed tube, so what stands round it is not heard | T `water()` |
+| 8 `step()` reads what a silent catch-up does not keep, and what `play()` wrote | true of the first round, mended: it reads only `Body`, the dials and the clock | T, C `step()` |
+| 9 Up to 12 spots without looking at `Deeds::MOST` | not true: what lies on a thing is 12 at the most (`MOST_LAID`) and `Deeds::MOST` is 12. What is added after that is checked | `Thing.h:25`, `Deeds.h:11` |
+| A blow does nothing to these two | true, mended. A hard one dents the brass or cracks the wood, then a joint lets go. A pane or a jar that is hit holds water only up to its hole. The next round begins whole, and so does the hand that puts it together | `harm()` in T and C, `hurt` in t and c |
+
 ## The starts
 
 Both are sixteen bars: four dry, whole and slurred; then the water rises. The trombone gets the hammer in the ninth bar and the wheel in the
@@ -51,5 +63,7 @@ thirteenth. The clarinet drowns from below while its high notes go on, is hummed
 
 ## Left
 
+- What a blow broke is not kept in the song (`wears`), as a piano's is: it is whole again in the next round.
+- An axe from straight over the trombone meets the horn and not the glass. The boot breaks the tank from the side.
 - `near` waits for `claude/table-strings-2`, which has the camera. It was tried in a merged copy with that branch's own test, at 1440 and 390.
 - `ui/table/things.js` has to be made again after that merge (`node tools/table-things.mjs`).

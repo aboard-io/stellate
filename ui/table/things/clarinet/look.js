@@ -52,7 +52,9 @@ const live = (t, id, i, most, speed) => {
   if (Math.abs(t.told[i] - to) < 0.3) q.hand = false; if (!q.hand || q.quiet < 0.3) { q.at = null; return t.eased(i); }
   q.at ??= t.eased(i); return (q.at += Math.max(-speed * t.dt, Math.min(speed * t.dt, to - q.at)));
 };
-const parts = t => Math.round(t.at('PARTS') / 100 * 3), face = t => LOW + live(t, 'WATER', 3, 60, 60);
+// what blows have done to it, as the engine says it (Clarinet.h, tell): the joint that broke, the hole in the jar, the worst crack
+const hurt = t => { const n = t.told.length > 11 ? t.told[10] : 0, c = t.told.length > 11 ? t.told[11] : 0; return { off: n & 3, leak: n >> 2 ? (n >> 2) * 8 - 4 : 0, crack: Math.floor(c), at: (c % 1) / 0.99 }; };
+const parts = t => Math.max(Math.round(t.at('PARTS') / 100 * 3), hurt(t).off), face = t => LOW + live(t, 'WATER', 3, 60, 60);
 
 S88TableLook('clarinet', {
   ends: { in: [[-6, 84, 0]], out: [[10.5, 1, 4]] }, front: true,
@@ -102,6 +104,7 @@ S88TableLook('clarinet', {
       under: K.lathe([[0.001, 0], [1, 0], [1, 0.12]], 22),
       // the mouth: two lips that meet round the tip, the cheek over them, the chest
       mouth: K.tube(Array.from({ length: 33 }, (_, i) => { const a = i / 32 * 2 * PI; return [Math.cos(a) * 1.25, 0.28 * Math.cos(2 * a), Math.sin(a) * 1.02]; }), 0.58, 14), skin: K.lathe([[1.5, -0.1], [2.1, 0.7], [2.9, 1.6], [3.0, 2.4]], 32), cheek: K.box(8, 1.1, 8, 0.4), pleat: K.box(6.4, 0.8, 6.4, 0.1), fold: K.box(7.4, 0.3, 7.4, 0.1),
+      crack: K.join(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const a = i * 0.698 + 0.3 * Math.sin(i * 5), l = 2.2 + 1.8 * Math.abs(Math.sin(i * 7)); return [K.box(l, 0.16, 0.12, 0.03), K.mul(K.tip(a), K.at(0.9 + l / 2, 0, 0))]; })), guide: K.lathe([[0.45, 0], [0.45, 1]], 14), split: K.sheet((u, v) => [Math.sin(v * 9) * 0.10 + (u - 0.5) * 0.16 * Math.sin(v * PI), v - 0.5, 0], 2, 14, 0.01),
       post: K.join([K.lathe([[0.7, 1.8], [0.7, 88], [0.001, 88.4]], 18), K.at(0, 0, -11.6)], [K.box(1, 1, 9, 0.25), K.at(0, 86, -7.4)]),
       // three uprights in the jar for the fingers, and what holds them over its rim to the post
       stand: K.join(...Object.values(POST).map(([x, z]) => [K.lathe([[0.34, 1.8], [0.34, Y + 0.6], [0.001, Y + 0.7]], 14), K.at(x, 0, z)]), bar([POST.L[0], Y, POST.L[1]], [POST.T[0], Y, POST.T[1]], 0.7), bar([POST.R[0], Y, POST.R[1]], [-4.6, Y, -11.6], 0.7), bar([POST.T[0], Y, POST.T[1]], [4.6, Y, -11.6], 0.7), bar([-4.6, Y, -11.6], [4.6, Y, -11.6], 0.9)),
@@ -111,7 +114,7 @@ S88TableLook('clarinet', {
     };
   },
   draw(P, t) {
-    const whole = parts(t), told = t.told.length > 9, high = Math.max(1.9, face(t)), does = told ? t.told[0] : 0, shake = told && !t.still ? t.eased(6) : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], k = t.keep, soon = Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon);
+    const harm = hurt(t), whole = parts(t), told = t.told.length > 9, high = Math.max(1.9, face(t)), does = told ? t.told[0] : 0, shake = told && !t.still ? t.eased(6) : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], k = t.keep, soon = Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon);
     P.part('foot', 'wood', 'walnut'); P.part('post', 'metal', 'steel'); P.part('feet', 'rubber', 'black'); P.part('stand', 'metal', 'steel');
     // ---- a joint, with all that is on it. now: what is pressed there
     const joint = (n, now) => {
@@ -130,6 +133,7 @@ S88TableLook('clarinet', {
       P.part('beak', 'lacquer', BLACK); P.part('window', 'flat', 'black', { y: 67, z: -1.1 }); P.in({ y: 62.95, z: -1.13, roll: -0.012 * (told ? 0.4 + 1.6 * t.eased(1) : 1) }, () => { P.part('reed', 'wood', CANE); P.part('bark', 'wood', [0.62, 0.43, 0.18], { y: 1.5, z: -0.29 }); });
       P.part('tie', 'metal', 'steel'); P.part('nut', 'rubber', 'blue', { y: whole === 3 ? JOINT[4] : JOINT[whole + 1] });
       // ---- what hands have done to it
+      if (harm.crack) { const y = along(harm.at)[1]; if (y > (whole === 3 ? JOINT[4] : JOINT[whole]) + 0.5) P.part('split', 'enamel', [0.62, 0.40, 0.24], { x: wide(y) + 0.06, y, turn: -PI / 2, size: [0.5 + harm.crack * 0.5, 3 + harm.crack, 1] }); }
       for (const [what, much, where] of t.lies) {
         const y = along(where / 100)[1], r = wide(y); if (y < (whole === 3 ? JOINT[4] : JOINT[whole]) + 0.5) continue;
         if (what === 'hole') { P.part('dark', 'flat', 'black', { x: r + 0.03, y, turn: -PI / 2, size: [much / 20, much / 20, 1] }); P.part('oring', 'rubber', 'blue', { x: r + 0.05, y, turn: -PI / 2, size: Math.max(0.5, much / 20) }); }
@@ -152,11 +156,13 @@ S88TableLook('clarinet', {
     // ---- the player
     const tall = 9 - 4 * breath, lipsAt = 68.5, from = 71.2; P.part('mouth', 'rubber', 'red', { y: lipsAt, z: -0.52, size: [1 - 0.03 * breath, 1, 1 - 0.05 * breath] }); P.part('skin', 'rubber', 'red', { y: lipsAt + 0.2, z: -0.4 });
     P.part('cheek', 'wood', 'beech', { y: from }); for (let i = 0; i < 5; ++i) { const y = from + 0.7 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', 'black', { y, size: [1, tall / 4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
+    P.part('cheek', 'wood', 'beech', { y: from + 1.2 + tall }); P.part('guide', 'metal', 'steel', { y: from + 1.7 + tall, size: [1, 85.6 - from - 1.7 - tall, 1] }); // (its lid is held from above, and slides there)
     // ---- the water and its tap. Its bubbles come out of the hole that is open
     P.in({ x: TAP[0] }, () => { P.part('riser', 'metal', 'brass'); P.part('spout', 'metal', 'brass'); P.part('wheel', 'rubber', 'blue', { y: TAP[1] + 2.2, turn: high * 0.35 }); });
     const gone = told ? t.told[7] : 0; if (k.count !== gone) { if (k.count != null && gone) (k.air ||= []).push({ a: t.dice(gone) * 1.4 - 0.7, y: LOW + Math.max(t.told[9], whole === 1 ? 10.4 : whole === 2 ? 30.9 : 0), out: 2.2, r: 0.32 + 0.4 * t.dice(gone + 9) }); k.count = gone; }
     if (k.air) k.air = k.air.filter(q => { q.y += t.dt * 26; q.out = Math.min(8, q.out + t.dt * 9); if (q.y > high - q.r) return false; const a = q.a + 0.12 * Math.sin(q.y * 1.1); P.part('ball', 'steel', [0.86, 0.95, 0.97], { x: Math.sin(a) * q.out, z: Math.cos(a) * q.out, y: q.y, size: [q.r * 1.2, q.r * 0.8, q.r * 1.2] }); return true; });
     P.light(0, Math.max(LOW + 8, high), 7, 30, 'sound', Math.min(0.45, tone * 0.6));
+    if (harm.leak) { P.in({ y: harm.leak, z: JAR + 0.6 }, () => P.part('crack', 'enamel', [0.92, 0.97, 0.98])); if (high > harm.leak + 0.6) P.part('guide', 'steel', [0.80, 0.93, 0.95], { y: 1.7, z: JAR + 1.4, size: [0.8, harm.leak - 1.7, 0.8] }); }
     P.part('jar', 'glass', [0.90, 0.95, 0.94]); P.part('water', 'blur', [0.05, 0.42, 0.46], { glow: 0.25, y: 1.9, size: [1, Math.max(0.01, high - 1.9), 1] }); P.part('face', 'water', [0.30, 0.95, 1], { y: high, how: [0, 0, 12] });
   },
   /** what a hand can take hold of: the tap, the ring that takes it apart, the pipe to be hit, and what was put in it */

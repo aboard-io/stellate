@@ -2,7 +2,7 @@
 //   node tests/table/clarinet.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, peak, note, near, level, instrument, rms, db, SR } from './harness.mjs';
+import { T, table, standard, start, peak, note, near, level, instrument, rms, db, SR } from './harness.mjs';
 
 standard('clarinet', { note: 55, silent: {}, air: true, edge: 12, near: 0.01 });
 const horn = instrument('clarinet'), go = async (o, lies, n = 55) => { const b = (await start(horn(o, lies), { note: n })).render(1.4); return [note(b, 1), level(b)]; };
@@ -43,4 +43,11 @@ test('no breath, no bubbles', async () => { const e = await start(horn({ WATER: 
 test('back to a bar in the song: the same breath, the same water in it and as many bubbles behind it', async () => {
   const notes = [[0, 55, 78, 90], [80, 50, 80, 90]], e = await start(horn({ WATER: 22 }), { notes }); e.render(10.4); const was = told(e); e.render(3.4); e.call('locate', { bar: 5 }); e.render(0.6); const now = told(e); // (it goes at the end of the bar, at 14 seconds)
   assert(was[2] > 0.3, 'he blows: ' + was[2]); for (const i of [0, 2, 3, 4, 7, 9]) near(now[i], was[i], Math.max(0.03, 0.03 * Math.abs(was[i])), 'number ' + i);
+});
+test('a hard blow breaks it for this round, a soft one does not, and a jump back finds it as it was', async () => {
+  const by = (kind, o) => { const k = T.kind(kind), set = Object.fromEntries(Object.entries({ EVERY: 0, NOISE: 0, REACH: 55, HEADS: 4, FORCE: 1500, HIGH: 62, WEIGHT: 40, ...o }).filter(([d]) => T.dial(k, d)).map(([d, x]) => [d, T.asked(T.dial(k, d), x)])); return T.state(table([['clarinet', 0, 0], ['out', 190, 0], [kind, -55, 0, set]], [[0, 0, 1, 0, 100, 0]], { from: 'KEYS', bars: 4 })); };
+  const off = e => told(e)[10] & 3, soft = await start(by('mallets'), { note: null }); soft.render(4); assert.equal(off(soft), 0, 'mallets take nothing off');
+  const e = await start(by('anvil'), { note: null }); let first = -1; for (let i = 0; i < 70 && first < 0; ++i) { e.render(0.1); if (off(e)) first = i / 10; } assert(first >= 0, 'an anvil does');
+  e.render(7.4 - first); const was = told(e); assert(off(e)); e.render(0.85); const again = off(e); assert(again === 0 || first < 0.3, 'whole again in the next round: ' + again);
+  e.call('locate', { bar: 3 }); e.render(1.9); assert(off(e), 'and broken where it had been broken'); near(told(e)[10], was[10], 1.01, 'the same way');
 });

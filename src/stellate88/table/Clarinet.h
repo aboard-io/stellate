@@ -56,6 +56,10 @@ private:
         float finger[DOES] = {};          // each on its way down or up: 1 it lies on its hole or key
         uint32_t bubbles = 0, blows = 0;
         float bubble = 1;
+        // what blows have done to it in this round (Trombone.h has the same)
+        int dial = 0, off = 0;
+        float crack[2] = {}, where[2] = {}, sore = 0; // mm wide, and how far down the pipe
+        float leak = 0;                   // how high the jar has a hole, cm
         Mouth he;
     } b;
     Blown horn;
@@ -73,7 +77,7 @@ private:
     // cm of water that he can push down: a reed takes more breath than a horn
     float push() const { return 84 * b.he.air; }
     void water(World& w) {
-        b.level += std::clamp(w.dial(D::WATER) - b.level, -30 * w.dt, 30 * w.dt);
+        b.level += std::clamp(std::min(w.dial(D::WATER), b.leak > 0 ? b.leak - 4 : 99.f) - b.level, -30 * w.dt, 30 * w.dt);
         const float down = parts == NO_BELL ? 10.4f : parts == UPPER ? 30.9f : parts == MOUTHPIECE ? 58.7f : 0; // (what is left is held where it was)
         const bool blows = b.he.held && b.he.air > 0.02f;
         const float over = b.level - std::max(down, b.out), can = push();
@@ -118,6 +122,7 @@ private:
             else if (q.what == RAG) s = Deeds::squeeze(q.at, q.key, 0.4f, std::min(0.45f, 0.06f + 0.03f * q.key));
             else s = Deeds::squeeze(q.at, q.key * 1.2f, 0.5f, std::min(0.4f, 0.02f * q.key)); // (marbles: the air goes round each)
         }
+        for (int i = 0; i < 2; ++i) if (b.crack[i] > 0 && deeds.spots < Deeds::MOST) deeds.spot[deeds.spots++] = Deeds::hole(b.where[i], b.crack[i] * 0.05f, 7.3f, 6);
     }
 
 public:
@@ -138,7 +143,9 @@ public:
     void seam(World&) override {}
     void key(World& w, int note, float how) override { if (note < 0 || note > 127) return; b.he.key(w, note, how); if (!w.silent) horn.begin(w, b.he); }
     void step(World& w) override {
-        parts = std::clamp(int(w.dial(D::PARTS) + 0.5f), 0, 3);
+        const int asked = std::clamp(int(w.dial(D::PARTS) + 0.5f), 0, 3);
+        if (asked != b.dial) { b.dial = asked; b.off = 0; b.sore = 0; }
+        parts = std::max(asked, b.off);
         horn.breath = w.dial(D::BREATH) * 0.01f; horn.lip = w.dial(D::LIPS) * 0.01f;
         horn.op.snap = w.dial(D::HUM);
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
@@ -148,9 +155,29 @@ public:
         wood.step();
     }
     // ---- struck
+    // what a hard blow leaves: a jar without its side, a crack in the wood that leaks, and at last a joint that breaks
+    void harm(const Blow& q, float z) {
+        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+        if (hard < 1) return;
+        if (q.met.solid >= 1 && q.met.solid <= 20) { // (thing.spl's jar)
+            const float to = std::clamp(z - 5 - 4 * hard, 5.f, 58.f);
+            b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
+            return;
+        }
+        b.sore += hard;
+        if (z < 63) {
+            const float at = std::clamp(1 - (z - 4) / 66, 0.12f, 0.98f);
+            const int k = b.crack[0] <= 0 || std::fabs(b.where[0] - at) < 0.05f ? 0 : 1;
+            b.where[k] = at; b.crack[k] = std::min(8.f, std::max(1.f, b.crack[k]) + 0.35f * hard);
+        }
+        // (from above it goes at the joint in the middle, where the wood is thinnest)
+        if (b.sore > 18) { b.off = std::max(b.off, z < 16 ? int(NO_BELL) : z < 40 || z > 63 ? int(UPPER) : int(MOUTHPIECE)); b.sore = 0; }
+    }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) hit(w, 120, 30 + 370 * how * how, 1 - at, 0.16f, 0); }
     bool struck(World& w, const Blow& q) override {
-        if (q.with != WRENCH) hit(w, q.grams, q.speed, w.me().local(q.at).z / 90, Rung::softOf(q.with), q.when);
+        if (q.with == WRENCH) return true;
+        const float z = w.me().local(q.met.at).z;
+        harm(q, z); hit(w, q.grams, q.speed, z / 90, Rung::softOf(q.with), q.when);
         return true;
     }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
@@ -177,7 +204,10 @@ public:
         uint32_t down = 0; for (int i = 0; i < DOES; ++i) down |= uint32_t(b.finger[i] > 0.5f) << i; // (what is pressed: Does)
         to[0] = float(down); to[1] = std::clamp(open, 0.f, 2.f); to[2] = b.he.held ? std::min(1.f, 1.2f * b.he.air) : 0; to[3] = b.level; to[4] = b.in;
         to[5] = b.vent; to[6] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[7] = float(b.bubbles % 1000); to[8] = std::min(1.f, tone * 2); to[9] = b.out;
-        return 10;
+        // what is knocked off, 0..3, and 4 for every eight cm of the hole in the jar; the worst crack: mm, and after the point how far down
+        const int k = b.crack[1] > b.crack[0];
+        to[10] = float(b.off + 4 * (b.leak > 0 ? 1 + int(b.leak / 8) : 0)); to[11] = float(int(b.crack[k] + 0.5f)) + 0.99f * b.where[k];
+        return 12;
     }
 };
 

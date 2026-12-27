@@ -71,3 +71,10 @@ test('back to a bar in the song: the same breath, the same water in it and as ma
   const notes = [[0, 53, 78, 90], [80, 46, 80, 90]], e = await start(horn({ WATER: 6 }), { notes }); e.render(10.4); const was = told(e); e.render(3.4); e.call('locate', { bar: 5 }); e.render(0.6); const now = told(e); // (it goes at the end of the bar, at 14 seconds)
   assert(was[4] > 0.3, 'he blows: ' + was[4]); for (const i of [0, 4, 6, 7, 10]) near(now[i], was[i], Math.max(0.03, 0.03 * Math.abs(was[i])), 'number ' + i);
 });
+test('a hard blow breaks it for this round, a soft one does not, and a jump back finds it as it was', async () => {
+  const by = (kind, o) => { const k = T.kind(kind), set = Object.fromEntries(Object.entries({ EVERY: 0, NOISE: 0, REACH: 55, HEADS: 4, FORCE: 1500, HIGH: 62, WEIGHT: 40, ...o }).filter(([d]) => T.dial(k, d)).map(([d, x]) => [d, T.asked(T.dial(k, d), x)])); return T.state(table([['trombone', 0, 0], ['out', 190, 0], [kind, -55, 0, set]], [[0, 0, 1, 0, 100, 0]], { from: 'KEYS', bars: 4 })); };
+  const off = e => Math.floor(told(e)[9] / 1000) & 3, soft = await start(by('mallets'), { note: null }); soft.render(4); assert.equal(off(soft), 0, 'mallets take nothing off');
+  const e = await start(by('anvil'), { note: null }); let first = -1; for (let i = 0; i < 70 && first < 0; ++i) { e.render(0.1); if (off(e)) first = i / 10; } assert(first >= 0, 'an anvil does');
+  e.render(7.4 - first); const was = told(e); assert(off(e)); e.render(0.85); const again = off(e); assert(again === 0 || first < 0.3, 'whole again in the next round: ' + again);
+  e.call('locate', { bar: 3 }); e.render(1.9); assert(off(e), 'and broken where it had been broken'); near(told(e)[10], was[10], 1.01, 'the same way');
+});
