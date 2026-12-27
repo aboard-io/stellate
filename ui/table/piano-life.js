@@ -113,5 +113,7 @@ const roofs = (look, lid) => {
   for (let x = lid ? -86 : -118; x < 134; x += 20) { const w = Math.min(20, 137 - x), deep = look.bend(x + w / 2) + 78.4; if (deep < 4) continue; out.push([x + w / 2, 100.6 + Math.sin(a) * deep / 2, -78.4 + Math.cos(a) * deep / 2, w, 1.8, deep, -a]); }
   return out;
 };
-root.S88PianoLife = { gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
+/** the piano on the legs it has: { lean, gone(one of its solids) }, for what is thrown at it. off: a bit for each leg that went */
+const hangs = off => { const t = { told: [0, 0, off], dt: 0 }, l = stands(t, Object.fromEntries(FEET.map((_, i) => ['leg' + i, off >> i & 1]))); return { lean: off ? l : null, gone: q => q[3] < 9 && FEET.some((f, i) => off >> i & 1 && Math.hypot(q[1] - f[0], q[2] - f[1]) < 1) }; };
+root.S88PianoLife = { hangs, gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
 })();

@@ -44,7 +44,7 @@ public:
             },
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
         s.ruin.cracked(s, b.wear.crack);
-        rested(w, p);
+        rested(w, p, b);
     }
     // the keys that are down: the player's, the paper's, and those that something lies on
     void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; }
@@ -110,20 +110,22 @@ private:
     uint32_t pressed[4] = {};
     struct Came { Put::Rest what; float wait = 0; bool on = false; } came[MOST_THROWN]; // what lies there, and in how many seconds it does: each for itself
     Paper paper;                                      // the roll that is in it, as it was read
-    void rested(const World& w, const Put& p) {
+    void rested(const World& w, const Put& p, const Body& b) {
         std::fill_n(pressed, 4, 0u);
+        if (!p.rested && !came[0].on) return;
         Came now[MOST_THROWN];
+        const Hang hang = hangs(b);
         for (int i = 0; i < p.rested; ++i) {
             const Put::Rest& q = p.rests[i];
             now[i] = { q, w.flying, true }; // (one that is new is still on its way, for as long as that takes. Another thrown after it is not waited for)
             for (const Came& c : came) if (c.on && c.what.x == q.x && c.what.y == q.y && c.what.z == q.z && c.what.turn == q.turn && c.what.grams == q.grams) { now[i].wait = std::max(0.f, c.wait - w.dt); break; }
-            if (now[i].wait <= 0) lies(q, pressed);
+            if (now[i].wait <= 0) lies(q, q.z - hang.at(q.x, q.y), pressed);
         }
         std::copy_n(now, MOST_THROWN, came);
     }
     // the keys under what came to rest there. One goes down under about fifty grams
-    static void lies(const Put::Rest& q, uint32_t* to) {
-        if (q.z < 71 || q.z > 82) return;
+    static void lies(const Put::Rest& q, float z, uint32_t* to) { // z: over the floor, if the piano stood level
+        if (z < 71 || z > 82) return;
         const float c = std::fabs(s88m::cos(q.turn)), n = std::fabs(s88m::sin(q.turn)), x = q.a * c + q.b * n, y = q.a * n + q.b * c;
         if (q.x + x < -132 || q.x - x > -120) return;
         int from = KEYS, to_ = -1;
