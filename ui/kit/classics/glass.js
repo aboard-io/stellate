@@ -7,9 +7,9 @@
 // each of the machine's own sounds as the engine makes it at its first clock: 40 bands of 350 Hz, a digit of base 36 for 1.7 dB each, 0 for 60 under the loudest
 const HAS = { 46: 'zhghghdeeeba6633140101000000000000000000', 47: 'zukkmomooppppqqqqsspoopommnnmnmklllkkjlj', 48: 'qtxzvwwxxvuuuustsrsqpqnoqnmmljkhihigffed', 49: 'giklntqutzpztvzvvsxutysssytrtwwuttttttrr', 50: '9djjjrlrmzlyqszpsmqosyqpowqnosrppoorornm', 51: 'ziecefda67540000000000000000000000000000', 52: 'hwmlzvonhjrytokgillic8efeadada8886333444', 53: 'mzvjpedpjeecjfffeccbcedbadaccba9999aaba9', 54: 'zupjfhhegeed9797520000000000000000000000', 55: 'chkloorrtuwwwwuwyywyyzyxwwvvttusrrrrqpqo', 56: '9bbeeeihhjkkmprxlxpozokhbjsuynjigd7pohae', 57: 'bnoslotrrttvwwwyzzxzyzyzzyyyxyxyxvxwwxww', 58: '9onuwtlwqmoptvqrttstuutuwzttututsttrstst' };
 const TOP = 28000, voice = c => root.S88DrumMachines.defs.glass.voices[Math.max(0, c.voice)], clock = c => 28000 * 2 ** ((c.knob(voice(c)[0], 'TUNE') - 5) / 5), X = (c, hz) => 6 + hz / TOP * (c.w - 12), foot = c => c.h - 20, STEPS = (c) => 8 - c.knob(voice(c)[0], 'BITS') * .45;
-root.S88DrumBench.make('glass', { title: 'LOOKING GLASS', face: 'square', wide: 1, case: '#24262b', finish: 'satin', ink: '#e8ecef', level: '#4fc3c9', knob: '#d4d8dc', point: '#24262b', on: '#6fe3e6', keys: '#d4d8dc', colours: ['#d4d8dc', '#8fa3ad', '#d4d8dc', '#8fa3ad'], lit: '#6fe3e6', hard: '#ffffff', glass: '#0b0e11',
-  picture: { h: 250, small: 200,
-    print: (P, w, h) => `<g style="--pt-ink:rgba(210,228,234,.75)">${[5, 10, 15, 20, 25].map(k => P.word(k + ' KHZ', X({ w }, k * 1000), h - 7, { size: 4.8 })).join('')}</g>`,
+root.S88DrumBench.make('glass', { face: 'square', wide: 1, case: '#24262b', finish: 'satin', ink: '#e8ecef', level: '#4fc3c9', knob: '#d4d8dc', point: '#24262b', on: '#6fe3e6', keys: '#d4d8dc', colours: ['#d4d8dc', '#b3bfc6', '#d4d8dc', '#b3bfc6'],
+  picture: { h: 360, small: 214,
+    print: (P, w, h) => `<g style="--pt-ink:rgba(210,228,234,.85)">${[5, 10, 15, 20, 25].map(k => P.word(k === 25 && w > 400 ? k + ' KHZ' : String(k), X({ w }, k * 1000), h - 6, { size: 9.2, track: .1 })).join('')}</g>`,
     draw(g, c) {
       const { w, h } = c, base = foot(c), fc = clock(c), mid = fc / 2, V = voice(c), has = HAS[V[2]], band = 350 * fc / 28000, age = c.hit(Math.max(0, c.voice)) / 1000, lit = c.still ? .3 : Math.max(.18, Math.exp(-age * 3)), high = base - 16, xm = X(c, Math.min(TOP, mid));
       g.fillStyle = '#0b0e11'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,180,190,.13)'; g.lineWidth = 1; for (let k = 5; k < 28; k += 5) { g.beginPath(); g.moveTo(X(c, k * 1000), 6); g.lineTo(X(c, k * 1000), base); g.stroke(); }
@@ -20,8 +20,8 @@ root.S88DrumBench.make('glass', { title: 'LOOKING GLASS', face: 'square', wide: 
         const x = X(c, at), bw = Math.max(1.2, X(c, at + band) - x - 1.2), hh = a * high; g.fillStyle = turn ? `rgba(150,215,235,${(.16 + .45 * lit).toFixed(2)})` : `rgba(${Math.round(80 + 150 * lit)},${Math.round(205 + 40 * lit)},${Math.round(205 + 40 * lit)},${(.5 + .5 * lit).toFixed(2)})`; g.fillRect(x, base - hh, Math.min(bw, w - 4 - x), hh);
       }
       const floor = base - Math.max(0, 1 - STEPS(c) * 6.02 / 60) * high; g.setLineDash([3, 4]); g.strokeStyle = 'rgba(255,190,110,.75)'; g.beginPath(); g.moveTo(6, floor); g.lineTo(w - 6, floor); g.stroke(); g.setLineDash([]);
-      const gl = g.createLinearGradient(xm - 5, 0, xm + 5, 0); gl.addColorStop(0, '#5f757d'); gl.addColorStop(.45, '#f4fbfd'); gl.addColorStop(1, '#7f98a1'); g.fillStyle = gl; g.fillRect(xm - 3, 4, 6, base - 2); g.fillStyle = '#e9f6f8'; g.beginPath(); g.moveTo(xm - 9, 4); g.lineTo(xm + 9, 4); g.lineTo(xm, 15); g.fill();
-      g.font = '600 12px ui-monospace, monospace'; g.fillStyle = '#e9f6f8'; const t = (fc / 1000).toFixed(1) + ' kHz', right = xm + 92 < w; g.textAlign = right ? 'left' : 'right'; g.fillText(t, xm + (right ? 13 : -13), 18);
+      const gl = g.createLinearGradient(xm - 5, 0, xm + 5, 0); gl.addColorStop(0, '#5f757d'); gl.addColorStop(.45, '#f4fbfd'); gl.addColorStop(1, '#7f98a1'); g.fillStyle = gl; g.fillRect(xm - 3, 4, 6, base - 2); root.S88DrumBench.hand(g, Math.min(w - 16, xm), h * .46, 'across', true);
+      g.font = '600 14px ui-monospace, monospace'; g.fillStyle = '#e9f6f8'; const t = (mid / 1000).toFixed(1) + ' kHz', right = xm + 104 < w; g.textAlign = right ? 'left' : 'right'; g.fillText(t, xm + (right ? 13 : -13), 18);
       if (c.step >= 0 && !c.still) { const s = c.pat.notes.some(n => n.n === c.voice && n.s === c.step); g.fillStyle = s ? '#fff' : 'rgba(255,255,255,.2)'; g.fillRect(6, base + 1, (c.step + 1) / c.pat.len * (w - 12), 2); }
     },
     grab(c, x) {

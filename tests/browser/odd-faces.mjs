@@ -1,0 +1,30 @@
+// The faces of docs/synths/ROUND-2.md, part C, measured at a desk and on a phone (tests/browser/measure.mjs): their print, what is pressed on them,
+// their borders and, on a phone, how far apart their handles are. ONLY=jacquard,tide takes some; SIZE=phone one size.
+//   node tests/browser/run.mjs odd-faces
+import assert from 'node:assert/strict';
+import { chromium } from './site.mjs';
+import { room } from './room.mjs';
+import { measured, watched } from './measure.mjs';
+const DRUMS = ['mayfly', 'sideboard', 'jacquard', 'glass', 'cascade'], VOICES = ['bellwether', 'roundelay', 'brigade', 'spindrift'], LABS = ['frogs', 'tide', 'purl', 'proof'], only = (process.env.ONLY || '').split(',').filter(Boolean);
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), faults = [];
+const one = async (id, size) => {
+  const phone = size === 'phone', lab = LABS.includes(id), errors = [];
+  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } }); await watched(context);
+  const p = await room(context, (lab ? 'lab:' : 'rack:') + id, { errors }), face = lab ? '.un' : id === 'sextant' ? '.cl-sextant' : '.cl-face';
+  const look = async (when, more = {}) => { for (const t of await measured(p, face, { phone, grips: '.pc-grip', ...more })) faults.push(`${id} ${size} ${when}: ${t}`); };
+  await p.waitForSelector(face); await p.waitForTimeout(900); await look('as it opens');
+  if (DRUMS.includes(id)) {
+    await p.click('[data-db="next"]'); await p.waitForTimeout(250); await look('with a beat');
+    await p.click('[data-db="book"]'); await p.waitForTimeout(80); await look('its book open'); await p.click('[data-db="book"]');
+    await p.evaluate(() => [...document.querySelectorAll('.cl-lane [data-cl-voice]')].at(-1).click()); await p.waitForTimeout(100); await look('its last drum');
+  }
+  if (VOICES.includes(id)) { await p.locator('[data-pc-more]').click(); await p.waitForTimeout(100); await look('with MORE', { grips: '' }); }
+  if (id === 'sextant') { await p.evaluate(() => document.querySelector('.cl-sextant [data-k=view-2]').click()); await p.waitForTimeout(200); await look('one operator'); }
+  if (id === 'proof') { const b = await p.locator('.un-pic').boundingBox(); await p.mouse.click(b.x + 60, b.y + b.height * .3); await p.waitForTimeout(200); await look('a line chosen'); }
+  if (errors.length) faults.push(id + ' ' + errors[0]); await context.close();
+};
+const todo = [...DRUMS, ...VOICES, 'sextant', ...LABS].filter(id => !only.length || only.includes(id)).flatMap(id => ['desk', 'phone'].filter(s => !process.env.SIZE || s === process.env.SIZE).map(s => [id, s]));
+try {
+  await Promise.all([0, 1, 2].map(async () => { for (let q = todo.shift(); q; q = todo.shift()) await one(...q); }));
+  if (faults.length) console.log(faults.join('\n')); assert.equal(faults.length, 0); console.log('odd faces ok');
+} finally { await browser.close(); }
