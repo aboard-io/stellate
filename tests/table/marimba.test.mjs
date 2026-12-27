@@ -49,7 +49,28 @@ test('a bar that fell is where it fell for whoever comes later, and is back when
   const a = await start(steel({ CORDS: 60 }), { note: null }); a.render(12.5); const b = await start(steel({ CORDS: 60 }), { note: null, from: 6 }); b.render(0.5); assert.deepEqual(more(a), more(b)); assert(more(a).some(v => v === 255));
   const c = await start(steel({ CORDS: 100 }, 4), { note: null }); c.render(7.9); assert(more(c).some(v => v === 255)); c.render(0.3); assert(more(c).every(v => v < 100), 'back');
 });
+// ---- what a machine meets
+const cc = async () => { const { readFileSync } = await import('node:fs'); return readFileSync(new URL('../../src/stellate88/table/Marimba.h', import.meta.url), 'utf8'); };
+test('a machine meets each bar at its own height, and the rail where the bars are gone', async () => {
+  const roof = async lies => { const s = steel({ CORDS: 0 }), e = await start({ ...s, things: s.things.map(t => (t.slot ? t : { ...t, lies })) }, { note: null }); e.render(0.6); const t = e.status().tabletop.things[2].slice(3); return [(t[2] % 4096) / 32, rms(e.render(1.5))]; };
+  const [bars, loud] = await roof([]), [rails, dull] = await roof([['lifted', 12, on(12)]]); assert(Math.abs(bars - 88.3) < 0.1, 'the highest of four bars: ' + bars); assert(Math.abs(rails - 84.2) < 0.1, 'and of the rails: ' + rails); assert(dull < loud * 0.6);
+});
+test('the engine has its bars, rails and tubes where they are drawn, and no bar is where there is a gap', async () => {
+  const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.marimba, c = await cc(), k = s => c.includes(s);
+  assert(k('5.2f - 1.2f * float(bar)') && k('36 - 15 * float(bar)') && k('-long_(bar) / 2 - 1.2f : long_(bar) / 2 - 1.2f') && k('0.276f * long_(bar)') && k('row ? 88.3f : 84.9f'));
+  for (let i = 0; i < 37; ++i) { const s = [1, 3, 6, 8, 10].includes(i % 12); assert(Math.abs(L.broad(i) - (s ? 0.92 : 1) * (5.2 - 1.2 * i / 36)) < 1e-9 && Math.abs(L.long(i) - (36 - 15 * i / 36)) < 1e-9 && Math.abs(L.barY(i) + 0.9 - (s ? 88.3 : 84.9)) < 1e-3); }
+});
 // ---- the look
+test('the slide turns the lids: its teeth stand in the wheel, shut, half way and open, and the link holds both cranks', async () => {
+  const { drawn, Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.marimba, [, y, z] = L.lid(0);
+  for (const TUBES of [0, 37, 50, 100]) {
+    const all = drawn('marimba', { set: { TUBES } }), of = n => all.filter(p => p.name === n).map(p => p.points), cog = of('wheel')[0], rack = of('rack')[0], near = rack.filter(p => Math.abs(p[1] - y) < 0.6 && p[2] < z + L.COG + 0.35);
+    assert(near.length, 'the rod goes past the wheel'); const reach = Math.max(...cog.filter(p => Math.abs(p[1] - y) < 0.8).map(p => p[2])), to = Math.min(...rack.filter(p => Math.abs(p[1] - y) < 0.8).map(p => p[2])); assert(reach > to + 0.1 && reach < to + 0.7, `${TUBES}: the wheel to ${reach}, the rod from ${to}`);
+    // (and no tooth of the one is in a tooth of the other)
+    const tooth = cog.filter(p => Math.hypot(p[1] - y, p[2] - z) > L.COG + 0.25 && Math.abs(p[1] - y) < 0.52 && p[2] > z).map(p => p[1]), at = tooth.reduce((s, v) => s + v, 0) / tooth.length, corners = rack.filter(p => p[2] < to + 0.05).map(p => p[1]); if (TUBES !== 50) assert(Math.min(...corners.map(v => Math.abs(v - at))) > 0.12, `${TUBES}: tooth at ${at - y}`);
+    const mid = l => [0, 1, 2].map(k => l.reduce((s, p) => s + p[k], 0) / l.length), [f, g] = of('crank').map(mid), link = mid(of('link')[0]); assert(Math.abs((f[1] + g[1]) / 2 - link[1]) < 1.2 && Math.abs((f[2] + g[2]) / 2 - link[2]) < 1.2, 'the link ' + link);
+  }
+});
 test('a finger finds every bar where it is drawn, on a telephone too, and leaves alone what can be carried', async () => {
   const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.marimba, up = (x, z) => () => [x, z];
   for (const px of [3, 20]) for (let n = 48; n < 85; ++n) { const [x, , z] = L.spot('key', n), q = L.touch(up(x, z), { lies: [], px }); assert.equal(q?.key, n); assert.equal(q.is, 'key'); assert(q.vel > 40 && q.vel < 127); }

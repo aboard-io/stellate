@@ -36,14 +36,14 @@
     {
       "slot": 2,
       "kind": "snare",
-      "x": 190,
-      "y": 120,
+      "x": 20,
+      "y": 100,
       "turn": 0,
       "set": {
         "WIRES": 46,
         "PLACE": 22,
         "RING": 70,
-        "LOUD": 46
+        "LOUD": 56
       }
     }
   ],

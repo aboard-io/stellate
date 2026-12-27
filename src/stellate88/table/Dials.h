@@ -423,15 +423,17 @@ struct singwheel {
     };
 };
 struct snare {
-    enum { PLACE, STICK, ROLL, TIGHT, LUG, WIRES, RING, LOUD };
+    enum { PLACE, STICK, ROLL, TIGHT, LUG, LEVER, WIRES, RING, HEARS, LOUD };
     static constexpr Dial LIST[] = {
         { "PLACE", LINEAR, 0.f, 100.f, 25.f },
         { "STICK", LINEAR, 0.f, 100.f, 50.f },
         { "ROLL", LINEAR, 0.f, 100.f, 0.f },
         { "TIGHT", LINEAR, -14.f, 14.f, 50.f },
         { "LUG", LINEAR, 0.f, 100.f, 0.f },
+        { "LEVER", CHOICE, 0.f, 1.f, 100.f },
         { "WIRES", LINEAR, 0.f, 100.f, 50.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 100.f },
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
     };
 };

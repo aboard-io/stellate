@@ -10,7 +10,7 @@ thing marimba v1
   knob CORDS = 35
   knob LOUD = 50
   native marimba
-  stands 142 76 112
+  stands 142 78 98
   weighs 26000
   solid box 0 -1 81.8 120 72 6.8
   solid box 0 -1 19 120 40.4 66.2
@@ -18,12 +18,14 @@ thing marimba v1
   solid box 62.5 0 0 4.8 40.6 84.6
   solid box 0 -1 76 128 59 9.4
   solid box 0 0 11 122 2.6 6
-  solid box 0 30 104.8 141 2.6 3
-  solid box -69 21.5 78.4 3 20 28.4
-  solid box 69 21.5 78.4 3 20 28.4
+  solid box 0 37 92.5 141 2.6 3
+  solid box -69 25.5 78.4 3 25 16.6
+  solid box 69 25.5 78.4 3 25 16.6
   solid box -65.8 14 78.4 8.6 3.4 3.4
   solid box 65.8 14 78.4 8.6 3.4 3.4
-  solid box 64 30 105 4 4 4
+  solid box 64 37 93 4 4 4
+  solid box -65.6 20.4 43 3.8 2.8 45
+  solid box -65.6 -1 75 3.8 46 12.4
   price 4
   takes clay "Clay" 1 120 "g" "On the middle of one bar. It goes flat, and its tube no longer answers it."
   takes saw "Saw cut" 0.5 15 "mm" "Under the middle of one bar. It goes down for ever."
