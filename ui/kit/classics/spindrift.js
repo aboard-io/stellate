@@ -15,7 +15,7 @@ const teeth = (hz, stiff, odd) => {
 let window_ = /** @type {any} */ (null);
 const strong = (x, hz) => { if (hz > 5600) return null; const c = 2 * Math.cos(TAU * hz / 12000), N = x.length; if (!window_ || window_.length !== N) window_ = Float32Array.from({ length: N }, (_, i) => .5 - .5 * Math.cos(TAU * i / N)); let a = 0, b = 0; for (let i = 0; i < N; ++i) { const t = x[i] * window_[i] + c * a - b; b = a; a = t; } return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) * 4 / N; };
 const GLASS = { kind: 'haze', wide: [26, 22, 648, 592], small: [13, 14, 354, 264] };
-const lay = s => (s.small ? { w: 354, foot: 246, step: 33.5, l: 26, r: 328, long: 250, barrel: 9, run: 40 } : { w: 648, foot: 556, step: 75, l: 38, r: 610, long: 470, barrel: 14, run: 110 }), octave = (s, o) => { const L = lay(s); return L.foot - (o + .5) * L.step; };
+const lay = s => (s.small ? { w: 354, foot: 246, step: 33.5, l: 26, r: 300, long: 236, barrel: 9, run: 40 } : { w: 648, foot: 556, step: 75, l: 38, r: 576, long: 470, barrel: 14, run: 110 }), octave = (s, o) => { const L = lay(s); return L.foot - (o + .5) * L.step; };
 const spines = s => { const L = lay(s), run = L.run; return [L.l + s.v.answer * run, L.r - s.v.meet * run]; };
 function draw(pen, s) {
   const L = lay(s), v = s.v, k = s.keep, [xa, xb] = spines(s), note = 2 ** (s.seen.note1 || 8.0314), other = s.seen.note2 ? 2 ** s.seen.note2 : note * 2 ** (v.second / 12), key = [note, other, v.stiff, v.odd].map(q => q.toFixed(3)).join(); if (k.key !== key) { k.key = key; k.a = teeth(note, v.stiff, v.odd >= .5); k.b = teeth(other, v.stiff, false); }
@@ -27,14 +27,14 @@ function draw(pen, s) {
       pen.part(x - way * w, y - size / 2, way * w, size); pen.beam(x, y, x + way * L.long, y + wag, h, ink); }); };
   one(k.a, note, xa, 1, GREEN, 1 - v.mix, s.seen.loud1); one(k.b, other, xb, -1, RED, v.mix, s.seen.loud2);
 }
-/** the two combs' handles are in the gap over their lowest, just out of the barrels' mouths; TOP is as high as the partials go before they grow weak; the breath's is in the smoke */
+/** the two combs' handles are in the gap over their lowest, just out of the barrels' mouths; TOP, in a strip of its own beyond the red barrels, is as high as the partials go before they grow weak; the breath's is in the smoke */
 const grips = s => {
-  const L = lay(s), v = s.v, [xa, xb] = spines(s), out = s.small ? 24 : 34, high = s.small ? 100 : 230;
+  const L = lay(s), v = s.v, [xa, xb] = spines(s), out = s.small ? 24 : 34, high = s.small ? 100 : 230, wide = s.small ? 56 : 156; /* (the smoke's keeps to the middle: neither comb's comes there) */
   return [
     { id: 'first', loose: true, x: xa + out, y: octave(s, .5), keys: ['ring', 'answer'], glyph: 'M-7,0H7M0,-7V7M-5,-2L-7,0L-5,2M5,-2L7,0L5,2M-2,-5L0,-7L2,-5M-2,5L0,7L2,5', drag: (p, from, was) => ({ answer: was.answer + (p.x - from.x) / L.run, ring: was.ring * 2 ** ((from.y - p.y) / (s.small ? 14 : 25)) }) },
     { id: 'second', x: xb - out, y: octave(s, v.second / 12 + .5), keys: ['second', 'meet'], glyph: 'M-7,0H7M0,-7V7M-5,-2L-7,0L-5,2M5,-2L7,0L5,2M-2,-5L0,-7L2,-5M-2,5L0,7L2,5', drag: (p, from, was) => ({ second: Math.abs(p.y - from.y) < 3 ? was.second : Math.round((was.second + (from.y - p.y) / L.step * 12) * (Math.abs(was.second % 1) > .01 ? 10 : 1)) / (Math.abs(was.second % 1) > .01 ? 10 : 1), meet: was.meet + (from.x - p.x) / L.run }) },
-    { id: 'top', x: L.w * .36, y: octave(s, .75 + 4.6 * v.top), keys: ['top'], glyph: 'M0,6V-6M-3,-3L0,-6L3,-3M-3,3L0,6L3,3', drag: (p, from, was) => ({ top: was.top + (from.y - p.y) / (L.step * 4.6) }) },
-    { id: 'wind', x: L.w / 2 + (v.colour - .5) * (s.small ? 90 : 200), y: L.foot - 4 - v.breath * high, keys: ['breath', 'colour'], glyph: 'M-6,-3C-3,-7 0,1 6,-3M-6,4C-3,0 0,8 6,4', drag: (p, from, was) => ({ breath: was.breath + (from.y - p.y) / high, colour: was.colour + (p.x - from.x) / (s.small ? 90 : 200) }) },
+    { id: 'top', x: L.w - 23, y: octave(s, .75 + 4.6 * v.top), keys: ['top'], glyph: 'M0,6V-6M-3,-3L0,-6L3,-3M-3,3L0,6L3,3', drag: (p, from, was) => ({ top: was.top + (from.y - p.y) / (L.step * 4.6) }) },
+    { id: 'wind', x: (L.l + L.r) / 2 + (v.colour - .5) * wide, y: L.foot - 4 - v.breath * high, keys: ['breath', 'colour'], glyph: 'M-6,-3C-3,-7 0,1 6,-3M-6,4C-3,0 0,8 6,4', drag: (p, from, was) => ({ breath: was.breath + (from.y - p.y) / high, colour: was.colour + (p.x - from.x) / wide }) },
   ];
 };
 const FIRST = { cap: ONE, point: '#1f2f33' }, OTHER = { cap: TWO, point: '#1f2f33' };

@@ -1,6 +1,6 @@
 """What a display stands in, and what the panels round it are made of, on the bench of parts.py (its light, camera and materials).
 
-  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered flip neon nozzle rail   (none: all of them)
+  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered flip neon nozzle rail cast press bead pane   (none: all of them)
 
 A housing is one square picture that is cut in nine (CSS border-image): its corners stay, its sides are drawn out, so a desk and a phone
 share it. Its middle is the glass, black, and what is seen in the glass near the frame is in it: what is light there is laid over the
@@ -222,6 +222,31 @@ def make_rail():
     shade = shade_of(s, p, [block, slit, screw] + cross, 'rail'); write_png(OUT + '/dp-rail.png', over(shoot(s, 'rail'), shade))
 
 
+def make_cast():
+    """Glass that was poured on an iron table: slow waves, and a few seeds."""
+    write_tile('cast', lambda n: noise(n, n, 7, 7) + 0.42 * noise(n, n, 17, 17) - 0.7 * np.clip(noise(n, n, 34, 34) - 2.1, 0, 1), (64, 64), 4, 0.9, 0.16, 0.24)
+
+
+def make_press():
+    """Pressed card: fibres every way, rolled flat."""
+    write_tile('press', lambda n: noise(n, n, 60, 11) + noise(n, n, 11, 60) + 0.8 * noise(n, n, 90, 90), (64, 64), 4, 0.22, 0.75, 0.16)
+
+
+def make_bead():
+    """A china bead that a wire goes into: glazed, with a brass screw in its middle."""
+    s = clear(); camera(s, 16, 16, 12); p = plate_under(s, 300); china = material('china', (0.74, 0.71, 0.64), 0.12, spec=0.6, coat=0.4); brass = material('brass', (0.72, 0.52, 0.24), 0.26, 1.0); dark = material('slit', (0.01, 0.01, 0.01), 0.6)
+    bead = add(s, 'bead', lathe(bend([(6.0, 0, 0, 0), (6.0, 1.6, 0, 1.2), (4.9, 3.6, 0, 1.0), (3.3, 3.7, 0, 0.3), (3.1, 2.4, 0, 0.2), (0.05, 2.4, 0, 0)]), 96), china); head = add(s, 'head', lathe(bend([(2.3, 2.3, 0, 0), (2.3, 3.3, 0, 0.4), (0.05, 3.5, 0, 0)]), 64), brass)
+    cut = add(s, 'cut', loft([(5.0, 0.6, 0.1, 3.3), (5.0, 0.6, 0.1, 3.56)]), dark, smooth=False); cut.rotation_euler[2] = 0.6; cut.scale[0] = 0.86; shade = shade_of(s, p, [bead, head, cut], 'bead'); write_png(OUT + '/dp-bead.png', over(shoot(s, 'bead'), shade))
+
+
+def make_pane():
+    """A sheet of half-silvered glass from its edge, standing in a steel foot with a screw in it: its middle is drawn out to any height."""
+    w, h = 24, 96; s = clear(); camera(s, w, h, 8); p = plate_under(s, 300); p.location = (0, 0, -6); steel = material('foot', (0.42, 0.43, 0.44), 0.24, 1.0); dark = material('slit', (0.01, 0.01, 0.01), 0.6); silver = material('silver', (0.82, 0.90, 0.90), 0.07, 1.0); edge = material('edge', (0.30, 0.52, 0.48), 0.10, spec=0.9, coat=0.6)
+    body = add(s, 'body', loft([(2.0, h - 8, 0.3, -2), (2.0, h - 8, 0.3, 1.6), (1.3, h - 8.7, 0.2, 2.1)]), silver, (0.4, 1, 0), smooth=False); side = add(s, 'side', loft([(1.0, h - 8, 0.2, -2), (1.0, h - 8, 0.2, 1.5), (0.6, h - 8.4, 0.1, 1.8)]), edge, (-1.1, 1, 0), smooth=False)
+    foot = add(s, 'foot', loft([(15, 9, 1.4, -5), (15, 9, 1.4, 3.6), (14, 8, 1.0, 4.4)]), steel, (0, -h / 2 + 8, 0), smooth=False); screws = [add(s, 'screw', lathe(bend([(1.7, 4.3, 0, 0), (1.7, 5.0, 0, 0.3), (0.05, 5.2, 0, 0)]), 48), material('head', (0.7, 0.7, 0.7), 0.2, 1.0), (x, -h / 2 + 8, 0)) for x in (-4.9, 4.9)]
+    objs = [body, side, foot] + screws; shade = shade_of(s, p, objs, 'pane'); write_png(OUT + '/dp-pane.png', over(shoot(s, 'pane'), 0.7 * shade))
+
+
 # ------------------------------------------------------------------ what is of any colour
 def relief(name, make, size, px, foot=0, floor=None, gain=1.0):
     """A thing in one grey, as what its shape does to the light: white and black to lay over any colour (its own flat top: nothing), and its shade on what it stands on.
@@ -297,5 +322,5 @@ def make_walnut():
     tile('dp-walnut', height, (384, 192), 1024 / 384, 0.30, 0.36, 0.085, np.clip(colour, 0.05, 1), coat=0.25)
 
 
-DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered, flip=make_flip, nozzle=make_nozzle, rail=make_rail, neon=make_neon)
+DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered, flip=make_flip, nozzle=make_nozzle, rail=make_rail, cast=make_cast, press=make_press, bead=make_bead, pane=make_pane, neon=make_neon)
 for k in WANT or DP: DP[k]()

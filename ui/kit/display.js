@@ -23,6 +23,7 @@
 //         pen.mote = [how much dust, when]; pen.part(x, y, w, h) a nozzle
 //     'plates'  sheets of clear acrylic on their edges, lit from the foot (o.lean, o.thick): pen.plate(x, foot, wide, tall, up, level, [r, g, b]), cut at UP of its height, 0 to 1. A later
 //         one stands before an earlier. pen.part(x, y, w, h) a length of the rail that they stand in
+//     'panes', 'card', 'bars' and 'wires' are in ui/kit/display-boards.js
 //     d.still = true: no afterglow, for a person who asks for less motion. d.off(): given back
 //   S88Display.view(canvas, kind, o)         the same on a panel: { tick(key, moving, put, free), pause() }, drawn only when there is something to draw
 //   S88Display.bulbs(canvas, { w, h, at: [[x, y], …], size })    small lamps with a thread that warms and cools: { show(levels, secs) }
@@ -290,6 +291,7 @@ function neon(cv, o) {
 
 // ======================================================================= flat, where there is no WebGL2
 function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
+  if (MORE.has(kind)) return MORE.get(kind).flat(cv, o);
   const g = cv.getContext('2d'); if (!g) return null; const L = LOOK[kind], board = kind === 'flips', cellsOf = kind === 'leds' || kind === 'grid' || board, want = cellsOf && new Float32Array(o.cols * o.rows * 2), PAPER = L && L.paper || '#05080a', sw = new Float32Array(512), dot = o.dot || 1.7, rgb = (/** @type {number[]} */ t, /** @type {number} */ a) => `rgba(${t.map(v => Math.round(255 * v)).join()},${clamp(a).toFixed(3)})`;
   const draw = (/** @type {any} */ p, /** @type {number} */ level, /** @type {any} */ q = {}) => { g.strokeStyle = lit(level); g.lineWidth = 2 * (q.wide || L.wide); g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); if (q.shut) g.closePath(); g.stroke(); };
   const lit = (/** @type {number} */ a) => (kind === 'mask' ? rgb(pen.ink, a) : rgb(L.ink || L.tint, a)); const pen = /** @type {any} */ ({ w: o.w, h: o.h, dot, glow: 1, ink: WHITE, air: [0, 0, 0], mote: [0, 0, 0], part() {}, beam(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ level, /** @type {number[]} */ ink) { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, rgb(ink, 1)); q.addColorStop(clamp(level, 0.02, 1), rgb(ink, 0)); g.strokeStyle = q; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); },
@@ -301,9 +303,11 @@ function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any}
   return N;
 }
 
+/** kinds that another file adds (ui/kit/display-boards.js): MADE(cv, o), or null, and FLAT(cv, o), where there is no WebGL2 */
+const MORE = /** @type {Map<string, any>} */ (new Map()), add = (/** @type {string} */ kind, /** @type {any} */ made, /** @type {any} */ flat) => { MORE.set(kind, { made, flat }); };
 /** @param {string} kind @param {any} cv @param {any} o */
 function make(kind, cv, o) {
-  let d = null; try { d = kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : kind === 'flips' ? flips(cv, o) : kind === 'pipes' || kind === 'haze' || kind === 'plates' ? things(cv, kind, o) : kind === 'neon' ? neon(cv, o) : tube(cv, kind, o); } catch (e) { root.S88Faults?.warn('a display', e); }
+  let d = null; try { d = MORE.has(kind) ? MORE.get(kind).made(cv, o) : kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : kind === 'flips' ? flips(cv, o) : kind === 'pipes' || kind === 'haze' || kind === 'plates' ? things(cv, kind, o) : kind === 'neon' ? neon(cv, o) : tube(cv, kind, o); } catch (e) { root.S88Faults?.warn('a display', e); }
   return d || flat(cv, kind, o);
 }
 
@@ -365,5 +369,5 @@ function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} 
   if (lit) { for (const [k, a] of [[1.95, 0.16], [1.45, 0.26], [1, 1]]) { g.globalAlpha = a; round(k); g.fill(); } g.strokeStyle = '#fff'; }
   g.lineWidth = lit ? 2 : 1.8; round(1); g.stroke(); g.lineWidth = lit ? 1.9 : 1.6; g.stroke(new root.Path2D(WAYS[w])); g.restore();
 }
-root.S88Display = { make, view, bulbs, gas, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
+root.S88Display = { add, bench: { glass, program, texture, picture, shaders: SHADERS, HEAD, QUAD, NOISE }, make, view, bulbs, gas, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
 })(typeof window !== 'undefined' ? window : globalThis);
