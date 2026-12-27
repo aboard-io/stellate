@@ -15,6 +15,11 @@ static bool borrowsMem(const Op& o) {
     return k == n9::Kernel::String || k == n9::Kernel::Model || k == n9::Kernel::Graph;
 }
 
+// notes of it ring on when their keys are up, over the notes after them: struck and plucked, and not one player's breath or bow
+static bool ringsOn(const Patch& p) {
+    return !soloBlown(p) && !bowedOnly(p) && std::any_of(p.ops.begin(), p.ops.end(), [](const Op& o) { return borrowsMem(o) && kind::ownsEnvelope(o.type); });
+}
+
 Engine::Room Engine::roomFor(const Song& s) const {
     Room r;
     r.voices = 8;
@@ -50,7 +55,9 @@ Engine::Room Engine::roomFor(const Song& s) const {
             Room at;
             if (drums) for (const Patch& pad : kit) ask(pad, 1, at);
             else {
-                const int notes = tr.mode == MODE_MONO ? 2 : p.voices > 0 ? std::min(p.voices + 2, 12) : 12; // (two: the one that fades out as the next starts)
+                // (two: the one that fades out as the next starts. A piano's dampers take most of a second, so sixteenths at 160 have 26
+                // notes in the air, and a pedal has more)
+                const int notes = tr.mode == MODE_MONO ? 2 : p.voices > 0 ? std::min(p.voices + 2, 12) : ringsOn(p) ? numVoices : 12;
                 ask(p, notes, at);
                 for (const auto& l : layers) ask(l.patch, 8, at);
             }
@@ -65,7 +72,8 @@ Engine::Room Engine::roomFor(const Song& s) const {
         if (!tr.allSegs.empty() && most.words > 0) r.lyrics = 1; // (SAY says one track's at a time)
     }
     r.voices = std::min(r.voices, VoicePool<Voice>::MOST);
-    r.mems = std::min(r.mems, 96); r.mics = std::min(r.mics, 160);
+    r.mems = std::min(r.mems, 96); r.mems += std::min(8, (r.mems + 2) / 3); // (and those that spareMems keeps free)
+    r.mics = std::min(r.mics, 160);
     r.moveds = std::min(r.moveds, 96); r.curves = std::min(r.curves, 64);
     r.racks = std::min(r.racks, 24);
     r.choirs = std::min(r.choirs, 48); r.words = std::min(r.words, 48);
@@ -232,8 +240,44 @@ void Engine::voicesUp(bool any) { voices.up(any, [this](Voice& v) { letGo(v); })
 // under a held note, whose voices render side by side in the plugin and cannot call any in)
 void Engine::tidy() {
     if (voices.leaves()) voicesUp(false);
-    lent->mems.ready(4);
+    spareMems();
     lent->mics.ready(4);
+}
+
+// A new note's string must be there as it is struck, so a note that gives way for it has to be out of the way before. A few pieces are
+// kept free: when there are fewer, the quietest note let go (by its key, if only the pedal has it) fades out over 12 ms, and is gone
+// long before its string is wanted. A key a finger holds down gives way only when almost nothing is left. Small stocks (a mono
+// line's, a kit's) keep fewer free, or none
+void Engine::spareMems() {
+    const int few = std::min(8, lent->mems.made() / 4);
+    int free = lent->mems.ready(std::max(4, few));
+    if (free >= few) return;
+    const auto has = [](const Voice& v) {
+        int n = int(v.combs[0] != nullptr) + int(v.combs[1] != nullptr);
+        for (const auto& o : v.ops) n += o.mem != nullptr;
+        return n;
+    };
+    for (const Voice& v : ghosts) if (v.on) free += has(v);
+    for (const Voice& v : voices) if (v.on && v.fadeStep > 0) free += has(v);
+    while (free < few) {
+        Voice* least = nullptr;
+        float best = 1e30f;
+        for (Voice& v : voices) {
+            if (!v.on || v.fadeStep > 0 || has(v) == 0) continue;
+            const float at = v.heard + (v.held && !v.pedalWaiting ? 1e6f : 0);
+            if (at < best) { best = at; least = &v; }
+        }
+        if (least == nullptr || (best >= 1e6f && free >= 2)) return;
+        free += has(*least);
+        giveWay(*least, 12);
+    }
+}
+
+// (its last sample goes on from where it stood and dies away in 2 ms, on its track: a step there would be a click)
+void Engine::cutShort(Voice& v) {
+    if (v.on && v.pad < 0) for (int c = 0; c < 2; ++c) trk[size_t(v.t)].cut[c] += v.last[c];
+    v.on = v.held = false;
+    letGo(v);
 }
 
 bool Engine::lendMem(Voice& v, OpState& s) {
@@ -243,14 +287,13 @@ bool Engine::lendMem(Voice& v, OpState& s) {
         const auto look = [&](Voice& w, double from) {
             if (!w.on || &w == &v) return;
             const bool has = w.combs[0] != nullptr || w.combs[1] != nullptr || std::any_of(w.ops, w.ops + numOps, [](const OpState& o) { return o.mem != nullptr; });
-            if (const double at = from + double(audibility(w)); has && at < best) { best = at; least = &w; }
+            if (const double at = from + double(w.heard); has && at < best) { best = at; least = &w; }
         };
         for (Voice& w : ghosts) look(w, -16);
-        for (Voice& w : voices) look(w, w.held ? 4 : w.fadeStep > 0 ? -8 : 0);
+        for (Voice& w : voices) look(w, w.fadeStep > 0 ? -8 : w.held && !w.pedalWaiting ? 4 : 0);
         if (least == nullptr) return false;
-        least->on = least->held = false;
-        letGo(*least);
-        ++trk[size_t(least->t)].stolen;
+        if (!least->ghost && least->fadeStep <= 0) ++trk[size_t(least->t)].stolen; // (the others have been counted)
+        cutShort(*least);
     }
     s.hold();
     return true;

@@ -506,6 +506,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if (std::fabs(R) < 1e-20f) R = 0;
         outL[ix] += L;
         outR[ix] += R;
+        if (j == n - 1) { v.last[0] = L; v.last[1] = R; }
         if (!PLAIN && auxed) {
             for (int c = 0; c < 2 * auxOuts; ++c) av->last[c] = 0;
             for (int p = 0; p < auxOuts; ++p) if ((auxed >> p) & 1)
@@ -518,6 +519,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     };
     if (plain) { samples(std::true_type {}); s88SetBlockSampleIdx(i + n - 1); }
     else samples(std::false_type {});
+    v.heard = std::max(peak, v.heard * std::max(0.f, 1 - float(n / (0.02 * engine.sr))));
     return peak;
 }
 

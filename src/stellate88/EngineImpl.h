@@ -261,6 +261,7 @@ struct Engine::Voice {
     isd::Lp2 crushLp;
     isd::VoiceCard card;
     float fade = 1, fadeStep = 0;
+    float heard = 1, last[2] = {}; // how loud it has been these last 20 ms (1 as it starts), and its last sample: which note gives way, and how (Room.cpp)
     bool stereo = false;
     // everything modulatable (Dests.h): a voice whose track moves a general voice destination plays its own copy of the
     // patch (mp, copied from mpBase), each moved destination glided (x: the routes' sum, l: a lane's value; two lags)
@@ -465,6 +466,7 @@ struct Engine::TrackRt : LiveRt {
     float ccGlide = -1;
     int ccGlideOn = -1;
     float dcX[2] = {}, dcY[2] = {}; // the voices' DC blocker (Engine::renderTrackVoices)
+    float cut[2] = {};              // where the notes that were stopped at once stood, dying away (Engine::cutShort)
     // PARAPHONIC (section 65): the track's one filter, one amp envelope and one VCA, which every key's oscillators go
     // through. amp: the patch's first heard operator's envelope; men: the mod envelope (the filter's); the filter's
     // targets as the newest key's voice last worked them out (its routes, lanes, keytrack); gain the VCA's last level

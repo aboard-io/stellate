@@ -7,7 +7,7 @@ function shelf() {
   if (box) return box.window;
   global.window ??= {}; require('../../ui/model.js');
   box = vm.createContext({ window: { S88: global.window.S88 }, console, require: createRequire(path.join(UI, 'os/doc/x.js')) }); box.window.window = box.window;
-  for (const f of ['os/core/spl.js', 'os/core/defs.js', 'os/doc/ops.js', 'os/doc/schema.js', 'os/doc/edits.js', 'os/doc/song-spl.js']) vm.runInContext(text(f), box, { filename: f });
+  for (const f of ['os/core/spl.js', 'os/music/tuning-line.js', 'os/core/defs.js', 'os/doc/ops.js', 'os/doc/schema.js', 'os/doc/edits.js', 'os/doc/song-spl.js']) vm.runInContext(text(f), box, { filename: f });
   return box.window;
 }
 module.exports = async function score(id) {

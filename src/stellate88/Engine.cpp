@@ -785,7 +785,8 @@ float Engine::audibility(const Voice& v) const {
         const Op& o = P.ops[size_t(k)];
         const OpState& s = v.ops[k];
         if (!A.out[k] || o.type == OP_OFF || s.done) continue;
-        const float e = s.st == 1 ? std::max(s.env, o.type == OP_DRUM ? 1.f : o.env.s / 100) : s.env;
+        // (a model that shapes its own loudness has its envelope at full until it is silent: how loud it has been, then)
+        const float e = o.type >= OP_PHYS && kind::ownsEnvelope(o.type) ? std::min(s.env, v.heard / 0.3f) : s.st == 1 ? std::max(s.env, o.type == OP_DRUM ? 1.f : o.env.s / 100) : s.env;
         a = std::max(a, e * o.level / 100);
     }
     return a * (v.fadeStep > 0 ? v.fade : 1.f);
@@ -816,7 +817,7 @@ void Engine::steal(Voice& v) {
         if (!gs[i].on) { g = i; break; }
         if (gs[i].fade < gs[g].fade) g = i;
     }
-    letGo(gs[g]);
+    cutShort(gs[g]);
     gs[g] = v; // trivially copyable (no allocation)
     // (its strings, models, microphones and comb lines go with it, not copied: the voice borrows others)
     for (int k = 0; k < numOps; ++k) {
@@ -881,15 +882,18 @@ void Engine::makeRoom(int t, int need, int keep) {
         Voice& v = voices[size_t(q)];
         used -= patchOf(v).cost;
         --notes;
-        // it fades out where it is, over 4 ms (its slots leave the pool's count now)
-        v.fade = 1;
-        v.fadeStep = float(1 / (0.004 * sr));
-        handsOff(v);
-        if (v.gesture.slot>=0)
-            trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
-        v.held = false;
-        ++trk[size_t(v.t)].stolen;
+        giveWay(v, 4); // (its slots leave the pool's count now)
     }
+}
+
+void Engine::giveWay(Voice& v, double ms) {
+    v.fade = 1;
+    v.fadeStep = float(1 / (ms * 0.001 * sr));
+    handsOff(v);
+    if (v.gesture.slot>=0)
+        trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
+    v.held = false;
+    ++trk[size_t(v.t)].stolen;
 }
 
 void Engine::owned(Voice& v, const Stroke& s) { v.own = s.own; v.from = s.from; v.upVel = s.upVel; v.written = s.written; v.left = v.pedalWaiting = v.laneCaught = false; }
@@ -1068,7 +1072,7 @@ void Engine::allOff() {
         rt.stringBody = {};
         rt.performer = {};
         for (auto& l : rt.laid) l.clear();
-        rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
+        rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = rt.cut[0] = rt.cut[1] = 0;
         std::fill_n(rt.sostCaught, 128, false);
         std::fill_n(rt.sustained, 128, 0u);
         std::fill_n(rt.keyRel, 128, uint8_t(0));
@@ -1430,6 +1434,15 @@ bool Engine::auxTail(int t, int i0, int i1) {
 
 void Engine::trackTail(int t, int i0, int i1, bool any) {
     any = auxTail(t, i0, i1) || any;
+    for (int c = 0; c < 2; ++c) { // (cutShort)
+        float& v = trk[size_t(t)].cut[c];
+        if (v == 0) continue;
+        any = true;
+        float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];
+        const float k = 1 - float(1 / (0.002 * sr));
+        for (int i = i0; i < i1; ++i) { v *= k; b[i] += v; }
+        if (std::fabs(v) < 1e-7f) v = 0;
+    }
     // the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
     // carry DC), run while anything sounds and until its own tail is gone
     TrackRt& rt = trk[size_t(t)];
