@@ -127,7 +127,8 @@ private:
     }
     void water(World& w) {
         const bool deep = bell(parts), blows = b.he.held && b.he.air > 0.02f;
-        const float want = w.dial(D::WATER) + LIFT * drawn() - 15 * b.kick, fast = (b.kick > 0 ? 70 : 40) * w.dt;
+        const float want = std::min(26.f, w.dial(D::WATER) + LIFT * drawn()) - 15 * b.kick, // (the tank is no higher)
+             fast = (b.kick > 0 ? 70 : 40) * w.dt;
         b.level += std::clamp(want - b.level, -fast, fast);
         b.kick = std::max(0.f, b.kick - w.dt / 1.1f);
         b.blown = blows ? 0 : std::min(9.f, b.blown + w.dt);
@@ -309,7 +310,7 @@ public:
             clock = at;
             const float y = horn.tick(0.5f * (in.l[0][i] + in.r[0][i]) * 2);
             tone += (std::fabs(y) - tone) * 0.0008f;
-            float z = 2.2f * y + ring * (0.17f - 0.10f * wet) + 0.55f * knock;
+            float z = 1.6f * y + ring * (0.17f - 0.10f * wet) + 0.55f * knock;
             z += bubbles() + marble(decay, roll);
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);

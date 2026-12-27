@@ -79,16 +79,18 @@ private:
         const float over = b.level - std::max(down, b.out), can = push();
         const float want = over <= 0 ? 0 : blows ? std::max(0.f, over - can) : over;
         b.in += (want - b.in) * std::min(1.f, 9 * w.dt);
-        b.vent *= 1 - std::min(1.f, 30 * w.dt);
+        b.vent *= 1 - std::min(1.f, 15 * w.dt);
         World::settle(b.vent); World::settle(b.in);
         deeds.stuck = over > 0 && over >= can;
         if (over > 0 && blows && over < can) {
-            b.air += 0.8f * b.he.air * (1 - over / can) * w.dt;
+            b.air += 0.4f * b.he.air * (1 - over / can) * w.dt;
             if (b.air > 0.012f + 0.02f * w.dice(b.bubbles * 3u + 1u)) { b.air = 0; ++b.bubbles; b.vent = 1; b.bubble = 0.4f + 1.1f * w.dice(b.bubbles * 5u + 2u); }
         } else b.air = 0;
         // (the model has holes of its own, a little elsewhere: it is told whether this one is under, and not how deep)
         deeds.deep = over > 0 ? 1000.f : 0.f; deeds.shorter = b.in;
-        deeds.shut = std::clamp(over / 0.8f, 0.f, 1.f) * (1 - 0.45f * b.vent);
+        // (pushed down to the hole, the water is no wall any more: air goes out, and at each bubble it slaps back)
+        const float rest = 0.02f + 0.10f * std::clamp(over / std::max(1.f, can), 0.f, 1.f), wall = blows && !deeds.stuck ? rest + (1 - rest) * std::clamp(b.in / 2, 0.f, 1.f) : 1;
+        deeds.shut = std::clamp(over / 0.8f, 0.f, 1.f) * std::min(1.f, wall + 0.28f * b.vent);
     }
     void fingers(World& w) {
         if (b.he.held) { const Fingering f = fingering(b.he.note); b.does = f.does; b.out = f.out; }
