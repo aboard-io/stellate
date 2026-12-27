@@ -36,6 +36,7 @@
  "ui/kit/classics/orrery.js": 1,
  "ui/kit/controls.js": 1,
  "ui/kit/envelope-box.js": 1,
+ "ui/kit/fx-camshaft.js": 2,
  "ui/kit/fx-face.js": 2,
  "ui/kit/fx-furnace.js": 2,
  "ui/kit/fx-shapes.js": 1,

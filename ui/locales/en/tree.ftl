@@ -1107,6 +1107,9 @@ tree-cam = Cam
 # Picture > Motion
 tree-cam-key = Cam key
 
+# The effect Camshaft
+tree-camshaft = Camshaft
+
 # Picture > Solid
 tree-camera-key = Camera key
 

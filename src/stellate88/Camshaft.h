@@ -1,5 +1,5 @@
 // CAMSHAFT: a row of small effects on one grid of steps, each switched and turned step by step (docs/CAMSHAFT.md).
-// Its settings, 0..100 each as the slot keeps them (ui/spl/effects/movement/camshaft.spl says them in words), and its rows of steps.
+// Its settings, 0..100 each as the slot keeps them (ui/spl/effects/modulation/camshaft.spl says them in words), and its rows of steps.
 #pragma once
 #include "FxLib.h"
 #include <array>
