@@ -1578,7 +1578,7 @@ window.S88CommandGraph = (function(exports) {
 	*   scroll?: (x: number, y: number) => void, pinch?: (by: number, p: Point) => void }} Surface
 	* box: where its window is on the page. point: where a place is in that window (it may be outside), or null when there is none.
 	* place: the place at a point, in plain JSON */
-	/** @typedef {{ hand: string, on: string, at?: any, to?: any, by?: any, keys?: Keys }} Motion */
+	/** @typedef {{ hand: string, on: string, at?: any, to?: any, via?: readonly any[], by?: any, keys?: Keys }} Motion via: the places that a drag goes by */
 	/** @typedef {Motion & { ok: boolean, travel: number, did: string[], why?: string }} Line */
 	const LINES = 5e3;
 	const STEPS = 6;
@@ -1599,8 +1599,9 @@ window.S88CommandGraph = (function(exports) {
 		/** @type {Line[]} */ const log = [];
 		/** where the pointer is on the page @type {Point | null} */ let at = null;
 		/** the commands that came of the motion under way @type {string[] | null} */ let did = null;
+		/** (what is heard after a motion has ended, and before the next, came of it late: it had to wait for something) */
 		const stop = o.heard?.((q) => {
-			if (did && q.ok) did.push(q.command);
+			if (q.ok) (did || log.at(-1)?.did)?.push(q.command);
 		});
 		const keep = (l) => {
 			log.push(l);
@@ -1708,25 +1709,38 @@ window.S88CommandGraph = (function(exports) {
 				s.twice?.(e);
 			}),
 			rest: simple("rest", (s, e) => s.menu?.(e)),
-			/** @param {string} on @param {any} from @param {any} to @param {Keys} [keys] */
-			drag: (on, from, to, keys) => motion({
+			/** @param {string} on @param {any} from @param {any} to @param {Keys} [keys] @param {readonly any[]} [via] the places it goes by, for a stroke that is not straight */
+			drag: (on, from, to, keys, via) => motion({
 				hand: "drag",
 				on,
 				at: from,
 				to,
+				...via && { via },
 				...keys && { keys }
 			}, (s, b) => {
-				const p = seen(s, b, from), q = seen(s, b, to);
-				if (typeof p === "string") return p;
-				if (typeof q === "string") return q;
-				const n = go(p, b);
-				s.down?.(event(p, b, keys));
-				for (let i = 1; i <= STEPS; ++i) s.move?.(event({
-					x: p.x + (q.x - p.x) * i / STEPS,
-					y: p.y + (q.y - p.y) * i / STEPS
-				}, b, keys));
-				s.up?.(event(q, b, keys));
-				return n + go(q, b);
+				/** @type {Point[]} */ const l = [];
+				for (const place of [
+					from,
+					...via || [],
+					to
+				]) {
+					const p = seen(s, b, place);
+					if (typeof p === "string") return p;
+					l.push(p);
+				}
+				const first = l[0];
+				let n = go(first, b), p = first;
+				s.down?.(event(first, b, keys));
+				for (const q of l.slice(1)) {
+					for (let i = 1; i <= STEPS; ++i) s.move?.(event({
+						x: p.x + (q.x - p.x) * i / STEPS,
+						y: p.y + (q.y - p.y) * i / STEPS
+					}, b, keys));
+					n += go(q, b);
+					p = q;
+				}
+				s.up?.(event(p, b, keys));
+				return n;
 			}),
 			/** by so many pixels @param {string} on @param {{ x?: number, y?: number }} by */
 			scroll: (on, by) => motion({
@@ -1792,7 +1806,7 @@ window.S88CommandGraph = (function(exports) {
 				/** @type {Line[]} */ const out = [];
 				for (const m of l) {
 					if (!KINDS.includes(m.hand)) throw Error(`A hand can't ${m.hand}. It can ${KINDS.join(", ")}`);
-					const r = m.hand === "drag" ? hand.drag(m.on, m.at, m.to, m.keys) : m.hand === "scroll" ? hand.scroll(m.on, m.by) : m.hand === "pinch" ? hand.pinch(m.on, m.by, m.at) : /** @type {any} */ hand[m.hand](m.on, m.at, m.keys);
+					const r = m.hand === "drag" ? hand.drag(m.on, m.at, m.to, m.keys, m.via) : m.hand === "scroll" ? hand.scroll(m.on, m.by) : m.hand === "pinch" ? hand.pinch(m.on, m.by, m.at) : /** @type {any} */ hand[m.hand](m.on, m.at, m.keys);
 					out.push(r);
 					if (!r.ok) break;
 				}

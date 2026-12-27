@@ -104,7 +104,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (drum) U.pad = clamp(U.pad, 0, names.length - 1);
   const sc = !drum && !sung ? world.scale : null, inKey = n => sc ? window.S88World.say(sc, n - (S().key || 0)).in : M.inScale(n, S()); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
   // the rows, top to bottom: every one, the key's, or those with notes
-  const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, drum, pads: names?.length, fold, pad: U.pad, inKey }), { used, lo, hi } = kept; let { rows } = kept;
+  // the other hand, where two tracks play one instrument: its notes are seen here too, and a press on one brings it to the front
+  const pair = drum || sung ? null : window.S88Piece.hands(S(), t), t2 = pair && pair.left >= 0 ? (pair.left === t ? pair.right : pair.left) : -1, pi2 = t2 >= 0 ? patAt(k, t2) : -1;
+  const other = () => (pi2 >= 0 && perBar(S().tracks[t2]) === perBar(tr) ? S().tracks[t2]?.patterns[pi2]?.notes || [] : []);
+  const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, other: other(), drum, pads: names?.length, fold, pad: U.pad, inKey }), { used, lo, hi } = kept; let { rows } = kept;
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, TOP = 20;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
   const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
@@ -186,6 +189,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
       const middle = rows[Math.floor((roll.scrollTop + roll.clientHeight / 2) / RH)];
       window.S88TheoryPhrases.under(c, { scale: sc, key: S().key || 0, x, sw: sw(), rowOf, rowH: RH, steps: grid, bar: spb, notes: q.notes, seen: middle });
     }
+    for (const n of other()) { const r = rowOf(n.n); if (r < 0) continue; const X = x(at(n)) + 1.5, w = Math.max(5, n.l * sw() - 3), Y = r * RH + 1.5, H = RH - 3; c.beginPath(); c.roundRect(X, Y, w, H, Math.min(5, w / 3)); c.fillStyle = `color-mix(in srgb, ${color(t2)} 16%, #fff)`; c.fill(); c.strokeStyle = `color-mix(in srgb, ${color(t2)} 62%, #fff)`; c.lineWidth = 1.5; c.stroke(); }
     if (sung) sung.draw(c, view, seenNow(HT)); else put.forEach((n, i) => { const r = rowOf(n.n); if (r < 0) return; if (mine.out.has(i)) c.globalAlpha = 0.22; const X = x(at(n)) + 1.5, w = Math.max(5, wide(n) * sw() - 3), Y = r * RH + (drum ? 2 : 1.5), H = RH - (drum ? 4 : 3), f = n.v / 127, k = Math.min(5, w / 3);
       c.save(); c.beginPath(); c.roundRect(X, Y, w, H, k); c.fillStyle = drum ? `color-mix(in srgb, ${col} 34%, #fff)` : `color-mix(in srgb, ${col} ${Math.round(45 + f * 55)}%, #fff)`; c.fill();
       if (drum) { c.clip(); c.fillStyle = col; c.fillRect(X, Y + H * (1 - f), w, H * f); } c.restore();
@@ -336,7 +340,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   let count = 0;
   /** a box over the notes: those in it are chosen. was: those that stay chosen besides; still(): what a press with no drag is, if it is more than letting go */
   const lasso = (ev, was, still) => space.lasso(ev, where, pick, was, still);
-  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: space.under, lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  /** the other hand comes to the front, and the grid stays where it is */
+  const toOther = () => { if (t2 < 0) return false; note(); seen[[k, t2, pi2].join('.')] = { ...seen[keyNow] }; front(); run0('track.hand', {}); U.t = t2; paint(); return true; };
+  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {
@@ -485,6 +491,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     seg(msg('notes-grid'), 'negroup negrid', [h('label', null, h('span', { class: 'nesay' }, msg('notes-snap')), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': msg('notes-snap'), onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: Math.abs(v - snap()) < 0.01 }, w)))),
       lock && h('span', { class: 'nelock' }, lock), !sung && lengthKey(),
       (sung || !small) && h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, zooms.map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-fit-all'), onclick: whole }, msg('notes-fit')))]),
+    t2 >= 0 && choice(msg('notes-hand'), [['right', msg('notes-hand-right')], ['left', msg('notes-hand-left')]], pair.left === t ? 'left' : 'right', () => toOther()),
     sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [written?.button(ctx), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]));
   if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];

@@ -6,9 +6,9 @@
 const E = window.S88Edits, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), at = E.noteStart;
 
 /** the rows, top to bottom: every one, the key's, or those with notes. C1 to C7, or whole octaves past them: a new note moves no row
- * @param {{ notes: any[], drum: boolean, pads: number, fold: number, pad: number, inKey: (n: number) => boolean }} o */
-function rowsOf({ notes, drum, pads, fold, pad, inKey }) {
-  const used = new Set(notes.filter(n => !n.far).map(n => n.n));
+ * other: the notes of the other hand, which are seen in the same rows @param {{ notes: any[], other?: any[], drum: boolean, pads: number, fold: number, pad: number, inKey: (n: number) => boolean }} o */
+function rowsOf({ notes, other = [], drum, pads, fold, pad, inKey }) {
+  const used = new Set(notes.concat(other).filter(n => !n.far).map(n => n.n));
   const lo = drum ? 0 : clamp(Math.floor((Math.min(...used, 60) - 5) / 12) * 12, 0, 24);
   const hi = drum ? pads - 1 : Math.min(127, Math.max(96, Math.ceil((Math.max(...used, 60) + 5) / 12) * 12));
   let rows = Array.from({ length: hi - lo + 1 }, (_, i) => drum ? i : hi - i);

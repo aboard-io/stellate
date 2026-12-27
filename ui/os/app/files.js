@@ -56,7 +56,7 @@ const needsOf = file => { const t = L.loadSongIndex().find(x => x.file === file)
 const INITS = () => {
   const s = M.song, t = U.track, tr = A.tr(), T = ['tracks', t];
   return [
-    ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(A.INIT.song()); }],
+    ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(bare()); }],
     ['TRACK', 'mPOLY', 'This track: an INIT sound, one empty pattern, no mangles', () => { const n = A.INIT.track(t); n.name = tr.name; n.midiCh = tr.midiCh; return (s.sections || []).map((x, k) => Array.isArray(x.pc) && x.pc[t] > 0 ? O.set(['sections', k, 'pc', t], -1) : null).filter(Boolean) // (its programs go: no section changes to one)
       .concat(s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean), [O.set(T, n)]); }],
     ['PATTERN', 'pPattern', 'This pattern: no notes, the lane cleared', () => window.S88Edits.clearPattern(s, t, tr.cur || 0)],
@@ -74,12 +74,14 @@ const INITS = () => {
   ];
 };
 const replace = (/** @type {string} */ label) => ({ title: 'NEW SONG', text: (/** @type {CommandCtx} */ c) => 'Replace ' + c.s.name + ' with ' + label + '? Save first if you want to keep it.', ok: 'REPLACE' });
+/** an empty song: no chords either. Pitched tracks move with them, so a sequence that nobody wrote would move every note from its second chord on */
+const bare = () => { const s = window.S88Ops.clone(A.INIT.song()); s.progs = [{ id: 'p1', name: 'CHORDS', chords: [] }]; s.prog = { text: '', bars: 2 }; return s; };
 C.defs('files', [
   { id: 'song.put', args: { value: 'obj' }, label: 'PUT SONG', short: 'PUT SONG', icon: 'open', tip: 'The whole song from a script: its tempo, tracks, scenes and sounds (os/doc/song-spl.js)', gen: () => ({ value: { name: 'MINE', tracks: [{ name: 'BASS' }] } }),
     whyNot: (c, a) => { try { window.S88SongSpl.build(a.value); return ''; } catch (e) { return /** @type {Error} */ (e).message; } },
     when: (c, a) => { if (!a.value) return true; try { window.S88SongSpl.build(a.value); return true; } catch (e) { return false; } },
     run: (c, a) => A.setSong(window.S88SongSpl.build(a.value)) },
-  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(A.INIT.song()); Host.say('New song: ' + M.song.name); } },
+  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare()); Host.say('New song: ' + M.song.name); } },
   { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
     confirm: { title: (c, a) => 'OPEN ' + a.name, text: (c, a) => (a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : '') + 'Replace ' + c.s.name + ' with ' + a.name + '? Save first if you want to keep it.', ok: 'OPEN' },
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },

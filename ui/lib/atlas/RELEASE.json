@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "b9d36004db806b098e37a0e9f3e02438ab8d1a3a",
+ "commit": "144d63030c4f26d26ee57a368ba2a782beb85c65",
  "files": {
   "docs/LIBRARY.md": "459de34538ced2bb",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -365,9 +365,9 @@
   "ui/lib/command-graph/engine.js": "bfbcab243b538aa4",
   "ui/lib/command-graph/faults.js": "6e364b3953c59770",
   "ui/lib/command-graph/graph.js": "d255ef32f92e98ad",
-  "ui/lib/command-graph/hand.js": "4b1488d8009644d1",
+  "ui/lib/command-graph/hand.js": "235d50303d8fa97b",
   "ui/lib/command-graph/help.js": "874d5b58136fc515",
-  "ui/lib/command-graph/index.d.ts": "d024d6585b2ecf67",
+  "ui/lib/command-graph/index.d.ts": "f1f13465a6e9b3ad",
   "ui/lib/command-graph/index.js": "eab3d2cb90ea01ea",
   "ui/lib/command-graph/json.js": "82a2831bdc28bcbf",
   "ui/lib/command-graph/keys.js": "5db3b7fc9a34afaf",
@@ -376,7 +376,7 @@
   "ui/lib/command-graph/page.js": "094eda8e085a620e",
   "ui/lib/command-graph/registry.js": "b2e6e16bd43bd2f7",
   "ui/lib/command-graph/test/graph.test.js": "d942cc6fee03b7ee",
-  "ui/lib/command-graph/test/hand.test.js": "d3080d857e8e36b7",
+  "ui/lib/command-graph/test/hand.test.js": "dd5ebe3dd9be0ed9",
   "ui/lib/command-graph/test/help.test.js": "e3e74704447b0123",
   "ui/lib/command-graph/test/page.browser.js": "b8a67fff819b4f87",
   "ui/lib/command-graph/tongue.js": "5d43a22ae9cba287",

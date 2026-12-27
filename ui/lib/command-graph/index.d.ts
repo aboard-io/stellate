@@ -366,7 +366,7 @@ export interface HandSurface {
   scroll?(x: number, y: number): void;
   pinch?(by: number, p: { x: number; y: number }): void;
 }
-export interface Motion { hand: 'over' | 'press' | 'twice' | 'drag' | 'rest' | 'scroll' | 'pinch'; on: string; at?: any; to?: any; by?: any; keys?: HandKeys }
+export interface Motion { hand: 'over' | 'press' | 'twice' | 'drag' | 'rest' | 'scroll' | 'pinch'; on: string; at?: any; to?: any; /** the places that a drag goes by */ via?: readonly any[]; by?: any; keys?: HandKeys }
 /** a motion that was made. did: the commands that came of it. travel: how far the pointer went, in pixels */
 export interface HandLine extends Motion { ok: boolean; travel: number; did: string[]; why?: string }
 export interface HandFriction {
@@ -385,7 +385,7 @@ export interface Hand {
   twice(on: string, at?: any, keys?: HandKeys): HandLine;
   /** a finger that rests, or the right button: for a menu */
   rest(on: string, at?: any, keys?: HandKeys): HandLine;
-  drag(on: string, from: any, to: any, keys?: HandKeys): HandLine;
+  drag(on: string, from: any, to: any, keys?: HandKeys, via?: readonly any[]): HandLine;
   scroll(on: string, by: { x?: number; y?: number }): HandLine;
   pinch(on: string, by: number, at?: any): HandLine;
   /** scrolls until a place is in sight. null: it is already */

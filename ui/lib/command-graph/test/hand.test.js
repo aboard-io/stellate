@@ -66,3 +66,17 @@ test('what a real pointer did is written in the same words', () => {
   hand.saw({ hand: 'press', on: 'strike', travel: 12.4 }, () => e.run('list:tool', { tool: 'strike' }));
   assert.deepEqual(hand.log, [{ hand: 'press', on: 'strike', ok: true, travel: 12, did: ['list:tool'] }]);
 });
+test('what comes late is told to the press that asked for it', async () => {
+  let tell; const hand = createHand({ heard: f => { tell = f; } });
+  hand.put('open', { box: () => ({ x: 0, y: 0, w: 40, h: 40 }), down: () => { Promise.resolve().then(() => tell({ command: 'file:open', ok: true })); } });
+  assert.deepEqual(hand.press('open').did, []);
+  await null;
+  assert.deepEqual([hand.log[0].did, hand.friction().idle], [['file:open'], 0]);
+});
+test('a stroke that is not straight goes by the places that it is given, and plays again', () => {
+  const go = () => { const at = [], hand = createHand(); hand.put('sheet', { box: () => ({ x: 0, y: 0, w: 100, h: 100 }), point: p => p, move: e => at.push([e.x, e.y]) }); return { at, hand }; };
+  const a = go(), b = go(), r = a.hand.drag('sheet', { x: 0, y: 0 }, { x: 60, y: 0 }, undefined, [{ x: 30, y: 40 }]);
+  assert.deepEqual([r.travel, a.at.length, a.at[5]], [100, 12, [30, 40]]);
+  b.hand.play(JSON.parse(JSON.stringify(a.hand.log)));
+  assert.deepEqual(b.at, a.at);
+});

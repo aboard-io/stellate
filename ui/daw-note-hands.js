@@ -2,9 +2,9 @@
 // is kept here in one place, for notes and for drums, for a pointer and for a finger:
 //   a note is a note whichever tool is in hand (Select, Pencil, Brush): a press chooses it, a drag moves it, a drag on its right
 //   edge makes it longer, a double press takes it out. Shift keeps a drag straight, Alt leaves the note and moves a copy, Cmd is
-//   off the grid
+//   off the grid. A press on a note of the other hand brings that hand to the front
 //   on the empty grid the tool says what happens: Select draws a box, Pencil writes one note as long as it is dragged, Brush a run
-//   of them along the row. The Eraser takes out all it touches, and moves nothing
+//   of them along the row. With Shift the pencil writes a run that goes up and down with the stroke. With Alt it writes the very key that is pressed, in the key or not. The Eraser takes out all it touches, and moves nothing
 // While the hand is at it nothing is written: what it will be is worked out here and drawn, and what a note passes over on its way is
 // left alone. Let go, it is one command, so one step of Undo; a second finger, and it has never been. Defines window.S88DawNoteHands.
 (function () {
@@ -33,6 +33,7 @@ return x => {
   const { cv, drum, tr } = x, mono = tr.mode === 1 || tr.mode === 2, notes = () => x.pat().notes, wide = n => drum ? 1 : n.l;
   /** what is drawn in place of the pattern while a hand is at it: { notes, on, out } */ let shown = null;
   /** where the pointer is, and what a press there would do */ let ghost = null;
+  /** Alt on the empty grid: the very key that is pressed, whatever the track is locked to */ let alt = false;
   const place = p => { const s = clamp(Math.round(p), 0, x.grid - 1); return { s, o: clamp(Math.round((p - s) * 100), -100, 100) }; };
   const cell = s => { const k = x.snap() || 1; return round2(Math.floor(s / k + 1e-6) * k); };
   /** NEXT as it will be when the rule has seen it, with the notes ON chosen */
@@ -45,7 +46,7 @@ return x => {
   };
   const fresh = (s, n, l, like = {}) => ({ v: 100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
   /** the keys a hand asks for at a step, drawn to the track's lock (ui/os/app/lock.js): [{ n, x }], each once. With the grid let go (own) the lock is too */
-  const locked = (s, ns, free) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
+  const locked = (s, ns, free = alt) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
   /** a note that is there, at another key: the few cents that a lock gave it are the old key's */
   const rekeyed = (f, q) => { const { b, ...rest } = f.x || {}, held = b && b.length > 2 ? { b } : q.x || {}, all = { ...rest, ...held }; return { n: q.n, ...(f.x || q.x ? { x: all } : {}) }; };
   /** the last so many notes are chosen: those just written */
@@ -156,6 +157,28 @@ return x => {
       last = { s: s1, n: n1 }; make();
     }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'PAINT NOTES'); });
   }
+  /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
+  function stroke(ev, w) {
+    const base = notes(), k = usual(), s0 = cell(w.s), laid = new Map(), room = x.len(w.n) - s0; if (room <= 0) return;
+    const lay = (j, Y) => {
+      if (j < 0 || (j + 1) * k > room + 0.005) return;
+      const row = clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1), s = round2(s0 + j * k), [q] = locked(s, [x.rows[row]]), had = laid.get(j);
+      if (had?.n === q.n) return;
+      if (base.some(o => o.n === q.n && s < at(o) + o.l - 0.005 && s + k > at(o) + 0.005)) return;
+      laid.set(j, fresh(s, q.n, k, q.x && { x: q.x })); x.hear(q.n);
+    };
+    const make = () => { const list = [...laid.values()]; seen(base.concat(list), list.map((_, j) => base.length + j)); return list; }, of = p => (p.s - s0) / k;
+    let last = w;
+    lay(0, w.Y); make();
+    x.drag(ev, e => {
+      const p = x.where(e), a = of(last), b = of(p);
+      // (the middles that were passed since the last look, each at the height it was passed; and the one it is on its way to)
+      for (let j = Math.max(1, Math.ceil(a - 0.45)); j + 0.45 <= b; ++j) lay(j, last.Y + (p.Y - last.Y) * (b === a ? 1 : clamp((j + 0.5 - a) / (b - a), 0, 1)));
+      const j = Math.floor(b); if (j > 0 && !laid.has(j)) lay(j, p.Y);
+      for (const q of [...laid.keys()]) if (q > j) laid.delete(q); // (back again: it takes them up)
+      last = p; make();
+    }, () => { shown = null; const list = [...laid.values()]; if (add(list, 'A RUN') !== false) chooseLast(list.length); });
+  }
   function eraser(ev) {
     const out = new Set(); let last = x.where(ev);
     const rub = to => {
@@ -169,7 +192,7 @@ return x => {
 
   /** a press. True: the hand has it */
   function down(ev, w, i, touch) {
-    const z = x.tool(), box1 = own(ev) && i < 0; ghost = null;
+    const z = x.tool(), box1 = own(ev) && i < 0; ghost = null; alt = !!ev.altKey;
     if (z === TOOL.ERASER) return eraser(ev);
     if (box1) return box(ev);
     if (z === TOOL.SCISSORS) { if (i >= 0) x.run('note.split', { i, at: cutAt(w) }); return; }
@@ -178,7 +201,9 @@ return x => {
     const end = edge(w, touch);
     if (end >= 0) return onNote(ev, w, end, true);
     if (i >= 0) { if (drum) U.pad = w.n; return onNote(ev, w, i, false); }
-    if (z === TOOL.PENCIL) return pencil(ev, w);
+    // (a note of the other hand: that hand comes to the front. With Alt a note is written on it)
+    if (!alt && x.other?.(w)) return;
+    if (z === TOOL.PENCIL) return ev.shiftKey && !drum ? stroke(ev, w) : pencil(ev, w);
     if (z === TOOL.BRUSH) return brush(ev, w);
     return box(ev);
   }
@@ -186,6 +211,7 @@ return x => {
 
   /** the pointer goes over the grid: its shape, and the ghost of what a press will write. True: it is to be drawn again */
   function over(ev) {
+    alt = !!ev.altKey;
     const w = x.where(ev), z = x.tool(), i = x.hit(w), any = ![TOOL.ERASER, TOOL.SCISSORS, TOOL.GLUE, TOOL.LOUD].includes(z), was = JSON.stringify(ghost);
     const end = any ? edge(w) : -1, empty = i < 0 && end < 0;
     cv.style.cursor = end >= 0 ? 'ew-resize' : i >= 0 && any ? ev.altKey ? 'copy' : 'move' : own(ev) ? 'crosshair' : SHAPES[z] || 'default';
