@@ -327,7 +327,27 @@ void main(){
 }`;
 
 const kinds = ['pane','glasswheel','mirror','prism','lens','kaleidoscope'];
-const cache = new WeakMap();
+const cache = new WeakMap(), depths = new WeakMap();
+// Depth can be copied only between buffers of one format, and the canvas's own is the browser's choice: some
+// keep a stencil beside it. Ask once, by copying a pixel. [internal format, format, type, attachment]
+function depthOf(gl) {
+  let is = depths.get(gl);
+  if (is) return is;
+  const packed = [gl.DEPTH24_STENCIL8,gl.DEPTH_STENCIL,gl.UNSIGNED_INT_24_8,gl.DEPTH_STENCIL_ATTACHMENT];
+  const plain = [gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT];
+  const was = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), held = gl.getParameter(gl.TEXTURE_BINDING_2D), fb = gl.createFramebuffer(), t = gl.createTexture();
+  while (gl.getError()) if (gl.isContextLost()) return plain;
+  gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,packed[0],1,1,0,packed[1],packed[2],null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,packed[3],gl.TEXTURE_2D,t,0);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+  gl.blitFramebuffer(0,0,1,1,0,0,1,1,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+  is = gl.getError() ? plain : packed;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,was); gl.bindTexture(gl.TEXTURE_2D,held); gl.deleteFramebuffer(fb); gl.deleteTexture(t);
+  depths.set(gl,is);
+  return is;
+}
 function make(gl) {
   function program(fragment) {
     const p = gl.createProgram();
@@ -357,8 +377,9 @@ function make(gl) {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,colour,0);
     const depth = texture(true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+    const [inside,format,type,where] = depthOf(gl);
+    gl.texImage2D(gl.TEXTURE_2D,0,inside,w,h,0,format,type,null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,where,gl.TEXTURE_2D,depth,0);
     return {fb,colour,depth,width:w,height:h,drop(){
       gl.deleteFramebuffer(fb); gl.deleteTexture(depth); gl.deleteTexture(colour);
     }};
@@ -492,5 +513,5 @@ function release(gl) {
   gl.canvas.removeEventListener('webglcontextlost',renderer.lost);
   renderer.drop(); cache.delete(gl);
 }
-root.S88RoomOptics={draw,release,view,pieces,shards};
+root.S88RoomOptics={draw,release,depthOf,view,pieces,shards};
 })(window);
