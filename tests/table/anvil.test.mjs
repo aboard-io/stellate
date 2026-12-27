@@ -15,3 +15,7 @@ test('under an open lid it is the lid that it meets, and no string', async () =>
   const go = async LID => { const e = await start(beside(K, { EVERY: 0, HIGH: 62, WEIGHT: 40 }, [], [], { LID }), { note: null }); e.render(5); return [worn(e), e.status().tabletop.things[1][3 + 6]]; }, [open, high] = await go(66.7), [off, low] = await go(100);
   assert(!open.some(x => x[0] === 'fray' || x[0] === 'string'), JSON.stringify(open)); assert(off.some(x => x[0] === 'fray' || x[0] === 'string'), JSON.stringify(off)); assert(high > 120 && low < 93, `it lands ${high} cm up, and ${low} without the lid`);
 });
+test('dropped from high up it is felt by the leg nearest to it, and by no other', async () => {
+  const e = await start(beside(K, { EVERY: 0, HIGH: 62, WEIGHT: 40 }, [], [], { LID: 100, WEAR: 100 }), { note: null }); e.render(6); const legs = worn(e).filter(q => q[0] === 'leg');
+  assert.equal(legs.length, 1, JSON.stringify(legs)); assert(legs[0][2] > 0);
+});

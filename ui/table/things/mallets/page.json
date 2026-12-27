@@ -98,5 +98,6 @@
     }
   ],
   "history": "Clocks with carillons in church towers have been played by pinned drums since the fourteenth century.",
-  "care": "Lift the mallets before you move what they hit."
+  "care": "Lift the mallets before you move what they hit.",
+  "near": {"at": [2, 10, 0], "wide": 52, "high": 40, "from": 90, "down": 38, "phone": {"wide": 44}}
 }

@@ -40,8 +40,8 @@ S88TableLook('mallets', {
       if (rate > 0.05) soon[k] = Math.min(soon[k], (step - now + n) % n / rate); // (seconds until it is let go: the arm comes down before the note, not after)
     }
     // each pin lifts a shoe as it goes by under it; a rod from that shoe pushes up the short end of its mallet's arm, and the long one comes down
-    const [of, tint] = HEADS[t.v('HEADS')], high = t.told[2] || 0, reach = t.v('REACH'), lift = Math.max(0, high - 38), size = WIDE[t.v('HEADS')] / WIDE[0], low_ = t.told[11] || 0, off = on ? 0 : 1.7;
-    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 41, size: [1, lift + 1, 1] }); // (it stands as high as what it hits asks for)
+    const [of, tint] = HEADS[t.v('HEADS')], high = ((t.told[2] || 0) % 4096) / 32, rail = Math.floor((t.told[2] || 0) / 4096) / 4, reach = t.v('REACH'), lift = Math.max(0, high - 38, rail - RAIL), size = WIDE[t.v('HEADS')] / WIDE[0], low_ = t.told[11] || 0, off = on ? 0 : 1.7;
+    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 41, size: [1, lift + 1, 1] }); // (it stands as high as what it hits asks for, and as the rim that its arms go over)
     P.part('rail', 'metal', 'brass', { y: lift }); P.part('axle', 'steel', 'steel', { x: EYE, y: RAIL + lift });
     P.in({ z: off }, () => { P.part('comb', 'metal', 'steel'); P.part('lever', 'enamel', 'blue'); });
     for (let k = 0; k < many; ++k) {

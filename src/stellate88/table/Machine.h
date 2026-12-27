@@ -92,6 +92,17 @@ struct Works {
     int tell(float* to) const { shaft.tell(to); to[2] = left; to[3] = whole; to[4] = float(strokes % 65536); to[5] = hit; to[6] = roof; return 7; }
     // from how high an arm comes down whose joint stands `over` what is highest there: under an open lid, if there is room
     static float joint(const World& w, Vec at, float over) { return std::max(38.f, w.roof(at)) + over; }
+    // how high the joint of an arm must stand to pass over what lies between it and the place it comes down on, such as the rim of a piano: its
+    // end is then `end` over that. far: from the joint to there. least: how far over it, at the least
+    static float clears(const World& w, Vec from, Vec to, float land, float end, float least) {
+        float high = land + least;
+        const float far = std::hypot(to.x - from.x, to.y - from.y);
+        for (float d = 6; d < far - 3; d += 3) {
+            const float u = d / far, over = w.roof(from + (to - from) * u) + 1.8f;
+            high = std::max(high, std::min((over - (land + end) * u) / (1 - u), land + least + 30));
+        }
+        return high;
+    }
     void looks(const World& w, Vec at, float high = 1e4f) { Blow b; b.at = { at.x, at.y, 0 }; b.high = high; const Met m = w.meet(b); roof = m.on ? m.at.z : 0; } // (now and then: it is only for the picture)
 };
 

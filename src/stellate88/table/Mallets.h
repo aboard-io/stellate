@@ -16,6 +16,7 @@ class Mallets : public Thing {
     static constexpr float OVER = 5.5f; // (its rail over what it hits: look.js)
     struct Body { machine::Works works; float swing[MOST] = {}, x[MOST] = {}, y[MOST] = {}, z[MOST] = {}; } b;
     machine::Clatter iron;
+    float rail = 0, rails[MOST] = {}; // (for the picture: how high it is, for all of them to pass over what lies between)
 
     static float note(const World& w, int k) { return w.degree(int(w.dial(D::DEGREE)) - 1 + k, int(w.dial(D::OCTAVE))); }
     int many(const World& w) const { return int(w.dial(D::TEETH)); }
@@ -52,15 +53,17 @@ public:
         const float dt = float(w.span / w.sr);
         for (float& v : b.swing) { v *= 1 - std::min(1.f, dt * 7); World::settle(v); }
         const int n = many(w);
-        if ((w.now & 255) == 0) { // (for the picture, one after the other: each lands as high as what is under it)
+        if ((w.now & 255) == 0 || rail == 0) { // (for the picture, one after the other: each lands as high as what is under it)
             const int one = int((w.now >> 8) % n);
-            for (int k = one; k <= one; ++k) {
+            for (int k = rail == 0 ? 0 : one; k <= (rail == 0 ? n - 1 : one); ++k) {
                 const Vec at = place(w, k), p = w.me().local(at);
                 Blow o; o.at = { at.x, at.y, 0 }; o.high = machine::Works::joint(w, at, OVER);
                 const Met m = w.meet(o);
                 b.x[k] = p.x; b.y[k] = p.y; b.z[k] = m.on ? m.at.z : 0;
+                rails[k] = machine::Works::clears(w, machine::before(w.me(), 4, (float(k) - float(n - 1) / 2) * 2.6f, 0), { at.x, at.y, 0 }, b.z[k], 1.6f, OVER);
             }
             b.works.roof = *std::max_element(b.z, b.z + n);
+            rail = *std::max_element(rails, rails + n);
         }
         if (w.dial(D::HAMMER) <= 0) return;
         const float worn = w.dial(D::WORN) * 0.01f;
@@ -86,10 +89,10 @@ public:
     bool quiet() const override { return b.works.still() && iron.quiet(); }
     // how much lower than the highest of them one lands, in three bits: cm (look.js has them too)
     static constexpr float LOWER[8] = { 0, 0.5f, 1, 1.75f, 3, 5, 9, 16 };
-    // the rim, and how fast; how high the highest of what they hit stands; then for each mallet, in one number: how far it is still down 0..63, and where it
+    // the rim, and how fast; in one number how high the highest of what they hit stands, and their rail; then for each mallet, in one number: how far it is still down 0..63, and where it
     // lands, out and aside; and all their heights in one more
     int tell(float* to) const override {
-        b.works.shaft.tell(to); to[2] = b.works.roof;
+        b.works.shaft.tell(to); to[2] = float(int(std::clamp(b.works.roof, 0.f, 127.f) * 32) + 4096 * int(std::clamp(rail, 0.f, 500.f) * 4));
         for (int k = 0; k < MOST; ++k) to[3 + k] = float(int(std::clamp(b.swing[k], 0.f, 1.f) * 63) | int(std::clamp(b.x[k], 0.f, 127.f) * 2) << 6 | int(std::clamp(b.y[k] + 64, 0.f, 127.f) * 2) << 14);
         int low = 0;
         for (int k = 0; k < MOST; ++k) { int i = 0; while (i < 7 && b.works.roof - b.z[k] > (LOWER[i] + LOWER[i + 1]) / 2) ++i; low |= i << (3 * k); }
