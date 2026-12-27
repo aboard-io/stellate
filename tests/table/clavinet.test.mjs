@@ -78,3 +78,13 @@ test('more notes than it has voices: none is cut off with a click', async () => 
   // (a soft high note takes the place of a loud low one: what is heard there is its own beginning, no more)
   e.call('noteOn', 0, 50, 12); const taken = edge(e.render(0.02)); const f = await start(at({ TIP: 0, KNOCK: 0 }), { note: null }); for (let i = 1; i < 14; ++i) f.call('noteOn', 0, 29 + i, 100); f.render(0.3); f.call('noteOn', 0, 50, 12); const free = edge(f.render(0.02)); assert(taken < free * 1.6 + 0.002, `${taken}, with a place free ${free}`);
 });
+test('drawn: a key that is down has its string on the anvil, the thinnest too; and every string ends on the bridge', async () => {
+  const { drawn, Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.clavinet, up = drawn('clavinet'), down = drawn('clavinet', { more: Array(60).fill(64) }), of = (l, n) => l.filter(p => p.name === n).map(p => p.points), top = Math.max(...of(up, 'anvil')[0].map(p => p[1]));
+  const at = (l, i) => Math.min(...l[2 * i + 1].filter(p => p[0] < -0.9).map(p => p[1]));
+  for (let i = 0; i < 60; ++i) { assert(at(of(up, 'wire'), i) > top + 0.05, `${29 + i}: up, it is clear`); assert(Math.abs(at(of(down, 'wire'), i) - top) < 0.002, `${29 + i}: down, its lower side is at ${at(of(down, 'wire'), i)}, the anvil at ${top}`); }
+  // (a straight bar from the lowest string's end to the highest's)
+  const a = L.on(29, L.long(29)), b = L.on(88, L.long(88)), d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d); for (const p of of(up, 'bridge')[0]) assert(Math.abs((p[0] - a[0]) * d[1] - (p[2] - a[1]) * d[0]) / l < 0.6, `the bridge is ${Math.abs((p[0] - a[0]) * d[1] - (p[2] - a[1]) * d[0]) / l} cm off its line`);
+});
+test('a soft key lets go of its string softly', async () => {
+  const go = async KNOCK => { const e = await start(at({ KNOCK }), { note: null }); e.call('noteOn', 0, 70, 15); e.render(0.4); e.call('noteOff', 0, 70); return db(e.render(0.05), 0, 0.02); }; const some = await go(50), none = await go(0); assert(some - none < 9, `${some - none} dB of a click`);
+});

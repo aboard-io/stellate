@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const HIGH = 88, WIDE = 20, TALL = 25, STRIPS = 3, TEETH = 23, COMB = 0.35;
-const OF = [['paper', [0.86, 0.84, 0.80]], ['paper', [0.80, 0.77, 0.69]], ['paper', [0.46, 0.33, 0.20]], ['metal', [0.80, 0.81, 0.84]]];
+const OF = [['tissue', [0.86, 0.84, 0.80]], ['paper', [0.80, 0.77, 0.69]], ['card', [0.46, 0.33, 0.20]], ['aluminium', null]];
 const gap = t => 0.25 + 1.1 * t.at('GAP') / 100;
 S88TableLook('paper', {
   ends: { in: [[-1.2, HIGH - TALL / 2 - 2.6, 0]], out: [[2.6, HIGH - TALL / 2 - 2.6, 0]] },

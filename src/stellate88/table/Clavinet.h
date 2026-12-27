@@ -65,7 +65,7 @@ private:
         float fade = 1, loud = 1, even = 1, want = 1; // how loud, and how far the panel lifts it
         double hz = 440;
         uint32_t born = 0;
-        int wait = 0;              // samples until it begins, or until it begins to go
+        int wait = 0, last = 0;    // samples until it begins; and until it begins to go, once it is struck again
     };
     std::vector<Voice> voices;
     Tails tails;                   // the ends of those whose place another took
@@ -99,16 +99,17 @@ private:
         const int wait = std::clamp(int(when), 0, STEP - 1);
         if (w.silent || (when >= 0 && w.unheard(wait)) || voices.empty()) return;
         Voice *to = nullptr;
-        for (Voice& v : voices) if (v.key == i && !v.goes) { v.goes = true; v.wait = wait; } // (its string is taken by the new stroke)
+        int after = -1;
+        for (Voice& v : voices) if (v.key == i && !v.goes) { if (v.wait > wait) after = v.wait; else { v.goes = true; v.last = wait; } } // (its string is taken by the later stroke)
         for (Voice& v : voices) if (v.key < 0) { to = &v; break; }
         if (!to) for (Voice& v : voices) if (!to || (v.goes && !to->goes) || (v.goes == to->goes && !down(v.key) && down(to->key)) || (v.goes == to->goes && down(v.key) == down(to->key) && v.born < to->born)) to = &v;
         if (to->key >= 0 && to->fade > 1e-3f) { // (its place is taken: what it still had dies away beside the new one)
             Voice& v = *to; const kind::Ctl c = ctl(v, !v.open && down(v.key));
-            tails.take(0, [&](int n) { if (n % STEP == 0) model().block({ v.buf, v.st }, c); return model().tick({ v.buf, v.st }, 0) * v.fade * v.loud * v.even; });
+            tails.take(0, [&](int n) { if ((n -= v.wait) < 0) return 0.f; if (n % STEP == 0) model().block({ v.buf, v.st }, c); return model().tick({ v.buf, v.st }, 0) * v.fade * v.loud * v.even; });
         }
         std::memset(to->st, 0, sizeof to->st);
         std::memset(to->buf, 0, sizeof to->buf);
-        to->key = i; to->goes = false; to->fade = 1; to->born = ++born; to->wait = wait; to->open = at >= 0 && !down(i);
+        to->key = i; to->goes = after >= 0; to->last = std::max(0, after); to->fade = 1; to->born = ++born; to->wait = wait; to->open = at >= 0 && !down(i);
         to->hz = World::hertz(float(LOW + i) + b.off[i] * 0.01f);
         kind::Ctl c = ctl(*to, true);
         c.vel = std::clamp(at < 0 ? touch(how) : how, 0.02f, 1.f);
@@ -116,6 +117,7 @@ private:
         c.seed = c.dice = (b.strokes * 7919u + uint32_t(i) * 31u) | 1u;
         c.loose = 0.8f; // (no two strokes are quite alike)
         if (at >= 0) { c.pos = 0.36f; c.posY = std::clamp(0.15f + 1.4f * std::min(at, 1 - at), 0.f, 1.f); }
+        op.snap = w.dial(D::KNOCK) * std::min(1.f, 0.25f + 0.95f * how); // (a soft touch lands softly, and lets go so)
         model().start({ to->buf, to->st }, c);
         if (w.into) model().block({ to->buf, to->st }, c); // (the rest of a step that has begun)
     }
@@ -211,8 +213,7 @@ public:
         else b.rest[i] = how;
     }
     bool struck(World& w, const Blow& q) override {
-        const Vec p = w.me().local(q.at);
-        if (q.press > 0) return true;
+        const Vec p = w.me().local(q.met.on && q.with != WRENCH ? q.met.at : q.at); // (where it met it, not where it was meant to end)
         if (q.with == WRENCH) { // (a quarter turn of a pin is half a semitone)
             int i = q.key >= LOW && q.key < LOW + KEYS ? q.key - LOW : -1; float d = 0.75f;
             for (int k = 0; i < 0 && k < KEYS && std::fabs(p.x - PINS) < 1.9f; ++k) if (const float off = std::fabs(p.y - pinAt(LOW + k)); off < d) { d = off; i = k; }
@@ -265,8 +266,9 @@ public:
             const float push = 6 * shake * (World::some(++grain) - 0.5f); // (a blow on the case shakes the harp)
             float y = 0;
             for (Voice& v : voices) if (v.key >= 0) {
-                if (v.wait > 0) { --v.wait; if (!v.goes) continue; }
-                else if (v.goes) v.fade *= going;
+                const bool ends = v.goes && (v.last <= 0 || --v.last < 0);
+                if (v.wait > 0) { --v.wait; continue; }
+                if (ends) v.fade *= going;
                 v.even += (v.want - v.even) * slow;
                 y += model().tick({ v.buf, v.st }, push) * v.fade * v.loud * v.even;
             }

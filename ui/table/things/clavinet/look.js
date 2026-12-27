@@ -38,10 +38,10 @@ S88TableLook('clavinet', {
   shapes(K) {
     const at = K.at, M = K.mul, lie = Math.PI / 2, crowd = (list, one) => K.join(...list.map(p => [one, at(...p)]));
     const pan = (w, h, d, x, y, z, r = 0.3) => [K.box(w, h, d, r), at(x, y, z)];
-    const wire = (k, pts, r = thick(k)) => [K.tube(pts, r, 5), at(0, 0, 0)], string = k => { const p = (cm, y) => { const q = on(k, cm); return [q[0], y, q[1]]; }, end = p(-3.6 * Math.hypot(1, steep(k)), OVER - 0.1); return [wire(k, [end, p(long(k), OVER), p(long(k) + 1.7, OVER - 1.1)]), wire(k, [end, [end[0] - 0.5, OVER - 0.3, end[2] - (end[2] - across(k)) * 0.045], [-15.6, 6.1, across(k)]])]; };
+    const wire = (k, pts, r = thick(k)) => [K.tube(pts, r, 5), at(0, 0, 0)], string = k => { const p = (cm, y) => { const q = on(k, cm); return [q[0], y, q[1]]; }, end = p(-3.6 * Math.hypot(1, steep(k)), OVER - 0.1); return [wire(k, [p(long(k), OVER), p(long(k) + 1.7, OVER - 1.1)]), wire(k, [end, [end[0] - 0.5, OVER - 0.3, end[2] - (end[2] - across(k)) * 0.045], [-15.6, 6.1, across(k)]])]; };
     const row = is => K.join(...all.filter(k => wound(k) === is).flatMap(string)), machine = k => [-15.6, across(k)], post = k => { const [x, z] = on(k, -3.6 * Math.hypot(1, steep(k))); return [x - 0.12, z + 0.16]; };
     // a straight bar from a to b, on the picture's floor, longer by `more` at each end
-    const lay = (a, b) => M(at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), K.turn(-Math.atan2(b[1] - a[1], b[0] - a[0]))), far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), bar = (a, b, y, h, w, more, roll = 0, r = 0.15) => [K.box(far(a, b) + more * 2, h, w, r), M(M(lay(a, b), at(0, y, 0)), K.roll(roll))];
+    const lay = (a, b) => M(at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), K.turn(Math.atan2(b[1] - a[1], b[0] - a[0]))), far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), bar = (a, b, y, h, w, more, roll = 0, r = 0.15) => [K.box(far(a, b) + more * 2, h, w, r), M(M(lay(a, b), at(0, y, 0)), K.roll(roll))];
     const seats = (a, b, y, more) => [-1, 1].map(s => [K.join(pan(1.5, 0.22, 2.6, 0, 0, 0, 0.05), pan(0.35, Math.abs(y - 5), 1.1, 0, (5 - y) / 2, 0, 0.05)), M(lay(a, b), at(s * (far(a, b) / 2 + more), y, 0))]), screws = (a, b, y, more) => [-1, 1].flatMap(s => [-0.85, 0.85].map(z => [K.lathe([[0.26, 0], [0.26, 0.12], [0.001, 0.2]], 10), M(lay(a, b), at(s * (far(a, b) / 2 + more), y, z))]));
     const poles = (line, y, down) => crowd(all.map(k => { const p = on(k, cross(k, ...line)); return [p[0], y, p[1]]; }), K.lathe(down ? [[0.001, -0.4], [0.13, -0.4], [0.13, 0], [0.001, 0]] : [[0.001, 0], [0.13, 0], [0.13, 0.4], [0.001, 0.4]], 8));
     // a strand of the woven band, over one string and under the next, the strand beside it the other way
@@ -62,7 +62,7 @@ S88TableLook('clavinet', {
       harp: K.join(pan(22.4, 0.5, 115, 7, 4.7, 0, 0.1), pan(1, 1.4, 115, -4, 5.4, 0, 0.1), pan(2.2, 0.5, 83.4, -15.6, 5.4, 0, 0.1), ...[-52, -26, 0, 26, 34].map(z => pan(11, 0.7, 1, -9.8, 4.9, z, 0.1)), ...[-34, -6, 20].map(z => pan(21.5, 0.6, 0.8, 7, 5.1, z, 0.1))),
       anvil: K.join(pan(0.9, OVER - SEAT - 5, 83, ANVIL, (OVER - SEAT + 5) / 2, 0, 0.1)), bridge: K.join(bar(...BRIDGE, (OVER + 4.9) / 2 - 0.05, OVER - 4.95, 0.9, 1.6)), hitch: crowd(all.map(k => { const p = on(k, long(k) + 1.7); return [p[0], 4.9, p[1]]; }), K.lathe([[0.1, 0], [0.1, 2.6], [0.16, 2.7], [0.001, 2.8]], 6)),
       machines: K.join(...all.flatMap(k => { const [x, z] = machine(k); return [[K.lathe([[0.2, 0], [0.2, 0.9], [0.13, 1], [0.001, 1]], 7), at(x, 5.6, z)], [K.box(0.7, 0.5, 0.75, 0.08), at(x - 0.9, 5.5, z)], [K.lathe([[0.1, 0], [0.1, 0.7], [0.42, 0.8], [0.42, 1.1], [0.001, 1.15]], 8), M(at(x - 1.1, 5.5, z), K.tip(lie))]]; })),
-      wound: row(true), plain: row(false), yarn: K.join(...[0, 2, 4, 6].map(strand)), wool: K.join(...[1, 3, 5].map(strand)),
+      wound: row(true), plain: row(false), wire: K.join([K.lathe([[1, 0], [1, 1]], 6), K.tip(-lie)]), yarn: K.join(...[0, 2, 4, 6].map(strand)), wool: K.join(...[1, 3, 5].map(strand)),
       // one pickup is over the strings, near the bridge and leaning; the other under them, further in
       pickup: K.join(bar(...NEARER, OVER + 1.35, 1.2, 1.7, 0.8, 0.5), bar(...MIDDLE, OVER - 1.35, 1.2, 1.7, 0.8)), brackets: K.join(...seats(...NEARER, OVER + 1, 1.7), ...seats(...MIDDLE, OVER - 1.6, 1.7)), screws: K.join(...screws(...NEARER, OVER + 1.11, 1.7), ...screws(...MIDDLE, OVER - 1.49, 1.7)), poles: K.join([poles(NEARER, OVER + 0.72, true), at(0, 0, 0)], [poles(MIDDLE, OVER - 0.78, false), at(0, 0, 0)]),
       // (a key turns about its hinge, so it is made with that at 0)
@@ -88,8 +88,11 @@ S88TableLook('clavinet', {
         const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
         P.part(bk ? 'black' : 'white' + k % 12, 'ivorySubstitute', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
         P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
+        // its string, from the rail to the bridge: straight, until the tip has it down on the anvil
+        const thin = thick(k), back = 3.6 * Math.hypot(1, steep(k)), press = Math.max(0, DIP * (HINGE - ANVIL) * dip + thin - hangs(k)), metal = wound(k) ? ['copper', null] : ['springSteel', null];
+        P.in({ x: ANVIL, y: OVER - press, z, turn: slant(k) }, () => { P.part('wire', ...metal, { x: -back, y: press - 0.1, tip: Math.atan2(0.1 - press, back), size: [Math.hypot(back, 0.1 - press), thin, thin] }); P.part('wire', ...metal, { tip: Math.atan2(press, long(k)), size: [Math.hypot(long(k), press), thin, thin] }); });
         if (wide < 0.012) continue; const w = 0.24 * Math.pow(wide, 0.6), l = long(k);
-        P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: ANVIL, y: OVER + 0.05, z, turn: -slant(k), size: [l, 1, w], glow: 0.25 + 1.5 * Math.min(1, wide * 1.6), how: [Math.min(1, 0.1 / w)] });
+        P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: ANVIL, y: OVER + 0.05, z, turn: slant(k), size: [l, 1, w], glow: 0.25 + 1.5 * Math.min(1, wide * 1.6), how: [Math.min(1, 0.1 / w)] });
       }
       // ---- the panel at the left: four switches for the tone and two for the pickups, down at the front when they are on, and how loud it is
       SWITCH.forEach((id, i) => { const [x, y, z] = bay(i), o = { x, y, z, tip: (ease('s' + id, t.at(id) > 50 ? 1 : 0, 24) - 0.5) * 0.34 }; P.part('well', 'flat', 'black', { x, y: y - 0.2, z }); P.part('rocker', 'enamel', ivory, o); P.part('mark', 'enamel', 'blue', o); });

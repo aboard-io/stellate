@@ -7,7 +7,9 @@ thing snare v1
   knob ROLL = 0
   knob TIGHT = 50
   knob LUG = 0
+  knob LEVER = 100
   knob WIRES = 50
+  knob HEARS = 100
   knob RING = 50
   knob LOUD = 50
   native snare
@@ -20,7 +22,7 @@ thing snare v1
   solid cylinder -34 21 0 1.5 86
   solid cylinder 34 21 0 7 2.6
   solid cylinder 34 21 0 1.5 86
-  price 1.6
+  price 2.2
   takes coin "Coins" 2 40 "g" "They jump when it is struck. Where they lie the skin is held."
   takes cloth "Cloth" 1 40 "g" "It lies on the skin, which rings shorter."
   takes water "Water" 1 40 "cl" "Poured on. The skin carries it, and goes down."
@@ -31,20 +33,26 @@ thing snare v1
   control ROLL "Roll" linear 0 100 "%" "How fast the sticks go on while a key is held."
   control TIGHT "Skin" linear -14 14 "semitones" "How tight all its lugs are drawn."
   control LUG "One lug" linear 0 100 "%" "Let one lug go. The skin is then two pitches at once."
-  control WIRES "Wires" linear 0 100 "%" "At 0 they are thrown off. Then loose, to tight."
+  control LEVER "Lever" choice 0 1 "" "It holds the wires to the lower skin, or drops them. A held D sharp puts it over until you let go."
+  mark LEVER 0 "Wires off"
+  mark LEVER 100 "Wires on"
+  control WIRES "Wires" linear 0 100 "%" "How tight they are drawn. Loose, they rattle at a whisper."
   control RING "Ring" linear 0 100 "%" "How long it is let ring."
+  control HEARS "Hears" linear 0 100 "%" "How much its skins take of what sounds beside it, or comes by a string."
   control LOUD "Loudness" exp 0.2 3.2 "x" "How loud the drum is on the table."
   main PLACE
-  preset "A snare drum" PLACE 25 STICK 50 ROLL 0 TIGHT 50 LUG 0 WIRES 50 RING 50
-  preset "Wires off" PLACE 20 STICK 40 ROLL 0 TIGHT 42 LUG 0 WIRES 0 RING 72
-  preset "A roll" PLACE 45 STICK 55 ROLL 80 TIGHT 60 LUG 0 WIRES 45 RING 50
-  preset "Let go" PLACE 15 STICK 30 ROLL 0 TIGHT 5 LUG 80 WIRES 12 RING 80
+  preset "A snare drum" PLACE 25 STICK 50 ROLL 0 TIGHT 50 LUG 0 LEVER 100 WIRES 50 RING 50
+  preset "Wires off" PLACE 20 STICK 40 ROLL 0 TIGHT 42 LUG 0 LEVER 0 WIRES 50 RING 72
+  preset "A roll" PLACE 45 STICK 55 ROLL 80 TIGHT 60 LUG 0 LEVER 100 WIRES 45 RING 50
+  preset "Let go" PLACE 15 STICK 30 ROLL 0 TIGHT 5 LUG 80 LEVER 100 WIRES 12 RING 80
   group "The sticks" PLACE STICK ROLL
-  group "The drum" TIGHT LUG WIRES RING LOUD
+  group "The drum" TIGHT LUG RING LOUD
+  group "The wires" LEVER WIRES HEARS
+  in "What its skins hear"
   out "The drum"
   handle PLACE up
   when knocked "Its shell knocks, and the coins jump."
   when blown "Nothing. The skin is too tight."
   when wet "Nothing to hear."
-  when tied "Nothing. Its sticks are not on a cord."
+  when tied "What comes by the string shakes its skins. Loud enough, and near its own notes, the wires buzz."
   when alone "Silent. The sticks wait over it."
