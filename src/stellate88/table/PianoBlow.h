@@ -1,7 +1,7 @@
 // WHAT A BLOW ON A PIANO SOUNDS LIKE BESIDE ITS STRINGS: its case, which is a dozen glued layers and has no note of its own; what is
 // loose on it, which rattles on; and how much room a blow is given next to the music.
 //
-//   the wood     a rough contact with its body over 150 Hz (Rough.h), longer the heavier the blow is, and drawn out by what is soft
+//   the wood     its body over 150 Hz (Rough.h), woken once for every touch that the bodies' engine tells of
 //   what hangs   the lid, the desk, the prop, the screws: after a hard blow they hop until they lie, and longer the more of it is broken
 //   the room     for a moment after a blow what comes out is held at a height: a blow that is ten times as hard is louder, and not ten
 //                times. Nothing is held when nothing was hit, so what is played is what it was
@@ -34,7 +34,6 @@ public:
     // a corner of it comes down on the floor
     void falls_(uint32_t n, float how) { // how hard: 1 as far as it can
         wood_.contact(how * SAYS * 4.f, 0.5f, 0.55f, 1, n);
-        wood_.contact(how * SAYS * 2.2f, 1.6f, 0.8f, 0.7f, n + 91u, int(rate * (0.07f + 0.05f * World::some(n + 5u)))); // (and the other side after it)
         wood_.rattle(how * SAYS * 0.9f, 1.5f, 6, n * 31u + 7u, int(rate * 0.03f));
         room(0.8f);
     }

@@ -1,9 +1,9 @@
-// WHAT A BLOW SOUNDS LIKE THAT IS NOT A NOTE. Things that meet do not touch once: they chatter, scrape and give for some thousandths of
-// a second, and what is loose on them goes on for a while. For whatever is hit on the Table (PianoBlow.h, Machine.h, Tabletop.cpp).
+// WHAT A BLOW SOUNDS LIKE THAT IS NOT A NOTE: a case, a board, a mechanism. What touches, when and how hard is the bodies' engine's to say
+// (Bodies.h); every touch it tells of is one here. For whatever is hit on the Table (PianoBlow.h, Machine.h, Tabletop.cpp).
 //
-//   a contact    three to eleven small touches, unevenly spaced and no two alike: close together where both are hard, drawn out where
-//                they are heavy or soft
-//   loose parts  a flap, a slat, a few screws: each hops, sooner and lower every time, until it lies
+//   a contact    one touch. Which of the modes it wakes goes by what is hard and what is heavy
+//   loose parts  a flap, a slat, a few screws of a case: each hops, sooner and lower every time, until it lies. They are too small and too many
+//                to be bodies of the engine's, which has 96 for the whole Table, so this is worked out here
 //   the body     modes from 158 Hz up, so close and so short that each runs into the next. Every touch wakes them in other shares, so
 //                there is no pitch to it, and none is left hanging
 // Nothing in it is steady, so nothing in it is a hiss.
@@ -15,7 +15,7 @@ namespace s88 {
 namespace tabletop {
 
 template <int MODES> class Rough {
-    static constexpr int TOUCHES = 36, PARTS = 6;
+    static constexpr int TOUCHES = 12, PARTS = 6;
     static constexpr float LOW = 158, HIGH = 4200;
     struct Mode { float re = 0, im = 0, c = 1, s = 0, high = 0; } mode[MODES];           // high: octaves over LOW
     struct Touch { int wait = -1; float how = 0, high = 0, wide = 1; uint32_t n = 0; } touch[TOUCHES];
@@ -26,7 +26,7 @@ template <int MODES> class Rough {
     void kick(const Touch& t) {
         for (int i = 0; i < MODES; ++i) {
             const float d = (mode[i].high - t.high) / t.wide, r = some(t.n + uint32_t(i) * 131u);
-            mode[i].im += t.how * s88m::exp(-d * d) * (r < 0.5f ? -0.35f - 2 * r : 2 * r - 0.65f);
+            mode[i].im += t.how * s88m::exp(-d * d) * (r < 0.5f ? -0.6f - r : r + 0.1f);
         }
     }
     void add(int wait, float how, float high, float wide, uint32_t n) { for (Touch& t : touch) if (t.wait < 0) { t = { std::max(0, wait), how, high, wide, n }; on = true; return; } }
@@ -44,14 +44,9 @@ public:
     }
     void reset() { for (Mode& m : mode) m.re = m.im = 0; for (Touch& t : touch) t.wait = -1; for (Part& p : part) p.hops = 0; loud = 0; on = false; }
     // how: how loud. high: octaves over 158 Hz of the middle of it. hard: 0 a boot, 1 iron on iron. weight: 0 a click, 1 as much as there is. at: samples from now
+    // One touch, and no more: whatever touches again the bodies' engine tells of again (Bodies::meets)
     void contact(float how, float high, float hard, float weight, uint32_t n, int at = 0) {
-        const int many = 3 + int(8 * weight * (0.6f + 0.4f * some(n)));
-        const float secs = 0.0025f + 0.034f * weight * (1.2f - hard) * (0.7f + 0.6f * some(n + 1));
-        add(at, how, high, 1.5f + weight, n + 11);
-        for (int i = 1; i < many; ++i) {
-            const float u = (float(i) - 0.8f * some(n + uint32_t(i) * 5u)) / float(many - 1);
-            add(at + int(secs * s88m::pow(u, 1.4f) * rate), how * (1 - 0.75f * u) * (0.25f + 0.75f * some(n + uint32_t(i) * 7u + 2u)), high + (some(n + uint32_t(i) * 11u) - 0.35f) * 1.6f, 1.2f, n + uint32_t(i) * 977u);
-        }
+        add(at, how * std::sqrt(1 + 1.1f * weight), high + 0.3f * (hard - 0.5f), 1.5f + weight, n + 11); // (what is heavy wakes more of it)
     }
     // what is loose on it, for about so long. many: 1 .. 6
     void rattle(float how, float secs, int many, uint32_t n, int at = 0) {

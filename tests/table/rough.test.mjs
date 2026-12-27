@@ -4,14 +4,14 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 const cut = (q, a, b) => ({ L: q.L.subarray(Math.round(a * SR), Math.round(b * SR)), R: q.R.subarray(Math.round(a * SR), Math.round(b * SR)) }), loudness = (q, a, b) => 20 * Math.log10(rms(cut(q, a, b)) + 1e-9), onset = q => q.L.findIndex(v => Math.abs(v) > 0.02) / SR;
 /** how much of a stretch is at a frequency, and about it: a list, every 3 % from 160 Hz up */
 const lines = (q, a, b) => { const { L } = cut(q, a, b), n = L.length, out = []; for (let hz = 160; hz < 6000; hz *= 1.03) { let re = 0, im = 0; const c = Math.cos(2 * Math.PI * hz / SR), s = Math.sin(2 * Math.PI * hz / SR); let x = 1, y = 0; for (let i = 0; i < n; ++i) { const w = L[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); re += w * x; im += w * y; const t = x * c - y * s; y = x * s + y * c; x = t; } out.push([hz, Math.hypot(re, im) / n]); } return out; };
-/** how far the strongest stands out of the middle one, dB */
-const pitch = l => { const v = l.map(q => q[1]).sort((a, b) => a - b); return 20 * Math.log10(v.at(-1) / v[v.length >> 1]); };
+/** how far one stands out of those within half an octave of it, dB: a note does, and a thump that has more below than above does not */
+const pitch = l => Math.max(...l.map((q, i) => { const v = l.slice(Math.max(0, i - 12), i + 13).map(o => o[1]).sort((a, b) => a - b); return 20 * Math.log10(q[1] / v[v.length >> 1]); }));
 const piano = (more = {}, lid = 0) => table([['piano', 0, 0, { LID: lid }], ['out', 170, 0]], [[0, 0, 1, 0]], more);
 const brick = (e, v = 900) => assert(tosses(e, 'brick', [0, 20, 125], [0, 0, -v])), hears = async (state, secs = 3) => { const e = await start(state, { note: null }); e.render(0.05); brick(e); return e.render(secs); };
 
 test('a blow on the case has a body and no note, and what is loose on it hops until it lies', async () => {
   const q = await hears(piano()), at = onset(q), l = lines(q, at, at + 0.06), all = l.reduce((n, v) => n + v[1] ** 2, 0), low = l.filter(v => v[0] < 1000).reduce((n, v) => n + v[1] ** 2, 0);
-  assert(low > 0.5 * all, 'most of it is a body, 160 to 1000 Hz'); const body = pitch(l.filter(v => v[0] < 1000)); assert(body < 16, 'no one line in it: ' + body);
+  assert(low > 0.5 * all, 'most of it is a body, 160 to 1000 Hz'); const body = pitch(l.filter(v => v[0] < 1000)); console.log('  ' + body.toFixed(1) + ' dB'); assert(body < 10, 'no one line in it: ' + body);
   assert(loudness(q, at + 0.2, at + 0.5) > -65, 'it rattles on: ' + loudness(q, at + 0.2, at + 0.5)); assert(loudness(q, 2.4, 3) < -80, 'and then lies still: ' + loudness(q, 2.4, 3));
   // (no hiss: between two hops there is nothing)
   const e = Array.from({ length: 60 }, (_, i) => rms(cut(q, at + 0.15 + i * 0.008, at + 0.158 + i * 0.008))).sort((a, b) => a - b); assert(e[6] < 0.25 * e[56], `it comes in hops: ${e[6]} and ${e[56]}`);
