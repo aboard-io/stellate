@@ -485,10 +485,11 @@ function parts(ppb, began, small) {
     const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
     const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
       'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
-      onclick: e => { if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
+      onpointerdown: e => hand.pressPart(e, k, began),
+      onclick: e => { if (hand.wasDragged()) return; if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
     W.S88Hold.rests(flag, menuOf);
     return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }),
-      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onclick: menuOf }, icon('more', 16)),
+      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onpointerdown: e => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
       onpointerdown: ev => g.X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })];
   }));

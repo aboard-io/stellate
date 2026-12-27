@@ -506,7 +506,8 @@ E.addSection = (s, at, scene, bars) => [O.insert(['sections'], at, { scene, bars
 E.removeSection = (s, k) => [O.remove(['sections'], k)];
 E.moveSection = (s, k, to) => to === k || to < 0 || to >= s.sections.length ? [] : [O.move(['sections'], k, 1, to)];
 E.sectionBars = (s, k, bars) => s.sections[k].bars === bars ? [] : [O.set(['sections', k, 'bars'], bars)];
-E.ghostSection = (s, k) => [O.insert(['sections'], k + 1, clone(s.sections[k]))];
+/** the same part once more, as the part AT (after itself, unless it is said) */
+E.ghostSection = (s, k, at = k + 1) => [O.insert(['sections'], at, clone(s.sections[k]))];
 E.copySection = (s, k) => {
   const sc = E.sceneOf(s, k);
   if (!sc || !E.sceneRoom(s) || s.sections.length >= 512) return [];

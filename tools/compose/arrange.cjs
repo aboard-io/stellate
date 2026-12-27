@@ -2,12 +2,8 @@
 // The hand goes the shortest way that the page has. node tools/compose/arrange.cjs    VERBOSE=1 JOB=drop WIDE=390
 'use strict';
 const { missing, parts, rehearse } = require('./song-jobs.cjs');
-/** the menu of a part: beside its name where there is room, else a right click or a finger that rests */
-function partMenu(d, k) {
-  if (d.U.k !== k || !d.has(`sec${k}.menu`)) d.rule({ part: k });
-  if (!d.has(`sec${k}.menu`)) { d.hand.reach('ruler', { part: k }); d.hand.rest('ruler', { part: k }); d.pause(); return; }
-  d.press(`sec${k}.menu`);
-}
+/** the menu of a part: a right click, or a finger that rests on it */
+function partMenu(d, k) { d.hand.reach('ruler', { part: k }); d.hand.rest('ruler', { part: k }); d.pause(); }
 const inMenu = (d, k, words) => { partMenu(d, k); return d.pick(words); };
 const name = (d, k, text) => { inMenu(d, k, 'Rename'); d.type(text); };
 /** the clips of these tracks in a part go: chosen together, and Delete. A finger takes them one at a time from their menus */
@@ -25,18 +21,28 @@ function long(d, k, bars) {
   const at = window.S88Edits.sectionStart(d.song(), k), q = d.song().sections[k];
   return d.rule({ part: k, end: true }, { bar: at + bars, parts: true }), q;
 }
-/** the part at K goes to place TO */
-function move(d, k, to) {
-  for (; k < to; ++k) inMenu(d, k, 'Move later');
-  for (; k > to; --k) inMenu(d, k, 'Move earlier');
+const startOf = (d, k) => window.S88Edits.sectionStart(d.song(), k);
+/** the part at K is dragged to place TO. A finger takes hold of the part that is chosen */
+function move(d, k, to, keys) {
+  const bar = startOf(d, keys?.alt || to < k ? to : to + 1);
+  // (what is further off than the screen is wide is brought nearer first, by two fingers)
+  if (Math.abs(bar - startOf(d, k)) * d.U.ppb > d.wide - 20) { d.hand.pinch('song', 0.4, { t: 0, bar: d.U.from + 5 }); d.pause(); }
+  if (d.phone && d.U.k !== k) d.rule({ part: k });
+  return d.rule({ part: k }, { bar, parts: true }, keys);
+}
+/** the part at K once more, at place TO: with Alt; or by its menu, and then dragged */
+function again(d, k, to) {
+  if (!d.phone) return move(d, k, to, { alt: true });
+  inMenu(d, k, 'Repeat it');
+  if (to !== k + 1) move(d, k + 1, to);
 }
 const SONG = [['INTRO', 8, 'DK'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['OUTRO', 4, 'K']];
 function song(d) {
   d.press('addsec'); d.press('addsec');
   name(d, 0, 'Intro'); name(d, 1, 'Verse'); name(d, 2, 'Chorus');
   without(d, 0, [1, 3]); without(d, 1, [3]);
-  inMenu(d, 1, 'Repeat it'); move(d, 2, 3);
-  inMenu(d, 2, 'Repeat it'); move(d, 3, 4);
+  again(d, 1, 3);
+  again(d, 2, 4);
   d.press('addsec');
   name(d, 5, 'Outro'); without(d, 5, [0, 1, 3]); long(d, 5, 4);
 }
@@ -74,7 +80,7 @@ const chorus = d => {
     ['', () => { move(d, 2, 0); return missing(d, order([2, 0, 1, 3, 4, 5])); }],
     ['the mind changed', () => { move(d, 0, 3); return missing(d, order([0, 1, 3, 2, 4, 5])); }],
     // and it comes again before the outro
-    ['once more at the end', () => { inMenu(d, 3, 'Repeat it'); move(d, 4, 5); return missing(d, order([0, 1, 3, 2, 4, 2, 5])); }],
+    ['once more at the end', () => { again(d, 3, 5); return missing(d, order([0, 1, 3, 2, 4, 2, 5])); }],
   ];
 };
 const TWO = [['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL']];
@@ -100,6 +106,6 @@ const drop = d => {
     }],
   ];
 };
-module.exports = { given, long, inMenu, move, name, partMenu, without };
+module.exports = { again, given, long, inMenu, move, name, partMenu, without };
 if (require.main === module) rehearse([['a loop made a song', whole], ['the chorus moved', chorus], ['a drop', drop]], __filename).then(() => process.exit(0));
 void parts;

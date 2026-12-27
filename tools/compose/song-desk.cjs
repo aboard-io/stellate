@@ -183,7 +183,7 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
   /** any button that is seen, by its key in the page */
   const button = k => { const e = doc.querySelector(`[data-k="${k}"]`); if (!e) return null; const side = !!e.closest('.left, .lane') && !e.closest('.ruler, .rowtop'); hand.put(k, { ...pointer(), scroll, box: () => (side ? { x: BOX.x, y: BOX.y + rulerHigh(), w: BOX.w, h: BOX.h - rulerHigh() } : { x: 0, y: 0, w: wide, h: high }), point: () => { const p = middle(rect(doc.querySelector(`[data-k="${k}"]`))); return side ? { x: p.x - BOX.x, y: p.y - BOX.y - rulerHigh() } : p; } }); return k; };
   const d = {
-    ...b, phone, hand, page, box, doc, win, said, U: U(), pause, clip, laneRows, redraw: paint, get painted() { return painted; },
+    ...b, phone, hand, page, box, doc, win, said, U: U(), pause, clip, laneRows, redraw: paint, wide: BOX.w - heads(), get painted() { return painted; },
     /** press one of the page's buttons, scrolled to if it is out of sight */
     press(k, keys) { if (!button(k)) return hand.press(k); hand.reach(k); const r = hand.press(k, undefined, keys); pause(); return r; },
     has: k => !!doc.querySelector(`[data-k="${k}"]`),
