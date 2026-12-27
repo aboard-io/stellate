@@ -15,9 +15,9 @@ const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
   { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
-    ['studios.theory', 'Music theory lessons', 'mCOURSE'], ['studios.sound', 'Building sounds', 'studioWest200'], ['studios.tape', 'Tape and grain', 'studioTape'], ['studios.mix', 'Mixing and parts', 'pMix'], ['studios.experiments', 'Experiments', 'studioFlask']] },
+    ['studios.theory', 'Music theory lessons', 'mCOURSE'], ['studios.sound', 'Building sounds', 'studioWest200'], ['studios.tape', 'Tape and grain', 'studioTape'], ['studios.table', 'The Table, in 3D', 'fx:SPACE'], ['studios.mix', 'Mixing and parts', 'pMix'], ['studios.experiments', 'Experiments', 'studioFlask']] },
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
-    ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.wavecube', 'Wave Cube', 'cube16']] },
+    ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.wavecube', 'Wave cubes', 'cube16']] },
   { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:ECHO'], ['effects.space', 'Room and width', 'fx:HALL'], ['effects.modulation', 'Modulation', 'fx:ENSEMBLE'], ['effects.filter', 'Filter', 'fx:FILTER'],
     ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
@@ -34,7 +34,8 @@ const STUDIO = lists({
   'studios.beats': 'studio:acid studio:acid-line studio:pulse studio:loss studio:drum-and-bass studio:breaks-resample studio:dj studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'studio:melody studio:harmony-lab studio:chord-compass studio:tonnetz-lattice studio:genres studio:genre-ears studio:sing-a-line studio:piano-pedals studio:horns lab:chord-harp',
   'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d lab:buchla-100 studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
-  'studios.tape': 'lab:racks lab:table lab:tape-table lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
+  'studios.tape': 'lab:racks lab:tape-table lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
+  'studios.table': 'lab:table',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate',
   'studios.experiments': 'lab:stoats lab:fourth-hand lab:handwriting lab:fork lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth lab:third-copy lab:advance-notice',
 });
@@ -99,8 +100,9 @@ function icon(it) {
   return KIND_ICON[it.kind] || '';
 }
 
-/** the kinds that are rooms: each has a photograph, and so has a whole instrument */
-const ROOMS = new Set(['eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && WHOLE.test(it.id);
+/** the kinds that are rooms: each has a photograph, and so has a whole instrument, and the rack that others are presets of */
+const HEAD = /^(acid-box|acid-pair|dnb-rig|east|west|cabinet-\d+|east-coast|west-(200|208|cabinet|coast|suitcase)|eurorack|matrix-cabinet|hundred|walnut)$/;
+const ROOMS = new Set(['eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
 /** the file of a room's small picture: ui/kit/shelf/NAME.webp (tools/shelf_thumbs.mjs makes them) */
 const thumb = it => it.kind + '-' + it.id;
 
@@ -135,7 +137,7 @@ function take(catalog) {
     if (TWIN.has(it.uid) || byUid.has(it.uid)) continue;
     const at = place(it);
     byUid.set(it.uid, Object.assign({}, it, { at, top: at.node === 'more' ? 'all' : NODES.get(at.node).top, label: title(it), note: detail(it), n: byUid.size,
-      hay: [title(it), it.id, it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place].join(' ').toLowerCase() }));
+      hay: [title(it), it.id, /^wave-cube(?:-|$)/.test(it.id) || it.uid === 'studio:cubes' ? 'wavetable' : '', it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place].join(' ').toLowerCase() }));
   }
   shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (rank.get(a.at.head) || 0) - (rank.get(b.at.head) || 0) || a.n - b.n);
   return true;

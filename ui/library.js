@@ -19,6 +19,30 @@
 'use strict';
 const fold = s => String(s == null ? '' : s).trim().toLowerCase();
 
+// The same families in the shelf, NEURON and the rack. A row belongs with the
+// other waves of its instrument, whatever the number of directions.
+function waveGroup(name, cat) {
+  if (!cat) return 'Song';
+  if (/^LFO /.test(name)) return 'LFO';
+  if (/DRAWBARS|ORGAN/.test(name)) return 'Organ';
+  if (/VOWEL|FORMANT|CHOIR|VOICE/.test(name)) return 'Vowels';
+  if (/^FM /.test(name)) return 'FM';
+  if (/PIANO|^EP$|HARPSI/.test(name)) return 'Piano';
+  if (/BASS|FRETLESS/.test(name)) return 'Bass';
+  if (/BELL/.test(name)) return 'Bells';
+  if (/STRING/.test(name)) return 'Strings';
+  if (/^BRASS/.test(name)) return 'Brass';
+  if (/^(FLUTE|REED$|ACCORDION)/.test(name)) return 'Winds';
+  if (/GUITAR/.test(name)) return 'Guitar';
+  if (name === 'NOISE') return 'Noise';
+  if (/^DIGITAL|^PD$/.test(name)) return 'Digital';
+  if (/^(ANALOG|SYNC|SYNTH)/.test(name)) return 'Analog';
+  return ({ BASIC: 'Analog', OSC: 'Analog', SYNC: 'Analog', PWM: 'Analog', ADDITIVE: 'Harmonics',
+    DIGITAL: 'Digital', NOISE: 'Noise', PIANO: 'Piano', GUITARS: 'Guitar', WINDS: 'Winds',
+    BRASS: 'Brass', STRINGS: 'Strings', SAMPLED: 'Recordings', CUBE: 'Recordings' })[cat] || 'Song';
+}
+const keywords = it => it.family === 'Wave cubes' || it.tags?.includes('cube') ? 'wave cube wavetable' : '';
+
 // ---- names in a list of presets
 const seen = new WeakMap();
 function names(list) {
@@ -84,7 +108,7 @@ const passes = (it, f) => (!f.shelf || it.shelf === f.shelf)
 const WORTH = [8, 4, 3, 1];
 function score(it, words) {
   let at = text.get(it), sum = 0;
-  if (!at) text.set(it, at = [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
+  if (!at) text.set(it, at = [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ') + ' ' + keywords(it)), fold(it.about)]);
   for (const w of words) {
     let best = 0;
     at.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, WORTH[i] * (p === 0 || /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); });
@@ -127,7 +151,7 @@ async function load(it) {
   lists[it.kind] = lists[it.kind] || getJson('presets/' + it.kind + '.json');
   return named(await lists[it.kind], it.name) || null;
 }
-const API = { fold, named, pad, ready, use, find, get: id => byId.get(id) || null, items, search, tree, tags, similar, phrase, load };
+const API = { waveGroup, keywords, fold, named, pad, ready, use, find, get: id => byId.get(id) || null, items, search, tree, tags, similar, phrase, load };
 root.S88Library = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

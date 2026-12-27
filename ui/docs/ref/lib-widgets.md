@@ -170,7 +170,7 @@ Table: Parameters of wavecube
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `key` | string | The name the value is kept under. It differs from the key of every other control in the cell. |
-| `table` | string | The name of a wave set, such as "SAW", "FM" or "VOWELS". |
+| `table` | string | The name of a wave cube, such as "SAW", "FM" or "VOWELS". |
 | `x` | whole number | The starting place on X, 0 to 127. |
 | `y` | whole number | The starting place on Y, 0 to 127. |
 | `z` | whole number | The starting place on Z, 0 to 127. |

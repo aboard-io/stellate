@@ -233,7 +233,7 @@ const entry = (g, name, about, gain) => {
   else if (e.wave) { const loud = mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1), true); e.gain = gain || +(g.nodes.some(n => n.mod) ? Math.min(2, loud) : loud).toPrecision(6); }
   return e;
 };
-/** the wavetable set printed from a voice: its frames as the song keeps them @param {MicroProg} e */
+/** the wave cube printed from a voice: its frames as the song keeps them @param {MicroProg} e */
 const print = e => e.wave && !e.error ? MC().voiceFrames(e.wave, MC().readsShape(e.graph), (e.defaults || [0, 50, 50, 50]).slice(1)).map(D().frameToB64) : null;
 
 /** a jack by the names on the panels, "VCA IN 1"; of a module's name alone, the jack that is its way in or out. { why } when there is none

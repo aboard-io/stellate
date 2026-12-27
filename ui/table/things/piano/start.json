@@ -1,6 +1,6 @@
 {
   "id": "piano-prepared",
-  "name": "A prepared piano",
+  "name": "Piano in 3D, prepared",
   "from": "KEYS",
   "things": [
     { "slot": 0, "kind": "piano", "x": 0, "y": 0, "turn": 270, "set": {}, "lies": [["bolt", 48, 31], ["eraser", 60, 24]] },

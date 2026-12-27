@@ -1,0 +1,16 @@
+A synth on a new track                          3 presses            2 undos   done
+    "+ Add track" > "Rack or synth" > the synth’s picture
+Another of its presets                          1 presses            1 undos   done
+    the arrow beside its name
+Three knobs turned on its panel                 3 presses            3 undos   done
+    a knob, dragged > a knob, dragged > a knob, dragged
+Kept as my own                                  2 presses, 12 keys   1 undos   done
+    "Save as…" > a name and Return
+The same on another track                       1 presses            1 undos   done
+    its name under the synth, dragged below the tracks
+Its own copy: one knob, saved over              2 presses            2 undos   done
+    a knob, dragged > "Save"
+An LFO on a knob that nothing moved             1 presses            1 undos   done
+    an LFO, dragged onto the knob
+The case opened, a module in it, patched, kept  7 presses, 11 keys   4 undos   done
+    the panel made large > "Open the case" > "Modules" > an oscillator > its output, dragged to a jack of the synth > "Save as…" > a name and Return

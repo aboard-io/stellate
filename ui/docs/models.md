@@ -629,7 +629,7 @@ Flute and strings, built is a stream of air on a pipe, with three strings at its
 - Several notes of CROWD, ANSWER or a SHOUT of twelve people take more of the processor than their slots say.
 - The shouts and crowds were compared with recordings. The birds, machines, ice and insects follow published physics, and were compared with none.
 - The mandolin, koto and dulcimer were matched to a few short recordings. The oud, pan pipes, shakuhachi, melodica and tonewheel organ were matched to none, so they are the least exact.
-- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wavetable sounds. The others play the neural network.
+- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wave cube sounds. The others play the neural network.
 
 ## Related topics
 

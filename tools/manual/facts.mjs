@@ -1,6 +1,7 @@
 // What the manual has to cover, taken from the program and from nowhere else: every command, SPL word, library function,
 // effect, insert, filter, operator, wave, mangle, transition, tuning, destination, lane, table and page. ref.mjs prints
 // it, coverage.mjs counts it.
+import library from '../../ui/library.js';
 import S88L10n from '../../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +23,8 @@ export const COMMAND_PAGES = [
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
   ['track', 'Track, group and zone commands', ['track', 'group', 'zone', 'midi', 'tuning', 'plugin']],
   ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph', 'rack.instrument', 'rack.module']],
-  ['op', 'Operator commands', ['op', 'fm', 'cube']],
-  ['table', 'Wavetable commands', ['table']],
+  ['op', 'Operator commands', ['op', 'fm']],
+  ['table', 'Wave cube commands', ['cube']],
   ['modulation', 'Envelope, LFO and modulation commands', ['env', 'lfo', 'mod', 'filter']],
   ['paths', 'Path commands', ['path', 'paths']],
   ['drum', 'Drum and pad commands', ['drum', 'pad', 'dnb']],
@@ -111,7 +112,7 @@ async function collect() {
   table('effect-words', 'Words in an effect block', 'words', Object.entries({ ...w.S88Effect.signatures, ...Object.fromEntries(Object.entries(w.S88Effect.FNS).map(([k, v]) => [k, w.S88Effect.signatures[k] || v])) }).map(([n, s]) => ({ name: n, tip: '', takes: Array.isArray(s) ? s : [] })), { words: true, flat: true });
   table('mangle-words', 'Words in a mangle block', 'words', [...Object.keys(w.S88Mangle.READS).map(n => ({ name: n, group: 'Reads', tip: '' })), ...w.S88Mangle.ENDS.map(n => ({ name: 'set ' + n, group: 'Results', tip: '' })), ...Object.keys(w.S88Mangle.FNS).map(n => ({ name: n + '()', group: 'Functions', tip: '' }))], { words: true, flat: true, grouped: true });
   // the wave sets and the recorded sounds: by family, since a list of names is what a reader looks for
-  table('wavetables', 'Wave sets', 'sound', byKey(M.TABLE_ROM, t => cap(t.cat || 'Other')).map(([g, l]) => ({ name: g, tip: '', names: l.map(t => [t.name, (t.dims || []).filter(x => x > 1).join(' x ') || '1']) })));
+  table('wavetables', 'Wave cubes', 'sound', byKey(M.TABLE_ROM, t => library.waveGroup(t.name, t.cat)).map(([g, l]) => ({ name: g, tip: '', names: l.map(t => [t.name, (t.dims || []).filter(x => x > 1).join(' x ') || '1']) })));
   let bank = []; try { const s = json('ui/samples/index.json'); bank = Array.isArray(s) ? s : s.samples || s.list || Object.values(s)[0]; } catch (e) { bank = []; } F.bank = bank;
   // ---- the REPL's words and the keys
   const R = w.S88Repl || replOf(); F.repl = (R && R.CMD_SPECS) || [];

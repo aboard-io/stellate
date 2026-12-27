@@ -328,7 +328,7 @@ song.tracks[5].patterns[0].lanes length: was 0, now 3
 song.tracks[5].place: added {"render":"PHONES"}
 ```
 
-See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Cubes](../cubes.md).
+See also: [`place.orbit`](cmd-arrange.md#place-orbit), [`place.still`](cmd-arrange.md#place-still), [Wave cubes](../cubes.md).
 
 ## place.render
 

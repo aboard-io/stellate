@@ -10,7 +10,7 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KINDS = [
-  { id: 'NEURON', icon: 'T_PHYS', get tip() { return msg('sound-kinds-models-fm-grains-and-four-voices'); }, first: 'programs:tine-piano-neural', drums: 'kits:boom-kit' },
+  { id: 'NEURON', icon: 'T_PHYS', get tip() { return msg('sound-kinds-models-fm-grains-and-four-voices'); }, first: 'programs:bright-tine-keys', drums: 'kits:boom-kit' },
   { id: 'CUBE', icon: 'T_TABLE', get tip() { return msg('sound-kinds-waves-and-cubes-of-waves-to'); }, first: 'waves:analog-cube' },
   { id: 'SAMPLE', icon: 'T_SAMPLE', get tip() { return msg('sound-kinds-recordings-played-by-the-notes'); }, first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
   { id: 'AUDIO', icon: 'T_AUDIO', get tip() { return msg('sound-kinds-recordings-and-sound-files-on-the'); }, first: 'recordings:seashore', drums: 'recordings:seashore' },

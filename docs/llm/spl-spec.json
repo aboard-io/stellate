@@ -3276,6 +3276,12 @@
       "q",
       "value"
     ],
+    "chord.line": [
+      "at",
+      "i",
+      "p",
+      "value"
+    ],
     "chord.move": [
       "i",
       "p",
@@ -3295,6 +3301,7 @@
       "value"
     ],
     "chord.remove": [
+      "fill",
       "i",
       "p",
       "value"
@@ -3307,6 +3314,12 @@
     ],
     "chord.semitone": [
       "d",
+      "i",
+      "p",
+      "value"
+    ],
+    "chord.split": [
+      "at",
       "i",
       "p",
       "value"
@@ -3616,21 +3629,121 @@
       "cantus",
       "value"
     ],
+    "cube.addFrame": [
+      "value"
+    ],
+    "cube.addRow": [
+      "k",
+      "axis",
+      "row",
+      "value"
+    ],
+    "cube.aim": [
+      "off",
+      "value"
+    ],
+    "cube.aimAt": [
+      "f",
+      "value"
+    ],
+    "cube.capture": [
+      "value"
+    ],
+    "cube.copy": [
+      "value"
+    ],
+    "cube.delete": [
+      "value"
+    ],
+    "cube.delFrame": [
+      "value"
+    ],
+    "cube.draw": [
+      "data",
+      "f",
+      "value"
+    ],
+    "cube.drawFrame": [
+      "f",
+      "value"
+    ],
+    "cube.dupFrame": [
+      "value"
+    ],
+    "cube.frame": [
+      "f",
+      "value"
+    ],
+    "cube.frameOp": [
+      "kind",
+      "value"
+    ],
+    "cube.harmonics": [
+      "f",
+      "hs",
+      "value"
+    ],
     "cube.make": [
       "script",
+      "value"
+    ],
+    "cube.morphTo": [
+      "f",
+      "value"
+    ],
+    "cube.moveFrame": [
+      "value"
+    ],
+    "cube.new": [
+      "value"
+    ],
+    "cube.open": [
+      "t",
       "value"
     ],
     "cube.path": [
       "k",
       "value"
     ],
+    "cube.place": [
+      "x",
+      "y",
+      "value"
+    ],
+    "cube.playFrom": [
+      "f",
+      "value"
+    ],
+    "cube.put": [
+      "name",
+      "frames",
+      "dims",
+      "value"
+    ],
     "cube.rec": [
       "id",
+      "value"
+    ],
+    "cube.rename": [
+      "value"
+    ],
+    "cube.reshape": [
+      "size",
+      "value"
+    ],
+    "cube.set": [
+      "value"
+    ],
+    "cube.shape": [
+      "name",
       "value"
     ],
     "cube.try": [
       "name",
       "lfo",
+      "value"
+    ],
+    "cube.use": [
       "value"
     ],
     "cube.wander": [
@@ -5501,6 +5614,10 @@
       "seed",
       "value"
     ],
+    "instrument.add": [
+      "id",
+      "value"
+    ],
     "instrument.assign": [
       "t",
       "key",
@@ -5510,6 +5627,21 @@
       "t",
       "cc",
       "key",
+      "value"
+    ],
+    "instrument.export": [
+      "t",
+      "value"
+    ],
+    "instrument.import": [
+      "src",
+      "t",
+      "fresh",
+      "value"
+    ],
+    "instrument.load": [
+      "id",
+      "t",
       "value"
     ],
     "instrument.notes": [
@@ -5526,9 +5658,29 @@
       "key",
       "value"
     ],
+    "instrument.rename": [
+      "name",
+      "to",
+      "value"
+    ],
+    "instrument.save": [
+      "t",
+      "value"
+    ],
+    "instrument.saveAs": [
+      "name",
+      "t",
+      "replace",
+      "value"
+    ],
     "instrument.state": [
       "t",
       "state",
+      "value"
+    ],
+    "instrument.step": [
+      "by",
+      "t",
       "value"
     ],
     "io.bus.add": [
@@ -6384,6 +6536,7 @@
       "amt",
       "one",
       "lfo",
+      "key",
       "value"
     ],
     "model.begin": [
@@ -7705,6 +7858,9 @@
       "x",
       "value"
     ],
+    "rack.open": [
+      "value"
+    ],
     "rack.param": [
       "node",
       "name",
@@ -8992,99 +9148,6 @@
       "value"
     ],
     "synthbook.whole": [
-      "value"
-    ],
-    "table.addFrame": [
-      "value"
-    ],
-    "table.aim": [
-      "value"
-    ],
-    "table.aimAt": [
-      "f",
-      "value"
-    ],
-    "table.copy": [
-      "value"
-    ],
-    "table.cube": [
-      "value"
-    ],
-    "table.delete": [
-      "value"
-    ],
-    "table.delFrame": [
-      "value"
-    ],
-    "table.draw": [
-      "data",
-      "f",
-      "value"
-    ],
-    "table.drawFrame": [
-      "f",
-      "value"
-    ],
-    "table.dupFrame": [
-      "value"
-    ],
-    "table.frame": [
-      "f",
-      "value"
-    ],
-    "table.frameOp": [
-      "kind",
-      "value"
-    ],
-    "table.harmonics": [
-      "f",
-      "hs",
-      "value"
-    ],
-    "table.morphTo": [
-      "f",
-      "value"
-    ],
-    "table.moveFrame": [
-      "value"
-    ],
-    "table.new": [
-      "value"
-    ],
-    "table.newCube": [
-      "size",
-      "value"
-    ],
-    "table.open": [
-      "t",
-      "value"
-    ],
-    "table.place": [
-      "x",
-      "y",
-      "value"
-    ],
-    "table.playFrom": [
-      "f",
-      "value"
-    ],
-    "table.put": [
-      "name",
-      "frames",
-      "dims",
-      "value"
-    ],
-    "table.rename": [
-      "value"
-    ],
-    "table.set": [
-      "value"
-    ],
-    "table.shape": [
-      "name",
-      "value"
-    ],
-    "table.use": [
       "value"
     ],
     "tabletop.inTime": [

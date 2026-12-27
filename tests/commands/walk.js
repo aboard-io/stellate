@@ -81,7 +81,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     const Doc = G.S88Doc; W.start(W.SONGS['general-midi'] ? W.SONGS['general-midi']() : W.SONGS.empty());
     for (let i = 0; Doc.history.length < 199 && i < 400; i++) G.S88C.exec('song.key', { value: (M.song.key + 1) % 12 });
     assert.strictEqual(Doc.history.length, 199, 'all but full');
-    assert(await W.run({ id: 'table.shape', args: { name: 'SQUARE' } }), 'drawn'); assert.strictEqual(Doc.history.length, 200, 'no longer');
+    assert(await W.run({ id: 'cube.shape', args: { name: 'SQUARE' } }), 'drawn'); assert.strictEqual(Doc.history.length, 200, 'no longer');
   };
   // ------------------------------------------------------------------------------------------------ one step made of many
   T['walk: commands that join are one step, undone and done again as one, and the song is no larger for it'] = async () => {

@@ -77,6 +77,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
 | `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
+| `ref` | object, or `null` | none | The reference note and its frequency in Hz |
 | `master` | number, 0 to 100 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
@@ -92,7 +93,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `progs` | list, 1 to 64 objects | 1 | The chord sequences: see [Chord sequence](#chord-sequence) |
 | `perform` | object | none | See [Ramps and stutter](#ramps-and-stutter) |
 | `seed` | whole number, 0 to 1,000,000,000 | 1 | The number that chance draws from. The same seed gives the same result |
-| `tables` | list, 0 to 64 objects | empty | Wavetables drawn in the song: see [Wavetable](#wavetable) |
+| `tables` | list, 0 to 64 objects | empty | Wave cubes drawn in the song: see [Wave cube](#wave-cube) |
 | `band` | any, or `null` | none | What the composer made the song from |
 | `cubes` | list, 0 to 16 objects | empty | Wave cubes recorded in the song: see [Recorded cube](#recorded-cube) |
 | `paths` | list, 0 to 32 objects | empty | The library of modulation paths: see [Library path](#library-path) |
@@ -176,6 +177,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the master strip, in order. See [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -616,16 +618,21 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `rate` | number, -64 to 127 | 50 | The speed when `div` is 0. Under 0 is slower than 50 seconds for a cycle |
 | `phase` | number, 0 to 360 | 0 | Where in its cycle it starts, in degrees |
 | `div` | whole number, 0 to 20: see [LFO shapes](ref/ref-lfo.md) | 0 | The length of a cycle in the tempo of the song. 0 is free |
-| `delay` | number, 0 to 10000 | 0 | The time before it comes in, in milliseconds |
+| `delay` | number, 0 to 10000 | 0 | How long the LFO takes to fade in, in milliseconds |
 | `retrig` | 0 or 1 | 1 | Starts again with each note |
 | `uni` | 0 or 1 | 0 | Moves in one direction from the value and not both |
 | `depth` | number, 0 to 100 | 100 | The amount before any route changes it |
 | `glide` | number, 0 to 100 | 0 | How much of a step the drawn and the random shapes spend moving |
 | `steps` | list, 0 to 32 of -100 to 100 | empty | The steps of the DRAWN shape, 16 or 32 |
-| `table` | text, up to 32 characters | `LFO SHAPES` | The wave set that the CUBE shape reads |
+| `table` | text, up to 32 characters | `LFO SHAPES` | The wave cube that the CUBE shape reads |
 | `pos` | number, 0 to 127 | 0 | The place in the set, first axis |
 | `posY` | number, 0 to 127 | 0 | The place in the set, second axis |
 | `posZ` | number, 0 to 127 | 0 | The place in the set, third axis |
+| `pts` | list, 0 to 16 lists | empty | The points of the drawn wave. Each gives the place in the cycle from 0 to 1000, level and bend |
+| `skew` | number, -100 to 100 | 0 | Moves the middle of the cycle earlier or later |
+| `wait` | number, 0 to 10000 | 0 | How long the LFO waits before it starts, in milliseconds |
+| `once` | 0 or 1 | 0 | Plays one cycle per note |
+| `share` | 0 or 1 | 0 | All notes share the same LFO |
 
 ### Route
 
@@ -681,6 +688,7 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
 | `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the pad's level |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. see [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 
 ### Music driver
@@ -736,7 +744,7 @@ Each table has `ops`, the operators that it works on as one bit for each, and up
 | `cube` | object | none | The macro of the first axis of a cube |
 | `cubeY` | object | none | The macro of the second axis |
 | `cubeZ` | object | none | The macro of the third axis |
-| `step` | whole number, 0 to 1 | 0 | Moves between frames of a wave set in steps |
+| `step` | whole number, 0 to 1 | 0 | Moves between frames of a wave cube in steps |
 
 A macro has these fields.
 
@@ -753,7 +761,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | --- | --- | --- | --- |
 | `type` | one of 25 names: see [Operators](ref/ref-operators.md) | `OFF` | The kind of sound that it makes |
 | `wave` | whole number, 0 to 51: see [Waves](ref/ref-waves.md) | 0 | The wave, shape or model. The type decides the list |
-| `pos` | number, 0 to 127 | 0 | The first main control of the type, or the place in a wave set |
+| `pos` | number, 0 to 127 | 0 | The first main control of the type, or the place in a wave cube |
 | `ratio` | number, 0 to 32 | 3 | The pitch over the note, as a place in this list: 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 |
 | `fine` | number, -2400 to 2400 | 0 | The fine tuning, in cents |
 | `fixed` | 0 or 1 | 0 | Plays at one pitch whatever the key |
@@ -777,16 +785,16 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `cons` | number, 0 to 127 | 100 | The level of the consonants |
 | `breath` | number, 0 to 100 | 0 | The breath in the tone |
 | `env` | object | none | The amplitude envelope: see [Envelope](#envelope) |
-| `table` | text, up to 32 characters: see [Wavetables](ref/ref-wavetables.md) | `SAW` | The wave set of a TABLE |
-| `morph` | object, or `null` | none | Moves the operator through its wave set: see [Morph](#morph) |
+| `table` | text, up to 32 characters: see [Wave cubes](ref/ref-wavetables.md) | `SAW` | The wave cube of a TABLE |
+| `morph` | object, or `null` | none | Moves the operator through its wave cube: see [Morph](#morph) |
 | `damp` | number, 0 to 100 | 40 | How fast a string or a body dies away |
 | `snap` | number, 0 to 100 | 50 | The attack of a drum |
 | `choir` | whole number, 1 to 8 | 1 | The number of singers |
 | `harmony` | whole number, 0 to 4 | 0 | What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD |
 | `voiceType` | whole number, 0 to 38: see [Voices](ref/ref-voices.md) | 1 | The type of voice |
-| `posY` | number, 0 to 127 | 0 | The second main control, or the second axis of a wave set |
-| `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave set |
-| `live` | 0 or 1 | 0 | Works the wave set out as it plays, from the design that made it |
+| `posY` | number, 0 to 127 | 0 | The second main control, or the second axis of a wave cube |
+| `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave cube |
+| `live` | 0 or 1 | 0 | Works the wave cube out as it plays, from the design that made it |
 | `voice` | object, or `null` | none | The singer's own voice, when it is not one of the types: see [Voice](#voice) |
 | `engine` | whole number, 0 to 6 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
 | `seng` | list, 0 to 4 of -1 to 5 | empty | The engine of each singer. -1 uses `engine` |
@@ -830,7 +838,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `dens` | number, 0 to 100 | 50 | The number of clicks in the VELVET and CRACKLE noises |
 | `pmod` | number, 0 to 200 | 100 | How far the routes to PITCH move this operator, in percent |
 | `partials` | list, 0 to 16 of 0 to 100 | empty | The levels of 16 partials |
-| `drive` | whole number, 0 to 4 | 0 | The path that moves the place in the wave set: 0 none, 1 to 4 |
+| `drive` | whole number, 0 to 4 | 0 | The path that moves the place in the wave cube: 0 none, 1 to 4 |
 | `rule` | whole number, 0 to 1 | 0 | Between frames: 0 mixes them, 1 steps to the nearest |
 | `wrapX` | 0 or 1 | 0 | Joins the ends of the first axis |
 | `wrapY` | 0 or 1 | 0 | Joins the ends of the second axis |
@@ -918,13 +926,13 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `r` | list, 0 to 16 of 0 to 32 | empty | The frequency of each partial over the pitch |
 | `a` | list, 0 to 32 lists | empty | The levels of the partials, a list for each frame |
 
-### Wavetable
+### Wave cube
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `name` | text, up to 24 characters | `USER 1` | The name of the table |
 | `frames` | list, 1 to 64 of texts of up to 400 characters |  | The frames, each packed as text |
-| `dims` | list of 3 of 1 to 4 | 1, 1, 1 | How the frames lie on the three axes |
+| `dims` | list of 3 of 1 to 64 | 1, 1, 1 | How the frames lie on the three axes |
 | `design` | whole number, -1 to 63 | -1 | The voice design that the table was printed from. -1 is none |
 
 ### Recorded cube

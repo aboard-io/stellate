@@ -432,7 +432,7 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
       })
       push(out, {
         kind: "wavecube_keys",
-        label: "Wavecube",
+        label: "Wave cube",
         sub: "The same notes on a sound that keeps moving",
         badge: "Cube NEURON"
       })

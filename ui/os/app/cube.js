@@ -1,4 +1,4 @@
-// STELLATE 88 core: RESAMPLE TO CUBE (docs/STELLATE88.md 20) (spec 48): the logic and commands, no drawing.
+// STELLATE 88 core: Record a wave cube (docs/STELLATE88.md 20) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -56,7 +56,7 @@ A.cubeOps = (/** @type {Song} */ s, /** @type {number} */ id, /** @type {string}
 };
 const busy = () => !!(M.cubeJob && M.cubeJob.state === 1) || !!A.cubeBusy;
 C.defs('global', [
-  { id: 'table.cube', args: {}, label: 'RESAMPLE TO CUBE', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
+  { id: 'cube.capture', args: {}, label: 'Record a wave cube', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
     whyNot: c => busy() ? 'A cube is being made' : (c.s.cubes || []).length >= 16 ? 'The song has sixteen cubes' : 'Only a POLY or MONO track has a sound to hold',
     on: () => busy(), tip: 'The track\'s sound held at 8 keys and 4 velocities, as a cube', gen: () => ({}),
     run: async c => {
@@ -66,7 +66,7 @@ C.defs('global', [
     } },
 ]);
 C.defs('audio', [
-  { id: 'audio.cube', args: {}, label: 'CUBE', icon: 'cube16', when: c => c.tr.mode === 4 && !!((c.tr.clips || [])[U.audio && U.audio.clip | 0]) && !busy() && (c.s.cubes || []).length < 16,
+  { id: 'audio.cube', args: {}, label: 'Wave cube', icon: 'cube16', when: c => c.tr.mode === 4 && !!((c.tr.clips || [])[U.audio && U.audio.clip | 0]) && !busy() && (c.s.cubes || []).length < 16,
     whyNot: c => busy() ? 'A cube is being made' : (c.s.cubes || []).length >= 16 ? 'The song has sixteen cubes' : 'Choose a clip first',
     tip: 'The selection (or the clip) as a cube: one note, its moments and softer ones', gen: () => ({}),
     run: async c => {

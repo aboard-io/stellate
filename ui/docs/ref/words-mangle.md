@@ -38,6 +38,7 @@ Table: Reads: words in a mangle block
 | `steps` | Gives the number of steps in the bar. |
 | `root` | Gives the root of the chord at that place, from 0 for C to 11 for B. |
 | `copy` | Gives which copy of the note this is, counted from 0. |
+| `octave` |  |
 
 ## Results
 
@@ -71,6 +72,7 @@ Table: Functions: words in a mangle block
 | `dice()` | Returns a random number from 0 to 99. The same arguments in the same bar give the same number, so the bar plays the same each time. |
 | `snap()` | Moves a pitch to the nearest note in the scale of the song. |
 | `degrees()` | Moves a pitch up or down by a number of steps of the scale. |
+| `semitones()` |  |
 | `tone()` | Returns a tone of the chord at or above a pitch. Tone 0 is the root, and the others go up from it. |
 | `digit()` | Returns one digit of a number, with 0 for the ones. A number can so hold a row of values from 0 to 9. |
 | `fade()` | Returns 1000 made softer by a percentage, a number of times over. `vel * fade(30, copy) / 1000` makes each copy 30% softer. |

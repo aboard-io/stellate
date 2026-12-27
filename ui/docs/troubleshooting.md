@@ -108,7 +108,7 @@ Table: Problems with files, disks and links
 
 ## Samples that do not load
 
-The samples and wave tables of STELLATE arrive after the page. Until then, the sounds that use them are silent, and the other sounds play.
+The samples and wave cubes of STELLATE arrive after the page. Until then, the sounds that use them are silent, and the other sounds play.
 
 To load them again:
 

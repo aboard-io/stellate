@@ -27,7 +27,7 @@ In a song with the limit `effects`, an insert that cannot be paid for is passed 
 
 ## Memory for recordings
 
-Recordings that you bring in, samples that you make and wavetables that you draw share one memory. The samples that come with the program do not count.
+Recordings that you bring in, samples that you make and wave cubes that you draw share one memory. The samples that come with the program do not count.
 
 The size of a recording is its length multiplied by its rate, and twice that for stereo. Half the rate takes half the memory, and removes the highest sounds.
 

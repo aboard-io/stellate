@@ -2,11 +2,11 @@
 
 <!-- reference -->
 
-A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.
+A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.
 
 The commands act on the selected sound. That is the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.
 
-The commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wavetable set, which starts again on each note. Legs are counted from 0.
+The commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wave cube, which starts again on each note. Legs are counted from 0.
 
 The commands that start with `presets` change what the list of presets shows. They do not change the song. The commands that start with `solid` put solids, lights and a camera into a MOTION scene, and they need a scene: `motion.new` makes one.
 
@@ -76,13 +76,13 @@ Table: Arguments of morph.aimPoint
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
 
-Needs: a cube chosen with `table.set`, or room for one: a song holds 64 sets.
+Needs: a cube chosen with `cube.set`, or room for one: a song holds 64 sets.
 
-> **Note:** When the set that `table.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.
+> **Note:** When the set that `cube.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.
 
 ```spl alone
 track.select t=2
-table.set value=36
+cube.set value=36
 morph.aimPoint x=127 y=64 z=0
 ```
 
@@ -94,7 +94,7 @@ song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
 and 1 more changes
 ```
 
-See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from), [`table.aimAt`](cmd-table.md#table-aimat), [Cubes](../cubes.md).
+See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from), [`cube.aimAt`](cmd-table.md#cube-aimat), [Wave cubes](../cubes.md).
 
 ## morph.clear
 
@@ -163,7 +163,7 @@ Table: Arguments of morph.from
 | `axis` | whole number | Yes |  |  | The axis of the cube: 0 for X, 1 for Y, 2 for Z. |
 | `value` | whole number | Yes |  |  | The place along the axis, 0 to 127. |
 
-Needs: a cube chosen with `table.set`.
+Needs: a cube chosen with `cube.set`.
 
 ```spl alone
 track.select t=2
@@ -251,7 +251,7 @@ Table: Arguments of morph.move
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
 
-Needs: a cube chosen with `table.set`, and a leg.
+Needs: a cube chosen with `cube.set`, and a leg.
 
 ```spl alone
 track.select t=2
@@ -273,13 +273,13 @@ See also: [`morph.point`](cmd-sound.md#morph-point), [`morph.aimPoint`](cmd-soun
 morph.on
 ```
 
-Turns the AUTOMORPH of the operator on or off. On, each note moves through the wavetable set along the path.
+Turns the AUTOMORPH of the operator on or off. On, each note moves through the wave cube along the path.
 
-> **Note:** When the operator does not play the set that `table.set` chose, it becomes a TABLE operator on that set.
+> **Note:** When the operator does not play the set that `cube.set` chose, it becomes a TABLE operator on that set.
 
 ```spl alone
 track.select t=2
-table.set value=6
+cube.set value=6
 morph.on
 ```
 
