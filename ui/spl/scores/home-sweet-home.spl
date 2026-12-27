@@ -1,0 +1,119 @@
+# Home, Sweet Home
+# Henry Bishop (1786-1855), 1823
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=435
+# Licence: Public Domain (Mutopia Project). Encoded by Stan Sanderson, Mutopia-2014/09/07-435.
+# The tune alone: the edition does not say who wrote its accompaniment.
+# Dynamics: as printed in the score.
+#
+# HOME, SWEET HOME: 84 BPM, F MAJOR, 1 tracks, 25 bars
+# The tune starts low, and each line comes home to the same note.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "HOME, SWEET HOME", bpm: 84, key: 5, scale: "MAJOR", prog: {text: "F Am", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-home-sweet-home", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 20, 64, 84, 128, 148, 192, 212, 260, 276, 320, 340, 384, 384], tune: [],
+    loud: [
+      [
+        0, 54, 12, 54, 18, 70, 20, 69, 28, 53, 60, 54, 76, 54, 82, 70, 84, 69, 92, 53, 124, 54, 132, 54, 132,
+        78, 172, 78, 176, 62, 192, 70, 194, 92, 232, 92, 240, 76, 260, 76, 260, 54, 292, 54, 300, 70, 308, 70,
+        308, 78, 316, 78, 320, 62, 324, 62, 324, 92, 356, 92, 368, 76, 400, 92,
+      ],
+    ],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [{root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 28}],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 12},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 8},
+      {root: "F", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-23",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MIN", inv: 0, beats: 12},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 8},
+    ],
+  },
+  {id: "p4", name: "BARS 24", chords: [{root: "F", q: "MAJ", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1], prog: "p2"},
+  {id: "s3", name: "BARS 17-23", color: "YELLOW", pats: [2], prog: "p3"},
+  {id: "s4", name: "BARS 24", color: "GREEN", pats: [3], prog: "p4"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 7}, # BARS 17-23
+  {scene: "s4", bars: 2}, # BARS 24
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "F4", 3, 54], [3, "G4", 1, 54], [4, "A4", 6, 54], [10, "A#4", 2, 54], [12, "A#4", 6, 54],
+    [18, "C5", 2, 70], [20, "C5", 6, 69], [26, "A4", 2, 57], [28, "A4", 4, 53],
+    [32, "C5", 4, 53], [36, "A#4", 6, 53], [42, "A4", 2, 53], [44, "A#4", 4, 53],
+    [48, "G4", 4, 54], [52, "A4", 12, 54],
+    [64, "F4", 3, 54], [67, "G4", 1, 54], [68, "A4", 6, 54], [74, "A#4", 2, 54], [76, "A#4", 6, 54],
+    [82, "C5", 2, 70], [84, "C5", 8, 69], [92, "A4", 4, 53],
+    [96, "C5", 4, 53], [100, "A#4", 6, 53], [106, "A4", 2, 53], [108, "A#4", 4, 53],
+    [112, "G4", 4, 54], [116, "F4", 8, 54],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "C5", 2, 54], [2, "C5", 2, 54], [4, "F5", 6, 78], [10, "E5", 2, 78], [12, "D5", 6, 78],
+    [18, "C5", 2, 78], [20, "C5", 8, 78], [28, "A4", 4, 78],
+    [32, "C5", 4, 78], [36, "A#4", 6, 78], [42, "A4", 2, 78], [44, "A#4", 4, 78],
+    [48, "G4", 4, 62], [52, "A4", 12, 64],
+    [64, "C5", 2, 70], [66, "C5", 2, 92], [68, "F5", 6, 92], [74, "E5", 2, 92], [76, "D5", 6, 92],
+    [82, "C5", 2, 92], [84, "C5", 8, 92], [92, "A4", 4, 92],
+    [96, "C5", 4, 92], [100, "C5", 4, 92], [104, "A#4", 8, 92],
+    [112, "G4", 4, 76], [116, "F4", 12, 76],
+  ]},
+  {name: "17-23", "len": 112, notes: [
+    [4, "C5", 16, 54],
+    [20, "A#4", 8, 54], [28, "G4", 8, 54],
+    [36, "F4", 4, 54], [44, "G4", 4, 70],
+    [52, "A4", 8, 78],
+    [64, "C5", 4, 62], [68, "F5", 6, 92], [74, "E5", 2, 92], [76, "D5", 6, 92],
+    [82, "C5", 2, 92], [84, "C5", 8, 92], [92, "A4", 4, 92],
+    [96, "C5", 4, 92], [100, "A#4", 6, 92], [106, "A4", 2, 84], [108, "A#4", 4, 81],
+  ]},
+  {name: "24", "len": 32, notes: [
+    [0, "G4", 4, 76], [4, "F4", 12, 78],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.81, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand]
+song.put value=data

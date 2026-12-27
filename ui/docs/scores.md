@@ -33,6 +33,8 @@ To open a score from the Library:
 
 Without a word in the field, open **Songs**, then **Scores**. Each composer has a folder there, by surname. Bach, Beethoven, Chopin and Mendelssohn have a folder inside for each set, such as **Nocturnes**, with its pieces in catalogue order.
 
+New to the piano? Open **Beginner**, beside **Scores**. It has **Folk songs**, **Nursery rhymes** and **Christmas carols** from A to Z, and **Easy pieces** in books, the easiest first.
+
 ## In SPL
 
 The page starts with the subject of Bach's Invention 8 in F major. The first cell also defines `read`, which turns words into notes. In `c4@2`, the pitch is C4 and the length is 2 steps. The meter is 3/4, so a bar has 12 steps.

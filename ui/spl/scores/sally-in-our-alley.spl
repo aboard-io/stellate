@@ -1,0 +1,109 @@
+# Sally in Our Alley
+# Henry Carey (1687-1743), 1725
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=432
+# Licence: Public Domain (Mutopia Project). Encoded by Stan Sanderson, Mutopia-2014/11/13-432.
+# The tune alone: the edition does not say who wrote its accompaniment.
+# Dynamics: as printed in the score.
+#
+# SALLY IN OUR ALLEY: 84 BPM, Bb MAJOR, 1 tracks, 12 bars
+# A tune with a lilt, from London in the 1720s.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "SALLY IN OUR ALLEY", bpm: 84, key: 10, scale: "MAJOR", prog: {text: "Bb Bb/C F Bb Bb/C F Bb", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-sally-in-our-alley", meter: {"num": 3, den: 4},
+  play: {
+    amount: 50, phrases: [0, 14, 48, 62, 96, 118, 132, 162, 180, 180], tune: [],
+    loud: [[0, 54, 82, 54, 108, 38, 130, 92, 166, 92, 198, 76, 230, 92]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "Bb", q: "MAJ", inv: 2, beats: 1.5}, {root: "Bb", q: "MAJ", inv: 0, beats: 1.5, bass: "C"},
+      {root: "F", q: "0 5 7 10", inv: 0, beats: 3}, {root: "Bb", q: "MAJ", inv: 2, beats: 7.5},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 1.5, bass: "C"}, {root: "F", q: "0 5 7 10", inv: 0, beats: 3},
+      {root: "Bb", q: "MAJ", inv: 2, beats: 6},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-15",
+    chords: [
+      {root: "D", q: "MIN", inv: 1, beats: 3}, {root: "Eb", q: "MAJ", inv: 2, beats: 3},
+      {root: "C", q: "MIN", inv: 1, beats: 1.5}, {root: "F", q: "MAJ", inv: 0, beats: 1.5},
+      {root: "Bb", q: "MAJ", inv: 2, beats: 3}, {root: "Bb", q: "MAJ", inv: 0, beats: 3},
+      {root: "D", q: "0 5 7 10", inv: 2, beats: 1.5}, {root: "Eb", q: "MAJ", inv: 1, beats: 1.5},
+      {root: "F", q: "7", inv: 3, beats: 2}, {root: "Bb", q: "MAJ", inv: 1, beats: 4},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-15
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "F4", 2, 54], [2, "D4", 4, 54], [2, "F4", 2, 54], [4, "A#4", 2, 54], [6, "C4", 4, 54], [6, "F4", 4, 54],
+    [6, "A#4", 4, 54], [10, "C4", 2, 54], [10, "F4", 2, 54], [10, "A4", 2, 54], [12, "F4", 2, 54],
+    [12, "A#4", 2, 54], [14, "G4", 2, 54], [14, "D#5", 2, 54],
+    [16, "D#4", 2, 54], [16, "C5", 2, 54], [18, "C4", 4, 54], [18, "F4", 4, 54], [18, "A#4", 4, 54],
+    [22, "C4", 2, 54], [22, "F4", 2, 54], [22, "A4", 2, 54], [26, "F4", 4, 54], [26, "A#4", 4, 54],
+    [30, "G4", 2, 54],
+    [32, "F4", 2, 54], [34, "F4", 6, 54], [40, "D#4", 2, 54], [42, "A#3", 2, 54], [42, "D4", 2, 54],
+    [44, "D4", 2, 54], [44, "A#4", 2, 54],
+    [48, "F4", 2, 54], [50, "D4", 4, 54], [50, "F4", 2, 54], [52, "A#4", 2, 54], [54, "C4", 4, 54],
+    [54, "F4", 4, 54], [54, "A#4", 4, 54], [58, "C4", 2, 54], [58, "F4", 2, 54], [58, "A4", 2, 54],
+    [60, "F4", 2, 54], [60, "A#4", 2, 54], [62, "G4", 2, 54], [62, "D#5", 2, 54],
+    [64, "D#4", 2, 54], [64, "C5", 2, 54], [66, "C4", 4, 54], [66, "F4", 4, 54], [66, "A#4", 4, 54],
+    [70, "C4", 2, 54], [70, "F4", 2, 54], [70, "A4", 2, 54], [74, "F4", 4, 54], [74, "A#4", 4, 54],
+    [78, "G4", 2, 54],
+    [80, "F4", 2, 54], [82, "F4", 6, 54], [88, "D#4", 2, 50], [90, "A#3", 2, 49], [90, "D4", 2, 49],
+    [92, "D4", 2, 48], [92, "A#4", 2, 48],
+  ]},
+  {name: "9-15", "len": 96, notes: [
+    [0, "F4", 2, 45], [2, "F4", 2, 44], [4, "D4", 2, 43], [6, "D4", 6, 42], [6, "F4", 6, 42],
+    [12, "A#3", 6, 38], [12, "G#4", 2, 38], [14, "G4", 2, 43],
+    [16, "D#4", 2, 48], [18, "G4", 2, 53], [20, "F4", 2, 58], [20, "D5", 2, 58], [22, "D#4", 3, 63],
+    [22, "D#5", 3, 63], [25, "F4", 1, 70], [25, "D5", 1, 70], [26, "G4", 4, 72], [26, "C5", 3, 72],
+    [29, "A#4", 1, 80], [30, "F4", 4, 82], [30, "A4", 2, 82],
+    [32, "C5", 2, 87], [36, "F4", 2, 92], [38, "D#4", 2, 92], [40, "D4", 2, 92], [42, "A#3", 4, 92],
+    [42, "D4", 4, 92], [46, "A3", 2, 92], [46, "C4", 2, 92],
+    [48, "A#3", 2, 92], [48, "D4", 2, 92], [50, "C4", 2, 92], [50, "D#4", 2, 92], [52, "A#3", 2, 92],
+    [52, "D4", 2, 92], [54, "A#3", 4, 92], [54, "D4", 4, 92], [58, "A3", 4, 92], [58, "C4", 4, 92],
+    [64, "G4", 2, 92], [64, "C5", 1, 92], [65, "D5", 1, 92], [66, "G4", 2, 92], [66, "D#5", 2, 92],
+    [68, "D#4", 2, 92], [68, "G4", 2, 92], [70, "D#4", 8, 92], [70, "A#4", 2, 92], [72, "A4", 4, 91],
+    [76, "F4", 2, 89], [78, "D#4", 2, 88], [78, "F4", 2, 88],
+    [80, "D4", 4, 87], [80, "A#4", 4, 87],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.81, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand]
+song.put value=data

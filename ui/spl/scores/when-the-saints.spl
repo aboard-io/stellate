@@ -1,0 +1,96 @@
+# When the Saints Go Marching In
+# Traditional (unknown), 1927
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/when-the-saints.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From a print of 1927, with a plainer rhythm. The teacher's part is left out.
+#
+# WHEN THE SAINTS: 152 BPM, C MAJOR, 2 tracks, 9 bars
+# The march tune over open fifths.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "WHEN THE SAINTS", bpm: 152, scale: "MAJOR", prog: {text: "C G C C F C G", bars: 4},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-when-the-saints", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [12, 32, 76, 96, 140, 140], tune: [[12, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 0-7",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 16}, {root: "G", q: "SUS4", inv: 0, beats: 3},
+      {root: "C", q: "MAJ", inv: 0, beats: 5}, {root: "C", q: "SUS4", inv: 0, beats: 3},
+      {root: "F", q: "MAJ", inv: 2, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "G", q: "SUS4", inv: 0, beats: 2},
+    ],
+  },
+  {id: "p2", name: "BARS 8", chords: [{root: "C", q: "MAJ", inv: 0, beats: 4}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 8", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 0-7
+  {scene: "s2", bars: 1}, # BARS 8
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "0-7", "len": 128, notes: [
+    [12, "E4", 2, 74], [14, "D4", 2, 74],
+    [16, "G4", 8, 74], [24, "E4", 4, 74], [28, "D4", 2, 74], [30, "E4", 2, 74],
+    [32, "G4", 12, 74], [44, "E4", 2, 74], [46, "D4", 2, 74],
+    [48, "G4", 8, 74], [56, "E4", 4, 74], [60, "C4", 2, 74], [62, "E4", 2, 74],
+    [64, "D4", 8, 74], [72, "G4", 4, 74], [76, "G4", 2, 74], [78, "E4", 2, 74],
+    [80, "C4", 4, 74], [84, "D4", 4, 74], [88, "E4", 4, 74], [92, "G4", 2, 74], [94, "G4", 2, 74],
+    [96, "G4", 4, 74], [100, "F4", 8, 74], [108, "E4", 2, 74], [110, "F4", 2, 74],
+    [112, "G4", 4, 74], [116, "E4", 4, 74], [120, "C4", 4, 74], [124, "D4", 4, 74],
+  ]},
+  {name: "8", "len": 16, notes: [
+    [0, "C4", 12, 74],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "0-7", "len": 128, notes: [
+    [16, "C3", 16, 70], [16, "G3", 16, 70],
+    [32, "C3", 12, 70], [32, "G3", 12, 70],
+    [48, "C3", 16, 70], [48, "G3", 16, 70],
+    [64, "G3", 8, 70], [72, "C3", 8, 70], [72, "G3", 8, 70],
+    [80, "C3", 16, 70], [80, "G3", 16, 70],
+    [96, "C3", 16, 70], [96, "F3", 16, 70],
+    [112, "C3", 8, 70], [112, "G3", 8, 70], [120, "G3", 8, 70],
+  ]},
+  {name: "8", "len": 16, notes: [
+    [0, "C3", 12, 70], [0, "G3", 12, 70],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

@@ -1,0 +1,111 @@
+# Twinkle, Twinkle, Little Star
+# Traditional (unknown), 1761
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/twinkle-twinkle.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From a print of 1911. The teacher's part is left out.
+#
+# TWINKLE, TWINKLE: 92 BPM, C MAJOR, 2 tracks, 13 bars
+# A French tune of 1761. The left hand has open fifths and fourths.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "TWINKLE, TWINKLE", bpm: 92, scale: "MAJOR", prog: {text: "C F C C G C C C C", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-twinkle-twinkle", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 16, 64, 96, 128, 144, 192, 192], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "F", q: "MAJ", inv: 2, beats: 1},
+      {root: "C", q: "SUS4", inv: 0, beats: 6}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "SUS4", inv: 0, beats: 4}, {root: "C", q: "SUS4", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "C", q: "SUS4", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-12",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "F", q: "MAJ", inv: 2, beats: 1},
+      {root: "C", q: "SUS4", inv: 0, beats: 6}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "SUS4", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-12", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 5}, # BARS 9-12
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C4", 4, 74], [4, "C4", 4, 74], [8, "G4", 4, 74], [12, "G4", 4, 74],
+    [16, "A4", 4, 74], [20, "A4", 4, 74], [24, "G4", 8, 74],
+    [32, "F4", 4, 74], [36, "F4", 4, 74], [40, "E4", 4, 74], [44, "E4", 4, 74],
+    [48, "D4", 4, 74], [52, "D4", 4, 74], [56, "C4", 8, 74],
+    [64, "G4", 4, 74], [68, "G4", 4, 74], [72, "F4", 4, 74], [76, "F4", 4, 74],
+    [80, "E4", 4, 74], [84, "E4", 4, 74], [88, "D4", 8, 74],
+    [96, "G4", 4, 74], [100, "G4", 4, 74], [104, "F4", 4, 74], [108, "F4", 4, 74],
+    [112, "E4", 4, 74], [116, "E4", 4, 74], [120, "D4", 8, 74],
+  ]},
+  {name: "9-12", "len": 80, notes: [
+    [0, "C4", 4, 74], [4, "C4", 4, 74], [8, "G4", 4, 74], [12, "G4", 4, 74],
+    [16, "A4", 4, 74], [20, "A4", 4, 74], [24, "G4", 8, 74],
+    [32, "F4", 4, 74], [36, "F4", 4, 74], [40, "E4", 4, 74], [44, "E4", 4, 74],
+    [48, "D4", 4, 74], [52, "D4", 4, 74], [56, "C4", 8, 74],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C3", 16, 70], [0, "G3", 16, 70],
+    [16, "C3", 8, 70], [16, "F3", 8, 70], [24, "C3", 8, 70], [24, "G3", 8, 70],
+    [32, "C3", 8, 70], [32, "F3", 8, 70], [40, "C3", 8, 70], [40, "G3", 8, 70],
+    [48, "G3", 8, 70], [56, "C3", 8, 70], [56, "G3", 8, 70],
+    [64, "C3", 8, 70], [64, "G3", 8, 70], [72, "C3", 8, 70], [72, "F3", 8, 70],
+    [80, "C3", 8, 70], [80, "G3", 8, 70], [88, "G3", 8, 70],
+    [96, "C3", 8, 70], [96, "G3", 8, 70], [104, "C3", 8, 70], [104, "F3", 8, 70],
+    [112, "C3", 8, 70], [112, "G3", 8, 70], [120, "G3", 8, 70],
+  ]},
+  {name: "9-12", "len": 80, notes: [
+    [0, "C3", 16, 70], [0, "G3", 16, 70],
+    [16, "C3", 8, 70], [16, "F3", 8, 70], [24, "C3", 8, 70], [24, "G3", 8, 70],
+    [32, "C3", 8, 70], [32, "F3", 8, 70], [40, "C3", 8, 70], [40, "G3", 8, 70],
+    [48, "G3", 8, 70], [56, "C3", 8, 70], [56, "G3", 8, 70],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

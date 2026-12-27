@@ -1,4 +1,4 @@
-// The sets of scores in the library (Songs, Scores, a composer, a set): every piece is there, in the order of the catalogue, has a
+// The sets of scores in the library (Songs, Scores, a composer, a set; and Songs, Beginner): every piece is there, in the order of the catalogue, has a
 // credit, and opens. And the reader of LilyPond that brings them in (tools/lily_notes.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,15 +35,38 @@ const SETS = {
     Preludes: [['A minor', 2], ['E minor', 4], ['B minor', 6], ['A major', 7], ['D flat major', 15], ['C minor', 20]].map(([k, n]) => `Prelude in ${k}, Op. 28 No. ${n}`) },
   'Mendelssohn, Felix': { 'Songs Without Words': ['Venetian Gondola Song, Op. 30 No. 6'] },
 };
+const books = (base, list) => list.map(([n, name]) => base.replace('#', n) + name), keys = (list, of) => list.map(([n, key]) => of(n, key));
+const BEGIN = {
+  'Folk songs': ['Songs of Japan', 'Alouette', 'Amazing Grace', 'Annchen von Tharau', 'Der Mond ist aufgegangen', 'Heidenroslein', 'Home, Sweet Home', 'In der Ferne', 'John Barleycorn', 'Norwegian Bruralaat', 'Norwegian Halling', 'Oh! Susanna', 'Sally in Our Alley', 'Untreue', 'When the Saints Go Marching In', 'Yankee Doodle'],
+  'Nursery rhymes': ['Au clair de la lune', 'Frere Jacques', 'Happy Birthday', 'Here We Go Round the Mulberry Bush', 'Hickory Dickory Dock', 'Humpty Dumpty', 'Lightly Row', 'London Bridge Is Falling Down', 'Mary Had a Little Lamb', 'Polly Put the Kettle On', 'Row, Row, Row Your Boat', 'The Cuckoo', 'Twinkle, Twinkle, Little Star'],
+  'Christmas carols': ['Adeste Fideles', 'Deck the Halls', 'Des Kindleins Wiegenlied', 'Es ist ein Ros entsprungen', 'Jingle Bells', 'Stille Nacht', 'Stille Nacht: first version', 'Vom Himmel hoch, da komm ich her', 'What Child Is This', 'Wiegenlied der Hirten'],
+  'Easy pieces': ['First pieces', 'Czerny: Exercises, Op. 821', 'Notebook for Anna Magdalena Bach', 'Burgmuller: 25 Studies, Op. 100', 'Tchaikovsky: Album for the Young', 'Handel: Aylesford pieces', 'Clementi: Lessons, Op. 42', 'Sonatinas'],
+};
+const EASY = {
+  'First pieces': ['Ode to Joy', 'Surprise Symphony theme', 'Largo from the New World', 'Lullaby', 'Spring from The Four Seasons', 'Minuet BWV Anh. 114', 'Fur Elise', 'The Entertainer'].map(x => x + ', easy'),
+  'Czerny: Exercises, Op. 821': keys([[1, 'C'], [2, 'C'], [3, 'C'], [5, 'F'], [6, 'F'], [7, 'F'], [8, 'F'], [9, 'F'], [10, 'F'], [11, 'B flat'], [12, 'B flat'], [13, 'B flat'], [14, 'B flat'], [15, 'G'], [16, 'G'], [17, 'G'], [19, 'D']], (n, key) => `Exercise ${n} in ${key} major, Op. 821`),
+  'Notebook for Anna Magdalena Bach': ['Menuet in F major, BWV Anh. 113', 'Menuet in G major, BWV Anh. 114', 'Menuet in G minor, BWV Anh. 115', 'Menuet in G major, BWV Anh. 116', 'Polonaise in G minor', 'So oft ich meine Tobackspfeife, BWV 515', 'Menuet in C minor, BWV Anh. 121', 'Musette in D'],
+  'Burgmuller: 25 Studies, Op. 100': books('Etude Op. 100 No. #: ', [[2, 'Arabesque'], [3, 'La pastorale'], [4, 'La petite reunion'], [5, 'Innocence'], [6, 'Progres'], [7, 'Le courant limpide'], [8, 'La gracieuse'], [10, 'Tendre fleur'], [11, 'La bergeronnette'], [12, "L'adieu"], [13, 'Consolation'], [14, 'La styrienne'], [15, 'Ballade'], [16, 'Douce plainte'], [17, 'La babillarde'], [18, 'Inquietude']]),
+  'Tchaikovsky: Album for the Young': ['Morning Prayer', 'March of the Wooden Soldiers', 'Old French Song'].map(x => 'Album for the Young: ' + x),
+  'Clementi: Lessons, Op. 42': books('Lesson #: ', [[1, 'Away with Melancholy'], [2, 'Aria'], [3, 'Air from Atalanta'], [7, 'Gavotta in C major'], [8, 'Air from Judas Maccabaeus'], [9, 'March from Judas Maccabaeus'], [10, 'Sarabanda in F major'], [12, 'Arietta'], [13, 'Minuet in F major'], [18, 'Ah! vous dirai-je, maman'], [19, 'Triste raison'], [20, 'Fal, lal, la'], [27, 'God Save the Emperor'], [31, 'Lindor'], [32, 'Minuet in B flat major'], [36, 'Gavotta in D major'], [48, 'Minuet in E major']]),
+  Sonatinas: ['Allegro', 'Andante', 'Rondo'].map(x => 'Sonatina in C major, Op. 20 No. 1: ' + x),
+};
+for (const [kind, want] of Object.entries(BEGIN)) test('for beginners: ' + kind, async () => assert.deepEqual(await inside('Songs', 'Beginner', kind), want));
+for (const [book, want] of Object.entries(EASY)) test('easy pieces: ' + book, async () => assert.deepEqual(await inside('Songs', 'Beginner', 'Easy pieces', book), want));
+test('the rest of the beginner folder', async () => {
+  assert.deepEqual(await inside('Songs', 'Beginner'), Object.keys(BEGIN));
+  assert.equal((await inside('Songs', 'Beginner', 'Folk songs', 'Songs of Japan')).length, 24);
+  assert.equal((await inside('Songs', 'Beginner', 'Easy pieces', 'Handel: Aylesford pieces')).length, 9);
+});
 for (const [who, sets] of Object.entries(SETS)) for (const [set, want] of Object.entries(sets))
   test(who + ': ' + set, async () => assert.deepEqual(await inside('Songs', 'Scores', who, set), want));
 
 test('the composers are in order, and every score is in the folder of its own', async () => {
   const names = await inside('Songs', 'Scores'), known = names.filter(n => n !== 'Traditional');
-  assert.deepEqual(known, known.toSorted((a, b) => a.localeCompare(b, 'en'))); assert.equal(names.at(-1), 'Traditional'); assert(names.length > 45);
-  assert.equal(lib.total('lib/songs/@scores'), index.length);
+  assert.deepEqual(known, known.toSorted((a, b) => a.localeCompare(b, 'en'))); assert.equal(names.at(-1), 'Traditional'); assert(names.length > 40);
+  assert.equal(lib.total('lib/songs/@scores') + lib.total('lib/songs/@beginner'), index.length);
   assert.deepEqual((await inside('Songs', 'Scores', 'Bach, Johann Sebastian')).slice(0, 2), [WTC, 'Goldberg Variations']);
-  for (const e of index) if (e.set) assert(Shelf.SETS.includes(e.set), e.id + ': ' + e.set);
+  for (const e of index) { assert(!e.set || Shelf.SETS.includes(e.set), e.id + ': ' + e.set); assert(!e.beginner || Shelf.BEGINNER.includes(e.beginner), e.id + ': ' + e.beginner); }
 });
 test('every piece has its source, its licence and who made the edition', () => {
   for (const e of index.filter(e => !e.edition)) { assert(/^https:/.test(e.source) && e.licence && e.credit, e.id); if (/^CC BY/.test(e.licence)) assert(credits.includes('- ' + e.title + ' (' + e.composer + '). ' + e.credit), e.id + ' is not in ui/CREDITS.txt'); }

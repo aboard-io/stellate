@@ -1,0 +1,271 @@
+# Annchen von Tharau
+# Friedrich Silcher (1789-1860), 1825
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629
+# Licence: CC BY 4.0 (Mutopia Project). Encoded by Klaus Rettinghaus, Mutopia-2014/03/21-629.
+# https://creativecommons.org/licenses/by/4.0/ Its notes are written here as steps.
+# Set for choir by Ernst Eduard Taubert, 1915.
+# Dynamics: as printed in the score.
+#
+# ANNCHEN VON THARAU: 132 BPM, Bb MAJOR, 4 tracks, 18 bars
+# A lively song for choir, to a poem of 1637.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "ANNCHEN VON THARAU", bpm: 132, key: 10, scale: "MAJOR",
+  prog: {text: "Bb Eb Bb Gm F7 Dm F7 Bb Dm Fmaj7 Bbmaj7 F Gm C7 F", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-annchen-von-tharau", meter: {"num": 3, den: 4},
+  play: {
+    amount: 50, phrases: [0, 36, 48, 60, 96, 132, 144, 156, 192, 204, 240, 252, 284, 284],
+    tune: [[0, 1], [48, 2], [96, 1], [144, 2], [192, 1]],
+    loud: [
+      [
+        0, 92, 144, 92, 152, 108, 168, 100, 176, 84, 192, 84, 192, 54, 216, 54, 224, 70, 228, 68, 248, 76, 264,
+        65, 276, 49, 308, 54,
+      ],
+      [
+        0, 92, 144, 92, 152, 108, 168, 100, 176, 84, 192, 84, 192, 54, 216, 54, 224, 70, 228, 68, 248, 76, 264,
+        65, 276, 49, 308, 54,
+      ],
+      [
+        0, 92, 144, 92, 152, 108, 168, 100, 176, 84, 192, 84, 192, 54, 216, 54, 224, 70, 228, 68, 248, 76, 264,
+        65, 276, 49, 308, 54,
+      ],
+      [
+        0, 92, 144, 92, 152, 108, 168, 100, 176, 84, 192, 84, 192, 54, 216, 54, 224, 70, 228, 68, 248, 76, 264,
+        65, 276, 49, 308, 54,
+      ],
+    ],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "Bb", q: "MAJ", inv: 0, beats: 1.5}, {root: "Eb", q: "MAJ", inv: 0, beats: 0.5},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 3}, {root: "G", q: "MIN", inv: 0, beats: 1},
+      {root: "F", q: "7", inv: 0, beats: 1.5}, {root: "D", q: "MIN", inv: 1, beats: 0.5},
+      {root: "F", q: "7", inv: 0, beats: 1}, {root: "Bb", q: "MAJ", inv: 0, beats: 3},
+      {root: "D", q: "MIN", inv: 0, beats: 1}, {root: "F", q: "MAJ7", inv: 2, beats: 1},
+      {root: "Bb", q: "MAJ7", inv: 0, beats: 1}, {root: "F", q: "MAJ", inv: 1, beats: 3},
+      {root: "G", q: "MIN", inv: 1, beats: 2}, {root: "C", q: "7", inv: 0, beats: 1},
+      {root: "F", q: "MAJ", inv: 0, beats: 3},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "Bb", q: "MAJ", inv: 0, beats: 1.5}, {root: "Eb", q: "MAJ", inv: 0, beats: 0.5},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 3}, {root: "G", q: "MIN", inv: 0, beats: 1},
+      {root: "C", q: "MIN", inv: 1, beats: 2}, {root: "F", q: "7", inv: 0, beats: 1},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 2}, {root: "C", q: "7", inv: 0, beats: 1},
+      {root: "D", q: "MIN", inv: 0, beats: 1}, {root: "F", q: "MAJ7", inv: 2, beats: 1},
+      {root: "Bb", q: "MAJ7", inv: 0, beats: 1}, {root: "F", q: "MAJ", inv: 1, beats: 3},
+      {root: "G", q: "MIN", inv: 1, beats: 2}, {root: "C", q: "7", inv: 0, beats: 1},
+      {root: "F", q: "MAJ", inv: 0, beats: 3},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-24",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 5}, {root: "G", q: "MIN", inv: 0, beats: 1},
+      {root: "F", q: "7", inv: 0, beats: 2}, {root: "Bb", q: "SUS4", inv: 0, beats: 1},
+      {root: "F", q: "7", inv: 1, beats: 1}, {root: "C", q: "MIN", inv: 2, beats: 1},
+      {root: "F", q: "7", inv: 0, beats: 1}, {root: "Bb", q: "MAJ", inv: 0, beats: 3},
+      {root: "C", q: "MIN", inv: 1, beats: 3}, {root: "G", q: "MIN", inv: 0, beats: 1},
+      {root: "C", q: "MIN", inv: 1, beats: 1}, {root: "F", q: "MAJ", inv: 0, beats: 1},
+      {root: "Bb", q: "MAJ", inv: 0, beats: 3},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0, 0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1, 1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2, 2, 2, 2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-16
+  {scene: "s3", bars: 6}, # BARS 17-24
+]
+
+# ---- 1 SOPRANO
+let soprano = {name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [28], follow: "OFF"}
+soprano.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "F4", 6, 92], [6, "G4", 2, 92], [8, "F4", 4, 92], [12, "F4", 4, 92],
+    [16, "A#4", 4, 92], [20, "A#4", 4, 92], [24, "C5", 6, 92], [30, "D5", 2, 92],
+    [32, "C5", 4, 92],
+    [48, "A4", 4, 92], [52, "A4", 4, 92], [56, "A4", 4, 92], [60, "C5", 6, 92],
+    [66, "A#4", 2, 92], [68, "A4", 4, 92], [72, "G4", 6, 92], [78, "A4", 2, 92],
+    [80, "G4", 4, 92],
+  ]},
+  {name: "9-16", "len": 96, notes: [
+    [0, "F4", 6, 92], [6, "G4", 2, 92], [8, "F4", 4, 92], [12, "F4", 4, 92],
+    [16, "A#4", 4, 92], [20, "A#4", 4, 92], [24, "C5", 6, 92], [30, "D5", 2, 92],
+    [32, "C5", 4, 92],
+    [48, "A4", 4, 92], [52, "A4", 4], [56, "A4", 4, 108], [60, "C5", 6, 106],
+    [66, "A#4", 2, 103], [68, "A4", 4, 102], [72, "G4", 6], [78, "A4", 2, 88],
+    [80, "G4", 4, 84],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [8, "G4", 4, 54], [12, "A4", 4, 54],
+    [16, "F4", 4, 54], [20, "G4", 4, 54], [24, "A4", 4, 54], [28, "A4", 4, 62],
+    [32, "A#4", 4, 70], [36, "C5", 12, 68],
+    [52, "C5", 4, 74], [56, "D5", 4, 76], [60, "D#5", 6, 73],
+    [66, "D5", 2, 69], [68, "C5", 4, 68], [72, "A#4", 4, 65], [76, "C5", 4, 60],
+    [80, "A4", 4, 54], [84, "A#4", 8, 49],
+  ]},
+]
+
+# ---- 2 ALTO
+let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [28], follow: "OFF"}
+alto.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "D4", 6, 92], [6, "D#4", 2, 92], [8, "D4", 4, 92], [12, "D4", 4, 92],
+    [16, "F4", 4, 92], [20, "G4", 4, 92], [24, "A4", 6, 92], [30, "A4", 2, 92],
+    [32, "A4", 4, 92], [36, "A#4", 12, 92],
+    [48, "F4", 4, 92], [52, "F4", 4, 92], [56, "F4", 4, 92], [60, "F4", 6, 92],
+    [66, "F4", 2, 92], [68, "F4", 4, 92], [72, "D4", 6, 92], [78, "D4", 2, 92],
+    [80, "E4", 4, 92], [84, "F4", 12, 92], [88, "E4", 4, 92], [92, "D#4", 4, 92],
+  ]},
+  {name: "9-16", "len": 96, notes: [
+    [0, "D4", 6, 92], [6, "D#4", 2, 92], [8, "D4", 4, 92], [12, "D4", 4, 92],
+    [16, "F4", 4, 92], [20, "G4", 4, 92], [24, "G4", 6, 92], [30, "G4", 2, 92],
+    [32, "A4", 4, 92], [36, "A#4", 12, 92], [40, "A4", 4, 92], [44, "G4", 4, 92],
+    [48, "F4", 4, 92], [52, "F4", 4], [56, "F4", 4, 108], [60, "F4", 6, 106],
+    [66, "F4", 2, 103], [68, "F4", 4, 102], [72, "D4", 6], [78, "D4", 2, 88],
+    [80, "E4", 4, 84], [84, "F4", 8, 84],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [0, "F4", 6, 54], [6, "F4", 2, 54], [8, "F4", 4, 54], [12, "F4", 4, 54],
+    [16, "C4", 4, 54], [20, "D4", 2, 54], [22, "E4", 2, 54], [24, "F4", 4, 54], [28, "F4", 4, 62],
+    [32, "F4", 4, 70], [36, "F4", 4, 68], [40, "G4", 4, 70], [44, "A4", 4, 71],
+    [48, "A#4", 4, 73], [52, "A4", 4, 74], [56, "G#4", 4, 76], [60, "G4", 6, 73],
+    [66, "G4", 2, 69], [68, "G4", 4, 68], [72, "G4", 4, 65], [76, "G4", 4, 60],
+    [80, "F4", 4, 54], [84, "F4", 8, 49],
+  ]},
+]
+
+# ---- 3 TENOR
+let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+tenor.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "A#3", 6, 92], [6, "A#3", 2, 92], [8, "A#3", 4, 92],
+    [16, "D4", 4, 92], [20, "D4", 4, 92], [24, "D#4", 6, 92], [30, "F4", 2, 92],
+    [32, "D#4", 4, 92], [36, "D4", 12, 92],
+    [48, "F4", 4, 92], [52, "E4", 4, 92], [56, "D4", 4, 92], [60, "C4", 6, 92],
+    [66, "C4", 2, 92], [68, "C4", 4, 92], [72, "A#3", 6, 92], [78, "C4", 2, 92],
+    [80, "A#3", 4, 92], [84, "A3", 4, 92], [88, "A#3", 4, 92], [92, "C4", 4, 92],
+  ]},
+  {name: "9-16", "len": 96, notes: [
+    [6, "A#3", 2, 92], [8, "A#3", 4, 92],
+    [16, "D4", 4, 92], [20, "D4", 4, 92], [24, "D#4", 6, 92], [30, "F4", 2, 92],
+    [32, "D#4", 4, 92], [36, "D4", 8, 92], [44, "E4", 4, 92],
+    [48, "F4", 4, 92], [52, "E4", 4], [56, "D4", 4, 108], [60, "C4", 6, 106],
+    [66, "C4", 2, 103], [68, "C4", 4, 102], [72, "A#3", 6], [78, "C4", 2, 88],
+    [80, "A#3", 4, 84], [84, "A3", 8, 84],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [0, "A3", 6, 54], [6, "A3", 2, 54], [8, "A#3", 4, 54], [12, "C4", 4, 54],
+    [16, "C4", 4, 54], [20, "A#3", 4, 54], [24, "C4", 4, 54], [28, "D#4", 4, 62],
+    [32, "D#4", 4, 70], [36, "D#4", 12, 68],
+    [48, "D4", 4, 73], [52, "D#4", 4, 74], [56, "F4", 4, 76], [60, "G4", 6, 73],
+    [66, "F4", 2, 69], [68, "D#4", 4, 68], [72, "D4", 4, 65], [76, "D#4", 4, 60],
+    [80, "C4", 4, 54], [84, "D4", 8, 49],
+  ]},
+]
+
+# ---- 4 BASS
+let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+bass.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "A#2", 6, 92], [6, "D#3", 2, 92], [8, "A#2", 4, 92], [12, "A#3", 4, 92],
+    [16, "A#3", 4, 92], [20, "G3", 4, 92], [24, "F3", 6, 92], [30, "F3", 2, 92],
+    [32, "F3", 4, 92], [36, "A#3", 12, 92],
+    [48, "D4", 4, 92], [52, "C4", 4, 92], [56, "A#3", 4, 92], [60, "A3", 6, 92],
+    [66, "G3", 2, 92], [68, "F3", 4, 92], [72, "A#2", 6, 92], [78, "A#2", 2, 92],
+    [80, "C3", 4, 92], [84, "F3", 4, 92], [88, "G3", 4, 92], [92, "A3", 4, 92],
+  ]},
+  {name: "9-16", "len": 96, notes: [
+    [0, "A#3", 6, 92], [6, "D#3", 2, 92], [8, "A#2", 4, 92], [12, "A#3", 4, 92],
+    [16, "A#3", 4, 92], [20, "G3", 4, 92], [24, "D#3", 6, 92], [30, "D#3", 2, 92],
+    [32, "F3", 4, 92], [36, "A#3", 8, 92], [44, "C4", 4, 92],
+    [48, "D4", 4, 92], [52, "C4", 4], [56, "A#3", 4, 108], [60, "A3", 6, 106],
+    [66, "G3", 2, 103], [68, "F3", 4, 102], [72, "A#2", 6], [78, "A#2", 2, 88],
+    [80, "C3", 4, 84], [84, "F3", 8, 84],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [0, "F3", 6, 54], [6, "F3", 2, 54], [8, "F3", 4, 54], [12, "F3", 4, 54],
+    [16, "A3", 4, 54], [20, "G3", 4, 54], [24, "F3", 4, 54], [28, "C4", 4, 62],
+    [32, "A#3", 4, 70], [36, "A3", 4, 68], [40, "G3", 4, 70], [44, "F3", 4, 71],
+    [48, "A#3", 4, 73], [52, "A#3", 4, 74], [56, "A#3", 4, 76], [60, "D#3", 6, 73],
+    [66, "D#3", 2, 69], [68, "D#3", 4, 68], [72, "G3", 4, 65], [76, "D#3", 4, 60],
+    [80, "F3", 4, 54], [84, "A#2", 8, 49],
+  ]},
+]
+
+# ---- the sounds
+# SOPRANO
+soprano.patch = {
+  name: "Soprano, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, choir: 3, voiceType: 3, singRing: 100, vibDelay: 500,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+}
+
+# ALTO
+alto.patch = {
+  name: "Alto, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, choir: 3, voiceType: 2, singRing: 100, vibDelay: 500,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+}
+
+# TENOR
+tenor.patch = {
+  name: "Viola, model", "filter": 0, gain: -6.69, slop: 0, player: 100, handling: 29,
+  ops: [
+    {
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+# BASS
+bass.patch = {
+  name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
+  ops: [
+    {
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [soprano, alto, tenor, bass]
+song.put value=data

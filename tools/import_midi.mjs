@@ -28,6 +28,7 @@
 //   norepeat  MusicXML and LilyPond: true leaves the repeats out
 //   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
 //   with      LilyPond only: the files beside it that it includes and that have notes
+//   beginner  the folder for beginners it is in, not its composer's: Folk songs, Nursery rhymes, Christmas carols or Easy pieces
 //   set, no   the set of pieces it is one of (its folder in the library) and its place there; ui/kit/shelf.js has the sets
 // The files are data from elsewhere: they are parsed here and never run.
 import fs from 'node:fs';
@@ -352,7 +353,7 @@ function writeCredits(all) {
 /** the list a page reads. (Those transcribed by hand from a printed edition, not imported, keep their places at the end) */
 function writeIndex(all) {
   const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, credit: e.encoder.replace(/, Mutopia-.*/, ''), source: e.source, ...(e.set ? { set: e.set } : {}), ...(e.no ? { no: e.no } : {}) })), ...kept], null, 1) + '\n');
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, credit: e.encoder.replace(/, Mutopia-.*/, ''), source: e.source, ...(e.beginner ? { beginner: e.beginner } : {}), ...(e.set ? { set: e.set } : {}), ...(e.no ? { no: e.no } : {}) })), ...kept], null, 1) + '\n');
 }
 async function main() {
   const argv = process.argv.slice(2), ids = argv.filter(a => !a.startsWith('--'));

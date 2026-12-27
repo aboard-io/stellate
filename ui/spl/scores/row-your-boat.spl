@@ -1,0 +1,87 @@
+# Row, Row, Row Your Boat
+# Traditional (unknown), 1881
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/row-row-row-your-boat-beginner.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From prints of 1881 and 1920. Their 6/8 is written in 3/4, twice as long.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# ROW, ROW, ROW YOUR BOAT: 160 BPM, G MAJOR, 2 tracks, 12 bars
+# A round. The tune climbs, falls down a chord, and comes home by step.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "ROW, ROW, ROW YOUR BOAT", bpm: 160, key: 7, scale: "MAJOR", prog: {text: "G", bars: 6},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-row-your-boat", meter: {"num": 3, den: 4},
+  play: {amount: 50, phrases: [0, 36, 48, 60, 96, 108, 144, 152, 180, 180], tune: [[0, 1], [96, 0], [144, 1]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "BARS 1-8", chords: [{root: "G", q: "MAJ", inv: 0, beats: 24}]},
+  {
+    id: "p2", name: "BARS 9-15",
+    chords: [{root: "G", q: "MAJ", inv: 0, beats: 15}, {root: "B", q: "MIN", inv: 0, beats: 9}],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 9-15
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [68, "C4", 4, 78], [72, "D4", 12, 78],
+  ]},
+  {name: "9-15", "len": 96, notes: [
+    [0, "G4", 4, 78], [4, "G4", 4, 78], [8, "G4", 4, 78], [12, "D4", 4, 78],
+    [16, "D4", 4, 78], [20, "D4", 4, 78],
+    [48, "D4", 8, 78],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "G3", 12, 69], [12, "G3", 12, 69],
+    [24, "G3", 8, 69],
+    [32, "A3", 4, 69], [36, "B3", 12, 69],
+    [48, "B3", 8, 69], [56, "A3", 4, 69], [60, "B3", 8, 69],
+  ]},
+  {name: "9-15", "len": 96, notes: [
+    [24, "B3", 4, 69], [28, "B3", 4, 69],
+    [32, "B3", 4, 69], [36, "G3", 4, 69], [40, "G3", 4, 69], [44, "G3", 4, 69],
+    [56, "C4", 4, 69], [60, "B3", 8, 69],
+    [68, "A3", 4, 69], [72, "G3", 12, 69],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

@@ -1,0 +1,75 @@
+# Spring from The Four Seasons, easy
+# Antonio Vivaldi (1678-1741), 1725
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/spring.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From the violin part of 1725, an octave lower and written twice as long. The teacher's part is left out.
+#
+# SPRING, EASY: 132 BPM, E MAJOR, 1 tracks, 14 bars
+# Each phrase is played loud, then soft, like an echo.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "SPRING, EASY", bpm: 132, key: 4, scale: "MAJOR", prog: {text: "E", bars: 8},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-easy-spring", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [12, 32, 76, 92, 140, 160, 208, 208], tune: [], loud: [[12, 92, 112, 92, 112, 54]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "BARS 0-7", chords: [{root: "E", q: "MAJ", inv: 0, beats: 32}]},
+  {id: "p2", name: "BARS 8-12", chords: [{root: "E", q: "MAJ", inv: 0, beats: 24}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 8-12", color: "SKY", pats: [1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 0-7
+  {scene: "s2", bars: 6}, # BARS 8-12
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "0-7", "len": 128, notes: [
+    [12, "E4", 4, 92],
+    [16, "G#4", 4, 92], [20, "G#4", 4, 92], [24, "G#4", 4, 92], [28, "F#4", 2, 92], [30, "E4", 2, 92],
+    [32, "B4", 12, 92], [44, "B4", 2, 92], [46, "A4", 2, 92],
+    [48, "G#4", 4, 92], [52, "G#4", 4, 92], [56, "G#4", 4, 92], [60, "F#4", 2, 92], [62, "E4", 2, 92],
+    [64, "B4", 12, 92], [76, "B4", 2, 92], [78, "A4", 2, 92],
+    [80, "G#4", 4, 92], [84, "A4", 2, 92], [86, "B4", 2, 92], [88, "A4", 4, 92], [92, "G#4", 4, 92],
+    [96, "F#4", 8, 92], [108, "E4", 4, 92],
+    [112, "G#4", 4, 54], [116, "G#4", 4, 54], [120, "G#4", 4, 54], [124, "F#4", 2, 54], [126, "E4", 2, 54],
+  ]},
+  {name: "8-12", "len": 96, notes: [
+    [0, "B4", 12, 54], [12, "B4", 2, 54], [14, "A4", 2, 54],
+    [16, "G#4", 4, 54], [20, "G#4", 4, 54], [24, "G#4", 4, 54], [28, "F#4", 2, 54], [30, "E4", 2, 54],
+    [32, "B4", 12, 54], [44, "B4", 2, 54], [46, "A4", 2, 54],
+    [48, "G#4", 4, 54], [52, "A4", 2, 54], [54, "B4", 2, 54], [56, "A4", 4, 54], [60, "G#4", 4, 54],
+    [64, "F#4", 8, 54], [72, "E4", 8, 54],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand]
+song.put value=data

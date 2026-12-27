@@ -1,0 +1,110 @@
+# Exercise 15 in G major, Op. 821
+# Carl Czerny (1791-1857), 1852
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2081
+# Licence: Public Domain (Mutopia Project). Encoded by Manuel Castejon Limas, Mutopia-2015/12/03-2081.
+# Dynamics: as printed in the score.
+#
+# EXERCISE 15, G MAJOR: 92 BPM, G MAJOR, 2 tracks, 4 bars
+# Eight bars, marked Allegretto. Quick notes for the right hand over light chords.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "EXERCISE 15, G MAJOR", bpm: 92, key: 7, scale: "MAJOR", prog: {text: "G C G D7 G", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-czerny-op821-15", meter: {"num": 2, den: 4},
+  play: {
+    amount: 50, phrases: [0, 34, 58, 58], tune: [[0, 0]],
+    loud: [[0, 54, 16, 54, 32, 92], [0, 54, 16, 54, 32, 92]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "G", q: "MAJ", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "MAJ", inv: 2, beats: 2}, {root: "D", q: "7", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # BARS 1-8
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "B4", 0.5, 54], [0, "C5", 0.5, 54, {o: 50}], [1, "C#5", 0.5, 54], [1, "D5", 0.5, 54, {o: 50}],
+    [2, "E5", 0.5, 54], [2, "D5", 0.5, 54, {o: 50}], [3, "C#5", 0.5, 54], [3, "D5", 0.5, 54, {o: 50}],
+    [4, "B4", 0.5, 54], [4, "C5", 0.5, 54, {o: 50}], [5, "C#5", 0.5, 54], [5, "D5", 0.5, 54, {o: 50}],
+    [6, "E5", 0.5, 54], [6, "D5", 0.5, 54, {o: 50}], [7, "C#5", 0.5, 54], [7, "D5", 0.5, 54, {o: 50}],
+    [8, "B4", 0.5, 54], [8, "C5", 0.5, 54, {o: 50}], [9, "C#5", 0.5, 54], [9, "D5", 0.5, 54, {o: 50}],
+    [10, "E5", 0.5, 54], [10, "D5", 0.5, 54, {o: 50}], [11, "C#5", 0.5, 54], [11, "D5", 0.5, 54, {o: 50}],
+    [12, "G4", 0.5, 54], [12, "A4", 0.5, 54, {o: 50}], [13, "B4", 0.5, 54], [13, "C5", 0.5, 54, {o: 50}],
+    [14, "D5", 0.5, 54], [14, "E5", 0.5, 54, {o: 50}], [15, "F#5", 0.5, 54], [15, "G5", 0.5, 54, {o: 50}],
+    [16, "E5", 0.5, 54], [16, "F5", 0.5, 55, {o: 50}], [17, "F#5", 0.5, 56], [17, "G5", 0.5, 58, {o: 50}],
+    [18, "A5", 0.5, 59], [18, "G5", 0.5, 60, {o: 50}], [19, "F#5", 0.5, 61], [19, "G5", 0.5, 62, {o: 50}],
+    [20, "E5", 0.5, 64], [20, "F5", 0.5, 65, {o: 50}], [21, "F#5", 0.5, 66], [21, "G5", 0.5, 67, {o: 50}],
+    [22, "A5", 0.5, 68], [22, "G5", 0.5, 69, {o: 50}], [23, "F#5", 0.5, 71], [23, "G5", 0.5, 72, {o: 50}],
+    [24, "E5", 0.5, 73], [24, "F5", 0.5, 74, {o: 50}], [25, "F#5", 0.5, 75], [25, "G5", 0.5, 77, {o: 50}],
+    [26, "A5", 0.5, 78], [26, "G5", 0.5, 79, {o: 50}], [27, "F#5", 0.5, 80], [27, "G5", 0.5, 81, {o: 50}],
+    [28, "C5", 0.5, 83], [28, "D5", 0.5, 84, {o: 50}], [29, "E5", 0.5, 85], [29, "F5", 0.5, 86, {o: 50}],
+    [30, "G5", 0.5, 87], [30, "A5", 0.5, 88, {o: 50}], [31, "B5", 0.5, 90], [31, "C6", 0.5, 91, {o: 50}],
+    [32, "B5", 0.5, 92], [32, "C6", 0.5, 92, {o: 50}], [33, "C#6", 0.5, 92], [33, "D6", 0.5, 92, {o: 50}],
+    [34, "E6", 0.5, 92], [34, "D6", 0.5, 92, {o: 50}], [35, "C#6", 0.5, 92], [35, "D6", 0.5, 92, {o: 50}],
+    [36, "G5", 0.5, 92], [36, "A5", 0.5, 92, {o: 50}], [37, "A#5", 0.5, 92], [37, "B5", 0.5, 92, {o: 50}],
+    [38, "C6", 0.5, 92], [38, "B5", 0.5, 92, {o: 50}], [39, "A#5", 0.5, 92], [39, "B5", 0.5, 92, {o: 50}],
+    [40, "A5", 0.5, 92], [40, "A#5", 0.5, 92, {o: 50}], [41, "B5", 0.5, 92], [41, "C6", 0.5, 92, {o: 50}],
+    [42, "D6", 0.5, 92], [42, "C6", 0.5, 92, {o: 50}], [43, "B5", 0.5, 92], [43, "C6", 0.5, 92, {o: 50}],
+    [44, "D5", 0.5, 92], [44, "E5", 0.5, 92, {o: 50}], [45, "F5", 0.5, 92], [45, "F#5", 0.5, 92, {o: 50}],
+    [46, "G5", 0.5, 92], [46, "F#5", 0.5, 92, {o: 50}], [47, "E5", 0.5, 92], [47, "F#5", 0.5, 92, {o: 50}],
+    [48, "G5", 0.5, 92], [48, "A5", 0.5, 92, {o: 50}], [49, "A#5", 0.5, 92], [49, "B5", 0.5, 92, {o: 50}],
+    [50, "C6", 0.5, 92], [50, "B5", 0.5, 92, {o: 50}], [51, "A#5", 0.5, 92], [51, "B5", 0.5, 92, {o: 50}],
+    [52, "D5", 0.5, 92], [52, "E5", 0.5, 92, {o: 50}], [53, "F#5", 0.5, 92], [53, "G5", 0.5, 92, {o: 50}],
+    [54, "B4", 0.5, 92], [54, "C5", 0.5, 92, {o: 50}], [55, "C#5", 0.5, 92], [55, "D5", 0.5, 92, {o: 50}],
+    [56, "G4", 2, 92],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "G3", 2, 50], [0, "B3", 2, 50], [0, "D4", 2, 50], [4, "G3", 2, 50], [4, "B3", 2, 50], [4, "D4", 2, 50],
+    [8, "G3", 2, 50], [8, "B3", 2, 50], [8, "D4", 2, 50],
+    [16, "C3", 2, 50], [16, "E3", 2, 50], [16, "G3", 2, 50], [20, "C3", 2, 60], [20, "E3", 2, 60],
+    [20, "G3", 2, 60], [24, "C3", 2, 69], [24, "E3", 2, 69], [24, "G3", 2, 69],
+    [32, "D3", 2, 88], [32, "G3", 2, 88], [32, "B3", 2, 88], [36, "D3", 2, 88], [36, "G3", 2, 88],
+    [36, "B3", 2, 88], [40, "D3", 2, 88], [40, "F#3", 2, 88], [40, "C4", 2, 88], [44, "D3", 2, 88],
+    [44, "A3", 2, 88], [44, "C4", 2, 88],
+    [48, "G3", 2, 88], [48, "B3", 2, 88], [56, "G2", 2, 88], [56, "B2", 2, 88], [56, "D3", 2, 88],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

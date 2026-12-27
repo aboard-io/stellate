@@ -1,0 +1,110 @@
+# Deck the Halls
+# Traditional (unknown), 1862
+# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml
+# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
+# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
+# From a print of 1884, whose second half is an older form of the tune.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# DECK THE HALLS: 120 BPM, C MAJOR, 2 tracks, 17 bars
+# A Welsh tune for New Year. The second half climbs, and the first rhythm stays.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "DECK THE HALLS", bpm: 120, scale: "MAJOR", prog: {text: "Em C Em C", bars: 1},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-deck-the-halls", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 36, 64, 100, 128, 172, 192, 226, 256, 256], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 12},
+      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 12},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-15",
+    chords: [
+      {root: "D", q: "MIN", inv: 0, beats: 4}, {root: "E", q: "MIN", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+  {id: "p3", name: "BARS 16", chords: [{root: "C", q: "MAJ", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, -1], prog: "p2"},
+  {id: "s3", name: "BARS 16", color: "YELLOW", pats: [2, -1], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-15
+  {scene: "s3", bars: 2}, # BARS 16
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "G4", 6, 78], [6, "F4", 2, 78], [8, "E4", 4, 78], [12, "D4", 4, 78],
+    [16, "C4", 4, 78], [20, "D4", 4, 78], [24, "E4", 4, 78], [28, "C4", 4, 78],
+    [32, "D4", 2, 78], [34, "E4", 2, 78], [36, "F4", 2, 78], [38, "D4", 2, 78], [40, "E4", 6, 78],
+    [46, "D4", 2, 78],
+    [48, "C4", 4, 78],
+    [64, "G4", 6, 78], [70, "F4", 2, 78], [72, "E4", 4, 78], [76, "D4", 4, 78],
+    [80, "C4", 4, 78], [84, "D4", 4, 78], [88, "E4", 4, 78], [92, "C4", 4, 78],
+    [96, "D4", 2, 78], [98, "E4", 2, 78], [100, "F4", 2, 78], [102, "D4", 2, 78], [104, "E4", 6, 78],
+    [110, "D4", 2, 78],
+    [112, "C4", 4, 78],
+  ]},
+  {name: "9-15", "len": 112, notes: [
+    [0, "D4", 6, 78], [6, "E4", 2, 78], [8, "F4", 4, 78], [12, "D4", 4, 78],
+    [16, "E4", 6, 78], [22, "F4", 2, 78], [24, "G4", 4, 78], [28, "D4", 4, 78],
+    [32, "E4", 4, 78], [36, "E4", 2, 78], [38, "F4", 2, 78], [40, "G4", 4, 78], [44, "C5", 4, 78],
+    [48, "B4", 4, 78], [52, "A4", 4, 78], [56, "G4", 8, 78],
+    [64, "G4", 6, 78], [70, "F4", 2, 78], [72, "E4", 6, 78], [78, "D4", 2, 78],
+    [80, "C4", 6, 78], [86, "D4", 2, 78], [88, "E4", 4, 78], [92, "C4", 4, 78],
+    [96, "D4", 2, 78], [98, "A4", 2, 78], [100, "F4", 2, 78], [102, "D4", 2, 78], [104, "G4", 6, 78],
+    [110, "F4", 2, 78],
+  ]},
+  {name: "16", "len": 32, notes: [
+    [0, "E4", 4, 78], [4, "D4", 4, 78], [8, "C4", 8, 78],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [52, "B3", 4, 69], [56, "C4", 8, 69],
+    [116, "B3", 4, 69], [120, "C4", 8, 69],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

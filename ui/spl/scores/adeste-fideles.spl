@@ -1,0 +1,191 @@
+# Adeste Fideles
+# John Francis Wade (1711-1786), 1751
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367
+# Licence: Public Domain (Mutopia Project). Encoded by Matt Corks, Mutopia-2014/08/05-367.
+# The edition prints no dynamics: the phrasing here is ours.
+#
+# ADESTE FIDELES: 120 BPM, A MAJOR, 2 tracks, 22 bars
+# O Come, All Ye Faithful, as it was first written down: a tune and a bass.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "ADESTE FIDELES", bpm: 120, key: 9, scale: "MAJOR",
+  prog: {text: "A E E A E A D A E F#m E B E A E F#m7 E B7 E", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-adeste-fideles", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 36, 52, 96, 116, 132, 180, 224, 244, 260, 308, 324, 340, 340], tune: [[0, 0]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "A", q: "MAJ", inv: 0, beats: 6}, {root: "E", q: "MAJ", inv: 0, beats: 2},
+      {root: "E", q: "MAJ", inv: 1, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 1},
+      {root: "E", q: "MAJ", inv: 1, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 1},
+      {root: "D", q: "MAJ", inv: 0, beats: 1}, {root: "A", q: "MAJ", inv: 2, beats: 2},
+      {root: "E", q: "MAJ", inv: 0, beats: 1}, {root: "F#", q: "MIN", inv: 0, beats: 3},
+      {root: "E", q: "MAJ", inv: 0, beats: 1}, {root: "B", q: "MAJ", inv: 0, beats: 1},
+      {root: "E", q: "MAJ", inv: 2, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 1},
+      {root: "E", q: "MAJ", inv: 1, beats: 1}, {root: "F#", q: "M7", inv: 1, beats: 1},
+      {root: "E", q: "MAJ", inv: 2, beats: 2}, {root: "B", q: "7", inv: 0, beats: 1},
+      {root: "E", q: "MAJ", inv: 2, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "C#", q: "MIN", inv: 1, beats: 3}, {root: "G#", q: "M7B5", inv: 1, beats: 1},
+      {root: "A", q: "MAJ", inv: 0, beats: 1}, {root: "G#", q: "M7B5", inv: 1, beats: 2},
+      {root: "A", q: "MAJ", inv: 0, beats: 2}, {root: "E", q: "MAJ", inv: 1, beats: 1},
+      {root: "A", q: "MAJ", inv: 0, beats: 1}, {root: "F#", q: "MIN", inv: 0, beats: 1},
+      {root: "B", q: "MIN", inv: 1, beats: 1}, {root: "E", q: "MAJ", inv: 0, beats: 7},
+      {root: "E", q: "SUS4", inv: 0, beats: 4}, {root: "C#", q: "MIN", inv: 1, beats: 4},
+      {root: "E", q: "7", inv: 1, beats: 1}, {root: "A", q: "MAJ", inv: 0, beats: 3},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-22",
+    chords: [
+      {root: "A", q: "MAJ", inv: 0, beats: 1}, {root: "G#", q: "M7B5", inv: 1, beats: 1},
+      {root: "A", q: "MAJ", inv: 0, beats: 1}, {root: "E", q: "MAJ", inv: 1, beats: 1},
+      {root: "B", q: "7", inv: 2, beats: 1}, {root: "E", q: "7", inv: 0, beats: 2},
+      {root: "A", q: "MAJ", inv: 1, beats: 1}, {root: "D", q: "MAJ", inv: 0, beats: 1},
+      {root: "A", q: "MAJ", inv: 2, beats: 2}, {root: "E", q: "MAJ", inv: 0, beats: 1},
+      {root: "A", q: "MAJ", inv: 2, beats: 4}, {root: "D", q: "MAJ", inv: 0, beats: 3},
+      {root: "A", q: "MAJ", inv: 0, beats: 5},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17-22", color: "YELLOW", pats: [2, 2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 6}, # BARS 17-22
+]
+
+# ---- 1 VOICE
+let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [28], follow: "OFF"}
+voice.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "E4", 4, 78], [0, "A4", 4, 78], [4, "E4", 8, 78], [4, "A4", 8, 78], [12, "E4", 4, 78],
+    [16, "C#4", 4, 78], [16, "A4", 4, 78], [20, "E4", 8, 78], [20, "B4", 8, 78], [28, "E4", 8, 78],
+    [36, "E4", 4, 78], [36, "C#5", 4, 78], [40, "E4", 4, 78], [40, "B4", 4, 78], [44, "E4", 4, 78],
+    [44, "C#5", 4, 78],
+    [48, "F#4", 4, 78], [48, "D5", 4, 78], [52, "E4", 8, 78], [52, "C#5", 8, 78], [60, "E4", 4, 78],
+    [60, "B4", 4, 78],
+    [64, "C#4", 4, 78], [64, "A4", 4, 78], [68, "C#4", 4, 78], [68, "A4", 8, 78], [72, "D#4", 4, 78],
+    [76, "E4", 4, 78], [76, "G#4", 4, 78],
+    [80, "D#4", 4, 78], [80, "F#4", 4, 78], [84, "E4", 4, 78], [84, "G#4", 4, 78], [88, "E4", 4, 78],
+    [88, "A4", 4, 78], [92, "E4", 4, 78], [92, "B4", 4, 78],
+    [96, "E4", 4, 78], [96, "C#5", 4, 78], [100, "E4", 8, 78], [100, "G#4", 8, 78], [108, "D#4", 6, 78],
+    [108, "F#4", 6, 78],
+    [114, "E4", 2, 78], [116, "E4", 16, 78],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [4, "E4", 8, 78], [4, "E5", 8, 78], [12, "F#4", 2, 78], [12, "D5", 4, 78], [14, "G#4", 2, 78],
+    [16, "A4", 4, 78], [16, "C#5", 4, 78], [20, "F#4", 4, 78], [20, "D5", 8, 78], [24, "G#4", 4, 78],
+    [28, "A4", 8, 78], [28, "C#5", 8, 78],
+    [36, "E4", 4, 78], [36, "B4", 4, 78], [40, "E4", 4, 78], [40, "C#5", 4, 78], [44, "F#4", 4, 78],
+    [44, "A4", 4, 78],
+    [48, "F#4", 4, 78], [48, "B4", 4, 78], [52, "E4", 8, 78], [52, "G#4", 6, 78], [58, "F#4", 2, 78],
+    [60, "E4", 4, 78],
+    [64, "A4", 4, 78], [68, "A4", 4, 78], [72, "G#4", 4, 78], [76, "A4", 4, 78],
+    [80, "B4", 4, 78], [84, "A4", 8, 78], [92, "E4", 4, 78],
+    [96, "E4", 4, 78], [96, "C#5", 4, 78], [100, "E4", 4, 78], [100, "C#5", 4, 78], [104, "E4", 4, 78],
+    [104, "B4", 4, 78], [108, "E4", 4, 78], [108, "C#5", 4, 78],
+    [112, "G#4", 4, 78], [112, "D5", 4, 78], [116, "A4", 8, 78], [116, "C#5", 8, 78], [124, "G#4", 4, 78],
+    [124, "B4", 4, 78],
+  ]},
+  {name: "17-22", "len": 96, notes: [
+    [0, "A4", 4, 78], [0, "C#5", 4, 78], [4, "F#4", 2, 78], [4, "D5", 4, 78], [6, "G#4", 2, 78],
+    [8, "A4", 4, 78], [8, "C#5", 4, 78], [12, "E4", 4, 78], [12, "B4", 4, 78],
+    [16, "D#4", 4, 78], [16, "A4", 4, 78], [20, "E4", 8, 78], [20, "G#4", 8, 78], [28, "E4", 4, 78],
+    [28, "A4", 4, 78],
+    [32, "F#4", 4, 78], [32, "D5", 4, 78], [36, "E4", 8, 78], [36, "C#5", 8, 78], [44, "E4", 6, 78],
+    [44, "B4", 6, 78],
+    [50, "C#4", 2, 78], [50, "A4", 2, 78], [52, "C#4", 12, 78], [52, "A4", 12, 78],
+    [68, "D4", 8, 78], [68, "A4", 8, 78], [76, "C#4", 8, 78], [76, "A4", 8, 78],
+  ]},
+]
+
+# ---- 2 BASS
+let bass = {name: "BASS", mode: "POLY", color: "SKY", level: 72, sends: [28], follow: "OFF"}
+bass.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "A2", 4, 69], [0, "C#4", 4, 69], [4, "A2", 8, 69], [4, "C#4", 8, 69], [12, "C#3", 4, 69],
+    [12, "A3", 4, 69],
+    [16, "A2", 4, 69], [16, "A3", 4, 69], [20, "E3", 8, 69], [20, "G#3", 8, 69], [28, "G#3", 8, 69],
+    [28, "B3", 8, 69],
+    [36, "A3", 4, 69], [40, "G#3", 4, 69], [40, "B3", 4, 69], [44, "A3", 4, 69],
+    [48, "D3", 4, 69], [48, "A3", 4, 69], [52, "E3", 8, 69], [52, "A3", 8, 69], [60, "E3", 4, 69],
+    [60, "G#3", 4, 69],
+    [64, "F#3", 4, 69], [64, "A3", 4, 69], [68, "F#3", 8, 69], [68, "A3", 8, 69], [76, "E3", 4, 69],
+    [76, "B3", 4, 69],
+    [80, "B2", 4, 69], [80, "B3", 4, 69], [84, "B2", 4, 69], [84, "E3", 4, 69], [88, "A2", 4, 69],
+    [88, "C#3", 4, 69], [92, "G#2", 4, 69], [92, "G#3", 4, 69],
+    [96, "A2", 4, 69], [96, "F#3", 4, 69], [100, "B2", 8, 69], [100, "B3", 8, 69], [108, "B2", 6, 69],
+    [108, "A3", 6, 69],
+    [114, "E3", 2, 69], [114, "G#3", 2, 69], [116, "E3", 16, 69], [116, "G#3", 16, 69],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [4, "C#4", 8, 69], [12, "B3", 4, 69], [12, "D4", 4, 69],
+    [16, "A3", 4, 69], [16, "E4", 4, 69], [20, "B3", 8, 69], [20, "D4", 8, 69], [28, "A3", 8, 69],
+    [28, "E4", 8, 69],
+    [36, "G#3", 4, 69], [36, "E4", 4, 69], [40, "A3", 4, 69], [44, "F#3", 4, 69], [44, "C#4", 4, 69],
+    [48, "D3", 4, 69], [48, "D4", 4, 69], [52, "E3", 8, 69], [52, "B3", 6, 69], [58, "A3", 2, 69],
+    [60, "E3", 4, 69], [60, "G#3", 4, 69],
+  ]},
+  {name: "17-22", "len": 96, notes: [
+    [0, "A3", 4, 69], [0, "E4", 4, 69], [4, "B3", 4, 69], [4, "D4", 4, 69], [8, "A3", 4, 69], [8, "E4", 4, 69],
+    [12, "G#3", 4, 69], [12, "B3", 4, 69],
+    [16, "F#3", 4, 69], [16, "B3", 4, 69], [20, "E3", 4, 69], [20, "B3", 8, 69], [24, "D3", 4, 69],
+    [28, "C#3", 4, 69], [28, "A3", 8, 69],
+    [32, "D3", 4, 69], [36, "E3", 8, 69], [36, "A3", 8, 69], [44, "E3", 6, 69], [44, "G#3", 6, 69],
+    [50, "A2", 2, 69], [50, "A3", 2, 69], [52, "A2", 12, 69], [52, "A3", 12, 69],
+    [68, "D3", 8, 69], [68, "F#3", 8, 69], [76, "A2", 8, 69], [76, "E3", 8, 69],
+  ]},
+]
+
+# ---- the sounds
+# VOICE
+voice.patch = {
+  name: "Soprano, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, choir: 3, voiceType: 3, singRing: 100, vibDelay: 500,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+}
+
+# BASS
+bass.patch = {
+  name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
+  ops: [
+    {
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [voice, bass]
+song.put value=data
