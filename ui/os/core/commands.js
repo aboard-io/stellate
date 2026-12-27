@@ -75,11 +75,11 @@ Doc.listeners.push((why,ops,recorded) => {
     }
   }
   // (a chord that is changed may give a part of the song a pattern of its own: whoever edits that part's notes goes on there)
-  if (cell.existing && !valid(cell.p) && ops.some(o => o.path[0] === 'progs' || o.path[0] === 'prog' || o.path[0] === 'scenes' && o.path[2] === 'prog') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
+  if (!valid(cell.p) && ops.some(o => o.path[0] === 'progs' || o.path[0] === 'prog' || o.path[0] === 'scenes' && o.path[2] === 'prog') && ops.some(o => o.path[0] === 'scenes' && o.path[2] === 'pats' && +(o.path[3] ?? -1) === t)) {
     const p = E.sceneOf(M.song, k)?.pats[t];
-    if (p != null && valid(p)) cell.p = p;
+    if (p != null && valid(p)) { cell.p = p; cell.existing = true; }
   }
-  if (!cell.existing && !copies) return;
+  if (!cell.existing && !copies) { if (!cell.scene) cell.scene = E.sceneOf(M.song,k)?.id; return; }
   const changedTarget = ops.some(({path}) => {
     if (!path.length) return true;
     if (path[0] !== 'tracks') return false;
@@ -89,6 +89,7 @@ Doc.listeners.push((why,ops,recorded) => {
   });
   if (why === 'load' || changedTarget || !valid(cell.p))
     delete U.roll.editCell;
+  else if (!cell.scene) cell.scene = E.sceneOf(M.song,k)?.id;
 });
 /** the sound in front: the track's patch, or on DRUMS the pad's */
 A.patch = () => { const t = A.tr(); return t.mode === 3 && t.kit ? t.kit[U.pad] || t.kit[0] : t.patch; };

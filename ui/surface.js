@@ -499,6 +499,8 @@ let asked = null; // what is entered: { id, name, at }
 function enter(e) {
   const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
+  // (a whole table to begin with is the Table's room, with that one on it)
+  if (e.table) return enter({ ...B.get('lab:table'), id: 'lab:table', view: e.table });
   if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {
     if (shown() === e.id) return void W.S88Rooms.go(e.view || '');

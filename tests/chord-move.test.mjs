@@ -174,4 +174,26 @@ test('more notes than a pattern holds are not written out, and the chords are wr
   begin(Array.from({ length: 17 }, (_, i) => one(12 + i * 4, 0, { l: 1 })), 1); A.editBy([O.set(['sections', 0, 'bars'], 16)], 'LONG'); await write([...Array(15).fill('C'), 'D'].join(' ')); assert.equal(S().progs[0].chords.length, 16); assert.equal(pat().len, 1);
 });
 test('one drawing for many parts over the same chords', async () => { begin([one(62)], 64); await write('C'); for (let i = 0; i < 6; ++i) await C.run('section.copy', { k: 0 }); await write('D'); for (const p of S().tracks[KEYS].patterns) assert((p.drawn || []).length < 2); });
+// ---- the fifth reading
+const partOf = k => { const s = S(); return s.tracks[KEYS].patterns[s.scenes.find(x => x.id === s.sections[k].scene).pats[KEYS]]; };
+test('two parts over the same chords have one drawing: that of the part that has stood there', async () => {
+  begin([], 64); await write('D'); await C.run('section.copy', { k: 0 }); await write('Verse 2: C'); draw([one(62)]); const at = S().scenes.findIndex(x => x.id === S().sections[1].scene), first = S().progs.findIndex(q => q.id === S().scenes.find(x => x.id === S().sections[0].scene).prog);
+  await C.run('scene.prog', { k: at, p: Math.max(0, first) }); await write('C'); assert.deepEqual([partOf(0).notes[0].n, partOf(1).notes[0].n], [60, 60]);
+});
+test('the notes of a copied cell are still that part\'s after its chords are written', async () => {
+  begin([one()], 64); await write('C'); await C.run('cell.copyNotes', { k: 0, t: KEYS }); await C.run('section.copy', { k: 0 }); const name = S().scenes.find(x => x.id === S().sections[0].scene).name; await write(name + ': D'); await C.run('note.remove', { i: 0 });
+  assert.deepEqual([partOf(0).notes.length, partOf(1).notes.map(n => n.n)], [0, [60]]);
+});
+test('the same chords written for one part leave its loop alone, and after others it comes back', async () => {
+  begin([], 16); await write('C G'); draw([one()]); await C.run('section.copy', { k: 0 }); const name = S().scenes.find(x => x.id === S().sections[0].scene).name;
+  await write(name + ': C G'); assert.deepEqual([partOf(0).len, partOf(0).notes.length], [16, 1]); await write(name + ': D G'); await write(name + ': C G'); assert.deepEqual([partOf(0).len, partOf(0).notes.map(n => n.n)], [16, [60]]);
+});
+test('to look at a variant is not to change the notes', async () => {
+  begin([one()], 64); await write('C'); await C.run('sub.add', { s: 8, len: 8, lo: 48, hi: 80 }); await C.run('sub.addVar', { k: 0 }); await chord(0, 6); await C.run('sub.show', { k: 0, v: 0 }); await chord(0, 0); assert.deepEqual(pat().notes.map(n => n.n), [60]);
+});
+test('what lies past the end of a part does not go with the next part\'s chords', async () => {
+  begin([one(), one(60, 16)], 32); await write('C'); A.editBy([O.set(['sections', 0, 'bars'], 1)], 'SHORT'); await C.run('section.copy', { k: 0 }); const nm = k => S().scenes.find(x => x.id === S().sections[k].scene).name; await write(`${nm(0)}: D // ${nm(1)}: E`);
+  assert.deepEqual(partOf(0).notes.map(n => n.n), [62, 62]);
+});
+test('a note that does not say how long it is goes with the others', async () => { begin([{ s: 0, n: 60, v: 100 }, { s: 4, n: 64, l: 1, v: 100 }], 64); await write('C'); await write('D'); assert.deepEqual(pat().notes.map(n => n.n), [62, 66]); });
 test.after(() => setTimeout(() => process.exit(), 50));
