@@ -27,7 +27,7 @@ host-this-script-makes-no-effect = This script makes no effect
 ## Shelves
 
 shelves-racks = Racks
-shelves-racks-about = Modules patched with cords
+shelves-racks-about = Synths, drum machines and modular racks to put on a track
 
 ## Lesson rack
 
@@ -398,3 +398,24 @@ rack-preset-exported = { $name } is exported
 rack-open = Open the case
 rack-open-tip = Stand this synth in a case with room beside it, so that you can add modules and patch from any of its jacks. The sound stays as it is.
 rack-open-is = Its case is open already.
+rack-preset-as-made = Factory
+rack-preset-my = My { $name }
+rack-preset-yours = Yours
+rack-preset-name = Name of the preset
+rack-preset-list = Presets
+rack-preset-choose = All its presets, and yours
+rack-preset-is = Preset: { $name }
+rack-preset-is-changed = Preset: { $name }, changed since it was saved
+rack-preset-changed = { $name } has changed since it was saved
+rack-preset-delete = Delete preset
+rack-panel-open = Open the panel as large as the page
+panel-attack = Attack
+panel-decay = Decay
+panel-sustain = Sustain
+panel-release = Release
+panel-resonance = Resonance
+panel-noise = Noise
+panel-cutoff = Cutoff
+panel-width = Pulse width
+panel-envelope = Envelope
+rack-panel-close = Back to its track

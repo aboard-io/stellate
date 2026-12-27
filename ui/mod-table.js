@@ -41,13 +41,14 @@ function first(id) {
   return u.unit === 'ct' ? u.unshow(10) : 25;
 }
 function route(to, src) {
+  if (to.key) return null;
   const k = (sound(to)?.mod || []).findIndex(r => r && r.src === src && r.amt && M().destId(r.dst) === to.id);
   return k < 0 ? null : { k, r: sound(to).mod[k] };
 }
 W.S88Movers = {
   LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first, uses,
   at: (place, page) => A().destAt(place, page.pad, page.t),
-  wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
+  wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, ...(to.key && { key: to.key }), amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
   amount: (to, k, value, merge) => run(to, 'mod.amt', { k, value }, merge),
   off: (to, k, merge) => run(to, 'mod.remove', { k }, merge),
 };

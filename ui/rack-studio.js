@@ -33,6 +33,7 @@ const state = {
   status: '', bad: false, busy: false,
   el: null, host: null, room: false,
   only: false,     // as an instrument's own face (ui/room-face.js): this track's rack, with no tabs and no choice of track
+  card: false,     // in a card of Devices (ui/daw-racks.js): the panel alone and whole, however small. host.fits(box) hears how large it is
   seen: null,      // the song's design as last drawn
   turn: null,      // a knob being turned: { at, graph, was, timer }
 };
@@ -540,7 +541,7 @@ function redraw(el) {
   state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
   const g = now.graph, rack = g.case ? KS().faces(g) : R().rackOf(g); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
   const first = rack.modules.find(m => m.face), rows = [], held = HP() && !g.case && !g.matrix ? HP().fold(rack.modules) : { list: rack.modules, mix: '' };
-  state.mixer = held.mix; state.narrow = el.clientWidth > 0 && el.clientWidth < 700; // (a panel of the Hundred's stands otherwise on a phone)
+  state.mixer = held.mix; state.narrow = !state.card && el.clientWidth > 0 && el.clientWidth < 700; // (a panel of the Hundred's stands otherwise on a phone)
   if (now.graph.matrix) { const cords = rack.cables.filter(c => c.b !== 'OUT' && c.a !== 'KEYS'); for (const c of rack.cables) if (c.b === 'OUT') { const m = rack.modules.find(q => q.name === c.a); if (m) m.jacks = m.jacks.filter(j => j !== c.from); } rack.cables = cords; state.corded = new Set(rack.cables.flatMap(c => [c.from, c.to])); }
   for (const m of g.case ? [] : held.list) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
@@ -553,8 +554,8 @@ function redraw(el) {
   const finish = g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`;
   const cased = `<div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${narrow ? ' is-narrow' : ''}${frame}"${finish}>${inside}<svg class="rk-cables" aria-hidden="true"></svg></div>`;
   const bones = [state.track, state.rack, cased].join('|');
-  const drawer = state.side ? CU().drawer(now) : CP().drawer(g);
-  const keys = classic && (classic.keys || classic.place) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml();
+  const drawer = state.card ? '' : state.side ? CU().drawer(now) : CP().drawer(g);
+  const keys = state.card || classic && (classic.keys || classic.place) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml();
   let fresh = making || el.querySelector('.rk-make') ? null : KP().again(el.querySelector('.rk-case'), bones, P, scopeOver), sameDrawer = false;
   const whole = !fresh;
   if (whole) {
@@ -562,13 +563,14 @@ function redraw(el) {
       <div class="mk-tools">
         <button class="p-btn" type="button" data-make="more"></button>
         <button class="p-btn" type="button" data-make="zoom"></button>
-      </div>` : barHtml(rack);
+      </div>` : barOf(rack);
     el.innerHTML = `<div class="rk-page">${head}<div class="rk-mid"><div class="rk-view"><div class="rk-size">${P.whole(cased)}</div></div>${drawer}</div>${keys}</div>`;
     KP().settle(el.querySelector('.rk-case'), bones, P);
     const d = el.querySelector('.rk-mid > .rc-drawer'); if (d) d._was = drawerIs(g, drawer);
-  } else sameDrawer = around(el, g, barHtml(rack), drawer, keys);
+  } else sameDrawer = around(el, g, barOf(rack), drawer, keys);
   const own = el.querySelector('.rk-case'); if (g.matrix) { bindMatrix(el); if (!whole) unlit(own); }
   if (WF()) WF().bind(own, classic ? [classic] : g.case ? state.wholes : [], faceHand());
+  if (!making) placed(own);
   if (making) paintMaking();
   bindPage(el, whole ? null : fresh);
   // (a matrix has thousands of elements and few cords: it is measured again only when it has to be)
@@ -579,6 +581,23 @@ function redraw(el) {
   if (!sameDrawer) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; const d = state.side && el.querySelector('.cu-drawer'); if (d) d.scrollTop = dy; }
   CP().drawn(sameDrawer); if (state.side) CU().drawn();
 }
+/** each control of the panels says where in the song it is, as every slider of the page does: so its menu, an LFO put on it, a lane
+ * over the song and a MIDI controller are what they are anywhere (ui/midi-knobs.js, ui/mod-drag.js) */
+function placed(box) {
+  const s = song(), t = state.track; if (!root.S88Hosts || !s.tracks[t] || !root.S88App.destAt) return;
+  const list = root.S88Hosts.params(s, t).filter(p => !p.why), keys = new Set(list.map(p => p.key)), at = key => 'tracks.' + t + '.host:' + key;
+  for (const e of box.querySelectorAll('[role=slider][data-rk-node]')) { const key = e.dataset.rkNode + '.' + e.dataset.rkParam; if (keys.has(key)) e.dataset.song = at(key); }
+  for (const q of state.wholes) if (q.page) {
+    const face = box.querySelector(`[data-wh-page="${CSS.escape(q.name)}"]`), Lab = root.S88SynthbookLab; if (!face) continue; const now = Lab.faceOf(q), all = Lab.controls(q.page.id);
+    for (const e of face.querySelectorAll('[data-sb-knob], [data-sb-slider]')) {
+      const k = e.dataset.sbKnob || e.dataset.sbSlider, c = all.get(k), p = c && Lab.knobOf(q, k, list); if (!c) continue;
+      const v = Math.round(now[k] * 100), said = root.S88Units.percent(v), say = { role: 'slider', tabindex: 0, 'aria-label': c.name, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': v, 'aria-valuetext': said };
+      for (const [n, x] of Object.entries(say)) e.setAttribute(n, x); if (p) e.dataset.song = at(p.key); if (e._rkKeys) continue; e._rkKeys = true;
+      e.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, PageUp: 10, ArrowDown: -1, ArrowLeft: -1, PageDown: -10 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); const x = clamp(Lab.faceOf(state.wholes.find(z => z.name === q.name) || q)[k] + by / 100, 0, 1); turnFace(q.name, { [k]: x }, k); finishTurn(); state.el.querySelector(`[data-wh-page="${CSS.escape(q.name)}"] [data-sb-${e.dataset.sbKnob ? 'knob' : 'slider'}="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); });
+    }
+  }
+}
+const barOf = rack => (state.card ? '' : barHtml(rack));
 const KP = () => root.S88Keep, stale = c => KP().stale(c);
 const bindMatrix = el => MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
 /** a matrix rack's cabinets: the end of each with its lines, and its modules */
@@ -626,12 +645,15 @@ function place() {
   tall();
   const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return; el._rkFit = state.fit;
   const w = box.offsetWidth, h = box.offsetHeight;
+  if (state.card) { state.near = 0; if (!view.clientWidth || !w) return; size(clamp(Math.min(view.clientWidth / w, view.clientHeight / h), 0.05, 2)); hang(); state.host?.fits?.(box); return; }
   if (making) {
     const fit = Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h, 2);
     size(making.zoom ? Math.max(1.5, fit * 2.5) : fit);
     hang();
     return;
   }
+  // (a track's own, on a phone: it was seen whole in its card, so here it is as tall as the page, and a finger goes along it)
+  if (state.only && state.el.clientWidth < 700 && !state.byHand) { const whole = (view.clientWidth - 4) / w; state.near = 0; size(clamp((view.clientHeight - 4) / h, Math.min(1, whole), Math.max(1.3, whole))); hang(); return; }
   state.near = state.byHand ? state.near : 0; const unit = state.narrow && g3() && !state.byHand && el.querySelector('.wh-unit'); // (on a phone a whole instrument is as wide as the page, and what stands beside it is along the case)
   if (unit) { size(clamp((view.clientWidth - 4) / unit.offsetWidth, 0.2, 1.3)); hang(); return; }
   if (state.fit === 'wide' && g3() && state.wholes.length) { size(clamp((view.clientWidth - 4) / w, 0.5, 1.3)); hang(); return; } // (the instrument and what is beside it)
@@ -647,7 +669,7 @@ function size(k) {
   if (read) { read.textContent = pct(); read.setAttribute('aria-label', msg('rack-studio-zoom-level',{level:root.S88Units.percent(state.scale*100)})); }
 }
 /** a scale chosen by hand, and no longer the page's */
-const free = k => { state.byHand = true; if (state.fit) { state.fit = ''; const b = state.el.querySelector('[data-rk-act="fit"]'); if (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); } } size(k); };
+const free = k => { if (state.card) return; state.byHand = true; if (state.fit) { state.fit = ''; const b = state.el.querySelector('[data-rk-act="fit"]'); if (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); } } size(k); };
 const nearer = k => { const v = state.el.querySelector('.rk-view'), r = v.getBoundingClientRect(); state.el._rkZoom.about(k, r.left + v.clientWidth / 2, r.top + v.clientHeight / 2); };
 const middle = (b, box) => { const r = b.querySelector('i').getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: (r.left + r.width / 2 - o.left) / state.scale, y: (r.top + r.height / 2 - o.top) / state.scale }; };
 const jackEl = (dir, node, port) => state.el.querySelector(`[data-rk-jack="${CSS.escape(dir + '|' + node + '|' + port)}"]`);
@@ -689,6 +711,7 @@ function dragAdapter(ev, b) {
 
 // ======================================================================= edits, each one undo step
 const say = (text, bad = false) => {
+  if (state.card) { if (text && bad) state.host?.say?.(text); return; }
   state.status = text; state.bad = bad;
   const box = state.el && state.el.querySelector('.rk-note');
   if (!box) return;
@@ -1156,7 +1179,8 @@ function bindPage(el, only) {
     if (state.el !== el) return;
     const thin = el.clientWidth > 0 && el.clientWidth < 700;
     const nextMode = barMode(el);
-    if ((state.mixer && thin !== state.narrow) || nextMode !== state.mode) draw();
+    if (state.card) place();
+    else if ((state.mixer && thin !== state.narrow) || nextMode !== state.mode) draw();
     else place();
   }); if (el._rkSee) el._rkSee.observe(el);
 }
@@ -1164,7 +1188,7 @@ function bindPage(el, only) {
 /** the page in CONTAINER: called at each of the Studio's own draws, so it draws again only when the song's rack has changed */
 function mount(container, host) {
   if (!container) return;
-  state.cab = ''; state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
+  state.card = false; state.cab = ''; state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
   if (!same) { stand(); if (state.only) state.tab = 'eurorack'; state.only = false; state.room = false; state.more = false; draw(); ready().then(() => { if (state.tab === 'eurorack') { const t = casedTrack(); if (t >= 0) { state.track = t; found(); } } draw(); }, () => {}); return; }
   refresh();
 }
@@ -1199,15 +1223,15 @@ const found = () => { const now = rackNow(), it = now && state.data.racks.find(r
 const PAGE = { state, stale: c => stale(c), rackNow, edit, addModule, panelHtml, faceOf, fetchText, say, lib, draw, song, mountRack, backMore, spent };
 /** track T's rack in an instrument's window: its own page, without the other racks */
 function mountTrack(container, t, host) {
-  if (state.el === container && state.only && state.track === t && container.querySelector('.rk-page')) { refresh(); return; }
-  Object.assign(state, { cab: '', el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
+  if (state.el === container && state.only && state.track === t && state.card === !!host?.card && container.querySelector('.rk-page')) { refresh(); return; }
+  Object.assign(state, { card: !!host?.card, cab: '', el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   ready().then(() => { if (state.el !== container) return; const at = root.S88RackTracks.rackOf(song(), t), it = at && state.data.racks.find(r => r.design === at.e.name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
 }
 /** a cabinet as a page of its own (ui/buchla-100.js): rack ID and its other patches, without the other cabinets */
 function mountCabinet(container, id, host) {
   if (state.el === container && state.cab === id && container.querySelector('.rk-page')) { refresh(); return; }
-  Object.assign(state, { el: container, host, only: false, room: false, cab: id, tab: id, more: false, status: '', seen: null });
+  Object.assign(state, { card: false, el: container, host, only: false, room: false, cab: id, tab: id, more: false, status: '', seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   stand();
   return ready().then(() => { const s = song(), t = s.tracks.findIndex((_, i) => { const at = R().rackAt(s, i), it = at && state.data.racks.find(r => r.design === s.micro[at.design].name); return it && it.cabinet === id && (state.rack = it.id); }); if (t < 0) return mountRack(id); state.track = t; draw(); return true; });
@@ -1215,7 +1239,7 @@ function mountCabinet(container, id, host) {
 /** a rack file opened as a module (SYS > MODULES, SYSTEM's RUN, #/open/room/ID): the same page, with it on its track */
 function mountRoom(container, id, host) {
   if (state.el === container && state.room === id && container.querySelector('.rk-page')) { mount(container, host); return; }
-  state.cab = ''; state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.more = false; state.status = ''; state.seen = null;
+  state.card = false; state.cab = ''; state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.more = false; state.status = ''; state.seen = null;
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   mountRack(id);
   stand();

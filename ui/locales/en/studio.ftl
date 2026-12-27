@@ -1058,6 +1058,7 @@ finder-search = Search
 # A switch, by the search field: a sound is heard as the pointer or the arrow keys come to it
 finder-point = Auto-preview
 finder-new-track = Add as new track
+finder-open-room = Open as a room
 # $name: a track
 finder-put-on = Put on { $name }
 finder-compose = Edit in Compose
@@ -4624,6 +4625,7 @@ control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 control-menu = Menu
 # The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
 hint-right-button = Right-click for more
+hint-hold = Hold for more
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
 # Read aloud for the field where the number of a knob is typed.
@@ -6861,6 +6863,7 @@ track-more-drums = { $count ->
 track-new-clip = New clip
 # Kinds of new track
 track-instrument = Instrument
+track-rack = Rack or synth
 track-audio = Audio
 track-new-clip-added = New clip added
 track-edit-its-notes = Edit notes

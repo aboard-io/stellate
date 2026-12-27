@@ -307,7 +307,7 @@ function laneFor(at) {
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
   if (g.TR.midiInto(t) >= 0) return null;
   const id = pad >= 0 ? OF_DRUM.find(k => AU.pads[k].at.join('.') === m[3])
-    : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
+    : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (m[3].startsWith('host:') && A.knobAt(at) && (A.knobAt(at).main || A.destAt(at)) ? m[3] : '');
   if (!id) return null;
   const on = api.own(t, pad).some(l => l.target.param === id);
   return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };

@@ -187,10 +187,13 @@ C.defs('mod', [
   // ONE: the only route to that destination, whatever moved it before, and an amount of 0 takes it out. LFO: what its LFO is to be
   // where it has none, or was not used; it is turned up if it was at 0. A route to the VECTOR turns the VECTOR on
   // (an envelope stage of a sound that shapes its own notes moves nothing until the envelope is laid over it: os/core/envelope-kinds.js)
-  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?' }, writes: ['tracks'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
+  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?', key: 'str?' }, writes: ['tracks', 'micro', 'tables'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
     tip: 'A route from a script: a source, a destination and an amount, in a free slot',
     gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
-    run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
+    run: (c, a) => {
+      // (KEY: a knob of the track's rack that has none of the twelve places yet. It takes one in the same step)
+      if (a.key) { const r = /** @type {any} */ (window).S88Hosts.assignOps(c.s, c.t, a.key); if (r.error) return []; const next = O.applyAll(c.s, r.ops), dst = 'RACK ' + (r.slot + 1); return r.ops.concat(/** @type {any} */ (C.get('mod.wire')).run({ ...c, s: next, tr: next.tracks[c.t] }, { ...a, dst, key: undefined })); }
+      const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
       if (a.one && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
       const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []).concat(+a.amt ? envReady(c, String(a.dst)) : []);
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
@@ -286,7 +289,7 @@ const routeName = (own, p, tr, t) => {
   if (knob) return `RACK ${+knob + 1}`;
   if (front) {
     const H = /** @type {any} */ (window).S88Hosts, x = H?.at(M.song, t)?.kind === 'rack' && H.knob(M.song, t, front);
-    return !!x && x.slot >= 0 && `RACK ${x.slot + 1}`;
+    const slot = x ? H.slotFor(M.song, t, front) : -1; return slot >= 0 && `RACK ${slot + 1}`;
   }
   const [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/), [eq] = has(/^eq\.(\w+)$/);
   if (k) return !!A.inserts(tr)[+slot] && `INSERT ${+slot + 1} P${+k + 1}`;
@@ -310,7 +313,9 @@ A.destAt = (at, drum = U.pad, track = U.track) => {
   const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${'ABC'[+shared[1]]} P${+shared[2] + 1}`
     : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + 'ABC'[+send]}`
     : m && routeName(kit ? 'patch.' + kit[2] : m[2], p, tr, t);
-  return id && M.destOf(id) ? { id, t, pad } : null;
+  // (a knob of a rack that nothing has moved yet takes one of its twelve places as it is joined: key says which knob)
+  const key = m && !kit && id && String(id).startsWith('RACK ') && m[2].startsWith('host:') && /** @type {any} */ (window).S88Hosts.knob(M.song, t, m[2].slice(5));
+  return id && M.destOf(id) ? { id, t, pad, ...(key && key.slot < 0 ? { key: key.key } : {}) } : null;
 };
 /** the ways of a wave cube, each a setting of its own: [{ axis, id, t, pad }]. AT: the layer's place, or its cube's
  *  @type {(at: string) => {axis: string, id: string, t: number, pad: number}[]} */
