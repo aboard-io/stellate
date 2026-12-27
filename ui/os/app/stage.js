@@ -10,9 +10,9 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 // <spl stages> made by tools/content.mjs from ui/spl/rooms/stages.spl: change it there
 const PRESETS = {
   duo: { size: 15, walls: 35, ear: 20, seats: [[-32, 20, 'voice lead'], [32, 22, 'keys guitar piano pad']], rest: { from: -60, to: 60, depth: 50, bow: 10 } },
-  quartet: { size: 25, walls: 45, ear: 25, seats: [[-60, 25, 'lead violin'], [-22, 32, 'keys pad piano'], [22, 32, 'voice viola'], [60, 25, 'bass cello'], [0, 60, 'drums']], rest: { from: -75, to: 75, depth: 55, bow: 10 } },
-  orchestra: { size: 70, walls: 55, ear: 30, seats: [[-70, 15, 'violin lead'], [-30, 18, 'strings pad'], [30, 18, 'viola'], [68, 15, 'cello bass'], [-25, 48, 'flute oboe keys'], [25, 48, 'clarinet bassoon'], [-55, 52, 'harp piano guitar'], [35, 62, 'horn brass trumpet trombone'], [-10, 70, 'drums timpani'], [0, 8, 'voice']], rest: { from: -60, to: 60, depth: 42, bow: 15 } },
-  church: { size: 95, walls: 75, ear: 30, seats: [[0, 15, 'voice lead'], [-75, 55, 'keys organ piano'], [0, 40, 'drums']], rest: { from: -70, to: 70, depth: 35, bow: 15 } },
+  quartet: { size: 25, walls: 45, ear: 25, seats: [[-60, 25, 'lead violin'], [-22, 32, 'keys pad piano'], [22, 32, 'voice viola'], [60, 25, 'bass cello'], [0, 42, 'drums']], rest: { from: -75, to: 75, depth: 55, bow: 10 } },
+  orchestra: { size: 70, walls: 55, ear: 30, seats: [[-70, 15, 'violin lead'], [-30, 18, 'strings pad'], [30, 18, 'viola'], [68, 15, 'cello bass'], [-25, 48, 'flute oboe keys'], [25, 48, 'clarinet bassoon'], [-55, 52, 'harp piano guitar'], [35, 62, 'horn brass trumpet trombone'], [-10, 50, 'drums timpani'], [0, 8, 'voice']], rest: { from: -60, to: 60, depth: 42, bow: 15 } },
+  church: { size: 95, walls: 55, ear: 30, seats: [[0, 15, 'voice lead'], [-75, 36, 'keys organ piano'], [0, 30, 'drums']], rest: { from: -70, to: 70, depth: 22, bow: 12 } },
   around: { size: 20, walls: 40, ear: 0, drums: true, seats: [[0, 20, 'kick bass'], [-22, 16, 'snare clap rim'], [-70, 5, 'hat hihat shaker'], [-85, 20, 'crash cymbal'], [80, 18, 'ride bell'], [-15, 25, 'high tom'], [35, 22, 'mid tom perc'], [70, 5, 'low floor tom']], rest: { from: -90, to: 90, depth: 22, bow: 20 } },
   line: { size: 40, walls: 40, ear: 30, seats: [], rest: { from: -90, to: 90, depth: 25, bow: 0 } },
 };
@@ -69,10 +69,10 @@ const as = (/** @type {any} */ s, /** @type {any} */ some) => ({ ...s, stage: { 
 const enter = s => standing(s).length ? [] : strips(s).flatMap(a => put(s, a, {}));
 
 // ======================================================================= as loud as it was
-/** how strong a sound comes from a place, against 1 in the middle of the mix: StageSpace and StageSource::aim (Stage.cpp), in short @param {any} q @param {number} x @param {number} depth */
-function strength(q, x, depth) {
+/** how strong a sound comes from a place, against 1 in the middle of the mix: StageSpace and StageSource::aim (Stage.cpp), in short. Of a kit the air takes more: its cymbals @param {any} q @param {number} x @param {number} depth @param {boolean} kit */
+function strength(q, x, depth, kit) {
   const deep = 3 * 10 ** (q.size / 100), front = 1 + deep * (0.1 + 1.4 * q.ear / 100), par = front + deep / 4;
-  const far = Math.hypot(x / 100 * 0.7 * deep, front + depth / 100 * deep) / par, there = Math.min(4, far ** -1.4) + 0.2 * (q.walls / 100) ** 1.6 * far ** 0.6;
+  const far = Math.hypot(x / 100 * 0.7 * deep, front + depth / 100 * deep) / par, there = Math.min(4, far ** -1.4) / (1 + (kit ? 0.03 * depth / 100 * deep : 0)) + 0.2 * (q.walls / 100) ** 1.6 * far ** 0.6;
   return 1 + (there - 1) * q.mix / 100;
 }
 const balance = (/** @type {number} */ x) => (Math.min(1, 1 - x / 100) ** 2 + Math.min(1, 1 + x / 100) ** 2) / 2;
@@ -84,7 +84,7 @@ function power(s) {
     const kit = a.t != null && s.tracks[a.t].mode === 3 ? drums(s, a.t) : [], all = kit.some(b => read(s, b).depth != null) ? kit : [a];
     for (const b of all) {
       const x = clamp((read(s, b).pan || 0) + home(s, b), -100, 100), p = q.on && (at(b, s) || at(a, s));
-      sum += ((read(s, a).level ?? 80) / 100) ** 2 / all.length * (p ? strength(q, x, p.depth) * gain : balance(x));
+      sum += ((read(s, a).level ?? 80) / 100) ** 2 / all.length * (p ? strength(q, x, p.depth, a.t != null && s.tracks[a.t].mode === 3) * gain : balance(x));
     }
   }
   return sum;
