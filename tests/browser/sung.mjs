@@ -50,7 +50,9 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth <= i
 const near = (a, b, e, why) => assert(Math.abs(a - b) <= e, `${why}: ${a} and ${b}`), wait = (p, ms = 250) => p.waitForTimeout(ms);
 const pitch = async (p, i) => { const n = (await notes(p))[i]; return n.to ?? n.was; };
 /** every control over the notes: none is off the window, and under a finger each is large enough */
-const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.draw .nebar button, .room .nebar select, .draw .sungbar [role=slider], .draw .sungbar button, .draw .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
+const reach = (p, least) => p.evaluate(least => { // (a thin range takes a finger over and under what is drawn of it: .rg.thin::before)
+  const touched = e => { const r = e.getBoundingClientRect(), over = e.matches('.rg.thin') ? -parseFloat(getComputedStyle(e, '::before').top) || 0 : 0; return { left: r.left, right: r.right, width: r.width, height: r.height + 2 * over }; };
+  return [...document.querySelectorAll('.draw .nebar button, .room .nebar select, .draw .sungbar [role=slider], .draw .sungbar button, .draw .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), touched(e)]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]); }, least);
 
 const undo = async p => {
   await p.evaluate(() => window.S88C.exec('edit.undo'));

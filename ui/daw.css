@@ -325,6 +325,7 @@ body.pl { background: var(--pl-ground) }
   .sung-head > span { display: none }
   .sung-actions .pl-b { white-space: nowrap; padding: 0 12px !important }
 }
+@container (min-width: 881px) and (max-width: 1100px) { .sung-head > div:first-child { min-height: 70px } } /* (beside the sidebar: four lines) */
 @container (max-width: 880px) {
   .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px }
   .sung-head { grid-column: 1 / -1 }
