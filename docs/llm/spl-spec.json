@@ -5194,6 +5194,7 @@
     "fourth.add": [
       "kind",
       "teeth",
+      "mesh",
       "value"
     ],
     "fourth.bare": [
@@ -5225,6 +5226,7 @@
     ],
     "fourth.place": [
       "part",
+      "mesh",
       "value"
     ],
     "fourth.play": [
