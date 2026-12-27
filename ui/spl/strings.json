@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10050,
+ "count": 10288,
  "strings": [
   {
    "id": "001698d357",
@@ -479,6 +479,13 @@
    "text": "A wide shallow drum.",
    "at": [
     "presets/models:76 map:about"
+   ]
+  },
+  {
+   "id": "020cbb0414",
+   "text": "D G# Gm D G D7 G",
+   "at": [
+    "scores/burgmuller-op100-14:13 map:text"
    ]
   },
   {
@@ -1022,6 +1029,13 @@
    ]
   },
   {
+   "id": "03f35303d3",
+   "text": "Dm Am Em Am",
+   "at": [
+    "scores/japan-inshu-inaba:14 map:text"
+   ]
+  },
+  {
    "id": "03f55b2e0e",
    "text": "Every letter is still right. Here a name is a place in the key. In France and Italy do is always C, wherever home is.",
    "at": [
@@ -1279,6 +1293,13 @@
    "text": "A row of bossed gongs resting on cords: bonang above, kenong in the middle.",
    "at": [
     "presets/hands:76 hand(about)"
+   ]
+  },
+  {
+   "id": "05135a4206",
+   "text": "Gm Gm F# D7 Gm Cm Bb Gm Ab D7 Gm A",
+   "at": [
+    "scores/beethoven-op49-1-1:13 map:text"
    ]
   },
   {
@@ -1593,6 +1614,13 @@
    ]
   },
   {
+   "id": "065d6d67a6",
+   "text": "Bb G Cm F7 Ebm/G Ebm/F Dm F7 Cm/Bb Bb",
+   "at": [
+    "scores/chopin-prelude-21:15 map:text"
+   ]
+  },
+  {
    "id": "0662d24bf2",
    "text": "{state.chord_name}",
    "at": [
@@ -1729,6 +1757,13 @@
    "text": "Tap with the tak.",
    "at": [
     "studios/rhythm-iqa:12 tapping(ask)"
+   ]
+  },
+  {
+   "id": "06dfc48f4a",
+   "text": "Eb C7 Bbm Fm Bb7 G7 Cm A Bb7 Eb C",
+   "at": [
+    "scores/chopin-nocturne-op9-2:15 map:text"
    ]
   },
   {
@@ -2042,6 +2077,13 @@
    ]
   },
   {
+   "id": "0814df1d24",
+   "text": "D Em Am C# D Em Am G/A",
+   "at": [
+    "scores/beethoven-op49-1-2:14 map:text"
+   ]
+  },
+  {
    "id": "08163cab65",
    "text": "Stress makes one kind of rhythm out of words, and length makes another.",
    "at": [
@@ -2177,6 +2219,20 @@
    "text": "ENV",
    "at": [
     "libraries/euro-voices:57 shaped(label)"
+   ]
+  },
+  {
+   "id": "086ee5ada7",
+   "text": "Bm Am F#m Bm A G B C# Bm7 A F#",
+   "at": [
+    "scores/bach-wtc1-fugue-24:13 map:text"
+   ]
+  },
+  {
+   "id": "08785f6de1",
+   "text": "Am E Am E",
+   "at": [
+    "scores/schumann-op68-12:14 map:text"
    ]
   },
   {
@@ -2484,6 +2540,13 @@
    "max": 40
   },
   {
+   "id": "09b0502bbe",
+   "text": "Gm F Am Gm",
+   "at": [
+    "scores/japan-oki-no-taisen:13 map:text"
+   ]
+  },
+  {
    "id": "09b1671c3e",
    "text": "Small, cold, sweet, soon gone.",
    "at": [
@@ -2596,6 +2659,13 @@
    "text": "Sing the lower note, A, through the higher E. Both plucks have the same strength.",
    "at": [
     "lessons/string:35 say"
+   ]
+  },
+  {
+   "id": "0a2f67ee5f",
+   "text": "C Dm7 G7 C G D7 G C Dm7 G7 C G D7 G",
+   "at": [
+    "scores/schumann-op68-01:14 map:text"
    ]
   },
   {
@@ -3346,6 +3416,13 @@
    ]
   },
   {
+   "id": "0cf8a1d822",
+   "text": "C Fmaj7 F Em",
+   "at": [
+    "scores/japan-waga-koiwa:13 map:text"
+   ]
+  },
+  {
    "id": "0cf9994001",
    "text": "When everything is late, nothing is. Late needs something to be late against.",
    "at": [
@@ -3667,6 +3744,13 @@
    "text": "A second voice an octave up.",
    "at": [
     "presets/fx:209 map:about"
+   ]
+  },
+  {
+   "id": "0e350c2d02",
+   "text": "Cm Cm Gm Am Gm C G7 Cm B Cm Gm Fm Bb Cm G7 Ab G Cm",
+   "at": [
+    "scores/bach-wtc2-fugue-2:14 map:text"
    ]
   },
   {
@@ -4472,6 +4556,20 @@
    ]
   },
   {
+   "id": "1058aee6c9",
+   "text": "Bm C Em Bm",
+   "at": [
+    "scores/japan-o-edo-nihonbashi:14 map:text"
+   ]
+  },
+  {
+   "id": "1061eca36a",
+   "text": "G D C D7 G D7 Cmaj7 Am Bm",
+   "at": [
+    "scores/bach-goldberg-27:15 map:text"
+   ]
+  },
+  {
    "id": "106eaa1456",
    "text": "changes.",
    "at": [
@@ -5235,10 +5333,24 @@
    ]
   },
   {
+   "id": "1357788f57",
+   "text": "Cm Abmaj7 G Gm Bb Eb/Ab Ab D G",
+   "at": [
+    "scores/anna-magdalena-121:13 map:text"
+   ]
+  },
+  {
    "id": "135cd42b4d",
    "text": "Tap as each new sign begins.",
    "at": [
     "studios/writing-shape:12 tapped(ask)"
+   ]
+  },
+  {
+   "id": "135e817839",
+   "text": "F Am",
+   "at": [
+    "scores/home-sweet-home:14 map:text"
    ]
   },
   {
@@ -5282,6 +5394,13 @@
    "text": "Hear the cycle",
    "at": [
     "panels/drift:22 button(label)"
+   ]
+  },
+  {
+   "id": "13798dce0d",
+   "text": "Em Bm Bm A# Bm G# Am",
+   "at": [
+    "scores/bach-wtc1-fugue-10:13 map:text"
    ]
   },
   {
@@ -5437,6 +5556,13 @@
    "text": "Clap the parts",
    "at": [
     "studios/rhythm-tintal:12 tapping(goal)"
+   ]
+  },
+  {
+   "id": "140729da89",
+   "text": "Eb B/Eb Ab Cm7 F7 Bb F7",
+   "at": [
+    "scores/chopin-prelude-19:15 map:text"
    ]
   },
   {
@@ -5936,6 +6062,13 @@
    "text": "The hi-hat divides every beat in half. That makes it easy to hear exactly where the extra kick comes in.",
    "at": [
     "tutorials/rock:54 map:why"
+   ]
+  },
+  {
+   "id": "15e0ffef9e",
+   "text": "Cm G Cm G Cm/D G7 Ab/G G G7 Ab Abmaj7 Cm Bm Cm",
+   "at": [
+    "scores/beethoven-pathetique-3:13 map:text"
    ]
   },
   {
@@ -6444,6 +6577,13 @@
    ]
   },
   {
+   "id": "17d82e1594",
+   "text": "G F# D7 Em A D G Am G D7 G",
+   "at": [
+    "scores/bach-goldberg-16:15 map:text"
+   ]
+  },
+  {
    "id": "17d9e5c0ed",
    "text": "A lighter recorded kit with a singing ride.",
    "at": [
@@ -6649,6 +6789,13 @@
    ]
   },
   {
+   "id": "1885c1e255",
+   "text": "G D G D A7 D A D Em D G C G D7 G",
+   "at": [
+    "scores/schumann-op68-04:14 map:text"
+   ]
+  },
+  {
    "id": "1889cf9327",
    "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
    "at": [
@@ -6692,6 +6839,13 @@
    "text": "The beeps were there all the time. A sound that another one hides is masked.",
    "at": [
     "studios/sound-masking:11 measuring(recap)"
+   ]
+  },
+  {
+   "id": "18cc1ba415",
+   "text": "D A Bm D Em7 A7 D F#m7 Bm C# A A A A7 D D",
+   "at": [
+    "scores/handel-aylesford-12:15 map:text"
    ]
   },
   {
@@ -7090,6 +7244,13 @@
    ]
   },
   {
+   "id": "1a1bf64aa4",
+   "text": "Gm D Gm Bb F7 Bb F7 A D7 C Bb F7 A Gm",
+   "at": [
+    "scores/beethoven-op79-2:13 map:text"
+   ]
+  },
+  {
    "id": "1a1e82cd39",
    "text": "Quintet Growl",
    "at": [
@@ -7378,6 +7539,13 @@
    ]
   },
   {
+   "id": "1b4a4bae06",
+   "text": "G D D G Em Am G Am Em F# G",
+   "at": [
+    "scores/bach-goldberg-06:15 map:text"
+   ]
+  },
+  {
    "id": "1b5037aac6",
    "text": "One moment of a string section held as long as the key.",
    "at": [
@@ -7505,6 +7673,13 @@
    "text": "A string, a pipe and a voice each hold a whole row of notes. Many scales begin with the nearest of them.",
    "at": [
     "studios/pitch-string:19 taking(recap)"
+   ]
+  },
+  {
+   "id": "1bbffc545c",
+   "text": "B F# Em F#m/B E F# C#m C#m7 F#",
+   "at": [
+    "scores/chopin-nocturne-op9-3:15 map:text"
    ]
   },
   {
@@ -7829,6 +8004,13 @@
     "wipes/96-pointed-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1cb8d11b4e",
+   "text": "C F Dm C Em G",
+   "at": [
+    "scores/easy-minuet:15 map:text"
+   ]
   },
   {
    "id": "1cbc47e79e",
@@ -8357,6 +8539,13 @@
    "max": 180
   },
   {
+   "id": "1e5b45918b",
+   "text": "E E7 Am E C E7 Am E",
+   "at": [
+    "scores/easy-fur-elise:15 map:text"
+   ]
+  },
+  {
    "id": "1e65779186",
    "text": "2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel.",
    "at": [
@@ -8424,6 +8613,13 @@
    "text": "Play C and then G, four times over.",
    "at": [
     "studios/chance-listener:12 counting(ask)"
+   ]
+  },
+  {
+   "id": "1eac1e7059",
+   "text": "G D Em Bm C G Gmaj7 G D A Em A",
+   "at": [
+    "scores/beethoven-op79-3:14 map:text"
    ]
   },
   {
@@ -8605,6 +8801,13 @@
     "studios/chance-row:14 reaching(goal)",
     "studios/rhythm-polymetre:13 tapping(goal)",
     "studios/words-overtone:12 choice(label)"
+   ]
+  },
+  {
+   "id": "1f5a1d5211",
+   "text": "F E Em Am Em",
+   "at": [
+    "scores/japan-otsue-bushi:13 map:text"
    ]
   },
   {
@@ -9031,6 +9234,13 @@
    "text": "Press Show me to open the devices of Keys. Press Replace and search for Distortion guitar, model. Press it to put it on Keys.",
    "at": [
     "tutorials/rock:64 map:ask"
+   ]
+  },
+  {
+   "id": "20d9a9b4bd",
+   "text": "Bb Bb Eb Gm7 F7 Bb Gm D Gm D Gm F",
+   "at": [
+    "scores/angels-from-the-realms:14 map:text"
    ]
   },
   {
@@ -9801,6 +10011,13 @@
    ]
   },
   {
+   "id": "236c1fc161",
+   "text": "G D A7 D G Am C D7 G",
+   "at": [
+    "scores/bach-goldberg-aria:14 map:text"
+   ]
+  },
+  {
    "id": "2370006ed0",
    "text": "Try Room kit, model for the short ring after each hit. Listen for how that ring fills the space after the snare on beat 2. A drier sound would leave a clearer gap before the next kick.",
    "at": [
@@ -10158,6 +10375,13 @@
    "text": "Which hand tells you where the beat is when the tune seems to jump ahead?",
    "at": [
     "repertoire/maple-leaf-rag:11 map:question"
+   ]
+  },
+  {
+   "id": "247978296d",
+   "text": "Am E Am E Am E",
+   "at": [
+    "scores/schumann-op68-08:14 map:text"
    ]
   },
   {
@@ -10773,6 +10997,13 @@
    ]
   },
   {
+   "id": "265f3cbbf2",
+   "text": "Bm Em Am C Am F Em",
+   "at": [
+    "scores/japan-dote-o-toruwa:13 map:text"
+   ]
+  },
+  {
    "id": "266349b39f",
    "text": "AMOUNT {k}",
    "at": [
@@ -10883,10 +11114,24 @@
    ]
   },
   {
+   "id": "26c756987c",
+   "text": "G D Em D G Em A G G",
+   "at": [
+    "scores/bach-goldberg-24:14 map:text"
+   ]
+  },
+  {
    "id": "26c952d69c",
    "text": "WEST 277 DELAY",
    "at": [
     "libraries/west200-shapers:193 @module"
+   ]
+  },
+  {
+   "id": "26cee49cb7",
+   "text": "Em G D G Bm",
+   "at": [
+    "scores/chopin-prelude-2:14 map:text"
    ]
   },
   {
@@ -11051,6 +11296,13 @@
     "theory/gyemyeonjo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "274c15adc6",
+   "text": "Gm Am Gm A Dm Bb Dm Am Eb7 D7 Gm Cm F# Gm A7 Dm Gm C# Gm",
+   "at": [
+    "scores/bach-wtc1-fugue-16:14 map:text"
+   ]
   },
   {
    "id": "274e6e3d1b",
@@ -11240,6 +11492,13 @@
    ]
   },
   {
+   "id": "27d35de1b1",
+   "text": "C Dm G C Dm C G7 C",
+   "at": [
+    "scores/czerny-op821-01:13 map:text"
+   ]
+  },
+  {
    "id": "27d5d1594b",
    "text": "Call and answer: one voice calls, and a group answers with the same words of music each time.",
    "at": [
@@ -11255,6 +11514,13 @@
     "studios/colour-buzz:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "27dfb9ec23",
+   "text": "Bb F Bb Gm C F F Bb Bb",
+   "at": [
+    "scores/untreue:14 map:text"
+   ]
   },
   {
    "id": "27dfc8f6ac",
@@ -11445,6 +11711,13 @@
    ]
   },
   {
+   "id": "28def3a6f4",
+   "text": "C Fm Eb C Fm Em Cm Bm C Db B E Fm Bbm",
+   "at": [
+    "scores/bach-wtc1-fugue-12:14 map:text"
+   ]
+  },
+  {
    "id": "28df40188c",
    "text": "Half as fast",
    "at": [
@@ -11511,6 +11784,13 @@
    ]
   },
   {
+   "id": "291e74f76f",
+   "text": "C Am7 C C Cmaj7 Db G7 G7 Em G7",
+   "at": [
+    "scores/kuhlau-op20-1-rondo:13 map:text"
+   ]
+  },
+  {
    "id": "292088fd33",
    "text": "Now give the second player the sound furthest from the horn.",
    "at": [
@@ -11529,6 +11809,13 @@
    "text": "Home on D",
    "at": [
     "studios/pitch-seven:14 homing(goal)"
+   ]
+  },
+  {
+   "id": "2941f38dbc",
+   "text": "F Em F Gm Am C7 F Gm Am C",
+   "at": [
+    "scores/clementi-op42-09:16 map:text"
    ]
   },
   {
@@ -11684,6 +11971,13 @@
    "text": "Give it its place",
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
+   ]
+  },
+  {
+   "id": "29c6d0ea56",
+   "text": "F Bb F C7 F F Dm E Dm E Dm",
+   "at": [
+    "scores/mendelssohn-op85-1:14 map:text"
    ]
   },
   {
@@ -12122,6 +12416,13 @@
    ]
   },
   {
+   "id": "2b1f4d0d6d",
+   "text": "Bb Eb Bb Gm F7 Dm F7 Bb Dm Fmaj7 Bbmaj7 F Gm C7 F",
+   "at": [
+    "scores/annchen-von-tharau:16 map:text"
+   ]
+  },
+  {
    "id": "2b218a8a6a",
    "text": "Set the number of frames passing the gate each second",
    "at": [
@@ -12179,6 +12480,13 @@
    "text": "Ab Cm Db F Db Db F Db",
    "at": [
     "scores/chopin-minute-waltz:20 map:text"
+   ]
+  },
+  {
+   "id": "2b5685d8f9",
+   "text": "D Bm A C# D F#m G D G Dmaj7 C# D G C# D A D",
+   "at": [
+    "scores/first-nowell:14 map:text"
    ]
   },
   {
@@ -12278,6 +12586,13 @@
    "text": "You get to know the notes of the raga first. The composed tune comes last. An alap can take an hour.",
    "at": [
     "studios/form-alap:13 ordering(recap)"
+   ]
+  },
+  {
+   "id": "2ba31d816b",
+   "text": "G F#m Em Gmaj7 C Em7 D7 C D G F#m Em A7 D Em7 D A D",
+   "at": [
+    "scores/handel-aylesford-03:15 map:text"
    ]
   },
   {
@@ -12469,6 +12784,13 @@
    "text": "Sweep the filter",
    "at": [
     "tutorials/acid:95 map:goal"
+   ]
+  },
+  {
+   "id": "2c70c29f7d",
+   "text": "G G G/B Gmaj7 D G G G/B D/B",
+   "at": [
+    "scores/clementi-op42-20:15 map:text"
    ]
   },
   {
@@ -12780,6 +13102,13 @@
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
     "presets/guitar:603 map:about"
+   ]
+  },
+  {
+   "id": "2d85beb87a",
+   "text": "C G Am G G7 C Dm C G7 C G7 C D7 C Em",
+   "at": [
+    "scores/mendelssohn-op102-3:14 map:text"
    ]
   },
   {
@@ -14047,6 +14376,13 @@
    "max": 180
   },
   {
+   "id": "313c59d1ac",
+   "text": "C Dm",
+   "at": [
+    "scores/easy-surprise-symphony:14 map:text"
+   ]
+  },
+  {
    "id": "313fefa12f",
    "text": "One bar is marked. Move its note so the voices go opposite ways.",
    "at": [
@@ -14184,6 +14520,13 @@
     "lines/lofi:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "31a3a1fb35",
+   "text": "F Dm G Dm Am Dm7 G Am",
+   "at": [
+    "scores/john-barleycorn:14 map:text"
+   ]
   },
   {
    "id": "31a46736d9",
@@ -14615,6 +14958,13 @@
    "max": 80
   },
   {
+   "id": "33358e6136",
+   "text": "Bb F Bb/C F Bb/C F Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-12:14 map:text"
+   ]
+  },
+  {
    "id": "333db7ba7b",
    "text": "Sung quietly, close to the microphone: that is part of the style too.",
    "at": [
@@ -14734,6 +15084,13 @@
    "text": "Choose Daychovo: 2, 2, 2 and 3.",
    "at": [
     "studios/rhythm-aksak:14 changing(ask)"
+   ]
+  },
+  {
+   "id": "339c420db3",
+   "text": "Db Ab Bb Ab G Ab7 Gb/Ab Db Bbm/Ab Ebm Ab7/F Db Bbm Ab",
+   "at": [
+    "scores/bach-wtc1-fugue-3:14 map:text"
    ]
   },
   {
@@ -15412,6 +15769,13 @@
    "max": 180
   },
   {
+   "id": "35c00019ea",
+   "text": "G D Em A7 D G Am D G",
+   "at": [
+    "scores/bach-goldberg-01:14 map:text"
+   ]
+  },
+  {
    "id": "35c48dc9ca",
    "text": "One note became several, like a struck bar or a bell. Many gongs and metal bars have partials that are not whole multiples.",
    "at": [
@@ -15474,6 +15838,13 @@
    "max": 40
   },
   {
+   "id": "35eb2dfb63",
+   "text": "Bb Gm Dbm Gm",
+   "at": [
+    "scores/beethoven-appassionata-3:13 map:text"
+   ]
+  },
+  {
    "id": "35fde42f33",
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
@@ -15485,6 +15856,13 @@
    "text": "Hear the bass go",
    "at": [
     "studios/form-drop:15 tapping_starts(goal)"
+   ]
+  },
+  {
+   "id": "360681b28e",
+   "text": "F C C F Bb C C D C C7/F F Dm/G C/Bb",
+   "at": [
+    "scores/schumann-op68-26:15 map:text"
    ]
   },
   {
@@ -15549,6 +15927,13 @@
    ]
   },
   {
+   "id": "363c1892ea",
+   "text": "C G C G Am G7 C F C",
+   "at": [
+    "scores/burgmuller-op100-04:13 map:text"
+   ]
+  },
+  {
    "id": "3641eeb21d",
    "text": "EACH NOTE REPEATED, TIME APART, EACH REPEAT SOFTER AND SOME SEMITONES ON",
    "at": [
@@ -15574,7 +15959,7 @@
    "id": "3656de9efe",
    "text": "Dm Bb F E F Gm7 C F A Dm A7 Dm Bb F E F Gm7 C F A Dm A7",
    "at": [
-    "scores/bach-o-haupt:22 map:text"
+    "scores/bach-o-haupt:14 map:text"
    ]
   },
   {
@@ -16354,6 +16739,13 @@
    "max": 14
   },
   {
+   "id": "38c9d63ff5",
+   "text": "F C F G7 Dm7 C F C F G7 Dm7 C",
+   "at": [
+    "scores/des-kindleins-wiegenlied:16 map:text"
+   ]
+  },
+  {
    "id": "38cb3c55e5",
    "text": "Slide it up to the mark at 400.",
    "at": [
@@ -17092,6 +17484,13 @@
    "text": "High, mid and low are tones. In Nigeria teachers call them mi, re and do.",
    "at": [
     "studios/words-tone:12 changing(recap)"
+   ]
+  },
+  {
+   "id": "3aba196ada",
+   "text": "Gb Bbm F7 Bbm F/Eb Bbm Db Eb Db Gb",
+   "at": [
+    "scores/chopin-nocturne-op9-1:14 map:text"
    ]
   },
   {
@@ -17892,6 +18291,13 @@
    ]
   },
   {
+   "id": "3d55e2dbb3",
+   "text": "G F#m Em D/E G7 Am Em D7 Gmaj7",
+   "at": [
+    "scores/bach-goldberg-17:15 map:text"
+   ]
+  },
+  {
    "id": "3d59a1aa13",
    "text": "Put the kick on one and three, the snare on two and four, and the hats on every eighth note.",
    "at": [
@@ -17946,6 +18352,13 @@
    "text": "Choose G major",
    "at": [
     "tutorials/minuet:27 map:goal"
+   ]
+  },
+  {
+   "id": "3d9024a83d",
+   "text": "Am C G7 C Am C G7 C",
+   "at": [
+    "scores/burgmuller-op100-06:13 map:text"
    ]
   },
   {
@@ -18276,6 +18689,13 @@
    ]
   },
   {
+   "id": "3f21ace653",
+   "text": "F Gm Cmaj7 C F Gm F Cmaj7 Fmaj7",
+   "at": [
+    "scores/czerny-op821-08:14 map:text"
+   ]
+  },
+  {
    "id": "3f2315ae87",
    "text": "Unknown studio tool {id}",
    "at": [
@@ -18583,6 +19003,13 @@
    ]
   },
   {
+   "id": "40574916bd",
+   "text": "Bb Eb Bb Eb Bb",
+   "at": [
+    "scores/sally-in-our-alley:14 map:text"
+   ]
+  },
+  {
    "id": "40578e39ee",
    "text": "GRAVEL: a cube of {len(c.frames)} waves",
    "at": [
@@ -18782,6 +19209,13 @@
    "max": 40
   },
   {
+   "id": "41007bb233",
+   "text": "G D D A7 D D7 G C Am D D7 G",
+   "at": [
+    "scores/bach-goldberg-18:15 map:text"
+   ]
+  },
+  {
    "id": "410ac14559",
    "text": "Five long gaps and two short ones. The white keys of a piano lie the same way.",
    "at": [
@@ -18915,6 +19349,13 @@
     "theory/shur:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "417f6b7456",
+   "text": "G C F#/G G A7 D A Dmaj7 E# Am C",
+   "at": [
+    "scores/bach-wtc1-prelude-15:14 map:text"
+   ]
   },
   {
    "id": "4180528469",
@@ -19213,6 +19654,13 @@
    "max": 180
   },
   {
+   "id": "4247f3a6ba",
+   "text": "C E C E C E Am",
+   "at": [
+    "scores/japan-ukiyo-bushi:13 map:text"
+   ]
+  },
+  {
    "id": "42597b393a",
    "text": "An octave under the bassoon.",
    "at": [
@@ -19386,6 +19834,13 @@
    ]
   },
   {
+   "id": "430baea66d",
+   "text": "C C7 F C7 F D7 Gm Gm Dm Bb F C7 F C7 F",
+   "at": [
+    "scores/tchaikovsky-russian-song:14 map:text"
+   ]
+  },
+  {
    "id": "430d2b3658",
    "text": "A drawn wave that steps through several shapes.",
    "at": [
@@ -19404,6 +19859,13 @@
    "text": "Take parts out, or add them, until you have A, B, A.",
    "at": [
     "studios/form-again:16 ordering(ask)"
+   ]
+  },
+  {
+   "id": "4327773b23",
+   "text": "C Dm C/D C Bm D D7/G",
+   "at": [
+    "scores/bach-wtc2-fugue-1:13 map:text"
    ]
   },
   {
@@ -19842,6 +20304,13 @@
    "max": 40
   },
   {
+   "id": "44d5be4a7d",
+   "text": "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm A D C#7 F#m",
+   "at": [
+    "scores/vom-himmel-hoch:16 map:text"
+   ]
+  },
+  {
    "id": "44db444f69",
    "text": "Two metres at once",
    "at": [
@@ -20060,6 +20529,13 @@
    ]
   },
   {
+   "id": "455069a321",
+   "text": "C C F# Fm C F# G G7 C",
+   "at": [
+    "scores/burgmuller-op100-11:13 map:text"
+   ]
+  },
+  {
    "id": "455673bbb8",
    "text": "Snap",
    "at": [
@@ -20130,6 +20606,13 @@
    "text": "Loud",
    "at": [
     "studios/sound-near:13 one_way(label)"
+   ]
+  },
+  {
+   "id": "45a4f20f18",
+   "text": "F7 Bbm Ebm Ab/Bb Bb A",
+   "at": [
+    "scores/chopin-prelude-16:14 map:text"
    ]
   },
   {
@@ -20507,6 +20990,13 @@
    ]
   },
   {
+   "id": "46f6abebea",
+   "text": "Db Bbm Eb Gb C A",
+   "at": [
+    "scores/chopin-nocturne-op27-2:14 map:text"
+   ]
+  },
+  {
    "id": "4709a2bb58",
    "text": "WEST CABINET BELL: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
    "at": [
@@ -20864,6 +21354,13 @@
    ]
   },
   {
+   "id": "484eaa0f32",
+   "text": "G Em Dm Em G Em",
+   "at": [
+    "scores/london-bridge:15 map:text"
+   ]
+  },
+  {
    "id": "4869ba5549",
    "text": "Choose the player who adds notes.",
    "at": [
@@ -21210,10 +21707,24 @@
    ]
   },
   {
+   "id": "49d5563282",
+   "text": "G D Em D G C D7 G",
+   "at": [
+    "scores/bach-goldberg-05:14 map:text"
+   ]
+  },
+  {
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
     "presets/keys:331 map:about"
+   ]
+  },
+  {
+   "id": "49dde0cc60",
+   "text": "F F C7 F Am7 C G7 C",
+   "at": [
+    "scores/chopin-prelude-23:14 map:text"
    ]
   },
   {
@@ -21310,6 +21821,13 @@
    "text": "Tap the last note of each four.",
    "at": [
     "studios/writing-skeleton:12 tapped(ask)"
+   ]
+  },
+  {
+   "id": "4a2da8fc71",
+   "text": "Fmaj7 Am G7/A Dm Am Dm Am Dm Fmaj7 E7 Am",
+   "at": [
+    "scores/schumann-op68-25:15 map:text"
    ]
   },
   {
@@ -21420,6 +21938,13 @@
     "racks/promenade-organist:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4abf42fb2b",
+   "text": "Cm Cm A A",
+   "at": [
+    "scores/burgmuller-op100-15:13 map:text"
+   ]
   },
   {
    "id": "4ac973b852",
@@ -21744,6 +22269,13 @@
    "text": "Put iv and v between the two homes.",
    "at": [
     "studios/chords-minor:15 filling(ask)"
+   ]
+  },
+  {
+   "id": "4beef11e08",
+   "text": "G D G Em7 G D G7 A G",
+   "at": [
+    "scores/beethoven-op49-2-1:14 map:text"
    ]
   },
   {
@@ -22133,6 +22665,13 @@
    ]
   },
   {
+   "id": "4d26d57f2d",
+   "text": "G D Em D G C D G Em D Em7 A D G",
+   "at": [
+    "scores/bach-goldberg-30:15 map:text"
+   ]
+  },
+  {
    "id": "4d2c411432",
    "text": "A second take a little late and out of tune.",
    "at": [
@@ -22175,6 +22714,13 @@
     "racks/tandem-freewheel:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4d67ca1956",
+   "text": "C G G G7 Am C C G G G7 Am C",
+   "at": [
+    "scores/clementi-op42-03:15 map:text"
+   ]
   },
   {
    "id": "4d6c02428c",
@@ -22289,6 +22835,13 @@
    "text": "Leave 5, 6, 9, 13 and 14 empty in the first line. On the second box put C3, D#3, C3, G3 and A#3 there.",
    "at": [
     "studios/acid-line:94 step(ask)"
+   ]
+  },
+  {
+   "id": "4e06254b04",
+   "text": "F Gm7 C F C Dm F C A F Em C",
+   "at": [
+    "scores/handel-aylesford-14:15 map:text"
    ]
   },
   {
@@ -22564,6 +23117,13 @@
    ]
   },
   {
+   "id": "4ee3948379",
+   "text": "Em Am Em Am Em B7 Em Bm F#7 Bm",
+   "at": [
+    "scores/burgmuller-op100-18:13 map:text"
+   ]
+  },
+  {
    "id": "4ee9fb2e1a",
    "text": "A voice: folds that open and shut at the key, and a mouth of four resonances. JAW opens it (ee to ah), TONGUE brings it",
    "at": [
@@ -22749,6 +23309,13 @@
    ]
   },
   {
+   "id": "4fb8d14f3e",
+   "text": "Em F# D# B7 Em F# Bm/G Em7 Am D7 G Cmaj7 F#",
+   "at": [
+    "scores/bach-wtc1-prelude-10:14 map:text"
+   ]
+  },
+  {
    "id": "4fba657a25",
    "text": "Variations",
    "at": [
@@ -22764,6 +23331,13 @@
    "text": "Note Stretch 0% (1/64th)",
    "at": [
     "libraries/transform-lanes:38 map:title"
+   ]
+  },
+  {
+   "id": "4fc5066cf0",
+   "text": "Gm A D7 A Cm7 A C Gm Eb7 Dmaj7 C#7 Cmaj7 C#7 Cmaj7",
+   "at": [
+    "scores/chopin-prelude-22:15 map:text"
    ]
   },
   {
@@ -23109,7 +23683,7 @@
    "id": "50b9579083",
    "text": "Bb F7 Bb Eb Bb Eb Bb",
    "at": [
-    "scores/stille-nacht:21 map:text"
+    "scores/stille-nacht:14 map:text"
    ]
   },
   {
@@ -23245,6 +23819,13 @@
    ]
   },
   {
+   "id": "50fa1559a9",
+   "text": "Am7 G7 Am7 Cmaj7 Fmaj7 F# Em G7",
+   "at": [
+    "scores/chopin-prelude-1:14 map:text"
+   ]
+  },
+  {
    "id": "510140f868",
    "text": "Long notes",
    "at": [
@@ -23346,6 +23927,13 @@
    "text": "Four beats take just under two seconds. That’s how long your bass pattern will last.",
    "at": [
     "tutorials/acid:16 map:recap"
+   ]
+  },
+  {
+   "id": "515d7dfff0",
+   "text": "D Em7 A7 D E/D A Bm7 E7 A B/A Em F# D",
+   "at": [
+    "scores/bach-wtc1-prelude-5:14 map:text"
    ]
   },
   {
@@ -23687,6 +24275,13 @@
    ]
   },
   {
+   "id": "5280880048",
+   "text": "G Bm Em G C Am G A7 Em Fmaj7 C A7 D F#m7 D",
+   "at": [
+    "scores/bach-goldberg-09:15 map:text"
+   ]
+  },
+  {
    "id": "52896e4c22",
    "text": "Three operators with the recorded vibraphone's bar.",
    "at": [
@@ -23778,6 +24373,13 @@
    "text": "DRIVEN INTO A SMALL CLOSED BOX",
    "at": [
     "effects/patch-cab-sim:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "52d9414f39",
+   "text": "Eb E Eb D Gm/F# D/F# Gm/F# Cm/D Gm Gm",
+   "at": [
+    "scores/bach-goldberg-15:15 map:text"
    ]
   },
   {
@@ -23981,6 +24583,13 @@
    ]
   },
   {
+   "id": "5377f46922",
+   "text": "Am Bm Am7 Em Em C B Bm E7 Am E7 Am",
+   "at": [
+    "scores/bach-wtc1-fugue-20:13 map:text"
+   ]
+  },
+  {
    "id": "537cc2b5e5",
    "text": "Quintet Frost",
    "at": [
@@ -24015,6 +24624,13 @@
    "text": "Make a variation",
    "at": [
     "libraries/studio:58 map:title"
+   ]
+  },
+  {
+   "id": "53a7386747",
+   "text": "C Em Am",
+   "at": [
+    "scores/easy-brahms-lullaby:15 map:text"
    ]
   },
   {
@@ -24407,6 +25023,13 @@
    "text": "Make it a riff",
    "at": [
     "tutorials/rock:79 map:goal"
+   ]
+  },
+  {
+   "id": "548c2645d3",
+   "text": "Bm C# F#m C# F#7 Bm Em7 F# E F# Bm F#m Em D Gmaj7 Em A7 Bm Em A D E A B Em",
+   "at": [
+    "scores/bach-wtc1-prelude-24:15 map:text"
    ]
   },
   {
@@ -25098,6 +25721,13 @@
    ]
   },
   {
+   "id": "570164f4c3",
+   "text": "F C Dm G Am",
+   "at": [
+    "scores/japan-sedo-no-danbatake:14 map:text"
+   ]
+  },
+  {
    "id": "570470d6a9",
    "text": "Starting a quarter of the way across leaves enough room to see the circle move towards the centre.",
    "at": [
@@ -25766,6 +26396,13 @@
    ]
   },
   {
+   "id": "59b4de38bb",
+   "text": "G D/G A7 D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-07:14 map:text"
+   ]
+  },
+  {
    "id": "59b5484c1a",
    "text": "Sixteen wings near one note.",
    "at": [
@@ -26063,6 +26700,13 @@
    "text": "A long falling kick, a snapping snare and ticking hats, all synthesised.",
    "at": [
     "presets/electronic:11 map:about"
+   ]
+  },
+  {
+   "id": "5adb10cda3",
+   "text": "E B E A D# G#m7 C#m7 F#m7 B B G#m/C# D#m D# E B G C Gm C7 A C# A#m E G# G#m",
+   "at": [
+    "scores/chopin-prelude-9:15 map:text"
    ]
   },
   {
@@ -26736,6 +27380,13 @@
    ]
   },
   {
+   "id": "5ce31c1a77",
+   "text": "C G7 C Dm C G7 C",
+   "at": [
+    "scores/czerny-op821-02:13 map:text"
+   ]
+  },
+  {
    "id": "5cec6fd843",
    "text": "Bamboo warmth",
    "at": [
@@ -26747,6 +27398,20 @@
    "text": "A hole for the tune",
    "at": [
     "studios/sound-masking:15 setting(goal)"
+   ]
+  },
+  {
+   "id": "5cfe2f1b8d",
+   "text": "F C7 C F F Gm C7 F",
+   "at": [
+    "scores/czerny-op821-05:13 map:text"
+   ]
+  },
+  {
+   "id": "5d05300e74",
+   "text": "Bb Am Bb",
+   "at": [
+    "scores/der-mond-ist-aufgegangen:14 map:text"
    ]
   },
   {
@@ -27488,12 +28153,26 @@
    ]
   },
   {
+   "id": "5f4853ed87",
+   "text": "G C C Am/G D7/G G Gmaj7",
+   "at": [
+    "scores/beethoven-op79-1:13 map:text"
+   ]
+  },
+  {
    "id": "5f4c104ae5",
    "text": "Let the shutters sweep across the screen. Set Delay to zero for a single flash of colour on each turn.",
    "at": [
     "pictures/shutters:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5f5859dfa2",
+   "text": "F Gm/F C7 F F Dm C G7 C7",
+   "at": [
+    "scores/burgmuller-op100-05:13 map:text"
+   ]
   },
   {
    "id": "5f58e9a0ad",
@@ -27922,6 +28601,13 @@
    "text": "Silence the bass in part 3 only.",
    "at": [
     "studios/form-again:15 layering(ask)"
+   ]
+  },
+  {
+   "id": "60dde015e6",
+   "text": "Am B E Am E7 F E Am",
+   "at": [
+    "scores/handel-aylesford-19:14 map:text"
    ]
   },
   {
@@ -28609,6 +29295,13 @@
    ]
   },
   {
+   "id": "62c75d3a13",
+   "text": "G D Em D7 G C D G",
+   "at": [
+    "scores/bach-goldberg-14:14 map:text"
+   ]
+  },
+  {
    "id": "62cfdbe715",
    "text": "Gutgeori: four swaying beats of three.",
    "at": [
@@ -29012,6 +29705,13 @@
    "max": 180
   },
   {
+   "id": "64165c3d41",
+   "text": "Em D Em D D G C Am7 D D D7 D G",
+   "at": [
+    "scores/bach-goldberg-22:15 map:text"
+   ]
+  },
+  {
    "id": "641b3e678d",
    "text": "Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.",
    "at": [
@@ -29085,10 +29785,24 @@
    ]
   },
   {
+   "id": "644ddb5bde",
+   "text": "G G C G Am G D7 G",
+   "at": [
+    "scores/clementi-op42-18:15 map:text"
+   ]
+  },
+  {
    "id": "64527c8829",
    "text": "The clarinet is a pipe closed at one end, so its odd partials are the strong ones. That makes it sound hollow.",
    "at": [
     "studios/colour-voice:15 giving_sound(recap)"
+   ]
+  },
+  {
+   "id": "645c7ee0de",
+   "text": "F C7 C7 F D7 Gm C7 F",
+   "at": [
+    "scores/burgmuller-op100-08:13 map:text"
    ]
   },
   {
@@ -29772,6 +30486,13 @@
    ]
   },
   {
+   "id": "6640964b93",
+   "text": "F F F C Gm F C7 F F7 D7 G Gm F Am",
+   "at": [
+    "scores/o-little-town:14 map:text"
+   ]
+  },
+  {
    "id": "6643a8fef4",
    "text": "Change four places in what the leader sings.",
    "at": [
@@ -30176,6 +30897,13 @@
    ]
   },
   {
+   "id": "67b9ead106",
+   "text": "Fm Db/F Fm C7 Fm Db Fm C7 Fm Eb7 Ab Eb7 Ab Eb7 C/Ab Db7",
+   "at": [
+    "scores/beethoven-op2-1-4:14 map:text"
+   ]
+  },
+  {
    "id": "67bd18b4dc",
    "text": "A drum heard through lake ice: high notes reach you first, so every blow falls. The wheel is how much ice.",
    "at": [
@@ -30353,6 +31081,13 @@
     "theory/sevens:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6867f8c13f",
+   "text": "C G7 Am Dm C G C F C G7 C",
+   "at": [
+    "scores/czerny-op821-03:13 map:text"
+   ]
   },
   {
    "id": "686b7ad40c",
@@ -31467,6 +32202,13 @@
    ]
   },
   {
+   "id": "6bd1662425",
+   "text": "Em D D7 G F# G F# F#7 Bm A#",
+   "at": [
+    "scores/beethoven-op90-1:13 map:text"
+   ]
+  },
+  {
    "id": "6bd321cfdc",
    "text": "Quiet notes come back soon and loud ones late, and now and then something goes wrong.",
    "at": [
@@ -31769,6 +32511,13 @@
    ]
   },
   {
+   "id": "6d1e093185",
+   "text": "D Em D G D G D",
+   "at": [
+    "scores/stille-nacht-first:13 map:text"
+   ]
+  },
+  {
    "id": "6d1fdcd724",
    "text": "Follow each of the four bells. Look at its line and listen for it.",
    "at": [
@@ -31886,6 +32635,13 @@
    "text": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
    "at": [
     "libraries/euro-control:214 @module about"
+   ]
+  },
+  {
+   "id": "6d7d872862",
+   "text": "C C7 F Dm7 C C7 F C7",
+   "at": [
+    "scores/burgmuller-op100-17:13 map:text"
    ]
   },
   {
@@ -32270,6 +33026,13 @@
     "studios/rhythm-usul:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6ec32c3186",
+   "text": "F C Am F F Gm7 Dm7 C7 F",
+   "at": [
+    "scores/czerny-op821-10:14 map:text"
+   ]
   },
   {
    "id": "6ec3966d46",
@@ -33361,6 +34124,13 @@
    ]
   },
   {
+   "id": "71f11170b6",
+   "text": "Em Dm",
+   "at": [
+    "scores/hickory-dickory-dock:15 map:text"
+   ]
+  },
+  {
    "id": "71f249e3af",
    "text": "A string section as a cube of waves, two voices wide.",
    "at": [
@@ -33441,12 +34211,26 @@
    ]
   },
   {
+   "id": "72165d663a",
+   "text": "Ab Cm Gm F# Eb Fm Eb G Fm Cm Cm B",
+   "at": [
+    "scores/bach-wtc1-fugue-2:14 map:text"
+   ]
+  },
+  {
    "id": "7219191883",
    "text": "Doors In",
    "at": [
     "wipes/17-doors-in:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "721c1ff706",
+   "text": "E Dm Bm Am",
+   "at": [
+    "scores/japan-kayo-kami:13 map:text"
+   ]
   },
   {
    "id": "721f15850a",
@@ -33559,6 +34343,13 @@
    ]
   },
   {
+   "id": "72c005c748",
+   "text": "C Am G D C F C",
+   "at": [
+    "scores/happy-birthday:15 map:text"
+   ]
+  },
+  {
    "id": "72cf1da87d",
    "text": "Whose turn is it?",
    "at": [
@@ -33570,6 +34361,13 @@
    "text": "Twin shells, snappy HP noise.",
    "at": [
     "presets/recipes:33 map:about"
+   ]
+  },
+  {
+   "id": "72ddfdc624",
+   "text": "C Em G C G C",
+   "at": [
+    "scores/frere-jacques:15 map:text"
    ]
   },
   {
@@ -34016,6 +34814,13 @@
    ]
   },
   {
+   "id": "74b523f682",
+   "text": "Em Am G Am F A7 Dm C Dm A A7",
+   "at": [
+    "scores/bach-wtc1-fugue-6:13 map:text"
+   ]
+  },
+  {
    "id": "74b5f25c3b",
    "text": "A recorded ocean drum, rolled slowly.",
    "at": [
@@ -34042,6 +34847,13 @@
    "text": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the",
    "at": [
     "libraries/hundred:185 @module about"
+   ]
+  },
+  {
+   "id": "74be361b3e",
+   "text": "E7 A D A G# A Bm E7 Amaj7 G# A C#m7 E7 F#m7 E",
+   "at": [
+    "scores/handel-aylesford-18:15 map:text"
    ]
   },
   {
@@ -34690,6 +35502,13 @@
    ]
   },
   {
+   "id": "76c8ac7496",
+   "text": "G D7 G Am G D7 G",
+   "at": [
+    "scores/czerny-op821-16:13 map:text"
+   ]
+  },
+  {
    "id": "76cdac9309",
    "text": "Lydian: a major scale with a high fourth.",
    "at": [
@@ -34724,6 +35543,13 @@
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
     "libraries/east:123 @module about"
+   ]
+  },
+  {
+   "id": "76eaf68e5e",
+   "text": "G C Dm G C",
+   "at": [
+    "scores/polly-put-the-kettle-on:15 map:text"
    ]
   },
   {
@@ -34799,6 +35625,13 @@
    "text": "Organ drawbar tone",
    "at": [
     "libraries/gm-bank:354 control(tip)"
+   ]
+  },
+  {
+   "id": "773f2cf625",
+   "text": "F Dm7 F C F",
+   "at": [
+    "scores/schumann-op68-07:14 map:text"
    ]
   },
   {
@@ -35003,6 +35836,13 @@
    ]
   },
   {
+   "id": "77dfecbf10",
+   "text": "C G G7 G7 C Dm G",
+   "at": [
+    "scores/kuhlau-op20-1-allegro:13 map:text"
+   ]
+  },
+  {
    "id": "77e7e78b05",
    "text": "ROOT",
    "at": [
@@ -35066,6 +35906,13 @@
    "text": "Here is a tune. Start it two bars higher.",
    "at": [
     "studios/pitch-sevens:12 shifting(ask)"
+   ]
+  },
+  {
+   "id": "783a1b3027",
+   "text": "F Am7 C7 C7 Gm Am F D Fmaj7 F G7 C",
+   "at": [
+    "scores/kuhlau-op20-1-andante:14 map:text"
    ]
   },
   {
@@ -35460,6 +36307,13 @@
    "max": 180
   },
   {
+   "id": "796db17aaf",
+   "text": "Em Em Am Bm F C Am",
+   "at": [
+    "scores/japan-horete-kayouni:14 map:text"
+   ]
+  },
+  {
    "id": "7973f8facd",
    "text": "Diag R",
    "at": [
@@ -35644,6 +36498,13 @@
     "theory/two-pipers:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7a3a95202c",
+   "text": "Gm F# Dm E Cm D7 Gm Ab D Gm Gm F/D Dm/Bb Gm A Dm Eb Dm Gm D",
+   "at": [
+    "scores/bach-goldberg-21:15 map:text"
+   ]
   },
   {
    "id": "7a3ffd9a70",
@@ -35907,6 +36768,13 @@
    ]
   },
   {
+   "id": "7b536caeab",
+   "text": "Am C/A C B E Am C/A C B",
+   "at": [
+    "scores/schumann-op68-06:14 map:text"
+   ]
+  },
+  {
    "id": "7b5d00b025",
    "text": "The quick change",
    "at": [
@@ -36027,6 +36895,13 @@
     "studios/rhythm-usul:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "7bcaa19408",
+   "text": "C#m Bm A G# A G F#m E# F#m E D Amaj7 G# G# C#m D#m C#m G# G# E",
+   "at": [
+    "scores/chopin-prelude-op45:14 map:text"
+   ]
   },
   {
    "id": "7bd0d05e4d",
@@ -36485,6 +37360,13 @@
    ]
   },
   {
+   "id": "7d111c2f49",
+   "text": "Fmaj7 F Bb C F C F C7 F C7",
+   "at": [
+    "scores/anna-magdalena-113:14 map:text"
+   ]
+  },
+  {
    "id": "7d196b86e7",
    "text": "Now give the stranger a page with lines.",
    "at": [
@@ -36872,6 +37754,13 @@
    ]
   },
   {
+   "id": "7e3ea29a88",
+   "text": "Db Gb Db Ab Ab Db Db Gb Db Ab Ab7 Db/Gb",
+   "at": [
+    "scores/beethoven-appassionata-2:14 map:text"
+   ]
+  },
+  {
    "id": "7e432dedb7",
    "text": "Be the second piper",
    "at": [
@@ -36915,6 +37804,13 @@
    ]
   },
   {
+   "id": "7e6cb1f7ac",
+   "text": "G A D Em7 A D G Am7 G7 Am7 Bm A7 G A7 D G D",
+   "at": [
+    "scores/bach-goldberg-28:15 map:text"
+   ]
+  },
+  {
    "id": "7e6f9cc095",
    "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
    "at": [
@@ -36933,6 +37829,13 @@
    "text": "LAST",
    "at": [
     "libraries/euro-tools:184 count(label)"
+   ]
+  },
+  {
+   "id": "7e7e15716a",
+   "text": "G C G D Em Am B E7 A7 D7 G D7 G C A7 D D",
+   "at": [
+    "scores/tchaikovsky-morning-prayer:14 map:text"
    ]
   },
   {
@@ -37131,6 +38034,13 @@
    "text": "Your own tune",
    "at": [
     "studios/words-tone:17 writing(goal)"
+   ]
+  },
+  {
+   "id": "7f67cd2674",
+   "text": "Em Dm Am G7 Em",
+   "at": [
+    "scores/japan-fuku-ju-so:13 map:text"
    ]
   },
   {
@@ -37382,6 +38292,13 @@
    "text": "Turn the twelfth down until it is no longer a note: between 25 and 45.",
    "at": [
     "studios/colour-doubling:14 weighing(ask)"
+   ]
+  },
+  {
+   "id": "8039314069",
+   "text": "F C7 F F7 Bb F C7 F",
+   "at": [
+    "scores/czerny-op821-06:13 map:text"
    ]
   },
   {
@@ -38381,6 +39298,13 @@
    ]
   },
   {
+   "id": "83dd274397",
+   "text": "Dm F/D Dm",
+   "at": [
+    "scores/chopin-prelude-24:14 map:text"
+   ]
+  },
+  {
    "id": "83e27b6147",
    "text": "A brass tangent pressed on a string.",
    "at": [
@@ -38782,6 +39706,13 @@
    ]
   },
   {
+   "id": "8574502ffc",
+   "text": "Cmaj7 Em B C B7 Am B E B G7 F# F#7 Bm D F# F#7",
+   "at": [
+    "scores/chopin-nocturne-op72-1:15 map:text"
+   ]
+  },
+  {
    "id": "857e215115",
    "text": "That is lancaran, whole.",
    "at": [
@@ -38847,6 +39778,13 @@
     "wipes/26-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "85a9458f77",
+   "text": "Ab Eb Ab Bbm Eb7 Ab Fm7 Bbm Db Eb7",
+   "at": [
+    "scores/bach-wtc1-prelude-17:14 map:text"
+   ]
   },
   {
    "id": "85a9e817b0",
@@ -39281,6 +40219,13 @@
    ]
   },
   {
+   "id": "87289d0ae3",
+   "text": "Ab G Fm C7 Fm C Fm Fm7 Bbm7 Ab Eb7 Ab Eb",
+   "at": [
+    "scores/beethoven-op2-1-3:14 map:text"
+   ]
+  },
+  {
    "id": "872aef917f",
    "text": "Lips buzz a slide tube joined to an organ pipe.",
    "at": [
@@ -39595,6 +40540,13 @@
    "at": [
     "libraries/euro-models:15 pot(label)",
     "libraries/euro-models:132 pot(label)"
+   ]
+  },
+  {
+   "id": "880b460ff4",
+   "text": "Am G7",
+   "at": [
+    "scores/japan-gosho-no-oniwa:13 map:text"
    ]
   },
   {
@@ -40295,6 +41247,13 @@
    "max": 40
   },
   {
+   "id": "8ac46d50a8",
+   "text": "G C G G C Cmaj7",
+   "at": [
+    "scores/schumann-op68-14:14 map:text"
+   ]
+  },
+  {
    "id": "8ac82b7ae2",
    "text": "The 248 arbitrary function generator: sixteen stages, each a voltage (V1 to V16, 0 to 1 or octaves into a PITCH) and",
    "at": [
@@ -40425,6 +41384,13 @@
     "racks/quintet-ribbon:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "8b2419671f",
+   "text": "D C# D Bm/G F#m Bm G D A D C# D Em F#m Bm Em D A D",
+   "at": [
+    "scores/handel-aylesford-10:15 map:text"
+   ]
   },
   {
    "id": "8b26ed8fff",
@@ -40784,6 +41750,13 @@
    ]
   },
   {
+   "id": "8c5e68a537",
+   "text": "A D A A E7 E7 E B B E B B E D F#m7 A Bm A C#m A",
+   "at": [
+    "scores/in-der-ferne:16 map:text"
+   ]
+  },
+  {
    "id": "8c5ec4edfe",
    "text": "Kick",
    "at": [
@@ -41110,6 +42083,13 @@
    "max": 180
   },
   {
+   "id": "8d48cd54a0",
+   "text": "C F C Fmaj7 G7 C Dm7 G7 C D7 G Em7 A7 Dm E7 Am",
+   "at": [
+    "scores/bach-wtc2-prelude-1:14 map:text"
+   ]
+  },
+  {
    "id": "8d56fc1f64",
    "text": "Twelve bars from twelve numbers. 2b is the flat third.",
    "at": [
@@ -41129,6 +42109,13 @@
    "text": "Change four strokes of any gong but the largest.",
    "at": [
     "studios/rhythm-colotomy:18 making(ask)"
+   ]
+  },
+  {
+   "id": "8d5a12f15b",
+   "text": "Am G# Am G# Am F# B Em",
+   "at": [
+    "scores/schumann-op68-11:14 map:text"
    ]
   },
   {
@@ -41206,6 +42193,13 @@
    "text": "Put a note just before a slide. Try step.slide step=2 on the third step and step.accent step=5 on the sixth.",
    "at": [
     "courses/bass:153 card(text)"
+   ]
+  },
+  {
+   "id": "8d7435098d",
+   "text": "F Bb C7/F F G7 C A7 Dm C7 Dm A7 Dm Gm Bb Dm",
+   "at": [
+    "scores/bach-wtc1-prelude-11:14 map:text"
    ]
   },
   {
@@ -41467,6 +42461,13 @@
    "text": "Four beats and three beats fit the same bell. In Ewe music both can be felt at once.",
    "at": [
     "studios/rhythm-bell:13 tapping(recap)"
+   ]
+  },
+  {
+   "id": "8e6efea0ce",
+   "text": "Ab Eb Abmaj7 Db/Eb Db Ab Fm7 F Fm Ab Eb",
+   "at": [
+    "scores/heidenroslein-werner:16 map:text"
    ]
   },
   {
@@ -41901,6 +42902,13 @@
    "text": "Patch a cable from UNCERTAINTY SMOOTH to COMPLEX OSC INDEX.",
    "at": [
     "studios/west-coast:51 step(ask)"
+   ]
+  },
+  {
+   "id": "8ff586d5b1",
+   "text": "Dm C",
+   "at": [
+    "scores/japan-suiryo-bushi:14 map:text"
    ]
   },
   {
@@ -42692,6 +43700,13 @@
    "max": 180
   },
   {
+   "id": "926be61e77",
+   "text": "Fm Db/F Fm Fm G C Bbm C F7 Gb F Bbm Eb7 Ab Ab Bbm Eb Fm Eb",
+   "at": [
+    "scores/bach-wtc1-prelude-12:15 map:text"
+   ]
+  },
+  {
    "id": "92713d4709",
    "text": "seed",
    "at": [
@@ -42804,6 +43819,13 @@
    "max": 180
   },
   {
+   "id": "92ba2406f1",
+   "text": "G Am/G G Am G D G Am G D G",
+   "at": [
+    "scores/clementi-op42-19:15 map:text"
+   ]
+  },
+  {
    "id": "92bb4d6bbd",
    "text": "The seventh harmonic",
    "at": [
@@ -42817,6 +43839,13 @@
     "racks/taproot-seedling:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "92c0da1424",
+   "text": "Bb Eb Bb F7 Dm F7 Bb Bb F7 Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-11:14 map:text"
+   ]
   },
   {
    "id": "92d15b75e3",
@@ -43224,6 +44253,13 @@
    "text": "Two drums, a stroke to a key.",
    "at": [
     "presets/kinds:915 hand_op(about)"
+   ]
+  },
+  {
+   "id": "941c95418e",
+   "text": "Eb Ab Fm7 Bb Eb",
+   "at": [
+    "scores/beethoven-woo82:13 map:text"
    ]
   },
   {
@@ -43689,6 +44725,13 @@
    "text": "Write I, IV, V and I with each root in the bass and doubled. Check the ranges and the gaps between voices.",
    "at": [
     "courses/harmony:58 task(text)"
+   ]
+  },
+  {
+   "id": "959d0646d5",
+   "text": "F Bb C Gm F F Em C G7",
+   "at": [
+    "scores/bach-wtc1-fugue-11:13 map:text"
    ]
   },
   {
@@ -44400,11 +45443,25 @@
    "max": 40
   },
   {
+   "id": "9815516025",
+   "text": "Bb Cm Dm/C F7 Bb Eb Dm F7 Bb",
+   "at": [
+    "scores/czerny-op821-13:14 map:text"
+   ]
+  },
+  {
    "id": "981e92b1ce",
    "text": "Drums",
    "at": [
     "libraries/step-compose:9 map:title",
     "studios/acid-line:17 voicepart(label)"
+   ]
+  },
+  {
+   "id": "98254af4b3",
+   "text": "Em A/G D Gm F#m Bm7 C#m A Dm C#m F#/C# B7",
+   "at": [
+    "scores/chopin-prelude-5:15 map:text"
    ]
   },
   {
@@ -45059,7 +46116,7 @@
    "id": "9a4230f928",
    "text": "G D Am G Em D G D Em C G D G D G D G C/B",
    "at": [
-    "scores/old-hundredth:20 map:text"
+    "scores/old-hundredth:15 map:text"
    ]
   },
   {
@@ -45165,6 +46222,13 @@
     "racks/tandem-cobbles:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9a82771305",
+   "text": "G D Em D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-08:14 map:text"
+   ]
   },
   {
    "id": "9a927fdb5e",
@@ -45446,6 +46510,13 @@
     "pictures/marble:77 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9b77d010a2",
+   "text": "Em D#m Em Am Em D# Em F#m B",
+   "at": [
+    "scores/schumann-op68-16:14 map:text"
+   ]
   },
   {
    "id": "9b7b24d296",
@@ -45784,6 +46855,13 @@
    ]
   },
   {
+   "id": "9caa201f3a",
+   "text": "Bb Bb F7 Am F7 Bb Dm D Eb Bb Cm7 C7",
+   "at": [
+    "scores/beethoven-tempest-2:14 map:text"
+   ]
+  },
+  {
    "id": "9ccc7f8f6c",
    "text": "Triphammer",
    "at": [
@@ -45796,6 +46874,13 @@
    "text": "One stroke moved by one place, and it is another music.",
    "at": [
     "studios/rhythm-clave:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "9ce2ed68d8",
+   "text": "Bb Dm Cm F7 F7 Bb Gm C7",
+   "at": [
+    "scores/handel-aylesford-13:15 map:text"
    ]
   },
   {
@@ -46240,6 +47325,13 @@
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
     "presets/guitar:541 plucked(about)"
+   ]
+  },
+  {
+   "id": "9e96074db1",
+   "text": "D A7 D A7 D A7 D Em A7 D",
+   "at": [
+    "scores/czerny-op821-19:14 map:text"
    ]
   },
   {
@@ -47189,6 +48281,13 @@
    ]
   },
   {
+   "id": "a176454989",
+   "text": "F F C F Am G/Bb F C F Dm7 B G7 Am G C Fmaj7",
+   "at": [
+    "scores/hark-the-herald:14 map:text"
+   ]
+  },
+  {
    "id": "a17a9a55cf",
    "text": "CABINET 921 VCO",
    "at": [
@@ -47596,6 +48695,13 @@
    "max": 40
   },
   {
+   "id": "a2e92058be",
+   "text": "Fm G7/Eb Cm B Cm Dm G Abmaj7 F Bb G7 Ab Gm Ab Gm Fm Eb Fm Eb Fm Bb7",
+   "at": [
+    "scores/bach-wtc2-prelude-2:14 map:text"
+   ]
+  },
+  {
    "id": "a2ea53588f",
    "text": "Close the filter and let a dotted echo hang in the air.",
    "at": [
@@ -47629,6 +48735,13 @@
    "text": "Click the tape twice to cut it. Then drag the piece between the cuts off the tape.",
    "at": [
     "studios/tape:38 tapestep(ask)"
+   ]
+  },
+  {
+   "id": "a31ee62dba",
+   "text": "Em D Em B Em D",
+   "at": [
+    "scores/what-child-is-this:14 map:text"
    ]
   },
   {
@@ -48127,6 +49240,13 @@
    ]
   },
   {
+   "id": "a5003e5fdf",
+   "text": "G D Em A D G C D7 C",
+   "at": [
+    "scores/bach-goldberg-12:14 map:text"
+   ]
+  },
+  {
    "id": "a50aba57a0",
    "text": "THIRD",
    "at": [
@@ -48503,6 +49623,13 @@
    "max": 40
   },
   {
+   "id": "a5f5432ab5",
+   "text": "G D Am D G Am D7 G",
+   "at": [
+    "scores/bach-goldberg-10:14 map:text"
+   ]
+  },
+  {
    "id": "a5f70ced6d",
    "text": "Both notes are called C. The higher C is an octave above the lower C.",
    "at": [
@@ -48706,6 +49833,13 @@
    "text": "Am Am Am Am B Em B Em B Em",
    "at": [
     "scores/mozart-alla-turca:20 map:text"
+   ]
+  },
+  {
+   "id": "a6ebfc8376",
+   "text": "Em Am Em Am E Fmaj7 Em",
+   "at": [
+    "scores/japan-murasaki:13 map:text"
    ]
   },
   {
@@ -49310,6 +50444,13 @@
    ]
   },
   {
+   "id": "a8ff36d3d9",
+   "text": "C Em C Em",
+   "at": [
+    "scores/humpty-dumpty:15 map:text"
+   ]
+  },
+  {
    "id": "a9096a6356",
    "text": "One player goes round and round. Bring in a second, two notes later.",
    "at": [
@@ -49445,6 +50586,13 @@
     "loss/tape:54 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "a97bb5ed54",
+   "text": "Bb F7 Bb F7 Bb F7 Cm Bb Cm Bb F7 Bb",
+   "at": [
+    "scores/czerny-op821-14:14 map:text"
+   ]
   },
   {
    "id": "a981711fa3",
@@ -50488,6 +51636,13 @@
    ]
   },
   {
+   "id": "ad4dbe3b7a",
+   "text": "C Em F C C G C",
+   "at": [
+    "scores/clementi-op42-02:15 map:text"
+   ]
+  },
+  {
    "id": "ad4de7bc4d",
    "text": "Hear the shape",
    "at": [
@@ -50906,6 +52061,13 @@
    "text": "Motif shapes",
    "at": [
     "panels/transforms:7 let title"
+   ]
+  },
+  {
+   "id": "aec5bccff8",
+   "text": "D Bm Em D A Bm A D Bm Em D A Bm Amaj7",
+   "at": [
+    "scores/clementi-op42-36:16 map:text"
    ]
   },
   {
@@ -51715,6 +52877,13 @@
    "text": "An answer",
    "at": [
     "lessons/one:51 step(title)"
+   ]
+  },
+  {
+   "id": "b151e0e3d5",
+   "text": "G D Bm Em7 A7 D G C D G",
+   "at": [
+    "scores/bach-goldberg-13:15 map:text"
    ]
   },
   {
@@ -52798,6 +53967,13 @@
    ]
   },
   {
+   "id": "b5275919e2",
+   "text": "Dm/G C G7 C A/G Dm Cmaj7 G7 C",
+   "at": [
+    "scores/burgmuller-op100-13:13 map:text"
+   ]
+  },
+  {
    "id": "b52a7cda3d",
    "text": "All five voices on one key, gliding, with the filter near singing.",
    "at": [
@@ -53336,6 +54512,13 @@
    "max": 104
   },
   {
+   "id": "b6c9c2942d",
+   "text": "G Em D Em D/E A7 Bm/E D Em",
+   "at": [
+    "scores/bach-wtc1-fugue-15:14 map:text"
+   ]
+  },
+  {
    "id": "b6ce3db623",
    "text": "Move the words behind the beat, and leave the drums where they are.",
    "at": [
@@ -53434,6 +54617,13 @@
    "text": "Twelve patterns out of one line, and then they are together again.",
    "at": [
     "studios/chance-phase:12 trying(recap)"
+   ]
+  },
+  {
+   "id": "b74102385f",
+   "text": "Bb Cm/Bb Bb Eb C7 F Bb Cm/Bb Bb Cm7 F7",
+   "at": [
+    "scores/it-came-upon-the-midnight-clear:14 map:text"
    ]
   },
   {
@@ -54187,6 +55377,13 @@
    ]
   },
   {
+   "id": "b9b3b734d0",
+   "text": "D A7 D A7 D Bm Em A7 G/F# Gmaj7 D",
+   "at": [
+    "scores/burgmuller-op100-10:14 map:text"
+   ]
+  },
+  {
    "id": "b9bafbcd5c",
    "text": "Two perfect intervals come in a row. Change one note to break them.",
    "at": [
@@ -54732,6 +55929,13 @@
    "text": "Fill in the frets",
    "at": [
     "studios/writing-fingers:13 filling(goal)"
+   ]
+  },
+  {
+   "id": "bb8a567ef6",
+   "text": "Gm A Gm F Bb Cm Gm D7 Gm D7/G",
+   "at": [
+    "scores/mendelssohn-op19-6:14 map:text"
    ]
   },
   {
@@ -56127,6 +57331,13 @@
    ]
   },
   {
+   "id": "c01bc3a0c9",
+   "text": "Gm Cm Gm D7 Gm D",
+   "at": [
+    "scores/burgmuller-op100-16:13 map:text"
+   ]
+  },
+  {
    "id": "c0206eddfb",
    "text": "Lead filter cutoff",
    "at": [
@@ -56169,6 +57380,13 @@
    "text": "Put a second build before the drop: groove, break, build, build, drop.",
    "at": [
     "studios/form-drop:14 ordering(ask)"
+   ]
+  },
+  {
+   "id": "c0527f3061",
+   "text": "C#m Em G#m F# F#m A G#7 C#m",
+   "at": [
+    "scores/bach-wtc1-fugue-4:13 map:text"
    ]
   },
   {
@@ -56283,6 +57501,13 @@
    "text": "The 961 interface: any signal made a trigger. GATE is on while IN is over THRESHOLD; TRIGGER is a short pulse,",
    "at": [
     "libraries/cabinet-control:169 @module about"
+   ]
+  },
+  {
+   "id": "c0b0e184f1",
+   "text": "F Gm C7 F C C G7 C F G",
+   "at": [
+    "scores/clementi-op42-10:16 map:text"
    ]
   },
   {
@@ -56516,6 +57741,13 @@
    "text": "E D E D C A# E Bm E D",
    "at": [
     "scores/boulanger-elle-etait:18 map:text"
+   ]
+  },
+  {
+   "id": "c16b058e87",
+   "text": "C Am Dm Bm Am Dm B Am Dm Am Dm Am",
+   "at": [
+    "scores/mendelssohn-op53-5:13 map:text"
    ]
   },
   {
@@ -57742,6 +58974,20 @@
    "max": 40
   },
   {
+   "id": "c5dc417bb8",
+   "text": "Cm F# G B Cm Eb C G Fm Bb Eb Abmaj7 D B Bb7 Bb A7 D F B G7 Fm",
+   "at": [
+    "scores/beethoven-pathetique-1:14 map:text"
+   ]
+  },
+  {
+   "id": "c5df04c3b8",
+   "text": "Fm Ab Eb Fm Eb Eb Ab Db Cm Eb Abmaj7 Bb7 Eb Bb Bb7 Eb Db",
+   "at": [
+    "scores/bach-wtc1-fugue-17:14 map:text"
+   ]
+  },
+  {
    "id": "c5e65d8dea",
    "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
    "at": [
@@ -58162,6 +59408,13 @@
     "studios/chance-even:14 reaching(play)",
     "studios/chance-even:16 reaching(play)",
     "studios/chance-even:17 reaching(play)"
+   ]
+  },
+  {
+   "id": "c74ae2fced",
+   "text": "F F C Am F F C",
+   "at": [
+    "scores/clementi-op42-08:15 map:text"
    ]
   },
   {
@@ -58693,6 +59946,13 @@
    "max": 180
   },
   {
+   "id": "c90251eaf4",
+   "text": "Bm Bm Gmaj7 G# C#7 E C# F# Bm E Bm F#",
+   "at": [
+    "scores/chopin-prelude-6:13 map:text"
+   ]
+  },
+  {
    "id": "c907fba774",
    "text": "A slow pad through the older filter, no two voices quite in tune.",
    "at": [
@@ -58914,6 +60174,13 @@
     "theory/seven-equal:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c992954965",
+   "text": "G F# G G G Am G G F# G A7 D G Em7/C G",
+   "at": [
+    "scores/once-in-royal:14 map:text"
+   ]
   },
   {
    "id": "c9932c713e",
@@ -59527,10 +60794,24 @@
    ]
   },
   {
+   "id": "cbaea72133",
+   "text": "Fm C Fm G Fm C Fm Bbm Fm Gm C",
+   "at": [
+    "scores/handel-aylesford-15:14 map:text"
+   ]
+  },
+  {
    "id": "cbc054d05c",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^",
    "at": [
     "courses/bass:162 bassline(text)"
+   ]
+  },
+  {
+   "id": "cbc25bf66c",
+   "text": "G F#m Em D Bm C D G",
+   "at": [
+    "scores/bach-goldberg-23:14 map:text"
    ]
   },
   {
@@ -59562,6 +60843,13 @@
    ]
   },
   {
+   "id": "cbe827cc63",
+   "text": "G D Em7 A7 D7 G C G C D G",
+   "at": [
+    "scores/bach-goldberg-19:15 map:text"
+   ]
+  },
+  {
    "id": "cbee0b695a",
    "text": "Push filter cutoff past 70% on the Dub Orb",
    "at": [
@@ -59588,6 +60876,13 @@
    "text": "Not so close",
    "at": [
     "studios/voices-bulgaria:14 shifting(goal)"
+   ]
+  },
+  {
+   "id": "cc07032521",
+   "text": "D A F#m D A/D D A/D Dmaj7 A D Gmaj7 D7 D",
+   "at": [
+    "scores/norwegian-bridal-song:16 map:text"
    ]
   },
   {
@@ -60439,6 +61734,13 @@
    "max": 180
   },
   {
+   "id": "ceff39e2c7",
+   "text": "Bb Bb F Bb Eb Bb Cm Bb F",
+   "at": [
+    "scores/clementi-op42-32:16 map:text"
+   ]
+  },
+  {
    "id": "cf02256147",
    "text": "The wind across a string.",
    "at": [
@@ -60532,6 +61834,13 @@
    "text": "Let it breathe",
    "at": [
     "studios/melody-phrase:11 leaving(goal)"
+   ]
+  },
+  {
+   "id": "cf44078ca1",
+   "text": "F C F C Gm F",
+   "at": [
+    "scores/the-cuckoo:15 map:text"
    ]
   },
   {
@@ -60854,6 +62163,13 @@
    "max": 180
   },
   {
+   "id": "d04bd76a17",
+   "text": "Am7 Dm Am E7/A Am E B E G7 Cmaj7 F C G7/C C Dm7 G C",
+   "at": [
+    "scores/schumann-op68-32:15 map:text"
+   ]
+  },
+  {
    "id": "d04be94a00",
    "text": "Four hands turn together. Change the multiplier to choose the number of blades.",
    "at": [
@@ -60915,6 +62231,13 @@
     "effects/zdf-filter:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d06cb3baeb",
+   "text": "G C# Gm D7 Gm Cm Bb F Bb Eb Dm A Dm E Dm A D Gm",
+   "at": [
+    "scores/schumann-op68-36:15 map:text"
+   ]
   },
   {
    "id": "d0735fdc06",
@@ -61081,6 +62404,13 @@
    "text": "A loose lip and soft breath, more air than reed: a ballad tenor.",
    "at": [
     "presets/woodwind:503 map:about"
+   ]
+  },
+  {
+   "id": "d0e63621a5",
+   "text": "Db Ab G Ab Bbm Ab Eb7 Ab7 Db C Db Ebm Db Ab7",
+   "at": [
+    "scores/beethoven-moonlight-2:15 map:text"
    ]
   },
   {
@@ -61296,6 +62626,13 @@
    "text": "Two of its steps are half steps, and two are wide. Much music for koto uses it, and no row of four fifths gives it.",
    "at": [
     "studios/pitch-five:15 choosing(recap)"
+   ]
+  },
+  {
+   "id": "d1cea7a2fa",
+   "text": "Dm A Dm Gm A F A7 Bb Gm A Dm A Dm Gm A F A7 Bb E A Dm",
+   "at": [
+    "scores/schumann-op68-09:15 map:text"
    ]
   },
   {
@@ -62062,6 +63399,13 @@
    "max": 180
   },
   {
+   "id": "d4565a8ee3",
+   "text": "Emaj7 A E B7/E E F# B E F#7 B F# Bm G Em F#7 B",
+   "at": [
+    "scores/bach-wtc1-prelude-9:14 map:text"
+   ]
+  },
+  {
    "id": "d45d80b8c2",
    "text": "Seventeen from fifths: each whole tone in three uneven parts.",
    "at": [
@@ -62354,6 +63698,14 @@
    ]
   },
   {
+   "id": "d559121ed7",
+   "text": "C Dm G",
+   "at": [
+    "scores/jingle-bells:15 map:text",
+    "scores/yankee-doodle:15 map:text"
+   ]
+  },
+  {
    "id": "d55f0c98cc",
    "text": "Save the full band for part 2 so the guitar can make a clear entrance on beat 1. If it plays from the start you’ll hear the whole riff sooner, but less of a change between sections.",
    "at": [
@@ -62380,6 +63732,13 @@
    "text": "Four numbers are enough for a verse. Try it in another key.",
    "at": [
     "studios/writing-chart:18 ownpage(recap)"
+   ]
+  },
+  {
+   "id": "d57983f4f9",
+   "text": "Gmaj7 D7 D G D G D7 D G D",
+   "at": [
+    "scores/beethoven-op49-2-2:14 map:text"
    ]
   },
   {
@@ -63127,6 +64486,13 @@
    ]
   },
   {
+   "id": "d7f91a4fa9",
+   "text": "G D7 D A7 Em D C# D Am G C D G",
+   "at": [
+    "scores/bach-goldberg-29:15 map:text"
+   ]
+  },
+  {
    "id": "d8043971ca",
    "text": "BEND",
    "at": [
@@ -63176,6 +64542,13 @@
     "effects/ensemble:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d81f3caafa",
+   "text": "Bb F F Bb F7 Bb F7 Bb Cm Bb F",
+   "at": [
+    "scores/clementi-op42-31:15 map:text"
+   ]
   },
   {
    "id": "d826fb0fe3",
@@ -64051,6 +65424,13 @@
    ]
   },
   {
+   "id": "db2b5c8041",
+   "text": "D D Em F#m Em D Em A D F#m Bm E7 A G A7 D Bm A7 Dmaj7 G C# F#7",
+   "at": [
+    "scores/bach-wtc1-fugue-5:15 map:text"
+   ]
+  },
+  {
    "id": "db38a23dd9",
    "text": "Bright resonant pulse and FM-edged bass for GM 40.",
    "at": [
@@ -64157,6 +65537,13 @@
    "text": "The blue third is neither minor nor major. Singers and guitarists move about in there all the time.",
    "at": [
     "studios/melody-bend:16 pitching(recap)"
+   ]
+  },
+  {
+   "id": "db8e2bbb21",
+   "text": "Gm F#m/G Fm Bbm C Eb D F# Gm B Abm A C# F# B D Gm",
+   "at": [
+    "scores/bach-goldberg-25:15 map:text"
    ]
   },
   {
@@ -64630,6 +66017,13 @@
    "max": 40
   },
   {
+   "id": "dd09aabd03",
+   "text": "G D D Dm Am G",
+   "at": [
+    "scores/japan-riukiu-bushi:14 map:text"
+   ]
+  },
+  {
    "id": "dd146c3ad4",
    "text": "The first kick still marks the start of each bar. Try moving just the second kick.",
    "at": [
@@ -64969,6 +66363,13 @@
    "text": "One stroke in sixteen beats. It closes the round: the strongest beat is the last one, not the first.",
    "at": [
     "studios/rhythm-colotomy:11 tapping(recap)"
+   ]
+  },
+  {
+   "id": "de8711b963",
+   "text": "F Bb F C7 F C G7 C F Bb F C7 F",
+   "at": [
+    "scores/schumann-op68-10:15 map:text"
    ]
   },
   {
@@ -65588,6 +66989,13 @@
    ]
   },
   {
+   "id": "e076cf5327",
+   "text": "Gm D/Eb A7 D7 D7 Gm F Bb",
+   "at": [
+    "scores/bach-wtc1-prelude-16:13 map:text"
+   ]
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -65641,6 +67049,13 @@
    ]
   },
   {
+   "id": "e0a573dd13",
+   "text": "G D7 G D7 G D7 G Am G D7 G",
+   "at": [
+    "scores/czerny-op821-17:14 map:text"
+   ]
+  },
+  {
    "id": "e0ad6cf7e8",
    "text": "The flute's little sister. Play it from C6 up.",
    "at": [
@@ -65689,10 +67104,24 @@
    "max": 24
   },
   {
+   "id": "e0c99e616e",
+   "text": "Db Ebm Gb Db Gb Db C Db Eb",
+   "at": [
+    "scores/bach-wtc1-prelude-3:14 map:text"
+   ]
+  },
+  {
    "id": "e0cb7c760f",
    "text": "C major and A minor share all their notes. What you return to decides which of them you are in.",
    "at": [
     "studios/chords-minor:16 choosing(recap)"
+   ]
+  },
+  {
+   "id": "e0cdfef82b",
+   "text": "Am C Am7 Dm F E Am C Am7 Dm F E",
+   "at": [
+    "scores/clementi-op42-07:16 map:text"
    ]
   },
   {
@@ -65729,6 +67158,13 @@
    "text": "Drag B’s PITCH down until the two tempos read the same.",
    "at": [
     "studios/dj:34 djstep(ask)"
+   ]
+  },
+  {
+   "id": "e118c94548",
+   "text": "Cm Fm Ab/C Cm Ab D/C Gm C/Bb",
+   "at": [
+    "scores/bach-wtc1-prelude-2:13 map:text"
    ]
   },
   {
@@ -66247,6 +67683,13 @@
    ]
   },
   {
+   "id": "e2b4020132",
+   "text": "Bm Am F Am",
+   "at": [
+    "scores/japan-iyo-bushi:13 map:text"
+   ]
+  },
+  {
    "id": "e2c56b7fd9",
    "text": "Listen to where the tune ends. Play that note twice.",
    "at": [
@@ -66364,6 +67807,13 @@
     "racks/east:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e33d15efbf",
+   "text": "Em D C Bm G Cmaj7 Am D G",
+   "at": [
+    "scores/bach-goldberg-02:15 map:text"
+   ]
   },
   {
    "id": "e3465aa45d",
@@ -66685,7 +68135,7 @@
    "id": "e441a1aa99",
    "text": "G G D7 Em C G G D7 G",
    "at": [
-    "scores/new-britain:24 map:text"
+    "scores/new-britain:14 map:text"
    ]
   },
   {
@@ -66922,6 +68372,13 @@
    "text": "Glottal Rd: pressed to breathy",
    "at": [
     "libraries/gm-bank:679 control(tip)"
+   ]
+  },
+  {
+   "id": "e53b0a13ff",
+   "text": "A Dm Dm Am E7 Bb E Dm7 Dm7/E Am E7/A",
+   "at": [
+    "scores/burgmuller-op100-12:13 map:text"
    ]
   },
   {
@@ -67687,6 +69144,13 @@
    ]
   },
   {
+   "id": "e771f0cb5a",
+   "text": "Dm Bb/D Dm C7 F Gm Am Bb C Dm C7 F F7 D7 Gm Gm7 E7",
+   "at": [
+    "scores/bach-wtc1-prelude-6:14 map:text"
+   ]
+  },
+  {
    "id": "e77e1ed541",
    "text": "Choose Rupak. Look at the first beat.",
    "at": [
@@ -67742,6 +69206,13 @@
    "text": "Blue notes",
    "at": [
     "studios/chords-twelve:17 playing(goal)"
+   ]
+  },
+  {
+   "id": "e79d428e71",
+   "text": "F G Am",
+   "at": [
+    "scores/holly-and-ivy:13 map:text"
    ]
   },
   {
@@ -68030,6 +69501,20 @@
    "text": "The chart names the chord, and each player finds the notes. The Jordanaires, a vocal group, worked this out in the late 1950s, and Charlie McCoy took it further.",
    "at": [
     "studios/writing-chart:17 compared(recap)"
+   ]
+  },
+  {
+   "id": "e87166300f",
+   "text": "F C F C7 C F C F Am G Db Dm Gm F C7 F",
+   "at": [
+    "scores/clementi-op42-13:16 map:text"
+   ]
+  },
+  {
+   "id": "e877bf407d",
+   "text": "Dm E F A7 Dm Bb F C7",
+   "at": [
+    "scores/anna-magdalena-515:13 map:text"
    ]
   },
   {
@@ -68370,6 +69855,13 @@
    "text": "Chime decay time",
    "at": [
     "libraries/gm-bank:162 control(tip)"
+   ]
+  },
+  {
+   "id": "e97257f4de",
+   "text": "A F#m D F#m F# C#7 F#m C# F#m Bm7 G# F#m C#7 F#m D F#m F# C# F#7 Bm F#7",
+   "at": [
+    "scores/mendelssohn-op19-5:14 map:text"
    ]
   },
   {
@@ -69128,6 +70620,13 @@
    ]
   },
   {
+   "id": "ebb59fbdce",
+   "text": "G D Cmaj7 G D G Am7 D D7 D G",
+   "at": [
+    "scores/bach-goldberg-04:15 map:text"
+   ]
+  },
+  {
    "id": "ebb6d965d9",
    "text": "Heavier wood: kick, congas and bongos down and long.",
    "at": [
@@ -69558,6 +71057,13 @@
    "max": 40
   },
   {
+   "id": "ed2fc2314e",
+   "text": "Cm Fm7 G Cm Ab Db Cm Ab G7 C7 Fm Cm D7 G Cm Ab Gm Am Ab G7 Cm Fm G7 Cm Ab Db G7 Cm",
+   "at": [
+    "scores/chopin-prelude-20:14 map:text"
+   ]
+  },
+  {
    "id": "ed36cbf2c9",
    "text": "way",
    "at": [
@@ -69569,10 +71075,24 @@
    ]
   },
   {
+   "id": "ed3bc45f32",
+   "text": "C G C G7 C F G7 Am G C G C G7 C F Em7",
+   "at": [
+    "scores/schumann-op68-03:14 map:text"
+   ]
+  },
+  {
    "id": "ed3c6e186d",
    "text": "Start together",
    "at": [
     "studios/voices-organum:15 choosing(goal)"
+   ]
+  },
+  {
+   "id": "ed3dc8a8b7",
+   "text": "Dm A Dm A Dm A/D",
+   "at": [
+    "scores/norwegian-halling:15 map:text"
    ]
   },
   {
@@ -69704,6 +71224,13 @@
     "pictures/mirror:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "eda99ce5b2",
+   "text": "Fm Fm C7 C7 C7 Fm E Fm G",
+   "at": [
+    "scores/beethoven-op2-1-1:13 map:text"
+   ]
   },
   {
    "id": "edb8558a72",
@@ -70091,6 +71618,13 @@
    "text": "Two saws a fifth apart with a recorded orchestra hit and an echo.",
    "at": [
     "presets/synth:559 map:about"
+   ]
+  },
+  {
+   "id": "eefbfb8a4f",
+   "text": "F C F Bb C7 Bb F C7 Bb F C F Bb",
+   "at": [
+    "scores/away-in-a-manger:14 map:text"
    ]
   },
   {
@@ -70576,6 +72110,13 @@
    ]
   },
   {
+   "id": "f0f7d22bfb",
+   "text": "F F C F C7 F F C F Bb C7 F F/Bb C7",
+   "at": [
+    "scores/beethoven-op2-1-2:15 map:text"
+   ]
+  },
+  {
    "id": "f0fed7e493",
    "text": "over",
    "at": [
@@ -71003,6 +72544,13 @@
    ]
   },
   {
+   "id": "f25252afdc",
+   "text": "Gm Dm Eb D Eb Gm D7 Gm D",
+   "at": [
+    "scores/anna-magdalena-115:13 map:text"
+   ]
+  },
+  {
    "id": "f25bdf9b60",
    "text": "The mbira is clean now. Bring back its buzz.",
    "at": [
@@ -71042,6 +72590,13 @@
    "text": "the model shapes its own decay: the palm takes the highs first, then the note",
    "at": [
     "presets/guitar:329 plucked(about)"
+   ]
+  },
+  {
+   "id": "f26bd39bef",
+   "text": "C C G B C Em F Em G C",
+   "at": [
+    "scores/clementi-op42-01:15 map:text"
    ]
   },
   {
@@ -71412,6 +72967,13 @@
    ]
   },
   {
+   "id": "f377b69798",
+   "text": "G A F#m Bm7 Em A7 D G C# G D7 G",
+   "at": [
+    "scores/bach-goldberg-11:15 map:text"
+   ]
+  },
+  {
    "id": "f37a66fc5c",
    "text": "1 is do, 2 is re, 3 is mi. This is jianpu, and most people in China who read music read this. The tune is Mo li hua, Jasmine flower.",
    "at": [
@@ -71538,6 +73100,13 @@
    ]
   },
   {
+   "id": "f3ea7dca1b",
+   "text": "F C7 Gm F Gm F C7 F",
+   "at": [
+    "scores/czerny-op821-09:13 map:text"
+   ]
+  },
+  {
    "id": "f3faa72d32",
    "text": "A recorded kit played with brushes.",
    "at": [
@@ -71654,6 +73223,13 @@
     "effects/patch-bass-split:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f47a9dd639",
+   "text": "Dm Cm C Em7 Cm Am Am",
+   "at": [
+    "scores/easy-entertainer:15 map:text"
+   ]
   },
   {
    "id": "f481cc60f1",
@@ -71779,6 +73355,13 @@
    "text": "CABINET",
    "at": [
     "studios/cabinet:7 map:title"
+   ]
+  },
+  {
+   "id": "f4ed249b46",
+   "text": "Gm Gm D D Gm Cm Bb Am C F7 G Cm Eb D",
+   "at": [
+    "scores/handel-aylesford-06:15 map:text"
    ]
   },
   {
@@ -72007,6 +73590,13 @@
    "max": 12
   },
   {
+   "id": "f598e1cd0b",
+   "text": "Dm Gm C Bb7 Fm",
+   "at": [
+    "scores/japan-toka-ebisu:14 map:text"
+   ]
+  },
+  {
    "id": "f599bdd21f",
    "text": "together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open.",
    "at": [
@@ -72101,6 +73691,13 @@
    "text": "A sweet narrow pipe on a bellows.",
    "at": [
     "presets/kinds:872 map:about"
+   ]
+  },
+  {
+   "id": "f5e27241f9",
+   "text": "C#m E7 D7 A A# Bm D A",
+   "at": [
+    "scores/chopin-prelude-7:13 map:text"
    ]
   },
   {
@@ -72272,6 +73869,13 @@
     "racks/taproot-well:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f68653be77",
+   "text": "G Gm Dm/G E A7 Dm Gm Dm/G A7",
+   "at": [
+    "scores/bach-wtc2-prelude-6:13 map:text"
+   ]
   },
   {
    "id": "f68c4fefba",
@@ -72540,6 +74144,13 @@
     "effects/three-combs:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f7a2ec0ef0",
+   "text": "A A7 D Dm/E A7 D Dm/E D7 Gm Dm A C C7",
+   "at": [
+    "scores/beethoven-tempest-1:13 map:text"
+   ]
   },
   {
    "id": "f7a5d05a6e",
@@ -72839,6 +74450,13 @@
    ]
   },
   {
+   "id": "f8a67d508e",
+   "text": "G D7 G D7 G C G Am C# D G D7 G D7 G C G Am C# D",
+   "at": [
+    "scores/clementi-op42-27:16 map:text"
+   ]
+  },
+  {
    "id": "f8aa222079",
    "text": "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
    "at": [
@@ -73060,6 +74678,13 @@
    "text": "Not one third in it is pure, and few people mind. What you are used to is part of what sounds right.",
    "at": [
     "studios/pitch-equal:17 making(recap)"
+   ]
+  },
+  {
+   "id": "f994ff5b79",
+   "text": "G7 F Dm",
+   "at": [
+    "scores/japan-kosu-no-to:13 map:text"
    ]
   },
   {
@@ -73582,6 +75207,13 @@
    ]
   },
   {
+   "id": "fad4433a66",
+   "text": "Ab Eb7 Ab7 Db Eb7 Db Eb7 F7 Bbm7",
+   "at": [
+    "scores/chopin-prelude-17:15 map:text"
+   ]
+  },
+  {
    "id": "fad5de788a",
    "text": "Dual swept oscillators, crisp filtered snap.",
    "at": [
@@ -74083,6 +75715,13 @@
    ]
   },
   {
+   "id": "fca21619cd",
+   "text": "G D Em D G C D7 G/F# D7/E Em/F# A/F# E C# A A Bm Em7 D",
+   "at": [
+    "scores/bach-goldberg-03:15 map:text"
+   ]
+  },
+  {
    "id": "fca6aa1f26",
    "text": "Quintet Cellar",
    "at": [
@@ -74110,6 +75749,13 @@
    "text": "Slow hollow string-machine pulse and soft saw swell for GM 52.",
    "at": [
     "presets/gm-synth:70 map:about"
+   ]
+  },
+  {
+   "id": "fcc34de109",
+   "text": "C Dm A C G G C D Cmaj7 Dm A C G G C G7",
+   "at": [
+    "scores/schumann-op68-05:15 map:text"
    ]
   },
   {
@@ -74565,6 +76211,13 @@
    ]
   },
   {
+   "id": "fe6bae2bdc",
+   "text": "Em C Em C",
+   "at": [
+    "scores/deck-the-halls:15 map:text"
+   ]
+  },
+  {
    "id": "fe6ee520f5",
    "text": "Bellwether Vesper",
    "at": [
@@ -74607,6 +76260,13 @@
    "text": "Listen as the point passes the last wave. You can now blend it with the first.",
    "at": [
     "studios/cubes:28 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "fe9c805e19",
+   "text": "Em Dm C Em Dm C",
+   "at": [
+    "scores/lightly-row:14 map:text"
    ]
   },
   {
@@ -74860,6 +76520,13 @@
    "text": "Warm rosin bowed bore, rich cello body.",
    "at": [
     "presets/recipes:117 map:about"
+   ]
+  },
+  {
+   "id": "ff9fc2c696",
+   "text": "Am F/A Em F# C Em",
+   "at": [
+    "scores/bach-wtc1-prelude-20:13 map:text"
    ]
   },
   {

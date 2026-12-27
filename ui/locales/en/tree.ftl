@@ -1332,14 +1332,14 @@ tree-clarinet = Clarinet
 # Choice for layer Style
 tree-classical = Classical
 
+# Choice for Struck model
+tree-clav = Clav
+
 # Choice for Phys model
 tree-claves = Claves
 
 # Choice for Built model
 tree-clavi = Clavi
-
-# Choice for Struck model
-tree-clavinet = Clavinet
 
 # Tape > Table
 tree-clean = Clean
@@ -2012,9 +2012,6 @@ tree-do = Do
 
 # Song > Theory > Chance
 tree-do-it = Do it
-
-# Choice for Guitar model
-tree-dobro = Dobro
 
 # Picture > Cue
 tree-does = Does
@@ -8106,9 +8103,6 @@ tree-phrygian = Phrygian
 # Choice for tracks.#.patch.ops.#.type
 tree-phys = Phys
 
-# Choice for Struck model
-tree-pianet = Pianet
-
 # Choice for tracks.#.patch.ops.#.type
 tree-piano = Piano
 
@@ -8372,6 +8366,9 @@ tree-pluck = Pluck
 
 # Choice for Built model
 tree-plucked = Plucked
+
+# Choice for Struck model
+tree-plucked-reed = Plucked reed
 
 # Track
 tree-plug-in = Plug-in
