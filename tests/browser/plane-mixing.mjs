@@ -22,9 +22,9 @@ try {
   const name = 'Bus ' + n, strip = 'bus' + had; assert.match(await page.locator(`[data-k=st${strip}]`).innerText(), new RegExp(name)); assert.match(await page.locator('[data-k="mxt2.out"]').innerText(), new RegExp(name));
   await page.locator(`[data-k=${strip}]`).scrollIntoViewIfNeeded(); const f = await page.locator(`[data-k=${strip}]`).boundingBox();
   await page.mouse.move(f.x + f.width / 2, f.y + f.height * .3); await page.mouse.down(); await page.mouse.move(f.x + f.width / 2, f.y + f.height * .6, { steps: 6 }); await page.mouse.up();
-  const level = () => song((s, k) => s.buses[k].level, had); assert.ok(await level() < 70); await undo(); assert.equal(await level(), 80); await page.waitForTimeout(200);
+  const level = () => song((s, k) => s.buses[k].level, had); assert.ok(await level() < 70); await undo(); assert.equal(await level(), 100); await page.waitForTimeout(200);
   // the same by the keyboard: the menu over a strip
-  await page.locator('[data-k="mxt5.out"]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name }).click(); assert.equal(await eight(), `00${n}00${n}00`);
+  await page.locator('[data-k="mxt5.out"]').focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name }).click(); assert.equal(await eight(), `00${n}00${n}00`);
 
   // the order of effects: by the signs on one, by its name taken to the other side of the next, and a step of undo for each
   await tab('effects', 6); const chain = () => song(s => s.tracks[6].inserts.map(x => x.type).join()); assert.equal(await chain(), 'TRANCE GATE,COMPRESSOR');

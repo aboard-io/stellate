@@ -42,13 +42,13 @@ const loop = p => p.evaluate(() => ({ on: S88App.barLoop.on(), ...S88App.barLoop
 try {
   const p = await open({ viewport: { width: 1440, height: 900 } });
 
-  // ---- the frame: one bar, a head for every track with the same things on it, and the rows of what they go through
+  // ---- the frame: one bar, a head for every track with the same things on it, and none for what they go through, which the mixer has
   assert.equal(await p.locator('.head[data-t]').count(), await song(p, 's.tracks.length'));
   for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.rg.thin:not(.pan)', '.rg.pan', '.lanes', '.more']) {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
-  assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
-  // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
+  assert.equal(await p.locator('.head:not([data-t])').count(), 0);
+  // the faders stand in one column, and one says how loud it is while the hand is on it
   assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .rg.thin:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
   const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
   assert.equal((await loud())[0], '0');

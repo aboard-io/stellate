@@ -74,7 +74,7 @@ function effects(at, inserts) {
 // ======================================================================= the channel
 /** how loud, where between left and right, how much goes to each bus, and where all of it goes. at: { t } or { g } */
 function channel(id, name, at, path, q, c) {
-  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(80), color: c, format: up => dbText(toLevel(up)), set: (up, drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
+  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(at.g != null ? 100 : 80), color: c, format: up => dbText(toLevel(up)), set: (up, drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
   const says = R.goesTo(at), vca = at.g != null && (q.vca ?? 100) !== 100;
   const sends = R.sentTo(at).map(k => R.sendKnob(at, k));
   const more = button('send+' + id, [icon('plus', 14), msg('mixer-add-send')], e => R.sendMenu(e.currentTarget, at), { 'aria-haspopup': 'menu', class: 'pl-b pl-q dvsend' });

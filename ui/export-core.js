@@ -428,7 +428,7 @@ function folder(r, job) {
   add('Read me.txt', text([r.name, '', 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + (job.bext ? ', Broadcast WAV (bext).' : '.'),
     ...(r.stems ? r.stems.throughMaster
       ? ['', 'Each stem was printed solo through its sends and the full master bus (EQ, glue, tape, limiter).']
-      : ['', 'Each stem is taken after its own fader. These add up to "Mix before the master.wav":', ...r.stems.adds.map((/** @type {string} */ x) => '  ' + x), 'A track in "In groups" is already in its group.', 'The song\'s own file is after the master: its fader, transitions, compressor and limiter.'] : []), ''].join('\n')));
+      : ['', 'Each stem is taken after its own fader. These add up to "Mix before the master.wav":', ...r.stems.adds.map((/** @type {string} */ x) => '  ' + x), 'A track in "In buses" is already in its bus.', 'The song\'s own file is after the master: its fader, transitions, compressor and limiter.'] : []), ''].join('\n')));
   return zip(files);
 }
 

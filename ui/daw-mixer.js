@@ -139,7 +139,7 @@ const buses = () => (S().buses || []).map((q, i) => {
   const id = 'bus' + i, name = g.busName(id), at = { g: i }, key = (cls, cmd, text, said, on) => TR.key(cls, `mx${id}.${cmd}`, text, said, on, () => act('bus.' + cmd, at));
   return through(id, { name, c: g.busColor(i), sign: 'mixer', off: q.mute, more: el => R.busMenu(el, i), out: outTo(id, name, R.goesTo(at), el => R.outMenu(el, at, name)), ins: inserts(q.inserts, at, name), snd: sends(at, name),
     pan: pan(id, name, ['buses', i, 'pan'], q.pan), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
-    path: ['buses', i, 'level'], value: q.level, def: 80, at: id });
+    path: ['buses', i, 'level'], value: q.level, def: 100, at: id });
 });
 const master = () => through('master', { name: msg('daw-master'), c: INK, sign: 'audio', out: h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
 /** a bus more, after the last. It is chosen, and its strip comes into view */
