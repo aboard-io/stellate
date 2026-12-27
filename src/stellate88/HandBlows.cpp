@@ -194,14 +194,18 @@ void begin(Mem m, const Ctl& c) {
         h.count = blows;
         for (int i = 0; i < blows; ++i) {
             Hit& q = hitsOf(m)[i];
-            enter(h, q, b[i], 1.3f * roll(h.dice), i ? 5 * roll(h.dice) : 0, .5f * roll(h.dice)); q.blow = i; q.pan = .16f * roll(h.dice);
+            // (one die after another: the order inside a call's brackets is the compiler's choice)
+            const float louder = 1.3f * roll(h.dice), later = i ? 5 * roll(h.dice) : 0, higher = .5f * roll(h.dice);
+            enter(h, q, b[i], louder, later, higher); q.blow = i; q.pan = .16f * roll(h.dice);
         }
     } else {                                   // each has other hands, stands elsewhere, and lands when they land
         h.count = std::clamp(int(1.5f + c.op->dens * .01f * (MOST - 1)), 1, MOST);
         const float less = -2.1f * s88m::log(float(h.count)) / .693147f;
         for (int i = 0; i < h.count; ++i) {
             Hit& q = hitsOf(m)[i];
-            enter(h, q, b[0], less + (i ? -1.5f + 2.5f * roll(h.dice) : 0), i ? clip(c.posZ, 0, 1) * 130 * std::fabs(roll(h.dice)) : 0, (i ? 4.2f : .9f) * roll(h.dice));
+            const float louder = less + (i ? -1.5f + 2.5f * roll(h.dice) : 0);
+            const float later = i ? clip(c.posZ, 0, 1) * 130 * std::fabs(roll(h.dice)) : 0, higher = (i ? 4.2f : .9f) * roll(h.dice);
+            enter(h, q, b[0], louder, later, higher);
             q.pan = (h.count > 1 ? .75f : .08f) * roll(h.dice);
             if (blows > 1) q.again = int((b[1].ms + 9 * roll(h.dice)) * .001f * h.sr);
         }
