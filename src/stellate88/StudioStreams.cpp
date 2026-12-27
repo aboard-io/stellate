@@ -62,8 +62,8 @@ void Engine::clipsAhead(double secs, int bar, const ClipPlan& next, std::vector<
         }
     };
     if (bar >= 0) from(double(bar) * 16);
-    if (!playing || cur == nullptr) { from(double(startBar) * 16); return; }
-    if (songAt >= 0) from(double(songBar) * 16);
+    if (!playing || cur == nullptr) { from(double(startBar) * 16 + startStep); return; }
+    if (songAt >= 0) from(songTo);
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
         const Track& tr = S.tracks[size_t(t)];

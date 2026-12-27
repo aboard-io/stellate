@@ -248,7 +248,7 @@ function create(opts) {
     const sound = voice && line.wants && line.who !== who ? voice.getAudioTracks()[0] : null;
     const picture = shown && line.wants ? shown.getVideoTracks()[0] : null;
     const fail = (/** @type {any} */ err) => {
-      if (lines.get(line.peer) === line) (globalThis.S88Faults || console).warn('talk', err);
+      if (lines.get(line.peer) === line) console.warn('talk:', String(err));
     };
     line.audio.sender.replaceTrack(sound).catch(fail);
     line.video.sender.replaceTrack(picture).then(() => {
@@ -486,7 +486,7 @@ function create(opts) {
       meter(stream);
     } catch (err) {
       // (it is heard all the same; only that one is talking is not shown here)
-      (globalThis.S88Faults || console).warn('talk', err);
+      console.warn('talk:', String(err));
     }
     tellAll();
     settle();

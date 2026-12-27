@@ -36,7 +36,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const look = () => { c = F.of(); i = F.at(c); return c; }, now = () => c.list[i], name = F.name;
   const numeral = ch => { const d = String(ch.deg || H.chordAt(H.place(ch, S()), S()).deg), q = ch.q || (/^[b#]?[iv]/.test(d) ? 'MIN' : 'MAJ'), small = ['MIN', 'M7', 'M6', 'MIN9', 'DIM', 'M7B5'].includes(q);
     return d.replace(/[ivIV]+/, x => small ? x.toLowerCase() : x.toUpperCase()) + (q === 'DIM' || q === 'M7B5' ? '\u00b0' : ''); };
-  const lasts = n => n % 4 ? msg('count-beats', { count: n }) : msg('count-bars', { count: n / 4 });
+  const lasts = n => { const bar = F.barLong(); return n % bar ? msg('count-beats', { count: n }) : msg('count-bars', { count: n / bar }); };
 
   // ================================================================= what a press on a chord does, wherever it is offered
   const take = ch => {
@@ -218,11 +218,12 @@ W.S88Rooms.made.harmony = async (el, g) => {
     if (st.told && st.after !== JSON.stringify(c.list)) { st.told = ''; st.turned.clear(); } // (said of the chords as they were)
     wide = el.clientWidth; lit = -2;
     for (const q of ['phone', 'low', 'tall']) el.classList.toggle(q, q === size);
-    if (!S().progs.length) return el.replaceChildren(h('p', { class: 'rnone' }, msg('harmony-this-song-has-no-chords-yet')));
+    if (!S().progs.length) return el.replaceChildren(h('div', { class: 'h-head' }, F.line(c.k)));
     const was = el.querySelector('.h-line'), x = was ? was.scrollLeft : 0, top = el.scrollTop, on = document.activeElement, k = el.contains(on) && on.dataset ? on.dataset.k : '', l = offered();
-    el.replaceChildren(h('div', { class: 'h-head' }, bar(), line()), foot(), h('div', { class: 'h-main' + (now() ? '' : ' none') }, now() && h('div', { class: 'h-side' }, hand(), made()), h('div', { class: 'h-side' }, nextOnes(l), maps.fitting())), maps.views(l.map(f => f.chord)), followers());
+    el.replaceChildren(h('div', { class: 'h-head' }, bar(), F.line(c.k), line()), foot(), h('div', { class: 'h-main' + (now() ? '' : ' none') }, now() && h('div', { class: 'h-side' }, hand(), made()), h('div', { class: 'h-side' }, nextOnes(l), maps.fitting())), maps.views(l.map(f => f.chord)), followers());
     const flow = el.querySelector('.h-line'); flow.scrollLeft = x; el.scrollTop = top;
-    if (k) el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+    const same = k && el.querySelector(`[data-k="${CSS.escape(k)}"]`);
+    if (same) { same.focus({ preventScroll: true }); if (same.type === 'text' && on.type === 'text') same.setSelectionRange(on.selectionStart, on.selectionEnd); }
     // (the chosen chord is in sight when it was chosen somewhere else)
     const here = c.p + '.' + i, slot = el.querySelector('.h-slot.on'); if (here !== shown && slot) { shown = here; const a = slot.offsetLeft, b = a + slot.offsetWidth; if (a < flow.scrollLeft || b > flow.scrollLeft + flow.clientWidth - 24) flow.scrollLeft = Math.max(0, a - 24); }
   };

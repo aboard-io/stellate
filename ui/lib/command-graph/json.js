@@ -1,7 +1,7 @@
 // @ts-check
 // WHAT CAN BE WRITTEN DOWN: plain JSON, frozen, and checked against a schema. State, input and answers are only this. MIT
 import { near } from './faults.js';
-/** @typedef {import('../../../../../types/command.js').Schema} Schema */
+/** @typedef {import('./index.js').Schema} Schema */
 
 /** what has been through here, and is shared from then on @type {WeakSet<object>} */ const known = new WeakSet();
 
@@ -119,6 +119,9 @@ function filled(s, v) {
   return out;
 }
 
+/** Numbers from 0 to 1 that look like chance, and are the same for the same seed (mulberry32) @param {number} seed */
+const chance = seed => () => { let t = seed = seed + 0x6d2b79f5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
+
 /** Input that a schema takes, by chance. word: a text for a name
  * @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
  * @returns {any} */
@@ -174,4 +177,4 @@ function frozen(v, seen = new WeakMap()) {
   return out;
 }
 
-export { filled, frozen, made, plain, same, wrong };
+export { chance, filled, frozen, made, plain, same, wrong };

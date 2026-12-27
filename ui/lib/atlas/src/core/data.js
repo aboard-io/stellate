@@ -3,8 +3,8 @@
 // is in a thing, things by id and links. Who asks is told at once what there is, and again at each change, until it stops.
 // What several ask for is loaded once, and what nobody asks for any more is given up. A page of an old order is dropped, and a
 // newer order moves all the pages on. No page of a browser in it. MIT
-import { AtlasError, fault, faultOf } from './faults.js';
-import { frozen } from './json.js';
+import { FaultError as AtlasError, fault, faultOf } from '../../../command-graph/faults.js';
+import { frozen } from '../../../command-graph/json.js';
 import { wrongIn } from '../sources/pages.js';
 
 /** @typedef {import('../../../../../types/data.js').Source} Source */
@@ -478,6 +478,7 @@ function read(source, o = {}) {
     links: (id, f) => joins.look(id, f),
     /** a thing that is here. Everything always is, though it may have no more than its name @param {string} id */
     thing,
+    /** all that is here */ all: () => things.values(),
     /** the ids of what is in it, as far as they are here, in their order @param {string} id @returns {readonly string[]} */
     kids(id) {
       const l = lists.get(id);

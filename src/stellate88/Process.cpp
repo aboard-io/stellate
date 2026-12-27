@@ -259,6 +259,7 @@ void Engine::runCommand(const Command& c) {
             if (playing) stop();
             mode = 1; sceneModeAt = -1;
             startBar = std::max(0, ar.inBar - count);
+            startStep = 0;
             ar.countLeft = double(std::max(0, count - ar.inBar)) * 4; // (bars the song cannot pre-roll: beats of clicks alone)
             ar.countPos = 0;
             if (ar.countLeft <= 0) play();
@@ -282,7 +283,7 @@ void Engine::runCommand(const Command& c) {
     }
     case Command::RemixStop: remixStop(c.a != 0); break;
     case Command::ClearLive: clearLive(); break;
-    case Command::Locate: queuedPreview = c.preview; locate(c.a); break;
+    case Command::Locate: queuedPreview = c.preview; locate(c.a, c.b, c.c - 1); break;
     case Command::LoopScene: if (c.a >= 0) launchScene(c.a); else loopScene(c.b != 0); break;
     case Command::MotionBegin:
         if (c.a >= 0 && c.a < numPerformTargets) { Motion& m = motions[c.a]; m.on = false; m.ready = false; m.n = std::clamp(c.c, 0, 64); m.play = std::clamp(c.b, 0, 2); }

@@ -379,11 +379,27 @@ function drawHint(pitches) {
     pitches.length===1 ? 'Top of range' : A.readNotes(pitches.map(n=>({n,s:0,l:1})),M.song)[0];
   return chord+'   '+pitches.map(n=>M.noteName(n)).join(' ');
 }
+/** notes on a new line: each keeps its place, and the highest of those that begin together takes the line's pitch there. Those under
+ *  it go as far as it does. line: [step, pitch] points in order. only: which notes, or all of them under the line. Gives [its number,
+ *  what changes] @param {Note[]} notes @param {[number, number][]} line @param {(step: number, n: number) => any} put @param {number[]} [only] @returns {[number, any][]} */
+function shaped(notes, line, put, only) {
+  const at = (/** @type {Note} */ n) => n.s + (n.o || 0) / 100, l = line.slice().sort((a, b) => a[0] - b[0]), lo = l[0][0] - 0.01, hi = l[l.length - 1][0] + 0.01, /** @type {Map<number, number[]>} */ by = new Map(), /** @type {[number, any][]} */ out = [];
+  notes.forEach((n, i) => { const s = Math.round(at(n) * 100) / 100; if (s >= lo && s <= hi && (!only || only.includes(i))) by.set(s, [...by.get(s) || [], i]); });
+  for (const [s, is] of by) {
+    const k = l.findIndex(q => q[0] >= s - 0.01), b = l[k], a = l[k - 1] || b, on = b[0] - a[0] > 0.01 ? a[1] + (b[1] - a[1]) * clamp((s - a[0]) / (b[0] - a[0]), 0, 1) : b[1];
+    is.sort((x, y) => notes[y].n - notes[x].n);
+    const top = notes[is[0]].n, had = new Set();
+    for (const i of is) { const q = put(s, clamp(Math.round(on) + notes[i].n - top, 0, 127)); if (had.has(q.n)) continue; had.add(q.n); if (q.n !== notes[i].n) out.push([i, { n: q.n, ...'x' in q ? { x: q.x } : {} }]); }
+  }
+  return out;
+}
+A.shaped = shaped;
+
 C.defs('notes', [
   { id: 'roll.draw', args: {}, label: 'DRAW', short: 'DRAW', icon: 'pencil', keys: ['d'], shadows: ['keys.note'], on: () => U.roll.tool === 0, tip: 'Draw notes. Click a note to remove it', gen: () => ({}), run: () => { U.roll.tool = 0; } },
   { id: 'roll.select', args: {}, label: 'SELECT', short: 'SELECT', icon: 'noteSelect', keys: ['s'], shadows: ['keys.note'], on: () => U.roll.tool === 1, tip: 'Select notes to move or edit them', gen: () => ({}), run: () => { U.roll.tool = 1; } },
   // the other tools (0 draws, 1 selects, 2 makes a SUB): each a way to press on the notes, and what it does is a command below
-  ...(/** @type {[string, number, string, string, string][]} */ ([['roll.brush', 3, 'BRUSH', 'noteHit', 'Paint notes along the grid'], ['roll.eraser', 4, 'ERASER', 'eraser', 'Drag over notes to remove them'], ['roll.scissors', 5, 'SCISSORS', 'noteSplit', 'Click inside a note to cut it there'],
+  ...(/** @type {[string, number, string, string, string][]} */ ([['roll.brush', 3, 'BRUSH', 'noteHit', 'Paint notes along the grid'], ['roll.line', 8, 'LINE', 'noteSlide', 'Draw a run in one stroke. Over notes, they keep their rhythm and take the line'], ['roll.eraser', 4, 'ERASER', 'eraser', 'Drag over notes to remove them'], ['roll.scissors', 5, 'SCISSORS', 'noteSplit', 'Click inside a note to cut it there'],
     ['roll.glue', 6, 'GLUE', 'noteJoin', 'Click a note to join it to the next one at its pitch'], ['roll.loudness', 7, 'LOUDNESS', 'noteVelocity', 'Drag a note up or down to change its velocity']])).map(([id, v, label, icon, tip]) => /** @type {CommandSpec} */ ({ id, args: {}, label, short: label, icon, tip, on: () => U.roll.tool === v, gen: () => ({}), run: () => { U.roll.tool = v; } })),
   { id: 'roll.snap', args: { value: 'num' }, label: 'SNAP', icon: 'noteQuantise', tip: 'The grid that drawing and moving keep to, in steps. 0 is off', when: (c, a) => a.value >= 0 && a.value <= 64, gen: (c, r) => ({ value: [0, 1, 2, 4, 16][rnd(r, 5)] }), run: (c, a) => { U.roll.snap = a.value; } },
   { id: 'pattern.launch', args: { i: 'int' }, label: 'PATTERN', noIcon: 'its label is the pattern', short: (c, a) => (c.tr.patterns[a.i] || {}).name, on: (c, a) => c.p === a.i, when: (c, a) => !!c.tr.patterns[a.i],
@@ -455,8 +471,9 @@ C.defs('notes', [
   // (a note keeps what it is given: slide, accent, its words; WORDS writes the syllables onto the notes added as
   // words.set does, one an onset, so a sung line is one command)
   { id: 'note.add', args: { mono: 'bool?', notes: 'list', words: 'str|list?' }, label: 'DRAW A NOTE', icon: 'pencil', tip: 'Draw a note (or a chord)',
-    when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && a.notes.every(n => n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127) && !(a.words != null && c.drum),
-    whyNot: (c, a) => a.words != null && c.drum ? 'Drum hits sing no words' : '',
+    when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && a.notes.every(n => n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= (c.drum ? M.padsOf(c.tr) - 1 : 127)) && !(a.words != null && c.drum),
+    whyNot: (c, a) => a.words != null && c.drum ? 'Drum hits sing no words' : !Array.isArray(a.notes) || !a.notes.length ? 'Give it a note: { s: 0, n: 60, l: 4 }, a step, a MIDI note and how many steps long' : c.drum ? `On drums a note is a pad, 0 to ${M.padsOf(c.tr) - 1}` : 'A note is on a step from 0 to 255, and from 0 to 127 high',
+    spares: ['note.edit'], examples: [{ say: 'one note', args: { notes: [{ s: 0, n: 60, l: 4 }] } }],
     gen: (c, r) => { const s = rnd(r, c.pat.len), n = c.drum ? rnd(r, M.padsOf(c.tr)) : 36 + rnd(r, 48); return { notes: [{ s, n, l: 1 + rnd(r, 4) }], mono: c.mono }; },
     run: (c, a) => { const ops = a.mono ? E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((q, i) => q.s === a.notes[0].s ? i : -1).filter(i => i >= 0)) : []; const d0 = ops.length ? O.applyAll(c.s, ops) : c.s;
       const add = E.addNotes(d0, c.t, c.p, a.notes.map((/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n)))), syl = sylsOf(a.words);
@@ -478,6 +495,9 @@ C.defs('notes', [
     run: (c, a) => { const gone = [...new Set(/** @type {number[]} */ (a.idxs))]; return A.selectAfterEdit(c, E.removeNotes(c.s, c.t, c.p, gone), sel(c).filter(i => !gone.includes(i)).map(i => i - gone.filter(g => g < i).length)); } },
   { id: 'notes.set', args: { to: 'list' }, writes: ['tracks.*.patterns'], label: 'SET NOTES', icon: 'noteVelocity', tip: 'Set what is given of each note: [note, {v, p, l, o, s, n, r, rv, a, g, c, f}]', whyNot: 'Give each note as [its number, what to set]', when: (c, a) => Array.isArray(a.to) && a.to.length > 0 && a.to.every((/** @type {any} */ x) => Array.isArray(x) && !!c.pat.notes[x[0]] && !!x[1] && typeof x[1] === 'object'), gen: (c, r) => c.pat.notes.length ? { to: [[rnd(r, c.pat.notes.length), { v: 1 + rnd(r, 127), o: rnd(r, 41) - 20 }]] } : null,
     run: (c, a) => a.to.flatMap((/** @type {[number, any]} */ [i, x]) => E.setNote(c.s, c.t, c.p, i, fieldsGiven(c, x))) },
+  { id: 'notes.shape', args: { line: 'list', idxs: 'list?' }, writes: ['tracks.*.patterns'], label: 'DRAW A NEW LINE', icon: 'pencil', tip: 'Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight', whyNot: 'Give the line as [step, pitch] points, over notes that are there', words: ['contour', 'reshape', 'curve', 'melody shape', 'rhythm first'],
+    when: (c, a) => !c.drum && Array.isArray(a.line) && a.line.length > 0 && a.line.every((/** @type {any} */ q) => Array.isArray(q) && q[0] >= 0 && q[1] >= 0 && q[1] <= 127) && shaped(c.pat.notes, a.line, (_, n) => ({ n }), a.idxs).length > 0, gen: (c, r) => c.pat.notes.length && !c.drum ? { line: [[0, 48 + rnd(r, 12)], [c.pat.len / 2, 60 + rnd(r, 12)], [c.pat.len, 48 + rnd(r, 12)]] } : null,
+    run: (c, a) => { const from = c.s.sections.slice(0, U.arrange?.at || 0).reduce((v, q) => v + q.bars * 16, 0); return shaped(c.pat.notes, a.line, (s, n) => A.lock.put(c.s, c.t, from + s, n), a.idxs).flatMap(([i, x]) => E.setNote(c.s, c.t, c.p, i, x)); } },
   { id: 'notes.put', args: { notes: 'list' }, writes: ['tracks.*.patterns'], label: 'WRITE THE NOTES', icon: 'pencil', tip: 'These notes in place of all the pattern has', whyNot: 'Give each note as {s, n}', when: (c, a) => Array.isArray(a.notes) && a.notes.every((/** @type {any} */ n) => !!n && n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127), gen: (c, r) => ({ notes: c.pat.notes.filter(() => r() < 0.8).map(n => Object.assign({}, n)) }),
     run: (c, a) => { const ns = a.notes.map((/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n))); return O.equal(ns, c.pat.notes) ? [] : A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p, 'notes'], ns)], []); } },
   { id: 'note.split', args: { i: 'int', at: 'num' }, writes: ['tracks.*.patterns'], label: 'CUT A NOTE', icon: 'noteSplit', tip: 'Cut the note in two at a step', whyNot: 'Cut inside a note, on a step', when: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return !c.drum && !!n && at > n.s && at < n.s + NL(n); }, gen: (c, r) => { const i = c.drum ? -1 : c.pat.notes.findIndex(n => NL(n) > 1); return i < 0 ? null : { i, at: c.pat.notes[i].s + 1 }; },

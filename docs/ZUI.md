@@ -115,8 +115,10 @@ Office's way (a registry declared once, everything else drawn or checked from it
 
 - **The model** (`model.js`) is all of the map but its drawing: where the eye is, what is chosen, the lock, the layer, the filter, whose links are shown, the size of type, who is
   followed. It has no page in it and takes the time as an argument, so a test runs an hour of use in a second.
-- **A command** is `{ id, doc, keys?, input?, when?, does, reads? }`. `input` is a JSON Schema: a fuzz makes arguments from it, an agent reads it as a tool. `when(m)` says if it can be done now,
-  and a command that cannot be done now changes nothing and says why.
+- **A command** is `{ doc, keys?, input?, touch?, can?, does }`. `input` is a JSON Schema: a fuzz makes arguments from it, an agent reads it as a tool. `can(ctx, args)` says if it can be done now,
+  or why not. `does` changes nothing itself: it looks at the map (`ctx.world`, `src/core/sight.js`) and gives what is to be, as data. The engine (`ui/lib/command-graph/engine.js`) keeps that, and the map goes there.
+- **The map is a part of the engine**, `map`. Its state is what is chosen, the lock, and where the eye was sent last. What is shown and how is the library's, and undo gives it back; going about is not undone.
+  The map says when it has come (`map:came`, `map:opens`, `map:arrived`, `map:lost`). In a proof these come at any time, and the map is one that nobody sees (`src/core/unseen.js`).
 - **The graph**: a node is a kind of state (free, near, locked, finding, filtered, following…), an edge a command. It is walked, not drawn by hand, and tests hold that: every kind of state is reached
   by keys alone; from every one of them `home` leads back in at most three commands; no key means two things in one state; nothing is a trap.
 - **What always holds**, after any commands in any order: numbers are finite; one thing at most is locked; the chosen thing exists or nothing is chosen; a filter never hides the thing that is locked or the way

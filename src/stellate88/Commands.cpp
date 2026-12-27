@@ -601,9 +601,14 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (a[0].isString()) { i = -1; if (const Json* sc = doc.find("scenes")) for (size_t k = 0; k < sc->size(); ++k) if ((*sc)[k]["id"].str("") == a[0].str()) i = int(k); }
         return launchScene(i);
     }
-    if (cmd == "locate") { // a section's index, or {bar}
-        int bar = -1;
-        if (a[0].isObject()) bar = a[0]["bar"].integer(-1);
+    if (cmd == "locate") { // a section's index, or {bar, at}: bars of sixteen steps, to the step; at: where to leave from
+        int bar = -1, step = 0, leave = -1;
+        if (a[0].isObject()) {
+            const auto steps = [&](const char* k) { const double v = a[0][k].num(-1); return v >= 0 && v < 1e6 ? int(std::lround(v * 16)) : -1; };
+            const int to = steps("bar");
+            if (to >= 0) { bar = to / 16; step = to % 16; }
+            leave = steps("at");
+        }
         else if (a[0].isNumber()) {
             const std::unique_ptr<Song> kept(new Song(songFromJson(doc))); // (a big thing for a small stack)
             const Song& s = *kept;
@@ -612,7 +617,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         if (bar < 0) return false;
         goingTo = bar; goingAt = ticks;
-        C request { C::Locate, bar };
+        C request { C::Locate, bar, step, leave + 1 };
         if (a[0].has("preview")) {
             request.preview = transitionFromJson(a[0]["preview"]);
             if (!request.preview.count) return false;

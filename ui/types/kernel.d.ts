@@ -406,6 +406,17 @@ declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
+/** ui/os/doc/piece.js: the song as a written piece, in bars of its own metre, for two hands */
+interface S88PieceApi {
+  metre(s: any): { num: number; den: number; bar: number; beat: number; one: number }; unit(s: any): number; bars(s: any): number; long(s: any): number;
+  hands(s: any, front?: number): { right: number; left: number }; notes(s: any, t: number, a: number, b: number): any[];
+  put(s: any, parts: { t: number; notes: any[] }[], a: number, b: number): { ops: Op[]; why?: string };
+  span(s: any, text?: string | number): { a: number; b: number; from: number; to: number; why?: string };
+  draft(s: any): { s: any; ops: Op[]; add(ops: Op[]): void };
+}
+declare var S88Piece: S88PieceApi;
+/** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
+declare var S88CommandGraph: any;
 /** ui/os/doc/cells.js: the clips of a track where they are on the bars */
 declare var S88Cells: any;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */

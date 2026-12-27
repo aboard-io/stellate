@@ -2,11 +2,13 @@
 // THE ATLAS ON A PAGE: one state and one engine, a shell that says where things stand, and a stage that puts them there. It
 // draws when something has changed and at no other time. MIT
 import * as Address from '../core/address.js';
-import { createEngine } from '../core/engine.js';
-import { AtlasError, fault as faultOf, near, told } from '../core/faults.js';
+import { createEngine } from '../../../command-graph/engine.js';
+import { FaultError as AtlasError, fault as faultOf, near, told } from '../../../command-graph/faults.js';
 import { createKinds } from '../core/kinds.js';
-import { placeOf, places, refuseAsked, shellNow, wrongSetting } from '../core/places.js';
-import { keyOf } from '../core/registry.js';
+import { part } from '../../commands.js';
+import { placeOf, places, refuseAsked, rules, shellNow, wrongSetting } from '../core/places.js';
+import { keyName as nameOfKey, keyOf } from '../../../command-graph/keys.js';
+import { tongue } from '../../../command-graph/tongue.js';
 import { defineShell, resolve } from '../core/shell.js';
 import * as SHELLS from '../core/shells.js';
 import { once } from '../core/data.js';
@@ -94,6 +96,10 @@ function createApp(at, o, more = {}) {
   }
   let { l: shells, name: first } = shellsOf();
   const words = (/** @type {string} */ k, /** @type {any} */ v = '') => (o.words?.[k] ?? WORDS[k] ?? viewNamed(k) ?? k).replace('{}', String(v));
+  /** the library's own sentences, in the words of the page */ const t = tongue(() => o.words);
+  /** the language of the page, for numbers. What is no language is the browser's */
+  const lang = (() => { try { return Intl.getCanonicalLocales(el.closest?.('[lang]')?.getAttribute('lang') || [])[0]; } catch { return undefined; } })();
+  const number = (/** @type {number} */ n) => n.toLocaleString(lang);
   /** the view of a plug-in, by its whole name @param {string} name */
   const viewIn = name => { const i = name.indexOf(':'); return i > 0 ? use().reverse().find(p => p.name === name.slice(0, i))?.views?.[name.slice(i + 1)] : undefined; };
   const viewNamed = (/** @type {string} */ k) => k.startsWith('view.') ? viewIn(k.slice(5))?.name : undefined;
@@ -128,7 +134,7 @@ function createApp(at, o, more = {}) {
   const moves = t => { const k = kinds.of(t).id; return look.moves(k, sortOf(k, !!t.count), all ? all.way(t.id).length - 1 : 0); };
   const read = () => {
     const source = typeof o.data?.children === 'function' ? o.data : fromTree(Array.isArray(o.data) ? { name: words('top'), children: o.data } : o.data);
-    const things = laidOut(source, { name: words('top'), color: t => kinds.of(t).kind.color || '', kind: t => kinds.of(t).id, reads: t => !!kinds.of(t).kind.read,
+    const things = laidOut(source, { name: words('top'), number, color: t => kinds.of(t).kind.color || '', kind: t => kinds.of(t).id, reads: t => !!kinds.of(t).kind.read,
       layouts: layoutsOf(), layout: up => up ? moves(up).layout : undefined, aspect: Math.max(0.5, Math.min(2, (el.clientWidth || 1) / (el.clientHeight || 1))) });
     return { source, things, all: things.data, tree: createTree(things.data, { loading: words('loading'), lost: words('notYet') }) };
   };
@@ -166,10 +172,10 @@ function createApp(at, o, more = {}) {
   const setting = (/** @type {any} */ own, /** @type {string} */ n) => own.settings[n] ?? (n === 'type' ? o.type : undefined) ?? o.settings?.[n] ?? engine.registry.settings.get(n)?.default;
   /** @param {any} [from] the engine that this one goes on from @returns {ReturnType<typeof createEngine>} */
   const start = from => createEngine({ from, log: o.log,
-    parts: [places({ shells: () => shells, settings: () => engine.registry.settings, lenses: lensesOf, up: id => all.up(id), shell: first, called: n => shellName(n), may: id => thingOf(id) === id && all.is(id) === 'asked' }), ...use()],
-    thing: id => all.thing(id), data, keys: o.keys, history: o.history, place: placeOf,
-    setting, refuse: refuseAsked, check: o.check, fault: f => {
-      (globalThis.S88Faults || console).error(`${f.at}: ${f.found}. Write: ${f.repair}`, f.cause); tell('fault', f);
+    t, parts: [places({ t, shells: () => shells, settings: () => engine.registry.settings, lenses: lensesOf, up: id => all.up(id), shell: first, called: n => shellName(n), may: id => thingOf(id) === id && all.is(id) === 'asked' }), part(t), ...use()],
+    thing: id => all.thing(id), things: () => all.all(), data, keys: o.keys, history: o.history, ...rules, world: () => [...stage.frames.values()].find(f => f.view === 'map')?.body?.map.model.see,
+    setting, refuse: (s, c) => refuseAsked(s, c, t), check: o.check, fault: f => {
+      console.error(`${f.at}: ${f.found}. Write: ${f.repair}`); tell('fault', f);
       if (f.code === 'effect.failed' || f.code === 'effect.answer') say(f.found);
     },
   });
@@ -178,7 +184,7 @@ function createApp(at, o, more = {}) {
   const own = () => /** @type {any} */ (engine.slices['']);
   const blame = (/** @type {string} */ code, /** @type {string} */ where, /** @type {unknown} */ e) => engine.blame(faultOf(code, where, told(e), 'no error', 'see the cause', e));
   /** a word or two beside a name @param {any} t */
-  const noteOf = t => (t && t.up !== null && lens ? lensesOf().get(lens)?.say(t) : undefined) ?? t?.note ?? (t?.count && all.total(t.id) !== null ? t.count.toLocaleString('en') : '');
+  const noteOf = t => (t && t.up !== null && lens ? lensesOf().get(lens)?.say(t) : undefined) ?? t?.note ?? (t?.count && all.total(t.id) !== null ? number(t.count) : '');
   const openOf = (/** @type {any} */ t) => kinds.of(t).kind.open || null;
 
   // ---- the page
@@ -237,7 +243,7 @@ function createApp(at, o, more = {}) {
   /** what a command is called on a button: never made from its id, which nobody chose to be read */
   const nameOf = (/** @type {any} */ e) => o.words?.[e.id] ?? use().reverse().find(p => p.words?.[e.name] && p.name === e.owner)?.words[e.name] ?? e.command.label ?? e.command.doc;
   const shellName = (/** @type {string} */ n) => o.words?.['shell.' + n] ?? WORDS['shell.' + n] ?? shells[n]?.about ?? n;
-  const keyName = (/** @type {string} */ k) => k.replace('Mod+', MAC ? 'Command ' : 'Ctrl ').replace('Shift+', 'Shift ').replace('Alt+', MAC ? 'Option ' : 'Alt ').replace('ArrowLeft', 'Left');
+  const keyName = (/** @type {string} */ k) => nameOfKey(k, MAC);
   /** a kind with its color in this theme, and the ink that is read on that @param {any} t */
   function painted(t) {
     const { id, kind } = kinds.of(t);
@@ -260,10 +266,13 @@ function createApp(at, o, more = {}) {
     const { id, owner } = kinds.of(t), l = use(), at = l.findIndex(p => p.name === owner);
     return l.slice(0, Math.max(0, at)).findLast(p => p.kinds?.[id]?.draw)?.kinds[id].draw[level] ?? null;
   }
+  /** All that is so but for where the eye is, which changes at each step of a hand and is the map's to show. The same as long as nothing in it is another
+   * @type {any} */ let rest = {};
+  const apart = (/** @type {any} */ s) => { const l = Object.keys(s).filter(n => n !== 'map'); return l.length === Object.keys(rest).length && l.every(n => s[n] === rest[n]) ? rest : rest = Object.fromEntries(l.map(n => [n, s[n]])); };
   /** what plug-ins say on things now. It is asked again only when something has changed
    * @type {{ of: any[], said: any[] } | null} */ let marked = null;
   function said2() {
-    const of = [engine.slices, o.use, o.defaults, all?.size.things];
+    const of = [apart(engine.slices), o.use, o.defaults, all?.size.things];
     if (marked && marked.of.every((q, i) => q === of[i])) return marked.said;
     const said = use().flatMap(p => Object.entries(p.overlays || {}).map(([n, q]) => {
       /** @type {readonly any[]} */ let marks = [];
@@ -292,7 +301,7 @@ function createApp(at, o, more = {}) {
   };
   /** the way to a thing, as far as it is known. Everything is at its beginning @param {string} id */
   function wayTo(id) { const l = all.way(id), t = tree.thing(id), from = all.thing(source.root); return l[0]?.id === source.root ? l : [from, ...l.length || !t ? l : [t]]; }
-  const ours = () => [...new Set(engine.registry.commands.values())].filter(e => e.owner && !e.command.input?.required?.length);
+  const ours = () => [...new Set(engine.registry.commands.values())].filter(e => e.owner && e.owner !== 'map' && !e.command.input?.required?.length);
   const shellRows = () => Object.keys(shells).map(n => ({ name: shellName(n), on: own().shell === n, run: () => run('shell.use', { name: n }) }));
   /** what the colors can say, when a plug-in has a lens. Each says its ends */
   function lensRows() {
@@ -323,9 +332,8 @@ function createApp(at, o, more = {}) {
     if (f) stage.focus(f, false);
   }
   const app = {
-    words, get root() { return source.root; }, get source() { return things; }, thing: (/** @type {string} */ id) => all.thing(id), way: wayTo, growing: stage.growing, history: { get canUndo() { return engine.history.canUndo; }, undo() { run('undo'); } },
-    /** the map's own commands change what it shows, and how. That is kept here, with all else that can be taken back @param {any} n @param {boolean} failed */
-    looks: ({ type, ...n }, failed) => { if (type !== undefined) engine.inner('setting.set', { name: 'type', value: type }); if (!Object.keys(n).length) return; const r = engine.inner('map.look', failed ? { set: n, failed } : { set: n }); if (!r.ok && !failed) say(r.why); }, noteOf, openOf, kindOf: (/** @type {any} */ t) => ({ ...painted(t), name: kinds.word(t) }),
+    words, get root() { return source.root; }, get source() { return things; }, thing: (/** @type {string} */ id) => all.thing(id), way: wayTo, growing: stage.growing, engine: () => engine, t,
+    noteOf, openOf, kindOf: (/** @type {any} */ t) => ({ ...painted(t), name: kinds.word(t) }),
     /** the kind of a thing as its plug-in wrote it, and whose it is */ kindAs: (/** @type {any} */ t) => kinds.of(t),
     get kinds() { return engine.registry.kinds; }, get look() { return look; },
     lenses: lensesOf, valueOfLens, overlays: said2, signOf, baseOf,
@@ -386,7 +394,7 @@ function createApp(at, o, more = {}) {
           row(entry('place.front'), { id: p.id }, tree.thing(p.id)?.name || p.id)));
         l.push(words('shows'), ...shellRows(), null, ...lensRows());
         if (hasMap() && s.front === null) for (const k of ['closer', 'farther', 'home'])
-          l.push({ name: words(k), run: () => mapOf()?.run('eye.' + k) });
+          l.push({ name: words(k), run: () => run('map:eye.' + k) });
         l.push(words('where'), ...way.map((/** @type {any} */ t) =>
           ({ name: t.name, run: () => app.goTo(t.id) })));
         l.push(null, ...['undo', 'redo', 'place.back'].map(id => row(entry(id))));
@@ -570,7 +578,7 @@ function createApp(at, o, more = {}) {
   let arrived = '';
   /** @type {null | (() => void)} */ let isReady = null;
   const ready = /** @type {Promise<void>} */ (new Promise(done => { isReady = done; }));
-  let painting = false, again = false, shut = false, before = own(), slices = engine.slices, written = '', opened = '', leaving = false;
+  let pictured = false, painting = false, again = false, shut = false, before = own(), slices = engine.slices, written = '', opened = '', leaving = false;
   function paint() {
     if (shut) return;
     if (painting) { again = true; return; }
@@ -629,7 +637,7 @@ function createApp(at, o, more = {}) {
     if (lastShell && key !== lastShell) tell('shell', current);
     lastShell = key;
     if (was !== s) said(was, s);
-    if (isReady && !all.size.going && !laid.boxes.some((/** @type {any} */ b) => b.place !== null && !all.thing(b.place) && tree.reading(b.place)?.state !== 'failed') && mapOf()?.ready !== false) { isReady(); isReady = null; }
+    if (isReady && !all.size.going && !laid.boxes.some((/** @type {any} */ b) => b.place !== null && !all.thing(b.place) && tree.reading(b.place)?.state !== 'failed') && (pictured || !mapOf())) { isReady(); isReady = null; }
   }
   /** the map, when the shell shows one */
   const mapView = () => [...stage.frames.values()].find(f => f.view === 'map' && !f.resting)?.body ?? null, mapOf = () => mapView()?.map ?? null;
@@ -725,8 +733,7 @@ function createApp(at, o, more = {}) {
     const keys = new Map();
     if (o.shortcuts === false) return keys;
     const map = mapOf();
-    if (map) for (const c of map.commands.values())
-      for (const k of c.keys?.split(' / ') || []) if (!keys.has(k)) keys.set(k, 'map ' + c.id);
+    if (map) for (const c of map.commands.values()) for (const k of c.keys) if (!keys.has(k)) keys.set(k, c.id);
     if (laid.shell) for (const q of app.sides()) if (q.key) keys.set(q.key, 'region ' + q.region);
     for (const [k, id] of engine.registry.keys) keys.set(k, id);
     return keys;
@@ -796,6 +803,8 @@ function createApp(at, o, more = {}) {
     if (b instanceof HTMLElement && !root.contains(document.activeElement)) b.focus({ preventScroll: true });
   }, { capture: true });
   root.addEventListener('za-peek', () => run('shell.peek'));
+  // (the map knows its first things now, and draws them in its next frame. The event does not rise, so it is met on its way down)
+  root.addEventListener('atlas-ready', () => requestAnimationFrame(() => requestAnimationFrame(() => { pictured = true; paint(); })), true);
   // what is touched in a place that stands behind another brings it to the front
   root.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
     const f = stage.holding(/** @type {Node} */ (e.target)), s = own();
@@ -813,7 +822,7 @@ function createApp(at, o, more = {}) {
   bright.addEventListener('change', other);
   strong.addEventListener('change', other);
   let unfollow = follows();
-  const stops1 = [engine.on(e => { if (e.said) say(e.said); paint(); }), () => watches()];
+  const stops1 = [engine.on(e => { if (e.said) say(e.said); if (!e.command?.startsWith('map:') || apart(e.was) !== apart(e.now)) paint(); }), () => watches()];
   let watches = all.watch(news);
   /** whether there is such a thing. One that is not here is asked for @param {string} id */
   const find = async id => {
@@ -989,7 +998,7 @@ function createApp(at, o, more = {}) {
     menu(e, items) { over.menu(e, e.getAttribute('aria-label') || e.textContent || words('more'), items.flatMap(q => { const c = entry(q.command); return c ? [row(c, q.args, q.name)] : []; })); },
     thing: (/** @type {string} */ id) => all.thing(id), data, get keys() { return bindings(); },
     get commands() { return commandsMap(); }, get history() { return engine.history; }, get log() { return engine.log; }, get faults() { return engine.faults; },
-    get state() { const s = own(), { '': _, ...plugins } = engine.slices; return { chosen: s.chosen, front: s.front, open: s.open, asked: s.asked, settings: s.settings, look: s.look, plugins }; },
+    get state() { const s = own(), { '': _, map: _m, ...plugins } = engine.slices; return { chosen: s.chosen, front: s.front, open: s.open, asked: s.asked, settings: s.settings, look: s.look, plugins }; },
     get place() { return placeOf(own()); }, get chosen() { return own().chosen; }, get shell() { return shellState(); },
     address: addressNow,
     /** @param {string} a */ async goTo(a) {

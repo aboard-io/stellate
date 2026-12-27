@@ -129,7 +129,8 @@ try {
   await rest();
   assert.equal(await page.evaluate(() => map.model.set.type), 4);
   assert(await page.locator('.atlas-access').evaluate(e => e.scrollWidth <= e.clientWidth));
-  assert(await current.evaluate(e => e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth));
+  // (found and measured at once: the list may be drawn anew between the two)
+  assert(await page.evaluate(() => { const e = document.querySelector('.browser-lists [role=option][tabindex="0"]'); return e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth; }));
   assert.deepEqual(errors, []);
   console.log('Browser passed navigation, preview, address, touch and large type');
 } finally {

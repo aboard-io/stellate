@@ -71,7 +71,7 @@ function near(from, href) {
 /** opens a thing from inside another: beside it at once, and elsewhere by the map */
 function follow(/** @type {string} */ id) {
   if (reads.mode === 'browser') { map.go(id); return; }
-  if (map.model.trade(id)) return;
+  if (map.run('lock.swap', { id }) !== false) return;
   map.run('lock.close');
   const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(id, { lock: true }); } }, 30);
 }
@@ -105,7 +105,7 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box,
       if (gone) return;
       now = how === 'page' ? page(lines) : show(rowsOf(lines.join('\n'), endOf(of)));
       return;
-    } catch (e) { if (gone) return; W.S88Faults.warn('shown as text', e); inner.replaceChildren(); }
+    } catch (e) { if (gone) return; console.warn('shown as text:', e); inner.replaceChildren(); }
     now = lines(n, inner, map, !preview);
   };
   /** every line of a text */
@@ -172,9 +172,11 @@ function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box,
 
 let reads = /** @type {any} */ (null), keyNow = '';
 const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' },
-  /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, commands: [{ id: 'view.source', touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again', when: (/** @type {any} */ m) => m.lock.state === 'locked' && !!madeFor(m.L.id) || 'nothing with two views is open', does() { plain = !plain; if (again) again(); paintBar(); return plain ? 'As it is written' : 'Laid out to be read'; } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
+  /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, use: [{ name: 'page', local: true, state: { plain: false }, commands: { 'view.source': { touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again',
+    can: (/** @type {any} */ c) => c.world?.held && !!madeFor(c.world.held) || 'Nothing with two views is open', does: (/** @type {any} */ c) => ({ set: { plain: !c.state.plain }, say: c.state.plain ? 'Laid out to be read' : 'As it is written' }) } } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {any} */ let people = null;
-try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { W.S88Faults.warn('nobody else is shown', e); }
+try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
+map.model.engine.on(() => { const now = map.model.engine.slice('page').plain; if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
   running: (/** @type {any[]} */ rows) => people?.runningText(rows),
@@ -333,9 +335,9 @@ function openMore() {
   if (more) { closeMore(); paintBar(); return; }
   const m = map.model;
   const item = (/** @type {string} */ words, /** @type {string} */ id, /** @type {any} */ args = {}, /** @type {boolean | null} */ on = null) => {
-    const c = m.commands.get(id), can = c.when ? c.when(m) : true;
-    return h('button', { type: 'button', role: on == null ? 'menuitem' : 'menuitemcheckbox', 'aria-checked': on == null ? null : String(on), disabled: can !== true, title: can === true ? c.doc : String(can), onclick: () => { closeMore(); map.run(id, args); paintBar(); paintKey(); } },
-      h('span', {}, words), c.keys && !phone.matches ? h('kbd', {}, c.keys.split(' / ')[0].replace('Mod+', '\u2318')) : null);
+    const c = m.commands.get(id), can = m.can(id, args);
+    return h('button', { type: 'button', role: on == null ? 'menuitem' : 'menuitemcheckbox', 'aria-checked': on == null ? null : String(on), disabled: can !== true, title: can === true ? c.command.doc : String(can), onclick: () => { closeMore(); map.run(id, args); paintBar(); paintKey(); } },
+      h('span', {}, words), c.keys.length && !phone.matches ? h('kbd', {}, c.keys[0].replace('Mod+', '\u2318')) : null);
   };
   const group = (/** @type {string} */ name, /** @type {any[]} */ ...l) => h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...l);
   showMore([
@@ -414,7 +416,7 @@ function tiesList(/** @type {any} */ l) {
 }
 addEventListener('keydown', e => {
   if (!locked() || /** @type {HTMLElement} */ (e.target).closest('input, select, textarea')) return;
-  const c = e.altKey && !e.metaKey && !e.ctrlKey ? { ArrowRight: 'lock.next', ArrowLeft: 'lock.before' }[e.key] : (e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey ? 'view.source' : '';
+  const c = e.altKey && !e.metaKey && !e.ctrlKey ? { ArrowRight: 'lock.next', ArrowLeft: 'lock.before' }[e.key] : (e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey ? 'page:view.source' : '';
   if (c && map.run(c) !== false) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 addEventListener('keydown', e => { if (e.key === '/' && !finding && !/** @type {HTMLElement} */ (e.target).closest('input, select')) { e.preventDefault(); find(true); } });

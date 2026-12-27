@@ -1,8 +1,8 @@
 // @ts-check
 // WHERE EVERYTHING STANDS (see docs/DESIGN-NOTES.md). A shell is data. resolve() takes a shell, the tree, the
 // state and the size of the window, and gives boxes. It asks no page and keeps nothing, so a test tries every size. MIT
-import { AtlasError, fault, near } from './faults.js';
-import { plain } from './json.js';
+import { FaultError as AtlasError, fault, near } from '../../../command-graph/faults.js';
+import { plain } from '../../../command-graph/json.js';
 /** @typedef {import('../../../../../types/shell.js').Shell} Shell */
 /** @typedef {import('../../../../../types/shell.js').Region} Region */
 /** @typedef {import('../../../../../types/shell.js').Layer} Layer */

@@ -1,7 +1,7 @@
 // @ts-check
 // THE LOOK OF AN ATLAS, from its options: the theme, its mode, the colors and rules of plug-ins, the page's own rules, and how
 // dense it is. The map, the lists and the windows all take their colors from the one that is made here. MIT
-import { AtlasError, fault, near } from '../core/faults.js';
+import { FaultError as AtlasError, fault, near } from '../../../command-graph/faults.js';
 import { compile } from '../look/compile.js';
 import { defineTheme, rulesOf, themeNames, themeOf } from '../look/theme.js';
 

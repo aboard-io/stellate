@@ -2,7 +2,7 @@
 // YOUR OWN ROWS AS A SOURCE: a list, put in groups by what each row says, or a tree. All of it is here, and is still given a
 // page at a time. It is indexed when it is first asked for, in short pieces, so that a hundred thousand rows hold up no
 // frame. What changes is said to who watches: facts as facts, and an order as an order. No page in it. MIT
-import { AtlasError, fault } from '../core/faults.js';
+import { FaultError as AtlasError, fault } from '../../../command-graph/faults.js';
 import { natural, placeIn, sorted } from '../core/order.js';
 import { atOnce, slowly } from '../core/slowly.js';
 

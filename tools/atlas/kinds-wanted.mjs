@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createKinds } from './kinds.mjs';
 
 const root = path.resolve(process.argv[2] || '.'), kinds = createKinds();
-const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
+const files = execFileSync('git', ['ls-files', '-z', '--recurse-submodules'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
 /** @type {Map<string, { n: number, eg: string }>} */ const plain = new Map(), told = new Map();
 for (const f of files) {
   const at = path.join(root, f);

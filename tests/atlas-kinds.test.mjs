@@ -125,6 +125,7 @@ if (!only) {
     fs.cpSync(path.join(root, 'tools/atlas'), path.join(copy, 'tools/atlas'), { recursive: true });
     fs.rmSync(path.join(copy, 'tools/atlas/adapters'), { recursive: true, force: true });
     fs.cpSync(path.join(root, 'ui/lib/atlas'), path.join(copy, 'ui/lib/atlas'), { recursive: true });
+    fs.cpSync(path.join(root, 'ui/lib/command-graph'), path.join(copy, 'ui/lib/command-graph'), { recursive: true });
     fs.cpSync(path.join(root, 'ui/lib/surface'), path.join(copy, 'ui/lib/surface'), { recursive: true });
     fs.cpSync(path.join(tmp, 'demo'), path.join(own, 'demo'), { recursive: true });
     fs.writeFileSync(path.join(copy, 'package.json'), '{"type":"module"}');

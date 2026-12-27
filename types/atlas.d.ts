@@ -28,7 +28,8 @@ export interface AtlasOptions {
   type?: number;
   /** a shell, or the name of one. `map` when nothing is said */
   shell?: Shell | string;
-  /** other words for the library's own, by name */
+  /** other words for the library's own: by name, by the whole name of a command, or by the English sentence with {} for
+   * what is put in it: 'There is no "{}" here. Give the id of a thing that is there'. {0} and {1} when their order is another */
   words?: Record<string, string>;
   /** true: the address of the page. Or your own */
   address?: boolean | Address;

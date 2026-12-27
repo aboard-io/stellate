@@ -76,7 +76,7 @@
    "name": "Commands",
    "does": "Everything a script or a page can do to a song, by name, run with no screen",
    "uses": ["song", "engine", "presets", "spl", "composer"],
-   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
+   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
   },
   "studio": {
    "kind": "product",
@@ -119,7 +119,7 @@
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/basics.test.mjs", "tests/typed.test.mjs"]
+      "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs"]
   },
   "design": {
    "kind": "shared",

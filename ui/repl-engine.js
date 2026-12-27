@@ -52,7 +52,7 @@ const CMD_SPECS = [
   { cmd: 'paste', cat: 'COMPOSE', syntax: 'paste', get desc() { return msg('repl-cmd-paste'); }, example: 'paste', takesArgs: false },
   { cmd: 'del', cat: 'COMPOSE', syntax: 'del', get desc() { return msg('repl-cmd-del'); }, example: 'del', takesArgs: false },
   { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', get desc() { return msg('repl-cmd-add'); }, example: 'add 60', takesArgs: true },
-  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', takesArgs: true },
+  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <C Am | F G@3 | vi | %>', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', takesArgs: true },
   { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', takesArgs: true },
   { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', get desc() { return msg('repl-cmd-preset'); }, example: 'preset SPEECH NARRATOR', takesArgs: true },
   { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <1..1000>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', takesArgs: true },
@@ -2288,22 +2288,17 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'chord') {
-        const syms = args.filter(Boolean);
-        if (!syms.length) { push('err', 'Usage: chord C Am F G'); return { prefill: null, adjust: { kind: 'harmony' } }; }
-        const s = song();
-        const k = secIdx();
-        const sec = s.sections && s.sections[k];
-        const sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
-        const pr = sc && (s.progs || []).find(p => p.id === sc.prog);
-        if (!pr) { push('err', 'Active scene has no chord progression.'); return { prefill: null, adjust: { kind: 'harmony' } }; }
-        const pi = s.progs.indexOf(pr);
-        const Ch = root.S88Chords;
-        if (!Ch || typeof Ch.fromText !== 'function') { push('err', 'Chord parser unavailable.'); return { prefill: null, adjust: { kind: 'harmony' } }; }
-        const parsed = Ch.fromText(restStr, s.key || 0);
-        if (!parsed || !parsed.length) { push('err', 'Could not parse chords: ' + restStr + ' (try: chord C Am F G)'); return { prefill: null, adjust: { kind: 'harmony' } }; }
-        const nextChords = parsed.map(c => Object.assign({}, c, { beats: c.beats > 0 ? c.beats : 4 }));
-        host.dispatch([O().set(['progs', pi, 'chords'], nextChords)], 'REPL CHORDS');
-        push('out', 'Set scene progression: ' + syms.join(' – '));
+        const s = song(), k = secIdx(), sec = s.sections && s.sections[k], sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
+        const pi = (s.progs || []).findIndex(p => sc && p.id === sc.prog), harmony = { prefill: null, adjust: { kind: 'harmony' } };
+        if (pi < 0) { push('err', 'Active scene has no chord progression.'); return harmony; }
+        const Ch = root.S88Chords, bar = root.S88Piece ? root.S88Piece.metre(s).bar / 4 : 4, was = s.progs[pi].chords;
+        // (with nothing after it: the chords as they are, ready to be changed)
+        if (!restStr.trim()) { const line = Ch.write(was, s, { bar }); push('out', line || 'No chords yet. Try: chord C Am F G'); return { prefill: 'chord ' + line, adjust: { kind: 'harmony' } }; }
+        const parsed = Ch.read(restStr, s, { bar });
+        if (parsed.error || !parsed.chords.length) { push('err', parsed.error || 'Try: chord C Am F G'); return harmony; }
+        const next = Ch.keep(parsed.chords, was, s);
+        host.dispatch([O().set(['progs', pi, 'chords'], next)], 'REPL CHORDS');
+        push('out', next.length + (next.length === 1 ? ' chord, ' : ' chords, ') + parsed.bars + (parsed.bars === 1 ? ' bar: ' : ' bars: ') + Ch.write(next, s, { bar }));
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'preset') {

@@ -158,6 +158,8 @@ export interface View { x: number; y: number; z: number }
 
 // ------------------------------------------------------------------ the lock (docs/ZUI.md, "Lock and unlock")
 export type LockState = 'free' | 'approach' | 'locking' | 'locked' | 'pulling' | 'leaving';
+/** All that the lock is. next: what it goes on to once it has left. spent: this gesture has done what it does */
+export interface Lock { state: LockState; id: string | null; by: string; pull: number; spent: boolean; next: string | null }
 export interface LockTraits {
   /** the size it is made for, in CSS px. Locked, it is given the window, and never less than min */
   width: number; height: number; minWidth?: number;
@@ -169,6 +171,8 @@ export interface LockTraits {
 export type LockEvent =
   | { type: 'press'; id: string } | { type: 'key'; key: 'Enter'; id?: string } | { type: 'key'; key: 'Escape' }
   | { type: 'close' } | { type: 'arrived' } | { type: 'swap'; id: string }
+  /** the thing is gone from the space */
+  | { type: 'lost' }
   /** factor: this gesture's scale so far, 1 at its start. cover: how much of the window the facing thing takes, 0..1 (math.js, faced). edge: its own zoom was all the way out when the gesture began, and that is not asked again until the next */
   | { type: 'zoom'; factor: number; facing: string | null; cover: number; ended: boolean; edge?: boolean };
 
@@ -259,4 +263,4 @@ export interface TalkState {
 export interface Likes { like?: number[]; likes?: string[] }
 /** A Source that can lay its first level in other ways over the same parts: tall for a phone, or turned about */
 export interface Turning { turned?(how: { turn: string; tall: boolean }): Source }
-export interface Command<M = any> { id: string; doc: string; keys?: string; /** how a thumb gets to it: 'bar', 'more', 'tap', 'pinch', 'drag', 'find', 'view' (in the locked view), or 'gesture' for what only reports one */ touch?: string; input?: Record<string, unknown>; when?: (m: M) => boolean | string; does: (m: M, args: any) => string | void; reads?: true }
+export type { Command } from '../../../types/command.js';

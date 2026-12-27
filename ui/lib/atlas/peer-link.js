@@ -244,7 +244,7 @@ function create(opts) {
     try {
       records = await store.load(at);
     } catch (err) {
-      (globalThis.S88Faults || console).warn('nothing kept here', err);
+      console.warn('peer-link: nothing kept here', err);
     }
     // (first one with something the server does not have yet)
     const owes = (/** @type {any} */ r) => ((r.snapshot && r.snapshot.pendingServer) || []).length;
@@ -344,7 +344,7 @@ function create(opts) {
       }, err => {
         // (a full disk, a private window. The page goes on, and says so: closed now, it takes with it what
         // the server does not have)
-        (globalThis.S88Faults || console).warn('not kept', err);
+        console.warn('peer-link: not kept', err);
         if (!unsaved) {
           unsaved = true;
           say('unsaved');
@@ -623,7 +623,7 @@ function create(opts) {
     })();
     line.local.catch((/** @type {any} */ err) => {
       if (!line.down) {
-        (globalThis.S88Faults || console).warn('peer-link', err);
+        console.warn('peer-link:', String(err));
         lost(line);
       }
     });
@@ -695,7 +695,7 @@ function create(opts) {
     line.answering = true;
     line.local.then(() => remote(line, 'answer')).catch((/** @type {any} */ err) => {
       if (!line.down) {
-        (globalThis.S88Faults || console).warn('peer-link', err);
+        console.warn('peer-link:', String(err));
         lost(line);
       }
     });
@@ -752,7 +752,7 @@ function create(opts) {
         ch.send(JSON.stringify(payload));
       }
     }).catch((/** @type {any} */ err) => {
-      (globalThis.S88Faults || console).warn('peer-link', err);
+      console.warn('peer-link:', String(err));
       lost(line);
     }).then(() => {
       --line.going;
@@ -904,7 +904,7 @@ function create(opts) {
         unkept.add(raw.id);
         later('kept', 500, askKept);
       }
-    }).catch(err => (globalThis.S88Faults || console).warn('peer-link', err)).then(() => { --waiting; });
+    }).catch(err => console.warn('peer-link:', err)).then(() => { --waiting; });
   }
 
   // ---------------------------------------------------------------- the server
@@ -1077,7 +1077,7 @@ function create(opts) {
           }
         }
         join();
-      }).catch(err => { (globalThis.S88Faults || console).warn('peer-link', err); say('unable'); });
+      }).catch(err => { console.warn('peer-link:', err); say('unable'); });
       return;
     }
     if (!machine) {

@@ -46,6 +46,7 @@ function create(source, o = {}) {
   function unread(id) { for (const [k, s] of reading) if (k.slice(0, k.lastIndexOf('|')) === id) { reading.delete(k); s.abort(); } }
   const stop = source.watch ? source.watch(ids => { let any = false; for (const id of ids) { failed.delete(id); if (held.has(id)) { stale.add(id); any = true; } texts.delete(id); unread(id); } if (any || ids.length) told(); }, e => { if (o.live) o.live(e); }) : () => {};
   return {
+    /** a chunk that nobody had to ask for @param {Chunk} c */ put(c) { hold(c, inside.get(c.id) || null); },
     /** a frame begins */ begin() { ++tick; want = new Map(); },
     /** a chunk, if it is here; seen now, and asked for if it is not or has changed @param {string} id @param {number} cost @returns {Held | null} */
     get(id, cost) { const h = held.get(id); if (h) { h.seen = tick; if (stale.has(id)) want.set(id, cost); return h; } want.set(id, Math.min(cost, want.get(id) ?? Infinity)); return null; },

@@ -84,7 +84,7 @@ for (const cut of [false, true]) {
     same(m.scene.of(names[0]), m.scene.of(id));
     assert.equal(Columns.read(m.space, id).current.id, id);
     m.find([id]);
-    m.go(id, { now: true });
+    m.run('eye.go', { id, now: true });
     const l = tick();
     assert.equal(m.chosen, id);
     assert(l.some(o => o.id === 'Branches chosen'));
@@ -145,7 +145,7 @@ for (let tree = 0; tree < 20; ++tree) {
   m.run('type.size', { times: unit });
   for (let trial = 0; trial < 16; ++trial) {
     const id = pick(leaves), share = pick([0.72, 0.86, 1]);
-    m.go(id, { share, now: true });
+    m.run('eye.go', { id, share, now: true });
     tick();
     // Large type may leave a narrow ancestor closed. Navigation still
     // knows the exact location, even for an offscreen lock target.
@@ -263,7 +263,7 @@ for (const split of [false, true]) {
   const src = source(node('root', [node('folder', [
     node('file', [], 2), node('other', [], 2)])]), () => true);
   const { m, tick } = await mount(src, phone, 0, false);
-  m.go('file', { now: true });
+  m.run('eye.go', { id: 'file', now: true });
   for (let i = 0; i < 40; ++i) { tick(); await wait(); }
   const b = m.scene.of('file'), x = b.x + b.w / 2, y = b.y + b.h / 2;
   m.run('eye.notch', { n: 3, x, y });

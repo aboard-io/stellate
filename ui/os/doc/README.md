@@ -70,6 +70,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `store.js`
 - `song-spl.js`
 - `gm-table.js`
+- `piece.js` (`S88Piece`): the song as a written piece: bars of its own metre through the whole song, and two hands
 - `note-score.js`
 - `midi-file.js`
 - `score-marks.js`

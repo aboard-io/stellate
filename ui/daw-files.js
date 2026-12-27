@@ -179,6 +179,7 @@ const items = (g, el) => {
     ...playing,
     { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
     { label: msg('song-menu-new-song'), go: () => { opened(g, g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); } },
+    { label: msg('song-menu-new-piece'), note: msg('song-menu-new-piece-note'), go: () => window.S88DawNoteBase.begin(g, el) },
     { label: msg('song-menu-write-new-song'), note: msg('song-menu-write-new-song-note'), go: () => g.enter('room:compose') },
     { label: msg('song-menu-open'), note: msg('song-menu-open-note'), go: () => g.find('songs') },
     { label: msg('song-menu-open-file'), go: () => choose(g) },

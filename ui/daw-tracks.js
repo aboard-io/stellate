@@ -39,7 +39,7 @@ function range() {
 A.barLoop = {
   on: () => loop.on, range,
   set(r) {
-    if (r) Object.assign(loop, { from: Math.max(0, Math.floor(r.from)), to: Math.ceil(r.to), on: true }); else loop.on = false;
+    if (r) Object.assign(loop, { from: Math.max(0, Math.round(r.from * 16) / 16), to: Math.max(1, Math.round(r.to * 16)) / 16, on: true }); else loop.on = false;
     turned = false;
     paint();
   },
@@ -50,7 +50,7 @@ function turn() {
   if (!loop.on || !T?.playing || T.mode !== 'SONG' || U.loop) { turned = false; was = -1; return; }
   const r = range(), bar = (T.posSteps || 0) / 16;
   if (bar < was - 0.25 || bar < r.to - 1 || bar >= r.to) turned = false;
-  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from }); }
+  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
   was = bar;
 }
 setInterval(turn, 60); // (a page that is hidden draws nothing, and its song goes on)
@@ -369,14 +369,15 @@ function cellMenu(el, k, t) {
 const barAt = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / el.offsetWidth || 1) / U.ppb; };
 /** the loop over the bars, the bars and their beats, and the parts of the song */
 function ruler(wide, ppb, began, box) {
-  const s = S(), bars = g.bars(), step = [1, 2, 4, 8, 16, 32, 64].find(n => n * ppb >= 38) || 128;
+  // (counted in the song's own bars, as the display counts them: three quarters of a 4/4 bar in 3/4)
+  const s = S(), bars = g.bars(), one = own(), step = ([1, 2, 4, 8, 16, 32, 64].find(n => n * one * ppb >= 38) || 128) * one;
   // (a line for each beat where there is room, or for each bar, or for each four of them)
-  const fine = ppb >= 36 ? ppb / 4 : ppb >= 9 ? ppb : ppb * 4, lines = (c, w) => `repeating-linear-gradient(90deg, ${c} 0 1px, transparent 1px ${w}px)`;
+  const beat = window.S88Piece.metre(s).beat / 16, fine = ppb >= 36 ? ppb * beat : ppb * one >= 9 ? ppb * one : ppb * one * 4, lines = (c, w) => `repeating-linear-gradient(90deg, ${c} 0 1px, transparent 1px ${w}px)`;
   const numbers = h('div', { class: 'nums', 'data-k': 'bars', title: msg('track-press-to-go-there'), onpointerdown: scrub,
-    role: 'slider', tabindex: 0, 'aria-label': msg('track-where-it-plays'), 'aria-valuemin': 1, 'aria-valuemax': bars, ...atBar(), onkeydown: stepBars,
+    role: 'slider', tabindex: 0, 'aria-label': msg('track-where-it-plays'), 'aria-valuemin': 1, 'aria-valuemax': Math.ceil(bars / one), ...atBar(), onkeydown: stepBars,
     onfocus: e => { for (const [k, v] of Object.entries(atBar())) e.currentTarget.setAttribute(k, v); },
     style: { width: wide + 'px', 'background-image': lines('#8d9596', ppb * step) + ',' + lines('#b9bfbf', fine) } });
-  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: b * ppb + 5 + 'px' } }, String(b + 1)));
+  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: b * ppb + 5 + 'px' } }, String(Math.round(b / one) + 1)));
   const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } }, loopBar(wide, ppb), numbers, parts(ppb, began, box.clientWidth < SMALL),
     h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: wide + 6 + 'px' },
@@ -384,14 +385,16 @@ function ruler(wide, ppb, began, box) {
   g.marks.ruler(el, ppb);
   return el;
 }
-const atBar = (b = Math.floor(g.where() + 1e-6)) => ({ 'aria-valuenow': b + 1, 'aria-valuetext': msg('hands-bar', { at: b + 1 }) });
+/** how long the song's own bar is, where 1 is sixteen steps */
+const own = () => window.S88Piece.metre(S()).bar / 16;
+const atBar = (b = Math.floor(g.where() / own() + 1e-6)) => ({ 'aria-valuenow': b + 1, 'aria-valuetext': msg('hands-bar', { at: b + 1 }) });
 /** the same with the keys: a bar at a time, four with Page Up and Page Down, and to either end */
 function stepBars(e) {
   const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -4, PageUp: 4, Home: -Infinity, End: Infinity }[e.key];
   if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
   e.preventDefault();
   e.stopPropagation();
-  g.goBar(clamp(Math.floor(g.where() + 1e-6) + by, 0, g.bars() - 1));
+  g.goBar(clamp(Math.floor(g.where() / own() + 1e-6) + by, 0, Math.ceil(g.bars() / own()) - 1) * own());
   paint();
 }
 /** pressed or dragged along, the song is at that bar */
@@ -400,13 +403,13 @@ function scrub(ev) {
   const el = ev.currentTarget;
   let last = -1;
   // (while it plays it goes on from the start of a bar)
-  const to = e => { const u = g.playing() ? 1 : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
+  const to = e => { const u = g.playing() ? own() : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
   if (W.S88Hold.start(ev, { move: to, end: paint, cancel: paint })) to(ev);
 }
 /** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
 function loopBar(wide, ppb) {
   const r = range(), bar = h('div', { class: 'lp' + (loop.on ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(loop.on),
-    'aria-label': msg('track-loop-said', { from: r.from + 1, to: r.to }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
+    'aria-label': msg('track-loop-said', { from: Math.round(r.from / own()) + 1, to: Math.round(r.to / own()) }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
   const lay = q => { bar.style.left = q.from * ppb + 'px'; bar.style.width = Math.max(6, (q.to - q.from) * ppb) + 'px'; };
   lay(r);
   bar.onkeydown = e => {
@@ -415,23 +418,23 @@ function loopBar(wide, ppb) {
     e.preventDefault();
     e.stopPropagation();
     if (press) return toggleLoop();
-    const q = range(), long = q.to - q.from, from = clamp(q.from + d, 0, g.bars() - long);
-    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d, q.from + 1, g.bars()) } : { from, to: from + long });
+    const u = own(), q = range(), long = q.to - q.from, from = clamp(q.from + d * u, 0, g.bars() - long);
+    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d * u, q.from + u, g.bars()) } : { from, to: from + long });
     paint();
   };
   const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: wide + 'px' }, onpointerdown: ev => {
     if (ev.button) return;
-    const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars();
+    const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars(), u = own(), near = v => Math.round(v / u) * u;
     let now = r0, moved = false;
     const move = e => {
-      const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x));
+      const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x) / u) * u;
       if (!moved && Math.abs(x - x0) * ppb < 4) return;
       moved = true;
       // (an end goes as far as the hand does, wherever on it the hand is)
-      if (end === 'from') now = { from: clamp(Math.round(r0.from + x - x0), 0, r0.to - 1), to: r0.to };
-      else if (end === 'to') now = { from: r0.from, to: clamp(Math.round(r0.to + x - x0), r0.from + 1, bars) };
-      else if (mine) { const from = clamp(Math.round(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
-      else now = { from: least, to: Math.max(least + 1, Math.ceil(Math.max(x0, x) - 0.1)) };
+      if (end === 'from') now = { from: clamp(near(r0.from + x - x0), 0, r0.to - u), to: r0.to };
+      else if (end === 'to') now = { from: r0.from, to: clamp(near(r0.to + x - x0), r0.from + u, bars) };
+      else if (mine) { const from = clamp(near(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
+      else now = { from: least, to: Math.max(least + u, Math.ceil(Math.max(x0, x) / u - 0.1) * u) };
       bar.classList.add('on');
       lay(now);
     };
@@ -476,11 +479,12 @@ function paper(cv, from, long, ppb, rh, plain) {
   c.fillRect(from, 0, long, rh - 1);
   // (every other four bars are a little darker. A line for each four bars, for each bar, and for the beats once there is room)
   c.fillStyle = 'rgba(28,30,33,.035)';
-  for (let x = (Math.max(0, Math.floor(from / ppb / 8 - 1)) * 8 + 4) * ppb; x < end; x += 8 * ppb) c.fillRect(Math.round(x), 0, Math.round(4 * ppb), rh - 1);
-  const by = ppb >= 176 ? 16 : ppb >= 48 ? 4 : ppb >= 8 ? 1 : 0.25;
-  for (let i = Math.max(0, Math.floor(from / ppb * by)); i / by * ppb < end; ++i) {
-    c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
-    c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
+  const m = window.S88Piece.metre(S()), one = ppb * m.bar / 16, beats = m.bar / m.beat;
+  for (let x = (Math.max(0, Math.floor(from / one / 8 - 1)) * 8 + 4) * one; x < end; x += 8 * one) c.fillRect(Math.round(x), 0, Math.round(4 * one), rh - 1);
+  const by = ppb >= 176 ? m.bar : ppb >= 48 ? beats : one >= 8 ? 1 : 0.25;
+  for (let i = Math.max(0, Math.floor(from / one * by)); i / by * one < end; ++i) {
+    c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / beats) === 0 ? .07 : .04})`;
+    c.fillRect(Math.round(i / by * one), 0, 1, rh - 1);
   }
   return c;
 }

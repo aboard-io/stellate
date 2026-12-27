@@ -151,6 +151,160 @@ export const report = tell(await check(theme))
 export const repaired = look(theme).names['on-track']
 ```
 
+### Show a bill, or any XML
+
+`ui/lib/atlas/src/page/demo/any.html` has this and the next three recipes at work:
+add `?show=bill`, `sound`, `agents` or `commands`. Serve the folder of the repository.
+
+What has a number or a heading of its own is a thing. Words that stand between
+things are things too, so nothing is left out. With `flow`, a reference inside
+the document is a line when you choose what holds it.
+
+```js
+import { createAtlas } from 'zoom-atlas'
+import flow from 'zoom-atlas/flow'
+import { fromXML } from 'zoom-atlas/xml'
+
+export const show = async bill =>
+  createAtlas('#bill', { data: fromXML(await (await fetch(bill)).text()), use: [flow] })
+```
+
+### Show what feeds what
+
+Give an item `data: { to: ['id'] }`. What feeds stands before what it feeds,
+across on a wide screen and down on a phone. Circles are allowed.
+
+```js
+import { createAtlas } from 'zoom-atlas'
+import flow from 'zoom-atlas/flow'
+
+export const app = createAtlas('#sound', { use: [flow], data: [
+  { id: 'voice', name: 'Voice', data: { to: ['mixer'] } },
+  { id: 'drums', name: 'Drums', data: { to: ['mixer'] } },
+  { id: 'mixer', name: 'Mixer' }
+] })
+```
+
+### Show what happens now
+
+Send a row as a line of JSON or as an event. A row with a known `id` changes
+that thing. `up` is what it is in. `{ "id": "a", "gone": true }` takes it away.
+
+```js
+import { createAtlas } from 'zoom-atlas'
+import { fromStream } from 'zoom-atlas/stream'
+
+/** @param {string} from */
+export async function watch(from) {
+  const { body } = await fetch(from)
+  if (!body) throw Error('Nothing comes from ' + from)
+  const data = fromStream(body, { top: 'Agents' })
+  data.ended.catch(why => console.error('The stream has ended', why))
+  return createAtlas('#agents', { data })
+}
+```
+
+### Explore a database
+
+```text
+node tools/atlas/spaces/db.mjs shop.sqlite
+node tools/atlas/spaces/db.mjs postgres://localhost/shop
+```
+
+Tables stand in the order of their foreign keys. A row opens as a sheet, with
+its keys as links and the rows that lead to it. What changes shows within a
+second or so. It listens on this machine alone and only reads. Node has SQLite,
+and Postgres is asked by `psql`.
+
+In a server of your own, `fromSQL` takes one function that does a query. Give it
+a connection that can only read. `answers` makes any source into a function from
+a `Request` to a `Response`. No SQL goes over the network. Check who is asking
+before you call it.
+
+```js
+import { answers } from 'zoom-atlas/remote'
+import { fromSQL } from 'zoom-atlas/sql'
+
+/** @param {{ query(sql: string, values: string[]): Promise<{ rows: any[] }> }} pool */
+export const database = pool => answers(fromSQL(
+  async (sql, values) => (await pool.query(sql, values)).rows,
+  { dialect: 'postgres', name: 'Shop', live: 2000 }))
+```
+
+```js
+import { createAtlas } from 'zoom-atlas'
+import flow from 'zoom-atlas/flow'
+import { fromRemote } from 'zoom-atlas/remote'
+
+export const show = async () =>
+  createAtlas('#shop', { data: await fromRemote('/database'), use: [flow] })
+```
+
+### Prove what the commands of a plug-in can do
+
+`explore` does every command in every state, with every answer that a server may
+give, in any order. `always` is what must be so in each. What breaks it is told
+by the shortest way there. `whole` says whether every state was reached, by every
+input. `some` names the inputs of which only a few were tried: say in `words` which
+texts and numbers matter for them.
+`fuzz` goes on by chance where there are too many. The same seed goes the same
+way. The map is there, and nobody sees it: its own commands, for the eye, the
+lock and what is chosen, are under `map:`. Name them in `only` to walk them too.
+
+```js
+import { explore, fuzz } from 'zoom-atlas/prove'
+
+/** @type {import('zoom-atlas').Plugin} */
+const lamp = {
+  name: 'home/lamp', version: '1', api: 1, about: 'A lamp', state: { on: false },
+  commands: { turn: { doc: 'Turns it on or off', does: c => ({ set: { on: !c.state.on } }) } }
+}
+export const { whole, broken, states } = explore([lamp], {
+  always: s => typeof s['home/lamp'].on === 'boolean' || 'it is neither on nor off'
+})
+export const far = fuzz([lamp], { seed: 7, steps: 10000 })
+```
+
+### Use the commands and the proofs with no map
+
+`zoom-atlas/graph` is the same engine for any program, and a package of its own in
+`ui/lib/command-graph`, whose README has all of it: also `clashes`, for one key that
+means two things, and `stroll`, a walk by chance over the real page. A command says what is to
+change, as data. The engine does all of it or nothing, takes it back, keeps a
+log, and plays the log again. `world` is what is outside, for commands to look
+at. What a command came to that looked is in the log, so a replay needs no world.
+
+```js
+import { createEngine, explore, replay } from 'zoom-atlas/graph'
+
+/** @type {import('zoom-atlas/graph').Part<{ n: number }>} */
+const count = { name: 'count', state: { n: 0 }, commands: {
+  up: { doc: 'One more', can: c => c.state.n < 9 || 'It is full',
+    does: c => ({ set: { n: c.state.n + 1 }, back: [['down']] }) },
+  down: { doc: 'One less', can: c => c.state.n > 0 || 'It is empty',
+    does: c => ({ set: { n: c.state.n - 1 }, back: [['up']] }) }
+} }
+const engine = createEngine({ parts: [count] })
+engine.run('count:up')
+engine.run('undo')
+export const again = replay({ parts: [count] }, engine.log).slices
+export const { whole, broken, never } = explore([count], { always: s => s.count.n <= 9 })
+```
+
+### Say it in another language
+
+Give `words` the English sentence, with `{}` for what is put in it. Use `{0}`
+and `{1}` when the order is another. Set `lang` and `dir` on the page.
+
+```js
+import { createAtlas } from 'zoom-atlas'
+
+export const app = createAtlas('#stock', { data: [{ id: 'a', name: 'Äpfel' }], words: {
+  'There is nothing to take back': 'Es gibt nichts zurückzunehmen',
+  '{} is not open. Open it first': '{} ist nicht offen. Öffne es zuerst'
+} })
+```
+
 ## Reference
 
 ### Entry points and navigation
@@ -248,7 +402,8 @@ interface AtlasOptions {
   type?: number;
   /** a shell, or the name of one. `map` when nothing is said */
   shell?: Shell | string;
-  /** other words for the library's own, by name */
+  /** other words for the library's own: by name, by the whole name of a command, or by the English sentence with {} for
+   * what is put in it: 'There is no "{}" here. Give the id of a thing that is there'. {0} and {1} when their order is another */
   words?: Record<string, string>;
   /** true: the address of the page. Or your own */
   address?: boolean | Address;
@@ -709,6 +864,8 @@ interface Join {
   much?: number;
   /** it is there, and steps back behind the others */
   faint?: boolean;
+  /** it goes whichever way the other thing is, with a point at its end, and round what stands between, or behind it */
+  any?: boolean;
   /** along the gap beside what it comes from, under whatever stands between, and in at the foot of where it goes */
   under?: boolean;
   /** what goes through it now, 0 to 1 */
@@ -733,8 +890,67 @@ interface View<S = any> {
 <summary>Command declarations</summary>
 
 ```ts
-// types/command.d.ts: Schema, Call, Context, Command, Done, Later, Answered
-/** JSON Schema, as much of it as the library reads. One thing is stricter: a name that `properties` does not have is
+// types/command.d.ts: Context, Command
+/** What a command, a mark or a view may look at. It is frozen, and nothing in it changes while it is read */
+interface Context<S = any> {
+  /** the plug-in's own state. No other plug-in sees it */
+  readonly state: Readonly<S>;
+  readonly place: Place;
+  readonly chosen: string | null;
+  readonly front: string | null;
+  readonly open: readonly OpenPlace[];
+  /** ms since 1970, when the command was run. It is in the log, so that a run plays again the same */
+  readonly now: number;
+  /** one of the plug-in's settings */
+  setting(name: string): any;
+  /** a thing that is loaded */
+  thing(id: string): Thing | null;
+  /** all that are loaded. For marks and lines: a command that goes by it depends on what was looked at before */
+  things(): Iterable<Thing>;
+  /** The map as it is seen now, or null when none is. Look, and ask nothing else of it: it may change with any version. What a command
+   * comes to that looked is in the log */
+  readonly world: any;
+}
+/** Something that can be done, which may look at all of the above */
+type Command<S = any, A = any> = graph.Command<S, A, Context<S>>;
+```
+
+```ts
+// ui/lib/command-graph/index.d.ts: Command, Schema, Call, Done, Later, Answered
+/** Something that can be done. `can` and `does` answer at once, change nothing, and ask no clock and no network */
+interface Command<S = any, A = any, C = Context<S>> {
+  /** what it does, as a tip and an agent say it */
+  doc: string;
+  /** its name on a button and in a list, one or two words: `Export`. Without it, `doc` is shown */
+  label?: string;
+  /** For what is on or off: whether it is on. Its button is then pressed, and its row has a mark. It answers like `can` */
+  pressed?(ctx: C): boolean;
+  /** what it takes. Without it, nothing */
+  input?: Schema;
+  /** the keys it asks for: `R`, `Mod+Z`. A person's own come first */
+  keys?: string | readonly string[];
+  /** where a thumb finds it. `inner`: only another command or an effect runs it, and it is in no list */
+  touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
+  /** the command whose place it takes, by its whole name: `cart:add`. Whoever runs that one runs this */
+  replaces?: string;
+  /** true, or why not, in words. Without it, always */
+  can?(ctx: C, args: A): true | string;
+  does(ctx: C, args: A): Done<S>;
+  // ---- help (`createHelp`). All of it may be left out
+  /** what else people call it, for `find` */
+  words?: readonly string[];
+  /** inputs that show it, each with what it is for. They are checked against `input` */
+  examples?: readonly Example<A>[];
+  /** what to do first, when `can` says no, so that it can be done */
+  needs?(ctx: C, args: A): readonly Call[];
+  /** what goes well after it, best first */
+  next?(ctx: C, args: A): readonly Hint[];
+  /** the commands that this one does a row of at once: whoever repeats one of them hears of this */
+  spares?: readonly string[];
+  /** it only goes about, and makes nothing: a view, a selection */
+  goes?: boolean;
+}
+/** JSON Schema, as much of it as is read here. One thing is stricter: a name that `properties` does not have is
  * refused, unless `additionalProperties` is true, so that a slip is found. What is left out gets its `default` */
 interface Schema {
   type?: 'object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null';
@@ -753,46 +969,11 @@ interface Schema {
   maximum?: number;
   exclusiveMinimum?: number;
 }
-/** A command and what it is given. In its own plug-in `done` is enough; from outside it is `acme/review:done` */
+/** A command and what it is given. In its own part `add` is enough; from outside it is `cart:add` */
 type Call = readonly [command: string, args?: Json];
-/** What a command, a mark or a view may look at. It is frozen, and nothing in it changes while it is read */
-interface Context<S = any> {
-  /** the plug-in's own state. No other plug-in sees it */
-  readonly state: Readonly<S>;
-  readonly place: Place;
-  readonly chosen: string | null;
-  readonly front: string | null;
-  readonly open: readonly OpenPlace[];
-  /** ms since 1970, when the command was run. It is in the log, so that a run plays again the same */
-  readonly now: number;
-  /** one of the plug-in's settings */
-  setting(name: string): any;
-  /** a thing that is loaded */
-  thing(id: string): Thing | null;
-}
-/** Something that can be done. `can` and `does` answer at once, change nothing, and ask no clock and no network */
-interface Command<S = any, A = any> {
-  /** what it does, as a tip and an agent say it */
-  doc: string;
-  /** its name on a button and in a list, one or two words: `Export`. Without it, `doc` is shown */
-  label?: string;
-  /** For what is on or off: whether it is on. Its button is then pressed, and its row has a mark. It answers like `can` */
-  pressed?(ctx: Context<S>): boolean;
-  /** what it takes. Without it, nothing */
-  input?: Schema;
-  /** the keys it asks for: `R`, `Mod+Z`. A person's own come first */
-  keys?: string | readonly string[];
-  /** where a thumb finds it. `inner`: only another command or an effect runs it, and it is in no list */
-  touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
-  /** the command whose place it takes, by its whole name: `choose`, `acme/review:done`. Whoever runs that one runs this */
-  replaces?: string;
-  /** true, or why not, in words. Without it, always */
-  can?(ctx: Context<S>, args: A): true | string;
-  does(ctx: Context<S>, args: A): Done<S>;
-}
-/** What a command gives back. The library checks it, and does all of it or nothing */
+/** What a command gives back. It is checked, and does all of it or nothing */
 interface Done<S = any> {
-  /** the parts of the plug-in's own state that change */
+  /** the parts of the part's own state that change */
   set?: Partial<S>;
   /** other commands, in the same step. If one cannot be done, none of it is */
   run?: readonly Call[];
@@ -805,7 +986,7 @@ interface Done<S = any> {
 }
 /** An effect to begin */
 interface Later {
-  /** its name in the plug-in */
+  /** its name in the part */
   effect: string;
   input?: Json;
   /** a newer one with the same key cancels this one, and a late answer is dropped */
@@ -820,15 +1001,15 @@ interface Answered<I = any, O = any> { input: I; answer: O }
 ```
 
 ```ts
-// types/command.d.ts: Failed, Effect, History, LogLine
+// ui/lib/command-graph/index.d.ts: Failed, Effect, History, LogLine
 interface Failed<I = any> { input: I; why: string }
 /** Something that waits: a request, a file. It cannot change anything: its answer goes to a command */
-interface Effect<I = any, O = any> {
+interface Effect<I = any, O = any, D = any> {
   doc: string;
   input?: Schema;
-  does(input: I, q: Asked & { data: Data }): Promise<O>;
+  does(input: I, q: { signal: AbortSignal; data: D }): Promise<O>;
 }
-/** The history of what was changed. A program that has its own lends it, and the library then keeps none */
+/** The history of what was changed. A program that has its own lends it, and then none is kept here */
 interface History {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
@@ -836,11 +1017,11 @@ interface History {
   redo(): void;
 }
 /** A diagnostic log entry. Refused commands are omitted.
- * inner: the library ran it itself. id: which of the effects that were begun, counted from 1. Its line stands where the
- * answer came, and not where it was begun; one that was cancelled has none */
+ * inner: it was not run from outside. id: which of the effects that were begun, counted from 1. Its line stands where the
+ * answer came, and not where it was begun; one that was cancelled has none. did: what it came to, where it went by the world outside */
 type LogLine =
-  | { at: number; command: string; args?: Json; group?: string; inner?: true }
-  | { at: number; effect: string; id: number; input?: Json; key?: string; answer?: Json; why?: string };
+  | { at: number; command: string; args?: Json; group?: string; inner?: true; did?: Json }
+  | { at: number; effect: string; id: number; input?: Json; key?: string; answer?: Json; why?: string; did?: Json };
 ```
 
 </details>
@@ -1294,27 +1475,31 @@ A reader watch receives a source change or a load notification.
 <summary>Fault declarations</summary>
 
 ```ts
-// types/fault.d.ts: Fault, AtlasError, Inspection
+// ui/lib/command-graph/index.d.ts: Fault, FaultError
 /** Every fault says what, where, and how to put it right */
 interface Fault {
-  /** a short name that never changes, such as `pen.option`, `theme.contrast`, `command.throws` */
+  /** a short name that never changes, such as `key.twice`, `command.throws` */
   code: string;
-  /** the place in what was written: `acme/service kinds.service.draw.face` */
+  /** the place in what was written: `cart commands.add` */
   at: string;
   found: string;
   wanted: string;
   /** what to write in its place */
   repair: string;
-  /** the thing it happened to */
-  thing?: string;
   /** what was thrown, when something was */
   cause?: unknown;
+  /** what it happened to, by the program's own id */
+  thing?: string;
 }
-/** What is thrown when an atlas, a plug-in, a theme or a shell cannot be made. It has all of the faults */
-class AtlasError extends Error {
+/** What is thrown when an engine cannot be made of what it was given. It has all of the faults */
+class FaultError extends Error {
   constructor(faults: readonly Fault[]);
   readonly faults: readonly Fault[];
 }
+```
+
+```ts
+// types/fault.d.ts: Inspection
 /** Why a thing looks as it does */
 interface Inspection {
   id: string;

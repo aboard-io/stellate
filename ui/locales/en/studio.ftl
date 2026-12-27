@@ -192,6 +192,16 @@ chord-help-whole-step = In folk and rock, ♭VII to i gives a softer ending than
 # What can be done with one chord, in the row over the song and in the editor
 chords-add = Add a chord
 chords-add-after = Add a chord after it
+chords-line = Type chords
+chords-line-write = Write
+chords-line-how = One chord a bar: C Am F G. Two in a bar: C [Am F] G. Again: (C Am)*2. By degree: ii7 V7 I.
+chords-line-long = { $chords ->
+    [one] 1 chord
+   *[other] { $chords } chords
+  }, { $bars ->
+    [one] 1 bar
+   *[other] { $bars } bars
+  }. Press Enter to write.
 chords-after = After { $chord }
 chords-changed-in = { $count ->
    *[other] This changes all { $count } parts that share these chords ({ $parts }).
@@ -1858,6 +1868,8 @@ notes-join = Join
 notes-loud = Velocity
 notes-loudness = Velocity
 notes-loudness-drums = Drag a hit up or down
+notes-line = Line
+notes-line-help = Draw a run in one stroke. Over notes, they keep their rhythm and take the line. With the pencil, Shift does the same
 notes-loudness-help = Drag a note up or down
 notes-make-different = Make this one different
 # Musical notes.
@@ -1873,8 +1885,8 @@ notes-pattern-bars = { $count ->
     }
 notes-pattern-length = Pattern length
 notes-pencil = Pencil
-notes-pencil-drums = Press to write one hit
-notes-pencil-help = Press to add a note, and drag to set its length
+notes-pencil-drums = Press to add or remove a hit
+notes-pencil-help = Press to add a note. Drag to set its length. Hold Alt to ignore the key. With Shift, draw a run in a rest or change the pitches of existing notes.
 notes-plays-recordings = This row plays recordings, not notes.
 notes-pointer = Select
 notes-pointer-drums = Drag a box round hits to select them. Double-click to write a hit
@@ -2481,6 +2493,8 @@ song-menu-save-disk-note = a picture with the song in it
 song-menu-settings = Settings
 song-menu-shortcuts = Shortcuts…
 song-menu-shortcuts-title = Shortcuts
+song-menu-new-piece = New piece for two hands…
+song-menu-new-piece-note = metre, key, length
 song-menu-write-new-song = Write a new song…
 song-menu-write-new-song-note = a genre, or your idea
 
@@ -6801,6 +6815,51 @@ notes-record-about = Record notes from a MIDI keyboard, your computer’s keyboa
 notes-step-record = Step
 notes-step-about = Enter a note or a chord, and let go of the keys to go on by one step
 notes-keys-about = Play this sound with your computer’s keyboard or the keys on the screen
+# The strip where notes are written as text, two hands at a time
+notes-write = Write notes
+notes-write-about = Type notes for either hand, find a command or see suggestions
+notes-write-bars = Bars { $from } to { $to }
+notes-write-yes = Yes
+notes-write-no = No
+notes-write-before = Previous bars
+notes-write-after = Next bars
+notes-hand = Hand
+notes-hand-right = Right
+notes-hand-left = Left
+notes-base-new = New piece for two hands
+notes-base-metre = Metre
+notes-base-key = Key
+notes-base-major = Major
+notes-base-minor = Minor
+notes-base-bars = Bars
+notes-base-begin = Start piece
+notes-base-chord = Chord in bar { $bar }
+notes-base-chord-is = Bar { $bar }, { $chord }. Press to change the chord or accompaniment.
+notes-base-fits = includes the tune’s notes that start on a beat
+notes-base-any = Any chord
+notes-base-any-example = A7, G/B or C D
+notes-base-any-do = Use
+notes-base-loop = Loop bars { $from } to { $to }
+notes-base-played = Left-hand pattern
+notes-base-everywhere = Use { $style } throughout
+notes-base-not-now = Dismiss this suggestion
+notes-base-style-broken = Broken chords
+notes-base-style-waltz = Waltz
+notes-base-style-alberti = Alberti bass
+notes-base-style-block = Held chords
+notes-base-style-octaves = Alternating octaves
+notes-base-style-walking = Walking bass
+notes-write-right = Right hand
+notes-write-left = Left hand
+notes-write-right-example = d5 [g5 f#5] [g5 a5] | b5
+notes-write-left-example = g3 [b3 d4] b3 | g3
+notes-write-how = Use | between bars. Each bar is divided into equal shares. c4 takes one share, c4@3 takes three. [c4 d4] shares one. [c4,e4] plays both together. ~ is a rest.
+notes-write-find = Find a command
+notes-write-find-example = Try louder, repeat or left-hand chords
+notes-write-next = Suggestions
+notes-write-do = Apply
+notes-write-first = First, { $what }
+notes-write-back = Back
 # Where the next note is written: bar, beat and sixteenth, as 2.3.1.
 notes-step-at = Next { $place }
 notes-step-full = The part is full
@@ -6828,7 +6887,7 @@ notes-pitch-about = Transpose or invert notes, or set the pencil to write chords
 notes-loud-about = Make notes louder or softer, or shape a swell or a fade
 notes-menu-view = View
 notes-view-about = Choose which rows to show, or see the pattern as sheet music
-notes-pencil-writes = The pencil writes
+notes-pencil-writes = Notes to add with the pencil
 notes-transforms-about = Change what plays, bar by bar, and take the changes off again
 notes-rules-about = Change what plays each time round, without changing the notes you wrote
 notes-subs-about = Make variations of a group of notes, for each time round

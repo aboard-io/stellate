@@ -101,6 +101,8 @@ const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.tra
 /** @type {(() => void) | null} */ let letGo = null;
 /** @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */
 const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
+/** the track of a hand, or of the one that is not in front; -1: there are not two @param {CommandCtx} c @param {string} [hand] */
+const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 C.defs('global', [
   { id: 'go.to', args: { address: 'str' }, label: 'GO TO', icon: 'jump', tip: 'Go to any place an interface has an address for: #map/songs, #room:acid, #manual.first-song', when: (c, a) => /^#./.test(String(a.address)), whyNot: 'An address begins with #', gen: () => ({ address: '#song' }), run: (c, a) => { Host.go(String(a.address)); } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); if (chart().state === 'PLAYING' && A.roomStop?.()) return; A.transport('TOGGLE'); } },
@@ -137,6 +139,9 @@ C.defs('global', [
     run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
   { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
   { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); } },
+  { id: 'track.hand', args: { hand: 'str?' }, goes: true, words: ['other hand', 'left hand', 'right hand', 'switch hands'], label: (c, a) => a.hand ? 'THE ' + a.hand.toUpperCase() + ' HAND' : 'THE OTHER HAND', icon: 'hand', tip: 'Write in the other hand of the same instrument: right or left, or whichever is not in front',
+    examples: [{ say: 'go to the left hand', args: { hand: 'left' } }], when: (c, a) => handAt(c, a.hand) >= 0, whyNot: (c, a) => a.hand && !/^(left|right)$/.test(a.hand) ? 'A hand is left or right' : 'This track has no other hand', gen: (c, r) => ({ hand: r() < 0.5 ? 'left' : 'right' }),
+    run: (c, a) => { A.selectTrack(handAt(c, a.hand)); } },
   { id: 'track.mute', place: 'tracks.$t.mute', toggles: true, args: { t: 'int' }, label: 'MUTE', icon: 'mixMute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => {
       const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
       return (tr.mute?'Unmute ':'Mute ')+tr.name+(state.reason?' · '+state.reason:'');

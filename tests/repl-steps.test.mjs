@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 global.window = global;
 global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-for (const f of ['model', 'os/core/defs', 'os/host/host', 'os/music/theory', 'os/music/phrase', 'os/doc/ops', 'os/doc/names', 'os/doc/fold', 'os/doc/schema', 'os/doc/edits', 'os/doc/store', 'os/core/spl']) require('../ui/' + f + '.js');
+for (const f of ['model', 'os/core/defs', 'os/host/host', 'os/music/theory', 'os/music/chord-line', 'os/music/phrase', 'os/doc/ops', 'os/doc/names', 'os/doc/fold', 'os/doc/schema', 'os/doc/edits', 'os/doc/store', 'os/core/spl']) require('../ui/' + f + '.js');
 require('../ui/stellate.js');
 require('../ui/repl-engine.js');
 const { S88: M, S88Doc: Doc, S88Ops: O, S88Edits: E, S88Repl } = window;
@@ -32,6 +32,13 @@ async function no(line, re) { const before = JSON.stringify(M.song), r = await e
 async function exec(line) { const out = [], err = []; await eng.run(line, (k, t) => (k === 'err' ? err : k === 'out' ? out : []).push(String(t))); return { out, err }; }
 const on = f => pat().notes.filter(x => x[f]).map(x => x.s);
 async function test(name, fn) { start(); await fn(); console.log('ok  ', name); }
+
+await test('chord writes a line of chords, bars and all, and changes nothing when a word is no chord', async () => {
+  const has = () => M.song.progs[0].chords.map(c => [c.root || c.deg, c.q, c.beats].join(' '));
+  await ok('chord C | Am F | G7'); assert.deepEqual(has(), ['C MAJ 4', 'A MIN 2', 'F MAJ 2', 'G 7 4']);
+  assert.match(await ok('chord'), /C \| Am F \| G7/); await ok('chord ii7 V7 I@2'); assert.deepEqual(has(), ['II M7 4', 'V 7 4', 'I MAJ 8']);
+  await no('chord C Hm G', /Hm is not a chord/); await ok('undo'); assert.deepEqual(has()[0], 'C MAJ 4');
+});
 
 await test('slide and accent mark the notes on steps, and off clears them', async () => {
   await ok('= c2*16'); await ok('len 16');

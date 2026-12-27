@@ -1,7 +1,7 @@
 // @ts-check
 // A THEME AS IT IS WRITTEN: what may be in it, what is wrong with it and what to write in its place, and all of it for one
 // mode, with what it leaves out taken from the theme it is from or made from its own colors. No page in it. MIT
-import { AtlasError, fault } from '../core/faults.js';
+import { FaultError as AtlasError, fault } from '../../../command-graph/faults.js';
 import { isColor, mix } from './color.js';
 
 /** @typedef {import('../../../../../types/theme.js').Theme} Theme */

@@ -117,7 +117,7 @@ function mountMap(box, app) {
   // (the things are the page's, and stay when the map goes)
   const source = { ...app.source, chunk, content, thing: app.thing, face: faces.face, close() {} };
   const map = Atlas.create(el, {
-    source, hosted: true, history: app.history, looks: app.looks, look: app.look, over,
+    source, hosted: true, engine: app.engine, t: app.t, look: app.look, over,
     words: { map: app.words('view.map') }, icon: like => app.signOf(like, '') || '',
     traits(/** @type {any} */ n) {
       const t = app.thing(n.id), q = t && app.openOf(t);
@@ -147,10 +147,12 @@ function mountMap(box, app) {
   /** an address or a program put the eye somewhere else @param {any} eye */
   function eyeTo(eye) {
     eyed = same(eye);
-    if (eyed) map.run('eye.over', { id: eye.id, x: eye.x, y: eye.y, wide: eye.wide, now: true });
-    else map.run('eye.home', undefined);
+    if (eyed) does('eye.over', { id: eye.id, x: eye.x, y: eye.y, wide: eye.wide, now: true });
+    else does('eye.go', { id: map.space.source.root });
   }
 
+  /** the library does it, and not a hand @param {string} c @param {any} [a] */
+  const does = (c, a) => map.model.tell('map:' + c, a);
   /** goes on from what the state says to what the map shows */
   let pending = '', waits = false;
   /** where the eye was before something opened that the map cannot open by itself @type {any} */ let left = null;
@@ -163,12 +165,12 @@ function mountMap(box, app) {
     try {
       key(s.look.layer);
       if (said !== (said = app.overlays())) map.wake();
-      map.model.shows({ ...s.look, type: app.laid().said });
+      map.model.follow();
       // (one that has not come yet is gone to when it is here)
       if (id !== null && app.growing(id)) return;
       if (id === null && left) {
         // (but not when something else has been chosen in it: that is gone to)
-        if (at === 'free' && s.chosen === left.id) map.fly(left.view);
+        if (at === 'free' && s.chosen === left.id) does('eye.fly', left.view);
         left = null;
       }
       if (id !== null) into(id);
@@ -176,20 +178,19 @@ function mountMap(box, app) {
         // (it was closed before the map had come to it: the map does not go on, or it would open it again when it arrives)
         sent = '';
         map.model.stop();
-        if (at !== 'free') map.run('lock.close', undefined);
+        if (at !== 'free') does('lock.close');
       } else if (at === 'locked') {
         sent = '';
-        map.run('lock.close', undefined);
+        does('lock.close');
       } else if (at === 'free' && app.hasMap() && app.afar(s.chosen) && app.thing(s.chosen)) {
         // (all of it is to be seen, with this in its frame, and it no longer goes where it was sent before)
-        map.model.stop();
-        map.model.fly(map.model.home(), { ms: 0 });
-        map.model.choose(s.chosen);
+        does('eye.fly', { ...map.model.home(), now: true });
+        map.model.came(s.chosen);
         app.afar('');
       } else if (at === 'free' && s.chosen !== was && s.chosen !== chosen()) {
         // (only what was chosen since: what a hand chose on the map just now is on its way here)
-        if (s.chosen === null) map.run('choose.none', undefined);
-        else if (app.thing(s.chosen)) map.go(s.chosen, { now: app.still() || pending === s.chosen });
+        if (s.chosen === null) does('choose.none');
+        else if (app.thing(s.chosen)) does('eye.go', { id: s.chosen, now: app.still() || pending === s.chosen });
       }
       if (at === 'free' && id === null && s.eye && same(s.eye) !== eyed) eyeTo(s.eye);
     } finally { led = false; }
@@ -205,13 +206,13 @@ function mountMap(box, app) {
     if (!t) return;
     if (app.openOf(t)?.near === false || !app.openOf(t)) {
       // (it is never the map's own, so where the eye was is kept here)
-      left = { id, view: left?.view || { ...map.view } };
-      map.go(id, { now: true });
+      left = { id, view: left?.view || { x: map.view.x, y: map.view.y, z: map.view.z } };
+      does('eye.go', { id, now: true });
       return;
     }
     left = null;
     sent = id;
-    map.go(id, { lock: true, now: true });
+    does('eye.go', { id, open: true, now: true });
   }
   /** what the colors say now, in words, over the map @param {string} name the lens */
   function key(name) {

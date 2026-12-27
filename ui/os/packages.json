@@ -63,7 +63,8 @@
     "S88Changes",
     "S88ChordHelp",
     "S88ChordWhy",
-    "S88Chance"
+    "S88Chance",
+    "S88Accompany"
    ],
    "uses": [
     "engine"
@@ -83,7 +84,9 @@
     "changes.js",
     "chord-help.js",
     "chord-why.js",
-    "chance.js"
+    "chance.js",
+    "chord-line.js",
+    "accompany.js"
    ]
   },
   {
@@ -102,6 +105,7 @@
     "S88Edits",
     "S88CellMusic",
     "S88Cells",
+    "S88Piece",
     "S88Recordings",
     "S88Clips",
     "S88Sung",
@@ -133,6 +137,7 @@
     "edits.js",
     "cell-music.js",
     "cells.js",
+    "piece.js",
     "recordings.js",
     "clips.js",
     "sung.js",
@@ -238,6 +243,7 @@
    "dir": "core",
    "about": "The machine's core: the command registry (every action as a command, C.describe and C.act for any surface), the screen's state store, the tables, the transport's statechart, the floppy PNG, FM voices as bank files, instruments from files, files and presets.",
    "exports": [
+    "S88CommandGraph",
     "S88State",
     "S88D",
     "S88Transport",
@@ -302,6 +308,7 @@
     "library"
    ],
    "files": [
+    "command-graph.js",
     "state.js",
     "tape-path.js",
     "tape-heads.js",
@@ -311,6 +318,7 @@
     "envelope-kinds.js",
     "transport.js",
     "commands.js",
+    "ask.js",
     "menu.js",
     "micro.js",
     "micro-wasm.js",
@@ -501,6 +509,8 @@
     "console.js",
     "console-macros.js",
     "console-compose.js",
+    "score.js",
+    "pointer.js",
     "console-teach.js",
     "console-inspect.js",
     "course.js",
