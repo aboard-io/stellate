@@ -628,7 +628,7 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
     const double hz = c.hz;
     const auto hand = [&](int at) {
         if (box < 0 || player <= 0) return;
-        const auto h = bow::hold(box, n.key, c.vel, c.seed, at / sr, float(at / sr), player);
+        const auto h = bow::hold(box, box, n.key, c.vel, c.seed, at / sr, float(at / sr), player, c.sings, 0);
         c.player = player; c.handling = player * handling;
         c.bowMotion = h.speed; c.hz = hz * h.pitch;
     };

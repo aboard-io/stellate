@@ -12,8 +12,8 @@
 #include <new>
 #include <string>
 #include <vector>
-#ifdef __APPLE__
 #include <execinfo.h>
+#ifdef __APPLE__
 #include <malloc/malloc.h>
 static size_t allInUse() { malloc_statistics_t s; malloc_zone_statistics(nullptr, &s); return s.size_in_use; }
 #else

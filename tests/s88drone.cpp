@@ -18,7 +18,12 @@
 #include <string>
 #include <vector>
 
-#if !defined(__SANITIZE_ADDRESS__) && !(defined(__has_feature) && __has_feature(address_sanitizer))
+#if defined(__has_feature) // (GCC has none, and cannot read a line that calls it)
+#if __has_feature(address_sanitizer)
+#define S88_ASAN 1
+#endif
+#endif
+#if !defined(__SANITIZE_ADDRESS__) && !defined(S88_ASAN)
 static std::atomic<bool> guarded { false };
 static std::atomic<long> allocations { 0 };
 void* operator new(std::size_t n) { if (guarded.load(std::memory_order_relaxed)) allocations.fetch_add(1); if (void* p = std::malloc(n ? n : 1)) return p; throw std::bad_alloc(); }

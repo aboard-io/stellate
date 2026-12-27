@@ -7,6 +7,7 @@
 #include "Maths.h"
 
 namespace s88 {
+const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 
 namespace {
 // the network's delay lengths (ms at size 1), mutually prime in samples at the usual rates, spread over an octave

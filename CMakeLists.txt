@@ -141,6 +141,7 @@ target_compile_features(s88_dsp_core PUBLIC cxx_std_17)
 add_library(s88_micro STATIC ${S88_MICRO_SOURCES})
 target_include_directories(s88_micro PUBLIC ${CMAKE_SOURCE_DIR}/src/stellate88)
 target_link_libraries(s88_micro PUBLIC s88_dsp_core s88_musl_math)
+target_link_libraries(s88_micro INTERFACE s88_engine) # (the native blocks a program names are the engine's: GNU ld looks there again)
 target_compile_features(s88_micro PUBLIC cxx_std_17)
 
 add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})

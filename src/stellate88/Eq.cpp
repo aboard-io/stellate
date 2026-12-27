@@ -1,13 +1,33 @@
 #include "Eq.h"
+#include "Fx.h"
 #include <algorithm>
 #include <complex>
 #include "Maths.h"
 
 namespace s88 {
 
-namespace eq {
-constexpr double PI_ = 3.14159265358979323846;
+namespace eq { constexpr double PI_ = 3.14159265358979323846; }
 
+// (here and not in Fx.cpp: the reverb needs them, and the core library is linked without the effects)
+void Biquad::lowpass(double hz, double q, double sr) {
+    hz = std::clamp(hz, 10.0, sr * 0.45);
+    const double w = 2 * eq::PI_ * hz / sr, al = s88m::sin(w) / (2 * q), c = s88m::cos(w), a0 = 1 + al;
+    b0 = (1 - c) / 2 / a0; b1 = (1 - c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+}
+
+void Biquad::highpass(double hz, double q, double sr) {
+    hz = std::clamp(hz, 10.0, sr * 0.45);
+    const double w = 2 * eq::PI_ * hz / sr, al = s88m::sin(w) / (2 * q), c = s88m::cos(w), a0 = 1 + al;
+    b0 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+}
+
+void Biquad::allpass(double hz, double q, double sr) {
+    hz = std::clamp(hz, 10.0, sr * 0.45);
+    const double w = 2 * eq::PI_ * hz / sr, al = s88m::sin(w) / (2 * q), c = s88m::cos(w), a0 = 1 + al;
+    b0 = (1 - al) / a0; b1 = -2 * c / a0; b2 = (1 + al) / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+}
+
+namespace eq {
 // b0 + b1 z^-1 + b2 z^-2 over 1 + a1 z^-1 + a2 z^-2, as the filter that runs it: the same poles from g and k, the zeros
 // from the mix, so what follows costs no more a sample than the bilinear one did and glides as it did
 static Band fromZ(double b0, double b1, double b2, double a1, double a2) {
