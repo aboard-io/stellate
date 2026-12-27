@@ -74,7 +74,15 @@ async function play(/** @type {string} */ src) {
   drawing = null;
   await w.S88C.exec('song.init', {}, { confirmed: true });
   let r; w.S88Doc.begin(); try { r = await w.S88Spl.run(src, w.S88App.splHost); } finally { w.S88Doc.end(); }
-  return r.ok ? { ok: true, song: JSON.parse(JSON.stringify(w.S88.song)), out: r.out || [] } : { ok: false, error: r.error, line: r.line || 0 };
+  if (!r.ok) return { ok: false, error: r.error, line: r.line || 0 };
+  const song = JSON.parse(JSON.stringify(w.S88.song)), media = await recorded(w);
+  if (media.length) root.S88L.remapMedia(song, await root.S88.audioIn(media)); // (what it recorded is that page's: here it has numbers of its own)
+  return { ok: true, song, out: r.out || [] };
+}
+/** the recordings that the clips of the hidden machine's song play, as a song's file carries them @param {any} w */
+async function recorded(w) {
+  const ids = new Set(w.S88.song.tracks.flatMap((/** @type {any} */ tr) => (tr.clips || []).map((/** @type {any} */ c) => c.media)).filter((/** @type {number} */ id) => id > 0));
+  return ids.size && w.S88.audioOut ? w.S88.audioOut([...ids]) : [];
 }
 
 // ---- a document's cells (ui/doc-cells-plane.js): one script at a time in the same hidden machine, from a song and the names the
@@ -103,7 +111,7 @@ const cell = (src, from = {}) => queue(async () => {
   } finally { w.S88Doc.end(); }
   if (!r.ok) return { ok: false, error: r.error, line: r.line || 0, out: r.out || [] };
   // (a recording the script made is in that page alone: it comes back with the song)
-  const clips = new Set(w.S88.song.tracks.flatMap((/** @type {any} */ tr) => (tr.clips || []).map((/** @type {any} */ c) => c.media)).filter((/** @type {number} */ id) => id > 0)), media = clips.size && w.S88.audioOut ? await w.S88.audioOut([...clips]) : [];
+  const media = await recorded(w);
   return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
 });
 /** the song whose picture the machine's video chip is drawing @type {any} */

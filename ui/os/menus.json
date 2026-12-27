@@ -703,6 +703,7 @@
 "clip.duplicate": "Track > Clip > Duplicate clip",
 "clip.remove": "Track > Clip > Delete clip",
 "clip.reverse": "Track > Clip > Reverse clip",
+"clip.speed": "Track > Clip > Clip speed",
 "clip.mute": "Track > Clip > Mute",
 "clip.set": "Track > Clip > Edit clip",
 "clip.crossfade": "Track > Clip > Crossfade",

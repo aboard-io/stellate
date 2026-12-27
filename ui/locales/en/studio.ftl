@@ -425,6 +425,8 @@ clip-control-fade-in = Fade in
 clip-control-fade-out = Fade out
 clip-control-level = Level
 clip-control-pitch = Pitch
+clip-control-speed = Tape speed
+clip-speed = × { $times }
 
 ## Clips
 
@@ -4485,6 +4487,7 @@ visual-scene = Scene
 visual-scenes = Scenes of the video
 visual-second = Second strip
 visual-second-same = The same picture
+visual-every = Beats, then again
 visual-slant = Slant
 visual-speed = Speed
 visual-steps = Steps

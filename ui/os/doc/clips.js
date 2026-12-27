@@ -61,6 +61,16 @@ function trimEnd(c, s, T, C) {
 function slip(c, frames, T, C) { const g = geo(c, T, C), from = clamp(Math.round(g.from + frames), 0, g.all - g.len); return keep(c, tidy({ ...c, from, len: g.len })); }
 // (warped, a slip changes how long the same frames last: the clip keeps its place)
 const keep = (was, c) => ({ ...c, at: was.at });
+/** how fast the recording goes by: 1 as it was made, 0.5 half as fast (under a changing tempo, the clip's own mean) */
+function speed(c, T, C) { const g = geo(c, T, C); return g.len * g.loops / g.rate / Math.max(1e-9, C.secs(g.end) - C.secs(c.at)); }
+/** the same clip as tape at that speed: it starts where it did, and its pitch goes with it */
+function atSpeed(c, v, T, C) {
+  const g = geo(c, T, C), n = tidy({ ...c, lock: 1, mode: 'REPITCH' });
+  // (free, it kept its own time: its bars from here on are those it covers now)
+  const q = (g.lock ? g.passQ : g.steps / g.loops) * speed(c, T, C) / v;
+  if (g.lock && c.marks && c.marks.length) return tidy({ ...n, marks: c.marks.map(m => [m[0], m[1] * q / g.passQ]) });
+  return tidy({ ...n, marks: [[g.from, 0], [g.from + g.len, q]] });
+}
 const move = (c, s) => ({ ...c, at: Math.max(0, s) });
 /** a of two clips that meet or overlap, b after it: both faded across what they share, or across ms where they only meet */
 function crossfade(a, b, ms, T, C) {
@@ -191,6 +201,6 @@ function readWav(buf) {
   }
   return null;
 }
-const api = { clock, geo, split, trimStart, trimEnd, slip, move, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
+const api = { clock, geo, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
 root.S88Clips = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

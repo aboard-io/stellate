@@ -54,7 +54,7 @@ const source = (/** @type {any} */ o) => {
   else if (kind === 'CLIP') { n.clip = text(o.clip, 'cat'); n.rate = num(o.rate, .125, 8, 1); if (text(o.tapePrint)) n.tapePrint = o.tapePrint; for (const k of ['fit', 'from', 'to', 'loop', 'loopBars', 'rev', 'clipLook', 'skip', 'skipB']) if (o[k] != null) n[k] = o[k]; }
   else if (kind === 'PHOTO') n.photo = text(o.photo, 'city-at-night.png');
   else if (kind === 'VSE') { n.gen = text(o.gen, 'GLOBE'); n.speed = num(o.speed, 0, 255, 64); }
-  else n.scene = text(o.scene);
+  else { n.scene = text(o.scene); n.every = num(o.every, 0, 64, 0); }
   n.name = text(o?.name) || (kind === 'MOVING' ? P?.PICTURES.find((/** @type {any} */ p) => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? n.clip : kind === 'PHOTO' ? n.photo.replace(/\.\w+$/, '') : kind === 'VSE' ? n.gen : 'Scene');
   n.name = n.name.slice(0, 28);
   if (o?.grade) n.grade = copy(o.grade);
@@ -68,10 +68,10 @@ const read = (/** @type {any} */ o) => {
 };
 
 // ---------------------------------------------------------------- the settings
-const SAID = /** @type {Record<string, string>} */ ({ speed: 'visual-speed', slant: 'visual-slant', bend: 'visual-bend', along: 'visual-along', px: 'visual-across', py: 'visual-down', rate: 'visual-speed', amount: 'visual-amount', seed: 'visual-other' });
+const SAID = /** @type {Record<string, string>} */ ({ speed: 'visual-speed', slant: 'visual-slant', bend: 'visual-bend', along: 'visual-along', px: 'visual-across', py: 'visual-down', rate: 'visual-speed', every: 'visual-every', amount: 'visual-amount', seed: 'visual-other' });
 const dial = (/** @type {(string | number)[]} */ path, /** @type {string} */ name, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def, unit = '', by = 1) => ({ path, name, lo, hi, step: by, int: by === 1, def, show: (/** @type {number} */ v) => Math.round(v * 100) / 100 + unit });
 /** the settings of a picture: [name, range, start, unit] */
-const own = (/** @type {any} */ t) => (t.kind === 'MOVING' ? Moving().SETTINGS.map((/** @type {any} */ [k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'VSE' ? [['speed', 0, 255, 64, '']] : []);
+const own = (/** @type {any} */ t) => (t.kind === 'MOVING' ? Moving().SETTINGS.map((/** @type {any} */ [k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'VSE' ? [['speed', 0, 255, 64, '']] : t.kind === 'SCENE' ? [['every', 0, 64, 0, '', .25]] : []);
 /** the knobs of a step, in the order they are shown: { k, label, lo, hi, def, step, unit } or { k, label, names } */
 const knobs = (/** @type {any} */ f) => {
   const q = FX(f.type); if (!q) return [];
@@ -95,7 +95,7 @@ const setting = (/** @type {any} */ s, /** @type {string} */ key) => {
 const keys = (/** @type {any} */ s) => [...(s.thing.kind === 'MOVING' ? ['pic', 'palette'] : []), ...own(s.thing).map((/** @type {any} */ x) => x[0]), 'to', ...s.thing.fx.flatMap((/** @type {any} */ f, /** @type {number} */ i) => [...knobs(f).map(x => x.k), 'seed'].map(k => i + 1 + '.' + k))];
 /** where the movers of a setting are kept, and its name there; null for one that nothing can move */
 const moverAt = (/** @type {any} */ s, /** @type {string} */ key) => {
-  const x = setting(s, key), m = /^(\d+)\.(\w+)$/.exec(String(key)); if (!x || x.names || key === 'to' || key === 'speed' || key === 'rate' || m?.[2] === 'seed') return null;
+  const x = setting(s, key), m = /^(\d+)\.(\w+)$/.exec(String(key)); if (!x || x.names || key === 'to' || key === 'speed' || key === 'rate' || key === 'every' || m?.[2] === 'seed') return null;
   return m ? { of: s.thing.fx[+m[1] - 1], k: m[2] } : { of: s.thing, k: key };
 };
 
