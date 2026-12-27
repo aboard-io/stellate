@@ -91,7 +91,9 @@ const make = first => {
   const tend = () => {
     const g = own('gravity') / 100 * 9.81, x = own('wind') / 100 * 8; w.gravity = { x, y: -g, z: 0 };
     if (s.lfos.length) for (const q of all.values()) {
-      const { t } = q, my = s.lfos.some((/** @type {any} */ l) => l.to.startsWith(t.id + '.')); if (!my) { if (q.falls) { q.body.setLinearDamping(own('air') / 60); q.body.collider(0).setRestitution(own('bounce') / 100); } continue; }
+      if (q.falls) { q.body.setLinearDamping(own('air') / 60); q.body.collider(0).setRestitution(own('bounce') / 100); }
+      // (a ball that a planet has let fall has its planet's number and is no thing of the yard: it is never made anew)
+      const { t } = q; if (q.born != null || !s.lfos.some((/** @type {any} */ l) => l.to.startsWith(t.id + '.'))) continue;
       if (like(t) !== q.like) { const was = going(q); away(q.key); build(t, was, q.key); continue; }
       if (q.at) { const to = { x: val(t, 'x') / 10, y: t.kind === 'flower' ? 0 : val(t, 'y') / 10, z: 0 }; q.axle.setNextKinematicTranslation(to); if (t.kind === 'planet') { q.body.setTranslation(to, true); spin(q); } if (t.kind === 'string') q.axle.setNextKinematicRotation(turned(val(t, 'tilt') * Math.PI / 180)); q.at = [to.x, t.kind === 'flower' ? q.at[1] : to.y]; }
     }
@@ -116,11 +118,11 @@ const make = first => {
     out, step, get beat() { return n / STEPS; }, get state() { return s; },
     /** the state is another now, and it goes on: what is the same goes on as it was going */
     change(/** @type {any} */ next) {
-      const was = s; s = next; const there = new Set(s.things.map((/** @type {any} */ t) => String(t.id))); for (const [key, q] of [...all]) if (q.born == null && !there.has(key)) away(key);
-      for (const t of s.things) { const key = String(t.id), q = all.get(key); if (!q || q.t.kind !== t.kind) { away(key); build(t); continue; } const old = q.t; if (Object.keys(t).every(f => t[f] === old[f])) continue; q.t = t; if (like(t) !== q.like || t.kind === 'swing' && t.lean !== old.lean) { const g = going(q); away(key); build(t, t.kind === 'swing' && t.lean !== old.lean ? null : g); continue; }
-        if (t.kind === 'fly' && (t.x !== old.x || t.y !== old.y)) q.body.setTranslation({ x: t.x / 10, y: t.y / 10, z: 0 }, true); if (q.at && (t.x !== old.x || t.y !== old.y)) { const x = val(t, 'x') / 10, y = val(t, 'y') / 10, dx = x - q.at[0], dy = y - q.at[1], p = q.body.translation(); if (t.kind === 'swing') { const g = going(q); away(key); build(t, g); continue; } q.axle.setTranslation({ x, y: t.kind === 'flower' ? 0 : y, z: 0 }, true); if (q.body !== q.axle) q.body.setTranslation({ x: p.x + dx, y: p.y + dy, z: 0 }, true); q.at = [x, y]; }
+      const was = s; s = next; /* (what an LFO has let go of goes back to where it is set) */ const freed = new Set(was.lfos.filter((/** @type {any} */ l) => !s.lfos.some((/** @type {any} */ x) => x.to === l.to)).map((/** @type {any} */ l) => l.to.split('.')[0])); const there = new Set(s.things.map((/** @type {any} */ t) => String(t.id))); for (const [key, q] of [...all]) if (q.born == null && !there.has(key)) away(key);
+      for (const t of s.things) { const key = String(t.id), q = all.get(key); if (!q || q.t.kind !== t.kind) { away(key); build(t); continue; } const old = q.t, free = freed.has(key); if (!free && Object.keys(t).every(f => t[f] === old[f])) continue; q.t = t; if (like(t) !== q.like || t.kind === 'swing' && t.lean !== old.lean) { const g = going(q); away(key); build(t, t.kind === 'swing' && t.lean !== old.lean ? null : g); continue; }
+        if (t.kind === 'fly' && (t.x !== old.x || t.y !== old.y)) q.body.setTranslation({ x: t.x / 10, y: t.y / 10, z: 0 }, true); if (q.at && (free || t.x !== old.x || t.y !== old.y)) { const x = val(t, 'x') / 10, y = val(t, 'y') / 10, dx = x - q.at[0], dy = y - q.at[1], p = q.body.translation(); if (t.kind === 'swing') { const g = going(q); away(key); build(t, g); continue; } q.axle.setTranslation({ x, y: t.kind === 'flower' ? 0 : y, z: 0 }, true); if (q.body !== q.axle) q.body.setTranslation({ x: p.x + dx, y: p.y + dy, z: 0 }, true); q.at = [x, y]; }
         if (t.kind === 'planet') spin(q); if (t.kind === 'string') q.axle.setRotation(turned(val(t, 'tilt') * Math.PI / 180), true); }
-      if (was.bounce !== s.bounce || was.air !== s.air || was.lfos.length !== s.lfos.length) for (const q of all.values()) if (q.falls) { q.body.setLinearDamping(own('air') / 60); q.body.collider(0).setRestitution(own('bounce') / 100); }
+      if (was.bounce !== s.bounce || was.air !== s.air || was.lfos !== s.lfos) for (const q of all.values()) if (q.falls) { q.body.setLinearDamping(own('air') / 60); q.body.collider(0).setRestitution(own('bounce') / 100); }
     },
     /** what can be held: { key }, where a hand is in metres */
     hold(/** @type {string} */ key, /** @type {number} */ x, /** @type {number} */ y) { hand = all.has(key) && all.get(key).body.isDynamic() ? { key, x: clamp(x, 0, WIDE), y: clamp(y, 0, HIGH) } : null; return !!hand; }, drop() { hand = null; },

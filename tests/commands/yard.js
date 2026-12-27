@@ -12,7 +12,7 @@ module.exports = (H, assert) => {
       await fresh(); for (const p of Y.presets) { const s = Store.change('yard', st(), 'use', { value: p.id }).state, run = () => { const w = World.make(s); while (w.beat < 24) w.step(); const l = w.out.map(q => [q.b, q.d, q.v]); w.free(); return l; }, a = run(); assert(a.length >= 5, p.id + ' plays ' + a.length); assert.deepEqual(run(), a, p.id); assert.deepEqual(Store.get('yard').read(Store.clone(s)), s, p.id + ' is read whole'); }
     },
     async 'yard: it plays with the song stopped, and the song is not touched'() {
-      await fresh(); const T = JSON.stringify(M.transport), song = JSON.stringify(M.song), n = H.calls.length, l = await heard(() => P.start(), 4000);
+      await fresh(); const T = JSON.stringify(M.transport), song = JSON.stringify(M.song), n = (await live(1500), H.calls.length), l = await heard(() => P.start(), 4000);
       assert(P.on); assert(l.length > 2, 'it played ' + l.length); assert.equal(M.transport.playing, false); P.stop(); const did = new Set(H.calls.slice(n).map(q => q[0])); assert(did.has('noteOn')); for (const no of ['play', 'stop', 'transport', 'setSong', 'locate', 'panic']) assert(!did.has(no), no); assert.equal(JSON.stringify(M.transport), T); assert.equal(JSON.stringify(M.song), song);
       // (and it stops nothing that plays)
       M.play(); H.frames(2); const m = H.calls.length; assert.equal(M.transport.playing, true); await P.start(); await live(1500); P.stop(); assert.equal(M.transport.playing, true); for (const q of H.calls.slice(m)) assert(!['play', 'stop', 'transport', 'setSong'].includes(q[0]), q[0]); M.stop(); H.frames(2);
@@ -43,7 +43,39 @@ module.exports = (H, assert) => {
     async 'yard: it stands on a track with no page open, and steps off'() {
       await fresh(); const t = melodic(), was = JSON.stringify(M.song.tracks[t].patterns); C.exec('yard.use', { value: 'rings' }); C.exec('yard.set', { control: 'track', value: t }); C.exec('yard.set', { control: 'stand', value: 1 }); await H.tick(4); A.yardStand.look(); assert(A.yardStand.holds()); M.previewPattern(M.song); await live(4000);
       const sent = M.previewPattern(M.song); assert.notEqual(sent, M.song, 'it is what the engine is sent'); assert(sent.tracks[t].patterns[0].notes.length > 8); assert.deepEqual(sent.tracks[t].patterns[0].notes.map(q => [q.s, q.n]), A.yard.plan(t, { fresh: true }).notes.map(q => [q.s, q.n])); assert(sent.scenes.every(c => c.pats[t] >= 0)); assert.equal(JSON.stringify(M.song.tracks[t].patterns), was);
+      // (a file made of the song has it too)
+      const out = A.yardStand.out(Doc.own()); assert.deepEqual(out.tracks[t].patterns[0].notes, sent.tracks[t].patterns[0].notes); const files = [], real = window.S88Host.download; window.S88Host.download = (n, b) => files.push(b.length); try { await A.noteFile.save({ midi: 'written' }); C.exec('yard.empty', {}); await A.noteFile.save({ midi: 'written' }); Doc.undo(); } finally { window.S88Host.download = real; } assert(files[0] > files[1] + 100, 'the notes are in the file: ' + files);
       C.exec('yard.set', { control: 'stand', value: 0 }); assert(!A.yardStand.holds()); assert.equal(M.previewPattern(M.song), M.song); await fresh();
+    },
+    async 'yard: its own voice is at the pitch of the lock, and not at the key beside it'() {
+      await fresh(); const T = window.S88TuningLine, song = M.song; await live(50); C.exec('yard.lock', { to: 'key' }); if (!song.tuning) assert.equal(P.pitches(st()).tuning, null, 'plain keys need no table');
+      // (five equal steps to the octave: no key but the first is on one)
+      const steps = [0, 240, 480, 720, 960], s = { ...st(), lock: { to: 'five', pull: 100, steps, period: 1200 } }, r = P.pitches(s); assert(r.fixed); for (let k = 30; k < 90; ++k) { const at = T.pitchOf({ key: 0, tuning: r.tuning }, null, k) * 100, off = ((at - (song.key || 0) * 100) % 240 + 240) % 240; assert(Math.min(off, 240 - off) < 0.1, k + ' is ' + off + ' off'); assert(Math.abs(at - k * 100) <= 121 || song.tuning); }
+    },
+    async 'yard: dropped balls keep their number and their end, with an LFO on their planet'() {
+      await fresh(); const w = World.make(Store.get('yard').read({ things: [{ id: 1, kind: 'planet', x: 80, y: 60, turn: 1, hits: 8, steps: 8, drops: 1 }], lfos: [{ to: '1.note', rate: 4, depth: 50, shape: 0 }] })); let most = 0; while (w.beat < 24) { w.step(); most = Math.max(most, w.poses().length); } const l = w.poses(); assert(l.length > 4 && most <= 13, 'there were ' + most); assert.equal(l.filter(q => q.kind === 'loose').length, l.length - 1); w.free();
+    },
+    async 'yard: an LFO taken away leaves its thing where it is set'() {
+      await fresh(); const read = Store.get('yard').read, o = { things: [{ id: 1, kind: 'string', x: 80, y: 40, long: 30, tilt: 10 }, { id: 2, kind: 'planet', x: 40, y: 60 }] }, w = World.make(read({ ...o, lfos: [{ to: '1.y', rate: 4, depth: 60, shape: 0 }, { to: '1.tilt', rate: 4, depth: 60, shape: 0 }, { to: '2.x', rate: 4, depth: 60, shape: 0 }] })); while (w.beat < 1) w.step(); const far = w.poses(); assert(Math.abs(far[0].y - 4) > 0.5 && Math.abs(far[1].at[0] - 4) > 0.5, 'it was moved');
+      w.change(read(o)); for (let i = 0; i < 3; ++i) w.step(); const [line, planet] = w.poses(); assert(Math.abs(line.y - 4) < 0.01, 'y ' + line.y); assert(Math.abs(line.a - 10 * Math.PI / 180) < 0.01, 'tilt ' + line.a); assert(Math.abs(planet.at[0] - 4) < 0.01); w.free();
+    },
+    async 'yard: it goes round a loop of one bar with the song, and on'() {
+      await fresh(); C.exec('yard.use', { value: 'rings' }); C.exec('yard.set', { control: 'follow', value: 1 }); const real = Object.getOwnPropertyDescriptor(M, 'transport'); let pos = 0; const bpm = 120; Object.defineProperty(M, 'transport', { configurable: true, value: { playing: true, bpm, get posSteps() { return pos; } } });
+      try { await P.start(); for (let k = 0; k < 1500; ++k) { pos += 8 / 60000 * bpm * 4; if (pos >= 16) pos -= 16; await live(8); } assert(P.beat > 21 && P.beat < 25, 'after 24 beats of the song it is at ' + P.beat); const off = ((P.beat - pos / 4) % 4 + 4) % 4; assert(Math.min(off, 4 - off) < 0.2, 'off its bar by ' + off); } finally { P.stop(); if (real) Object.defineProperty(M, 'transport', real); else delete M.transport; }
+    },
+    async 'yard: another song has none of what was played in the one before'() {
+      await fresh(); C.exec('yard.use', { value: 'rings' }); const make = World.make; let w = null; World.make = x => (w = make(x)); try { await P.start(); } finally { World.make = make; } await live(3000); assert.equal(w.out.length, 0, 'what was read is not kept in the world too'); P.stop(); assert(P.played().events.length > 3); const song = JSON.parse(JSON.stringify(M.song)); Doc.load(song); assert.equal(P.played(), null); await fresh();
+    },
+    async 'yard: one engine however many ask, none after a stop, and it sleeps when the sound does'() {
+      await fresh(); const web = window.S88Web, AC = window.AudioContext, made = []; let wait = () => {}; const heard = new Set(), ac = { state: 'running', currentTime: 0, destination: {}, createGain: () => ({ gain: { setTargetAtTime() {} }, connect() {}, disconnect() {} }), addEventListener: (_, f) => heard.add(f), removeEventListener: (_, f) => heard.delete(f) };
+      window.AudioContext = function () {}; window.S88Web = { ...web, context: () => ac, engine: async () => { const e = { context: ac, on: false, gone: false, said: [], node: { connect() { e.on = true; } }, call: async (...a) => { e.said.push(a); return true; }, dispose() { e.gone = true; } }; made.push(e); await new Promise(ok => { wait = ok; }); return e; } };
+      const until = async f => { for (let i = 0; i < 400 && !f(); ++i) { await new Promise(ok => setImmediate(ok)); await live(8); } assert(f(), 'it came'); };
+      try {
+        C.exec('yard.use', { value: 'harp' }); const first = P.start(); await until(() => made.length); P.stop(); wait(); assert.equal(await first, false); await until(() => made[0].gone); assert.equal(made[0].on, false, 'stopped before it was there: never heard');
+        const ids = st().things.filter(t => t.kind === 'string').map(t => t.id), a = P.strum(ids[0]), b = P.strum(ids[1]); await until(() => made.length > 1); wait(); await Promise.all([a, b]); assert.equal(made.length, 2, 'two strums, one engine'); assert.equal(made[1].said.filter(q => q[0] === 'noteOn').length, 2);
+        C.exec('yard.use', { value: 'rings' }); await P.start(); await live(1500); const on = () => made[1].said.filter(q => q[0] === 'noteOn').length, n = on(), beat = P.beat; assert(n > 3); ac.state = 'suspended'; await live(40); const at = P.beat, off = made[1].said.length; await live(4000); assert.equal(P.beat, at, 'asleep'); assert.equal(made[1].said.length, off, 'nothing is sent to it'); assert(at >= beat);
+        ac.state = 'running'; for (const f of [...heard]) f(); await live(500); assert(P.beat > at && P.beat < at + 3, 'on from where it was: ' + (P.beat - at)); assert.equal(heard.size, 0);
+      } finally { P.stop(); window.S88Web = web; if (AC) window.AudioContext = AC; else delete window.AudioContext; await live(25000); }
     },
     async 'yard: a hand pulls and throws, and nothing is written by it'() {
       await fresh(); C.exec('yard.empty', {}); C.exec('yard.add', { kind: 'ball', x: 40, y: 50 }); C.exec('yard.add', { kind: 'string', x: 120, y: 30, long: 60 }); const [ball, line] = st().things, song = JSON.stringify(M.song); await P.start(); P.hold(String(ball.id), 12, 8); const l = await heard(async () => {}, 600), at = P.poses().find(q => q.id === ball.id); assert(Math.abs(at.x - 12) < 0.3 && Math.abs(at.y - 8) < 0.4); P.drop();

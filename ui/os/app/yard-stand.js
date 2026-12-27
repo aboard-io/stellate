@@ -11,5 +11,7 @@ const look = () => {
   track = t; A.audition.hold(NAME, { t, p: M.song.tracks[t].cur ?? 0, pat: M.song.tracks[t].patterns[M.song.tracks[t].cur ?? 0], stays: true, always: true, play: (/** @type {any} */ song) => A.yard.stood(song) });
 };
 W.S88Doc.listeners.push(look); M.statusTo?.add(look); W.addEventListener?.('pagehide', () => M.statusTo?.delete(look));
-A.yardStand = { look, holds: () => A.audition.holds(NAME) };
+// (a file is made of the song that is written, not of what is sent to the engine: what makes one asks for the yard with it.
+//   A.yardStand.sure()     null, or a promise while the physics is still coming; A.yardStand.out(song) the song with the yard on its track)
+A.yardStand = { look, holds: () => A.audition.holds(NAME), sure: () => (wants() && !W.S88YardWorld.on ? W.S88YardWorld.ready() : null), out: (/** @type {any} */ song) => (wants() && W.S88YardWorld.on && song.tracks[M.song.labs.yard.track] ? A.yard.stood(song, true) : song) };
 })();
