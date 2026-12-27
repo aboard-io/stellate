@@ -86,6 +86,8 @@ const type = () => parseFloat(getComputedStyle(document.documentElement).fontSiz
 // ---- a row: its picture and its name, and dots for what else can be done with the thing
 function fill(row, { id, icon: image, name, about = '' }) {
   const e = id && B.get(id);
+  // (a command is called as the menus call it. Its id is what a script writes)
+  if (e?.shelf === 'commands') name = W.S88Menu.say(W.S88Menu.of(e.name)?.split(' > ').pop() || '') || e.says || name;
   row.classList.add('row');
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);
