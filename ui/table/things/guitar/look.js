@@ -31,6 +31,20 @@ const standsAt = t => { let y = placeAt(t); for (let i = 0; i < 6; ++i) { const 
 const SLIP = 0.3, REST = 0.27, RAIL = 4.4; // (it is heard as it slips off. REST: how far beside its string it waits, so that no finger is in the next one. RAIL: how far under them their rail is)
 /** the rails of the fingers that stop the strings: one for each, a higher one for a string farther in, so that they pass each other */
 const railAt = i => [side(i) * (4.9 + 0.95 * row(i)), 7.1 + 0.75 * row(i)], RUNS = [44, 88.6];
+/** what is off its box, bit for bit as thing.spl's `box` has its boards: dark where they were, as far as the outline goes. top: where the front lies */
+const holes = (P, lost, FORM, top, back, wide) => {
+  for (const [i, [x, y, z, w, d, h]] of FORM.entries()) if (lost / 2 ** i & 1) {
+    if (w > 5 && d > 5) continue; // (an end: the sides hide it)
+    for (let at = z + 0.5; at < z + h - 0.4; at += 1) {
+      const r = wide(at) - 0.3; if (!(r > 0.5)) continue;
+      if (d > 5) { P.part('off', 'flat', 'black', { x: Math.sign(x) * (r + 0.45), y: at, z: y, size: [0.5, 1.6, d - 1] }); continue; }
+      const a = Math.max(-r, x - w / 2), b = Math.min(r, x + w / 2), n = Math.max(1, Math.round((b - a) / 3)); if (b - a < 0.3) continue;
+      for (let k = 0; k < n; ++k) { const u = a + (b - a) * (k + 0.5) / n; P.part('off', 'flat', 'black', { x: u, y: at, z: y > 0 ? top(u, at) : back(u, at), size: [(b - a) / n + 0.3, 1.6, 1.2] }); }
+    }
+  }
+};
+/** and the boards that lie about */
+const boards = (P, b, fronts, front, rest) => { let n = 0; for (let i = 0; i < 24; ++i) if (b.parts >> i & 1) { if (!b.boards[n]) return; const [x, y, z, w, h, d] = b.boards[n++]; P.part('off', ...(i < fronts ? front : rest), { x, y, z, size: [w, h, d] }); } };
 S88TableLook('guitar', {
   ends: { out: [[8, 9, 0]] }, front: true,
   shapes(K) {
@@ -71,10 +85,11 @@ S88TableLook('guitar', {
       sleeve: K.lathe([[0.28, -0.6], [0.42, -0.5], [0.42, 0.5], [0.28, 0.6]], 18), arm: K.lathe([[0.3, 0], [0.3, 1]], 10), cap: K.lathe(Array.from({ length: 11 }, (_, i) => { const a = -PI / 2 + PI * i / 10; return [Math.max(0.001, Math.cos(a) * 0.5), Math.sin(a) * 0.6]; }), 16),
       capo: K.join([K.box(7.4, 1.1, 1, 0.35), K.at(0, 0, 0.9)], [K.box(1, 1.1, 5, 0.3), K.at(3.7, 0, -1.4)], [K.box(6, 1, 0.9, 0.3), K.at(1, 0, -3.6)]), lever: K.join([K.box(0.8, 3.4, 1.4, 0.3), K.at(4.5, -1.1, 0.4)]), head: K.join([K.lathe([[0.001, 0.86], [0.64, 1.06], [0.64, 1.56], [0.001, 1.66]], 16), flat]), tag: K.join([K.box(1.6, 1.3, 1, 0.3), K.at(4.4, 0, 0)]),
       screw: K.join([K.lathe([[0.001, -1.8], [0.2, -1.4], [0.2, 0.9], [0.6, 1.1], [0.6, 1.5], [0.001, 1.6]], 16), flat], ...[0, 1, 2, 3, 4].map(i => [K.lathe([[0.2, 0], [0.34, 0.09], [0.2, 0.18]], 12), K.mul(K.at(0, 0, -1.2 + i * 0.4), flat)])),
-      crack: K.tube([[0, 0, 0], [0.7, 1.9, 0], [0.1, 3.8, 0], [0.9, 6, 0], [0.4, 8.1, 0], [1, 10, 0]], 0.15, 5), ...Object.fromEntries([['curl', 0.045], ['curlPlain', 0.042]].map(([k, r]) => [k, K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 8; return [Math.sin(a) * 1.4 * u, u * 8, 0.6 + 3.4 * u + Math.cos(a) * 1.4 * u]; }), r, 5)])),
+      off: K.box(1, 1, 1, 0.02), crack: K.tube([[0, 0, 0], [0.7, 1.9, 0], [0.1, 3.8, 0], [0.9, 6, 0], [0.4, 8.1, 0], [1, 10, 0]], 0.15, 5), ...Object.fromEntries([['curl', 0.045], ['curlPlain', 0.042]].map(([k, r]) => [k, K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 8; return [Math.sin(a) * 1.4 * u, u * 8, 0.6 + 3.4 * u + Math.cos(a) * 1.4 * u]; }), r, 5)])),
       cloth: K.box(8, 1, 0.8, 0.3), dark: K.join([K.lathe([[1, 0], [1, 0.06], [0.001, 0.07]], 48), flat]), oring: K.join([ring(0.94, 1.1, 0.24), flat]), brick: K.box(6, 2.2, 2.6, 0.18), band: K.box(1.4, 2.3, 2.7, 0.1),
     };
   },
+  piece(P, b) { boards(P, b, 6, ['spruce', TOP], ['rosewood', null]); },
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep; k.s ||= PEGS.map(() => ({ plucks: null, go: 1, way: 1, fret: 0, on: 0, by: false }));
     P.part('base', 'walnut'); P.part('back', 'rosewood'); P.part('ribs', 'rosewood', null, { how: [48, 9.5, 1] }); P.part('top', 'spruce', TOP); P.part('edge', 'rosewood'); P.part('rose', 'rosewood'); P.part('inlay', 'bone');
@@ -108,7 +123,8 @@ S88TableLook('guitar', {
     P.in({ y: y0 - RAIL, z: FRONT + 5.4 }, () => { P.part('rail', 'beech'); P.part('feet', 'felt', [0.14, 0.13, 0.13]); P.part('knob', 'rubber', 'blue', { x: 9.4 }); });
     { const how = at ? { y: capoAt(t), z: over(NUT) - 0.4 } : { y: OFF[1], z: OFF[2], tip: PI }; P.part('capo', 'rubber', 'black', how); P.part('lever', 'rubber', 'blue', how); }
     for (const s of screws) { const how = { x: (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, y: s.y, z: over(s.y) + 0.3, size: 0.7 + s.much / 9 }; P.part('screw', 'springSteel', null, how); P.part('head', 'enamel', 'blue', how); }
-    for (let i = 0; told && i < 3; ++i) { const c = Math.floor(t.told[i] / 1024) % 256, h = c % 128; if (!h) continue; const y = Math.max(LOW + 3, Math.min(LOW + TALL - 13, h - 5)); P.part('crack', 'flat', 'black', { x: (c > 127 ? 1 : -1) * Math.max(6.5, wide((y + 5 - LOW) / TALL) * 0.66), y, z: FRONT + 0.2 }); }
+    if (told && t.told[12]) holes(P, t.told[12], S88Tabletop.kind('guitar').bodies[0].slice(1).map(([, x, y, z, ...q]) => [x, y, z, ...q]), () => FRONT + 0.2, () => -FRONT - 0.2, y => wide(Math.max(0, Math.min(1, (y - LOW) / TALL))));
+    for (let i = 0; told && i < 3; ++i) { const c = Math.floor(t.told[i] / 1024) % 256, h = c % 128; if (!h) continue; const y = Math.max(LOW + 3, Math.min(LOW + TALL - 13, h - 5)); P.part('crack', 'flat', 'black', { x: (c > 127 ? 1 : -1) * Math.max(6.5, wide((y + 5 - LOW) / TALL) * 0.36), y, z: FRONT + 0.2 }); }
     let bricks = 0; for (const [what, much, where] of t.lies) {
       if (what === 'cloth') { const p = lies(where / 100); const how = { y: p[1], z: p[2] - 0.45, size: [1, Math.max(0.5, much / 10), 0.8] }; P.part('cloth', 'felt', 'grey', how); P.part('tag', 'felt', 'blue', { ...how, size: [1, 1, 1] }); }
       else if (what === 'hole') { const p = front(where / 100), r = Math.min(much / 20, wide(1 - where / 100) * 0.9); P.part('dark', 'flat', 'black', { x: -7, y: p[1], z: p[2], size: [r, r, 1] }); P.part('oring', 'rubber', 'blue', { x: -7, y: p[1], z: p[2] - 0.05, size: [r, r, 1] }); }

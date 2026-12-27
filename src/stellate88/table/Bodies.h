@@ -127,6 +127,7 @@ public:
     void tires(World& w, int form, float share);              // whoever's turn it is: what holds that piece has so much of it behind it, 0..1
     float tired(int slot, int form) const;
     uint32_t parts(int slot, int form) const;                 // which of that one's parts are still where they belong
+    uint64_t gave(int slot, int form) const;                  // and which of its bonds have given, in the order in which bonds::all has them
     int broken(const World& w, Shard* to, int most) const;   // all that is broken, for the song
     void breaks(World& w, const Shard& b);                   // and that again. Before the thing builds
     // ---- machines (Swing.h has an arm and a rope made of these)

@@ -35,6 +35,20 @@ const frog = t => { const c = bowAt(t), a = lean(t); return [c[0] - Math.cos(a) 
 const guideAt = t => { const c = bowAt(t), a = lean(t), x = t.told.length ? t.eased(2) : 0; return [c[0] - Math.cos(a) * (x + GUIDE), c[1], c[2] - Math.sin(a) * (x + GUIDE)]; };
 /** the elbow of two rods as long as each other, from S to F: square to the line between them, out and up */
 const elbow = (S, F, out = [-0.92, 0.2, 0.34], ROD_ = ROD) => { const d = F.map((v, k) => v - S[k]), l = Math.hypot(...d) || 1, n = d.map(v => v / l), q = out.reduce((m, v, k) => m + v * n[k], 0), p = out.map((v, k) => v - q * n[k]), m = Math.hypot(...p) || 1, h = Math.sqrt(Math.max(0, ROD_ * ROD_ - l * l / 4)); return S.map((v, k) => v + d[k] / 2 + p[k] / m * h); };
+/** what is off its box, bit for bit as thing.spl's `box` has its boards: dark where they were, as far as the outline goes. top: where the front lies */
+const holes = (P, lost, FORM, top, back, wide) => {
+  for (const [i, [x, y, z, w, d, h]] of FORM.entries()) if (lost / 2 ** i & 1) {
+    if (w > 5 && d > 5) continue; // (an end: the sides hide it)
+    for (let at = z + 0.5; at < z + h - 0.4; at += 1) {
+      const r = wide(at) - 0.3; if (!(r > 0.5)) continue;
+      if (d > 5) { P.part('off', 'flat', 'black', { x: Math.sign(x) * (r + 0.45), y: at, z: y, size: [0.5, 1.6, d - 1] }); continue; }
+      const a = Math.max(-r, x - w / 2), b = Math.min(r, x + w / 2), n = Math.max(1, Math.round((b - a) / 3)); if (b - a < 0.3) continue;
+      for (let k = 0; k < n; ++k) { const u = a + (b - a) * (k + 0.5) / n; P.part('off', 'flat', 'black', { x: u, y: at, z: y > 0 ? top(u, at) : back(u, at), size: [(b - a) / n + 0.3, 1.6, 1.2] }); }
+    }
+  }
+};
+/** and the boards that lie about */
+const boards = (P, b, fronts, front, rest) => { let n = 0; for (let i = 0; i < 24; ++i) if (b.parts >> i & 1) { if (!b.boards[n]) return; const [x, y, z, w, h, d] = b.boards[n++]; P.part('off', ...(i < fronts ? front : rest), { x, y, z, size: [w, h, d] }); } };
 S88TableLook('cello', {
   ends: { in: [[-10, 116, -3]], out: [[6, 14, 0]] }, front: true,
   shapes(K) {
@@ -59,7 +73,7 @@ S88TableLook('cello', {
       // the gut that holds the tail: from it over a little saddle at the edge, and round the spike's button. And two dark lines let into the front, along its edge
       gut: K.join(...[-1, 1].map(s => [K.tube([[s * 0.75, 15.6, FRONT + 1.7], [s * 0.7, 13.4, FRONT + 1.35], [s * 0.65, 11.75, FRONT + 0.75], [s * 0.75, 11.3, FRONT - 1.6], [s * 1.05, 11, 1], [s * 0.6, 11, -1], [0, 11, -1.15]], 0.13, 8)]), [K.box(3.6, 0.7, 0.9, 0.2), K.at(0, 12.1, FRONT + 0.35)]),
       purfling: K.join(...[-1, 1].map(s => [K.tube(MARKS.filter(f => f > 0.012 && f < 0.988).map(f => { const x = s * (wide(f) - 0.75), y = LOW + TALL * f; return [x, y, topAt(x, y) + 0.17]; }), 0.1, 5)])),
-      crack: K.tube([[0, 0, 0], [0.9, 2.1, 0], [0.2, 4.2, 0], [1.3, 6.6, 0], [0.7, 8.8, 0], [1.6, 11.5, 0]], 0.17, 5), curl: K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 9; return [Math.sin(a) * 1.6 * u, u * 9, 1 + 4 * u + Math.cos(a) * 1.6 * u]; }), 0.055, 5), post: K.join([K.lathe([[0.9, 2], [0.9, POST[1]]], 18), K.at(0, 0, -13)], [K.box(1.4, 1.4, 12, 0.3), K.at(0, 88, -8)], [K.lathe([[2.4, -0.9], [2.9, -0.7], [2.9, 0.7], [2.4, 0.9]], 28), K.at(0, 88, 1.2)]),
+      off: K.box(1, 1, 1, 0.02), crack: K.tube([[0, 0, 0], [0.9, 2.1, 0], [0.2, 4.2, 0], [1.3, 6.6, 0], [0.7, 8.8, 0], [1.6, 11.5, 0]], 0.17, 5), curl: K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 9; return [Math.sin(a) * 1.6 * u, u * 9, 1 + 4 * u + Math.cos(a) * 1.6 * u]; }), 0.055, 5), post: K.join([K.lathe([[0.9, 2], [0.9, POST[1]]], 18), K.at(0, 0, -13)], [K.box(1.4, 1.4, 12, 0.3), K.at(0, 88, -8)], [K.lathe([[2.4, -0.9], [2.9, -0.7], [2.9, 0.7], [2.4, 0.9]], 28), K.at(0, 88, 1.2)]),
       top: K.join(piece(0, under + 0.0015), piece(over - 0.0015, 1), beside((s, y) => -rimOf(s, y), s => -outer(s), 8), beside(s => -inner(s), s => inner(s), 14), beside(s => outer(s), rimOf, 8)), back, ribs: K.join([side(1)], [side(-1)]),
       // what is seen through the f-holes: how thick the front is, and the dark in there
       cuts: K.join(...[1, -1].flatMap(w => [wall(inner, w), wall(outer, w)])), inside: K.box(25, 18, 0.2, 0.05),
@@ -79,6 +93,7 @@ S88TableLook('cello', {
       tab: K.join([K.box(2.2, 1.1, 0.9, 0.3), K.at(0, 0, 1.2)]), band: K.lathe([[0.46, -1.6], [0.46, 1.6]], 12), pencil: K.join([K.lathe([[0.4, -7], [0.4, 6], [0.05, 7.4]], 6), K.tip(-PI / 2)]), slit: K.box(1, 0.5, 0.3, 0.05), wedge: K.box(1.8, 1.3, 2.4, 0.3), port: K.box(3, 26, 0.3, 0.12), sandy: K.box(2.6, 1, 0.34, 0.05), funnel: K.lathe([[0.7, 0], [0.7, 3], [3, 7], [3.2, 7]], 28), rim: K.lathe([[3, 6.8], [3.4, 6.8], [3.4, 7.3], [3, 7.3]], 28),
     };
   },
+  piece(P, b) { boards(P, b, 9, ['shellac', VARNISH], ['shellac', DARK]); },
   draw(P, t) {
     const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0);
     P.part('foot', 'walnut'); P.part('spike', 'springSteel'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
@@ -107,7 +122,8 @@ S88TableLook('cello', {
       })); // (the hand is behind the neck, and where the body begins, over it)
       { const q = [4.6 - wide_, (k.n - 1.5) * 1.9, -3.3], H = [y[0] + q[0] * Math.cos(round) - q[2] * Math.sin(round), y[1] + q[1], y[2] + q[0] * Math.sin(round) + q[2] * Math.cos(round)], A = POST, E = elbow(A, H, [0.9, 0.1, 0.1], REACH);
         beam(P, 'arm', 'springSteel', null, A, E, undefined, 0.7); beam(P, 'arm', 'springSteel', null, E, H, undefined, 0.7); for (const j of [A, E, H]) P.part('joint', 'rubber', 'black', { x: j[0], y: j[1], z: j[2], size: 0.75 }); }
-      for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.62; P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
+      if (told && t.told[12]) holes(P, t.told[12], S88Tabletop.kind('cello').bodies[0].slice(1).map(([, x, y, z, ...q]) => [x, y, z, ...q]), topAt, (x, y) => { const f = (y - LOW) / TALL; return BACK - arch(f, x / (wide(f) || 1)); }, y => wide(Math.max(0, Math.min(1, (y - LOW) / TALL))));
+      for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.34; P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
       { const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 }; P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how); }
       // ---- what hands have done to it
       let sand = 0; for (const [what, much, where] of t.lies) {

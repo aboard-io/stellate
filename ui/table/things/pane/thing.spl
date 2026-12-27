@@ -6,6 +6,10 @@ thing pane v1
   of walnut
   solid box 0 0 0 46 12 3
   solid box 0 0 3 44 1.06 36 of glass moves
+  solid box -16 -1.25 3 5 0.48 4.6 of brass
+  solid box -16 1.25 3 5 0.48 4.6 of brass
+  solid box 16 -1.25 3 5 0.48 4.6 of brass
+  solid box 16 1.25 3 5 0.48 4.6 of brass
   # the pane. Four clips hold it along its lower edge, on cork
   body pane breaks x
     part box 0 0 3 44 1.06 36 of glass shatter 4 3

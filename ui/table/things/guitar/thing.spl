@@ -19,12 +19,28 @@ thing guitar v1
   stands 39 24 108
   weighs 3000
   of spruce
+  # its box: the front and the back, whose grain runs up, the sides, and the two ends. A blow that is too much for it opens it where it is weakest (Bonds.h)
+  body box breaks z
+    part box 0 4.825 6.6 37 0.35 28.4 of spruce cut 3 1
+    part box 0 4.825 35 29 0.35 21.6 of spruce cut 3 1
+    part box 0 -4.85 6.6 37 0.3 28.4 of rosewood
+    part box 0 -4.85 35 29 0.3 21.6 of rosewood
+    part box -18.35 -0.025 6.6 0.3 9.35 28.4 of rosewood
+    part box 18.35 -0.025 6.6 0.3 9.35 28.4 of rosewood
+    part box -14.35 -0.025 35 0.3 9.35 21.6 of rosewood
+    part box 14.35 -0.025 35 0.3 9.35 21.6 of rosewood
+    part box 0 -0.025 6.6 36.4 9.35 0.45 of rosewood
+    part box 0 -0.025 56.15 28.4 9.35 0.45 of rosewood
+    # its neck, its foot, and the post behind it
+    hold 0 0 56.4 1200 40
+    hold 0 0 6.8 1200 40
+    hold 0 -4.9 30 700 20
   solid box 0 -2 0 30 20 8.4 of beech
   solid cylinder 0 -10 0 1.6 94.2 of springSteel
   solid box 0 -6 88 2.4 9.6 3.4 of springSteel
-  solid box 0 0 6.6 38 10 24.4
-  solid box 0 0 31 28 10 8
-  solid box 0 0 39 29 10 17.6
+  solid box 0 0 6.6 38 10 24.4 moves
+  solid box 0 0 31 28 10 8 moves
+  solid box 0 0 39 29 10 17.6 moves
   solid box 0 7 21 17.6 4.6 36
   solid box 0 3.2 52.6 14.6 12.2 38
   solid box 0 1.8 90.4 15 8 17 of maple

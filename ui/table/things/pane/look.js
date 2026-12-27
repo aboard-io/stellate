@@ -26,7 +26,7 @@ S88TableLook('pane', {
     const whole = 0xffffff, left = t.told[2] ? t.told[3+t.told[2]] ?? whole : whole;
     for (const x of [-16,16]) for (const j of [-1,1])
       P.part('cork','cork',null,{x,y:5.1,z:j*(.515+depth/4),size:[1,1,1.04-depth/2]});
-    colours.set(P.own.id, [G.dial(t,0,'COLOUR'),depth]);
+    if (P.own) colours.set(P.own.id, [G.dial(t,0,'COLOUR'),depth]);
     if (left === whole) P.in({y:21}, () => P.optic?.('pane',22,18,depth,G.dial(t,0,'COLOUR')));
     else if (left) glass(P,left);
   },

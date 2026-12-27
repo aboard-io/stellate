@@ -40,6 +40,7 @@ class Guitar : public Thing {
         struct String { int fret = 0, note = -1, asked = -1; float vel = 0; uint32_t plucks = 0; uint32_t born = 0; long left = -99999; bool by = false; } s[STRINGS]; // (left: when its finger was last down; by: a hand plucked it)
         uint32_t played = 0, blows = 0;
         Broken<STRINGS> ruin;
+        Box box;
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -119,7 +120,7 @@ class Guitar : public Thing {
     void done(World& w) {
         const Put& p = w.me();
         float hole = 0, bricks = 0;
-        const float open = b.ruin.open();
+        const float open = b.box.open;
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == HOLE) hole += p.lies[i].key * p.lies[i].key; else if (p.lies[i].what == BRICK) bricks += p.lies[i].key; }
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
@@ -160,7 +161,10 @@ public:
     }
     void reset() override { for (Voice& v : voice) { v.on = v.held = false; v.heard = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); tone = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has mended it)
+    static constexpr float BRACED = 0.1f;        // (its front and its back are thin, and have braces under them: so much of what bare boards would take)
+    float frail(const World&) const override { return BRACED; }
+    void builds(World& w) override { b.box.builds(w, forms::guitar::LIST[0]); }
+    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -168,6 +172,7 @@ public:
         pluck(w, note, std::clamp(how, 0.05f, 1.f));
     }
     void step(World& w) override {
+        if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
         const bool look = ++since >= 4;
@@ -208,9 +213,8 @@ public:
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, w.dial(D::PEG1 + s))) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
         hit(w, q.grams, q.speed, (at.z - 7) / 49, Rung::softOf(q.with), q.when);
-        float split = 0;
-        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
-        if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.04f + 0.2f * split, 1.6f, 0.5f, std::min(1.f, 0.3f + split), q.n, int(q.when)); splits.rattle(0.03f + 0.06f * split, 0.7f, 2, q.n + 5u, int(q.when)); }
+        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
+        b.box.carries(w, q, 56.6f, 5, BRACED);
         return true;
     }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
@@ -242,8 +246,9 @@ public:
     bool quiet() const override { for (const Voice& v : voice) if (v.on) return false; return wood.quiet() && near.quiet() && splits.quiet(); }
     int tell(float* to) const override {
         // (each string: the fret and one more while a finger is there, how often it was plucked, eight and then round again, whether a hand did it last, and whether it is gone. The first three each have a crack too)
-        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0) + (b.ruin.gone[s] ? 512 : 0) + (s < 3 ? 1024 * b.ruin.crackAt(s) : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; to[STRINGS + s] = std::min(1.f, to[STRINGS + s] + near.swings(s)); }
-        return 12;
+        for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0) + (b.ruin.gone[s] ? 512 : 0) + (s < 3 ? 1024 * b.box.crackAt(s) : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; to[STRINGS + s] = std::min(1.f, to[STRINGS + s] + near.swings(s)); }
+        to[12] = b.box.lost(forms::guitar::LIST[0]);
+        return 13;
     }
 };
 

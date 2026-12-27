@@ -785,6 +785,7 @@ float Bodies::tired(int slot, int form) const {
     for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) for (uint8_t v_ : q_.tired) most = std::max(most, int(v_));
     return float(most) / 255;
 }
+uint64_t Bodies::gave(int slot, int form) const { for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) return q_.bonds; return 0; }
 uint32_t Bodies::parts(int slot, int form) const { for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) return q_.parts; return ~0u; }
 Pose Bodies::stood(const World& w, int slot) const {
     if (now->hung[slot] >= 0) return now->body[now->hung[slot]].is;
@@ -891,7 +892,14 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
         bit[bits++] = in;
     }
     if (piece) { stays = bit[heaviest]; bit[heaviest] = bit[--bits]; }
-    if (!bits) return 0;
+    const auto springs = [&](int n, uint32_t in, float share, float all, Vec middle, bool still) { // (what was stretched springs back: a tenth of what tore it is heard in what came off)
+        if (!w.rings || w.silent) return;
+        Strike s; s.body = n; s.at = middle; s.when = when; s.secs = 0.0004f; s.push = std::sqrt(0.2f * (had - energy) * share * all);
+        Vec size; float most = 0;
+        for (int i = 0; i < parts; ++i) if (in >> i & 1) { const bonds::Bounds o = bonds::bounds(f.part[i].solid); const Vec h = o.hi - o.lo; size = { std::max(size.x, h.x), std::max(size.y, h.y), std::max(size.z, h.z) }; if (grams[i] > most) { most = grams[i]; s.of = f.part[i].of; } }
+        w.rings->strike(s, n, size, all, s.of, still);
+    };
+    if (!bits) { if (body >= 0) springs(body, 1u << l.part, 1, grams[l.part], hit, true); return 0; } // (a crack, and everything still hangs together)
     int about_ = 0; for (int i = 0; i < now->high; ++i) about_ += now->body[i].on && now->body[i].piece;
     if (about_ + bits > MOST_PIECES || now->many + bits > MOST_BODIES - 4) { q_.bonds = was; return 0; } // (there is enough lying about)
     const int slot = q_.slot, form = q_.form;
@@ -916,11 +924,7 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
             this->push(n, way * has, hit);
             over = push - has;
         }
-        if (n >= 0 && w.rings && !w.silent) { // (what was stretched springs back: a tenth of what tore it is heard in what came off)
-            Strike s; s.body = n; s.at = middle; s.when = when; s.secs = 0.0004f; s.push = std::sqrt(0.2f * (had - energy) / float(bits) * all); { float most = 0; for (int i = 0; i < parts; ++i) if ((bit[p] >> i & 1) && grams[i] > most) { most = grams[i]; s.of = f.part[i].of; } }
-            Vec size; for (int i = 0; i < parts; ++i) if (bit[p] >> i & 1) { const bonds::Bounds o = bonds::bounds(f.part[i].solid); const Vec h = o.hi - o.lo; size = { std::max(size.x, h.x), std::max(size.y, h.y), std::max(size.z, h.z) }; }
-            w.rings->strike(s, n, size, all, s.of, false);
-        }
+        if (n >= 0) springs(n, bit[p], 1 / float(bits), all, middle, false);
     }
     // (a crack runs through a pane while it is still being pushed: what the shard that was hit could not take goes into the others, and none of them goes faster than what hit it)
     if (k[0].runs && over > 0 && rest > 0) for (int p = 0; p < bits; ++p) if (came[p] >= 0 && !(bit[p] >> l.part & 1))

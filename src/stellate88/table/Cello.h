@@ -48,6 +48,7 @@ class Cello : public Thing {
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
         Broken<STRINGS> ruin;
+        Box box;
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -133,7 +134,7 @@ class Cello : public Thing {
     void tell_(World& w, int s, int n) { Voice& v = voice[size_t(s)]; if (v.on) kind::CELLO.block({ v.buf, v.st }, ctl(w, s, n)); }
     void done(World& w) {
         const Put& p = w.me();
-        const float open = b.ruin.open();
+        const float open = b.box.open;
         float cut = 0; sand = cuts = 0;
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == CUT) cut += p.lies[i].key; else if (p.lies[i].what == SAND) sand += p.lies[i].key; }
         for (int s = 0; s < STRINGS; ++s) {
@@ -188,7 +189,10 @@ public:
     }
     void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has mended it)
+    static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
+    float frail(const World&) const override { return BRACED; }
+    void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
+    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -201,6 +205,7 @@ public:
         take(w, note, std::clamp(how, 0.05f, 1.f), legato);
     }
     void step(World& w) override {
+        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.07f + 0.15f * more, 0.8f, 3, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
         done(w);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
@@ -272,9 +277,8 @@ public:
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, -slack(w, s) - b.ruin.off[s])) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
         hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
-        float split = 0;
-        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
-        if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.1f + 0.6f * split, 1.2f, 0.5f, std::min(1.f, 0.4f + split), q.n, int(q.when)); splits.rattle(0.07f + 0.15f * split, 0.8f, 3, q.n + 5u, int(q.when)); }
+        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
+        b.box.carries(w, q, 87.6f, 7.7f, BRACED);
         return true;
     }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
@@ -337,8 +341,9 @@ public:
         to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3);
         to[10] = to[11] = 0; // (which strings are gone, a bit each; and three cracks)
         for (int s = 0; s < STRINGS; ++s) to[10] += b.ruin.gone[s] ? float(1 << s) : 0.f;
-        to[11] = float(b.ruin.crackAt(0) + 256 * b.ruin.crackAt(1) + 65536 * b.ruin.crackAt(2));
-        return 12;
+        to[11] = float(b.box.crackAt(0) + 256 * b.box.crackAt(1) + 65536 * b.box.crackAt(2));
+        to[12] = b.box.lost(forms::cello::LIST[0]);
+        return 13;
     }
 };
 
