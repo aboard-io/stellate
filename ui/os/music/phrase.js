@@ -28,17 +28,25 @@ const FLAT_KEYS = new Set([5, 10, 3, 8, 1, 6]); // (F Bb Eb Ab Db Gb: written wi
 const SCALES = /** @type {Record<string, number[]>} */ ({ MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10], DORIAN: [0, 2, 3, 5, 7, 9, 10], PHRYGIAN: [0, 1, 3, 5, 7, 8, 10],
   LYDIAN: [0, 2, 4, 6, 7, 9, 11], MIXOLYDIAN: [0, 2, 4, 5, 7, 9, 10], LOCRIAN: [0, 1, 3, 5, 6, 8, 10], 'HARMONIC MINOR': [0, 2, 3, 5, 7, 8, 11], 'MELODIC MINOR': [0, 2, 3, 5, 7, 9, 11] });
 /** @typedef {{ s: number, n: number, l: number }} PNote */
+/** a scale's keys over the key, as many as it has: given as they are, written out as a song keeps them ("0 1 4 5 7 8 11"), or by
+ * its name, here or in the song's list (M.scaleSteps). null: none of these @param {string | number[] | null} [scale] @returns {number[] | null} */
+const stepsOf = scale => {
+  if (Array.isArray(scale)) return scale.length > 1 ? scale : null;
+  const t = String(scale || '').trim().toUpperCase(); if (!t) return null;
+  if (/^0(\s+\d+)+$/.test(t)) { const l = [...new Set(t.split(/\s+/).map(Number))].filter(v => v < 12); return l.length > 1 ? l : null; }
+  return (Object.hasOwn(SCALES, t) ? SCALES[t] : /** @type {any} */ (root).S88?.scaleSteps?.(t)) || null;
+};
 
 /** a note's name, as the key writes it: c4, f#3, bb5 (a scale with a minor third: as its relative major does, so C
  * minor has eb, ab and bb) @param {number} n @param {number} [key] @param {string | number[]} [scale] */
-const name = (n, key = 0, scale) => { const sc = Array.isArray(scale) ? scale : SCALES[String(scale || '').toUpperCase()], home = sc && sc.includes(3) && !sc.includes(4) ? key + 3 : key;
+const name = (n, key = 0, scale) => { const sc = stepsOf(scale), home = sc && sc.includes(3) && !sc.includes(4) ? key + 3 : key;
   return (FLAT_KEYS.has(((home % 12) + 12) % 12) ? FLAT : SHARP)[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
-/** the pitch classes of a key's scale, low to high from C (a scale by its name, or its seven intervals) @param {number} key @param {string | number[]} [scale] */
-const scaleOf = (key, scale) => (Array.isArray(scale) && scale.length > 1 ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
-/** a note moved by steps of the scale (a note off the scale: from the one below, the difference kept) @param {number} n @param {number} by @param {number} key @param {string} [scale] */
+/** the pitch classes of a key's scale, low to high from C (the scale as stepsOf reads it; major where it is none) @param {number} key @param {string | number[]} [scale] */
+const scaleOf = (key, scale) => (stepsOf(scale) || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
+/** a note moved by steps of the scale (a note off the scale: from the one below, the difference kept) @param {number} n @param {number} by @param {number} key @param {string | number[]} [scale] */
 const stepBy = (n, by, key, scale) => {
   const pcs = scaleOf(key, scale); let base = n; while (!pcs.includes(((base % 12) + 12) % 12)) --base;
-  let idx = pcs.indexOf(((base % 12) + 12) % 12) + by, oct = Math.floor(base / 12); oct += Math.floor(idx / 7); idx = ((idx % 7) + 7) % 7;
+  let idx = pcs.indexOf(((base % 12) + 12) % 12) + by, oct = Math.floor(base / 12); oct += Math.floor(idx / pcs.length); idx = ((idx % pcs.length) + pcs.length) % pcs.length;
   return oct * 12 + pcs[idx] + (n - base);
 };
 
@@ -47,7 +55,7 @@ const stepBy = (n, by, key, scale) => {
 // its hits when spread (k of n, turned by r)
 /** @typedef {{ k: 'note', n: number } | { k: 'rest' } | { k: 'seq', items: Item[] } | { k: 'stack', seqs: Item[][] } | { k: 'alt', items: Item[] }} Node */
 /** @typedef {{ node: Node, w: number, times: number, eu: number[] | null }} Item */
-/** @param {string} src @param {{ oct?: number, key?: number, scale?: string, mode?: string, ref?: number, end?: { oct?: number, ref?: number } }} o @returns {Item[]} */
+/** @param {string} src @param {{ oct?: number, key?: number, scale?: string | number[], mode?: string, ref?: number, end?: { oct?: number, ref?: number } }} o @returns {Item[]} */
 const parseBar = (src, o) => {
   let i = 0, oct = o.oct != null ? o.oct : 4; const key = o.key || 0, iv = o.mode === 'interval';
   let ref = o.ref != null ? o.ref : (oct + 1) * 12 + key; // (intervals: the note before)
@@ -128,7 +136,7 @@ const bars = text => { const out = []; let depth = 0, cur = ''; for (const ch of
  * turn, < > moving on each time round); or where it fails, and why.
  * o.unit: each place is so many steps (2: an eighth) and the line runs on over the bars; a | goes on to the next bar line.
  * Outside brackets *4 is then four places, not one shared by four, and (3,8) eight
- * @param {string} text @param {{ oct?: number, key?: number, scale?: string, bars?: number, mode?: string, unit?: number, bar?: number }} [o]
+ * @param {string} text @param {{ oct?: number, key?: number, scale?: string | number[], bars?: number, mode?: string, unit?: number, bar?: number }} [o]
  * @returns {{ ok: boolean, notes: PNote[], steps: number, error?: string, at?: number, bar?: number, warn: string[] }} */
 const read = (text, o = {}) => {
   const BAR = o.bar || SIXTEEN;
@@ -177,7 +185,7 @@ const write = (notes, o = {}) => {
   const abs = (/** @type {number} */ n) => { const m = /** @type {RegExpExecArray} */ (/^([a-g][#b]?)(-?\d+)$/.exec(name(n, key, o.scale))), o2 = +m[2]; const t = m[1] + (o2 !== oct ? o2 : ''); oct = o2; return t; };
   let ref = -1; const pcs = o.scale ? scaleOf(key, o.scale) : null, on = (/** @type {number} */ n) => !!pcs && pcs.includes(((n % 12) + 12) % 12);
   const rel = (/** @type {number} */ n, /** @type {number} */ from0) => { if (from0 < 0) { oct = 99; return abs(n); } const d = n - from0; if (!d) return '=';
-    if (on(n) && on(from0)) { const deg = (/** @type {number} */ x) => Math.floor(x / 12) * 7 + /** @type {number[]} */ (pcs).indexOf(((x % 12) + 12) % 12), k = deg(n) - deg(from0); return (k > 0 ? '^' : 'v') + Math.abs(k); }
+    if (on(n) && on(from0)) { const deg = (/** @type {number} */ x) => Math.floor(x / 12) * /** @type {number[]} */ (pcs).length + /** @type {number[]} */ (pcs).indexOf(((x % 12) + 12) % 12), k = deg(n) - deg(from0); return (k > 0 ? '^' : 'v') + Math.abs(k); }
     return (d > 0 ? '+' : '-') + Math.abs(d); };
   const iv = o.mode === 'interval';
   const nm = (/** @type {number} */ n) => { if (!iv) return abs(n); const t = rel(n, ref); ref = n; return t; };
@@ -276,7 +284,7 @@ const rows = (notes, o = {}) => trackerCells(notes, o).map((c, i) => String((o.f
 // from 1: the subject alone, the answer after it, the countersubject and the rest of the exposition, the episode, the
 // stretto, the close), its notes the whole fugue's own, so it is heard as it is built (a lesson's steps).
 const FUGUE_STAGES = ['SUBJECT', 'ANSWER', 'COUNTERSUBJECT', 'EPISODE', 'STRETTO', 'CLOSE'];
-/** @param {PNote[]} subj @param {{ voices?: number, key?: number, scale?: string, upto?: number }} [o]
+/** @param {PNote[]} subj @param {{ voices?: number, key?: number, scale?: string | number[], upto?: number }} [o]
  * @returns {{ voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }} (ends: the step each stage ends at) */
 const fugue = (subj, o = {}) => {
   const V = Math.max(2, Math.min(4, o.voices || 3)), key = o.key || 0, sc = o.scale || 'MAJOR';
@@ -285,9 +293,12 @@ const fugue = (subj, o = {}) => {
   const at = (/** @type {PNote[]} */ ns, /** @type {number} */ t) => ns.map(x => ({ s: x.s + t, n: x.n, l: x.l }));
   const dia = (/** @type {PNote[]} */ ns, /** @type {number} */ by) => ns.map(x => ({ s: x.s, n: stepBy(x.n, by, key, sc), l: x.l }));
   const oct = (/** @type {PNote[]} */ ns, /** @type {number} */ k) => ns.map(x => ({ s: x.s, n: x.n + 12 * k, l: x.l }));
+  // (a third and a fifth, in steps of the scale: 2 and 4 where it has seven notes, else those that come nearest)
+  const steps = stepsOf(sc) || SCALES.MAJOR, near = (/** @type {number} */ semi) => steps.reduce((b, v, i) => (Math.abs(v - semi) < Math.abs(steps[b] - semi) ? i : b), 0);
+  const [THIRD, FIFTH] = steps.length === 7 ? [2, 4] : [near(4), near(7)];
   const inv = P.invert(S, key, sc).map((/** @type {PNote} */ x) => ({ s: x.s, n: x.n, l: x.l }));
-  const CS = dia(inv, -2), FREE = P.retro(CS, 0, L).map((/** @type {PNote} */ x) => ({ s: x.s, n: x.n, l: x.l }));
-  /** a voice's entry: the subject or the answer, in its register */ const entry = (/** @type {number} */ v) => oct(v % 2 ? dia(S, 4) : S, -Math.floor(v / 2));
+  const CS = dia(inv, -THIRD), FREE = P.retro(CS, 0, L).map((/** @type {PNote} */ x) => ({ s: x.s, n: x.n, l: x.l }));
+  /** a voice's entry: the subject or the answer, in its register */ const entry = (/** @type {number} */ v) => oct(v % 2 ? dia(S, FIFTH) : S, -Math.floor(v / 2));
   /** @type {PNote[][]} */ const vs = Array.from({ length: V }, () => []);
   const plan = [], upto = Math.max(1, Math.min(6, Math.round(o.upto || 6)));
   /** the stage a note came with */ const G = new Map(), tag = (/** @type {PNote[]} */ ns, /** @type {number} */ g) => { for (const x of ns) G.set(x, g); return ns; };
@@ -299,13 +310,13 @@ const fugue = (subj, o = {}) => {
   plan.push('EXPOSITION: ' + V + ' ENTRIES, A SUBJECT A BAR' + (L === 16 ? '' : ' (' + L + ' STEPS)') + ', THE ANSWER A FIFTH UP');
   // the episode
   const E0 = V * L, head = S.filter(x => x.s < L / 2), H = Math.max(2, L / 2);
-  for (let k = 0; k < 2; ++k) { vs[0].push(...tag(at(dia(head, -k), E0 + k * H), 4)); vs[1].push(...tag(at(dia(head, -2 - k), E0 + L / 4 + k * H).filter(x => x.s < E0 + L), 4)); }
+  for (let k = 0; k < 2; ++k) { vs[0].push(...tag(at(dia(head, -k), E0 + k * H), 4)); vs[1].push(...tag(at(dia(head, -THIRD - k), E0 + L / 4 + k * H).filter(x => x.s < E0 + L), 4)); }
   const tonic = S[0].n - (((S[0].n - key) % 12) + 12) % 12, low = tonic - 12 * Math.ceil(V / 2);
   vs[V - 1].push(...tag([{ s: E0, n: low + 7, l: L }], 4));
   plan.push('EPISODE: THE HEAD SEQUENCED DOWN, IMITATED A THIRD BELOW, OVER THE DOMINANT');
   // the stretto
   const T0 = E0 + L;
-  const C0 = Math.ceil((T0 + (V - 1) * (L / 2) + L) / 16) * 16, chord = V === 3 ? [0, 2, 0] : [0, 4, 2, 0]; // (the close on a downbeat, the third in it)
+  const C0 = Math.ceil((T0 + (V - 1) * (L / 2) + L) / 16) * 16, chord = V === 3 ? [0, THIRD, 0] : [0, FIFTH, THIRD, 0]; // (the close on a downbeat, the third in it)
   for (let v = 0; v < V; ++v) { const t = T0 + v * (L / 2); vs[v].push(...tag(at(entry(v), t), 5)); for (let u = t + L, k = 0; u < C0; u += L, ++k) vs[v].push(...tag(at(oct(k % 2 ? FREE : CS, -Math.floor(v / 2)), u).filter(x => x.s < C0), 5)); }
   plan.push('STRETTO: THE ENTRIES HALF A SUBJECT APART');
   // the close
@@ -345,7 +356,7 @@ const along = (vals, t, k) => { if (vals.length < 2) return vals[0]; const x = M
 const dice = (seed, which) => { let a = (Math.imul(seed + 1, 0x9E3779B1) ^ Math.imul(which + 1, 0x85EBCA77)) >>> 0;
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 /** every note of the keyboard in a scale, low to high (null: every note) @param {number} key @param {string | number[] | null} [scale] */
-const ladder = (key, scale) => { const iv = scale === null ? null : Array.isArray(scale) ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR;
+const ladder = (key, scale) => { const iv = scale === null ? null : stepsOf(scale) || SCALES.MAJOR;
   return Array.from({ length: 128 }, (_, n) => n).filter(n => !iv || iv.includes((((n - key) % 12) + 12) % 12)); };
 /** the nearest rung (its place), the lower of two as near @param {number[]} rungs @param {number} n */
 const rung = (rungs, n) => { let b = 0; for (let i = 1; i < rungs.length; ++i) if (Math.abs(rungs[i] - n) < Math.abs(rungs[b] - n)) b = i; return b; };
@@ -431,13 +442,13 @@ const cascade = (ns, o) => {
 const P = {
   BAR, FUGUE_STAGES, CASCADE_MAX, cloud, ramp, cascade, read, write, readTracker, writeTracker, rows, tname, name, scaleOf, stepBy, SCALES,
   /** semitones */ transpose: (/** @type {PNote[]} */ ns, /** @type {number} */ by) => ns.map(x => Object.assign({}, x, { n: x.n + by })),
-  /** steps of the key's scale */ diatonic: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string} */ scale) => ns.map(x => Object.assign({}, x, { n: stepBy(x.n, by, key, scale) })),
-  /** upside down about the first note, in the key */ invert: (/** @type {PNote[]} */ ns, /** @type {number} */ key, /** @type {string} */ scale) => {
+  /** steps of the key's scale */ diatonic: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string | number[]} */ scale) => ns.map(x => Object.assign({}, x, { n: stepBy(x.n, by, key, scale) })),
+  /** upside down about the first note, in the key */ invert: (/** @type {PNote[]} */ ns, /** @type {number} */ key, /** @type {string | number[]} */ scale) => {
     if (!ns.length) return []; const first = ns.slice().sort((a, b) => a.s - b.s)[0].n, pcs = scaleOf(key, scale);
-    const deg = (/** @type {number} */ n) => { let b = n; while (!pcs.includes(((b % 12) + 12) % 12)) --b; return Math.floor(b / 12) * 7 + pcs.indexOf(((b % 12) + 12) % 12); };
+    const deg = (/** @type {number} */ n) => { let b = n; while (!pcs.includes(((b % 12) + 12) % 12)) --b; return Math.floor(b / 12) * pcs.length + pcs.indexOf(((b % 12) + 12) % 12); };
     const d0 = deg(first); return ns.map(x => Object.assign({}, x, { n: stepBy(first, d0 - deg(x.n), key, scale) })); },
   /** backwards, in the same span */ retro: (/** @type {PNote[]} */ ns, /** @type {number} */ from, /** @type {number} */ steps) => ns.map(x => Object.assign({}, x, { s: from + steps - (x.s - from) - x.l })).filter(x => x.s >= from),
-  /** a voice `by` steps of the scale above each note, added */ harmonize: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string} */ scale) =>
+  /** a voice `by` steps of the scale above each note, added */ harmonize: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string | number[]} */ scale) =>
     ns.concat(ns.map(x => Object.assign({}, x, { n: stepBy(x.n, by, key, scale) }))),
   fugue: (/** @type {PNote[]} */ ns, /** @type {any} */ o) => fugue(ns, o),
 };

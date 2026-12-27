@@ -29,7 +29,7 @@ const letter = (w, s) => {
 };
 // (Do7 alone is D\u00b07. Where its line sings the other names, it is Do)
 /** the kind over a small numeral, whose third is small: ii7 is a minor seventh. What says its third itself stays @param {string} t */
-const small = t => (/^[(]*(m(?!aj)|min|-|o|dim|\u00b0|\u00f8|\u00d8|h|n|sus|5|aug|\+|\{)/.test(t) ? H.parseKind(t) : H.parseKind('m' + t));
+const small = t => (/^[(]*(m(?!aj)|min|-|o|dim|\u00b0|\u00f8|\u00d8|h|n|sus|5|aug|\+|\{)|^\u00ba|^\(\u00ba7?\)/.test(t) ? H.parseKind(t) : H.parseKind('m' + t));
 /** a degree so many semitones over home, as the key writes it @param {number} r @param {KeyScale} s @param {boolean} [up] */
 const degreeAt = (r, s, up) => {
   for (const sign of up ? ['', '#', 'b'] : ['', 'b', '#']) for (const d of H.DEGREES) if (mod(H.rootPc({ deg: sign + d }, s) - (s.key || 0)) === mod(r)) return sign + d;
@@ -54,7 +54,7 @@ function one(word, s) {
   /** @type {Chord | null} */ let c = null; let inv = 0;
   // (a degree goes first: no chord's letter is an I or a V)
   if (d) {
-    const fig = /^(maj|M|o|dim|h|\u00f8)?(64|65|43|42)$|^(o|dim)?(6)$/.exec(d[2]), under = fig && (fig[2] || fig[4]), rest = under ? (fig[1] || fig[3] || '') + FIGURES[under][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (under) inv = FIGURES[under][0];
+    const fig = /^(maj|M|[o\u00b0\u00ba]|dim|[h\u00f8\u00d8])?(64|65|43|42)$|^([o\u00b0\u00ba]|dim)?(6)$/.exec(d[2]), under = fig && (fig[2] || fig[4]), rest = under ? (fig[1] || fig[3] || '') + FIGURES[under][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (under) inv = FIGURES[under][0];
     if (q) c = { deg: d[1].replace(/[iv]+/, x => x.toUpperCase()), q, beats: 4 };
   } else if (num) {
     // (numbers, as bands in Nashville write them: a bare one is the key's own chord there)
@@ -137,7 +137,7 @@ function part(text, s, bar, out) {
   }
   return null;
 }
-const OWN = /(?<=[^\s(|])(?:(\()|\{)((?<=\()\s*(?:[b#+\u266d\u266f\u0394^-]|no|omit|add|maj|M|sus|alt|\d+[,/])[^()]*|(?<=\{)[^{}]*)(?:(?<=\([^(]*)\)|\})/g;
+const OWN = /(?<=[^\s(|])(?:(\()|\{)((?<=\()\s*(?:[b#+\u266d\u266f\u0394^-]|no|omit|add|maj|M|sus|alt|dim|aug|min|m7?(?=\))|o7?(?=\))|[\u00b0\u00ba\u00f8\u00d8]|\d+[,/])[^()]*|(?<=\{)[^{}]*)(?:(?<=\([^(]*)\)|\})/g;
 const own = (/** @type {string} */ t) => t.replace(/[\u0002-\u0004]/g, x => ',()'[x.charCodeAt(0) - 2]);
 /** The chords of a line, each with its beats, or what is wrong and where. bar: the beats of a bar. parts: those that are named in it
  * @param {string} text @param {KeyScale} s @param {{ bar?: number }} [o]

@@ -17,6 +17,10 @@ harmonic minor mode 5 0 1 4 5 7 8 10|3rd mode of melodic minor 0 2 4 6 8 9 11`.s
 for (const t of ['0 2 3 5 7 9 10', '{0,2,3,5,7,9,10}', '1 2 b3 4 5 6 b7', '1 2 \u266d3 4 5 6 \u266d7 8', 'W H W W W H W', 'WHWWWHW', '2 1 2 2 2 1 2', 'C D Eb F G A Bb', 'D E F G A B C D', 'd dorian']) { assert.equal(steps(t), '0 2 3 5 7 9 10', t); assert.equal(R.read(t).name, 'Dorian', t); }
 assert.equal(steps('1/1 9/8 5/4 4/3 3/2 5/3 15/8 2/1'), '0 2.04 3.86 4.98 7.02 8.84 10.88'); assert.equal(steps('0c 204c 386c 498c'), '0 2.04 3.86 4.98');
 assert.equal(R.read('Eb lydian dominant').key, 3); assert.equal(R.read('F# G A B').key, 6);
+// a key before a name of two letters; which mode a scale is, said after its name, and the mode of one that is asked for
+for (const [t, key, l] of [['D In', 2, steps('In')], ['E Yo', 4, steps('Yo')], ['F# in', 6, steps('In')]]) { const r = R.read(t); assert(!r.error, t + ': ' + r.error); assert.deepEqual([r.key, steps(t)], [key, l], t); }
+for (const [t, name, key] of [['D dorian (mode 2)', 'Dorian', 2], ['Dorian (mode 2)', 'Dorian'], ['A Aeolian (Mode 6)', R.read('Aeolian').name, 9], ['Phrygian dominant (mode 5)', R.read('Phrygian dominant').name], ['G lydian dominant (mode 4)', R.read('lydian dominant').name, 7],
+  ['Major (mode 2)', 'Dorian'], ['C major mode 2', 'Dorian', 0], ['harmonic minor (mode 5)', R.read('Phrygian dominant').name], ['dorian mode 2', 'Phrygian'], ['D Dorian (mode 2 of C major)', 'Dorian', 2]]) { const r = R.read(t); assert.deepEqual([r.name, r.key], [name, key], t); }
 // the 72 melakartas are all different, and each is named once
 const mela = R.groups().find(g => g.id === 'melakarta').list; assert.equal(new Set(mela.map(x => x.steps.join())).size, 72);
 // what it can't read, it says, with the nearest name
@@ -47,4 +51,10 @@ for (const t of ['Bhairav thaat', 'mela 29']) { assert((await C.run('scale.write
 assert((await C.run('scale.write', { text: 'Major' })).ok); assert.equal(R.name(M.song.scale, M.song), 'Major');
 // a step of the scale is a step of this scale
 { const s = structuredClone(M.song); s.scale = '0 1 4 5 6 8 11'; assert.equal(window.S88Phrase.stepBy(60, 1, 0, M.scaleSteps(s.scale)), 61); }
+// whoever gives a scale by the name the song has gets that scale: every name there is, and one written out
+for (const n of [...M.SCALE_NAMES, '0 1 4 5 6 8 11', '0 3 7']) for (const key of [0, 7]) assert.deepEqual(window.S88Phrase.scaleOf(key, n), M.scaleSteps(n).map(v => (v + key) % 12).sort((a, b) => a - b), n);
+{ // a line against a tune, in C harmonic minor: B is in the key, and A is not
+  const cf = [60, 62, 63, 60].map((n, i) => ({ s: i * 16, n, l: 16 })), says = n => window.S88Counterpoint.check({ cf, cp: [67, n, 72, 72].map((v, i) => ({ s: i * 16, n: v, l: 16 })), species: 1, key: 0, scale: 'HARMONIC MIN' }).marks.some(m => m.rule === 'key' && m.at === 16);
+  assert.equal(says(68), false); assert.equal(says(69), true);
+}
 console.log('scales: read, kept and moved to'); process.exit(0);

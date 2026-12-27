@@ -23,7 +23,8 @@ export const pageList = /** @type {string[]} */ (JSON.parse(fs.readFileSync(UI +
 const BUILT_IN = /^(new )?~(Object|Array|Math|JSON|Map|Set|WeakMap|WeakSet|WeakRef|Number|String|Boolean|Symbol|RegExp|parseInt|parseFloat|isFinite|isNaN|\w+Array|ArrayBuffer|DataView|Promise|Proxy|Reflect|Date|Intl|TextEncoder|TextDecoder|URL|URLSearchParams|Error|require|matchMedia|encodeURIComponent|localStorage)\b/;
 const READS = /\.(map|slice|find|filter|concat|flatMap|indexOf|includes|forEach|findIndex|some|every|join|replace|keys|values|entries|get|has|split|test)$/;
 // f a function, a a list, o an object: a stand-in can be told from none of these until it is used. p: the thing itself is wanted at once
-const kindOf = (/** @type {Any} */ v) => typeof v === 'function' ? /^class\b/.test(Function.prototype.toString.call(v)) ? 'p' : 'f' : Array.isArray(v) ? 'a' : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v)) ? 'o' : 'p';
+const GETTERS = new WeakSet(); // (what a property is read with: what it gives is known only when it is asked)
+const kindOf = (/** @type {Any} */ v) => GETTERS.has(v) ? 'p' : typeof v === 'function' ? /^class\b/.test(Function.prototype.toString.call(v)) ? 'p' : 'f' : Array.isArray(v) ? 'a' : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v)) ? 'o' : 'p';
 
 /** @param {string} file @returns {{ writes: [string, number, string][], calls: [string, number][], reads: Set<string>, lines: number, size: number }} */
 export function scan(file) {
@@ -47,7 +48,8 @@ export function scan(file) {
     }
     return null;
   };
-  const kind = (/** @type {Any} */ e, /** @type {Scope} */ sc) => { e = bare(e); if (isFn(e)) return 'f'; if (e?.type === 'ArrayExpression') return 'a'; if (/^(Literal|TemplateLiteral|NewExpression|ClassExpression|UnaryExpression|BinaryExpression)$/.test(e?.type)) return 'p'; if (e?.type === 'Identifier') return look(sc, e.name)?.fn ? 'f' : 'o'; return 'o'; };
+  /** @type {(e: Any, sc: Scope) => string} */
+  const kind = (e, sc) => { e = bare(e); if (isFn(e)) return 'f'; if (e?.type === 'ArrayExpression') return 'a'; if (/^(Literal|TemplateLiteral|NewExpression|ClassExpression|UnaryExpression|BinaryExpression)$/.test(e?.type)) return 'p'; if (e?.type === 'Identifier') return look(sc, e.name)?.fn ? 'f' : 'o'; if (e?.type === 'CallExpression' && e.arguments.length && pathOf(e.callee, sc) === '~Object.assign') return kind(e.arguments[0], sc); return 'o'; };
   /** @type {(p: Any, sc: Scope, v?: Any) => void} */
   const bind = (p, sc, v) => {
     if (!p) return;
@@ -89,7 +91,7 @@ export function scan(file) {
         const c = bare(n.callee), at = isFn(c) ? null : pathOf(c, sc), known = c.type === 'Identifier' ? look(sc, c.name) : null;
         if (isFn(c)) { go(n.arguments, sc); run(c, sc, n.arguments); return; }
         if (known?.fn) { go(n.arguments, sc); run(known.fn, known.sc, n.arguments, sc); return; }
-        if (at === '~Object.assign') { const to = pathOf(n.arguments[0], sc); if (to != null) for (const o of n.arguments.slice(1)) for (const p of bare(o).properties || [{}]) writes.push([(to ? to + '.' : '') + (p.key?.name || p.key?.value || '*'), lineOf(n.start), p.value ? kind(p.value, sc) : 'o']); }
+        if (at === '~Object.assign') { const to = pathOf(n.arguments[0], sc); if (to != null) for (const o of n.arguments.slice(1)) for (const p of bare(o).properties || [{}]) writes.push([(to ? to + '.' : '') + (p.key?.name || p.key?.value || '*'), lineOf(n.start), p.kind === 'get' ? 'p' : p.value ? kind(p.value, sc) : 'o']); }
         if (at != null) calls.push([(n.type === 'NewExpression' ? 'new ' : '') + at, lineOf(n.start)]); else if (c.type === 'MemberExpression') go(c.object, sc);
         const now = c.type === 'MemberExpression' && /^(forEach|map|filter|reduce|flatMap|some|every|find|findIndex|sort|from|replace)$/.test(c.property.name || '');
         for (const a of n.arguments) { const u = bare(a), v = u.type === 'Identifier' ? look(sc, u.name) : null; if (!isFn(u)) go(a, sc); if (now && isFn(u)) run(u, sc); else if (now && v?.fn) run(v.fn, v.sc); }
@@ -114,7 +116,7 @@ async function watch() {
     for (let i = 0; i < q.length; ++i) {
       const [o, at, deep] = q[i]; if (!o || typeof o !== 'object' && typeof o !== 'function' || out.has(o) || ArrayBuffer.isView(o)) continue;
       const names = Object.getOwnPropertyNames(o), whole = Array.isArray(o) || names.length > 3000, m = new Map(whole ? [['length', names.length]] : []);
-      if (!whole) for (const k of names) if (typeof o !== 'function' || !/^(length|name|prototype|arguments|caller)$/.test(k)) { const d = Object.getOwnPropertyDescriptor(o, k); m.set(k, d && 'value' in d ? d.value : d?.get); }
+      if (!whole) for (const k of names) if (typeof o !== 'function' || !/^(length|name|prototype|arguments|caller)$/.test(k)) { const d = Object.getOwnPropertyDescriptor(o, k); m.set(k, d && 'value' in d ? d.value : d?.get); if (d?.get) GETTERS.add(d.get); }
       if (o instanceof Map || o instanceof Set) m.set('size', o.size);
       out.set(o, [at, m]); if (deep < 3 && !whole && at !== 'S88.song') for (const [k, v] of m) q.push([v, at + '.' + k, deep + 1]);
     }

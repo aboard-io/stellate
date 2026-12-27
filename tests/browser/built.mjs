@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, root, serve } from './site.mjs';
+import { chromium, root, serve, site } from './site.mjs';
 
 const PLACES = ['song', 'map', 't0.sound', 't0.effects', 't1.sound', 't1.notes', 't8.sound', 'mix', 'master',
   'folder:library/sounds', 'folder:library/effects', 'rack:orrery/in'];
@@ -12,7 +12,7 @@ const SIZES = { desk: { width: 1440, height: 900 }, phone: { width: 390, height:
 const SQUARE = 24, FAR = 26;   // (a square counts as another when its mean colour is this far off, of 255)
 
 execFileSync('node', ['tools/build.mjs', 'web'], { cwd: root, stdio: 'pipe' });
-const sites = [await serve(join(root, 'ui')), await serve(join(root, 'dist/web'))];
+const sites = [site, await serve(join(root, 'dist/web'))];
 const only = process.env.PLACES?.split(',') || PLACES, shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 const b = await chromium.launch(), blank = await b.newPage(), faults = [];

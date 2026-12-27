@@ -6,6 +6,15 @@ import { chromium, site } from './site.mjs';
 const MOST = { scripts: 224, bytes: 5_600_000 };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
+  // each file that waits is run, and what it made is of the kind that stood in for it (tools/later.mjs reads most of the page's from their text)
+  {
+    const page = await browser.newPage({ serviceWorkers: 'block' }); await page.goto(site + '?demo=river#song'); await page.waitForFunction(() => window.S88Surface?.whole);
+    assert.deepEqual(await page.evaluate(() => S88LaterIndex.files.flatMap(f => { S88Later.need(f.file, 'test'); return Object.entries(f.names).flatMap(([n, k]) => {
+      const at = n.split('.'), last = at.pop(), d = Object.getOwnPropertyDescriptor(at.reduce((o, i) => o[i], window), last), v = d?.value;
+      const is = !d || d.get?.later ? 'not there' : d.get ? 'p' : typeof v === 'function' ? /^class\b/.test(Function.prototype.toString.call(v)) ? 'p' : 'f' : Array.isArray(v) ? 'a' : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v)) ? 'o' : 'p';
+      return is === k ? [] : [`${f.file}: ${n} is ${is}, and the index says ${k}`]; }); })), []);
+    await page.close(); console.log('what stands in for each file is of its kind');
+  }
   for (const [name, size] of Object.entries({ desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } })) {
     const page = await browser.newPage({ ...size, serviceWorkers: 'block' }), faults = [];
     page.on('pageerror', e => faults.push(e.message));
