@@ -720,7 +720,7 @@ west-speaker-right-rear = right rear
 synthbook-title = Synth Book
 synthbook-intro = What each instrument is made of, and the three things that make it sound like itself. Hold one away and listen.
 # Opens the 22 hand-drawn pages.
-synthbook-notebook = The notebook: 22 synthesizers drawn by hand
+synthbook-notebook = The notebook: 27 machines drawn by hand
 # On a drawing: back to the book.
 synthbook-to-book = Synth Book
 # Under a small picture of the drawing.

@@ -1,0 +1,129 @@
+{
+  "id": "synth/analog/cascade",
+  "title": "Cascade",
+  "sentence": "A drum with no skin: a tone that falls, and noise beside it.",
+  "sound": "page:cascade",
+  "chain": {
+    "makes": "One wave that starts high and falls, a noise, and the click of the stick. Every drum has the three.",
+    "shapes": "How far it falls, how long it takes, and how much of it is noise.",
+    "stands": "A drummer struck pads with six corners. Here sixteen steps do."
+  },
+  "play": {
+    "keys": [
+      "C-1",
+      "C#-1",
+      "D-1"
+    ],
+    "how": "On the toms, one after another, downhill."
+  },
+  "question": "Where does the drum end, and the falling begin?",
+  "defines": [
+    {
+      "what": "A tom that dives",
+      "listen": "It starts well over its note and is at the bottom before you have named it. That is the whole of the drum.",
+      "on": "shapes",
+      "remove": {
+        "htBend": 0
+      },
+      "then": "It does not fall any more. It is a plain hum that dies away.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          230,
+          900
+        ],
+        "goes": "down",
+        "keys": [
+          "D-1"
+        ]
+      }
+    },
+    {
+      "what": "A snare that is a wall of noise",
+      "listen": "The noise is as long as the drum. There is little else, and it needs little else.",
+      "on": "makes",
+      "remove": {
+        "sdSnap": 0
+      },
+      "then": "The noise is gone and the fall is left alone.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3000,
+          10000
+        ],
+        "goes": "down",
+        "keys": [
+          "C#-1"
+        ]
+      }
+    },
+    {
+      "what": "A kick with a long floor",
+      "listen": "It lands, and it stays a while where it has landed.",
+      "on": "shapes",
+      "remove": {
+        "bdDecay": 0
+      },
+      "then": "It is cut off as it lands.",
+      "measure": {
+        "name": "ring",
+        "goes": "down",
+        "keys": [
+          "C-1"
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All of them over the edge",
+      "say": "Every fall is as high as it goes.",
+      "set": {
+        "bdBend": 1,
+        "htBend": 1,
+        "mtBend": 1,
+        "ltBend": 1
+      }
+    },
+    {
+      "name": "Only spray",
+      "say": "The drums are nothing but noise.",
+      "set": {
+        "sdSnap": 1,
+        "sdDecay": 1,
+        "bdBend": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/tr808",
+      "why": "a drum that hums and hardly falls"
+    },
+    {
+      "to": "model/skin/tabla",
+      "why": "a skin whose note is bent by a hand"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Dave Simmons’ firm in England sold the SDS-V from 1981, worked out with the drummer Richard James Burgess. A module stood for each drum, with knobs for its noise, its tone, its bend and its decay, and the pads had six corners.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "Simmons SDS-V",
+        "year": 2025,
+        "where": "en.wikipedia.org"
+      }
+    ],
+    "inferred": "What knobs a module had is known. How each is laid out over its range is ours, and so are the hats and the cymbal, which are made here of the same three parts."
+  }
+}

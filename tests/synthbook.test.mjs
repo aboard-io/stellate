@@ -8,6 +8,7 @@ import S88L10n from '../ui/lib/l10n/index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SKETCH_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'kit', 'sketch-paper.js'), 'utf8');
+const DRUMS_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'synthbook-drums.js'), 'utf8');
 const PAGES_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'synthbook-pages.js'), 'utf8');
 
 function loadAll() {
@@ -18,6 +19,7 @@ function loadAll() {
   vm.runInNewContext(SKETCH_SRC, ctx, { filename: 'sketch-paper.js' });
   vm.runInNewContext(PAGES_SRC, ctx, { filename: 'synthbook-pages.js' });
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui', 'synthbook-monos.js'), 'utf8'), ctx, { filename: 'synthbook-monos.js' });
+  vm.runInNewContext(DRUMS_SRC, ctx, { filename: 'synthbook-drums.js' });
   return { sk: ctx.S88Sketch, pg: ctx.S88SynthbookPages };
 }
 

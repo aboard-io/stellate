@@ -161,7 +161,7 @@ function one(box, face, track, hand) {
   wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs);
   if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face, hand); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
-    const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
+    const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box), own = face.spec.tick ? live : knobs; live = () => { own(); D.tick(box, o); go(); };
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);

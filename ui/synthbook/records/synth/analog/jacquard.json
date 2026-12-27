@@ -1,0 +1,130 @@
+{
+  "id": "synth/analog/jacquard",
+  "title": "Jacquard",
+  "sentence": "The first drum machine one could write one’s own rhythm on, and it was a card.",
+  "sound": "page:jacquard",
+  "chain": {
+    "makes": "A coil and a capacitor for each drum. Struck once, they hand a charge to and fro until it is spent.",
+    "shapes": "A decay for each. A strong stroke fills the core of the coil, and the note is bent while it is full.",
+    "stands": "A card with holes goes over a lamp, and light through a hole is a hit."
+  },
+  "play": {
+    "keys": [
+      "C-1",
+      "C#-1",
+      "F-1"
+    ],
+    "how": "Low drums under small wooden ones, and few of each."
+  },
+  "question": "Does it sound like a drum, or like a cupboard with a drum in it?",
+  "defines": [
+    {
+      "what": "A kick that is a coil",
+      "listen": "A soft, deep ring with nothing sharp in it. Two parts make all of it.",
+      "on": "shapes",
+      "remove": {
+        "kdDecay": 0
+      },
+      "then": "The coil is shorted. It knocks, and does not ring.",
+      "measure": {
+        "name": "ring",
+        "goes": "down",
+        "keys": [
+          "C-1"
+        ]
+      }
+    },
+    {
+      "what": "A snare of dust",
+      "listen": "A dull ring with a little hiss laid on it, as if through a curtain.",
+      "on": "makes",
+      "remove": {
+        "snSnap": 0
+      },
+      "then": "The hiss is swept off, and it is one more coil.",
+      "measure": {
+        "name": "band",
+        "of": [
+          2000,
+          8000
+        ],
+        "goes": "down",
+        "keys": [
+          "C#-1"
+        ]
+      }
+    },
+    {
+      "what": "A tom that bends when it is struck",
+      "listen": "The core of its coil is full of magnetism for the first moment, and a full coil rings higher. The note settles as it empties.",
+      "on": "shapes",
+      "remove": {
+        "ltCoil": 0
+      },
+      "then": "The core is never full. The note stands still from the start, like a plucked string on a box.",
+      "measure": {
+        "name": "bright",
+        "goes": "down",
+        "keys": [
+          "F-1"
+        ]
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Every core full",
+      "say": "The coils are driven until all their notes bend.",
+      "set": {
+        "kdCoil": 1,
+        "ltCoil": 1,
+        "htCoil": 1
+      }
+    },
+    {
+      "name": "Wood turned to glass",
+      "say": "The block and the claves are let ring.",
+      "set": {
+        "bkDecay": 1,
+        "clDecay": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/sideboard",
+      "why": "the box that came with its rhythms, and kept them"
+    },
+    {
+      "to": "synth/analog/tr808",
+      "why": "eight years later, and the steps are buttons still"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Eko, who made organs and guitars in Recanati in Italy, built the ComputeRhythm in 1972. It had sixteen steps on six rows of lit buttons, an output for each drum, and a slot for punched cards that kept a rhythm.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Very few were made. Some fifteen or twenty are said to be left.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Reverb",
+        "title": "An Eko of Future Past: Rare Drum Machine Still Fascinates 50 Years On",
+        "year": 2022,
+        "where": "reverb.com"
+      }
+    ],
+    "inferred": "No measurement and no plan of its circuits was found. That its drums rang on coils is our guess from its age and its makers, and the bend of a full core is worked out from physics and not from the machine."
+  }
+}

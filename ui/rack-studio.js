@@ -546,7 +546,7 @@ function redraw(el) {
   for (const m of g.case ? [] : held.list) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
-  state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? WF().alone(g, rack, state.track) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
+  state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? small(WF().alone(g, rack, state.track)) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = (classic ? [] : LP().list(rack.modules, g)).concat(WF() ? WF().eyes(classic ? [classic] : state.wholes) : []);
   // (what can change by itself is given to the page as pieces, and only a piece that is now another text is made again: ui/kit/keep.js)
   const P = KP().pieces(), frame = classic ? ' is-classic' : box ? ' ' + box.cls : '', narrow = state.narrow && held.list !== rack.modules && held.mix;
@@ -635,11 +635,15 @@ function comeNear(unit, x, y) {
 }
 /** the page has no height of its own but in an instrument's window: what is left of the Studio's */
 function tall() {
-  const el = state.el;
+  const el = state.el, page = el && el.querySelector('.rk-page'), long = state.classic && state.classic.spec && state.classic.spec.phone && state.classic.spec;
+  // (a panel made for a phone is as long as it is, and it is the room that is scrolled)
+  if (page && long && state.fit === 'wide') { const v = el.querySelector('.rk-view'); page.style.height = Math.ceil(page.offsetHeight - v.offsetHeight + long.h * (v.clientWidth - 4) / long.w + 12) + 'px'; return; }
   if (el && el.querySelector('.rk-page') && (state.room || !state.only)) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
 }
 /** how near a picture that is a control by itself (data-near) may be, to be seen whole at the side of the page */
 const seenWhole = (box, view) => { const q = box.querySelector('[data-near]'); return q ? (view.clientWidth - 4) / (2 * q.offsetLeft + q.offsetWidth) : Infinity; };
+/** a panel that has another form for a phone, on one (ui/kit/drum-bench.js) */
+const small = face => (face && face.spec && face.spec.small && state.narrow ? { ...face, spec: face.spec.small } : face);
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
   tall();
@@ -657,6 +661,7 @@ function place() {
   state.near = state.byHand ? state.near : 0; const unit = state.narrow && g3() && !state.byHand && el.querySelector('.wh-unit'); // (on a phone a whole instrument is as wide as the page, and what stands beside it is along the case)
   if (unit) { size(clamp((view.clientWidth - 4) / unit.offsetWidth, 0.2, 1.3)); hang(); return; }
   if (state.fit === 'wide' && g3() && state.wholes.length) { size(clamp((view.clientWidth - 4) / w, 0.5, 1.3)); hang(); return; } // (the instrument and what is beside it)
+  if (state.fit === 'wide' && state.classic && state.classic.spec && state.classic.spec.phone) { size(clamp((view.clientWidth - 4) / w, 0.7, 1.8)); hang(); return; }
   size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp(Math.min((view.clientHeight - 16) / h, seenWhole(box, view)), 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' || state.narrow && box.classList.contains('is-narrow') && !state.byHand ? clamp((view.clientWidth - 4) / w, 0.8, state.mixer ? 1.3 : 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();
 }
@@ -1189,7 +1194,7 @@ function bindPage(el, only) {
     const thin = el.clientWidth > 0 && el.clientWidth < 700;
     const nextMode = barMode(el);
     if (state.card) place();
-    else if ((state.mixer && thin !== state.narrow) || nextMode !== state.mode) draw();
+    else if (((state.mixer || state.classic && state.classic.spec && (state.classic.spec.small || state.classic.spec.phone)) && thin !== state.narrow) || nextMode !== state.mode) draw();
     else place();
   }); if (el._rkSee) el._rkSee.observe(el);
 }

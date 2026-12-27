@@ -32,6 +32,7 @@ const machine = (id, title, kit, w, h) => {
 /** @type {Whole[]} */
 const ALL = [
   machine('boom', 'Boom Machine', 'Boom machine kit', 1200, 566), machine('club', 'Club Machine', 'Club machine kit', 1200, 640),
+  machine('mayfly', 'Mayfly', 'Mayfly machine kit', 1200, 648), machine('sideboard', 'Sideboard', 'Sideboard machine kit', 1200, 646), machine('jacquard', 'Jacquard', 'Jacquard machine kit', 1200, 652), machine('glass', 'Looking Glass', 'Glass machine kit', 1200, 664), machine('cascade', 'Cascade', 'Cascade machine kit', 1200, 648),
   { id: 'fieldcase', title: 'Field Case', rack: 'field-case', unit: 'fieldcase', w: 1262, h: 716, rows: 2, own: true, jacks: [], outs: [] },
   { id: 'walnut', title: 'Walnut', rack: 'model-d', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
   { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },

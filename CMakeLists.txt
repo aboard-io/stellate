@@ -29,7 +29,7 @@ set(S88_MICRO_SOURCES
 set(S88_ENGINE_SOURCES
   src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/Turning.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Heap.cpp src/stellate88/Reckon.cpp src/stellate88/Studio.cpp
-  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
+  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
   src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp
@@ -304,6 +304,9 @@ add_test(NAME classics COMMAND classics)
 add_executable(monos tests/monos.cpp) # the monosynths' circuits and machines (docs/CLONES.md)
 target_link_libraries(monos PRIVATE s88_engine)
 add_test(NAME monos COMMAND monos)
+add_executable(drum_clones tests/drum-clones.cpp) # the drum machines of docs/CLONES.md, each voice measured
+target_link_libraries(drum_clones PRIVATE s88_engine)
+add_test(NAME drum_clones COMMAND drum_clones)
 add_executable(s88tape tests/s88tape.cpp)
 target_link_libraries(s88tape PRIVATE s88_engine)
 add_executable(s88tapeair tests/s88tapeair.cpp)

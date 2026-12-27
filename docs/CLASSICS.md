@@ -25,6 +25,8 @@ was built, measured and left out.
 
 Six monosynths came later: SNAPPER, BASEMENT, CRICKET, TANDEM, TAPROOT and TRIPHAMMER, in [the clones](CLONES.md).
 
+Five more drum machines, their circuits and what was measured of them: [CLONES](CLONES.md).
+
 The makers' names are in this document and that one only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
 

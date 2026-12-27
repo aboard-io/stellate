@@ -139,3 +139,90 @@ keys, and a voice that opens strings. The hybrid with digital waves was the four
 - VP-330: [Sound on Sound](https://www.soundonsound.com/reviews/roland-vp330-vocoder-plus), [Great Synthesizers](https://greatsynthesizers.com/)
 - Choruses: [Florian Anwander on the Roland string choruses](https://www.florian-anwander.de/roland_string_choruses/)
 - What is out: [MusicRadar's list](https://www.musicradar.com/news/all-the-synths-and-drum-machines-behringer-has-announced-and-their-current-release-status), [Behringer](https://www.behringer.com/), [Synth Anatomy on the CS Mini](https://synthanatomy.com/2026/11/behringer-cs-mini-do-you-want-a-3-voice-cs-80-inspired-portable-analog-synth.html), [Dubspot on the Polyeight](https://blog.dubspot.com/behringer-polyeight-2026), [The Synth Source](https://thesynthsource.com/), [MusicTech on the DS-80](https://musictech.net/news/gear/behringer-cs-80-clone-ds-80-bbreakthrough-update)
+
+## Drum machines
+
+As of December 2026. This rests on searches of the press and of reference pages: most of the pages themselves could not be opened
+from where it was written, so a figure here is as those pages were quoted. The sources are at the end of the section.
+
+| Theirs | After | The architecture | What is special in its sound | Ours |
+| --- | --- | --- | --- | --- |
+| RD-6 | Roland TR-606, 1981 | Analogue. A kick of two resonators, a snare, two toms, six square waves for hats and cymbal. The clap is their addition | Small, dry, much treble. The six squares, high-passed, are nearly all one hears of the metal | **MAYFLY**, new |
+| RD-8, RD-8 MkII | Roland TR-808, 1980 | Analogue. Bridged-T resonators, six squares, noise | The long kick; toms and congas that hum; the ringing cymbal | BOOM MACHINE. Its steps now have chance, roll and tune |
+| RD-9 | Roland TR-909, 1983 | Hybrid: analogue drums, recorded hats, crash and ride | A kick with a hard front; a snare of two oscillators; metal at a clock | CLUB MACHINE, whose metal is our own. Its steps as BOOM's |
+| RD-78 | Roland CR-78, 1978 | Analogue, preset rhythms. They give it 15 sounds, 34 of the old rhythms and 32 patterns of one's own | Short polite rings, noise through narrow band-passes, a metallic beat of three high tones, a guiro, a tambourine | **SIDEBOARD**, new |
+| LM Drum | LinnDrum, 1982, and LM-1, 1980 | Sampled, with analogue filters on some voices | 8 bits, companded; the pitch is the clock, 28 to 35 kHz; most voices have no filter after them; the hat's memory loops all the time and a gate opens on it | **LOOKING GLASS**, new. Nothing in it was recorded |
+| BDS-3 | Simmons SDS-3, about 1978 | Analogue, four like channels, played from pads | An oscillator and noise, both bent by one envelope | **CASCADE**, new, nearer to the later SDS-V |
+| Syncussion SY-1 | Pearl Syncussion SY-1, 1979 | Analogue, two channels, with an LFO | Sweeps and zaps, two oscillators for each | CASCADE's toms with BEND at its top (its *Disco* kit). An LFO is a route from the track |
+| Edge | Their own, in the manner of Moog's DFAM | Two oscillators, noise, a filter, an eight-step sequencer of pitch and velocity | Percussion out of a monosynth | Not here as a machine. A rack can be patched so |
+
+Relatives nobody has cloned:
+
+| The machine | Why it matters | Ours |
+| --- | --- | --- |
+| Eko ComputeRhythm, 1972 | Usually called the first programmable drum machine. Sixteen steps on six rows of lit buttons, a slider and an output for each drum, rhythms kept on punched cards. Made in Recanati, Italy; perhaps 15 to 20 are left | **JACQUARD**, new |
+| Simmons SDS-V, 1981 | A module for each drum: noise level, tone level, bend, decay, the noise's filter, a click | **CASCADE**, new |
+
+### The five
+
+Each is a drum track with its own circuits (`src/stellate88/DrumsMore.cpp`), a panel (`ui/kit/classics`), twelve kits
+(`ui/spl/presets/kits/more-machines.spl`), twenty beats (`ui/kit/drum-beats.js`), a page in the Synth Book, a rack that mounts whole
+with a jack for each drum, and an example to listen to (`ui/spl/examples/drums-NAME.spl`).
+
+| Machine | Its circuits | Its one idea |
+| --- | --- | --- |
+| MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A pond. A drum is a ring on the water, as wide as it is long; the six squares are six mayflies, and pulled apart they detune |
+| SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
+| JACQUARD | A coil and a capacitor for each drum. COIL is how full the core is driven, and a full core rings sharp | The card is the pattern. Flip it, turn it, shift it, or stack two and see which holes the light still gets through |
+| LOOKING GLASS | The drums are worked out by us, kept in 8 bits by a μ-law, read by a clock that TUNE turns, and held between readings. The hat's memory loops all the time | The spectrum with a mirror in it, at half the clock. Turn TUNE and the mirror moves, and the drum's reflection with it |
+| CASCADE | A triangle that falls, noise through a four-pole filter that falls with it, the click of the stick | Each drum is a fall: the lip is where the pitch starts, the pool is where it lands, the spray is the noise. Drag either end |
+
+In all of them a second stroke loads what still rings, drums that are struck together pull each other down a little, and an accent
+changes the tone and not only the level. LOOKING GLASS is the exception, as it should be: its accent is only louder, and its snare is
+the same each time.
+
+On each step, in these five and in BOOM and CLUB: a hit, an accent, a chance, a roll, a tune. The steps are the notes of the
+track's pattern (`drum.step`, `drum.tune`, `drum.beat`), so the note editor shows the same, and changes it.
+
+### The drums, measured
+
+`tests/drum-clones.cpp`. *Published* is somebody else's figure. *Ours* means that no figure was found, and the number is only where
+we chose to put it, held there by the test. Most are ours.
+
+| | Here | Wanted |
+| --- | --- | --- |
+| MAYFLY kick, lower ring; its decay | 62 Hz; 80 ms | 60 Hz; 86 ms (Q 7), published |
+| MAYFLY kick, upper ring | 128 Hz | 130 Hz, published |
+| MAYFLY cymbal, its six squares | at 245, 306, 365, 415, 437, 619 Hz, each 27 dB or more over what is beside it | the same six, published from a simulation |
+| MAYFLY snare; tom; closed hat, open hat, cymbal | 205 Hz, 50 ms; 167 Hz, 110 ms; 43, 305, 570 ms | ours |
+| SIDEBOARD kick; snare; rim; claves | 64 Hz, 110 ms; 225 Hz; 1726 Hz; 2352 Hz, 32 ms | ours |
+| SIDEBOARD low conga, high bongo; maracas; cymbal; guiro | 206, 624 Hz; 36 ms; 380 ms; 18 notches | ours |
+| JACQUARD kick; tom; bell; cymbal | 76 Hz; 175 Hz; 816 Hz; 403 ms | ours |
+| JACQUARD kick with its core full | starts 1.9 times as high as it ends | over 1.25, ours |
+| LOOKING GLASS bell, an octave down | 281.6 Hz, from 563.1 | half, since the clock is |
+| LOOKING GLASS, the first image of that bell | 36 dB under it | 34 dB, what holding each step makes |
+| LOOKING GLASS hat, struck twice; snare, struck twice | not alike; the same to the sample | published; what a memory does |
+| CASCADE kick; tom, both unbent | 50; 104 Hz | ours |
+| CASCADE tom, a triangle: third harmonic over first | 0.109 | 0.111 |
+| CASCADE tom's noise, two octaves up | 69 dB down; the filter shuts as the drum falls | a four-pole low-pass, published. 48 dB standing still |
+
+Through the whole engine, the examples of 13 seconds: peaks at or under the master's ceiling of -1 dB, -18 to -21 dB on average, silence
+when nothing plays, 8 to 11% of one core of a shared machine, of which 1% is the engine alone. A voice costs 13 to 360 ns a
+sample (the older drums, 12 to 235). All kits of all five were run: none has an offset, and the largest jump from one sample to the next in a drum
+that rings is under 0.15, which is its stroke.
+
+**Not the same with every block size.** The same song twice is the same to the bit. With blocks of 64 in place of 128 the engine puts a
+note one sample aside now and then, and drums whose oscillators run on between hits then start elsewhere in their wave. BOOM and
+CLUB do this too, and did before.
+
+**Nobody has listened.** All of this was made and measured by a program.
+
+### Where the drum machines came from
+
+- RD-78: [MusicRadar](https://www.musicradar.com/music-tech/behringer-releases-rd-78-a-usd199-roland-cr-78-clone-that-promises-to-bring-the-magic-of-the-70s-and-80s-back-to-life); the CR-78: [Wikipedia](https://en.wikipedia.org/wiki/Roland_CR-78), [Cherry Audio's manual](https://docs.cherryaudio.com/cherry-audio/instruments/cr-78/voice-edit)
+- LM Drum: [MusicRadar](https://www.musicradar.com/music-tech/drum-machines/behringer-releases-lm-drum-a-usd399-linndrum-clone-that-its-calling-the-rebirth-of-a-legend); the LinnDrum: [Wikipedia](https://en.wikipedia.org/wiki/LinnDrum), [Vintage Synth Explorer](https://www.vintagesynth.com/linn-electronics/linndrum), [Electric Druid](https://electricdruid.net/?p=71361)
+- BDS-3: [Gearnews](https://www.gearnews.com/behringer-sds-3-drum-synths/); the SDS-V: [Wikiwand](https://www.wikiwand.com/en/articles/Simmons_SDS-V)
+- Syncussion SY-1: [Synthtopia](https://www.synthtopia.com/content/2024/06/03/behringer-syncussion-sy-1-drum-synth-now-shipping-priced-at-199/), [MusicTech](https://musictech.com/news/gear/behringer-syncussion-sy-1-drum-percussion-synth/)
+- What is announced and what is out: [MusicRadar](https://www.musicradar.com/music-tech/synths/were-here-to-break-the-barriers-and-put-powerful-instruments-into-the-hands-of-real-musicians-not-collectors-heres-the-2025-update-on-all-the-synths-and-drum-machines-that-behringer-has-announced-that-arent-in-the-shops-yet), [Internet Tattoo](https://www.internettattoo.com/blog/behringer-drum-machines-guide), [drumsynthesizer.com](https://drumsynthesizer.com/blog/behringer-analog-drum-machine-shootout/)
+- The TR-606's kick: [D. Schmidt, Monash University](https://users.monash.edu/~dschmidt/tr606/bd.html)
+- The ComputeRhythm: [Reverb](https://reverb.com/news/an-eko-of-future-past-rare-drum-machine-still-fascinates-50-years-on), [Synthtopia](https://www.synthtopia.com/content/2021/08/30/the-eko-computerhythm-a-rare-programmable-space-age-drum-machine/)

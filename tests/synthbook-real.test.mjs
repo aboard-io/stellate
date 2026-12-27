@@ -14,7 +14,7 @@ import { M, SR, Lab, page, hear, seen, apart } from './synthbook-kit.mjs';
 const MARGIN = 3, TIMES = 1.6, only = process.env.ONLY;
 // what has to be so for a control to have something to do: a joystick pushed for its pins, some vibrato for its rate. A drum's knobs
 // are heard on that drum alone, and so is each step: under the rest of the kit a hat is hidden by a cymbal, on the machine too
-const TR = ['ac', 'bd', 'sd', 'lt', 'mt', 'ht', 'rs', 'cp', 'cb', 'cy', 'oh', 'ch'], row = (id, on) => Object.fromEntries(Array.from({ length: 16 }, (_, k) => [`${id}.${k + 1}`, +on(k + 1)]));
+const row = (id, on) => Object.fromEntries(Array.from({ length: 16 }, (_, k) => [`${id}.${k + 1}`, +on(k + 1)]));
 const given = (id, k) => {
   if (id === 'vcs3' && /^pins/.test(k)) return { 'joy.x': 0.8, 'joy.y': 0.8 };
   if (id === 'matrix12' && /^modweb/.test(k)) return { detune: 0 }; // (its oscillators beat, each time from elsewhere)
@@ -22,7 +22,8 @@ const given = (id, k) => {
   if (id === 'vespers' && !/^(mod|rate)$/.test(k)) return { mod: 0 }; // (its three delays sway, each time from elsewhere)
   if (id === 'theremin' && k === 'vibRate') return { vibDepth: 1 };
   if (id === 'juno60') return k === 'lfoRate' ? { pwm: 1, saw: 0, sub: 0 } : /^ch/.test(k) ? { chI: 0, chII: 0 } : {};
-  if (id === 'tr808') { const d = (/^(..)[A-Z.]/.exec(k) || [])[1]; return TR.includes(d) ? Object.assign({}, ...TR.map(r => row(r, s => (d === 'ac' ? r === 'ch' : r === d && !k.includes('.') && s % 8 === 2)))) : {}; }
+  const drums = Lab.PAGES.find(p => p.id === id && p.isDrum), D = drums ? drums.spec.steps.map(x => x.id) : [], hat = ['ss', 'ch', 'hh'].find(x => D.includes(x)); // (every drum machine of the book: its rows' names are two letters. An accent is heard on a hat, or where no two hats are alike, on the stick)
+  if (drums) { const d = (/^(..)[A-Z.]/.exec(k) || [])[1]; return D.includes(d) ? Object.assign({}, ...D.map(r => row(r, s => (d === 'ac' ? r === hat : r === d && !k.includes('.') && s % 8 === 2)))) : {}; }
   if (id === 'tb303' && /^(acc|sld|pitch)\./.test(k)) return row('note', () => 1);
   return {};
 };

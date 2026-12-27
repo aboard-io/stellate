@@ -260,6 +260,7 @@
     "synthbook-pages.js",
     "song-automation.js",
     "synthbook-monos.js",
+    "synthbook-drums.js",
     "new-school.js",
     "stellate-85-voices.js"
    ]
@@ -444,7 +445,7 @@
     "table.js",
     "driver.js",
     "chip.js",
-    "notes.js", "note-make.js",
+    "notes.js", "drum-steps.js", "note-make.js",
     "arrange.js",
     "remix.js",
     "live.js",

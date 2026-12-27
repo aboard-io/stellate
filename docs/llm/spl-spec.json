@@ -4863,6 +4863,12 @@
       "s",
       "value"
     ],
+    "drum.beat": [
+      "hits",
+      "len",
+      "shuffle",
+      "value"
+    ],
     "drum.clear": [
       "pad",
       "value"
@@ -4920,6 +4926,19 @@
     ],
     "drum.sound": [
       "pad",
+      "value"
+    ],
+    "drum.step": [
+      "pad",
+      "s",
+      "p",
+      "r",
+      "value"
+    ],
+    "drum.tune": [
+      "pad",
+      "s",
+      "semis",
       "value"
     ],
     "drum.velocity": [

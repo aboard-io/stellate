@@ -1282,6 +1282,36 @@
    "about": "A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on."
   },
   {
+   "id": "drums-cascade",
+   "name": "DRUMS CASCADE",
+   "path": "spl/examples/drums-cascade.spl",
+   "about": "CASCADE (docs/CLONES.md): five drums that fall."
+  },
+  {
+   "id": "drums-glass",
+   "name": "DRUMS GLASS",
+   "path": "spl/examples/drums-glass.spl",
+   "about": "LOOKING GLASS (docs/CLONES.md): eight bits, a clock for each drum: two and four, then the toms."
+  },
+  {
+   "id": "drums-jacquard",
+   "name": "DRUMS JACQUARD",
+   "path": "spl/examples/drums-jacquard.spl",
+   "about": "JACQUARD (docs/CLONES.md): a card from 1972 and another laid on after it."
+  },
+  {
+   "id": "drums-mayfly",
+   "name": "DRUMS MAYFLY",
+   "path": "spl/examples/drums-mayfly.spl",
+   "about": "MAYFLY (docs/CLONES.md): two rings for the kick, six squares for the metal, and a beat that keeps the hats busy."
+  },
+  {
+   "id": "drums-sideboard",
+   "name": "DRUMS SIDEBOARD",
+   "path": "spl/examples/drums-sideboard.spl",
+   "about": "SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin."
+  },
+  {
    "id": "film-lab",
    "name": "FILM LAB",
    "path": "spl/examples/film-lab.spl",

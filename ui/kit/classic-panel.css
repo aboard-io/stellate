@@ -247,3 +247,5 @@
 .ch-vespers .vs-slat { fill: #2c2a39; stroke: #0e0d14; stroke-width: 0.6; }
 .ch-vespers .vs-cord { stroke: #8f8aa6; stroke-width: 1.4; }
 .ch-vespers text { fill: #c9c3da; }
+/* what a step is being tuned to, over it */
+.cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: #111317; color: #f4efe2; font: 600 13px/1.4 var(--mono, monospace); pointer-events: none; }

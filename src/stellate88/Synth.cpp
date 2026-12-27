@@ -1657,6 +1657,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.tone = clampf((o.pos + tpos) / 127, 0, 1);
             d.snap = o.snap / 100;
             d.decay = o.env.d / 400 * envK;
+            d.bend = o.posY / 127; d.grit = o.posZ / 127;
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
             if (drums && v.pad >= 0 && tr.genT) { // PAD n TUNE, TONE, SNAP, DECAY: a lane's value or none, and the routes, on top of its own
                 const int at = padDrumDest(v.pad);
