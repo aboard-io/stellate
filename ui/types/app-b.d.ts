@@ -663,13 +663,6 @@ interface S88AppApi {
   /** the MELODY studio (os/app/melody.js): the grid's rows, the bars' chords, the tune, and what the step looks at */
   roomMelody(): any;
   melodyCells: { BAR: number, CELL: number, CPB: number };
-  /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
-   * keys' cube oscillator, the chip's ticks, and how far each check has come */
-  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number, lfo: Lfo | null, bent: number } | null;
-  /** the region id of the cube the CUBES step shows */
-  roomCubeId(): string;
-  /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
-  roomChipEdit(): CubePathEdit;
   /** the melody lessons' surface (os/app/line-room.js): the line as it stands, where the music is in it, how its notes bend, and what of it goes in a song */
   lineRoom: { now(): any; at(): number | null; flash(): Record<string, number>; how(): LineHow; msStep(): number; changes(): number; made(): { id: string, thing: any } };
   /** the chord lessons' surface (os/app/chords-room.js): the chords as they stand, each in its place, where the music is, what you did */

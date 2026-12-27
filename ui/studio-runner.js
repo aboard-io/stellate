@@ -1,7 +1,7 @@
 // STELLATE 88 — Universal Interactive SPL Studio Runner
 // Evaluates and mounts real interactive flat minimal-design interfaces for all
 // 51 ui/spl/studios/*.spl rooms (loop, sdk, rack, dsp, dj, dnb, tape, melody,
-// mix, cube, genres, and study scripts).
+// mix, genres, and study scripts).
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
@@ -200,7 +200,6 @@ function classifyStudioKind(id, vars, commands, src) {
     if (sf === 'tape') return 'tape';
     if (sf === 'melody') return 'melody';
     if (sf === 'mix') return 'mix';
-    if (sf === 'cube') return 'cube';
     if (sf === 'genres' || sf === 'genre-ears' || sf === 'listen') return 'genres';
   }
   const s = String(src || '');
@@ -216,7 +215,6 @@ function classifyStudioKind(id, vars, commands, src) {
   if (s.includes('surface: "tape"')) return 'tape';
   if (s.includes('surface: "melody"')) return 'melody';
   if (s.includes('surface: "mix"')) return 'mix';
-  if (s.includes('surface: "cube"')) return 'cube';
   if (s.includes('design.dsp')) return 'dsp';
   return 'study';
 }

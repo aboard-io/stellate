@@ -117,16 +117,6 @@ module.exports = (H, assert) => {
     const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
     assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');
   });
-  T['rooms: CUBES shows each step once and puts the song back: the point glides, a path wanders, X wraps, STEP, an LFO swept, a walk, a sweep, the chip\'s ticks'] = () => inRoom('cubes', async () => {
-    const Doc = window.S88Doc;
-    for (let k = 0; k < 8; ++k) {
-      await C.exec('room.step', { k }); const was = JSON.stringify(M.song.tracks.map(t => [t.patch, t.patterns])) + JSON.stringify(M.song.progs), h = Doc.history.length;
-      const p = C.exec('room.show'); for (let i = 0; i < 200 && U.room.busy; ++i) { H.wait(250); await H.tick(1); } await p;
-      assert.strictEqual(U.room.phase, 'do', 'step ' + (k + 1) + ': SHOW ME, then your turn'); assert.strictEqual(Doc.history.length, h, 'step ' + (k + 1) + ': the history as it was');
-      assert.strictEqual(JSON.stringify(M.song.tracks.map(t => [t.patch, t.patterns])) + JSON.stringify(M.song.progs), was, 'step ' + (k + 1) + ': put back');
-      C.exec('transport.stop');
-    }
-  });
   const pump = async (/** @type {any} */ result) => {
     assert.notStrictEqual(result, false);
     let done = false;
@@ -214,17 +204,6 @@ module.exports = (H, assert) => {
       H.wait(500);
       assert(!playing());
     });
-  T['rooms: interrupt a glide before its next command'] = async () => {
-    const song = JSON.stringify(M.song);
-    await inRoom('cubes', async () => {
-      await C.exec('room.step', { k: 0 });
-      const pending = C.exec('room.show');
-      H.wait(100);
-      C.exec('room.leave');
-      await pump(pending);
-      closed(song);
-    });
-  };
   T['rooms: interrupt the opening band by changing genres'] = async () => {
     const song = JSON.stringify(M.song);
     try {
@@ -501,12 +480,6 @@ module.exports = (H, assert) => {
   };
   T['rooms: SHOW ME half way through a step leaves you where you were in it'] = async () => {
     const said = () => (A.roomScore() || {}).text;
-    await inRoom('cubes', async () => {
-      await C.exec('room.step', { k: 0 });
-      C.exec('op.value', { k: 0, key: 'pos', value: 84 });
-      assert.strictEqual(said(), '20 OF 48 MOVED');
-      await shown('cubes', said);
-    });
     await inRoom('ear', async () => {
       const sound = C.exec('room.ear.play');
       await pump(sound);

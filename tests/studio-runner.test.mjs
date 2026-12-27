@@ -47,11 +47,11 @@ const diskLibLoader = async name => {
   return '';
 };
 
-test('all 51 SPL studio files parse into valid interactive studio specs', async () => {
+test('every SPL studio file parses into a valid interactive studio spec', async () => {
   const ctx = loadStudioRuntime();
   const runner = ctx.S88StudioRunner;
   const files = fs.readdirSync(STUDIOS_DIR).filter(f => f.endsWith('.spl')).sort();
-  assert.ok(files.length >= 50, 'expected >= 50 studio files, got ' + files.length);
+  assert.ok(files.length >= 30, 'expected >= 30 studio files, got ' + files.length);
 
   const byId = new Map();
   const errors = [];
@@ -108,10 +108,6 @@ test('all 51 SPL studio files parse into valid interactive studio specs', async 
   const mix = byId.get('mix');
   assert.equal(mix.kind, 'mix');
   assert.equal(mix.data.lesson.length, 6, 'mix has 6 lesson steps');
-
-  const cubes = byId.get('cubes');
-  assert.equal(cubes.kind, 'cube');
-  assert.equal(cubes.data.lesson.length, 8, 'cubes has 8 lesson steps');
 
   const osc = byId.get('oscillator-study');
   assert.equal(osc.kind, 'study');

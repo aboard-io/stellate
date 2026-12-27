@@ -73,6 +73,6 @@ song('acid', 'studio', 'ACID', 'Two bass lines and drums. The song plays what yo
 song('pulse', 'studio', 'PULSE', 'Drums and a line, tapped in. The song plays what you leave in it.');
 for (const [id, title, about] of [['drum-and-bass', 'DRUM AND BASS', 'Breaks, a reese and a sub.'], ['dub-cartridge', 'DUB CARTRIDGE', 'A desk of loops to drop in and out.'], ['perform-desk', 'PERFORM DESK', 'Scenes and filters under the hands.'], ['synth-drop-lab', 'SYNTH DROP LAB', 'A build and a drop.'],
   ['bandstand-live', 'BANDSTAND', 'Players placed on a stage.'],
-  ['tonnetz-lattice', 'TONNETZ', 'Chords walked on a lattice.'], ['harmony-lab', 'HARMONY LAB', 'Chords and how they lead.'], ['cubes', 'CUBES', 'A band whose sounds are places in cubes.'], ['chords', 'CHORDS', 'A chord part, written by hand.'], ['melody', 'MELODY ROOM', 'A tune over its band.']])
+  ['tonnetz-lattice', 'TONNETZ', 'Chords walked on a lattice.'], ['harmony-lab', 'HARMONY LAB', 'Chords and how they lead.'], ['chords', 'CHORDS', 'A chord part, written by hand.'], ['melody', 'MELODY ROOM', 'A tune over its band.']])
   song(id, 'room', title, about + ' The song plays what you leave in it.');
 })();

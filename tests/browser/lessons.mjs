@@ -6,7 +6,7 @@ import { chromium } from './site.mjs';
 import { room as opened } from './room.mjs';
 
 // every lesson; a surface not drawn yet fails here
-const ALL = ['mix', 'acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+const ALL = ['mix', 'acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 } }), thrown = []; let page = null;
 // (the decks and the tape play beside the engine, straight to the speakers: everything sent there is heard, the hidden page's too)

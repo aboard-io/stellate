@@ -227,7 +227,6 @@ Doc.listeners.push((why, applied, recorded) => {
         if (op.op === 'move') order.splice(op.to, 0, ...order.splice(op.at, op.n));
         else order.splice(op.at, op.n, ...op.items.map(() => -1));
         visitMixInserts(other, x => {
-          Object.assign(x, nextDoor(x, t => order.indexOf(t)));
           if (x.key == null || x.key < 0) return;
           x.key = order.indexOf(x.key);
           if (x.key < 0) x.keyPad = -1;
