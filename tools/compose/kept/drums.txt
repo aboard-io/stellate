@@ -1,0 +1,27 @@
+                                                            motions switches  scrolls  refused  no help   travel  seconds
+done  a beat, then another kick                                  15       11        0        0        1     3561       21
+    one bar                                                       2                                                     3
+      help: score.begin, drum.fill, drum.fill
+    kick, snare, hats                                             7                                                    10
+      help: drum.fill, drum.fill, drum.fill
+    the kick is moved                                             3                                                     3
+      help: pattern.double, song.swing, drum.other
+    the hats breathe: loud on the beat                            3                                   1                 5
+done  bar four is another, then nearly the same again             9        4        0        0        0     1533       11
+    four bars of it                                               2                                                     3
+      help: drum.pulse
+    bar four: no second kick, an open hat, a soft snare           5                                                     6
+      help: drum.pulse, drum.fillIn
+    the kick comes back, and the soft snare goes                  2                                                     3
+      help: pointer.show
+done  a fill at the end of bar four, then a shorter one           6        5        0        0        2      396        9
+    two beats of snare that grow, with nothing else               2                                                     3
+      help: drum.fillIn
+    only the last beat                                            3                                   1                 4
+    a crash where it goes round                                   1                                   1                 2
+done  it swings, and one drum sounds other and softer            10        7        0        0        2     1926       15
+    swing, and then less of it                                    3                                                     4
+      help: pattern.double
+    another snare                                                 2                                   1                 4
+    the hats lower, and then a little higher                      4                                   1                 6
+all                                                              40       27        0        0        5     7416       56

@@ -173,7 +173,7 @@
    "part": "Channel",
    "name": "A send",
    "range": "0 to 100",
-   "about": "Sends some of the track to a shared effect, which has its name here.",
+   "about": "Sends some of the track to a bus, which has its name here.",
    "on": "/^To /"
   }
  ],

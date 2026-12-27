@@ -688,6 +688,106 @@
    "name": "Apply",
    "range": "Button",
    "about": "Puts the words on the notes of the track."
+  },
+  {
+   "part": "The instrument",
+   "name": "Play from the keys",
+   "range": "ON, OFF",
+   "about": "Plays the chosen track from the letters of the keyboard."
+  },
+  {
+   "part": "The instrument",
+   "name": "Letters’ loudness",
+   "range": "1 to 127",
+   "about": "Sets how loud the letters play.",
+   "sometimes": true
+  },
+  {
+   "part": "The instrument",
+   "name": "MIDI keyboard",
+   "range": "ON, OFF",
+   "about": "Plays the chosen track from a MIDI keyboard.",
+   "sometimes": true
+  },
+  {
+   "part": "Record",
+   "name": "Record",
+   "range": "ON, OFF",
+   "about": "Records what you play into the pattern."
+  },
+  {
+   "part": "Record",
+   "name": "Click",
+   "range": "ON, OFF",
+   "about": "Plays a click on every beat."
+  },
+  {
+   "part": "The instrument",
+   "name": "Teach knobs",
+   "range": "ON, OFF",
+   "about": "Pairs each setting you touch with the next MIDI knob you move.",
+   "sometimes": true
+  },
+  {
+   "part": "Record",
+   "name": "Straighten",
+   "range": "0 to 100",
+   "about": "Sets how far a recorded note moves to the nearest step.",
+   "sometimes": true
+  },
+  {
+   "part": "Loops",
+   "name": "A loop",
+   "range": "Record, Play, Stop",
+   "about": "Records a loop, then plays it and stops it.",
+   "on": "/^Loop \\d/"
+  },
+  {
+   "part": "Loops",
+   "name": "What is recorded",
+   "range": "The track, Microphone",
+   "about": "Chooses what goes into a loop."
+  },
+  {
+   "part": "Loops",
+   "name": "Length of a new loop",
+   "range": "1, 2 or 4 bars",
+   "about": "Sets how long the next loop is."
+  },
+  {
+   "part": "Loops",
+   "name": "Level",
+   "range": "0 to 200",
+   "about": "Sets how loud the loop is.",
+   "sometimes": true
+  },
+  {
+   "part": "Loops",
+   "name": "Keeps",
+   "range": "0 to 100",
+   "about": "Sets how much of the loop stays when you play over it.",
+   "sometimes": true
+  },
+  {
+   "part": "Loops",
+   "name": "Half as long",
+   "range": "Button",
+   "about": "Halves the loop.",
+   "sometimes": true
+  },
+  {
+   "part": "Loops",
+   "name": "Twice as long",
+   "range": "Button",
+   "about": "Doubles the loop.",
+   "sometimes": true
+  },
+  {
+   "part": "Loops",
+   "name": "Backwards",
+   "range": "ON, OFF",
+   "about": "Plays the loop backwards.",
+   "sometimes": true
   }
  ],
  "skip": [

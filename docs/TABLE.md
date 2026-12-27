@@ -14,6 +14,7 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `table/salt` | Salt on a bowed plate draws the places where a finger does no harm. | The grains and the damper use the same modes that sound. A brass weight holds a place. Few modes at a time. |
 | `table/ball` | A ball trapped under a bat: a roll that closes into a note. | The bat works at every rebound, so the note can be held; it dies when the hand stops. Skin, tin or glass beneath. |
 | `table/harp` | Five to seven bare strings, a ring that slides, a bottle, tape that rubs them, wind that sings them. | Sliding keeps the waves that are on the string. Turning the fan picks the partial. |
+| `table/piano` | A small grand with its lid off, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. |
 | `table/saw` | A hand saw: it clanks, until it is bent into an S. | The trapped mode and its loss follow from the curve; a poor S leaks. A bow of its own, so that one thumb is enough. |
 | `table/mug` | Stir and tap: two octaves down, climbing home by itself. | Bubbles set the speed of sound and the loss. It clears in as many bars as one asks. Sound first: if it is only a swept resonance, stop. |
 | `effect/third-copy` | An office copier for a bar of music. | The phase is kept where the picture is whole. Not watery: prove that before drawing the copier. |
@@ -128,6 +129,14 @@ picture is drawn larger than it is shown, for smooth edges, and less so where th
 
 **In the song.** The table is a host on a track (`track.host`): an instrument whose notes go to one chosen thing, or an
 effect that the track is played into. One edit for each drag, and every edit is a command.
+
+**Wheels go aside together.** When something new is in the way of wheels that turn each other, the whole train makes room, and
+stays in gear.
+
+**In time.** While a clockwork or the tape goes by a clock of its own, a button at the top puts all of it on the song's
+(`tabletop.inTime`), in one step. The first thing stood on a song with no table brings the table with it.
+
+`node tools/rehearse.mjs table` plays the jobs people do here, with no page.
 
 ## A thing is one folder
 

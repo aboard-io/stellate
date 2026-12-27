@@ -5,5 +5,5 @@
     "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": false,
     "target": "esnext", "module": "nodenext", "moduleResolution": "nodenext", "lib": ["esnext", "dom", "dom.iterable"], "types": []
   },
-  "files": ["index.js", "page.js", "index.d.ts", "page.d.ts"]
+  "files": ["index.js", "page.js", "rehearse.js", "rehearse.d.ts", "testing.js", "testing.d.ts", "index.d.ts", "page.d.ts"]
 }

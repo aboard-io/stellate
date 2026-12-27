@@ -37,10 +37,11 @@ function build(M) {
   // ===================================================================== the song (docs/STELLATE88.md section 1)
   // an envelope's MSEG (section 64): with points (each [ms, level 0..100, curve -100..100]) they replace A D S R; sus, ls
   // and le name points (-1 none), loop NONE, REPEAT, ALTERNATE or HOLD, inv turns it upside down; beats: the points' times are
-  // thousandths of a beat, and not ms (sent to the engine as ms: S88D.envPlayed)
+  // thousandths of a beat, and not ms (sent to the engine as ms: S88D.envPlayed). over: laid over a sound that shapes its own notes
+  // (os/core/envelope-kinds.js); ring: the sound plays on under its release, and does not end as the instrument does
   const env = obj({ a: num(0, 60000, 2), d: num(0, 60000, 400), s: num(0, 100, 80), r: num(0, 60000, 300),
     pts: arr(arr(num(-100, 60000, 0), 3, 3), 0, 16), sus: int(-1, 15, -1), ls: int(-1, 15, -1), le: int(-1, 15, -1),
-    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0), beats: bit(0) });
+    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0), beats: bit(0), over: bit(0), ring: bit(0) });
   // a stage goes to a frame (to), or on a cube to a point (x, y, z 0..127, no `to`): the engine's Op::Stage
   const stage = obj({ to: int(0, 63, 2), x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 64, 0) });
   // morph.from: a frame, or a point on a cube ({x, y, z} 0..127)
@@ -245,7 +246,7 @@ function build(M) {
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
     lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), wordsFrom: int(-1, maxT - 1, -1), // the words' language; a track whose words it sings, by time (-1: its own)
     // more than one note at a time on a track that sings (os/app/singers.js); the track whose echo or hum this one is (-1: nobody's)
-    manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'),
+    manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)

@@ -27,3 +27,9 @@
 .tcard details { font-size:14px; margin-top:8px }
 .tcard summary { color:#235478; cursor:pointer; font-weight:600 }
 .tcard details p {margin-top:8px}
+/* a step that is done: its tick, and Next filling up for as long as what was made is still to be heard */
+.tcard h3 svg { display: inline-block; vertical-align: -4px; margin-right: 8px }
+.tcard.won .tfar i { transition: width .35s cubic-bezier(.3, 1.4, .5, 1) }
+.tcard.won [data-k=tnext] { position: relative; overflow: hidden; isolation: isolate; background: #2c8a57 }
+.tcard.won [data-k=tnext]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #17633f; transform-origin: left; transform: scaleX(var(--part, 0)); transition: transform .18s linear }
+@media (prefers-reduced-motion: reduce) { .tcard.won [data-k=tnext]::before, .tcard.won .tfar i { transition: none } .tcard.won [data-k=tnext]::before { display: none } }

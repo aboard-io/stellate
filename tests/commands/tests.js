@@ -2,7 +2,6 @@
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, V, U, D, L, P } = H, C = window.S88C;
-  const VIEWS = () => V.pages.concat([{ key: 'perform' }]); // every page, and ARRANGE's PERFORM view
   const T = {};
   const json = () => M.songJSON ? M.songJSON() : JSON.stringify(M.song);
   const closeAll = () => { K.menu = null; K.dialog = null; K.edit = null; K.drag = null; };
@@ -18,7 +17,7 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 22, 'twenty-two pages (DJ the decks, reached from STUDIOS; DESIGN the design tools; STUDIOS the rooms; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
+    assert.strictEqual(V.pages.length, 22, 'twenty-two pages (DJ the decks, reached from STUDIOS; DESIGN the design tools; STUDIOS the rooms; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key));
     assert.strictEqual(M.song.v, 4, 'migrated to version 4');
   };
 
@@ -106,8 +105,6 @@ module.exports = (H, assert) => {
 
   // ------------------------------------------------------------------ mangles: a pattern's (song version 3), on NOTES
 
-  // ------------------------------------------------------------------ perform
-
   // ------------------------------------------------------------------ tracks: 1 to 16
 
   // ------------------------------------------------------------------ faces (docs/HIG.md 12)
@@ -169,7 +166,7 @@ module.exports = (H, assert) => {
     K.panel = (x, y, w, h, title, o) => { panels.push({ x, y, w, h, title, at: K.hits.length, page: U.page }); return panel0(x, y, w, h, title, o); };
     const over = [];
     const check = () => { for (const p of panels) for (let i = 0; i < p.at; ++i) { const c = K.hits[i]; if (!c || c.layer || /^(pop\.|menu\.|page\.|trk\.|t\.|tr\.|k\d|kb\.)/.test(c.id) || (!c.click && !c.down)) continue; const ix = Math.min(c.x + c.w, p.x + p.w) - Math.max(c.x, p.x), iy = Math.min(c.y + c.h, p.y + p.h) - Math.max(c.y, p.y); if (ix > 1 && iy > 1) over.push(p.page + ': ' + c.id + ' under the panel ' + p.title); } panels.length = 0; };
-    try { for (const st of STATES) for (const p of VIEWS()) { st(); for (const v of p.key === 'table' ? [0, 1, 2] : [0]) { U.table.view = v; panels.length = 0; H.page(p.key); H.frames(1); check(); } } }
+    try { for (const st of STATES) for (const p of V.pages) { st(); for (const v of p.key === 'table' ? [0, 1, 2] : [0]) { U.table.view = v; panels.length = 0; H.page(p.key); H.frames(1); check(); } } }
     finally { K.panel = panel0; }
     assert.deepStrictEqual([...new Set(over)], [], 'controls covered by a panel:\n' + [...new Set(over)].slice(0, 20).join('\n'));
   };

@@ -931,7 +931,6 @@
               { head: name },
               ...list.map(q => ({
                 label: q.name,
-                note: null,
                 go: () => {
                   st.slot = l.length;
                   on('film.fx', { slot: l.length, type: q.id });

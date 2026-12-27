@@ -39,10 +39,10 @@ To put a model on a track:
 2. Click the tab **Devices**.
 3. Click **Replace** on the instrument.
    The Library opens at the sounds, in groups named after the way they are made.
-4. Click **Modelled instruments**, or type a word in **Search sounds, effects, songs**.
+4. Click **Modelled instruments**, or type a word in **Search**.
 5. Click a sound, for example **Nylon guitar, model**.
    The track plays with it.
-   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
+   To hear a sound first, rest the pointer on its name, or hold your finger on it.
 
 **Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
 
@@ -61,7 +61,7 @@ Each model has controls of its own, such as the hammer, the breath or the length
 
 To let an LFO move a control, use [**What moves what**](modulation.md).
 
-In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **This song, as a script** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
+In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **New from song** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
 
 Table: The keys of the controls
 
@@ -342,7 +342,7 @@ To change a patch in the open song:
 
 1. Put a sound that is a patch on a track, such as Shout into a piano.
 2. Open the [Script room](#room:script/in).
-3. Choose **This song, as a script** in its menu **More**.
+3. Choose **New from song** in its menu **More**.
 4. Find `net:` in the part of that track.
    The patch is the map after it.
 5. Change the units, the cables or the joints.

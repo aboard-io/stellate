@@ -88,7 +88,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `markers` | list, 0 to 512 objects | empty | The markers on the song, each with a name and a time |
 | `curScene` | whole number, 0 to 63 | 0 | The scene in hand |
 | `progs` | list, 1 to 64 objects | 1 | The chord sequences: see [Chord sequence](#chord-sequence) |
-| `perform` | object | none | The settings of live playing: see [Perform](#perform) |
+| `perform` | object | none | See [Ramps and stutter](#ramps-and-stutter) |
 | `seed` | whole number, 0 to 1,000,000,000 | 1 | The number that chance draws from. The same seed gives the same result |
 | `tables` | list, 0 to 64 objects | empty | Wavetables drawn in the song: see [Wavetable](#wavetable) |
 | `band` | any, or `null` | none | What the composer made the song from |
@@ -137,7 +137,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `bpm` | number, 1 to 1000 | 120 | The tempo at the point |
 | `to` | HOLD, LINE, LATE, EARLY | `HOLD` | How the tempo goes to the next point. HOLD stays and then jumps, LINE goes straight there, LATE moves most at the end, EARLY moves most at the start |
 
-### Perform
+### Ramps and stutter
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -423,7 +423,7 @@ The engine does not read these. The commands that set them write what they mean 
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `how` | TOGETHER, DOUBLE, ECHO, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
+| `how` | TOGETHER, DOUBLE, ECHO, THIRD, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
 | `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
 | `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
 | `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
@@ -604,6 +604,8 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `loop` | NONE, REPEAT, ALTERNATE, HOLD | `NONE` | How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point |
 | `inv` | 0 or 1 | 0 | Turns the envelope upside down |
 | `beats` | 0 or 1 | 0 | Makes the times of the points thousandths of a beat instead of milliseconds |
+| `over` | 0 or 1 | 0 | Lays the envelope over an instrument that shapes its own notes, such as a piano. Without it and without points, that instrument plays as it does |
+| `ring` | 0 or 1 | 0 | The instrument plays on under the release after the key goes up, and does not stop by itself |
 
 ### LFO
 

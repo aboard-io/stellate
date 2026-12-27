@@ -1,0 +1,46 @@
+# A small grand with its lid off, and what one lays on its strings. Its sound is in the engine
+# (src/stellate88/PreparedStrings.h, src/stellate88/table/PreparedPiano.h).
+# @title Prepared Piano
+# @about A small grand with its lid off. Play its keys, touch its strings, and lay things on them.
+thing piano v1
+  knob PEDAL = 0
+  knob SOFT = 0
+  knob HAMMER = 50
+  knob LOUD = 58
+  native prepared-piano
+  lays bolt screw eraser felt coin paper chain ball
+  faces 270
+  stands 124 82 27
+  weighs 60000
+  solid box -52 0 5 18 80 13
+  solid box -17 0 5 52 78 16.4
+  solid box 15 -8 5 12 64 16.4
+  solid box 27 -14 5 12 52 16.4
+  solid box 39.5 -20.5 5 13 39 16.4
+  solid box 53 -25.5 5 14 29 16.4
+  solid cylinder 46 26 0 6.4 23
+  solid box 46 26 23 28 25 4
+  solid box 0 -39.6 0 122 2.4 26.6
+  solid box -28 39.6 0 66 2.4 26.6
+  solid box -43.6 0 5 3 78 21
+  price 6
+  control PEDAL "Pedal" linear 0 100 "%" "Down, every damper is up, and the strings nobody plays sing along."
+  control SOFT "Soft pedal" linear 0 100 "%" "Down, the hammers move over and miss one string of each note. A screw between the others is then all one hears."
+  control HAMMER "Hammers" linear 0 100 "%" "How hard the felt on the hammers is."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the piano is on the table."
+  main PEDAL
+  preset "A piano" PEDAL 0 SOFT 0 HAMMER 50
+  preset "All dampers up" PEDAL 100 SOFT 0 HAMMER 50
+  preset "Hammers without felt" PEDAL 0 SOFT 0 HAMMER 100
+  preset "One string of each" PEDAL 0 SOFT 100 HAMMER 40
+  group "The pedals" PEDAL SOFT
+  group "The sound" HAMMER LOUD
+  in "What its strings hear"
+  out "The piano"
+  handle PEDAL across
+  handle HAMMER up
+  when knocked "What lies loose on the strings jumps. Bolts, felt and erasers stay where they are."
+  when blown "Nothing. It is heavy, and so is what lies on it."
+  when wet "The hammers go soft, until they have dried."
+  when tied "What comes in shakes the bridge, and the strings whose dampers are up sing along."
+  when alone "Silent."

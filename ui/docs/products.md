@@ -62,7 +62,7 @@ To open the Composer:
 5. Write the song.
    It becomes the open song.
 
-A genre in the Library has **Write a song**, which writes one at once.
+A click on a genre in the Library writes one at once.
 
 It gives the others a song, with its tracks and parts. A genre is a script too, so SPL can write one, and `band.newSong` makes a song from a script.
 

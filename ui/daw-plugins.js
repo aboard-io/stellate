@@ -109,7 +109,6 @@ const openPicker = async (el, g, t) => {
   const items = Array.isArray(listed) && listed.length
     ? listed.filter(x => !x.blacklisted).map(x => ({
         label: x.name + ' (' + (x.format || 'CLAP') + ')',
-        note: x.vendor || '',
         go: () => g.act('plugin.load', { t, plugin: x }),
       }))
     : [

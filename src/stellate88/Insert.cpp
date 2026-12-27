@@ -299,7 +299,7 @@ void InsertProc::reset() {
     lat = 0;
     w = 0;
     for (float& x : lastP) x = 0;
-    for (float& x : uLast) x = 0;
+    ramp = {};
     std::fill(ring[0].begin(), ring[0].end(), int16_t(0));
     std::fill(ring[1].begin(), ring[1].end(), int16_t(0));
     mmf.reset(); mmFresh = true;
@@ -327,7 +327,6 @@ void InsertProc::reset() {
     rd[0] = rd[1] = Reader {};
     fade = 0;
     haveLast = false;
-    uHave = false;
     if (PdcLine* l = testLine.get()) l->reset();
     if (PdcLine* l = userDry.get()) l->reset();
     if (fix) fix->reset();
@@ -939,7 +938,43 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 // The pack's programs and the sends' (section 37): in pieces of 256, the program's output against the track by MIX. A
 // reverb or an echo: an ECHO's TIME is a division of the beat (or free: InsertSlot::sync), its wet x 1.4; a FLANGER's and a PHASER's (which carry the dry already) and an ENSEMBLE's (its lines add
 // up) brought to about the track's level.
+// An effect that takes its knobs once a block has them step at every block's edge while they move (a hand's, an LFO's, a lane's).
+// So it runs a few samples at a time then, each with the knobs as they are there. Still, it runs the block as ever, bit for bit.
+// Those not here take them through the block by themselves
+static bool rampsItself(int type) {
+    switch (type) {
+    case INS_USER: // (its own way: user())
+    case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
+    case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
+    default: return false;
+    }
+}
 void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
+    pieceAt = 0;
+    if (rampsItself(type) || s.type != type) { packed(s, L, R, n, clk, c, target, wk, tapSink); return; }
+    unsigned steps = 0;
+    for (int q = 0; q < KnobRamp::KNOBS; ++q) steps |= unsigned(knobSteps(type, q)) << q;
+    ramp.begin(s.p, steps);
+    if (!ramp.moving) { packed(s, L, R, n, clk, c, target, wk, tapSink); return; }
+    float* const p = const_cast<InsertSlot&>(s).p; // (the engine's own slot, or a copy of it. Put back below, to the bit)
+    for (int i0 = 0; i0 < n; i0 += KnobRamp::PIECE) {
+        const int m = std::min(int(KnobRamp::PIECE), n - i0);
+        for (int q = 0; q < KnobRamp::KNOBS; ++q) p[q] = ramp.at(q, i0 + m, n);
+        Clock k = clk;
+        k.pos16 += clk.inc16 * i0;
+        FxCtx x = c;
+        x.pos16 += c.inc16 * i0;
+        if (x.side) x.side += i0;
+        x.struckFrom += i0;
+        const int left = x.next ? x.next->n : 0;
+        pieceAt = i0;
+        packed(s, L + i0, R + i0, m, k, x, target, wk, tapSink);
+        if (x.next) for (int q = left; q < x.next->n; ++q) x.next->at[q].in += i0;
+    }
+    pieceAt = 0;
+    ramp.end();
+}
+void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
     PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
@@ -1022,7 +1057,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         cc.pos16 = c.pos16 + c.inc16 * i0;
         cc.struckFrom = c.struckFrom + i0;
         const int left = c.next ? c.next->n : 0;
-        if (tapSink) libs[i]->setTapSink(tapSink, i0);
+        if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
         if (tapSink) libs[i]->setTapSink(nullptr, 0);
         if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)
@@ -1059,6 +1094,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             m->reset();
             mcOld.store(mcm.release(), std::memory_order_release);
             mcm.reset(m);
+            ramp.have = false; // (another program: its knobs are its own)
         }
     }
     if (!mcm || !mcm->ready()) return; // (none yet: dry)
@@ -1066,17 +1102,14 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     mcm->setScale(c.scale, c.keyPc);
     mcm->setTrack(c.note, c.running);
     mcm->setNote(c.held ? 1 : 0, c.velocity);
-    // (1r) the knobs K1..K4: a change since the last block glides across this one, a chunk at a time (the machine
-    // loads its knobs once a chunk); held still, the block runs as ever, bit for bit
-    if (!uHave) { for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q]; uHave = true; }
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: the knobs as stored, against the last block's
-    bool moving = false;
-    for (int q = 0; q < mc::NKNOB; ++q) moving = moving || s.p[q] != uLast[q];
-#pragma clang diagnostic pop
-    const int interval = mcm->prog().automation;
-    if (interval == mc::Prog::STEP) moving = false;
-    const int piece = moving ? (interval ? interval : mc::CHUNK) : 256;
+    // (1r) the knobs K1..K16: a change since the last block goes through this one, a piece at a time (the machine loads its
+    // knobs at each one's start). How long a piece may be is the program's (Prog::turn): one that reads a line a sample,
+    // so a delay moved glides as a tape does. Held still, the block runs as ever, bit for bit
+    const mc::Prog& prog = mcm->prog();
+    ramp.begin(s.p, prog.steps | (prog.late.k >= 0 ? 1u << prog.late.k : 0u));
+    const int interval = prog.automation;
+    const bool moving = ramp.moving && interval != mc::Prog::STEP;
+    const int piece = moving ? (interval ? interval : prog.turn) : 256;
     float kp[mc::NKNOB];
     for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];
     const int uLat = microLatency(mcm->prog(), s.p, sr);
@@ -1100,7 +1133,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             // Match the native coefficient updates at the first sample of
             // each interval. Unmarked programs keep their end-of-chunk ramp.
             const float f = interval ? float(i0 + 1) * (1.f / float(n)) : float(i0 + m) / float(n);
-            for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f;
+            for (int q = 0; q < mc::NKNOB; ++q) kp[q] = ramp.last[q] + (s.p[q] - ramp.last[q]) * f;
         }
         if (tapSink) mcm->setTapSink(tapSink, i0);
         const bool rested = mcm->process(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
@@ -1124,7 +1157,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             xr[j] = dr + (b - dr) * wet;
         }
     }
-    for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q];
+    ramp.end();
 }
 
 void InsertProc::chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed) {

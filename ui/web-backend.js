@@ -69,7 +69,11 @@ function ensureTapTransport() {
     node.port.postMessage({ type: 'tapPool', bufs }, bufs);
   }
 }
+/** What was read of a sound that is not heard yet waits for it, in buffers used again and again @type {{ at: number, len: number, bytes: Uint8Array }[]} */
+const tapLater = [], tapSpare = /** @type {typeof tapLater} */ ([]);
 function pollTapSab() {
+  const now = performance.now();
+  while (tapLater.length && tapLater[0].at <= now) { const q = /** @type {typeof tapLater[0]} */ (tapLater.shift()); emitTapBytes(q.bytes, q.len); tapSpare.push(q); }
   if (!tapSabHdr || !tapSabData || !tapSabCopy || tapActive <= 0) return;
   const seq = Atomics.load(tapSabHdr, 0);
   if (seq === tapSabSeq) return;
@@ -80,7 +84,12 @@ function pollTapSab() {
   for (let i = 0; i < len; ++i) tapSabCopy[i] = tapSabData[start + i];
   tapSabSeq = seq;
   Atomics.store(tapSabHdr, 4, seq);
-  emitTapBytes(tapSabCopy, len);
+  const late = (aheadOf(node)?.ready() || 0) * 128000 / (ctx?.sampleRate || 48000);
+  if (late < 16 && !tapLater.length) return emitTapBytes(tapSabCopy, len);
+  const q = tapSpare.pop() || { at: 0, len: 0, bytes: new Uint8Array(0) };
+  if (q.bytes.length < len) q.bytes = new Uint8Array(len * 2);
+  q.bytes.set(tapSabCopy.subarray(0, len)); q.len = len; q.at = now + late;
+  tapLater.push(q);
 }
 function syncTapPoll() {
   if (tapActive > 0 && tapSabHdr && !tapPollTimer) {
@@ -100,6 +109,7 @@ let told = 0, toldAt = -Infinity;
 /** to the engine that is heard @param {any} msg @param {Transferable[]} [transfer] */
 function send(msg, transfer) {
   if (Carry.changes(msg)) { ++told; toldAt = performance.now(); }
+  if (msg.type === 'midi' || HANDS.test(msg.cmd)) { handAt = performance.now(); keepReady(); }
   journal.note(msg);
   /** @type {AudioWorkletNode} */ (node).port.postMessage(msg, transfer || []);
 }
@@ -137,12 +147,37 @@ let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefine
 /** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][] }} o */
 async function stage({ seconds, ms, strikes }) {
   const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
-  await ac.audioWorklet.addModule('s88engine.js?v=108'); await programs(ac);
+  await programs(ac);
   const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: MEMORY, rehearsal: { ms, strikes } } });
   n.connect(ac.destination);
   return { node: n, render: () => ac.startRendering() };
 }
 const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehearsal.fresh(M.song).length) void rehearsal.want(M.songForEngine()); };
+
+// Where the browser keeps too little sound ready the engine runs in a Worker, ahead of it (ui/sound-ahead.js): as far ahead as the
+// Buffer setting says while a song only plays, and close by while a hand plays, something is recorded or a clock is followed.
+const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
+let handAt = -Infinity;
+/** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
+const ENGINE = ['s88engine.js?v=113', 'clockin.js?2', 'worklet.js?23'];
+/** @type {WeakSet<BaseAudioContext>} */
+const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
+const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
+function keepReady() {
+  const a = aheadOf(node); if (!a || !ctx || !buffer) return;
+  const t = M.status?.transport, live = !t?.playing || t.rec || mic || midiIO?.config().src === 1 || performance.now() - handAt < HAND_RESTS;
+  a.playing(playing());
+  const was = a.late(); a.want(Math.ceil(buffer.ready(!!live) * ctx.sampleRate / 128));
+  if (mic && a.late() !== was) roundTrip();
+}
+/** seconds from the engine to the ear, as far as the browser says: what is kept ready, and the way out */
+const latency = () => { const c = /** @type {any} */ (ctx); return c ? (aheadOf(node)?.late() || 0) + (+c.baseLatency || 0) + (+c.outputLatency || 0) : 0; };
+/** an engine to play on a sound that is open @param {AudioContext} ac @param {number} inputs @param {Int32Array | null} [over] @param {number} [most] MB */
+function engineOn(ac, inputs, over = null, most = MEMORY) {
+  const memory = Math.min(most, MEMORY);
+  if (thin.has(ac)) return /** @type {AudioWorkletNode} */ (window.S88Ahead.node(ac, { files: ENGINE, program, memory, inputs, blocks: 8 }));
+  return new AudioWorkletNode(ac, 's88', { numberOfInputs: inputs, numberOfOutputs: 1, outputChannelCount: [2], ...(inputs ? { channelCount: 2, channelCountMode: 'explicit' } : {}), processorOptions: { program, memory, ...(over ? { over: over.buffer } : {}), turns: !!inputs } });
+}
 
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
 let unplugged = false;
@@ -163,17 +198,27 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
       return source;
     };
   }
-  ac.addEventListener('statechange', () => { if (ac !== ctx) return; if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
+  if (buffer && window.S88Ahead?.wanted(ac, hint, safari)) thin.add(ac);
+  ac.addEventListener('statechange', () => {
+    if (ac !== ctx) return;
+    restartMeter();
+    if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); }
+    else if (ac.state === 'running') wanted = false;
+  });
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
+  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?3');
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
-  await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?21'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  for (const f of ENGINE) await ac.audioWorklet.addModule(f);
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
 const QUIET = 700, PREPARE = 20000, WAKES = 1500, ANSWERS = 2000; // (ms: nothing told for that long first; at most to prepare, to start, to answer)
+function restartMeter() {
+  node?.port.postMessage({ type: 'restart', hidden: document.hidden });
+  window.S88Glitches?.reset();
+}
 let statusAt = -Infinity;
 /** whether the engine could be taken away now, with nobody the wiser */
 const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
@@ -184,6 +229,7 @@ const within = (/** @type {number} */ ms, /** @type {Promise<any>} */ p, why = '
 };
 /** @param {AudioContextLatencyCategory | number} hint @returns {Promise<boolean>} whether it was changed */
 async function reopenSound(hint) {
+  if (aheadOf(node)) { keepReady(); return true; } // (nothing to open again)
   const old = ctx, was = node, words = told;
   if (!old || !was || !program || !atRest()) return false;
   const still = () => { if (ctx !== old || node !== was || told !== words || !atRest()) throw new Error('It is wanted now'); };
@@ -191,7 +237,7 @@ async function reopenSound(hint) {
   /** @type {AudioWorkletNode | null} */ let made = null;
   const prepare = async () => {
     await within(WAKES, woken, 'It did not start');
-    await ac.audioWorklet.addModule('s88engine.js?v=108'); await programs(ac); still();
+    await programs(ac); still();
     const sink = /** @type {any} */ (old).sinkId;
     if (sink && typeof (/** @type {any} */ (ac).setSinkId) === 'function') await /** @type {any} */ (ac).setSinkId(sink);
     const next = plug(ac); made = next.node;
@@ -221,6 +267,7 @@ async function reopenSound(hint) {
 const PARTING = 150; // (ms)
 const flags = /** @type {WeakMap<AudioWorkletNode, Int32Array>} */ (new WeakMap());
 function farewell() {
+  if (aheadOf(node)) return void node?.port.close(); // (its worker goes, and all that it had)
   const over = safari && node && flags.get(node);
   if (!over || !ctx) return;
   Atomics.store(over, 0, 1);
@@ -240,11 +287,14 @@ function drop(n) {
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
 function renewed() {
+  tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
   for (const fn of listeners.s88renewed || []) fn('');
 }
 /** the cards of samples put in since the start (THE GM CARD) */
 const ownCards = () => Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, blob: c.blob }));
+/** the engine's own files have come */
+let came = () => {}; const here = /** @type {Promise<void>} */ (new Promise(ok => { came = ok; }));
 async function boot() {
   B.begin('audio', 'AUDIO OUT');
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
@@ -268,7 +318,10 @@ async function boot() {
   const away = () => { if (!touch || !ctx || ctx.state !== 'running') return; wanted = true; ctx.suspend().catch(() => {}); };
   const back = () => { if (!ctx || !wanted || ctx.state === 'running' || document.visibilityState === 'hidden') return;
     ctx.resume().then(() => { if (ctx && ctx.state === 'running') wanted = false; else armWake(); }, armWake); };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? away() : back());
+  document.addEventListener('visibilitychange', () => {
+    restartMeter();
+    document.visibilityState === 'hidden' ? away() : back();
+  });
   // The page going away (a reload, another address, the tab closed), on every machine: silent at once. (Paul: "when
   // I reload the page it loads and then plays a second of audio ... from the song that was playing before": Safari
   // ran the old page's worklet on while the new one loaded.) The engine is taken off the speakers there and then and
@@ -288,11 +341,13 @@ async function boot() {
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
   if (!studio) M.bank('tables').catch(() => {}); // (on its way early)
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=108')]);
+  const L = window.S88Loading?.start; // (how much of it has come: ui/kit/loading.js)
+  const loaded = programs(ctx);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return (L?.count('s88engine.wasm', r) || r).arrayBuffer(); }),
+    loaded]).catch(e => { window.S88Loading?.fail('page'); throw e; }); // (it did not come, which is not that it did not start)
+  L?.done('s88engine.wasm'); came();
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   const size = wasm.byteLength, compiled = WebAssembly.compile(wasm);
-  await programs(ctx);
   program = await compiled;
   const first = plug(ctx), ready = first.ready; node = first.node;
   const IO = /** @type {any} */ (window).S88MidiIO;
@@ -313,7 +368,7 @@ async function boot() {
   const said = () => B.done('audio', ac.sampleRate + ' HZ' + (ac.state === 'running' ? '' : ', WAITING FOR A TAP'), { rate: ac.sampleRate, waiting: ac.state !== 'running' });
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
   await ready; // (the worklet compiled and instantiated the WebAssembly)
-  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING');
+  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING'); L?.done('engine');
   if (studio) return;
   // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
   // song is sent again once they are in, so sounds made from them are heard from then on.
@@ -371,7 +426,7 @@ function singerCard(file, state, why = '') {
 function net(file) {
   let p = nets.get(file); if (p) return p;
   singerCard(file, 'loading');
-  p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.blob(); });
+  p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
   p.catch(e => { nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
   return p;
@@ -397,9 +452,12 @@ async function piece(file, at, bytes) {
 async function give(port, list) {
   // (the banks' at once; a net when it has come over the network, and a recording's part when it is read)
   const alone = list.filter(x => /^(cards|take)\//.test(x[1])), rest = list.filter(x => !alone.includes(x));
+  // (the page says how much of it has come, if it takes long: ui/kit/loading.js)
+  const L = port === node?.port ? window.S88Loading?.after : null, named = (/** @type {typeof list[number]} */ [id, file]) => /^cards\//.test(file) ? file : 'piece ' + id;
+  for (const x of list) L?.need(named(x), x[3] / 1024, x[3]);
   await Promise.all([rest, ...alone.map(x => [x])].map(async l => {
     if (!l.length) return;
-    const got = await Promise.all(l.map(([id, ...what]) => piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null]))));
+    const got = await Promise.all(l.map(x => { const [id, ...what] = x; return piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null])).finally(() => L?.done(named(x))); }));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
     l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
   }));
@@ -444,6 +502,11 @@ function compare(/** @type {()=>void} */ reset) {
   }
   endNode.connect(destination(ac));
 };
+/** (61.5) what the recorders place a take earlier by: the way out to the ear, and the microphone's own, as reported */
+function roundTrip() {
+  const c = ctx, tr = /** @type {any} */ (mic?.stream.getAudioTracks()[0]), st = tr && tr.getSettings ? tr.getSettings() : {};
+  if (c) post({ type: 'call', cmd: 'loopIo', args: [{ io: Math.round((latency() + (+st.latency || 0)) * c.sampleRate) }] }).catch(() => {});
+}
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** the engine's program, compiled once: every engine here and in a worker shares it, and no one keeps its bytes @type {WebAssembly.Module | null} */
 let program = null;
@@ -457,8 +520,8 @@ const said = bytes => utf8.decode(bytes);
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
   const over = canTapSab() ? new Int32Array(new SharedArrayBuffer(8)) : null;
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { program, memory: MEMORY, turns: true, over: over?.buffer } }); // (the input: the microphone, section 44)
-  if (over) flags.set(n, over);
+  const n = engineOn(ac, 1, over); // (the input: the microphone, section 44)
+  if (over && !aheadOf(n)) flags.set(n, over);
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
   let started = false;
@@ -473,14 +536,20 @@ function plug(ac) {
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); const r = d.data || JSON.parse(d.json); if (r?.error && Object.keys(r).length === 1) refused(p.what, r.error); p.done(r); } return; }
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
-      if (d.type === 'turn') return n.port.postMessage(d); // (its chores, between two blocks: ui/worklet.js)
+      if (d.type === 'turn') {
+        d.playing = playing();
+        return n.port.postMessage(d);
+      }
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
       if (n === bare) return;
       if (d.type === 'status') {
         statusAt = performance.now();
         const json = said(d.text); for (const fn of listeners.s88status) fn(json);
-        const st = M.status; if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, heard: st.voices > 0 || playing(), rest: atRest() });
+        keepReady();
+        const st = M.status;
+        window.S88Glitches?.status(statusAt, d, st?.transport.bar);
+        if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
@@ -661,10 +730,7 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
         const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
-        // (61.5) the round trip the looper records earlier by: the context's output latency and the microphone's, as reported
-        const c = /** @type {any} */ (ctx), tr = /** @type {any} */ (stream.getAudioTracks()[0]), st = tr && tr.getSettings ? tr.getSettings() : {};
-        const secs = (+c.baseLatency || 0) + (+c.outputLatency || 0) + (+st.latency || 0);
-        post({ type: 'call', cmd: 'loopIo', args: [{ io: Math.round(secs * c.sampleRate) }] }).catch(() => {});
+        keepReady(); roundTrip();
         return true; // (after boot)
       } catch (e) { return false; }
     },
@@ -844,7 +910,7 @@ async function exportRoms() {
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=108'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=113'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -915,7 +981,7 @@ window.S88Web = {
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
   previewSong(json,position,ended){
     if(!ctx||!program)throw new Error('Audio is still starting');
-    const n=new AudioWorkletNode(ctx,'s88',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{program,memory:MEMORY}});
+    const n=engineOn(ctx,0);
     let playing=false;
     n.onprocessorerror=ended;
     n.port.onmessage=({data})=>{
@@ -946,14 +1012,16 @@ window.S88Web = {
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
   // samples(): the sample ROM and the neural cards too, once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
-  /** @param {{ signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
+  // settled(): answered once it has every piece of the files that its song reads
+  // memory: the most it may take, in MB, where that is less than the project's
+  /** @param {{ memory?: number, signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
     await window.S88Web?.ready();
     o.signal?.throwIfAborted();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
     const waves = await M.bank('tables');
-    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: MEMORY } });
+    const n = engineOn(ac, 0, null, o.memory);
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
     guests.add(n);
@@ -996,7 +1064,7 @@ window.S88Web = {
     };
     // (his net is asked for by the song that has him, like any piece: here it is fetched before that song plays)
     const singerMan = async () => { await net('cards/singer-man.bin').catch(() => null); };
-    return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    return { samples, card, singerMan, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
@@ -1041,6 +1109,8 @@ window.S88Web = {
   start,
   context: () => ctx,
   soundBuffer: () => buffer, // (ui/sound-buffer.js)
+  latency, // (seconds from the engine to the ear)
+  ahead: () => aheadOf(node)?.late() || 0, // (seconds that the engine is ahead of the browser: ui/sound-ahead.js)
   output: () => node, // (what plays the song, to look at)
   revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
   async loadStudioBanks() {
@@ -1084,8 +1154,9 @@ window.S88Web = {
   },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
-// A missing worklet reply must not leave the page loading forever.
-booted = within(30000, boot());
+// A missing worklet reply must not leave the page loading forever. The time counts from when the engine has come: on a slow line that alone
+// takes longer, and the page shows how far it is.
+{ const boots = boot(); booted = Promise.race([boots, here.then(() => within(30000, boots)), within(600000, boots)]); }
 booted.catch(e => {
   window.dispatchEvent(new Event('s88soundfailed'));
   log.error('the engine could not start', e);

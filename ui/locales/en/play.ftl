@@ -15,7 +15,10 @@
 
 ## Decks
 
-decks-a-new-song-by-genre = A new song by genre
+decks-a-new-song-by-genre = New song by genre
+decks-this-song = This song
+# Songs between two tempos: 100–109 bpm
+decks-tempos = { $from }–{ $to } bpm
 decks-a-song-for-deck = A song for deck { $value }
 decks-b-is-ahead-of-a-hold = B is ahead of A. Hold it back.
 decks-b-is-behind-a-push-it = B is behind A. Push it on.
@@ -54,14 +57,12 @@ decks-press-to-go-there = Press to go there
 decks-push-it-on-a-little = Push it on a little
 decks-put-a-song-on-each = Put a song on each deck.
 decks-set-cue = Set cue
-decks-songs-by-tempo = Songs, by tempo
 decks-speed = Speed
 decks-stop-and-go-back-to-the = Stop, and go back to the cue
 decks-stop-deck = Stop deck { $deck }
 decks-tempo-difference = The tempos differ by { $n } { -bpm }.
 decks-tempo-matched = Tempo matched
 decks-the-cue-is-here = The cue is here
-decks-the-song-that-is-open = the song that is open
 decks-the-two-tempos-are-too-far = The two tempos are too far apart
 decks-this-song-at-the-other-s = This song at the other’s tempo
 decks-written-for-this-deck = Written for this deck
@@ -111,22 +112,17 @@ playing-next-record = Record
 playing-play = Play
 playing-play-from-a-midi-keyboard-on = Play from a MIDI keyboard on this computer
 playing-play-from-the-keys = Play from the keys
-playing-play-it-live = Play it live
 playing-record = Record
 # Stands before a menu of what is recorded: the microphone, a track.
 playing-record-from = Record
 playing-redo = Redo
-playing-start-the-song-s-parts-by = Start the song’s parts by hand, and mix them
 playing-stop = Stop
 playing-straighten = Straighten
-playing-tape-room = Tape
 # "Heads" are the magnetic heads of a tape machine.
-playing-tape-room-about = A loop of tape, a magnet and four heads
 playing-teach-knobs = Teach knobs
 playing-this-part-has-no-room-for = This part has no room for more notes
 playing-touch-a-knob-on-the-page = Touch a setting on the page, then move a knob on your MIDI controller. It
     follows from then on
-playing-two-songs-and-a-fader-between = Two songs, and a fader between them
 playing-undo = Undo
 playing-what-is-recorded = What is recorded
 playing-what-you-play-is-written-into = What you play is written into { $part } as it goes round.
@@ -778,7 +774,7 @@ synthbook-number-price-is = { $percent }% of a processor
 synthbook-number-score = Beside recordings
 synthbook-number-score-is = partials { $decibels } dB apart, on average
 # In a list of what can be done with a sound: opens its page in the Synth Book.
-synthbook-its-record = In the Synth Book
+synthbook-its-record = Open in Synth Book
 
 ## Drone machine
 

@@ -35,6 +35,7 @@ constexpr int NK = 256;          // scalar registers K0..K255 (version 1: K0..K6
 constexpr int NK1 = 64;          //   (version 2 doubled them: a rack's blocks each keep their memory in a run of them)
 constexpr int NK3 = 128;         //   (version 4 added K128..K255, the knobs P5..P16 first)
 constexpr int KIN = 8;           //   K0..K3 P1..P4 (the slot's first four knobs, 0..1), K4 SR, K5 BPM, K6 1/SR, K7 POS (sixteenths)
+constexpr int PIECE = 16;        // samples between two readings of a knob on its way (Prog::turn)
 constexpr int NKNOB = 16;        // (version 4) a slot's knobs: P1..P4 in K0..K3, P5..P16 in K128..K139 (KP5)
 constexpr int KP5 = 128;
 constexpr int NBQ = 16;          // biquads Q0..Q15, two channels each
@@ -188,6 +189,8 @@ struct Prog {
     int version = VERSION;
     static constexpr int STEP = -1; // Take the new knob values immediately at the host block boundary.
     int automation = 0; // USER knob interval in samples. Zero keeps end-of-chunk interpolation.
+    unsigned steps = 0; // the knobs that are lists or switches, a bit each: they go at once, not through what lies between (fromJson)
+    int turn = 16;      // while a knob moves, the samples it runs between two readings of them (verify)
     std::string name;
     unsigned aux = 0;  // (a voice) the AUX OUTs it writes: a bit each of BSEND's ports 8 to 15 (verify; RackOuts.h)
     bool wide = false; // (a voice: B1 is its right side, wired on purpose; else B0 is both)

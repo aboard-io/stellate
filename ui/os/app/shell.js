@@ -121,8 +121,10 @@ C.defs('global', [
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
   { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
+    next: c => (M.transport.rec ? [] : [...(A.takes?.of(c.t, c.p) || []).map((_, i) => ({ command: 'take.use', args: { i }, why: 'Keep this time round alone' })), { command: 'sel.all', args: {}, why: 'Then Quantise puts them on the grid' }]),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
+      if (!M.transport.rec) A.takes?.began();
       A.transport('REC');
     } },
   // by the bar, for a page with a playhead of its own: play from one, go to one, or play some bars over and over
@@ -366,7 +368,7 @@ M.onEngineOps = (ops, label) => {
   }
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
-M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.onEngineSong = (song, label) => Doc.engineSong(song, label, !label || label === 'RECORDED' ? A.takes?.id() : 0);
 M.onHostSong = song => { C.exec('song.load', { song, fresh: true }); };
 M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;
@@ -392,12 +394,34 @@ A.lfoMoved = ops => ops.flatMap(op => {
   const now = /** @type {any} */ (M.lfo(to));
   return [op, ...['shape', 'table', 'pos', 'posY', 'posZ'].filter(k => k !== key && now[k] !== was[k]).map(k => O.set(p.slice(0, -1).concat(k), now[k]))];
 });
+/** the attack, decay, sustain or release of an operator set by its place in the song, with what it takes for it to be heard there: laid over
+ * a sound that shapes its own notes, its release its own (env.put does the same) @param {any[]} ops @returns {any[]} */
+A.envHeard = ops => ops.concat(ops.flatMap(op => {
+  const p = op.path || [], n = p.length, key = String(p[n - 1]); if (op.op !== 'set' || p[n - 2] !== 'env' || p[n - 4] !== 'ops' || !['a', 'd', 's', 'r'].includes(key)) return [];
+  const at = p.slice(0, -1); if (ops.some(q => q !== op && O.equal((q.path || []).slice(0, -1), at))) return []; // (several of its settings at once: whoever gives them knows)
+  const o = /** @type {any} */ (O.get(M.song, p.slice(0, -2))); if (!o?.env) return [];
+  const all = window.S88D.envTouch(o, o.env, { [key]: op.value });
+  return Object.keys(all).filter(k => k !== key && all[k] !== o.env[k]).map(k => O.set(at.concat(k), all[k]));
+}));
+/** SWEEP turned up, or the envelope it opens the filter with changed, on a sound where that moves nothing yet: it gets what a producer would
+ * give it, a low-pass closed far enough to be opened, and for the envelope an amount. Only the first touch does it @param {any[]} ops @returns {any[]} */
+A.sweepHeard = ops => {
+  const op = ops.find(q => q.op === 'set' && (q.path || []).some((/** @type {any} */ k) => k === 'fenv' || k === 'menv')); if (!op) return ops;
+  const i = op.path.findIndex((/** @type {any} */ k) => k === 'fenv' || k === 'menv'), free = op.path[i] === 'menv', at = op.path.slice(0, i), p = /** @type {any} */ (O.get(M.song, at)); if (!p?.ops) return ops;
+  const routed = (p.mod || []).some((/** @type {any} */ r) => M.MOD_SRCS[r?.src] === 'MOD ENV' && r.amt), named = M.FILTERS.indexOf(p.filter), type = named >= 0 ? named : (p.filter ?? 1) | 0, cut = p.cut ?? 110;
+  if (p.fenv && type || p.fenv2 && p.filter2 || free && routed || !free && !op.value || ops.some(q => q !== op && ['filter', 'cut', 'fenv'].some(k => O.equal(q.path, at.concat(k))))) return ops;
+  const amount = free ? p.fenv || 45 : op.value, more = [];
+  if (free && !p.fenv) more.push(O.set(at.concat('fenv'), amount));
+  if (!type) more.push(O.set(at.concat('filter'), 2));
+  if (amount > 0 && cut > 100) more.push(O.set(at.concat('cut'), 64));
+  return ops.concat(more);
+};
 /** changes to the song through its commands: those with a name that do just this (a few values put together are a few commands and
  * one undo step), else song.edit. False when nothing could be done
  * @param {any[]} ops @param {string} label @param {string | null} [merge] @param {{ history?: boolean, played?: boolean, at?: FrontPlace }} [more] */
 A.editBy = (ops, label, merge, more) => {
   if (!ops || !ops.length) return false;
-  ops = A.lfoMoved(ops); let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: song.edit says so) */ }
+  ops = A.sweepHeard(A.envHeard(A.lfoMoved(ops))); let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: song.edit says so) */ }
   if (!small.length) return true;
   const few = small.length > 1 && small.length <= 4 && small.every(o => o.op === 'set');
   /** @type {ExecOpts} */ const o = { label, merge: merge || (few ? 'together:' + ++together : null), ...(more || {}) };

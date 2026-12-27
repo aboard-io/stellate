@@ -126,6 +126,18 @@ struct WallLoss {
     double phaseDelay(double w) const { return s88m::atan2(double(b) * s88m::sin(w), 1 - double(b) * s88m::cos(w)) / w; }
 };
 
+// The far end of one fingering, the low-pass there and the walls' loss, and the way over to it from the last one's on air that sounds
+// on: k of what is left a sample. Changed at once they are a step in the air column, a click at the start of the note
+struct FarEnd {
+    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, g = 1, b = 0;
+    void read(const Biquad& q, const WallLoss& w) { b0 = q.b0; b1 = q.b1; b2 = q.b2; a1 = q.a1; a2 = q.a2; g = w.g; b = w.b; }
+    void write(Biquad& q, WallLoss& w) const { q.b0 = b0; q.b1 = b1; q.b2 = b2; q.a1 = a1; q.a2 = a2; w.g = g; w.b = b; }
+    void lead(Biquad& q, WallLoss& w, float k) const {
+        q.b0 += (b0 - q.b0) * k; q.b1 += (b1 - q.b1) * k; q.b2 += (b2 - q.b2) * k; q.a1 += (a1 - q.a1) * k; q.a2 += (a2 - q.a2) * k;
+        w.g += (g - w.g) * k; w.b += (b - w.b) * k;
+    }
+};
+
 // the viscothermal loss of a cone (half angle `angle` radians) from x0 to x1 metres from its apex, there and back, in
 // nepers a root hertz: the integral of 3e-5 sqrt(f) / r(x) dx with r = x tan(angle) (Fletcher and Rossing's plane-wave
 // attenuation in a tube of radius r, after Benade)

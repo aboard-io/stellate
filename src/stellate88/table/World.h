@@ -17,6 +17,8 @@ struct Put {
     float dial[MOST_DIALS] = {};
     int pins = 0;                    // its pegs, in the order they stand round it: at which step, and how high (0..1)
     float pin[MOST_PINS][2] = {};
+    int laid = 0;                    // what lies on it (thing.spl's `lays`): which kind, over which key, how far along 0..1
+    struct Laid { int what = 0; float key = 0, at = 0; } lies[MOST_LAID];
     int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
     float ratio = 0;
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
@@ -94,6 +96,9 @@ public:
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
+    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its two pedals, 0..1
+    float pedal = 0, soft = 0;
+    int chosen = -1;                     // whose they are: the thing the notes go to
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
     float cloth = 0;                     // 1: a cloth is on the table, and no knock goes through it

@@ -82,6 +82,10 @@ struct TrackNets {
     void hear(const List& l, int t, uint32_t mark, const float* in, int n);
     Shared* sounding(const List& l, int t, int seat) const;
     bool looked = false;
+    // an envelope laid over the notes that play a shared instrument is over that instrument too: as open as the most open of them (a
+    // note says so each span), and with none, as the last left it
+    void open(int seat, float env) { if (seat >= 0 && seat < most) asked[seat] = std::max(asked[seat], env); }
+    float asked[most] = { -1, -1, -1, -1 }, over[most] = { 1, 1, 1, 1 };
 };
 
 } // namespace graph

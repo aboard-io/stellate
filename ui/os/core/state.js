@@ -13,13 +13,13 @@ const SHAPE = {
   // NOTES: the piano roll, the drum grid, the STEPS. tool 0 DRAW, 1 SELECT, 2 SUB; sel: indexes into the pattern's notes;
   // sub: the SUB whose strip shows (section 19); sband: a SUB being drawn; sedit: a SUB's box being moved or resized
   roll: { fold: 0, chord: 0, view: 0, tool: 0, snap: 1, sel: [], selKey: '', pat: null, clip: null, band: null, lane: -1, ltool: 0, lline: null, zoom: { notes: { x: 0, y: 0 }, drum: { x: 0, y: 0 }, sung: { x: 0, y: 0 } }, xs: 0, lz: 0, sub: 0, sband: null, sedit: null, tap: null },
-  arrange: { at: 0, view: 0 }, // view 0 ARRANGE, 1 PERFORM (14.3)
+  arrange: { at: 0 },
   table: { set: 0, frame: 0, tool: 0, harm: Array(16).fill(0), view: 1, aim: false, page: 0, fresh: false, layer: 0, zNow: 0 }, // (layer: GRID's layer of Z looked at when the operator does not play the set)
   voiceThroat: 0,
   sample: { loops: [], loopsOf: -1, loopAt: 0, cat: null, sel: null, q: '', last: 60, chopBy: 0 },
   audio: { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }, // AUDIO (section 44): the clip chosen, the frames selected, the effect APPLY renders, GAIN's dB, the recorder's bars
   mix: { insertTrack: -1, slot: 0, busy: 0, smart: null, sel: null, ab: null, view: 0 }, // view: the strips (0) or THE STAGE (1); smart: SMART MIX's report, open; busy: it is rendering; sel, ab: the desk's (desk.js)
-  perform: { held: {}, targets: {}, remix: { mode: null, len: 2, hold: 0, target: -1, mix: 100, seed: 1, t0: 0, seen: 0, bars: 1, slice: 0, amount: 50, edit: 0 }, motion: null, set: 0, slide: 0, open: -1 }, // set: which bars a PERFORM row shows; open: the row opened to all
+  remix: { mode: null, len: 2, hold: 0, target: -1, mix: 100, seed: 1, t0: 0, seen: 0, bars: 1, slice: 0, amount: 50, edit: 0 },
   band: { genre: null, seed: 1, amount: 50, sort: 'FAMILY', desc: 0, q: '', members: [1, 1, 1, 1], length: 'FULL', lyric: '' }, // amount: MIX IN's; members, length, lyric: NEW SONG's (28)
   slider: { crossings: {}, comparing: false,
     genre: 'JAZZ', blendGenre: '', blendAmount: 0, position: 0, seed: 1,
@@ -35,7 +35,7 @@ const SHAPE = {
   // touched; down: the pads held, each with the note it plays; grip: counts the touches, so each is one step of undo
   controls: { knobs: 8, pads: 32, steps: 16, path: 'Track > Sound', page: 0, shows: 'knobs', row: 0, bar: 0, mode: 'play',
     held: /** @type {number[]} */ ([]), down: /** @type {{ k: number, n: number }[]} */ ([]), grip: 0, said: '', spoke: 0 },
-  room: { id: '', title: '', genre: '', tab: 'ALL', ab: 0, ran: /** @type {string[]} */ ([]), step: 0, phase: 'goal', lesson: 1, t0: 0, touches: 0, keys: 0, tries: 0, done: /** @type {boolean[]} */ ([]), busy: 0, said: '', focus: /** @type {string[]} */ ([]), prev: /** @type {string | null} */ (null), track: 0, prog: -1, finished: 0, take: 0, moves: 0, sel: -1, rolls: 0, progs: /** @type {Record<number, number>} */ ({}), praise: '', won: 0, pre: 0, paused: 0, coach: 'guide' }, // STUDIOS: the room open, its lesson's step and phase (goal, show, do, recap), what this try took (os/app/rooms.js)
+  room: { id: '', title: '', genre: '', tab: 'ALL', ab: 0, ran: /** @type {string[]} */ ([]), step: 0, phase: 'goal', lesson: 1, t0: 0, touches: 0, keys: 0, tries: 0, done: /** @type {boolean[]} */ ([]), busy: 0, said: '', focus: /** @type {string[]} */ ([]), prev: /** @type {string | null} */ (null), track: 0, prog: -1, finished: 0, take: 0, moves: 0, sel: -1, rolls: 0, progs: /** @type {Record<number, number>} */ ({}), praise: '', won: 0, goes: 0, part: 0, cheer: 0, hand: 0, pre: 0, paused: 0, coach: 'guide' }, // STUDIOS: the room open, its lesson's step and phase (goal, show, do, recap), what this try took (os/app/rooms.js)
   course: { open: 0, shown: '', mark: -1, target: null, marks: /** @type {any[]} */ ([]), mends: /** @type {any[]} */ ([]), lines: /** @type {string[]} */ ([]), ok: 0, checked: 0 }, // COURSES (54.1): the card open or tucked, the voices shown on NOTES, the last check's marks and its lines
   // MIDI out and the clock (section 60): the page's tab (0 ZONES, 1 OUT, 2 CLOCK); each port's device (a browser's) and
   // offset (ms), the ports the clock goes to; the clock's source (0 the machine's, 1 MIDI in or the host) and its input

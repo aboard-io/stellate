@@ -108,6 +108,37 @@ StringMode stringMode(int key, int n, int profile = 0);
 // range is there and every velocity step moves the level alike. Between, a blend
 double touchSpeed(double vel, double key, double response, int profile = 0);
 
+// ---- OPEN STRINGS: a key taken apart, for a model that keeps every string moving by itself and lets things touch it
+// (PreparedStrings.h). The same tables and the same key as the grand's own voice: each string's partials, the bridge
+// between them, the two sideways motions, the damper, and what the blow does to the case and the board
+struct OpenKey {
+    Key key;
+    double f0, mass;          // Hz before stiffness; a partial's mass on one string, kg
+    double bridge;            // pi T / L: a partial's force on the bridge a metre, over its number
+    double h2, h3;            // the bridge's own way with partials 2 and 3
+    double cents[3], hit[3];  // each string's pitch off the key's, and how hard the hammer meets it (they add up to the strings)
+    double knock[9], release[9], knockPow, forceRef, board, boardPow; // the case by band, linear, at a blow and at a key let go; the board's share of the hammer's newtons
+    double body, gain;        // the board's lift under the strings, and the output's trim
+};
+struct OpenPartial {
+    double w[3], loss;        // each string's, radians a second, and what a string alone loses, 1/s
+    double epsR, epsI;        // the bridge between the unison's strings, 1/s
+    double force;             // newtons on the bridge a metre, with its sign
+    double side, sideW, sideLoss, side2, side2W, side2Loss, side2Turn; // the two sideways motions: level, radians a second, loss, the second's turn
+    double damper;            // the damper's loss, 1/s
+};
+OpenKey openKey(int key, const Settings& s);
+OpenPartial openPartial(const OpenKey& k, int n); // n from 1
+// the board and the case themselves, the same for every key
+constexpr int OPEN_BODY = 12, OPEN_CASE = 9, OPEN_BOARD = 12, OPEN_SPREAD = 3;
+struct OpenBoard {
+    double bodyHz[OPEN_BODY], bodyQ[OPEN_BODY], bodyGain[OPEN_BODY];
+    double caseHz[OPEN_CASE], caseQ;
+    int modes; double hz[OPEN_BOARD], t60[OPEN_BOARD], level[OPEN_BOARD]; // (the level linear)
+    double spreadMs[OPEN_SPREAD];
+};
+OpenBoard openBoard();
+
 #ifdef PIANO_FIT
 } // namespace piano
 } // namespace s88

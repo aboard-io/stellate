@@ -17,6 +17,7 @@
 #include "Needleplate.h"
 #include "Pegwheel.h"
 #include "Pendulum.h"
+#include "PreparedPiano.h"
 #include "Pipes.h"
 #include "Quills.h"
 #include "Singwheel.h"
@@ -133,6 +134,19 @@ inline const Solid pendulum_parts[] = {
     { Solid::BOX, 0.f, 0.f, 30.f, 7.6f, 2.8f, 11.6f },
     { Solid::BOX, 0.f, 1.f, 6.f, 22.f, 3.4f, 7.f },
 };
+inline const Solid piano_parts[] = {
+    { Solid::BOX, -52.f, 0.f, 5.f, 18.f, 80.f, 13.f },
+    { Solid::BOX, -17.f, 0.f, 5.f, 52.f, 78.f, 16.4f },
+    { Solid::BOX, 15.f, -8.f, 5.f, 12.f, 64.f, 16.4f },
+    { Solid::BOX, 27.f, -14.f, 5.f, 12.f, 52.f, 16.4f },
+    { Solid::BOX, 39.5f, -20.5f, 5.f, 13.f, 39.f, 16.4f },
+    { Solid::BOX, 53.f, -25.5f, 5.f, 14.f, 29.f, 16.4f },
+    { Solid::CYLINDER, 46.f, 26.f, 0.f, 6.4f, 23.f },
+    { Solid::BOX, 46.f, 26.f, 23.f, 28.f, 25.f, 4.f },
+    { Solid::BOX, 0.f, -39.6f, 0.f, 122.f, 2.4f, 26.6f },
+    { Solid::BOX, -28.f, 39.6f, 0.f, 66.f, 2.4f, 26.6f },
+    { Solid::BOX, -43.6f, 0.f, 5.f, 3.f, 78.f, 21.f },
+};
 inline const Solid pipes_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 13.2f, 1.8f },
     { Solid::BOX, -11.4f, 0.f, 0.f, 1.6f, 2.2f, 45.f },
@@ -203,7 +217,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 27;
+constexpr int KINDS = 28;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -241,6 +255,8 @@ inline const Kind KIND[KINDS] = {
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
       pendulum_parts, 7, []() -> Thing* { return new Pendulum(); } },
+    { "piano", dials::piano::LIST, 4, 124.f, 82.f, 27.f, 60000.f, 1, 1,
+      piano_parts, 11, []() -> Thing* { return new PreparedPiano(); } },
     { "pipes", dials::pipes::LIST, 11, 27.f, 27.f, 149.f, 5200.f, 0, 1,
       pipes_parts, 4, []() -> Thing* { return new Pipes(); } },
     { "quills", dials::quills::LIST, 12, 68.f, 27.f, 30.f, 1900.f, 0, 1,

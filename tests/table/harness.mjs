@@ -65,7 +65,7 @@ export const peak = ({ L, R }) => { let p = 0; for (const b of [L, R]) for (cons
 export const swell = ({ L, R }, every = 64) => Array.from({ length: Math.floor(L.length / every) }, (_, k) => rms({ L, R }, k * every, (k + 1) * every));
 /** how strongly a list swings at a frequency, against its middle: 0 not at all. rate: values a second */
 export const swing = (list, hz, rate) => { let re = 0, im = 0, sum = 0; list.forEach((v, i) => { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / list.length), a = 2 * Math.PI * hz * i / rate; re += v * w * Math.cos(a); im += v * w * Math.sin(a); sum += v * w; }); return 2 * Math.hypot(re, im) / Math.max(1e-9, sum); };
-const same = (a, b, upTo = 0) => { let d = 0; const n = Math.min(a.L.length, b.L.length); for (let i = 0; i < n; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i]), Math.abs(a.R[i] - b.R[i])); assert(d <= upTo, 'they differ by ' + d); };
+export const same = (a, b, upTo = 0) => { let d = 0; const n = Math.min(a.L.length, b.L.length); for (let i = 0; i < n; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i]), Math.abs(a.R[i] - b.R[i])); assert(d <= upTo, 'they differ by ' + d); };
 
 /** a table with the thing on it as it is most used: the track sung into it if anything goes in, and the way out */
 export const usual = (name, set = {}) => {
@@ -74,6 +74,8 @@ export const usual = (name, set = {}) => {
 };
 
 /** what every thing has to do, whoever made it */
+// o.near: how far two block sizes may differ, where a thing rings so long that it magnifies the last digit of what is led into it (that
+// alone differs by 1e-7). It then has a test of its own that without anything led in it is the same to the last digit
 // o.air: what it does depends on what was played into it before, which a song begun in its middle cannot know
 export function standard(name, o = {}) {
   const k = load(name).thing, note = 'note' in o ? o.note : 48, mine = set => usual(name, { ...o.set, ...set });
@@ -81,7 +83,7 @@ export function standard(name, o = {}) {
   test(name + ': the same twice, in blocks of any size, and after a jump', async () => {
     const go = async blocks => (await start(mine(), { note })).render(3, blocks);
     const a = await go([128]);
-    same(a, await go([128])); same(a, await go([64]), 2e-6); same(a, await go([128, 32, 256, 16]), 2e-6);
+    same(a, await go([128])); same(a, await go([64]), o.near || 2e-6); same(a, await go([128, 32, 256, 16]), o.near || 2e-6);
     assert(peak(a) < 4, 'its peak is ' + peak(a));
     // (a song begun at bar 7 of 8: in the middle of a round, everything stands where it would have come to. A bar is 2 seconds)
     const hand = o.air ? null : note;

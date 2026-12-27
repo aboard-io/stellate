@@ -20,8 +20,6 @@ To put a picture of the Library in the video:
 2. Click **Pictures**.
 3. Click a group, such as **Patterns**.
 4. Click a picture in the list.
-   It appears under the list.
-5. Click **Add to this scene**.
    It is in a scene of the video.
 
 **Video** has the same pictures under **Moving patterns**. [Video](video.md#adding-a-picture-and-words) explains how to place one.

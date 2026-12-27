@@ -36,7 +36,7 @@ Table: No sound, while the song plays
 | A track is on solo. | Click each **S** that is in colour. |
 | The track is silenced. | Click its **M**. |
 | The track has no notes in this part. | Click **Add notes here** in the tab **Clip**. |
-| The song has ended. | Click **Back to the start** in the bar. |
+| The song has ended. | Click **Back to start** in the bar. |
 
 To find the cause when the table does not help:
 
@@ -87,7 +87,7 @@ Table: A song that is missing
 
 To move a song out of a browser where you found it:
 
-1. Choose **Save as a disk** in the menu of the song.
+1. Choose **Save as disk** in the menu of the song.
 2. Go to the browser where you want the song.
 3. Choose **Open a file** in the menu of the song.
    The browser asks for the file.
@@ -163,13 +163,13 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-A MIDI keyboard plays the chosen track when it is turned on in **Perform**.
+A MIDI keyboard plays the chosen track when it is turned on in **Devices**.
 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Click the name of the track that it is to play.
-3. Click the name of the song in the bar, and choose **Perform**.
+3. Open **Devices** and press **More** in the box with the keys.
 4. Turn on **MIDI keyboard**.
    The browser asks whether the page can use MIDI.
 5. Allow it.

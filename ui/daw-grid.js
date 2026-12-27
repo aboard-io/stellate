@@ -53,15 +53,16 @@ const pile = (list, tall, phone) => {
     // Count the gaps at column breaks before giving spare rows to the flexible shapes.
     const needs = r => { let n = 1, at = 0; for (const d of down) { if (at + d > r) { n++; at = 0; } at += d; } return n; };
     const beside = phone ? 2 : needs(tall);
-    const shaped = lines.flatMap((q, i) => q.rise && !q.units ? [i] : []);
+    // (an envelope grows from the two lines that it has at least)
+    const shaped = lines.flatMap((q, i) => q.rise && (!q.units || q.grows) ? [i] : []);
     if (shaped.length) {
       let rise = phone ? 1 : Math.min(4, tall);
       while (true) {
-        for (const i of shaped) down[i] = rise;
+        for (const i of shaped) down[i] = Math.max(lines[i].units || 1, rise);
         if (rise === 1 || needs(tall) <= beside) break;
         --rise;
       }
-      for (const i of shaped) lines[i].rise(rise);
+      for (const i of shaped) lines[i].rise(down[i]);
     }
     let rows = phone ? across(lines) : Math.max(...down, Math.ceil(down.reduce((a, b) => a + b, 0) / beside));
     while (!phone && rows < tall && needs(rows) > beside) rows++;

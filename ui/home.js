@@ -9,7 +9,7 @@ const does = {
   toggle_play: () => g().play(),
   open_instrument: a => { g().U.t = a.track; page().enter('room:face'); },
   /** a line of its own for a knob of the instrument, in Movement */
-  add_auto_lane: a => { const p = a.host; if (p && C.exec('auto.add', { track: a.track, param: p.id, label: p.label, lo: p.lo, hi: p.hi, name: g().nice(window.S88.song.tracks[a.track].name) + ' ' + p.label })) { g().U.t = a.track; g().U.tab = 'moves'; g().paint(); g().say(msg('app-has-a-line-in-movement', { name: p.label })); } },
+  add_auto_lane: a => { const p = a.host; if (p && C.exec('auto.add', { track: a.track, param: p.id, label: p.label, lo: p.lo, hi: p.hi, name: g().nice(window.S88.song.tracks[a.track].name) + ' ' + p.label })) { g().U.t = a.track; g().U.tab = 'lines'; g().U.shut = false; g().paint(); g().say(msg('app-has-a-line-in-movement', { name: p.label })); } },
 };
 window.S88SplHome = {
   act: a => (does[a.do] ? does[a.do](a) : window.S88Faults.warn('the page has no ' + a.do)),
@@ -27,7 +27,7 @@ function question(q, yes, line) {
 }
 let frame = 0;
 /** where each place a command can name (ui/os/app/pages.js) is on this page: a tab of the editor @type {Record<string, string>} */
-const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'moves', mix: 'effects', fx: 'mix', vid: 'video', video: 'video' };
+const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'lines', mix: 'effects', fx: 'mix', vid: 'video', video: 'video' };
 // (what the commands ask of the page showing them: ui/os/host/host.js)
 window.S88Host.use({
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
@@ -82,12 +82,12 @@ function prepare(g) {
   const first = !demo && !link && !last && !root.S88Daw.hasDraft && !root.__JUCE__;
   const resume = last && !demo && (!link || last.address === link) &&
     (last.song === root.S88.song.id || (!root.S88Daw.hasDraft && last.empty));
-  const address = link || (resume && last.address) || '';
+  const address = link || (resume && (last.address || (last.tab === 'moves' && !last.shut && 'room:remix/in'))) || '';
   const u = g.U;
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;
     if (Number.isInteger(last.k) && root.S88.song.sections[last.k]) u.k = last.k;
-    if (['sound','notes','effects','chords','mix','moves','video','lines'].includes(last.tab)) u.tab = last.tab;
+    if (['sound','notes','effects','chords','mix','video','lines'].includes(last.tab)) u.tab = last.tab;
     if (last.small === (innerWidth < 700)) u.shut = !!last.shut;
     if (address) history.replaceState(null, '', '#' + address);
   }

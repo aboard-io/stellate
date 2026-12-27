@@ -29,7 +29,7 @@ try {
   await p.keyboard.press('ArrowRight'); await settle(); assert.deepEqual(await row(3), [11, 15]); await p.keyboard.press('ControlOrMeta+d'); await settle(); assert.deepEqual(await row(3), [11, 15, 16, 20]); await p.keyboard.press('Delete'); await settle(); assert.deepEqual(await row(3), [11, 15]);
   const [lx, ly] = await at(11, 3), lb = await k('loud').boundingBox(); await k('row3').click(); await settle(); await p.mouse.click(lx, lb.y + lb.height - 12); await settle(); assert((await pat()).find(n => n.n === 3 && n.s === 11).v < 50, 'quieter, from the lane'); await tool('7', 'roll.loudness'); await drag([lx, ly], [lx, ly - 40]); assert((await pat()).find(n => n.n === 3 && n.s === 11).v > 50);
   await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Fill every beat' }).click(); await settle(); assert.deepEqual(await row(3), [0, 4, 8, 12, 16, 20, 24, 28]); await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Shift a step later' }).click(); await settle(); assert.deepEqual((await row(3))[0], 1); await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Clear the row' }).click(); await settle(); assert.deepEqual(await row(3), []);
-  await tool('2', 'roll.draw'); await k('length').click(); await p.getByRole('menuitem', { name: /^Twice as long/ }).click(); await settle(); assert.equal((await pat()).length, n0.length * 2); for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the drums, undone');
+  await tool('2', 'roll.draw'); await k('length').click(); await p.getByRole('menuitem', { name: /^Double length/ }).click(); await settle(); assert.equal((await pat()).length, n0.length * 2); for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the drums, undone');
   await k('c3.2').click(); await settle(); const top = await ev(() => { const r = document.querySelector('.roll'); r.scrollTop = 180; return [...document.querySelectorAll('.nekey')].slice(0, 9).map(e => window.S88.NOTE_NAMES.length && e.getAttribute('aria-label')); }), len = await ev(() => { const U = window.S88Daw.ui, s = window.S88.song, sc = s.scenes.find(x => x.id === s.sections[U.k].scene); return s.tracks[U.t].patterns[sc.pats[U.t]].len; }), m0 = await pat(), put = (s, r) => cell(s, r, 15, len), mine = () => pat().then(l => l.filter(n => !m0.some(q => q.s === n.s && q.n === n.n)).map(n => [n.s, n.l]).sort((a, b) => a[0] - b[0])); assert(top[0]);
   await drag(await put(2, 15), await put(9, 15)); assert.deepEqual(await mine(), [[2, 8]], 'the pencil draws a length'); await tool('5', 'roll.scissors'); await p.mouse.click(...await put(5.5, 15)); await settle(); assert.deepEqual(await mine(), [[2, 4], [6, 4]]); await tool('6', 'roll.glue'); await p.mouse.click(...await put(3, 15)); await settle(); assert.deepEqual(await mine(), [[2, 8]]);
   await tool('1', 'roll.select'); await p.keyboard.down('Alt'); await drag(await put(4, 15), await put(4, 17)); await p.keyboard.up('Alt'); assert.deepEqual(await mine(), [[2, 8], [2, 8]], 'Alt copies'); { const c = (await pat()).find(n => n.s === 2 && n.n === 79) || {}, key = await ev(() => document.querySelectorAll('.nekey')[17].getAttribute('aria-label')); assert.deepEqual([c.n, key], [79, 'G5'], 'a copy lands in the row under the pointer'); } await k('snap').selectOption('Off'); await settle(); await drag(await put(4, 17), await put(4.4, 17)); assert((await pat()).some(n => n.o > 20), 'off the grid'); await k('snap').selectOption('Step'); await settle(); await tool('2', 'roll.draw');
@@ -45,7 +45,7 @@ try {
   // a sound from the list
   await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await undo(); await same('a sound chosen is one step');
   // a part, copied to vary: the first stays as it was
-  await k('sec2').click(); await settle(); await k('sec2.menu').click(); await p.getByRole('menuitem', { name: /Copy to vary/ }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
+  await k('sec2').click(); await settle(); await k('sec2.menu').click(); await p.getByRole('menuitem', { name: 'Duplicate', exact: true }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
   // the editor's grid: one height for every tab that goes sideways, every card on whole columns, the row full, no control on another
   const grid = () => {
     const B = document.querySelector('.grid-lay'), r = B.getBoundingClientRect(), style = getComputedStyle(B), gap = parseFloat(style.columnGap);
@@ -68,7 +68,7 @@ try {
   };
   {
     const heights = new Set();
-    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'moves'], [3, 'video']]) {
+    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'video']]) {
       await p.evaluate(t => { window.S88Daw.ui.t = t; }, t); await tab(name); await settle(); await settle();
       const seen = await ev(grid);
       if (seen.sideways) heights.add(seen.height);
@@ -86,7 +86,7 @@ try {
       .filter(e => { const q = e.getBoundingClientRect(); return q.width && out(q); })
       .map(e => (c.querySelector('h3')?.textContent || 'card') + ': ' + (e.textContent || e.getAttribute('aria-label') || e.tagName).slice(0, 20));
   });
-  for (const id of ['chords', 'mix', 'moves', 'effects', 'sound']) { await tab(id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
+  for (const id of ['chords', 'mix', 'effects', 'sound']) { await tab(id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
   await same('looking changes nothing');
   // more opens sideways, on every sound: nothing is under the drawer's edge
   const flat = async why => { await settle(); assert(await ev(() => { const b = document.querySelector('.body'); return b.scrollHeight - b.clientHeight; }) < 2, why + ': sideways only'); assert.deepEqual(await ev(spills), [], why); };

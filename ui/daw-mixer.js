@@ -1,7 +1,8 @@
 // THE MIXER: a strip for every track, then the buses, each with its colour, and at the right, always in view, the master. Every
 // strip has the same things at the same heights: where it goes, its effects, its sends, pan, M, S and record, a tall fader
 // beside its meter, the level in dB, and its name at the foot. A + adds an effect, a send or a bus (docs/DAW.md). A phone has a row for each instead, their faders one
-// under the other from one edge, and a row that is pressed opens its strip. The menu in the dock's head has the console, which
+// under the other from one edge, and a row that is pressed opens its strip. In the dock's head, on a phone over the rows, are A and B,
+// the mix as it was when the mixer was opened and as it is since, and a menu with the console, which
 // shows what the strips do not: the console and its room, and where each track goes. Defines window.S88DawMixer: a function of the page's helpers (g).
 (function () {
 'use strict';
@@ -30,16 +31,24 @@ let wayDeep = ROW;
 
 /** a channel's own name in the page: a track, one drum of its kit, a bus or the master */
 const idOf = at => at.g === -1 ? 'master' : at.t == null ? 'bus' + at.g : 't' + at.t + (at.pad != null ? '.' + at.pad : '');
-/** one effect of a strip: its light, and its name, which opens it */
+/** one effect of a strip: its light, and its name, which opens it and which is a bar for how much of it is heard, as a send is */
 function insert(x, slot, at, name) {
-  const on = x.on !== 0, id = idOf(at), text = g.fxName(x);
+  const on = x.on !== 0, id = idOf(at), text = g.fxName(x), place = pathOf(at);
   const open = () => { if (at.pad != null) return openDrum(at.t, at.pad); U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('sound', at.t); else TR.openBus(at.g < 0 ? 'master' : 'bus' + at.g); };
+  const bar = range({ id: `mx${id}.fx${slot}`, song: place && [...place, 'inserts', slot, 'mix'].join('.'), label: text, about: msg('mixer-effect-of', { effect: text, track: name }), max: 100, def: M.insert({ type: x.type }).mix, value: x.mix ?? 100,
+    color: INK, format: v => W.S88Units.percent(v), short: v => (v < 100 ? Math.round(v) : ''), set: (value, drag) => act('insert.mix', { ...at, slot, value: Math.round(value) }, drag), done: paint, open });
+  bar.setAttribute('aria-label', msg('mixer-effect-of', { effect: text, track: name }));
+  bar.addEventListener('contextmenu', e => {
+    e.preventDefault(); e.stopPropagation();
+    menu(bar, [W.S88FxFace.heading(x, S(), text), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-',
+      { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text });
+  });
   return h('div', { class: 'mxi' + (on ? '' : ' off') },
     h('button', { type: 'button', class: 'on', 'data-k': `mx${id}.on${slot}`, 'aria-pressed': String(on), 'aria-label': msg('mixer-effect-switch-on-track', { effect: text, track: name }), title: on ? msg('mixer-on') : msg('mixer-off'),
-      onclick: () => act('insert.bypass', { ...at, slot }) }, h('u')),
-    h('button', { type: 'button', class: 'nm', 'data-k': `mx${id}.fx${slot}`, title: text, onclick: open,
-      oncontextmenu: e => { e.preventDefault(); menu(e.currentTarget, [window.S88FxFace.heading(x, S(), text), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text }); } }, whole(text)));
+      onclick: () => act('insert.bypass', { ...at, slot }) }, h('u')), bar);
 }
+/** where a channel's own things are in the song. The master's effects are in the mix */
+const pathOf = at => (at.t == null ? (at.g < 0 ? ['mix'] : ['buses', at.g]) : ['tracks', at.t, ...(at.pad != null ? ['kit', at.pad, 'strip'] : [])]);
 /** the effects of a strip, and after the last of them the place for another */
 function inserts(list, at, name) {
   const used = (list || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x));
@@ -94,6 +103,9 @@ const eachDrum = o => {
   const open = TR.kits.has(o.at), name = o.name;
   return h('button', { type: 'button', class: 'pl-b pl-q eachdrum', 'data-k': `mxt${o.at}.kit`, 'aria-expanded': String(open), 'aria-label': msg('track-each-drum', { name }), style: { '--c': o.c }, onclick: () => TR.openKit(o.at) }, icon(open ? 'down' : 'fwd', 16), msg('mixer-each-drum'));
 };
+/** over the strip of a phone: every channel by its sign, so that the next one is a press away */
+const others = (all, open) => h('div', { class: 'mxgo', role: 'group', 'aria-label': msg('mixer-all-channels'), 'data-scroll': 'channels' }, all.map(o =>
+  h('button', { type: 'button', 'data-k': 'go' + o.id, 'aria-pressed': String(o === open), 'aria-label': msg('mixer-open-channel', { name: o.name }), title: o.name, style: { '--c': o.c }, onclick: () => one(o) }, icon(o.sign, 18))));
 /** the strip of one channel fills a phone, until one goes back to all of them */
 const one = o => { o.choose(); U.strip = o.id; paint(); };
 /** the button that says where a strip goes, and gives the other places */
@@ -149,6 +161,7 @@ const plusBus = () => (S().buses || []).length < M.MAX_BUSES && h('button', { ty
 /** a row of every strip, shown or put away */
 const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
 function draw(box) {
+  A.mixBegins?.();
   const small = box.clientWidth < 640, high = box.clientHeight - 14, s = S(), had = s.buses || [];
   const strips = [...s.tracks.map((q, t) => [q, { t }]), ...had.map((q, i) => [q, { g: i }]), [s.mix || {}, null], ...s.tracks.flatMap((q, t) => TR.isKit(t) && TR.kits.has(t) ? TR.drumsOf(t).map(pad => [q.kit[pad].strip || {}, { t, pad }]) : [])];
   places = 1 + Math.max(...strips.map(([q]) => (q.inserts || []).filter(busy).length));
@@ -176,24 +189,32 @@ function draw(box) {
     const open = [...list, ...over, last].find(o => o.id === U.strip);
     if (!open) see();
     return box.replaceChildren(h('div', { class: 'mxwrap small' },
-      open ? [back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
+      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others([...list, ...over, last], open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
         : h('div', { class: 'mxall lines', 'data-scroll': 'mixer' },
-          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.console', onclick: () => { U.console = true; paint(); } }, icon('mixer', 16), msg('daw-console')),
+          h('div', { class: 'mxtop' }, compare(), more()),
           list.map(o => [line(o), o.kit && eachDrum(o)]), h('hr'), over.map(line), plusBus(), h('hr'), line(last))));
   }
   box.replaceChildren(h('div', { class: 'mxwrap' }, h('div', { class: 'mxall', 'data-scroll': 'mixer' }, list.map(o => strip(o, show))), h('div', { class: 'mxbuses', 'data-scroll': 'buses' }, over.map(o => strip(o, show)), plusBus()), h('div', { class: 'mxlast' }, strip(last, show))));
   see();
 }
 const back = (name, go) => h('button', { type: 'button', class: 'pl-b pl-q mxback', 'data-k': 'mx.back', onclick: go }, icon('back1', 16), name);
+/** the mix as it was when the mixer was opened, A, and as it has been made since, B: a press changes from one to the other */
+function compare() {
+  const now = window.S88App.U.mix.ab?.cur ?? 1;
+  return h('div', { class: 'pl-seg mxab', role: 'group', 'aria-label': msg('mixer-compare') }, [msg('mixer-compare-a'), msg('mixer-compare-b')].map((label, v) =>
+    h('button', { type: 'button', 'data-k': 'mx.' + 'ab'[v], 'aria-pressed': String(now === v), 'aria-label': label, title: label, onclick: () => { act('mix.ab', { v }); paint(); } }, 'AB'[v])));
+}
+/** what is done to the whole mix */
+const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
+  { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
+  { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 let seen = { ins: true, snd: true }, at = '';
 function tools() {
   const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, name);
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
-  return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)),
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
-      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18))];
+  return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)), compare(), more()];
 }
-return { draw, tools, says: () => [seen.ins, seen.snd, !!U.console].join() };
+return { draw, tools, says: () => [seen.ins, seen.snd, A.U.mix.ab?.cur, !!U.console].join() };
 };
 })();

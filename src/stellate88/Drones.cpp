@@ -75,8 +75,9 @@ void control(Mem m, const Ctl& c, bool first) {
     }
     S.held = c.held;
     if (S.held) S.rest = float(.12 * sr); // (the bag gives for a moment after the fingers stop: a gap in the tune is not one in the drones)
-    S.kUp = float(1 / ((o.env.a < 5 ? 5 : o.env.a) * .001 * sr));
-    S.kDown = float(1 - s88m::exp(-4.6 / ((o.env.r < 30 ? 30 : o.env.r) * .001 * sr)));
+    const Breath breath = breathOf(c);
+    S.kUp = float(1 / ((breath.a < 5 ? 5 : breath.a) * .001 * sr));
+    S.kDown = float(1 - s88m::exp(-4.6 / ((breath.r < 30 ? 30 : breath.r) * .001 * sr)));
     S.gT = .30f * clip(c.pos, 0, 1); S.hissG = clip(o.breath / 100, 0, 1);
     if (first) S.g = S.gT;
     // ---- whose they are

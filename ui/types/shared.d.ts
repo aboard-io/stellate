@@ -156,7 +156,7 @@ interface VseModule {
 /** a word over the notes (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
 interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number[] }
 /** the page's buffer (ui/sound-buffer.js) */
-interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; look(q: { wall: number; behind: number; heard: boolean; rest: boolean }): void }
+interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; ready(hand: boolean): number; look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
   readonly guestCount?: number;
   compare?(reset: () => void): {
@@ -184,6 +184,7 @@ interface S88WebApi {
   output?(): AudioWorkletNode | null;
   /** how much sound is kept ready, and the gaps counted (ui/sound-buffer.js) */
   soundBuffer?(): SoundBuffer | null;
+  latency?(): number; ahead?(): number;
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;

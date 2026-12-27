@@ -1,0 +1,16 @@
+64 vague asks, on a phone, the ones worked with
+found with the first words                  64
+found on the first screen, first words      62
+found at all                                64
+searches that gave nothing                  0
+taken in                                    60
+found, and could not be taken in            4
+refusals                                    4
+motions for each ask                        3.1
+scrolls for each ask                        0.0
+keys for each ask                           9.3
+rows for each ask                           2.6
+seconds for each ask                        7.6
+of 130 things called by name, in sight      128
+not found: none
+found and stuck: save as mp3 (song.export: Nothing here can render a song), record my voice (audio.record: Make this an AUDIO track first), fix timing (sel.quantize: Select some notes first), copy and paste (sel.copy: Select some notes first)

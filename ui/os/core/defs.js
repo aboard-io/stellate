@@ -314,10 +314,6 @@ D.waveFn = (w, shape = 0, partials) => {
 };
 D.LFO_DIVS = pref('LFO_DIVS', ['FREE', '1/32', '1/16 T', '1/16', '1/16 DOT', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2 T', '1/2', '1/2 DOT', '1 BAR', '2 BARS', '3 BARS', '4 BARS', '8 BARS', '16 BARS', '32 BARS']);
 D.SYNCS = pref('SYNCS', ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32', '1/4 T', '1/8 T', '1/16 T', '1/8 DOT']);
-// a move's time, in the order they are shown (the TRANSITION's lengths too: a quarter bar up to eight bars)
-D.SMOOTH = ['JUMP', 'STEP', '1/4', '1/2', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
-D.SMOOTH_SHORT = ['JUMP', 'STEP', '1/4', '1/2', '1 B', '2 B', '4 B', '8 B'];
-D.SMOOTH_TIP = ['Changes land at once', 'Changes land on the next 16th', 'Glide over a beat', 'Glide over half a bar', 'Glide over one bar', 'Glide over two bars', 'Glide over four bars', 'Glide over eight bars'];
 D.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 D.CONDS = pref('CONDS', ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL']);
 D.DIVS = pref('DIVS', ['1/8', '1/16', '1/32', '1/8 T', '1/16 T']);

@@ -21,9 +21,10 @@ window.S88Rooms.made.decks = async (el, g) => {
 
   // ======================================================================= the songs
   const load = (k, id, a, name) => { act(id, { deck: k, ...a }); if (name) g.say(msg('decks-getting-ready', { name })); draw(); };
-  const songs = (at, k) => menu(at, [{ label: nice(M.song.name), note: msg('decks-the-song-that-is-open'), go: () => load(k, 'dj.load', { genre: '' }) }, { label: msg('decks-a-new-song-by-genre'), note: D.genres().length, go: () => menu(at, [{ head: msg('decks-written-for-this-deck') }, ...D.genres().map(x => ({ label: nice(x), go: () => load(k, 'dj.load', { genre: x }, nice(x)) }))], { label: msg('decks-genres') }) },
+  const tens = x => x && Math.floor(x.bpm / 10) * 10;
+  const songs = (at, k) => menu(at, [{ label: msg('decks-this-song'), go: () => load(k, 'dj.load', { genre: '' }) }, { label: msg('decks-a-new-song-by-genre'), sub: true, go: () => menu(at, [{ head: msg('decks-written-for-this-deck') }, ...D.genres().map(x => ({ label: nice(x), go: () => load(k, 'dj.load', { genre: x }, nice(x)) }))], { label: msg('decks-genres') }) },
     ...(kept.length ? [{ head: msg('decks-yours') }, ...kept.map(n => ({ label: nice(n), go: () => load(k, 'dj.kept', { deck: k, name: n }, nice(n)) }))] : []),
-    { head: msg('decks-songs-by-tempo') }, ...index.slice().sort((a, b) => a.bpm - b.bpm).map(x => ({ label: nice(x.name), note: msg('app-bpm', { n: x.bpm }), go: () => load(k, 'dj.song', { file: x.file, name: x.name }, nice(x.name)) }))], { label: msg('decks-a-song-for-deck', { value: AB[k] }) });
+    ...index.slice().sort((a, b) => a.bpm - b.bpm).flatMap((x, i, l) => [tens(l[i - 1]) !== tens(x) && { head: msg('decks-tempos', { from: tens(x), to: tens(x) + 9 }) }, { label: nice(x.name), go: () => load(k, 'dj.song', { file: x.file, name: x.name }, nice(x.name)) }])], { label: msg('decks-a-song-for-deck', { value: AB[k] }) });
 
   // ======================================================================= a deck's panel, made again when what it says changes
   const stateOf = k => { const d = deck(k), o = deck(1 - k); return [d.state, d.name, d.playing, d.pitch, o.state, o.tempo, d.eq.low, d.eq.mid, d.eq.hi, d.vol].join('|'); }, was = ['', ''];

@@ -82,11 +82,11 @@ window.S88DawMixing = g => {
   const outs = at => { const cmd = own(at) + '.out', now = stripOf(at).out || 0, to = (value, m) => act(cmd, { ...at, value }, m);
     return [{ label: msg('daw-master'), on: !now, go: () => to(0) }, ...buses().map((_, k) => k).filter(k => at.g == null || k !== at.g && !A.busReaches(S(), k, at.g)).map(k => ({ label: name(k), on: now === k + 1, go: () => to(k + 1) })),
       buses().length < MOST && { label: msg('mixing-new-bus'), go: () => newBus({}, m => to(buses().length, m)) }]; };
-  const outMenu = (el, at, label) => menu(el, [{ head: msg('mixer-goes-to', { name: label }) }, ...outs(at)], { label: msg('mixer-where-goes', { name: label }) });
+  const outMenu = (el, at, label) => menu(el, [{ head: msg('mixer-output') }, ...outs(at)], { label: msg('mixer-where-goes', { name: label }) });
   /** where sound T can be put, as a list. The same places a drag has */
   const goes = (el, t) => { const tr = S().tracks[t], into = E.playsInto(S(), t), can = S().tracks.map((x, k) => k).filter(k => k !== t && !E.whyNotInto(S(), t, k));
-    menu(el, [{ head: msg('mixer-goes-to', { name: nice(tr.name) }) }, ...outs({ t }),
-      ...(can.length || into >= 0 ? [{ head: msg('mixer-it-plays') }, { label: msg('mixer-its-own-instrument'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) }, ...can.map(k => ({ label: msg('mixer-s-instrument', { name: nice(S().tracks[k].name) }), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) }))] : [])], { label: msg('mixer-where-goes', { name: nice(tr.name) }) }); };
+    menu(el, [{ head: msg('mixer-output') }, ...outs({ t }),
+      ...(can.length || into >= 0 ? [{ head: msg('midi-to') }, { label: msg('midi-own'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) }, ...can.map(k => ({ label: nice(S().tracks[k].name), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) }))] : [])], { label: msg('mixer-where-goes', { name: nice(tr.name) }) }); };
   /** the colours that a bus can have */
   const colours = k => h('div', { class: 'mxcolours', role: 'group', 'aria-label': msg('mixing-colour') }, M.COLORS.map((c, i) => { const said = msg('mixing-colour-' + c.toLowerCase()), on = buses()[k].color === c;
     return h('button', { type: 'button', style: { '--c': g.busHue(c) }, title: said, 'aria-label': said, 'aria-pressed': String(on), onclick: () => { P.closeMenu(); act('bus.color', { g: k, value: c }); paint(); }  }); }));

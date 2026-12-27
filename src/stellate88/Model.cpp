@@ -428,6 +428,8 @@ Mseg msegFrom(const Json& j) {
 Env envFrom(const Json& j, Env d) {
     if (!j.isObject()) return d;
     Env e { num(j, "a", d.a), num(j, "d", d.d), num(j, "s", d.s), num(j, "r", d.r) };
+    e.over = inum(j, "over", 0) != 0;
+    e.ring = inum(j, "ring", 0) != 0;
     e.m = msegFrom(j);
     return e;
 }

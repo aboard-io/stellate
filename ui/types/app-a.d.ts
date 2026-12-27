@@ -599,6 +599,8 @@ interface NotesParts {
 interface S88AppApi {
   /** notes that keep their rhythm and take a line's pitches (ui/os/app/notes.js) */
   shaped(notes: Note[], line: [number, number][], put: (step: number, n: number) => any, only?: number[]): [number, any][];
+  /** a set played by hand: what plays and what comes at the next bar (ui/os/app/live.js) */
+  live: { front: boolean; now(): any; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
   score: { about(s: any, a: any, other?: string): any; line(notes: any[], x: any): string; write(s: any, a: any): any;
     /** the chord and style under each bar, or null */ base(s: any): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
@@ -622,7 +624,7 @@ interface S88AppApi {
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
   /** the page that can render a song, for song.export (ui/export-page.js) */
   noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<any>; can(a: any): boolean; save(a: any): { files: string[] } };
-  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; lfoMoved(ops: any[]): any[]; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
+  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; lfoMoved(ops: any[]): any[]; envHeard(ops: any[]): any[]; sweepHeard(ops: any[]): any[]; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];
@@ -846,6 +848,10 @@ interface S88AppApi {
   leadVoice(s: Song): number;
   /** what makes room in the band for that voice; roles: each track's part in the mix */
   voiceRoomOps(s: Song, roles?: string[]): Op[];
+  /** the kick of a song: the first drum track that has one, and which of its drums it is (os/app/mix.js) */
+  kickOf(s: Song, but?: number): { key: number, keyPad: number } | null;
+  /** the mix as it is now is A, unless two are being compared already (os/app/desk.js) */
+  mixBegins(): void;
   redo(): string | null;
   undo(): string | null;
 }

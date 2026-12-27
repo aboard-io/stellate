@@ -1,4 +1,5 @@
-// The library beside the song, on a desk and on a phone: its list, its preview, its search and its keys.
+// The library beside the song, on a desk and on a phone: its list, its search and its keys. A pointer that rests on a name hears
+// it, a finger that is held on it too, and a press loads it.
 // SHOTS=folder keeps a picture of each kind of thing.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
@@ -87,7 +88,7 @@ for (const what of ['paint', 'renew', 'frame']) {
   assert(await p.evaluate(() => window.shelf.shut), 'the second Escape closes the library');
   await p.close();
 }
-// Two quick presses of a studio or a chapter that was found open it, though its preview has moved the row from under the pointer.
+// Two quick presses of a studio or a chapter that was found open it, once.
 for (const id of ['studio:acid', 'manual.acid']) {
   const p = await atFirst();
   await p.locator('.finder input[type=search]').fill('acid line');
@@ -96,37 +97,79 @@ for (const id of ['studio:acid', 'manual.acid']) {
     .catch(async () => assert.fail(id + ' is not open, but ' + await p.evaluate(() => location.hash)));
   await p.close();
 }
-// Two quick presses use the thing that is pressed, not the one before it. What is closed at once is not heard.
+// Two quick presses are one, with one Undo. What is closed at once is not heard, and a list that is swept over is silent.
 {
   const p = await atFirst();
   const field = p.locator('.finder input[type=search]');
   const row = n => p.locator('.finder .found [role=option]').filter({ hasText: n }).first();
-  await field.fill('marimba');
-  await row('Marimba').click();
-  await p.locator('.map-preview .go').waitFor();
+  const heard = () => p.evaluate(() => window.S88Surface.page.g.browse.on);
+  const song = () => p.evaluate(() => JSON.stringify(window.S88.song));
   await field.fill('acid');
   await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => { const l = [...document.querySelectorAll('.finder .found [data-id]')].map(e => e.dataset.id); return l.filter((x, i) => l.indexOf(x) !== i); }), [], 'nothing is found twice');
-  const name = await row('Acid').locator('b').textContent(), was = await p.evaluate(() => window.S88Surface.g?.U.t ?? 0);
-  await row('Acid').dblclick();
-  await p.waitForTimeout(2500);
-  const names = await p.evaluate(() => window.S88.song.tracks.map(t => t.patch?.name));
-  assert(!names.some(n => /marimba/i.test(n)), 'the thing before it was used: ' + [name, was, names]);
-  await field.fill('flute');
+  await field.fill('marimba model');
+  await row('Marimba, model').waitFor();
+  const was = await song(), names = () => p.evaluate(() => window.S88.song.tracks.map(t => t.patch?.name).join());
+  const first = await names();
+  await row('Marimba, model').dblclick();
+  await p.waitForFunction(was => window.S88.song.tracks.map(t => t.patch?.name).join() !== was, first);
   await p.waitForTimeout(400);
-  await row('Flute').click();
+  await p.evaluate(() => window.S88C.exec('edit.undo', {}));
+  assert.equal(await names(), first, 'one Undo');
+  // Swept over.
+  await field.fill('piano');
+  await row('piano').waitFor();
+  await p.waitForTimeout(700);
+  const log = await p.evaluateHandle(() => { const l = []; window.S88Surface.page.g.browse.watchHearing(on => l.push(on)); return l; });
+  for (const r of (await p.locator('.finder .found .row').all()).slice(0, 8)) await r.hover();
+  await p.mouse.move(900, 400);
+  await p.waitForTimeout(500);
+  assert.deepEqual(await log.jsonValue(), [], 'swept over, it is silent');
+  // Rested on: heard, and the next one at once. Gone: silent. The song is as it was.
+  const two = p.locator('.finder .found .row');
+  await two.nth(0).hover();
+  await p.waitForTimeout(120);
+  assert.equal(await heard(), '', 'too soon');
+  await p.waitForFunction(() => window.S88Audition.library.peak() > 0.002);
+  assert.equal(await heard(), await two.nth(0).getAttribute('data-item'));
+  assert(await two.nth(0).evaluate(e => e.classList.contains('playing')));
+  await two.nth(1).hover();
+  await p.waitForFunction(id => window.S88Surface.page.g.browse.on === id, await two.nth(1).getAttribute('data-item'), { timeout: 3000 });
+  await p.mouse.move(900, 400);
+  await p.waitForFunction(() => !window.S88Surface.page.g.browse.on);
+  await p.waitForTimeout(200);
+  assert(await p.evaluate(() => window.S88Audition.library.peak()) < 0.003, 'heard after the pointer had gone');
+  assert.deepEqual(JSON.parse(await song()), JSON.parse(was), 'hearing leaves the song alone');
+  assert.equal(await p.evaluate(() => (window.S88Audition.library.engine?.memory?.() ?? 0) > 64), false);
+  // The switch.
+  const ear = p.locator('.finder [data-k=point]');
+  await ear.click();
+  assert.equal(await ear.getAttribute('aria-pressed'), 'false');
+  await two.nth(0).hover();
+  await p.waitForTimeout(500);
+  assert.equal(await heard(), '', 'switched off');
+  await ear.click();
+  // Closed at once.
+  await two.nth(0).hover();
+  await p.waitForFunction(() => window.S88Surface.page.g.browse.on);
   await p.evaluate(() => window.shelf.close());
-  await p.waitForTimeout(1500);
-  assert(await p.evaluate(() => window.S88Audition.page.peak()) < 0.003, 'heard after it was closed');
-  // Escape in the preview goes back to what was found.
-  await p.keyboard.press('/');
-  await field.fill('flute');
-  await p.waitForTimeout(400);
-  await row('Flute').click();
-  await p.locator('.map-preview .go').waitFor();
-  await p.locator('.map-preview .go').focus();
-  await p.keyboard.press('Escape');
-  assert(await p.evaluate(() => !!document.activeElement.closest('.finder .found')), 'Escape stayed in the preview');
+  await p.waitForTimeout(500);
+  assert(!await p.evaluate(() => window.S88Audition.library.engine), 'its engine is let go');
+  await p.close();
+}
+// Before the first press on the page a browser plays nothing, and nothing is said of it.
+{
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  p.on('pageerror', e => errors.push(String(e.stack || e)));
+  // (a script that the test runs counts as a press)
+  await p.addInitScript(() => Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: false, isActive: false } }));
+  await away(p);
+  await p.goto(home('#song'));
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  await p.evaluate(() => window.S88Surface.finder.open('sounds', 'marimba'));
+  await p.locator('.finder .found .row').first().hover();
+  await p.waitForTimeout(600);
+  assert.equal(await p.evaluate(() => window.S88Surface.page.g.browse.on), '');
   await p.close();
 }
 
@@ -144,8 +187,6 @@ async function check(viewport) {
   const lib = p.locator('.finder'), field = lib.getByRole('searchbox');
   const row = name => lib.getByRole('option', { name }).first();
   const chosen = () => p.evaluate(() => window.S88Surface.finder.chosen?.id);
-  const shown = lib.locator('.map-preview');
-  const button = name => shown.getByRole('button', { name });
   const heard = () => p.evaluate(() => window.S88Surface.page.g.browse.on);
   const song = () => p.evaluate(() => JSON.stringify(window.S88.song));
   const shot = async name => {
@@ -154,7 +195,7 @@ async function check(viewport) {
     // Nothing is wider than the panel, and no button is cut off.
     const wide = await lib.evaluate(el => {
       const box = el.getBoundingClientRect();
-      return [...el.querySelectorAll('.browser-preview, .map-preview, .map-actions, .map-content, .space, .found, [role=listbox]')]
+      return [...el.querySelectorAll('.space, .found, [role=listbox]')]
         .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.className)
         .concat([...el.querySelectorAll('button')].filter(e => e.offsetWidth && e.getBoundingClientRect().right > box.right + 1).map(e => e.outerHTML.slice(0, 90)));
     });
@@ -171,75 +212,79 @@ async function check(viewport) {
   const before = await song();
   await p.locator(phone ? '[data-k="dock.browser"]' : '.bar [data-k=side]').click();
   const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Learn', 'Manual',
-    'Pictures', 'Scripts', 'Commands'];
+    'Pictures', 'Scripts'];
   const names = () => lib.locator('[role=option]:visible b').allTextContents();
   await p.waitForFunction(() => document.querySelector('.finder [role=option]'));
   assert.deepEqual((await names()).slice(0, top.length), top);
   // (and once the columns are here it is still that list)
   await p.waitForFunction(() => document.querySelector('.finder .browser-lists [role=option]'));
   assert.deepEqual(await names(), top);
-  assert(await lib.locator('.browser-preview').isHidden(), 'a folder has no preview');
+  assert.equal(await lib.locator('.map-preview').count(), 0, 'nothing is shown but names');
+  assert.equal(await lib.locator('.row small, .row em').count(), 0, 'and nothing is said beside them');
   await shot('shelves');
 
-  // By folders to a sound. One press hears it, and one more puts it on the chosen track.
+  // By folders to a sound. Held, it is heard. Pressed, it is on the chosen track.
   await row(/^Sounds/).click();
   await row(/^Modelled instruments|^Models/).click();
   await shot('folder');
-  await find('flute model', /^Flute, model/);
-  await shown.locator('.mpic svg.mp').first().waitFor();
-  assert.equal(await chosen(), 'patches:flute-model');
-  await p.waitForFunction(() => window.S88Surface.page.g.browse.on === 'patches:flute-model');
-  assert.equal(await song(), before, 'hearing leaves the song alone');
-  await button('Stop').click();
-  assert.equal(await heard(), '');
-  await button('Hear').waitFor();
-  await shot('sound');
   await p.evaluate(() => { const { g } = window.S88Surface.page; g.U.t = 3; g.paint(); });
-  await button(/^Use on /).click();
-  await p.waitForFunction(() => /flute/i.test(window.S88.song.tracks[3].name));
+  await find('flute model');
+  const flute = row(/^Flute, model/);
+  await flute.waitFor();
+  await p.waitForTimeout(300);
+  const r = await flute.boundingBox(), at = { x: r.x + 60, y: r.y + r.height / 2 };
+  if (phone) {
+    const c = await context.newCDPSession(p);
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    await p.waitForFunction(() => window.S88Surface.page.g.browse.on === 'patches:flute-model');
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else await flute.click({ delay: 600 });
+  assert.equal(await heard(), 'patches:flute-model');
+  assert.equal(await song(), before, 'hearing leaves the song alone');
+  await shot('sound');
+  // (what else can be done with it is under its dots)
+  await flute.locator('.dots').click();
+  await p.locator('.pl-pop').waitFor();
+  await shot('dots');
+  await p.keyboard.press('Escape');
+  await flute.click();
+  await p.waitForFunction(() => /flute/i.test(window.S88.song.tracks[3].name + window.S88.song.tracks[3].patch.name));
+  assert.equal(await heard(), '', 'what is loaded is not heard twice');
 
   // The words are cleared, and the list is where the sound is.
-  await field.press('Escape');
+  await p.evaluate(() => window.S88Surface.finder.open('patches:flute-model', ''));
   await lib.locator('.browser-lists [data-id="lib/sounds/patches:flute-model"][aria-selected=true]').waitFor();
   assert(await lib.locator('.where-in').isVisible());
 
   await find('tape echo');
+  const inserts = () => p.evaluate(() => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.buses]));
+  const dry = await inserts();
   await lib.locator('.found [data-id^="inserts:"], .found [data-id^="fx:"]').first().click();
-  await shown.locator('.fxp').waitFor();
-  await shot('effect');
-  const kept = await song();
-  await find('bossa');
-  await lib.locator('.found [data-id="genre:bossa"]').click();
-  await shown.locator('.sv').waitFor();
-  await shot('genre');
-  assert.equal(await song(), kept, 'choosing a genre does not write it');
-  await find('bach');
-  const score = lib.locator('.found [role=group]').filter({ hasText: /^Songs/ }).getByRole('option').first();
-  await score.click();
-  await shown.locator('.sv, img').first().waitFor();
-  await shot('song');
-  await find('model d');
-  await lib.locator('.found [data-id^="rack:"]').first().click();
-  await button('Open').waitFor();
-  await shot('rack');
+  await p.waitForFunction(dry => JSON.stringify([window.S88.song.tracks[3].inserts, window.S88.song.buses]) !== dry, dry);
+  await p.evaluate(() => { if (window.S88Surface.finder.shut) window.S88Surface.finder.open(null, ''); });
   await find('piano');
   await shot('search');
   assert(await p.evaluate(() => window.S88Surface.page.g.found.size > 60));
-  await find('sidechain');
-  await lib.locator('.found [data-id^="manual."]').first().click();
-  await shown.locator('.dp').waitFor();
-  await shot('manual');
 
-  // A playing song goes on while things are chosen.
+  // A playing song goes on while things are heard over it.
   await p.evaluate(() => { const { g } = window.S88Surface.page; if (!g.playing()) g.play(); });
   await p.waitForFunction(() => window.S88Surface.page.g.playing());
-  await find('flute model', /^Flute, model/);
-  await p.waitForFunction(() => window.S88Surface.page.g.browse.on);
-  await find('bossa');
-  await lib.locator('.found [data-id="genre:bossa"]').click();
-  await shown.locator('.sv').waitFor();
+  await find('flute model');
+  if (!phone) {
+    await p.mouse.move(900, 400); // (a pointer that is still hears nothing, whatever comes under it)
+    await row(/^Flute, model/).hover();
+    await p.waitForFunction(() => window.S88Surface.page.g.browse.on);
+    await p.waitForFunction(() => window.S88Audition.library.peak() > 0.002);
+  }
   assert(await p.evaluate(() => window.S88Surface.page.g.playing()));
   await p.evaluate(() => window.S88Surface.page.g.play());
+
+  // A genre is written as the song, and Undo brings the last one back.
+  const kept = await p.evaluate(() => window.S88.song.id);
+  await find('bossa');
+  await lib.locator('.found [data-id="genre:bossa"]').click();
+  await p.waitForFunction(id => window.S88.song.id !== id, kept);
+  await p.evaluate(() => { if (window.S88Surface.finder.shut) window.S88Surface.finder.open('', ''); });
 
   if (!phone) {
     // With the keys alone: down the shelves, into one, a sound is heard, and Escape goes out again.
@@ -255,6 +300,13 @@ async function check(viewport) {
     await p.keyboard.press('Enter');
     await p.waitForFunction(() => /^lib\/sounds\//.test(document.activeElement.dataset.id));
     await p.keyboard.press('ArrowDown');
+    // (a sound that the arrows come to is heard)
+    await p.evaluate(() => window.S88Surface.finder.open('patches:flute-model', ''));
+    await lib.locator('.browser-lists [data-id="lib/sounds/patches:flute-model"]').focus();
+    await p.keyboard.press('ArrowDown');
+    await p.waitForFunction(() => { const { on } = window.S88Surface.page.g.browse; return on && on !== 'patches:flute-model'; });
+    await p.keyboard.press(' ');
+    await p.waitForFunction(() => !window.S88Surface.page.g.browse.on);
     await p.keyboard.press('/');
     assert(await field.evaluate(e => e === document.activeElement), '/ is the search');
     for (let i = 0; i < 5 && !await p.evaluate(() => window.S88Surface.finder.shut); i++) await p.keyboard.press('Escape');
@@ -300,7 +352,7 @@ async function check(viewport) {
 
     // With the reader's type at twice its size nothing is cut off.
     await p.evaluate(() => { document.documentElement.style.fontSize = '32px'; window.S88Surface.finder.open('patches:flute-model', ''); });
-    await shown.waitFor();
+    await thing.waitFor();
     await shot('large');
   }
   await context.close();

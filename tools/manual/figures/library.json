@@ -4,41 +4,18 @@
     "do": [
       "wait:500",
       "key:/",
-      "type:acid",
+      "type:flute",
       "wait:900",
-      "click:css=.found [aria-label^='Squelch acid bass']",
-      "wait:900"
+      "hover:css=.finder .row >> nth=1",
+      "wait:700"
     ],
     "pad": 0,
     "marks": [
-      [
-        12,
-        76
-      ],
-      [
-        12,
-        118
-      ],
-      [
-        12,
-        174
-      ],
-      [
-        12,
-        548
-      ],
-      [
-        12,
-        597
-      ],
-      [
-        96,
-        597
-      ],
-      [
-        160,
-        550
-      ]
+      "css=.finder .top .pl-in",
+      "css=.finder .top .likes",
+      "css=.finder .top [data-k=point]",
+      "css=.finder .row",
+      "css=.finder .row >> nth=1"
     ],
     "part": [
       0,

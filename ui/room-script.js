@@ -260,15 +260,16 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }, 1);
   const more = at => menu(at, [
     { label: msg('script-new-script'), go: () => g.enter('room:script') },
-    ...own.all().map(n => ({ label: n, note: msg('script-yours'), on: n === mine,
-      go: () => g.enter('spl:mine/' + n) })),
     { label: msg('script-from-the-library'), go: () => { g.leave(); g.find('scripts'); } },
     { label: msg('script-this-song-as-a-script'), go: () => start(root.S88SongSpl.write(M.song)) },
     '-', { label: msg('script-open-a-file'), go: file },
     { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
       name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
     '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
-    mine && { label: msg('macro-key'), note: own.key(mine), go: () => bind(at) },
+    ...own.all().length ? [{ head: msg('decks-yours') }, ...own.all().map(n => ({
+      label: n, on: n === mine, go: () => g.enter('spl:mine/' + n) }))] : [],
+    mine && '-',
+    mine && { label: msg('macro-key'), keys: own.key(mine), go: () => bind(at) },
     mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
       if (!C.exec('macro.delete', { name: mine })) return;
       first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });

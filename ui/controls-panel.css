@@ -63,6 +63,8 @@
 .cp .cp-pad[data-root=true] { background: var(--pl-ink); color: #fff }
 .cp .cp-pad[data-down=true] { box-shadow: 0 0 0 5px var(--pl-hot) inset }
 .cp-pads[data-mode=actions] { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) }
+.cp .cp-pad[data-kind=clip] { font-size: 12px; font-weight: 600 } .cp .cp-pad[data-state=on], .cp .cp-pad[data-state=off] { background: var(--pl-ink); color: #fff }
+.cp .cp-pad[data-state=next], .cp .cp-pad[data-state=off] { box-shadow: 0 0 0 5px var(--pl-hot) inset }
 .cp .cp-pad[data-kind=none] { visibility: hidden }
 .cp-help { background: var(--pl-face); border-radius: 12px; box-shadow: var(--pl-lift); padding: 12px; display: flex; flex-direction: column; gap: 6px }
 .cp-help p { max-width: 70ch }

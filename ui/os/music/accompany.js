@@ -58,8 +58,8 @@ function harmonise(tune, o) {
   const lead = own.filter(c => c.tones[2] === 7 && c.root !== own[0].root).map(c => ({ to: c.root, root: mod(c.root + 7), tones: [0, 4, 7, 10], name: '' }))
     .filter(c => !scale.includes(mod(c.root + 4)) && tune.some(n => mod(n.n) === mod(c.root + 4)))
     .map(c => ({ ...c, name: P.name(c.root + 60, o.key, o.scale).replace(/-?\d+$/, '').replace(/^./, (/** @type {string} */ x) => x.toUpperCase()) + '7' }));
-  // (a minor key closes with the major chord on its fifth step)
-  const five = own[4]?.tones[1] === 3 && own[0].tones[1] === 3 ? [{ root: own[4].root, tones: [0, 4, 7], name: own[4].name.replace(/m$/, '') }] : [];
+  // (a minor key closes with the major chord on its fifth step, where a fifth stands there: in Phrygian none does)
+  const five = own[4]?.tones[1] === 3 && own[4].tones[2] === 7 && own[0].tones[1] === 3 ? [{ root: own[4].root, tones: [0, 4, 7], name: own[4].name.replace(/m$/, '') }] : [];
   /** @type {(Chord & { to?: number })[]} */ const all = [...own, ...five, ...lead];
   const has = (/** @type {Chord} */ c, /** @type {number} */ n) => c.tones.some(t => mod(c.root + t) === mod(n));
   const fits = (/** @type {Chord} */ c, /** @type {number} */ b) => {

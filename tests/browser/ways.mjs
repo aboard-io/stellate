@@ -11,7 +11,7 @@ try {
   assert.equal(await x('library.hear', { id: one.id }), true); await p.waitForFunction(() => window.S88Audition.page.peak() > 0.003, null, { timeout: 20000 }); await x('library.hush'); assert.equal(await p.evaluate(() => window.S88App.shelves.on), ''); assert.equal(await song(), was, 'heard, and the song left alone');
   assert.equal(await x('library.use', { id: one.id, t: 3 }), true); assert.match(await p.evaluate(() => window.S88.song.tracks[3].patch.name), /marimba/i); await x('edit.undo'); assert.equal(await song(), was); assert.equal(await x('library.use', { id: 'nothing at all' }), false);
   // every place a command can name is somewhere on this page
-  const places = await p.evaluate(() => window.S88App.pages.map(q => q.key)), tabs = { vid: 'video', notes: 'notes', sound: 'sound', chords: 'chords', mod: 'moves', mix: 'effects', design: 'sound', table: 'sound' };
+  const places = await p.evaluate(() => window.S88App.pages.map(q => q.key)), tabs = { vid: 'video', notes: 'notes', sound: 'sound', chords: 'chords', mod: 'lines', mix: 'effects', design: 'sound', table: 'sound' };
   for (const key of places) {
     await p.evaluate(() => { const U = window.S88Daw.ui; U.tab = 'none'; U.shut = true; });
     if (await p.evaluate(k => window.S88C.can('go.' + k, {}), key) === false) { assert.equal(key, 'table'); continue; }

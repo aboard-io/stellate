@@ -60,10 +60,22 @@ function ask() {
   try { on.plan = Q().plan(e, on.live); } catch (err) { on.plan = null; root.S88Faults.error('a rack\'s lamps', err); return; }
   on.serial = ++serial; const sent = E.call('rackLook', on.serial, on.track, at.op, on.plan.size, on.plan.asks); if (sent && sent.catch) sent.catch(() => {}); // (an older engine)
 }
-let chained = false;
-function hear() { if (chained || !M()) return; chained = true; const E = M(), was = E.onStatus;
-  E.onStatus = st => { if (was) was(st); if (!on || !st || !st.heldNotes) return; const list = st.heldNotes[on.track] || [], fresh = list.filter(n => !held.includes(n)); if (on.tell && (fresh.length || list.length !== held.length)) on.tell(list); held = list.slice();
-    if (mine) return; if (fresh.length) begin(fresh[fresh.length - 1]); else if (!list.length && note && !off) off = now(); }; }
+// A rack's room is a window of its own, and the engine's bridge is the page's: what listens there is taken off as the room goes. One
+// that stayed kept the whole room with it, and asked a window that was gone (matchMedia is null there)
+let hears = false;
+function hear() {
+  const E = M(); if (hears || !E || !E.statusTo) return;
+  hears = true; E.statusTo.add(heard);
+  root.addEventListener('pagehide', () => { E.statusTo.delete(heard); hears = false; stop(); });
+}
+function heard(st) {
+  if (!on || !st.heldNotes) return;
+  const list = st.heldNotes[on.track] || [], fresh = list.filter(n => !held.includes(n));
+  if (on.tell && (fresh.length || list.length !== held.length)) on.tell(list);
+  held = list.slice();
+  if (mine) return;
+  if (fresh.length) begin(fresh[fresh.length - 1]); else if (!list.length && note && !off) off = now();
+}
 function begin(n) { note = n; t0 = now(); off = 0; if (on) { on.read = null; if (T().still()) on.state.forEach(s => { s.v = 0; }); run(); } }
 function key(n) { if (n) { mine = n; begin(n); } else if (mine) { mine = 0; if (note && !off) off = now(); } }
 function run() { if (!frame) frame = root.requestAnimationFrame(step); }

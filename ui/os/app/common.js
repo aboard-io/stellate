@@ -1,4 +1,4 @@
-// STELLATE 88 core: what every page shares (the song in front, the selection, the transport's chart, perform's ramps) (spec 48): the logic and commands, no drawing.
+// STELLATE 88 core: what every page shares (the song in front, the selection, the transport's chart, parameter ramps) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -41,7 +41,7 @@ A.durationWords=new Map([
 A.pages = [];
  // {key, name, icon, tip}
 A.add = p => { A.pages.push(p); return p; };
-A.ALIAS = { song: 'arrange', pattern: 'notes', perform: 'arrange' };
+A.ALIAS = { song: 'arrange', pattern: 'notes' };
  // the pages' old names (and hash routes)
 A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
 // ======================================================================= what is selected (the store)
@@ -170,7 +170,7 @@ A.transport = ev => {
 };
 // the engine (or the host) moved the transport: the chart follows
 A.followEngine = () => { if (!M.transport) return; const st = A.chart(), now = st.state !== 'STOPPED'; if (now !== !!M.transport.playing) U.transport = X.fromEngine(st, M.transport); };
-// ======================================================================= perform: ramps in the engine, or here
+// ======================================================================= ramps in the engine, or here
 A.ramp = (param, value, smooth, local) => {
   L.api('ramp', param, value, smooth);
   if (!M.call && local) { // no engine ramps: set it here

@@ -518,6 +518,35 @@ Table: Things to play or to turn
 | **Geneva wheel** | Tap a hole for a peg, as on a peg wheel. At each turn the cage goes on to the next of six bars, so the beat stays and the note changes. Set the note of each bar under **Bars**. |
 | **Tremolo wheel** | Drag down to let the wheel of quills into the strings, and up to lift it off. Drag sideways to slide it along the strings. With **Keys stop them** on, it plays what you hold. |
 
+### Prepare a piano
+
+A small grand stands on the Table with its lid off. It has 49 keys, from C2 to C6.
+
+1. Choose **Start from**, then **A prepared piano**.
+2. Press the keys in the picture, play a keyboard, or play the song.
+   The bolt makes a gong of C3. The rubber makes a wooden knock of C4.
+3. Drag the bolt along its string while you play C3. Its notes go up and down, because each place parts the string differently.
+4. Drag something from the tray onto the strings. Drag it off the strings to take it away.
+
+Table: What is in the tray
+
+| Thing | What it does to a string |
+| --- | --- |
+| **Bolt** | Stands between the strings. The note becomes a gong with several pitches. |
+| **Screw and nut** | Stands between two strings of a note, and its loose nut rattles. With **Soft pedal** down the hammer misses the third string, and you hear more of the screw. |
+| **Rubber** | Makes the note short, like wood. |
+| **Felt** | A strip through five notes. Makes them soft and short. |
+| **Coin** | Lies on the strings and buzzes while they swing far enough. |
+| **Paper** | Lies over five notes and buzzes softly. |
+| **Chain** | Lies over four notes and jingles. |
+| **Table-tennis ball** | A strong note throws it up, and it comes down on the string again. |
+
+You can touch the strings too. Tap one to pluck it. Drag across them to pluck each in turn. Hold a finger still on a string and it is stopped, or leaves an overtone if your finger is halfway along or a third of the way.
+
+The two blue pedals go down with a tap and up with the next. With the right one down, strings that nobody played sing along. What falls on the strings strikes them.
+
+What lies on the strings is saved with the song. A pluck or a finger is not.
+
 Three machines to take apart:
 
 - **Clockwork** is the drum machine, three singing wheels, a music box, and steel tongues and a spring drum on belts.
@@ -618,7 +647,7 @@ Thicker strokes sound louder. Press harder with a pen or move more slowly with a
 
 Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble for a roll.
 
-**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chords**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Every key** or **Free**.
+**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chord notes**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Chromatic** or **Free**.
 
 **Pull** sets the strength. At 0% your hand is left alone. Glides stay glides. Change the lines and your drawing settles on the new ones. Try one tune in several scales.
 

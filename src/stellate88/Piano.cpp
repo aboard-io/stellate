@@ -1338,6 +1338,88 @@ double touchSpeed(double vel, double key, double response, int profile) {
     return std::clamp(s88m::exp((1 - r) * s88m::log(fitted) + r * even), 0.1, 12.0);
 }
 
+// ---- OPEN STRINGS (PreparedStrings.h). What startNote and freeStrings work out for a note, for a key that is always there
+OpenKey openKey(int key, const Settings& in) {
+    OpenKey o {};
+    Settings s = in;
+    s.profile = GrandProfile;
+    o.h2 = o.h3 = 1;
+    if (key > 69) {
+        const double at = std::min(13., (key - 69) / 3.);
+        const int i = std::min(12, int(at));
+        const auto offset = [&](int j) { return thirdTreble[i][j] + (at - i) * (thirdTreble[i + 1][j] - thirdTreble[i][j]); };
+        s.hammer = std::clamp(s.hammer + offset(0), 0., 1.);
+        s.strike = std::clamp(s.strike + offset(1), 0., 1.);
+        s.body = std::clamp(s.body + offset(2) * std::min(1., 2 * s.body), 0., 1.);
+        s.decay = std::clamp(s.decay + offset(3), 0., 1.);
+        o.h2 = s88m::pow(10., offset(4) / 20);
+        o.h3 = s88m::pow(10., offset(5) / 20);
+    }
+    const Key d = o.key = design(key, s);
+    const int S = d.strings;
+    o.f0 = 440 * s88m::pow(2.0, (key - 69) / 12. + d.cents / 1200) / std::sqrt(1 + d.B);
+    o.mass = d.T / (4 * d.L * d.L * o.f0 * o.f0) * d.L / 2;
+    o.bridge = PI * d.T / d.L;
+    double sum = 0;
+    for (int j = 0; j < S; ++j) { // (as freeStrings tunes them)
+        const double u = hash01(key, 11 + j);
+        o.cents[j] = S == 1 ? 0 : S == 2 ? (j ? 0.5 : -0.5) * d.detune * (0.7 + 0.6 * u)
+                   : j == 1 ? 0.3 * d.detune * (u - 0.5) : (j ? 0.5 : -0.5) * d.detune * (0.6 + 0.8 * u);
+        sum += o.hit[j] = 1 + d.uneven * (2 * hash01(key, 21 + j) - 1);
+    }
+    for (int j = 0; j < S; ++j) o.hit[j] *= S / sum;
+    const Profile& P = profileOf(d.profile);
+    o.body = 2 * s.body * d.board;
+    for (int j = 0; j < NCASE; ++j) {
+        o.knock[j] = s88m::pow(10.0, knockDb(d.key, j) / 20) * d.knock * o.body * 12;
+        o.release[j] = s88m::pow(10.0, (RELEASE_DB[j] - 10 * s88m::log10(KNOCK_HZ[j] / 125) + lin(RELEASE_KEY_DB, d.key)) / 20) * RELEASE_THUMP * 2 * s.body;
+    }
+    o.knockPow = lin(KNOCK_POW, d.key);
+    const double vL = hammerSpeed(1.0, d.key, d.profile);
+    o.forceRef = s88m::pow(d.K, 1 / (d.p + 1)) * s88m::pow(0.5 * (d.p + 1) * d.Mh * vL * vL, d.p / (d.p + 1));
+    double level = lin(P.BOARD_DB, d.key), lo = P.BOARD_DB.t[0].k;
+    for (int i = 0; i < P.BOARD_DB.n; ++i) if (P.BOARD_DB.t[i].v > -99) { lo = P.BOARD_DB.t[i].k; break; }
+    if (d.key < lo) level += d.key <= BOARD_FADE_LO ? -200 : 40 * s88m::log10(std::max(1e-6, (d.key - BOARD_FADE_LO) / std::max(1e-6, lo - BOARD_FADE_LO)));
+    o.board = s88m::pow(10.0, level / 20) * 2 * s.body * d.x0;
+    o.boardPow = lin(P.BOARD_POW, d.key);
+    o.gain = d.gain * 1.024e-2;
+    return o;
+}
+OpenPartial openPartial(const OpenKey& o, int n) {
+    const Key& d = o.key;
+    OpenPartial q {};
+    const int i = n - 1, S = d.strings, key = int(d.key + 0.5), seed = key * 131 + i;
+    const double k = n, wn = 2 * PI * k * o.f0 * std::sqrt(1 + d.B * k * k), et = epsAt(d, wn);
+    const Cx eps = d.eps * et * (admittance(wn) - Cx { 0, d.epsX * (d.epsX != 0 ? s88m::pow(k, d.epsXq) : 0.0) });
+    q.loss = d.sigma + d.b3 * wn * wn;
+    q.epsR = eps.r; q.epsI = eps.i;
+    for (int j = 0; j < S; ++j) q.w[j] = wn * s88m::pow(2.0, (o.cents[j] + (S > 1 ? (i ? 1.0 : d.unW) * CONDITION * UN_STRING_CENTS * hashN(key * 7 + j, 200 + i) : 0.0)) / 1200);
+    q.force = (i & 1 ? -k : k) * o.bridge * (i == 1 ? o.h2 : i == 2 ? o.h3 : 1.0);
+    q.side = 0.5 * d.horiz * (d.horizQ != 0 ? s88m::pow(k, d.horizQ) : 1.0);
+    q.sideW = wn * s88m::pow(2.0, (2 * hash01(seed, 5) - 1) * d.hdetune / 1200);
+    q.sideLoss = q.loss + d.hloss * S * eps.r;
+    if (i < POL_PARTS && d.polShare > 0 && d.polHz > 0) {
+        q.side2 = q.side * std::min(0.95, d.polShare * s88m::exp((i ? CONDITION : d.unW) * UN_DEPTH_LN * hashN(seed, 53)));
+        q.side2Turn = d.polPhase + (i ? CONDITION * PI * (2 * hash01(seed, 55) - 1) : 0.0);
+        q.side2Loss = q.sideLoss * (1 + CONDITION * UN_LOSS * (0.5 + hash01(seed, 59)));
+        q.side2W = q.sideW + 2 * PI * d.polHz * (d.polQ != 0 ? s88m::pow(k, d.polQ) : 1.0) * (i ? s88m::exp(CONDITION * UN_PART_LN * hashN(seed, 51)) : 1.0);
+    }
+    q.damper = d.damper * s88m::pow(k, -lin(DAMPER_N, d.key));
+    return q;
+}
+OpenBoard openBoard() {
+    static_assert(NBODY == OPEN_BODY && NCASE == OPEN_CASE && NBOARD == OPEN_BOARD);
+    OpenBoard o {};
+    const Profile& P = profileOf(GrandProfile);
+    for (int j = 0; j < NBODY; ++j) { o.bodyHz[j] = BODY[j].hz; o.bodyQ[j] = BODY[j].q; o.bodyGain[j] = BODY[j].a; }
+    for (int j = 0; j < NCASE; ++j) o.caseHz[j] = KNOCK_HZ[j];
+    o.caseQ = KNOCK_Q;
+    o.modes = std::min(NBOARD, std::min(P.BOARD_MODE_T60.n, P.BOARD_MODE_DB.n));
+    for (int j = 0; j < o.modes; ++j) { o.hz[j] = P.BOARD_MODE_T60.t[j].k; o.t60[j] = P.BOARD_MODE_T60.t[j].v; o.level[j] = P.BOARD_MODE_DB.t[j].v > -99 ? s88m::pow(10.0, P.BOARD_MODE_DB.t[j].v / 20) : 0; }
+    for (int j = 0; j < 3; ++j) o.spreadMs[j] = AP_MS[j];
+    return o;
+}
+
 #ifdef PIANO_FIT
 // (tools/piano_fit.cpp and piano_probe.cpp build this file themselves with PIANO_FIT: a key's physics set from outside,
 // each value used where it is set, NaN for the table's. Not in the engine)

@@ -34,7 +34,7 @@
 /* the sheet they are taken from */
 .dockhead > .mvsheet { display: block }
 .mvsheet { display: block; width: min(318px, calc(100vw - 40px)); margin: 0 }
-.mvsheet h4 { margin: 6px 6px 9px; font-size: 14px; font-weight: 700 } .mvsheet p { margin: 9px 6px 6px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
+.mvsheet h4 { margin: 6px 6px 9px; font-size: 14px; font-weight: 700 }
 .mvset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px }
 .pl-pop .mvset .mvchip { justify-content: flex-start; width: 100%; height: var(--tap, 42px); padding: 0 9px; text-align: start }
 .pl .mvset .mvchip span { flex: 1; white-space: normal; line-height: 1.15 }

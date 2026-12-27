@@ -4,6 +4,7 @@
 (function () {
 'use strict';
 /** @typedef {any} Any */
+const MODES = ['play', 'clips', 'actions']; // (what the pads do)
 const { S88C: C, S88State: { U }, S88Doc: Doc, S88Host: Host, S88: M } = window;
 const S = /** @type {Any} */ (window).S88ControlSurface, Menu = /** @type {Any} */ (window).S88Menu;
 const msg = /** @type {Any} */ (window).S88L10n.t, JOIN = ' > ', TURN_MS = 700;
@@ -110,7 +111,7 @@ C.about({
   'controls.k': near({ of: 'knobs', tip: 'controls-arg-knob', max: () => U.controls.knobs - 1 }), 'controls.pad.k': near({ of: 'surface pads', tip: 'controls-arg-pad', max: () => U.controls.pads - 1 }),
   'controls.s': near({ of: 'steps', tip: 'controls-arg-step', max: () => U.controls.steps - 1 }), 'controls.t': { of: 'tracks', tip: msg('controls-arg-track'), min: 0, max: c => c.s.tracks.length - 1 },
   'controls.on': { tip: msg('controls-arg-on') }, 'controls.to': { tip: msg('controls-arg-to'), min: 0, max: 1 }, 'controls.vel': { tip: msg('controls-arg-vel'), min: 1, max: 127 },
-  'controls.by': { tip: msg('controls-arg-by') }, 'controls.path': { tip: msg('controls-arg-path') }, 'controls.mode': { tip: msg('controls-arg-mode'), choices: ['play', 'actions'] },
+  'controls.by': { tip: msg('controls-arg-by') }, 'controls.path': { tip: msg('controls-arg-path') }, 'controls.mode': { tip: msg('controls-arg-mode'), choices: MODES },
 });
 
 C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
@@ -148,6 +149,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
       const q = U.controls; lift(a.k); if (a.on === false && !a.tap) return;
       const p = S.padAt(a.k);
       if (p.kind === 'action') { sealTurn(); const r = Menu.set(p.control); if (r === 'asked') S.say(msg('controls-not-now')); return; }
+      if (p.kind === 'clip') { C.exec('live.clip', { t: p.t, i: p.i }); if (c.t !== p.t) C.front({ track: p.t }); return; } // (and the knobs are that track's)
       const vel = a.vel ?? 100, drum = p.kind === 'drum'; // (a drum rings by itself; a note sounds until it is let go)
       if (drum) C.exec('drum.pad', { pad: p.pad, tap: true, vel });
       else C.exec('keys.play', { n: p.n, vel, ...(a.tap ? { tap: true } : { on: true }) });
@@ -198,8 +200,8 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     when: (c, a) => !!c.s.tracks[a.t], whyNot: () => msg('controls-no-track'), gen: (c, r) => ({ t: pick(r, c.s.tracks.length) }),
     run(c, a) { letGo(); C.front({ track: a.t }); U.controls.bar = 0; if (!U.controls.path.startsWith('Track')) go(S.HOME); else { U.controls.page = 0; U.controls.row = 0; } } },
   { id: 'controls.pads', args: { mode: 'str' }, noIcon: 'a choice in words', label: () => msg('controls-pads'), tip: () => msg('controls-pads-tip'),
-    when: (c, a) => a.mode === 'play' || a.mode === 'actions', whyNot: () => msg('controls-bad-mode'), gen: (c, r) => ({ mode: r() < 0.7 ? 'play' : 'actions' }),
-    run(c, a) { letGo(); U.controls.mode = a.mode; } },
+    when: (c, a) => MODES.includes(a.mode), whyNot: () => msg('controls-bad-mode'), gen: (c, r) => ({ mode: MODES[pick(r, 3)] }),
+    run(c, a) { letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = a.mode === 'clips' ? S.pageOf(/** @type {Any} */ (window).S88App.live.now()?.part ?? -1) : 0; U.controls.mode = a.mode; } },
   { id: 'controls.octave', args: { by: 'int' }, icon: 'up', label: () => msg('controls-octave'), tip: () => msg('controls-octave-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
     run(c, a) { letGo(); C.exec(a.by > 0 ? 'keys.octUp' : 'keys.octDown'); } },
   { id: 'controls.where', args: {}, noIcon: 'a sentence', label: () => msg('controls-where-am-i'), tip: () => msg('controls-where-am-i-tip'), gen: () => ({}),

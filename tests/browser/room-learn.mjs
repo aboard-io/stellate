@@ -1,6 +1,6 @@
 // The lessons, the tutorials' card and the manual's cells in the page itself (ui/room-learn.js, ui/tutorials/card.js, ui/doc-cells-plane.js):
 // a lesson is written, passed and put in the song as one step of undo; a key from the circle; a question is answered; a tutorial's first
-// steps are done with the pointer, seen, and seen to be undone; every tutorial reads; an example of the manual runs beside the song.
+// steps are done with the pointer, seen, and stay done after an undo; every tutorial reads; an example of the manual runs beside the song.
 //   node tests/browser/run.mjs room-learn
 import assert from 'node:assert';
 import { chromium, home } from './site.mjs';
@@ -26,9 +26,9 @@ try {
   await enter('tut:rock');
   await page.locator('.tcard [data-k=tskip]').click();
   await page.waitForSelector('.tcard [data-k=tstart]'); assert.equal(await page.locator('.room .tcard').count(), 0); await page.click('[data-k=tstart]');
-  const at = i => page.waitForFunction(n => window.S88TutorialCard.now.at === n && !document.querySelector('.r-learn'), i, { timeout: 15000 }); await at(0);
-  await page.click('.bar [data-k=tempo-menu]'); await page.locator('.pl-pop [role=slider]').first().focus(); for (let i = 0; i < 60 && await page.evaluate(() => Math.round(window.S88.song.bpm)) !== 132; i++) await page.keyboard.press(await page.evaluate(() => window.S88.song.bpm < 132) ? 'ArrowRight' : 'ArrowLeft'); await page.keyboard.press('Escape'); await at(1);
-  while (await page.evaluate(() => Math.round(window.S88.song.bpm)) === 132) await undo(); await at(0); await page.waitForTimeout(400); await page.evaluate(() => window.S88C.exec('edit.redo', {})); await at(1);
+  const at = i => page.waitForFunction(n => window.S88TutorialCard.now.at === n && !document.querySelector('.r-learn'), i, { timeout: 30000 }), won = () => page.waitForFunction(() => window.S88TutorialCard.now.won && document.querySelector('.tcard h3 svg'), null, { timeout: 15000 }); await at(0);
+  await page.click('.bar [data-k=tempo-menu]'); await page.locator('.pl-pop [role=slider]').first().focus(); for (let i = 0; i < 60 && await page.evaluate(() => Math.round(window.S88.song.bpm)) !== 132; i++) await page.keyboard.press(await page.evaluate(() => window.S88.song.bpm < 132) ? 'ArrowRight' : 'ArrowLeft'); await page.keyboard.press('Escape'); await won();
+  while (await page.evaluate(() => Math.round(window.S88.song.bpm)) === 132) await undo(); await page.waitForTimeout(400); assert(await page.evaluate(() => window.S88TutorialCard.now.at === 0 && window.S88TutorialCard.now.won), 'done stays done after an undo, and nothing jumps'); await page.evaluate(() => window.S88C.exec('edit.redo', {})); await at(1);
   await page.click('[data-k=tnext]'); await page.click('[data-k=tshow]'); await page.waitForFunction(() => { const r = document.querySelector('.tring'); return document.querySelector('.draw [data-k=row0]') && r && !r.hidden; }, null, { timeout: 8000 });
   await page.evaluate(() => window.S88C.exec('note.add', { notes: [0, 8, 10].map(s => ({ s, n: 0, l: 1, v: 100 })) })); await at(3); await page.click('[data-k=tclose]'); assert.equal(await page.locator('.tcard, .tring').count(), 0);
   const bad = await page.evaluate(async () => { const out = []; for (const n of ['return', 'drop', 'bigger', 'acid', 'rock', 'minuet', 'mirror']) try { await window.S88TutorialCard.read(await (await fetch('tutorials/' + n + '.spl')).text()); } catch (e) { out.push(n + ': ' + e.message); } return out; }); assert.deepEqual(bad, []);

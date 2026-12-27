@@ -78,7 +78,7 @@ function chip(src) {
 function sheet(at, all) {
   const { t, pad, tr } = whose(), of = pad >= 0 ? tr.kit[pad].name : tr.name;
   const box = h('div', { class: 'mvsheet mvbar' }, h('h4', null, msg('mod-move-of', { name: g.nice(of || '') })),
-    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)), h('p', null, msg('mod-how')));
+    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)));
   P.menu(at, [box], { label: msg('mod-chips') });
 }
 

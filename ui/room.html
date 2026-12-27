@@ -52,13 +52,13 @@
 <link rel="stylesheet" href="kit/lesson-sound.css">
 <link rel="stylesheet" href="kit/lesson-words.css">
 <link rel="stylesheet" href="kit/lesson-writing.css">
-<style>html, body { height: 100%; margin: 0 } body { overflow: hidden auto } /* (a room longer than its window is scrolled; room.css holds the page still) */ .wait { padding: 40px; font: 600 16px "Avenir Next", system-ui, sans-serif } #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
+<style>html, body { height: 100%; margin: 0 } body { overflow: hidden auto } /* (a room longer than its window is scrolled; room.css holds the page still) */ #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
 <script src="faults.js"></script><script src="kit/sizes.js"></script>
 </head>
 <body>
-<div id="room"><p class="wait" role="status"></p></div>
+<div id="room"></div>
 <script>
-(async () => {
+const opening = (async () => {
   const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
   if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
   await up.S88Later?.joins?.(document.documentElement.dataset.build); // (a page of an earlier release has no room of this one: it says so)
@@ -76,7 +76,6 @@
   };
   setLanguage();
   addEventListener('pagehide', up.S88L10n.onChange(setLanguage), { once: true });
-  up.S88L10n.el(document.querySelector('.wait'), 'room-opening');
   up.S88L10n.el(document.querySelector('title'), 'app-title');
   for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) { // (what waits until it is used waits here too: ui/later.js)
     if (Object.getOwnPropertyDescriptor(up, k).get?.later) Object.defineProperty(window, k, { configurable: true, enumerable: true, get: () => up[k], set: value => Object.defineProperty(window, k, { value, writable: true, enumerable: true, configurable: true }) }); else window[k] = up[k]; }
@@ -92,14 +91,16 @@
   window.addEventListener('pagehide', () => { for (const k of Object.getOwnPropertyNames(up)) if (!tops.has(k)) { const d = Object.getOwnPropertyDescriptor(up, k); if (d && d.configurable && mine(d.value)) delete up[k]; }
     for (const [o, was] of seen) { try { if (Array.isArray(o)) { for (let i = o.length; i--;) if (mine(o[i])) o.splice(i, 1); continue; } if (o instanceof up.Set || o instanceof up.Map) for (const x of [...o.keys()]) if (mine(x) || o instanceof up.Map && mine(o.get(x))) o.delete(x);
       for (const k of Object.getOwnPropertyNames(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (!d || !d.writable || !mine(d.value)) continue; if (was.has(k)) { const w = was.get(k); o[k] = w?.later ? w() : w; } else delete o[k]; } } catch (e) { /* (a frozen one) */ } } });
-  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  // (how much of it has come is said where the song's name is: ui/kit/loading.js)
+  const L = up.S88Loading?.after, parts = []; addEventListener('pagehide', () => parts.forEach(p => L?.done(p)));
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'), name = src.replace(/\?.*/, ''), part = 'room/' + name; L?.need(part, window.S88Plan?.sizes[name]?.[0]); parts.push(part); s.src = src; s.async = false; s.onload = () => { L?.done(part); res(); }; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
   const DRAWN = [
     'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'kit/icons.js',
     'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js',
     'kit/sdk-panels.js', 'kit/sdk-canvas.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/life.js',
     'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js',
-    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js', 'drone-lab.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js',
+    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-teeth.js', 'fourth-hand-art.js', 'fourth-hand.js', 'drone-lab.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/done.js',
     'kit/controls.js', 'videotape.js', 'tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js',
     'life-lab.js', 'stellate-85.js', 'west-distributor.js', 'model-d-dsp.js', 'model-d.js', 'synthbook.js',
     'workshop.js', 'optical-labs.js', 'sound-workshops.js', 'buchla-100.js', 'studio-labs.js', 'lesson-room.js', 'lesson-views.js',
@@ -136,7 +137,7 @@
   }
   if (id === 'lab:table') {
     style('kit/plain.css', 'tape-table.css', 'table/table.css');
-    DRAWN.push('table/hands.js', 'table/stand.js', ...window.S88Tabletop.THINGS.map(t => `table/things/${t.id}/look.js`), 'table/page.js');
+    DRAWN.push('table/hands.js', 'table/stand.js', ...window.S88Tabletop.THINGS.map(t => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/page.js');
   }
   if (id === 'lab:handwriting') {
     style('kit/plain.css', 'handwriting.css');
@@ -179,7 +180,9 @@
   up.S88Later?.guard?.(window);
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
   setTimeout(() => window.S88FinishPacks?.(), 20000);
-})().catch(e => { window.S88Faults.error('the room did not open', e); document.getElementById('room').textContent = e.newer ? e.message : window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
+})();
+try { window.parent.S88Loading?.after.wait('room', opening, 300).catch(() => {}); } catch { /* (a page of another site) */ }
+opening.catch(e => { window.S88Faults.error('the room did not open', e); document.getElementById('room').textContent = e.newer ? e.message : window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>
 </body>
 </html>

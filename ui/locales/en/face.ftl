@@ -3,9 +3,9 @@
 ## The head
 
 fxface-preset = Preset
-fxface-as-it-starts = As it starts
-fxface-compare = Compare two versions
-fxface-stop-comparing = Keep this one, stop comparing
+fxface-as-it-starts = Default
+fxface-compare = Compare A/B
+fxface-stop-comparing = Keep this version
 fxface-listen = Listen
 fxface-on = On
 fxface-off = Off
@@ -87,7 +87,7 @@ fxface-hears-nothing = It waits for hits, and hears nothing yet. Choose a track 
 
 fxface-difference = Hear the difference between the input and the mixed output.
 fxface-listen-unavailable = Listen is unavailable in this engine.
-fxface-cancel = Discard both versions
+fxface-cancel = Discard both
 fxface-working = Measuring both versions…
 fxface-matched = Loudness matched · A { $a } dB · B { $b } dB
 fxface-unmatched = No loudness match. Choose a passage with sound in both versions.
@@ -109,8 +109,8 @@ fxface-amount = Mix
 fxface-amount-tip = How much of it you hear, over the sound as it came in.
 # $name is a setting, such as Depth.
 fxface-about-setting = { $name }: type it, move it, put it back
-fxface-type-a-number = Type a number
-fxface-back-to-start = Back to its start
+fxface-type-a-number = Type value…
+fxface-back-to-start = Reset
 # $low and $high are values with their units.
 fxface-from-to = { $low } to { $high }
 fxface-move-this = Move this
@@ -118,7 +118,7 @@ fxface-reach = How far
 # $source is what moves it, such as LFO 1. $name is the setting.
 fxface-moves = { $source } moves { $name }
 fxface-go-to = Go to { $source }
-fxface-take-it-off = Take it off
+fxface-take-it-off = Remove
 fxface-cannot-move = Nothing can move this one yet.
 fxface-cannot-move-group = A group has no waves or envelopes of its own yet, so nothing can move this here.
 fxface-cannot-move-pad = The effect on one drum cannot be moved yet.
@@ -127,8 +127,8 @@ fxface-cannot-move-audio = A recording has no waves or envelopes of its own yet,
 ## A way in from a track
 
 fxface-make-room = Make room for…
+fxface-make-room-kick = Make room for the kick
 fxface-make-room-tip = This sound dips when another one hits
-fxface-room-kick = its kick
 fxface-print-first = Other tracks use this trigger. Print them before removing it?
 fxface-make-room-none = There is no other sound in this song yet.
 

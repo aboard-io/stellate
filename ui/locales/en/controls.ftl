@@ -61,7 +61,7 @@ controls-enter-tip = Go into the place, or do what the row says
 controls-track = Choose a track
 controls-track-tip = Put a track in front. The knobs are then its knobs
 controls-pads = Choose what the pads do
-controls-pads-tip = Play notes and drums with the pads, or do the things of the place in front
+controls-pads-tip = Play notes and drums with the pads, or the song's clips, or do the things of the place in front
 controls-octave = Move the pads by an octave
 controls-octave-tip = Play the pads higher or lower
 controls-where-am-i = Where am I?
@@ -81,7 +81,7 @@ controls-arg-to = Where in its reach, from 0 to 1
 controls-arg-vel = How hard
 controls-arg-by = How far. Less than 0 is back or down
 controls-arg-path = The place, such as Track > Sound
-controls-arg-mode = Play notes, or do things
+controls-arg-mode = Play notes, play clips, or do things
 
 ## Why something cannot be done
 
@@ -93,7 +93,7 @@ controls-no-row = This layout has no steps
 controls-no-place = There is no such place
 controls-no-track = There is no such track
 controls-bad-place = A place in its reach is from 0 to 1
-controls-bad-mode = Choose play or actions
+controls-bad-mode = Choose play, clips or actions
 controls-empty = There is nothing here yet
 controls-not-now = This cannot be done now
 
@@ -140,6 +140,8 @@ controls-step-of = Step { $number }, { $name }
 controls-pad-empty = Pad { $number }, nothing here
 # The pads play notes and drums
 controls-pads-play = Play notes
+# The pads play the song's clips, and the steps its parts
+controls-pads-clips = Clips
 # The pads do the things of the place in front
 controls-pads-do = Do things
 controls-octave-up = Pads an octave up

@@ -15,6 +15,7 @@
 //   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
+//   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
 //   getSong() -> json text            the song with the patterns playing now
 //   ownSong(json or null) -> bool     the plugin: the song without what is only heard (a rack that is looked at, a pattern that is
@@ -158,6 +159,7 @@
 //   sungState() -> {ready, making: [media, ...]}   whether the retuned takes are made
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
+//   tabletopHand(t, slot, thing, 'PLUCK' or 'FINGER', key, how far along 0..1, how hard 0..1) -> bool   a hand on the strings of a thing on the Table
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
@@ -399,7 +401,7 @@ let sentOf = null;
 let sentDoc;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
-const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
+const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
 const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither', 'bus', 'busThr', 'busRatio', 'busAtk', 'busRel', 'busMake', 'busMix', 'busHp']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
@@ -408,6 +410,8 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
   if (n === 2 && path[0] === 'mix') return MIX_BUS_SCALAR.has(String(path[1]));
   if (n === 3 && path[0] === 'mix' && path[1] === 'eq') return true;
+  if (path[0] === 'mix' && path[1] === 'inserts' && typeof path[2] === 'number') // (the master's inserts, as a track's)
+    return n === 4 ? path[3] === 'mix' || path[3] === 'on' : n === 5 && path[3] === 'p' && typeof path[4] === 'number';
   if (path[0] === 'tracks' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_TRK_SCALAR.has(k);
@@ -418,7 +422,7 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   if (path[0] === 'buses' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_GRP_SCALAR.has(k);
-    if (n === 4) return k === 'sends';
+    if (n === 4) return k === 'sends' || k === 'eq';
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
   }
@@ -935,7 +939,9 @@ function onStatus(raw) {
   if (st.left || M.left?.length) { M.left = st.left || []; M.onLeft?.(M.left); }
   if ((st.grown || 0) !== (M.grown || 0)) { M.grown = st.grown || 0; if (M.grown) M.onGrown?.(M.grown); }
   M.onStatus && M.onStatus(st);
+  for (const f of M.statusTo) f(st);
 }
+M.statusTo = new Set(); // (who else hears each status. A room's window takes itself off as it goes: ui/kit/rack-lamps.js)
 onEvent('s88status', onStatus);
 
 // ------------------------------------------------------------------ the AUDIO track (docs/STELLATE88.md section 44)

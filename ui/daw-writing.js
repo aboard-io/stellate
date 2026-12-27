@@ -179,6 +179,8 @@ window.S88DawWriting = g => {
 const { U, nice, say, paint, patAt } = g, W = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
 const front = x => U.k === x.k && U.t === x.t, shown = x => W.on && front(x);
 const btn = (label, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.cls ? ' ' + o.cls : ''), 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, label);
+/** (a group whose name is that of its menu) */
+const bare = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, ...kids);
 const mod = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, h('h4', null, title), ...kids), wide = e => { e.classList.add('wide'); return e; }, mid = e => { e.classList.add('mid'); return e; }, vast = e => { e.classList.add('vast'); return e; }, row = (...k) => h('div', { class: 'wrow' }, ...k), set = (...k) => h('div', { class: 'wset' }, ...k);
 const pick = (label, list, now, put) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': 'w:' + label, onchange: e => put(list[e.target.selectedIndex][0]) }, list.map(([v, w]) => h('option', { selected: v === now }, w)));
 const sl = (x, label, id, value, min, max, put, o = {}) => [h('b', null, label), slider({ id: 'w.' + id, label, value, min, max, color: x.col, set: put, done: paint, ...o })];
@@ -186,24 +188,28 @@ const sl = (x, label, id, value, min, max, put, o = {}) => [h('b', null, label),
 // ======================================================================= what is done once
 /** a command on what is chosen, or on every note when nothing is */
 function toAll(x, id, args) { const had = x.sel().length; if (!had) x.run('sel.all'); const a = typeof args === 'function' ? args() : args; if (x.can(id, a)) x.run(id, a); if (!had) x.run('sel.none'); paint(); }
+/** what notes are put in time on: the grid of the bar's Snap, where that is a beat or finer */
+const gridsOf = x => [[x.beat, msg('notes-beat')], [x.beat / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0.5, msg('notes-half-step')], [x.beat / 3, msg('notes-triplets')]]
+  .filter(([v], i, l) => v >= 0.5 && l.findIndex(q => q[0] === v) === i);
+const gridOf = x => gridsOf(x).find(([v]) => Math.abs(v - A.U.roll.snap) < 0.01)?.[0] ?? 1;
+const gridPick = x => h('select', { class: 'pl-pick', 'data-k': 'w:grid', 'aria-label': msg('notes-snap'), title: msg('notes-snap'), onchange: e => { x.run('roll.snap', { value: gridsOf(x)[e.target.selectedIndex][0] }); paint(); } },
+  gridsOf(x).map(([v, w]) => h('option', { selected: v === gridOf(x) }, w)));
 /** the menus of the bar, each a function that makes what is in it: time, pitch, loud, bars */
 function change(x) {
-  const n = x.sel().length, none = !x.pat().notes.length, c = (label, id, args, title) => btn(label, () => toAll(x, id, args), { off: none, title });
+  const none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k });
   /** the loudness of each, from where it is among them, 0 to 1 */
   const loud = (label, f, title) => c(label, 'notes.set', () => { const q = x.pat().notes, idx = x.sel(), at = idx.map(i => q[i].s), a = Math.min(...at), z = Math.max(...at), mean = idx.reduce((m, i) => m + q[i].v, 0) / idx.length; return { to: idx.map((i, j) => [i, { v: clamp(Math.round(f(z > a ? (at[j] - a) / (z - a) : 0, q[i].v, mean)), 1, 127) }]) }; }, title);
   const bars = Math.max(1, Math.ceil(x.pat().len / x.spb));
   const keepBar = b => { const p = O.clone(x.pat()), a = b * x.spb; delete p.shaped; x.run('pattern.put', { pattern: { ...p, len: x.spb, notes: p.notes.filter(n => n.s >= a && n.s < a + x.spb).map(n => ({ ...n, s: n.s - a, l: Math.min(n.l, a + x.spb - n.s) })), subs: [] } }); say(msg('writing-bar-goes-round', { value: (b + 1) })); paint(); };
-  const who = x.drum ? msg('writing-which-hits', { count: n }) : msg('writing-which-notes', { count: n });
-  const count = h('p', null, who);
   return {
-    time: () => [mod(msg('writing-in-time'), count, row(c(msg('writing-quantise'), 'sel.quantize', {}, msg('writing-onto-whole-steps')), c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
+    time: () => [bare(msg('writing-in-time'), row(gridPick(x), c(msg('writing-quantise'), 'sel.quantize', () => ({ grid: gridOf(x) }), msg('writing-onto-the-grid')), c(msg('writing-halfway'), 'sel.quantize', () => ({ grid: gridOf(x), amount: 50 }), msg('writing-halfway-about'), 'w:half')), row(c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
       x.drum && evenly(x),
-      mod(msg('writing-the-song-s-beat'), h('p', null, msg('writing-swell-makes-each-bar-hurry-then')), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) })))],
-    pitch: () => x.drum ? [] : [mod(msg('writing-in-pitch'), count, row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),
+      mod(msg('writing-the-song-s-beat'), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) })))],
+    pitch: () => x.drum ? [] : [bare(msg('writing-in-pitch'), row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),
       x.tr.mode === 0 && mod(msg('notes-pencil-writes'), choice(msg('writing-what-a-press-writes'), M.CHORDS.map((k, i) => [i, CHORDS[k] || nice(k)]), chord(), i => { const t = A.U.roll.tool; x.run('roll.chord', { value: i }); A.U.roll.tool = t; paint(); pressed(i); }))],
-    loud: () => [mod(msg('writing-in-loudness'), count, row(loud(msg('writing-swell'), f => 40 + f * 80, msg('writing-from-quiet-to-loud')), loud(msg('writing-fade'), f => 120 - f * 80, msg('writing-from-loud-to-quiet')), loud(msg('writing-up-and-back'), f => 40 + Math.sin(f * Math.PI) * 80), loud(msg('writing-all-the-same'), (f, v, m) => m)),
+    loud: () => [bare(msg('writing-in-loudness'), row(loud(msg('writing-crescendo'), f => 40 + f * 80, msg('writing-from-quiet-to-loud')), loud(msg('writing-diminuendo'), f => 120 - f * 80, msg('writing-from-loud-to-quiet')), loud(msg('writing-up-and-back'), f => 40 + Math.sin(f * Math.PI) * 80), loud(msg('writing-all-the-same'), (f, v, m) => m)),
       row(c(msg('notes-louder'), 'sel.louder', { by: 10 }), c(msg('notes-softer'), 'sel.louder', { by: -10 })))],
-    bars: () => bars > 1 ? [mod(msg('writing-one-bar-going-round'), h('p', null, msg('writing-keep-one-bar-and-let-it')), row(Array.from({ length: Math.min(16, bars) }, (_, b) => btn(msg('writing-bar', { value: (b + 1) }), () => { P.closeMenu(); keepBar(b); }))))] : [],
+    bars: () => bars > 1 ? [mod(msg('writing-one-bar-going-round'), row(Array.from({ length: Math.min(16, bars) }, (_, b) => btn(msg('writing-bar', { value: (b + 1) }), () => { P.closeMenu(); keepBar(b); }))))] : [],
   };
 }
 /** what was chosen in the menu that is open shows in it, and the menu stays */
@@ -282,7 +288,7 @@ function ruleSet(x, i) { const m = x.pat().mangles[i], par = D.mangleParams(S(),
     row(h('span', null, msg('writing-move-one-step-by-step')), pick(msg('writing-which-setting-to-move'), [['', msg('writing-choose')], ...par.map(q => [q[0], nice(q[1])])], '', id => { if (!id) return; x.run('lane.add', { dst: 'MANGLE ' + i + ' ' + id }); W.lane = x.pat().lanes.length - 1; paint(); }))); }
 function rules(x) {
   const p = x.pat(), list = p.mangles, i = clamp(W.rule, 0, Math.max(0, list.length - 1)), lanes = p.lanes; W.lane = lanes[W.lane] ? W.lane : lanes.length ? 0 : -1; const l = lanes[W.lane], j = W.lane;
-  const add = e => { const all = D.manglesFor(x.tr.mode), part = kind => all.filter(d => d.kind === kind).map(d => ({ label: RULES[d.type] || nice(d.type), note: d.tip, off: !x.can('mangle.add', { type: d.type }), go: () => { x.run('mangle.add', { type: d.type }); W.rule = x.pat().mangles.length - 1; paint(); } })); const box = menu(e.currentTarget, [{ head: msg('writing-makes-notes') }, ...part('gen'), { head: msg('writing-changes-the-notes') }, ...part('rew')], { label: msg('writing-add-a-rule') }); box.style.maxHeight = '70vh'; box.style.overflow = 'auto'; };
+  const add = e => { const all = D.manglesFor(x.tr.mode), part = kind => all.filter(d => d.kind === kind).map(d => ({ label: RULES[d.type] || nice(d.type), off: !x.can('mangle.add', { type: d.type }), go: () => { x.run('mangle.add', { type: d.type }); W.rule = x.pat().mangles.length - 1; paint(); } })); const box = menu(e.currentTarget, [{ head: msg('writing-makes-notes') }, ...part('gen'), { head: msg('writing-changes-the-notes') }, ...part('rew')], { label: msg('writing-add-a-rule') }); box.style.maxHeight = '70vh'; box.style.overflow = 'auto'; };
   const dsts = A.laneDsts(), free = d => !lanes.some(q => q.dst === d), opts = (label, f) => { const o = dsts.filter(d => f(d) && free(d)); return o.length ? h('optgroup', { label }, o.map(d => h('option', { value: d }, laneName(d) || d))) : null; };
   return [mod(msg('writing-rules'), h('p', null, list.length ? msg('writing-what-plays-is-drawn-over-the') : msg('writing-a-rule-changes-what-plays-each')),
       list.length > 0 && h('div', { class: 'wrow', role: 'list' }, list.map((m, q) => btn((q + 1) + ' ' + RULES[m.type], () => { W.rule = q; paint(); }, { k: 'rule:' + q, on: q === i, title: m.on ? '' : msg('writing-off') }))),

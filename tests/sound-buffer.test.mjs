@@ -45,6 +45,11 @@ const page = async (b, buffer = 0.02) => {
   b.choose('SONGS'); b.choose('LIVE'); assert.deepEqual(asked, [0.09]); done(); await tick(); p.run(0.1, true); done(); await tick(); assert.deepEqual(asked, [0.09, 'interactive']); assert.equal(b.told.size, 0); }
 { // a browser with no storage, and one whose kept words are broken
   assert.equal(B.create({ store: null, reopen: async () => true }).hint, 0.02); assert.equal(B.kept({ getItem: () => '{oops' }).choice, 'AUTO'); }
+{ // the page keeps the sound ready itself: the next size at once, under the song, the second time in ten minutes that it ran out
+  const s = store(), b = B.create({ store: s, reopen: async () => true }), look = async (wall, dry, heard = true) => { b.look({ wall, behind: 0, dry, heard, rest: false }); await tick(); };
+  assert.equal(b.ready(false), 0.04); assert.equal(b.ready(true), 0.01); await look(0, 0.2); await look(1, 0.21); assert.equal(b.ready(false), 0.04); await look(700, 0.22); assert.equal(b.ready(false), 0.04, 'one now and then');
+  await look(701, 0.3, false); assert.equal(b.told.gaps, 2, 'not one that nobody hears'); await look(900, 0.31); assert.equal(b.ready(false), 0.09); assert.equal(b.told.size, 2); assert.equal(b.told.gaps, 3); assert.ok(Math.abs(b.told.lost - 0.03) < 1e-9);
+  for (let k = 1; k < 9; ++k) await look(900 + k, 0.31 + k / 100); assert.equal(b.ready(false), 0.32, 'and no more than the most'); assert.equal(b.ready(true), 0.02); assert.equal(B.create({ store: s, reopen: async () => true }).ready(false), 0.32); }
 { // the engine's chores have a turn of their own between two blocks: process() asks for one, and for no more until it is done
   const engine = silence(); let within = false, done = 0;
   engine._s88_status = () => { assert.ok(!within, 'no status inside process()'); ++done; return 0; };

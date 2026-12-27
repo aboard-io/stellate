@@ -140,7 +140,7 @@ function draw(box, id = null) {
   const of = shownOf(), chosen = U.t;
   if (of.t == null) return lay(box, of.list, null);
   // (everything here is made for the chosen track: that is the other one while it is made)
-  try { U.t = of.t; lay(box, cards(), of.first); } finally { U.t = chosen; }
+  try { U.t = of.t; lay(box, [...cards(), ...W.S88DawRecord.cards(g)], of.first); } finally { U.t = chosen; }
 }
 function lay(box, made, first) {
   const c = !U.bus ? color(U.t) : U.bus === 'master' ? INK : g.busColor(Number(U.bus.slice(3))), body = h('div', { class: 'body dv', 'data-scroll': 'dev' + (U.bus || U.t), style: { '--c': c, '--tint': g.tint(c) } }), list = [first, ...made].filter(Boolean);

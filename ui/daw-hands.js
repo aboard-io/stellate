@@ -25,7 +25,7 @@ W.S88DawHands = g => {
 /** @type {number | 'auto'} */ let snap = 'auto';
 try { const was = JSON.parse(localStorage.getItem(KEPT) || '"auto"'); if (SNAPS.some(([v]) => v === was)) snap = was; } catch { /* (none kept) */ }
 const snapTo = v => { snap = v; try { localStorage.setItem(KEPT, JSON.stringify(v)); } catch { /* (not kept) */ } paint(); };
-const snaps = () => SNAPS.map(([v, name]) => ({ label: msg(name), on: v === snap, note: v === 'auto' ? msg(SNAPS.find(([q]) => q === (snap === 'auto' ? unit() : null))?.[1] || 'snap-auto-about') : '', go: () => snapTo(v) }));
+const snaps = () => SNAPS.map(([v, name]) => ({ label: msg(name), on: v === snap, go: () => snapTo(v) }));
 const snapName = () => msg(SNAPS.find(([v]) => v === snap)[1]);
 const { U, nice, act, edit, paint } = g, TR = () => g.TR;
 const recorded = t => S().tracks[t].mode === 4 && !S().tracks[t].free;
@@ -190,10 +190,10 @@ function menuOfSeveral(el, list) {
     { head: msg('hands-clips', { count: list.length }) },
     { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(from + 1e-6), to: Math.ceil(from + longOf(list) - 1e-6) }) },
     '-',
-    { label: msg('hands-cut'), note: keyName('X'), go: () => { copyAll(list); removeAll(list); } },
-    { label: msg('hands-copy'), note: keyName('C'), go: () => copyAll(list) },
-    { label: msg('hands-double'), note: keyName('D'), go: () => moveAll(list, longOf(list), 0, true) },
-    '-', { label: msg('app-remove'), note: '⌫', bad: true, go: () => removeAll(list) },
+    { label: msg('hands-cut'), keys: keyName('X'), go: () => { copyAll(list); removeAll(list); } },
+    { label: msg('hands-copy'), keys: keyName('C'), go: () => copyAll(list) },
+    { label: msg('hands-double'), keys: keyName('D'), go: () => moveAll(list, longOf(list), 0, true) },
+    '-', { label: msg('app-delete'), keys: '⌫', bad: true, go: () => removeAll(list) },
   ], { label: msg('hands-clips', { count: list.length }) });
 }
 
@@ -209,11 +209,11 @@ function clipMenu(el, c, open) {
     // (its notes were drawn in the Handwriting room, and the drawing is there still)
     ...g.enter && W.S88Chalk.inked(S(), c.t, c.from * 16, c.to * 16) ? [{ label: msg('sheet-open-drawing'), go: () => { A.chalk.go = { t: c.t, bar: Math.floor(c.from + 1e-6) }; g.enter('lab:handwriting'); } }] : [],
     '-',
-    { label: msg('hands-cut'), note: keyName('X'), go: () => { copy(c); remove(c); } },
-    { label: msg('hands-copy'), note: keyName('C'), go: () => copy(c) },
-    { label: msg('hands-double'), note: keyName('D'), go: () => double(c) },
-    { label: msg('hands-split'), off: cutAt(c) == null, go: () => split(c) },
-    '-', { label: msg('app-remove'), note: '⌫', bad: true, go: () => remove(c) },
+    { label: msg('hands-cut'), keys: keyName('X'), go: () => { copy(c); remove(c); } },
+    { label: msg('hands-copy'), keys: keyName('C'), go: () => copy(c) },
+    { label: msg('hands-double'), keys: keyName('D'), go: () => double(c) },
+    { label: msg('hands-split'), keys: W.S88Keymaps.keysOf('clip.split'), off: cutAt(c) == null, go: () => split(c) },
+    '-', { label: msg('app-delete'), keys: '⌫', bad: true, go: () => remove(c) },
   ], { label: msg('track-clip') });
 }
 function rename(el, c) {
@@ -365,13 +365,51 @@ function press(e, c, el) {
     cancel() { off(); if (ghosts.length) dragged = performance.now(); paint(); },
   });
 }
+/** A part of the song is taken along the ruler, as a clip is along its track: the line shows where it will be let in, and with Alt the
+ * first one stays. FROM: the bar that each part begins at. A finger takes the part that is chosen already, for it scrolls over the rest.
+ * EL: its flag, where the press was on the button that lies over that */
+function pressPart(e, k, from, el = e.currentTarget) {
+  dragged = 0;
+  const x0 = e.clientX, { sections } = S();
+  if (e.button || sections.length < 2 && !e.altKey || e.pointerType === 'touch' && el.getAttribute('aria-pressed') !== 'true') return;
+  const lane = el.closest('.lane'), row = el.closest('.parts'), scale = el.getBoundingClientRect().width / el.offsetWidth || 1, long = sections.map(g.secBars);
+  const line = h('div', { class: 'guide', 'aria-hidden': 'true' }), ghost = h('div', { class: 'cellghost secghost', 'aria-hidden': 'true' }), off = () => { line.remove(); ghost.remove(); el.classList.remove('going'); };
+  /** @type {any} */ let now = null;
+  W.S88Hold.start(e, {
+    waits: true,
+    move(ev) {
+      if (!now && Math.abs(ev.clientX - x0) < 4) return;
+      P.dragging = true;
+      const bar = (ev.clientX - row.getBoundingClientRect().left) / scale / U.ppb, gap = from.filter((at, i) => bar > at + long[i] / 2).length, copying = ev.altKey;
+      now = { to: !copying && gap > k ? gap - 1 : gap, copying };
+      const at = gap < from.length ? from[gap] : from.at(-1) + long.at(-1);
+      line.style.left = at * U.ppb + 'px';
+      Object.assign(ghost.style, { left: (from[k] + (ev.clientX - x0) / scale / U.ppb) * U.ppb + 'px', width: Math.max(4, long[k] * U.ppb - 1) + 'px' });
+      ghost.dataset.said = (copying ? '+ ' : '') + msg('hands-bar', { at: placeText(at) });
+      if (!line.parentNode) { lane.append(line); row.append(ghost); }
+      el.classList.toggle('going', !copying);
+      const r = el.closest('.surface').getBoundingClientRect(), heads = el.closest('.surface').querySelector('.left').offsetWidth * scale;
+      if (ev.clientX > r.right - 24) el.closest('.surface').scrollLeft += 14; else if (ev.clientX < r.left + heads + 24) el.closest('.surface').scrollLeft -= 14;
+    },
+    end() {
+      off();
+      if (!now) return;
+      dragged = performance.now();
+      if ((now.copying || now.to !== k) && act('section.move', { k, to: now.to, ...now.copying && { copy: true } })) { U.k = now.to; U.mark = null; }
+      paint();
+    },
+    cancel() { off(); if (now) dragged = performance.now(); paint(); },
+  });
+}
+/** was something just let go: the click that comes of it is no press */
+const wasDragged = () => performance.now() - dragged < 300;
 /** what a clip's button hears of the hand @param {Clip} c @param {() => void} open @param {boolean} on it is the one that is chosen */
 const hears = (c, open, on) => ({
   onpointerdown: e => press(e, c, e.currentTarget),
   onpointermove: e => { if (!P.dragging && e.pointerType !== 'touch') e.currentTarget.style.cursor = endAt(e, e.currentTarget) ? 'ew-resize' : ''; },
   // (where there is no double click, and at the keyboard, what is chosen already is opened)
   onclick: e => {
-    if (performance.now() - dragged < 300) return;
+    if (wasDragged()) return;
     if (e.shiftKey) return more(c);
     if (on && !among(c) && (!e.detail || matchMedia('(pointer: coarse)').matches)) return open();
     choose(c, e.detail && c.i == null ? clamp(c.from + (e.clientX - e.currentTarget.getBoundingClientRect().left) / U.ppb, c.from, c.to - 0.01) : c.from);
@@ -380,6 +418,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { snaps, snapName, unit, placeText, clips, chosen, choose, among, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, get kept() { return !!A.clipKept; } };
+return { snaps, snapName, unit, placeText, clips, chosen, choose, among, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
 };
 })();

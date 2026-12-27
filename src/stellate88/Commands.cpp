@@ -116,6 +116,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "getPageSong") return pageSong();
     if (cmd == "setValues") return setValues(a[0]);
     if (cmd == "editSong") return editSong(a[0]);
+    if (cmd == "knobSteps") { // (an insert's type by its number: which of its knobs go to a new place at once, the others along the way there: Turning.h)
+        Json r = Json::array();
+        for (int q = 0; q < insertCapacity; ++q) if (knobSteps(I(0, 0), q)) r.push(Json(double(q)));
+        return r;
+    }
     if (cmd == "net.units") return unit::describe(); // (Unit.h: every unit a NET patch may use, its inputs, outputs and ports)
     if (cmd == "net.check") { // {net: a patch or a cube, or its text}: whether it plays, why not, a voice's slots
         const Json& n = a[0].isObject() && a[0].has("net") ? a[0]["net"] : a[0];
@@ -427,6 +432,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Json out = Json::array();
         for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
         return out;
+    }
+    if (cmd == "tabletopHand") { // (track, insert, slot, PLUCK FINGER or MUTE, key, how far along 0..1, how hard 0..1): a hand on the strings of a thing on the Table
+        const std::string what = a[3].str("");
+        const int act = what == "PLUCK" ? tabletop::PLUCK : what == "FINGER" ? tabletop::FINGER : -1, track = I(0, -1), slot = I(1, -1), thing = I(2, -1), key = I(4, 60);
+        if (act < 0 || track < 0 || track >= numTracks || slot < 0 || slot > 255 || thing < 0 || thing >= tabletop::MOST_THINGS || key < 0 || key > 127) return false;
+        command({ C::TableHand, track, slot | thing << 8, act, key << 10 | int(std::clamp(D(5, 0.5), 0., 1.) * 1000), 0, float(std::clamp(D(6, 0.6), 0., 1.)) });
+        return true;
     }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
         // (slot: the insert it is, or the name of its module in the track's rack)

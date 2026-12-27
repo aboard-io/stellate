@@ -21,19 +21,14 @@
    "about": "Changes the name of the part."
   },
   {
-   "name": "Repeat it",
-   "range": "Button",
-   "about": "Puts the same part in again after this one. A change to one changes both."
-  },
-  {
-   "name": "Copy to vary",
+   "name": "Duplicate",
    "range": "Button",
    "about": "Puts in a copy after this one that you can change alone."
   },
   {
-   "name": "Transition…",
+   "name": "Duplicate linked",
    "range": "Button",
-   "about": "Changes the sound at the end of the part, into the next one."
+   "about": "Puts the same part in again after this one. A change to one changes both."
   },
   {
    "name": "Move earlier",
@@ -46,12 +41,17 @@
    "about": "Moves the part one place towards the end."
   },
   {
-   "name": "Chords…",
+   "name": "Edit chords…",
    "range": "Button",
    "about": "Opens the chords of the part in the editor."
   },
   {
-   "name": "Remove",
+   "name": "Edit transition…",
+   "range": "Button",
+   "about": "Changes the sound at the end of the part, into the next one."
+  },
+  {
+   "name": "Delete",
    "range": "Button",
    "about": "Takes the part out of the song."
   }

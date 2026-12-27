@@ -2,7 +2,7 @@
 // `use "room"`, its words in ui/spl/libraries/room.spl): the instruments and effects it chooses (a setup script run on
 // a fresh song), a surface to play them through, a few big controls, and a lesson. The lesson flows: the room's music
 // keeps going round, one thing to do is said, how far it has got is shown as you go, and the moment it is done the room
-// says GOOD, says the idea to keep and asks the next. SHOW ME does a step once while the music plays on, then hands it
+// says GOOD and the idea to keep, lets what you made be heard to a musical end, and asks the next. SHOW ME does a step once while the music plays on, then hands it
 // back; SKIP passes a step, BACK goes back. (The counterpoint room, Fux, keeps its own loop: GOAL, SHOW, DO, RECAP.)
 // The lesson can be switched off: the room stays, to play in. OPEN IN EDITOR keeps the room's song and goes to the
 // full machine; LEAVE puts back the song you had.
@@ -497,7 +497,8 @@ const earPick = async i => {
   A.roomTick();
   if (U.room.phase !== 'do' || U.room.finished || !U.room.id) return;
   if (!ear.ok) { await wait(300); ear.busy = true; try { await sound(chs[was], ear.root, ear.alt); } finally { ear.busy = false; } } // (wrong: hear what it was)
-  await wait(U.room.step !== k0 ? 1600 : 700); // (a step done: its GOOD read before the next one's first question)
+  await wait(700);
+  if (U.room.won || U.room.step !== k0) return; // (done: it asks nothing more, and the next step asks its own)
   if (U.room.id && U.room.phase === 'do' && !U.room.finished && ear.c < 0) await earAsk();
 };
 /** the question and how it goes: what was picked last, right or not, and what it was */
@@ -931,8 +932,9 @@ function flowTick() {
   if (spec.surface === 'counterpoint') { if (A.fuxLoop && !U.room.finished) A.fuxLoop(); } // (the cantus and your line, round and round)
   else keepPlaying();
   if (U.room.finished || U.room.ab) return;
-  if (!A.roomMet()) { U.room.pre = 0; U.room.won = 0; return; }
-  if (U.room.won) return; // (an exercise done, still going round: NEXT moves on, when you have heard enough)
+  if (U.room.won) { if (U.room.goes) hearOut(now); return; } // (done stays done, whatever is changed or undone after it)
+  if (!A.roomMet()) { U.room.pre = 0; return; }
+  if (U.room.hand) return; // (a slider on its way past the right place is not there yet: it counts once the hand lets go)
   const st0 = spec.lesson[U.room.step], heardIt = !!st0 && !!st0.check && (st0.check.listened != null || !!st0.check.waits); // (waits: a step done, then heard round until NEXT: TAPE's two loops)
   if (!U.room.touches && !U.room.keys && !heardIt && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
   const k = U.room.step, st = spec.lesson[k];
@@ -941,9 +943,30 @@ function flowTick() {
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
   // (what you have already does what this step asks: it waits for NEXT, or nobody would have read what it was)
   const already = !U.room.touches && !U.room.keys;
-  if (spec.surface === 'counterpoint' || heardIt || already) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
-  if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
+  // It is said, and heard: what you made goes round to a musical end (core/ending.js) before the next step comes by itself. An
+  // exercise, and a step that was only to listen, go round as long as you like: nothing moves until NEXT.
+  U.room.won = 1; U.room.goes = spec.surface === 'counterpoint' || heardIt || already ? 0 : 1; U.room.part = 0; ending = null;
+  if (!already) U.room.cheer++;
+  if (!bandBack) save();
+}
+/** @type {any} how the ending goes (S88Ending.next) */
+let ending = null;
+/** where the room's music is, and how long what goes round is */
+function hears() {
+  const s = M.song, on = A.playing(), bar = window.S88Piece.metre(s).bar, at = on && M.heardSteps ? M.heardSteps() : null, x = at == null ? null : window.S88Edits.sectionAt(s, at / 16), from = x ? x.start * 16 : 0, sec = x && s.sections[x.k];
+  return { playing: on || kindPlays(), pos: at == null ? null : at - (from % bar ? 0 : from), loop: sec ? sec.bars * (sec.repeat || 1) * 16 : bar * 2, bar, bpm: s.bpm };
+}
+/** what was made is heard, and then the lesson goes on @param {number} now */
+function hearOut(now) {
+  if (!spec) return;
+  const k = U.room.step, st = spec.lesson[k];
+  ending = window.S88Ending.next(ending, { ...hears(), now, held: !!U.room.hand, edits: U.room.touches + ':' + U.room.keys + ':' + Doc.history.length, read: window.S88Ending.read(st.recap) });
+  U.room.part = ending.part;
+  if (!ending.go) return;
+  U.room.praise = '';
+  if (k >= spec.lesson.length - 1) { Object.assign(U.room, { finished: 1, won: 0, goes: 0 }); save(); return; }
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
+  if (spec.surface === 'ear' && spec.lesson[k + 1].choices) wait(500).then(() => { if (U.room.step === k + 1 && !U.room.won && ear.c < 0 && !ear.busy) return earAsk(); }).catch(() => { /* left */ });
 }
 const flowing = () => !!spec;
 // (TAPE: a surface whose music is its own, beside the engine's transport, says when it is playing: its music is heard too)
@@ -1015,8 +1038,9 @@ const progressId = () => U.room.genre && spec && spec.surface === 'band' ? U.roo
 const save = () => {
   if (!U.room.id) return;
   const id = progressId(), r = U.room;
-  kept[id] = { done: r.done.slice(), step: r.finished ? 0 : r.step,
-    finished: r.finished || kept[id]?.finished ? 1 : 0, at: Date.now() };
+  const last = !!spec && r.step >= spec.lesson.length - 1, over = r.finished || (r.goes && last); // (left while a step that is done is being heard: it opens at the next)
+  kept[id] = { done: r.done.slice(), step: over ? 0 : r.goes ? r.step + 1 : r.step,
+    finished: over || kept[id]?.finished ? 1 : 0, at: Date.now() };
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ }
 };
 
@@ -1096,7 +1120,7 @@ function rollLine(t, seed) {
 function beginDo() {
   stepBefore = JSON.stringify(M.song);
   Object.assign(U.room, {
-    ab: 0, won: 0, phase: 'do', ran: [], t0: Date.now(), touches: 0, keys: 0, said: ''
+    ab: 0, won: 0, goes: 0, part: 0, phase: 'do', ran: [], t0: Date.now(), touches: 0, keys: 0, said: ''
   });
   heard = heardAt = 0;
   if (spec) A.roomKinds[spec.surface]?.begin?.();
@@ -1284,7 +1308,7 @@ C.defs('studios', [
       if (U.room.step >= spec.lesson.length - 1) {
         endStep();
         U.room.finished = 1;
-        U.room.won = 0;
+        U.room.won = U.room.goes = 0;
         save();
         if (!flowing()) U.room.phase = 'recap';
       } else {
@@ -1302,6 +1326,9 @@ C.defs('studios', [
   { id: 'room.roll', args: {}, label: 'ROLL A LINE', short: 'ROLL', icon: 'dice', tip: 'A new line for this box in the style. Roll again, then change what you like',
     when: () => !!spec && !!A.roomPattern() && M.song.tracks[U.room.track].mode !== 3, whyNot: () => 'Choose a bass box first', gen: () => ({}),
     run: () => { const t = U.room.track; U.room.rolls = (U.room.rolls | 0) + 1; return [window.S88Ops.set(['tracks', t, 'patterns', A.patternIndex(t), 'notes'], rollLine(t, U.room.rolls))]; } },
+  { id: 'room.stay', args: {}, label: 'STAY', icon: 'loop', tip: 'Stay on this step, and hear it as long as you like. NEXT goes on',
+    when: () => !!U.room.goes, whyNot: () => 'Nothing is about to change', gen: () => ({}),
+    run: () => { U.room.goes = 0; U.room.part = 0; save(); } },
   { id: 'room.back', args: {}, label: 'BACK', icon: 'left', tip: 'Back to the step before',
     when: () => canMove() && U.room.step > 0,
     whyNot: () => 'At the first step', gen: () => ({}),

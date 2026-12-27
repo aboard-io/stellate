@@ -20,6 +20,7 @@
 #include "Prof.h"
 #include "Fx.h"
 #include "Insert.h"
+#include "Turning.h"
 #include "InsertPlace.h"
 #include "Drone.h"
 #include "Tabletop.h"
@@ -64,6 +65,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
     uint64_t serial = 0; // (the engine's: the parts made for it are taken up with it, Part.h)
 };
@@ -129,6 +131,7 @@ struct Command {
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
         TapGlass,     // track and insert slot
         FourthTouch,  // a finger on the Fourth Hand of a track's slot: c the arbor or -1, d hundredths of a mm out, x radians
+        TableHand,    // a hand on a thing of the Table: a track, b its insert and the thing's slot << 8, c tabletop::Touch, d key << 10 | thousandths along, x how hard
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
         MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;
@@ -190,6 +193,7 @@ enum MixField : int {
     MIX_BITS,
     MIX_DITHER,
     MIX_WIDTH,
+    MIX_BUS_EQ,    // c: as the master's
 };
 
 void applyMixField(Song& S, int field, int b, int c, int d, float x);
@@ -657,6 +661,7 @@ private:
     void smoothBlock(int n);
     void runMotions(int n);
     int blockLen = 1;
+    Turning turning;         // the settings a hand is turning (Turning.h)
     float masterPrev = -1;
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);

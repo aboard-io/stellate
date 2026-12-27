@@ -455,6 +455,87 @@
     "tabletop.print",
     "tabletop.learn"
    ]
+  },
+  "tabletop.lay": {
+   "about": "Lays something on a piano's strings, or stands it between them. A piano holds twelve.",
+   "args": {
+    "slot": "Which piano.",
+    "what": "`bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`.",
+    "key": "Over which note, 36 to 84.",
+    "along": "How far along the string, in percent of its length from the keys: 18 to 96.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a piano on it",
+   "changes": "the piano",
+   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.lay slot=0 what=\"coin\" key=67 along=45",
+   "see": [
+    "tabletop.carry",
+    "tabletop.lift"
+   ]
+  },
+  "tabletop.carry": {
+   "about": "Moves what lies on a piano's strings, along its string or to another.",
+   "args": {
+    "slot": "Which piano.",
+    "one": "Which of the things that lie there, counted from 0.",
+    "key": "Over which note, 36 to 84.",
+    "along": "How far along the string, in percent of its length from the keys: 18 to 96.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with something on a piano's strings",
+   "changes": "the piano",
+   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.carry slot=0 one=0 along=40",
+   "see": [
+    "tabletop.lay",
+    "tabletop.lift"
+   ]
+  },
+  "tabletop.lift": {
+   "about": "Takes one thing off a piano's strings, or all of them. The string is a piano's again.",
+   "args": {
+    "slot": "Which piano.",
+    "one": "Which of the things that lie there, counted from 0. Leave it out for all of them.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with something on a piano's strings",
+   "changes": "the piano",
+   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.lift slot=0 one=0",
+   "see": [
+    "tabletop.lay",
+    "tabletop.carry"
+   ]
+  },
+  "tabletop.pluck": {
+   "about": "Plucks a string of a piano with a finger. It is heard, and the song does not change.",
+   "args": {
+    "slot": "Which piano.",
+    "key": "Which note, 36 to 84.",
+    "along": "How far along the string, 1 to 100.",
+    "how": "How hard, 1 to 100.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a piano on it",
+   "changes": "nothing",
+   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.pluck slot=0 key=55 along=30 how=60",
+   "see": [
+    "tabletop.finger"
+   ]
+  },
+  "tabletop.finger": {
+   "about": "Rests a finger on a string of a piano. It stops the string, or leaves an overtone where the finger is on a half or a third of it. The song does not change.",
+   "args": {
+    "slot": "Which piano.",
+    "key": "Which note, 36 to 84.",
+    "along": "How far along the string, 1 to 100.",
+    "press": "How firmly, 1 to 100. `0` lifts the finger.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a piano on it",
+   "changes": "nothing",
+   "example": "tabletop.use t=0 preset=\"piano-prepared\"\ntabletop.finger slot=0 key=48 along=50",
+   "see": [
+    "tabletop.pluck"
+   ]
   }
  }
 }

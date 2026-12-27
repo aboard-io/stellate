@@ -870,9 +870,12 @@ This index lists every function, library function, command and block word of SPL
 - [drum.clear](cmd-drum.md#drum-clear), Drum and pad commands
 - [drum.euclid](cmd-drum.md#drum-euclid), Drum and pad commands
 - [drum.fill](cmd-drum.md#drum-fill), Drum and pad commands
+- [drum.fillIn](cmd-drum.md#drum-fillin), Drum and pad commands
 - [drum.hit](cmd-drum.md#drum-hit), Drum and pad commands
 - [drum.length](cmd-drum.md#drum-length), Drum and pad commands
+- [drum.other](cmd-drum.md#drum-other), Drum and pad commands
 - [drum.pad](cmd-drum.md#drum-pad), Drum and pad commands
+- [drum.pulse](cmd-drum.md#drum-pulse), Drum and pad commands
 - [drum.shift](cmd-drum.md#drum-shift), Drum and pad commands
 - [drum.sound](cmd-drum.md#drum-sound), Drum and pad commands
 - [drum.velocity](cmd-drum.md#drum-velocity), Drum and pad commands
@@ -2230,8 +2233,6 @@ This index lists every function, library function, command and block word of SPL
 - [pen](lib-signs.md#pen), The signs library
 - [pendulum_arm](lib-sdk.md#pendulum-arm), The sdk library
 - [pens](lib-signs.md#pens), The signs library
-- [perform.clearLane](cmd-transport.md#perform-clearlane), Transport and performance commands
-- [perform.clearTrack](cmd-transport.md#perform-cleartrack), Transport and performance commands
 - [phase](lib-course.md#phase), The course library
 - [phaser](lib-euro-shapers.md#phaser), The euro-shapers library
 - [PHASER](words-dsp.md#phaser), Sound program nodes
@@ -3033,13 +3034,17 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
 - [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
+- [tabletop.carry](cmd-tabletop.md#tabletop-carry), Table commands
 - [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
 - [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
+- [tabletop.finger](cmd-tabletop.md#tabletop-finger), Table commands
 - [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
 - [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
 - [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.lay](cmd-tabletop.md#tabletop-lay), Table commands
 - [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
+- [tabletop.lift](cmd-tabletop.md#tabletop-lift), Table commands
 - [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
@@ -3049,6 +3054,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.pin](cmd-tabletop.md#tabletop-pin), Table commands
 - [tabletop.pins](cmd-tabletop.md#tabletop-pins), Table commands
 - [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
+- [tabletop.pluck](cmd-tabletop.md#tabletop-pluck), Table commands
 - [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands

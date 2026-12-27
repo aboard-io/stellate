@@ -126,7 +126,7 @@ function beginner() {
     // (a lesson says once where it is on a phone)
     if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
     await go(k('length')); await rest(200);
-    await choose('Make this one different');
+    await choose('Make unique');
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);
@@ -152,7 +152,7 @@ function beginner() {
   };
   const parts = n => async () => { for (let i = 0; i < n; ++i) await open('Press +', k('addsec')); };
   const balance = async () => {
-    if (PHONE) await press('Console', k('mx.console')); else { await open('⋯', k('mx.menu')); await choose('Console'); }
+    await open('⋯', k('mx.menu')); await choose('Console');
     await press('Balance levels');
   };
   const button = name => () => go(page.locator('.tcard [data-k=tdo]').getByText(name, { exact: true }));
@@ -248,7 +248,7 @@ function beginner() {
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
       ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
-      ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
+      ['Balance the mix', balance, '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],
     rock: [
@@ -265,7 +265,7 @@ function beginner() {
       ['A steady bass', () => tap([1, 3, 5, 7, 9, 11, 13, 15], s => s < 9 ? 28 : s === 9 ? 31 : 33), notes],
       ['Copy the full band', parts(1), add],
       ['Hold the guitar back', button('Clear them for me'), only],
-      ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
+      ['Balance the mix', balance, '[data-k="mx.menu"]'],
       ['Listen for the entrance', hear(9)],
     ],
     minuet: [
@@ -357,7 +357,10 @@ function beginner() {
           return a.left >= b.right - 6 || b.left >= a.right - 6 || a.top >= b.bottom - 6 || b.top >= a.bottom - 6;
         }, null, { timeout: 3000 }).catch(() => assert.fail('the card lies over what the ring is round'));
         await act();
-        await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 20000 })
+        // (what was made is heard before the next step comes by itself. That is waited for on the third step and the last; else Next is pressed)
+        const own = i === 2 || i === LESSONS[id].length - 1;
+        if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
+        await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 30000 })
           .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
       } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }
     }

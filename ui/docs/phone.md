@@ -55,7 +55,7 @@ To write notes:
 2. Tap the pencil.
 3. Tap the place of a note.
 
-To go to the chords, to **Perform** or to **Video**:
+To go to the chords or to **Video**:
 
 1. Tap the button at the top left of the bar.
 2. Tap the name.
@@ -100,7 +100,7 @@ To install it on an Android phone:
 
 To bring a song from a computer to a phone:
 
-1. On the computer, choose **Save as a disk** in the menu of the song.
+1. On the computer, choose **Save as disk** in the menu of the song.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the name of the song.
 4. Choose **Open a file…**.

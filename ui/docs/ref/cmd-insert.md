@@ -470,7 +470,7 @@ See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md
 ## insert.makeRoom
 
 ```text
-insert.makeRoom [t=WHOLE] key=WHOLE [keyPad=WHOLE]
+insert.makeRoom [t=WHOLE] [key=WHOLE] [keyPad=WHOLE]
 ```
 
 Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.
@@ -480,7 +480,7 @@ Table: Arguments of insert.makeRoom
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track, counted from 0. |
-| `key` | whole number | Yes |  |  | The track that needs the room, by its number. |
+| `key` | whole number | No |  |  | The track that needs the room, by its number. |
 | `keyPad` | whole number | No |  |  | One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip. |
 
 Errors: The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.

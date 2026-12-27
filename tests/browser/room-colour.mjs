@@ -15,7 +15,7 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]].f
   await lesson('form-rondo'); await heard(); await shot('1'); await small('step 1');
   // tapped when the refrain is heard, a third of a second late, as a listener is
   await K(() => { const R = window.S88LessonRoom.kernel.S88App.colourRoom; let was = false; window.beats = setInterval(() => { const at = R.at(); if (at == null) return; const on = R.targets('Refrain').at.some(q => at >= q + 3 && at < q + 8); if (on && !was) { const b = document.querySelector('.co-pad'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } was = on; }, 8); });
-  await step(1); await K(() => clearInterval(window.beats)); assert(await K(() => document.querySelector('.lr-learned').textContent.length > 10), 'what was learned is said');
+  await f.waitForFunction(() => document.querySelector('.lr-learned').textContent.length > 10 && document.querySelector('.lr-count svg'), null, { timeout: 30000 }); await K(() => clearInterval(window.beats)); await step(1); // (said, with its sign, while what was done is heard; then the next step comes by itself)
   // named with the keyboard; the focus stays where it was
   for (const [k, n] of [[1, 2], [2, 1], [3, 3], [4, 1]]) { await f.locator('button.co-block').nth(k).focus(); for (let i = 0; i < n; ++i) await page.keyboard.press('Enter'); await f.waitForFunction(k => document.activeElement.dataset.k === 'b' + k, k); }
   await f.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.won); assert.deepEqual((await now()).letters, ['A', 'B', 'A', 'C', 'A']); await shot('2'); await f.locator('.lr-bar button.is-won').click(); await step(2);

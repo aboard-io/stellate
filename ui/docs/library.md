@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and [the map](#the-library-on-the-map) shows the same things as boxes. You can look at a thing, hear it and use it.
+The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and [the map](#the-library-on-the-map) shows the same things as boxes. Rest the pointer on a name to hear it, and click it to load it.
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Use the Library to find a sound for a track, a song to learn from, a studio to p
 
 ## The Library window
 
-![The Library: 1 the words that you look for, 2 finds sounds like a file, 3 a shelf with what matches, 4 the chosen thing, 5 hears it, 6 puts it on the chosen track, 7 shows its place on the map](img/library-window.png)
+![The Library: 1 the words that you look for, 2 finds similar sounds, 3 lets a name be heard under the pointer, 4 what matches, 5 the name that is heard, with its three dots](img/library-window.png)
 
 The Library is the browser at the left of the window. The button at the left of the bar shows it and hides it, and so does the key B. The song stays in view and goes on playing. Drag the edge of the browser to make it wider. A wide browser has two lists side by side. On a phone, press **Browser** at the top.
 
@@ -18,11 +18,12 @@ Table: The controls of the Library
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Search sounds, effects, songs** | Text | Empty | Shows what has these words in its name, its kind or its description. |
-| A shelf | 12 shelves | None | Shows one kind of thing. The number is how many there are. |
+| **Search** | Text | Empty | Shows what has these words in its name, its kind or its description. |
+| Two waves | Button | None | **Find similar sounds**: to the chosen one, to a track, or to a sound file. |
+| Loudspeaker | On, off | On | **Auto-preview**: a name is heard when the pointer rests on it. |
+| A shelf | 11 shelves | None | Shows one kind of thing. |
 | Arrow, **Library** and the names after it | Button | None | Go back one step, to the shelves or to a group. |
-| The line under the list | Height | Half | Gives more room to the list or to the thing under it. |
-| Cross | Button | None | Closes the Library. |
+| Three dots on a name | Menu | None | What else can be done with it. |
 
 Table: The shelves
 
@@ -38,7 +39,6 @@ Table: The shelves
 | **Pictures** | Scenes that move with a song: see [Video](video.md). |
 | **Learn** | Lessons, and pieces to follow along with. |
 | **Scripts** | Scripts in SPL that you can read and change. |
-| **Commands** | What you can do by typing. |
 | **Manual** | The chapters of this manual. |
 
 ## Finding a thing
@@ -50,47 +50,80 @@ To find a thing by its name or its subject:
 2. Type a word, such as `acid`.
    The list shows what matches, shelf by shelf.
 3. Click a line that says how many there are, such as "All 23", to see the rest of a shelf.
-4. Click the thing, or press the down arrow until you reach it.
-   What it is appears under the list, with its buttons beside its name. A sound plays.
-5. Click one of its buttons.
+4. Rest the pointer on a name, or press the down arrow until you reach it.
+   It plays.
+5. Click it, or press Return.
+   It is loaded.
 
-Table: What you can do with the chosen thing
+What you can do by typing is found here too: its name is **Commands**.
+
+## Hearing a thing
+
+Rest the pointer on a name for a quarter of a second, and it plays. The icon of the name moves as long as it does. Go on to the next name, and that one plays at once. Leave the list, and it stops. With a finger, press a name and hold it. The song never changes by this, and there is nothing to undo.
+
+Table: What you hear
+
+| Thing | What plays |
+| --- | --- |
+| A sound | A phrase that suits it, in the key and at the speed of your song. |
+| A drum kit | A beat. |
+| An effect | The chosen track, through the effect. |
+| A part | An example, in the key and at the speed of your song. |
+| A rack | What it plays by itself. |
+| A song or a genre | A few seconds from the place where most goes on. |
+
+While the song plays, what you rest on begins on the next beat and plays over it. A song or a genre is silent then. To hear one all the same, choose **Hear** from its three dots: the open song stops first.
+
+To have nothing play by itself, click the loudspeaker beside **Search**. The arrows are silent then too. Shift and Return, or the space bar, play the chosen name, and so does **Hear** in its menu.
+
+A browser allows no sound before you have clicked something on its page.
+
+## Loading a thing
+
+One click, one tap or Return loads it.
+
+Table: What a click does
+
+| Thing | Effect of a click |
+| --- | --- |
+| A sound, a kit or a rack | Goes on the chosen track, in place of its sound. If the chosen track cannot have it, it goes on the first that can. |
+| An effect | Goes at the end of the effects of the track. For an effect that tracks share, the track is sent to it. |
+| A part of a sound or a pattern | Goes on the chosen track. |
+| A song or a score | Opens. |
+| A genre | Writes a new song in it. |
+| A studio, a lesson, a script or a chapter | Opens. |
+| A picture | Is added to the scene. |
+
+> **Warning:** A song, a score or a genre replaces the open song at once. Undo brings it back.
+
+You can also drag a sound, an effect or a part from the list onto a track.
+
+**Replace** on a track opens the Library at the sounds. The field says which track it is for. Every click puts another sound on that track, so you can go on until one is right.
+
+Table: The menu of the three dots, or of the right button
 
 | Control | Function |
 | --- | --- |
-| **Hear** | Plays the thing. The open song does not change. |
-| **Use on** and the name of a track | Puts a sound or an effect on the chosen track. |
-| **Add it to the song** | Puts a sound on a new track. |
-| **Sounds like this** | Lists [the sounds nearest to it](#finding-sounds-like-one). |
-| **Open** | Opens a song, a studio, a rack, a script or a page. |
-| **Start** | Starts a lesson. |
-| **Write a song** | Writes a new song in a genre. |
-| **Change it first** | Opens the Compose room with the genre, before it writes. |
-| **Do it** | Runs a command. |
-| **Map** | Shows the thing on the [map](#the-library-on-the-map). |
-| The cross | Puts the thing away. |
-
-A double click, or Return, does the first thing that it is for: it uses a sound, opens a studio or writes a song. You can also drag a sound, an effect or a part from the list onto a track.
-
-When **Replace** on a track opened the Library, a click on a sound puts it on that track at once. Hold the button of the mouse, or your finger, on the sound to see and hear it first. Then **Use on** puts it on the track.
-
-A sound or an effect has its controls under its name. Turn one, and you hear the change. **Use on** puts the sound on the track as you set it. The one in the Library stays as it was.
-
-A sound plays over the song that is playing. While a song plays, another song or a genre is silent until you click **Hear**, which stops the first one.
-
-> **Warning:** **Open** and **Write a song** replace the open song at once. Undo brings it back.
+| **Hear**, **Stop** | Plays the thing, and stops it. |
+| **Add as new track** | Puts a sound on a track of its own. |
+| **Put on** and the name of a track | Puts a rack on that track. A click opens the rack. |
+| **Edit in Compose** | Opens the Compose room with the genre, before it writes. |
+| **Find similar sounds** | Lists [the sounds nearest to it](#finding-sounds-like-one). |
+| **In the Synth Book** | Opens the page of the sound in [the Synth Book](synth-book.md). |
+| **Show on map** | Shows the thing on the [map](#the-library-on-the-map). |
+| **Delete…** | Deletes a sound, a song or a script that you kept. |
 
 Table: The keys of the Library
 
 | Key | Function |
 | --- | --- |
-| Down, Up | Go through the list, and choose what you reach. Up from the first line goes to the field. |
+| Down, Up | Go through the list, and hear what you reach. Up from the first line goes to the field. |
 | Right, Left | Go into a group, and out of it. |
-| Return | Goes into a group, or does the first thing that the chosen one is for. |
+| Return | Goes into a group, or loads the thing. |
+| Space, Shift and Return | Hear the thing, and stop it. |
 | Letters | Go to the next name that begins with them. |
 | / | Goes to the field. |
 | . (full stop) | Lists the sounds like the chosen one, or like the one on the track. |
-| Tab | Goes to the thing under the list. Return goes to its buttons, and Escape goes back. |
 | Escape | Clears the words, then goes back a step at a time, then closes the Library. |
 
 ## Finding sounds like one
@@ -99,13 +132,12 @@ When you hear a sound that is nearly right, the Library can list the sounds near
 
 To find sounds like one in the Library:
 
-1. Open the Library, and choose a sound.
-   It plays.
-2. Click **Sounds like this**, or press the key . (full stop).
-   The Library lists the nearest sounds, nearest first. Under each name it says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
-3. Press the down arrow.
-   The next sound plays the same notes, about as loud. The song does not change.
-4. Click **Use on**, which has the name of a track after it.
+1. Open the Library, and press the arrows until you hear a sound.
+2. Press the key . (full stop), or choose **Find similar sounds** from the three dots.
+   The Library lists the nearest sounds, nearest first. The tip of a name says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
+3. Press the down arrow, or rest the pointer on a name.
+   The sound plays the same notes, about as loud. The song does not change.
+4. Click the one you want, or press Return.
    The track gets the sound. One **Undo** puts the old one back.
 
 The arrow at the top goes back to the place in the Library that you came from.
@@ -113,14 +145,14 @@ The arrow at the top goes back to the place in the Library that you came from.
 To find sounds like something in the song:
 
 1. Click the name of a track.
-2. Press the key . (full stop), or choose **Sounds like this** from the menu of the track.
+2. Press the key . (full stop), or choose **Find similar sounds** from the menu of the track.
    The list is of sounds that can take the place of the track's sound. They play the notes of the track. Its effects are not heard.
 3. Press the down arrow until you hear the one you want.
-4. Click **Use on**.
+4. Press Return.
 
-On a drum track, the list has whole kits. For one drum, choose its pad, and click **Sounds like this** on the card with its name. On a track of recordings, the button is on the card of each recording. **Replace** puts the new one in its place, with the same start and level.
+On a drum track, the list has whole kits. For one drum, choose its pad, and click **Find similar sounds** on the card with its name. On a track of recordings, the button is on the card of each recording. The new one goes in its place, with the same start and level.
 
-To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Search sounds, effects, songs**, and choose **A sound file**. The list opens. The file is not put in the song.
+To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Search**, and choose **A sound file**. The list opens. The file is not put in the song.
 
 Table: The list of sounds like one
 
@@ -131,9 +163,7 @@ Table: The list of sounds like one
 | **Smoother**, **Rougher** | The same for how rough or noisy it is. |
 | **Lower**, **Higher** | The same for how low or high it sounds with the same note. |
 | **All kinds** | Keeps one kind: instruments, drums, recordings or racks. |
-| **Hear** | Plays the chosen sound again. |
-| **Use on**, **Replace** | Puts it in the song. |
-| **Sounds like this** | Makes the list again, from the chosen sound. |
+| Three dots on a name | Plays it, puts it in the song, or makes the list again from it. |
 
 The list is a place to begin, and not a judgement. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbours. Your own sounds can be what you start from, but they are not in the list.
 
@@ -155,7 +185,7 @@ To go to a thing on the map:
 
 The wheel of the mouse or a pinch also goes nearer and further, and a drag moves the map. To go straight to a thing, press / and type its name.
 
-To begin at a thing that you have in the Library, click **Map** beside its name. **Song** in the bar goes back to the song.
+To begin at a thing that you have in the Library, choose **Show on map** from its three dots. **Song** in the bar goes back to the song.
 
 To try a sound on a track:
 
@@ -203,10 +233,9 @@ To hear a song and keep the one that is open:
 
 1. Open the Library, and click **Songs**.
 2. Click a group, such as **Demo songs**.
-3. Press the down arrow until you reach a song.
-   The song plays. The open song does not change.
-4. Click **Stop**.
-   Click **Hear** to play it again.
+3. Rest the pointer on a song, or press the down arrow until you reach it.
+   It plays from the place where most goes on. The open song does not change.
+4. Click it to open it, or press Escape to leave.
 
 ## Putting an effect on a track
 
@@ -215,9 +244,10 @@ To put an effect from the Library on a track:
 1. Click the name of the track.
 2. Open the Library, and click **Effects**.
    The list shows the families, such as Echo and Space.
-3. Click an effect.
-4. Click **Use on**, which has the name of the track after it.
-   An effect for this track comes last in its row of effects. One for sharing goes on a bus, and the track is sent to it.
+3. Rest the pointer on an effect.
+   You hear the track through it.
+4. Click it.
+   An effect for this track comes last in its row of effects. A shared effect goes on a bus, and the track is sent to it.
 
 [Effects](effects-rack.md) describes them.
 
@@ -227,9 +257,9 @@ To make a song in a genre:
 
 1. Open the Library, and click **Genres**.
 2. Click a family.
-3. Press the down arrow until you reach a genre.
+3. Rest the pointer on a genre, or press the down arrow until you reach it.
    You hear an example.
-4. Click **Write a song**.
+4. Click it.
    A new song in that genre replaces the open one.
 
 [Genres](genres.md) describes the Compose room and how to change a genre.
@@ -254,7 +284,7 @@ To hear a script and then use it:
 
 1. Open the Library, and click **Scripts**.
 2. Click a group.
-3. Double-click a script in it.
+3. Click a script in it.
    The Script room opens with the text.
 4. Click **Listen**.
    The script runs on a copy of the song, and you hear it.

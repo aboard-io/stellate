@@ -13,7 +13,47 @@ let data = {
     {type: "HALL", p: [100, 40, 45, 90], ret: 75, sync: 0},
   ],
 }
-data.progs = [{id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 4}, chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}]}]
+data.progs = [
+  {id: "p1", name: "LIGHTS", chords: [
+    {root: "D", q: "MIN", inv: 0, beats: 16}
+  ]},
+  {id: "p2", name: "START", chords: [
+    {root: "D", q: "MIN", inv: 0, beats: 8},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "D", q: "MIN", inv: 0, beats: 12},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "D", q: "MIN", inv: 0, beats: 4}
+  ]},
+  {id: "p3", name: "WORK", chords: [
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "A", q: "MIN", inv: 0, beats: 4, bass: "D"},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "G", q: "SUS4", inv: 1, beats: 4},
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "A", q: "MIN", inv: 0, beats: 4, bass: "D"},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "G", q: "SUS4", inv: 1, beats: 4}
+  ]},
+  {id: "p4", name: "THE PRESS", chords: [
+    {root: "G", q: "SUS4", inv: 1, beats: 4},
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "C", q: "MAJ", inv: 0, beats: 8},
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "Bb", q: "MAJ", inv: 0, beats: 4},
+    {root: "C", q: "MAJ", inv: 0, beats: 4}
+  ]},
+  {id: "p5", name: "ALL OF IT", chords: [
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "A", q: "MIN", inv: 0, beats: 4, bass: "D"},
+    {root: "Bb", q: "MAJ7", inv: 0, beats: 4},
+    {root: "G", q: "SUS4", inv: 1, beats: 4},
+    {root: "D", q: "MIN", inv: 0, beats: 4},
+    {root: "A", q: "MIN", inv: 0, beats: 4, bass: "D"},
+    {root: "Bb", q: "MAJ7", inv: 0, beats: 4},
+    {root: "G", q: "SUS4", inv: 1, beats: 4}
+  ]}
+]
 
 let gears = {name: "GEARS", mode: "MONO", role: "BASS", sound: "Gear train", level: 97, sends: [0, 0, 8], follow: "OFF"}
 gears.patterns = [
@@ -50,10 +90,10 @@ whistle.patterns = [{name: "CHANGE", len: 64, notes: [[0, "D4", 6, 110], [8, "D4
 # ---- scenes: gears, press, steam, drums, brake, bell, mouth, whistle
 data.scenes = [
   {id: "s1", name: "LIGHTS", color: "SKY", pats: [-1, 0, 0, -1, -1, -1, -1, 0], prog: "p1"},
-  {id: "s2", name: "START", color: "GREEN", pats: [0, 0, 0, 0, -1, 0, -1, -1], prog: "p1"},
-  {id: "s3", name: "WORK", color: "RED", pats: [1, 0, 0, 1, 0, -1, -1, -1], prog: "p1"},
-  {id: "s4", name: "THE PRESS", color: "YELLOW", pats: [0, -1, 0, 0, -1, 0, 0, -1], prog: "p1"},
-  {id: "s5", name: "ALL OF IT", color: "RED", pats: [1, 0, 0, 1, 0, 0, 0, -1], prog: "p1"},
+  {id: "s2", name: "START", color: "GREEN", pats: [0, 0, 0, 0, -1, 0, -1, -1], prog: "p2"},
+  {id: "s3", name: "WORK", color: "RED", pats: [1, 0, 0, 1, 0, -1, -1, -1], prog: "p3"},
+  {id: "s4", name: "THE PRESS", color: "YELLOW", pats: [0, -1, 0, 0, -1, 0, 0, -1], prog: "p4"},
+  {id: "s5", name: "ALL OF IT", color: "RED", pats: [1, 0, 0, 1, 0, 0, 0, -1], prog: "p5"},
 ]
 data.sections = [
   {scene: "s1", bars: 4}, {scene: "s2", bars: 8}, {scene: "s3", bars: 8}, {scene: "s4", bars: 8}, {scene: "s5", bars: 8}, {scene: "s1", bars: 4},

@@ -78,7 +78,7 @@ To hear one part again and again:
 
 To repeat other bars, drag along the strip over the bar numbers.
 
-**Back to the start** puts the play line at the first bar. The number in the bar shows the bar and the beat, so 9.3 is the third beat of bar 9.
+**Back to start** puts the play line at the first bar. The number in the bar shows the bar and the beat, so 9.3 is the third beat of bar 9.
 
 ## The menu of a part
 
@@ -90,12 +90,12 @@ Table: The menu of a part
 | --- | --- |
 | **1 bar** to **16 bars** | Sets the length. |
 | **Rename…** | Changes the name. |
-| **Repeat it** | Puts the same part in again after this one. A change to one changes both. |
-| **Copy to vary** | Puts in a copy after this one that you can change alone. |
-| **Transition…** | Opens the transitions at the end of the part. |
+| **Duplicate** | Puts in a copy after this one that you can change alone. |
+| **Duplicate linked** | Puts the same part in again after this one. A change to one changes both. |
 | **Move earlier**, **Move later** | Move the part one place. |
-| **Chords…** | Opens the chords of the part in the editor under the song. |
-| **Remove** | Takes the part out of the song. |
+| **Edit chords…** | Opens the chords of the part in the editor under the song. |
+| **Edit transition…** | Opens the transitions at the end of the part. |
+| **Delete** | Takes the part out of the song. |
 
 ## Building the form of a song
 
@@ -115,11 +115,11 @@ To add a part at the end:
 To repeat a part with other notes:
 
 1. Open the menu of the part.
-2. Choose **Copy to vary**.
+2. Choose **Duplicate**.
    A copy appears after it. Both still play the same notes.
 3. Open the menu of the copy, choose **Rename** and type a name.
 4. Click the block of the track under the name of the copy with the right button.
-5. Choose **Make this one different**.
+5. Choose **Make unique**.
    The track now has notes of its own in this part, and the first part keeps the original.
 
 ## Silence in a part
@@ -129,7 +129,7 @@ A track does not have to play in every part. Where it is silent, its row is empt
 To take a track out of a part:
 
 1. Click the block of the track in that part with the right button.
-2. Choose **Remove**.
+2. Choose **Delete**.
    The place in the row becomes empty. The notes stay on the track.
 
 To bring it in again:
@@ -138,7 +138,7 @@ To bring it in again:
    A menu lists the clips of the track, with the number of notes in each.
 2. Choose a clip, or **New clip** to write another one.
 
-On a touch screen there is no right button. In the **Clip** tab, **Make this one different** and **Add notes here** do the same work.
+On a touch screen there is no right button. In the **Clip** tab, **Make unique** and **Add notes here** do the same work.
 
 ## Adding a transition
 
@@ -176,7 +176,7 @@ Tap the number in the bar on each beat, or press **F8**. Two taps set the tempo.
 Keep tapping to steady it. Miss a beat or pause to start again.
 One **Undo** takes back the run. A recording locked to the bars follows the change.
 
-To tap with a pad, open the arrow beside the number and choose **Choose a MIDI pad for tempo**.
+To tap with a pad, open the arrow beside the number and choose **Assign tap pad**.
 Strike the pad once to choose it. From then on it sets the tempo instead of playing a note.
 Use the same menu to give the pad back.
 
@@ -274,7 +274,7 @@ for x in song.sections as i
 end
 ```
 
-[`section.copy`](ref/cmd-arrange.md#section-copy) does the work of **Copy to vary**. With `vary`, it also gives one track a pattern of its own. Here the copy of the third section has another melody.
+[`section.copy`](ref/cmd-arrange.md#section-copy) does the work of **Duplicate**. With `vary`, it also gives one track a pattern of its own. Here the copy of the third section has another melody.
 
 ```spl
 track.select t=5

@@ -55,6 +55,8 @@ struct Report {
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
     float thump = 0, out = 0;
     double pos16 = 0;
+    int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)
+    uint8_t more[MOST_MORE] = {};
 };
 
 class Unit {
@@ -65,6 +67,7 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
     struct State;
 private:
     struct Reader;

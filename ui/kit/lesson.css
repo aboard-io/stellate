@@ -18,7 +18,7 @@
 .lr-learned { margin: 0; color: #17633f; font-weight: 600; font-size: 14px; line-height: 18px; }
 .lr-learned { min-height: 1.4em; } .lr-learned.is-empty { visibility: hidden; }
 .lr-far { display: flex; align-items: center; gap: 12px; min-height: 18px; }
-.lr-meter { position: relative; flex: 0 1 280px; height: 12px; border-radius: 6px; background: var(--pl-well); box-shadow: var(--sunk); }
+.lr-meter { position: relative; flex: 1 1 100px; max-width: 280px; height: 12px; border-radius: 6px; background: var(--pl-well); box-shadow: var(--sunk); }
 .lr-meter > span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
 .lr-span { background: color-mix(in srgb, var(--green) 35%, transparent); }
 .lr-at { left: 0; background: var(--blue); }
@@ -27,7 +27,11 @@
 .lr-score { margin: 0; font-size: 14px; color: var(--mut); }
 .lr-body { flex: 1 1 auto; min-width: 0; display: grid; align-items: center; }
 .lr-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 -18px; padding: 6px 18px; background: var(--bg); }
-.lr-bar .lab-main.is-won { background: var(--green); }
+.lr-count svg { display: inline-block; margin: 0 6px 0 12px; vertical-align: -5px; }
+/* a step that is done: Next fills up for as long as what was made is still to be heard (os/core/ending.js) */
+.lr-bar .lab-main.is-won { position: relative; overflow: hidden; isolation: isolate; background: var(--green); color: #fff; }
+.lr-bar .lab-main.is-won::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #17633f; transform-origin: left; transform: scaleX(var(--part, 0)); }
+@media (prefers-reduced-motion: reduce) { .lr-bar .lab-main.is-won::before { display: none; } }
 .lr-say { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--mut); }
 .lr-say.is-bad { color: var(--red); }
 

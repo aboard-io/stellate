@@ -113,6 +113,9 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_BUS_FBLOOP:
         if (b >= 0 && b < numBuses) S.buses[size_t(b)].fbLoop = std::clamp(int(std::lround(x)), 0, 100);
         break;
+    case MIX_BUS_EQ:
+        if (b >= 0 && b < numBuses) applyEq(S.buses[size_t(b)].eq);
+        break;
     case MIX_BUS_MUTE:
         if (b >= 0 && b < numBuses) S.buses[size_t(b)].mute = x != 0.f ? 1 : 0;
         break;
@@ -297,7 +300,7 @@ void Engine::runCommand(const Command& c) {
         break;
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::SetMix:
-        if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
+        if (cur != nullptr && !turning.turn(cur->song, { c.a, c.b, c.c, c.d }, c.x, sampleClock, sr)) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x); // (Turning.h)
         if (cur != nullptr && c.a == MIX_SWING && playing) singAgain();
         break;
     case Command::InsertListen:
@@ -328,6 +331,9 @@ void Engine::runCommand(const Command& c) {
     case Command::FourthTouch:
         if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
         if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
+    case Command::TableHand: // (d: the key, and how far along in thousandths. x: how hard)
+        if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) u->hand(c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
+        break;
     case Command::Post: if (InsertProc* p = insertOf(c.a, c.b)) p->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
@@ -1310,6 +1316,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
+            tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft);
+            std::copy_n(rt.struck.down, 4, tctx.down);
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
                 if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
@@ -2064,6 +2072,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
+    turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
@@ -2199,7 +2208,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
-        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) ++di; // (nothing happens there: the span is not cut for it)
+        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false); ++di; } // (nothing happens there but its key: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;

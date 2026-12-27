@@ -208,7 +208,7 @@ A plugin does not follow MIDI clock. It follows the host.
 
 ### 60.5 Where it is set
 
-The Studio sets key zones ([section 59](singing-and-samples.md#59-key-zones) in [singing and samples](singing-and-samples.md)) under SONG, **Perform**. [MIDI](../../ui/docs/midi.md) in the manual says what else it sets and what it does not play. The rest are commands: `midi.*`, `track.midiCh` and the clock's.
+See [key zones](singing-and-samples.md#59-key-zones) for the ranges of notes. [MIDI](../../ui/docs/midi.md) in the manual says what else it sets and what it does not play. The rest are commands: `midi.*`, `track.midiCh` and the clock's.
 
 A zone can also send its keys straight out on a port as you play them (`thru`, 0 for off or 1 to 4).
 
@@ -256,7 +256,7 @@ KEEP copies a loop to the AUDIO track in front, as a clip locked to the tempo.
 
 ### 61.4 The commands
 
-The commands are `loop.*`. In the Studio, Loss uses them, and SONG, **Perform** has a looper.
+The commands are `loop.*`. In the Studio, Loss uses them, and **Devices** has a looper.
 
 ```spl
 # Record exactly one bar into the first loop, and play it a little quieter.

@@ -1440,7 +1440,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click the name of the song in the bar, and choose Perform.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open Studios in the browser to find Remix and Decks. For keys and loops, select a track and open Devices.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.16",
@@ -2285,8 +2285,16 @@
     "text": "The envelopes of a sound"
    },
    {
+    "id": "instruments-with-a-shape-of-their-own",
+    "text": "Instruments with a shape of their own"
+   },
+   {
     "id": "choosing-a-kind",
     "text": "Choosing a kind"
+   },
+   {
+    "id": "the-envelope-of-the-filter",
+    "text": "The envelope of the filter"
    },
    {
     "id": "drawing-one",
@@ -15212,7 +15220,7 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-drum",
-  "cells": 27,
+  "cells": 30,
   "heads": [
    {
     "id": "dnb-block",
@@ -15255,6 +15263,10 @@
     "text": "drum.fill"
    },
    {
+    "id": "drum-fillin",
+    "text": "drum.fillIn"
+   },
+   {
     "id": "drum-hit",
     "text": "drum.hit"
    },
@@ -15263,8 +15275,16 @@
     "text": "drum.length"
    },
    {
+    "id": "drum-other",
+    "text": "drum.other"
+   },
+   {
     "id": "drum-pad",
     "text": "drum.pad"
+   },
+   {
+    "id": "drum-pulse",
+    "text": "drum.pulse"
    },
    {
     "id": "drum-shift",
@@ -19912,7 +19932,7 @@
   "group": "Commands",
   "number": "7.135",
   "path": "ref/cmd-tabletop",
-  "cells": 33,
+  "cells": 38,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19927,12 +19947,20 @@
     "text": "tabletop.bring"
    },
    {
+    "id": "tabletop-carry",
+    "text": "tabletop.carry"
+   },
+   {
     "id": "tabletop-choose",
     "text": "tabletop.choose"
    },
    {
     "id": "tabletop-cloth",
     "text": "tabletop.cloth"
+   },
+   {
+    "id": "tabletop-finger",
+    "text": "tabletop.finger"
    },
    {
     "id": "tabletop-forget",
@@ -19947,12 +19975,20 @@
     "text": "tabletop.gesture"
    },
    {
+    "id": "tabletop-lay",
+    "text": "tabletop.lay"
+   },
+   {
     "id": "tabletop-learn",
     "text": "tabletop.learn"
    },
    {
     "id": "tabletop-level",
     "text": "tabletop.level"
+   },
+   {
+    "id": "tabletop-lift",
+    "text": "tabletop.lift"
    },
    {
     "id": "tabletop-light",
@@ -19989,6 +20025,10 @@
    {
     "id": "tabletop-place",
     "text": "tabletop.place"
+   },
+   {
+    "id": "tabletop-pluck",
+    "text": "tabletop.pluck"
    },
    {
     "id": "tabletop-pour",
@@ -20556,7 +20596,7 @@
   "group": "Commands",
   "number": "7.138",
   "path": "ref/cmd-transport",
-  "cells": 54,
+  "cells": 52,
   "heads": [
    {
     "id": "follow-adopt",
@@ -20625,14 +20665,6 @@
    {
     "id": "keys-play",
     "text": "keys.play"
-   },
-   {
-    "id": "perform-clearlane",
-    "text": "perform.clearLane"
-   },
-   {
-    "id": "perform-cleartrack",
-    "text": "perform.clearTrack"
    },
    {
     "id": "play-duetanswer",
@@ -23007,6 +23039,11 @@
     "sub": 1
    },
    {
+    "id": "prepare-a-piano",
+    "text": "Prepare a piano",
+    "sub": 1
+   },
+   {
     "id": "the-post-office",
     "text": "The post office"
    },
@@ -23089,7 +23126,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. You can look at a thing, hear it and use it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. Rest the pointer on a name to hear it, and click it to load it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -23106,6 +23143,14 @@
    {
     "id": "finding-a-thing",
     "text": "Finding a thing"
+   },
+   {
+    "id": "hearing-a-thing",
+    "text": "Hearing a thing"
+   },
+   {
+    "id": "loading-a-thing",
+    "text": "Loading a thing"
    },
    {
     "id": "finding-sounds-like-one",
@@ -23636,10 +23681,6 @@
    {
     "id": "console",
     "text": "Console"
-   },
-   {
-    "id": "perform",
-    "text": "Perform"
    },
    {
     "id": "video",
@@ -24765,8 +24806,8 @@
     "sub": 1
    },
    {
-    "id": "perform",
-    "text": "Perform",
+    "id": "ramps-and-stutter",
+    "text": "Ramps and stutter",
     "sub": 1
    },
    {

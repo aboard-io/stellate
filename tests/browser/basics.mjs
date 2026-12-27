@@ -18,7 +18,7 @@ try {
   // (what the one row of a phone has no room for is in the song's menu)
   const menuOf = async name => { await p.locator('.bar [data-k=song]').tap(); if (name) await p.getByRole('menuitem',{ name }).tap(); };
   await menuOf();
-  assert.equal(await p.getByRole('menuitem',{ name:/^Keep what I just played/ }).count(),0,'nothing was played, so there is nothing to keep');
+  assert.equal(await p.getByRole('menuitem',{ name:/^Keep last take/ }).count(),0,'nothing was played, so there is nothing to keep');
   await p.keyboard.press('Escape');
   const button = k => p.locator('.bar [data-k="' + k + '"]');
   for (const k of ['play','record','loop','song','feedback']) {
@@ -45,23 +45,23 @@ try {
     await p.waitForTimeout(300);
     assert.deepEqual(await whole(),[],'the bar at ' + width);
   }
-  await menuOf(/^Keep what I just played/);
-  await p.getByRole('menuitem',{ name:/Keep the song tempo/ }).tap();
+  await menuOf(/^Keep last take/);
+  await p.getByRole('menuitem',{ name:/Keep song tempo/ }).tap();
   assert.equal(await p.evaluate(() => S88.song.tracks[2].patterns.at(-1).notes[0].v),87);
   await p.setViewportSize({ width:1440,height:900 });
   const menu = async name => {
     await p.locator('.surface .head .name').nth(2).click({ button:'right' });
     await p.getByRole('menuitem',{ name }).click();
   };
-  await menu(/^Freeze track/);
+  await menu(/^Freeze/);
   await p.waitForFunction(() => S88.song.tracks[2].freeze?.media > 0);
   assert.equal(await p.evaluate(() => JSON.parse(S88.songForEngine()).tracks[2].mode),4);
   await p.keyboard.press('F8');
   await p.waitForTimeout(380);
   await p.keyboard.press('F8');
   await p.waitForFunction(() => S88.song.tracks[2].freeze.stale);
-  await menu(/^Unfreeze track/);
-  await menu(/^Bounce this part/);
+  await menu(/^Unfreeze/);
+  await menu(/^Bounce part/);
   await p.waitForFunction(() => S88.song.tracks[2].mute && S88.song.tracks[3].mode === 4);
   assert.deepEqual(errors,[]);
 } finally {

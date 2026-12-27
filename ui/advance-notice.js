@@ -116,7 +116,7 @@ async function mount(el, host) {
   // (a whole song takes as long as it takes to play it through at speed, so the part comes first)
   const print = button('print', msg('notice-print'), () => {
     const here = part(wall.on.bar), all = { from: 1, to: A.sheets.total(M.song) };
-    const row = (label, bars) => ({ label, note: msg('notice-bars', bars), go: () => printed(bars) });
+    const row = (label, bars) => ({ label, go: () => printed(bars) });
     P.menu(print, [here.to - here.from < all.to - 1 && row(msg('notice-this-part'), here), row(msg('notice-whole-song'), all)], { label: msg('notice-print') });
   }, { title: msg('notice-print-help'), 'aria-haspopup': 'menu' });
   print.classList.add('an-print');

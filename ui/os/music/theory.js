@@ -267,7 +267,8 @@ H.toText = chords => chords.map(ch => {
 /** @type {Record<string, string[]>} */
 const NEXT = { I: ['IV', 'V', 'VI', 'II'], II: ['V', 'IV', 'VII'], III: ['VI', 'IV'], IV: ['V', 'I', 'II'], V: ['I', 'VI', 'IV'], VI: ['IV', 'II', 'V'], VII: ['I', 'III', 'VI'] };
 H.suggest = (ch, s, genre) => {
-  if (M.suggestChords) try { const r = M.suggestChords(ch, s, genre); if (Array.isArray(r) && r.length) return r; } catch (e) { /* ours */ }
+  // (a score's chord has a letter and no degree: it is told by the degree it stands on)
+  if (M.suggestChords) try { const r = M.suggestChords(ch && !ch.deg ? { ...ch, deg: H.numeral(ch, s) } : ch, s, genre); if (Array.isArray(r) && r.length) return r; } catch (e) { /* ours */ }
   const d = ch && ch.deg ? String(ch.deg).replace(/^[b#]/, '').toUpperCase() : 'I';
   return (NEXT[d] || NEXT.I).map(x => ({ deg: x, q: H.diatonic(x, s), inv: 0, beats: (ch && ch.beats) || 4 }));
 };

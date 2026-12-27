@@ -23,6 +23,7 @@
 #include "Filter.h"
 #include "Bbd.h"
 #include "Pdc.h"
+#include "Turning.h"
 
 namespace s88 {
 class NetInsert;
@@ -179,6 +180,7 @@ public:
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     const tabletop::Unit* tabletopUnit() const { return tabletopU.load(std::memory_order_acquire); }
+    tabletop::Unit* tabletopHand() { return tabletopU.load(std::memory_order_acquire); }
     fourth::Unit* fourthHand() { return fourthU.load(std::memory_order_acquire); }
     const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
@@ -200,6 +202,7 @@ public:
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
 private:
+    void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
     // Each effect has one of its programs: that one alone gets its lines (BBD's is 140 kB), and is `ready` when it has them
@@ -254,8 +257,8 @@ private:
     bool difference = false;
     float listening = 0, bypass = 0;
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
-    float uLast[16] = {};
-    bool uHave = false;
+    KnobRamp ramp;   // (and every other effect that does not take its knobs through the block by itself: pack())
+    int pieceAt = 0; // where in the block the piece it runs begins
     std::atomic<int> uRested { 0 }; // samples asleep, to PDC_CAP
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;

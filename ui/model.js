@@ -1145,7 +1145,7 @@ M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: '
 for (let t = M.LEGACY_TRACKS; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
 M.NUM_PARAMS = M.PARAMS.length;
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
-// by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
+// by id ('t3_cutoff', 'master'), or by track and key as the engine names them (t -1: the master's)
 /** @type {Record<string, string>} */
 const PERFORM_KEYS = { LEVEL: 'level', PAN: 'pan', CUTOFF: 'cutoff', RES: 'res', DRIVE: 'drive', ENV: 'env', DECAY: 'decay', AGE: 'age', SENDA: 'sendA', SENDB: 'sendB', SENDC: 'sendC', MUTE: 'mute',
   MASTER: 'master', STUTTER: 'stutter', STUTTERLEN: 'stutterLen',
@@ -1203,7 +1203,7 @@ M.chordOf = (root, st, kind, tr) => { // stacked within the scale
   if (kind === 'NOTE') return [root];
   if (kind === 'OCTAVE') return [root, root + 12];
   if (kind === 'POWER') return [root, root + 7];
-  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length < 7) return [root, root + 7];
+  const sc = M.scaleSteps(st.scale) || M.SCALES.MAJOR; if (sc.length !== 7) return [root, root + 7];
   const deg = sc.indexOf(((root - st.key) % 12 + 12) % 12); if (deg < 0) return [root];
   const pick = (/** @type {number} */ n) => { const d = deg + n, up = Math.floor(d / 7); return root + (sc[d % 7] + up * 12 - sc[deg]); };
   return /** @type {Record<string, number[]>} */ ({ TRIAD: [0, 2, 4], SEVENTH: [0, 2, 4, 6], SUS: [0, 3, 4], OPEN: [0, 4, 9] })[kind].map(pick);
@@ -1404,7 +1404,7 @@ function undone(b) {
 }
 /** a packed file of the build's @param {string} file @param {number} size what it holds */
 async function unpacked(file, size) {
-  const r = await fetch('banks/' + file + '.bin?rom=' + PARTS?.stamp, { cache: 'force-cache' });
+  const r = await fetch('banks/' + file + '.bin?rom=' + PARTS?.stamp, { cache: 'force-cache', ...(file === 'pictures' ? { priority: 'low' } : {}) }); // (after what the page starts with)
   if (!r.ok || !r.body) throw Error('banks/' + file + ': ' + r.status);
   const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if (b.byteLength !== size) throw Error('banks/' + file + ' is not whole');
@@ -1818,7 +1818,7 @@ M.suggest = (prev, key = 0, mode = 'MAJOR') => {
   const minor = (M.scaleSteps(mode) || M.SCALES.MAJOR)[2] === 3;
   const degs = minor ? ['i', 'ii:DIM', 'III', 'iv', 'v', 'VI', 'VII'] : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii:DIM'];
   const last = prev && prev.length ? prev[prev.length - 1] : null;
-  const deg = last && (last.deg || (window.S88Chords && window.S88Chords.numeral(last, { key, scale: mode }))); // (a score's chord has a letter)
+  const deg = last && last.deg;
   const d0 = deg ? (ROMANS.find(([r]) => /** @type {string} */ (deg).replace(/^[b#]+/, '').toUpperCase().startsWith(r)) || [0, 1])[1] - 1 : 0;
   // functional pulls from each degree (0-based): where a progression likes to go next
   const PULL = [[4, 3, 5, 1, 2], [4, 6, 3, 0], [5, 3, 0], [4, 0, 1, 6], [0, 5, 3], [3, 1, 4, 2], [0, 2, 5]];

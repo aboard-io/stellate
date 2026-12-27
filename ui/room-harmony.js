@@ -86,7 +86,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     paint();
   };
   const progressions = e => { const sets = A.chordSets(S()).filter(x => x.seqs.length);
-    menu(e.currentTarget, sets.flatMap(x => [{ head: g.nice(x.name) }, ...x.seqs.slice(0, 24).map(q => ({ label: g.nice(q.name), note: q.chords.slice(0, 5).map(numeral).join(' ') + (q.chords.length > 5 ? '\u2026' : ''),
+    menu(e.currentTarget, sets.flatMap(x => [{ head: g.nice(x.name) }, ...x.seqs.slice(0, 24).map(q => ({ label: g.nice(q.name),
       go: () => { Object.assign(F.chosen, { p: c.p, sel: 0 }); act('prog.chords', { p: c.p, chords: O.clone(q.chords) }); F.hear(F.of(), 0); } }))]), { label: msg('harmony-known-progressions') }); };
   const parts = () => { const n = {}; return S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }); };
   const partIn = () => select(msg('harmony-part'), 'h-part', parts(), g.U.k, v => { g.U.k = +v; A.U.arrange.at = +v; A.chordLoop.stop(); Object.assign(F.chosen, { p: F.of().p, sel: 0 }); g.paint(); });
@@ -102,8 +102,8 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const words = () => R.wide >= 960, smoothed = () => ({ label: msg('harmony-smooth-voices'), off: c.list.length < 2, go: smooth });
   const more = e => menu(e.currentTarget, [
     { label: W.S88C.labelOf('prog.find', {}), off: !W.S88C.when('prog.find', {}), go: () => act('prog.find', {}) },
-    ...(size === 'phone' ? [h('div', { class: 'h-in-menu' }, keyIn(), scaleIn()), { label: msg('chords-line'), note: '\u2026', go: () => F.typing(el.querySelector('[data-k=h-more]'), c.k) }] : []),
-    ...(words() ? [] : [smoothed(), { label: msg('harmony-known-progressions'), note: '\u2026', go: () => progressions({ currentTarget: el.querySelector('[data-k=h-more]') }) }, g.enter && '-']),
+    ...(size === 'phone' ? [h('div', { class: 'h-in-menu' }, keyIn(), scaleIn()), { label: msg('chords-line') + '\u2026', go: () => F.typing(el.querySelector('[data-k=h-more]'), c.k) }] : []),
+    ...(words() ? [] : [smoothed(), { label: msg('harmony-known-progressions'), go: () => progressions({ currentTarget: el.querySelector('[data-k=h-more]') }) }, g.enter && '-']),
     ...(g.enter ? [size !== 'tall' && { label: msg('harmony-fill-the-window'), go: () => g.enter('room:harmony') }, { label: msg('rooms-tuning'), go: () => g.enter('room:tuning') }, { label: msg('theory-title'), go: () => g.enter('room:theory') }] : [])], { label: msg('harmony-more') });
   const bar = () => {
     const wide = size !== 'phone', none = !c.list.length, says = looping() ? msg('harmony-stop') : msg('harmony-hear-them-round');

@@ -9,7 +9,6 @@ body.pl { background: var(--pl-ground) }
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
   padding: 12px; background: white; color: #222; box-shadow: 0 2px 12px #0003;
 }
-.loading { margin: auto; font-size: 18px; color: var(--pl-soft) }
 .work { flex: 1 1 0; min-height: 0; padding: 0 18px 18px; display: flex; flex-direction: column }
 .pl .cell[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) inset, 0 0 0 4px rgba(255,255,255,.75) inset }
 .head2 { position: absolute; top: 0; bottom: 0; width: 2px; margin-inline-start: -1px; background: var(--pl-hot); z-index: 3; pointer-events: none; will-change: transform; left: 0 }
@@ -67,9 +66,6 @@ body.pl { background: var(--pl-ground) }
 .pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; height: 100%; border: 0; border-radius: 6px } 
 .micset { display: grid; gap: 12px; align-content: start; height: 100%; font-size: 14px } .micset b { font-weight: 600 } .micfar { font-weight: 500; color: var(--pl-soft); font-variant-numeric: tabular-nums } .micset p { margin: 0; color: var(--pl-soft) } .micset .pl-seg { justify-self: start } .pl .micset .pl-seg button { padding: 0 12px }
 .strip.on { background: var(--tint) }
-.moves { display: grid; grid-template-columns: repeat(6, minmax(108px, 1fr)); gap: 12px; flex: 1; grid-auto-rows: 1fr }
-.pl .move { border-radius: 12px; font-size: 18px; font-weight: 600; background: linear-gradient(#fff, #e6e9e9); box-shadow: var(--pl-lift); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center }
-.move small { font-weight: 500; font-size: 14px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
 .none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 14px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
 
 .say { position: fixed; z-index: 60; display: grid; place-items: center start; box-sizing: border-box; padding: 2px 12px; overflow: hidden; background: #24292e; color: #fff; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer }
@@ -117,7 +113,7 @@ body.pl { background: var(--pl-ground) }
   .grid .head { grid-template-columns: 24px 1fr } .grid .head .keys { display: none }
   .pl .pl-seg button { padding: 0 6px }
   .body { padding: 3px 12px 12px } .body.stack { flex-direction: column } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 228px }
-  .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 6px } .hide-s { display: none !important }
+  .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 6px } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
 .mvlines { display: grid; gap: var(--mod); width: 100% } .mvpop { display: grid; gap: var(--mod); width: var(--six); padding: var(--mod) calc(var(--mod) * 2) calc(var(--mod) * 2) } .wv { background: #f7f8f8; border-radius: 6px; overflow: hidden }
@@ -137,6 +133,7 @@ body.pl { background: var(--pl-ground) }
 .new { position: sticky; bottom: var(--low); z-index: 2; cursor: text; touch-action: pan-x pan-y } .newh { top: auto; bottom: var(--low); background: #fff; border-top: 1px solid #c3c9c9; display: flex }
 .pl .newh .pl-b { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 6px !important; justify-content: flex-start; font-size: 14px }
 .pl .nword { position: absolute; top: 0; height: 100%; box-sizing: border-box; border: 0; border-radius: 3px; padding: 0 5px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 2px var(--pl-ink); outline: none } @media (pointer: coarse) { .pl .nword { font-size: 16px } }
+.nwords-hold { position: absolute; z-index: 1; top: 2px; bottom: 2px; display: flex; gap: 3px } .pl .nwords-hold .pl-b { min-height: 0; height: 100%; min-width: 30px; padding: 0 6px } @media (pointer: coarse) { .pl .nwords-hold .pl-b { min-width: 44px } }
 .neh { position: sticky; left: 0; z-index: 3; background: #fff; border-inline-end: 1px solid #c3c9c9 } .nerow { height: var(--rh); display: flex; align-items: center; border-bottom: 1px solid #eceeee; box-sizing: border-box } .nerow.on { background: color-mix(in srgb, var(--c) 18%, #fff) }
 .nen:has(svg) { display: flex; align-items: center; gap: 6px } .nen svg { flex: none } .nen span { min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .pl .nen { flex: 1; min-width: 0; height: 100%; padding-block: 0; padding-inline: 12px 2px; text-align: start; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .roll.two .nen { white-space: normal; line-height: 1.15; overflow-wrap: anywhere } .pl .nem { width: 24px; height: 100%; padding: 0; opacity: .55 } .pl .nem:hover, .pl .nem:focus-visible { opacity: 1 }
@@ -178,7 +175,6 @@ body.pl { background: var(--pl-ground) }
 .grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
 .grid-lay.rows { display: flex; flex-flow: row wrap; overflow: hidden auto; scroll-snap-type: none; align-content: start }
 .grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
-.grid-lay.rows > .moves { grid-auto-rows: minmax(0, 1fr) }
 /* (a module wider than the window: its sections go down, and it is as high as they need) */
 #daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100%; overflow-x: auto }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }

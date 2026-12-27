@@ -60,7 +60,8 @@ private:
     // WIDER: the mid, late (the fake side), its high-pass
     DelayLine wMid;
     Biquad wHp;
-    float wHz = -1;
+    float wHz = -1, wKa = -1, wKb = 0; // (what it did last: -1, nothing yet)
+    double wD = 0;
     // SPONSOR DUCK
     float dkG = 1;
     // LAUGH TRACK: the audience, the bar it last thought about, the track's level (the drops)

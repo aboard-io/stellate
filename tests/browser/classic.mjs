@@ -610,9 +610,9 @@ try {
   const found = q.locator('.finder .browser-lists [data-id="lib/sounds/patches:flute-model"]');
   await found.waitFor();
   await q.waitForTimeout(800);
-  await found.click();
-  await q.waitForTimeout(500);
-  assert.equal(await patches(), was18, 'to choose it, and hear it, changes nothing');
+  await found.hover();
+  await q.waitForTimeout(800);
+  assert.equal(await patches(), was18, 'to hear it changes nothing');
   { const to = await k(q, 'tr5').boundingBox(), x = to.x + 60, y = to.y + 14;
     await found.hover();
     await q.mouse.down();
@@ -712,7 +712,7 @@ try {
   assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
   // (a clip of one bar is whole when it opens. A longer one is not)
   // (on a phone Fit is in the View menu)
-  const fit = async () => { await k(f, 'notes:view').click(); return f.locator('.pl-pop').getByRole('menuitem', { name: /^All of it/ }); }, isFit = async () => { const x = await fit(), off = await x.isDisabled(); await f.keyboard.press('Escape'); return off; };
+  const fit = async () => { await k(f, 'notes:view').click(); return f.locator('.pl-pop').getByRole('menuitem', { name: /^Fit clip/ }); }, isFit = async () => { const x = await fit(), off = await x.isDisabled(); await f.keyboard.press('Escape'); return off; };
   assert.ok(await isFit());
   await f.evaluate(() => { S88Surface.visit('t5.notes'); });
   await f.waitForTimeout(500);
@@ -735,7 +735,7 @@ try {
   assert.equal(await pop.getByRole('menuitem', { name: /^Rename/ }).count(), 1);
   await f.keyboard.press('Escape');
   assert.equal(await f.evaluate(() => document.activeElement.dataset.k), 'sec1.menu', 'and the keyboard is back on it');
-  for (const [what, name] of [['.parts [data-k=sec0]', /^Repeat it/], ['.head [data-k=tr1]', /^Duplicate/]]) {
+  for (const [what, name] of [['.parts [data-k=sec0]', /^Duplicate linked/], ['.head [data-k=tr1]', /^Duplicate/]]) {
     const r = await f.locator(what).boundingBox(), touchPoints = [{ x: r.x + 10, y: r.y + 9 }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
     await pop.getByRole('menuitem', { name }).waitFor();
@@ -777,7 +777,7 @@ try {
     const left = await f.locator('.mxone :is(.mxr.out em, .mxs .rg > b, .panr .rg > b)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
     assert.equal(left.length, 1, 'names that begin at ' + left);
     await f.locator('.mxwrap button').first().tap();
-    await k(f, 'mx.console').tap();
+    await k(f, 'mx.menu').tap(); await f.getByRole('menuitem', { name: 'Console', exact: true }).tap();
     await f.locator('.g-mod').first().waitFor();
     assert.deepEqual(await crosses('.g-mod', all), []);
     await f.locator('.mxwrap button').first().tap();

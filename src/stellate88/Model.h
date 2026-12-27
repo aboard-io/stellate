@@ -218,6 +218,10 @@ enum MsegLoop { ML_NONE, ML_REPEAT, ML_ALTERNATE, ML_HOLD, ML_COUNT };
 struct Mseg { int n = 0, sus = -1, ls = -1, le = -1, loop = ML_NONE, inv = 0; float t[msegMax] = {}, l[msegMax] = {}, c[msegMax] = {}; };
 struct Env {
     float a = 2, d = 400, s = 80, r = 300;
+    // over: laid over an instrument that shapes its own notes (kind::ownsEnvelope, a drum's circuit). Without it, and without points,
+    // such an instrument plays as it is and these numbers are not read. ring: the release is this one, and what is played goes on
+    // under it; without it the instrument's own player lets go
+    bool over = false, ring = false;
     Mseg m;
     Env() = default;
     Env(float a0, float d0, float s0, float r0) : a(a0), d(d0), s(s0), r(r0) {}

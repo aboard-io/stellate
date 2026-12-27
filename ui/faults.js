@@ -297,7 +297,7 @@ function note(level, what, e, more) {
 root.S88Faults = {
   error: (what, e, more) => note('fault', what, e, more), warn: (what, e, more) => note('warning', what, e, more),
   run(f, ...a) { try { return f(...a); } catch (e) { tell(e); } },
-  did(id) { if (did.at(-1)?.[0] === id) did.pop(); did.push([id, Date.now()]); if (did.length > 5) did.shift(); },
+  did(id) { root.S88Glitches?.command(id); if (did.at(-1)?.[0] === id) did.pop(); did.push([id, Date.now()]); if (did.length > 5) did.shift(); },
   /** what a command threw. A slip of the program is told at once, since who ran it may say nothing of it. A refusal in words is the caller's */
   command(e, id, args) {
     const { by } = marks();
@@ -309,7 +309,7 @@ root.S88Faults = {
   },
   /** an error made of the words of one that has been told where it happened @param {Error} e */
   told(e) { marks().told.add(e); return e; },
-  take, clean, frames, post, marks: own,
+  take, address, build, browser, clean, frames, post, marks: own,
   /** once what has happened so far is written */
   ready: () => Promise.all(last.map(r => r.told)),
   get list() { return texts(); }, get others() { return others; },

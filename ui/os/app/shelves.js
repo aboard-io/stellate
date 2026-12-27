@@ -33,7 +33,7 @@ const plain = {
     return mine.concat(Lib.search(words, {}).map(of))
       .filter((/** @type {any} */ e) => !shelf || e.shelf === shelf);
   },
-  hear: () => false, stop: () => {}, remove: () => false, on: '',
+  hear: () => false, point: () => {}, auto: true, stop: () => {}, remove: () => false, on: '',
   use: async (/** @type {any} */ e, /** @type {number} */ t, /** @type {{pad?: number, clip?: number}} */ at = {}) => {
     if (e.script) {
       C.front({ track: t });
@@ -55,14 +55,21 @@ const plain = {
 };
 const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });
 const shelves = () => A.shelves || plain;
-/** what an id, or a name in any case, is: null, said, when it is nothing, or when several share the name */
-const known = async (/** @type {any} */ w) => {
+/** which of several of one name is meant for a track: what plays notes and not a recording, and the app's own first. Undefined: that is not clear */
+const forTrack = (/** @type {any[]} */ l) => {
+  const kind = (/** @type {any} */ x) => ['patches', 'kits', 'gm'].indexOf(x.id.split(':')[0]), rest = l.filter(x => x.use && !/^recordings:/.test(x.id));
+  return rest.length && rest.every(x => kind(x) >= 0) ? rest.sort((a, b) => kind(a) - kind(b))[0] : undefined;
+};
+/** what an id, or a name in any case, is: null, said, when it is nothing, or when several share the name. onTrack: it is to be put on one */
+const known = async (/** @type {any} */ w, onTrack = false) => {
   const s = shelves(); await s.ready(); const e = s.get(String(w)); if (e) return e;
-  const l = s.search(String(w)).filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
+  const near = s.search(String(w)), l = near.filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
   // A factory sound can be added after a personal instrument was saved.
   const mine = l.find((/** @type {any} */ x) => x.saved);
   if (mine) return mine;
-  Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
+  const fits = onTrack && forTrack(l);
+  if (fits) return fits;
+  Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w + (near.length ? '. Like it: ' + near.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : '')); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
 const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
@@ -89,20 +96,24 @@ const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {st
 C.defs('files', [
   { id: 'library.find', args: { text: 'str', shelf: 'str?', max: 'int?' }, label: 'FIND', icon: 'magnifier', writes: [], tip: 'Everything called that, best first: sounds, effects, songs, genres, studios, lessons and scripts', gen: () => ({ text: 'bass' }),
     run: async (c, a) => { const s = shelves(); await s.ready(); const l = s.search(a.text, a.shelf || undefined); return list(l.map(told), Math.max(1, a.max || 20)); } },
-  { id: 'library.hear', args: { id: 'str' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops', gen: () => ({ id: 'patches:poly-synth' }),
-    run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(e.name + ' has nothing to hear'); return false; } await shelves().hear(e); return shelves().on === e.id; } },
+  { id: 'library.hear', args: { id: 'str', point: 'bool?' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops. point: as when the pointer rests on it, which stops nothing', gen: () => ({ id: 'patches:poly-synth' }),
+    run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { if (!a.point) Host.say(e.name + ' has nothing to hear'); return false; }
+      if (a.point) await shelves().point(e); else await shelves().hear(e);
+      return shelves().on === e.id; } },
+  { id: 'library.point', args: { on: 'bool?' }, label: 'AUTO-PREVIEW', icon: 'speaker', screen: 'It is how the page behaves', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off', gen: () => ({}),
+    run: (c, a) => { const s = shelves(); s.auto = a.on ?? !s.auto; Host.say(s.auto ? 'Auto-preview is on' : 'Auto-preview is off'); } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'buses', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'buses', 'micro', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
-      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id);
+      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);
       if (!e) return false;
       if (!e.use) {
         Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in'
           : e.name + ' cannot be put on a track');
         return false;
       }
-      return await shelves().use(e, t, { pad: a.pad, clip: a.clip }) !== false;
+      return await shelves().use(e, t, { pad: a.pad, clip: a.clip, add: a.add }) !== false;
     } },
   { id: 'library.alike', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, label: 'SOUNDS LIKE THIS', icon: 'alike', writes: [],
     tip: 'The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher',
@@ -124,6 +135,11 @@ C.defs('files', [
   { id: 'library.forget', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, screen: 'It is the page that keeps them', writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, a song or a script that you have kept',
     confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
 ]);
+// An empty song has nothing to go on from. A beat with its bass line is the shortest way to something that plays
+C.hints('library', c => {
+  const s = c.s, t = s.tracks.findIndex(tr => tr.mode === 3), has = s.tracks.some(tr => tr.clips?.length || tr.patterns.some(p => p.notes.length));
+  return t < 0 || has ? [] : [{ command: 'library.use', args: { id: 'grooves:four-on-the-floor', t }, why: 'A beat and its bass line' }];
+});
 C.defs('ui', [
   go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),

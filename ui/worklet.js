@@ -41,8 +41,196 @@ async function awaitEnd(its, over) {
   if (!Atomics.load(over, 0)) return; // (woken because this engine is done with, and its page stays)
   while (its.deref()?.part()) await wait(over, 1, 0, 2).value;
 }
+// One abrupt step makes two opposite second differences. Compare the pair
+// with the 48 on each side, including across a block boundary. A fifth of
+// full scale rules out small ticks. A regular edge (saw, square) gets time
+// to repeat before we tell the page.
+class StepMeter {
+  diff = new Float32Array(128);
+  level = new Float32Array(128);
+  n = 0; last = 0; slope = 0;
+  edge = 0; at = -Infinity; pending = 0; worst = 0; count = 0;
+  pendingWall = 0; wall = 0;
+
+  reset() {
+    this.n = this.last = this.slope = this.pending = this.count = this.worst = 0;
+    this.at = -Infinity;
+  }
+
+  /** @param {Float32Array} samples @param {number} wait
+   *  @param {number} wall @param {number} budget */
+  scan(samples, wait, wall, budget) {
+    let n = this.n, last = this.last, slope = this.slope, peak = 0;
+    const d = this.diff, x = this.level;
+    this.worst = this.count = 0;
+    for (let i = 0; i < samples.length; ++i, ++n) {
+      const y = samples[i], change = y - last;
+      peak = Math.max(peak, Math.abs(y));
+      x[n & 127] = y;
+      d[n & 127] = change - slope;
+      last = y; slope = change;
+      const k = n - 49, a = d[k & 127];
+      if (Math.abs(a) < 0.2 || k < 50) continue;
+      const b = d[(k + 1) & 127];
+      if (Math.abs(b) < .2 || a * b >= 0 || Math.abs(a + b) > Math.abs(a) / 6) continue;
+      const size = Math.min(Math.abs(a), Math.abs(b));
+      let left = 0, right = 0, j = 1;
+      for (; j <= 48; ++j) {
+        if (12 * Math.abs(d[(k - j) & 127]) > size ||
+            12 * Math.abs(d[(k + 1 + j) & 127]) > size) break;
+        left = Math.max(left, Math.abs(x[(k - j) & 127]));
+        right = Math.max(right, Math.abs(x[(k + j) & 127]));
+      }
+      if (j <= 48 || left < .005 || right < .005) continue;
+      const repeats = n - this.at <= wait && Math.abs(size - this.edge) < size * .15;
+      if (!repeats) this.flush();
+      this.pending = repeats ? 0 : size;
+      this.pendingWall = wall + (i - 49) * budget / samples.length;
+      this.at = n;
+      this.edge = size;
+    }
+    if (n - this.at > wait) this.flush();
+    this.n = n; this.last = last; this.slope = slope;
+    return peak;
+  }
+
+  flush() {
+    if (this.pending) {
+      ++this.count;
+      if (this.pending > this.worst) {
+        this.worst = this.pending;
+        this.wall = this.pendingWall;
+      }
+      this.pending = 0;
+    }
+  }
+}
+
+class Glitch {
+  count = 0; amount = 0; wall = 0; blocks = 0; call = ''; callMs = 0;
+  /** @param {number} amount @param {number} wall */
+  add(amount, wall, blocks = 0, count = 1) {
+    this.count += count;
+    if (amount < this.amount) return false;
+    this.amount = amount; this.wall = wall; this.blocks = blocks;
+    return true;
+  }
+}
+
+// All times here are ms. Only report() makes objects, between blocks.
+class GlitchMeter {
+  gap = new Glitch(); slow = new Glitch();
+  silence = new Glitch(); jump = new Glitch(); dry = new Glitch(); // (dry: none was ready, ui/sound-ahead.js)
+  left = new StepMeter(); right = new StepMeter();
+  blocks = 0; total = 0; peak = 0; sent = -Infinity;
+  run = 0; call = ''; callMs = 0; playing = false;
+  loud = false; zeros = 0; since = 0;
+  last = -Infinity; start = 0; end = 0; low = Infinity;
+  base = NaN; rise = 0; where = 0; before = 0;
+  hidden = false;
+
+  /** @param {number} rate */
+  constructor(rate) {
+    this.budget = this.most = 128000 / rate; // (most: what a block may take, which is more where the sound is made ahead)
+    this.wait = .03 * rate;
+  }
+
+  reset() {
+    this.last = -Infinity;
+    this.call = ''; this.callMs = 0;
+    this.loud = false;
+    this.zeros = this.run = 0;
+    this.left.reset(); this.right.reset();
+  }
+
+  /** The least delay in a window tracks the clocks even when blocks
+   *  come in bursts. Move the floor with drift, freeze it for a rise.
+   *  @param {number} wall @param {number} audio */
+  clock(wall, audio) {
+    if (wall - this.last > 500 || wall < this.last) {
+      if (this.last !== -Infinity) this.reset();
+      this.start = audio + 1000;
+      this.end = this.start + 250;
+      this.base = NaN; this.low = Infinity; this.rise = 0;
+    }
+    this.last = wall;
+    if (audio < this.start || this.hidden) return;
+    const delay = wall - audio;
+    this.low = Math.min(this.low, delay);
+    if (delay - this.base <= 3 || !Number.isFinite(this.base)) this.before = wall;
+    if (audio < this.end) return;
+    const by = this.low - this.base;
+    if (by > 3 && !this.rise) {
+      this.rise = by; this.where = this.before;
+    } else {
+      if (by > 3) this.gap.add(Math.min(by, this.rise), this.where);
+      this.base = by > 0 && by <= 3 ? this.base + by * .25 : this.low;
+      this.rise = 0;
+    }
+    this.low = Infinity; this.end += 250;
+  }
+
+  /** @param {number} wall @param {number} ms */
+  time(wall, ms) {
+    this.total += ms; ++this.blocks;
+    this.peak = Math.max(ms, this.peak);
+    if (ms > this.most) {
+      const s = this.slow;
+      const blocks = Math.max(s.blocks, ++this.run);
+      if (s.add(ms, wall, blocks)) {
+        s.call = this.call; s.callMs = this.callMs;
+      }
+      s.blocks = blocks;
+    } else this.run = 0;
+    this.call = ''; this.callMs = 0;
+  }
+
+  /** @param {number} wall @param {Float32Array} l @param {Float32Array} r
+   *  @param {boolean} sound */
+  mix(wall, l, r, sound) {
+    let peak = 0;
+    if (sound) {
+      peak = Math.max(this.left.scan(l, this.wait, wall, this.budget),
+        this.right.scan(r, this.wait, wall, this.budget));
+    }
+    if (!peak || !Number.isFinite(peak)) {
+      if (!this.zeros) this.since = wall;
+      if (sound || !this.zeros) { this.left.reset(); this.right.reset(); }
+      ++this.zeros;
+    } else {
+      const loud = peak >= .02;
+      if (this.playing && this.loud && this.zeros && loud)
+        this.silence.add(this.zeros * this.budget, this.since, this.zeros);
+      this.zeros = 0; this.loud = loud && this.playing;
+      const count = Math.max(this.left.count, this.right.count);
+      if (count) {
+        const step = this.left.worst > this.right.worst ? this.left : this.right;
+        this.jump.add(step.worst, step.wall, 0, count);
+      }
+    }
+    if (!this.playing) this.loud = false;
+  }
+
+  /** @param {number} wall */
+  report(wall) {
+    if ((wall >= this.sent && wall - this.sent < 1000) || !this.blocks) return;
+    this.sent = wall;
+    const avg = this.total / this.blocks, peak = this.peak;
+    this.total = this.peak = this.blocks = 0;
+    if (!(this.gap.count || this.slow.count || this.jump.count || this.silence.count || this.dry.count)) return;
+    const items = [];
+    for (const kind of /** @type {const} */ (['gap', 'dry', 'slow', 'silence', 'jump'])) {
+      if (this[kind].count) {
+        items.push({ kind, ...this[kind] });
+        this[kind].count = this[kind].amount = this[kind].blocks = 0;
+      }
+    }
+    return { avg, peak, items };
+  }
+}
+
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
+  /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean, ahead?: boolean } }} options */
   constructor({ processorOptions: said }) {
     super();
     /** @type {S88EngineModule | null} */
@@ -65,6 +253,10 @@ class S88Processor extends AudioWorkletProcessor {
     this.owed = false; // (asked for, and not done yet)
     this.wall = 0;
     this.turns = !!said.turns;
+    // Only the main output has a page to take the log.
+    this.ahead = !!said.ahead; // (made ahead, in a worker: ui/sound-ahead.js, which has the audio's own clock)
+    this.meter = (this.turns || this.ahead) && !said.rehearsal ? new GlitchMeter(sampleRate) : null;
+    this.dueWall = 0;
     this.sweeps = 0;
     this.dust = /** @type {Uint8Array | null} */ (null);
     /** shared with the page: [the page is going, the engine is let go] */
@@ -95,7 +287,16 @@ class S88Processor extends AudioWorkletProcessor {
     this.tapTransfer = [];
     this.port.onmessage = e => {
       if(e.data.type==='dispose'){this.letGo();if(this.over)Atomics.notify(this.over,0);return;}
-      if(e.data.type==='turn'){this.owed=false;if(this.m)this.tidy();return;}
+      if (e.data.type === 'restart') {
+        if (this.meter) { this.meter.reset(); this.meter.hidden = e.data.hidden; }
+        return;
+      }
+      if (e.data.type === 'turn') {
+        this.owed = false;
+        if (this.meter) this.meter.playing = e.data.playing;
+        if (this.m) this.tidy();
+        return;
+      }
       if(this.m)try{this.take(e.data);}catch(x){/** @type {any} */ (globalThis).S88Faults?.post(this.port,x,'the engine\'s '+(e.data.cmd||e.data.type));throw x;}
       else this.waiting.push(e.data);
     };
@@ -215,7 +416,11 @@ class S88Processor extends AudioWorkletProcessor {
         this.want();
         if (this.due.size) { this.again.push(d); return; }
       }
-      { const ms = globalThis.__s88now() - c0; if (ms > (this.js.slow ? this.js.slow.ms : 0)) this.js.slow = { cmd: d.cmd, ms: Math.round(ms) }; } // (a call answered between blocks holds the sound up: the slowest since the last cpu call, by name)
+      { const ms = globalThis.__s88now() - c0;
+        if (this.meter) { this.meter.call = d.cmd; this.meter.callMs = ms; }
+        if (ms > (this.js.slow ? this.js.slow.ms : 0))
+          this.js.slow = { cmd: d.cmd, ms: Math.round(ms) };
+      }
       if (d.cmd === 'cpu') { // (the worklet's own part: its whole process(), the clock, the engine's heap)
         try { const r = JSON.parse(json); r.worklet = this.js; r.clock = CLOCK; r.heap = m.HEAPF32.buffer.byteLength; r.block = 128; json = JSON.stringify(r); } catch (e) { /* the engine's answer as it was */ }
         this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: null };
@@ -321,7 +526,9 @@ class S88Processor extends AudioWorkletProcessor {
     this.want(); // (a song that the engine makes itself, as the loops and the scenes do)
     // (its bytes, given away: 30 strings a second would stay here, as in back())
     const text = m.HEAPU8.slice(p, m.HEAPU8.indexOf(0, p));
-    this.port.postMessage({ type: 'status', text, wall: this.wall, behind: this.behind }, [text.buffer]);
+    const now = this.meter ? globalThis.__s88now() : 0;
+    this.port.postMessage({ type: 'status', text, wall: this.wall, behind: this.behind,
+      now, due: this.dueWall, glitches: this.meter?.report(now) }, [text.buffer]);
     this.behind = Infinity;
     if (this.clockOn && this.clock) { const c = this.clock.state(currentFrame / sampleRate); this.port.postMessage({ type: 'clockin', lock: c.lock, bpm: c.bpm, playing: c.playing }); }
   }
@@ -335,6 +542,8 @@ class S88Processor extends AudioWorkletProcessor {
     const m = this.m, out = outputs[0];
     if (!m || !out || !out[0]) return true;
     const n = out[0].length, t0 = globalThis.__s88now();
+    const meter = this.meter;
+    if (meter && !this.ahead) meter.clock(t0, currentTime * 1000);
     this.behind = Math.min(this.behind, t0 / 1000 - currentTime);
     if (this.rehearsal && !this.rehearse(n)) { this.letGo(); return false; }
     // the microphone, when the page has connected it (section 44: the AUDIO track's recorder); mono is both sides
@@ -360,8 +569,14 @@ class S88Processor extends AudioWorkletProcessor {
     }
     const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2;
     const samples = m.HEAPF32;
-    for (let i = 0; i < n; ++i) out[0][i] = samples[l + i];
-    if (out[1]) for (let i = 0; i < n; ++i) out[1][i] = samples[r + i];
+    let sound = false;
+    for (let i = 0; i < n; ++i) {
+      if ((out[0][i] = samples[l + i]) !== 0) sound = true;
+    }
+    if (out[1]) for (let i = 0; i < n; ++i) {
+      if ((out[1][i] = samples[r + i]) !== 0) sound = true;
+    }
+    if (meter) meter.mix(t0, out[0], out[1] || out[0], sound);
     if (this.tapActive > 0 && m._s88_tap_pack && m._s88_tap_data) {
       this.tapFrames += 30 * n;
       if (this.tapFrames >= sampleRate) {
@@ -397,10 +612,11 @@ class S88Processor extends AudioWorkletProcessor {
       this.frames = 0;
       this.wall = t0 / 1000;
       if (!this.turns) this.tidy();
-      else if (!this.owed) { this.owed = true; this.port.postMessage(TURN); }
+      else if (!this.owed) { this.owed = true; this.dueWall = t0; this.port.postMessage(TURN); }
       if (this.rehearsal) return true;
     }
     const ms = globalThis.__s88now() - t0, J = this.js;
+    if (meter) meter.time(t0, ms);
     J.ms += ms; J.blocks++; if (ms > J.peak) J.peak = ms; if (ms > n * 1000 / sampleRate + (realClock ? 0 : 1)) J.late++; // (a millisecond clock: late only by more than its grain)
     return true;
   }
