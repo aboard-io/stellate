@@ -1,5 +1,5 @@
 {
-  "id": "synth/digital/cz101",
+  "id": "synth/digital/phase-distortion",
   "title": "Phase distortion",
   "sentence": "A sine wave read out at a crooked pace, until it is no longer a sine.",
   "sound": "page:cz101",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/digital/dx7", "why": "the machine it had to be different from" },
-    { "to": "synth/digital/ppg", "why": "waves read from a memory, and through a real filter" },
-    { "to": "synth/analog/juno60", "why": "what its bass is trying to be" }
+    { "to": "synth/digital/six-operator-fm", "why": "the machine it had to be different from" },
+    { "to": "synth/digital/wavetable-and-filter", "why": "waves read from a memory, and through a real filter" },
+    { "to": "synth/analog/six-voice-chorus", "why": "what its bass is trying to be" }
   ],
   "history": {
     "text": [

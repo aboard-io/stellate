@@ -1,5 +1,5 @@
 {
-  "id": "synth/digital/dx7",
+  "id": "synth/digital/six-operator-fm",
   "title": "Six operator FM",
   "sentence": "Six sines that push one another about, and no filter anywhere.",
   "sound": "page:dx7",
@@ -58,7 +58,7 @@
   ],
   "relatives": [
     { "to": "model/electric/tine-piano", "why": "what its most famous sound was after" },
-    { "to": "synth/digital/cz101", "why": "another way to bend a sine, from another maker" },
+    { "to": "synth/digital/phase-distortion", "why": "another way to bend a sine, from another maker" },
     { "to": "synth/prehistory/radiophonic", "why": "new partials by other means" }
   ],
   "history": {

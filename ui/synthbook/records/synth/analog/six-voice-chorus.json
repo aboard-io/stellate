@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/juno60",
+  "id": "synth/analog/six-voice-chorus",
   "title": "Six voice + chorus",
   "sentence": "One steady oscillator, one filter, and a chorus that everyone leaves on.",
   "sound": "page:juno60",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/analog/solina", "why": "where the chorus came from" },
-    { "to": "synth/analog/prophet5", "why": "two oscillators, and five times the price" },
-    { "to": "synth/digital/dx7", "why": "what replaced it within a year" }
+    { "to": "synth/analog/string-ensemble", "why": "where the chorus came from" },
+    { "to": "synth/analog/five-voice-poly-mod", "why": "two oscillators, and five times the price" },
+    { "to": "synth/digital/six-operator-fm", "why": "what replaced it within a year" }
   ],
   "history": {
     "text": [

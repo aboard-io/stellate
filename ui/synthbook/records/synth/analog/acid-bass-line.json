@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/tb303",
+  "id": "synth/analog/acid-bass-line",
   "title": "Acid bass line",
   "sentence": "A bass player in a box, whom nobody hired until he was taught to scream.",
   "sound": "page:tb303",
@@ -57,8 +57,8 @@
     }
   ],
   "relatives": [
-    { "to": "synth/analog/tr808", "why": "its partner" },
-    { "to": "synth/analog/model-d", "why": "what a bass was supposed to sound like" },
+    { "to": "synth/analog/sixteen-voice-drums", "why": "its partner" },
+    { "to": "synth/analog/three-oscillator-mono", "why": "what a bass was supposed to sound like" },
     { "to": "model/wind/clarinet", "why": "the other thing that goes yow when it is bitten" }
   ],
   "history": {

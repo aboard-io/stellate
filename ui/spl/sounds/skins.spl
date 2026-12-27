@@ -1,0 +1,8 @@
+# @title Skins and metal
+# @about The Synth Book's pages: skins and metal. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Skins and metal", kind: "sound",
+  about: "Drums, cymbals and all that keeps time.",
+  pages: {
+  },
+}

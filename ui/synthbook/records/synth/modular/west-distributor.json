@@ -54,8 +54,8 @@
     }
   ],
   "relatives": [
-    { "to": "synth/modular/system55", "why": "the coast where there was a keyboard" },
-    { "to": "synth/modular/vcs3", "why": "pins in a grid, and chance" },
+    { "to": "synth/modular/three-oscillator-modular", "why": "the coast where there was a keyboard" },
+    { "to": "synth/modular/pin-matrix", "why": "pins in a grid, and chance" },
     { "to": "synth/prehistory/radiophonic", "why": "sounds with no notes in mind" }
   ],
   "history": {

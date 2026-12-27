@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/matrix12",
+  "id": "synth/analog/twelve-voice-filtered",
   "title": "Twelve voice, filtered",
   "sentence": "Twelve voices, and a web in which anything may move anything.",
   "sound": "page:matrix12",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/modular/system55", "why": "wires that you can trip over" },
-    { "to": "synth/analog/prophet5", "why": "fewer voices, and the wires chosen for you" },
-    { "to": "synth/modular/vcs3", "why": "a web made of pins" }
+    { "to": "synth/modular/three-oscillator-modular", "why": "wires that you can trip over" },
+    { "to": "synth/analog/five-voice-poly-mod", "why": "fewer voices, and the wires chosen for you" },
+    { "to": "synth/modular/pin-matrix", "why": "a web made of pins" }
   ],
   "history": {
     "text": [

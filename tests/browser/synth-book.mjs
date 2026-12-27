@@ -135,7 +135,7 @@ async function book({ name, width, height, ...more }) {
   await p.waitForSelector('.sb-sheet .sb-slider');
   await p.locator('[data-sb-book]').click();
   await p.waitForSelector('.bk-chain.has-pins');
-  assert.equal((await desk()).id, 'synth/analog/juno60');
+  assert.equal((await desk()).id, 'synth/analog/six-voice-chorus');
   assert.equal(await p.evaluate(() => JSON.stringify(window.S88.song.labs?.synthbook?.page || 'juno60')), '"juno60"');
   await context.close();
 }

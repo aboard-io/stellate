@@ -1,5 +1,5 @@
 {
-  "id": "synth/modular/system55",
+  "id": "synth/modular/three-oscillator-modular",
   "title": "Three oscillator modular",
   "sentence": "A wall of separate boxes, and the cables that make one instrument of them.",
   "sound": "page:system55",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/analog/model-d", "why": "the same ideas in a box that one person can carry" },
+    { "to": "synth/analog/three-oscillator-mono", "why": "the same ideas in a box that one person can carry" },
     { "to": "synth/modular/west-distributor", "why": "what they were making on the other coast" },
-    { "to": "synth/analog/tb303", "why": "the same three moves, made small and cheap" }
+    { "to": "synth/analog/acid-bass-line", "why": "the same three moves, made small and cheap" }
   ],
   "history": {
     "text": [

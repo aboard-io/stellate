@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/model-d",
+  "id": "synth/analog/three-oscillator-mono",
   "title": "Three oscillator mono",
   "sentence": "Three oscillators, one filter and a keyboard, screwed together so that nobody needs a cable.",
   "sound": "page:model-d",
@@ -59,9 +59,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/modular/system55", "why": "the wall it was cut out of" },
-    { "to": "synth/analog/prophet5", "why": "five voices, and a memory" },
-    { "to": "synth/analog/tb303", "why": "one oscillator, and a very different life" }
+    { "to": "synth/modular/three-oscillator-modular", "why": "the wall it was cut out of" },
+    { "to": "synth/analog/five-voice-poly-mod", "why": "five voices, and a memory" },
+    { "to": "synth/analog/acid-bass-line", "why": "one oscillator, and a very different life" }
   ],
   "history": {
     "text": [

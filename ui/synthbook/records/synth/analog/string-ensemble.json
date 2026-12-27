@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/solina",
+  "id": "synth/analog/string-ensemble",
   "title": "String ensemble",
   "sentence": "A home organ's string stop, taken out and put in a box of its own.",
   "sound": "page:solina",
@@ -57,8 +57,8 @@
     }
   ],
   "relatives": [
-    { "to": "synth/sampling/mellotron", "why": "strings on tape, a few years older" },
-    { "to": "synth/analog/juno60", "why": "the chorus went on to a longer life here" },
+    { "to": "synth/sampling/tape-keyboard", "why": "strings on tape, a few years older" },
+    { "to": "synth/analog/six-voice-chorus", "why": "the chorus went on to a longer life here" },
     { "to": "model/bowed/violin", "why": "the thing itself" }
   ],
   "history": {

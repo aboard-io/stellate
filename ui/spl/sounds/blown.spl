@@ -1,0 +1,8 @@
+# @title Blown
+# @about The Synth Book's pages: blown. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Blown", kind: "sound",
+  about: "Air across an edge, or through a player's lips, into a tube.",
+  pages: {
+  },
+}

@@ -1,5 +1,5 @@
 {
-  "id": "synth/digital/ppg",
+  "id": "synth/digital/wavetable-and-filter",
   "title": "Wavetable + filter",
   "sentence": "A stack of small drawn waves, read through from front to back, and an old filter to calm them.",
   "sound": "page:ppg",
@@ -54,8 +54,8 @@
     }
   ],
   "relatives": [
-    { "to": "synth/digital/prophetvs", "why": "four waves and a stick to mix them" },
-    { "to": "synth/digital/k5", "why": "a wave drawn partial by partial" },
+    { "to": "synth/digital/four-corner-vector", "why": "four waves and a stick to mix them" },
+    { "to": "synth/digital/sixteen-harmonics", "why": "a wave drawn partial by partial" },
     { "to": "synth/sampling/sampler", "why": "a wave drawn with a pen" }
   ],
   "history": {

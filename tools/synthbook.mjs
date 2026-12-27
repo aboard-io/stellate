@@ -6,6 +6,9 @@
 //                                            sweeps every setting; with no word, every record whose source has changed
 //   node tools/synthbook.mjs audit --all     every record, several at once
 //   node tools/synthbook.mjs try SOUND KEYS '{"tongue":0}'   what each measure does when a setting moves: for writers
+//   node tools/synthbook.mjs pages           the pages of the book, and everything of the app that still lacks one, by section. What lacks
+//                                            one is in tests/golden/synthbook-lacking.txt, and this takes out what has one now. It adds nothing:
+//                                            a new thing without a page is a fault (--check: writes nothing; --short: the numbers alone)
 // What an audit heard is kept beside the records, in ui/synthbook/heard, with a mark of the record it heard.
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -118,6 +121,21 @@ async function many(ids) {
   return bad.length;
 }
 
+const LACKING = fileURLToPath(new URL('../tests/golden/synthbook-lacking.txt', import.meta.url));
+async function pages({ write, short }) {
+  const { list } = await import('./synthbook/pages.mjs'), { pages: got, things, lacking, sections } = await list(), faults = got.flatMap(p => p.faults.map(f => p.id + ': ' + f));
+  const row = (id, name) => { const l = lacking.filter(t => t.section === id), n = things.filter(t => t.section === id).length;
+    console.log(name.padEnd(28) + String(got.filter(p => p.section === id).length).padStart(4) + ' pages, ' + String(l.length).padStart(3) + ' of ' + n + ' things lack one' + (short || !l.length ? '' : ':\n    ' + l.map(t => t.key).join(', '))); };
+  for (const s of sections) row(s.id, s.name);
+  row('things', 'On the Table');
+  const was = existsSync(LACKING) ? readFileSync(LACKING, 'utf8').trim().split('\n') : lacking.map(t => t.key), now = new Set(lacking.map(t => t.key));
+  console.log(`\n${got.length} pages. ${things.length} things, ${things.length - lacking.length} with a page, ${lacking.length} without`);
+  for (const k of now) if (!was.includes(k)) faults.push(k + ' has no page. Write one in ui/spl/sounds, or name it in the "of" of a page that speaks for it');
+  faults.forEach(f => console.log('! ' + f));
+  if (write) writeFileSync(LACKING, was.filter(k => now.has(k)).sort().join('\n') + '\n');
+  return faults.length;
+}
+
 const [what, ...rest] = process.argv.slice(2);
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad;
@@ -127,6 +145,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const old = ({ id, record }) => !existsSync(heardOf(id)) || !record || read(heardOf(id)).mark !== mark(record);
     bad = await many(records().filter(r => (words.length ? words.some(w => r.id.includes(w)) : rest.includes('--all') || old(r))).map(r => r.id));
   } else if (what === 'try') bad = await (await import('./synthbook/try.mjs')).default(...rest);
+  else if (what === 'pages') bad = await pages({ write: !rest.includes('--check'), short: rest.includes('--short') });
   else bad = await build({ write: what !== '--check', short: process.argv.includes('--short') });
   process.exit(bad ? 1 : 0);
 }

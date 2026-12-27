@@ -104,9 +104,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/sampling/mellotron", "why": "a recording under each key, on tape" },
-    { "to": "synth/digital/ppg", "why": "waves in a table" },
-    { "to": "synth/digital/k5", "why": "drawing the partials, and not the wave" }
+    { "to": "synth/sampling/tape-keyboard", "why": "a recording under each key, on tape" },
+    { "to": "synth/digital/wavetable-and-filter", "why": "waves in a table" },
+    { "to": "synth/digital/sixteen-harmonics", "why": "drawing the partials, and not the wave" }
   ],
   "history": {
     "text": [

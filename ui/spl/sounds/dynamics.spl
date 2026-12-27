@@ -1,0 +1,14 @@
+# @title Dynamics
+# @about The Synth Book's pages: dynamics. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Dynamics", kind: "effect",
+  about: "A hand on the fader that listens.",
+  pages: {
+    compressor: {
+      title: "Compressor", sound: "effect:COMPRESSOR", input: "drums",
+      say: "It turns the sound down when it is loud, and lets go again when it is not. Lower the threshold until it works all the time. Then lengthen the attack and hear the front of each drum come back.",
+      dials: {threshold: "Threshold", ratio: "Ratio", attack: "Attack", release: "Release"},
+      draw: [["squeeze", "threshold", "ratio"], ["curve", "attack", "release"]],
+    },
+  },
+}

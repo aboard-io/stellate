@@ -1,5 +1,5 @@
 {
-  "id": "synth/digital/prophetvs",
+  "id": "synth/digital/four-corner-vector",
   "title": "Four corner vector",
   "sentence": "Four waves at the corners of a square, and a stick to lean toward any of them.",
   "sound": "page:prophetvs",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/digital/ppg", "why": "waves in a row and not a square" },
-    { "to": "synth/analog/prophet5", "why": "its older brother" },
-    { "to": "synth/modular/vcs3", "why": "the other one with a stick" }
+    { "to": "synth/digital/wavetable-and-filter", "why": "waves in a row and not a square" },
+    { "to": "synth/analog/five-voice-poly-mod", "why": "its older brother" },
+    { "to": "synth/modular/pin-matrix", "why": "the other one with a stick" }
   ],
   "history": {
     "text": [

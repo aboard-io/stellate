@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/tr808",
+  "id": "synth/analog/sixteen-voice-drums",
   "title": "Sixteen voice drum machine",
   "sentence": "A drum machine that failed to sound like drums, and so became one.",
   "sound": "page:tr808",
@@ -49,7 +49,7 @@
     }
   ],
   "relatives": [
-    { "to": "synth/analog/tb303", "why": "made by the same hands, and a partner ever since" },
+    { "to": "synth/analog/acid-bass-line", "why": "made by the same hands, and a partner ever since" },
     { "to": "model/skin/tabla", "why": "a kick with a note in it, some centuries older" },
     { "to": "model/skin/djembe", "why": "a skin and a hand" }
   ],

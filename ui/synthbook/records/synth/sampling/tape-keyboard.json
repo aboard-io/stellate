@@ -1,5 +1,5 @@
 {
-  "id": "synth/sampling/mellotron",
+  "id": "synth/sampling/tape-keyboard",
   "title": "Tape keyboard",
   "sentence": "Under every key a strip of tape, with eight seconds of somebody playing.",
   "sound": "page:mellotron",
@@ -58,7 +58,7 @@
   ],
   "relatives": [
     { "to": "model/wind/flute", "why": "a flute that has never been recorded" },
-    { "to": "synth/analog/solina", "why": "strings with no tape" },
+    { "to": "synth/analog/string-ensemble", "why": "strings with no tape" },
     { "to": "synth/sampling/sampler", "why": "the same idea once tape was gone" }
   ],
   "history": {

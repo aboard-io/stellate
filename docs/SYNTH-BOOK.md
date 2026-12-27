@@ -1,6 +1,38 @@
 # The Synth Book: a guide for its writers
 
-The Synth Book has one record for each thing that sounds. At the centre of a record are three things that define its sound, and each of them can be held away while the tune plays. The spec is the last part of [TABLE.md](TABLE.md). This page says how to write a record that is true, passes its audit, and is a pleasure to read.
+The Synth Book is the reference library of everything in the app that sounds or changes sound. It stands in Learn, under "How sounds work":
+sections by kind of sound and kind of effect, and one page for each thing. A page has a sketch, a sound to put in or keys to play, three to six
+sliders, and what comes out.
+
+## A page, in ten lines
+
+1. `node tools/synthbook.mjs pages` prints what has no page yet, by section. Take one: `effect:HALL`.
+2. Open its section, `ui/spl/sounds/rooms.spl`, and copy a page near it. The key is its address: `rooms/hall`.
+3. `title`: what it is, 40 letters at most. No maker's name, here or in the key.
+4. `say`: two or three sentences. What it is, and what to listen for.
+5. `sound`: what plays. `patches:`, `models:`, `racks:`, `page:` (a drawing), `op:GUITAR.KOTO` (a model by itself), or for an effect
+   `effect:HALL`, `filter:ACID 24`, `circuit:one-cell`.
+6. `dials`: three to six settings that matter most, `{size: "Size"}`. An empty name is the source's own. Give a wrong one and step 9 lists them all.
+7. `input` for an effect: `voice`, `drums`, `chord`, `noise` or `track`. `riff` for a sound that has no record: `"C3- E3 G3"`.
+8. `draw`: only where the thing has no shape of its own: `[["room", "size", "damping"]]`. `of`: other things it speaks for.
+9. `node tools/content.mjs`, `node tools/synthbook.mjs pages`, then `node tests/synthbook-pages.test.mjs rooms/hall`, which plays it.
+10. Look at it, at 390 and at 1440 pixels, sketched and plain: `#lab:synthbook/in@rooms/hall`.
+
+One file to a section, so two people can write in two sections at once. Commit the script, `ui/synthbook/pages/` and
+`tests/golden/synthbook-lacking.txt`. If two branches clash in a made file, take either and run step 9 again.
+
+A record (below) is a page by itself: its sentence, its question, its sound, and as sliders what can be taken away. A page that names it with
+`record:` has the page's words and sliders instead, and leads to the record. `ui/spl/sounds/index.spl` says in which section each family of records is.
+
+## The list
+
+`tools/synthbook/pages.mjs` works out everything that should have a page from the engine's own tables. Nobody writes that list.
+What still lacks one is in `tests/golden/synthbook-lacking.txt`, which the tool only ever shortens. A new model, instrument or effect that is neither
+on a page nor in that file fails `tests/synthbook-pages.test.mjs`.
+
+## Records
+
+A record says why a thing sounds as it does. At the centre of a record are three things that define its sound, and each of them can be held away while the tune plays. The spec is the last part of [TABLE.md](TABLE.md). This page says how to write a record that is true, passes its audit, and is a pleasure to read.
 
 ## Where things are
 

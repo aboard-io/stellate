@@ -91,11 +91,11 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/solina",
+      "to": "synth/analog/string-ensemble",
       "why": "the strings without the choir, from some years before"
     },
     {
-      "to": "synth/sampling/mellotron",
+      "to": "synth/sampling/tape-keyboard",
       "why": "a choir on tape"
     }
   ],

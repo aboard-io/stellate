@@ -1,5 +1,5 @@
 {
-  "id": "synth/modular/arp2600",
+  "id": "synth/modular/patch-case",
   "title": "Field case",
   "sentence": "A whole studio in a suitcase, wired behind the panel before you open it.",
   "sound": "page:arp2600",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/modular/vcs3", "why": "the British answer, with pins" },
-    { "to": "synth/modular/system55", "why": "the same parts, with nothing decided for you" },
-    { "to": "synth/analog/model-d", "why": "the one that gave up cords for good" }
+    { "to": "synth/modular/pin-matrix", "why": "the British answer, with pins" },
+    { "to": "synth/modular/three-oscillator-modular", "why": "the same parts, with nothing decided for you" },
+    { "to": "synth/analog/three-oscillator-mono", "why": "the one that gave up cords for good" }
   ],
   "history": {
     "text": [

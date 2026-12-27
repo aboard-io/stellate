@@ -1,5 +1,5 @@
 {
-  "id": "synth/analog/prophet5",
+  "id": "synth/analog/five-voice-poly-mod",
   "title": "Five voice, poly-mod",
   "sentence": "Five voices, and the first knobs that remembered where they had been.",
   "sound": "page:prophet5",
@@ -57,9 +57,9 @@
     }
   ],
   "relatives": [
-    { "to": "synth/analog/model-d", "why": "one voice of the kind, ten years older" },
-    { "to": "synth/analog/matrix12", "why": "twelve voices, and wires for everything" },
-    { "to": "synth/digital/prophetvs", "why": "the same maker, after the chips had changed" }
+    { "to": "synth/analog/three-oscillator-mono", "why": "one voice of the kind, ten years older" },
+    { "to": "synth/analog/twelve-voice-filtered", "why": "twelve voices, and wires for everything" },
+    { "to": "synth/digital/four-corner-vector", "why": "the same maker, after the chips had changed" }
   ],
   "history": {
     "text": [

@@ -1,5 +1,5 @@
 {
-  "id": "synth/modular/vcs3",
+  "id": "synth/modular/pin-matrix",
   "title": "Pin matrix synth",
   "sentence": "Three oscillators in an L of wood, and a board of pins in place of cables.",
   "sound": "page:vcs3",
@@ -58,8 +58,8 @@
   ],
   "relatives": [
     { "to": "synth/prehistory/radiophonic", "why": "the bench it took over from" },
-    { "to": "synth/modular/arp2600", "why": "the other one that could be carried" },
-    { "to": "synth/modular/system55", "why": "cables, and a truck to move them" }
+    { "to": "synth/modular/patch-case", "why": "the other one that could be carried" },
+    { "to": "synth/modular/three-oscillator-modular", "why": "cables, and a truck to move them" }
   ],
   "history": {
     "text": [

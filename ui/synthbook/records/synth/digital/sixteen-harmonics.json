@@ -1,5 +1,5 @@
 {
-  "id": "synth/digital/k5",
+  "id": "synth/digital/sixteen-harmonics",
   "title": "Sixteen harmonic additive",
   "sentence": "A sound written as a list: how much of the first partial, how much of the second, and so on.",
   "sound": "page:k5",
@@ -68,7 +68,7 @@
   "relatives": [
     { "to": "synth/prehistory/tonewheel", "why": "nine bars, and steel wheels" },
     { "to": "model/wind/clarinet", "why": "a tube that leaves the even ones out" },
-    { "to": "synth/digital/dx7", "why": "many partials from few sines" }
+    { "to": "synth/digital/six-operator-fm", "why": "many partials from few sines" }
   ],
   "history": {
     "text": [

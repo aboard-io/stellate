@@ -61,7 +61,7 @@
       "to": "model/electric/tonewheel-organ",
       "why": "the same machine as a model, wheel by wheel"
     },
-    { "to": "synth/digital/k5", "why": "sines added up again, fifty years on" },
+    { "to": "synth/digital/sixteen-harmonics", "why": "sines added up again, fifty years on" },
     { "to": "synth/prehistory/ondes", "why": "stops of another kind" }
   ],
   "history": {
