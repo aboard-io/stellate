@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10251,
+ "count": 10247,
  "strings": [
   {
    "id": "001698d357",
@@ -11101,13 +11101,6 @@
    ]
   },
   {
-   "id": "26c8d4b54e",
-   "text": "Compression should make the groove feel steadier and more confident, never lifeless.",
-   "at": [
-    "studios/prod-dynamics:16 pr_ab(recap)"
-   ]
-  },
-  {
    "id": "26c952d69c",
    "text": "WEST 277 DELAY",
    "at": [
@@ -11967,6 +11960,15 @@
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
    ]
+  },
+  {
+   "id": "29b4343ccf",
+   "text": "EQ and masking",
+   "at": [
+    "studios/prod-eq:1 @title",
+    "studios/prod-eq:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "29c6d0ea56",
@@ -18270,6 +18272,13 @@
    "text": "Am C G7 C Am C G7 C",
    "at": [
     "scores/burgmuller-op100-06:13 map:text"
+   ]
+  },
+  {
+   "id": "3d91f2233a",
+   "text": "Press Bypass A/B twice: once to hear the band without compression, once to bring it back.",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(ask)"
    ]
   },
   {
@@ -29152,13 +29161,6 @@
    ]
   },
   {
-   "id": "62c427700a",
-   "text": "Keys are crowding the bass. Pull Keys EQ low down to between 20 and 45 (-10 to -4 dB).",
-   "at": [
-    "studios/prod-eq:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "62c75d3a13",
    "text": "G D Em D7 G C D G",
    "at": [
@@ -35251,6 +35253,13 @@
    ]
   },
   {
+   "id": "76cc314ff7",
+   "text": "A hard mallet bounces off quickly. A short blow wakes the high partials, the many tones above the note.",
+   "at": [
+    "studios/acoustics-struck:15 ac_range(recap)"
+   ]
+  },
+  {
    "id": "76cdac9309",
    "text": "Lydian: a major scale with a high fourth.",
    "at": [
@@ -37092,6 +37101,13 @@
    "text": "Fmaj7 F Bb C F C F C7 F C7",
    "at": [
     "scores/anna-magdalena-113:14 map:text"
+   ]
+  },
+  {
+   "id": "7d13720237",
+   "text": "Press Add to my song to use this choir in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-formants:20 ac_keep(ask)"
    ]
   },
   {
@@ -45087,13 +45103,6 @@
    ]
   },
   {
-   "id": "9825fdf891",
-   "text": "Hard blowing steepens the wave inside the tube, and a steep wave is full of high partials.",
-   "at": [
-    "studios/acoustics-winds:16 ac_range(recap)"
-   ]
-  },
-  {
    "id": "982696fb07",
    "text": "Two oscillators wide open, with glide between the keys.",
    "at": [
@@ -46988,13 +46997,6 @@
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
     "presets/guitar:541 plucked(about)"
-   ]
-  },
-  {
-   "id": "9e8bf765ee",
-   "text": "Set Keys level between 48 and 62 so chords support the groove instead of masking the lead.",
-   "at": [
-    "studios/prod-gain:14 pr_set(ask)"
    ]
   },
   {
@@ -57162,14 +57164,6 @@
    ]
   },
   {
-   "id": "c0b0d74c9a",
-   "text": "Threshold, ratio, attack transient shaping, and gain-matched A/B listening",
-   "at": [
-    "studios/prod-dynamics:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c0b0e184f1",
    "text": "F Gm C7 F C C G7 C F G",
    "at": [
@@ -61382,6 +61376,13 @@
    "max": 180
   },
   {
+   "id": "cefeb1a577",
+   "text": "Open the top",
+   "at": [
+    "studios/prod-eq:16 pr_set(goal)"
+   ]
+  },
+  {
    "id": "ceff39e2c7",
    "text": "Bb Bb F Bb Eb Bb Cm Bb F",
    "at": [
@@ -63330,13 +63331,6 @@
    "text": "A dot above is an octave up, and a dot below an octave down.",
    "at": [
     "studios/writing-numbers:14 changed(recap)"
-   ]
-  },
-  {
-   "id": "d558e31b84",
-   "text": "Sweep the mid frequency",
-   "at": [
-    "studios/prod-eq:14 pr_set(goal)"
    ]
   },
   {
@@ -66674,6 +66668,20 @@
    ]
   },
   {
+   "id": "e07c6e0d99",
+   "text": "Hear the bass alone",
+   "at": [
+    "studios/prod-gain:16 pr_solo(goal)"
+   ]
+  },
+  {
+   "id": "e07d9820c0",
+   "text": "Press Add to my song to use this guitar in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-strings:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -66796,17 +66804,17 @@
    ]
   },
   {
-   "id": "e0dc930dfe",
-   "text": "The left hand of the keys crowds the bass. Pull Keys EQ low down to between −10 and −4 dB.",
-   "at": [
-    "studios/prod-eq:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "e0cdfef82b",
    "text": "Am C Am7 Dm F E Am C Am7 Dm F E",
    "at": [
     "scores/clementi-op42-07:16 map:text"
+   ]
+  },
+  {
+   "id": "e0dc930dfe",
+   "text": "The left hand of the keys crowds the bass. Pull Keys EQ low down to between −10 and −4 dB.",
+   "at": [
+    "studios/prod-eq:12 pr_set(ask)"
    ]
   },
   {
@@ -68079,6 +68087,13 @@
    "text": "A Dm Dm Am E7 Bb E Dm7 Dm7/E Am E7/A",
    "at": [
     "scores/burgmuller-op100-12:13 map:text"
+   ]
+  },
+  {
+   "id": "e53c18605e",
+   "text": "Press Check mono, then press it again to go back to stereo. Nothing should disappear.",
+   "at": [
+    "studios/prod-space:17 pr_mono(ask)"
    ]
   },
   {
@@ -70777,13 +70792,6 @@
    ]
   },
   {
-   "id": "ed37c80a68",
-   "text": "Set stereo width",
-   "at": [
-    "studios/prod-space:16 pr_set(goal)"
-   ]
-  },
-  {
    "id": "ed3bc45f32",
    "text": "C G C G7 C F G7 Am G C G C G7 C F Em7",
    "at": [
@@ -72809,6 +72817,13 @@
    "max": 180
   },
   {
+   "id": "f3e0a8a4c8",
+   "text": "Attack is how long the compressor takes to close. Slow keeps the snap of a drum, fast rounds it off.",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(recap)"
+   ]
+  },
+  {
    "id": "f3ea7dca1b",
    "text": "F C7 Gm F Gm F C7 F",
    "at": [
@@ -73544,6 +73559,13 @@
     "racks/taproot-well:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f685f0f762",
+   "text": "Many phones and small speakers play left and right as one. What differs between the sides gets quieter there.",
+   "at": [
+    "studios/prod-space:17 pr_mono(recap)"
+   ]
   },
   {
    "id": "f68653be77",

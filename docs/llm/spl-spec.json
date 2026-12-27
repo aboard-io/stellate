@@ -423,8 +423,8 @@
         "ac_compare",
         "ac_explore",
         "ac_keep",
-        "ac_models",
-        "ac_range"
+        "ac_range",
+        "ac_tune"
       ]
     },
     "beat": {
@@ -2028,7 +2028,6 @@
       "uses": [],
       "exports": [
         "pr_ab",
-        "pr_balance",
         "pr_keep",
         "pr_mono",
         "pr_set",
