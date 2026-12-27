@@ -304,7 +304,7 @@ C.defs('arrange', [
       const hit = findLane(target); // (one lane a target: two would fight over it)
       if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
       const list = lanes().slice(), id = newId();
-      list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points && a.points.length ? a.points : presetPoints('RISE')) });
+      list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points || presetPoints('RISE')) }); // (none: the line is still to be drawn, and moves nothing until then)
       state.selId = id;
       state.showArrange = true;
       return [O.set(['automation'], list)];

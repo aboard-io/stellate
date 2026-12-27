@@ -7081,3 +7081,10 @@ midi-lane-idle = Moves nothing while the track plays { $to }
 # What Mute and Solo do on a track whose instrument others play too. $who: the names of those others.
 midi-mute-about = Only the notes of this track go quiet. { $who } can still be heard.
 midi-solo-about = Only the notes of this track are heard. { $who } will need Solo too.
+part-break = Break
+part-bridge = Bridge
+part-chorus = Chorus
+part-drop = Drop
+part-intro = Intro
+part-outro = Outro
+part-verse = Verse

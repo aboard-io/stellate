@@ -34,7 +34,9 @@ const open = d => {
     ['', () => {
       id = lane(d);
       if (!id) return ['there is no line'];
-      point(d, id, VERSE[0], 0.15); point(d, id, VERSE[1], 0.85); point(d, id, 0, 0.15); point(d, id, 40, 0.85);
+      point(d, id, VERSE[0], 0.15); point(d, id, VERSE[1], 0.85);
+      // (a line that had points at its ends already has them to be put right)
+      for (const [bar, v] of [[0, 0.15], [40, 0.85]]) if (dots(d, id).some(p => p.bar === bar)) point(d, id, bar, v);
       return near(lineOf(d), { 1: 0.15, 7: 0.15, ...up, 17: 0.85, 39: 0.85 });
     }],
     // no: it opens and shuts twice, and then it opens all the way

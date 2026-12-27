@@ -5,7 +5,12 @@ const { missing, parts, rehearse } = require('./song-jobs.cjs');
 /** the menu of a part: a right click, or a finger that rests on it */
 function partMenu(d, k) { d.hand.reach('ruler', { part: k }); d.hand.rest('ruler', { part: k }); d.pause(); }
 const inMenu = (d, k, words) => { partMenu(d, k); return d.pick(words); };
-const name = (d, k, text) => { inMenu(d, k, 'Rename'); d.type(text); };
+/** a name that a part's menu has, or one that is typed */
+function name(d, k, text) {
+  partMenu(d, k);
+  if (d.items().includes(text)) return d.pick(text);
+  d.pick('Rename'); d.type(text);
+}
 /** the clips of these tracks in a part go: chosen together, and Delete. A finger takes them one at a time from their menus */
 function without(d, k, tracks) {
   const bar = window.S88Edits.sectionStart(d.song(), k);

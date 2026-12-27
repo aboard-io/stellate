@@ -10503,6 +10503,13 @@ midi-lane-why = { $name } plays { $to }, so a line here would move nothing. Draw
 midi-lane-idle = Moves nothing while the track plays { $to }
 midi-mute-about = Only the notes of this track go quiet. { $who } can still be heard.
 midi-solo-about = Only the notes of this track are heard. { $who } will need Solo too.
+part-break = Break
+part-bridge = Bridge
+part-chorus = Chorus
+part-drop = Drop
+part-intro = Intro
+part-outro = Outro
+part-verse = Verse
 `,
 `tablething-airbed-title = Airbed
 tablething-airbed-about = An air mattress with reeds and horns in its valves. Every note breathes the air of the others.

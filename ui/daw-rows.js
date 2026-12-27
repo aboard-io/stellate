@@ -39,11 +39,11 @@ const cross = (label, go, k) => h('button', { type: 'button', class: 'pl-b pl-q 
 const hide = id => cross(msg('rows-hide-lane', { name: ROWS.find(q => q[0] === id)[1]() }), () => show(id, false), 'hide.' + id);
 
 // ======================================================================= a line with points, along the bars
-/** o: {w, h, color, label, points: [{bar, val}], text(val), step, set(points, dragId), done(), min: the fewest points} */
+/** o: {w, h, color, label, points: [{bar, val}], level: where it lies while it has none, text(val), step, set(points, dragId), done(), min: the fewest points} */
 function curve(o) {
   const n = bars(), el = h('div', { class: 'curve', style: { width: o.w + 'px', height: o.h + 'px', '--c': o.color } }), pic = h('span'), X = b => b / n * o.w, Y = v => 7 + (1 - clamp(v, 0, 1)) * (o.h - 14), step = o.step || (o.w / n < 18 ? 1 : 0.25);
   let pts = o.points.map(p => ({ ...p })).sort((a, b) => a.bar - b.bar), dots = []; el.append(pic);
-  const line = () => { const a = pts.length ? pts : [{ bar: 0, val: 0.5 }]; let d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
+  const line = () => { const a = pts.length ? pts : [{ bar: 0, val: o.level ?? 0.5 }]; let d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
     if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
     pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', msg('rows-bar', { label: o.label, bar: +(p.bar + 1).toFixed(2), value: o.text(p.val) })); };
@@ -266,15 +266,27 @@ function opened(t, pad) {
 }
 /** a track's own lanes, or those of one of its drums: which of them are shown is kept by this (U.lanes) */
 const laneKey = (t, pad) => pad >= 0 ? t + '.' + pad : t;
-function addDrumLane(t, pad, param) {
-  const { at, lo, hi } = AU.pads[param], drum = S().tracks[t].kit[pad], n = bars();
-  const what = param === 'pitch' ? msg('daw-tune') : sayWhat(param, t), name = drumName(t, pad);
+/** 0 to 1: how a setting stands by itself, which a line that has no points yet lies at */
+function drumNow(t, pad, param) {
+  const { at, lo, hi } = AU.pads[param], drum = S().tracks[t].kit[pad];
   const strip = Object.assign(M.PAD_STRIP_DEFAULTS(), drum.strip);
   const loud = drum.ops.filter(q => q.type !== 'OFF' && q.level > 0).sort((a, b) => b.env.d - a.env.d)[0];
   const now = param === 'decay' ? Math.cbrt((loud ? loud.env.d : 100) / 8000) * 100 : O.get({ ...drum, strip }, at) ?? 0;
-  const v = clamp((now - lo) / (hi - lo), 0, 1);
+  return clamp((now - lo) / (hi - lo), 0, 1);
+}
+function standsAt(l) {
+  const t = l.target.track | 0, { param, pad, lo = 0, hi = 127 } = l.target;
+  if (pad >= 0) return drumNow(t, pad, param);
+  const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
+  if (host) return host.value;
+  const q = M.PARAMS.findIndex(p => p.id === rampId(l.target.module ? -1 : t, param));
+  return clamp(((q >= 0 ? M.paramGet(S(), q) : 50) - lo) / (hi - lo), 0, 1);
+}
+function addDrumLane(t, pad, param) {
+  const { lo, hi } = AU.pads[param], drum = S().tracks[t].kit[pad];
+  const what = param === 'pitch' ? msg('daw-tune') : sayWhat(param, t), name = drumName(t, pad);
   if (act('auto.add', { track: t, pad, param, label: msg('rows-lane-of', { name, what }).slice(0, 24), name: (drum.name + ' ' + param).toUpperCase(),
-    lo, hi, points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
+    lo, hi, points: [] })) {
     opened(t, pad);
     say(msg('rows-automation-hint', { scope: 'track', name, setting: what.toLowerCase() }));
   }
@@ -289,14 +301,12 @@ function drumMenu(el, t, pad) {
 }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
-  const s = S(), n = bars(), title = msg('rows-song-level');
+  const s = S(), title = msg('rows-song-level');
   const w = host ? [host.name, 0, 100] : t < 0 ? [title, 0, 100] : WHAT[param] || [param, 0, 127];
-  const q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param));
-  const v = host ? host.value : clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1);
   if (act('auto.add', { track: Math.max(0, t), param, ...(t < 0 ? { module: 'master' } : {}),
     label: t < 0 ? title : host ? '' : sayWhat(param, t).slice(0, 24),
     name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
-    lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
+    lo: w[1], hi: w[2], points: [] })) {
     if (t >= 0) opened(t); else U.songLanesOff = false;
     say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
       name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
@@ -347,7 +357,7 @@ function laneRow(l, W, tall = 48, alone = false) {
     { label: off ? msg('rows-turn-it-on') : msg('rows-turn-it-off'),
       go: () => act('auto.toggle', { id: l.id }) },
     { label: msg('rows-make-it-flat'), go: () => {
-      const v = l.points[0]?.val ?? 0.5;
+      const v = l.points[0]?.val ?? standsAt(l);
       const points = AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]);
       act('auto.points', { id: l.id, points });
     } },
@@ -361,7 +371,7 @@ function laneRow(l, W, tall = 48, alone = false) {
     cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
   const label = whole(l) ? msg('rows-lane-song-level') :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });
-  const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], text, min: 1,
+  const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], level: l.points?.length ? 0 : standsAt(l), text, min: 1,
     at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5,
     set: (p, id) => act('auto.points', { id: l.id, points: AU.clean(p) }, id), done: paint });
   row.dataset.lane = l.id;
