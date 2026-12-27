@@ -543,7 +543,7 @@ private:
         s.curve = now.curve[which]; s.filter = now.filter[which]; s.after = now.after[which]; s.turning = true;
         const double db = std::max(0.0, lin(q[AMOUNT], 0, 48) + more), lean = lin(q[LEAN], -1, 1) * LEANS;
         s.set = setOf(s.curve, db);
-        const double rest = still(s.set, curve::all(lean))[0], level = gain(lin(q[LEVEL], -24, 12));
+        const double rest = still(s.set, curve::all(lean))[0], level = gain(lin(q[LEVEL], -24, 24));
         double was = 0, is = 0, mean = 0;
         for (int half = 0; half < 2; ++half) for (int k = 0; k < 16; k += 4) {
             double* a = (half ? to : from) + k; const d4 x { a[0], a[1], a[2], a[3] }, y = still(s.set, x * (driven * s.set.g) + lean) - rest;
@@ -752,9 +752,9 @@ private:
 float unset(int q) {
     constexpr float HEAD[STAGES] = { 25, 50, 59, 0, 0, 0, 50, 43, 43 };
     constexpr float EACHS[3][EACH] = {
-        { 100, 8, 16.6667f, 50, 66.6667f, 0, 0, 70, 20, 50, 50 }, // tape, 8 dB
-        { 100, 17, 20, 50, 66.6667f, 0, 0, 70, 20, 50, 50 },  // valve
-        { 100, 0, 20, 50, 66.6667f, 0, 100, 80, 20, 50, 50 } }; // soft
+        { 100, 8, 17, 50, 50, 0, 0, 70, 20, 50, 50 }, // tape, 8 dB
+        { 100, 17, 20, 50, 50, 0, 0, 70, 20, 50, 50 },  // valve
+        { 100, 0, 20, 50, 50, 0, 100, 80, 20, 50, 50 } }; // soft
     constexpr float REST[COUNT - FEED] = { 0, 0, 70, 54, 50, 35, 70, 0, 100, 40, 50, 70, 50, 50, 50, 50, 0, 100, 60, 0, 60, 60, 30, 50, 100, 100 };
     return q < 0 || q >= COUNT ? 0 : q < STAGES ? HEAD[q] : q < FEED ? EACHS[(q - STAGES) / EACH][(q - STAGES) % EACH] : REST[q - FEED];
 }
@@ -770,11 +770,18 @@ int used(const float* p, int* out) {
     for (int i = 0; i < PLACES[l.join]; ++i) if (const int k = ORDERS[l.order][i]; l.on[k]) out[n++] = k;
     return n;
 }
+// (measured, tools/furnace_lab.cpp, cost: three cycles to a nanosecond. ui/model.js says the same)
 int cost(const float* p) {
-    const Lists l = listsOf(p); int who[3], n = used(p, who), c = 200;
-    for (int i = 0; i < n; ++i) { const int k = who[i], f = l.filter[k], s = l.curve[k]; c += s == GLASS || s == FRACTAL ? 300 : 160; c += f == NONE ? 0 : f == SMEAR ? 300 : 100; }
-    if (p[FEED] > 0 || l.join == LATE) c += 120;
-    return c + (l.join == BANDS ? 160 : 0);
+    constexpr int CURVE_AT[CURVES] = { 120, 300, 120, 120, 120, 120, 120, 120, 120, 120, 180, 170, 180 }, FILTER_AT[FILTERS] = { 0, 45, 45, 45, 45, 45, 45, 60, 110, 135 };
+    const Lists l = listsOf(p); int who[3], c = 180; const int n = used(p, who);
+    for (int i = 0; i < n; ++i) c += CURVE_AT[l.curve[who[i]]] + FILTER_AT[l.filter[who[i]]];
+    if (l.join == SIDE) c += 70 * n;
+    if (l.join == BANDS) c += 175;
+    if (p[FEED] > 0 || l.join == LATE) c += 135;
+    if (p[RATIO] > 0) c += 30;
+    if (std::fabs(p[MOVEAMOUNT] - 50) > 0.05f || std::fabs(p[MOVEFILTER] - 50) > 0.05f) c += 100;
+    if (std::fabs(p[TONE] - 50) > 0.01f) c += 40;
+    return c;
 }
 double shape(int curve, double db, double lean, double x) {
     const Set s = setOf(curve, db); const double b = lean * LEANS;

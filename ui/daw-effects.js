@@ -17,7 +17,7 @@ const KINDS = [
   ['rhythm', () => msg('folder-rhythm'), 'movement', 'TRANCE GATE'],
   ['filter', () => msg('folder-filter'), 'eq', 'SURGICAL EQ|FILTER|EXCITER'],
   ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
-  ['drive', () => msg('folder-drive'), 'drive', 'DRIVE|AMP|FUZZ'],
+  ['drive', () => msg('folder-drive'), 'drive', 'DRIVE|FURNACE|AMP|FUZZ'],
   ['wear', () => msg('folder-wear'), 'drive', 'TAPE|CRUSHER|LO-FI|VINYL'],
   ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'PUMP|COMPRESSOR|MULTIBAND|TRANSIENT|LIMITER|NOISE GATE'],
 ];

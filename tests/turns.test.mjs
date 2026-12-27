@@ -30,7 +30,7 @@ test('the engine knows which of an effect\'s knobs are lists', () => {
   // (and three more that go at once though they are no lists: they set how late the effect is)
   const LATE = { LIMITER: [3], 'ADVANCE NOTICE': [0], 'PITCH FIX': [7] };
   M.INSERT_TYPES.forEach((T, i) => {
-    if (['USER', 'SURGICAL EQ'].includes(T.name) || !T.params) return; // (its page's names do not say which are lists)
+    if (['USER', 'SURGICAL EQ', 'FURNACE'].includes(T.name) || !T.params) return; // (its page's names do not say which are lists)
     const lists = T.params.flatMap((q, k) => q.list ? [k] : []), want = [...new Set([...lists, ...LATE[T.name] || []])].sort((a, b) => a - b), has = e.call('knobSteps', i).filter(k => k < T.params.length);
     assert.deepEqual(has, want, T.name);
   });

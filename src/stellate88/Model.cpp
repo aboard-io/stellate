@@ -230,7 +230,7 @@ const int INS_COST[INS_COUNT] = {
     420, // PITCH FIX
     300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
     960, // SURGICAL EQ
-    360, // FURNACE: one stage; more by what is on (furnace::cost)
+    480, // FURNACE: one stage; more by what is on (furnace::cost)
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };

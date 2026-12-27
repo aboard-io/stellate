@@ -3,7 +3,7 @@
 //   even F...          what each curve and amount does to loudness, in LU, over the sounds
 //   alias              what folds back, for each curve: a tone at 5 kHz, and at 1245 Hz
 //   cost               ns a sample
-//   play F OUT q=v...  the sound through these settings (a number, 0..100 each), and its loudness in and out
+//   play F OUT q=v... note=N  the sound through these settings (a number, 0..100 each), and its loudness in and out
 #include "../src/stellate88/Furnace.h"
 #include "../src/stellate88/Maths.h"
 #include "../tests/Loudness.h"
@@ -29,9 +29,9 @@ static void scale(Two& t, double g) { for (V* v : { &t.l, &t.r }) for (float& x 
 static double lufs(const Two& t) { return meas::loudness(t.l, t.r, 48000).integrated; }
 struct P { float p[insertCapacity]; P() { for (int q = 0; q < insertCapacity; ++q) p[q] = unset(q); } float& stage(int i, int q) { return p[STAGES + i * EACH + q]; } };
 static float list(int k, int many) { return 100.f * float(k) / float(many - 1); }
-static Two run(const P& p, const Two& in, double sr = 48000, double bpm = 120) {
+static Two run(const P& p, const Two& in, double sr = 48000, double bpm = 120, int note = -1) {
     auto f = fxl::makeFurnace(); f->prepare(sr); f->reset();
-    Two o = in; FxCtx c; c.bpm = bpm;
+    Two o = in; FxCtx c; c.bpm = bpm; c.note = note;
     for (size_t i = 0; i < in.l.size(); i += 128) { const int n = int(std::min<size_t>(128, in.l.size() - i)); f->process(p.p, &o.l[i], &o.r[i], &o.l[i], &o.r[i], n, c); }
     return o;
 }
@@ -88,9 +88,17 @@ int main(int argc, char** argv) {
         for (int j = 0; j < JOINS; ++j) for (float fd : { 0.f, 40.f }) { P p; p.p[JOIN] = list(j, JOINS); p.p[FEED] = fd; time(("join " + std::to_string(j) + (fd > 0 ? " and a loop" : "")).c_str(), p); }
         { P p; p.stage(0, ON) = 0; time("nothing", p); p = P(); p.p[RATIO] = 40; time("a compressor", p); p = P(); p.p[MOVEAMOUNT] = 80; time("a follower", p); p = P(); p.p[TONE] = 80; p.p[UNDO] = 100; time("a tilt, undone", p); }
     } else if (what == "play" && argc > 3) {
-        P p; for (int k = 4; k < argc; ++k) { int q; float v; if (std::sscanf(argv[k], "%d=%f", &q, &v) == 2 && q >= 0 && q < COUNT) p.p[q] = v; }
-        const Two in = load(argv[2]), o = run(p, in);
+        P p; int note = -1; for (int k = 4; k < argc; ++k) { int q; float v; std::sscanf(argv[k], "note=%d", &note); if (std::sscanf(argv[k], "%d=%f", &q, &v) == 2 && q >= 0 && q < COUNT) p.p[q] = v; }
+        const Two in = load(argv[2]), o = run(p, in, 48000, 120, note);
         std::printf("in %.1f out %.1f LUFS\n", lufs(in), lufs(o));
         if (FILE* h = std::fopen(argv[3], "wb")) { for (size_t i = 0; i < o.l.size(); ++i) { const float b[2] = { o.l[i], o.r[i] }; std::fwrite(b, 4, 2, h); } std::fclose(h); }
+    } else if (what == "curves") { // (tests/fixtures/furnace-curves.json: what the page's drawing is held to)
+        std::printf("[\n"); bool first = true;
+        for (int c = 0; c < CURVES; ++c) for (double db : { 0., 9., 20., 36., 48. }) for (double lean : { -0.7, 0., 0.4 }) {
+            std::printf("%s[%d,%g,%g", first ? "" : ",\n", c, db, lean); first = false;
+            for (int i = -10; i <= 10; ++i) std::printf(",%.4g", shape(c, db, lean, i * 0.0997));
+            std::printf("]");
+        }
+        std::printf("\n]\n");
     } else std::printf("dist | even | alias | cost | play\n");
 }
