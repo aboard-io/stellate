@@ -1119,7 +1119,7 @@
    "name": "ACID",
    "path": "spl/lines/acid.spl",
    "about": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
-   "line": "Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
+   "line": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "blues",
@@ -1182,14 +1182,14 @@
    "name": "MINUET",
    "path": "spl/lines/minuet.spl",
    "about": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
-   "line": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g | f# | e | d | c | b2 | a | d3 / d | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2"
+   "line": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g3 | f# | e | d | c | b2 | a | d3 / d3 | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2"
   },
   {
    "id": "phases",
    "name": "PHASES",
    "path": "spl/lines/phases.spl",
    "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "line": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e | c#2 | a1 | b"
+   "line": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b"
   },
   {
    "id": "round",
@@ -1210,7 +1210,7 @@
    "name": "TECHNO",
    "path": "spl/lines/techno.spl",
    "about": "Three stabs over sixteen, the bass between the kicks.",
-   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
+   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "waltz",

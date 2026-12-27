@@ -2961,13 +2961,6 @@
    ]
   },
   {
-   "id": "0bbc312ee3",
-   "text": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e | c#2 | a1 | b",
-   "at": [
-    "lines/phases:3 song.line text="
-   ]
-  },
-  {
    "id": "0bbcdbd161",
    "text": "Wow",
    "at": [
@@ -3361,13 +3354,6 @@
    "at": [
     "studios/chance-listener:16 reaching(play)",
     "studios/chance-listener:17 counting(play)"
-   ]
-  },
-  {
-   "id": "0ce5208e55",
-   "text": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g | f# | e | d | c | b2 | a | d3 / d | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2",
-   "at": [
-    "lines/minuet:3 song.line text="
    ]
   },
   {
@@ -3849,6 +3835,13 @@
    "text": "Play over a drone",
    "at": [
     "studios/pitch-fifth:17 ringing_bars(goal)"
+   ]
+  },
+  {
+   "id": "0e84c95129",
+   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/techno:3 song.line text="
    ]
   },
   {
@@ -18572,6 +18565,13 @@
     "theory/layers:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "409ebaffef",
+   "text": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/acid:3 song.line text="
+   ]
   },
   {
    "id": "40a067cce8",
@@ -53792,13 +53792,6 @@
    ]
   },
   {
-   "id": "b8f5d941c9",
-   "text": "Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/acid:3 song.line text="
-   ]
-  },
-  {
    "id": "b901943b86",
    "text": "You can do this with a tune too. Reversing the direction of each interval is called melodic inversion.",
    "at": [
@@ -58698,6 +58691,13 @@
    "max": 180
   },
   {
+   "id": "c97699bea3",
+   "text": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b",
+   "at": [
+    "lines/phases:3 song.line text="
+   ]
+  },
+  {
    "id": "c97ae42304",
    "text": "Low, higher, highest, home. A whole dastgah goes this way, and may take an hour.",
    "at": [
@@ -61870,6 +61870,13 @@
     "racks/orrery-mantra:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d48363806c",
+   "text": "G 120 3/4 AABB; harpsi:d5 g b | a f# d | g e b4 | [c5 b4] a _ | [c5 d] e g | d b4 g5 | e c a4 | b a _ / d5 f# a | [b a] a e | e c# a4 | d5 _ . | a f# d | g [f# g] d | [e d] [c b4] a | g _ .; harp:g3 | f# | e | d | c | b2 | a | d3 / d3 | c# | g2 a _ | d3 | c | b2 | c3 a2 d3 | g2",
+   "at": [
+    "lines/minuet:3 song.line text="
+   ]
   },
   {
    "id": "d4908097a8",
@@ -65163,13 +65170,6 @@
    "at": [
     "studios/chance-round:18 taking(ask)",
     "studios/voices-round:21 taking(ask)"
-   ]
-  },
-  {
-   "id": "df8c575a63",
-   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/techno:3 song.line text="
    ]
   },
   {

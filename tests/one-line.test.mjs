@@ -52,6 +52,7 @@ await test('notes by name: written together, a b that is a flat or a note, octav
   assert.equal(said('G;violin:gabc'), 'g4 a4 b4 c4'); assert.equal(said('G;violin:f#gab'), 'f#4 g4 a4 b4'); assert.equal(said('F;violin:bbag'), 'bb4 a4 g4'); assert.equal(said('C;violin:bbag'), 'b4 b4 a4 g4'); assert.equal(said('Cm;violin:gabbb'), 'g4 ab4 bb4'); assert.equal(said('G;violin:[ab] c'), 'a4 b4 c4');
   assert.equal(on('C;violin:c4 eb g'), '0:60 5:63 11:67', 'alone it is a flat in any key'); assert.equal(on('C;violin:C E G'), on('C;violin:c e g')); assert.equal(on('C;violin:c_.e'), '0:60 12:64'); assert.equal(on('C;violin:cegx8'), '0:60 4:64 8:67 12:60'); assert.equal(on('C;violin:[c,e,g]'), '0:60 0:64 0:67'); assert.equal(on('C;violin:<c e g>', 3), '0:60 16:64 32:67');
   assert.equal(on('C;violin:c5|d', 2), '0:72 16:74', 'an octave carries on'); assert.equal(notes('C;violin:c5 d %4[e]').find((/** @type {any} */ x) => x.s === 48).n, 64, 'after % the part begins in its own'); assert.equal(on('C;violin:c5 0 2'), '0:72 5:60 11:64', 'steps count from the part\'s own octave'); assert.equal(on('C;violin:cdef|&+1', 2), on('C;violin:cdef|defg', 2));
+  for (const k of ['C', 'G', 'Bm', 'Ab']) assert.equal(One.made(get(k + ';bass:a')).parts[0].notes[0].n, 45, 'a part begins in the same octave in every key');
   assert.match(get('C;violin:c5 b a').hint, /b after c5 is b5.*write b4/); assert.equal(get('C;violin:c5 b4 a').hint, ''); assert.equal(get('Eblu;bass:0').cx.key, 4);
 });
 await test('a chord by its name; what is named stays, what is a step goes with the chord', () => {
@@ -113,7 +114,7 @@ await test('a part that joins finds the chords the line had, the ones out of the
   assert.deepEqual(v.patterns[0].notes.filter(x => x.s < 64).map(x => x.n), One.made(all).parts[1].notes.filter((/** @type {any} */ x) => x.s < 64).map((/** @type {any} */ x) => x.n));
 });
 await test('what is wrong says what would have worked', () => {
-  no('C;violin:c h', /no h here.*b/); no('C;violin:c4|a9', /c-1 to g9/); no('C;violin:c42', /octave, one digit/); no('C;violin:do re', /"do" is no note/); no('C <Cxyz>;bass:0', /no chord that is known/); no('C <am>;bass:0', /Am/); no('C <Hm>;bass:0', /no h/); no('C <C\/E>;bass:0'.replace('\\', ''), /bass:e/); no('C <C5>;bass:0', /no third/); no('Cpen <Am>;bass:0', /small letters/);
+  no('C;violin:c h', /no h here.*b/); no('C;violin:c4|a9', /c-1 to g9/); no('G 100 d4 g4 b4', /stand in a part/); no('C;violin:c42', /octave, one digit/); no('C;violin:do re', /"do" is no note/); no('C <Cxyz>;bass:0', /no chord that is known/); no('C <am>;bass:0', /Am/); no('C <Hm>;bass:0', /no h/); no('C <C\/E>;bass:0'.replace('\\', ''), /bass:e/); no('C <C5>;bass:0', /no third/); no('Cpen <Am>;bass:0', /small letters/);
   no('Am;bass:0 xQ', /x8 on the beat/); no('Am;bazz:0', /No sound is called.*bass/); no('Am;drums:q8', /k kick/); no('Am;bass:0 q', /a rest is/); no('Am;bass:&2', /Write the music first/); no('Am;piano:t*9', /%8/); no('Am;bass:0 cut900', /0 to 100/); no('Am;foo', /colon/); no('Am;bass:0 %4', /needs a word/); no('Am;bass:0 %4stay', /cannot stand/); no('Am;bass,drums:0', /a part for each/);
 });
 console.log(n + ' passed'); process.exit(0);

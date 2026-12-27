@@ -52,6 +52,26 @@ c#4
 
 The octave cannot be left out here. A number is accepted in place of a name by most functions that take a root.
 
+A command takes a name wherever it takes a note, in a list too. An argument that is a key takes a name with no octave.
+
+```spl alone
+track.select t=1
+pattern.clear
+song.modulate key="f#"
+note.add notes=[{s: 0, n: "c4"}, {s: 4, n: "eb4"}]
+note.edit i=1 n="e4"
+for x in song.tracks[1].patterns[0].notes
+  say x.n
+end
+say song.key
+```
+
+```result
+60
+64
+6
+```
+
 ```text wrong
 use "pitch"
 say pitch("F#")
@@ -88,8 +108,9 @@ A phrase is a line of notes that shares each bar evenly among the words in it. F
 phrase = bar { "|" bar }
 bar    = { place }
 place  = item { suffix } | "_" | "!"
-item   = note | degree | rest | group | stack | turn
+item   = note | run | degree | rest | group | stack | turn
 note   = letter [ "#" | "b" ] [ octave ]
+run    = letter { letter | "#" | octave }
 degree = [ "-" ] digits
 rest   = "~" | "."
 group  = "[" bar "]"
@@ -105,6 +126,7 @@ Table: Words of a phrase
 | --- | --- |
 | `c4` | A note. Small and capital letters are the same. |
 | `e` | The same octave as the last one written. A phrase begins in octave 4. |
+| `gabc` | A run: four notes, a word each. A `b` after a letter is a flat here if the key of the song has that flat. In a word of its own, as in `eb`, it is always one. |
 | `0`, `4`, `-1` | A degree of the scale of the song. 0 is the key, in the present octave. |
 | `~` or `.` | A rest |
 | `[a b]` | Both in the time of one word |

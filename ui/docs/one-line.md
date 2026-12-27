@@ -24,7 +24,7 @@ Table: What stands before the first part
 | `AABA` | The sections in their order. A small letter is that section without its drums. `A4` is `AAAA`. |
 | `<Am F C G>` | The harmony, a chord a bar. `<Am!2 F G>` has two bars of the first. See [Harmony](#harmony). |
 | `swing60` | Swing, from 50 (even) to 75. |
-| `bars4` | Sections of 4 bars. Otherwise a section is as long as its longest part, and 8 bars at least. |
+| `bars4` | Sections of 4 bars. Otherwise a section is as long as its longest part or its harmony, and 8 bars at least: twelve chords make twelve bars. |
 
 They can stand in any order. Left out, they are C major, 120, 4/4 and one section. A part shorter than its section repeats until the section ends, and so does the harmony.
 
@@ -45,9 +45,20 @@ Table: Notes by name
 | `<c e g>` | One of them each time round |
 | `c5` | The octave. `c4` is the middle c. |
 
-**Octaves.** A part begins in its own octave, and stays there until a number says another. The number carries on from there, over the bar lines too. The octave changes at `c`, as on a keyboard: the note below `c5` is `b4`. So a tune that steps down from it is `c5 b4 a`, and `c5 b a` leaps up to `b5`. The prompt says so when it sees such a leap. A part's own octave comes again at the start of each section, and after a `%` word.
+A plain letter is a plain note in every key: an `e` in `Cm` is e, and its e flat is `eb`. So a natural needs no sign.
 
-**Is that `b` a flat?** In a word of its own it is: `eb`, `ab`, `bb`. Where more is written together, the key decides: a flat if the key has that flat, else the note `b`. So `gabc` in G is four notes, and `bbag` in F begins with b flat. A space always makes it clear: `ga bc`. There is no `h`.
+A part begins in its own octave, and stays there until a number says another. The number carries on from there, over the bar lines too. The octave changes at `c`, as on a keyboard: the note below `c5` is `b4`. So a tune that steps down from it is `c5 b4 a`, and `c5 b a` leaps up to `b5`. The prompt says so when it sees such a leap. A part's own octave comes again at the start of each section, and after a `%` word. A number can stand in a longer word too: `gabc5`.
+
+Table: The octave a part begins in
+
+| Octave | Sounds |
+| --- | --- |
+| 2 | `bass` `acid` `sub` `reese` `upright` `cello` `drone` `gong` |
+| 3 | `horn` `tanpura` `sitar` |
+| 5 | `flute` `music` |
+| 4 | All the others |
+
+A `b` after a letter is its flat in a word of its own: `eb`, `ab`, `bb`. Where more is written together, the key decides: a flat if the key has that flat, else the note `b`. So `gabc` in G is four notes, and `bbag` in F begins with b flat. A space always makes it clear, as in `ga bc`, or `a b` in C minor. There is no `h`.
 
 ## Notes as steps
 

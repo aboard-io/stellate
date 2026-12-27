@@ -31,7 +31,7 @@ The owner heard all fifteen and wrote: "The fifteen songs are great but let me u
 
 1. Letters written together are a note each: `gabc`, `f#gab`. Anywhere the line takes a digit it takes a name.
 2. A `b` after a letter is its flat in a word of its own (`eb`, `bb4`). In a longer word, and in `[ab]`, the key decides: a flat where the key has that flat, else the note `b`.
-3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave. Phrases in scripts have the same rule, from octave 4.
+3. A number after a name is its octave, one digit, and carries on until another. A part, a section and a word after `%` begin in the part's own octave, the same in every key. Phrases in scripts have the same rule, from octave 4.
 4. A name is the note that sounds. The harmony and the closed voicing of `pad` move steps only. A move that is written (`+2`, `&+1`, `%4i`) moves both.
 5. Steps count from the part's own octave, whatever name stands before them.
 6. `<Am F C G>`: a capital is that chord and no other. The steps of the bar are bent to it, so `E` in `Am` has its g sharp in every part. A small letter or a number is a root, with the key's own chord.
@@ -53,13 +53,17 @@ The other rule, "the nearest to the note before", was tried on the same music. N
 
 Nearest is shorter. But it plays `c c g g a a g`, a bass of `c g` and the chord `[c,g]` wrong, and says nothing. A changed note moves all that come after it, and to know one note's octave all those before it must be walked through. With numbers one looks left to the last one. Scripts already read it that way. Its own trap is the step across `c`: `c5 b` is a seventh up. The prompt sees that leap and says what to write.
 
+### Two newcomers with the page alone
+
+They wrote ten lines: Twinkle in two keys, two blues, rounds, a walking bass under `Am F C G E`, a tune in C minor with both b flat and b. Nine gave the notes they expected, note for note. One left out the name of the part, and the error blamed the key: now it says that notes stand in a part. Both looked for the octave each sound begins in. It moved with the key then. Now it does not, and the page has the table. A pianist asked whether the key signature applies to a plain `e`: the page now says no.
+
 ## The songs
 
 Each is a script in ui/spl/lines, checked by tests/one-line.test.mjs: it sounds, has more than one part, stays in its scale but for the notes that are meant to leave it, and gives note for note what it gave in digits. The digit lines, 51 to 156 characters, are kept in the test.
 
 | Song | Line |
 | --- | --- |
-| Acid | `Am 126 AAaA; acid:a a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F` |
+| Acid | `Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F` |
 | Blues | `Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0\|. %4[[54]2b0_]; jazz:k8 b(3,8)` |
 | Drone | `Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2` |
 | Dub | `Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.\|.\|4764x(2,16)` |
@@ -68,11 +72,11 @@ Each is a script in ui/spl/lines, checked by tests/one-line.test.mjs: it sounds,
 | Jungle | `Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]` |
 | Lofi | `Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_` |
 | Maths | `Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))` |
-| Minuet | `G 120 3/4 AABB; harpsi:d5 g b \| a f# d \| g e b4 \| [c5 b4] a _ \| [c5 d] e g \| d b4 g5 \| e c a4 \| b a _ / d5 f# a \| [b a] a e \| e c# a4 \| d5 _ . \| a f# d \| g [f# g] d \| [e d] [c b4] a \| g _ .; harp:g \| f# \| e \| d \| c \| b2 \| a \| d3 / d \| c# \| g2 a _ \| d3 \| c \| b2 \| c3 a2 d3 \| g2` |
-| Phases | `Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e \| c#2 \| a1 \| b` |
+| Minuet | `G 120 3/4 AABB; harpsi:d5 g b \| a f# d \| g e b4 \| [c5 b4] a _ \| [c5 d] e g \| d b4 g5 \| e c a4 \| b a _ / d5 f# a \| [b a] a e \| e c# a4 \| d5 _ . \| a f# d \| g [f# g] d \| [e d] [c b4] a \| g _ .; harp:g3 \| f# \| e \| d \| c \| b2 \| a \| d3 / d3 \| c# \| g2 a _ \| d3 \| c \| b2 \| c3 a2 d3 \| g2` |
+| Phases | `Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 \| c#2 \| a1 \| b` |
 | Round | `C 112; music:c d e c \| & \| e f g _ \| & \| [g a] [g f] e c \| & \| c g4 c5 _ \| & &2*3` |
 | Samba | `G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g \| b _ g e \| a . c6 d \| c _ b5 g` |
-| Techno | `Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F` |
+| Techno | `Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F` |
 | Waltz | `F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 \| d6 _ c \| d5 bb4 d5 \| g _ _ \| c a4 c5 \| d6 _ c \| g5 e g \| f _ _ / a5 _ f \| bb [c6 d] e \| bb5 _ g \| g _ _ \| a _ f \| bb [c6 d] e \| e _ c \| f5 _ _` |
 
 Parts that follow the chords stay in steps, since there `0` says "the root". Only maths stays arithmetic, and Gamelan keeps numbers, as its players write it.

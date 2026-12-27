@@ -233,6 +233,8 @@ const turns = items => items.reduce((a, it) => { const nd = it.node; return Math
 /** the words of a bar, one a stroke: groups opened, copies made @param {any[]} items @returns {any[]} */
 const flat = items => items.flatMap(it => { const one = it.node.k === 'seq' ? flat(it.node.items) : [{ node: it.node, w: Math.max(1, Math.round(it.w)) }]; const k = it.eu ? it.eu[0] : it.times; return Array.from({ length: k }, () => one).flat(); });
 
+/** the octave a part's names begin in, the same in every key: that of the first c its sound has @param {any} sound @param {Record<string, number[]>} sets */
+const own = (sound, sets) => Math.floor((sound.low + 11) / 12) - 1 + (sets.oct || [0])[0];
 /** a section's music as notes from its first step, S bars long @param {any} part @param {number} qi @param {number} S @param {any} o @returns {LNote[]} */
 const play = (part, qi, S, o) => {
   const q = /** @type {Section} */ (part.sections[qi]), B = o.bar, T = S * B, low = part.sound;
@@ -247,7 +249,7 @@ const play = (part, qi, S, o) => {
   }
   if (q.whole) { const src = Math.max(0, qi - (q.whole.back || 1)); return changed(play(part, src, S, o), q.whole, 1, T, o); }
   const oct = Math.floor((low.low + 11 - o.key) / 12) - 1 + ((part.sets.oct || [0])[0]), nb = q.bars.length;
-  const parsed = /** @type {any[]} */ ([]); let last = oct;
+  const parsed = /** @type {any[]} */ ([]), first = own(low, part.sets); let last = first;
   // (a number after a name carries on from bar to bar. Steps count from the part's own octave)
   const readBar = (/** @type {any} */ b, from = last) => { const end = /** @type {any} */ ({}); let items; const tied = /^\s*_/.test(b.text); try { items = parse(tied ? b.text.replace(/^[\s_]+/, x => '.'.repeat(x.replace(/\s/g, '').length) + ' ') : b.text, { oct: from, home: oct, key: o.key, scale: o.scale, end }); } catch (e) { const x = /** @type {any} */ (e); return fails(b.text, x); } last = end.oct; if (tied) /** @type {any} */ (items).tied = true; return items; };
   for (const b of q.bars) parsed.push('again' in b ? null : readBar(b));
@@ -256,7 +258,7 @@ const play = (part, qi, S, o) => {
     const def = q.bars[b % nb], t0 = b * B, now = only(b), other = now.filter(e => e.q && e.q.bars.some((/** @type {any} */ x) => x.text)).pop(), beat = now.reduce((a, e) => e.q?.x || a, q.x); let ns = /** @type {LNote[]} */ ([]);
     if (now.some(e => e.ring)) { for (const x of q.x ? [] : bars.flatMap((l, k) => l.filter(x => k * B + x.s + x.l >= t0 - .01))) x.l += B; bars.push([]); continue; }
     if ('again' in def && !other) { const g = def.again, from = b - (g.back || 1); if (from < 0 && !qi && b < nb) no('&' + (g.back || '') + ' looks ' + (g.back || 1) + (g.back === 1 || !g.back ? ' bar' : ' bars') + ' back, and only ' + b + (b === 1 ? ' stands' : ' stand') + ' before it.', ['&' + (g.back || '')]); const src = from >= 0 ? bars[from] : qi || part.sections.length > 1 ? play(part, Math.max(0, qi - 1), S, o).filter(x => x.s >= T + from * B && x.s < T + (from + 1) * B).map(x => Object.assign({}, x, { s: x.s - T - from * B })) : []; ns = changed(src, g, 1, B, o).map(x => Object.assign({}, x)); held = []; bars.push(ns); continue; }
-    const items = other ? readBar(other.q.bars[0], oct) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
+    const items = other ? readBar(other.q.bars[0], first) : parsed[b % nb], c = Math.floor(b / nb); const kept = turn; if (nb === 1 && !b || nb > 1 || other) turn = 0;
     if (!beat) { const r = PH.play(items, t0, B, c); ns = r.map((/** @type {LNote} */ x) => ({ s: x.s, n: x.n, l: x.l, ...(x.f ? { f: 1 } : {}) })); held = []; if (items.tied && b) { const to = ns.length ? Math.min(...ns.map(x => x.s)) : B; for (let k = b - 1, reach = to; k >= 0; --k) { const was = bars[k].filter(x => Math.round(x.s + x.l) >= B); for (const x of was) x.l += reach; if (was.length || bars[k].length) break; reach += B; } } }
     else {
       const fl = flat(items);
@@ -285,8 +287,8 @@ const play = (part, qi, S, o) => {
 const keysOf = (nd, c, t, n) => nd.k === 'note' ? [nd.f ? { n: nd.n, f: 1 } : { n: nd.n }] : nd.k === 'fn' ? [PH.valueAt(nd, t, n)].filter(x => x >= 0).map(x => ({ n: x })) : nd.k === 'alt' && nd.items.length ? keysOf(nd.items[c % nd.items.length].node, Math.floor(c / nd.items.length), t, n) : nd.k === 'stack' ? nd.seqs.flatMap((/** @type {any[]} */ s) => flat(s).slice(0, 1).flatMap(x => keysOf(x.node, c, t, n))) : nd.k === 'seq' && nd.items.length ? keysOf(nd.items[0].node, c, t, n) : [];
 /** the slip that is easiest to make with names: b after c5 is b5, a seventh up, where the b beside it was meant. Said, not refused @param {Section} q @param {any} p @param {any} cx @returns {string[]} */
 const jump = (q, p, cx) => {
-  let oct = Math.floor((p.sound.low + 11 - cx.key) / 12) - 1 + ((p.sets.oct || [0])[0]), was = /** @type {any} */ (null); const home = oct;
-  for (const b of q.bars) { if ('again' in b) continue; const end = /** @type {any} */ ({}); let its; try { its = parse(b.text.replace(/^[\s_]+/, ''), { oct, home, key: cx.key, scale: cx.scale, end }); } catch (e) { return []; } oct = end.oct;
+  let oct = own(p.sound, p.sets), was = /** @type {any} */ (null);
+  for (const b of q.bars) { if ('again' in b) continue; const end = /** @type {any} */ ({}); let its; try { its = parse(b.text.replace(/^[\s_]+/, ''), { oct, key: cx.key, scale: cx.scale, end }); } catch (e) { return []; } oct = end.oct;
     for (const it of flat(its)) { const nd = it.node; if (nd.k !== 'note' || !nd.f) { if (nd.k !== 'rest') was = null; continue; }
       if (was && !nd.o && Math.abs(nd.n - was.n) > 9) { const nm = (/** @type {number} */ n) => PH.name(n, cx.key, cx.scale), up = nd.n > was.n; return [nm(nd.n).replace(/-?\d/, '') + ' after ' + nm(was.n) + ' is ' + nm(nd.n) + ', a seventh ' + (up ? 'up' : 'down') + ': a number carries on. For the one beside it write ' + nm(nd.n + (up ? -12 : 12)) + '.']; }
       was = nd; } }
@@ -307,7 +309,9 @@ const read = (text, o) => {
   const ps = pieces(text), first = ps.length ? partOf(ps[0]) : null, scales = o.scales || Object.keys(PH.SCALES);
   try {
     const h = first ? null : ps.length ? head(ps[0], scales) : null;
-    if (!first && !h) no('"' + (words(ps[0] || '')[0] || '') + '" is neither a part nor a word of the song. A song begins with its key and tempo, then its parts: Am 126; bass: a c d x8; drums: k8 h2.', [words(ps[0] || '')[0] || '']);
+    const ws = first || h ? [] : words(ps[0] || ''), odd = ws.find(w => /^[a-g][#b]?\d$/.test(w)) || ws.find((w, i) => { try { return !head(ws.slice(0, i + 1).join(' '), scales); } catch (e) { return false; } }) || '';
+    if (/^[a-g][#b]?\d?$/.test(odd)) no('"' + odd + '" is a note, and notes stand in a part: the name of a sound, a colon, then its music. ' + ps[0].slice(0, ps[0].indexOf(odd)).trim() + '; piano: ' + odd + ' ...', [odd]);
+    if (!first && !h) no('"' + odd + '" is neither a part nor a word of the song. A song begins with its key and tempo, then its parts: Am 126; bass: a c d x8; drums: k8 h2.', [odd]);
     const parts = ps.slice(first ? 0 : 1).map(p => { const q = partOf(p); if (!q) return no('"' + p + '" has no name. A part is a sound, a colon and its music: bass: a c d x8.', [p]); return q; });
     if (h && !parts.length) return { ok: true, head: h, tracks: [], sections: [] };
     const cx = h ? { key: h.key || 0, scale: h.scale || 'MAJOR', num: h.num || 4, den: h.den || 4, bar: (h.num || 4) * 16 / (h.den || 4) } : o.song, unit = cx.bar % 16 ? 16 / gcd(cx.bar, 16) : 1;

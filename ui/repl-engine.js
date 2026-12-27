@@ -1212,7 +1212,7 @@ function create(host) {
     return { notes };
   }
   function rowsText(u) {
-    const ph = PH(), nm = n => ph && ph.name ? ph.name(n) : String(n);
+    const ph = PH(), nm = n => ph && ph.name ? ph.name(n, song().key, song().scale) : String(n);
     return nm(u.lo) + ' to ' + nm(u.hi);
   }
   function subText(u, i) {
