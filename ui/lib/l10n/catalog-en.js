@@ -1085,6 +1085,7 @@ fourth-start-five = Five against eight
 fourth-start-swing = Leaning on the beat
 fourth-start-fourth = Every fourth bar
 fourth-start-breath = Two breaths
+fourth-start-harp = Rolling chords
 fourth-start-empty = Empty plate
 sextant-p-glass-tines = Glass Tines
 sextant-p-night-tram = Night Tram

@@ -1044,6 +1044,7 @@ rooms fourth five	9bae82339304d74b
 rooms fourth swing	77f99501f11d9869
 rooms fourth fourth	6dff8d3b1ee4d937
 rooms fourth breath	afa8683807bc43e7
+rooms fourth harp	f758d716543cbc19
 rooms fourth empty	f9e5b76a2ba352f7
 rooms sextant glass-tines	2fb1c285e7832655
 rooms sextant night-tram	2dd8cd0c42522d68
