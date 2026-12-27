@@ -1,11 +1,13 @@
 // AN EDIT UNDER ONE FINGER. What a hand changes is not settled until it is let go: a second finger put down anywhere takes it
 // back, as if it had never been, and so does the browser when it takes the finger for something else. Undo and redo are then as
 // they were. After that nothing is edited until every finger is up, so a pinch can change no note, point or clip.
+// A finger that plays a key is none of these: one hand plays while the other turns, so it neither takes an edit back nor stands in its way.
 // Every drag that changes the song in a view that is zoomed by hand goes through here. window.S88Hold.
 (function (W) {
 'use strict';
-const down = new Set(); // the fingers on the glass, by pointer
-/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any, ripe?: { x: number, y: number, go: () => void } | null } | null} */
+const down = new Set(); // the fingers on the glass, by pointer, but for those that play a key
+const playing = new Set(), PLAYS = '[data-rk-key], [data-mx-key]'; // (those, and what they are on)
+/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any, at: number[], ripe?: { x: number, y: number, go: () => void } | null } | null} */
 let now = null;
 let several = false, clearing = 0;
 const free = new Set();
@@ -20,7 +22,7 @@ function start(e, o = {}) {
   if (several || down.size > 1) return null;
   cancel();
   // (a page with no song has nothing to keep or to take back: what has hold puts its own value back, in cancel)
-  now = { id: e.pointerId, mark: W.S88Doc?.mark?.(), song: W.S88Doc?.provisional?.(), ...o };
+  now = { id: e.pointerId, mark: W.S88Doc?.mark?.(), song: W.S88Doc?.provisional?.(), at: [/** @type {any} */ (e).clientX, /** @type {any} */ (e).clientY], ...o };
   if (!o.waits) W.S88Plain.dragging = true;
   return now;
 }
@@ -28,6 +30,8 @@ function start(e, o = {}) {
 function finish(/** @type {any} */ e) {
   const was = now;
   if (!was) return;
+  // (a quick hand is let go somewhere that no move has told of: that is where it went)
+  if (e && Number.isFinite(e.clientX) && Number.isFinite(was.at[0]) && (e.clientX !== was.at[0] || e.clientY !== was.at[1])) { was.at = [e.clientX, e.clientY]; was.move?.(e); if (now !== was) return; }
   now = null;
   if (was.song) { W.S88Doc.gather(was.mark); was.song.keep(); }
   W.S88Plain.dragging = false;
@@ -54,6 +58,8 @@ function ripen(/** @type {{ clientX: number, clientY: number }} */ e, /** @type 
 
 // (heard on the window, since what was pressed may be drawn again meanwhile)
 const ON = { capture: true };
+/** is it a key that a finger plays? */
+const plays = (/** @type {any} */ on) => !!on?.closest?.(PLAYS);
 // A finger waiting to claim a control (over) must not start a new hold after cancellation.
 /** @type {(() => void) | null} */ let waiting = null;
 function abandon() { waiting?.(); cancel(); }
@@ -66,7 +72,8 @@ W.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
 W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
   if (e.pointerType !== 'touch') return;
   // (the first finger: whatever became of the last ones, they are up)
-  if (e.isPrimary) { down.clear(); several = false; }
+  if (e.isPrimary) { down.clear(); playing.clear(); several = false; }
+  if (plays(e.target)) { playing.add(e.pointerId); return; }
   down.add(e.pointerId);
   if (down.size < 2) return;
   several = true;
@@ -76,6 +83,7 @@ W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
 W.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => {
   if (!now || e.pointerId !== now.id) return;
   if (now.ripe && Math.hypot(e.clientX - now.ripe.x, e.clientY - now.ripe.y) > STILL) now.ripe = null;
+  now.at = [e.clientX, e.clientY];
   now.move?.(e);
 }, ON);
 for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/** @type {PointerEvent} */ e) => {
@@ -84,6 +92,7 @@ for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/**
     if (kind === 'pointerup' && !go) finish(e); else cancel();
     if (go) go();
   }
+  playing.delete(e.pointerId);
   if (!down.delete(e.pointerId) || down.size) return;
   // (the last of several fingers is no press either: all that hear it go up are told so first)
   W.clearTimeout(clearing);
@@ -120,7 +129,8 @@ function over(el, begin, tap) {
     if (!asks) return;
     const { pointerId, target } = asks.e;
     forget();
-    if (several || down.size > 1 || !el.isConnected) return;
+    // (it may have gone up where nobody here was told of it)
+    if (several || down.size > 1 || !down.has(pointerId) || !el.isConnected) return;
     has = true;
     begin({ pointerId, pointerType: 'touch', button: 0, clientX, clientY, shiftKey: false, target, preventDefault() {}, stopPropagation() {} });
   };
@@ -130,7 +140,7 @@ function over(el, begin, tap) {
     forget();
     if (e.pointerType !== 'touch') return begin(e);
     // (of two that stand in one another the inner one is asked)
-    if (e.button || !e.isPrimary || last === e) return;
+    if (e.button || several || down.size > 1 || last === e) return;
     last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
     // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
@@ -141,8 +151,9 @@ function over(el, begin, tap) {
   el.addEventListener('touchmove', e => {
     if (has) { if (e.cancelable) e.preventDefault(); return; }
     if (!asks) return;
-    if (e.touches.length > 1) return forget();
-    const { clientX, clientY } = e.touches[0], x = Math.abs(clientX - asks.e.clientX), y = Math.abs(clientY - asks.e.clientY);
+    if (down.size > 1) return forget();
+    // (its own: another may be playing)
+    const { clientX, clientY } = e.targetTouches[0], x = Math.abs(clientX - asks.e.clientX), y = Math.abs(clientY - asks.e.clientY);
     if (Math.max(x, y) < SURE) return;
     if (asks.ways[x > y ? 'x' : 'y']) return forget();
     if (e.cancelable) e.preventDefault();
@@ -177,7 +188,7 @@ function rests(el, go) {
   };
   el.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; e.preventDefault(); ask(); });
   el.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    if (e.pointerType !== 'touch' || several || down.size > 1) return;
     [x, y] = [e.clientX, e.clientY];
     forget();
     timer = W.setTimeout(() => {
@@ -190,7 +201,7 @@ function rests(el, go) {
 }
 
 W.S88Hold = {
-  over, rests,
+  over, rests, plays,
   start, finish, cancel, ripen,
   /** more fingers than one are down, or were until just now */
   get several() { return several || down.size > 1; },

@@ -106,11 +106,8 @@ void Reverb::set(int t, const float* p) {
     for (int k = 0; k < N; ++k) {
         len[k] = std::min(LINE_MS[k] * size * 0.001 * sr, double(line[k].buf.size()) - modDepth * 2 - 8);
         lapLen[k] = std::min(LAP_MS[k] * size * 0.001 * sr, double(lap[k].buf.size()) - 4);
-        const double loop = len[k] + lapLen[k]; // the whole loop, its allpass included
-        const double gd = s88m::pow(10.0, -3 * loop / (rt60 * sr)), gh = s88m::pow(10.0, -3 * loop / (rt60 * std::max(0.08, hf) * sr));
-        gDc[k] = float(gd);
-        pole[k] = float((gd - gh) / (gd + gh));
     }
+    decay(rt60, hf);
     for (int c = 0; c < 2; ++c) for (int k = 0; k < 4; ++k) difLen[c][k] = DIF_MS[c][k] * difScale * 0.001 * sr;
     for (int k = 0; k < 8; ++k) { // ROOM's walls: taps from 3 ms to 40 ms (scaled by the size), falling off
         erTap[k] = (3 + k * k * 0.55 + k * 1.7) * 0.001 * sr * (0.6 + size);
@@ -118,7 +115,16 @@ void Reverb::set(int t, const float* p) {
     }
 }
 
-void Reverb::process(const float* inL, const float* inR, float* outL, float* outR, int n) {
+void Reverb::decay(double rt60, double hf) {
+    for (int k = 0; k < N; ++k) {
+        const double loop = len[k] + lapLen[k]; // the whole loop, its allpass included
+        const double gd = s88m::pow(10.0, -3 * loop / (rt60 * sr)), gh = s88m::pow(10.0, -3 * loop / (rt60 * std::max(0.08, hf) * sr));
+        gDc[k] = float(gd);
+        pole[k] = float((gd - gh) / (gd + gh));
+    }
+}
+
+void Reverb::process(const float* inL, const float* inR, float* outL, float* outR, int n, bool endBlock) {
     const float sc = 0.35355339f; // 1/sqrt(8): the Hadamard matrix, orthonormal
     const float wv = float(wet), wd = float(width);
     // the taps that do not move, and each line's share of what comes in: set() has them, for the block
@@ -207,6 +213,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         outL[i] = ol;
         outR[i] = orr;
     }
+    if (!endBlock) return;
     // keep the oscillators on the unit circle and the filters out of denormals
     for (int k = 0; k < N; ++k) {
         const float m = 1.5f - 0.5f * (lfoC[k] * lfoC[k] + lfoS[k] * lfoS[k]);

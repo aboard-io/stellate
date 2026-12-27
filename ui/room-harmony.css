@@ -86,7 +86,7 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .pl .h-lows button:hover { background: #e4e8e8 }
 .h-lows b { font-size: 14px; font-weight: 700 } .h-lows small { font-size: 12px; color: var(--pl-soft) }
 .pl .h-lows .best::after { content: ""; position: absolute; inset: 3px 3px auto auto; width: 6px; height: 6px; border-radius: 50%; background: #27855a }
-.pl .h-lows [aria-pressed=true], .pl .h-kinds .on, .pl .h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
+.pl .h-lows [aria-pressed=true], .pl .h-kinds .pl-b.on, .pl .pl-b.h-fit.on { background: var(--hc); color: #fff; box-shadow: none }
 .h-lows [aria-pressed=true] small, .h-fit.on small { color: #fff } .pl .h-lows [aria-pressed=true].best::after { background: #9fe3bd }
 .h-about { font-size: 14px; line-height: 18px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); align-self: start }
 .h-about p { display: inline } .h-about p::after { content: " " }

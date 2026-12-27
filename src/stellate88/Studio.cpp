@@ -215,6 +215,11 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
         if (p0 == "swing") return make(MIX_SWING);
         return false;
     }
+    if (p0 == "stage" && n == 2) {
+        static const char* const STAGE[4] = { "size", "walls", "ear", "mix" };
+        for (int k = 0; k < 4; ++k) if (path[size_t(1)].str("") == STAGE[k]) return make(MIX_STAGE, 0, k);
+        return false;
+    }
     if (p0 == "mix" && n == 2) {
         const auto key = path[size_t(1)].str("");
         if (key == "consoleDrive") return make(MIX_CONSOLE_DRIVE);
@@ -253,6 +258,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
             if (p2 == "level") return make(MIX_TRK_LEVEL, t);
             if (p2 == "pan") return make(MIX_TRK_PAN, t);
             if (p2 == "width") return make(MIX_TRK_WIDTH, t);
+            if (p2 == "depth") return make(MIX_TRK_DEPTH, t);
             if (p2 == "mute") return make(MIX_TRK_MUTE, t);
             if (p2 == "solo") return make(MIX_TRK_SOLO, t);
             if (p2 == "phase") return make(MIX_TRK_PHASE, t);
@@ -287,6 +293,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
             if (p2 == "level") return make(MIX_BUS_LEVEL, g);
             if (p2 == "pan") return make(MIX_BUS_PAN, g);
             if (p2 == "vca") return make(MIX_BUS_VCA, g);
+            if (p2 == "depth") return make(MIX_BUS_DEPTH, g);
             if (p2 == "fbLoop") return make(MIX_BUS_FBLOOP, g);
             if (p2 == "mute") return make(MIX_BUS_MUTE, g);
             if (p2 == "solo") return make(MIX_BUS_SOLO, g);

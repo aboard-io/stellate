@@ -56,6 +56,15 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_TRK_PAN:
         if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].pan = clampf(x, -100.f, 100.f); S.tracks[size_t(b)].basePan = S.tracks[size_t(b)].pan; }
         break;
+    case MIX_TRK_DEPTH:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].depth = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_BUS_DEPTH:
+        if (b >= 0 && b < numBuses) S.buses[size_t(b)].depth = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_STAGE:
+        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : S.stage.mix) = clampf(x, 0.f, 100.f);
+        break;
     case MIX_TRK_WIDTH:
         if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
         break;
@@ -317,25 +326,12 @@ void Engine::runCommand(const Command& c) {
             if (row != nullptr && row->has(k)) if (InsertProc* p = procOf((*row)[size_t(k)])) p->listen(c.d);
         }
         break;
-    case Command::MothLamp:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& slot = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (!c.c || (slot.on && slot.type == INS_MOTH)) p->lamp(c.c);
-        }
-        break;
-    case Command::TapGlass:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (sl.on && sl.type == INS_AQUARIUM) p->tapGlass();
-        }
-        break;
     case Command::FourthTouch:
         if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
         if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
     case Command::TableHand: // (d: the key, and how far along in thousandths. x: how hard)
         if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) u->hand(c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
         break;
-    case Command::Post: if (InsertProc* p = insertOf(c.a, c.b)) p->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -1172,6 +1168,116 @@ float Engine::trackMoved(int t, int d, float own) const {
     return clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : own, rt.glided(d)), D.lo, D.hi);
 }
 
+// the chord of a place of the song, for what asks for another than the block's own (FxCtx::chordAt)
+uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
+    const Engine& e = *static_cast<const Engine*>(engine);
+    const Song& S = e.cur->song;
+    long sceneBar = 0;
+    const int scene = S.scenes.empty() ? -1 : e.sceneFor(long(std::floor(pos16 / 16)), sceneBar);
+    if (scene < 0) return 0;
+    const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::fmod(pos16, 16.0) / 4); // (by the step, as a locked track's notes are: ui/os/doc/lock.js)
+    if (ch.n <= 0) return 0;
+    const auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; };
+    const int from = S.oct ? S.oct->home(ch.root) : ch.root;
+    uint16_t all = 0;
+    for (int q = 0; q < ch.n; ++q) all = uint16_t(all | 1u << half(from + ch.tones[q]));
+    root = half(from);
+    return all;
+}
+
+void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
+    const Song& S = cur->song;
+    std::fill(rod, rod + numTracks, 0.f);
+    float first = 0; // (a control of a track with no Fourth Hand of its own goes by the first of the song)
+    uint64_t own = 0;
+    int asked = 0;
+    ++fourthRound;
+    for (int t = 0; t < S.nTracks; ++t) for (const InsertSlot& s : S.tracks[size_t(t)].inserts) {
+        if (!s.fourth || !s.on) continue; // (muted, it goes on: what it plays has strips of their own)
+        InsertProc* proc = procOf(s);
+        fourth::Unit* unit = proc ? proc->fourthHand() : nullptr;
+        if (!unit) continue;
+        Clock clk;
+        clk.inc16 = 1 / s16(); clk.pos16 = playing ? p0 : clock16(); clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
+        StruckNotes keys;
+        FxCtx c;
+        for (int k = 0; k < nd; ++k) {
+            if (due[k].t != t || due[k].layer >= 0 || due[k].note >= 12) continue;
+            const int type = due[k].type & 7;
+            if (type == ev::ON) { keys.add(due[k].off, due[k].note, false); c.lowest = -1; }
+            else if (type == ev::OFF) c.lowest = fourth::Unit::LET;
+        }
+        // (and one played by hand or by a clip in this block: else what stands at its first sample would be missed)
+        const auto struck = [&](int in, int note, bool on) {
+            if (in >= n || note >= 12) return;
+            if (on) { keys.add(std::max(0, in), note, false); c.lowest = -1; }
+            else c.lowest = fourth::Unit::LET;
+        };
+        for (int k = 0; k < numLive; ++k)
+            if (liveQ[k].t == t && liveQ[k].at < sampleClock + uint64_t(n) && (liveQ[k].type == ev::ON || liveQ[k].type == ev::OFF))
+                struck(int(std::max(liveQ[k].at, sampleClock) - sampleClock), liveQ[k].note, liveQ[k].type == ev::ON);
+        for (int k = 0; k < nFf; ++k)
+            if (ffMidiBuf[size_t(k)].track == t && ffMidiBuf[size_t(k)].kind <= FreeMidiEvent::NoteOff)
+                struck(ffMidiBuf[size_t(k)].offset, ffMidiBuf[size_t(k)].note, ffMidiBuf[size_t(k)].kind == FreeMidiEvent::NoteOn);
+        for (int k = 0; k < numVoices && !c.held; ++k) { // (pressed before this block began)
+            const Voice& v = voices[size_t(t * numVoices + k)];
+            c.held = v.on && v.held && v.fadeStep <= 0 && v.note < 12;
+        }
+        c.struck = &keys;
+        c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = playing;
+        c.keyPc = ((S.key % 12) + 12) % 12;
+        c.scale = pack::scaleMask(S.steps);
+        c.chordAt = fourthChord;
+        c.chordOf = this;
+        c.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr;
+        fourth::Unit::Note note[fourth::Unit::NOTES];
+        const int notes = unit->ahead(*s.fourth, n, clk, c, note);
+        for (Posted& q : posted) if (q.whose == unit) q.round = fourthRound;
+        for (int k = 0; k < notes && asked < int(std::size(postAsk)); ++k) {
+            const auto& q = note[k];
+            if (q.to >= 0 && q.to != t && (q.to < S.nTracks || !q.vel)) {
+                // (a kit has its pads from key 36 on, as a keyboard has them)
+                const int key = q.to < S.nTracks && S.tracks[size_t(q.to)].mode == MODE_DRUMS ? S.tracks[size_t(q.to)].padOfKey(q.note) : q.note;
+                postAsk[asked] = { unit, q.in, asked, int16_t(q.to), uint8_t(key), uint8_t(q.vel) };
+                ++asked;
+            }
+        }
+        if (s.fourth->works.rod.arbor >= 0) {
+            if (!own) first = unit->rod();
+            if (!(own >> t & 1)) rod[t] = unit->rod();
+            own |= uint64_t(1) << t;
+        }
+    }
+    for (int t = 0; t < numTracks; ++t) if (!(own >> t & 1)) rod[t] = first;
+    // Several machines, or two parts of one, may hold the same key of a track. It goes up with the last of them
+    const auto let = [&](Posted& q, int in) {
+        if (q.whose == nullptr) return;
+        bool others = false;
+        for (const Posted& o : posted) others |= &o != &q && o.whose != nullptr && o.to == q.to && o.note == q.note;
+        if (!others && q.to < S.nTracks) {
+            if (numLive >= maxLive) { q.round = 0; return; } // (no room: in the next block)
+            pushLive(sampleClock + uint64_t(in), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+        }
+        q.whose = nullptr;
+    };
+    for (Posted& q : posted) if (q.round != fourthRound) let(q, 0); // (its machine is gone, or is off)
+    std::sort(postAsk, postAsk + asked, [](const PostAsk& a, const PostAsk& b) { return a.in != b.in ? a.in < b.in : a.turn < b.turn; });
+    for (int k = 0; k < asked; ++k) {
+        const PostAsk& a = postAsk[k];
+        if (!a.vel) {
+            for (Posted& q : posted) if (q.whose == a.whose && q.to == a.to && q.note == a.note) { let(q, a.in); break; }
+            continue;
+        }
+        Posted* free = nullptr;
+        for (Posted& q : posted) if (q.whose == nullptr) { free = &q; break; }
+        if (free == nullptr || numLive + 3 > maxLive) continue;
+        // (one that another machine holds comes up too, and goes down again)
+        for (const Posted& q : posted) if (q.whose != nullptr && q.to == a.to && q.note == a.note) { pushLive(sampleClock + uint64_t(a.in), ev::OFF, a.to, a.note, 64, NOTE_POSTED); break; }
+        *free = { a.whose, fourthRound, a.to, a.note };
+        pushLive(sampleClock + uint64_t(a.in), ev::ON, a.to, a.note, a.vel, NOTE_POSTED);
+    }
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1230,6 +1336,36 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dEq = destIndex("EQ LOW");
     static const int dWidth = destIndex("TRACK WIDTH");
     static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    // ---- THE STAGE (Stage.h): its settings as they are this block, moved by any track; and who stands on it, where
+    StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
+    const bool stageOn = stage != nullptr && S.stage.on;
+    if (stage != nullptr) {
+        float set[4];
+        for (int k = 0; k < 4; ++k) {
+            const float own = S.stage.value(k);
+            set[k] = own;
+            for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves) set[k] += tmove(t, stageDest(1 + k), own) - own;
+            set[k] = clampf(set[k], 0, 100);
+        }
+        stage->begin(set, n);
+    }
+    float* const roomL = stage != nullptr ? stage->in.data() : nullptr;
+    float* const roomR = stage != nullptr ? roomL + maxBlock : nullptr;
+    // a track's PAN as it is this block: its balance, or its left-right on the stage
+    const auto panOf = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        const float ln = trk[size_t(t)].lane[LD_PAN];
+        return tmove(t, dPan, ln >= 0 ? ln / 127 * 200 - 100 + tr.pan - tr.basePan : tr.pan);
+    };
+    const auto depthOf = [&](int t) { const float d = S.tracks[size_t(t)].depth; return d < 0 ? d : tmove(t, stageDest(0), d); };
+    // the drums of a kit that stand apart: the kit's own place is then where the rest of them are
+    const auto kitApart = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (stage == nullptr || tr.mode != MODE_DRUMS || !stagePads[t] || lends(t) || S.outOf(tr) != S.stage.bus) return false;
+        for (const Patch& p : tr.kitOf(trk[size_t(t)].snd)) if (p.strip.depth >= 0) return true;
+        return false;
+    };
+    float* const feed = keyScratch.data(); // (a strip's own to the room, one at a time)
     // ---- the MXA-88 desk (section 35): the keys, taken before anything moves the tracks: a keyed track's voices (its
     // split pads with them), a keyed pad's (a split one's from its own buffer; the rest were caught as they played)
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1295,6 +1431,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.steps);
+    songCtx.chordAt = fourthChord;
+    songCtx.chordOf = this;
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
     {
         long sceneBar = 0;
@@ -1338,6 +1476,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS && !lends(t)) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
+            StagePads* const apart = kitApart(t) ? stagePads[t].get() : nullptr;
+            const float kitPan = apart != nullptr ? panOf(t) : 0, kitDepth = apart != nullptr ? depthOf(t) : -1;
+            if (apart != nullptr) std::fill(apart->feed.begin(), apart->feed.end(), 0.f);
             PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
             if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
             for (int p = 0; p < padsMade(t); ++p) {
@@ -1358,6 +1499,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
                 float psends[numBuses] = {};
                 for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
+                if (apart != nullptr && p < int(apart->at.size())) { // on the stage: at its own place, or its kit's
+                    const float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth;
+                    StageSource& src = apart->at[size_t(p)];
+                    const int late = pdc.on && pdc.comp ? pdc.wants[S.stage.bus] - pdc.padLat[t] : 0;
+                    src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late);
+                    if (src.standing()) src.give(feed, aMuted[t] ? 0.f : clampf(ps5[0], 0, 200) / 100, apart->feed.data(), apart->feed.data() + maxBlock, n);
+                    if (stageOn) ps5[1] = z >= 0 ? 0 : x;
+                }
                 padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
@@ -1365,8 +1514,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
-        PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
-        tctx.next = &nextDoor;
         tctx.struck = &rt.struck;
         if (t == room) { tctx.stands = stands; tctx.standing = standing; }
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
@@ -1394,9 +1541,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
             }
         }
-        st.aquarium[t] = {};
         st.weather[t] = {};
-        st.moth[t] = {};
         const bool tWatch = tapBank.trackWatched(t);
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
         const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
@@ -1411,12 +1556,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             InsertProc* const ip = procOf(own); // (none for an empty slot)
-            if (ip != nullptr && !own.on && own.type == INS_MOTH) {
-                // The last few milliseconds of the cut close in place.
-                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                ip->process(own, aL[t], aR[t], n, clk, 0);
-                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (ip != nullptr && own.type == INS_PITCHFIX
+            if (ip != nullptr && own.type == INS_PITCHFIX
                        && !(ip->inPath(own, playing) && own.fits && !passedBy)) {
                 // Off, it goes on hearing, and leaves without a click.
                 InsertSlot off = own;
@@ -1459,14 +1599,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
-                    if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
-                        st.aquarium[t] = ip->aquariumNow();
-                        st.aquarium[t].slot = k;
-                    }
-                    if (slot.type == INS_MOTH && st.moth[t].slot < 0) {
-                        st.moth[t] = ip->mothNow();
-                        st.moth[t].slot = k;
-                    }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = ip->weatherNow();
                         st.weather[t].slot = k;
@@ -1530,17 +1662,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         {
             float gr = 0;
             st.drone[t].on = false;
-            // (pressed as a key would be, on its sample. Not recorded, and never on the track it came from)
-            for (int k = 0; k < nextDoor.n; ++k) {
-                const PostedNote& q = nextDoor.at[k];
-                if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
-                const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
-                if (numLive + 2 > maxLive) continue; // (the key down and its key up, or neither)
-                pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
-                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
-            }
-            st.post[t].on = false;
-            for (const InsertSlot& s : tr.inserts) if (s.on && !st.post[t].on) if (const post::Report* q = procOf(s) ? procOf(s)->postReport() : nullptr) if (q->on) st.post[t] = *q;
             for (const InsertSlot& s : tr.inserts) if (s.drone) if (const drone::Unit* d = procOf(s) ? procOf(s)->droneUnit() : nullptr) {
                 d->report(st.drone[t]);
                 const bool seen = tWatch && tapBank.placeNeeds(chanPl, TAP_DRONE); // (from the next block on, and no longer than it is watched)
@@ -1695,16 +1816,18 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             sends[k] = clampf(lv >= 0 ? lv / 127 * 100 + tr.sends[k] - tr.baseSends[k] : tr.sends[k], 0, 100) / 100;
         }
         float level = rt.lane[LD_LEVEL] >= 0 ? rt.lane[LD_LEVEL] / 127 * 100 + tr.level - tr.baseLevel : tr.level;
-        float pan = rt.lane[LD_PAN] >= 0 ? rt.lane[LD_PAN] / 127 * 200 - 100 + tr.pan - tr.basePan : tr.pan;
+        float pan = panOf(t);
         if (tr.genT) { // routes to the strip (LEVEL, PAN, the sends)
             level = tmove(t, dLevel, level);
-            pan = tmove(t, dPan, pan);
             for (int k = 0; k < S.nBuses; ++k) if ((tr.sendMoves >> k) & 1) sends[k] = tmove(t, sendDest(k), sends[k] * 100) / 100;
         }
         if (tr.vca >= 1 && tr.vca <= S.nBuses) {
             level = clampf(level * (S.buses[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
         }
-        if (tr.place.render != PLACE_OFF && places[t]) { // PLACE (section 67): the track put around the listener, before its width and pan
+        const int og = S.outOf(tr); // (section 35: into a bus, or the master)
+        StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
+        const bool apart = stageOn && kitApart(t), stands = stageOn && src != nullptr && !apart && tr.depth >= 0;
+        if (tr.place.render != PLACE_OFF && places[t] && !stands && !apart) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
@@ -1712,7 +1835,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         const float width = tr.genT ? tmove(t, dWidth, tr.width) : tr.width;
         if (width != 100 || strips[t].widening()) strips[t].width(L, R, width, n, sr); // (100: as it is, untouched)
-        const int og = S.outOf(tr); // (section 35: into a bus, or the master)
+        if (src != nullptr) { // THE STAGE: its place, heard. PAN is its left-right there, so the strip has none to give
+            src->process(stage->space, pan, std::max(0.f, depthOf(t)), stands, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0);
+            const float gain = muted || !lets(trackThru[t], og) ? 0.f : clampf(level, 0, 200) / 100;
+            if (src->standing()) src->give(feed, gain, roomL, roomR, n);
+            if (kitApart(t)) stagePads[t]->give(gain, roomL, roomR, n, sr);
+            if (stands || apart) pan = 0;
+        }
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
         const bool taped = S.table.set.on && S.table.from == t;
@@ -1757,6 +1886,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             arrive(g + 1, gL, gR, sentL, sentR, n);
             consoleColor::receive(gL, gR, color, n);
             for (int i = 0; i < n; ++i) { gL[i] += sentL[i]; gR[i] += sentR[i]; }
+            if (stage != nullptr && S.stage.bus == g + 1) stage->finish(gL, gR, n);
         }
         if (run->fresh) { run->fresh = false; for (const InsertSlot& s : G.inserts) if (InsertProc* p = procOf(s)) p->atOnce(); }
         float gr = 0;
@@ -1865,12 +1995,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < S.nBuses; ++k) if (((sent >> k) & 1) && lets(busThru[g], k + 1)) gs[k] = clampf(G.sends[k], 0, 100) / 100;
         Aim to = aim(pdc.busFor[g], out, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!S.feeds(g, k)) to.sl[k] = to.sr[k] = nullptr;
-        run->strip.process(gL, gR, G.level, G.pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
+        float pan = G.pan, depth = G.depth;
+        for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].placeMoves >> g & 1) { // (BUS A PAN, DEPTH: any track's, added)
+            pan += tmove(t, busPlaceDest(g), G.pan) - G.pan;
+            if (depth >= 0) depth += tmove(t, busPlaceDest(g) + 1, G.depth) - G.depth;
+        }
+        pan = clampf(pan, -100, 100);
+        if (StageSource* const src = stage != nullptr && out == S.stage.bus && g + 1 != out ? stagers[numTracks + g].get() : nullptr) {
+            const bool stands = stageOn && G.depth >= 0;
+            src->process(stage->space, pan, clampf(depth, 0, 100), stands, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0);
+            if (src->standing()) src->give(feed, G.mute != 0 || !lets(busThru[g], out) ? 0.f : clampf(G.level, 0, 200) / 100, roomL, roomR, n);
+            if (stands) pan = 0;
+        }
+        run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
         busPeaks[g] = std::max(busPeaks[g], run->strip.peak);
         stemInTime(numTracks + g, pdc.busFor[g], n);
         std::fill(run->in.begin(), run->in.end(), 0.f);
     }
     arrive(0, mainL, mainR, nullptr, nullptr, n);
+    if (stage != nullptr && S.stage.bus == 0) stage->finish(mainL, mainR, n);
     { const double t1 = prof.now(); prof.acc.groups += t1 - tp; tp = t1; }
     consoleColor::receive(mainL, mainR, color, n);
     // the metronome: each click the PDC's delay after its beat, in time with the tracks (section 69); one that runs past
@@ -2295,6 +2438,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
         inOrder(due, nd);
     }
+    fourthAhead(due, nd, nFf, p0, n);
 
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);

@@ -1,0 +1,30 @@
+// What a page of the Synth Book says a slider does is what the engine does: the page's own sound with the slider down, and up, measured.
+//   node tests/synthbook-facts.test.mjs [word]    only the rows whose page holds the word
+// A row: the page, the slider, which way the measure goes as the slider goes up, and what else is set meanwhile. A page that says "raise it and it gets duller" has a row here.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ready, render } from '../tools/synthbook/bench.mjs';
+
+const { Play } = await ready(), RATE = 48000, word = process.argv[2] || '';
+const page = id => { const [s, k] = id.split('/'), p = JSON.parse(readFileSync(new URL(`../ui/synthbook/pages/${s}.json`, import.meta.url), 'utf8'))[k]; assert.ok(p, 'no page ' + id); return p; };
+// how bright: how fast the wave moves against how large it is, in Hz. How many heights it stands at
+const bright = x => { let d = 0, e = 0; for (let i = 1; i < x.length; ++i) { d += (x[i] - x[i - 1]) ** 2; e += x[i] ** 2; } return Math.sqrt(d / (e || 1)) * RATE / (2 * Math.PI); };
+const heights = x => new Set(Array.from(x, v => Math.round(v * 1e5))).size;
+const ROWS = [
+  ['distortion/worn-bits', 'bits', heights, 'down', { rate: 0, drive: 0 }],
+  ['distortion/worn-bits', 'rate', heights, 'down', { bits: 0, drive: 0 }],
+  ['voices/sung-vowel', 'size', bright, 'up'],
+  ['filters/low-pass-ladder', 'cutoff', bright, 'up'],
+  ['filters/wah', 'position', bright, 'up'],
+  ['pitch/ring-modulator', 'freq', bright, 'up'],
+  ['analogue/acid-bass', 'cutoff', bright, 'up'],
+];
+const wrong = [];
+for (const [id, dial, measure, way, set = {}] of ROWS.filter(r => r[0].includes(word))) {
+  const p = page(id), q = (await Play.settings(p.sound, p.set || {})).find(x => x.name === dial); assert.ok(q && dial in p.dials, id + ' has no slider ' + dial);
+  const tune = Play.works(p.sound) ? null : await Play.riff({ ...p, play: { riff: p.riff, bpm: p.bpm || 100 } });
+  const at = async v => { const o = { ...set, [dial]: v }; return measure((await render(tune ? await Play.song({ ...p, play: { riff: p.riff } }, { set: { ...p.set, ...o }, ...tune }) : await Play.through(p, { set: o }), 2.5)).l); };
+  const [lo, hi] = [await at(q.lo), await at(q.hi)], good = way === 'up' ? hi > lo * 1.1 : hi < lo * 0.9;
+  console.log(`${good ? 'ok  ' : 'FAIL'} ${id} ${dial}: ${lo.toFixed(0)} to ${hi.toFixed(0)}, which should go ${way}`); if (!good) wrong.push(id + ' ' + dial);
+}
+assert.deepEqual(wrong, []);

@@ -28,7 +28,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     const int vi = shared(t) ? handOn(t, -1, note, vel, flags, snd, u, ut, lead) : press(t, note, vel, flags, snd, u, ut, lead);
     if (const int in = playsOn[t]; vi >= 0) {
-        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, false, voices[size_t(in * numVoices + vi)].vel);
+        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, voices[size_t(in * numVoices + vi)].vel);
         trk[size_t(in)].struck.open(note, striking.own);
         if (tapBank.trackWatched(in)) {
             const double at = playing ? pos16 : free16 + blockPos / s16();
@@ -53,7 +53,7 @@ bool Engine::othersKey(int s, int lay, int note, uint32_t own) const {
     return false;
 }
 
-// by post. On a POLY instrument the letter's key is its own voice, so its key up leaves alone the same key held by a
+// a thing on another track. On a POLY instrument its key is its own voice, so its key up leaves alone the same key held by a
 // hand. An instrument with too few voices for both takes the hand's: then it is the hand's to let go
 void Engine::postOn(int t, int note, int vel) {
     const int in = playsOn[t];
@@ -61,8 +61,6 @@ void Engine::postOn(int t, int note, int vel) {
     const uint32_t whose = held != nullptr ? held->own : HAND;
     const int vi = noteOn(t, note, vel);
     if (vi < 0) return;
-    StruckNotes& s = trk[size_t(in)].struck;
-    if (s.n > 0) s.now[s.n - 1].byPost = true;
     if (!sharesKeys(in, -1)) return;
     Voice& v = voices[size_t(in * numVoices + vi)];
     v.posted = true;

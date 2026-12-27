@@ -2144,7 +2144,7 @@
 {"id":"racks:turnstile-sync","kind":"racks","name":"Turnstile Sync","family":"Racks","group":"Rack","tags":[],"about":"Two starts again with one, and the wheel leans on both.","ref":"turnstile-sync"},
 {"id":"racks:turnstile-turn","kind":"racks","name":"Turnstile Turn","family":"Racks","group":"Rack","tags":[],"about":"Each key is one oscillator, and each oscillator is another colour.","ref":"turnstile-turn"},
 {"id":"racks:turnstile-whistle","kind":"racks","name":"Turnstile Whistle","family":"Racks","group":"Rack","tags":[],"about":"The gate itself sings, and the four push it about.","ref":"turnstile-whistle"},
-{"id":"racks:vespers","kind":"racks","name":"Vespers","family":"Racks","group":"Rack","tags":[],"about":"Every key you have, bowed at once, going round and round.","ref":"vespers"},
+{"id":"racks:vespers","kind":"racks","name":"Vespers","family":"Racks","group":"Rack","tags":[],"about":"Every key you have, bowed at once, going round and round, and a slow vowel under it.","ref":"vespers"},
 {"id":"racks:vespers-bell","kind":"racks","name":"Vespers Bell","family":"Racks","group":"Rack","tags":[],"about":"Plucked and left: the strings with a very short bow.","ref":"vespers-bell"},
 {"id":"racks:vespers-both","kind":"racks","name":"Vespers Both","family":"Racks","group":"Rack","tags":[],"about":"Both choirs and the strings behind them: the whole building.","ref":"vespers-both"},
 {"id":"racks:vespers-canticle","kind":"racks","name":"Vespers Canticle","family":"Racks","group":"Rack","tags":[],"about":"One line, one evening.","ref":"vespers-canticle"},

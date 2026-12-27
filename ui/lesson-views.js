@@ -20,7 +20,7 @@ views.mix = c => {
     live(el, k.t + k.what, () => {
       faders = (k.what === 'pan' ? [k.t] : [0, 1, 2, 3]).map(t => {
         const f = h('div.lv-fader' + (t === k.t ? '.is-on' : ''), t === k.t ? null : { inert: true });
-        root.S88HwControls.attachControl(f, spec(k, t), { update: (/** @type {number} */ v) => ex('room.mix.set', { value: v }) });
+        root.S88LessonRoom.plainSlider(f, spec(k, t), { update: (/** @type {number} */ v) => ex('room.mix.set', { value: v }) });
         return { f, t };
       });
       el.classList.toggle('is-pan', k.what === 'pan'); el.replaceChildren(...faders.map((/** @type {any} */ x) => x.f));

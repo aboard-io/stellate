@@ -191,12 +191,14 @@ async function toBook() {
   if (runtime.box) book();
 }
 /** a record opened by a command while a drawing is up */
-const opened = () => { if (runtime.box && runtime.pageId !== 'book' && Desk().record) book(); };
+const opened = (_desk, what) => { if (!runtime.box || runtime.pageId === 'book') return; if (what === 'sketch') { root.S88Sketch.plain = Desk().sketchOff(); render(); } else if (Desk().record || Desk().page) book(); };
 
 function goTo(pageId) {
   stopEmbedded();
   Book().stop();
+  Desk().close();
   runtime.pageId = pageId || 'toc';
+  root.S88Sketch.plain = Desk().sketchOff();
   if (pageId && pageId !== 'toc' && runtime.hold && runtime.state.page !== pageId) runtime.hold.run('open', { value: pageId });
   runtime.power = false;
   runtime.vu = 0;
@@ -306,9 +308,9 @@ function mount(container, host) {
   book();
   // (a record is said by its id, a drawing after page., and the notebook's index as it is called)
   root.S88Rooms?.stand({
-    view: () => runtime.pageId === 'book' ? Desk().record?.id || '' : runtime.pageId === 'toc' ? 'toc' : 'page.' + runtime.pageId,
+    view: () => runtime.pageId === 'book' ? Desk().page?.id || Desk().record?.id || '' : runtime.pageId === 'toc' ? 'toc' : 'page.' + runtime.pageId,
     go(v) {
-      if (v === 'toc') goTo('toc'); else if (v.startsWith('page.')) goTo(v.slice(5)); else Desk().open(v).then(() => { if (runtime.pageId !== 'book') book(); }, e => root.S88Faults.warn('that page did not open', e));
+      if (v === 'toc') goTo('toc'); else if (v.startsWith('page.')) goTo(v.slice(5)); else if (!v) { Desk().close(); book(); } else (v.split('/').length === 2 ? Desk().openPage(v) : Desk().open(v)).then(() => { if (runtime.pageId !== 'book') book(); }, e => root.S88Faults.warn('that page did not open', e));
     },
   });
 }

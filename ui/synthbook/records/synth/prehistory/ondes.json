@@ -58,7 +58,7 @@
   ],
   "relatives": [
     { "to": "synth/prehistory/theremin", "why": "the same two waves, and nothing to hold on to" },
-    { "to": "synth/analog/solina", "why": "another way to ask electricity for strings" },
+    { "to": "synth/analog/string-ensemble", "why": "another way to ask electricity for strings" },
     { "to": "model/plucked/sitar", "why": "strings that answer other strings" }
   ],
   "history": {

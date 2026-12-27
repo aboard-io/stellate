@@ -42,6 +42,13 @@ for (const [name, c, bound] of [['free', { media: sweep, at: 2, lock: 0 }, 1e-4]
   assert.ok(pair && pair[0].fadeOut === pair[1].fadeIn && Math.abs(pair[0].fadeOut - 2400) <= 1); const d = far(x, y, 95000); assert.ok(d < 1e-3, 'crossfaded with itself: ' + d); ok('a take crossfaded with itself over 50 ms is itself (' + (20 * Math.log10(d)).toFixed(0) + ' dB)');
   assert.equal(K.crossfade(a, { ...b, at: 9 }, 50, T, C), null); ok('clips apart are not crossfaded'); }
 
+// ---------------------------------------------------------------- tape speed: the pitch goes with it, forward or back, looped, and it starts and ends where it is drawn
+{ const tone = put(stereo(2, RATE, t => 0.4 * Math.sin(2 * Math.PI * 400 * t)), RATE), hz = (x, a, b) => { let n = 0; for (let i = a; i < b; ++i) if (x[i - 1] < 0 && x[i] >= 0) ++n; return n * RATE / (b - a); };
+  for (const [v, rev, loops, at] of [[0.5, 1, 1, 3], [2, 1, 3, 3], [0.25, 0, 1, 0]]) { const c = K.atSpeed({ media: tone, at, rev, loops, lock: 1, bpm: 120 }, v, T, C), g = K.geo(c, T, C), x = play([c], 9), a = at * 6000, b = Math.round(g.end * 6000);
+    assert.ok(Math.abs(K.speed(c, T, C) - v) < 1e-9); assert.ok(Math.abs(g.steps - 16 * loops / v) < 1e-6); assert.ok(Math.abs(hz(x, a + 4800, b - 4800) - 400 * v) < 1.5, v + ': ' + hz(x, a + 4800, b - 4800)); assert.ok(rms(x, 0, Math.max(1, a - 60)) < 1e-6 && rms(x, b + 60, b + 9600) < 1e-6 && rms(x, a, b) > 0.2); }
+  const free = K.atSpeed({ media: tone, at: 5, lock: 0 }, 0.5, T, K.clock({ bpm: 96 })); assert.ok(Math.abs(K.geo(free, T, C).steps - 25.6) < 1e-6);
+  const back = K.atSpeed(K.atSpeed({ media: tone, at: 0, lock: 1, bpm: 120, marks: [[9600, 2], [48000, 7]] }, 0.5, T, C), 1, T, C); assert.ok(Math.abs(K.speed(back, T, C) - 1) < 1e-9 && back.marks.length === 2);
+  ok('at half speed, twice and a quarter, backwards and looped, a clip has the pitch and the length of tape'); }
 // ---------------------------------------------------------------- a drummer: found, straightened, and heard on the grid
 const seed = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9E3779B9 | 0, (s >>> 0) / 4294967296);
 const beatOf = (bpm, first, bars, loose, r) => { const at = []; for (let b = 0; b < bars * 8; ++b) at.push({ t: first + b * 30 / bpm + (r() - 0.5) * 2 * loose, k: b % 8 === 0 || b % 8 === 5 ? 'kick' : b % 4 === 2 ? 'snare' : 'hat' }); return at; };

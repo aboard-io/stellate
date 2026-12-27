@@ -267,7 +267,7 @@ module.exports = (H, assert) => {
           }
         }
       }
-      assert.equal(knobs,33);
+      assert.equal(knobs,17);
       assert.match(hint(lead+'{length: "500ms"'),/^63 = 507ms/);
       assert.match(hint(lead+'{length: "500ms'),/^63 = 507ms/);
       const tab=s=>A.splComplete(s,s.length);
@@ -278,8 +278,6 @@ module.exports = (H, assert) => {
       assert.match(hint(lead+'{length: "1 bar"'),/Four echoes per turn, 1 beat apart/);
       assert.equal(tab(lead+'{tone: "2k').insert,'Hz');
       assert.equal(tab(lead+'{tone: "50').insert,'');
-      assert.deepStrictEqual(tab(top+'tool(1,"WOBBULATOR", [1,2,"0.01').list,[]);
-      assert.deepStrictEqual([...tab(top+'tool(1,"RING MODULATOR",["20').list],[]);
       assert.match(hint(lead+'[".5 s"'),/^63 = 507ms/);
       const code=lead+'{tone: "1.5kHz"})';
       assert.match(A.splCallHint(code,code.indexOf('kHz')),/^31 = .*Hz/);

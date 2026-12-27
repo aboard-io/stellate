@@ -16,7 +16,7 @@ const filter={
   FILTER:'Sweep in time',WAH:'Pedal down',FORMANT:'Vowel centre',LOWPASS:'Single filter',
   'OTA FILTER':'Ducking chords','ZDF FILTER':'Single filter','ZDF LADDER':'Four poles',
   'AUTO-WAH':'Pedal down','STEEP BAND':'Steep window',ISOLATOR:'Flat','SURGICAL EQ':'Flat',
-  'LINE ENHANCER':'Soft hands',MOTH:'Thin radio',RESONATOR:'Ringing teeth',SMOOTHER:'Soft hands'
+  'LINE ENHANCER':'Soft hands',RESONATOR:'Ringing teeth',SMOOTHER:'Soft hands'
 };
 const rows=[];
 function add(label,old,name,variant) {
@@ -74,7 +74,7 @@ Run \`node tools/labs-moves.mjs\` after building in \`build/mine\`. The engine r
 
 Only MULTIMODE leaves the add menus. Single filter calls the same 40 solvers, with the cutoff translated through Hz. The undriven starts agree to 0.01 LU on these clips. Fold 24 has the largest residual. The old driven path uses a different converter, so songs and scripts keep MULTIMODE itself.
 
-- FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings. MOTH remains an experiment.
+- FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings.
 - SURGICAL EQ has independent bands and detectors. The null here tests only a flat start.
 - DRIVE, CRUSHER, FUZZ, EXCITER and DIODE CLIP differ in curve, timing, oversampling or tone. AMP has its own cabinet. FURNACE keeps its flexible loop and MORTAR its detector and low note.
 - TAPE, LO-FI, VINYL and VHS retain their transport, noise and wear. All editable SPL programs stay available. Even the close level matches leave different audio, including the adaptive filters, isolator and patch examples.

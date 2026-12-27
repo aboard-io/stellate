@@ -673,54 +673,6 @@ C.defs('global', [
     whyNot: () => 'It does not move: nothing to take away', tip: 'Take the track\'s motion away: it stays where its point is', gen: () => ({}),
     run: c => placeLanes(c.pat).filter(j => j >= 0).sort((x, y) => y - x).map(j => O.remove(['tracks', c.t, 'patterns', c.p, 'lanes'], j)) },
 ]);
-// ======================================================================= THE STAGE (MIX's second view; docs/HIG.md 13)
-// Every track a point on one stage: X LEFT-RIGHT (its pan), Y NEAR-FAR (its level: up is nearer, louder), Z DRY-WET (its
-// send A, the main send); each 0..127. A track PLACE puts (PHONES or SPEAKERS) is the same point PLACE moves: LEFT-RIGHT
-// is its azimuth in front of you (-90 to 90 degrees; past that it is PLACE's, behind), NEAR-FAR its distance (up is
-// nearer), so MIX's stage and PLACE are one place seen twice. A track's automation is its path: the pattern in front's
-// lanes (PAN, LEVEL, SEND A; placed, TRACK AZIMUTH and TRACK DISTANCE with SEND A), one round a pattern; REC makes it
-// (mix.path), as a gesture of the point.
-const STAGE_LANES = ['PAN', 'LEVEL', 'SEND A'];
-const stageFront = {
-  /** degrees to LEFT-RIGHT (the half in front) @param {number} az */ x: az => clamp(Math.round((clamp(az, -90, 90) + 90) / 180 * 127), 0, 127),
-  /** LEFT-RIGHT to degrees @param {number} x */ az: x => Math.round(clamp(x, 0, 127) / 127 * 180 - 90) };
-/** whether PLACE puts the track (its stage point is its PLACE) @param {Track} tr */
-const placed = tr => !!tr && A.placeOf(tr).render !== 'OFF';
-/** the lanes a track's stage point reads (-1: none) @param {Pattern | undefined} pat @param {boolean} pl */
-const stageLanes = (pat, pl) => { const at = (/** @type {string} */ d) => pat ? pat.lanes.findIndex(l => l.dst === d) : -1; return pl ? [at(LANES[0]), at(LANES[1]), at('SEND A')] : STAGE_LANES.map(at); };
-/** the stage's axis a to the lane's 0..127 @param {number} a @param {number} v @param {boolean} pl */
-const stageToLane = (a, v, pl) => !pl || a === 2 ? clamp(Math.round(v), 0, 127) : a === 0 ? clamp(Math.round((stageFront.az(v) + 180) / 360 * 127), 0, 127) : axisToLane(1, 127 - v);
-/** where a track stands on the stage by its own values (no lane) @param {Track} tr @returns {number[]} */
-A.stageOwn = tr => { const pl = A.placeOf(tr), send = ((tr.sends || [])[0] || 0) / 100 * 127;
-  return placed(tr) ? [stageFront.x(pl.az), 127 - placeAxes.y(pl.dist), send] : [((+(tr.pan ?? 0) || 0) + 100) / 200 * 127, (+(tr.level ?? 0) || 0) / 100 * 127, send].map(v => clamp(Math.round(v), 0, 127)); };
-A.stageFront = stageFront;
-C.defs('global', [
-  { id: 'mix.path', args: { places: 'list' }, label: 'AUTOMATE ITS PLACE', short: 'REC', icon: 'rec', requires: ['track'],
-    when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32,
-    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture on the stage becomes the track\'s automation, one pattern long',
-    gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }),
-    run: (c, a) => {
-      let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
-      if (g.length < 2) return [];
-      const pl = placed(c.tr), len = Math.max(1, c.pat.len | 0), t0 = g[0].t, span = Math.max(1, g[g.length - 1].t - t0), vals = [0, 1, 2].map(() => /** @type {number[]} */ ([]));
-      for (let i = 0; i < len; ++i) { const at = t0 + span * i / len; let k = 0; while (k < g.length - 2 && g[k + 1].t < at) ++k;
-        const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
-        for (let ax = 0; ax < 3; ++ax) vals[ax].push(stageToLane(ax, A0.p[ax] + (A1.p[ax] - A0.p[ax]) * f, pl)); }
-      Host.say(c.tr.name + ' moves on the stage: one round a pattern, ' + len + ' steps');
-      const js = stageLanes(c.pat, pl), dst = pl ? [LANES[0], LANES[1], 'SEND A'] : STAGE_LANES, LP = ['tracks', c.t, 'patterns', c.p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = c.pat.lanes.length;
-      js.forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: dst[ax], vals: vals[ax], play: 'LOOP', on: 1 })); });
-      return ops; } },
-  { id: 'mix.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', requires: ['track'],
-    when: c => c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32, whyNot: () => 'The pattern holds 32 lanes',
-    tip: 'Automation that drifts the track round its place on the stage, one pattern long',
-    gen: (c, r) => ({ seed: rnd(r, 9999) }),
-    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++stageWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
-      const home = A.stageOwn(c.tr), reach = [28, 22, 24], pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];
-      for (let i = 1; i < 6; ++i) pl.push({ x: clamp(Math.round(home[0] + (r() * 2 - 1) * reach[0]), 0, 127), y: clamp(Math.round(home[1] + (r() * 2 - 1) * reach[1]), 0, 127), z: clamp(Math.round(home[2] + r() * reach[2]), 0, 127), t: i * 1000 });
-      pl.push({ x: home[0], y: home[1], z: home[2], t: 6000 }); // (and home again, so the round loops without a jump)
-      return /** @type {RunnableCommand} */ (C.get('mix.path')).run(c, { places: pl }); } },
-]);
-let stageWanders = 0; // (mix.wander with no seed: another drift each time)
 // ======================================================================= THE SETTING CUBE (docs/CUBE.md, "Kernel cubes")
 // Every effect's face is a cube of its three most musical settings, chosen by data: M.FX_CUBE beside the definitions
 // (model.js), or an SPL effect's own `cube` line (else its first three controls). Each axis is even in the space its rule

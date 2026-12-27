@@ -137,7 +137,7 @@ test('one of the song\'s own is a module too, with its program in it', async () 
   const own = { ...clone(MC.OWN['MID SIDE']), name: 'MY OWN', tool: 'MUSIC EFFECT' }; assert(!FX.of('MY OWN'));
   assert.equal(FX.all({ micro: [own] }).at(-1).name, 'MY OWN'); const g = clone((await run('')).graph);
   assert.equal(Net.add(g, { unit: 'fx:MY OWN', mod: 'OWN', id: 'own', x: 0, y: 0, config: { program: own } }), '');
-  await init(3); M.song.micro = [own]; const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
+  await init(3); assert.ok(Doc.load({ ...M.song, micro: [own] })); const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
   assert.equal(d.kind, 'yours'); assert(put.ok, put.error); assert(put.graph.nodes.some(n => n.config && n.config.program.name === 'MY OWN'));
   R.wire(g, MC.NODES, { from: g.nodes.find(n => n.mod === 'OWN' && n.type === 'MODEL OUT').id, out: 0, to: g.nodes.find(n => n.type === 'OUT').id, in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, e.error); assert.equal(Net.netOf(e).slots.find(q => q.config && q.config.program).config.program.name, 'MY OWN');
   assert.match(Net.add(g, { unit: 'fx:NOTHING', mod: 'NO', id: 'no', x: 0, y: 0 }), /no effect called/);
@@ -147,9 +147,12 @@ test('every panel: its parts on it, in sections with names, a knob for each sett
   for (const d of FX.defs()) {
     const r = await R.addModule(g0, d, 0, lib), e = FX.of(d.title.slice(5)); assert(r.ok, d.title + ': ' + r.error);
     const p = K.places(r.graph).list[0], m = K.faces(r.graph).modules[0], look = K.panel(m, k => R.dial(k, r.graph.nodes.find(n => n.id === k.node).type, m.name));
-    assert(p.hp >= 4 && p.hp <= 42 && p.plus > 0 && p.group === 'EFFECT', d.title + ' ' + p.hp + ' HP');
+    // Wide native panels show the whole bank. Labs keep their remaining controls on the board.
+    const wide = { 'SURGICAL EQ': 68, FURNACE: 49, SAWMILL: 99 }[e.name];
+    assert(wide ? p.hp === wide : p.hp >= 4 && p.hp <= 42, d.title + ' ' + p.hp + ' HP');
+    assert(p.hp <= g0.case.hp && p.plus > 0 && p.group === 'EFFECT', d.title);
     for (const c of look.cells) assert(c.x >= -1 && c.x + c.w <= look.w + 1 && c.y + c.h <= K.BODY + 1, d.title + ' ' + c.part.name + ' is on its panel');
-    assert.equal(m.jacks.length + m.knobs.length, look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
+    assert.equal(m.jacks.length + FX.front(m).knobs.length, look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
     assert.equal(m.knobs.length, e.settings.length + (e.mix == null ? 0 : 1) + (e.modes ? 1 : 0), d.title);
     for (const k of m.knobs) assert(k.dial, d.title + ' ' + k.name);
     for (const word of ['CV IN', 'SOUND IN', 'SOUND OUT']) assert(JSON.stringify(look.marks).includes(word), d.title + ' ' + word);
@@ -165,21 +168,12 @@ const beside = (song, entry) => {
   ops[1] = { ...clone(ops[0]), table: 'B SIDE' }; return s;
 };
 test('a setting is kept by its id, whatever its place or its label', async () => {
-  for (const name of ['HALL', 'POST OFFICE', 'WEATHER', 'AQUARIUM', 'MOTH', 'PITCH FIX', 'FLOAT DELAY', 'MULTIMODE']) {
+  for (const name of ['HALL', 'WEATHER', 'PITCH FIX', 'FLOAT DELAY', 'MULTIMODE']) {
     const x = await effect(name), d = FX.of(name), nodes = x.graph.nodes.filter(n => n.type === 'MODEL IN' && n.id.includes('.i_'));
     assert.deepEqual(nodes.map(n => n.port).filter(p => p !== 'mix' || d.mix == null), d.settings.map(q => q.id), name);
     assert(!nodes.some(n => /^p\d+$/.test(n.port)), name);
     const set = Net.netOf(x.entry).slots[1].set; for (const q of d.settings) assert.equal(set[q.port], q.def * (q.by || 1), name + ' ' + q.id);
   }
-});
-test('the post office: its lists as lists, nothing that needs another track, and a letter comes long after the note', async () => {
-  const d = FX.of('POST OFFICE'), by = Object.fromEntries(d.settings.map(q => [q.id, q]));
-  assert.equal(d.settings.length, 11); assert(!by.nextdoor && !by.neighbour); assert.equal(by.round.list.length, 4); assert.deepEqual(by.saw.list, ['OFF', 'ON']);
-  assert.equal(by.lost.port, 'p13', 'each at its own place in the engine');
-  const song = await mount(await effect('POST OFFICE', 'turned(e, "mix", 100)\nturned(e, "round", 3)\n')); song.tracks[1].sends = [0, 0, 0]; const e = await playing(song);
-  e.call('noteOn', 1, 45, 110); e.stereo(0.3); e.call('noteOff', 1, 45); let late = 0, gap = 0, was = 0;
-  for (let k = 0; k < 40; ++k) { const l = loud(e.stereo(0.5)); if (l > 0.002) { gap = Math.max(gap, was); was = 0; late = k; } else ++was; }
-  assert(late > 9 && gap > 3, 'the last at ' + late / 2 + ' s, after ' + gap / 2 + ' s of nothing');
 });
 test('a switch and a choice stand in one of their places, and every other setting has a unit', async () => {
   const of = (name, id) => FX.of(name).settings.find(q => q.id === id);

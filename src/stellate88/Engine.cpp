@@ -1126,9 +1126,12 @@ void Engine::healAll() {
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
+        if (stagePads[t]) for (auto& q : stagePads[t]->at) q.reset();
         for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
     }
     for (auto& r : busRuns) if (r) r->reset();
+    for (auto& q : stagers) if (q) q->reset();
+    if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
     std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
@@ -1216,7 +1219,7 @@ void Engine::deskMasks() {
             for (const InsertSlot& s : ps.inserts) key(s);
             bool moved = false; // a lane or a route on the pad's strip splits it too
             if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
-            if (!ps.pass() || moved || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
+            if (!ps.pass() || moved || stagePads[t].get() != nullptr || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
     for (int g = 0; g < S.nBuses; ++g) for (const InsertSlot& s : S.buses[size_t(g)].inserts) key(s);
@@ -1357,6 +1360,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpmSong, playing };
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
             song.near=&near; song.at=begin; song.track=t; song.struck=&trk[size_t(t)].struck;
+            song.keyPc=((cur->song.key%12)+12)%12; song.scale=pack::scaleMask(cur->song.steps); song.chordAt=fourthChord; song.chordOf=this;
             { int pat=0,local=0; song.part=self&&playing&&patternFor(t,long(std::floor(song.beat*4/DIV_STEPS[tr.div]+1e-9)),pat,local); }
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;

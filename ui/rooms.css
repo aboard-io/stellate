@@ -1,6 +1,6 @@
 /* A room in the page (ui/rooms.js): its frame, and what every room shares. A room's own rules start with .r-KEY */
 .nroom { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 18px 18px; box-sizing: border-box; overscroll-behavior: contain; outline: none }
-.nroom > * { flex: none } .nroom > .fill { flex: 1 1 0; min-height: 0 }
+.nroom > * { flex: none } .nroom > :where(.fill) { flex: 1 1 0; min-height: 0 } /* (weak, so that a room's own height for it is kept, whichever file has come first) */
 .nroom .rbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 42px } .nroom .rbar:empty { display: none } .nroom .rbar h2 { margin-block: 0; margin-inline: 0 6px; font-size: 24px } .nroom .rbar .sp { flex: 1 }
 .nroom .rcard { background: #fff; border-radius: 12px; padding: 12px; min-width: 0; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) } .nroom .rcard > h3 { margin: 0 0 6px; font-size: 18px }
 .nroom .rnone { margin: 42px auto; max-width: 420px; text-align: center; color: var(--pl-soft); font-size: 15px }

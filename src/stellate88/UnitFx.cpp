@@ -38,7 +38,7 @@ double gapOf(int type, const mc::Prog* p) {
     case INS_BBD: case INS_CLOUD: case INS_GRANULAR: case INS_CHOPPER: case INS_REVERSE: return 2.2;
     case INS_HALL: case INS_PLATE: case INS_ROOM: case INS_GATED: case INS_SHIMMER: case INS_SHOEBOX:
     case INS_SPRING: case INS_HALL16: case INS_TANK: case INS_CONVOLVER: return .4;
-    default: return type > INS_POST ? 2.2 : .05; // (a new one: as long as any, until somebody says)
+    default: return type > INS_AMP ? 2.2 : .05; // (a new one: as long as any, until somebody says)
     }
 }
 
@@ -124,8 +124,8 @@ struct Fx final : Unit {
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
- return false;
-        default: return slot.type > INS_POST;
+            return false;
+        default: return slot.type > INS_AMP;
         }
     }
     void end(const float* in, float* out) override {

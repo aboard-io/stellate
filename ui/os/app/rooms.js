@@ -29,7 +29,7 @@ let spec = null;
  * @type {Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>} */
 A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
-const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'verse', 'signs', 'hear', 'rules', 'scoring', 'changes', 'line', 'tune', 'voicing', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
+const ROOM_LIBS = ['room', 'acoustics', 'production', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'beat', 'verse', 'signs', 'hear', 'rules', 'scoring', 'changes', 'line', 'tune', 'voicing', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
 /* touch: told each library function the room calls, for its tests */
 A.readRoom = async (src, genre, form, touch) => {
@@ -1216,7 +1216,7 @@ async function install(id, fresh, src, genre, room, prev) {
   } finally { U.room.busy--; }
   if (room.surface === 'band' && A.chart().state !== 'STOPPED') C.exec('transport.stop'); // (another song stops the engine, not the transport's state: left playing, nothing starts it again)
   spec = room;
-  const again = A.roomKinds[room.surface] && A.roomKinds[room.surface].replay, k = room.surface !== 'counterpoint' && !take && !again ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
+  const again = A.roomKinds[room.surface] && A.roomKinds[room.surface].replay, k = fresh ? null : room.surface !== 'counterpoint' && !take && !again ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
   Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], finished: 0, take: take ? 1 : 0, moves: 0 });
   { const vs = voicesOf(M.song), n = (M.song.micro || []).length; U.room.progs = {}; vs.forEach((/** @type {number} */ t, i) => { U.room.progs[t] = n - vs.length + i; }); } // (a rack a voice, in the order the setup built them)
   Object.assign(U.room, { sel: -1, praise: '', paused: 0 });
@@ -1256,10 +1256,22 @@ function leave(keep = false) {
   }
 }
 
+
+/** the lesson before or after the open one, in the same part of Learn (Composition, Acoustics, Production, Performance): its id on
+ * the shelf. Where the page can go to it (Host.enterLesson) it may be of any kind, else it is one that opens here */
+function lessonNeighbor(/** @type {number} */ dir) {
+  const order = (Host.lessonOrder && Host.lessonOrder()) || A.lessonOrder;
+  if (!U.room.id || !order) return '';
+  const uid = 'studio:' + U.room.id, list = /** @type {string[]} */ (Object.values(order).find((/** @type {any} */ l) => l.includes(uid)) || []);
+  const here = (/** @type {string} */ x) => !!Host.enterLesson || (x.startsWith('studio:') && A.roomTiles().some(t => 'studio:' + t.id === x));
+  for (let j = list.indexOf(uid) + dir; j >= 0 && j < list.length; j += dir) if (here(list[j])) return list[j];
+  return '';
+}
+const toLesson = async (/** @type {string} */ uid) => { if (!uid) return; if (Host.enterLesson) Host.enterLesson(uid); else await open(uid.slice(7), false, ''); };
 C.defs('studios', [
   { id: 'room.open', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
-    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
+    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'acid' }),
     run: async (c, a) => { await open(String(a.name),false,String(a.genre || "")); return null; } },
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left',
     tip: 'Leave the studio and get your song back, the studio keeps what you made',
@@ -1332,6 +1344,27 @@ C.defs('studios', [
   { id: 'room.stay', args: {}, label: 'STAY', icon: 'loop', tip: 'Stay on this step, and hear it as long as you like. NEXT goes on',
     when: () => !!U.room.goes, whyNot: () => 'Nothing is about to change', gen: () => ({}),
     run: () => { U.room.goes = 0; U.room.part = 0; save(); } },
+  { id: 'room.nextLesson', args: {}, label: 'NEXT LESSON', icon: 'right',
+    tip: 'The next lesson of this part of Learn',
+    when: () => !!U.room.id && !U.room.busy && !!lessonNeighbor(1),
+    whyNot: () => !U.room.id ? 'No lesson open' : U.room.busy ? 'Wait for the lesson to finish loading' : 'This is the last lesson of its part',
+    gen: () => ({}),
+    run: async () => { await toLesson(lessonNeighbor(1)); return null; } },
+  { id: 'room.prevLesson', args: {}, label: 'PREVIOUS LESSON', icon: 'left',
+    tip: 'The lesson before this one',
+    when: () => !!U.room.id && !U.room.busy && !!lessonNeighbor(-1),
+    whyNot: () => !U.room.id ? 'No lesson open' : U.room.busy ? 'Wait for the lesson to finish loading' : 'This is the first lesson of its part',
+    gen: () => ({}),
+    run: async () => { await toLesson(lessonNeighbor(-1)); return null; } },
+  { id: 'room.reset', args: {}, label: 'RESTART LESSON', icon: 'undo',
+    tip: 'The whole lesson again from its first step, with everything as it began',
+    when: () => !!U.room.id && !!spec && !U.room.busy,
+    whyNot: () => !U.room.id ? 'No lesson open' : 'Wait for the lesson to finish',
+    gen: () => ({}),
+    run: async () => {
+      if (U.room.id) await open(U.room.id, true, U.room.genre);
+      return null;
+    } },
   { id: 'room.back', args: {}, label: 'BACK', icon: 'left', tip: 'Back to the step before',
     when: () => canMove() && U.room.step > 0,
     whyNot: () => 'At the first step', gen: () => ({}),

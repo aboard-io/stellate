@@ -1,0 +1,23 @@
+/* The production lessons (ui/lesson-views-production.js). */
+.pr-view { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 780px; }
+.pr-top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.pr-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pr-pic { padding: 12px; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); }
+.lr-pic svg { display: block; }
+.pr-well { fill: var(--pl-well, #e9e9e6); } .pr-well.is-on { stroke: var(--blue); stroke-width: 2; }
+.pr-grid { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.pr-axis { stroke: var(--mut); stroke-width: 1.5; fill: none; }
+.is-dash { stroke-dasharray: 3 3; }
+.pr-curve { stroke: var(--blue); stroke-width: 3; fill: none; stroke-linejoin: round; }
+.pr-fill { fill: var(--blue); fill-opacity: 0.12; } .pr-fill.is-strong { fill-opacity: 0.6; }
+.pr-ghost { fill: var(--line); }
+.pr-bar, .pr-spot { fill: var(--mut); } .pr-bar.is-on, .pr-spot.is-on, .pr-dot { fill: var(--blue); } .pr-bar.is-quiet { fill-opacity: 0.3; }
+.pr-hall { fill: var(--blue); fill-opacity: 0.18; }
+.pr-num, .pr-name { font: 400 12px var(--sans); fill: var(--mut); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.pr-name { fill: var(--ink); } .pr-name.is-on { font-weight: 600; }
+.pr-num.is-start, .pr-name.is-start { text-anchor: start; } .pr-num.is-end, .pr-name.is-end { text-anchor: end; }
+.pr-controls { display: flex; flex-direction: column; gap: 6px; max-width: 480px; }
+.pr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.pr-head output { font-variant-numeric: tabular-nums; color: var(--mut); }
+.pr-note { margin: 0; font-size: 14px; }
+.pr-view [hidden] { display: none; }

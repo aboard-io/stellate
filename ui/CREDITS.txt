@@ -701,3 +701,447 @@ subject to the pretty light restrictions detailed below.
 ###  See http://www.festvox.org/cmu_arctic/ for more details              ##
 ###                                                                       ##
 ############################################################################
+
+
+15. The scores (ui/spl/scores, listed in ui/spl/scores/index.json)
+------------------------------------------------------------------
+The music is in the public domain. Each edition was put into notation by the people named in its script and in the
+index, with its source and its licence: the public domain and CC0 for most. Every script was made from its edition by
+tools/import_midi.mjs, which reads the notes into steps and writes out the repeats and the ornaments; its head says
+what else differs. Those made from an edition under CC BY-SA are under that same licence, and are apart from the
+program, which only opens them:
+  https://creativecommons.org/licenses/by/3.0/
+  https://creativecommons.org/licenses/by/4.0/
+  https://creativecommons.org/licenses/by-sa/2.5/
+  https://creativecommons.org/licenses/by-sa/3.0/
+  https://creativecommons.org/licenses/by-sa/4.0/
+The Chopin Institute's: First Editions of Fryderyk Chopin's Music. Copyright 2017-2021 The Fryderyk Chopin Institute
+(https://nifc.pl). Website: https://chopinscores.org. Digital scores:
+https://github.com/pl-wnifc/humdrum-chopin-first-editions
+The editions that ask for a credit:
+- Prelude 24 in B minor, BWV 869 (Johann Sebastian Bach). Heikki Junes, Mutopia-2015/09/07-2049. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049
+- Goldberg Variations: Aria, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/01/22-979. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979
+- Goldberg Variation 5, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1406. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1406
+- Goldberg Variation 8, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1408. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1408
+- Goldberg Variation 10, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1387. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1387
+- Goldberg Variation 11, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1409. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1409
+- Goldberg Variation 13, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1411. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1411
+- Goldberg Variation 17, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/24-1414. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1414
+- Goldberg Variation 18, BWV 988 (Johann Sebastian Bach). Benjamin D. Esham, Mutopia-2014/03/25-1076. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1076
+- Goldberg Variation 20, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/05/24-1416. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1416
+- Goldberg Variation 22, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1417. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1417
+- Goldberg Variation 23, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1418. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1418
+- Goldberg Variation 29, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/08/05-1421. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1421
+- Nocturne in B major, Op. 9 No. 3 (Frédéric Chopin). Glen Larsen, Mutopia-2014/05/26-1955. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1955
+- Nocturne in D flat major, Op. 27 No. 2 (Frédéric Chopin). Scott Horne and Keith OHara, Mutopia-2012/02/12-486. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486
+- Prelude in A minor, Op. 28 No. 2 (Frédéric Chopin). Donald Axel, Mutopia-2013/03/23-494. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494
+- Au clair de la lune (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml
+- Frere Jacques (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml
+- Happy Birthday (Mildred J. Hill). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml
+- Here We Go Round the Mulberry Bush (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/here-we-go-round-the-mulberry-bush-beginner.musicxml
+- Hickory Dickory Dock (James William Elliott). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/hickory-dickory-dock-beginner.musicxml
+- Humpty Dumpty (James William Elliott). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/humpty-dumpty-beginner.musicxml
+- Lightly Row (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/lightly-row.musicxml
+- London Bridge Is Falling Down (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/london-bridge-beginner.musicxml
+- Mary Had a Little Lamb (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/mary-had-a-little-lamb-easy.musicxml
+- Polly Put the Kettle On (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/polly-put-the-kettle-on-beginner.musicxml
+- Row, Row, Row Your Boat (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/row-row-row-your-boat-beginner.musicxml
+- The Cuckoo (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/the-cuckoo.musicxml
+- Twinkle, Twinkle, Little Star (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/twinkle-twinkle.musicxml
+- Alouette (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml
+- Amazing Grace (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/amazing-grace.musicxml
+- Annchen von Tharau (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-629. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629
+- Heidenroslein (Heinrich Werner). Klaus Rettinghaus, Mutopia-2014/03/23-731. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731
+- In der Ferne (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/23-732. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732
+- Norwegian Halling (Traditional). Helge Hafting, Mutopia-2013/12/07-1889. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889
+- Norwegian Bruralaat (Traditional). Helge Hafting, Mutopia-2013/12/14-1890. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890
+- Oh! Susanna (Stephen Foster). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/oh-susanna.musicxml
+- Untreue (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-622. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622
+- When the Saints Go Marching In (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/when-the-saints.musicxml
+- Yankee Doodle (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/yankee-doodle-beginner.musicxml
+- Deck the Halls (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml
+- Des Kindleins Wiegenlied (Traditional). Klaus Rettinghaus, Mutopia-2014/03/23-1710. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710
+- Jingle Bells (James Lord Pierpont). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/jingle-bells.musicxml
+- Vom Himmel hoch, da komm ich her (Martin Luther). Klaus Rettinghaus, Mutopia-2014/03/21-630. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630
+- Wiegenlied der Hirten (Traditional). Klaus Rettinghaus, Mutopia-2014/03/21-632. CC BY 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632
+- Ode to Joy, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/ode-to-joy-theme.musicxml
+- Surprise Symphony theme, easy (Joseph Haydn). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/surprise-symphony-beginner.musicxml
+- Largo from the New World, easy (Antonín Dvořák). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/largo-new-world-dotted-rhythm.musicxml
+- Lullaby, easy (Johannes Brahms). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/brahms-lullaby-beginner.musicxml
+- Spring from The Four Seasons, easy (Antonio Vivaldi). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/spring.musicxml
+- Minuet BWV Anh. 114, easy (Christian Petzold). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/minuet-in-g-easy.musicxml
+- Fur Elise, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/fur-elise-easy.musicxml
+- The Entertainer, easy (Scott Joplin). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+  https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/the-entertainer-easy.musicxml
+- Lesson 1: Away with Melancholy (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 2: Aria (Anonymous). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 3: Air from Atalanta (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 7: Gavotta in C major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 8: Air from Judas Maccabaeus (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 9: March from Judas Maccabaeus (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 10: Sarabanda in F major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 12: Arietta (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 13: Minuet in F major (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 18: Ah! vous dirai-je, maman (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 19: Triste raison (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 20: Fal, lal, la (Stephen Storace). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 27: God Save the Emperor (Joseph Haydn). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 31: Lindor (Anonymous). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 32: Minuet in B flat major (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 36: Gavotta in D major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Lesson 48: Minuet in E major (Johann Sebastian Bach). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
+- Fugue 2 in C minor, BWV 847 (Johann Sebastian Bach). Urs Metzger, Mutopia-2014/03/02-1941. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1941
+- Fugue 5 in D major, BWV 850 (Johann Sebastian Bach). Sven Reichard, Mutopia-2018/10/08-2233. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2233
+- Prelude 12 in F minor, BWV 857 (Johann Sebastian Bach). Sven Reichard, Mutopia-2018/06/04-2226. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2226
+- Fugue 12 in F minor, BWV 857 (Johann Sebastian Bach). Sven Reichard, Mutopia-2018/06/04-2225. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2225
+- Goldberg Variation 1, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/07/07-980. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=980
+- Goldberg Variation 2, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/01/27-981. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=981
+- Goldberg Variation 3, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1384. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1384
+- Goldberg Variation 4, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/04/07-1405. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1405
+- Goldberg Variation 6, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1385. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1385
+- Goldberg Variation 7, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1407. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1407
+- Goldberg Variation 9, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/17-1386. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1386
+- Goldberg Variation 12, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/10-1388. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1388
+- Goldberg Variation 14, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/02/21-1412. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1412
+- Goldberg Variation 15, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/24-1389. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1389
+- Goldberg Variation 16, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/03/22-1413. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1413
+- Goldberg Variation 19, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/03/28-1415. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1415
+- Goldberg Variation 21, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1403. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1403
+- Goldberg Variation 24, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/01/27-1404. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1404
+- Goldberg Variation 25, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/01/22-1419. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1419
+- Goldberg Variation 26, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2014/07/27-1446. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1446
+- Goldberg Variation 27, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/01/22-1390. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1390
+- Goldberg Variation 28, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/03/22-1420. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1420
+- Goldberg Variation 30, BWV 988 (Johann Sebastian Bach). Hajo Dezelski, Mutopia-2013/03/22-1422. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1422
+- Prelude in C major, Op. 28 No. 1 (Frédéric Chopin). Donald Axel, Mutopia-2014/02/24-411. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=411
+- Prelude in G major, Op. 28 No. 3 (Frédéric Chopin). Knute Snortum, Mutopia-2017/01/10-2159. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2159
+- Prelude in D major, Op. 28 No. 5 (Frédéric Chopin). Knute Snortum, Mutopia-2017/01/10-2160. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2160
+- Prelude in F sharp minor, Op. 28 No. 8 (Frédéric Chopin). Knute Snortum, Mutopia-2017/01/25-2166. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2166
+- Prelude in E major, Op. 28 No. 9 (Frédéric Chopin). Knute Snortum, Mutopia-2017/01/27-2168. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2168
+- Prelude in C sharp minor, Op. 28 No. 10 (Frédéric Chopin). Knute Snortum, Mutopia-2017/02/10-2171. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2171
+- Prelude in B major, Op. 28 No. 11 (Frédéric Chopin). Knute Snortum, Mutopia-2017/02/15-2172. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2172
+- Prelude in G sharp minor, Op. 28 No. 12 (Frédéric Chopin). Knute Snortum, Mutopia-2017/02/15-2173. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2173
+- Prelude in F sharp major, Op. 28 No. 13 (Frédéric Chopin). Knute Snortum, Mutopia-2017/03/29-2174. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2174
+- Prelude in E flat minor, Op. 28 No. 14 (Frédéric Chopin). Knute Snortum, Mutopia-2017/03/29-2175. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2175
+- Prelude in B flat minor, Op. 28 No. 16 (Frédéric Chopin). Knute Snortum, Mutopia-2017/03/29-2176. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2176
+- Prelude in A flat major, Op. 28 No. 17 (Frédéric Chopin). Knute Snortum, Mutopia-2017/06/28-2190. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2190
+- Prelude in F minor, Op. 28 No. 18 (Frédéric Chopin). Knute Snortum, Mutopia-2017/06/28-2191. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2191
+- Prelude in E flat major, Op. 28 No. 19 (Frédéric Chopin). Knute Snortum, Mutopia-2017/06/28-2192. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2192
+- Prelude in B flat major, Op. 28 No. 21 (Frédéric Chopin). Knute Snortum, Mutopia-2017/10/15-2195. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2195
+- Prelude in G minor, Op. 28 No. 22 (Frédéric Chopin). Knute Snortum, Mutopia-2018/03/13-2214. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2214
+- Prelude in F major, Op. 28 No. 23 (Frédéric Chopin). Knute Snortum, Mutopia-2018/05/15-2220. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2220
+- Prelude in D minor, Op. 28 No. 24 (Frédéric Chopin). Knute Snortum, Mutopia-2018/05/15-2221. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2221
+- Nocturne in B flat minor, Op. 9 No. 1 (Frédéric Chopin). Benjamin D. Esham, Mutopia-2005/08/08-582. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=582
+- Nocturne in E flat major, Op. 9 No. 2 (Frédéric Chopin). Renato Biolcati Rinaldi, Mutopia-2014/12/18-1590. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1590
+- Nocturne in E minor, Op. 72 No. 1 (Frédéric Chopin). Benjamin D. Esham, Mutopia-2017/01/04-509. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=509
+- Venetian Gondola Song, Op. 19 No. 6 (Felix Mendelssohn). Ryan Prince, Mutopia-2009/06/12-1679. CC BY 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1679
+- Sonata in F minor, Op. 2 No. 1: Adagio (Ludwig van Beethoven). Javier Ruiz-Alma, Mutopia-2015/11/15-2070. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2070
+- Sonata in C sharp minor, Op. 27 No. 2: Adagio sostenuto (Ludwig van Beethoven). Stewart Holmes, Mutopia-2007/02/11-276. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276
+- Sonata in C sharp minor, Op. 27 No. 2: Allegretto (Ludwig van Beethoven). Stewart Holmes, Mutopia-2007/02/11-276. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276
+- Sonata in C sharp minor, Op. 27 No. 2: Presto agitato (Ludwig van Beethoven). Stewart Holmes, Mutopia-2007/02/11-276. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276
+- Album for the Young: Melody (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-647. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=647
+- Album for the Young: Soldiers' March (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-650. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=650
+- Album for the Young: Humming Song (Robert Schumann). Philippe Hézaine, Mutopia-2011/09/18-651. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=651
+- Album for the Young: Chorale (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-782. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=782
+- Album for the Young: Little Piece (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-653. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=653
+- Album for the Young: Poor Orphan (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-687. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=687
+- Album for the Young: Hunting Song (Robert Schumann). Philippe Hézaine, Mutopia-2007/05/20-691. CC BY-SA 3.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=691
+- Album for the Young: The Wild Horseman (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-655. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=655
+- Album for the Young: Folk Song (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-675. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=675
+- Album for the Young: The Merry Farmer (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-659. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659
+- Album for the Young: Siciliana (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-783. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=783
+- Album for the Young: Knecht Ruprecht (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-784. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=784
+- Album for the Young: May, Sweet May (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-662. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=662
+- Album for the Young: Little Study (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-786. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=786
+- Album for the Young: First Loss (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-676. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=676
+- Album for the Young: The Reaper's Song (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-663. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=663
+- Album for the Young: Echoes from the Theatre (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-787. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=787
+- Album for the Young: Three stars (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-788. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=788
+- Album for the Young: Scheherazade (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-692. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=692
+- Album for the Young: Italian Sailors' Song (Robert Schumann). Philippe Hézaine, Mutopia-2007/02/11-688. CC BY-SA 2.5 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=688
+- Prelude 7 in E flat major, BWV 852 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 7 in E flat major, BWV 852 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 9 in E major, BWV 854 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 13 in F sharp major, BWV 858 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 13 in F sharp major, BWV 858 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 14 in F sharp minor, BWV 859 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 14 in F sharp minor, BWV 859 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 18 in G sharp minor, BWV 863 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 18 in G sharp minor, BWV 863 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 19 in A major, BWV 864 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 19 in A major, BWV 864 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 21 in B flat major, BWV 866 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 21 in B flat major, BWV 866 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 22 in B flat minor, BWV 867 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 22 in B flat minor, BWV 867 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 23 in B major, BWV 868 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Fugue 23 in B major, BWV 868 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e
+- Prelude 3 in C sharp major, BWV 872 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 3 in C sharp major, BWV 872 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 4 in C sharp minor, BWV 873 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 4 in C sharp minor, BWV 873 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 5 in D major, BWV 874 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 5 in D major, BWV 874 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 6 in D minor, BWV 875 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 7 in E flat major, BWV 876 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 7 in E flat major, BWV 876 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 8 in D sharp minor, BWV 877 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 8 in D sharp minor, BWV 877 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 9 in E major, BWV 878 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 9 in E major, BWV 878 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 10 in E minor, BWV 879 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 10 in E minor, BWV 879 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 11 in F major, BWV 880 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 11 in F major, BWV 880 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 12 in F minor, BWV 881 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 12 in F minor, BWV 881 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 13 in F sharp major, BWV 882 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 13 in F sharp major, BWV 882 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 14 in F sharp minor, BWV 883 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 14 in F sharp minor, BWV 883 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 15 in G major, BWV 884 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 15 in G major, BWV 884 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 16 in G minor, BWV 885 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 16 in G minor, BWV 885 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 17 in A flat major, BWV 886 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 17 in A flat major, BWV 886 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 18 in G sharp minor, BWV 887 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 18 in G sharp minor, BWV 887 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 19 in A major, BWV 888 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 19 in A major, BWV 888 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 20 in A minor, BWV 889 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 20 in A minor, BWV 889 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 21 in B flat major, BWV 890 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 21 in B flat major, BWV 890 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 22 in B flat minor, BWV 891 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 22 in B flat minor, BWV 891 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 23 in B major, BWV 892 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 23 in B major, BWV 892 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Prelude 24 in B minor, BWV 893 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Fugue 24 in B minor, BWV 893 (Johann Sebastian Bach). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e
+- Nocturne in C sharp minor, Op. 27 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-27/tree/63a56fb1b4927d23afc8b23fc1e1558c3815955e
+- Nocturne in G minor, Op. 37 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8
+- Nocturne in G major, Op. 37 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8
+- Nocturne in C minor, Op. 48 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9
+- Nocturne in F sharp minor, Op. 48 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9
+- Nocturne in F minor, Op. 55 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf
+- Nocturne in E flat major, Op. 55 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf
+- Nocturne in B major, Op. 62 No. 1 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136
+- Nocturne in E major, Op. 62 No. 2 (Frédéric Chopin). Knute Snortum. CC BY-SA 4.0 (Snortum Editions).
+  https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136
+- Nocturne in F major, Op. 15 No. 1 (Frédéric Chopin). Jędrzej Mróz and Mateusz Mrugas. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1b-Sm-001.krn
+- Nocturne in F sharp major, Op. 15 No. 2 (Frédéric Chopin). Jędrzej Mróz, Tomasz Sierawski and Wojciech Jakubiak-Danek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-002.krn
+- Nocturne in G minor, Op. 15 No. 3 (Frédéric Chopin). Jędrzej Mróz, Emilia Ziętek and Zofia Niedbalska. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-003.krn
+- Nocturne in B major, Op. 32 No. 1 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-001.krn
+- Nocturne in A flat major, Op. 32 No. 2 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-002.krn

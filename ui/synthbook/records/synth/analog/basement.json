@@ -96,11 +96,11 @@
       "why": "two oscillators, and two filters"
     },
     {
-      "to": "synth/analog/tb303",
+      "to": "synth/analog/acid-bass-line",
       "why": "one oscillator, and no cellar"
     },
     {
-      "to": "synth/analog/juno60",
+      "to": "synth/analog/six-voice-chorus",
       "why": "six of them, with a sub each"
     }
   ],

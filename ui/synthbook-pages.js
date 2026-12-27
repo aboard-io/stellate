@@ -430,7 +430,7 @@ const PAGES = [
       steps: Object.entries({
         ac: 'x.....x...x.....', bd: 'x.....x...x.....', sd: '....x.......x...', lt: '..............x.', mt: '.............x..', ht: '................', rs: '...x......x.....',
         cp: '............x...', cb: '..x..x..x..x..x.', cy: '................', oh: '......x.......x.', ch: 'x.xxx...x.xxx...',
-      }).map(([id, row], i) => ({ id, x: 162, y: 496 + i * 31 + (i ? 8 : 0), w: 880, h: 25, count: 16, eightOhEight: true, get label() { return id === 'ac' ? msg('synthbook-legend-accnt') : id.toUpperCase(); }, def: [...row].map(c => +(c === 'x')) })),
+      }).map(([id, row], i) => ({ id, x: 162, y: 496 + i * 31 + (i ? 8 : 0), w: 880, h: 25, count: 16, fours: true, get label() { return id === 'ac' ? msg('synthbook-legend-accnt') : id.toUpperCase(); }, def: [...row].map(c => +(c === 'x')) })),
       crossouts: [{ x: 140, y: 420, get wrong() { return msg('synthbook-tr808-crossed-out'); }, get right() { return msg('synthbook-tr808-instead'); }, rx: 286, ry: 418 }],
     },
   },

@@ -34,9 +34,9 @@ To open a course from the Library:
 
 1. Show the browser with the button at the left of the bar, or press B.
 2. Click the shelf **Learn**.
-3. Click **Lessons**.
-   The subjects stand in a list, with pieces for the piano before them.
-4. Click a subject.
+3. Click **Music theory**.
+   The subjects stand in a list, from **Rhythm** to **Writing it down**.
+4. Click a subject, and click a course, such as **Drums** in **Rhythm**.
 5. Click **Start**.
    The course opens over the song, at the lesson where you left it.
 6. Click the cross at the top right when you want to go back to the song.

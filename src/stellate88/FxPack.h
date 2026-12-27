@@ -33,14 +33,12 @@ namespace tabletop { struct Reel; struct Stand; }
 
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
-struct PostedNotes; // (PostOffice.h)
-// the notes struck on a track in this block, each at its sample, and the newest before it. byPost: left there by a POST
-// OFFICE. A note after the last place takes it
+// the notes struck on a track in this block, each at its sample, and the newest before it. A note after the last place takes it
 struct StruckNotes {
     static constexpr int MOST = 24;
-    struct One { int at = 0; int16_t note = -1; bool byPost = false; float vel = 0.8f; } was, now[MOST];
+    struct One { int at = 0; int16_t note = -1; float vel = 0.8f; } was, now[MOST];
     int n = 0;
-    void add(int at, int note, bool byPost, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost, vel }; }
+    void add(int at, int note, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), vel }; }
     // and those that came up, at their samples. after: how many had been struck by then
     struct Up { int at = 0; int16_t note = -1, after = 0; } up[MOST];
     int ups = 0;
@@ -88,11 +86,13 @@ struct FxCtx {
     uint32_t seed = 0;
     const SongGrid* grid = nullptr;         // where the song is (Tempo.h), and
     const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
-    const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
+    const StruckNotes* struck = nullptr;    // the track's notes at their samples, and
     int struckFrom = 0;                     // where among those samples this call begins
     const tabletop::Stand* stands = nullptr; // the tracks that play a thing of the Table each (docs/ROOM.md), and how many
     int standing = 0;
-    PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr
+    // the chord of any place of the song: its root in OUT, its tones as `chord` has them (0: there is none)
+    uint16_t (*chordAt)(const void* song, double pos16, int& root) = nullptr;
+    const void* chordOf = nullptr;
 };
 
 namespace pack {

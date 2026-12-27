@@ -1,0 +1,15 @@
+# @title Noise, grains and tape
+# @about The Synth Book's pages: noise, grains and tape. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Noise, grains and tape", kind: "sound",
+  about: "Sound cut up, scattered, worn or never in tune to begin with.",
+  pages: {
+    "sea-shore": {
+      title: "Sea on a shore", sound: "op:WILD.SEA",
+      say: "Noise, and nothing else: the shape it is given in time is what makes it water. Raise the swell and the waves grow taller. Then let the shore come nearer and hear the stones.",
+      dials: {swell: "Swell", shore: "The shore", often: "How often", wind: "Wind", gulls: "Gulls", far: "How far away"},
+      draw: [["noise", "wind"], ["sway", "often", "swell"]],
+      riff: "C3= C3=",
+    },
+  },
+}

@@ -52,7 +52,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | --- | --- | --- |
 | Field Case | the patch points of its own panel | its own |
 | Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
-| Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
+| Walnut | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
 | Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |
 | Promenade | CUTOFF, RESO, LATE, LEVEL | OUT L, OUT R |
@@ -69,19 +69,19 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Sextant | PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL | OUT, OP 1 to OP 6 |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
 | STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
-| DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
-| CZ-101 | BRIGHT, RING, LEVEL | OUT |
-| PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
-| Prophet VS | CUTOFF, RESO, LEVEL | OUT |
-| K5 | LEVEL | OUT |
+| 6 Operator FM | BRIGHT, FEEDBACK, LEVEL | OUT |
+| Phase Distortion | BRIGHT, RING, LEVEL | OUT |
+| Wavetable + Filter | WAVE, CUTOFF, RESO, LEVEL | OUT |
+| 4 Corner Vector | CUTOFF, RESO, LEVEL | OUT |
+| 16 Harmonic Additive | LEVEL | OUT |
 | String Ensemble | LEVEL | OUT L, OUT R |
-| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
-| System 55 | CUTOFF, REGEN, LEVEL | OUT |
-| VCS3 | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
+| 6 Voice + Chorus | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
+| 3 Oscillator Modular | CUTOFF, REGEN, LEVEL | OUT |
+| Pin Matrix Synth | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
 | Tonewheel Organ | CLICK, LEVEL | OUT L, OUT R |
-| Mellotron | TONE, LEVEL | OUT |
+| Tape Keyboard | TONE, LEVEL | OUT |
 | Radiophonic Bench | RING, SHIFT, LEVEL | OUT L, OUT R |
-| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
+| Ring and Ribbon | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
 | Theremin | VIBRATO, TONE, LEVEL | OUT |
 | Light-Pen Sampler | CLOCK, CUTOFF, LEVEL | OUT |
 | West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |
@@ -445,9 +445,6 @@ A script and a saved rack name a setting by its id in the effect's description (
 name in small letters), never by its place. So a setting may move, or be given another label, and a rack made before still
 turns the one it meant.
 
-THE POST OFFICE is a module without two of its settings, NEXT DOOR and THE NEIGHBOUR: those send letters to another track, which
-a rack cannot reach. They stay as they start. Its bell and its other commands (`post.*`) are for the insert.
-
 ### How each class runs
 
 A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,
@@ -511,7 +508,7 @@ ever given by its knob, a corner of a cube or a cord: MULTIMODE is heavy in some
 | EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
 | CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
 | FLOAT DELAY, AMP, CONVOLVER, SPRING, PITCH FIX | 410 to 610 |
-| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER, AQUARIUM, MOTH | 300 to 370 |
+| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER | 300 to 370 |
 | OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, WEATHER, ZDF LADDER | 220 to 290 |
 
 The other 54 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a

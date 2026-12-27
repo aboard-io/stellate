@@ -1370,7 +1370,7 @@ Table: Arguments of design.studio
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | No |  |  | The tool: "TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS", "OSCILLATOR BANK", "WOBBULATOR", "RING MODULATOR", "OCTAVE FILTERS", "ECHO CHAMBER", "PLATE" or "GRAIN CLOUD". |
+| `name` | string | No |  |  | The tool: "TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS", "ECHO CHAMBER", "PLATE" or "GRAIN CLOUD". |
 | `card` | whole number | No |  |  | The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. It is used when there is no `name`. |
 | `tool` | whole number | No |  |  | The tool of that studio, counted from 0. |
 

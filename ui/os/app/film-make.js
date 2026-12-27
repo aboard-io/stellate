@@ -222,6 +222,8 @@ function piece(s, secs) {
 function cut(s, film, from, to) {
   const L = lookOf(s.film?.look) || fits(s).look, tall = film.shape === 'TALL', { title, end } = saysOf(s), bpm = s.bpm || 120; let at = 0;
   const spans = film.scenes.map((/** @type {any} */ sc) => { const q = { sc, at, bars: sc.bars }; at += sc.bars; return q; }), of = (/** @type {number} */ bar) => spans.find((/** @type {any} */ q) => bar < q.at + q.bars) || spans.at(-1);
+  // (scenes after the song's last bar are there to be printed into the others, and are never come to)
+  at = Math.min(at, parts(s).reduce((/** @type {number} */ n, /** @type {any} */ p) => n + p.bars, 0) || at);
   if (from <= 0 && to >= at) return film;
   const say = (/** @type {string} */ id, /** @type {string} */ text, /** @type {number} */ bar) => {
     const q = of(bar), beats = q.bars * 4, start = (bar - q.at) * 4, len = id === 'last' ? (to - bar) * 4 : Math.min(beats - start, wordsLast(text, bpm) + 2); if (!text || !q) return;
@@ -283,7 +285,10 @@ function held(film, to, bars) {
   const q = film.scenes[i], end = (to - at) * 4;
   q.objects = q.objects.filter((/** @type {any} */ o) => (o.at || 0) < end - 1e-6);
   for (const o of q.objects) if (o.len > 0 && (o.at || 0) + o.len >= end - 1e-6) { o.len = 0; o.fadeOut = 0; }
-  q.bars = Math.max(q.bars || 4, to - at + more); film.scenes.length = i + 1; return more;
+  q.bars = Math.max(q.bars || 4, to - at + more);
+  // (but a scene that is printed into one of these is kept)
+  const printed = new Set(film.scenes.flatMap((/** @type {any} */ x) => x.objects.flatMap((/** @type {any} */ o) => [o.scene, ...(o.fx || []).map((/** @type {any} */ f) => f.with?.scene)])));
+  film.scenes = film.scenes.filter((/** @type {any} */ x, /** @type {number} */ k) => k <= i || printed.has(x.id)); return more;
 }
 Object.assign(A.film, { MASTER: { trails: 0, bloom: 24, vignette: 30, scan: false, guides: true, showLyrics: false }, LOOKS, lookOf, fits, kickOf, parts, piece, cut, held, made, over, mine });
 })();

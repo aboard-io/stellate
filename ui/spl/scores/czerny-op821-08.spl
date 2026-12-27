@@ -1,0 +1,117 @@
+# Exercise 8 in F major, Op. 821
+# Carl Czerny (1791-1857), 1852
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2069
+# Licence: Public Domain (Mutopia Project). Encoded by Manuel Castejon Limas, Mutopia-2015/11/15-2069.
+# Dynamics: as printed in the score.
+#
+# EXERCISE 8, F MAJOR: 120 BPM, F MAJOR, 2 tracks, 8 bars
+# Eight bars, marked Allegro. The same work for the left hand.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "EXERCISE 8, F MAJOR", bpm: 120, key: 5, scale: "MAJOR",
+  prog: {text: "F Gm Cmaj7 C F Gm F Cmaj7 Fmaj7", bars: 2},
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  id: "score-czerny-op821-08", meter: {"num": 4, den: 4},
+  play: {amount: 50, phrases: [0, 32, 64, 80, 122, 122], tune: [[0, 0]]},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "F", q: "MAJ", inv: 0, beats: 8}, {root: "G", q: "MIN", inv: 0, beats: 3},
+      {root: "C", q: "MAJ7", inv: 3, beats: 1}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MIN", inv: 1, beats: 4},
+      {root: "F", q: "MAJ", inv: 2, beats: 2}, {root: "C", q: "MAJ7", inv: 3, beats: 2},
+      {root: "F", q: "MAJ7", inv: 3, beats: 4},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "A5", 12, 92, {fi: 3}], [0, "C6", 12, 92, {fi: 5}], [12, "F5", 4, 92], [12, "A5", 4, 92],
+    [16, "F5", 1.2, 92], [16, "A5", 1.2, 92], [18, "F4", 1, 92, {fi: 1}], [19, "G4", 1, 92], [20, "A4", 1, 92],
+    [21, "A#4", 1, 92], [22, "C5", 1, 92, {fi: 1}], [23, "D5", 1, 92], [24, "E5", 1, 92],
+    [25, "F5", 1, 92, {fi: 1}], [26, "G5", 1, 92], [27, "A5", 1, 92], [28, "A#5", 1, 92, {fi: 4}],
+    [29, "A5", 1, 92], [30, "G5", 1, 92], [31, "A5", 1, 92],
+    [32, "G5", 12, 92], [32, "A#5", 12, 92], [44, "E5", 4, 92], [44, "G5", 4, 92],
+    [48, "E5", 1.2, 92], [48, "G5", 1.2, 92], [50, "G5", 1, 92, {fi: 2}], [51, "A5", 1, 92], [52, "A#5", 1, 92],
+    [53, "A5", 1, 92], [54, "G5", 1, 92], [55, "F5", 1, 92, {fi: 1}], [56, "E5", 1, 92, {fi: 3}],
+    [57, "D5", 1, 92], [58, "C5", 1, 92], [59, "A#4", 1, 92, {fi: 3}], [60, "A4", 1, 92], [61, "G4", 1, 92],
+    [62, "C5", 1, 92, {fi: 5}], [63, "A#4", 1, 92],
+    [64, "F4", 12, 92, {fi: 1}], [64, "A4", 12, 92, {fi: 3}], [76, "C5", 2, 92, {fi: 1}],
+    [76, "A5", 2, 92, {fi: 5}], [78, "C5", 2, 92], [78, "A5", 2, 92],
+    [80, "A#4", 12, 92, {fi: 2}], [80, "G5", 12, 92, {fi: 5}], [92, "A#4", 2, 92], [92, "G5", 2, 92],
+    [94, "A#4", 2, 92], [94, "G5", 2, 92],
+    [96, "A4", 8, 92], [96, "F5", 8, 92], [104, "G4", 8, 92], [104, "E5", 8, 92, {fi: 4}],
+    [112, "A4", 2, 92], [112, "F5", 2, 92],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "F2", 1, 88, {fi: 3}], [1, "F#2", 1, 88], [2, "G2", 1, 88, {fi: 1}], [3, "G#2", 1, 88, {fi: 2}],
+    [4, "A2", 1, 88, {fi: 1}], [5, "A#2", 1, 88, {fi: 3}], [6, "B2", 1, 88, {fi: 2}], [7, "C3", 1, 88, {fi: 1}],
+    [8, "C#3", 1, 88, {fi: 3}], [9, "D3", 1, 88, {fi: 1}], [10, "D#3", 1, 88, {fi: 3}],
+    [11, "E3", 1, 88, {fi: 2}], [12, "F3", 1, 88, {fi: 1}], [13, "E3", 1, 88, {fi: 3}], [14, "F3", 1, 88],
+    [15, "E3", 1, 88],
+    [16, "F3", 1.2, 88],
+    [32, "C4", 1, 88, {fi: 1}], [33, "B3", 1, 88], [34, "A#3", 1, 88, {fi: 3}], [35, "A3", 1, 88, {fi: 1}],
+    [36, "G#3", 1, 88, {fi: 2}], [37, "G3", 1, 88, {fi: 1}], [38, "F#3", 1, 88, {fi: 2}],
+    [39, "F3", 1, 88, {fi: 1}], [40, "E3", 1, 88, {fi: 2}], [41, "D#3", 1, 88, {fi: 3}],
+    [42, "D3", 1, 88, {fi: 1}], [43, "C#3", 1, 88, {fi: 2}], [44, "C3", 1, 88, {fi: 1}],
+    [45, "B2", 1, 88, {fi: 2}], [46, "C3", 1, 88], [47, "B2", 1, 88],
+    [48, "C3", 1.2, 88],
+    [64, "F2", 1, 88, {fi: 3}], [65, "F#2", 1, 88], [66, "G2", 1, 88], [67, "G#2", 1, 88, {fi: 2}],
+    [68, "A2", 1, 88, {fi: 1}], [69, "A#2", 1, 88, {fi: 3}], [70, "B2", 1, 88, {fi: 2}],
+    [71, "C3", 1, 88, {fi: 1}], [72, "C#3", 1, 88, {fi: 3}], [73, "D3", 1, 88, {fi: 1}],
+    [74, "D#3", 1, 88, {fi: 3}], [75, "E3", 1, 88], [76, "F3", 2, 88],
+    [80, "A#2", 1, 88, {fi: 3}], [81, "B2", 1, 88], [82, "C3", 1, 88], [83, "C#3", 1, 88, {fi: 3}],
+    [84, "D3", 1, 88, {fi: 1}], [85, "D#3", 1, 88, {fi: 3}], [86, "E3", 1, 88], [87, "F3", 1, 88],
+    [88, "F#3", 1, 88, {fi: 3}], [89, "G3", 1, 88, {fi: 1}], [90, "G#3", 1, 88, {fi: 3}],
+    [91, "A3", 1, 88, {fi: 1}], [92, "A#3", 2, 88, {fi: 2}],
+    [96, "C3", 1, 88, {fi: 5}], [97, "D3", 1, 88], [98, "E3", 1, 88], [99, "F3", 1, 88],
+    [100, "G3", 1, 88, {fi: 1}], [101, "A3", 1, 88, {fi: 4}], [102, "A#3", 1, 88, {fi: 3}],
+    [103, "B3", 1, 88, {fi: 2}], [104, "C4", 1, 88, {fi: 1}], [105, "B3", 1, 88], [106, "C4", 1, 88],
+    [107, "B3", 1, 88], [108, "C4", 1, 88], [109, "G3", 1, 88, {fi: 2}], [110, "E3", 1, 88, {fi: 4}],
+    [111, "C3", 1, 88, {fi: 5}],
+    [112, "F3", 1, 88, {fi: 2}], [113, "E3", 1, 88], [114, "F3", 1, 88, {fi: 1}], [115, "E3", 1, 88],
+    [116, "F3", 1, 88], [117, "C3", 1, 88, {fi: 2}], [118, "A2", 1, 88, {fi: 4}], [119, "C3", 1, 88],
+    [120, "F2", 2, 88],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  ops: [
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

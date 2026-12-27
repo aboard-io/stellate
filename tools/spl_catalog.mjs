@@ -108,7 +108,7 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
+const folders = ['songs','films','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 /** @type {string[]} */ const hostLibraries = [];
 const artwork = iconNames(), metadata = {}, libraries = {}, paths = {};
@@ -179,7 +179,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines' || kind === 'styles' || kind === 'rooms' || kind === 'stoats' || kind === 'film' || kind === 'band' || kind === 'starts') continue; // (styles, rooms, stoats, film, band and starts: tools/content.mjs. lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
+  if (kind === 'sounds' || kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory' || kind === 'lines' || kind === 'styles' || kind === 'rooms' || kind === 'stoats' || kind === 'film' || kind === 'band' || kind === 'starts') continue; // (styles, rooms, stoats, film, band and starts: tools/content.mjs. lines: songs of one line, held to it by tests/one-line.test.mjs. theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/CONTRIBUTING.md'); continue; }
@@ -525,7 +525,8 @@ const racksText=JSON.stringify({
 // (SYS > MODULES lists the same racks, and the tutorials, from ui/library-index.json; its other lists have their own tools)
 const libraryFile=join(ui,'library-index.json'), library=read(libraryFile);
 // (and the lessons in folders, ui/spl/studios/theory-SUBJECT: the studios that stand by themselves are listed there by hand)
-const shelf=JSON.parse(library), inFolders=files.studios.filter(id=>/^studios\/theory-/.test(paths['studios/'+id]||'')).map(id=>({id,path:'spl/'+paths['studios/'+id]+'.spl',name:(metadata['studios/'+id]||{}).title||id,kind:'studio',about:(metadata['studios/'+id]||{}).about||''}));
+const shelf=JSON.parse(library), inFolders=files.studios.filter(id=>/^studios\/theory-/.test(paths['studios/'+id]||'')).map(id=>({id,path:'spl/'+paths['studios/'+id]+'.spl',name:(metadata['studios/'+id]||{}).title||id,kind:'studio',about:(metadata['studios/'+id]||{}).about||''}))
+  .map(x=>[x,Number(/^#\s*@order\s+(\d+)/m.exec(read(join(ui,x.path)))?.[1])||0]).sort(([a,i],[b,j])=>a.path.split('/')[2].localeCompare(b.path.split('/')[2])||i-j).map(([x])=>x);
 // (the drum machines stand among the racks and have no script: each is a kit on a track of its own, ui/os/core/rack-tracks.js)
 const machines=[['boom','BOOM MACHINE','Sixteen drums and sixteen steps, with a beat of its own.'],['club','CLUB MACHINE','Eleven drums, shuffle and flams, with a beat of its own.'],['mayfly','MAYFLY','Eight drums on batteries. Its cymbal is six squares over a pond.'],['sideboard','SIDEBOARD','Fourteen polite drums, and a map of rhythms to stand between.'],['jacquard','JACQUARD','Twelve drums of coils. The beat is a card with holes in it.'],['glass','LOOKING GLASS','Sixteen drums in eight bits. A mirror stands at half their clock.'],['cascade','CASCADE','Eight drums that fall. The falls are how.']].map(([id,name,about])=>({id,path:'rack:'+id,name,kind:'rack',about,kit:id+'-machine-kit'}));
 // (whole tables to begin with, ui/table/things/THING/start.json: each is found by its own name and by what stands on it)

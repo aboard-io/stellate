@@ -55,9 +55,9 @@ const percent = (/** @type {number} */ v) => tell(v, '%'); // (a setting with no
 const ofInsert = t => {
   const rules = /** @type {string[]} */ (M().FX_CUBE[t.name] || []), id = (/** @type {string} */ r) => r.split(' ')[0];
   return t.params.map((/** @type {Any} */ q, /** @type {number} */ k) => ({
-    id: q.id, port: 'p' + (k + 1), name: q.label, def: q.def, list: q.list || null, outside: !!q.outside,
+    id: q.id, port: 'p' + (k + 1), name: q.label, def: q.def, list: q.list || null,
     first: !!rules[0] && id(rules[0]) === q.id, tell: scaleOf(rules.find(r => id(r) === q.id) || '') || percent,
-  })).filter((/** @type {Any} */ q) => !q.outside);
+  }));
 };
 /** what a program's script says of its knobs: control TIME "Time" exp 20 2000 "ms", and the marks of a choice
  * @param {string} text */

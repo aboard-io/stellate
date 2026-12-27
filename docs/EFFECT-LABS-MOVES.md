@@ -8,98 +8,97 @@ Run `node tools/labs-moves.mjs` after building in `build/mine`. The engine rende
 
 Only MULTIMODE leaves the add menus. Single filter calls the same 40 solvers, with the cutoff translated through Hz. The undriven starts agree to 0.01 LU on these clips. Fold 24 has the largest residual. The old driven path uses a different converter, so songs and scripts keep MULTIMODE itself.
 
-- FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings. MOTH remains an experiment.
+- FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings.
 - SURGICAL EQ has independent bands and detectors. The null here tests only a flat start.
 - DRIVE, CRUSHER, FUZZ, EXCITER and DIODE CLIP differ in curve, timing, oversampling or tone. AMP has its own cabinet. FURNACE keeps its flexible loop and MORTAR its detector and low note.
 - TAPE, LO-FI, VINYL and VHS retain their transport, noise and wear. All editable SPL programs stay available. Even the close level matches leave different audio, including the adaptive filters, isolator and patch examples.
 
 | Old insert or program | Suggested starting point | Drums LU | Bass LU | Keys LU | Worst residual dB |
 |---|---|---:|---:|---:|---:|
-| FILTER | Filterlab / Sweep in time | -0.43 | -0.54 | -0.45 | -8.0 |
-| DRIVE | Fuzzlab / Soft edge | -8.51 | -10.84 | -10.46 | -2.8 |
-| CRUSHER | Fuzzlab / Old converter | -6.55 | -6.14 | -6.28 | -3.6 |
-| FUZZ | Fuzzlab / Coupled pair | -5.36 | -4.51 | -4.99 | 0.6 |
-| WAH | Filterlab / Pedal down | 2.80 | 6.00 | 4.96 | 4.6 |
-| EXCITER | Fuzzlab / Bright air | -1.26 | -0.56 | -0.60 | -3.4 |
-| FORMANT | Filterlab / Vowel centre | 11.93 | 13.43 | 9.32 | 14.6 |
-| TAPE | Fuzzlab / Keys on old tape | 0.56 | -0.26 | 0.57 | 5.1 |
-| RESONATOR | Filterlab / Ringing teeth | -1.40 | -3.05 | -0.56 | -2.4 |
-| LO-FI | Fuzzlab / Small radio | 3.31 | 1.23 | -2.11 | 5.9 |
-| VINYL | Fuzzlab / Worn groove | 0.35 | 0.72 | 0.63 | 4.1 |
-| VHS | Fuzzlab / Worn groove | 0.84 | 0.73 | 0.48 | 3.9 |
-| DIODE CLIP | Fuzzlab / Reactive pair | -13.86 | -17.71 | -16.56 | -1.2 |
-| AMP | Fuzzlab / Open combo | 1.76 | -1.03 | 3.74 | 2.5 |
-| MOTH | Filterlab / Thin radio | -11.15 | -10.01 | -4.32 | 0.3 |
+| FILTER | Filterlab / Sweep in time | -0.38 | -0.64 | 0.48 | -7.7 |
+| DRIVE | Fuzzlab / Soft edge | -8.43 | -10.84 | -10.47 | -2.8 |
+| CRUSHER | Fuzzlab / Old converter | -6.56 | -6.13 | -6.28 | -3.6 |
+| FUZZ | Fuzzlab / Coupled pair | -5.34 | -4.50 | -5.00 | 0.7 |
+| WAH | Filterlab / Pedal down | 3.30 | 4.91 | 4.94 | 3.5 |
+| EXCITER | Fuzzlab / Bright air | -1.18 | -0.63 | -0.67 | -16.5 |
+| FORMANT | Filterlab / Vowel centre | 11.96 | 13.42 | 9.32 | 14.6 |
+| TAPE | Fuzzlab / Keys on old tape | 0.19 | -0.14 | 0.61 | 5.0 |
+| RESONATOR | Filterlab / Ringing teeth | -1.34 | -3.05 | -0.56 | -2.4 |
+| LO-FI | Fuzzlab / Small radio | 3.40 | 1.23 | -2.11 | 6.1 |
+| VINYL | Fuzzlab / Worn groove | 0.42 | 0.78 | 0.69 | 4.1 |
+| VHS | Fuzzlab / Worn groove | 0.90 | 0.79 | 0.53 | 3.9 |
+| DIODE CLIP | Fuzzlab / Reactive pair | -13.78 | -17.55 | -16.45 | -1.2 |
+| AMP | Fuzzlab / Open combo | 1.76 | -1.32 | 3.83 | 2.1 |
 | SURGICAL EQ | Filterlab / Flat | 0.00 | 0.00 | 0.00 | null |
-| FURNACE | Fuzzlab / Warm the take | 1.06 | 0.03 | 0.44 | -5.6 |
-| MORTAR | Fuzzlab / Kit together | 0.28 | 0.26 | 0.27 | -5.7 |
-| MULTIMODE / LOW 12 | Filterlab / Single filter / Low | 0.00 | 0.00 | 0.00 | -98.0 |
-| MULTIMODE / LOW 24 | Filterlab / Single filter / Low 24 | -0.00 | -0.00 | 0.00 | -92.9 |
-| MULTIMODE / BAND | Filterlab / Single filter / Band | -0.00 | -0.00 | -0.00 | -79.8 |
-| MULTIMODE / HIGH | Filterlab / Single filter / High | 0.00 | 0.00 | 0.00 | -75.5 |
-| MULTIMODE / NOTCH | Filterlab / Single filter / Notch | -0.00 | -0.00 | -0.00 | -98.2 |
-| MULTIMODE / ACID 24 | Filterlab / Single filter / Acid | -0.00 | -0.00 | 0.00 | -92.9 |
-| MULTIMODE / LOW 6 | Filterlab / Single filter / Single | -0.00 | 0.00 | 0.00 | -101.5 |
-| MULTIMODE / HIGH 24 | Filterlab / Single filter / High 24 | 0.00 | 0.00 | 0.00 | -67.0 |
-| MULTIMODE / BAND 24 | Filterlab / Single filter / Band 24 | 0.00 | 0.00 | 0.00 | -80.0 |
+| FURNACE | Fuzzlab / Warm the take | 1.05 | 0.09 | 0.44 | -10.8 |
+| MORTAR | Fuzzlab / Kit together | 0.26 | 0.38 | 0.40 | -15.2 |
+| MULTIMODE / LOW 12 | Filterlab / Single filter / Low | 0.00 | -0.00 | -0.00 | -26.1 |
+| MULTIMODE / LOW 24 | Filterlab / Single filter / Low 24 | 0.09 | 0.01 | -0.01 | -17.8 |
+| MULTIMODE / BAND | Filterlab / Single filter / Band | 0.67 | 0.06 | 0.05 | -0.3 |
+| MULTIMODE / HIGH | Filterlab / Single filter / High | 0.06 | -0.06 | -0.07 | -4.7 |
+| MULTIMODE / NOTCH | Filterlab / Single filter / Notch | 0.00 | 0.00 | 0.00 | -27.0 |
+| MULTIMODE / ACID 24 | Filterlab / Single filter / Acid | 0.09 | 0.01 | -0.01 | -17.8 |
+| MULTIMODE / LOW 6 | Filterlab / Single filter / Single | 0.00 | 0.00 | 0.00 | -29.4 |
+| MULTIMODE / HIGH 24 | Filterlab / Single filter / High 24 | 0.07 | 1.01 | -0.13 | 3.9 |
+| MULTIMODE / BAND 24 | Filterlab / Single filter / Band 24 | 0.42 | -0.26 | -0.08 | -0.7 |
 | MULTIMODE / PEAK | Filterlab / Single filter / Bell | 0.00 | 0.00 | 0.00 | null |
-| MULTIMODE / TILT | Filterlab / Single filter / Tilt | 0.00 | 0.00 | 0.00 | null |
-| MULTIMODE / LADDER 24 | Filterlab / Single filter / Ladder | -0.00 | -0.00 | -0.00 | -96.6 |
-| MULTIMODE / DIODE 24 | Filterlab / Single filter / Diode | 0.00 | 0.00 | 0.00 | -89.6 |
-| MULTIMODE / OTA 24 | Filterlab / Single filter / OTA | -0.00 | 0.00 | 0.00 | -94.9 |
-| MULTIMODE / POLE MIX | Filterlab / Single filter / Poles | 0.00 | 0.00 | 0.00 | -80.0 |
-| MULTIMODE / SVF MORPH | Filterlab / Single filter / Morph | -0.00 | -0.00 | -0.00 | -98.2 |
-| MULTIMODE / SVF 24 | Filterlab / Single filter / Double | 0.00 | 0.00 | 0.00 | -76.1 |
-| MULTIMODE / MULTI 12 | Filterlab / Single filter / Multi | 0.00 | 0.00 | 0.00 | -86.2 |
-| MULTIMODE / CLIP 12 | Filterlab / Single filter / Clip | -0.00 | 0.00 | 0.00 | -97.8 |
-| MULTIMODE / DUAL 12 | Filterlab / Single filter / Twin | 0.00 | 0.00 | 0.00 | -81.9 |
-| MULTIMODE / LPG | Filterlab / Single filter / Pluck | -0.00 | -0.00 | -0.00 | -90.8 |
-| MULTIMODE / PHASER | Filterlab / Single filter / Phase | 0.00 | -0.00 | 0.00 | -93.8 |
-| MULTIMODE / SLOPE | Filterlab / Single filter / Slope | 0.00 | 0.00 | 0.00 | -96.6 |
-| MULTIMODE / VOWEL | Filterlab / Single filter / Vowel | 0.00 | 0.00 | 0.00 | -89.7 |
-| MULTIMODE / THROAT | Filterlab / Single filter / Throat | -0.00 | -0.00 | -0.00 | -96.0 |
-| MULTIMODE / COMB + | Filterlab / Single filter / Comb + | 0.00 | 0.00 | -0.00 | -105.3 |
-| MULTIMODE / COMB - | Filterlab / Single filter / Comb − | -0.00 | -0.00 | -0.00 | -105.1 |
+| MULTIMODE / TILT | Filterlab / Single filter / Tilt | 0.00 | 0.00 | 0.00 | -185.4 |
+| MULTIMODE / LADDER 24 | Filterlab / Single filter / Ladder | 0.09 | 0.01 | -0.01 | -18.9 |
+| MULTIMODE / DIODE 24 | Filterlab / Single filter / Diode | -0.07 | -0.00 | 0.00 | -17.2 |
+| MULTIMODE / OTA 24 | Filterlab / Single filter / OTA | 0.02 | 0.00 | -0.02 | -23.1 |
+| MULTIMODE / POLE MIX | Filterlab / Single filter / Poles | 0.42 | -0.26 | -0.08 | -0.7 |
+| MULTIMODE / SVF MORPH | Filterlab / Single filter / Morph | 0.00 | 0.00 | 0.00 | -27.0 |
+| MULTIMODE / SVF 24 | Filterlab / Single filter / Double | 1.06 | -0.19 | -0.04 | 3.3 |
+| MULTIMODE / MULTI 12 | Filterlab / Single filter / Multi | 0.18 | 0.01 | -0.01 | -7.2 |
+| MULTIMODE / CLIP 12 | Filterlab / Single filter / Clip | 0.03 | 0.00 | -0.00 | -24.6 |
+| MULTIMODE / DUAL 12 | Filterlab / Single filter / Twin | 0.36 | 0.02 | 0.01 | -2.6 |
+| MULTIMODE / LPG | Filterlab / Single filter / Pluck | 0.16 | 0.01 | 0.01 | -15.1 |
+| MULTIMODE / PHASER | Filterlab / Single filter / Phase | 0.13 | 0.08 | -3.24 | -7.3 |
+| MULTIMODE / SLOPE | Filterlab / Single filter / Slope | 0.00 | 0.00 | -0.00 | -25.3 |
+| MULTIMODE / VOWEL | Filterlab / Single filter / Vowel | 0.04 | -0.00 | -0.00 | -11.1 |
+| MULTIMODE / THROAT | Filterlab / Single filter / Throat | 0.08 | 0.01 | -0.02 | -16.9 |
+| MULTIMODE / COMB + | Filterlab / Single filter / Comb + | -0.02 | -0.00 | 0.00 | -28.1 |
+| MULTIMODE / COMB - | Filterlab / Single filter / Comb − | 0.02 | 0.00 | -0.00 | -25.8 |
 | MULTIMODE / FLANGE | Filterlab / Single filter / Flange | 0.00 | 0.00 | 0.00 | null |
-| MULTIMODE / RESONATOR | Filterlab / Single filter / Resonate | 0.00 | 0.00 | 0.00 | -85.4 |
-| MULTIMODE / FOLD 24 | Filterlab / Single filter / Fold 24 | 0.00 | 0.00 | 0.00 | -54.1 |
-| MULTIMODE / RING 24 | Filterlab / Single filter / Ring | 0.00 | 0.00 | 0.00 | -68.5 |
-| MULTIMODE / CHAOS | Filterlab / Single filter / Coupled | -0.00 | -0.00 | -0.00 | -97.3 |
-| MULTIMODE / FM CUT | Filterlab / Single filter / FM | 0.00 | 0.00 | 0.00 | -98.1 |
-| MULTIMODE / CRUSH 24 | Filterlab / Single filter / Crushed | -0.00 | -0.00 | -0.00 | -85.4 |
-| MULTIMODE / CHIP 12 | Filterlab / Single filter / Chip | -0.00 | 0.00 | 0.00 | -83.1 |
-| MULTIMODE / LED 12 | Filterlab / Single filter / Light | 0.00 | 0.00 | 0.00 | -101.1 |
-| MULTIMODE / BUTTER | Filterlab / Single filter / Steep | 0.00 | 0.00 | 0.00 | -92.8 |
-| MULTIMODE / RIPPLE | Filterlab / Single filter / Ripple | 0.00 | 0.00 | 0.00 | -91.1 |
-| MULTIMODE / ELLIPTIC | Filterlab / Single filter / Elliptic | 0.00 | 0.00 | 0.00 | -92.4 |
-| MULTIMODE / SCREAM 12 | Filterlab / Single filter / Scream | 0.00 | 0.00 | 0.00 | -98.2 |
-| SPL / crusher.spl | Fuzzlab / Old converter | -6.53 | -6.14 | -6.27 | -3.6 |
-| SPL / drive.spl | Fuzzlab / Soft edge | -8.51 | -10.83 | -10.45 | -2.9 |
-| SPL / exciter.spl | Fuzzlab / Bright air | -1.20 | -0.56 | -0.60 | -5.2 |
-| SPL / folder-2x.spl | Fuzzlab / Fold back | -6.66 | -8.89 | -8.71 | -2.8 |
-| SPL / folder.spl | Fuzzlab / Fold back | -12.46 | -13.41 | -13.09 | -1.7 |
-| SPL / fuzz-2x.spl | Fuzzlab / Soft edge | -13.90 | -16.87 | -16.81 | -1.2 |
-| SPL / half-squash.spl | Fuzzlab / One side | 1.42 | 1.98 | 2.07 | -2.8 |
-| SPL / lo-fi.spl | Fuzzlab / Small radio | 3.29 | 1.24 | -2.09 | 5.6 |
-| SPL / magnetic-tape.spl | Fuzzlab / Keys on old tape | -0.46 | 0.25 | 0.78 | -4.3 |
-| SPL / one-cell.spl | Fuzzlab / Pinched gate | -0.35 | 0.29 | 0.06 | -4.7 |
-| SPL / patch-bass-split.spl | Fuzzlab / Keep the bottom | -11.78 | -10.43 | -12.90 | -2.1 |
-| SPL / patch-cab-sim.spl | Fuzzlab / Three guitars | -16.41 | -19.18 | -10.23 | -0.3 |
-| SPL / patch-dirt-box.spl | Fuzzlab / Soft edge | -5.44 | -8.03 | -7.83 | -3.9 |
-| SPL / thick-bass.spl | Fuzzlab / Bass growl | 4.27 | 2.78 | 2.72 | -3.9 |
-| SPL / diode-wdf.spl | Fuzzlab / Reactive pair | 0.77 | -2.00 | -1.19 | -9.8 |
-| SPL / filter.spl | Filterlab / Sweep in time | -0.43 | -0.54 | -0.44 | -8.0 |
-| SPL / formant.spl | Filterlab / Vowel centre | 11.46 | 13.40 | 9.32 | 14.5 |
+| MULTIMODE / RESONATOR | Filterlab / Single filter / Resonate | 0.02 | -0.26 | -0.17 | -12.1 |
+| MULTIMODE / FOLD 24 | Filterlab / Single filter / Fold 24 | -0.00 | -0.00 | -0.00 | -25.5 |
+| MULTIMODE / RING 24 | Filterlab / Single filter / Ring | -0.04 | 0.01 | -0.01 | -8.2 |
+| MULTIMODE / CHAOS | Filterlab / Single filter / Coupled | 0.06 | 0.00 | -0.00 | -21.7 |
+| MULTIMODE / FM CUT | Filterlab / Single filter / FM | 0.00 | -0.00 | -0.00 | -26.3 |
+| MULTIMODE / CRUSH 24 | Filterlab / Single filter / Crushed | 0.16 | 0.06 | -0.03 | -15.0 |
+| MULTIMODE / CHIP 12 | Filterlab / Single filter / Chip | 0.08 | 0.05 | -0.03 | -6.6 |
+| MULTIMODE / LED 12 | Filterlab / Single filter / Light | 0.02 | -0.02 | -0.05 | -17.1 |
+| MULTIMODE / BUTTER | Filterlab / Single filter / Steep | -0.09 | -0.09 | -0.25 | -10.0 |
+| MULTIMODE / RIPPLE | Filterlab / Single filter / Ripple | 0.00 | -0.00 | -0.01 | -20.9 |
+| MULTIMODE / ELLIPTIC | Filterlab / Single filter / Elliptic | 0.00 | -0.00 | -0.02 | -22.5 |
+| MULTIMODE / SCREAM 12 | Filterlab / Single filter / Scream | -0.00 | -0.00 | -0.00 | -26.2 |
+| SPL / crusher.spl | Fuzzlab / Old converter | -6.53 | -6.13 | -6.27 | -3.7 |
+| SPL / drive.spl | Fuzzlab / Soft edge | -8.44 | -10.83 | -10.45 | -2.6 |
+| SPL / exciter.spl | Fuzzlab / Bright air | -1.12 | -0.63 | -0.66 | -4.1 |
+| SPL / folder-2x.spl | Fuzzlab / Fold back | -6.59 | -8.97 | -8.71 | -3.0 |
+| SPL / folder.spl | Fuzzlab / Fold back | -12.39 | -13.48 | -13.10 | -1.5 |
+| SPL / fuzz-2x.spl | Fuzzlab / Soft edge | -13.82 | -16.87 | -16.81 | -1.2 |
+| SPL / half-squash.spl | Fuzzlab / One side | 1.43 | 2.01 | 2.07 | -2.1 |
+| SPL / lo-fi.spl | Fuzzlab / Small radio | 3.39 | 1.24 | -2.09 | 5.7 |
+| SPL / magnetic-tape.spl | Fuzzlab / Keys on old tape | -0.83 | 0.37 | 0.82 | -7.6 |
+| SPL / one-cell.spl | Fuzzlab / Pinched gate | -0.29 | 0.30 | 0.06 | -9.1 |
+| SPL / patch-bass-split.spl | Fuzzlab / Keep the bottom | -11.75 | -10.44 | -12.90 | -1.6 |
+| SPL / patch-cab-sim.spl | Fuzzlab / Three guitars | -16.18 | -19.85 | -10.59 | -0.5 |
+| SPL / patch-dirt-box.spl | Fuzzlab / Soft edge | -5.37 | -8.04 | -7.83 | -4.4 |
+| SPL / thick-bass.spl | Fuzzlab / Bass growl | 4.31 | 2.80 | 2.71 | -4.1 |
+| SPL / diode-wdf.spl | Fuzzlab / Reactive pair | 0.86 | -1.84 | -1.09 | -6.7 |
+| SPL / filter.spl | Filterlab / Sweep in time | -0.38 | -0.64 | 0.49 | -7.7 |
+| SPL / formant.spl | Filterlab / Vowel centre | 11.50 | 13.40 | 9.32 | 14.5 |
 | SPL / line-enhancer.spl | Filterlab / Soft hands | 0.75 | 0.17 | 1.02 | -5.4 |
-| SPL / lowpass.spl | Filterlab / Single filter | 0.13 | 0.15 | 0.40 | -20.9 |
-| SPL / ota-filter.spl | Filterlab / Ducking chords | 1.52 | -0.42 | -2.47 | -0.6 |
-| SPL / patch-auto-wah.spl | Filterlab / Pedal down | -7.94 | -5.17 | -6.63 | 0.8 |
+| SPL / lowpass.spl | Filterlab / Single filter | 0.13 | 0.15 | 0.40 | -22.6 |
+| SPL / ota-filter.spl | Filterlab / Ducking chords | 0.75 | -0.15 | -2.54 | -0.6 |
+| SPL / patch-auto-wah.spl | Filterlab / Pedal down | -7.45 | -6.27 | -6.65 | 0.8 |
 | SPL / patch-isolator.spl | Filterlab / Flat | 0.04 | 0.01 | 0.01 | 3.7 |
-| SPL / patch-steep-band.spl | Filterlab / Steep window | -8.79 | -13.05 | -11.34 | -0.1 |
-| SPL / wah.spl | Filterlab / Pedal down | 2.49 | 5.98 | 5.01 | 4.5 |
-| SPL / zdf-filter.spl | Filterlab / Single filter | 0.20 | 0.03 | 0.06 | -26.5 |
-| SPL / zdf-ladder.spl | Filterlab / Four poles | 1.40 | 2.08 | 2.66 | 1.8 |
-| SPL / tape.spl | Fuzzlab / Keys on old tape | 0.59 | -0.25 | 0.59 | 5.2 |
-| SPL / vhs.spl | Fuzzlab / Worn groove | 0.87 | 0.73 | 0.49 | 3.9 |
-| SPL / smoother.spl | Filterlab / Soft hands | 0.18 | 0.13 | 0.02 | -9.7 |
-| SPL / vinyl.spl | Fuzzlab / Worn groove | 0.39 | 0.72 | 0.65 | 4.1 |
+| SPL / patch-steep-band.spl | Filterlab / Steep window | -8.92 | -13.45 | -12.04 | 0.1 |
+| SPL / wah.spl | Filterlab / Pedal down | 2.98 | 4.88 | 5.00 | 3.4 |
+| SPL / zdf-filter.spl | Filterlab / Single filter | 0.20 | 0.03 | 0.05 | -28.6 |
+| SPL / zdf-ladder.spl | Filterlab / Four poles | 1.42 | 2.08 | 2.64 | 1.8 |
+| SPL / tape.spl | Fuzzlab / Keys on old tape | 0.22 | -0.13 | 0.62 | 5.0 |
+| SPL / vhs.spl | Fuzzlab / Worn groove | 0.94 | 0.80 | 0.54 | 3.8 |
+| SPL / smoother.spl | Filterlab / Soft hands | 0.18 | 0.14 | 0.02 | -9.7 |
+| SPL / vinyl.spl | Fuzzlab / Worn groove | 0.46 | 0.79 | 0.70 | 4.1 |

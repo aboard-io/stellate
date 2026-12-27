@@ -2,11 +2,9 @@
 // smoothed so nothing clicks). (The master STUTTER is REMIX's, Remix.h.) Memory is allocated in prepare(); process() does not allocate.
 #pragma once
 #include "Weather.h"
-#include "Moth.h"
 #include "AdvanceNotice.h"
 #include "Pitch.h"
 #include "SurgicalEq.h"
-#include "Aquarium.h"
 #include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
@@ -91,8 +89,6 @@ public:
         delete linesStore.exchange(nullptr);
         delete ringStore.exchange(nullptr);
         delete ringSpent;
-        delete aqStore.exchange(nullptr);
-        delete mothStore.exchange(nullptr);
         delete surgicalStore.exchange(nullptr);
         delete fixStore.exchange(nullptr);
         delete noticeStore.exchange(nullptr);
@@ -139,8 +135,6 @@ public:
     void provisionLib(int insType);
     void provisionSteps(const InsertSlot& s); // (a CAMSHAFT: what its lanes run on)
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
-    AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
-    bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
         if (s.type == INS_SURGICAL && !s.on) {
@@ -171,15 +165,8 @@ public:
     }
     void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
-    void tapGlass() { tapped = true; }
-    MothReport mothNow() const { return moth ? moth->view : MothReport{}; }
-    void lamp(int hz) { hand = hz; }
     int shadows() const { return notices ? notices->shadows() : 0; }
-    bool hasMoth() const { return mothAsked.load(); }
     WeatherReport weatherNow() const { return weather.sky; }
-    // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
-    void postAct(int what, int a, int b) { if (type == INS_POST && libs[INS_POST - INS_HALL16]) libs[INS_POST - INS_HALL16]->act(what, a, b); }
-    const post::Report* postReport() const { return type == INS_POST && libs[INS_POST - INS_HALL16] ? libs[INS_POST - INS_HALL16]->report() : nullptr; }
     const mc::Machine* machine() const { return mcm.get(); }
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
@@ -197,7 +184,7 @@ public:
     bool hasPack() const { return pks != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
     int latency() const { return lat; }
-    // (a rack's module, UnitFx.cpp) has it something still to give after a silence: a POST OFFICE's letters
+    // (a rack's module, UnitFx.cpp) has it something still to give after a silence
     bool waiting() const { return fxl::isLib(type) && libs[fxl::place(type)] && libs[fxl::place(type)]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
@@ -279,20 +266,12 @@ private:
     std::unique_ptr<AdvanceNotice> notices;
     std::atomic<AdvanceNotice*> noticeStore { nullptr };
     AdvanceNotice* noticeMade = nullptr; // (the same one, as the thread that made it knows it)
-    std::unique_ptr<Moth> moth;
-    std::atomic<Moth*> mothStore { nullptr };
-    std::atomic<bool> mothAsked { false };
-    int hand = 0;
-    std::unique_ptr<Aquarium> aquarium;
-    std::atomic<Aquarium*> aqStore { nullptr };
-    std::atomic<bool> aqAsked { false };
-    bool tapped = false;
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;
     float labDry[2][64]{};
     double labBridge[2]{};
-    int labAt=0;
+    int labAt=0, labLead=-1;
     bool labAsleep=false;
     // its parameters as the last block left them: when they move (a route, a lane, a perform move), a block glides from
     // there (per sample, a filter's coefficients every 16), and a synced rate's change keeps the phase where it is

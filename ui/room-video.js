@@ -1026,6 +1026,16 @@
               { icon: 'bin' }
             ),
           l.length > 0 && everyScene(o),
+          window.S88C.can('visualLab.open', { i: now().i, id: o.id }) &&
+            button(
+              msg('visual-open-here'),
+              'visualLab',
+              () => {
+                window.S88C.exec('visualLab.open', { i: now().i, id: o.id });
+                g.enter('lab:visuals');
+              },
+              { icon: 'vidWaves' }
+            ),
           x &&
             !!window.S88VideoFx.names?.().includes(x.type) &&
             !window.S88VideoFx.ready() &&

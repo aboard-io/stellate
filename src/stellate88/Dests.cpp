@@ -280,6 +280,15 @@ std::vector<DestDef> build() {
     for (int i = 0; i < destsTabled; ++i)
         for (int q = TABLED; q < insertCapacity; ++q)
             put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INS, 0, q, 0, false, "INSERT" }, "INSERT " + std::to_string(i + 1) + " P" + std::to_string(q + 1), "INSERTS", i, 0);
+    // THE STAGE (Stage.h; appended, the indexes above hold): how far back a strip stands, the stage's four, and where the buses and the pads stand
+    static const char* const STAGE[5] = { "DEPTH", "STAGE SIZE", "STAGE WALLS", "STAGE LISTENER", "STAGE MIX" };
+    for (int k = 0; k < 5; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_STAGE, 0, 0, 0, false, "STAGE" }, STAGE[k], k ? "EFFECTS" : "TRACK/MIX", k, 0);
+    for (int k = 0; k < numBuses; ++k) {
+        const std::string g = std::string("BUS ") + char('A' + k);
+        put({ "", "", DS_TRACK, DC_LIN, -100, 100, F_T_BUSPLACE, 0, 0, 0, false, "STAGE" }, g + " PAN", "EFFECTS", k, 0);
+        put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_BUSPLACE, 0, 1, 0, false, "STAGE" }, g + " DEPTH", "EFFECTS", k, 0);
+    }
+    for (int k = 0; k < maxPads; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_PADDEPTH, 0, 0, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " DEPTH", "PADS", k, 0);
     return d;
 }
 } // namespace
@@ -358,6 +367,10 @@ int padStripDest(int pad) {
     static const int first = destIndex("PAD 1 LEVEL"), more = destIndex("PAD 9 LEVEL");
     return pad < 8 ? first + std::max(pad, 0) * 5 : more + (std::min(pad, maxPads - 1) - 8) * 5;
 }
+
+int stageDest(int k) { static const int first = destIndex("DEPTH"); return first + k; }
+int busPlaceDest(int bus) { static const int first = destIndex("BUS A PAN"); return first + bus * 2; }
+int padDepthDest(int pad) { static const int first = destIndex("PAD 1 DEPTH"); return first + std::clamp(pad, 0, maxPads - 1); }
 
 int padDrumDest(int pad) {
     static const int first = destIndex("PAD 1 TUNE");
@@ -560,7 +573,8 @@ float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane,
 void resolveDests(Track& tr) {
     tr.nGenV = 0;
     tr.genT = tr.labMoves = false;
-    tr.sendMoves = tr.busMoves = 0;
+    tr.sendMoves = tr.busMoves = tr.placeMoves = 0;
+    tr.stageMoves = false;
     tr.nCodeLane = 0;
     tr.genSimd = true;
     tr.moreDests = 0;
@@ -576,7 +590,7 @@ void resolveDests(Track& tr) {
             }
             tr.moreDests = std::max(tr.moreDests, (k - destsTabled + 1) * destsAnInsert);
         }
-        if (D.scope == DS_TRACK) { tr.genT = true; if (D.field == F_T_SEND) tr.sendMoves |= 1u << D.op; if (D.field == F_T_FXP) tr.busMoves |= 1u << D.op; return -1; }
+        if (D.scope == DS_TRACK) { tr.genT = true; if (D.field == F_T_SEND) tr.sendMoves |= 1u << D.op; if (D.field == F_T_FXP) tr.busMoves |= 1u << D.op; if (D.field == F_T_BUSPLACE) tr.placeMoves |= 1u << D.op; if (D.field == F_T_STAGE && D.op > 0) tr.stageMoves = true; return -1; }
         for (int j = 0; j < tr.nGenV; ++j) if (tr.genV[j] == d) return j;
         if (tr.nGenV >= Track::maxGen) return -1;
         // the SIMD lanes read an operator's FB and X (an FM operator's shape) and the patch's WIDTH from one voice's patch

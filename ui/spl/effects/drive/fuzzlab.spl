@@ -452,7 +452,7 @@ effect FUZZLAB
   preset "Room microphones" {JOIN: 25, BALANCE: 28, KIND2: 18, AMOUNT2: 22, KIND3: 89, AMOUNT3: 70, OUTPUT: 48}
   preset "Three guitars" {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}
   preset "Open combo" {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 92, KIND3: 4, OUTPUT: 57}
-  preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 22, OUTPUT: 41}
+  preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 36, OUTPUT: 41}
   preset "Glass bell" {KIND1: 21, KIND2: 43, AMOUNT2: 42, OUTPUT: 38.5}
   preset "Soft edge" {DRIVE: 61, BITE: 25, TOUCH: 50, KIND1: 4, OUTPUT: 42.5}
   preset "Pinched gate" {KIND1: 54, AMOUNT1: 28, OUTPUT: 41.5}

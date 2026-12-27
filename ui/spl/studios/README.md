@@ -61,7 +61,7 @@ A step is `step(goal, show, ask, check, recap)`. `show` is what the room does on
 
 | Surface | For | Its steps |
 | --- | --- | --- |
-| `rack` | A modular synth and its sequencer | `step`. See [East Coast](east-coast.spl), [Horns](horns.spl) |
+| `rack` | A modular synth and its sequencer | `step`. See [Horns](horns.spl) |
 | `counterpoint` | Two voices on a staff | [Fux](fux.spl) |
 | `ear` | A question and two or three big buttons | `earstep`. See [Ear Training](ear.spl) |
 | `mix` | A playing song with its faders down | `mixstep`. See [Mix](mix.spl) |
@@ -70,7 +70,6 @@ A step is `step(goal, show, ask, check, recap)`. `show` is what the room does on
 | `melody` | A tune over four chords | `tunestep`, `tunehear`. See [Melody](melody.spl) |
 | `dj` | Two decks and a mixer | `djstep`. See [DJ](dj.spl) |
 | `tape` | A tape machine | `tapestep`, `tapelisten`, `tapehear`. See [Tape](tape.spl) |
-| `cube` | A space of sounds or chords | `cubestep`. See [Cubes](cubes.spl) |
 | `dnb` | A break and a bass | `phasestep`. See [Drum and Bass](drum-and-bass.spl) |
 
 The library has a comment over each function that says what it takes. A new surface is code: its rules go in `A.roomKinds`, as in [room-surfaces.js](../../os/app/room-surfaces.js), and its page in `S88LessonRoom.views`, as in [lesson-views.js](../../lesson-views.js).

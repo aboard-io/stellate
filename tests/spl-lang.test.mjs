@@ -156,7 +156,7 @@ await T('verifier: passes real shipped effect, instrument, studio, and genre roo
   for (const rel of [
     'ui/spl/effects/vinyl.spl',
     'ui/spl/instruments/struck-string.spl',
-    'ui/spl/studios/east-coast.spl',
+    'ui/spl/studios/horns.spl',
     'ui/spl/studios/melody.spl',
     'ui/spl/studios/genres.spl',
   ]) {

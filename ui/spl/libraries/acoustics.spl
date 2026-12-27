@@ -1,0 +1,61 @@
+# ACOUSTICS, part of SPL's standard library: steps for physical-modeling acoustics lessons
+# (ui/spl/studios/theory-acoustics/*.spl). The surface "acoustics" (ui/os/app/acoustics-room.js) loads real
+# Stellate physical models and lets learners shape excitation, contact point, damping, bore, hammer, or formants.
+#   use "room"
+#   use "acoustics"
+
+# set a physical parameter K within [LO, HI]; TO is where Show me sets it
+def ac_range(goal, ask, model, k, lo, hi, to, recap, note)
+  return {
+    goal: goal, ask: ask, model: model, move: [k],
+    to: {model: model, k: k, v: to},
+    show: [{do: "answer"}],
+    check: {ac_within: {k: k, lo: lo, hi: hi}},
+    recap: recap,
+    note: note
+  }
+end
+
+# switch between two or more modeled instruments and compare them
+def ac_compare(goal, ask, model, models, recap, note)
+  return {
+    goal: goal, ask: ask, model: model, models: models, move: [],
+    show: [{do: "compare"}],
+    check: {ac_compared: len(models)},
+    recap: recap,
+    note: note
+  }
+end
+
+# shape at least N physical parameters freely to explore the model's acoustic space
+def ac_explore(goal, ask, model, ks, n, recap, note)
+  return {
+    goal: goal, ask: ask, model: model, move: ks,
+    show: [],
+    check: {ac_moved: n},
+    recap: recap,
+    note: note
+  }
+end
+
+# the last step: the instrument, as it is now, goes into the open song
+def ac_keep(ask, model, recap)
+  return {
+    goal: "Keep your instrument", ask: ask, model: model, keep: true, move: [],
+    show: [],
+    check: {ac_kept: true},
+    recap: recap
+  }
+end
+
+# what a step begins from: {posY: 100}
+def ac_at(s, vals)
+  s.start = vals
+  return s
+end
+
+# a step with a tune of its own: "open" or "chord" (PHRASES in ui/os/app/acoustics-room.js)
+def ac_tune(s, name)
+  s.tune = name
+  return s
+end

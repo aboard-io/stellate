@@ -21,7 +21,6 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `effect/third-copy` | An office copier for a bar of music. | The phase is kept where the picture is whole. Not watery: prove that before drawing the copier. |
 | `effect/advance-notice` | The shadow that a drum throws before itself. | Without damage the round trip is silence. Printed first; live, its lateness is told to the mixer. |
 | `sketch/handwriting` | Write, and hear the pen; it plays again in time. | Strokes and lifts are kept with their times. The squeal is kept from hurting. |
-| `sketch/fork` | A sound slid over itself finds the scale that suits it. | Any model or take. Strong places marked, weak ones shown as weak. Attack and tail may differ. Writes to the Tuning room. |
 | `model/loose-screw` | One fault, offered to every model: a part that touches from one side. | Passive, inside the energy accounts, checked at its extremes on hundreds of notes. Tight, it changes nothing. |
 | `game/lost-property` | People describe a sound badly; you find it. | After the Synth Book records. Ten customers. Any sound that meets the measure is accepted. No marks. |
 

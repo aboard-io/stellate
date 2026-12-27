@@ -10490,7 +10490,7 @@
   "group": "Libraries",
   "number": "7.75",
   "path": "ref/lib-room",
-  "cells": 112,
+  "cells": 102,
   "heads": [
    {
     "id": "cable",
@@ -10823,46 +10823,6 @@
    {
     "id": "chordstep",
     "text": "chordstep"
-   },
-   {
-    "id": "cubeshow",
-    "text": "cubeshow"
-   },
-   {
-    "id": "point-moved",
-    "text": "point_moved"
-   },
-   {
-    "id": "path-drawn",
-    "text": "path_drawn"
-   },
-   {
-    "id": "axis-wrapped",
-    "text": "axis_wrapped"
-   },
-   {
-    "id": "read-stepped",
-    "text": "read_stepped"
-   },
-   {
-    "id": "lfo-bent",
-    "text": "lfo_bent"
-   },
-   {
-    "id": "chords-walked",
-    "text": "chords_walked"
-   },
-   {
-    "id": "density-swept",
-    "text": "density_swept"
-   },
-   {
-    "id": "chip-ticked",
-    "text": "chip_ticked"
-   },
-   {
-    "id": "cubestep",
-    "text": "cubestep"
    },
    {
     "id": "arrange",
@@ -15306,20 +15266,8 @@
   "group": "Commands",
   "number": "7.116",
   "path": "ref/cmd-insert",
-  "cells": 42,
+  "cells": 29,
   "heads": [
-   {
-    "id": "aquarium-set",
-    "text": "aquarium.set"
-   },
-   {
-    "id": "aquarium-tap",
-    "text": "aquarium.tap"
-   },
-   {
-    "id": "aquarium-use",
-    "text": "aquarium.use"
-   },
    {
     "id": "insert-add",
     "text": "insert.add"
@@ -15413,18 +15361,6 @@
     "text": "insert.wander"
    },
    {
-    "id": "moth-lamp",
-    "text": "moth.lamp"
-   },
-   {
-    "id": "moth-set",
-    "text": "moth.set"
-   },
-   {
-    "id": "moth-use",
-    "text": "moth.use"
-   },
-   {
     "id": "notice-hear",
     "text": "notice.hear"
    },
@@ -15453,34 +15389,6 @@
     "text": "notice.use"
    },
    {
-    "id": "post-bell",
-    "text": "post.bell"
-   },
-   {
-    "id": "post-do",
-    "text": "post.do"
-   },
-   {
-    "id": "post-move",
-    "text": "post.move"
-   },
-   {
-    "id": "post-nextdoor",
-    "text": "post.nextDoor"
-   },
-   {
-    "id": "post-put",
-    "text": "post.put"
-   },
-   {
-    "id": "post-snail",
-    "text": "post.snail"
-   },
-   {
-    "id": "post-use",
-    "text": "post.use"
-   },
-   {
     "id": "weather-set",
     "text": "weather.set"
    },
@@ -15506,16 +15414,8 @@
   "group": "Commands",
   "number": "7.117",
   "path": "ref/cmd-labs",
-  "cells": 143,
+  "cells": 141,
   "heads": [
-   {
-    "id": "ants-keep",
-    "text": "ants.keep"
-   },
-   {
-    "id": "ants-plan",
-    "text": "ants.plan"
-   },
    {
     "id": "chalk-change",
     "text": "chalk.change"
@@ -15853,22 +15753,6 @@
     "text": "filmLab.unmark"
    },
    {
-    "id": "fork-chord",
-    "text": "fork.chord"
-   },
-   {
-    "id": "fork-scale",
-    "text": "fork.scale"
-   },
-   {
-    "id": "fork-set",
-    "text": "fork.set"
-   },
-   {
-    "id": "fork-use",
-    "text": "fork.use"
-   },
-   {
     "id": "game-make",
     "text": "game.make"
    },
@@ -15911,46 +15795,6 @@
    {
     "id": "glitchlab-source",
     "text": "glitchLab.source"
-   },
-   {
-    "id": "graphical-cell",
-    "text": "graphical.cell"
-   },
-   {
-    "id": "graphical-choose",
-    "text": "graphical.choose"
-   },
-   {
-    "id": "graphical-clear",
-    "text": "graphical.clear"
-   },
-   {
-    "id": "graphical-discs",
-    "text": "graphical.discs"
-   },
-   {
-    "id": "graphical-keep",
-    "text": "graphical.keep"
-   },
-   {
-    "id": "graphical-play",
-    "text": "graphical.play"
-   },
-   {
-    "id": "graphical-put",
-    "text": "graphical.put"
-   },
-   {
-    "id": "graphical-rhythmicon",
-    "text": "graphical.rhythmicon"
-   },
-   {
-    "id": "graphical-stop",
-    "text": "graphical.stop"
-   },
-   {
-    "id": "graphical-wipe",
-    "text": "graphical.wipe"
    },
    {
     "id": "hand-lane",
@@ -16023,30 +15867,6 @@
    {
     "id": "life-stop",
     "text": "life.stop"
-   },
-   {
-    "id": "mishear-again",
-    "text": "mishear.again"
-   },
-   {
-    "id": "mishear-how",
-    "text": "mishear.how"
-   },
-   {
-    "id": "mishear-keep",
-    "text": "mishear.keep"
-   },
-   {
-    "id": "mishear-keepall",
-    "text": "mishear.keepAll"
-   },
-   {
-    "id": "mishear-line",
-    "text": "mishear.line"
-   },
-   {
-    "id": "mishear-move",
-    "text": "mishear.move"
    },
    {
     "id": "newschool-move",
@@ -16187,6 +16007,74 @@
    {
     "id": "videotape-set",
     "text": "videotape.set"
+   },
+   {
+    "id": "visuallab-add",
+    "text": "visualLab.add"
+   },
+   {
+    "id": "visuallab-choose",
+    "text": "visualLab.choose"
+   },
+   {
+    "id": "visuallab-clear",
+    "text": "visualLab.clear"
+   },
+   {
+    "id": "visuallab-keep",
+    "text": "visualLab.keep"
+   },
+   {
+    "id": "visuallab-look",
+    "text": "visualLab.look"
+   },
+   {
+    "id": "visuallab-mark",
+    "text": "visualLab.mark"
+   },
+   {
+    "id": "visuallab-moves",
+    "text": "visualLab.moves"
+   },
+   {
+    "id": "visuallab-new",
+    "text": "visualLab.new"
+   },
+   {
+    "id": "visuallab-on",
+    "text": "visualLab.on"
+   },
+   {
+    "id": "visuallab-open",
+    "text": "visualLab.open"
+   },
+   {
+    "id": "visuallab-put",
+    "text": "visualLab.put"
+   },
+   {
+    "id": "visuallab-remove",
+    "text": "visualLab.remove"
+   },
+   {
+    "id": "visuallab-set",
+    "text": "visualLab.set"
+   },
+   {
+    "id": "visuallab-shift",
+    "text": "visualLab.shift"
+   },
+   {
+    "id": "visuallab-source",
+    "text": "visualLab.source"
+   },
+   {
+    "id": "visuallab-strip",
+    "text": "visualLab.strip"
+   },
+   {
+    "id": "visuallab-unmark",
+    "text": "visualLab.unmark"
    },
    {
     "id": "west-choose",
@@ -20790,7 +20678,7 @@
   "group": "Commands",
   "number": "7.142",
   "path": "ref/cmd-video",
-  "cells": 145,
+  "cells": 146,
   "heads": [
    {
     "id": "film-add",
@@ -20807,6 +20695,10 @@
    {
     "id": "film-fx",
     "text": "film.fx"
+   },
+   {
+    "id": "film-fxmove",
+    "text": "film.fxMove"
    },
    {
     "id": "film-grade",
@@ -22934,16 +22826,8 @@
     "sub": 1
    },
    {
-    "id": "the-post-office",
-    "text": "The post office"
-   },
-   {
     "id": "weather",
     "text": "Weather"
-   },
-   {
-    "id": "the-aquarium",
-    "text": "The aquarium"
    },
    {
     "id": "handwriting",
@@ -22960,14 +22844,6 @@
     "sub": 1
    },
    {
-    "id": "fork",
-    "text": "Fork"
-   },
-   {
-    "id": "the-moth",
-    "text": "The moth"
-   },
-   {
     "id": "third-copy",
     "text": "Third Copy"
    },
@@ -22978,14 +22854,6 @@
    {
     "id": "stoats",
     "text": "Stoats"
-   },
-   {
-    "id": "ant-farm",
-    "text": "Ant Farm"
-   },
-   {
-    "id": "bad-translator",
-    "text": "Bad Translator"
    },
    {
     "id": "controls",
@@ -23814,7 +23682,7 @@
   "group": "Reference Tables",
   "number": "9.14",
   "path": "ref/ref-inserts",
-  "cells": 72,
+  "cells": 69,
   "heads": [
    {
     "id": "trance-gate",
@@ -24057,24 +23925,12 @@
     "text": "AMP"
    },
    {
-    "id": "post-office",
-    "text": "POST OFFICE"
-   },
-   {
     "id": "ext-hw",
     "text": "EXT HW"
    },
    {
     "id": "weather",
     "text": "WEATHER"
-   },
-   {
-    "id": "aquarium",
-    "text": "AQUARIUM"
-   },
-   {
-    "id": "moth",
-    "text": "MOTH"
    },
    {
     "id": "pitch-fix",

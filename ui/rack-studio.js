@@ -121,7 +121,7 @@ function closeMore(focus = false) {
   if (focus) backMore();
 }
 function tabsHtml() {
-  if (state.only || state.cab) return '';
+  if (state.only) return '';
   const items = cabinetsOf().map(c =>
     `<button type="button" class="rk-tab" data-rk-tab="${c.id}" aria-pressed="${state.tab === c.id}">${esc(c.title)}</button>`
   ).join('');
@@ -422,7 +422,7 @@ function barHtml(rack) {
   const hasJuice = nowRack.whole.nodes.some(n => n.mod && !state.wholes.some(q => q.place && q.name === n.mod));
 
   // (the page's own heading has the name already: the key says what it opens, and a track that is called after it says only which it is)
-  const headed = !state.only && !state.cab && !(state.tab === 'eurorack' && !g.case) && !!now;
+  const headed = !state.only && !(state.tab === 'eurorack' && !g.case) && !!now;
   const patchBtn = `<button type="button" class="pl-b rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="${esc(msg('rack-studio-patch') + (now ? ': ' + now.title : ''))}"><span>${esc(now && !headed ? now.title : msg('rack-studio-patch'))}</span><i aria-hidden="true">▾</i></button>`;
   const trackPick = `<label class="rkb-lbl rkb-track">${sameName((s.tracks[state.track] || {}).name) ? '' : `<span class="rkb-word">${esc(msg('rack-studio-track'))}</span>`}<select class="pl-pick" data-rk-sel="track" aria-label="${esc(msg('rack-studio-track'))}" title="${esc(msg('rack-studio-track'))}">${tracks}</select></label>`;
   const addBtn = CP().buttons(['modules']);
@@ -1142,7 +1142,7 @@ function openLab(mod) {
       const next=now.whole.cube?root.S88RackCube.put(now.whole,graph,CU().state.corner):graph;
       const r=root.S88RackTracks.change(song(),track,next);
       if (r.error) { say(r.error,true); return false; }
-      return Doc().dispatch(r.ops,{label:start.type,merge});
+      return root.S88App.editBy(r.ops, start.type, merge);
     }
   });
 }
@@ -1234,7 +1234,7 @@ function bindPage(el, only) {
 /** the page in CONTAINER: called at each of the Studio's own draws, so it draws again only when the song's rack has changed */
 function mount(container, host) {
   if (!container) return;
-  state.card = false; state.cab = ''; state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
+  state.card = false; state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
   if (!same) { stand(); if (state.only) state.tab = 'eurorack'; state.only = false; state.room = false; state.more = false; draw(); ready().then(() => { if (state.tab === 'eurorack') { const t = casedTrack(); if (t >= 0) { state.track = t; found(); } } draw(); }, () => {}); return; }
   refresh();
 }
@@ -1257,8 +1257,7 @@ function refresh(why) {
 }
 /** what this page shows, for the address: each rack has one of its own, and the page of a cabinet says which patch it is on */
 const stand = () => root.S88Rooms?.stand({
-  view: () => state.cab && state.rack !== state.cab ? state.rack : '',
-  shows: () => state.cab || state.only ? '' : state.tab === 'eurorack' && !rackNow()?.graph.case ? 'sys:eurorack' : state.rack ? 'rack:' + state.rack : '',
+  shows: () => state.only ? '' : state.tab === 'eurorack' && !rackNow()?.graph.case ? 'sys:eurorack' : state.rack ? 'rack:' + state.rack : '',
   go: id => { if (state.data?.racks.some(r => r.id === id)) mountRack(id); else ready().then(() => mountRack(id)); },
 });
 /** the track with a case in it: this page's own, or the first */
@@ -1270,22 +1269,14 @@ const PAGE = { state, stale: c => stale(c), rackNow, edit, addModule, panelHtml,
 /** track T's rack in an instrument's window: its own page, without the other racks */
 function mountTrack(container, t, host) {
   if (state.el === container && state.only && state.track === t && state.card === !!host?.card && container.querySelector('.rk-page')) { refresh(); return; }
-  Object.assign(state, { card: !!host?.card, cab: '', el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
+  Object.assign(state, { card: !!host?.card, el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   ready().then(() => { if (state.el !== container) return; const at = root.S88RackTracks.rackOf(song(), t), it = at && state.data.racks.find(r => r.design === at.e.name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
-}
-/** a cabinet as a page of its own (ui/buchla-100.js): rack ID and its other patches, without the other cabinets */
-function mountCabinet(container, id, host) {
-  if (state.el === container && state.cab === id && container.querySelector('.rk-page')) { refresh(); return; }
-  Object.assign(state, { card: false, el: container, host, only: false, room: false, cab: id, tab: id, more: false, status: '', seen: null });
-  container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
-  stand();
-  return ready().then(() => { const s = song(), t = s.tracks.findIndex((_, i) => { const at = R().rackAt(s, i), it = at && state.data.racks.find(r => r.design === s.micro[at.design].name); return it && it.cabinet === id && (state.rack = it.id); }); if (t < 0) return mountRack(id); state.track = t; draw(); return true; });
 }
 /** a rack file opened as a module (SYS > MODULES, SYSTEM's RUN, #/open/room/ID): the same page, with it on its track */
 function mountRoom(container, id, host) {
   if (state.el === container && state.room === id && container.querySelector('.rk-page')) { mount(container, host); return; }
-  state.card = false; state.cab = ''; state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.more = false; state.status = ''; state.seen = null;
+  state.card = false; state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.more = false; state.status = ''; state.seen = null;
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   mountRack(id);
   stand();
@@ -1310,5 +1301,5 @@ const panels = graph => {
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
-root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
+root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);
