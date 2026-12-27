@@ -3,7 +3,7 @@
 // compressor, drive, and master mix controls. Supports A/B bypass, track solo, and mono compatibility check.
 (function () {
 'use strict';
-const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc, L = window.S88L;
+const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, L = window.S88L;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const wait = (/** @type {number} */ ms) => A.roomWait(ms);
@@ -77,7 +77,7 @@ function setInsert(/** @type {number} */ t, /** @type {string} */ type, /** @typ
   ins.p[knob] = v;
   if (type === 'DRIVE') ins.p[3] = Math.round(driveLevel(v));
   ins.on = type === 'DRIVE' && !v ? 0 : 1; // (Drive at nothing is no Drive)
-  Doc.dispatch([O.set(['tracks', t, 'inserts', slot], ins), ...(type === 'COMPRESSOR' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
+  A.roomDispatch([O.set(['tracks', t, 'inserts', slot], ins), ...(type === 'COMPRESSOR' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
 }
 /** track T with DOWN dB off its gain as it began @returns {any[]} */
 function trimmed(/** @type {number} */ t, /** @type {number} */ down) {
@@ -109,10 +109,10 @@ function writeVal(/** @type {number} */ t, /** @type {string} */ k, /** @type {n
   if (st.bypass && !['level', 'pan', 'send', 'width'].includes(k)) hearBypass(false);
   if (st.mono && ['pan', 'width'].includes(k)) hearMono(false);
   const v = k === 'ceiling' ? clamp(Math.round(raw * 2) / 2, def.lo, def.hi) : clamp(Math.round(raw), def.lo, def.hi);
-  if (def.scope === 'mix') Doc.dispatch([O.set(['mix'], { ...copy(mixNow()), [k]: v })], { label });
-  else if (k === 'level' || k === 'pan') Doc.dispatch([O.set(['tracks', t, k], v)], { label });
-  else if (k === 'send') Doc.dispatch([O.set(['tracks', t, 'sends'], [v].concat((tr.sends || []).slice(1)))], { label });
-  else if (EQ_FIELD[k]) Doc.dispatch([O.set(['tracks', t, 'eq'], { ...copy(tr.eq || M.EQ_DEFAULTS()), on: 1, [EQ_FIELD[k]]: v })], { label });
+  if (def.scope === 'mix') A.roomDispatch([O.set(['mix'], { ...copy(mixNow()), [k]: v })], { label });
+  else if (k === 'level' || k === 'pan') A.roomDispatch([O.set(['tracks', t, k], v)], { label });
+  else if (k === 'send') A.roomDispatch([O.set(['tracks', t, 'sends'], [v].concat((tr.sends || []).slice(1)))], { label });
+  else if (EQ_FIELD[k]) A.roomDispatch([O.set(['tracks', t, 'eq'], { ...copy(tr.eq || M.EQ_DEFAULTS()), on: 1, [EQ_FIELD[k]]: v })], { label });
   else if (k in COMP_KNOB) setInsert(t, 'COMPRESSOR', COMP_KNOB[k], v, label);
   else if (k === 'drive') setInsert(t, 'DRIVE', 0, v, label);
   st.moved.add(k);
@@ -129,7 +129,7 @@ function hearBypass(/** @type {boolean} */ on) {
   });
   if (on) { st.savedMix = { ...st.savedMix, glue: mix.glue, limiter: mix.limiter }; Object.assign(mix, { glue: 0, limiter: 0 }); }
   else { const { glue, limiter, ...rest } = st.savedMix; Object.assign(mix, { glue, limiter }); st.savedMix = Object.keys(rest).length ? rest : null; }
-  Doc.dispatch(ops.concat([O.set(['mix'], mix)]), { label: on ? 'PROD BYPASS ON' : 'PROD BYPASS OFF' });
+  A.roomDispatch(ops.concat([O.set(['mix'], mix)]), { label: on ? 'PROD BYPASS ON' : 'PROD BYPASS OFF' });
 }
 
 function hearMono(/** @type {boolean} */ on) {
@@ -138,7 +138,7 @@ function hearMono(/** @type {boolean} */ on) {
   const mix = copy(mixNow());
   if (on) { st.savedMix = { ...st.savedMix, width: mix.width }; mix.width = 0; }
   else { const { width, ...rest } = st.savedMix; mix.width = width; st.savedMix = Object.keys(rest).length ? rest : null; }
-  Doc.dispatch([O.set(['mix'], mix)], { label: on ? 'PROD MONO CHECK' : 'PROD STEREO' });
+  A.roomDispatch([O.set(['mix'], mix)], { label: on ? 'PROD MONO CHECK' : 'PROD STEREO' });
 }
 
 /** A/B, mono and solo are ways of listening: none goes on into the next step, or into the song that is kept */
@@ -146,7 +146,7 @@ function listenPlain() {
   hearBypass(false);
   hearMono(false);
   const ops = M.song.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ i) => t.solo ? [O.set(['tracks', i, 'solo'], 0)] : []);
-  if (ops.length) Doc.dispatch(ops, { label: 'PROD ALL TRACKS' });
+  if (ops.length) A.roomDispatch(ops, { label: 'PROD ALL TRACKS' });
 }
 
 // Two bars, C, A minor, F, G, half a bar each. The bass and the drums have loud notes and quiet ones, or a compressor would have
@@ -201,7 +201,7 @@ function applyStep(/** @type {number} */ k) {
   const list = A.room().lesson, s = list[k];
   if (!s) return;
   listenPlain();
-  if (k === 0) { Doc.dispatch([O.set(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
+  if (k === 0) { A.roomDispatch([O.set(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
   for (let j = 0; j < k; ++j) {
     const q = list[j], c = q.check && q.check.pr_within;
     if (!st.seen.has(j)) setUp(q);
@@ -290,7 +290,7 @@ C.defs('studios', [
       if (!tr) return;
       const on = !tr.solo, want = step()?.check?.pr_soloed;
       if (t === want) st.solos = Math.max(st.solos, on ? 1 : st.solos ? 2 : 0);
-      Doc.dispatch([O.set(['tracks', t, 'solo'], on ? 1 : 0)], { label: 'PROD SOLO' });
+      A.roomDispatch([O.set(['tracks', t, 'solo'], on ? 1 : 0)], { label: 'PROD SOLO' });
     },
   },
   {
@@ -340,17 +340,17 @@ A.roomKinds.production = /** @type {any} */ ({
     const s = step();
     if (x.do === 'bypass') {
       hearBypass(true); await wait(x.ms || 900);
-      hearBypass(false); await wait(x.ms || 900);
+      hearBypass(false); st.abCount += 2; await wait(x.ms || 900);
       return true;
     }
     if (x.do === 'solo') {
-      C.exec('prod.solo', { t: s.track ?? st.track }); await wait(x.ms || 1200);
-      C.exec('prod.solo', { t: s.track ?? st.track });
+      A.roomExec('prod.solo', { t: s.track ?? st.track }); await wait(x.ms || 1200);
+      A.roomExec('prod.solo', { t: s.track ?? st.track });
       return true;
     }
     if (x.do === 'mono') {
       hearMono(true); await wait(x.ms || 1100);
-      hearMono(false);
+      hearMono(false); st.monos = 2; await wait(300);
       return true;
     }
     if (x.do === 'answer' && s && s.to) {
@@ -362,6 +362,7 @@ A.roomKinds.production = /** @type {any} */ ({
         await wait(45);
       }
       writeVal(t, k, v);
+      await wait(x.ms || 1500); // (long enough to hear it)
       return true;
     }
     return false;
