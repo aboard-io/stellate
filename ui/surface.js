@@ -1005,13 +1005,13 @@ function spot(x, y) {
 function held(e) { dragged = e; if (!e) { mark?.remove(); mark = null; } }
 addEventListener('dragover', e => {
   if (!dragged) return;
-  const { t, lane } = spot(e.clientX, e.clientY);
-  if (t < 0) { mark?.remove(); mark = null; return; }
+  const { t, lane } = spot(e.clientX, e.clientY), fresh = B.plug(dragged) && (t < 0 ? !!e.target.closest?.('.surface') : !B.fits(dragged, t));
+  if (t < 0 && !fresh) { mark?.remove(); mark = null; return; }
   if (!mark) document.body.append(mark = h('div', { class: 'dropmark', role: 'status' }, h('i'), h('b')));
   const [box, words] = mark.children;
-  box.hidden = !lane;
+  box.hidden = !lane || fresh;
   if (lane) for (const k of ['left', 'top', 'width', 'height']) box.style[k] = lane[k] + 'px';
-  words.textContent = msg('app-use-on', { name: g.nice(S().tracks[t].name) });
+  words.textContent = fresh ? msg('finder-new-track') : msg('app-use-on', { name: g.nice(S().tracks[t].name) });
   words.style.left = e.clientX + 14 + 'px';
   words.style.top = e.clientY + 16 + 'px';
   e.preventDefault();
@@ -1022,6 +1022,8 @@ addEventListener('drop', async e => {
   e.preventDefault();
   const { t } = spot(e.clientX, e.clientY), thing = dragged;
   held(null);
+  // (an instrument let go under the tracks comes on one of its own)
+  if (B.plug(thing)) return void (t >= 0 || e.target.closest?.('.surface') ? B.use(thing, Math.max(0, t), t < 0 ? { add: true } : {}) : 0);
   if (t < 0 || await B.use(thing, t) === false) return;
   g.U.t = t;
   g.paint();
@@ -1327,9 +1329,10 @@ async function start() {
     },
     shelvesChanged() { finder.renew(); data.renew(); g.paint(); },
     heardNow() { finder?.paint(); },
-    toSounds(t) {
+    toSounds(t, kind) {
       if (t != null) g.U.t = t;
-      finder.replace(g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds');
+      const its = window.S88RackPresets?.of(S(), g.U.t);
+      finder.replace(kind || (its ? 'racks' : g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'));
     },
   });
   g.U.toSounds = g.toSounds;

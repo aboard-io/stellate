@@ -37,7 +37,7 @@ const ALL = [
   { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
   { id: 'orrery', title: 'Orrery', rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
   { id: 'silverfish', title: 'Silverfish', rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
-  { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
+  { id: 'wavecube', title: 'Wave cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
   { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
   { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
@@ -64,12 +64,14 @@ const faced = w => !!(w.page || w.lab);
 const lab = w => (w.lab === 'waves' ? WAVES : root.S88RackLabs && root.S88RackLabs.of(w) ? root.S88RackLabs.of(w) : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
 /** the wave cube's: which waves are in it. It reads any set a TABLE operator does, the factory's, the song's own and its recorded cubes */
 const WAVES = {
-  /** the sets of SONG for it: [{ name, sides: how many ways it goes }]. (Two of them are not waves to be heard at a pitch) @param {any} song */
-  sets: song => root.S88D.tableSets(song).filter((/** @type {any} */ q) => !['LFO SHAPES', 'NOISE'].includes(q.name)).map((/** @type {any} */ q) => {
-    const rom = root.S88.TABLE_ROM.find((/** @type {any} */ x) => x.name === q.name), d = q.dims || (q.user && q.user.dims) || (rom && rom.dims) || []; return { name: q.name, sides: d[2] > 1 ? 3 : d[1] > 1 ? 2 : 1 }; }),
+  /** @param {any} song */
+  sets: song => root.S88D.tableSets(song).map((/** @type {TableSetView} */ q) => ({
+    name: q.name, sides: (q.dims || [8]).filter(n => n > 1).length,
+    group: 'wave-family-' + root.S88Library.waveGroup(q.name, q.cat).toLowerCase(),
+  })),
   /** the one that X reads. A set that is gone is the first there is, as the engine has it @param {any} x @param {any} song */
   now: (x, song = root.S88.song) => { const all = WAVES.sets(song), name = (x.node.config || {}).set; return (all.find((/** @type {any} */ q) => q.name === name) || all[0] || { name: '' }).name; },
-  menu: (/** @type {any} */ x) => [{ key: 'waves', say: 'rack-cube-waves', value: WAVES.now(x), choices: WAVES.sets(root.S88.song).sort((/** @type {any} */ a, /** @type {any} */ b) => b.sides - a.sides).map((/** @type {any} */ q) => [q.name, q.name, ['neuron-rows', 'neuron-sheets', 'neuron-solid-cubes'][q.sides - 1]]) }],
+  menu: (/** @type {any} */ x) => [{ key: 'waves', say: 'rack-cube-waves', value: WAVES.now(x), choices: WAVES.sets(root.S88.song).sort((/** @type {any} */ a, /** @type {any} */ b) => a.group.localeCompare(b.group)).map((/** @type {any} */ q) => [q.name, q.name, q.group]) }],
   turned: (/** @type {any} */ song, /** @type {number} */ _t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ set, /** @type {boolean} */ quick) => {
     const name = set && set.waves; if (typeof name !== 'string' || !WAVES.sets(song).some((/** @type {any} */ q) => q.name === name)) return { error: 'There are no waves called ' + name, ops: [] };
     if (WAVES.now(x, song) === name) return { error: '', ops: [] };

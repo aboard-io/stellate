@@ -80,6 +80,7 @@ interface Track {
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
   units?: Record<string, any>;
+  /** the preset its instrument began from (ui/os/core/rack-presets.js) */ preset?: { for: string; of: string; id: string; name: string; sum: string } | null;
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;

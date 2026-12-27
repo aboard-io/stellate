@@ -13,6 +13,32 @@ module.exports = (H, assert) => {
   const fresh = async () => { await C.exec('song.init', {}, { confirmed: true }); H.frames(1); };
   const near = (a, b, e) => Math.abs(a - b) <= e;
   const tableOf = name => (M.song.tables || []).find(t => t && t.name === name);
+  T['wave cube: add a row in either direction, read the corners and undo'] = async () => {
+    await fresh();
+    await C.exec('track.select', { t: 2 });
+    await C.exec('op.shape', { k: 0, table: 'SAW' });
+    const current = () => M.song.tracks[2].patch.ops[0].table;
+    const start = JSON.stringify(M.song);
+    for (const axis of ['Y', 'Z']) {
+      const row = { k: 0, axis, row: 'SQUARE' };
+      assert(C.when('cube.addRow', row));
+      await C.exec('cube.addRow', row);
+      const plane = tableOf(current()), before = JSON.stringify(M.song);
+      assert.deepStrictEqual(plane.dims, axis === 'Y' ? [8, 2, 1] : [8, 1, 2]);
+      for (const [i, name] of ['SAW', 'SQUARE'].entries())
+        assert.deepStrictEqual(plane.frames.slice(i * 8, i * 8 + 8), D.tableSets(M.song).find(s => s.name === name).frames.map(f => D.frameToB64(f)));
+      assert(!C.when('cube.addRow', row));
+      const other = { k: 0, axis: axis === 'Y' ? 'Z' : 'Y', row: current() };
+      assert(!C.when('cube.addRow', other));
+      await C.exec('cube.addRow', { ...other, row: 'SAW' });
+      const full = tableOf(current());
+      assert.deepStrictEqual(full.dims, [8, 2, 2]);
+      assert.deepStrictEqual(full.frames.slice(24), plane.frames.slice(0, 8));
+      assert.deepStrictEqual(full.frames.slice(axis === 'Y' ? 8 : 16, axis === 'Y' ? 16 : 24), plane.frames.slice(8));
+      V.undo(); assert.strictEqual(JSON.stringify(M.song), before);
+      V.undo(); assert.strictEqual(JSON.stringify(M.song), start);
+    }
+  };
   // the whole library once: each function, and what it leaves
   const SCRIPT = [
     'use "cube"',
@@ -143,7 +169,7 @@ module.exports = (H, assert) => {
       const nan = await run('use "cube"\ndef c(x, y, z)\n  let f = sine()\n  f[3] = "x"\n  return f\nend\nlet q = cube("wave", [1, 1, 2], c)');
       assert(!nan.ok && /corner 0 0 0: point 3/.test(nan.error), nan.error);
       const far = await run('use "cube"\nlet l = []\nrepeat 17\n  push(l, [0, 0, 0])\nend\nsay path(l)'); assert(!far.ok && /16/.test(far.error), far.error);
-      const big = await run('use "cube"\nlet q = cube("wave", [5, 5, 1], "sine")'); assert(!big.ok && /4 frames a side/.test(big.error), big.error);
+      const big = await run('use "cube"\nlet q = cube("wave", [9, 8, 1], "sine")'); assert(!big.ok && /holds 64/.test(big.error), big.error);
       const noPlace = await run('use "cube"\nlet q = cube_as("Q", "wave", [2], ["sine", "saw"])\nplay_on(q, "B")\ndrive(q, path(["nowhere", 1, [0, 0, 0]]))');
       assert(!noPlace.ok && /no place called nowhere in Q/.test(noPlace.error), noPlace.error);
       assert.strictEqual(M.song.tracks[U.track].patch.ops[1].table, 'Q', 'what ran before the error stays (an ordinary script keeps its partial edits)');

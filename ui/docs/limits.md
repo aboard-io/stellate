@@ -118,14 +118,14 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Values in a macro of a chip sound | 64 |
 | Waves in the memory of a chip sound | 8, each of 32 steps |
 
-## Wavetables and cubes
+## Wave cubes
 
 | What | Limit |
 | --- | --- |
-| Wavetables drawn in a song | 64 |
-| Frames in a wavetable | 64 |
+| Wave cubes drawn in a song | 64 |
+| Frames in a wave cube | 64 |
 | Cubes recorded in a song | 16 |
-| Frames in a cube | 512, as 8 by 8 by 8 |
+| Frames in a recorded wave cube | 512, as 8 by 8 by 8 |
 
 ## Voices that sound at once
 
@@ -168,7 +168,7 @@ A song can also have a limit on the processing of its effects. The program then 
 
 | What | Limit |
 | --- | --- |
-| Memory for samples, drawn tables and cubes | The limit `memory`, or 512 MB in a browser and 1 GB in the plugin |
+| Memory for samples, wave cubes | The limit `memory`, or 512 MB in a browser and 1 GB in the plugin |
 | Longest sample | 10 minutes |
 | Memory for the takes of AUDIO tracks | 1 GB, about 46 minutes in stereo at 48 kHz |
 | Longest take | 1 hour |
@@ -242,4 +242,4 @@ An effect and a mangle written in SPL have limits of their own.
 - [The song format](song-format.md) for the range of every field
 - [SPL evaluation](spl-evaluation.md) for the limits of a run
 
-<!-- Song, Patterns, Chords, Sounds, Wavetables, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Limits: src/stellate88/SongLimits.h and .cpp, ui/os/doc/limits.js. Voices: src/stellate88/Model.h (numVoices, poolSmall, poolMedium, poolLarge) and Model.cpp (OP_COST, opCost, unisonOf). Memory: SongLimits.cpp memoryRules, docs/machine/recording.md 44.4 and 44.12. Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->
+<!-- Song, Patterns, Chords, Sounds, Wave cubes, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Limits: src/stellate88/SongLimits.h and .cpp, ui/os/doc/limits.js. Voices: src/stellate88/Model.h (numVoices, poolSmall, poolMedium, poolLarge) and Model.cpp (OP_COST, opCost, unisonOf). Memory: SongLimits.cpp memoryRules, docs/machine/recording.md 44.4 and 44.12. Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->

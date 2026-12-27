@@ -48,9 +48,9 @@ A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
 const U = A.U = window.S88State.U;
 A.song = () => M.song;
 // (A.tr, A.patch, A.selectTrack, A.inserts, A.padName: the core's, os/core/commands.js, read through)
-// a page that needs something of the selected sound: TABLE needs a wavetable operator. why(key): the reason it is
+// a page that needs something of the selected sound: TABLE needs a wave cube operator. why(key): the reason it is
 // closed, or '' when it is open
-A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Set an operator to TABLE on SOUND to open TABLE' };
+A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Choose a wave cube as a sound source first' };
 A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 // a go.<page> command for each page a surface has registered (A.pages), asked again as pages are added
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),

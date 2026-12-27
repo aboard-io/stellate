@@ -670,7 +670,7 @@ song.prog.text: was "i VI III VII v", now "i VI III VII v III"
 song.progs[0].chords length: was 5, now 6
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.chords
 
@@ -800,7 +800,7 @@ say song.paths[0].name
 CHORDS
 ```
 
-See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.lay
 
@@ -960,7 +960,7 @@ song.progs[0].chords[0].beats: was 8, now 4
 and 6 more changes
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Wave cubes](../cubes.md).
 
 ## prog.record
 
@@ -991,7 +991,7 @@ song.prog.bars: was 2, now 1
 song.progs[0].chords length: was 4, now 3
 ```
 
-See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Cubes](../cubes.md).
+See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Wave cubes](../cubes.md).
 
 ## prog.relative
 
@@ -1427,5 +1427,5 @@ See also: [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-c
 ## Related topics
 
 - [Chords and voices](../chords.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [Counterpoint](../counterpoint.md)

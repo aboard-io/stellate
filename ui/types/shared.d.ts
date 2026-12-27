@@ -167,7 +167,7 @@ interface S88WebApi {
   /** a take's part k (65536 frames at most, stereo) or null; a piece of one put in: its id (44.12) */
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
-  /** an engine of its own beside the project's, the wavetables in it, unconnected (web-backend.js) */
+  /** an engine of its own beside the project's, the wave cubes in it, unconnected (web-backend.js) */
   engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, singerMan: () => Promise<void>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;

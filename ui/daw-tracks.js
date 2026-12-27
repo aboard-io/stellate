@@ -568,7 +568,7 @@ function cells(t, ppb, began) {
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
-const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
 /** px: what is drawn at each side of what is seen, which a phone has less memory for. There are a dozen of these pictures or more */
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */

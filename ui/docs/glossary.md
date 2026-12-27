@@ -41,7 +41,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Console | The place where you type commands. [The Library](library.md#reading-and-changing-a-script) |
 | Convolution | Combining a sound with a short recording of a room, so that it seems to be in the room. [Effects](effects-rack.md#special-reverb) |
 | Counterpoint | Writing two or more melodies that sound well together. [Counterpoint](counterpoint.md) |
-| Cube | A set of waves arranged in three directions, through which a sound can move. [Cubes](cubes.md) |
 | Cue | A picture placed at a bar of the song. [Video](video.md) |
 | Cutoff | The frequency at which a filter begins to remove sound. [Filters](filters.md) |
 | Cycle, of effects | The unit of the processing that effects share. [Memory](memory.md#processing-for-effects) |
@@ -70,7 +69,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
 | FM | Frequency modulation: one wave moves the pitch of another so fast that the tone changes. [The sound of a track](sound.md#one-wave-that-bends-another) |
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
-| Frame | One wave of a wavetable, or one picture of a film. |
+| Frame | One wave of a wave cube, or one picture of a film. |
 | Frequency | The number of vibrations in a second, in hertz. A higher frequency is a higher pitch. |
 | Function | A named piece of a script that you can call. [Functions](spl-functions.md) |
 | Fundamental | The lowest partial of a tone, which gives its pitch. |
@@ -212,7 +211,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Voice leading | Moving from chord to chord so that each voice moves a short distance. [Chords](chords.md#moving-one-voice-of-a-chord) |
 | Voicing | The order and the octaves of the notes of a chord. |
 | Waveform | The shape of one cycle of a wave. [Waves](ref/ref-waves.md) |
-| Wavetable | A row of waves through which a sound can move. [The sound of a track](sound.md#a-wave-from-numbers) |
+| Wave cube | Waves that blend as a point moves. A row uses X, a plane uses two directions and a full cube uses three. [Wave cubes](cubes.md) |
 | Wet | The sound of the effect alone. The opposite is dry. |
 | Zero crossing | A point where a wave passes through zero. A cut there makes no click. |
 | Zone | A range of keys that plays one track. [MIDI](midi.md#splitting-the-keyboard) |

@@ -1,4 +1,4 @@
-# PATCHES: GM SYNTH: ordinary oscillator, FM, wavetable and filter patches for the 32 electronic General MIDI programs
+# PATCHES: GM SYNTH: ordinary oscillator, FM, wave cube and filter patches for the 32 electronic General MIDI programs
 # (Synth Bass 38-39, Synth Strings 50-51, Synth Choir 54, Synth Brass 62-63, Synth Leads 80-87, Synth Pads 88-95,
 # Synth FX 96-103, Synth Drum 118). Built purely from engine synthesis with zero sample ROM and cheaper than the network.
 # Note: none of these 32 patches has been heard by a person yet; they are measured for playability and listed for listening.
@@ -85,8 +85,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "GM synth choir", cat: "Voice", group: "Choir", home: 60, tags: ["wavetable", "vowel", "held"],
-  about: "Layered vowel wavetable and warm sine choir swell for GM 55.",
+  name: "GM synth choir", cat: "Voice", group: "Choir", home: 60, tags: ["cube", "vowel", "held"],
+  about: "Layered vowel wave cube and warm sine choir swell for GM 55.",
   patch: {
     filter: 1, cut: 94, res: 12, keytrack: 35, width: 84,
     ops: [
@@ -237,8 +237,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "GM voice lead", cat: "Synth", group: "Lead", home: 64, tags: ["wavetable", "vowel", "held"],
-  about: "Singing vowel wavetable lead supported by a clean sine for GM 86.",
+  name: "GM voice lead", cat: "Synth", group: "Lead", home: 64, tags: ["cube", "vowel", "held"],
+  about: "Singing vowel wave cube lead supported by a clean sine for GM 86.",
   patch: {
     filter: 1, cut: 96, res: 16, keytrack: 40, fenv: 14, menv: {a: 20, d: 450, s: 45, r: 240},
     ops: [
@@ -352,8 +352,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "GM choir pad", cat: "Synth", group: "Pad", home: 60, tags: ["wavetable", "vowel", "held", "wide"],
-  about: "Ethereal wide choir wavetable pad with slow breathy attack for GM 92.",
+  name: "GM choir pad", cat: "Synth", group: "Pad", home: 60, tags: ["cube", "vowel", "held", "wide"],
+  about: "Ethereal wide choir wave cube pad with slow breathy attack for GM 92.",
   patch: {
     filter: 1, cut: 88, res: 12, keytrack: 34, width: 92,
     ops: [
@@ -545,7 +545,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "GM goblins", cat: "Texture", group: "Atmosphere", home: 57, tags: ["wavetable", "held", "dark"],
+  name: "GM goblins", cat: "Texture", group: "Atmosphere", home: 57, tags: ["cube", "held", "dark"],
   about: "Drifting formant table and hollow low pulse for eerie GM 102 swells.",
   patch: {
     filter: 2, cut: 66, res: 32, keytrack: 34, fenv: 24, menv: {a: 420, d: 1400, s: 48, r: 640}, width: 86,

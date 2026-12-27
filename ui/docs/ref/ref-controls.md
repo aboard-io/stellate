@@ -228,7 +228,7 @@ Table: Sound. A voice, More: a set of waves
 | Control | Range | Function |
 | --- | --- | --- |
 | **The whole cube moved by** | X, Y and Z | Moves the place on all three sides at once. |
-| **Wave set** | Text | Names the set of waves. [Wavetables](ref-wavetables.md) lists them. |
+| **Wave cube** | Text | Names the set of waves. [Wave cubes](ref-wavetables.md) lists them. |
 | **Live voice** | ON, OFF | Works the waves out as they play, from the design that made them. |
 | **Moved by path** | None, Path 1 to 4 | Lets a drawn path move the place in the waves. |
 | **Between waves** | Blended, Stepped | Mixes one wave into the next, or steps from one to the next. |
