@@ -946,14 +946,16 @@ window.S88Web = {
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
   // samples(): the sample ROM and the neural cards too, once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
-  /** @param {{ signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
+  // settled(): answered once it has every piece of the files that its song reads
+  // memory: the most it may take, in MB, where that is less than the project's
+  /** @param {{ memory?: number, signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
     await window.S88Web?.ready();
     o.signal?.throwIfAborted();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
     const waves = await M.bank('tables');
-    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: MEMORY } });
+    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: Math.min(o.memory || MEMORY, MEMORY) } });
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
     guests.add(n);
@@ -996,7 +998,7 @@ window.S88Web = {
     };
     // (his net is asked for by the song that has him, like any piece: here it is fetched before that song plays)
     const singerMan = async () => { await net('cards/singer-man.bin').catch(() => null); };
-    return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    return { samples, card, singerMan, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;

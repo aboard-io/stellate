@@ -97,10 +97,10 @@ learn-clap-on-two-and-four-can = Clap on two and four. Can you feel the snare an
 learn-clap-the-repeating-pattern-while-your = Clap the repeating pattern while your foot keeps an even
     pulse.
 learn-clear = Clear
-learn-clear-it = Clear it
+learn-clear-it = Clear
 learn-compare-the-pull-of-the-last = Compare the pull of the last two chords. Which sounds like a
     question?
-learn-copy-bar-to-the-others = Copy bar { $value } to the others
+learn-copy-bar-to-the-others = Copy bar { $value } to others
 learn-count-five-letters-from-d-including = Count five letters from D, including D. Look for a note
     seven half steps up.
 learn-count-four-half-steps-up-include = Count four half steps up. Include the black keys in the count.
@@ -171,7 +171,7 @@ learn-hear-mine = Hear mine
 learn-hear-target = Hear target
 learn-hear-the-example = Hear the example
 learn-hear-the-size-of-the-jump = Hear the size of the jump. Replay before you decide.
-learn-hide-the-score = Hide the score
+learn-hide-the-score = Hide score
 learn-hit = Hit
 learn-home-and-its-two-neighbours-are = Home and its two neighbours are the three main chords of the
     key, in any key.
@@ -272,7 +272,7 @@ learn-press-c-then-the-a-minor = Press C, then the A minor under it.
 learn-press-c-then-the-key-across = Press C, then the key across the circle, F sharp.
 learn-put-g-at-the-bottom-of = Put G at the bottom of C major. Add the other two letters. Listen for the
     fourth above the bass.
-learn-put-it-in-the-song = Put it in the song
+learn-put-it-in-the-song = Put in song
 learn-review-the-idea = Review the idea
 learn-right-in-a-row-of = { $streak } right in a row of { $value }
 learn-roll = Roll
@@ -281,8 +281,8 @@ learn-root-position-means-the-root-is = Root position means the root is in the b
     move independently.
 learn-second-inversion = Second inversion
 learn-shape-a-complete-thought = Shape a complete thought
-learn-show-the-answer = Show the answer
-learn-show-the-score = Show the score
+learn-show-the-answer = Show answer
+learn-show-the-score = Show score
 learn-sing-the-highest-line-first-keep = Sing the highest line first. Keep that shape in mind while you
     add support below.
 learn-sing-the-lowest-note-then-listen = Sing the lowest note, then listen for the chord that shares its
@@ -313,7 +313,7 @@ learn-the-cantus-is-the-fixed-tune = The cantus is the fixed tune. Listen to it 
     above the first grey note, then listen to the pair. The number below counts letter names, including
     both ends.
 learn-the-chords-of = The chords of { $value }
-learn-the-circle-of-fifths = The circle of fifths…
+learn-the-circle-of-fifths = Circle of fifths…
 learn-the-far-side = The far side
 learn-the-fifth-is-a-useful-anchor = The fifth is a useful anchor. It leaves room for either kind of
     third.
@@ -564,7 +564,7 @@ script-error-at-line = Line { $line }. { $error }
 script-explore-the-idea = Explore the idea ↗
 script-follow-the-low-voice-on-one = Follow the low voice on one pass and the high voice on the next.
     Notice where one waits for the other.
-script-from-the-library = From the library…
+script-from-the-library = Open from library…
 script-hear-it-as-it-was = Hear it as it was
 script-hear-it-changed = Hear it changed
 script-hear-the-turns = Hear the turns
@@ -611,13 +611,13 @@ script-on = On
 script-on-a-copy-the-song-is = On a copy. The song is not changed
 # Keep the example command bpm 120 exactly as written.
 script-one-line-try-bpm-120 = One line. Try: bpm 120
-script-open-a-file = Open a file…
+script-open-a-file = Open file…
 script-parts = { $count ->
         [one] One part, it had { $old }
        *[other] { $count } parts, it had { $old }
     }
 script-playing-a-copy = Playing a copy
-script-put-it-back-as-it-came = Put it back as it came
+script-put-it-back-as-it-came = Revert
 script-removed = { $count ->
         [one] One sound taken out
        *[other] { $count } sounds taken out
@@ -625,7 +625,7 @@ script-removed = { $count ->
 script-run-it-or-listen-and-move = Run it, or listen, and move them.
 script-run-on-the-song = Run on the song
 script-running = Running…
-script-save-to-a-file = Save to a file
+script-save-to-a-file = Save file
 script-script = Script
 script-scripts = Scripts
 script-settings = The song’s settings: { $settings }
@@ -668,8 +668,8 @@ script-the-video = The video
 script-there-is-no-picture-in-the = There is no picture in the song’s video to change. Put one in first.
 script-there-is-nothing-to-hear = There is nothing to hear
 script-this-browser-would-not-keep-it = This browser would not keep it. Save it to a file
-script-this-song-as-a-script = This song, as a script
-script-throw-it-away = Throw it away
+script-this-song-as-a-script = New from song
+script-throw-it-away = Delete
 script-transform = { $state ->
         [on] { $name }: its notes are changed as they play
        *[off] { $name }: its notes play as written
@@ -688,7 +688,6 @@ script-wait = Wait…
 script-wave = A wave kept in the song, { $name }
 script-what-can-come-here = What can come here
 script-what-changed = What changed
-script-yours = yours
 
 ## Sight
 

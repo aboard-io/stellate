@@ -15,7 +15,8 @@
 
 ## Decks
 
-decks-a-new-song-by-genre = A new song by genre
+decks-a-new-song-by-genre = New song by genre
+decks-this-song = This song
 decks-a-song-for-deck = A song for deck { $value }
 decks-b-is-ahead-of-a-hold = B is ahead of A. Hold it back.
 decks-b-is-behind-a-push-it = B is behind A. Push it on.
@@ -54,14 +55,12 @@ decks-press-to-go-there = Press to go there
 decks-push-it-on-a-little = Push it on a little
 decks-put-a-song-on-each = Put a song on each deck.
 decks-set-cue = Set cue
-decks-songs-by-tempo = Songs, by tempo
 decks-speed = Speed
 decks-stop-and-go-back-to-the = Stop, and go back to the cue
 decks-stop-deck = Stop deck { $deck }
 decks-tempo-difference = The tempos differ by { $n } { -bpm }.
 decks-tempo-matched = Tempo matched
 decks-the-cue-is-here = The cue is here
-decks-the-song-that-is-open = the song that is open
 decks-the-two-tempos-are-too-far = The two tempos are too far apart
 decks-this-song-at-the-other-s = This song at the other’s tempo
 decks-written-for-this-deck = Written for this deck

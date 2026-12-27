@@ -32,7 +32,7 @@ const ICONS = {
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
   mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
   drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
-  midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
+  midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', mute: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
 const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d && w === 2.2) w = size < 26 ? 1.25 : 0.9;
@@ -283,7 +283,8 @@ const tools = o => {
 let shut = null;
 const dismissed = new WeakSet();
 const closeMenu = () => { if (shut) shut(); };
-/** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
+/** a menu under an element. items: {label, go, on, bad, off} | {head} | '-' | an element. A row is its name and nothing beside it, but for
+ *  keys, the keys that do the same, and sub, which is a sign that another menu follows (tests/menus.test.mjs) */
 /** o: label, its name; closed, what is done when it has gone, however that was */
 function menu(at, items, o = {}) {
   closeMenu();
@@ -310,7 +311,7 @@ function menu(at, items, o = {}) {
           if (slider) at.focus({ preventScroll: true });
           i.go();
         }
-      }, h('span', null, lfos(i.label)), i.note != null && h('small', null, i.note)));
+      }, h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), i.sub && icon('fwd', 14)));
     }
   }
   (document.querySelector('.pl') || document.body).append(box);

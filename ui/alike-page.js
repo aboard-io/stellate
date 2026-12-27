@@ -220,21 +220,22 @@ async function phraseOf(r) {
   if (from.bpm) one.bpm = from.bpm;
   return Audition.plain(one);
 }
-let playing = '', hearing = 0;
+let playing = '', hearing = 0, soft = false; // (soft: by the pointer that came over it, and not asked for)
 const keyOf = r => r.id || 'alike:from';
 function hush() {
   hearing++;
   hushPcm();
   playing = '';
   B.stop();
-  paintFoot();
+  paintPlaying();
 }
-async function hear(r) {
+async function hear(r, byPointer = false) {
   const mine = ++hearing, gain = gainFor(r.point);
+  soft = byPointer;
   hushPcm();
   if (r.pcm) B.stop();
   playing = keyOf(r);
-  paintFoot();
+  paintPlaying();
   try {
     if (r.pcm) {
       const n = await playPcm(r.pcm, gain);
@@ -246,14 +247,13 @@ async function hear(r) {
     if (mine === hearing) await B.audition(r.entry || { id: keyOf(r), name: r.name, shelf: 'sounds' }, one, gain);
   } catch (e) { if (mine === hearing) { hush(); g.say(String(e.message || e)); } }
 }
-B.watchHearing(id => { if (!id && playing && !sounding) { playing = ''; paintFoot(); } });
+B.watchHearing(id => { if (!id && playing && !sounding) { playing = ''; paintPlaying(); } });
 
 // ---- the parts of it
 const steer = h('div', { class: 'steer', role: 'group' });
 const list = h('div', { class: 'found', role: 'listbox' });
-const foot = h('div', { class: 'foot-of', role: 'group' });
 const status = h('p', { class: 'said', role: 'status' });
-const el = h('section', { class: 'alike', hidden: true }, steer, list, foot, status);
+const el = h('section', { class: 'alike', hidden: true }, steer, list, status);
 const wordsOf = r => r.words.length ? W.S88L10n.list(r.words.slice(0, WORDS).map(([w], i) => i ? msg(SAID[w]).toLocaleLowerCase() : msg(SAID[w])), { type: 'unit' }) : msg('alike-almost-the-same');
 
 function paintSteer() {
@@ -288,18 +288,17 @@ function find(kept) {
   at = 0;
   paintSteer();
   paintList();
-  paintFoot();
+  paintPlaying();
   status.textContent = l.length ? msg('alike-found', { count: l.length, name: from.name }) : msg('alike-none');
 }
 function paintList() {
   list.setAttribute('aria-label', msg('alike-sounds-like', { name: from.name }));
   list.replaceChildren(...rows.map((r, i) => {
     const words = i ? wordsOf(r) : msg('alike-started-from'), row = h('div', { role: 'option', class: 'row two' + (i ? '' : ' start'), 'data-item': r.id || '', 'data-i': i },
-      W.S88LibraryView.sign(r.icon, 18), h('span', {}, h('b', {}, r.name), h('em', {}, words)), r.says && r.says !== r.name && h('small', {}, r.says));
+      W.S88LibraryView.sign(r.icon, 18), h('span', {}, h('b', {}, r.name), h('em', {}, words)), h('span', { class: 'dots', 'aria-hidden': 'true' }, '⋯'));
     row.setAttribute('aria-label', [r.name, words, r.says].filter(Boolean).join(', '));
-    row.onclick = () => choose(i);
-    row.ondblclick = () => use();
-    row.oncontextmenu = ev => { ev.preventDefault(); if (at !== i) mark(i); rowMenu(row, r); };
+    // (a press uses it. What it starts from is in its place already, and is heard)
+    row.onclick = () => { if (!i) return choose(0); mark(i); use(); };
     return row;
   }), ...(rows.length > 1 ? [] : [h('div', { class: 'nothing' }, W.S88LibraryView.sign('alike', 30), h('p', {}, msg('alike-none')),
     (toward.length || kind) && h('button', { type: 'button', class: 'pl-b', onclick: () => { toward = []; kind = ''; find(true); } }, msg('alike-show-all')))]));
@@ -312,35 +311,23 @@ function mark(i) {
     r.setAttribute('aria-selected', String(k === i));
     r.tabIndex = k === i ? 0 : -1;
   });
-  paintFoot();
+  paintPlaying();
 }
-/** chosen by hand is heard, and pressed again it is heard again, or stopped */
+/** come to by the arrows, it is heard */
 function choose(i) {
-  const again = i === at && playing === keyOf(rows[i]);
   mark(i);
   options()[i]?.scrollIntoView({ block: 'nearest' });
-  if (again) hush(); else hear(rows[i]);
+  hear(rows[i]);
 }
-function paintFoot() {
-  const r = rows[at];
-  if (!r || !on) return foot.replaceChildren();
-  const now = playing === keyOf(r), had = foot.contains(document.activeElement) && document.activeElement.dataset.k;
-  const place = r.entry && at ? goal(r.entry) : null;
-  const b = (k, look, go, ...words) => h('button', { type: 'button', class: 'pl-b ' + look, 'data-k': k, onclick: go }, ...words);
-  const hearing = b('hear', '', () => now ? hush() : hear(r), now ? h('i', { class: 'sq' }) : icon('audio', 17), now ? msg('app-stop') : msg('app-hear'));
-  hearing.setAttribute('aria-pressed', String(now));
-  foot.setAttribute('aria-label', r.name);
-  foot.replaceChildren(...[hearing,
-    place && b('use', 'go', use, place.pad != null || place.clip != null ? msg('alike-replace', { name: goalName(place) }) : msg('app-use-on', { name: goalName(place) })),
-    at > 0 && b('alike', 'pl-q', () => again(r), msg('alike-sounds-like-this'))].filter(Boolean));
-  for (const x of options()) x.classList.toggle('playing', x.dataset.i === String(at) && now);
-  if (had) (foot.querySelector(`[data-k="${had}"]`) || foot.firstChild)?.focus();
+function paintPlaying() {
+  options().forEach((x, i) => x.classList.toggle('playing', !!playing && !!rows[i] && keyOf(rows[i]) === playing));
 }
 const again = r => { const place = from.place; open({ id: r.entry.id }, place).then(() => options()[0]?.focus()); };
-function rowMenu(row, r) {
-  const place = r.entry && at ? goal(r.entry) : null;
-  menu(row, [{ label: msg('app-hear'), go: () => hear(r) }, place && { label: msg('app-use-on', { name: goalName(place) }), go: use },
-    at > 0 && { label: msg('alike-sounds-like-this'), go: () => again(r) }], { label: r.name });
+function rowMenu(row, i) {
+  const r = rows[i], place = r.entry && i ? goal(r.entry) : null;
+  menu(row, [{ label: keyOf(r) === playing ? msg('app-stop') : msg('app-hear'), go: () => keyOf(r) === playing ? hush() : hear(r) },
+    place && { label: place.pad != null || place.clip != null ? msg('alike-replace', { name: goalName(place) }) : msg('finder-put-on', { name: goalName(place) }), go: () => { mark(i); use(); } },
+    i > 0 && { label: msg('alike-sounds-like-this'), go: () => again(r) }], { label: r.name });
 }
 async function use() {
   const r = rows[at], place = r?.entry && at ? goal(r.entry) : null;
@@ -385,7 +372,7 @@ function close() {
   hush();
   on = false;
   // Rows and their buttons hold the decoded comparison.
-  list.replaceChildren(); steer.replaceChildren(); foot.replaceChildren();
+  list.replaceChildren(); steer.replaceChildren();
   from = null; rows = []; at = -1;
   toward = [];
   active = false;
@@ -401,11 +388,21 @@ function key(ev) {
     if (l[to]) { l[to].focus(); choose(to); }
     return true;
   }
-  if (inList && ev.key === 'Enter') { use(); return true; }
-  if (inList && ev.key === ' ') { choose(at); return true; }
+  if (inList && ev.key === 'Enter') { if (at) use(); else choose(0); return true; }
   return false;
 }
-return { el, can, open, close, key, again: () => at > 0 && again(rows[at]), focus: () => options()[at]?.focus({ preventScroll: true }), get on() { return on; }, get name() { return from?.name || ''; },
-  refresh: () => { if (on && from) paintFoot(); }, renew() { byPrint = null; if (on && from) { paintSteer(); paintList(); paintFoot(); } } };
+/** what ui/finder.js needs to hear a row as the rows of the library are heard: under the pointer, held, or by its menu */
+const ear = {
+  get on() { return playing; },
+  get pointing() { return !!playing && soft; },
+  thing: i => rows[i] && { id: keyOf(rows[i]), hear: true, near: +i },
+  point(e) { if (playing !== e.id) hear(rows[e.near], true); },
+  hear(e) { if (playing === e.id) hush(); else hear(rows[e.near]); },
+  leave() { if (soft && playing) hush(); },
+  stop() { if (playing) hush(); },
+  come() { /* (what it needs is made when it is heard) */ }
+};
+return { el, can, open, close, key, ear, menu: rowMenu, again: () => at > 0 && again(rows[at]), focus: () => options()[at]?.focus({ preventScroll: true }), get on() { return on; }, get name() { return from?.name || ''; },
+  refresh: () => { if (on && from) paintPlaying(); }, renew() { byPrint = null; if (on && from) { paintSteer(); paintList(); paintPlaying(); } } };
 };
 })(window);

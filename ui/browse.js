@@ -8,7 +8,7 @@
 //   get(id)                    an entry: { id, shelf, family, name, about, icon, says, item?, hear, use, open, verb }
 //   search(words)              entries, best first
 //   hear(e), use(e, t)         heard on an engine of its own; put on sound T, or opened as the song
-//   stop()                     stop what is being heard; on: the id of what is
+//   stop()                     stop what is being heard; on: the id of what is. How it is heard is ui/browse-hear.js
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
 (function (root) {
 'use strict';
@@ -137,48 +137,20 @@ async function songOf(e) {
   if (e.src.kind === 'song') { const r = await fetch('songs/' + e.src.file); if (!r.ok) throw new Error(msg('browse-that-song-did-not-open')); return r.json(); }
   await need('kernel.js', 'song-runner.js'); const r = await root.S88Songs.run(await (await fetch(e.src.path)).text()); if (!r.ok) throw new Error(r.error); return r.song;
 }
-let turn = 0, on = '', quiet;
-const listeners = new Set();
-function heardNow() {
-  g.heardNow();
-  for (const tell of listeners) tell(on);
+/** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
+function onto(e) {
+  if (e.program) return circuitOps(e.program, 0);
+  const i = itemOf(e);
+  if (!i || e.kept) return null;
+  if (['effects', 'wear', 'chains', 'mangles'].includes(i.kind)) return async s => (await partOps(0, i, 0))(s);
+  if (i.kind === 'inserts') return async s => { const q = await insertOf(i); return q && adds(s, 0, [M.insert(q)]); };
+  if (i.kind !== 'fx') return null;
+  return async s => {
+    const f = (Lib.named(await presets('fx'), i.name) || {}).fx, k = Math.max(0, s.fx.findIndex(x => x.type === 'OFF' || x.type === f?.type));
+    return f && [O.set(['fx', k], { ...s.fx[k], ...f, ret: f.ret || 70 }), O.set(['tracks', 0, 'sends', k], 80)];
+  };
 }
-function watchHearing(tell) {
-  listeners.add(tell);
-  return () => listeners.delete(tell);
-}
-// A preview can supply its edited phrase. Give each press and each change
-// a fresh start, so even a change after the last note can be heard.
-async function hear(e, phrase, gain = 1) {
-  if (!phrase && on === e.id) return stop();
-  const mine = ++turn;
-  clearTimeout(quiet);
-  on = e.id;
-  heardNow();
-  // (a sound or an effect is heard over the song, which goes on. Two songs at once are neither of them heard)
-  if (g.playing() && (e.shelf === 'songs' || e.shelf === 'genres')) g.play();
-  try {
-    const s = phrase || await heardAs(e);
-    if (mine !== turn) return;
-    if (!await Au.page.play(e.id + '#' + mine, s, [], 0, gain) && mine === turn)
-      throw new Error(msg('browse-will-not-play', { name: e.name }));
-    if (mine === turn && e.shelf !== 'songs' && e.shelf !== 'genres')
-      quiet = setTimeout(stop, 5200);
-  } catch (x) {
-    if (mine !== turn) return;
-    stop();
-    g.say(String(x.message || x));
-  }
-}
-function stop() {
-  ++turn;
-  clearTimeout(quiet);
-  const was = on;
-  on = '';
-  // Returning to the library makes a new guest on the first press.
-  Au.page.end();
-  if (was) heardNow();
-}
+const H = root.S88BrowseHear(g, { sample: heardAs, on: onto }), { hear, stop } = H;
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
 const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85', 'fourth-hand': 'fourth' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** the patch of a drum: a kit's, a recording played whole, or an instrument for one drum */
@@ -214,6 +186,16 @@ async function usePart(e, t, { pad, clip }, current) {
   g.hearSoon(t, tr.mode === 3 ? pad : undefined);
   return true;
 }
+/** a sound on a track of its own, after the others */
+async function useNew(e, t, current) {
+  await need('library-preview.js');
+  const one = await heardAs(e), n = M.song.tracks.length;
+  if (!current() || !root.S88LibraryPreview.put(e, one, t, true)) return false;
+  g.U.t = n;
+  g.say(msg('browse-is-new', { name: e.name }));
+  g.hearSoon(n);
+  return true;
+}
 // Stopping an audition is independent of cancelling a choice still loading.
 let useTurn = 0;
 function cancelUse() { ++useTurn; }
@@ -224,6 +206,7 @@ async function use(e, t, at = {}) {
   stop();
   const tr = M.song.tracks[t], i = itemOf(e);
   try {
+    if (at.add) return await useNew(e, t, current);
     if (at.clip != null || at.pad != null || e.hit) return await usePart(e, t, at, current);
     if (e.shelf === 'songs' || e.shelf === 'genres') {
       const genre = e.shelf === 'genres';
@@ -357,11 +340,15 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
-const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, point: H.point, stop, use, remove, get on() { return H.on; },
+  /** whether what the pointer rests on is heard */
+  get auto() { return H.auto; }, set auto(v) { H.auto = v; g.heardNow(); } }; A.shelves = all;
+const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }) : use(e, t, { pad, clip, add })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,
-  sample: heardAs, audition: hear, watchHearing, stop, cancelUse, circuitOps, again, get on() { return on; },
+  sample: heardAs, audition: hear, watchHearing: H.watch, stop, end: H.end, cancelUse, circuitOps, again, get on() { return H.on; },
+  /** the pointer is on it, or has gone; or it is on its way there */
+  point: e => { if (H.on !== e.id) listed(e) ? C.exec('library.hear', { id: e.id, point: true }) : H.point(e); }, leave() { if (H.pointing) C.exec('library.hush', {}); }, come: H.come, get auto() { return H.auto; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null
 };
 };
