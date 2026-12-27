@@ -249,6 +249,21 @@ static void again() {
     // Glue off for 50 ms and on again
     { const Two s = sine(400, 0.5, 96000); P p = none(); p[GLUE] = 100; p[THRESHOLD] = 25; const V o = run(p, s, 48000, 96, [](P& q, int i) { q[GLUE] = i >= 48000 && i < 50400 ? 0.f : 100.f; }).l; const double rest = rms(o, 40000, 47000); double least1 = 9; for (int i = 47000; i < 80000; i += 60) least1 = std::min(least1, rms(o, i, i + 240)); std::printf("Glue off for 50 ms: %.2f dB under\n", dB(least1 / rest)); check(dB(least1 / rest) > -0.7, "Glue off and soon on again", dB(least1 / rest)); }
 }
+// what the other reader of the fourth round found
+static double turnsAt(const V& o, int from, int to) { std::vector<double> at; for (int i = from; i < to; ++i) if (o[size_t(i - 1)] <= 0 && o[size_t(i)] > 0) at.push_back(i - 1 + double(-o[size_t(i - 1)]) / double(o[size_t(i)] - o[size_t(i - 1)])); return at.size() > 1 ? 48000 * double(at.size() - 1) / (at.back() - at.front()) : 0; }
+static void tail() {
+    // Ring is what it says from the kick on, and not only later
+    for (double lasts : { 0.03, 0.06, 0.1 }) for (double ring : { 1.0, 4.0 }) { const Two t = falling(50, 100, 0.03, lasts, 2); const V o = less(run(low(100, 31, ring), t).l, run(none(), t).l); const double at = dB(top(o, 4800 + 9600, 4800 + 12000) / top(o)), want = -60 * 0.2 / ring; std::printf("a kick of %.0f ms, Ring %.0f s: %.1f dB down after 0.2 s, by itself %.1f\n", lasts * 1000, ring, at, want); check(at > want - 10, "a short kick does not take the ring away", at); }
+    // and Note is where it is heard, once the kick is over (while a long one sounds beside it, the note leans to it: it would take from it)
+    for (double lasts : { 0.05, 0.1 }) { const Two t = falling(55, 100, 0.03, lasts, 2); const V o = less(run(low(100, 29, 1), t).l, run(none(), t).l); const double c = 1200 * std::log2(turnsAt(o, 4800 + 16800, 4800 + 31200) / 43.654), l = dB(top(o, 4800 + 16800, 4800 + 19200) / top(o)); std::printf("F1 under a kick of 55 Hz, %.0f ms: %+.0f cents from 0.35 to 0.65 s, %.0f dB down there\n", lasts * 1000, c, l); if (lasts < 0.06) check(std::fabs(c) < 10, "it goes to its note", c); }
+    // a snare or a hat while it rings leaves it alone
+    for (double hz : { 190.0, 6000.0 }) { V a[2]; for (int k = 0; k < 2; ++k) { Two t(96000); fall(t, 0.1, 50, 100, 0.03, 0.08, 0.2); if (k) add(t, 0.55, [&](double s) { return 0.3 * std::exp(-s / 0.06) * std::sin(2 * M_PI * hz * s); }, 0.5, 48000); a[k] = less(run(low(100, 29, 1), t).l, run(none(), t).l); } const double d = dB(rms(a[1], 36000, 40800) / rms(a[0], 36000, 40800)); std::printf("%g Hz on its tail: %+.1f dB after it\n", hz, d); check(std::fabs(d) < 2, "a snare leaves the tail alone", d); }
+    // it wakes with the glue where it would be
+    { Two t(48000); for (int i = 0; i < 4800; ++i) t.l[size_t(i)] = t.r[size_t(i)] = float(0.6 * std::sin(2 * M_PI * 400 * i / 48000.0)); for (int i = 17536; i < 24000; ++i) t.l[size_t(i)] = t.r[size_t(i)] = float(0.2 * std::cos(2 * M_PI * 400 * (i - 17536) / 48000.0)); P p = none(); p[GLUE] = 100; p[THRESHOLD] = 25; const V a = run(p, t, 48000, 128).l, b = run(p, t, 48000, 256).l; double d = 0; for (int i = 17400; i < 24000; ++i) d = std::max(d, std::fabs(double(a[size_t(i)]) - double(b[size_t(i)]))); std::printf("Glue after a sleep, blocks of 128 and 256: %.5f apart\n", d); check(d < 0.002, "Glue wakes where it would be", d); }
+    // another rate: Damp is worked out again
+    { const auto hearAt = [](fxl::Fx& m, const P& p, double sr) { m.prepare(sr); m.reset(); const Two t = sine(10000, 0.1, 19200, sr); Two o(t.n()); FxCtx c; for (int i = 0; i < t.n(); i += 128) { V x(t.l.begin() + i, t.l.begin() + i + 128), y = x; m.process(p.p, x.data(), y.data(), &o.l[size_t(i)], &o.r[size_t(i)], 128, c); } return o.l; };
+      auto m = fxl::makeMortar(); P p = none(); p[DAMP] = 60; const V a = hearAt(*m, p, 44100), b = hearAt(*m, p, 192000), c = hearAt(*fxl::makeMortar(), p, 192000); const double d = dB(rms(b, 9000, 18000) / rms(c, 9000, 18000)); std::printf("Damp at another rate: %.2f dB apart\n", d); check(std::fabs(d) < 0.02, "Damp at another rate", d); }
+}
 static void glue() { // what is 20 dB apart is nearer, and it is no louder
     P p = none(); p[GLUE] = 100; p[THRESHOLD] = 30; Two t = sine(400, 0.3, 96000); for (int i = 0; i < 96000; ++i) if (i / 24000 % 2) t.l[size_t(i)] = t.r[size_t(i)] = 0.1f * t.l[size_t(i)];
     const Two o = run(p, t); const double apart = dB(rms(o.l, 60000, 70000) / rms(o.l, 84000, 94000)); const Two d = drums(3); const double g = dB(rms(run(p, d).l) / rms(d.l)); std::printf("glue: 20 dB is %.1f, drums %+.1f dB\n", apart, g); check(apart < 14, "glue holds", apart); check(std::fabs(g) < 3, "and is no volume", g);
@@ -269,7 +284,7 @@ static void taps() { // what the page is told: what the glue takes, and the note
 }
 static void asleep() {
     auto f = fxl::makeMortar(); f->prepare(48000); FxCtx c; P p = full(); p[RING] = 100; Two t = drums(0.1); float a[96], b[96]; for (int i = 0; i < 4800; i += 96) f->process(p.p, &t.l[size_t(i)], &t.r[size_t(i)], a, b, 96, c);
-    float z[96] = {}; for (int i = 0; i < 48000 * 7; i += 96) f->process(p.p, z, z, a, b, 96, c); check(!f->waiting(), "it sleeps"); check(a[95] == 0, "without a sound");
+    float z[96] = {}; for (int i = 0; i < 48000 * 9; i += 96) f->process(p.p, z, z, a, b, 96, c); check(!f->waiting(), "it sleeps"); check(a[95] == 0, "without a sound");
     f->process(p.p, &t.l[0], &t.r[0], a, b, 96, c); check(f->waiting(), "and wakes");
     // Under turned to nothing and left: no note is begun that nobody hears, so it sleeps soon after the kick
     { auto g = fxl::makeMortar(); g->prepare(48000); P q = none(); q[RING] = 100; q[UNDER] = 50; Two k = falling(50, 100, 0.03, 0.05, 1.0, 0.4); for (int i = 0; i < 960; i += 96) g->process(q.p, z, z, a, b, 96, c); q[UNDER] = 0; for (int i = 0; i < 960; i += 96) g->process(q.p, z, z, a, b, 96, c);
@@ -286,7 +301,7 @@ static void folding() { // what folds back under a tone of 5001 Hz driven 18 dB:
 }
 int main() {
     std::vector<std::thread> t;
-    for (void (*f)() : { off, kinds, never, pauses, lateness, pieces, sides, ill, loudness, punch, rattle, again, tops, under, glue, taps, asleep, clicks, folding }) t.emplace_back(f);
+    for (void (*f)() : { off, kinds, never, pauses, lateness, pieces, sides, ill, loudness, punch, rattle, again, tail, tops, under, glue, taps, asleep, clicks, folding }) t.emplace_back(f);
     t.emplace_back([] { anything(48000, 1, 120); }); t.emplace_back([] { anything(44100, 2, 60); }); t.emplace_back([] { anything(96000, 3, 50); });
     for (auto& x : t) x.join();
     if (bad) std::printf("%d FAILED\n", int(bad)); else std::printf("all passed\n");

@@ -38,9 +38,12 @@ sound is never against it. It is worked out with trapezoids, which keep that so 
 before it. A drum is not steady: its pitch moves, and the note rings on at its own. So there are two more rules, both smooth:
 
 1. The note's pitch leans to where the drum turns, by -30 to +40 Hz, the more the louder the drum is beside it. While a long kick
-   sounds, the note is not yet quite at Note.
+   sounds, the note is not yet at Note: F1 beside a kick of 55 Hz that takes 0.7 s to die is 4 semitones over F1 as long as both are
+   heard. After a short kick it is there at once.
 2. Where the two would still be lower together than the drum alone, the note steps back, in 2 ms. A note held back for long is let
-   go in 40 ms, so that it does not come again when the drum stops.
+   go in 25 ms, so that it does not come again when the drum stops.
+
+Both ask only while what sounds is low (all under 130 Hz, nothing over 170), so a snare or a hat does not pull at a note that rings.
 
 **What goes in.** A weight from 0 to 1, of five things multiplied. For each there is a slope and no edge:
 
@@ -50,7 +53,7 @@ before it. A drum is not steady: its pitch moves, and the note rings on at its o
 | Its pitch falls: what it lately was, over what it is | 1.1 | 1.25 |
 | It is low: its pitch now | 130 Hz | 95 Hz |
 | How much of the whole sound is under 500 Hz | 0.55 | 0.8 |
-| It still sounds: the quick follower over the slow one | 0.4 | 0.7 |
+| It still sounds: the quick follower over the slow one. So a short kick does not hold the note, and Ring begins | 0.6 | 0.9 |
 
 **How loud.** Under 100% is as high as the drum's own low end when it comes out of the drive. While the note is fed it is held by
 the drum, not by Ring, so it is as high with a short ring as with a long one. Drive then bends it as it bends the kit.
@@ -66,7 +69,7 @@ the note once. So does a plucked or synthesised bass note whose top dies away fi
 | 102 snares | None |
 | 171 toms | 26% |
 | 719 other pads | 4%, mostly hand drums and bass drums of world kits |
-| 44 basses, 880 notes | 53% |
+| 44 basses, 880 notes | 52% |
 
 Rounds before this one had a detector that woke for 12% of the bass notes, but took up to 4.4 dB from a kick, missed strokes and
 heard otherwise at other rates. The round before this one had 40%, and lost the note in a roll. This one is right about kicks and more easily fooled by a bass. **So it belongs on the kit or the
@@ -80,13 +83,15 @@ drum bus, not on a whole mix.**
 | Late | 4 samples (3.75) at 44.1 and 48 kHz, 2 (2.13) at 96. The engine makes up for it |
 | The low note once the kick is over | 0 cents off; 60 dB down at Ring; silent before its kick |
 | As high as the kick, Ring 0.1 to 4 s | -3.0 to -3.2 dB |
-| The low end with the note against the kick alone, in any 20 ms: 1080 kicks and notes on a grid | -1.04 dB at the least; 2 of them under -1 |
-| The same, 3600 kicks, notes and rings at random, a quarter of them never dying away | -1.1 dB at the least; 2 of them under -1 |
-| The same, the kicks of 12 of our kits, three settings | Never less |
-| Six strokes 80, 110, 150 or 220 ms apart, each ringing into the next | Each is in the note, the least 3.4 dB under the first |
-| A note held back by its drum, once the drum is cut off | Does not come again: -44 dB (-33 before, from nothing) |
+| The low end with the note against the kick alone, in any 20 ms: 1080 kicks and notes on a grid | -0.3 dB at the least |
+| The same, 3600 kicks, notes and rings at random, a quarter of them never dying away | -1.7 dB at the least; 9 of them under -1 |
+| The same, the kicks of 12 of our kits, three settings | -0.5 dB at the least |
+| Ring 1 s, 0.2 s after a kick that dies in 30, 60 or 100 ms | 16, 15, 13 dB down; by itself 12. At 4 s: 9 to 11, by itself 3 |
+| A snare or a hat on the tail of the note | 1.3 to 1.7 dB more of it after, never less |
+| Six strokes 80, 110, 150 or 220 ms apart, each ringing into the next | Each is in the note, the least 3.7 dB under the first |
+| A note held back by its drum, once the drum is cut off | Does not come again: -60 dB (-33 before) |
 | Two kicks at the two sides, 65 ms apart, over a bass at the sides | No step, and the sides stay as they are |
-| 44.1, 48, 88.2, 96, 192 kHz | Within 0.03 dB |
+| The note at 44.1, 48, 88.2, 96, 192 kHz | Within 0.15 dB |
 | A quiet stroke after a pause, blocks of 1, 64, 128, 256 | Within 1% of each other. A very quiet kick, 46 dB under: the same |
 | The note against the kick as it is heard, Clip at 0, 10, 27 and 40 dB | Within 3 dB |
 | The note's third overtone | None without Drive, -14 dB at 10 dB of it |
@@ -104,13 +109,13 @@ drum bus, not on a whole mix.**
 | 230 random settings at 44.1, 48 and 96 kHz | Never over 0 dB, no bad number |
 | The 16 presets on two kits | Within 1.4 LU of the dry kit |
 | A hit on the page against the engine's | Within 2.3 dB, 70 places on ten settings (`tests/fixtures/mortar-hits.json`, from `mortar_lab hits`) |
-| Settings turned, 60 steps a second (`tools/turns.mjs`) | The steps add nothing to what a smooth turn does. Drive: 47 dB under the sound, Out 33 |
+| Settings turned, 60 steps a second (`tools/turns.mjs`) | The steps add nothing to what a smooth turn does. Drive: 45 dB under the sound, Out 33 |
 
 | Nanoseconds a stereo sample, one core | MORTAR | FURNACE |
 | --- | ---: | ---: |
-| Nothing on | 54 to 56 | 57 to 74 |
-| As it starts | 100 to 102 | 152 to 188 |
-| Everything on | 213 to 239 | 322 to 412, three stages and a loop |
+| Nothing on | 54 to 65 | 57 to 74 |
+| As it starts | 100 to 105 | 152 to 188 |
+| Everything on | 213 to 248 | 322 to 412, three stages and a loop |
 
 So it is about 0.6 of FURNACE, as it starts and with everything on: more than the half that was asked. Going up to four times the
 rate and back is most of that, and the low note is about 50. It is priced at 400, against 480.
@@ -120,8 +125,9 @@ rate and back is most of that, and the low note is about 50. It is priced at 400
 A long, falling 808 is a kick by every sign it goes by, so it strikes the note, and so do half of the bass notes that were
 tried. Put MORTAR on the kit, before a bass joins.
 
-Nobody has heard it. The presets were set by measurement: level, lows, middle, top and peaks against the dry kit. By that the
-closest are Trap low end and Boom bap on the room kit, and Weight for house and Behind the band on the club kit.
+Round four was heard blind by one listener, and the faults it named are mended here (Punch rattled). This round has not been heard.
+Behind the band, Open the room, Dry the room and Tight machine have gentler settings since, set by measurement. Trap low end and
+Boom bap are close on the room kit. Crunch at 80% still lifts the top of quiet sounds by 3 dB: that is its character.
 There is no Mac plug-in of it yet.
 
 The engine in `ui/` has to be built again before the page can sound it.

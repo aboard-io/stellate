@@ -94,10 +94,10 @@ public:
         sr = rate; ctl = every;
         const double t = s88m::tan(TAU / 2 * LOWS / sr); a1 = 1 / (1 + t * (t + std::sqrt(2.0))); a2 = t * a1; a3 = t * a2;
         hold1 = int(0.012 * sr); fall = 1 - part(0.02, sr); lately = part(0.006, sr); near1 = part(0.002, sr);
-        const double s = sr / ctl; up = part(0.05, s); down = part(SINKS, s); fUp = part(0.02, s); fDown = part(0.05, s); onset = 1 - part(0.1, s); soft = part(0.002, s); mild = part(0.003, s); gone = part(0.04, s); long1 = 1 - part(1.5, s);
+        const double s = sr / ctl; up = part(0.05, s); down = part(SINKS, s); fUp = part(0.02, s); fDown = part(0.05, s); onset = 1 - part(0.1, s); soft = part(0.002, s); mild = part(0.003, s); gone = part(0.025, s); long1 = 1 - part(1.5, s);
         reset();
     }
-    void reset() { s1 = s2 = e = slowE = full = q1 = q2 = w = wide1 = wide2 = b1 = b2 = most = own = size = shift = turn = on = re = high = 0; pitch = LOWS; held = 0; with = 1; fed.go(0, 1, true); tall.go(0, 1, true); set(); }
+    void reset() { s1 = s2 = e = slowE = full = q1 = q2 = w = wide1 = wide2 = b1 = b2 = most = own = size = shift = turn = minds = on = re = high = 0; pitch = LOWS; held = 0; with = 1; fed.go(0, 1, true); tall.go(0, 1, true); set(); }
     // the time it slept, for what is slower than that
     void still() { s1 = s2 = q1 = q2 = wide1 = wide2 = b1 = b2 = re = high = 0; } // (what sounds, gone)
     void slept(double samples) { const double k = s88m::exp(-samples / (1.5 * sr)); most *= k; own *= k; on *= s88m::exp(-samples / (0.1 * sr));
@@ -109,7 +109,9 @@ public:
         const double f = LOWS * std::sqrt((q1 + 1e-14) / (q2 + 1e-14)); pitch += (f - pitch) * (f > pitch ? fUp : fDown); // (the filter's two states are as f to LOWS)
         // (in a roll the drum before still sounds: a pitch that has gone up tells of the next one too)
         on = std::max(ease((r * std::clamp(f / pitch, 1.0, 1.25) - 1.4) / 0.3), on * onset); if (on < 1e-9) on = 0;
-        const double want = on * ease((pitch / f - 1.1) / 0.15) * ease((e / (full + 1e-9) - 0.55) / 0.25) * ease((130 - f) / 35) * ease((r - 0.4) / 0.3); // (and the last: a drum that has stopped holds nothing)
+        const double want = on * ease((pitch / f - 1.1) / 0.15) * ease((e / (full + 1e-9) - 0.55) / 0.25) * ease((130 - f) / 35) * ease((r - 0.6) / 0.3); // (and the last: a drum that has stopped holds nothing)
+        // (which way the two stand is asked while what sounds is low, and not of a snare)
+        minds += (ease((170 - f) / 40) - minds) * mild; if (minds < 1e-9) minds = 0;
         w += (want - w) * soft; if (w < 1e-9) w = 0;
         fed.go(w, ctl, false);
         most = std::max(e * w, most * long1); own = std::max(size, own * long1); size = 0; if (most < 1e-12) most = 0; if (own < 1e-12) own = 0;
@@ -135,20 +137,20 @@ public:
         const double sq = y1 * y1 + y2 * y2, h = std::sqrt(sq); size = std::max(size, h);
         const double much = 1 / (sq * std::max(grow, 1e-9) + 1e-12); turn = (y1 * z2 - y2 * z1) * much;
         // (where this is under -1 the two are lower than the drum alone: the note steps back before)
-        with += (ease((2 * (y1 * z1 + y2 * z2) * much + BACK) / SOFT) - with) * near1;
+        with += (1 - minds * (1 - ease((2 * (y1 * z1 + y2 * z2) * much + BACK) / SOFT)) - with) * near1;
         const double tall1 = grow * with; re = y1 * tall1; high = h * tall1;
     }
 private:
-    static constexpr double LOWS = 500, SINKS = 0.025, WIDE = 2, FED = 0.005, BACK = 0.4, SOFT = 0.5;
+    static constexpr double LOWS = 500, SINKS = 0.025, WIDE = 2, FED = 0.005, BACK = 0.6, SOFT = 0.3;
     static double ease(double x) { x = std::clamp(x, 0.0, 1.0); return x * x * (3 - 2 * x); }
     void set() { // (its pitch leans to where the drum turns, for as long as there is one: the two do not come apart while they are of a height)
-        shift = std::clamp(60 * turn, -30.0, 40.0); // (what dies soon turns slower than it would: so it is set higher by as much)
+        shift = std::clamp(60 * turn * minds, -30.0, 40.0); // (what dies soon turns slower than it would: so it is set higher by as much)
         const double dies = std::log(1000.0) / TAU / ring, hz = std::clamp(std::sqrt(note * note + dies * dies) + shift, 20.0, 240.0), x = TAU / 2 * hz / sr, by = 1 / (TAU / 2 * hz);
         g = x * (1 + x * x / 3); damp = std::log(1000.0) / ring * by; open = 1 / (TAU / 2 * note * FED); wide = 1 / (1 + g * (g + WIDE));
     }
     double sr = 48000, a1 = 0, a2 = 0, a3 = 0, s1 = 0, s2 = 0, e = 0, slowE = 0, full = 0, fall = 0, lately = 0, q1 = 0, q2 = 0, pitch = LOWS, on = 0, w = 0; int ctl = 4, held = 0, hold1 = 0;
     double up = 0, down = 0, fUp = 0, fDown = 0, onset = 0, soft = 0, mild = 0, gone = 0, long1 = 0;
-    double note = 55, ring = 1, shift = 0, turn = 0, g = 0, damp = 0, open = 0, wide = 0, wide1 = 0, wide2 = 0, with = 1, near1 = 0, b1 = 0, b2 = 0, size = 0, most = 0, own = 0; Way fed, tall;
+    double note = 55, ring = 1, shift = 0, turn = 0, minds = 0, g = 0, damp = 0, open = 0, wide = 0, wide1 = 0, wide2 = 0, with = 1, near1 = 0, b1 = 0, b2 = 0, size = 0, most = 0, own = 0; Way fed, tall;
 };
 
 // How loud a drum is, and not how its waves go: the most of the last 32 ms, which is a whole wave of the lowest drum, smoothed on its
@@ -247,7 +249,7 @@ private:
         up.reset(); drive.calm(lean); crunch.calm(gritLean); clip.calm(0); low.reset();
         stands.calm(); e2 = e3 = punch = 0; push.go(1, 1, true); cut.go(1, 1, true);
         topS = dampS = dampT = f4 {}; dc[0] = dc[1] = key[0] = key[1] = before[0] = before[1] = pk = ms = gr = 0;
-        quiet = 0; beat = 0; asleep = false; fresh = true;
+        quiet = 0; beat = 0; asleep = false; fresh = true; damped = -1;
     }
     // every sixteen samples: the settings on their way, and what follows from them
     void settle(const float* p, const FxCtx& c) {
@@ -306,6 +308,7 @@ private:
     // it slept: what is slower than the quarter of a second that it waited goes on from where it would be
     void wake() {
         e3 *= s88m::exp(-slept / (0.4 * sr)); gr *= s88m::exp(-slept / (0.14 * sr)); low.slept(slept);
+        cut.go(gain((gr + made) * glued.v), 1, true);
         if (shapes) { double rises; punch = shaped(rises); push.go(gain(punch), 1, true); }
         // (and what is counted goes on as if it had not)
         const int cell = stands.long1 * ctl, n = (stands.at * ctl + ctl - 1 - beat + int(std::fmod(slept, double(cell)))) % cell; stands.at = n / ctl; beat = ctl - 1 - n % ctl; tick = 0;

@@ -126,6 +126,8 @@ function shape(face) {
       if (n.id === 'UNDER') at[n.role + n.k] = [px(0.028), ty(level * rings(0.028 - WOKEN, v.RING))];
       if (n.id === 'RING' && level > 0) at[n.role + n.k] = [px(v.RING + WOKEN), base]; // (where the note ends)
     }
+    // (a short note's end stands a finger away from where its height is held)
+    { const [a, b] = ['UNDER', 'RING'].map(id => { const n = handles.find(z => z.id === id); return n && at[n.role + n.k]; }); if (a && b && b[0] - a[0] < 46 && Math.abs(b[1] - a[1]) < 46) b[0] = a[0] + 46; }
     // each is named where it is held, on the side with room
     for (const n of handles) { const p = at[n.role + n.k]; if (p) { const end = p[0] > left + W - 90; out.push(`<text class="mo-name" x="${f1(p[0] + (end ? -15 : 15))}" y="${f1(p[1] + 5)}"${end ? ' text-anchor="end"' : ''}>${sheet.params[n.k].label}</text>`); } }
     return { html: out.join(''), at, text: '', word: live ? word : 'settings' };
