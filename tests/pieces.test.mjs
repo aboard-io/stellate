@@ -105,3 +105,24 @@ test('in the worklet: PLAY waits for its sounds, a hand does not, and nothing wa
   const chop = w.ask({ type: 'call', cmd: 'getSample', args: [k] }).then(r => { got = r; }); await new Promise(r => setTimeout(r, 5)); assert.equal(got, null);
   bring(wants()); await chop; assert.ok(got.pcm || got.data || got.b64 || JSON.stringify(got).length > 1000);
 });
+// Voices keep copies of the patches they play, and those kept whole racks of songs that were gone: seven megabytes each
+test('rack after rack, each moved by an LFO: what the last ones had is given back', async () => {
+  const e = await engine(), at = [];
+  for (const wave of [0, 1, 2, 3, 4, 5, 6, 8, 0, 3, 5, 8]) {
+    const s = song({ type: 'NET', wave, level: 100 }), t = s.tracks.findIndex(q => !q.mute);
+    s.tracks[t].patch.mod = [{ src: 'LFO 1', dst: 'OP A LEVEL', amt: 40 }, { src: 'LFO 1', dst: 'GLIDE', amt: 20 }];
+    e.call('setSong', JSON.stringify(s)); for (const n of [48, 55, 60, 64]) e.raw('noteOn', t, n, 100);
+    const heard = loud(e.play(200)); assert.ok(heard > 0.0001, 'rack ' + wave + ' is heard: ' + heard);
+    for (const n of [48, 55, 60, 64]) e.raw('noteOff', t, n); e.play(100); at.push(e.inUse() / 1048576);
+  }
+  e.call('setSong', JSON.stringify(song({ type: 'OSC' }))); e.play(1500); at.push(e.inUse() / 1048576);
+  assert.ok(Math.max(...at) < at[0] + 12 && at.at(-1) < at[0], at.map(x => x.toFixed(1)).join(' '));
+});
+test('a song of one track, then one of 32 with an LFO on each, then one: each as a new engine plays it, and the memory comes back', async () => {
+  const one = song({ type: 'OSC' }), t0 = one.tracks.findIndex(q => !q.mute), many = { ...one, tracks: Array.from({ length: 32 }, (_, i) => { const t = JSON.parse(JSON.stringify(one.tracks[t0])); t.name = 'T' + i; t.patch.mod = [{ src: 1, dst: 'PAN', amt: 60 }, { src: 1, dst: 'LEVEL', amt: -40 }]; return t; }) };
+  const a = await engine(), used = [], play = (e, s) => { e.call('setSong', JSON.stringify(s)); const n = s.tracks.length; for (let t = n - 1; t >= 0; t -= 5) e.raw('noteOn', t, 50 + t % 24, 100); const x = e.play(150); for (let t = n - 1; t >= 0; t -= 5) e.raw('noteOff', t, 50 + t % 24); e.play(1200); return x; };
+  const only = { ...one, tracks: [one.tracks[t0]] };
+  play(a, only); used.push(a.inUse()); const x = play(a, many); used.push(a.inUse()); play(a, only); used.push(a.inUse());
+  const b = await engine(); play(b, only); const y = play(b, many); assert.ok(loud(x) > 0.01); assert.deepEqual(x, y);
+  assert.ok(used[1] - used[0] > 1.5e6 && Math.abs(used[2] - used[0]) < 2e6, used.map(v => (v / 1048576).toFixed(1)).join(' '));
+});

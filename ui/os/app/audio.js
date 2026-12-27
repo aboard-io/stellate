@@ -22,7 +22,8 @@ const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out,
   { op: 'GAIN', icon: 'speaker', tip: 'Change the level of the selection (or the take) by GAIN' }, { op: 'CROP', icon: 'ruler', sel: true, tip: 'Keep the selection, nothing else' },
   { op: 'STRETCH', icon: 'full', tip: () => 'Make the selection (or the take) ' + stretchBy() + ' times longer at its own pitch, its attacks dissolved' }];
 A.AUDIO_TOOLS = TOOLS;
-const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];
+/** what APPLY renders in: an insert of the track by its place, or -1, its EQ */
+const fxSrc = (/** @type {number} */ k) => k < 0 ? 'EQ' : 'INSERT ' + (k + 1);
 // STRETCH's window: how much of the sound each moment of it blurs together (frames; the engine's stretchTake)
 const WINDOWS = [4096, 16384, 65536], STRETCH_SECS = 1200;
 const stretchBy = () => { const v = st().by; return v == null ? 8 : v; };
@@ -151,11 +152,11 @@ C.defs('audio', [
   { id: 'audio.stretchBy', writes: [], needs: audNeeds, args: { value: 'num' }, label: 'STRETCH BY', noIcon: 'a field', tip: 'How many times longer STRETCH makes the selection, 1.5 to 1000', get: stretchBy, gen: (c, r) => ({ value: 2 + rnd(r, 15) }), run: (c, a) => { st().by = clamp(Math.round((+a.value || 8) * 2) / 2, 1.5, 1000); } },
   { id: 'audio.window', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'STRETCH WINDOW', noIcon: 'a choice', tip: 'How smooth STRETCH is. SHORT keeps some of the movement; LONG melts it into one wash', get: () => st().window ?? 1,
     gen: (c, r) => ({ value: rnd(r, WINDOWS.length) }), run: (c, a) => { st().window = clamp(a.value | 0, 0, WINDOWS.length - 1); } },
-  { id: 'audio.fx', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'THE EFFECT', noIcon: 'a choice', tip: 'What APPLY renders in: one of the track\'s inserts as it is set, or its EQ', get: () => st().fx | 0,
-    gen: (c, r) => ({ value: rnd(r, FX_SRC.length) }), run: (c, a) => { st().fx = clamp(a.value | 0, 0, FX_SRC.length - 1); } },
-  { id: 'audio.effect', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || ['audio.fx', { value: 3 }], args: {}, label: 'APPLY THE EFFECT', short: 'APPLY', icon: 'bake', when: c => { const ins = (c.tr.inserts || [])[st().fx]; return hasTake(c) && (st().fx === 3 || !!(ins && ins.type !== 'OFF')); },
-    whyNot: 'Set that insert on the track first (MIX), then apply it', tip: () => 'Render ' + FX_SRC[st().fx | 0] + ' into the selection (or the take), as it sounds', gen: () => ({}),
-    run: c => { const k = st().fx | 0, effect = k === 3 ? { eq: c.tr.eq || {} } : (c.tr.inserts || [])[k]; return edit(c, 'EFFECT', { effect }); } },
+  { id: 'audio.fx', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'THE EFFECT', noIcon: 'a choice', tip: 'What APPLY renders in: one of the track\'s inserts by its place, from 0, or -1, its EQ', get: () => st().fx | 0,
+    gen: (c, r) => ({ value: rnd(r, (c.tr.inserts || []).length + 1) - 1 }), run: (c, a) => { st().fx = Math.max(-1, a.value | 0); } },
+  { id: 'audio.effect', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || ['audio.fx', { value: -1 }], args: {}, label: 'APPLY THE EFFECT', short: 'APPLY', icon: 'bake', when: c => { const ins = (c.tr.inserts || [])[st().fx]; return hasTake(c) && (st().fx === -1 || !!(ins && ins.type !== 'OFF')); },
+    whyNot: 'Set that insert on the track first (MIX), then apply it', tip: () => 'Render ' + fxSrc(st().fx | 0) + ' into the selection (or the take), as it sounds', gen: () => ({}),
+    run: c => { const k = st().fx | 0, effect = k === -1 ? { eq: c.tr.eq || {} } : (c.tr.inserts || [])[k]; return edit(c, 'EFFECT', { effect }); } },
   { id: 'audio.trim', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || (selOk() ? null : ['audio.selectAll', {}]), args: {}, label: 'TRIM TO THE SELECTION', short: 'TRIM', icon: 'ruler', when: c => hasTake(c) && selOk(), whyNot: 'Select part of the waveform first', tip: 'The clip plays the selection only (the take is kept whole)', gen: () => ({}),
     run: c => { const [a, b] = /** @type {[number, number]} */ (st().sel), T = ['tracks', c.t, 'clips', st().clip]; return fitted(c, [O.set(T.concat('from'), a), O.set(T.concat('len'), b - a)]); } },
   { id: 'audio.untrim', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || ['audio.trim', {}], args: {}, label: 'PLAY THE WHOLE TAKE', short: 'WHOLE', icon: 'jump', when: c => { const cl = clipOf(c); return !!cl && ((cl.from || 0) > 0 || (cl.len || 0) > 0); }, tip: 'The clip plays its whole take again', gen: () => ({}),
@@ -184,5 +185,5 @@ function peaksOf(id, from, to, cols) {
   return null;
 }
 // what the page's drawing reads
-A.audioParts = { rateOf, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf };
+A.audioParts = { rateOf, TOOLS, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf };
 })();

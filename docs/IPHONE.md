@@ -41,7 +41,7 @@ Tap the chosen step again to make it a rest. **Add note** brings it back. **Slid
 
 **Change the chords.** Open **Key and chords**. **Add a chord** offers chords whose notes are in the key, or on any root. **Parts that follow the chords** says which parts move with them. **Give this section its own chords** separates it from the others.
 
-**Change the notes, or add an effect.** **Changes** has quick ways to vary a part, such as leaving gaps. **Effects** holds up to three effects on it.
+**Change the notes, or add an effect.** **Changes** has quick ways to vary a part, such as leaving gaps. **Effects** holds the effects on it, as many as you like.
 
 **Add a section.** **Add** makes an empty one after this one. Open **Section** for the rest: **Copy section** makes one to change on its own. **Repeat section** plays this one again, so a change to either changes both, and **Unlink** parts them. Tap a section while the song plays and it comes next.
 

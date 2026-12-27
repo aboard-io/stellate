@@ -391,21 +391,23 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
     if (cmd == "insertListen") {
         const int owner = I(0, -1), slot = I(1, -1), place = I(2, -1);
-        if (place < 0 || place > 2 || owner < 0 || owner >= (place == 1 ? numGroups : numTracks)
-            || slot < 0 || slot >= (place == 2 ? maxPads : maxInserts)) return false;
-        command({ C::InsertListen, owner, slot, place, I(3, 0) });
+        if (place < 0 || place > 3 || owner < 0 || owner >= (place == 1 ? numGroups : numTracks)
+            || slot < 0 || (place == 2 && slot >= maxPads)) return false; // (place 0 a track, 1 a GROUP, 2 a pad, whose insert is the last number, 3 the master)
+        Command k { C::InsertListen, owner, slot, place, I(3, 0) };
+        k.u = uint32_t(std::max(0, I(4, 0)));
+        command(k);
         return true;
     }
     if (cmd == "mothLamp") {
         const int track = I(0, -1), slot = I(1, -1), hz = I(2, -1);
-        if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
+        if (track < 0 || track >= numTracks || slot < 0) return false;
         if (hz && (hz < 63 || hz > 16000)) return false;
         command({ C::MothLamp, track, slot, hz });
         return true;
     }
     if (cmd == "tapGlass") {
         const int track = I(0, -1), slot = I(1, -1);
-        if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
+        if (track < 0 || track >= numTracks || slot < 0) return false;
         command({ C::TapGlass, track, slot });
         return true;
     }
@@ -430,7 +432,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         // (slot: the insert it is, or the name of its module in the track's rack)
         const bool rack = a[1].isString();
         const int track = I(0, -1), slot = rack ? -1 : I(1, -1);
-        if (track < 0 || track >= numTracks || (!rack && (slot < 0 || slot >= maxInserts))) return false;
+        if (track < 0 || track >= numTracks || (!rack && slot < 0)) return false;
         if (rack) { Command k { C::FourthTouch, track, -1, I(2, -1), int(std::clamp(D(4, 8), 0., 100.) * 100), 0, float(D(3, 0)) }; k.u = RackLook::tagOf(a[1].str().c_str()) & 0xffffff; command(k); return true; }
         command({ C::FourthTouch, track, slot, I(2, -1), int(std::clamp(D(4, 8), 0., 100.) * 100), 0, float(D(3, 0)) });
         return true;
@@ -730,8 +732,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Chord c;
         double beats = 4;
         if (!chordFromJson(a[0], doc["key"].integer(0), doc["scale"].str("MAJOR"), c, beats)) return Json::array();
-        int prev[8], np = 0, out[maxTones + 1];
-        for (const auto& x : a[1].items()) if (np < 8 && x.isNumber()) prev[np++] = std::clamp(x.integer(60), 0, 127);
+        int prev[maxTones + 1], np = 0, out[maxTones + 1];
+        for (const auto& x : a[1].items()) if (np <= maxTones && x.isNumber()) prev[np++] = std::clamp(x.integer(60), 0, 127);
         const int n = spellChord(c, prev, np, std::clamp(I(2, 48), 0, 115), out);
         Json r = Json::array();
         for (int i = 0; i < n; ++i) r.push(out[i]);
@@ -826,7 +828,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "restingNow") { // (the tests) the inserts of a track whose program is asleep: [slot...]
         const int t = std::clamp(I(0, 0), 0, numTracks - 1);
         Json r = Json::array();
-        for (int k = 0; k < maxInserts; ++k) if (eng->insertResting(t, k)) r.push(Json(double(k)));
+        for (int k = 0; k < eng->insertCount(t); ++k) if (eng->insertResting(t, k)) r.push(Json(double(k)));
         return r;
     }
     if (cmd == "restOn") { mc::Machine::restOn = I(0, 1) != 0; return Json(true); } // (the tests: nothing rests, to compare)

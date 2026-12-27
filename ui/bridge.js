@@ -161,7 +161,7 @@
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
-//   insertListen(owner, slot, place, on) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's)
+//   insertListen(owner, slot, place, on, which) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's, SLOT its pad and WHICH its insert, 3: the master's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)
 //   tapWatch(place, index, slot, kind) -> {id, error?}   watch the sound at one place, for a scope or a meter
 //   tapStop(id) -> bool   tapStopAll()   tapPack(id?) -> base64: what is watched, or one of them
@@ -225,7 +225,7 @@
 //       progress 0..1, transition (it ends with the scene), startIn (armed: sixteenths until it starts), left (sixteenths until it ends) } }
 //
 // ============================================================================ M, for the screen
-// Everything model.js defines (tables, constructors, M.MANGLES, M.INSERT_TYPES, M.MAX_INSERTS, M.PARAMS ...), plus:
+// Everything model.js defines (tables, constructors, M.MANGLES, M.INSERT_TYPES, M.PARAMS ...), plus:
 //   track.inserts          0 to 3 inserts in series ({type, p, steps, mix, mode, on}); a song's old single `insert` loads as
 //                          [insert] (none if OFF), by M.migrateSong here and by the engine
 //   M.ready                Promise: the song, settings and samples are in. Await it before drawing.
@@ -1298,6 +1298,7 @@ M.io = {
     if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, group, send, or master.');
     if (pl.master) return [3, 0, -1];
     if (pl.fx != null) return [2, pl.fx | 0, -1];
+    if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
     if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
     throw new Error('Tap place must name t, group, fx, or master.');

@@ -446,13 +446,28 @@ M.DESTS = (() => {
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
-M.destOf = id => M.DESTS.find(x => x.id === id) || null;
+// an insert past the third is in no table, and moves as the first does: its number is where the engine finds it (Dests.cpp)
+/** @type {Map<string, any>} */
+const further = new Map();
+M.destOf = id => {
+  const m = /^INSERT ([1-9]\d*) (P\d+|MIX|KEY HP)$/.exec(id || '');
+  if (!m || +m[1] <= 3) return M.DESTS.find(x => x.id === id) || null;
+  if (!further.has(id)) { const like = M.DESTS.find(x => x.id === 'INSERT 1 ' + m[2]); further.set(id, like ? { ...like, id } : null); }
+  return further.get(id);
+};
 // a route's dst as an id ('CUTOFF'), whatever it was (an older song's number: what it always moved)
 M.destId = dst => typeof dst === 'number' ? (M.DEST_OF_NUMBER[dst] || 'OFF') : dst && M.destOf(dst) ? dst : 'OFF';
 // the MOD page's clusters and the pickers' first level, in order; each destination's group
 M.DEST_GROUPS = ['OP A', 'OP B', 'OP C', 'OP D', 'VOICE', 'FILTER', 'AMP', 'ENVELOPES', 'LFOS', 'DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'RACK', 'TRACK/MIX', 'INSERTS', 'PADS', 'EFFECTS', 'VIDEO'];
 M.LANE_ONLY = ['PADS']; // groups a lane moves and a route does not (a drum pad's mute: on or off at a step)
 M.DEST_GROUP_NAMES = { VOICE: 'VOICE (EVERY OPERATOR)', 'TRACK/MIX': 'TRACK / MIX', VIDEO: 'VIDEO (THE PICTURE)' };
+/** the destinations of a track's inserts past the third, which the table has not got @param {any} tr @returns {string[]} */
+M.furtherDests = tr => (tr?.inserts || []).slice(3).flatMap((/** @type {any} */ x, /** @type {number} */ i) => {
+  const at = 'INSERT ' + (i + 4) + ' ', type = M.INSERT_TYPES.find(q => q.name === x?.type);
+  if (!type || type.name === 'OFF') return [];
+  const n = type.name === 'USER' ? (x.p || []).length : type.params.length;
+  return [...Array.from({ length: n }, (_, k) => at + 'P' + (k + 1)), at + 'MIX', ...(/** @type {any} */ (type).keyed ? [at + 'KEY HP'] : [])];
+});
 M.destsIn = group => M.DESTS.filter(x => x.group === group);
 M.MOD_GROUPS = M.DEST_GROUPS.filter(g => !M.LANE_ONLY.includes(g)).map(g => ({ id: g, name: M.DEST_GROUP_NAMES[g] || g, dsts: M.destsIn(g).map(x => x.id) }));
 M.modGroupOf = dst => { const id = M.destId(dst); return M.MOD_GROUPS.findIndex(x => x.dsts.includes(id)); }; // -1: OFF
@@ -595,9 +610,9 @@ M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolve
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
   const groups = (song.groups || []).slice(0, M.MAX_GROUPS), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
-  groups.forEach(g => (g.inserts || []).slice(0, 3).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
+  groups.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
-  const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).slice(0, 3).map(x => {
+  const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).map(x => {
     const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= cap;
     if (on && !ok) ++bypassed; if (ok) load += c; return ok; }));
   return { load, cap, bypassed, fits };
@@ -620,7 +635,7 @@ M.heldTime = (type, name, bpm, p) => {
   const now = long / n; return n === 1 ? name : now >= 1 ? now + (now > 1 ? ' BARS' : ' BAR') : '1/' + 1 / now + more;
 };
 M.RATE_SYNC = ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32']; // synced modulation, inserts
-// DSP-88 inserts: up to M.MAX_INSERTS per track (track.inserts), in series before its level and sends. p: 4 numbers; a
+// DSP-88 inserts: as many as a track is given (track.inserts), in series before its level and sends. p: 4 numbers; a
 // param with a list stores the index; on: 0 bypasses one.
 const RATES = M.RATE_SYNC;
 // KIND: the shelf it stands on, in the rack's drawer of modules as in the presets (os/core/rack-fx.js)
@@ -925,12 +940,11 @@ M.FX_PICTURE = {
 // machine echo's port, its TIME in ms, cannot be; PING-PONG's port is that echo synced, its repeats passed side to side.
 M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 /** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
-M.MAX_INSERTS = 3;
-// ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (one insert, no CHOPPER: no ring for it)
+// ---- the MXA-88 desk (section 35): two GROUP buses; a kit pad's strip (inserts, EQ, level, pan, sends)
 M.MAX_GROUPS = 4;
-M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
+M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
-M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && (!s.insert || s.insert.type === 'OFF') && M.eqFlat(s.eq));
+M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
 M.GROUP_DEFAULTS = k => ({ name: 'SUB ' + (k + 1), level: 80, pan: 0, vca: 100, out: 0, fbLoop: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] });
 /** the inserts a menu offers: not the empty one, not those that need more than a name, not one the engine only passes sound through (Insert.cpp) */
@@ -941,8 +955,15 @@ M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) |
 M.migrateInserts = t => {
   if (!t) return t;
   if (!Array.isArray(t.inserts)) t.inserts = t.insert && t.insert.type && t.insert.type !== 'OFF' ? [M.insert(t.insert)] : [];
-  if (t.inserts.length > M.MAX_INSERTS) t.inserts.length = M.MAX_INSERTS;
   delete t.insert;
+  return M.padInserts(t);
+};
+// a pad's single insert as a list too; in place
+M.padInserts = t => {
+  for (const kit of [t.kit, ...(t.sounds || []).map((/** @type {any} */ x) => x && x.kit)]) for (const p of kit || []) { // (and a pad's one)
+    const st = p && p.strip;
+    if (st && 'insert' in st) { if (!st.inserts) st.inserts = st.insert && st.insert.type !== 'OFF' ? [M.insert(st.insert)] : []; delete st.insert; }
+  }
   return t;
 };
 // Mangles (MIDI generators and rewriters per track, in list order; docs/STELLATE88.md section 4). The engine's own
@@ -1670,7 +1691,7 @@ M.chordPcs = (c, key = (M.song && M.song.key) || 0, scale = (M.song && M.song.sc
   let root, minor = false;
   if (c.deg) { const d = M.degreeRoot(c.deg, key, scale); if (!d) return null; root = d.root; minor = d.minor; }
   else { root = notePc(c.root); if (root < 0) return null; }
-  const q = c.q && M.chordTones(c.q) ? c.q : minor ? 'MIN' : 'MAJ', tones = /** @type {number[]} */ (M.chordTones(q)).map(keyOf);
+  const q = c.q && M.chordTones(c.q) ? c.q : minor ? 'MIN' : 'MAJ', tones = [...new Set(/** @type {number[]} */ (M.chordTones(q)).map(keyOf))]; // (two notes on one key are one, as in the engine)
   const inv = clamp((c.inv || 0) | 0, 0, tones.length - 1);
   let bass = inv > 0 ? (root + tones[inv]) % 12 : root;
   if (c.bass && notePc(c.bass) >= 0) bass = notePc(c.bass);
@@ -1823,7 +1844,7 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id:
 M.migrateSong = song => {
   if (!song || !song.tracks) return song;
   song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
-  song.tracks.forEach(M.migrateInserts); // one insert, before there could be three
+  song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
   if (song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
   song.tracks.forEach(t => {
     if (!t.mangles) t.mangles = []; if (t.decay == null) t.decay = 50;

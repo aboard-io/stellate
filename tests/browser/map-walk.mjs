@@ -73,7 +73,7 @@ try {
   await p.waitForTimeout(200);
   assert.notEqual(await sound(), was, 'the sound is changed');
   await out(whole, 'the sound');
-  const f = await song(() => S88.song.tracks.findIndex(tr => (tr.inserts || []).filter(x => x.type !== 'OFF').length < S88.MAX_INSERTS));
+  const f = await song(() => S88.song.tracks.findIndex(tr => (tr.inserts || []).filter(x => x.type !== 'OFF').length < 3));
   const effects = () => p.evaluate(f => (S88.song.tracks[f].inserts || []).filter(x => x.type !== 'OFF').length, f), many = await effects();
   const plus = p.locator(`[data-k="near.add${f}"]`);
   for (let i = 0; i < 12 && !await plus.count(); ++i) await nearer(`t${f}.effects`, 3);

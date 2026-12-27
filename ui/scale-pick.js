@@ -17,7 +17,7 @@ function families() {
   const own = Object.fromEntries(R.groups().map(g => [g.id, g.list])), world = World.all('scale').filter(x => x.steps && x.steps.length);
   const regions = [...new Set(world.map(x => x.region))].filter(Boolean).sort();
   const of = id => own[id] && { name: FAMILY[id], list: own[id].map((x, k) => ({ label: id === 'melakarta' ? k + 1 + ' ' + x.name : x.name, text: x.name, about: x.steps.join(' ') })) };
-  const kin = r => ({ name: r, list: world.filter(x => x.region === r).map(x => ({ label: x.name, text: x.id, about: x.steps.map(c => Math.round(c / 10) / 10).join(' ') })) });
+  const kin = r => ({ name: r, list: world.filter(x => x.region === r).map(x => ({ label: R.all().some(k => plain(k.name) === plain(x.name) && k.steps.join() !== x.steps.map(c => c / 100).join()) ? x.name + ' (' + r + ')' : x.name, text: x.id, about: x.steps.map(c => Math.round(c / 10) / 10).join(' ') })) });
   return [...['modes', 'blues', 'melodic', 'harmonic', 'harmonic-major', 'double', 'bebop', 'symmetric', 'colour'].map(of), ...regions.map(kin), ...['thaat', 'melakarta', 'more'].map(of)].filter(Boolean);
 }
 
@@ -29,10 +29,10 @@ function open(el, more = []) {
   const says = h('p', { id: 'sc-says', class: 'sc-says', role: 'status' }, msg('scale-hint')), list = h('div', { class: 'sc-list' });
   const use = text => { const why = C.whyNot('scale.write', { text }); if (why) { says.textContent = why; field.focus(); return; } closeMenu(); C.exec('scale.write', { text }); };
   const draw = () => {
-    const t = plain(field.value.trim()), here = now();
+    const t = plain(field.value.trim()), here = now(), id = World.now(S()).scale?.id, on = x => id && !/^scale\/named\//.test(id) ? x.text === id : x.text === here;
     const seen = all.map(f => ({ ...f, list: !t || plain(f.name).includes(t) ? f.list : f.list.filter(x => plain(x.label).includes(t)) })).filter(f => f.list.length);
     list.replaceChildren(...seen.map(f => h('section', { 'aria-label': f.name }, h('h4', null, f.name), h('div', { class: 'sc-names' }, f.list.map(x =>
-      h('button', { type: 'button', class: 'pl-b' + (x.text === here || x.label === here ? ' on' : ' pl-q'), 'aria-pressed': String(x.text === here || x.label === here), title: x.about, onclick: () => use(x.text) }, x.label))))));
+      h('button', { type: 'button', class: 'pl-b' + (on(x) ? ' on' : ' pl-q'), 'aria-pressed': String(on(x)), title: x.about, onclick: () => use(x.text) }, x.label))))));
     if (!t) { says.textContent = msg('scale-hint'); return; }
     const r = R.read(field.value, S()); says.textContent = r.error ? seen.length ? '' : r.error : r.name + ': ' + r.steps.map(v => Math.round(v * 100) / 100).join(' ');
   };

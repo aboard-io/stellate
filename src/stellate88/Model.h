@@ -45,6 +45,7 @@ constexpr double PI = 3.14159265358979323846;
 
 constexpr int legacyTracks = 16, legacyFx = 3;
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
+constexpr int numGhosts = 2; // per track: stolen voices fading out
 constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
 static_assert(numTracks >= 1 && numTracks <= 32, "bit masks over the tracks are ints"); // (1: one instrument by itself, move/)
 constexpr int numFx = 8;
@@ -263,6 +264,13 @@ struct Resynth {
     std::array<float, numPartials> ratio {};
     std::array<std::array<float, numPartials>, rsMaxFrames> amp {};
 };
+// A name that is copied without making memory: the audio thread copies an insert's settings, and a voice's patch, to move them
+struct Name {
+    std::shared_ptr<const std::string> text;
+    Name& operator=(std::string s) { text = s.empty() ? nullptr : std::make_shared<const std::string>(std::move(s)); return *this; }
+    operator const std::string&() const { static const std::string none; return text ? *text : none; }
+    bool operator==(const char* s) const { return std::string_view(static_cast<const std::string&>(*this)) == s; }
+};
 struct Op {
     int type = OP_OFF, wave = 0;
     float pos = 0;
@@ -362,7 +370,7 @@ struct Op {
     // BUILT (docs/INSTRUMENT.md 11): inst, the user's own description (JSON text; empty: the library's at wave); built,
     // its pool of voices, given by the engine when the song reaches it (Built.h, off the audio thread); builtSlots, a
     // voice's price in the pool (the description's estimate)
-    std::string inst;
+    Name inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
     // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
@@ -473,12 +481,13 @@ namespace surgical {
 constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
 }
 constexpr int insertCapacity = surgical::slope + 8;
+struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
-                    std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
+                    Name ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; int netLate = 0; // (a USER insert that is a rack or a patch: NetInsert.h; netLate an ADVANCE NOTICE's too)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::shared_ptr<const tabletop::Spec> tabletop; // (or the Table: Tabletop.h)
@@ -487,7 +496,28 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
-                    std::shared_ptr<PluginSlotSpec> ext; };
+                    std::shared_ptr<PluginSlotSpec> ext;
+                    // In the engine's own song only: where it stands there, its processor with it. An effect that is moved in its row, or has
+                    // others put before it, keeps the place it had (Engine::seat). fits: the DSP-88's budget has it this block (dspLoad)
+                    std::shared_ptr<InsertPlace> at; mutable bool fits = true; };
+// A row of inserts, in series: as many as the song has, and memory for no more
+class InsertRow {
+public:
+    int size() const { return int(at.size()); }
+    void size(int n) { at.resize(size_t(std::max(0, n))); }
+    bool has(int k) const { return k >= 0 && k < size(); }
+    InsertSlot& operator[](size_t k) { return at[k]; }
+    const InsertSlot& operator[](size_t k) const { return at[k]; }
+    InsertSlot& add() { at.emplace_back(); return at.back(); }
+    void add(const InsertSlot& s) { at.push_back(s); }
+    bool working() const { return std::any_of(at.begin(), at.end(), [](const InsertSlot& s) { return s.type != INS_OFF; }); }
+    auto begin() { return at.begin(); }
+    auto end() { return at.end(); }
+    auto begin() const { return at.begin(); }
+    auto end() const { return at.end(); }
+private:
+    std::vector<InsertSlot> at;
+};
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
@@ -513,9 +543,8 @@ inline float insertUnset(int type, int q) {
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { return type == INS_SURGICAL ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
-constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
-// (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a
+// (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and sends A..C (pre or post its fader). The pads' strips sum into the drum track's own strip,
 // which is the kit's bus (its inserts, EQ, fader and sends). A pad whose strip is as it came (pass()) is not split out:
 // it plays into the track as it always did, so an old song sounds the same.
@@ -523,11 +552,11 @@ struct PadStrip {
     float level = 100, pan = 0;
     float sends[3] = { 0, 0, 0 };
     int sendPre = 0;
-    InsertSlot insert; // OFF: none
+    InsertRow inserts;
     EqSettings eq;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
-    bool pass() const { return level == 100 && pan == 0 && sends[0] == 0 && sends[1] == 0 && sends[2] == 0 && insert.type == INS_OFF && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && sends[0] == 0 && sends[1] == 0 && sends[2] == 0 && !inserts.working() && eq.flat(); }
 #pragma clang diagnostic pop
 };
 
@@ -535,7 +564,8 @@ struct PadStrip {
 enum N9PatchMode { N9P_OFF = 0, N9P_FM = 1, N9P_RING = 2, N9P_SUB = 3, N9P_EXCITE = 4, N9P_FOLD = 5, N9P_MASK = 6, N9P_COUNT = 7 };
 struct N9Patch { uint8_t mode = 0; float amt = 0; };
 
-struct Patch {
+// what a voice plays of a patch: all of it but the strip of the pad that it is
+struct PatchVoice {
     material::Settings body;
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
@@ -580,7 +610,6 @@ struct Patch {
     bool lfoUsed[4] = { true, true, false, false }; // LFO 3 and 4 run only when a route reads them (the dice as before)
     int cost = 0; // the slots a note of this patch takes from the engine's pool (OP_COST, section 22)
     Driver drv;   // ---- the music driver (section 24)
-    PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
     std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
     int npaths = 0;
@@ -588,6 +617,9 @@ struct Patch {
     struct TrackInput { int track = -1; N9Patch route {}; };
     std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
+};
+struct Patch : PatchVoice {
+    PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
 // modulator's socket it still modulates its partner, and sings too)
@@ -646,6 +678,25 @@ struct Word {
     std::string word; std::vector<Seg> segs; int kind = 0; float onsetMs = 0; int stress = 0; std::vector<SungEvent> ev;
     std::string whole, wholePh; char src = 'R'; bool unknown = false; // (for the screen: the word it is part of, where its sound came from)
     NotePhonemes stream; // what VOICE reads (PhonemeStream.h)
+};
+// A track's words. Copies of a song share them (they are most of a sung song): written only as the song is read, by its one owner
+struct Words {
+    size_t size() const { return all ? all->size() : 0; }
+    bool empty() const { return size() == 0; }
+    const Word* data() const { return all ? all->data() : nullptr; }
+    const Word* begin() const { return data(); }
+    const Word* end() const { return data() + size(); }
+    const Word& operator[](size_t i) const { return (*all)[i]; }
+    void clear() { all.reset(); }
+    void push_back(Word w) {
+        if (!all) all = std::make_shared<std::vector<Word>>();
+        else if (all.use_count() > 1) all = std::make_shared<std::vector<Word>>(*all);
+        all->push_back(std::move(w));
+    }
+    void done() { if (all) all->shrink_to_fit(); }
+
+private:
+    std::shared_ptr<std::vector<Word>> all;
 };
 
 // A chord: its root and tones as pitch classes (0..11, C = 0), the bass (the root unless a slash chord), and the key
@@ -801,7 +852,7 @@ struct Track {
     std::vector<Patch> kit; // minPads to maxPads pads in DRUMS mode, as many in each of its sounds' kits (readTrackPatch)
     std::string lyric;
     std::vector<NoteExpr> exprs; // its notes' curves (NoteEv::x: Mpe.h)
-    std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
+    Words words;              // what its notes sing (NoteEv::u), prepared for the audio thread
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
@@ -866,8 +917,7 @@ struct Track {
         const int a = std::min(126, int(c));
         return tune[size_t(a)] + float(c - a) * (tune[size_t(a + 1)] - tune[size_t(a)]);
     }
-    std::array<InsertSlot, maxInserts> inserts; // the first nInserts, in order
-    int nInserts = 0;
+    InsertRow inserts; // in series before its level and sends
     float decay = 50; // the DECAY macro: 50 as written, 0 a quarter as long, 100 four times
     EqSettings eq, baseEq; // the strip EQ (14.1; missing: flat), and as written (a lane is shifted by a perform move from it)
     int follow = 1;   // how the notes follow the chords (FOLLOW_NAMES): written against the scene's home chord, moved as it changes
@@ -921,6 +971,7 @@ struct Track {
     static constexpr int maxGen = 24;
     int16_t genV[maxGen] = {};
     int nGenV = 0;
+    int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
     bool genT = false;
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
     int16_t codeLane[8] = {}; // lanes on the voice's own destinations (PITCH, OP A LEVEL ...): they move it about its own
@@ -1005,7 +1056,7 @@ double fxReturnPower(const Song& s, const float* sends, bool onlyReverbs);
 
 // ---- the effects' budget (section 22.8): what each send effect and each insert costs, in cycles a sample. Where
 // song.limits.effects caps them, the sends come first (always loaded); the inserts then load in track order, and an
-// insert that does not fit is bypassed (counted in the status). dspFits: [numTracks][maxInserts], true where it runs.
+// insert that does not fit is bypassed (counted in the status). Each one's `fits` says whether it runs.
 extern const int FX_COST[FX_COUNT], INS_COST[INS_COUNT];
 struct Song;
 // an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or a refused one)
@@ -1014,7 +1065,7 @@ int insertCost(const Song& s, const InsertSlot& is);
 // price for that length
 double convolverSecs(const InsertSlot& is);
 int convolverCost(double secs);
-int dspLoad(const Song& s, bool (*fits)[maxInserts] = nullptr, int* bypassed = nullptr);
+int dspLoad(const Song& s, int* bypassed = nullptr);
 
 // ---- MXA-88: song.mix, the track trim and the master section (Mix.h, Master.h); an old song's "arbiter" is ignored
 // THE BUS COMPRESSOR (Master.cpp): one gain for both sides, as a desk's middle section has
@@ -1052,6 +1103,7 @@ struct MixSettings {
     float ceiling = -1;      // dBTP
     int bits = 16;           // the DAC: 16 is clean; 4..15 quantise (with TPDF dither and noise shaping when dither is on)
     int dither = 1;
+    InsertRow inserts;       // on the whole mix, before the master's own section
 };
 
 // the machine's settings (song.machine): the converter, CLEAN (none), or a model of one: LADDER, 8-BIT (Converter.h)
@@ -1077,8 +1129,7 @@ struct GroupBus {
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numFx] = {};
     int sendPre = 0, mute = 0, solo = 0;
-    std::array<InsertSlot, maxInserts> inserts;
-    int nInserts = 0;
+    InsertRow inserts;
     EqSettings eq;
 };
 // ---- KEY ZONES (section 59): the keys a track takes from MIDI in and the screen's keys. A zone sends the keys from lo
@@ -1098,8 +1149,7 @@ struct LossRoute {
     DiscSettings disc {};
     bool linear = true;
     // its inserts (LossInserts.h): run over each generation as it is copied ("inserts", missing: none)
-    std::array<InsertSlot, maxInserts> inserts;
-    int nInserts = 0;
+    InsertRow inserts;
 };
 
 // A song's tracks: as many as it has, and no more (a Track is 20 KB, and a song is copied more than once as it is read).

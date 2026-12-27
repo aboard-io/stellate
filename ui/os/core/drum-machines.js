@@ -21,7 +21,7 @@ const defs = {
 // how far each knob goes: a pad's number at 0, at 5 and at 10. TUNE is an octave either way; DECAY from a sixth of the
 // circuit's to two and two thirds of it
 const KNOBS = /** @type {Record<string, any>} */ ({
-  LEVEL: { get: (/** @type {any} */ p) => (p.strip ? p.strip.level : 100) / 12.7, path: () => ['strip'], put: (/** @type {any} */ p, /** @type {number} */ v) => ({ pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null, ...p.strip, level: Math.round(v * 127) / 10 }), dst: 'LEVEL' },
+  LEVEL: { get: (/** @type {any} */ p) => (p.strip ? p.strip.level : 100) / 12.7, path: () => ['strip'], put: (/** @type {any} */ p, /** @type {number} */ v) => ({ pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null, ...p.strip, level: Math.round(v * 127) / 10 }), dst: 'LEVEL' },
   TUNE: { get: (/** @type {any} */ p) => p.ops[0].fine / 240 + 5, path: () => ['ops', 0, 'fine'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round((v - 5) * 240), dst: 'TUNE' },
   TONE: { get: (/** @type {any} */ p) => p.ops[0].pos / 12.7, path: () => ['ops', 0, 'pos'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round(v * 127) / 10, dst: 'TONE' },
   SNAP: { get: (/** @type {any} */ p) => p.ops[0].snap / 10, path: () => ['ops', 0, 'snap'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round(v * 100) / 10, dst: 'SNAP' },

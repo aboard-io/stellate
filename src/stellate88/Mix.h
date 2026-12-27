@@ -45,7 +45,6 @@ struct MixStatus {
     float corr = 1, midDb = -100, sideDb = -100;
     // Stereo peaks immediately before and after a running USER insert, before strip gain.
     struct InsertLevel { int prog = -1; float input = 0, output = 0; };
-    InsertLevel userLevels[numTracks][maxInserts] = {};
     float dynGr[numTracks] = {};
     float groupPeak[numGroups] = {}, groupGr[numGroups] = {};
     float padPeak[numTracks][maxPads] = {};

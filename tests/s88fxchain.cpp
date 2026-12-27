@@ -436,16 +436,15 @@ int main() {
                                 "\"fx\":[{\"type\":\"SHIMMER\"},{\"type\":\"TAPE ECHO\"},{\"type\":\"HALL\"}],\"limits\":{\"effects\":" + std::to_string(cap) + "}}");
         const Song s = songFromJson(big);
         int off = 0;
-        bool fits[numTracks][maxInserts];
-        const int load = dspLoad(s, fits, &off);
+        const int load = dspLoad(s, &off);
         const int want = (24 * INS_COST[INS_FUZZ] + FX_COST[FX_SHIMMER] + FX_COST[FX_TAPE] + FX_COST[FX_HALL] - cap + INS_COST[INS_FUZZ] - 1) / INS_COST[INS_FUZZ];
-        check(off == want && load <= cap && fits[0][0] && !fits[7][2], "24 FUZZes and three big sends: " + std::to_string(off) + " inserts bypassed (the last ones), load " + std::to_string(load));
+        check(off == want && load <= cap && s.tracks[0].inserts[0].fits && !s.tracks[7].inserts[2].fits, "24 FUZZes and three big sends: " + std::to_string(off) + " inserts bypassed (the last ones), load " + std::to_string(load));
         rig.render(big, 0.1);
         check(rig.e().status().dspBypassed == off && rig.e().status().dspLoad == load, "the engine's status says the same");
         Json open = big;
         open.set("limits", Json::object());
         int none = 0;
-        dspLoad(songFromJson(open), nullptr, &none);
+        dspLoad(songFromJson(open), &none);
         check(none == 0, "without a limit every one of them loads");
     }
 

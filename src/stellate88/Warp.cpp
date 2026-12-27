@@ -81,7 +81,6 @@ struct WarpFft {
     }
 };
 inline int fftSize(double sr) { return sr > 60000 ? 8192 : sr > 30000 ? 4096 : 2048; }
-constexpr int mostFft = 8192;
 
 double lerpMap(const std::vector<ClipWarp::Point>& m, double x, bool byQ) { // straight between points, and on past the ends
     size_t lo = 0, hi = m.size() - 1;
@@ -99,7 +98,7 @@ struct WarpRt {
     // ---- TONES
     double cur = 0, old = 0;
     int in = 0, fade = 0, pass = 0;
-    // ---- FULL: a stream from each attack to the next, more than one at a time around an attack
+    // ---- FULL: its spectra (WarpPool::full), and a stream from each attack to the next, more than one at a time around an attack
     struct Stream {
         long seg = -1; // pass * segments + segment
         int rd = 0, till = 0;
@@ -110,19 +109,33 @@ struct WarpRt {
     std::vector<float> win, ar, ai, br, bi, mag, rot;
     int N = 0;
     void size(int n) {
-        if (N == n) return;
         N = n; fft.init(n); win.resize(size_t(n));
         for (int i = 0; i < n; ++i) win[size_t(i)] = float(0.5 - 0.5 * s88m::cos(2 * PI_W * i / n));
-    }
-    WarpRt() {
-        for (auto* v : { &win, &ar, &ai, &br, &bi }) v->assign(size_t(mostFft), 0.f);
-        mag.assign(size_t(mostFft / 2 + 1), 0.f); rot.assign(size_t(mostFft + 2), 0.f);
-        fft.co.reserve(size_t(mostFft / 2)); fft.si.reserve(size_t(mostFft / 2)); fft.rev.reserve(size_t(mostFft));
-        for (auto& x : s) for (auto* v : { &x.l, &x.r, &x.yr, &x.yi }) v->assign(size_t(mostFft), 0.f);
+        for (auto* v : { &ar, &ai, &br, &bi }) v->assign(size_t(n), 0.f);
+        mag.assign(size_t(n / 2 + 1), 0.f); rot.assign(size_t(n + 2), 0.f);
+        for (auto& x : s) for (auto* v : { &x.l, &x.r, &x.yr, &x.yi }) v->assign(size_t(n), 0.f);
     }
 };
 WarpPool::WarpPool() { for (auto& r : rt) r = std::make_unique<WarpRt>(); }
 WarpPool::~WarpPool() = default;
+void WarpPool::full(double rate) {
+    if (N > 0) return;
+    N = fftSize(rate);
+    for (auto& r : rt) r->size(N);
+}
+
+void warpPoolFor(std::shared_ptr<WarpPool>& p, const std::vector<Clip>& clips, double rate) {
+    bool any = false, full = false, same = false;
+    for (const Clip& c : clips) if (warpNeedsPool(c)) {
+        any = true; full = full || c.warp->mode == WM_FULL;
+        same = same || (p && std::find(p->media.begin(), p->media.end(), c.media) != p->media.end());
+    }
+    if (!any || !same || (p->N > 0 && p->N != fftSize(rate))) p = any ? std::make_shared<WarpPool>() : nullptr;
+    if (!any) return;
+    p->media.clear();
+    for (const Clip& c : clips) if (warpNeedsPool(c)) p->media.push_back(c.media);
+    if (full) p->full(rate); // (nothing plays by the spectra of a pool that had none)
+}
 
 // ======================================================================= from the song
 std::shared_ptr<const ClipWarp> warpFromJson(const Json& c) {
@@ -360,7 +373,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     }
 
     // ---- FULL
-    rt->size(fftSize(sr));
+    if (rt->N != fftSize(sr)) return; // (made for this rate, in warpPoolFor)
     const int N = rt->N, H = N / 4;
     const long all = nSeg * c.loops;
     const double X = 32; // (an attack's own frames begin this many before it: one stream out, the next in)

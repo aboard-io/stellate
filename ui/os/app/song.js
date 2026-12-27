@@ -49,12 +49,12 @@ A.INIT = {
 // A send slot set (its type, a preset, INIT): the slot alone. The chain's order stays as it is (docs/STELLATE88.md 3.1).
 // The slot keeps its FEED.
 A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type {FxSlot[]} */ (s.fx)[k]) ? [O.set(['fx', k], slot)] : [];
-// ======================================================================= inserts: up to three a track (or the one)
-// track.inserts (0..3, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
+// ======================================================================= inserts: as many a track as anybody likes (or the one)
+// track.inserts (as many as anybody likes, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
 // s: the song they are in (the one that is open, if none is given)
 A.insertOps = (t, fn, s = M.song) => {
-  const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
+  const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x)));
   const first = list.find(x => x.on !== 0) || A.INIT.insert(), plain = Object.assign({}, first); delete plain.on;
   const ops = [O.set(['tracks', t, 'inserts'], list)];
   if ('insert' in tr && !O.equal(plain, tr.insert)) ops.push(O.set(['tracks', t, 'insert'], Object.assign({ mode: 0 }, plain)));

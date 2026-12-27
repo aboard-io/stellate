@@ -22,7 +22,7 @@ const WAYS = ['up', 'down', 'octave', 'step', 'flip', 'reverse', 'third', 'sixth
 
 // ======================================================================= what it is about
 /** the key, with its scale as the phrases read it: by its name, or by its seven notes where they have no such name @param {any} s */
-const keyOf = s => { const name = String(s.scale || 'MAJOR'), own = M.SCALES[name]; return { key: s.key | 0, scale: /** @type {any} */ (!P.SCALES[name] && own?.length === 7 ? own : name) }; };
+const keyOf = s => { const name = String(s.scale || 'MAJOR'), own = M.scaleSteps(name); return { key: s.key | 0, scale: /** @type {any} */ (P.SCALES[name] ? name : own || name) }; };
 const count = (/** @type {number} */ n, /** @type {string} */ one) => n + ' ' + one + (n === 1 ? '' : 's');
 const line0 = '~';
 const named = (/** @type {{ from: number, to: number }} */ w) => (w.from === w.to ? 'Bar ' + w.from : `Bars ${w.from} to ${w.to}`);

@@ -13,13 +13,13 @@ const NS = 'http://www.w3.org/2000/svg', VOICES = ['#a93a38', '#b8740a', '#27855
 const svg = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) e.setAttribute(k, v); e.append(...kids.flat()); return e; };
 const KIND = W.S88L10n.table(() => ({
   MAJ: msg('harmony-kind-major'), MIN: msg('harmony-kind-minor'), DIM: msg('harmony-kind-dim'), AUG: msg('harmony-kind-aug'), 5: msg('harmony-kind-fifth'),
-  SUS2: msg('harmony-kind-sus-2'), SUS4: msg('harmony-kind-sus-4'), '0 3.5 7': msg('harmony-kind-neutral'), '0 3.5 7 10.5': msg('harmony-kind-neutral-7')
+  SUS2: msg('harmony-kind-sus-2'), SUS4: msg('harmony-kind-sus-4'), '0 3.5 7': msg('harmony-kind-neutral'), '0 3.5 7 10.5': msg('harmony-kind-neutral-7'), [H.parseKind('7alt')]: '7alt'
 }));
 /** a kind on its button: the plain ones in words, the rest by the symbol a chart has */
 const KIND_NAME = k => KIND[k] || H.suffix(k);
 const FAMILY = W.S88L10n.table(() => ({
   triads: msg('harmony-family-triads'), sus: msg('harmony-family-sus'), sixths: msg('harmony-family-sixths'), sevenths: msg('harmony-family-sevenths'),
-  stacked: msg('harmony-family-stacked'), altered: msg('harmony-family-altered'), stacks: msg('harmony-family-stacks')
+  stacked: msg('harmony-family-stacked'), altered: msg('harmony-family-altered'), stacks: msg('harmony-family-stacks'), clusters: msg('harmony-family-clusters')
 }));
 const FOLLOW = W.S88L10n.table(() => ([msg('harmony-follow-as-written'), msg('harmony-follow-in-the-scale'), msg('harmony-follow-by-semitones'), msg('harmony-follow-chord-notes')]));
 /** what a chord is offered for, and the colour of that */
@@ -186,10 +186,10 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
   /** the kinds of chord by family, and a field for any other: 7b9#11, or its notes, 0 4 7 10 */
   const kinds = (ch, p) => {
-    const q = String(ch.q || 'MAJ'), own = !H.KIND_GROUPS.some(f => f.kinds.includes(q)), put = v => act('chord.kind', { p, i, q: v });
+    const q = String(ch.q || 'MAJ'), own = !H.KIND_GROUPS.some(f => f.kinds.includes(q)), put = v => act('chord.kind', { p, i, q: v }), notes = k => M.chordTones(k).join(' ');
     const says = h('p', { class: 'h-says', role: 'status' }), field = h('input', { class: 'pl-in', type: 'text', 'data-k': 'kind-text', value: own ? H.suffix(q) : '', placeholder: '7b9#11', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': msg('harmony-any-kind') });
     return h('div', { class: 'h-kinds', role: 'group', 'aria-label': msg('harmony-kind') },
-      H.KIND_GROUPS.map(f => h('section', null, h('h4', null, FAMILY[f.id]), h('div', null, f.kinds.map(k => button('q' + k, KIND_NAME(k), () => put(k), { class: 'pl-b' + (q === k ? ' on' : ' pl-q'), 'aria-pressed': String(q === k) }))))),
+      H.KIND_GROUPS.map(f => h('section', null, h('h4', null, FAMILY[f.id]), h('div', null, f.kinds.map(k => button('q' + k, KIND_NAME(k), () => put(notes(k)), { class: 'pl-b' + (q === k ? ' on' : ' pl-q'), 'aria-pressed': String(q === k) }))))),
       h('form', { class: 'h-any', onsubmit: e => { e.preventDefault(); const v = field.value.trim(), why = W.S88C.whyNot('chord.kind', { p, i, q: v }); if (why) says.textContent = why; else put(v); } }, h('label', null, msg('harmony-any-kind'), field), h('button', { class: 'pl-b' }, msg('scale-use')), says));
   };
   /** what it is made of: its kind, and what lies under it */

@@ -41,16 +41,20 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
   }
   return { ops, t };
 };
+/** whether the song's tuning came with its scale, and goes with it: one chosen by itself stays @param {any} s */
+const ofScale = s => !!s.tuning && !s.theory?.tuning && (!!s.tuning.keyed || !!s.tuning.name && !!W.now(s).scale || /^0 [\d. ]+$/.test(s.tuning.name || ''));
 /** a scale as somebody writes it (os/music/scales.js), as ops: the song moved to it, and its cents where they lie between the keys
  * @param {any} c @param {string} text @returns {Op[]} */
 A.scaleOps = (c, text) => {
   const r = /** @type {any} */ (S88Scale.read(text, c.s)), s = c.s, key = r.key ?? s.key ?? 0, move = /** @type {any} */ (C.get('song.modulate'));
-  const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) || W.get(r.id) : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
-  const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: r.id ? x.id : '' };
+  // (a name that is not the usual one of its notes, as Bhairav thaat: the song keeps the name that was chosen)
+  const other = !r.id && r.name !== 'My scale' && r.name !== S88Scale.called(r.steps);
+  const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) || W.get(r.id) : other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
+  const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: x.id };
   if (between) x.name ||= r.steps.map((/** @type {number} */ v) => Math.round(v * 100) / 100).join(' ').slice(0, 24).replace(/ [\d.]*$/, (/** @type {string} */ t) => r.steps.join(' ').length > 24 ? '' : t);
   const ops = /** @type {Op[]} */ (move.run(c, { key, scale: W.nearest(x, M.SCALES) }));
-  if (between) ops.push(O.set(['tuning'], W.tuning(x)), O.set(['theory'], { ...th, tuning: '' }));
-  else { if (/** @type {any} */ (s.tuning)?.keyed && !s.theory?.tuning) ops.push(O.set(['tuning'], null)); if (s.theory || r.id) ops.push(r.id ? remember(th, x) : O.set(['theory'], th)); }
+  if (between) ops.push(O.set(['tuning'], W.tuning(x)), remember({ ...th, tuning: '' }, x.id ? x : undefined));
+  else { if (ofScale(s)) ops.push(O.set(['tuning'], null)); if (s.theory || x.id) ops.push(remember(th, x.id ? x : undefined)); }
   return ops;
 };
 /** @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */

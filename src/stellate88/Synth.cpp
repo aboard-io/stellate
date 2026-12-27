@@ -205,7 +205,7 @@ static void driverTick(Engine::Voice& v, const Patch& P) {
 const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     const Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
-    *v.mp = base;
+    static_cast<PatchVoice&>(*v.mp) = base; // (not the strip, whose inserts would make memory here)
     v.mpBase = &base;
     v.genStarted = true;
     float gx[Track::maxGen];
@@ -895,7 +895,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     TrackRt& rt = trk[size_t(v.t)];
     if (v.gen) { // its own copy of the patch (again when the song's changed), moved below
         const Patch& base = basePatchOf(v);
-        if (v.mpBase != &base) { *v.mp = base; v.mpBase = &base; }
+        if (v.mpBase != &base) { static_cast<PatchVoice&>(*v.mp) = base; v.mpBase = &base; }
         v.genStarted = true;
     }
     const Patch& P = patchOf(v);
@@ -976,7 +976,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (v.gen) for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     // the track's destinations are moved by its most recent voice (a global source reads the same from any)
     const bool newest = tr.genT && v.age == rt.newestAge;
-    if (newest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0) rt.tx[size_t(r.dst)] = 0;
+    if (newest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
     // an old destination's own code (a route's x, or a lane's on one that had none: (value - 64) / 64)
     auto moveByCode = [&](int code, float x) {
         switch (code) {
@@ -1013,7 +1013,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (r.via) x *= src[r.via]; // (section 31: the amount scaled by a second source)
         if (!r.code) { // a general destination: a voice's (its slot), or the track's
             if (r.slot >= 0) { if (v.gen) gx[r.slot] += x; }
-            else if (newest) rt.tx[size_t(r.dst)] += x;
+            else if (newest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
             continue;
         }
         moveByCode(r.code, x);

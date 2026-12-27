@@ -83,6 +83,7 @@ public:
     InsertProc(const InsertProc&) = delete;
     InsertProc& operator=(const InsertProc&) = delete;
     ~InsertProc(); // (Insert.cpp)
+    void forget(); // (the message thread's: what the audio thread has done with since the effect was changed, freed)
     void letGo() {
         delete spare.exchange(nullptr);
         delete hostSpent.exchange(nullptr);
@@ -199,16 +200,22 @@ public:
 private:
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
+    // Each effect has one of its programs: that one alone gets its lines (BBD's is 140 kB), and is `ready` when it has them
     struct PackSet {
         PackInsert pk; Harmonizer harm; Vocoder voc; Spring spring; Rotary rot; Space dim; Resonator reso; Doomed doom; Bbd bbd;
         FirEcho echo; // (FIR ECHO, section 62)
-        void prepare(double rate, std::vector<int16_t>* rg) { pk.prepare(rate, rg); doom.prepare(rate, rg); harm.prepare(rate); voc.prepare(rate); spring.prepare(rate); rot.prepare(rate); dim.prepare(rate); reso.prepare(rate); echo.prepare(rate); bbd.prepare(rate, 0.75); }
-        void reset() { pk.reset(); doom.reset(); harm.reset(); voc.reset(); spring.reset(); rot.reset(); dim.reset(); reso.reset(); echo.reset(); bbd.reset(); }
+        enum { PK, HARM, VOC, SPRING, ROT, DIM, RESO, DOOM, BBD, ECHO, PROGRAMS };
+        std::atomic<unsigned> ready { 0 };
+        static int programOf(int type);
+        bool has(int program) const { return ready.load(std::memory_order_acquire) >> program & 1; }
+        void make(int program, double rate, std::vector<int16_t>* rg);
+        void prepare(double rate, std::vector<int16_t>* rg) { for (int k = 0; k < PROGRAMS; ++k) if (has(k)) make(k, rate, rg); } // (at another rate)
+        void reset(); // (those it has)
     };
     std::unique_ptr<PackSet> pks;
     std::atomic<PackSet*> packStore { nullptr }; // (made off the audio thread, taken up by process())
     bool packLazy = false;
-    std::atomic<bool> packAsked { false };
+    PackSet* packMade = nullptr; // (provisionPack's: the newest, wherever it is)
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];

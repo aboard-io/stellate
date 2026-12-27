@@ -438,7 +438,9 @@ int main() {
         auto level = [&](int blocks) {
             float l[256], r[256];
             for (int b = 0; b < blocks; ++b) { engine.process(l, r, nullptr, 256); st.idle(); }
-            return engine.status().mix.userLevels[0][0];
+            struct { int prog = -1; float input = 0, output = 0; } now;
+            if (const InsertPlace* p = engine.insertPlace(0, 0); p != nullptr && p->prog >= 0) { now.prog = p->prog; now.input = p->input; now.output = p->output; }
+            return now;
         };
         const auto empty = level(8);
         engine.noteOn(0, 60, 32);
@@ -464,7 +466,7 @@ int main() {
         const int before = dspLoad(plain);
         Song with = plain;
         with.micro.push_back(echo);
-        with.tracks[0].nInserts = 1;
+        with.tracks[0].inserts.size(1);
         with.tracks[0].inserts[0].type = INS_USER;
         with.tracks[0].inserts[0].prog = 0;
         check(dspLoad(with) == before + echo.cost, "a USER insert costs its program's cycles in the DSP-88's budget (" + std::to_string(before) + " + " + std::to_string(echo.cost) + ")");

@@ -128,7 +128,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 Echo times are 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other rates run from 4 BARS to 1/32. `fxOrder` is the order the three slots run in.
 
-`groups`, one bus: `name`, `level` 0 to 100 (80), `pan`, `out` 0 to 4, `sends`, `sendPre`, `mute`, `solo`, up to three `inserts`, an `eq`, and `fbLoop` 0 to 100. [Section 35](mix.md#35-the-mixer-strips-groups-and-sends) has the desk.
+`groups`, one bus: `name`, `level` 0 to 100 (80), `pan`, `out` 0 to 4, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, and `fbLoop` 0 to 100. [Section 35](mix.md#35-the-mixer-strips-groups-and-sends) has the desk.
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 

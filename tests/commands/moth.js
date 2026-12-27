@@ -23,8 +23,8 @@ module.exports = (H, assert) => {
       for (const t of [-1, 999, 1.2, NaN, 'constructor', {}]) assert(!C.can('moth.use', { t }));
       for (const preset of ['constructor', '__proto__', [], 7])
         assert(!C.can('moth.use', { t: 1, preset }));
-      for (let i = 0; i < 3; ++i) C.exec('insert.add', { t: 0, type: 'DRIVE' });
-      assert(!C.can('moth.use', { t: 0 }));
+      for (let i = 0; i < 5; ++i) C.exec('insert.add', { t: 0, type: 'DRIVE' });
+      assert(C.can('moth.use', { t: 0 }), 'never full');
       assert(!C.can('moth.lamp', { t: 0, hz: 440 }));
       use({ t: 1 });
       for (const value of [-1, 101, 7.5, NaN, Infinity])

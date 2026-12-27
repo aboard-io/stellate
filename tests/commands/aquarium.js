@@ -22,11 +22,10 @@ module.exports = (H, assert) => {
       for (let k = 0; k < 4; ++k) doc.undo();
       assert.equal(JSON.stringify(list(t)), before);
     },
-    'aquarium: refuses bad values and a fourth insert'() {
+    'aquarium: refuses bad values, and never a long row'() {
       const t = 0;
-      for (let k = 0; k < 3 && A.insertFree(list(t)) < 3; ++k)
-        C.exec('insert.add', { t, type: 'DRIVE' });
-      assert(!C.can('aquarium.use', { t }));
+      for (let k = 0; k < 5; ++k) C.exec('insert.add', { t, type: 'DRIVE' });
+      assert(C.can('aquarium.use', { t }));
       assert(!C.can('aquarium.tap', { t }));
       for (const bad of [-1, 99, 1.5, 'constructor'])
         assert(!C.can('aquarium.use', { t: bad }));

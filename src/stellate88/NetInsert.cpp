@@ -14,6 +14,7 @@ struct NetInsert::Host {
 };
 
 NetInsert::NetInsert() = default;
+void NetInsert::forget() { delete old.exchange(nullptr, std::memory_order_acq_rel); }
 NetInsert::~NetInsert() { delete made.exchange(nullptr); delete old.exchange(nullptr); }
 
 void NetInsert::provision(InsertSlot& s, double sr) {

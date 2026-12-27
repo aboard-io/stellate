@@ -205,6 +205,8 @@ function picture(ctx, small, say) {
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
     put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
+/** hear what one effect does: a track's, a group's, the master's (group -1) or a pad's. HOW: 0 no, 1 yes, more: a band of it */
+const listenTo = ({ t, g, pad, slot }, how) => M().call('insertListen', ...(g === -1 ? [0, slot, 3, how] : g != null ? [g, slot, 1, how] : pad != null ? [t, pad, 2, how, slot] : [t, slot, 0, how]));
 const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: small ? 'lamp ff-lamp' : 'ff-on', style: small ? { '--l': '#4fe08a' } : {}, 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.change('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, small ? null : h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
 const sign = (ctx, size) => { const s = root.S88Icons, { h } = P(), own = ctx.x().type === 'USER' ? (ctx.host.song().micro[ctx.x().prog] || {}) : { name: ctx.x().type }; return h('span', { class: 'ff-icon', 'aria-hidden': 'true', html: s ? s.svg(s.effect(own.name, own.icon).icon, size) : '' }); };
 /** the head of a menu that is about one effect: its sign and its name, in the colour of its kind */
@@ -388,8 +390,8 @@ function face(host, o = {}) {
     if (on) { ctx.solo?.(-1); status(''); watch(); }
     listening = on;
     listen.setAttribute('aria-pressed', String(on));
-    const { t, g, slot, pad } = host.at, id = ++sequence;
-    Promise.resolve(M().call('insertListen', g ?? t, pad ?? slot, g != null ? 1 : pad != null ? 2 : 0, +on))
+    const id = ++sequence;
+    Promise.resolve(listenTo(host.at, +on))
       .catch(() => false).then(ok => {
         if (!on || id !== sequence || ok === true) return;
         listening = false;
@@ -510,10 +512,8 @@ function face(host, o = {}) {
   ctx.solo = b => {
     if (b === solo || (b >= 0 && (ctx.drafts || listen.disabled))) return;
     if (b >= 0) { hear(false); watch(); }
-    const { t, g, slot, pad } = host.at;
     solo = b;
-    M().call('insertListen', g ?? t, pad ?? slot, g != null ? 1 : pad != null ? 2 : 0,
-      b < 0 ? 0 : b + 2);
+    listenTo(host.at, b < 0 ? 0 : b + 2);
   };
   pic = picture(ctx, false, (w, t, other, alerts = []) => {
     const row = w === 'live' && M().status?.mix?.insertNow?.find(r => r[0] === host.at.t && r[1] === host.at.slot);

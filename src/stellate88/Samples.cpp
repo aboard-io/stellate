@@ -284,9 +284,10 @@ void resolveSamples(Song& s, const Bank& b) {
     auto slot = [&](InsertSlot& is) { if (is.type == INS_CONVOLVER && is.mode >= CONV_SAMPLE) impulse(is.ir, is.irData, is.irRate); };
     for (auto& tr : s.tracks) {
         for (auto& is : tr.inserts) slot(is);
-        for (int g = 0; g <= int(tr.sounds.size()); ++g) for (auto& p : tr.kitOf(g)) slot(p.strip.insert);
+        for (int g = 0; g <= int(tr.sounds.size()); ++g) for (auto& p : tr.kitOf(g)) for (auto& is : p.strip.inserts) slot(is);
     }
     for (auto& gb : s.groups) for (auto& is : gb.inserts) slot(is);
+    for (auto& is : s.mix.inserts) slot(is);
     for (auto& p : s.micro) resolveImpulses(p, b);
     vin::resolveVintage(s, b); // (section 62: the SAMPLE operators' CODEC and XFADE copies)
 }

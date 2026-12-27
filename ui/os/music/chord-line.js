@@ -15,7 +15,7 @@
 const H = root.S88Chords, mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
 /** what a chord is after its letter is chord-kinds.js's: any kind there is. Here: the letter, the degree, and the note under it */
 const DEG = '[b#]?(?:VII|III|VI|IV|II|V|I|vii|iii|vi|iv|ii|v|i)';
-const tonesOf = (/** @type {Chord} */ c) => (root.S88.chordTones(c.q || 'MAJ') || [0, 4, 7]).map((/** @type {number} */ v) => Math.floor(v + 0.5));
+const tonesOf = (/** @type {Chord} */ c) => [...new Set((root.S88.chordTones(c.q || 'MAJ') || [0, 4, 7]).map((/** @type {number} */ v) => Math.floor(v + 0.5)))];
 const SOL = /** @type {Record<string, string>} */ ({ Do: 'C', Re: 'D', 'R\u00e9': 'D', Mi: 'E', Fa: 'F', Sol: 'G', La: 'A', Si: 'B' });
 /** the chord of the sixth degree lowered, that leads to the fifth: Italian, French, German */ const SIXTH = /** @type {Record<string, string>} */ ({ It: '0 4 10', Fr: '0 4 6 10', Ger: '7' });
 /** a name's letter and its sign: C, F#, Bb; as sung, Do Re Mi; and H, the B of Germany @param {string} w @returns {[string, string] | null} */
@@ -33,7 +33,7 @@ const degreeAt = (r, s, up) => {
   return 'I';
 };
 /** figures under a numeral: V65 is V7 with its third lowest @type {Record<string, [number, string]>} */
-const FIGURES = { 64: [2, ''], 65: [1, '7'], 43: [2, '7'], 42: [3, '7'] };
+const FIGURES = { 6: [1, ''], 64: [2, ''], 65: [1, '7'], 43: [2, '7'], 42: [3, '7'] };
 
 /** one chord as it is typed, with no length, or null @param {string} word @param {KeyScale} s @returns {Chord | null} */
 function one(word, s) {
@@ -51,7 +51,7 @@ function one(word, s) {
   /** @type {Chord | null} */ let c = null; let inv = 0;
   // (a degree goes first: no chord's letter is an I or a V)
   if (d) {
-    const fig = /^(maj|M|o|dim|h|\u00f8)?(64|65|43|42)$/.exec(d[2]), rest = fig ? (fig[1] || '') + FIGURES[fig[2]][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (fig) inv = FIGURES[fig[2]][0];
+    const fig = /^(maj|M|o|dim|h|\u00f8)?(64|65|43|42)$|^(o|dim)?(6)$/.exec(d[2]), under = fig && (fig[2] || fig[4]), rest = under ? (fig[1] || fig[3] || '') + FIGURES[under][1] : d[2], low = /[iv]/.test(d[1]), q = low ? small(rest) : H.parseKind(rest); if (under) inv = FIGURES[under][0];
     if (q) c = { deg: d[1].replace(/[iv]+/, x => x.toUpperCase()), q, beats: 4 };
   } else if (num) {
     // (numbers, as bands in Nashville write them: a bare one is the key's own chord there)
@@ -67,7 +67,7 @@ function one(word, s) {
   } else if (low) {
     const bass = (low[0].toUpperCase().replace('H', 'B')) + low.slice(1), up = mod(H.rootPc({ root: bass }, s) - H.rootPc(c, s)), at = tonesOf(c).map(mod).indexOf(up);
     // (a note of the chord: the chord turned. Any other: a bass under it)
-    if (at > 0 && at < 4) c.inv = at; else if (at) c.bass = bass;
+    if (at > 0) c.inv = at; else if (at) c.bass = bass;
   }
   return c;
 }
@@ -78,12 +78,12 @@ function stacked(c, q, s) {
 }
 /** a chord as it is written @param {Chord} c @param {KeyScale} s */
 function symbol(c, s) {
-  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), low = c.bass || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
+  const least = !!c.deg && !c.root && /^[b#]?[iv]/.test(c.deg), q = String(c.q || (least ? 'MIN' : 'MAJ')), as = H.suffix(q), f = H.family(q), six = (/** @type {string} */ t) => (t === '6' ? 'add6' : t), low = c.bass || (c.inv && !c.voicing && tonesOf(c)[c.inv] != null ? H.rootNames(s)[mod(H.rootPc(c, s) + tonesOf(c)[c.inv])] : '');
   let word = c.root ? c.root + as : '';
   if (c.root && !low && /add.*add|^\{/.test(as)) word = stacked(c, q, s) || word;
   if (!word) {
-    const deg = String(c.deg || 'I'), tail = as === 'm7b5' ? as : as.startsWith('dim') ? 'o' + as.slice(3) : as.replace(/^m(?!aj)/, ''), lower = (f.minor || f.dim) && small(tail) === q;
-    word = (lower ? deg.toLowerCase() + tail : deg.toUpperCase().replace(/^B/, 'b') + as);
+    const deg = String(c.deg || 'I'), tail = as === 'm7b5' ? as : as.startsWith('dim') ? 'o' + as.slice(3) : six(as.replace(/^m(?!aj)/, '')), lower = (f.minor || f.dim) && small(tail) === q;
+    word = (lower ? deg.toLowerCase() + tail : deg.toUpperCase().replace(/^B/, 'b') + six(as));
   }
   return word + (low ? '/' + low : '');
 }
@@ -96,7 +96,7 @@ function part(text, s, bar, out) {
   // (with no bar line, a dash with room around it, a comma or an arrow is one)
   // (and where one ends the line, or two stand together, each holds the chord before it: F#m — D —)
   const holds = /(\s[-–—]+\s*$)|(\s[-–—]\s+[-–—](\s|$))/.test(line) || line.includes('|'); if (holds) line = line.replace(/(^|\s)[-–—]+(?=\s|$)/g, '$1\u0001');
-  const between = /(?:^|\s)[-–—>→]+(?=\s|$)|→|,|;/g, lined = /\||\s[-–—>→]+\s|→|,|;/.test(line);
+  const between = /(?:^|\s)[-–—>→]+(?=\s|$)|→|,|;/g, lined = /\||\s[-–—>→]+\s|→|,|;/.test(line) || /^\s*\|[^|]*\|\s*$/.test(text); // (| C G | is one bar)
   line = line.replace(between, line.includes('|') ? ' ' : ' | ').replace(/\|+/g, ' | ').replace(/(^|\s)\((?=\S)/g, '$1 ( ').replace(/(\S)\)(?=\*\d|\s|$)/g, '$1 )');
   for (let n = 0; ; ++n) {
     const g = /(^|\s)\(\s([^()]*)\s\)(?:\*(\d+))?(?=\s|$)/.exec(line); if (!g) break;
@@ -162,7 +162,8 @@ function write(chords, s, { bar = 4 } = {}) {
   /** @type {Chord[][]} */ const cells = [[]]; let at = 0, whole = true, inside = true;
   for (const c of chords) { if (long(c) % bar) whole = false; if (at + long(c) > bar + 0.001) inside = false; cells[cells.length - 1].push(c); at += long(c); if (at > bar - 0.001) { cells.push([]); at = 0; } }
   if (whole || !inside || at) return chords.map(c => symbol(c, s) + tail(long(c) / bar)).join(' ');
-  return cells.filter(x => x.length).map(x => { const least = Math.min(...x.map(long)), even = x.every(c => (long(c) / least) % 1 === 0); return x.map(c => symbol(c, s) + (x.length > 1 ? tail(even ? long(c) / least : long(c)) : '')).join(' '); }).join(' | ');
+  const bars = cells.filter(x => x.length).map(x => { const least = Math.min(...x.map(long)), even = x.every(c => (long(c) / least) % 1 === 0); return x.map(c => symbol(c, s) + (x.length > 1 ? tail(even ? long(c) / least : long(c)) : '')).join(' '); });
+  return bars.length > 1 ? bars.join(' | ') : '[' + bars[0] + ']'; // (one bar by itself has no line beside it to say so)
 }
 /** New chords, with what a hand had made of the old ones where the same chord stands on: its voicing, its held bass
  * @param {Chord[]} next @param {Chord[]} was @param {KeyScale} s @returns {Chord[]} */

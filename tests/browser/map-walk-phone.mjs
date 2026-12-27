@@ -172,7 +172,7 @@ async function walk(way, viewport) {
   assert(await sound() !== was, `${way}: the sound is changed by one of: ${turned}`);
   await out(view, 'its sound');
 
-  const f = await p.evaluate(() => S88.song.tracks.findIndex(tr => (tr.inserts || []).filter(x => x.type !== 'OFF').length < S88.MAX_INSERTS));
+  const f = await p.evaluate(() => S88.song.tracks.findIndex(tr => (tr.inserts || []).filter(x => x.type !== 'OFF').length < 3));
   const effects = () => p.evaluate(f => (S88.song.tracks[f].inserts || []).filter(x => x.type !== 'OFF').length, f), many = await effects();
   const plus = p.locator(`[data-k="near.add${f}"]`);
   for (let i = 0; i < 12 && !await plus.count(); ++i) await nearer(`t${f}.effects`);

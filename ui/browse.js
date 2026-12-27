@@ -82,9 +82,9 @@ const insertOf = async i => { const p = Lib.named(await presets(i.kind), i.name)
 const PARTS = { chains: ['chains.json'], effects: 1, wear: 1, mangles: 1, grooves: 1, ops: 1, recipes: 1 };
 let chains = null; const chainOf = async i => Lib.named(chains || (chains = await getJson('presets/chains.json') || []), i.name);
 const circuit = async i => { const m = await getJson('micro/' + i.ref + '.json'); if (!m) throw new Error(msg('browse-did-not-load', { name: i.name })); return m; };
-const lively = l => (l || []).filter(x => x && x.type !== 'OFF'), tooMany = () => msg('browse-too-many-effects');
+const lively = l => (l || []).filter(x => x && x.type !== 'OFF');
 /** the ops that put effects at the end of a sound's own */
-const adds = (s, t, l) => { const have = lively(s.tracks[t].inserts); if (have.length + l.length > M.MAX_INSERTS) throw new Error(tooMany()); return [O.set(['tracks', t, 'inserts'], have.concat(l))]; };
+const adds = (s, t, l) => { const have = lively(s.tracks[t].inserts); return [O.set(['tracks', t, 'inserts'], have.concat(l))]; };
 /** the ops that put a built circuit M at the end of sound T, set to P */
 const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error(msg('browse-song-is-full-of-effects', { most: 64 })); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
 /** the ops of a part of a sound or of a pattern, on sound T and its pattern P, as a function of the song */
@@ -286,7 +286,6 @@ async function use(e, t, at = {}) {
       const q = await insertOf(i);
       if (!current()) return false;
       const inserts = lively(M.song.tracks[t].inserts);
-      if (inserts.length >= M.MAX_INSERTS) throw new Error(tooMany());
       g.edit([O.set(['tracks', t, 'inserts'], inserts.concat(M.insert(q)))],
         'ADD ' + e.name.toUpperCase());
       g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));

@@ -15,7 +15,7 @@ H.QUALS = (M.CHORD_QUALITIES && M.CHORD_QUALITIES.length ? M.CHORD_QUALITIES.map
 /** @type {Record<string, number[]>} */
 const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],
   6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14], 11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
-H.intervals = q => (q != null && (M.chordTones ? M.chordTones(q)?.map(v => Math.floor(v + 0.5)) : IV[q])) || IV.MAJ; // (the keys they lie on)
+H.intervals = q => (q != null && (M.chordTones ? M.chordTones(q) && [...new Set((M.chordTones(q) || []).map(v => Math.floor(v + 0.5)))] : IV[q])) || IV.MAJ; // (the keys they lie on)
 /** @type {Record<string,string>} */
 const qualities = { MAJ:'major', MIN:'minor', DIM:'diminished', AUG:'augmented', '7':'dominant 7th',
   M7:'minor 7th', MAJ7:'major 7th', M7B5:'half-diminished 7th', DIM7:'diminished 7th',
@@ -218,9 +218,9 @@ H.voicingOf = (ch, notes, s) => {
   if (!ns.length) return { voicing: null };
   const r = soundingRoot(ch, s), tones = H.intervals(ch.q), pcs = tones.map(t => mod(r + t, 12));
   const own = ns.map(n => mod(n, 12)), close = ns.length === new Set(pcs).size && ns[ns.length - 1] - ns[0] < 12 && pcs.every(pc => own.includes(pc)) && new Set(own).size === own.length;
-  if (close && !ch.bass) { const k = pcs.indexOf(own[0]); if (k >= 0 && k <= 3) return { inv: k, voicing: null }; }
+  if (close && !ch.bass) { const k = pcs.indexOf(own[0]); if (k >= 0) return { inv: k, voicing: null }; }
   const base = H.voicingRoot(ch, s);
-  return { voicing: ns.slice(0, 8).map(n => n - base) };
+  return { voicing: ns.slice(0, 12).map(n => n - base) };
 };
 // the old one-line text: 'i VI III VII' or 'Dm7 Bb C', every chord `bars` bars
 H.fromText = (text, bars, s) => String(text || '').trim().split(/\s+/).filter(Boolean).map(t => {

@@ -70,13 +70,14 @@ double centsOff(const std::vector<float>& x, long a, long b, double hz, double s
 double peakErr(const std::vector<float>& a, const std::function<double(long)>& want, long from, long to) { double w = 0; for (long i = from; i < to; ++i) { const double d = std::fabs(a[size_t(i)] - want(i)); if (!(d <= w)) w = d; if (d != d) return 1e9; } return w; }
 double rms(const std::vector<float>& x, long a, long b) { double e = 0; for (long i = a; i < b; ++i) e += x[size_t(i)] * x[size_t(i)]; return std::sqrt(e / double(b - a)); }
 double db(double x) { return 20 * std::log10(std::max(1e-12, x)); }
-const double GAIN48 = gainOf(48000), GAIN441 = gainOf(44100);
+double GAIN48, GAIN441; // (main asks for them: before it, the engine's own tables may not be there yet)
 // a drum-like hit: noise and a falling tone, gone in 60 ms
 double hit(double t) { if (t < 0 || t > 0.25) return 0; const uint32_t n = uint32_t(t * 48000) * 2654435761u; return std::exp(-t / 0.02) * (0.5 * std::sin(2 * M_PI * (90 * t + 3 * (1 - std::exp(-t / 0.01)))) + 0.3 * (double(n >> 8) / 8388608 - 1)); }
 } // namespace
 
 int main(int argc, char**) {
     const bool measure = argc > 1;
+    GAIN48 = gainOf(48000); GAIN441 = gainOf(44100);
     check(GAIN48 > 0.05 && GAIN441 > 0.05 && std::isfinite(GAIN48), "the rig makes sound (the strip's gain " + f2(GAIN48, 3) + ")");
     if (failures) return 1; // (every comparison below is against it)
     // ---------------------------------------------------------------- a take in floating point plays as it is

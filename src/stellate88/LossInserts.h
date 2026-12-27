@@ -5,7 +5,7 @@
 // over the journal after the block and write each frame back, clamped to 16 bits, then post it for the level match.
 // Memory is made off the audio thread (make); run() does not allocate.
 #pragma once
-#include "Insert.h"
+#include "InsertPlace.h"
 #include "Looper.h"
 #include <algorithm>
 #include <cmath>
@@ -25,27 +25,34 @@ public:
         bufR.assign(size_t(block), 0.f);
         ready.store(true, std::memory_order_release);
     }
+    // (one thread, or none that plays.) It is a megabyte: given back once the song has no insert here
+    void drop(LossMemory& m) {
+        if (!made()) return;
+        if (m.journal == &journal) m.journal = nullptr;
+        ready.store(false, std::memory_order_release);
+        journal = LossJournal(); bufL = {}; bufR = {};
+    }
     bool made() const { return ready.load(std::memory_order_acquire); }
     // the audio thread, before the looper's block: the memory writes to the journal while the loop has inserts
     void attach(LossMemory& m, bool on) {
         LossJournal* want = on && made() ? &journal : nullptr;
         if (m.journal != want) { journal.clear(); m.journal = want; }
     }
-    // after the looper's block: the frames it copied through slots[0..n) (procs, one each, or none yet), and back
-    void run(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* const* procs,
+    // after the looper's block: the frames it copied through the loop's inserts, and back
+    void run(LossMemory& m, const Looper::Loop& loop, const InsertRow& row,
              const Song& song, const FxCtx& ctx, double sr, uint32_t seed) {
         if (m.journal != &journal || loop.len <= 0 || loop.steps <= 0) return;
         auto& j = journal;
         const uint64_t room = j.ring.size() - size_t(lateCap) - size_t(block);
         if (j.head - j.fed > room) j.fed = j.start = j.head; // (more than it can hold: those frames stay as copied)
-        while (j.fed < j.head) feed(m, loop, slots, n, procs, song, ctx, sr, seed, int(std::min<uint64_t>(uint64_t(block), j.head - j.fed)), false);
+        while (j.fed < j.head) feed(m, loop, row, song, ctx, sr, seed, int(std::min<uint64_t>(uint64_t(block), j.head - j.fed)), false);
         // the copy stopped (a pass taken once, the transport stopped, a seek): the last frames still in the inserts
         // given back, by running silence through them
         if (!m.copying() && j.fed > j.start) {
             int left = int(std::min<uint64_t>(uint64_t(lastLate), j.fed - j.start));
             while (left > 0) {
                 const int count = std::min(left, block);
-                feed(m, loop, slots, n, procs, song, ctx, sr, seed, count, true);
+                feed(m, loop, row, song, ctx, sr, seed, count, true);
                 left -= count;
             }
             virt = 0;
@@ -57,7 +64,7 @@ public:
 private:
     // count frames through the chain: the journal's next (or silence, zeros) in; each one out written back to the frame
     // the chain's latency before it, clamped to 16 bits, and posted
-    void feed(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* const* procs,
+    void feed(LossMemory& m, const Looper::Loop& loop, const InsertRow& row,
               const Song& song, const FxCtx& ctx, double sr, uint32_t seed, int count, bool zeros) {
         auto& j = journal;
         const uint64_t t0 = j.fed + virt;
@@ -81,10 +88,12 @@ private:
         FxCtx c = ctx;
         c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = true;
         int late = 0;
-        for (int k = 0; k < n; ++k) {
-            if (!slots[k].on || slots[k].type == INS_OFF || procs[k] == nullptr) continue;
-            procs[k]->process(slots[k], bufL.data(), bufR.data(), count, clk, seed + uint32_t(k), &c, nullptr);
-            late += procs[k]->latency();
+        for (int k = 0; k < row.size(); ++k) {
+            const InsertSlot& s = row[size_t(k)];
+            InsertProc* const p = procOf(s);
+            if (!s.on || s.type == INS_OFF || p == nullptr) continue;
+            p->process(s, bufL.data(), bufR.data(), count, clk, seed + uint32_t(k), &c, nullptr);
+            late += p->latency();
         }
         late = std::min(late, lateCap);
         lastLate = late;

@@ -83,7 +83,7 @@ const outside = (/** @type {any} */ p, /** @type {Map<string, any>} */ at, /** @
     else if (where === 'kit') out.push(...root.S88DrumMachines.ops(song, t, key, v).ops);
     else if (where === 'strip') { // (a pad's own high shelf, 64 flat: over its LEVEL's op, when that is moved too, since both are its strip)
       const pad = root.S88DrumMachines.of(tr).voices.findIndex((/** @type {any[]} */ x) => x[0] === key.split('.')[0]), path = ['tracks', t, 'kit', pad, 'strip'], was = out.find(o => o.path.join() === path.join());
-      const strip = (was && was.value) || tr.kit[pad].strip || { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null }, op = O.set(path, { ...strip, eq: { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, highF: 90, ...strip.eq, high: v } });
+      const strip = (was && was.value) || tr.kit[pad].strip || { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: null }, op = O.set(path, { ...strip, eq: { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, highF: 90, ...strip.eq, high: v } });
       if (was) out[out.indexOf(was)] = op; else out.push(op);
     }
     else if (where === 'track' || where === 'patch') out.push(O.set(['tracks', t, ...(where === 'patch' ? ['patch'] : []), key], v));
@@ -151,7 +151,7 @@ const mount = (song, t, built, p = page(), v = sheet(st(), p)) => {
   /** @type {any[]} */ let ops;
   if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {any} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.set(['tracks', t, 'kit'], Store.clone(kit.kit)), O.set(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
   else { ops = root.S88Racks.mountOps(song, t, built, { notes: false }); if (!ops.length) return []; ops.push(O.set(['tracks', t, 'mode'], p.mono ? 1 : 0)); } // (one voice where the instrument has one, whatever the track was)
-  ops.push(O.set(['tracks', t, 'inserts'], (built.graph && fxOwner(built.graph) ? [] : list(p.fx)).map((/** @type {string} */ type) => M.insert({ type })).concat(kept).slice(0, 3)));
+  ops.push(O.set(['tracks', t, 'inserts'], (built.graph && fxOwner(built.graph) ? [] : list(p.fx)).map((/** @type {string} */ type) => M.insert({ type })).concat(kept)));
   const next = O.applyAll(song, ops), more = outside(p, new Map([...at].filter(([k]) => k !== 'song/bpm')), next, t), empty = !song.tracks.some((/** @type {any} */ q) => list(q.patterns).some((/** @type {any} */ x) => list(x.notes).length));
   return ops.concat(more, empty ? [O.set(['bpm'], bpmOf(p, v))] : []); // (a song with nothing in it takes the page's own tempo)
 };

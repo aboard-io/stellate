@@ -8479,6 +8479,11 @@
     "song.put": [
       "value"
     ],
+    "song.ref": [
+      "n",
+      "hz",
+      "value"
+    ],
     "song.scale": [
       "value"
     ],
@@ -9603,8 +9608,17 @@
       "where",
       "value"
     ],
+    "tuning.kbm": [
+      "where",
+      "value"
+    ],
     "tuning.set": [
       "t",
+      "where",
+      "value"
+    ],
+    "tuning.write": [
+      "text",
       "where",
       "value"
     ],

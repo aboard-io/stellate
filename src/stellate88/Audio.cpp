@@ -262,7 +262,7 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                 fc.take = md != nullptr ? md->take : nullptr;
             }
         }
-        if (tr.mode != MODE_AUDIO) { tr.clips.clear(); continue; }
+        if (tr.mode != MODE_AUDIO) { tr.clips.clear(); if (pools) (*pools)[size_t(t)] = nullptr; continue; }
         for (Clip& c : tr.clips) {
             const Media* md = m.find(c.media);
             c.take = md != nullptr ? md->take : nullptr;
@@ -271,14 +271,13 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                 sung->resolve(c,*md,slot);
             }
             resolveWarp(c);
-            if (pools == nullptr || !warpNeedsPool(c)) continue; // (kept from song to song: an edit as it plays goes on from where it was)
-            auto& p = (*pools)[size_t(t)];
-            if (!p) p = std::make_shared<WarpPool>();
-            auto w = std::make_shared<ClipWarp>(*c.warp);
-            w->pool = p;
-            c.warp = std::move(w);
         }
+        if (pools == nullptr) continue;
+        auto& p = (*pools)[size_t(t)];
+        warpPoolFor(p, tr.clips, pools->rate);
+        for (Clip& c : tr.clips) if (warpNeedsPool(c)) { auto w = std::make_shared<ClipWarp>(*c.warp); w->pool = p; c.warp = std::move(w); }
     }
+    if (pools) for (size_t t = size_t(s.nTracks); t < numTracks; ++t) (*pools)[t] = nullptr;
     sung->finish();
 }
 

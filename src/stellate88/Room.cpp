@@ -132,7 +132,14 @@ void Engine::provide(const Room& r) {
     voices.room(r.voices);
     lent->mems.room(r.mems);
     lent->mics.room(r.mics);
-    lent->moveds.room(r.moveds, [&](Patch& p) { if (r.moved != nullptr) p = *r.moved; }); // (its names have their room before the audio thread copies one in)
+    lent->moveds.room(r.moveds, [&](Patch& p) {
+        // (its names have their room before the audio thread copies one in: any patch's, not this one's alone)
+        const auto longest = [](std::string& s) { s.reserve(96); };
+        longest(p.name);
+        for (Op& o : p.ops) { longest(o.sampleName); longest(o.table); }
+        for (Lfo& l : p.lfo) longest(l.table);
+        if (r.moved != nullptr) static_cast<PatchVoice&>(p) = *r.moved;
+    });
     lent->curves.room(r.curves);
     lent->racks.room(r.racks, [](mc::Machine& m) { m.reserveLive(); });
     lent->choirs.room(r.choirs);
@@ -156,6 +163,28 @@ void Engine::reclaim(const Room& r) {
     lent->throats.trim(r.throats);
     lent->words.trim(r.words);
     lent->lyrics.trim(r.lyrics);
+}
+
+// A voice's own copy of its patch holds on to that song's instruments, and it stays as it is until another note borrows it:
+// a rack's voices, seven megabytes, for as long as that takes
+bool Engine::forget() {
+    if (ONE_THREAD) lent->moveds.sweep();
+    const int sounding = lent->moveds.resting([](Patch& p) {
+        for (Op& o : p.ops) { o.netUse.reset(); o.built.reset(); o.net.reset(); o.alt.reset(); o.rs.reset(); }
+    });
+    netPools.letGo();
+    const auto row = [](Row& r) { for (auto& p : r) p->proc.each([](InsertProc& x) { x.forget(); }); };
+    for (Row& r : rows.track) row(r);
+    for (Row& r : rows.group) row(r);
+    for (Row& r : rows.loop) row(r);
+    for (auto& t : rows.pad) for (Row& r : t) row(r);
+    row(rows.master);
+    if (ONE_THREAD && cur != nullptr && pending.load() == nullptr && waiting == nullptr) { // (the song that plays is the newest)
+        for (int k = 0; k < numLoops; ++k) if (rows.loop[k].empty()) lossChain[k].drop(looper.memory(k));
+        tablesFor(cur->song.nTracks);
+    }
+    const bool built = builtPools.others(sampleClock), net = netPools.others(sampleClock);
+    return sounding == 0 && !built && !net;
 }
 
 // ---------------------------------------------------------------------- the audio thread's

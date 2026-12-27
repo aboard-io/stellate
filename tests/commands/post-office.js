@@ -20,7 +20,7 @@ module.exports = (H, assert) => {
     H.undo();
     assert(!at(1), 'one undo step');
     for (let k = 0; k < 3; ++k) await run('insert.add', { t: 1, type: 'DRIVE' });
-    assert(!C.can('post.use', { t: 1 }), 'a full chain');
+    assert(C.when('post.use', { t: 1 }), 'never full');
   };
 
   T['post: the bell, a hole, a letter, the snail and a mistake are played, not written'] = async () => {

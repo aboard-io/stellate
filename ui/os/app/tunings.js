@@ -54,7 +54,7 @@ C.defs('global', [
       if (where === 'track') { const own = r.ref ? ownRef(t, r.ref, c.s.key || 0) : t || (c.s.tuning ? { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 } : null); return O.equal(c.tr.tuning || null, own) ? [] : [O.set(['tracks', c.t, 'tuning'], own)]; }
       const ref = r.ref ? keptRef(t, r.ref) : undefined;
       return [...O.equal(c.s.tuning || null, t) ? [] : [O.set(['tuning'], t)], ...ref === undefined || O.equal(c.s.ref || null, ref) ? [] : [O.set(['ref'], ref)]]; } },
-  { id: 'tuning.map', args: { where: 'str?' }, label: 'EXPORT A KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Which note each key plays, and the pitch it is tuned from, as a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
+  { id: 'tuning.kbm', args: { where: 'str?' }, label: 'EXPORT A KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Which note each key plays, and the pitch it is tuned from, as a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain'); } },
   { id: 'song.ref', args: { n: 'int?', hz: 'num?' }, writes: ['ref'], label: 'TUNE FROM', icon: 'scale', short: 'PITCH',
     tip: 'The pitch the song is tuned from. Everything that plays a note goes with it; drums and recorded audio stay as they are', words: ['concert pitch', 'reference', 'a 440', 'a 432', 'a 415', 'root tuning', 'master tune', 'tune to'],

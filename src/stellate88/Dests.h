@@ -68,6 +68,15 @@ struct DestDef {
 
 const std::vector<DestDef>& dests();       // [0] is OFF
 int destIndex(const std::string& id);      // -1 if none
+// A track has as many inserts as anybody likes, and the table has the first three's destinations. The others' follow it, each
+// insert's together: its P1, P2 ..., its MIX, its KEY HP. destAt reads them all (one past the table has no id of its own)
+constexpr int destsTabled = 3;             // the inserts in the table
+extern const int destsAnInsert;
+const DestDef& destAt(int d);              // OFF for one there is not
+enum { DI_MIX = -1, DI_KEYHP = -2 };
+int insertDest(int slot, int part);        // INSERT slot + 1's P part + 1, or its DI_MIX, DI_KEYHP
+int destInsert(const std::string& id);     // 'INSERT 7 P3', spaces or none, any number: its destination, or -1
+int destSlot(int d);                       // the insert a destination past the table moves, from 0 (-1: it is in the table)
 int destOfNumber(int code);              // the old numeric destination's entry
 std::string destsJson();                   // [{id, group, scope, min, max, curve, code, int, need}] (model.js's M.DESTS)
 

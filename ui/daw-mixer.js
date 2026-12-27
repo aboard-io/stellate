@@ -21,16 +21,18 @@ W.S88DawMixer = g => {
 const { U, nice, color, tint, act, paint, TR } = g, R = W.S88DawMixing(g);
 /** how many places for effects every strip has: one more than the most that any of them has. And how high a row is */
 let places = 1, row = ROW;
+/** px: how high the effects of a strip are. A long row of them scrolls in its place, so the faders keep theirs */
+let deep = ROW;
 /** a send is a bar with its name in it, as Pan is */
 const tall = () => row === TALL ? TALL + 6 : SEND;
 const shared = () => (S().fx || []).map((f, i) => ({ f, i })).filter(q => busy(q.f));
 
-/** a channel's own name in the page: a track, one drum of its kit, or a group */
-const idOf = at => at.t == null ? 'g' + at.g : 't' + at.t + (at.pad != null ? '.' + at.pad : '');
+/** a channel's own name in the page: a track, one drum of its kit, a group or the master */
+const idOf = at => at.g === -1 ? 'master' : at.t == null ? 'g' + at.g : 't' + at.t + (at.pad != null ? '.' + at.pad : '');
 /** one effect of a strip: its light, and its name, which opens it */
 function insert(x, slot, at, name) {
   const on = x.on !== 0, id = idOf(at), text = g.fxName(x);
-  const open = () => { if (at.pad != null) return openDrum(at.t, at.pad); U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('sound', at.t); else TR.openBus('group' + at.g); };
+  const open = () => { if (at.pad != null) return openDrum(at.t, at.pad); U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('sound', at.t); else TR.openBus(at.g < 0 ? 'master' : 'group' + at.g); };
   return h('div', { class: 'mxi' + (on ? '' : ' off') },
     h('button', { type: 'button', class: 'on', 'data-k': `mx${id}.on${slot}`, 'aria-pressed': String(on), 'aria-label': msg('mixer-effect-switch-on-track', { effect: text, track: name }), title: on ? msg('mixer-on') : msg('mixer-off'),
       onclick: () => act('insert.bypass', { ...at, slot }) }, h('u')),
@@ -38,10 +40,10 @@ function insert(x, slot, at, name) {
       oncontextmenu: e => { e.preventDefault(); menu(e.currentTarget, [window.S88FxFace.heading(x, S(), text), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text }); } }, whole(text)));
 }
 /** the effects of a track or a group, and after the last of them the place for another */
-function inserts(list, at, name, most = places) {
+function inserts(list, at, name) {
   const used = (list || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x));
-  return h('div', { class: 'mxr ins', style: { height: places * row + 'px' } }, used.map(q => insert(q.x, q.slot, at, name)),
-    used.length < most && h('button', { type: 'button', class: 'mxadd', 'data-k': `mx${idOf(at)}.add`, 'aria-label': msg('mixer-add-effect-to', { name }), title: msg('districts-add-effect'), 'aria-haspopup': 'menu',
+  return h('div', { class: 'mxr ins', 'data-scroll': 'ins.' + idOf(at), style: { height: deep + 'px' } }, used.map(q => insert(q.x, q.slot, at, name)),
+    h('button', { type: 'button', class: 'mxadd', 'data-k': `mx${idOf(at)}.add`, 'aria-label': msg('mixer-add-effect-to', { name }), title: msg('districts-add-effect'), 'aria-haspopup': 'menu',
       onclick: e => g.effectMenu(e.currentTarget, at) }, icon('plus', 13)));
 }
 /** how much goes to each of the shared effects */
@@ -70,7 +72,7 @@ function strip(o, show) {
   const own = e => !e.target.closest('button, .rg'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
   return h('div', { class: 'mxst' + (o.cls ? ' ' + o.cls : '') + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.title || o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
-  o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(places * row)), show.snd && (o.snd || blank(shared().length * tall())),
+  o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(deep)), show.snd && (o.snd || blank(shared().length * tall())),
   o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...level(o),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: e => { if (o.on && !e.detail) o.open(); else o.choose(); }, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
@@ -116,7 +118,7 @@ function drum(t, pad) {
   const to = (cmd, more) => (value, drag) => act('pad.' + cmd, { ...at, ...more, value: Math.round(value) }, drag), v = TR.padLevel(t, pad);
   return { id, name, title: msg('mixer-drum-of', { name, kit }), cls: 'ofkit', c: color(t), sign: W.S88DrumIcons.of(tr.kit[pad]), on: U.t === t && U.pad === pad && !U.bus && TR.kits.has(t), off: tr.mute || A.padBit(tr, 'padMute', pad) || A.padOff(tr, pad),
     choose: () => TR.chooseDrum(t, pad), open: () => openDrum(t, pad), out: h('div', { class: 'mxr out' }, h('span', null, kit)),
-    ins: inserts([q.insert], at, name, 1), snd: sends(q, path, name, k => to('send', { k })), pan: pan(id, name, [...path, 'pan'], q.pan, to('pan')),
+    ins: inserts(q.inserts, at, name), snd: sends(q, path, name, k => to('send', { k })), pan: pan(id, name, [...path, 'pan'], q.pan, to('pan')),
     keys: [TR.padMute(t, pad, name), TR.padSolo(t, pad, name)], path: v.path, value: v.value, def: v.def,
     // (the engine measures the drums that are mixed on their own: the others go straight into the kit)
     at: M.padStripPass(tr.kit[pad].strip) ? null : 'pad' + t + '.' + pad,
@@ -133,17 +135,19 @@ function buses() {
       pan: pan(id, name, ['groups', i, 'pan'], q.pan), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
       path: ['groups', i, 'level'], value: q.level, def: 80, at: id });
   }), ...shared().map(({ f, i }) => bus('bus' + i, { name: nice(f.type), title: msg('mixer-return-of', { name: nice(f.type) }), sign: 'pad', out: h('div', { class: 'mxr out' }, h('span', null, msg('track-return'))), path: ['fx', i, 'ret'], value: f.ret, def: 60 })),
-  bus('master', { name: msg('daw-master'), sign: 'audio', out: h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), path: ['master'], value: s.master, def: 85, at: 'master' })];
+  bus('master', { name: msg('daw-master'), sign: 'audio', out: h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: inserts(s.mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: s.master, def: 85, at: 'master' })];
 }
 
 /** a row of every strip, shown or put away */
 const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
 function draw(box) {
   const small = box.clientWidth < 640, high = box.clientHeight - 14, all = shared().length;
-  places = Math.min(M.MAX_INSERTS, 1 + Math.max(...[...S().tracks, ...S().groups || []].map(q => (q.inserts || []).filter(busy).length)));
+  places = 1 + Math.max(...[...S().tracks, ...S().groups || [], S().mix || {}, ...S().tracks.flatMap((q, t) => TR.isKit(t) && TR.kits.has(t) ? q.kit.map(p => p?.strip || {}) : [])].map(q => (q.inserts || []).filter(busy).length));
   row = small ? TALL : ROW;
   // (the sends are there where the faders are still tall with them)
-  const show = { ins: rows.ins ?? (small || high - REST - places * ROW > LEAST), snd: all > 0 && (rows.snd ?? (small || high - REST - places * ROW - all * SEND > LEAST + 40)) };
+  const some = Math.min(places, 3) * ROW, show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: all > 0 && (rows.snd ?? (small || high - REST - some - all * SEND > LEAST + 40)) };
+  const free = high - REST - LEAST - (show.snd ? all * SEND : 0) + ROW / 2;
+  deep = small || places * ROW <= free ? places * row : Math.max(2.5, Math.floor(free / ROW - .5) + .5) * ROW; // (half a one at its foot says there are more)
   seen = show;
   if (U.console) {
     const body = h('div', { class: 'body', 'data-scroll': 'console' });

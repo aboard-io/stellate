@@ -31,6 +31,7 @@ bool Studio::loadTables(const std::string& json, const uint8_t* wav, size_t size
 
 void Studio::prepare(double sampleRate, int maxBlock) {
     eng->prepare(sampleRate, maxBlock);
+    warpPools.rate = sampleRate;
     publish();
     // (61.5) the engine's loops emptied: the song's back, at the engine's rate now
     for (int& m : loopMedia) m = 0;
@@ -44,12 +45,13 @@ void Studio::publish(bool atBar) {
     if (!doc.isObject() || !editFits()) return;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
+    nextKept();
     last.reset();
-    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     const size_t before = heap::used();
+    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     last = std::make_unique<Song>(s->song);
     songBytes = heap::used() - before;
-    heap::keep(2 * songBytes);
+    heap::keep(songBytes);
     s->bank = bnk;
     const std::set<int> out = unloaded();
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
@@ -88,10 +90,10 @@ bool Studio::lack(const char* kind, const std::string& what, const std::string& 
 
 // Is there room to read the song again, and hand a copy over? (heap::keep holds it.) If not, what plays goes on as it was
 bool Studio::editFits() {
-    if (songBytes == 0 || heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    if (songBytes == 0 || heap::spare(songBytes)) { lacksNo("edit"); return true; }
     eng->collectGarbage();
     letGo();
-    if (heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    if (heap::spare(songBytes)) { lacksNo("edit"); return true; }
     return lack("edit");
 }
 
@@ -111,7 +113,7 @@ bool Studio::makeRoom(size_t bytes, size_t piece) {
 
 size_t Studio::leftAll() const {
     size_t n = eng->leftAll();
-    for (const LeftOut& l : lacks) if (l.kind == "edit") n += 2 * songBytes;
+    for (const LeftOut& l : lacks) if (l.kind == "edit") n += songBytes;
     for (const auto& r : pieces.refused) n += r.need;
     return n;
 }
@@ -131,7 +133,7 @@ void Studio::askAgain() {
         return;
     }
     if (ticks % 30 != 0) return;
-    bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(2 * songBytes));
+    bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(songBytes));
     for (const auto& r : pieces.refused) some = some || heap::fits(r.need, r.need);
     if (!some) return;
     --tries;
@@ -263,13 +265,13 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
             const int k = path[size_t(3)].integer(-1);
             const std::string p4 = path[size_t(4)].str("");
-            if (k >= 0 && k < maxInserts) {
+            if (k >= 0) {
                 if (p4 == "mix") return make(MIX_TRK_INS_MIX, t, k);
                 if (p4 == "on") return make(MIX_TRK_INS_ON, t, k);
             }
         } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
             const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
-            if (k >= 0 && k < maxInserts && pi >= 0 && pi < insertCapacity) return make(MIX_TRK_INS_P, t, k, pi);
+            if (k >= 0 && pi >= 0 && pi < insertCapacity) return make(MIX_TRK_INS_P, t, k, pi);
         }
         return false;
     }
@@ -289,14 +291,22 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         } else if (n == 5 && p2 == "inserts" && path[size_t(3)].isNumber()) {
             const int k = path[size_t(3)].integer(-1);
             const std::string p4 = path[size_t(4)].str("");
-            if (k >= 0 && k < maxInserts) {
+            if (k >= 0) {
                 if (p4 == "mix") return make(MIX_GRP_INS_MIX, g, k);
                 if (p4 == "on") return make(MIX_GRP_INS_ON, g, k);
             }
         } else if (n == 6 && p2 == "inserts" && path[size_t(3)].isNumber() && path[size_t(4)].str("") == "p" && path[size_t(5)].isNumber()) {
             const int k = path[size_t(3)].integer(-1), pi = path[size_t(5)].integer(-1);
-            if (k >= 0 && k < maxInserts && pi >= 0 && pi < insertCapacity) return make(MIX_GRP_INS_P, g, k, pi);
+            if (k >= 0 && pi >= 0 && pi < insertCapacity) return make(MIX_GRP_INS_P, g, k, pi);
         }
+        return false;
+    }
+    if (p0 == "mix" && n >= 4 && path[size_t(1)].str("") == "inserts" && path[size_t(2)].isNumber()) {
+        const int k = path[size_t(2)].integer(-1), pi = n == 5 ? path[size_t(4)].integer(-1) : -1;
+        const std::string p3 = path[size_t(3)].str("");
+        if (k >= 0 && n == 4 && p3 == "mix") return make(MIX_MST_INS_MIX, 0, k);
+        if (k >= 0 && n == 4 && p3 == "on") return make(MIX_MST_INS_ON, 0, k);
+        if (k >= 0 && p3 == "p" && pi >= 0 && pi < insertCapacity) return make(MIX_MST_INS_P, 0, k, pi);
         return false;
     }
     if (p0 == "fx" && n >= 3 && path[size_t(1)].isNumber()) {
@@ -368,6 +378,7 @@ bool Studio::setValues(const Json& edits) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         for (const Command& mc : mixCmds) {
             applyMixField(*last, mc.a, mc.b, mc.c, mc.d, mc.x);
+            eng->turned(*last, mc);
             eng->command(mc);
             if (onParamFromSong) {
                 int pi = -1;
@@ -408,17 +419,17 @@ bool Studio::setValues(const Json& edits) {
     const std::unique_ptr<Song> kept(new Song(*last)); // (a big thing for a small stack)
     Song& s = *kept;
     for (const auto& [t, k] : drones) { // (a knob of the lab moved, by hand or by a lane: only its own text is read)
-        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
+        if (t >= s.nTracks || !s.tracks[size_t(t)].inserts.has(k) || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
     }
     for (const auto& [t, k] : fourths) {
-        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts) { publish(); return true; }
+        if (t >= s.nTracks || !s.tracks[size_t(t)].inserts.has(k)) { publish(); return true; }
         auto& was = s.tracks[size_t(t)].inserts[size_t(k)].fourth;
         if (!was) { publish(); return true; }
         was = fourth::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["fourth"].str());
     }
     for (const auto& [t, k] : tabletops) {
-        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
+        if (t >= s.nTracks || !s.tracks[size_t(t)].inserts.has(k) || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
     if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
@@ -2298,12 +2309,13 @@ void Studio::statusInto(std::string& o, bool withTape) const {
         }
         o += "],\"userLevels\":[";
         bool firstLevel = true;
-        for (int t = 0; t < nt; ++t) for (int k = 0; k < maxInserts; ++k) {
-            const auto& level = m.userLevels[t][k];
-            if (level.prog < 0) continue;
+        for (int t = 0; t < nt; ++t) for (int k = 0; k < eng->insertCount(t); ++k) {
+            const InsertPlace& level = *eng->insertPlace(t, k);
+            const int prog = level.prog.load(std::memory_order_relaxed);
+            if (prog < 0) continue;
             if (!firstLevel) o += ',';
             firstLevel = false;
-            o += '['; num(t); o += ','; num(k); o += ','; num(level.prog);
+            o += '['; num(t); o += ','; num(k); o += ','; num(prog);
             o += ','; num(std::round(level.input * 10000) / 10000);
             o += ','; num(std::round(level.output * 10000) / 10000); o += ']';
         }
