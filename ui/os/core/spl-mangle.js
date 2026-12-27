@@ -22,12 +22,12 @@
   const bad = (line, m) => { const e = /** @type {Error & { line: number }} */ (new Error(m)); e.line = line; return e; };
   // the note's words: what a formula may read (the node each stands for), and the four things it becomes
   const READS = /** @type {Record<string, string>} */ ({ note: 'NOTE', vel: 'VELOCITY', velocity: 'VELOCITY', start: 'START', len: 'LENGTH', length: 'LENGTH', index: 'INDEX', count: 'COUNT',
-    accent: 'ACCENT', bar: 'BAR', steps: 'STEPS', root: 'ROOT', copy: 'COPY' });
+    accent: 'ACCENT', bar: 'BAR', steps: 'STEPS', root: 'ROOT', copy: 'COPY', octave: 'OCTAVE' });
   const ENDS = ['note', 'vel', 'shift', 'len', 'copies'];
   // the functions: [node, fewest arguments, most]. A number where a node has a setting of that name is the setting
   const FNS = /** @type {Record<string, [string, number, number]>} */ ({ min: ['MIN', 2, 2], max: ['MAX', 2, 2], abs: ['ABS', 1, 1], mod: ['MOD', 2, 2], less: ['LESS', 2, 2], same: ['SAME', 2, 2],
     pick: ['PICK', 3, 3], and: ['AND', 2, 2], or: ['OR', 2, 2], xor: ['XOR', 2, 2], shift: ['SHIFT', 2, 2], dice: ['DICE', 1, 2], snap: ['SNAP', 1, 1], degrees: ['DEGREES', 2, 2],
-    tone: ['TONE', 2, 2], digit: ['DIGIT', 2, 2], fade: ['FADE', 2, 2], not: ['SAME', 1, 1] });
+    semitones: ['SEMITONES', 2, 2], tone: ['TONE', 2, 2], digit: ['DIGIT', 2, 2], fade: ['FADE', 2, 2], not: ['SAME', 1, 1] });
   const BINS = /** @type {Record<string, string>} */ ({ '+': 'ADD', '-': 'SUB', '*': 'MULT', '/': 'DIV', '%': 'MOD', '<': 'LESS', '==': 'SAME' });
   const LIMIT = 2147483647;
   // a formula's numbers worked out as the microcode would: whole, a division by 0 is 0, MOD floored
@@ -48,7 +48,7 @@
     /** @type {Set<string>} */ const done = new Set(); // (what the note becomes, each set once)
     const used = new Set(['out']);
     const knobAt = (/** @type {string} */ n) => { const k = /^k([1-4])$/.exec(n); return k ? +k[1] - 1 : knobs.findIndex(q => q.toLowerCase() === n); };
-    const lang = { fns: Object.fromEntries(Object.entries(FNS).map(([k, f]) => [k, [f[1], f[2]]])), hint: 'THE NOTE\'S (NOTE, VEL, START, LEN, INDEX, COUNT, ACCENT, BAR, STEPS, ROOT, COPY), A KNOB\'S OR ONE MADE ABOVE',
+    const lang = { fns: Object.fromEntries(Object.entries(FNS).map(([k, f]) => [k, [f[1], f[2]]])), hint: 'THE NOTE\'S (NOTE, VEL, START, LEN, INDEX, COUNT, ACCENT, BAR, STEPS, ROOT, COPY, OCTAVE), A KNOB\'S OR ONE MADE ABOVE',
       name: (/** @type {string} */ n) => names.has(n) || knobAt(n) >= 0 || !!READS[n] };
     let line = at;
     const fresh = (/** @type {string} */ base) => { let id = base, k = 1; while (used.has(id)) id = base + (++k); used.add(id); return id; };
@@ -140,9 +140,9 @@
     nodes: r.graph.nodes.map(n => [n.id, n.type, n.x, n.y, n.p || {}]), wires: r.graph.wires.map(w => [w.from, w.to, w.in]) }, spl ? { spl: spl.slice(0, 20000) } : {})]];
 
   // ---- the other way: a MANGLER design as the block that makes it (what DESIGN shows beside the patch)
-  const WORD = /** @type {Record<string, string>} */ ({ NOTE: 'note', VELOCITY: 'vel', START: 'start', LENGTH: 'len', INDEX: 'index', COUNT: 'count', ACCENT: 'accent', BAR: 'bar', STEPS: 'steps', ROOT: 'root', COPY: 'copy' });
+  const WORD = /** @type {Record<string, string>} */ ({ NOTE: 'note', VELOCITY: 'vel', START: 'start', LENGTH: 'len', INDEX: 'index', COUNT: 'count', ACCENT: 'accent', BAR: 'bar', STEPS: 'steps', ROOT: 'root', COPY: 'copy', OCTAVE: 'octave' });
   const SIGN = /** @type {Record<string, [string, number]>} */ ({ ADD: ['+', 3], SUB: ['-', 3], MULT: ['*', 4], DIV: ['/', 4], MOD: ['%', 4], LESS: ['<', 2], SAME: ['==', 1] });
-  const CALL = /** @type {Record<string, string>} */ ({ MIN: 'min', MAX: 'max', ABS: 'abs', PICK: 'pick', AND: 'and', OR: 'or', XOR: 'xor', DICE: 'dice', SNAP: 'snap', DEGREES: 'degrees', TONE: 'tone', DIGIT: 'digit', FADE: 'fade' });
+  const CALL = /** @type {Record<string, string>} */ ({ MIN: 'min', MAX: 'max', ABS: 'abs', PICK: 'pick', AND: 'and', OR: 'or', XOR: 'xor', DICE: 'dice', SNAP: 'snap', DEGREES: 'degrees', SEMITONES: 'semitones', TONE: 'tone', DIGIT: 'digit', FADE: 'fade' });
   /**
    * A design's graph as a block: its lines, or [] where it has no end. A node that feeds more than one input gets a
    * line and a name of its own (its id on the board); the rest are written where they are used.

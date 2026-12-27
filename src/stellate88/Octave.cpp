@@ -47,6 +47,7 @@ std::vector<double> notesFine(const std::string& s, size_t most) { // "0 1.5 3.5
     return out;
 }
 
+int KeyOctave::home(int pc) const { return 60 + pmod(pc - 60, per); }
 double KeyOctave::pitch(int k) const { return double(at[size_t(pmod(k - 60, per))]) + period * floorDiv(k - 60, per); }
 int KeyOctave::near(double x) const { // the key that sounds nearest a pitch, the lower of two as near
     int best = 60;
@@ -191,8 +192,9 @@ Chord bring(const Chord& c, const KeyOctave* from, const KeyOctave* to) { // a c
     if (from == to || to == nullptr) return c;
     Chord o = c;
     auto pitch = [&](int k) { return from != nullptr ? from->pitch(k) : double(k); };
-    auto pc = [&](int k) { return pmod(to->near(pitch(k)), to->per); };
-    const int home = from != nullptr ? 60 + pmod(c.root - 60, from->per) : 60 + c.root, r = to->near(pitch(home));
+    auto place = [&](int k) { return from != nullptr ? from->home(k) : 60 + k; };
+    auto pc = [&](int k) { return pmod(to->near(pitch(place(k))), to->per); };
+    const int home = place(c.root), r = to->near(pitch(home));
     o.root = pmod(r, to->per);
     o.bass = c.bass == c.root ? o.root : pc(c.bass);
     for (int k = 0; k < c.n; ++k) o.tones[k] = to->near(pitch(home + c.tones[k])) - r;

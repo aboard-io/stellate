@@ -517,8 +517,9 @@ void Engine::scheduleStep(int t, long k) {
             const Chord& ch = rt.barChord[std::clamp(int(std::floor(double(j) * D / 4 + 1e-6)), 0, 3)];
             int tones = 0;
             const KeyOctave* o = tr.oct.get(); // (in half steps, whatever the keys)
-            const int root = o != nullptr ? o->half(ch.root) : (ch.root % 12 + 12) % 12;
-            for (int q = 0; q < ch.n; ++q) tones |= 1 << (o != nullptr ? (o->half(ch.root + ch.tones[q]) - root + 12) % 12 : ((ch.tones[q] % 12) + 12) % 12);
+            const int home = o ? o->home(ch.root) : ch.root;
+            const int root = o != nullptr ? o->half(home) : (ch.root % 12 + 12) % 12;
+            for (int q = 0; q < ch.n; ++q) tones |= 1 << (o != nullptr ? (o->half(home + ch.tones[q]) - root + 12) % 12 : ((ch.tones[q] % 12) + 12) % 12);
             e.chord = uint16_t(root | (tones << 4));
         }
     }

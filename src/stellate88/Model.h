@@ -709,7 +709,7 @@ struct Chord { int root = 0, bass = 0, n = 0; int tones[maxTones] = {}; int lift
 // "i VI III VII" (Roman numerals in the key and scale), or "Dm7 Bb C/E F#m7b5" (names). Unknown tokens are skipped.
 struct KeyOctave;
 std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale, const KeyOctave* oct = nullptr);
-bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out);
+bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out, const KeyOctave* oct = nullptr);
 // Song version 3's chord: { deg: 'ii' | root: 'D', q: 'M7', inv: 0, bass?: 'F', beats: 4, tr?: 0 }. q is one of
 // CHORD_QUALITIES or, for any other chord there is, its notes over the root: "0 4 7 10 13" (ui/os/music/chord-kinds.js)
 constexpr int numQualities = 18;
@@ -731,6 +731,7 @@ struct KeyOctave {
     bool seven = false;         // the scale has a note to a letter
     double period = 12;         // the octave, in half steps
     std::vector<float> at;      // the pitch of keys 60 .. 60 + per - 1 (69 is A), before any reference moves them
+    int home(int pc) const;     // a class on the keyboard, in the repeat beginning at 60
     double pitch(int k) const;
     int near(double pitch) const;
     int over(int root, double halfSteps, unsigned has) const;
@@ -1311,7 +1312,7 @@ Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* 
 Chord homeChord(const Song& s, int scene);
 // A note written against `home` as it sounds under `ch` (FollowMode), and back (-1 when no written note sounds as n)
 int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how); // (the chords as the track has them: chordOn)
-int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int how);
+int unfollowTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how);
 Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the song in a track's keys (the same, unless the track has an octave of its own)
 // Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
 // (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need

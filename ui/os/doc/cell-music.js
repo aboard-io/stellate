@@ -161,7 +161,7 @@ function heard(s, t, src, a, b, { plays = 0, die } = {}) {
     };
     mine.forEach((z, i) => { if (z.u < 0 || !other[z.u]) add(z, i); });
     subs.forEach((u, k) => { if (other[k]) for (const z of vars[k][now[k]]) add(z, ni++); });
-    subs.forEach((u, k) => { if (TYPES.of(u).own) for (const q of TYPES.of(u).notes(s, drum, u, plays + n)) add({ q, id: -1, u: k }, 0); });
+    subs.forEach((u, k) => { if (TYPES.of(u).own) for (const q of TYPES.of(u).notes(s, drum, u, plays + n, s.tracks[t])) add({ q, id: -1, u: k }, 0); });
   }
   for (const [x, l] of hand) if (x >= a && x < b) for (const q of l) out.push({ x, q, u: -1, n: Math.floor(x / len), id: -1, quiet: false });
   return out;

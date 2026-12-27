@@ -79,7 +79,7 @@ function plan(pat, song, options = {}) {
   const { seed,preset } = settings(song, options);
   const tr = song.tracks?.[options.t] ?? song.tracks?.find(t => t.patterns.includes(pat));
   const { beat,span } = grid(song,options.div ?? tr?.div);
-  const scale = scaleOf(song);
+  const scale = scaleOf(song,tr), o = M.octave(song,tr);
   const line = gather(pat,scale);
   if (!line.length) return null;
   let state = seed;
@@ -88,7 +88,7 @@ function plan(pat, song, options = {}) {
     return state/4294967296;
   }
   const first = line[0].n;
-  const roots = scale.filter(n => n%12 === song.key);
+  const roots = scale.filter(n => o ? n%o.per === o.key : n%12 === song.key);
   const home = roots.length ? nearest(roots,first) : first;
   const weights = new Map();
   for (const q of line) {
@@ -143,7 +143,7 @@ function plan(pat, song, options = {}) {
       }
     }
     for (const [i,q] of row.entries()) {
-      const hop = i ? Math.abs(q.n-row[i-1].n) : 0;
+      const hop = i ? Math.abs(o ? o.pitch(q.n)-o.pitch(row[i-1].n) : q.n-row[i-1].n) : 0;
       run.score += 1 + q.v/100 + q.a - hop/12;
     }
     run.score += new Set(row.map(q => q.n)).size*2 + vote()*2;

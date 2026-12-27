@@ -1240,7 +1240,7 @@ function create(host) {
     return { error: 'No rule or shape "' + rest.join(' ') + '". Try: life conway glider, life b36/s23 random seed 7, life rule 30' };
   }
   /** E.setLife from those words */
-  function lifeOps(d, w, pi, k, words) { const a = readLife(words), u = d.tracks[w.ti].patterns[pi].subs[k]; return a.error ? a : ED().setLife(d, w.ti, pi, k, LF().asked(d, w.drum, u, a)); }
+  function lifeOps(d, w, pi, k, words) { const a = readLife(words), u = d.tracks[w.ti].patterns[pi].subs[k]; return a.error ? a : ED().setLife(d, w.ti, pi, k, LF().asked(d, w.drum, u, a, d.tracks[w.ti])); }
 
   // the shown variant's note a word names: c4, or c4@8 for the one on step 8 (a pad by its number)
   function subNote(word, u, pat, drum) {

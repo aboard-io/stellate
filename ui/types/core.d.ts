@@ -785,7 +785,7 @@ interface S88TuningLineApi {
   facts(t: any): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
   named(name: string): any; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
   keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number; moved(song: any, track: any): number;
-  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number): number | null; placeOf(s: any, tr: any, n: number): number | null;
+  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number, unrestricted?: boolean): number | null; placeOf(s: any, tr: any, n: number): number | null;
   reference(s: any, tr?: any): { n: number; hz: number; own: boolean };
   noteOf(hz: number): number; hzOf(n: number): number; noteName(n: number): string; equal(n: number, turn: number): number[];
   library(): { name: string; t: any; tip?: string; also?: string[] }[];
@@ -1116,9 +1116,9 @@ declare var S88NoteFiles: { is(file: File): boolean; open(g: any, file: File): P
 interface S88NoteApi {
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; COPIES: number; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>): { ok: boolean; error: string };
-  run(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }): number[];
+  run(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }, octave?: S88OctaveOf | null): number[];
   /** every note one note becomes: [note, velocity, shift, length, copy] a copy (EMIT) */
-  notes(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }): number[][];
+  notes(p: Partial<MicroProg>, inp: number[], salt: number, key: number, scale: number[], chord: { root: number; tones: number[] }, octave?: S88OctaveOf | null): number[][];
   fade(a: number, b: number): number;
   listing(p: Partial<MicroProg>): string[];
   hash32(a: number, b?: number, c?: number, d?: number): number;

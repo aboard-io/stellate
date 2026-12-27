@@ -7,7 +7,7 @@
 //      field     the SUB's own field it keeps its settings in, and schema(b), that field's shape by the schema's builders
 //      enter(x)  ops when a SUB becomes this type; leave(x), when it becomes another. Whatever the box plays now should
 //                carry over, and the old type's field may stay for the way back. x: edits.js typeWork
-//      own       true: the box makes its own notes (no variants): then notes(s, drum, u, plays) gives them
+//      own       true: the box makes its own notes (no variants): then notes(s, drum, u, plays, tr) gives them
 //      dock      the kit component that edits it in the note editor (ui/kit/), and over, the one drawn over the box
 //   2. the engine: SubType in src/stellate88/Model.h, read in Model.cpp patternFrom, played in Mangles.cpp buildBar
 //   3. its command in ui/os/app/notes.js and its words in ui/repl-engine.js subCmd
@@ -27,12 +27,12 @@ const LIST = [
       every: b.int(1, 16, 1), step: b.int(1, 16, 1), keys: b.oneOf(['SCALE', 'FIVE', 'ALL'], 'SCALE'), most: b.int(1, 16, 4), join: b.bit(1), v: b.int(1, 127, 100), flat: b.bit(0), fresh: b.bit(0) }, { req: ['rule'] }),
     enter: (/** @type {any} */ x) => { // its notes are the first picture; they wait in the shown variant for the way back
       const ops = x.putAway(); if (x.u.life) return ops;
-      const drum = x.drum ? { join: 0 } : {}, g = L().grid(x.s, x.drum, { ...x.u, life: { keys: 'FIVE' } });
-      const life = x.notes.length ? { rule: 'B1357/S1357', cells: L().cellsFrom(x.s, x.drum, x.u, x.notes, false) } : { rule: 'B3/S23', keys: 'FIVE', cells: A().shape('gliders', g.rows, g.cols, 'B3/S23') };
+      const drum = x.drum ? { join: 0 } : {}, g = L().grid(x.s, x.drum, { ...x.u, life: { keys: 'FIVE' } }, x.s.tracks[x.t]);
+      const life = x.notes.length ? { rule: 'B1357/S1357', cells: L().cellsFrom(x.s, x.drum, x.u, x.notes, false, x.s.tracks[x.t]) } : { rule: 'B3/S23', keys: 'FIVE', cells: A().shape('gliders', g.rows, g.cols, 'B3/S23') };
       return ops.concat(x.set('life', L().change({}, { ...life, ...drum })));
     },
     leave: (/** @type {any} */ x) => x.takeOut(),
-    notes: (/** @type {any} */ s, /** @type {boolean} */ drum, /** @type {any} */ u, /** @type {number} */ plays) => L().notesOf(s, drum, u, L().pictureAt(u, plays)) },
+    notes: (/** @type {any} */ s, /** @type {boolean} */ drum, /** @type {any} */ u, /** @type {number} */ plays, /** @type {any} */ tr) => L().notesOf(s, drum, u, L().pictureAt(u, plays), tr) },
 ];
 const by = new Map(LIST.map(x => [x.id, x]));
 const of = (/** @type {any} */ u) => by.get((u && u.type) || 'NOTES') || LIST[0];
@@ -43,7 +43,7 @@ const fields = b => Object.assign({ type: b.oneOf(LIST.map(x => x.id), 'NOTES') 
 function grown(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec, n = 64) {
   const own = ((pat && pat.subs) || []).filter((/** @type {any} */ u) => of(u).own); if (!own.length) return null;
   const drum = s.tracks[t].mode === 3, x = s.sections[sec], from = root.S88Edits.playsBefore(s, t, sec), len = Math.max(1, pat.len || 16), rounds = Math.min(n, Math.ceil((x.bars || 4) * (x.repeat || 1) * 16 / len));
-  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map((/** @type {any} */ u) => of(u).notes(s, drum, u, from + i))));
+  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map((/** @type {any} */ u) => of(u).notes(s, drum, u, from + i, s.tracks[t]))));
 }
 root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubTypes;

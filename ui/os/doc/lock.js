@@ -18,7 +18,12 @@ const of = tr => ({ to: tr?.snap === 0 ? 'free' : 'key', pull: 100, grid: 1, tim
 /** the scale's own triad on the key, where a song has no chords */
 /** where the octave is not twelve keys (ui/os/music/octave.js): a song's, or a track's */
 const octave = (s, tr) => (s.tuning || tr?.tuning) && M().octave ? M().octave(s, tr) : null;
-const tonic = s => { const o = octave(s); if (o) { const at = i => o.steps[i % o.steps.length] + o.per * Math.floor(i / o.steps.length); return { root: o.key, bass: o.key, tones: [0, at(2), at(4)], lift: 0 }; } const l = M().scaleSteps(s.scale) || M().SCALES.MAJOR, at = i => l[i % l.length] + 12 * Math.floor(i / l.length); return { root: s.key || 0, bass: s.key || 0, tones: [0, at(2), at(4)], lift: 0 }; };
+const tonic = s => {
+  const o = octave(s), l = M().scaleSteps(s.scale) || M().SCALES.MAJOR, key = o ? o.key : s.key || 0;
+  const steps = o ? o.steps : l, at = i => steps[i % steps.length] + (o?.per || 12) * Math.floor(i / steps.length);
+  const tones = o && steps.length !== 7 ? [0, l.includes(3) && !l.includes(4) ? 3 : 4, 7].map(t => o.over(key, t)) : [0, at(2), at(4)];
+  return { root: key, bass: key, tones, lift: 0 };
+};
 const progOf = (s, sc) => (s.progs || []).find(p => p.id === sc?.prog) || (s.progs || [])[0];
 const seen = new WeakMap(); // (a list of parts never changes: another song has another)
 /** every stretch of the song with its chord: [{ from, to, chord, home }]. After the end the last part goes on */
@@ -59,7 +64,7 @@ function degree({ key, l, per }, ch) {
 function follow(s, tr, step, n) {
   const how = tr.mode === 3 ? 'OFF' : tr.follow || 'DEGREE';
   if (how === 'OFF') return n;
-  const q = chordAt(s, step), own = tr.tuning ? octave(s, tr) : null, brought = c => (own ? root.S88Octave.bring(c, octave(s), own) : c), ch = brought(q.chord), home = brought(q.home), at = laid(s, tr), { per } = at;
+  const q = chordAt(s, step), own = tr.tuning ? root.S88Octave.of(s, tr) : null, brought = c => (own ? root.S88Octave.bring(c, octave(s), own) : c), ch = brought(q.chord), home = brought(q.home), at = laid(s, tr), { per } = at;
   if (how === 'CHORD TONES') {
     for (let d = 0; d <= per >> 1; ++d) for (const sign of [-1, 1]) if (ch.tones.some(x => mod(x, per) === mod(n + sign * d - ch.root, per))) return n + sign * d;
     return n;
@@ -85,11 +90,11 @@ function write(s, tr, step, cents) {
 }
 
 // ======================================================================= the lines
-const named = (n, s, tr) => { const o = s && octave(s, tr); return o ? o.name(n) : M().noteName(n); };
+const named = (n, s, tr) => { const o = s && octave(s, tr); return o ? o.name(n) : M().noteName(n, tr); };
 /** a note of a chord by its own letter: over B the third is D sharp, and not E flat. (Where notes have other names than letters, theirs) */
 const LETTERS = 'CDEFGAB', PLACE = [0, 2, 4, 5, 7, 9, 11], STEP = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
-function spelt(ch, n) {
-  const root0 = /^([A-G])[#b]?-?\d*$/.exec(named(mod(ch.root, 12))), up = mod(n - ch.root, 12), name = named(n);
+function spelt(ch, n, s, tr) {
+  const root0 = /^([A-G])[#b]?-?\d*$/.exec(named(mod(ch.root, 12), s, tr)), up = mod(n - ch.root, 12), name = named(n, s, tr);
   if (!root0 || !/^[A-G]/.test(name) || !ch.tones.some(x => mod(x, 12) === up)) return name;
   const l = (LETTERS.indexOf(root0[1]) + STEP[up]) % 7, by = near6(mod(n, 12) - PLACE[l]);
   return Math.abs(by) > 1 ? name : LETTERS[l] + (by > 0 ? '#' : by < 0 ? 'b' : '') + (Math.floor((n - by) / 12) - 1);
@@ -117,9 +122,9 @@ function ofSteps(s, k) {
 }
 /** the lines a lock has, and where they change: [{ from, to, lines }] between two steps. Free has none */
 function spans(s, tr, k, from, to) {
-  const { key, per } = laid(s, tr), o = octave(s, tr), pc = n => mod(n - key, per) === 0, heard = c => (tr?.tuning && o ? root.S88Octave.bring(c, octave(s), o) : c);
+  const { key, per } = laid(s, tr), o = octave(s, tr), pc = n => mod(n - key, per) === 0, heard = c => (tr?.tuning ? root.S88Octave.bring(c, octave(s), root.S88Octave.of(s, tr)) : c);
   if (k.to === 'chord') return chords(s).filter(q => q.to > from && q.from < to).map(q => ({ from: Math.max(from, q.from), to: Math.min(to, q.to), id: q.id,
-    lines: (c => ofKeys(s, tr, 'chord' + JSON.stringify(c), n => c.tones.some(x => mod(x + c.root - n, per) === 0) || mod(n - c.bass, per) === 0, n => mod(n - c.root, per) === 0, n => (o ? named(n, s, tr) : spelt(c, n))))(heard(q.chord)) }));
+    lines: (c => ofKeys(s, tr, 'chord' + JSON.stringify(c), n => c.tones.some(x => mod(x + c.root - n, per) === 0) || mod(n - c.bass, per) === 0, n => mod(n - c.root, per) === 0, n => (o ? named(n, s, tr) : spelt(c, n, s, tr))))(heard(q.chord)) }));
   const lines = k.to === 'free' ? [] : k.to === 'semi' ? ofKeys(s, tr, 'semi', () => true, pc) : k.steps?.length ? ofSteps(s, k) : ofKeys(s, tr, 'key', n => M().inScale(n, s, tr), pc);
   return [{ from, to, id: k.to, lines }];
 }

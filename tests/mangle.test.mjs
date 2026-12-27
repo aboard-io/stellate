@@ -6,11 +6,12 @@
 //   node tests/mangle.test.mjs
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { banks } from './banks.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
+const engine = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = vm.createContext({ console }); ctx.window = ctx;
@@ -30,6 +31,12 @@ const files = readdirSync(ui('spl/mangles')).filter(f => f.endsWith('.spl')).sor
 const made = Object.fromEntries(files.map(f => [f.replace(/\.spl$/, ''), blockOf(readFileSync(ui('spl/mangles/' + f), 'utf8'))]));
 check(Object.values(made).every(b => !b.error && b.c.ok && same(b.uses, ['mangles'])), files.length + ' mangles in ui/spl/mangles, each a block that compiles: ' + Object.entries(made).map(([k, b]) => k + (b.error ? ' LINE ' + b.line + ': ' + b.error : b.c.ok ? ' ' + b.c.prog.kind + ' ' + b.c.prog.nm.length : ' ' + b.c.error)).join(', '));
 
+// A user program sees the track's octave and the semitones of a fifth.
+{
+  const o = { per: 31, over: (_, n) => Math.round(n * 31 / 12) };
+  const play = (name, n, k1, k2) => NT.run(made[name].c.prog, [n, 100, 0, 12, 0, 1, 0, 16, 29, 0, k1, k2], 1, 29, [0, 5, 10, 13, 18, 23, 28], { root: 29, tones: [0, 10, 18] }, o)[0];
+  check(play('octave', 60, 100, 1) === 91 && play('answer', 78, 0, 4) === 91, 'OCTAVE and the tonal ANSWER in 31 equal');
+}
 // the seven the machine opens as designs: written as formulas, the same program, knobs, starts and words
 for (const [k, o] of Object.entries(NT.OWN)) {
   const b = made[k.toLowerCase()], own = NT.compile(o.graph, k);
@@ -73,7 +80,7 @@ for (const [k, o] of Object.entries(NT.OWN)) {
 
 // ---- the engine: a bar of ACID JAM through each
 const require = createRequire(import.meta.url);
-const m = await require(ui('s88engine.js'))({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+const m = await require(engine + '.js')({ wasmBinary: readFileSync(engine + '.wasm'), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(48000, 128); banks(m, S88Engine);
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m._s88_call(a, b); m._free(a); m._free(b); const t = r ? m.UTF8ToString(r) : ''; return t ? JSON.parse(t) : null; };

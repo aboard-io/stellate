@@ -133,8 +133,8 @@ const errors = {
 
   // Colin resolves a moving line each bar. Give slow phrases and
   // chords room to breathe until their final cadence.
-  colin(heard,{ scale,span,len,key,vote }) {
-    const roots = scale.filter(n => n%12 === key);
+  colin(heard,{ scale,span,len,key,per,vote }) {
+    const roots = scale.filter(n => n%per === key);
     const out = heard.map(q => as(q,scale));
     const way = vote() < .5 ? 1 : -1;
     for (let a = 0; a < len; a += span) {
@@ -192,10 +192,10 @@ function pass(pat, song, options = {}) {
   const { beat,span } = grid(song,options.div ?? tr?.div);
   let pulse = beat;
   while (!Number.isInteger(pulse)) pulse *= 2;
-  const scale = scaleOf(song), { len } = pat;
+  const scale = scaleOf(song,tr), o = M.octave(song,tr), { len } = pat;
   const written = gather(pat,scale);
   if (!written.length) return null;
-  const place = { scale,pulse,span,len,num:song.meter?.num ?? 4,key:song.key ?? 0 };
+  const place = { scale,pulse,span,len,num:song.meter?.num ?? 4,key:o?.key ?? song.key ?? 0,per:o?.per ?? 12 };
   let heard = written, lanes = pat.lanes || [];
   const players = line.map(who => {
     const row = settle(errors[who](heard,{ ...place,vote:dice(seed,who) }),heard,len);
