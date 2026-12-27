@@ -358,3 +358,43 @@ rack-lamp-set = { $name } switch
 rack-lamp-lit = { $lamp } lamp, lit
 rack-lamp-off = { $lamp } lamp, off
 rack-lamp-blind = { $lamp } lamp, not measured here
+
+## An instrument as a plug-in: its presets (ui/os/app/rack-presets.js, ui/daw-racks.js)
+
+rack-preset-none = This track plays no synth, rack or drum machine.
+rack-preset-gone = There is no instrument called { $name }.
+rack-preset-room = The song has no room for another rack design. Take one out first.
+rack-preset-no-track = That track has gone.
+rack-preset-on-drums = { $name } is a drum machine. Put it on a drum track, or on a new one.
+rack-preset-on-keys = { $name } is played by notes. Put it on an instrument track, or on a new one.
+rack-preset-full = The song has all { $count } tracks. Remove one first.
+rack-preset-one = This is its only preset. Save one of your own and there are two to step between.
+rack-preset-theirs = This preset came with the app and stays as it is. Use Save as to keep yours.
+rack-preset-only-yours = Only a preset you saved can be renamed.
+rack-preset-needs-name = Give the preset a name.
+rack-preset-no-script = Choose a preset file saved from STELLATE 88.
+rack-preset-mine = My preset
+# $name is an instrument or a preset: "Load Orrery Abacus".
+rack-preset-load = Load { $name }
+rack-preset-load-tip = Put a synth, a rack or a drum machine on the track, with every setting of the preset
+rack-preset-add = Add { $name }
+rack-preset-add-tip = Put a synth, a rack or a drum machine on a new track
+rack-preset-before = Previous preset
+rack-preset-next = Next preset
+rack-preset-step-tip = Step through the presets of this instrument, yours after the ones that came with it
+rack-preset-save = Save preset
+rack-preset-save-tip = Save the changes over your preset
+rack-preset-save-as = Save as
+rack-preset-save-as-tip = Keep these settings as a preset of your own: every knob, cord, module and step
+rack-preset-rename = Rename preset
+rack-preset-rename-tip = Give a preset of yours another name
+rack-preset-export = Export preset
+rack-preset-export-tip = Save the preset as a file, to use in another browser or to give away
+rack-preset-import = Import preset
+rack-preset-import-tip = Read a preset file, keep it with yours and play it on the track
+# $synth is the instrument the preset belongs to: "Low bells is saved with Juno-60".
+rack-preset-saved = { $name } is saved with { $synth }
+rack-preset-exported = { $name } is exported
+rack-open = Open the case
+rack-open-tip = Stand this synth in a case with room beside it, so that you can add modules and patch from any of its jacks. The sound stays as it is.
+rack-open-is = Its case is open already.

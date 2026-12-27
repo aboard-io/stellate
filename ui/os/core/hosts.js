@@ -529,7 +529,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
 /** what the engine gives back (notes recorded), as the song keeps it: the parts gone, the first part's notes as they were played @param {any} got @param {any} song */
 const strip = (got, song) => kept(asRacks(unstudio(TR().shrink(got, song), song), song), song);
 /** what the engine is not sent, still there: each track's other kinds (ui/sound-kinds.js) */
-const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && t.kindWas) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => (song.tracks[t] && song.tracks[t].kindWas ? { ...x, kindWas: song.tracks[t].kindWas } : x)) } : got);
+const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && (t.kindWas || t.preset)) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => { const { kindWas, preset } = song.tracks[t] || {}; return kindWas || preset ? { ...x, ...(kindWas ? { kindWas } : {}), ...(preset ? { preset } : {}) } : x; }) } : got);
 const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!hosted(song) || !got || !got.tracks || got.tracks.length < song.tracks.length) return got;
   const n = song.tracks.length, count = (/** @type {string} */ k) => (song[k] || []).length;
@@ -752,18 +752,24 @@ const saved = () => {
 };
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
+  const { item, error } = itemOf(song, t, name);
+  return item ? replace(name, item) : error;
+}
+/** track T's instrument as it is kept: { item: { name, id, src, family?, ...MORE } } or { error }. CHANGE: what is done to its data first
+ * @param {any} song @param {number} t @param {string} name @param {any} [more] @param {(data: any) => void} [change] */
+function itemOf(song, t, name, more, change) {
   const a = at(song, t);
-  if (!name || !a) return 'No instrument to save';
+  if (!name || !a) return { error: 'No instrument to save' };
   const data = dataOf(atRest(song), t);
   data.name = name;
-  if (data.graph?.instrument) {
+  change?.(data);
+  const family = data.graph?.instrument?.family;
+  if (family) {
     const error = checkFace(data.graph, name);
-    if (error) return error;
-    if (root.S88Library?.find(name)) return msg('rack-make-reserved');
-    return replace(name, { name, family: data.graph.instrument.family, id: a.id,
-      src: script(data) });
-  }
-  return keepOne(name, a.id, script(data));
+    if (error) return { error };
+    if (root.S88Library?.find(name)) return { error: msg('rack-make-reserved') };
+  } else if (!validName(name)) return { error: msg('rack-make-bad-name') };
+  return { item: { name, id: a.id, ...(family ? { family } : {}), ...more, src: script(data) }, error: '' };
 }
 /** a studio's state kept as NAME, on no track */
 const saveState = (/** @type {string} */ name, /** @type {string} */ id, /** @type {any} */ state) => keepOne(name, id, script({ id, v: get(id).v, name, state }));
@@ -780,9 +786,9 @@ function store(/** @type {any[]} */ list) {
 
 root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
-  saved, save, saveState, forget, SLOTS,
+  saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
-  takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm,
+  takeOffOps, stateOps, soundOps, params, assignOps, releaseOps, setOps, fromNorm,
   LANE_STEP, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
