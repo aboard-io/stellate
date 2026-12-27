@@ -5,6 +5,7 @@
 //   LFOS, OTHERS, ALL       the sources, as places in M.MOD_SRCS
 //   lfo(src)                which LFO a source is, 0 to 3, or -1
 //   name(src)               what it is called
+//   short(src)              the same in a list of plain text: an LFO by its sign and number
 //   sound(to)               the patch that has the routes: a track's, or a drum's
 //   at(place, page)         the setting there as a route names it, or null (A.destAt), whoever is chosen on the page
 //   route(to, src)          the route that joins them now: { r, k }, or null
@@ -30,6 +31,8 @@ function name(src) {
   if (path) return msg('moving-src-path', { index: +path[1], axis: path[2] });
   return NAMES[id] ? msg(NAMES[id]) : id === 'OFF' ? msg('moving-src-nothing') : id;
 }
+/** the same where there is only room for text, such as a list the browser draws: an LFO is a small wave and its number */
+const short = src => lfo(src) >= 0 ? '\u223f ' + (lfo(src) + 1) : name(src);
 /** a pitch is moved by a few cents at first, everything else by a quarter */
 function first(id) {
   const u = A().modLo.unitOf({ dst: id });
@@ -40,7 +43,7 @@ function route(to, src) {
   return k < 0 ? null : { k, r: sound(to).mod[k] };
 }
 W.S88Movers = {
-  LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, sound, route, first,
+  LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first,
   at: (place, page) => A().destAt(place, page.pad, page.t),
   wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
   amount: (to, k, value, merge) => run(to, 'mod.amt', { k, value }, merge),

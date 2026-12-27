@@ -173,8 +173,10 @@ function strip(e) {
   let turn = 0;
   return { e, m: own[0]?.[2], off() { e.ghost(null); dot?.remove(); }, draw(time) {
     if (wave) {
-      dot.hidden = time == null;
-      const l = time != null && sound(+wave[1], wave[2] == null ? -1 : +wave[2], time)[+wave[3]];
+      // (an LFO that moves nothing is not run, and stands still here too)
+      const runs = time != null && (V.sound({ t: +wave[1], pad: wave[2] == null ? -1 : +wave[2] })?.mod || []).some(r => r?.amt && V.lfo(r.src) === +wave[3] && M.destId(r.dst) !== 'OFF');
+      dot.hidden = !runs;
+      const l = runs && sound(+wave[1], wave[2] == null ? -1 : +wave[2], time)[+wave[3]];
       if (l) { dot.style.left = (l.phase * 50).toFixed(1) + '%'; dot.style.bottom = (50 + l.value * 46).toFixed(1) + '%'; }
     }
     // (a line of sixty points is drawn every other frame)

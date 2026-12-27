@@ -28,12 +28,13 @@ function hinted(g, el) {
 W.S88DawBar = (g, page) => {
 let el = null, drawn = '';
 W.S88Hint.more(e => hinted(g, e));
-const tracked = () => { const s = M.song; return [s.name, s.bpm, s.key, s.scale, JSON.stringify(s.meter || null)]; };
+const tracked = () => { const s = M.song; return [s.name, s.bpm, s.tempo?.length ? JSON.stringify(s.tempo) : '', s.key, s.scale, JSON.stringify(s.meter || null)]; };
 /** what was played just now, and not recorded, can still be kept */
 const keep = e => W.S88Performance.keep(g, e.currentTarget);
 
 function draw() {
-  if (!el) return;
+  // (the number that a hand is dragging stays the one it took)
+  if (!el || document.documentElement.classList.contains('tempo-drag')) return;
   // (a room with music of its own has the bar: what is only the song's stands still meanwhile)
   const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
   const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
@@ -56,8 +57,8 @@ function draw() {
     wide > 940 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
     !small && its && [h('span', { class: 'its' }, h('b', null, String(its.bpm)), h('small', null, msg('bar-bpm'))),
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],
-    !small && !its && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + W.S88Units.bpm(s.bpm), onclick: e => g.tempoMenu(e.currentTarget) },
-      h('b', null, String(Math.round(s.bpm * 100) / 100)), h('small', null, msg('bar-bpm'))),
+    !small && !its && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + W.S88Units.bpm(+g.tempoText()), onpointerdown: g.tempoGrab, onclick: e => g.tempoMenu(e.currentTarget) },
+      h('b', null, g.tempoText()), h('small', null, msg('bar-bpm'))),
     !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title') + ', ' + (metre.num || 4) + '/' + (metre.den || 4), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
     wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale') + ', ' + Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), onclick: e => g.keyMenu(e.currentTarget) },
       Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), h('small', null, W.S88TuningUi.short(s))),

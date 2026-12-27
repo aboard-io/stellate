@@ -2016,6 +2016,17 @@ M.breathsOf = (song, cells) => {
   const all = starts.map((at, i) => [at, f(f(amount) * f(i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34))]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
   return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
 };
+/** the tempo that is written at a cell (a sixteenth): the song's own, or its tempo line's there. A swell in each bar and the breaths of a
+ *  player move about it, and are left out */
+M.tempoAt = (song, cell = 0) => {
+  const pts = (song.tempo || []).map(p => ({ at: +(p.bar || 0) * 16, bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
+  let k = -1; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k;
+  const a = pts[k], b = pts[k + 1];
+  if (!a) return M.bpmIn(song.bpm);
+  if (!b || a.to < 1 || b.at <= a.at) return a.bpm;
+  const x = (cell - a.at) / (b.at - a.at);
+  return a.bpm + (b.bpm - a.bpm) * (a.to === 2 ? x * x : a.to === 3 ? 1 - (1 - x) * (1 - x) : x);
+};
 M.tempoMap = song => {
   const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
   const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;

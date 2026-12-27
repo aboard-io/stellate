@@ -42,6 +42,8 @@ function chip(src) {
   // (what it moves is lit while the hand or the keys are on it)
   for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { e.addEventListener(on, () => L.light(src)); e.addEventListener(off, () => L.light(null)); }
   let key = '', drawn = '';
+  // (one that moves nothing stands still: it has a wave, and no place on it)
+  let used = false;
   const me = { e, src, show() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
     const n = none ? 0 : (p.mod || []).filter(r => r && r.src === src && r.amt && M.destId(r.dst) !== 'OFF').length;
@@ -50,7 +52,9 @@ function chip(src) {
     key = now;
     name.replaceChildren(...(i >= 0 ? [h('i', null, msg('mod-lfo') + ' '), String(i + 1)] : [V.name(src)]));
     count.textContent = n || '';
-    e.classList.toggle('idle', !n);
+    used = n > 0;
+    e.classList.toggle('idle', !used);
+    if (!used) dot.style.display = 'none';
     e.setAttribute('aria-disabled', String(none));
     const of = pad >= 0 ? g.nice(M.song.tracks[t].kit[pad].name || '') : g.nice(tr?.name || '');
     e.setAttribute('aria-label', msg('mod-chip', { source: V.name(src), name: of, count: n }));
@@ -58,6 +62,7 @@ function chip(src) {
     if (i >= 0) { path.setAttribute('d', wave(l)); drawn = ''; L.wake(); }
   } };
   if (i >= 0) L.each(e, now => {
+    if (!used) return;
     const { t, pad } = whose(), l = V.sound({ t, pad })?.lfo?.[i] || M.DEFAULTS.lfo;
     // (nothing runs: there is no place on the wave to show)
     dot.style.display = now == null ? 'none' : '';
@@ -86,13 +91,14 @@ function bar() {
   const one = h('button', { type: 'button', class: 'mvchip one', 'data-k': 'movers.all', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, true) }, h('span'));
   const mini = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
   mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); dot.style.display = 'none'; mini.append(path, dot); one.prepend(mini);
-  const first = () => { const { t, pad } = whose(), p = V.sound({ t, pad }), i = V.LFOS.findIndex(src => (p?.mod || []).some(r => r && r.src === src && r.amt)); return { t, pad, i: Math.max(0, i), l: p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo }; };
+  const first = () => { const { t, pad } = whose(), p = V.sound({ t, pad }), i = V.LFOS.findIndex(src => (p?.mod || []).some(r => r && r.src === src && r.amt)); return { t, pad, on: i >= 0, i: Math.max(0, i), l: p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo }; };
   let key = '';
   L.each(one, now => {
     // (nothing runs: there is no place on the wave to show)
-    dot.style.display = now == null ? 'none' : '';
-    if (now == null) return;
-    const { t, pad, i } = first(), x = L.lfo(t, pad, i, now);
+    const { t, pad, i, on } = first();
+    dot.style.display = now == null || !on ? 'none' : '';
+    if (now == null || !on) return;
+    const x = L.lfo(t, pad, i, now);
     dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
   });
   chips.add({ e: one, show() {
@@ -100,7 +106,7 @@ function bar() {
     if (now === key) return;
     key = now;
     path.setAttribute('d', wave(l));
-    one.lastChild.textContent = msg('mod-lfos');
+    one.lastChild.textContent = '1\u20134';
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });
