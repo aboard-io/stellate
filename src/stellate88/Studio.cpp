@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "NumText.h"
 #include "SingerNet.h"
 #include "Words.h"
 #include "Mangles.h"
@@ -1849,11 +1850,8 @@ std::string Studio::statusJson(bool withTape) const {
     std::string o;
     o.reserve(4096);
     char b[96];
-    auto num = [&](double v) {
-        if (!std::isfinite(v)) v = 0;
-        std::snprintf(b, sizeof b, v == std::floor(v) && std::fabs(v) < 1e9 ? "%.0f" : "%.4g", v); // (a count exactly: 65535 slots, not 65540)
-        o += b;
-    };
+    auto num = [&](double v) { o.append(b, size_t(text::number(b, v) - b)); };
+    auto figures = [&](double v, int digits) { o.append(b, size_t(text::general(b, v, digits) - b)); };
     const int nt = std::clamp(s.nTracks, 1, numTracks);
     o += "{\"tracks\":"; num(nt);
     o += ",\"meters\":[";
@@ -1920,11 +1918,11 @@ std::string Studio::statusJson(bool withTape) const {
         static const char* const ST[] = { "EMPTY", "ARMED", "REC", "PLAY" };
         o += "},\"tapeTable\":{\"state\":\""; o += ST[std::clamp(t.state, 0, 3)];
         o += "\",\"dub\":"; o += t.dub ? "true" : "false";
-        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; char text[40]; std::snprintf(text, sizeof text, "%.6g", v); o += text; };
+        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; figures(v, 6); };
         put("frames", 0); o.pop_back(); o += std::to_string(t.frames);
-        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b_[40]; std::snprintf(b_, sizeof b_, ",\"pos\":%.10g", t.pos); o += b_; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
+        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); o += ",\"pos\":"; figures(t.pos, 10); put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
-        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char text[32]; std::snprintf(text, sizeof text, "%.5g", double(v[i])); o += text; } o += ']'; };
+        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; figures(double(v[i]), 5); } o += ']'; };
         row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
             m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
             m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
@@ -2350,7 +2348,7 @@ std::string Studio::statusJson(bool withTape) const {
         float env[256];
         eng->tapeEnvelope(env, 256);
         o += ",\"tape\":[";
-        for (int i = 0; i < 256; ++i) { if (i) o += ','; std::snprintf(b, sizeof b, "%.3f", double(env[i])); o += b; }
+        for (int i = 0; i < 256; ++i) { if (i) o += ','; o.append(b, size_t(text::thousandths(b, double(env[i])) - b)); }
         o += "],\"tapeSecs\":";
         num(double(eng->tapeLength()) / eng->sampleRate());
     }
