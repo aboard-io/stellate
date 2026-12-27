@@ -7,11 +7,11 @@ thing screen v1
   knob SIZE = 17
   knob RISE = 12
   knob LEAN = 50
-  stands 48 22 49
+  stands 48 20 49
   weighs 9000
   solid cylinder 0 0 0 9 1.6
   solid cylinder 0 0 1.6 1.6 18
-  solid box 0 0 19.6 48 22 29
+  solid box 0 0.5 19.6 48 19.5 29
   price 0
   control SHOWS "Shows" choice 0 64 "" "0: the song's picture. Else a camera, by its place in the room."
   control HEAD "From the tape" choice 0 4 "" "Which head it is read by. What is worn off the tape is gone from the picture too."

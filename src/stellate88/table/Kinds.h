@@ -447,7 +447,7 @@ inline const Solid saxophone_parts[] = {
 inline const Solid screen_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 1.6f },
     { Solid::CYLINDER, 0.f, 0.f, 1.6f, 1.6f, 18.f },
-    { Solid::BOX, 0.f, 0.f, 19.6f, 48.f, 22.f, 29.f },
+    { Solid::BOX, 0.f, 0.5f, 19.6f, 48.f, 19.5f, 29.f },
 };
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
@@ -650,7 +650,7 @@ inline const Kind KIND[KINDS] = {
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
     { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
       saxophone_parts, 15, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f } },
-    { "screen", dials::screen::LIST, 5, 48.f, 22.f, 49.f, 9000.f, 0, 0,
+    { "screen", dials::screen::LIST, 5, 48.f, 20.f, 49.f, 9000.f, 0, 0,
       screen_parts, 3, nullptr },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
