@@ -199,7 +199,7 @@ for (const clock of [true, false]) {
   vm.runInContext(readFileSync(ui('worklet.js'), 'utf8'), scope, { filename: 'worklet.js' });
   check(!!Proc, `worklet.js registers its processor (${clock ? 'with' : 'without'} a clock)`);
   if (!Proc) continue;
-  const p = new Proc({ processorOptions: { wasm: wasmBinary } });
+  const p = new Proc({ processorOptions: { program: wasmBinary } });
   const answer = async id => { for (let i = 0; i < 200; ++i) { const r = sent.find(m => m.type === 'result' && m.id === id); if (r) return JSON.parse(r.json); await new Promise(res => setTimeout(res, 5)); } return undefined; };
   // a message before the engine is there waits for it (as the page sends the library at once)
   const lib = S88Engine.wavData(libBytes); // (its list, and then what the song reads of it: as a page does)

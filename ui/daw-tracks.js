@@ -603,8 +603,16 @@ function arrange(box) {
 }
 
 // ======================================================================= the meters, wherever one is on the page
-/** what each meter shows now @type {WeakMap<Element, { v: number, top: number, at: number }>} */
+/** what each meter shows now, and its two parts: how loud, and the line at its peak @type {WeakMap<Element, { v: number, top: number, at: number, up: HTMLElement, line: HTMLElement, flat: boolean }>} */
 const heights = new WeakMap();
+// Each part is given its own place. They must not read it from a property of the meter's (--level): Safari keeps the whole of an
+// element's properties again for each new value of one, 1.3 MB a second while a song of eight tracks plays
+/** @param {HTMLElement} e */
+function parted(e) {
+  const [up, line] = ['lvl-up', 'lvl-top'].map(c => { const x = document.createElement('i'); x.className = c; return x; });
+  e.replaceChildren(up, line);
+  return { v: -1, top: -1, at: 0, up, line, flat: getComputedStyle(e).getPropertyValue('--flat').trim() === '1' };
+}
 /** ms: how long the highest peak stays before it falls */
 const STAYS = 1500;
 let ran = false;
@@ -619,14 +627,14 @@ function frame() {
   const on = g.playing(), fresh = on && !ran, now = performance.now();
   ran = on;
   for (const e of document.querySelectorAll('.lvl')) {
-    const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, was = heights.get(e) || { v: -1, top: -1, at: 0 };
+    const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.up.parentNode === e ? had : parted(e);
     const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
-    if (v !== was.v) e.style.setProperty('--m', v);
-    if (top !== was.top) e.style.setProperty('--p', top);
+    if (v !== was.v) { const left = (100 - v * 100).toFixed(1) + '%'; was.up.style.clipPath = was.flat ? `inset(0 ${left} 0 0)` : `inset(${left} 0 0)`; e.loud = v; }
+    if (top !== was.top) { was.line.style[was.flat ? 'left' : 'bottom'] = `calc(${(top * 100).toFixed(1)}% - 1px)`; was.line.style.opacity = String(Math.min(1, top * 50)); }
     // (too loud is said until the song is started again)
     if (fresh) e.classList.remove('over');
     if (loud >= 1) e.classList.add('over');
-    heights.set(e, { v, top, at: v >= was.top ? now : was.at });
+    was.at = v >= was.top ? now : was.at; was.v = v; was.top = top; heights.set(e, was);
   }
   if (on && !W.S88Plain.dragging) follow();
 }

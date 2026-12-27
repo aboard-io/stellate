@@ -29,12 +29,6 @@
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
 .bar .lr { display: grid; gap: 3px; width: 72px; margin: 0 6px }
 .bar .lr .lvl { height: 6px }
-.bar .lr /* (the line is the highest peak of the last moment; a red end, that it was too loud) */
-.lvl::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(var(--p, 0) * 100% - 1px); height: 2px; background: #3c4348; opacity: min(1, calc(var(--p, 0) * 50)) }
-.lvl.over::before { bottom: auto; top: 0; height: 3px; background: var(--pl-hot); opacity: 1 }
-:is(.lr, .mxln) .lvl::before { inset-block: 0; right: auto; left: calc(var(--p, 0) * 100% - 1px); width: 2px; height: auto }
-:is(.lr, .mxln) .lvl.over::before { left: auto; right: 0; width: 3px }
-.lvl::after { transform-origin: 0 50%; transform: scaleX(var(--m, 0)); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 /* (a tablet: the same things, closer together) */
 #daw .bar.mid { gap: 3px } .bar.mid > div { gap: 1px } .bar.mid .lcd { margin-inline-start: 3px } .bar.mid .lcd > * { padding: 0 6px !important }
 .bar.mid .lcd .pos { min-width: 72px } .bar.mid .lcd .clock { min-width: 60px } .bar.mid .lr { width: 42px; margin: 0 3px }
@@ -55,7 +49,15 @@
 
 /* ---- a meter: how loud something is now */
 .lvl { position: relative; display: block; pointer-events: none; border-radius: 2px; background: #c9cdcb; overflow: hidden }
-.lvl::after { content: ""; position: absolute; inset: 0; clip-path: inset(calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(0deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+.lvl-up { position: absolute; inset: 0; clip-path: inset(100% 0 0); background: linear-gradient(0deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+/* (the line is the highest peak of the last moment; a red end, that it was too loud) */
+.lvl-top { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #3c4348; opacity: 0 }
+.lvl.over .lvl-top { inset: 0 0 auto !important; height: 3px; background: var(--pl-hot); opacity: 1 !important }
+/* (one that lies down) */
+:is(.lr, .mxln, .near-card.strip) .lvl { --flat: 1 }
+:is(.lr, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+:is(.lr, .mxln, .near-card.strip) .lvl-top { inset: 0 auto 0 0; width: 2px; height: auto }
+:is(.lr, .mxln, .near-card.strip) .lvl.over .lvl-top { inset: 0 0 0 auto !important; width: 3px; height: auto }
 
 /* ---- the head of the dock, and the tabs of a phone */
 .dockhead { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 3px; padding: 0 6px; background: var(--ground); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }

@@ -38,7 +38,7 @@ try {
 
   // ---- near by, a channel's own meter
   await p.evaluate(async () => { await map().go('t0.strip', { share: .5 }); });
-  await p.waitForFunction(() => [...document.querySelectorAll('.atlas-uses .near-card.strip .lvl')].some(e => +e.style.getPropertyValue('--m') > .1), null, { timeout: 5000 });
+  await p.waitForFunction(() => [...document.querySelectorAll('.atlas-uses .near-card.strip .lvl')].some(e => e.loud > .1), null, { timeout: 5000 });
 
   // ---- to the Song view and back
   await p.evaluate(() => { const { g } = S88Surface.page, c = g.TR.hand.clips(2)[1]; g.TR.hand.choose(c); });

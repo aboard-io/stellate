@@ -56,7 +56,6 @@
 .pl .mxln .name { grid-area: 1 / 1 / 3 / 2; display: flex; align-items: center; gap: 3px; width: 48px; height: var(--tap); padding: 0; color: var(--pl-soft) }
 .mxln .rg { grid-area: 1 / 2 } .mxln .rg > b { padding-inline-start: 12px; font-weight: 600 }
 .mxln .lvl { grid-area: 2 / 2; height: 3px } .mxln.wide > :is(.rg, .lvl) { grid-column: 2 / -1 }
-.mxln .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 .pl .mxln .hb { grid-row: 1 / 3; width: var(--tap); height: var(--tap); font-size: 14px; border-radius: 6px }
 /* (as high as the window, or as what is in it: its name is never cut off) */
 .mxone { display: flex; min-height: max(462px, calc(100% - 48px)) } .mxone .mxst { flex: 1 }

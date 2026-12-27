@@ -1,5 +1,10 @@
 // An AudioWorklet loads every file as a module: the factory has to be put on the global object to be seen by worklet.js
 globalThis.S88Engine = S88Engine;
+// An engine from a program already compiled, or from its bytes. A page compiles it once (WebAssembly.compile) and all its engines
+// share that: the bytes, 7 MB, and the code the browser makes of them are then there once, and a second engine starts sooner
+S88Engine.of = (program, o) => program instanceof WebAssembly.Module
+  ? new Promise((made, failed) => S88Engine({ ...o, instantiateWasm: (imports, done) => { WebAssembly.instantiate(program, imports).then(x => done(x, program), failed); return {}; } }).then(made, failed))
+  : S88Engine({ ...o, wasmBinary: program });
 // The big files a piece at a time (src/stellate88/Pieces.h), the same for a page's worklet, a worker and node. An engine is given
 // the lists of the sample library, the wavetables and a card of samples, and then what its song reads of them.
 //   list(kind, json, bytes, name?)   'library', 'tables' or 'card': the list, and how many bytes of data the file has

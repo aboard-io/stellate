@@ -54,7 +54,8 @@ interface S88EngineModule {
   _s88_tap_data?: () => number;
   _s88_tap_error?: () => number;
 }
-declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };
+declare namespace WebAssembly { interface Module {} } // (this scope's library has no name for it)
+declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; of(program: WebAssembly.Module | ArrayBuffer, o: { print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };
 
 // the clocks: the scope may have performance (Chrome's does, Safari's has not); __s88now is the engine's (Prof.h)
 declare var performance: { now(): number } | undefined;
