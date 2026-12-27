@@ -1,8 +1,8 @@
 # Where the shapes on the Table come from
 
-Every instrument on the Table is drawn from curves in its own `look.js`: lathed, swept and bent from the measures that its model in the
-engine also uses. No model was downloaded, so there is nothing here to credit and nothing to license. Each shape is worked out in the page
-as it is first drawn, and adds only its few kilobytes of code.
+Most instruments on the Table are drawn from curves in their own `look.js`: lathed, swept and bent from the measures that their models in
+the engine also use. Each shape is worked out in the page as it is first drawn, and adds only its few kilobytes of code. The piano's case
+is the exception: it began as a model that is given away (below).
 
 ## What was looked for
 
@@ -30,15 +30,11 @@ Nobody has looked at what those pages hold today, so this table says where to lo
 
 | File | Source | Author | Licence | Size |
 | --- | --- | --- | --- | --- |
-| none yet | | | | |
+| ui/table/things/piano/case.bin | "Grand piano", grab3d.com, 2.7 MB, 29,224 triangles, built by scripts | Grab3D | CC0 1.0, asks for no credit | 192 KB |
 
 ## The piano's case
 
 `ui/table/things/piano/case.bin` (192 KB, 13,040 triangles) is cut out of a model that was made to be given away.
-
-| File | Source | Author | Licence | Size |
-| --- | --- | --- | --- | --- |
-| ui/table/things/piano/case.bin | "Grand piano", 2.7 MB, 29,224 triangles, built by scripts | Grab3D | CC0 1.0, asks for no credit | 192 KB |
 
 `tools/piano_case.py` does it again from the model's file: its first lines say how. Kept: the case with its arms, legs, lyre and rods, the
 wood inside the rim, the soundboard, the plate's rim, the lid in its two leaves, the prop, the board over the keys, the desk's shelf, one
