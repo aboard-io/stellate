@@ -3,9 +3,9 @@
 A synth's picture is light on display hardware: abstract, true to what sounds, in a housing that is a render. The kit is
 `ui/kit/display.js` (`S88Display`) with `display.css`; the housings, the glass and the panels' surfaces come from
 `tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM,
-TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS and BELLWETHER have one. Pictures: `docs/synths/displays/`.
+TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT and SEXTANT have one. Pictures: `docs/synths/displays/`.
 
-## The nine kinds
+## The thirteen kinds
 
 | Kind | What it is like | What it is given | Good for |
 | --- | --- | --- | --- |
@@ -18,6 +18,10 @@ TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS and BELLWETHER have one. Pictures: `do
 | `sheet` | A sheet that glows evenly behind dark liquid crystal: square cells, a little shade on the sheet, slow to clear | a raster's pen, and `pen.glow`, how bright the sheet is | Waves in time beside words and numbers |
 | `neon` | Glass tubes of gas that glow from the foot up, on a black board | for each tube how far up, and how bright | A few levels, large |
 | `pipes` | Rods of clear acrylic on black, with light let in at one end | `pen.rod(x, y, x, y, wide, level, colour)`; both ends the same is the end of a fibre | Directions, lengths, things laid end to end |
+| `mask` | A colour tube: three guns behind a mask of holes, so each dot is a red, a green and a blue one, which part a little at the corners | a vector's pen, and `pen.ink`, the colour of what is drawn next | Closed waves and lines in a few colours |
+| `plasma` | Gas between crossed wires, orange, in square cells. A cell glows or it does not: a half light is a pattern of cells | a raster's pen, and `pen.area`, what is lit under a line | Plots, bars, outlines, block letters |
+| `haze` | Laser beams in smoke, seen only where there is smoke, out of small nozzles | `pen.beam(x, y, x, y, level, colour)`; `pen.air`, the smoke; `pen.mote`, dust | Partials, levels as lengths |
+| `plates` | Sheets of clear acrylic on edge in a rail, lit from the foot, each cut at a height | `pen.plate(x, foot, wide, tall, up, level, colour)` | Stages in a row, a period handed along |
 
 The kit knows nothing of a synth. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
 
@@ -88,6 +92,14 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
   they glow less.
 - **BELLWETHER, acrylic rods.** Two rods end to end are what pushes the wave's phase now, the warm one the digital operator and the red one the analogue one, as the engine says. How far their end is from the middle is
   how bright the note is, and the small lights are the way that end goes. The ring is one period of the wave that sounds, a blade as long as it is high there. The row under it is the mix of the two kinds of FM.
+- **ROUNDELAY, a colour tube.** Red, gold and green are the three voices. Each is its own wave bent round into a ring, three times, one inside the other, as large as it is loud. The line from one to the next
+  is pulled out of straight by what the one does to the other. The four handles along it are how much it bends, folds, rings and gates. The ring in the middle is how far the round is turned up.
+- **BRIGADE, edge-lit plates.** The teal row is the note's last period as it stands in the delay line, handed along slowly enough to see. The coral row is the second line's. The numbers are the stages and
+  the clock. The lights under the coral row are how many periods late it is.
+- **SPINDRIFT, laser beams in smoke.** A beam for each partial the combs can ring, stiffness included, low at the foot: green from the left is the first comb, red from the right the second. A beam reaches as far as its partial
+  is loud, in decibels, and is yellow where the two meet. The smoke is the breath.
+- **SEXTANT, three panes of gas.** An operator is as large as its level, and its rim is its wave. What is heard stands on the line and has a whole rim; what only bends has a dotted one. The filling is how loud it is now. The bars are the
+  partials, solid on the key's harmonics and two thin lines between them. The curve is the envelope, with a line where the note has come to.
 
 CHANDELIER's and TANDEM's figures, TURNSTILE's partials, PROMENADE's wave, BASEMENT's lines, CRICKET's rows and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
 sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
@@ -117,19 +129,16 @@ measured, and the same reading differs by a tenth or two from one run to the nex
 | TAPROOT, three displays | 52 | 55 | 116 | 73 |
 | MAYFLY, a beat playing | 103 | 107 | 109 | 96 |
 
-Measured later in the same way, at a desk and on a phone: TURNSTILE 45 and 62, PROMENADE 41 and 79, VESPERS 41 and 89, BELLWETHER 38 and 64.
+Measured later in the same way, at a desk and on a phone: TURNSTILE 45 and 62, PROMENADE 41 and 79, VESPERS 41 and 89, BELLWETHER 38 and 64, ROUNDELAY 45 and 54,
+BRIGADE 37 and 32, SPINDRIFT 73 and 39, SEXTANT 45 and 122. SEXTANT has three displays and works out its partials ten times a second as it sounds.
 
-A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 154 KB in all, each loaded when a panel first
-needs it; `display.js` is 56 KB, 19 KB packed.
+A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 161 KB in all, each loaded when a panel first
+needs it; `display.js` is 69 KB, 23 KB packed.
 
-## The other eight
+## The other four
 
 | Synth | Kind | What it would show |
 | --- | --- | --- |
-| ROUNDELAY | `vector` | Three closed waves, and between them beams that shake with what one voice does to the next |
-| BRIGADE | `leds` | A row for each moment and a die for each bucket: the last period handed along |
-| SPINDRIFT | `grid` | Two combs of partials facing each other, each tooth as long as it is loud |
-| SEXTANT | `raster` | Its operators as rows of plotted waves, and the matrix between them in block letters |
 | SIDEBOARD | `bulbs` | Twenty lamps, one for each rhythm, as bright as each is mixed in, with the handle among them |
 | JACQUARD | `leds` | The card itself, a die for each hole, and the light of the step passing under it |
 | LOOKING GLASS | `raster` | The drum's spectrum and its reflection on either side of half the clock |

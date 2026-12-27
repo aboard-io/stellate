@@ -14,7 +14,9 @@
 //     picks          one of several, along the top: { k: input, words: [...] }
 //     glass          its picture is light on a display (ui/kit/display.js, docs/DISPLAYS.md): { kind, wide: [x, y, w, h], small: [x, y, w, h], more(s) }, where on the picture the glass is at a desk and on a
 //                    phone. DRAW then gets the display's pen, and its places are the glass's; so are a grip's, which stands beside what it moves, a ring as every display has
+//                    HOUSE: which housing, a window where nothing is said. O: more that the display is told
 //     words(G)       what is written over the picture, as markup
+//     write(s)       { name: text } for what has data-w="name" in it, as it is now
 //     live(s)        whether what is drawn now is measured, or a drawing of the settings: it says LIVE when it is
 //   S88Pictured.fold(x)       the folder's curve (src/stellate88/Coast.h), for a picture of a wave
 //   S88Pictured.wound(wave, hz, n)  the last whole period of a wave, as N points
@@ -48,7 +50,7 @@ function print(spec, face, size) {
 
 const sizeOf = G => ({ w: G.box[2], pic: G.box[3] }), DP = () => root.S88Display;
 /** the glass, in its housing */
-const glass = (spec, G) => { const at = G.phone ? spec.glass.small : spec.glass.wide; return DP().screen(at, ' data-pc-light') + DP().shine(at, 'is-flat') + DP().house('window', at); };
+const glass = (spec, G) => { const at = G.phone ? spec.glass.small : spec.glass.wide; return DP().screen(at, ' data-pc-light') + DP().shine(at, 'is-flat') + DP().house(spec.glass.house || 'window', at); };
 function define(unit, spec) {
   spec.unit = unit; spec.known = new Map([...Object.values(spec.groups).flatMap(q => q[1].map(([k, t]) => [k, t])), ...Object.entries(spec.say || {})]);
   const X = WIDE[0] + 18, picks = face => {
@@ -74,7 +76,7 @@ function apart(list, s) {
 /** the panel under the hand, and moving */
 function alive(spec, box, track, face, G) {
   const pic = box.querySelector('.pc-pic'), canvas = pic && pic.querySelector('canvas'), g = !spec.glass && canvas && canvas.getContext('2d'); if (!canvas || !spec.glass && !g) return () => {};
-  const size = sizeOf(G), at0 = spec.glass ? (G.phone ? spec.glass.small : spec.glass.wide) : [0, 0], lit = spec.glass && DP().view(canvas, spec.glass.kind, { w: at0[2], h: at0[3] }), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
+  const size = sizeOf(G), at0 = spec.glass ? (G.phone ? spec.glass.small : spec.glass.wide) : [0, 0], lit = spec.glass && DP().view(canvas, spec.glass.kind, { ...spec.glass.o, w: at0[2], h: at0[3] }), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
   s.within = lit ? [at0[0] + 22, at0[1] + 22, at0[0] + at0[2] - 22, at0[1] + at0[3] - 22] : [24, 24, s.w - 24, s.h - 24];
   const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, count = 0, stroke = 0, said = '', was = 0, held = null; // (HELD: where the hand has a handle, and how far that one stood aside when it was taken)
   /** the settings as the song has them */
@@ -126,6 +128,7 @@ function alive(spec, box, track, face, G) {
     if (lit) { settle(); lit.tick(count, s.on, pen => spec.draw(pen, s), !!s.hold); dirty = false; } else {
     const dense = Math.min(3, Math.max(1, pic.getBoundingClientRect().width / s.w * (root.devicePixelRatio || 1))), W = Math.round(s.w * dense), Hh = Math.round(s.h * dense); if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
     g.setTransform(W / s.w, 0, 0, Hh / s.h, 0, 0); g.clearRect(0, 0, s.w, s.h); spec.draw(g, s); settle(); g.setTransform(1, 0, 0, 1, 0, 0); dirty = false; }
+    if (spec.write) for (const [k, t] of Object.entries(spec.write(s))) { const e = pic.querySelector(`[data-w="${k}"]`); if (e && e.textContent !== t) e.textContent = t; }
     const now = spec.live(s) ? 'live' : 'settings'; if (now !== said) { said = now; pic.dataset.now = now; word.hidden = now !== 'live'; }
   }
   read(); look(); let asleep = false;

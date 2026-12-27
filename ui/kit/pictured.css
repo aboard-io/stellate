@@ -25,3 +25,9 @@
 .pc-pic.is-glass .pc-grip span:focus-visible { outline: none; box-shadow: none; }
 .pc-pic.is-glass .pc-is { right: 40px; top: 34px; }
 .bw-end { position: absolute; font: 600 14px/18px var(--sans); color: #eadfc8; pointer-events: none; }
+.rd-step { position: absolute; transform: translateX(-50%); font: 650 16px/18px var(--sans); pointer-events: none; font-variant-numeric: tabular-nums; }
+.rd-ways { position: absolute; margin: 0; padding: 0; list-style: none; font: 500 13px/18px var(--sans); color: #dfd2d6; pointer-events: none; } .rd-ways li { display: flex; align-items: center; gap: 7px; } .rd-ways svg { width: 16px; height: 16px; } .rd-ways path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pc-pic:not(.is-small) .rd-ways { font-size: 14px; line-height: 24px; }
+.bg-says { position: absolute; margin: 0; display: flex; gap: 18px; font: 600 15px/18px var(--sans); color: #dfe9e2; pointer-events: none; font-variant-numeric: tabular-nums; } .pc-pic.is-small .bg-says { font-size: 13px; }
+.pc-pic.is-small .bw-end { font-size: 13px; }
+.pc-pic.is-glass.is-small .pc-is { right: 32px; top: 22px; }

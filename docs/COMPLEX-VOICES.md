@@ -6,9 +6,9 @@ picture of the sound. Open them under Racks, or put one into any rack from the m
 | | What it is | Engine | Face |
 | --- | --- | --- | --- |
 | **Bellwether** | A folded sine with analogue FM and digital FM at once | `UnitBellwether.cpp` | Two rods of light, end to end (`DISPLAYS.md`) |
-| **Roundelay** | Three folded sines in a ring, each moving the next | `UnitRoundelay.cpp` | A triangle and its strings |
-| **Brigade** | A bucket-brigade line, tuned and fed with itself | `UnitBrigade.cpp` | A ring of pails |
-| **Spindrift** | Two combs that move one another, blown or struck | `UnitSpindrift.cpp` | Two combs, face to face |
+| **Roundelay** | Three folded sines in a ring, each moving the next | `UnitRoundelay.cpp` | Three rings of colour and the lines between them (`DISPLAYS.md`) |
+| **Brigade** | A bucket-brigade line, tuned and fed with itself | `UnitBrigade.cpp` | Two rows of lit plates |
+| **Spindrift** | Two combs that move one another, blown or struck | `UnitSpindrift.cpp` | Two rows of beams, face to face |
 
 The shared parts (folder, low-pass gate, half-band filters, smoothing) are in `src/stellate88/Coast.h`. The faces share
 `ui/kit/classics/pictured.js`. Each has sixteen presets in `ui/spl/racks`.
@@ -39,12 +39,12 @@ its own to the keyboard: arrows, Page Up and Down, Enter to type. One pull is on
 what is sounding; at rest it draws the knobs. With reduced motion it does not turn. The layout for a desk
 and for a phone is the shared one (`ui/kit/classic-lay.js`); on a phone two handles are never nearer than a finger is wide.
 
-- **Roundelay**: a string from each voice to the next has four beads: bends, folds, rings, lets through. A bead slid along its string
-  does more of it. The hub turns all of them up and sends the ring round. Thick, Chord and Canon are how the three come in.
-- **Brigade**: round the ring is one period of the note, and the water in the pails is that period, passed round slowly enough to
-  see. The clock's own speed is printed in the middle. The handles are the stroke, the bow, the breath and the second line.
-- **Spindrift**: a tooth stands at each partial that the comb can ring, stiffness included, and is as long as that partial is loud.
-  Slide the second comb up or down to tune it. Push the combs together and they move one another.
+- **Roundelay**: beside the line from each voice to the next are four handles: bends, folds, rings, gates. A handle slid along the line
+  does more of it. The hub turns all of them up and sends the round round. Thick, Chord and Canon are how the three come in.
+- **Brigade**: the teal row is one period of the note, passed along slowly enough to see, and the coral row is the second line.
+  The stages and the clock's own speed are printed over them. The handles are the stroke, the bow, the breath and the second line.
+- **Spindrift**: a beam comes out for each partial that the comb can ring, stiffness included, and is as long as that partial is loud.
+  Move the second comb's handle up or down to tune it, and inwards for the two to move one another.
 
 ## Measured
 

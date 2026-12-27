@@ -1,6 +1,6 @@
 """What a display stands in, and what the panels round it are made of, on the bench of parts.py (its light, camera and materials).
 
-  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered flip neon   (none: all of them)
+  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered flip neon nozzle rail   (none: all of them)
 
 A housing is one square picture that is cut in nine (CSS border-image): its corners stay, its sides are drawn out, so a desk and a phone
 share it. Its middle is the glass, black, and what is seen in the glass near the frame is in it: what is light there is laid over the
@@ -204,6 +204,24 @@ def make_neon():
     img = shoot(s, 'neon'); write_png(OUT + '/dp-neon.png', over(img, np.zeros(img.shape[:2])))
 
 
+def make_nozzle():
+    """What a beam comes out of: a short turned barrel that lies on the board and points to the right, ribbed so that it stays cool, with a lens in its end."""
+    w, h = 26, 14; s = clear(); camera(s, w, h, 8); s.cycles.max_bounces = 10
+    p = plate_under(s, 300); p.location = (0, 0, -4.6); steel = material('barrel', (0.40, 0.41, 0.42), 0.26, 1.0); black = material('hood', (0.035, 0.035, 0.037), 0.42, 0.7); ribs = [(0.05, -10.5, 0, 0), (3.4, -10.5, 0, 0.5)]
+    for i in range(5): z = -9 + 2 * i; ribs += [(4.4, z, 0, 0.25), (4.4, z + 1.1, 0, 0.25), (3.5, z + 1.1, 0, 0.15), (3.5, z + 2, 0, 0.15)]
+    def along(o): o.rotation_euler[1] = math.pi / 2; return o
+    body = along(add(s, 'barrel', lathe(bend(ribs + [(3.9, 1, 0, 0.3), (3.9, 6.2, 0, 0.4), (0.05, 6.2, 0, 0)]), 96), steel)); hood = along(add(s, 'hood', lathe(bend([(3.0, 6, 0, 0), (3.0, 9.4, 0, 0.4), (1.9, 9.4, 0, 0.2), (1.9, 6.4, 0, 0), (0.05, 6.4, 0, 0)]), 96), black))
+    shade = shade_of(s, p, [body, hood], 'nozzle'); write_png(OUT + '/dp-nozzle.png', over(shoot(s, 'nozzle'), 0.8 * shade))
+
+
+def make_rail():
+    """What holds a sheet by its front corner: a milled block with a slit, and the screw that shuts it."""
+    w, h = 16, 18; s = clear(); camera(s, w, h, 8); p = plate_under(s, 300); alu = material('block', (0.16, 0.165, 0.17), 0.36, 1.0); steel = material('screw', (0.62, 0.62, 0.63), 0.24, 1.0); dark = material('slit', (0.01, 0.01, 0.01), 0.6)
+    block = add(s, 'block', loft([(10.6, 12.6, 1.0, 0), (10.6, 12.6, 1.0, 3.4), (9.8, 11.8, 0.7, 3.9)]), alu, smooth=False); slit = add(s, 'slit', loft([(2.2, 5.0, 0.2, 3.6), (2.2, 5.0, 0.2, 3.96)]), dark, (0, 3.6, 0), smooth=False)
+    screw = add(s, 'screw', lathe(bend([(2.5, 3.8, 0, 0), (2.5, 4.9, 0, 0.4), (0.05, 5.0, 0, 0)]), 64), steel, (0, -2.4, 0)); cross = [add(s, 'cross', loft([(a, b, 0.1, 4.9), (a, b, 0.1, 5.06)]), dark, (0, -2.4, 0), smooth=False) for a, b in ((2.9, 0.55), (0.55, 2.9))]
+    shade = shade_of(s, p, [block, slit, screw] + cross, 'rail'); write_png(OUT + '/dp-rail.png', over(shoot(s, 'rail'), shade))
+
+
 # ------------------------------------------------------------------ what is of any colour
 def relief(name, make, size, px, foot=0, floor=None, gain=1.0):
     """A thing in one grey, as what its shape does to the light: white and black to lay over any colour (its own flat top: nothing), and its shade on what it stands on.
@@ -279,5 +297,5 @@ def make_walnut():
     tile('dp-walnut', height, (384, 192), 1024 / 384, 0.30, 0.36, 0.085, np.clip(colour, 0.05, 1), coat=0.25)
 
 
-DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered, flip=make_flip, neon=make_neon)
+DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered, flip=make_flip, nozzle=make_nozzle, rail=make_rail, neon=make_neon)
 for k in WANT or DP: DP[k]()
