@@ -1322,7 +1322,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
-            tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft);
+            tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); tctx.sostenuto = rt.sostenuto;
             std::copy_n(rt.struck.down, 4, tctx.down);
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];

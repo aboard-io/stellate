@@ -173,6 +173,7 @@ const together = (s, was, now) => {
   for (const root of new Set(gone.map((/** @type {any} */ t) => train[t.slot].root))) {
     const all = s.things.flatMap((/** @type {any} */ t, /** @type {number} */ i) => (train[t.slot]?.root === root ? [i] : [])), rest = out.filter((_, i) => !all.includes(i)); if (all.length < 2) continue;
     if (all.every(i => { const t = s.things[i].slot; return after[t]?.root === train[t].root; })) continue; // (still in gear: nothing is broken)
+    if (all.some((i, k) => all.slice(k + 1).some(j => Solid.gap(was[i], was[j]) < -0.05))) continue; // (they stood in one another: not as they were)
     const ways = all.filter(i => now[i] !== was[i]).map(i => [now[i].x - was[i].x, now[i].y - was[i].y]).sort((a, b) => Math.hypot(b[0], b[1]) - Math.hypot(a[0], a[1]));
     const by = [1, 1.25, 1.6, 2, 2.5, 3.2, 4].flatMap(f => ways.map(([x, y]) => [r1(x * f), r1(y * f)])).find(([x, y]) => all.every(i => Solid.clear({ ...was[i], flat: undefined, x: was[i].x + x, y: was[i].y + y }, rest)));
     if (by) for (const i of all) out[i] = { ...was[i], flat: undefined, x: r1(was[i].x + by[0]), y: r1(was[i].y + by[1]) };
@@ -195,8 +196,10 @@ const settled = (s, loop) => {
     mics: s.mics.map((/** @type {any} */ m, /** @type {number} */ i) => (now[n + i] === was[n + i] ? m : [now[n + i].x, now[n + i].y, m[2]])) };
 };
 /** what lies on a piano's strings: [[what, key, along]], clear of the hammers and the dampers at one end and of the bridge at the other */
-const LAID = 12, LAY = [18, 96], KEYS = [36, 84];
-const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), LAY[0], LAY[1]))]);
+const LAID = 12, LAY = [14, 96], KEYS = [21, 108];
+/** how near to the keys a thing may lie: behind the hammer and the damper. The top keys have no damper @param {number} key */
+const nearest = key => { const l = [[21, 18], [48, 19], [60, 24], [72, 31], [84, 40], [90, 49]]; if (key > 89) return LAY[0]; const i = Math.max(0, l.findIndex(q => key <= q[0]) - 1), [a, b] = [l[i], l[i + 1]]; return Math.round(a[1] + (b[1] - a[1]) * (key - a[0]) / (b[0] - a[0])); };
+const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** any object, as a table it can be @param {any} s @param {any[]} [loop] the tape's solids, about its machine */
 const state = (s, loop) => {
   s = s || {};

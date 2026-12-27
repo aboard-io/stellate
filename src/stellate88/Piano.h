@@ -130,6 +130,7 @@ struct OpenPartial {
 OpenKey openKey(int key, const Settings& s);
 OpenPartial openPartial(const OpenKey& k, int n); // n from 1
 // the board and the case themselves, the same for every key
+constexpr int OPEN_ONE = 28, OPEN_TWO = 33; // up to these keys one string, two: 243 of them in all, as in a concert grand
 constexpr int OPEN_BODY = 12, OPEN_CASE = 9, OPEN_BOARD = 12, OPEN_SPREAD = 3;
 struct OpenBoard {
     double bodyHz[OPEN_BODY], bodyQ[OPEN_BODY], bodyGain[OPEN_BODY];

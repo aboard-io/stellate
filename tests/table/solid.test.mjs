@@ -7,6 +7,7 @@ const same = (a, b, what) => assert.equal(JSON.stringify(a), JSON.stringify(b), 
 
 /** the poses a kind of thing takes: its dials at their ends, and what of it the engine moves */
 const POSES = {
+  piano: [0, 33.3, 100].map(LID => ({ set: { LID } })),
   airbed: [{ told: [2.5, 0, 0, 0, 0, 1] }, { set: { LOAD: 0 }, told: [2.5] }],
   fan: [-1.4, -0.7, 0, 0.7, 1.4].flatMap(a => [0, 50, 100].map(BLADES => ({ set: { BLADES }, told: [0.3, 0, a] }))),
   ball: [0, 50, 100].map(BAT => ({ set: { BAT } })),
@@ -26,7 +27,7 @@ const POSES = {
   quills: [0, 100].flatMap(DOWN => [0, 100].flatMap(PLACE => [0, 100].map(QUILLS => ({ set: { DOWN, PLACE, QUILLS }, told: [0.3, 1, 0.5, 0.4, 0, 0, 0, 60, 67] })))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
-const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'] }; // (a hose, that lies as it is pushed; and a finger's own stick, that gives way)
+const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'] }; // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {
