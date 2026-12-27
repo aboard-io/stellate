@@ -26,14 +26,14 @@ function open(el, more = []) {
   const keys = h('div', { class: 'sc-keys', role: 'group', 'aria-label': msg('app-key') }, names().map((n, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? ' on' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i),
     onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale || 'MAJOR' }); } }, n)));
   const field = h('input', { class: 'pl-in', type: 'text', 'data-k': 'scale-text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': msg('scale-field'), placeholder: now(), 'aria-describedby': 'sc-says' });
-  const says = h('p', { id: 'sc-says', class: 'sc-says', role: 'status' }, msg('scale-hint')), list = h('div', { class: 'sc-list' });
+  const says = h('p', { id: 'sc-says', class: 'sc-says', role: 'status' }), list = h('div', { class: 'sc-list' });
   const use = text => { const why = C.whyNot('scale.write', { text }); if (why) { says.textContent = why; field.focus(); return; } closeMenu(); C.exec('scale.write', { text }); };
   const draw = () => {
     const t = plain(field.value.trim()), here = now(), id = World.now(S()).scale?.id, on = x => id && !/^scale\/named\//.test(id) ? x.text === id : x.text === here;
     const seen = all.map(f => ({ ...f, list: !t || plain(f.name).includes(t) ? f.list : f.list.filter(x => plain(x.label).includes(t)) })).filter(f => f.list.length);
     list.replaceChildren(...seen.map(f => h('section', { 'aria-label': f.name }, h('h4', null, f.name), h('div', { class: 'sc-names' }, f.list.map(x =>
       h('button', { type: 'button', class: 'pl-b' + (on(x) ? ' on' : ' pl-q'), 'aria-pressed': String(on(x)), title: x.about, onclick: () => use(x.text) }, x.label))))));
-    if (!t) { says.textContent = msg('scale-hint'); return; }
+    if (!t) { says.textContent = ''; return; }
     const r = R.read(field.value, S()); says.textContent = r.error ? seen.length ? '' : r.error : r.name + ': ' + r.steps.map(v => Math.round(v * 100) / 100).join(' ');
   };
   field.oninput = draw; draw();

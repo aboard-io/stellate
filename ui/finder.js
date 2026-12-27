@@ -1,9 +1,12 @@
 // THE LIBRARY BESIDE THE SONG. It shows the space that the Map shows (ui/library-view.js) as the columns of ui/lib/atlas:
-// the way back and the path, the search, a list, and under it the thing that is chosen, with what can be done with it.
-// A narrow panel has one list at a time and a wide one has two.
+// the way back and the path, the search, and a list. A narrow panel has one list at a time and a wide one has two.
 //
-// The first list is drawn here, at once, from ui/browse.js. The columns and the previews are loaded after it, and take its
-// place. What a search finds is a list of this file too: it is in groups, by shelf, and lies over the columns.
+// A thing is a row with its picture and its name, and no more is said of it. The pointer that rests on it hears it, and so does a
+// finger that is held on it, the arrows, and Shift and Return (ui/browse-hear.js). A press loads it: a sound goes on the chosen
+// track, a song is opened, a room is gone into. What else can be done with it is under the dots of its row, and the right button.
+//
+// The first list is drawn here, at once, from ui/browse.js. The columns are loaded after it, and take its place. What a search
+// finds is a list of this file too: it is in groups, by shelf, and lies over the columns.
 // Defines S88Finder(g, page): the page's helpers, and what the page does (ui/surface.js, where it is made).
 (function () {
 'use strict';
@@ -19,22 +22,20 @@ const B = g.browse, families = W.S88LibraryFamilies;
 let shut = true;
 let words = '', from = '', more = ''; // what is searched for, the shelf it was asked in, and the group shown whole
 let node = ROOT, chosen = null;       // the place, by its id in the space; and the thing of the library that it is, if it is one
-let auto = '';                        // what the next preview does by itself: 'hear' or nothing
-let view, source, space, previews, current, loading, reaching = 0;
-let seen = '';                        // the place that the preview is of
+let view, source, space, loading, reaching = 0;
 // (what the columns ask of a map: its space, and how its words look)
 const place = { space: null, model: { set: { get type() { return type(); }, ground: 'white' } } };
 
 // ---- the page of it
-const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false',
-  autocomplete: 'off' }), 'finder-search');
+const field = h('input', { class: 'pl-in', type: 'search', spellcheck: 'false', autocomplete: 'off' });
+/** whether a thing is heard while the pointer rests on it. (A finger is held on it for that, and needs no switch) */
+const ear = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'point', onclick: () => W.S88C.exec('library.point', {}) }, icon('volume', 18));
 const likes = h('button', { type: 'button', class: 'pl-b pl-q likes', 'aria-haspopup': 'menu', onclick: ev => likeMenu(ev.currentTarget) });
 const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
 const way = h('nav', { class: 'way' });
 const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
-const hint = h('p', { class: 'swap', id: 'finder-replace', role: 'status', hidden: true });
 const record = h('button', { type: 'button', class: 'pl-b pl-q scripting', 'data-k': 'macro-record',
   onclick: toggleRecording });
 // (Record stands with the scripts that it makes)
@@ -54,7 +55,7 @@ function toggleRecording() {
   if (C.exec('macro.start')) { showRecording(); close(); g.paint(); }
 }
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field), likes, hint, top, body, status);
+  h('div', { class: 'top' }, field, likes, ear), top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
@@ -63,52 +64,64 @@ function name() {
     [way, msg('app-shelf')], [list, msg('app-library')]
   ]) e.setAttribute('aria-label', words);
   delete likes.dataset.name;
+  ear.title = msg('finder-point');
+  ear.setAttribute('aria-label', msg('finder-point'));
+  hears();
+  asks();
+}
+const hears = () => {
+  ear.setAttribute('aria-pressed', String(B.auto));
+  ear.replaceChildren(icon(B.auto ? 'volume' : 'mute', 18));
+};
+/** what the search says of itself: what it looks for, or whose sound is to be replaced */
+function asks() {
+  const tr = swapTrack != null && W.S88.song.tracks[swapTrack];
+  field.placeholder = tr ? msg('finder-replace', { name: g.nice(tr.name) }) : msg('finder-search');
+  field.setAttribute('aria-label', field.placeholder);
 }
 
 // ---- the size of the reader's type, against 16 px
 const type = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
 
-// ---- a row: its picture, its name, and a few words or a number
-function fill(row, { id, icon: image, name, says = '', about = '' }) {
+// ---- a row: its picture and its name, and dots for what else can be done with the thing
+function fill(row, { id, icon: image, name, about = '' }) {
+  const e = id && B.get(id);
   row.classList.add('row');
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);
+  row.classList.toggle('asked', !!id && id === asked);
   row.dataset.item = id || '';
   row.title = about;
-  row.replaceChildren(sign(image, about ? 22 : 18),
-    h('span', {}, h('b', {}, name)),
-    ...(says === '' ? [] : [h('small', {}, says)]));
-  return [name, says, about].filter(x => x !== '').join(', ');
+  row.replaceChildren(sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),
+    ...(e ? [h('span', { class: 'dots', 'aria-hidden': 'true' }, icon('more', 18))] : []));
+  return name;
 }
 const sign = (name, size) => h('span', { class: 'ic', 'aria-hidden': 'true' },
   /^synth:/.test(name || '') ? icon(name, size + 2)
     : h('span', { html: name && W.S88Icons.svg(name, size) || '' }));
 
-/** a row of the columns: the thing it is, or a folder and how many are in it */
+/** a row of the columns: the thing it is, or a folder */
 function columnRow(row, { name, node: n }) {
   const e = n.id === ROOT ? null : source.entry(n.id);
   const shelf = /^lib\/[a-z]+$/.test(n.id) && families.shelf(n.id.slice(4));
   row.draggable = canDrag(e);
-  return fill(row, { id: e?.id, icon: source.icon(n.id), name, about: shelf?.about,
-    says: e ? (e.says === e.name ? '' : e.says) : source.total(n.id) || '' });
+  return fill(row, { id: e?.id, icon: source.icon(n.id), name, about: shelf?.about });
 }
 
 // ---- the first list, and what a search finds
-function option(x, pick, says) {
+function option(x, pick) {
   const row = h('div', { role: 'option', tabindex: -1, 'data-id': x.id });
-  row.setAttribute('aria-label', fill(row, { ...x, says: says ?? x.says, about: says == null ? x.about : '' }));
+  row.setAttribute('aria-label', fill(row, x));
   row.setAttribute('aria-selected', String(!!x.on));
   row.draggable = canDrag(x);
   row.onclick = pick;
   return row;
 }
 function shelves() {
-  const all = B.shelves.map(s => ({ id: s.id, icon: s.icon, ...families.shelf(s.id),
-    // (the songs on disks, the films and the photos are counted once their lists are read)
-    says: source?.total(ROOT + '/' + s.id) || (['songs', 'pictures'].includes(s.id) ? '' : s.n) }));
-  if (all.length) all.push({ id: 'manual', icon: 'newdoc', ...families.shelf('manual'),
-    says: page.chapters('').length || '' });
-  // (what one makes music with, then what one learns from. What few come for is under More, and in sight)
+  const all = B.shelves.filter(s => s.id !== 'commands').map(s => ({ id: s.id, icon: s.icon, ...families.shelf(s.id) }));
+  if (all.length) all.push({ id: 'manual', icon: 'newdoc', ...families.shelf('manual') });
+  // (what one makes music with, then what one learns from. What few come for is under More, and in sight. The
+  // commands are found by their words)
   const at = s => ORDER.indexOf(s.id) + 1 || ORDER.length + 1, row = s => option({ ...s, id: ROOT + '/' + s.id }, ev => { open(s.id); byKeys = !ev.detail; });
   all.sort((a, b) => at(a) - at(b));
   const first = all.filter(s => at(s) <= ORDER.length), rest = all.filter(s => at(s) > ORDER.length);
@@ -132,19 +145,17 @@ function found() {
   g.found = new Set(hits.map(e => e.id));
   status.textContent = all.length ? msg('library-items', { count: all.reduce((n, x) => n + x.items.length, 0) })
     : msg('app-nothing-found');
-  return all.map(({ id, name, items }, k) => {
+  return all.map(({ name, items }, k) => {
     const n = all.length === 1 || more === name ? MOST : FEW;
-    const says = x => id && x.family && x.family !== x.says ? families.title(x.family) : x.says;
-    const rows = items.slice(0, n).map(x =>
-      option({ ...x, on: isChosen(x) }, () => {
-        if (!x.go || /^manual\./.test(x.id)) return press(x);
-        endReplace();
-        x.go();
-      }, says(x)));
+    const rows = items.slice(0, n).map(x => option({ ...x, about: '', on: isChosen(x) }, () => {
+      if (!x.go || /^manual\./.test(x.id)) return press(x);
+      endReplace();
+      x.go();
+    }));
     if (items.length > n) rows.push(restOf(name, items.length));
     const head = 'found-' + k;
     return h('div', { role: 'group', 'aria-labelledby': head },
-      h('h3', { id: head }, name, h('small', {}, items.length)), rows);
+      h('h3', { id: head }, name), rows);
   });
 }
 // The studios are one list, with the rooms of the song first, and so are the racks: a press goes into one, so each is two
@@ -161,9 +172,9 @@ function hallList() {
   if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
     const some = !cases && items.length > LONG && more !== name ? items.slice(0, FEW) : items;
-    const rows = some.map(x => option({ ...x, says: '' }, () => x.go ? x.go() : page.open(null, x)));
+    const rows = some.map(x => option({ ...x, about: '' }, () => x.go ? x.go() : page.open(null, x)));
     if (some !== items) rows.push(restOf(name, items.length));
-    return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name, h('small', {}, items.length)), rows);
+    return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name), rows);
   });
 }
 /** the rest of a group that shows its first few */
@@ -186,7 +197,7 @@ function lifted() {
   clearTimeout(lift);
   if (!pressing) return;
   pressing = false;
-  if (!holding?.key) letGo();
+  letGo();
   const all = [...later];
   later.clear();
   for (const f of all) f();
@@ -204,7 +215,7 @@ body.addEventListener('pointerdown', ev => {
 body.addEventListener('click', lifted);
 addEventListener('pointerup', () => {
   if (!pressing) return;
-  if (holding && !holding.key) clearTimeout(holding.timer);
+  if (holding) clearTimeout(holding.timer);
   lift = setTimeout(lifted, 80);
 }, true);
 for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, true);
@@ -230,9 +241,9 @@ function draw(first) {
 
 const redraw = () => draw();
 
-/** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
+/** the way back and the path of folders. The first list has neither */
 function heading() {
-  sayHint();
+  sayWhose();
   likeness();
   if (el.classList.contains('liking')) {
     top.hidden = false;
@@ -246,8 +257,8 @@ function heading() {
     h('b', { 'aria-current': 'true' }, path.at(-1)?.name || ''));
 }
 
-// ---- another sound for the track: a press puts it there at once. Held, it shows itself and is heard, and the track keeps what it has
-let swapTrack = null, holding = null;
+// ---- another sound for the track that is chosen now, whichever is chosen while sounds are tried on it
+let swapTrack = null, holding = null, asked = '';
 const isSound = e => e?.use && ['sounds', 'racks'].includes(e.shelf);
 function replace(id) {
   open(id, '', g.U.t);
@@ -257,109 +268,158 @@ function endReplace(closing = false) {
   if (closing || swapTrack != null) B.cancelUse();
   if (swapTrack == null) return;
   swapTrack = null;
-  hint.hidden = true;
-  field.removeAttribute('aria-describedby');
-  current?.refresh();
+  asks();
 }
-function sayHint() {
+function sayWhose() {
   if (swapTrack == null) return;
   const tr = W.S88.song.tracks[swapTrack];
   if (!tr || tr.mode === 4) return endReplace();
-  hint.hidden = false;
-  field.setAttribute('aria-describedby', hint.id);
-  const words = msg(matchMedia('(pointer: coarse)').matches ? 'finder-replace-touch' : 'finder-replace',
-    { n: String(swapTrack + 1), name: g.nice(tr.name) });
-  if (hint.textContent !== words) hint.textContent = words;
+  asks();
 }
-function swapped(target) {
-  const row = swapTrack != null && target?.closest('[role=option]');
-  const e = row && B.get(row.dataset.item);
-  return isSound(e) ? { row, e } : null;
+
+// ---- what a press does
+/** the track that a sound goes on: the one to be replaced, the chosen one, or the first that can have it */
+async function trackFor(e) {
+  if (swapTrack != null && isSound(e)) return swapTrack;
+  await W.S88Rooms.need('library-preview.js');
+  const t = W.S88LibraryPreview.target(e, W.S88.song.tracks, g.U.t);
+  return t < 0 ? g.U.t : t;
 }
-async function applySound(e) {
-  previews?.current()?.stop();
-  auto = '';
-  // The library goes on replacing: sounds are tried one after another, until it is closed or something else is looked at.
-  if (await B.use(e, swapTrack)) page.done(false);
+/** a thing of the library, by its entry, or by its place in the space where it has none (a film, a song on a disk, a chapter) */
+async function take(e, id) {
+  B.stop();
+  if (e && !isSound(e)) endReplace();
+  if (/^lib\/manual\//.test(id || '')) return page.open({ id });
+  if (e?.open && !(swapTrack != null && isSound(e))) return page.open(null, e);
+  try {
+    // (a command that must be told more than its name is read about)
+    if (e?.shelf === 'commands' && !e.use) return page.chapters(e.name).find(c => c.name === e.name)?.go();
+    if (e && e.shelf !== 'pictures') {
+      const t = await trackFor(e);
+      if (await B.use(e, t) === false) return;
+      if (e.shelf === 'sounds' || e.shelf === 'racks') g.U.t = t;
+      return page.done(isWhole(e));
+    }
+    await ready();
+    const at = id || source.place(e.id);
+    if (e) {
+      return W.S88DawVideo.loop(g, e, null, (i, thing) => {
+        const { cmd, args } = source.commands(at, { i, thing }).press;
+        return W.S88DawVideo.run(cmd, args);
+      });
+    }
+    const { press: pick, use, keep } = source.commands(at, { t: g.U.t }), run = c => W.S88C.exec(c.cmd, c.args, { confirmed: !!keep });
+    if (pick !== use && await run(pick) === false || await run(use) === false) return;
+    page.done(!!keep);
+  } catch (x) { g.say(msg('surface-this-did-not-open', { error: String(x.message || x) })); }
 }
+
+// ---- heard as the pointer comes to rest on it, and changed over at once as it goes on
+const FIRST = 250, SOON = 90, NEXT = 70; // (ms: before the first is heard, before what it needs is made, and from one to the next)
+let over = null, resting = 0;
+/** what hears the rows that are shown */
+const hearer = () => liking() ? near.ear : B;
+function pointAt(e, first = FIRST) {
+  if (e === over) return;
+  over = e;
+  clearTimeout(resting);
+  if (!B.auto) return;
+  if (!e?.hear) return hearer().leave();
+  const hear = () => { if (over === e && !shut) hearer().point(e); };
+  resting = hearer().pointing || first < SOON ? setTimeout(hear, NEXT)
+    : setTimeout(() => { hearer().come(e); resting = setTimeout(hear, first - SOON); }, SOON);
+}
+/** the row under TARGET, and the thing it is of */
+function rowAt(target) {
+  const row = target?.closest?.('.space [role=option], .alike [role=option]');
+  if (!row) return null;
+  // (the sounds like one hear a row at the loudness of the others. A thing is the same one as long as the pointer is on it)
+  const e = liking() ? near.ear.thing(row.dataset.i) : B.get(row.dataset.item);
+  return { row, e: e && over?.id === e.id ? over : e || null };
+}
+// (a list that changes under a pointer that is still is not what it came to)
+let lay = '';
+el.addEventListener('pointermove', ev => {
+  const at = ev.clientX + ' ' + ev.clientY;
+  if (ev.pointerType !== 'mouse' || ev.buttons || at === lay) return;
+  lay = at;
+  pointAt(rowAt(ev.target)?.e || null);
+});
+el.addEventListener('pointerleave', () => { lay = ''; pointAt(null); });
+el.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse' && B.auto) B.come(null); });
+
+// ---- held: it is heard, and what it would load is not loaded. The mouse can too, where nothing is heard on hover
 function letGo() {
   if (!holding) return;
   clearTimeout(holding.timer);
-  holding.row.classList.remove('rested');
   holding.row.draggable = holding.drag;
   delete holding.row.dataset.held;
   holding = null;
 }
-function hold(it, ev) {
-  letGo();
-  const mine = holding = { ...it, drag: it.row.draggable, key: ev.key,
-    x: ev.clientX, y: ev.clientY, touch: ev.pointerType && ev.pointerType !== 'mouse' };
-  // The page's touch menu leaves rows with their own hold alone.
-  it.row.dataset.held = '';
-  if (mine.touch) it.row.draggable = false;
-  mine.timer = setTimeout(() => {
-    // (what was typed may have drawn the row again under a held Return)
-    if (!mine.key && !mine.row.isConnected) return letGo();
-    mine.shown = true;
-    mine.row.classList.add('rested');
-    // A rack's ordinary click opens its studio. Preview it here instead.
-    press(mine.e);
-  }, 450);
+/** the one row whose dots a finger sees */
+function ask(row) {
+  asked = row.dataset.item;
+  for (const r of el.querySelectorAll('.row')) r.classList.toggle('asked', r.dataset.item === asked);
 }
 el.addEventListener('pointerdown', ev => {
   letGo();
-  const it = !ev.button && ev.isPrimary && swapped(ev.target);
-  if (it) hold(it, ev);
+  clearTimeout(resting);
+  const it = !ev.button && ev.isPrimary && rowAt(ev.target), finger = ev.pointerType !== 'mouse';
+  // (a finger that goes on elsewhere has heard enough)
+  if (finger && hearer().on && !ev.target.closest('.dots')) hearer().stop();
+  if (!it?.e || !it.e.hear && !finger || ev.target.closest('.dots')) return;
+  const mine = holding = { ...it, drag: it.row.draggable, x: ev.clientX, y: ev.clientY };
+  // The page's touch menu leaves rows with their own hold alone.
+  it.row.dataset.held = '';
+  if (finger) it.row.draggable = false;
+  mine.timer = setTimeout(() => {
+    if (finger) hearer().come(it.e);
+    mine.timer = setTimeout(() => {
+      if (!mine.row.isConnected) return letGo();
+      mine.shown = true;
+      ask(mine.row);
+      if (!mine.e.hear) return void rowMenu(mine.row, mine.e);
+      if (hearer().on !== mine.e.id) hearer().hear(mine.e);
+    }, 250);
+  }, 200);
 }, true);
 el.addEventListener('pointermove', ev => {
   const h = holding;
-  if (!h || h.key || h.shown || Math.hypot(ev.clientX - h.x, ev.clientY - h.y) <= 8) return;
+  if (!h || h.shown || Math.hypot(ev.clientX - h.x, ev.clientY - h.y) <= 8) return;
   clearTimeout(h.timer);
   h.moved = true;
 }, true);
-el.addEventListener('dragstart', () => endReplace(), true);
-el.addEventListener('contextmenu', ev => {
-  if (!holding?.touch) return;
-  ev.preventDefault();
-  ev.stopImmediatePropagation();
-}, true);
+el.addEventListener('dragstart', () => { pointAt(null); B.stop(); endReplace(); }, true);
+let last = null; // (the row that was pressed: { id, when }. A double click is one press, and not two)
 el.addEventListener('click', ev => {
-  const it = swapped(ev.target), was = holding;
-  if (!it && !was) return;
+  const it = rowAt(ev.target), was = holding, dots = it?.e && ev.target.closest('.dots');
+  letGo();
+  const again = it?.e && last?.id === it.row.dataset.item && ev.timeStamp - last.when < 500;
+  if (!dots && !again && !was?.shown && !was?.moved) {
+    last = it?.e ? { id: it.row.dataset.item, when: ev.timeStamp } : null;
+    return;
+  }
   ev.preventDefault();
   ev.stopImmediatePropagation();
-  letGo();
   lifted();
-  if (it && swapTrack != null && !was?.shown && !was?.moved) applySound(it.e);
+  if (dots) others(it);
 }, true);
-// Catch Return before the columns open the row. A short press acts on release.
+const others = it => liking() ? near.menu(it.row, it.e.near) : rowMenu(it.row, it.e);
+// Shift and Return, or the space bar, hear the row that has the keys, and stop it.
 el.addEventListener('keydown', ev => {
-  if (ev.key !== 'Enter' || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey) return;
-  const it = swapped(ev.target === field && !list.hidden ? options()[0] : ev.target);
-  if (!it && !holding?.key) return;
+  if (ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || !(ev.key === ' ' || ev.key === 'Enter' && ev.shiftKey)) return;
+  const it = rowAt(ev.target === field && ev.key === 'Enter' && !list.hidden ? options()[0] : ev.target);
+  if (!it?.e?.hear) return;
   ev.preventDefault();
   ev.stopPropagation();
-  if (ev.repeat || !it) return;
-  if (ev.shiftKey) press(it.e);
-  else hold(it, ev);
+  if (!ev.repeat) hearer().hear(it.e);
 }, true);
-el.addEventListener('keyup', ev => {
-  if (!holding?.key || ev.key !== holding.key) return;
-  ev.preventDefault();
-  ev.stopPropagation();
-  const was = holding;
-  letGo();
-  if (!was.shown) applySound(was.e);
-}, true);
-el.addEventListener('focusout', ev => {
-  if (holding?.key && !el.contains(ev.relatedTarget)) letGo();
-});
 /** what is heard, in every list. The rows of the columns are kept, so they are only marked */
 function mark() {
   for (const r of el.querySelectorAll('.row')) r.classList.toggle('playing', !!B.on && r.dataset.item === B.on);
 }
 
-// ---- the columns, and the preview under them
+// ---- the columns
 function ready() {
   loading ??= load().catch(e => {
     loading = null;
@@ -371,22 +431,6 @@ function ready() {
 async function load() {
   await W.S88Rooms.need('library-view.js');
   const found = await W.S88LibraryView.load(g, FILES);
-  previews = W.S88LibraryView.previews({
-    g, pictures: page.pictures, shown: () => !shut, get source() { return source; },
-    look: () => ({ type: type(), ground: 'white' }),
-    // (a change to the sound of a preview is the preview's own. No command of the song is made of it)
-    edit: ops => previews.current()?.change(ops),
-    open: (n, entry) => page.open(n, entry),
-    like: entry => like({ id: entry.id }),
-    target: entry => isSound(entry) ? swapTrack : null,
-    done({ whole, track }) {
-      if (whole) endReplace();
-      if (track != null && track >= 0) g.U.t = track;
-      if (whole) { close(); put(null); }
-      page.done(whole);
-    },
-    corner
-  });
   renew(found);
   await fetchChunk(ROOT);
   await released();
@@ -418,29 +462,17 @@ function renew(next = lists) {
   if (view) reach(node, false).catch(() => {});
 }
 const columns = () => ({
-  bar: true, row: columnRow, keep: 's88.library.preview',
+  bar: true, row: columnRow,
   get one() { return 479 * type(); },
-  previews: n => !!(n.more & 2),
-  words: {
-    columns: msg('library-columns'), height: msg('finder-preview-height'), use: msg('finder-use-preview'),
-    inside: name => name, preview: name => name,
-    again: name => msg('finder-again', { name }), loading: () => '', failed: () => ''
-  },
-  choose: (id, how) => choose(id, how !== 'path'),
-  again(id) {
-    if (chosen && B.on !== chosen.id) hearNow();
-  },
+  words: { columns: msg('library-columns'), inside: name => name, again: name => msg('finder-again', { name }) },
+  previews: () => false,
+  choose,
+  again: id => { if (source.entry(id) || !source.total(id)) take(source.entry(id), id); },
   open(n) {
-    if (n.more & 2 && n.id === node) return act();
-    choose(n.id, true);
-    view.go(n.id, !(n.more & 2));
+    if (n.more & 2) return take(source.entry(n.id), n.id);
+    choose(n.id, 'key');
+    view.go(n.id, true);
     view.focus();
-  },
-  preview(n, box) {
-    current = previews.mount(n, box, { auto });
-    seen = n.id;
-    auto = '';
-    return current;
   },
   moved() { if (ours() === list.hidden) draw(); heading(); mark(); }
 });
@@ -501,7 +533,6 @@ async function like(what, from) {
     before = from || (was ? close : null);
     if (was) appear();
   }
-  previews?.current()?.stop();
   B.stop();
   const it = await nearReady().catch(e => { g.say(msg('surface-this-did-not-open', { error: String(e.message || e) })); return null; });
   // The library can close before Alike's code arrives.
@@ -530,7 +561,11 @@ function likeness() {
   const here = chosen ? canLike(chosen) : !words && node.startsWith(ROOT + '/sounds'), tr = g.track();
   likes.hidden = !here;
   const name = chosen && here ? chosen.name : tr ? g.nice(tr.name) : '';
-  if (here && likes.dataset.name !== name) { likes.dataset.name = name; likes.replaceChildren(sign('alike', 18), h('span', {}, msg('alike-find-like', { name }))); }
+  if (!here || likes.dataset.name === name) return;
+  likes.dataset.name = name;
+  likes.title = msg('alike-find-like', { name });
+  likes.setAttribute('aria-label', likes.title);
+  likes.replaceChildren(sign('alike', 18));
 }
 /** the sound that is chosen here, or else the one that the chosen track plays */
 const likeThis = () => like(chosen && canLike(chosen) ? { id: chosen.id } : trackLike());
@@ -565,20 +600,43 @@ el.addEventListener('drop', ev => {
   ev.preventDefault();
   like({ file });
 });
-el.addEventListener('contextmenu', async ev => {
-  const row = ev.target.closest('.space [role=option]'), e = row && B.get(row.dataset.item);
-  if (!canLike(e)) return;
+// ---- what else can be done with a thing
+async function rowMenu(row, e) {
+  const own = await W.S88SynthbookDesk.find(e.id).catch(() => null), sure = () => menu(row, [
+    { head: msg('finder-throw-away-for-good', { name: e.name }) },
+    { label: msg('app-delete'), bad: true, go: async () => {
+      await B.remove(e);
+      put(null);
+      g.say(msg('finder-is-gone', { value: e.name }));
+    } }], { label: msg('app-delete') });
+  if (!row.isConnected) return;
+  const place = source?.place(e.id), t = e.open && isSound(e) ? await trackFor(e) : -1;
+  menu(row, [
+    e.hear && { label: B.on === e.id ? msg('app-stop') : msg('app-hear'), go: () => B.hear(e) },
+    e.shelf === 'sounds' && !e.hit && W.S88.song.tracks.length < W.S88App.maxTracks() && { label: msg('finder-new-track'), go: () => B.use(e, g.U.t, { add: true }) },
+    t >= 0 && { label: msg('finder-put-on', { name: g.nice(W.S88.song.tracks[t].name) }), go: () => B.use(e, t) },
+    e.shelf === 'genres' && { label: msg('finder-compose'), go: () => g.enter('room:compose?genre=' + e.src.raw.name) },
+    canLike(e) && { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) },
+    own && { label: msg('synthbook-its-record'), go: () => W.S88C.exec('synthbook.record', { value: e.id }) },
+    place && { label: msg('finder-show-on-map'), go: () => page.show(place) },
+    e.del && '-', e.del && { label: msg('app-delete') + '…', bad: true, go: sure }], { label: e.name });
+}
+el.addEventListener('contextmenu', ev => {
+  const it = rowAt(ev.target);
+  if (!it) return;
   ev.preventDefault();
-  menu(row, [{ label: msg('app-hear'), go: () => B.hear(e) }, { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) },
-    ...(await W.S88SynthbookDesk.find(e.id) ? [{ label: msg('synthbook-its-record'), go: () => W.S88C.exec('synthbook.record', { value: e.id }) }] : [])], { label: e.name });
+  if (holding) return ev.stopImmediatePropagation(); // (a finger that rests hears it)
+  if (it.e) others(it);
 });
 
 // ---- choosing
-/** what is chosen by hand is heard. A whole song is heard only when no other one plays */
-function choose(id, byHand) {
+/** pressed, a thing is loaded. The arrows hear it */
+function choose(id, how) {
   reaching++;
   moveTo(id);
-  auto = byHand && chosen?.hear && B.on !== chosen.id && !(isWhole(chosen) && g.playing()) ? 'hear' : '';
+  const thing = chosen || !source.total(id);
+  if (how === 'press' && thing) take(chosen, id);
+  else if (how === 'key') pointAt(chosen, 0);
 }
 function setNode(id) {
   record.hidden = !/^lib\/scripts(\/|$)/.test(id);
@@ -592,50 +650,22 @@ function moveTo(id) {
   if (view && (ours() === list.hidden || ours())) draw(true); else heading();
   page.dirty();
 }
-/** pressed in what was found */
-function press(x) {
-  if (!isSound(x)) endReplace();
-  if (isChosen(x)) {
-    if (x.hear && B.on !== x.id) hearNow();
-    return;
-  }
+/** the row of X is the one that is chosen, in what was found */
+function pick(x) {
+  if (isChosen(x)) return;
   chosen = B.get(x.id);
   for (const r of options()) {
     const on = r.dataset.id === x.id;
     r.setAttribute('aria-selected', String(on));
     r.tabIndex = on ? 0 : -1;
   }
-  auto = x.hear && !(isWhole(x) && g.playing()) ? 'hear' : '';
   page.dirty();
   reach(x.id).then(() => options().find(r => r.dataset.id === x.id)?.scrollIntoView({ block: 'nearest' })).catch(() => {});
 }
-/** the preview is of the thing that is chosen, and not still of the one before it */
-const here = () => !chosen || source?.place(chosen.id) === seen;
-const hearNow = () => { if (here()) current?.act('hear'); };
-/** what the first button of the preview does, or, before it is here, what it will do */
-const act = () => { if (here()) current?.act(current.first); else auto = 'press'; };
-/** the same, of a thing by the id of its row */
-const actOn = id => { if (source?.place(id) === seen) current?.act(current.first); else auto = 'press'; };
-
-/** the small buttons that only the library beside the song has */
-function corner(n, entry) {
-  const quiet = (k, name, image, onclick) => h('button', { type: 'button', class: 'pl-b pl-q',
-    'data-k': k, title: name, 'aria-label': name, onclick },
-    icon(image, 16));
-  const away = ev => menu(ev.currentTarget, [
-    { head: msg('finder-throw-away-for-good', { name: entry.name }) },
-    { label: msg('app-throw-away'), bad: true, go: async () => {
-      await B.remove(entry);
-      put(null);
-      g.say(msg('finder-is-gone', { value: entry.name }));
-    } }
-  ], { label: msg('app-throw-away') });
-  return [
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show',
-      title: msg('finder-show-on-map'), onclick: () => page.show(n.id) }, msg('app-map')),
-    entry?.del && quiet('del', msg('finder-throw-away', { name: entry.name }), 'bin', away),
-    quiet('away', msg('app-put-away'), 'close', () => { put(null); toRows(); })
-  ];
+/** pressed in what was found */
+function press(x) {
+  pick(x);
+  return take(B.get(x.id), /^manual\./.test(x.id) ? 'lib/manual/' + x.id.slice(7) : '');
 }
 
 /** X is chosen from outside, or nothing is */
@@ -682,7 +712,6 @@ function open(id, q, track = null) {
   more = '';
   if (id != null) {
     chosen = B.get(id);
-    auto = '';
     if (view) reach(id, true).catch(() => {});
     // (the way to the first list may be under way: it must not end after this press, and take its place)
     else { node = id || ROOT; reaching++; }
@@ -708,10 +737,9 @@ function close() {
   endReplace(true);
   shut = true;
   lifted();
-  auto = '';
+  pointAt(null);
   g.found = null;
-  previews?.current()?.stop();
-  B.stop();
+  B.end();
   document.body.classList.remove('finding');
   page.dirty();
   page.room();
@@ -743,6 +771,7 @@ function up() {
 // ---- the search
 let wait = 0;
 field.addEventListener('input', () => {
+  pointAt(null);
   clearTimeout(wait);
   wait = setTimeout(() => {
     if (!words) from = node.split('/')[1] || '';
@@ -760,7 +789,8 @@ function step(by) {
   for (const r of rows) r.tabIndex = r === next ? 0 : -1;
   next.focus();
   const x = B.get(next.dataset.id);
-  if (x && words) press(x);
+  if (x && words) pick(x);
+  pointAt(x || null, 0);
 }
 // (before the columns: from the first of their rows the way up is the search)
 el.addEventListener('keydown', ev => {
@@ -781,9 +811,7 @@ el.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape' && el.classList.contains('liking') && near?.key(ev)) return ev.preventDefault();
   if (here !== field && W.S88Keymaps.match(ev) === 'library.alike') { ev.preventDefault(); return void (liking() ? near.again() : likeThis()); }
   if (here !== field && ev.key === '/' && el.classList.contains('liking')) { ev.preventDefault(); return open(null, ''); }
-  // (from the buttons of the preview, back to the list that is seen)
-  if (ev.key === 'Escape' && words && view?.preview.contains(here)) options().find(r => !r.tabIndex)?.focus();
-  else if (ev.key === 'Escape') up();
+  if (ev.key === 'Escape') up();
   else if (ev.key === 'ArrowDown' && here === field && list.hidden) view.focus();
   else if (list.contains(here) && ev.key === '/') field.focus();
   else if (list.contains(here) && !words && ev.key === 'ArrowRight') here.click();
@@ -791,31 +819,10 @@ el.addEventListener('keydown', ev => {
   else if (mine && ev.key === 'ArrowDown') step(1);
   else if (list.contains(here) && ev.key === 'ArrowUp') step(-1);
   else if (ev.key === 'Enter' && here === field && !list.hidden) { options()[0]?.focus(); options()[0]?.click(); }
-  else if (ev.key === 'Enter' && list.contains(here)) {
-    if (words && isChosen(B.get(here.dataset.id) || { id: here.dataset.id })) act();
-    else here.click();
-  } else return;
+  else if (ev.key === 'Enter' && list.contains(here)) here.click();
+  else return;
   ev.preventDefault();
 });
-// The first press of a thing brings its preview, which may take the row from under the pointer. The second is still that row's, and
-// not what has come there.
-let last = null; // (the row that was pressed: { id, x, y, when, times })
-const rowOf = ev => ev.target.closest?.('[role=option]')?.dataset.id;
-const isSecond = ev => !!last && ev.timeStamp - last.when < 500 && Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 6;
-const isThing = id => !id.startsWith('lib') || !!current && seen === id;
-for (const kind of ['pointerdown', 'mousedown', 'click']) el.addEventListener(kind, ev => {
-  const id = rowOf(ev), second = isSecond(ev), moved = second && id !== last.id && isThing(last.id);
-  if (moved) { ev.stopPropagation(); ev.preventDefault(); }
-  if (kind !== 'click') return;
-  if (moved || second && id === last.id) last.times = 2;
-  else last = id ? { id, x: ev.clientX, y: ev.clientY, when: ev.timeStamp, times: 1 } : null;
-}, true);
-el.addEventListener('dblclick', () => {
-  const { id, times } = last || {};
-  last = null;
-  if (times === 2 && isThing(id)) actOn(id);
-});
-
 // ---- a thing dragged onto a track
 const canDrag = e => !!e?.use && !isWhole(e) && e.shelf !== 'commands';
 el.addEventListener('dragstart', ev => {
@@ -845,11 +852,11 @@ return {
   /** the chosen track is to have another sound: id is the shelf to choose it from */
   replace,
   /** drawn again: something is heard, or more of the lists is here */
-  paint() { if (!shut) { showRecording(); sayHint(); if (!list.hidden) draw(); mark(); } },
+  paint() { if (!shut) { showRecording(); sayWhose(); hears(); if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
   renew: anew,
   /** another track may be the chosen one */
-  refresh() { if (!shut) { sayHint(); current?.refresh(); near?.refresh(); } },
+  refresh() { if (!shut) { sayWhose(); near?.refresh(); } },
   /** it comes back from the Map to where that was */
   follow(id) {
     endReplace();

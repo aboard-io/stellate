@@ -15,11 +15,11 @@
     "pad": 0,
     "marks": [
       "css=.bar .song",
-      "Open a file…",
+      "Open file…",
       "Save",
       "Export…",
-      "Save as a disk",
-      "Copy a link"
+      "Save as disk",
+      "Copy link"
     ]
   },
   "files-notes-card": {

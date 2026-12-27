@@ -45,11 +45,11 @@ Table: The menu More of the Script room
 | --- | --- |
 | **New script** | Opens an empty script. |
 | The names of your scripts | Open them. |
-| **From the library** | Opens the Library at the shelf **Scripts**. |
-| **This song, as a script** | Writes the open song as a script. Running it makes the song again. |
-| **Open a file**, **Save to a file** | Read and write a file with the text. |
-| **Put it back as it came** | Takes out your changes to a script of the Library. |
-| **Throw it away** | Removes a script that you kept. |
+| **Open from library…** | Opens the Library at the shelf **Scripts**. |
+| **New from song** | Writes the open song as a script. Running it makes the song again. |
+| **Open file…**, **Save file** | Read and write a file with the text. |
+| **Revert** | Takes out your changes to a script of the Library. |
+| **Delete** | Deletes a script that you kept. |
 
 ### Opening and running a script
 
@@ -92,7 +92,7 @@ Table: Keys of the editor
 
 To change the open song as a script:
 
-1. Choose **This song, as a script** in the menu **More**.
+1. Choose **New from song** in the menu **More**.
    The song appears as text, with one part for each track.
 2. Change a value.
 3. Click **Run on the song**.

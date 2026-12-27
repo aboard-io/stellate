@@ -23101,7 +23101,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. You can look at a thing, hear it and use it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. Rest the pointer on a name to hear it, and click it to load it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -23118,6 +23118,14 @@
    {
     "id": "finding-a-thing",
     "text": "Finding a thing"
+   },
+   {
+    "id": "hearing-a-thing",
+    "text": "Hearing a thing"
+   },
+   {
+    "id": "loading-a-thing",
+    "text": "Loading a thing"
    },
    {
     "id": "finding-sounds-like-one",

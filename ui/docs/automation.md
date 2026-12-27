@@ -31,7 +31,7 @@ To open the filter of a bass until the middle of the song:
 6. Press the play button.
    The sound gets brighter until the middle of the song.
 
-A click adds a point, and a double-click on a point removes it. A line keeps at least two points. **Change over the song…** in the menu of the track adds a line too.
+A click adds a point, and a double-click on a point removes it. A line keeps at least two points. **Add automation…** in the menu of the track adds a line too.
 
 The three dots of the line open its menu. It draws the whole line for you: **A rise**, **A fall**, **Up and back**, **Builds, then drops** or **Two waves**. It can also turn the line off, make it flat and remove it.
 

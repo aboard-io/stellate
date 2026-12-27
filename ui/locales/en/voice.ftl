@@ -68,7 +68,7 @@ voice-pedal = Pedal
 voice-pedal-zone = Pedal, zone { $index }
 voice-play-this-sound-from-every-key = Play this sound from every key, then drag its ends
 voice-plays = Plays
-voice-shape-drum = Shape this drum
+voice-shape-drum = Edit drum…
 voice-shape-it = Edit sound
 # The Singer is the name of one sound: a woman who sings the words, or a man.
 voice-singer-load = Try again

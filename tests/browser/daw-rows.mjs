@@ -44,7 +44,7 @@ try {
   await at(1).focus(); await p.keyboard.press('Alt+ArrowRight'); await settle(); assert.equal((await chords())[2].deg, JSON.parse(before)[1].deg); await put('moved by a key');
   await at(1).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 3); await put('taken out by a key');
   // the right button has all of it in words, and adds a chord with a reason
-  await at(1).click({ button: 'right', position: { x: 8, y: 8 } }); await item('Add a chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem] small').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
+  await at(1).click({ button: 'right', position: { x: 8, y: 8 } }); await item('Add chord after'); await settle(); assert.ok(await p.locator('.pl-pop [role^=menuitem]').count() >= 5); await p.locator('.pl-pop [role^=menuitem]').nth(1).click(); await settle(); assert.equal((await chords()).length, 5); await put('added');
   // a part always has one chord: the last is not taken out
   await ev(() => { window.S88.song.progs[0].chords.splice(1); window.S88Daw.paint(); }); await settle(); await p.locator('.chd-n').nth(8).focus(); await p.keyboard.press('Delete'); await settle(); assert.equal((await chords()).length, 1); await ev(l => { window.S88.song.progs[0].chords = JSON.parse(l); window.S88Daw.paint(); }, before); await settle();
   for (let i = 0; i < 4; i++) { await k('narrow').click(); await settle(); } await same('the chords are as they were');
@@ -94,7 +94,7 @@ try {
   // (a melodic track in which nothing moves yet)
   const T = await ev(() => window.S88.song.tracks.findIndex((q, i) => q.mode < 3 && !document.querySelector(`[data-k="tr${i}.lanes"]`).matches('.has')));
   assert.ok(T >= 0); const under = () => p.locator('.rh.sub b').allTextContents(), had = await under(), curve = () => k(`tr${T}.lanes`).getAttribute('aria-label'), plain = await curve();
-  await k(`tr${T}.menu`).click(); await item('Change over the song…'); await item('Drive'); await settle(); assert.deepEqual(await under(), [...had, 'Drive']);
+  await k(`tr${T}.menu`).click(); await item('Add automation…'); await item('Drive'); await settle(); assert.deepEqual(await under(), [...had, 'Drive']);
   await k(`tr${T}.addlane`).click(); await item('Add an LFO…'); await item('Pitch'); await settle(); assert.deepEqual(await under(), [...had, 'Drive', 'Pitch']);
   assert.equal(await curve(), plain + ': Drive, Pitch');
   await p.keyboard.press('ControlOrMeta+z'); await settle(); await p.keyboard.press('ControlOrMeta+z'); await settle(); assert.deepEqual(await under(), had); assert.equal(await curve(), plain);

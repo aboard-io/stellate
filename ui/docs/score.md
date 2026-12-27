@@ -72,7 +72,7 @@ To write a part in ABC:
 
 **As it was** puts back the text of the notes that are there. **Undo** in the bar brings the old notes back. The pattern gets a length of whole bars.
 
-> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make this one different** on the tab **Clip** first.
+> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make unique** on the tab **Clip** first.
 
 ## Saving a score
 

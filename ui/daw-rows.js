@@ -517,7 +517,7 @@ function stretch(ev, n0, ppb, done, most = 64) {
   words();
 }
 function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: msg('rows-how-it-comes-in') }); }
-async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, note: l.length, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
+async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, sub: true, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
 /** the video, its scene, what is in it, and the thing that is chosen, as modules */
 function videoMods() {
   if (!needVideo()) return [{ el: h('p', { class: 'none' }, msg('rows-loading-the-video')), w: [4, 6, 99] }]; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: 1280, height: 720, role: 'img', 'aria-label': msg('rows-the-video'), title: msg('rows-press-twice-for-the-full-screen'), ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
@@ -552,8 +552,8 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));
   },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
-    { label: msg('rows-all-automation'), note: A.lanesSeen.any() ? '\u2713' : '', on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
+    { label: msg('rows-all-automation'), on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

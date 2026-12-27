@@ -585,6 +585,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hear two of the ideas](../lessons.md#hear-two-of-the-ideas), Lessons and listening
 - [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library
+- [Hearing a thing](../library.md#hearing-a-thing), The Library
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
 - [Hiding the lines](../automation.md#hiding-the-lines), Automation
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
@@ -699,6 +700,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
 - [LO-FI](ref-inserts.md#lo-fi), Insert effects
+- [Loading a thing](../library.md#loading-a-thing), The Library
 - [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
 - [Long loops](../studios.md#long-loops), Studios and rooms

@@ -30,7 +30,7 @@ To open STELLATE for the first time:
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
 4. Click the same button to stop.
 
-The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Learn / Compose** to see the starting choices again.
+The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Start page** to see the starting choices again.
 
 The sound engine arrives first, and the samples and wave tables follow it. They are about 38 megabytes together. Until they are there, a track that plays samples can be silent while the others sound.
 
@@ -66,7 +66,7 @@ To save the open song:
 
 1. Click the name of the song at the left of the bar.
 2. Choose **Save** to have it in the browser.
-3. Choose **Save as a disk** in the same menu to have it as a file.
+3. Choose **Save as disk** in the same menu to have it as a file.
    The browser downloads a picture of a floppy disk. The whole song is in it.
 
 > **Warning:** Clearing the site data of the browser removes the open song and all your saved songs. A private window removes them when the window closes. Save a disk first.

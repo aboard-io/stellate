@@ -10,17 +10,17 @@ const GRID = () => [[4, '1/4'], [2, '1/8'], [4 / 3, '1/8 T'], [1, '1/16'], [2 / 
 const said = o => { const s = o.song(), t = o.track(), k = root.S88Lock.of(s.tracks[t]); return root.S88App.lock.nameOf(s, k); };
 /** the choices: the song's own first, then a list for each kind and part of the world, which opens in its place */
 function menu(at, o, open) {
-  const { S88Plain: P, S88App: A, S88Lock: L } = root, s = o.song(), k = L.of(s.tracks[o.track()]), groups = A.lock.choices(s), { h } = P;
+  const { S88Plain: P, S88App: A, S88Lock: L } = root, s = o.song(), k = L.of(s.tracks[o.track()]), groups = A.lock.choices(s);
   const has = groups.find(g => g.list.some(q => q.to === k.to))?.id, now = open ?? null;
-  const item = q => ({ label: q.label, note: q.note, on: q.to === k.to, go: () => o.set({ to: q.to }) });
+  const item = q => ({ label: q.label, on: q.to === k.to, go: () => o.set({ to: q.to }) });
   if (now) {
     const g = groups.find(x => x.id === now);
-    const box = P.menu(at, [{ label: '‹ ' + msg('lock-title'), go: () => menu(at, o) }, { head: g.name }, ...g.list.map(item)], { label: g.name });
+    const box = P.menu(at, [{ label: msg('library-back'), go: () => menu(at, o) }, { head: g.name }, ...g.list.map(item)], { label: g.name });
     [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = g.list[i].about || ''; });
     return box;
   }
-  const [own, ...rest] = groups, box = P.menu(at, [...own.list.map(item), '-', ...rest.map(g => ({ label: g.name, note: (g.id === has ? k.name + ' ' : '') + '›', go: () => menu(at, o, g.id) })), { label: msg('lock-type') + '…', note: k.to === 'typed' ? k.name : '', go: () => typing(at, o) }], { label: msg('lock-title') });
-  [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = own.list[i].about || ''; b.classList.add('lock-own'); b.append(h('em', null, own.list[i].about || '')); });
+  const [own, ...rest] = groups, box = P.menu(at, [...own.list.map(item), '-', ...rest.map(g => ({ label: g.name, sub: true, go: () => menu(at, o, g.id) })), { label: msg('lock-type') + '…', go: () => typing(at, o) }], { label: msg('lock-title') });
+  [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = own.list[i].about || ''; });
   // (the scales and tunings of the world come after the page: the list has them as soon as they do)
   if (!root.S88World.all('scale').length) A.worldReady().then(() => { if (box.isConnected && root.S88World.all('scale').length) menu(at, o); });
   return box;

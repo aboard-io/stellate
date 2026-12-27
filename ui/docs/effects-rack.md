@@ -110,9 +110,9 @@ To use one of them:
 2. Show the browser with the button at the left of the bar, or press B.
 3. Click the shelf **Effects**.
 4. Click a kind.
-5. Click an effect in the list.
-   The effect plays, and its picture and its controls appear under the list.
-6. Click **Use on**, which has the name of the track after it.
+5. Rest the pointer on an effect in the list.
+   The track plays through it.
+6. Click it.
    The effect is at the end of its chain.
 
 ## Comparing and removing
@@ -128,7 +128,7 @@ To hear a track with and without an effect:
 
 In an effect with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Go back to the other effects to stop listening.
 
-To compare settings in the web app, choose **Preset** then **Compare two versions**. Change B, including Mix or the trigger. Press Play. The app measures the same passage twice, starting at the current bar. It plays up to two bars in a loop, with an eight-second limit. **Loudness matched** shows how much the louder version was turned down. Switch between **A** and **B**. If there is no match, the song keeps playing as it was.
+To compare settings in the web app, choose **Preset** then **Compare A/B**. Change B, including Mix or the trigger. Press Play. The app measures the same passage twice, starting at the current bar. It plays up to two bars in a loop, with an eight-second limit. **Loudness matched** shows how much the louder version was turned down. Switch between **A** and **B**. If there is no match, the song keeps playing as it was.
 
 Choose **Keep this one, stop comparing** for one Undo step, or go back to the other effects to discard both versions. The listening level stays out of the song.
 

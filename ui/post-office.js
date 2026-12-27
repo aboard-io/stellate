@@ -120,7 +120,7 @@ function mount(el) {
   const rounds = () => [msg('post-office-half-bar'), ...[1, 2, 4].map(count => msg('count-bars', { count }))];
   const holes = () => [msg('post-office-holes-sixteenths'), msg('post-office-holes-eighths'), msg('post-office-holes-quarters'), msg('post-office-holes-halves')];
   const round = list('round', msg('post-office-round'), () => rounds().map((label, value) => ({
-    label, note: holes()[value], on: (insert()?.p[0] ?? 1) === value, go() { const q = at(); run('insert.param', { ...q, k: 0, value }); round.focus(); } })), msg('post-office-round-help'));
+    label, on: (insert()?.p[0] ?? 1) === value, go() { const q = at(); run('insert.param', { ...q, k: 0, value }); round.focus(); } })), msg('post-office-round-help'));
   const door = list('door', msg('post-office-next-door'), () => [{ label: msg('post-office-nobody'), on: !insert()?.p[6], go() { run('post.nextDoor'); door.focus(); } },
     ...M.song.tracks.map((_, t) => ({ label: trackName(t), t, on: insert()?.p[6] === t + 1, go() { run('post.nextDoor', { track: t }); door.focus(); } })).filter(x => x.t !== here)], msg('post-office-next-door-help'));
   const mistake = button('make', [msg('post-office-make'), icon('down', 14)], () => P.menu(mistake, Object.entries(MISTAKES).map(([id, d]) => ({

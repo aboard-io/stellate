@@ -9,6 +9,16 @@ import {fileURLToPath} from 'node:url';
 
 // (require, not import: it finds a Playwright installed globally through NODE_PATH)
 export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
+// No test opens the sound device: it is the one that somebody at this computer listens to, and a page that opens it makes it late.
+// What a page plays is still made and can be measured.
+for (const how of ['launch', 'launchPersistentContext']) {
+  const plain = chromium[how].bind(chromium);
+  chromium[how] = (...a) => {
+    const at = how === 'launch' ? 0 : 1, o = a[at] || {};
+    a[at] = { ...o, args: ['--disable-audio-output', ...(o.args || [])] };
+    return plain(...a);
+  };
+}
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 
 const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.json':'application/json',

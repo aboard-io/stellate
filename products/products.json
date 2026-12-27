@@ -90,7 +90,7 @@
       "tools/make_fx_pictures.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",
       "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js", "ui/mod-*", "ui/right-click.js",
       "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*",
-      "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js",
+      "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js", "ui/browse-hear.js",
       "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/faults.*", "docs/FAULTS.md", "tests/faults.test.mjs", "tests/browser/faults.mjs", "ui/note-files.*",
       "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",
       "ui/theory-*", "tests/reference.test.mjs", "tests/browser/reference.mjs", "ui/alike-page.js",
@@ -116,7 +116,7 @@
       "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*",
       "ui/os/core/host-studios.js", "ui/kit/life.*", "ui/life-lab.js", "tests/sub-types*",
       "ui/spl/tests/studios.test.spl", "tests/glitch*", "tests/video-breaker*", "tools/glitch*",
-      "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
+      "tests/l10n*", "tests/menus.test.mjs", "tests/browser/menus.mjs", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
       "tests/midi-track.test.mjs", "tests/written-kinds.test.mjs", "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tools/rehearse.mjs", "tests/tuning-review.test.mjs", "tests/gestures/fingers.test.mjs", "tests/gestures/grid.test.mjs", "tests/gestures/lfo.test.mjs", "tests/gestures/tempo.test.mjs", "tests/gestures/hold.test.mjs", "tests/gestures/clips.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/number.test.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs", "tests/gestures/lfo-shape.test.mjs", "tests/lfo.test.mjs"]

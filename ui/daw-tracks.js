@@ -81,7 +81,7 @@ function midiMenu(el, t) {
   const into = midiInto(t), ice = k => k !== into && !!S().tracks[k].freeze, why = k => E.whyNotInto(ice(k) ? O.applyAll(S(), [O.set(['tracks', k, 'freeze'], undefined)]) : S(), t, k);
   const can = S().tracks.map((_, k) => k).filter(k => k !== t && !why(k));
   menu(el, [{ head: msg('midi-to') }, { label: msg('midi-own'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) },
-    ...can.map(k => ({ label: nice(S().tracks[k].name), note: ice(k) ? msg('print-frozen') : String(k + 1), off: ice(k), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) })),
+    ...can.map(k => ({ label: nice(S().tracks[k].name), off: ice(k) && msg('print-frozen'), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) })),
     ...into >= 0 ? ['-', openInto(t)] : []], { label: msg('midi-to') });
 }
 /** the way to the instrument that it plays: its sound, its drums, its effects */
@@ -97,7 +97,7 @@ function midiTo(t, at, small) {
 function midiFrom(t, name) {
   const who = E.handsOf(S(), t);
   return who.length > 0 && key('from', `tr${t}.from`, icon('midi', 16), msg('midi-from-of', { name, who: W.S88L10n.list(who.map(k => nice(S().tracks[k].name))) }), null,
-    e => menu(e.currentTarget, [{ head: msg('midi-from') }, ...who.map(k => ({ label: nice(S().tracks[k].name), note: String(k + 1), go: () => choose(k) }))], { label: msg('midi-from') }), { 'aria-haspopup': 'menu' });
+    e => menu(e.currentTarget, [{ head: msg('midi-from') }, ...who.map(k => ({ label: nice(S().tracks[k].name), go: () => choose(k) }))], { label: msg('midi-from') }), { 'aria-haspopup': 'menu' });
 }
 /** every head is made here, with the same things in the same places */
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from }) {
@@ -377,7 +377,7 @@ function others(made, old) {
     { label: msg('track-leave-it-empty'), go: instead(() => {}) },
     ...hand.kept ? [{ label: msg('track-paste-instead'), go: instead(() => hand.paste(g.secStart(k), t)) }] : [],
     ...old.length ? [{ head: msg('track-or-use-one') }] : [],
-    ...old.map(x => ({ label: nice(x.q.name), note: msg('daw-pattern-notes', { count: x.q.notes.length }), go: instead(() => { if (act('cell.set', { ...made, p: x.i })) g.say(msg('track-clip-put', { clip: nice(x.q.name), part: g.secName(k) })); }) })),
+    ...old.map(x => ({ label: nice(x.q.name), go: instead(() => { if (act('cell.set', { ...made, p: x.i })) g.say(msg('track-clip-put', { clip: nice(x.q.name), part: g.secName(k) })); }) })),
   ], { label: msg('track-clip') });
 }
 /** the clips of a track that have notes */
@@ -389,7 +389,7 @@ function cellMenu(el, k, t) {
     { label: msg('track-new-clip'), go: () => openCell(k, t) },
     ...hand.kept ? [{ label: msg('hands-paste'), go: () => hand.paste(g.secStart(k), t) }] : [],
     ...used.length ? [{ head: msg('track-clips-of', { name: nice(tr.name) }) }] : [],
-    ...used.map(x => ({ label: nice(x.q.name), note: msg('daw-pattern-notes', { count: x.q.notes.length }),
+    ...used.map(x => ({ label: nice(x.q.name),
       go: () => { if (act('cell.set', { k, t, p: x.i, alone: again(k) })) chooseCell(k, t); } })),
   ], { label: msg('track-clip') });
 }
@@ -572,7 +572,7 @@ function cells(t, ppb, began) {
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
-const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
 /** px: what is drawn at each side of what is seen, which a phone has less memory for. There are a dozen of these pictures or more */
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */

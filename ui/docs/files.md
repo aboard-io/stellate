@@ -24,7 +24,7 @@ Table: The ways to keep a song
 | --- | --- | --- |
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
-| **Save as a disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
+| **Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | **Copy a link** | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
@@ -48,15 +48,22 @@ Table: The menu of the song
 | Item | Function |
 | --- | --- |
 | **New song** | Opens an empty song with four tracks. |
-| **Write a new song** | Opens the Compose room: see [Genres](genres.md). |
+| **New piano piece…** | Opens an empty piece for two hands. |
+| **Compose…** | Opens the Compose room: see [Genres](genres.md). |
 | **Open…** | Opens the Library at the songs, with yours first. |
-| **Open a file** | Opens a file from your computer. |
+| **Open file…** | Opens a file from your computer. |
 | **Save** | Saves the song in this browser, in place of what you saved before. |
 | **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
+| **Save as disk** | Saves the picture that holds the song. |
 | **Rename…** | Changes the name of the song. |
-| **Export** | Opens [the Export room](exporting.md). |
-| **Save as a disk** | Saves the picture that holds the song. |
-| **Copy a link** | Copies the address that holds the song. |
+| **Previous versions…** | Opens the song as it was before. |
+| **Export…** | Opens [the Export room](exporting.md). |
+| **Copy link** | Copies the address that holds the song. |
+| **Chords**, **Perform**, **Video** | Open that tab under the song. |
+| **Start page** | Shows the choices that the page began with. |
+| **Language…** | Chooses the language of the page. |
+| **Note names…** | Chooses how notes are called. |
+| **Shortcuts…** | Chooses the keys for the most used commands. |
 
 ![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
@@ -88,7 +95,7 @@ To open a saved song:
 
 ## Saving a disk and opening it
 
-To save a song as a disk, choose **Save as a disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
+To save a song as a disk, choose **Save as disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
 
 To open a disk:
 

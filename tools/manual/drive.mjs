@@ -18,7 +18,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium, site, root } from '../../tests/browser/site.mjs';
 
-const ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
+const ARGS = ['--disable-audio-output', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
 /** where an editor stands: under the song, over it on a phone, and grown from its place on the map */
 const EDITOR = '[data-in=work], [data-in=screen], [data-in=lock]';
 const KINDS = { wav: 'audio/wav', mid: 'audio/midi', mp3: 'audio/mpeg' };

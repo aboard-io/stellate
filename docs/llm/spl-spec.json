@@ -5825,6 +5825,7 @@
     ],
     "library.hear": [
       "id",
+      "point",
       "value"
     ],
     "library.hush": [
@@ -5833,11 +5834,16 @@
     "library.keep": [
       "value"
     ],
+    "library.point": [
+      "on",
+      "value"
+    ],
     "library.use": [
       "id",
       "t",
       "pad",
       "clip",
+      "add",
       "value"
     ],
     "life.cell": [

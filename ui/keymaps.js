@@ -321,6 +321,8 @@ const api = {
   override,
   clearOverrides,
   comboOf,
+  /** the keys that do ACTION, as a menu shows them */
+  keysOf: action => formatCombo(comboOf(action)) || null,
   formatCombo,
   eventCombo,
   normCombo,
