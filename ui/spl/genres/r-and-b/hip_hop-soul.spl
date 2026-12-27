@@ -40,7 +40,7 @@ let genre = {
   rhythm: {
     sound: "Muted guitar, sampled", plays: "funk", player: "SAMPLED GTR", level: -14,
   },
-  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "CRACKLE", level: -18},
+  texture: {sound: "Dusty waves", line: [[0, 1, 64]], player: "CRACKLE", level: -18},
   voice: {
     sound: "Alto trio, sung", plays: "answers", player: "BACKGROUNDS", level: 0,
   },

@@ -42,7 +42,7 @@ let genre = {
   melody: {style: "rap hook", rests: 30, repeats: 55},
   flow: {style: "boom bap"},
   texture: {
-    sound: "Dusty table", plays: "held",
+    sound: "Dusty waves", plays: "held",
     line: [[0, 1, 64]],
     player: "DUST", level: -17,
   },
