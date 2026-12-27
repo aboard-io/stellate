@@ -19,7 +19,35 @@ const SHAPES = {
 };
 const shapes = Object.keys(SHAPES).filter(q => !words[0] || words[0].split(',').includes(q)), only = words[1] || '';
 assert.ok(shapes.length, 'desk, large or phone');
-const LIMITS = {};
+// A page at rest does nothing. While the song scrolls, what is ours of a frame (script, style and layout) is a few ms. Nothing that a
+// hand does at a desk is one piece of work of more than 50 ms, but for the few that open a whole room. (A phone's numbers are of a
+// processor four times slower, with all of the painting done by it. The Map and what is drawn there is measured, and has no limit yet)
+const REST = { script: 2, layout: 0.5, paints: 0 }, PLAYS = { script: 60, layout: 40, paints: 1000, longest: 40 }, SCROLLS = { ours: 6, longest: 90 };
+const LIMITS = {
+  desk: {
+    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 18 }, 'idle, a sound': { script: 20, layout: 28 },
+    'playing, the song': PLAYS, 'playing, the notes': PLAYS, 'playing, a sound': PLAYS, 'playing, the mixer': PLAYS,
+    'scroll along': SCROLLS, 'scroll down': SCROLLS, zoom: { script: 450, layout: 450, longest: 90 },
+    'drag a volume': { script: 220, layout: 110, longest: 50, pressed: 96 }, 'drag a clip': { longest: 50, pressed: 96 }, 'drag a note': { longest: 60, pressed: 112 },
+    'type in the search': { script: 50, longest: 60, pressed: 80 }, 'open the mixer': { longest: 90 }, 'open a sound': { longest: 130 }, 'open the notes': { longest: 90 },
+    'press another track': { longest: 60, pressed: 96 }, 'press mute': { longest: 50, pressed: 80 }, 'open a menu': { longest: 50, pressed: 64 }, 'one Undo': { longest: 50 },
+    'open a room': { longest: 150 }, 'back to the song': { longest: 120 },
+  },
+  large: {
+    'idle, the song': REST, 'idle, the notes': { script: 20, layout: 18 }, 'idle, a sound': { script: 20, layout: 28 },
+    'playing, the song': PLAYS, 'playing, the notes': PLAYS, 'playing, a sound': PLAYS, 'playing, the mixer': PLAYS,
+    'scroll along': { ours: 6, layerMB: 1000 }, 'scroll down': { ours: 6 }, zoom: { script: 700, layout: 560 },
+    'drag a volume': { script: 260, longest: 70, pressed: 160 }, 'drag a clip': { longest: 90, pressed: 240 }, 'type in the search': { longest: 60, pressed: 140 },
+    'press another track': { longest: 90, pressed: 200 }, 'press mute': { longest: 80, pressed: 200 }, 'open a menu': { longest: 50, pressed: 80 }, 'one Undo': { longest: 80 },
+  },
+  phone: {
+    'idle, the song': { script: 8, layout: 1, paints: 0 }, 'idle, the notes': { script: 75, layout: 45 }, 'idle, a sound': { script: 75, layout: 45 },
+    'playing, the song': { script: 220, layout: 110, longest: 70 }, 'playing, the notes': { script: 220, layout: 110, longest: 70 }, 'playing, a sound': { script: 240, layout: 120, longest: 70 }, 'playing, the mixer': { script: 260, layout: 130, longest: 90 },
+    'scroll along': SCROLLS, 'scroll down': SCROLLS, zoom: { script: 1000, layout: 1100, longest: 350 },
+    'drag a volume': { script: 1200, layout: 1000, longest: 200, pressed: 100 }, 'type in the search': { longest: 200, pressed: 250 },
+    'press another track': { longest: 220, pressed: 330 }, 'press mute': { longest: 220, pressed: 330 }, 'open a menu': { pressed: 200 }, 'one Undo': { longest: 220 },
+  },
+};
 
 const SCRIPT = /^(FunctionCall|EvaluateScript|v8\.|V8\.|TimerFire|FireAnimationFrame|FireIdleCallback|EventDispatch|HandlePostMessage|RunMicrotasks|ParseHTML|XHR|ResourceReceive|IntersectionObserver)/;
 const LAYOUT = /^(UpdateLayoutTree|Layout|HitTest|ScheduleStyleRecalculation|InvalidateLayout)$/, PAINT = /^(PrePaint|Paint|PaintImage|Layerize|Commit|UpdateLayer|Decode Image)$/, GC = /^(MinorGC|MajorGC|V8\.GC)/;
@@ -119,7 +147,7 @@ async function shape(name) {
     }
     const per = times || secs, seen = [...now.values()].filter(l => l.drawsContent), one = n => Math.round(n * 10) / 10;
     out[what] = { by: times ? 'each' : 'a second', script: one(r.script / per), layout: one(r.layout / per), paint: one(r.paint / per), gc: one(r.gc / per), megapixels: one(area / 1e6 / per), paints: one(r.paints / per),
-      MB: one((kept - held + r.freed) / 1048576 / per), frame: one((r.script + r.layout + r.paint + r.gc) / Math.max(1, r.frames)), longest: one(r.longest), long: r.long, pressed, layers: seen.length, layerMB: one(seen.reduce((n, l) => n + l.width * l.height * 4 * dpr * dpr, 0) / 1048576) };
+      MB: one((kept - held + r.freed) / 1048576 / per), frame: one((r.script + r.layout + r.paint + r.gc) / Math.max(1, r.frames)), ours: one((r.script + r.layout) / Math.max(1, r.frames)), longest: one(r.longest), long: r.long, pressed, layers: seen.length, layerMB: one(seen.reduce((n, l) => n + l.width * l.height * 4 * dpr * dpr, 0) / 1048576) };
     await after?.();
     if (changes) {
       assert.ok(await steps() > written, name + ', ' + what + ': nothing was changed ' + JSON.stringify(await page.evaluate(() => S88C.ctx()?.pat?.notes?.slice(0, 2))));
@@ -197,7 +225,7 @@ async function shape(name) {
   await watch('back to the song', () => shell('classic'), { rest: 900 });
   await context.close();
 }
-const COLUMNS = ['script', 'layout', 'paint', 'gc', 'frame', 'megapixels', 'paints', 'MB', 'longest', 'long', 'pressed', 'layers', 'layerMB'];
+const COLUMNS = ['script', 'layout', 'paint', 'gc', 'frame', 'ours', 'megapixels', 'paints', 'MB', 'longest', 'long', 'pressed', 'layers', 'layerMB'];
 for (const s of shapes) {
   await shape(s);
   const l = all[s];
