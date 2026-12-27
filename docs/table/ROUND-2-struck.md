@@ -14,7 +14,7 @@ Pictures: snare [desk](snare-desk.jpg), [near](snare-near.jpg), [phone](snare-ph
 | Six of 37 bars of the marimba can be hit | mended | Every bar, where it is drawn: `marimba/look.js` `touch`, `close`. Two fingers are a chord, a finger drawn along plays each. `tests/browser/table-bars.mjs` finds and taps along all 37, and all 60 keys of the clavinet, at 1440 and at 390 |
 | The clavinet's close view asks the piano for places; its touches have no x and z | mended | Each look says where its own keys are (`spot`, `close`). `ui/table/piano-hand.js` and `stand.js` were changed for that, a few lines |
 | The clavinet's engine has equal strips for keys | mended | White and black at their true places, one geometry with the drawing: `Clavinet.h` `keyAt` |
-| The tuning wrench turns a string over the case | mended | It needs a pin under it: `Clavinet.h` `pinAt` |
+| The tuning wrench turns a string over the case | mended | It needs a pin under it: `Clavinet.h` `pinAt`. The tuner asks for the pins (`pins()`, of `table-ruin-2`) and goes from one to the next, here and on the drum's lugs |
 
 ## How they look
 
@@ -51,6 +51,26 @@ Pictures: snare [desk](snare-desk.jpg), [near](snare-near.jpg), [phone](snare-ph
 | Clavinet: the full mute only clicks | Gone in 29 ms | A short dull note, 140 ms |
 | Clavinet: one pickup setting is thin | It is the two **against one another** (both, and the other way): 7 to 12 dB softer, 12 to 15 dB less under 300 Hz | Within 4 dB of the rest, with 4 to 10 dB less under 300 Hz. It is still the hollow one |
 | Marimba (8) | | As it was. A bar that is lost under the others is let go, which costs a third less |
+
+## The second reading
+
+Ten points came later, made from the code of the earlier branch. Each was looked at first.
+
+| Said | | What is so |
+|---|---|---|
+| 1. Snare: no lower head; one rod through both hoops | mended | The head was there by then. Now a rod from above and one from below meet in each lug, and the hoops have ears |
+| 2. Snare: the rattle of the wires never sounds | half true | It did: the wires gave 12 to 16 dB over 2 kHz from 20 to 120 ms. But it was an even hiss that did not know of the skin. Now it buzzes with the skin's swing, the looser the more. With the gate as proposed the attack was 5 dB brighter, so it is set lower, and the level made up for |
+| 3. Snare: the skin moves by the clock | mended | Both skins go out by what sounds |
+| 4. Marimba: flat blocks, no cords, tubes beside the bars; the slide joined to nothing | mended | The first three were by then. The slide now has a rack and a wheel, and a lid turns in the mouth of every tube |
+| 5. Marimba: the tubes of one bar only; what is laid is not taken up by a bar that rings | mended | The first was by then. Now clay and the saw bring a ringing bar down, and a cloth or the bar lifted off stop it. Water is still heard only from the next stroke |
+| 6. Marimba: a loop without a bound | not a fault, changed | Notes are 0 to 127, so it ended. It is arithmetic now |
+| 7. Clavinet: a voice that is taken clicks | was mended | `Tails` |
+| 8. Clavinet: the wrench neither retunes a sounding string nor plucks it; a step cut in two misses `block()` | mended | It does both. A string that begins within a step gets its `block()`. No difference was ever heard from that |
+| 9. Clavinet: eight keys without a machine; no rail in front; no legs; nothing plays it | mended, one not true | The strings go round a rail and to a machine under each key. A slip under the keys' fronts. Four legs: its keys are 73 cm up. The row of mallets plays it, as it does the marimba. The steel behind the keys is left: with the lid off that is what one sees, and white heads of 13.5 cm are not short |
+| 10. Snare, marimba: a socket that throws the sound away | mended | Both lines are gone. The guitar has one too (`table-strings-2`) |
+| Ruin: an axe through the drum does nothing | mended | A blade cuts the skin where it lands, as long and as aslant as it is: it hangs slack and loses its ring. The wrench turns a lug. At the start of the round it has a new skin |
+
+Left: the tuner comes from above, and the clavinet's machines are under its keys, so its wrench stands on the key and not on the pin.
 
 ## The starts
 
