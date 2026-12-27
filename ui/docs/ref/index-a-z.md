@@ -800,6 +800,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [More than one voice](../voices.md#more-than-one-voice), Voices and lyrics
 - [MORE THAN WANTED](../spl-errors.md#more-than-wanted), Error messages
 - [Morph](../song-format.md#morph), The song format
+- [MORTAR](ref-inserts.md#mortar), Insert effects
 - [MOTH](ref-inserts.md#moth), Insert effects
 - [Motion commands](cmd-motion.md)
 - [Motion scene](../song-format.md#motion-scene), The song format
@@ -1275,6 +1276,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The clock shop](../clocks.md)
 - [The clockwork drum machine](../studios.md#the-clockwork-drum-machine), Studios and rooms
 - [The command line](../repl.md)
+- [The complex library](lib-complex.md)
 - [The Compose room](../genres.md#the-compose-room), Genres and the composer
 - [The Compose room: from a genre](ref-controls.md#the-compose-room-from-a-genre), Controls
 - [The Compose room: from an idea](ref-controls.md#the-compose-room-from-an-idea), Controls
@@ -1380,6 +1382,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
+- [The monos library](lib-monos.md)
 - [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)
