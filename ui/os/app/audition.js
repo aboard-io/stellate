@@ -1,5 +1,5 @@
 // S88App.audition: what a room tries on a pattern before it is kept, for
-// Ant farm and Bad translator. There is one place to try something, so two
+// Ant farm, Handwriting and the sequencers. There is one place to try something, so two
 // rooms can never both hold it. ui/bridge.js asks here what to play.
 (function () {
 'use strict';

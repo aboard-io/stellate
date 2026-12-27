@@ -2,7 +2,6 @@
 // Exercise both the in-place plan and the five added playback tracks.
 module.exports = (H,assert) => ({
   ...suite(H,assert,'ants'),
-  ...suite(H,assert,'bad translator'),
 });
 function suite(H,assert,room) {
   const { S88:M, S88Doc:doc, S88App:A, S88Host:host } = window;

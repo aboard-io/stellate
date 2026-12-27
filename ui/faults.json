@@ -9,7 +9,6 @@
   ["^weather|/weather", "the Weather"],
   ["^handwriting|/handwriting", "Handwriting"],
   ["^post-office|/post-office", "the Post Office"],
-  ["^bad-translator|/bad-translator", "the Bad Translator"],
   ["^third-copy|/copier", "the Third Copy"],
   ["^advance-notice|/notice", "Advance Notice"],
   ["^sheets-|/sheets", "Sheets"],
