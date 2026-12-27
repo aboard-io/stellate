@@ -1,6 +1,7 @@
 // Shared sample blocks for paths expanded from libraries/labs. State belongs to one insert.
 #pragma once
 #include "Maths.h"
+#include "Pdc.h"
 #include <algorithm>
 #include <cmath>
 
@@ -56,6 +57,29 @@ struct Tree {
     }
 };
 
+// The same two taps and timing as PdcLine, including a second change
+// before the first has landed. The longest lab lookahead is 32 samples.
+struct Dry {
+    float ring[2][64]{};
+    int at=0, delay=-1, next=0, left=0;
+    Stereo run(float l,float r,int want) {
+        ring[0][at]=l; ring[1][at]=r;
+        if(delay<0) delay=want;
+        if(!left && want!=delay) { next=want; left=PDC_FADE; }
+        auto tap=[&](int d) {
+            int i=(at+64-d)&63;
+            return Stereo{ring[0][i],ring[1][i]};
+        };
+        auto x=tap(delay);
+        if(left) {
+            x=blend(x,tap(next),1.-double(--left)/PDC_FADE);
+            if(!left) delay=next;
+        }
+        at=(at+1)&63;
+        return x;
+    }
+};
+
 struct Movement {
     double phase[4]{}, src[8]{}, ear = 0;
     // Clock word: mode (0 Hz, 1 division, 2 follow, 3 multiply, 4 restart),
@@ -70,11 +94,14 @@ struct Movement {
     double before[4]{};
     bool begun[4]{};
     static int index(float v) { return int(std::clamp(v,0.f,100.f)+.5f); }
-    static int used(const float* rows) {
+    static int used(const float* rows, bool follow=false) {
         int mask=0;
         for(int i=0;i<32;i++,rows+=3) {
             int code=index(rows[0]);
-            if(code%8 && code<64) mask|=(1<<(code%8))|(1<<(code/8));
+            if(code%8 && code<64) {
+                mask|=(1<<(code%8))|(1<<(code/8));
+                if(follow && index(rows[1])==3) mask|=128;
+            }
         }
         return mask&254;
     }

@@ -575,6 +575,10 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
 // A row of inserts, in series: as many as the song has, and memory for no more
 class InsertRow {
 public:
+    // Engine only. A deleted lab finishes its crossfade before the slot
+    // which slid into its place. Logical slot numbers stay unchanged.
+    using Departures = std::vector<std::pair<int,std::shared_ptr<InsertPlace>>>;
+    Departures leaving;
     int size() const { return int(at.size()); }
     void size(int n) { at.resize(size_t(std::max(0, n))); }
     bool has(int k) const { return k >= 0 && k < size(); }

@@ -320,13 +320,15 @@ void Engine::stop() {
 
 void Engine::relocate(double pos) {
     // Play, a running locate and a host discontinuity share this entry.
-    auto labs=[](const InsertRow& row){
-        for(const auto& s:row) if(isLab(s.type)) if(auto p=procOf(s)) p->restart();
+    auto labs=[seeking=cameTo>=0](const InsertRow& row){
+        for(const auto& s:row) if(isLab(s.type)) if(auto p=procOf(s)) p->restart(seeking);
+        for(const auto& old:row.leaving) if(auto p=old.second->proc.get()) p->restart();
     };
     labs(cur->song.mix.inserts);
     for(const auto& tr:cur->song.tracks) {
         labs(tr.inserts);
-        for(const auto& pad:tr.kit) labs(pad.strip.inserts);
+        for(int g=0;g<=int(tr.sounds.size());++g)
+            for(const auto& pad:tr.kitOf(g)) labs(pad.strip.inserts);
     }
     for(int g=0;g<cur->song.nBuses;++g) labs(cur->song.buses[g].inserts);
     for(const auto& row:cur->song.loss) labs(row.inserts);

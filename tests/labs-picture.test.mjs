@@ -62,3 +62,28 @@ for (const type of Object.keys(M.LABS)) {
   assert.ok(Math.max(...live)-Math.min(...live)>3,JSON.stringify(live));
   console.log(type,'engine-driven x positions',live.map(Math.round));
 }
+
+// The bridge must watch the same strip that supplies slider positions.
+for(const g of [-1,0]) {
+  const place=F.meterPlace({at:{g,slot:0}});
+  assert.deepEqual(place,{bus:g,slot:0});
+  const x=M.insert({type:'FILTERLAB'}), sheet=F.sheetOf(x,M.song);
+  x.p.splice(sheet.lab.matrix,3,1,0,75);
+  const s=song({out:g+1});
+  if(g===0)s.buses=[{name:'Bus',level:100,inserts:[x]}];
+  else s.mix.inserts=[x];
+  const e=await offline(48000);
+  assert.ok(e.call('setSong',JSON.stringify(s)));
+  const shape=B.shape({sheet,p:()=>x.p,place});
+  const stop=e.watch(place,'level',v=>shape.hear('level',v));
+  e.call('play');
+  for(let i=0;i<60;i++)e.process(128);
+  M.status=e.status();
+  const row=window.S88FxShapes.insertRow(place);
+  assert.equal(row[0],g===0?-1:-17);
+  assert.notEqual(B.position(sheet,row,0),x.p[0]);
+  const pos=shape.look(310,180,'live');
+  assert.equal(pos.word,'live');
+  assert.notDeepEqual(pos.at,shape.look(310,180,'').at);
+  stop();
+}

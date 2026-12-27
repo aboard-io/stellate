@@ -54,7 +54,50 @@ static void alias(bool half) {
         if(!half && k<=13 && k!=11 && !(d<limit[k])) errors++;
     }
 }
-int main(){
+static void stage5() {
+    auto h=std::make_unique<Host<Fuzzlab>>();
+    h->prepare(48000);
+    auto p=base();
+    float x[512],a[512],b[512];
+    auto run=[&]{ h->process(p.data(),x,x,a,b,512,{}); };
+    std::fill_n(x,512,.3f);
+    p[3]=50;
+    for(int i=9;i<37;i+=7) p[i]=4;
+    p[9]=43;
+    run();
+    check("2 initial price",cost(INS_FUZZLAB,p.data()),cost(INS_FUZZLAB,p.data())<=1536);
+    p[3]=55;run();
+    check("2 kind after Touch",h->saved[9],h->saved[9]==43);
+    p=base();p[3]=50;p[60]=1;p[61]=3;p[62]=100;
+    h->reset();
+    for(int i=0;i<512;i++)x[i]=.6f*std::sin(.25*i);
+    for(int j=0;j<8;j++)run();
+    check("8 ear",h->movement.src[7],h->movement.src[7]>.5);
+    p=base();h->reset();run();p[9]=0;run();
+    std::fill_n(x,512,0.f);run();p[9]=7;
+    double tail=0;
+    for(int i=0;i<512;i+=256) {
+        h->process(p.data(),x+i,x+i,a+i,b+i,256,{});
+        for(int j=0;j<256;j++) tail=std::max(tail,std::abs(double(h->lateDry(0)[j])));
+    }
+    check("7 dormant reference",tail,tail==0);
+    InsertSlot slot;slot.type=INS_FUZZLAB;slot.p[157]=70;
+    h->provision(slot); h->prepare(96000); h->receive();
+    check("11 incoming",h->loop.ring.size(),h->loop.ring.size()==96002);
+
+    auto limit=std::make_unique<Host<Limitlab>>();
+    limit->prepare(48000);
+    std::copy_n(Limitlab::defaults,152,p.begin());
+    std::fill_n(x,512,.1f);
+    p[9]=0;p[150]=0;
+    limit->process(p.data(),x,x,a,b,512,{});
+    p[51]=100;
+    limit->process(p.data(),x,x,a,b,64,{});
+    check("13 Even dip",limit->fade.wet,limit->fade.wet==1);
+}
+int main(int argc,char**){
+    stage5();
+    if(argc>1) return errors?1:0;
     auto h=std::make_unique<Host<Fuzzlab>>();
     h->prepare(48000);
     auto p=base();

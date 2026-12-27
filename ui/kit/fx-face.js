@@ -121,7 +121,7 @@ function control(ctx, k, big) {
   // (an effect of ours may say more of a value: the note that sounds, where the key moves it)
   const own = sheet.picture?.kind === 'mortar' && root.S88Mortar.says, says = (v, text) => (own ? own(q, v, text, id => ctx.x().p[sheet.params.find(z => z.id === id).k] ?? sheet.params.find(z => z.id === id).def, host.song().key || 0) : text);
   let ctl, sees;
-  if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.click(); n.focus(); } }, t)));
+  if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.focus(); n.click(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
   else if (sheet.lab && /^KIND\d+$/.test(q.id)) {
     const groups = root.S88Labs.groups(sheet.lab.kind, pick);
@@ -248,6 +248,11 @@ function context(host) {
     } };
   return ctx;
 }
+function meterPlace(host) {
+  const { t, g, slot, pad, loss } = host.at;
+  if (host.rack || pad != null || loss != null) return null;
+  return g != null ? { bus: g, slot } : { t, slot };
+}
 /** the main picture, made by whichever file draws its kind */
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
@@ -267,7 +272,7 @@ function picture(ctx, small, say) {
       }
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
-    }, place: host.rack ? null : host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
+    }, place: meterPlace(host),
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
@@ -318,7 +323,7 @@ function versionOps(host, version) {
 }
 function snapshot(x) {
   const { p, mix, key, keyPad, keyHp, on, rows } = x;
-  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
+  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, labClock: x.labClock?.slice(), rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
 }
 function matchPair(math, buffers) {
   const levels = buffers.map(buffer => {
@@ -593,7 +598,7 @@ function face(host, o = {}) {
     listenTo(host.at, b < 0 ? 0 : b + 2);
   };
   pic = picture(ctx, false, (w, t, other, alerts = []) => {
-    const row = w === 'live' && M().status?.mix?.insertNow?.find(r => r[0] === host.at.t && r[1] === host.at.slot);
+    const row = w === 'live' && X().insertRow(meterPlace(host));
     for (const e of shown) e.position?.(row);
     side.hidden = !other;
     const caption = { transfer: 'fxface-transfer', harmonics: 'fxface-harmonics', contour: 'fxface-contour' }[sheet.beside?.kind];
@@ -762,5 +767,5 @@ function strip(host) {
 const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
-root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
+root.S88FxFace = { inside: null, monitor, meterPlace, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
 })(typeof window !== 'undefined' ? window : globalThis);

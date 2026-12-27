@@ -653,7 +653,7 @@ M.labCost = (type, p) => {
   for (let k=matrix;k<matrix+96;k+=3) if(at(k)>=.5) {
     total+=4;
     const code=Math.round(at(k));
-    if(code<64 && code%8 && (code%8>=5 || code>=40)) ear=true;
+    if(code<64 && code%8 && (code%8>=5 || code>=40 || (!dynamics && Math.round(at(k+1))===3))) ear=true;
   }
   if(ear) total+=91;
   return total;

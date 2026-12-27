@@ -42,3 +42,23 @@ assert.equal(e.call('editSong',edits),false);
 assert.deepEqual(JSON.parse(e.call('getSong')).tracks[0].inserts[0].p,x.p);
 for(const [path,v] of edits) x.p[path.at(-1)]=v;
 assert.equal(e.call('setSong',JSON.stringify(doc)),false);
+// Admission covers every kit sharing the pad processor.
+const kit=[{...held(),strip:{inserts:[x]}}];
+assert.equal(e.call('setSong',JSON.stringify(song({mode:3,kit:[held()],sounds:[{kit}]}))),false);
+
+// A route must open a Return which was at zero when the song was loaded.
+async function echo(amount) {
+  const e=await require('../tools/spl-engine.js')(48000);
+  const x=M.insert({type:'FUZZLAB'});
+  x.p[157]=0; x.p[158]=50;
+  const patch=held('tone',{mod:[{src:9,dst:'INSERT 1 P158',amt:amount}]});
+  assert.ok(e.call('setSong',JSON.stringify(song({patch,inserts:[x]}))));
+  e.call('play');
+  const y=new Float32Array(24576);
+  for(let i=0;i<y.length;i+=128) y.set(e.process(128)[0],i);
+  e.free();
+  return y;
+}
+const opened=rms(await echo(0),await echo(75));
+console.log('slot 1 Return',opened);
+assert.ok(opened>1e-4);

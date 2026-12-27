@@ -1041,6 +1041,12 @@ SongGrid Engine::gridOf(const Track* tr) const {
     else g.from = double(sceneOrigin) * 16; // (a scene that goes round counts on: lanes of unlike length turn against one another)
     return g;
 }
+// Removed slots no longer have a song index or a modulation destination.
+static void fadeRemoved(const InsertRow& row,int k,float* l,float* r,int n,const Clock& clk) {
+    for(const auto& [at,place]:row.leaving) if(std::min(at,row.size())==k) {
+        if(auto p=place->proc.get(); p && p->fading()) p->process(InsertSlot{},l,r,n,clk,0);
+    }
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
@@ -1058,12 +1064,17 @@ void Engine::lendTrack(int t, int i0, int i1) {
         const PadStrip& ps = kit[size_t(p)].strip;
         float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
         clk.grid.late = 0;
-        for (int k = 0; k < ps.inserts.size(); ++k)
+        for (int k = 0; k <= ps.inserts.size(); ++k) {
+            fadeRemoved(ps.inserts,k,pL,pR,n,clk);
+            if(k==ps.inserts.size()) break;
             if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                 const int l = insertLatency(s, cur->song, sr);
                 procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, nullptr);
                 clk.grid.late += l;
+            } else if(auto ip=procOf(s); ip && ip->fading()) {
+                ip->process(InsertSlot{},pL,pR,n,clk,0);
             }
+        }
         padEq(t, p).process(ps.eq, pL, pR, n);
         float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
         if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
@@ -1487,12 +1498,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float* pL = padOut(t, p);
                 float* pR = pL + maxBlock;
                 clk.grid.late = 0;
-                for (int k = 0; k < ps.inserts.size(); ++k)
+                for (int k = 0; k <= ps.inserts.size(); ++k) {
+                    fadeRemoved(ps.inserts,k,pL,pR,n,clk);
+                    if(k==ps.inserts.size()) break;
                     if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                         const int l = insertLatency(s, S, sr);
                         procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
                         clk.grid.late += l;
+                    } else if(auto ip=procOf(s); ip && ip->fading()) {
+                        ip->process(InsertSlot{},pL,pR,n,clk,0);
                     }
+                }
                 if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - padLate(t, ps.inserts) : 0);
                 padEq(t, p).process(ps.eq, pL, pR, n);
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
@@ -1549,7 +1565,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
         if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
-        for (int k = 0; k < tr.inserts.size(); ++k) { // the inserts in series; each its own dice (the first's as when there was one)
+        for (int k = 0; k <= tr.inserts.size(); ++k) { // the inserts in series; each its own dice (the first's as when there was one)
+            fadeRemoved(tr.inserts,k,aL[t],aR[t],n,clk);
+            if(k==tr.inserts.size()) break;
             const InsertSlot& own = tr.inserts[size_t(k)];
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
@@ -1906,7 +1924,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int q = 0; q < 4; ++q) { const float own = G.inserts[0].p[q]; moved[q] += tmove(t, fxpDest(g) + q, own) - own; }
         }
         clk.grid.shuffle = 0;
-        for (int k = 0; k < G.inserts.size(); ++k) {
+        for (int k = 0; k <= G.inserts.size(); ++k) {
+            fadeRemoved(G.inserts,k,gL,gR,n,clk);
+            if(k==G.inserts.size()) break;
             InsertSlot turned;
             if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
                 turned = G.inserts[0];
@@ -2077,7 +2097,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     // ---- the master's own inserts: the whole mix through each, before its level and the master's section
     clk.grid.shuffle = 0;
-    for (int k = 0, late = pdc.total; k < S.mix.inserts.size(); ++k) {
+    for (int k = 0, late = pdc.total; k <= S.mix.inserts.size(); ++k) {
+        fadeRemoved(S.mix.inserts,k,mainL,mainR,n,clk);
+        if(k==S.mix.inserts.size()) break;
         const InsertSlot& slot = S.mix.inserts[size_t(k)];
         InsertProc* const p = procOf(slot);
         const TapPlace place { TAP_PLACE_MASTER, 0, int16_t(k) };
@@ -2223,9 +2245,22 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
     // (outBase is how far into it the piece begins), so none is copied and none can be left out for want of room
     int done = 0, mi = 0;
-    // Bound external movement at the same cadence as the lab matrix.
+    // Plan even the first block from the incoming song. Track routes
+    // can also move the first insert on a bus (FX A P1, etc.).
+    swapIn();
     bool movingLab=cur && cur->song.labLane;
-    if(cur && n>16) for(int t=0;t<cur->song.nTracks && !movingLab;++t) movingLab=cur->song.tracks[t].labMoves;
+    if(cur && n>16 && !movingLab) {
+        const auto& song=cur->song;
+        unsigned buses=0;
+        for(int t=0;t<song.nTracks && !movingLab;++t) {
+            movingLab=song.tracks[t].labMoves;
+            buses|=song.tracks[t].busMoves;
+        }
+        for(int g=0;buses && g<song.nBuses && !movingLab;++g) {
+            const auto& row=song.buses[g].inserts;
+            movingLab=(buses>>g&1) && row.has(0) && isLab(row[0].type);
+        }
+    }
     const int most = movingLab ? std::min(maxBlock,16) : lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
     while (n - done > most) {
         const int end = done + most;
@@ -2256,7 +2291,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     const double profT0 = profNowMs(); // (MEMORY's CPU: the whole block's work)
     prof.begin();
-    swapIn();
     // a song waiting for the bar (replaceSong): stopped, it is in now; playing, it takes over on the bar's first sample,
     // the block cut there (the arrangement's place kept in SONG; a looped scene loops on)
     if (waiting != nullptr) {

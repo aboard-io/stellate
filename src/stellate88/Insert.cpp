@@ -276,19 +276,26 @@ void InsertProc::provision(int t) {
     delete spare.exchange(f, std::memory_order_acq_rel);
 }
 
-void InsertProc::restart() {
+void InsertProc::restart(bool seeking) {
     if (host) host->restart();
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
-    labAt=0; labLead=-1; labAsleep=false; labBridge[0]=labBridge[1]=0;
-    for(auto& ch:labDry) std::fill_n(ch,64,0.f);
+    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=0;
+    labJoin=seeking ? 96 : 0;
+    bypassFresh=true;
     if(auto line=bypassLine.get()) line->reset();
     keyHpf.reset(); keyHz=-1;
-    bypass=thru=wet=0; prime=0;
+    if(bypass<1) bypass=0;
+    thru=wet=0; prime=0;
 }
 
 void InsertProc::reset() {
-    if(isLab(type)) restart();
+    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=0;
+    labJoin=0; bypassFresh=true;
+    if(isLab(type)) {
+        if(auto line=bypassLine.get()) line->reset();
+        bypass=0; prime=0;
+    }
     audition = -1;
     if (clean) return; // (its rings are half a megabyte: cleared once, not again in the callback)
     clean = true;
@@ -406,14 +413,17 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
         if(!std::isfinite(R[j])) R[j]=0;
     }
     const bool retiring=isLab(s.type) && !s.on && bypass<1;
-    if (!delay && !difference && listening == 0 && bypass == 0 && s.on) {
+    if (!isLab(s.type) && !delay && !difference && listening == 0 && bypass == 0 && s.on) {
         process(s, L, R, n, clk, seed, ctx, key, sink);
         return;
     }
     float *dl = scratch, *dr = scratch + n;
     std::copy_n(L, n, dl);
     std::copy_n(R, n, dr);
-    if (auto* line = bypassLine.get()) line->hold(dl, dr, n, delay);
+    if (auto* line = bypassLine.get()) {
+        if(isLab(s.type) && !bypassFresh) line->run(dl,dr,n,delay);
+        else line->hold(dl,dr,n,delay);
+    }
     if (s.on) {
         process(s, L, R, n, clk, seed, ctx, key, sink);
         // A sleeping USER program at zero Mix still owes its delay to the rest of the mix.
@@ -441,15 +451,31 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
         L[i] = out(dl[i], L[i]);
         R[i] = out(dr[i], R[i]);
     }
+    if(isLab(s.type) && n) {
+        bypassFresh=false;
+        // On a running seek the delay lines start empty. Join from the
+        // last sample heard, never from the old effects' tails.
+        for(int j=0;j<n && labJoin;++j,--labJoin) {
+            const float a=std::min(1.f,float(labJoin)/64);
+            L[j]+=a*(labLast[0]-L[j]);
+            R[j]+=a*(labLast[1]-R[j]);
+        }
+        if(!labJoin) { labLast[0]=L[n-1]; labLast[1]=R[n-1]; }
+    }
     if(retiring && bypass==1) {
         if(auto& f=libs[fxl::place(s.type)]) f->reset();
         keyHpf.reset(); wet=thru=0; prime=delay;
         labBridge[0]=labBridge[1]=0;
-        for(auto& ch:labDry) std::fill_n(ch,64,0.f);
+        labDry={};
     }
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key, TapGrSink* tapSink) {
+    if(s.type==INS_OFF && isLab(type) && bypass==1 && bypassLine.get()) {
+        bypassLine.get()->run(L,R,n,0);
+        if(!bypassLine.get()->gliding()) { type=INS_OFF; bypass=0; }
+        return;
+    }
     if (s.type == INS_SURGICAL || (type == INS_SURGICAL && s.type == INS_OFF)) {
         if (!surgical) surgical.reset(surgicalStore.exchange(nullptr));
         if (!surgical) return;
@@ -521,9 +547,15 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     }
     if (PackSet* q = packStore.exchange(nullptr, std::memory_order_acq_rel)) pks.reset(q); // (made for it; asked once, so none freed here)
     if (s.type != type) { // a new effect fades in from dry
-        if (s.type != INS_OFF) { reset(); wet = 0; }
-        type = s.type == INS_OFF && wet > 1e-4f ? type : s.type;
-        if (s.type != INS_OFF) type = s.type;
+        if (s.type != INS_OFF) {
+            // A budget reprieve rejoins an audible dry path. Only a cold
+            // start owes the print its silent lead-in.
+            const bool resume=isLab(s.type) && labLead==0 && !whole;
+            reset();
+            if(resume) { labFill=bendLatency(s,sr); labLead=0; }
+            wet=0;
+            type=s.type;
+        } else if (!fading()) type=INS_OFF;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
     if (whole && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
@@ -544,11 +576,15 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
         c.seed = seed; c.late = clk.grid.late;
         c.grid = &clk.grid; // (all who go by the song's steps ask this one)
-        if(isLab(type)) { c.labClock=s.labClock; c.labRecall=s.labRecall; }
+        if(isLab(type)) {
+            if(s.type!=INS_OFF) std::copy_n(s.labClock,4,labClock);
+            c.labClock=labClock; c.labRecall=s.labRecall;
+        }
         if (type == INS_FURNACE || isLab(type)) c.side = key;
         if (type == INS_CAMSHAFT) c.cams = s.cams.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
-        if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
+        if (s.type == INS_OFF && !fading()) { type=INS_OFF; bypass=0; }
+        if (isLab(type)) lat=bendLatency(s,sr);
         return;
     }
     // the chopper keeps its ring running and works on the whole block
@@ -1061,34 +1097,43 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         }
         const bool labSlot=isLab(type);
         const int delay=labSlot?bendLatency(s,sr):0;
-        const bool closing=labSlot && target==0 && !lab::Movement::movesMix(s.p+lab::matrixOf(type));
+        const bool retiring=labSlot && s.type==INS_OFF;
+        const bool closing=retiring || (labSlot && target==0 && !lab::Movement::movesMix(s.p+lab::matrixOf(type)));
         if(labSlot && !closing) labAsleep=false;
         if(labSlot) for(int j=0;j<m;j++){
             xl[j]=float(lab::clean(xl[j])); xr[j]=float(lab::clean(xr[j]));
         }
         const bool asleep=labSlot && labAsleep;
         if(asleep) libs[i]->receive();
-        const bool split=labSlot && !asleep && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f);
-        const double g=split?s88m::tan(3.141592653589793*lab::scale(s.p[5],30,3000)/sr):0;
+        if(labSlot && !retiring) {
+            labGain=s.gain;
+            labCut=s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+        }
+        const bool split=labSlot && !asleep && labCut>0;
+        const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
         const double pole=(1-g)/(1+g);
         if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
-        if(!asleep) libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
+        if(!asleep) libs[i]->process(retiring?nullptr:s.p, xl, xr, tw[0], tw[1], m, cc);
         if (tapSink) libs[i]->setTapSink(nullptr, 0);
         const auto* offset=isLab(s.type) ? libs[i]->mixOffset() : nullptr;
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
-        if (!asleep && std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
+        const float gain=retiring?labGain:s.gain;
+        if (!asleep && std::fabs(gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
             const float goal=offset && !asleep ? clampf(target+offset[j],0,1) : target;
             wet += (goal - wet) * wk;
             if (std::fabs(goal - wet) < 1e-4f) wet = goal; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
             if(labSlot) {
-                // D stays warm even asleep. A and W leave together in 10 ms.
-                labDry[0][labAt]=xl[j]; labDry[1][labAt]=xr[j];
-                int read=(labAt+64-delay)&63;
-                labAt=(labAt+1)&63;
-                float d=labDry[0][read], e=labDry[1][read];
-                float step=float(100/sr);
-                thru+=std::clamp((goal>0 || wet>0 ? 1.f:0.f)-thru,-step,step);
+                // The dry line stays warm even asleep. On removal both paths leave with PDC.
+                if(labFill>0) {
+                    labDry.run(xl[j],xr[j],0);
+                    --labFill;
+                    continue;
+                }
+                auto direct=labDry.run(xl[j],xr[j],delay);
+                float d=float(direct.l), e=float(direct.r);
+                float step=retiring?1.f/PDC_FADE:float(100/sr);
+                thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
                     if(closing && !labAsleep) { labAsleep=true; libs[i]->missed(); }
@@ -1104,7 +1149,9 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                         labBridge[ch]=lab::clean(diff+pole*bridge);
                     } else labBridge[ch]=0;
                     float y=wet==1 ? processed : aligned+(processed-aligned)*wet;
-                    return thru==1 ? y : float(raw+(y-raw)*thru+2*thru*(1-thru)*bridge);
+                    const float heard=thru==1 ? y : float(raw+(y-raw)*thru+2*thru*(1-thru)*bridge);
+                    // If removal interrupted a bypass ramp, keep its audible proportion.
+                    return retiring && bypass>0 ? heard+bypass*(raw-heard) : heard;
                 };
                 xl[j]=mix(0,d,dl[j],tw[0][j]); xr[j]=mix(1,e,dr[j],tw[1][j]);
                 continue;

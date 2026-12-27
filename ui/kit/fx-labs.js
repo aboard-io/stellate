@@ -81,17 +81,20 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
     status(msg('full'));
     return false;
   };
+  const hasOwner = () => !host.rack && host.at?.t != null && host.at.g == null && host.at.pad == null && host.at.loss == null;
+  const clocksOf = x => Array.from(x.labClock || [0,0,0,0], code => hasOwner() ? code : code & ~(7<<3));
   ctx.recall = (p, extra = {}) => {
     const type = ctx.x().type;
     if (!ctx.admit(p)) return;
     if (ctx.drafts) {
       const draft = ctx.drafts[ctx.drafts.on];
       draft.p = p.slice();
+      if (extra.recall !== 0) draft.labClock = clocksOf(extra);
       if (extra.mix != null) draft.mix = extra.mix;
       ctx.drafts.audio.changed();
     } else {
       const args = { type, p, recall:extra.recall??1 };
-      if (args.recall) args.labClock=extra.labClock || [0,0,0,0];
+      if (args.recall) args.labClock=clocksOf(extra);
       if (extra.mix != null) args.mix = extra.mix;
       if (extra.on != null) args.on = extra.on;
       if (host.run('insert.lab', args) === false) return status(msg('full'));
@@ -129,28 +132,28 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
   for (const i of [1,2,3,4]) {
     const chip=btn('∿'+i,()=>{ src=i; openMatrix(true); });
     chip.setAttribute('aria-label',wave(i));
+    const suppress=q=>{ if(q.detail) q.stopImmediatePropagation(); };
     chip.onpointerdown=e=>{
+      chip.removeEventListener('click',suppress,true);
       if (e.button) return;
       const face=el.closest('.ff'), id=host.id+'.';
-      let hit=null, dragged=false;
+      let hit=null, dragged=false, field;
       const move=q=>{
         if (!dragged && Math.hypot(q.clientX-e.clientX,q.clientY-e.clientY)<5) return;
         dragged=true;
         hit?.classList.remove('lab-target');
         hit=document.elementFromPoint(q.clientX,q.clientY)?.closest('[role=slider]');
-        if (!face.contains(hit)) hit=null;
+        const path=hit?.dataset.song || hit?.dataset.k || '';
+        const key=path.slice(id.length);
+        field=key==='mix'?'mix':Number(key.replace(/^p\./,''));
+        if (!face.contains(hit) || !path.startsWith(id) || codeOf(field)<0) hit=null;
         hit?.classList.add('lab-target');
       };
       const end=cancel=>{
         if (!dragged) return;
-        const suppress=q=>q.stopImmediatePropagation();
         chip.addEventListener('click',suppress,{once:true,capture:true});
-        setTimeout(()=>chip.removeEventListener('click',suppress,true),0);
         hit?.classList.remove('lab-target');
-        const path=hit?.dataset.song || hit?.dataset.k || '';
-        if (cancel || !path.startsWith(id)) return;
-        const field=path.slice(id.length);
-        el.dropWave(i,field==='mix'?'mix':Number(field.replace(/^p\./,'')));
+        if (!cancel && hit) el.dropWave(i,field);
       };
       W.S88Hold.start(e,{move,end:()=>end(false),cancel:()=>end(true)});
     };
@@ -169,8 +172,11 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
     const p = ctx.full(), seq = order(count, Math.round(p[matrix - 1] * last / 100));
     const trackWires = page === 'matrix' && !local ? sheet.params.flatMap((q, k) =>
       sheet.lab.fields[k][3] ? [] : ctx.moves.routes(k).map(([r,i]) => [k,i,r.src,r.via])) : [];
-    const now = [page, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
+    const now = [page, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...clocksOf(ctx.x()), ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
     if (key !== now) {
+      const active=globalThis.document?.activeElement;
+      const focusId=node=>node.getAttribute('data-k') || node.getAttribute('aria-label') || node.textContent;
+      const focus=active && (tabs.contains(active) || pane.contains(active)) && focusId(active);
       key = now; controls = [];
       const add = k => { const c = control(k); controls.push(c); return c; };
       tabs.replaceChildren();
@@ -181,6 +187,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         const k = 9 + 7 * i, title = W.S88FxShapes.markAt(sheet.params[k], p[k]);
         const active = page === 'parts' && i === selected;
         const part = tab(String.fromCharCode(65 + i) + ' · ' + title, active, () => ctx.choose(i));
+        part.setAttribute('data-k',host.id+'.part.'+i);
         if (!active) { tabs.append(part); continue; }
         const group = h('div', { class:'lab-order' }, part);
         for (const d of [-1, 1]) {
@@ -207,7 +214,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
           if ((count === 4 && p[4] >= 63) || count===3) pane.append(add(7));
           if (count === 4 && p[4] === 100) pane.append(add(8));
         } else if (p[4]) pane.append(add(6));
-        for (let k = matrix - 5; k < matrix - 1; ++k) pane.append(add(k));
+        for (let k = matrix - 5; k < matrix - (sheet.lab.kind==='dynamics'?2:1); ++k) pane.append(add(k));
         for (let k=matrix+96;k<p.length;++k) pane.append(add(k));
         pane.append(h('span', null, msg('cost', { n: W.S88.labCost(ctx.x().type, p) })));
       } else if (page === 'parts') {
@@ -216,8 +223,9 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         if (p[k]) {
           if (p[4] >= (count < 4 ? 75 : 38)) pane.append(add(k + 1));
           const part = Math.round(p[k]*.28);
-          const simple = count === 4 && (part === 14 || part >= 22);
-          for (const j of simple ? [2, 5, 6] : [2, 3, 4, 5, 6]) pane.append(add(k + j));
+          const fields = count!==4 || (part!==14 && part<22) ? [2,3,4,5,6]
+            : part>=22 && part<=24 ? [2,5,6] : [2,4,5,6];
+          for (const j of fields) pane.append(add(k + j));
         }
       } else {
         const sourcesList = sequence(7).map(i => [i + 1, wave(i + 1)]);
@@ -247,17 +255,18 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
               add(k + 2), btn(msg('remove'), () => change(v => { v[k] = v[k + 1] = 0; v[k + 2] = 50; }))));
           }
           if(src<=4 && !ctx.drafts && !ctx.host.id.startsWith('rack')) {
-            const clocks=Array.from(ctx.x().labClock || [0,0,0,0]), i=src-1, code=clocks[i];
+            const i=src-1, code=clocksOf(ctx.x())[i];
             const mode=code&7;
             const set=(value,shift,bits)=>{
-              clocks[i]=(code & ~(bits<<shift)) | (value<<shift);
-              if(host.run('insert.lab',{type:ctx.x().type,p,labClock:clocks,recall:0})!==false) {
+              const clocks=clocksOf(ctx.x());
+              clocks[i]=(clocks[i] & ~(bits<<shift)) | (value<<shift);
+              if(host.run('insert.lab',{type:ctx.x().type,p:ctx.full(),labClock:clocks,recall:0})!==false) {
                 key=''; host.paint(); show();
               }
             };
             const list=labels=>labels.map((s,i)=>[i,s]);
             pane.append(pick(msg('clock'),list(['Hz',msg('division'),msg('follow-clock'),msg('multiply'),msg('restart')]),mode,v=>set(v,0,7)));
-            if(mode>=2) pane.append(pick(msg('clock-source'),list([msg('beat'),...sequence(4).map(j=>msg('track')+' · '+wave(j+1))]),code>>3&7,v=>set(v,3,7)));
+            if(mode>=2 && hasOwner()) pane.append(pick(msg('clock-source'),list([msg('beat'),...sequence(4).map(j=>msg('track')+' · '+wave(j+1))]),code>>3&7,v=>set(v,3,7)));
             if(mode===1 || mode===3) for(const shift of [6,10])
               pane.append(pick(msg(shift===6?'turns':'beats'),list(sequence(16).map(j=>String(j+1))),code>>shift&15,v=>set(v,shift,15)));
           }
@@ -274,6 +283,12 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
           pane.append(h('div', { class: 'lab-wire' }, h('span', null, MV.name(from) + ' → ' + label),
             depth, btn(msg('remove'), () => { ctx.moves.off(i); choose('matrix'); }), viaPick));
         }
+      }
+      if (focus) {
+        const items=[...el.querySelectorAll('button,select,[role=slider]')];
+        const target=items.find(n=>focusId(n)===focus) ||
+          items.find(n=>n.getAttribute('data-k')===host.id+'.part.'+selected);
+        target?.focus({preventScroll:true});
       }
     }
     for (const c of controls) c.show();
@@ -351,8 +366,7 @@ function shape(face) {
   function meter(word) {
     const loc=face.place;
     if (!word || !loc) return null;
-    const id=loc.t ?? (loc.group<0 ? -1-W.S88.MAX_GROUPS : -1-loc.group);
-    const row=W.S88.status?.mix?.insertNow?.find(r=>r[0]===id && r[1]===loc.slot);
+    const row=W.S88FxShapes.insertRow(loc);
     if (row!==last) { last=row; when=performance.now(); }
     return row && performance.now()-when<250 && row.length===face.sheet.params.length+19 &&
       row.at(-1)===count ? row.slice(-16) : null;
@@ -371,6 +385,8 @@ function shape(face) {
       const label = msg('point', { name: part ? 'B' : 'A' });
       e.tabIndex = 0;
       e.setAttribute('role','slider');
+      e.setAttribute('aria-valuemin','0');
+      e.setAttribute('aria-valuemax','100');
       e.setAttribute('aria-label',label);
       e.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown');
       e.sees = () => {

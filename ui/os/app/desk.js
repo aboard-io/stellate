@@ -115,7 +115,10 @@ A.remapInserts = (s, change) => {
   s.tracks.forEach((tr, t) => {
     chain(['tracks', t, 'inserts'], A.inserts(tr));
     single(['tracks', t, 'insert'], tr.insert);
-    (tr.kit || []).forEach((pd, p) => chain(['tracks', t, 'kit', p, 'strip', 'inserts'], pd?.strip?.inserts || []));
+    [tr,...(tr.sounds || [])].forEach((sound,i) => {
+      const path = i ? ['tracks', t, 'sounds', i-1] : ['tracks', t];
+      sound.kit?.forEach((pd,p) => chain([...path,'kit',p,'strip','inserts'], pd?.strip?.inserts || []));
+    });
   });
   buses(s).forEach((g, i) => chain(['buses', i, 'inserts'], g.inserts || []));
   chain(['mix', 'inserts'], s.mix?.inserts || []);

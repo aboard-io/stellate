@@ -50,6 +50,17 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   const y=structuredClone(x);
   y.p.splice(mat,3,1,0,65);
   assert.notDeepEqual(await render([y]),wet,'local wave');
+  const follow=structuredClone(x);
+  follow.p[3]=50;
+  const base=M.labCost(type,follow.p);
+  follow.p.splice(mat,3,1,3,100);
+  assert.equal(M.labCost(type,follow.p)-base,95);
+  const reaches=await render([follow]);
+  follow.p[mat+2]=50;
+  const neutral=await render([follow]);
+  const change=rms(reaches.map((v,i)=>v-neutral[i]));
+  console.log(type,'wave to follower',change);
+  assert.ok(change>1e-6);
   const movingMix=structuredClone(x);
   movingMix.mix=0;
   movingMix.p.splice(mat,3,1,99,75);
@@ -83,4 +94,79 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
     assert.ok(rms(withLab.map((v,i)=>v-clean[i]))>.00001,place+' unchanged');
     console.log('ok  ',type,place);
   }
+}
+
+// Deleting the slot shortens the row, unlike a retained OFF slot.
+
+async function removeLab(place,keep=false,refresh=false) {
+ const e=await require('../tools/spl-engine.js')(48000),slot=M.insert({type:'LIMITLAB'});
+ slot.mix=100;slot.p[150]=100;slot.p[9]=0;
+ const doc=song({patch:held('tone')});
+ const t=doc.tracks[0];
+ let row=t;
+ if(place==='master')row=doc.mix;
+ if(place==='bus') {doc.buses=[{name:'Bus',level:100,pan:0}];t.out=1;row=doc.buses[0];}
+ if(place==='pad'){t.mode=3;t.kit=[{...t.patch,strip:{inserts:[]}}];t.patterns[0].notes[0].n=0;row=t.kit[0].strip;}
+ row.inserts=[slot];
+ assert.ok(e.call('setSong',JSON.stringify(doc)));
+ e.call('play');
+ let last=0,step=0,before=0;
+ for(let i=0;i<110;i++){
+   if(i===99) { row.inserts=keep?[M.insert({type:"OFF"})]:[]; assert.ok(e.call('setSong',JSON.stringify(doc))); }
+   if(refresh && i===100) assert.ok(e.call('setSong',JSON.stringify(doc)));
+   for(const v of e.process(128)[0]) {
+      if(i>=99)step=Math.max(step,Math.abs(v-last));
+      else if(i>80)before=Math.max(before,Math.abs(v-last));
+      last=v;
+   }
+ }
+ console.log('remove',place,keep,refresh,before,step);
+ assert.ok(before>0 && step<1.5*before);
+}
+for(const p of ['track','bus','master','pad'])await removeLab(p);
+await removeLab('pad',true);
+await removeLab('track',false,true);
+
+async function padTail(alt,other=false) {
+  const e=await require('../tools/spl-engine.js')(48000);
+  const slot=M.insert({type:'FUZZLAB'});
+  slot.p[9]=0;slot.p[157]=95;slot.p[158]=10;slot.mix=100;
+  const pad=x=>({...held('tone'),strip:{inserts:x?[x]:[]}});
+  const doc=song({mode:3,kit:[pad(alt?null:slot)],sounds:[{kit:[pad(alt?slot:other?M.insert({type:'FUZZLAB'}):null)]}]});
+  for(const k of [doc.tracks[0].kit,doc.tracks[0].sounds[0].kit])for(const o of k[0].ops) if(o.env) o.env={a:1,d:12,s:0,r:5};
+  doc.sections[0].pc=[+alt];
+  doc.tracks[0].patterns[0].notes=[{n:0,s:0,l:.5,v:100}];
+  assert.ok(e.call('setSong',JSON.stringify(doc)));
+  e.call('transport',{mode:'SONG'});e.call('locate',0);e.call('play');
+  let echo=0,tail=0;
+  for(let i=0;i<700;i++) {
+    if(i===280)e.call('locate',{bar:2,at:.4375});
+    for(const v of e.process(128)[0]) {
+      if(i>=180 && i<270) echo=Math.max(echo,Math.abs(v));
+      if(i>=400) tail=Math.max(tail,Math.abs(v));
+    }
+  }
+  console.log({alt,other,echo,tail});
+  assert.ok(echo>.1 && tail<1e-6);
+}
+await padTail(false);await padTail(true);await padTail(false,true);
+
+// The first block must already use the external control cadence.
+async function motion(bus,block) {
+ const x=M.insert({type:'FILTERLAB'}),dst=bus?'FX A P1':'INSERT 1 P1';
+ const patch=held('tone',{lfo:[{rate:85,shape:0,depth:100}],mod:[{src:2,dst,amt:38}]});
+ const s=song({patch,inserts:bus?[]:[x],out:+bus});
+ if(bus)s.buses=[{name:'Bus',level:100,inserts:[x]}];
+ const engine=await require('../tools/spl-engine.js')(48000);
+ engine.call('setSong',JSON.stringify(s));
+ engine.call('play');
+ const y=new Float32Array(8192);
+ for(let i=0;i<y.length;i+=block)y.set(engine.process(block)[0],i);
+ engine.free();
+ return y;
+}
+for(const bus of [false,true]){
+ const a=await motion(bus,128),b=await motion(bus,16);
+ assert.ok(rms(a)>.001);
+ assert.deepEqual(a,b,bus?'bus control cadence':'track control cadence');
 }

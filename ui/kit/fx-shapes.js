@@ -1144,9 +1144,7 @@ function surgicalShape(face) {
   }
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function meterRow(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place.t ?? (face.place.bus < 0 ? -1 - M.MAX_BUSES : -1 - face.place.bus)) && // (-1: the master)
-        r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
+    const row = word && insertRow(face.place, 3 + face.sheet.params.length + 16);
     if (row && row !== lastRow) {
       lastRow = row;
       rowTime = performance.now();
@@ -1312,7 +1310,15 @@ function surgicalShape(face) {
 
 const SHAPES = { mortar: face => root.S88Mortar.shape(face), sawmill: face => root.S88Sawmill.shape(face), camshaft: face => root.S88Camshaft.shape(face), furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 
-const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+// The tap and the status row describe the same place. Buses count
+// backwards from -1, with Master immediately after the last bus.
+function insertRow(place, length = 0) {
+  if (!place) return;
+  const bus = place.bus ?? place.group;
+  const id = place.t ?? (bus < 0 ? -1 - root.S88.MAX_BUSES : -1 - bus);
+  return root.S88.status?.mix?.insertNow?.find(r => r[0] === id && r[1] === place.slot && r.length >= length);
+}
+const api = { insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

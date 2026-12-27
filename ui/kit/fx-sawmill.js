@@ -82,7 +82,7 @@ function shape(face) {
   const runs = p => run(p, bar, cutAt), settings = () => face.p(), put = (k, v, id) => face.put(k, v, id);
   /** what the engine says of it now, while it plays */
   function meter(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - root.S88.MAX_GROUPS : -1 - face.place.group)) && r[1] === face.place.slot && r.length >= READ + 16);
+    const row = word && root.S88FxShapes.insertRow(face.place, READ + 16);
     if (row && row !== rows) { rows = row; when = performance.now(); hear(row); }
     return row && performance.now() - when < 250 ? row : null;
   }

@@ -30,6 +30,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,labClock,recall:0}),false);
   assert.equal(get().labRecall,1);
   assert.deepEqual(B.decode(type,B.encode(get())).labClock,labClock);
+  assert.deepEqual(defs.snapshot(get()).labClock,labClock);
   D.undo();
   const saved=B.encode(get()), doc=JSON.stringify(M.song);
   assert.deepEqual(B.decode(type,saved).p,test);
@@ -43,6 +44,10 @@ for (const type of Object.keys(M.LABS)) {
   // Run the real board handlers, with a small element tree in place of a browser.
   const shown=[], h=(tag,attrs,...children)=>({tag,...attrs,children,classList:{toggle(){}},
     append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
+    focus(){document.activeElement=this;},
+    getAttribute(k){return this[k];},
+    contains(n){return n===this||this.children.some(c=>c?.contains?.(n));},
+    querySelectorAll(){return this.children.flatMap(c=>[c,...(c?.querySelectorAll?.()||[])]).filter(c=>c?.tag);},
     setAttribute(k,v){this[k]=v;}});
   const ctx={sheet, x:get, full:()=>get().p.slice(), host:{paint(){},run:(id,args)=>C.exec(id,{...at,...args})},
     refresh:()=>shown.forEach(c=>c.show())};
@@ -65,14 +70,22 @@ for (const type of Object.keys(M.LABS)) {
   window.S88Hold={start:(e,g)=>{gesture=g;}};
   ctx.host.id='tracks.0.inserts.0';
   board.closest=()=>({contains:()=>true});
-  chip.addEventListener=chip.removeEventListener=()=>{};
+  let stopClick,targets=0;
+  chip.addEventListener=(_,fn)=>stopClick=fn;
+  chip.removeEventListener=()=>stopClick=null;
   function drag(dataset,cancel=false) {
-    const target={dataset,classList:{add(){},remove(){}}};
+    const target={dataset,classList:{add(){targets++;},remove(){}}};
     global.document={elementFromPoint:()=>({closest:()=>target})};
     chip.onpointerdown({clientX:10,clientY:10});
     gesture.move({clientX:80,clientY:110});
     if (cancel) gesture.cancel(); else gesture.end();
   }
+  drag({k:ctx.host.id+'.move.0'});
+  assert.equal(targets,0);
+  await H.wait(32);
+  let stopped=false;
+  stopClick?.({detail:1,stopImmediatePropagation(){stopped=true;}});
+  assert.ok(stopped);
   drag({song:'tracks.0.inserts.1.p.18'});
   drag({k:ctx.host.id+'.p.18'},true);
   assert.equal(get().p[atRoute],0);
@@ -93,6 +106,55 @@ for (const type of Object.keys(M.LABS)) {
   D.undo(); D.undo(); D.undo();
   ctx.more(true);
   const pane=board.children[1].children[1];
+  // The matrix stays open across continuous edits, clock edits and undo.
+  const pick=label=>pane.children.find(e=>e['aria-label']===label);
+  const setClock=value=>pick('Clock').onchange({target:{value}});
+  ctx.host.at=at;
+  C.exec('insert.param',{...at,k:0,value:17});
+  ctx.refresh();
+  const active=pick('Clock');
+  global.document={activeElement:active};
+  setClock(3);
+  const changed=get().p[0], focused=document.activeElement===pick('Clock');
+  global.document=oldDocument;
+  const trackSources=pick('Clock source').children[0].length;
+  const snap=defs.snapshot(get());
+  D.undo();ctx.refresh();
+  const undone=!pick('Clock source');
+  D.undo();
+  const owners=[];
+  for(const place of [{g:-1},{g:0},{t:0,pad:1},{loss:0}]) {
+    ctx.host.at=place;
+    setClock(3);
+    owners.push(pick('Clock source')?.children[0].length??0);
+    D.undo();ctx.refresh();
+  }
+  ctx.host.at=at;
+  ctx.drafts={on:'b',b:snap,audio:{changed(){}}};
+  ctx.recall(get().p,{labClock});
+  const draft=snap.labClock?.slice();
+  ctx.drafts=null;
+  const controls=()=>pane.children.map(e=>e.k);
+  tabs.children.at(-1).onclick();
+  const even=controls().includes(sheet.lab.matrix-2);
+  ctx.choose(0);
+  const weights=[];
+  if(type==='FUZZLAB') for(const part of [14,25,26,27,28,22,23,24]) {
+    const p=ctx.full();p[9]=100*part/28;
+    ctx.recall(p,{recall:0});
+    weights.push(controls().includes(13));
+    D.undo();
+  }
+  ctx.more(true);
+
+  assert.equal(changed,17);
+  assert.equal(focused,true);
+  assert.equal(trackSources,5);
+  assert.ok(owners.every(n=>n<=1));
+  assert.ok(undone);
+  assert.deepEqual(draft,labClock);
+  assert.equal(even,type!=='LIMITLAB');
+  if(weights.length) assert.deepEqual(weights,[true,true,true,true,true,false,false,false]);
   const add=()=>pane.children.find(e=>e.children?.[0]==='Add route').onclick();
   add();
   const m=sheet.lab.matrix;
@@ -120,8 +182,11 @@ for (const type of Object.keys(M.LABS)) {
     const before=ctx.full();
     for (const handle of shape.handles) {
       const events={}, k=handle.k;
-      handle.bind({setAttribute(){},focus(){},addEventListener:(name,fn)=>events[name]=fn},
+      const attrs={};
+      handle.bind({setAttribute(k,v){attrs[k]=v;},focus(){},addEventListener:(name,fn)=>events[name]=fn},
         {getBoundingClientRect:()=>({width:310}),offsetWidth:310},()=>{});
+      assert.equal(attrs['aria-valuemin'],'0');
+      assert.equal(attrs['aria-valuemax'],'100');
       const press={preventDefault(){},stopPropagation(){},clientX:80,clientY:120};
       window.S88Hold={start:(e,g)=>{gesture=g;}};
       events.pointerdown(press);
@@ -185,3 +250,24 @@ assert.deepEqual(M.song.tracks[0].inserts[0],old);
 assert.ok(window.S88RackFx.of(old.type));
 assert.deepEqual([...window.S88L10n.missing.keys()].filter(k=>k.includes('/labs-')),[]);
 assert.deepEqual(H.errors,[]);
+
+// An alternate kit has the same sidechain references as the main one.
+const other=song({mode:3,kit:[{}],sounds:[{kit:[{strip:{inserts:[{type:'LIMITLAB',key:1}]}}]}]});
+other.tracks.push(M.newTrack(1));
+other.tracks[0].freeze={media:1};
+const remap=window.S88App.remapInserts(other,x=>x?.key===1?{...x,key:0}:x);
+const edited=structuredClone(other);
+edited.tracks[1].level=13;
+const stale=D.rules.flatMap(fn=>fn(other,edited)||[]).filter(op=>op.path?.at(-1)==='stale');
+console.log('alternate kit remap and freeze',remap.length,stale.length);
+assert.equal(remap.length,1);
+assert.equal(stale.length,1);
+await C.exec('song.init',{},{confirmed:true});
+C.exec('studio.put',{t:0,name:'TAPE LOOP'});
+const tapeSong=structuredClone(M.song), original=tapeSong.tracks[0].inserts[0];
+const drums=tapeSong.tracks[1];
+drums.mode=3;
+drums.sounds=[{kit:[{strip:{inserts:[original]}}]}];
+D.load(tapeSong);
+assert.notEqual(C.exec('insert.duration',{t:0,slot:0,value:16}),false);
+assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);

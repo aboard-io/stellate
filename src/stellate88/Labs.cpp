@@ -69,7 +69,7 @@ int latency(const float* p,double sr) {
     }
     return int(std::round(n*(sr>50000?2.1:3.75)));
 }
-template<class L> int price(const float* p) {
+template<class L> int price(const float* p,bool admission=true) {
     constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
     constexpr int matrix=L::matrix;
     int mode=choice(p[4],L::last[4]);
@@ -80,7 +80,7 @@ template<class L> int price(const float* p) {
         if (kind) total += dynamics ? 160 : filter ? (kind<=4 ? 106 : 340) : (kind==12 || kind==13 || kind==16 || kind==17) ? 460 : 280;
     }
     for (int r=matrix;r<matrix+96;r+=3) if (p[r]>=.5) total+=4;
-    if((!dynamics && p[3]!=50) || (Movement::used(p+matrix)&224)) total+=earCost;
+    if((admission && !dynamics && p[3]!=50) || (Movement::used(p+matrix,!dynamics)&224)) total+=earCost;
     return total;
 }
 
@@ -148,13 +148,13 @@ struct Section {
         over.prepare(sr);
         for(auto& o:reference) o.prepare(sr);
     }
-    void reset(bool samePath=false) {
+    void reset() {
         dynamics={};
         for(auto& f:variants) f.reset();
         filter.reset();
         for (auto& c:circuit) c={};
         over.reset();
-        if(!samePath) for(auto& o:reference) o.reset();
+        for(auto& o:reference) o.reset();
         previous[0]=previous[1]=fast=last=sub=0;
         for (auto& a:analogue) a.reset();
 
@@ -322,11 +322,14 @@ template<class Layout> struct Host final : fxl::Fx {
     Tree wetTree, dryTree;
     Movement movement;
     Change fade;
+    Dry direct;
+    int warm=0;
     Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
         sr=rate;
         match.prepare(sr);
         detector.prepare(sr);
+        receive(); // preparation is exclusive, including a pending Return
         if (!loop.ring.empty()) loop.prepare(sr);
         for(auto& s:stages) s.prepare(sr,filter);
         corner = 1-s88m::exp(-6283.185307/sr);
@@ -341,11 +344,11 @@ template<class Layout> struct Host final : fxl::Fx {
         wetTree={};
         if(!samePath) dryTree={};
         pre = post = dc = {}; movement={}; peak=0;
-        for (auto& s:stages) s.reset(samePath);
+        for (auto& s:stages) s.reset();
     }
     void reset() override {
         clear();
-        quiet=0; fresh=true; pending=false; left=0; peak=0; movement={}; fade={};
+        quiet=0; fresh=true; pending=false; left=0; peak=0; movement={}; fade={}; direct={}; warm=0;
     }
     void missed() override { reset(); }
     const float* lateDry(int c) const override { return dry[c]; }
@@ -395,7 +398,7 @@ template<class Layout> struct Host final : fxl::Fx {
     void control(const float* p,bool held,const Movement::Time& time) {
         float modulators[18];
         for (int i=0;i<18;++i) modulators[i]=fresh ? p[sources+i] : float(v[sources+i]);
-        const int used=Movement::used(p+matrix);
+        const int used=Movement::used(p+matrix,!dynamics);
         movement.tick(modulators,sr,peak,held || peak>.025,used | (!dynamics && p[3]!=50 ? 128:0),&time);
         peak=0;
         double target[matrix+3]{};
@@ -540,7 +543,6 @@ template<class Layout> struct Host final : fxl::Fx {
             auto decode=[](Stereo x) -> Stereo { return {x.l+x.r,x.l-x.r}; };
             wet=decode(wet); matched=decode(matched);
         }
-        wet=blend(matched,wet,fade.wet);
         wet={limit(wet.l),limit(wet.r)};
     }
     void process(const float* p,float* l,float* r,float* yl,float* yr,int n,const FxCtx& c) override {
@@ -555,6 +557,8 @@ template<class Layout> struct Host final : fxl::Fx {
             return;
         }
         if constexpr(drive) receive();
+        // A retiring insert finishes on its last sounding plan.
+        if(!p) p=saved;
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
         int span=0;
@@ -563,29 +567,31 @@ template<class Layout> struct Host final : fxl::Fx {
             if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
             if(span==n) return;
         }
-        constexpr int type=Layout::type;
-        // Admission normally happens before publication. Malformed external
-        // snapshots must sound the same whether or not a previous plan ran.
-        if (cost(type,p)>1536) p=Layout::defaults;
-        pending=!fresh && c.labRecall!=recall;
+        // Price the published connections here. Touch/Follow may already
+        // carry CV or automation, so its instantaneous value cannot reject them.
+        if (price<Layout>(p,false)>1536) p=Layout::defaults;
+        const int delay=drive ? latency(p,sr) : dynamics && p[extra+1]>=50 ? 32:0;
+        pending=!fresh && p!=saved && c.labRecall!=recall;
         for (int k=0;k<size;++k) {
-            if (!fresh && Layout::discrete[k] && choice(saved[k],Layout::last[k])!=choice(p[k],Layout::last[k])) pending=true;
+            if (!fresh && !(dynamics && k==matrix-2) && Layout::discrete[k] && choice(saved[k],Layout::last[k])!=choice(p[k],Layout::last[k])) pending=true;
         }
         if (!pending && p!=saved) std::copy_n(p,size,saved);
         float bandL[256],bandR[256];
         int bandEnd=span;
         bool listening=false;
         for (int i=span;i<n;++i) {
-            if (fade.advance(pending,sr)) {
+            if(warm) --warm;
+            else if (fade.advance(pending,sr)) {
                 bool same=choice(p[4],Layout::last[4])==choice(saved[4],Layout::last[4]) &&
                           choice(p[extra],4)==channel && c.labRecall==recall;
                 clear(same);
+                warm=delay;
                 bandEnd=i;
                 std::copy_n(p,size,saved);
                 pending=false; fresh=true; left=0;
             }
             if(i==bandEnd) {
-                listening=(!dynamics && saved[3]!=50) || (Movement::used(saved+matrix)&224);
+                listening=(!dynamics && saved[3]!=50) || (Movement::used(saved+matrix,!dynamics)&224);
                 // Never run a detector past a plan boundary.
                 bandEnd=pending ? i+1:n;
                 if(listening) {
@@ -597,6 +603,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 } else detector.reset();
             }
             original=Stereo{l[i],r[i]}.flush();
+            auto through=direct.run(float(original.l),float(original.r),delay);
             double pos=c.pos16+(i-c.late)*c.inc16;
             beat=.25*(c.grid?c.grid->place(pos):pos);
             if (!left) {
@@ -620,6 +627,24 @@ template<class Layout> struct Host final : fxl::Fx {
             }
             Layout::play(dynamics && mode==3 ? 2 : mode,*this);
             if constexpr(dynamics) if(linked) ceiling.run(wet,matched);
+            // Both sides of Mix cross the same continuously fed dry line.
+            // A cleared converter or ceiling is inaudible until it fills.
+            // A quick reversal can end the dip before PDC returns.
+            if(fade.wet<1 || (dynamics && (direct.left || direct.delay!=delay))) {
+                // Where the reference is a pure delay, fade only the
+                // processing difference. Unity then follows PDC exactly.
+                if(dynamics && mode<2 && !safe) {
+                    wet=through+(wet-matched)*fade.wet;
+                    matched=through;
+                } else {
+                    matched=blend(through,matched,fade.wet);
+                    if(safe) {
+                        through.l=std::clamp(through.l,-1.,1.);
+                        through.r=std::clamp(through.r,-1.,1.);
+                    }
+                    wet=blend(through,wet,fade.wet);
+                }
+            }
             yl[i]=float(wet.l); yr[i]=float(wet.r);
             dry[0][i]=float(matched.l); dry[1][i]=float(matched.r);
             // Do not discard an unheard comb or an active Return. Count
