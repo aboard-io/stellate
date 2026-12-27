@@ -34,10 +34,10 @@ test('stop leaves what rings, a jump is where the song is, and a rest is a rest'
 });
 
 test('its face is one command, one Undo, and goes with the song; its own commands reach it', async () => {
-  const disc = (k = 0) => state().parts.filter(p => p.kind === 'pins')[k];
-  await put(); assert.deepEqual(watch().node.config, { program: 'lullaby' }); const was = clone(graph()), depth = Doc.history.length, two = disc(1).id; await face({ felt: 40, ['g' + two + '.teeth']: 12 }); assert.equal(state().felt, 40); assert.equal(disc(1).teeth, 12); assert.equal(Doc.history.length, depth + 1); Doc.undo(); assert.deepEqual(graph(), was); Doc.redo();
-  const now = clone(state()), d = now.parts.find(p => p.kind === 'pins'); d.pins[2].high = .39; d.pins[2].turn = .5; now.comb.held = 1; const acts = Store.acts('fourth', state(), now); assert(acts.length > 1); await face({ acts }); assert.equal(JSON.stringify(state()), JSON.stringify(F.read(now)));
-  const pins = disc().pins.length; await inside('fourth.pin', { part: disc().id, turn: .3, tongue: 3, high: .3 }); assert.equal(disc().pins.length, pins + 1); await inside('fourth.bare', { part: two }); assert.equal(disc(1).pins.length, 0); const n = state().parts.length; await inside('fourth.take', { part: two }); assert.equal(state().parts.length, n - 1);
+  const box = () => F.boxOf(state()), id = () => box().id;
+  await put(); assert.deepEqual(watch().node.config, { program: 'lullaby' }); const was = clone(graph()), depth = Doc.history.length; await face({ felt: 40, ['g' + id() + '.low']: 36 }); assert.equal(state().felt, 40); assert.equal(box().low, 36); assert.equal(Doc.history.length, depth + 1); Doc.undo(); assert.deepEqual(graph(), was); Doc.redo();
+  const now = clone(state()), d = F.boxOf(now); d.notes[2].v = 124; d.notes[2].l = 3; now.comb.held = 1; const acts = Store.acts('fourth', state(), now); assert(acts.length > 1); await face({ acts }); assert.equal(JSON.stringify(state()), JSON.stringify(F.read(now)));
+  await inside('fourth.notes', { part: id(), value: [{ s: 3, n: 60, l: 1, v: 90 }] }); assert.equal(box().notes.length, 1); await inside('fourth.back', {}); assert(!F.changed(box())); await inside('fourth.bare', { part: id() }); assert.equal(box().notes.length, 0); const n = state().parts.length; await inside('fourth.take', { part: id() }); assert.equal(state().parts.length, n - 1);
   const saved = JSON.parse(JSON.stringify(M.song)), told = clone(state()); await init(3); Doc.load(saved); assert.deepEqual(clone(state()), told); assert.equal(await inside('fourth.keep', {}), false); assert.equal(await face({ nothing: 1 }), false);
 });
 

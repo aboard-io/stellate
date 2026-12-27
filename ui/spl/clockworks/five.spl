@@ -1,0 +1,30 @@
+# @title Five against eight
+# Ten teeth, sixteen, forty: a bell every five beats over a bass in four
+fourth.use value="empty"
+fourth.add kind="gear" teeth=20 by=1 at=39
+fourth.add kind="gear" teeth=40 by=2 at=27
+# the box
+fourth.add kind="box" teeth=16 by=3 at=33
+fourth.notes part=4 length=16 value=[{s: 0, n: 48, l: 4, v: 60}, {s: 2, n: 67, l: 2, v: 44}, {s: 4, n: 69, l: 2, v: 38}, {s: 6, n: 55, l: 3, v: 54},
+  {s: 8, n: 68, l: 2, v: 42}, {s: 10, n: 60, l: 3, v: 62}, {s: 12, n: 71, l: 2, v: 40}, {s: 14, n: 63, l: 2, v: 48}]
+# a drum in four
+fourth.add kind="hammer" teeth=16 what="skin" by=3 at=119 to=120
+fourth.set control="g5.hz" value=60
+fourth.set control="g5.pad" value=30
+fourth.notes part=5 length=16 value=[{s: 0, v: 60}, {s: 10, v: 44}]
+fourth.add kind="gear" teeth=28 by=4 at=15
+# a cowbell in five
+fourth.add kind="hammer" teeth=10 what="cowbell" by=6 at=12 to=0
+fourth.set control="g7.hz" value=720
+fourth.set control="g7.pad" value=50
+fourth.notes part=7 length=10 value=[{s: 0, v: 40}, {s: 4, v: 24}, {s: 6, v: 30}]
+# and a bell every ten beats
+fourth.add kind="hammer" teeth=40 what="bell" by=6 at=286 to=300
+fourth.set control="g8.hz" value=880
+fourth.set control="g8.pad" value=40
+fourth.notes part=8 length=40 value=[{s: 4, v: 34}, {s: 20, v: 28}, {s: 30, v: 34}]
+# how it is set
+fourth.choose control="lock" value="SCALE"
+fourth.set control="drive.error" value=20
+fourth.set control="drive.weight" value=2.6
+fourth.set control="level" value=68

@@ -2,65 +2,106 @@
 // The Fourth Hand's commands (ui/os/app/lab-fourth.js, ui/os/core/lab-fourth.js, ui/os/core/fourth-plate.js)
 module.exports = (H, assert) => {
   const { S88C: C, S88App: A, S88: M, S88Doc: doc, S88Fourth: F, S88FourthPlate: P, S88LabStore: Store, S88Schema: Schema } = window;
-  const run = (id, a = {}) => C.exec('fourth.' + id, a), now = () => Store.state('fourth'), of = (kind, k = 0) => now().parts.filter(p => p.kind === kind)[k], rate = id => { const V = F.plate(now()), r = V.arbors[V.parts.get(id).arbor].rate; return r && r.n + '/' + r.d; };
+  const run = (id, a = {}) => { assert(C.when('fourth.' + id, a), id + ' ' + JSON.stringify(a) + ': ' + C.whyNot('fourth.' + id, a)); return C.exec('fourth.' + id, a); }, no = (id, a = {}) => !C.when('fourth.' + id, a), now = t => Store.state('fourth', t);
+  const of = (kind, k = 0, t = undefined) => now(t).parts.filter(p => p.kind === kind)[k], same = (a, b, say) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), say);
+  const rate = (id, out = false) => { const V = F.plate(now()), v = V.parts.get(id), r = V.arbors[out ? v.out : v.arbor].rate; return r && r.n + '/' + r.d; };
+  const empty = () => run('use', { value: 'empty' });
   return {
-    'fourth: what stands ready is whole, fits its plate and comes round; pins put in, moved and taken out, a step of undo for each'() {
-      for (const p of F.START) { run('use', { value: p.id }); assert.deepEqual(F.read(now()), now()); assert.deepEqual(Schema.validate(M.song), []); for (const q of now().parts) { assert.equal(F.inWay(now(), q.id), '', p.id + ' ' + q.id); assert(rate(q.id), p.id + ': ' + q.id + ' is driven'); } assert(Number.isFinite(F.bars(now()))); }
-      run('use', { value: 'tune' }); const d = of('pins').id, n = of('pins').pins.length;
-      run('pin', { part: d, turn: 0.25, tongue: 3, high: 0.25 }); const pin = of('pins').pins.at(-1); assert.equal(of('pins').pins.length, n + 1); assert.equal(F.speaks(of('pins'), pin), 0.25);
-      run('move', { part: d, pin: pin.id, turn: 0.3, tongue: 9 }); const is = of('pins').pins.at(-1); assert.equal(is.tongue, 9); assert(Math.abs(is.turn - 0.3) < 1e-6);
-      doc.undo(); assert.deepEqual(of('pins').pins.at(-1), pin); run('unpin', { part: d, pin: pin.id }); assert.equal(of('pins').pins.length, n); doc.undo(); assert.equal(of('pins').pins.length, n + 1);
-      assert(!C.can('fourth.unpin', { part: d, pin: 999 })); assert(!C.can('fourth.pin', { part: 2, turn: 0 }), 'a gear has no pins'); run('bare'); assert(!C.can('fourth.bare')); assert(!C.can('fourth.print'));
+    'fourth: what stands ready is whole, fits its plate and is driven, and has one music box at most'() {
+      for (const p of F.START) {
+        run('use', { value: p.id }); assert.deepEqual(F.read(now()), now()); assert.deepEqual(Schema.validate(M.song), []);
+        for (const q of now().parts) { assert.equal(F.inWay(now(), q.id), '', p.id + ' ' + q.id); assert(rate(q.id), p.id + ': ' + q.id + ' is driven'); }
+        assert(Number.isFinite(F.bars(now()))); assert(now().parts.filter(q => q.kind === 'box').length < 2);
+      }
+      const used = new Set(F.START.flatMap(p => F.start(p.id).parts.map(q => q.kind))); assert.deepEqual(F.KINDS.filter(k => !used.has(k)), ['cross'], 'the others are each in a start');
+    },
+    'fourth: the box is written as a pattern is; it says when it is changed, and goes back'() {
+      run('use', { value: 'tune' }); const box = of('box'), was = box.notes; assert(!F.changed(box)); assert(no('back'));
+      run('notes', { part: box.id, value: [{ s: 0, n: 60, l: 2, v: 100 }, { s: 40, n: 62, l: 1, v: 90 }, { s: 4, n: 64, l: 1, v: 90, o: 20 }] });
+      assert(F.changed(of('box'))); assert.deepEqual(of('box').notes.map(n => [n.s, n.n]), [[0, 60], [4, 64]], 'what is past the turn is not there');
+      assert(Math.abs(P.spec(now(), () => ({})).box.pins[1][0] - 4.2 / 32) < 1e-6); run('back'); assert(!F.changed(of('box'))); assert.deepEqual(of('box').notes, was); doc.undo(); assert(F.changed(of('box')));
+      assert(no('notes', { part: box.id, value: [{ s: 0 }] }), 'a note has a key'); assert(no('notes', { part: 2, value: [] }), 'a gear has none'); assert(no('add', { kind: 'box', by: 2, at: 90 }), 'one box');
+      run('bare'); assert(no('bare')); 
+    },
+    'fourth: a hammer and a bellows by their steps, and what stands under a hammer'() {
+      run('use', { value: 'beat' }); const h = of('hammer'), n = h.notes.length;
+      run('step', { part: h.id, step: 5, v: 50 }); assert.equal(of('hammer').notes.length, n + 1); assert.equal(of('hammer').notes.find(x => x.s === 5).v, 50);
+      run('step', { part: h.id, step: 5, v: 0 }); assert.equal(of('hammer').notes.length, n); assert(no('step', { part: h.id, step: 16, v: 9 }));
+      for (const k of Object.keys(F.SOUNDS)) { if (of('hammer').what !== k) run('sound', { part: h.id, value: k }); assert.equal(of('hammer').what, k); assert.equal(F.inWay(now(), h.id), ''); } assert(no('sound', { part: h.id, value: 'gong' }));
+      run('use', { value: 'breath' }); const b = of('bellows'); run('step', { part: b.id, step: 48, v: 60, l: 8 }); same(of('bellows').notes.at(-1), { s: 48, l: 8, v: 60 });
     },
     'fourth: a part meshes with what it is set against, stands on what it is set on, and what it drove stands still when it goes'() {
-      run('use', { value: 'empty' }); run('add', { kind: 'gear', teeth: 24, by: 1, at: 40 }); run('add', { kind: 'pins', teeth: 20, by: 2, at: 60 }); assert.deepEqual([rate(2), rate(3)], ['1/24', '1/20']); const V = F.plate(now()); assert.deepEqual([1, 2, 3].map(i => V.arbors[V.parts.get(i).arbor].dir), [1, -1, 1], 'each turns against the last');
+      empty(); run('add', { kind: 'gear', teeth: 24, by: 1, at: 40 }); run('add', { kind: 'box', teeth: 20, by: 2, at: 30 });
+      assert.deepEqual([rate(2), rate(3)], ['1/24', '1/20']); const V = F.plate(now()); assert.deepEqual([1, 2, 3].map(i => V.arbors[V.parts.get(i).arbor].dir), [1, -1, 1], 'each turns against the last');
       const a = V.parts.get(2), b = V.parts.get(3); assert(Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 22) < 1e-9, 'as far apart as their teeth say'); run('add', { kind: 'gear', teeth: 16, on: 3 }); assert.equal(rate(4), '1/20', 'on one arbor they are one');
-      assert(!C.can('fourth.add', { kind: 'gear', teeth: 24, by: 1, at: 40 }), 'two cannot stand in one place'); assert(!C.can('fourth.place', { part: 2, by: 4, at: 0 }), 'nor drive what drives it'); assert(!C.can('fourth.place', { part: 2, x: 1, y: 50 }), 'nor hang over the edge'); assert(!C.can('fourth.add', { kind: 'gear', by: 77 })); assert(!C.can('fourth.add', { kind: 'wheel' }));
-      const x = b.x; run('place', { part: 2, by: 1, at: 55 }); assert.notEqual(F.plate(now()).parts.get(3).x, x, 'what it drives goes with it'); doc.undo(); const was = JSON.stringify(now());
+      assert(no('add', { kind: 'gear', teeth: 24, by: 1, at: 40 }), 'two cannot stand in one place'); assert(no('place', { part: 2, by: 4, at: 0 }), 'nor drive what drives it'); assert(no('place', { part: 2, x: 1, y: 50 }), 'nor hang over the edge'); assert(no('add', { kind: 'gear', by: 77 })); assert(no('add', { kind: 'snail' }));
+      run('place', { part: 2, by: 1, at: 55 }); assert.notEqual(F.plate(now()).parts.get(3).x, b.x, 'what it drives goes with it'); doc.undo(); const was = JSON.stringify(now());
       run('take', { part: 2 }); assert.equal(now().parts.length, 2); assert.equal(rate(3), null, 'nothing drives it'); const c = F.plate(now()).parts.get(3); assert(Math.hypot(c.x - b.x, c.y - b.y) < 0.02, 'it stands where it stood'); doc.undo(); assert.equal(JSON.stringify(now()), was);
     },
     'fourth: every place that the hand is given is one where it fits'() {
-      for (const id of ['empty', 'lullaby', 'beat', 'apart']) { run('use', { value: id }); for (const kind of F.KINDS) for (const [x, y] of [[40, 50], [70, 30], [90, 95], [56, 56]]) { const p = F.part(kind, now().next), f = P.fit(now(), p, x, y); if (!f) continue; const s = P.set(now(), f.part); assert.equal(P.room(s, p.id), null, id + ' ' + kind); assert((P.LIMIT[kind] || 99) <= now().parts.filter(q => q.kind === kind).length || C.can('fourth.add', { kind, teeth: p.teeth, ...Object.fromEntries(['by', 'on', 'at', 'x', 'y', 'to'].filter(k => f.part[k] != null).map(k => [k, f.part[k]])), mesh: true }), id + ' ' + kind + ' can be added there'); } }
+      for (const id of ['empty', 'lullaby', 'beat', 'apart']) {
+        run('use', { value: id });
+        for (const kind of F.KINDS) for (const [x, y] of [[40, 50], [70, 30], [90, 95], [200, 56]]) {
+          const p = F.part(kind, now().next), f = P.fit(now(), p, x, y); if (!f) continue;
+          assert.equal(P.room(P.set(now(), f.part), p.id), null, id + ' ' + kind); if ((P.LIMIT[kind] || 99) <= now().parts.filter(q => q.kind === kind).length) continue;
+          const at = Object.fromEntries(['by', 'on', 'at', 'x', 'y', 'to', 'far'].filter(k => f.part[k] != null).map(k => [k, f.part[k]])); assert(C.can('fourth.add', { kind, teeth: p.teeth, ...at, mesh: true }), id + ' ' + kind + ' can be added there');
+        }
+      }
     },
-    'fourth: a cross steps, a snail has its stairs, an adder adds; steps cut, moved and filled'() {
-      run('use', { value: 'lullaby' }); const cam = of('cam'), n = cam.falls.length; run('step', { part: cam.id, turn: 0.5, high: 0.2 }); const f = of('cam').falls.at(-1); assert.equal(of('cam').falls.length, n + 1); run('restep', { part: cam.id, step: f.id, turn: 0.6 }); assert(Math.abs(F.speaks(of('cam'), of('cam').falls.at(-1)) - 0.6) < 1e-6); run('unstep', { part: cam.id, step: f.id }); assert.equal(of('cam').falls.length, n);
-      run('sound', { part: cam.id, value: 'block' }); assert.equal(of('cam').what, 'block'); assert(!C.can('fourth.sound', { part: cam.id, value: 'gong' })); const sn = of('snail').id; run('stairs', { part: sn, value: '0 3, -2 40' }); assert.deepEqual(of('snail').stairs, [0, 3, -2, 12]); assert(!C.can('fourth.stairs', { part: sn, value: '4' })); assert(!C.can('fourth.stairs', { part: sn, value: 'up down' }));
-      run('use', { value: 'apart' }); const ad = of('adder').id, V = () => { const v = F.plate(now()); return v.arbors[v.parts.get(ad).out].rate; }; assert.deepEqual(V(), { n: 31, d: 480 }, 'half of 1/16 and 1/15'); run('chain', { part: ad }); assert.deepEqual(V(), { n: 1, d: 32 }, 'one of them alone is half'); run('chain', { part: ad, from: 1 }); assert.equal(of('adder').chain, 1); assert(!C.can('fourth.chain', { part: ad, from: of('pins', 1).id }), 'not from what it drives');
+    'fourth: an adder adds, a chain carries the turn, a clutch lets one in four through, ovals come round with it, a cross steps'() {
+      run('use', { value: 'apart' }); const ad = of('adder').id; assert.equal(rate(ad, true), '31/480', 'half of 1/16 and 1/15'); run('chain', { part: ad }); assert.equal(rate(ad, true), '1/32', 'one of them alone is half');
+      run('chain', { part: ad, from: 1 }); assert.equal(of('adder').chain, 1); assert(no('chain', { part: ad, from: of('box').id }), 'not from what it drives');
+      empty(); run('add', { kind: 'chain', by: 1, at: 40, far: 60, to: 0 }); assert.equal(rate(2, true), '1/16'); run('add', { kind: 'clutch', by: 2, at: 0 }); assert.equal(rate(3, true), '1/64');
+      const V = F.plate(now()), at = s => P.turns(V, s)[V.parts.get(3).out]; assert.deepEqual([0, 16, 32, 48, 56, 64, 112, 128].map(s => +at(s).toFixed(6)), [0, 0, 0, 0, 0.5, 1, 1, 2], 'three turns stood, and the fourth let through');
+      C.exec('fourth.set', { control: 'g3.of', value: 2 }); same([of('clutch').hold, of('clutch').from], [1, 1]); assert.equal(rate(3, true), '1/32');
+      empty(); run('add', { kind: 'oval', by: 1, at: 40, to: 0 }); C.exec('fourth.set', { control: 'g2.lean', value: 40 }); const O = F.plate(now()), oval = s => P.turns(O, s)[O.parts.get(2).out]; assert.equal(+oval(16).toFixed(6), 1); assert(Math.abs(oval(4) - 0.25) > 0.05, 'pushed on within the turn: ' + oval(4));
+      empty(); run('add', { kind: 'cross', by: 1, at: 60, to: 0 }); assert.equal(rate(2, true), '1/64');
     },
     'fourth: teeth cut only where there is room; a drag is one step; any junk is a machine'() {
-      run('use', { value: 'three' }); const d = of('pins', 1), turns = d.pins.map(p => p.turn); C.exec('fourth.set', { control: 'g' + d.id + '.teeth', value: 11 }); assert.deepEqual(of('pins', 1).pins.map(p => p.turn), turns); assert.equal(rate(d.id), '1/11'); assert(!C.can('fourth.set', { control: 'g4.teeth', value: 64 }), 'too large for its place'); assert.equal(F.find(now(), 4).teeth, 32);
+      run('use', { value: 'three' }); const h = of('hammer', 1), notes = h.notes; C.exec('fourth.set', { control: 'g' + h.id + '.teeth', value: 11 }); assert.deepEqual(of('hammer', 1).notes, notes); assert.equal(rate(h.id), '1/11'); assert(no('set', { control: 'g4.teeth', value: 64 }), 'too large for its place');
       const was = JSON.stringify(now()); for (const value of [1, 5, 9]) C.exec('fourth.set', { control: 'comb.stiff', value }, { merge: 'drag' }); assert.equal(now().comb.stiff, 9); doc.undo(); assert.equal(JSON.stringify(now()), was);
-      C.exec('fourth.choose', { control: 'scale', value: 'MAJOR' }); assert.equal(now().scale, 'MAJOR'); assert.deepEqual(F.notes(now(), { low: 60 }).slice(0, 8), [60, 62, 64, 65, 67, 69, 71, 72]);
-      for (const s of [null, 7, { parts: [null, 4, { kind: 'pins', teeth: 1e9, by: 9, pins: [null, 4, { id: 2, turn: 'x', high: -3 }, { id: 2, turn: -0.25 }] }, { id: 3, on: 3 }, { id: 4, by: 5 }, { id: 5, by: 4 }, { id: 6, kind: 'adder', chain: 6 }], comb: 'x', felt: NaN }, { parts: Array.from({ length: 60 }, () => ({ kind: 'pins' })) }]) { const q = F.read(s); assert.deepEqual(F.read(q), q); assert(q.parts.length <= 16); JSON.parse(F.spec(q)); for (const w of q.parts) if (w.pins) assert.equal(new Set(w.pins.map(p => p.id)).size, w.pins.length); }
+      C.exec('fourth.choose', { control: 'lock', value: 'CHORD' }); assert.equal(now().lock, 'CHORD'); assert.equal(JSON.parse(F.spec(now())).lock, 'CHORD');
+      const junk = { parts: [null, 4, { kind: 'box', teeth: 1e9, by: 9, len: -3, notes: [null, 4, { s: 'x', n: -3 }, { s: 0, n: 1e9, v: 0, l: -1 }] }, { id: 3, on: 3 }, { id: 4, by: 5 }, { id: 5, by: 4 }, { id: 6, kind: 'adder', chain: 6 }, { kind: 'clutch', of: 1e9, hold: 1e9 }], comb: 'x', felt: NaN };
+      for (const s of [null, 7, junk, { parts: Array.from({ length: 60 }, () => ({ kind: 'box' })) }, { parts: Array.from({ length: 60 }, () => ({ kind: 'gear' })) }]) { const q = F.read(s); assert.deepEqual(F.read(q), q); assert(q.parts.length <= P.LIMIT.parts); JSON.parse(F.spec(q)); assert(q.parts.filter(p => p.kind === 'box').length < 2); }
     },
     'fourth: a place that is no number is refused, on the lab and on a track'() {
-      run('use', { value: 'tune' }); const was = JSON.stringify(now()), part = of('pins').id, p = of('pins').pins[0].id;
-      for (const turn of [NaN, Infinity, -Infinity]) { assert(!C.can('fourth.pin', { part, turn }), 'pin ' + turn); assert(!C.can('fourth.move', { part, pin: p, turn }), 'move ' + turn); assert(!C.can('fourth.place', { part, x: turn, y: 4 })); }
-      for (const more of [{ high: NaN }, { tongue: Infinity }]) assert(!C.can('fourth.move', { part, pin: p, ...more }), JSON.stringify(more)); assert.equal(JSON.stringify(now()), was);
-      const H = window.S88Hosts.get ? window.S88Hosts.get('fourth') : window.S88Hosts.HOSTS.fourth, s = F.start('tune'); for (const [k, v] of [['comb.gap', 9], ['drive.fly', -5], ['drive.weight', 1e9], ['felt', NaN]]) H.set(s, k, v); assert.deepEqual([s.comb.gap, s.drive.fly, s.drive.weight, s.felt], [0.3, 0, 4, 0]);
+      run('use', { value: 'tune' }); const was = JSON.stringify(now()), part = of('box').id;
+      for (const bad of [NaN, Infinity, -Infinity]) { assert(no('place', { part, x: bad, y: 4 })); assert(no('step', { part: of('hammer').id, step: bad })); assert(no('notes', { part, value: [{ s: bad, n: 60 }] })); } assert.equal(JSON.stringify(now()), was);
+      const Q = window.S88Hosts.get ? window.S88Hosts.get('fourth') : window.S88Hosts.HOSTS.fourth, s = JSON.parse(JSON.stringify(F.start('tune'))); for (const [k, v] of [['comb.gap', 9], ['drive.fly', -5], ['drive.weight', 1e9], ['felt', NaN]]) Q.set(s, k, v); assert.deepEqual([s.comb.gap, s.drive.fly, s.drive.weight, s.felt], [0.3, 0, 8, 5]);
     },
     'fourth: what a page did to its copy is done by the commands, in one step'() {
-      run('use', { value: 'tune' }); const page = Store.page('fourth', { moved() {} }), was = JSON.stringify(now()), s = page.now(), l = s.parts.filter(p => p.kind === 'pins');
-      l[0].pins[3].turn = 0.4; l[0].pins[3].high = 0.3; s.drive.fly = 12; l[1].pins.splice(1, 1); l[1].at = 75;
-      const acts = page.push(s); page.stop(); assert.deepEqual(acts.map(a => a[0]).sort(), ['move', 'place', 'set', 'unpin']); assert.deepEqual(now(), s); doc.undo(); assert.equal(JSON.stringify(now()), was);
+      run('use', { value: 'tune' }); const page = Store.page('fourth', { moved() {} }), was = JSON.stringify(now()), s = page.now(), h = s.parts.filter(p => p.kind === 'hammer');
+      s.parts.find(p => p.kind === 'box').notes[3].v = 40; h[0].notes.pop(); h[1].to = 120; s.drive.fly = 12;
+      const acts = page.push(s); page.stop(); assert.deepEqual(acts.map(a => a[0]).sort(), ['notes', 'notes', 'place', 'set']); assert.deepEqual(now(), s); doc.undo(); assert.equal(JSON.stringify(now()), was);
     },
-    'fourth: kept as a track\'s instrument, it holds the crank; its settings are the track\'s'() {
-      run('use', { value: 'beat' }); const n = M.song.tracks.length; run('keep'); const tr = M.song.tracks[n]; assert.equal(tr.host.id, 'fourth'); assert.deepEqual(Schema.validate(M.song), []); assert(M.song.scenes.every(x => x.pats[n] === 0), 'it turns in every scene');
-      const g = window.S88Hosts.expand(M.song), on = g.tracks.find(t => (t.inserts || []).some(i => i.fourth)); assert(on, 'the engine is given it'); assert(on.patterns.some(p => p && p.notes.some(q => q.n === 0)), 'and its crank is held');
-      C.exec('fourth.set', { control: 'drive.fly', value: 77, t: n }); assert.equal(M.song.tracks[n].host.state.drive.fly, 77); assert.notEqual(now().drive.fly, 77); C.exec('fourth.take', { part: 6, t: n }); assert.equal(M.song.tracks[n].host.state.parts.length, now().parts.length - 1);
-      doc.undo(); doc.undo(); doc.undo(); assert.equal(M.song.tracks.length, n);
+    'fourth: a part plays a track; the track moved, it goes with it; the track gone, it has its own sound again'() {
+      run('use', { value: 'beat' }); const h = of('hammer').id, n = M.song.tracks.length; C.exec('track.add', { mode: 0 }); C.exec('track.add', { mode: 3 }); assert.equal(M.song.tracks.length, n + 2);
+      run('plays', { part: of('box').id, track: n }); run('plays', { part: h, track: n + 1 }); assert.equal(of('box').voice, n); assert.equal(of('hammer').note, 36, 'a kit is struck on its first pad');
+      const spec = JSON.parse(F.spec(now())); assert.equal(spec.box.to, n); assert.equal(spec.cams[0].drum, 1); same(F.voices(now(), M.song).sort((a, b) => a - b), [n, n + 1]);
+      C.exec('track.move', { from: n, to: 0 }); assert.equal(of('box').voice, 0, 'it goes with its track'); doc.undo(); assert.equal(of('box').voice, n);
+      C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(of('box').voice, undefined); assert.equal(of('hammer').voice, n); doc.undo(); assert.equal(of('box').voice, n); run('plays', { part: h }); assert.equal(of('hammer').voice, undefined); assert(no('plays', { part: h, track: 77 }));
+    },
+    'fourth: kept as a track\'s instrument, it holds the crank; its settings are the track\'s, and its box is the track\'s pattern'() {
+      run('use', { value: 'beat' }); const n = M.song.tracks.length; run('keep'); const tr = () => M.song.tracks[n]; assert.equal(tr().host.id, 'fourth'); assert.deepEqual(Schema.validate(M.song), []); assert(M.song.scenes.every(x => x.pats[n] === 0), 'it turns in every scene');
+      const given = () => { const g = window.S88Hosts.expand(M.song), on = g.tracks.find(t => (t.inserts || []).some(i => i.fourth)); assert(on.patterns.some(p => p && p.notes.some(q => q.n === 0)), 'its crank is held'); return JSON.parse(on.inserts.find(i => i.fourth).fourth); };
+      assert.equal(given().box.pins.length, of('box').notes.length); assert.deepEqual(tr().patterns[0].notes.map(q => q.n), of('box').notes.map(q => q.n));
+      // (written in the note editor: the pattern is what is read)
+      const notes = tr().patterns[0].notes.slice(0, 2); doc.dispatch([window.S88Ops.set(['tracks', n, 'patterns', 0, 'notes'], notes)], { label: 'X' }); assert.equal(of('box', 0, n).notes.length, 2); assert(F.changed(of('box', 0, n))); assert.equal(given().box.pins.length, 2);
+      run('back', { t: n }); assert.equal(tr().patterns[0].notes.length, of('box').notes.length); assert(!F.changed(of('box', 0, n))); doc.undo(); assert.equal(tr().patterns[0].notes.length, 2, 'one step'); doc.undo();
+      assert(no('plays', { part: of('box').id, track: n, t: n }), 'not itself'); C.exec('fourth.set', { control: 'drive.fly', value: 77, t: n }); assert.equal(tr().host.state.drive.fly, 77); assert.notEqual(now().drive.fly, 77);
+      C.exec('fourth.take', { part: 6, t: n }); assert.equal(tr().host.state.parts.length, now().parts.length - 1); doc.undo(); doc.undo(); doc.undo(); assert.equal(M.song.tracks.length, n);
     },
     async 'fourth: written as notes, as late and as loud as it plays, what is struck on a track of its own'() {
-      run('use', { value: 'beat' }); const n = M.song.tracks.length, call = M.call, asked = [], keys = F.notes(now(), of('pins'));
-      // [at, meant, how, disc or cam, pin, lane, kind]: a pluck, a miss, a pluck a little late, a blow, its rattle, and one after the end
-      M.call = async (...a) => { asked.push(a); return [0.02, 0, 0.2, 0, 0, 4, 2, 0.02, 0, 0.01, 0, 1, 12, 3, 3.21, 3, 0.1, 0, 2, 3, 2, 4.05, 4, 400, 0, 2, 25, 4, 4.1, 4, 120, 0, 2, 25, 5, 8.05, 8, 40, 0, 2, 25, 4, 15.9, 16, 0.2, 0, 0, 4, 2]; };
+      run('use', { value: 'beat' }); C.exec('fourth.choose', { control: 'lock', value: 'OFF' }); const n = M.song.tracks.length, call = M.call, asked = [];
+      // [at, meant, how, which, pin, lane, kind]: a pluck, a miss, a pluck a little late, a blow, its rattle, and one after the end
+      M.call = async (...a) => { asked.push(a); return [0.02, 0, 0.2, 0, 0, 4, 2, 0.02, 0, 0.01, 0, 1, 12, 3, 3.21, 3, 0.1, 0, 2, 3, 2, 4.05, 4, 400, 0, 2, 49, 4, 4.1, 4, 120, 0, 2, 49, 5, 8.05, 8, 40, 1, 2, 49, 4, 15.9, 16, 0.2, 0, 0, 4, 2]; };
       try { await run('print'); } finally { M.call = call; }
-      assert.equal(asked[0][0], 'fourthHits'); assert.deepEqual(M.song.tracks[n].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 2, keys[4]], [3, 21, keys[3]]]); assert.equal(M.song.tracks[n + 1].mode, 3); assert.deepEqual(M.song.tracks[n + 1].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[4, 5, 36], [8, 5, 36]]);
+      const low = of('box').low, got = t => M.song.tracks[t].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]); assert.equal(asked[0][0], 'fourthHits'); assert.deepEqual(got(n), [[0, 2, low + 4], [3, 21, low + 3]]); assert.equal(M.song.tracks[n + 1].mode, 3); assert.deepEqual(got(n + 1), [[4, 5, 36], [8, 5, 38]], 'a kick, and a snare');
       assert.deepEqual(Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n, 'one step');
     },
     async 'fourth: a script builds it'() {
-      const r = await window.S88Spl.run('fourth.use value="empty"\nfourth.add kind="gear" teeth=24 by=1 at=42\nfourth.add kind="pins" teeth=15 by=2 at=80\nfourth.bare part=3\nfourth.pin part=3 turn=0.2 tongue=7 high=0.3\nfourth.set control="g3.low" value=48', A.splHost); assert(r.ok, r.error && r.error.message);
-      assert.equal(of('pins').teeth, 15); assert.equal(of('pins').pins[0].tongue, 7); assert.equal(of('pins').low, 48); assert.equal(rate(3), '1/15');
+      const r = await window.S88Spl.run('fourth.use value="empty"\nfourth.add kind="gear" teeth=24 by=1 at=42\nfourth.add kind="box" teeth=15 by=2 at=45\nfourth.notes part=3 length=15 value=[{s: 3, n: 67, l: 2, v: 90}]\nfourth.set control="g3.low" value=36', A.splHost); assert(r.ok, r.line + ': ' + r.error);
+      assert.equal(of('box').teeth, 15); assert.equal(of('box').notes[0].n, 67); assert.equal(of('box').low, 36); assert.equal(rate(3), '1/15');
     },
   };
 };

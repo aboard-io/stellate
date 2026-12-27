@@ -1,0 +1,35 @@
+# @title Leaning on the beat
+# Two ovals push the turn on and hold it back. What the first wheel turns is straight; what the ovals turn leans
+fourth.use value="empty"
+fourth.add kind="gear" teeth=24 by=1 at=45
+# the kick is straight
+fourth.add kind="hammer" teeth=16 what="skin" by=2 at=61 to=60
+fourth.set control="g3.hz" value=58
+fourth.set control="g3.pad" value=30
+fourth.notes part=3 length=16 value=[{s: 0, v: 70}, {s: 8, v: 60}, {s: 14, v: 30}]
+# the ovals: a turn each beat
+fourth.add kind="gear" teeth=32 by=2 at=357
+fourth.add kind="oval" teeth=8 by=4 at=17 to=30
+fourth.set control="g5.lean" value=22
+fourth.set control="g5.when" value=0.25
+fourth.set control="g5.out" value=8
+# a ride in eighths, and it leans
+fourth.add kind="gear" teeth=32 by=5 at=339
+fourth.add kind="hammer" teeth=16 what="ride" by=6 at=51 to=60
+fourth.set control="g7.hz" value=430
+fourth.notes part=7 length=16 value=[{s: 0, v: 70}, {s: 4, v: 76}, {s: 6, v: 44}, {s: 8, v: 64}, {s: 12, v: 78}, {s: 14, v: 46}]
+# hats on two and four
+fourth.add kind="hammer" teeth=16 what="hat" by=6 at=291 to=330
+fourth.notes part=8 length=16 value=[{s: 4, v: 74}, {s: 12, v: 78}]
+# a bass that walks with it
+fourth.add kind="gear" teeth=32 by=7 at=17
+fourth.add kind="box" teeth=32 by=9 at=355
+fourth.notes part=10 length=32 value=[{s: 0, n: 48, l: 4, v: 96}, {s: 4, n: 52, l: 4, v: 82}, {s: 8, n: 55, l: 4, v: 90}, {s: 12, n: 57, l: 4, v: 82},
+  {s: 16, n: 58, l: 4, v: 94}, {s: 20, n: 57, l: 4, v: 80}, {s: 24, n: 55, l: 4, v: 88}, {s: 28, n: 52, l: 3, v: 78},
+  {s: 30, n: 50, l: 2, v: 44}]
+# how it is set
+fourth.choose control="lock" value="SCALE"
+fourth.set control="felt" value=35
+fourth.set control="drive.weight" value=4
+fourth.set control="drive.fly" value=65
+fourth.set control="level" value=52

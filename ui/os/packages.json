@@ -390,6 +390,7 @@
     "control-surface.js",
     "lab-store.js",
     "fourth-plate.js",
+    "fourth-starts.js",
     "lab-fourth.js",
     "sextant-voice.js",
     "lab-sextant.js",

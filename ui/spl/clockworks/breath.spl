@@ -1,0 +1,25 @@
+# @title Two breaths
+# Two bellows hold the chords in turn. A rod goes slowly to and fro: join it to any control of the workstation
+fourth.use value="empty"
+fourth.add kind="gear" teeth=32 by=1 at=65
+fourth.add kind="gear" teeth=64 by=2 at=0
+# the first breath, and the second
+fourth.add kind="bellows" teeth=64 by=3 at=351 to=285
+fourth.set control="g4.voices" value=4
+fourth.notes part=4 length=64 value=[{s: 0, l: 28, v: 124}]
+fourth.add kind="bellows" teeth=64 by=4 at=11 to=330
+fourth.set control="g5.low" value=60
+fourth.notes part=5 length=64 value=[{s: 32, l: 28, v: 100}]
+# the rod: once in three bars
+fourth.add kind="rod" teeth=48 by=4 at=70 to=105
+# a few notes over it
+fourth.add kind="gear" teeth=16 by=5 at=64
+fourth.add kind="hammer" teeth=40 what="bell" by=2 at=81 to=60
+fourth.set control="g8.hz" value=1046
+fourth.notes part=8 length=40 value=[{s: 6, v: 26}, {s: 22, v: 20}, {s: 31, v: 30}]
+# how it is set
+fourth.choose control="lock" value="CHORD"
+fourth.set control="drive.fly" value=70
+fourth.set control="drive.weight" value=3
+fourth.set control="felt" value=0
+fourth.set control="level" value=90

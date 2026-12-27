@@ -34,7 +34,7 @@ if (F) {
     params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key], is = x && root.S88LabStore.kept(x, v); if (is !== undefined) put(s, x.path.join('.'), is); },
     slots: [],
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
-      const tr = F.track(F.read(state)); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      const tr = F.track(F.from(F.read(state), o.song.tracks[o.t]), o.t, o.song); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
       return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: F.held(pat.len) }) };
     } });
 }

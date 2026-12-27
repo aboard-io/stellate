@@ -6,6 +6,8 @@
 //   acts { name: (s, args, env) => nothing, or why not in plain words }: everything else, done to a copy of the state
 //   no(s, { control, value })? why a value in its range cannot be set as things stand, or ''
 //   follow(was, is)? ops on the rest of the song that go with a change of it
+//   sheet(tr), from(s, tr), into(s, tr, t)? on a track, what of the state is kept in the track's own pattern: the pattern, the state
+//     with what it says in it, and the ops that write that there
 //   rest(was, is)? the [act, args]s that make what its settings do not cover: things added, joined, taken away
 // Every lab has the acts set, choose, put too. ui/os/app/labs.js makes the commands of these. A page changes its copy and hands it
 // over (page().push): the change is found and run as the commands that make it, so the page can do nothing a script cannot.
@@ -50,14 +52,14 @@ const base = (/** @type {string} */ id, /** @type {number | undefined} */ t) => 
 const raw = (/** @type {string} */ id, /** @type {number | undefined} */ t, s = song()) => { if (!s) return undefined; if (t != null) { const h = s.tracks[t] && s.tracks[t].host; return h && h.id === id ? h.state : undefined; } return s.labs && s.labs[id]; };
 /** the state, whole, to look at (not to change: it is kept between looks): the song's, or a fresh one */
 const seen = new WeakMap(), fresh = new Map();
-const state = (/** @type {string} */ id, /** @type {number} [t] */ t) => { const l = lab(id), r = raw(id, t); if (!r) { if (!fresh.has(id)) fresh.set(id, l.fresh()); return fresh.get(id); } if (!seen.has(r)) seen.set(r, l.read(clone(r))); return seen.get(r); };
+const state = (/** @type {string} */ id, /** @type {number} [t] */ t) => { const l = lab(id), r = raw(id, t); if (!r) { if (!fresh.has(id)) fresh.set(id, l.fresh()); return fresh.get(id); } const tr = l.from && t != null ? song().tracks[t] : null, page = tr && l.sheet(tr); let k = seen.get(r); if (!k || k.page !== page) seen.set(r, k = { page, s: tr ? l.from(l.read(clone(r)), tr) : l.read(clone(r)) }); return k.s; };
 /** a state with one act done to a copy of it: { state, no: why not, or '' } */
 const change = (/** @type {string} */ id, /** @type {any} */ was, /** @type {string} */ act, args = {}, env = {}) => {
   const l = lab(id), f = l.acts[act] || COMMON[act], s = clone(was); if (!f) throw new Error('no act ' + id + '.' + act);
   const no = f(s, args, Object.assign({}, l.env ? l.env() : {}, env), l); return typeof no === 'string' ? { state: was, no } : { state: s, no: '' };
 };
 /** a state put in the song, as ops (the schema knows no lists in a lab: one whose length changes is set whole) */
-const opsTo = (/** @type {string} */ id, /** @type {any} */ next, /** @type {number} [t] */ t) => { const O = root.S88Ops, r = raw(id, t); if (r) { const b = base(id, t); return O.diff(r, next, b).map((/** @type {any} */ op) => (op.op === 'set' ? op : O.set(op.path, at(next, op.path.slice(b.length))))); } return t != null ? [] : song().labs ? [O.set(['labs', id], next)] : [O.set(['labs'], { [id]: next })]; };
+const opsTo = (/** @type {string} */ id, /** @type {any} */ next, /** @type {number} [t] */ t) => { const O = root.S88Ops, r = raw(id, t); if (r) { const b = base(id, t); const l = lab(id); return O.diff(r, next, b).map((/** @type {any} */ op) => (op.op === 'set' ? op : O.set(op.path, at(next, op.path.slice(b.length))))).concat(l.into && t != null ? l.into(next, song().tracks[t], t) : []); } return t != null ? [] : song().labs ? [O.set(['labs', id], next)] : [O.set(['labs'], { [id]: next })]; };
 /** what the rest of the song does with a change of the lab in it (the West Distributor's rack turns with its knobs), as ops */
 const follow = (/** @type {string} */ id, /** @type {any} */ was, /** @type {any} */ is, /** @type {number | undefined} */ t) => { const l = lab(id); return l.follow && t == null ? l.follow(was, is) : []; };
 /** an act on the song's state, as ops: { ops, no } */
@@ -88,20 +90,21 @@ let held = 0; if (typeof root.addEventListener === 'function') { root.addEventLi
  * run(act, args), then moved; push(state): what the page did to its copy, done by the commands; stop() */
 const page = (/** @type {string} */ id, /** @type {any} */ o) => {
   let was = /** @type {any} */ (null), key = '', when = 0, mine = false; const track = () => { const t = o.t && o.t(); return t == null ? undefined : t; }, own = () => (o.own && o.own()) || null, now = () => { const w = own(); return w ? lab(id).read(clone(w.state)) : state(id, track()); };
-  const heard = () => { if (mine || own()) return; const r = raw(id, track()); if (r !== was) { was = r; o.moved(clone(state(id, track()))); } };
+  const have = () => { const t = track(), l = lab(id), tr = l.sheet && t != null && song() && song().tracks[t]; return [raw(id, t), tr ? l.sheet(tr) : null]; };
+  const heard = () => { if (mine || own()) return; const r = have(); if (r[0] !== was[0] || r[1] !== was[1]) { was = r; o.moved(clone(state(id, track()))); } };
   // (one gesture is one step of undo; so are steps of the wheel or the keys on the same settings, until they pause. Two choices are two)
   let turned = '';
   const merge = (/** @type {[string, any][]} */ list) => { const g = held, t = Date.now(), what = list.every(([act]) => act === 'set') ? list.map(([, a]) => a.control).join() : ''; if (g) key = 'lab ' + id + ' held ' + g; else if (!/ #/.test(key) || t - when > 400 || !what || what !== turned) key = 'lab ' + id + ' #' + ++steps; when = t; turned = what; return key; };
-  const doc = root.S88Doc; if (doc) doc.listeners.push(heard); was = raw(id, track());
+  const doc = root.S88Doc; if (doc) doc.listeners.push(heard); was = have();
   return {
     now: () => clone(now()),
     run(/** @type {string} */ act, args = {}) {
       const w = own(); key = ''; if (w) { const r = change(id, lab(id).read(clone(w.state)), act, args); if (r.no) return false; w.changed(r.state); o.moved(clone(r.state)); return true; }
-      /** @type {any} */ let r; mine = true; try { r = run(id, act, args, { t: track() }); } finally { mine = false; } const done = () => { was = raw(id, track()); o.moved(clone(state(id, track()))); }; if (r && r.then) return r.then((/** @type {any} */ x) => { done(); return x; }); done(); return r;
+      /** @type {any} */ let r; mine = true; try { r = run(id, act, args, { t: track() }); } finally { mine = false; } const done = () => { was = have(); o.moved(clone(state(id, track()))); }; if (r && r.then) return r.then((/** @type {any} */ x) => { done(); return x; }); done(); return r;
     },
     push(/** @type {any} */ is) {
       const w = own(); if (w) { w.changed(is); return []; }
-      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const m = merge(list), D = root.S88Doc; D.begin(); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(); } was = raw(id, track()); return list;
+      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const m = merge(list), D = root.S88Doc; D.begin(); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(); } was = have(); return list;
     },
     stop() { if (doc) { const i = doc.listeners.indexOf(heard); if (i >= 0) doc.listeners.splice(i, 1); } },
   };

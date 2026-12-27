@@ -1,0 +1,31 @@
+# @title A beat
+# A whole kit, and a bass in a box. The tick is uneven, so every second sixteenth is late
+fourth.use value="empty"
+fourth.add kind="gear" teeth=24 by=1 at=42
+# the kick
+fourth.add kind="hammer" teeth=16 what="skin" by=2 at=76 to=60
+fourth.set control="g3.hz" value=56
+fourth.set control="g3.pad" value=25
+fourth.notes part=3 length=16 value=[{s: 0, v: 100}, {s: 7, v: 46}, {s: 10, v: 84}]
+fourth.add kind="gear" teeth=48 by=2 at=6
+# the snare
+fourth.add kind="hammer" teeth=16 what="snare" by=4 at=62 to=15
+fourth.notes part=5 length=16 value=[{s: 4, v: 92}, {s: 12, v: 96}, {s: 15, v: 34}]
+fourth.add kind="gear" teeth=32 by=4 at=345
+# hats, shut and open: one pair
+fourth.add kind="hammer" teeth=16 what="hat" by=6 at=65 to=60
+fourth.notes part=7 length=16 value=[{s: 0, v: 60}, {s: 2, v: 34}, {s: 4, v: 54}, {s: 6, v: 34}, {s: 8, v: 60}, {s: 10, v: 34}, {s: 12, v: 54}]
+fourth.add kind="hammer" teeth=16 what="openhat" by=6 at=343 to=345
+fourth.notes part=8 length=16 value=[{s: 14, v: 60}]
+fourth.add kind="gear" teeth=40 by=7 at=29
+# the bass
+fourth.add kind="box" teeth=16 by=9 at=350
+fourth.notes part=10 length=16 value=[{s: 0, n: 48, l: 3, v: 114}, {s: 3, n: 51, l: 2, v: 62}, {s: 6, n: 48, l: 2, v: 74}, {s: 7, n: 58, l: 2, v: 40},
+  {s: 10, n: 55, l: 3, v: 88}, {s: 11, n: 60, l: 2, v: 40}, {s: 13, n: 51, l: 2, v: 62}, {s: 14, n: 53, l: 2, v: 74}]
+# how it is set
+fourth.choose control="lock" value="SCALE"
+fourth.set control="drive.fly" value=20
+fourth.set control="drive.error" value=90
+fourth.set control="drive.weight" value=4
+fourth.set control="felt" value=45
+fourth.set control="level" value=61

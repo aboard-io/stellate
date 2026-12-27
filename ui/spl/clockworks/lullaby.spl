@@ -1,0 +1,26 @@
+# @title Lullaby
+# A tune over a slow bass, a bell that comes round in three beats against its four, and air under it. The notes are drawn to the chords of the song
+fourth.use value="empty"
+# a gear on the first wheel, and a wide one to make room
+fourth.add kind="gear" teeth=24 by=1 at=41
+fourth.add kind="gear" teeth=40 by=2 at=0
+# the box: two bars
+fourth.add kind="box" teeth=32 by=3 at=20
+fourth.notes part=4 length=32 value=[{s: 0, n: 48, l: 6, v: 95}, {s: 0, n: 72, l: 2, v: 55}, {s: 2, n: 76, l: 2, v: 38}, {s: 4, n: 79, l: 2, v: 46},
+  {s: 6, n: 84, l: 2, v: 40}, {s: 8, n: 60, l: 4, v: 70}, {s: 8, n: 79, l: 2, v: 36}, {s: 10, n: 76, l: 2, v: 38},
+  {s: 12, n: 86, l: 2, v: 50}, {s: 14, n: 84, l: 2, v: 36}, {s: 16, n: 55, l: 6, v: 90}, {s: 16, n: 79, l: 2, v: 46},
+  {s: 18, n: 76, l: 2, v: 36}, {s: 20, n: 84, l: 2, v: 44}, {s: 22, n: 79, l: 2, v: 36}, {s: 24, n: 60, l: 4, v: 68},
+  {s: 26, n: 76, l: 2, v: 40}, {s: 28, n: 74, l: 2, v: 38}, {s: 30, n: 72, l: 2, v: 34}]
+# a bell on 24 teeth: a bar and a half
+fourth.add kind="hammer" teeth=24 what="bell" by=3 at=87 to=75
+fourth.set control="g5.hz" value=784
+fourth.set control="g5.pad" value=30
+fourth.notes part=5 length=24 value=[{s: 4, v: 34}, {s: 18, v: 50}]
+# a slow wheel under a bellows: a breath every two bars
+fourth.add kind="gear" teeth=32 by=4 at=8
+fourth.add kind="bellows" teeth=64 by=6 at=359 to=345
+fourth.notes part=7 length=64 value=[{s: 0, l: 26, v: 80}, {s: 32, l: 26, v: 64}]
+# how it is set
+fourth.choose control="lock" value="CHORD"
+fourth.set control="drive.weight" value=2.6
+fourth.set control="level" value=62

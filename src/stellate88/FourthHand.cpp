@@ -229,6 +229,7 @@ struct Unit::State {
         float power() const { return plates() ? plate.power() : !skins() ? struck.power() : skin.power() + wires.left * wires.left; }
     } anvil[CAMS];
     Reed reed[BELLOWS][REEDS];
+    float flow = 1;                          // how much air the train pumps
     // what the block that comes has been given already (ahead): how the crank is, and where the works are
     struct Turn { int on = 0, off = 0; bool turns = false, loose = false; double inc = 0, p = 0; } now;
     bool moved = false, wasHeld = false;
@@ -417,7 +418,8 @@ struct Unit::State {
         }
         for (int i = 0; i < TONGUES; ++i) on(i, 0);
         for (int k = 0; k < CAMS; ++k) struck(k, 0);
-        for (auto& row : reed) for (Reed& o : row) o.wind = o.goal;
+        for (auto& row : reed) for (int i = 0; i < REEDS; ++i) { row[i].wind = row[i].goal; row[i].at = 0.37f * float(i); }
+        flow = 1;
         // (they are heard on the block's first sample)
         for (int k = hairs; k-- > 0;) train.sooner(hair[k], p);
         hold();
@@ -536,8 +538,11 @@ struct Unit::State {
     void sound(const Spec& s, float* L, float* R, int n) {
         const float glide = 1 - s88m::exp(float(-1 / (0.02 * sr)));
         const float swell = 1 - s88m::exp(float(-1 / (0.045 * sr)));
+        // (a train at a third of its pace pumps all they need; one that stands, none)
+        const float pumps = std::clamp(float(train.speed[0] * FIRST / (0.3 * PACE)), 0.f, 1.f), lag = 1 - s88m::exp(float(-1 / (0.3 * sr)));
         bool bad = false;
         for (int x = 0; x < n; ++x) {
+            flow += (pumps - flow) * lag;
             level += (s.level - level) * glide;
             wood += (s.board - wood) * glide;
             const float shaken = lastBoard * lend;
@@ -549,7 +554,7 @@ struct Unit::State {
                 r += v * t.right;
             }
             for (int c = 0; c < CAMS; ++c) if (works.cam[c].arbor >= 0) d += anvil[c].run();
-            for (int k = 0; k < BELLOWS; ++k) if (works.bellow[k].arbor >= 0) for (Reed& o : reed[k]) if (o.wind > 0 || o.goal > 0) d += 0.13f * o.run(swell);
+            for (int k = 0; k < BELLOWS; ++k) if (works.bellow[k].arbor >= 0) for (Reed& o : reed[k]) if (o.wind > 0 || o.goal > 0) d += 0.13f * o.run(swell, flow);
             lastBoard = board.run(force + d * STAND);
             const float b = lastBoard * wood * 2.4f + d, near = 1.25f - 0.75f * wood;
             l = (l * near + b) * 0.42f * level;

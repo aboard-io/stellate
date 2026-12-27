@@ -1,0 +1,28 @@
+# @title Drifting apart
+# Two trains, 16 and 15, meet in an adder: what it turns is a hair quicker than the bar, and slips along it
+fourth.use value="empty"
+fourth.add kind="gear" teeth=24 by=1 at=40
+# sixteen teeth, and fifteen
+fourth.add kind="gear" teeth=20 by=2 at=359
+fourth.add kind="gear" teeth=15 by=3 at=45
+# half of one and half of the other
+fourth.add kind="adder" teeth=16 by=3 at=344
+fourth.chain part=5 from=4
+# the box slips against the drum
+fourth.add kind="box" teeth=16 by=5 at=48
+fourth.notes part=6 length=16 value=[{s: 0, n: 45, l: 4, v: 80}, {s: 2, n: 62, l: 2, v: 48}, {s: 4, n: 53, l: 2, v: 62}, {s: 6, n: 65, l: 2, v: 40},
+  {s: 8, n: 50, l: 4, v: 72}, {s: 10, n: 64, l: 2, v: 46}, {s: 12, n: 57, l: 2, v: 56}, {s: 13, n: 67, l: 2, v: 40},
+  {s: 14, n: 58, l: 2, v: 44}]
+fourth.add kind="gear" teeth=48 by=2 at=78
+# which stays in the bar
+fourth.add kind="hammer" teeth=32 what="tom" by=7 at=1 to=30
+fourth.set control="g8.hz" value=92
+fourth.set control="g8.pad" value=30
+fourth.notes part=8 length=32 value=[{s: 0, v: 58}, {s: 20, v: 36}]
+fourth.add kind="hammer" teeth=16 what="block" by=8 at=319 to=315
+fourth.notes part=9 length=16 value=[{s: 4, v: 34}, {s: 12, v: 44}]
+# how it is set
+fourth.choose control="lock" value="SCALE"
+fourth.set control="felt" value=4
+fourth.set control="drive.weight" value=2.4
+fourth.set control="level" value=40

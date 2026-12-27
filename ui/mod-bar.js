@@ -10,7 +10,8 @@ const W = window, M = W.S88, V = W.S88Movers, L = W.S88ModLive, P = W.S88Plain, 
 const WIDE = 36, HIGH = 18, POINTS = 36;
 const NS = 'http://www.w3.org/2000/svg';
 /** the small pictures of what is no wave */
-const SIGNS = { 1: 'M2 15L9 3l5 6h12l8 6', 9: 'M2 15L6 3l8 5h12l8 7', 5: 'M18 2v11M12 8l6 6 6-6M8 17h20', 6: 'M4 3h28v12H4zM13 15V9M23 15V9', 7: 'M13 2h10v14H13zM13 7h10M13 11h10', 15: 'M18 1v6M14 4l4 4 4-4M6 12c6 5 18 5 24 0', 8: 'M8 3h12v12H8zM12 7h.01M16 11h.01M24 6h6M24 12h6' };
+const SIGNS = { 1: 'M2 15L9 3l5 6h12l8 6', 9: 'M2 15L6 3l8 5h12l8 7', 5: 'M18 2v11M12 8l6 6 6-6M8 17h20', 6: 'M4 3h28v12H4zM13 15V9M23 15V9', 7: 'M13 2h10v14H13zM13 7h10M13 11h10', 15: 'M18 1v6M14 4l4 4 4-4M6 12c6 5 18 5 24 0', 8: 'M8 3h12v12H8zM12 7h.01M16 11h.01M24 6h6M24 12h6',
+  30: 'M9 3a6 6 0 1 0 .01 0M12 6l14 4M26 6h7v8h-7z' };
 
 W.S88ModBar = g => {
 const { U } = g, D = W.S88ModDrag(g), chips = new Set();

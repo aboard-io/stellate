@@ -363,11 +363,12 @@ struct Plate {
 };
 
 // A reed of the bellows: a tongue that the wind opens and shuts, so a wave with an edge, and a soft one when there is little wind
-struct Reed {
+struct Reed { // (the train pumps the air: where it stands, the wind runs out)
     float at = 0, step = 0, wind = 0, goal = 0, low = 0, soft = 0.1f;
-    float run(float glide) {
-        wind += (goal - wind) * glide;
-        if (wind < 1e-5f && goal == 0) { wind = low = 0; return 0; }
+    // GLIDE: how fast the wind follows; FLOW: what the pump gives of it, 0 to 1
+    float run(float glide, float flow) {
+        wind += (goal * flow - wind) * glide;
+        if (wind < 1e-5f && goal * flow < 1e-5f) { wind = low = 0; return 0; }
         at += step;
         if (at >= 1) at -= 1;
         // (the edge rounded over a sample either side)
