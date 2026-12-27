@@ -61,13 +61,13 @@
       "to": "model/electric/tonewheel-organ",
       "why": "the same machine as a model, wheel by wheel"
     },
-    { "to": "synth/digital/k5", "why": "sines added up again, fifty years on" },
+    { "to": "synth/digital/sixteen-harmonics", "why": "sines added up again, fifty years on" },
     { "to": "synth/prehistory/ondes", "why": "stops of another kind" }
   ],
   "history": {
     "text": [
       {
-        "say": "Laurens Hammond made clocks. He patented the organ in 1934, on an idea that Thaddeus Cahill had already tried at the size of a railway carriage.",
+        "say": "A maker of clocks patented the organ in 1934, on an idea that Thaddeus Cahill had already tried at the size of a railway carriage.",
         "sure": "known",
         "from": [0, 1]
       },

@@ -41,11 +41,15 @@ function stir() {
   next(now);
 }
 function each(look) { looks.add(look); stir(); return () => looks.delete(look); }
+/** ms: a box that is not on the page by then never will be. (A page made again between two frames has boxes that no frame saw, and each
+ *  would hold all that it was in for ever: tests/browser/moves.mjs) */
+const SOON = 10000;
 function on(box, look, gone) {
+  const made = performance.now();
   let seen = false;
   const off = each(now => {
     if (box.isConnected) { seen = true; return look(now); }
-    if (seen) { off(); gone?.(); }
+    if (seen || performance.now() - made > SOON) { off(); gone?.(); }
     return false;
   });
   return off;
@@ -75,7 +79,8 @@ function alone(e) {
 /** all at once and before anything is moved, or the page would be laid out for each of them. At rest nobody is asked what is shown */
 function ask(now) {
   if (now - asked < ASKS) return;
-  asked = now;
+  // (after a rest the first frame asks: what was hidden can be in front again)
+  asked = now < until ? now : -ASKS;
   for (const [box, b] of boxes) if (!box.isConnected) { boxes.delete(box); watch.unobserve(box); } else if (now < until) b.shown = box.checkVisibility?.({ visibilityProperty: true }) ?? true;
 }
 /** px: a line at the edge of its box is seen whole */
@@ -85,7 +90,13 @@ function pen(after) {
   let wide = 0, high = 0, dots = 1, lines = [];
   cv.setAttribute('aria-hidden', 'true');
   Object.assign(cv.style, { position: 'absolute', left: -BESIDE + 'px', top: -BESIDE + 'px', pointerEvents: 'none' });
+  /** as many dots as the screen has there, which can be another screen now. (A dot of it is a dot of the screen) */
+  const size = () => {
+    dots = root.devicePixelRatio || 1;
+    for (const [k, long] of [['width', wide], ['height', high]]) { cv[k] = wide ? Math.ceil((long + 2 * BESIDE) * dots) : 0; cv.style[k] = cv[k] / dots + 'px'; }
+  };
   const draw = (now = lines) => {
+    if (wide && dots !== (root.devicePixelRatio || 1)) size();
     if (!now.length && !lines.length || !wide) { lines = now; return; }
     lines = now;
     const d = dots;
@@ -103,9 +114,7 @@ function pen(after) {
   // (its size is told, and never asked for: that would lay the page out in the middle of a frame)
   const told = new ResizeObserver(([q]) => {
     ({ width: wide, height: high } = q.contentRect);
-    dots = root.devicePixelRatio || 1;
-    // (a dot of it is a dot of the screen)
-    for (const [k, long] of [['width', wide], ['height', high]]) { cv[k] = wide ? Math.ceil((long + 2 * BESIDE) * dots) : 0; cv.style[k] = cv[k] / dots + 'px'; }
+    size();
     draw();
   });
   after.after(cv);

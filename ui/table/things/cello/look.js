@@ -81,16 +81,16 @@ S88TableLook('cello', {
   },
   draw(P, t) {
     const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0);
-    P.part('foot', 'wood', 'walnut'); P.part('spike', 'metal', 'steel'); P.part('post', 'metal', 'steel'); P.part('pillar', 'metal', 'steel');
+    P.part('foot', 'walnut'); P.part('spike', 'springSteel'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
     P.in({ y: shake * 0.35 }, () => {
       const hum = [Math.min(0.5, sings(s) * 0.5)];
-      P.part('top', 'lacquer', VARNISH, { how: hum }); P.part('purfling', 'wood', EBONY); P.part('gut', 'enamel', EBONY); P.part('back', 'lacquer', DARK); P.part('ribs', 'lacquer', DARK); P.part('cuts', 'wood', [0.16, 0.07, 0.03]); P.part('inside', 'wood', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); P.part('neck', 'lacquer', DARK); P.part('scroll', 'lacquer', DARK); P.part('board', 'lacquer', EBONY); P.part('nut', 'lacquer', EBONY); P.part('tail', 'lacquer', EBONY); P.part('bridge', 'wood', [0.62, 0.44, 0.24]);
+      P.part('top', 'shellac', VARNISH, { how: hum }); P.part('purfling', 'ebony'); P.part('gut', 'enamel', EBONY); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
       // ---- the strings: to the nut, or to where a finger holds one down
       const down = f => heldAt(s, f), at = 1 - Math.pow(2, -stop / 12);
       for (let i = 0; i < 4; ++i) {
-        const g = pegAt(i), d = g[0]; P.in({ x: d * 1.4, y: g[1], z: g[2], turn: d > 0 ? 0 : PI }, () => { const how = { roll: t.v(PEGS[i]) * 0.5 }; P.part('peg', 'lacquer', EBONY, how); P.part('thumb', 'lacquer', t.taken === PEGS[i] ? [0.45, 0.68, 1] : 'blue', how); });
-        if (gone(i)) { const n = atNut(i), b = atBridge(i); P.part('curl', 'metal', 'steel', { x: b[0], y: b[1], z: b[2] - 1, turn: i }); P.part('curl', 'metal', 'steel', { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * (i - 1.5), turn: i }); beam(P, 'string', 'metal', 'steel', b, [across(i) * 1.1, 31, FRONT + 5.6], undefined, THICK[i]); continue; } // (it snapped)
-        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'metal', 'steel', p, q, undefined, THICK[i]);
+        const g = pegAt(i), d = g[0]; P.in({ x: d * 1.4, y: g[1], z: g[2], turn: d > 0 ? 0 : PI }, () => { const how = { roll: t.v(PEGS[i]) * 0.5 }; P.part('peg', 'ebony', null, how); P.part('thumb', 'lacquer', t.taken === PEGS[i] ? [0.45, 0.68, 1] : 'blue', how); });
+        if (gone(i)) { const n = atNut(i), b = atBridge(i); P.part('curl', 'springSteel', null, { x: b[0], y: b[1], z: b[2] - 1, turn: i }); P.part('curl', 'springSteel', null, { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * (i - 1.5), turn: i }); beam(P, 'string', 'springSteel', null, b, [across(i) * 1.1, 31, FRONT + 5.6], undefined, THICK[i]); continue; } // (it snapped)
+        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
         const swung = f => [b[0] + (end[0] - b[0]) * f + wave * Math.sin(PI * f) * Math.sin(t.secs * 83 + i), b[1] + (end[1] - b[1]) * f, b[2] + (end[2] - b[2]) * f];
         if (wave > 0.004) for (let j = 0; j < 4; ++j) line(j ? swung(j / 4) : b, j < 3 ? swung((j + 1) / 4) : end); else line(b, end);
         if (held) line(end, nut); line(b, [across(i) * 1.1, 31, FRONT + 5.6]);
@@ -106,7 +106,7 @@ S88TableLook('cello', {
         for (let i = 0; i < 4; ++i) { k.f[i] += ((i === which ? 0 : 1) - k.f[i]) * quick; P.part('finger', 'rubber', 'red', { y: (1.5 - i) * 1.9, z: k.f[i] * 1.1, x: 0.4 * k.f[i], size: [1 - wide_ / 4.6, 1, 1] }); }
       })); // (the hand is behind the neck, and where the body begins, over it)
       { const q = [4.6 - wide_, (k.n - 1.5) * 1.9, -3.3], H = [y[0] + q[0] * Math.cos(round) - q[2] * Math.sin(round), y[1] + q[1], y[2] + q[0] * Math.sin(round) + q[2] * Math.cos(round)], A = POST, E = elbow(A, H, [0.9, 0.1, 0.1], REACH);
-        beam(P, 'arm', 'metal', 'steel', A, E, undefined, 0.7); beam(P, 'arm', 'metal', 'steel', E, H, undefined, 0.7); for (const j of [A, E, H]) P.part('joint', 'rubber', 'black', { x: j[0], y: j[1], z: j[2], size: 0.75 }); }
+        beam(P, 'arm', 'springSteel', null, A, E, undefined, 0.7); beam(P, 'arm', 'springSteel', null, E, H, undefined, 0.7); for (const j of [A, E, H]) P.part('joint', 'rubber', 'black', { x: j[0], y: j[1], z: j[2], size: 0.75 }); }
       for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.62; P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
       { const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 }; P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how); }
       // ---- what hands have done to it
@@ -115,17 +115,17 @@ S88TableLook('cello', {
         else if (what === 'cut') { const p = front(where / 100), w = Math.min(much, 2 * wide(1 - where / 100)); for (let i = 0; i < 9; ++i) { const x = (i - 4) / 9 * w, u = 1 - where / 100; P.part('slit', 'flat', 'black', { x, y: p[1], z: FRONT + arch(u, x / (wide(u) || 1)) + 0.1, size: [w / 9 + 0.1, 1, 1] }); } P.part('wedge', 'wood', 'blue', { y: p[1], z: p[2] + 0.9 }); }
         else sand += much;
       }
-      if (sand) { const h = Math.min(25, sand), y0 = LOW + 5; P.part('port', 'glass', [0.85, 0.92, 0.95], { x: 14.6, y: y0 + 13, z: FRONT + 1.4 }); P.part('sandy', 'felt', [0.62, 0.47, 0.25], { x: 14.6, y: y0 + h / 2, z: FRONT + 1.3, size: [1, h, 1] }); P.in({ x: 8, y: BRIDGE + 5, z: FRONT + 1.6, roll: 0.5 }, () => { P.part('funnel', 'metal', 'brass'); P.part('rim', 'rubber', 'blue'); }); }
+      if (sand) { const h = Math.min(25, sand), y0 = LOW + 5; P.part('port', 'glass', [0.85, 0.92, 0.95], { x: 14.6, y: y0 + 13, z: FRONT + 1.4 }); P.part('sandy', 'felt', [0.62, 0.47, 0.25], { x: 14.6, y: y0 + h / 2, z: FRONT + 1.3, size: [1, h, 1] }); P.in({ x: 8, y: BRIDGE + 5, z: FRONT + 1.6, roll: 0.5 }, () => { P.part('funnel', 'brass'); P.part('rim', 'rubber', 'blue'); }); }
     });
     // ---- the arm and what it draws
     const c = bowAt(t), a = lean(t), F = frog(t), S = SHOULDER, E = elbow(S, F), g = guideAt(t);
     P.in({ x: c[0], y: c[1], z: c[2], turn: a }, () => P.in({ tip: PI }, () => {
-      if (bow === 2) { P.part('blade', 'metal', 'steel'); P.part('teeth', 'metal', 'steel'); }
-      else if (bow) P.part('bare', 'lacquer', DARK);
-      else P.in(LEANT(-1), () => { P.part('stick', 'lacquer', DARK); P.part('hair', 'paper', 'paper'); P.part('frog', 'lacquer', EBONY, { x: MIDDLE - 3.4 }); });
+      if (bow === 2) { P.part('blade', 'springSteel'); P.part('teeth', 'springSteel'); }
+      else if (bow) P.part('bare', 'rosewood', DARK);
+      else P.in(LEANT(-1), () => { P.part('stick', 'rosewood', DARK); P.part('hair', 'horsehair'); P.part('frog', 'ebony', null, { x: MIDDLE - 3.4 }); });
     }));
     if (bow < 2) P.in({ x: g[0], y: g[1], z: g[2], turn: a }, () => P.in(bow ? {} : LEANT(1), () => P.part('guide', 'rubber', 'blue')));
-    P.part('clasp', 'rubber', 'black', { x: F[0], y: F[1], z: F[2] }); beam(P, 'arm', 'metal', 'steel', S, E); beam(P, 'arm', 'metal', 'steel', E, F); P.part('joint', 'rubber', 'black', { x: E[0], y: E[1], z: E[2] }); P.part('joint', 'rubber', 'blue', { x: S[0], y: S[1], z: S[2] });
+    P.part('clasp', 'rubber', 'black', { x: F[0], y: F[1], z: F[2] }); beam(P, 'arm', 'springSteel', null, S, E); beam(P, 'arm', 'springSteel', null, E, F); P.part('joint', 'rubber', 'black', { x: E[0], y: E[1], z: E[2] }); P.part('joint', 'rubber', 'blue', { x: S[0], y: S[1], z: S[2] });
     P.light(0, BRIDGE, 26, 40, 'sound', told ? Math.min(0.18, t.told[9] * 0.25) : 0);
   },
   /** what a hand can take hold of: the guide on the bow, the arm's shoulder (what it holds), the pegs, the mute, the body, and what lies on it */

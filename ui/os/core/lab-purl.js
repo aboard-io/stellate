@@ -12,12 +12,14 @@
 const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, mod } = K;
 const KINDS = 'kpsotc', WIDE = 16, HIGH = 21, LADDERS = 8, ROWS = 99999, YARN = [0, 7, -7];
 /** @type {any} */ const NAMES = { k: 'purl-k', p: 'purl-p', s: 'purl-s', o: 'purl-o', t: 'purl-t', c: 'purl-c' };
+// <spl purl> made by tools/content.mjs from ui/spl/rooms/purl.spl: change it there
 const PRESETS = [
   { id: 'cable', say: 'purl-p-cable', make: () => ({ seed: 4, cast: [0, 4, 7, 9, 7, 4, 2, 4], chart: ['kkkkpkkp', 'kckkpkkp', 'kkkkpkkp', 'kkckpkop'], gauge: 2, flat: 0, lean: 0, climb: 0, yarns: 1, stripe: 2 }) },
   { id: 'rib', say: 'purl-p-rib', make: () => ({ seed: 1, cast: [0, 0, 4, 0, 7, 4, 0, 9, 7, 4, 2, 4], chart: ['kkpp', 'kkpp', 'kspp', 'kkpc'], gauge: 1, flat: 0, lean: 1, climb: 0, yarns: 2, stripe: 4 }) },
   { id: 'lace', say: 'purl-p-lace', make: () => ({ seed: 16, cast: [0, 7, 4, 9, 11, 7, 14, 9], chart: ['koksk', 'kkoks', 'sktko', 'kokks'], gauge: 2, flat: 1, lean: 1, climb: 1, yarns: 2, stripe: 3 }) },
   { id: 'moss', say: 'purl-p-moss', make: () => ({ seed: 30, cast: [0, 2, 4, 7, 9, 7, 4], chart: ['kp', 'pk', 'kp', 'pc'], gauge: 1, flat: 1, lean: 0, climb: 2, yarns: 3, stripe: 2 }) },
 ];
+// </spl>
 const chartOf = (/** @type {any} */ l) => { const q = (Array.isArray(l) ? l : []).slice(0, 8).map(r => [...String(r)].filter(c => KINDS.includes(c)).join('').slice(0, WIDE)).filter(Boolean); if (!q.length) return ['k']; const w = Math.max(...q.map(r => r.length)); return q.map(r => r.padEnd(w, 'k')); };
 /** what is worked at row r, column c */
 const kindAt = (/** @type {any} */ s, /** @type {number} */ r, /** @type {number} */ c) => { const row = s.chart[r % s.chart.length]; return row[mod(c - s.lean * r, row.length)]; };

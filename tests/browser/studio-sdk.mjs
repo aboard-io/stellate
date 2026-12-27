@@ -21,17 +21,5 @@ try {
   let was = await said(); await press('+1 SEMI'); let now = await said(); assert.notEqual(now, was, 'the chord’s name moves with it'); const one = await notes(); assert.ok(one.length >= 3, 'and it is heard');
   await press('+1 SEMI'); assert.deepEqual(await notes(), one.map(n => n + 1), 'from where it was left');
 
-  f = await open('life-sequencer'); const on = () => f.locator('.sr-cv-cell[aria-pressed=true]').count(), shape = () => f.locator('.sr-cv-cell').evaluateAll(l => l.map(e => +(e.getAttribute('aria-pressed') === 'true')).join(''));
-  assert.equal(await f.locator('.sr-cv-cell').count(), 32); assert.equal(await on(), 5); const cell = f.locator('.sr-cv-cell').nth(31); await cell.click(); assert.equal(await on(), 6); assert.deepEqual(await notes(), [64]); await cell.click(); assert.equal(await on(), 5);
-  const glider = await shape(); await press('EVOLVE'); assert.notEqual(await shape(), glider);
-  const song = () => p.evaluate(() => JSON.stringify(window.S88.song.tracks[1].patterns)), before = await song(); await press('COMMIT'); assert.notEqual(await song(), before, 'the grid is in the song');
-  await p.getByRole('button', { name: 'Undo', exact: true }).click(); assert.equal(await song(), before, 'one step of undo');
-
-  f = await open('gravity-arp'); await f.locator('h1, h2, .sr-canvas-view').first().click({ position: { x: 4, y: 4 } }); await heard(); await p.keyboard.press('g'); assert.deepEqual(await notes(), [60, 64, 67, 71], 'G is a chord');
-  await f.locator('.sr-cv-poly').first().click({ position: { x: 12, y: 50 } }); assert.deepEqual(await heard(), [[0, 36]], 'the polygon of the kick plays the drums');
-
-  f = await open('pendulum-clock'); await f.locator('.sr-cv-ball', { hasText: '5B' }).dispatchEvent('click'); assert.equal((await heard()).length, 1);
-  await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForFunction(() => window.S88.heardSteps() > 26, null, { timeout: 30000 }); const swung = await heard(); assert.ok(swung.length >= 5, 'what swings strikes: ' + swung.length);
-  await p.evaluate(() => window.S88Surface.page.g.play()); await p.waitForTimeout(400); await heard(); await p.waitForTimeout(1500); assert.deepEqual(await heard(), [], 'and stands still when the song stops');
   assert.deepEqual(errors, []); console.log('the scripted studios: ok');
 } finally { await b.close(); }

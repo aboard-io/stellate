@@ -461,7 +461,7 @@ A studio here is a set of tools that work the way a room of equipment did before
 | Studio | Tools | Keyboard | Pieces |
 |---|---|---|---|
 | THE TAPE STUDIO | TAPE LOOP, WOW AND FLUTTER, GENERATION LOSS | VARISPEED | TAPE STUDY, SPLICE STUDY |
-| THE OSCILLATOR STUDIO | OSCILLATOR BANK, WOBBULATOR, RING MODULATOR, OCTAVE FILTERS, ECHO CHAMBER, PLATE | | OSCILLATOR STUDY |
+| THE ECHO ROOM | ECHO CHAMBER, PLATE | | |
 | THE GRANULAR OSCILLATOR | GRAIN CLOUD | GRAINS | GRAIN STUDY, GRAIN KEYS |
 
 Each tool is an effect written in SPL, `ui/spl/studios/tool-*.spl`. Putting one on a track adds it to the song's designs and to the track's inserts as `USER`. A song has at most 64 designs. An audio track takes none.
@@ -511,10 +511,6 @@ SIZE and DENSITY are in equal ratios along their knobs. A voice has at most 32 g
 ### 56.3 The cards' keyboards: VARISPEED and GRAINS
 
 `studio.keys` makes the chosen recording, or `group`, the sound of the track. VARISPEED is a `SAMPLE` operator that follows the keys, so a higher key is shorter as well as higher. GRAINS is the operator of 56.2. A drum or audio track becomes POLY first. The other operators and the filter are off. It is one step to undo.
-
-### 56.4 The OSCILLATOR BANK's squares
-
-The bank has five sine waves, three square waves and noise. The squares are the pulse of the design's `VCO` node, which rounds its edges so that they do not alias.
 
 ### 56.5 The splice by hand
 

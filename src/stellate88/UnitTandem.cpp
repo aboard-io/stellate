@@ -11,12 +11,12 @@ constexpr Chip CHIP_LATE = { 3, .015, 1e9, 3.5, 1.1, .03, 0 }; // (its bends cho
 
 struct Tandem : MonoUnit {
     enum { Tune, Bend, Glide, Freq1, Freq2, Sync, Width, Wave1, Vol1, Wave2, Vol2, Third, ThirdIs, Low, Version, Cut, Res, EnvAmt, LfoAmt, StepAmt, Keys, A, D, S, R, Swell, Fade, By, Rate, PitchLfo, PitchStep, SyncEnv, WidthLfo, Lag, Volume, Split, In_ };
-    Vco a, b; RingFilter ring; TransistorLadder ladder; FilterChip chip; Contour env, ar; Slow lfo; Lead low; Slew v1, v2, v3, k, vol, d; double inc1 = 0, inc2 = 0, to1 = 0, to2 = 0, g = 0, gTo = 0, f1 = 0, f2 = 0, cut = 9, eA = 0, lA = 0, sA = 0, keys = 0, pL = 0, pS = 0, sE = 0, wL = 0, lfoStep = 0, thrown = 0, held = 0, lag = 1, width = 0, p1 = 0, p2 = 0; int version = 0, was = 0, third = 0; double turned = 1; bool sync = false, byAr = false, split = true;
+    Vco a, b; RingFilter ring; TransistorLadder ladder; FilterChip chip; Contour env, ar; Slow lfo; Lead low; Slew v1, v2, v3, k, vol, d, sq1, sq2, which, door; double inc1 = 0, inc2 = 0, to1 = 0, to2 = 0, g = 0, gTo = 0, f1 = 0, f2 = 0, cut = 9, eA = 0, lA = 0, sA = 0, keys = 0, pL = 0, pS = 0, sE = 0, wL = 0, lfoStep = 0, thrown = 0, held = 0, lag = 1, width = 0, p1 = 0, p2 = 0; int version = 0, was = 0, third = 0; double turned = 1; bool sync = false, byAr = false, split = true;
     void reset() override { anew(*this); rest(); a = b = Vco(); b.ph = .6; drift[0].reset(61, 2.5); drift[1].reset(73, 2.5); ring = RingFilter(); ring.gain = 300; ring.lean = .04; ring.room = 2.2; ring.swing = 3; ring.grip = .5; ladder = TransistorLadder(); ladder.lean = .03; ladder.fb.set(0, TAU * 4, 2 * sr); chip.reset(); env = ar = Contour(); env.over = ar.over = 1.4; lfo = Slow(); lfo.d.r = 21; low.s = 0; thrown = held = 0; was = version; turned = 1; }
     // the two squares multiplied: it turns over wherever either does, and each turn is rounded where in the sample it falls
     Rounded turn; bool upA = true, upB = true;
     double ring_(double dd) {
-        const auto when = [&](const Vco& v, double inc, bool reset) { return reset ? a.at : v.wrapped ? v.at : std::clamp((v.ph - (v.saw != 0 ? .5 : dd)) / inc, 0., 1.); };
+        const auto when = [&](const Vco& v, double inc, bool reset) { return reset ? a.at : v.wrapped ? v.at : std::clamp((v.ph - (v.saw > .5 ? .5 : dd)) / inc, 0., 1.); };
         const bool nowA = a.plain > 0, nowB = b.plain > 0, flipA = nowA != upA, flipB = nowB != upB; double at[2] = { flipA ? when(a, inc1, false) : 0, flipB ? when(b, inc2, sync && a.wrapped) : 0 }, was_ = upA == upB ? 1 : -1;
         const bool bFirst = at[1] > at[0]; for (int i = 0; i < 2; ++i) { const bool isB = bFirst == (i == 0); if (isB ? flipB : flipA) { turn.c.jump(at[isB], -2 * was_); was_ = -was_; } }
         upA = nowA; upB = nowB; return turn.put(was_);
@@ -24,11 +24,11 @@ struct Tandem : MonoUnit {
     void start(const NoteOn& n) override { if (!gate || !n.slur) env.at = ar.at = Contour::Up; gate = true; quiet = 0; }
     void control(const Block& c) override {
         const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]); f1 = in[Freq1] / 12; f2 = in[Freq2] / 12; sync = on(in, Sync); width = in[Width]; split = on(in, Split);
-        a.saw = choice(in, Wave1, 1) == 0; a.pulse = 1 - a.saw; b.saw = choice(in, Wave2, 1) == 0; b.pulse = 1 - b.saw; third = choice(in, ThirdIs, 1); const auto L = [](double q) { return .6 * q * q; };
+        sq1.set(choice(in, Wave1, 1), first); sq2.set(choice(in, Wave2, 1), first); third = choice(in, ThirdIs, 1); which.set(third, first); const auto L = [](double q) { return .6 * q * q; };
         v1.set(L(in[Vol1]), first); v2.set(L(in[Vol2]), first); v3.set(1.3 * L(in[Third]), first); low.set(0, TAU * std::max(5.f, in[Low]), 2 * sr);
         // (another ring: the chain goes over in 12 ms, both of them turning)
-        if (const int v = choice(in, Version, 2); v != version) { was = version; version = v; turned = first ? 1 : 0; }
-        cut = s88m::log2(double(in[Cut])) + (version == 0 ? .018 : version == 2 ? .056 * std::clamp((in[Res] - .87) / .13, 0., 1.) : 0); k.set(in[Res], first); eA = 9 * in[EnvAmt]; lA = 3 * in[LfoAmt]; sA = 4 * in[StepAmt]; keys = in[Keys]; byAr = on(in, By);
+        if (const int v = choice(in, Version, 2); v != version && (first || turned >= 1)) { /* (one that is chosen meanwhile waits for it) */ was = version; version = v; turned = first ? 1 : 0; }
+        cut = s88m::log2(double(in[Cut])) + (version == 0 ? .018 : version == 2 ? .056 * std::clamp((in[Res] - .87) / .13, 0., 1.) : 0); k.set(in[Res], first); eA = 9 * in[EnvAmt]; lA = 3 * in[LfoAmt]; sA = 4 * in[StepAmt]; keys = in[Keys]; byAr = on(in, By); door.set(byAr, first);
         env.set(in[A], in[D] / 3, in[R] / 3, in[S], sr); ar.set(in[Swell], 1, in[Fade] / 3, 1, sr); lfoStep = in[Rate] * 4 / sr; pL = in[PitchLfo] * in[PitchLfo]; pS = in[PitchStep]; sE = 3 * in[SyncEnv]; wL = in[WidthLfo]; const double q = in[Lag]; lag = q <= 0 ? 1 : step(q * q, sr / 4); vol.set(in[Volume], first);
         if (!c.held && gate) { gate = false; env.at = ar.at = Contour::Rest; } if (c.held && !gate) { gate = true; env.at = ar.at = Contour::Up; }
         if (!ring.sane() || !ladder.sane() || !chip.sane()) half.reset(); if (first) { move(true); first = false; }
@@ -41,9 +41,9 @@ struct Tandem : MonoUnit {
     }
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc1 += (to1 - inc1) * .3; inc2 += (to2 - inc2) * .3; g += (gTo - g) * .4;
-        const double w = white_(), x1 = v1.run(), x2 = v2.run(), x3 = v3.run(), res = k.run(), dd = d.run(.01), x = 1.4 * soft(in[In_]), e = env.run(), s = ar.run(), l = byAr ? s : e; double y[2]; if (turned < 1) turned = std::min(1., turned + 1 / (.012 * sr));
+        const double w = white_(), x1 = v1.run(), x2 = v2.run(), x3 = v3.run(), res = k.run(), dd = d.run(.01), x = 1.4 * soft(in[In_]), e = env.run(), s = ar.run(), l = e + (s - e) * door.run(.003), other = which.run(.01); double y[2]; a.pulse = sq1.run(.01); a.saw = 1 - a.pulse; b.pulse = sq2.run(.01); b.saw = 1 - b.pulse; if (turned < 1) turned = std::min(1., turned + 1 / (.012 * sr));
         for (int i = 0; i < 2; ++i) {
-            const double A = a.run(inc1, dd), B = b.run(inc2, dd, sync && a.wrapped, a.at), ringed = .8 * ring_(dd), m = low.run(x1 * A + x2 * B + x3 * (third ? w * 1.2 : ringed) + x) + 1e-5 * w;
+            const double A = a.run(inc1, dd), B = b.run(inc2, dd, sync && a.wrapped, a.at), ringed = .8 * ring_(dd), m = low.run(x1 * A + x2 * B + x3 * (ringed + (w * 1.2 - ringed) * other) + x) + 1e-5 * w;
             const auto through = [&](int v) {
                 if (v == 0) { ring.sing = std::max(0., res - .9) * .8; ring.run(1.5 * m, g, 1.6 * (1 - res) * (1 - res) + .004); return double(.85 * ring.low); }
                 return v == 1 ? double(2.1 * ladder.run(1.1 * m, g, 4.6 * res)) : double(1.45 * chip.run(1.1 * m, g, 4.6 * res, CHIP_LATE, POLES[0]));

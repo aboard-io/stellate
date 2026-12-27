@@ -9,13 +9,14 @@
 'use strict';
 const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const ROCKS = 12, SURGES = 8, HIGH = 21, FALL = 7;
-const rocks = (/** @type {number[][]} */ l) => l.map(([x, y, note]) => ({ x, y, note }));
+// <spl tide> made by tools/content.mjs from ui/spl/rooms/tide.spl: change it there
 const PRESETS = [
-  { id: 'cove', say: 'tide-p-cove', make: () => ({ seed: 5, waves: 2, day: 4, moon: 30, swell: 42, slant: 70, wear: 0, rocks: rocks([[30, 12, 0], [38, 30, 4], [46, 46, 7], [55, 62, 9], [62, 78, 11], [72, 90, 14], [80, 34, 16]]) }) },
-  { id: 'steps', say: 'tide-p-steps', make: () => ({ seed: 9, waves: 1, day: 8, moon: 0, swell: 70, slant: 95, wear: 0, rocks: rocks([[28, 6, 0], [34, 18, 2], [40, 31, 4], [46, 44, 7], [52, 56, 9], [58, 68, 11], [64, 80, 14], [70, 92, 16]]) }) },
-  { id: 'shingle', say: 'tide-p-shingle', make: () => ({ seed: 23, waves: 4, day: 6, moon: 70, swell: 34, slant: 40, wear: 45, rocks: rocks([[22, 20, 7], [31, 70, 4], [40, 42, 9], [45, 85, 12], [53, 15, 11], [60, 60, 14], [68, 36, 16], [77, 76, 18]]) }) },
-  { id: 'spring', say: 'tide-p-spring', make: () => ({ seed: 77, waves: 2, day: 2, moon: 100, swell: 55, slant: 55, wear: 15, rocks: rocks([[24, 50, 0], [36, 20, 5], [42, 75, 7], [58, 40, 9], [66, 88, 12], [84, 60, 14]]) }) },
+  { id: 'cove', say: 'tide-p-cove', make: () => ({ seed: 5, waves: 2, day: 4, moon: 30, swell: 42, slant: 70, wear: 0, rocks: [{ x: 30, y: 12, note: 0 }, { x: 38, y: 30, note: 4 }, { x: 46, y: 46, note: 7 }, { x: 55, y: 62, note: 9 }, { x: 62, y: 78, note: 11 }, { x: 72, y: 90, note: 14 }, { x: 80, y: 34, note: 16 }] }) },
+  { id: 'steps', say: 'tide-p-steps', make: () => ({ seed: 9, waves: 1, day: 8, moon: 0, swell: 70, slant: 95, wear: 0, rocks: [{ x: 28, y: 6, note: 0 }, { x: 34, y: 18, note: 2 }, { x: 40, y: 31, note: 4 }, { x: 46, y: 44, note: 7 }, { x: 52, y: 56, note: 9 }, { x: 58, y: 68, note: 11 }, { x: 64, y: 80, note: 14 }, { x: 70, y: 92, note: 16 }] }) },
+  { id: 'shingle', say: 'tide-p-shingle', make: () => ({ seed: 23, waves: 4, day: 6, moon: 70, swell: 34, slant: 40, wear: 45, rocks: [{ x: 22, y: 20, note: 7 }, { x: 31, y: 70, note: 4 }, { x: 40, y: 42, note: 9 }, { x: 45, y: 85, note: 12 }, { x: 53, y: 15, note: 11 }, { x: 60, y: 60, note: 14 }, { x: 68, y: 36, note: 16 }, { x: 77, y: 76, note: 18 }] }) },
+  { id: 'spring', say: 'tide-p-spring', make: () => ({ seed: 77, waves: 2, day: 2, moon: 100, swell: 55, slant: 55, wear: 15, rocks: [{ x: 24, y: 50, note: 0 }, { x: 36, y: 20, note: 5 }, { x: 42, y: 75, note: 7 }, { x: 58, y: 40, note: 9 }, { x: 66, y: 88, note: 12 }, { x: 84, y: 60, note: 14 }] }) },
 ];
+// </spl>
 const rock = (/** @type {any} */ q) => ({ x: whole(q && q.x, 0, 100, 50), y: whole(q && q.y, 0, 100, 50), note: whole(q && q.note, 0, HIGH, 7) });
 const one = (/** @type {any} */ s, /** @type {any} */ a) => (s.rocks[a.rock - 1] ? '' : msg('tide-none', { n: a.rock }));
 /** how high the water stands at step t, 0 to 100 up the beach: low water first, so that the shore wakes */

@@ -9,13 +9,14 @@
 'use strict';
 const K = root.S88SeqKit || (typeof require !== 'undefined' ? require('./seq-kit.js') : null), msg = (/** @type {string} */ id, /** @type {any} */ o = undefined) => root.S88L10n.t(id, o), { hash, whole, clamp } = K;
 const NOTES = 16, SAID = 64, LOW = -7, HIGH = 16;
-const ax = (/** @type {number[][]} */ l) => l.map(([s, d, l]) => ({ s, d, l }));
+// <spl proof> made by tools/content.mjs from ui/spl/rooms/proof.spl: change it there
 const PRESETS = [
-  { id: 'triangle', say: 'proof-p-triangle', make: () => ({ seed: 2, bold: 45, bars: 8, axiom: ax([[0, 0, 3], [3, 4, 1], [4, 2, 2], [8, 7, 3], [12, 4, 2]]) }) },
-  { id: 'primes', say: 'proof-p-primes', make: () => ({ seed: 7, bold: 60, bars: 8, axiom: ax([[2, 4, 1], [3, 5, 1], [5, 7, 2], [7, 4, 2], [11, 2, 1], [13, 0, 2]]) }) },
-  { id: 'root', say: 'proof-p-root', make: () => ({ seed: 21, bold: 30, bars: 4, axiom: ax([[0, 0, 2], [2, 0, 1], [6, 3, 2], [8, 0, 2], [10, 0, 1], [14, 6, 2]]) }) },
-  { id: 'infinity', say: 'proof-p-infinity', make: () => ({ seed: 64, bold: 85, bars: 16, axiom: ax([[0, 7, 4], [4, 6, 2], [6, 4, 2], [8, 2, 4], [12, 4, 4]]) }) },
+  { id: 'triangle', say: 'proof-p-triangle', make: () => ({ seed: 2, bold: 45, bars: 8, axiom: [{ s: 0, d: 0, l: 3 }, { s: 3, d: 4, l: 1 }, { s: 4, d: 2, l: 2 }, { s: 8, d: 7, l: 3 }, { s: 12, d: 4, l: 2 }] }) },
+  { id: 'primes', say: 'proof-p-primes', make: () => ({ seed: 7, bold: 60, bars: 8, axiom: [{ s: 2, d: 4, l: 1 }, { s: 3, d: 5, l: 1 }, { s: 5, d: 7, l: 2 }, { s: 7, d: 4, l: 2 }, { s: 11, d: 2, l: 1 }, { s: 13, d: 0, l: 2 }] }) },
+  { id: 'root', say: 'proof-p-root', make: () => ({ seed: 21, bold: 30, bars: 4, axiom: [{ s: 0, d: 0, l: 2 }, { s: 2, d: 0, l: 1 }, { s: 6, d: 3, l: 2 }, { s: 8, d: 0, l: 2 }, { s: 10, d: 0, l: 1 }, { s: 14, d: 6, l: 2 }] }) },
+  { id: 'infinity', say: 'proof-p-infinity', make: () => ({ seed: 64, bold: 85, bars: 16, axiom: [{ s: 0, d: 7, l: 4 }, { s: 4, d: 6, l: 2 }, { s: 6, d: 4, l: 2 }, { s: 8, d: 2, l: 4 }, { s: 12, d: 4, l: 4 }] }) },
 ];
+// </spl>
 /** @typedef {{ s: number, d: number, l: number }} N */
 const fit = (/** @type {N[]} */ l, /** @type {number} */ span) => { const seen = new Set(), out = l.map(q => ({ s: Math.round(q.s), d: q.d, l: Math.max(1, Math.round(q.l)) })).filter(q => q.s >= 0 && q.s < span).sort((a, b) => a.s - b.s).filter(q => !seen.has(q.s) && seen.add(q.s)); out.forEach((q, i) => { q.l = Math.min(q.l, (out[i + 1] ? out[i + 1].s : span) - q.s); }); if (!out.length) return out; let lo = Math.min(...out.map(q => q.d)), hi = Math.max(...out.map(q => q.d)), by = 0; while (hi + by > HIGH) by -= 7; while (lo + by < LOW) by += 7; return out.map(q => ({ ...q, d: q.d + by })); };
 /** the rules: [name, how bold it is, two lines?, what it makes of A (and B)]. H: a chance of the line's own */

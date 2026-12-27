@@ -2,7 +2,7 @@
 // drawing gives them (ui/synthbook-pages.js): cutoff (0 to 1), a switch (0 or 1), field.x and field.y a pad's place, pins.3.4 the pin
 // in row 3, column 4, harm.5 the fifth bar, bd.1 the first step of a row. riff: the page plays its own tune while it is on.
 //
-// A page's sound is a rack (rackPath) or, for the TR-808, a drum track's kit (kit), and every control of the drawing sets
+// A page's sound is a rack (rackPath) or, for the drum machine, a drum track's kit (kit), and every control of the drawing sets
 // something in it. What, is written beside the page: page.wire says for each control where it goes, 'place lo hi curve', more
 // than one with a ; between. The places:
 //   vcf.cut/b        a module's setting in the rack: its node, and which of the node's numbers
@@ -11,7 +11,7 @@
 //   patch/glide, track/level, song/bpm
 // The curves: none is even, log by ratio, sq by the square, int whole numbers. page.fixed: places set the same always; page.more(v): places
 // worked out from several controls at once (a drawn wave, a vector's four corners). page.notes(v): a stepped page's pattern.
-// The track the page is on follows each control as it moves (follow). The Model D and the West Distributor are labs of their own.
+// The track the page is on follows each control as it moves (follow). The mono synth and the West Distributor are labs of their own.
 // The player is rack-player.js, the commands ui/os/app/lab-synthbook.js, the page ui/synthbook.js.
 (function (/** @type {any} */ root) {
 'use strict';
@@ -42,7 +42,8 @@ const read = (/** @type {any} */ o) => {
   for (const p of PAGES) { if (p.id !== page && !was[p.id]) continue; const q = was[p.id] || {}; sheets[p.id] = {}; for (const [k, c] of controls(p.id)) { const v = num(q[k], c.def); sheets[p.id][k] = c.flag ? Math.round(v) : v; } }
   return { page, riff: o.riff === undefined ? 1 : o.riff ? 1 : 0, sheets };
 };
-const find = (/** @type {any} */ v) => PAGES.find(p => p.id === v || p.title === String(v).toUpperCase() || String(p.num) === String(v));
+const squeezed = (/** @type {any} */ v) => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
+const find = (/** @type {any} */ v) => PAGES.find(p => p.id === v || p.title === String(v).toUpperCase() || String(p.num) === String(v)) || (typeof v === 'string' ? PAGES.find(p => squeezed(v).includes(squeezed(p.id))) : undefined); // (or a title it had once: its id is in it)
 /** @type {Record<string, (s: any, a: any) => any>} */
 const acts = {
   open: (s, a) => { const p = find(a.value); if (!p) return 'The Synthbook has no page ' + a.value; s.page = p.id; Object.assign(s, read(s)); },

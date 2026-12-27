@@ -32,6 +32,7 @@ Table: Commands on this page
 | [`tabletop.level`](#tabletop-level) | Sets how loud the whole Table is. |
 | [`tabletop.lift`](#tabletop-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`tabletop.light`](#tabletop-light) | Sets how bright the lamp over the Table is. |
+| [`tabletop.make`](#tabletop-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it. |
 | [`tabletop.mend`](#tabletop-mend) | New strings, new felt, three legs, a whole board, and paper without a tear. |
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
@@ -48,6 +49,7 @@ Table: Commands on this page
 | [`tabletop.printAll`](#tabletop-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
 | [`tabletop.read`](#tabletop-read) | The things, the strings between them and what is not in time; with a name, the dials of that thing. |
 | [`tabletop.roll`](#tabletop-roll) | Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself. |
+| [`tabletop.room`](#tabletop-room) | How large the room is, what its walls are made of, and how much of it is heard. |
 | [`tabletop.scars`](#tabletop-scars) | The song begins with the piano as it is now. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
 | [`tabletop.shift`](#tabletop-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
@@ -554,7 +556,27 @@ tabletop.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.mend`](cmd-tabletop.md#tabletop-mend), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
+See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.make`](cmd-tabletop.md#tabletop-make), [`tabletop.mend`](cmd-tabletop.md#tabletop-mend).
+
+## tabletop.make
+
+```text
+tabletop.make slot=WHOLE|TEXT part=TEXT of=TEXT [one=WHOLE] [track=WHOLE]
+```
+
+Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it.
+
+Table: Arguments of tabletop.make
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | A thing by its name on the table: Tape machine, or its number. |
+| `part` | string | Yes |  |  | The part: BELL, BAR, STRINGS, HAMMERS, STICKS. |
+| `of` | string | Yes |  |  | The material: maple. |
+| `one` | whole number | No |  |  | Which of them, from 0. None: all. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mend`](cmd-tabletop.md#tabletop-mend), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
 
 ## tabletop.mend
 
@@ -571,7 +593,7 @@ Table: Arguments of tabletop.mend
 | `slot` | whole number | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-See also: [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+See also: [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.make`](cmd-tabletop.md#tabletop-make), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 
 ## tabletop.mic
 
@@ -979,7 +1001,7 @@ Table: Arguments of tabletop.read
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number or string | No |  |  | A thing by its name on the table: Tape machine, or its number. |
 
-See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars).
+See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.room`](cmd-tabletop.md#tabletop-room).
 
 ## tabletop.roll
 
@@ -1002,7 +1024,29 @@ Table: Arguments of tabletop.roll
 | `pedal` | true or false | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-See also: [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars), [`tabletop.set`](cmd-tabletop.md#tabletop-set).
+See also: [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.room`](cmd-tabletop.md#tabletop-room), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars).
+
+## tabletop.room
+
+```text
+tabletop.room [width=NUMBER] [by=NUMBER] [height=NUMBER] [walls=TEXT] [mix=NUMBER] [off=TRUE] [track=WHOLE]
+```
+
+How large the room is, what its walls are made of, and how much of it is heard.
+
+Table: Arguments of tabletop.room
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `width` | number | No |  |  | How wide it is, in centimetres. |
+| `by` | number | No |  |  | How deep it is, in centimetres. |
+| `height` | number | No |  |  | How high it is, in centimetres. |
+| `walls` | string | No |  |  | What they are made of: CURTAIN, WOOD, PLASTER or STONE. |
+| `mix` | number | No |  |  | From the near microphones to the pair. |
+| `off` | true or false | No |  |  | True: no room, as a table of its own. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars), [`tabletop.set`](cmd-tabletop.md#tabletop-set).
 
 ## tabletop.scars
 
@@ -1020,7 +1064,7 @@ Table: Arguments of tabletop.scars
 | `list` | list | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-See also: [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.set`](cmd-tabletop.md#tabletop-set), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
+See also: [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.room`](cmd-tabletop.md#tabletop-room), [`tabletop.set`](cmd-tabletop.md#tabletop-set), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
 
 ## tabletop.set
 

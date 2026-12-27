@@ -64,7 +64,9 @@
 .cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }
 /* a slider that goes across: the upright one, turned */
 .cl-across { position: absolute; }
-.cl-across .cl-turned { transform: rotate(90deg); }
+.cl-across .cl-turned { transform: rotate(90deg); cursor: ew-resize; }
+/* (its value stands upright, past the end of the rail) */
+.cl-across .cl-turned :is(.pt-says, .pt-tag) { transform: translateY(-14px) rotate(-90deg); transform-origin: 12px -9px; }
 /* a jack, and the box that says what is behind it */
 .cl-jack { position: absolute; width: 30px; height: 26px; z-index: 3; }
 .cl-jack .rk-jack { position: absolute; inset: 0; min-width: 0; min-height: 0; }

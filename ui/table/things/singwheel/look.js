@@ -35,15 +35,15 @@ S88TableLook('singwheel', {
   },
   draw(P, t) {
     const T = Math.PI * 2, { steps: n, r, sign, at, teeth } = t.rim, turned = sign * at * T / n, what = t.v('SINGS'), on = t.v('TOUCHES') > 0 ? 0 : 0.8, loud = t.still ? 0 : t.loud;
-    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel');
-    P.part('gear_' + n, 'metal', 'brass', { turn: teeth + turned }); P.part('drum_' + n, 'metal', 'brass', { turn: turned });
-    P.part((sign > 0 ? 'hideA_' : 'hideB_') + n + '_' + Math.max(3, Math.round(t.v('LEATHER') / 2)), 'felt', 'blue', { turn: turned });
+    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel');
+    P.part('gear_' + n, 'brass', null, { turn: teeth + turned }); P.part('drum_' + n, 'brass', null, { turn: turned });
+    P.part((sign > 0 ? 'hideA_' : 'hideB_') + n + '_' + Math.max(3, Math.round(t.v('LEATHER') / 2)), 'damperFelt', 'blue', { turn: turned });
     const x = r + REACH + on, two = (wide_, f) => { const R = x + wide_, a = Math.asin((wide_ + 0.12) / R); for (const s of [-1, 1]) f(Math.cos(a) * R, Math.sin(a) * R * s); };
     if (what === 0) two(3.05, (X, z) => P.part('goblet', 'glass', [0.75, 0.86, 0.84], { x: X, z, how: [loud] }));
-    else if (what === 3) two(3.45, (X, z) => { P.part('post', 'metal', 'steel', { x: X, z }); P.part('cushion', 'felt', 'red', { x: X, z }); P.part('bowl', 'metal', 'copper', { x: X, z, how: [loud] }); });
-    else if (what === 1) { P.part('trough', 'wood', 'walnut', { x: x + 4.2 }); for (const z of [-1.62, 1.62]) P.part('bar', 'metal', 'brass', { x: x + 4 + (Math.sqrt(r * r - Math.min(r * r, z * z)) - r) * 0.5, y: 8.4, z, how: [loud] }); }
+    else if (what === 3) two(3.45, (X, z) => { P.part('post', 'springSteel', null, { x: X, z }); P.part('cushion', 'damperFelt', 'red', { x: X, z }); P.part('bowl', 'bronze', 'copper', { x: X, z, how: [loud] }); });
+    else if (what === 1) { P.part('trough', 'walnut', null, { x: x + 4.2 }); for (const z of [-1.62, 1.62]) P.part('bar', 'brass', null, { x: x + 4 + (Math.sqrt(r * r - Math.min(r * r, z * z)) - r) * 0.5, y: 8.4, z, how: [loud] }); }
     else {
-      P.part('box', 'wood', 'beech', { x: x + 4.9 }); P.part('horns', 'wood', 'walnut', { x: x + 4.9 }); P.part('pins', 'metal', 'steel', { x: x + 4.9 });
+      P.part('box', 'beech', null, { x: x + 4.9 }); P.part('horns', 'walnut', null, { x: x + 4.9 }); P.part('pins', 'springSteel', null, { x: x + 4.9 });
       for (const y of [7.7, 9.6]) P.part('string', 'string', 'steel', { x: x + 0.05, y, how: [loud * 0.5] });
     }
     P.light(x + 3.5, 11, 0, 13, 'sound', t.loud * 0.5);

@@ -871,6 +871,7 @@ float core(Brass& S, float* b, float pmod) {
         S.rough += (float(xb) - S.rough) * .16f; // (its face is never still, and scatters what is quick)
         r += S.shut * (.95f * (S.rough - 2 * S.wall) - r);
     }
+    if (S.deeds && S.deeds->far) r += (1 - S.shut) * S.deeds->far[S.shook]; // (what another sounds into the bell goes up it with what comes back)
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
     if (!wait) { S.lose -= S.lose * S.loseK; S.lost += (S.lose - S.lost) * S.lostK; }
     S.gain += (S.gainT - S.gain) * k; S.nlK += (S.nlKT - S.nlK) * k;

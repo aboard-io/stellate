@@ -162,13 +162,13 @@ function ghost(/** @type {G} */ g, /** @type {any} */ q, /** @type {any} */ d) {
 }
 /** the weight on its chain, off the first wheel's drum */
 function chainDown(/** @type {G} */ g, /** @type {any} */ s, /** @type {any} */ d) {
-  const w = weightAt(s), run = (d.at[0] * 2) % 1.4; g.save(); g.strokeStyle = rgb(tone('steel', 0.55)); g.lineWidth = 0.5; g.setLineDash([0.9, 0.5]); g.lineDashOffset = -run; line(g, [w.x, 26], [w.x, w.y - w.h / 2 - 1]); g.setLineDash([]);
+  const w = weightAt(s, d.wound), run = (d.at[0] * 2) % 1.4; g.save(); g.strokeStyle = rgb(tone('steel', 0.55)); g.lineWidth = 0.5; g.setLineDash([0.9, 0.5]); g.lineDashOffset = -run; line(g, [w.x, 26], [w.x, w.y - w.h / 2 - 1]); g.setLineDash([]);
   g.fillStyle = 'rgba(3,5,8,.55)'; g.beginPath(); g.roundRect(w.x - w.w / 2 + 0.7, w.y - w.h / 2 + 1, w.w, w.h, 0.8); g.fill(); const c = g.createLinearGradient(w.x - w.w / 2, 0, w.x + w.w / 2, 0); for (const [at, v] of [[0, 0.3], [0.25, 0.95], [0.5, 0.5], [1, 0.08]]) c.addColorStop(at, rgb(tone('bronze', v))); g.fillStyle = c; g.beginPath(); g.roundRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h, 0.8); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.2; for (const k of [0.16, 0.84]) line(g, [w.x - w.w / 2, w.y - w.h / 2 + w.h * k], [w.x + w.w / 2, w.y - w.h / 2 + w.h * k]);
   cap(g, w.x, w.y, 1.75, d.over === 'weight'); g.restore();
 }
-/** heavier is larger, and hangs lower */
-const weightAt = (/** @type {any} */ s) => { const f = Math.log(s.drive.weight / 0.2) / Math.log(20); return { x: 8, y: 47 + f * 42, w: 4.4 + f * 3, h: 7 + f * 9 }; };
-const weightFrom = (/** @type {number} */ y) => 0.2 * 20 ** clamp((y - 47) / 42, 0, 1);
+/** heavier is larger; WOUND, 0 to 1, is how far it has been drawn up */
+const weightAt = (/** @type {any} */ s, wound = 0) => { const f = Math.log(s.drive.weight / 0.2) / Math.log(20); return { x: 8, y: 89 - wound * 42, w: 4.4 + f * 3, h: 7 + f * 9 }; };
+const windFrom = (/** @type {number} */ y) => clamp((89 - y) / 42, 0, 1);
 const flyAt = (/** @type {any} */ s) => { const a = Math.PI * (0.82 - 0.5 * s.drive.fly / 100); return { x: 17 + Math.cos(a) * 11.2, y: 25 + Math.sin(a) * 11.2 }; }, flyFrom = (/** @type {number} */ x, /** @type {number} */ y) => clamp((0.82 - Math.atan2(y - 25, x - 17) / Math.PI) / 0.5, 0, 1) * 100;
 const studAt = (/** @type {any} */ s) => { const a = -Math.PI * (0.15 - 0.42 * s.drive.error / 190); return { x: 47 + Math.cos(a) * 9.6, y: 11.5 + Math.sin(a) * 9.6 }; }, studFrom = (/** @type {number} */ x, /** @type {number} */ y) => clamp((0.15 + Math.atan2(y - 11.5, x - 47) / Math.PI) / 0.42, 0, 1) * 190;
 /** the escape wheel jumps a tooth each sixteenth, and a spring between it and the first wheel hands that on evenly. The balance says when */
@@ -283,5 +283,5 @@ function drawStrip(g, S, p, d) {
   }
   if (d.here != null && S.kind !== 'snail') { const x = S.x(Pl.mod(d.here, 1)); g.strokeStyle = C.hot; g.lineWidth = 2; line(g, [x, S.top - 4], [x, S.top + S.h]); }
 }
-root.S88FourthArt = { C, SIZE, look, ground, draw, part, strip, drawStrip, pinAt, pinTurn, laneR, weightAt, weightFrom, flyAt, flyFrom, studAt, studFrom, hookAt, rocker, camEdge, OUTER, LANE };
+root.S88FourthArt = { C, SIZE, look, ground, draw, part, strip, drawStrip, pinAt, pinTurn, laneR, weightAt, windFrom, flyAt, flyFrom, studAt, studFrom, hookAt, rocker, camEdge, OUTER, LANE };
 })(window);

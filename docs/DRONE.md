@@ -1,8 +1,8 @@
 # The Drone Lab
 
 Four voices that sound without end, twelve LFOs, a circle of feedback, and two trays of inserts: a voice's own, before it is put in the room, and everybody's, after.
-The page is `ui/drone-lab.js` (`#/open/lab/drone`), its settings `ui/drone-voices.js`, the kinds `ui/drone-kinds.js`, the tunings
-`ui/drone-tunings.js`, its styles in `ui/kit/labs.css`, the instrument `src/stellate88/Drone.cpp`.
+The page is `ui/drone-lab.js` (`#/open/lab/drone`), its settings `ui/drone-voices.js`, the kinds `ui/spl/rooms/drones.spl` (made whole in `ui/drone-kinds.js`), the tunings
+`ui/spl/rooms/tunings.spl` (`ui/drone-tunings.js`), its styles in `ui/kit/labs.css`, the instrument `src/stellate88/Drone.cpp`.
 
 ## Where it lives
 

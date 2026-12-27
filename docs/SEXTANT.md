@@ -51,7 +51,8 @@ In: PHASE, BRIGHT, FEEDBACK, METAL, TIME, WHEEL, LEVEL. Out: the sound, and OP 1
 
 | | |
 |---|---|
-| State, sounds, moves, new sounds | `ui/os/core/lab-sextant.js` |
+| State, moves, new sounds | `ui/os/core/lab-sextant.js` |
+| Its thirty-two sounds | `ui/spl/rooms/sextant.spl` ([content in SPL](SPL-CONTENT.md)) |
 | The sums the pictures are drawn from | `ui/os/core/sextant-voice.js` |
 | The page | `ui/sextant.js`, `ui/sextant.css`, `ui/kit/classics/sextant.js` |
 | Rehearsal | `node tools/rehearse.mjs sextant` |

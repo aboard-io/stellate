@@ -72,23 +72,23 @@ S88TableLook('pegwheel', {
   },
   draw(P, t) {
     const T = Math.PI * 2, { steps: n, r, arm, sign, at, teeth } = t.rim, gear = GEARS[t.v('GEAR')], turned = sign * at * T / n, plate = turned * gear, what = t.v('STRIKES'), on = t.v('HAMMER') > 0, x = arm + OUT, hit = t.still ? 0 : t.eased(2);
-    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('spindle', 'metal', 'steel');
-    P.part('gear' + n, 'metal', 'brass', { turn: teeth + turned });
+    const wide = Math.min(1, (r - 0.1) / 3.4); P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('spindle', 'springSteel');
+    P.part('gear' + n, 'brass', null, { turn: teeth + turned });
     // the ring: hole 0 is under the nose when the wheel is at nothing, and the others come after it
-    P.part('ring' + n, 'wood', 'beech', { turn: plate });
-    P.part('hole' + n, 'flat', [0.035, 0.022, 0.014], { turn: plate, glow: 1 }); P.in({ turn: plate, }, () => P.in({}, () => P.part((sign > 0 ? 'beat' : 'beat') + n, 'metal', 'brass')));
+    P.part('ring' + n, 'beech', null, { turn: plate });
+    P.part('hole' + n, 'flat', [0.035, 0.022, 0.014], { turn: plate, glow: 1 }); P.in({ turn: plate, }, () => P.in({}, () => P.part((sign > 0 ? 'beat' : 'beat') + n, 'brass')));
     for (const [step, high] of t.pins) if (step < n) P.part(sign > 0 ? 'pegA' : 'pegB', 'metal', 'blue', (a => ({ turn: a, ...peg(a, ring(r), rise(high)) }))(plate - sign * stands(t, step) * T / n));
     // the hammer
     const nx = ring(r), long = arm + HINGE - nx, up = on ? nose(t) : 0, a = -Math.asin((PIVOT - REST - (on ? up : 0)) / long), lift = on ? a : a + 0.14;
-    P.part('hinge', 'metal', 'brass', { x: arm + HINGE });
+    P.part('hinge', 'brass', null, { x: arm + HINGE });
     P.in({ x: arm + HINGE, y: PIVOT, tip: -lift }, () => { // (it hangs from its hinge back towards the wheel)
-      P.part('arm', 'wood', 'beech', { x: -long / 2, size: [long + 1.4, 1, 1] });
-      P.part('nose', 'metal', 'steel', { x: -long, y: -1.5 });
+      P.part('arm', 'beech', null, { x: -long / 2, size: [long + 1.4, 1, 1] });
+      P.part('nose', 'springSteel', null, { x: -long, y: -1.5 });
       const h = (HINGE - OUT), drop = PIVOT - h * (PIVOT - REST) / long - HEAD; // (how far under the arm its face is, so it just lies on what it strikes)
       // (its pin is loose: from each peg it leans its own way as it falls, and lies on that edge)
       const lean = on && !t.still ? -0.2 * t.eased(6) : 0, own = { y: -drop + 0.9 * Math.abs(Math.sin(lean)) };
       P.in({ x: -h, roll: lean }, () => {
-        if (what === 2) P.part('palm', 'wood', 'beech', { y: own.y + 0.4 });
+        if (what === 2) P.part('palm', 'beech', null, { y: own.y + 0.4 });
         else P.part(what < 2 || what === 5 ? 'mallet' : 'head', what < 2 || what === 5 ? 'felt' : 'wood', what < 2 || what === 5 ? [0.36, 0.05, 0.035] : 'walnut', own);
       });
     });
@@ -98,19 +98,19 @@ S88TableLook('pegwheel', {
 });
 /** where a peg goes: out along its own angle */
 const peg = (a, r, high) => ({ x: Math.cos(a) * r, y: TOP, z: Math.sin(a) * r, size: [1, high, Math.min(1, r / 2.6)] });
-const drum = (name, shell, colour, size) => (P, t, hit) => { P.part(name + 'Shell', shell, colour, { how: [hit * 0.6] }); P.part(name + 'Iron', 'metal', 'brass'); P.part(name + 'Skin', 'skin', 'paper', { how: [-hit * 0.45 * Math.cos(t.secs * 60), size, 1], glow: t.loud * 0.2 }); };
+const drum = (name, shell, colour, size) => (P, t, hit) => { P.part(name + 'Shell', shell, colour, { how: [hit * 0.6] }); P.part(name + 'Iron', 'brass'); P.part(name + 'Skin', 'calfskin', null, { how: [-hit * 0.45 * Math.cos(t.secs * 60), size, 1], glow: t.loud * 0.2 }); };
 const STRUCK = [
   drum('big', 'enamel', 'teal', 6.9), drum('snare', 'metal', 'steel', 6.1),
-  P => { P.part('stand', 'metal', 'brass'); P.part('palm', 'wood', 'beech', { y: 8.6 }); },
-  (P, t, hit) => { P.part('rod', 'metal', 'steel'); P.part('hat', 'metal', 'brass', { tip: hit * 0.05 * Math.sin(t.secs * 40), how: [hit] }); },
-  (P, t, hit) => { P.part('rod', 'metal', 'steel'); P.part('plates', 'metal', 'brass', { tip: hit * 0.09 * Math.sin(t.secs * 31), how: [hit] }); },
+  P => { P.part('stand', 'brass'); P.part('palm', 'beech', null, { y: 8.6 }); },
+  (P, t, hit) => { P.part('rod', 'springSteel'); P.part('hat', 'brass', null, { tip: hit * 0.05 * Math.sin(t.secs * 40), how: [hit] }); },
+  (P, t, hit) => { P.part('rod', 'springSteel'); P.part('plates', 'brass', null, { tip: hit * 0.09 * Math.sin(t.secs * 31), how: [hit] }); },
   drum('small', 'enamel', 'red', 5),
-  P => { P.part('stand', 'metal', 'brass'); P.part('block', 'wood', 'walnut'); },
+  P => { P.part('stand', 'brass'); P.part('block', 'walnut'); },
   (P, t, hit) => P.part('can', 'tin', 'steel', { how: [hit] }),
-  (P, t, hit) => { P.part('stand', 'metal', 'steel'); P.part('bell', 'metal', 'brass', { how: [hit] }); },
-  (P, t, hit) => { P.part('box', 'wood', 'walnut'); P.part('bar', 'metal', 'copper', { how: [hit] }); },
-  (P, t, hit) => { P.part('cradle', 'metal', 'brass'); P.part('gourd', 'wood', [0.42, 0.20, 0.07], { y: 0, x: hit * 0.6 * Math.sin(t.secs * 38) }); },
-  (P, t, hit) => { P.part('rod', 'metal', 'steel', { size: [1, 0.8, 1] }); P.part('hoop', 'wood', 'beech'); P.part('jingle', 'metal', 'brass', { y: hit * 0.12 * Math.sin(t.secs * 70), how: [hit] }); },
-  P => P.part('head', 'wood', 'walnut', { size: [1.2, 3, 1.2] }),
+  (P, t, hit) => { P.part('stand', 'springSteel'); P.part('bell', 'brass', null, { how: [hit] }); },
+  (P, t, hit) => { P.part('box', 'walnut'); P.part('bar', 'bronze', 'copper', { how: [hit] }); },
+  (P, t, hit) => { P.part('cradle', 'brass'); P.part('gourd', 'walnut', [0.42, 0.20, 0.07], { y: 0, x: hit * 0.6 * Math.sin(t.secs * 38) }); },
+  (P, t, hit) => { P.part('rod', 'springSteel', null, { size: [1, 0.8, 1] }); P.part('hoop', 'beech'); P.part('jingle', 'brass', null, { y: hit * 0.12 * Math.sin(t.secs * 70), how: [hit] }); },
+  P => P.part('head', 'walnut', null, { size: [1.2, 3, 1.2] }),
 ];
 })();

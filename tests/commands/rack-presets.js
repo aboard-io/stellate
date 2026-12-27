@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
   T['rack preset: load, change, keep, use again'] = async () => {
     await first(); tidy(); const start = Doc.history.length;
     assert(await C.exec('instrument.load', { id: 'rack:sb-juno60' })); assert.equal(Doc.history.length, start + 1, 'one step');
-    assert.deepEqual([is(1).id, is(1).changed, is(1).mine, M.song.tracks[1].name], ['rack:sb-juno60', false, false, 'JUNO-60']);
+    assert.deepEqual([is(1).id, is(1).changed, is(1).mine, M.song.tracks[1].name], ['rack:sb-juno60', false, false, '6 VOICE + CHORUS']);
     assert(!C.when('instrument.save', {}), 'what came with the app is not written over');
     const key = K.params(M.song, 1).find(p => p.name === 'HPF CUTOFF' || /hpf/.test(p.key)).key, knob = t => K.knob(M.song, t, key).value;
     C.exec('track.knob', { t: 1, key, value: 40 }); assert(is(1).changed);

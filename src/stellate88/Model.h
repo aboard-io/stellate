@@ -114,6 +114,12 @@ enum ParaTrig { PT_ANY, PT_FIRST };
 // degrees (-180..180, 0 ahead, 90 right), el degrees (-90..90), dist metres (0.5..50); doppler: distance delays it, so a
 // moving source bends its pitch; air: the highs fall away with distance
 enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
+struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
+    bool here = false, on = false;
+    int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
+    float size = 40, walls = 40, ear = 30, mix = 100;
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : mix; }
+};
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
 enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,
               FX_TAPE, FX_SHIMMER, FX_REVERSE,
@@ -152,10 +158,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_GRANULAR,
                   // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
                   INS_AMP,
-                  // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; thirteen settings
-                  INS_POST,
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
+                  INS_EXT_HW, INS_WEATHER, INS_PITCHFIX,
                   // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
                   INS_NOTICE, INS_SURGICAL,
                   // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
@@ -180,7 +184,7 @@ inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
 inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
-inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
+inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
 // synced times: ECHO_SYNC for the delays (beats), RATE_SYNC for modulation, inserts and the stutter (beats)
 constexpr int numEchoSync = 9, numRateSync = 8;
@@ -563,8 +567,6 @@ inline float insertUnset(int type, int q) {
     if (type == INS_MORTAR) return mortar::unset(q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
     if (type == INS_CAMSHAFT) return camshaft::unset(q);
-    constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
-    if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
     if (type == INS_SURGICAL && q >= 0 && q < insertWideKnobs) {
         if (q == surgical::zoom) return 67;
         if (q >= surgical::bypass) return q == surgical::trim ? 50 : 0;
@@ -575,17 +577,13 @@ inline float insertUnset(int type, int q) {
     if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
-    constexpr float moth[] = { 46, 62, 38, 44 };
-    if (type == INS_MOTH && q >= 0 && q < 4) return moth[q];
-    constexpr float tank[] = { 28, 24, 18, 54 };
-    if (type == INS_AQUARIUM && q >= 0 && q < 4) return tank[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
     return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
 }
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
@@ -593,13 +591,14 @@ inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : i
 // it plays into the track as it always did, so an old song sounds the same.
 struct PadStrip {
     float level = 100, pan = 0;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: with its kit
     float sends[numBuses] = {};
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
-    bool pass() const { return level == 100 && pan == 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
 #pragma clang diagnostic pop
 };
 
@@ -926,6 +925,7 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    int stands = -1;          // the thing on the song's Table that its notes play: a player in the room (docs/ROOM.md); -1: none
     // THE SINGER: how she phrases each of `words`, HER_TAKES times over, and the tempo that was read at. (The engine keeps
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
@@ -976,6 +976,7 @@ struct Track {
     bool console = false; // CHIP (63.1): on the CONSOLE bus, its chip voices mixed with the other tracks' there
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger
+    float depth = -1;                       // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     PlaceSettings place;                    // PLACE (section 67): where it sits around the listener
     // ---- alternate tunings (2b.4): each key's pitch as a fractional note (69.0 is A 440), from the track's own tuning
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
@@ -1044,6 +1045,7 @@ struct Track {
     int nGenV = 0;
     int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
     bool genT = false;
+    bool stageMoves = false; uint32_t placeMoves = 0; // whether a route or a lane of it moves the stage's settings, and which buses' places
     uint32_t sendMoves = 0, busMoves = 0; // the sends a route or a lane of it moves, and the buses whose first effect it does (a bit each)
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
     int16_t codeLane[8] = {}; // lanes on the voice's own destinations (PITCH, OP A LEVEL ...): they move it about its own
@@ -1185,6 +1187,7 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // a circle is no way: what would close one is not played (busOrder). song.buses: those the song has, in their order.
 struct MixBus {
     std::string name;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
@@ -1266,6 +1269,7 @@ struct Song {
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<MixBus, numBuses> buses; // the first nBuses are the song's
     int nBuses = 0;
+    StageSettings stage;
     // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};

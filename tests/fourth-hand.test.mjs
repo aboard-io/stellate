@@ -101,3 +101,14 @@ test('a setting turned as it plays makes no click; a gear put in or out leaves t
   const s = F.start('tune'), m = JSON.parse(JSON.stringify(s)); m.parts.push(F.part('gear', m.next, { by: 5, at: 90 })); const f = await engine(F.song(s)); f.call('play'); f.render(3.3); f.call('setValues', F.told(F.read(m))); f.render(0.4);
   const n = f.status().fourth[0]; assert.ok(Math.abs(n.owed) < 0.3, 'behind ' + n.owed); assert.equal(n.load.length, F.plate(F.read(m)).arbors.length);
 });
+
+test('a part lifted out and set back: what its teeth meet turns again, whichever part it is', () => {
+  const P = ctx.S88FourthPlate, turns = s => { const V = P.plate(s); return JSON.stringify([...V.parts.values()].map(v => [v.id, V.arbors[v.out].rate, V.arbors[v.out].dir]).sort((a, b) => a[0] - b[0])); };
+  for (const id of ['lullaby', 'tune', 'three', 'beat', 'five']) {
+    const s = JSON.parse(JSON.stringify(F.start(id))), was = turns(s), V = P.plate(s);
+    for (const v of V.order) {
+      const out = P.lifted(s, v.id), alone = { ...out, parts: out.parts.map(q => (q.id === v.id ? { ...q, by: undefined, on: undefined, at: undefined, x: 200, y: 200 } : q)) }, f = P.fit(alone, alone.parts.find(q => q.id === v.id), v.x + 0.8, v.y - 0.8, 6, { far: 8 });
+      assert(f, id + ' ' + v.id); assert.equal(turns(P.set(alone, f.part)), was, `${id}: ${v.kind} ${v.id} back in its place`);
+    }
+  }
+});

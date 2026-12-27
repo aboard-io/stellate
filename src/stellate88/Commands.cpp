@@ -403,30 +403,6 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         command(k);
         return true;
     }
-    if (cmd == "mothLamp") {
-        const int track = I(0, -1), slot = I(1, -1), hz = I(2, -1);
-        if (track < 0 || track >= numTracks || slot < 0) return false;
-        if (hz && (hz < 63 || hz > 16000)) return false;
-        command({ C::MothLamp, track, slot, hz });
-        return true;
-    }
-    if (cmd == "tapGlass") {
-        const int track = I(0, -1), slot = I(1, -1);
-        if (track < 0 || track >= numTracks || slot < 0) return false;
-        command({ C::TapGlass, track, slot });
-        return true;
-    }
-    if (cmd == "postAct") { // (track, slot, act, place, place): THE POST OFFICE (PostOffice.h): BELL, PUT hole, MOVE hole hole, SNAIL hole, DO mistake
-        static const char* const ACTS[] = { "BELL", "PUT", "MOVE", "SNAIL", "DO" };
-        const std::string what = a[2].str("");
-        for (int k = 0; k < post::ACTS; ++k) if (what == ACTS[k]) {
-            const int one = k == post::DO ? post::mistakeIndex(a[3].str("").c_str()) : I(3, 0);
-            if (one < 0) return false;
-            command({ C::Post, I(0, 0), I(1, 0), k, one, 0, float(I(4, 0)) });
-            return true;
-        }
-        return false;
-    }
     if (cmd == "tabletopHits") { // (the table as text, slot, from, to in sixteenths, a note or -1) -> [at, note, how hard ...]: what that thing would strike, for printing
         const auto spec = tabletop::read(a[0].str(""));
         Json out = Json::array();

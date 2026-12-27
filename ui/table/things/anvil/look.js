@@ -27,21 +27,21 @@ S88TableLook('anvil', {
   more: W.more,
   draw(P, t) {
     const roof = t.told[6] || 0, reach = t.v('REACH'), high = t.v('HIGH'), big = 2.9 * Math.cbrt(t.v('WEIGHT')), TOP = Math.max(JIB, roof + high + big + 2.6), lift = TOP - JIB; // (the anvil hangs clear under its jib, wound right up)
-    P.part('tower', 'metal', 'steel'); P.part('tail', 'metal', 'steel', { y: TOP }); if (lift > 0) P.part('pole', 'metal', 'steel', { y: JIB, size: [1, lift + 1, 1] });
-    const gone = W.drive(P, t, [DRUM[0], DRUM[1]]), arm = reach - WHEEL; P.part('works', 'metal', 'brass', { x: DRUM[0], y: DRUM[1], z: -2.9, size: [1, 1, 0.6] }); void gone;
-    P.part('jib', 'metal', 'steel', { y: TOP, size: [arm - 1.2, 1, 1] }); P.part('jibEnd', 'metal', 'steel', { x: arm, y: TOP }); const long = Math.hypot(reach * 0.6, 14); P.part('stay', 'metal', 'steel', { y: TOP - 14, tip: Math.atan2(14, reach * 0.6), size: [long, 1, 1] });
+    P.part('tower', 'springSteel'); P.part('tail', 'springSteel', null, { y: TOP }); if (lift > 0) P.part('pole', 'springSteel', null, { y: JIB, size: [1, lift + 1, 1] });
+    const gone = W.drive(P, t, [DRUM[0], DRUM[1]]), arm = reach - WHEEL; P.part('works', 'brass', null, { x: DRUM[0], y: DRUM[1], z: -2.9, size: [1, 1, 0.6] }); void gone;
+    P.part('jib', 'springSteel', null, { y: TOP, size: [arm - 1.2, 1, 1] }); P.part('jibEnd', 'springSteel', null, { x: arm, y: TOP }); const long = Math.hypot(reach * 0.6, 14); P.part('stay', 'springSteel', null, { y: TOP - 14, tip: Math.atan2(14, reach * 0.6), size: [long, 1, 1] });
     // it falls as things fall, and is there when the blow is
     const left = t.told[2], fall = Math.sqrt(2 * high / 981); t.stroke(fall); const l = t.keep.left ?? -1, falling = left >= 0 && l < fall && !t.still, top = t.keep.most = falling ? t.keep.most ?? 1 : t.eased(7), up = falling ? top * (1 - ((fall - l) / fall) ** 2) : top, y = roof + high * Math.max(0, up);
     // the rope: off the drum, up behind the post, over both wheels, and down to the ring. What the drum takes of it the anvil goes up
     const wound = y - roof, turns = wound / ROUND, over = -wound / WHEEL, tied = y + big * 1.02 + 0.55, wheel = TOP + 2.6, cord = [0.42, 0.32, 0.18], out = DRUM[0] - ROUND;
-    P.part('cheeks', 'metal', 'steel'); P.part('drum', 'wood', 'walnut', { x: DRUM[0], y: DRUM[1], tip: turns }); P.part('ratchet', 'steel', 'steel', { x: DRUM[0], y: DRUM[1], z: -1.9, tip: turns });
+    P.part('cheeks', 'springSteel'); P.part('drum', 'walnut', null, { x: DRUM[0], y: DRUM[1], tip: turns }); P.part('ratchet', 'springSteel', null, { x: DRUM[0], y: DRUM[1], z: -1.9, tip: turns });
     // a pawl clicks over the ratchet, and a finger on a wheel that goes round once from blow to blow knocks it out
     const whole = t.told[3] || 0, waits = t.v('WAITS') > 0, free = W.freed(t, fall), click = (((turns / (Math.PI * 2) * 18) % 1) + 1) % 1, trip = waits ? 0 : l >= 0 && whole > 0 ? (l + (whole - fall)) / whole % 1 : 0;
-    P.part('pawl', 'steel', 'steel', { x: PAWL[0], y: PAWL[1], z: -1.9, tip: free > 0.1 ? 0.55 * free : 0.12 * click }); if (waits) W.latch(P, [PAWL[0] - 0.6, PAWL[1] + 4.4], -1.9, free, t.secs); else P.part('trip', 'metal', 'brass', { x: PAWL[0] - 4.2, y: PAWL[1] - 4.6, z: -1.9, tip: 0.9 + trip * Math.PI * 2 });
+    P.part('pawl', 'springSteel', null, { x: PAWL[0], y: PAWL[1], z: -1.9, tip: free > 0.1 ? 0.55 * free : 0.12 * click }); if (waits) W.latch(P, [PAWL[0] - 0.6, PAWL[1] + 4.4], -1.9, free, t.secs); else P.part('trip', 'brass', null, { x: PAWL[0] - 4.2, y: PAWL[1] - 4.6, z: -1.9, tip: 0.9 + trip * Math.PI * 2 });
     W.between(P, 'line', 'cord', cord, [out, DRUM[1]], [DRUM[0] - WHEEL, wheel], 0); W.between(P, 'line', 'cord', cord, [DRUM[0], wheel + WHEEL], [arm, wheel + WHEEL], 0); P.part('line', 'cord', cord, { x: arm + WHEEL, y: tied, tip: Math.PI / 2, size: [Math.max(0.1, wheel - tied), 1, 1] });
     P.part('bend', 'cord', cord, { x: DRUM[0], y: wheel, tip: Math.PI / 2 }); P.part('bend', 'cord', cord, { x: arm, y: wheel }); P.part('turnsOn', 'cord', cord, { x: DRUM[0], y: DRUM[1], tip: turns });
-    P.part('pulley', 'wood', 'walnut', { x: DRUM[0], y: wheel, tip: over }); P.part('pulley', 'wood', 'walnut', { x: arm, y: wheel, tip: over });
-    P.part('ring', 'metal', 'blue', { x: reach, y: y + big + 0.5 }); P.part('anvil', 'metal', [0.17, 0.175, 0.19], { x: reach, y, turn: Math.PI / 2, size: big, how: [t.told[5] || 0] });
+    P.part('pulley', 'walnut', null, { x: DRUM[0], y: wheel, tip: over }); P.part('pulley', 'walnut', null, { x: arm, y: wheel, tip: over });
+    P.part('ring', 'metal', 'blue', { x: reach, y: y + big + 0.5 }); P.part('anvil', 'iron', [0.17, 0.175, 0.19], { x: reach, y, turn: Math.PI / 2, size: big, how: [t.told[5] || 0] });
     P.light(reach, roof + 6, 0, 22, 'sound', (t.told[5] || 0) * 0.5);
   },
 });

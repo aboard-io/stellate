@@ -1,0 +1,58 @@
+# Two arms let two sticks fall on a drum, and they bounce. A third arm throws the wires off.
+# @title Sticks
+# @about Two arms let two sticks fall on a drum, and they bounce. A third arm throws the wires off.
+thing sticks v1
+  knob WEAR = 0
+  knob WORN = 0
+  knob NOISE = 35
+  knob TUNE = 0
+  knob HEIGHT = 50
+  knob PRESS = 20
+  knob PLACE = 20
+  knob LEVER = 0
+  native sticks
+  stands 26 26 98
+  weighs 6400
+  gear 16 3.6 6 alone
+  roll
+  wears
+  solid box 0 -4.4 5.4 4 5 4
+  solid box 1 -2.6 6 9 4.6 80
+  solid cylinder 0 0 6 1.8 86
+  solid box 2.6 0 84 8 24 11
+  price 0.7
+  control WEAR "Wears" linear 0 100 "%" "How fast it wears out. 0 is never."
+  control WORN "Worn" linear 0 100 "%" "How worn it is to begin with. Late, too hard, and beside the place."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  control TUNE "Plays" choice 0 3 "" "What it plays, if it has no paper. A key of its track plays it too."
+  mark TUNE 0 "Backbeat"
+  mark TUNE 33.33 "A march"
+  mark TUNE 66.67 "Rolls"
+  mark TUNE 100 "Swing"
+  control HEIGHT "Height" linear 10 100 "%" "From how high they fall, and so how loud."
+  control PRESS "Pressed" linear 0 100 "%" "How hard the hand holds them down: how often they bounce."
+  control PLACE "Place" linear 0 100 "%" "How far from the middle they fall."
+  control LEVER "Wires off" choice 0 8 "" "How often it throws the wires off, for a bar."
+  mark LEVER 0 "Never"
+  mark LEVER 25 "Every 2nd bar"
+  mark LEVER 50 "Every 4th bar"
+  mark LEVER 100 "Every 8th bar"
+  main HEIGHT
+  group "Plays" TUNE
+  group "Stroke" HEIGHT PRESS PLACE
+  group "Wires" LEVER
+  group "Age" WEAR WORN
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle HEIGHT up
+  handle PLACE across
+  preset "Backbeat" TUNE 0 HEIGHT 50 PRESS 20 PLACE 20 LEVER 0
+  preset "Drum corps" TUNE 1 HEIGHT 60 PRESS 45
+  preset "The high wire" TUNE 2 PRESS 90 HEIGHT 35 LEVER 50
+  preset "Firewood" TUNE 1 HEIGHT 100 WORN 90 WEAR 60
+  when knocked "Nothing while it is new. Worn, it slips a tooth."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns it."
+  when alone "A weight inside turns it with the song."

@@ -451,6 +451,11 @@ M.DESTS = (() => {
   for (const k of 'DEFGHIJKLMNOP') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   // an insert's settings past the hundredth (appended, as the engine's)
   for (let i = 1; i <= 3; ++i) for (let q = 101; q <= M.INSERT_CAPACITY; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
+  // the stage (appended, as the engine's): how far back a track stands, its room, and where the buses and the drums stand
+  const G = (/** @type {string} */ id, /** @type {string} */ group, /** @type {number} */ lo) => row(id, group, 'track', 'lin', lo, 100, 0, 0, 'STAGE');
+  G('DEPTH', 'TRACK/MIX', 0); for (const k of ['SIZE', 'WALLS', 'LISTENER', 'MIX']) G('STAGE ' + k, 'EFFECTS', 0);
+  for (const k of 'ABCDEFGHIJKLMNOP') { G('BUS ' + k + ' PAN', 'EFFECTS', -100); G('BUS ' + k + ' DEPTH', 'EFFECTS', 0); }
+  for (let k = 1; k <= 16; ++k) P(k, 'DEPTH', 0, 100);
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -586,7 +591,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
+  'EXT HW': 0, WEATHER: 224, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -615,10 +620,12 @@ M.camshaftCost = (p, rows) => [10, 80, 30, 95, 10, 115, 235].reduce((c, each, l)
 /** SAWMILL's price, by what its pieces need (Sawmill.cpp, cost) @param {number[]} p */
 M.sawmillCost = p => {
   const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1))));
-  if (!at(0, 2)) { const st = at(12, 25) - 12; return st > 0 ? 400 : st < 0 || at(18, 3) || p[15] > 0.5 ? 220 : 24; }
+  const by = at(12, 25) - 12, held = by > 0 ? 400 : by < 0 || at(18, 3) || p[15] > 0.5 ? 220 : 24;
+  if (!at(0, 2)) return held;
+  // (every step, whatever the metre; and what a hand may hold at any time)
   let turned = p[26] > 0, up = false;
-  for (let j = 0; j < 8 << at(25, 3); ++j) { const st = at(28 + 4 * j, 49) - 24; turned ||= st !== 0 || at(27 + 4 * j, 65) < 32; up ||= st > 0; }
-  return up ? 400 : turned ? 220 : 24;
+  for (let j = 0; j < 32; ++j) { const st = at(28 + 4 * j, 49) - 24; turned ||= st !== 0 || at(27 + 4 * j, 65) < 32; up ||= st > 0; }
+  return Math.max(held, up ? 400 : turned ? 220 : 24);
 };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
 M.insertCost = (song, x) => { if (x && x.type === 'CAMSHAFT') return M.camshaftCost(M.CAMSHAFT.map((v, k) => /** @type {any} */ (x).p?.[k] ?? v), M.rowsOf(x)); if (x && (x.type === 'FURNACE' || x.type === 'SAWMILL')) { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === x.type)), p = /** @type {any} */ (x).p || []; return M[x.type === 'FURNACE' ? 'furnaceCost' : 'sawmillCost'](T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
@@ -638,7 +645,7 @@ M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { FURNACE: 1.2, SAWMILL: 4.8, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { FURNACE: 1.2, SAWMILL: 5.35, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
@@ -789,11 +796,6 @@ M.INS_COST.BBD = 88;
       q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
     AMP: { kind: 'drive', help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
       q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
-    'POST OFFICE': { mix: 50, help: 'EVERY NOTE IS POSTED AND DELIVERED LATER. SOME COME BACK STAMPED. MISTAKES ARE MADE', params: [ // (docs/POST-OFFICE.md)
-      q_('round', 'ROUND', 1, { list: ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'] }), q_('sorting', 'SORTING', 70), q_('again', 'AGAIN', 50),
-      q_('stamp', 'STAMP', 40), q_('wear', 'WEAR', 40), q_('mistakes', 'MISTAKES', 50),
-      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))), outside: true }), // (outside: it reaches another track, which a rack's module cannot)
-      ...[['saw', 'SAW'], ['return', 'RETURN'], ['neighbour', 'NEIGHBOUR'], ['snail', 'SNAIL'], ['last', 'LAST ROUND'], ['lost', 'LOST']].map(([id, name]) => q_(id, name, 1, { list: ['OFF', 'ON'], ...(id === 'neighbour' ? { outside: true } : {}) }))] }, // (each mistake, may it happen)
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },
   };
@@ -812,26 +814,6 @@ M.INS_COST.BBD = 88;
       id, label: words?.t(said) || id,
       min: 0, max: k === 4 ? 1 : k === 5 ? 2 : 100, def: [26, 60, 42, 48, 1, 1][k],
       ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
-    })),
-  });
-  M.INSERT_TYPES.push({
-    name: 'AQUARIUM', mix: 42, help: words?.t('aquarium-about') || 'AQUARIUM',
-    params: [
-      ['sink', 'aquarium-sink'], ['bubbles', 'aquarium-bubbles'], ['hunger', 'aquarium-hunger'], ['water', 'aquarium-water'],
-    ].map(([id, said], i) => ({
-      id, label: words?.t(said) || id,
-      min: 0, max: 100, def: [28, 24, 18, 54][i],
-    })),
-  });
-  M.INSERT_TYPES.push({
-    name: 'MOTH', kind: 'filter', mix: 64,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('moth-about') || 'The moth'; },
-    params: [
-      ['flutter', 'moth-flutter'], ['appetite', 'moth-appetite'], ['fray', 'moth-fray'], ['mending', 'moth-mending'],
-    ].map(([id, said], i) => ({
-      id,
-      get label() { return /** @type {any} */ (window).S88L10n?.t(said) || id; },
-      min: 0, max: 100, def: [46, 62, 38, 44][i],
     })),
   });
   const lists = [
@@ -916,8 +898,8 @@ M.INS_COST.BBD = 88;
 // SAWMILL (docs/SAWMILL.md, src/stellate88/Sawmill.h): its settings in their order, for good, and where each starts.
 // What they are called and mean is in ui/spl/effects/modulation/sawmill.spl
 {
-  const labels = ['PLAYS', 'REPEAT NOW', 'PIECE', 'CHANGES', 'AFTER', 'UNTIL', 'EVERY', 'BEATS IN', 'LASTS', 'CHANCE', 'OTHER SIZES', 'DICE', 'PITCH', 'FILTER', 'FALLS', 'TAPE STOP', 'SIDE TO SIDE', 'GATE', 'PLAYS IT', 'HEARD', 'LEVEL', 'SEAM', 'FIND THE HIT', 'LETS GO', 'CUTS ON', 'SLICES', 'SHUFFLE'];
-  const starts = [0, 0, 56, 25, 0, 39, 44, 5, 14, 100, 0, 0, 50, 50, 0, 0, 0, 100, 0, 0, 50, 32, 100, 0, 0, 50, 0];
+  const labels = ['PLAYS', 'REPEAT NOW', 'PIECE', 'CHANGES', 'AFTER', 'UNTIL', 'EVERY', 'BEATS IN', 'LASTS', 'CHANCE', 'OTHER SIZES', 'DICE', 'PITCH', 'FILTER', 'FALLS', 'TAPE STOP', 'SIDE TO SIDE', 'GATE', 'PLAYS IT', 'HEARD', 'LEVEL', 'SEAM', 'FIND THE HIT', 'LETS GO', 'CUTS ON', 'SLICES', 'OTHER SLICES'];
+  const starts = [0, 0, 56, 25, 0, 39, 67, 11, 14, 100, 0, 0, 50, 50, 0, 0, 0, 100, 0, 0, 50, 32, 100, 0, 0, 50, 0];
   for (let k = 1; k <= 32; ++k) { labels.push('SLICE ' + k, 'PITCH ' + k, 'LEVEL ' + k, 'GATE ' + k); starts.push(Math.round((k + 32) / 64 * 100), 50, 100, 100); }
   M.INSERT_TYPES.push({
     name: 'SAWMILL', kind: 'rhythm', mix: 100,
@@ -964,9 +946,7 @@ M.FX_CUBE = {
   SAWMILL: ['size step', 'fall lin linear 0 12 dB', 'filter lin linear -100 100 %'],
   FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
   CAMSHAFT: ['long lin linear 5 100 %', 'cutoff oct exp 40 16000 Hz', 'filteramount lin'],
-  AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
-  MOTH: ['flutter lin', 'appetite lin', 'fray lin'],
   'ADVANCE NOTICE': ['early lin', 'damage lin', 'water lin'],
   WEATHER: ['wind lin', 'rain lin', 'fog lin'],
   'TRANCE GATE': ['rate step', 'depth lin', 'smooth lin'], CHOPPER: ['slice step', 'chance lin', 'reverse lin'],
@@ -1003,7 +983,6 @@ M.FX_CUBE = {
   CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
   LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
   'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'], AMP: ['gain lin', 'middle lin', 'treble lin'],
-  'POST OFFICE': ['round step', 'again lin', 'mistakes lin'],
 };
 // Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
 // its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,
@@ -1028,7 +1007,7 @@ M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
 // ---- the MXA-88 desk (section 35): a kit pad's strip (inserts, EQ, level, pan, sends)
 M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
-M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
+M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && s.depth == null && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
 /** a new bus: what goes in comes out, until it is given an effect @param {number} k @param {any} [o] */
 M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k + 4) % 8], level: 100, pan: 0, out: 0, sends: [], sendPre: [], mute: 0, solo: 0, inserts: [] }, o);

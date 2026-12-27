@@ -121,7 +121,15 @@ const NARROW = 14, REACH = 4.5, FONT = 12; // (px: the narrowest chord that is a
 function chordRow(W, ppb) {
   const high = coarse() ? 45 : 36, row = h('div', { class: 'xrow chords', 'data-k': 'chords', role: 'group', 'aria-label': msg('rows-chords'), style: { width: W + 'px', height: high + 'px' } });
   const cv = h('canvas', { 'aria-hidden': 'true' }), names = h('div', { class: 'chd-names' }), mark = h('i', { class: 'chd-mark', hidden: true }), grips = [0, 1].map(e => h('i', { class: 'chd-grip', 'data-end': String(e), hidden: true }));
-  row.append(cv, names, mark, ...grips);
+  // (takes a chord out: it is on the one under the pointer, or on the one that is chosen, wherever there is room for it beside the name)
+  const gone = h('button', { type: 'button', class: 'chd-x', 'data-k': 'chd-x', tabindex: -1, hidden: true, onclick: e => { e.stopPropagation(); const x = all[+gone.dataset.n]; if (!x) return; const { k, i } = x; if (F.of(k).list.length > 1) hold(x); F.remove(k, i); F.tell(F.of(k)); paint(); } }, icon('close', 14));
+  for (const kind of ['pointerdown', 'dblclick']) gone.addEventListener(kind, e => e.stopPropagation());
+  const cross = x => {
+    const touch = coarse(), wide = touch ? 44 : 20, edge = touch ? 26 : 7, w = x ? x.long * ppb : 0; gone.hidden = !x || w < wide + edge + (touch ? 34 : 24); if (gone.hidden) return;
+    const label = msg('fxface-remove', { name: wordsOf(x.c)[0][0] }); gone.dataset.n = String(x.no); gone.title = label; gone.setAttribute('aria-label', label); gone.classList.toggle('on', x.on);
+    gone.style.left = x.at * ppb + w - edge - wide + 'px'; gone.style.setProperty('--c', hueOf(x.c));
+  };
+  row.append(cv, names, mark, ...grips, gone);
   let all = [], view = null, over = null, lit = null, took = { far: false }, pressed = null;
   const words = new Map(); // (one of a progression that goes round has its names once)
   const wordsOf = c => { let l = words.get(c); if (!l) words.set(c, l = chordNames(c).map(q => [q, wideOf(q, FONT)])); return l; };
@@ -168,8 +176,9 @@ function chordRow(W, ppb) {
       const x = (line.at + line.long) * ppb, inside = Math.min(18, on.long * ppb / 4), left = clamp(end ? x - inside : x - 44 + inside, 0, W - 44);
       e.style.left = left + 'px'; e.style.setProperty('--at', x - left + 'px'); e.dataset.n = String(line.no);
     });
+    cross(all.find(x => x.on));
   };
-  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; };
+  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; cross(all.find(x => x.on)); };
   const redraw = () => { off(); lay(); if (view) draw(); };
   row.redraw = redraw;
   // ---- the hand
@@ -234,7 +243,8 @@ function chordRow(W, ppb) {
     if (e.pointerType === 'touch' || P.dragging) return;
     const q = hit(e), id = q && q.x.no + (q.line ? 'e' + q.line.no : ''); if (!q || id === over) return;
     off(); over = id;
-    const { x, line } = q, w = x.long * ppb, edge = line && w >= NARROW, turn = line ? null : F.turnOf(F.of(x.k), x.i), left = edge ? (line.at + line.long) * ppb - REACH : x.at * ppb;
+    const { x, line } = q; cross(x);
+    const w = x.long * ppb, edge = line && w >= NARROW, turn = line ? null : F.turnOf(F.of(x.k), x.i), left = edge ? (line.at + line.long) * ppb - REACH : x.at * ppb;
     // (each is a thing of its own to the page's hint, which says the whole of a name)
     row.append(lit = h('i', { class: 'chd-lit' + (line ? ' line' : ''), title: edge ? msg('harmony-edge') : [wordsOf(x.c)[0][0], turn?.brief, x.cut && msg('chords-cut', { part: secName(x.k) })].filter(Boolean).join(', '),
       style: { left: left + 'px', width: (edge ? REACH * 2 : Math.max(1, w - 1)) + 'px' } }));
@@ -328,6 +338,7 @@ function tempoRow(W) {
 const WHAT = window.S88L10n.table(() => ({
   level: [msg('rows-what-level'), 0, 100],
   pan: [msg('rows-what-place'), -100, 100],
+  depth: [msg('stage-depth'), 0, 100],
   cutoff: [msg('rows-what-bright'), 0, 127],
   res: [msg('rows-what-edge'), 0, 127],
   drive: [msg('rows-what-drive'), 0, 100],
@@ -340,9 +351,9 @@ const WHAT = window.S88L10n.table(() => ({
 const sendOf = id => { const m = /^(?:bus_)?send([A-P])$/.exec(id); return m ? m[1].charCodeAt(0) - 65 : -1; };
 const sendIds = () => (S().buses || []).map((_, k) => 'send' + 'ABCDEFGHIJKLMNOP'[k]);
 /** what can be moved on a track, in the order it is offered */
-const ofTrack = () => { const [level, pan, ...rest] = Object.keys(WHAT); return [level, pan, ...sendIds(), ...rest]; };
+const ofTrack = t => { const [level, pan, depth, ...rest] = Object.keys(WHAT); return [level, pan, ...(A.stage.stands({ t }) ? [depth] : []), ...sendIds(), ...rest]; };
 /** and on one drum of a kit */
-const ofDrum = () => ['level', 'pan', ...sendIds(), 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
+const ofDrum = at => ['level', 'pan', ...(!at || A.stage.stands(at) ? ['depth'] : []), ...sendIds(), 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
 const drumName = (t, pad) => g.padsOf(S().tracks[t])[pad] || msg('daw-pad-number', { index: pad + 1 });
 /** what a lane moves. Under its own drum the drum's name is not said again */
 const sayLane = (l, alone) => {
@@ -359,11 +370,13 @@ const lanes = () => S().automation || [], own = l => l && l.target && !l.target.
 /** the bus or the master that a line moves (U.bus), or null: it is a track's */
 const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus' + (l.target.k | 0) : 'master';
 /** what can be moved on a bus: as the song says it, its name, and its ends */
-const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(S().buses || []).flatMap((_, to) =>
+const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(A.stage.stands({ g: k }) ? [['bus_depth', msg('stage-depth'), 0, 100]] : []), ...(S().buses || []).flatMap((_, to) =>
   to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
+/** and on the whole song: how loud it is, and the stage's room */
+const ofSong = () => [['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
 /** what a line of a bus or of the master moves there */
 const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
-  : l.target.param === 'master' ? msg('rows-what-level') : nice(l.label || l.target.param);
+  : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
   (U.lanes ||= new Set()).add(laneKey(t, pad));
@@ -386,7 +399,7 @@ function standsAt(l) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   if (host) return host.value;
   const to = l.target.module ? -1 : sendOf(param), q = M.PARAMS.findIndex(p => p.id === rampId(l.target.module ? -1 : t, param));
-  const now = l.target.module === 'bus' ? O.get(S(), AU.goes(S(), l)?.path || []) : to >= 0 ? S().tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(S(), q) : 50;
+  const now = l.target.module || param === 'depth' ? O.get(S(), AU.goes(S(), l)?.path || []) : to >= 0 ? S().tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(S(), q) : 50;
   return clamp(((typeof now === 'number' ? now : 0) - lo) / (hi - lo), 0, 1);
 }
 function addDrumLane(t, pad, param) {
@@ -399,7 +412,7 @@ function addDrumLane(t, pad, param) {
   }
 }
 function drumMenu(el, t, pad) {
-  const free = ofDrum().filter(id => !api.own(t, pad).some(l => l.target.param === id));
+  const free = ofDrum({ t, pad }).filter(id => !api.own(t, pad).some(l => l.target.param === id));
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: drumName(t, pad) }) },
     ...free.map(id => ({ label: id === 'pitch' ? msg('daw-tune') : sayWhat(id, t), go: () => addDrumLane(t, pad, id) }))], { label: msg('rows-automation') });
 }
@@ -414,7 +427,7 @@ function addLane(t, param) {
 /** a line over the song for a bus or the master (ID as U.bus has it) */
 function addOver(id, param) {
   const k = id === 'master' ? -1 : Number(id.slice(3));
-  const [, what, lo, hi] = k < 0 ? ['', msg('rows-what-level'), 0, 100] : ofBus(k).find(q => q[0] === param), name = g.busName(id);
+  const [, what, lo, hi] = (k < 0 ? ofSong() : ofBus(k)).find(q => q[0] === param), name = g.busName(id);
   if (act('auto.add', { param, module: k < 0 ? 'master' : 'bus', ...(k < 0 ? {} : { g: k }), label: what.slice(0, 24), name: (name + ' ' + what).toUpperCase(), lo, hi, points: [] })) {
     U.songLanesOff = false;
     paint();
@@ -422,13 +435,13 @@ function addOver(id, param) {
   }
 }
 /** what can still have a line on a bus or the master: [its id in the song, its name] */
-const freeOver = id => (id === 'master' ? [['master', msg('rows-what-level')]] : ofBus(Number(id.slice(3)))).filter(([p]) => !lanes().some(l => overOf(l) === id && l.target.param === p));
+const freeOver = id => (id === 'master' ? ofSong() : ofBus(Number(id.slice(3)))).filter(([p]) => !lanes().some(l => overOf(l) === id && l.target.param === p));
 const overMenu = (el, id) => menu(el, [{ head: msg('rows-change-over-the-song', { name: g.busName(id) }) }, ...freeOver(id).map(([p, label]) => ({ label, go: () => addOver(id, p) }))], { label: msg('rows-automation') });
 /** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
 function laneFor(at) {
-  const over = /^(?:(master)|buses\.(\d+)\.(?:(level|pan)|sends\.(\d+)))$/.exec(at || '');
+  const over = /^(?:(master|stage\.\w+)|buses\.(\d+)\.(?:(level|pan|depth)|sends\.(\d+)))$/.exec(at || '');
   if (over) {
-    const id = over[1] || 'bus' + over[2], param = over[1] || 'bus_' + (over[3] || 'send' + 'ABCDEFGHIJKLMNOP'[over[4]]), on = lanes().some(l => overOf(l) === id && l.target.param === param);
+    const id = over[1] ? 'master' : 'bus' + over[2], param = over[1]?.replace('.', '_') || 'bus_' + (over[3] || 'send' + 'ABCDEFGHIJKLMNOP'[over[4]]), on = lanes().some(l => overOf(l) === id && l.target.param === param);
     return { on, go: () => { if (on) { U.songLanesOff = false; paint(); } else addOver(id, param); } };
   }
   const m = /^tracks\.(\d+)\.(?:kit\.(\d+)\.)?(.+)$/.exec(at || '');
@@ -436,7 +449,7 @@ function laneFor(at) {
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
   if (g.TR.midiInto(t) >= 0) return null;
   const id = pad >= 0 ? ofDrum().find(k => AU.pads[k].at.join('.') === m[3])
-    : /^sends\.\d+$/.test(m[3]) ? sendIds()[m[3].slice(6)] : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (m[3].startsWith('host:') && A.knobAt(at) && (A.knobAt(at).main || A.destAt(at)) ? m[3] : '');
+    : /^sends\.\d+$/.test(m[3]) ? sendIds()[m[3].slice(6)] : m[3] === 'depth' ? 'depth' : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (m[3].startsWith('host:') && A.knobAt(at) && (A.knobAt(at).main || A.destAt(at)) ? m[3] : '');
   if (!id) return null;
   const on = api.own(t, pad).some(l => l.target.param === id);
   return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };
@@ -445,7 +458,7 @@ function laneMenu(el, t, pad) {
   // (what moves the sound of a track that plays another's instrument is on that one)
   if (g.TR.midiInto(t) >= 0) return laneMenu(el, g.TR.midiInto(t));
   if (pad >= 0) return drumMenu(el, t, pad);
-  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack()];
+  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack(t)];
   const rows = entries.filter(id => !api.own(t, -1).some(l => l.target.param === id)).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode === 3) rows.push('-', { head: msg('rows-one-drum') }, ...g.padsOf(S().tracks[t]).map((name, k) => ({ label: name, sign: window.S88DrumIcons.of(S().tracks[t].kit[k]), go: () => drumMenu(el, t, k) })));
   if (S().tracks[t].mode < 3) rows.push('-', {

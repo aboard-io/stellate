@@ -21,9 +21,9 @@ S88TableLook('chimes', {
   },
   draw(P, t) {
     const x = t.told.length ? t.eased(0) : 0, y = t.told.length ? t.eased(1) : 0, off = Math.min(6, Math.hypot(x, y)), way = Math.atan2(y, x), lean = Math.asin(off / MEETS);
-    P.part('stand', 'wood', 'walnut'); P.part('disc', 'wood', 'beech'); P.part('cords', 'cord', 'white');
-    for (let k = 0; k < 6; ++k) { const a = (STANDS[k] + 0.5) / 6 * T, s = t.told.length ? t.eased(2 + k) : 0; P.in({ y: HUNG, turn: a }, () => P.in({ x: RING, tip: s / MEETS }, () => P.part('tube', 'metal', 'brass', { y: TOP - HUNG, size: [1, long(t, k), 1], how: [t.still ? 0 : Math.min(1, Math.abs(s) * 0.7)] }))); }
-    P.in({ y: HUNG, turn: way }, () => { P.in({ tip: lean }, () => { P.part('line', 'cord', 'white', { size: [1, MEETS, 1] }); P.in({ turn: -way }, () => P.part('clapper', 'wood', 'beech', { y: -MEETS })); });
+    P.part('stand', 'walnut'); P.part('disc', 'beech'); P.part('cords', 'cord', 'white');
+    for (let k = 0; k < 6; ++k) { const a = (STANDS[k] + 0.5) / 6 * T, s = t.told.length ? t.eased(2 + k) : 0; P.in({ y: HUNG, turn: a }, () => P.in({ x: RING, tip: s / MEETS }, () => P.part('tube', 'brass', null, { y: TOP - HUNG, size: [1, long(t, k), 1], how: [t.still ? 0 : Math.min(1, Math.abs(s) * 0.7)] }))); }
+    P.in({ y: HUNG, turn: way }, () => { P.in({ tip: lean }, () => { P.part('line', 'cord', 'white', { size: [1, MEETS, 1] }); P.in({ turn: -way }, () => P.part('clapper', 'beech', null, { y: -MEETS })); });
       // (the sail hangs from the clapper, and its long cord does not lean as far)
       P.in({ x: Math.sin(lean) * MEETS, y: -Math.cos(lean) * MEETS, tip: lean * 0.3 }, () => { P.part('line', 'cord', 'white', { size: [1, SAIL - MEETS, 1] }); P.in({ turn: -way }, () => P.part('sail', 'paper', 'blue', { y: MEETS - SAIL })); }); });
     P.light(0, 68, 0, 18, 'sound', t.loud * 0.5);

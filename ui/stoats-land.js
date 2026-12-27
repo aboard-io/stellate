@@ -7,6 +7,7 @@ const { Px, ink, mix, weave, hash, BAYER, ball, OAK, IRON, BRASS, MOSS, EARTHY, 
 
 // skies top to bottom, the far hills, the near ones, grass, leaves. `falls` is what comes down; `air` what the light does to whoever is
 // out in it, as parts of red, green and blue
+// <spl skies> made by tools/content.mjs from ui/spl/starts/skies.spl: change it there
 const SKY = {
   spring: { sky: ['#4f9fc9', '#7cc0d6', '#b4dcd8', '#e6eecb'], far: ['#7fb0ac', '#9cc6b4'], near: ['#4c8a5c', '#6ba564'], grass: ['#2f5e34', '#4d8a3c', '#86b84a', '#c7dd72'], leaf: ['#2c5a3a', '#43843f', '#79b04a', '#f3b7c8'], sun: ['#fff6c8', 0.82, 0.2], falls: '' },
   dawn: { sky: ['#4a4a86', '#8d5f97', '#d97c88', '#f8b27f', '#ffe3a3'], far: ['#7d6594', '#a07a9c'], near: ['#4a5674', '#5f6f7c'], grass: ['#2c4a42', '#46714a', '#7ba254', '#e2c871'], leaf: ['#33454f', '#4c6a55', '#7f9a5c', '#f0b978'], sun: ['#fff1b8', 0.8, 0.62], falls: '', air: [1, 0.94, 0.95] },
@@ -19,6 +20,7 @@ const SKY = {
   fog: { sky: ['#93a5a8', '#abbab6', '#c5cec2', '#dee0cd'], far: ['#a9b8b3', '#b7c3b9'], near: ['#7f988c', '#90a797'], grass: ['#3d5b48', '#5b7d55', '#8aa568', '#c4d088'], leaf: ['#45614f', '#64845e', '#8ea770', '#bcc98a'], sun: ['#f7f4dc', 0.76, 0.3], falls: 'mist', air: [0.97, 0.98, 0.98] },
   snow: { sky: ['#5a6fa0', '#8b9dc0', '#bccbdc', '#ecdfdc'], far: ['#a3b1cd', '#c3cddf'], near: ['#7f93b3', '#a9b9d0'], grass: ['#7387aa', '#b4c4da', '#e6eef6', '#ffffff'], leaf: ['#556a80', '#8fa4bb', '#dfe8f2', '#ffffff'], sun: ['#fff4dc', 0.8, 0.4], falls: 'snow', winter: true },
 };
+// </spl>
 const EARTH = ['#271722', '#3a2430', '#4b2c38', '#5f3a40', '#74463f', '#8c5a42'], HALL = ['#2b1a28', '#3b2431', '#4d2f36', '#62403a', '#7a5240', '#96683f', '#b58246', '#d6a357', '#f0c675'];
 /** a colour ramp drawn out to n steps */
 const drawn = (hexes, n) => Array.from({ length: n }, (_, i) => { const q = i / (n - 1) * (hexes.length - 1), k = Math.min(hexes.length - 2, Math.floor(q)); return mix(hexes[k], hexes[k + 1], q - k); });

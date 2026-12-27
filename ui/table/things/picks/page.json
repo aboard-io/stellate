@@ -1,0 +1,116 @@
+{
+  "id": "table/picks",
+  "sentence": "Six picks on a wheel, and always one that is ready.",
+  "chain": {
+    "makes": "A pick that slips off a string",
+    "shapes": "A wheel that turns by one",
+    "stands": "Before the strings of a guitar"
+  },
+  "play": {
+    "how": "It takes one string at a time, in the order of the notes.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        45,
+        4
+      ],
+      [
+        2,
+        57,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        6,
+        64,
+        4
+      ]
+    ]
+  },
+  "question": "How soon is it back on the same string?",
+  "defines": [
+    {
+      "what": "Hard",
+      "listen": "The string starts wider, and rattles a little.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "It strokes them.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Plays",
+      "listen": "A tremolo on one string.",
+      "remove": {
+        "set": "TUNE",
+        "to": 0
+      },
+      "then": "A chord, a string at a time.",
+      "measure": {
+        "of": "how often one string is plucked",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its age",
+      "listen": "New, it is there on the beat. Put Worn up, and it comes late and beside the place.",
+      "remove": {
+        "set": "WORN",
+        "to": 0
+      },
+      "then": "It is as it was made.",
+      "measure": {
+        "of": "how far it is off the beat",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Tremolo",
+      "why": "One string, eight times a second, for ever."
+    },
+    {
+      "name": "Wire cutters",
+      "why": "The strings go one after the other."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/guitar",
+      "why": "What it was made for."
+    },
+    {
+      "id": "table/fingers",
+      "why": "It has the other end of the string."
+    }
+  ],
+  "history": "A banjo with a wheel of picks for each string took coins in American arcades from 1897. It was very loud.",
+  "care": "Keep it away from necklaces.",
+  "near": {
+    "at": [
+      18,
+      42,
+      0
+    ],
+    "wide": 46,
+    "high": 36,
+    "from": -130,
+    "down": 20,
+    "phone": {
+      "wide": 36
+    }
+  }
+}

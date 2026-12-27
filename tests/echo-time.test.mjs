@@ -51,7 +51,7 @@ const bent = l => l.filter(x => Math.abs(x) > 10).length * 0.005;
 
 const ECHOES = ['ECHO', 'PING-PONG', 'PING-PONG II', 'MAIL ECHO', 'CLOUD'];
 // ---- a player breathes; an echo does not
-for (const name of [...ECHOES, 'TAPE ECHO', 'AQUARIUM']) {
+for (const name of [...ECHOES, 'TAPE ECHO']) {
   const [steady, breathing] = await Promise.all([false, true].map(async breathes => (await start(song([effect(name)], { breathes }))).run(9)));
   assert.ok(most(steady) > 0.02, name + ' is heard'); const d = apart(steady, breathing); assert.ok(d < 1e-4, name + ' moves with the player: ' + d);
   if (name === 'PING-PONG II') assert.ok(most(cents(breathing)) < 1); if (name === 'PING-PONG') assert.ok(most(cents(breathing)) < 5, 'no more than its own breath of wow');

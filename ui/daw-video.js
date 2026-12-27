@@ -202,18 +202,22 @@ async function photo(g, url, name, turn) {
   if (!url || !await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } const n = count(); window.S88Video.addPhoto(url, name || msg('video-picture'), turn || 0); const ok = count() > n;
   g.say(ok ? msg('video-added-to-the-video-in-scene', { index: (now().i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
 }
-/** a picture script drawn once round, four bars, and put in as a clip that goes round in time: a picture each sixteenth */
-async function loop(g, item, over, put) {
-  if (drawing) return false; if (!await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } drawing = true;
+/** a picture script drawn once round, four bars, as a clip that goes round in time, a picture each sixteenth; null when it could not be */
+async function clipOf(g, item) {
+  if (drawing) return null; if (!await there(g)) { g.say(msg('video-the-video-did-not-load')); return null; } drawing = true;
   try {
     g.say(msg('video-drawing', { name: item.name })); const song = await script(item), sheet = h('canvas', { width: 1536, height: 864 }), c = sheet.getContext('2d'); c.imageSmoothingQuality = 'high';
     for (let k = 0; k < 64; k++) { const f = await frame(song, k), cut = Math.min(f.height, f.width * 9 / 16); c.drawImage(f, 0, (f.height - cut) / 2, f.width, cut, (k % 8) * 192, (k >> 3) * 108, 192, 108); if (k % 8 === 7) g.say(msg('video-drawing-progress', { name: item.name, done: Units.percent((k + 1) / 0.64) })); }
-    const clip = VE().makeObject('CLIP', 3, { name: String(item.name).slice(0, 28), tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', fit: 16 }), n = now(), ok = over ? run('film.thingSwap', { i: n.i, id: ref(n.i, over.id), thing: clip }) : put ? put(n.i, clip) : run('film.put', { i: n.i, thing: clip });
-    if (ok && !over) { const l = now().sc.objects; VA({ do: 'video_pick', scene: n.i, id: l[l.length - 1].id }); } g.say(ok ? msg('video-is-in-scene', { name: item.name, index: (n.i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
-  } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return false; } finally { drawing = false; next(); }
+    const clip = VE().makeObject('CLIP', 3, { name: String(item.name).slice(0, 28), tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', fit: 16 }); g.say(''); return clip;
+  } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return null; } finally { drawing = false; next(); }
+}
+/** the same, put in the scene */
+async function loop(g, item, over, put) {
+  const clip = await clipOf(g, item); if (!clip) return false; const n = now(), ok = over ? run('film.thingSwap', { i: n.i, id: ref(n.i, over.id), thing: clip }) : put ? put(n.i, clip) : run('film.put', { i: n.i, thing: clip });
+  if (ok && !over) { const l = now().sc.objects; VA({ do: 'video_pick', scene: n.i, id: l[l.length - 1].id }); } g.say(ok ? msg('video-is-in-scene', { name: item.name, index: (n.i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
 }
 
 /** the drawer's modules (ui/daw.js asks when it is open) */
 const modules = g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []);
-window.S88DawVideo = { modules, photo, loop, run, ref, now, poster };
+window.S88DawVideo = { modules, photo, shrink, loop, clipOf, run, ref, now, poster };
 })();

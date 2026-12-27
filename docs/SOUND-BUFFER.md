@@ -55,6 +55,8 @@ So what moves by itself is one of two things (`ui/kit/frames.js`):
 
 The two clocks keep their width while they say as many signs, and change in turns. Safari lays out such a box alone; for two at once it lays out the page, and it painted the whole middle of the bar for them.
 
+A clock waits for the other for one frame and no more. The name of the part at the left of the song is measured once for a part: a scroll asks for it each frame, and a measure lays out the page. The pictures of the tracks are drawn ahead of a sideways scroll, a few each frame. `tests/browser/moves.mjs` holds these.
+
 WebKit 2.52 (WebKitGTK, by its inspector; a window of 1440 by 900) painted this much each second, before and since:
 
 | While a song plays | Paints | Megapixels | Layouts |

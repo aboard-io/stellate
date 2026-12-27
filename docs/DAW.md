@@ -15,7 +15,7 @@ There are three levels, told apart by height.
    - **Remix**, a room in Studios, has the same parts as buttons. Press a part, or one sound from another part, and it
      starts on the next bar. Record a remix keeps what you played as the arrangement. One undo brings the old one back.
 3. **The editor** under it has three tabs, always the same: **Clip** (the notes), **Devices** (the instrument, the effects and
-   the channel, left to right, with + between) and **Mixer** (tall strips; its menu has the Console). It keeps its height and can fill
+   the channel, left to right, with + between) and **Mixer** (tall strips; its menu has the Console, and Stage beside them is [who stands where](BANDSTAND.md)). It keeps its height and can fill
    the window. The browser is at the left (B). Chords and Video are in the song's menu. The keyboard, recorder and looper are in Devices. Studios also has the [Tape Table](TAPE-TABLE.md).
 
 ## The rows

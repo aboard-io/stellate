@@ -31,7 +31,7 @@ const spbOf = (/** @type {any} */ tr) => Math.round(16 / (root.S88._internal.DIV
 
 // ======================================================================= notes, side by side
 /** what a note has where it does not say */
-const USUAL = /** @type {Record<string, any>} */ ({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0, f: 0, j: 0, l: 1 });
+const USUAL = /** @type {Record<string, any>} */ ({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0, f: 0, j: 0, fi: 0, l: 1 });
 /** (where it is, and what only the others of its SUB know it by, is not what it sounds like) */
 const OWN = new Set(['s', 'id', 'lines', 'group', 'place']);
 const field = (/** @type {any} */ q, /** @type {string} */ k) => q[k] ?? USUAL[k];

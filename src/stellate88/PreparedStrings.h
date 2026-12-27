@@ -63,6 +63,8 @@ public:
     // the hand
     void pluck(int key, float at, float how);
     void finger(int which, int key, float at, float press); // press 0 takes it away. It may move along
+    // what the hammers are covered with, where it is not felt: how many times as hard, force goes as the dent to which power, and how much of a blow it keeps
+    struct Cover { double hard = 1, power = 0, keeps = 1; } cover;
     void action(float hard, float over) { felt = hard; shift = over; } // the hammers' felt, 0..1, 0.5 as built; and how far the soft pedal has moved them over, to the right: off the left string of each three
 
     void shake(float how);                     // a blow on the case: what lies loose jumps
@@ -70,6 +72,7 @@ public:
     // iron: on the plate, which gives the board little
     void thump(float push, bool iron = false);
 
+    static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it
     void play(float* L, float* R, int n, const float* in = nullptr); // adds to them. in: a sound that shakes the bridge
     bool quiet() const { return awake == 0 && ring <= 0; }
 

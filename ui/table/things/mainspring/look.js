@@ -26,21 +26,21 @@ S88TableLook('mainspring', {
   },
   draw(P, t) {
     const T = Math.PI * 2, { at, teeth, sign, pace } = t.rim, shake = t.still ? 0 : t.eased(3), tick = Math.floor(at + 1e-3), into = at - tick;
-    P.part('foot', 'wood', 'walnut'); const a = teeth + sign * at * T / STEPS;
-    P.part('great', 'metal', 'brass', { turn: a }); P.part('grip', 'enamel', 'blue', { turn: a });
-    P.part('plates', 'metal', 'brass'); P.part('barrel', 'metal', 'brass', { turn: a / 4 }); P.part('spring', 'metal', 'blue', { turn: a / 4 });
+    P.part('foot', 'walnut'); const a = teeth + sign * at * T / STEPS;
+    P.part('great', 'brass', null, { turn: a }); P.part('grip', 'enamel', 'blue', { turn: a });
+    P.part('plates', 'brass'); P.part('barrel', 'brass', null, { turn: a / 4 }); P.part('spring', 'metal', 'blue', { turn: a / 4 });
     // the escapement: the wheel goes on by half a tooth at each tick, and the anchor rocks over
     const s = Math.min(1, into * 5), gone = tick - 1 + s * s * (3 - 2 * s), rock = 0.13 * Math.sin(Math.PI * (gone + 0.5));
-    P.part('escape', 'metal', 'steel', { y: 12.1, turn: gone * T / 30 }); P.in({ x: 1.9, y: 12.1, turn: rock }, () => P.part('anchor', 'metal', 'steel', { x: -1.9 }));
+    P.part('escape', 'springSteel', null, { y: 12.1, turn: gone * T / 30 }); P.in({ x: 1.9, y: 12.1, turn: rock }, () => P.part('anchor', 'springSteel', null, { x: -1.9 }));
     // the governor: a turn to two steps, and its balls out as far as they fly at that speed
     const fast = Math.min(1, Math.abs(t.eased(1)) / 14), g = 0.24 + 0.95 * Math.sqrt(fast) + 0.05 * shake * Math.sin(t.secs * 21), turn = at * Math.PI, top = 25.4, L = 4.1, x = Math.sin(g) * L, y = top - Math.cos(g) * L, low = top - 2 * Math.cos(g) * L * 0.86;
-    P.part('axle', 'metal', 'steel', { turn });
+    P.part('axle', 'springSteel', null, { turn });
     P.in({ turn }, () => {
-      P.part('collar', 'metal', 'brass', { y: top }); P.part('collar', 'metal', 'brass', { y: low });
+      P.part('collar', 'brass', null, { y: top }); P.part('collar', 'brass', null, { y: low });
       for (const q of [0, Math.PI]) P.in({ turn: q }, () => {
-        P.part('link', 'metal', 'steel', { x: x / 2, y: (top + y) / 2, tip: g - Math.PI / 2, size: [L, 1, 1] });
-        const dx = x * 0.86, dy = top - Math.cos(g) * L * 0.86 - low; P.part('link', 'metal', 'steel', { x: dx / 2, y: low + dy / 2, tip: Math.atan2(dy, dx), size: [Math.hypot(dx, dy), 1, 1] });
-        P.part('ball', 'metal', 'brass', { x, y });
+        P.part('link', 'springSteel', null, { x: x / 2, y: (top + y) / 2, tip: g - Math.PI / 2, size: [L, 1, 1] });
+        const dx = x * 0.86, dy = top - Math.cos(g) * L * 0.86 - low; P.part('link', 'springSteel', null, { x: dx / 2, y: low + dy / 2, tip: Math.atan2(dy, dx), size: [Math.hypot(dx, dy), 1, 1] });
+        P.part('ball', 'brass', null, { x, y });
       });
     });
     P.light(0, 11, 0, 10, 'sound', t.loud * 0.3); void pace;

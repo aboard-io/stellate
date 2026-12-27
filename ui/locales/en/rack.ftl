@@ -286,19 +286,6 @@ rack-cube-that-track-has-three-effects-already = Couldn’t add the rack as an e
 
 ## Hundred
 
-# A stage is one step of the sequencer. Row B sets how loud each one is.
-hundred-all-at-rest = Every stage is at rest in row B
-hundred-could-not-make = That could not be made: { $reason }
-hundred-loop-name = Loop name
-hundred-loop-ready = Loop { $name } is ready on all three decks
-hundred-open-workshop = Open Workshop
-# One turn of the sequencer was written to a sound file. A stage is one of its steps.
-hundred-printed = Printed one turn, { $count ->
-    [one] { $count } stage
-   *[other] { $count } stages
-    }
-hundred-scope = Scope
-
 rack-make = Make this an instrument
 rack-make-tip = Name the rack, choose its main knobs and keep it in Sounds.
 rack-make-name = Instrument name
@@ -412,7 +399,7 @@ rack-preset-export = Export preset
 rack-preset-export-tip = Save the preset as a file, to use in another browser or to give away
 rack-preset-import = Import preset
 rack-preset-import-tip = Read a preset file, keep it with yours and play it on the track
-# $synth is the instrument the preset belongs to: "Low bells is saved with Juno-60".
+# $synth is the instrument the preset belongs to: "Low bells is saved with 6 Voice + Chorus".
 rack-preset-saved = { $name } is saved with { $synth }
 rack-preset-exported = { $name } is exported
 rack-open = Open the case

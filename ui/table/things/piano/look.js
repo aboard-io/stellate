@@ -203,34 +203,36 @@ S88TableLook('piano', {
   put(P, what, o) {
     const B = 'blue';
     P.in(o, () => {
-      if (what === 'bolt') P.part('bolt', 'enamel', B); else if (what === 'screw') { P.part('screw', 'enamel', B); P.part('nut', 'metal', 'brass', { y: 0.25 + (o.jump || 0) }); }
+      if (what === 'bolt') P.part('bolt', 'enamel', B); else if (what === 'screw') { P.part('screw', 'enamel', B); P.part('nut', 'brass', null, { y: 0.25 + (o.jump || 0) }); }
       else if (what === 'eraser') { P.part('eraser', 'rubber', 'cream'); P.part('sleeve', 'paper', B); } else if (what === 'felt') P.part('felt', 'felt', B);
       else if (what === 'coin') P.part('coin', 'enamel', B); else if (what === 'paper') P.part('paper', 'paper', [0.20, 0.32, 0.58]); else if (what === 'chain') P.part('chain', 'enamel', B); else P.part('ball', 'enamel', B);
     });
   },
+  parts: () => [36, 48, 60, 72, 84, 96].map(k => ({ part: 'HAMMERS', at: [STRIKE, high(k, struck(k)) - 4, place(k, struck(k))[2]], r: 46 })),
   draw(P, t) { window.S88PianoLife.stand(this, P, t); }, // (on the legs it has: ui/table/piano-life.js)
   body(P, t, life) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
-    const BLACK = [0.012, 0.012, 0.014], IRON = [0.50, 0.345, 0.135], px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
-    P.part('case', 'enamel', BLACK); P.part('brass', 'metal', 'brass'); P.part('inside', 'wood', [0.27, 0.125, 0.055]); P.part('board', 'wood', [0.56, 0.385, 0.19]); P.part('plate', 'metal', IRON); P.part('fall', 'enamel', BLACK);
-    P.part('web', 'metal', IRON); P.part('bars', 'metal', IRON); P.part('apron', 'metal', IRON); P.part('bridges', 'wood', [0.46, 0.27, 0.12]); P.part('caps', 'dark', [0.045, 0.04, 0.036]); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'wood', [0.30, 0.16, 0.07]); P.part('rest', 'enamel', BLACK);
-    P.part('rods', 'metal', 'brass'); P.part('stays', 'enamel', BLACK);
-    P.part('cloth', 'felt', [0.10, 0.012, 0.018], { x: BACK + 0.2, y: LAP + 0.4 });
-    if (mid) P.part('pins', 'steel', 'steel');
-    if (near) { P.part('holds', 'metal', 'brass'); P.part('hitch', 'steel', 'steel'); P.part('studs', 'steel', 'steel'); }
-    const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'metal', [0.52, 0.235, 0.12]); P.part('steel' + which, 'steel', 'steel');
+    const WORN = 0.75 /* (how deep the strings have worn the hammers: a piano that has been played) */, px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
+    P.part('case', 'blackLacquer'); P.part('brass', 'brassLacquered'); P.part('inside', 'maplePly', [0.36, 0.185, 0.082], { how: [60, 60, 1] }); P.part('board', 'spruce', null, { how: [0.665] }); P.part('plate', 'castIron'); P.part('fall', 'blackLacquer');
+    P.part('web', 'castIron'); P.part('bars', 'castIron'); P.part('apron', 'castIron'); P.part('bridges', 'maple', null, { how: [8, 5, 1] }); P.part('caps', 'maple', [0.05, 0.043, 0.038], { how: [8, 3, 1] }); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'spruce', [0.42, 0.26, 0.12]); P.part('rest', 'blackLacquer');
+    P.part('rods', 'brass'); P.part('stays', 'blackLacquer');
+    P.part('cloth', 'redFelt', null, { x: BACK + 0.2, y: LAP + 0.4 });
+    if (mid) P.part('pins', 'springSteel');
+    if (near) { P.part('holds', 'brass'); P.part('hitch', 'castIron'); P.part('studs', 'springSteel'); }
+    const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'copper', near ? null : [0.52, 0.235, 0.12]); P.part('steel' + which, 'springSteel');
 
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
+    const cover = t.made('HAMMERS');
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
       const dip = ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
-      P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'dark' : 'enamel', dark ? [0.018, 0.017, 0.017] : [0.80, 0.775, 0.70], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
-      if (mid && !dark) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'wood', [0.50, 0.37, 0.21], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
+      P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'ebony' : 'ivorySubstitute', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
+      if (mid && !dark) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'spruce', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
       const met = q['h' + i] === 1; q['h' + i] = 0; const rise = met ? 1 : 0.67 * (act & 15) / 15; // (it meets the string for a few thousandths of a second: one picture. Then it is caught 1.5 cm under it while the key is down. Put down slowly, a key takes it no farther than that)
-      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'wood' : 'felt', [0.68 - 0.24 * bad.bare, 0.63 - 0.36 * bad.bare, 0.52 - 0.38 * bad.bare], { x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'wood', [0.56, 0.36, 0.18]); });
-      if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, (act >> 4) / 15, 40); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'dark', [0.02, 0.02, 0.022], { size: [l, 1, 1] }); if (near) { P.part('pad', 'felt', [0.62, 0.58, 0.48], { size: [l, 1, 1] }); P.part('wire', 'steel', 'steel', { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
+      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'maple' : cover, bad.bare > 0.6 || !bad.bare || cover !== 'hammerFelt' ? null : [0.66 - 0.24 * bad.bare, 0.605 - 0.36 * bad.bare, 0.485 - 0.38 * bad.bare], { how: bad.bare > 0.6 || cover !== 'hammerFelt' ? null : [WORN, beside(k), strings(k)], x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'maple'); });
+      if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, (act >> 4) / 15, 40); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'blackLacquer', null, { size: [l, 1, 1] }); if (near) { P.part('pad', 'damperFelt', null, { size: [l, 1, 1] }); P.part('wire', 'springSteel', null, { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
       if (wide_ < 0.012) continue; const w = Math.max(0.24 * Math.pow(wide_, 0.6), 1.7 / px * Math.min(1, wide_ * 6)), n = near ? strings(k) : 1, fine = thick(k);
       for (let j = 0; j < n; ++j) if (!(near && bad.went >> j & 1)) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
     }
@@ -240,15 +242,15 @@ S88TableLook('piano', {
 
     // ---- the lid. It is black wood. Only who comes close to the strings from over it looks through it, or it would be in his way
     const n = lidAt(t.at('LID')), a = ease('lid', n === 3 ? LID[2] : LID[n], 7), leaf = ease('leaf', n === 0 ? 0 : 1, 7), away = ease('away', n === 3 ? 1 : 0, 6);
-    P.part('shelf', 'enamel', BLACK); if (n !== 0 || a > 0.05) { // (the shelf of the music desk, with one of each thing on it)
+    P.part('shelf', 'blackLacquer'); if (n !== 0 || a > 0.05) { // (the shelf of the music desk, with one of each thing on it)
       OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF[1] + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.12), turn: what === 'felt' || what === 'paper' ? 0 : 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
     }
     if (away < 0.97) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
-      const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'enamel', c = seen ? [0.16, 0.17, 0.19] : BLACK;
+      const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'blackLacquer', c = seen ? [0.16, 0.17, 0.19] : null;
       P.part('lid', m, c); P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => P.part('leaf', m, c)); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     });
-    if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'enamel', BLACK, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
-    if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'metal', 'brass', { y: 0 });
+    if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'blackLacquer', null, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
+    if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'brass', null, { y: 0 });
     PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
   },
   /** what is under a finger. up(h): where it is, h over the floor, as [x, z]; t.px: pixels to a centimetre there */

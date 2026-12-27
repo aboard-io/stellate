@@ -23,7 +23,7 @@ let genre = {
   },
   bass: {sound: "Ladder bass", player: "SPACE BASS", slides: true, level: 0},
   chords: {
-    sound: "Clav, model", player: "CLAVINET", amp: none, level: 0, dark: 1, pan: -16,
+    sound: "Clav, model", player: "CLAV", amp: none, level: 0, dark: 1, pan: -16,
     reverb: 17, effect: {type: "phaser", amount: 50, mix: 70},
     grows: {type: "TAPE", low: 5, high: 16},
   },
@@ -74,7 +74,7 @@ let reading = {
   rhythm: "Slow and heavy, the first beat hit by everyone, claps on two and four, a loose crowd of small parts between.",
   melody: "Nursery-like chants that fit over one another; a talker between them.",
   harmony: "One minor chord with sevenths and ninths; voices and horns lean against it.",
-  instruments: "Synthesizers, clavinet, two or more guitars, bass, drums, horns, a dozen voices.",
+  instruments: "Synthesizers, electric clavichord, two or more guitars, bass, drums, horns, a dozen voices.",
   form: "Chants return and are piled up; a guitar or keyboard solo stands in the middle; seven minutes is short.",
   production: "Crowded and playful: phaser, echo, voices at the wrong speed.",
   who: "George Clinton's Parliament and Funkadelic with Bernie Worrell, Bootsy Collins, Eddie Hazel, Garry Shider; Sly Stone, Jimi Hendrix, Ohio Players",

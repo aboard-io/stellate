@@ -100,21 +100,64 @@ const placed = (/** @type {any} */ s, /** @type {any} */ p) => { const list = s.
 const bare = (/** @type {any} */ p) => { const q = { ...p }; for (const k of ['by', 'on', 'at', 'x', 'y']) delete q[k]; return q; };
 /** a cam's hammer is turned to where there is room for what it strikes, a cross's star likewise */
 const swings = (/** @type {any} */ p) => (p.kind === 'cam' || p.kind === 'cross' ? Array.from({ length: 24 }, (_, i) => mod((p.to || 0) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 15, 360)) : [null]);
-/** THE NEAREST PLACE where part P fits, for a hand that holds it at X, Y: { part, how: 'by' | 'on' | 'free', near } or null
- * @param {any} s @param {any} p @param {number} x @param {number} y @param {number} [ease] mm it will go to meet a rim */
-function fit(s, p, x, y, ease = 6) {
-  const mine = new Set(s.parts.some((/** @type {any} */ q) => q.id === p.id) ? under(s, p.id) : [p.id]), P = plate(s), r = p.teeth / 2;
-  /** @type {any[]} */ const ways = [], kept = bare(p);
+/** what a hand lifts with part ID: itself, and what stands on its arbor. What its teeth drive stays where it is */
+const held = (/** @type {any} */ s, /** @type {number} */ id) => { const out = [id]; for (let i = 0; i < out.length; ++i) for (const p of s.parts) if (p.on === out[i] && !out.includes(p.id)) out.push(p.id); return out; };
+const r100 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
+/** the plate with part ID lifted off its arbor: what it drove stands still, where it stood */
+const lifted = (/** @type {any} */ s, /** @type {number} */ id) => {
+  const mine = held(s, id), P = plate(s);
+  return { ...s, parts: s.parts.map((/** @type {any} */ q) => { if (mine.includes(q.id) || !mine.includes(q.by)) return q; const v = P.parts.get(q.id); return { ...bare(q), x: r100(v.x), y: r100(v.y) }; }) };
+};
+/** a wheel whose own rim is what it is driven by and drives with: it can be turned from either side */
+const plain = (/** @type {any} */ v) => v.kind !== 'cross' && v.kind !== 'adder', TOL = 1.8;
+/** TEETH THAT MEET TURN EACH OTHER: whatever stands free with its teeth in a wheel that is driven is set against it, and all it drives with it
+ * @param {any} s */
+function joined(s) {
+  for (let again = true; again;) {
+    again = false; const P = plate(s), from = (/** @type {any} */ v) => { while (v.parent != null) v = P.parts.get(v.parent); return v.id; }; /** @type {any[]} */ const ways = [];
+    for (const v of P.order) {
+      if (from(v) === 1) continue;
+      for (const d of P.parts.values()) { if (from(d) !== 1) continue; const g = v.gear, off = Math.abs(Math.hypot(g.x - d.rim.x, g.y - d.rim.y) - g.r - d.rim.r); if (off < TOL) ways.push({ v, d, off }); }
+    }
+    ways.sort((a, b) => a.off - b.off);
+    for (const { v, d } of ways) {
+      // (the way from it to what it hung on is turned about, wheel by wheel)
+      /** @type {any[]} */ const chain = []; let ok = true;
+      for (let k = v; k.parent != null; k = P.parts.get(k.parent)) { if (k.p.by == null || !plain(k) || !plain(P.parts.get(k.parent))) { ok = false; break; } chain.push(k); }
+      if (!ok) continue; const way = (/** @type {any} */ a, /** @type {any} */ b) => +mod(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, 360).toFixed(3), next = new Map([[v.id, { ...bare(v.p), by: d.id, at: way(d.rim, v.gear) }]]);
+      for (const k of chain) { const up = P.parts.get(k.parent); next.set(up.id, { ...bare(up.p), by: k.id, at: way(k.gear, up.gear) }); }
+      const to = { ...s, parts: s.parts.map((/** @type {any} */ q) => next.get(q.id) || q) }; if (room(to, v.id)) continue; s = to; again = true; break;
+    }
+  }
+  return s;
+}
+/** part P (new, or one of S) set down as it says, and the teeth that meet joined: the whole plate @param {any} s @param {any} p */
+const set = (s, p) => joined(placed(s, p));
+/** THE NEAREST PLACE where part P fits, for a hand that holds it at X, Y: { part, how: 'by' | 'on' | 'free', near, x, y } or null.
+ * Between two wheels that it reaches it goes where its teeth are in both. O.was, the place it had a moment ago, is kept to
+ * unless another is clearly nearer; O.far is how far from the hand it may stand by itself
+ * @param {any} s0 @param {any} p @param {number} x @param {number} y @param {number} [ease] mm it will go to meet a rim @param {{ was?: any, far?: number }} [o] */
+function fit(s0, p, x, y, ease = 6, o = {}) {
+  const known = s0.parts.some((/** @type {any} */ q) => q.id === p.id), s = known ? lifted(s0, p.id) : s0, mine = new Set(known ? held(s, p.id) : [p.id]), P = plate(known ? { ...s, parts: s.parts.filter((/** @type {any} */ q) => !mine.has(q.id)) } : s), r = p.teeth / 2;
+  /** @type {any[]} */ const ways = [], kept = bare(p), rims = [], was = o.was || {}, stay = (/** @type {any} */ q) => (q.by != null && q.by === was.by || q.on != null && q.on === was.on ? 1.5 : 0);
+  const add = (/** @type {string} */ how, /** @type {number} */ near, /** @type {any} */ part, /** @type {number} */ px, /** @type {number} */ py) => ways.push({ how, near: near + /* (a wheel that turns rather than one that stands) */ (part.by != null && !P.arbors[P.parts.get(part.by).rim.arbor].rate ? 3 : -stay(part)), part, x: px, y: py });
   for (const v of P.parts.values()) {
-    if (mine.has(v.id)) continue; const g = v.rim, cx = v.ox ?? v.x, cy = v.oy ?? v.y, d = Math.hypot(x - g.x, y - g.y), top = Math.hypot(x - cx, y - cy);
+    const g = v.rim, cx = v.ox ?? v.x, cy = v.oy ?? v.y, d = Math.hypot(x - g.x, y - g.y), top = Math.hypot(x - cx, y - cy);
     // (on an arbor: nothing else may be on it already, and the first wheel's own arbor is full)
-    if (v.id !== 1 && top < 5 && !s.parts.some((/** @type {any} */ q) => q.on === v.id && !mine.has(q.id))) ways.push({ how: 'on', near: top * 0.6, part: { ...kept, on: v.id } });
-    const off = Math.abs(d - g.r - r); if (off < ease && d > 1) { const at = Math.atan2(y - g.y, x - g.x) * 180 / Math.PI; for (let k = 0; k <= 60; ++k) for (const e of k ? [-1, 1] : [1]) { const way = at + e * k * 3, moved = Math.hypot(g.x + Math.cos(rad(way)) * (g.r + r) - x, g.y + Math.sin(rad(way)) * (g.r + r) - y); if (moved < 26) ways.push({ how: 'by', near: 0.2 * off + moved, part: { ...kept, by: v.id, at: +mod(way, 360).toFixed(2) } }); } }
+    if (v.id !== 1 && top < 5 && !s.parts.some((/** @type {any} */ q) => q.on === v.id && !mine.has(q.id))) add('on', top * 0.6, { ...kept, on: v.id }, cx, cy);
+    if (Math.abs(d - g.r - r) < ease + 3) rims.push(g);
+    const off = Math.abs(d - g.r - r); if (off < ease && d > 1) { const at = Math.atan2(y - g.y, x - g.x) * 180 / Math.PI; for (let k = 0; k <= 60; ++k) for (const e of k ? [-1, 1] : [1]) { const way = at + e * k * 1.5, px = g.x + Math.cos(rad(way)) * (g.r + r), py = g.y + Math.sin(rad(way)) * (g.r + r), moved = Math.hypot(px - x, py - y); if (moved < 14) add('by', 0.2 * off + moved, { ...kept, by: v.id, at: +mod(way, 360).toFixed(2) }, px, py); } }
+  }
+  // (its teeth in two wheels at once: where the two circles cross)
+  for (let i = 0; i < rims.length; ++i) for (let j = i + 1; j < rims.length; ++j) {
+    const a = rims[i], b = rims[j], A = a.r + r, B = b.r + r, d = Math.hypot(b.x - a.x, b.y - a.y); if (d < 1e-6 || d > A + B || d < Math.abs(A - B)) continue; const u = (d * d + A * A - B * B) / (2 * d), h = Math.sqrt(Math.max(0, A * A - u * u)), ex = (b.x - a.x) / d, ey = (b.y - a.y) / d;
+    for (const e of [-1, 1]) { const px = a.x + ex * u - e * ey * h, py = a.y + ey * u + e * ex * h, moved = Math.hypot(px - x, py - y); if (moved < ease + 3) for (const g of [a, b]) { const own = [...P.parts.values()].find(v => v.rim === g); add('by', moved * 0.35, { ...kept, by: own.id, at: +mod(Math.atan2(py - g.y, px - g.x) * 180 / Math.PI, 360).toFixed(3) }, px, py); } }
   }
   ways.sort((a, b) => a.near - b.near);
-  for (const w of ways) for (const to of swings(p)) { const q = to == null ? w.part : { ...w.part, to }; if (!room(placed(s, q), p.id)) return { ...w, part: q }; }
+  for (const w of ways) for (const to of swings(p)) { const q = to == null ? w.part : { ...w.part, to }; if (!room(set(s, q), p.id)) return { ...w, part: q }; }
   // by itself, where there is room for it: near the hand
-  for (let k = 0; k < 80; ++k) for (let a = 0; a < (k ? 12 : 1); ++a) { const q = { ...kept, x: +(x + Math.cos(a / 12 * TAU) * k * 1.5).toFixed(2), y: +(y + Math.sin(a / 12 * TAU) * k * 1.5).toFixed(2) }; for (const to of swings(p)) { const t = to == null ? q : { ...q, to }; if (!room(placed(s, t), p.id)) return { how: 'free', near: k, part: t }; } if (k > 14 && !(k % 3 === 0)) break; }
+  const far = o.far ?? 120;
+  for (let k = 0; k * 1.5 <= far && k < 80; ++k) for (let a = 0; a < (k ? 12 : 1); ++a) { const q = { ...kept, x: +(x + Math.cos(a / 12 * TAU) * k * 1.5).toFixed(2), y: +(y + Math.sin(a / 12 * TAU) * k * 1.5).toFixed(2) }; for (const to of swings(p)) { const t = to == null ? q : { ...q, to }; if (!room(set(s, t), p.id)) return { how: 'free', near: k, part: t, x: q.x, y: q.y }; } if (k > 14 && !(k % 3 === 0)) break; }
   return null;
 }
 /** how far round a snail's lever stands from its first stair at the start of the song, in turns. On a cross, the step just before the first beat has been made */
@@ -129,6 +172,6 @@ function spec(s, notes) {
     ...(snail ? { snail: { arbor: snail.arbor, start: q(mod(stood(P, snail), 1)), stairs: snail.p.stairs } } : {}),
   };
 }
-root.S88FourthPlate = { SIZE, FIRST, FIXED, LIMIT, DISC, CAM, SOUNDER, REACH, ARM, plate, turns, round, fit, room, under, clash, star, stood, spec, over, mod };
+root.S88FourthPlate = { SIZE, FIRST, FIXED, LIMIT, DISC, CAM, SOUNDER, REACH, ARM, plate, turns, round, fit, room, under, held, lifted, joined, set, clash, star, stood, spec, over, mod };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88FourthPlate;
 })(typeof window !== 'undefined' ? window : globalThis);

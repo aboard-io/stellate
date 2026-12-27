@@ -1,4 +1,4 @@
-// The print of the drawn labs (Weather and the Post Office): flat colour a little off its line, as cheap printing left it in
+// The print of a drawn lab (Weather): flat colour a little off its line, as cheap printing left it in
 // 1960, and a brush line that swells and thins. Everything is made of points and drawn on a 2D canvas, so it is sharp at any
 // size and the same each time. The line's wobble goes with the shape and not with the clock: a limb that moves does not boil.
 //   const pen = S88PrintInk.pen(g)     g: a 2D context, or anything that takes its calls

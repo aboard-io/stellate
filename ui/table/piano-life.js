@@ -18,7 +18,7 @@ const DROPS = [11, 11, LEG - 12], lean = /** @type {any} */ ({});
 const DESK = [-97.6, 101.4], TIP = 1, APART = 0.2822, WIDE = 28.6, SIDE = WIDE / 2, over = k => (k > 1 ? (k - LOW - (KEYS - 1) / 2) * APART : k ? -13.5 : 13.5), HALF = 6.4, CORE = 1.1, FULL = 2.6;
 /** a spool with so much paper on it, of so long a roll: how thick it is, and how far round it has gone to get it */
 const wound = (much, all) => { const k = (FULL * FULL - CORE * CORE) / Math.max(1, all), r = Math.sqrt(CORE * CORE + k * clamp(much, 0, all)); return [r, 2 / k * (r - CORE)]; };
-const PAPER = [0.80, 0.71, 0.52], BLACK = [0.012, 0.012, 0.014];
+const PAPER = [0.80, 0.71, 0.52];
 
 // ---------------------------------------------------------------- shapes
 /** those three corners of a shape that keep(x, y, z) of all three says */
@@ -72,7 +72,7 @@ function stand(look, P, t) {
   };
   own.in = (o, f) => P.in(o, f); own.light = (...a) => P.light(...a);
   // a leg that went lies beside where it stood
-  if (off) FEET.forEach(([x, z], i) => { const f = q['leg' + i]; if (!(f > 0)) return; const w = Math.min(1, f * 1.5), way = i === 2 ? [1, 0.2] : [-0.2, Math.sign(z)]; P.in({ x: x + way[0] * 12 * w, y: 6.4 * w, z: z + way[1] * 12 * w, tip: i === 2 ? -w * 1.5 : 0, roll: i === 2 ? 0 : Math.sign(z) * w * 1.5 }, () => P.in({ x: -x, z: -z }, () => { P.part('case-leg' + i, 'enamel', BLACK); P.part('brass-leg' + i, 'metal', 'brass'); })); });
+  if (off) FEET.forEach(([x, z], i) => { const f = q['leg' + i]; if (!(f > 0)) return; const w = Math.min(1, f * 1.5), way = i === 2 ? [1, 0.2] : [-0.2, Math.sign(z)]; P.in({ x: x + way[0] * 12 * w, y: 6.4 * w, z: z + way[1] * 12 * w, tip: i === 2 ? -w * 1.5 : 0, roll: i === 2 ? 0 : Math.sign(z) * w * 1.5 }, () => P.in({ x: -x, z: -z }, () => { P.part('case-leg' + i, 'blackLacquer'); P.part('brass-leg' + i, 'brass'); })); });
   const life = {
     /** what is left of a key: its hammer, its damper, how many strings are gone, how bare its felt is */
     key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
@@ -81,7 +81,7 @@ function stand(look, P, t) {
       const crack = t.told[1] || 0;
       if (crack > 0.01) [[-34, -44, 92, 0.10], [6, -30, 78, -0.2], [-20, 4, 60, 0.30], [-52, -20, 88, 0.55]].forEach(([x, z, long, a], i) => { const u = Math.min(1, crack * 2.2 - i * 0.35); if (u > 0) P.part('crack', 'flat', [0.02, 0.012, 0.008], { x, y: 85.1, z, turn: a, size: [long * u, 1, 16 * (0.4 + crack)] }); });
       if (px > 2.4) for (let i = 0; i < KEYS; ++i) {
-        const wire = worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['metal', 'copper'] : ['steel', 'steel'];
+        const wire = worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'];
         if (wire) P.part('loose_' + Math.max(1, Math.round(s.L * (0.25 + (wire & 7) / 11) / 8)) * 8, m, c, { x: s.x0 + 0.4, y: look.place(k, 0)[1], z: s.z0, turn: a, size: [1, 1, wire & 8 ? 1 : -1] });
         if (fray && px > 6.5) { const [x, y, z] = look.place(k, 0.2 + t.dice(k) * 0.4); P.part('tuft', m, c, { x, y, z, turn: a, size: 0.6 + fray * 0.3 }); }
       }
@@ -97,10 +97,10 @@ function paper(P, t, q) {
   if (q.at == null || Math.abs(q.at - at) > 3 || t.still) q.at = at; else q.at += (at - q.at) * Math.min(1, t.dt * 24); at = q.at; const ends = r.again || r.parts < 0 ? 9 : r.parts - at, off = t.told[6] > 0;
   P.in({ x: DESK[0], y: DESK[1], tip: TIP }, () => {
     // (each spool goes round as fast as the paper leaves it or comes to it: the thin one faster. The paper lies on the top of both)
-    P.part('desk', 'enamel', BLACK); const all = Math.max(1, r.length), [low, on_] = wound(at, all), [high, from_] = wound(all - at, all);
-    for (const [x, w, a] of [[-HALF, low, on_], [HALF, high, -from_]]) P.in({ x, y: 0.1 - w, tip: a }, () => { P.part('flange', 'metal', 'brass'); P.part('knob', 'enamel', 'blue'); P.part('spool', 'paper', [0.72, 0.62, 0.42], { size: [w, w, WIDE - 0.4] }); });
-    P.in({ x: -HALF, y: 0.1 - low, z: -SIDE - 2.2 }, () => { P.part('wheel', 'metal', 'brass', { tip: on_ }); P.part('pinion', 'steel', 'steel', { x: 2.02, y: -2.02, tip: -on_ * 2 + 0.13 }); });
-    P.part('bar', 'metal', 'brass', { y: -0.2 }); P.part('pipes', 'flat', [0.03, 0.02, 0.02], { y: 0.05 });
+    P.part('desk', 'blackLacquer'); const all = Math.max(1, r.length), [low, on_] = wound(at, all), [high, from_] = wound(all - at, all);
+    for (const [x, w, a] of [[-HALF, low, on_], [HALF, high, -from_]]) P.in({ x, y: 0.1 - w, tip: a }, () => { P.part('flange', 'brass'); P.part('knob', 'enamel', 'blue'); P.part('spool', 'paper', [0.72, 0.62, 0.42], { size: [w, w, WIDE - 0.4] }); });
+    P.in({ x: -HALF, y: 0.1 - low, z: -SIDE - 2.2 }, () => { P.part('wheel', 'brass', null, { tip: on_ }); P.part('pinion', 'springSteel', null, { x: 2.02, y: -2.02, tip: -on_ * 2 + 0.13 }); });
+    P.part('bar', 'brass', null, { y: -0.2 }); P.part('pipes', 'flat', [0.03, 0.02, 0.02], { y: 0.05 });
     const top = Math.min(HALF, ends), bottom = off ? HALF : -HALF; if (top > bottom) { P.part('sheetOf', 'paper', PAPER, { x: (top + bottom) / 2, y: 0.1, size: [top - bottom, 1, WIDE] }); if (top < HALF) P.part('rag', 'paper', PAPER, { x: top - 0.1, y: 0.1, size: [0.7, 1, WIDE] }); }
     if (off && Math.abs(goes) > 0.05) P.part('rag', 'paper', PAPER, { x: -HALF, y: 0.1, tip: 1.2 + Math.sin(at * 3.7) * 0.9, size: [2.6, 1, WIDE] });
     const l = r.holes, show = by => {

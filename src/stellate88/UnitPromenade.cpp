@@ -18,7 +18,7 @@ double round_(double t) { const double x = tri(t); return x * (1.5 - .5 * x * x)
 struct Now { double glide = 1, oct = 0, width = .5, wide = 0, sub = 0, noise = 0, cut = 9, res = 0, env = 0, keys = 0, unwell = 0, vel = 1, open = 0, A = 0, D = 0, S = 0, R = 0, vib = 0, wah = 0, trem = 0; bool saw = true, pulse = false, two = false, gate = false; };
 
 struct Voice {
-    Lanes osc; FilterChip filter; Half half; Contour env; Lead dc; double tol[8] = {}, wander = 0, pitch = C4, inc[2] = {}, k = 0, g = .01, open = 0, high = 0; uint32_t rng = 1; bool first = true;
+    double door = 0, sub = 0, hiss = 0, luck = 0; Lanes osc; FilterChip filter; Half half; Contour env; Lead dc; double tol[8] = {}, wander = 0, pitch = C4, inc[2] = {}, k = 0, g = .01, open = 0, high = 0; uint32_t rng = 1; bool first = true;
     double draw() { rng = rng * 1664525u + 1013904223u; return double(int32_t(rng)) / 2147483648.; }
     void reset(int who, double sr) {
         *this = Voice(); rng = uint32_t(who + 1) * 2654435769u ^ 0x6au; for (int i = 0; i < 9; ++i) draw(); for (double& t : tol) t = draw();
@@ -28,19 +28,20 @@ struct Voice {
         if (first) pitch = to; const double u = n.unwell, t = 1 + .18 * u * tol[0]; env.set(n.A * t, n.D * t, n.R * t, n.S, sr);
         for (int i = 0; i < count; i += 4) pitch += (to - pitch) * n.glide;
         const double slow_ = 48000 / sr, soften = step(.0015, sr), shutK = step(.0052, sr), openK = step(.00103, sr); wander += .003 * std::sqrt(slow_) * draw() - .0002 * slow_ * wander; const double at = std::clamp(pitch + n.oct + n.vib + u * (8 * tol[1] + 14 * wander) / 1200, 3., 14.), want = pow2(at) / (2 * sr);
-        osc.saw[0] = n.saw; osc.pulse[0] = n.pulse; osc.pulse[1] = 1; osc.width(0, std::clamp(n.width + n.wide + .02 * u * tol[2], .01, .99)); osc.line(0); osc.line(1);
+        if (first) { osc.saw[0] = n.saw; osc.pulse[0] = n.pulse; door = n.gate; sub = n.sub; hiss = n.noise; } const bool waving = osc.saw[0] != n.saw || osc.pulse[0] != n.pulse; osc.pulse[1] = 1; osc.width(0, std::clamp(n.width + n.wide + .02 * u * tol[2], .01, .99)); osc.line(0); osc.line(1);
         const double kTo = 4 * s88m::pow(std::max(1e-6, n.res / .8), 1.25) * (1 + .12 * u * tol[3]), low = n.two ? .25 : .5;
-        const double tall = n.vel * n.trem; if (first || (n.gate ? open : env.v) < 1e-3) high = tall; if (first) { inc[0] = want; k = kTo; } const double by = (want - inc[0]) / count, base = n.cut + n.keys * (pitch - C4) + .2 * u * tol[4] + n.open + n.wah - .015 * std::clamp(k - 4, 0., 1.4); double gs = 0; filter.sane(); half.calm(); dc.s = std::fabs(dc.s) < 1e-18 ? 0 : dc.s;
+        const double tall = n.vel * n.trem; if (first || (open - env.v) * door + env.v < 1e-3) high = tall; if (first) { inc[0] = want; k = kTo; } const double by = (want - inc[0]) / count, base = n.cut + n.keys * (pitch - C4) + .2 * u * tol[4] + n.open + n.wah + .15 * u * luck - .015 * std::clamp(k - 4, 0., 1.4); double gs = 0; filter.sane(); half.calm(); dc.s = std::fabs(dc.s) < 1e-18 ? 0 : dc.s;
         for (int i = 0; i < count; ++i) {
-            const double e = env.run(), white = draw(); inc[0] += by; k += (kTo - k) * .01; open += ((held ? 1 : 0) - open) * (held ? openK : shutK); high += (tall - high) * soften; osc.inc[0] = Lanes::step(inc[0]); osc.inc[1] = Lanes::step(inc[0] * low);
+            if (waving) { osc.saw[0] = near_(osc.saw[0], n.saw, sr); osc.pulse[0] = near_(osc.pulse[0], n.pulse, sr); osc.line(0); }
+            const double e = env.run(), white = draw(); door += (n.gate - door) * .22 * soften; sub += (n.sub - sub) * soften; hiss += (n.noise - hiss) * soften; inc[0] += by; k += (kTo - k) * .01; open += ((held ? 1 : 0) - open) * (held ? openK : shutK); high += (tall - high) * soften; osc.inc[0] = Lanes::step(inc[0]); osc.inc[1] = Lanes::step(inc[0] * low);
             if ((i & 3) == 0) { const double g_ = tanPi(std::min(.42, pow2(std::clamp(base + 10 * n.env * e, 3., 14.4)) / (2 * sr))); if (first) g = g_; gs = (g_ - g) / 4; } first = false;
-            const double loud = (n.gate ? open : e) * high * (1 + .06 * u * tol[5]); double y[2];
-            for (double& q : y) { osc.run(false); q = soft(1.15 * loud * filter.run(1.5 * (.5 * osc.y[0] + n.sub * osc.y[1]) + (n.noise + 1e-5) * white, g, k, CHIP_ROUND, POLES[0])); }
+            const double loud = (e + (open - e) * door) * high * (1 + .06 * u * tol[5]); double y[2];
+            for (double& q : y) { osc.run(false); q = soft(1.15 * loud * filter.run(1.5 * (.5 * osc.y[0] + sub * osc.y[1]) + (hiss + 1e-5) * white, g, k, CHIP_ROUND, POLES[0])); }
             g += gs; out[i] = float(dc.run(half.down(y[0], y[1])));
         }
         inc[0] = want;
     }
-    bool quiet(bool gated) const { return (gated ? open : env.v) < 2e-4 && env.at == Contour::Rest; }
+    bool quiet(bool gated) const { return (gated ? open : env.v) < 2e-4 && (door > .01 && door < .99 ? open < 2e-4 : true) && env.at == Contour::Rest; }
 };
 
 struct Promenade final : Unit {
@@ -48,12 +49,12 @@ struct Promenade final : Unit {
            Sustain, LetGo, Gate, Lfo, LfoWait, LfoPitch, LfoFilter, LfoLoud, Wheel, Walkers, Late, Stride, Pace, Fidget, Apart, Company, Volume };
     Voice voice[VOICES]; Now n; Bucket line; double part[VOICES] = {}, volume = 0, dark = 0, dark2 = 0, late[3] = {}, now[3] = {}, side[3][2] = {}, vel = 1, age = 0, quiet = 0; int who = 0, at = 0, ready = 0; bool all = false, gate = false, fresh = true; float L[BLOCK] = {}, R[BLOCK] = {};
 
-    void reset() override { for (int i = 0; i < VOICES; ++i) voice[i].reset(i, sr); line = Bucket(); dark = dark2 = 0; at = ready = who = 0; gate = false; fresh = true; all = false; n = Now(); vel = 1; quiet = age = 0; for (double& p : part) p = 0; }
-    void start(const NoteOn& note) override { who = std::clamp(note.voice, 0, 31) % VOICES; if (note.slur && gate) return; gate = true; quiet = age = 0; vel = note.vel; for (int i = 0; i < VOICES; ++i) { if ((all || i == who) && voice[i].env.v < 1e-3 && voice[i].open < 1e-3) part[i] = 1; voice[i].env.at = Contour::Up; } }
+    void reset() override { for (int i = 0; i < VOICES; ++i) voice[i].reset(i, sr); line = Bucket(); dark = dark2 = volume = 0; for (int w = 0; w < 3; ++w) late[w] = now[w] = side[w][0] = side[w][1] = 0; at = ready = who = 0; gate = false; fresh = true; all = false; n = Now(); vel = 1; quiet = age = 0; for (double& p : part) p = 0; }
+    void start(const NoteOn& note) override { who = std::clamp(note.voice, 0, 31) % VOICES; if (note.slur && gate) return; gate = true; quiet = age = 0; vel = note.vel; for (int i = 0; i < VOICES; ++i) { if ((all || i == who) && voice[i].env.v < 1e-3 && voice[i].open < 1e-3) part[i] = 1; voice[i].env.at = Contour::Up; voice[i].luck = voice[i].draw(); } }
     void control(const Block& c) override {
         const float* in = c.in; const auto on = [&](int i) { return in[i] >= .5f; }; const double t = c.song.time; const int count = std::clamp(c.n, 1, BLOCK);
         const double to = s88m::log2(std::max(1., c.hz)) + (double(in[Tune]) + in[Bend]) / 12, gl = in[Glide], less = in[Touch] * (1 - vel); all = on(Unison);
-        n.glide = gl <= 0 ? 1 : step(3 * gl * gl * gl, sr / 4); n.oct = std::clamp(int(in[Octave] + .5f), 0, 2) - 1; n.saw = on(Saw); n.pulse = on(Pulse); n.width = in[Width]; n.wide = .46 * in[WidthDepth] * tri(t * in[WidthRate]); n.sub = .5 * in[Sub]; n.two = on(SubTwo); n.noise = .8 * in[Noise] * in[Noise];
+        n.glide = gl <= 0 ? 1 : step(3 * gl * gl * gl, sr / 4); n.oct = std::clamp(int(in[Octave] + .5f), 0, 2) - 1; n.saw = on(Saw); n.pulse = on(Pulse); n.width = in[Width]; n.wide = .46 * in[WidthDepth] * tri(t * in[WidthRate]); n.sub = .5 * in[Sub]; n.two = on(SubTwo); n.noise = .8 * in[Noise] * in[Noise] * std::sqrt(sr / 48000);
         n.cut = s88m::log2(double(in[Cutoff])); n.res = in[Resonance]; n.env = in[EnvAmount]; n.keys = in[Follow]; n.A = in[Attack]; n.D = in[Decay] / 3; n.S = in[Sustain]; n.R = in[LetGo] / 3; n.gate = on(Gate); n.unwell = in[Unwell]; n.vel = 1 - .75 * less; n.open = -2.5 * less;
         const double wait = in[LfoWait], come = wait <= 0 ? 1 : std::clamp((age - wait) / std::max(.05, .5 * wait), 0., 1.), lfo = come * round_(t * in[Lfo]); age += count / sr;
         n.vib = lfo * (.5 * in[LfoPitch] * in[LfoPitch] + .08 * in[Wheel]); n.wah = 2 * lfo * in[LfoFilter]; n.trem = 1 - .45 * in[LfoLoud] * (come * 1 + lfo) ;

@@ -17,6 +17,7 @@ const { S88Shelf: S, S88SysModules: M } = ctx;
 const lib = json('library-index.json'), scripts = json('spl/scripts.json');
 lib.repertoire = json('spl/scores/index.json').map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x }));
 for (const k of ['studios', 'racks', 'pictures']) lib[k] = lib[k].map(x => ({ ...x, ...scripts[k].find(y => y.id === x.id) }));
+lib.soundPages = json('synthbook/pages/index.json');
 for (const x of lib.micro) { const e = scripts.effects.find(y => y.id === x.id); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about }); }
 const page = vm.createContext({ console, S88L10n }); page.window = page;
 vm.runInContext(read('studio-labs.js'), page);

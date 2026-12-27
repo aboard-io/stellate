@@ -46,10 +46,6 @@ unruly-remove = Take away
 
 frogs-title = Frogs
 frogs-about = Each frog wants to be heard, so it waits for a gap. Drag them closer and they take turns.
-frogs-p-pond = Pond
-frogs-p-three = Three
-frogs-p-banks = Two banks
-frogs-p-rain = After rain
 frogs-calls = Calls a bar
 frogs-calls-tip = How often a small frog calls. A big one calls half as often.
 frogs-apart = Manners
@@ -85,10 +81,6 @@ frogs-heron-came = The heron comes at bar { $bar }. Tap it to send it away.
 
 tide-title = Tide
 tide-about = Waves run up a beach and strike the rocks. The tide decides which rocks they reach.
-tide-p-cove = Cove
-tide-p-steps = Steps
-tide-p-shingle = Shingle
-tide-p-spring = Spring tide
 tide-waves = Waves a bar
 tide-waves-tip = How many waves come in a bar. Every seventh is big.
 tide-day = Tide, bars
@@ -132,10 +124,6 @@ tide-struck = Rock { $n } is struck { $count ->
 
 purl-title = Purl
 purl-about = A tune is cast on, a note to a stitch. Each row works the row under it.
-purl-p-cable = Cable
-purl-p-rib = Spiral rib
-purl-p-lace = Lace
-purl-p-moss = Moss stitch
 purl-k = Knit
 purl-p = Purl
 purl-s = Slip
@@ -191,10 +179,6 @@ purl-cast-on = Cast on
 
 proof-title = Proof
 proof-about = An axiom, and what follows from it, a bar to a line. Strike a line out and it is argued another way.
-proof-p-triangle = Triangle
-proof-p-primes = Primes
-proof-p-root = Square root
-proof-p-infinity = Infinity
 proof-axiom = Axiom
 proof-corollary = Corollary, now an axiom
 proof-shown = Which was to be shown

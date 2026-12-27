@@ -6,7 +6,7 @@
     "shapes": "The pipe, down to its first open hole, and whatever is in it",
     "stands": "On its bell in a glass jar, which can be filled"
   },
-  "near": { "at": [0, 52, 0], "wide": 25, "high": 37, "from": 42, "down": 8, "phone": { "wide": 21 } },
+  "near": { "at": [0, 43, 0], "wide": 28, "high": 53, "from": 14, "down": 4, "phone": { "at": [0, 41, 0], "wide": 23, "high": 62 } },
   "play": {
     "how": "Play up and down and raise the water a little at a time. The low notes drown first, since their holes are the lowest.",
     "range": [50, 88],

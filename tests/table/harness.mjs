@@ -14,7 +14,7 @@ const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance, S
 ctx.window = ctx;
 for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js',
   'table/things.js', 'table/solid.js', 'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/tabletop.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
-export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, SR = 48000;
+export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, E = ctx.S88Edits, SR = 48000;
 const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine'), S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 
 export async function engine(block = 128) {
@@ -36,12 +36,12 @@ export async function engine(block = 128) {
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */
 export const table = (things, strings = [], more = {}) => T.state({ things: things.map(([kind, x = 0, y = 0, set = {}, turn = 0], slot) => ({ slot, kind, x, y, set, turn })), strings, ...more });
-/** a song of one track with this table on it. note: what the track plays, held; null for none. voice: what it plays into the table with */
-export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null } = {}) {
+/** a song of one track with this table on it. note: what the track plays, held; null for none. voice: what it plays into the table with; patch: or a whole sound */
+export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null, patch = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));
   const list = notes || (note == null ? [] : [[0, note, len]]);
   p.notes = list.map(([at, n, l, v]) => M.note({ s: at, n, l, v: v || 100 }));
-  const tr = M.newTrack(0, { name: 'T', mode: 0, patch: M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
+  const tr = M.newTrack(0, { name: 'T', mode: 0, patch: patch ? M.patch(patch) : M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
   Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
   return Object.assign(s, { bpm, buses: [], tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });

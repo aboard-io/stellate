@@ -29,24 +29,31 @@
 
 namespace s88 {
 struct TapGrSink;
-namespace tabletop { struct Reel; }
+namespace tabletop { struct Reel; struct Stand; }
 
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
-struct PostedNotes; // (PostOffice.h)
-// the notes struck on a track in this block, each at its sample, and the newest before it. byPost: left there by a POST
-// OFFICE. A note after the last place takes it
+// the notes struck on a track in this block, each at its sample, and the newest before it. A note after the last place takes it
 struct StruckNotes {
     static constexpr int MOST = 24;
-    struct One { int at = 0; int16_t note = -1; bool byPost = false; float vel = 0.8f; } was, now[MOST];
+    struct One { int at = 0; int16_t note = -1; float vel = 0.8f; } was, now[MOST];
     int n = 0;
-    void add(int at, int note, bool byPost, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), byPost, vel }; }
-    void settle() { if (n > 0) was = now[n - 1]; n = 0; }
+    void add(int at, int note, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), vel }; }
+    // and those that came up, at their samples. after: how many had been struck by then
+    struct Up { int at = 0; int16_t note = -1, after = 0; } up[MOST];
+    int ups = 0;
+    void settle() { if (n > 0) was = now[n - 1]; n = ups = 0; }
     // The keys that are down, a bit each: by the notes themselves and not by the track's voices, for a thing with strings of
     // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that last put it down ends
     uint32_t down[4] = {}, own[128] = {};
     void open(int note, uint32_t by) { down[note >> 5 & 3] |= 1u << (note & 31); own[note & 127] = by; }
-    void close(int note, uint32_t by, bool any) { if (any || own[note & 127] == by) down[note >> 5 & 3] &= ~(1u << (note & 31)); }
+    void close(int note, uint32_t by, bool any, int at = 0) {
+        uint32_t& bits = down[note >> 5 & 3];
+        const uint32_t bit = 1u << (note & 31);
+        if (!(any || own[note & 127] == by) || !(bits & bit)) return;
+        bits &= ~bit;
+        if (ups < MOST) up[ups++] = { at, int16_t(note & 127), int16_t(n) };
+    }
     void none() { for (uint32_t& d : down) d = 0; }
     const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
 };
@@ -75,9 +82,10 @@ struct FxCtx {
     uint32_t seed = 0;
     const SongGrid* grid = nullptr;         // where the song is (Tempo.h), and
     const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
-    const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
+    const StruckNotes* struck = nullptr;    // the track's notes at their samples, and
     int struckFrom = 0;                     // where among those samples this call begins
-    PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr
+    const tabletop::Stand* stands = nullptr; // the tracks that play a thing of the Table each (docs/ROOM.md), and how many
+    int standing = 0;
 };
 
 namespace pack {

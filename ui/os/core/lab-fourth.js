@@ -21,65 +21,18 @@ const round = (/** @type {number} */ v, k = 1e7) => Math.round(v * k) / k, turne
 const M = () => root.S88, scales = () => ['CHROMATIC', ...Object.keys((M() && M().SCALES) || {}).filter(k => k !== 'CHROMATIC')];
 
 // ---------------------------------------------------------------- what stands ready
-// (their volumes are set so that one is as loud as another: tests/fourth-hand.test.mjs)
-const by = (/** @type {number} */ id, /** @type {number} */ at) => ({ by: id, at }), on = (/** @type {number} */ id) => ({ on: id });
-/** a pin: [the sixteenth it speaks on, a tongue from the lowest, how high in mm], on a disc that comes round in ROUND sixteenths */
-const pins = (/** @type {number} */ way, /** @type {number[][]} */ list) => list.map(([at, tongue, high], i) => ({ id: i + 1, turn: round(at / way), high, tongue }));
-const falls = (/** @type {number} */ way, /** @type {number[][]} */ list) => list.map(([at, high], i) => ({ id: i + 1, turn: round(at / way), high }));
-const gear = (/** @type {number} */ id, /** @type {number} */ teeth, /** @type {any} */ where) => ({ id, kind: 'gear', teeth, ...where });
-const disc = (/** @type {number} */ id, /** @type {number} */ teeth, /** @type {any} */ where, /** @type {number} */ low, /** @type {any[]} */ list) => ({ id, kind: 'pins', teeth, low, pins: pins(teeth, list), ...where });
+// <spl fourth> made by tools/content.mjs from ui/spl/rooms/fourth.spl: change it there
 /** @type {{ id: string, name: string, make: () => any }[]} */
 const START = [
-  // four chords from a cross and a snail; a two-bar tune under a figure of a bar and a half, so they meet again each six bars
-  { id: 'lullaby', get name() { return msg('fourth-start-lullaby'); }, make: () => ({
-    parts: [
-      gear(2, 24, by(1, 63)), gear(3, 40, by(2, 0)),
-      disc(4, 32, by(3, 318), 48, [[0, 7, .34], [6, 11, .2], [8, 9, .26], [12, 11, .16], [16, 7, .32], [20, 12, .2], [22, 11, .16], [24, 9, .24], [28, 8, .15]]),
-      disc(5, 24, by(2, 75), 60, [[0, 7, .16], [2, 9, .11], [4, 11, .14], [6, 14, .12], [8, 11, .11], [10, 9, .12], [12, 16, .15], [14, 14, .11], [16, 11, .13], [18, 9, .11], [20, 14, .13], [22, 11, .11]]),
-      { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: .9375, to: 105, ...by(3, 81) }, { id: 7, kind: 'snail', teeth: 8, stairs: [0, -2, -4, -3], ...on(6) },
-      { id: 8, kind: 'cam', teeth: 32, what: 'bell', hz: 784, pad: 30, to: 60, falls: falls(32, [[4, .1], [26, .16]]), ...by(3, 33) }],
-    scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 62 }) },
-  { id: 'tune', get name() { return msg('fourth-start-tune'); }, make: () => ({
-    parts: [
-      gear(2, 24, by(1, 42)),
-      disc(3, 32, by(2, 90), 60, [[0, 16, .34], [0, 12, .13], [4, 21, .26], [8, 19, .3], [8, 12, .12], [14, 16, .14], [16, 14, .32], [16, 9, .13], [20, 16, .22], [24, 12, .3], [28, 9, .2]]),
-      gear(4, 36, by(2, 12)),
-      disc(5, 16, by(4, 60), 60, [[0, 4, .3], [2, 7, .12], [4, 9, .2], [6, 7, .12], [8, 5, .28], [10, 9, .12], [12, 12, .2], [14, 9, .12]])],
-    drive: { fly: 60 }, level: 47 }) },
-  { id: 'three', get name() { return msg('fourth-start-three'); }, make: () => ({
-    parts: [
-      gear(2, 24, by(1, 42)),
-      disc(3, 16, by(2, 90), 60, [[0, 0, .36], [4, 7, .3], [8, 12, .33], [12, 7, .3]]),
-      gear(4, 32, by(2, 18)),
-      disc(5, 12, by(4, 345), 60, [[0, 19, .2], [1, 14, .11], [2, 16, .11], [3, 12, .1], [4, 21, .24], [5, 16, .11], [6, 14, .11], [7, 12, .1], [8, 24, .24], [9, 16, .11], [10, 19, .11], [11, 12, .1]]),
-      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 62, pad: 20, to: 60, falls: falls(16, [[0, .3], [8, .14]]), ...by(4, 69) }],
-    comb: { stiff: 1.4 }, drive: { fly: 45 }, felt: 12, level: 80 }) },
-  { id: 'beat', get name() { return msg('fourth-start-beat'); }, make: () => ({
-    parts: [
-      gear(2, 24, by(1, 42)),
-      { id: 3, kind: 'cam', teeth: 16, what: 'drum', hz: 58, pad: 25, to: 75, falls: falls(16, [[0, .31], [3, .13], [4, .21], [8, .3], [10, .15], [12, .21], [15, .12]]), ...by(2, 93) },
-      gear(4, 32, by(2, 27)),
-      disc(5, 16, by(4, 321), 48, [[0, 0, .36], [0, 12, .13], [3, 3, .2], [6, 0, .24], [7, 10, .13], [10, 7, .28], [11, 12, .13], [13, 3, .2], [14, 5, .24]]),
-      disc(6, 16, by(4, 63), 48, [[2, 24, .26], [6, 24, .34], [10, 24, .26], [14, 24, .36]])],
-    drive: { fly: 20, error: 90 }, felt: 52, level: 90 }) },
-  // a figure and its answer: one comes round in 16, the other in half the sum of 1/16 and 1/15, so the answer comes a hair sooner each time
-  { id: 'apart', get name() { return msg('fourth-start-apart'); }, make: () => ({
-    parts: [
-      gear(2, 24, by(1, 42)), disc(3, 16, by(2, 87), 45, [[0, 0, .26], [4, 5, .19], [8, 3, .23], [12, 7, .17], [14, 8, .13]]), gear(4, 20, by(2, 15)),
-      { id: 5, kind: 'adder', teeth: 16, teeth2: 16, out: 16, chain: 6, ...by(4, 6) }, gear(6, 15, by(4, 297)), disc(7, 16, by(5, 321), 57, [[2, 5, .15], [6, 8, .12], [10, 7, .14], [13, 10, .12]]),
-      { id: 8, kind: 'cam', teeth: 32, what: 'drum', hz: 73, pad: 35, to: 15, falls: falls(32, [[0, .17], [20, .1]]), ...by(4, 78) }],
-    scale: 'PENTA MINOR', comb: { stiff: 6 }, drive: { fly: 60 }, felt: 4, level: 62 }) },
-  { id: 'five', get name() { return msg('fourth-start-five'); }, make: () => ({
-    parts: [
-      gear(2, 20, by(1, 42)),
-      disc(3, 10, by(2, 84), 60, [[0, 7, .16], [2, 9, .12], [4, 8, .14], [6, 11, .13], [8, 9, .12]]),
-      gear(4, 28, by(2, 21)),
-      disc(5, 16, by(4, 318), 48, [[0, 0, .17], [6, 4, .15], [8, 7, .18], [14, 9, .13]]),
-      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: falls(16, [[0, .13], [10, .1]]), ...by(4, 42) },
-      { id: 7, kind: 'cam', teeth: 40, what: 'bell', hz: 880, pad: 50, to: 45, falls: falls(40, [[4, .1], [20, .08], [30, .1]]), ...by(4, 108) }],
-    scale: 'DORIAN', comb: { stiff: 5 }, drive: { fly: 60, error: 20 }, felt: 7, level: 79 }) },
+  { id: 'lullaby', get name() { return msg('fourth-start-lullaby'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 63 }, { id: 3, kind: 'gear', teeth: 40, by: 2, at: 0 }, { id: 4, kind: 'pins', teeth: 32, low: 48, pins: [{ id: 1, turn: 0, high: 0.34, tongue: 7 }, { id: 2, turn: 0.1875, high: 0.2, tongue: 11 }, { id: 3, turn: 0.25, high: 0.26, tongue: 9 }, { id: 4, turn: 0.375, high: 0.16, tongue: 11 }, { id: 5, turn: 0.5, high: 0.32, tongue: 7 }, { id: 6, turn: 0.625, high: 0.2, tongue: 12 }, { id: 7, turn: 0.6875, high: 0.16, tongue: 11 }, { id: 8, turn: 0.75, high: 0.24, tongue: 9 }, { id: 9, turn: 0.875, high: 0.15, tongue: 8 }], by: 3, at: 318 }, { id: 5, kind: 'pins', teeth: 24, low: 60, pins: [{ id: 1, turn: 0, high: 0.16, tongue: 7 }, { id: 2, turn: 0.0833333, high: 0.11, tongue: 9 }, { id: 3, turn: 0.1666667, high: 0.14, tongue: 11 }, { id: 4, turn: 0.25, high: 0.12, tongue: 14 }, { id: 5, turn: 0.3333333, high: 0.11, tongue: 11 }, { id: 6, turn: 0.4166667, high: 0.12, tongue: 9 }, { id: 7, turn: 0.5, high: 0.15, tongue: 16 }, { id: 8, turn: 0.5833333, high: 0.11, tongue: 14 }, { id: 9, turn: 0.6666667, high: 0.13, tongue: 11 }, { id: 10, turn: 0.75, high: 0.11, tongue: 9 }, { id: 11, turn: 0.8333333, high: 0.13, tongue: 14 }, { id: 12, turn: 0.9166667, high: 0.11, tongue: 11 }], by: 2, at: 75 }, { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: 0.9375, to: 105, by: 3, at: 81 }, { id: 7, kind: 'snail', teeth: 8, stairs: [0, -2, -4, -3], on: 6 }, { id: 8, kind: 'cam', teeth: 32, what: 'bell', hz: 784, pad: 30, to: 60, falls: [{ id: 1, turn: 0.125, high: 0.1 }, { id: 2, turn: 0.8125, high: 0.16 }], by: 3, at: 33 }], scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 62 }) },
+  { id: 'tune', get name() { return msg('fourth-start-tune'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'pins', teeth: 32, low: 60, pins: [{ id: 1, turn: 0, high: 0.34, tongue: 16 }, { id: 2, turn: 0, high: 0.13, tongue: 12 }, { id: 3, turn: 0.125, high: 0.26, tongue: 21 }, { id: 4, turn: 0.25, high: 0.3, tongue: 19 }, { id: 5, turn: 0.25, high: 0.12, tongue: 12 }, { id: 6, turn: 0.4375, high: 0.14, tongue: 16 }, { id: 7, turn: 0.5, high: 0.32, tongue: 14 }, { id: 8, turn: 0.5, high: 0.13, tongue: 9 }, { id: 9, turn: 0.625, high: 0.22, tongue: 16 }, { id: 10, turn: 0.75, high: 0.3, tongue: 12 }, { id: 11, turn: 0.875, high: 0.2, tongue: 9 }], by: 2, at: 90 }, { id: 4, kind: 'gear', teeth: 36, by: 2, at: 12 }, { id: 5, kind: 'pins', teeth: 16, low: 60, pins: [{ id: 1, turn: 0, high: 0.3, tongue: 4 }, { id: 2, turn: 0.125, high: 0.12, tongue: 7 }, { id: 3, turn: 0.25, high: 0.2, tongue: 9 }, { id: 4, turn: 0.375, high: 0.12, tongue: 7 }, { id: 5, turn: 0.5, high: 0.28, tongue: 5 }, { id: 6, turn: 0.625, high: 0.12, tongue: 9 }, { id: 7, turn: 0.75, high: 0.2, tongue: 12 }, { id: 8, turn: 0.875, high: 0.12, tongue: 9 }], by: 4, at: 60 }], drive: { fly: 60 }, level: 47 }) },
+  { id: 'three', get name() { return msg('fourth-start-three'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'pins', teeth: 16, low: 60, pins: [{ id: 1, turn: 0, high: 0.36, tongue: 0 }, { id: 2, turn: 0.25, high: 0.3, tongue: 7 }, { id: 3, turn: 0.5, high: 0.33, tongue: 12 }, { id: 4, turn: 0.75, high: 0.3, tongue: 7 }], by: 2, at: 90 }, { id: 4, kind: 'gear', teeth: 32, by: 2, at: 18 }, { id: 5, kind: 'pins', teeth: 12, low: 60, pins: [{ id: 1, turn: 0, high: 0.2, tongue: 19 }, { id: 2, turn: 0.0833333, high: 0.11, tongue: 14 }, { id: 3, turn: 0.1666667, high: 0.11, tongue: 16 }, { id: 4, turn: 0.25, high: 0.1, tongue: 12 }, { id: 5, turn: 0.3333333, high: 0.24, tongue: 21 }, { id: 6, turn: 0.4166667, high: 0.11, tongue: 16 }, { id: 7, turn: 0.5, high: 0.11, tongue: 14 }, { id: 8, turn: 0.5833333, high: 0.1, tongue: 12 }, { id: 9, turn: 0.6666667, high: 0.24, tongue: 24 }, { id: 10, turn: 0.75, high: 0.11, tongue: 16 }, { id: 11, turn: 0.8333333, high: 0.11, tongue: 19 }, { id: 12, turn: 0.9166667, high: 0.1, tongue: 12 }], by: 4, at: 345 }, { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 62, pad: 20, to: 60, falls: [{ id: 1, turn: 0, high: 0.3 }, { id: 2, turn: 0.5, high: 0.14 }], by: 4, at: 69 }], comb: { stiff: 1.4 }, drive: { fly: 45 }, felt: 12, level: 80 }) },
+  { id: 'beat', get name() { return msg('fourth-start-beat'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'cam', teeth: 16, what: 'drum', hz: 58, pad: 25, to: 75, falls: [{ id: 1, turn: 0, high: 0.31 }, { id: 2, turn: 0.1875, high: 0.13 }, { id: 3, turn: 0.25, high: 0.21 }, { id: 4, turn: 0.5, high: 0.3 }, { id: 5, turn: 0.625, high: 0.15 }, { id: 6, turn: 0.75, high: 0.21 }, { id: 7, turn: 0.9375, high: 0.12 }], by: 2, at: 93 }, { id: 4, kind: 'gear', teeth: 32, by: 2, at: 27 }, { id: 5, kind: 'pins', teeth: 16, low: 48, pins: [{ id: 1, turn: 0, high: 0.36, tongue: 0 }, { id: 2, turn: 0, high: 0.13, tongue: 12 }, { id: 3, turn: 0.1875, high: 0.2, tongue: 3 }, { id: 4, turn: 0.375, high: 0.24, tongue: 0 }, { id: 5, turn: 0.4375, high: 0.13, tongue: 10 }, { id: 6, turn: 0.625, high: 0.28, tongue: 7 }, { id: 7, turn: 0.6875, high: 0.13, tongue: 12 }, { id: 8, turn: 0.8125, high: 0.2, tongue: 3 }, { id: 9, turn: 0.875, high: 0.24, tongue: 5 }], by: 4, at: 321 }, { id: 6, kind: 'pins', teeth: 16, low: 48, pins: [{ id: 1, turn: 0.125, high: 0.26, tongue: 24 }, { id: 2, turn: 0.375, high: 0.34, tongue: 24 }, { id: 3, turn: 0.625, high: 0.26, tongue: 24 }, { id: 4, turn: 0.875, high: 0.36, tongue: 24 }], by: 4, at: 63 }], drive: { fly: 20, error: 90 }, felt: 52, level: 90 }) },
+  { id: 'apart', get name() { return msg('fourth-start-apart'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 24, by: 1, at: 42 }, { id: 3, kind: 'pins', teeth: 16, low: 45, pins: [{ id: 1, turn: 0, high: 0.26, tongue: 0 }, { id: 2, turn: 0.25, high: 0.19, tongue: 5 }, { id: 3, turn: 0.5, high: 0.23, tongue: 3 }, { id: 4, turn: 0.75, high: 0.17, tongue: 7 }, { id: 5, turn: 0.875, high: 0.13, tongue: 8 }], by: 2, at: 87 }, { id: 4, kind: 'gear', teeth: 20, by: 2, at: 15 }, { id: 5, kind: 'adder', teeth: 16, teeth2: 16, out: 16, chain: 6, by: 4, at: 6 }, { id: 6, kind: 'gear', teeth: 15, by: 4, at: 297 }, { id: 7, kind: 'pins', teeth: 16, low: 57, pins: [{ id: 1, turn: 0.125, high: 0.15, tongue: 5 }, { id: 2, turn: 0.375, high: 0.12, tongue: 8 }, { id: 3, turn: 0.625, high: 0.14, tongue: 7 }, { id: 4, turn: 0.8125, high: 0.12, tongue: 10 }], by: 5, at: 321 }, { id: 8, kind: 'cam', teeth: 32, what: 'drum', hz: 73, pad: 35, to: 15, falls: [{ id: 1, turn: 0, high: 0.17 }, { id: 2, turn: 0.625, high: 0.1 }], by: 4, at: 78 }], scale: 'PENTA MINOR', comb: { stiff: 6 }, drive: { fly: 60 }, felt: 4, level: 62 }) },
+  { id: 'five', get name() { return msg('fourth-start-five'); }, make: () => ({ parts: [{ id: 2, kind: 'gear', teeth: 20, by: 1, at: 42 }, { id: 3, kind: 'pins', teeth: 10, low: 60, pins: [{ id: 1, turn: 0, high: 0.16, tongue: 7 }, { id: 2, turn: 0.2, high: 0.12, tongue: 9 }, { id: 3, turn: 0.4, high: 0.14, tongue: 8 }, { id: 4, turn: 0.6, high: 0.13, tongue: 11 }, { id: 5, turn: 0.8, high: 0.12, tongue: 9 }], by: 2, at: 84 }, { id: 4, kind: 'gear', teeth: 28, by: 2, at: 21 }, { id: 5, kind: 'pins', teeth: 16, low: 48, pins: [{ id: 1, turn: 0, high: 0.17, tongue: 0 }, { id: 2, turn: 0.375, high: 0.15, tongue: 4 }, { id: 3, turn: 0.5, high: 0.18, tongue: 7 }, { id: 4, turn: 0.875, high: 0.13, tongue: 9 }], by: 4, at: 318 }, { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: [{ id: 1, turn: 0, high: 0.13 }, { id: 2, turn: 0.625, high: 0.1 }], by: 4, at: 42 }, { id: 7, kind: 'cam', teeth: 40, what: 'bell', hz: 880, pad: 50, to: 45, falls: [{ id: 1, turn: 0.1, high: 0.1 }, { id: 2, turn: 0.5, high: 0.08 }, { id: 3, turn: 0.75, high: 0.1 }], by: 4, at: 108 }], scale: 'DORIAN', comb: { stiff: 5 }, drive: { fly: 60, error: 20 }, felt: 7, level: 79 }) },
   { id: 'empty', get name() { return msg('fourth-start-empty'); }, make: () => ({ parts: [], scale: 'MAJOR', comb: { stiff: 4 }, felt: 8, level: 66 }) },
 ];
+// </spl>
 
 // ---------------------------------------------------------------- the state
 const flag = (/** @type {any} */ v) => (v ? 1 : 0), at = (/** @type {any} */ x) => (x && typeof x === 'object' ? x : {});
@@ -179,11 +132,12 @@ const acts = {
     if (!KINDS.includes(a.kind)) return msg('fourth-why-kind'); if (odd(a)) return msg('fourth-why-number'); if (s.parts.length >= Plate.LIMIT.parts) return msg('fourth-why-parts', { most: Plate.LIMIT.parts });
     const most = Plate.LIMIT[a.kind]; if (most && s.parts.filter((/** @type {any} */ p) => p.kind === a.kind).length >= most) return msg('fourth-why-most', { most });
     if (a.by != null && a.by !== 1 && !find(s, a.by) || a.on != null && !find(s, a.on)) return msg('fourth-why-no-part');
-    s.parts.push(fresh(a.kind, s.next, { ...(a.kind === 'pins' ? { pins: chord(s, 60) } : {}), teeth: a.teeth, to: a.to, ...where(a) })); const no = inWay(s, s.next++); if (no) return no;
+    s.parts.push(fresh(a.kind, s.next, { ...(a.kind === 'pins' ? { pins: chord(s, 60) } : {}), teeth: a.teeth, to: a.to, ...where(a) })); if (a.mesh) s.parts = Plate.joined(s).parts; const no = inWay(s, s.next++); if (no) return no;
   },
+  // (as a hand does it, `mesh`: what it drove stays where it is, and what its teeth meet where it is set down is driven again)
   place: (s, a) => {
-    const p = find(s, a.part); if (!p) return msg('fourth-why-no-part'); if (odd(a)) return msg('fourth-why-number'); const up = a.on ?? a.by; if (up != null && (up !== 1 && !find(s, up) || a.on === 1)) return msg('fourth-why-no-part'); if (up != null && Plate.under(s, p.id).includes(up)) return msg('fourth-why-round');
-    for (const k of ['by', 'on', 'at', 'x', 'y']) delete p[k]; Object.assign(p, part({ ...p, ...where(a), ...(a.to != null ? { to: a.to } : {}) }, p.id)); const no = inWay(s, p.id); if (no) return no;
+    const p = find(s, a.part); if (!p) return msg('fourth-why-no-part'); if (odd(a)) return msg('fourth-why-number'); const up = a.on ?? a.by; if (up != null && (up !== 1 && !find(s, up) || a.on === 1)) return msg('fourth-why-no-part'); if (a.mesh) s.parts = Plate.lifted(s, p.id).parts; if (up != null && Plate.under(s, p.id).includes(up)) return msg('fourth-why-round');
+    for (const k of ['by', 'on', 'at', 'x', 'y']) delete p[k]; Object.assign(p, part({ ...p, ...where(a), ...(a.to != null ? { to: a.to } : {}) }, p.id)); if (a.mesh) s.parts = Plate.joined(s).parts; const no = inWay(s, p.id); if (no) return no;
   },
   // (what hung on it stands where it stood, and nothing turns it)
   take: (s, a) => { const p = find(s, a.part), P = plate(s); if (!p) return msg('fourth-why-no-part'); for (const q of s.parts) { if (q.by === p.id || q.on === p.id) { const v = P.parts.get(q.id); delete q.by; delete q.on; delete q.at; q.x = round(v.x, 100); q.y = round(v.y, 100); } if (q.chain === p.id) delete q.chain; } s.parts.splice(s.parts.indexOf(p), 1); },

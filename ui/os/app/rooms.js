@@ -1259,7 +1259,7 @@ function leave(keep = false) {
 C.defs('studios', [
   { id: 'room.open', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
-    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
+    when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'acid' }),
     run: async (c, a) => { await open(String(a.name),false,String(a.genre || "")); return null; } },
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left',
     tip: 'Leave the studio and get your song back, the studio keeps what you made',
