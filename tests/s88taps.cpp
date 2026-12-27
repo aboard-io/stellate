@@ -284,7 +284,11 @@ void testPlaceChanges() {
     int b = bank.watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_GAIN);
     auto check = [&](float x, float y) {
         installSong(*eng, *s);
+        float quiet[2][128] = {}; // (an effect in a new place fades in, and its cut with it)
+        for (int i = 0; i < 60; ++i) eng->process(quiet[0], quiet[1], nullptr, 128);
         TapReadout r;
+        for (int id : { a, b }) bank.read(id, r);
+        eng->process(quiet[0], quiet[1], nullptr, 128);
         for (int id : { a, b }) {
             CHECK(bank.read(id, r), "slot lost");
             if (s->nTracks == 1) CHECK(!r.fresh, "removed track still live");
@@ -753,6 +757,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts[1].type = INS_USER; s.tracks[0].inserts[1].prog = 1; s.tracks[0].inserts[1].on = 1; s.tracks[0].inserts[1].mix = 100;
         installSong(*eng, s);
 
+        for (int b = 0; b < 32; ++b) eng->process(L.data(), R.data(), nullptr, 256); // (it fades in, and its cut with it)
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
         const int idL = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_LEVEL);
         const int idH = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_HITS);
