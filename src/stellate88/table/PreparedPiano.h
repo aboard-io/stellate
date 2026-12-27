@@ -403,13 +403,13 @@ public:
         if (const Vec q = p.local(to); q.x > -100 && lid(w, me)) { // (over the strings: on the note's own, as near as it goes, and clear of its hammer)
             const PianoLine& l = PIANO_SCALE[note - LOW];
             const float a = std::clamp((q.x - l.x0) / (l.x1 - l.x0), 0.3f, 0.85f), c = s88m::cos(p.turn), t = s88m::sin(p.turn), x = l.x0 + (l.x1 - l.x0) * a, y = l.y0 + (l.y1 - l.y0) * a;
-            to = { p.x + x * c - y * t, p.y + x * t + y * c, OVER };
+            to = { p.x + x * c - y * t, p.y + x * t + y * c, OVER + PianoLife::hangs(b.life).at(x, y) };
             return true;
         }
         const int n = note % 12;
         const bool black = n == 1 || n == 3 || n == 6 || n == 8 || n == 10;
         const float x = black ? -123.f : -130.f, y = PIANO_SCALE[note - LOW].key, c = s88m::cos(p.turn), t = s88m::sin(p.turn);
-        to = { p.x + x * c - y * t, p.y + x * t + y * c, black ? 75.f : 74.f };
+        to = { p.x + x * c - y * t, p.y + x * t + y * c, (black ? 75.f : 74.f) + PianoLife::hangs(b.life).at(x, y) };
         return true;
     }
 
