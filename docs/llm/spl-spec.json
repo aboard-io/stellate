@@ -2839,6 +2839,7 @@
       "layer",
       "value"
     ],
+    "band.sliderPick": [],
     "band.sliderReset": [],
     "band.sliderSeed": [
       "value"
@@ -2847,6 +2848,9 @@
       "genre",
       "blend",
       "mix"
+    ],
+    "band.sliderTune": [
+      "on"
     ],
     "band.undo": [],
     "beat.keep": [],
@@ -3166,6 +3170,11 @@
       "progression",
       "kind"
     ],
+    "chord.line": [
+      "at",
+      "chord",
+      "progression"
+    ],
     "chord.move": [
       "chord",
       "progression",
@@ -3183,6 +3192,7 @@
       "value"
     ],
     "chord.remove": [
+      "fill",
       "chord",
       "progression"
     ],
@@ -3197,6 +3207,11 @@
     ],
     "chord.semitone": [
       "by",
+      "chord",
+      "progression"
+    ],
+    "chord.split": [
+      "at",
       "chord",
       "progression"
     ],
@@ -4460,6 +4475,10 @@
       "from",
       "velocity"
     ],
+    "drum.fillIn": [
+      "pad",
+      "beats"
+    ],
     "drum.hit": [
       "accent",
       "flam",
@@ -4472,10 +4491,17 @@
       "pad",
       "value"
     ],
+    "drum.other": [
+      "pad",
+      "by"
+    ],
     "drum.pad": [
       "pad",
       "tap",
       "velocity"
+    ],
+    "drum.pulse": [
+      "pad"
     ],
     "drum.shift": [
       "pad",
@@ -5874,6 +5900,14 @@
     "line.use": [
       "id"
     ],
+    "live.clip": [
+      "track",
+      "scene"
+    ],
+    "live.end": [],
+    "live.scene": [
+      "scene"
+    ],
     "loop.bar": [
       "value"
     ],
@@ -7012,7 +7046,9 @@
       "how"
     ],
     "pattern.clear": [],
-    "pattern.double": [],
+    "pattern.double": [
+      "to"
+    ],
     "pattern.duplicate": [],
     "pattern.launch": [
       "pattern"
@@ -7430,8 +7466,12 @@
       "corner"
     ],
     "rack.module": [
+      "name",
       "module",
       "effect",
+      "from",
+      "to",
+      "instead",
       "row",
       "before",
       "spot",
@@ -7459,6 +7499,9 @@
       "name",
       "id"
     ],
+    "rack.read": [
+      "name"
+    ],
     "rack.remove": [
       "name",
       "corner"
@@ -7482,12 +7525,14 @@
     ],
     "rack.unwire": [
       "cords",
+      "at",
       "corner"
     ],
     "rack.vary": [
       "amount",
       "corner"
     ],
+    "rack.why": [],
     "rack.wire": [
       "from",
       "out",
@@ -8009,7 +8054,10 @@
     "sel.paste": [
       "at"
     ],
-    "sel.quantize": [],
+    "sel.quantize": [
+      "grid",
+      "amount"
+    ],
     "sel.remove": [],
     "sel.repeat": [
       "every",
@@ -8703,6 +8751,7 @@
       "list",
       "track"
     ],
+    "tabletop.inTime": [],
     "tabletop.lay": [
       "slot",
       "what",
@@ -8793,6 +8842,9 @@
     "tabletop.printAll": [
       "track"
     ],
+    "tabletop.read": [
+      "slot"
+    ],
     "tabletop.set": [
       "slot",
       "key",
@@ -8828,6 +8880,7 @@
       "toEnd",
       "level",
       "belt",
+      "instead",
       "track"
     ],
     "tabletop.turn": [
@@ -8848,6 +8901,9 @@
       "track",
       "preset",
       "notes"
+    ],
+    "take.use": [
+      "i"
     ],
     "tape.cut": [
       "strip",
@@ -9589,7 +9645,7 @@
       "value"
     ],
     "vid.boxDuplicate": [
-      "pitch"
+      "item"
     ],
     "vid.boxEvery": [
       "item",
@@ -9604,7 +9660,7 @@
       "value"
     ],
     "vid.boxLength": [
-      "pitch",
+      "item",
       "value"
     ],
     "vid.boxLook": [
@@ -9627,7 +9683,7 @@
       "item"
     ],
     "vid.boxRemove": [
-      "pitch"
+      "item"
     ],
     "vid.boxSecs": [
       "item",
@@ -10166,7 +10222,7 @@
     "voice.own.keep": [
       "value"
     ],
-    "voice.own.len": [
+    "voice.own.length": [
       "value"
     ],
     "voice.own.lo": [
@@ -10406,7 +10462,17 @@
       "notes",
       "syllables"
     ],
+    "words.shift": [
+      "by",
+      "note"
+    ],
     "words.track": [],
+    "words.tune": [
+      "section",
+      "seed",
+      "syllables",
+      "text"
+    ],
     "words.unpron": [
       "word"
     ],
@@ -10414,7 +10480,8 @@
       "how",
       "beats",
       "apart",
-      "under"
+      "under",
+      "third"
     ],
     "zone.add": [],
     "zone.ch": [

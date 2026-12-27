@@ -159,7 +159,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=112', 'clockin.js?2', 'worklet.js?23'];
+const ENGINE = ['s88engine.js?v=113', 'clockin.js?2', 'worklet.js?23'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -614,8 +614,18 @@ function wake() {
   if (ctx && ctx.state === 'running') disarm();
   else if (ctx) ctx.resume().then(() => { if (/** @type {AudioContext} */ (ctx).state === 'running') disarm(); }, () => {});
 }
-function disarm() { if (!armed) return; armed = false; for (const t of WAKE) window.removeEventListener(t, wake, true); }
-function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const t of WAKE) window.addEventListener(t, wake, true); }
+function disarm() { if (!armed) return; armed = false; for (const w of pressed) for (const t of WAKE) w.removeEventListener(t, wake, true); }
+// (a room is a window of its own, and a press in it is not heard here. On an iPhone only the end of a touch may start the sound:
+// a room opened by its address was silent until something outside it was touched)
+/** @type {Set<Window>} */ const pressed = new Set(typeof window === 'undefined' ? [] : [window]);
+/** @param {Window} w a room's window: a press in it starts the sound, too, until it goes */
+function wakeFrom(w) {
+  if (pressed.has(w)) return;
+  pressed.add(w);
+  if (armed) for (const t of WAKE) w.addEventListener(t, wake, true);
+  w.addEventListener('pagehide', () => { pressed.delete(w); for (const t of WAKE) w.removeEventListener(t, wake, true); }, { once: true });
+}
+function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const w of pressed) for (const t of WAKE) w.addEventListener(t, wake, true); }
 
 // ------------------------------------------------------------------ storage: IndexedDB
 /** @type {Promise<IDBDatabase> | null} */
@@ -910,7 +920,7 @@ async function exportRoms() {
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=112'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=113'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -1107,6 +1117,7 @@ window.S88Web = {
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
+  wakeFrom,
   context: () => ctx,
   soundBuffer: () => buffer, // (ui/sound-buffer.js)
   latency, // (seconds from the engine to the ear)

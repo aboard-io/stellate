@@ -1138,6 +1138,8 @@ function syncCards() {
 // ------------------------------------------------------------------ transport and notes
 M.started = () => { if (M.plugin || !web) return true; const c = web.context(); return !c || c.state === 'running'; };
 M.start = () => { if (web) web.start(); return true; };
+/** a room's window: a press in it starts the sound as one on the page does */
+M.wakeFrom = w => { if (web && web.wakeFrom) web.wakeFrom(w); };
 let rate = 48000;
 M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;

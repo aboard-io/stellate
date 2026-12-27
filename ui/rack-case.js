@@ -13,20 +13,13 @@ let P = null;
 const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', wrote: null, name: '', spl: '', scope: 0, kind: '', maker: '' };
 const FX = () => root.S88RackFx, WF = () => root.S88WholeFace, WH = () => root.S88Wholes;
 
-const GROUPS = ['WHOLE', 'VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'HUNDRED', 'MATRIX', 'WEST', 'SMALL'];
+const groupOf = d => K().groupOf(d), titleOf = d => K().titleOf(d), encased = g => K().encased(g);
 const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: 'Small rack' };
 const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
-/** the maker's shelf of a module that says no other: [what its library's name begins with, the shelf] */
-const FAMILIES = [['own', 'YOURS'], ['cabinet', 'CABINET'], ['hundred', 'HUNDRED'], ['matrix', 'MATRIX'], ['west', 'WEST'], ['east', 'SMALL']];
-const familyOf = name => (FAMILIES.find(([k]) => String(name).startsWith(k)) || ['', ''])[1];
-const groupOf = d => (d.group && GROUPS.includes(d.group) ? d.group : familyOf(d.lib) || 'UTILITY');
-const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
 /** the whole instruments there are, for a rack that takes one: a case, or a rack that is one (a cabinet has its own modules) */
 const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? msg('rack-tracks-about-' + w.id) : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
-/** in a case, or about to be: what is put beside a whole instrument stands in one with it */
-const encased = g => !!(g && (g.case || WH().list(g).length && !g.matrix));
 /** every module there is: the catalogue's and, for a case, its own and every effect (os/core/rack-fx.js) */
-const defs = g => (!encased(g) ? P.state.data.modules || [] : wholes(g).concat(P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs)).concat(P.song ? FX().defs(P.song()) : FX().defs()));
+const defs = g => K().shelves(g, { all: P.state.data.modules || [], wholes: wholes(g), song: P.song ? P.song() : undefined });
 /** the shelves of the effects, in their order, as words */
 const SHELF = {
   space: () => msg('rack-fx-kind-space'), echo: () => msg('rack-fx-kind-echo'), modulation: () => msg('rack-fx-kind-modulation'),
@@ -35,7 +28,8 @@ const SHELF = {
   spectral: () => msg('rack-fx-kind-spectral'), string: () => msg('rack-fx-kind-string'), yours: () => msg('rack-fx-kind-yours'),
 };
 const shelf = k => (SHELF[k] ? SHELF[k]() : k);
-const shelfAt = d => (d.kind ? FX().KINDS.findIndex(k => k[0] === d.kind) + 1 || 99 : 0);
+/** more words that find a module: its shelf's name */
+const tell = d => (NAMES[groupOf(d)] || '') + (d.kind ? ' ' + shelf(d.kind) : '');
 const keyOf = d => d.lib + '/' + d.fn + '/' + d.title + (d.src ? '/' + d.src.length + d.src.slice(-60) : '');
 
 /** the look of a module in a case: the case's own metal or, where each is painted as its maker had it, its own plate. TRIM is
@@ -73,21 +67,19 @@ function rails(g, rack, group) {
 function drawer(g) {
   // (a rack that is no case has the list of modules only, and it opens at those of the rack's own maker)
   if (!g.case && C.open !== 'modules') return '';
-  const maker = encased(g) ? '' : familyOf(P.state.rack);
+  const maker = encased(g) ? '' : K().familyOf(P.state.rack);
   if (C.maker !== maker) { C.maker = maker; C.group = maker; C.kind = ''; }
   if (C.open === 'case') return caseHtml(g); if (C.open === 'write') return writeHtml(); if (C.open === 'spl') return P.state.only ? '' : splHtml(); if (C.open !== 'modules') return '';
   const have = new Set(defs(g).map(groupOf));
   return `<aside class="rc-drawer" aria-label="${esc(msg('rack-case-modules'))}"><div class="rc-find"><input type="search" data-rc-q placeholder="Find a module" aria-label="Find a module" value="${esc(C.q)}">${g.case ? '<button type="button" data-rc-act="write">New</button>' : ''}</div>
-    <div class="rc-groups">${['', ...GROUPS.filter(k => have.has(k))].map(k => `<button type="button" data-rc-group="${k}" aria-pressed="${C.group === k}">${k ? NAMES[k] : 'All'}</button>`).join('')}</div><div class="rc-list">${cards(g)}</div></aside>`;
+    <div class="rc-groups">${['', ...K().GROUPS.filter(k => have.has(k))].map(k => `<button type="button" data-rc-group="${k}" aria-pressed="${C.group === k}">${k ? NAMES[k] : 'All'}</button>`).join('')}</div><div class="rc-list">${cards(g)}</div></aside>`;
 }
 /** the effects' shelves to choose from, over their cards, and the name of each shelf before its first */
 const shelves = have => `<div class="rc-kinds rc-groups">${['', ...FX().KINDS.map(k => k[0]), 'yours'].filter(k => !k || have.has(k)).map(k =>
   `<button type="button" data-rc-kind="${k}" aria-pressed="${C.kind === k}">${esc(k ? shelf(k) : msg('rack-fx-every-kind'))}</button>`).join('')}</div>`;
 function cards(g) {
   const effects = C.group === 'EFFECT', every = defs(g); let last = '';
-  const named = d => (words.length && words.every(w => titleOf(d).toLowerCase().includes(w)) ? 0 : 1); // (a module of that name before one that only mentions it)
-  const words = C.q.toLowerCase().split(/\s+/).filter(Boolean), list = every.map((d, i) => ({ d, i })).filter(({ d }) => (!C.group || groupOf(d) === C.group) && (!effects || !C.kind || words.length || d.kind === C.kind) && words.every(w => (titleOf(d) + ' ' + d.about + ' ' + (NAMES[groupOf(d)] || '') + (d.kind ? ' ' + shelf(d.kind) : '')).toLowerCase().includes(w)))
-    .sort((a, b) => named(a.d) - named(b.d) || GROUPS.indexOf(groupOf(a.d)) - GROUPS.indexOf(groupOf(b.d)) || shelfAt(a.d) - shelfAt(b.d));
+  const words = C.q.trim(), list = K().seek(every, C.q, { group: C.group, kind: C.kind, tell });
   const head = d => { if (!d.kind || d.kind === last || words.length) return ''; last = d.kind; return `<h3 class="rc-kind">${esc(shelf(d.kind))}</h3>`; };
   return (effects && !words.length ? shelves(new Set(every.map(d => d.kind))) : '') + list.map(({ d, i }) => `${head(d)}<button type="button" class="rc-card" data-rc-def="${i}" title="${esc(d.about)}"><b>${esc(titleOf(d))}</b><span class="rc-facts"></span><span class="rc-pic"></span><small>${esc(d.about.split('. ')[0].replace(/\.$/, ''))}</small></button>`).join('') || '<p class="rc-none">No module has that in its name</p>';
 }
@@ -287,5 +279,7 @@ const buttons = (only = null) => [['modules', msg('rack-case-modules')], ['case'
   .join('');
 /** how much of a voice the patch takes */
 const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
-root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };
+/** the drawer opened with the words to find ready to be written, for what is to come next; and those that found it gone */
+const ask = () => { C.open = 'modules'; C.q = ''; P.draw(); P.state.el.querySelector('[data-rc-q]')?.focus({ preventScroll: true }); };
+root.S88CasePage = { ask, found: () => { C.q = ''; }, look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };
 })(typeof window !== 'undefined' ? window : globalThis);

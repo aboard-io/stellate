@@ -12,7 +12,7 @@ async function chordDesk() {
   window.S88L10n ||= { t: k => k, list: l => l.join(', ') };
   require('../../ui/chord-flow.js');
   const run = (id, args, merge) => C.exec(id, args, { confirmed: true, ...(merge && { merge }) });
-  const g = { U, act: run, say() {}, sceneAt: k => E.sceneOf(S(), k), secBars: q => q.bars, secName: k => 'Part ' + (k + 1), paint() {} };
+  const g = { U, TR: { hand: { snap: 'auto' } }, act: run, say() {}, sceneAt: k => E.sceneOf(S(), k), secBars: q => q.bars, secName: k => 'Part ' + (k + 1), paint() {} };
   A.hearNotes = () => {};
   const F = window.S88ChordFlow(g), hand = C.hand; hand.clear();
   const c = () => F.of(), i = () => F.at(c()), wide = () => Math.max(FLOW.w / Math.max(1, c().total), 20), starts = () => F.starts(c().list);
@@ -53,9 +53,13 @@ async function chordDesk() {
       if ((q.inv || 0) !== (t.inv || 0)) press('Lowest ' + (t.inv || 0), 230 + (t.inv || 0) * 90, 560, () => run('chord.inv', { p: c().p, i: i(), value: t.inv || 0 }));
       if ((q.bass || '') !== (t.bass || '')) { press('Bass', 230, 760); press('Bass ' + (t.bass || 'as it is'), 230, 800, () => run('chord.bass', { p: c().p, i: i(), value: t.bass ? H.rootPc({ root: t.bass }, S()) : -1 })); }
     },
-    /** its right edge is dragged */
+    /** what the hand goes by: 'auto', or a part of a bar, or 0 for anywhere */
+    snap(v) { if (g.TR.hand.snap !== v) { g.TR.hand.snap = v; press('Snap ' + v, 280, 100); } },
+    /** the line after it is dragged: the next one gives, or has, the difference */
     long(j, beats) { const q = c().list[j]; if (Math.abs(q.beats - beats) < 0.01) return; const w = wide(), from = { j, end: true }, was = q.beats; hand.drag('chords', from, { x: starts()[j] * w + was * w - 4 + (beats - was) * w, y: 30 }); },
-    out(j) { d.pick(j); press('Remove', 560, 420, () => F.remove(U.k, j)); },
+    out(j, close) { d.pick(j); press('Remove', 560, 420, () => F.remove(U.k, j, close)); },
+    /** pressed twice at a beat of the progression, or in its middle */
+    split(j, at) { hand.press('chords', at == null ? { j } : { x: at * wide(), y: 30 }); F.split(U.k, j, at); },
     move(j, by) { d.pick(j); for (let n = 0; n < Math.abs(by); ++n) press(by > 0 ? 'Later' : 'Earlier', by > 0 ? 500 : 460, 420, () => F.move(U.k, j + n * Math.sign(by), j + (n + 1) * Math.sign(by))); },
     copy(j) { d.pick(j); press('Copy', 530, 420, () => F.copy(U.k, j)); },
     /** the line: a press in it, what is typed, Enter. keys: how many keys that is */

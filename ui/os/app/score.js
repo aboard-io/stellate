@@ -303,8 +303,8 @@ function rubs(s) {
 /** four chords to begin over, in the key @param {any} s */
 function begins(s) {
   const k = keyOf(s), l = P.scaleOf(0, k.scale).length === 7 && M.scaleSteps(s.scale)?.length === 7 ? Acc.inKey(k.key, k.scale).map((/** @type {any} */ c) => c.name) : [], minor = l[0]?.endsWith('m');
-  // (a minor key goes home from the major chord on its fifth)
-  const four = l.length ? (minor ? [l[0], l[5], l[3], l[4].replace(/m$/, '')] : [l[0], l[3], l[4], l[0]]) : [];
+  // (a minor key goes home from the major chord on its fifth. Where the fifth is diminished, as in Phrygian, from the chord a step over home)
+  const four = l.length ? (minor ? [l[0], l[5], l[3], l[4].endsWith('dim') ? l[1] : l[4].replace(/m$/, '')] : [l[0], l[3], l[4], l[0]]) : [];
   return four.length ? Array.from({ length: Q.bars(s) }, (_, b) => four[b % 4]).join(' ') : ''; }
 /** something to write over, offered @param {any} s */
 const base = s => { const m = Q.metre(s); return { command: 'score.under', args: { bars: `1-${Q.bars(s)}`, chords: begins(s), style: m.bar / m.beat === 3 && m.beat === 4 ? 'waltz' : 'broken' }, why: 'Add left-hand chords throughout. You can change them one bar at a time.' }; };

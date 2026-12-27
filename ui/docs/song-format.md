@@ -424,7 +424,7 @@ The engine does not read these. The commands that set them write what they mean 
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `how` | TOGETHER, DOUBLE, ECHO, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
+| `how` | TOGETHER, DOUBLE, ECHO, THIRD, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
 | `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
 | `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
 | `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |

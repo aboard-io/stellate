@@ -556,10 +556,17 @@ See also: [`sel.copy`](cmd-select.md#sel-copy), [`sel.cut`](cmd-select.md#sel-cu
 ## sel.quantize
 
 ```text
-sel.quantize
+sel.quantize [grid=NUMBER] [amount=WHOLE]
 ```
 
 Puts each selected note exactly on its step, and makes its length a whole number of steps.
+
+Table: Arguments of sel.quantize
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `grid` | number | No |  |  | How far apart the places are. |
+| `amount` | whole number | No |  |  | How far a note may drift. |
 
 Changes: the fields `o` and `l` of the notes.
 

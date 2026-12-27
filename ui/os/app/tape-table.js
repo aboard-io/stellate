@@ -125,7 +125,7 @@ A.tapeRule = (/** @type {any} */ was, /** @type {any} */ is) => { // (asked by o
   const laid = !old || (t !== old && lies(t) !== lies(old)); if (!laid && (t === old || timed(t) === timed(old))) return out.length ? out : null;
   let to = lies(t) === setOut ? t : regap(t, old), lasts = {}; const mine = to;
   if (laid) {
-    const other = !old || lies(t) === setOut || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: 'There is no room for it there' }; to = mine; }
+    const other = !old || lies(t) === setOut || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: lengthOf(t) < lengthOf(old) - 0.01 ? 'A loop that short does not reach round what stands there' : 'There is no room for it there' }; to = mine; }
     else if (lies(to) !== lies(t)) { const cm = Path.solve(to).length; if (!other && cm > most(t) - 2 && cm > lengthOf(old) + 0.01) tooLong(); if (Math.abs(cm - lengthOf(t)) > 0.01) lasts = lasting(t, cm); }
   }
   if (bars) to = Time.keep(to, stepsOf({ ...to, ...lasts }, is.bpm)).table; // (in time: every length that is kept)

@@ -199,7 +199,12 @@ function latest() {
   });
   return t;
 }
-function recent(t) {
+/** a note this near the end of the time round, in steps, is the first of the next, played early */
+const EARLY = .6;
+/** ms: a note this little before the first beat of a recording is on it (ui/daw-playing.js writes it there) */
+const AHEAD = 220;
+/** the notes played last on a track, and which time round each belongs to */
+function rounds(t) {
   const list = memory[t] || [];
   expire(list,H.now());
   const last = list.at(-1);
@@ -209,8 +214,14 @@ function recent(t) {
   const joined = j => last.playing || list[j].ms - (list[j-1].end ?? list[j].ms) < REST;
   while (i && list[i-1].playing === last.playing && joined(i) &&
     (!last.playing || sameLoop(list[i-1].loop,last.loop))) i--;
-  let notes = list.slice(i);
-  if (!last.playing) return { notes, ...guess(notes) };
+  const notes = list.slice(i);
+  if (!last.playing) return { notes };
+  // (nothing played yet when it began: its place and its end are told from the clock)
+  while (i-- && last.loop && rec && !list[i].playing && list[i].ms <= rec.ms && rec.ms - list[i].ms < AHEAD) {
+    const n = list[i], at = last.loop.origin || 0;
+    notes.unshift({ ...n, playing:true, loop:last.loop, at,
+      off:n.end == null ? null : at + (n.end - n.ms) * M.song.bpm / 15000 });
+  }
   const length = Math.max(16, last.loop?.length || E.songBars(M.song) * 16);
   const loopMs = loopDurationMs(M.song, last.loop, length);
   const pass = n => Math.floor((n.at - (n.loop?.origin || 0)) / length);
@@ -221,18 +232,28 @@ function recent(t) {
     return est - dAt > length * .5 ? Math.max(1, Math.round((est - dAt) / length)) : 0;
   };
   let wrap = 0;
+  const early = n => (n.at - (n.loop?.origin || 0) + EARLY) % length < EARLY;
   const passes = notes.map((n,j) => {
     if (j && pass(n) === pass(notes[j-1])) wrap += wraps(n.ms - notes[j-1].ms, n.at - notes[j-1].at);
-    return pass(n) + wrap;
+    return pass(n) + wrap + (early(n) ? 1 : 0);
   });
   const nowAt = M.heardSteps();
   const curWrap = A.playing() && pass({ ...last, at:nowAt }) === pass(last)
     ? wraps(H.now() - last.ms, nowAt - last.at) : 0;
   const current = A.playing() ? pass({ ...last, at:nowAt }) + wrap + curWrap : passes.at(-1);
-  const full = Math.max(...passes.filter(p => p < current));
-  const keep = Number.isFinite(full) ? full : passes.at(-1);
-  notes = notes.filter((_,j) => passes[j] === keep);
-  return { notes, length, bpm:undefined, first:undefined };
+  return { notes, passes, length, current };
+}
+function recent(t) {
+  const q = rounds(t);
+  if (!q) return null;
+  const { notes, passes, length, current } = q;
+  if (!passes) return { notes, ...guess(notes) };
+  const count = p => passes.filter(x => x === p).length;
+  const full = Math.max(...passes.filter(p => p < current)), latest = passes.at(-1);
+  // (stopped, the last time round is whole too, unless it had only begun)
+  const whole = !A.playing() && count(latest) >= count(full) * .75;
+  const keep = Number.isFinite(full) && !whole ? full : latest;
+  return { notes:notes.filter((_,j) => passes[j] === keep), length, bpm:undefined, first:undefined };
 }
 function placed(q, bpm, bar, first) {
   const speed = bpm / 15000, now = H.now(), live = A.playing(), nowAt = M.heardSteps();
@@ -247,6 +268,8 @@ function placed(q, bpm, bar, first) {
         if (span <= 0 && elapsed > 0 && !n.loop) span = ((span % q.length) + q.length) % q.length;
         if (span > 0) duration = span;
       }
+      // (the first note of a time round, played early: it is on the first beat, as Record has it)
+      if (at - (n.loop?.start || 0) > q.length - EARLY) at = n.loop?.start || 0;
     }
     return { n, at, duration, rate:elapsed > 0 ? duration / elapsed : speed };
   });
@@ -291,10 +314,15 @@ function insert(s, t, notes) {
       const scIdx = tpl ? -1 : scenes.findIndex(x => x.id === sec.scene);
       const sc = tpl || scenes[scIdx], pats = sc.pats.slice();
       const p = patterns[pats[t]] || M.newPattern('A'), len = Math.round(bars * 16 / div);
-      const added = here.map(n => writeNote(n,start,div,len));
+      const old = [];
       for (let i = 0; i < len; i += p.len) {
-        for (const x of p.notes) if (i + x.s < len) added.push({ ...x, s:i+x.s });
+        for (const x of p.notes) if (i + x.s < len) old.push({ ...x, s:i+x.s });
       }
+      // (kept twice, a note is there once)
+      const there = new Set(old.map(x => [x.s,x.o || 0,x.n].join()));
+      const added = here.map(n => writeNote(n,start,div,len)).filter(x => !there.has([x.s,x.o || 0,x.n].join()));
+      if (!added.length) { if (!tpl) sections.push(sec); start = end; return; }
+      added.push(...old);
       while (pats.length <= t) pats.push(-1);
       pats[t] = patterns.length;
       const lanes = (p.lanes || []).map(l => ({ ...l, steps:l.steps || p.len }));
@@ -318,6 +346,7 @@ function insert(s, t, notes) {
     const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
     part({ scene:'', bars }, bars, tpl);
   }
+  if (patterns.length === tr.patterns.length) return false;
   if (patterns.length > 64 || scenes.length > 64 || sections.length > 512 ||
       patterns.some(p => p.notes.length > 4096)) return false;
   return [O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];
@@ -337,13 +366,46 @@ function capture(c,a) {
   if (bpm !== c.s.bpm) ops.push(O.set(['bpm'],bpm));
   return ops;
 }
+
+// ======================================================================= the takes of a recording
+// While a part goes round and is recorded, each time round is a take. All of them are in the notes until one is chosen; then the
+// notes are those from before the recording with that take alone. They can be chosen from until the notes are edited.
+/** @type {{ id: number, ms: number, was: Song, left: Song, by: number } | null} */ let rec = null;
+let takes = 0;
+const notesOf = (s, t, p) => s.tracks[t]?.patterns[p]?.notes;
+/** each time round of the last recording, as notes of pattern p. Empty when there is nothing to choose */
+function takesOf(t, p) {
+  const now = notesOf(M.song,t,p), q = rec && rounds(t);
+  if (!now || !q?.passes || !O.equal(now, notesOf(rec.left,t,p))) return [];
+  const tr = M.song.tracks[t], len = tr.patterns[p].len, div = [2,1,.5,4/3,2/3][tr.div ?? 1];
+  const start = q.notes[0].loop?.start || 0, off = 1 - (M.transport.quant ?? 100) / 100;
+  const list = new Map();
+  placed({ ...q, notes:q.notes },M.song.bpm,0,0).forEach((x,j) => {
+    if (x.n.ms < rec.ms - AHEAD) return;
+    const n = writeNote(x,start,div,1e6);
+    // (as far onto the steps as Record puts them)
+    const at = n.s + (n.o || 0) / 100, to = at + (Math.round(at) - at) * (1 - off), s = Math.floor(to + 1e-6);
+    const note = { ...n, s:s % len, o:Math.round((to - s) * 100) };
+    list.set(q.passes[j], (list.get(q.passes[j]) || []).concat(note));
+  });
+  return list.size > 1 ? [...list.values()] : [];
+}
+/** which of them the notes are now, or -1: all */
+const takeNow = (t, p) => takesOf(t,p).length ? rec.by : -1;
+A.takes = {
+  began() { rec = { id:++takes, ms:H.now(), was:M.song, left:M.song, by:-1 }; },
+  id:() => rec?.id || 0, of:takesOf, now:takeNow,
+};
 /** whether anything was played that could be kept. Asked at every frame, so it only looks for a note */
 const fresh = () => memory.some(list => list && list.length > 0);
 A.capture = { midi, recent, latest, fresh, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
 D.listeners.push((why,ops) => {
+  // (what comes while it records, or from the engine a moment after, is the recording)
+  if (rec && (why === 'engine' || M.transport.rec) && why !== 'load') rec.left = M.song;
   if (why === 'load' || ops.some(x => !x.path.length)) {
     delete M.tappedBpm;
     memory = []; held.clear(); expression.clear(); pedal.clear(); taps = [];
+    rec = null;
     return;
   }
   if (why === 'undo' || why === 'redo') {
@@ -376,6 +438,23 @@ C.defs('track', [
     gen:() => null, // (it keeps what a hand has played)
     label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
     tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
+    next: () => [{ command:'sel.all', args:{}, why:'Then Quantise puts them on the grid' }],
     run:capture }
+]);
+C.defs('notes', [
+  { id:'take.use', args:{ i:'int?' }, label:'Take', noIcon:'a choice', writes:['tracks.*.patterns'],
+    tip:'Keep one time round of what was recorded. Without a number, all of them together',
+    when:(c,a) => { const l = takesOf(c.t,c.p); return l.length > 1 && (a.i == null || !!l[a.i]); },
+    whyNot:(c,a) => takesOf(c.t,c.p).length > 1 ? 'There is no such take' : 'Record more than one time round first. An edit to the notes ends the choice',
+    gen:() => null, // (it chooses from what a hand has played)
+    next: c => takesOf(c.t,c.p).map((_,i) => ({ command:'take.use', args:{ i }, why:'Hear the notes of this time round' })),
+    run:(c,a) => {
+      const l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
+      const notes = before.concat(a.i == null ? l.flat() : l[a.i]).sort((x,y) => x.s - y.s).map(n => M.note(n));
+      rec.by = a.i ?? -1;
+      const ops = [O.set(['tracks',c.t,'patterns',c.p,'notes'],notes)];
+      rec.left = O.applyAll(M.song,ops);
+      return ops;
+    } },
 ]);
 })();

@@ -127,10 +127,20 @@ function whereabouts() {
   const b = Math.floor(V.at / x.spb + 1e-4), left = (V.at - b * x.spb) / x.beat, beat = Math.floor(left + 1e-4), part = (left - beat) * 4, whole = Math.floor(part + 1e-3);
   return h('span', { class: 'at', role: 'status' }, msg('notes-step-at', { place: [b + 1, beat + 1, whole + 1].join('.') + (part - whole > 0.01 ? '+' : '') }));
 }
+/** after a part has been recorded more than once round: which time round is kept */
+function taken() {
+  // (the page asks before it has opened any notes)
+  if (!x || D().on()) return null;
+  const { t, pi } = x, n = A.takes.of(t, pi).length, now = A.takes.now(t, pi);
+  const one = (i, label) => h('button', { type: 'button', 'data-k': i < 0 ? 'take:all' : 'take:' + i, 'aria-pressed': String(i === now), onclick: () => { x.run('take.use', i < 0 ? {} : { i }, 'takes+' + A.takes.id()); g.paint(); } }, label);
+  return n > 1 && h('div', { class: 'negroup' }, h('b', null, msg('notes-take')), h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('notes-take') }, one(-1, msg('notes-take-all')), Array.from({ length: n }, (_, i) => one(i, String(i + 1)))));
+}
 /** under the bar, while one of them is on: how it is written, and the keys */
 function strip(W) {
-  if (!D() || !V.on && !D().K.type) return null;
-  const { K } = D(), live = !V.on, c = x.col, out = [];
+  const took = D() && taken();
+  if (!D() || !V.on && !D().K.type && !took) return null;
+  const { K } = D(), live = !V.on, c = x.col, out = took ? [took] : [];
+  if (took && live && !K.type) return h('div', { class: 'nerec', role: 'group', 'aria-label': msg('notes-by-playing') }, h('div', { class: 'set' }, out));
   if (V.on) out.push(whereabouts(),
     choice(msg('notes-step-length'), LONG.map(([w]) => [w, w]), V.long, v => { V.long = v; g.paint(); }),
     choice(msg('notes-step-kind'), [['', msg('notes-step-plain')], ['TRIPLET', msg('notes-step-triplet')], ['DOTTED', msg('notes-step-dotted')]], V.as, v => { V.as = v; g.paint(); }),
@@ -154,7 +164,7 @@ function over(c, H) {
 }
 /** its mark in the ruler */
 function mark(c) { if (!V.on) return; const X = x.x(Math.min(V.at, size())); c.save(); c.fillStyle = '#d3270f'; c.beginPath(); c.moveTo(X - 7, 2); c.lineTo(X + 7, 2); c.lineTo(X, 14); c.fill(); c.restore(); }
-return { buttons, strip, over, mark, turn, to: s => { does.to(Math.floor(s / step() + 1e-4) * step()); }, get on() { return V.on; }, open: () => !!D() && (V.on || D().K.type), count: () => h('i', { class: 'necount', 'data-count': '', 'aria-live': 'assertive' }) };
+return { buttons, strip, over, mark, turn, to: s => { does.to(Math.floor(s / step() + 1e-4) * step()); }, get on() { return V.on; }, open: () => !!D() && (V.on || D().K.type || !!taken()), count: () => h('i', { class: 'necount', 'data-count': '', 'aria-live': 'assertive' }) };
 };
 window.S88DawNoteRecord.taking = () => V.on && !!x && x.alive();
 })();

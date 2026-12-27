@@ -56,8 +56,9 @@ const GUESTS = {
   },
 };
 /** each guest in an empty folder, so that all it knows of the app is the sheet: once to do the job, once more to look back */
+const guest = () => { const [file, ...args] = stage.guest.split(' '); return [at(file), ...args]; };
 async function guests() {
-  const out = at('build/rehearsal', part), sheet = (await run(process.execPath, [at(stage.guest), '--sheet'])).out;
+  const out = at('build/rehearsal', part), sheet = (await run(process.execPath, [...guest(), '--sheet'])).out;
   const plain = 'Do not read any files or run anything. Answer at once, with ONE JSON object and nothing else:\n';
   const first = `${stage.ask}\n${plain}{"title": "...", "steps": [["command", {...}], ...], "wishes": [{"what": "an improvement", "why": "what in this work made you want it"}]}\n`
     + `15 to 30 steps. Your three most wanted improvements, the most important first.\n\nWhat can be asked for:\n${sheet}`;
@@ -69,7 +70,7 @@ async function guests() {
     try { took = JSON.parse(found || ''); } catch { /* (told below) */ }
     if (!took) { say(`${name}: no answer that can be read (${r.secs} s) ${r.err.slice(-200)}`); return null; }
     fs.writeFileSync(to('steps.json'), JSON.stringify(took, null, 1));
-    const played = await run(process.execPath, [at(stage.guest), to('steps.json')]);
+    const played = await run(process.execPath, [...guest(), to('steps.json')]);
     fs.writeFileSync(to('play.txt'), played.out + played.err);
     say(`${name}: ${took.steps?.length} steps in ${r.secs} s; wishes: ${(took.wishes || []).map(w => w.what).join(' | ')}`);
     return { name, ask, dir, to, took, played: played.out };
@@ -86,5 +87,5 @@ async function guests() {
 
 if (!part) list();
 else if (!stage) { say(`${part} has no stage yet.`); list(); process.exitCode = 1; }
-else if (how.includes('--guests') && !stage.guest) say(`${part} has no script for guests yet: it wants one like tools/compose/guest.cjs.`);
+else if (how.includes('--guests') && !stage.guest) say(`${part} has no script for guests yet: it wants one like tools/compose/guest.cjs or guest-play.cjs.`);
 else await (how.includes('--guests') ? guests() : play());

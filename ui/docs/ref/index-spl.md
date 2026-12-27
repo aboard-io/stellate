@@ -394,12 +394,14 @@ This index lists every function, library function, command and block word of SPL
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
 - [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.kind](cmd-chord.md#chord-kind), Chord and progression commands
+- [chord.line](cmd-chord.md#chord-line), Chord and progression commands
 - [chord.move](cmd-chord.md#chord-move), Chord and progression commands
 - [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
 - [chord.q](cmd-chord.md#chord-q), Chord and progression commands
 - [chord.remove](cmd-chord.md#chord-remove), Chord and progression commands
 - [chord.root](cmd-chord.md#chord-root), Chord and progression commands
 - [chord.semitone](cmd-chord.md#chord-semitone), Chord and progression commands
+- [chord.split](cmd-chord.md#chord-split), Chord and progression commands
 - [chord.suggest](cmd-chord.md#chord-suggest), Chord and progression commands
 - [chord.triad](cmd-chord.md#chord-triad), Chord and progression commands
 - [chord.voicing](cmd-chord.md#chord-voicing), Chord and progression commands
@@ -850,9 +852,12 @@ This index lists every function, library function, command and block word of SPL
 - [drum.clear](cmd-drum.md#drum-clear), Drum and pad commands
 - [drum.euclid](cmd-drum.md#drum-euclid), Drum and pad commands
 - [drum.fill](cmd-drum.md#drum-fill), Drum and pad commands
+- [drum.fillIn](cmd-drum.md#drum-fillin), Drum and pad commands
 - [drum.hit](cmd-drum.md#drum-hit), Drum and pad commands
 - [drum.length](cmd-drum.md#drum-length), Drum and pad commands
+- [drum.other](cmd-drum.md#drum-other), Drum and pad commands
 - [drum.pad](cmd-drum.md#drum-pad), Drum and pad commands
+- [drum.pulse](cmd-drum.md#drum-pulse), Drum and pad commands
 - [drum.shift](cmd-drum.md#drum-shift), Drum and pad commands
 - [drum.sound](cmd-drum.md#drum-sound), Drum and pad commands
 - [drum.velocity](cmd-drum.md#drum-velocity), Drum and pad commands
@@ -2357,6 +2362,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.chords](cmd-chord.md#prog-chords), Chord and progression commands
 - [prog.dup](cmd-chord.md#prog-dup), Chord and progression commands
 - [prog.fifth](cmd-chord.md#prog-fifth), Chord and progression commands
+- [prog.find](cmd-chord.md#prog-find), Chord and progression commands
 - [prog.keep](cmd-chord.md#prog-keep), Chord and progression commands
 - [prog.lay](cmd-chord.md#prog-lay), Chord and progression commands
 - [prog.library](cmd-chord.md#prog-library), Chord and progression commands

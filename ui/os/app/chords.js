@@ -344,6 +344,11 @@ const nextTurn = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
   const low = H.voiced(list, s)[a.i].tones[0];
   return (d > 0 ? all.find(v => v.low > low) : all.filter(v => v.low < low).pop()) || null;
 };
+/** the sequence with the line after a chord at a beat of it, or null @param {Song} s @param {CommandArgs} a */
+const lineTo = (s, a) => { const l = PS(s)[a.p].chords, { from, to } = H.around(l, a.i), near = (/** @type {number} */ v) => Math.abs(a.at - v) < 0.004; return H.moveLine(l, a.i, near(from) ? from : near(to) ? to : H.beat(a.at)); };
+/** and with the chord as two of the same. In its middle, on a whole beat where there is one @param {Song} s @param {CommandArgs} a */
+const splitOf = (s, a) => { const l = PS(s)[a.p].chords, { from, line } = H.around(l, a.i), half = (line - from) / 2; return H.splitAt(l, a.i, a.at != null ? H.beat(a.at) : half >= 1 ? from + Math.round(half) : H.beat(from + half)); };
+const shortBeat = (/** @type {number} */ v) => String(Math.round(v * 1000) / 1000);
 // a chord sent whole (prog.chords, SPL): its fields checked and kept in range, null when it is not a chord
 // (a note by name: Bb; and in a tuning with keys between, C^, a key of it over C, and Ev)
 const NOTE = /^[A-G][#b]?[\^v]{0,6}$/;
@@ -355,7 +360,7 @@ const chordIn = x => {
   /** @type {Chord} */ const ch = root ? { root, q: 'MAJ', beats: 4 } : { deg, q: 'MAJ', beats: 4 };
   ch.q = typeof x.q === 'string' && M.chordTones(x.q) ? x.q : root ? 'MAJ' : /^[b#]?[iv]/.test(deg) ? 'MIN' : 'MAJ';
   if (deg) ch.deg = deg.replace(/[iv]+/, (/** @type {string} */ m) => m.toUpperCase());
-  ch.beats = clamp(Math.round((+x.beats || 4) * 4) / 4, 0.25, 256);
+  ch.beats = clamp(H.beat(+x.beats || 4), H.LEAST, 256);
   ch.inv = clamp((x.inv | 0), 0, 11);
   if (typeof x.bass === 'string' && NOTE.test(x.bass)) ch.bass = x.bass;
   if (x.tr) ch.tr = clamp(x.tr | 0, -12, 12);
@@ -444,8 +449,23 @@ C.defs('global', [
     gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { d: r() < 0.5 ? -1 : 1 }) : null; },
     run: (c, a) => { const v = nextTurn(c.s, a); return v ? setChord(c, a, { inv: v.inv, voicing: '', bass: '' }) : []; } },
   { id: 'chord.bass', get: (c, a) => { const b = (PS(c.s)[a.p].chords[a.i] || {}).bass; return b ? H.rootPlace(b,c.s) : -1; }, opts: (c,a) => /** @type {{ label: string, tip?: string, value: number }[]} */ ([{ label: '—', tip: 'No bass note', value: -1 }]).concat(H.rootChoices(c.s,PS(c.s)[a.p]?.chords[a.i]?.bass)), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'BASS NOTE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A bass note under the chord (a slash chord), or none', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 13) - 1 }) : null; }, run: (c, a) => setChord(c, a, { bass: a.value >= 0 ? H.rootAt(c.s, a.value, PS(c.s)[a.p].chords[a.i].bass) : '' }) },
-  { id: 'chord.beats', args: { beats: 'num?', i: 'int', p: 'int', value: 'num?' }, get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).beats || 0), range: { min: 0.25, max: 64, step: 0.25, def: 4 }, writes: ['progs', 'prog'], label: 'CHORD LENGTH', noIcon: 'a drag', requires: ['chords.chord'], tip: 'How many beats the chord lasts', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { beats: 1 + rnd(r, 16) }) : null; },
-    run: (c, a) => { const b = clamp(Math.round((a.value != null ? a.value : a.beats) * 4) / 4, 0.25, 64); return PS(c.s)[a.p].chords[a.i].beats === b ? [] : sync(c.s, [O.set(CP(a.p, a.i).concat('beats'), b)]); } },
+  { id: 'chord.beats', args: { beats: 'num?', i: 'int', p: 'int', value: 'num?' }, get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).beats || 0), range: { min: 0.25, max: 64, step: 0.25, def: 4 }, writes: ['progs', 'prog'], label: 'CHORD LENGTH', noIcon: 'a drag', requires: ['chords.chord'], tip: 'How many beats the chord lasts. The chords after it move along', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { beats: 1 + rnd(r, 16) }) : null; },
+    run: (c, a) => { const b = clamp(H.beat(a.value != null ? a.value : a.beats), H.LEAST, 64); return PS(c.s)[a.p].chords[a.i].beats === b ? [] : sync(c.s, [O.set(CP(a.p, a.i).concat('beats'), b)]); } },
+  // the line between two chords, and the end of the sequence after the last: only that line moves
+  { id: 'chord.line', args: { at: 'num', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'MOVE A CHORD CHANGE', noIcon: 'a drag', requires: ['chords.chord'], words: ['chord boundary', 'chord edge', 'resize a chord', 'harmonic rhythm', 'triplet'],
+    tip: 'Move the change after this chord to another beat of the sequence. One chord gets longer and the next one shorter; the rest stay on their bars. After the last chord it is the end of the sequence',
+    examples: [{ say: 'the first change on beat three', args: { i: 0, p: 0, at: 2 } }, { say: 'a third of a beat later', args: { i: 0, p: 0, at: 4.333 } }],
+    when: (c, a) => okChord(c, a) && !!lineTo(c.s, a), whyNot: (c, a) => { if (!okChord(c, a)) return 'No such chord'; const { from, to } = H.around(PS(c.s)[a.p].chords, a.i);
+      return a.at < from || a.at > to ? 'Give a beat from ' + shortBeat(from) + (Number.isFinite(to) ? ' to ' + shortBeat(to) : ' on') + ', counted from the start of the sequence' : 'That would leave less than a quarter of a beat for a chord'; },
+    gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const { from, line, to } = H.around(PS(c.s)[x.p].chords, x.i), end = Number.isFinite(to) ? to : line + 4; return Object.assign(x, { at: from + H.beat(1 + r() * Math.max(0, end - from - 1)) }); },
+    run: (c, a) => { const was = PS(c.s)[a.p].chords, now = /** @type {Chord[]} */ (lineTo(c.s, a)); if (now.length < was.length) return setProg(c, a.p, now);
+      return sync(c.s, now.flatMap((ch, j) => ch.beats === was[j].beats ? [] : [O.set(CP(a.p, j).concat('beats'), ch.beats)])); } },
+  { id: 'chord.split', args: { at: 'num?', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'SPLIT THE CHORD', icon: 'split', requires: ['chords.chord'], words: ['cut a chord', 'two chords in a bar', 'divide'],
+    tip: 'Make two of the same chord out of this one, at a beat of the sequence or in its middle. Then change one of them',
+    examples: [{ say: 'in its middle', args: { i: 0, p: 0 } }, { say: 'at its last beat', args: { i: 0, p: 0, at: 3 } }],
+    when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512 && !!splitOf(c.s, a), whyNot: (c, a) => { if (!okChord(c, a)) return 'No such chord'; if (PS(c.s)[a.p].chords.length >= 512) return 'A sequence holds 512 chords at most';
+      const { from, line } = H.around(PS(c.s)[a.p].chords, a.i); return line - from < 2 * H.LEAST ? 'The chord is too short to split' : 'Give a beat inside the chord, between ' + shortBeat(from) + ' and ' + shortBeat(line); },
+    gen: chordArgs, run: (c, a) => { const now = /** @type {Chord[]} */ (splitOf(c.s, a)); Object.assign(U.chords, { p: a.p, sel: a.i + 1 }); return setProg(c, a.p, now); } },
   { id: 'chord.add', args: { i: 'int', p: 'int', chord: 'obj?' }, label: 'ADD A CHORD', icon: 'plus', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length < 512 && (a.i == null || (a.i >= -1 && a.i < PS(c.s)[a.p].chords.length)) /* (not past the sequence's end: one shortened since, by a band path) */, tip: 'Add a chord after this one', gen: (c, r) => { const x = progArgs(c, r); return Object.assign(x, { i: PS(c.s)[x.p].chords.length - 1 }); },
     run: (c, a) => { const chs = PS(c.s)[a.p].chords, prev = chs[a.i], ch = a.chord || (prev ? H.suggest(prev, c.s)[0] : { deg: 'I', q: H.diatonic('I', c.s), inv: 0, beats: 4 }), at = (a.i == null ? chs.length - 1 : a.i) + 1; U.chords.p = a.p; U.chords.sel = at; hearIn([...chs.slice(0, at), ch, ...chs.slice(at)], at, c.s);
       if (hasPedal(chs)) { const add = /** @type {Chord} */ (Object.assign({}, ch)); delete add.pedal; return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(at, 0, add); rs.splice(at, 0, at > 0 && rs[at - 1] && rs[at] === rs[at - 1] ? rs[at - 1] : null); return [cs, rs]; })); } // (put inside a pedal, it holds under the new chord too)
@@ -455,9 +475,10 @@ C.defs('global', [
   { id: 'chord.duplicate', args: { i: 'int', p: 'int' }, label: 'DUPLICATE THE CHORD', icon: 'dup', when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512, tip: 'The same chord again, after it', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.i + 1;
       if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.i + 1, 0, O.clone(cs[a.i])); rs.splice(a.i + 1, 0, rs[a.i]); return [cs, rs]; }));
       return sync(c.s, [O.insert(CP(a.p), a.i + 1, O.clone(chs[a.i]))]); } },
-  { id: 'chord.remove', args: { i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'DELETE THE CHORD', icon: 'trash', requires: ['chords.chord'], tip: 'Take the chord out of the sequence', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = Math.min(a.i, chs.length - 2);
-      if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.i, 1); rs.splice(a.i, 1); return [cs, rs]; }));
-      return sync(c.s, [O.remove(CP(a.p), a.i)]); } },
+  { id: 'chord.remove', args: { fill: 'bool?', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'DELETE THE CHORD', icon: 'trash', requires: ['chords.chord'], tip: 'Take the chord out of the sequence. The rest move up, or with fill the chord before it goes on and they stay on their bars',
+    examples: [{ say: 'and close the gap', args: { i: 1, p: 0 } }, { say: 'and let the one before it go on', args: { fill: true, i: 1, p: 0 } }], gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, r() < 0.5 && { fill: true }) : null; },
+    run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = Math.min(a.i, chs.length - 2);
+      return hasPedal(chs) || a.fill && chs.length > 1 ? setProg(c, a.p, H.takeOut(chs, a.i, !!a.fill)) : sync(c.s, [O.remove(CP(a.p), a.i)]); } },
   { id: 'chord.move', args: { i: 'int', p: 'int', to: 'int' }, label: 'MOVE A CHORD', icon: 'hand', when: (c, a) => okChord(c, a) && a.to >= 0 && a.to < PS(c.s)[a.p].chords.length && a.to !== a.i, tip: 'Drag a chord to another place in the sequence', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { to: rnd(r, PS(c.s)[x.p].chords.length) }) : null; },
     run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.to; // (a pedal stays where it sounds: the chord moves over it)
       if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.to, 0, cs.splice(a.i, 1)[0]); return [cs, rs]; }));

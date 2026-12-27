@@ -1029,10 +1029,16 @@ See also: [`pattern.remove`](cmd-pattern.md#pattern-remove), [`note.remove`](cmd
 ## pattern.double
 
 ```text
-pattern.double
+pattern.double [to=WHOLE]
 ```
 
 Makes the pattern twice as long, with its notes again in the second half.
+
+Table: Arguments of pattern.double
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  | How long it becomes. None given: twice as long. |
 
 Needs: a pattern of 128 steps or less. Changes: the length and the notes of the pattern.
 

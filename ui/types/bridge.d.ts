@@ -221,7 +221,7 @@ interface S88Model {
   refreshSamples(): Promise<void>;
 
   // transport and notes
-  started(): boolean; start(): boolean;
+  started(): boolean; start(): boolean; wakeFrom(w: Window): void;
   sampleRate(): number; stepSamples(): number;
   play(): Promise<any>; stop(): Promise<any>;
   noteOn(t: number, note: number, vel?: number): Promise<any>; noteOff(t: number, note: number): Promise<any>;

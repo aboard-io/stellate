@@ -76,6 +76,8 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     if (NOT_HERE.test(f)) continue;
     try { vm.runInContext(read(f), W, { filename: f }); } catch (e) { faults.push(f + ': ' + e.message); }
   }
+  // (a part of the page that is not there is a fault to be told, not a riddle later)
+  if (!W.S88Daw) throw Error('the page did not start: ' + faults.slice(0, 5).join(' | '));
   if (song) await song(b); else await b.C.run('song.init');
 
   const { el } = g, make = (tag, cls) => { const e = el(tag); e.setAttribute('class', cls); return e; };

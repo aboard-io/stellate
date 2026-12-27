@@ -160,7 +160,7 @@
   "daw-note-hands.js",
   "daw-rows.js",
   "chord-flow.js",
-  "daw-hands.js",
+  "daw-live.js", "daw-hands.js",
   "daw-mixer.js",
   "daw-devices.js",
   "surface-bars.js",

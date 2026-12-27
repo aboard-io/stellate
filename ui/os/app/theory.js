@@ -61,10 +61,14 @@ A.scaleOps = (c, text) => {
   else { if (ofScale(s)) ops.push(O.set(['tuning'], null)); if (s.theory || x.id) ops.push(remember(th, x.id ? x : undefined)); }
   return ops;
 };
-/** @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */
-A.worldScaleOps = (s, x, tuningOnly) => !tuningOnly && M.octave(s) && !ofScale(s) && (x.period || 1200) === 1200 ? [O.set(['scale'], inHalves(x.steps.map((/** @type {number} */ v) => v / 100))), remember({ rhythm: '', tuning: '', ...s.theory, scale: x.id }, x)] : [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
-  remember({ rhythm: '', scale: '', ...s.theory,
-    ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
+/** a scale of the shelf, or its tuning alone. A tuning that was chosen stays under a scale that has all its notes on the keys
+ * @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */
+A.worldScaleOps = (s, x, tuningOnly) => {
+  const none = { rhythm: '', scale: '', tuning: '' }, stays = !tuningOnly && !!s.tuning && !ofScale(s), tuning = W.tuning(x);
+  if (stays && M.octave(s) && (x.period || 1200) === 1200) return [O.set(['scale'], inHalves(x.steps.map((/** @type {number} */ v) => v / 100))), remember({ ...none, ...s.theory, scale: x.id }, x)];
+  if (stays && !tuning) return [O.set(['scale'], W.nearest(x, M.SCALES)), remember({ ...none, ...s.theory, scale: x.id }, x)];
+  return [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], tuning), remember({ ...none, ...s.theory, ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
+};
 // ---- softened singers and sung syllables for examples with words
 const SINGERS = /** @type {Record<string, { cons: number, vib: number, cut: number }>} */ ({
   'Cantor, sung': { cons: 50, vib: 14, cut: 82 },

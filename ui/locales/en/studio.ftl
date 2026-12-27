@@ -212,6 +212,8 @@ chords-after = After { $chord }
 chords-changed-in = { $count ->
    *[other] This changes all { $count } parts that share these chords ({ $parts }).
     }
+# The chord is taken out and the chords after it move up.
+chords-close-up = Delete and close gap
 chords-copy = Duplicate
 chords-cut = longer than what is left of { $part }
 chords-earlier = Move earlier
@@ -220,6 +222,8 @@ chords-hear = Hear
 chords-in = { $chord } in { $part }
 chords-later = Move later
 chords-longer = Lengthen
+# The next chord is as short as a chord can be.
+chords-no-shorter = There’s no more room that way.
 chords-one-is-left = Each part needs a chord. Edit this one or add another first.
 chords-run-past = { $part } ends after { $bars ->
     [one] { $bars } bar
@@ -228,7 +232,11 @@ chords-run-past = { $part } ends after { $bars ->
     [one] beat
    *[other] { $lost } beats
     } won’t play.
+# Time is put into the progression after this chord, and taken out of it: the chords after it move.
+chords-put-beat = Insert a beat
 chords-shorter = Shorten
+chords-split = Split
+chords-take-beat = Delete a beat
 chords-turn-down = Invert down
 chords-turn-up = Invert up
 
@@ -676,7 +684,10 @@ daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
 daw-play-the-song-then-hold-a = Play the song, then hold a move
-daw-press-a-part-to-play-it = Press a part to play it. Mix in single sounds from any other part.
+# A button while parts are played by hand: the music stops at the end of this bar, and its echoes ring out.
+daw-end-at-the-bar = End
+daw-end-at-the-bar-tip = Stop at the next bar and let it ring. Press again to go on.
+daw-press-a-part-to-play-it = Press a part to play it, or one sound. Press a sound again to take it away.
 daw-push = Push
 daw-record-a-remix = Record a remix
 daw-record-and-edit = Record and edit
@@ -1895,6 +1906,9 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
+# Buttons beside the name of a drum's sound: the same drum from the kit before, or the one after.
+notes-drum-sound-before = Previous sound
+notes-drum-sound-next = Next sound
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1906,6 +1920,9 @@ notes-fill-every-2-beats = Fill every 2 beats
 notes-fill-every-2-steps = Fill every 2 steps
 notes-fill-every-beat = Fill every beat
 notes-fill-every-step = Fill every step
+# This drum takes the last beat of the pattern, louder and louder. Nothing else is hit there.
+notes-fill-last-2-beats = Roll the last 2 beats
+notes-fill-last-beat = Roll the last beat
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
 notes-fill-window = Fill the window with the notes
 notes-fit = Fit
@@ -1976,9 +1993,13 @@ notes-select-all = Select all
 notes-select-the-row = Select the row
 notes-shift-a-step-earlier = Shift a step earlier
 notes-shift-a-step-later = Shift a step later
+# This drum's hits between the beats are made softer than those on the beats.
+notes-loud-on-the-beat = Loud on the beat
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
+notes-take = Take
+notes-take-all = All
 notes-fit-all = Fit clip
 notes-these-notes-play-in-places-a = These notes play in { $count } places. A change here changes them
     all.
@@ -3526,7 +3547,9 @@ writing-one-bar-going-round = Keep one bar
 writing-one-note-that-key-has-no = One note: that key has no { $value } in this scale
 writing-only-new-ones = Only new ones
 writing-only-some-of-these = Only some of these
-writing-onto-whole-steps = Onto whole steps
+writing-onto-the-grid = To the nearest place on the grid
+writing-halfway = Halfway
+writing-halfway-about = Half of the way to the grid, from how it was played
 writing-put-on-whole = Put on whole
 writing-quantise = Quantise
 writing-random = Random
@@ -4122,6 +4145,9 @@ tape-table-let-it-go = Let it go
 tape-table-let-laps-go-by-unheard = Let laps go by unheard
 # How long the loop of tape is.
 tape-table-loop = Loop
+# The two clocks the tape can go by.
+tape-table-the-songs = The song’s
+tape-table-its-own = Its own
 tape-table-made-of = Made of
 # Metres of tape to add.
 tape-table-metres-more = { $metres } m more
@@ -6353,10 +6379,25 @@ tabletop-plain = List
 tabletop-plain-tip = Everything on the Table as a list, with nothing to look at.
 tabletop-presets = Presets
 tabletop-lead = Lead to
+# On a string: a menu of what else could be led there.
+tabletop-lead-instead = Lead another here
 tabletop-lead-from = Lead “{ $end }” to
 tabletop-belt = Belt to
 tabletop-strings = Strings
 tabletop-tape = The tape
+# Button seen only while the tape or a clockwork goes by a clock of its own.
+tabletop-intime = In time
+tabletop-intime-tip = Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars
+tabletop-why-in-time = It is all in time with the song
+tabletop-read = What is on the table
+tabletop-read-tip = The things, the strings between them and what is not in time; with a name, the dials of that thing
+tabletop-why-no-name = There is no { $name } on the table. There is { $names }
+tabletop-hint-astray = { $name } goes by a clock of its own
+tabletop-hint-tape = A loop of tape could go round with it
+tabletop-hint-unled = Nothing is led onto the tape
+tabletop-hint-clockwork = A clockwork could play beside it
+tabletop-hint-drum = { $name } could go onto the tape
+tabletop-hint-beat = It could play another beat
 tabletop-tape-record = Record
 tabletop-tape-recording = Recording
 tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song

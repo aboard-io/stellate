@@ -94,6 +94,30 @@
     "chord.add"
    ]
   },
+  "chord.line": {
+   "about": "Moves the change between a chord and the next one. One gets longer, the other gets shorter, and the rest stay on their bars. After the last chord, it sets where the sequence ends.",
+   "args": {
+    "i": "The chord before the change, counted from 0.",
+    "at": "Where the change goes, in beats from the start of the sequence. Thirds of a beat are kept exactly. At the far end of either chord, that chord is removed."
+   },
+   "example": "prog.write progression=0 text=\"C Am F G\"\nchord.line progression=0 chord=1 at=6.667",
+   "see": [
+    "chord.beats",
+    "chord.split"
+   ]
+  },
+  "chord.split": {
+   "about": "Splits a chord into two of the same. The sequence stays the same length.",
+   "args": {
+    "i": "The chord to split, counted from 0.",
+    "at": "Where the second one begins, in beats from the start of the sequence. Without it, the split is at the beat nearest the middle."
+   },
+   "example": "prog.write progression=0 text=\"C Am F G\"\nchord.split progression=0 chord=2 at=11",
+   "see": [
+    "chord.line",
+    "chord.duplicate"
+   ]
+  },
   "chord.add": {
    "about": "Adds a chord after another one in the sequence.",
    "args": {
@@ -130,8 +154,11 @@
    ]
   },
   "chord.remove": {
-   "about": "Takes a chord out of the sequence. The chords after it move earlier.",
-   "example": "prog.write text=\"C Am F G\"\nchord.remove progression=0 chord=3",
+   "about": "Takes a chord out of the sequence. The chords after it move earlier, unless `fill` is on.",
+   "args": {
+    "fill": "When on, the chord before it lasts longer, so the rest stay on their bars. If it is the first chord, the next one begins earlier."
+   },
+   "example": "prog.write text=\"C Am F G\"\nchord.remove progression=0 chord=1 fill=true",
    "see": [
     "chord.add",
     "prog.remove"

@@ -84,7 +84,11 @@ To record a remix:
 4. Press **Stop and keep it**.
    The parts of the song are now in the order that you played. **Undo** brings the old order back.
 
-You can also press one sound of a part, and it plays with the parts of the other tracks. The moves are under the parts.
+You can also press one sound of a part. It starts at the next bar and plays with the sounds of the other tracks. Press it again to take it away.
+
+Press **End** to let everything go at the next bar. A sound that you press before the bar stays, and only the others go.
+
+To do the same from a controller, open **Controls** and choose **Clips** over the pads. Each column of pads is a track, and each step button is a part.
 
 ## Mixing two songs on the decks
 

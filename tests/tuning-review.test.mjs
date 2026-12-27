@@ -112,6 +112,12 @@ check('KBM reference on an unmapped key survives export, zero Hz is invalid', ()
   const read = text => engine.call('scala', { format: 'kbm', tuning: t, text }).tuning;
   assert.deepEqual([read(text)?.hz, read(text.replace(/\n[0-9]+\.\d+\n/, '\n0\n'))?.hz], [415, undefined]);
 });
+check('a key map moves by any number of steps, on the page and in the engine', () => {
+  for (const line of ['12 equal keys 0 2 4 turning 6', '12 equal keys 0 . 1 2 . turning 24', '5 equal keys 0 2 4 turning 6', '19 equal keys 0 . 1 . 2 turning 7 key 45 = 200', '88 cents keys 0 . 1 . 2', '9/8 5/4 4/3 3/2 5/3 15/8 keys . 9 1 turning 5', '9/8 5/4 4/3 3/2 5/3 15/8 white keys key 61 = 300']) {
+    const t = tuning(line), r = engine.call('scala', { tuning: t, key: 0 }); assert.ok(r.notes, line + ': ' + r.problem);
+    for (let k = 0; k < 128; ++k) { const p = T.keyPitch(t, 0, k); if (p != null) assert.ok(Math.abs(p - r.notes[k]) < 0.001, `${line}: key ${k} is ${p} on the page, ${r.notes[k]} in the engine`); }
+  }
+});
 check('slash bass in the gaps', () => {
   const s = song(edo);
   for (const [word, k] of [['C/E½#', 71], ['C/E½b', 69], ['C/E↑', 71], ['C/E↓', 69], ['C^/E', 70]]) {
