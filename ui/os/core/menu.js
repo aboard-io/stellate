@@ -52,7 +52,7 @@ const HOMES = {
   'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
   Mix: 'mix', 'Mix > Whole song': 'reference', 'Mix > Effect': 'fx', 'Mix > Bus': 'group', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
-  Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
+  Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Cube': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',

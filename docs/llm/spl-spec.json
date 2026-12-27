@@ -4661,6 +4661,11 @@
       "v",
       "value"
     ],
+    "drum.fillIn": [
+      "pad",
+      "beats",
+      "value"
+    ],
     "drum.hit": [
       "a",
       "f",
@@ -4674,10 +4679,19 @@
       "pad",
       "value"
     ],
+    "drum.other": [
+      "pad",
+      "by",
+      "value"
+    ],
     "drum.pad": [
       "pad",
       "tap",
       "vel",
+      "value"
+    ],
+    "drum.pulse": [
+      "pad",
       "value"
     ],
     "drum.shift": [
@@ -5940,6 +5954,18 @@
       "id",
       "value"
     ],
+    "live.clip": [
+      "t",
+      "i",
+      "value"
+    ],
+    "live.end": [
+      "value"
+    ],
+    "live.scene": [
+      "i",
+      "value"
+    ],
     "loop.bar": [
       "value"
     ],
@@ -7194,6 +7220,7 @@
       "value"
     ],
     "pattern.double": [
+      "to",
       "value"
     ],
     "pattern.dup": [

@@ -33,15 +33,25 @@
       "play": ["tools/compose/sounding.cjs"],
       "guest": "tools/compose/band-guest.cjs",
       "ask": "Find a warm sound for the PAD in the library, change it to fit under the voice, make its filter move slowly with an LFO in time with the song, then less far, and keep it as your own."
+    },
+    "drums": {
+      "jobs": "Program a beat, vary bar four, add a fill, make it swing, change one drum's sound and level",
+      "play": ["tools/compose/drums.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs drums",
+      "ask": "You are a drummer at a new music editor. Program a beat of four bars, the way you would really work: a base first, bar four different from the others, a fill that leads round, some swing, one drum with another sound and level. Change your mind about at least three things and mend them. Use both kinds of step: commands, and hand motions on the grid."
+    },
+    "live": {
+      "jobs": "Play a set from clips and a controller: start, layer, take away, another part, end well",
+      "play": ["tools/compose/live.cjs --steps"],
+      "guest": "tools/compose/guest-play.cjs live",
+      "ask": "You play a song live from its clips, for people who dance, with a controller and commands. Play a set of 25 to 40 bars, the way you would really do it: start small, bring sounds in one at a time, take some away before a big moment, change the part, and end well. Think better of at least two things just after you asked for them. Let the music play between your steps."
     }
   },
   "wanted": {
-    "drums": "Program a beat, vary bar four, add a fill, make it swing",
     "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
     "words": "Write a verse, set it to a tune, change a line",
     "record": "Play a part in, keep the best take, mend its timing",
     "remix": "Take a song from one genre toward another",
-    "live": "Play a set live from clips and a controller",
     "patching": "Patch a voice from an empty rack; find why it is silent",
     "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
     "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",

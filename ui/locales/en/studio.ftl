@@ -676,7 +676,10 @@ daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
 daw-play-the-song-then-hold-a = Play the song, then hold a move
-daw-press-a-part-to-play-it = Press a part to play it. Mix in single sounds from any other part.
+# A button while parts are played by hand: the music stops at the end of this bar, and its echoes ring out.
+daw-end-at-the-bar = End
+daw-end-at-the-bar-tip = Stop at the next bar and let it ring. Press again to go on.
+daw-press-a-part-to-play-it = Press a part to play it, or one sound. Press a sound again to take it away.
 daw-push = Push
 daw-record-a-remix = Record a remix
 daw-record-and-edit = Record and edit
@@ -1895,6 +1898,9 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
+# Buttons beside the name of a drum's sound: the same drum from the kit before, or the one after.
+notes-drum-sound-before = Previous sound
+notes-drum-sound-next = Next sound
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1906,6 +1912,9 @@ notes-fill-every-2-beats = Fill every 2 beats
 notes-fill-every-2-steps = Fill every 2 steps
 notes-fill-every-beat = Fill every beat
 notes-fill-every-step = Fill every step
+# This drum takes the last beat of the pattern, louder and louder. Nothing else is hit there.
+notes-fill-last-2-beats = Roll the last 2 beats
+notes-fill-last-beat = Roll the last beat
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
 notes-fill-window = Fill the window with the notes
 notes-fit = Fit
@@ -1976,6 +1985,8 @@ notes-select-all = Select all
 notes-select-the-row = Select the row
 notes-shift-a-step-earlier = Shift a step earlier
 notes-shift-a-step-later = Shift a step later
+# This drum's hits between the beats are made softer than those on the beats.
+notes-loud-on-the-beat = Loud on the beat
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step

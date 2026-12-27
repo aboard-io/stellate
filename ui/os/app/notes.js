@@ -116,6 +116,8 @@ const noteAt = (/** @type {Note} */ n) => n.s + (n.o || 0) / 100;
 /** a note's fields as given, each in its range: what notes.set may write @param {CommandCtx} c @param {any} x */
 const fieldsGiven = (c, x) => { const all = /** @type {any} */ (noteFields(x)), f = /** @type {Record<string, number>} */ ({}); for (const k of Object.keys(NOTE_RANGE)) if (all[k] != null) f[k] = all[k];
   if ('x' in x) /** @type {any} */ (f).x = all.x || {};  if (Number.isFinite(x.n)) f.n = clamp(Math.round(x.n), 0, hiNote(c)); if (Number.isFinite(x.s)) f.s = clamp(Math.round(x.s), 0, E.gridLength(c.pat, c.drum) - 1); return f; };
+/** how long pattern.double makes it @param {CommandCtx} c @param {CommandArgs} a */
+const longer = (c, a) => a.to ?? c.pat.len * 2;
 /** a drum row's hits, in place of those it had @param {CommandCtx} c @param {number} pad @param {Note[]} hits */
 const rowWrite = (c, pad, hits) => { const ops = E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((n, i) => n.n === pad ? i : -1).filter(i => i >= 0)); return A.selectAfterEdit(c, ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, hits)), []); };
 // the step the playhead is on (the playhead itself moves smoothly between steps; a note starts on a whole step)
@@ -422,10 +424,15 @@ C.defs('notes', [
       return L.saveUser('library', name, { name, mode, kind: mode === 3 ? 'DRUMS' : 'THEME', pattern: A.clone(c.pat) }).then(() => { Host.say('Kept ' + name + ' in the library'); }); } },
   { id: 'pattern.name', args: {}, label: 'PATTERN NAME', noIcon: 'text', tip: 'Rename the pattern', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'name'] }, gen: (c, r) => ({ value: 'P' + rnd(r, 99) }) },
   { id: 'pattern.len', args: {}, label: 'STEPS', short: 'STEPS', noIcon: 'a number', tip: 'Pattern length in steps', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'len'], also: (c, a, v) => E.setPatternLength(c.s, c.t, c.p, v).slice(1) }, gen: (c, r) => ({ value: 1 + rnd(r, 64) }) },
-  { id: 'pattern.double', args: {}, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: 'A pattern holds 256 steps at most', when: c => c.pat.len <= 128, tip: 'Make the pattern twice as long, with its notes again in the second half', gen: () => ({}),
-    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops), l = /** @type {any} */ (c.pat).spans;
-      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(l.map((/** @type {any} */ q) => ({ ...q, s: q.s + c.pat.len }))))); // (the clips in it, twice too)
-      return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
+  { id: 'pattern.double', args: { to: 'int?' }, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: (c, a) => a.to != null && a.to <= c.pat.len ? 'The pattern is as long as that already' : 'A pattern holds 256 steps at most',
+    when: (c, a) => longer(c, a) <= 256 && longer(c, a) > c.pat.len, tip: 'Make the pattern twice as long, or as long as you say, with its notes going round again', gen: () => ({}),
+    run: (c, a) => {
+      // (each time round begins as many steps later: once, when it is twice as long)
+      const was = c.pat.len, to = longer(c, a), ops = E.setPatternLength(c.s, c.t, c.p, to), d = O.applyAll(c.s, ops), turns = Array.from({ length: Math.ceil(to / was) - 1 }, (_, i) => (i + 1) * was);
+      const l = /** @type {any} */ (c.pat).spans; // (the clips in it, again too)
+      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(turns.flatMap(by => l.map((/** @type {any} */ q) => ({ ...q, s: q.s + by })).filter((/** @type {any} */ q) => q.s < to)))));
+      return ops.concat(E.addNotes(d, c.t, c.p, turns.flatMap(by => c.pat.notes.filter(n => n.s < was && n.s + by < to).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + by, id: 0, lines: [] }))))));
+    } },
   // a track's feel (the engine's humanize and groove, Mangles.cpp humanizeNote): HUMAN drifts each note's time and
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',
@@ -616,7 +623,7 @@ C.defs('notes', [
   { id: 'drum.velocity', needs: dNeeds, args: { i: 'int', v: 'int' }, label: 'HIT VELOCITY', icon: 'noteVelocity', when: (c, a) => c.drum && !!c.pat.notes[a.i], tip: 'Set a hit\'s velocity (drag up or down)', gen: (c, r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length), v: 1 + rnd(r, 127) } : null, run: (c, a) => E.setNote(c.s, c.t, c.p, a.i, { v: clamp(Math.round(a.v), 1, 127) }) },
   { id: 'drum.accentStep', needs: dNeeds, args: { on: 'bool?', s: 'int' }, label: 'ACCENT A STEP', icon: 'noteAccentAll', when: (c, a) => c.drum && c.pat.notes.some(n => n.s === a.s && n.s<E.padLength(c.pat,n.n)), tip: 'Accent every hit on the step', gen: (c, r) => { const h = c.pat.notes[rnd(r, c.pat.notes.length)]; return h ? { s: h.s } : null; },
     run: (c, a) => { const on = c.pat.notes.map((n, i) => n.s === a.s && n.s<E.padLength(c.pat,n.n) ? i : -1).filter(i => i >= 0), v = a.on ?? !on.every(i => c.pat.notes[i].a) ? 1 : 0; return E.setNotes(c.s, c.t, c.p, on, () => ({ a: v })); } },
-  { id: 'drum.pad', args: { pad: 'int', tap: 'bool', vel: 'int?' }, label: 'A PAD', icon: (c,a)=>A.drumFace(c.tr,a?.pad).icon || 'mDRUMS', when: (c, a) => c.drum && a.pad >= 0 && a.pad < M.padsOf(c.tr), tip: (c, a) => 'Play and select ' + ((c.tr.kit || [])[a.pad] || {}).name, gen: (c, r) => ({ pad: rnd(r, M.padsOf(c.tr)), tap: true }),
+  { id: 'drum.pad', args: { pad: 'int', tap: 'bool', vel: 'int?' }, label: 'A PAD', icon: (c,a)=>A.drumFace(c.tr,a?.pad).icon || 'mDRUMS', when: (c, a) => c.drum && a.pad >= 0 && a.pad < M.padsOf(c.tr), tip: (c, a) => 'Play and select ' + (((c.tr.kit || [])[a.pad] || {}).name || 'a drum'), gen: (c, r) => ({ pad: rnd(r, M.padsOf(c.tr)), tap: true }),
     run: (c, a) => { A.selectPad(a.pad); if (a.on !== false) M.liveNoteOn(c.t, 36 + a.pad, a.vel ?? 110); if (a.tap || a.on === false) M.liveNoteOff(c.t, 36 + a.pad); } },
   { id: 'drum.sound', args: { pad: 'int' }, label: 'EDIT THE PAD', icon: 'pSound', requires: ['drum'], tip: 'Edit the pad\'s sound on the SOUND page', gen: (c, r) => ({ pad: rnd(r, M.padsOf(c.tr)) }), run: (c, a) => { A.selectPad(a.pad); Host.go('sound'); } },
   { id: 'step.pitch', args: { n: 'int', s: 'int' }, label: 'STEP NOTE', icon: 'piano', when: (c, a) => c.mono && a.s >= 0 && a.s < c.pat.len, tip: 'Set the step\'s note (drag up or down)', gen: (c, r) => ({ s: rnd(r, c.pat.len), n: 24 + rnd(r, 60) }),

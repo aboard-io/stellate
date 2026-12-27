@@ -1,0 +1,34 @@
+                                                            motions switches  scrolls  refused  no help   travel  seconds
+done  up from the drums, one sound at a time                      6        0        0        0        0      484        5
+    the drums alone                                               1                                                     1
+      help: score.begin, live.clip, live.scene
+    and the bass                                                  1                                                     1
+      help: live.scene, live.end, pattern.double
+    the singer: no, the keys                                      3                                                     3
+      help: live.clip, live.scene, live.end
+    and the pad                                                   1                                                     1
+      help: live.clip, live.scene, live.end
+done  the floor falls away, another part, and back                6        0        0        0        0      297        4
+    no drums and no bass                                          2                                                     2
+      help: live.clip, live.scene, live.end
+    the build: no, the chorus, still without them                 3                                                     3
+      help: live.scene, live.clip, live.scene
+    all of the chorus                                             1                                                     1
+      help: live.clip, live.scene, drum.pulse
+done  the same from the controller, eyes off the screen           9        6        0        0        0      830       11
+    the drums alone                                               2                                                     3
+      help: live.clip, live.scene, drum.fill
+    the bass, and a hand on its filter                            3                                                     4
+      help: live.clip, live.scene, live.end
+    the singer: no, the keys                                      3                                                     4
+      help: live.clip, live.scene, live.end
+    the chorus                                                    1                                                     1
+      help: live.clip, live.scene, live.end
+done  thin it out, end well, and keep what was played             7        2        0        0        0     1098        7
+    it is kept from the start                                     2                                                     3
+      help: live.clip, live.scene, drum.fill
+    the drums and the bass go                                     2                                                     2
+      help: live.clip, live.scene, live.end
+    the end: no, two bars more, then the end                      3                                                     3
+      help: live.scene, live.clip, live.scene
+all                                                              28        8        0        0        0     2709       27
