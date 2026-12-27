@@ -1,5 +1,7 @@
-# The language's own corners, said in the language. Its reader and its two ways of running are tested in
-# JavaScript (tests/spl*.test.mjs).
+# The language, said in itself, a few lines for each part of it. What it makes of scripts nobody would write is
+# tests/spl-fuzz.test.mjs; what it says of wrong ones is the manual's page of messages, which is run too.
+use "pitch"
+use "pitch" as p
 
 def twice(x)
   return x * 2
@@ -7,6 +9,174 @@ end
 
 def half(x)
   return x / 2
+end
+
+def shift(notes, by = 12, times = 1)
+  return [n + by * times for n in notes]
+end
+
+def counter()
+  let n = 0
+  def next()
+    n = n + 1
+    return n
+  end
+  return next
+end
+
+def wants_a_number(x)
+  return x * 2
+end
+
+# Numbers and signs
+
+test "times goes before plus, and brackets before both"
+  expect 1 + 2 * 3 is 7
+  expect (1 + 2) * 3 is 9
+  expect 7 % 4 + 10 / 4 is 5.5
+  expect -2 * -3 is 6
+end
+
+test "not is looser than a comparison, and goes before or"
+  expect not 1 == 2
+  expect not (true and false) and true
+  expect true or fail_if_read()
+end
+
+def fail_if_read()
+  fail "this was read"
+end
+
+test "?? gives the second only when there is no first"
+  expect none ?? 3 is 3
+  expect 0 ?? 3 is 0
+  expect here.nothing ?? "none here" is "none here"
+end
+
+# Text
+
+test "text is joined by + and filled by f"
+  let n = 3
+  expect f"bar {n}" is "bar 3"
+  expect f"bar {n + 1} of {{4}}" is "bar 4 of {4}"
+  expect f"{join(["C", "E"], ", ")}" is "C, E"
+end
+
+# Lists and maps
+
+test "a..b leaves b out, and by says the step"
+  expect 0..4 is [0, 1, 2, 3]
+  expect 0..16 by 6 is [0, 6, 12]
+  expect 3..0 by - 1 is [3, 2, 1]
+  expect 3..0 is []
+end
+
+test "places are counted from 0, and one that is not there is none"
+  let xs = [60, 64, 67]
+  expect xs[0] is 60
+  expect xs[3] is none
+  expect slice(xs, -1) is [67]
+end
+
+test "a list is made from another"
+  expect [n + 1 for n in [1, 2, 3] if n != 2] is [2, 4]
+  expect [i for n in ["a", "b", "c"] as i if n != "a"] is [1, 2]
+  expect [0, ...[1, 2], 3] is [0, 1, 2, 3]
+end
+
+test "a map's parts are set, read and gone through"
+  let m = {root: 60}
+  m.kind = "MIN"
+  m["bass"] = 48
+  expect keys(m) is ["root", "kind", "bass"]
+  let seen = []
+  for k in m
+    push(seen, k)
+  end
+  expect seen is keys(m)
+  expect m.nothing is none
+end
+
+test "let takes a list or a map apart"
+  let [a, b, ...rest] = [1, 2, 3, 4]
+  let {root, kind: k} = {root: 60, kind: "MAJ"}
+  expect [a, b, rest] is [1, 2, [3, 4]]
+  expect [root, k] is [60, "MAJ"]
+end
+
+test "a list has one name or two, and copy makes another list"
+  let a = [1]
+  let same = a
+  let other = copy(a)
+  push(same, 2)
+  expect a is [1, 2]
+  expect other is [1]
+end
+
+# Blocks
+
+test "a loop counts with for, leaves with break and goes on with continue"
+  let out = []
+  for i in 0..10
+    if i == 1
+      continue
+    elif i > 3
+      break
+    end
+    push(out, i)
+  end
+  expect out is [0, 2, 3]
+end
+
+test "while and repeat"
+  let n = 100
+  while n > 10
+    n = n / 2
+  end
+  repeat 2
+    n = n + 1
+  end
+  expect n is 8.25
+end
+
+# Names
+
+test "a name made in a block is gone after it, and one from outside is changed in it"
+  let n = 1
+  if n == 1
+    let inside = 5
+    n = inside
+  end
+  expect n is 5
+end
+
+# Functions
+
+test "inputs by place and by name, with values of their own"
+  expect shift([60]) is [72]
+  expect shift([60], 1) is [61]
+  expect shift([60], times=2) is [84]
+end
+
+test "a function is a value"
+  let up = (n, by=7) => n + by
+  expect up(60) is 67
+  expect map([1, 2], twice) is [2, 4]
+  expect filter(0..6, n => n % 2 == 0) is [0, 2, 4]
+  expect ([3, 1, 2] | sort | reverse) is [3, 2, 1]
+end
+
+test "map gives the place only to a function that must have it"
+  expect map([5, 5], (x, i) => x + i) is [5, 6]
+  expect map([5, 5], (x, by=2) => x + by) is [7, 7]
+end
+
+test "a function made in a function keeps its own names"
+  let one = counter()
+  let two = counter()
+  one()
+  expect one() is 2
+  expect two() is 1
 end
 
 test "a function kept in a loop's variable can be called"
@@ -25,6 +195,77 @@ test "a loop's variable that holds no function hides no function of that name"
   expect out is [2, 4]
 end
 
+# Libraries
+
+test "a library's functions are used by name, or under a name of their own"
+  expect pitch("C4") is 60
+  expect p.pitch("C4") is 60
+end
+
+test "a function has a name, and one of the language's own is called by any other too"
+  let shape = abs
+  expect shape(-2) is 2
+  let size = len
+  expect size([1, 2, 3]) is 3
+  expect shape("x") fails "abs wants numbers"
+end
+
+# Music
+
+test "a note is written as a row: its step, its pitch, its length, its velocity, and what else"
+  track.select track="KEYS"
+  note.add notes=[[0, "C4"], [4, "Eb4", 2, 80, {p: 50}], [8, 67, 4]]
+  let made = song.tracks["KEYS"].patterns[0].notes
+  expect [x.n for x in made] is [60, 63, 67]
+  expect [x.l for x in made] is [1, 2, 4]
+  expect [x.v for x in made] is [100, 80, 100]
+  expect made[1].p is 50
+end
+
+test "a drum is written by its pad's name"
+  track.select track="DRUMS"
+  note.add notes=[[0, "KICK"], [4, "SNARE", 1, 90]]
+  expect [x.n for x in song.tracks["DRUMS"].patterns[0].notes] is [0, 1]
+end
+
+test "notes that were read are written back as they are"
+  track.select track="BASS"
+  phrase.put track="BASS" text="a1 a1 e2 g1"
+  let was = song.tracks["BASS"].patterns[0].notes
+  notes.put notes=was
+  expect song.tracks["BASS"].patterns[0].notes is was
+end
+
+test "a thing in a list is found by its name"
+  expect song.tracks["BASS"].name is "BASS"
+  expect song.tracks["bass"].name is "BASS"
+  expect song.tracks["NOBODY"] is none
+end
+
+test "a note that is no note is refused, by its number"
+  track.select track="KEYS"
+  expect note.add notes=[[0, "C4"], [4, "H4"]] fails "Note 2: \"H4\" is not a pitch"
+  expect note.add notes=["C4"] fails "Note 1: write a note as [step, pitch, length, velocity]"
+  track.select track="DRUMS"
+  expect note.add notes=[[0, "C4"]] fails "no pad called"
+end
+
+# Mistakes
+
+test "what a thing cannot do is said, with what it was given"
+  expect wants_a_number("3") fails "* wants numbers, not \"3\""
+  expect upper([1]) fails "upper wants some text, not [1]"
+  expect sum(["a"]) fails "sum wants a list of numbers"
+  expect map([1], (a, b, c) => a) fails "this one wants 3"
+end
+
+test "a..b wants numbers wherever it stands"
+  expect ["a"..3] fails "from \"a\" to 3"
+  expect [x for x in "a"..3] fails "from \"a\" to 3"
+end
+
+# For any values
+
 test "changing one list leaves its copy alone" for items in any_list(any_int(-9, 9))
   let more = copy(items)
   push(more, 1)
@@ -35,7 +276,11 @@ test "sorting is settled, and keeps every item" for items in any_list(any_int(-9
   let once = sort(items)
   expect sort(once) is once
   expect len(once) is len(items)
-  for i in range(1, len(once))
+  for i in 1..len(once)
     expect once[i - 1] <= once[i]
   end
+end
+
+test "a sum is the same from either end" for items in any_list(any_int(-99, 99))
+  expect sum(items) is sum(reverse(items))
 end

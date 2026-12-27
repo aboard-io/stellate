@@ -15,7 +15,7 @@
     "tune": "(number) Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down"
    },
    "returns": "(map) A map of jacks: inputs `pitch` in octaves, `fm`, `sync` and `pwm`, and outputs `saw`, `pulse`, `tri` and `sine`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"VIBRATO SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet vib = lfo2(r, \"LFO\", 5.5, 0.01)\npatch(vib.tri, osc.pitch)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"VIBRATO SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet vib = lfo2(r, \"LFO\", 5.5, 0.01)\npatch(vib.tri, osc.pitch)\npatch(osc.saw, r.out)\nplay(r, 300)",
    "see": [
     "racks:vco",
     "cabinet:vco921",
@@ -30,7 +30,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the output `out`. The entry `cut` is the id of the node that holds the cutoff, for `set`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"BASS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet shape = adsr(r, \"ENV\", 2, 250, 0.1)\nset(filter.cut, \"b\", 3)\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv1)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"BASS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet shape = adsr(r, \"ENV\", 2, 250, 0.1)\nset(filter.cut, \"b\", 3)\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv1)\npatch(filter.out, r.out)\nplay(r, 300)",
    "see": [
     "east:diode",
     "east:highpass",
@@ -45,7 +45,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"THIN SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet thin = highpass(r, \"HIGH PASS\")\nset(\"highpass.hp\", \"hz\", 6)\npatch(osc.saw, thin.input)\npatch(thin.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"THIN SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet thin = highpass(r, \"HIGH PASS\")\nset(\"highpass.hp\", \"hz\", 6)\npatch(osc.saw, thin.input)\npatch(thin.out, r.out)\nplay(r, 300)",
    "see": [
     "east:ladder",
     "cabinet-filters:highpass904b"
@@ -59,7 +59,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"NASAL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet bank = filterbank(r, \"BANK\")\npatch(osc.pulse, bank.input)\npatch(bank.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"NASAL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet bank = filterbank(r, \"BANK\")\npatch(osc.pulse, bank.input)\npatch(bank.out, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-filters:filterbank914",
     "cabinet-filters:fixedfilter907"
@@ -73,7 +73,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input`, `cv` for the envelope and `accent` for the velocity, and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"ACID\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = diode(r, \"DIODE\")\nlet shape = adsr(r, \"ENV\", 1, 200, 0)\nlet hard = velocity(r, \"ACCENT\")\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv)\npatch(hard.out, filter.accent)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"ACID\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = diode(r, \"DIODE\")\nlet shape = adsr(r, \"ENV\", 1, 200, 0)\nlet hard = velocity(r, \"ACCENT\")\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv)\npatch(hard.out, filter.accent)\npatch(filter.out, r.out)\nplay(r, 300)",
    "see": [
     "east:ladder",
     "east:velocity"
@@ -87,7 +87,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the output `out`, 0 to 1",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"TOUCH\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet hard = velocity(r, \"VELOCITY\")\nlet loud = amp(r, \"VCA\")\npatch(osc.tri, loud.input)\npatch(hard.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"TOUCH\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet hard = velocity(r, \"VELOCITY\")\nlet loud = amp(r, \"VCA\")\npatch(osc.tri, loud.input)\npatch(hard.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
    "see": [
     "east:diode",
     "east:amp"
@@ -103,7 +103,7 @@
     "sustain": "(number) The held level, 0 to 1"
    },
    "returns": "(map) A map of jacks: the output `out`, 0 to 1",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"ORGAN SWELL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 60, 200, 0.8)\nlet loud = amp(r, \"VCA\")\npatch(osc.pulse, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"ORGAN SWELL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 60, 200, 0.8)\nlet loud = amp(r, \"VCA\")\npatch(osc.pulse, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:env",
     "cabinet:envelope911",
@@ -117,7 +117,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"STAB\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 1, 120, 0)\nlet loud = amp(r, \"VCA\")\npatch(osc.saw, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"STAB\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 1, 120, 0)\nlet loud = amp(r, \"VCA\")\npatch(osc.saw, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:vca",
     "east:adsr",
@@ -131,7 +131,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `in1` to `in4`, and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"TWO OSCS\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 1.004)\nlet mix = mixer4(r, \"MIXER\")\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"TWO OSCS\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 1.004)\nlet mix = mixer4(r, \"MIXER\")\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:mixer",
     "cabinet-control:mixercp3",
@@ -146,7 +146,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: outputs `white` and `color`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"WIND\")\nlet hiss = noisesource(r, \"NOISE\")\nlet shape = adsr(r, \"ENV\", 500, 800, 0.4)\nlet loud = amp(r, \"VCA\")\npatch(hiss.color, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"WIND\")\nlet hiss = noisesource(r, \"NOISE\")\nlet shape = adsr(r, \"ENV\", 500, 800, 0.4)\nlet loud = amp(r, \"VCA\")\npatch(hiss.color, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:noise",
     "cabinet:noise903a"
@@ -162,7 +162,7 @@
     "depth": "(number) How far it swings to each side of 0. Into a pitch input, 0.01 is a gentle vibrato"
    },
    "returns": "(map) A map of jacks: outputs `tri` and `square`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SWEEP\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet slow = lfo2(r, \"LFO\", 2, 1)\npatch(osc.saw, filter.input)\npatch(slow.tri, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"SWEEP\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet slow = lfo2(r, \"LFO\", 2, 1)\npatch(osc.saw, filter.input)\npatch(slow.tri, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:lfo",
     "cabinet:lfo901"
@@ -175,7 +175,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: inputs `x` and `y`, and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"METAL\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 2.76)\nlet ring = ringmod(r, \"RING\")\npatch(a.sine, ring.x)\npatch(b.sine, ring.y)\npatch(ring.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"METAL\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 2.76)\nlet ring = ringmod(r, \"RING\")\npatch(a.sine, ring.x)\npatch(b.sine, ring.y)\npatch(ring.out, r.out)\nplay(r, 300)",
    "see": [
     "west:balanced",
     "cabinet-filters:shifter1630"
@@ -190,7 +190,7 @@
     "depth": "(number) How far the values reach to each side of 0"
    },
    "returns": "(map) A map of jacks: the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"BURBLE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet dice = samplehold(r, \"S AND H\", 15, 2)\npatch(osc.saw, filter.input)\npatch(dice.out, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"BURBLE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet dice = samplehold(r, \"S AND H\", 15, 2)\npatch(osc.saw, filter.input)\npatch(dice.out, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
    "see": [
     "racks:random",
     "east:lag",
@@ -204,7 +204,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SLIDING DICE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet slide = lag(r, \"LAG\")\npatch(dice.out, slide.input)\npatch(slide.out, osc.pitch)\npatch(osc.tri, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"SLIDING DICE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet slide = lag(r, \"LAG\")\npatch(dice.out, slide.input)\npatch(slide.out, osc.pitch)\npatch(osc.tri, r.out)\nplay(r, 300)",
    "see": [
     "east:samplehold",
     "east:attenuator"
@@ -218,7 +218,7 @@
     "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
    },
    "returns": "(map) A map of jacks: the input `input` and the output `out`",
-   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SMALLER STEPS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet less = attenuator(r, \"LESS\")\nset(\"less.g\", \"amt\", 0.2)\npatch(dice.out, less.input)\npatch(less.out, osc.pitch)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "example": "use \"east\"\ntrack.select track=2\nlet r = rack(\"SMALLER STEPS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet less = attenuator(r, \"LESS\")\nset(\"less.g\", \"amt\", 0.2)\npatch(dice.out, less.input)\npatch(less.out, osc.pitch)\npatch(osc.pulse, r.out)\nplay(r, 300)",
    "see": [
     "cabinet-control:attenuators995",
     "racks:set"

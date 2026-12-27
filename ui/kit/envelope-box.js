@@ -268,12 +268,12 @@ function plot(q, o) {
     let due = 0; for (const p of Object.values(o.parts)) { const was = p.shown; p.shown = live => { was?.(live); if (!due && !e.classList.contains('turning')) due = requestAnimationFrame(() => { due = 0; draw(); }); }; }
     let ghost = null; e.parts = o.parts;
     e.ghost = (shares, far) => {
-      if (!shares || !staged() || !o.read) { ghost?.forEach(x => x.remove()); ghost = null; return; }
-      if (!ghost) { ghost = ['far', 'now'].map(path).concat(dots.filter(x => x.q.stage && far[x.q.stage[0]]).map(x => { const u = h('u', { class: 'now' }); u.stage = x.q.stage; way.append(u); return u; })); }
+      if (!shares || !staged() || !o.read) { if (ghost) { ghost.pen.off(); for (const [u] of ghost.dots) u.remove(); } ghost = null; return; }
+      if (!ghost) { ghost = { pen: root.S88Frames.pen(way.querySelector('svg')), dots: dots.filter(x => x.q.stage && far[x.q.stage[0]]).map(x => { const u = root.S88Frames.alone(h('u', { class: 'now fly' })); way.append(u); return [u, x.q.stage]; }) }; }
       const moved = f => ({ ...now(), ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, o.read(k, v)])) }), kind = kindNow(), y = v => 100 - v, S = layout(moved(shares), kind), to = (T, stage) => { const s = T.at.find(z => z.stage === stage); return [T.place(s.x) * 100, s.level]; };
-      ghost[1].setAttribute('d', stageLine(moved(shares), S).map(([x, v], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - v * 100)).join(''));
-      for (const u of ghost.slice(2)) { const [x, v] = to(S, u.stage); u.style.left = n(x) + '%'; u.style.bottom = n(v) + '%'; }
-      ghost[0].setAttribute('d', ghost.slice(2).map(u => { const k = u.stage[0], [a, b] = far[k].map(v => to(layout({ ...now(), [k]: o.read(k, v) }, kind), u.stage)); return 'M' + n(a[0]) + ' ' + n(y(a[1])) + 'L' + n(b[0]) + ' ' + n(y(b[1])); }).join(''));
+      for (const [u, stage] of ghost.dots) { const [x, v] = to(S, stage); u.style.transform = root.S88Frames.over(x / 100, v / 100); }
+      const ways = ghost.dots.flatMap(([, stage]) => far[stage[0]].map(v => { const [x, up] = to(layout({ ...now(), [stage[0]]: o.read(stage[0], v) }, kind), stage); return [x, y(up)]; }));
+      ghost.pen([{ points: ways, parts: true, color: '#0b7fc4', width: 3, alpha: 0.3, cap: 'round' }, { points: stageLine(moved(shares), S).map(([x, v]) => [x * 100, 100 - v * 100]), color: '#0b7fc4', width: 1.5, alpha: 0.9 }]);
     };
   }
   e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v >= 2); return e; };

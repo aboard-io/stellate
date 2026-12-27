@@ -10,22 +10,22 @@ use "euro"
 # and right, and KEY, what a compressor, a gate or a vocoder listens to
 def effect(r, name, kind)
   let m = unit(r, name, "EFFECT", 38, 60, 50, "")
-  design.model unit="fx:" + kind mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
-  return {p: m.p, in_l: jack(m.p + ".in_l", 0), in_r: jack(m.p + ".in_r", 0), key: jack(m.p + ".in_key", 0), out_l: jack(m.p + ".out_l", 0), out_r: jack(m.p + ".out_r", 0)}
+  design.model unit=f"fx:{kind}" module=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
+  return {p: m.p, in_l: jack(f"{m.p}.in_l", 0), in_r: jack(f"{m.p}.in_r", 0), key: jack(f"{m.p}.in_key", 0), out_l: jack(f"{m.p}.out_l", 0), out_r: jack(f"{m.p}.out_r", 0)}
 end
 
 # one of its settings turned, by its id ("predelay", as an insert has it; of a program, its knob's name in small letters,
 # "pre_delay"), and "mix"; of a list, the number of the choice, from 0
 def turned(e, setting, value)
-  set(e.p + ".i_" + setting, "v", value)
+  set(f"{e.p}.i_{setting}", "v", value)
 end
 
 # the jack of a setting, where a voltage moves it
 def cv(e, setting)
-  return jack(e.p + ".i_" + setting, 0)
+  return jack(f"{e.p}.i_{setting}", 0)
 end
 
 # which of its modes, from 0
 def mode(e, number)
-  set(e.p + ".model", "patch", number)
+  set(f"{e.p}.model", "patch", number)
 end

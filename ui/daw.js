@@ -278,7 +278,7 @@ const trackMenu = (el, t) => {
     ] : [],
     '-',
     { label: msg('daw-rename'), go: () => ask(el, to, nice(tr.name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) },
-    { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.dup', { t }) },
+    { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.duplicate', { t }) },
     { label: msg('daw-move-up'), off: !t, go: move(-1) },
     { label: msg('daw-move-down'), off: t >= tracks.length - 1, go: move(1) },
     '-',
@@ -726,8 +726,22 @@ function clockOf({ steps, bpm, metre }) {
 }
 /** where the song is, on the display: the bar and beat, and the time since its start */
 let timed = { song: null, map: null }, shownTempo = {};
-/** other words where there were some: in the same text, which makes nothing new */
-const worded = (e, text) => { const was = e.firstChild; if (was?.nodeType === 3 && !was.nextSibling) { if (was.data !== text) was.data = text; } else e.textContent = text; };
+/** the window or its letters are others: a clock may be as wide as it likes again */
+let dressed = 0;
+addEventListener('resize', () => { ++dressed; }); document.fonts?.addEventListener('loadingdone', () => { ++dressed; });
+/** Other words where there were some: in the same text, which makes nothing new. A clock keeps the width that it has while it says as many
+ *  signs (its digits are all as wide), or each word would lay out the bar around it, and paint that anew: .held, ui/daw-tracks.css */
+const worded = (e, text) => {
+  const was = e.firstChild, one = was?.nodeType === 3 && !was.nextSibling;
+  if (one && was.data === text && e.as) return;
+  if (one) was.data = text; else e.textContent = text;
+  const as = text.length + ' ' + dressed + ' ' + (e.closest('.bar')?.className || '');
+  if (e.as === as) return;
+  e.classList.remove('held'); e.style.width = '';
+  const { width } = e.getBoundingClientRect();
+  if (!width) return;
+  e.as = as; e.style.width = width + 'px'; e.classList.add('held');
+};
 function clock(b) {
   if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
@@ -739,7 +753,11 @@ function clock(b) {
     if (speed?.isConnected && speed.textContent !== said) { speed.textContent = said; speed.parentElement.setAttribute('aria-label', tempoLabel(said)); }
     if (!was && !P.typing) followTempo?.(v);
   }
-  if (text !== lastPos || e && !e.firstChild) { lastPos = text; if (e) worded(e, text); }
+  if (text !== lastPos || e && !e.firstChild) {
+    lastPos = text; if (e) worded(e, text);
+    // (one a frame: Safari lays out a box that is held alone, but for two of them the whole page)
+    if (c?.firstChild && playing()) return;
+  }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
   const secs = Math.max(0, timed.map?.at ? timed.map.at(b * 16) : b * 240 / (S().bpm || 120)), now = clockTime(secs);
@@ -753,9 +771,13 @@ function seen(on = playing(), b = on ? barNow() : stopped()) {
   if (!line?.isConnected) line = $('.surface .head2');
   const secs = on && M.transport.mode === 'PATTERN' ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   clock(b); falling = TR.frame();
-  if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
+  // (the same place written again is a change to a browser, on what goes alone)
+  const x = Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb);
+  if (line && line.x !== x && window.S88Frames.sees(line.parentNode)) line.style.transform = `translateX(${line.x = x}px)`;
   return secs;
 }
+/** how much a compressor takes away: the page's own list, always as the page is */
+const lamps = document.getElementsByClassName('gr');
 /** what follows the song (ui/kit/frames.js): whether it goes on */
 function frame() {
   const on = playing(), b = on ? barNow() : stopped();
@@ -764,7 +786,7 @@ function frame() {
   const secs = seen(on, b);
   if (on) A.U.arrange.stopBar = secs;
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
-  if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
+  if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of lamps) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
   if ((U.view === 'remix') !== front) A.live.front = front = !front;
   Live.tick();
   if (Live.now() !== wasLive) { wasLive = Live.now(); if (U.view === 'remix') paint(); } // (the bar has come)

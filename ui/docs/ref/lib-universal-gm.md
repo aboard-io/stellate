@@ -102,7 +102,7 @@ Returns: (map) `prog`, `name`, `label`, `family`, `cat`, `group`, `source`, `pre
 ```spl alone
 use "universal-gm"
 let e = universal_gm_entry(12)
-say e.name + ": " + e.source + " (" + e.preset + ")"
+say f"{e.name}: {e.source} ({e.preset})"
 ```
 
 ```result
@@ -153,7 +153,7 @@ Returns: (list of maps) For each core `id`, 0 to 11, and `tag`, `name`, `cat` an
 ```spl alone
 use "universal-gm"
 for c in neural9_cores()
-  say str(c.id) + " " + c.name
+  say f"{c.id} {c.name}"
 end
 ```
 
@@ -169,7 +169,7 @@ end
 8 West Coast
 9 PCM Sampler
 10 Additive & Organ
-11 3D Wavecubes
+11 Wave cubes
 ```
 
 See also: [`neural9_core_voices`](lib-universal-gm.md#neural9-core-voices), [`neural9_instrument`](lib-universal-gm.md#neural9-instrument).
@@ -189,7 +189,7 @@ Returns: (list of maps) For each one `prog`, the program number for core 0, with
 ```spl alone
 use "universal-gm"
 for m in physical_model_presets()
-  say str(m.prog) + " " + m.name
+  say f"{m.prog} {m.name}"
 end
 ```
 
@@ -224,7 +224,7 @@ Returns: (list of maps) For each one `name`, `sub`, `prog` and the settings of i
 use "universal-gm"
 let kick = acoustic_drum_presets()[0]
 say kick.name
-design.instrument inst=neural9_instrument(0, 0, kick.prog, kick.prog)
+design.instrument instrument=neural9_instrument(0, 0, kick.prog, kick.prog)
 ```
 
 ```result
@@ -246,7 +246,7 @@ Returns: (list of maps) For each one `name`, `sub`, `prog` and the settings of i
 ```spl alone
 use "universal-gm"
 for d in drum_circuit_presets()
-  say str(d.prog) + " " + d.name
+  say f"{d.prog} {d.name}"
 end
 ```
 
@@ -307,7 +307,7 @@ Returns: (list of maps) For each pad its `name`, its programs `pa` and `pb`, and
 ```spl alone
 use "universal-gm"
 for pad in neural9_drum_kit_defaults()
-  say pad.name + " " + str(pad.pa)
+  say f"{pad.name} {pad.pa}"
 end
 ```
 
@@ -344,7 +344,7 @@ Returns: (list of maps) For each one `name`, `sub`, `matter`, `drive` and `prog`
 use "universal-gm"
 let v = neural9_core_voices(2)[0]
 say v.name
-design.instrument inst=neural9_instrument(2, 2, v.prog, v.prog)
+design.instrument instrument=neural9_instrument(2, 2, v.prog, v.prog)
 ```
 
 ```result
@@ -397,7 +397,7 @@ Returns: (list of maps) For each one `name`, `cat` and `sub`, the cores `ca` and
 use "universal-gm"
 let r = neural9_recipes()[4]
 say r.name
-design.instrument inst=neural9_instrument(r.ca, r.cb, r.pa, r.pb)
+design.instrument instrument=neural9_instrument(r.ca, r.cb, r.pa, r.pb)
 ```
 
 ```result
@@ -429,8 +429,8 @@ Returns: (map) The instrument, ready for `design.instrument`. A number out of ra
 
 ```spl alone
 use "universal-gm"
-track.select t=2
-design.instrument inst=neural9_instrument(1, 6, 81, 14)
+track.select track=2
+design.instrument instrument=neural9_instrument(1, 6, 81, 14)
 ```
 
 ```result
@@ -463,8 +463,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "universal-gm"
-track.select t=2
-design.instrument inst=universal_gm_chip(4, 16, 2)
+track.select track=2
+design.instrument instrument=universal_gm_chip(4, 16, 2)
 ```
 
 ```result
@@ -496,8 +496,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "universal-gm"
-track.select t=2
-design.instrument inst=universal_gm_continuum(73, 40)
+track.select track=2
+design.instrument instrument=universal_gm_continuum(73, 40)
 ```
 
 ```result
@@ -530,8 +530,8 @@ Returns: (map) The instrument, ready for `design.instrument`.
 
 ```spl alone
 use "universal-gm"
-track.select t=2
-design.instrument inst=universal_gm_instrument(11)
+track.select track=2
+design.instrument instrument=universal_gm_instrument(11)
 ```
 
 ```result
@@ -557,7 +557,7 @@ Returns: (list of maps) For each one `name`, `cat` and `sub`, the settings of th
 ```spl alone
 use "universal-gm"
 for p in neural9_sound_presets()
-  say p.name + ", " + str(len(p.voices)) + " voices"
+  say f"{p.name}, {len(p.voices)} voices"
 end
 ```
 

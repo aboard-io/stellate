@@ -52,7 +52,7 @@ Returns: (jack) The new jack.
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = module(r, "WAVE")
 let w = node(m, "wave", "LFO", {}, {}, {})
@@ -86,7 +86,7 @@ Table: Parameters of turns
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = module(r, "WAVE")
 let w = node(m, "wave", "LFO", {}, {}, {})
@@ -136,7 +136,7 @@ Table: Knobs of clock140
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = clock140(r, "CLOCK")
 say keys(m)
@@ -181,7 +181,7 @@ Table: Knobs of random165
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = random165(r, "RANDOM")
 say keys(m)
@@ -232,7 +232,7 @@ Table: Knobs of oscillators158
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = oscillators158(r, "OSCILLATORS")
 say keys(m)
@@ -279,7 +279,7 @@ Table: Knobs of modulation111
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = modulation111(r, "MODULATION")
 say keys(m)
@@ -324,7 +324,7 @@ Table: Knobs of envelope180
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = envelope180(r, "ENVELOPE")
 say keys(m)
@@ -366,7 +366,7 @@ Table: Jacks of gate110
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = gate110(r, "GATE")
 say keys(m)
@@ -417,7 +417,7 @@ Table: Knobs of mixer106
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = mixer106(r, "MIXER")
 say keys(m)
@@ -467,7 +467,7 @@ Table: Knobs of sequencer123
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = sequencer123(r, "SEQUENCER")
 say keys(m)
@@ -510,7 +510,7 @@ Table: Knobs of touch112
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let m = touch112(r, "TOUCH")
 say keys(m)
@@ -538,7 +538,7 @@ Returns: (map) The jacks of each module: `clock`, `dice`, `env`, `osc`, `mod`, `
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let c = hundred(r)
 played(r, c)
@@ -550,7 +550,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 9 more changes
 ```
 
 See also: [`played`](lib-hundred.md#played).
@@ -572,7 +572,7 @@ Table: Parameters of played
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let c = hundred(r)
 played(r, c)
@@ -584,7 +584,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 9 more changes
 ```
 
 See also: [`hundred`](lib-hundred.md#hundred).
@@ -607,7 +607,7 @@ Table: Parameters of study
 
 ```spl alone
 use "hundred"
-track.select t=2
+track.select track=2
 let r = rack("HUNDRED")
 let c = hundred(r)
 played(r, c)
@@ -620,7 +620,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 9 more changes
 ```
 
 See also: [`hundred`](lib-hundred.md#hundred), [`played`](lib-hundred.md#played).

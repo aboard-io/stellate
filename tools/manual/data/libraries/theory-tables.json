@@ -21,7 +21,7 @@
    "params": {},
    "returns": "a list of 18 strings",
    "notes": "The place in this list is the value of the command `chord.q`.",
-   "example": "use \"theory-tables\"\nsay chord_qualities()\nchord.q i=0 p=0 value=index(chord_qualities(), \"MAJ7\")\nsay song.progs[0].chords[0].q",
+   "example": "prog.write text=\"C Am F G\"\nuse \"theory-tables\"\nsay chord_qualities()\nchord.q chord=0 progression=0 value=index(chord_qualities(), \"MAJ7\")\nsay song.progs[0].chords[0].q",
    "see": [
     "chord_table",
     "chord.q",

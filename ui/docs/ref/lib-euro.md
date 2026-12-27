@@ -70,7 +70,7 @@ Returns: (map) The rack, as `rack` returns it.
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let way = output2(r, "OUTPUT")
@@ -83,7 +83,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`design.case`](cmd-design.md#design-case), [`unit`](lib-euro.md#unit).
@@ -612,7 +612,7 @@ Table: Parameters of turn
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let f = ladder(r, "LADDER")
@@ -628,7 +628,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`set`](lib-racks.md#set), [`turn`](lib-matrix-systems.md#turn).

@@ -72,7 +72,7 @@ Returns: a string. The first step of a beat is the number of the beat alone, cou
 
 ```spl alone
 use "rhythm"
-for i in range(5)
+for i in 0..5
   say count_aloud(i, 4)
 end
 say count_aloud(4, 3)

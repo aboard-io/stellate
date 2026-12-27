@@ -14,7 +14,7 @@ def eurorack(name, rows, hp)
   design.look name="MIXED" style="east" value=fill(bare, {paint: "own"})
   design.look name="ALUMINIUM" style="east" value=bare
   design.look name="BLACK" style="east" value=fill(bare, {metal: "satin", plate: "#1a1b1e", ink: "#f1f1ea", case: "#2b2d32"})
-  design.case rows=rows hp=hp
+  design.case rows=rows width=hp
   return r
 end
 
@@ -22,7 +22,7 @@ end
 # PLATE its panel's colour ("" plain aluminium)
 def unit(r, name, group, depth, plus, minus, plate)
   let m = module(r, name)
-  design.place mod=name group=group depth=depth plus=plus minus=minus five=0 plate=plate
+  design.place module=name group=group depth=depth plus=plus minus=minus five=0 plate=plate
   return m
 end
 
@@ -59,7 +59,7 @@ end
 # an input of octaves with an amount, as a control
 def octin(m, part, input, label, start)
   let c = node(m, part, "CONTROL", {in: input}, {}, {})
-  let a = node(m, part + "a", "Cx", {}, {}, {b: label})
+  let a = node(m, f"{part}a", "Cx", {}, {}, {b: label})
   dialed(a, "b", start, "oct", -8, 8)
   capped(a, "b", "sm", "yellow")
   wire(c, a, 0)
@@ -86,10 +86,10 @@ end
 # an oscillator's frequency: TUNE times the key, or RATE Hz with KEYS off
 def pitched(m, tune, rate)
   let hz = tuned(m, "", "", tune, rate)
-  design.dial id=(m.p + ".tune") name="v" unit="x" low=0.0625 high=16
-  capped(m.p + ".tune", "v", "lg", "skirt")
-  design.dial id=(m.p + ".rate") name="hz" unit="Hz" low=0.02 high=5000
-  design.dial id=(m.p + ".keys") name="v" unit="switch"
+  design.dial id=(f"{m.p}.tune") name="v" unit="x" low=0.0625 high=16
+  capped(f"{m.p}.tune", "v", "lg", "skirt")
+  design.dial id=(f"{m.p}.rate") name="hz" unit="Hz" low=0.02 high=5000
+  design.dial id=(f"{m.p}.keys") name="v" unit="switch"
   return hz
 end
 
@@ -117,18 +117,18 @@ end
 def shaped(m, p, gate, names, at, label)
   let o = adsr(m, p, gate, names, at, label)
   for q in ["a", "d", "r"]
-    design.dial id=(m.p + "." + p + q) name="v" unit="ms" low=1 high=10000
+    design.dial id=(f"{m.p}.{p}{q}") name="v" unit="ms" low=1 high=10000
   end
-  design.dial id=(m.p + "." + p + "s") name="v" unit="%" low=0 high=100 kind="slider"
+  design.dial id=(f"{m.p}.{p}s") name="v" unit="%" low=0 high=100 kind="slider"
   return o
 end
 
 # a fall from 1 over a knob of milliseconds, fired by a gate
 def fallen(m, p, gate, label, ms)
-  let d = pot(m, p + "ms", label, ms, "ms", 5, 5000)
+  let d = pot(m, f"{p}ms", label, ms, "ms", 5, 5000)
   design.dial id=d name="v" unit="ms" low=5 high=5000 kind="knob"
   capped(d, "v", "sm", "green")
-  let s = node(m, p + "s", "Cx", {}, {}, {})
+  let s = node(m, f"{p}s", "Cx", {}, {}, {})
   let f = node(m, p, "FUNC", {}, {}, {})
   set(s, "b", 0.001)
   set(f, "rise", 0.0005)
@@ -158,5 +158,5 @@ end
 
 # The knob PARAM of node PART in module NAME, set
 def turn(name, part, param, value)
-  set(lower(join(split(name, " "), "")) + "." + part, param, value)
+  set(lower(join(split(name, " "), "")) + f".{part}", param, value)
 end

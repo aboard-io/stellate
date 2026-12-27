@@ -7,8 +7,8 @@ Lists the playing gestures that a modelled instrument takes from a lane, step by
 A modelled instrument is computed from its strings, air or skin, so a lane can change how it is played in the middle of a note. A lane holds one value for each step, from 0 to 127. Each gesture works on the instruments of its group, and the menu of a track offers only the ones that fit its sound.
 
 ```spl alone
-lane.add dst="WIND BREATH"
-lane.set j=0 s=0 v=100
+lane.add target="WIND BREATH"
+lane.set lane=0 step=0 value=100
 ```
 
 ```result

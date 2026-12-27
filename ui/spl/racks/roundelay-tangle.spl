@@ -5,8 +5,8 @@
 # @about A round at half a beat, and each gates the next: a pattern nobody wrote.
 use "complex"
 
-track.select t=1
+track.select track=1
 roundelay(rack("ROUNDELAY TANGLE"), {play: 2, step1: 0, step2: 7, step3: -5, after: 0.75, gate12: 0.8, gate23: 0.8, gate31: 0.5, mod12: 0.3, fold1: 0.4, fold2: 0.4, fold3: 0.4, attack: 0.001, decay: 0.25, sustain: 0.1, release: 0.12, wide: 1})
 patch.value key="gain" value=9.10
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(48, "0! . 3 7 . 10 . 12! . 7 . 3 5 . . 2")

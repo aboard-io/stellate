@@ -48,7 +48,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 let c = mono(rack("PLAIN"), "snapper", "SNAPPER", {drive: 0.4}, ["drive"], 1500, {})
 say c.m.name
 ```
@@ -120,7 +120,7 @@ Table: Knobs of snapper
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 snapper(rack("LINE"), {lp_cutoff: 900, hp_cutoff: 120, lp_peak: 0.6})
 note.add notes=acid(36, "0 . 0 12 . 0 . 3")
 ```
@@ -184,7 +184,7 @@ Table: Knobs of basement
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 basement(rack("LINE"), {sub: 0.9, cutoff: 400})
 note.add notes=acid(36, "0 0 12 0 . 3 0 .")
 ```
@@ -252,7 +252,7 @@ Table: Knobs of cricket
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 cricket(rack("LINE"), {battery: 0.3, peak: 0.8})
 note.add notes=acid(48, "0 . 0 7 . 3 . 0")
 ```
@@ -325,7 +325,7 @@ Table: Knobs of tandem
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 tandem(rack("LINE"), {version: 2, cutoff: 900})
 note.add notes=chords(48, [[0, 4, [0, 7]], [4, 4, [0, 10]]])
 ```
@@ -409,7 +409,7 @@ Table: Knobs of taproot
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 taproot(rack("LINE"), {ring1: 2, ring2: 4})
 note.add notes=acid(48, "0 - - - - - - -")
 ```
@@ -490,7 +490,7 @@ Table: Knobs of triphammer
 
 ```spl alone
 use "monos"
-track.select t=2
+track.select track=2
 triphammer(rack("LINE"), {fm: 0.4, decay: 0.5})
 note.add notes=acid(48, "0 - - - - - - -")
 ```

@@ -22,7 +22,6 @@ Table: Built-in functions
 | [`all`](#all) | Tells whether a function is true for every item of a list. |
 | [`any`](#any) | Tells whether a function is true for one or more items of a list. |
 | [`atan2`](#atan2) | Returns the angle of the point that is `x` to the right and `y` up from the center. |
-| [`call`](#call) | Runs a function whose name is held in a variable, and returns its result. |
 | [`ceil`](#ceil) | Returns the smallest whole number that is not below a number. |
 | [`clamp`](#clamp) | Returns a number held between two limits. |
 | [`copy`](#copy) | Returns a copy of a value, with every list and map inside it copied too. |
@@ -33,7 +32,6 @@ Table: Built-in functions
 | [`find`](#find) | Returns the first item of a list for which a function is true. |
 | [`float32`](#float32) | Returns the nearest number that the sound engine can hold in 32 bits. |
 | [`floor`](#floor) | Returns the largest whole number that is not above a number. |
-| [`format`](#format) | Returns a text in which each name in braces is replaced by its value from a map. |
 | [`has`](#has) | Tells whether a map has a name, a list holds a value, or a text holds another text. |
 | [`index`](#index) | Returns the first place at which a list holds a value, or at which one text stands in another. |
 | [`join`](#join) | Returns the items of a list as one text. |
@@ -55,7 +53,6 @@ Table: Built-in functions
 | [`push`](#push) | Adds a value at the end of a list. |
 | [`rand`](#rand) | Returns the next random number. |
 | [`randint`](#randint) | Returns a random whole number between two limits. |
-| [`range`](#range) | Returns a list of numbers at equal distances. |
 | [`read_kind`](#read-kind) |  |
 | [`reverse`](#reverse) | Returns a list or a text from its end to its start. |
 | [`round`](#round) | Returns the whole number nearest to a number. |
@@ -211,45 +208,6 @@ say atan2(0, 0)
 ```
 
 See also: [`sin`](functions.md#sin), [`cos`](functions.md#cos), [`tan`](functions.md#tan).
-
-## call
-
-```text
-call(f)
-call(f, a, b, ...)
-```
-
-Runs a function whose name is held in a variable, and returns its result.
-
-Table: Parameters of call
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `f` | function | The name of a function of the script or of a library, bare or in double quotes. A function on this page does not work here. |
-| `a` | any value | The first value for that function. Give as many values as it has parameters. |
-
-Returns: what the function returns, or `none` when it returns nothing.
-
-Errors: `CALL WANTS A FUNCTION'S NAME, NOT ABS` when the name is not one of the script or of a library. It gives `ADD TAKES 2, GOT 1. Try add(a, b)` when the number of values is wrong. It gives `CALL RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: call it by its name. It gives `CALL WANTS A FUNCTION: call(f, ...)` when nothing is given.
-
-```spl alone
-def up(key, n)
-  return key + n
-end
-def down(key, n)
-  return key - n
-end
-for move in [up, down]
-  say call(move, 60, 7)
-end
-```
-
-```result
-67
-53
-```
-
-See also: [`map`](functions.md#map), [SPL, a tour](../spl.md).
 
 ## ceil
 
@@ -413,7 +371,7 @@ Errors: `EXP WANTS NUMBERS` when a value is not a number. Text such as `"3"` is 
 
 ```spl alone
 say exp(0)
-for i in range(4)
+for i in 0..4
   say round(127 * exp(-i))
 end
 say exp(1000)
@@ -605,39 +563,6 @@ say floor(-1.5)
 
 See also: [`ceil`](functions.md#ceil), [`round`](functions.md#round).
 
-## format
-
-```text
-format(s, values)
-```
-
-Returns a text in which each name in braces is replaced by its value from a map. The text stays one sentence, so it can be translated as one.
-
-Table: Parameters of format
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `s` | string | The text, with places such as `{knob}`. A name in braces starts with a letter and holds letters and digits only. |
-| `values` | map | The value for each name. A value that is not text is written as `str` writes it. |
-
-Returns: a string. A name that is not in the map stays as it is written, with its braces.
-
-Errors: `FORMAT WANTS A STRING AND A MAP` when the first value is not text or the second is not a map.
-
-> **Note:** A name with an underscore, a space or a full stop is not replaced.
-
-```spl alone
-say format("Turn {knob} to {value}", {knob: "CUTOFF", value: 64})
-say format("{a} and {b}", {a: 1})
-```
-
-```result
-Turn CUTOFF to 64
-1 and {b}
-```
-
-See also: [`str`](functions.md#str), [`join`](functions.md#join).
-
 ## has
 
 ```text
@@ -748,7 +673,7 @@ x.x
 true
 ```
 
-See also: [`split`](functions.md#split), [`str`](functions.md#str), [`format`](functions.md#format).
+See also: [`split`](functions.md#split), [`str`](functions.md#str).
 
 ## keys
 
@@ -861,7 +786,7 @@ say len(127)
 0
 ```
 
-See also: [`type`](functions.md#type), [`range`](functions.md#range), [`keys`](functions.md#keys).
+See also: [`type`](functions.md#type), [`keys`](functions.md#keys).
 
 ## list
 
@@ -897,7 +822,7 @@ x...
 []
 ```
 
-See also: [`range`](functions.md#range), [`copy`](functions.md#copy), [`fill`](functions.md#fill).
+See also: [`copy`](functions.md#copy), [`fill`](functions.md#fill).
 
 ## log
 
@@ -1036,7 +961,7 @@ say map([60, 60, 60], rise)
 [60, 61, 62]
 ```
 
-See also: [`filter`](functions.md#filter), [`range`](functions.md#range), [`any`](functions.md#any).
+See also: [`filter`](functions.md#filter), [`any`](functions.md#any).
 
 ## max
 
@@ -1348,48 +1273,6 @@ say randint(5, 5)
 
 See also: [`rand`](functions.md#rand), [`pick`](functions.md#pick), [`seed`](functions.md#seed).
 
-## range
-
-```text
-range(to)
-range(from, to)
-range(from, to, step)
-```
-
-Returns a list of numbers at equal distances. The end is never in the list, so `range(16)` holds 0 to 15.
-
-Table: Parameters of range
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `from` | number | The first number. With one value given, the list starts at 0. |
-| `to` | number | The end, which is not in the list. |
-| `step` | number | The distance from one number to the next. Without it, 1. Below 0 it counts down. It does not have to be whole. |
-
-Returns: a list of numbers. It is empty when `from` is at or past `to`.
-
-Errors: `RANGE WANTS NUMBERS` when a value is not a number, or when `step` is 0. It gives `A LIST OF 65536 AT MOST` when the list is longer than that.
-
-> **Note:** To count down, give a step below 0: `range(4, 0)` is empty, and `range(4, 0, -1)` is not.
-
-```spl alone
-say range(4)
-say range(0, 16, 4)
-say range(4, 0, -1)
-say range(4, 0)
-say range(0, 1, 0.25)
-```
-
-```result
-[0, 1, 2, 3]
-[0, 4, 8, 12]
-[4, 3, 2, 1]
-[]
-[0, 0.25, 0.5, 0.75]
-```
-
-See also: [`list`](functions.md#list), [`len`](functions.md#len), [`map`](functions.md#map).
-
 ## read_kind
 
 ```text
@@ -1563,7 +1446,7 @@ Errors: `SIN WANTS NUMBERS` when a value is not a number. Text such as `"3"` is 
 
 ```spl alone
 let turn = 2 * atan2(0, -1)
-for step in range(4)
+for step in 0..4
   say round(64 + 40 * sin(turn * step / 4))
 end
 say sin(90)
@@ -1759,7 +1642,7 @@ BPM 96
 0.3333333333333333
 ```
 
-See also: [`num`](functions.md#num), [`format`](functions.md#format), [`join`](functions.md#join).
+See also: [`num`](functions.md#num), [`join`](functions.md#join).
 
 ## sum
 

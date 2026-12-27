@@ -13,7 +13,7 @@
 #   use "instrument"
 #   use "gm-bank"
 #   let i = gm_program(0)  # 0..127
-#   design.instrument inst=json(i)
+#   design.instrument instrument=json(i)
 
 use "instrument"
 use "gm-table"
@@ -652,12 +652,10 @@ def _gm_ensemble(sub, name)
     # Choir Aahs (52) & Voice Oohs (53):
     # True physical LF glottal source + waveguide vocal tract + ensemble chorus!
     # Smooth, continuous, dead-on pitch across 4 octaves — ZERO stuttery gasps!
-    let vow = "AA"
     let rd = 1.15
     let cut = 2400
     let vel = 0.00001
     if sub == 5
-      vow = "UW"
       rd = 1.75
       cut = 1400
       vel = 0.00002

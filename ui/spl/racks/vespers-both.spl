@@ -5,8 +5,8 @@
 # @about Both choirs and the strings behind them: the whole building.
 use "classics"
 
-track.select t=1
+track.select track=1
 vespers(rack("VESPERS BOTH"), {strings16: 0.4, strings8: 0.55, strings4: 0.15, men: 0.6, women: 0.5, attack: 0.3, let_go: 1.4, vibrato: 0.12})
 patch.value key="gain" value=-0.80
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 8, [-12, 0, 4, 7, 12]], [8, 4, [-15, 0, 4, 9]], [12, 4, [-17, -1, 2, 7, 11]], [16, 8, [-19, -3, 0, 5, 9]], [24, 8, [-17, -5, 2, 7, 11]]])

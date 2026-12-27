@@ -8,6 +8,8 @@ The `grooves` library holds what many genres share: chord changes by name, bars 
 use "grooves"
 ```
 
+It brings in [`genres`](lib-genres.md), and their functions work too.
+
 A bar of drums has the name `drums_` and one of the genres that play it, and a set of themes the name `themes_` and a genre. Any genre can use any of them.
 
 Table: Functions of grooves

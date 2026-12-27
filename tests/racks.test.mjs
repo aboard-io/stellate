@@ -198,7 +198,7 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
 {
   const g = G({ k: ['GATE'], v: ['VELOCITY'], e: ['FUNC', { mode: 2, rise: 0.002, fall: 0.02 }], x: ['GAIN'] }, [['k', 0, 'e', 'trig'], ['e', 0, 'x', 'in'], ['v', 0, 'x', 'amt'], ['x', 0, 'o', 'L']]);
   const c = MC.compile(g, 'K'), plain = MC.compile(G({ v: ['VCO'] }, [['v', 'saw', 'o', 'L']]), 'V');
-  check(c.ok && c.prog.mc === 2 && plain.ok && plain.prog.mc === 1 && !MC.verify(Object.assign({}, c.prog, { mc: 1 })).ok && /LATER MICROCODE/.test(MC.verify(Object.assign({}, c.prog, { mc: 1 })).error),
+  check(c.ok && c.prog.mc === 2 && plain.ok && plain.prog.mc === 1 && !MC.verify(Object.assign({}, c.prog, { mc: 1 })).ok && /LATER MICROCODE/i.test(MC.verify(Object.assign({}, c.prog, { mc: 1 })).error),
     'a design that reads the key is microcode version 2 (refused as version 1); one that does not stays version 1, so an older engine plays it');
   const held = run(g, 0.05, null, null, { gate: 1, vel: 0.5 }).L, off = run(g, 0.05, null, null, { gate: 0, vel: 0.5 }).L, dflt = run(g, 0.05).L, end = held.length - 1;
   check(Math.abs(held[end] - 0.5) < 1e-6 && held[20] > 0 && held[20] < 0.2 && off.every(v => v === 0) && Math.abs(dflt[end] - 1) < 1e-6,
@@ -227,7 +227,7 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   const wrong = pairs.filter(([f, want]) => !eq(fx(f), want)).map(([f]) => f + (fx(f).error ? ' (' + fx(f).error + ')' : ''));
   check(!wrong.length, 'THE RACKS\' blocks as FORMULA functions (ladder, fold, slew, quant, sh, lpg, func, drift), each the same as its node to the bit' + (wrong.length ? ': not ' + wrong.join(', ') : ''));
   const key = fx('func(gate(), 0.002, 0.02, 2) * velocity()', { gate: 1, vel: 0.25 });
-  check(Math.abs(key[key.length - 1] - 0.25) < 1e-6 && !!MC.formula('vco(1) * velocity()').e && /NO FUNCTION/.test(MC.formula('ladderz(A)').error || ''), 'and gate() and velocity() in a formula: an envelope held at the velocity (' + key[key.length - 1].toFixed(3) + ')');
+  check(Math.abs(key[key.length - 1] - 0.25) < 1e-6 && !!MC.formula('vco(1) * velocity()').e && /NO FUNCTION/i.test(MC.formula('ladderz(A)').error || ''), 'and gate() and velocity() in a formula: an envelope held at the velocity (' + key[key.length - 1].toFixed(3) + ')');
 }
 
 // ---------------------------------------------------------------- the tables, the verifier, THE BLOCKS' sounds
@@ -239,9 +239,9 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   const sounds = RACK.map(t => [t, MC.demoSound(t, 16000)]);
   check(sounds.every(([, s]) => s && rms(s.L) > 0.005 && s.L.every(Number.isFinite)), 'every rack block has a sound to hear it by (THE BLOCKS\' HEAR): ' + sounds.map(([t, s]) => t + ' ' + (s ? rms(s.L).toFixed(3) : 'none')).join(', '));
   const P = code => ({ mc: 1, name: 'X', lines: [], init: [], code }), bad = (code, why) => { const v = MC.verify(P(code)), e = call('microRun', P(code), [0], [0], [0, 0, 0, 0], 48000); return !v.ok && why.test(v.error) && e[0][0] === 0; };
-  check(bad([['BVCO', 2, 0, 60, 0]], /OUT OF RANGE/) && bad([['BLADDER', 2, 0, 59, 0]], /OUT OF RANGE/) && bad([['BLPG', 2, 0, 58, 0]], /OUT OF RANGE/) && MC.verify(P([['BVCO', 2, 0, 59, 0]])).ok, 'refused: a rack instruction whose memory would run past K63');
-  check(bad(Array.from({ length: 49 }, () => ['BVCO', 2, 0, 8, 0]), /48 OSCILLATORS AT MOST/), 'refused: a 49th oscillator');
-  check(bad([['BVCO', 2, 0, 8, 65536]], /CONSTANT/) && bad([['BFUNC', 2, 0, 8, 3]], /CONSTANT/) && bad([['BSH', 2, 0, 8, 1.5]], /CONSTANT/) && bad([['BQUANT', 2, 0, 0, -1]], /CONSTANT/) && bad([['BLADDER', 2, 0, 4, 0]], /OUT OF RANGE/), 'refused: a register it names that is not there, a mode that is none, an input for its memory');
+  check(bad([['BVCO', 2, 0, 60, 0]], /OUT OF RANGE/i) && bad([['BLADDER', 2, 0, 59, 0]], /OUT OF RANGE/i) && bad([['BLPG', 2, 0, 58, 0]], /OUT OF RANGE/i) && MC.verify(P([['BVCO', 2, 0, 59, 0]])).ok, 'refused: a rack instruction whose memory would run past K63');
+  check(bad(Array.from({ length: 49 }, () => ['BVCO', 2, 0, 8, 0]), /48 OSCILLATORS AT MOST/i), 'refused: a 49th oscillator');
+  check(bad([['BVCO', 2, 0, 8, 65536]], /CONSTANT/i) && bad([['BFUNC', 2, 0, 8, 3]], /CONSTANT/i) && bad([['BSH', 2, 0, 8, 1.5]], /CONSTANT/i) && bad([['BQUANT', 2, 0, 0, -1]], /CONSTANT/i) && bad([['BLADDER', 2, 0, 4, 0]], /OUT OF RANGE/i), 'refused: a register it names that is not there, a mode that is none, an input for its memory');
 }
 
 // ---------------------------------------------------------------- the engine plays them as the core does
@@ -273,7 +273,7 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
       if (i === up) code.push([IDX.BUP, arg('B'), arg('B'), arg('W'), 0, 0]);
       let op;
       do op = rnd(3) ? (rnd(3) ? first + rnd(last - first) : later[rnd(later.length)]) : IDX[feed[rnd(feed.length)]];
-      while (up >= 0 && i >= up && i < upTo && /^(DLOOP|BCOMB|BSIDE|BCLOCK)$/.test(String(MC.OPS[op][0]))); // (refused between UP and DOWN)
+      while (up >= 0 && i >= up && i < upTo && /^(DLOOP|BCOMB|BSIDE|BCLOCK)$/i.test(String(MC.OPS[op][0]))); // (refused between UP and DOWN)
       const o = MC.OPS[op], nm = String(o[0]);
       const imm = o[0] === 'BMULI' ? (rnd(4000) - 2000) / 500 : immOf(nm, Number(o[8]) || 0);
       code.push([op, arg(o[1]), arg(o[2]), arg(o[3]), imm, rnd(5) ? 0 : 1]);

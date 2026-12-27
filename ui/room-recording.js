@@ -45,7 +45,7 @@ async function room(el, g) {
   function run(id, args, how) { const n = Doc.errors.length, ok = C.exec(id, args || {}, { at: { track: P.t }, ...(how || {}) }) !== false; if (!ok && Doc.errors.length > n) say(msg('recording-that-can-t-be-done-here')); draw(); return ok; }
   const ready = () => { const c = chosen(); if (!c) { say(msg('recording-choose-a-clip-first')); return null; } if (c.comp) { say(msg('recording-this-is-made-of-takes-choose')); return null; } if (!here(c)) { say(msg('recording-this-recording-is-not-here')); return null; } return c; };
   const act = {
-    split() { if (ready()) run('clip.split', { at: snapped(P.cur) }); }, copy() { if (ready()) run('clip.dup', P.snap ? { grid: P.snap } : {}); }, blend() { if (ready()) run('clip.crossfade'); },
+    split() { if (ready()) run('clip.split', { at: snapped(P.cur) }); }, copy() { if (ready()) run('clip.duplicate', P.snap ? { grid: P.snap } : {}); }, blend() { if (ready()) run('clip.crossfade'); },
     remove() { const c = ready(); if (!c) return; if (P.mark >= 0 && c.marks && c.marks[P.mark]) { const i = P.mark; P.mark = -1; run('clip.unmark', { i }); } else run('clip.remove'); },
     rev() { if (ready()) run('clip.reverse'); }, mute() { if (ready()) run('clip.mute'); },
     nudge(d) { const c = ready(); if (c) run('clip.move', { at: Math.max(0, c.at + d) }, { merge: 'clip-nudge:' + P.t }); },

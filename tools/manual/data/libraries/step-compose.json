@@ -10,7 +10,7 @@
    "about": "Returns the six steps of the guided composer, with the text that each shows.",
    "params": {},
    "returns": "a list of maps with `id`, `title`, `q` and `hint`",
-   "example": "use \"step-compose\"\nfor s in guide_steps()\n  say s.id + \": \" + s.title\nend",
+   "example": "use \"step-compose\"\nfor s in guide_steps()\n  say f\"{s.id}: {s.title}\"\nend",
    "see": [
     "step_variation_plan",
     "pro-compose:pro_steps"
@@ -76,7 +76,7 @@
     "role_idx": "(number) The role: 0 drums, 1 bass, 2 keys, 3 lead."
    },
    "returns": "a track, counted from 0, or -1 when no track fits",
-   "example": "use \"step-compose\"\nfor role in range(4)\n  let t = role_track_index(song.tracks, none, role)\n  say song.tracks[t].name\nend\nsay role_track_index([], none, 0)",
+   "example": "use \"step-compose\"\nfor role in 0..4\n  let t = role_track_index(song.tracks, none, role)\n  say song.tracks[t].name\nend\nsay role_track_index([], none, 0)",
    "see": [
     "step_variation_plan",
     "track.select"
@@ -131,7 +131,7 @@
     "alt_prog_text": "(string) Its chords as text."
    },
    "returns": "a list of maps. `kind` says how a choice is made, `label` or `badge` names it, and a choice of the kind `\"transform\"` has its changes in `ops`. A step that is not known gives an empty list",
-   "example": "use \"step-compose\"\nfor x in step_variation_plan(\"bass\", \"HOUSE\", [\"DUB\"], 88, 0, false, \"\", \"\")\n  say x.kind + \": \" + x.label\nend",
+   "example": "use \"step-compose\"\nfor x in step_variation_plan(\"bass\", \"HOUSE\", [\"DUB\"], 88, 0, false, \"\", \"\")\n  say f\"{x.kind}: {x.label}\"\nend",
    "see": [
     "guide_steps",
     "motif-ops:motif_run_ops"

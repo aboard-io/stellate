@@ -425,33 +425,33 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # BARS 0-7
-  {scene: "s2", bars: 6}, # BARS 8-7
-  {scene: "s3", bars: 6}, # BARS 8-15
-  {scene: "s4", bars: 6}, # BARS 16-23
-  {scene: "s5", bars: 6}, # BARS 24-31
-  {scene: "s6", bars: 6}, # BARS 32-39
-  {scene: "s7", bars: 8}, # BARS 40-X2
-  {scene: "s8", bars: 4}, # BARS X1-13
-  {scene: "s9", bars: 6}, # BARS 14-21
-  {scene: "s10", bars: 6}, # BARS 22-29
-  {scene: "s11", bars: 6}, # BARS 30-37
-  {scene: "s12", bars: 6}, # BARS 38-45
-  {scene: "s13", bars: 6}, # BARS 46-53
-  {scene: "s14", bars: 6}, # BARS 54-61
-  {scene: "s15", bars: 6}, # BARS 62-69
-  {scene: "s16", bars: 6}, # BARS 70-57
-  {scene: "s17", bars: 6}, # BARS 58-65
-  {scene: "s18", bars: 6}, # BARS 66-73
-  {scene: "s19", bars: 6}, # BARS 74-81
-  {scene: "s20", bars: 6}, # BARS 82-89
-  {scene: "s21", bars: 6}, # BARS 90-97
-  {scene: "s22", bars: 7}, # BARS 98-X1
-  {scene: "s23", bars: 6}, # BARS 9-16
-  {scene: "s24", bars: 6}, # BARS 17-24
-  {scene: "s25", bars: 6}, # BARS 25-32
-  {scene: "s26", bars: 6}, # BARS 33-40
-  {scene: "s27", bars: 8}, # BARS 41-50
+  {scene: "s1", bars: 6},  # BARS 0-7
+  {scene: "s2", bars: 6},  # BARS 8-7
+  {scene: "s3", bars: 6},  # BARS 8-15
+  {scene: "s4", bars: 6},  # BARS 16-23
+  {scene: "s5", bars: 6},  # BARS 24-31
+  {scene: "s6", bars: 6},  # BARS 32-39
+  {scene: "s7", bars: 8},  # BARS 40-X2
+  {scene: "s8", bars: 4},  # BARS X1-13
+  {scene: "s9", bars: 6},  # BARS 14-21
+  {scene: "s10", bars: 6},  # BARS 22-29
+  {scene: "s11", bars: 6},  # BARS 30-37
+  {scene: "s12", bars: 6},  # BARS 38-45
+  {scene: "s13", bars: 6},  # BARS 46-53
+  {scene: "s14", bars: 6},  # BARS 54-61
+  {scene: "s15", bars: 6},  # BARS 62-69
+  {scene: "s16", bars: 6},  # BARS 70-57
+  {scene: "s17", bars: 6},  # BARS 58-65
+  {scene: "s18", bars: 6},  # BARS 66-73
+  {scene: "s19", bars: 6},  # BARS 74-81
+  {scene: "s20", bars: 6},  # BARS 82-89
+  {scene: "s21", bars: 6},  # BARS 90-97
+  {scene: "s22", bars: 7},  # BARS 98-X1
+  {scene: "s23", bars: 6},  # BARS 9-16
+  {scene: "s24", bars: 6},  # BARS 17-24
+  {scene: "s25", bars: 6},  # BARS 25-32
+  {scene: "s26", bars: 6},  # BARS 33-40
+  {scene: "s27", bars: 8},  # BARS 41-50
 ]
 
 # ---- 1 VIOLIN 1

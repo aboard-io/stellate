@@ -146,12 +146,12 @@ Returns: (map) A map of jacks: inputs `ratecv` in octaves, `shift` and `reset`. 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("ARPEGGIO")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
 for v in [0, 0.25, 0.583, 1, 0, 0.583, 0.25, 1] as k
-  set("seq.a", "v" + str(k + 1), v)
+  set("seq.a", f"v{k + 1}", v)
 end
 patch(seq.rowa, osc.freq1)
 patch(osc.saw, r.out)
@@ -163,7 +163,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`shift962`](lib-cabinet-sequence.md#shift962), [`seqtune`](lib-cabinet-systems.md#seqtune), [`seq245`](lib-west200-control.md#seq245).
@@ -189,7 +189,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `in3`, `shift`, `reset` and 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THREE ROWS")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
@@ -208,7 +208,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`chained`](lib-cabinet-sequence.md#chained), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -230,7 +230,7 @@ Table: Parameters of chained
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("16 STEPS")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
@@ -249,7 +249,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`shift962`](lib-cabinet-sequence.md#shift962).
@@ -275,7 +275,7 @@ Returns: (map) A map of jacks: inputs `trig1`, `trig2` and `env1` to `env3`, and
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("ROUTED")
 let osc = vco921(r, "VCO", 1)
 let pan = triggers993(r, "TRIGGERS")
@@ -294,7 +294,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ROUTED"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`trigdelay911a`](lib-cabinet.md#trigdelay911a), [`envelope911`](lib-cabinet.md#envelope911).
@@ -318,7 +318,7 @@ Returns: (map) A map of jacks: inputs `ina` and `inb`, and outputs `a1` to `a3` 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SPLIT")
 let osc = vco921(r, "VCO", 1)
 let many = multiples994(r, "MULTIPLES")
@@ -332,7 +332,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPLIT"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`multiple`](lib-cabinet-control.md#multiple).

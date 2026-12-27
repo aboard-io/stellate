@@ -23,9 +23,9 @@ let cursor = /** @type {typeof SHAPE | null} */ (null);
 MA.ui = () => cursor || U.motion || (U.motion = Object.assign({}, SHAPE));
 const stageCommands = new Set([
   'motion.new','motion.bg','motion.bars','motion.slot','motion.track','motion.loop','motion.air',
-  'motion.add','motion.pick','motion.del','motion.raise','motion.set','motion.text','motion.at',
-  'motion.key','motion.pose','motion.keyDel','motion.ease','motion.wait','motion.path','motion.points',
-  'solid.add','solid.cam','solid.light','solid.amb','solid.camKey','solid.camKeyDel','solid.camEase',
+  'motion.add','motion.pick','motion.removeShape','motion.raise','motion.set','motion.text','motion.at',
+  'motion.key','motion.pose','motion.keyRemove','motion.ease','motion.wait','motion.path','motion.points',
+  'solid.add','solid.cam','solid.light','solid.amb','solid.camKey','solid.camKeyRemove','solid.camEase',
   'solid.spin','solid.data','solid.grow'
 ]);
 MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type {number} */ k,
@@ -568,7 +568,7 @@ C.defs('vid', [
   { id: 'motion.pick', needs: needShape, args: { value: 'int' }, label: 'SHAPE', noIcon: 'a choice', tip: 'The selected shape', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
     get: c => MA.sel(c.s), opts: c => { const sc = MA.scene((c || C.ctx()).s); return sc ? sc.shapes.map((sh, i) => (i + 1) + ' ' + MA.nameOf(sh)) : []; },
     gen: (c, r) => { const sc = MA.scene(c.s); return sc && sc.shapes.length ? { value: rnd(r, sc.shapes.length) } : null; }, run: (c, a) => { const sc = MA.scene(c.s); if (sc) MA.ui().sel = clamp(a.value | 0, 0, Math.max(0, sc.shapes.length - 1)); } },
-  { id: 'motion.del', needs: needShape, args: {}, label: 'REMOVE THE SHAPE', short: 'REMOVE', icon: 'trash', tip: 'Delete the selected shape and its keys', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
+  { id: 'motion.removeShape', needs: needShape, args: {}, label: 'REMOVE THE SHAPE', short: 'REMOVE', icon: 'trash', tip: 'Delete the selected shape and its keys', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
     run: c => { const k = MA.sel(c.s); return edit(c.s, sc => { sc.shapes.splice(k, 1); MA.ui().sel = Math.max(0, Math.min(k, sc.shapes.length - 1)); }); } },
   { id: 'motion.raise', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'BEHIND' : 'IN FRONT', icon: (c, a) => (a.d | 0) < 0 ? 'filmBehind' : 'filmFront', tip: (c, a) => (a.d | 0) < 0 ? 'Move this shape behind the one below it' : 'Bring this shape in front of the one above it',
     when: (c, a) => { const sc = MA.scene(c.s), k = MA.sel(c.s) + ((a.d | 0) < 0 ? -1 : 1); return !!sc && picked(c) && k >= 0 && k < sc.shapes.length; }, whyNot: 'It is there already',
@@ -598,7 +598,7 @@ C.defs('vid', [
     get: (c, a) => { const p = MA.poseNow(c.s); return p ? p[String(a.key)] | 0 : 0; },
     gen: (c, r) => { const l = MA.poseOf(MA.shape(c.s)); if (!l.length) return null; const p = l[rnd(r, l.length)], lo = Math.max(p.min, p.key === 's' ? 20 : -360), hi = Math.min(p.max, 360); return { key: p.key, value: lo + rnd(r, hi - lo + 1) }; },
     run: (c, a) => { const p = poseSpec(a.key); return p ? editShape(c.s, sh => putKey(c.s, sh, { [p.key]: clamp(Math.round(+a.value || 0), p.min, p.max) })) : []; } },
-  { id: 'motion.keyDel', needs: c => { const n = needShape(c); if (n) return n; const sh = MA.shape(c.s); return !sh || (sh.keys.length > 1 && MA.keyAt(c.s) >= 0) ? null : MA.keyAt(c.s) >= 0 ? ['motion.at', { value: MA.at(c.s) + 4 }] : ['motion.key', {}]; }, // (a second key, at the cursor: the cursor on, then a key)
+  { id: 'motion.keyRemove', needs: c => { const n = needShape(c); if (n) return n; const sh = MA.shape(c.s); return !sh || (sh.keys.length > 1 && MA.keyAt(c.s) >= 0) ? null : MA.keyAt(c.s) >= 0 ? ['motion.at', { value: MA.at(c.s) + 4 }] : ['motion.key', {}]; }, // (a second key, at the cursor: the cursor on, then a key)
     args: {}, label: 'REMOVE THE KEY', short: '- KEY', icon: 'filmDropKey', tip: 'Remove the pose at the cursor', when: c => { const sh = MA.shape(c.s); return !!sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0; },
     whyNot: c => { const sh = MA.shape(c.s); return !sh ? NO_SHAPE : sh.keys.length < 2 ? 'A shape keeps its last key' : 'No key at the cursor. The arrows go to one'; }, gen: c => { const sh = MA.shape(c.s); return sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0 ? {} : null; },
     run: c => { const k = MA.keyAt(c.s); return editShape(c.s, sh => { sh.keys.splice(k, 1); }); } },
@@ -638,7 +638,7 @@ C.defs('vid', [
   { id: 'solid.camKey', needs: needScene, args: {}, label: 'CAMERA KEY', short: '+ CAM', icon: 'plus', tip: 'Set a camera and lighting key at the cursor',
     when: c => has(c) && MA.camKeyAt(c.s) < 0 && (/** @type {MotionScene} */ (MA.scene(c.s)).camKeys || []).length < MO.MAX_KEYS, whyNot: c => !has(c) ? NO_SCENE : MA.camKeyAt(c.s) >= 0 ? 'There is a camera key at the cursor' : 'The camera holds ' + MO.MAX_KEYS + ' keys at most',
     gen: c => has(c) && MA.camKeyAt(c.s) < 0 ? {} : null, run: c => edit(c.s, sc => putCam(c.s, sc, MA.at(c.s), {})) },
-  { id: 'solid.camKeyDel', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, label: 'REMOVE THE CAMERA KEY', short: '- CAM', icon: 'del', tip: 'Delete the camera key at the cursor',
+  { id: 'solid.camKeyRemove', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, label: 'REMOVE THE CAMERA KEY', short: '- CAM', icon: 'del', tip: 'Delete the camera key at the cursor',
     when: c => MA.camKeyAt(c.s) >= 0, whyNot: c => !has(c) ? NO_SCENE : 'No camera key at the cursor', gen: c => MA.camKeyAt(c.s) >= 0 ? {} : null,
     run: c => { const k = MA.camKeyAt(c.s), now = /** @type {Record<string, number>} */ (MA.camAt(c.s)); return edit(c.s, sc => { const l = sc.camKeys || []; l.splice(k, 1); if (!l.length) { delete sc.camKeys; camOwn(sc, now); } }); } },
   { id: 'solid.camEase', needs: c => needScene(c) || (MA.camKeyed(c.s) ? null : ['solid.camKey', {}]), args: { value: 'int' }, label: 'CAMERA TWEEN', noIcon: 'a choice', tip: 'Camera easing from this key to the next', when: c => MA.camKeyed(c.s), whyNot: c => !has(c) ? NO_SCENE : 'No camera keys yet. CAMERA KEY makes one',

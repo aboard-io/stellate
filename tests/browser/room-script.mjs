@@ -43,5 +43,10 @@ try {
   await line('test', 'It passed');
   await line('test theory', 'All \\d+ passed');
   assert.deepEqual(await state(), kept, 'the song is as it was');
+  // what is left over is said under the script before it runs, and Shift+Alt+F lays it out in one undo
+  await write('use "euclid"\nlet  spare=[1,2]\nif true\nsay "hello"\nend\n');
+  await page.waitForFunction(() => /is used|never used/.test(document.querySelector('.r-script .errs.note')?.textContent || ''));
+  await page.focus('.r-script textarea'); await page.keyboard.press('Shift+Alt+KeyF');
+  assert.equal(await page.inputValue('.r-script textarea'), 'use "euclid"\nlet spare = [1, 2]\nif true\n  say "hello"\nend\n');
   assert.deepEqual(errors, []); console.log('room-script: ok');
 } finally { await browser.close(); }

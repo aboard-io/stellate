@@ -117,7 +117,7 @@ effect "ONE CELL"
 
     # The gated recurrent unit, twice for each sample. One gate sets how much of
     # the memory is replaced, the other how much of it the new value hears.
-    repeat 2 as half
+    for half in 0..2
       let now = first
       if half == 1
         now = second

@@ -1,6 +1,6 @@
 # THE INSTRUMENT GRAPH (docs/INSTRUMENT.md 10, 11): an instrument as data. A script names parts the engine provides
 # (exciters, resonators, radiators), sets their values, says which values a fitter may move and which are the card's
-# controls, joins the parts, and says how a note plays them. It builds a map, and design.instrument inst=i gives it
+# controls, joins the parts, and says how a note plays them. It builds a map, and design.instrument instrument=i gives it
 # to the selected operator, a BUILT operator from then on. The scripts in ui/spl/instruments are the shipped ones:
 # tools/instrument_build.mjs runs each, tunes it key by key and builds the engine's library from them.
 
@@ -98,7 +98,7 @@ def json(x)
   if t == "map"
     let out = []
     for k in keys(x)
-      push(out, slice(str([k]), 1, -1) + ": " + json(x[k]))
+      push(out, f"{slice(str([k]), 1, -1)}: {json(x[k])}")
     end
     return "{" + join(out, ", ") + "}"
   end
@@ -109,7 +109,7 @@ def json(x)
     end
     return "[" + join(out, ", ") + "]"
   end
-  if t == "string"
+  if t == "str"
     return slice(str([x]), 1, -1)
   end
   if t == "none"

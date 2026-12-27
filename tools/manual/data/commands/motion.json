@@ -110,7 +110,7 @@
    "needs": "a selected scene whose slot no other scene uses.",
    "changes": "the layer's generator becomes CLIP, its slot becomes the scene's slot, and its fader goes to 255.",
    "errors": "Refused when another scene uses the same slot. `motion.slot` moves this one.",
-   "example": "motion.new\nmotion.add kind=\"OVAL\" x=160 y=100 w=80 h=80 col=2\nmotion.air ch=2 key=true",
+   "example": "motion.new\nmotion.add kind=\"OVAL\" x=160 y=100 width=80 height=80 colour=2\nmotion.air layer=2 key=true",
    "see": [
     "motion.slot",
     "vid.place",
@@ -145,7 +145,7 @@
    },
    "needs": "a selected scene with fewer than 16 shapes.",
    "errors": "`font` and `fit` are refused for any kind other than TEXT.",
-   "example": "motion.new\nmotion.add kind=\"TEXT\" text=\"Night Train\" x=160 y=60 col=1 fit=240",
+   "example": "motion.new\nmotion.add kind=\"TEXT\" text=\"Night Train\" x=160 y=60 colour=1 fit=240",
    "see": [
     "motion.set",
     "motion.key",
@@ -172,10 +172,10 @@
     "motion.raise"
    ]
   },
-  "motion.del": {
+  "motion.removeShape": {
    "about": "Deletes the selected shape and its keys.",
    "needs": "a selected shape.",
-   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.del"
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.removeShape"
   },
   "motion.raise": {
    "about": "Moves the selected shape one place toward the front or the back.",
@@ -184,7 +184,7 @@
    },
    "needs": "a scene with two shapes or more.",
    "errors": "Refused when the shape is at that end already.",
-   "example": "motion.new\nmotion.add kind=\"BOX\" col=4\nmotion.add kind=\"TEXT\" text=\"TONIGHT\"\nmotion.pick value=0\nmotion.raise d=1",
+   "example": "motion.new\nmotion.add kind=\"BOX\" colour=4\nmotion.add kind=\"TEXT\" text=\"TONIGHT\"\nmotion.pick value=0\nmotion.raise by=1",
    "see": [
     "motion.pick",
     "motion.add"
@@ -241,7 +241,7 @@
    },
    "needs": "a selected shape.",
    "notes": "The cursor stays where it is when there is no key on that side.",
-   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=24\nmotion.key x=260\nmotion.keyGo d=-1",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=24\nmotion.key x=260\nmotion.keyGo by=-1",
    "see": [
     "motion.at",
     "motion.key"
@@ -262,12 +262,12 @@
    },
    "needs": "a selected shape with fewer than 32 keys, or with a key at the cursor.",
    "notes": "A value that is left out keeps what the shape has at that moment. A key that stands at the cursor is replaced.",
-   "example": "motion.new\nmotion.add kind=\"BOX\" x=40 y=100\nmotion.at value=32\nmotion.key x=280 r=180",
+   "example": "motion.new\nmotion.add kind=\"BOX\" x=40 y=100\nmotion.at value=32\nmotion.key x=280 turn=180",
    "see": [
     "motion.at",
     "motion.pose",
     "motion.ease",
-    "motion.keyDel"
+    "motion.keyRemove"
    ],
    "ranges": {
     "x": "-999 to 999",
@@ -293,10 +293,10 @@
     "motion.set"
    ]
   },
-  "motion.keyDel": {
+  "motion.keyRemove": {
    "about": "Deletes the key at the cursor.",
    "needs": "a key at the cursor that is not the only key of the shape.",
-   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=8\nmotion.key x=200\nmotion.keyDel",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=8\nmotion.key x=200\nmotion.keyRemove",
    "see": [
     "motion.key",
     "motion.keyGo"
@@ -329,7 +329,7 @@
     "pts": "A list of points, each a list of x and y in pixels. Up to 128 points are kept, and an empty list removes the path."
    },
    "needs": "a selected shape.",
-   "example": "motion.new\nmotion.add kind=\"OVAL\" w=20 h=20\nmotion.path pts=[[20, 160], [100, 60], [220, 60], [300, 160]]",
+   "example": "motion.new\nmotion.add kind=\"OVAL\" width=20 height=20\nmotion.path points=[[20, 160], [100, 60], [220, 60], [300, 160]]",
    "see": [
     "motion.key",
     "motion.pose"
@@ -341,7 +341,7 @@
     "pts": "A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape."
    },
    "needs": "a selected POLY shape or LATHE solid.",
-   "example": "motion.new\nmotion.add kind=\"POLY\" w=80 h=80\nmotion.points pts=[[0, -40], [40, 30], [0, 10], [-40, 30]]",
+   "example": "motion.new\nmotion.add kind=\"POLY\" width=80 height=80\nmotion.points points=[[0, -40], [40, 30], [0, 10], [-40, 30]]",
    "see": [
     "motion.add",
     "motion.set"
@@ -349,7 +349,7 @@
   },
   "motion.layer": {
    "about": "Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole.",
-   "example": "motion.layer ch=1",
+   "example": "motion.layer layer=1",
    "see": [
     "vid.x",
     "vid.zoom",
@@ -360,7 +360,7 @@
    "about": "Puts a layer back in the middle of the screen, at its own size and facing forward.",
    "changes": "the layer's x and y become 0, its zoom 256, its three turns 0 and its eye 256.",
    "errors": "Refused when the layer stands that way already.",
-   "example": "vid.x ch=1 value=80\nvid.rotZ ch=1 value=20\nmotion.home ch=1",
+   "example": "vid.x layer=1 value=80\nvid.rotZ layer=1 value=20\nmotion.home layer=1",
    "see": [
     "motion.layer",
     "vid.x",

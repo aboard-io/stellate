@@ -27,8 +27,8 @@ def functions248(r, name)
   let going = node(m, "going", "KNOB", {}, {}, {})
   let run = node(m, "run", "Cx", {}, {}, {})
   let slopes = {}
-  for k in range(16)
-    slopes["v" + str(k + 1)] = "SLOPE " + str(k + 1)
+  for k in 0..16
+    slopes[f"v{k + 1}"] = f"SLOPE {k + 1}"
   end
   let seq = node(m, "seq", "STEPS", {}, {}, fill({stages: "STAGES", once: "ONCE"}, rowknobs("T", 16)))
   let level = node(m, "level", "ROW", {}, {v: "STEPPED"}, rowknobs("V", 16))
@@ -56,13 +56,13 @@ def functions248(r, name)
   wire(slope, glide, 2)
   let c = cvleave(m, "out", glide, "OUT")
   return {start: jack(start, 0), advance: jack(advance, 0), stop: jack(stop, 0), timecv: pace.cv, out: jack(c, 0), stepped: jack(level, 0),
-          pulse: jack(clock, 0), stages: stagegates(m, seq, 16), level: level, time: seq, slope: slope}
+    pulse: jack(clock, 0), stages: stagegates(m, seq, 16), level: level, time: seq, slope: slope}
 end
 
 # The 248 F's stages from a list, a row each: [voltage, seconds, slope]. It goes round as many as the list has
 def draw248(f, stages)
   for s in stages as k
-    let v = "v" + str(k + 1)
+    let v = f"v{k + 1}"
     set(f.level, v, s[0])
     set(f.time, v, log(s[1]) / log(4))
     set(f.slope, v, s[2])
@@ -104,7 +104,7 @@ def complex261(r, name)
   # each knob with its voltage: FM's depth and WARP as they are, the folds as gains (1 no fold, the sine alone)
   let knobs = {}
   for k in [["fm", "FM CV", "FM INDEX", 0], ["warp", "WARP CV", "WARP", 0], ["low", "LOW CV", "LOW ORDER", 0.3], ["high", "HIGH CV", "HIGH ORDER", 0]]
-    let cv = node(m, k[0] + "cv", "CONTROL", {in: k[1]}, {}, {})
+    let cv = node(m, f"{k[0]}cv", "CONTROL", {in: k[1]}, {}, {})
     let sum = node(m, k[0], "C+", {}, {}, {b: k[2]})
     set(sum, "b", k[3])
     wire(cv, sum, 0)
@@ -115,9 +115,9 @@ def complex261(r, name)
   wire(knobs.warp, lean, 1)
   let folds = {}
   for f in [["low", 2], ["high", 11]]
-    let gain = node(m, f[0] + "gain", "Cx", {}, {}, {})
-    let from = node(m, f[0] + "from", "C+", {}, {}, {})
-    let fold = node(m, f[0] + "fold", "FOLD", {}, {}, {})
+    let gain = node(m, f"{f[0]}gain", "Cx", {}, {}, {})
+    let from = node(m, f"{f[0]}from", "C+", {}, {}, {})
+    let fold = node(m, f"{f[0]}fold", "FOLD", {}, {}, {})
     set(gain, "b", f[1])
     set(from, "b", 1)
     wire(knobs[f[0]], gain, 0)
@@ -138,11 +138,11 @@ end
 # An envelope detector, channel C of module M: how loud IN is, its SENSITIVITY a gain, let down over DECAY seconds. ENV the
 # level, PULSE a pulse while it is over a half. Returns its jacks
 def detector(m, c, decay)
-  let i = node(m, "in" + c, "GAIN", {in: "IN " + c}, {}, {amt: "SENS " + c})
-  let size = node(m, "size" + c, "RECTIFY", {}, {}, {})
-  let fall = node(m, "fall" + c, "SLEW", {}, {}, {down: "DECAY " + c})
-  let half = node(m, "half" + c, "NUMBER", {}, {}, {})
-  let p = node(m, "pulse" + c, "GREATER", {}, {out: "PULSE " + c}, {})
+  let i = node(m, f"in{c}", "GAIN", {in: f"IN {c}"}, {}, {amt: f"SENS {c}"})
+  let size = node(m, f"size{c}", "RECTIFY", {}, {}, {})
+  let fall = node(m, f"fall{c}", "SLEW", {}, {}, {down: f"DECAY {c}"})
+  let half = node(m, f"half{c}", "NUMBER", {}, {}, {})
+  let p = node(m, f"pulse{c}", "GREATER", {}, {out: f"PULSE {c}"}, {})
   set(i, "amt", 2)
   set(fall, "up", 0.002)
   set(fall, "down", decay)
@@ -151,7 +151,7 @@ def detector(m, c, decay)
   wire(size, fall, 0)
   wire(fall, p, 0)
   wire(half, p, 1)
-  return {input: jack(i, 0), env: jack(cvleave(m, "env" + c, fall, "ENV " + c), 0), pulse: jack(p, 0)}
+  return {input: jack(i, 0), env: jack(cvleave(m, f"env{c}", fall, f"ENV {c}"), 0), pulse: jack(p, 0)}
 end
 
 # @module WEST 230 DETECT
@@ -162,12 +162,12 @@ def detectors230(r, name)
   role(r, "mod")
   let m = module(r, name)
   let j = {}
-  for k in range(3)
+  for k in 0..3
     let c = str(k + 1)
     let d = detector(m, c, 0.2)
-    j["in" + c] = d.input
-    j["env" + c] = d.env
-    j["pulse" + c] = d.pulse
+    j[f"in{c}"] = d.input
+    j[f"env{c}"] = d.env
+    j[f"pulse{c}"] = d.pulse
   end
   return j
 end
@@ -192,9 +192,9 @@ def comb295(r, name)
     if b[1] == 0
       kind = "BUTTER"
     end
-    let hz = node(m, "hz" + c, "HERTZ", {}, {}, {})
-    let f = node(m, "band" + c, kind, {}, {out: c + " HZ"}, {})
-    let g = node(m, "level" + c, "GAIN", {}, {}, {amt: c})
+    let hz = node(m, f"hz{c}", "HERTZ", {}, {}, {})
+    let f = node(m, f"band{c}", kind, {}, {out: f"{c} HZ"}, {})
+    let g = node(m, f"level{c}", "GAIN", {}, {}, {amt: c})
     set(hz, "hz", b[0])
     if kind == "BANDPASS"
       set(f, "q", b[1])
@@ -214,7 +214,7 @@ def comb295(r, name)
       if k == 9
         outs = {out: "ALL"}
       end
-      let s = node(m, "sum" + c, "ADD", {}, outs, {})
+      let s = node(m, f"sum{c}", "ADD", {}, outs, {})
       wire(sum, s, 0)
       wire(g, s, 1)
       sum = s
@@ -235,14 +235,14 @@ def filters291(r, name)
   let j = {}
   let first = ""
   for c in ["1", "2"]
-    let i = node(m, "in" + c, "GAIN", {in: "IN " + c}, {}, {})
-    let cv = node(m, "cv" + c, "CONTROL", {in: "F CV " + c}, {}, {})
-    let up = node(m, "up" + c, "KNOB", {}, {}, {})
-    let hz = node(m, "hz" + c, "HERTZ", {}, {}, {hz: "FREQ " + c})
-    let at = node(m, "at" + c, "Cx", {}, {}, {})
-    let width = node(m, "width" + c, "NUMBER", {}, {}, {v: "BANDW " + c})
-    let q = formula(m, "q" + c, "1 - A", {})
-    let f = node(m, "filter" + c, "SVF", {}, {out: "OUT " + c}, {mode: "MODE " + c})
+    let i = node(m, f"in{c}", "GAIN", {in: f"IN {c}"}, {}, {})
+    let cv = node(m, f"cv{c}", "CONTROL", {in: f"F CV {c}"}, {}, {})
+    let up = node(m, f"up{c}", "KNOB", {}, {}, {})
+    let hz = node(m, f"hz{c}", "HERTZ", {}, {}, {hz: f"FREQ {c}"})
+    let at = node(m, f"at{c}", "Cx", {}, {}, {})
+    let width = node(m, f"width{c}", "NUMBER", {}, {}, {v: f"BANDW {c}"})
+    let q = formula(m, f"q{c}", "1 - A", {})
+    let f = node(m, f"filter{c}", "SVF", {}, {out: f"OUT {c}"}, {mode: f"MODE {c}"})
     set(up, "lo", 1)
     set(up, "hi", 2)
     set(up, "curve", 1)
@@ -265,9 +265,9 @@ def filters291(r, name)
     wire(sound, f, 0)
     wire(at, f, 1)
     wire(q, f, 2)
-    j["in" + c] = jack(i, 0)
-    j["freq" + c] = jack(cv, 0)
-    j["out" + c] = jack(f, 0)
+    j[f"in{c}"] = jack(i, 0)
+    j[f"freq{c}"] = jack(cv, 0)
+    j[f"out{c}"] = jack(f, 0)
     first = f
   end
   return j
@@ -286,17 +286,17 @@ def interface227(r, name)
   let j = {}
   let sums = ["", ""]
   set(master, "v", 1)
-  for k in range(4)
+  for k in 0..4
     let c = str(k + 1)
-    let g = node(m, "level" + c, "GAIN", {in: "IN " + c}, {}, {amt: "LEVEL " + c})
-    let bus = node(m, "bus" + c, "NUMBER", {}, {}, {v: "BUS " + c})
-    let less = node(m, "less" + c, "KNOB", {}, {}, {})
+    let g = node(m, f"level{c}", "GAIN", {in: f"IN {c}"}, {}, {amt: f"LEVEL {c}"})
+    let bus = node(m, f"bus{c}", "NUMBER", {}, {}, {v: f"BUS {c}"})
+    let less = node(m, f"less{c}", "KNOB", {}, {}, {})
     set(less, "lo", 1)
     set(less, "hi", 0)
     set(g, "amt", 0.7)
     set(bus, "v", 0)
     wire(bus, less, 0)
-    j["in" + c] = jack(g, 0)
+    j[f"in{c}"] = jack(g, 0)
     for part in [["a", less], ["b", bus]] as side
       let to = node(m, part[0] + c, "GAIN", {}, {}, {})
       wire(g, to, 0)
@@ -304,7 +304,7 @@ def interface227(r, name)
       if k == 0
         sums[side] = to
       else
-        let s = node(m, "sum" + part[0] + c, "ADD", {}, {}, {})
+        let s = node(m, f"sum{part[0]}{c}", "ADD", {}, {}, {})
         wire(sums[side], s, 0)
         wire(to, s, 1)
         sums[side] = s
@@ -328,7 +328,6 @@ end
 # Two random voltages of module M, 0 to 1: one that wanders, a new aim RATE times a second, and one stored at each
 # pulse of TRIG, any level SPREAD (0 to 1) round the middle. Returns {fluct, stored}, their jacks
 def chance(m, trig, wanders, stores)
-  let j = {}
   let n = node(m, "n", "NOISE", {}, {}, {})
   let mid = node(m, "mid", "NUMBER", {}, {}, {})
   let d = node(m, "wander", "DRIFT", {}, {}, {rate: "RATE"})
@@ -345,8 +344,8 @@ def chance(m, trig, wanders, stores)
     wire(part[1], u, 0)
   end
   wire(mid, spread, 0)
-  wire(m.p + ".unitb", spread, 1)
-  return {noise: n, fluct: jack(cvleave(m, "fluct", m.p + ".unita", wanders), 0), stored: jack(cvleave(m, "stored", spread, stores), 0)}
+  wire(f"{m.p}.unitb", spread, 1)
+  return {noise: n, fluct: jack(cvleave(m, "fluct", f"{m.p}.unita", wanders), 0), stored: jack(cvleave(m, "stored", spread, stores), 0)}
 end
 
 # @module WEST 208 RANDOM
@@ -399,12 +398,12 @@ def dodeca212(r, name)
   wire(d.input.id, pre, 0)
   # the three envelopes, each fired by the key until another pulse is cabled; the first's pulse stores the random one
   let key = node(m, "key", "GATE", {}, {}, {})
-  for k in range(3)
+  for k in 0..3
     let c = str(k + 1)
     let ch = channel(m, c, key, 0, 0.005, 0.4, "")
-    j["trig" + c] = ch.trig
-    j["env" + c] = ch.out
-    j["peak" + c] = ch.peak
+    j[f"trig{c}"] = ch.trig
+    j[f"env{c}"] = ch.out
+    j[f"peak{c}"] = ch.peak
   end
   let c = chance(m, j.trig1.id, "WANDER", "STORED")
   let hiss = node(m, "hiss", "GAIN", {}, {out: "NOISE"}, {})
@@ -429,25 +428,25 @@ def dodeca212(r, name)
   let sum = ""
   let master = node(m, "mix", "GAIN", {}, {out: "MIX"}, {amt: "MASTER"})
   set(master, "amt", 1)
-  for k in range(3)
+  for k in 0..3
     let n = str(k + 1)
-    let off = node(m, "goff" + n, "ADD", {a: "CV " + n}, {}, {})
-    let g = node(m, "gate" + n, "LPG", {in: "G IN " + n}, {out: "G OUT " + n}, {mode: "MODE G" + n, fall: "FALL G" + n})
-    let level = node(m, "mix" + n, "GAIN", {in: "MIX " + n}, {}, {amt: "LEVEL " + n})
+    let off = node(m, f"goff{n}", "ADD", {a: f"CV {n}"}, {}, {})
+    let g = node(m, f"gate{n}", "LPG", {in: f"G IN {n}"}, {out: f"G OUT {n}"}, {mode: f"MODE G{n}", fall: f"FALL G{n}"})
+    let level = node(m, f"mix{n}", "GAIN", {in: f"MIX {n}"}, {}, {amt: f"LEVEL {n}"})
     set(g, "attack", 3)
     set(g, "fall", 300)
     set(g, "hz", 40)
     set(g, "range", 6)
     set(level, "amt", 0.5)
     wire(off, g, 1)
-    j["gin" + n] = jack(g, 0)
-    j["cv" + n] = jack(off, 0)
-    j["gout" + n] = jack(g, 0)
-    j["mix" + n] = jack(level, 0)
+    j[f"gin{n}"] = jack(g, 0)
+    j[f"cv{n}"] = jack(off, 0)
+    j[f"gout{n}"] = jack(g, 0)
+    j[f"mix{n}"] = jack(level, 0)
     if k == 0
       sum = level
     else
-      let s = node(m, "sum" + n, "ADD", {}, {}, {})
+      let s = node(m, f"sum{n}", "ADD", {}, {}, {})
       wire(sum, s, 0)
       wire(level, s, 1)
       sum = s
@@ -455,5 +454,5 @@ def dodeca212(r, name)
   end
   wire(sum, master, 0)
   return fill(j, {input: d.input, pre: jack(pre, 0), detected: d.env, pulse: d.pulse, noise: jack(hiss, 0), fluct: c.fluct, stored: c.stored,
-                  x: jack(ring, 0), y: jack(ring, 1), ring: jack(ring, 0), filter: jack(f, 0), fcv: jack(cv, 0), filtered: jack(f, 0), out: jack(master, 0)})
+    x: jack(ring, 0), y: jack(ring, 1), ring: jack(ring, 0), filter: jack(f, 0), fcv: jack(cv, 0), filtered: jack(f, 0), out: jack(master, 0)})
 end

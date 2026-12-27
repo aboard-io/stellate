@@ -106,7 +106,7 @@
     "m": "The player: 0 is DRUMS, 1 is BASS, 2 is KEYS and 3 is LEAD."
    },
    "changes": "the band, not the song",
-   "example": "band.member m=3\nband.newSong genre=\"HOUSE\"\nband.member m=3",
+   "example": "band.member member=3\nband.newSong genre=\"HOUSE\"\nband.member member=3",
    "see": [
     "band.length",
     "band.newSong"

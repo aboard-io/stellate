@@ -11,7 +11,7 @@ let genre = {
     bridge: [{chord: 6, as: "m7b5"}, {chord: 5, as: "m7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}],
   },
   form: {
-    energy: "wave", 
+    energy: "wave",
     sections: [{role: "verse", name: "Beat", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Bass in", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Keys in", bars: 8, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Trumpet", bars: 16}, {role: "break", name: "Air", bars: 8, with: ["chords", "lead"]}, {role: "solo", name: "Keys", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "chorus", name: "Trumpet", bars: 16}, {role: "outro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}],
   },
   dials: {

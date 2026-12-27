@@ -10,7 +10,7 @@
    "about": "Returns the guests who join the four players of the genre: bells on the lead and a choir on the keys.",
    "params": {},
    "returns": "a list of maps with `name`, `role`, `sound` and `theme`",
-   "example": "use \"river-form\"\nfor p in players()\n  say p.name + \", \" + p.sound + \": \" + p.theme\nend",
+   "example": "use \"river-form\"\nfor p in players()\n  say f\"{p.name}, {p.sound}: {p.theme}\"\nend",
    "see": [
     "sections",
     "genres:rulescode"

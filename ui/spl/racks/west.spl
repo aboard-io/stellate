@@ -8,11 +8,11 @@
 # @about A complex sine folded for harmonics and struck through a low-pass gate.
 use "racks"
 
-track.select t=2
+track.select track=2
 let r = rack("WEST")
 style(r, "west")
 let pan = panel(r, ["SHAPE"], [])
-design.control k=0 label="FM depth" unit="%" tip="Hold a note and turn up the modulation. Listen for new pitches around it."
+design.control knob=0 label="FM depth" unit="%" tip="Hold a note and turn up the modulation. Listen for new pitches around it."
 let osc = complex(r, "COMPLEX")
 let fold = folder(r, "FOLDER")
 let gate = lpg(r, "LPG")
@@ -36,6 +36,6 @@ patch(gate.out, r.out)
 # on the KEYS track, LIVE, and a bar to hear it by
 play(r, 400)
 patch.value key="gain" value=-0.20
-pattern.len value=16
-note.add notes=[{s: 0, n: 45, l: 2, v: 110}, {s: 3, n: 52, l: 2, v: 96}, {s: 6, n: 57, l: 2, v: 100}, {s: 8, n: 48, l: 2, v: 110}, {s: 11, n: 55, l: 2, v: 96}, {s: 14, n: 60, l: 2, v: 104}]
-say "WEST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes on " + song.tracks[2].name
+pattern.length value=16
+note.add notes=[[0, "A2", 2, 110], [3, "E3", 2, 96], [6, "A3", 2], [8, "C3", 2, 110], [11, "G3", 2, 96], [14, "C4", 2, 104]]
+say f"WEST: {len(song.micro[-1].graph.nodes)} nodes on {song.tracks[2].name}"

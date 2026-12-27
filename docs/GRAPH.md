@@ -74,14 +74,14 @@ Use Keep as yours to save changes. More lets you give it a key or throw it away.
 The same commands work at the prompt.
 
     macro.start
-    track.level t=here.track value=60
+    track.level track=here.track value=60
     macro.stop name="Softer"
     macro.run name="Softer" values={level1: 40}
     macro.key name="Softer" key="L"
 
 Control and Shift with L runs the saved text with its defaults. Give an empty key to clear it.
 Use `macro.cancel` to keep the edits without saving a script. `macro.edit` takes a name
-and the SPL text. `macro.delete` takes the name.
+and the SPL text. `macro.remove` takes the name.
 
 `here.track`, `here.notes` and `here.section` give the current track, chosen note indices and
 section. `here.tracks["BASS"]` finds a track by name. The name must be unique.

@@ -13,4 +13,4 @@ control(i, "PLACE", "Where it is struck, near the bridge or toward the middle", 
 control(i, "STIFF", "How stiff the string is: its partials pulled sharp", 0, [move("string", "stiff", 0, 2, "linear")])
 control(i, "DECAY", "How long the string rings", 0.5, [move("string", "b1", 3, 0.1, "exp")])
 keys_for(i, 28, 76)
-design.instrument inst=i
+design.instrument instrument=i

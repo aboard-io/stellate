@@ -10,15 +10,15 @@ song.init
 song.name value="SPLICE STUDY"
 song.bpm value=120
 stage(1, 2)
-track.select t=0
-track.mode v=3
-track.rename t=0 value="TAPE"
-track.level t=0 value=100
+track.select track=0
+track.mode mode=3
+track.rename track=0 value="TAPE"
+track.level track=0 value=100
 audio.sample group="GONG"
 
 # ---- three cuts: the take is two seconds, a bar, at 32,000 frames a second; a piece is a beat
 for at in [16000, 32000, 48000] as i
-  audio.clip k=i
+  audio.clip clip=i
   audio.select from=at to=at + 3200
   audio.split
 end
@@ -26,21 +26,21 @@ end
 # ---- the order changed (3 1 4 2), laid out with air between, and the third piece turned round
 # (clips are numbered in the order they play, so each move numbers them again: all four go past the end first)
 for k in [2, 0, 1, 0] as place
-  clip.move k=k at=32 + place * 8
+  clip.move clip=k at=32 + place * 8
 end
 for k in [0, 1, 2, 3]
-  clip.move k=k at=k * 8
+  clip.move clip=k at=k * 8
 end
-audio.clip k=2
-audio.edit op="REVERSE"
+audio.clip clip=2
+audio.edit what="REVERSE"
 
 # ---- the splices, in the new order, each 60 ms across
 audio.angle value=60
 for k in [0, 1, 2]
-  audio.clip k=k
+  audio.clip clip=k
   audio.join
 end
 bus.add type="HALL"
-bus.level g=0 value=70
-track.send t=0 k=0 value=20
-say "SPLICE STUDY: " + len(song.tracks[0].clips) + " PIECES OF ONE TAKE"
+bus.level bus=0 value=70
+track.send track=0 send=0 value=20
+say f"SPLICE STUDY: {len(song.tracks[0].clips)} PIECES OF ONE TAKE"

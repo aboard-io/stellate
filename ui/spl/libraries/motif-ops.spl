@@ -114,27 +114,27 @@ def motif_op_label(spec)
   let nm = o.op
   if nm == "stretch"
     if o.v < 1
-      return "squeeze ×" + motif_frac(o.v)
+      return f"squeeze ×{motif_frac(o.v)}"
     end
-    return "stretch ×" + motif_frac(o.v)
+    return f"stretch ×{motif_frac(o.v)}"
   end
   if nm == "stretchEnd"
-    return "end ×" + motif_frac(o.v)
+    return f"end ×{motif_frac(o.v)}"
   end
   if nm == "shift"
     if o.v > 0
-      return "shift →" + str(abs(o.v))
+      return f"shift →{abs(o.v)}"
     end
-    return "shift ←" + str(abs(o.v))
+    return f"shift ←{abs(o.v)}"
   end
   if nm == "swing"
-    return "swing " + str(round(o.v * 100)) + "%"
+    return f"swing {round(o.v * 100)}%"
   end
   if nm == "warp"
     if o.v > 1
-      return "drag ×" + motif_frac(o.v)
+      return f"drag ×{motif_frac(o.v)}"
     end
-    return "rush ×" + motif_frac(o.v)
+    return f"rush ×{motif_frac(o.v)}"
   end
   if nm == "dot"
     return "dotted"
@@ -152,7 +152,7 @@ def motif_op_label(spec)
     if o.v == 8
       return "quant halves"
     end
-    return "quant " + str(o.v)
+    return f"quant {o.v}"
   end
   if nm == "legato"
     return "legato"
@@ -164,10 +164,10 @@ def motif_op_label(spec)
     if o.v >= 0.99
       return "stretch overlap"
     end
-    return "stretch " + str(round(o.v * 100)) + "%"
+    return f"stretch {round(o.v * 100)}%"
   end
   if nm == "slice"
-    return "slice ×" + str(round(o.v))
+    return f"slice ×{round(o.v)}"
   end
   if nm == "gate"
     if o.v < 0.5
@@ -176,7 +176,7 @@ def motif_op_label(spec)
     return "gate on"
   end
   if nm == "vel"
-    return "vel " + str(round(o.v * 100)) + "%"
+    return f"vel {round(o.v * 100)}%"
   end
   if nm == "velRamp"
     if o.v < 0
@@ -185,10 +185,10 @@ def motif_op_label(spec)
     return "crescendo"
   end
   if nm == "prob"
-    return "chance " + str(round(o.v)) + "%"
+    return f"chance {round(o.v)}%"
   end
   if nm == "ratchet"
-    return "ratchet ×" + str(round(o.v))
+    return f"ratchet ×{round(o.v)}"
   end
   if nm == "accent"
     return "accent"
@@ -197,18 +197,18 @@ def motif_op_label(spec)
     return "glide"
   end
   if nm == "human"
-    return "humanize " + str(round(o.v * 100)) + "%"
+    return f"humanize {round(o.v * 100)}%"
   end
   if nm == "harm"
     let h_labs = {"-2": "−3rd", "-1": "−8ve", "1": "+8ve", "2": "+5th", "3": "+3rd", "4": "triad", "5": "7th"}
     let hk = str(round(o.v))
     if has(h_labs, hk)
-      return "harm " + h_labs[hk]
+      return f"harm {h_labs[hk]}"
     end
     return "harmonize"
   end
   if nm == "echo"
-    return "midi echo ×" + str(round(o.v))
+    return f"midi echo ×{round(o.v)}"
   end
   if nm == "strum"
     if o.v < 0
@@ -220,7 +220,7 @@ def motif_op_label(spec)
     return "fold 1 oct"
   end
   if nm == "stutter"
-    return "stutter ×" + str(o.v)
+    return f"stutter ×{o.v}"
   end
   if nm == "tie"
     return "tie repeats"
@@ -230,21 +230,21 @@ def motif_op_label(spec)
       return "density 0"
     end
     if o.v > 0
-      return "busier +" + str(o.v)
+      return f"busier +{o.v}"
     end
-    return "sparser " + str(o.v)
+    return f"sparser {o.v}"
   end
   if nm == "trans"
     if o.v > 0
-      return "step +" + str(o.v)
+      return f"step +{o.v}"
     end
-    return "step " + str(o.v)
+    return f"step {o.v}"
   end
   if nm == "chroma"
     if o.v > 0
-      return "+" + str(o.v) + " semi"
+      return f"+{o.v} semi"
     end
-    return str(o.v) + " semi"
+    return f"{o.v} semi"
   end
   if nm == "oct"
     let tag = "8vb"
@@ -257,22 +257,22 @@ def motif_op_label(spec)
     return tag
   end
   if nm == "invert"
-    return "invert (" + str(o.axis) + ")"
+    return f"invert ({o.axis})"
   end
   if nm == "widen"
     if o.v < 0
-      return "inverted ×" + motif_frac(-o.v)
+      return f"inverted ×{motif_frac(-o.v)}"
     end
     if o.v == 0
       return "flattened"
     end
     if o.v < 1
-      return "narrow ×" + motif_frac(o.v)
+      return f"narrow ×{motif_frac(o.v)}"
     end
-    return "wide ×" + motif_frac(o.v)
+    return f"wide ×{motif_frac(o.v)}"
   end
   if nm == "snap"
-    return "snap " + str(o.who)
+    return f"snap {o.who}"
   end
   if nm == "penta"
     return "pentatonic"
@@ -288,9 +288,9 @@ def motif_op_label(spec)
   end
   if nm == "rotp"
     if o.v > 0
-      return "rotate pitches +" + str(o.v)
+      return f"rotate pitches +{o.v}"
     end
-    return "rotate pitches " + str(o.v)
+    return f"rotate pitches {o.v}"
   end
   if nm == "sortup"
     return "sorted up"
@@ -299,13 +299,13 @@ def motif_op_label(spec)
     return "sorted down"
   end
   if nm == "shuffle"
-    return "shuffle #" + str(o.v)
+    return f"shuffle #{o.v}"
   end
   if nm == "keepevery"
-    return "every " + str(o.v)
+    return f"every {o.v}"
   end
   if nm == "dropevery"
-    return "skip every " + str(o.v)
+    return f"skip every {o.v}"
   end
   if nm == "palin"
     return "palindrome"
@@ -314,13 +314,13 @@ def motif_op_label(spec)
     return "no repeats"
   end
   if nm == "frag"
-    return str(o.part) + " ×2"
+    return f"{o.part} ×2"
   end
   if nm == "seqs"
     if o.v > 0
-      return "sequence +" + str(o.v)
+      return f"sequence +{o.v}"
     end
-    return "sequence " + str(o.v)
+    return f"sequence {o.v}"
   end
   if nm == "liquid"
     return "liquidate"
@@ -345,9 +345,9 @@ def motif_op_label(spec)
   end
   if nm == "canon"
     if o.v != 0
-      return "echo +" + str(o.delay) + " " + motif_iv_name(o.v)
+      return f"echo +{o.delay} {motif_iv_name(o.v)}"
     end
-    return "echo +" + str(o.delay)
+    return f"echo +{o.delay}"
   end
   if nm == "loop"
     return "loop to fill"

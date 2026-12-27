@@ -57,7 +57,7 @@ say inside
 ```
 
 ```result
-Line 5: NO NAME INSIDE
+Line 5: There is no name inside
 ```
 
 `if` does not make a scope. A loop does not make a separate scope either, but it ends the life of what is made in it. A name made by a loop, or by a `let` in its body, is new each time round and gone after the loop.
@@ -70,10 +70,10 @@ say last
 ```
 
 ```result
-Line 4: NO NAME LAST
+Line 4: There is no name last
 ```
 
-A `let` in a loop body cannot hide a name from outside it. The name exists already, so the message is `X IS ALREADY A NAME: SET IT WITHOUT LET`. The names after `for`, `repeat` and `as` can repeat an outer name. The outer one has its value again after the loop.
+A `let` in a loop body cannot hide a name from outside it. The name exists already, so the message is `x is already a name: set it without let`. The names after `for`, `repeat` and `as` can repeat an outer name. The outer one has its value again after the loop.
 
 Functions are in one table of their own, apart from variables. A variable and a function can have the same name. In `f(1)` the function is meant, and in `f` alone the variable.
 
@@ -98,7 +98,7 @@ Table: Order in each form
 
 ```spl alone
 def show(n)
-  say "read " + n
+  say f"read {n}"
   return n
 end
 let xs = [show(1), show(2) * show(3)]
@@ -123,11 +123,11 @@ A script does not run while the music plays. It writes the song, and the song is
 `rand`, `randint` and `pick` take their numbers from one series. The series starts at the same point in every run, so a script gives the same result each time it runs.
 
 ```spl alone
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 seed(7)
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 seed(7)
-say randint(1, 6) + " " + randint(1, 6) + " " + randint(1, 6)
+say f"{randint(1, 6)} {randint(1, 6)} {randint(1, 6)}"
 ```
 
 ```result
@@ -150,7 +150,7 @@ A script is one run, and its names are gone when it ends. At a console, each lin
 
 Two rules differ at a console. A `let` can make a name again, and a `def` can replace a function. When a line fails, what it did before the failure is kept.
 
-A console reads a whole block at once. In the Studio, write it on one line, as in `repeat 3 as i say i end`. The Studio's console keeps its session until the page is loaded again. The cells of a document are described in [About the documents](documents.md): each has its own copy of what the cells before it made.
+A console reads a whole block at once. In the Studio, write it on one line, as in `for i in 0..3 say i end`. The Studio's console keeps its session until the page is loaded again. The cells of a document are described in [About the documents](documents.md): each has its own copy of what the cells before it made.
 
 ## Limits
 
@@ -158,20 +158,21 @@ A run stops with an error when it passes one of these limits.
 
 Table: Limits of a run
 
-| Limit | Value | Message |
-| --- | --- | --- |
-| Steps | 50,000,000. At a console, 5,000,000 for each line. | `MORE THAN 50000000 STEPS` |
-| Commands | 5,000 | `MORE THAN 5000 COMMANDS` |
-| Times round a `repeat` | 1,048,576 | `REPEAT 1048576 AT MOST` |
-| Items in a list | 65,536 | `A LIST OF 65536 AT MOST` |
-| Characters in a string made with `+` | 65,536 | `A STRING OF 65536 AT MOST` |
-| Calls inside one another | 256 | `CALLS 256 DEEP AT MOST` |
-| Libraries | 128 | `128 LIBRARIES AT MOST` |
-| Depth of `copy` | 32 | None. What is deeper becomes `none`. |
-| Depth of `fill` | 32 | `FILL GOES 32 DEEP AT MOST` |
-| Lines kept from `say` | 2,000 | None. The first ones are dropped. |
+| Limit | Value |
+| --- | --- |
+| Steps | 50,000,000. At a console, 5,000,000 for each line. |
+| Commands | 5,000 |
+| Times round a `repeat` | 1,048,576 |
+| Items in a list | 65,536 |
+| Characters in a string made with `+`, `f""` or `join` | 65,536 |
+| Calls inside one another | 256 |
+| Libraries | 128 |
+| Depth of `copy` | 32 |
+| Depth of `fill` | 32 |
+| Depth of a value that is shown as text | 100 |
+| Lines kept from `say` | 2,000 |
 
-A step is one statement, or one time that a `while` works out its test. An expression has no steps of its own, but a statement inside a function that it calls does.
+A step is one statement, or one time round a loop. What a function does to a long list or text is counted too, by its length: sorting 1,000 items is some 8,000 steps. A script can therefore not hold up the page for long, whatever it does.
 
 ```text wrong
 while true
@@ -179,7 +180,7 @@ end
 ```
 
 ```result
-Line 1: MORE THAN 50000000 STEPS
+Line 1: This takes more than 50000000 steps. Is there a loop that does not end?
 ```
 
 A pattern, a note and a song have limits of their own. [Limits](limits.md) lists those.
@@ -205,7 +206,7 @@ say notename(200)
 ```
 
 ```result
-Line 2: Give a whole key number from 0 to 127. (IN PITCH, LINE 63)
+Line 2: Give a whole key number from 0 to 127. (in pitch, line 63)
 ```
 
 When the function that stopped was called by another function of its library, the number at the front is a line of the library too. Look for the call in the script by the name of the library.
@@ -222,8 +223,8 @@ The steps for sound and notes are recorded by the program in the usual way, so u
 
 ```spl alone
 let before = song.tracks[2].patterns[0]
-track.select t=2
-note.add notes=[{s: 0, n: 60}]
+track.select track=2
+note.add notes=[[0, "C4"]]
 say len(before.notes)
 say len(song.tracks[2].patterns[0].notes)
 ```

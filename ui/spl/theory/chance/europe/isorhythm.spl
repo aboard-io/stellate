@@ -9,15 +9,15 @@ let tenor = []
 let upper = []
 
 # twenty notes: the rhythm goes round five times and the tune four times
-for i in range(20)
+for i in 0..20
   let steps = long[i % 4]
-  push(tenor, tune[i % 5] + "@" + str(steps))
-  push(upper, above[i % 5] + "@" + str(steps / 2))
-  push(upper, higher[i % 5] + "@" + str(steps / 2))
+  push(tenor, f"{tune[i % 5]}@{steps}")
+  push(upper, f"{above[i % 5]}@{steps / 2}")
+  push(upper, f"{higher[i % 5]}@{steps / 2}")
 end
 
 let example = {
-name: "Isorhythm",
+  name: "Isorhythm",
   said: "talea is the rhythm, color is the tune",
   kind: "isorhythm",
   place: "France",
