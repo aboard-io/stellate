@@ -1,0 +1,49 @@
+# It turns a pin, plucks the string, and is content one turn too late. It has no ear, only a cam.
+# @title Tuning machine
+# @about It turns a pin, plucks the string, and is content one turn too late. It has no ear, only a cam.
+thing tuner v1
+  knob EVERY = 40
+  knob TWIST = 30
+  knob EACH = 40
+  knob REACH = 28
+  knob LOOSE = 0
+  knob NOISE = 35
+  knob THREES = 0
+  knob WAITS = 0
+  native tuner
+  stands 19 30 130
+  weighs 3100
+  gear 16 3.6 6 alone
+  solid cylinder 0 0 6 1.8 120
+  solid box 0 0 37 3.6 30 93
+  price 0.5
+  control EVERY "Every" choice 0 5 "" "How often it turns a pin."
+  mark EVERY 0 "Half a beat"
+  mark EVERY 20 "A beat"
+  mark EVERY 40 "Two beats"
+  mark EVERY 60 "A bar"
+  mark EVERY 80 "2 bars"
+  mark EVERY 100 "4 bars"
+  control TWIST "Turns by" linear -3 3 "quarters" "How far it turns a pin each time. To the left it lets the string down."
+  control EACH "At each" choice 1 6 "" "How often it turns one pin before it goes on to the next. One of them is always too many."
+  control REACH "Reaches" linear 12 90 "cm" "How far in front of it that is."
+  control LOOSE "Loose" linear 0 100 "%" "It comes late, each time by another amount."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  switch THREES "In threes" "It counts three where there would be four: for a waltz."
+  switch WAITS "Waits for a knock" "It goes off when something hits the table, and then winds itself up again."
+  main TWIST
+  group "When" EVERY THREES LOOSE WAITS
+  group "Wrench" TWIST EACH REACH
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle TWIST up
+  handle REACH across
+  preset "A quarter at a time" TWIST 66.7 EACH 20 EVERY 40
+  preset "Till it snaps" TWIST 100 EACH 100 EVERY 20
+  preset "Lets them down" TWIST 0 EACH 40 EVERY 40
+  when knocked "Nothing, unless it waits for one. Then it turns a pin."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns its cam."
+  when alone "A weight inside turns it with the song."

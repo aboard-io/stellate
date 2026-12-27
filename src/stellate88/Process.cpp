@@ -2506,4 +2506,30 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
     }
 }
 
+bool Engine::tabletopThrown(int track, int insert, const std::vector<float>& v, float rests) {
+    constexpr size_t MANY = 14;
+    InsertProc* p = insertOf(track, insert);
+    tabletop::Unit* u = p ? p->tabletopHand() : nullptr;
+    if (!u) return false;
+    std::vector<tabletop::Unit::Flown> l;
+    for (size_t i = 0; i + MANY <= v.size(); i += MANY) {
+        const float* q = &v[i];
+        tabletop::Unit::Flown f;
+        f.wait = std::clamp(q[0], 0.f, 30.f); f.slot = std::clamp(int(q[1]), -1, tabletop::MOST_THINGS - 1);
+        f.blow.at = { q[2], q[3], q[4] };
+        const tabletop::Vec way { q[5], q[6], q[7] };
+        const float far = tabletop::length(way);
+        if (far > 1e-3f) f.blow.way = way * (1 / far);
+        f.blow.grams = std::clamp(q[8], 0.1f, 1e4f); f.blow.speed = std::clamp(q[9], 0.f, 3000.f);
+        f.blow.sharp = std::clamp(q[10], 0.f, 1.f); f.blow.wide = std::clamp(q[11], 0.1f, 60.f); f.blow.lies = q[12]; f.blow.with = std::clamp(int(q[13]), int(tabletop::FELT), int(tabletop::STEEL));
+        f.blow.n = uint32_t(i) * 131u + uint32_t(int(q[2] * 8)) * 977u + uint32_t(int(q[3] * 8)) * 7919u;
+        l.push_back(f);
+    }
+    return u->thrown(l.data(), int(l.size()), std::clamp(rests, 0.f, 30.f));
+}
+std::vector<float> Engine::tabletopWorn(int track, int insert, int slot) {
+    if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->worn(slot);
+    return {};
+}
+
 } // namespace s88

@@ -84,6 +84,23 @@ const hand = (name, args, says) => ({ id: 'tabletop.' + name, args: { ...args, t
   gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, played_); return slot == null ? null : { slot, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; },
   run: (/** @type {any} */ c, /** @type {any} */ a) => { const i = /** @type {any} */ (M).hosts?.partOf?.(trackOf(c.s, a.t), 0) ?? -1; if (i < 0 || !M.call) return null; M.start?.(); return Promise.resolve(M.call('tabletopHand', i, 0, a.slot, name.toUpperCase(), ...says(a))).then(() => null); } });
 /** the program's genres that have a drummer */
+const plays_ = (/** @type {any} */ t) => !!T.kind(t.kind).roll, rolled_ = (/** @type {any} */ t) => plays_(t) && !!t.roll;
+const players = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, rolled_) ? ['tabletop.use', { preset: 'ruin' }] : null) };
+const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.kind(x.kind).wears && (a.slot == null || x.slot === a.slot));
+/** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
+ *  sixteenths). { t, next } or { why } */
+const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {
+  const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === a.slot)); if (!x) return { why: msg('tabletop-why-no-roll') };
+  let roll = /** @type {any} */ (null);
+  if (a.track != null) {
+    const of = c.s.tracks[a.track]; if (!of || a.track === t) return { why: msg('tabletop-why-no-track') };
+    // (a track that is muted has its roll too: it is muted so that only the piano plays it)
+    const sc = /** @type {any} */ (window).S88Score.fromSong({ ...c.s, tracks: c.s.tracks.map((/** @type {any} */ q, /** @type {number} */ k) => (k === a.track ? { ...q, mute: 0 } : q)) });
+    roll = T.punched(sc.parts.filter((/** @type {any} */ p) => p.t === a.track), { name: of.name || '', pedal: a.pedal ?? true });
+  } else roll = { name: a.name || '', notes: a.notes || [], length: a.length };
+  const next = T.acts.roll(s, { slot: x.slot, roll: { ...roll, again: a.again ? 1 : 0, ...(a.length ? { length: a.length } : {}) } }, loop(c.s)); return typeof next === 'string' ? { why: next } : { t, next };
+};
+A.tabletopCut = cutting;
 const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.filter((/** @type {any} */ g) => Object.values(M.band.drumsOf(g.name)).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
 const kept = /** @type {{ of: any, list: any[] }} */ ({ of: null, list: [] });
 A.tabletopBeats = beats;
@@ -120,7 +137,7 @@ C.about({
   'tabletop.untie.string': { tip: 'Its number, from 0. READ says them' }, 'tabletop.pattern.name': { tip: 'A genre: FUNK' },
 });
 C.defs('tabletop', [
-  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable'], icon,
+  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable', 'bpm', 'key', 'scale'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)),
@@ -131,7 +148,9 @@ C.defs('tabletop', [
       if (a.notes) state.from = 'KEYS';
       // (some tables bring something to play. A track that has notes of its own keeps them)
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
-      const ops = [...strung(c, state), ...riff, hosted(t, state)];
+      // (and the time and the key it is made for, to a song in which nothing plays yet)
+      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => O.set([k], v)) : [];
+      const ops = [...strung(c, state), ...riff, ...brings, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       return ops;
@@ -231,6 +250,37 @@ C.defs('tabletop', [
         : { things: s.things.map((/** @type {any} */ t) => `${T.called(s, t)} at ${t.x}, ${t.y}`), strings: s.strings.map((/** @type {any} */ q, /** @type {number} */ i) => `${i}: ${name(q[0])} ${q[5] ? '=' : '>'} ${name(q[2])}`), ...(tape ? { tape: c.s.tapeTable.lock === 'FREE' ? `its own time, ${Math.round(A.tapeSecs(c.s) * 10) / 10} s` : `${c.s.tapeTable.bars} bars` } : {}), 'not in time': astray(c.s).map(name) });
     } },
   act('forget', { slot: 'int?', key: 'str?' }, () => ({})),
+  // ---- the paper in a player piano, and what has become of the piano (docs/TABLE.md)
+  { id: 'tabletop.roll', args: { slot: 'int?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
+    label: () => msg('tabletop-roll'), tip: () => msg('tabletop-roll-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null && a.notes == null || !cutting(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
+    gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = cutting(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
+  // ---- thrown (ui/table/throw.js works out where it goes, the engine what is heard of it, and the song keeps where it lies)
+  act('throw', { what: 'str', slot: 'int|str?', to: 'list?', from: 'list?', way: 'list?', one: 'int?', lies: 'list?' }, () => null, { noGen: true, opts: () => T.THROWS.map((/** @type {string} */ w) => ({ label: msg('tabletop-throws-' + w), value: w })),
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const d = doing(c, 'throw', a), Throw = /** @type {any} */ (window).S88TableThrow, song = M.song; if (!d.next) return null; if (a.lies) return [O.set(['tracks', d.t, 'host', 'state'], d.next)];
+      if (!Throw.ready()) return Throw.load().then((/** @type {boolean} */ ok) => { if (!ok) throw new Error(msg('tabletop-why-no-throw')); if (M.song !== song) throw new Error(msg('tabletop-why-changed')); return C.exec('tabletop.throw', { ...a, t: d.t }); });
+      const spot = (/** @type {any} */ q, /** @type {number} */ n) => Array.isArray(q) && q.length >= n && q.every(Number.isFinite) ? q : null; const s = read(c.s, d.t), slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot, is = Throw.fly(T, s, loop(c.s), { ...(spot(a.from, 3) && spot(a.way, 3) ? {} : Throw.aim(T, s, { what: a.what, slot, to: spot(a.to, 2) })), what: a.what, ...(spot(a.from, 3) && spot(a.way, 3) ? { from: a.from, way: a.way } : {}), one: a.one, q: a.one != null ? Throw.placed(T, s, s.thrown[a.one])?.q : null });
+      const i = /** @type {any} */ (M).hosts?.partOf?.(d.t, 0) ?? -1; if (i >= 0 && M.call) M.call('tabletopThrown', i, 0, is.blows.flat(), is.secs); Throw.shown?.(is);
+      return [O.set(['tracks', d.t, 'host', 'state'], T.acts.throw(s, { ...a, slot, lies: is.rest }, loop(c.s)))];
+    } }),
+  act('gather', { one: 'int?' }, () => null, { noGen: true }),
+  act('unroll', { slot: 'int' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
+  act('tear', { slot: 'int', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
+  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('mend', { slot: 'int?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
+  act('scars', { slot: 'int?', list: 'list?' }, () => null, { ...players, noGen: true,
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list }))];
+      const i = /** @type {any} */ (M).hosts?.partOf?.(t, 0) ?? -1; if (i < 0) return null;
+      // (the engine says how it is by now, and that is written down as one edit)
+      return Promise.resolve(M.call('tabletopWorn', i, 0, slot)).then((/** @type {any} */ l) => {
+        if (M.song !== song) throw new Error(msg('tabletop-why-changed')); const list = []; for (let k = 0; k + 2 < (l?.length || 0); k += 3) list.push([T.WORN[l[k]], l[k + 1], l[k + 2]]);
+        return C.exec('tabletop.scars', { slot, list, t });
+      });
+    } }),
 ]);
 // what somebody at the table might do next
 C.hints('tabletop', (/** @type {any} */ c) => {

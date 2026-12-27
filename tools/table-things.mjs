@@ -59,8 +59,8 @@ export function parse(text, name = '') {
     else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
     else if (w === 'belt') { t.belt = [num(0), num(1), num(2), num(3)]; if (!(t.belt[3] > 0)) say('belt X Y HIGH R: where the wheel is that it goes round'); }
-    else if (w === 'gear') { // gear HOW-MANY STEP HIGH [drives]: a toothed wheel lying flat about its middle, of so many steps (a number, or the control that says) of so many cm
-      const n = Number.isFinite(+a[0]) ? +a[0] : a[0]; t.gear = { steps: n, step: num(1), high: num(2), drives: a.includes('drives'), reach: a.includes('reach') ? +a[a.indexOf('reach') + 1] : 9.2, rim: [], arbors: [] };
+    else if (w === 'gear') { // gear HOW-MANY STEP HIGH [drives | alone]: a toothed wheel lying flat about its middle, of so many steps (a number, or the control that says) of so many cm. alone: when nothing turns it, it goes by itself
+      const n = Number.isFinite(+a[0]) ? +a[0] : a[0]; t.gear = { steps: n, step: num(1), high: num(2), drives: a.includes('drives'), alone: a.includes('alone'), reach: a.includes('reach') ? +a[a.indexOf('reach') + 1] : 9.2, rim: [], arbors: [] };
       if (!(t.gear.step > 0) || !(t.gear.high > 0)) say('gear STEPS CENTIMETRES HIGH [drives] [reach CENTIMETRES]');
     } else if (w === 'arbor') { // arbor X Y RATIO: its teeth are not about its middle but here, and go by RATIO as far. As many as it has
       if (!t.gear || !(num(2) > 0)) say('arbor X Y RATIO, after gear'); else t.gear.arbors.push([num(0), num(1), num(2)]);
@@ -75,6 +75,8 @@ export function parse(text, name = '') {
       (t.takes ||= []).push({ what: a[0], name: a[1], lo: num(2), hi: num(3), unit: a[4] || '', hint: a[5] || '' }); (t.lays ||= []).push(a[0]);
       if (!a[1] || !(num(3) > num(2)) || num(3) > 127) say('takes WHAT "Name" LO HI "unit" "hint", HI 127 at the most');
     }
+    else if (w === 'roll') t.roll = true; // it plays a roll of paper by itself (Put::roll)
+    else if (w === 'wears') t.wears = true; // it can be ruined and mended (Put::worn)
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
@@ -153,7 +155,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Press\.h|PianoScale\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }

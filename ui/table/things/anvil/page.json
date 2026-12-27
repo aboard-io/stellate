@@ -1,0 +1,102 @@
+{
+  "id": "table/anvil",
+  "sentence": "A weight on a rope, wound up over a pulley for as long as it takes, and let go.",
+  "chain": {
+    "makes": "Up to forty kilos, falling",
+    "shapes": "How high it hung",
+    "stands": "Over whatever is brave enough"
+  },
+  "play": {
+    "how": "Listen to the pawl: it clicks its way up, and stops. Then it falls so as to land on the beat.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        8,
+        55,
+        4
+      ],
+      [
+        12,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "Do you wait for the note, or for the anvil?",
+  "defines": [
+    {
+      "what": "How high it hangs",
+      "listen": "A long fall, and the whole table jumps.",
+      "remove": {
+        "set": "HIGH",
+        "to": 0
+      },
+      "then": "It is put down rather than dropped.",
+      "measure": {
+        "of": "loudness of the blow",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "How heavy it is",
+      "listen": "The board cracks, and the bass goes with it.",
+      "remove": {
+        "set": "WEIGHT",
+        "to": 0
+      },
+      "then": "The strings under it go, and the board stays.",
+      "measure": {
+        "of": "how far the board is cracked",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The pawl",
+      "listen": "It clicks quicker the sooner it is due.",
+      "remove": {
+        "set": "NOISE",
+        "to": 0
+      },
+      "then": "It goes up without a word.",
+      "measure": {
+        "of": "loudness between two falls",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "One knock is enough",
+      "why": "Anything that knocks sets it off."
+    },
+    {
+      "name": "All the way up",
+      "why": "Forty kilos from as high as the crane goes."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/axe",
+      "why": "The same intention, with an edge."
+    },
+    {
+      "id": "table/boot",
+      "why": "It can wake this one."
+    }
+  ],
+  "history": "An anvil has been an instrument in the opera house since the 1850s. There it is hit. Here it does the hitting.",
+  "care": "Do not stand there."
+}

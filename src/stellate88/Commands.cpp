@@ -440,6 +440,20 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         command({ C::TableHand, track, slot | thing << 8, act, key << 10 | int(std::clamp(D(5, 0.5), 0., 1.) * 1000), 0, float(std::clamp(D(6, 0.6), 0., 1.)) });
         return true;
     }
+    if (cmd == "tabletopThrown") { // (track, insert, blows, seconds until it lies still) -> bool. A blow is 14 numbers: seconds from now, the slot it meets or -1, where x y z, which way x y z, grams, cm a second, how sharp, how wide, at what angle it lies, tabletop::With
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255 || a[2].size() > 128 * 14) return false;
+        std::vector<float> way;
+        for (const Json& q : a[2].items()) { const float v = float(q.num(0)); if (!std::isfinite(v)) return false; way.push_back(v); }
+        return eng->tabletopThrown(track, slot, way, float(D(3, 0)));
+    }
+    if (cmd == "tabletopWorn") { // (track, insert, slot) -> [what, which, how ...]: how worn a thing on the Table is by now, to be written down in the song (Put::worn)
+        Json out = Json::array();
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
+        for (float v : eng->tabletopWorn(track, slot, I(2, -1))) out.push(double(v));
+        return out;
+    }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
         // (slot: the insert it is, or the name of its module in the track's rack)
         const bool rack = a[1].isString();

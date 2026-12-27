@@ -357,6 +357,8 @@ public:
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
     StatusLook status() const;
     double sampleRate() const { return sr; }
+    std::vector<float> tabletopWorn(int track, int insert, int slot); // how worn a thing on the Table is by now (Put::worn, in threes)
+    bool tabletopThrown(int track, int insert, const std::vector<float>& way, float rests); // what is thrown there (Commands.cpp says the numbers)
     // ---- the message thread, of the song handed over last: a track's row of inserts, where they stand (InsertPlace.h)
     int insertCount(int t) const { return int(rows.track[size_t(t)].size()); }
     const InsertPlace* insertPlace(int t, int k) const { const Row& r = rows.track[size_t(t)]; return k >= 0 && k < int(r.size()) ? r[size_t(k)].get() : nullptr; }

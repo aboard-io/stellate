@@ -62,7 +62,7 @@ function make(o) {
     /** what was done to an instrument, for its panel: each by name, and the one in hand with how much and where */
     set(t, { btn, set, byDrag }) {
       const k = T.kind(t.kind), list = t.lies, one = Math.min(picked, list.length - 1), x = list[one], what = x && k.takes.find(q => q.what === x[0]), unit = v => Math.round(v) + (what.unit ? ' ' + what.unit : '');
-      const add = at => P.menu(at, k.takes.map(q => ({ label: q.name, about: q.hint, go: () => { const free = [50, 30, 70, 20, 80, 40, 60, 10, 90].find(n => !list.some(l => Math.abs(l[2] - n) < 4)) ?? 50; picked = list.length; run('tabletop.lay', { slot: t.slot, what: q.what, key: q.lo + (q.hi - q.lo) * 0.45, along: free }); } })), { label: msg('tabletop-do-to') });
+      const add = at => P.menu(at, k.takes.map(q => ({ label: q.name, go: () => { const free = [50, 30, 70, 20, 80, 40, 60, 10, 90].find(n => !list.some(l => Math.abs(l[2] - n) < 4)) ?? 50; picked = list.length; run('tabletop.lay', { slot: t.slot, what: q.what, key: q.lo + (q.hi - q.lo) * 0.45, along: free }); } })), { label: msg('tabletop-do-to') });
       const e = set(msg('tabletop-done-to'), ...list.map((q, i) => btn(said(t, q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
         btn(msg('tabletop-do-to'), 'plus', add, { menu: true, k: 'lay', off: list.length >= T.LAID }),
         x ? byDrag(what.name, x[1], what.lo, what.hi, unit, (key, g) => run('tabletop.carry', { slot: t.slot, one, key }, g), { def: (what.lo + what.hi) / 2, about: what.hint }) : null,

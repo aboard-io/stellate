@@ -6375,6 +6375,72 @@ tabletop-leans-nothing = Nothing stands at the end of its rod.
 tabletop-strikes-with = Struck { $high }
 tabletop-clear = Take all out
 tabletop-other = Others
+tabletop-roll = Cut a roll
+tabletop-roll-tip = Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
+tabletop-roll-track = From a track
+tabletop-roll-file = From a MIDI file
+tabletop-unroll = Take the roll out
+tabletop-unroll-tip = Take the paper out of the piano.
+tabletop-tear = Tear it
+tabletop-tear-tip = Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
+tabletop-tear-off = Tear it off here
+tabletop-wear = Wear it
+tabletop-wear-tip = Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+tabletop-mend = Mend everything
+tabletop-mend-tip = New strings, new felt, three legs, a whole board, and paper without a tear.
+tabletop-scars = Keep the damage
+tabletop-scars-tip = The song begins with the piano as it is now.
+tabletop-throw = Throw
+tabletop-throw-tip = Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+tabletop-throw-one = Throw: { $what }
+tabletop-throws-brick = Brick
+tabletop-throws-ball = Tennis ball
+tabletop-throws-coin = Coin
+tabletop-throws-mallet = Mallet
+tabletop-throws-axe = Axe
+tabletop-gather = Pick everything up
+tabletop-gather-tip = Take away what was thrown.
+tabletop-why-no-throw = It cannot be thrown: its physics did not load.
+tabletop-the-roll = Its roll
+tabletop-ruin = What is left of it
+tabletop-whole = Nothing is broken.
+tabletop-roll-holes = { $name }, { $count ->
+    [one] 1 hole
+   *[other] { $count } holes
+}
+tabletop-roll-held = The paper is held
+tabletop-roll-goes = The paper goes { $rate }
+tabletop-worn-string = A string gone
+tabletop-worn-tune = Out of tune
+tabletop-worn-fray = Frayed
+tabletop-worn-felt = Bare hammer
+tabletop-worn-damper = Damper gone
+tabletop-worn-hammer = Hammer gone
+tabletop-worn-crack = Cracked board
+tabletop-worn-leg = A leg gone
+tabletop-worn-wire = A loose wire
+tabletop-left-strings = { $count ->
+    [one] 1 string gone
+   *[other] { $count } strings gone
+}
+tabletop-left-hammers = { $count ->
+    [one] 1 hammer gone
+   *[other] { $count } hammers gone
+}
+tabletop-left-dampers = { $count ->
+    [one] 1 damper gone
+   *[other] { $count } dampers gone
+}
+tabletop-left-legs = { $count ->
+    [one] 1 leg gone
+   *[other] { $count } legs gone
+}
+tabletop-left-board = The board is cracked by { $much }
+tabletop-why-no-roll = It takes no roll of paper
+tabletop-why-no-paper = There is no paper in it
+tabletop-why-no-notes = There are no notes to cut
+tabletop-why-all-torn = There is hardly any paper left to tear
+tabletop-why-no-wear = Nothing on it wears out
 tabletop-why-no-strings = It has no strings to lay things on
 tabletop-why-strings-full = No more fits on its strings
 tabletop-why-nothing-lies = Nothing lies there

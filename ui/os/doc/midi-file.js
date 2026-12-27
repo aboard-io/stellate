@@ -2,7 +2,8 @@
 // here, and a score a file. Also used by the export's worker (ui/export-worker.js), so it asks for nothing else. Defines window.S88MidiFile.
 //   is(bytes)              true when it is one (MThd, or one inside a RIFF)
 //   read(bytes, name)      a score: formats 0, 1 and 2, running status, tempos, time and key signatures, names, lyrics (karaoke files' too),
-//                          markers, programs, drums on channel 10, volume, pan, expression, sends, bends, pressure; the pedal as longer notes
+//                          markers, programs, drums on channel 10, volume, pan, expression, sends, bends, pressure; the pedal as longer notes,
+//                          and as it went on its part: pedal [[t, 1 or 0]]
 //   write(score)           the file, format 1, 960 ticks to a quarter note
 //   split(score)           [{name, bytes}], a file for each part, each with the tempo and the metre
 //   file(tracks, end)      tracks of events { at (ticks), b: bytes, o: an order among events at one tick } as a file
@@ -105,7 +106,7 @@ X.read = (bytes, file = '') => {
     const vol = line(7), exp = line(11), both = [...new Set([...vol, ...exp].map(x => x[0]))].sort((a, b) => a - b).map(t => [t, Math.round(last(vol, t, vol.length ? vol[0][1] : 100) * last(exp, t, 127) / 127)]), moves = /** @type {Record<string, number[][]>} */ ({});
     for (const [dst, l] of /** @type {[string, number[][]][]} */ ([['LEVEL', both], ['PAN', line(10)], ['CUTOFF', line(74)], ['RESONANCE', line(71)], ['DECAY', line(75)], ['SEND C', line(91)], ['SEND B', line(93)], ['SEND A', line(94)]])) { const v0 = at(l), later = l.filter(x => x[0] > t0 + 1e-6 && x[0] < close); if (v0 != null && later.some(x => x[1] !== v0)) moves[dst] = [[0, v0], ...later]; }
     if (!p.drums) for (const n of p.notes) { const b = during(c.bend, n.t, n.d), z = during(c.key.get(n.n) || c.press, n.t, n.d); if (b) n.b = b; if (z) n.p = z; }
-    return { id: 'p' + i, trk: p.trk, port: q.port, bank: (at(line(0)) || 0) * 128 + (at(line(32)) || 0), name, program: p.drums && p.program < 0 ? 0 : p.program, drums: p.drums, level: at(both), pan: at(line(10)), sends: [at(line(94)), at(line(93)), at(line(91))], moves, notes: p.notes };
+    return { id: 'p' + i, trk: p.trk, port: q.port, bank: (at(line(0)) || 0) * 128 + (at(line(32)) || 0), name, program: p.drums && p.program < 0 ? 0 : p.program, drums: p.drums, level: at(both), pan: at(line(10)), ...(c.pedal.some((/** @type {number[]} */ q) => q[1]) ? { pedal: c.pedal } : {}), sends: [at(line(94)), at(line(93)), at(line(91))], moves, notes: p.notes };
   });
   // Our own files keep an explicit link even if the hands cross or have been renamed.
   // The track number includes the conductor. A split file has no other track to point to.

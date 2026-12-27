@@ -1,0 +1,53 @@
+# A cam lifts an axe and lets it go. Each time it has moved along a little.
+# @title Axe
+# @about A cam lifts an axe and lets it go. Each time it has moved along a little.
+thing axe v1
+  knob EVERY = 50
+  knob AT = 0
+  knob FORCE = 45
+  knob REACH = 28
+  knob STEP = 20
+  knob LOOSE = 0
+  knob NOISE = 45
+  knob THREES = 0
+  knob WAITS = 0
+  native axe
+  stands 27 19 132
+  weighs 9000
+  gear 16 3.6 6 alone
+  solid cylinder 0 0 6 2 120
+  solid box 0 0 45 27 4.4 87
+  price 0.6
+  control EVERY "Every" choice 0 6 "" "How often it comes down."
+  mark EVERY 0 "A beat"
+  mark EVERY 16.7 "Two beats"
+  mark EVERY 33.3 "A bar"
+  mark EVERY 50 "2 bars"
+  mark EVERY 66.7 "4 bars"
+  mark EVERY 83.3 "8 bars"
+  mark EVERY 100 "16 bars"
+  control AT "When" linear 0 100 "%" "How far through that time it comes down."
+  control FORCE "Force" exp 150 1500 "cm/s" "How fast it lands. A kilo and a half of steel."
+  control STEP "Moves on" linear 0 12 "cm" "How much further along it lands next time. At the end of its rail it comes back."
+  control REACH "Reaches" linear 12 90 "cm" "How far in front of it that is."
+  control LOOSE "Loose" linear 0 100 "%" "It comes late, each time by another amount."
+  control NOISE "Its own noise" linear 0 100 "%" "How loud its iron is."
+  switch THREES "In threes" "It counts three where there would be four: for a waltz."
+  switch WAITS "Waits for a knock" "It goes off when something hits the table, and then winds itself up again."
+  main FORCE
+  group "When" EVERY AT THREES LOOSE WAITS
+  group "Blow" FORCE REACH STEP
+  group "Sound" NOISE
+  out "Its iron"
+  belt 0 0 13 1.6
+  handle FORCE up
+  handle REACH across
+  preset "Every two bars" EVERY 50 FORCE 45 STEP 20 LOOSE 0 WAITS 0
+  preset "Chops the parsley" EVERY 0 FORCE 0 STEP 8 LOOSE 0 WAITS 0
+  preset "Means it" EVERY 50 FORCE 90 STEP 40 LOOSE 0 WAITS 0
+  preset "Startled" WAITS 100 FORCE 60 STEP 30
+  when knocked "Nothing, unless it waits for one. Then it comes down."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt or a wheel turns its cam, and says how often it falls."
+  when alone "A weight inside turns it with the song."

@@ -224,6 +224,7 @@
     "S88Melody",
     "S88MelodyStyles",
     "S88TableSolid",
+    "S88TableThrow",
     "S88TableStarts",
     "S88TableThings"
    ],
@@ -259,6 +260,7 @@
     "drone-voices.js",
     "table/things.js",
     "table/solid.js",
+    "table/throw.js",
     "west-distributor-dsp.js",
     "synthbook-pages.js",
     "new-school.js",

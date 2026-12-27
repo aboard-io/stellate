@@ -45,7 +45,7 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
-| `gear COUNT 3.6 17` | it is a toothed wheel lying flat: how many steps round (a number, or a dial that says), how many centimetres a step is, how high it stands. 3.6 for all of them, so their teeth fit. `drives` at the end: it turns the others and is turned by none |
+| `gear COUNT 3.6 17` | it is a toothed wheel lying flat: how many steps round (a number, or a dial that says), how many centimetres a step is, how high it stands. 3.6 for all of them, so their teeth fit. `drives` at the end: it turns the others and is turned by none. `alone`: it has a weight inside, so it goes by itself and takes plain wheels round with it, and it gives way to a drive |
 | `gear … reach 4.5` | what stands at its rim is at least so far out; 9.2 if you leave it out |
 | `arbor X Y RATIO` | the gear stands here and not in the middle, and its rim goes by RATIO as far. As many as it has: a wheel that stands at another one changes its speed. `t.rim.arbors` has them for the drawing |
 | `solid … rim` | X is measured from the wheel's rim (from 9.2 cm at the least), so it moves out as the wheel grows |
@@ -57,6 +57,8 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `takes hole "Hole" 2 12 "mm" "…"` | something that can be put in, on or through it, and how much of it: see [An instrument on the Table](#an-instrument-on-the-table) |
 | `faces 270` | how it is turned when it is put there |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
+| `roll` | it plays a roll of paper: `t.roll` in the song and in the drawing |
+| `wears` | it can be broken and mended: `t.worn` in the song, `w.me()` at the start, and `worn(to, most)` says what is broken now |
 | `only one` | a table has one of these at most |
 | `when knocked "…"` | the five questions |
 
@@ -155,7 +157,7 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 - An instrument that answers nothing is not left out. The blow comes to it as a loose body of that weight and speed (`meets`) and as a
   knock (`knocked`). Whatever a marble can play, a mallet can.
 - For scale: a soft felt mallet is 12 g at 100 cm a second (0.006 J), a hard stick 25 g at 300 (0.1 J), an axe 900 g at 500 (11 J), an
-  anvil from the ceiling 9 kg at 400 (72 J). Below about a twentieth of a joule nothing should break.
+  anvil from the ceiling 9 kg at 400 (72 J). Below about a twentieth of a joule hardly anything should wear, and nothing should break at once.
 
 **Wear** belongs to whoever has it. Three rules, so that all of it feels like one table:
 
@@ -164,6 +166,13 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 2. It goes in steps that a person can see and hear: sound, out of tune, frayed, gone.
 3. A dial `WEAR` says how easily: 0 is never. `tabletop.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
    is not what it was, stand as you stood at the start.
+
+### A machine
+
+`src/stellate88/table/Machine.h` has what the five of them share. `machine::Works` is asked for the next stroke from the wheel's rim, never from a
+counter, so a jump finds it with its arm where it would have been: `EVERY`, `AT`, `THREES`, `LOOSE` and `WAITS` are its dials. `works.step(w, every, at, loose, waits, f)` calls `f`
+as the blow lands. The tower is `K.tower(r, top, belt)`, and `t.stroke(secs)` is 1 with the arm up and 0 as it lands. `tests/table/machines.mjs` puts a machine beside
+a piano. What a machine reaches with may pass over an instrument, so it is no `solid`; `tests/table/solid.test.mjs` has a list of those.
 
 `tests/table/blows.test.mjs` hits every thing on the Table with every kind of blow. Yours is in it as soon as its folder is there.
 
