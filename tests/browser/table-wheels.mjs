@@ -48,7 +48,7 @@ try {
 
     // ---- a dial drawn over its whole way leaves nothing behind
     await use('drone-clock'); await p.evaluate(() => { S88.start(); S88.play(); }); const slot = (await state()).things.find(t => t.kind === 'singwheel').slot, parts = () => p.evaluate(() => S88Table.page.stand.parts()), before = await parts();
-    await p.evaluate(async slot => { document.querySelector('.tb-stage').scrollIntoView(); for (let v = 0; v <= 100; v += 2) { S88C.exec('tabletop.set', { slot, key: 'LEATHER', value: v }, { merge: 'x' }); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } }, slot); const most = await parts(); await p.waitForTimeout(9000); const after = await parts(); check(after <= before + 6, `${before} parts, ${most} while it was drawn, ${after} after`);
+    await p.evaluate(async slot => { document.querySelector('.tb-stage').scrollIntoView(); for (let v = 0; v <= 100; v += 2) { S88C.exec('tabletop.set', { slot, key: 'LEATHER', value: v }, { merge: 'x' }); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } }, slot); const most = await parts(); await p.waitForFunction(n => S88Table.page.stand.parts() <= n, before + 6, { timeout: 150000 }).catch(() => {}); const after = await parts(); /* (what is asked for no more goes after 240 frames, however slow they are) */ check(after <= before + 6, `${before} parts, ${most} while it was drawn, ${after} after`);
     await p.close();
   }
   assert.deepEqual(faults, []); assert.deepEqual(errors, []);
