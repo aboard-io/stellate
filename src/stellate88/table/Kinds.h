@@ -24,6 +24,7 @@
 #include "Marbles.h"
 #include "Marimba.h"
 #include "Needleplate.h"
+#include "Sheet.h"
 #include "Pegwheel.h"
 #include "Pendulum.h"
 #include "PreparedPiano.h"
@@ -248,6 +249,12 @@ inline const Solid needleplate_parts[] = {
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
 };
+inline const Solid paper_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 2.f },
+    { Solid::CYLINDER, 1.6f, -14.6f, 2.f, 1.f, 104.f },
+    { Solid::CYLINDER, 1.6f, 14.6f, 2.f, 1.f, 104.f },
+    { Solid::BOX, 0.f, 0.f, 74.f, 2.4f, 28.f, 28.f },
+};
 inline const Solid pegwheel_parts[] = {
     { Solid::CYLINDER, 8.2f, 0.f, 0.f, 7.4f, 14.f },
     { Solid::BOX, 17.4f, 0.f, 0.f, 2.4f, 4.f, 13.f },
@@ -438,7 +445,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 40;
+constexpr int KINDS = 41;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -490,6 +497,8 @@ inline const Kind KIND[KINDS] = {
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f } },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr },
+    { "paper", dials::paper::LIST, 7, 16.f, 34.f, 108.f, 2600.f, 1, 1,
+      paper_parts, 4, []() -> Thing* { return new Sheet(); } },
     { "pegwheel", dials::pegwheel::LIST, 9, 36.f, 19.f, 17.f, 1500.f, 0, 1,
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
