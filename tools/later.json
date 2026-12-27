@@ -170,7 +170,6 @@
   "daw-settings.js",
   "daw-grid.js",
   "daw-parts.js",
-  "kit/model-pictures.js",
   "daw-notes.js",
   "daw-note-record.js",
   "daw-note-hands.js",

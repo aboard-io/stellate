@@ -26,7 +26,7 @@ const db = v => 20 * Math.log10(Math.max(1e-6, v));
 const KIND = {};
 for (const [kind, names] of Object.entries({
   taps: 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|CLOUD|WEATHER',
-  decay: 'HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX',
+  decay: 'VERBLAB|HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX',
   response: 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
   transfer: 'FUZZLAB|DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
   level: 'LIMITLAB|COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
@@ -212,6 +212,15 @@ const MEASURE = {
     const n = 200, most = 6, y = play('click', i => (i === 0 ? 0.5 : 0), most), N = y.L.length, W = 512, M = Math.floor(N / W);
     const all = new Float64Array(M), top = new Float64Array(M); let zl = 0, zr = 0; const k = 1 - Math.exp(-TAU * 3000 / SR);
     for (let j = 0; j < M; ++j) for (let i = j * W; i < (j + 1) * W; ++i) { zl += k * (y.L[i] - zl); zr += k * (y.R[i] - zr); const a = y.L[i] - zl, b = y.R[i] - zr; all[j] += y.L[i] ** 2 + y.R[i] ** 2; top[j] += a * a + b * b; }
+    const low = u.type==='VERBLAB' ? new Float64Array(M) : null;
+    if(low) {
+      const k=1-Math.exp(-TAU*300/SR);
+      let l=0,r=0;
+      for(let i=0;i<M*W;i++) {
+        l+=k*(y.L[i]-l); r+=k*(y.R[i]-r);
+        low[Math.floor(i/W)]+=l*l+r*r;
+      }
+    }
     // (a mix that keeps the dry click: read from after it)
     const wet = (u.mix != null && u.mix >= 100) ? 0 : 1; let peak = 0; for (let j = wet; j < M; ++j) peak = Math.max(peak, all[j]);
     if (!(peak > 0)) return { secs: 1, all: [], top: [], t60: 0 };
@@ -219,7 +228,7 @@ const MEASURE = {
     const t60 = (last + 1) * W / SR, secs = [0.25, 0.5, 1, 2, 3, 4, 6].find(s => s >= t60) || most;
     const col = e => Array.from({ length: n }, (_, c) => { const a = Math.floor(c * secs * SR / W / n), b = Math.max(a + 1, Math.floor((c + 1) * secs * SR / W / n)); let m = 0; for (let j = a; j < b && j < M; ++j) if (j >= wet) m = Math.max(m, e[j]); return Math.max(-60, 10 * Math.log10(Math.max(1e-12, m / peak))); });
     let start = wet; while (start < M && all[start] < peak * 1e-3) ++start;
-    return { secs, all: round3(col(all)), top: round3(col(top)), t60: Math.round(t60 * 100) / 100, pre: Math.round(start * W / SR * 1000), endless: t60 >= most - 0.05 };
+    return { secs, all: round3(col(all)), ...(low && {low:round3(col(low))}), top: round3(col(top)), t60: Math.round(t60 * 100) / 100, pre: Math.round(start * W / SR * 1000), endless: t60 >= most - 0.05 };
   },
   response(play, u, job, R) {
     const free = { FLANGER: [0, 40], PHASER: [0, 30], BBD: [2, 60], FORMANT: [3, null] }[u.type], beats = R, F = 4096; let bpm = job.bpm;

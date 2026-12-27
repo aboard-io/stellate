@@ -129,7 +129,7 @@ int main() {
                 echo->process(p.data(),impulse,zero,a,b,block,{});
                 for(int j=0;j<block;j++) {
                     assert(!b[j]);
-                    if(a[j]>.1f) first=i+j;
+                    if(first<0 && a[j]>.001f) first=i+j;
                 }
                 assert(echo->waiting());
             }
@@ -152,6 +152,67 @@ int main() {
         }
         assert(!echo->waiting());
         std::printf("ok   %d Hz flat, matched Isolator, dynamic sections, late impulse, 16 moving heads and sleep\n",sr);
+    }
+    for(int sr:{44100,48000,96000,192000}) {
+        auto fx=fxl::makeLab(INS_VERBLAB);
+        fx->prepare(sr);
+        InsertSlot slot;
+        slot.type=INS_VERBLAB;
+        auto run=[&](Params& p,int blocks,int audio) {
+            fx->reset();
+            std::copy(p.begin(),p.end(),slot.p);
+            fx->provision(slot);
+            double power=0;
+            float zero[256]{};
+            for(int i=0;i<blocks;i++) {
+                const int sizes[]={1,16,63,128,256};
+                int n=sizes[i%5];
+                fx->process(p.data(),i<audio?l:zero,i<audio?r:zero,a,b,n,{});
+                for(int j=0;j<n;j++) {
+                    assert(std::abs(a[j])<=8 && std::abs(b[j])<=8);
+                    if(audio==blocks || i>blocks/2) power+=a[j]*a[j]+b[j]*b[j];
+                }
+            }
+            return power;
+        };
+        auto p=start(INS_VERBLAB);
+        int length=sr/100;
+        for(int j=0;j<12;j++) {
+            p[4]=float(std::round(j*100./11));
+            p[9]=0; // no early path to mask a silent tank
+            assert(run(p,12,0)==0);
+            assert(run(p,length,length)>1e-8);
+        }
+        if(sr==48000) {
+            p[4]=91;
+            for(int i=0;i<=5;i++) {
+                p[53]=i*20;
+                if(i==5) {
+                    slot.irData=std::make_shared<std::vector<float>>(std::initializer_list<float>{1,0,.4f});
+                    slot.irRate=48000;
+                }
+                assert(run(p,length,0)==0);
+                assert(run(p,length,length)>1e-8);
+            }
+        }
+        p=start(INS_VERBLAB);
+        p[9]=p[14]=0;
+        assert(run(p,length,5)>0);
+        p[8]=0;
+        assert(run(p,length,5)==0);
+        p[9]=11;
+        assert(run(p,length,length)>0);
+        p[9]=p[14]=11;
+        assert(lab::cost(slot.type,p.data())>1536);
+        p=start(INS_VERBLAB);
+        p[19]=67; p[20]=100; p[24]=78;
+        assert(run(p,3*length,length/3)>1e-5);
+        p[20]=0;
+        float zero[256]{};
+        for(int i=0;i<sr*4;i+=256) fx->process(p.data(),zero,zero,a,b,256,{});
+        for(int i=0;i<256;i++) assert(std::abs(a[i])+std::abs(b[i])<1e-7);
+        assert(!fx->waiting());
+        std::printf("ok   %d Hz twelve spaces, separate walls and tail, freeze and release\n",sr);
     }
     auto edited=fxl::makeLab(INS_FUZZLAB), reference=fxl::makeLab(INS_FUZZLAB);
     edited->prepare(48000); reference->prepare(48000);

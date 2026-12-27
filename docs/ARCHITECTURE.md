@@ -266,7 +266,7 @@ A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/
 
 ### Effect labs
 
-The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. See [the folding notes](EFFECT-LABS.md#the-five-shipping-labs).
+The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. See [the folding notes](EFFECT-LABS.md#the-six-shipping-labs).
 
 ## Layered sounds
 

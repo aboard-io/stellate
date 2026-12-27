@@ -17,7 +17,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
   const mix=sheet.presets[2].mix;
-  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16}[type]);
+  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16,VERBLAB:24}[type]);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);
   assert.equal(get().mix,mix);
   assert.deepEqual(get().p,test);
@@ -41,6 +41,15 @@ for (const type of Object.keys(M.LABS)) {
   assert.ok(D.load(JSON.parse(doc)));
   assert.deepEqual(get().p,test);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:x.p,mix:x.mix}),false);
+  if(type==='VERBLAB') {
+    const p=x.p.slice();
+    p[4]=91; p[53]=100;
+    assert.notEqual(C.exec('insert.lab',{...at,type,p,ir:'Hallway'}),false);
+    assert.equal(B.decode(type,B.encode(get())).ir,'Hallway');
+    assert.equal(defs.snapshot(get()).ir,'Hallway');
+    D.undo();
+    assert.deepEqual(get().p,x.p);
+  }
   // Run the real board handlers, with a small element tree in place of a browser.
   const shown=[], h=(tag,attrs,...children)=>({tag,...attrs,children,classList:{toggle(){}},
     append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
@@ -251,18 +260,23 @@ for (const type of Object.keys(M.LABS)) {
 }
 // The menu is smaller, the stored type and all its settings survive.
 const rack=window.S88RackCase.shelves({case:{}},{all:[],song:M.song});
-for (const name of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','FIR ECHO','CLOUD','MAIL ECHO','PING-PONG II','DRIVE']) {
-  assert.equal(M.offeredInserts().some(x=>x.name===name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','DRIVE'].includes(name),name);
-  assert.equal(rack.some(x=>x.title==='EURO '+name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','DRIVE'].includes(name),name);
+for (const name of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','ROOM','PLATE','HALL','SHIMMER','GATED','SPRING','TANK','HALL 16','REVERSE','SHOEBOX','MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','FIR ECHO','CLOUD','MAIL ECHO','PING-PONG II','DRIVE']) {
+  assert.equal(M.offeredInserts().some(x=>x.name===name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','DRIVE'].includes(name),name);
+  assert.equal(rack.some(x=>x.title==='EURO '+name),['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','DRIVE'].includes(name),name);
 }
-for (const type of ['MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','PING-PONG II','MAIL ECHO','CLOUD','FIR ECHO']) {
+for (const type of [...M.verbTypes,'MULTIMODE','SURGICAL EQ','ECHO','PING-PONG','TAPE ECHO','PING-PONG II','MAIL ECHO','CLOUD','FIR ECHO']) {
   const old=M.insert(type==='MULTIMODE'?{type,mode:29,p:[62,30,40,33]}:{type});
   assert.ok(D.load(song({inserts:[old]})));
   assert.deepEqual(M.song.tracks[0].inserts[0],old);
   assert.ok(window.S88RackFx.of(type));
   if(!['SURGICAL EQ','MULTIMODE'].includes(type)){
     const next=M.delayRecipe(old);
-    assert.equal(next.type,'DELAYLAB');
+    assert.equal(next.type,M.verbTypes.includes(type)?'VERBLAB':'DELAYLAB');
+    if(next.type==='VERBLAB') {
+      assert.equal(M.verbTypes[Math.round(next.p[4]*.11)],type);
+      assert.equal(next.p[54],100);
+      assert.deepEqual(next.p.slice(55,59),old.p.map((v,k)=>type==='SPRING'&&!k?50*v:v));
+    }
     assert.equal(next.mix,old.mix);
     assert.ok(next.p.every(Number.isFinite));
     assert.equal(M.delayRecipe(next),next);

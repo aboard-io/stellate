@@ -1169,7 +1169,16 @@
       "uses": [],
       "exports": [
         "blend",
-        "path"
+        "path",
+        "space"
+      ]
+    },
+    "labs/verblab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
       ]
     },
     "lesson": {
@@ -5555,6 +5564,7 @@
       "mix",
       "on",
       "labClock",
+      "ir",
       "recall"
     ],
     "insert.lay": [

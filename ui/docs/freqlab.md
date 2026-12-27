@@ -6,7 +6,7 @@ Freqlab cuts or lifts parts of a sound. Use up to eight sections in a row. Each 
 
 ## Purpose
 
-Start with **Clear mud** on a crowded guitar. It takes out 1.5 dB around 280 Hz. Raise **Amount** to find the part that hides the notes, then bring it back until the guitar still has some body. For a ringing sweep, try [Filterlab](filterlab.md).
+Start with **Clear mud** on a crowded guitar. It takes out 3.5 dB around 280 Hz. Raise **Amount** to find the part that hides the notes, then bring it back until the guitar still has some body. For a ringing sweep, try [Filterlab](filterlab.md).
 
 ## Editing the curve
 

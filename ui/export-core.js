@@ -359,7 +359,19 @@ async function render(eng, job, io = {}) {
   };
   // A silent gap before a late tap is still part of the performance.
   // The longest reachable read includes the pitch splice. Honour the user's cap.
-  const gap = JSON.stringify(job.song).includes('DELAYLAB') ? rate*6.05 : rate/2;
+  let waiting=.5;
+  // Include alternate kits and rack configurations. Only a recording can
+  // leave an eight-second hole. A normal room keeps the usual quiet cutoff.
+  JSON.stringify(job.song, (key,x) => {
+    if(x==='DELAYLAB') waiting=Math.max(waiting,6.05);
+    if(x?.type==='VERBLAB' || x?.lab==='VERBLAB') {
+      const p=x.p;
+      if(p?.[53]>=90 && Math.round(p[4]*.11)===10) waiting=9.1;
+      else if(p?.[7]>=100/12 || x.lab==='VERBLAB') waiting=Math.max(waiting,1.6);
+    }
+    return x;
+  });
+  const gap=rate*waiting;
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)

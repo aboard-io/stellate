@@ -28,6 +28,7 @@ Need kb(double n, double piece, double sr) { return { size_t(n * longer(sr) * KB
 Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
+        if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
         if(lab::blockOf(type)==lab::Block::filter) {
@@ -122,6 +123,21 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (insertSendFx(t) != FX_OFF) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
+    if(t==INS_VERBLAB) {
+        switch(int(lab::norm(s.p[4])*11+.5)) {
+        case 5: n+=sendNeed(FX_REVERSE,sr); break;
+        case 6: n+=packNeed(INS_SPRING,sr); break;
+        case 8: case 9: n+=kb(320,45,sr); break;
+        case 11: n+=kb(212,0,sr); break;
+        case 10: {
+            auto ir=s;
+            ir.mode=int(lab::norm(s.p[53])*5+.5);
+            n+=convolverNeed(ir,sr);
+            if(ir.mode<3) n.brief+=size_t(4*sr)*sizeof(float);
+            break;
+        }
+        }
+    }
     if(t==INS_DELAYLAB && s.p[210]>=43.75f) n+=kb(970,450,sr);
     if(lab::needsReturn(s)) n+=kb(380,380,sr);
     if (t == INS_CAMSHAFT) { const size_t b = camshaft::bytes(s.cams.get(), sr); n += Need(b, std::min(b, size_t(sr * 1.6) * sizeof(float))); }

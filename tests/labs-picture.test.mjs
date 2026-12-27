@@ -24,9 +24,23 @@ for (const type of Object.keys(M.LABS)) {
     assert.notEqual(test.html,stopped.html);
   }
   assert.doesNotMatch(test.html,/NaN|Infinity/);
+  if(type==='VERBLAB') {
+    const response=X.measure(engine,{...x,view:'decay'});
+    assert.equal(response.low.length,200);
+    assert.notDeepEqual(response.low,response.top);
+    x.p[6]=x.p[5];
+    const {at}=shape.look(310,180);
+    assert.equal(at.x5[0],at.x6[0]);
+    assert.ok(at.x5[1]-at.x6[1]>=44);
+    x.p[7]=100;
+    assert.ok(!shape.look(310,180).at.x2);
+    x.p[4]=91; x.p[53]=100;
+    assert.equal(shape.look(310,180,'',{see:()=>assert.fail()}).word,'settings');
+    x.p=M.insert({type}).p;
+  }
   if (type==='FREQLAB') {
     const curve=X.measure(engine,{...x,view:'response'}).curves[0];
-    assert.ok(Math.abs(curve[36]+1.5)<.2,curve[36]);
+    assert.ok(Math.abs(curve[36]+3.5)<.2,curve[36]);
     assert.ok(Math.abs(curve[82])<.1);
     x.p[4]=100; x.p[5]=75; x.p[9]=0;
     assert.notEqual(shape.look(310,180).html,stopped.html);
@@ -61,8 +75,8 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.match(d.html,type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
-      live.push(d.at[sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
+      assert.match(d.html,type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
+      live.push(d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
     }
   }
   off.forEach(stop=>stop());
@@ -73,7 +87,7 @@ for (const type of Object.keys(M.LABS)) {
 }
 
 // The bridge must watch the same strip that supplies slider positions.
-for(const type of ['FILTERLAB','FREQLAB','DELAYLAB']) for(const g of [-1,0]) {
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB']) for(const g of [-1,0]) {
   const place=F.meterPlace({at:{g,slot:0}});
   assert.deepEqual(place,{bus:g,slot:0});
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);

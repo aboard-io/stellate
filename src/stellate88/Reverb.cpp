@@ -115,6 +115,19 @@ void Reverb::set(int t, const float* p) {
     }
 }
 
+// Independent geometry and decay for the lab. The host supplies the wait,
+// early path and stereo width. Keep the line gains below one at both ends.
+void Reverb::tune(double size, double diffusion, double drift, double low, double high) {
+    preLen=1; early=0; width=1;
+    difG=.32+.43*diffusion;
+    modDepth=(.00012+.001*drift)*sr;
+    for(int k=0;k<N;k++) {
+        len[k]=LINE_MS[k]*size*.001*sr;
+        lapLen[k]=LAP_MS[k]*size*.001*sr;
+    }
+    decay(low,high/low);
+}
+
 void Reverb::decay(double rt60, double hf) {
     for (int k = 0; k < N; ++k) {
         const double loop = len[k] + lapLen[k]; // the whole loop, its allpass included

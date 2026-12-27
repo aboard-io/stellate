@@ -4989,6 +4989,7 @@
   "limitlab": "labs/limitlab.spl",
   "movement": "labs/movement.spl",
   "path": "labs/path.spl",
+  "verblab": "labs/verblab.spl",
   "lesson": "lesson.spl",
   "line": "line.spl",
   "lists": "lists.spl",

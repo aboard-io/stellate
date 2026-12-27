@@ -56,7 +56,7 @@ static void bypass() {
 }
 static void routes() {
     int flags=0;
-    for(int type:{INS_FUZZLAB,INS_FREQLAB,INS_DELAYLAB}) for(int k=0;k<4;k++) for(int q:{int(DI_MIX),int(DI_KEYHP),0,157}) {
+    for(int type:{INS_FUZZLAB,INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB}) for(int k=0;k<4;k++) for(int q:{int(DI_MIX),int(DI_KEYHP),0,157}) {
         auto t=std::make_unique<Track>();
         t->inserts.size(k+1);
         auto& s=t->inserts[k]; s.type=type;
@@ -68,7 +68,7 @@ static void routes() {
         resolveDests(*t);
         flags+=t->labMoves && s.labReturn==(q==157);
     }
-    printf("1 lab destinations %d/48\n",flags); errors+=flags!=48;
+    printf("1 lab destinations %d/64\n",flags); errors+=flags!=64;
 }
 
 static void transitions(int type,int block,int sr,float mix) {
@@ -109,6 +109,7 @@ static void transitions(int type,int block,int sr,float mix) {
     for(int count:{1,2,3,4,0,1}) {
         if(type==INS_LIMITLAB) s.p[150]=count%2*100;
         else if(type==INS_DELAYLAB) {s.p[5]=count*17;s.p[4]=count%2*100;s.p[0]=count*15;}
+        else if(type==INS_VERBLAB) {s.p[4]=count%3*9;s.p[0]=count*15;}
         else if(type==INS_FREQLAB) s.p[9]=count%2?8:23;
         else for(int j=0;j<4;j++) s.p[9+j*7]=j<count?4:0;
         play(sr/50);
@@ -174,7 +175,7 @@ int main(){
         transitions(type,63,48000,100);
         transitions(type,1,96000,0);
     }
-    for(int type:{INS_FREQLAB,INS_DELAYLAB}) for(int sr:{48000,96000})
+    for(int type:{INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB}) for(int sr:{48000,96000})
         for(int block:{1,16,63,128,256}) for(float mix:{0.f,37.f})
             transitions(type,block,sr,mix);
     bypass();
