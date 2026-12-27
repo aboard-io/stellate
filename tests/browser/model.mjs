@@ -63,7 +63,7 @@ try {
     const state = expr => page.waitForFunction(`(s => ${expr})(window.S88App.modelFrom)`, null, { timeout: 240000 });
     const fits = async () => {
       assert.ok(await room.evaluate(e => e.scrollWidth <= e.clientWidth), 'nothing sideways');
-      const small = await room.evaluate(e => [...e.querySelectorAll('button, input:not([type=file])')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(b => b.outerHTML.slice(0, 90)));
+      const small = await room.evaluate((e, least) => [...e.querySelectorAll('button, input:not([type=file])')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.height < least - .5 || r.width < least - .5; }).map(b => b.outerHTML.slice(0, 90)), width === 390 ? 45 : 42); // (docs/GRID.md: --tap)
       assert.deepEqual(small, []);
       assert.deepEqual(await room.evaluate(e => [...e.querySelectorAll('button')].filter(b => b.offsetParent && !(b.getAttribute('aria-label') || b.innerText.trim())).length), 0, 'every button is named');
     };

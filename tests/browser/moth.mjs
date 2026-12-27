@@ -20,6 +20,12 @@ try {
     const lamp = p.getByRole('slider', { name: 'Hold the lamp' });
     const shot = name => p.screenshot({ path: join(shots, 'moth-' + name + width + '.png') });
     await p.waitForFunction(() => document.querySelector('.mt-line')?.textContent);
+    // (it opens on the chosen track, the recorded voice, which no note is heard on)
+    const folded = !await part('track').isVisible();
+    if (folded) await part('more').tap();
+    await part('track').click();
+    await p.getByRole('menuitemradio', { name: 'KEYS' }).or(p.getByRole('menuitem', { name: 'KEYS' })).first().click();
+    if (folded) await part('more').tap();
     const t = Number(await p.locator('.mt').getAttribute('data-track'));
     assert.match(await part('track').textContent(), /On: ./);
     const fit = await p.evaluate(() => {
