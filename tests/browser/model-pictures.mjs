@@ -6,7 +6,7 @@ import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 const browser = await chromium.launch();
 try {
-  const errors = [], p = await room(browser, 'room:face', {errors, viewport: {width: 1440, height: 1000}}); p.setDefaultTimeout(20000);
+  const errors = [], p = await room(browser, 'room:face', {errors, viewport: {width: 1600, height: 1000}}); p.setDefaultTimeout(20000); // (beside the sidebar: less wide than this, a piano is drawn standing)
   const snap = n => (process.env.PICTURES ? p.screenshot({path: join(process.env.PICTURES, n + '.png')}) : null), patch = t => p.evaluate(t => S88.song.tracks[t].patch, t);
   await p.evaluate(async () => { const r = await fetch('presets/patches.json').then(r => r.json()), l = r.patches || r, s = JSON.parse(JSON.stringify(S88.song));
     s.tracks = ['Cello, model', 'Grand piano, model', 'Electric guitar', 'Trumpet, model'].map(n => { const v = l.find(x => x.name === n) || l.find(x => x.name.startsWith(n)) || l.find(x => (x.patch || x).ops[0].type === 'GUITAR' && (x.patch || x).ops[0].wave === 2), t = S88.newTrack(0, {name: n, mode: 0, level: 80}); t.patch = JSON.parse(JSON.stringify(v.patch || v)); return t; }); S88Doc.load(s); });
