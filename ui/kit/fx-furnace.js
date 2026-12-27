@@ -12,6 +12,7 @@ const msg = (id, args) => root.S88L10n.t(id, args), clamp = (v, a, b) => Math.mi
 // where the settings are (Furnace.h)
 const DRIVE = 0, JOIN = 4, ORDER = 5, BALANCE = 6, LOW = 7, HIGH = 8, FEED = 42, CLOCK = 43, MS = 44, LENGTH = 45, NOTE = 46, FLIP = 49, OUTPUT = 65, CLIP = 66, EVEN = 67;
 const [ON, CURVE, AMOUNT, LEAN, LEVEL, FILTER, WHERE, FREQ, RES, MORPH, BELL] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], at = (i, q) => 9 + 11 * i + q;
+const READ = 3 + 100; // (a row of insertNow: track, slot, mix, room for a hundred settings, then what it measures)
 const ONE = 0, ROW = 1, SIDE = 2, BANDS = 3, MIDSIDE = 4, ROUND = 5, LATE = 6, SEATS = [1, 3, 3, 3, 2, 2, 2];
 const ORDERS = ['012', '021', '102', '120', '201', '210'], pick = (v, many) => clamp(Math.round(v / 100 * (many - 1)), 0, many - 1);
 const gain = d => Math.pow(10, d / 20), lin = (v, a, b) => a + (b - a) * v / 100, exp = (v, a, b) => a * Math.pow(b / a, v / 100);
@@ -140,7 +141,7 @@ function shape(face) {
   const settings = () => face.p(), put = (k, v, id) => { const q = sheet.params[k], marks = q.marks && Object.keys(q.marks).map(Number); v = clamp(v, 0, 100); face.put(k, marks ? marks.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : v, id); };
   /** what the engine says of it now, while it plays */
   function meter(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - root.S88.MAX_GROUPS : -1 - face.place.group)) && r[1] === face.place.slot && r.length >= 3 + sheet.params.length + 16);
+    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - root.S88.MAX_GROUPS : -1 - face.place.group)) && r[1] === face.place.slot && r.length >= READ + 16);
     if (row && row !== rows) { rows = row; when = performance.now(); }
     return row && performance.now() - when < 250 ? row : null;
   }
@@ -296,7 +297,7 @@ function shape(face) {
     const time = [MS, LENGTH, NOTE][pick(p[CLOCK], 4)], near = p[FEED] > 0 || plan_.join === LATE, g = plan_;
     if (near) { const d = loopY(g, p), x = g.loop.from + 24; const said = face.value(FEED) + ' · ' + (time == null ? face.value(CLOCK) : time === LENGTH ? lengthSaid() : face.value(time)) + (p[FLIP] >= 50 ? ' · −' : ''); const dot = time == null ? (g.loop.from + g.loop.to) / 2 : x + (g.loop.to - 24 - x) * p[time] / 100, right = dot > w / 2; out.push(text(dot + (right ? -26 : 26), d - 8, said, right ? 'end' : 'start')); }
     if (row) {
-      const m = row.slice(3 + sheet.params.length);
+      const m = row.slice(READ);
       for (const b of g.boxes) {
         const q = parts(b, p), s = p.slice(at(b.i, 0), at(b.i + 1, 0)), lo = clamp(m[4 * b.i], -1, 1), hi = clamp(m[4 * b.i + 1], -1, 1); if (s[ON] < 50 || hi - lo < 0.002) continue;
         const kind = pick(s[CURVE], 13), c = made(kind, lin(s[AMOUNT], 0, 48)), b0 = lin(s[LEAN], -1, 1) * LEANS, rest = c.f(b0), f = x => c.f(x * c.g + b0) - rest;

@@ -616,7 +616,7 @@ M.furnaceCost = p => {
   return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 135 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
 };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && x.type === 'FURNACE') { const T = M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === 'FURNACE'), p = /** @type {any} */ (x).p || []; return M.furnaceCost(T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x && x.type === 'FURNACE') { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === 'FURNACE')), p = /** @type {any} */ (x).p || []; return M.furnaceCost(T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
@@ -885,10 +885,10 @@ M.INS_COST.BBD = 88;
 // FURNACE (docs/FURNACE.md, src/stellate88/Furnace.h): its settings in their order, for good, and where each starts.
 // What they are called and mean is in ui/spl/effects/drive/furnace.spl
 {
-  const stage = ['on', 'curve', 'amount', 'lean', 'level', 'filter', 'where', 'freq', 'res', 'morph', 'bell'];
-  const ids = ['drive', 'tone', 'pivot', 'untilt', 'join', 'order', 'balance', 'low', 'high']
-    .concat(...[1, 2, 3].map(n => stage.map(id => id + n)),
-      ['feed', 'clock', 'ms', 'length', 'note', 'looplow', 'loophigh', 'flip', 'gate', 'floor', 'die', 'hold', 'move', 'sweep', 'earup', 'eardown', 'earlow', 'earhigh', 'squeeze', 'ratio', 'attack', 'release', 'keylow', 'output', 'clip', 'even']);
+  const stage = ['STAGE', 'CURVE', 'AMOUNT', 'LEAN', 'LEVEL', 'FILTER', 'PLACE', 'FREQUENCY', 'RESONANCE', 'MORPH', 'BELL'];
+  const labels = ['DRIVE', 'TONE', 'PIVOT', 'TILT BACK', 'JOINED', 'ORDER', 'BALANCE', 'LOW ENDS', 'HIGH STARTS']
+    .concat(...[1, 2, 3].map(n => stage.map(name => name + ' ' + n)),
+      ['FEEDBACK', 'LOOP TIME', 'TIME', 'LENGTH', 'NOTE', 'LOOP FROM', 'LOOP TO', 'TURNED OVER', 'DIES AWAY', 'CLOSES UNDER', 'DIES IN', 'HELD AT', 'FOLLOW AMOUNT', 'FOLLOW FILTER', 'FOLLOW ATTACK', 'FOLLOW RELEASE', 'LISTEN FROM', 'LISTEN TO', 'THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE', 'IGNORE BELOW', 'OUTPUT', 'SAFE CLIP', 'EVEN LOUDNESS']);
   const starts = [25, 50, 59, 0, 0, 0, 50, 43, 43,
     100, 8, 17, 50, 50, 0, 0, 70, 20, 50, 50,
     100, 17, 20, 50, 50, 0, 0, 70, 20, 50, 50,
@@ -897,7 +897,7 @@ M.INS_COST.BBD = 88;
   M.INSERT_TYPES.push({
     name: 'FURNACE', kind: 'drive', mix: 100, keyed: true,
     get help() { return /** @type {any} */ (window).S88L10n?.t('furnace-about') || 'Up to three stages of saturation, with a loop round them.'; },
-    params: ids.map((id, k) => ({ id, label: id.toUpperCase().replace(/(\d)$/, ' $1'), min: 0, max: 100, def: starts[k] })),
+    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ (\d)$/, '$1').replace(/ /g, ''), label, min: 0, max: 100, def: starts[k] })),
   });
 }
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
@@ -908,7 +908,7 @@ M.INS_COST.BBD = 88;
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
   'SURGICAL EQ': ['frequency1 oct exp 20 18000 Hz', 'gain1 db linear -18 18 dB', 'width1 oct exp 0.35 20 Q'],
-  FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feed lin linear 0 150 %'],
+  FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   MOTH: ['flutter lin', 'appetite lin', 'fray lin'],

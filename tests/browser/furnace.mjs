@@ -57,7 +57,7 @@ try {
     assert.match(await p.locator('.ff [data-k$=".p.46"]').first().getAttribute('aria-valuetext') || '', /^[A-G]#?\d$/);
     await key('part.0').click(); await key('p.10').waitFor(); assert.equal(await key('p.27').count(), 0);
     // the sound on the curves, while the engine says what it is
-    const reading = await p.evaluate(t => { const M = window.S88, x = M.song.tracks[t].inserts[0]; window.feed = setInterval(() => { M.status.mix ||= {}; M.status.mix.insertNow = [[t, 0, 100, ...x.p, -.3, .42, -.5, .6, -.35, .3, -.6, .5, -.2, .25, -.4, .4, .2, 1, -3, .7]]; }, 30); return x.p.length; }, t); assert.equal(reading, 68);
+    const reading = await p.evaluate(t => { const M = window.S88, x = M.song.tracks[t].inserts[0]; window.feed = setInterval(() => { M.status.mix ||= {}; M.status.mix.insertNow = [[t, 0, 100, ...x.p, ...Array(100 - x.p.length).fill(0), -.3, .42, -.5, .6, -.35, .3, -.6, .5, -.2, .25, -.4, .4, .2, 1, -3, .7]]; }, 30); return x.p.length; }, t); assert.equal(reading, 68);
     await p.locator('.ff .fn-now').nth(2).waitFor({ state: 'attached' }); await keep('bands');
     // the page enlarged to twice its size: laid out again
     if (touch) { await p.setViewportSize({ width: 320, height: 640 }); await p.waitForTimeout(200); assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1)); }
