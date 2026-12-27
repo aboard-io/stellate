@@ -218,6 +218,16 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   check(r.ok && r.out.join('|') === '15|[6, 0]' && r.cmds === 5, 'a def that waits on its command, called in a loop and in a part set: ' + JSON.stringify(r));
   const b = await P.run('let i = 0\nwhile true\n  i = i + 1\nend', Object.assign({}, host, { steps: 1000 }));
   check(!b.ok && b.line === 2 && b.error === 'This takes more than 1000 steps. Is there a loop that does not end?', 'a host\'s own bound stops a loop at its line: ' + b.line + ': ' + b.error);
+  // work is steps: no few lines can hold the page or fill its memory, however little of it is a loop
+  for (const [what, line, src, says = /^This takes more than \d+ steps\. Is there a loop/] of [
+    ['a list of lists of lists, said', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nsay a'], ['copied', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nlet b = copy(a)'],
+    ['as text', 5, 'let a = {x: 1}\nrepeat 40\n  a = {x: a, y: a}\nend\nlet b = "" + a'], ['a list in itself', 3, 'let a = []\npush(a, a)\nsay a', /^This goes more than 100 deep/],
+    ['long lists sorted', 3, 'let xs = [str(x) for x in 0..60000]\nwhile true\n  sort(xs)\nend'], ['mapped', 3, 'let xs = 0..60000\nwhile true\n  map(xs, abs)\nend'], ['counted out', 2, 'while true\n  let x = 0..60000\nend'],
+    ['joined', 3, 'let xs = 0..9000\nwhile true\n  join(xs, ",")\nend'], ['put end to end', 3, 'let xs = 0..30000\nwhile true\n  let y = xs + xs\nend'], ['kept', 3, 'let k = []\nfor i in 0..60000\n  push(k, list(60000, i))\nend'],
+    ['said', 2, 'while true\n  say "x"\nend'], ['a text too long', 5, 'let s = "x"\nrepeat 15\n  s = s + s\nend\nlet t = join([s, s, s], "")', /^A text holds 65536 at most/]]) for (const inDef of [false, true]) {
+    const at = Date.now(), r = await P.run(inDef ? 'def f()\n' + src + '\nend\nf()' : src, Object.assign({}, host, { steps: 3000000 }));
+    check(!r.ok && r.line === line + inDef && says.test(r.error) && Date.now() - at < 5000, 'too much work, ' + what + (inDef ? ' in a def' : '') + ': ' + r.line + ': ' + String(r.error).slice(0, 120));
+  }
   const d = await P.run('def f(n)\n  if n == 0\n    return 0\n  end\n  return 1 + f(n - 1)\nend\nsay f(' + (P.MAX_DEPTH - 1) + ')', host);
   check(d.ok && d.out[0] === String(P.MAX_DEPTH - 1), 'calls ' + P.MAX_DEPTH + ' deep: ' + JSON.stringify(d));
   // (the written JavaScript's own names never meet SPL's helpers: a loop's count by min() inside a second loop)

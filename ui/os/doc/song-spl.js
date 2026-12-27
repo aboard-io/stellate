@@ -199,7 +199,9 @@ X.write = (song, o = {}) => {
   if (song0.mix) song0.mix = less(s.mix, M.MIX_DEFAULTS());
   if (song0.mix && !Object.keys(song0.mix).length) delete song0.mix;
   const lines = (/** @type {any[]} */ list) => '[\n' + list.map(x => '  ' + text(x, '  ', 1) + ',\n').join('') + ']';
-  out.push('let data = ' + text({ name: s.name, bpm: s.bpm, ...song0 }, '', 11), '');
+  // (in one order, whichever way the song was made: what it is first, then the rest by name)
+  const first = ['name', 'bpm', 'swing', 'swingDiv', 'key', 'scale', 'prog'], place = (/** @type {string} */ k) => (first.indexOf(k) + 1 || 99), data0 = /** @type {any} */ ({ name: s.name, bpm: s.bpm, ...song0 });
+  out.push('let data = ' + text(Object.fromEntries(Object.keys(data0).sort((a, b) => place(a) - place(b) || (a < b ? -1 : 1)).map(k => [k, data0[k]])), '', 11), '');
   if (progs && progs.length) out.push('# ---- chords: a degree of the key, its quality and its length in beats', 'data.progs = ' + lines(progs), '');
   out.push('# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)', 'data.scenes = ' + lines(scenes), '',
     '# ---- the song: its scenes in order', 'data.sections = [\n' + sections.map((/** @type {any} */ x) => {

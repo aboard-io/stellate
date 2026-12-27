@@ -157,6 +157,13 @@
   // a random source the same on every run (mulberry32), seeded by seed(n); a run starts at seed 88
   const RNG = { s: 88 };
   const rand = () => { let t = (RNG.s = (RNG.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // A step is a line run or a time round a loop. What a function does to a long list or text is work too, so it is
+  // charged for by its length: no few lines can hold the page, or fill its memory. METER is the run that pays.
+  /** @type {{ s: number, m: number, l: number, done?: boolean }} */ const NOBODY = { s: 0, m: Infinity, l: 0 };
+  let METER = NOBODY;
+  /** @param {number} l the line (0: the one being run) @param {number} n */
+  const work = (l, n) => { if ((METER.s += n) > METER.m) throw spErr(l || METER.l, tooMuch(METER.m)); };
+  const tooMuch = (/** @type {number} */ m) => 'This takes more than ' + m + ' steps. Is there a loop that does not end?';
   const isInt = Number.isInteger, hasOwn = Object.prototype.hasOwnProperty; // (held: a global read is slow in some hosts' realms)
   const isNum = (/** @type {any} */ x) => typeof x === 'number', isList = Array.isArray, isMap = (/** @type {any} */ x) => x != null && typeof x === 'object' && !Array.isArray(x);
   // The same curve runs in both directions. A typed measurement selects
@@ -231,17 +238,23 @@
     copy: (l, x) => copy(x),
     fill: (l, d, g) => fill(l, d, g),
   };
+  /** what each does to what it is given, for one item of a list or eight letters of a text @type {Record<string, number>} */
+  const DOES = { join: 4, split: 2, has: 0.125, index: 0.125, sort: 8, reverse: 1, sum: 1 };
+  for (const f of Object.keys(DOES)) { const does = MORE[f], by = DOES[f]; MORE[f] = (l, x, ...more) => { work(l, 1 + (isList(x) ? x.length : typeof x === 'string' ? x.length / 8 : 0) * by); return does(l, x, ...more); }; }
+  { const { join } = MORE; MORE.join = (l, x, by) => { const t = join(l, x, by); if (t.length > MAX_LEN) throw spErr(l, 'A text holds ' + MAX_LEN + ' at most'); return t; }; }
+  { const { slice, list } = MORE; MORE.slice = (l, x, a, b) => { const y = slice(l, x, a, b); work(l, isList(y) ? y.length : 1); return y; }; MORE.list = (l, n, v) => { if (n > 0) work(l, n); return list(l, n, v); }; }
   // (map/filter/find/any/all: list helpers over a function or its name)
   const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
   const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), [...ARR_FNS]));
   /** @param {number} l @param {any[]} x */
   const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
-  function show(x) {
+  function show(x, deep = 0) {
     if (x == null) return 'none';
+    if (typeof x === 'object') { if (deep > 100) throw spErr(METER.l, 'This goes more than 100 deep: does it hold itself?'); work(0, 20 + 20 * (isList(x) ? x.length : 1)); }
     if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? 'the function ' + nm : 'a function'; }
-    if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v)).join(', ') + ']';
-    if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k]))).join(', ') + '}';
+    if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v, deep + 1)).join(', ') + ']';
+    if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k], deep + 1))).join(', ') + '}';
     return String(x);
   }
   /** a default filled in by what is given (a preset written as what differs from its kind's: ui/spl/libraries/presets.spl): maps
@@ -262,6 +275,7 @@
   function copy(x, d = 0) {
     if (x == null || typeof x !== 'object') return x === undefined ? null : x;
     if (d > 32) return null;
+    work(0, 8 + (isList(x) ? x.length : 0));
     if (isList(x)) return x.map(v => copy(v, d + 1));
     /** @type {Record<string, any>} */ const o = {}; for (const k of Object.keys(x)) if (!BAD_KEYS.has(k)) o[k] = copy(x[k], d + 1); return o;
   }
@@ -1364,6 +1378,7 @@
         if (o.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
         o.push(i);
       }
+      work(L, o.length);
       return o;
     },
     fstr: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
@@ -1440,7 +1455,7 @@
       return R.F[f](R, L, ...args);
     },
     arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
-      if (!isList(xs)) throw spErr(L, op + ' wants a list');
+      if (!isList(xs)) throw spErr(L, op + ' wants a list'); work(L, xs.length);
       let fn;
       let arity = 1;
       if (typeof f === 'function') {
@@ -1501,12 +1516,12 @@
       try { got = await T[0](); } catch (x) { error = caught(R, m, x); }
       judge.after(R, L, m, [got, ...rest], error, was);
     },
-    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'This takes more than ' + R.m + ' steps. Is there a loop that does not end?'),
+    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, tooMuch(R.m)),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, '- wants a number'); return -a; },
     eq: (/** @type {any} */ a, /** @type {any} */ b) => a === b || (a == null && b == null),
     add: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => {
       if (typeof a === 'number' && typeof b === 'number') return a + b;
-      if (isList(a) && isList(b)) return cap(L, a.concat(b));
+      if (isList(a) && isList(b)) { work(L, (a.length + b.length) / 2); return cap(L, a.concat(b)); }
       if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, 'A text holds ' + MAX_LEN + ' at most'); return s; }
       throw want(L, '+', a, b);
     },
@@ -1524,7 +1539,7 @@
     nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, f + ' wants numbers'); return NUMS[f](...a); },
     lenRead: (/** @type {any} */ x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).filter(k => !BAD_KEYS.has(k)).length : 0,
     read: (/** @type {any} */ R, /** @type {boolean} */ here) => here ? (R.h.here ? R.h.here() : {}) : R.h.song(),
-    say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out; o.push(show(x)); if (o.length > 2000) o.splice(0, o.length - 2000); },
+    say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out, s = show(x); work(0, 10 + s.length / 16); o.push(s); if (o.length > 4000) o.splice(0, o.length - 2000); },
     rep: (/** @type {number} */ L, /** @type {any} */ x) => {
       if (!isNum(x) || !Number.isFinite(x) || x < 0) throw spErr(L, 'repeat wants a number, 0 or more');
       if (x > MAX_LOOP) throw spErr(L, 'A loop goes round ' + MAX_LOOP + ' at most');
@@ -2314,6 +2329,7 @@
     }
     const top = sess ? sess.vars : new Map();
     for (const [alias, nsObj] of Object.entries(rootNs)) top.set(alias, nsObj);
+    const before = METER; METER = R; // (a script may run another: a test, a card)
     try {
       const main = closures(prog, { R, wf, again: !!sess && !sess.strict, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(','), rootNs });
       if (main.w) await main(top); else main(top);
@@ -2325,7 +2341,7 @@
       const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
       const frames = x.splFrames || [{ fn: '<top>', file, line }];
       return { ok: false, error, line, out, cmds: R.c, steps: R.s, stack: fmtStack(frames), frames, expect: x.expect };
-    }
+    } finally { R.done = true; if (METER === R) METER = before.done ? NOBODY : before; }
     if (sess) sess.rng = RNG.s;
     return { ok: true, out, cmds: R.c, steps: R.s, call: (/** @type {any} */ f, /** @type {any[]} */ a) => H.dc(R, R.l, f, a, null) };
   }

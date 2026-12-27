@@ -101,3 +101,19 @@ export function spoilt(src, seed) {
   if (how === 0) tk.splice(i, 1); else if (how === 1) tk.splice(i, 0, tk[i]); else if (how === 2) tk[i] = tk[j]; else [tk[i], tk[j]] = [tk[j], tk[i]];
   return tk.join('');
 }
+
+/** what a command of the graph (ui/spl/commands.json) is given, by the kind the graph says: mostly right, sometimes not */
+export function commandMaker(commands) {
+  const TEXT = ['""', '"BASS"', '"0"', '"nowhere"', '"3 beats"', '"C4 E4"'], WILD = ['none', '-1', '1e9', '0.5', '"x"', '[]', '{}', '[none]', '{a: [1]}', 'true', '1..4'];
+  return (id, r) => {
+    const pick = xs => xs[Math.floor(r() * xs.length)], c = commands[id];
+    const value = a => {
+      if (r() < 0.12) return pick(WILD);
+      if (a.choices?.length && r() < 0.9) { const v = pick(a.choices); return JSON.stringify(v?.value ?? v?.label ?? v); }
+      const kind = pick(String(a.type).replace('?', '').split('|')), low = a.min ?? 0, high = Math.min(a.max ?? low + 4, low + 127);
+      return kind === 'int' ? String(Math.floor(low + r() * (high - low + 1))) : kind === 'num' ? String(+(low + r() * (high - low)).toFixed(2)) : kind === 'bool' ? pick(['true', 'false'])
+        : kind === 'list' ? (/note/i.test(a.name) ? '[{s: 0, n: ' + pick([0, 3, 60, 67]) + ', l: 2, v: 100}]' : pick(['[]', '[0, 1]', '["BASS"]', '[[0, 60, 2]]'])) : kind === 'obj' ? pick(['{}', '{value: 3}', '{name: "X"}']) : kind === 'str' ? pick(TEXT) : pick(['0', '1', ...TEXT]);
+    };
+    return id + (c.args || []).filter(a => !a.optional || r() < 0.4).map(a => ' ' + (a.word || a.name) + '=' + value(a)).join('');
+  };
+}

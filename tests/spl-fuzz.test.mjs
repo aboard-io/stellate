@@ -18,7 +18,7 @@ const song = { bpm: 120, name: 'x', tracks: [{ name: 'DRUMS', notes: [{ s: 0, n:
 const host = () => ({ song: () => structuredClone(song), here: () => ({ track: 0 }), has: () => false, check: () => [], exec: () => false, whyNot: () => 'no commands here', lib: () => null, steps: 20000 });
 const lintHost = { parse: Spl.parse, near: Spl.nearby, builtins: Spl.FUNCS, lib: () => null, command: () => undefined, commands: () => [], natives: [] };
 /** words of JavaScript's own in an error: something got through that SPL did not look at */
-const LEAK = /undefined|is not a function|not iterable|Cannot (read|set|convert|mix|access)|Invalid (array|string|count)|\[object|Unexpected|before initialization|Assignment to|reading '/;
+const LEAK = /undefined(?! in SPL)|is not a function|not iterable|Cannot (read|set|convert|mix|access)|Invalid (array|string|count)|\[object|Unexpected|before initialization|Assignment to|reading '/;
 const bad = [], no = (seed, what, src) => { if (bad.length < 12) bad.push('seed ' + seed + ': ' + what + '\n' + src.split('\n').map(l => '    ' + l).join('\n')); };
 /** a parsed script as text, without its lines and how it was written */
 const shape = src => JSON.stringify(Spl.parse(src), (k, v) => (k === 'line' || k === 'raw' || k === 'text' ? undefined : v));
