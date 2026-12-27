@@ -308,12 +308,13 @@ struct marbles {
     };
 };
 struct marimba {
-    enum { PLACE, HARD, RING, TUBES, LOUD };
+    enum { PLACE, HARD, RING, TUBES, CORDS, LOUD };
     static constexpr Dial LIST[] = {
         { "PLACE", LINEAR, 0.f, 100.f, 50.f },
         { "HARD", LINEAR, 0.f, 100.f, 45.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "TUBES", LINEAR, 0.f, 100.f, 100.f },
+        { "CORDS", LINEAR, 0.f, 100.f, 35.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };

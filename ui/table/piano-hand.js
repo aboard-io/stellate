@@ -1,7 +1,7 @@
 // A hand at a piano on THE TABLE (ui/table/things/piano): its keys and pedals played, its strings touched, its lid opened, and things
 // carried onto the strings. What is under a finger is the look's to say (stand.touch). Several fingers play at once, so this has its
-// own list of them, and ui/table/page.js asks here first. Any other thing with keys and strings (its look has `touch`: the clavinet) is
-// played by the same fingers. What has no close view of its own (`close`, `spot`) is always near enough.
+// own list of them, and ui/table/page.js asks here first. Any other thing with keys, strings or bars (its look has `touch`: the clavinet,
+// the marimba) is played by the same fingers, each by its own measures. What has no close view of its own (`close`, `spot`) is always near enough.
 //   from far off  a touch on the keys, the strings or the pedals sounds, and brings that part close: there a key is as wide as a finger.
 //                 The way back is the page's own. The keyboard under the picture goes there too, and along it
 //   a key         plays while it is held; drawn along the keyboard, the finger plays each key it comes to. Any number at once
@@ -29,10 +29,10 @@ function make(o) {
   const place = (g, xy) => { const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); return q && { key: T.clamp(q.key, ...T.KEYS), along: Math.round(T.clamp(q.along, ...T.LAY) * 10) / 10 }; };
 
   // ---------------------------------------------------------------- near and far
-  const seen = (slot, ...a) => room.at(stand.spot(slot, look(slot).spot(...a))), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const its = slot => stand.look(T.at(o.table(), slot)?.kind) || look(slot), seen = (slot, ...a) => room.at(stand.spot(slot, its(slot).spot(...a))), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /** whether a part is close enough to be played with a finger */
-  const near = (slot, what) => (!stand.look(T.at(o.table(), slot)?.kind)?.spot ? true : what === 'pedal' ? apart(seen(slot, 'pedal', 'SOFT'), seen(slot, 'pedal', 'SOSTENUTO')) >= 40 : what === 'key' ? apart(seen(slot, 'key', 60), seen(slot, 'key', 62)) >= 24 : apart(seen(slot, 'string', 60), seen(slot, 'string', 61)) >= 12);
-  const wide = slot => { void slot; return Math.min(124, room.state.w / WIDE * 2.35); };
+  const near = (slot, what) => (!its(slot).spot || !its(slot).close ? true : what === 'pedal' ? apart(seen(slot, 'pedal', 'SOFT'), seen(slot, 'pedal', 'SOSTENUTO')) >= 40 : what === 'key' ? apart(seen(slot, 'key', 60), seen(slot, 'key', 62)) >= 24 : apart(seen(slot, 'string', 60), seen(slot, 'string', 61)) >= 12);
+  const wide = slot => Math.min(124, room.state.w / WIDE * (its(slot).wide || 2.35));
   /** close to what was touched, with that still under the finger, as near as may be */
   const go = (slot, q, xy) => {
     o.kept(); const w = wide(slot), aside = (xy[0] / room.state.w - 0.5) * w;
@@ -131,7 +131,7 @@ function make(o) {
     // ---------------------------------------------------------------- under the picture: the whole keyboard, small, with what is seen of it; and the pedals
     /** @returns {HTMLElement | null} */
     bar() {
-      const t = pianos().find(x => stand.look(x.kind).close); if (!t) return (bar = null); if (bar && bar.slot === t.slot) return bar.e;
+      const t = pianos().find(x => stand.look(x.kind).works); if (!t) return (bar = null); if (bar && bar.slot === t.slot) return bar.e;
       const k = look(), end = 61.1, at = z => (z + end) / (2 * end) * 100, keys = Array.from({ length: k.KEYS }, (_, i) => k.LOW + i);
       const pic = keys.filter(n => k.isBlack(n)).map(n => `<rect x="${at(k.keyAt(n) - 0.62).toFixed(2)}" width="1" height="62"/>`).join('') + keys.filter(n => !k.isBlack(n) && n > k.LOW).map(n => `<rect x="${at(k.keyAt(n) - 1.2).toFixed(2)}" width=".12" height="100" opacity=".5"/>`).join('');
       const glass = h('i'), strip = h('div', { class: 'tb-strip', role: 'slider', tabindex: 0, 'aria-label': msg('tabletop-keyboard'), title: msg('tabletop-keyboard-tip'), 'aria-valuemin': k.LOW, 'aria-valuemax': k.LOW + k.KEYS - 1, 'data-k': 'strip' }, h('b', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pic}</svg>` }), glass);

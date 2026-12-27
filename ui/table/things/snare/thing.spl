@@ -15,7 +15,7 @@ thing snare v1
   weighs 5000
   solid cylinder 0 -1 0 21.3 60
   solid cylinder 0 0 57.4 19.6 17.8
-  solid box -19 4 58.8 3 2.2 6
+  solid box -14 14 59 4.4 4.4 9
   solid cylinder -34 21 0 7 2.6
   solid cylinder -34 21 0 1.5 86
   solid cylinder 34 21 0 7 2.6
@@ -40,7 +40,6 @@ thing snare v1
   preset "Let go" PLACE 15 STICK 30 ROLL 0 TIGHT 5 LUG 80 WIRES 12 RING 80
   group "The sticks" PLACE STICK ROLL
   group "The drum" TIGHT LUG WIRES RING LOUD
-  in "Nothing. It has no ears."
   out "The drum"
   handle PLACE up
   when knocked "Its shell knocks, and the coins jump."

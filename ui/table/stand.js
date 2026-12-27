@@ -303,7 +303,7 @@ function make(room, T) {
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, at, wide) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.close) return; const q = l.close(what, at, wide), a = t.turn * Math.PI / 180;
-      room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(a), -Math.sin(a)), q.pitch);
+      const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
     /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
     hasNear: slot => { const t = state && thing(slot); return !!(t && kindOf(t).near); },
