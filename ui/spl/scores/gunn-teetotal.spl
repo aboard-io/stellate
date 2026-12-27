@@ -14,24 +14,28 @@ let data = {
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2}, id: "v5lhw9jwmxz90ead",
+  prog: {text: "C Am7 C Am7", bars: 3}, id: "v5lhw9jwmxz90ead", meter: {"num": 9, den: 8},
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
   {
-    id: "p1", name: "CHORDS",
+    id: "p1", name: "A",
     chords: [
-      {deg: "I", q: "MIN", inv: 0, beats: 8}, {deg: "VI", q: "MAJ", inv: 0, beats: 8},
-      {deg: "III", q: "MAJ", inv: 0, beats: 8}, {deg: "VII", q: "MAJ", inv: 0, beats: 8},
+      {root: "C", q: "MAJ", inv: 0, beats: 13.5}, {root: "A", q: "M7", inv: 0, beats: 4.5},
+      {root: "C", q: "MAJ", inv: 0, beats: 13.5}, {root: "A", q: "M7", inv: 0, beats: 4.5},
     ],
+  },
+  {
+    id: "p2", name: "B",
+    chords: [{root: "C", q: "MAJ", inv: 0, beats: 31.5}, {root: "A", q: "M7", inv: 0, beats: 4.5}],
   },
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {name: "A", id: "s1", color: "ORANGE", pats: [0]},
-  {name: "B", id: "s2", color: "SKY", pats: [1]},
+  {name: "A", id: "s1", color: "ORANGE", pats: [0], prog: "p1"},
+  {name: "B", id: "s2", color: "SKY", pats: [1], prog: "p2"},
 ]
 
 # ---- the song: its scenes in order

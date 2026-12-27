@@ -16,7 +16,7 @@ let data = {
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "B F B Em", bars: 3},
   play: {
     amount: 50, phrases: [0, 22, 58, 90, 114, 138, 178, 206, 242, 290, 306, 322, 370, 420, 434, 458, 478, 478],
     tune: [],
@@ -25,15 +25,44 @@ let data = {
 
 # ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
-  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "B", q: "MAJ", inv: 0, beats: 12}, {root: "F", q: "MAJ", inv: 0, beats: 4},
+      {root: "B", q: "MAJ", inv: 0, beats: 12}, {root: "E", q: "MIN", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "D", q: "MIN", inv: 0, beats: 12},
+      {root: "E", q: "MIN", inv: 0, beats: 8}, {root: "A", q: "MIN", inv: 0, beats: 8},
+    ],
+  },
+  {
+    id: "p3", name: "BARS 17-24",
+    chords: [
+      {root: "B", q: "MIN", inv: 0, beats: 4}, {root: "E", q: "MIN", inv: 0, beats: 8},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "F", q: "MAJ7", inv: 0, beats: 4},
+      {root: "E", q: "SUS4", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p4", name: "BARS 25-30",
+    chords: [
+      {root: "E", q: "SUS4", inv: 0, beats: 8}, {root: "A", q: "MIN", inv: 0, beats: 12},
+      {root: "E", q: "MIN", inv: 0, beats: 4},
+    ],
+  },
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0]},
-  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1]},
-  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2]},
-  {id: "s4", name: "BARS 25-30", color: "GREEN", pats: [3]},
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1], prog: "p2"},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2], prog: "p3"},
+  {id: "s4", name: "BARS 25-30", color: "GREEN", pats: [3], prog: "p4"},
 ]
 
 # ---- the song: its scenes in order

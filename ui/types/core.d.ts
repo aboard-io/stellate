@@ -544,6 +544,7 @@ interface FifthPair {
   pc:number; signature:number; notes:string[]; pitches:number[]; major:string; minor:string;
 }
 interface S88ChordsApi {
+  readHarmony(notes: {s:number; n:number; l:number}[], song: KeyScale, length: number, grid?: { bar?: number; beat?: number; pickup?: number }): Chord[];
   fifths(s:KeyScale):{pairs:FifthPair[]; home:string; exact:boolean};
   QUALS: string[];
   qualityName(q:string):string;

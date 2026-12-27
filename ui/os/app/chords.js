@@ -400,6 +400,19 @@ const mySet = (/** @type {string} */ name) => userSets().find(x => x.name === na
 const saveSet = (/** @type {string} */ name, /** @type {any[]} */ seqs) => seqs.length ? L.saveUser(SETS, name, { name, seqs }) : L.api('deletePreset', SETS, name).then(() => L.refreshUser(SETS));
 let lastSet = 'MY SEQUENCES';
 
+/** @param {Song} s @param {number} [pickup] */
+function findWhy(s, pickup = 0) {
+  if (M.perOctave(s) !== 12) return 'Choose a tuning with twelve keys to the octave.';
+  if (pickup < 0 || pickup * 4 >= window.S88Piece.metre(s).bar || !Number.isInteger(pickup * 4)) return 'Give the pickup in quarter notes, shorter than a bar.';
+  const used = new Set(s.sections.map(x => x.scene));
+  const taken = new Set(s.scenes.filter(sc => used.has(sc.id)).map(sc => sc.prog || PS(s)[0]?.id));
+  if (used.size + PS(s).filter(p => !taken.has(p.id)).length > 64) return 'Make room for one progression per scene in the song.';
+  return s.scenes.some(sc => used.has(sc.id) && sc.pats.some((p, t) => {
+    const tr = s.tracks[t];
+    return tr && tr.mode !== 3 && tr.mode !== 4 && tr.patterns[p]?.notes.length;
+  })) ? '' : 'Write or import pitched notes into the song first.';
+}
+
 // ======================================================================= the commands
 C.defs('global', [
   { id: 'song.tuning', args: { value: 'int' }, label: 'TUNING', short: 'TUNING', noIcon: 'a choice', tip: 'The song\'s tuning: equal, just, meantone, maqam, gamelan or a Scala file',
@@ -585,6 +598,17 @@ C.defs('global', [
     tip: (c, a) => 'Move this chord a fifth ' + (a.d < 0 ? 'down, a step anticlockwise' : 'up, a step clockwise'), gen: withArgs(chordArgs, r => ({ d: r() < 0.5 ? -1 : 1 })),
     run: (c, a) => setChord(c, a, /** @type {any} */ (H.transpose(PS(c.s)[a.p].chords[a.i], c.s, sign(a.d) * 7))) },
   // ---- the whole sequence
+  { id: 'prog.find', args: { pickup: 'num?' }, writes: ['progs', 'prog', 'scenes'], label: 'Find the chords', icon: 'chord',
+    tip: 'Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes.',
+    words: ['detect', 'analyse', 'harmony', 'notes', 'MIDI'], when: (c, a) => !findWhy(c.s, a.pickup), whyNot: (c, a) => findWhy(c.s, a.pickup), gen: () => ({}),
+    run: (c, a) => {
+      const Q = window.S88Piece, line = Q.findChords(c.s, (a.pickup || 0) * 4);
+      if (!line.length) return [];
+      const { scenes, progs, prog } = Q.withChords(c.s, line);
+      if (progs.some(p => p.chords.length > 512)) { Host.say('Split long sections so each has at most 512 chords.'); return []; }
+      U.chords.p = 0; U.chords.sel = 0;
+      return [O.set(['progs'], progs), O.set(['scenes'], scenes), O.set(['prog'], prog)];
+    } },
   { id: 'prog.chords', args: { p: 'int', chords: 'list' }, writes: ['progs', 'prog'], label: 'SET THE CHORDS', icon: 'chord', when: (c, a) => !!PS(c.s)[a.p] && Array.isArray(a.chords) && a.chords.length <= 512 && a.chords.every((/** @type {unknown} */ x) => !!chordIn(x)),
     whyNot: (c, a) => PS(c.s)[a.p] ? 'Each chord has a deg (I to VII) or a root (C to B), and may have q, inv, bass, beats, pedal' : 'No such sequence',
     tip: 'Write every chord of the sequence at once', gen: (c, r) => ({ p: rnd(r, PS(c.s).length), chords: [{ deg: 'I', q: 'MAJ', beats: 4 }, { deg: H.DEGREES[rnd(r, 7)], q: H.QUALS[rnd(r, 4)], beats: 2 + 2 * rnd(r, 3) }] }),

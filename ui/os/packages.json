@@ -93,6 +93,7 @@
     "chord-why.js",
     "chance.js",
     "chord-line.js",
+    "find-chords.js",
     "tuning-line.js",
     "octave.js",
     "accompany.js"
@@ -147,6 +148,7 @@
     "cell-music.js",
     "cells.js",
     "piece.js",
+    "piece-chords.js",
     "recordings.js",
     "clips.js",
     "sung.js",
