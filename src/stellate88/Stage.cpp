@@ -238,6 +238,8 @@ void StageRoom::reset() {
     fresh = true; rt = 0; quiet = 1 << 30;
 }
 
+void StageRoom::restart() { verb.restart(); }
+
 void StageRoom::begin(const float set[4], int n) {
     const float k = fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.03 * sr)));
     for (int i = 0; i < 4; ++i) { now[i] += (set[i] - now[i]) * k; if (std::fabs(now[i] - set[i]) < 0.005f) now[i] = set[i]; }

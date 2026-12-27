@@ -325,6 +325,27 @@ void engine() {
     // PLACE is not heard round a kit whose drums stand on it
     const std::string round = "\"depth\":30,\"place\":{\"render\":\"PHONES\",\"az\":120,\"dist\":6},", own = ",\"strip\":{\"pan\":-80,\"depth\":10}";
     check(apart(play(song(kit("", round, ""), off)), play(song(kit("", "\"depth\":30,", ""), off))) > 1e-3 && apart(play(song(kit(own, round, ""), on)), dl) <= 0, "a kit whose drums stand on the stage is not put round the listener as well");
+    // the room's drift starts anew at PLAY: a song sounds the same however long the engine idled first (an amp's idle hiss keeps the room awake)
+    {
+        const auto differs = [&](int walls) {
+            const auto played = [&](int idle) {
+                Studio st; st.prepare(SR, B);
+                st.setSong(song(track("\"pan\":-28,\"depth\":85,\"inserts\":[{\"type\":\"DRIVE\",\"mix\":80,\"p\":[48,64,55,64]}],"), "\"stage\":{\"on\":1,\"bus\":0,\"size\":70,\"walls\":" + std::to_string(walls) + ",\"ear\":30,\"mix\":100},"));
+                std::vector<float> L(B), R(B), o;
+                for (int k = 0; k < idle; ++k) st.engine().process(L.data(), R.data(), nullptr, B);
+                st.command({ Command::Play });
+                for (int b = 0; b < int(2 * SR / B); ++b) { st.engine().process(L.data(), R.data(), nullptr, B); o.insert(o.end(), L.begin(), L.end()); }
+                return o;
+            };
+            const std::vector<float> x = played(500), y = played(1500);
+            double e = 0, p = 0;
+            for (size_t i = 0; i < x.size(); ++i) { e += double(x[i] - y[i]) * (x[i] - y[i]); p += double(x[i]) * x[i]; }
+            return 10 * std::log10(e / p + 1e-20);
+        };
+        const double dry = differs(0), wet = differs(70);
+        check(dry < -60 && wet < -60, "a song on the stage sounds the same each time it is played (" + std::to_string(wet) + " dB apart; with no walls " + std::to_string(dry) + ")");
+    }
+
     // the faders, as they are dragged
     {
         Studio st; st.prepare(SR, B); st.setSong(song(track("\"pan\":-60,\"depth\":20,"), on)); st.command({ Command::Play });

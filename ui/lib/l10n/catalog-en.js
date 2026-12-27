@@ -9431,6 +9431,7 @@ print-frozen = Frozen
 print-stale = Frozen · Out of date
 print-bounce = Bounce in place
 print-part = Bounce part
+print-drums-apart = The drums of { $name } stand at places of their own. Take them off the stage first.
 print-plays-into = { $name } plays { $to } and has no sound of its own. Freeze or bounce { $to } instead.
 print-wait = Rendering track…
 print-done = Audio added beside the muted track.

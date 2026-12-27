@@ -68,6 +68,7 @@ public:
     explicit StageRoom(double sr, int block) { prepare(sr, block); }
     void prepare(double sr, int block);
     void reset();
+    void restart(); // at PLAY: its drift where a new one starts, so a song replays the same; the tail rings on
     // the settings as they are this block, before the sources; and, after them, the room into L and R
     void begin(const float set[4], int n);
     void finish(float* L, float* R, int n);

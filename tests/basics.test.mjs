@@ -60,6 +60,22 @@ for (let i = 0; i < direct.length; ++i) {
 assert.equal(peakStem,0);
 console.log({ peakStem, lastDifference:live.findLastIndex((x,i) => frozen[i] !== x) >> 1 });
 
+// On the stage (docs/BANDSTAND.md) a frozen track sounds from where it stood, in the same room.
+{
+  const on = structuredClone(s);
+  on.stage = { on:1,bus:0,size:70,walls:70,ear:30,mix:100 };
+  on.tracks[2].depth = 85;
+  on.tracks[2].inserts = []; // (the DRIVE's idle keeps the room awake: tests/s88stage.cpp has that)
+  D.load(on);
+  const there = new Float32Array(await render(M.song)), dry = await render(A.printSource(M.song,2),2);
+  assert.ok(await C.exec('track.freeze',{ t:2 }));
+  const after = new Float32Array(await render(M.song,undefined,[{ ...media[0], pcm:Buffer.from(dry).toString('base64') }]));
+  let e = 0, p = 0;
+  for (let i = 0; i < there.length; ++i) { e += (there[i]-after[i])**2; p += there[i]**2; }
+  console.log({ onStageDB:10*Math.log10(e/p) });
+  assert.ok(p > .1 && e/p < 1e-6);
+}
+
 // Play a real locked take through the bridge's live tempo edit path.
 const audio = JSON.parse(M.songForEngine());
 const clip = audio.tracks[2].clips[0];

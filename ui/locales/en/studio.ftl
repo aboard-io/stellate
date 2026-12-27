@@ -5117,6 +5117,7 @@ print-stale = Frozen · Out of date
 print-bounce = Bounce in place
 print-part = Bounce part
 # Why a track that plays another's instrument cannot be frozen or bounced.
+print-drums-apart = The drums of { $name } stand at places of their own. Take them off the stage first.
 print-plays-into = { $name } plays { $to } and has no sound of its own. Freeze or bounce { $to } instead.
 # A track of the song.
 print-wait = Rendering track…
