@@ -136,7 +136,7 @@ try {
   assert.equal(rollDir, 'ltr');
   const microCount = await page.locator('.nekey.micro').count();
   assert(microCount > 0, 'Microtonal piano roll keys should render');
-  const hasAccidental = await page.evaluate(() => [...document.querySelectorAll('.nekey.micro')].some(e => /\uD834\uDF32|\uD834\uDF33|\u00a2/.test(e.textContent)));
+  const hasAccidental = await page.evaluate(() => [...document.querySelectorAll('.nekey.micro')].some(e => /½[#b]|\u00a2/.test(e.textContent)));
   assert(hasAccidental, 'Microtonal keys should display accidentals or cent offsets');
   const rmeterText = await page.locator('.ruler .metre').textContent().catch(() => '');
   assert(rmeterText.includes('3+2+2/8'), 'Ruler should display cyclic meter badge: ' + rmeterText);
