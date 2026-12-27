@@ -196,6 +196,15 @@ const remapNames = (s, map) => {
         return { ...v, moves };
       };
       const video = follow(thing.video);
+      if (thing.kind === 'scope') {
+        const next = { ...video };
+        for (const key of ['A','B']) if (Number.isInteger(video[key]?.t)) {
+          const n = map(video[key].t);
+          if (n < 0) delete next[key];
+          else next[key] = { ...video[key], t:n };
+        }
+        return { ...thing, video:next };
+      }
       if (Array.isArray(video.bank)) return { ...thing, video: { ...video, bank: video.bank.map((/** @type {any} */ b) => ({ ...b, item: follow(b?.item) })) } };
       return { ...thing, video };
     });

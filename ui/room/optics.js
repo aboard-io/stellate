@@ -445,7 +445,8 @@ function make(gl) {
       .map(o => boundsOf(f,o,true)).filter(Boolean);
     const visible = all.map(o => boundsOf(f,o)).filter(Boolean).sort((a,b) => b.distance-a.distance);
     for (const [slot,screen] of screens) if (!visible.some(({o})=>o.kind==='monitor' && o.settings[0]===slot)) {
-      gl.deleteTexture(screen.tex); screens.delete(slot);
+      gl.deleteTexture(screen.tex); screens.delete(slot); root.S88VideoPlay.unseen(slot);
+      if(!screens.size && !visible.some(({o})=>o.kind==='monitor')) root.S88VideoPlay.release();
     }
     if (!visible.length && !casting.length) return;
     gl.activeTexture(gl.TEXTURE0);

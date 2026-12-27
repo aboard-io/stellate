@@ -41,5 +41,6 @@ Press **Put in film** on the console to add its picture to the scene at the play
 
 ## Related topics
 
+- [Oscilloscope](scope.md) shows how to feed a measured wave into **In**.
 - [Pictures](pictures.md) covers shapes and pictures made by a formula.
 - [Video](video.md) explains how to arrange scenes.

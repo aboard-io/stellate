@@ -68,8 +68,8 @@ function open(slot,run) {
   }
   function inputs(p) {
     const clips=M.song.tracks[patch.table(M.song)].host.state.things
-      .filter(t=>['camera','kaleidoscope'].includes(t.kind)||(monitor && t.kind==='videosynth'))
-      .map(t=>(t.kind==='videosynth'?'synth:':'camera:')+t.slot);
+      .filter(t=>['camera','kaleidoscope','scope'].includes(t.kind)||(monitor && t.kind==='videosynth'))
+      .map(t=>(t.kind==='scope'?'scope:':t.kind==='videosynth'?'synth:':'camera:')+t.slot);
     const clip=p.clip || (monitor?clips.find(c=>c.startsWith('synth:'))||'film':'cat');
     const choose=(key,label)=>h('select',{'data-field':key,'aria-label':W.pick+' '+label,
       onchange:e=>source(key,e.target.value)});

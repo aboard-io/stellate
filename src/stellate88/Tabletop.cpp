@@ -1,6 +1,7 @@
 // THE TABLE (Tabletop.h): what is between the things. Read here: the song's text; time and its jumps; the strings and the
 // air; and what falls. What a thing does by itself is in its own file (table/).
 #include "Tabletop.h"
+#include "Taps.h"
 #include "FxPack.h"
 #include "Insert.h"
 #include "Json.h"
@@ -151,6 +152,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         q.belt = t[5].integer(0) != 0;
         if (!there(q.from) || !there(q.to) || s.strings.size() >= size_t(MOST_STRINGS)) continue;
         if (!q.belt && (q.fromEnd < 0 || q.fromEnd >= s.put[q.from].kind->out || q.toEnd < 0 || q.toEnd >= s.put[q.to].kind->in)) continue;
+        if (!std::strcmp(s.put[q.to].kind->id, "scope")) continue; // passive leads never silence the microphone
         if (!q.belt) s.tied[q.from] = true;
         if (!q.belt && q.to == s.tape) s.taped = true;
         s.strings.push_back(q);
@@ -614,7 +616,7 @@ struct Unit::State {
         p.l = 30 / std::max(30.f, length(at - mic[0]));
         p.r = 30 / std::max(30.f, length(at - mic[1]));
     }
-    void sound(const Spec& s, float* L, float* R, int n) {
+    void sound(const Spec& s, const FxCtx& ctx, float* L, float* R, int n) {
         w.into = into;
         w.samples = n;
         w.hears = 0;
@@ -648,6 +650,13 @@ struct Unit::State {
             for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(out[i].l[e][x]), std::fabs(out[i].r[e][x])));
             if (!k.out) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(in[i].l[0][x]), std::fabs(in[i].r[0][x])));
             if (!(pk < 64)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
+            if (ctx.probes) for (int e = 0; e < k.out; ++e) {
+                const TapPlace probe { TAP_PLACE_THING, int8_t(ctx.probeTrack), int16_t(i * 4 + e) };
+                if (ctx.probes->placeWatched(probe)) {
+                    const float *l = out[i].l[e], *r = out[i].r[e];
+                    ctx.probes->capturePair(probe, l, r, l, r, n, nullptr, nullptr);
+                }
+            }
             loud[i] = std::max(pk, loud[i] * (1 - 0.0004f * float(n)));
             for (size_t c = 0; c < s.strings.size(); ++c) {
                 const String& q = s.strings[c];
@@ -814,7 +823,7 @@ struct Unit::State {
                 std::fill_n(R + i, m, 0.f);
                 w.nHits = 0;
             } else {
-                sound(s, L + i, R + i, m);
+                sound(s, c, L + i, R + i, m);
                 if (m == left) idle = quiet() ? idle + STEP : 0;
             }
             left -= m;

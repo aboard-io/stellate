@@ -1230,7 +1230,7 @@ function clipTime(obj, secs, sec, beat) {
 }
 /** the picture a clip shows now, or null: it is not here yet (it is sent for), it is not to be had, or it is over */
 function clipShot(obj, p) {
-  if (/^synth:\d+$/.test(obj.clip))
+  if (/^(?:scope|synth):\d+$/.test(obj.clip))
     return root.S88VideoPlay.shot(+obj.clip.slice(6), rt.timeSec, rt.missing || rt.waitingSynth, rt.song);
   const F = root.S88Footage;
   if (!F) return null;
@@ -2650,7 +2650,7 @@ function sceneReady(sc, frac = 0.45, clock = plainClock(null)) {
     const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && o.tapePrint ? getPhoto(o.tapePrint) : null;
     if (img && !img.complete) ok = false;
     const own = timeOf(o, sc, frac);
-    if (o.kind === 'CLIP' && !o.tapePrint && !/^synth:/.test(o.clip) && own.on && root.S88Footage) {
+    if (o.kind === 'CLIP' && !o.tapePrint && !/^(?:scope|synth):/.test(o.clip) && own.on && root.S88Footage) {
       const film = root.S88Footage.film(o.clip || 'cat');
       const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(clock.start + (own.from + own.here) / 4) - clock.secs(clock.start + own.from / 4), own.here);
       if (film.state === 'opening' || (now && !film.has(now.at, now.end))) ok = false;

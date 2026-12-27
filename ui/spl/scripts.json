@@ -2497,6 +2497,14 @@
    "icon": "T_SHAPER"
   },
   {
+   "id": "sound-scope",
+   "name": "READING A WAVE",
+   "path": "spl/studios/theory-sound/sound-scope.spl",
+   "about": "Read pitch, level, tone colour and phase on an oscilloscope.",
+   "folder": "theory-sound",
+   "icon": "T_OSC"
+  },
+  {
    "id": "sound-sides",
    "name": "LEFT AND RIGHT BY TIME",
    "path": "spl/studios/theory-sound/sound-sides.spl",

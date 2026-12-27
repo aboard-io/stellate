@@ -274,6 +274,7 @@ const trackMenu = (el, t) => {
   const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
   menu(el, [
     ...LENT.enter && own ? trackRooms(t) : [],
+    window.S88Bench.item({t}),
     // (one that plays another's instrument: that one has the sound, and all that is done to it)
     ...own ? [
       { label: drums ? msg('daw-replace-kit') : msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },

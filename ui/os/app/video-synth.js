@@ -33,6 +33,7 @@ function patch(t) {
     if(typeof value!=='string' || value.length>160) continue;
     if(k!=='text' && (!/^[\w.:-]+$/.test(value) || value.startsWith('synth:') &&
         (desk(t)||k!=='clip'||!/^synth:[0-9]+$/.test(value)))) continue;
+    if(value.startsWith('scope:') && k!=='text' && (k!=='clip'||!/^scope:\d+$/.test(value))) continue;
     result[k]=value;
   }
   return result;
@@ -63,6 +64,7 @@ function edit(t,id,a) {
     if (typeof a.value!=='string' || a.value.length>160) return false;
     if (a.key!=='text' && !/^[\w.:-]+$/.test(a.value)) return false;
     if (a.value.startsWith('synth:') && a.key==='clip' && (desk(t)||!/^synth:[0-9]+$/.test(a.value))) return false;
+    if (a.key==='clip' && a.value.startsWith('scope:') && !/^scope:\d+$/.test(a.value)) return false;
     v[a.key]=a.value;
     if (desk(t)) turn(t,'SOURCE',{clip:a.value==='film'?40:20,photo:60,text:100}[a.key]);
   } else if (id==='move') {
@@ -106,6 +108,7 @@ function edit(t,id,a) {
 function change(s,id,a) {
   const t=find(s,a.slot);
   if (!t || !(desk(t)||t.kind==='monitor')) return null;
+  if(id==='source' && a.key==='clip' && /^scope:/.test(a.value) && find(s,+a.value.slice(6))?.kind!=='scope') return null;
   if(id==='move' && a.track>=s.tracks.length) return null;
   const next=O.clone(t);
   if (!next.video || typeof next.video!=='object' || Array.isArray(next.video)) next.video={};

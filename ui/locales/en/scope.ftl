@@ -1,0 +1,15 @@
+scope-invalid = Choose a sound, a scope or a setting in range.
+scope-close = Close oscilloscope
+scope-set = Turn a knob
+scope-preset = Starting setting
+scope-source = Connect a probe
+scope-hold = Hold
+scope-arm = Arm single
+scope-mix = Master
+scope-follow = Right of A or after effect
+scope-before = Before
+scope-after = After
+scope-wait = Waiting for trigger
+scope-no-tap = No trace. Check the engine and the number of open meters.
+scope-live = Live
+scope-song = Song

@@ -42,8 +42,11 @@ let photos = null, catalogue = null;
 async function things() {
   const current = list => {
     const table = root.S88?.song?.tracks.find(t => t.host?.id === 'tabletop');
-    const synths = table?.host.state.things.filter(q => q.kind === 'videosynth') || [];
-    return synths.map(({slot}) => ({
+    const synths = table?.host.state.things.filter(q => q.kind === 'videosynth' || q.kind === 'scope') || [];
+    return synths.map(({slot,kind}) => kind === 'scope' ? {
+      id: 'CLIP:scope:' + slot, label: 'scope:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['oscilloscope','scope'], sub: '', line: WHAT.CLIP
+    } : ({
       id: 'CLIP:synth:' + slot, label: 'synth:' + slot, group: 'Clips', art: KINDS.CLIP[1],
       words: ['video','synth'], sub: '', line: WHAT.CLIP
     })).concat(list);
@@ -83,7 +86,7 @@ const seen = o => { const { id, name, ...rest } = o; return rest; };
 // A desk reads the immutable score too (notes, automation, media and patch).
 let lastSong, songKey = 0;
 function deskKey(sc) {
-  if (!sc.objects?.some(o => o.kind === 'SCENE' || /^synth:/.test(o.clip) || o.fx?.some(f => /^synth:/.test(f.with?.clip)))) return 0;
+  if (!sc.objects?.some(o => o.kind === 'SCENE' || /^(?:scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) return 0;
   if (root.S88.song !== lastSong) { lastSong = root.S88.song; songKey++; }
   return songKey;
 }

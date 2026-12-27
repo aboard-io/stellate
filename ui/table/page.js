@@ -88,7 +88,7 @@ function mount(el, host) {
   const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
   const choose = (id, quiet, merge) => {
     if (id === sel) return; sel = id; if (room) { room.select(id[0] === 's' ? '' : id); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
-    const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !['videosynth','monitor'].includes(t.kind) && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
+    const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !['videosynth','monitor','scope'].includes(t.kind) && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
     if (!quiet && id) say(called(id)); paint();
   };
 
@@ -196,12 +196,13 @@ function mount(el, host) {
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
     return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null, crew.at(t),
+      t.kind==='scope' ? btn(k.title,'pVid',()=>run('scope.open',{scope:t.slot}),{k:'scope-panel'}) :
       ['videosynth','monitor'].includes(t.kind)
         ? btn(root.S88VideoScore.words.open, 'pVid', async () => { await root.S88RoomParts.need('videoPanel'); if (live && T.at(table(), t.slot)) root.S88VideoPanel.open(t.slot, run); }, { k: 'video-panel' })
         : null,
       k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
         k.presets.map(([name, , label]) => ({
-          label, go: () => run('tabletop.preset', { slot: t.slot, name }),
+          label, go: () => t.kind==='scope' ? run('scope.preset',{scope:t.slot,name,frame:root.S88VideoPlay.now()}) : run('tabletop.preset', { slot: t.slot, name }),
         })), { label: msg('tabletop-presets') }), { menu: true, k: 'presets' }) : null,
       btn(msg('tabletop-pour'), null,
         () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
@@ -492,11 +493,12 @@ function mount(el, host) {
   const watching = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     if (inView) last = '';
+    else if (room?.state.guests?.optics?.some(o=>o.kind==='monitor') && !root.S88VideoPanel?.shown() && !root.S88BenchPanel?.shown()) root.S88VideoPlay.release();
   });
   watching.observe(canvas);
   const frame = ms => {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
-    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || !inView || stage.hidden || root.S88VideoPanel?.shown()) return;
+    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || !inView || stage.hidden || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
     // A start may name the thing to look through. Otherwise come close only to a lone instrument.
     if (opens && s) {
@@ -512,7 +514,7 @@ function mount(el, host) {
     holdHandles(place);
     mark(s, place);
   };
-  page = { box, room, stand, choose, get sel() { return sel; }, off() { watching.disconnect(); root.S88VideoPanel?.close(); live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
+  page = { box, room, stand, choose, get sel() { return sel; }, off() { watching.disconnect(); root.S88VideoPanel?.close(); root.S88BenchPanel?.close(); live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { if(room.state.guests?.optics?.some(o=>o.kind==='monitor')) root.S88VideoPlay.release(); settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   opens = !!room && !!table(); paint(); wants = root.requestAnimationFrame(frame); void shown;
   // (an address says which table to begin with, #lab:table/in@piano-prepared. A song that has one like it keeps its own; one
   // that has another gives way, or the address would show what it does not say. Undo brings that back)

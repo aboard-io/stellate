@@ -18,13 +18,16 @@ function idle() {
   expiry=setTimeout(()=>{ if (!pinned) release(); },3500);
 }
 function panelClosed() {
+  unseen(liveSlot);
+  if(!pinned && waiting.size) return release();
   if(!pinned) clear();
   idle();
 }
 function release() {
+  unseen(liveSlot);
   if(pinned) return;
   clearTimeout(expiry);
-  clear(); gpu?.sleep();
+  clear(); waiting=new Set(); gpu?.sleep();
   if (scratch) scratch.width=0;
   song=map=scratch=project=null;
   root.S88VideoListen.drop();
@@ -33,7 +36,7 @@ let listening=false;
 function begin(s=M.song) {
   if(!listening && root.document) {
     listening=true;
-    root.document.addEventListener('visibilitychange',()=>{if (!root.document.hidden) invalidate();});
+    root.document.addEventListener('visibilitychange',()=>{if(root.document.hidden) release();else invalidate();});
   }
   gpu=root.S88SynthGPU?.shared();
   const width=gpu?(root.innerWidth<600?384:512):(root.innerWidth<600?160:256);
@@ -55,9 +58,9 @@ function sheet() {
   c.width=w; c.height=h;
   return c;
 }
-function paint(canvas,bytes) {
-  if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
-  const g=canvas.getContext('2d'), im=g.createImageData(w,h);
+function paint(canvas,bytes,width=w,height=h) {
+  if (canvas.width!==width || canvas.height!==height) { canvas.width=width; canvas.height=height; }
+  const g=canvas.getContext('2d'), im=g.createImageData(width,height);
   for (let i=0,k=0;i<bytes.length;i+=3,k+=4) {
     im.data[k]=bytes[i]; im.data[k+1]=bytes[i+1]; im.data[k+2]=bytes[i+2]; im.data[k+3]=255;
   }
@@ -74,7 +77,7 @@ function remember(key,make) {
   return result;
 }
 function settings(t,n,wait) {
-  const p=Patch.patch(t), set=p.set, cv=NS.clock(song,barAt(n/25)), room=Patch.table(song);
+  const p=t.kind==='scope'?{set:root.S88Bench.settings(t)}:Patch.patch(t), set=p.set, cv=NS.clock(song,barAt(n/25)), room=Patch.table(song);
   for (const [slot,key,line] of song.tracks[room].host.state.gestures||[]) {
     if (slot!==t.slot || !Object.hasOwn(set,key) || !Array.isArray(line) || !line.length || line.length%2) continue;
     const at=cv.bar*16%((song.tracks[room].host.state.bars||4)*16);
@@ -84,6 +87,7 @@ function settings(t,n,wait) {
     const value=k===line.length?line[k-1]:line[k-1]+(line[k+1]-line[k-1])*f;
     if(Number.isFinite(value)) set[key]=Math.min(100,Math.max(0,value));
   }
+  if(t.kind==='scope') return p;
   const prefix='vid.synth.'+t.slot+'.';
   for (const lane of song.automation||[]) {
     if(!root.S88Automation.on(lane) || !String(lane.target.param).startsWith(prefix)) continue;
@@ -110,6 +114,10 @@ function settings(t,n,wait) {
 function input(p,n,wait,monitor=false) {
   const mode=Math.round(p.set.SOURCE/20);
   if (!mode) return null;
+  if(mode===1 && /^scope:/.test(p.clip)) {
+    const slot=+p.clip.slice(6);
+    return Patch.find(song,slot)?.kind==='scope'?picture(slot,n,wait)?.stages.Out:null;
+  }
   const sec=n/25, engine=root.S88VideoEngine;
   scratch ||= sheet();
   if (scratch.width!==w) { scratch.width=w; scratch.height=h; }
@@ -210,6 +218,7 @@ function bounded(map,k,make,max) {
 }
 function limited(t,n,names,wait) {
   const path=bounded(paths,t.slot,()=>({patches:new Map(),feeds:new Map(),levels:new Map(),frames:new Map()}),12);
+  if(t.kind==='scope') return root.S88Beam.song(w,h,t,settings(t,n,wait).set,n,song,wait,path);
   function read(f) {
     return bounded(path.patches,f,()=>{
       const p=settings(t,f,wait);
@@ -241,19 +250,41 @@ function limited(t,n,names,wait) {
 }
 function picture(slot,n,wait,names=['Out']) {
   const t=Patch.find(song,slot);
-  if (!t || !['monitor','videosynth'].includes(t.kind) || busy.size>=3 || busy.has(slot)) return null;
+  if (!t || !['monitor','videosynth','scope'].includes(t.kind) || busy.size>=4 || busy.has(slot)) return null;
   const key=slot+'/'+n+'/'+names.join();
   busy.add(slot);
   try {
-    return remember(key,()=>{
-      const stages=limited(t,n,names,wait);
-      const image=root.document?sheet():null, light=[0,0,0];
-      if (image) paint(image,stages.Out);
-      for (let i=0;i<stages.Out.length;i+=51)
-        for (let j=0;j<3;j++) light[j]+=stages.Out[i+j]*17/(255*w*h);
-      return {image,w,h,stages,light};
-    });
+    return remember(key,()=>display(limited(t,n,names,wait)));
   } finally { busy.delete(slot); }
+}
+function display(stages) {
+  const image=root.document?sheet():null, light=[0,0,0];
+  if (image) paint(image,stages.Out);
+  for (let i=0;i<stages.Out.length;i+=51)
+    for (let j=0;j<3;j++) light[j]+=stages.Out[i+j]*17/(255*w*h);
+  return {image,w,h,stages,light};
+}
+let liveReader,liveSlot,liveShot;
+function unseen(slot) {
+  if(!liveReader || liveSlot!==slot) return;
+  liveReader.stop();liveReader=liveShot=null;
+}
+// Only a directly visible tube can opt into hand-played sound. A clip,
+// including a monitor fed by a scope, is always read by song time.
+function monitor(slot) {
+  if(root.document?.hidden) return null;
+  const n=now();
+  const t=slot==null?root.S88Bench.current():Patch.find(song,slot);
+  if(t?.kind!=='scope'||!root.S88Bench.live(slot)) {
+    unseen(slot);
+    return frame(slot,n);
+  }
+  if(liveSlot!==slot) unseen(liveSlot);
+  liveSlot=slot;
+  liveReader||=root.S88Beam.reader(()=>{revision++;});
+  const stages=liveReader.read(w,h,t,root.S88Bench.settings(t));
+  if(liveShot?.stages!==stages || liveShot.w!==w) liveShot=display(stages);
+  return liveShot;
 }
 function frame(slot,n,missing,s,names) {
   if(root.document?.hidden && !missing) return null;
@@ -277,5 +308,5 @@ function frame(slot,n,missing,s,names) {
 }
 
 root.S88VideoPlay = {panelClosed,invalidate,now,frame,paint,settings,release,get revision(){return revision;},
-  monitor:slot=>root.document?.hidden?null:frame(slot,now()),shot:(slot,sec,missing,s)=>frame(slot,Signal.clock(sec),missing,s)};
+  monitor,unseen,shot:(slot,sec,missing,s)=>frame(slot,Signal.clock(sec),missing,s)};
 })(window);

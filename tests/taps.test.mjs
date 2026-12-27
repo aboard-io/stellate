@@ -404,6 +404,15 @@ async function testJuceBridgeAndNativePacket() {
   assert.ok(gotS && gotS.live && gotS.len === 96 && gotS.max > -20, 'JUCE bridge spectrum decode failed: ' + JSON.stringify(gotS));
   assert.ok(gotH && gotH.live && gotH.n >= 1, 'JUCE bridge hits decode failed: ' + JSON.stringify(gotH));
   s0(); s1(); s2(); s3();
+  let trace;
+  const off=M.watch({t:1,thing:3,end:1},'trace',d=>{trace=d;});
+  for(let i=0;i<40;i++) await Promise.resolve();
+  assert.ok(calls.some(a=>a[0]==='tapWatch' && a.slice(1).join()==='2,1,13,10'));
+  const raw=buildPacket([{id:4,kind:10,bands:4,fresh:true,count:2,at:1,values:[1,2,3,4,5,6,7,8]}]);
+  for(const f of listeners.s88tap) f(Buffer.from(raw).toString('base64'));
+  assert.deepEqual(Array.from(trace.rows,row=>row.at(-1)),[2,4,6,8]);
+  assert.equal(trace.count,2);
+  off();
 }
 
 // Test SPL live and meter variable binding + vinyl.spl / tape.spl regression
@@ -543,6 +552,11 @@ async function testHeadlessNodeBackend() {
   assert.equal(H.errors.length, 0, 'headless Node backend errors: ' + H.errors.join('; '));
 }
 
+if(process.argv.includes('--trace')) {
+  await testJuceBridgeAndNativePacket();
+  console.log('ok   Room address, four trace rows and tap release');
+  process.exit(0);
+}
 await testWorkletAndWebBackend(true);
 await testWorkletAndWebBackend(false);
 await testJuceBridgeAndNativePacket();

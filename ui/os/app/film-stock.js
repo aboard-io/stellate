@@ -137,7 +137,7 @@ function unknown(o) {
   if (o.kind != null && !KINDS.includes(o.kind)) return `There is no kind ${o.kind}. A thing is ${KINDS.join(', ')}`;
   for (const [k, l, what] of /** @type {[string, string[], string][]} */ ([['font', FONTS, 'letters'], ['look', LETTERS, 'look for words'], ['clipLook', TONES, 'look for a picture']])) if (o[k] != null && !l.includes(o[k])) return `There is no ${what} ${o[k]}. There are ${l.join(', ')}`;
   const names = (/** @type {string} */ c) => [...by.keys()].filter(k => k.startsWith(c)).map(k => k.slice(2));
-  if (o.clip && !/^(own:|synth:\d+$)/.test(o.clip) && !by.has('c.' + o.clip)) return `There is no clip ${o.clip}. There are ${names('c.').join(', ')}`;
+  if (o.clip && !/^(own:|(?:scope|synth):\d+$)/.test(o.clip) && !by.has('c.' + o.clip)) return `There is no clip ${o.clip}. There are ${names('c.').join(', ')}`;
   if (o.photo && !by.has('p.' + String(o.photo).replace(/\.\w+$/, ''))) return `There is no photo ${o.photo}. There are ${names('p.').join(', ')}`;
   return '';
 }

@@ -110,7 +110,7 @@ window.S88Rooms.made.export = async (el, g) => {
     // SCENE references another entry in this same list, including scenes
     // beyond the last bar that only appear inside other scenes.
     const FPS = proj.scenes.some(sc => sc.objects?.some(o =>
-      /^synth:/.test(o.clip) || o.fx?.some(f => /^synth:/.test(f.with?.clip)))) ? 25 : 30;
+      /^(?:scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) ? 25 : 30;
     const block = 48000 / FPS, n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
     const [W, H] = window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;

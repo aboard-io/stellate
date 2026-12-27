@@ -10,6 +10,8 @@ Read each row from the left, then the row below. On a phone, read down. Each out
 
 **Light**, **Echo**, **Trace** and **Interference** each have ten pictures. **Two curtains** sweeps a wipe across two oscillators. **Stained steps** colours grey levels. **Wind tunnel** turns each return a little further. **Sound pleats** bends the raster with the mix. **Twin leads** puts the left channel across and the right channel up the tube. Stereo plots use 240 pairs averaged from the 1,920 samples per channel in each 48 kHz frame. The two sound thumbnails use calibration waves.
 
+A [Table oscilloscope](SCOPE.md) can feed **In**, the monitor, a film or the Visual Lab as `scope:SLOT`.
+
 ## Signal and time
 
 The integer part of song seconds times 25 selects a picture. One lazy WebGL2 context in `ui/video-synth/gpu.js` serves every synth and monitor, including the panel and the film path. It draws 512 × 288, or 384 × 216 below 600 CSS pixels. The JavaScript reference in `signal.js` serves Node, unsupported devices and context loss at the previous preview sizes. The monitor still has its own phosphor persistence. Film input takes the current scene before the transition and master, with synth layers removed on a desk to avoid recursion.

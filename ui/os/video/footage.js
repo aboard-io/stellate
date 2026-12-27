@@ -836,7 +836,7 @@
   }
   /** a film by the name a song has for it, opened the first time @param {string} ref */
   function film(ref) {
-    if (/^synth:\d+$/.test(ref)) {
+    if (/^(?:scope|synth):\d+$/.test(ref)) {
       const play = (/** @type {number} */ secs) =>
         W.S88Footage.synth?.(+ref.slice(6), secs) || null;
       return /** @type {any} */ ({

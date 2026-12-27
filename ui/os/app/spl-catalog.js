@@ -593,6 +593,7 @@ window.S88App.splFiles = {
     "sound-near",
     "sound-partials",
     "sound-rough",
+    "sound-scope",
     "sound-sides",
     "sound-streams",
     "splice-study",
@@ -1570,7 +1571,7 @@ window.S88App.splFiles = {
   "taproot": [],
   "triphammer": []
 };
-window.S88App.splRooms = ["acid-line","breaks-resample","chord-compass","chords","dj","drum-and-bass","dub-cartridge","ear","form","fux","genre-ears","genres","harmony-lab","horns","melody","mix","perform-desk","piano-pedals","sing-a-line","synth-drop-lab","tape","acoustics-bowed","acoustics-formants","acoustics-strings","acoustics-struck","acoustics-winds","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","prod-dynamics","prod-eq","prod-gain","prod-master","prod-space","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice"];
+window.S88App.splRooms = ["acid-line","breaks-resample","chord-compass","chords","dj","drum-and-bass","dub-cartridge","ear","form","fux","genre-ears","genres","harmony-lab","horns","melody","mix","perform-desk","piano-pedals","sing-a-line","synth-drop-lab","tape","acoustics-bowed","acoustics-formants","acoustics-strings","acoustics-struck","acoustics-winds","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","prod-dynamics","prod-eq","prod-gain","prod-master","prod-space","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-scope","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
@@ -3363,6 +3364,7 @@ window.S88App.splPaths = {
   "studios/sound-near": "studios/theory-sound/sound-near",
   "studios/sound-partials": "studios/theory-sound/sound-partials",
   "studios/sound-rough": "studios/theory-sound/sound-rough",
+  "studios/sound-scope": "studios/theory-sound/sound-scope",
   "studios/sound-sides": "studios/theory-sound/sound-sides",
   "studios/sound-streams": "studios/theory-sound/sound-streams",
   "studios/words-aruz": "studios/theory-words/words-aruz",
@@ -7623,6 +7625,11 @@ window.S88App.splMetadata = {
     "title": "Rough and smooth",
     "icon": "T_SHAPER",
     "about": "Why some pairs of tones grate and others melt, and why it depends on the sound"
+  },
+  "studios/sound-scope": {
+    "title": "Reading a wave",
+    "icon": "T_OSC",
+    "about": "Read pitch, level, tone colour and phase on an oscilloscope."
   },
   "studios/sound-sides": {
     "title": "Left and right by time",

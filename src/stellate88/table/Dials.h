@@ -563,6 +563,22 @@ struct saxophone {
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
+struct scope {
+    enum { TIME, VOLTS, LEVEL, SLOPE, FROM, MODE, DECAY, SINGLE, FIRST, LAST, CURSORS };
+    static constexpr Dial LIST[] = {
+        { "TIME", CHOICE, 0.f, 10.f, 40.f },
+        { "VOLTS", CHOICE, 0.f, 5.f, 60.f },
+        { "LEVEL", LINEAR, -1.f, 1.f, 50.f },
+        { "SLOPE", CHOICE, 0.f, 1.f, 0.f },
+        { "FROM", CHOICE, 0.f, 1.f, 0.f },
+        { "MODE", CHOICE, 0.f, 4.f, 0.f },
+        { "DECAY", CHOICE, 0.f, 2.f, 50.f },
+        { "SINGLE", CHOICE, 0.f, 1.f, 0.f },
+        { "FIRST", LINEAR, 0.f, 100.f, 20.f },
+        { "LAST", LINEAR, 0.f, 100.f, 45.f },
+        { "CURSORS", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {

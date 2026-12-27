@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10319,
+ "count": 10337,
  "strings": [
   {
    "id": "001698d357",
@@ -7072,6 +7072,13 @@
    "max": 180
   },
   {
+   "id": "1993488e3b",
+   "text": "Louder",
+   "at": [
+    "studios/sound-scope:16 one_way(label)"
+   ]
+  },
+  {
    "id": "199429d142",
    "text": "A modelled classical guitar.",
    "at": [
@@ -8142,6 +8149,13 @@
    "text": "gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL.",
    "at": [
     "libraries/east:256 @module about"
+   ]
+  },
+  {
+   "id": "1d348a7b79",
+   "text": "Keep the pitch steady. Watch the height of the wave as you change the level.",
+   "at": [
+    "studios/sound-scope:16 comparing(ask)"
    ]
   },
   {
@@ -13869,6 +13883,14 @@
    ]
   },
   {
+   "id": "2f8e1d47f8",
+   "text": "Read pitch, level, tone colour and phase on an oscilloscope.",
+   "at": [
+    "studios/sound-scope:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2f944f5d5b",
    "text": "The sticks are gone. Put them on 1, 4, 7, 11 and 13.",
    "at": [
@@ -15273,6 +15295,7 @@
    "text": "Plain",
    "at": [
     "studios/sound-rough:20 one_way(label)",
+    "studios/sound-scope:17 one_way(label)",
     "studios/words-lining:14 choice(label)",
     "studios/writing-names:17 choice(label)"
    ]
@@ -26594,6 +26617,13 @@
    ]
   },
   {
+   "id": "59e6cfa4f4",
+   "text": "Loudness",
+   "at": [
+    "studios/sound-scope:16 comparing(goal)"
+   ]
+  },
+  {
    "id": "59ef6db8d9",
    "text": "First species pairs each cello note with one oboe note. Listen for two tunes.",
    "at": [
@@ -33726,6 +33756,13 @@
    ]
   },
   {
+   "id": "70ca24756c",
+   "text": "Drifting",
+   "at": [
+    "studios/sound-scope:18 one_way(label)"
+   ]
+  },
+  {
    "id": "70ce70d798",
    "text": "Try 8 for speckles and 16 for tiles. Feed a different size to each axis for rectangles.",
    "at": [
@@ -36564,6 +36601,15 @@
     "racks/brigade-bowed-iron:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7a5e194bdd",
+   "text": "Reading a wave",
+   "at": [
+    "studios/sound-scope:1 @title",
+    "studios/sound-scope:13 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "7a6a1fcdb8",
@@ -42151,7 +42197,8 @@
    "id": "8d87070201",
    "text": "Bright",
    "at": [
-    "libraries/studios:152 map:labels"
+    "libraries/studios:152 map:labels",
+    "studios/sound-scope:17 one_way(label)"
    ],
    "max": 14
   },
@@ -46489,6 +46536,13 @@
    ]
   },
   {
+   "id": "9b57bc1ae2",
+   "text": "Higher harmonics give the bright tone its extra bends. The big pattern still repeats at the same pitch.",
+   "at": [
+    "studios/sound-scope:17 comparing(recap)"
+   ]
+  },
+  {
    "id": "9b6420ec82",
    "text": "A struck bell's own modes; the pitch is an octave or two under the key.",
    "at": [
@@ -47324,6 +47378,13 @@
     "theory/gyemyeonjo:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9e7c8538ab",
+   "text": "A square across takes 2 ms. Compare the two notes. How many crests fit across the screen?",
+   "at": [
+    "studios/sound-scope:15 comparing(ask)"
+   ]
   },
   {
    "id": "9e864cef87",
@@ -48163,6 +48224,13 @@
     "theory/blues:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a124947cbd",
+   "text": "Low",
+   "at": [
+    "studios/sound-scope:15 one_way(label)"
+   ]
   },
   {
    "id": "a12e363015",
@@ -49155,7 +49223,8 @@
    "text": "Together",
    "at": [
     "lessons/three:34 step(title)",
-    "lessons/voices:21 step(title)"
+    "lessons/voices:21 step(title)",
+    "studios/sound-scope:18 one_way(label)"
    ]
   },
   {
@@ -49828,6 +49897,13 @@
    "text": "The same chords in another order make another song. Start on vi and it sounds sadder.",
    "at": [
     "studios/chords:20 chordstep(recap)"
+   ]
+  },
+  {
+   "id": "a6c2d09a48",
+   "text": "Pitch",
+   "at": [
+    "studios/sound-scope:15 comparing(goal)"
    ]
   },
   {
@@ -53047,6 +53123,13 @@
    ]
   },
   {
+   "id": "b1a5954a48",
+   "text": "High",
+   "at": [
+    "studios/sound-scope:15 one_way(label)"
+   ]
+  },
+  {
    "id": "b1a6bf9c70",
    "text": "A larger amplifier with a firm crunch.",
    "at": [
@@ -54335,6 +54418,13 @@
    ]
   },
   {
+   "id": "b6133faf28",
+   "text": "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens.",
+   "at": [
+    "studios/sound-scope:18 comparing(recap)"
+   ]
+  },
+  {
    "id": "b619f8018e",
    "text": "All of it, pushed and pulled",
    "at": [
@@ -55569,6 +55659,13 @@
    "text": "Raise it yourself",
    "at": [
     "studios/chords-leading:12 bending(goal)"
+   ]
+  },
+  {
+   "id": "ba14146a0f",
+   "text": "Bright and dull",
+   "at": [
+    "studios/sound-scope:17 comparing(goal)"
    ]
   },
   {
@@ -57764,6 +57861,13 @@
    "text": "Press Show me. Write G2, F#2, E2 and D2 at the starts of successive bars. Hold down the first square of each bar and drag right to its end. On a phone, swipe along an empty row to reach the next bar.",
    "at": [
     "tutorials/minuet:79 map:ask"
+   ]
+  },
+  {
+   "id": "c14130f0e5",
+   "text": "The taller wave has more amplitude. With the same tone and playback volume it sounds louder.",
+   "at": [
+    "studios/sound-scope:16 comparing(recap)"
    ]
   },
   {
@@ -64498,6 +64602,13 @@
    "text": "Play B, and then C again.",
    "at": [
     "studios/pitch-wolf:13 chording(ask)"
+   ]
+  },
+  {
+   "id": "d7b051614d",
+   "text": "The higher note packs twice as many cycles into the same time. At 440 Hz one cycle takes about 2.27 ms.",
+   "at": [
+    "studios/sound-scope:15 comparing(recap)"
    ]
   },
   {
@@ -71267,6 +71378,13 @@
    ]
   },
   {
+   "id": "ed35de0960",
+   "text": "Left moves across and right moves up. Try the same tone in both ears. Then raise the right tone by half a hertz.",
+   "at": [
+    "studios/sound-scope:18 comparing(ask)"
+   ]
+  },
+  {
    "id": "ed36cbf2c9",
    "text": "way",
    "at": [
@@ -73468,6 +73586,13 @@
    "max": 80
   },
   {
+   "id": "f4ad9ba629",
+   "text": "Listen for the brighter tone. Look for small bends within each cycle.",
+   "at": [
+    "studios/sound-scope:17 comparing(ask)"
+   ]
+  },
+  {
    "id": "f4b2df96ae",
    "text": "Zigzag",
    "at": [
@@ -73983,7 +74108,8 @@
    "text": "Phase",
    "at": [
     "loss/motion:41 map:label",
-    "pictures/pendulum:8 slider(label)"
+    "pictures/pendulum:8 slider(label)",
+    "studios/sound-scope:18 comparing(goal)"
    ],
    "max": 12
   },
@@ -76407,6 +76533,13 @@
     "theory/sevens:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fe73d79fdc",
+   "text": "Quiet",
+   "at": [
+    "studios/sound-scope:16 one_way(label)"
+   ]
   },
   {
    "id": "fe8d6af1a9",

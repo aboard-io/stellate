@@ -1,0 +1,20 @@
+# @title Reading a wave
+# @icon T_OSC
+# @order 2
+# @about Read pitch, level, tone colour and phase on an oscilloscope.
+use "room"
+use "hear"
+
+def watch_wave(s, v)
+  return showing(starts(s, "pair", v), "scope")
+end
+
+let room = {
+  title: "Reading a wave", surface: "sound",
+  lesson: [
+    watch_wave(comparing("Pitch", "A square across takes 2 ms. Compare the two notes. How many crests fit across the screen?", [one_way("Low", {a: 220, b: 220}), one_way("High", {a: 440, b: 440})], "The higher note packs twice as many cycles into the same time. At 440 Hz one cycle takes about 2.27 ms."), {b: 220}),
+    watch_wave(comparing("Loudness", "Keep the pitch steady. Watch the height of the wave as you change the level.", [one_way("Quiet", {db: -21}), one_way("Louder", {db: -12})], "The taller wave has more amplitude. With the same tone and playback volume it sounds louder."), {b: 220, db: -21}),
+    watch_wave(comparing("Bright and dull", "Listen for the brighter tone. Look for small bends within each cycle.", [one_way("Plain", {rich: 0}), one_way("Bright", {rich: 1})], "Higher harmonics give the bright tone its extra bends. The big pattern still repeats at the same pitch."), {b: 220}),
+    watch_wave(comparing("Phase", "Left moves across and right moves up. Try the same tone in both ears. Then raise the right tone by half a hertz.", [one_way("Together", {b: 220}), one_way("Drifting", {b: 220.5})], "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens."), {split: 1, b: 220})
+  ]
+}

@@ -429,6 +429,7 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88Bench",
     "S88VideoPatch",
     "S88Scripts",
     "S88SynthbookForm",
@@ -529,6 +530,7 @@
     "weather.js",
     "tabletop.js",
     "video-synth.js",
+    "scope.js",
     "stand.js",
     "audition.js",
     "controls.js",

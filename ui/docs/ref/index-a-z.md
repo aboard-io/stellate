@@ -295,6 +295,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Comments that people read](../libraries.md#comments-that-people-read), Writing a library
 - [Comp](../song-format.md#comp), The song format
 - [Compare a recording](../reference.md#compare-a-recording), Finish the mix
+- [Compare two sounds](../scope.md#compare-two-sounds), Oscilloscope
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
@@ -321,6 +322,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Copies](../spl-mangles.md#copies), The mangle block
 - [Copying](../making-changes.md#copying), Making changes
 - [Copying and sharing](../spl-types.md#copying-and-sharing), Types and values
+- [Count a wave](../scope.md#count-a-wave), Oscilloscope
 - [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
 - [CRUSHER](ref-inserts.md#crusher), Insert effects
@@ -441,6 +443,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
 - [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
+- [Find the tube](../scope.md#find-the-tube), Oscilloscope
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
 - [Finding a pattern](../spl-song.md#finding-a-pattern), The song in a script
 - [Finding a problem](../troubleshooting.md#finding-a-problem), Troubleshooting
@@ -851,6 +854,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Organ](ref-wavetables.md#organ), Wave cubes
 - [OSC](ref-operators.md#osc), Operators
 - [Oscillator waves](ref-waves.md)
+- [Oscilloscope](../scope.md)
 - [Oversampling](../effects.md#oversampling), The effect block
 
 ## P
@@ -926,6 +930,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
 - [Put the piece together](../clocks.md#put-the-piece-together), The clock shop
 - [Put the song together](../night-train.md#put-the-song-together), Night train
+- [Put the tube in a film](../scope.md#put-the-tube-in-a-film), Oscilloscope
 - [Put the year together](../tree.md#put-the-year-together), A tree in four seasons
 - [Putting a sample on a track](../samples.md#putting-a-sample-on-a-track), Samples
 - [Putting a voice in tune](../sung-notes.md)
