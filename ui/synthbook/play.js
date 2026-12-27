@@ -4,6 +4,7 @@
 //   settings(name)            the settings the source itself declares, by name: [{ name, about, now, lo, hi, choices }]
 //                             NAME is a sound of the library ("patches:clarinet-model") or a drawing ("page:theremin")
 //   await song(record, o)     the song. o.set { name: value } on top of the record's own sound, o.notes, o.gain in dB
+//   works(name), through(page, { set, input, on })   whether NAME is an effect; the song of a dry sound (DRY) through it, or past it
 //   riff(record)              its notes and how fast: { notes, len, bpm }
 // A record says a setting by the name its source gives it: a layer's as its panel shows it (TONGUE), any other of the
 // sound by its place (patch.sympathy). A drawing's are the controls drawn on it (vibDepth), or a place in its rack.
@@ -17,8 +18,26 @@ const fold = s => String(s).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/
 
 // ---- a sound of the library
 const kept = new Map();
+/** a model of the engine by itself, in one layer of a plain patch: "op:SPECTRA.GRAINS", "op:OSC"; or a layer of the library: "ops:Glass grains" */
+const layer = name => /^ops?:/.test(name);
+async function oneLayer(name) {
+  const m = M(), [type, which] = name.slice(name.indexOf(':') + 1).split('.'), models = (m.KINDS[type] || {}).models || [];
+  let op = null;
+  if (name.startsWith('ops:')) {
+    const item = root.S88Library.get(name), all = item && await root.S88L.presetsReady('ops');
+    op = item && (root.S88Library.named(all || root.S88L.loadPresets('ops'), item.name) || {}).op;
+  } else if (m.OPTYPES.includes(type) && (!which || models.includes(which))) op = { type, wave: Math.max(0, models.indexOf(which)), level: 100, ratio: 1, keytrack: 1 };
+  if (!op) throw new Error('The engine has no ' + name);
+  const song = root.S88Audition.plain(root.S88Audition.sample(() => [], { notes: [] }));
+  song.tracks[0].patch = m.patch({ name: name.slice(0, 24), algo: 11, cut: 127, ops: [m.op(clone(op))] });
+  return song;
+}
 /** the song of a library sound with no notes in it, made once */
 async function bare(name) {
+  if (!kept.has(name) && layer(name)) kept.set(name, await oneLayer(name));
+  if (!kept.has(name) && name.startsWith('thing:')) {
+    const song = await bare('op:OSC'); kept.set(name, O().applyAll(song, root.S88Hosts.mountOps(song, 0, 'tabletop', { state: tableOf(name) })));
+  }
   if (!kept.has(name)) {
     const item = root.S88Library.get(name);
     if (!item) throw new Error('The library has no ' + name);
@@ -42,23 +61,34 @@ function layerOf(op, k) {
 }
 /** the settings of an instrument that is one module of a rack (racks:bellwether), each by the name its unit gives it. LO, HI and NOW
  *  are the engine's own */
-const machine = name => String(name).startsWith('racks:');
-const knobsOf = song => root.S88Hosts.params(song, 0).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
-  name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale }));
-function turn(song, set) {
+const machine = name => /^(racks|thing):/.test(name);
+/** "thing:gong" is a thing of the Table, alone on it, tied to the way out: the keys play it, or, where something has to go in, the track does */
+const T = () => root.S88Tabletop, onTable = tr => (tr.host?.id === 'tabletop' ? tr.host.state.things.find(q => !T().plain(q.kind)) : null);
+function tableOf(name) {
+  const k = T().kind(name.slice(6)); if (!k || T().plain(k.id)) throw new Error('The Table has no ' + name);
+  return T().state({ things: [['in', -60, 0, 0], [k.id, 0, 0, k.faces ?? 90], ['out', 60, 0, 0]].map(([kind, x, y, turn], slot) => ({ slot, kind, x, y, turn, set: {} })),
+    strings: [...(k.ins.length ? [[0, 0, 1, 0]] : []), ...(k.outs.length ? [[1, 0, 2, 0]] : [])], from: k.ins.length ? 'TRACK' : 'KEYS', chosen: 1 });
+}
+const knobsOf = (song, t = 0) => (onTable(song.tracks[t]) ? T().kind(onTable(song.tracks[t]).kind).dials.map(d => ({ name: d.id, label: d.name, about: d.about || '', lo: 0, hi: 100, def: d.rest, now: T().value(onTable(song.tracks[t]), d.id), shown: v => T().shown(d, v) })) : root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
+  name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale })));
+function turn(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
-    const q = knobsOf(song).find(k => k.name === name);
+    const q = knobsOf(song, t).find(k => k.name === name);
     if (!q) throw new Error('This instrument has no setting ' + name);
     if (typeof value !== 'number' || value < q.lo - 1e-9 || value > q.hi + 1e-9) throw new Error(name + ' cannot be ' + value);
-    const { ops, error } = root.S88Hosts.setOps(song, 0, q.key, value * q.scale);
+    if (onTable(song.tracks[t])) {
+      const { host } = song.tracks[t], thing = onTable(song.tracks[t]), things = host.state.things.map(x => (x === thing ? { ...x, set: { ...x.set, [name]: value } } : x));
+      song = O().apply(song, O().set(['tracks', t, 'host'], { ...host, state: T().state({ ...host.state, things }) })); continue;
+    }
+    const { ops, error } = root.S88Hosts.setOps(song, t, q.key, value * q.scale);
     if (error) throw new Error(error);
     song = O().applyAll(song, ops);
   }
   return song;
 }
 /** every place in a song's sound that NAME means: one in each layer that has it */
-function placesOf(song, name) {
-  const patch = song.tracks[0].patch;
+function placesOf(song, name, t = 0) {
+  const patch = song.tracks[t].patch;
   if (name.startsWith('patch.')) {
     const path = name.slice(6).split('.').map(k => (/^\d+$/.test(k) ? +k : k)), s = root.S88Schema.at(['tracks', 0, 'patch', ...path]);
     return s && 'min' in s ? [{ name, path, lo: s.min, hi: s.max, def: s.def, about: '' }] : [];
@@ -66,17 +96,84 @@ function placesOf(song, name) {
   return patch.ops.flatMap((op, k) => (op.type === 'OFF' ? [] : layerOf(op, k))).filter(s => s.name === name);
 }
 const valueAt = (song, path) => path.reduce((o, k) => (o == null ? o : o[k]), song.tracks[0].patch);
-function put(song, set) {
+function put(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
-    const places = placesOf(song, name);
+    const places = placesOf(song, name, t);
     if (!places.length) throw new Error('This sound has no setting ' + name);
     for (const { path, choices, lo, hi } of places) {
       const v = choices ? choices.indexOf(value) : value;
       if (choices ? v < 0 : !(v >= lo && v <= hi)) throw new Error(name + ' cannot be ' + value);
-      song = O().apply(song, O().set(['tracks', 0, 'patch', ...path], v));
+      song = O().apply(song, O().set(['tracks', t, 'patch', ...path], v));
     }
   }
   return song;
+}
+
+// ---- an effect, on a dry sound
+/** "effect:FUZZ" is an insert of the engine, "filter:LADDER 24" a filter of its library on the whole track, "circuit:one-cell" one of ui/micro */
+const works = name => /^(effect|filter|circuit):/.test(name);
+const circuits = new Map();
+async function machineOf(name) {
+  const m = M(), [, kind, id] = /^(\w+):(.+)$/.exec(name), type = kind === 'effect' ? id : 'MULTIMODE';
+  if (kind === 'circuit') {
+    if (!circuits.has(id)) circuits.set(id, JSON.parse(await root.S88L.fetchText('micro/' + id + '.json') || 'null'));
+    const c = circuits.get(id);
+    if (!c) throw new Error('There is no ' + name);
+    return { circuit: c, insert: m.insert({ type: 'USER', prog: 0, p: c.defaults.slice(0, 16) }), params: c.knobs.slice(0, 16).map((k, i) => ({ id: fold(k), label: k, min: 0, max: 100, def: c.defaults[i] })) };
+  }
+  const t = m.INSERT_TYPES.find(x => x.name === type), mode = kind === 'filter' ? t.modes.indexOf(id) : 0;
+  if (!t || type === 'OFF' || mode < 0) throw new Error('The engine has no ' + name);
+  return { insert: m.insert({ type, mode }), params: t.params };
+}
+/** the insert as SET has it. Its settings go by the id each has in the engine's own table, and "mix" is how much of it is heard */
+function dialled({ insert, params }, set) {
+  for (const [name, value] of Object.entries(set)) {
+    const i = params.findIndex(q => q.id === name), q = name === 'mix' ? { min: 0, max: 100 } : params[i];
+    if (!q) throw new Error('This effect has no setting ' + name);
+    if (typeof value !== 'number' || value < q.min || value > q.max) throw new Error(name + ' cannot be ' + value);
+    if (name === 'mix') insert.mix = value; else insert.p[i] = value;
+  }
+  return insert;
+}
+/** the dry sounds, each a round of two bars. "track" is the chosen track of the open song, with what it has on it */
+const DRY = {
+  voice: { sound: 'patches:soprano-sung', riff: 'E4- G4 A4 G4- _ E4 D4 E4 G4 E4 D4- _- ' },
+  drums: { sound: 'kits:boom-kit' },
+  chord: { sound: 'patches:poly-synth', riff: 'C3+G3+D#4- _ C3+G3+D#4 _- C3+G3+D#4 _ G#2+D#3+C4- _ G#2+D#3+C4 _-' },
+  noise: { sound: 'op:OSC', riff: 'C3= _- C3= _- C3-' }
+};
+async function dry(input) {
+  if (input === 'track') return chosen();
+  const d = DRY[input] || DRY.chord;
+  let s;
+  if (d.riff) {
+    s = await bare(d.sound);
+    if (input === 'noise') s.tracks[0].patch.ops[0].wave = M().W.NOISE;
+    const { notes, len } = notesOf(d.riff);
+    Object.assign(s.tracks[0].patterns[0], { len, notes: notes.map(n => M().note(n)) });
+    s.bpm = 110;
+  } else {
+    if (!kept.has(d.sound)) kept.set(d.sound, root.S88Audition.plain(root.S88Audition.sample(await root.S88SoundKinds.itemOps(0, root.S88Library.get(d.sound)), {}, { drums: true })));
+    s = clone(kept.get(d.sound));
+  }
+  s.tracks[0].inserts = [];
+  return s;
+}
+function chosen() {
+  const m = M(), open = m.song, t = root.S88App?.t ?? root.S88C?.ctx?.().t ?? 0, tr = open && open.tracks[t], pat = tr && tr.mode !== 4 && (tr.patterns[tr.cur || 0]?.notes.length ? tr.patterns[tr.cur || 0] : tr.patterns.find(p => p.notes.length));
+  if (!pat) throw new Error(root.S88L10n.t('synthbook-track-is-empty'));
+  const s = root.S88Audition.plain(root.S88Audition.sample(() => [], { notes: [] }));
+  Object.assign(s, { bpm: open.bpm, swing: open.swing, micro: clone(open.micro || []), tables: clone(open.tables || []) });
+  s.tracks[0] = { ...s.tracks[0], ...clone(tr), sends: [], sendPre: [], clips: [], mute: 0, solo: 0, cur: 0, patterns: [clone(pat)] };
+  return s;
+}
+/** the round of a dry sound through the effect; through: false, past it */
+async function through(record, { set = {}, input = record.input || 'chord', on = true } = {}) {
+  const s = await dry(input), it = await machineOf(record.sound), insert = dialled(it, { ...record.set, ...set });
+  insert.on = on ? 1 : 0;
+  if (it.circuit) { s.micro = [...(s.micro || []), it.circuit]; insert.prog = s.micro.length - 1; }
+  s.tracks[0].inserts = [...(s.tracks[0].inserts || []).filter(x => x && x.type !== 'OFF'), insert];
+  return s;
 }
 
 // ---- a drawing of the book: its rack, or its drum machine, set as the drawing is
@@ -91,7 +188,7 @@ async function rackOf(page) {
   built.set(page.id, r.built[0]);
   return r.built[0];
 }
-async function drawn(page, set) {
+async function rackFor(page, set) {
   const Lab = root.S88SynthbookLab, R = root.S88Racks, sheet = Lab.sheetOf(page), places = new Map();
   for (const [name, value] of Object.entries(set)) {
     if (name in sheet) sheet[name] = value;
@@ -109,6 +206,10 @@ async function drawn(page, set) {
     if (entry.error) throw new Error(entry.error);
     rack = { ...b, graph, entry, name };
   }
+  return { rack, sheet };
+}
+async function drawn(page, set) {
+  const Lab = root.S88SynthbookLab, { rack, sheet } = await rackFor(page, set);
   let song = root.S88Audition.plain(root.S88Audition.sample(() => [], { notes: [] }));
   song = O().applyAll(song, Lab.mount(song, 0, rack, page, sheet));
   return { song: root.S88Audition.plain(song), tune: Lab.tuneOf(page, sheet), bpm: Lab.bpmOf(page, sheet) };
@@ -163,9 +264,43 @@ async function song(record, { set = {}, notes = null, len = 32, bpm = 120, gain 
   s.tracks[0].patch.gain = Math.max(-24, Math.min(24, (s.tracks[0].patch.gain || 0) + gain));
   return s;
 }
+/** what puts PAGE on track T of SONG, with its settings as SET has them: the ops of one step */
+async function opsOf(record, set, song, t) {
+  const all = { ...record.set, ...set }, name = record.sound;
+  if (works(name)) {
+    const it = await machineOf(name), insert = dialled(it, all), at = (song.tracks[t].inserts || []).filter(x => x && x.type !== 'OFF');
+    const out = [];
+    if (it.circuit) { const has = (song.micro || []).findIndex(m => m && m.name === it.circuit.name); insert.prog = has < 0 ? (song.micro || []).length : has; if (has < 0) out.push(O().set(['micro'], [...(song.micro || []), it.circuit])); }
+    return [...out, O().set(['tracks', t, 'inserts'], [...at, insert])];
+  }
+  const page = pageOf(name);
+  if (page) {
+    if (page.kit) await root.S88L.presetsReady('kits');
+    const { rack, sheet } = await rackFor(page, all);
+    return root.S88SynthbookLab.mount(song, t, rack, page, sheet);
+  }
+  let first;
+  if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().set(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
+  else if (name.startsWith('thing:')) first = root.S88Hosts.mountOps(song, t, 'tabletop', { state: tableOf(name) });
+  else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
+  if (typeof first === 'function') first = first(song);
+  const there = O().applyAll(song, first), done = machine(name) ? turn(there, all, t) : put(there, all, t);
+  // (a dial is a value inside what was just put there: only the track is written once more)
+  return done === there ? first : [...first, O().set(['tracks', t], done.tracks[t])];
+}
 /** the settings a source declares */
 async function settings(name, set = {}) {
+  if (works(name)) {
+    const it = await machineOf(name), x = dialled(it, set);
+    return [...it.params.map((q, i) => ({ name: q.id, label: q.label, about: '', lo: q.min, hi: q.max, def: q.def, now: x.p[i], ...(q.list ? { list: q.list } : {}) })),
+      { name: 'mix', label: 'MIX', about: '', lo: 0, hi: 100, def: 100, now: x.mix }];
+  }
   const page = pageOf(name);
+  if (page && page.customMount) {
+    // (it has no sheet: its settings are the places in its rack, as "walnut.i_cutoff/v")
+    const { song: s } = await drawn(page, set);
+    return root.S88Hosts.params(s, 0).filter(q => !/^k\//.test(q.key)).map(q => { const k = q.scale || 1; return { name: q.key.replace(/^.*>/, '').replace(/\.(\w+)$/, '/$1'), label: q.label, about: '', lo: q.min / k, hi: q.max / k, def: q.value / k, now: q.value / k }; });
+  }
   if (page) {
     const sheet = root.S88SynthbookLab.sheetOf(page);
     return [...root.S88SynthbookLab.controls(page.id)].map(([k, c]) => ({ name: k, label: c.name, about: '', lo: 0, hi: 1, now: set[k] ?? sheet[k], flag: c.flag }));
@@ -178,7 +313,7 @@ async function settings(name, set = {}) {
   });
   return [...seen.values()].map(q => (q.choices ? { ...q, now: q.choices[q.now || 0] } : q));
 }
-const API = { machine, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
+const API = { opsOf, machine, works, machineOf, dialled, through, dry, DRY, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
 root.S88SynthbookPlay = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

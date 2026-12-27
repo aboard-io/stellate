@@ -205,6 +205,7 @@ function media(list, type, name) {
   })), list.filter(named).length, type === 'clips' ? 'filmFront' : 'pVid');
 }
 
+const isBook = f => f.items.some(e => e.src?.kind === 'sound_page');
 function shelves(options, msg) {
   const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
@@ -255,7 +256,13 @@ function shelves(options, msg) {
   const learn = shelf('learn', taught);
   if (learn) learn.children = () => {
     const base = 'lib/learn', made = f => folder(base + '/@' + f.id, folders.title(f.name), () => f.items.filter(named).map(e => item(base, e)), f.items.filter(named).length, f.icon);
-    return taught.filter(f => !f.within || f === theory[0]).map(f => f.within ? within(base + '/@learn.theory', folders.title(f.within), theory.map(made), 'mCOURSE') : made(f));
+    // (the Synth Book is a book of sections: they stand under its name, in the book's own order)
+    const bound = f => {
+      const id = base + '/@' + f.id, all = f.items.filter(named), pages = all.filter(e => e.src?.sectionId);
+      return folder(id, folders.title(f.name), () => [...all.filter(e => !e.src?.sectionId).map(e => item(base, e)),
+        ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family(id, key, items[0].src.section, items))], all.length, f.icon);
+    };
+    return taught.filter(f => !f.within || f === theory[0]).map(f => f.within ? within(base + '/@learn.theory', folders.title(f.within), theory.map(made), 'mCOURSE') : isBook(f) ? bound(f) : made(f));
   };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));

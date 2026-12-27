@@ -1,0 +1,4 @@
+{
+"plate": {"title":"Plate","sound":"effect:PLATE","input":"voice","say":"A sheet of steel as tall as a door, hung in a box and shaken by the music. There are no walls in it, so nothing tells you how large the place is. Listen for how it is thick at once, from the first moment.","dials":{"decay":"Decay","damping":"Damping","predelay":"Wait","width":"Width","mix":"Mix"},"draw":[["plate","decay","damping"]]},
+"spring": {"title":"Spring","sound":"effect:SPRING","input":"drums","say":"A steel coil in a tin, shaken at one end and heard at the other. High notes run through it slower than low ones, and that is the drip. Hit it with a drum and then with a voice: only one of them suits it.","dials":{"length":"Length","drip":"Drip","boing":"Bounce","mix":"Mix"},"draw":[["spring","length","boing"]]}
+}

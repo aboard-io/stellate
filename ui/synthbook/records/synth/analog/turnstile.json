@@ -89,11 +89,11 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/model-d",
+      "to": "synth/analog/three-oscillator-mono",
       "why": "three oscillators and one key, and the same kind of ladder"
     },
     {
-      "to": "synth/analog/solina",
+      "to": "synth/analog/string-ensemble",
       "why": "every key at once through one swell"
     }
   ],

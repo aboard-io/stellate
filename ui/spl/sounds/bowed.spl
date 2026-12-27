@@ -1,0 +1,14 @@
+# @title Bowed
+# @about The Synth Book's pages: bowed. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Bowed", kind: "sound",
+  about: "A bow sticks and slips on a string, hundreds of times a second.",
+  pages: {
+    "bowed-string": {
+      title: "Bow on a string", sound: "op:PHYS.BOWED",
+      say: "The simplest bow of the machine: one string, and hair that catches it and lets it slip. Press harder and it bites. Move the bow to the bridge and the note turns to glass.",
+      dials: {bow: "Weight of the bow", place: "Where it is bowed", damp: "Damping"},
+      riff: "D3- A3- F4- E4 D4",
+    },
+  },
+}

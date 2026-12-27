@@ -115,6 +115,8 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
 const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sounds: 'pSound', 'Arranging and mixing': 'pMix', Pictures: 'pVid', Scripting: 'studyCode', 'The Studio': 'gear', 'Follow along': 'hand' };
 const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:TAPE', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
   learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', lab: 'studioOsc', studio: 'studioOsc' };
+const SECTION_ICON = { struck: 'T_STRUCK', plucked: 'T_PLUCK', bowed: 'T_PHYS', blown: 'T_BRASS', reeds: 'T_WIND', skins: 'drumSnare', voices: 'singer', analogue: 'T_OSC', digital: 'cube16', grains: 'studioGrains', filters: 'fx:FILTER',
+  distortion: 'fx:FUZZ', echo: 'fx:TAPE ECHO', rooms: 'fx:HALL', modulation: 'fx:PHASER', pitch: 'fx:RING MOD', dynamics: 'fx:COMPRESSOR' }; // (the sections of the Synth Book)
 /** the drawn icon of a thing: its own, its group's, or its kind's */
 function icon(it) {
   if (it.icon && it.icon !== 'link') return it.icon;
@@ -122,6 +124,7 @@ function icon(it) {
   if (it.kind === 'song') return NODES.get(place(it).node).icon;
   if (it.kind === 'repertoire') { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); if (s) return s.icon; }
   if (it.kind === 'genre') { const n = NODES.get(place(it).node); if (n) return n.icon; }
+  if (it.kind === 'sound_page') return SECTION_ICON[it.sectionId] || 'studioOsc';
   if (it.kind === 'doc') return DOC_ICON[it.group] || KIND_ICON.doc;
   return KIND_ICON[it.kind] || '';
 }
@@ -144,6 +147,7 @@ const title = it => NAMED[it.uid] || nice(it.name || it.title || it.id);
 /** the few words beside it in the list: only what tells two apart */
 function detail(it) {
   const r = it.raw || {};
+  if (it.kind === 'sound_page') return it.section;
   if (it.kind === 'song') return [r.bpm ? r.bpm + ' BPM' : '', r.length].filter(Boolean).join(', ');
   if (it.kind === 'repertoire') return [r.composer, r.year].filter(Boolean).join(', ');
   if (it.kind === 'genre' || it.kind === 'custom_genre') return Math.round(r.bpm || 120) + ' BPM' + (r.year ? ', ' + (r.year < 0 ? -r.year + ' BC' : r.year) : '');
