@@ -203,7 +203,7 @@ S88TableLook('piano', {
   put(P, what, o) {
     const B = 'blue';
     P.in(o, () => {
-      if (what === 'bolt') P.part('bolt', 'enamel', B); else if (what === 'screw') { P.part('screw', 'enamel', B); P.part('nut', 'metal', 'brass', { y: 0.25 + (o.jump || 0) }); }
+      if (what === 'bolt') P.part('bolt', 'enamel', B); else if (what === 'screw') { P.part('screw', 'enamel', B); P.part('nut', 'brass', null, { y: 0.25 + (o.jump || 0) }); }
       else if (what === 'eraser') { P.part('eraser', 'rubber', 'cream'); P.part('sleeve', 'paper', B); } else if (what === 'felt') P.part('felt', 'felt', B);
       else if (what === 'coin') P.part('coin', 'enamel', B); else if (what === 'paper') P.part('paper', 'paper', [0.20, 0.32, 0.58]); else if (what === 'chain') P.part('chain', 'enamel', B); else P.part('ball', 'enamel', B);
     });
