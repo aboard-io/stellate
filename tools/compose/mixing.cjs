@@ -45,7 +45,7 @@ const JOBS = [
     ['another sound for the lead', async (p, phone) => { await cards(p, phone, LEAD); await replace(p); await p.type('glass'); await closeFinder(p, phone); }],
     ['it sways', async (p, phone) => { await cards(p, phone, LEAD); await wave(p, 3, `tracks.${LEAD}.pan`); }],
     ['into the echo', send(LEAD, 0, 30)],
-    ['it makes room for the voice', async (p, phone) => { await strip(p, phone, LEAD); await p.press('mxt5.add'); await p.choose(/make room/i); await p.choose(/voice/i); }],
+    ['it makes room for the voice', async (p, phone) => { await strip(p, phone, LEAD); await p.press('mxt5.add'); await p.choose(/make room for…/i); await p.choose(/voice/i); }],
     ['a little quieter', level(LEAD, 74)],
     ['the mix without it', async p => { await compare(p, 0); p.heard = [p.S().tracks[LEAD].level]; }],
     ['the new one, and it stays', async p => { await compare(p, 1); p.heard?.push(p.S().tracks[LEAD].level); }],

@@ -19,7 +19,7 @@
 .pl .mxi .on { flex: none; width: 18px; height: 24px; display: grid; place-items: center }
 .mxi .on u { width: 6px; height: 6px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }
 .pl .mxi .rg { flex: 1; min-width: 0; height: 24px; padding-inline-end: 6px; font-size: 12px; letter-spacing: -.015em; box-shadow: none; background: none }
-.mxi .rg > b { padding-inline-start: 0 } .mxi .rg > output { display: none } .mxi .rg::after { content: attr(data-short); position: relative; margin-inline-start: 3px; font-weight: 700; font-variant-numeric: tabular-nums }
+.mxi .rg > b { padding-inline-start: 6px } .mxi .rg > output { display: none } .mxi .rg::after { content: attr(data-short); position: relative; margin-inline-start: 3px; font-weight: 700; font-variant-numeric: tabular-nums }
 .pl .mxi.off .rg { color: var(--pl-soft) }
 .pl .mxadd { width: 100%; height: 24px; display: grid; place-items: center; border-radius: 3px; color: var(--pl-soft) }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
@@ -46,7 +46,7 @@
 .mxst.off .foot { filter: saturate(.35) opacity(.75) }
 /* ---- a phone: a row for each channel. The faders begin at one edge */
 .pl .mxback { display: flex; align-items: center; gap: 3px; min-height: var(--tap); padding: 0 12px 0 3px !important; font-weight: 600 }
-.mxtop { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); padding-inline-end: 6px }
+.mxtop { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); padding-inline: 6px }
 /* (every channel's sign, over the one that is open) */
 .mxgo { display: flex; gap: 3px; overflow: auto hidden; scrollbar-width: none; margin-bottom: 6px }
 .pl .mxgo button { flex: 1 0 var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--c); border-radius: 6px }

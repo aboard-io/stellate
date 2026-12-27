@@ -429,7 +429,7 @@ C.defs('mix', [
       Host.say('Mix ' + 'AB'[a.v]);
       return ops;
     } },
-  { id: 'mix.abForget', args: {}, label: 'COMPARE FROM HERE', icon: 'check', when: () => !!U.mix.ab, whyNot: 'No other mix is kept', tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; } },
+  { id: 'mix.abForget', args: {}, label: 'COMPARE FROM HERE', icon: 'check', when: () => !!U.mix.ab, whyNot: 'No other mix is kept', tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; Host.say('This mix is the one to compare with now'); } },
 ]);
 // (a value command's binding for a get/run command, as the bars take it)
 /** @type {S88AppApi['bindRun']} */

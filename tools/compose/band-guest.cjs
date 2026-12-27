@@ -20,9 +20,9 @@ const short = v => { const s = JSON.stringify(v); return s == null ? '' : s.leng
     S().tracks.forEach((tr, t) => w('  ' + line(tr, t))); w('\nTHE COMMANDS');
     for (const c of SAID.filter(Boolean)) {
       const a = C.help.about(c); w(`${c}  ${a.doc || a.tip || C.describe(c, {}).tip}`);
-      for (const q of C.argsOf(c, {}, { now: false })) {
-        const all = (q.choices || []).map(x => (x && x.value) ?? x);
-        w(`    ${q.name}${q.optional ? '?' : ''}: ${q.type}${q.tip ? '. ' + q.tip : ''}${all.length ? ` [${all.slice(0, 60).join(', ')}${all.length > 60 ? ', …' : ''}]` : ''}`);
+      for (const q of C.argsOf(c, C.info(c, undefined, { now: false }).example || {}, { now: false })) {
+        const all = (q.choices || []).map(x => (x?.label != null && x.label !== x.value ? `${x.value} ${x.label}` : x?.value ?? x)), far = q.max != null ? ` ${q.min ?? 0} to ${q.max}` : '';
+        w(`    ${q.name}${q.optional ? '?' : ''}: ${q.type}${far}${q.def != null ? `, usually ${q.def}` : ''}${q.tip ? '. ' + q.tip : ''}${all.length ? ` [${all.slice(0, 60).join(', ')}${all.length > 60 ? ', …' : ''}]` : ''}`);
       }
       for (const x of a.examples || []) w(`    e.g. ${x.say}: ${JSON.stringify(x.args || x.input)}`);
     }

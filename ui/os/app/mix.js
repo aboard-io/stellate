@@ -866,4 +866,17 @@ C.defs('global', [
       if (pl.length === 1) pl.push(Object.assign({}, pl[0], { t: 1000 }));
       Host.say('The effect walks ' + lp.name); return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
 ]);
+
+// ======================================================================= what a mix would do now
+// Only where there is a band to mix: three tracks or more that play
+C.hints('mix', c => {
+  const s = c.s, plays = s.tracks.map((_, t) => t).filter(t => s.tracks[t].patterns.some(p => p?.notes?.length)), /** @type {any[]} */ l = [];
+  if (plays.length < 3) return l;
+  const bass = plays.find(t => s.tracks[t].mode !== 3 && (s.tracks[t].role === 'BASS' || /\bbass\b/i.test(s.tracks[t].name))), kick = A.kickOf(s, bass);
+  if (bass != null && kick && !A.inserts(s.tracks[bass]).some(x => x?.key === kick.key)) {
+    l.push({ command: 'insert.makeRoom', args: { t: bass }, why: 'The bass and the kick are both low. The bass can dip when the kick hits.' });
+  }
+  if (plays.every(t => s.tracks[t].level === s.tracks[plays[0]].level)) l.push({ command: 'mix.smart', args: {}, why: 'Every track is at the same level.' });
+  return l;
+});
 })();
