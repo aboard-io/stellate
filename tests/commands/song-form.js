@@ -66,6 +66,39 @@ module.exports = (H, assert) => {
     C.exec('song.swell', { value: 80 }); assert.strictEqual(M.song.swell, 50);
     C.exec('tempo.clear'); assert.deepStrictEqual([M.song.tempo.length, M.song.swell], [0, 0]); assert(!C.when('tempo.clear', {}));
   });
+  T['form: a line over the song goes with its part: moved, played again, made longer, taken out'] = () => go(() => {
+    const s = V.clone(M.song), base = s.scenes[0];
+    s.scenes = ['a', 'b', 'c'].map(id => ({ ...V.clone(base), id, name: id })); s.sections = ['a', 'b', 'c'].map(scene => ({ scene, bars: 8 })); V.setSong(s);
+    // (it opens over the second of three parts, and stays open)
+    C.exec('auto.add', { track: 1, param: 'cutoff', points: [[0, 0.2], [8, 0.2], [16, 0.8], [24, 0.8]].map(([bar, val]) => ({ bar, val })) });
+    const A = require('../../ui/song-automation.js') && window.S88Automation, at = (...bars) => bars.map(b => Math.round(A.eval(M.song.automation[0], b) * 100) / 100), n = window.S88Doc.history.length, was = JSON.stringify(M.song.automation);
+    const undone = f => { f(); C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.automation), was); assert.strictEqual(window.S88Doc.history.length, n); };
+    undone(() => { C.exec('section.move', { k: 1, to: 0 }); assert.deepStrictEqual(at(0, 4, 8, 12, 16, 20), [0.2, 0.5, 0.2, 0.2, 0.8, 0.8]); });
+    undone(() => { C.exec('section.move', { k: 1, to: 3, copy: true }); assert.strictEqual(M.song.sections.length, 4); assert.deepStrictEqual(at(4, 12, 20, 24, 28, 32), [0.2, 0.5, 0.8, 0.2, 0.5, 0.8]); });
+    // (a jump into the next part stays between them: a copy at the end of the song has none of it)
+    undone(() => { C.exec('section.move', { k: 0, to: 2 }); assert.deepStrictEqual(at(4, 12, 16, 24), [0.5, 0.8, 0.2, 0.2]); });
+    C.exec('auto.points', { id: M.song.automation[0].id, points: [[0, 0.8], [7.75, 0.8], [8, 0.2], [24, 0.2]].map(([bar, val]) => ({ bar, val })) });
+    C.exec('section.move', { k: 0, to: 3, copy: true }); assert.deepStrictEqual(at(4, 12, 23, 24, 31.75, 32), [0.8, 0.2, 0.2, 0.8, 0.8, 0.8]);
+    C.exec('edit.undo'); C.exec('edit.undo');
+    undone(() => { C.exec('section.bars', { k: 0, bars: 12 }); assert.deepStrictEqual(at(4, 12, 16, 20, 24), [0.2, 0.2, 0.5, 0.8, 0.8]); });
+    undone(() => { C.exec('section.remove', { k: 1 }); assert.deepStrictEqual(at(4, 8, 12), [0.2, 0.8, 0.8]); });
+    // (one that is level stays the two points it was)
+    C.exec('auto.points', { id: M.song.automation[0].id, points: [{ bar: 0, val: 0.4 }, { bar: 24, val: 0.4 }] });
+    C.exec('section.move', { k: 0, to: 2 }); assert.deepStrictEqual(M.song.automation[0].points.map(p => [p.bar, p.val]), [[0, 0.4], [24, 0.4]]);
+    assert(!C.when('section.move', { k: 0, to: 0 })); assert.match(C.whyNot('section.move', { k: 0, to: 9 }), /from 0 to 2/);
+  });
+  T['form: a shape is drawn over one part, and a line is the same in each part of a name'] = () => go(() => {
+    const s = V.clone(M.song), base = s.scenes[0], names = ['VERSE', 'CHORUS', 'VERSE 2', 'OUTRO'];
+    s.scenes = names.map((name, k) => ({ ...V.clone(base), id: 's' + k, name })); s.sections = names.map((_, k) => ({ scene: 's' + k, bars: k === 2 ? 4 : 8 })); V.setSong(s);
+    const A = window.S88Automation, at = (...bars) => bars.map(b => Math.round(A.eval(M.song.automation[0], b) * 100) / 100), line = () => M.song.automation[0];
+    C.exec('auto.add', { track: 1, param: 'cutoff', points: [{ bar: 0, val: 0.4 }] }); const id = line().id;
+    C.exec('auto.preset', { id, kind: 'SWELL', k: 1 }); assert.deepStrictEqual(at(0, 4, 7, 8, 12, 16), [0.4, 0.4, 0.4, 0.25, 0.95, 0.25]);
+    assert.match(C.whyNot('auto.repeat', { id, k: 1 }), /No other part/);
+    C.exec('auto.points', { id, points: [[0, 0.1], [4, 0.5], [8, 0.9], [28, 0.9]].map(([bar, val]) => ({ bar, val })) });
+    const n = window.S88Doc.history.length; C.exec('auto.repeat', { id, k: 0 }); // (a shorter one has its beginning)
+    assert.deepStrictEqual(at(0, 4, 8, 15, 16, 18, 20, 21, 27), [0.1, 0.5, 0.9, 0.9, 0.1, 0.3, 0.5, 0.9, 0.9]); assert.strictEqual(window.S88Doc.history.length, n + 1);
+    assert(!C.when('auto.preset', { id, kind: 'RISE', k: 9 }));
+  });
   T['form: an automation lane with its own range and curve, one to a setting'] = () => go(() => {
     const add = { track: 1, param: 'pan', label: 'Pan', lo: -100, hi: 100, points: [{ bar: 2, val: 1 }, { bar: 0, val: 0 }] };
     C.exec('auto.add', add); C.exec('auto.add', add); assert.strictEqual(M.song.automation.length, 1);

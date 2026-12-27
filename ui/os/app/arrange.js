@@ -316,7 +316,7 @@ C.defs('arrange', [
   { id: 'section.transition', args: { k: 'int', mode: 'str', steps: 'list?', source: 'str?' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : 'NO TRANSITION', icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
     when: (c, a) => hasSec(c, a) && (a.steps !== undefined ? validScore(a) : !a.mode || M.REMIX_MODES.includes(String(a.mode))),
     whyNot: 'Use a short uppercase name and 1 to 16 steps. Each needs a chip operation and 1 to 16 parts. AUTO and SPLICER play alone.',
-    tip: (c, a) => a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
+    tip: (c, a) => a.k == null ? 'How this section leads into the next' : a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
     gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
     run: (c, a) => {
       const next = { length: '1 BAR', mix: 100, seed: 1 + (a.k | 0), ...c.s.sections[a.k].transition, mode: String(a.mode) };
@@ -455,7 +455,13 @@ C.defs('arrange', [
   { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], label: 'REMOVE THE PART', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? 'Remove the part and the patterns nothing else plays' : 'Remove the part from the song. Its scene stays', gen: secArgs,
     run: (c, a) => { const s = c.s, sc = E.sceneOf(s, a.k); if (!a.own || !sc || E.sceneSections(s, a.k).length > 1 || s.scenes.length < 2) return E.removeSection(s, a.k);
       return s.tracks.flatMap((_, t) => { const p = sc.pats[t]; return p == null || p < 0 || s.scenes.some(x => x !== sc && x.pats[t] === p) ? [] : E.deletePattern(s, t, p); }).concat(E.deleteScene(s, E.sceneIndex(s, sc.id))); } },
-  { id: 'section.move', args: { k: 'int', to: 'int' }, label: 'MOVE A SECTION', icon: 'hand', when: (c, a) => hasSec(c, a) && a.to >= 0 && a.to < c.s.sections.length && a.to !== a.k, tip: 'Move a section along the song', gen: (c, r) => c.s.sections.length > 1 ? { k: rnd(r, c.s.sections.length), to: rnd(r, c.s.sections.length) } : null, run: (c, a) => { U.arrange.at = a.to; return E.moveSection(c.s, a.k, a.to); } },
+  // (with copy, the part that stays and the one that is put down are the same scene, as REPEAT has it)
+  { id: 'section.move', args: { k: 'int', to: 'int', copy: 'bool?' }, label: (c, a) => (a.copy ? 'REPEAT A PART THERE' : 'MOVE A SECTION'), icon: 'hand',
+    when: (c, a) => hasSec(c, a) && a.to >= 0 && (a.copy ? a.to <= c.s.sections.length && c.s.sections.length < 512 : a.to < c.s.sections.length && a.to !== a.k),
+    whyNot: (c, a) => (!hasSec(c, a) ? `The song has parts 0 to ${c.s.sections.length - 1}` : a.to === a.k ? 'It is there already' : a.copy && c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : `It can go to a place from 0 to ${c.s.sections.length - (a.copy ? 0 : 1)}`),
+    tip: (c, a) => (a.copy ? 'The same part again at another place. The first one stays' : 'Move a section along the song'),
+    gen: (c, r) => { const n = c.s.sections.length, copy = r() < 0.3; return n > 1 ? { k: rnd(r, n), to: rnd(r, n), ...(copy && { copy }) } : null; },
+    run: (c, a) => { U.arrange.at = a.to; return a.copy ? E.ghostSection(c.s, a.k, a.to) : E.moveSection(c.s, a.k, a.to); } },
   { id: 'section.bars', place: 'sections.$k.bars', placeArg: 'bars', args: { bars: 'int', k: 'int' }, label: 'STRETCH A SECTION', icon: 'right', when: (c, a) => hasSec(c, a) && a.bars >= 1, tip: 'Set how many bars a section plays', gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { bars: 1 + rnd(r, 16) }) : null; }, run: (c, a) => E.sectionBars(c.s, a.k, clamp(Math.round(a.bars), 1, 256)) },
   { id: 'section.launch', args: { k: 'int' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
     tip: () => X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',

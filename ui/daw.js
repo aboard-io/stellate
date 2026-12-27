@@ -283,12 +283,20 @@ const trackMenu = (el, t) => {
     { label: msg('app-delete'), bad: true, off: tracks.length < 2, go: () => removeTrack(el, t) }
   ], { label: nice(tr.name) });
 };
+/** what a part mostly is: one press names it, and a second verse that is not the first is Verse 2 */
+const PARTS = window.S88L10n.table(() => ['intro', 'verse', 'chorus', 'bridge', 'break', 'drop', 'outro'].map(id => msg('part-' + id)));
+const partNames = k => {
+  const s = S(), i = E.sceneIndex(s, s.sections[k].scene), now = secName(k).replace(/ \d+$/, '');
+  const name = v => { closeMenu(); act('scene.rename', { i, value: s.scenes.some((q, n) => n !== i && nice(q.name) === v) ? window.S88Names.copyName(s, v) : v }); };
+  return h('div', { class: 'chips partnames' }, PARTS.map(v => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(now === v), onclick: () => { if (now !== v) name(v); else closeMenu(); } }, v)));
+};
 const secMenu = (el, k) => {
   const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
   menu(el, [
     { head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) },
     h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), [1, 2, 4, 8, 16].map(n => [n, msg('count-bars', { count: n })]), x.bars, n => { closeMenu(); act('section.bars', { k, bars: n }); })),
+    partNames(k),
     { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) },
     { label: msg('daw-copy-to-vary'), off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },
     { label: msg('daw-repeat-it'), go: () => act('section.ghost', { k }) },

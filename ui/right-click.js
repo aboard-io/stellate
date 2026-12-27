@@ -93,11 +93,12 @@ function rested() {
   W.S88Hold.cancel();
   e.target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true }));
   const eat = ev => { ev.preventDefault(); ev.stopPropagation(); }, up = () => W.setTimeout(() => W.removeEventListener('click', eat, true), 60);
-  W.addEventListener('click', eat, true);
   for (const k of ['touchend', 'touchcancel']) W.addEventListener(k, up, { once: true, capture: true });
   asked = performance.now();
   e.target.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, composed: true, button: 2,
     clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType, view: W }));
+  // (not before: the menu of the thing may be opened by a click on its button, and that one counts)
+  W.addEventListener('click', eat, true);
 }
 /** when a rest was last answered: a browser that says it too, a little later, is not heard again */
 let asked = -1e9;
