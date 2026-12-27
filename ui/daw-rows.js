@@ -136,7 +136,8 @@ function chordRow(W, ppb) {
       c.beginPath(); c.roundRect(a, 2, wide, high - 5, r); c.save(); c.clip();
       c.fillStyle = '#fff'; c.fillRect(a, 0, wide, high);
       c.fillStyle = hue; c.globalAlpha = x.on ? 1 : 0.24; c.fillRect(a, 0, wide, high);
-      c.globalAlpha = 1; c.fillRect(a, 0, Math.min(3, wide), high);
+      // (its edge. Of many narrow ones, side by side, the edges would be all that is seen)
+      c.globalAlpha = w < NARROW ? 0.3 : 1; c.fillRect(a, 0, Math.min(w < NARROW ? 1 : 3, wide), high);
       if (x.cut && w >= 6) { c.fillStyle = '#b3260a'; c.fillRect(end - 4, 0, 3, high); }
       c.restore();
     }
