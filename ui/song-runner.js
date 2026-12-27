@@ -89,6 +89,7 @@ const cell = (src, from = {}) => queue(async () => {
   await w.S88C.exec('song.init', {}, { confirmed: true });
   if (!from.song) { U.track = 0; U.arrange.at = 0; if (U.motion) Object.assign(U.motion, { scene: 0, sel: 0, at: 0 }); } // (nothing of the last cell's: an empty song is entered at its first track)
   if (from.song) { w.S88C.exec('song.load', { song: copy(from.song), fresh: true }); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
+  if (from.at?.notes) w.S88C.front({ notes: from.at.notes });
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
     exec: (/** @type {string} */ id, /** @type {any} */ a) => { cmds.push(id); return base.exec(id, a); } };

@@ -6040,6 +6040,36 @@
     "machine.led": [
       "value"
     ],
+    "macro.cancel": [
+      "value"
+    ],
+    "macro.delete": [
+      "name",
+      "value"
+    ],
+    "macro.edit": [
+      "name",
+      "text",
+      "value"
+    ],
+    "macro.key": [
+      "name",
+      "key",
+      "value"
+    ],
+    "macro.run": [
+      "name",
+      "values",
+      "value"
+    ],
+    "macro.start": [
+      "name",
+      "value"
+    ],
+    "macro.stop": [
+      "name",
+      "value"
+    ],
     "mangle.add": [
       "op",
       "type",

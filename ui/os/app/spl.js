@@ -58,6 +58,13 @@ const host = {
   whyNot: (id, args) => C.whyNot(id, named(id,args)),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
+    get notes() { return C.front().notes; },
+    get tracks() {
+      // Only unambiguous names can stand for a track in a script.
+      const names = M.song.tracks.map(t => t.name);
+      return Object.fromEntries(names.flatMap((n, i) =>
+        names.indexOf(n) === names.lastIndexOf(n) ? [[n, i]] : []));
+    },
     get tapeTimes() {return {...A.tapeTimes};},
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
@@ -997,6 +1004,54 @@ A.readStudio = async src => {
     if (!window.S88Library.named(window.S88L.presets.patches||[],spec.voice)) throw missing('voice',voices.map(p=>p.name));
   }
   return {...spec,firstPad:kit.kit[0].name};
+};
+
+// The Script room and a saved script run on the open song, with no
+// partial result. Start the group after imports, at the first command.
+A.runHere = async (src, values, label) => {
+  const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+  const cmds = /** @type {string[]} */ ([]), move = A.transitionScript(P.parse(src));
+  let from = -1, redo = /** @type {HistoryEntry[]} */ ([]), note = '';
+  const args = (/** @type {string} */ id, /** @type {CommandArgs} */ a) =>
+    id === 'design.instrument' && typeof a.inst === 'string' ? { ...a, inst: JSON.parse(a.inst) } : a;
+  /** @type {SplHost} */
+  const here = {
+    ...host,
+    song: () => { A.designFlush(); return M.song; },
+    here: () => Object.assign(host.here?.() || {}, { values }),
+    has: id => host.has(id) && !/^(macro|edit|files?|disk|init)\./.test(id),
+    check: (id, a) => host.check(id, args(id, a)),
+    exec(id, a) {
+      if (from < 0) {
+        Doc.begin();
+        Doc.seal();
+        from = Doc.history.length;
+        redo = Doc.future.slice();
+      }
+      cmds.push(id);
+      A.designFlush(id);
+      return host.exec(id, move && id === 'section.transition' ? { ...a, source: src } : args(id, a));
+    }
+  };
+  let r;
+  A.designHold(true);
+  try {
+    r = await P.run(src, here, sess);
+    if (r.ok && cmds.some(id => id === 'design.program' || id === 'design.new') &&
+        !cmds.includes('design.use')) {
+      if (C.can('design.use', {})) await here.exec('design.use', {});
+      else note = C.whyNot('design.use', {});
+    }
+  } catch (e) {
+    r = { ok: false, error: String(/** @type {Error} */ (e).message), line: 0, out: [] };
+  } finally {
+    try { A.designHold(false); } finally { if (from >= 0) Doc.end(); }
+  }
+  if (from >= 0 && Doc.history.length > from) {
+    if (r.ok) Doc.collapse(from, label);
+    else Doc.cancelRun(from, redo);
+  }
+  return { ...r, cmds, note, vars: sess.vars };
 };
 
 // a run: what it ran, as one undo step labelled RUN
