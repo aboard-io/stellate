@@ -323,11 +323,17 @@ interface S88Model {
 
   // scales and chords
   SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleSteps(name: any): number[] | null; NOTE_NAMES: string[];
-  noteName(n: number): string;
-  inScale(note: number, st: { key: number; scale: string }): boolean;
-  snapToScale(note: number, st: { key: number; scale: string }): number;
+  /** where the tuning's octave is not twelve keys, how it lies on them; null: it is twelve (os/music/octave.js) */
+  octave(s?: any, tr?: any): S88OctaveOf | null;
+  octaveOf?(s: any, tr?: any): S88OctaveOf | null;
+  /** keys to the octave: twelve, mostly */
+  perOctave(s?: any, tr?: any): number;
+  chordKeyed(c: any, key?: number, scale?: string, song?: any): ChordPcs | null;
+  noteName(n: number, tr?: any): string;
+  inScale(note: number, st: { key: number; scale: string; tuning?: any }, tr?: any): boolean;
+  snapToScale(note: number, st: { key: number; scale: string; tuning?: any }, tr?: any): number;
   CHORDS: string[];
-  chordOf(root: number, st: { key: number; scale: string }, kind: string): number[];
+  chordOf(root: number, st: { key: number; scale: string; tuning?: any }, kind: string, tr?: any): number[];
 
   // sounds
   env(a: number, d: number, s: number, r: number): Env;
@@ -384,7 +390,7 @@ interface S88Model {
   chordKeys(ch:ChordLike,s:KeyScale):{pc:number;name:string;interval:number}[];
   chordPcs(c: ChordLike | null | undefined, key?: number, scale?: string): ChordPcs | null;
   /** the notes of a chord ([bass, ...upper]); or (chord, song, near), voiced around near */
-  spellChord(c: ChordLike | ChordPcs | null | undefined, prev?: number[] | { key?: number; scale?: string }, low?: number, key?: number, scale?: string): number[];
+  spellChord(c: ChordLike | ChordPcs | null | undefined, prev?: number[] | { key?: number; scale?: string }, low?: number, key?: number, scale?: string, song?: any): number[];
   PROG_LIBRARY: ProgEntry[];
   readonly CHORD_LIBRARY: (ProgEntry & { bars: number; text: string })[];
   CYCLE_MOVES: Record<string, number>;

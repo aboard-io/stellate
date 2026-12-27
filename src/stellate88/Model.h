@@ -707,17 +707,43 @@ private:
 constexpr int maxTones = 12; // the most notes a chord has
 struct Chord { int root = 0, bass = 0, n = 0; int tones[maxTones] = {}; int lift = 0; int nv = 0; int voicing[maxTones] = {}; bool addBass = false; int pedal = -1; };
 // "i VI III VII" (Roman numerals in the key and scale), or "Dm7 Bb C/E F#m7b5" (names). Unknown tokens are skipped.
-std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale);
+struct KeyOctave;
+std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale, const KeyOctave* oct = nullptr);
 bool parseChord(const std::string& token, int key, const std::string& scale, Chord& out);
 // Song version 3's chord: { deg: 'ii' | root: 'D', q: 'M7', inv: 0, bass?: 'F', beats: 4, tr?: 0 }. q is one of
 // CHORD_QUALITIES or, for any other chord there is, its notes over the root: "0 4 7 10 13" (ui/os/music/chord-kinds.js)
 constexpr int numQualities = 18;
 extern const char* const CHORD_QUALITIES[numQualities]; // MAJ MIN 7 MAJ7 M7 DIM M7B5 AUG SUS2 SUS4 6 M6 9 ADD9 MIN9 11 13 5
-bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats);
+bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats, const KeyOctave* oct = nullptr);
 Json chordToJson(const std::string& token, int beats); // an old token ('ii7', 'Dm7/A') as a version 3 chord ({} if unknown)
 // The notes of a chord: its bass at or above `low`, the rest above it, each tone placed nearest the previous voicing's
 // upper notes (smooth voice leading) or, with none, in close position from the inversion. out[0] is the bass.
-int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out); // out: room for maxTones + 1
+int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out, int per = 12); // out: room for maxTones + 1
+
+// AN OCTAVE THAT IS NOT TWELVE KEYS (docs/TUNING-OCTAVES.md; Octave.cpp). Song::oct says how the song's tuning lays the notes on
+// the keys, Track::oct a track's own. Null: twelve keys an octave, and nothing of this is used. With one, a song's chords are
+// kept in its keys: Chord's root, bass and pedal are keys modulo per (60 is C4), its tones, voicing and lift counts of keys
+struct KeyOctave {
+    int per = 12, key = 0;      // keys to the octave; the song's key, modulo per
+    std::vector<int> steps;     // the scale's notes, in keys over the key
+    int fifth = 0;              // keys in a fifth where notes are spelt by fifths (C# is not Db); 0: a note goes to the key that sounds nearest
+    int songKey = 0;            // the song's key in half steps, 0..11
+    bool seven = false;         // the scale has a note to a letter
+    double period = 12;         // the octave, in half steps
+    std::vector<float> at;      // the pitch of keys 60 .. 60 + per - 1 (69 is A), before any reference moves them
+    double pitch(int k) const;
+    int near(double pitch) const;
+    int over(int root, double halfSteps, unsigned has) const;
+    int lifted(int halfSteps) const;
+    int spelt(const std::string& name) const;
+    int half(int k) const;      // the half step (0..11) a key is nearest to
+    std::vector<int> laid(const std::vector<double>& notes) const;
+    Chord put(const Chord& c, const std::string& root = {}, const std::string& deg = {}, const std::string& bass = {}, const std::string& pedal = {}, const std::vector<double>& own = {}, const std::vector<double>& voiced = {}) const;
+};
+// tuning: song.tuning or a track's. Null where it has twelve keys to the octave (always: made all the same)
+std::shared_ptr<const KeyOctave> keyOctave(const Json& tuning, int songKey, const std::string& scale, bool always = false);
+Chord bring(const Chord& c, const KeyOctave* from, const KeyOctave* to); // a chord of the song, on a track tuned otherwise
+std::vector<double> notesFine(const std::string& s, size_t most);         // notes written out, "0 3.5 7", as they are written
 
 // a track's follow: OFF, DEGREE (in the scale; the default), SEMITONE (the riff's shape), CHORD TONES (each note to the nearest)
 enum FollowMode { FOLLOW_OFF, FOLLOW_DEGREE, FOLLOW_SEMITONE, FOLLOW_TONES };
@@ -911,6 +937,7 @@ struct Track {
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
     std::array<float, 128> tune {};
     bool retuned = false;
+    std::shared_ptr<const KeyOctave> oct; // its keys to the octave, where they are not twelve
     float tuned(double n) const { // (a key, or a fractional one between two: a glide's path)
         if (!retuned) return float(n);
         const double c = std::clamp(n, 0.0, 127.0);
@@ -1198,6 +1225,7 @@ struct Song {
     std::string scale = "MAJOR";
     std::vector<int> steps { 0, 2, 4, 5, 7, 9, 11 }; // the scale's notes over the key, read once: what plays asks here
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects
+    std::shared_ptr<const KeyOctave> oct; // its keys to the octave, where they are not twelve
     Tracks tracks; // the song's nTracks
     int nTracks = 8;
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
@@ -1282,8 +1310,9 @@ Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* 
 // The home chord the scene's patterns are written against: its sequence's `home` (kept when its chords are edited), else its first
 Chord homeChord(const Song& s, int scene);
 // A note written against `home` as it sounds under `ch` (FollowMode), and back (-1 when no written note sounds as n)
-int followTrack(const Song& s, int n, const Chord& ch, const Chord& home, int how);
+int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how); // (the chords as the track has them: chordOn)
 int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int how);
+Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the song in a track's keys (the same, unless the track has an octave of its own)
 // Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
 // (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need
 // it written two ways, or with mangles) stays OFF. What plays is the same, note for note.
@@ -1310,7 +1339,7 @@ std::vector<int> scaleSteps(const std::string& name);
 std::vector<int> notesWritten(const std::string& s, size_t most);
 int fxTypeIndex(const std::string& name);
 int insertTypeIndex(const std::string& name);
-bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out); // Mangles.cpp
+bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out, const KeyOctave* oct = nullptr); // Mangles.cpp
 
 
 // Host parameters that map into the song: a block for each track, all alike (its strip and sound, then its EQ), then the

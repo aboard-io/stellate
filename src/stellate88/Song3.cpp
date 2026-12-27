@@ -105,6 +105,18 @@ Chord chordAt(const Song& s, int scene, double beat, int* index, int* prog) {
         return q->chords.back();
     }
     Chord c; // the key's tonic chord, stacked in the scale
+    if (s.oct != nullptr) {
+        const KeyOctave& o = *s.oct;
+        c.root = c.bass = o.key;
+        c.n = 3;
+        if (o.steps.size() == 7) { c.tones[1] = o.steps[2]; c.tones[2] = o.steps[4]; }
+        else {
+            const auto& w = s.steps;
+            const bool minor = std::find(w.begin(), w.end(), 3) != w.end() && std::find(w.begin(), w.end(), 4) == w.end();
+            c.tones[1] = o.over(o.key, minor ? 3 : 4, 0x80); c.tones[2] = o.over(o.key, 7, 0x80);
+        }
+        return c;
+    }
     const auto& sc = s.steps;
     c.root = c.bass = s.key;
     c.n = 3;

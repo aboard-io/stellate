@@ -15,6 +15,11 @@ const M = window.S88, H = window.S88Chords;
 /** names in a sentence: C, E and G @param {string[]} l @returns {string} */
 const listed = l => { const words = /** @type {any} */ (root).S88L10n; return words ? words.list(l) : l.join(', '); };
 const mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
+/** the chords as they lie, in half steps: what is said of a move is said of its sound, whatever the keys of the tuning @param {any[]} l @param {any} s @returns {any[]} */
+const voiced = (l, s) => {
+  const v = H.voiced(l, s), o = s.tuning ? M.octave(s) : null, at = (/** @type {number | null} */ n) => (n == null ? n : Math.round(/** @type {any} */ (o).pitch(n)));
+  return o ? v.map((/** @type {any} */ x) => ({ ...x, tones: x.tones.map(at), notes: x.notes.map(at), bass: at(x.bass), pedal: at(x.pedal) })) : v;
+};
 const family = (/** @type {string} */ q) => H.family(q).name;
 const NOTE = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), LETTERS = 'CDEFGAB';
 const STEP = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -41,7 +46,7 @@ const members = (ch, s) => {
 /** what a chord is called, with the note under it when that is not its root: Am7/E @param {any} ch @param {any} s */
 const name = (ch, s) => {
   const keys = members(ch, s), pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs || !keys.length) return ch.deg || ch.root || '';
-  const under = pcs.bass === pcs.root ? '' : '/' + (keys.find(k => k.pc === pcs.bass)?.name ?? ch.bass ?? M.NOTE_NAMES[pcs.bass]);
+  const far = /[\^v]/.test(ch.bass || ''), under = pcs.bass === pcs.root && !far ? '' : '/' + (far ? H.rootShown(ch.bass, s) : keys.find(k => k.pc === pcs.bass)?.name ?? ch.bass ?? M.NOTE_NAMES[pcs.bass]);
   return keys[0].name + H.suffix(pcs.q) + under;
 };
 /** so many semitones over home, as this key writes a chord @param {any} s @param {number} r @param {string} q @param {string} [as] its degree, when it is known */
@@ -121,7 +126,7 @@ const HELPS = /** @type {Record<string, string>} */ ({
 const at = (list, s, i, o = {}) => {
   const x = read(list[i], s); if (!x) return null;
   const { b, n } = around(list, i, o.turns), p = b < 0 ? null : read(list[b], s), y = n < 0 ? null : read(list[n], s);
-  const V = H.voiced(list, s), facts = p ? factsOf(V[b].notes, V[i].notes, p, x, s) : null;
+  const V = voiced(list, s), facts = p ? factsOf(V[b].notes, V[i].notes, p, x, s) : null;
   const say = (/** @type {string} */ id, /** @type {string} */ kind, /** @type {Record<string, any>} */ a = {}, help = '') => ({ id, kind, head: 'chord-why-' + id, says: help || 'chord-why-' + id + '-says', a: { chord: x.plain, before: p ? p.plain : '', after: y ? y.plain : '', ...a }, facts, next: 'next' in a ? a.next : null });
   const word = (/** @type {number} */ pc) => called(pc, [x, p, y], s), home = s.key || 0, lead = home + 11, third = (/** @type {Read} */ c) => c.keys.find(k => k.interval === 3 || k.interval === 4);
   const help = root.S88ChordHelp.say({ key: s.key, scale: s.scale, progs: [{ id: 'x', chords: list }] }, { p: 0, i, turns: !!o.turns }), known = help ? help.does.slice(11) : 'inside', blues = known.startsWith('blues-');
@@ -206,7 +211,7 @@ const TURN = ['root', 'first', 'second', 'third'];
 /** Why this note is the lowest: first what it does with the chords beside it, then what it is by itself.
  *  @param {any[]} list @param {any} s @param {number} i @param {{ turns?: boolean }} o */
 const turnWhy = (list, s, i, o) => {
-  const { b, n } = around(list, i, o.turns), V = H.voiced(list, s), x = /** @type {Read} */ (read(list[i], s)), p = b < 0 ? null : read(list[b], s), y = n < 0 ? null : read(list[n], s);
+  const { b, n } = around(list, i, o.turns), V = voiced(list, s), x = /** @type {Read} */ (read(list[i], s)), p = b < 0 ? null : read(list[b], s), y = n < 0 ? null : read(list[n], s);
   const low = V[i].notes[0], u = b < 0 ? null : low - V[b].notes[0], v = n < 0 ? null : V[n].notes[0] - low, step = (/** @type {number | null} */ d) => d != null && Math.abs(d) > 0 && Math.abs(d) < 3;
   const member = x.tones.find(t => mod(x.pc + t) === mod(low)) ?? -1, triad = x.tones.length === 3;
   const upper = (/** @type {number} */ k) => V[k].notes.slice(1).join(), a = { bass: called(low, [x], s), before: p ? called(V[b].notes[0], [p], s) : '', after: y ? called(V[n].notes[0], [y], s) : '', chord: x.plain, next: y ? y.plain : '', way: v != null && v > 0 ? 'up' : 'down', in: u != null && u > 0 ? 'up' : 'down' };
@@ -240,14 +245,14 @@ const inversions = (list, s, i, o = {}) => {
   // (a note over the octave is no lowest note to turn to; the song holds up to the third inversion)
   const all = x.tones.slice(0, 4).filter(t => t < 12).map((_, inv) => {
     const l = list.map((c, j) => j === i ? turned(c, inv) : c), w = turnWhy(l, s, i, o);
-    return { inv, on: own && (list[i].inv || 0) === inv, turn: TURN[inv], name: name(l[i], s), chord: l[i], why: w, low: H.voiced(l, s)[i].tones[0], cost: costOf(w, inv, x.tones.length === 3), best: false };
+    return { inv, on: own && (list[i].inv || 0) === inv, turn: TURN[inv], name: name(l[i], s), chord: l[i], why: w, low: voiced(l, s)[i].tones[0], cost: costOf(w, inv, x.tones.length === 3), best: false };
   }).sort((p, q) => p.low - q.low);
   if (b >= 0 || n >= 0) { const top = all.reduce((p, q) => q.cost < p.cost || q.cost === p.cost && q.inv < p.inv ? q : p); top.best = true; }
   return all;
 };
 /** Whether a bass note already lies under the chord, so that turning it is not heard at the bottom: held through, or the root below
  *  @param {any[]} list @param {any} s @param {number} i */
-const under = (list, s, i) => { const v = H.voiced(list, s)[i]; return !v ? null : v.pedal != null ? { how: 'held', note: called(v.pedal, [], s) } : v.bass != null ? { how: 'root', note: called(v.bass, [read(list[i], s)], s) } : null; };
+const under = (list, s, i) => { const v = voiced(list, s)[i]; return !v ? null : v.pedal != null ? { how: 'held', note: called(v.pedal, [], s) } : v.bass != null ? { how: 'root', note: called(v.bass, [read(list[i], s)], s) } : null; };
 /** The inversions for the whole list that ask the least of the bass, the first chord left as it is. A chord with notes, a slash or a
  *  held bass of its own is left alone: somebody chose it @param {any[]} list @param {any} s */
 const smooth = (list, s) => {
@@ -258,7 +263,7 @@ const smooth = (list, s) => {
     const x = read(c, s), invs = x && free(i) ? x.tones.slice(0, 4).filter(t => t < 12).map((_, k) => k) : [c.inv || 0];
     ways = invs.map(inv => {
       const plain = inv === 0 ? 0 : inv === 2 && x && x.tones.length === 3 ? 5 : 2, ch = free(i) ? turned(c, inv) : c;
-      if (!ways.length) return { cost: 0, low: H.voiced([ch], s)[0].tones[0], inv, from: null };
+      if (!ways.length) return { cost: 0, low: voiced([ch], s)[0].tones[0], inv, from: null };
       return ways.map(w => { const low = H.nextBass(ch, s, w.low), d = Math.abs(low - w.low); return { cost: w.cost + d + (d > 7 ? 3 : 0) + plain, low, inv, from: w }; }).reduce((p, q) => q.cost < p.cost ? q : p);
     });
   });
@@ -331,6 +336,6 @@ const offers = (list, s, i, o = {}) => {
   }
   return chosen.sort((a, b2) => KINDS.indexOf(a.why.kind) - KINDS.indexOf(b2.why.kind));
 };
-root.S88ChordWhy = { at, chord, offers, inversions, smooth, under, name, members, pairs, facts: (/** @type {any[]} */ list, /** @type {any} */ s, /** @type {number} */ a, /** @type {number} */ b) => { const V = H.voiced(list, s); return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s); }, KINDS };
+root.S88ChordWhy = { voiced, at, chord, offers, inversions, smooth, under, name, members, pairs, facts: (/** @type {any[]} */ list, /** @type {any} */ s, /** @type {number} */ a, /** @type {number} */ b) => { const V = voiced(list, s); return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s); }, KINDS };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88ChordWhy;
 })(typeof window !== 'undefined' ? window : globalThis);

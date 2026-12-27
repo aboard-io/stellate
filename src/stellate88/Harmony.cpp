@@ -38,7 +38,7 @@ bool nameChord(const std::string& tok, Chord& out) {
     if (r < 0) return false;
     size_t i = 1;
     int root = r;
-    while (i < tok.size() && (tok[i] == '#' || tok[i] == 'b')) { root += tok[i] == '#' ? 1 : -1; ++i; }
+    while (i < tok.size() && (tok[i] == '#' || tok[i] == 'b' || tok[i] == '^' || tok[i] == 'v')) { root += tok[i] == '#' ? 1 : tok[i] == 'b' ? -1 : 0; ++i; } // (^ and v: a key of the tuning up or down, Octave.cpp)
     std::string rest = tok.substr(i), bass;
     const size_t slash = rest.find('/');
     if (slash != std::string::npos) { bass = rest.substr(slash + 1); rest = rest.substr(0, slash); }
@@ -130,12 +130,21 @@ bool parseChord(const std::string& token, int key, const std::string& scale, Cho
     return false;
 }
 
-std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale) {
+std::vector<Chord> parseProgression(const std::string& text, int key, const std::string& scale, const KeyOctave* oct) {
     std::vector<Chord> out;
     std::string tok;
     auto flush = [&]() {
         Chord c;
-        if (!tok.empty() && parseChord(tok, key, scale, c)) out.push_back(c);
+        if (!tok.empty() && parseChord(tok, key, scale, c)) {
+            if (oct != nullptr) { // its root and bass as they are spelt
+                size_t i = 1;
+                while (i < tok.size() && std::strchr("#b^v", tok[i]) != nullptr) ++i;
+                const size_t sl = tok.find('/');
+                const bool named = tok[0] >= 'A' && tok[0] <= 'G';
+                c = oct->put(c, named ? tok.substr(0, i) : std::string(), "", named && sl != std::string::npos ? tok.substr(sl + 1) : std::string());
+            }
+            out.push_back(c);
+        }
         tok.clear();
     };
     for (char ch : text) {

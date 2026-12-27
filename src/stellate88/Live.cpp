@@ -165,7 +165,7 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at, int src) {
             const double rate16 = DIV_STEPS[std::clamp(int(m.p[1]), 0, 4)];
             free16 = -double(blockPos) / s16();
             int out[64], ov[64], no = 0;
-            arpTick(m, L.held, L.heldV, L.nheld, 0, cur->song.seed, out, ov, no);
+            arpTick(m, L.held, L.heldV, L.nheld, 0, cur->song.seed, out, ov, no, c.track->oct != nullptr ? c.track->oct->per : 12);
             NoteList& l2 = *scratch;
             l2.clear();
             for (int q = 0; q < no; ++q) { MNote y; y.t = 0; y.len = float(rate16 / c.D * m.p[3] / 100); y.n = int16_t(out[q]); y.v = uint8_t(ov[q]); l2.add(y); }
@@ -249,7 +249,7 @@ void Engine::arpTicksOf(int t, int lay, double c0, double c1) {
         const double p = double(k) * rate16;
         const uint64_t at = sampleClock + uint64_t(std::max(0.0, (p - c0) * sps));
         int out[64], ov[64], no = 0;
-        arpTick(m, L.held, L.heldV, L.nheld, k, S.seed, out, ov, no);
+        arpTick(m, L.held, L.heldV, L.nheld, k, S.seed, out, ov, no, tr.oct != nullptr ? tr.oct->per : 12);
         NoteList& l = *liveList;
         l.clear();
         for (int q = 0; q < no; ++q) { MNote y; y.t = 0; y.len = float(rate16 / D * m.p[3] / 100); y.n = int16_t(out[q]); y.v = uint8_t(ov[q]); l.add(y); }

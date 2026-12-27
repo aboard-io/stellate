@@ -65,14 +65,25 @@ function setNoteSystem(sys) {
   return ns;
 }
 
+// a key of a tuning whose octave is not twelve keys (os/music/octave.js): its letter in the chosen words, and its sign
+function keyed(o, n) {
+  const p = o.parts(n), letter = (NOTE_TABLES[curNoteSys] || NOTE_TABLES.cde)[p.pc];
+  if (curNoteSys !== 'german') return letter + p.sign;
+  const sign = p.sign.replace(/^#/, 'is').replace(/^b/, 'es');
+  return (letter + sign).replace(/^Hes/, 'B').replace(/^([EA])es/, '$1s');
+}
+
 /**
  * @param {number} pc Pitch class or MIDI note.
  * @param {boolean} [withOct] Include the octave even for a pitch class.
+ * @param {any} [tr] The track it is on, where that may be tuned by itself.
  */
-function noteName(pc, withOct) {
+function noteName(pc, withOct, tr) {
   const tbl = NOTE_TABLES[curNoteSys] || NOTE_TABLES.cde;
   if (typeof pc !== 'number' || !Number.isFinite(pc)) return tbl[0];
   const n = Math.round(pc);
+  const keys = withOct || n >= 12 || n < 0 ? root.S88?.octave?.(undefined, tr) : null;
+  if (keys) return keyed(keys, n) + keys.number(n);
   const idx = ((n % 12) + 12) % 12;
   if (withOct || n >= 12 || n < 0) return tbl[idx] + (Math.floor(n / 12) - 1);
   return tbl[idx];
@@ -162,6 +173,8 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const hasMap = Array.isArray(tuning.map) && tuning.map.length > 0;
   const isStandard12 = !hasMap && n === 12 && sc.every((c, i) => Math.abs(c - (i + 1) * 100) < 0.5);
   if (isStandard12) return null;
+  // (an octave of other than twelve keys: spelt by its fifths, or else by the nearest half step and the cents from it)
+  const keys = root.S88?.octave?.({ tuning, key: baseKey, scale: 'MAJOR' }) || null, spelt = !!keys?.fifth;
 
   const turn = sc[n - 1] || 1200;
   const rootMidi = tuning.keyed ? (60 + ((baseKey | 0) % 12)) : (tuning.root != null ? tuning.root : 60);
@@ -198,7 +211,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const sign = offset > 0 ? '+' : offset < 0 ? '\u2212' : '';
   const centTxt = Math.abs(offset) >= 2 ? sign + Math.abs(offset) + '\u00a2' : '';
   const degNum = deg + 1;
-  const label = n === 12 && !hasMap
+  const label = spelt ? keyed(keys, midiNote) : n === 12 && !hasMap || keys
     ? pcName + accidental + (centTxt ? ' ' + centTxt : '')
     : msg('tuning-degree-name', { degree: String(degNum) + accidental, cents: centTxt ? ' ' + centTxt : '' });
   const name = tuning.name || msg('tuning-custom');
@@ -206,6 +219,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const title = centTxt
     ? msg('tuning-key-offset', { name, degree: degNum, steps: n, cents, offset: centTxt, note: pcName })
     : msg('tuning-key', { name, degree: degNum, steps: n, cents });
+  if (spelt) return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName, unmapped: false, title: noteName(midiNote, true, { tuning }) + '. ' + title };
   return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName,
     unmapped: false, title };
 }

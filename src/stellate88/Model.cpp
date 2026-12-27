@@ -289,7 +289,7 @@ int voiceCost(const Patch& p) {
 
 
 // ------------------------------------------------------------------ the operators' MANGLE chains: layers
-void readLayers(Track& tr, const Json& tj, int key, const std::string& scale) {
+void readLayers(Track& tr, const Json& tj, int key, const std::string& scale) { // (tr.oct is read first)
     auto one = [&](Patch& P, const Json& pj, std::vector<OpLayer>& out) {
         out.clear();
         // an operator that sounds and carries a chain of its own plays the chain's notes as a layer; not on drums
@@ -302,7 +302,7 @@ void readLayers(Track& tr, const Json& tj, int key, const std::string& scale) {
             for (const auto& m1 : mj.items()) {
                 if (int(L.mangles.size()) >= maxOpMangles) break;
                 MangleDef m;
-                if (mangleFromJson(m1, key, scale, m)) L.mangles.push_back(std::move(m));
+                if (mangleFromJson(m1, key, scale, m, tr.oct.get())) L.mangles.push_back(std::move(m));
             }
             for (const auto& m : L.mangles) L.follows = L.follows || (m.on && (m.type == MG_FOLLOW || m.type == MG_PROGRESSION || m.type == MG_THEME));
             out.push_back(std::move(L));
@@ -789,7 +789,7 @@ void rulesFor(SubRules& R, std::vector<RuleNote>& in, const Json& groups, int su
 }
 
 // (section 19.2) a LIFE SUB's rows, a scale step each (a pad, or every key), and its run
-void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool drums) {
+void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool drums, const KeyOctave* oct) {
     const Json& l = j["life"];
     LifeSpec s;
     LifeVoice o;
@@ -807,16 +807,18 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
     std::vector<int> steps = scaleSteps(scale);
     if (from == "FIVE" && steps.size() == 7) { // without its 4th and 7th, or, where it is minor, its 2nd and 6th (sub-life.js five)
         const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
+        if (oct != nullptr && oct->steps.size() == 7) steps = oct->steps;
         steps.erase(steps.begin() + (major ? 6 : 5)); steps.erase(steps.begin() + (major ? 3 : 1));
-    }
-    for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - key) % 12 + 12) % 12) != steps.end()) u.keys.push_back(uint8_t(n));
+    } else if (oct != nullptr) steps = oct->steps;
+    const int per = oct != nullptr ? oct->per : 12, home = oct != nullptr ? oct->key : key;
+    for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - home) % per + per) % per) != steps.end()) u.keys.push_back(uint8_t(n));
     if (u.keys.empty()) for (int n = u.lo; n <= u.hi; ++n) u.keys.push_back(uint8_t(n));
     u.keys.resize(size_t(std::min({ int(u.keys.size()), lifeRows, lifeCells / s.cols })));
     s.rows = int(u.keys.size());
     u.life = lifeRun(s, o);
 }
 
-Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
+Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs, const KeyOctave* oct = nullptr) {
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 4096); // (a band section of 64 bars at most, or a STELLATE 85's whole piece in a rack: 64 places of four)
@@ -863,7 +865,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
         u.sel = std::clamp(inum(sj, "sel", 0), 0, int(u.vars.size()) - 1);
         const std::string type = sj["type"].str("NOTES");
         u.type = type == "LINKS" ? ST_LINKS : type == "LIFE" ? ST_LIFE : ST_NOTES;
-        if (u.type == ST_LIFE) lifeFrom(u, sj, key, scale, drums);
+        if (u.type == ST_LIFE) lifeFrom(u, sj, key, scale, drums, oct);
         p.subs.push_back(std::move(u));
         varFrom.push_back(std::move(theirs)); varGroups.push_back(std::move(theirGroups));
     }
@@ -880,7 +882,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
     for (const auto& mj : j["mangles"].items()) {
         if (p.mangles.size() >= size_t(maxMangles)) break;
         MangleDef m;
-        if (mangleFromJson(mj, key, scale, m)) p.mangles.push_back(std::move(m));
+        if (mangleFromJson(mj, key, scale, m, oct)) p.mangles.push_back(std::move(m));
     }
     for (const auto& lj : j["lanes"].items()) {
         if (!lj.isObject() || p.lanes.size() >= 32) continue;
@@ -1958,7 +1960,7 @@ bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) 
         const Json& pj = doc["tracks"][size_t(t)]["patterns"];
         if (pj.size() != tr.patterns.size()) return false;
         tr.patterns.clear(); tr.exprs.clear();
-        for (const auto& p : pj.items()) tr.patterns.push_back(patternFrom(p, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs));
+        for (const auto& p : pj.items()) tr.patterns.push_back(patternFrom(p, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs, tr.oct.get()));
         tr.pizz = asksPizz(tr);
         flowLyric(tr, s, t); prepareWords(tr, s);
         tr.roleNow = inferRole(tr);
@@ -1998,6 +2000,10 @@ static void readTrack(Song& s, const Json& j, int t) {
     std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
     tr.name = tj["name"].str(nm);
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
+    // its keys to the octave: the song's, or its own tuning's (made even for twelve, where the song's are not)
+    if (tr.mode == MODE_DRUMS) tr.oct = nullptr;
+    else if (!tj["tuning"].isObject()) tr.oct = s.oct;
+    else tr.oct = keyOctave(tj["tuning"], s.key, s.scale, s.oct != nullptr);
     readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
     if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
     tr.free = inum(tj, "free", 0) != 0;
@@ -2027,7 +2033,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.solo = inum(tj, "solo", 0);
     tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
     tr.padSolo = inum(tj, "padSolo", 0) & 0xFFFF;
-    for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
+    for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs, tr.oct.get())); }
     if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
     tr.pizz = asksPizz(tr);
     tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
@@ -2154,7 +2160,7 @@ static void readProgs(Song& s, const Json& j) {
             if (cs.chords.size() >= 512) break; // (as many as the page takes)
             Chord c;
             double beats = 4;
-            if (!chordFromJson(cj, s.key, s.scale, c, beats)) continue;
+            if (!chordFromJson(cj, s.key, s.scale, c, beats, s.oct.get())) continue;
             cs.chords.push_back(c);
             cs.beats.push_back(beats);
             cs.total += beats;
@@ -2166,7 +2172,7 @@ static void readProgs(Song& s, const Json& j) {
             for (size_t k = i + 1; k < cs.chords.size() && k < i + size_t(pedalSpan[i]); ++k) if (!pedalSpan[k]) cs.chords[k].pedal = cs.chords[i].pedal;
         }
         double hb = 0;
-        if (q["home"].isObject() && chordFromJson(q["home"], s.key, s.scale, cs.home, hb)) cs.hasHome = true;
+        if (q["home"].isObject() && chordFromJson(q["home"], s.key, s.scale, cs.home, hb, s.oct.get())) cs.hasHome = true;
         s.progs.push_back(std::move(cs));
     }
 }
@@ -2228,6 +2234,7 @@ Song songFromJson(const Json& j0) {
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
     s.steps = scaleSteps(s.scale);
+    s.oct = keyOctave(j["tuning"], s.key, s.scale);
     s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
     s.tracks.size(s.nTracks);
     for (int t = 0; t < s.nTracks; ++t) readTrack(s, j, t);

@@ -28,7 +28,7 @@ enum NoteOp : uint8_t { NO_CONST, NO_IN, NO_ADD, NO_SUB, NO_MUL, NO_DIV, NO_MOD,
     NO_LT, NO_EQ, NO_SEL, NO_HASH, NO_SNAP, NO_DEG, NO_TONE, NO_EMIT, NO_DIGIT, NO_FADE, NOTE_OPS };
 // IN's inputs: the note (a drum track's pad; a generator's -1), its velocity, where it starts and how long it is (in
 // twelfths of a step), its place among the bar's notes and how many there are (a generator: the step, the steps), the
-// bar, the steps a bar, the chord's root (0..11, at the note), its accent (0 or 1), the mangle's four settings (0..127),
+// bar, the steps a bar, the chord's root (0..11, at the note; a key modulo the octave's keys, where those are not twelve), its accent (0 or 1), the mangle's four settings (0..127),
 // which copy of the note this run is (0 the first: EMIT)
 enum NoteIn : uint8_t { NI_NOTE, NI_VEL, NI_START, NI_LEN, NI_INDEX, NI_COUNT, NI_BAR, NI_STEPS, NI_ROOT, NI_ACCENT, NI_K0, NI_COPY = NI_K0 + 4, NOTE_INS };
 // An empty string if a program is good, else why not; a song's design read (bad: ok false, so the mangle passes its notes)
@@ -36,7 +36,7 @@ const char* noteVerify(const NoteProg& p);
 NoteProg noteProgFromJson(const Json& m);
 // One run (a copy: in[NI_COPY]): the inputs, the dice's salt, the scale and the chord at the note. out: note, velocity,
 // shift, length (R0..R3). True where an EMIT ended it: another copy follows
-bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out);
+bool noteRun(const NoteProg& p, const int32_t* in, uint32_t salt, int key, const std::vector<int>& scale, const Chord& ch, int32_t* out, int per = 12);
 enum DevelopWord { DW_AGAIN, DW_UP, DW_SLOW, DW_HEAD, DW_FLIPPED, DW_BACKWARDS, DW_OCTAVES, DW_BUSIER, DW_SPARSER, DW_HALF, DW_PEDAL, DW_WALKS, DW_EIGHTHS,
     DW_GROWS, DW_LANDS, DW_CARRIES, DW_ANSWER, DW_SHORTER, DW_LATER, DW_LONGER, DW_DOUBLED, DW_PICKUP, DW_NOPICK, // (section 28: the band's other words)
     DW_PADS, DW_RINGS, DW_CHUGS, DW_PICKS, DW_HATS, DW_RIDE, DW_FILL, DW_STOPS, DW_OUT, DW_COUNT };
@@ -134,7 +134,7 @@ void runMangles(const MangleCtx& c, NoteList& io, NoteList& scratch);
 bool mangleLive(const MangleDef& m, int index, const MangleCtx& c, NoteList& io, NoteList& scratch, uint32_t dice);
 
 // ARP: the held notes in the order the mode plays them, for tick number tick (abs). out gets the notes of this tick.
-void arpTick(const MangleDef& m, const int* held, const int* heldVel, int nheld, long tick, uint32_t seed, int* out, int* outVel, int& nout);
+void arpTick(const MangleDef& m, const int* held, const int* heldVel, int nheld, long tick, uint32_t seed, int* out, int* outVel, int& nout, int per);
 
 // Render: what pattern p of track t plays from its launch, mangles, lanes and humanize included, the same code and the
 // same dice as playback (the screen's ghost notes): bars bars (0: the pattern's length, or the mangles' cycle up to 64

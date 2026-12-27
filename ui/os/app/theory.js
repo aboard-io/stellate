@@ -42,7 +42,9 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
   return { ops, t };
 };
 /** whether the song's tuning came with its scale, and goes with it: one chosen by itself stays @param {any} s */
-const ofScale = s => !!s.tuning && !s.theory?.tuning && (!!s.tuning.keyed || !!s.tuning.name && !!W.now(s).scale || /^0 [\d. ]+$/.test(s.tuning.name || ''));
+const ofScale = s => { const x = W.now(s).scale, name = s.tuning?.name || ''; return !!s.tuning && !s.theory?.tuning && (!!x && name === String(x.name).slice(0, 24) || /^0 [\d. ]+$/.test(name)); };
+/** a scale in a tuning whose octave is not twelve keys: its notes as half steps, each on the key of the tuning nearest to it, and the tuning stays */
+const inHalves = (/** @type {number[]} */ steps) => steps.map(v => Math.round(v * 1000) / 1000).filter(v => v < 12).join(' ');
 /** a scale as somebody writes it (os/music/scales.js), as ops: the song moved to it, and its cents where they lie between the keys
  * @param {any} c @param {string} text @returns {Op[]} */
 A.scaleOps = (c, text) => {
@@ -52,13 +54,15 @@ A.scaleOps = (c, text) => {
   const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) || W.get(r.id) : other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
   const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: x.id };
   if (between) x.name ||= r.steps.map((/** @type {number} */ v) => Math.round(v * 100) / 100).join(' ').slice(0, 24).replace(/ [\d.]*$/, (/** @type {string} */ t) => r.steps.join(' ').length > 24 ? '' : t);
-  const ops = /** @type {Op[]} */ (move.run(c, { key, scale: W.nearest(x, M.SCALES) }));
+  const stays = !!M.octave(s) && !ofScale(s);
+  const ops = /** @type {Op[]} */ (move.run(c, { key, scale: stays && between ? inHalves(r.steps) : W.nearest(x, M.SCALES) }));
+  if (stays) return s.theory || x.id ? ops.concat(remember(th, x.id ? x : undefined)) : ops;
   if (between) ops.push(O.set(['tuning'], W.tuning(x)), remember({ ...th, tuning: '' }, x.id ? x : undefined));
   else { if (ofScale(s)) ops.push(O.set(['tuning'], null)); if (s.theory || x.id) ops.push(remember(th, x.id ? x : undefined)); }
   return ops;
 };
 /** @param {Song} s @param {WorldThing} x @param {boolean} [tuningOnly] @returns {Op[]} */
-A.worldScaleOps = (s, x, tuningOnly) => [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
+A.worldScaleOps = (s, x, tuningOnly) => !tuningOnly && M.octave(s) && !ofScale(s) && (x.period || 1200) === 1200 ? [O.set(['scale'], inHalves(x.steps.map((/** @type {number} */ v) => v / 100))), remember({ rhythm: '', tuning: '', ...s.theory, scale: x.id }, x)] : [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
   remember({ rhythm: '', scale: '', ...s.theory,
     ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
 // ---- softened singers and sung syllables for examples with words
@@ -292,9 +296,9 @@ C.defs('global', [
     } },
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'noteRowsScale', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
     when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
-    run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, sc = W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
-      const ok = (/** @type {number} */ n, /** @type {number} */ way) => { if (!sc) return M.inScale(n, { key, scale: c.s.scale || 'MINOR' }); const q = W.say(sc, n - key); return q.in && (way > 0 ? q.up : way < 0 ? q.down : q.up || q.down); };
-      return line.flatMap((x, k) => { const next = line.slice(k + 1).find(y => y.s > x.s), way = next ? Math.sign(next.n - x.n) : 0; if (ok(x.n, way)) return []; for (let d = 1; d < 7; ++d) for (const g of way < 0 ? [-d, d] : [d, -d]) if (ok(x.n + g, way)) return [O.set(['tracks', t, 'patterns', p, 'notes', x.i, 'n'], Math.max(0, Math.min(127, x.n + g)))]; return []; }); } },
+    run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, o = M.octave(c.s, tr), sc = o ? null : W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
+      const ok = (/** @type {number} */ n, /** @type {number} */ way) => { if (!sc) return o ? o.in(n) : M.inScale(n, { key, scale: c.s.scale || 'MINOR' }); const q = W.say(sc, n - key); return q.in && (way > 0 ? q.up : way < 0 ? q.down : q.up || q.down); };
+      return line.flatMap((x, k) => { const next = line.slice(k + 1).find(y => y.s > x.s), way = next ? Math.sign(next.n - x.n) : 0; if (ok(x.n, way)) return []; for (let d = 1; d < (o ? o.per : 12) / 2 + 1; ++d) for (const g of way < 0 ? [-d, d] : [d, -d]) if (ok(x.n + g, way)) return [O.set(['tracks', t, 'patterns', p, 'notes', x.i, 'n'], Math.max(0, Math.min(127, x.n + g)))]; return []; }); } },
   { id: 'theory.why', args: {}, label: 'WHY DOES THIS WORK', icon: 'mHELP', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
     run: async c => { await A.worldReady(); const found = W.why(c.s); return /** @type {any} */ ({ found }); } },
 ]);

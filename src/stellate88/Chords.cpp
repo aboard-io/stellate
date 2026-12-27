@@ -64,9 +64,9 @@ bool degreeRoot(const std::string& d, int key, const std::string& scale, int& ro
 }
 } // namespace
 
-bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats) {
+bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out, double& beats, const KeyOctave* oct) {
     beats = 4;
-    if (j.isString()) return parseChord(j.str(), key, scale, out);
+    if (j.isString()) { const bool ok = parseChord(j.str(), key, scale, out); if (ok && oct != nullptr) out = oct->put(out); return ok; }
     if (!j.isObject()) return false;
     Chord c;
     bool minor = false;
@@ -106,6 +106,9 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
     const int tr = std::clamp(j["tr"].integer(0), -12, 12);
     if (tr) { c.root = ((c.root + tr) % 12 + 12) % 12; c.bass = ((c.bass + tr) % 12 + 12) % 12; c.lift = tr; if (c.pedal >= 0) c.pedal = ((c.pedal + tr) % 12 + 12) % 12; }
     beats = std::clamp(j["beats"].num(4), 0.25, 256.0);
+    std::vector<double> voiced; // (between two half steps, where the tuning has a key there)
+    if (oct != nullptr) for (const auto& v : j["voicing"].items()) if (v.isNumber()) voiced.push_back(std::clamp(v.num(0), -48.0, 48.0));
+    if (oct != nullptr) c = oct->put(c, d.empty() ? j["root"].str("") : std::string(), d, j["bass"].str(""), j["pedal"]["note"].str(""), q == -3 ? notesFine(j["q"].str(""), maxTones) : std::vector<double>(), voiced);
     out = c;
     return true;
 }
@@ -174,12 +177,12 @@ Json chordToJson(const std::string& tok, int beats) {
     return o;
 }
 
-int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out) {
+int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out, int per) {
     low = std::clamp(low, 0, 115);
-    const int bassNote = low + ((c.bass - low) % 12 + 12) % 12;
+    const int bassNote = low + ((c.bass - low) % per + per) % per;
     int pcs[maxTones], np = 0;
     for (int k = 0; k < c.n; ++k) {
-        const int pc = ((c.root + c.tones[k]) % 12 + 12) % 12;
+        const int pc = ((c.root + c.tones[k]) % per + per) % per;
         bool have = false;
         for (int q = 0; q < np; ++q) have = have || pcs[q] == pc;
         if (!have) pcs[np++] = pc;
@@ -192,7 +195,7 @@ int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out) {
         centre /= nprev;
         for (int q = 0; q < np; ++q) {
             int best = -1;
-            for (int cand = pcs[q]; cand < 128; cand += 12) {
+            for (int cand = pcs[q]; cand < 128; cand += per) {
                 if (cand <= bassNote) continue;
                 if (best < 0 || std::fabs(cand - centre) < std::fabs(best - centre)) best = cand;
             }
@@ -204,7 +207,7 @@ int spellChord(const Chord& c, const int* prev, int nprev, int low, int* out) {
         int last = bassNote;
         for (int q = 0; q < np; ++q) {
             const int pc = pcs[(start + q) % np];
-            const int note = last + 1 + ((pc - (last + 1)) % 12 + 12) % 12;
+            const int note = last + 1 + ((pc - (last + 1)) % per + per) % per;
             if (note > 127) break;
             out[n++] = note;
             last = note;

@@ -2776,6 +2776,9 @@ tuning-starts-on = Starts on
 tuning-the-key = The key, { $note }
 tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, such as C 256.
 # The line on which a tuning is typed.
+tuning-carry = Move the notes to the nearest pitches
+tuning-carry-back = Back to twelve keys
+tuning-carry-why = An octave is a different number of keys here, so a tune written on twelve keys comes out squeezed or stretched. Move its notes and it is the same tune, in this tuning.
 tuning-line = Type a tuning
 tuning-line-write = Tune
 tuning-line-how = Try 19 equal, 13 of 3/1, 9/8 5/4 4/3 3/2 5/3 15/8, harmonics 8-16, fifths 696.6 x12, meantone or A=415.

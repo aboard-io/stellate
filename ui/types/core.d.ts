@@ -557,6 +557,11 @@ interface S88ChordsApi {
   rootPc(ch: ChordLike, s: KeyScale): number;
   rootNames(s:KeyScale,current?:string):string[];
   noteName(n:number,s:KeyScale,spelling?:string):string;
+  /** the roots there are to choose (twelve, or the keys of the song's tuning), one by its place, the place of one, and a root as it is read */
+  rootChoices(s:KeyScale,current?:string):{label:string;value:number}[];
+  rootAt(s:KeyScale,value:number,current?:string):string;
+  rootPlace(root:string,s:KeyScale):number;
+  rootShown(root:string|undefined,s?:KeyScale):string;
   /** the quality the degree has in the key */
   diatonic(deg: string, s: KeyScale): string;
   rollPitches(root:number,s:{key:number;scale:string},kind:string):number[];
@@ -786,6 +791,16 @@ interface S88TuningLineApi {
   library(): { name: string; t: any; tip?: string; also?: string[] }[];
 }
 declare var S88TuningLine: S88TuningLineApi;
+/** octave.js: how the notes of an octave that is not twelve keys lie on them */
+interface S88OctaveOf {
+  per: number; key: number; steps: number[]; songKey: number; scale: string; period: number; fifth: number; sharp: number; seven: boolean; at: number[];
+  pitch(k: number): number; near(pitch: number): number; over(from: number, halfSteps: number, has?: Set<number>): number; lifted(halfSteps: number): number;
+  spelt(name: string): number | null; half(k: number): number; laid(notes: number[]): number[]; put(c: any, p?: any): any;
+  parts(k: number): { pc: number; sign: string; mark: string; d: number }; number(k: number): number; name(k: number, oct?: boolean): string; written(k: number): string; plain(k: number): boolean; in(k: number): boolean;
+  halves(from: number, k: number, has?: Set<number>): number; stamp(root: number, kind: string): number[]; moved(n: number, to: S88OctaveOf): number; fromTwelve(n: number): number; toTwelve(k: number): number; within(k: number): number; shown(root: string): string;
+  roots(names: string[]): { label: string; value: number }[]; rootAt(value: number, names: string[]): string; rootPlace(root: string): number;
+}
+declare var S88Octave: { chord(c: any, song: any, track?: any): any; of(song: any, track?: any): S88OctaveOf | null; bring(c: any, from: S88OctaveOf | null, to: S88OctaveOf | null): any };
 interface S88ChordHelpApi {
   /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
   say(song: any, where: number | { p: number; i: number; turns?: boolean }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
@@ -803,6 +818,7 @@ interface TurnReason { id: string; head: string; says: string; brief: string; a:
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
 interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; turn: ChordTurn | null }
 interface S88ChordWhyApi {
+  /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: any[], key: any): any[];
   at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
   offers(list: any[], key: any, i: number, o?: { turns?: boolean; set?: boolean; most?: number }): ChordOffer[];
   inversions(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordTurn[];

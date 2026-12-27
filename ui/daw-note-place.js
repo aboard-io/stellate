@@ -16,7 +16,7 @@ window.S88DawNotePlace = (g, pitchesAt) => {
   /** @type {WeakMap<Element, any>} each open grid's context */ const grids = new WeakMap();
   /** where it was left in each pattern: { s, n } */ const places = {};
   const id = x => [x.t, x.pi].join('.');
-  const nameOf = (x, n) => x.drum ? x.names[n] : window.S88MusicLabels ? window.S88MusicLabels.noteName(n) : M.noteName(n);
+  const nameOf = (x, n) => x.drum ? x.names[n] : window.S88MusicLabels ? window.S88MusicLabels.noteName(n, false, x.tr) : M.noteName(n);
   const at = n => n.s + (n.o || 0) / 100, long = (x, n) => x.drum ? 1 : n.l;
   const step = () => Math.max(1, Math.round(+A.U.roll.snap || 1)), beat = x => Math.max(1, g.perBar(x.tr) / 4);
 
@@ -79,7 +79,7 @@ window.S88DawNotePlace = (g, pitchesAt) => {
       p.s = clamp((side > 0 ? Math.floor(p.s / by) : Math.ceil(p.s / by)) * by + side * by, 0, x.grid - 1);
     } else if (up) {
       let r = x.rowOf(p.n) + up;
-      if (e.shiftKey && !x.drum) while (x.rows[r] != null && Math.abs(x.rows[r] - p.n) < 12) r += up;
+      if (e.shiftKey && !x.drum) while (x.rows[r] != null && Math.abs(x.rows[r] - p.n) < M.perOctave(M.song, x.tr)) r += up;
       p.n = x.rows[clamp(r, 0, x.rows.length - 1)];
       if (x.drum) g.U.pad = p.n;
       x.hear(p.n);

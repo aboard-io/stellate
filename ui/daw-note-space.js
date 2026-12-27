@@ -9,10 +9,11 @@ const E = window.S88Edits, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
  * other: the notes of the other hand, which are seen in the same rows @param {{ notes: any[], other?: any[], drum: boolean, pads: number, fold: number, pad: number, inKey: (n: number) => boolean }} o */
 /** the pitch that is first seen in the middle: of the notes, or, where nothing is written yet, of what such a hand plays */
 const middle = ({ notes, hand }) => (notes.length ? (Math.min(...notes) + Math.max(...notes)) / 2 : { right: 75, left: 52 }[hand] ?? 62);
-function rowsOf({ notes, other = [], drum, pads, fold, pad, inKey }) {
+function rowsOf({ notes, other = [], drum, pads, fold, pad, inKey, keys }) { // (keys: the octave of a tuning that has other than twelve in one, os/music/octave.js)
   const used = new Set(notes.concat(other).filter(n => !n.far).map(n => n.n));
-  const lo = drum ? 0 : clamp(Math.floor((Math.min(...used, 60) - 5) / 12) * 12, 0, 24);
-  const hi = drum ? pads - 1 : Math.min(127, Math.max(96, Math.ceil((Math.max(...used, 60) + 5) / 12) * 12));
+  const edge = (n, up) => clamp(keys.near(60) + (up ? Math.ceil : Math.floor)((n - keys.near(60)) / keys.per) * keys.per, 0, 127);
+  const lo = drum ? 0 : keys ? Math.min(edge(keys.near(24)), edge(Math.min(...used, 60))) : clamp(Math.floor((Math.min(...used, 60) - 5) / 12) * 12, 0, 24);
+  const hi = drum ? pads - 1 : keys ? Math.max(edge(keys.near(96), 1), edge(Math.max(...used, 60), 1)) : Math.min(127, Math.max(96, Math.ceil((Math.max(...used, 60) + 5) / 12) * 12));
   let rows = Array.from({ length: hi - lo + 1 }, (_, i) => drum ? i : hi - i);
   if (fold === 3) { if (used.size) rows = rows.filter(n => used.has(n) || drum && n === pad); }
   else if (fold === 1 && !drum) rows = rows.filter(n => inKey(n) || used.has(n));

@@ -72,6 +72,7 @@
   "daw-moving.js",
   "daw-lyrics.js",
   "daw-voice.js",
+  "daw-keys.js",
   "daw-playing.js",
   "daw-files.js",
   "daw-video.js",

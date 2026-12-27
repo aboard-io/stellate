@@ -38,7 +38,7 @@ window.S88Rooms.made.score = async (el, g) => {
   function take(o) { st.at = { t: o.t, k: o.k, p: o.p, off: o.s }; aim(o); run('sel.set', { idxs: [o.i] }); hear(o); ring(); tell(); }
   function move(ds, dn) { const o = chosen(); if (!o) return; aim(o); const q = 16 / g.perBar(S().tracks[o.t]); if (!C.can('sel.move', { ds, dn, exact: true })) return; run('sel.move', { ds, dn, exact: true }, 'score.move'); st.at.off += ds * q; const now = chosen(); if (now && dn) hear(now); g.paint(); }
   /** the next pitch of the key up or down */
-  const step = d => { const o = chosen(); if (!o) return 0; if (S().tracks[o.t].mode === 3) return d; const sc = M.scaleSteps(S().scale) || [0, 2, 4, 5, 7, 9, 11]; for (let n = d; Math.abs(n) < 12; n += d) if (sc.includes((((o.note.n + n - (S().key || 0)) % 12) + 12) % 12)) return n; return d; };
+  const step = d => { const o = chosen(); if (!o) return 0; if (S().tracks[o.t].mode === 3) return d; const tr = S().tracks[o.t], per = M.perOctave(S(), tr); for (let n = d; Math.abs(n) < per; n += d) if (M.inScale(o.note.n + n, { ...S(), key: S().key || 0 }, tr)) return n; return d; };
 
   // ---- how large it is: the lines are written again for the size, so nothing goes out at the side
   let widest = MOST; // (the size at which one bar fills the line)

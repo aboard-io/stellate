@@ -304,7 +304,7 @@ L.localBake = (song, t, pi) => {
       case 'ACID': { notes = notes.filter(() => false); const sc = M.scaleSteps(String(song.scale)) || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
         for (let i = 0; i < Math.min(len, p.steps || 16); ++i) if (R() * 100 < (p.density || 70)) { const deg = Math.floor(R() * sc.length * (p.range || 1)); notes.push({ s: i, n: root + sc[deg % sc.length] + 12 * Math.floor(deg / sc.length), l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: R() * 100 < (p.slide || 0) ? 1 : 0, a: R() * 100 < (p.accent || 0) ? 1 : 0 }); } break; }
       case 'SLIDE': notes.forEach(n => { n.g = R() * 100 < (p.slide || 0) ? 1 : 0; n.a = R() * 100 < (p.accent || 0) ? 1 : 0; }); break;
-      case 'OCTAVE': if (!drum) notes.forEach(n => { if (R() * 100 < (p.chance || 0)) n.n += 12 * (p.range || 1); }); break;
+      case 'OCTAVE': if (!drum) notes.forEach(n => { if (R() * 100 < (p.chance || 0)) n.n += M.perOctave(song, tr) * (p.range || 1); }); break;
       case 'THIN': notes = notes.filter(n => (p.keep && n.s % 4 === 0) || R() * 100 >= (p.chance || 0)); break;
       case 'VELOCITY': notes.forEach(n => { if (p.every && n.s % p.every === 0) n.v = 127; n.v = Math.max(1, Math.min(127, Math.round(n.v + (R() - 0.5) * 2 * (p.random || 0) + (p.curve || 0) * (n.s / len - 0.5)))); }); break;
       case 'SCALE': if (!drum) { if (p.how === 1) notes = notes.filter(n => M.inScale(n.n, ks)); else notes.forEach(n => { n.n = M.snapToScale(n.n, ks); }); } break;

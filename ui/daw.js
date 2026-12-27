@@ -151,7 +151,7 @@ const loopHere = () => { const i = E.sceneIndex(S(), S().sections[U.k].scene); i
 let from = 0; // (the bar a part going round began)
 let at = 0;
 const heard = (t, n, v = 95, ms = 260) => C.exec('keys.hear', { t, notes: [n], vel: Math.round(v), ms });
-const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b); return all.length ? all[all.length >> 1] : roleOf(tr) === 'bass' ? 38 : 62; };
+const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b); return all.length ? all[all.length >> 1] : (n => M.octave(M.song, tr)?.near(n) ?? n)(roleOf(tr) === 'bass' ? 38 : 62); };
 
 // ======================================================================= the menus of the bar
 const paintBar = () => U.host();
