@@ -156,7 +156,8 @@ function boot(opts = {}) {
   global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)
   const run = opts.around ? (/** @type {string} */ f) => opts.around(f, () => require(R + f)) : (/** @type {string} */ f) => require(R + f); // (around: tools/later.mjs looks at what each file does)
   // (S88_LATER=1, or later: as the page has it, the files that wait (ui/later.js) run when something in them is first used)
-  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ run: (/** @type {string} */ f) => { require(R + f); } }); }
+  if (!opts.around) require(R + 'lib/l10n/index.js'); // (the words are there before anything else, as on the page)
+  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: (/** @type {string} */ f) => { require(R + f); } }); }
   for (const f of OS) {
     if (window.S88Later?.waits(f)) continue;
     if (f === 'stellate.js') { const B = run(f), J = n => JSON.parse(fs.readFileSync(R + n)); if (B.setGenres) B.setGenres(J('genres.json')); if (B.usePresets) B.usePresets({ patches: J('presets/patches.json'), kits: J('presets/kits.json') }); continue; }
