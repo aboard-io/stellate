@@ -31,17 +31,26 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
     seedStreams(1);
     for (int t = 0; t < numTracks; ++t) playsOn[t] = int8_t(t);
     for (auto& w : woods) w = std::make_unique<wood::Voicing>();
-    for (auto& rt : trk) rt.wood.resize(size_t(numOps));
-    for (auto& rt : trk) {
-        for (float& l : rt.lane) l = -1;
+    for (auto& rt : trk) for (float& l : rt.lane) l = -1;
+    tablesFor(ONE_THREAD ? 1 : numTracks);
+    (void)destAt(int(dests().size())); // (its tables are made here, and not as a song plays)
+    (void)insertDest(0, 0);
+    (void)scaleSteps("MAJOR");
+}
+
+// A track's tables, 70 kB: where each destination is, and its bowed bodies. With one thread, for the tracks a song has
+void Engine::tablesFor(int tracks) {
+    for (int t = 0; t < numTracks; ++t) {
+        TrackRt& rt = trk[size_t(t)];
+        if (t >= tracks) { rt.glane = {}; rt.tx = {}; rt.txM = {}; rt.txN = {}; rt.wood = {}; continue; }
+        if (!rt.glane.empty()) continue;
+        rt.wood.resize(size_t(numOps));
+        for (auto& b : rt.wood) { b.rest(); b.model = -1; }
         rt.glane.assign(dests().size(), -1.f);
         rt.tx.assign(dests().size(), 0.f);
         rt.txM.assign(dests().size(), 0.f);
         rt.txN.assign(dests().size(), 0.f);
     }
-    (void)destAt(int(dests().size())); // (its tables are made here, and not as a song plays)
-    (void)insertDest(0, 0);
-    (void)scaleSteps("MAJOR");
 }
 
 Engine::~Engine() {
@@ -205,6 +214,7 @@ void Engine::readyPads(PadMore& m, int t) {
 
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) graph::look(s->song, sr); // (Net.h)
+    if (s && ONE_THREAD) tablesFor(std::max(s->song.nTracks, cur != nullptr ? cur->song.nTracks : 0)); // (what plays now may play on until its bar)
     if (s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)

@@ -118,3 +118,11 @@ test('rack after rack, each moved by an LFO: what the last ones had is given bac
   e.call('setSong', JSON.stringify(song({ type: 'OSC' }))); e.play(1500); at.push(e.inUse() / 1048576);
   assert.ok(Math.max(...at) < at[0] + 12 && at.at(-1) < at[0], at.map(x => x.toFixed(1)).join(' '));
 });
+test('a song of one track, then one of 32 with an LFO on each, then one: each as a new engine plays it, and the memory comes back', async () => {
+  const one = song({ type: 'OSC' }), t0 = one.tracks.findIndex(q => !q.mute), many = { ...one, tracks: Array.from({ length: 32 }, (_, i) => { const t = JSON.parse(JSON.stringify(one.tracks[t0])); t.name = 'T' + i; t.patch.mod = [{ src: 1, dst: 'PAN', amt: 60 }, { src: 1, dst: 'LEVEL', amt: -40 }]; return t; }) };
+  const a = await engine(), used = [], play = (e, s) => { e.call('setSong', JSON.stringify(s)); const n = s.tracks.length; for (let t = n - 1; t >= 0; t -= 5) e.raw('noteOn', t, 50 + t % 24, 100); const x = e.play(150); for (let t = n - 1; t >= 0; t -= 5) e.raw('noteOff', t, 50 + t % 24); e.play(1200); return x; };
+  const only = { ...one, tracks: [one.tracks[t0]] };
+  play(a, only); used.push(a.inUse()); const x = play(a, many); used.push(a.inUse()); play(a, only); used.push(a.inUse());
+  const b = await engine(); play(b, only); const y = play(b, many); assert.ok(loud(x) > 0.01); assert.deepEqual(x, y);
+  assert.ok(used[1] - used[0] > 1.5e6 && Math.abs(used[2] - used[0]) < 2e6, used.map(v => (v / 1048576).toFixed(1)).join(' '));
+});

@@ -893,6 +893,7 @@ private:
     void sing(Voice& v, int k, bool released, const struct ChoirSetup& cs);
     bool songGone = false;       // (the message thread's: what a song before this one had may still be held here and there)
     uint32_t rounds = 0;
+    void tablesFor(int tracks);
     bool forget();               // (that, let go: Room.cpp. False: a note still sounds that may be of it)
     struct Lenders;              // (EngineImpl.h)
     std::unique_ptr<Lenders> lent;

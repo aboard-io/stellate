@@ -179,8 +179,10 @@ bool Engine::forget() {
     for (Row& r : rows.loop) row(r);
     for (auto& t : rows.pad) for (Row& r : t) row(r);
     row(rows.master);
-    if (ONE_THREAD && pending.load() == nullptr && waiting == nullptr) // (the song that plays is the newest)
+    if (ONE_THREAD && cur != nullptr && pending.load() == nullptr && waiting == nullptr) { // (the song that plays is the newest)
         for (int k = 0; k < numLoops; ++k) if (rows.loop[k].empty()) lossChain[k].drop(looper.memory(k));
+        tablesFor(cur->song.nTracks);
+    }
     const bool built = builtPools.others(sampleClock), net = netPools.others(sampleClock);
     return sounding == 0 && !built && !net;
 }
