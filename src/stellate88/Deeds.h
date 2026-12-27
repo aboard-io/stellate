@@ -32,6 +32,7 @@ struct Deeds {
     float slack = 0;       // semitones the string has been let down (what plays it lowers the note itself): it is softer to the bow, and moves the body less
     float vent = 1;        // how much wider the way out of the body is than it was made: its air then rings higher (Guitar.cpp)
     float cut = 0;         // 0 the body is whole .. 1 it is sawn open: what is low goes round through the gap and is lost
+    float aslant = 0;      // dB more of a pluck's pull goes along the top, where it rings long, than the player measured gave it (Guitar.cpp)
     float rough = 0;       // what is drawn over the string: 0 hair with rosin on it .. 1 bare wood
 
     // a round hole of radius r mm through a wall t mm thick, into a bore of radius a mm: the inertia of the air in it

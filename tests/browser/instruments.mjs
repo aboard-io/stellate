@@ -21,13 +21,13 @@ try {
   for (const [preset, kind, drawn, choice, hit, done] of ALL.filter(q => !only || q[1] === only)) for (const [width, height] of [[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH)) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e.stack || e.message).slice(0, 400)));
     await page.goto(site + '#' + ID + '/in@' + preset); await whole(page); const p = held(page, ID); await p.ready();
-    const shot = name => p.screenshot({ path: join(shots, `${kind}-${name}-${width}.png`) }), rest = (ms = 500) => p.waitForTimeout(ms), undo = () => p.evaluate(() => S88Doc.undo());
-    await p.waitForFunction(k => S88App.tabletop()?.things.some(t => t.kind === k), kind); await rest(2000); await shot('first');
+    const shot = name => p.screenshot({ path: join(shots, `${kind}-${name}-${width}.png`) }), rest = (ms = 500) => p.waitForTimeout(ms), undo = () => p.evaluate(() => S88Doc.undo()), still = async () => { await rest(400); await p.waitForFunction(() => !S88Table.page.room.state.goal); await rest(200); };
+    await p.waitForFunction(k => S88App.tabletop()?.things.some(t => t.kind === k), kind); await rest(2000); await shot('first'); await p.evaluate(() => S88Table.page.room.all(true)); await still(); // (one that stands alone is opened near: tests/browser/near.mjs)
     const slot = await p.evaluate(k => S88App.tabletop().things.find(t => t.kind === k).slot, kind), it = () => p.evaluate(s => JSON.parse(JSON.stringify(S88App.tabletop().things.find(t => t.slot === s))), slot);
     // a crowd of blue things under one fingertip: a tap goes closer, and nothing is changed by it
     if (phone) {
       const crowd = () => p.place(([k]) => { const c = document.querySelector('.tb canvas').getBoundingClientRect(), g = S88Table.page.stand.grips(k).filter(q => q.dial), d = (a, b) => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]); let one = g[0], least = 1e9; for (const a of g) for (const b of g) if (a !== b && d(a, b) < least) { least = d(a, b); one = a; } return [c.left + one.xy[0], c.top + one.xy[1], c.left + one.xy[0] + least, c.top + one.xy[1]]; }, [slot]);
-      const a = await crowd(), had = JSON.stringify(await it()); if (a[2] - a[0] < 40) { await page.touchscreen.tap(a[0], a[1]); await rest(300); await p.waitForFunction(() => !S88Table.page.room.state.goal); await rest(200); const b = await crowd(); assert(b[2] - b[0] >= 44, `${kind}: ${Math.round(a[2] - a[0])} px apart, then ${Math.round(b[2] - b[0])}`); assert.equal(JSON.stringify(await it()), had, 'going closer changes nothing'); await shot('closer'); await p.evaluate(() => S88Table.page.room.all()); await rest(1500); }
+      const a = await crowd(), had = JSON.stringify(await it()); if (a[2] - a[0] < 40) { await page.touchscreen.tap(a[0], a[1]); await still(); const b = await crowd(); assert(b[2] - b[0] >= 44, `${kind}: ${Math.round(a[2] - a[0])} px apart, then ${Math.round(b[2] - b[0])}`); assert.equal(JSON.stringify(await it()), had, 'going closer changes nothing'); await shot('closer'); await p.evaluate(() => S88Table.page.room.all()); await still(); }
     }
     // two fingers that pinch, the first of them on what is hit: closer, nothing done to it, and nothing left held
     if (phone && hit) {
@@ -36,7 +36,7 @@ try {
         const far = () => p.evaluate(() => S88Table.page.room.state.view.d), had = JSON.stringify(await it()), d = await far(), cdp = await page.context().newCDPSession(page), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }), b = [c[0] + c[2], c[1] + c[3]];
         const keys = await p.evaluate(k => !!S88TableStand.LOOKS[k].touch, kind); if (!keys) await T('touchStart', [[c[0], c[1]]]); await T('touchStart', [[c[0], c[1]], b]); for (let i = 1; i < 5; ++i) await T('touchMove', [[c[0], c[1]], [b[0] + c[2] * i / 5, b[1] + c[3] * i / 5]]); await T('touchEnd', []); await rest(300);
         if (!keys) assert(await far() < d * 0.8, `${kind}: a pinch goes closer`); // (on keys, two fingers are a chord)
-        assert.equal(await p.evaluate(() => (S88.status?.tabletop?.more || []).some(v => v & 64)), false, `${kind}: a key is left down`); assert.equal(JSON.stringify(await it()), had); assert.equal(await p.evaluate(() => S88Plain.dragging), false); await p.evaluate(() => S88Table.page.room.all()); await rest(1500);
+        assert.equal(await p.evaluate(() => (S88.status?.tabletop?.more || []).some(v => v & 64)), false, `${kind}: a key is left down`); assert.equal(JSON.stringify(await it()), had); assert.equal(await p.evaluate(() => S88Plain.dragging), false); await p.evaluate(() => S88Table.page.room.all()); await still();
       }
     }
     // near enough for a finger: the grips are on the picture, and apart

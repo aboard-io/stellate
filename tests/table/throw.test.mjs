@@ -15,6 +15,11 @@ for (const what of Throw.KINDS) {
 // ---- dropped on the keys
 const [kx, ky] = out(-126, 4), drop = go({ what: 'brick', from: [kx, ky, 96], way: [0, 0, 0] }), keys = drop.blows.filter(q => q[1] === 0); console.log('a brick on the keys:', JSON.stringify(drop.rest), 'blows', drop.blows.length);
 assert(keys.length && drop.rest[0] === 0, 'it lies on the piano'); const on = lies(drop), r = JSON.parse(T.spec(on)).things.find(t => t.slot === 0).rests; assert.equal(r.length, 1); console.log('as the engine has it:', JSON.stringify(r[0])); assert(r[0][2] > 70 && r[0][2] < 83, 'its underside is on the keys: ' + r[0][2]);
+// ---- only the axe's edge cuts, and not its back or its flat; and what goes away from a thing hits nothing
+{ const open = T.state({ ...s, things: s.things.map(t => (t.slot ? t : { ...t, set: { ...t.set, LID: 100 } })) }), axe = q => Throw.fly(T, open, [], { what: 'axe', from: [0, 40, 130], way: [0, 0, -200], q }).blows[0], [edge, back, flat] = [undefined, { x: -Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 }, { x: 0, y: 0, z: 0, w: 1 }].map(axe);
+  assert(edge[10] > 0.9 && edge[11] > 12, 'its edge: ' + edge); assert(back[10] < 0.5 && flat[10] < 0.5, back + ' ' + flat);
+  // ---- on two legs it hangs over, and what is thrown at it meets it there
+  const two = T.state({ ...open, things: open.things.map(t => (t.slot ? t : { ...t, worn: [['leg', 2, 100]] })) }), at = t => Throw.fly(T, t, [], { what: 'ball', from: [0, 100, 120], way: [0, 0, 0] }).blows[0][4]; assert(at(open) > 90 && at(two) < at(open) - 12, at(open) + ' and hanging ' + at(two)); }
 // ---- taken along with the piano, thrown again, taken away, and never more than twelve
 assert(Math.abs(Throw.placed(T, T.state({ ...on, things: on.things.map(t => (t.slot ? t : { ...t, y: 40 })) }), on.thrown[0]).z - Throw.placed(T, on, on.thrown[0]).z - 40) < 0.01, 'moved, the piano takes it along');
 assert.equal(T.acts.throw(on, { what: 'brick', one: 0, lies: drop.rest }).thrown.length, 1); assert(!T.acts.gather(on, {}).thrown); assert.equal(typeof T.acts.gather(s, {}), 'string'); let many = s; for (let i = 0; i < 15; ++i) many = lies(drop, many); assert.equal(many.thrown.length, 12);

@@ -16,6 +16,7 @@ struct Hole { float at = 0, len = 1, how = 0.7f; uint8_t key = 60; };
 struct Roll {
     const Hole* holes = nullptr;     // (the Spec's, which outlives every Put that points there)
     int many = 0;
+    uint32_t cut = 0;                // another number when it may be another roll (the Spec's own)
     float length = 0, from = 0, most = 0, parts = -1; // where in the song it begins; where it is torn across, -1 nowhere
     bool again = false;
 };
@@ -265,6 +266,62 @@ public:
         }
         return !along && top < p.z ? -1 : at; // (it does not reach down so far)
     }
+    // ---- what a line meets first: from there, that way (of length 1), so far at the most. Things are asked as they stand by now (Thing::face),
+    //      and those that do not say, by their solids. only: that one and no other. Nothing met: Met::on is false
+    Met meet(Vec from, Vec way, float far, int only = -1) const {
+        Met best;
+        float near = 1e9f;
+        for (int i = 0; i < things; ++i) {
+            if (!put[i].kind || (only >= 0 ? i != only : i == self)) continue;
+            Met m;
+            if (!thing[i] || !thing[i]->face(*this, i, from, way, far, m)) m = solid(i, from, way, far);
+            if (!m.on) continue;
+            const float d = dot(m.at - from, way);
+            if (d < near) { near = d; best = m; best.slot = i; }
+        }
+        return best;
+    }
+    // the same of a blow: from above, whatever is under where it comes from; along the table, whatever is in its way
+    Met meet(const Blow& b, int only = -1) const {
+        if (std::fabs(b.way.z) < 0.7f) return meet(b.at, b.way, b.reach, only);
+        const float top = std::min(b.high, 400.f);
+        return meet({ b.at.x, b.at.y, top }, { 0, 0, -1 }, top - b.at.z, only);
+    }
+    Met solid(int i, Vec from, Vec way, float far) const {
+        Met m;
+        const Put& p = put[i];
+        if (way.z < -0.7f) { // (down: the highest roof that is not over where it begins)
+            const Vec l = p.local({ from.x, from.y, 0 });
+            int k = 0; float top = from.z - far - 1e-3f;
+            p.each([&](const Solid& part, float out) {
+                const float h = part.roof(l - Vec { out, 0, 0 });
+                if (h >= 0 && h > top && h <= from.z) { top = h; m.on = true; m.solid = k; m.at = { from.x, from.y, h }; }
+                ++k;
+            });
+            if (!m.on) return m;
+            Loose q; q.at = { m.at.x, m.at.y, m.at.z + 0.05f }; q.r = 0.1f;
+            if (const Contact c = p.touch(q); c.depth > 0 && c.normal.z > 0) m.normal = c.normal;
+            return m;
+        }
+        Loose q; q.r = 1.5f;
+        for (float d = 0; d <= far + 1e-3f; d += 1.25f) {
+            q.at = from + way * d;
+            float deep = 0; int k = 0;
+            const Vec l = p.local(q.at);
+            p.each([&](const Solid& part, float out) { Contact c; part.touch(l - Vec { out, 0, 0 }, q.r, c); if (c.depth > deep) { deep = c.depth; m.solid = k; } ++k; });
+            const Contact c = p.touch(q);
+            if (!(c.depth > 0)) continue;
+            m.on = true; m.normal = c.normal; m.at = q.at - c.normal * (q.r - c.depth);
+            return m;
+        }
+        return m;
+    }
+
+    // the tuning pins near a place, of whatever has any there: how many
+    int pins(Vec near, float far, Pin* to, int most) const {
+        for (int i = 0; i < things; ++i) if (i != self && put[i].kind && thing[i]) if (const int n = thing[i]->pins(*this, i, near, far, to, most)) return n;
+        return 0;
+    }
     // how high what stands there is, 0 for the table
     float roof(Vec p) const {
         const int i = under({ p.x, p.y, 0 });
@@ -273,11 +330,17 @@ public:
         return top;
     }
     // the slot of what was hit, -1 for the table or the air
-    int blow(Blow b, int slot = -2) { // slot: what it met, where that is known
+    // The thing gets it with Blow::met: the surface, the place on it and its normal. found: the same for whoever hit, where they want it
+    int blow(Blow b, int slot = -2, Met* found = nullptr) { // slot: what it met, where that is known
         b.from = self;
         const bool along = std::fabs(b.way.z) < 0.7f;
-        int at = slot > -2 ? slot : under(b.at, along);
-        for (int i = 0; slot == -2 && along && at < 0 && i < 5; ++i) { b.at = b.at + b.way * 2.5f; at = under(b.at, true); } // (what goes along the table goes on until it meets something)
+        if (!b.met.on && slot != -1) {
+            if (slot == -2) b.met = meet(b);
+            else { b.met = meet(b.at - b.way * 6, b.way, 12, slot); if (!b.met.on) { b.met.on = true; b.met.slot = slot; b.met.at = b.at; b.met.normal = b.way * -1.f; } }
+        }
+        const int at = slot > -2 ? slot : b.met.slot;
+        if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
+        if (found) *found = b.met;
         const int was = self, deep_ = deep;
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
         self = at;
@@ -285,7 +348,7 @@ public:
             if (b.with != WRENCH) {
                 Loose q; // (as if so much had fallen there. Not so small that it could fall in)
                 q.on = 1; q.from = was; q.at = b.at; q.r = std::max(1.4f, b.wide * 0.5f); q.grams = std::min(b.grams, 60.f); q.v = b.way * b.speed;
-                if (!along) { self = was; q.at.z = std::max(b.at.z, roof(b.at)) + q.r * 0.5f; self = at; }
+                if (!along) q.at.z = std::max(b.at.z, b.met.on ? b.met.at.z : 0.f) + q.r * 0.5f;
                 thing[at]->meets(*this, q);
                 thing[at]->knocked(*this, std::min(1.f, b.grams * b.speed / 150000));
             }

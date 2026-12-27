@@ -94,7 +94,16 @@ export function parse(text, name = '') {
 
 const read = p => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
 export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path.join(FOLDER, n, 'thing.spl'))).sort();
-export const load = name => parse(read(path.join(FOLDER, name, 'thing.spl')), name);
+export const load = name => {
+  const q = parse(read(path.join(FOLDER, name, 'thing.spl')), name);
+  try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
+  return q;
+};
+/** what is wrong with a near view, in words: { at: [x, HIGH, z], wide, high, from, down, phone: { the same, where a narrow screen wants another } } */
+const nearly = n => {
+  const all = (q, some) => ['wide', 'high'].every(k => (some && q[k] == null) || q[k] > 0) && ((some && !q.at) || (Array.isArray(q.at) && q.at.length === 3 && q.at.every(Number.isFinite))) && ['from', 'down'].every(k => q[k] == null || Number.isFinite(q[k]));
+  return all(n) && (!n.phone || all(n.phone, true)) ? '' : 'near is { "at": [x, HIGH, z], "wide": cm, "high": cm }, and if you like "from" and "down", in degrees, and "phone" with what differs there';
+};
 const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const cId = s => s.replace(/-/g, '_');
 const js = s => JSON.stringify(s);
@@ -138,6 +147,7 @@ export function check(name) {
   if (page) {
     if (page.id !== 'table/' + name) say(`page.json's id is not table/${name}`);
     if (!page.sentence) say('page.json has no sentence');
+    if (page.near && nearly(page.near)) say('page.json: ' + nearly(page.near));
     if (!page.plain) {
       for (const k of ['chain', 'play', 'question', 'defines', 'strange', 'relatives']) if (!page[k]) say(`page.json has no ${k}`);
       if ((page.defines || []).length !== 3) say('page.json says three things that define it');

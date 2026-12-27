@@ -137,7 +137,7 @@ C.about({
   'tabletop.untie.string': { tip: 'Its number, from 0. READ says them' }, 'tabletop.pattern.name': { tip: 'A genre: FUNK' },
 });
 C.defs('tabletop', [
-  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable', 'bpm', 'key', 'scale'], icon,
+  { id: 'tabletop.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'tapeTable', 'bpm', 'key', 'scale', 'sections'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)),
@@ -149,7 +149,7 @@ C.defs('tabletop', [
       // (some tables bring something to play. A track that has notes of its own keeps them)
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
       // (and the time and the key it is made for, to a song in which nothing plays yet)
-      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => O.set([k], v)) : [];
+      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v)) : []; // (bars: how long its first section is)
       const ops = [...strung(c, state), ...riff, ...brings, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
@@ -268,7 +268,7 @@ C.defs('tabletop', [
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
   act('tear', { slot: 'int', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('wear', { slot: 'int', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
   act('mend', { slot: 'int?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
   act('scars', { slot: 'int?', list: 'list?' }, () => null, { ...players, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),

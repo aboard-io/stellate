@@ -184,6 +184,7 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 void Strings::turns(String& q) {
     const int P = q.P, i = int(&q - k);
     for (int g = 0; g < GROUPS; ++g) {
+        if (g < STRINGS && ruin.flies(i, g)) continue; // (its end is in the air: it turns as PreparedRuin.inl says)
         if (g < STRINGS ? ruin.gone(i, g) : ruin.none(i)) { std::fill_n(q.pr[g], P, 0.f); std::fill_n(q.pi[g], P, 0.f); continue; }
         const float* off = g < STRINGS ? q.off : q.offSide;
         for (int n = 0; n < P; ++n) {

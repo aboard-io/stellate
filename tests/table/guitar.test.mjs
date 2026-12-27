@@ -17,7 +17,24 @@ test('a peg lets one string down, and while it rings', async () => {
 });
 test('under the capo nothing can be played', async () => { near(note(await play({ CAPO: 5 }, [], 40), 0.4), 45, 0.05, 'the open string at the fifth fret'); near(note(await play({ CAPO: 5 }, [], 57), 0.4), 57, 0.05, 'over it, as before'); });
 test('a screw splits the string where it is, and a cloth takes its ring', async () => {
-  near(note(await play({}, [['screw', 5, 50]]), 0.3), 57, 0.4, 'in the middle: an octave up'); const whole = await play({}), cloth = await play({}, [['cloth', 40, 80]]); assert(at(cloth, 0.6, 1.1) < at(whole, 0.6, 1.1) - 8, `${at(whole, 0.6, 1.1)} ${at(cloth, 0.6, 1.1)}`);
+  near(note(await play({}, [['screw', 5, 50]], 50), 0.3), 62, 0.5, 'in the middle: an octave up'); const whole = await play({}), cloth = await play({}, [['cloth', 40, 80]]); assert(at(cloth, 0.6, 1.1) < at(whole, 0.6, 1.1) - 8, `${at(whole, 0.6, 1.1)} ${at(cloth, 0.6, 1.1)}`);
 });
 test('the air in the box goes up when there is less of it, or a wider way out', async () => { const whole = at(await play({}), 0.05, 0.3), brick = at(await play({}, [['brick', 7, 50]]), 0.05, 0.3), hole = at(await play({}, [['hole', 120, 50]]), 0.05, 0.3); assert(brick < whole - 1.5, `bricks ${whole} ${brick}`); assert(hole < whole - 1.5, `hole ${hole}`); });
 test('a finger that hits it is heard, harder is louder', async () => { const hit = async how => { const e = await start(guitar(), { note: null }); e.render(0.3); assert.equal(e.call('tabletopHand', 0, 0, 0, 'HIT', 0, 0.2, how), true); return peak(e.render(0.5)); }, a = await hit(0.3), b = await hit(1); assert(a > 0.002 && b > 2 * a, `${a} ${b}`); });
+
+const told = e => e.status().tabletop.things[0].slice(3), hand = (e, key, along, how = 0.7) => e.call('tabletopHand', 0, 0, 0, 'PLUCK', key, along, how);
+test('a screw loads the two strings beside it, and the others do not know of it', async () => {
+  const near_ = { 40: 0, 45: 0, 50: 1, 55: 1, 59: 0, 64: 0 }, same = (a, b) => { let d = 0; for (let i = 0; i < a.L.length; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i])); return d; };
+  for (const [n, on] of Object.entries(near_)) { const d = same(await play({}, [], +n), await play({}, [['screw', 5, 40]], +n)); assert(on ? d > 0.01 : d === 0, `string ${n}: ${d}`); }
+  assert(same(await play({}, [['screw', 5, 40]], 59), await play({}, [['screw', 5, 40], ['screw', 5, 40]], 59)) > 0.01, 'a second one goes between G and B');
+});
+test('a hand plucks each string by itself, at the note it is held at, and nearer the bridge is brighter', async () => {
+  for (const n of [40, 45, 50, 55, 59, 64]) { const e = await start(guitar(), { note: null }); e.render(0.2); hand(e, n, 0.4); near(note(e.render(1), 0.3), n, 0.06, 'open ' + n); const t = told(e); assert.equal(t.slice(0, 6).filter(x => Math.floor(x % 256 / 32)).length, 1); assert(t.some(x => x >= 256), 'a hand did it'); }
+  const e = await start(guitar(), { notes: [[0, 47, 32]] }); e.render(0.4); hand(e, 45, 0.4); near(note(e.render(1), 0.3), 47, 0.06, 'at the fret a finger is on');
+  const top = async along => { const e = await start(guitar(), { note: null }); e.render(0.2); hand(e, 45, along); const b = e.render(0.5); let h = 0, a = 0; for (let i = 1; i < b.L.length; ++i) { h += (b.L[i] - b.L[i - 1]) ** 2; a += b.L[i] ** 2; } return h / a; };
+  assert(await top(0.12) > 2 * await top(0.9), 'by the bridge');
+});
+test('no two strokes are the same, and none is far from the others', async () => {
+  const e = await start(guitar(), { notes: [0, 1, 2, 3, 4, 5].map(i => [i * 8, 45, 7, 90]) }), l = []; e.render(0.02); for (let i = 0; i < 6; ++i) { const b = e.render(1), s = []; for (const [f, t] of [[0.05, 0.35]]) for (const k of [1, 2, 3, 4, 5, 6, 8]) { let c = 0, d = 0; for (let j = f * SR; j < t * SR; ++j) { c += b.L[j] * Math.cos(2 * Math.PI * 110 * k * j / SR); d += b.L[j] * Math.sin(2 * Math.PI * 110 * k * j / SR); } s.push(10 * Math.log10(c * c + d * d)); } l.push(s); }
+  const apart = l.slice(1).map((s, i) => s.reduce((q, v, k) => q + Math.abs(v - l[i][k]), 0) / s.length); assert(apart.every(d => d > 0.6 && d < 7), 'dB from one to the next, over seven partials: ' + apart.map(d => d.toFixed(1)));
+});
