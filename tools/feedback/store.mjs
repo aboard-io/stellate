@@ -62,11 +62,37 @@ export function open(dir = folder()) {
     kept = { stamp, notes: Notes.add(events) };
     return kept.notes;
   }
+  const log = path.join(dir, 'glitches.jsonl'), last = path.join(dir, 'glitches.last.jsonl');
+  function glitches(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > 200) return false;
+    const clean = rows.map(glitch);
+    if (clean.includes(null)) return false;
+    make();
+    const data = Buffer.from(clean.map(r => JSON.stringify(r) + '\n').join(''));
+    const size = fs.statSync(log, { throwIfNoEntry: false })?.size || 0;
+    if (size + data.length > 5000000) fs.renameSync(log, last);
+    fs.appendFileSync(log, data, { mode: 0o600 });
+    return true;
+  }
   return {
-    dir, file, append, notes,
+    dir, file, append, notes, glitches, log, last,
     get: id => notes().find(n => n.id === id) || null,
     song: name => SONG.test(name) && fs.existsSync(path.join(songs, name + '.spl')) ? fs.readFileSync(path.join(songs, name + '.spl'), 'utf8') : null,
   };
+}
+
+// Only readings and short names. No extra fields, arguments or song data.
+function glitch(r) {
+  if (!['gap', 'slow', 'silence', 'jump'].includes(r?.kind)
+      || !Number.isSafeInteger(r.count) || r.count < 1 || !Number.isFinite(r.amount)
+      || !Number.isFinite(r.ms) || !Number.isFinite(Date.parse(r.time))) return null;
+  const row = { kind: r.kind, time: new Date(r.time).toISOString(), scrolling: r.scrolling === true };
+  for (const key of ['ms', 'count', 'amount', 'blocks', 'callMs', 'bar', 'press', 'scroll',
+    'commandAgo', 'songAgo', 'stall', 'avg', 'peak', 'heap'])
+    row[key] = Number.isFinite(r[key]) ? r[key] : null;
+  for (const key of ['release', 'browser', 'size', 'view', 'command', 'call'])
+    row[key] = typeof r[key] === 'string' ? r[key].slice(0, 160).replace(/[\x00-\x1f\x7f-\x9f]/g, '') : '';
+  return row;
 }
 
 const HEAD = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
@@ -96,6 +122,7 @@ const commitOf = root => new Promise(done => {
  * @param {{ root?: string, dir?: string }} [o] root: the folder that is served */
 export function keeper({ root = '', dir } = {}) {
   const store = open(dir);
+  let release;
   return async function feedback(q, r) {
     const url = new URL(q.url, 'http://x');
     if (url.pathname !== '/feedback') { r.setHeader('X-Stellate-Feedback', 'kept'); return false; } // (so the page knows whom to ask: ui/feedback-keep.js)
@@ -117,6 +144,16 @@ export function keeper({ root = '', dir } = {}) {
       if (!/^application\/json\b/i.test(q.headers['content-type'] || '')) return say(415, 'Send application/json');
       const text = await body(q);
       if (text === null) return say(413, 'That is too large');
+      if (url.searchParams.has('glitches')) {
+        let rows;
+        try { rows = JSON.parse(text); } catch { return say(400, 'Expected JSON'); }
+        if (root && Array.isArray(rows) && rows.some(r => r?.release === 'not built')) {
+          const commit = await (release ||= commitOf(root));
+          if (commit) for (const r of rows) if (r?.release === 'not built') r.release = commit;
+        }
+        if (q.method !== 'POST' || !store.glitches(rows)) return say(400, 'Invalid audio log');
+        return say(201, { ok: true });
+      }
       let event;
       try { event = Notes.clean(JSON.parse(text)); } catch { event = null; }
       if (!event || event.do !== (q.method === 'POST' ? 'add' : 'change')) return say(400, 'That is not a comment');

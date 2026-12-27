@@ -1829,7 +1829,7 @@ M.suggest = (prev, key = 0, mode = 'MAJOR') => {
   const minor = (M.scaleSteps(mode) || M.SCALES.MAJOR)[2] === 3;
   const degs = minor ? ['i', 'ii:DIM', 'III', 'iv', 'v', 'VI', 'VII'] : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii:DIM'];
   const last = prev && prev.length ? prev[prev.length - 1] : null;
-  const deg = last && (last.deg || (window.S88Chords && window.S88Chords.numeral(last, { key, scale: mode }))); // (a score's chord has a letter)
+  const deg = last && (last.deg || window.S88Chords?.numeral(last, { key, scale: mode })); // (a score's chord has a letter)
   const d0 = deg ? (ROMANS.find(([r]) => /** @type {string} */ (deg).replace(/^[b#]+/, '').toUpperCase().startsWith(r)) || [0, 1])[1] - 1 : 0;
   // functional pulls from each degree (0-based): where a progression likes to go next
   const PULL = [[4, 3, 5, 1, 2], [4, 6, 3, 0], [5, 3, 0], [4, 0, 1, 6], [0, 5, 3], [3, 1, 4, 2], [0, 2, 5]];

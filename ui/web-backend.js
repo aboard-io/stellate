@@ -163,17 +163,26 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
       return source;
     };
   }
-  ac.addEventListener('statechange', () => { if (ac !== ctx) return; if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
+  ac.addEventListener('statechange', () => {
+    if (ac !== ctx) return;
+    restartMeter();
+    if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); }
+    else if (ac.state === 'running') wanted = false;
+  });
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?21'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?22'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
 const QUIET = 700, PREPARE = 20000, WAKES = 1500, ANSWERS = 2000; // (ms: nothing told for that long first; at most to prepare, to start, to answer)
+function restartMeter() {
+  node?.port.postMessage({ type: 'restart', hidden: document.hidden });
+  window.S88Glitches?.reset();
+}
 let statusAt = -Infinity;
 /** whether the engine could be taken away now, with nobody the wiser */
 const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
@@ -268,7 +277,10 @@ async function boot() {
   const away = () => { if (!touch || !ctx || ctx.state !== 'running') return; wanted = true; ctx.suspend().catch(() => {}); };
   const back = () => { if (!ctx || !wanted || ctx.state === 'running' || document.visibilityState === 'hidden') return;
     ctx.resume().then(() => { if (ctx && ctx.state === 'running') wanted = false; else armWake(); }, armWake); };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? away() : back());
+  document.addEventListener('visibilitychange', () => {
+    restartMeter();
+    document.visibilityState === 'hidden' ? away() : back();
+  });
   // The page going away (a reload, another address, the tab closed), on every machine: silent at once. (Paul: "when
   // I reload the page it loads and then plays a second of audio ... from the song that was playing before": Safari
   // ran the old page's worklet on while the new one loaded.) The engine is taken off the speakers there and then and
@@ -473,14 +485,19 @@ function plug(ac) {
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); const r = d.data || JSON.parse(d.json); if (r?.error && Object.keys(r).length === 1) refused(p.what, r.error); p.done(r); } return; }
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
-      if (d.type === 'turn') return n.port.postMessage(d); // (its chores, between two blocks: ui/worklet.js)
+      if (d.type === 'turn') {
+        d.playing = playing();
+        return n.port.postMessage(d);
+      }
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
       if (n === bare) return;
       if (d.type === 'status') {
         statusAt = performance.now();
         const json = said(d.text); for (const fn of listeners.s88status) fn(json);
-        const st = M.status; if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, heard: st.voices > 0 || playing(), rest: atRest() });
+        const st = M.status;
+        window.S88Glitches?.status(statusAt, d, st?.transport.bar);
+        if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, heard: st.voices > 0 || playing(), rest: atRest() });
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {

@@ -21,6 +21,31 @@ The same fault again is not printed. It is counted, and the count is said after 
 
 `faults.copy` and `faults.list` give the last ten as text, and a comment takes them with it. They stay in the tab when the page is loaded again. Nothing is sent by itself.
 
+## Audio glitches
+
+The browser keeps the last 200 reports in `S88Glitches.list`. Use `glitches.copy` or
+`S88Glitches.text()` for a table. Each second with trouble has a count and the worst
+example per kind. Age is in ms from page start. The other times since an action
+are seconds. A star means scrolling. Stall estimates page delay from status
+delivery, so it can include time waiting for the worklet. Average and peak are
+block times for the reporting interval.
+
+- **gap** estimates missed sound from a sustained rise above 3 ms in the least
+  clock delay over two quarters of a second. A changed output buffer can look
+  like a gap. A device click after the browser finished rendering can be invisible.
+- **slow** counts late blocks, with the longest run, peak time and the call just
+  before that peak. A 1 ms clock can round a close call up.
+- **silence** counts runs of zero or invalid blocks between loud blocks during
+  play. An intentional rest or mute can qualify.
+- **jump** looks for an isolated step of at least 0.2 full scale, twelve times
+  the surrounding second differences. A lone hard edit or drum over a quiet
+  tone can qualify. A busy mix or repeating edges can hide a real click.
+
+A comment includes the table. Only a server that keeps comments also gets new
+reports automatically, at most once in ten seconds, without song data. Run
+`node tools/feedback/glitches.mjs` to group `glitches.jsonl` and the last 5 MB
+file beside it. Run `node tests/glitches.test.mjs` to check the detector and log.
+
 ## In the code
 
 `ui/faults.js` is the first script of every page, room, worker and worklet. It does nothing until there is a fault.

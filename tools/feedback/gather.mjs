@@ -73,6 +73,7 @@ function tell(n) {
     n.song?.name && 'song ' + plain(n.song.name)].filter(Boolean);
   console.log('      (' + facts.join('; ') + ')');
   for (const line of plain(n.faults).split('\n').filter(Boolean)) console.log('      | ' + line);
+  for (const line of plain(n.glitches).split('\n').filter(Boolean)) console.log('      | ' + line);
   for (const a of n.answers) console.log(`      > ${plain(a.text)}${a.commit ? ' [' + plain(a.commit) + ']' : ''}`);
 }
 const [act = 'list', ...rest] = words;

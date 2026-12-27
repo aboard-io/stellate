@@ -5052,6 +5052,9 @@ fault-listed = { $count ->
    *[other] { $count } faults are listed in the Script room.
     }
 fault-none = No faults recorded.
+glitch-none = No audio glitches recorded.
+glitch-copied = Audio glitch log copied.
+feedback-glitches = Your comment will include the recent audio glitch log.
 feedback = Feedback
 feedback-a-note = Note { $name }
 feedback-about = Comment on { $name }
@@ -12352,6 +12355,7 @@ tree-copy-abc = Copy abc
 tree-copy-clip = Copy clip
 tree-copy-clips = Copy clips
 tree-copy-corner = Copy corner
+tree-copy-audio-glitches = Copy audio glitches
 tree-copy-faults = Copy faults
 tree-copy-link = Copy link
 tree-copy-notes = Copy notes

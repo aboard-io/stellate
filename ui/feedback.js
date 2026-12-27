@@ -227,6 +227,7 @@ function write(thing, { back, note, draft } = {}) {
   const faults = note ? 0 : root.S88Faults?.list.length || 0;
   const el = over(h('section', { class: 'fb-layer fb-sheet', role: 'dialog', 'aria-label': msg('feedback-about', { name: thing.name }) },
     h('header', null, h('h2', null, thing.name), shutter(leave)), field, faults > 0 && h('p', { class: 'fb-faults' }, msg('feedback-faults', { count: faults })),
+    !note && root.S88Glitches?.list.length > 0 && h('p', { class: 'fb-faults' }, msg('feedback-glitches')),
     h('footer', null, h('small', null, screen.name === thing.name ? '' : screen.name), go)), back);
   el.addEventListener('keydown', e => {
     e.stopPropagation();
@@ -278,7 +279,9 @@ function add({ text, thing = wholeScreen(), screen = page.screen(), page: addres
   let song = null;
   try { song = page.song(); } catch (error) { root.S88Faults.warn('the song was not kept with the comment', error); }
   const event = Notes.event('add', { id: Notes.id(), text: text.trim(), page: address, screen, thing: { ...thing, window: size, by },
-    build: document.documentElement.dataset.build || '', ...(root.S88Faults?.list.length ? { faults: root.S88Faults.text() } : {}), ...(song ? { song } : {}) });
+    build: document.documentElement.dataset.build || '', ...(root.S88Faults?.list.length ? { faults: root.S88Faults.text() } : {}),
+    ...(root.S88Glitches?.list.length ? { glitches: root.S88Glitches.text() } : {}),
+    ...(song ? { song } : {}) });
   const sent = Keep.send(event);
   sent.then(() => page.say(msg(Keep.keeper ? 'feedback-sent' : 'feedback-kept')));
   return event.id;
@@ -372,7 +375,7 @@ async function visit(n) {
 }
 /** all that is open, as text that can be pasted anywhere */
 const asText = () => Keep.notes.filter(n => n.state === 'open' || n.state === 'answered').map(n =>
-  [`${n.screen?.name}: ${n.thing.name}`, n.text, ...n.answers.map(a => '> ' + a.text), ...(n.faults ? [n.faults] : []), n.page].join('\n')).join('\n\n');
+  [`${n.screen?.name}: ${n.thing.name}`, n.text, ...n.answers.map(a => '> ' + a.text), ...(n.faults ? [n.faults] : []), ...(n.glitches ? [n.glitches] : []), n.page].join('\n')).join('\n\n');
 async function copy() {
   try { await navigator.clipboard.writeText(asText()); page.say(msg('feedback-copied')); } catch { save(); }
 }
