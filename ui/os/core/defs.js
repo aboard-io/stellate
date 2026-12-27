@@ -242,8 +242,21 @@ D.settingArt = (key, v) => {
   }
   return null;
 };
+// an LFO's shape as points, [place in the turn 0..1000, level, bend of the line into it]: its own, or a stock shape's, as near as
+// lines that bend come to it (within a twentieth of their height). null: a shape of chance, or a cube's
+const Q = 28, STOCK = /** @type {Record<number, number[][]>} */ ({ 0: [[0, 0, -Q], [250, 100, Q], [500, 0, -Q], [750, -100, Q]], 1: [[0, -100, 0], [500, 100, 0]], 2: [[0, -100, 0], [1000, 100, 0]], 3: [[0, 100, 0], [1000, -100, 0]],
+  4: [[0, 100, 0], [500, 100, 0], [500, -100, 0], [1000, -100, 0]], 5: [[0, 100, 0], [199, 100, 0], [199, -100, 0], [1000, -100, 0]], 9: [[0, -100, 0], [500, 100, Q], [1000, -100, -Q]], 10: [[0, -100, 0], [1000, 100, -67]] });
+D.lfoPoints = L => {
+  const shape = (L.shape || 0) | 0, stair = (/** @type {number[]} */ v) => v.flatMap((y, i) => [[Math.round(i * 1000 / v.length), y, 0], [Math.round((i + 1) * 1000 / v.length), y, 0]]);
+  if (shape !== 11) return STOCK[shape]?.map(q => q.slice()) || (shape === 8 ? stair([-100, 33, -33, 100, 0, -66, 66, -20]) : null);
+  if (L.pts?.length) return L.pts.map(q => [q[0], q[1], q[2] || 0]);
+  // (steps: each one level, where there are few enough of them; else a line from one to the next)
+  const s = (L.steps || []).filter((y, i, l) => l.length <= 8 || i % (l.length / 16) === 0);
+  return s.length && s.length <= 8 ? stair(s) : Array.from({ length: 16 }, (_, i) => [Math.round((i + 0.5) * 1000 / 16), Math.round(s.length ? s[Math.floor(i * s.length / 16)] : M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100), 0]);
+};
+
 // an LFO's shape, one cycle, as a wave picture's function
-D.lfoArt = (shape, L) => { let vs = /** @type {number[]} */ ([]); try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
+D.lfoArt = (shape, L) => { let vs = /** @type {number[]} */ ([]); try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, pts: L.pts, skew: L.skew, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY, posZ: L.posZ } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
 
 // a wave's picture (a thumbnail: the shape, not the band-limited cycle the engine plays), by the song's number, at SHAPE
 // (0..1) and, for ADDITIVE, its partials

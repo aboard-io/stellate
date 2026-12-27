@@ -189,6 +189,7 @@ struct Engine::Voice {
     float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
     float filtAt[3] = {}; // (where its filter is: CUT and RES with their routes, ENV, the patch's units; filtOn: it has one)
     bool filtOn = false;
+    float lfoLag[4] = {}; uint8_t lfoNew = 0; // (a rounded LFO's last value; a bit for each that has none yet this note)
     float lfoHold[8] = {}, lfoAdd[4] = {}; // (hold: LFO 1, 2 at 0, 1 and their last at 2, 3; LFO 3, 4 at 4, 5 and 6, 7)
     float rnd = 0, panOff = 0;
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
@@ -424,6 +425,9 @@ struct Engine::TrackRt : LiveRt {
     bool sostCaught[128] = {};
     kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
     uint32_t sustained[128] = {}; // (a bit for each keyboard whose key is up and waits)
+    // the LFOs that all the notes share: how many turns each has made since PLAY (from), at which sample. Whichever voice is there first takes it on
+    struct Turns { double turns = 0; uint64_t at = 0, from = ~uint64_t(0); };
+    Turns lfoTurns[4];
     float altPan = 1;
     int rr[maxPads][numOps] = {};
     // notes being recorded

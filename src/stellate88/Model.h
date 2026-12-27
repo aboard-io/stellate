@@ -394,6 +394,10 @@ void applyTypeDefaults(Op& o, int type);
 // division, lfoDivOfSync); depth: LFO n AMOUNT's base (0..100, routes raise it or lower it); glide: GLIDE S&H's and DRAWN's
 // glide between steps (0..100 % of a step); steps: DRAWN's drawn table (16 or 32 steps, -100..100; none: the old drawn
 // curve, table 16)
+// pts: DRAWN's points, where there are any: up to 16, each at a place in the turn (x, 0..1000), a level (y, -100..100) and
+// the bend of the line into it (as an MSEG's leg, -100..100). The line into the first comes round from the last
+struct LfoPoint { int16_t x = 0; int8_t y = 0, bend = 0; };
+constexpr int lfoPointsMax = 16;
 struct Lfo {
     int shape = 0; float rate = 50; int sync = 0; float delay = 0; int retrig = 1, uni = 0;
     // CUBE (docs/CUBE.md): the shape is read from a wave set's frames, at pos, posY and posZ (0..127); LFO n
@@ -401,8 +405,14 @@ struct Lfo {
     std::string table = "LFO SHAPES";
     const WaveSet* tab = nullptr;
     float pos = 0, posY = 0, posZ = 0;
-    float depth = 100, glide = 0;
-    float phase = 0; // where in its cycle it starts, 0..1 (the song's 0..360 degrees): two LFOs of one rate, held apart
+    float depth = 100, glide = 0; // (glide: of a shape without steps, how rounded it is: a lag as long as that part of its turn)
+    float phase = 0; // where in its cycle it starts, in degrees: two LFOs of one rate, held apart
+    float skew = 0;  // -100..100: where the middle of its turn is, early or late. A SQUARE's width
+    float wait = 0;  // ms before it begins at all (delay, after it: how long it takes to come in)
+    int once = 0;    // one turn for each note, and it stays where that ends
+    int share = 0;   // free, and one for all the notes of its track: it goes on between them, from PLAY on
+    int nPts = 0;
+    std::array<LfoPoint, lfoPointsMax> pts {};
     int nSteps = 0;
     std::array<float, 32> steps {};
 };

@@ -53,6 +53,8 @@ interface PathWalk { seg: number; from: number; t: number; f: number; a: number[
 /** an LFO (M.lfo); steps: DRAWN's table */
 interface Lfo {
   shape: number; rate: number; div: number; delay: number; retrig: number; uni: number; depth: number; glide: number; phase?: number; steps: number[];
+  /** DRAWN's points, in place of its steps: [place in the turn 0..1000, level, bend of the line into it] */
+  pts?: number[][]; skew?: number; wait?: number; once?: number; share?: number;
   sync?: number; [k: string]: any;
 }
 /** a modulation route (M.route); dst a destination's id (M.DESTS) */
@@ -440,6 +442,11 @@ interface S88Model {
   breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
   tempoAt(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[] | null }, cell?: number): number;
   tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
+  LFO_POINTS_MAX: number;
+  /** where a line through points stands at P of the turn, -1..1 */
+  lfoPoints(pts: number[][], p: number): number;
+  /** the cubes made to go slowly through: the names of the three ways, and the shape at a place in it */
+  SLOW: Record<string, [string[], (x: number, y: number, z: number, p: number) => number]>;
   lfoPicture(L: Partial<Lfo> & { shape: number }, cycles: number, pts: number): number[];
 
   /** the band composer (ui/stellate.js; band.d.ts), once it has loaded */
