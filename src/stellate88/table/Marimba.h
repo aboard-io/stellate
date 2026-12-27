@@ -21,6 +21,7 @@ class Marimba : public Thing {
     enum Takes { CLAY, SAW, WATER, CLOTH, LIFTED };
     static constexpr int BARS = 37, LOW = 48, HANDS = 4;
     static constexpr Rung::Shape SHAPE[8] = { { 74, 0.2f, 1, 0 }, { 128, 0.16f, 1, 1 }, { 205, 0.14f, 0.9f, 2 }, { 331, 0.12f, 0.7f, 1 }, { 520, 0.1f, 0.6f, 3 }, { 868, 0.07f, 0.5f, 4 }, { 1420, 0.05f, 0.4f, 5 }, { 2300, 0.04f, 0.3f, 6 } };
+    static constexpr int OPENS = 12;
     static constexpr float AGAIN = 0.045f, ONE = 0.012f, DOWN = 1.1f; // s: until a hand is up for its next note; what is struck together; that a bar takes to come to rest
     // a tube, struck: the air in it, a pipe that is shut below (at C3's length; a shorter one is higher), and its brass
     static constexpr Rung::Shape AIR[4] = { { 130.8f, 0.42f, 1, 0 }, { 392.4f, 0.3f, 0.7f, 0 }, { 654, 0.2f, 0.4f, 1 }, { 915.6f, 0.14f, 0.2f, 1 } },
@@ -86,6 +87,8 @@ class Marimba : public Thing {
             if (b.ago[i] < AGAIN) continue;
             float d = float(std::abs(b.at[i] - bar)) + 14 * s88m::exp(-b.ago[i] / 0.16f);
             for (int j = 0; j < HANDS; ++j) if (j != i && b.ago[j] < AGAIN && b.ago[j] > ONE && (j < i ? b.at[j] > bar : b.at[j] < bar)) d += 40;
+            // (two are held in one fist, and that opens an octave)
+            if (b.ago[i ^ 1] < AGAIN && std::abs(b.at[i ^ 1] - bar) > OPENS) d += 40;
             if (d < far) { far = d; best = i; }
         }
         return far < 40 ? best : -1;
@@ -94,6 +97,8 @@ class Marimba : public Thing {
         b.at[i] = int8_t(bar); b.ago[i] = 0; ++b.hits[i];
         // (a chord is struck by whoever comes, and each of its notes belongs to the hand that lies in that order)
         for (int j = 0; j < HANDS; ++j) for (int k = j + 1; k < HANDS; ++k) if (b.at[j] > b.at[k] && b.ago[j] <= ONE && b.ago[k] <= ONE) std::swap(b.at[j], b.at[k]);
+        int8_t& with = b.at[i ^ 1];
+        if (b.ago[i ^ 1] > ONE) with = int8_t(std::clamp<int>(with, std::max(0, bar - OPENS), std::min(BARS - 1, bar + OPENS)));
         // (the others make room)
         for (int j = i - 1; j >= 0; --j) if (b.at[j] > b.at[j + 1] && b.ago[j] >= AGAIN) b.at[j] = int8_t(std::max(0, b.at[j + 1] - 1));
         for (int j = i + 1; j < HANDS; ++j) if (b.at[j] < b.at[j - 1] && b.ago[j] >= AGAIN) b.at[j] = int8_t(std::min(BARS - 1, b.at[j - 1] + 1));

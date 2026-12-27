@@ -23,6 +23,10 @@ test('each note of a chord has a hand of its own, in their order from the left; 
   const [four] = await go([72, 48, 64, 55]); assert.deepEqual(four.slice(4, 8), [1, 1, 1, 1]); assert.deepEqual(four.slice(0, 4), [0, 7, 16, 24]);
   const [early, late] = await go([48, 52, 55, 60, 64, 67]), sum = l => l.slice(4, 8).reduce((a, b) => a + b, 0); assert.equal(sum(early), 4); assert.equal(sum(late), 6); assert(late.slice(0, 4).every((v, i, l) => !i || v >= l[i - 1]), 'no hand is across another: ' + late.slice(0, 4));
 });
+test('the two mallets of one hand are never further apart than it opens', async () => {
+  const p = T.START.find(q => q.id === 'marimba-clay'), e = await start(marimba(), { notes: p.riff.notes.map(q => q.slice(0, 4)), bpm: 100 }); let most = 0; for (let i = 0; i < 240; ++i) { e.render(0.04); const t = told(e); most = Math.max(most, t[1] - t[0], t[3] - t[2]); assert(t[0] <= t[1] && t[1] <= t[2] && t[2] <= t[3], 'in their order ' + t.slice(0, 4)); } assert(most <= 13, 'bars apart: ' + most);
+  assert.equal(told(e).slice(4, 8).reduce((a, b) => a + b, 0) > p.riff.notes.length * 0.9, true);
+});
 test('the slide shuts the tube of every bar that rings, not only of the last', async () => {
   const much = (b, n) => { const w = 2 * Math.PI * 440 * 2 ** ((n - 69) / 12) / SR; let c = 0, s = 0; for (let i = 0.1 * SR | 0; i < 0.35 * SR; ++i) { c += b.L[i] * Math.cos(w * i); s += b.L[i] * Math.sin(w * i); } return db(Math.hypot(c, s)); };
   const go = async shut => { const e = await start(marimba({ RING: 100 }), { notes: [[0, 48, 8], [0, 55, 8], [0, 60, 8]] }); e.render(0.1); if (shut) change(e, marimba({ RING: 100, TUBES: 0 })); return e.render(0.4); }, a = await go(false), b = await go(true);
