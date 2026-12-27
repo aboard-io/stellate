@@ -27,7 +27,7 @@ late: [
 ["kit/display-boards.js","lxf9rbk22o"],
 ["kit/display.js","gusx50k898"],
 ["kit/drum-beats.js","1he9ln58yet"],
-["kit/drum-bench.js","8cqqadgpy2"],
+["kit/drum-bench.js","28w9zkgkl3u"],
 ["kit/genre-picks.js","1x7u4s12eaj"],
 ["kit/hundred-panel.js","2dc55u7wya3"],
 ["kit/iconsvg.js","18ladql7rt2"],
