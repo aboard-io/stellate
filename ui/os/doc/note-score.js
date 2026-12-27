@@ -302,7 +302,10 @@ X.toSong = (score, o) => {
       fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [45, 12, 50, 75], ret: 65, sync: 0 }], progs: [{ id: 'p1', name: 'HOME', chords: [chord], home: chord }], tracks, scenes, sections });
     return { song, report };
   }
-  const song = clone(into), added = root.S88SongSpl.build({ name: 'x', tracks }).tracks, T0 = song.tracks.length, free = () => { let n = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.id === 's' + n)) ++n; return 's' + n; }, taken = new Map(), old = song.sections, sections = /** @type {any[]} */ ([]);
+  // (a file's own reverb goes to the song's bus with one)
+  const Q = root.S88SendsToBuses || require('./sends-to-buses.js'), hall = (into.buses || []).findIndex((/** @type {any} */ b) => Q.kindOf(b) === 'space');
+  for (const t of tracks) if ('sends' in t) t.sends = Q.sent(t.sends, [-1, -1, hall], (into.buses || []).length);
+  const song = clone(into), added = root.S88SongSpl.build({ name: 'x', buses: [], tracks }).tracks, T0 = song.tracks.length, free = () => { let n = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.id === 's' + n)) ++n; return 's' + n; }, taken = new Map(), old = song.sections, sections = /** @type {any[]} */ ([]);
   for (const t of added) if (t.playsInto >= 0) t.playsInto += T0;
   song.scenes.forEach((/** @type {any} */ x) => { x.pats = Array.from({ length: T0 }, (_, t) => x.pats[t] ?? -1).concat(added.map(() => -1)); });
   const fresh = new Set(song.scenes.map((/** @type {any} */ x) => x.id));

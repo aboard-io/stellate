@@ -43,6 +43,7 @@ Table: Commands on this page
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
+| [`song.line`](#song-line) | Makes a whole song from one line of text, or adds one part to the song that is open. |
 | [`song.load`](#song-load) | Puts a whole song in the place of this one. |
 | [`song.master`](#song-master) | Sets the level of the whole song. |
 | [`song.meter`](#song-meter) | Sets the time signature: how many beats a bar has, and which note is one beat. |
@@ -202,7 +203,7 @@ Table: Arguments of init.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wavetables. |
+| `i` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wave cubes. |
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
@@ -861,6 +862,39 @@ song.scale: was "MINOR", now "DORIAN"
 ```
 
 See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale), [`chords`](lib-classics.md#chords).
+
+## song.line
+
+```text
+song.line text=TEXT [name=TEXT]
+```
+
+Makes a whole song from one line of text, or adds one part to the song that is open. This is the line that the prompt takes.
+
+Table: Arguments of song.line
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  | The line. [A song in one line](../one-line.md) tells how it is written. |
+| `name` | string | No |  |  | The name of the song. Without it, the names of the first parts are used. |
+
+Changes: the whole song, as one step of undo.
+
+> **Note:** A line that begins with a key or a tempo makes a new song. A part alone joins the open song, or takes the place of its part of that name. While the song plays, the change begins at the next bar.
+
+```spl alone
+song.line text="Am 126 AAaA;acid:0702041 xDB;drums:k8 c08 h2"
+```
+
+```result
+song.name: was "UNTITLED", now "Acid, Drums"
+song.bpm: was 120, now 126
+song.key: was 0, now 9
+song.sections length: was 1, now 4
+and 6 more changes
+```
+
+See also: [A song in one line](../one-line.md), [`song.bpm`](cmd-song.md#song-bpm).
 
 ## song.load
 

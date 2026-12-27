@@ -166,17 +166,40 @@ const belts = s => s.strings.filter((/** @type {any} */ q) => q[5]).map((/** @ty
     return { id, x: 0, y: 0, turn: 0, solids: Solid.line(points, Math.max(p[3], o[3]) + 0.4, 0.4) };
   } };
 });
+/** wheels in each other's teeth that something is in the way of go aside together, all as they stood, where there is room for that @param {any} s @param {any[]} was @param {any[]} now */
+const together = (s, was, now) => {
+  const gone = s.things.filter((/** @type {any} */ t, /** @type {number} */ i) => kind(t.kind).gear && now[i] !== was[i]); if (!gone.length) return now;
+  const train = trains(s), out = now.slice(), after = trains({ ...s, things: s.things.map((/** @type {any} */ t, /** @type {number} */ i) => ({ ...t, x: r1(now[i].x), y: r1(now[i].y) })) });
+  for (const root of new Set(gone.map((/** @type {any} */ t) => train[t.slot].root))) {
+    const all = s.things.flatMap((/** @type {any} */ t, /** @type {number} */ i) => (train[t.slot]?.root === root ? [i] : [])), rest = out.filter((_, i) => !all.includes(i)); if (all.length < 2) continue;
+    if (all.every(i => { const t = s.things[i].slot; return after[t]?.root === train[t].root; })) continue; // (still in gear: nothing is broken)
+    if (all.some((i, k) => all.slice(k + 1).some(j => Solid.gap(was[i], was[j]) < -0.05))) continue; // (they stood in one another: not as they were)
+    const ways = all.filter(i => now[i] !== was[i]).map(i => [now[i].x - was[i].x, now[i].y - was[i].y]).sort((a, b) => Math.hypot(b[0], b[1]) - Math.hypot(a[0], a[1]));
+    const by = [1, 1.25, 1.6, 2, 2.5, 3.2, 4].flatMap(f => ways.map(([x, y]) => [r1(x * f), r1(y * f)])).find(([x, y]) => all.every(i => Solid.clear({ ...was[i], flat: undefined, x: was[i].x + x, y: was[i].y + y }, rest)));
+    if (by) for (const i of all) out[i] = { ...was[i], flat: undefined, x: r1(was[i].x + by[0]), y: r1(was[i].y + by[1]) };
+  }
+  return out;
+};
 /** nothing in anything else: what stands where another already does is put beside it, and a belt that something is in the way of
  *  comes off @param {any} s @param {any[]} loop */
 const settled = (s, loop) => {
-  const was = bodies(s, loop), ties = belts(s), now = Solid.settle(was, ties), n = s.things.length;
-  const off = ties.filter((/** @type {any} */ t) => { const [a, b] = t.ends.map((/** @type {string} */ e) => now.find((/** @type {any} */ q) => q.id === e)); return !Solid.clear(t.line(a, b), now.filter((/** @type {any} */ q) => q !== a && q !== b)); }).map((/** @type {any} */ t) => t.of);
+  const was = bodies(s, loop), ties = belts(s), n = s.things.length;
+  /** the belts that something is in the way of @param {any[]} l */
+  const lost = l => ties.filter((/** @type {any} */ t) => {
+    const [a, b] = t.ends.map((/** @type {string} */ e) => l.find((/** @type {any} */ q) => q.id === e));
+    return !Solid.clear(t.line(a, b), l.filter((/** @type {any} */ q) => q !== a && q !== b));
+  }).map((/** @type {any} */ t) => t.of);
+  const apart = Solid.settle(was, ties), whole = together(s, was, apart), offApart = lost(apart), offWhole = whole === apart ? offApart : lost(whole);
+  // (wheels kept in gear are not worth a belt)
+  const [now, off] = offWhole.length > offApart.length ? [apart, offApart] : [whole, offWhole];
   return { ...s, strings: s.strings.filter((/** @type {any} */ q) => !off.includes(q)), things: s.things.map((/** @type {any} */ t, /** @type {number} */ i) => (now[i] === was[i] ? t : { ...t, x: now[i].x, y: now[i].y })),
     mics: s.mics.map((/** @type {any} */ m, /** @type {number} */ i) => (now[n + i] === was[n + i] ? m : [now[n + i].x, now[n + i].y, m[2]])) };
 };
 /** what lies on a piano's strings: [[what, key, along]], clear of the hammers and the dampers at one end and of the bridge at the other */
-const LAID = 12, LAY = [18, 96], KEYS = [36, 84];
-const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), LAY[0], LAY[1]))]);
+const LAID = 12, LAY = [14, 96], KEYS = [21, 108];
+/** how near to the keys a thing may lie: behind the hammer and the damper. The top keys have no damper @param {number} key */
+const nearest = key => { const l = [[21, 18], [48, 19], [60, 24], [72, 31], [84, 40], [90, 49]]; if (key > 89) return LAY[0]; const i = Math.max(0, l.findIndex(q => key <= q[0]) - 1), [a, b] = [l[i], l[i + 1]]; return Math.round(a[1] + (b[1] - a[1]) * (key - a[0]) / (b[0] - a[0])); };
+const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** any object, as a table it can be @param {any} s @param {any[]} [loop] the tape's solids, about its machine */
 const state = (s, loop) => {
   s = s || {};
@@ -210,6 +233,10 @@ const state = (s, loop) => {
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 const at = (/** @type {any} */ s, /** @type {number} */ slot) => s.things.find((/** @type {any} */ t) => t.slot === slot) || null;
+/** what a thing is called on this table: a wheel of pegs by what it strikes, and one of several by its number @param {any} s @param {any} t @returns {string} */
+const called = (s, t) => { const as = (/** @type {any} */ q) => { const k = kind(q.kind), d = k.pins && dial(k, 'STRIKES'); return d ? shown(d, value(q, 'STRIKES')) : k.title; }, own = as(t), same = s.things.filter((/** @type {any} */ x) => x.kind === t.kind && as(x) === own); return same.length > 1 ? own + ' ' + (same.findIndex((/** @type {any} */ x) => x.slot === t.slot) + 1) : own; };
+/** the slot of a thing said by its number or its name; null: there is none @param {any} s @param {unknown} said */
+const slotFor = (s, said) => { if (typeof said !== 'string' || /^\d+$/.test(said.trim())) return Number(said); const n = said.trim().toLowerCase(), l = s.things.filter((/** @type {any} */ t) => [called(s, t), kind(t.kind).title, t.kind].some(x => x.toLowerCase() === n)); return l.length ? l[0].slot : null; };
 const value = (/** @type {any} */ t, /** @type {string} */ id) => { const d = dial(kind(t.kind), id); return d ? t.set[id] ?? d.rest : 0; };
 
 // ======================================================================= placing
@@ -364,11 +391,11 @@ const ACTS = {
     return put(s, t.slot, { lies: a.one == null ? [] : t.lies.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.one) });
   },
   tie(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
-    const f = at(s, a.from), to = at(s, a.to), belt = !!a.belt; if (!f || !to) return why('two-ends');
+    const old = a.instead == null ? null : typeof a.instead === 'string' ? s.strings.find((/** @type {any} */ q) => q[2] === a.to && q[0] === slotFor(s, a.instead)) : s.strings[a.instead], f = at(s, a.from), to = at(s, a.to), belt = !!(a.belt ?? old?.[5]); if (a.instead != null && !old) return why('no-string'); if (!f || !to) return why('two-ends');
     if (f === to) return why('itself');
     if (!fits(s, a.from, belt).some((/** @type {any} */ e) => e[0] === a.to && (belt || e[1] === (a.toEnd | 0))) || (belt ? !kind(f.kind).belt : !((a.fromEnd | 0) < kind(f.kind).outs.length))) return why('no-fit');
-    const q = [a.from, a.fromEnd | 0, a.to, a.toEnd | 0, num(a.level, 100), belt ? 1 : 0], same = (/** @type {any} */ o) => o[0] === q[0] && o[1] === q[1] && o[2] === q[2] && o[3] === q[3] && o[5] === q[5];
-    const next = { ...s, strings: [...s.strings.filter((/** @type {any} */ o) => !same(o)), q] };
+    const q = [a.from, a.fromEnd | 0, a.to, a.toEnd | 0, num(a.level, old ? old[4] : 100), belt ? 1 : 0], same = (/** @type {any} */ o) => o[0] === q[0] && o[1] === q[1] && o[2] === q[2] && o[3] === q[3] && o[5] === q[5];
+    const next = { ...s, strings: old ? s.strings.filter((/** @type {any} */ o) => o === old || !same(o)).map((/** @type {any} */ o) => (o === old ? q : o)) : [...s.strings.filter((/** @type {any} */ o) => !same(o)), q] }; // (INSTEAD: a string's end moved)
     if (belt) { const all = bodies(s, loop), [end, other] = [a.from, a.to].map(k => all.find(b => b.id === 'g' + k)), it = belts(next).find((/** @type {any} */ e) => e.ends[0] === end.id && e.ends[1] === other.id).line(end, other); if (!Solid.clear(it, all.filter(b => b !== end && b !== other))) return why('belt-way'); }
     return state(next, loop);
   },
@@ -442,5 +469,5 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WANTS, fits, plain, called, slotFor, acts: ACTS, fresh, spec, insert, price, clone };
 })();

@@ -7,7 +7,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
-const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes_asked', VKEY = 's88_daw_video', GREY = '#4d5358';
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes_asked', GREY = '#4d5358';
 
 window.S88DawRows = g => {
 const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, wideOf } = g;
@@ -94,65 +94,164 @@ const F = window.S88ChordFlow(g);
 function chordsAlong() {
   const s = S(), out = [];
   s.sections.forEach((q, k) => {
-    const id = (sceneAt(k) || {}).prog, list = (s.progs.find(p => p.id === id) || s.progs[0])?.chords || [], len = secBars(q) * 4;
+    const id = (sceneAt(k) || {}).prog, list = F.shown(s.progs.find(p => p.id === id) || s.progs[0]), len = secBars(q) * 4, from = secStart(k);
     if (!list.some(c => c.beats > 0)) return;
-    for (let b = 0, n = 0; b < len; ++n) {
-      const c = list[n % list.length], long = Math.min(c.beats || 4, len - b);
-      out.push({ k, i: n % list.length, n, c, at: secStart(k) + b / 4, long: long / 4, cut: long < (c.beats || 4) });
-      b += long;
+    const whole = list.reduce((a, c) => a + (c.beats || 4), 0), starts = F.starts(list);
+    for (let n = 0; ; ++n) {
+      const i = n % list.length, c = list[i], b = Math.floor(n / list.length) * whole + starts[i], long = Math.min(c.beats || 4, len - b);
+      if (long < 1e-6) return;
+      out.push({ k, i, n, c, at: from + b / 4, long: long / 4, cut: long < (c.beats || 4) - 1e-6 });
     }
   });
   return out;
 }
 const hueOf = c => HUES[Math.max(0, DEG.indexOf(window.S88Chords.numeral(c, S()).replace(/^[b#]+/, '').toUpperCase()))];
+/** where on the song the chosen chord is, of a progression that goes round: { k, lap, mark }, until something else there is chosen */
+let held = null;
+/** What a chord is called, the longest first: all of it, without the note under it, and its root with a short sign */
+function chordNames(c) {
+  const tones = M.chordTones(c.q || 'MAJ') || [0, 4, 7], has = v => tones.includes(v), small = has(3) && !has(4), bare = { ...c, inv: 0, bass: undefined, voicing: undefined };
+  const short = chordName({ ...bare, q: 'MAJ' }) + (small ? has(6) && !has(7) ? has(10) ? '\u00f8' : '\u00b0' : 'm' : has(4) && has(8) && !has(7) ? '+' : '');
+  return [...new Set([chordName(c), chordName(bare), short])];
+}
+const NARROW = 14, REACH = 4.5, FONT = 12; // (px: the narrowest chord that is a thing of its own, how near to a line it is taken, and the size of a name)
+/** THE CHORDS, each on its bars and as long as it lasts, at every size. One picture has their colours, with the lines of the bars through
+ *  it that the tracks have, so a chord of a pixel costs nothing; those with room for a name are things of their own to a keyboard and a
+ *  screen reader. The row itself hears the hand: near a line that line is taken, and else the chord. What it does: ui/chord-flow.js */
+function chordRow(W, ppb) {
+  const high = coarse() ? 45 : 36, row = h('div', { class: 'xrow chords', 'data-k': 'chords', role: 'group', 'aria-label': msg('rows-chords'), style: { width: W + 'px', height: high + 'px' } });
+  const cv = h('canvas', { 'aria-hidden': 'true' }), names = h('div', { class: 'chd-names' }), mark = h('i', { class: 'chd-mark', hidden: true }), grips = [0, 1].map(e => h('i', { class: 'chd-grip', 'data-end': String(e), hidden: true }));
+  row.append(cv, names, mark, ...grips);
+  let all = [], view = null, over = null, lit = null, took = { far: false }, pressed = null;
+  const words = new Map(); // (one of a progression that goes round has its names once)
+  const wordsOf = c => { let l = words.get(c); if (!l) words.set(c, l = chordNames(c).map(q => [q, wideOf(q, FONT)])); return l; };
+  const lap = x => Math.floor(x.n / F.of(x.k).list.length), hold = x => { held = { k: x.k, lap: lap(x), mark: U.mark }; };
+  const editing = () => U.tab === 'chords' && !U.shut; let first = F.of(U.k), chosen = F.at(first);
+  const isOn = x => x.k === U.k && x.i === chosen && (held && held.mark === U.mark && held.k === x.k ? lap(x) === held.lap : editing() && x.n < first.list.length);
+  const paint1 = c => {
+    for (const x of all) {
+      const a = x.at * ppb, w = x.long * ppb, end = a + w;
+      if (end < view.from || a > view.from + view.long) continue;
+      const wide = w >= 6 ? w - 1 : w, hue = hueOf(x.c), r = w >= NARROW ? 3 : 0;
+      c.beginPath(); c.roundRect(a, 2, wide, high - 5, r); c.save(); c.clip();
+      c.fillStyle = '#fff'; c.fillRect(a, 0, wide, high);
+      c.fillStyle = hue; c.globalAlpha = x.on ? 1 : 0.24; c.fillRect(a, 0, wide, high);
+      // (its edge. Of many narrow ones, side by side, the edges would be all that is seen)
+      c.globalAlpha = w < NARROW ? 0.3 : 1; c.fillRect(a, 0, Math.min(w < NARROW ? 1 : 3, wide), high);
+      if (x.cut && w >= 6) { c.fillStyle = '#b3260a'; c.fillRect(end - 4, 0, 3, high); }
+      c.restore();
+    }
+  };
+  const draw = (from = view?.from ?? 0, long = view?.long ?? W) => {
+    view = { from, long };
+    const c = g.TR.paper(cv, from, long, ppb, high, false, paint1);
+    c.fillStyle = 'rgba(28,30,33,.55)';
+    for (let k = 1; k < S().sections.length; ++k) c.fillRect(Math.round(secStart(k) * ppb) - 1, 0, 1, high - 1);
+    label();
+  };
+  /** those in sight with a name on them, and the one that the keyboard is at */
+  const label = () => {
+    const stop = all.find(x => x.on) || all.find(x => x.k === U.k && x.i === chosen) || all[0], seen = x => (x.at + x.long) * ppb > view.from && x.at * ppb < view.from + view.long;
+    const at = names.contains(document.activeElement) ? document.activeElement.dataset.k : ''; // (the page goes along under the keyboard: it stays where it was)
+    names.replaceChildren(...all.filter(x => x === stop || x.long * ppb >= NARROW && seen(x)).map(x => {
+      const w = x.long * ppb, name = wordsOf(x.c).find(([, wide]) => wide + 6 <= w)?.[0] || '', full = wordsOf(x.c)[0][0];
+      return h('button', { type: 'button', class: 'chd' + (x.on ? ' on' : ''), 'data-k': 'ch' + x.k + '.' + x.n, 'data-n': String(x.no), 'aria-label': msg('rows-in', { name: full, part: secName(x.k) }), 'aria-pressed': String(x.on), tabindex: x === stop ? 0 : -1, style: { left: x.at * ppb + 'px', width: w + 'px', '--c': hueOf(x.c) } }, name);
+    }));
+    if (at) names.querySelector(`[data-k="${at}"]`)?.focus({ preventScroll: true });
+  };
+  const lay = () => {
+    all = chordsAlong(); first = F.of(U.k); chosen = F.at(first); all.forEach((x, no) => { x.no = no; x.on = isOn(x); });
+    // (a finger has the two lines of the chord that is chosen to take hold of, each as wide as a finger and out of the chord's own way)
+    const on = coarse() && all.find(x => x.on);
+    grips.forEach((e, end) => {
+      const line = on && (end ? on : all.find(x => x.k === on.k && x.n === on.n - 1)); e.hidden = !line; if (!line) return;
+      const x = (line.at + line.long) * ppb, inside = Math.min(18, on.long * ppb / 4), left = clamp(end ? x - inside : x - 44 + inside, 0, W - 44);
+      e.style.left = left + 'px'; e.style.setProperty('--at', x - left + 'px'); e.dataset.n = String(line.no);
+    });
+  };
+  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; };
+  const redraw = () => { off(); lay(); if (view) draw(); };
+  row.redraw = redraw;
+  // ---- the hand
+  const xOf = e => { const r = row.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / W || 1); };
+  /** what is under it: { x: the chord, line: the one that ends at the line it is near to } */
+  const hit = e => {
+    const own = e.target.closest?.('.chd'); if (own && !e.clientX && !e.clientY) return { x: all[+own.dataset.n], line: null, beat: null };
+    const px = xOf(e), bar = px / ppb; let n = all.findIndex(q => bar < q.at + q.long); if (n < 0) n = all.length - 1;
+    const x = all[n]; if (!x || px < x.at * ppb - 1 || px > (x.at + x.long) * ppb + REACH) return null; // (a part with no chords)
+    const before = all[n - 1], end = (x.at + x.long) * ppb - px, start = px - x.at * ppb, near = Math.min(start, end) <= REACH && (end <= start || !before || before.k !== x.k ? end <= REACH ? x : null : before);
+    return { x, line: near || null, beat: (bar - secStart(x.k)) * 4 };
+  };
+  const viewOf = x => ({
+    wide: () => ppb / 4 * (row.getBoundingClientRect().width / W || 1), tell: true, keep: x.keep, along: () => row.closest('.surface')?.scrollLeft || 0,
+    beat: px => (xOf({ clientX: px }) / ppb - secStart(x.k)) * 4 - lap(x) * F.of(x.k).total,
+    redraw: () => document.querySelector('.xrow.chords')?.redraw?.(), stands: b => stands(b == null ? null : secStart(x.k) + b / 4),
+  });
+  /** a line through every track where the change will be, and the place in words */
+  const guide = h('div', { class: 'guide chd-guide', 'aria-hidden': 'true', style: { '--under': high + 3 + 'px' } });
+  const stands = bar => {
+    if (bar == null) return guide.remove();
+    guide.style.left = bar * ppb + 'px'; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
+    if (!guide.parentNode) row.closest('.lane').append(guide);
+  };
+  const press = e => {
+    if (e.button) return;
+    const q = pressed = hit(e); if (!q) return;
+    const { x, line } = q, grip = e.target.closest?.('.chd-grip'), of = grip ? all[+grip.dataset.n] : e.pointerType === 'touch' ? null : line;
+    if (of) { e.preventDefault(); took = F.edge(e, of.k, of.i, viewOf(grip ? { ...of, keep: true } : of), lap(of)); } else took = F.body(e, x.k, x.i, viewOf(x));
+  };
+  // (a line of the chosen chord is the finger's at once. Anywhere else it may only be passing over, on its way along the song.
+  // A handle that is held still is held, and no question: the menu is on the chord)
+  for (const e of grips) { e.addEventListener('pointerdown', ev => { ev.stopPropagation(); press(ev); }); e.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); }); }
+  window.S88Hold.over(row, press);
+  let asked = null;
+  for (const kind of ['pointerdown', 'contextmenu']) row.addEventListener(kind, e => { asked = hit(e); }, true);
+  const focus = (k, round, i) => requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(`[data-k="ch${k}.${round * F.of(k).list.length + i}"]`); e?.focus({ preventScroll: true }); e?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }));
+  const choose = (x, quiet) => { hold(x); F.pick(x.k, x.i, quiet); };
+  const open = x => { hold(x); openChord(x.k, x.i); };
+  window.S88Hold.rests(row, () => { const q = asked; if (!q) return; const { x, beat } = q; choose(x, true); F.actions(names.querySelector(`[data-n="${x.no}"]`) || row, x.k, x.i, () => open(x), beat == null ? null : splitAt(x, beat)); });
+  /** the place on the grid that is nearest to a beat of the part, inside the chord, as a beat of the progression */
+  const splitAt = (x, beat) => { const from = (x.at - secStart(x.k)) * 4 + 0.25, to = from + x.long * 4 - 0.5; return to < from ? null : (F.near(x.k, beat, ppb / 4, {}, { from, to }) ?? window.S88Chords.beat((from + to) / 2)) - lap(x) * F.of(x.k).total; };
+  row.addEventListener('click', e => {
+    if (took.far || e.target.closest('.chd-grip') && !pressed) return;
+    const q = hit(e);
+    if (!q) { const bar = xOf(e) / ppb, k = S().sections.findLastIndex((_, j) => secStart(j) <= bar); if (k >= 0) { U.k = k; U.tab = 'chords'; U.shut = false; paint(); } return; }
+    const { x, beat } = q, touch = coarse();
+    // (twice: it is two of the same from there on. A finger chooses, and opens what is chosen, as it does with a clip)
+    if (e.detail === 2 && !touch) { hold(x); F.split(x.k, x.i, splitAt(x, beat)); return; }
+    if (touch && e.detail && !x.on) choose(x); else open(x);
+    if (!touch) focus(x.k, lap(x), x.i);
+  });
+  row.addEventListener('keydown', e => {
+    const own = e.target.closest('.chd'), x = own && all[+own.dataset.n]; if (!x) return;
+    // (Left and Right go on into the next round and the next part)
+    const to = !e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey && all[x.no + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || NaN)];
+    if (to) { e.preventDefault(); e.stopPropagation(); choose(to); focus(to.k, lap(to), to.i); return; }
+    const round = lap(x); F.keys(e, x.k, x.i, { enter: () => open(x), focus: i => { hold(x); focus(x.k, round, i); }, tell: true });
+  });
+  // ---- what the pointer is over: the chord, or the line, and what it is called
+  row.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || P.dragging) return;
+    const q = hit(e), id = q && q.x.no + (q.line ? 'e' + q.line.no : ''); if (!q || id === over) return;
+    off(); over = id;
+    const { x, line } = q, w = x.long * ppb, edge = line && w >= NARROW, turn = line ? null : F.turnOf(F.of(x.k), x.i), left = edge ? (line.at + line.long) * ppb - REACH : x.at * ppb;
+    // (each is a thing of its own to the page's hint, which says the whole of a name)
+    row.append(lit = h('i', { class: 'chd-lit' + (line ? ' line' : ''), title: edge ? msg('harmony-edge') : [wordsOf(x.c)[0][0], turn?.brief, x.cut && msg('chords-cut', { part: secName(x.k) })].filter(Boolean).join(', '),
+      style: { left: left + 'px', width: (edge ? REACH * 2 : Math.max(1, w - 1)) + 'px' } }));
+    mark.hidden = !line; if (line) mark.style.left = (line.at + line.long) * ppb + 'px';
+    row.style.cursor = line ? 'ew-resize' : '';
+  });
+  row.addEventListener('pointerleave', () => { if (!P.dragging) off(); });
+  lay();
+  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, draw };
+}
+/** a place in the song as the clock has it: its bar and its beat, and the part of a beat that is left over: 12.3\u2153 */
+function placeSaid(at) {
+  const m = window.S88Piece.metre(S()), n = Math.round(at * 192) / 12, bar = Math.floor(n / m.bar + 1e-6), rest = n - bar * m.bar, beat = Math.floor(rest / m.one + 1e-6), part = Math.round((rest - beat * m.one) / m.one * 12);
+  return bar + 1 + '.' + (beat + 1) + (part ? { 3: '\u00bc', 4: '\u2153', 6: '\u00bd', 8: '\u2154', 9: '\u00be' }[part] || '+' : '');
+}
 /** the chord editor under the song, at this chord */
 const openChord = (k, i) => { U.tab = 'chords'; U.shut = false; F.pick(k, i); };
-/** Too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit. A press on it opens the
- *  editor at the chord that lies under the hand */
-function chordRuns(row, ppb) {
-  const s = S(), idOf = k => (sceneAt(k) || {}).prog;
-  for (let k = 0; k < s.sections.length;) {
-    const id = idOf(k), k0 = k; let b = 0;
-    while (k < s.sections.length && idOf(k) === id) b += secBars(s.sections[k++]);
-    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName);
-    /** the chord under the hand, or the first */
-    const under = x => { const bar = x == null ? secStart(k0) : secStart(k0) + (x - run.getBoundingClientRect().left) / ppb, hit = chordsAlong().find(q => bar >= q.at && bar < q.at + q.long); return hit ? [hit.k, hit.i] : [k0, 0]; };
-    let x = null;
-    const run = h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '),
-      style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onpointerdown: ev => { x = ev.clientX; }, onclick: ev => openChord(...under(ev.detail ? ev.clientX : null)) }, window.S88MusicLabels.wholeIn(names, q => wideOf(q, 13) + 14 <= w));
-    window.S88Hold.rests(run, () => { const [at, i] = under(x); F.actions(run, at, i, () => openChord(at, i)); });
-    row.append(run);
-  }
-}
-/** One chord on its bars. A hand moves it along or turns it, its right edge says how long it lasts, and it has its own way out; the
- *  right button, or a finger that rests, has all of it in words (ui/chord-flow.js) */
-function chordBlock(x, ppb, redraw) {
-  const { k, i, n, c, at, long, cut } = x, w = long * ppb - 2, of = F.of(k), on = k === U.k && U.tab === 'chords' && !U.shut && F.at(of) === i && n < of.list.length;
-  const full = chordName(c), name = [full, chordName({ ...c, inv: 0, bass: undefined })].find(q => wideOf(q, 13) + 9 <= w) || '', key = 'ch' + k + '.' + n, grips = w >= (coarse() ? 72 : 36), out = w >= wideOf(name, 13) + 9 + (coarse() ? 60 : 36), turn = F.turnOf(of, i);
-  let hold = { far: false };
-  const view = { wide: () => ppb / 4, beat: px => { const r = document.querySelector('.xrow.chords').getBoundingClientRect(), lap = Math.floor(n / of.list.length) * of.total; return (px - r.left) / ppb * 4 - secStart(k) * 4 - lap; }, redraw, tell: true };
-  const main = h('button', { type: 'button', class: 'chd-n', 'data-k': key, 'aria-label': msg('rows-in', { name: full, part: secName(k) }) + (turn ? '. ' + turn.brief : ''), 'aria-pressed': String(on), title: [full, turn && turn.brief, cut && msg('chords-cut', { part: secName(k) })].filter(Boolean).join(', '), tabindex: on || (n === 0 && !(k === U.k && F.at(of))) ? 0 : -1,
-    onclick: () => { if (!hold.far) openChord(k, i); } }, name);
-  window.S88Hold.over(main, ev => { hold = F.body(ev, k, i, view); });
-  window.S88Hold.rests(main, () => F.actions(main, k, i, () => openChord(k, i)));
-  const go = to => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-k="ch${k}.${n - i + to}"]`)?.focus({ preventScroll: true })));
-  main.addEventListener('keydown', ev => F.keys(ev, k, i, { enter: () => openChord(k, i), focus: go, tell: true }));
-  const el = h('div', { class: 'chd' + (on ? ' on' : '') + (cut ? ' cut' : ''), style: { left: at * ppb + 1 + 'px', width: Math.max(3, w) + 'px', '--c': hueOf(c) } }, main);
-  if (!grips) return el;
-  const label = msg('fxface-remove', { name: full }), edge = h('span', { class: 'chd-e', title: msg('harmony-edge'), 'aria-hidden': 'true' });
-  window.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, k, i, view); });
-  if (out) el.append(h('button', { type: 'button', class: 'chd-x', tabindex: -1, 'aria-label': label, title: label, onclick: () => { F.remove(k, i); F.tell(F.of(k)); } }, icon('close', 12)));
-  el.append(edge);
-  return el;
-}
-function chordRow(W, ppb) {
-  const high = pressHigh(), row = h('div', { class: 'xrow chords', style: { width: W + 'px', height: high + 'px' } });
-  const one = Math.min(...S().progs.flatMap(p => p.chords.map(c => c.beats || 4)), 4) / 4 * ppb;
-  // (drawn again in place while a hand is on it: the page waits until it is let go)
-  const draw = () => { row.replaceChildren(); if (one < 26) chordRuns(row, ppb); else for (const x of chordsAlong()) row.append(chordBlock(x, ppb, () => { const now = document.querySelector('.xrow.chords'); if (now === row) draw(); })); };
-  draw();
-  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row };
-}
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
   [msg('rows-tr-rises'), ['DROPIFY', 'BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']],
   [msg('rows-tr-falls-away'), ['FILTER DROP', 'ECHO OUT', 'VAPOUR', 'SLOWDOWN', 'BRAKE', 'BREATH']],
@@ -233,15 +332,17 @@ const WHAT = window.S88L10n.table(() => ({
   res: [msg('rows-what-edge'), 0, 127],
   drive: [msg('rows-what-drive'), 0, 100],
   decay: [msg('rows-what-length'), 0, 100],
-  sendA: [null, 0, 100],
-  sendB: [null, 0, 100],
-  sendC: [null, 0, 100],
   eqLow: [msg('rows-what-low'), 0, 127],
   eqMid: [msg('rows-what-middle'), 0, 127],
   eqHigh: [msg('rows-what-high'), 0, 127]
 }));
-/** what can be moved on one drum of a kit, in the order they are offered */
-const OF_DRUM = ['level', 'pan', 'sendA', 'sendB', 'sendC', 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
+/** the send that a setting is, by the number of its bus, or -1 */
+const sendOf = id => { const m = /^(?:bus_)?send([A-P])$/.exec(id); return m ? m[1].charCodeAt(0) - 65 : -1; };
+const sendIds = () => (S().buses || []).map((_, k) => 'send' + 'ABCDEFGHIJKLMNOP'[k]);
+/** what can be moved on a track, in the order it is offered */
+const ofTrack = () => { const [level, pan, ...rest] = Object.keys(WHAT); return [level, pan, ...sendIds(), ...rest]; };
+/** and on one drum of a kit */
+const ofDrum = () => ['level', 'pan', ...sendIds(), 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
 const drumName = (t, pad) => g.padsOf(S().tracks[t])[pad] || msg('daw-pad-number', { index: pad + 1 });
 /** what a lane moves. Under its own drum the drum's name is not said again */
 const sayLane = (l, alone) => {
@@ -250,14 +351,19 @@ const sayLane = (l, alone) => {
 };
 const sayWhat = (id, t) => {
   if (id.startsWith('host:')) return HO().knob(S(), t, id.slice(5))?.name || id.slice(5);
-  const i = ['sendA', 'sendB', 'sendC', 'sendD', 'sendE', 'sendF', 'sendG', 'sendH'].indexOf(id);
-  if (i >= 0) return msg('rows-send-to', {
-    effect: (S().fx || [])[i]?.type ? nice(S().fx[i].type).toLowerCase() :
-      msg('rows-effect-number', { index: i + 1 })
-  });
+  const to = sendOf(id);
+  if (to >= 0) return msg('rows-send-to', { effect: g.busName('bus' + to) });
   return WHAT[id]?.[0] || nice(AU.params.find(p => p.id === id)?.label || id);
 };
-const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
+const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module;
+/** the bus or the master that a line moves (U.bus), or null: it is a track's */
+const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus' + (l.target.k | 0) : 'master';
+/** what can be moved on a bus: as the song says it, its name, and its ends */
+const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(S().buses || []).flatMap((_, to) =>
+  to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
+/** what a line of a bus or of the master moves there */
+const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
+  : l.target.param === 'master' ? msg('rows-what-level') : nice(l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
   (U.lanes ||= new Set()).add(laneKey(t, pad));
@@ -279,8 +385,9 @@ function standsAt(l) {
   if (pad >= 0) return drumNow(t, pad, param);
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   if (host) return host.value;
-  const q = M.PARAMS.findIndex(p => p.id === rampId(l.target.module ? -1 : t, param));
-  return clamp(((q >= 0 ? M.paramGet(S(), q) : 50) - lo) / (hi - lo), 0, 1);
+  const to = l.target.module ? -1 : sendOf(param), q = M.PARAMS.findIndex(p => p.id === rampId(l.target.module ? -1 : t, param));
+  const now = l.target.module === 'bus' ? O.get(S(), AU.goes(S(), l)?.path || []) : to >= 0 ? S().tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(S(), q) : 50;
+  return clamp(((typeof now === 'number' ? now : 0) - lo) / (hi - lo), 0, 1);
 }
 function addDrumLane(t, pad, param) {
   const { lo, hi } = AU.pads[param], drum = S().tracks[t].kit[pad];
@@ -292,34 +399,44 @@ function addDrumLane(t, pad, param) {
   }
 }
 function drumMenu(el, t, pad) {
-  const free = OF_DRUM.filter(id => {
-    const fx = id.startsWith('send') && S().fx?.['ABC'.indexOf(id[4])];
-    return !(id.startsWith('send') && (!fx?.type || fx.type === 'OFF')) && !api.own(t, pad).some(l => l.target.param === id);
-  });
+  const free = ofDrum().filter(id => !api.own(t, pad).some(l => l.target.param === id));
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: drumName(t, pad) }) },
     ...free.map(id => ({ label: id === 'pitch' ? msg('daw-tune') : sayWhat(id, t), go: () => addDrumLane(t, pad, id) }))], { label: msg('rows-automation') });
 }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
-  const s = S(), title = msg('rows-song-level');
-  const w = host ? [host.name, 0, 100] : t < 0 ? [title, 0, 100] : WHAT[param] || [param, 0, 127];
-  if (act('auto.add', { track: Math.max(0, t), param, ...(t < 0 ? { module: 'master' } : {}),
-    label: t < 0 ? title : host ? '' : sayWhat(param, t).slice(0, 24),
-    name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
-    lo: w[1], hi: w[2], points: [] })) {
-    if (t >= 0) opened(t); else U.songLanesOff = false;
-    say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
-      name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
+  const w = host ? [host.name, 0, 100] : sendOf(param) >= 0 ? ['', 0, 100] : WHAT[param] || [param, 0, 127], { name } = S().tracks[t];
+  if (act('auto.add', { track: t, param, label: host ? '' : sayWhat(param, t).slice(0, 24), name: (name + ' ' + param).toUpperCase(), lo: w[1], hi: w[2], points: [] })) {
+    opened(t);
+    say(msg('rows-automation-hint', { scope: 'track', name: nice(name), setting: sayWhat(param, t).toLowerCase() }));
   }
 }
+/** a line over the song for a bus or the master (ID as U.bus has it) */
+function addOver(id, param) {
+  const k = id === 'master' ? -1 : Number(id.slice(3));
+  const [, what, lo, hi] = k < 0 ? ['', msg('rows-what-level'), 0, 100] : ofBus(k).find(q => q[0] === param), name = g.busName(id);
+  if (act('auto.add', { param, module: k < 0 ? 'master' : 'bus', ...(k < 0 ? {} : { g: k }), label: what.slice(0, 24), name: (name + ' ' + what).toUpperCase(), lo, hi, points: [] })) {
+    U.songLanesOff = false;
+    paint();
+    say(msg('rows-automation-hint', { scope: 'track', name, setting: what.toLowerCase() }));
+  }
+}
+/** what can still have a line on a bus or the master: [its id in the song, its name] */
+const freeOver = id => (id === 'master' ? [['master', msg('rows-what-level')]] : ofBus(Number(id.slice(3)))).filter(([p]) => !lanes().some(l => overOf(l) === id && l.target.param === p));
+const overMenu = (el, id) => menu(el, [{ head: msg('rows-change-over-the-song', { name: g.busName(id) }) }, ...freeOver(id).map(([p, label]) => ({ label, go: () => addOver(id, p) }))], { label: msg('rows-automation') });
 /** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
 function laneFor(at) {
+  const over = /^(?:(master)|buses\.(\d+)\.(?:(level|pan)|sends\.(\d+)))$/.exec(at || '');
+  if (over) {
+    const id = over[1] || 'bus' + over[2], param = over[1] || 'bus_' + (over[3] || 'send' + 'ABCDEFGHIJKLMNOP'[over[4]]), on = lanes().some(l => overOf(l) === id && l.target.param === param);
+    return { on, go: () => { if (on) { U.songLanesOff = false; paint(); } else addOver(id, param); } };
+  }
   const m = /^tracks\.(\d+)\.(?:kit\.(\d+)\.)?(.+)$/.exec(at || '');
   if (!m) return null;
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
   if (g.TR.midiInto(t) >= 0) return null;
-  const id = pad >= 0 ? OF_DRUM.find(k => AU.pads[k].at.join('.') === m[3])
-    : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
+  const id = pad >= 0 ? ofDrum().find(k => AU.pads[k].at.join('.') === m[3])
+    : /^sends\.\d+$/.test(m[3]) ? sendIds()[m[3].slice(6)] : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (m[3].startsWith('host:') && A.knobAt(at) && (A.knobAt(at).main || A.destAt(at)) ? m[3] : '');
   if (!id) return null;
   const on = api.own(t, pad).some(l => l.target.param === id);
   return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };
@@ -328,12 +445,8 @@ function laneMenu(el, t, pad) {
   // (what moves the sound of a track that plays another's instrument is on that one)
   if (g.TR.midiInto(t) >= 0) return laneMenu(el, g.TR.midiInto(t));
   if (pad >= 0) return drumMenu(el, t, pad);
-  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...Object.keys(WHAT)];
-  const rows = entries.filter(id => {
-    const fx = id.startsWith('send') && S().fx?.['ABCDEFGH'.indexOf(id[4])];
-    if (id.startsWith('send') && (!fx?.type || fx.type === 'OFF')) return false;
-    return !api.own(t, -1).some(l => l.target.param === id);
-  }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
+  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack()];
+  const rows = entries.filter(id => !api.own(t, -1).some(l => l.target.param === id)).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode === 3) rows.push('-', { head: msg('rows-one-drum') }, ...g.padsOf(S().tracks[t]).map((name, k) => ({ label: name, sign: window.S88DrumIcons.of(S().tracks[t].kit[k]), go: () => drumMenu(el, t, k) })));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
@@ -344,12 +457,12 @@ function laneMenu(el, t, pad) {
     ...rows], { label: msg('rows-automation') });
 }
 function laneRow(l, W, tall = 48, alone = false) {
-  const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
+  const over = overOf(l), t = l.target.track | 0, c = !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
   // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
-  const into = whole(l) ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
-  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return l.target.param === 'level' ? window.S88DawTracks.dbText(x) :
-    drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
-  const what = whole(l) ? msg('rows-song-level') : sayLane(l, alone);
+  const into = over ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
+  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
+    drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : /^(bus_)?pan$/.test(l.target.param) ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
+  const what = over ? sayOver(l) : sayLane(l, alone), said = over ? msg('rows-lane-of', { name: g.busName(over), what }) : what;
   const shapes = [['RISE', msg('rows-a-rise')], ['FALL', msg('rows-a-fall')],
     ['SWELL', msg('rows-up-and-back')], ['DROP', msg('rows-builds-then-drops')],
     ['WAVE', msg('rows-two-waves')]];
@@ -367,11 +480,11 @@ function laneRow(l, W, tall = 48, alone = false) {
     ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind, k: U.k }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
-  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, what), idle && h('small', null, msg('rows-off')),
+  const head = h('div', { class: 'rh' + (over ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, said), idle && h('small', null, msg('rows-off')),
     h('button', { type: 'button', class: 'pl-b pl-q',
       'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), 'data-k': 'lane.' + l.id, onclick: options }, icon('more', 15)),
-    cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
-  const label = whole(l) ? msg('rows-lane-song-level') :
+    cross(msg('fxface-remove', { name: said }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
+  const label = over ? said :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });
   const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], level: l.points?.length ? 0 : standsAt(l), text, min: 1,
     at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5,
@@ -392,7 +505,7 @@ function run(bar) { const ops = [], live = new Set(); for (const l of lanes()) {
   live.add(l.id);
   if (String(l.target.param).startsWith('host:')) { knobRun(l, v); continue; } const q = AU.goes(S(), l, handSet); if (!q) continue;
   if (q.writes) { drumRun(l, q, v, ops); continue; }
-  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x); holds.set(l.id, { id, paths: [path], index: q.path || studioOn(q) ? null : q.index });
+  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path) ?? (path.at(-2) === 'sends' ? 0 : undefined); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x); holds.set(l.id, { id, paths: [path], index: q.path || studioOn(q) ? null : q.index });
   if (q.path || studioOn(q)) { if (was !== x) ops.push(O.set(path, x)); } else M.ramp(q.index, x, 'JUMP'); }
   for (const [lane, held] of [...holds]) if (!live.has(lane)) { holds.delete(lane); letGo(held, ops); }
   if (ops.length) A.editBy(ops, 'LANES', null, { played: true }); }
@@ -455,9 +568,9 @@ const forget = () => { for (const x of [hand, sent, moved, turned, holds]) x.cle
 function rest() { const all = [...hand.values()].map(([p, v, ...of]) => [p, p ? backTo(S(), p, v) : v, ...of]); forget(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
 /** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
 const played = () => sent;
-/** a copy of SONG as it is without what the lanes have moved */
+/** SONG as it is without what the lanes have moved. All else in it is the same objects */
 function rested(song, whole) {
-  let s = O.clone(song);
+  let s = song;
   for (const [path, value, t, key] of hand.values()) {
     if (value == null && !path) continue;
     if (!path && s.tracks[t]) {
@@ -491,19 +604,16 @@ window.S88Doc.listeners.push((why, ops, recorded, more) => {
   handDid(back ? ops : recorded || []);
   if (back) sent.clear();
 });
-/** the song to keep */
-const plain = () => O.clone(window.S88Doc.own());
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
 const songKey = () => String(S().id || '') + '|' + S().name;
-/** each song has a video of its own: the one kept, or one written to fit its parts */
-const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) { let kept = null; try { kept = JSON.parse(localStorage.getItem(VKEY)); } catch (e) { /* (none) */ } rt.proj = VE().filmProject(S()) || (kept && kept.key === vkey ? VE().normalizeProject(kept.proj) : VE().composeVideoForSong(S(), S().genre || '', 1)); V.vid_sel_scene = 0; V.vid_sel_obj = ''; } } return rt.proj; };
-const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vkey, proj: rt.proj })); } catch (e) { /* (a picture too large to keep) */ } };
+/** the song's film, as it is worked out from the song or kept in it */
+const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) rt.proj = VE().filmProject(S()) || VE().createDefaultProject(); } VE().setShape(rt.proj.shape || 'WIDE'); return rt.proj; };
 function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   VE().plugIn();
-  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
+  window.S88Video.host({ ui: V, runtime: rt, project, save: () => {}, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
 /** once the video is here: what a lab prints goes in it */
 const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
 const vBars = sc => Math.max(1, sc.bars || 4);
@@ -533,16 +643,38 @@ function stretch(ev, n0, ppb, done, most = 64) {
 }
 function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: msg('rows-how-it-comes-in') }); }
 async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, sub: true, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
+/** what a thing moves with (all of the sound, the kick, a track's notes, a line of the song), and what of it moves */
+function movesWith(o) {
+  const F = A.film, kick = F.kickOf(S()), r = o.patch?.[0], lines = (S().automation || []).filter(l => l.target), tracks = S().tracks;
+  const now = r ? r.signal === 'LINE' ? 'l' + r.lane : r.pad != null && r.pad === kick.pad && r.track === kick.track ? 'kick' : 't' + r.track : o.react !== 'OFF' ? 'sound' : '';
+  const from = [['', msg('rows-no-notes')], ['sound', msg('video-with-all-sound')], ...(kick.pad != null ? [['kick', msg('video-with-the-kick')]] : []), ...tracks.map((t, k) => ['t' + k, t.name]), ...lines.map(l => ['l' + l.id, msg('video-with-a-line', { name: nice(l.name) })])];
+  const hows = [['SCALE', 'SCALE', msg('rows-react-size')], ['GLOW', 'GLOW', msg('video-how-glow')], ['TURN', 'SPIN', msg('video-how-turn')], ['GATE', 'OPAC', msg('rows-react-fade')], ...(now[0] === 'l' ? [['OPEN', '', msg('video-how-opens')]] : [])], how = r ? r.port : (hows.find(q => q[1] === o.react) || hows[0])[0];
+  const set = (to, port) => {
+    const q = to === 'kick' ? { ...kick, amount: 25 } : to[0] === 't' ? { track: +to.slice(1), signal: 'FALL', amount: 40 } : to[0] === 'l' ? { track: lines.find(l => l.id === to.slice(1))?.target.track ?? 0, lane: to.slice(1), signal: 'LINE', amount: 80 } : null;
+    window.S88Video.set(o.id, { patch: q ? [{ ...q, port: port || (to[0] === 'l' ? 'OPEN' : 'SCALE'), ...(r && to === now ? { amount: r.amount } : {}) }] : [], react: to === 'sound' ? (hows.find(x => x[0] === port) || hows[0])[1] || 'SCALE' : 'OFF' }, 'MOVES WITH');
+  };
+  const pick = (key, label, items, v, done) => [h('b', null, label), h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': 'v.' + key, onchange: e => done(e.target.value) }, items.map(([k, t]) => h('option', { value: k, selected: k === v }, t)))];
+  return [...pick('moves', msg('video-moves-with'), from, now, v => set(v)), ...(now ? pick('how', msg('video-how'), hows.map(q => [q[0], q[2]]), how, v => set(now, v)) : [])];
+}
 /** the video, its scene, what is in it, and the thing that is chosen, as modules */
 function videoMods() {
-  if (!needVideo()) return [{ el: h('p', { class: 'none' }, msg('rows-loading-the-video')), w: [4, 6, 99] }]; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: 1280, height: 720, role: 'img', 'aria-label': msg('rows-the-video'), title: msg('rows-press-twice-for-the-full-screen'), ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
-  const c1 = { id: 'vscene', name: nice(sc.name), sections: [{ w: [4, 4, 5], body: h('div', { class: 'vset' }, h('b', null, msg('rows-bars')), choice(msg('rows-scene-length'), [2, 4, 8, 16].map(n => [n, n]), vBars(sc), n => VA({ do: 'video_scene_bars', scene: i, bars: n })), h('b', null, msg('rows-comes-in-by')), h('button', { type: 'button', class: 'pl-b', onclick: e => changeMenu(e.currentTarget, i) }, VP().changeName((sc.trans || {}).mode || 'CUT'), icon('down', 13)), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_add' }) }, msg('rows-add')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_copy', scene: i }) }, msg('rows-copy')), h('button', { type: 'button', class: 'pl-b', disabled: p.scenes.length < 2, onclick: () => VA({ do: 'video_scene_remove', scene: i }) }, msg('app-remove'))), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: rewrite }, msg('rows-write-another-video')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: S().film?.linked ? 'video_repeat' : 'video_link' }) }, S().film?.linked ? msg('rows-repeat-section') : msg('rows-follow-music-scenes')), S().film?.linked && h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_private' }) }, S().sections[i]?.picture ? msg('rows-use-shared-picture') : msg('rows-this-time-only')))) }] };
+  if (!needVideo()) return [{ el: h('p', { class: 'none' }, msg('rows-loading-the-video')), w: [4, 6, 99] }]; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: VE().sizeOf(p.shape)[0], height: VE().sizeOf(p.shape)[1], style: { 'aspect-ratio': VE().W + ' / ' + VE().H }, role: 'img', 'aria-label': msg('rows-the-video'), title: msg('rows-press-twice-for-the-full-screen'), ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
+  const F = A.film, follows = F.linked(S()), film = S().film || {}, look = film.look || (follows ? F.fits(S()).look.id : ''), btn = (label, press, more = {}) => h('button', { type: 'button', class: 'pl-b', onclick: press, ...more }, label), field = (key, label, v, done) => [h('b', null, label), h('input', { class: 'pl-in', 'aria-label': label, 'data-k': 'v.' + key, value: v, onchange: e => done(e.target.value) })];
+  const first = p.scenes[0].objects.find(x => x.id === 'title'), lastWords = p.scenes.at(-1).objects.find(x => x.id === 'last'), shapes = { WIDE: msg('video-shape-wide'), TALL: msg('video-shape-tall'), SQUARE: msg('video-shape-square') };
+  // the film as a whole: its look, its shape and its words
+  const c0 = { id: 'vfilm', name: msg('video-the-film'), sections: [{ w: [4, 4, 5], body: h('div', { class: 'vset' },
+    ...(follows ? [h('b', null, msg('video-look')), h('select', { class: 'pl-pick', 'data-k': 'v.look', 'aria-label': msg('video-look'), title: film.look ? '' : msg('video-look-because', { why: F.fits(S()).why }), onchange: e => VA({ do: 'video_look', look: e.target.value }) }, F.LOOKS.map(l => h('option', { value: l.id, selected: l.id === look, title: l.why }, l.name))),
+      ...field('title', msg('video-title'), film.title ?? first?.text ?? '', v => VA({ do: 'video_words', title: v })), ...field('end', msg('video-last-words'), film.end ?? lastWords?.text ?? '', v => VA({ do: 'video_words', end: v }))] : []),
+    h('b', null, msg('video-shape')), choice(msg('video-shape'), Object.entries(shapes), film.shape || 'WIDE', v => VA({ do: 'video_shape', shape: v })),
+    h('span', { class: 'vb' }, follows ? btn(msg('video-other-pictures'), rewrite, { 'data-k': 'v.again' }) : btn(msg('rows-follow-music-scenes'), () => VA({ do: 'video_link' })))) }] };
+  const c1 = { id: 'vscene', name: nice(sc.name), sections: [{ w: [4, 4, 5], body: h('div', { class: 'vset' }, sc.why && h('p', { class: 'vwhy' }, sc.why), h('b', null, msg('rows-bars')), choice(msg('rows-scene-length'), [2, 4, 8, 16].map(n => [n, n]), vBars(sc), n => VA({ do: 'video_scene_bars', scene: i, bars: n })), h('b', null, msg('rows-comes-in-by')), btn(VP().changeName((sc.trans || {}).mode || 'CUT'), e => changeMenu(e.currentTarget, i)),
+    h('span', { class: 'vb' }, btn(msg('rows-add'), () => VA({ do: 'video_scene_add' })), btn(msg('rows-copy'), () => VA({ do: 'video_scene_copy', scene: i })), btn(msg('app-remove'), () => VA({ do: 'video_scene_remove', scene: i }), { disabled: p.scenes.length < 2 }), follows && btn(msg('video-as-it-was-made'), () => VA({ do: 'video_reset' }), { 'data-k': 'v.reset', disabled: !window.S88C.when('film.reset', { i }) }))) }] };
   const c2 = { id: 'vthings', name: msg('rows-in-this-scene'), sections: [{ w: [3, 3, 99], body: h('div', { class: 'vside' }, h('div', { class: 'vthings' }, sc.objects.map(x => h('div', { class: 'vth' }, h('button', { type: 'button', class: 'vpick', 'data-k': 'vt' + x.id, 'aria-pressed': String(x === o), onclick: () => VA({ do: 'video_pick', scene: i, id: x.id }) }, VP().img({ k: 'thing', i, id: x.id }), h('span', null, nice(x.name))), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(x.visible !== false), 'aria-label': msg('rows-show', { name: nice(x.name) }), onclick: () => VA({ do: 'video_thing_show', id: x.id }) }, x.visible !== false ? msg('rows-on') : msg('rows-off')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-remove', { name: nice(x.name) }), onclick: () => VA({ do: 'video_thing_remove', id: x.id }) }, icon('close', 14))))), h('button', { type: 'button', class: 'pl-b', onclick: e => thingMenu(e.currentTarget, id => VA({ do: 'video_add', id })) }, icon('plus', 14), msg('rows-add-something'))) }] };
-  const l = [{ el: stage, w: [5, 6, 7] }, c1, c2]; if (o) { const f = (label, field, max, min = 0) => { let v = Number(o[field]) || 0; const put = () => VA({ do: 'video_thing_set', id: o.id, field, value: v }); return knob({ id: 'v.' + field, label, value: v, min, max, color: GREY, set: (n, id) => { v = n; if (/^(key|def)/.test(id)) put(); }, done: () => { if (v !== o[field]) put(); } }); };
-    l.push({ id: 'vthing', name: nice(o.name), sections: [{ w: [3, 3, 3], body: h('div', { class: 'vset' }, o.text != null && o.kind === 'TEXT' && h('input', { class: 'pl-in', style: { 'grid-column': '1 / 3' }, 'aria-label': msg('rows-the-words'), value: o.text, onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'text', value: e.target.value }) }), h('b', null, msg('rows-notes-from')), h('select', { class: 'pl-pick', 'aria-label': msg('rows-notes-from'), onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'patch', value: e.target.value === '' ? [] : [{ track: +e.target.value, signal: 'FALL', port: 'SCALE', amount: 65 }, ...(o.patch || []).slice(1)] }) }, [h('option', { value: '' }, msg('rows-no-notes')), ...S().tracks.map((tr, ti) => h('option', { value: String(ti), selected: o.patch?.[0]?.track === ti }, tr.name))]), h('b', null, msg('rows-moves-with-the-sound')), h('select', { class: 'pl-pick', 'aria-label': msg('rows-moves-with-the-sound'), onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'react', value: e.target.value }) }, VE().REACT_MODES.map(m => h('option', { value: m, selected: o.react === m }, { SCALE: msg('rows-react-size'), OPAC: msg('rows-react-fade') }[m] || nice(m))))), list: [typeof o.speed === 'number' && f(msg('rows-speed'), 'speed', Math.max(200, o.speed)), typeof o.spin === 'number' && f(msg('rows-spin'), 'spin', Math.max(100, o.spin), -100)] }] }); }
+  const l = [{ el: stage, w: [5, 6, 7] }, c0, c1, c2]; if (o) { const f = (label, field, max, min = 0) => { let v = Number(o[field]) || 0; const put = () => VA({ do: 'video_thing_set', id: o.id, field, value: v }); return knob({ id: 'v.' + field, label, value: v, min, max, color: GREY, set: (n, id) => { v = n; if (/^(key|def)/.test(id)) put(); }, done: () => { if (v !== o[field]) put(); } }); };
+    l.push({ id: 'vthing', name: nice(o.name), sections: [{ w: [3, 3, 3], body: h('div', { class: 'vset' }, o.text != null && o.kind === 'TEXT' && h('input', { class: 'pl-in', style: { 'grid-column': '1 / 3' }, 'aria-label': msg('rows-the-words'), value: o.text, onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'text', value: e.target.value }) }), ...movesWith(o)), list: [typeof o.speed === 'number' && f(msg('rows-speed'), 'speed', Math.max(200, o.speed)), typeof o.spin === 'number' && f(msg('rows-spin'), 'spin', Math.max(100, o.spin), -100)] }] }); }
   return l;
 }
-const rewrite = () => window.S88Video.replace('ANOTHER VIDEO', VE().composeVideoForSong(S(), S().genre || '', 1 + Math.floor(Math.random() * 1e6)));
+const rewrite = () => VA({ do: 'video_look' });
 let frames = 0;
 /** while a film is made (ui/room-export.js) the pictures' clock is the film's: on, the stage waits */
 const film = { on: false };
@@ -560,14 +692,14 @@ const tempoLine = () => {
 const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat, sayLane, laneKey,
   /** the lines of a track: all of them, or with a pad those of that drum, or with -1 those that are no drum's */
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
-  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
+  run, rest, played, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
   /** the rows over the sounds, at this width */
-  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(l => whole(l) && !U.songLanesOff).map(l => laneRow(l, W))].filter(Boolean),
+  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));
   },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), on: isOn(id), go: () => show(id) })), { head: msg('rows-automation') }, ...[...(S().buses || []).map((_, k) => 'bus' + k), 'master'].map(id => ({ label: g.busName(id), off: !freeOver(id).length, go: () => overMenu(el, id) })), '-',
     { label: msg('rows-all-automation'), on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };

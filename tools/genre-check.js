@@ -113,6 +113,13 @@ function chordAt(song, bar, part) {
 /** what a chord brings in from outside the song's own seven notes: a tune that follows it there has not left its key */
 const borrowed = (chord, scale) => scale.length < 7 ? [] : chord.filter(k => !scale.includes(k));
 
+/** who plays, where the genre is played as it was written: with the man of THE SINGERS leading it (ui/cast.json, `him`).
+ * He leads only where he was marked good, and elsewhere another has his part: what a reading says of the singers is then no fault */
+function written(B, name, seed) {
+  const cast = B.cast(); if (!cast?.him || !B.isFactoryGenre(name)) return null;
+  try { B.setCast({ ...cast, him: undefined }); return players(B, B.build(null, { genre: name, seed })); } finally { B.setCast(cast); }
+}
+
 /** each claim against each song: [{claim, made, ok}] */
 function check(B, G, name, reading, seeds = SEEDS) {
   const out = [], say = (claim, made, ok, seed) => out.push({ claim, made, ok: !!ok, seed });
@@ -150,8 +157,16 @@ function check(B, G, name, reading, seeds = SEEDS) {
     const places = new Set(heardChords.map(c => c.tr === song.band.lift?.by ? 0 : c.tr || 0)).size;
     const prog = degrees < 2 && P.some(p => p.chords > 0.1) ? places : degrees, struck = P.some(p => p.chords > 0.1), many = !struck && prog < 2 ? 'none' : prog < 2 ? 'one' : prog < 6 ? 'few' : 'many';
     say('chords: ' + reading.chords, many + ' (' + prog + ')', reading.chords === many || (reading.chords === 'none' && !struck && prog < 2) || (reading.chords === 'many' && prog > 3), seed);
-    for (const w of reading.has) say('has ' + w, P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))) ? 'there' : 'not in ' + P.map(p => p.name + ': ' + p.sound).join(', '), P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))), seed);
-    for (const w of reading.lacks || []) { const p = P.find(p => named(p, w.toLowerCase())); say('lacks ' + w, p ? p.name + ' plays ' + p.sound : 'right', !p, seed); }
+    const there = (l, w) => l.find(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))), known = new Map();
+    const asWritten = () => { if (!known.has(seed)) known.set(seed, written(B, name, seed)); return known.get(seed); };
+    for (const w of reading.has) {
+      const p = there(P, w), his = !p && there(asWritten() || [], w);
+      say('has ' + w, p ? 'there' : his ? 'there, but for the man: ' + his.sound : 'not in ' + P.map(q => q.name + ': ' + q.sound).join(', '), p || his, seed);
+    }
+    for (const w of reading.lacks || []) {
+      const p = there(P, w), l = p && asWritten(), his = l && !there(l, w);
+      say('lacks ' + w, p ? p.name + ' plays ' + p.sound + (his ? ', for the man' : '') : 'right', !p || his, seed);
+    }
   }
   for (const what of unheard(B, G, name, seeds)) say('plays all it asks for', what, false, 0);
   return out;

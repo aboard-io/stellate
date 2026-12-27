@@ -8,7 +8,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 
-const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1', FPS = 30, W = 1280, H = 720;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1', FPS = 30;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), wait = ms => new Promise(ok => setTimeout(ok, ms)), BYTES = { 16: 2, 24: 3, '32f': 4 };
 const time = s => window.S88ExportPage.length(s), big = Units.bytes;
 const PIC = { mix: '<path d="M4 30H12L17 12L25 48L33 6L41 52L48 20L53 36L58 30H68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', stems: ['#b8740a', '#27855a', '#3566bf'].map((c, i) => `<path d="M6 ${12 + i * 18}H14L19 ${5 + i * 18}L26 ${19 + i * 18}L33 ${7 + i * 18}L39 ${17 + i * 18}L44 ${12 + i * 18}H66" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
@@ -31,6 +31,8 @@ window.S88Rooms.made.export = async (el, g) => {
 
   // ======================================================================= the range
   const all = () => g.bars(), whole = () => o.from <= 1 && o.to >= all(), secOf = () => S().sections.findIndex((x, k) => g.secStart(k) + 1 === o.from && g.secStart(k) + g.secBars(x) === o.to);
+  /** half a minute with the first drop in its middle (ui/os/app/film-make.js) */
+  const short = () => { const q = A.film.piece(S(), 30); return { from: q.from + 1, to: q.to }; };
   const range = () => whole() ? { range: 'song' } : secOf() >= 0 ? { range: 'section ' + (secOf() + 1) } : { range: 'bars', from: o.from, to: o.to };
   const said = () => {
     if (whole()) return msg('export-the-whole-song');
@@ -99,14 +101,14 @@ window.S88Rooms.made.export = async (el, g) => {
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
     tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
-    const song = JSON.parse(JSON.stringify(S())), proj = JSON.parse(JSON.stringify(window.S88Video.project())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
+    const song = JSON.parse(JSON.stringify(S())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, proj = A.film.cut(song, JSON.parse(JSON.stringify(window.S88Video.project())), a, b), t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
     let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
     // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
     let wavBuf = await blob.arrayBuffer(); blob = null;
     let au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(wavBuf); wavBuf = null;
     let L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L;
     const block = 48000 / FPS, n = Math.ceil(au.length / block); if (mine.stop) { au = L = R = null; return null; }
-    const enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
+    const [W, H] = window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, x); let q = 0, missing = false;
     const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
@@ -143,8 +145,9 @@ window.S88Rooms.made.export = async (el, g) => {
         h('div', { class: 'ex-tiles ex-tiles-daw' }, tile('als', 'Ableton Live', msg('export-live-about'), o.als, () => put({ als: !o.als }), false), tile('dawproject', 'DAWproject', msg('export-dawproject-about'), o.dawproject, () => put({ dawproject: !o.dawproject }), false), tile('move', 'Ableton Move', msg('export-move-about'), o.move, () => put({ move: !o.move }), false)),
         o.midi ? line(msg('export-written-as'), choice(msg('export-written-as'), [['midi', msg('export-midi')], ['xml', msg('export-musicxml')], ['both', msg('export-both')]], o.as, v => put({ as: v }))) : '', o.midi && o.as !== 'xml' ? line(msg('export-midi-files'), choice(msg('export-midi-files'), [[false, msg('export-one')], [true, msg('export-one-each')]], o.split, v => put({ split: v }))) : '',
         o.midi ? line(msg('export-the-notes'), choice(msg('export-the-notes'), [...(web ? [['played', msg('export-as-played')]] : []), ['written', msg('export-as-written')]], o.midi, v => put({ midi: v }))) : '',
+        o.video ? line(msg('video-shape'), choice(msg('video-shape'), [['WIDE', msg('video-shape-wide')], ['TALL', msg('video-shape-tall')], ['SQUARE', msg('video-shape-square')]], (S().film || {}).shape || 'WIDE', v => g.act('film.shape', { shape: v }))) : '',
         o.video ? line(msg('export-video-format'), choice(msg('export-video-format'), [['auto', msg('export-auto')], ['mp4', msg('export-mp4')], ['webm', msg('export-webm')]], o.videoFormat || 'auto', v => put({ videoFormat: v }))) : '');
-      where.replaceChildren(h('h3', null, msg('export-which-bars')), label, strip(), h('div', { class: 'ex-nums' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'exall', 'aria-pressed': String(whole()), onclick: () => put({ from: 1, to: all() }) }, msg('export-whole-song')), num(msg('export-from-bar'), 'from', 1, all()), num(msg('export-to-bar'), 'to', 1, all())));
+      where.replaceChildren(h('h3', null, msg('export-which-bars')), label, strip(), h('div', { class: 'ex-nums' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'exall', 'aria-pressed': String(whole()), onclick: () => put({ from: 1, to: all() }) }, msg('export-whole-song')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'ex30', 'aria-pressed': String(!whole() && short().from === o.from && short().to === o.to), onclick: () => put(short()) }, msg('export-thirty-seconds')), num(msg('export-from-bar'), 'from', 1, all()), num(msg('export-to-bar'), 'to', 1, all())));
       sound.classList.toggle('off', noSound); sound.replaceChildren(h('h3', null, msg('export-sound')), line(msg('export-quality'), choice(msg('export-quality'), [['16', msg('export-16-bit')], ['24', msg('export-24-bit')], ['32f', msg('export-32-bit')]], o.format, v => put({ format: v }))), line(msg('export-rate'), choice(msg('export-rate'), [[44100, msg('export-44-1-khz')], [48000, msg('export-48-khz')], [96000, msg('export-96-khz')]], o.rate, v => put({ rate: v }))), line(msg('export-the-end'), choice(msg('export-the-end'), [[0, msg('export-cut')], [10, msg('export-rings10')], [30, msg('export-rings30')]], o.tail, v => put({ tail: v }))),
         line(msg('export-wav-tags'), choice(msg('export-wav-tags'), [[false, msg('export-standard')], [true, msg('export-bwf-bext')]], o.bext, v => put({ bext: v }))),
         o.stems ? line(msg('export-stems'), choice(msg('export-stems'), [[false, msg('export-before-master')], [true, msg('export-through-master')]], o.stemsThroughMaster, v => put({ stemsThroughMaster: v }))) : '',

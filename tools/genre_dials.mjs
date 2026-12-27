@@ -24,7 +24,7 @@ export function apart(a, b) {
 }
 const mean = l => l.reduce((a, x) => a + x, 0) / l.length;
 const tempo = (a, b) => { const at = (s, bar) => { const p = s.tempo || []; let i = p.findLastIndex(x => x.bar <= bar); if (i < 0) return s.bpm; const y = p[i + 1]; return y ? p[i].bpm + (y.bpm - p[i].bpm) * (bar - p[i].bar) / (y.bar - p[i].bar) : p[i].bpm; }; const end = Math.max(...[a, b].flatMap(s => (s.tempo || []).map(p => p.bar)), 1); return mean(Array.from({ length: 800 }, (_, i) => Math.abs(at(a, i / 800 * end) - at(b, i / 800 * end)))); };
-const mix = (a, b) => { const of = s => JSON.stringify([s.tracks.map(t => [t.sends, t.inserts, t.eq]), s.mix, s.fx]).match(/-?\d+(\.\d+)?/g).map(Number), x = of(a), y = of(b); return x.reduce((d, v, i) => d + Math.abs(v - (y[i] ?? 0)), Math.abs(x.length - y.length) * 20); };
+const mix = (a, b) => { const of = s => JSON.stringify([s.tracks.map(t => [t.sends, t.inserts, t.eq]), s.mix, s.fx, s.buses]).match(/-?\d+(\.\d+)?/g).map(Number), x = of(a), y = of(b); return x.reduce((d, v, i) => d + Math.abs(v - (y[i] ?? 0)), Math.abs(x.length - y.length) * 20); };
 /** what a dial does to a genre: {far: how far from rest at each stop, wrong: what is not as it should be} */
 export function turn(genre, dial, seed = 7) {
   const D = G.DIALS[dial], rest = D.rest, sides = D.mid ? [[50, 25, 0], [50, 75, 100]] : [[0, 25, 50, 75, 100]], wrong = [], far = [];

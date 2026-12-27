@@ -111,6 +111,7 @@ function send(msg, transfer) {
   if (Carry.changes(msg)) { ++told; toldAt = performance.now(); }
   if (msg.type === 'midi' || HANDS.test(msg.cmd)) { handAt = performance.now(); keepReady(); }
   journal.note(msg);
+  resting = false;
   /** @type {AudioWorkletNode} */ (node).port.postMessage(msg, transfer || []);
 }
 /** one node asked, and its answer (its JSON, as EngineCall's)
@@ -159,7 +160,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=112', 'clockin.js?2', 'worklet.js?23'];
+const ENGINE = ['s88engine.js?v=119', 'clockin.js?2', 'worklet.js?24'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -220,9 +221,16 @@ function restartMeter() {
   window.S88Glitches?.reset();
 }
 let statusAt = -Infinity;
+/** an engine with nothing to do says how it stands once a second, not thirty times. Anything it is told ends that (ui/worklet.js) */
+let resting = false;
 /** whether the engine could be taken away now, with nobody the wiser */
 const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
-  && performance.now() - statusAt < 300 && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
+  && performance.now() - statusAt < (resting ? 2500 : 300) && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
+function rest() {
+  if (resting === atRest()) return;
+  resting = !resting;
+  node?.port.postMessage({ type: resting ? 'rest' : 'awake' });
+}
 const within = (/** @type {number} */ ms, /** @type {Promise<any>} */ p, why = 'It took too long') => {
   /** @type {any} */ let timer;
   return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error(why)), ms); })]).finally(() => clearTimeout(timer));
@@ -287,6 +295,7 @@ function drop(n) {
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
 function renewed() {
+  resting = false;
   tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
   for (const fn of listeners.s88renewed || []) fn('');
@@ -370,7 +379,7 @@ async function boot() {
   await ready; // (the worklet compiled and instantiated the WebAssembly)
   B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING'); L?.done('engine');
   if (studio) return;
-  // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
+  // The ROMs (38 MB of samples and wave cubes) stream in behind: the machine starts on the engine alone, and the
   // song is sent again once they are in, so sounds made from them are heard from then on.
   // The Surface will restore a saved song or set up its empty tracks once the presets arrive.
   const example = new URLSearchParams(location.search).get('demo') === 'river';
@@ -378,7 +387,7 @@ async function boot() {
   await post({ type: 'call', cmd: 'setSong', args: [initial || JSON.stringify(M.initSong(4))] });
   banked = loadBanks().then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
   banked.catch(e => { const tbl = B.line('tables'), id = tbl && tbl.state === 'busy' ? 'tables' : 'samples';
-    B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wavetables will be silent. Reload to try again.'); });
+    B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wave cubes will be silent. Reload to try again.'); });
 }
 /** the ROMs in the engine (after boot: they stream in behind it) @type {Promise<void> | null} */
 let banked = null;
@@ -387,7 +396,7 @@ let banked = null;
 // piece when an engine wants it, and keeps none of them (M.bank)
 async function loadBanks() {
   const B=window.S88Boot; let bad = null;
-  for (const [type, id, name] of /** @type {const} */ ([['library', 'samples', 'SAMPLE ROM'], ['tables', 'tables', 'WAVETABLE ROM']])) {
+  for (const [type, id, name] of /** @type {const} */ ([['library', 'samples', 'SAMPLE ROM'], ['tables', 'tables', 'Wave cube bank']])) {
     B.begin(id, name);
     try {
       const file = await M.bank(id), r = await post({ type, json: file.json, bytes: file.bytes });
@@ -550,6 +559,7 @@ function plug(ac) {
         const st = M.status;
         window.S88Glitches?.status(statusAt, d, st?.transport.bar);
         if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
+        rest();
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
@@ -614,8 +624,18 @@ function wake() {
   if (ctx && ctx.state === 'running') disarm();
   else if (ctx) ctx.resume().then(() => { if (/** @type {AudioContext} */ (ctx).state === 'running') disarm(); }, () => {});
 }
-function disarm() { if (!armed) return; armed = false; for (const t of WAKE) window.removeEventListener(t, wake, true); }
-function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const t of WAKE) window.addEventListener(t, wake, true); }
+function disarm() { if (!armed) return; armed = false; for (const w of pressed) for (const t of WAKE) w.removeEventListener(t, wake, true); }
+// (a room is a window of its own, and a press in it is not heard here. On an iPhone only the end of a touch may start the sound:
+// a room opened by its address was silent until something outside it was touched)
+/** @type {Set<Window>} */ const pressed = new Set(typeof window === 'undefined' ? [] : [window]);
+/** @param {Window} w a room's window: a press in it starts the sound, too, until it goes */
+function wakeFrom(w) {
+  if (pressed.has(w)) return;
+  pressed.add(w);
+  if (armed) for (const t of WAKE) w.addEventListener(t, wake, true);
+  w.addEventListener('pagehide', () => { pressed.delete(w); for (const t of WAKE) w.removeEventListener(t, wake, true); }, { once: true });
+}
+function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const w of pressed) for (const t of WAKE) w.addEventListener(t, wake, true); }
 
 // ------------------------------------------------------------------ storage: IndexedDB
 /** @type {Promise<IDBDatabase> | null} */
@@ -910,7 +930,7 @@ async function exportRoms() {
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=112'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=119'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -1008,7 +1028,7 @@ window.S88Web = {
       n.port.close();
     };
   },
-  // An engine of its own beside the project's, wavetables and all, for a lab that plays (the Drone Lab). Its sound goes
+  // An engine of its own beside the project's, wave cubes and all, for a lab that plays (the Drone Lab). Its sound goes
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
   // samples(): the sample ROM and the neural cards too, once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
@@ -1107,6 +1127,7 @@ window.S88Web = {
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
+  wakeFrom,
   context: () => ctx,
   soundBuffer: () => buffer, // (ui/sound-buffer.js)
   latency, // (seconds from the engine to the ear)

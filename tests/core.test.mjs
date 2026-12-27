@@ -64,7 +64,7 @@ check(b.kind === 'choice' && b.opts[0] === '—' && b.value === 0, 'BASS: none f
 C.act('chord.bass', { p: 0, i: 0 }, b.opts.indexOf('E'));
 check(M.song.progs[0].chords[0].bass === 'E' && C.describe('chord.bass', { p: 0, i: 0 }).text === 'E', 'a bass note by its place (the command takes the note)');
 const n = C.describe('chord.beats', { p: 0, i: 0 });
-check(n.kind === 'number' && n.min === 0.25 && n.max === 64, 'LENGTH: a number, a quarter of a beat to 64');
+check(n.kind === 'number' && n.min === 0.25 && n.max === 64, 'LENGTH: a number, a quarter to 64');
 C.act('chord.beats', { p: 0, i: 0 }, 6);
 check(M.song.progs[0].chords[0].beats === 6, 'its length set');
 // what cannot run says why; what asks, asks the host (headless: no answer, nothing done)
@@ -76,7 +76,7 @@ C.act('prog.rename', { p: 0, value: 'VERSE' });
 check(M.song.progs[0].name === 'VERSE', 'and with one, renames');
 // the song's own values: TEMPO a number, KEY a choice
 const bpm = C.describe('song.bpm'); C.act('song.bpm', {}, 133);
-check(bpm.kind === 'number' && bpm.min === 1 && M.song.bpm === 133 && C.describe('song.bpm').text === '133', 'TEMPO: a number, set');
+check(bpm.kind === 'number' && bpm.min === M.BPM_MIN && M.song.bpm === 133 && C.describe('song.bpm').text === '133', 'TEMPO: a number, set');
 const key = C.describe('song.key'); C.act('song.key', {}, key.opts.indexOf('F#'));
 check(key.kind === 'choice' && C.describe('song.key').text === 'F#', 'KEY: a choice, set by its place');
 // undo is the kernel's, any surface's
@@ -99,9 +99,9 @@ check(dest && dest.id === 'LFO 2 RATE' && dest.t === t0, 'a control knows the de
 C.act('mod.modulate', { dst: dest.id, t: dest.t });
 check(A.routesTo(dest).length === 1 && ctx.S88State.U.page === 'mod', 'MODULATE: a route to it, and the host asked to show MOD');
 
-// ---- MIX and the desk by name: an insert added, its type and a setting by place, a group and a track sent to it,
-// an effect's type and its synced time, a level; a flat mix asks first (headless: no answer, nothing done)
-const mixes = C.all().filter(c => /^(mix|insert|fx|group|pad|track\.(level|pan|send|role|out|eq|width|phase))/.test(c.id)); check(mixes.length >= 50, 'MIX\'s and the desk\'s commands, in the core: ' + mixes.length);
+// ---- MIX and the desk by name: an insert added, its type and a setting by place, a bus and a track sent to it,
+// a send, a level; a flat mix asks first (headless: no answer, nothing done)
+const mixes = C.all().filter(c => /^(mix|insert|bus|pad|track\.(level|pan|send|role|out|eq|width|phase))/.test(c.id)); check(mixes.length >= 50, 'MIX\'s and the desk\'s commands, in the core: ' + mixes.length);
 const tm = 1, ia = { t: tm, slot: 0 }; C.act('insert.add', { t: tm, type: 'DRIVE' });
 check(A.inserts(M.song.tracks[tm]).length >= 1 && C.describe('insert.type', ia).text === A.inserts(M.song.tracks[tm])[0].type, 'an insert added, and its type described (' + C.describe('insert.type', ia).text + ')');
 const it = C.describe('insert.type', ia); C.act('insert.type', ia, it.opts.indexOf('COMPRESSOR'));
@@ -109,13 +109,12 @@ check(it.kind === 'choice' && A.inserts(M.song.tracks[tm])[0].type === 'COMPRESS
 const ip = C.describe('insert.param', Object.assign({ k: 0 }, ia)); C.act('insert.param', Object.assign({ k: 0 }, ia), 33);
 check(ip.kind === 'number' && A.inserts(M.song.tracks[tm])[0].p[0] === 33, 'an insert setting: a number, set');
 check(C.describe('insert.key', ia).kind === 'choice' && C.describe('insert.key', ia).opts[0] === 'ITSELF', 'a COMPRESSOR\'s KEY: ITSELF first');
-C.act('group.add'); const out = C.describe('track.out', { t: tm });
-check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MASTER' && out.opts[2] === 'A NEW GROUP', 'OUTPUT: the master, the group and a new one (' + out.opts.join(', ') + ')');
-C.act('track.out', { t: tm }, 1); check(M.song.tracks[tm].out === 1, 'a track sent to the group');
-const ft = C.describe('fx.type', { k: 1 }); C.act('fx.type', { k: 1 }, ft.opts.indexOf('ECHO'));
-check(M.song.fx[1].type === 'ECHO' && C.describe('fx.type', { k: 1 }).text === 'ECHO', 'EFFECT TYPE: ECHO by its place');
-if (!M.song.fx[1].sync) C.act('fx.sync', { k: 1 });
-const dv = C.describe('fx.div', { k: 1 }); check(dv.kind === 'choice' && dv.opts.length > 3, 'SYNCED TIME: a choice of ' + dv.opts.length);
+Doc.dispatch([{ op: 'set', path: ['buses'], value: [] }]); C.act('bus.add'); const out = C.describe('track.out', { t: tm });
+check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MASTER' && out.opts[2] === 'A NEW BUS', 'OUTPUT: the master, the bus and a new one (' + out.opts.join(', ') + ')');
+C.act('track.out', { t: tm }, 1); check(M.song.tracks[tm].out === 1, 'a track sent to the bus');
+C.act('bus.add', { type: 'ECHO' }); const sent = C.describe('track.send', { t: tm, k: 1 }); C.act('track.send', { t: tm, k: 1 }, 40);
+check(M.song.buses[1].inserts[0].type === 'ECHO' && sent.kind === 'number' && M.song.tracks[tm].sends[1] === 40, 'a bus with an ECHO on it, and a send to it: a number, set');
+const dv = C.describe('insert.param', { g: 1, slot: 0, k: 0 }); C.act('insert.param', { g: 1, slot: 0, k: 0 }, 2); check(M.song.buses[1].inserts[0].p[0] === 2, 'a setting of a bus\'s effect, by its place (' + dv.kind + ')');
 C.act('track.level', { t: tm }, 64); check(M.song.tracks[tm].level === 64 && C.describe('track.level', { t: tm }).kind === 'number', 'LEVEL: a number, set');
 C.act('mix.flat'); check(M.song.tracks.every(tr => tr.level === 80), 'FLAT MIX does not ask: undo puts the mix back');
 const sn = M.song.name; M.song.name = 'KEPT'; C.act('song.init'); check(M.song.name === 'KEPT', 'EMPTY SONG asks first: headless, nothing done'); M.song.name = sn;

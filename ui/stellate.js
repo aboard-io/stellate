@@ -2632,6 +2632,7 @@ const generators = () => { const W = /** @type {any} */ (typeof window !== 'unde
 const melody88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88Melody) || require('./generators/melody.js');
 /** the genres' dials (genre-dials.js) */
 const dials88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88GenreDials) || require('./genre-dials.js');
+const buses88 = () => (typeof window !== 'undefined' && window.S88SendsToBuses) || require('./os/doc/sends-to-buses.js');
 const names88 = () => (typeof window !== 'undefined' && window.S88Names) || require('./os/doc/names.js');
 // the engine's inserts (model.js M.INSERT_TYPES): COMPRESSOR and TRANSIENT when the mix engineer's land
 const insertNames = () => { const M = (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null; return M && M.INSERT_TYPES ? M.INSERT_TYPES.map(x => x.name) : []; };
@@ -3261,7 +3262,8 @@ function fxPackSong(out, g) {
   packDeEsser(out); packDubSurf(out, g); packWahTrem(out, g); packHarmonizer(out, g); packRotary(out, g); packVocoder(out, g); packExciter(out, g); packSpace(out, g);
   // the DSP-88's budget: what would push an insert off goes, the last added first
   const M = packM(), added = out.band.pack || [];
-  while (added.length && M && M.dspLoad && M.dspLoad(out).bypassed > 0) {
+  const buses = buses88().asBuses(/** @type {any} */ ({ fx: out.fx, groups: /** @type {any} */ (out).groups })).buses; // (its shared effects as the song will have them)
+  while (added.length && M && M.dspLoad && M.dspLoad(/** @type {any} */ ({ ...out, buses })).bypassed > 0) {
     const a = /** @type {{ t: number, type: string }} */ (added.pop()), tr = out.tracks[a.t], i = tr ? tr.inserts.findIndex(x => x && x.type === a.type) : -1;
     if (i >= 0) tr.inserts.splice(i, 1);
   }
@@ -4335,25 +4337,23 @@ function barsOfTrack(song, K, t, whole = false) {
   return out;
 }
 B.flatten = (song, t) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t);
-// The slots spaceSong emptied for one shared space, and each track's sends to them, put back (they were kept in
-// band.space before the slots moved: slot k is now B.BAND_SLOTS.indexOf(k)); the echo fed as the band feeds it. In place.
+// The effects spaceSong took away for one shared space, and each track's sends to them, put back on buses of their own. In place.
 /** @param {BandBuiltSong} out */
 function restoreSpace(out) {
-  const sp = out.band && out.band.space;
-  if (!sp || !Array.isArray(out.fx) || out.fx.length !== 3) return;
-  [1, 2].forEach((k, i) => {
-    const to = B.BAND_SLOTS.indexOf(k), f = /** @type {BandFx[]} */ (out.fx)[to];
-    if (sp.fx[i] && (!f || f.type === 'OFF')) /** @type {BandFx[]} */ (out.fx)[to] = clone(sp.fx[i]);
-    sp.was.forEach((w, t) => { const tr = out.tracks[t]; if (tr && Array.isArray(tr.sends) && !tr.sends[to]) tr.sends[to] = w[i]; });
+  const sp = out.band && out.band.space, Q = buses88(), list = out.buses;
+  if (!sp || !list) return;
+  sp.fx.forEach((f, i) => {
+    if (!f || !Q.NAMES[f.type] || list.length >= 16 || list.some(b => Q.kindOf(b) === (i ? 'colour' : 'echo'))) return;
+    const k = list.push({ name: Q.NAMES[f.type], level: f.ret || 0, inserts: [Q.effect(f, f.type)] }) - 1;
+    sp.was.forEach((w, t) => { const tr = out.tracks[t]; if (tr) { tr.sends = Array.from({ length: list.length }, (_, q) => (tr.sends || [])[q] || 0); tr.sends[k] = w[i] || 0; } });
   });
   delete out.band.space;
-  B.chainFx(out);
 }
 B.addMember = (song, o) => {
   o = o || {};
   const m = typeof o.role === 'number' ? o.role : ['drums', 'bass', 'keys', 'lead'].indexOf(String(o.role || 'drums').toLowerCase());
   if (m < 0) throw new Error('Choose drums, bass, keys or lead');
-  const out = /** @type {BandBuiltSong} */ (clone(song));   // (fromBand throws where it is not)
+  const out = /** @type {BandBuiltSong} */ (buses88().asBuses(clone(song)));   // (fromBand throws where it is not)
   const { K, form, H } = fromBand(out);
   let g = B.genre(o.genre || out.band.genre); if (g && !o.genre) g = B.rollGenre(g, out.band.seed >>> 0, out.band.takes);
   if (!g) throw new Error('no genre ' + o.genre);
@@ -4397,8 +4397,8 @@ B.addMember = (song, o) => {
   dress(out, t, m, g, gx, o);
   { const pr = out.band && out.band.produced; if (pr && pr.reverbScale < 1 && tr.sends) tr.sends[0] = Math.round(tr.sends[0] * pr.reverbScale); } // (the song's reverb budget)
   if (singleSpace(g)) tr.sends[1] = tr.sends[2] = 0;
-  if (Array.isArray(tr.sends) && tr.sends.length === 3) tr.sends = B.BAND_SLOTS.map(k => tr.sends[k]); // (written as the band writes them: to the song's slots, the reverb in C)
   if (!singleSpace(g)) restoreSpace(out); // (one shared space was for an acoustic ensemble: this member is not one)
+  { const Q = buses88(), list = out.buses || [], was = tr.sends || [], at = ['space', 'echo', 'colour'].map(kind => list.findIndex(b => Q.kindOf(b) === kind)); tr.sends = Q.sent(was, at, list.length); } // (written as the band writes them, the reverb first: to the song's buses)
   tr.follow = 'OFF'; // (written as it sounds over the song's chords)
   tr.cur = Math.max(0, mine.find(p => p >= 0) || 0);
   // every track's pattern per section (from the scenes the sections play), the new one's in: the scenes made again
@@ -4746,9 +4746,9 @@ function matchMixLanes(before, after) {
         else l.on = 0;
       }
       if (['CUTOFF', 'RESONANCE'].includes(l.dst) && src.patch?.filter && !tr.patch?.filter) l.on = 0;
-      const bus = /^(FX|SEND) ([ABC])/.exec(l.dst);
+      const bus = /^(FX|SEND) ([A-P])/.exec(l.dst);
       if (!bus) continue;
-      const i = 'ABC'.indexOf(bus[2]), a = before.fx?.[i]?.type, b = after.fx?.[i]?.type;
+      const i = 'ABCDEFGHIJKLMNOP'.indexOf(bus[2]), a = before.buses?.[i]?.inserts?.[0]?.type, b = after.buses?.[i]?.inserts?.[0]?.type;
       if (!a || a === b) continue;
       const sameDelay = ECHO_TYPES.includes(a) && !!b && ECHO_TYPES.includes(b);
       const sameSpace = packM()?.isReverbFx(a) && packM()?.isReverbFx(b);
@@ -4758,7 +4758,7 @@ function matchMixLanes(before, after) {
 }
 B.moreLike = (song0, o) => {
   o = o || {};
-  const song = clone(song0), a = clamp(+(/** @type {number} */ (o.amount)) || 0, 0, 100) / 100, seed = (/** @type {number} */ (o.seed) | 0) || 1;
+  const song = /** @type {BandBuiltSong} */ (buses88().asBuses(clone(song0))), a = clamp(+(/** @type {number} */ (o.amount)) || 0, 0, 100) / 100, seed = (/** @type {number} */ (o.seed) | 0) || 1;
   const to = String(o.genre || '').toUpperCase();
   if (!BY.has(to)) throw new Error('no genre ' + to);
   const src = B.inferGenre(song);
@@ -4833,6 +4833,8 @@ B.moreLike = (song0, o) => {
   /** @param {number} lv */
   const toEnd = lv => clamp(Math.round(lv * Math.pow(10, -gainEnd / 20) * 10) / 10, 1, 100); // (a target level into the song's domain)
   song.tracks.forEach((tr, t) => { if (mem[t] < 0 || gainEnd === gainNow) return; tr.level = clamp(Math.round(tr.level * Math.pow(10, (gainNow - gainEnd) / 20) * 10) / 10, 1, 100); });
+  // the sends' effects: its own in place of the ones that do the same work, or the tracks' sends to those there are
+  const ends = buses88().asBuses(T.R), sendsFlip = h01(seed, 23) < a, into = sendsFlip ? buses88().takeReturns(song, ends) : buses88().like(ends, song);
   song.tracks.forEach((tr, t) => {
     const m = mem[t]; if (m < 0) return;
     let rt = /** @type {BandTrack} */ (T.byM[m] >= 0 ? T.R.tracks[T.byM[m]] : null); if (!rt) return;   // (none: back)
@@ -4850,7 +4852,7 @@ B.moreLike = (song0, o) => {
       tr.level = toEnd(base.level * Math.pow(10, trimD / 20)); // (the new instrument at the target's level for it)
       tr.sound = rt.sound;
     } else if (sings && !voiceOp(rt.patch) && h01(seed, t, 11) < a && castable(tr.sound)) castVoice(tr.patch, B.vocalStyleFor(T.g, tr.sound), m === 3 ? 3 : 2, tr.sound); // (a singer the target has no singer for: its voice cast the target's way, section 27)
-    if (h01(seed, t, 12) < a) { tr.sends = clone(rt.sends); tr.inserts = clone(rt.inserts || []); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
+    if (h01(seed, t, 12) < a) { tr.sends = buses88().sent(ends.tracks[T.byM[m]].sends, into, (song.buses || []).length); delete tr.sendPre; tr.inserts = clone(rt.inserts || []); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
     if (h01(seed, t, 13) < a && !extra && tr.sound !== rt.sound) tr.level = Math.round(lerp(tr.level, toEnd(rt.level)) * 10) / 10; // (the member's other tracks keep their balance)
   });
   // ---- the song: tempo and swing between, the chords respelled, scale, effects, master
@@ -4867,7 +4869,6 @@ B.moreLike = (song0, o) => {
   const tScale = B.scaleOfGenre(tg.name) || 'MINOR', sScale = song.scale || 'MINOR', minorish = /** @param {string} s */ s => /MINOR|DORIAN|PHRYGIAN|HARMONIC|BLUES|PELOG/.test(s);
   if ((a >= 0.5 || (h01(seed, 22) < a && minorish(tScale) === minorish(sScale)))) B.modeShift(song, tScale);
   info.scale = song.scale;
-  if (h01(seed, 23) < a) { song.fx = clone(T.R.fx); if (T.R.fxOrder) song.fxOrder = clone(T.R.fxOrder); else delete song.fxOrder; B.chainFx(song); }
   song.mix = Object.assign({}, song.mix || {}, a >= 0.5 ? clone(T.R.mix || {}) : {});
   song.band = Object.assign({}, song.band || {}, { moreLike: info });
   if (!song.band.genre) song.band.genre = src.name;

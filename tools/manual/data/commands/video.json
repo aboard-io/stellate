@@ -551,7 +551,6 @@
    "notes": "The wide size takes the memory that `vid.echo` uses, so the echo is off with it.",
    "example": "vid.wide value=1",
    "see": [
-    "vid.social",
     "vid.fps",
     "vid.echo"
    ]
@@ -569,9 +568,7 @@
   "vid.sel": {
    "about": "Selects a layer, so that its settings are shown.",
    "example": "vid.sel ch=2",
-   "see": [
-    "vid.source"
-   ]
+   "see": []
   },
   "vid.clipLength": {
    "about": "Sets how many bars a scene stays on its layer. It moves the next cue of the layer, or adds a cue that takes the scene out.",
@@ -776,14 +773,6 @@
     "vid.cart"
    ]
   },
-  "vid.wipeSheet": {
-   "about": "Opens the sheet of all wipes to choose one for a cue.",
-   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\"\nvid.wipeSheet k=0",
-   "see": [
-    "vid.cueWipe",
-    "vid.wipeTry"
-   ]
-  },
   "vid.pulse": {
    "about": "Makes the whole picture a little brighter in time with the song.",
    "args": {
@@ -827,8 +816,7 @@
    "example": "vid.knob ch=1 j=2 value=120",
    "see": [
     "vid.preset",
-    "vid.random",
-    "vid.source"
+    "vid.random"
    ]
   },
   "vid.preset": {
@@ -852,14 +840,6 @@
     "vid.knob"
    ]
   },
-  "vid.source": {
-   "about": "Opens the settings and the ready-made looks of a layer's generator.",
-   "example": "vid.source ch=1",
-   "see": [
-    "vid.knob",
-    "vid.preset"
-   ]
-  },
   "vid.wipeTry": {
    "about": "Runs a wipe once over the picture, to see it. The song does not change.",
    "args": {
@@ -871,8 +851,7 @@
    },
    "example": "vid.wipeTry value=8",
    "see": [
-    "vid.cueWipe",
-    "vid.wipeSheet"
+    "vid.cueWipe"
    ]
   },
   "vid.kara": {
@@ -917,7 +896,6 @@
    "example": "vid.clipImport slot=1",
    "see": [
     "vid.clipTest",
-    "vid.clipFill",
     "vid.clip"
    ]
   },
@@ -942,16 +920,7 @@
    "about": "Selects a clip slot, so that its name, its note and its source are shown.",
    "example": "vid.clipPick slot=1",
    "see": [
-    "vid.clipName",
-    "vid.clipFill"
-   ]
-  },
-  "vid.clipFill": {
-   "about": "Opens the film library to choose a film for a clip slot.",
-   "example": "vid.clipFill slot=1",
-   "see": [
-    "vid.libPick",
-    "vid.libPut"
+    "vid.clipName"
    ]
   },
   "vid.clipName": {
@@ -1264,10 +1233,9 @@
    "ranges": {
     "value": "-2 to 371"
    },
-   "notes": "`vid.wipeSheet` shows all of them.",
+   "notes": "The table of wipes lists all of them.",
    "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\"\nvid.cueWipe k=0 value=8",
    "see": [
-    "vid.wipeSheet",
     "vid.wipeTry",
     "vid.cueBeats",
     "vid.wprog"
@@ -1312,33 +1280,11 @@
     "design.open"
    ]
   },
-  "vid.social": {
-   "about": "Frames the picture for the place where the film is shown.",
-   "args": {
-    "format": "\"16:9\" wide, \"9:16\" tall, \"1:1\" square or \"OFF\". \"16:9\" also sets the wide size of the picture."
-   },
-   "example": "vid.social format=\"9:16\"",
-   "see": [
-    "vid.wide"
-   ]
-  },
   "vid.render": {
    "about": "Makes a film file of the whole song with its picture. A second use stops it.",
    "notes": "The browser puts the file in its folder of downloads.",
    "example": "vid.render",
-   "see": [
-    "vid.social"
-   ]
-  },
-  "vid.photoCat": {
-   "about": "Chooses which group of photos the library shows.",
-   "args": {
-    "value": "The group, counted from 0."
-   },
-   "example": "vid.photoCat value=1",
-   "see": [
-    "vid.photoPick"
-   ]
+   "see": []
   },
   "vid.photoPick": {
    "about": "Selects a photo of the library, so that its card is shown.",
@@ -1612,7 +1558,7 @@
    ]
   },
   "film.link": {
-   "about": "Makes the film follow the music: it gets one scene for each section of the song, and a repeated section shares the picture of its scene.",
+   "about": "Fits a film with its own strip of scenes to the sections of the song: one scene for each section, in order. The film then follows the music.",
    "args": {
     "film": "A film to take the pictures from. Without it, the film the song has."
    },
@@ -1621,7 +1567,7 @@
    "notes": "The order and the lengths of the scenes are then the arrangement's. Change the section to change them.",
    "example": "film.load film={scenes:[{name:\"INTRO\",bars:4},{name:\"VERSE\",bars:8}]}\nfilm.link\nsay song.film.linked",
    "see": [
-    "film.own",
+    "film.reset",
     "film.load"
    ]
   },
@@ -1694,16 +1640,53 @@
     "film.set"
    ]
   },
-  "film.own": {
-   "about": "Gives a section a picture of its own, begun from the one its scene has, so that a change shows in this section only. Used again, it goes back to the scene's picture.",
+  "film.look": {
+   "about": "Gives the whole film another look: other pictures, colours and letters in every scene, by the rules of the look. The same look again, or none, gives other pictures in it. What was changed by hand stays.",
    "args": {
-    "on": "`true` makes the picture its own, `false` goes back to the scene's. Without it, the command switches."
+    "look": "The look: `CITY`, `MACHINE`, `REEL`, `ROAD`, `WILD`, `SPACE`, `LIGHT` or `TAPE`.",
+    "seed": "Which pictures of the look, from 0. The same number gives the same film."
+   },
+   "changes": "the look of the film",
+   "example": "film.look look=\"SPACE\" seed=0\nsay song.film.look",
+   "see": [
+    "film.reset",
+    "film.words"
+   ]
+  },
+  "film.words": {
+   "about": "Sets what stands over the start of the film and over its end. Without them, both are the name of the song. Empty text takes the words away.",
+   "args": {
+    "title": "The words at the start.",
+    "end": "The words at the end."
    },
    "needs": "a film that follows the music",
-   "changes": "the picture of the section",
-   "example": "film.load film={scenes:[{name:\"INTRO\",bars:4},{name:\"VERSE\",bars:8}]}\nfilm.link\nfilm.own i=0\nsay song.sections[0].picture.name",
+   "changes": "the words of the film",
+   "example": "film.words title=\"HELLO\" end=\"GOOD NIGHT\"\nsay song.film.end",
    "see": [
-    "film.link"
+    "film.look"
+   ]
+  },
+  "film.shape": {
+   "about": "Makes the film wide, upright or square. All the pictures and words fit themselves to it.",
+   "args": {
+    "shape": "`WIDE` for a screen, `TALL` for a phone held upright, or `SQUARE`."
+   },
+   "changes": "the shape of the film",
+   "example": "film.shape shape=\"TALL\"\nsay song.film.shape",
+   "see": [
+    "film.look"
+   ]
+  },
+  "film.reset": {
+   "about": "Takes back all that was changed by hand in one scene, or in one thing of it, so that it is as the film was made.",
+   "args": {
+    "id": "The thing. Without it, the whole scene goes back."
+   },
+   "needs": "a film that follows the music, and a change in the scene",
+   "changes": "the picture of the section",
+   "example": "film.put i=0 thing={kind:\"RING\",name:\"Ring\"}\nfilm.reset i=0",
+   "see": [
+    "film.look"
    ]
   },
   "film.layer": {
@@ -1799,6 +1782,16 @@
    "example": "film.load film={scenes:[{name:\"INTRO\",bars:4},{name:\"VERSE\",bars:8}]}\nfilm.put i=0 thing={kind:\"TEXT\",name:\"Title\",text:\"HELLO\",layer:0}\nfilm.thingSwap i=0 id=0 thing={kind:\"RING\",name:\"Ring\"}\nsay song.film.scenes[0].objects[0].kind",
    "see": [
     "film.thingSet"
+   ]
+  },
+  "film.spread": {
+   "about": "Gives the colour and the effects of one thing to every picture on its layer, through the whole film. Each scene keeps its own picture.",
+   "needs": "a thing in the scene",
+   "changes": "the film or the pictures of the sections",
+   "example": "film.put i=0 thing={kind:\"VSE\",gen:\"plasma\",name:\"Plasma\",layer:3}\nfilm.spread i=0 id=0",
+   "see": [
+    "film.grade",
+    "film.fx"
    ]
   },
   "film.fx": {

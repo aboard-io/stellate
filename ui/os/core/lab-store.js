@@ -101,7 +101,7 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
     },
     push(/** @type {any} */ is) {
       const w = own(); if (w) { w.changed(is); return []; }
-      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const last = key, m = merge(list), D = root.S88Doc; D.begin(m === last); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(true); } was = raw(id, track()); return list;
+      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const m = merge(list), D = root.S88Doc; D.begin(); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(); } was = raw(id, track()); return list;
     },
     stop() { if (doc) { const i = doc.listeners.indexOf(heard); if (i >= 0) doc.listeners.splice(i, 1); } },
   };

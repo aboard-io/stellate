@@ -9,8 +9,8 @@
 (function (root) {
 'use strict';
 
-const GW = 1280; // what comes out, and what a film is exported at (the stage's own coordinates are 384 x 216)
-const GH = 720;
+let GW = 1280; // what comes out, and what a film is exported at (setSize: a film can be upright)
+let GH = 720;
 const VSE_W = 512; // Supersampled 16:9 native GPU VSE-88 generator resolution
 const VSE_H = 288;
 
@@ -1094,7 +1094,6 @@ async function initWebGPU() {
       format: 'rgba8unorm',
       usage,
     });
-    const pp = [0, 1, 2, 3].map(() => makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT));
 
     const vertMod = device.createShaderModule({ code: WGSL_VERT });
     const compMod = device.createShaderModule({ code: WGSL_COMP });
@@ -1113,7 +1112,19 @@ async function initWebGPU() {
       primitive: { topology: 'triangle-list' },
     });
 
-    const ppViews = pp.map(t => t.createView());
+    // the afterglow's pictures, and what reads them, at the size that comes out
+    let pp = /** @type {any[]} */ ([]), ppViews = /** @type {any[]} */ ([]), postBGs = /** @type {any[]} */ ([]);
+    const rooms = () => {
+      for (const t of pp) t.destroy();
+      pp = [0, 1, 2, 3].map(() => makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT));
+      ppViews = pp.map(t => t.createView());
+      postBGs = ppViews.map(view => device.createBindGroup({
+        layout: postPipe.getBindGroupLayout(0),
+        entries: [{ binding: 0, resource: { buffer: uniformBuf } }, { binding: 1, resource: sampler }, { binding: 2, resource: view }],
+      }));
+      return { ppViews, postBGs };
+    };
+    rooms();
 
     // the two pictures it is given, at the size the stage is drawn at now (which the engine changes to keep up)
     const inputs = (w, h) => {
@@ -1131,14 +1142,6 @@ async function initWebGPU() {
       }));
       return { texA, texB, compBGs, w, h };
     };
-    const postBGs = [0, 1, 2, 3].map(srcIdx => device.createBindGroup({
-      layout: postPipe.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: { buffer: uniformBuf } },
-        { binding: 1, resource: sampler },
-        { binding: 2, resource: ppViews[srcIdx] },
-      ],
-    }));
 
     // Dedicated native WebGPU VSE-88 generator canvas (shares device, 512x288 HD)
     let vseCanvas = null, vseCtx = null, vseUniformBuf = null, vsePipe = null, vseBG = null;
@@ -1193,7 +1196,7 @@ async function initWebGPU() {
 
     S.canvas = canvas;
     S.gpu = {
-      device, format, ctx, vertMod, uniformBuf, inputs, now: inputs(384, 216), pp, ppViews, compPipe, postPipe, postBGs,
+      device, format, ctx, vertMod, uniformBuf, inputs, now: inputs(384, 216), rooms, ppViews, compPipe, postPipe, postBGs,
       vseCanvas, vseCtx, vseUniformBuf, vsePipe, vseBG,
       pixCache: new Map(), pixBGL, pixPipeLayout, pixUniformBuf,
       pixPalTex, pixPalView: pixPalTex.createView(),
@@ -1412,6 +1415,30 @@ function resetTrails() {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
+}
+
+/** the size that comes out */
+function setSize(w, h) {
+  if (w === GW && h === GH) return;
+  GW = w;
+  GH = h;
+  if (!S.canvas) return;
+  S.canvas.width = w;
+  S.canvas.height = h;
+  if (S.backend === 'WEBGPU' && S.gpu) {
+    const g = S.gpu;
+    Object.assign(g, g.rooms());
+    g.now.texA.destroy();
+    g.now.texB.destroy();
+    g.now = g.inputs(384, 216);
+  } else if (S.backend === 'WEBGL2' && S.gl) {
+    const gl = S.gl.gl;
+    for (const t of S.gl.ppTex) {
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+  }
+  resetTrails();
 }
 
 function composeFrame(canvasA, canvasB, params) {
@@ -1989,7 +2016,7 @@ function getInfo() {
 }
 
 root.S88VideoGPU = {
-  GW, GH, VSE_W, VSE_H,
+  get GW() { return GW; }, get GH() { return GH; }, setSize, VSE_W, VSE_H,
   VSE_GEN_MAP,
   ensureInit,
   get ready() { return ensureInit(); },

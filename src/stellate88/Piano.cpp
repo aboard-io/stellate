@@ -1355,7 +1355,13 @@ OpenKey openKey(int key, const Settings& in) {
         o.h2 = s88m::pow(10., offset(4) / 20);
         o.h3 = s88m::pow(10., offset(5) / 20);
     }
-    const Key d = o.key = design(key, s);
+    o.key = design(key, s);
+    { // (as many strings as a concert grand has: one to A0..E1, two to F1..A1, three above. The bridge takes as much of them as was fitted)
+        const int S = key <= OPEN_ONE ? 1 : key <= OPEN_TWO ? 2 : 3;
+        o.key.eps *= double(o.key.strings) / S;
+        o.key.strings = S;
+    }
+    const Key d = o.key;
     const int S = d.strings;
     o.f0 = 440 * s88m::pow(2.0, (key - 69) / 12. + d.cents / 1200) / std::sqrt(1 + d.B);
     o.mass = d.T / (4 * d.L * d.L * o.f0 * o.f0) * d.L / 2;

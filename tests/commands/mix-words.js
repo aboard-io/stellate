@@ -24,7 +24,7 @@ module.exports = (H, assert) => {
     assert(A.kickOf(M.song));
   });
   T['mix words: no command is about something undefined'] = () => {
-    for (const id of ['track.send', 'fx.param', 'mod.modulate', 'mod.remove', 'group.level']) assert(!/undefined|NaN/.test(C.help.about(id).doc + C.help.about(id).label), C.help.about(id).doc);
+    for (const id of ['track.send', 'insert.param', 'mod.modulate', 'mod.remove', 'bus.level']) assert(!/undefined|NaN/.test(C.help.about(id).doc + C.help.about(id).label), C.help.about(id).doc);
   };
   return T;
 };

@@ -46,7 +46,7 @@ struct Put {
     template <class F> void each(F&& f) const {
         const Gear& g = kind->gear;
         const float r = g.step > 0 ? rim() : 0;
-        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], g.rim >> i & 1 ? arm() : 0.f);
+        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], i < 32 && (g.rim >> i & 1) ? arm() : 0.f);
         if (g.step > 0) f(Solid(Solid::CYLINDER, 0, 0, 0, std::max(0.5f, r - 0.15f), g.high), 0.f);
     }
 };
@@ -96,8 +96,9 @@ public:
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
-    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its two pedals, 0..1
+    uint32_t down[4] = {};               // the track's keys that are down, a bit each, and its three pedals
     float pedal = 0, soft = 0;
+    bool sostenuto = false;
     int chosen = -1;                     // whose they are: the thing the notes go to
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
@@ -227,6 +228,50 @@ public:
         if (thing[at]) thing[at]->wetted(*this, grams);
         self = was;
         return true;
+    }
+
+    // ---- a blow (Blow): whose highest roof is under it, or, when it goes along the table, whose side it meets
+    int under(Vec p, bool along = false) const {
+        int at = -1;
+        float top = -1;
+        Loose q; q.at = p; q.r = 1.5f;
+        for (int i = 0; i < things; ++i) {
+            if (i == self || !put[i].kind) continue;
+            if (along) { const float d = put[i].touch(q).depth; if (d > 0 && d > top) { top = d; at = i; } continue; }
+            const Vec l = put[i].local({ p.x, p.y, 0 });
+            put[i].each([&](const Solid& part, float out) {
+                const float h = part.roof(l - Vec { out, 0, 0 });
+                if (h > top) { top = h; at = i; }
+            });
+        }
+        return !along && top < p.z ? -1 : at; // (it does not reach down so far)
+    }
+    // the slot of what was hit, -1 for the table or the air
+    int blow(Blow b) {
+        b.from = self;
+        const bool along = std::fabs(b.way.z) < 0.7f;
+        const int at = under(b.at, along), was = self, deep_ = deep;
+        if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
+        self = at;
+        if (!thing[at]->struck(*this, b)) {
+            if (b.with != WRENCH) {
+                Loose q; // (as if so much had fallen there. Not so small that it could fall in)
+                q.on = 1; q.from = was; q.at = b.at; q.r = std::max(1.4f, b.wide * 0.5f); q.grams = std::min(b.grams, 60.f); q.v = b.way * b.speed;
+                float roof = b.at.z;
+                const Vec l = put[at].local({ b.at.x, b.at.y, 0 });
+                put[at].each([&](const Solid& part, float out) { roof = std::max(roof, part.roof(l - Vec { out, 0, 0 })); });
+                if (!along) q.at.z = roof + q.r * 0.5f;
+                thing[at]->meets(*this, q);
+                thing[at]->knocked(*this, std::min(1.f, b.grams * b.speed / 150000));
+            }
+        }
+        self = was; deep = deep_;
+        return at;
+    }
+    // where what stands at `near` is hit for a note. false: nothing there, or it has no notes
+    bool spot(int note_, Vec near, Vec& at) const {
+        const int i = under({ near.x, near.y, 0 });
+        return i >= 0 && thing[i] && thing[i]->spot(*this, i, note_, at);
     }
 
     // ---- what falls: gives it away for good. False where sixteen are already loose

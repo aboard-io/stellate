@@ -10,7 +10,8 @@ module.exports = (H, assert) => {
     try {
       await C.exec('song.init', {}, { confirmed: true });
       const from = { master: { bloom: 40 }, scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [] }] };
-      one('film.put', { i: 0, thing: words, from }, () => { assert.strictEqual(film().master.bloom, 40, 'begun from the film shown'); assert.strictEqual(film().scenes[0].objects[0].text, 'HELLO'); });
+      one('film.load', { film: from }, () => assert.strictEqual(film().master.bloom, 40));
+      one('film.put', { i: 0, thing: words }, () => { assert.strictEqual(film().scenes[0].objects[0].text, 'HELLO'); });
       const id = film().scenes[0].objects[0].id;
       one('film.thingDup', { i: 0, id }, () => { const l = film().scenes[0].objects; assert.strictEqual(l.length, 2); assert.notStrictEqual(l[1].id, id); assert.strictEqual(l[1].start.x, 56); });
       one('film.thingOrder', { i: 0, id, dir: 1 }, () => assert.strictEqual(film().scenes[0].objects[1].id, id));
@@ -30,37 +31,67 @@ module.exports = (H, assert) => {
       one('film.move', { i: 1, to: 0 }, () => assert.strictEqual(film().scenes[0].name, 'TWO'));
       one('film.dup', { i: 1 }, () => { const l = film().scenes; assert.strictEqual(l.length, 3); assert.notStrictEqual(l[2].id, l[1].id); assert.notStrictEqual(l[2].objects[0].id, l[1].objects[0].id); });
       one('film.remove', { i: 2 }, () => assert.strictEqual(film().scenes.length, 2));
-      assert(!C.when('film.own', { i: 0 }) && !C.when('film.remove', { i: 7 }));
+      assert(!C.when('film.reset', { i: 0 }) && !C.when('film.remove', { i: 7 }));
     } finally { Doc.load(start); }
   };
-  T['film: following the music: a repeat shares the picture, a section can have its own'] = async () => {
-    const start = V.clone(M.song), S = () => /** @type {any} */ (M.song);
+  T['film: worked out from the song: a scene for each section, and it follows what the song does'] = async () => {
+    const start = V.clone(M.song), S = () => /** @type {any} */ (M.song), F = A.film, shots = () => F.shots(S(), {}), of = i => shots()[i];
     try {
-      await C.exec('song.init', {}, { confirmed: true });
-      if (!S().sections.length) C.exec('section.append', { i: 0 });
-      C.exec('section.ghost', { k: 0 }); const n = S().sections.length, k = S().scenes.findIndex(x => x.id === S().sections[0].scene);
-      one('film.link', { film: { scenes: [{ name: 'A', objects: [words] }, { name: 'B', objects: [] }] } }, () => { assert.strictEqual(film().linked, true); assert.strictEqual(S().scenes[k].picture.name, 'A'); assert(S().sections.every(x => x.entrance)); });
-      one('film.thingSet', { i: 1, id: 0, set: { text: 'BOTH' } }, () => assert.strictEqual(S().scenes[k].picture.objects[0].text, 'BOTH'));
-      one('film.own', { i: 1 }, () => assert.strictEqual(S().sections[1].picture.objects[0].text, 'BOTH'));
-      one('film.thingSet', { i: 1, id: 0, set: { text: 'ONCE' } }, () => assert.deepStrictEqual([S().scenes[k].picture.objects[0].text, S().sections[1].picture.objects[0].text], ['BOTH', 'ONCE']));
-      one('film.change', { i: 1, set: { mode: 'ZOOM' } }, () => assert.deepStrictEqual([S().sections[1].entrance.mode, S().sections[0].entrance.mode === 'ZOOM'], ['ZOOM', false]));
-      one('film.set', { i: 0, set: { name: 'CHORUS' } }, () => assert.strictEqual(S().scenes[k].name, 'CHORUS'));
-      one('film.add', { i: 0 }, () => { assert.strictEqual(S().sections.length, n + 1); assert.notStrictEqual(S().sections[1].scene, S().sections[0].scene); });
+      const make = async g => { await C.exec('song.load', { song: JSON.parse(JSON.stringify(await A.bandMake(g, 4))), fresh: true }, { confirmed: true }); return JSON.stringify(shots()); };
+      const country = await make('COUNTRY'), house = await make('HOUSE'), n = S().sections.length;
+      assert.notStrictEqual(house, country, 'another song, another film'); assert.strictEqual(shots().length, n); assert(shots().every(x => x.why && x.objects.length), 'each says why');
+      assert(!film(), 'nothing is kept of it'); assert.strictEqual(await make('HOUSE'), house, 'the same song, the same film');
+      const drop = F.parts(S()).find(p => p.kind === 'PEAK').from, id = 'shot1', look = () => S().film.look;
+      assert(of(drop).objects.some(o => (o.patch || []).some(r => r.pad != null)), 'it jumps with the kick');
+      one('film.thingSet', { i: drop, id, set: { start: { x: 30 } } }, () => { assert.deepStrictEqual(Object.keys(S().sections[drop].picture.mine.things), [id], 'only what was changed is kept'); assert.strictEqual(of(drop).objects.find(o => o.id === id).start.x, 30); });
+      one('film.put', { i: drop, thing: words }, () => assert(of(drop).objects.some(o => o.text === 'HELLO')));
+      one('film.thingRemove', { i: drop, id: 'ring' }, () => assert(!of(drop).objects.some(o => o.id === 'ring')));
+      const was = of(drop).objects.find(o => o.id === 'shot2').clip;
+      one('film.look', { look: 'SPACE' }, () => { assert.strictEqual(look(), 'SPACE'); const l = of(drop).objects; assert(l.some(o => o.text === 'HELLO') && !l.some(o => o.id === 'ring') && l.find(o => o.id === id).start.x === 30, 'a hand\'s changes stay'); assert.notStrictEqual(l.find(o => o.id === 'shot2').clip, was); });
+      const seed = S().film.seed; one('film.look', {}, () => assert.deepStrictEqual([look(), S().film.seed], ['SPACE', seed + 1], 'other pictures in the same look'));
+      one('film.change', { i: 1, set: { mode: 'ZOOM' } }, () => assert.strictEqual(of(1).trans.mode, 'ZOOM'));
+      one('film.words', { title: 'ONE', end: '' }, () => { assert.strictEqual(of(0).objects.find(o => o.id === 'title').text, 'ONE'); assert(!of(n - 1).objects.some(o => o.id === 'last'), 'no words, none there'); });
+      one('film.shape', { shape: 'TALL' }, () => assert.strictEqual(S().film.shape, 'TALL'));
+      C.exec('section.copy', { k: drop - 1 }); assert.strictEqual(shots().length, n + 1); assert(of(drop + 1).objects.some(o => o.text === 'HELLO'), 'a scene goes with its section');
+      const k = S().tracks.length - 1, r = { track: k, signal: 'FALL', port: 'SCALE', amount: 30 }; C.exec('film.thingSet', { i: 2, id, set: { patch: [r] } }); C.exec('track.move', { from: k, to: 0 }, {}); const p = of(2).objects.find(o => o.id === id).patch[0]; assert.strictEqual(S().tracks[p.track].name, V.clone(S().tracks[p.track]).name);
+      C.exec('section.copy', { k: drop - 1 }); one('film.reset', { i: 2 }, () => assert.strictEqual(S().sections[2].picture, null));
       assert(!C.when('film.dup', { i: 0 }) && /section/.test(C.whyNot('film.dup', { i: 0 })), 'its order is the arrangement\'s');
     } finally { Doc.load(start); }
   };
-  T['film: a clip a short section shows a part of keeps its length'] = async () => {
+  T['film: what a hand did is still there in another look, and when parts are put in or made longer'] = async () => {
+    const start = V.clone(M.song), S = () => /** @type {any} */ (M.song), F = A.film, of = i => F.shotAt(S(), i), at = (i, id) => of(i).objects.find(o => o.id === id);
+    try {
+      await C.exec('song.load', { song: JSON.parse(JSON.stringify(await A.bandMake('HOUSE', 4))), fresh: true }, { confirmed: true });
+      const drop = F.parts(S()).find(p => p.kind === 'PEAK').from, ring = S().sections.findIndex((_, i) => at(i, 'ring'));
+      const font = at(0, 'title').font; C.exec('film.thingSet', { i: 0, id: 'title', set: { font } }); // (said, though it was so)
+      const slow = S().sections.findIndex((_, i) => i > drop && at(i, 'shot1')?.kind === 'CLIP'), clip = at(slow, 'shot1').clip; C.exec('film.rate', { i: slow, id: 'shot1', rate: .5 });
+      const patch = [{ track: 0, pad: 0, signal: 'FALL', port: 'SCALE', amount: 42 }]; C.exec('film.thingSet', { i: ring, id: 'ring', set: { patch } });
+      C.exec('film.look', { look: 'SPACE' }); assert.deepStrictEqual([at(0, 'title').font, at(slow, 'shot1').clip, at(slow, 'shot1').rate, at(ring, 'ring').patch[0].amount], [font, clip, .5, 42]);
+      one('film.reset', { i: slow, id: 'shot1' }, () => assert.notStrictEqual(at(slow, 'shot1').clip, clip)); assert(at(ring, 'ring').patch[0].amount === 42);
+      C.exec('section.copy', { k: drop }); assert.strictEqual(at(ring + 1, 'ring').patch[0].amount, 42, 'the ring stays where a hand changed it');
+      C.exec('film.thingRemove', { i: ring + 1, id: 'ring' }); assert(!at(ring + 1, 'ring'));
+      // (one colour for the film, and each scene keeps its own picture)
+      const pics = () => S().sections.map((_, i) => of(i).objects.filter(o => o.layer === 3).map(o => o.clip || o.photo || o.gen).join()), was = pics(); C.exec('film.grade', { i: 1, id: 'shot1', set: { warm: 40 } });
+      one('film.spread', { i: 1, id: 'shot1' }, () => { assert.deepStrictEqual(pics(), was); assert(S().sections.every((_, i) => of(i).objects.filter(o => o.layer === 3).every(o => o.grade.warm === 40))); });
+      C.exec('film.look', { look: 'ROAD' }); assert(pics().filter((x, i) => x !== was[i]).length > 5, 'the pictures are the look\'s'); assert(at(drop, 'shot1').grade.warm === 40);
+      assert.match(C.whyNot('film.thingSet', { i: 0, id: 'title', set: { font: 'FAT' } }), /WIDE/); assert.match(C.whyNot('film.fx', { i: 1, id: 'shot1', slot: 9, type: 'TAPE' }), /free one on shot1 is 0/);
+    } finally { Doc.load(start); }
+  };
+  T['film: the two examples write a song and its film: wide with two pictures chosen, and half a minute upright'] = async () => {
+    const read = f => require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/' + f + '.spl'), 'utf8'), W = window, F = W.S88App.film;
+    for (const [f, shape, end] of [['night-shift', undefined, 'HOME BY SUNRISE'], ['half-minute', 'TALL', 'THAT WAS IT']]) {
+      const r = await W.S88Spl.run(read(f), W.S88App.splHost); assert(r.ok, r.error); const s = W.S88.song, l = s.sections.map((_, i) => F.shotAt(s, i));
+      assert.strictEqual(s.film.shape, shape); assert(l.every(q => q.why && q.objects.length)); assert(l.at(-1).objects.some(o => o.text === end)); assert.deepStrictEqual(W.S88Schema.validate(s), []);
+      const secs = s.sections.reduce((n, x) => n + x.bars, 0) * 240 / s.bpm; if (shape) assert(Math.abs(secs - 30) < 1.5, secs + ' s'); else assert.strictEqual(s.sections.filter(x => x.picture).length, 1);
+    }
+  };
+  T['film: a strip of its own is fitted to the parts, and a look takes its place'] = async () => {
     const start = V.clone(M.song), S = () => /** @type {any} */ (M.song);
     try {
-      await C.exec('song.init', {}, { confirmed: true });
-      if (!S().sections.length) C.exec('section.append', { i: 0 });
-      C.exec('section.ghost', { k: 0 });
-      const O = window.S88Ops; // two sections with one scene, the second twice as long
-      Doc.dispatch([O.set(['sections', 0, 'bars'], 4), O.set(['sections', 0, 'repeat'], 1), O.set(['sections', 1, 'bars'], 8), O.set(['sections', 1, 'repeat'], 1)]);
-      C.exec('film.link', { film: { scenes: [{ name: 'A', objects: [{ ...words, at: 14, len: 4 }] }] } });
-      const o = () => A.film.shotAt(S(), 1).objects[0];
-      one('film.place', { i: 0, id: 0, layer: 2 }, () => assert.deepStrictEqual([o().at, o().len, o().layer], [14, 4, 2]));
-      one('film.place', { i: 0, id: 0, at: 4 }, () => assert.deepStrictEqual([o().at, o().len], [4, 4]));
+      await C.exec('song.init', {}, { confirmed: true }); if (!S().sections.length) C.exec('section.append', { i: 0 }); C.exec('section.ghost', { k: 0 });
+      one('film.link', { film: { scenes: [{ name: 'A', objects: [words] }, { name: 'B', objects: [] }] } }, () => { assert.strictEqual(film().linked, true); assert.strictEqual(S().sections[0].picture.name, 'A'); assert(S().sections.every(x => x.entrance)); });
+      one('film.place', { i: 0, id: 0, layer: 2 }, () => assert.strictEqual(A.film.shotAt(S(), 0).objects[0].layer, 2));
+      one('film.look', { look: 'ROAD' }, () => assert(S().sections.every(x => !x.picture && !x.entrance)));
     } finally { Doc.load(start); }
   };
   return T;

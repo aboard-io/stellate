@@ -7,6 +7,8 @@
 const Plan = W.S88SurfacePlan, M = W.S88, msg = W.S88L10n.t, S = () => M.song;
 /** the colours of the tracks, by the names they have in the plug-in */ const COLORS = 8;
 const ink = t => 'track' + t % COLORS;
+/** and of a bus, which has one of them by its name (M.COLORS) */
+const busInk = i => { const at = ['YELLOW', 'ORANGE', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK', 'RED'].indexOf(window.S88.song.buses[i].color); return at < 0 ? 'faint' : 'track' + at; };
 /** the most marks that one lane has. A track with more notes shows them joined where they nearly touch */ const MARKS = 1500;
 const trackOf = id => Number(/^t(\d+)/.exec(id)[1]);
 const busy = x => !!x && x.type !== 'OFF';
@@ -38,7 +40,7 @@ const layouts = {
     name: 'Song', small: 'keep', fits: () => false,
     place(l, box) {
       const at = planned(box), { across } = at, gap = Math.min(at.each * .05, box.w * .002);
-      const shared = l.filter(t => /^(bus|group)\d/.test(t.id)), lane = y => ({ x: across.song[0], y: y[0], w: across.song[1], h: y[1] });
+      const shared = l.filter(t => /^bus\d/.test(t.id)), lane = y => ({ x: across.song[0], y: y[0], w: across.song[1], h: y[1] });
       return l.map(t => {
         if (t.kind === 'track') return inset({ x: 0, y: at.rows[trackOf(t.id)][0], w: box.w, h: at.each }, 0, gap);
         if (Plan.LANES.includes(t.id)) return inset(lane(at.over[Plan.LANES.indexOf(t.id)]), 0, gap * .6);
@@ -53,7 +55,7 @@ const layouts = {
         // (all of the mixer is behind the name of its column)
         if (t.id === 'mix') return inset({ x: col[0], y: at.over.at(-1)[0], w: col[1], h: at.over.at(-1)[1] }, gap);
         if (t.id === 'master') return inset({ x: col[0], y: at.tracks[0], w: col[1], h: at.tracks[1] }, gap * 2, gap);
-        // (a line goes by at the foot of the shared effects, from the tracks to the master, and down the gap at their left)
+        // (a line goes by at the foot of the buses, from the tracks to the master, and down the gap at their left)
         const [x, w] = across.shared, high = at.tracks[1] * .94 / shared.length, i = shared.indexOf(t);
         const [left, wide] = plan().head ? [.13, .83] : [.2, .74];
         return inset({ x: x + w * left, y: at.tracks[0] + high * i, w: w * wide, h: high }, 0, gap);
@@ -259,10 +261,10 @@ function soundOf(tr, is) {
 const doing = new WeakMap();
 const asked = new WeakMap();
 /** the pictures of all of these are there, or have been waited for long enough: until then each has its mark */
-const shownAll = l => l.every(([x, color, send]) => effectPicture(x, color, send) || performance.now() - asked.get(x) > 4000);
-function effectPicture(x, color, send, wide = 0) {
+const shownAll = l => l.every(([x, color]) => effectPicture(x, color) || performance.now() - asked.get(x) > 4000);
+function effectPicture(x, color, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
-  const draw = w => W.S88FxPictures.image({ song: S, get: () => x, send }, w, w * .6, changed);
+  const draw = w => W.S88FxPictures.image({ song: S, get: () => x }, w, w * .6, changed);
   const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
   const at = doing.get(x);
   if (at) return sharp(at, [150, 300, 600], wide, make);
@@ -283,8 +285,8 @@ const GLYPHS = {
   snap: 'M3 18h6v-6h6V6h6', dip: 'M2 5h5l5 15 5-15h5', loudness: 'M3 12h2M8 7v10M12 3v18M16 7v10M19 12h2',
 };
 const marked = new Map();
-function mark(x, color, send) {
-  const kind = W.S88FxMeasure.kindOf({ ...x, send }), key = kind + color;
+function mark(x, color) {
+  const kind = W.S88FxMeasure.kindOf(x), key = kind + color;
   return addressed(key, marked, () => image(`<path d="${GLYPHS[kind] || GLYPHS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
     stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"></path>`, 72, 72, '', '', '0 0 24 24'));
 }
@@ -317,23 +319,22 @@ function even(pen, id) {
   return { ...one, ...Object.fromEntries(['rect', 'line', 'text', 'wrap', 'sign', 'image', 'sheet', 'measure', 'base'].map(q => [q, call(q)])) };
 }
 /** An effect as a card: its picture, and its name in one line or two under it. All of the effects of the tracks have as many lines as
- * the longest of their names takes, and so have those that are shared: so all have the same picture or mark, and all a name or none */
-function planOf(pen, x, w, high, send) {
+ * the longest of their names takes, and so have those of the buses: so all have the same picture or mark, and all a name or none */
+function planOf(pen, x, w, high, bus) {
   const h = high - Near.footOf(w, high), name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' };
-  const kind = (send ? S().fx.map((q, i) => [q, SHARED, true]) : S().tracks.flatMap((tr, t) => (tr.inserts || []).map(q => [q, g.color(t)])))
+  const kind = (bus ? S().buses.flatMap((b, i) => (b.inserts || []).map(q => [q, g.busColor(i)])) : S().tracks.flatMap((tr, t) => (tr.inserts || []).map(q => [q, g.color(t)])))
     .filter(([q]) => busy(q));
   // (one of them cannot have its whole name: then the pictures are alone, and all have their names a little nearer)
   const rows = h < 40 ? 0 : rowsOf(pen, kind.map(([q]) => g.nice(q.type)), w - 6, h >= 56 ? 2 : 1, look), foot = rows * 14 + (rows ? 2 : 0);
   const room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
   return { h, name, look, kind, rows, foot, wide, top };
 }
-const SHARED = '#555a60';
-function card(pen, x, color, box, { send = false, plate = true } = {}) {
-  const { x: x0, y, w } = box, { h, name, look, kind, rows, foot, wide, top } = planOf(pen, x, w, box.h, send);
+function card(pen, x, color, box, { bus = false, plate = true } = {}) {
+  const { x: x0, y, w } = box, { h, name, look, kind, rows, foot, wide, top } = planOf(pen, x, w, box.h, bus);
   if (plate) pen.rect(x0, y, w, box.h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
-  const src = shownAll(kind) && effectPicture(x, color, send, wide);
+  const src = shownAll(kind) && effectPicture(x, color, wide);
   const small = src && wide >= READS ? 0 : Math.min(w - 2, 22, h - 4);
-  if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
+  if (small >= 5) pen.image(mark(x, color), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
   else if (src) pen.image(src[0], x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name, src[1]);
   if (!rows) return;
   // (it begins where its picture does, if there is room for it there)
@@ -514,7 +515,7 @@ const pictured = {
     pen.rect(0, pen.h / 2 - 1, pen.w, 2, { fill: 'half' + t % COLORS });
     l.forEach((x, i) => card(pen, x, g.color(t), { x: i * (w + gap), y: 0, w, h: pen.h }));
   },
-  /** a channel: how loud, and nearer, where from left to right and how much goes to each shared effect */
+  /** a channel: how loud, and nearer, where from left to right and how much goes to each bus */
   strip(pen, thing) {
     const t = trackOf(thing.id), tr = S().tracks[t], long = pen.w - 12, low = pen.h >= 34;
     // (notes only: it has no channel)
@@ -529,23 +530,24 @@ const pictured = {
     pen.rect(6, mid - .5, long, 1, { fill: 'faint' });
     pen.rect(at - 2, mid - 4, 4, 8, { fill: 'dark', corner: 2 });
     if (pen.h < 56) return;
-    const sends = S().fx.map((f, i) => ({ f, v: tr.sends?.[i] || 0 })).filter(q => busy(q.f)), each = long / Math.max(1, sends.length);
-    const names = pen.h > 90 && sends.every(q => pen.measure(g.nice(q.f.type), { size: 'note' }) <= each - 6);
-    sends.forEach(({ f, v }, i) => {
+    const sends = g.ways().sentTo({ t }).map(k => ({ name: g.busName('bus' + k), v: tr.sends?.[k] || 0 })), each = long / Math.max(1, sends.length);
+    const names = pen.h > 90 && sends.every(q => pen.measure(q.name, { size: 'note' }) <= each - 6);
+    sends.forEach(({ name, v }, i) => {
       const x = 6 + i * each;
       pen.rect(x, pen.h * .78, each - 4, 4, { fill: 'part', corner: 2 });
       if (v) pen.rect(x, pen.h * .78, (each - 4) * v / 100, 4, { fill: ink(t), corner: 2 });
-      if (names) pen.text(g.nice(f.type), x, pen.h * .78 + 7, { size: 'note', ink: 'dark' });
+      if (names) pen.text(name, x, pen.h * .78 + 7, { size: 'note', ink: 'dark' });
     });
   },
   bus(pen, thing) {
-    const group = thing.id.startsWith('group'), i = Number(thing.id.match(/\d+/)[0]);
-    const x = group ? { type: thing.name } : S().fx[i];
-    if (!x) return;
-    if (!group) return card(pen, x, SHARED, { x: 0, y: 0, w: pen.w, h: pen.h }, { send: true });
-    pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: 6 });
-    const look = { size: 'note', weight: 'opens', ink: 'dark' };
-    write(pen, pen.h > 15 && linesOf(pen, thing.name, pen.w - 8, pen.h > 34 ? 2 : 1, look) || [], 4, 4, look);
+    const i = Number(thing.id.slice(3)), q = S().buses[i], look = { size: 'note', weight: 'opens', ink: 'note' };
+    if (!q) return;
+    const l = (q.inserts || []).filter(busy), at = Near.busBox({ x: 0, y: 0, w: pen.w, h: pen.h }, l.length), said = at.top ? linesOf(pen, thing.name, pen.w - 8, 1, look) : null;
+    pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(6, pen.h / 6) });
+    // (its name in its colour, over its effects)
+    pen.rect(0, 0, pen.w, l.length || at.top ? Math.max(3, at.top) : pen.h, { fill: busInk(i), corner: Math.min(6, pen.h / 6) });
+    if (said) write(pen, said, 4, 2, look);
+    at.slots.forEach((box, j) => card(pen, l[j], g.busColor(i), box, { bus: true, plate: false }));
   },
   /** the level of the whole song, and the steps it goes through at the end, the first at the top */
   master(pen) {
@@ -641,23 +643,22 @@ rulesOf('model-pictures.css', '.mp');
 const flow = {
   marks: () => [],
   joins() {
-    const { tracks, fx, groups } = S(), out = [];
+    const { tracks, buses } = S(), out = [], to = o => o && buses[o - 1] ? 'bus' + (o - 1) : 'master';
     tracks.forEach((tr, t) => {
       // (its notes go to another's instrument, by a line of its own: midiWays)
       if (g.TR.midiInto(t) >= 0) return;
       const from = `t${t}.strip`, level = () => g.playing() ? Math.min(1, (M.meters[t] || 0) * 1.4) : 0, mine = t === g.U.t;
-      fx.forEach((f, i) => {
+      buses.forEach((_, i) => {
         const v = tr.sends?.[i] || 0;
-        if (busy(f) && v) out.push({ from, to: 'bus' + i, color: ink(t), much: v / 100, faint: !mine });
+        if (v) out.push({ from, to: 'bus' + i, color: ink(t), much: v / 100, faint: !mine });
       });
-      const to = tr.out && groups?.[tr.out - 1] ? 'group' + (tr.out - 1) : 'master';
+      const goes = to(tr.out);
       // (straight to the master they are all one line, which is of no track)
-      out.push({ from, to, color: to === 'master' ? 'faint' : ink(t), much: .4, faint: to !== 'master' && !mine, under: to === 'master', level });
+      out.push({ from, to: goes, color: goes === 'master' ? 'faint' : ink(t), much: .4, faint: goes !== 'master' && !mine, under: goes === 'master', level });
       const way = ['sound', 'effects', 'strip'].map(q => `t${t}.${q}`);
       for (let i = 1; i < way.length; ++i) out.push({ from: way[i - 1], to: way[i], color: 'half' + t % COLORS, much: .5 });
     });
-    fx.forEach((f, i) => busy(f) && out.push({ from: 'bus' + i, to: 'master', color: 'faint', much: .3 }));
-    (groups || []).forEach((_, i) => out.push({ from: 'group' + i, to: 'master', color: 'faint', much: .5 }));
+    buses.forEach((q, i) => out.push({ from: 'bus' + i, to: to(q.out), color: 'faint', much: .5 }));
     return out;
   },
   /** the bars along the top, over the held names of the stages */

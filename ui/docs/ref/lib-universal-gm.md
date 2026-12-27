@@ -148,7 +148,7 @@ Lists the twelve cores, each a way of making sound.
 
 Returns: (list of maps) For each core `id`, 0 to 11, and `tag`, `name`, `cat` and `sub`, a line about it.
 
-> **Note:** They are 0 acoustic, 1 analog, 2 FM, 3 wavetable, 4 granular, 5 plucked and bowed, and 6 bells. Then come 7 voice, 8 West Coast, 9 samples, 10 additive and organ, and 11 wave cubes.
+> **Note:** They are 0 acoustic, 1 analog, 2 FM, 3 wave cube, 4 granular, 5 plucked and bowed, and 6 bells. Then come 7 voice, 8 West Coast, 9 samples, 10 additive and organ, and 11 wave cubes.
 
 ```spl alone
 use "universal-gm"
@@ -161,7 +161,7 @@ end
 0 Acoustic ROM
 1 VA Analog
 2 6-Op FM
-3 Wavetable / PD
+3 Wave cube / PD
 4 Granular Cloud
 5 Pluck / Bow
 6 Modal / Bell
@@ -562,18 +562,18 @@ end
 ```
 
 ```result
-Init, neural, 1 voices
-Cathedral choir, neural, 1 voices
-Nylon guitar, neural, 1 voices
-Warm brass, neural, 3 voices
-Tenor sax, neural, 1 voices
-Strings to choir, neural, 4 voices
-Ladder sub, neural, 2 voices
-Poly brass, neural, 2 voices
-Chorus pad, neural, 3 voices
-Squelch bass, neural, 1 voices
-Crystal piano, neural, 2 voices
-FM bell, neural, 3 voices
+Single saw, 1 voices
+Four choir voices, 1 voices
+Warm nylon strings, 1 voices
+Warm brass, 3 voices
+Reedy tenor sax, 1 voices
+Strings to choir, 4 voices
+Ladder sub, 2 voices
+Twin saw brass, 2 voices
+Octave chorus pad, 3 voices
+Squelch bass, 1 voices
+Crystal piano, 2 voices
+Three-voice FM bell, 3 voices
 ```
 
 See also: [`neural9_recipes`](lib-universal-gm.md#neural9-recipes).

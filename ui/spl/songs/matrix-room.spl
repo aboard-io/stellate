@@ -16,12 +16,11 @@ song.bpm value=72
 song.key value=2
 song.scale value="MINOR"
 mix.gain value=2
-preset.load for="fx" slot=2 name="Long hall"
-preset.load for="fx" slot=0 name="Dotted-eighth echo"
+buses(["Dotted-eighth echo", "Long hall"])
 tracks(4)
 
 # ---- strings: the 1004s' pulses, each width moved by its own wander
-let r = cabinet(0, 0, "MATRIX STRINGS", 70, [0, 0, 40])
+let r = cabinet(0, 0, "MATRIX STRINGS", 70, [0, 40])
 patch.value key="gain" value=0.5
 let c = maincabinet(r)
 plainvoice(c, [c.osc1.pulse, c.osc2.pulse])
@@ -46,7 +45,7 @@ end
 pattern("PAD", 64, pad)
 
 # ---- wood: the 1047 knocked six times a second from one held key, its pitch on row A
-r = cabinet(1, 1, "MATRIX WOOD", 90, [24, 0, 26])
+r = cabinet(1, 1, "MATRIX WOOD", 90, [24, 26])
 patch.value key="gain" value=4
 c = maincabinet(r)
 sequencewing(r, c)
@@ -72,7 +71,7 @@ track.pan t=1 value=-16
 pattern("HELD", 64, [{s: 0, n: 50, l: 16, v: 96}, {s: 16, n: 46, l: 16, v: 92}, {s: 32, n: 43, l: 16, v: 92}, {s: 48, n: 45, l: 15, v: 96}])
 
 # ---- the bell: a sine and one 2.76 times it, multiplied, with a little of the first to say its note
-r = cabinet(2, 0, "MATRIX BELL", 72, [30, 0, 44])
+r = cabinet(2, 0, "MATRIX BELL", 72, [30, 44])
 patch.value key="gain" value=1.6
 c = maincabinet(r)
 sound(1, [c.osc1.sine, c.ring.a, c.filt.in2])
@@ -94,7 +93,7 @@ let tune = [{s: 0, n: 74, l: 4, v: 104}, {s: 6, n: 77, l: 2, v: 84}, {s: 8, n: 7
 pattern("TUNE", 64, tune)
 
 # ---- the bass
-r = cabinet(3, 1, "MATRIX BASS", 70, [0, 0, 6])
+r = cabinet(3, 1, "MATRIX BASS", 70, [0, 6])
 patch.value key="gain" value=6.2
 c = maincabinet(r)
 plainvoice(c, [c.osc1.tri, c.osc2.square])

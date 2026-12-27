@@ -158,7 +158,7 @@ for (const phone of [false, true]) {
     await start('racks');
     const rack = await p.evaluate(() => window.S88Surface.page.g.browse.shelves
       .find(s => s.id === 'racks').families.flatMap(f => f.items)
-      .find(e => e.use && e.item?.kind === 'racks').id);
+      .find(e => e.use && e.id === 'rack:orrery').id);
     await p.locator(`.finder .found [data-item="${rack}"]`).click({ delay: 600 });
     await p.waitForFunction(id => window.S88Surface.page.g.browse.on === id, rack);
     assert.equal(await p.evaluate(() => window.S88Surface.room), null);

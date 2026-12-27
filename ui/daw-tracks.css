@@ -31,7 +31,7 @@
 .tempo-line { margin: 6px 12px; max-width: 330px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
 .bar .lr { display: grid; gap: 3px; width: 150px; margin: 0 6px }
-.pl .bar .lr .rg { width: 100%; min-width: 0; height: 30px; min-height: 30px } .loud { display: grid; gap: 6px; min-width: 240px; padding: 6px 12px 12px } .loud .lvl { height: 6px; --flat: 1 }
+.pl .bar .lr .rg { width: 100%; min-width: 0; height: 30px; min-height: 30px } .loud { display: grid; gap: 6px; min-width: 240px; padding: 6px 12px 12px } .loud .lvl { height: 6px }
 .bar .lr .lvl { height: 3px }
 /* (a tablet: the same things, closer together) */
 #daw .bar.mid { gap: 3px } .bar.mid > div { gap: 1px } .bar.mid .lcd { margin-inline-start: 3px } .bar.mid .lcd > * { padding: 0 6px !important }
@@ -61,8 +61,7 @@
 /* (as large as the meter, and cut to its line: nothing is laid out again) */
 .lvl-top { position: absolute; inset: 0; background: #3c4348; opacity: 0 }
 .lvl.over .lvl-top { clip-path: inset(0 0 calc(100% - 3px)) !important; background: var(--pl-hot); opacity: 1 !important }
-/* (one that lies down) */
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl { --flat: 1 }
+/* (one that lies down: parted, in ui/daw-tracks.js, has the same list) */
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { clip-path: inset(0 0 0 calc(100% - 3px)) !important }
 
@@ -84,6 +83,7 @@
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 30px; padding: 0 12px !important; font-size: 14px; color: var(--pl-soft) }
+.pl .mxtop .mxab button { min-width: var(--tap) } .pl .mxtop > .pl-q { min-width: var(--tap) }
 .pl .dktools .mxab { padding: 0 } .pl .dktools .mxab button { min-height: 30px; min-width: 30px; padding: 0 9px; font-size: 14px }
 .pl .dktools .mxsw[aria-pressed=true] { background: rgba(28,30,33,.1); color: var(--pl-ink) }
 .pl .dockhead .pl-q { width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important }
@@ -111,7 +111,6 @@
 .pl .rowend .pl-b { padding: 0 12px !important }
 .lane { position: relative }
 .track { position: relative; height: var(--rh) }
-.track.bus { border-bottom: 1px solid var(--line); box-sizing: border-box }
 .track canvas { position: absolute; left: 0; top: 0; pointer-events: none }
 .pl .cell { position: absolute; top: 2px; bottom: 3px; border-radius: 6px; padding: 0; font-size: 18px; color: var(--pl-soft) }
 .pl .cell:hover { box-shadow: 0 0 0 1.5px rgba(28,30,33,.4) inset }
@@ -137,7 +136,6 @@
   padding-block: 0; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line); cursor: pointer }
 .arr .head::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
 .arr .head.on { background: var(--tint) }
-.arr .head.bus.on { background: #dfe1e2 }
 .arr .tile { grid-area: 1 / 1 / 3 / 2; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .pl .arr .name { grid-area: 1 / 2 / 2 / 4; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0; font-size: 14px; font-weight: 600; text-align: start; white-space: nowrap }
 .arr .name span { overflow: hidden; text-overflow: ellipsis }
@@ -145,7 +143,6 @@
 .arr .tools { grid-area: 1 / 4 / 2 / 5; display: flex; justify-content: flex-end; gap: 2px }
 .arr .keys { grid-area: 2 / 2 / 3 / 3; display: flex; gap: 3px }
 .arr .keys small { font-size: 12px; color: var(--pl-soft) }
-.arr .bus .keys { min-width: 78px }
 .arr .head > .rg { grid-area: 2 / 3 / 3 / 4 }
 .arr .head > .rg.pan { grid-area: 2 / 4 / 3 / 5 }
 /* (how loud is said over the end of its fader, while the hand or the keyboard is there; where, always, over its line) */
@@ -271,6 +268,7 @@
 /* (something moves it by itself: on a phone its button is not there to say so) */
 .arr.small span.moved { text-decoration: underline 2px var(--c); text-underline-offset: 2px }
 .pl .arr.small .rh.sub.lanesfoot .pl-b { min-width: var(--tap); min-height: var(--tap); justify-content: center }
+.nesound { display: flex; align-items: center; gap: 6px } .nesound b { flex: 1; text-align: center; font-size: 13px }
 .drumset { display: grid; gap: 6px; padding: 3px 12px 6px; min-width: 228px }
 .arr.small .rh.sub { padding-inline-end: 0 } .pl .arr.small .rh.sub .pl-b { padding: 0 3px !important; min-width: 24px; justify-content: flex-start; gap: 3px } .arr.small .rh.sub .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .arr.small .rh.sub .pl-b:first-child { min-width: 0; flex: 1 }
 /* (the usual names of a part, in its menu: two rows of them) */

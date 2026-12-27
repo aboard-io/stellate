@@ -1,36 +1,38 @@
-# Track, group and zone commands
+# Track, bus and zone commands
 
 <!-- reference -->
 
-A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.
+A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.
 
-Tracks, groups, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
+Tracks, buses, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 16 buses. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
 
 A command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value="1/8"`.
 
-A command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.
+A track plays into a bus with `track.out` and sends some of its sound to one with `track.send`. A command that starts with `bus` needs a bus, and one that starts with `zone` needs a zone. Add them with `bus.add` and `zone.add`. A new song has no buses. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`group.add`](#group-add) | Adds a group: a mixer strip that several tracks go through on their way to the master. |
-| [`group.drums`](#group-drums) | Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it. |
-| [`group.eq`](#group-eq) | Sets one control of the EQ of a group. |
-| [`group.eqOn`](#group-eqon) | Turns the EQ of a group on or off. |
-| [`group.fbLoop`](#group-fbloop) | Sets how much of the group goes round again in its feedback loop. |
-| [`group.level`](#group-level) | Sets the fader of a group. |
-| [`group.mute`](#group-mute) | Silences a group, or plays it again if it was silent. |
-| [`group.out`](#group-out) | Sets where a group plays into: the master, or a group after it. |
-| [`group.pan`](#group-pan) | Places a group between left and right. |
-| [`group.remove`](#group-remove) | Removes a group and sends its tracks to the master. |
-| [`group.rename`](#group-rename) | Renames a group. |
-| [`group.select`](#group-select) | Selects a group in the mixer, so that its insert effects show. |
-| [`group.send`](#group-send) | Sets how much of a group goes to a send effect. |
-| [`group.sendPre`](#group-sendpre) | Changes a send of a group between before and after its fader. |
-| [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
-| [`group.studio`](#group-studio) | Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. |
-| [`group.vca`](#group-vca) | Sets the VCA fader of a group. |
+| [`bus.add`](#bus-add) | Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. |
+| [`bus.color`](#bus-color) | Sets the colour of a bus. |
+| [`bus.drums`](#bus-drums) | Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it. |
+| [`bus.eq`](#bus-eq) | Sets one control of the EQ of a bus. |
+| [`bus.eqOn`](#bus-eqon) | Turns the EQ of a bus on or off. |
+| [`bus.fbLoop`](#bus-fbloop) | Sets how much of the bus goes round again in its feedback loop. |
+| [`bus.level`](#bus-level) | Sets the fader of a bus. |
+| [`bus.move`](#bus-move) | Moves a bus to another place among the buses. |
+| [`bus.mute`](#bus-mute) | Silences a bus, or plays it again if it was silent. |
+| [`bus.out`](#bus-out) | Sets where a bus plays into: the master, or another bus. |
+| [`bus.pan`](#bus-pan) | Places a bus between left and right. |
+| [`bus.remove`](#bus-remove) | Removes a bus. |
+| [`bus.rename`](#bus-rename) | Renames a bus. |
+| [`bus.select`](#bus-select) | Selects a bus in the mixer, so that its insert effects show. |
+| [`bus.send`](#bus-send) | Sets how much of a bus goes to another bus. |
+| [`bus.sendPre`](#bus-sendpre) | Changes a send of a bus between before and after its fader. |
+| [`bus.solo`](#bus-solo) | Solos a bus, or stops soloing it. |
+| [`bus.studio`](#bus-studio) | Adds three buses, DRUMS, BASS and MUSIC. |
+| [`bus.vca`](#bus-vca) | Sets the VCA fader of a bus. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
 | [`midi.learn`](#midi-learn) | Makes a knob or a fader of the song follow a knob on a MIDI controller. |
@@ -51,7 +53,7 @@ Table: Commands on this page
 | [`track.addFree`](#track-addfree) | Adds a free track. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
 | [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
-| [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own. |
+| [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own. |
 | [`track.bounceInPlace`](#track-bounceinplace) | Put the sound on a new audio track beside the original. |
 | [`track.capture`](#track-capture) | Keep the notes played on this track in the last five minutes. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
@@ -82,7 +84,7 @@ Table: Commands on this page
 | [`track.mode`](#track-mode) | Changes the kind of the selected track. |
 | [`track.move`](#track-move) | Moves a track to another place in the order and selects it. |
 | [`track.mute`](#track-mute) | Silences a track, or plays it again if it was silent. |
-| [`track.out`](#track-out) | Chooses where a track goes: straight to the master, or through a group. |
+| [`track.out`](#track-out) | Chooses where a track goes: straight to the master, or through a bus. |
 | [`track.pan`](#track-pan) | Places a track between left and right. |
 | [`track.para`](#track-para) | Makes the selected track paraphonic: all its notes share one filter and one amplifier. |
 | [`track.paraTrig`](#track-paratrig) | Chooses which notes start the envelopes of a paraphonic track again. |
@@ -92,7 +94,7 @@ Table: Commands on this page
 | [`track.rename`](#track-rename) | Renames a track. |
 | [`track.role`](#track-role) | Tells the automatic mixer what part a track plays. |
 | [`track.select`](#track-select) | Selects a track. |
-| [`track.send`](#track-send) | Sets how much of a track goes to a send effect. |
+| [`track.send`](#track-send) | Sets how much of a track goes to a bus. |
 | [`track.sendPre`](#track-sendpre) | Changes a send of a track between before and after its fader. |
 | [`track.setTimeBase`](#track-settimebase) | Sets what the times of a free track are counted in. |
 | [`track.shuffle`](#track-shuffle) | Plays every second sixteenth of the selected track late. |
@@ -101,7 +103,7 @@ Table: Commands on this page
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.unfreeze`](#track-unfreeze) | Return to the original notes, clips and effects. |
-| [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a group. |
+| [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a bus. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
@@ -125,453 +127,515 @@ Table: Commands on this page
 | [`zone.vhi`](#zone-vhi) | Sets the hardest velocity that a zone plays. |
 | [`zone.vlo`](#zone-vlo) | Sets the softest velocity that a zone plays. |
 
-## group.add
+## bus.add
 
 ```text
-group.add
+bus.add [type=TEXT] [name=TEXT] [preset=MAP]
 ```
 
-Adds a group: a mixer strip that several tracks go through on their way to the master. Its name is SUB 1, SUB 2 and so on, and its level is 80.
+Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. Without arguments it has no effect on it.
 
-Needs: fewer than 4 groups in the song. Changes: the song's list of groups. No track goes to the group until `track.out` sends it there.
+Table: Arguments of bus.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `type` | string | No | the name of an insert |  | An effect to start with, such as `"HALL"`. All of its sound goes through the effect. |
+| `name` | string | No |  |  | The name. Without it, the name is that of the effect, or Bus 1, Bus 2 and so on. |
+| `preset` | map | No |  |  | The settings of the effect, as a preset has them. |
+
+Needs: fewer than 16 buses in the song. Changes: the song's list of buses. No track goes to the bus until `track.out` or `track.send` sends it there.
 
 ```spl alone
-group.add
-track.out t=0 value=1
-track.out t=4 value=1
-say song.groups[0].name
+bus.add type="HALL"
+track.send t=2 k=0 value=40
+say song.buses[0].name
 ```
 
 ```result
-SUB 1
+Hall
 ```
 
-See also: [`track.out`](cmd-track.md#track-out), [`group.rename`](cmd-track.md#group-rename), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+See also: [`track.out`](cmd-track.md#track-out), [`track.send`](cmd-track.md#track-send), [`insert.add`](cmd-insert.md#insert-add), [Mixing](../mixing.md).
 
-## group.drums
+## bus.color
 
 ```text
-group.drums [t=WHOLE]
+bus.color g=WHOLE value=TEXT
+```
+
+Sets the colour of a bus.
+
+Table: Arguments of bus.color
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `value` | string | Yes | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE, PINK |  | The colour, by name. |
+
+```spl alone
+bus.add
+bus.color g=0 value="TEAL"
+```
+
+The song does not change.
+
+See also: [`bus.rename`](cmd-track.md#bus-rename), [`bus.add`](cmd-track.md#bus-add).
+
+## bus.drums
+
+```text
+bus.drums [t=WHOLE]
 ```
 
 Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it.
 
-Table: Arguments of group.drums
+Table: Arguments of bus.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
 
-Needs: a drum track that goes to the master, and room for a group when the song has no drum bus. Changes: the groups, and the output of the drum tracks.
+Needs: a drum track that goes to the master, and room for a bus when the song has no drum bus. Changes: the buses, and the output of the drum tracks.
 
-Errors: `group.drums REFUSED` when every drum track has a bus, or the song has 4 groups already.
+Errors: `bus.drums REFUSED` when every drum track has a bus, or the song has 16 buses already.
 
-> **Note:** When a drum bus is there, the drums go to it and no group is added.
+> **Note:** When a drum bus is there, the drums go to it and no bus is added.
 
 ```spl alone
-group.drums
-say song.groups[0].name
+bus.drums
+say song.buses[0].name
 ```
 
 ```result
-DRUMS
+Drums
 ```
 
-See also: [`group.studio`](cmd-track.md#group-studio), [`track.out`](cmd-track.md#track-out).
+See also: [`bus.studio`](cmd-track.md#bus-studio), [`track.out`](cmd-track.md#track-out).
 
-## group.eq
+## bus.eq
 
 ```text
-group.eq band=TEXT g=WHOLE value=WHOLE
+bus.eq band=TEXT g=WHOLE value=WHOLE
 ```
 
-Sets one control of the EQ of a group.
+Sets one control of the EQ of a bus.
 
-Table: Arguments of group.eq
+Table: Arguments of bus.eq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes | low, mid, midF, high, cut |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"midF"` is the frequency of the middle band, and `"cut"` is the low cut, which removes what is below it. |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For `"midF"`, 0 is 200 Hz and 127 is 8 kHz. For `"cut"`, 0 is off and 127 is 500 Hz. |
 
 ```spl alone
-group.add
-group.eq g=0 band="low" value=80
+bus.add
+bus.eq g=0 band="low" value=80
 ```
 
 ```result
-song.groups[0].eq: added a map
+song.buses[0].eq: added a map
 ```
 
-See also: [`group.eqOn`](cmd-track.md#group-eqon), [`track.eq`](cmd-track.md#track-eq), [Mixing](../mixing.md).
+See also: [`bus.eqOn`](cmd-track.md#bus-eqon), [`track.eq`](cmd-track.md#track-eq), [Mixing](../mixing.md).
 
-## group.eqOn
+## bus.eqOn
 
 ```text
-group.eqOn g=WHOLE
+bus.eqOn g=WHOLE
 ```
 
-Turns the EQ of a group on or off. Its settings are kept while it is off.
+Turns the EQ of a bus on or off. Its settings are kept while it is off.
 
-Table: Arguments of group.eqOn
+Table: Arguments of bus.eqOn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
-group.add
-group.eq g=0 band="low" value=80
-group.eqOn g=0
+bus.add
+bus.eq g=0 band="low" value=80
+bus.eqOn g=0
 ```
 
 ```result
-song.groups[0].eq.on: was 1, now 0
+song.buses[0].eq.on: was 1, now 0
 ```
 
-See also: [`group.eq`](cmd-track.md#group-eq), [`track.eqOn`](cmd-track.md#track-eqon).
+See also: [`bus.eq`](cmd-track.md#bus-eq), [`track.eqOn`](cmd-track.md#track-eqon).
 
-## group.fbLoop
+## bus.fbLoop
 
 ```text
-group.fbLoop g=WHOLE value=NUMBER
+bus.fbLoop g=WHOLE value=NUMBER
 ```
 
-Sets how much of the group goes round again in its feedback loop. A limiter holds the loop.
+Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.
 
-Table: Arguments of group.fbLoop
+Table: Arguments of bus.fbLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | How much, in percent. 0 is none. |
 
-Needs: a group. Changes: the field `fbLoop` of the group.
+Needs: a bus. Changes: the field `fbLoop` of the bus.
 
 ```spl alone
-group.add
-group.fbLoop g=0 value=30
-say song.groups[0].fbLoop
+bus.add
+bus.fbLoop g=0 value=30
+say song.buses[0].fbLoop
 ```
 
 ```result
 30
 ```
 
-See also: [`group.level`](cmd-track.md#group-level), [`group.add`](cmd-track.md#group-add).
+See also: [`bus.level`](cmd-track.md#bus-level), [`bus.add`](cmd-track.md#bus-add).
 
-## group.level
+## bus.level
 
 ```text
-group.level g=WHOLE value=NUMBER
+bus.level g=WHOLE value=NUMBER
 ```
 
-Sets the fader of a group.
+Sets the fader of a bus.
 
-Table: Arguments of group.level
+Table: Arguments of bus.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
-group.add
-group.level g=0 value=70
+bus.add
+bus.level g=0 value=70
 ```
 
 ```result
-song.groups[0].level: was 80, now 70
+song.buses[0].level: was 100, now 70
 ```
 
-See also: [`group.pan`](cmd-track.md#group-pan), [`group.mute`](cmd-track.md#group-mute), [`track.level`](cmd-track.md#track-level).
+See also: [`bus.pan`](cmd-track.md#bus-pan), [`bus.mute`](cmd-track.md#bus-mute), [`track.level`](cmd-track.md#track-level).
 
-## group.mute
+## bus.move
 
 ```text
-group.mute g=WHOLE
+bus.move from=WHOLE to=WHOLE
 ```
 
-Silences a group, or plays it again if it was silent. The tracks in the group keep their own sends to the effects.
+Moves a bus to another place among the buses. What plays into it or sends to it stays with it.
 
-Table: Arguments of group.mute
+Table: Arguments of bus.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `from` | whole number | Yes |  |  | The bus, counted from 0. |
+| `to` | whole number | Yes |  |  | Its new place, counted from 0. |
 
 ```spl alone
-group.add
-group.mute g=0
+bus.add type="ECHO"
+bus.add type="HALL"
+bus.move from=1 to=0
+say song.buses[0].name
 ```
 
 ```result
-song.groups[0].mute: was 0, now 1
+Hall
 ```
 
-See also: [`group.solo`](cmd-track.md#group-solo), [`track.mute`](cmd-track.md#track-mute).
+See also: [`bus.add`](cmd-track.md#bus-add), [`track.move`](cmd-track.md#track-move).
 
-## group.out
+## bus.mute
 
 ```text
-group.out g=WHOLE value=WHOLE
+bus.mute g=WHOLE
 ```
 
-Sets where a group plays into: the master, or a group after it.
+Silences a bus, or plays it again if it was silent. The tracks that play into it keep their own sends.
 
-Table: Arguments of group.out
+Table: Arguments of bus.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
-| `value` | whole number | Yes | 0, or a group after this one |  | 0 is the master. 1 is the first group, 2 the second, and so on. It is a group after this one. |
-
-Needs: a group. Changes: the field `out` of the group.
-
-Errors: `group.out REFUSED` when the value is this group or one before it.
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
-group.add
-group.add
-group.out g=0 value=2
-say song.groups[0].out
+bus.add
+bus.mute g=0
+```
+
+```result
+song.buses[0].mute: was 0, now 1
+```
+
+See also: [`bus.solo`](cmd-track.md#bus-solo), [`track.mute`](cmd-track.md#track-mute).
+
+## bus.out
+
+```text
+bus.out g=WHOLE value=WHOLE
+```
+
+Sets where a bus plays into: the master, or another bus.
+
+Table: Arguments of bus.out
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `value` | whole number | Yes | 0, or a bus that does not come back to this one |  | 0 is the master. 1 is the first bus, 2 the second, and so on. |
+
+Needs: a bus. Changes: the field `out` of the bus.
+
+Errors: `bus.out REFUSED` when the value is this bus, or one that already goes to it.
+
+```spl alone
+bus.add
+bus.add
+bus.out g=0 value=2
+say song.buses[0].out
 ```
 
 ```result
 2
 ```
 
-See also: [`track.out`](cmd-track.md#track-out), [`group.add`](cmd-track.md#group-add).
+See also: [`track.out`](cmd-track.md#track-out), [`bus.add`](cmd-track.md#bus-add).
 
-## group.pan
+## bus.pan
 
 ```text
-group.pan g=WHOLE value=NUMBER
+bus.pan g=WHOLE value=NUMBER
 ```
 
-Places a group between left and right.
+Places a bus between left and right.
 
-Table: Arguments of group.pan
+Table: Arguments of bus.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
 
 ```spl alone
-group.add
-group.pan g=0 value=-20
+bus.add
+bus.pan g=0 value=-20
 ```
 
 ```result
-song.groups[0].pan: was 0, now -20
+song.buses[0].pan: was 0, now -20
 ```
 
-See also: [`group.level`](cmd-track.md#group-level), [`track.pan`](cmd-track.md#track-pan).
+See also: [`bus.level`](cmd-track.md#bus-level), [`track.pan`](cmd-track.md#track-pan).
 
-## group.remove
+## bus.remove
 
 ```text
-group.remove g=WHOLE
+bus.remove g=WHOLE
 ```
 
-Removes a group and sends its tracks to the master. The groups after it move down by one number, and their tracks stay with them.
+Removes a bus. What played into it goes to the master, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.
 
-Table: Arguments of group.remove
+Table: Arguments of bus.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
-group.add
+bus.add
 track.out t=0 value=1
-group.remove g=0
+bus.remove g=0
 ```
 
 ```result
+song.tracks[0].sends length: was 3, now 0
 song.tracks[0].out: was 1, now 0
-song.groups length: was 1, now 0
+song.tracks[1].sends length: was 3, now 0
+song.tracks[2].sends length: was 3, now 0
+and 6 more changes
 ```
 
-See also: [`group.add`](cmd-track.md#group-add), [`track.out`](cmd-track.md#track-out).
+See also: [`bus.add`](cmd-track.md#bus-add), [`track.out`](cmd-track.md#track-out).
 
-## group.rename
+## bus.rename
 
 ```text
-group.rename g=WHOLE value=TEXT
+bus.rename g=WHOLE value=TEXT
 ```
 
-Renames a group. The name is written in capitals.
+Renames a bus.
 
-Table: Arguments of group.rename
+Table: Arguments of bus.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
-| `value` | string | Yes |  |  | The new name. Only the first 16 characters are kept, and an empty name becomes GROUP. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `value` | string | Yes |  |  | The new name. Only the first 24 characters are kept. |
 
 ```spl alone
-group.add
-group.rename g=0 value="DRUMS"
+bus.add
+bus.rename g=0 value="DRUMS"
 ```
 
 ```result
-song.groups[0].name: was "SUB 1", now "DRUMS"
+song.buses[0].name: was "Bus 1", now "DRUMS"
 ```
 
-See also: [`group.add`](cmd-track.md#group-add), [`track.rename`](cmd-track.md#track-rename).
+See also: [`bus.add`](cmd-track.md#bus-add), [`track.rename`](cmd-track.md#track-rename).
 
-## group.select
+## bus.select
 
 ```text
-group.select g=WHOLE
+bus.select g=WHOLE
 ```
 
-Selects a group in the mixer, so that its insert effects show.
+Selects a bus in the mixer, so that its insert effects show.
 
-Table: Arguments of group.select
+Table: Arguments of bus.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
-group.add
-group.select g=0
+bus.add
+bus.select g=0
 ```
 
 The song does not change.
 
-See also: [`group.add`](cmd-track.md#group-add), [`insert.add`](cmd-insert.md#insert-add).
+See also: [`bus.add`](cmd-track.md#bus-add), [`insert.add`](cmd-insert.md#insert-add).
 
-## group.send
+## bus.send
 
 ```text
-group.send g=WHOLE k=WHOLE value=NUMBER
+bus.send g=WHOLE k=WHOLE value=NUMBER
 ```
 
-Sets how much of a group goes to a send effect.
+Sets how much of a bus goes to another bus.
 
-Table: Arguments of group.send
+Table: Arguments of bus.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
-| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
-group.add
-group.send g=0 k=2 value=30
+bus.add
+bus.add type="HALL"
+bus.send g=0 k=1 value=30
 ```
 
 ```result
-song.groups[0].sends[2]: was 0, now 30
+song.buses[0].sends length: was 0, now 2
 ```
 
-See also: [`group.sendPre`](cmd-track.md#group-sendpre), [`track.send`](cmd-track.md#track-send), [The effect block](../effects.md).
+See also: [`bus.sendPre`](cmd-track.md#bus-sendpre), [`track.send`](cmd-track.md#track-send).
 
-## group.sendPre
+## bus.sendPre
 
 ```text
-group.sendPre g=WHOLE k=WHOLE
+bus.sendPre g=WHOLE k=WHOLE
 ```
 
-Changes a send of a group between before and after its fader. A send before the fader stays up when the group is turned down.
+Changes a send of a bus between before and after its fader. A send before the fader stays up when the bus is turned down.
 
-Table: Arguments of group.sendPre
+Table: Arguments of bus.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
-| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
+| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 
 ```spl alone
-group.add
-group.sendPre g=0 k=2
+bus.add
+bus.add type="HALL"
+bus.sendPre g=0 k=1
 ```
 
 ```result
-song.groups[0].sendPre[2]: was 0, now 1
+song.buses[0].sendPre length: was 0, now 2
 ```
 
-See also: [`group.send`](cmd-track.md#group-send), [`track.sendPre`](cmd-track.md#track-sendpre).
+See also: [`bus.send`](cmd-track.md#bus-send), [`track.sendPre`](cmd-track.md#track-sendpre).
 
-## group.solo
+## bus.solo
 
 ```text
-group.solo g=WHOLE
+bus.solo g=WHOLE
 ```
 
-Solos a group, or stops soloing it. Other solos stay on.
+Solos a bus, or stops soloing it. Other solos stay on.
 
-Table: Arguments of group.solo
+Table: Arguments of bus.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 
 ```spl alone
-group.add
-group.solo g=0
+bus.add
+bus.solo g=0
 ```
 
 ```result
-song.groups[0].solo: was 0, now 1
+song.buses[0].solo: was 0, now 1
 ```
 
-See also: [`group.mute`](cmd-track.md#group-mute), [`track.solo`](cmd-track.md#track-solo).
+See also: [`bus.mute`](cmd-track.md#bus-mute), [`track.solo`](cmd-track.md#track-solo).
 
-## group.studio
+## bus.studio
 
 ```text
-group.studio
+bus.studio
 ```
 
-Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. Each track is sent to its own.
+Adds three buses, DRUMS, BASS and MUSIC. Each track is sent to its own.
 
-Changes: the groups, and the output of every track.
-
-> **Note:** The groups that were there are lost. `edit.undo` brings them back.
+Needs: room for three buses. Changes: the buses, and the output of every track.
 
 ```spl alone
-group.studio
-say song.groups[2].name
+bus.studio
+say song.buses[2].name
 ```
 
 ```result
-MUSIC
+Music
 ```
 
-See also: [`group.drums`](cmd-track.md#group-drums), [`group.add`](cmd-track.md#group-add).
+See also: [`bus.drums`](cmd-track.md#bus-drums), [`bus.add`](cmd-track.md#bus-add).
 
-## group.vca
+## bus.vca
 
 ```text
-group.vca g=WHOLE value=NUMBER
+bus.vca g=WHOLE value=NUMBER
 ```
 
-Sets the VCA fader of a group. It turns the levels of the tracks that follow it up and down together.
+Sets the VCA fader of a bus. It turns the levels of the tracks that follow it up and down together.
 
-Table: Arguments of group.vca
+Table: Arguments of bus.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `g` | whole number | Yes |  |  | The bus, counted from 0. |
 | `value` | number | Yes | 0 to 200 |  | The level in percent. 100 leaves the tracks as they are. |
 
-Needs: a group, from `group.add`.
+Needs: a bus, from `bus.add`.
 
 ```spl alone
-group.add
+bus.add
 track.vca t=1 value=1
-group.vca g=0 value=80
+bus.vca g=0 value=80
 ```
 
 ```result
-song.groups[0].vca: was 100, now 80
+song.buses[0].vca: added 80
 ```
 
 See also: [`track.vca`](cmd-track.md#track-vca).
@@ -1117,7 +1181,7 @@ See also: [`track.addFree`](cmd-track.md#track-addfree).
 track.auxOut k=WHOLE t=WHOLE value=NUMBER
 ```
 
-Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own.
+Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own.
 
 Table: Arguments of track.auxOut
 
@@ -1125,10 +1189,10 @@ Table: Arguments of track.auxOut
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The output, 0 to 3: AUX OUT 1 to 4 in the rack. |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | number | Yes | 0 to 4 |  | 0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it. |
+| `value` | number | Yes | 0 to 16 |  | 0 is the main output of the rack, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the output to it. |
 
 ```spl alone
-group.add
+bus.add
 track.auxOut t=1 k=0 value=1
 ```
 
@@ -1136,7 +1200,7 @@ track.auxOut t=1 k=0 value=1
 song.tracks[1].auxOut: added [1,0,0,0]
 ```
 
-See also: [`track.out`](cmd-track.md#track-out), [`group.add`](cmd-track.md#group-add), [Modular racks](../racks.md).
+See also: [`track.out`](cmd-track.md#track-out), [`bus.add`](cmd-track.md#bus-add), [Modular racks](../racks.md).
 
 ## track.bounceInPlace
 
@@ -1364,7 +1428,7 @@ track.eq t=2 band="high" value=76
 song.tracks[2].eq.high: was 64, now 76
 ```
 
-See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md#track-eqon), [`group.eq`](cmd-track.md#group-eq), [Mixing](../mixing.md).
+See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md#track-eqon), [`bus.eq`](cmd-track.md#bus-eq), [Mixing](../mixing.md).
 
 ## track.eqCut
 
@@ -1640,7 +1704,7 @@ track.level t=2 value=65
 song.tracks[2].level: was 80, now 65
 ```
 
-See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`bus.level`](cmd-track.md#bus-level), [Mixing](../mixing.md).
 
 ## track.lock
 
@@ -1916,16 +1980,17 @@ See also: [`track.solo`](cmd-track.md#track-solo), [`track.level`](cmd-track.md#
 track.out t=WHOLE value=NUMBER
 ```
 
-Chooses where a track goes: straight to the master, or through a group.
+Chooses where a track goes: straight to the master, or through a bus.
 
 Table: Arguments of track.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | number | Yes | 0 to 4 |  | 0 is the master, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the track to it. |
+| `value` | number | Yes | 0 to 16 |  | 0 is the master, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it. |
 
 ```spl alone
+bus.add
 track.out t=0 value=1
 track.out t=4 value=1
 ```
@@ -1934,7 +1999,7 @@ track.out t=4 value=1
 song.tracks[4].out: added 1
 ```
 
-See also: [`group.add`](cmd-track.md#group-add), [`group.remove`](cmd-track.md#group-remove), [Mixing](../mixing.md).
+See also: [`bus.add`](cmd-track.md#bus-add), [`bus.remove`](cmd-track.md#bus-remove), [Mixing](../mixing.md).
 
 ## track.pan
 
@@ -1959,7 +2024,7 @@ track.pan t=4 value=-35
 song.tracks[4].pan: was 0, now -35
 ```
 
-See also: [`track.width`](cmd-track.md#track-width), [`track.level`](cmd-track.md#track-level), [`group.pan`](cmd-track.md#group-pan).
+See also: [`track.width`](cmd-track.md#track-width), [`track.level`](cmd-track.md#track-level), [`bus.pan`](cmd-track.md#bus-pan).
 
 ## track.para
 
@@ -2119,7 +2184,7 @@ track.rename t=2 value="EPIANO"
 song.tracks[2].name: was "KEYS", now "EPIANO"
 ```
 
-See also: [`track.role`](cmd-track.md#track-role), [`pattern.name`](cmd-pattern.md#pattern-name), [`group.rename`](cmd-track.md#group-rename).
+See also: [`track.role`](cmd-track.md#track-role), [`pattern.name`](cmd-pattern.md#pattern-name), [`bus.rename`](cmd-track.md#bus-rename).
 
 ## track.role
 
@@ -2179,17 +2244,18 @@ See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`track.add`](cmd-t
 track.send k=WHOLE t=WHOLE value=NUMBER
 ```
 
-Sets how much of a track goes to a send effect.
+Sets how much of a track goes to a bus.
 
 Table: Arguments of track.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
+bus.add type="HALL"
 track.send t=2 k=0 value=40
 ```
 
@@ -2197,7 +2263,7 @@ track.send t=2 k=0 value=40
 song.tracks[2].sends[0]: was 0, now 40
 ```
 
-See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`fx.type`](cmd-mix.md#fx-type), [The effect block](../effects.md).
+See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`bus.add`](cmd-track.md#bus-add), [Mixing](../mixing.md).
 
 ## track.sendPre
 
@@ -2211,19 +2277,20 @@ Table: Arguments of track.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `k` | whole number | Yes |  |  | The bus it goes to, counted from 0. |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
+bus.add type="HALL"
 track.send t=2 k=0 value=40
 track.sendPre t=2 k=0
 ```
 
 ```result
-song.tracks[2].sendPre: added [1,0,0]
+song.tracks[2].sendPre: added [1]
 ```
 
-See also: [`track.send`](cmd-track.md#track-send), [`group.sendPre`](cmd-track.md#group-sendpre).
+See also: [`track.send`](cmd-track.md#track-send), [`bus.sendPre`](cmd-track.md#bus-sendpre).
 
 ## track.setTimeBase
 
@@ -2323,7 +2390,7 @@ track.solo t=1
 song.tracks[1].solo: was 0, now 1
 ```
 
-See also: [`track.mute`](cmd-track.md#track-mute), [`group.solo`](cmd-track.md#group-solo).
+See also: [`track.mute`](cmd-track.md#track-mute), [`bus.solo`](cmd-track.md#bus-solo).
 
 ## track.studio
 
@@ -2405,19 +2472,19 @@ See also: [`track.freeze`](cmd-track.md#track-freeze).
 track.vca t=WHOLE value=WHOLE
 ```
 
-Makes the level of a track follow the VCA fader of a group. The track can go anywhere in the mix.
+Makes the level of a track follow the VCA fader of a bus. The track can go anywhere in the mix.
 
 Table: Arguments of track.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. Left out, it is the selected track. |
-| `value` | whole number | Yes |  |  | The group, counted from 1. 0 is none. |
+| `value` | whole number | Yes |  |  | The bus, counted from 1. 0 is none. |
 
-Needs: a group, from `group.add`.
+Needs: a bus, from `bus.add`.
 
 ```spl alone
-group.add
+bus.add
 track.vca t=1 value=1
 ```
 
@@ -2425,7 +2492,7 @@ track.vca t=1 value=1
 song.tracks[1].vca: added 1
 ```
 
-See also: [`group.vca`](cmd-track.md#group-vca).
+See also: [`bus.vca`](cmd-track.md#bus-vca).
 
 ## track.width
 

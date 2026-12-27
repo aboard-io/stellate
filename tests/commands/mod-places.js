@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
   function heard(t, n, at = '') {
     const out = [];
     H.eng('setSong', [M.songForEngine()]);
-    H.eng('allOff'); H.engAudio(at.startsWith('fx.') ? 6 : 0.8, 0);
+    H.eng('allOff'); H.engAudio(at.startsWith('buses.') ? 6 : 0.8, 0);
     H.eng('noteOn', [t, n, 100]);
     H.engAudio(0.5, 0, 220, l => { for (const v of l) out.push(v); });
     H.eng('noteOff', [t, n, 64]);
@@ -26,12 +26,13 @@ module.exports = (H, assert) => {
       const places = ['level', 'pan', 'sends.0', 'eq.low', 'eq.mid', 'eq.high', `inserts.${slot}.p.0`, `inserts.${slot}.mix`,
         'patch.cut', 'patch.res', 'patch.ops.0.level', 'patch.ops.0.fine', 'patch.ops.0.env.s', 'env:s'].map(k => on + k);
       const still = [];
-      for (const at of [...places, 'fx.0.p.0', `tracks.${KIT}.kit.${pad}.strip.level`, `tracks.${KIT}.kit.${pad}.strip.pan`]) {
+      for (const at of [...places, 'buses.0.inserts.0.p.0', `tracks.${KIT}.kit.${pad}.strip.level`, `tracks.${KIT}.kit.${pad}.strip.pan`]) {
         const to = A.destAt(at, pad, TRACK);
         assert(to, at + ' has a destination');
         const n = to.pad >= 0 ? pad : 57, was = JSON.stringify(M.song);
         // (a drum is over before a wave has gone round: how hard it is hit moves it. A shared effect is heard only when something is sent to it)
-        if (at.startsWith('fx.')) set(['tracks', TRACK, 'sends', 0], 100);
+        if (at.startsWith('buses.')) set(['tracks', TRACK, 'sends', 0], 100);
+        if (at.startsWith('buses.')) heard(to.t, n, at); // (the first sound that goes to an echo finds it setting its time)
         const plain = heard(to.t, n, at);
         const same = apart(plain, heard(to.t, n, at));
         C.exec('mod.wire', to.pad >= 0 ? { src: 'VELOCITY', dst: to.id, amt: -100 } : { src: 'LFO 1', dst: to.id, amt: 60, lfo: { rate: 100 } }, { at: { track: to.t, pad: to.pad >= 0 ? to.pad : null } });
@@ -41,7 +42,7 @@ module.exports = (H, assert) => {
         A.setSong(was);
       }
       assert(!still.length, 'not moved: ' + still.join(', '));
-      for (const at of ['master', 'fx.0.ret', 'groups.0.level', 'groups.0.pan', on + 'sends.4', on + 'inserts.5.p.0', 'fx.3.p.0', 'fx.0.p.7', on + 'patch.nothing']) assert(!A.destAt(at, pad, TRACK), at + ' has none');
+      for (const at of ['master', 'buses.0.level', 'buses.0.pan', on + 'sends.17', on + 'inserts.5.p.0', 'buses.15.inserts.0.p.0', 'buses.0.inserts.0.p.7', on + 'patch.nothing']) assert(!A.destAt(at, pad, TRACK), at + ' has none');
       set(['tracks', TRACK, 'eq', 'on'], 0);
       assert(!A.destAt(on + 'eq.mid'), 'an EQ that is off is not moved');
     } finally { A.setSong(start); }

@@ -11,12 +11,22 @@ import {fileURLToPath} from 'node:url';
 export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
 // No test opens the sound device: it is the one that somebody at this computer listens to, and a page that opens it makes it late.
 // What a page plays is still made and can be measured.
+/** in every page a write in a song throws (ui/os/doc/store.js) */
+const FROZEN = () => { /** @type {any} */ (window).S88_FROZEN = true; };
+async function guarded(/** @type {Promise<any>} */ opened) {
+  const b = await opened, make = b.newContext?.bind(b);
+  if (!make) { await b.addInitScript(FROZEN); return b; }
+  b.newContext = async (/** @type {any[]} */ ...a) => { const c = await make(...a); await c.addInitScript(FROZEN); return c; };
+  const page = b.newPage.bind(b);
+  b.newPage = async (/** @type {any[]} */ ...a) => { const p = await page(...a); await p.addInitScript(FROZEN); return p; };
+  return b;
+}
 for (const how of ['launch', 'launchPersistentContext']) {
   const plain = chromium[how].bind(chromium);
   chromium[how] = (...a) => {
     const at = how === 'launch' ? 0 : 1, o = a[at] || {};
     a[at] = { ...o, args: ['--disable-audio-output', ...(o.args || [])] };
-    return plain(...a);
+    return guarded(plain(...a));
   };
 }
 export const root = fileURLToPath(new URL('../../', import.meta.url));

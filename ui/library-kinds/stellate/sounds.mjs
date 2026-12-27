@@ -1,4 +1,4 @@
-// The sound cards, sample ranges and wavetable banks built into the machine. MIT
+// The sound cards, sample ranges and wave cube banks built into the machine. MIT
 import { count, join, json, list, range, sheet, table, word } from './common.mjs';
 
 /** @param {any[]} samples */
@@ -21,7 +21,7 @@ export function read({text, name}) {
   const data = json(text);
   if (name === 'tables.json') {
     const rows = list(data).map(t => [t?.name, t?.cat, t?.frames]);
-    return sheet('Wavetables', '', [], [table('Waves', ['Name', 'Group', 'Frames'], rows, [2])]);
+    return sheet('Wave cubes', '', [], [table('Waves', ['Name', 'Group', 'Frames'], rows, [2])]);
   }
   if (name === 'samples.json') return sheet('Samples', '', [], [groups(list(data))]);
   if (!data?.card) return null;

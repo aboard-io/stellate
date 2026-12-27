@@ -42,7 +42,7 @@ const dimsOfSet = (/** @type {TableSetView | undefined} */ s) => s ? (A.tableDim
 const hasY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[1] > 1;
 const frameArt = (/** @type {ArrayLike<number> | undefined} */ f) => (/** @type {number} */ p) => f && f.length ? Math.max(-1, Math.min(1, +f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0)) : 0;
 // where a CUBE LFO stands, as a picture that runs (docs/HIG.md 9)
-const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5); };
+const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a), set = sets().find(q => q.name === L.table); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(set || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5, L.posZ || 0); };
 const divOf = (/** @type {Partial<Lfo>} */ L) => L.div != null ? L.div : M.lfoDivOfSync ? M.lfoDivOfSync((L.sync || 0) | 0) : 0;
 // DRAWN's steps: as drawn, or (none drawn yet) the old drawn curve at 16 steps
 const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.steps.length ? L.steps.slice() : Array.from({ length: 16 }, (_, i) => Math.round(M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100));
@@ -109,20 +109,20 @@ C.defs('mod', [
       also: (c, a, v) => { const pl = M.lfoPlace(v | 0); return pl < 0 ? [] : ['table', 'pos', 'posY'].map((key, q) => O.set(PP(c).concat('lfo', a.k, key), [/** @type {any} */ ('LFO SHAPES'), M.lfoPlacePos(pl), 0][q])); } }), // (a closed form: the point at its place)
     gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
   // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
-  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
-    tip: 'The set of waves the LFO moves between, LFO SHAPES or any other',
+  { id: 'lfo.table', args: { k: 'int' }, label: 'LFO wave cube', short: 'Wave cube', whyNot: 'Choose a shape with a place in a wave cube', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
+    tip: 'Choose the wave cube that gives the LFO its shape',
     value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
       map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v), also: (c, a, v) => toPlace(c, a, +(lfoOf(c, a).pos || 0), String(v)) }),
     gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
-  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
+  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO shape position', whyNot: 'Choose a shape with a place in a wave cube', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
     tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube, on a shape or blended between two',
     // (already that place's shape: a value rounded near it is that place, so going there again changes nothing, no undo step)
     value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace, map: (/** @type {unknown} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = typeof v === 'number' ? placeAt(c, a, v) : -1; return q >= 0 && (lfoOf(c, a).shape | 0) === M.LFO_PLACE_SHAPES[q] ? M.lfoPlacePos(q) : v; } }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
-  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
+  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO shape Y', whyNot: 'Choose a wave cube that uses Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
     tip: "Where the LFO stands along its set's second side, for a set that has one",
     value: lfoV('posY', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
-  { id: 'lfo.posZ', args: { k: 'int' }, label: 'LFO SHAPE Z', short: 'Z', noIcon: 'a slider', when: (c, a) => isCube(c, a) && dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[2] > 1, whyNot: 'Its set has no third side', art: cubeArt,
+  { id: 'lfo.posZ', args: { k: 'int' }, label: 'LFO shape Z', short: 'Z', noIcon: 'a slider', when: (c, a) => isCube(c, a) && dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[2] > 1, whyNot: 'Its set has no third side', art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[2] > 1)) }],
     tip: "Where the LFO stands along its set's third side, for a set that has one",
     value: lfoV('posZ', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
@@ -187,22 +187,28 @@ C.defs('mod', [
   // ONE: the only route to that destination, whatever moved it before, and an amount of 0 takes it out. LFO: what its LFO is to be
   // where it has none, or was not used; it is turned up if it was at 0. A route to the VECTOR turns the VECTOR on
   // (an envelope stage of a sound that shapes its own notes moves nothing until the envelope is laid over it: os/core/envelope-kinds.js)
-  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?' }, writes: ['tracks'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
+  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?', key: 'str?' }, writes: ['tracks', 'micro', 'tables'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
     tip: 'A route from a script: a source, a destination and an amount, in a free slot',
     gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
-    run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
+    run: (c, a) => {
+      // (KEY: a knob of the track's rack that has none of the twelve places yet. It takes one in the same step)
+      if (a.key) { const r = /** @type {any} */ (window).S88Hosts.assignOps(c.s, c.t, a.key); if (r.error) return []; const next = O.applyAll(c.s, r.ops), dst = 'RACK ' + (r.slot + 1); return r.ops.concat(/** @type {any} */ (C.get('mod.wire')).run({ ...c, s: next, tr: next.tracks[c.t] }, { ...a, dst, key: undefined })); }
+      const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
       if (a.one && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
       const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []).concat(+a.amt ? envReady(c, String(a.dst)) : []);
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
       if (!patchOf(c).mod) return [O.set(P, /** @type {any} */ ([r])), ...more];
       return (k < mod.length ? O.equal(mod[k], r) ? [] : [O.set(P.concat(k), r)] : [O.insert(P, k, r)]).concat(more); } },
   // the cube of an operator swept: LFO 1 along X, 2 along Y, and 3 along Z where it has a Z. Again: all of them off
-  { id: 'mod.sweep', args: { k: 'int' }, writes: ['tracks'], label: 'SWEEP THE CUBE', short: 'SWEEP', noIcon: 'its label', when: (c, a) => !!A.soundOp(c, a.k), whyNot: 'No operator there', on: (c, a) => swept(c, a.k | 0).some(Boolean),
+  { id: 'mod.sweep', args: { k: 'int' }, writes: ['tracks'], label: 'Sweep the wave cube', short: 'SWEEP', noIcon: 'its label', when: (c, a) => !!A.soundOp(c, a.k), whyNot: 'No operator there', on: (c, a) => swept(c, a.k | 0).some(Boolean),
     tip: 'Move through the cube by itself, each side at its own slow rate', gen: (c, r) => ({ k: rnd(r, 4) }),
     run: (c, a) => { const p = patchOf(c), k = a.k | 0, dst = AXES3.map(x => A.cubeDest(A.soundOp(c, k), k, x)), rest = (p.mod || []).filter(m => !m || !dst.includes(dstId(m))), P = PP(c); if (swept(c, k).some(Boolean)) return [O.set(P.concat('mod'), rest)];
-      const op = /** @type {any} */ (A.soundOp(c, k)), q = op.inst && (op.inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'), cube = !!q && (q.set || q.params || {}).coreA === 11, plan = cube ? [[0, 22, 68], [1, 15, 58], [0, 9, 52]] : [[0, 22, 72], [1, 15, 42]], lfo = (p.lfo || []).slice();
-      plan.forEach(([shape, rate], i) => { const at = i, was = lfo[at]; if (!was || was.rate == null || was.rate === 50) lfo[at] = M.lfo(Object.assign({ div: 0, retrig: 0, depth: 100 }, was || {}, { shape, rate })); });
-      return [O.set(P.concat('lfo'), lfo), O.set(P.concat('mod'), rest.concat(plan.map(([, , amt], i) => ({ src: LFO_SRC[i], dst: dst[i], amt, via: 0 }))).slice(0, NR()))]; } },
+      const op = /** @type {any} */ (A.soundOp(c, k)), q = op.inst && (op.inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'), cube = !!q && (q.set || q.params || {}).coreA === 11, lfo = (p.lfo || []).slice();
+      const dims = cube ? M.TABLE_ROM[(q.set || q.params).cubeIdx || 0]?.dims : op.type === 'TABLE' ? sets().find(s => s.name === op.table)?.dims : [2, 2, 1];
+      const plan = (cube ? [[0, 22, 68], [1, 15, 58], [0, 9, 52]] : [[0, 22, 72], [1, 15, 42], [0, 9, 52]])
+        .map(([shape, rate, amt], at) => ({ shape, rate, amt, at })).filter(({ at }) => !at || (dims?.[at] || 1) > 1);
+      plan.forEach(({ shape, rate, at }) => { const was = lfo[at]; if (!was || was.rate == null || was.rate === 50) lfo[at] = M.lfo(Object.assign({ div: 0, retrig: 0, depth: 100 }, was || {}, { shape, rate })); });
+      return [O.set(P.concat('lfo'), lfo), O.set(P.concat('mod'), rest.concat(plan.map(({ amt, at }) => ({ src: LFO_SRC[at], dst: dst[at], amt, via: 0 }))).slice(0, NR()))]; } },
   // some of an LFO's settings at once: a shape with its place, a point in its cube
   { id: 'lfo.put', args: { k: 'int', lfo: 'obj' }, writes: ['tracks'], label: (c, a) => 'LFO ' + ((a.k | 0) + 1), noIcon: 'a script', when: (c, a) => a.k >= 0 && a.k < NL() && !!a.lfo && c.tr.mode !== 4, whyNot: 'An LFO is 0 to 3', tip: 'Set several of an LFO\'s settings at once', gen: (c, r) => ({ k: rnd(r, NL()), lfo: { shape: rnd(r, 8), rate: rnd(r, 128) } }),
     run: (c, a) => { const list = (patchOf(c).lfo || []).slice(), was = list[a.k]; while (list.length <= a.k) list.push(M.lfo({ div: LFO_DIV })); const next = M.lfo(Object.assign({}, list[a.k], O.clone(a.lfo))); /* (a plain shape stands at its place in the cube) */ if (O.equal(was, next)) return []; if (was) return [O.set(PP(c).concat('lfo', a.k), next)]; list[a.k] = next; return [O.set(PP(c).concat('lfo'), list)]; } },
@@ -239,6 +245,7 @@ const OPN = 'ABCD';
 const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE', skew: 'SKEW', phase: 'PHASE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
+const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
 A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   if (!M.destOf || !M.song) return null;
@@ -248,10 +255,10 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'env.value' && a.where === 'menv') id = 'MOD ENV ' + String(a.key).toUpperCase();
   else if (cmd === 'patch.value' && PATCHKEY[a.key]) id = PATCHKEY[a.key];
   else if (cmd === 'track.level' || cmd === 'track.pan') id = cmd === 'track.level' ? 'LEVEL' : 'PAN';
-  else if (cmd === 'track.send') id = 'SEND ' + 'ABC'[a.k | 0];
-  else if (cmd === 'fx.feed') id = 'FEED ' + 'ABC'[a.k | 0]; // (song-wide: a track's route or lane moves it; the selected track's)
+  else if (cmd === 'track.send') id = 'SEND ' + LETTERS[a.k | 0];
   else if (cmd === 'track.width') id = 'TRACK WIDTH';
-  else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
+  else if (cmd === 'insert.param' && a.g >= 0 && !a.slot && a.k >= 0 && a.k < 4) id = 'FX ' + LETTERS[a.g | 0] + ' P' + (a.k + 1); // (a bus's first effect: any track's route or lane moves it)
+  else if ((cmd === 'insert.param' || cmd === 'insert.mix') && (a.g != null || a.pad != null)) return null;
   else if (cmd === 'insert.param' && a.k >= 0 && a.k < M.INSERT_CAPACITY) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
   else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
@@ -282,7 +289,7 @@ const routeName = (own, p, tr, t) => {
   if (knob) return `RACK ${+knob + 1}`;
   if (front) {
     const H = /** @type {any} */ (window).S88Hosts, x = H?.at(M.song, t)?.kind === 'rack' && H.knob(M.song, t, front);
-    return !!x && x.slot >= 0 && `RACK ${x.slot + 1}`;
+    const slot = x ? H.slotFor(M.song, t, front) : -1; return slot >= 0 && `RACK ${slot + 1}`;
   }
   const [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/), [eq] = has(/^eq\.(\w+)$/);
   if (k) return !!A.inserts(tr)[+slot] && `INSERT ${+slot + 1} P${+k + 1}`;
@@ -295,23 +302,25 @@ const routeName = (own, p, tr, t) => {
  *  null: no route can move it. pad: the drum whose routes they are, or -1. DRUM and TRACK: whose routes, where the place does not say
  *  @type {(at: string, drum?: number, track?: number) => {id: string, t: number, pad: number} | null} */
 A.destAt = (at, drum = U.pad, track = U.track) => {
-  const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^fx\.([0-2])\.p\.([0-3])$/.exec(place);
+  const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^buses\.(\d+)\.inserts\.0\.p\.([0-3])$/.exec(place);
   // (the envelope of all the layers at once, which the page has one knob for: a sound's, or a drum's length)
   const all = m && /^env:([adsr])$/.exec(m[2])?.[1] || (place === 'pad.len' ? 'd' : '');
   const t = m ? +m[1] : shared || all ? track : -1, tr = M.song?.tracks[t];
-  if (!tr || tr.mode === 4) return null;
+  if (!tr || tr.mode === 4 || (shared && !M.song.buses?.[+shared[1]]?.inserts?.[0])) return null;
   const kit = m && /^kit\.(\d+)\.(.+)$/.exec(m[2]), pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1, p = pad >= 0 ? tr.kit?.[pad] : tr.patch;
   if (!p) return null;
-  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.([0-2]))$/.exec(kit[2]) || [];
-  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${'ABC'[+shared[1]]} P${+shared[2] + 1}`
-    : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + 'ABC'[+send]}`
+  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.(\d+))$/.exec(kit[2]) || [];
+  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${LETTERS[+shared[1]]} P${+shared[2] + 1}`
+    : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + LETTERS[+send]}`
     : m && routeName(kit ? 'patch.' + kit[2] : m[2], p, tr, t);
-  return id && M.destOf(id) ? { id, t, pad } : null;
+  // (a knob of a rack that nothing has moved yet takes one of its twelve places as it is joined: key says which knob)
+  const key = m && !kit && id && String(id).startsWith('RACK ') && m[2].startsWith('host:') && /** @type {any} */ (window).S88Hosts.knob(M.song, t, m[2].slice(5));
+  return id && M.destOf(id) ? { id, t, pad, ...(key && key.slot < 0 ? { key: key.key } : {}) } : null;
 };
 /** the ways of a wave cube, each a setting of its own: [{ axis, id, t, pad }]. AT: the layer's place, or its cube's
  *  @type {(at: string) => {axis: string, id: string, t: number, pad: number}[]} */
 A.cubeDests = at => {
-  const of = String(at).replace(/\.cube$/, ''), op = /** @type {any} */ (O.get(M.song, of.split('.'))), dims = M.TABLE_ROM?.find((/** @type {any} */ q) => q.name === op?.table)?.dims || [8, 1, 1];
+  const of = String(at).replace(/\.cube$/, ''), op = /** @type {any} */ (O.get(M.song, of.split('.'))), dims = sets().find(q => q.name === op?.table)?.dims || [8, 1, 1];
   return ['pos', 'posY', 'posZ'].flatMap((k, i) => {
     const to = (dims[i] || 1) > 1 ? A.destAt(of + '.' + k) : null;
     return to ? [{ axis: AXES3[i], ...to }] : [];
@@ -349,8 +358,10 @@ A.destLabel = (id, t, short) => {
   const ti = t != null ? t : U.track, tr = M.song && M.song.tracks[ti];
   const m = /^INSERT (\d+) (P(\d+)|MIX)$/.exec(id || '');
   if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? (D.insertParams(ins, M.song)[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
-  const fm = /^FX ([ABC]) P(\d)$/.exec(id || ''); // (a send slot's parameter: by its effect and the parameter's name)
-  if (fm && M.song && M.song.fx) { const k = 'ABC'.indexOf(fm[1]), fx = M.song.fx[k] || {}, nm = (D.FX_PARAMS[fx.type] || [])[+fm[2] - 1]; if (fx.type && fx.type !== 'OFF' && nm) return (short ? 'FX ' : 'EFFECT ') + fm[1] + ' · ' + fx.type + ' · ' + nm; }
+  const to = /^(SEND|PAD (\d+) SEND) ([A-P])$/.exec(id || ''), bus = to && M.song && (M.song.buses || [])[LETTERS.indexOf(to[3])];
+  if (bus) return to[2] ? id.replace(/SEND .$/, short ? '' : 'SEND · ') + bus.name : (short ? 'TO ' : 'SEND · ') + bus.name;
+  const fm = /^FX ([A-P]) P(\d)$/.exec(id || ''); // (a bus's first effect: by the bus and the setting's name)
+  if (fm && M.song) { const b = (M.song.buses || [])[LETTERS.indexOf(fm[1])], x = b && (b.inserts || [])[0], q = x && x.type !== 'OFF' && (D.insertParams(x, M.song) || [])[+fm[2] - 1]; if (q && b) return b.name + ' · ' + q.label; }
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)

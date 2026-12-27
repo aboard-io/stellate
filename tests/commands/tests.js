@@ -114,13 +114,16 @@ module.exports = (H, assert) => {
     closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1;
     const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
     try {
-      Object.assign(opNow(), { type: 'OSC' }); delete opNow().table; delete opNow().morph; V.patch().lfo[0].shape = 0; delete V.patch().drv;
+      H.write(s => {
+        const { patch } = s.tracks[t], o = patch.ops[1];
+        o.type = 'OSC'; delete o.table; delete o.morph; patch.lfo[0].shape = 0; delete patch.drv;
+      });
       U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
       const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
         V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
-      once('table.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
-      once('table.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
-      once('table.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
+      once('cube.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
+      once('cube.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
+      once('cube.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
       once('morph.on', {}, () => { assert.strictEqual(opNow().type, 'TABLE'); assert(opNow().morph.on && opNow().morph.mode === 'AUTO'); }, 'AUTOMORPH ON');
       once('morph.aimPoint', { x: 64, y: 32, z: 127 }, () => { const cube = M.song.tables[M.song.tables.length - 1], st = opNow().morph.stages; assert.deepStrictEqual(cube.dims, [2, 2, 2], 'a cube made of the set');
         assert.strictEqual(opNow().table, cube.name, 'the operator plays it'); assert.deepStrictEqual([st[st.length - 1].x, st[st.length - 1].y, st[st.length - 1].z], [64, 32, 127]); }, 'MORPH TO A POINT on a row of frames');
@@ -129,10 +132,10 @@ module.exports = (H, assert) => {
       once('lfo.steps', { k: 0, n: 32 }, () => { assert.strictEqual(V.patch().lfo[0].shape, 11); assert.strictEqual(V.patch().lfo[0].steps.length, 32); }, '32 STEPS');
       once('drv.row.add', { tab: 0, c: 0 }, () => assert.strictEqual(V.patch().drv.arp.rows.length, 1, 'a driver, and the row in it'), 'ADD A ROW with no driver');
       once('drv.value', { key: 'speed', value: 150 }, () => assert.strictEqual(V.patch().drv.speed, 150), 'a driver setting with no driver');
-      const n = (M.song.groups || []).length;
-      if (n < (M.MAX_GROUPS || 2)) once('track.out', { t, value: n + 1 }, () => { assert.strictEqual(M.song.groups.length, n + 1, 'a group made'); assert.strictEqual(M.song.tracks[t].out, n + 1, 'the track goes to it'); }, 'OUTPUT to A NEW GROUP');
+      const n = (M.song.buses || []).length;
+      if (n < (M.MAX_BUSES)) once('track.out', { t, value: n + 1 }, () => { assert.strictEqual(M.song.buses.length, n + 1, 'a bus made'); assert.strictEqual(M.song.tracks[t].out, n + 1, 'the track goes to it'); }, 'OUTPUT to A NEW BUS');
       once('mix.flat', {}, () => { assert(!K.dialog, 'no question'); assert(M.song.tracks.every(tr => tr.level === 80)); }, 'FLAT MIX');
-    } finally { O.get(M.song, P.slice(0, 2))[P[2]] = JSON.parse(kept); U.table.set = set0; U.op = 0; }
+    } finally { M.song = O.apply(M.song, O.set(P, JSON.parse(kept))); U.table.set = set0; U.op = 0; }
   };
   T['COMPOSE: queued seeds keep their own numbers and compare corresponding bars'] = async () => {
     H.page('band'); C.exec('band.pick', { name: 'HOUSE' });

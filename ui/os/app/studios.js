@@ -219,7 +219,7 @@ function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
     A.inserts(tr).forEach(visit);
     tr.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
   });
-  song.groups?.forEach(group=>group.inserts?.forEach(visit));
+  song.buses?.forEach(bus=>bus.inserts?.forEach(visit));
   return count>1;
 }
 function tapeProblem(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a) {

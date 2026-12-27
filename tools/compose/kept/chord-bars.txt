@@ -1,0 +1,18 @@
+4/4
+  four chords                   C vi IV V
+  the second half as long       C vi@0.5 IV@1.5 V
+  the third split at its bar    C | vi IV | IV | V
+  a line two thirds sooner      C@0.833 vi@0.667 IV@0.5 IV V
+  onto its other end: gone      C@0.833 vi@0.667 IV@1.5 V
+  the last a bar longer         C@0.833 vi@0.667 IV@1.5 V@2
+  12 motions
+
+3/4
+  four chords                   C vi IV V
+  the second half as long       C vi@0.5 IV@1.5 V
+  the third split at its bar    C | vi IV | IV | V
+  a line two thirds sooner      C@0.778 vi@0.722 IV@0.5 IV V
+  onto its other end: gone      C@0.778 vi@0.722 IV@1.5 V
+  the last a bar longer         C@0.778 vi@0.722 IV@1.5 V@2
+  12 motions
+

@@ -50,7 +50,7 @@ const KINDS = ['taps', 'decay', 'response', 'transfer', 'level', 'cycle', 'drift
 function round(u) {
   if (u.turn && !u.view) return u.turn; // (a picture of the dip, as an older card draws it)
   const p = u.p, r = k => RATE_BEATS[clamp(Math.round(p[k]), 0, 7)];
-  if (u.send) return u.sync && /^(ENSEMBLE|FLANGER|PHASER)$/.test(u.type) ? RATE_BEATS[clamp(Math.round(u.div == null ? 2 : u.div), 0, 7)] : u.type === 'TREMOLO' && p[3] >= 1 ? r(3) : 0;
+  if (/^(ENSEMBLE|FLANGER|PHASER)$/.test(u.type)) return u.sync ? RATE_BEATS[clamp(Math.round(u.div == null ? 2 : u.div), 0, 7)] : 0;
   switch (u.type) {
     case 'FILTER': return p[2] > 0 ? r(3) : 0;
     case 'AUTOPAN': return r(0);
@@ -108,11 +108,11 @@ function bench(e) {
     const id = e.call('audioPut', 0, { name: 'TEST', rate: SR }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };
   const song = (u, bpm, job, id, n) => {
-    const ins = u && !u.send ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
+    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
     return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
-      scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], fx: [u && u.send ? { type: u.type, ret: 100, feed: 0, p: u.p, sync: u.sync ? 1 : 0, div: u.div == null ? 3 : u.div } : { type: 'OFF' }],
+      scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], 
       ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),
-      tracks: [{ mode: 4, level: u && u.send ? 0 : 100, pan: 0, sends: [u && u.send ? 100 : 0, 0, 0], sendPre: [1, 0, 0], inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] },
+      tracks: [{ mode: 4, level: 100, pan: 0, inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] },
         ...(job.beat ? [{ mode: 4, level: 0, pan: 0, inserts: [], clips: id > 0 ? [{ media: job.beat, at: 0, len: n, lock: 0 }] : [] }] : [])] };
   };
   const run = n => { for (let i = 0; i < n; ++i) e.process(BLOCK); };
@@ -129,13 +129,12 @@ function bench(e) {
   const play = (u, bpm, job, name, f, secs) => {
     const n = Math.ceil(secs * SR / BLOCK) * BLOCK;
     if (!gain) { const y = raw(null, 120, {}, take('unit', i => (i === 500 ? 0.5 : 0), 1024), 1024); gain = Math.abs(y.L[500]) * 2 || 0.26; }
-    const y = raw(u, bpm, job, take(name, f, n), n), g = 1 / gain / (u && u.send ? SEND : 1);
+    const y = raw(u, bpm, job, take(name, f, n), n), g = 1 / gain;
     for (let i = 0; i < n; ++i) { y.L[i] *= g; y.R[i] *= g; }
     return y;
   };
   return (e.bench = { play, take });
 }
-const SEND = 1;
 
 const rms = (x, a, b) => { let s = 0; a = Math.max(0, a); b = Math.min(x.length, b); for (let i = a; i < b; ++i) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
 const round3 = a => Array.from(a, v => Math.round(v * 1000) / 1000);
@@ -197,7 +196,7 @@ const MEASURE = {
     return { step, given: round3(given), late: Math.round(late / SR * 1000) };
   },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
-    const spb = 60 / job.bpm, first = u.type === 'FIR ECHO' ? 0 : ECHO_BEATS[clamp(Math.round(u.send ? (u.sync ? (u.div == null ? 3 : u.div) : 5) : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;
+    const spb = 60 / job.bpm, first = u.type === 'FIR ECHO' ? 0 : ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;
     const beats = Math.min(16, Math.max(first >= 4 ? 16 : first >= 1.5 ? 8 : 4, 4)), secs = Math.min(8, beats * spb), n = 240;
     const y = play('tick', i => (i === 0 ? 0.5 : i & 1 ? 4e-6 : -4e-6), secs); let shown = secs, end = 0;
     for (let i = 0; i < y.L.length; ++i) if (Math.abs(y.L[i]) > 0.002 || Math.abs(y.R[i]) > 0.002) end = i / SR;
@@ -214,7 +213,7 @@ const MEASURE = {
     const all = new Float64Array(M), top = new Float64Array(M); let zl = 0, zr = 0; const k = 1 - Math.exp(-TAU * 3000 / SR);
     for (let j = 0; j < M; ++j) for (let i = j * W; i < (j + 1) * W; ++i) { zl += k * (y.L[i] - zl); zr += k * (y.R[i] - zr); const a = y.L[i] - zl, b = y.R[i] - zr; all[j] += y.L[i] ** 2 + y.R[i] ** 2; top[j] += a * a + b * b; }
     // (a mix that keeps the dry click: read from after it)
-    const wet = u.send || (u.mix != null && u.mix >= 100) ? 0 : 1; let peak = 0; for (let j = wet; j < M; ++j) peak = Math.max(peak, all[j]);
+    const wet = (u.mix != null && u.mix >= 100) ? 0 : 1; let peak = 0; for (let j = wet; j < M; ++j) peak = Math.max(peak, all[j]);
     if (!(peak > 0)) return { secs: 1, all: [], top: [], t60: 0 };
     let last = 0; for (let j = 0; j < M; ++j) if (all[j] > peak * 1e-6) last = j;
     const t60 = (last + 1) * W / SR, secs = [0.25, 0.5, 1, 2, 3, 4, 6].find(s => s >= t60) || most;

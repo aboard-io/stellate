@@ -65,9 +65,10 @@ module.exports = (H, assert) => {
   T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own; without a screen it says why not'] = async () => {
     const F = W.S88App.labFilm, D = W.S88Doc, valid = () => assert.deepStrictEqual(W.S88Schema.validate(M.song), []), ops = o => { D.dispatch(o, { label: 'x' }); valid(); };
     assert(!C.can('videotape.keep')); assert(/browser/.test(C.whyNot('videotape.keep')));
-    ops(F.add(0, { kind: 'CLIP', id: 'a' })); ops(F.add(0, { kind: 'CLIP', id: 'a' })); assert.strictEqual(M.song.film.scenes[0].objects.length, 2); assert.notStrictEqual(M.song.film.scenes[0].objects[1].id, 'a', 'a name of its own'); assert.strictEqual(F.count(), 1);
-    ops([O.set(['film'], { linked: true, master: {} })]); assert.strictEqual(F.count(), M.song.sections.length); O.get(M.song, ['scenes']); ops([O.set(['scenes', M.song.scenes.findIndex(x => x.id === M.song.sections[0].scene), 'picture'], { id: 'p', objects: [] })]);
-    ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.strictEqual(M.song.scenes.find(x => x.id === M.song.sections[0].scene).picture.objects[0].id, 'b'); ops([O.set(['sections', 0, 'picture'], { id: 'q', objects: [] })]); ops(F.add(0, { kind: 'CLIP', id: 'c' })); assert.strictEqual(M.song.sections[0].picture.objects[0].id, 'c');
+    ops([O.set(['film'], { scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [] }] })]); const l = i => F.shot(i).objects.map(o => o.id);
+    ops(F.add(0, { kind: 'CLIP', id: 'a' })); ops(F.add(0, { kind: 'CLIP', id: 'a' })); assert.strictEqual(l(0).length, 2); assert.notStrictEqual(l(0)[1], 'a', 'a name of its own'); assert.strictEqual(F.count(), 1);
+    ops([O.set(['film'], null)]); assert.strictEqual(F.count(), M.song.sections.length); ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.deepStrictEqual(M.song.sections[0].picture.mine.more.map(o => o.id), ['b']); assert(l(0).includes('b'));
+    ops([O.set(['sections', 0, 'picture'], { id: 'q', objects: [] })]); ops(F.add(0, { kind: 'CLIP', id: 'c' })); assert.deepStrictEqual(l(0), ['c']); ops(F.change(0, { mode: 'ZOOM' })); assert.strictEqual(M.song.sections[0].entrance.mode, 'ZOOM');
   };
   T['labs: the Film Lab is drawn on and the Glitch Lab wiped into the film by commands; a print is made, kept and opened again'] = async () => {
     const st = () => S.state('filmLab'), F = W.S88App.labFilm, mark = a => C.exec('filmLab.mark', { strip: 'a', frame: 1, points: [[1, 2], [3, 4]], ...a });

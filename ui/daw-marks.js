@@ -25,21 +25,22 @@ W.S88DawMarks = g => {
   const hears = (t, q) => { const hand = g.TR?.hand, c = hand && !S().tracks[t].free && hand.clips(t)[q.i]; if (!c) return { onclick: () => press(t, q.i) };
     return hand.hears(c, () => press(t, q.i), g.U.mark?.t === t && g.U.mark.i === q.i); };
   const has = t => { const tr = S().tracks[t]; return tr.mode === 4 || !!tr.free; };
-  /** put them on a row of the song, a bar `wide` px and the row `high` */
-  function clips(row, t, wide, high) {
-    const { U } = g, tr = S().tracks[t], audio = W.S88App.U.audio, bars = g.bars();
-    for (const q of clipsOf(t)) {
-      if (q.from >= bars) continue;
+  /** the clip that is open of a free track, or null */
+  const free = t => { const { U } = g; return S().tracks[t].free && U.t === t && !U.shut && U.tab === 'sound' ? W.S88App.U.audio?.clip || 0 : null; };
+  /** those of a row of the song, a bar `wide` px and the row `high` */
+  function clips(t, wide, high) {
+    const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t);
+    return clipsOf(t).filter(q => q.from < bars).map(q => {
       const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
-      const on = tr.free ? U.t === t && !U.shut && U.tab === 'sound' && (audio?.clip || 0) === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
+      const on = tr.free ? open === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
-      row.append(h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
-        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
-        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);
       q.draw(c, c.width, c.height);
-    }
+      return h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c);
+    });
   }
   /** a clip that is pressed is the one in hand, and its cards come */
   function press(t, i) {
@@ -75,6 +76,6 @@ W.S88DawMarks = g => {
         onclick: ev => W.S88DawFreeForm?.markerMenu(ev.currentTarget, at, g.paint) }, m.name || msg('surface-marker-mark')));
     }
   }
-  return { has, clips, ruler };
+  return { has, clips, free, ruler };
 };
 })();

@@ -180,6 +180,31 @@ height of its rows, with one plate of jacks at its right (Field Case has only it
 The modular cabinets (Hundred, Matrix Cabinet, the big cabinets, west and east) are racks of modules already, and take a module
 as the real ones do. STELLATE 85 does not stand in a rack yet: it is three tracks of the engine.
 
+## A rack as an instrument
+
+Any rack, drawn synth or drum machine is put on a track as a plug-in is. Everything it does is a command:
+
+| Command | What it does |
+| --- | --- |
+| `instrument.load id t` | puts `rack:ID`, `kit:NAME` or `mine:instruments/NAME` on a track, and keeps its notes, mix and effects |
+| `instrument.add id` | the same on a track of its own |
+| `instrument.step by t` | the next or the last preset of the synth that is on the track |
+| `instrument.save`, `saveAs`, `rename`, `export`, `import` | your own presets; `library.forget` deletes one |
+| `rack.open` | stands the synth of the track in front in a case with room beside it |
+
+- **Whose presets.** `ui/os/core/rack-presets.js` has one list for each synth: the racks of its cabinet in `ui/spl/racks.json`, or a
+  drum machine's kits, then your own, which `S88Hosts.saved()` keeps with the word `of`.
+- **What a track remembers.** `tracks.T.preset` is `{for, of, id, name, sum}`. `sum` is worked out from every setting, so the dot
+  in the bar is a comparison and nothing has to report a change. The engine is not sent it.
+- **The card.** `ui/daw-racks.js` draws the bar and holds the one live panel of the page (`S88RackStudio.mountTrack` with `card`).
+  The panel is mounted while it is in sight, and lets go of its loops and lamps when it is not. `ui/rack-panels.js` fetches what
+  draws panels when the first is seen, and chooses the eight settings beside it.
+- **Moving any knob.** The engine moves twelve knobs of a rack (`graph.moves`). `S88Hosts.slotFor` finds a place for a knob that has
+  none: a free one, or one that no route, lane, controller or main setting uses. `mod.wire key` and `auto.add` take the place
+  in the same step of undo. When all twelve are at work, the menu has no movers for the next knob.
+- **Its own drawings.** Drone Lab, Fourth Hand, Stellate 85 and West Distributor draw their controls themselves. Their panels are
+  played by hand; an LFO goes on the settings beside the panel.
+
 ## Make this an instrument
 
 Choose **Make this an instrument** at the top of the rack. Give it a name and choose a

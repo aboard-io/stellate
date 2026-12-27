@@ -66,7 +66,7 @@ module.exports = (H, assert) => {
     if (A.tapeNow()?.state !== 'PLAY') assert(!C.when('tapeTable.pull', { cm: 4 }), 'no tape, nothing to pull');
   };
   T['tape table: the path is the length of the loop, by the bar or free, up to an hour of tape'] = async () => {
-    M.song.bpm = 60; await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
+    H.write(s => { s.bpm = 60; }); await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
     await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t()).length - t().cm) < 0.01);
     await run('tapeTable.speed', { value: 9.53 }); assert.strictEqual(t().bars, 8, 'by the bar, a slower tape is a shorter one'); assert(Math.abs(t().cm - 32 * 9.53) < 0.1);
     await run('tapeTable.lock', { value: 'FREE' }); assert(Math.abs(A.tapeSecs() - 32) < 0.1); await run('tapeTable.speed', { value: 19.05 }); assert(Math.abs(A.tapeSecs() - 16) < 0.1, 'free, the same tape goes round sooner');

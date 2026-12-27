@@ -80,6 +80,7 @@ module.exports = (H,assert) => {
       assert.deepEqual(A.capture.recent(0).notes.map(n => n.key),[65]);
       assert(C.exec('track.capture',{ tempo:'keep' }));
       assert.equal(M.song.tracks[0].patterns.at(-1).notes.length,1);
+      const kept = M.song; C.exec('track.capture',{ tempo:'keep' }); assert.deepEqual(M.song,kept,'kept twice, it is there once');
     },
     'basics: capture takes the last complete loop and leaves the other track alone'() {
       fresh();
@@ -96,6 +97,47 @@ module.exports = (H,assert) => {
         assert.equal(M.song.tracks[1].patterns.length,1);
         D.undo(); assert.equal(track().patterns.length,1);
       } finally { delete A.captureLoop; }
+    },
+    'basics: a first note played early is the next time round, and a stopped song keeps the last round if it is whole'() {
+      fresh();
+      A.captureLoop = () => ({ start:0,length:16,origin:0 });
+      try {
+        for (const [at,n] of [[1,60],[5,62],[15.8,64],[20,65],[24,67]]) { play(at); M.liveNoteOn(t,n,78); play(at + .5); M.liveNoteOff(t,n); }
+        H.statusPatch = { transport:{ playing:false,posSteps:25,bpm:90,mode:'SONG' } }; H.frames();
+        assert.deepEqual(A.capture.recent(t).notes.map(n => n.key),[64,65,67]);
+        assert(C.exec('track.capture',{ t,bar:0 }));
+        assert.equal(track().patterns.at(-1).notes.find(n => n.n === 64).s,0,'it is on the first beat');
+      } finally { delete A.captureLoop; }
+    },
+    'basics: a recording is one step to take back, and one time round of it can be chosen'() {
+      fresh(); D.clearHistory();
+      const was = M.transport.quant, line = () => M.song.tracks[t].patterns[0].notes.map(n => [n.s,n.n]);
+      A.U.track = t; A.U.roll.editCell = { k:0,t,p:0,existing:true }; A.U.page = 'notes';
+      const before = line(), len = track().patterns[0].len, heard = n => { const s = O.clone(M.song); s.tracks[t].patterns[0].notes.push(M.note(n)); M.onEngineSong(s,'RECORDED'); };
+      A.captureLoop = () => ({ start:0,length:len,origin:0 }); M.transport.quant = 100;
+      try {
+        H.statusPatch = { transport:{ playing:false,posSteps:0,bpm:90,mode:'SONG' } }; H.frames();
+        M.liveNoteOn(t,59,78); H.wait(90); A.takes.began(); heard({ s:0,n:59,l:1,v:78 }); play(0); M.liveNoteOff(t,59);
+        for (const [at,n] of [[1,60],[3,62],[len + 1,64],[len + 3,65]]) {
+          play(at); M.liveNoteOn(t,n,78); heard({ s:at % len,n,l:1,v:78 }); D.seal(); play(at + 1); M.liveNoteOff(t,n);
+        }
+        H.statusPatch = { transport:{ playing:false,posSteps:len + 5,bpm:90,mode:'SONG' } }; H.frames();
+        assert.equal(D.history.length,1); assert.equal(A.takes.of(t,0).length,2);
+        const own = () => line().filter(([,n]) => [59,60,62,64,65].includes(n)).map(x => x[1]);
+        assert(C.exec('take.use',{ i:1 })); assert.deepEqual(own(),[64,65]); assert.equal(A.takes.now(t,0),1);
+        assert(C.exec('take.use',{ i:0 })); assert.deepEqual(own(),[59,60,62],'the note just before the first beat is in the first');
+        assert(C.exec('take.use',{})); assert.deepEqual(own().sort(),[59,60,62,64,65]);
+        C.exec('note.remove',{ i:0 }); assert(!C.can('take.use',{ i:0 }),'an edit ends the choice');
+        while (D.canUndo()) D.undo(); assert.deepEqual(line(),before);
+      } finally { delete A.captureLoop; M.transport.quant = was; }
+    },
+    'basics: quantise goes to the nearest place, and half way is from how it was played'() {
+      fresh(); A.U.track = t; A.U.roll.editCell = { k:0,t,p:0,existing:true }; A.U.page = 'notes';
+      const at = () => track().patterns[0].notes.map(n => Math.round((n.s + (n.o || 0) / 100) * 100) / 100);
+      D.dispatch([O.set(['tracks',t,'patterns',0,'notes'],[[1,80],[5,20],[8,90]].map(([s,o],i) => M.note({ s,o,n:60 + i,l:1.2 })))]);
+      C.exec('sel.all'); C.exec('sel.quantize',{}); assert.deepEqual(at(),[2,5,9]);
+      C.exec('sel.quantize',{ grid:2 }); assert.deepEqual(at(),[2,6,8]);
+      C.exec('sel.quantize',{ grid:2,amount:50 }); assert.deepEqual(at(),[1.9,5.6,8.45]);
     },
     async 'basics: freeze, changes to the mix, side chain, thaw and bounce a range'() {
       fresh();
@@ -293,12 +335,12 @@ module.exports = (H,assert) => {
         A.printTake = async () => { throw new Error('worker failed'); };
         assert.equal(await C.exec('track.freeze',{ t:2 }),false);
         assert.equal(M.song,snap);
-        // Group solo must be cleared in printSource; playsInto hand muted when target frozen.
+        // A bus's solo must be cleared in printSource; playsInto hand muted when target frozen.
         fresh();
-        C.exec('group.add');
-        D.dispatch([O.set(['groups',0,'solo'],1),O.set(['tracks',1,'playsInto'],2)]);
+        C.exec('bus.add');
+        D.dispatch([O.set(['buses',0,'solo'],1),O.set(['tracks',1,'playsInto'],2)]);
         const src = A.printSource(M.song,2);
-        assert.equal(src.groups[0].solo,0);
+        assert.equal(src.buses[0].solo,0);
         assert.equal(src.tracks[2].out || 0,0);
         A.printTake = async () => 401;
         assert(await C.exec('track.freeze',{ t:2 }));

@@ -49,6 +49,8 @@ let several = { mark: null, list: [] };
 const same = (a, b) => a.t === b.t && a.i === b.i && (a.i != null || Math.abs(a.from - b.from) < 0.01);
 /** is this clip one of several that are chosen */
 const among = c => !!U.mark && !U.bus && several.mark === U.mark && several.list.some(q => same(q, c));
+/** those of track t that are chosen with others: the same list as long as they are the same ones */
+const withIt = t => U.mark && !U.bus && several.mark === U.mark && several.list.some(q => q.t === t) ? several.list : null;
 /** all that are chosen, the one in front first @returns {Clip[]} */
 function every() {
   const c = chosen();
@@ -418,6 +420,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { snaps, snapName, unit, placeText, clips, chosen, choose, among, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
+return { snaps, snapName, get snap() { return snap; }, unit, placeText, clips, chosen, choose, among, withIt, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
 };
 })();

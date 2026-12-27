@@ -34,8 +34,8 @@ interface SampleGroup {
   /** its first sample, and the one nearest middle C (the preview's) */
   first: number; best: number; user: boolean; idx: number[];
 }
-/** a wavetable set as the pickers list them */
-interface TableSetView { name: string; rom: boolean; frames: Float32Array[]; dims?: number[]; cube?: boolean; user?: { name: string; frames: string[]; dims?: number[] } }
+/** a wave cube as the pickers list them */
+interface TableSetView { name: string; cat?: string; rom: boolean; frames: Float32Array[]; dims?: number[]; cube?: boolean; user?: { name: string; frames: string[]; dims?: number[] } }
 /** a sound driver's table and the whole driver (patch.drv, ui/os/app/driver.js) */
 interface DriverTable { ops: number; rows: { t: number; c: number; m: number; v: number; f: number; r: number }[] }
 interface Driver {
@@ -127,12 +127,12 @@ interface S88DefsApi {
   normalize<S extends RawSong | null | undefined>(s: S): S;
   frameToB64(f: ArrayLike<number>): string;
   b64ToFrame(b: string): Float32Array;
-  /** the ROM's wavetable sets */
-  romTables(): { name: string; frames: Float32Array[] }[];
+  /** the ROM's wave cubes */
+  romTables(): { name: string; cat?: string; dims?: number[]; frames: Float32Array[] }[];
   /** the ROM's sets made from model.js's tables, before tables.json arrives */
   _rom?: { name: string; frames: Float32Array[] }[];
   /** the ROM's sets and the song's drawn ones */
-  tableSets(song: { tables?: { name: string; frames: string[] }[] }): TableSetView[];
+  tableSets(song: { tables?: { name: string; frames: string[]; dims?: number[] }[] }): TableSetView[];
   // set by ui/os/app/driver.js
   DRV_RATES: string[];
   newDriver(): Driver;
@@ -582,6 +582,20 @@ interface S88ChordsApi {
   reverse<T extends ChordLike>(chords: T[]): T[];
   rotate<T extends ChordLike>(chords: T[], d: number): T[];
   retime<T extends ChordLike>(chords: T[], f: number): T[];
+  /** the shortest a chord is, in beats */
+  LEAST: number;
+  /** a place in beats, on a quarter or a third of one */
+  beat(v: number): number;
+  /** the beat each chord begins at */
+  starts(chords: ChordLike[]): number[];
+  /** the line after chord i, the start of that chord, and the end of the next (Infinity: there is none) */
+  around(chords: ChordLike[], i: number): { from: number; line: number; to: number };
+  /** the line after chord i at another beat, all else where it is. A chord with no time left is gone. null: it can not go there */
+  moveLine<T extends ChordLike>(chords: T[], i: number, at: number): T[] | null;
+  /** chord i as two of the same that meet at a beat. null: there is no room for two */
+  splitAt<T extends ChordLike>(chords: T[], i: number, at: number): T[] | null;
+  /** without chord i. fill: the one before it goes on in its time */
+  takeOut<T extends ChordLike>(chords: T[], i: number, fill?: boolean): T[];
   /** a neo-Riemannian flip (P, L, R) of one chord, its beats and pedal kept */
   flip(ch: ChordLike, s: KeyScale, mv: string): Chord;
   /** the old one-line text ('i VI III VII', 'Dm7 Bb C'), every chord `bars` bars */
@@ -629,6 +643,8 @@ declare var S88Chords: S88ChordsApi;
 type PNote = { s: number, n: number, l: number };
 interface S88PhraseRead { ok: boolean; notes: PNote[]; steps: number; error?: string; at?: number; bar?: number; warn: string[] }
 interface S88PhraseApi {
+  /** one bar of a phrase as places, the notes they give, a formula or < > at a step, and strokes spread evenly */
+  parseBar(src: string, o: any): any[]; play(items: any[], t0: number, bar: number, c: number): PNote[]; valueAt: (...a: any[]) => any; spread: (...a: any[]) => any;
   read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, bar?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
   write(notes: PNote[], o?: { key?: number, from?: number, steps?: number, bar?: number, mode?: 'interval', unit?: number, scale?: string | number[], oct?: number | null }): string;
   readonly SCALES: Record<string, number[]>;
@@ -655,6 +671,9 @@ interface S88PhraseApi {
   CASCADE_MAX: number;
 }
 declare var S88Phrase: S88PhraseApi;
+/** a song in one line (ui/os/music/one-line.js), and its arithmetic (formula.js) */
+declare var S88OneLine: any;
+declare var S88Formula: any;
 
 // ======================================================================= accompany.js: window.S88Accompany, what goes under a tune
 interface AccChord { root: number; tones: number[]; name: string; bass?: number }
@@ -1086,6 +1105,9 @@ declare var S88Wholes: any;
 declare var S88RackLabs: any;
 /** a whole track in a rack (os/core/rack-tracks.js) */
 declare var S88RackTracks: any;
+/** the presets of an instrument with a page of its own (os/core/rack-presets.js) */
+declare var S88RackPresets: { ready(): Promise<void>; of(song: any, t: number): { of: string; title: string; id: string; name: string; mine: boolean; changed: boolean; kind: string } | null; list(of: string): { id: string; name: string; about: string; mine: boolean }[]; mark(song: any, t: number, of: string, id?: string, name?: string): any; stamp(was: any, song: any): any[] | null; sumOf(song: any, t: number): string; titleOf(of: string): string; keyOf(id: string): string; entry(id: string): any; MINE: string };
+declare var S88DrumMachines: any;
 declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
@@ -1256,7 +1278,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }

@@ -50,7 +50,7 @@ async function most(make, high, mem) {
 const [, , what = 'sounds', word = ''] = process.argv, f1 = x => x.toFixed(x < 10 ? 2 : 1), match = n => n.toLowerCase().includes(word.toLowerCase()), TRACKS = 32;
 const named = n => { const p = patches.find(x => x.name === n); if (!p) throw new Error('no sound ' + n); return p.patch; }, ofType = t => patches.filter(p => p.patch.ops.some(o => o.type === t && o.level !== 0)).map(p => p.patch);
 const SOUNDS = {
-  'Wave cube, one': [named('Wavetable bells')], 'Wave cubes, all different': ofType('TABLE'), 'Oscillators': ofType('OSC').slice(0, 40), 'FM': ofType('FM'), 'FM, six operators': ofType('FM6'),
+  'Wave cube, one': [named('Long bell waves')], 'Wave cubes, all different': ofType('TABLE'), 'Oscillators': ofType('OSC').slice(0, 40), 'FM': ofType('FM'), 'FM, six operators': ofType('FM6'),
   'Strings, modelled': ofType('PHYS').filter(p => /string/i.test(p.name)), 'Brass, modelled': ofType('BRASS'), 'Winds, modelled': ofType('WIND'), 'Guitars, modelled': ofType('GUITAR'), 'Grand piano, modelled': [named('Grand piano, model')], 'Struck, modelled': ofType('STRUCK'),
   'Grand piano, sampled': [named('Grand piano, sampled')], 'Sampled, all different': ofType('SAMPLE').filter(p => p.ops.every(o => o.type === 'SAMPLE' || o.type === 'OFF')), 'Singer': [named('Lead singer, sung')], 'Singers, all different': ofType('VOICE'),
   'A whole rack': ofType('NET'), 'Built instrument': ofType('BUILT'), 'Wild': ofType('WILD'),

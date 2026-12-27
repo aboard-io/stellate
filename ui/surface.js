@@ -137,8 +137,8 @@ addEventListener('keydown', e => {
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
-/** beside the song, a group, a shared effect and the master have their devices as a track has: each is an editor of its own */
-const busOf = id => !mapped() && /^(?:(?:bus|group)\d+|master)$/.test(id || '') ? id : '';
+/** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
+const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
 const wanted = () => !mapped() && g.U.bus && g.U.tab === 'sound' ? g.U.bus : Places.editor(g.U.tab, g.U.t);
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
@@ -220,16 +220,19 @@ function seen() {
 }
 /** a body that is drawn again after each change to the song, but not while it is covered */
 function body(box, draw, more = {}) {
-  let rests = false, late = false;
+  let rests = false, late = false, drawn = '';
+  const size = () => box.clientWidth + ' ' + box.clientHeight;
   const self = {
     paint() {
       if (rests || !box.clientWidth) { late = true; return; }
       late = false;
       draw();
+      drawn = size();
       seen();
       if (goals.has(more.id)) queueMicrotask(() => land(more.id));
     },
-    resize() { g.keep(self.paint); },
+    // (the first word of its size comes when it has been drawn at that)
+    resize() { if (late || size() !== drawn) g.keep(self.paint); },
     rest() { rests = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
@@ -257,7 +260,7 @@ function song(region) {
   const box = pane(region, ''), surface = () => box.querySelector('.surface');
   const draw = () => {
     g.U.from = Math.min(g.U.from, bars.last(box));
-    box.replaceChildren(...g.arrange(box));
+    P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
@@ -292,8 +295,14 @@ function work(region, thing) {
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
+    // (a bus is a chain of devices, on the Map as in the song)
+    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
-    (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
+    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box);
+    // (which rows have room is known when the strips are drawn, and the head of the dock says it)
+    const was = g.MX.says();
+    g.MX.draw(box);
+    if (g.MX.says() !== was) dock?.paint();
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
@@ -746,13 +755,17 @@ function address() {
 // ---- where one is in a place, written once it has been the same for a moment. An address that was followed stays as it was
 // given until a hand moves something: it may say more than a small window can show
 let looked = '', landed = null, stirred = -999;
-for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+for (const e of ['wheel', 'touchmove', 'scroll']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+let settledAt = 0;
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (landed && ready) landed.now ??= '#' + Where.join(here()); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
-function settled() {
-  if (document.hidden || still || waiting || sought || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+function settled(at) {
+  if (at - settledAt < 120) return;
+  settledAt = at;
+  if (still || waiting || sought || !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
-  if (now !== looked) { looked = now; return; }
+  if (now !== looked) { looked = now; return true; }
   if (landed) {
     landed.now ??= now;
     if (landed.now === now) return;
@@ -761,7 +774,6 @@ function settled() {
   if (location.hash === now || decodeURI(location.hash) === now) return;
   try { history.replaceState(history.state, '', now); } catch { /* (a page that may not) */ }
 }
-setInterval(settled, 125);
 /** a room that has moved on to another thing is called by the name of that */
 function named() {
   const id = shown(), name = id === room.id ? room.name : B.get(id).name;
@@ -837,7 +849,7 @@ function visit(address) {
 }
 function seek(address) {
   // (a song or a sound that came in the address)
-  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => settled()); return true; }
+  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => W.S88Frames.stir()); return true; }
   const q = Where.split(address || ''), at = decodeURIComponent(q.at);
   let id = decodeURIComponent(q.place);
   if (/\/in$/.test(id)) {
@@ -999,13 +1011,13 @@ function spot(x, y) {
 function held(e) { dragged = e; if (!e) { mark?.remove(); mark = null; } }
 addEventListener('dragover', e => {
   if (!dragged) return;
-  const { t, lane } = spot(e.clientX, e.clientY);
-  if (t < 0) { mark?.remove(); mark = null; return; }
+  const { t, lane } = spot(e.clientX, e.clientY), fresh = B.plug(dragged) && (t < 0 ? !!e.target.closest?.('.surface') : !B.fits(dragged, t));
+  if (t < 0 && !fresh) { mark?.remove(); mark = null; return; }
   if (!mark) document.body.append(mark = h('div', { class: 'dropmark', role: 'status' }, h('i'), h('b')));
   const [box, words] = mark.children;
-  box.hidden = !lane;
+  box.hidden = !lane || fresh;
   if (lane) for (const k of ['left', 'top', 'width', 'height']) box.style[k] = lane[k] + 'px';
-  words.textContent = msg('app-use-on', { name: g.nice(S().tracks[t].name) });
+  words.textContent = fresh ? msg('finder-new-track') : msg('app-use-on', { name: g.nice(S().tracks[t].name) });
   words.style.left = e.clientX + 14 + 'px';
   words.style.top = e.clientY + 16 + 'px';
   e.preventDefault();
@@ -1016,17 +1028,19 @@ addEventListener('drop', async e => {
   e.preventDefault();
   const { t } = spot(e.clientX, e.clientY), thing = dragged;
   held(null);
+  // (an instrument let go under the tracks comes on one of its own)
+  if (B.plug(thing)) return void (t >= 0 || e.target.closest?.('.surface') ? B.use(thing, Math.max(0, t), t < 0 ? { add: true } : {}) : 0);
   if (t < 0 || await B.use(thing, t) === false) return;
   g.U.t = t;
   g.paint();
 });
 
 // ======================================================================= the keys
-/** M or S of what is chosen: a track, a group or a return, by its own button, so that it says and does the same */
+/** M or S of what is chosen: a track or a bus, by its own button, so that it says and does the same */
 function pressHead(what) {
   const { U } = g, id = U.bus;
   if (!id) { const on = !g.track()[what]; g.act('track.' + what, { t: U.t }); KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.nice(g.track().name) })); return; }
-  if (what === 'mute' && id.startsWith('group')) g.act('group.mute', { g: +id.slice(5) });
+  if (id.startsWith('bus')) { const k = +id.slice(3), on = !S().buses[k]?.[what]; if (g.act('bus.' + what, { g: k })) KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.busName(id) })); }
 }
 /** the browser comes and goes beside the song, and the keyboard stays where it is: / is the key that searches */
 function browser() {
@@ -1197,8 +1211,7 @@ const byItself = () => { if (touching) late = true; else g.paint(); };
 addEventListener('scroll', () => { if (gliding && resting) settle(); }, true);
 
 let kept = false, taking = false;
-function frame() {
-  requestAnimationFrame(frame);
+function keptNow() {
   if (document.hidden) return;
   // (Keep take is there once there is something to keep)
   const fresh = A.capture.fresh();
@@ -1222,7 +1235,7 @@ function newPlugin() {
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1253,7 +1266,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
@@ -1304,11 +1317,6 @@ async function start() {
   B = g.browse = W.S88Browse(g);
   const openSong = g.openSong;
   Object.assign(g, {
-    groupName(i) {
-      const n = String(S().groups[i]?.name || '');
-      return !n || /^(SUB|GROUP) \d$/.test(n) ? msg('mixing-group', { index: i + 1 }) : g.nice(n);
-    },
-    busName: id => id === 'master' ? msg('daw-master') : id.startsWith('group') ? g.groupName(+id.slice(5)) : g.nice(S().fx[id.slice(3)]?.type || ''),
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
@@ -1326,9 +1334,10 @@ async function start() {
     },
     shelvesChanged() { finder.renew(); data.renew(); g.paint(); },
     heardNow() { finder?.paint(); },
-    toSounds(t) {
+    toSounds(t, kind) {
       if (t != null) g.U.t = t;
-      finder.replace(g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds');
+      const its = window.S88RackPresets?.of(S(), g.U.t);
+      finder.replace(kind || (its ? 'racks' : g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'));
     },
   });
   g.U.toSounds = g.toSounds;
@@ -1379,7 +1388,8 @@ async function start() {
   still = false;
   S88Surface.ready = ready = true;
   address();
-  frame();
+  W.S88Frames.each(settled);
+  M.statusTo.add(keptNow); // (what was played comes with the engine's word of it)
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)

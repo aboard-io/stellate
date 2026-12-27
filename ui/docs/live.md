@@ -84,7 +84,11 @@ To record a remix:
 4. Press **Stop and keep it**.
    The parts of the song are now in the order that you played. **Undo** brings the old order back.
 
-You can also press one sound of a part, and it plays with the parts of the other tracks. The moves are under the parts.
+You can also press one sound of a part. It starts at the next bar and plays with the sounds of the other tracks. Press it again to take it away.
+
+Press **End** to let everything go at the next bar. A sound that you press before the bar stays, and only the others go.
+
+To do the same from a controller, open **Controls** and choose **Clips** over the pads. Each column of pads is a track, and each step button is a part.
 
 ## Mixing two songs on the decks
 
@@ -152,9 +156,9 @@ for k in range(passes.value)
 end
 ```
 
-### Two decks in two groups
+### Two decks on two buses
 
-This song has one beat for each deck, each in a group of its own. The slider is the crossfader. Move it from 0 to 100, and listen to the second beat replace the first. The switch takes the bass out of the second beat.
+This song has one beat for each deck, each on a bus of its own. The slider is the crossfader. Move it from 0 to 100, and listen to the second beat replace the first. The switch takes the bass out of the second beat.
 
 ```spl
 let cross = slider("cross", "From deck A to deck B", 0, 100, 50)
@@ -167,6 +171,8 @@ song.name value="A AND B"
 song.bpm value=124
 song.key value=9
 song.scale value="MINOR"
+bus.add name="DECK A"
+bus.add name="DECK B"
 drums(0, "A DRUMS", "Club kit", 78, [0, 0, 0])
 beat("A", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x."}, 106, 72, 118, 0)
 setup(1, 1, "A BASS", 74, [0, 0, 0])
@@ -177,20 +183,16 @@ beat("B", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.xx"},
 setup(2, 0, "B CHORDS", 66, [0, 0, 20])
 preset.load for="patch" name="Poly synth" t=2
 phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4,g4]@3 ~@3 [a3,c4,e4,g4]@2 ~@4 [g3,b3,d4]@4"
-group.add
-group.rename g=0 value="DECK A"
-group.add
-group.rename g=1 value="DECK B"
 track.out t=0 value=1
 track.out t=1 value=1
 track.out t=4 value=2
 track.out t=2 value=2
-group.level g=0 value=round(100 * cos(cross.value / 100 * 1.5708))
-group.level g=1 value=round(100 * sin(cross.value / 100 * 1.5708))
+bus.level g=0 value=round(100 * cos(cross.value / 100 * 1.5708))
+bus.level g=1 value=round(100 * sin(cross.value / 100 * 1.5708))
 if low_swap.value
   track.eqCut t=4 value=80
 end
-say "A at " + song.groups[0].level + ", B at " + song.groups[1].level
+say "A at " + song.buses[0].level + ", B at " + song.buses[1].level
 ```
 
 The two levels follow a sine and a cosine. The loudness then stays about the same in the middle.

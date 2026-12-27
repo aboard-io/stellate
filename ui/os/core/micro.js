@@ -134,7 +134,7 @@
     ["CONVOLVER", 172], ["FIR ECHO", 76], ["BBD", 88], ["HALL 16", 364], ["TANK", 180], ["CLOUD", 184], ["MULTIBAND", 192], ["LIMITER", 236], ["FREQ SHIFT", 188], ["DIODE CLIP", 748], ["GRANULAR", 280], ["AMP", 568], ["POST OFFICE", 160], ["EXT HW", 0],
     ["WEATHER", 224],
     ["AQUARIUM", 336],
-    ["MOTH", 336], ["PITCH FIX", 420], ["ADVANCE NOTICE", 300], ["SURGICAL EQ", 960]
+    ["MOTH", 336], ["PITCH FIX", 420], ["ADVANCE NOTICE", 300], ["SURGICAL EQ", 960], ["FURNACE", 480]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */
@@ -2567,7 +2567,7 @@
   // ---------------------------------------------------------------- VOICE DESIGN (section 49): a wave of your own
   // A voice design is a DSP-88 patch run over one cycle: IN's L and R are the cycle's phase, 0 to 1 across 256 points
   // (the rate is 256, so an LFO at 3 Hz is the third harmonic, and a filter's Hz is a harmonic), KNOB 1 is SHAPE (0 to 1
-  // along the frames), KNOBs 2 to 4 the design's three settings, and OUT's L the wave. It is printed into a wavetable
+  // along the frames), KNOBs 2 to 4 the design's three settings, and OUT's L the wave. It is printed into a wave cube
   // set of the song's (16 frames along SHAPE when the patch reads KNOB 1, else one) that a TABLE operator plays: run
   // twice a frame from silence and the second cycle kept (a filter or a delay settled), its average taken out, and the
   // set scaled so its loudest point is full. The engine plays the set; the program is kept to print it again.

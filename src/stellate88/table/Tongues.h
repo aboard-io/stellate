@@ -126,6 +126,15 @@ public:
         for (int k = 0; k < MANY; ++k) { const float d = std::fmod(std::fabs(noteOf(w, k) - float(note)), 12.f), e = std::min(d, 12 - d) * 100 + std::fabs(noteOf(w, k) - float(note)); if (e < off) { off = e; best = k; } }
         blow(w, best, 0.25f + 0.75f * how, w.dial(D::HARD) * 0.01f, uint32_t(note) * 7u);
     }
+    bool spot(const World& w, int me, int note, Vec& at) const override { // (the tongue that has it, or the nearest: half way out)
+        const Put& p = w.put[me];
+        const int from = int(p.dial[D::DEGREE]), oct = int(p.dial[D::OCTAVE]), how = int(p.dial[D::TUNED]);
+        int best = 0; float off = 1e9f;
+        for (int k = 0; k < MANY; ++k) if (const float d = std::fabs(w.tuned(k, how, from, oct) - float(note)); d < off) { off = d; best = k; }
+        const float a = p.turn + float(best) / MANY * 6.2831853f, r = p.kind->w * 0.3f;
+        at = { p.x + s88m::cos(a) * r, p.y + s88m::sin(a) * r, 0 };
+        return true;
+    }
     bool meets(World& w, Loose& q) override { // a ball comes down on one of them. The shell sends it off again by itself
         const float hard = -(q.v.z);
         if (q.at.z > 6 && hard > 25) {

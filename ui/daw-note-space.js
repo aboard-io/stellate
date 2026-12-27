@@ -40,13 +40,25 @@ function space(o) {
     const r = rowOf(n.n), H = o.RH();
     return r >= 0 && x(at(n)) + Math.max(6, wide(n) * o.sw()) > a && x(at(n)) < c && (r + 1) * H > b && r * H < d ? [i] : [];
   });
-  /** what the press does while it is held and moved, and when it is let go */
-  const drag = (_, move, end) => { if (off) Object.assign(off, { move: ev => { move(ev); o.draw(); }, last: end }); o.draw(); };
+  /** is a drawing asked for? */ let asked = false;
+  /** it is drawn once, with the next frame, however often a hand moves until then */
+  const soon = () => {
+    if (asked) return;
+    asked = true;
+    requestAnimationFrame(() => { if (asked) { asked = false; o.draw(); } });
+  };
+  /** what the press does while it is held and moved, and when it is let go. MOVE says false when all is as it was */
+  const drag = (_, move, end) => { if (off) Object.assign(off, { move: ev => { if (move(ev) !== false) soon(); }, last: end }); o.draw(); };
   /** how loud: up and down from where it was pressed */
   function louder(ev, i, id = 'lv' + (++count) + performance.now()) {
     if (!sel().includes(i)) run('sel.set', { idxs: [i] });
     const idx = sel().slice(), from = idx.map(k => pat().notes[k].v), y0 = ev.clientY;
-    drag(ev, e => run('notes.set', { to: idx.map((k, j) => [k, { v: from[j] + Math.round(y0 - e.clientY) }]) }, id), () => o.hear(pat().notes[i].n, pat().notes[i].v));
+    let by = 0;
+    drag(ev, e => {
+      const to = Math.round(y0 - e.clientY);
+      if (to === by) return false;
+      by = to; return run('notes.set', { to: idx.map((k, j) => [k, { v: from[j] + by }]) }, id);
+    }, () => o.hear(pat().notes[i].n, pat().notes[i].v));
   }
   return {
     rowOf, x, place, hit, drag, louder, inside,
@@ -58,12 +70,15 @@ function space(o) {
       const w = where(ev);
       drag(ev, e => {
         const z = where(e);
-        if (box || Math.hypot(z.X - w.X, z.Y - w.Y) > 3) box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)];
+        if (!box && Math.hypot(z.X - w.X, z.Y - w.Y) <= 3) return false;
+        box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)];
+        return true;
       }, () => { const b = box; box = null; if (!b && still?.()) return; pick([...new Set(was.concat(b ? inside(b) : []))]); });
     },
     get box() { return box; }, get off() { return off; },
     /** a press begins, and ends */
-    hold(l) { off = l; }, letGo() { const l = off; off = null; return l?.last; }, forget() { off = null; box = null; },
+    hold(l) { off = l; }, letGo() { const l = off; off = null; asked = false; return l?.last; }, forget() { off = null; box = null; asked = false; },
+    soon,
   };
 }
 window.S88DawNoteSpace = Object.assign(space, { rowsOf, middle });

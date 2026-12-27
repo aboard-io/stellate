@@ -34,12 +34,14 @@ Table: Commands on this page
 | [`chord.inv`](#chord-inv) | Sets the inversion of a chord: which of its notes is the lowest. |
 | [`chord.invert`](#chord-invert) | Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. |
 | [`chord.kind`](#chord-kind) | Make the chord any kind there is: by its symbol, or by its notes over the root. |
+| [`chord.line`](#chord-line) | Moves the change between a chord and the next one. |
 | [`chord.move`](#chord-move) | Moves a chord to another place in the sequence. |
 | [`chord.pedal`](#chord-pedal) | Holds one bass note under a chord and the chords after it. |
 | [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
 | [`chord.remove`](#chord-remove) | Takes a chord out of the sequence. |
 | [`chord.root`](#chord-root) | Sets the root of a chord to a fixed note. |
 | [`chord.semitone`](#chord-semitone) | Moves one chord up or down a semitone. |
+| [`chord.split`](#chord-split) | Splits a chord into two of the same. |
 | [`chord.suggest`](#chord-suggest) | Adds a chord after another one, as a click on a suggested chord does. |
 | [`chord.triad`](#chord-triad) | Makes a chord of a sequence a triad on a root: major, or minor with `minor`. |
 | [`chord.voicing`](#chord-voicing) | Sets the exact notes of a chord. |
@@ -47,6 +49,7 @@ Table: Commands on this page
 | [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
 | [`prog.dup`](#prog-dup) | Copies a sequence and adds the copy to the song. |
 | [`prog.fifth`](#prog-fifth) | Moves every chord of a sequence a step round the circle of fifths. |
+| [`prog.find`](#prog-find) | Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes. |
 | [`prog.keep`](#prog-keep) | Saves the chords of a sequence as a path in the song. |
 | [`prog.lay`](#prog-lay) | Replaces the chords of a sequence with a path that the song keeps. |
 | [`prog.library`](#prog-library) | Adds a sequence from the list of common ones. |
@@ -328,7 +331,35 @@ Table: Arguments of chord.kind
 | `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `q` | string | Yes |  |  |  |
 
-See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.invert`](cmd-chord.md#chord-invert), [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal).
+See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.invert`](cmd-chord.md#chord-invert), [`chord.line`](cmd-chord.md#chord-line), [`chord.move`](cmd-chord.md#chord-move).
+
+## chord.line
+
+```text
+chord.line at=NUMBER i=WHOLE p=WHOLE
+```
+
+Moves the change between a chord and the next one. One gets longer, the other gets shorter, and the rest stay on their bars. After the last chord, it sets where the sequence ends.
+
+Table: Arguments of chord.line
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | number | Yes |  |  | Where the change goes, in beats from the start of the sequence. Thirds of a beat are kept exactly. At the far end of either chord, that chord is removed. |
+| `i` | whole number | Yes |  |  | The chord before the change, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write p=0 text="C Am F G"
+chord.line p=0 i=1 at=6.667
+```
+
+```result
+song.progs[0].chords[1].beats: was 4, now 2.6667
+song.progs[0].chords[2].beats: was 4, now 5.3333
+```
+
+See also: [`chord.beats`](cmd-chord.md#chord-beats), [`chord.split`](cmd-chord.md#chord-split).
 
 ## chord.move
 
@@ -417,24 +448,27 @@ See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.inv`](cmd-chord.md#chor
 ## chord.remove
 
 ```text
-chord.remove i=WHOLE p=WHOLE
+chord.remove [fill=TRUE] i=WHOLE p=WHOLE
 ```
 
-Takes a chord out of the sequence. The chords after it move earlier.
+Takes a chord out of the sequence. The chords after it move earlier, unless `fill` is on.
 
 Table: Arguments of chord.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `fill` | true or false | No |  |  | When on, the chord before it lasts longer, so the rest stay on their bars. If it is the first chord, the next one begins earlier. |
 | `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
 | `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
 ```spl alone
-chord.remove p=0 i=3
+prog.write p=0 text="C Am F G"
+chord.remove p=0 i=1 fill=true
 ```
 
 ```result
-song.prog.text: was "i VI III VII", now "i VI III"
+song.prog.text: was "C Am F G", now "C F G"
+song.prog.bars: was 1, now 2
 song.progs[0].chords length: was 4, now 3
 ```
 
@@ -494,6 +528,34 @@ song.progs[0].chords[1].deg: was "VI", now "bVII"
 ```
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.root`](cmd-chord.md#chord-root).
+
+## chord.split
+
+```text
+chord.split [at=NUMBER] i=WHOLE p=WHOLE
+```
+
+Splits a chord into two of the same. The sequence stays the same length.
+
+Table: Arguments of chord.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | number | No |  |  | Where the second one begins, in beats from the start of the sequence. Without it, the split is at the beat nearest the middle. |
+| `i` | whole number | Yes |  |  | The chord to split, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write p=0 text="C Am F G"
+chord.split p=0 i=2 at=11
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am F F G"
+song.progs[0].chords length: was 4, now 5
+```
+
+See also: [`chord.line`](cmd-chord.md#chord-line), [`chord.dup`](cmd-chord.md#chord-dup).
 
 ## chord.suggest
 
@@ -608,7 +670,7 @@ song.prog.text: was "i VI III VII v", now "i VI III VII v III"
 song.progs[0].chords length: was 5, now 6
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.chords
 
@@ -695,6 +757,22 @@ and 1 more changes
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
 
+## prog.find
+
+```text
+prog.find [pickup=NUMBER]
+```
+
+Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes.
+
+Table: Arguments of prog.find
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pickup` | number | No |  |  |  |
+
+See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
+
 ## prog.keep
 
 ```text
@@ -722,7 +800,7 @@ say song.paths[0].name
 CHORDS
 ```
 
-See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
+See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Wave cubes](../cubes.md).
 
 ## prog.lay
 
@@ -882,7 +960,7 @@ song.progs[0].chords[0].beats: was 8, now 4
 and 6 more changes
 ```
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Cubes](../cubes.md).
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [Wave cubes](../cubes.md).
 
 ## prog.record
 
@@ -913,7 +991,7 @@ song.prog.bars: was 2, now 1
 song.progs[0].chords length: was 4, now 3
 ```
 
-See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Cubes](../cubes.md).
+See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [Wave cubes](../cubes.md).
 
 ## prog.relative
 
@@ -1349,5 +1427,5 @@ See also: [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-c
 ## Related topics
 
 - [Chords and voices](../chords.md)
-- [Cubes](../cubes.md)
+- [Wave cubes](../cubes.md)
 - [Counterpoint](../counterpoint.md)

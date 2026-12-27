@@ -226,3 +226,26 @@
   .ff-main > .ff-say { min-height: auto; margin: 3px 0 6px } .ff-main > .ff-warn { margin: 0 0 6px }
   .ff-main > .ff-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px } .ff-main .ff-side { grid-column: 1 / -1 }
 }
+
+/* ---- FURNACE (ui/kit/fx-furnace.js): a curve is held anywhere on it, and its ball shows where it stands */
+.ff:has(.fn-tabs) .ff-main { flex: 1 1 100% }
+.ff:has(.fn-tabs) .ff-pic { height: clamp(300px, 46dvh, 460px) }
+.fs .fn-box { fill: var(--pl-up); stroke: var(--pl-line); stroke-width: 1 } .fs .fn-box.chosen { stroke: var(--pl-ink); stroke-width: 2 }
+.fs .fn-wire { stroke: #a2a9ad; stroke-width: 2 } .fs .fn-tip { fill: #7d868b }
+.fs .fn-loop { stroke: var(--f); stroke-width: 2; stroke-opacity: .7 } .fs .fn-hot { stroke: var(--f); stroke-width: 7 }
+.fs .fn-now { stroke: var(--pl-ink); stroke-width: 6; stroke-opacity: .85 }
+.fs .fs-out.off { stroke: #a2a9ad } .fs .fs-out.second { stroke-dasharray: 2 4 }
+.fn-grip { position: absolute; touch-action: none; cursor: grab; user-select: none; -webkit-touch-callout: none } .fn-grip:active { cursor: grabbing }
+.fn-grip i { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 5px solid var(--blue, #1d5bff); box-shadow: 0 2px 7px rgba(24,30,34,.35) }
+.fn-dot { width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2); border-radius: 50% }
+.fn-pad { border-radius: 6px } .fn-grip.second { pointer-events: none } .fn-grip.second i { opacity: 0 }
+.pl .fn-grip:focus-visible { outline-offset: -3px }
+.pl .fn-head { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; touch-action: none; cursor: grab; background: none; font-size: 15px; text-align: start }
+.fn-head b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--pl-well) } .fn-head[aria-pressed=true] b { background: var(--pl-ink); color: #fff }
+.fn-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .fn-head[data-on=false] span { color: var(--pl-soft); text-decoration: line-through }
+.fn-tabs { display: flex; gap: 6px; flex: none; margin: 12px 0 }
+.pl .fn-tabs button { flex: 1 1 0; min-width: 44px; min-height: var(--tap); padding: 0 3px; border-radius: 6px; font-size: 14px; font-weight: 700; background: #e6e9e9; white-space: nowrap } .pl .fn-tabs button[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+.fn-always { flex: none; margin-top: 12px } .fn-part { min-height: 162px; align-content: start }
+.fn-grip[hidden], .fn-head[hidden], .fn-tabs [hidden], .ff-c[hidden] { display: none !important }
+@media (max-width: 720px) { .ff:has(.fn-tabs) .ff-main { padding-inline: 12px } .ff:has(.fn-tabs) .ff-pic { height: 380px } .fn-tabs { gap: 3px } .pl .fn-tabs button { font-size: 14px; padding: 0 3px } .pl .fn-head { padding: 0 6px } }
+@container face (max-height: 520px) and (min-width: 720px) { .ff:has(.fn-tabs) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .fn-tabs { margin: 6px 0 } .fn-always { margin-top: 0 } }

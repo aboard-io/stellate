@@ -157,7 +157,6 @@ static void testSendFxMatrix(Suite& t) {
                 fx.prepare(sr);
                 FxSlot slot;
                 slot.type = type;
-                slot.ret = 100.f;
                 slot.p[0] = slot.p[1] = slot.p[2] = slot.p[3] = 50.f;
                 const size_t n = 1024;
                 const Stereo sil = silence(n);
@@ -188,7 +187,6 @@ static void testSendFxMatrix(Suite& t) {
         b.prepare(48000.0);
         FxSlot slot;
         slot.type = type;
-        slot.ret = 100.f;
         slot.p[0] = slot.p[1] = slot.p[2] = slot.p[3] = 65.f;
         const Stereo loud = whiteNoise(2048, 0.5f, 0xCAFEBABEu);
         const Stereo probe = sineTone(1024, 48000.0, 440.0, 0.3f);

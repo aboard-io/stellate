@@ -89,7 +89,7 @@ function makeMockWasm() {
     _s88_init: () => {},
     _s88_call: (a, b) => {
       const cmd = readStr(a);
-      if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 4, pdc: true }));
+      if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5, pdc: true }));
       if (cmd === 'getSong') return writeStr(JSON.stringify({ version: 4, bpm: 120, nTracks: 4, tracks: Array.from({ length: 4 }, (_, i) => ({ id: i, name: 'T' + i, cur: 0, patterns: [{}], inserts: [] })), fx: [] }));
       if (cmd === 'getSamples') return writeStr('[]');
       return writeStr('true');
@@ -363,7 +363,7 @@ async function testJuceBridgeAndNativePacket() {
           const cmd = d.params[0];
           calls.push(d.params);
           let res = true;
-          if (cmd === 'settings') res = { mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 4 };
+          if (cmd === 'settings') res = { mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5 };
           else if (cmd === 'getPageSong') res = Buffer.from('null').toString('base64');
           else if (cmd === 'getSong') res = Buffer.from(JSON.stringify({ version: 4, bpm: 120, nTracks: 2, tracks: [{ id: 0, cur: 0, patterns: [{}], inserts: [] }], fx: [] })).toString('base64');
           else if (cmd === 'getSamples') res = [];

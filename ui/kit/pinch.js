@@ -12,7 +12,9 @@ let over = false;
 /** whether there is anything around to leave for. A page in a frame has the page that it is in, and the map says so of itself */
 let around = () => W.parent !== W;
 // (nobody around may want it: then the browser would make the whole page smaller)
-W.addEventListener('wheel', e => { if (over && (e.ctrlKey || e.metaKey) && !e.defaultPrevented) e.preventDefault(); }, { passive: false });
+// A browser waits for whoever may refuse a scroll, so there is one on the whole page only while the hand is over an edge
+const refuse = (/** @type {WheelEvent} */ e) => { if (over && (e.ctrlKey || e.metaKey) && !e.defaultPrevented) e.preventDefault(); };
+const beyond = (/** @type {boolean} */ yes) => { if (yes === over) return; over = yes; if (yes) W.addEventListener('wheel', refuse, { passive: false }); else W.removeEventListener('wheel', refuse); };
 
 /** how many times nearer a turn of the wheel goes. A pinch goes with the fingers. A wheel's notch, 100 or so, is a quarter */
 const turned = (/** @type {WheelEvent} */ e) => {
@@ -53,10 +55,10 @@ function on(el, o) {
     const can = o.can(times);
     if (!ours && !can) return;
     clearTimeout(rest);
-    rest = W.setTimeout(() => { ours = over = false; gone = 1; }, REST);
+    rest = W.setTimeout(() => { ours = false; beyond(false); gone = 1; }, REST);
     ours = true;
     gone *= times;
-    over = times < 1 && (over || !can || gone < BIG) && around();
+    beyond(times < 1 && (over || !can || gone < BIG) && around());
     if (over) return;
     e.preventDefault();
     e.stopPropagation();
@@ -79,7 +81,7 @@ function on(el, o) {
     let times = far / was.far;
     if (was.live && times < 1) {
       was.gone *= times;
-      if ((!o.can(times) || was.gone < BIG * 2) && around()) { was.live = false; over = true; }
+      if ((!o.can(times) || was.gone < BIG * 2) && around()) { was.live = false; beyond(true); }
     }
     if (over) {
       // (what the fingers came down on was drawn again, so the page no longer hears them: it is told, and the way out is as long)
@@ -99,7 +101,7 @@ function on(el, o) {
       for (const k of ['touchend', 'touchcancel']) t.removeEventListener(k, end);
     }
     two = null;
-    over = false;
+    beyond(false);
     draw();
   };
   // (a finger is told of only to what it went down on, and that may be drawn again: so that is what is listened to)

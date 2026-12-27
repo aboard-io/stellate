@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "Furnace.h"
 #include "Taps.h"
 #include "PostOffice.h"
 #include "Net.h"
@@ -184,11 +185,11 @@ void InsertProc::takeLines() {
 }
 
 void InsertProc::provisionLib(int t) {
-    if (!fxl::isLib(t) || libAsked[t - INS_HALL16].exchange(true, std::memory_order_acq_rel)) return;
+    if (!fxl::isLib(t) || libAsked[fxl::place(t)].exchange(true, std::memory_order_acq_rel)) return;
     std::unique_ptr<fxl::Fx> f = fxl::make(t);
     f->prepare(sr);
     f->reset();
-    delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
+    delete libNew[fxl::place(t)].exchange(f.release(), std::memory_order_acq_rel);
 }
 
 InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
@@ -267,6 +268,8 @@ void InsertProc::provision(int t) {
     f->prepare(sr, want);
     delete spare.exchange(f, std::memory_order_acq_rel);
 }
+
+void InsertProc::restart() { if (host) host->restart(); }
 
 void InsertProc::reset() {
     hand = 0;
@@ -348,6 +351,7 @@ int microLatency(const mc::Prog& p, const float* knobs, double sr) { return p.ok
 static int bendLatency(const InsertSlot& s, double sr) {
     if (s.mix <= 0) return 0;
     const int one = sr > 50000 ? 2 : 4;
+    if (s.type == INS_FURNACE) return furnace::late(sr);
     return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
@@ -545,6 +549,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (s.type != INS_OFF) type = s.type;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
+    if (whole && s.type != INS_OFF) { wet = target; whole = false; }
     if (type != INS_OFF) clean = false;
     if (type == INS_WEATHER) {
         weather.process(s, clk, sr, L, R, n, ring[0].data(), ring[1].data(),
@@ -559,6 +564,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
         c.seed = seed;
+        if (type == INS_FURNACE) c.side = key;
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
         return;
@@ -649,6 +655,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     }
     case INS_DRIVE: {
         float drive = 1 + clampf(p[0], 0, 100) / 100 * 24, bias = clampf(p[2], 0, 100) / 100 * 0.4f, lev = clampf(p[3], 0, 100) / 100 * 1.6f;
+        const float trim = std::fabs(s.gain) > 1e-6f ? float(s88m::pow(10.0, double(s.gain) / 20)) : 1.f;
         if (!moving) tone.lowpass(800 + clampf(p[1], 0, 100) / 100 * 16000, 0.7, sr);
         float comp = 1 / std::sqrt(drive);
         for (int i = 0; i < n; ++i) {
@@ -663,7 +670,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             bend[0].run(curve::Soft(), io, io, drive, bias, y, dry);
             const float rest = softClip(bias);
             for (int c = 0; c < 2; ++c) {
-                y[c] = tone.run((y[c] - rest) * comp * 1.6f, c) * lev;
+                y[c] = tone.run((y[c] - rest) * comp * 1.6f, c) * lev * trim;
                 io[c] += (dry[c] - io[c]) * thru + (y[c] - dry[c]) * wet;
             }
             L[i] = io[0]; R[i] = io[1];
@@ -676,6 +683,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         int every = 1 + int(s88m::pow(clampf(p[1], 0, 100) / 100, 2.f) * 31);
         float drive = 1 + clampf(p[2], 0, 100) / 100 * 6;
         if (!moving) tone.lowpass(1000 + clampf(p[3], 0, 100) / 100 * 17000, 0.7, sr);
+        const float trim = std::fabs(s.gain) > 1e-6f ? float(s88m::pow(10.0, double(s.gain) / 20)) : 1.f;
         for (int i = 0; i < n; ++i) {
             if (moving) {
                 steps = s88m::pow(2.f, 1 + (1 - clampf(at(0, i), 0, 100) / 100) * 14);
@@ -689,7 +697,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
                 hold[0] = std::round(softClip(L[i] * drive) * steps) / steps;
                 hold[1] = std::round(softClip(R[i] * drive) * steps) / steps;
             }
-            const float yl = tone.run(hold[0], 0), yr = tone.run(hold[1], 1);
+            const float yl = tone.run(hold[0], 0) * trim, yr = tone.run(hold[1], 1) * trim;
             L[i] += (yl - L[i]) * wet;
             R[i] += (yr - R[i]) * wet;
         }
@@ -931,8 +939,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 }
 
 // The pack's programs and the sends' (section 37): in pieces of 256, the program's output against the track by MIX. A
-// send's program as an insert: an ECHO's TIME is its synced division (as the send's SYNC, always on); its wet at the
-// send's RETURN 100 (x 1.4); a FLANGER's and a PHASER's (which carry the dry already) and an ENSEMBLE's (its lines add
+// reverb or an echo: an ECHO's TIME is a division of the beat (or free: InsertSlot::sync), its wet x 1.4; a FLANGER's and a PHASER's (which carry the dry already) and an ENSEMBLE's (its lines add
 // up) brought to about the track's level.
 // An effect that takes its knobs once a block has them step at every block's edge while they move (a hand's, an LFO's, a lane's).
 // So it runs a few samples at a time then, each with the knobs as they are there. Still, it runs the block as ever, bit for bit.
@@ -940,6 +947,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
+    case INS_FURNACE:
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
     case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
     default: return false;
@@ -979,7 +987,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: lib(s, L, R, n, c, target, wk, tapSink); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;
@@ -1001,11 +1009,13 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
         FxSlot fs;
         fs.type = fxT;
         for (int q = 0; q < 4; ++q) fs.p[q] = clampf(p[q], 0, 100);
-        if (fxT == FX_ECHO || fxT == FX_PINGPONG || fxT == FX_TAPE) { fs.sync = 1; fs.div = std::clamp(int(std::lround(p[0])), 0, numEchoSync - 1); fs.p[0] = 50; }
+        if (fxT == FX_ECHO || fxT == FX_PINGPONG || fxT == FX_TAPE) { if (s.sync != 0) { fs.sync = 1; fs.div = std::clamp(int(std::lround(p[0])), 0, numEchoSync - 1); fs.p[0] = 50; } }
+        else if (s.sync > 0) { fs.sync = 1; fs.div = s.div; }
         if (type == INS_SHOEBOX) { fs.p[0] = 60 + 0.4f * clampf(p[0], 0, 100); fs.p[1] = 0; fs.p[2] = clampf(p[3], 0, 100); fs.p[3] = 80; } // (the cathedral: a big hall, SIZE 60..100)
         host->set(fs, clk.bpm);
         g = fxT == FX_FLANGER || fxT == FX_PHASER ? 0.7f : fxT == FX_ENSEMBLE ? 0.45f : 1.4f;
     }
+    if (std::fabs(s.gain) > 1e-6f) g *= float(s88m::pow(10.0, double(s.gain) / 20)); // (the preset's trim)
     for (int i0 = 0; i0 < n; i0 += 256) {
         const int m = std::min(256, n - i0);
         float* xl = L + i0;
@@ -1040,7 +1050,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
 // The library inserts (section 71): in pieces of 256, the program's output against the track by MIX (a LIMITER has
 // delayed the track in place by its look-ahead, so the two line up); MIX 100 all wet once faded in
 void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
-    const int i = type - INS_HALL16;
+    const int i = fxl::place(type);
     if (fxl::Fx* f = libNew[i].exchange(nullptr, std::memory_order_acq_rel)) libs[i].reset(f); // (asked once: none freed here)
     if (!libs[i]) return; // (not made yet: dry)
     for (int i0 = 0; i0 < n; i0 += 256) {
@@ -1050,6 +1060,15 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
         cc.struckFrom = c.struckFrom + i0;
+        float heard[256]; // (what it hears, through the slot's own high-pass where it has one)
+        if (type == INS_FURNACE && c.side) {
+            const float hz = s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0.f;
+            if (hz > 0 && hz != keyHz) { if (keyHz <= 0) keyHpf.reset(); keyHpf.highpass(hz, 0.7071, sr); }
+            keyHz = hz;
+            for (int j = 0; j < m; ++j) heard[j] = hz > 0 ? keyHpf.run(c.side[i0 + j], 0) : c.side[i0 + j];
+            if (tapSink) for (int j = 0; j < m; ++j) tapSink->pushKeySample(heard[j]);
+            cc.side = heard;
+        }
         const int left = c.next ? c.next->n : 0;
         if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
@@ -1225,29 +1244,37 @@ void TrackStrip::width(float* L, float* R, float width, int n, double sr) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: silence, and faders that stand still
 void TrackStrip::process(const float* L, const float* R, float level, float pan, bool muted, const float* sends,
-                         float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre, const float* drive, bool source) {
+                         float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre, const float* drive, bool source, bool open) {
     const float p = clampf(pan / 100, -1, 1), lv = muted ? 0.f : clampf(level, 0, 200) / 100;
-    const float tl = lv * std::min(1.f, 1 - p), tr = lv * std::min(1.f, 1 + p);
+    const float tl = lv * std::min(1.f, 1 - p), tr = lv * std::min(1.f, 1 + p), to = open ? 1.f : 0.f;
     const float k = float(1 - s88m::exp(-1 / (0.004 * sr)));
-    if (gl < 0) { gl = tl0 = tl; gr = tr0 = tr; gm = muted ? 0.f : 1.f; for (int s = 0; s < numFx; ++s) gs[s] = ts0[s] = sends[s]; }
+    if (gl < 0) { gl = tl0 = tl; gr = tr0 = tr; gm = muted ? 0.f : 1.f; mo = to; for (int s = 0; s < numBuses; ++s) gs[s] = ts0[s] = sends[s]; }
+    // the sends there are: open, or closing
+    int at[numBuses], there = 0, preAt[numBuses], pres = 0;
+    for (int s = 0; s < numBuses; ++s) {
+        if (sendL[s] == nullptr) { gs[s] = ts0[s] = sends[s]; continue; }
+        if (!(sends[s] > 0) && !(ts0[s] > 0) && !(gs[s] > 1e-5f)) { gs[s] = 0; continue; }
+        at[there++] = s;
+        if ((pre >> s) & 1) preAt[pres++] = s;
+    }
     // a silent track whose faders stand still: silence added to everything it goes to, which is nothing (bit for bit)
-    const float gl0 = gl, gr0 = gr, gm0 = gm;
-    float gs0[numFx];
-    std::copy_n(gs, numFx, gs0);
-    const bool held = tl == tl0 && tr == tr0 && std::equal(sends, sends + numFx, ts0);
-    if (settled && held && (muted ? 0.f : 1.f) == mt0) {
+    const float gl0 = gl, gr0 = gr, gm0 = gm, mo0 = mo;
+    float gs0[numBuses];
+    std::copy_n(gs, numBuses, gs0);
+    const bool held = tl == tl0 && tr == tr0 && std::equal(sends, sends + numBuses, ts0);
+    if (settled && held && mo == to && (muted ? 0.f : 1.f) == mt0) {
         float most = 0;
         bool sane = true;
         for (int i = 0; i < n; ++i) { most = std::max(most, std::max(std::fabs(L[i]), std::fabs(R[i]))); sane = sane && L[i] == L[i] && R[i] == R[i]; }
         if (sane && most == 0) { peak = 0; if (outL) std::fill_n(outL, n, 0.f); if (outR) std::fill_n(outR, n, 0.f); return; }
     }
     mt0 = muted ? 0.f : 1.f;
-    if (pre & ((1 << numFx) - 1)) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
+    if (pres > 0) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
         const float tm = muted ? 0.f : 1.f;
         for (int i = 0; i < n; ++i) {
             gm += (tm - gm) * k;
-            for (int s = 0; s < numFx; ++s) {
-                if (!((pre >> s) & 1)) continue;
+            for (int j = 0; j < pres; ++j) {
+                const int s = preAt[j];
                 const float g = (ts0[s] + (sends[s] - ts0[s]) * float(i + 1) / float(std::max(1, n))) * gm;
                 if (g > 1e-5f) { sendL[s][i] += L[i] * g; sendR[s][i] += R[i] * g; }
             }
@@ -1255,28 +1282,37 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
     } else gm = muted ? 0.f : 1.f;
     // the targets glide in a line across the block (a ramp's steps join up), and a 4 ms one-pole takes off the corners
     const float inv = 1.f / float(std::max(1, n)), dl = (tl - tl0) * inv, dr = (tr - tr0) * inv;
-    float ds[numFx];
-    for (int s = 0; s < numFx; ++s) ds[s] = (sends[s] - ts0[s]) * inv;
+    float ds[numBuses];
+    for (int j = 0; j < there; ++j) ds[at[j]] = (sends[at[j]] - ts0[at[j]]) * inv;
+    const bool whole = open && mo == 1;
     float pk = 0;
     for (int i = 0; i < n; ++i) {
         const float fi = float(i + 1);
         gl += (tl0 + dl * fi - gl) * k;
         gr += (tr0 + dr * fi - gr) * k;
         const float l = L[i] * gl, r = R[i] * gr;
-        mainL[i] += drive ? consoleColor::encode(l, drive[i], source) : l;
-        mainR[i] += drive ? consoleColor::encode(r, drive[i], source) : r;
+        if (whole) {
+            mainL[i] += drive ? consoleColor::encode(l, drive[i], source) : l;
+            mainR[i] += drive ? consoleColor::encode(r, drive[i], source) : r;
+        } else {
+            mo += (to - mo) * k;
+            mainL[i] += drive ? consoleColor::encode(l * mo, drive[i], source) : l * mo;
+            mainR[i] += drive ? consoleColor::encode(r * mo, drive[i], source) : r * mo;
+        }
         if (outL) outL[i] = l;
         if (outR) outR[i] = r;
         pk = std::max(pk, std::fabs(l) + std::fabs(r));
-        for (int s = 0; s < numFx; ++s) {
+        for (int j = 0; j < there; ++j) {
+            const int s = at[j];
             gs[s] += (ts0[s] + ds[s] * fi - gs[s]) * k;
             if (gs[s] > 1e-5f && !((pre >> s) & 1)) { sendL[s][i] += l * gs[s]; sendR[s][i] += r * gs[s]; }
         }
     }
+    if (std::fabs(mo - to) < 1e-5f) mo = to;
     peak = pk;
     tl0 = tl; tr0 = tr;
-    for (int s = 0; s < numFx; ++s) ts0[s] = sends[s];
-    settled = held && gl == gl0 && gr == gr0 && gm == gm0 && std::equal(gs, gs + numFx, gs0);
+    for (int s = 0; s < numBuses; ++s) ts0[s] = sends[s];
+    settled = held && gl == gl0 && gr == gr0 && gm == gm0 && mo == mo0 && std::equal(gs, gs + numBuses, gs0);
 }
 #pragma clang diagnostic pop
 

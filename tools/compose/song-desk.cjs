@@ -1,7 +1,7 @@
 // THE SONG VIEW WITH NO PAGE, and a hand to work it. The page's own files run here (ui/daw.js and what the song is drawn by) in the
 // gestures' glass (tests/gestures/glass.mjs): its rows, heads, clips, lanes, menus and keys are the page's elements and hear a real
 // press. All that is made up here is where things stand, as the style sheets have it. The hand is the command-graph package's.
-//   const d = await songDesk({ wide: 1440 }); d.hand.press('song', { t: 2, bar: 4 }); d.pick('Remove'); d.weigh()
+//   const d = await songDesk({ wide: 1440 }); d.hand.press('song', { t: 2, bar: 4 }); d.row('app-delete'); d.weigh()
 // Places on the song: { t, bar, end? } a clip or an empty place, { part, end? }, { lane, bar, val }, { point, i }. On the ruler: { bar }, { loop }.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -17,7 +17,7 @@ function around(phone, wide, high) {
     getComputedStyle: e => ({ overflowX: 'visible', overflowY: 'visible', getPropertyValue: k => e.style?.getPropertyValue(k) || '' }),
     matchMedia: q => ({ matches: phone && /coarse/.test(q), addEventListener() {} }), setInterval: () => 0, clearInterval() {}, innerWidth: wide, innerHeight: high, devicePixelRatio: 1,
     MutationObserver: none, ResizeObserver: none, IntersectionObserver: none, fetch: async () => ({ ok: false }), URLSearchParams, URL, queueMicrotask, CSS: { escape: x => x },
-    S88KeptSong: { get: async () => null, bring: async () => null, put() {} } };
+    S88KeptSong: { get: async () => null, bring: async () => null, soon() {}, flush() {} } };
 }
 /** what draws nothing: a canvas takes all that is asked of it */
 const paper = () => new Proxy({ measureText: t => ({ width: String(t).length * 7 }) }, { get: (o, k) => o[k] ?? (() => paper()), set: () => true });
@@ -66,7 +66,7 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
       if (many && !x.matches('button')) { const l = [...x.querySelectorAll('input'), ...x.querySelectorAll('button')]; l.forEach((q, i) => rows.push([q, at(left + 8 + (i % 4) * 92, y + (i >> 2) * ITEM, 88, ITEM)])); y += Math.ceil(l.length / 4) * ITEM; }
       else { rows.push([x, at(left + 6, y, 228, small ? 28 : ITEM)]); y += small ? 28 : ITEM; } } return y; };
     const end = lay(pop, top + 6);
-    return e === pop ? at(left, top, Math.min(400, wide - 16), Math.min(high * 0.7, end - top + 6)) : rows.find(([x]) => x === e || x.contains(e))?.[1] || at(left, top, 100, 36);
+    return e === pop ? at(left, top, Math.min(400, wide - 16), Math.min(high - 16, end - top + 6)) : rows.find(([x]) => x === e || x.contains(e))?.[1] || at(left, top, 100, 36);
   }
   function rect(e) {
     if (e.closest('.pl-pop')) return menuAt(e);
@@ -197,6 +197,8 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
       hand.put('menu > ' + words, { ...pointer(), box: () => ({ x: 0, y: 0, w: wide, h: high }), point: () => middle(rect(find())) });
       const r = hand.press('menu > ' + words); pause(); return r;
     },
+    /** a line of the menu that is open, by the page's own name for its words (ui/locales): so a row may be worded anew, and one that is gone is missed */
+    row(id) { const words = win.S88L10n.t(id); if (words === id) throw Error('The page has no words called ' + id); return d.pick(words.replace(/…$/, '')); },
     /** something is typed in the field that is open, and Enter */
     type(text) { const i = doc.querySelector('.pl-pop input'); if (!i) return { ok: false, why: 'There is nowhere to type' }; return hand.saw({ hand: 'type', on: 'keyboard', by: text }, () => { i.value = text; doc.send(i.closest('form'), new win.Event('submit', {})); pause(); return { ok: true }; }); },
     /** the menu that stays open is shut: Escape, or a finger beside it */

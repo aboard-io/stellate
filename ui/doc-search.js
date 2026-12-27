@@ -27,13 +27,15 @@ function near(a, b) {
 const FOR = { intro: 1.9, studio: 1.9, composer: 1.6, play: 1.6, modeler: 1.4, shared: 1.4 };
 const stem = w => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed|e)$/, '') : w);
 
-/** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text] */
-function make(index, sections) {
+/** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text]. It stops between sections, for whoever has to share the time */
+function* making(index, sections) {
   const has = new Map(), size = new Float32Array(sections.length), titles = index.map(d => fold(d.title)), heads = sections.map(s => fold(s[2])); let total = 0;
-  sections.forEach(([at, , head, text], n) => {
+  for (const [n, [at, , head, text]] of sections.entries()) {
+    yield;
     const seen = new Map(), add = (t, k) => { for (const [w] of words(t)) seen.set(w, (seen.get(w) || 0) + k); };
     add(text, 1); add(head, 5); add(index[at].title, 2); let len = 0; for (const [w, k] of seen) { len += k; let l = has.get(w); if (!l) has.set(w, l = []); l.push(n, k); } size[n] = len; total += len;
-  });
+  }
+  yield;
   const vocab = [...has.keys()].sort(), mean = total / Math.max(1, sections.length);
   const from = w => { let lo = 0, hi = vocab.length; while (lo < hi) { const m = (lo + hi) >> 1; if (vocab[m] < w) lo = m + 1; else hi = m; } return lo; };
   /** the vocabulary a typed word stands for: [word, weight] */
@@ -67,5 +69,20 @@ function make(index, sections) {
   }
   return { find, passage, size: sections.length };
 }
-root.S88DocSearch = { make, words, near };
+/** all in one go */
+function make(index, sections) {
+  const steps = making(index, sections); let at;
+  do at = steps.next(); while (!at.done); return at.value;
+}
+/** the same a few ms at a time, beside a song that plays and a hand that types */
+async function gently(index, sections) {
+  const steps = making(index, sections); let at;
+  for (;;) {
+    const until = performance.now() + 5;
+    do at = steps.next(); while (!at.done && performance.now() < until);
+    if (at.done) return at.value;
+    await new Promise(go => setTimeout(go));
+  }
+}
+root.S88DocSearch = { make, gently, words, near };
 })(typeof window !== 'undefined' ? window : globalThis);

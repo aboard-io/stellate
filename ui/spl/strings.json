@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9510,
+ "count": 9555,
  "strings": [
   {
    "id": "001698d357",
@@ -1063,7 +1063,7 @@
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
-    "songs/euclid:158 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -1131,6 +1131,14 @@
    "at": [
     "panels/ripple:29 roll(label)"
    ]
+  },
+  {
+   "id": "04bd1092bd",
+   "text": "Techno",
+   "at": [
+    "lines/techno:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "04bf886e8a",
@@ -2212,14 +2220,6 @@
    ]
   },
   {
-   "id": "094f2d8596",
-   "text": "Wave Cube Organ",
-   "at": [
-    "racks/wave-cube-organ:4 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0956de1fb4",
    "text": "By loudness",
    "at": [
@@ -2456,14 +2456,6 @@
    "at": [
     "lessons/space:13 say"
    ]
-  },
-  {
-   "id": "0a203d91fc",
-   "text": "Wave Cube Bells",
-   "at": [
-    "racks/wave-cube-bells:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "0a20ac61f1",
@@ -3957,6 +3949,13 @@
    ]
   },
   {
+   "id": "0f6f96102d",
+   "text": "Slow wave cube scan, shimmering grain bed.",
+   "at": [
+    "presets/recipes:161 map:about"
+   ]
+  },
+  {
    "id": "0f74d34bf7",
    "text": "Sing bassu",
    "at": [
@@ -4027,6 +4026,14 @@
    "at": [
     "studios/chords-two-five:11 arriving(recap)"
    ]
+  },
+  {
+   "id": "0fb2b6cd94",
+   "text": "Heat a sound through up to three curves, then feed it back into itself.",
+   "at": [
+    "effects/furnace:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0fb31a6e00",
@@ -4485,7 +4492,7 @@
    "id": "113960b2c3",
    "text": ": no place called ",
    "at": [
-    "libraries/cube:235 fail"
+    "libraries/cube:232 fail"
    ]
   },
   {
@@ -4797,6 +4804,14 @@
    ]
   },
   {
+   "id": "1299c5da4d",
+   "text": "Phases",
+   "at": [
+    "lines/phases:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "129faaa888",
    "text": "Steep Band patch",
    "at": [
@@ -4891,14 +4906,6 @@
    "at": [
     "presets/inserts:164 map:about"
    ]
-  },
-  {
-   "id": "12e20757ba",
-   "text": "Wave Cube Grand",
-   "at": [
-    "racks/wave-cube-grand:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "12e24a7d8a",
@@ -5075,6 +5082,7 @@
    "id": "13a7864d62",
    "text": "Minuet",
    "at": [
+    "lines/minuet:1 @title",
     "tutorials/minuet:1 @title",
     "tutorials/minuet:4 map:title"
    ],
@@ -5656,7 +5664,7 @@
    "id": "15eb13cdd0",
    "text": "wrap: the axes are letters x, y and z, not ",
    "at": [
-    "libraries/cube:392 fail"
+    "libraries/cube:389 fail"
    ]
   },
   {
@@ -5797,13 +5805,6 @@
    "max": 12
   },
   {
-   "id": "168d469de3",
-   "text": "Layered vowel wavetable and warm sine choir swell for GM 55.",
-   "at": [
-    "presets/gm-synth:89 map:about"
-   ]
-  },
-  {
    "id": "16b01b0f5d",
    "text": "In the first, each note went to its nearest neighbour. In the second, the whole chord slid. French composers around 1900 loved that, and it is called planing.",
    "at": [
@@ -5895,13 +5896,6 @@
    "text": "EURO TOP AND BOTTOM",
    "at": [
     "libraries/euro-sound:457 @module"
-   ]
-  },
-  {
-   "id": "170b11b6e6",
-   "text": "Morphing spectral wavetable, shimmer halo.",
-   "at": [
-    "presets/recipes:89 map:about"
    ]
   },
   {
@@ -6100,7 +6094,7 @@
    "id": "17cebf3398",
    "text": "EUCLID: ",
    "at": [
-    "songs/euclid:158 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -6463,7 +6457,7 @@
    "id": "19639d1981",
    "text": "TRANCE GATE: ",
    "at": [
-    "songs/trance-gate:100 say"
+    "songs/trance-gate:98 say"
    ]
   },
   {
@@ -6477,7 +6471,7 @@
    "id": "196fcbbb7d",
    "text": "ACID LINE: ",
    "at": [
-    "songs/acid-line:145 say"
+    "songs/acid-line:143 say"
    ]
   },
   {
@@ -6967,7 +6961,7 @@
    "id": "1b3732bde9",
    "text": "TAPE STUDY: ",
    "at": [
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -7341,6 +7335,13 @@
    ]
   },
   {
+   "id": "1c9d5e3d6a",
+   "text": "Layered vowel wave cube and warm sine choir swell for GM 55.",
+   "at": [
+    "presets/gm-synth:89 map:about"
+   ]
+  },
+  {
    "id": "1ca2d57c60",
    "text": "Tap only the first beat of each round.",
    "at": [
@@ -7463,7 +7464,7 @@
    "text": " TOOLS ON ",
    "at": [
     "studios/oscillator-study:42 say",
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -8209,7 +8210,7 @@
    "id": "1fc4ea1f3e",
    "text": "KARAOKE AT THE MALL: ",
    "at": [
-    "songs/karaoke-mall:301 say"
+    "songs/karaoke-mall:299 say"
    ]
   },
   {
@@ -8793,6 +8794,14 @@
    ]
   },
   {
+   "id": "21db380b8b",
+   "text": "Two notes that stay, four that go round, and one that walks.",
+   "at": [
+    "lines/drone:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "21dc0f3a6d",
    "text": "Bassoon reed pressure",
    "at": [
@@ -8966,13 +8975,6 @@
    ]
   },
   {
-   "id": "2279cf77f6",
-   "text": "A wavetable of vowels that turns slowly from one to the next.",
-   "at": [
-    "presets/synth:243 map:about"
-   ]
-  },
-  {
    "id": "228604ece6",
    "text": "A cycle that ends on its strongest beat, marked by gongs of every size",
    "at": [
@@ -9057,7 +9059,7 @@
    "id": "22c0408517",
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
-    "libraries/cube:423 fail"
+    "libraries/cube:420 fail"
    ]
   },
   {
@@ -9123,6 +9125,13 @@
    "text": "HUSH",
    "at": [
     "studios/perform-desk:36 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "23127990c8",
+   "text": "A wave cube of bells, plain and long.",
+   "at": [
+    "presets/mallets:264 map:about"
    ]
   },
   {
@@ -9684,7 +9693,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:492 fail"
+    "libraries/cube:489 fail"
    ]
   },
   {
@@ -9915,6 +9924,13 @@
     "theory/tresillo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "256d0bbdfe",
+   "text": "Up to three stages of saturation, joined seven ways, with a loop round them.",
+   "at": [
+    "effects/furnace:7 about"
+   ]
   },
   {
    "id": "256f73c211",
@@ -10611,14 +10627,6 @@
    "max": 180
   },
   {
-   "id": "27f70f1f3b",
-   "text": "Wave Cube",
-   "at": [
-    "racks/wave-cube:4 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2806af0de7",
    "text": "Now choose parallel organum. How many voices do you hear?",
    "at": [
@@ -11227,6 +11235,14 @@
    "text": "A dry sequenced bass, the same length every time.",
    "at": [
     "racks/walnut-piston:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "2a745a316e",
+   "text": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
+   "at": [
+    "lines/dub:2 @about"
    ],
    "max": 180
   },
@@ -12563,7 +12579,7 @@
    "id": "2f46f14695",
    "text": " TRACKS, THE CHOIR AND THE BELL FROM THE KEYS",
    "at": [
-    "studios/grain-keys:41 say"
+    "studios/grain-keys:43 say"
    ]
   },
   {
@@ -12890,6 +12906,13 @@
    ]
   },
   {
+   "id": "3020eca716",
+   "text": "Morphing spectral wave cube, shimmer halo.",
+   "at": [
+    "presets/recipes:89 map:about"
+   ]
+  },
+  {
    "id": "3026ed59d8",
    "text": "Give the note to the brightest sound.",
    "at": [
@@ -13146,7 +13169,7 @@
    "id": "3131c65783",
    "text": "drive: play the cube first: play_on(",
    "at": [
-    "libraries/cube:508 fail"
+    "libraries/cube:505 fail"
    ]
   },
   {
@@ -13253,6 +13276,13 @@
    "max": 180
   },
   {
+   "id": "3178803910",
+   "text": "A recorded electronic choir over a wave cube of voices.",
+   "at": [
+    "presets/synth:346 map:about"
+   ]
+  },
+  {
    "id": "317b4415b1",
    "text": "Polonaise in G minor",
    "at": [
@@ -13274,6 +13304,14 @@
     "studios/voices-bulgaria:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "319fcd1217",
+   "text": "Lo-fi",
+   "at": [
+    "lines/lofi:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "31a46736d9",
@@ -13394,7 +13432,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:289 say"
+    "songs/new-river:287 say"
    ]
   },
   {
@@ -13496,6 +13534,7 @@
    "id": "32608e1e84",
    "text": "Acid",
    "at": [
+    "lines/acid:1 @title",
     "studios/acid:1 @title"
    ],
    "max": 40
@@ -13664,6 +13703,13 @@
    "text": "SAWTOOTH, SQUARE. Knobs: RATE (Hz).",
    "at": [
     "libraries/cabinet:139 @module about"
+   ]
+  },
+  {
+   "id": "331a3188c7",
+   "text": "A piano wave cube, slow and dulled as if from an old tape.",
+   "at": [
+    "presets/texture:190 map:about"
    ]
   },
   {
@@ -14373,7 +14419,7 @@
    "text": ": a frame is 256 numbers, not ",
    "at": [
     "libraries/cube-frames:188 fail",
-    "libraries/cube:135 fail"
+    "libraries/cube:132 fail"
    ]
   },
   {
@@ -14957,7 +15003,7 @@
    "id": "37d1b4884e",
    "text": "FIFTY HERTZ: ",
    "at": [
-    "songs/fifty-hertz:199 say"
+    "songs/fifty-hertz:197 say"
    ]
   },
   {
@@ -15039,6 +15085,14 @@
    "text": "In: the five notes of Sakura Sakura.",
    "at": [
     "theory/in:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "37fbb25277",
+   "text": "Two voices in G. The first strain stops on D, the second begins there and comes home.",
+   "at": [
+    "lines/minuet:2 @about"
    ],
    "max": 180
   },
@@ -15751,6 +15805,13 @@
    ]
   },
   {
+   "id": "3a391ddd6c",
+   "text": "NIGHT SHIFT",
+   "at": [
+    "examples/night-shift:27 film.words title="
+   ]
+  },
+  {
    "id": "3a3ed9d986",
    "text": "Let the drum play in every piece except the taqsim.",
    "at": [
@@ -15821,6 +15882,14 @@
    "at": [
     "studios/writing-skeleton:17 compared(goal)"
    ]
+  },
+  {
+   "id": "3a682b2fa1",
+   "text": "Jungle",
+   "at": [
+    "lines/jungle:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3a690e5380",
@@ -16535,7 +16604,7 @@
    "id": "3cd247f2e0",
    "text": ", not a frame",
    "at": [
-    "libraries/cube:138 fail"
+    "libraries/cube:135 fail"
    ]
   },
   {
@@ -17257,13 +17326,6 @@
    ]
   },
   {
-   "id": "3ff4e72f71",
-   "text": "A piano wavetable, slow and dulled as if from an old tape.",
-   "at": [
-    "presets/texture:190 map:about"
-   ]
-  },
-  {
    "id": "3ff7f29db3",
    "text": "WEST 280 ENV",
    "at": [
@@ -17368,6 +17430,13 @@
    "text": "EURO OPEN STRINGS",
    "at": [
     "libraries/euro-units:102 @module"
+   ]
+  },
+  {
+   "id": "4072d60128",
+   "text": "Ethereal wide choir wave cube pad with slow breathy attack for GM 92.",
+   "at": [
+    "presets/gm-synth:356 map:about"
    ]
   },
   {
@@ -19200,6 +19269,14 @@
    ]
   },
   {
+   "id": "4737feba81",
+   "text": "Only maths",
+   "at": [
+    "lines/maths:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4742efb907",
    "text": "and STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays.",
    "at": [
@@ -19928,6 +20005,13 @@
    ]
   },
   {
+   "id": "4a3d6ff14b",
+   "text": "Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2",
+   "at": [
+    "lines/drone:3 song.line text="
+   ]
+  },
+  {
    "id": "4a4756763b",
    "text": "MATRIX 1003 ENVELOPES",
    "at": [
@@ -20578,6 +20662,14 @@
    "text": "Voice and whistle: one person sings and blows a pipe of one note, by turns.",
    "at": [
     "theory/voice-and-whistle:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "4ccf4f53d0",
+   "text": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
+   "at": [
+    "lines/gamelan:2 @about"
    ],
    "max": 180
   },
@@ -21746,6 +21838,13 @@
    ]
   },
   {
+   "id": "514923f9f6",
+   "text": "A gritty wave cube over a quiet oscillator.",
+   "at": [
+    "presets/texture:125 map:about"
+   ]
+  },
+  {
    "id": "51549148d2",
    "text": "Now bring back the kick, and silence the bass in the drop.",
    "at": [
@@ -21793,6 +21892,13 @@
    "text": "A ride cymbal.",
    "at": [
     "presets/models:160 map:about"
+   ]
+  },
+  {
+   "id": "518939b516",
+   "text": "A stepped digital wave cube, glassy and nasal.",
+   "at": [
+    "presets/synth:84 map:about"
    ]
   },
   {
@@ -22853,6 +22959,13 @@
    ]
   },
   {
+   "id": "55096f9181",
+   "text": "A formant wave cube that turns very slowly.",
+   "at": [
+    "presets/texture:168 map:about"
+   ]
+  },
+  {
    "id": "550b3e1ec2",
    "text": "The whistle stays on one step. Move it about until it has used five.",
    "at": [
@@ -23631,7 +23744,7 @@
    "id": "581ea52445",
    "text": "mark ",
    "at": [
-    "libraries/cube:222 fail"
+    "libraries/cube:219 fail"
    ]
   },
   {
@@ -24288,7 +24401,7 @@
    "id": "5a974d2f5a",
    "text": "axis: \"x\", \"y\" or \"z\", not ",
    "at": [
-    "libraries/cube:475 fail"
+    "libraries/cube:472 fail"
    ]
   },
   {
@@ -25823,6 +25936,13 @@
    "max": 40
   },
   {
+   "id": "5fe04d2f96",
+   "text": "A wave cube of vowels that turns slowly from one to the next.",
+   "at": [
+    "presets/synth:243 map:about"
+   ]
+  },
+  {
    "id": "5ff6520edd",
    "text": "P, L and R each keep two notes of a three-note chord and move the other one. Listen for a larger change if you used a fifth.",
    "at": [
@@ -26837,7 +26957,7 @@
    "id": "634674aabd",
    "text": ": gave ",
    "at": [
-    "libraries/cube:138 fail"
+    "libraries/cube:135 fail"
    ]
   },
   {
@@ -26943,6 +27063,14 @@
    "max": 40
   },
   {
+   "id": "63ba3a1f4c",
+   "text": "An old round for four voices. &2*3: the same again two bars later, three times.",
+   "at": [
+    "lines/round:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "63d66b6b4a",
    "text": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs.",
    "at": [
@@ -26973,6 +27101,14 @@
     "studios/voices-kotekan:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "63ec0e858d",
+   "text": "Furnace",
+   "at": [
+    "effects/furnace:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "63f2c1f5e2",
@@ -27052,6 +27188,14 @@
    "at": [
     "studios/dj:42 djstep(recap)"
    ]
+  },
+  {
+   "id": "641dc198e2",
+   "text": "One line of thirteen notes, three times, each a sixteenth behind the last.",
+   "at": [
+    "lines/phases:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6423e65ba9",
@@ -27211,7 +27355,7 @@
    "id": "64d2f058b2",
    "text": " in ",
    "at": [
-    "libraries/cube:235 fail"
+    "libraries/cube:232 fail"
    ]
   },
   {
@@ -28140,7 +28284,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:217 fail"
+    "libraries/cube:214 fail"
    ]
   },
   {
@@ -28528,6 +28672,13 @@
    "text": "Press Play and count along. Which beat do you hear when the circle changes sides?",
    "at": [
     "tutorials/mirror:7 map:finish"
+   ]
+  },
+  {
+   "id": "6987f7dd7b",
+   "text": "Eight drifting waves, lush analog bed.",
+   "at": [
+    "presets/recipes:103 map:about"
    ]
   },
   {
@@ -29273,7 +29424,7 @@
    "id": "6bdc6052db",
    "text": "by_lfo: LFO 1 to 4, not ",
    "at": [
-    "libraries/cube:483 fail"
+    "libraries/cube:480 fail"
    ]
   },
   {
@@ -29557,6 +29708,13 @@
     "theory/carlos-gamma:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6d12d39de4",
+   "text": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_",
+   "at": [
+    "lines/lofi:3 song.line text="
+   ]
   },
   {
    "id": "6d19297cfd",
@@ -30310,7 +30468,7 @@
    "id": "6f9d51be20",
    "text": "  THEN  ",
    "at": [
-    "songs/necklaces:134 say"
+    "songs/necklaces:132 say"
    ]
   },
   {
@@ -30653,6 +30811,13 @@
    "text": "Every note once",
    "at": [
     "studios/chance-row:11 counting(goal)"
+   ]
+  },
+  {
+   "id": "70d66d6577",
+   "text": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))",
+   "at": [
+    "lines/maths:3 song.line text="
    ]
   },
   {
@@ -32639,6 +32804,14 @@
    ]
   },
   {
+   "id": "7816c4fc58",
+   "text": "Drone",
+   "at": [
+    "lines/drone:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7816f5d0be",
    "text": "The CP3 console mixer: four signals, a level each, OUTPUT the whole, and the same upside down at INVERTED.",
    "at": [
@@ -32882,13 +33055,6 @@
     "theory/bhupali:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "791d061128",
-   "text": "A recorded electronic choir over a wavetable of voices.",
-   "at": [
-    "presets/synth:346 map:about"
-   ]
   },
   {
    "id": "792778330e",
@@ -33379,6 +33545,14 @@
    ]
   },
   {
+   "id": "7afc0fcaf9",
+   "text": "Five guitar strokes in sixteen, seven on the bell.",
+   "at": [
+    "lines/samba:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7b0b7a6058",
    "text": "HARMONY LAB",
    "at": [
@@ -33419,7 +33593,7 @@
    "id": "7b158c2796",
    "text": "FUGUE ON A SUBJECT: ",
    "at": [
-    "songs/fugue-stellate:64 say"
+    "songs/fugue-stellate:55 say"
    ]
   },
   {
@@ -33607,6 +33781,14 @@
    "at": [
     "studios/chords-minor:14 finding(ask)"
    ]
+  },
+  {
+   "id": "7bebc9b9c2",
+   "text": "Fugue",
+   "at": [
+    "lines/fugue:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7bef0a0b8b",
@@ -34411,7 +34593,7 @@
    "id": "7e47c8c3b4",
    "text": "GRAIN STUDY: ",
    "at": [
-    "studios/grain-study:28 say"
+    "studios/grain-study:30 say"
    ]
   },
   {
@@ -34522,13 +34704,6 @@
    ]
   },
   {
-   "id": "7eef459284",
-   "text": "A gritty wavetable over a quiet oscillator.",
-   "at": [
-    "presets/texture:125 map:about"
-   ]
-  },
-  {
    "id": "7ef6012d3b",
    "text": "This tone has gaps. Fill them with noise until it seems to go on without a stop.",
    "at": [
@@ -34605,7 +34780,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:513 fail"
+    "libraries/cube:510 fail"
    ]
   },
   {
@@ -34837,7 +35012,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:69 say"
+    "songs/band-river-road:67 say"
    ]
   },
   {
@@ -35881,13 +36056,6 @@
    ]
   },
   {
-   "id": "83eecf1263",
-   "text": "A wavetable of bells, plain and long.",
-   "at": [
-    "presets/mallets:264 map:about"
-   ]
-  },
-  {
    "id": "83fa52750e",
    "text": "The witness",
    "at": [
@@ -36101,7 +36269,7 @@
    "id": "84fb2c1003",
    "text": " PIECES OF ONE TAKE",
    "at": [
-    "studios/splice-study:44 say"
+    "studios/splice-study:46 say"
    ]
   },
   {
@@ -37157,7 +37325,7 @@
    "id": "88eac0ab46",
    "text": " CLOUDS ON ",
    "at": [
-    "studios/grain-study:28 say"
+    "studios/grain-study:30 say"
    ]
   },
   {
@@ -37174,6 +37342,13 @@
    "text": ": send the sound through one thing at a time: ",
    "at": [
     "libraries/parts:276 fail"
+   ]
+  },
+  {
+   "id": "89139605bd",
+   "text": "C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3",
+   "at": [
+    "lines/round:3 song.line text="
    ]
   },
   {
@@ -37232,6 +37407,14 @@
    "at": [
     "tutorials/acid:55 map:ask"
    ]
+  },
+  {
+   "id": "895bfe26d9",
+   "text": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
+   "at": [
+    "lines/fugue:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "895f49cf28",
@@ -37413,7 +37596,7 @@
    "id": "89debdfc02",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not ",
    "at": [
-    "libraries/cube:570 fail"
+    "libraries/cube:567 fail"
    ]
   },
   {
@@ -38463,6 +38646,14 @@
    "max": 180
   },
   {
+   "id": "8d56fc1f64",
+   "text": "Twelve bars from twelve numbers. 2b is the flat third.",
+   "at": [
+    "lines/blues:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8d5714fc59",
    "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
    "at": [
@@ -38786,6 +38977,13 @@
    "text": "Down for ever, too. Watch the picture: every tone fades out at one end while another comes in at the other.",
    "at": [
     "studios/sound-glide:11 setting(recap)"
+   ]
+  },
+  {
+   "id": "8e7b155b37",
+   "text": "Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)",
+   "at": [
+    "lines/blues:3 song.line text="
    ]
   },
   {
@@ -39511,7 +39709,7 @@
    "id": "9100cf1ab6",
    "text": "cube: the corners are a function's name, a map of places or a list of frames",
    "at": [
-    "libraries/cube:127 fail"
+    "libraries/cube:124 fail"
    ]
   },
   {
@@ -39534,7 +39732,7 @@
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
-    "songs/matrix-room:117 say"
+    "songs/matrix-room:116 say"
    ]
   },
   {
@@ -39739,6 +39937,13 @@
    "text": "A modelled cello, bowed.",
    "at": [
     "presets/programs:159 map:about"
+   ]
+  },
+  {
+   "id": "920117753c",
+   "text": "A stepped digital wave cube, bright and nasal.",
+   "at": [
+    "presets/bass:228 map:about"
    ]
   },
   {
@@ -40094,7 +40299,7 @@
    "id": "932dd3551d",
    "text": "SPLICE STUDY: ",
    "at": [
-    "studios/splice-study:44 say"
+    "studios/splice-study:46 say"
    ]
   },
   {
@@ -40397,7 +40602,7 @@
    "id": "94258b1788",
    "text": ": each axis 0 to 127, not ",
    "at": [
-    "libraries/cube:222 fail"
+    "libraries/cube:219 fail"
    ]
   },
   {
@@ -41404,6 +41609,13 @@
    ]
   },
   {
+   "id": "9788f9d916",
+   "text": "Edor 144 AA;marimba:0145610541652xF &.0625*2",
+   "at": [
+    "lines/phases:3 song.line text="
+   ]
+  },
+  {
    "id": "978a186a22",
    "text": "Orrery Vespers",
    "at": [
@@ -41440,13 +41652,6 @@
     "wipes/11-clock:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "9799bd0358",
-   "text": "Wavecube",
-   "at": [
-    "libraries/step-compose:435 map:label"
-   ]
   },
   {
    "id": "97a04381a6",
@@ -41507,13 +41712,6 @@
    ]
   },
   {
-   "id": "97d2ad99ca",
-   "text": "Singing vowel wavetable lead supported by a clean sine for GM 86.",
-   "at": [
-    "presets/gm-synth:241 map:about"
-   ]
-  },
-  {
    "id": "97d58ab098",
    "text": "Answer on G",
    "at": [
@@ -41568,6 +41766,14 @@
    "at": [
     "lessons/cube:26 step(title)"
    ]
+  },
+  {
+   "id": "981001a456",
+   "text": "Wave cube organ",
+   "at": [
+    "racks/wave-cube-organ:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "981e92b1ce",
@@ -42103,9 +42309,9 @@
    "id": "99ebf2d8b1",
    "text": " CUES",
    "at": [
-    "songs/channel-88:280 say",
-    "songs/karaoke-mall:301 say",
-    "songs/quarterly-results:207 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -42691,6 +42897,13 @@
    ]
   },
   {
+   "id": "9c653b7e8a",
+   "text": "HALF A MINUTE",
+   "at": [
+    "examples/half-minute:25 film.words title="
+   ]
+  },
+  {
    "id": "9c6a69e55d",
    "text": "ENV 1",
    "at": [
@@ -42809,17 +43022,17 @@
    "id": "9d3794a5bd",
    "text": " SECTIONS",
    "at": [
-    "songs/acid-jam:133 say",
-    "songs/acid-line:145 say",
-    "songs/band-river-road:69 say",
-    "songs/fifty-hertz:199 say",
-    "songs/fugue-stellate:64 say",
+    "songs/acid-jam:131 say",
+    "songs/acid-line:143 say",
+    "songs/band-river-road:67 say",
+    "songs/fifty-hertz:197 say",
+    "songs/fugue-stellate:55 say",
     "songs/fugue:172 say",
-    "songs/matrix-motor:111 say",
-    "songs/matrix-room:117 say",
-    "songs/necklaces:214 say",
-    "songs/six-in-a-room:108 say",
-    "songs/trance-gate:100 say"
+    "songs/matrix-motor:110 say",
+    "songs/matrix-room:116 say",
+    "songs/necklaces:212 say",
+    "songs/six-in-a-room:107 say",
+    "songs/trance-gate:98 say"
    ]
   },
   {
@@ -43396,6 +43609,15 @@
    "max": 140
   },
   {
+   "id": "9f5251e865",
+   "text": "Wave cube",
+   "at": [
+    "libraries/step-compose:435 map:label",
+    "racks/wave-cube:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9f561177fd",
    "text": "Listen to the band play ",
    "at": [
@@ -43873,7 +44095,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:186 fail"
+    "libraries/cube:183 fail"
    ]
   },
   {
@@ -44682,6 +44904,14 @@
    "max": 180
   },
   {
+   "id": "a40af3a708",
+   "text": "Dub",
+   "at": [
+    "lines/dub:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a40e7ed322",
    "text": "Whole tone: six even steps, with nowhere to lean.",
    "at": [
@@ -44928,14 +45158,6 @@
    "at": [
     "studios/drum-and-bass:191 step(goal)"
    ]
-  },
-  {
-   "id": "a525a03dba",
-   "text": "Wave Cube Glass",
-   "at": [
-    "racks/wave-cube-glass:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "a52995680d",
@@ -45240,7 +45462,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:438 fail"
+    "libraries/cube:435 fail"
    ]
   },
   {
@@ -46469,6 +46691,14 @@
    ]
   },
   {
+   "id": "aa83e97bbb",
+   "text": "Four seventh chords and drums that lean back.",
+   "at": [
+    "lines/lofi:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "aa841f70bf",
    "text": "Turn the upper left corner into four reflections.",
    "at": [
@@ -46480,7 +46710,7 @@
    "id": "aa95289d4b",
    "text": ": nothing given for it",
    "at": [
-    "libraries/cube:132 fail"
+    "libraries/cube:129 fail"
    ]
   },
   {
@@ -46560,6 +46790,14 @@
    "at": [
     "studios/colour-blend:1 @title",
     "studios/colour-blend:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "ab109302c5",
+   "text": "Gamelan",
+   "at": [
+    "lines/gamelan:1 @title"
    ],
    "max": 40
   },
@@ -46806,7 +47044,7 @@
    "id": "ac2f09857b",
    "text": " VOICES, ",
    "at": [
-    "songs/fugue-stellate:64 say"
+    "songs/fugue-stellate:55 say"
    ]
   },
   {
@@ -47347,6 +47585,13 @@
    "max": 180
   },
   {
+   "id": "adcc2371b8",
+   "text": "F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8",
+   "at": [
+    "lines/waltz:3 song.line text="
+   ]
+  },
+  {
    "id": "add1260875",
    "text": "Shorten the first part",
    "at": [
@@ -47475,7 +47720,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:359 fail"
+    "libraries/cube:356 fail"
    ]
   },
   {
@@ -48085,7 +48330,7 @@
    "id": "b03d146f58",
    "text": "ACID JAM: ",
    "at": [
-    "songs/acid-jam:133 say"
+    "songs/acid-jam:131 say"
    ]
   },
   {
@@ -48430,10 +48675,10 @@
    ]
   },
   {
-   "id": "b1c687552a",
-   "text": "A stepped digital wavetable, glassy and nasal.",
+   "id": "b1c669e616",
+   "text": "G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;cello:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7",
    "at": [
-    "presets/synth:84 map:about"
+    "lines/minuet:3 song.line text="
    ]
   },
   {
@@ -49035,13 +49280,6 @@
     "theory/one-cello-two-lines:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "b43f703dbf",
-   "text": "A stepped digital wavetable, bright and nasal.",
-   "at": [
-    "presets/bass:228 map:about"
-   ]
   },
   {
    "id": "b4452b6d5a",
@@ -50416,7 +50654,7 @@
    "id": "b9053610e1",
    "text": "SIX IN A ROOM: ",
    "at": [
-    "songs/six-in-a-room:108 say"
+    "songs/six-in-a-room:107 say"
    ]
   },
   {
@@ -50503,7 +50741,7 @@
    "id": "b957469431",
    "text": ". Mark it first",
    "at": [
-    "libraries/cube:235 fail"
+    "libraries/cube:232 fail"
    ]
   },
   {
@@ -50534,7 +50772,7 @@
    "id": "b963847fe6",
    "text": "GRAIN KEYS: ",
    "at": [
-    "studios/grain-keys:41 say"
+    "studios/grain-keys:43 say"
    ]
   },
   {
@@ -50660,14 +50898,6 @@
    "at": [
     "presets/kinds:322 map:about"
    ]
-  },
-  {
-   "id": "b9d0b351d4",
-   "text": "Wave Cube Steps",
-   "at": [
-    "racks/wave-cube-steps:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "b9d2484e08",
@@ -51250,7 +51480,7 @@
    "id": "bbd95f83af",
    "text": "CHANNEL 88 SIGN-OFF: ",
    "at": [
-    "songs/channel-88:280 say"
+    "songs/channel-88:278 say"
    ]
   },
   {
@@ -54156,7 +54386,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:172 fail"
+    "libraries/cube:169 fail"
    ]
   },
   {
@@ -54591,7 +54821,7 @@
    "id": "c8125f4646",
    "text": "QUARTERLY RESULTS: ",
    "at": [
-    "songs/quarterly-results:207 say"
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -54895,7 +55125,7 @@
    "id": "c92e26153b",
    "text": "MATRIX MOTOR: ",
    "at": [
-    "songs/matrix-motor:111 say"
+    "songs/matrix-motor:110 say"
    ]
   },
   {
@@ -55145,6 +55375,13 @@
    ]
   },
   {
+   "id": "c9f998dd7d",
+   "text": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)",
+   "at": [
+    "lines/gamelan:3 song.line text="
+   ]
+  },
+  {
    "id": "c9ff9c6f91",
    "text": "A waltz that nobody wrote alone.",
    "at": [
@@ -55177,6 +55414,13 @@
    "text": "How hard the lips close: smooth to brassy",
    "at": [
     "instruments/tromborgan:15 control(tip)"
+   ]
+  },
+  {
+   "id": "ca22298600",
+   "text": "Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/techno:3 song.line text="
    ]
   },
   {
@@ -55700,7 +55944,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:525 fail"
+    "libraries/cube:522 fail"
    ]
   },
   {
@@ -56843,6 +57087,14 @@
    "max": 180
   },
   {
+   "id": "d04a28d800",
+   "text": "Wave cube bells",
+   "at": [
+    "racks/wave-cube-bells:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d04b9e9dc2",
    "text": "Mixolydian: a major scale with a low seventh.",
    "at": [
@@ -57231,13 +57483,6 @@
    ]
   },
   {
-   "id": "d1c57a76ec",
-   "text": "cube: 4 frames a side at most (a row may have 64)",
-   "at": [
-    "libraries/cube:110 fail"
-   ]
-  },
-  {
    "id": "d1c66bae7c",
    "text": "Corner 0 starts at the top left. Add 1 to start on the right or 2 to start below.",
    "at": [
@@ -57528,6 +57773,14 @@
    "max": 180
   },
   {
+   "id": "d29dab1ea2",
+   "text": "Samba",
+   "at": [
+    "lines/samba:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d29f1a34fd",
    "text": " has no setting called ",
    "at": [
@@ -57656,7 +57909,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:592 fail"
+    "libraries/cube:589 fail"
    ]
   },
   {
@@ -57729,13 +57982,6 @@
     "pictures/wipe-chevron:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d376994814",
-   "text": "A formant wavetable that turns very slowly.",
-   "at": [
-    "presets/texture:168 map:about"
-   ]
   },
   {
    "id": "d379b07d76",
@@ -58645,10 +58891,10 @@
    "id": "d682d0f305",
    "text": " SECTIONS, ",
    "at": [
-    "songs/channel-88:280 say",
-    "songs/karaoke-mall:301 say",
-    "songs/new-river:289 say",
-    "songs/quarterly-results:207 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/new-river:287 say",
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -58822,7 +59068,7 @@
    "id": "d73cb88057",
    "text": "rule: \"mix\" or \"step\", not ",
    "at": [
-    "libraries/cube:405 fail"
+    "libraries/cube:402 fail"
    ]
   },
   {
@@ -58941,6 +59187,14 @@
     "pictures/brickwork:69 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "d7b53d2c2f",
+   "text": "Waltz",
+   "at": [
+    "lines/waltz:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d7c168fd1f",
@@ -59092,6 +59346,14 @@
    "at": [
     "libraries/gm-bank:282 control(tip)"
    ]
+  },
+  {
+   "id": "d8403950ea",
+   "text": "Wave cube grand",
+   "at": [
+    "racks/wave-cube-grand:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d847a76765",
@@ -60088,6 +60350,14 @@
    ]
   },
   {
+   "id": "dbd628c8df",
+   "text": "Three stabs over sixteen, the bass between the kicks.",
+   "at": [
+    "lines/techno:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
@@ -60599,7 +60869,7 @@
    "id": "dd7ee3221e",
    "text": ": wants a cube, made by cube()",
    "at": [
-    "libraries/cube:208 fail"
+    "libraries/cube:205 fail"
    ]
   },
   {
@@ -60637,13 +60907,6 @@
     "theory/major-pentatonic:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "dd9e818b24",
-   "text": "Ethereal wide choir wavetable pad with slow breathy attack for GM 92.",
-   "at": [
-    "presets/gm-synth:356 map:about"
-   ]
   },
   {
    "id": "ddb725bf50",
@@ -61704,7 +61967,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:195 fail"
+    "libraries/cube:192 fail"
    ]
   },
   {
@@ -61844,9 +62107,9 @@
    "text": "corner ",
    "at": [
     "libraries/cube:70 fail",
+    "libraries/cube:129 fail",
     "libraries/cube:132 fail",
-    "libraries/cube:135 fail",
-    "libraries/cube:138 fail"
+    "libraries/cube:135 fail"
    ]
   },
   {
@@ -62163,10 +62426,10 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:289 say",
-    "studios/grain-study:28 say",
+    "songs/new-river:287 say",
+    "studios/grain-study:30 say",
     "studios/oscillator-study:42 say",
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -62793,6 +63056,14 @@
    "max": 16
   },
   {
+   "id": "e5b5bb0615",
+   "text": "Wave cube steps",
+   "at": [
+    "racks/wave-cube-steps:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e5bd43a726",
    "text": "Cabinet 55 Sequence",
    "at": [
@@ -63103,6 +63374,13 @@
     "theory/zhi:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e69de6f1aa",
+   "text": "C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7",
+   "at": [
+    "lines/fugue:3 song.line text="
+   ]
   },
   {
    "id": "e69e55f912",
@@ -63799,13 +64077,6 @@
    ]
   },
   {
-   "id": "e92c2ace25",
-   "text": "8-frame wavetable drift, lush analog bed.",
-   "at": [
-    "presets/recipes:103 map:about"
-   ]
-  },
-  {
    "id": "e92d385942",
    "text": "Listen for six quick beats that dance as two, and for the violins, which swoop in whenever the singer lets go of a line",
    "at": [
@@ -64435,7 +64706,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:553 fail"
+    "libraries/cube:550 fail"
    ]
   },
   {
@@ -64664,6 +64935,13 @@
    "max": 40
   },
   {
+   "id": "ebc237b458",
+   "text": "Singing vowel wave cube lead supported by a clean sine for GM 86.",
+   "at": [
+    "presets/gm-synth:241 map:about"
+   ]
+  },
+  {
    "id": "ebc32661d5",
    "text": "PlayerNet vibrato",
    "at": [
@@ -64881,6 +65159,14 @@
    "at": [
     "presets/tree:16 map:about"
    ]
+  },
+  {
+   "id": "ec7b598335",
+   "text": "Round",
+   "at": [
+    "lines/round:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ec7d3bf28b",
@@ -65918,13 +66204,6 @@
    "text": "Try playing the next root an eighth or a sixteenth early. Hold it across the bar line. This is an anticipation.",
    "at": [
     "courses/bass:137 card(text)"
-   ]
-  },
-  {
-   "id": "f09dfdeaf6",
-   "text": "Slow wavetable scan, shimmering grain bed.",
-   "at": [
-    "presets/recipes:161 map:about"
    ]
   },
   {
@@ -67150,7 +67429,7 @@
    "id": "f50d30714e",
    "text": "NECKLACES, SEED ",
    "at": [
-    "songs/necklaces:214 say"
+    "songs/necklaces:212 say"
    ]
   },
   {
@@ -67313,6 +67592,14 @@
    ]
   },
   {
+   "id": "f58b246058",
+   "text": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
+   "at": [
+    "lines/maths:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f596e6062c",
    "text": "Dust",
    "at": [
@@ -67460,6 +67747,14 @@
    "at": [
     "studios/pitch-sevens:18 taking(recap)"
    ]
+  },
+  {
+   "id": "f605833496",
+   "text": "Fast drums over slow chords. The first section has none.",
+   "at": [
+    "lines/jungle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f606722618",
@@ -67858,6 +68153,14 @@
    "max": 140
   },
   {
+   "id": "f7e736b171",
+   "text": "Bass on one, chords on two and three, a tune in two strains.",
+   "at": [
+    "lines/waltz:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f7ed65d69e",
    "text": "Drums first",
    "at": [
@@ -68037,6 +68340,14 @@
    ]
   },
   {
+   "id": "f8891baf03",
+   "text": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
+   "at": [
+    "lines/acid:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f889f21028",
    "text": "Push these two tones into an overloaded amplifier, until a low one joins them.",
    "at": [
@@ -68109,6 +68420,14 @@
    ]
   },
   {
+   "id": "f90b0c4906",
+   "text": "Wave cube glass",
+   "at": [
+    "racks/wave-cube-glass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f90cdff550",
    "text": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "at": [
@@ -68171,6 +68490,13 @@
    "text": "The recorded distorted guitar over a low octave, thick.",
    "at": [
     "presets/guitar:226 map:about"
+   ]
+  },
+  {
+   "id": "f94b40a307",
+   "text": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]",
+   "at": [
+    "lines/samba:3 song.line text="
    ]
   },
   {
@@ -68828,6 +69154,13 @@
    ]
   },
   {
+   "id": "fb62347cbe",
+   "text": "Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)",
+   "at": [
+    "lines/dub:3 song.line text="
+   ]
+  },
+  {
    "id": "fb6916ec64",
    "text": "Walnut Stairs",
    "at": [
@@ -69280,6 +69613,7 @@
    "id": "fcff5b9fa2",
    "text": "Blues",
    "at": [
+    "lines/blues:1 @title",
     "theory/blues:1 @title"
    ],
    "max": 40
@@ -69360,6 +69694,13 @@
    "text": "The 280 envelope generator: ATTACK, SUSTAIN and DECAY. Up over ATTACK when a pulse comes, held at the top for as",
    "at": [
     "libraries/west200-control:91 @module about"
+   ]
+  },
+  {
+   "id": "fd4d467c5d",
+   "text": "Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/acid:3 song.line text="
    ]
   },
   {
@@ -69812,6 +70153,13 @@
    "text": "Trigger each step",
    "at": [
     "studios/cabinet:90 step(goal)"
+   ]
+  },
+  {
+   "id": "ff0d8a7d8b",
+   "text": "Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]",
+   "at": [
+    "lines/jungle:3 song.line text="
    ]
   },
   {

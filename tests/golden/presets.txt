@@ -144,7 +144,7 @@ patch Drum into bell	1bf292d4d93317d3
 patch Drum under ice	fe7dd47c27fc813f
 patch Dulcimer, model	110183433cb1632b
 patch Dulcimer, sampled	e22659656f5bbf42
-patch Dusty table	aae21c9dd09d1c6b
+patch Dusty waves	aae21c9dd09d1c6b
 patch Electric grand, model	5e6e47e6fefcd5ff
 patch Electric guitar, model	4068b1fa64de0063
 patch English horn, model	715a3c422965d50b
@@ -417,7 +417,7 @@ patch Vowel sweep	74c6efb1dd60187e
 patch Wah guitar, sampled	65181d22e9dfa69f
 patch Warm pad, sampled	e4beb6f1d046dc03
 patch Wave sequence	edb02ccaa8624e13
-patch Wavetable bells	887ee511a801ab1f
+patch Long bell waves	887ee511a801ab1f
 patch Whale	8e563fb543c8baa3
 patch Whisper	96ccc7b185b4247b
 patch Wide choir, sung	cd277375abe88fe9

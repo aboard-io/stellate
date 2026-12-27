@@ -45,6 +45,11 @@ return x => {
     let k = 0; l.forEach((_, i) => { if (out.has(i)) return; if (had.has(i)) idx.add(k); ++k; });
     shown = { notes: left, on: idx, out: new Set() };
   };
+  /** is it all as it was at the last look? Then a hand that has moved within one step of the grid has nothing to do */
+  const unmoved = () => {
+    let was = [];
+    return (...now) => { const same = now.length === was.length && now.every((v, i) => v === was[i]); was = now; return same; };
+  };
   const fresh = (s, n, l, like = {}) => ({ v: 100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
   /** the keys a hand asks for at a step, drawn to the track's lock (ui/os/app/lock.js): [{ n, x }], each once. With the grid let go (own) the lock is too */
   const locked = (s, ns, free = alt) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
@@ -78,12 +83,14 @@ return x => {
     const first = group.map(k => base[k]), r0 = x.rowOf(n0.n), rows = first.map(f => x.rowOf(f.n));
     const early = Math.min(...first.map(at)), late = Math.min(...first.map(f => x.len(f.n) - 1 - f.s)), up = Math.min(...rows), low = Math.max(...rows);
     let going = false, straight = '', last = n0.n, done = null;
+    const as = unmoved();
     x.drag(ev, e => {
       const p = x.where(e), dx = p.X - w.X, dy = p.Y - w.Y, k = own(e) ? 0 : x.snap();
-      if (!going && Math.hypot(dx, dy) < FAR) return;
+      if (!going && Math.hypot(dx, dy) < FAR) return false;
       if (!going) { going = true; if (!had && shift) x.run('sel.set', { idxs: group }); }
       if (long) {
         const end = at(n0) + n0.l, to = k ? Math.max(at(n0) + Math.min(k, 1), Math.round(p.s / k) * k) : p.s, least = k ? Math.min(k, 1) : 0.1, dl = (p.s > x.grid - 0.01 ? x.grid : to) - end;
+        if (as(dl, least)) return false;
         const by = new Map(group.map((q, j) => [q, clamp(round2(first[j].l + dl), Math.min(least, first[j].l), Math.max(0.1, x.grid - at(first[j])))]));
         done = () => { x.run('notes.set', { to: group.map(q => [q, { l: by.get(q) }]) }, null, 'CHANGE NOTE LENGTH'); U.len = by.get(i); };
         return seen(base.map((n, q) => by.has(q) ? { ...n, l: by.get(q) } : n), group);
@@ -91,6 +98,7 @@ return x => {
       straight = e.shiftKey ? straight || (Math.abs(dx) >= Math.abs(dy) ? 'along' : 'up') : '';
       const raw = straight === 'up' ? 0 : p.s - w.s, ds = clamp(k ? Math.round(raw / k) * k : round2(raw), -early, Math.max(0, late));
       const r1 = straight === 'along' ? r0 : clamp(r0 + x.rowOf(p.n) - x.rowOf(w.n), r0 - up, x.rows.length - 1 - (low - r0)), by = x.rows[r1] - x.rows[r0];
+      if (as(ds, r1, own(e), !!e.altKey)) return false;
       const to = (n, s) => drum ? { n: x.rows[x.rowOf(n) + r1 - r0] } : by && !own(e) ? x.lock(s, n + by) : { n: n + by }, now0 = to(n0.n, at(n0) + ds).n;
       const moved = first.map(f => ({ ...f, ...(Number.isInteger(ds) ? { s: f.s + ds } : place(at(f) + ds)), ...(by ? rekeyed(f, to(f.n, at(f) + ds)) : {}) }));
       if (now0 !== last) { last = now0; x.hear(last, n0.v); if (drum) U.pad = x.rows[r1]; }
@@ -148,12 +156,14 @@ return x => {
     let list = make(); if (drum) U.pad = n;
     keys.forEach(q => x.hear(q.n));
     x.drag(ev, e => {
-      if (drum) return;
-      const p = x.where(e), k = own(e) ? 0 : x.snap() || 0.25;
-      if (!drawn && Math.abs(p.X - w.X) < FAR + 1) return;
+      if (drum) return false;
+      const p = x.where(e), k = own(e) ? 0 : x.snap() || 0.25, was = l;
+      if (!drawn && Math.abs(p.X - w.X) < FAR + 1) return false;
       drawn = true;
       const to = p.s > x.grid - 0.01 ? x.grid : k ? (Math.floor(p.s / k + 1e-6) + 1) * k : p.s;
-      l = clamp(round2(to - s), k || 0.1, room); list = make();
+      l = clamp(round2(to - s), k || 0.1, room);
+      if (l === was) return false;
+      list = make();
     }, () => { shown = null; if (add(list) === false) return; chooseLast(list.length); if (!drum) U.len = l; tap = { kind: 'born', when: performance.now(), key: x.key, s, n }; });
   }
   function brush(ev, w) {
@@ -164,7 +174,9 @@ return x => {
     const make = () => { const list = [...laid.values()]; seen(base.concat(list), []); };
     dab(last.s, row); x.hear(row); make();
     x.drag(ev, e => {
-      const p = x.where(e), s1 = cell(p.s), n1 = e.shiftKey ? p.n : row, many = Math.round(Math.abs(s1 - last.s) / k), a = x.rowOf(last.n), b = x.rowOf(n1);
+      const p = x.where(e), s1 = cell(p.s), n1 = e.shiftKey ? p.n : row;
+      if (s1 === last.s && n1 === last.n) return false;
+      const many = Math.round(Math.abs(s1 - last.s) / k), a = x.rowOf(last.n), b = x.rowOf(n1);
       for (let j = 1; j <= many; ++j) dab(round2(last.s + (s1 - last.s) * j / many), x.rows[Math.round(a + (b - a) * j / many)]);
       if (!many && n1 !== last.n) dab(s1, n1);
       if (n1 !== last.n) x.hear(n1);
@@ -178,14 +190,16 @@ return x => {
       r2 = v => Math.round(v * 100) / 100, pitch = Y => x.rows[clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1)];
     const starts = [...new Set(base.filter((_, j) => !only || only.includes(j)).map(n => r2(at(n))))].sort((a, b) => a - b), from = starts.filter(s => s <= w.s + 0.01).pop() ?? w.s, laid = new Map([[from, w.Y]]);
     let last = w, going = false, to = [], line = [];
+    const as = unmoved();
     x.drag(ev, e => {
       const p = x.where(e);
-      if (!going && Math.hypot(p.X - w.X, p.Y - w.Y) < FAR) return;
+      if (!going && Math.hypot(p.X - w.X, p.Y - w.Y) < FAR) return false;
       going = true;
       if (Math.abs(p.s - w.s) < 1) laid.set(from, p.Y); // (straight up or down: the first one goes along)
       for (const s of starts) { const m = s + 0.5, a = Math.min(last.s, p.s), b = Math.max(last.s, p.s); if (s !== from && m >= a && m <= b) laid.set(s, b - a < 0.001 ? p.Y : last.Y + (p.Y - last.Y) * (m - last.s) / (p.s - last.s)); } // (at the middle of its first step, where a hand aims)
       last = p;
       line = [...laid].map(([s, Y]) => [s, pitch(Y)]).sort((a, b) => a[0] - b[0]);
+      if (as(...line.flat())) return false;
       to = window.S88App.shaped(base, line, (s, n) => locked(s, [n])[0], only);
       const now = new Map(to), on = base.map((_, j) => j).filter(j => laid.has(r2(at(base[j]))) && (!only || only.includes(j)));
       seen(base.map((n, j) => now.has(j) ? { ...n, ...now.get(j) } : n), on);
@@ -196,12 +210,13 @@ return x => {
   function stroke(ev, w) {
     const base = notes(), s0 = cell(w.s), room = x.len(w.n) - s0; if (room <= 0) return;
     const k = round2(Math.min(long(s0), room)), laid = new Map();
+    /** is there something new in it since it was last drawn? */ let more = false;
     const lay = (j, Y) => {
       if (j < 0 || (j + 1) * k > room + 0.005) return;
       const row = clamp(Math.floor(Y / x.RH()), 0, x.rows.length - 1), s = round2(s0 + j * k), [q] = locked(s, [x.rows[row]]), had = laid.get(j);
       if (had?.n === q.n) return;
       if (base.some(o => o.n === q.n && s < at(o) + o.l - 0.005 && s + k > at(o) + 0.005)) return;
-      laid.set(j, fresh(s, q.n, k, q.x && { x: q.x })); x.hear(q.n);
+      laid.set(j, fresh(s, q.n, k, q.x && { x: q.x })); more = true; x.hear(q.n);
     };
     const make = () => { const list = [...laid.values()]; seen(base.concat(list), list.map((_, j) => base.length + j)); return list; }, of = p => (p.s - s0) / k;
     let last = w;
@@ -211,16 +226,22 @@ return x => {
       // (the middles that were passed since the last look, each at the height it was passed; and the one it is on its way to)
       for (let j = Math.max(1, Math.ceil(a - 0.45)); j + 0.45 <= b; ++j) lay(j, last.Y + (p.Y - last.Y) * (b === a ? 1 : clamp((j + 0.5 - a) / (b - a), 0, 1)));
       const j = Math.floor(b); if (j > 0 && !laid.has(j)) lay(j, p.Y);
-      for (const q of [...laid.keys()]) if (q > j) laid.delete(q); // (back again: it takes them up)
-      last = p; make();
+      for (const q of [...laid.keys()]) if (q > j) { laid.delete(q); more = true; } // (back again: it takes them up)
+      last = p;
+      if (!more) return false;
+      more = false; make();
     }, () => { shown = null; const list = [...laid.values()]; if (add(list, 'DRAW A RUN') !== false) chooseLast(list.length); });
   }
   function eraser(ev) {
-    const out = new Set(); let last = x.where(ev);
+    const out = new Set(); let last = x.where(ev), had = -1;
     const rub = to => {
       const many = Math.max(1, Math.ceil(Math.hypot(to.X - last.X, to.Y - last.Y) / 5));
       for (let j = 0; j <= many; ++j) { const X = last.X + (to.X - last.X) * j / many, Y = last.Y + (to.Y - last.Y) * j / many; for (const i of x.under(X, Y)) out.add(i); }
-      last = to; shown = { notes: notes(), on: new Set(), out };
+      last = to;
+      if (out.size === had) return false;
+      had = out.size;
+      shown = { notes: notes(), on: new Set(), out };
+      return true;
     };
     rub(last);
     x.drag(ev, e => rub(x.where(e)), () => { shown = null; if (out.size) x.run('notes.erase', { idxs: [...out] }); });

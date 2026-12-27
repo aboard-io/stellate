@@ -148,6 +148,7 @@
   "os/music/theory.js",
   "os/doc/schema.js",
   "os/doc/fold.js",
+  "os/doc/sends-to-buses.js",
   "os/core/defs.js",
   "os/core/envelope-kinds.js",
   "os/core/rack-tracks.js",
@@ -162,7 +163,7 @@
   "daw-note-hands.js",
   "daw-rows.js",
   "chord-flow.js",
-  "daw-hands.js",
+  "daw-live.js", "daw-hands.js",
   "daw-mixer.js",
   "daw-devices.js",
   "surface-bars.js",
@@ -189,7 +190,6 @@
   "os/doc/cells.js",
   "os/doc/clips.js",
   "os/app/mod.js",
-  "os/app/song.js",
   "drawers.js",
   "library-families.js",
   "os/doc/piece.js"
@@ -217,6 +217,7 @@
   "daw-performance.js",
   "os/app/vintage.js",
   "os/doc/names.js",
-  "os/app/shelves.js"
+  "os/app/shelves.js",
+  "os/app/song.js"
  ]
 }

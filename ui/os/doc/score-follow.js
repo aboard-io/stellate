@@ -9,7 +9,7 @@
 (function (root) {
 'use strict';
 const X = /** @type {any} */ ({});
-/** @typedef {{a: number, len: number, blank?: boolean}} Piece from a sixteenth of the old song, so long */
+/** @typedef {{a: number, len: number, blank?: boolean, more?: boolean, src?: number}} Piece from a sixteenth of the old song, so long. more: what a part was made longer by; src: how much of the old song is drawn out over it */
 const O = () => root.S88Ops, round = (/** @type {number} */ x) => Math.round(x * 100) / 100;
 const passOf = (/** @type {any} */ s) => (s.bars || 4) * 16, longOf = (/** @type {any} */ s) => passOf(s) * (s.repeat || 1);
 const total = (/** @type {Piece[]} */ l) => l.reduce((n, p) => n + p.len, 0);
@@ -27,7 +27,7 @@ function resize(had, was, is) {
   if (pass === want && n === (was.repeat || 1)) return had;
   for (let k = 0; k < n; ++k) {
     const from = Math.min(k, (was.repeat || 1) - 1) * pass, one = head(tail(had, from), Math.min(pass, want));
-    out.push(...one); if (total(one) < want) out.push({ a: 0, len: want - total(one), blank: true });
+    out.push(...one); if (total(one) < want) out.push({ a: 0, len: want - total(one), blank: true, more: true });
   }
   return out;
 }
@@ -96,7 +96,7 @@ X.follow = (before, ops) => {
   }
   const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
   if (!list.length || (whole && kept)) return [];
-  const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], list, at);
+  const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], joined(drawn(pieces.flat())), at);
   if (!play) return out;
   const now = { ...play };
   if (!whole) {
@@ -114,10 +114,17 @@ X.follow = (before, ops) => {
   if (now.loud && !now.loud.some((/** @type {number[]} */ l) => l.length)) delete now.loud;
   return [...out, O().set(['play'], now)];
 };
+/** a line over a part that is made longer is drawn out over all of it: a filter that opens towards the drop still arrives there
+ *  @param {Piece[]} list @returns {Piece[]} */
+function drawn(list) {
+  const out = /** @type {Piece[]} */ ([]);
+  for (const p of list) { const l = out[out.length - 1]; if (p.more && l && !l.blank) out[out.length - 1] = { ...l, src: l.src ?? l.len, len: l.len + p.len }; else out.push({ ...p }); }
+  return out;
+}
 /** pieces that follow on, made one @param {Piece[]} list @returns {Piece[]} */
 function joined(list) {
   const out = /** @type {Piece[]} */ ([]);
-  for (const p of list) { const l = out[out.length - 1]; if (l && !!l.blank === !!p.blank && (p.blank || l.a + l.len === p.a)) l.len += p.len; else out.push({ ...p }); }
+  for (const p of list) { const l = out[out.length - 1]; if (l && !l.src && !p.src && !!l.blank === !!p.blank && (p.blank || l.a + l.len === p.a)) l.len += p.len; else out.push({ ...p }); }
   return out;
 }
 /** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean, i: number) => void} f */
@@ -201,16 +208,16 @@ function line(points, list, end) {
   const at = (/** @type {number} */ bar) => ({ val: Math.round(value(bar) * 1000) / 1000, curve: 'linear' });
   let was = 0;
   const all = each(list, (p, start, final, i) => {
-    const a = p.a / 16, b = a + p.len / 16, to = start / 16 - a;
+    const src = p.src ?? p.len, by = p.len / src, step = STEP / by, a = p.a / 16, b = a + src / 16, to = (/** @type {number} */ bar) => start / 16 + (bar - a) * by;
     // (a line arrives where its part ends; where it jumps there, the jump is the next part's)
     const jumps = b < end && old.some(q => q.bar === b) && old.some(q => q.bar < b && q.bar >= b - STEP);
     const ends = (final || list[i + 1]?.blank) && !jumps;
     if (p.blank) { put(start / 16, at(was), true); return; }
-    was = ends ? b : b - STEP;
+    was = ends ? b : b - step;
     const inside = old.filter(q => q.bar >= a && (ends ? q.bar <= b : q.bar < b));
     if (inside[0]?.bar !== a) put(start / 16, at(a), true);
-    for (const q of inside) put(q.bar + to, { ...q, ...((q.bar === 0 || q.bar === end) && { cut: true }) });
-    if (!ends) put(b - STEP + to, at(b - STEP), true);
+    for (const q of inside) put(to(q.bar), { ...q, ...((q.bar === 0 || q.bar === end) && { cut: true }) });
+    if (!ends) put(to(b - step), at(b - step), true);
   }) / 16;
   // (a line that went to the end of the song still does)
   if (last.bar >= end - STEP) put(all, at(was), true);

@@ -89,7 +89,7 @@ export async function jobsOf(kit) {
   const { S88Library: Lib, S88SoundKinds: SK, S88Audition: Audition } = window, M = kit.M, out = [];
   const song = s => JSON.parse(M.songForEngine(s)), keyOf = keys();
   for (const i of Lib.items()) {
-    if (/:(off|init|init-kit|init-neural)$/.test(i.id)) continue;
+    if (i.family === 'Init' || /:(off|init|init-kit)$/.test(i.id)) continue;
     if (i.kind === 'kits') {
       const ops = await SK.itemOps(0, i), pads = Lib.named(window.S88L.loadPresets('kits'), i.name).kit;
       pads.forEach((p, pad) => out.push({ id: 'pad:' + i.id.slice(5) + '/' + pad, sort: 'hit', song: song(Audition.probe(ops, { pad })) }));

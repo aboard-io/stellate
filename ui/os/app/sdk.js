@@ -5,6 +5,7 @@
 // (split_h, split_v, panel, tabs) on a desktop or a phone.
 (function () {
 'use strict';
+const Doc = window.S88Doc, O = window.S88Ops;
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, L = window.S88L, Host = window.S88Host;
 const AA = /** @type {any} */ (A);
 const clamp = Host.clamp;
@@ -235,53 +236,57 @@ function paramGet(target) {
   return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || tr.name || 'LEVEL').toUpperCase() };
 }
 
-/** Silently apply a normalized 0..1 parameter directly to song + live engine (no undo history spam: used by arrangement automation playback)
- * @param {any} target @param {number} norm */
-function paramApply(target, norm) {
+/** what plays itself (a lane's playback, a reaction): in the song, and no step of undo */
+const PLAYED = { label: 'AUTOMATION', history: false, played: true };
+/** Put a normalised 0..1 value in the song, as an edit of the document: said nothing about HOW, it is no step of undo
+ * (arrangement automation playback).
+ * @param {any} target @param {number} norm @param {DispatchOpts} [how] */
+function paramApply(target, norm, how = PLAYED) {
   if (!target || typeof target !== 'object' || !M.song) return;
   if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();
   const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);
   const tr = M.song.tracks && M.song.tracks[ti];
-  const sync = () => { try { if (M.resendSong) M.resendSong(); } catch (e) { /* headless */ } };
+  /** @param {Path} path @param {number} v */
+  const put = (path, v) => {
+    if (O.get(M.song, path) === v) return;
+    Doc.dispatch([O.set(path, v)], how);
+  };
   if (p === 'bpm') {
     const lo = Number(target.lo ?? 60), hi = Number(target.hi ?? 180), v = Math.round(lo + u * (hi - lo));
-    if (M.song.bpm !== v) { M.song.bpm = v; sync(); }
-    return;
+    return put(['bpm'], v);
   }
   if (p === 'swing') {
-    const v = Math.round(50 + u * 25);
-    if (M.song.swing !== v) { M.song.swing = v; sync(); }
-    return;
+    return put(['swing'], Math.round(50 + u * 25));
   }
   if (p === 'master') {
-    const v = Math.round(u * 100);
-    if (M.song.master !== v) { M.song.master = v; sync(); }
-    return;
+    return put(['master'], Math.round(u * 100));
   }
   if (p === 'vid.hue' || p === 'vid.bright') {
     const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
     if (ch) {
       const k = p === 'vid.hue' ? 'hue' : 'bright';
-      ch[k] = Math.round(u * (k === 'hue' ? 360 : 100));
+      put(['video', 'channels', 0, k], Math.round(u * (k === 'hue' ? 360 : 100)));
     }
     return;
   }
   if (!tr) return;
-  if (p === 'pan') { const v = Math.round(u * 200 - 100); if (tr.pan !== v) { tr.pan = v; sync(); } return; }
-  if (p === 'send') { const k = target.k | 0, v = Math.round(u * 100); tr.sends = tr.sends || [0, 0, 0]; if (tr.sends[k] !== v) { tr.sends[k] = v; sync(); } return; }
+  if (p === 'pan') return put(['tracks', ti, 'pan'], Math.round(u * 200 - 100));
+  if (p === 'send') {
+    if (!tr.sends) Doc.dispatch([O.set(['tracks', ti, 'sends'], [0, 0, 0])], how);
+    return put(['tracks', ti, 'sends', target.k | 0], Math.round(u * 100));
+  }
   if (p === 'cutoff' || p === 'res' || p === 'drive' || p === 'fenv' || p === 'glide' || p === 'width') {
     const pa = /** @type {any} */ (tr.patch);
     if (pa) {
       const k = p === 'cutoff' ? 'cut' : p;
       const v = p === 'fenv' ? Math.round(u * 200 - 100) : Math.round(u * 100);
-      if (pa[k] !== v) { pa[k] = v; if (pa.filter && typeof pa.filter === 'object' && p in pa.filter) pa.filter[p] = v; sync(); }
+      put(['tracks', ti, 'patch', k], v);
     }
     return;
   }
-  const v = Math.round(u * 100);
-  if (tr.level !== v) { tr.level = v; sync(); }
+  put(['tracks', ti, 'level'], Math.round(u * 100));
 }
 
 /** Write a normalized 0..1 parameter value via S88C commands (undo-safe + Jam-synced + live automation record)
@@ -291,7 +296,7 @@ function paramSet(target, norm, merge) {
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   const u = clamp(Number(norm) || 0, 0, 1);
   if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
-  const opt = merge ? { merge } : undefined;
+  const opt = merge ? { merge } : undefined, byHand = { label: 'EDIT', merge: merge || null };
   if (target.module && target.knob && A.roomKnob) {
     const k = A.roomKnob(String(target.module), String(target.knob));
     if (k) {
@@ -309,9 +314,9 @@ function paramSet(target, norm, merge) {
     C.exec('song.swing', { value: Math.round(50 + u * 25) }, opt);
   } else if (p === 'master') {
     if (C.get('mix.master')) C.exec('mix.master', { value: Math.round(u * 100) }, opt);
-    else paramApply(target, u);
+    else paramApply(target, u, byHand);
   } else if (p === 'vid.hue' || p === 'vid.bright' || p === 'fenv' || p === 'glide' || p === 'width') {
-    paramApply(target, u);
+    paramApply(target, u, byHand);
   } else if (p === 'pan') {
     C.exec('track.pan', { t: ti, value: Math.round(u * 200 - 100) }, opt);
   } else if (p === 'send') {
@@ -320,7 +325,7 @@ function paramSet(target, norm, merge) {
     if (U.track !== ti && A.selectTrack) A.selectTrack(ti);
     const cmd = p === 'cutoff' ? 'filter.cutoff' : p === 'res' ? 'filter.res' : 'filter.drive';
     if (C.get(cmd)) C.exec(cmd, { value: Math.round(u * 100) }, opt);
-    else paramApply(target, u);
+    else paramApply(target, u, byHand);
   } else {
     C.exec('track.level', { t: ti, value: Math.round(u * 100) }, opt);
   }
@@ -1154,7 +1159,7 @@ async function applyCartridgeSound(room) {
     /** @type {[string, string][]} */
     const map = [['cutoff', 'cutoff'], ['res', 'res'], ['drive', 'drive'], ['fenv', 'fenv'], ['glide', 'glide'], ['width', 'width'], ['space', 'send'], ['send', 'send'], ['level', 'level'], ['pan', 'pan']];
     for (const [k, p] of map) {
-      if (v[k] != null) paramApply({ track: ti, param: p }, clamp(Number(v[k]), 0, 1));
+      if (v[k] != null) paramApply({ track: ti, param: p }, clamp(Number(v[k]), 0, 1), { label: 'SOUND' });
     }
     appliedVoices++;
   }
@@ -1282,7 +1287,7 @@ function handleMidiCC(cc, val0_127) {
   let fired = 0;
   for (const b of state.ccBindings) {
     if (b.cc === (cc | 0)) {
-      paramApply(b.target, norm);
+      paramApply(b.target, norm, { label: 'EDIT', merge: 'cc:' + b.cc });
       fired++;
     }
   }

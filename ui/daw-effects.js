@@ -17,7 +17,7 @@ const KINDS = [
   ['rhythm', () => msg('folder-rhythm'), 'movement', 'TRANCE GATE'],
   ['filter', () => msg('folder-filter'), 'eq', 'SURGICAL EQ|FILTER|EXCITER'],
   ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
-  ['drive', () => msg('folder-drive'), 'drive', 'DRIVE|AMP|FUZZ'],
+  ['drive', () => msg('folder-drive'), 'drive', 'DRIVE|FURNACE|AMP|FUZZ'],
   ['wear', () => msg('folder-wear'), 'drive', 'TAPE|CRUSHER|LO-FI|VINYL'],
   ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'PUMP|COMPRESSOR|MULTIBAND|TRANSIENT|LIMITER|NOISE GATE'],
 ];
@@ -196,32 +196,29 @@ function open(el, o) {
   return box;
 }
 /** the song to hear an effect in: this one, with the effect in it, where only what it is for plays, from a bar that has notes. What
- *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g } or { fx, t }, a place that all share */
+ *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g }, or { bus: null } for one on a new bus that the track sends to */
 async function heardOn(g, at, name, kind) {
   const { S88: M, S88Ops: O, S88C: C } = W, now = M.song;
   const t = at.t ?? (at.g != null ? now.tracks.findIndex(x => x.out === at.g + 1) : g.U.t), bar = barWith(g, now, t, at.pad);
   const s = bar == null ? await phraseOn(now.tracks[t]) : O.clone(now), i = bar == null ? 0 : t, one = s.tracks[i];
   if (bar != null) {
-    for (const x of [...s.tracks, ...(s.groups || [])]) x.solo = 0;
-    if (at.g !== -1) (at.g != null ? s.groups[at.g] : one).solo = 1; // (the master's: the whole song)
+    for (const x of [...s.tracks, ...(s.buses || [])]) x.solo = 0;
+    if (at.g !== -1) (at.g != null ? s.buses[at.g] : one).solo = 1; // (the master's: the whole song)
     one.mute = 0;
     if (at.pad != null) for (const p of one.patterns) p.notes = p.notes.filter(n => n.n === at.pad);
   }
   const done = song => ({ song, bar: bar || 0 });
-  if (at.fx !== undefined) {
-    const add = at.fx == null || bar == null, k = add ? s.fx.length : at.fx;
-    const next = O.applyAll(s, C.get(add ? 'fx.add' : 'fx.type').run({ s, t: i }, { k, value: name })), to = next.tracks[i];
-    to.sends = next.fx.map((_, j) => (j === k ? 80 : to.sends[j] || 0));
-    return done(next);
-  }
   let x = make(name, kind);
   if (program(name)) {
     s.micro = [...(s.micro || []), O.clone(program(name))];
     x = W.S88App.userInsert(s, s.micro.length - 1);
   }
-  if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, inserts: [...one.kit[at.pad].strip?.inserts || [], x] };
+  if (at.bus !== undefined) {
+    const k = s.buses.push(M.newBus(s.buses.length, { inserts: [{ ...x, mix: 100 }] })) - 1;
+    one.sends = s.buses.map((_, j) => (j === k ? 80 : one.sends?.[j] || 0));
+  } else if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, inserts: [...one.kit[at.pad].strip?.inserts || [], x] };
   else {
-    const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.groups[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
+    const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.buses[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
     into.inserts = [...has, x];
   }
   return done(s);

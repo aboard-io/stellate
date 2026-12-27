@@ -105,6 +105,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
+| `struck(w, blow)`, `spot(w, me, note, at)` | a machine has hit you, and asks where a note of yours is. See [A blow](#a-blow-what-a-machine-is-to-an-instrument) |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
 | `tell(numbers)` | up to twelve numbers for your picture, some twenty times a second |
 
@@ -119,8 +120,50 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
 | `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
+| `w.blow(b)`, `w.spot(note, near, at)` | you hit what stands there; where one hits it for a note |
 | `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |
 | `w.dice(n)`, `w.drift(what, t)` | chance: the same number for the same question in the same song. There is no other |
+
+## A blow: what a machine is to an instrument
+
+A machine on the Table hits things. It does not know what it hits, and what is hit does not know by whom. Between the two there is one
+plain struct, `Blow` in `src/stellate88/table/Thing.h`, and three calls. An instrument that takes blows can be played, and ruined, by
+every machine there is and every machine there will be.
+
+| `Blow` | |
+| --- | --- |
+| `at` | where: on the table, in centimetres. `at.z` is as low as it can reach. What stands lower than that is missed |
+| `way` | which way it goes, of length 1. Straight down if nothing is said. A kick at a leg goes along the table |
+| `grams`, `speed` | how hard: what is behind it, and its centimetres a second as it lands. `joules()` is the two together |
+| `sharp` | how sharp: 0 as round as a ball, 1 a blade |
+| `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
+| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
+| `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
+
+**The machine** calls `w.blow(b)` from its `step`. It gets the slot of what it hit, or -1: the table, or the air. `w.spot(note, near, at)`
+asks what stands at `near` where one hits it for a note. `true`, and `at` is the place: that is how a row of mallets finds its notes.
+
+**The instrument** has two calls to answer, both in its movement, so both are the same live, exported and after a jump:
+
+    bool struck(World& w, const Blow& b) override;                      // true: it has dealt with it
+    bool spot(const World& w, int me, int note, Vec& at) const override; // where one hits it for this note. me: your slot (w.put[me])
+
+- `w.me().local(b.at)` is the place on the instrument. What is there answers: a string, a key, a bar, a skin, the case.
+- Do the damage in your `body()`, always. Make the sound only if `!w.unheard(int(b.when))`, for a jump goes by in silence.
+- An instrument that answers nothing is not left out. The blow comes to it as a loose body of that weight and speed (`meets`) and as a
+  knock (`knocked`). Whatever a marble can play, a mallet can.
+- For scale: a soft felt mallet is 12 g at 100 cm a second (0.006 J), a hard stick 25 g at 300 (0.1 J), an axe 900 g at 500 (11 J), an
+  anvil from the ceiling 9 kg at 400 (72 J). Below about a twentieth of a joule nothing should break.
+
+**Wear** belongs to whoever has it. Three rules, so that all of it feels like one table:
+
+1. What is worn is in `body()`. It is as the song says at the start of each round (`t.worn`), then only the round's own events change it. Chance comes
+   from `World::some` and the stroke's number. So a loop is ruined in the same way each time round, and so is an export.
+2. It goes in steps that a person can see and hear: sound, out of tune, frayed, gone.
+3. A dial `WEAR` says how easily: 0 is never. `tabletop.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
+   is not what it was, stand as you stood at the start.
+
+`tests/table/blows.test.mjs` hits every thing on the Table with every kind of blow. Yours is in it as soon as its folder is there.
 
 ## `look.js`: how it is drawn
 

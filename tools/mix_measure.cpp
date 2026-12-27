@@ -119,7 +119,6 @@ VerbResult measureVerb(int type, const float p[4]) {
     FxSlot s;
     s.type = type;
     for (int k = 0; k < 4; ++k) s.p[k] = p[k];
-    s.ret = 100;
     fx.set(s, 120);
     const size_t n = size_t(SR * 4);
     std::vector<float> inL(n, 0.f), inR(n, 0.f), oL(n), oR(n);

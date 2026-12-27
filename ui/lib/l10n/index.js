@@ -17,6 +17,15 @@ const bindings = new WeakMap();
 const live = new Set();
 const retired = new FinalizationRegistry(ref => live.delete(ref));
 
+/** Each way of writing numbers, dates and lists, once it was asked for: a new one takes the browser longer than a hundred writings */
+const writers = new Map();
+/** @param {'NumberFormat'|'DateTimeFormat'|'ListFormat'} kind @param {object} [options] */
+function writer(kind, options) {
+  const key = kind + locale() + (options ? JSON.stringify(options) : '');
+  if (!writers.has(key)) writers.set(key, new (/** @type {any} */ (Intl))[kind](locale(), options));
+  return writers.get(key);
+}
+
 /** A closed room must be collectable even if the language never changes again.
  * @template {object} T @param {T} target @param {(item: T) => void} update */
 function bind(target, update) {
@@ -270,11 +279,11 @@ const api = {
     return () => listeners.delete(fn);
   },
   /** @param {number} n @param {Intl.NumberFormatOptions} [options] */
-  number: (n, options) => new Intl.NumberFormat(locale(), options).format(n),
+  number: (n, options) => writer('NumberFormat', options).format(n),
   /** @param {number|Date} d @param {Intl.DateTimeFormatOptions} [options] */
-  date: (d, options) => new Intl.DateTimeFormat(locale(), options).format(d),
+  date: (d, options) => writer('DateTimeFormat', options).format(d),
   /** @param {string[]} values @param {Intl.ListFormatOptions} [options] */
-  list: (values, options) => new Intl.ListFormat(locale(), options).format(values),
+  list: (values, options) => writer('ListFormat', options).format(values),
   /** @param {number} n @param {string} unit @param {Intl.NumberFormatOptions} [options] */
   unit: (n, unit, options) => api.number(n, { style: 'unit', unit, ...options }),
   /** @param {number} n Hundredths: 50 is written 50%. @param {Intl.NumberFormatOptions} [options] */

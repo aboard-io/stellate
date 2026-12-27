@@ -80,6 +80,7 @@ interface Track {
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
   units?: Record<string, any>;
+  /** the preset its instrument began from (ui/os/core/rack-presets.js) */ preset?: { for: string; of: string; id: string; name: string; sum: string } | null;
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
@@ -96,7 +97,7 @@ interface Track {
   arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
 }
 /** beats: how much later an echo is; was: the singer's own settings, to go back to */
-interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; was?: { choir: number; harmony: number; mixed: number } | null }
+interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'THIRD' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; third?: string; was?: { choir: number; harmony: number; mixed: number } | null }
 interface Scene { /** the scene it is a copy of, made for a clip (os/doc/cells.js) */ made?: string; id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
 interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
@@ -106,8 +107,9 @@ interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: s
 /** a held bass: a note's name (as bass), and how many chords it holds under, this one first (1: this chord alone) */
 interface ChordPedal { note: string; span: number }
 interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
-interface Group { name?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
-/** a send effect's slot (song.fx: the load makes them three) */
+/** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
+interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
+/** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
@@ -132,18 +134,20 @@ interface SongData {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
   scenes: Scene[]; sections: Section[]; curScene?: number;
-  fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
+  prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
   clone<T>(x: T): T;
+  /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
+  ours<T>(x: T): T;
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;
@@ -179,6 +183,16 @@ interface S88NamesApi {
 
 /** ui/os/doc/fold.js: window.S88Fold */
 interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: number): T; MAX: number }
+/** ui/os/doc/sends-to-buses.js: window.S88SendsToBuses */
+interface S88SendsToBusesApi {
+  toBuses(s: any): any; asBuses<T>(s: T): T; follow(s: any, next: any[], map: (g: number) => number): Op[]; effect(f: any, type: string): any;
+  /** what a bus is for: 'space', 'echo', 'colour' or '' */
+  kindOf(b: any): string;
+  /** the buses that are only sent to, by number */
+  returns(s: any): number[];
+  like(from: any, to: any): number[]; sent(sends: any, map: number[], n: number): number[]; takeReturns(s: any, from: any): number[];
+  NAMES: Record<string, string>;
+}
 /** what the fold-down did to a song (song.fold) */
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
@@ -211,9 +225,9 @@ interface S88DocApi {
   tried(): boolean; trying(): boolean; beneath<T>(work: () => T): T;
   /** each track's number, and its patterns', which stay with them */
   whos(): { id: number; patterns: number[] }[];
-  /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
-  begin(same?: boolean): void;
-  end(same?: boolean): void;
+  /** a run of commands: no step of undo is let go of until it ends */
+  begin(): void;
+  end(): void;
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
@@ -236,16 +250,19 @@ interface S88DocApi {
   standing(): { song: number; look: number };
   /** how many songs have been loaded */
   loads: number;
+  /** another song that something put in M.song comes in, as ops. False at once when it is the store's own */
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;
   canUndo(): boolean;
   canRedo(): boolean;
+  /** the recorded operations that a listener has tied something to: a merge leaves them in their step */
+  noted: WeakSet<Op>;
   clearHistory(): void;
   fromEngine(ops: Op[], label?: string): boolean;
-  engineSong(song: any, label?: string): boolean;
-  shadowEquals(): boolean;
-  _shadow(): Song | null;
+  engineSong(song: any, label?: string, take?: number): boolean;
+  /** is M.song the song the store left there? */
+  knows(): boolean;
 }
 
 /** a SUB's box: steps s..s+len-1, rows lo..hi */
@@ -318,6 +335,8 @@ interface S88EditsApi {
   removeSection(s: Song, k: number): Op[];
   moveSection(s: Song, k: number, to: number): Op[];
   sectionBars(s: Song, k: number, bars: number): Op[];
+  runOf(s: Song, k: number): [number, number];
+  runBars(s: Song, k: number, bars: number): Op[];
   copySection(s: Song, k: number): Op[];
   copyCell(s: Song, k: number, t: number): Op[];
   ghostSection(s: Song, k: number, at?: number): Op[];
@@ -394,6 +413,8 @@ interface S88SchemaApi {
   def(n: SchemaNode): any;
   check(n: SchemaNode, v: any, path?: Path, errs?: string[]): string[];
   invariants(s: any, errs?: string[]): string[];
+  /** the same, of a song that nobody writes in: only what is new in it is looked at */
+  holds(s: any): string[];
   validate(song: any): string[];
   checkOp(doc: any, op: Op): string[];
   migrate(input: any): Song;
@@ -407,6 +428,7 @@ interface S88SchemaApi {
 // the modules as globals (window.X in the page, globalThis.X in node)
 declare var S88Ops: S88OpsApi;
 declare var S88Fold: S88FoldApi;
+declare var S88SendsToBuses: S88SendsToBusesApi;
 declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;

@@ -39,7 +39,7 @@ const seen = { order: ['chord', 'next', 'kind', 'notes', 'key', 'circle', 'fits'
 W.S88Rooms.made.harmony = async (el, g) => {
   await W.S88Rooms.need('room-harmony.css');
   const F = W.S88ChordFlow(g), act = g.act, st = { does: 'add', turned: new Set(), after: '' };
-  let tick = 0, lit = -2, size = '';
+  let lit = -2, size = '';
   /** where we are, read again for every picture: the part's chords, and the one that is chosen */
   let c = F.of(), i = F.at(c);
   const look = () => { c = F.of(); i = F.at(c); return c; }, now = () => c.list[i], name = F.name;
@@ -127,7 +127,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
   const line = () => {
     const wide = beatWide(), starts = F.starts(c.list), end = Math.min(c.total, c.room), row = h('div', { class: 'h-row', role: 'group', 'aria-label': msg('harmony-chords-along-the-part'), style: { height: R.flow + 'px' } });
-    const view = { wide: () => wide, beat: x => { const r = el.querySelector('.h-row').getBoundingClientRect(); return (x - r.left) / wide; }, redraw: () => { look(); redraw(); } };
+    const view = { wide: () => wide, by: F.barLong() % 2 ? 0.5 : 1, beat: x => { const r = el.querySelector('.h-row').getBoundingClientRect(); return (x - r.left) / wide; }, redraw: () => { look(); redraw(); } };
     c.list.forEach((x, j) => row.append(block(x, j, starts[j], wide, view)));
     // (what comes after the end of the part is written, and not heard)
     if (c.total > c.room) row.append(h('div', { class: 'h-past', style: { left: end * wide + 'px', width: (c.total - end) * wide + 'px' }, 'aria-hidden': 'true' }));
@@ -146,7 +146,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     main.addEventListener('keydown', ev => F.keys(ev, c.k, j, { focus: to => focusOn('ch' + to, true) }));
     const edge = h('span', { class: 'h-edge', role: 'slider', tabindex: on ? 0 : -1, 'data-k': 'edge' + j, 'aria-label': msg('harmony-length-of', { name: name(x) }), title: msg('harmony-edge'), 'aria-valuemin': 1, 'aria-valuemax': 64, 'aria-valuenow': x.beats || 4, 'aria-valuetext': msg('harmony-how-many-beats', { count: x.beats || 4 }) });
     W.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, c.k, j, view); });
-    edge.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); ev.stopPropagation(); F.beats(c.k, j, (x.beats || 4) + d, 'len' + j); } });
+    edge.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); ev.stopPropagation(); F.nudge(c.k, j, d, 'len' + j); } });
     const turn = d => { const can = W.S88C.when('chord.invert', { p: c.p, i: j, d }), label = d > 0 ? msg('chords-turn-up') : msg('chords-turn-down'); return button((d > 0 ? 'up' : 'dn') + j, icon(d > 0 ? 'up' : 'down', 16), () => { F.turn(c.k, j, d); }, { class: '', disabled: !can, 'aria-label': label, title: label }); };
     return h('div', { class: 'h-slot' + (on ? ' on' : '') + (st.turned.has(j) ? ' turned' : '') + (start >= c.room ? ' past' : ''), 'data-i': j, style: { left: start * wide + 'px', width: w + 'px' } }, main, on && h('span', { class: 'h-turns' + (besides() ? ' beside' : '') }, turn(1), turn(-1)), edge);
   };
@@ -349,15 +349,13 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
   const sizes = new ResizeObserver(() => { if (el.isConnected && !P.dragging && (Math.abs(el.clientWidth - wide) > 1 || Math.abs(el.clientHeight - tall) > 1)) requestAnimationFrame(() => el.isConnected && paint()); });
   sizes.observe(el);
-  const close = () => { cancelAnimationFrame(tick); sizes.disconnect(); A.chordLoop.stop(); };
+  const close = () => { quiet(); sizes.disconnect(); A.chordLoop.stop(); };
   /** the chord that sounds now is lit on its beats. (in the dock nobody says when the editor goes: it sees that it is gone) */
   const beat = () => {
-    if (!el.isConnected) return close();
-    tick = requestAnimationFrame(beat);
     const j = A.playingChord(c.p); if (j === lit) return;
     lit = j; el.querySelectorAll('.h-slot').forEach(e => e.classList.toggle('now', +e.dataset.i === j));
   };
-  beat();
+  const quiet = window.S88Frames.on(el, beat, close);
   return { paint, close };
 };
 })(/** @type {any} */ (window));

@@ -70,7 +70,7 @@ Table: The menu of a track
 Click the three dots on the head of the track and choose **Freeze**.
 The track plays a recording of itself. Its instruments, inserts and EQ are
 in the recording. The level, pan, sends and their changes over the song
-still work. The group, returns and master still run as you listen.
+still work. The buses and the master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track
 that keys a compressor, it says **Out of date**. Choose **Freeze again**
@@ -140,19 +140,19 @@ To hear one track alone:
 
 **M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, leave it out there: see [Silence in a part](timeline.md#silence-in-a-part).
 
-## Sending tracks through a group
+## Playing tracks through a bus
 
-A group, also called a bus, is a channel that several tracks go through. One level and one mute then work on all of them. A song has up to 4 groups.
+A bus is a channel that several tracks go through. One level, one mute and one chain of effects then work on all of them. A song has up to 16.
 
-To send a track through a group:
+To play a track through a bus:
 
-1. Press X to open the mixer, click the three dots at the right of its head, and choose **Add group**.
-   A strip for the group appears after the tracks.
+1. Press X to open the mixer, and click **Bus** after the last strip.
+   A strip for the bus appears between the tracks and the master.
 2. Click **Master** at the top of the strip of a track.
-3. Choose the group in the menu.
-   The track now goes to the group, and the group goes to the master.
+3. Choose the bus in the menu.
+   The track now goes to the bus, and the bus goes to the master.
 
-[Mixing](mixing.md) describes the controls of a group.
+[Mixing](mixing.md#adding-a-bus) describes the controls of a bus.
 
 ## One note at a time, and glide
 
@@ -286,7 +286,7 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 ## Related topics
 
 - [The sound of a track](sound.md): the controls of the tab **Devices**.
-- [Mixing](mixing.md): levels, groups, shared effects and the master.
+- [Mixing](mixing.md): levels, sends, buses and the master.
 - [Drum kits](drum-kits.md): the 8 pads of a drum track.
 - [MIDI](midi.md): connecting a keyboard.
 - [The track commands](ref/cmd-track.md): every command, with its arguments.

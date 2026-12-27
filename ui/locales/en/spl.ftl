@@ -2062,3 +2062,73 @@ macro-hit-outside = Choose a pad and a step in this pattern.
 macro-kit = Choose a drum track first.
 macro-setting = This effect has no such setting.
 macro-insert = Put an effect in this slot first.
+# How long a song is, in bars.
+line-bars = { $bars } bars
+# A button: the line of this part is put in the prompt to be changed. $name is a part, as Bass.
+line-change = Change { $name }
+# What a small drawing shows, for a screen reader. $name is a part, as Drums.
+line-drum-part = { $name }: { $count } strokes
+# What the prompt says while a song in one line is written.
+line-how = A key and a tempo, then parts: Am 126; bass: 0 3 5 x8; drums: k8 h2
+# A button: the last line typed, to be changed.
+line-last = last line
+# What a line made. $parts is a list of sounds.
+line-made = { $parts }. { $bars } bars, { $seconds } seconds.
+# After a line changed a song that is playing.
+line-next-bar = It takes over at the next bar.
+# No example has this name. $some is a list of the names there are.
+line-no-such = No line is called { $name }. There are { $some }.
+# What a small drawing shows, for a screen reader. $low and $high are notes.
+line-part = { $name }: { $count } notes, { $low } to { $high }
+# A part with no notes. $name is a part, as Bass.
+line-part-silent = { $name }: silent
+# After a line made a song and nothing plays. play is a command and stays as it is.
+line-press-play = play starts it.
+# A line that has a key or a tempo only.
+line-set = Set.
+# What !8 does in a line of notes.
+line-word-accent = louder on each beat
+# What x8 does in a line of notes.
+line-word-beat = a note on each beat
+# What c08 does in a line of drums.
+line-word-clap = a clap on two and four
+# What cut20..90 does in a line of notes.
+line-word-cut = the filter opens over the song
+# What echo40 does in a line of notes.
+line-word-echo = more echo
+# What xA does in a line of notes.
+line-word-eighths = eighth notes
+# What AABA does at the start of a line.
+line-word-form = the sections, a small letter without drums
+# What <0534> does at the start of a line.
+line-word-harmony = the harmony: a step of the scale each bar
+# What h2 does in a line of drums.
+line-word-hat = a hat between the beats
+# What hA does in a line of drums.
+line-word-hats = hats in eighth notes
+# What k8 does in a line of drums.
+line-word-kick = a kick on each beat
+# What 3/4 does at the start of a line.
+line-word-metre = three beats in a bar
+# What +<0 3> does in a line of notes.
+line-word-move = moved by steps of the scale, bar by bar
+# What a semicolon does in a line.
+line-word-part = the next part
+# What a slash does in a line of notes.
+line-word-section = the music of the next section
+# What ^2 does in a line of notes.
+line-word-slide = slides between the beats
+# What s08 does in a line of drums.
+line-word-snare = a snare on two and four
+# What x(3,8) does in a line of notes.
+line-word-spread = three strokes spread over eight
+# What swing60 does at the start of a line.
+line-word-swing = swing, 50 to 75
+# What 120 does at the start of a line.
+line-word-tempo = the tempo
+# What &2 does in a line of notes.
+line-word-voice = the same line again, two bars later
+line-word-every = other notes in every fourth bar
+line-word-fill = a fill in every eighth bar
+# What the typed command lines does.
+repl-cmd-lines = Songs in one line, to hear and change

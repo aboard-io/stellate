@@ -1,3 +1,4 @@
+#include "Furnace.h"
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
@@ -97,7 +98,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ" };
+                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -229,6 +230,7 @@ const int INS_COST[INS_COUNT] = {
     420, // PITCH FIX
     300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
     960, // SURGICAL EQ
+    480, // FURNACE: one stage; more by what is on (furnace::cost)
 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
 const char* const SMOOTH_NAMES[numSmooth] = { "JUMP", "STEP", "1/4", "1 BAR", "2 BARS", "4 BARS", "1/2", "8 BARS" };
@@ -356,7 +358,9 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
-    is.gain = clampf(num(ins, "gain", 0), -24, 24); // (spec 74: a library insert preset's trim)
+    is.gain = clampf(num(ins, "gain", 0), -40, 40); // (spec 74: a library insert preset's trim)
+    is.sync = std::clamp(inum(ins, "sync", -1), -1, 1);
+    is.div = std::clamp(inum(ins, "div", 4), 0, numRateSync - 1);
     is.mode = std::clamp(inum(ins, "mode", 0), 0, insertModes(is.type));
     for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
     is.on = inum(ins, "on", 1) ? 1 : 0;
@@ -391,7 +395,7 @@ void padStripFrom(const Json& j, PadStrip& s) {
     if (!j.isObject()) return;
     s.level = clampf(num(j, "level", 100), 0, 127);
     s.pan = clampf(num(j, "pan", 0), -100, 100);
-    for (int k = 0; k < 3; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
+    for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
     eqFrom(j["eq"], s.eq);
@@ -598,7 +602,7 @@ Op opFrom(const Json& j) {
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
-    o.out = std::clamp(inum(j, "out", 0), 0, numGroups);
+    o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
     return o;
 }
 
@@ -1577,9 +1581,9 @@ void resolveTables(Song& s, const TableRom* rom) {
         for (auto& d : tr.sounds) for (auto& l : d.layers) nets(l.patch);
         for (auto& x : tr.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
     }
-    for (auto& g : s.groups) for (auto& x : g.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
+    for (auto& g : s.buses) for (auto& x : g.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
     for (auto& tr : s.tracks) for (auto& x : tr.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
-    for (auto& g : s.groups) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
+    for (auto& g : s.buses) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
             for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? slow(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)
@@ -1646,44 +1650,22 @@ std::vector<int> scaleSteps(const std::string& name) {
     return it != scales.end() ? it->second : scales.at("MAJOR");
 }
 
-void reverbLastOrder(const FxSlot* fx, int* order) {
-    int n = 0;
-    for (int pass = 0; pass < 2; ++pass)
-        for (int k = 0; k < numFx; ++k) if (isReverbFx(fx[k].type) == (pass == 1)) order[n++] = k;
-}
-
-void fxReach(const Song& s, double reach[numFx][numFx]) {
-    for (int k = 0; k < numFx; ++k) for (int j = 0; j < numFx; ++j) reach[k][j] = 0;
-    for (int i = 0; i < numFx; ++i) {
-        const int k = std::clamp(s.fxOrder[i], 0, numFx - 1);
-        if (s.fx[size_t(k)].type == FX_OFF) continue;
-        reach[k][k] = 1;
-        // what reaches k goes on into the next slot that is on, by k's feed (power: its square)
-        double gain = 1;
-        int from = k;
-        for (int j = i + 1; j < numFx; ++j) {
-            const int q = std::clamp(s.fxOrder[j], 0, numFx - 1);
-            if (s.fx[size_t(q)].type == FX_OFF) continue;
-            gain *= s88m::pow(double(s.fx[size_t(from)].feed) / 100, 2);
-            if (gain <= 0) break;
-            reach[k][q] = gain;
-            from = q;
-        }
+// Each bus after what plays into it or sends to it, and otherwise in their own order. A circle is cut where the first of what is
+// left in it stands. No allocation: the audio thread asks again when a send is opened as the song plays
+void Song::orderBuses() {
+    uint32_t into[numBuses] = {}, left = nBuses > 0 ? (nBuses >= 32 ? ~0u : (1u << nBuses) - 1) : 0; // (into: what each one waits for)
+    for (int b = 0; b < nBuses; ++b) {
+        const MixBus& from = buses[size_t(b)];
+        for (int k = 0; k < nBuses; ++k) if (k != b && (from.sends[k] > 0 || from.out == k + 1)) into[k] |= 1u << b;
     }
-}
-
-double fxReturnPower(const Song& s, const float* sends, bool onlyReverbs) {
-    double reach[numFx][numFx];
-    fxReach(s, reach);
-    double fx = 0;
-    for (int k = 0; k < numFx; ++k) {
-        if (s.fx[size_t(k)].type == FX_OFF) continue;
-        double r = 0;
-        for (int j = 0; j < numFx; ++j)
-            if (reach[k][j] > 0 && (!onlyReverbs || isReverbFx(s.fx[size_t(j)].type))) r += reach[k][j] * s88m::pow(s.fx[size_t(j)].ret / 100 * 1.4 * s88m::pow(10.0, double(s.fx[size_t(j)].boost) / 20), 2);
-        fx += s88m::pow(sends[k] / 100, 2) * r;
+    for (int at = 0; at < nBuses; ++at) {
+        int next = -1;
+        for (int b = 0; b < nBuses && next < 0; ++b) if (((left >> b) & 1) && !(into[b] & left)) next = b;
+        for (int b = 0; b < nBuses && next < 0; ++b) if ((left >> b) & 1) next = b;
+        busOrder[at] = next; busAt[next] = at;
+        left &= ~(1u << next);
     }
-    return fx;
+    for (int b = nBuses; b < numBuses; ++b) { busOrder[b] = b; busAt[b] = b; }
 }
 
 double convolverSecs(const InsertSlot& is) {
@@ -1698,15 +1680,15 @@ int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
     if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
     if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
+    if (is.type == INS_FURNACE) return furnace::cost(is.p);
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
 
 int dspLoad(const Song& s, int* bypassed) {
     int load = 0, off = 0;
     const int cap = effectsPool(s);
-    for (int k = 0; k < numFx; ++k) load += FX_COST[std::clamp(s.fx[size_t(k)].type, 0, FX_COUNT - 1)];
-    for (int g = 0; g < s.nGroups && g < numGroups; ++g) {
-        const GroupBus& G = s.groups[size_t(g)];
+    for (int g = 0; g < s.nBuses && g < numBuses; ++g) {
+        const MixBus& G = s.buses[size_t(g)];
         for (const InsertSlot& is : G.inserts) if (is.on && is.type != INS_OFF) load += insertCost(s, is);
     }
     for (const InsertSlot& is : s.mix.inserts) if (is.on && is.type != INS_OFF) load += insertCost(s, is);
@@ -1771,7 +1753,7 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
 void trackBases(Track& tr) {
     tr.baseGlide = tr.patch.glide;
     tr.baseLevel = tr.level; tr.basePan = tr.pan; tr.baseDecay = tr.decay;
-    for (int k = 0; k < numFx; ++k) tr.baseSends[k] = tr.sends[k];
+    for (int k = 0; k < numBuses; ++k) tr.baseSends[k] = tr.sends[k];
     for (int g = 0; g <= int(tr.sounds.size()); ++g)
         for (int k = 0; k <= tr.kitPads(); ++k) {
             const Patch& P = k == 0 ? tr.sound(g) : tr.kitOf(g)[size_t(k - 1)];
@@ -1810,7 +1792,7 @@ void clipsFromJson(Track& tr, const Json& cj) {
 
 int Song::opOuts(const Track& t) const {
     int to = 0;
-    auto look = [&](const Patch& p) { for (const Op& o : p.ops) if (o.type != OP_OFF && o.out >= 1 && o.out <= nGroups) to |= 1 << (o.out - 1); };
+    auto look = [&](const Patch& p) { for (const Op& o : p.ops) if (o.type != OP_OFF && o.out >= 1 && o.out <= nBuses) to |= 1 << (o.out - 1); };
     look(t.patch);
     for (const Patch& p : t.kit) look(p);
     for (const OpLayer& l : t.layers) look(l.patch);
@@ -1821,7 +1803,7 @@ int Song::opOuts(const Track& t) const {
 int Song::auxOn(const Track& t) const {
     if (t.mode == MODE_DRUMS || t.mode == MODE_AUDIO || paraOn(t)) return 0;
     int asked = 0, there = 0;
-    for (int k = 0; k < auxOuts; ++k) if (t.auxOut[k] >= 1 && t.auxOut[k] <= nGroups) asked |= 1 << k;
+    for (int k = 0; k < auxOuts; ++k) if (t.auxOut[k] >= 1 && t.auxOut[k] <= nBuses) asked |= 1 << k;
     if (!asked) return 0;
     for (int g = 0; g <= int(t.sounds.size()); ++g)
         for (const Op& o : t.sound(g).ops)
@@ -1839,7 +1821,7 @@ void readDesign(Song& s, size_t i, const Json& m) {
     s.waveGain[i] = std::clamp(float(m["gain"].num(1)), 0.f, 1e4f);
 }
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets) {
-    if (doc["v"].integer(0) < 4) return false;
+    if (doc["v"].integer(0) < songFormat) return false;
     for (int i : designs) { if (i < 0 || size_t(i) >= s.micro.size() || size_t(i) >= doc["micro"].size()) return false; readDesign(s, size_t(i), doc["micro"][size_t(i)]); }
     for (int i : sets) { // (one that has no frames is left out of the song's, so the places would not be the same)
         if (i < 0 || s.tables.size() != doc["tables"].size() || size_t(i) >= s.tables.size()) return false;
@@ -1934,7 +1916,7 @@ void pluckStrings(Song& s) {
 }
 
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
-    if (doc["v"].integer(0) < 4) return false; // (an older song is migrated whole)
+    if (doc["v"].integer(0) < songFormat) return false; // (an older song is migrated whole)
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
@@ -1971,7 +1953,7 @@ static void sectionPlays(Song& s) {
 // a pattern drawn in: its track's patterns, all of them (they share the track's list of curves, and a lyric flows from one
 // into the next), and what is worked out from them: the words, the role, the lanes' slots, the passes before each section
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
-    if (doc["v"].integer(0) < 4) return false;
+    if (doc["v"].integer(0) < songFormat) return false;
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
@@ -2046,7 +2028,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
     tr.width = clampf(num(tj, "width", 100), 0, 200);
-    for (int k = 0; k < numFx; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
+    for (int k = 0; k < numBuses; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
     tr.mute = inum(tj, "mute", 0);
     tr.solo = inum(tj, "solo", 0);
     tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
@@ -2097,17 +2079,17 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.decay = num(tj, "decay", 50);
     eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
     tr.baseEq = tr.eq;
-    // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
-    tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
-    tr.vca = std::clamp(inum(tj, "vca", 0), 0, numGroups);
-    for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
+    // ---- the MXA-88 desk (section 35): the output (a bus), the pre-fader sends, the polarity
+    tr.out = std::clamp(inum(tj, "out", 0), 0, numBuses);
+    tr.vca = std::clamp(inum(tj, "vca", 0), 0, numBuses);
+    for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numBuses);
     tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
     tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
     tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
     tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
     for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
     tr.sendPre = 0;
-    for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
+    for (int k = 0; k < numBuses; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
     tr.phase = inum(tj, "phase", 0) ? 1 : 0;
     tr.arm = inum(tj, "arm", 0) != 0;
     tr.inputBus = inum(tj, "inputBus", 0);
@@ -2130,39 +2112,29 @@ static void readTrack(Song& s, const Json& j, int t) {
     resolveDests(tr);
 }
 
-// the three shared effects, and their order
-static void readFx(Song& s, const Json& j) {
-    for (int k = 0; k < numFx; ++k) {
-        const Json& f = j["fx"][size_t(k)];
-        FxSlot& fx = s.fx[size_t(k)];
-        if (!f.isObject()) continue;
-        fx.type = fxTypeIndex(f["type"].str("OFF"));
-        for (int q = 0; q < 4; ++q) fx.p[q] = float(f["p"][size_t(q)].num(50));
-        fx.ret = num(f, "ret", 0);
-        const bool delay = fx.type == FX_ECHO || fx.type == FX_PINGPONG || fx.type == FX_TAPE;
-        fx.sync = inum(f, "sync", delay ? 1 : 0);
-        fx.div = inum(f, "div", delay ? 2 : 4);
-        fx.div = std::clamp(fx.div, 0, delay ? numEchoSync - 1 : numRateSync - 1);
-        fx.boost = clampf(num(f, "boost", 0), 0, 24);
-        fx.feed = clampf(num(f, "feed", 0), 0, 100); // (an older song: none, so it sounds as it did)
+// the buses (missing: none)
+static void readBuses(Song& s, const Json& j) {
+    s.nBuses = 0;
+    for (const auto& gj : j["buses"].items()) {
+        if (!gj.isObject() || s.nBuses >= numBuses) continue;
+        MixBus& g = s.buses[size_t(s.nBuses)];
+        g = MixBus {};
+        g.name = gj["name"].str("BUS " + std::to_string(s.nBuses + 1));
+        g.level = clampf(num(gj, "level", 100), 0, 200);
+        g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.vca = clampf(num(gj, "vca", 100), 0, 200);
+        g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
+        if (g.out == s.nBuses + 1) g.out = 0;
+        g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
+        for (int k = 0; k < numBuses; ++k) if (k != s.nBuses) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
+        g.mute = inum(gj, "mute", 0) ? 1 : 0;
+        g.solo = inum(gj, "solo", 0) ? 1 : 0;
+        for (const auto& ins : gj["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, g.inserts.add());
+        eqFrom(gj["eq"], g.eq);
+        ++s.nBuses;
     }
-    { // the chain (section 3.1): the slots' order, a permutation of 3..numFx slots (remaining appended in order)
-        int o[numFx] = {}, seen = 0;
-        const int sz = j["fxOrder"].isArray() ? int(j["fxOrder"].size()) : 0;
-        bool ok = sz >= legacyFx && sz <= numFx;
-        for (int k = 0; ok && k < sz; ++k) {
-            o[k] = int(j["fxOrder"][size_t(k)].integer(-1));
-            if (o[k] < 0 || o[k] >= sz || (seen >> o[k]) & 1) ok = false;
-            else seen |= 1 << o[k];
-        }
-        if (ok) {
-            for (int k = 0; k < sz; ++k) s.fxOrder[k] = o[k];
-            for (int k = sz; k < numFx; ++k) s.fxOrder[k] = k;
-        } else {
-            for (int k = 0; k < numFx; ++k) s.fxOrder[k] = k;
-        }
-        s.fxPin = j["fxPin"].integer(0) ? 1 : 0;
-    }
+    for (int b = s.nBuses; b < numBuses; ++b) s.buses[size_t(b)] = MixBus {};
+    s.orderBuses();
 }
 
 static void readProgs(Song& s, const Json& j) {
@@ -2195,10 +2167,10 @@ static void readProgs(Song& s, const Json& j) {
     }
 }
 
-// parts of the song read again: tracks, the shared effects, the chords. False when other parts hang on what changed (how
+// parts of the song read again: tracks, the buses, the chords. False when other parts hang on what changed (how
 // many patterns or sounds a track has, a track that plays into another, a chord sequence's name): read it all then
-bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool fx, bool progs) {
-    if (j["v"].integer(0) < 4 || int(j["tracks"].size()) != s.nTracks) return false;
+bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs) {
+    if (j["v"].integer(0) < songFormat || int(j["tracks"].size()) != s.nTracks) return false;
     for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0 || inum(j["tracks"][size_t(t)], "playsInto", -1) >= 0) return false;
     if (progs) {
         std::vector<std::string> ids;
@@ -2207,7 +2179,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         if (ids.size() != s.progs.size()) return false;
         for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
     }
-    if (fx) { for (FxSlot& f : s.fx) f = FxSlot {}; readFx(s, j); }
+    if (buses) readBuses(s, j);
     std::array<float, 128> songTune {};
     const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
@@ -2240,7 +2212,7 @@ Song songFromJson(const Json& j0) {
     Song s;
     // version 2 as 3; more tracks than the engine has folded (section 22). A current song needs neither, and is read where it is:
     // each step copied the whole song (in the browser on the audio thread)
-    const bool current = j0.isObject() && j0["v"].integer(2) >= 4 && !(j0["tracks"].isArray() && int(j0["tracks"].size()) > numTracks);
+    const bool current = j0.isObject() && j0["v"].integer(2) >= songFormat && !(j0["tracks"].isArray() && int(j0["tracks"].size()) > numTracks);
     Json migrated;
     if (!current) migrated = foldTracks(migrateSong(j0));
     const Json& j = current ? j0 : migrated;
@@ -2256,7 +2228,7 @@ Song songFromJson(const Json& j0) {
     s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
     s.tracks.size(s.nTracks);
     for (int t = 0; t < s.nTracks; ++t) readTrack(s, j, t);
-    readFx(s, j);
+    readBuses(s, j);
     s.lossActive = false;
     s.lossDry = std::clamp(float(j["lossDry"].num(100)), 0.f, 100.f) * .01f;
     for (int k = 0; k < 4; ++k) {
@@ -2428,27 +2400,7 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
-    s.nGroups = 0;
-    for (const auto& gj : j["groups"].items()) {
-        if (!gj.isObject() || s.nGroups >= numGroups) continue;
-        GroupBus& g = s.groups[size_t(s.nGroups)];
-        g = GroupBus {};
-        char nm[24];
-        std::snprintf(nm, sizeof nm, "GROUP %d", s.nGroups + 1);
-        g.name = gj["name"].str(nm);
-        g.level = clampf(num(gj, "level", 80), 0, 200);
-        g.pan = clampf(num(gj, "pan", 0), -100, 100);
-        g.vca = clampf(num(gj, "vca", 100), 0, 200);
-        g.out = std::clamp(inum(gj, "out", 0), 0, numGroups);
-        g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
-        for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
-        g.mute = inum(gj, "mute", 0) ? 1 : 0;
-        g.solo = inum(gj, "solo", 0) ? 1 : 0;
-        for (const auto& ins : gj["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, g.inserts.add());
-        eqFrom(gj["eq"], g.eq);
-        ++s.nGroups;
-    }
+    readBuses(s, j);
     // ---- MXA-88 hook: song.mix (every field optional; missing: the gentle default)
     const Json& mx = j["mix"];
     if (mx.isObject()) {
@@ -2614,11 +2566,6 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         std::snprintf(name, 32, "MASTER");
         return { id, name, 0, 100, 85 };
     }
-    if (i < P_STUTTER) {
-        std::snprintf(id, 32, "return%c", 'A' + i - P_RETURN);
-        std::snprintf(name, 32, "RETURN %c", 'A' + i - P_RETURN);
-        return { id, name, 0, 100, 0 };
-    }
     if (i == P_STUTTER) {
         std::snprintf(id, 32, "stutter");
         std::snprintf(name, 32, "STUTTER");
@@ -2632,13 +2579,13 @@ ParamInfo paramInfo(int i, char* id, char* name) {
     if (i == P_REMIX_MODE) { std::snprintf(id, 32, "remixMode"); std::snprintf(name, 32, "TRANSITION MODE"); return { id, name, 0, float(RM_COUNT - 1), 0 }; }
     if (i == P_REMIX_LEN) { std::snprintf(id, 32, "remixLen"); std::snprintf(name, 32, "TRANSITION LEN"); return { id, name, 0, float(numRemixLen - 1), 2 }; }
     if (i == P_REMIX_MIX) { std::snprintf(id, 32, "remixMix"); std::snprintf(name, 32, "TRANSITION MIX"); return { id, name, 0, 100, 100 }; }
-    if (i >= P_GROUP && i < P_MEQ) { // (section 35)
-        static const char* const IDS[GP_COUNT] = { "level", "pan", "sendA", "sendB", "sendC" };
-        static const char* const NAMES[GP_COUNT] = { "LEVEL", "PAN", "SEND A", "SEND B", "SEND C" };
-        const int g = (i - P_GROUP) / GP_COUNT, k = (i - P_GROUP) % GP_COUNT;
-        std::snprintf(id, 32, "g%d_%s", g + 1, IDS[k]);
-        std::snprintf(name, 32, "GROUP %d %s", g + 1, NAMES[k]);
-        return { id, name, k == GP_PAN ? -100.f : 0.f, 100, k == GP_LEVEL ? 80.f : 0.f };
+    if (i >= P_BUS && i < P_MEQ) {
+        static const char* const IDS[BP_COUNT] = { "level", "pan", "vca" };
+        static const char* const NAMES[BP_COUNT] = { "LEVEL", "PAN", "VCA" };
+        const int b = (i - P_BUS) / BP_COUNT, k = (i - P_BUS) % BP_COUNT;
+        std::snprintf(id, 32, "b%d_%s", b + 1, IDS[k]);
+        std::snprintf(name, 32, "BUS %d %s", b + 1, NAMES[k]);
+        return { id, name, k == BP_PAN ? -100.f : 0.f, k == BP_VCA ? 200.f : 100.f, k == BP_PAN ? 0.f : 100.f };
     }
     if (i >= P_MEQ && i < numLegacyParams) {
         static const char* const IDS[EP_COUNT] = { "masterEqLow", "masterEqMid", "masterEqMidF", "masterEqHigh" };
@@ -2647,18 +2594,6 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         std::snprintf(id, 32, "%s", IDS[k]);
         std::snprintf(name, 32, "%s", NAMES[k]);
         return { id, name, 0, 127, k == EP_MIDF ? EqSettings {}.midF : 64.f };
-    }
-    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) {
-        const int k = legacyFx + (i - P_EXTRA_RETURN);
-        std::snprintf(id, 32, "return%c", 'A' + k);
-        std::snprintf(name, 32, "RETURN %c", 'A' + k);
-        return { id, name, 0, 100, 0 };
-    }
-    if (i >= P_GROUP_VCA && i < numParams) {
-        const int g = i - P_GROUP_VCA;
-        std::snprintf(id, 32, "g%d_vca", g + 1);
-        std::snprintf(name, 32, "GROUP %d VCA", g + 1);
-        return { id, name, 0, 200, 100 };
     }
     const int t = std::clamp(i - P_MUTE, 0, numTracks - 1);
     std::snprintf(id, 32, "t%d_mute", t + 1);
@@ -2693,23 +2628,20 @@ float paramFromSong(const Song& s, int i) {
         switch (at.k) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
     }
     if (i == P_MASTER) return s.master;
-    if (i < P_STUTTER) return s.fx[size_t(i - P_RETURN)].ret;
     if (i == P_STUTTER) return s.stutterOn;
     if (i == P_STUTTER_LEN) return s.stutterLen;
     if (i == P_REMIX_MODE) return float(s.remix.mode);
     if (i == P_REMIX_LEN) return float(s.remix.length);
     if (i == P_REMIX_MIX) return s.remix.mix;
-    if (i >= P_GROUP && i < P_MEQ) {
-        const GroupBus& g = s.groups[size_t((i - P_GROUP) / GP_COUNT)];
-        const int k = (i - P_GROUP) % GP_COUNT;
-        return k == GP_LEVEL ? g.level : k == GP_PAN ? g.pan : g.sends[k - GP_SENDA];
+    if (i >= P_BUS && i < P_MEQ) {
+        const MixBus& b = s.buses[size_t((i - P_BUS) / BP_COUNT)];
+        const int k = (i - P_BUS) % BP_COUNT;
+        return k == BP_LEVEL ? b.level : k == BP_PAN ? b.pan : b.vca;
     }
     if (i >= P_MEQ && i < numLegacyParams) {
         const EqSettings& e = s.mix.eq;
         switch (i - P_MEQ) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
     }
-    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return s.fx[size_t(legacyFx + (i - P_EXTRA_RETURN))].ret;
-    if (i >= P_GROUP_VCA && i < numParams) return s.groups[size_t(i - P_GROUP_VCA)].vca;
     return float(s.tracks[size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))].mute);
 }
 
@@ -2738,26 +2670,22 @@ void paramToSong(Song& s, int i, float v) {
         switch (at.k) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
     }
     else if (i == P_MASTER) s.master = v;
-    else if (i < P_STUTTER) s.fx[size_t(i - P_RETURN)].ret = v;
     else if (i == P_STUTTER) s.stutterOn = v;
     else if (i == P_STUTTER_LEN) { s.stutterLen = v; static const int LS[numStutterLen] = { 1, 2, 3, 4, 0 }; s.remix.slice = LS[std::clamp(int(std::lround(v)), 0, numStutterLen - 1)]; }
     else if (i == P_REMIX_MODE) s.remix.mode = std::clamp(int(std::lround(v)), 0, RM_COUNT - 1);
     else if (i == P_REMIX_LEN) s.remix.length = std::clamp(int(std::lround(v)), 0, numRemixLen - 1);
     else if (i == P_REMIX_MIX) s.remix.mix = clampf(v, 0, 100);
-    else if (i >= P_GROUP && i < P_MEQ) {
-        GroupBus& g = s.groups[size_t((i - P_GROUP) / GP_COUNT)];
-        const int k = (i - P_GROUP) % GP_COUNT;
-        if (k == GP_LEVEL) g.level = clampf(v, 0, 200);
-        else if (k == GP_PAN) g.pan = clampf(v, -100, 100);
-        else g.sends[k - GP_SENDA] = clampf(v, 0, 100);
+    else if (i >= P_BUS && i < P_MEQ) {
+        MixBus& b = s.buses[size_t((i - P_BUS) / BP_COUNT)];
+        const int k = (i - P_BUS) % BP_COUNT;
+        if (k == BP_PAN) b.pan = clampf(v, -100, 100);
+        else (k == BP_LEVEL ? b.level : b.vca) = clampf(v, 0, 200);
     }
     else if (i >= P_MEQ && i < numLegacyParams) {
         EqSettings& e = s.mix.eq;
         v = clampf(v, 0, 127);
         switch (i - P_MEQ) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
     }
-    else if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) s.fx[size_t(legacyFx + (i - P_EXTRA_RETURN))].ret = clampf(v, 0, 100);
-    else if (i >= P_GROUP_VCA && i < numParams) s.groups[size_t(i - P_GROUP_VCA)].vca = clampf(v, 0, 200);
     else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f || !trackOpen(s.limits, i - P_MUTE) ? 1 : 0;
 }
 
@@ -2797,20 +2725,17 @@ float paramFromJson(const Json& song, int i) {
     const TrackParamAt at = trackParamAt(i);
     if (at.t >= 0) { const Json& t = song["tracks"][size_t(at.t)]; return at.eq ? eqParamIn(t, at.k) : trackParamIn(t, at.k); }
     if (i == P_MASTER) return float(song["master"].num(85));
-    if (i < P_STUTTER) return float(song["fx"][size_t(i - P_RETURN)]["ret"].num(0));
     if (i == P_STUTTER) return float(song["perform"]["stutter"].num(0));
     if (i == P_STUTTER_LEN) return float(song["perform"]["stutterLen"].num(2));
     if (i == P_REMIX_MODE) { const Json& m = song["remix"]["mode"]; return float(m.isNumber() ? m.integer(0) : remixModeIndex(m.str(""), 0)); }
     if (i == P_REMIX_LEN) { const Json& m = song["remix"]["length"]; return float(m.isNumber() ? m.integer(2) : remixIndex(REMIX_LENGTHS, numRemixLen, m.str(""), 2)); }
     if (i == P_REMIX_MIX) return float(song["remix"]["mix"].num(100));
-    if (i >= P_GROUP && i < P_MEQ) {
-        const Json& g = song["groups"][size_t((i - P_GROUP) / GP_COUNT)];
-        const int k = (i - P_GROUP) % GP_COUNT;
-        return k == GP_LEVEL ? float(g["level"].num(80)) : k == GP_PAN ? float(g["pan"].num(0)) : float(g["sends"][size_t(k - GP_SENDA)].num(0));
+    if (i >= P_BUS && i < P_MEQ) {
+        const Json& b = song["buses"][size_t((i - P_BUS) / BP_COUNT)];
+        const int k = (i - P_BUS) % BP_COUNT;
+        return k == BP_LEVEL ? float(b["level"].num(100)) : k == BP_PAN ? float(b["pan"].num(0)) : float(b["vca"].num(100));
     }
     if (i >= P_MEQ && i < numLegacyParams) return eqParamIn(song["mix"], i - P_MEQ);
-    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return float(song["fx"][size_t(legacyFx + (i - P_EXTRA_RETURN))]["ret"].num(0));
-    if (i >= P_GROUP_VCA && i < numParams) return float(song["groups"][size_t(i - P_GROUP_VCA)]["vca"].num(100));
     return float(song["tracks"][size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))]["mute"].num(0));
 }
 
@@ -2863,12 +2788,6 @@ void paramToJson(Json& song, int i, float v) {
         return;
     }
     if (i == P_MASTER) { song.set("master", num); return; }
-    if (i < P_STUTTER) {
-        Json* fx = song.find("fx");
-        if (fx == nullptr || !fx->isArray() || size_t(i - P_RETURN) >= fx->size()) return;
-        fx->at(size_t(i - P_RETURN)).set("ret", num);
-        return;
-    }
     if (i == P_STUTTER || i == P_STUTTER_LEN) {
         Json* pf = song.find("perform");
         if (pf == nullptr || !pf->isObject()) pf = &song.set("perform", Json::object());
@@ -2883,38 +2802,17 @@ void paramToJson(Json& song, int i, float v) {
         else r->set("mix", num);
         return;
     }
-    if (i >= P_GROUP && i < P_MEQ) { // a group the song has (none: nothing to set)
-        Json* groups = song.find("groups");
-        const size_t g = size_t((i - P_GROUP) / GP_COUNT);
-        const int k = (i - P_GROUP) % GP_COUNT;
-        if (groups == nullptr || !groups->isArray() || g >= groups->size() || !groups->at(g).isObject()) return;
-        Json& gj = groups->at(g);
-        if (k == GP_LEVEL) gj.set("level", num);
-        else if (k == GP_PAN) gj.set("pan", num);
-        else {
-            Json* s = gj.find("sends");
-            if (s == nullptr || !s->isArray()) s = &gj.set("sends", Json::array());
-            while (s->size() < 3) s->push(Json(0));
-            s->at(size_t(k - GP_SENDA)) = num;
-        }
+    if (i >= P_BUS && i < P_MEQ) { // a bus the song has (none: nothing to set)
+        Json* buses = song.find("buses");
+        const size_t b = size_t((i - P_BUS) / BP_COUNT);
+        const int k = (i - P_BUS) % BP_COUNT;
+        if (buses != nullptr && buses->isArray() && b < buses->size() && buses->at(b).isObject()) buses->at(b).set(k == BP_LEVEL ? "level" : k == BP_PAN ? "pan" : "vca", num);
         return;
     }
     if (i >= P_MEQ && i < numLegacyParams) { // the master EQ, in song.mix
         Json* mx = song.find("mix");
         if (mx == nullptr || !mx->isObject()) mx = &song.set("mix", Json::object());
         eqIn(*mx).set(EQ_KEYS[i - P_MEQ], num);
-        return;
-    }
-    if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) {
-        Json* fx = song.find("fx");
-        const size_t k = size_t(legacyFx + (i - P_EXTRA_RETURN));
-        if (fx != nullptr && fx->isArray() && k < fx->size()) fx->at(k).set("ret", num);
-        return;
-    }
-    if (i >= P_GROUP_VCA && i < numParams) {
-        Json* groups = song.find("groups");
-        const size_t g = size_t(i - P_GROUP_VCA);
-        if (groups != nullptr && groups->isArray() && g < groups->size() && groups->at(g).isObject()) groups->at(g).set("vca", num);
         return;
     }
     if (i < numPerformTargets) {

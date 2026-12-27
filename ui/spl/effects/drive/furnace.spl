@@ -1,0 +1,316 @@
+# @title Furnace
+# @insert FURNACE
+# @icon fx:FURNACE
+# @about Heat a sound through up to three curves, then feed it back into itself.
+# In the engine: up to three curves at four times the rate, with a loop round them (docs/FURNACE.md).
+effect "FURNACE"
+  about "Up to three stages of saturation, joined seven ways, with a loop round them."
+  family drive
+  faceplate "Furnace"
+  input B optional "Hears"
+
+  knob DRIVE = 25
+  control DRIVE "Drive" linear -12 36 "dB" "How hard the sound goes in."
+  knob TONE = 50
+  control TONE "Tone" linear -12 12 "dB" "Tilt it towards the top or the bottom before the curves."
+  knob PIVOT = 59
+  control PIVOT "Pivot" exp 100 5000 "Hz" "Where the tilt turns."
+  knob UNTILT = 0
+  control UNTILT "Tilt back" choice 0 1 "" "Undo the tilt after the curves."
+  mark UNTILT 0 "Off"
+  mark UNTILT 100 "On"
+  knob JOIN = 0
+  control JOIN "Joined" choice 0 6 "" "How the stages are joined."
+  mark JOIN 0 "One"
+  mark JOIN 17 "In a row"
+  mark JOIN 33 "Parallel"
+  mark JOIN 50 "Bands"
+  mark JOIN 67 "Mid/side"
+  mark JOIN 83 "Feedback"
+  mark JOIN 100 "Echo"
+  knob ORDER = 0
+  control ORDER "Order" choice 0 5 "" "Which stage stands first."
+  mark ORDER 0 "1 2 3"
+  mark ORDER 20 "1 3 2"
+  mark ORDER 40 "2 1 3"
+  mark ORDER 60 "2 3 1"
+  mark ORDER 80 "3 1 2"
+  mark ORDER 100 "3 2 1"
+  knob BALANCE = 50
+  control BALANCE "Balance" linear -100 100 "%" "From the first stage to the last."
+  knob LOW = 43
+  control LOW "Low ends" exp 60 1000 "Hz" "The crossover from low to mid."
+  knob HIGH = 43
+  control HIGH "High starts" exp 1000 12000 "Hz" "The crossover from mid to high."
+
+  knob ON1 = 100
+  control ON1 "Stage 1" choice 0 1 "" "Turn the stage on or off."
+  mark ON1 0 "Off"
+  mark ON1 100 "On"
+  knob CURVE1 = 8
+  control CURVE1 "Curve 1" choice 0 12 "" "What bends the sound."
+  mark CURVE1 0 "Soft"
+  mark CURVE1 8 "Tape"
+  mark CURVE1 17 "Valve"
+  mark CURVE1 25 "Diode"
+  mark CURVE1 33 "Hard"
+  mark CURVE1 42 "Fold"
+  mark CURVE1 50 "Half rec"
+  mark CURVE1 58 "Full rec"
+  mark CURVE1 67 "Poly"
+  mark CURVE1 75 "Bits"
+  mark CURVE1 83 "Noise"
+  mark CURVE1 92 "Glass"
+  mark CURVE1 100 "Fractal"
+  knob AMOUNT1 = 17
+  control AMOUNT1 "Amount 1" linear 0 48 "dB" "How hard the curve is driven."
+  knob LEAN1 = 50
+  control LEAN1 "Lean 1" linear -100 100 "%" "Off the middle: even harmonics (bias)."
+  knob LEVEL1 = 50
+  control LEVEL1 "Level 1" linear -24 24 "dB" "How loud the stage comes out."
+  knob FILTER1 = 0
+  control FILTER1 "Filter 1" choice 0 9 "" "The filter of the stage."
+  mark FILTER1 0 "None"
+  mark FILTER1 11 "Low"
+  mark FILTER1 22 "Band"
+  mark FILTER1 33 "High"
+  mark FILTER1 44 "Notch"
+  mark FILTER1 56 "Bell"
+  mark FILTER1 67 "Morph"
+  mark FILTER1 78 "Comb"
+  mark FILTER1 89 "Resample"
+  mark FILTER1 100 "Smear"
+  knob WHERE1 = 0
+  control WHERE1 "Place 1" choice 0 1 "" "The filter before the curve, or after it."
+  mark WHERE1 0 "Before"
+  mark WHERE1 100 "After"
+  knob FREQ1 = 70
+  control FREQ1 "Frequency 1" exp 30 18000 "Hz" "Where the filter sits."
+  knob RES1 = 20
+  control RES1 "Resonance 1" linear 0 100 "" "How sharp it is. How long a comb rings."
+  knob MORPH1 = 50
+  control MORPH1 "Morph 1" linear 0 100 "" "From low, through band, to high. A comb's damping."
+  knob BELL1 = 50
+  control BELL1 "Bell 1" linear -18 18 "dB" "The bell's lift or cut."
+
+  knob ON2 = 100
+  control ON2 "Stage 2" choice 0 1 "" "Turn the stage on or off."
+  mark ON2 0 "Off"
+  mark ON2 100 "On"
+  knob CURVE2 = 17
+  control CURVE2 "Curve 2" choice 0 12 "" "What bends the sound."
+  mark CURVE2 0 "Soft"
+  mark CURVE2 8 "Tape"
+  mark CURVE2 17 "Valve"
+  mark CURVE2 25 "Diode"
+  mark CURVE2 33 "Hard"
+  mark CURVE2 42 "Fold"
+  mark CURVE2 50 "Half rec"
+  mark CURVE2 58 "Full rec"
+  mark CURVE2 67 "Poly"
+  mark CURVE2 75 "Bits"
+  mark CURVE2 83 "Noise"
+  mark CURVE2 92 "Glass"
+  mark CURVE2 100 "Fractal"
+  knob AMOUNT2 = 20
+  control AMOUNT2 "Amount 2" linear 0 48 "dB" "How hard the curve is driven."
+  knob LEAN2 = 50
+  control LEAN2 "Lean 2" linear -100 100 "%" "Off the middle: even harmonics (bias)."
+  knob LEVEL2 = 50
+  control LEVEL2 "Level 2" linear -24 24 "dB" "How loud the stage comes out."
+  knob FILTER2 = 0
+  control FILTER2 "Filter 2" choice 0 9 "" "The filter of the stage."
+  mark FILTER2 0 "None"
+  mark FILTER2 11 "Low"
+  mark FILTER2 22 "Band"
+  mark FILTER2 33 "High"
+  mark FILTER2 44 "Notch"
+  mark FILTER2 56 "Bell"
+  mark FILTER2 67 "Morph"
+  mark FILTER2 78 "Comb"
+  mark FILTER2 89 "Resample"
+  mark FILTER2 100 "Smear"
+  knob WHERE2 = 0
+  control WHERE2 "Place 2" choice 0 1 "" "The filter before the curve, or after it."
+  mark WHERE2 0 "Before"
+  mark WHERE2 100 "After"
+  knob FREQ2 = 70
+  control FREQ2 "Frequency 2" exp 30 18000 "Hz" "Where the filter sits."
+  knob RES2 = 20
+  control RES2 "Resonance 2" linear 0 100 "" "How sharp it is. How long a comb rings."
+  knob MORPH2 = 50
+  control MORPH2 "Morph 2" linear 0 100 "" "From low, through band, to high. A comb's damping."
+  knob BELL2 = 50
+  control BELL2 "Bell 2" linear -18 18 "dB" "The bell's lift or cut."
+
+  knob ON3 = 100
+  control ON3 "Stage 3" choice 0 1 "" "Turn the stage on or off."
+  mark ON3 0 "Off"
+  mark ON3 100 "On"
+  knob CURVE3 = 0
+  control CURVE3 "Curve 3" choice 0 12 "" "What bends the sound."
+  mark CURVE3 0 "Soft"
+  mark CURVE3 8 "Tape"
+  mark CURVE3 17 "Valve"
+  mark CURVE3 25 "Diode"
+  mark CURVE3 33 "Hard"
+  mark CURVE3 42 "Fold"
+  mark CURVE3 50 "Half rec"
+  mark CURVE3 58 "Full rec"
+  mark CURVE3 67 "Poly"
+  mark CURVE3 75 "Bits"
+  mark CURVE3 83 "Noise"
+  mark CURVE3 92 "Glass"
+  mark CURVE3 100 "Fractal"
+  knob AMOUNT3 = 20
+  control AMOUNT3 "Amount 3" linear 0 48 "dB" "How hard the curve is driven."
+  knob LEAN3 = 50
+  control LEAN3 "Lean 3" linear -100 100 "%" "Off the middle: even harmonics (bias)."
+  knob LEVEL3 = 50
+  control LEVEL3 "Level 3" linear -24 24 "dB" "How loud the stage comes out."
+  knob FILTER3 = 0
+  control FILTER3 "Filter 3" choice 0 9 "" "The filter of the stage."
+  mark FILTER3 0 "None"
+  mark FILTER3 11 "Low"
+  mark FILTER3 22 "Band"
+  mark FILTER3 33 "High"
+  mark FILTER3 44 "Notch"
+  mark FILTER3 56 "Bell"
+  mark FILTER3 67 "Morph"
+  mark FILTER3 78 "Comb"
+  mark FILTER3 89 "Resample"
+  mark FILTER3 100 "Smear"
+  knob WHERE3 = 100
+  control WHERE3 "Place 3" choice 0 1 "" "The filter before the curve, or after it."
+  mark WHERE3 0 "Before"
+  mark WHERE3 100 "After"
+  knob FREQ3 = 80
+  control FREQ3 "Frequency 3" exp 30 18000 "Hz" "Where the filter sits."
+  knob RES3 = 20
+  control RES3 "Resonance 3" linear 0 100 "" "How sharp it is. How long a comb rings."
+  knob MORPH3 = 50
+  control MORPH3 "Morph 3" linear 0 100 "" "From low, through band, to high. A comb's damping."
+  knob BELL3 = 50
+  control BELL3 "Bell 3" linear -18 18 "dB" "The bell's lift or cut."
+
+  knob FEED = 0
+  control FEED "Feedback" linear 0 150 "%" "How much comes back round. It howls from 100."
+  knob CLOCK = 0
+  control CLOCK "Loop time" choice 0 3 "" "Free, in time with the song, on a note, or on the notes the track plays."
+  mark CLOCK 0 "Free"
+  mark CLOCK 33 "In time"
+  mark CLOCK 67 "A note"
+  mark CLOCK 100 "Played"
+  knob MS = 70
+  control MS "Time" exp 1 1000 "ms" "How long it takes to come round."
+  knob LENGTH = 54
+  control LENGTH "Length" choice 0 13 "" "How long it takes to come round, in notes."
+  mark LENGTH 0 "1/32 T"
+  mark LENGTH 8 "1/32"
+  mark LENGTH 15 "1/32 dot"
+  mark LENGTH 23 "1/16 T"
+  mark LENGTH 31 "1/16"
+  mark LENGTH 38 "1/16 dot"
+  mark LENGTH 46 "1/8 T"
+  mark LENGTH 54 "1/8"
+  mark LENGTH 62 "1/8 dot"
+  mark LENGTH 69 "1/4 T"
+  mark LENGTH 77 "1/4"
+  mark LENGTH 85 "1/4 dot"
+  mark LENGTH 92 "1/2 T"
+  mark LENGTH 100 "1/2"
+  knob NOTE = 50
+  control NOTE "Note" steps 24 84 "note" "The note it rings at."
+  knob LOOPLOW = 35
+  control LOOPLOW "Loop from" exp 20 2000 "Hz" "Takes the low end out of what comes back."
+  knob LOOPHIGH = 70
+  control LOOPHIGH "Loop to" exp 500 18000 "Hz" "Takes the top off what comes back."
+  knob FLIP = 0
+  control FLIP "Turned over" choice 0 1 "" "What comes back is upside down."
+  mark FLIP 0 "Off"
+  mark FLIP 100 "On"
+  knob GATE = 100
+  control GATE "Dies away" choice 0 1 "" "The loop closes when the sound stops."
+  mark GATE 0 "Off"
+  mark GATE 100 "On"
+  knob FLOOR = 40
+  control FLOOR "Closes under" linear -70 -20 "dB" "How quiet the sound must be for the loop to close."
+  knob DIE = 50
+  control DIE "Dies in" exp 0.02 2 "s" "How long the loop takes to close."
+  knob HOLD = 70
+  control HOLD "Held at" linear -36 0 "dB" "The loudest a howl can get."
+
+  knob MOVE = 50
+  control MOVE "Follow amount" linear -24 24 "dB" "How far a loud sound turns every amount up or down."
+  knob SWEEP = 50
+  control SWEEP "Follow filter" linear -4 4 "oct" "How far a loud sound moves every filter."
+  knob EARUP = 50
+  control EARUP "Follow attack" exp 0.2 200 "ms" "How fast it follows a sound that grows."
+  knob EARDOWN = 50
+  control EARDOWN "Follow release" exp 10 2000 "ms" "How fast it lets go."
+  knob EARLOW = 0
+  control EARLOW "Listen from" exp 20 2000 "Hz" "It follows only what is above this."
+  knob EARHIGH = 100
+  control EARHIGH "Listen to" exp 200 18000 "Hz" "It follows only what is below this."
+
+  knob SQUEEZE = 60
+  control SQUEEZE "Threshold" linear -48 0 "dB" "Where the compressor starts."
+  knob RATIO = 0
+  control RATIO "Ratio" exp 1 20 ":1" "How hard it holds. 1:1 is off."
+  knob ATTACK = 60
+  control ATTACK "Attack" exp 0.1 100 "ms" "How fast it holds."
+  knob RELEASE = 60
+  control RELEASE "Release" exp 10 1000 "ms" "How fast it lets go."
+  knob KEYLOW = 30
+  control KEYLOW "Ignore below" exp 20 500 "Hz" "The compressor does not hear below this."
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -24 24 "dB" "How loud it comes out."
+  knob CLIP = 100
+  control CLIP "Safe clip" choice 0 1 "" "Never over 0 dB."
+  mark CLIP 0 "Off"
+  mark CLIP 100 "On"
+  knob EVEN = 100
+  control EVEN "Even loudness" choice 0 1 "" "More amount is not simply louder."
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+
+  group "Tone" TONE PIVOT UNTILT
+  group "Joined" ORDER BALANCE LOW HIGH
+  group "Stage 1" ON1 CURVE1 AMOUNT1 LEAN1 LEVEL1 FILTER1 WHERE1 FREQ1 RES1 MORPH1 BELL1
+  group "Stage 2" ON2 CURVE2 AMOUNT2 LEAN2 LEVEL2 FILTER2 WHERE2 FREQ2 RES2 MORPH2 BELL2
+  group "Stage 3" ON3 CURVE3 AMOUNT3 LEAN3 LEVEL3 FILTER3 WHERE3 FREQ3 RES3 MORPH3 BELL3
+  group "Loop" CLOCK MS LENGTH NOTE LOOPLOW LOOPHIGH FLIP GATE FLOOR DIE HOLD
+  group "Follow" MOVE SWEEP EARUP EARDOWN EARLOW EARHIGH
+  group "End" SQUEEZE RATIO ATTACK RELEASE KEYLOW CLIP EVEN
+  native "FURNACE"
+  main DRIVE
+  picture furnace
+  handle AMOUNT1 up
+  handle LEAN1 across
+  live level
+
+  preset "Warm a bass" { CURVE1: "Tape", AMOUNT1: "7dB", LEAN1: "12%", FILTER1: "Low", WHERE1: "After", FREQ1: "3000Hz", RES1: 0 }
+  preset "Glue the drums" { JOIN: "In a row", AMOUNT1: "8dB", CURVE2: "Soft", AMOUNT2: "4dB", ON3: "Off", SQUEEZE: "-20dB", RATIO: "3:1", ATTACK: "20ms", RELEASE: "90ms", KEYLOW: "110Hz" }
+  preset "Dirty a break" { JOIN: "In a row", CURVE1: "Diode", AMOUNT1: "18dB", LEAN1: "30%", CURVE2: "Bits", AMOUNT2: "12dB", ON3: "Off", FILTER2: "Low", WHERE2: "After", FREQ2: "7500Hz", RATIO: "4:1", SQUEEZE: "-22dB", OUTPUT: "-3dB" }
+  preset "Bite on a voice" { TONE: "3dB", PIVOT: "900Hz", UNTILT: "On", CURVE1: "Diode", AMOUNT1: "14dB", LEAN1: "25%", FILTER1: "Bell", FREQ1: "2400Hz", BELL1: "5dB", RES1: 15 }
+  preset "Wide guitar" { JOIN: "Mid/side", CURVE1: "Valve", AMOUNT1: "14dB", CURVE2: "Tape", AMOUNT2: "22dB", LEVEL2: "2dB", FILTER2: "High", FREQ2: "300Hz", RES2: 10, OUTPUT: "-2dB" }
+  preset "Bass on a phone" { JOIN: "Bands", LOW: "140Hz", HIGH: "3000Hz", CURVE1: "Full rec", AMOUNT1: "9dB", CURVE2: "Valve", AMOUNT2: "16dB", LEVEL2: "3dB", CURVE3: "Soft", AMOUNT3: "3dB" }
+  preset "Howl in key" { CURVE1: "Tape", AMOUNT1: "12dB", FEED: "104%", CLOCK: "Played", LOOPHIGH: "3000Hz", DIE: "0.4s", HOLD: "-20dB" }
+  preset "Broken radio" { TONE: "4dB", JOIN: "In a row", CURVE1: "Hard", AMOUNT1: "16dB", FILTER1: "Band", FREQ1: "1300Hz", RES1: 28, CURVE2: "Noise", AMOUNT2: "18dB", FILTER2: "Band", WHERE2: "After", FREQ2: "1500Hz", RES2: 15, LEVEL2: "9dB", ON3: "Off", OUTPUT: "2dB" }
+  preset "Wreck it" { JOIN: "In a row", CURVE1: "Fold", AMOUNT1: "10dB", LEAN1: "35%", CURVE2: "Glass", AMOUNT2: "12dB", CURVE3: "Hard", AMOUNT3: "8dB", FILTER3: "Low", FREQ3: "5000Hz", FEED: "18%", MS: "23ms", LOOPLOW: "300Hz", SQUEEZE: "-18dB", RATIO: "3:1", OUTPUT: "-4dB" }
+  preset "Tape on the whole mix" { CURVE1: "Tape", AMOUNT1: "4dB", LEAN1: "6%", RATIO: "1.5:1", SQUEEZE: "-18dB", ATTACK: "40ms", RELEASE: "200ms" }
+  preset "Loud and safe" { JOIN: "In a row", CURVE1: "Soft", AMOUNT1: "4dB", CURVE2: "Tape", AMOUNT2: "3dB", ON3: "Off", RATIO: "4:1", SQUEEZE: "-20dB", ATTACK: "8ms", OUTPUT: "3dB" }
+  preset "Fuzz in three bands" { JOIN: "Bands", LOW: "220Hz", HIGH: "2500Hz", CURVE1: "Tape", AMOUNT1: "12dB", CURVE2: "Hard", AMOUNT2: "26dB", LEAN2: "20%", CURVE3: "Soft", AMOUNT3: "8dB", LEVEL3: "-4dB", OUTPUT: "-3dB" }
+  preset "Grit on the top only" { JOIN: "Bands", LOW: "250Hz", HIGH: "2200Hz", ON1: "Off", ON2: "Off", CURVE3: "Diode", AMOUNT3: "18dB", LEAN3: "30%", LEVEL3: "-1dB" }
+  preset "Heavy low end" { JOIN: "Bands", LOW: "160Hz", HIGH: "2500Hz", CURVE1: "Valve", AMOUNT1: "12dB", LEVEL1: "3dB", ON2: "Off", ON3: "Off", OUTPUT: "-2dB" }
+  preset "Ringing metal" { CURVE1: "Fold", AMOUNT1: "14dB", FILTER1: "Comb", FREQ1: "330Hz", RES1: 72, MORPH1: 35, WHERE1: "Before" }
+  preset "Dirty echo" { JOIN: "Echo", CURVE1: "Soft", AMOUNT1: "3dB", CURVE2: "Tape", AMOUNT2: "14dB", LEVEL2: "-12dB", FILTER2: "Band", FREQ2: "900Hz", RES2: 0, FEED: "30%", CLOCK: "In time", LENGTH: "1/8 dot", LOOPLOW: "250Hz", LOOPHIGH: "3000Hz", GATE: "Off" }
+  preset "Dub that will not stop" { CURVE1: "Tape", AMOUNT1: "10dB", FEED: "64%", CLOCK: "In time", LENGTH: "1/4 dot", LOOPLOW: "200Hz", LOOPHIGH: "2500Hz", GATE: "Off", HOLD: "-10dB" }
+  preset "Plucked string" { CURVE1: "Soft", AMOUNT1: "6dB", FEED: "92%", CLOCK: "Played", LOOPHIGH: "6000Hz", GATE: "Off", HOLD: "-14dB" }
+  preset "Worn keys" { JOIN: "In a row", CURVE1: "Tape", AMOUNT1: "12dB", CURVE2: "Bits", AMOUNT2: "9dB", FILTER2: "Low", WHERE2: "After", FREQ2: "4500Hz", RES2: 12, ON3: "Off", LEAN1: "20%" }
+  preset "Piano through glass" { JOIN: "Parallel", CURVE1: "Soft", AMOUNT1: "5dB", CURVE2: "Glass", AMOUNT2: "16dB", LEVEL2: "-3dB", ON3: "Off", FILTER2: "Smear", FREQ2: "900Hz", RES2: 40 }
+  preset "Open on every note" { CURVE1: "Valve", AMOUNT1: "14dB", FILTER1: "Low", WHERE1: "After", FREQ1: "500Hz", RES1: 38, SWEEP: "3oct", EARUP: "4ms", EARDOWN: "160ms" }
+  preset "Rough only when loud" { CURVE1: "Hard", AMOUNT1: "2dB", MOVE: "20dB", EARUP: "2ms", EARDOWN: "120ms", LEAN1: "15%" }
+  preset "Dusty sample" { TONE: "-2dB", JOIN: "In a row", CURVE1: "Bits", AMOUNT1: "16dB", FILTER1: "Resample", FREQ1: "9000Hz", RES1: 0, CURVE2: "Tape", AMOUNT2: "9dB", FILTER2: "Low", WHERE2: "After", FREQ2: "5500Hz", RES2: 12, ON3: "Off", OUTPUT: "3dB" }
+  preset "Organ of folds" { JOIN: "Parallel", CURVE1: "Fractal", AMOUNT1: "9dB", CURVE2: "Poly", AMOUNT2: "12dB", CURVE3: "Half rec", AMOUNT3: "12dB", FILTER1: "Low", WHERE1: "After", FREQ1: "3500Hz", OUTPUT: "-2dB" }
+end

@@ -49,3 +49,12 @@ Commit in small steps on your own branch and push it often. Merge `next` into it
 (commands.json, later-index.js, catalog-en.js, search.json, docs/llm) are made again by whoever joins, so a clash there does not matter.
 No pull request, no deploy, no push to another branch. The report is short: what a person can now do and where, what was measured, what
 is not proved, what is left.
+
+## A model of a real instrument is reviewed by others
+No exceptions: two other companies' models look at every modelled instrument, and one listens, before the owner does. Whoever has
+no way to reach them (a cloud session) commits small pictures (`docs/table/NAME-desk.jpg`, `-near.jpg`, `-phone.jpg`, under 200 KB
+each; for a synth `docs/synths/NAME.jpg`) and the real thing's parts and measures with sources, and says "ready for review: NAME" in the
+commit message. Every part that a player would name is there, at its true size, and answers a finger on a phone 390 px wide: at
+least 44 px to touch, a near view where the part is small, seen to move and heard at once.
+
+Commit messages end with `Co-Authored-By: Claude Code <noreply@anthropic.com>`. No model is named in commits or files.

@@ -51,9 +51,7 @@ mix.glue value=30
 mix.tape value=20
 # the changes, a bar each: A minor twice, F, G
 sequence(0, [["I", "MIN"], ["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=2 name="Drum room"
-preset.load for="fx" slot=0 name="Dotted-eighth echo"
-preset.load for="fx" slot=1 name="Slow phaser"
+buses(["Dotted-eighth echo", "Slow phaser", "Drum room"])
 tracks(5)
 
 # ---- the kit: four on the floor; then hats and a clap; then the open hat and the ride

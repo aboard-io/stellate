@@ -17,6 +17,8 @@ Table: Functions of songs
 | Function | What it does |
 | --- | --- |
 | [`setup`](#setup) | Selects a track and sets its kind, its name, its level and its sends. |
+| [`usual`](#usual) | Adds the buses that most songs have, those of them that this song has not: an echo, an ensemble and a hall. |
+| [`buses`](#buses) | Gives the song one bus for each effect in a list, and takes away those that it had. |
 | [`tracks`](#tracks) | Removes the last tracks until a number of them is left. |
 | [`sequence`](#sequence) | Writes the chords of a chord sequence, each 4 beats long. |
 | [`beat`](#beat) | Names the drum pattern shown, makes it 16 steps long and adds the drums of one bar. |
@@ -53,7 +55,7 @@ Table: Functions of songs
 setup(t, mode, name, level, sends)
 ```
 
-Selects a track and sets its kind, its name, its level and its sends.
+Selects a track and sets its kind, its name, its level and its sends. A song that has too few buses for them gets those of `usual` first.
 
 Table: Parameters of setup
 
@@ -63,7 +65,7 @@ Table: Parameters of setup
 | `mode` | number | The kind of track: 0 POLY, 1 MONO, 2 DRUMS, 3 AUDIO. |
 | `name` | string | The name. |
 | `level` | number | The level, from 0 to 100. |
-| `sends` | list | Three amounts from 0 to 100, for the sends A, B and C. |
+| `sends` | list | Amounts from 0 to 100, one for each bus from the first. |
 
 Returns: `none`.
 
@@ -81,7 +83,66 @@ song.tracks[2].sends[1]: was 0, now 10
 song.tracks[2].sends[2]: was 0, now 30
 ```
 
-See also: [`drums`](lib-genres.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode).
+See also: [`drums`](lib-genres.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode), [`usual`](lib-songs.md#usual), [`buses`](lib-songs.md#buses).
+
+## usual
+
+```text
+usual()
+```
+
+Adds the buses that most songs have, those of them that this song has not: an echo, an ensemble and a hall.
+
+Returns: `none`.
+
+```spl alone
+use "songs"
+usual()
+for b in song.buses
+  say b.name
+end
+```
+
+```result
+Echo
+Ensemble
+Hall
+```
+
+See also: [`buses`](lib-songs.md#buses), [`setup`](lib-songs.md#setup), [`bus.add`](cmd-track.md#bus-add).
+
+## buses
+
+```text
+buses(names)
+```
+
+Gives the song one bus for each effect in a list, and takes away those that it had.
+
+Table: Parameters of buses
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `names` | list | The names of presets of an effect to share, such as `"Small hall"`. |
+
+Returns: `none`.
+
+Errors: preset.load REFUSED for a name that no preset has.
+
+```spl alone
+use "songs"
+buses(["Dotted-eighth echo", "Small hall"])
+for b in song.buses
+  say b.name
+end
+```
+
+```result
+Dotted-eighth echo
+Small hall
+```
+
+See also: [`usual`](lib-songs.md#usual), [`setup`](lib-songs.md#setup), [`preset.load`](cmd-sound.md#preset-load).
 
 ## tracks
 
@@ -732,7 +793,7 @@ Table: Parameters of drums
 | `name` | string | The name of the track. |
 | `kit` | string | The name of a kit preset, such as `"Boom kit"`. |
 | `level` | number | The level, from 0 to 100. |
-| `sends` | list | Three amounts from 0 to 100, for the sends A, B and C. |
+| `sends` | list | Amounts from 0 to 100, one for each bus from the first. |
 
 Returns: `none`.
 
@@ -767,7 +828,7 @@ Table: Parameters of singer
 | `who` | number | The voice, as `voice.type` counts it, such as 0 BASS, 1 TENOR, 2 ALTO and 3 SOPRANO. |
 | `level` | number | The level, from 0 to 100. |
 | `pan` | number | The place from left to right, -100 to 100. |
-| `sends` | list | Three amounts from 0 to 100, for the sends A, B and C. |
+| `sends` | list | Amounts from 0 to 100, one for each bus from the first. |
 
 Returns: `none`.
 

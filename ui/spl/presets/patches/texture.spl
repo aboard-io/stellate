@@ -121,8 +121,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Dusty table", cat: "Texture", group: "Atmosphere", tags: ["held"],
-  about: "A gritty wavetable over a quiet oscillator.",
+  name: "Dusty waves", cat: "Texture", group: "Atmosphere", tags: ["held"],
+  about: "A gritty wave cube over a quiet oscillator.",
   patch: {
     filter: 3, cut: 88, res: 20, age: 60,
     ops: [
@@ -165,7 +165,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Drifting formants", cat: "Texture", group: "Atmosphere", tags: ["held", "vowel"],
-  about: "A formant wavetable that turns very slowly.",
+  about: "A formant wave cube that turns very slowly.",
   patch: {
     filter: 0, width: 100,
     ops: [
@@ -187,7 +187,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Worn piano pad", cat: "Texture", group: "Atmosphere", tags: ["held"],
-  about: "A piano wavetable, slow and dulled as if from an old tape.",
+  about: "A piano wave cube, slow and dulled as if from an old tape.",
   patch: {
     cut: 78, width: 90, age: 80,
     ops: [

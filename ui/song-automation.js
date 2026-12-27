@@ -17,9 +17,7 @@ const AUTO_PARAMS = [
   { id: 'eqLow', lo: 0, hi: 127, paramKey: 'eqLow' },
   { id: 'eqMid', lo: 0, hi: 127, paramKey: 'eqMid' },
   { id: 'eqHigh', lo: 0, hi: 127, paramKey: 'eqHigh' },
-  { id: 'sendA', lo: 0, hi: 100, paramKey: 'send0' },
-  { id: 'sendB', lo: 0, hi: 100, paramKey: 'send1' },
-  { id: 'sendC', lo: 0, hi: 100, paramKey: 'send2' },
+  ...[...'ABCDEFGHIJKLMNOP'].map((l, k) => ({ id: 'send' + l, lo: 0, hi: 100, paramKey: 'send' + k, send: k })), // (how much goes to each bus)
   // Physical Modeling & 3D Wavecube Expression Lanes
   { id: 'n9_matter', get label() { return msg('song-lane-expression-1'); }, lo: 0, hi: 127, paramKey: 'posY', opPath: ['ops', 0, 'posY'], padPath: ['ops', 0, 'posY'] },
   { id: 'n9_drive',  get label() { return msg('song-lane-expression-2'); }, lo: 0, hi: 127, paramKey: 'posZ', opPath: ['ops', 0, 'posZ'], padPath: ['ops', 0, 'posZ'] },
@@ -33,8 +31,7 @@ const AUTO_PARAMS = [
  *  drum's place in the mixer, and the rest is its sound @type {Record<string, { at: (string | number)[], lo: number, hi: number }>} */
 const PADS = {
   level: { at: ['strip', 'level'], lo: 0, hi: 100 }, pan: { at: ['strip', 'pan'], lo: -100, hi: 100 },
-  sendA: { at: ['strip', 'sends', 0], lo: 0, hi: 100 }, sendB: { at: ['strip', 'sends', 1], lo: 0, hi: 100 },
-  sendC: { at: ['strip', 'sends', 2], lo: 0, hi: 100 },
+  ...Object.fromEntries([...'ABCDEFGHIJKLMNOP'].map((l, k) => ['send' + l, { at: ['strip', 'sends', k], lo: 0, hi: 100 }])),
   cutoff: { at: ['cut'], lo: 0, hi: 127 }, pitch: { at: ['note'], lo: 12, hi: 84 }, decay: { at: ['ops'], lo: 0, hi: 100 },
   drive: { at: ['drive'], lo: 0, hi: 127 }, grit: { at: ['grit'], lo: 0, hi: 127 },
 };
@@ -63,7 +60,7 @@ function onDrum(s, g, was) {
     // (a drum that has never been mixed has no strip in the song yet: its first value brings a whole one)
     if (get(path.slice(0, -1)) != null) return [[path, x]];
     const strip = Object.assign(root.S88.PAD_STRIP_DEFAULTS(), pad.strip);
-    if (q.at[1] === 'sends') strip.sends[q.at[2]] = x; else strip[q.at[1]] = x;
+    if (q.at[1] === 'sends') { while (strip.sends.length < q.at[2]) strip.sends.push(0); strip.sends[q.at[2]] = x; } else strip[q.at[1]] = x;
     return [[home, strip]];
   } };
 }
@@ -124,14 +121,16 @@ function findEngineParamIdx(track, paramId) {
  * @param {any} s @param {any} lane @param {(path: (string | number)[]) => any} [was] */
 function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
-  const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 3), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
+  const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 15), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
-  if (mod === 'bus') return s.groups && s.groups[k] ? { ...out, path: ['groups', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
-  if (mod === 'send') return s.fx && s.fx[k] ? { ...out, path: ['fx', k, pid === 'send_feed' ? 'feed' : 'ret'] } : null;
+  const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;
+  if (send >= 0 && !(s.buses || [])[send]) return null;
+  if (mod === 'bus') return (s.buses || [])[k] ? { ...out, ...(send >= 0 ? { lo: g.lo ?? 0, hi: g.hi ?? 100 } : {}), path: send >= 0 ? ['buses', k, 'sends', send] : ['buses', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
   if (!tr || root.S88App?.sheets?.knob(g)) return null; // (one of ui/os/app/sheets.js: it is in the print already)
   if (g.pad != null && g.pad >= 0 && !def.padPath) return tr.mode === 3 ? onDrum(s, g, was) : null;
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
   if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
+  if (send > 2) return { ...out, path: ['tracks', t, 'sends', send] }; // (the engine's own numbers are the first three's)
   const index = findEngineParamIdx(t, pid); return index < 0 ? null : { ...out, index };
 }
 

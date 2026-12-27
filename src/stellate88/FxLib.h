@@ -33,9 +33,10 @@ struct TapGrSink;
 namespace post { struct Report; }
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_POST
-inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_POST; }
-constexpr int COUNT = INS_POST - INS_HALL16 + 1;
+// the types of this library: INS_HALL16 .. INS_POST, and FURNACE
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE; }
+constexpr int COUNT = INS_POST - INS_HALL16 + 2;
+inline int place(int t) { return t == INS_FURNACE ? COUNT - 1 : t - INS_HALL16; } // (where one is kept)
 
 struct Fx {
     virtual ~Fx() = default;
@@ -49,6 +50,8 @@ struct Fx {
     // (a POST OFFICE: what a hand does there, on the audio thread; and what its page draws)
     virtual void act(int /*what*/, int /*a*/, int /*b*/) {}
     virtual const post::Report* report() const { return nullptr; }
+    // what its picture shows of the sound, 16 numbers at most (FURNACE: Furnace.h, METERS); how many
+    virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent
     virtual bool waiting() const { return false; }
     // optional live tap sink (nullptr when unwatched)
@@ -57,6 +60,7 @@ struct Fx {
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
 std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
+std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units

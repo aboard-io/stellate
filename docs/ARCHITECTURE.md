@@ -39,6 +39,8 @@ In Node, `tests/headless.js` loads the same packages.
 | The manual's chapters | [chapter.js](../ui/chapter.js), [doc-cells-plane.js](../ui/doc-cells-plane.js) |
 | What shared parts and commands ask of the page | [home.js](../ui/home.js) |
 | Controls, colours, icons | [kit/plain.js](../ui/kit/plain.js), `ui/kit/plain.css`, `ui/kit/icons.js` |
+| What follows the song or a hand, each frame | [kit/frames.js](../ui/kit/frames.js): one clock, which rests when nothing moves |
+| What an edit has not changed | `kept` in [daw-tracks.js](../ui/daw-tracks.js): a row of the song or a strip of the mixer lists all that it is made from, and is made again when that is another thing. [rows-kept.mjs](../tests/browser/rows-kept.mjs) finds what a list has left out; [speed.mjs](../tests/browser/speed.mjs) has the limits of what the page may cost |
 | What is still coming, as the page starts and later | the string in `ui/index.html`, [kit/loading.js](../ui/kit/loading.js), the end of `ui/surface.css` |
 
 - The scripts a song needs download together and run in order. The rest run when they are first used ([Web startup](#web-startup)). A room's own files are fetched when it opens.
@@ -70,6 +72,16 @@ place a person is comes after an `@`, read and written by [surface-where.js](../
 - A tab of the drawer: `S88Daw.plug(tab, …)` in a file of its own, `ui/daw-NAME.js` ([DAW.md](DAW.md)).
 - A room on the page: `S88Rooms.made.NAME` in `ui/room-NAME.js`, and its line in `ui/rooms.js`. Its address is `#room:NAME/in`.
 - A studio, lab or rack: its file in the list in `ui/room.html`, and its entry in the catalogue (`ui/sys-modules.js`).
+
+### What is let go
+
+The browser collects what nothing points to any more. A page grows when something still points to what is gone. Three habits keep it from growing:
+
+- **A list keyed by an element** drops those that are no longer on the page, or is a `WeakMap`. One such list, of where each box was scrolled to, kept every Song view that had ever been drawn, with its canvases.
+- **What a room asks for is copied.** One object made in a room's frame holds the frame's whole window. `O.ours` (`ui/os/doc/ops.js`) makes a command's arguments again as the page's own, before a log or an undo step keeps them. A room hears the engine by `M.statusTo`, and leaves it on `pagehide`.
+- **At rest no frame is asked for.** `wake()` in `ui/daw.js` starts the page's loop for a song, a note, a hand or a repaint, and it stops four seconds later.
+
+`tests/browser/steady.mjs` holds the page to this, in under a minute.
 
 ## The repository
 

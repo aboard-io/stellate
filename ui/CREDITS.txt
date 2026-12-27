@@ -1,4 +1,4 @@
-STELLATE 88: credits for the sample library (ui/samples.json, ui/samples.wav), the wavetable ROM
+STELLATE 88: credits for the sample library (ui/samples.json, ui/samples.wav), the wave cube ROM
 (ui/tables.json, ui/tables.wav) and the pronouncing dictionary the singer reads (section 5)
 ===================================================================================================
 
@@ -118,7 +118,7 @@ GRAND CUBE's hammer), and KAWAI GRAND, two seconds of each at its four dynamics 
 - FELT PIANO: made from FluidR3's Yamaha Grand Piano, its soft velocity layer, through a gentle
   two-pole low-pass that follows the key and with a softened attack (tools/make_library.py). MIT, as
   its source.
-- The wavetable ROM (ui/tables.wav): the SAW and SQUARE sets are the MULTI86's own (additive, 2^k
+- The wave cube ROM (ui/tables.wav): the SAW and SQUARE sets are the MULTI86's own (additive, 2^k
   harmonics a frame); the BASIC, PWM, SYNC, ADDITIVE, VOWELS, FORMANT SWEEP, FM, DIGITAL, RESO, FOLD
   and NOISE sets are synthesised by tools/make_tables.py (no source material). The sampled sets (CHOIR,
   ORGAN, PIANO, EP, STRINGS, BRASS, REED, FLUTE, GUITAR, BASS, BELLS, HARPSICHORD, ACCORDION, SYNTH,
