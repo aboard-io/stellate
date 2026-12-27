@@ -150,7 +150,7 @@ phase("THE ACID LINE")
 card("Listen for a slide between pitches and a brighter sound on accents.")
 card("Listen to two consecutive notes. A slide glides between their pitches. This bass plays one note at a time.")
 card("An accent opens the filter and adds force. Hear how a bright note shifts the emphasis in this faster C minor line.")
-card("Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.")
+card("Put a note just before a slide. Try step.slide step=2 on the third step and step.accent step=5 on the sixth.")
 song.bpm value=126
 song.scale value="MINOR"
 track.select track=1

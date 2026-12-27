@@ -63,16 +63,16 @@ for (const [k, o] of Object.entries(NT.OWN)) {
 // each mistake, at its line
 {
   const fails = [
-    ['mangle X\n  note = nope + 1\nend', 2, 'NO NAME NOPE'], ['mangle X\n  knob A = 1\n  note = bogus(note)\nend', 3, 'NO FUNCTION CALLED BOGUS'], ['mangle X\n  note = note +\nend', 2, 'STOPS SHORT'],
+    ['mangle X\n  note = nope + 1\nend', 2, 'NO NAME NOPE'], ['mangle X\n  knob A = 1\n  note = bogus(note)\nend', 3, 'no function called bogus'], ['mangle X\n  note = note +\nend', 2, 'STOPS SHORT'],
     ['mangle X\n  note = note\n  knob A = 3\nend', 3, 'KNOBS COME BEFORE'], ['mangle X\n  knob A\n  knob B\n  knob C\n  knob D\n  knob E\nend', 6, 'FOUR KNOBS'], ['mangle X\n  knob A = 128\nend', 2, '0 TO 127'],
     ['mangle X\n  note = note\n  note = 3\nend', 3, 'SET TWICE'], ['mangle X\n  x = 1\n  x = 2\n note = x\nend', 3, 'SET TWICE'], ['mangle X\n  note = note * 0.5\nend', 2, 'WHOLE NUMBERS'],
-    ['say 1\nmangle X\n  x = note\nend', 2, 'SETS WHAT THE NOTE BECOMES'], ['mangle X\n  note = 60', 1, 'MANGLE WITHOUT END'], ['mangle X makes\n  note = note + 1\nend', 2, 'NO NOTE GOING PAST'],
+    ['say 1\nmangle X\n  x = note\nend', 2, 'SETS WHAT THE NOTE BECOMES'], ['mangle X\n  note = 60', 1, 'mangle has no end'], ['mangle X makes\n  note = note + 1\nend', 2, 'NO NOTE GOING PAST'],
     ['mangle X\n  dice = 3\n  note = dice\nend', 2, 'ANOTHER NAME'], ['mangle X\n  note 60\nend', 2, 'NAME = FORMULA'], ['mangle X\n  note = pick(1, 2)\nend', 2, 'PICK TAKES 3'], ['mangle X\n  note = shift(note, vel)\nend', 2, 'SHIFT BY A NUMBER'],
     ['mangle X maybe\n  note = note\nend', 1, 'MANGLE NAME'],
     ['mangle X\n' + Array.from({ length: 12 }, (_, i) => '  v' + i + ' = dice(index, ' + i + ') * dice(bar, ' + i + ')').join('\n') + '\n  note = ' + Array.from({ length: 12 }, (_, i) => 'v' + i).join(' + ') + '\nend', 1, 'MORE THAN 48 STEPS'],
   ];
   const got = fails.map(([src]) => P.parse(src));
-  const wrong = fails.filter(([, line, why], i) => got[i].ok || got[i].line !== line || !String(got[i].error).includes(why)).map(([src, line, why]) => { const r = P.parse(src); return JSON.stringify(src) + ' wanted ' + line + ' ' + why + ', got ' + r.line + ' ' + r.error; });
+  const wrong = fails.filter(([, line, why], i) => got[i].ok || got[i].line !== line || !String(got[i].error).toLowerCase().includes(why.toLowerCase())).map(([src, line, why]) => { const r = P.parse(src); return JSON.stringify(src) + ' wanted ' + line + ' ' + why + ', got ' + r.line + ' ' + r.error; });
   check(!wrong.length, fails.length + ' mistakes, each at its line with why' + (wrong.length ? ': ' + wrong.join('; ') : ''));
   const r = P.parse('let mangle = 3\nmangle = mangle + 1\nsay mangle');
   check(r.ok && r.prog.length === 3, 'a name called mangle is still a name');

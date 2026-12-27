@@ -79,7 +79,7 @@ export function rewriter(C) {
   const short = (/** @type {string} */ id, /** @type {string} */ k) => keyOf(id, k) === undefined && wordOf(id, k) !== k;
 
   /** a line of anything (a comment, a program's text, a sentence): the commands in it that are given arguments @param {string} text */
-  const loose = text => (/** @type {string} */ (text)).replace(/(['"`])([a-z]\w*(?:\.\w+)+)\1/g, (all, q, id) => NAMES[id] ? q + NAMES[id] + q : all).replace(/((?<=\\n)|(?<![\w.$/'-])|(?<=['"`]))([a-z]\w*(?:\.[A-Za-z]\w*)+)(?![\w(])((?:(?!(?:(?<=\\n)|(?<![\w.$/-]))[a-z]\w*\.[A-Za-z][\w.]*\s+[A-Za-z]\w*=)[^\n])*)/g, (all, lead, id, tail, at) => {
+  const loose = text => (/** @type {string} */ (text)).replace(/(['"`])([a-z]\w*(?:\.\w+)+)\1/g, (all, q, id) => NAMES[id] ? q + NAMES[id] + q : all).replace(/((?<=\\n)|(?<![\w.$/'\\-])|(?<=['"`]))([a-z]\w*(?:\.[A-Za-z]\w*)+)(?![\w(])((?:(?!(?:(?<=\\n)|(?<![\w.$/\\-]))[a-z]\w*\.[A-Za-z][\w.]*\s+[A-Za-z]\w*=)[^\n])*)/g, (all, lead, id, tail, at) => {
     let now = named(id); if (!has(now)) return all;
     // (pattern.len may be a list's length: a command only where it is quoted alone or given something)
     if (now !== id && !/^\s+[A-Za-z]\w*=/.test(tail) && !(/^['"`]/.test(tail) && /['"`]$/.test(all.slice(0, lead.length) || text.slice(at - 1, at)))) now = id;

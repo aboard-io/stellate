@@ -180,7 +180,7 @@ test('heavy is reckoned by the mode and the settings, here as in the engine', as
   assert.equal(e.call('net.check', room(-1)).ok, e.call('net.check', room(0)).ok, 'a mode under the first is the first');
 });
 test('five heavy effects written node by node are refused as the rest', async () => {
-  const script = Array.from({ length: 5 }, (_, k) => `design.add type="MODEL" id="m${k}" module="S${k}" unit="fx:SPRING"\ndesign.add type="MODEL OUT" id="o${k}" mod="S${k}" port="sound"`);
+  const script = Array.from({ length: 5 }, (_, k) => `design.add type="MODEL" id="m${k}" module="S${k}" unit="fx:SPRING"\ndesign.add type="MODEL OUT" id="o${k}" module="S${k}" port="sound"`);
   await assert.rejects(run(script.join('\n')), /FOUR HEAVY EFFECTS/i); assert.equal((await run(script.slice(0, 4).join('\n'))).entry.error, undefined);
 });
 test('the racks of a track share its four heavy effects, in the engine and by the commands', async () => {

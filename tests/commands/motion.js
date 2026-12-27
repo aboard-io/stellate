@@ -86,7 +86,7 @@ module.exports = (H, assert) => {
       const base={...M.song,video:vid.defVideo()};
       const src='motion.new bars=2 palette=[[1,0,0,2],[2,15,15,15]]\nmotion.bg value=1\n'+
         'motion.add kind="TEXT" font="SCRIPT" text="Late Show" height=24 colour=2\n'+
-        'motion.at value=16\nmotion.key x=90 y=73 r=35 s=56\nmotion.air ch=0';
+        'motion.at value=16\nmotion.key x=90 y=73 turn=35 size=56\nmotion.air layer=0';
       const draft=await MA.draft(src,base,0); assert(draft.result.ok,draft.result.error);
       const song=draft.song, sc=MA.scene(song,0);
       assert.strictEqual(sc.shapes[0].text,'Late Show');

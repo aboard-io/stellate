@@ -384,7 +384,7 @@ test('a take put past the end, made longer there or spliced back: the song is as
 }
 { // the same by a script, which is one step of undo whatever it runs
   assert.ok(w.S88Doc.load(song()));
-  const was = O.clone(M.song), r = await w.S88App.splRun('cell.trim track=0 at=4 to=5\ncell.move t=0 at=4 to=300\ncell.trim t=0 at=300 to=304');
+  const was = O.clone(M.song), r = await w.S88App.splRun('cell.trim track=0 at=4 to=5\ncell.move track=0 at=4 to=300\ncell.trim track=0 at=300 to=304');
   assert.ok(r.ok, JSON.stringify(r).slice(0, 300));
   assert.deepEqual([seen(M.song, 0), E.songBars(M.song)], [[[0, 4], [300, 304]], 304]);
   assert.deepEqual(part(heard(M.song, 0), 4800, 4864), part(heard(was, 0), 64, 128));

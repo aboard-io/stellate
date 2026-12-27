@@ -47,7 +47,7 @@ module.exports = (H, assert) => {
         else return call(id, ...args);
       };
       try {
-        const script = 'moth.lamp track=2 frequency=2400\nmoth.lamp t=2 hz=0';
+        const script = 'moth.lamp track=2 frequency=2400\nmoth.lamp track=2 frequency=0';
         assert((await window.S88Spl.run(script, A.splHost)).ok);
         assert.deepEqual(played, [[2, 1, 2400], [2, 1, 0]]);
       } finally {

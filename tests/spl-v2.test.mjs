@@ -111,7 +111,7 @@ say ns.ping(7)
     'use ... as, export hiding private helpers, isolated helper collisions, nested path: ' + JSON.stringify(r.ok ? r.out : r.error));
 
   const badPriv = await run('use "a"\nsay _priv(2)', libs);
-  check(!badPriv.ok && /NO FUNCTION _PRIV/.test(badPriv.error), 'flat use hides non-exported def when library has export: ' + badPriv.error);
+  check(!badPriv.ok && /no function _priv/.test(badPriv.error), 'flat use hides non-exported def when library has export: ' + badPriv.error);
 
   const badTraversal = SP.parse('use "../secret"');
   const badLeading = SP.parse('use "/abs/path"');
@@ -185,8 +185,8 @@ say merged.mode
 
   const badKw = await run('def f(a, b = 1)\n  return a + b\nend\nsay f(1, nope=2)');
   const dupKw = await run('def f(a, b = 1)\n  return a + b\nend\nsay f(1, a=2)');
-  check(!badKw.ok && /NO ARGUMENT NOPE/.test(badKw.error), 'named arg rejects unknown parameter');
-  check(!dupKw.ok && /TWICE/.test(dupKw.error), 'named arg rejects duplicate parameter');
+  check(!badKw.ok && /takes no nope/.test(badKw.error), 'named arg rejects unknown parameter');
+  check(!dupKw.ok && /twice/.test(dupKw.error), 'named arg rejects duplicate parameter');
 }
 
 // ---------------------------------------------------------------- 5. Ranges, destructuring, comprehensions & f-strings
@@ -225,7 +225,7 @@ say plain
   ]), 'ranges, by, destructuring, list comprehensions, f-strings & literal plain strings: ' + JSON.stringify(r.ok ? r.out : r.error));
 
   const leak = await run('let xs = [n * 2 for n in 0..3]\nsay n');
-  check(!leak.ok && /NO NAME N/.test(leak.error), 'comprehension loop var does not leak');
+  check(!leak.ok && /no name n/.test(leak.error), 'comprehension loop var does not leak');
 }
 
 // ---------------------------------------------------------------- 6. Optional type hints
@@ -242,9 +242,9 @@ say phrase(64, "B")
   const badArg = await run('def phrase(root: num, name: str = "A") -> list\n  return [root, name]\nend\nsay phrase("not-a-num")');
   const badRet = await run('def bad() -> num\n  return "oops"\nend');
   const badDef = await run('def bad(x: num = "oops")\n  return x\nend');
-  check(!badArg.ok && /TYPE ERROR/.test(badArg.error), 'type hint catches mismatched literal argument: ' + badArg.error);
-  check(!badRet.ok && /TYPE ERROR/.test(badRet.error), 'type hint catches mismatched literal return: ' + badRet.error);
-  check(!badDef.ok && /TYPE ERROR/.test(badDef.error), 'type hint catches mismatched default value: ' + badDef.error);
+  check(!badArg.ok && / wants num, not str|to return num, not str/.test(badArg.error), 'type hint catches mismatched literal argument: ' + badArg.error);
+  check(!badRet.ok && / wants num, not str|to return num, not str/.test(badRet.error), 'type hint catches mismatched literal return: ' + badRet.error);
+  check(!badDef.ok && / wants num, not str|to return num, not str/.test(badDef.error), 'type hint catches mismatched default value: ' + badDef.error);
 }
 
 // ---------------------------------------------------------------- 7. Exact file:line stack traces
@@ -541,7 +541,7 @@ end`;
   const made = lib => { const k = FX.from('use "mine"\n' + effect('saturate(x)'), false, { lib: () => lib }).prog.code; return JSON.stringify(k); };
   check(made(twice.mine) === made('export def other(x)\n  return x\nend'), 'the chip\'s own operations are not replaced by a library\'s');
   r = await page('use "nowhere"\n' + effect('x * DRIVE'));
-  check(!r.ok && r.line === 1 && /NO LIBRARY NOWHERE/.test(r.error), 'a library that is not there is said at its line: ' + r.line + ' ' + r.error);
+  check(!r.ok && r.line === 1 && /no library nowhere/.test(r.error), 'a library that is not there is said at its line: ' + r.line + ' ' + r.error);
   FX.setLibResolver(readRealLib);
 }
 

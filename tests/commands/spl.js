@@ -238,7 +238,7 @@ module.exports = (H, assert) => {
         assert(!r.ok && r.line===3 && !r.cmds,r.error);
         assert.equal(JSON.stringify(M.song),before);
       }
-      const r=await A.splRun('let length="Dotted 1/8"\n'+lead+'2 bars"\nloop.length k=1 value=length');
+      const r=await A.splRun('let length="Dotted 1/8"\n'+lead+'2 bars"\nloop.length loop=1 value=length');
       assert(r.ok,r.error);
       assert.equal(M.song.loss[0].length,32);
       assert.equal(M.song.loss[1].inputSteps,3);

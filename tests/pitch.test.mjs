@@ -205,7 +205,7 @@ test('fixed notes stay on their sound when the take is cut or turned round', asy
   const require = createRequire(import.meta.url), H = require('./headless.js').boot();
   await H.ready;
   const { S88App: A, S88C: C, S88Spl: Spl } = window, clip = () => H.M.song.tracks[0].clips[0];
-  const top = 'use "studios"\ntrack.select t=0\ntrack.mode v=3\naudio.sample group="GONG"\n';
+  const top = 'use "studios"\ntrack.select track=0\ntrack.mode mode=3\naudio.sample group="GONG"\n';
   const edit = async (op, from, to) => {
     await C.exec('song.init', {}, { confirmed: true });
     const r = await Spl.run(top, A.splHost);

@@ -203,8 +203,8 @@ module.exports = (H, assert) => {
       const pat = t => { const tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0]; }, t = mel[0], sn = p => p.notes.map(x => [x.s, x.n, Math.round(x.l)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const t0 = U.track, h = Doc.history.length, before = JSON.stringify(pat(t));
       // a script, as SCRIPT's RUN runs it (no console): a line at a bar, the pattern grown to hold it, a span moved
-      const r = await A.splRun('track.select track=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove note=0\nend\ntrack.select t=' + t0 + '\n'
-        + 'phrase.put track=' + t + ' bar=1 text="c4 [d e] f [e d]"\nphrase.put t=' + t + ' bar=3 text="c5 g"\nphrase.move t=' + t + ' how="oct" by=-1 bar=3 bars=1\n');
+      const r = await A.splRun('track.select track=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove note=0\nend\ntrack.select track=' + t0 + '\n'
+        + 'phrase.put track=' + t + ' bar=1 text="c4 [d e] f [e d]"\nphrase.put track=' + t + ' bar=3 text="c5 g"\nphrase.move track=' + t + ' how="oct" by=-1 bar=3 bars=1\n');
       assert(r.ok, 'the script ran: ' + r.line + ' ' + r.error);
       assert(pat(t).len === 48, 'the pattern grew to the third bar: ' + pat(t).len);
       assert.deepStrictEqual(sn(pat(t)), [[0, 60, 4], [4, 62, 2], [6, 64, 2], [8, 65, 4], [12, 64, 2], [14, 62, 2], [32, 60, 8], [40, 67, 8]], 'the line at bar 1, the line at bar 3 an octave down');

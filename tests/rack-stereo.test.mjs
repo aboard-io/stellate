@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { H, MC, M, R, SR, clone, engine, init, lib, mountRack, rms, peak } from './hosts-kit.mjs';
-const build = async (body, kind = 'matrix') => { const head = kind === 'matrix' ? 'use "matrix-systems"\ntrack.select t=1\nlet r = rack("T")\nmatrixrack(r)\n' : 'use "euro-systems"\ntrack.select t=1\nlet r = eurorack("T", 3, 126)\n';
+const build = async (body, kind = 'matrix') => { const head = kind === 'matrix' ? 'use "matrix-systems"\ntrack.select track=1\nlet r = rack("T")\nmatrixrack(r)\n' : 'use "euro-systems"\ntrack.select track=1\nlet r = eurorack("T", 3, 126)\n';
   const b = await R.run(head + body + '\nplay(r, 100)\n', { lib }); assert(b.ok, `line ${b.line}: ${b.error}`); assert(!b.built[0].entry.error, b.built[0].entry.error); return b.built[0].entry; };
 /** the two sides of a design, as an operator plays it @param {any} e */
 const sides = (e, n = 9600, hz = 110) => { const m = MC.machine(e.wave, SR / hz, { note: 45 }), L = new Float32Array(n), R_ = new Float32Array(n); m.note(1, 1);

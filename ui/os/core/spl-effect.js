@@ -731,7 +731,7 @@
       if (own && !open.length) {
         const kind = t.split(/\s/)[0].toLowerCase(), nm = own[2];
         if (SP.KEYWORDS.includes(nm) || SP.FUNCS.includes(nm) || READS[nm] != null || IO.includes(nm) || LOOK.includes(nm) || SIDE.includes(nm) || TRACK.includes(nm) || chipNames.includes(nm))
-          throw bad(l.line, nm.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+          throw bad(l.line, nm + ' is a word of SPL\'s: another name');
         out.push('let ' + nm + ' = ' + kind + '_(' + own[3] + ')');
         continue;
       }
@@ -758,7 +758,7 @@
     const bodyLines = lowerDspBody(rec.lines, SP, chipOps);
     const wrapped = 'def ' + rec.f + '(' + rec.ps.join(', ') + ')\n' + bodyLines.join('\n') + '\nend';
     const parsed = SP.parse(wrapped);
-    if (!parsed.ok) throw bad(rec.line + (parsed.line || 1) - 1, (libName ? 'LIBRARY ' + libName.toUpperCase() + ': ' : '') + (parsed.error || 'ERROR'));
+    if (!parsed.ok) throw bad(rec.line + (parsed.line || 1) - 1, (libName ? 'The library ' + libName + ': ' : '') + (parsed.error || 'ERROR'));
     const d = parsed.defs[rec.f]; counted(d.body);
     return { ...d, params: rec.params || d.params, retType: rec.retType || d.retType, exported: !!rec.exported, lib: libName || null, line: rec.line, isDsp: true };
   }
@@ -789,9 +789,9 @@
     /** @type {{line:number, names:string[], put:(k:number[])=>void}[]} */ const named = []; // (lines that name knobs: read when all are known)
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || drawings.some(d => d[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
-      if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
-      if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
+      if (!NAME.test(n)) throw bad(line, 'A name is a word');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, n + ' is a word of SPL\'s: another name');
+      if (taken(n)) throw bad(line, n + ' twice');
       return n;
     };
     /** @type {string[]} */ const body = []; // (the lines SPL parses: a header's blank, so a line is where it was)
@@ -810,7 +810,7 @@
             throw bad(l.line, 'Declare a '+kind+' at the start of a function, a repeat or an oversample block, before its other lines.');
           if (kind==='line' && open.some(o=>o.what==='oversample')) throw bad(l.line,'Keep delay lines outside the faster block.');
           if (SP.KEYWORDS.includes(own[2]) || SP.FUNCS.includes(own[2]) || READS[own[2]]!=null || IO.includes(own[2]) || LOOK.includes(own[2]) ||
-            SIDE.includes(own[2]) || TRACK.includes(own[2]) || chipOps.includes(own[2])) throw bad(l.line, own[2].toUpperCase()+' IS A WORD OF SPL\'S: ANOTHER NAME');
+            SIDE.includes(own[2]) || TRACK.includes(own[2]) || chipOps.includes(own[2])) throw bad(l.line, own[2]+' is a word of SPL\'s: another name');
           lowered.set(body.length, 'let '+own[2]+' = '+kind+'_('+own[3]+')');
           body.push(l.text);
           continue;
@@ -957,11 +957,11 @@
       }
       m = /^(knob|line|state|drawing)\s+(\S+)\s*(?:=\s*(-?[0-9.]+(?:e[+-]?\d+)?))?$/i.exec(t);
       if (m) {
-        if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
+        if (started) throw bad(l.line, 'The knobs, lines and states come first');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 100) throw bad(l.line, '100 KNOBS AT MOST');
-          const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
+          if (knobs.length >= 100) throw bad(l.line, '100 knobs at most');
+          const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A knob starts at 0 to 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
         } else if (kind === 'drawing') {
@@ -969,18 +969,18 @@
           if (!Number.isInteger(v) || v < 1 || v > 16) throw bad(l.line, 'Say how many lines are drawn, like drawing '+n+' = 4 (1 to 16).');
           drawings.push([n, v]);
         } else if (kind === 'line') {
-          if (lns.length >= MAX_LINES) throw bad(l.line, MAX_LINES + ' LINES AT MOST');
-          if (!(v > 0)) throw bad(l.line, 'LINE NAME = SECONDS');
+          if (lns.length >= MAX_LINES) throw bad(l.line, MAX_LINES + ' lines at most');
+          if (!(v > 0)) throw bad(l.line, 'It is written line name = seconds');
           lns.push([n, v]);
         } else {
-          if (!Number.isFinite(v)) throw bad(l.line, 'STATE NAME = A NUMBER');
+          if (!Number.isFinite(v)) throw bad(l.line, 'It is written state name = 0');
           if (states.length>=writable.length) throw bad(l.line,'DSP-88 registers full. Declare fewer states.');
           states.push([n, v]);
         }
         body.push(''); continue;
       }
-      if (!started && /^(knob|line|state|drawing)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ drawing: 'Say how many lines are drawn, like drawing HAND = 4 (1 to 16).', knob: 'KNOB NAME = 0 TO 100', line: 'LINE NAME = SECONDS', state: 'STATE NAME = A NUMBER' })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
-      if (!started && /^about(\s|$)/i.test(t)) throw bad(l.line, 'ABOUT "WHAT IT IS"');
+      if (!started && /^(knob|line|state|drawing)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ drawing: 'Say how many lines are drawn, like drawing HAND = 4 (1 to 16).', knob: 'It is written knob NAME = 0 to 100', line: 'It is written line name = seconds', state: 'It is written state name = 0' })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
+      if (!started && /^about(\s|$)/i.test(t)) throw bad(l.line, 'It is written about "what it is"');
       if (t) started = true;
       body.push(l.text);
     }
@@ -1006,7 +1006,7 @@
       face.partialKnob=k;
     }
     const secs = lns.reduce((a, l) => a + l[1], 0);
-    if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
+    if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, 'Lines of ' + MC.LINE_SECS + ' seconds in all at most');
     const r = SP.parse(body.map((row,i)=>lowered.get(i)??row).join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
@@ -1027,14 +1027,14 @@
       const loader = opts?.lib || libResolver || window.S88Spl.source;
       const loadDspLib = (/** @type {string} */ lp, /** @type {number} */ impLine, /** @type {Set<string>} */ seen) => {
         if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp))
-          throw bad(impLine || at, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+          throw bad(impLine || at, 'use names a library, in small letters: use "theory"');
         if (seen.has(lp)) return { defs: Object.create(null), ns: new Map() };
         seen.add(lp);
         const src = loader(lp);
-        if (typeof src !== 'string') throw bad(impLine || at, 'NO LIBRARY ' + lp.toUpperCase());
+        if (typeof src !== 'string') throw bad(impLine || at, 'There is no library ' + lp);
         const lpr = SP.parse(src);
-        if (!lpr.ok) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ', LINE ' + lpr.line + ': ' + lpr.error);
-        if ((lpr.prog || []).length) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ' DOES MORE THAN DEF, DSP AND USE');
+        if (!lpr.ok) throw bad(impLine || at, 'The library ' + lp + ', line ' + lpr.line + ': ' + lpr.error);
+        if ((lpr.prog || []).length) throw bad(impLine || at, 'The library ' + lp + ' does more than def, dsp and use');
         /** @type {Record<string, any>} */ const libDefs = Object.create(null);
         /** @type {Record<string, any>} */ const internal = Object.create(null);
         /** @type {Map<string, Record<string, any>>} */ const libNs = new Map();
@@ -1067,7 +1067,7 @@
     // Keep the verifier and its register limit unchanged.
     const wide = knobs.length > MAX_KNOBS;
     if (wide && !face.native)
-      throw bad(knobLines[MAX_KNOBS], MAX_KNOBS + ' KNOBS AT MOST');
+      throw bad(knobLines[MAX_KNOBS], MAX_KNOBS + ' knobs at most');
     const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
     const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, wide ? [] : knobs, wide ? [] : defaults, lns, drawings, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
     if (wide) { prog.knobs = knobs.slice(); prog.defaults = defaults.slice(); }
@@ -1339,9 +1339,9 @@
     const neg = (/** @type {Val} */ a) => isC(a) ? { c: -a.c } : opI('KMULI', a, -1);
     const sub = (/** @type {Val} */ a, /** @type {Val} */ b) => isC(a) && isC(b) ? { c: a.c - b.c } : isC(b) ? opI('KADDI', a, -b.c) : op2('KSUB', a, b);
     const mul = (/** @type {Val} */ a, /** @type {Val} */ b) => isC(a) && isC(b) ? { c: a.c * b.c } : isC(b) ? opI('KMULI', a, b.c) : isC(a) ? opI('KMULI', b, a.c) : op2('KMUL', a, b);
-    const div = (/** @type {Val} */ a, /** @type {Val} */ b) => { if (isC(b) && b.c === 0) throw bad(line, 'DIVIDED BY 0'); return isC(a) && isC(b) ? { c: a.c / b.c } : op2('KDIV', a, b); };
+    const div = (/** @type {Val} */ a, /** @type {Val} */ b) => { if (isC(b) && b.c === 0) throw bad(line, 'This divides by 0'); return isC(a) && isC(b) ? { c: a.c / b.c } : op2('KDIV', a, b); };
     const mod = (/** @type {Val} */ a, /** @type {Val} */ b) => {
-      if (isC(b) && b.c === 0) throw bad(line, 'DIVIDED BY 0');
+      if (isC(b) && b.c === 0) throw bad(line, 'This divides by 0');
       if (isC(a) && isC(b)) return { c: ((a.c % b.c) + b.c) % b.c };
       const q = op2('KDIV', a, b), v = /** @type {{ r: number, ch: boolean }} */ (q); emit(v.ch, 'KFLOOR', v.r, v.r); return sub(a, mul(q, b));
     };
@@ -1359,7 +1359,7 @@
       return {r:d,ch,b:flag};
     };
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
-    const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
+    const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' wants numbers'); return v; };
 
     // Record reads before register allocation and common expression reuse.
     // Stereo expansion and unrolled loops can visit a source line many times.
@@ -1388,9 +1388,9 @@
         case 'lit':
           if (typeof e.v === 'number') return { c: e.v };
           if (typeof e.v === 'boolean') return { c: e.v ? 1 : 0, b: true };
-          throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
+          throw bad(line, 'An effect is numbers only');
         case 'pipe_ref':
-          if (!pipeVals.length) throw bad(line, 'NO PIPE VALUE');
+          if (!pipeVals.length) throw bad(line, 'There is no pipe value');
           return pipeVals[pipeVals.length - 1];
         case 'pipe_bind': {
           const v = ex(e.a, env);
@@ -1403,7 +1403,7 @@
             const target = ns?.[e.f.path[0]];
             if (target) return inline(e, env, target);
           }
-          throw bad(line, 'AN EFFECT CALLS DSP/DEF BY NAME OR IMPORTED ALIAS');
+          throw bad(line, 'An effect calls a dsp or a def by name or imported alias');
         }
         case 'var': {
           const n = env.get(e.n);
@@ -1416,9 +1416,9 @@
           if (n?.kind==='knob') reads[knobs.indexOf(e.n)].add(line);
           if (n?.kind==='delayed') readsDelay=true;
           if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
-          if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
+          if (!n) throw bad(line, 'There is no name ' + e.n);
           if (n.kind === 'drawing') throw bad(line, 'Read a drawing with drawn('+e.n+', 0, turns).');
-          if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
+          if (n.kind === 'line') throw bad(line, 'A line is read by tap(' + e.n + ', seconds)');
           if (n.kind === 'track') {
             // One read per chunk, shared across branches and both channels.
             n.v = { r: emit(true, 'KNOTE', alloc(), 0, 0, TRACK.indexOf(e.n)), ch: true };
@@ -1496,11 +1496,11 @@
             case '/': return div(a, b);
             case '%': return mod(a, b);
           }
-          throw bad(line, 'WHAT IS ' + o + '?');
+          throw bad(line, 'What is ' + o + '?');
         }
         case 'fn': {
-          const f = FNS[e.f]; if (!f) throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
-          if (e.args.length < f[0] || e.args.length > f[1]) throw bad(line, e.f.toUpperCase() + ' TAKES ' + (f[0] === f[1] ? f[0] : f[0] + ' OR MORE'));
+          const f = FNS[e.f]; if (!f) throw bad(line, 'There is no ' + e.f + ' in an effect');
+          if (e.args.length < f[0] || e.args.length > f[1]) throw bad(line, e.f + ' takes ' + (f[0] === f[1] ? f[0] : f[0] + ' or more'));
           const a = /** @type {Val[]} */ (e.args.map((/** @type {any} */ x) => want(ex(x, env), e.f.toUpperCase())));
           if (a.every(isC)) return { c: CF[e.f](...a.map(x => /** @type {{ c: number }} */ (x).c)) };
           switch (e.f) {
@@ -1527,7 +1527,7 @@
             case 'log2': return fn(a[0], 0, 1);
             case 'pow': return op2('KPOW', a[0], a[1]);
           }
-          throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
+          throw bad(line, 'There is no ' + e.f + ' in an effect');
         }
         case 'call': {
           atSongRate(e.f);
@@ -1633,7 +1633,7 @@
           if (e.f === 'tap' || e.f === 'tapSamples' || e.f==='cubicTap' || e.f==='blockTap') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':e.f+'(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
-            const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': A LINE OF THE EFFECT\'S');
+            const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': a line of the effect\'s');
             if (delays.has(ln.at)) throw bad(line,'Use a separate line for delaySamples.');
             if (e.f==='blockTap') {
               if (written.has(ln.at)) throw bad(line,'Read blockTap before writing its line.');
@@ -1653,35 +1653,35 @@
             emit(false, 'BK', 4, turns.r); emit(false, 'BK', 5, row.r); emit(false, 'TREAD', 4, 4, 5, of.at); emit(false, 'KLAST', r, 4);
             return { r, ch: false };
           }
-          if (e.f === 'write') throw bad(line, 'WRITE(LINE, X) ON A LINE OF ITS OWN');
+          if (e.f === 'write') throw bad(line, 'It is written write(line, x) on a line of its own');
           return inline(e, env);
         }
       }
-      throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
+      throw bad(line, 'An effect is numbers only');
     }
     /** a DEF or DSP module written in where it is called: its inputs its only names, its value its last line's RETURN
      * @param {any} e @param {Map<string, Ent>} env @param {any} [targetDef] @returns {Val} */
     function inline(e, env, targetDef) {
       const d = targetDef || (calls.length && currentDefEnv?.length ? currentDefEnv[currentDefEnv.length - 1][e.f] : null) || defs[e.f];
-      if (!d) throw bad(line, 'NO FUNCTION ' + String(e.f || '').toUpperCase());
+      if (!d) throw bad(line, 'There is no function ' + String(e.f || ''));
       const ps = d.ps || [], params = d.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
       const pos = e.args || [], kw = e.kw || [];
-      if (pos.length > ps.length) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
-      if (calls.length >= MAX_INLINE) throw bad(line, 'CALLS ' + MAX_INLINE + ' DEEP AT MOST IN AN EFFECT');
+      if (pos.length > ps.length) throw bad(line, String(d.f || e.f) + ' takes ' + ps.length);
+      if (calls.length >= MAX_INLINE) throw bad(line, 'Functions call each other ' + MAX_INLINE + ' deep at most in an effect');
       const own = /** @type {Map<string, Ent>} */ (new Map()), keep = line;
       /** @type {(any | null)[]} */ const slots = new Array(ps.length).fill(null);
       for (let i = 0; i < pos.length; ++i) slots[i] = pos[i];
       for (const [kn, kv] of kw) {
         const idx = ps.indexOf(kn);
-        if (idx < 0) throw bad(line, String(d.f || e.f).toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
-        if (slots[idx] !== null) throw bad(line, String(d.f || e.f).toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        if (idx < 0) throw bad(line, String(d.f || e.f) + ' takes no ' + kn);
+        if (slots[idx] !== null) throw bad(line, String(d.f || e.f) + ' was given ' + kn + ' twice');
         slots[idx] = kv;
       }
       ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => {
         const arg = slots[i];
         if (arg === null) {
           const pd = params[i]?.default;
-          if (!pd) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
+          if (!pd) throw bad(line, String(d.f || e.f) + ' takes ' + ps.length);
           own.set(p, { kind: 'let', v: ex(pd, own) });
           return;
         }
@@ -1691,7 +1691,7 @@
         own.set(p, entry?.kind === 'line' || entry?.kind === 'drawing' ? entry : { kind: 'let', v: ex(arg, env) });
       });
       const last = d.body[d.body.length - 1];
-      if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
+      if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), 'A function of an effect ends in return and a value');
       calls.push(keep);
       if (d.env) currentDefEnv.push(d.env);
       const savedLineOf = d.lib ? lineOf : null;
@@ -1897,7 +1897,7 @@
         const own = (/** @type {string} */ f) => list===prog || (!inIf && owning.has(f));
         switch (s.k) {
           case 'let':
-            if (env.has(s.n)) throw bad(line, s.n.toUpperCase() + ' IS ALREADY MADE');
+            if (env.has(s.n)) throw bad(line, s.n + ' is already made');
             if (s.e.k==='call') atSongRate(s.e.f);
             if (s.e.k==='call' && s.e.f==='state_') {
               const start=literal(s.e.args[0],env), r=free.pop();
@@ -1909,7 +1909,7 @@
               if (!(secs>0)) throw bad(line,'A delay line needs a length in seconds, above zero.');
               if (inIf) throw bad(where,'Use this delay line outside a branch.');
               if (lineSecs.length+(look?2:0)>=MAX_LINES) throw bad(where,'An effect has eight delay lines at most. Use fewer copies.');
-              if (lineSecs.reduce((a,b)=>a+b,secs)+(look?2*look.hi*0.001:0)>MC.LINE_SECS+1e-9) throw bad(where,'LINES OF '+MC.LINE_SECS+' SECONDS IN ALL AT MOST');
+              if (lineSecs.reduce((a,b)=>a+b,secs)+(look?2*look.hi*0.001:0)>MC.LINE_SECS+1e-9) throw bad(where,'Lines of '+MC.LINE_SECS+' seconds in all at most');
               env.set(s.n,{kind:'line',v:{c:0},at:lineSecs.length+(look?2:0)});
               lineSecs.push(secs); lineNames.push(s.n);
             } else if (list===prog && s.e.k==='call' && vectors.vectorOps.includes(s.e.f)) {
@@ -2087,8 +2087,8 @@
             } else env.set(s.n, { kind: 'let', v: ex(s.e, env) });
             break;
           case 'set': {
-            const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
-            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : n.kind === 'drawing' ? 'A DRAWING' : 'READ ONLY') + ': NOT SET');
+            const n = env.get(s.n); if (!n) throw bad(line, 'There is no name ' + s.n);
+            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n + ' is ' + (n.kind === 'knob' ? 'a knob' : n.kind === 'line' ? 'a line' : n.kind === 'drawing' ? 'a drawing' : 'read only') + ': not set');
             if (n.kind==='state') atHome(s.n,n);
             env.set(s.n, Object.assign({}, n, { assigned:line, v: ex(s.e, env) })); break;
           }
@@ -2118,7 +2118,7 @@
               break;
             }
             const low = s.from ? ex(s.from, env) : { c: 0 }, from = isC(low) ? low.c : NaN, top = ex(s.e, env), n = isC(top) && !top.b ? { c: top.c - from } : top;
-            if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'REPEAT IN AN EFFECT: A NUMBER, 0 TO ' + MAX_UNROLL + ' (IT IS WRITTEN OUT)');
+            if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'Repeat in an effect: a number, 0 to ' + MAX_UNROLL + ' (it is written out)');
             for (let i = 0; i < Math.floor(n.c); ++i) {
               const own = new Map(env); if (s.as) own.set(s.as, { kind: 'const', v: { c: from + i } });
               sts(s.body, own, single && n.c===1); settle(own); for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k)));
@@ -2156,10 +2156,10 @@
               break;
             }
             if (e.k === 'call' && e.f === 'write') {
-              if (e.args.length !== 2) throw bad(line, 'WRITE(LINE, X)');
-              const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, 'WRITE(LINE, X): A LINE OF THE EFFECT\'S');
+              if (e.args.length !== 2) throw bad(line, 'It is written write(line, x)');
+              const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, 'It is written write(line, x): a line of the effect\'s');
               const slot=/** @type {number} */ (ln.at), origin=calls[0] ?? line;
-              if (inIf) throw bad(origin, 'WRITE A LINE OUTSIDE AN IF OR A SHORT-CIRCUIT CONDITION, ONCE A SAMPLE');
+              if (inIf) throw bad(origin, 'Write a line outside an if or a short-circuit condition, once a sample');
               const prior=written.get(slot);
               if (prior!=null) throw bad(origin, lineNames[slot-(look?2:0)]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
               written.set(slot, origin);
@@ -2167,8 +2167,8 @@
             }
             ex(e, env); break;
           }
-          case 'return': throw bad(line, 'RETURN ENDS A FUNCTION, ON ITS LAST LINE');
-          default: throw bad(line, 'NOT IN AN EFFECT: ' + (({ cmd: 'A COMMAND', put: 'SETTING A PART' })[/** @type {'cmd'} */ (s.k)] || String(s.k).toUpperCase()));
+          case 'return': throw bad(line, 'return ends a function, on its last line');
+          default: throw bad(line, 'Not in an effect: ' + (({ cmd: 'a command', put: 'setting a part' })[/** @type {'cmd'} */ (s.k)] || String(s.k)));
         }
       }
     }
@@ -2271,7 +2271,7 @@
     for (const [i, n] of IO.entries()) {
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
       line = assigned ?? at;
-      if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
+      if (v.b) throw bad(line, n + ' is a number, not a comparison');
       emit(false, 'BK', 2 + i, reg(v).r);
     }
     const moved = states.flatMap(([n]) => {
@@ -2285,10 +2285,10 @@
       liveMeta = {};
       const bindLive = (/** @type {{ name: string, line: number }} */ decl) => {
         const ent = env.get(decl.name);
-        if (!ent) throw bad(decl.line, 'NO VARIABLE ' + decl.name.toUpperCase() + ' FOR LIVE TAP');
+        if (!ent) throw bad(decl.line, 'There is no variable ' + decl.name + ' for live tap');
         if (sreg.has(decl.name)) return /** @type {number} */ (sreg.get(decl.name));
         const r = free.pop();
-        if (r == null) throw bad(decl.line, 'OUT OF REGISTERS FOR LIVE TAP ' + decl.name.toUpperCase());
+        if (r == null) throw bad(decl.line, 'Out of registers for live tap ' + decl.name);
         init[r] = 0;
         olds.add(r);
         moved.push({ r, value: ent.v, assigned: ent.assigned });
@@ -2400,7 +2400,7 @@
     if (about) p.about = about;
     if (liveMeta) p.live = liveMeta;
     const v = MC.verify(p);
-    if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
+    if (!v.ok) throw bad(at, 'It does not fit the DSP-88: ' + v.error);
     p.cost = v.cost;
     return {prog:p, parts, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b)), ssaStats};
     }
@@ -3294,8 +3294,8 @@ end`);
   /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] @param {{ lib?: (n: string) => string | null }} [opts] */
   function from(src,alone=false,opts) {
     const ls = String(src).split('\n'), i = ls.findIndex(l => /^\s*effect\s+\S/.test(l));
-    if (i < 0) throw bad(0, 'NO EFFECT');
-    const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'EFFECT NAME');
+    if (i < 0) throw bad(0, 'There is no effect');
+    const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'It is written effect "NAME"');
     // Collect any top-level `use "lib" [as alias]` lines before the effect block
     /** @type {{ path: string, alias: string | null, line: number }[]} */ const headerImports = [];
     for (let k = 0; k < i; ++k) {
@@ -3309,7 +3309,7 @@ end`);
       if (ends) --depth; else if (OPENS.test(ls[n])) ++depth;
       lines.push({ line: n + 1, text: ls[n] });
     }
-    if (n >= ls.length) throw bad(i + 1, 'EFFECT WITHOUT END');
+    if (n >= ls.length) throw bad(i + 1, 'This effect has no end');
     if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$|use\s+")/.test(s))) throw bad(i+1,'Preview one effect on its own.');
     let a = i; while (a > 0 && /^\s*#/.test(ls[a - 1])) --a; // (the comments just above it, as SPL keeps them)
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'), { lib: opts?.lib, imports: headerImports });
@@ -3322,7 +3322,7 @@ end`);
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
       words: ['about', 'knob', 'line', 'state', 'drawing', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'native', 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
-      if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
+      if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'It is written effect "NAME"');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };
     },
   });

@@ -35,16 +35,16 @@ const run = src => P.run(src, host);
   check(!bad.ok && bad.line===2 && /40Hz to 4000Hz/.test(bad.error),'knobvalue explains the unit and range');
 }
 const fails = [
-  ['repeat 3', 1, 'WITHOUT END'], ['let 3 = 4', 1, 'LET WANTS A NAME'], ['x = 1', 1, 'NO NAME X'], ['let a = 1\nlet a = 2', 2, 'ALREADY'],
-  ['say (1 + ', 1, 'Add ) to close ('], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],
-  ['repeat 9999999\nend', 1, 'AT MOST'], ['say 1/0', 1, 'DIVIDED BY 0'], ['nope.cmd', 1, 'NO COMMAND'], ['else', 1, 'ELSE WITHOUT IF'],
-  ['spl 3', 1, 'WHAT IS SPL?'], ['\n\ntrack.refuse', 3, 'track.refuse cannot run here: NOT NOW'], ['song.ask', 1, 'song.ask asks for a value. Give it value='], ['track.select track="x"', 1, 't is "x", not int'],
-  ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'Add "'], ['say 1 $ 2', 1, 'WHAT IS $'], ['song.bpm 4', 1, 'NAME=VALUE'],
-  ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'STEPS'],
+  ['repeat 3', 1, 'This repeat has no end'], ['let 3 = 4', 1, 'let gives a name to something: let x = 1'], ['x = 1', 1, 'There is no name x. Make it with let'], ['let a = 1\nlet a = 2', 2, 'a is already a name: set it without let'],
+  ['say (1 + ', 1, 'Add ) to close ('], ['say 1 + ', 1, 'Something is missing at the end of this line'], ['say song.__proto__', 1, 'There is no part called __proto__'], ['say song.tracks[0].constructor', 1, 'There is no part called constructor'],
+  ['repeat 9999999\nend', 1, 'A loop goes round 1048576 at most'], ['say 1/0', 1, 'This divides by 0'], ['nope.cmd', 1, 'There is no command nope.cmd'], ['else', 1, 'This else has no if'],
+  ['spl 3', 1, 'What is spl?'], ['\n\ntrack.refuse', 3, 'track.refuse cannot run here: NOT NOW'], ['song.ask', 1, 'song.ask asks for a value. Give it value='], ['track.select track="x"', 1, 't is "x", not int'],
+  ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'Add "'], ['say 1 $ 2', 1, 'What is $?'], ['song.bpm 4', 1, 'What a command is given has a name:'],
+  ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'This takes more than 50000000 steps. Is there'],
   // a reserved word as a name says so (break, continue: SPL's words; list, type: its functions)
-  ['let break = 1', 1, 'BREAK IS A RESERVED WORD'], ['break = 1', 1, 'BREAK IS A RESERVED WORD'], ['say 1 + break', 1, 'BREAK IS A RESERVED WORD'],
-  ['def f(list)\nend', 1, 'LIST IS RESERVED'], ['def type(a)\nend', 1, 'TYPE IS RESERVED'], ['for type in [1]\nend', 1, 'TYPE IS RESERVED'],
-  ['for x in [1] as list\nend', 1, 'LIST IS RESERVED'], ['for continue in 0..2\nend', 1, 'CONTINUE IS A RESERVED WORD'], ['for i in 0..4096\n  song.bpm value=1\n  song.bpm value=2\nend', 2, 'COMMANDS'],
+  ['let break = 1', 1, 'break is a word of SPL\'s own: pick another'], ['break = 1', 1, 'break is a word of SPL\'s own: pick another'], ['say 1 + break', 1, 'break is a word of SPL\'s own, not a name'],
+  ['def f(list)\nend', 1, 'list is one of SPL\'s own functions: pick'], ['def type(a)\nend', 1, 'type is one of SPL\'s own functions: pick'], ['for type in [1]\nend', 1, 'type is one of SPL\'s own functions: pick'],
+  ['for x in [1] as list\nend', 1, 'list is one of SPL\'s own functions: pick'], ['for continue in 0..2\nend', 1, 'continue is a word of SPL\'s own: pick another'], ['for i in 0..4096\n  song.bpm value=1\n  song.bpm value=2\nend', 2, 'This takes more than 5000 commands'],
 ];
 for (const [src, line, want] of fails) {
   const r = await run(src);
@@ -65,8 +65,8 @@ const run2 = src => P.run(src, host2);
   const host3 = Object.assign({}, host, { lib: n => libs3[n] ?? null });
   const r = await P.run('use "each"\ndef sq(x)\n  return x * x\nend\nsay each(sq, [1, 2, 3])\nsay each(dbl, [4])\nlet g = sq\nsay g(5)\nsay g\nfor i in 0..2\n  say g(i)\nend', host3);
   check(r.ok && r.out.join('|') === '[1, 4, 9]|[8]|25|sq|0|1', 'a script\'s function passed to a library\'s, a library\'s passed back, by a name held in a variable, in a loop: ' + (r.error || r.out.join('|')));
-  for (const [src, line, want] of [['let f = "nope"\nsay f(1)', 2, 'NOT NOPE'], ['def f(a)\n  return a\nend\nlet g = f\nsay g()', 5, 'F TAKES 1, GOT 0'],
-    ['def f()\n  song.bpm value=3\nend\nlet g = f\nsay g()', 5, 'RUNS A COMMAND'], ['def len(x)\nend', 1, 'LEN IS RESERVED'], ['say nothing_here', 1, 'NO NAME NOTHING_HERE']]) {
+  for (const [src, line, want] of [['let f = "nope"\nsay f(1)', 2, 'Only a function can be called, not nope'], ['def f(a)\n  return a\nend\nlet g = f\nsay g()', 5, 'f takes 1, not 0. Try f(a)'],
+    ['def f()\n  song.bpm value=3\nend\nlet g = f\nsay g()', 5, 'A function that runs a command is called on a'], ['def len(x)\nend', 1, 'len is one of SPL\'s own functions: pick'], ['say nothing_here', 1, 'There is no name nothing_here']]) {
     const b = await P.run(src, host3);
     check(!b.ok && b.line === line && b.error.includes(want), JSON.stringify(src).slice(0, 40) + ': line ' + line + ', ' + want + ' (' + b.line + ': ' + b.error + ')');
   }
@@ -123,11 +123,11 @@ say has(m, "name") and not has(m, "x") and has([1, 2], 2)`);
   check(r.ok && r.out[0] === 'A' && song.tracks[0].name === 'A', 'a read is a copy all the way down: setting a part of it leaves the song as it was');
 }
 const fails2 = [
-  ['def f(a)\n  return a\nend\nsay f()', 4, 'F TAKES 1'],
-  ['def f(n)\n  return f(n + 1)\nend\nsay f(0)', 2, 'DEEP AT MOST'], ['say g(1)', 1, 'NO FUNCTION G'], ['break', 1, 'OUTSIDE A LOOP'], ['return 1', 1, 'OUTSIDE A FUNCTION'],
-  ['use "nope"', 1, 'NO LIBRARY NOPE'], ['use "bad"', 1, 'DOES MORE THAN DEF'], ['song.bpm = 3', 1, 'BY ITS COMMANDS'], ['let x = [1]\nx[3] = 1', 2, 'NO PLACE 3'],
-  ['let m = {}\nm.__proto__ = 1', 2, 'NO SUCH PART'], ['let x = {__proto__: 1}', 1, 'NO NAME'], ['while true\nend', 1, 'STEPS'], ['say list(70000, 0)', 1, 'A LIST OF 0 TO'],
-  ['for x in 5\nend', 1, 'FOR WANTS A LIST'], ['if true\n  export def f()\n  end\nend', 2, 'EXPORT GOES AT THE TOP'], ['let x = 1\nx.a = 2', 2, 'ONLY A LIST OR A MAP'],
+  ['def f(a)\n  return a\nend\nsay f()', 4, 'f takes 1, not 0. Try f(a)'],
+  ['def f(n)\n  return f(n + 1)\nend\nsay f(0)', 2, 'Functions call each other 256 deep at most'], ['say g(1)', 1, 'There is no function g'], ['break', 1, 'break is only for inside a loop'], ['return 1', 1, 'return is only for inside a def'],
+  ['use "nope"', 1, 'There is no library nope'], ['use "bad"', 1, 'The library bad does more than def and use'], ['song.bpm = 3', 1, 'The song changes by its commands, not by =:'], ['let x = [1]\nx[3] = 1', 2, 'There is no place 3 in a list of 1'],
+  ['let m = {}\nm.__proto__ = 1', 2, 'There is no part called __proto__'], ['let x = {__proto__: 1}', 1, 'There is no name __proto__'], ['while true\nend', 1, 'This takes more than 50000000 steps. Is there'], ['say list(70000, 0)', 1, 'A list holds from 0 to 65536'],
+  ['for x in 5\nend', 1, 'for goes through a list, a text or a map'], ['if true\n  export def f()\n  end\nend', 2, 'export goes at the top'], ['let x = 1\nx.a = 2', 2, 'Only a list or a map has parts to set'],
 ];
 for (const [src, line, want] of fails2) {
   const r = await run2(src);
@@ -208,7 +208,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   const bad = await S.run('say nope'), after = await S.run('say x');
   check(!bad.ok && after.ok && after.out[0] === '5', 'a line that fails leaves the session as it was');
   const plain = await P.run('let y = 1\nlet y = 2', host);
-  check(!plain.ok && plain.error.includes('ALREADY'), 'outside a session a LET names a name once');
+  check(!plain.ok && plain.error.includes('already a name'), 'outside a session a LET names a name once');
 }
 // ---- compiled (docs/STELLATE88.md 53.1): a def that waits on a command, called from a loop and an expression; the
 // bounds a host gives; recursion as deep as the bound; the IR's types and its numeric subset
@@ -217,7 +217,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   const r = await P.run('def g(n)\n  x.later\n  return n * 5\nend\nlet s = 0\nfor i in 0..3\n  s = s + g(i)\nend\nlet xs = [0, 0]\nxs[g(0)] = g(1) + 1\nsay s\nsay xs', later);
   check(r.ok && r.out.join('|') === '15|[6, 0]' && r.cmds === 5, 'a def that waits on its command, called in a loop and in a part set: ' + JSON.stringify(r));
   const b = await P.run('let i = 0\nwhile true\n  i = i + 1\nend', Object.assign({}, host, { steps: 1000 }));
-  check(!b.ok && b.line === 2 && b.error === 'MORE THAN 1000 STEPS', 'a host\'s own bound stops a loop at its line: ' + b.line + ': ' + b.error);
+  check(!b.ok && b.line === 2 && b.error === 'This takes more than 1000 steps. Is there a loop that does not end?', 'a host\'s own bound stops a loop at its line: ' + b.line + ': ' + b.error);
   const d = await P.run('def f(n)\n  if n == 0\n    return 0\n  end\n  return 1 + f(n - 1)\nend\nsay f(' + (P.MAX_DEPTH - 1) + ')', host);
   check(d.ok && d.out[0] === String(P.MAX_DEPTH - 1), 'calls ' + P.MAX_DEPTH + ' deep: ' + JSON.stringify(d));
   // (the written JavaScript's own names never meet SPL's helpers: a loop's count by min() inside a second loop)
@@ -319,7 +319,7 @@ end`);
   }
   let readOnly;
   try { E.from('effect BAD\ntrackNote = 1\nend'); } catch(e) { readOnly=e; }
-  check(readOnly?.line===2 && /READ ONLY/.test(readOnly.message),'trackNote cannot overwrite the song');
+  check(readOnly?.line===2 && /READ ONLY/i.test(readOnly.message),'trackNote cannot overwrite the song');
   for (const side of [null, l.map(()=>0), rr.slice().reverse()]) {
     const ref=await S.run(E.reference(dual,l,rr,{side}),quiet);
     const js=MC.machine(dual.prog,sr,{side}).run(l,rr,[],120);
@@ -701,7 +701,7 @@ end`);
       b.L.every((x,i)=>x===Math.fround(0.25+0.5*((i+1)/137))) && r.knobUses[0].includes(4),
       'slideKnob joins targets across two whole chunks and a short tail while direct knob reads step');
     for (const code of [[['SAMPLE'],['BSLIDE',2,8,0],['END']],[['BUP',2,0,8],['BSLIDE',3,10,0],['BDOWN',0,3,20]]])
-      check(/CONTROL RAMP/.test(MC.verify({mc:4,code}).error),'reject a ramp outside the base clock');
+      check(/CONTROL RAMP/i.test(MC.verify({mc:4,code}).error),'reject a ramp outside the base clock');
   }
   {
     const r=E.from('effect SEED\nstate bits = 4294967295\nbits = nextSeed(bits)\nleft = seedNoise(bits)\nright = seedNoise(2147483648)\nend');
@@ -957,9 +957,9 @@ end`);
     });
   }),'nested line arguments retain independent channel histories');
   for (const [stmt,at,msg] of [['right = send(a, right)',13,/already written on line 12/],
-    ['if left > 0\n  right = send(b, right)\nend',14,/OUTSIDE AN IF/],
-    ['if left > 0 and send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/],
-    ['if left > 0 or send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/]]) {
+    ['if left > 0\n  right = send(b, right)\nend',14,/OUTSIDE AN IF/i],
+    ['if left > 0 and send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/i],
+    ['if left > 0 or send(b, right) > 0\n  right = 0\nend',13,/SHORT-CIRCUIT/i]]) {
     let failure;
     try { E.from([...nestedDelay,stmt,'end'].join('\n')); } catch(e) { failure=e; }
     check(failure?.line===at && msg.test(failure.message),'delay write diagnostic on caller line '+at+' for '+stmt.split('\n')[0]);
@@ -1104,12 +1104,12 @@ end`);
   check(pr.ok && pr.uses.includes('effects') && call1.f === 'effect_build' && call1.args[0].args[0].v.spl.startsWith('# a gain, written out\neffect GAIN') && pr.prog[1].k === 'say',
     'an effect block in a script: its own ENDs inside it, built by the effects library, its comments kept');
   const bad = [
-    ['effect X\n  left = "A"\nend', 2, 'NUMBERS ONLY'], ['effect X\n  song.bpm value=1\nend', 2, 'NOT IN AN EFFECT'], ['effect X\n  left = y\nend', 2, 'NO NAME Y'],
-    ['effect X\n  line d = 1\n  if left > 0\n    write(d, left)\n  end\nend', 4, 'OUTSIDE AN IF'], ['effect X\n  left = tap(q, 1)\nend', 2, 'A LINE OF THE EFFECT'],
-    ['effect X\n  left = 1\n  knob A = 2\nend', 3, 'COME FIRST'], ['effect X\n  repeat left\n  end\nend', 2, 'REPEAT IN AN EFFECT'], ['effect X\n  left = atan2(1, left)\nend', 2, 'NO ATAN2'],
-    ['effect X\n  left = (left > 0) + 1\nend', 2, 'WANTS NUMBERS'], ['effect X\n  knob A = 200\nend', 2, '0 TO 100'], ['effect X\n  line d = 30\nend', 1, 'IN ALL'],
-    ['effect X\n  knob sr = 2\nend', 2, 'A WORD OF SPL'], ['effect X\n  knob A\n  A = 1\nend', 3, 'A KNOB'], ['effect X\n  line d = 1\n  write(d, 1)\n  write(d, 2)\nend', 4, 'ONCE A SAMPLE'],
-    ['effect X\n  left = left / 0\nend', 2, 'DIVIDED BY 0'], ['effect X\n  left = f(1)\n  def f(a)\n    let b = a\n  end\nend', 3, 'ENDS IN RETURN'],
+    ['effect X\n  left = "A"\nend', 2, 'An effect is numbers only'], ['effect X\n  song.bpm value=1\nend', 2, 'Not in an effect: a command'], ['effect X\n  left = y\nend', 2, 'There is no name y'],
+    ['effect X\n  line d = 1\n  if left > 0\n    write(d, left)\n  end\nend', 4, 'Write a line outside an if or a short-circuit'], ['effect X\n  left = tap(q, 1)\nend', 2, 'TAP(LINE, SECONDS): a line of the effect\'s'],
+    ['effect X\n  left = 1\n  knob A = 2\nend', 3, 'The knobs, lines and states come first'], ['effect X\n  repeat left\n  end\nend', 2, 'Repeat in an effect: a number, 0 to 64 (it is'], ['effect X\n  left = atan2(1, left)\nend', 2, 'There is no atan2 in an effect'],
+    ['effect X\n  left = (left > 0) + 1\nend', 2, '+ wants numbers'], ['effect X\n  knob A = 200\nend', 2, 'A knob starts at 0 to 100'], ['effect X\n  line d = 30\nend', 1, 'Lines of 25.6 seconds in all at most'],
+    ['effect X\n  knob sr = 2\nend', 2, 'sr is a word of SPL\'s: another name'], ['effect X\n  knob A\n  A = 1\nend', 3, 'A is a knob: not set'], ['effect X\n  line d = 1\n  write(d, 1)\n  write(d, 2)\nend', 4, 'ONCE A SAMPLE'],
+    ['effect X\n  left = left / 0\nend', 2, 'This divides by 0'], ['effect X\n  left = f(1)\n  def f(a)\n    let b = a\n  end\nend', 3, 'A function of an effect ends in return and a'],
   ];
   for (const [src, line, want] of bad) {
     let e = null; try { E.from(src); } catch (x) { e = x; }
