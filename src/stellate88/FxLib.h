@@ -33,10 +33,10 @@ struct TapGrSink;
 namespace post { struct Report; }
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_POST, and FURNACE
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE; }
-constexpr int COUNT = INS_POST - INS_HALL16 + 2;
-inline int place(int t) { return t == INS_FURNACE ? COUNT - 1 : t - INS_HALL16; } // (where one is kept)
+// the types of this library: INS_HALL16 .. INS_POST, FURNACE and MORTAR
+inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_POST) || t == INS_FURNACE || t == INS_MORTAR; }
+constexpr int COUNT = INS_POST - INS_HALL16 + 3;
+inline int place(int t) { return t == INS_MORTAR ? COUNT - 1 : t == INS_FURNACE ? COUNT - 2 : t - INS_HALL16; } // (where one is kept)
 
 struct Fx {
     virtual ~Fx() = default;
@@ -61,6 +61,7 @@ std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
 std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
 std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
+std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units

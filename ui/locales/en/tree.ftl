@@ -1653,6 +1653,9 @@ tree-crowd = Crowd
 # Choice for Net model
 tree-crowd-piano = Crowd piano
 
+# The effect Mortar
+tree-crunch = Crunch
+
 # Track > Sound > Old converters
 tree-crush = Crush
 
@@ -5744,6 +5747,9 @@ tree-morph-to-a-point = Morph to a point
 
 # Library > Wave cubes
 tree-morph-to-here = Morph to here
+
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-mortar = Mortar
 
 # Choice for labs.mishear.line.#
 tree-moss = moss
@@ -10499,6 +10505,9 @@ tree-ukulele = Ukulele
 
 # Track > Weather
 tree-umbrella = Umbrella
+
+# The effect Mortar
+tree-under = Under
 
 # Song
 tree-undo = Undo

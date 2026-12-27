@@ -38,7 +38,7 @@ export function settings(M) {
       add('MULTIMODE DRIVE', s([55, 45, 50, 0]), ['tracks', 0, 'inserts', 0, 'p', 3], 0, 100);
       continue;
     }
-    T.params.forEach((q, i) => { if (smooth(q)) add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
+    T.params.forEach((q, i) => { if (smooth(q) && !(T.name === 'MORTAR' && [0, 7, 8, 10].includes(i))) add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
     add(`${T.name} MIX`, s(def), ['tracks', 0, 'inserts', 0, 'mix'], 0, 100);
   }
   { // SURGICAL EQ: its first band (on, a bell), and its trim

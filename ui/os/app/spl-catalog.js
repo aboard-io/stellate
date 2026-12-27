@@ -1286,6 +1286,7 @@ window.S88App.splFiles = {
     "machine-echo",
     "magnetic-tape",
     "mid-side",
+    "mortar",
     "noise-gate",
     "one-cell",
     "ota-filter",
@@ -3161,6 +3162,7 @@ window.S88App.splPaths = {
   "effects/duck": "effects/dynamics/duck",
   "effects/key-swell": "effects/dynamics/key-swell",
   "effects/look-comp": "effects/dynamics/look-comp",
+  "effects/mortar": "effects/dynamics/mortar",
   "effects/noise-gate": "effects/dynamics/noise-gate",
   "effects/pump": "effects/dynamics/pump",
   "effects/smoother": "effects/dynamics/smoother",
@@ -3825,6 +3827,12 @@ window.S88App.splMetadata = {
     "factory": "14",
     "icon": "fx:COMPRESSOR",
     "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
+  },
+  "effects/mortar": {
+    "title": "Mortar",
+    "insert": "MORTAR",
+    "icon": "fx:MORTAR",
+    "about": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick."
   },
   "effects/noise-gate": {
     "title": "Noise Gate",

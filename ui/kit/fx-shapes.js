@@ -1304,7 +1304,7 @@ function surgicalShape(face) {
 }
 
 
-const SHAPES = { furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+const SHAPES = { mortar: face => root.S88Mortar.shape(face), furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 
 const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;

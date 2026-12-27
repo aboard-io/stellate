@@ -155,3 +155,8 @@ furnace-about = Up to three stages of saturation, with a loop round them.
 furnace-stage = Stage { $n }: { $curve }
 furnace-move = Drag sideways, or use the left and right arrows, to put it in another place.
 furnace-held = Compressor { $db } dB
+
+mortar-in = In
+mortar-out = Out
+mortar-glue = Glue
+mortar-about = Drive, punch, a low note under the kick, and glue, for a whole kit.

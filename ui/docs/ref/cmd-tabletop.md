@@ -23,13 +23,16 @@ Table: Commands on this page
 | [`tabletop.finger`](#tabletop-finger) | Rests a finger on a string of a piano. |
 | [`tabletop.forget`](#tabletop-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
 | [`tabletop.from`](#tabletop-from) | Chooses whether the track's own sound is played into the Table, or only its notes. |
+| [`tabletop.gather`](#tabletop-gather) | Take away what was thrown. |
 | [`tabletop.gesture`](#tabletop-gesture) | Keeps the moves of a dial with their places in the song, so that they are made again each time. |
+| [`tabletop.hit`](#tabletop-hit) | A hammer in your hand, on an instrument. Hold longer to hit harder. |
 | [`tabletop.inTime`](#tabletop-intime) | Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars. |
 | [`tabletop.lay`](#tabletop-lay) | Lays something on a piano's strings, or stands it between them. |
 | [`tabletop.learn`](#tabletop-learn) | Pegs the wheels with one bar of a drum track. |
 | [`tabletop.level`](#tabletop-level) | Sets how loud the whole Table is. |
 | [`tabletop.lift`](#tabletop-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`tabletop.light`](#tabletop-light) | Sets how bright the lamp over the Table is. |
+| [`tabletop.mend`](#tabletop-mend) | New strings, new felt, three legs, a whole board, and paper without a tear. |
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
@@ -44,16 +47,22 @@ Table: Commands on this page
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.printAll`](#tabletop-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
 | [`tabletop.read`](#tabletop-read) | The things, the strings between them and what is not in time; with a name, the dials of that thing. |
+| [`tabletop.roll`](#tabletop-roll) | Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself. |
+| [`tabletop.scars`](#tabletop-scars) | The song begins with the piano as it is now. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
 | [`tabletop.shift`](#tabletop-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
 | [`tabletop.slide`](#tabletop-slide) | Slides a peg round its wheel, earlier or later. |
 | [`tabletop.string`](#tabletop-string) | Sets how much of the sound a string carries. |
 | [`tabletop.take`](#tabletop-take) | Takes a thing off the Table. |
+| [`tabletop.tear`](#tabletop-tear) | Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there. |
+| [`tabletop.throw`](#tabletop-throw) | Drag it over the Table and let go, or throw it. Tap: at what is chosen. |
 | [`tabletop.tie`](#tabletop-tie) | Draws a string that leads the sound of one thing into another, or a belt between two that turn. |
 | [`tabletop.turn`](#tabletop-turn) | Turns a thing where it stands. |
 | [`tabletop.unpin`](#tabletop-unpin) | Takes the peg out of a wheel at a step. |
+| [`tabletop.unroll`](#tabletop-unroll) | Take the paper out of the piano. |
 | [`tabletop.untie`](#tabletop-untie) | Takes a string or a belt off. |
 | [`tabletop.use`](#tabletop-use) | Puts [the Table](#lab:table) on a track, with a few things on it to start from. |
+| [`tabletop.wear`](#tabletop-wear) | Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board. |
 
 ## tabletop.add
 
@@ -317,6 +326,23 @@ song.tracks[0].host.state.from: was "TRACK", now "KEYS"
 
 See also: [`tabletop.choose`](cmd-tabletop.md#tabletop-choose).
 
+## tabletop.gather
+
+```text
+tabletop.gather [one=WHOLE] [t=WHOLE]
+```
+
+Take away what was thrown.
+
+Table: Arguments of tabletop.gather
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `one` | whole number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget), [`tabletop.from`](cmd-tabletop.md#tabletop-from), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.hit`](cmd-tabletop.md#tabletop-hit).
+
 ## tabletop.gesture
 
 ```text
@@ -347,6 +373,26 @@ song.tracks[0].host.state.gestures: added [[1,"SPEED",[0,20,16,80,32,20]]]
 
 See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 
+## tabletop.hit
+
+```text
+tabletop.hit slot=WHOLE [part=WHOLE] [along=NUMBER] [how=NUMBER] [t=WHOLE]
+```
+
+A hammer in your hand, on an instrument. Hold longer to hit harder.
+
+Table: Arguments of tabletop.hit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `part` | whole number | No |  |  |  |
+| `along` | number | No |  |  |  |
+| `how` | number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.gather`](cmd-tabletop.md#tabletop-gather), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.inTime`](cmd-tabletop.md#tabletop-intime), [`tabletop.lay`](cmd-tabletop.md#tabletop-lay).
+
 ## tabletop.inTime
 
 ```text
@@ -355,7 +401,7 @@ tabletop.inTime
 
 Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars.
 
-See also: [`tabletop.from`](cmd-tabletop.md#tabletop-from), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn).
+See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.hit`](cmd-tabletop.md#tabletop-hit), [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn).
 
 ## tabletop.lay
 
@@ -508,7 +554,24 @@ tabletop.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.mend`](cmd-tabletop.md#tabletop-mend), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
+
+## tabletop.mend
+
+```text
+tabletop.mend [slot=WHOLE] [t=WHOLE]
+```
+
+New strings, new felt, three legs, a whole board, and paper without a tear.
+
+Table: Arguments of tabletop.mend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.lift`](cmd-tabletop.md#tabletop-lift), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 
 ## tabletop.mic
 
@@ -916,7 +979,48 @@ Table: Arguments of tabletop.read
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number or string | No |  |  |  |
 
-See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.set`](cmd-tabletop.md#tabletop-set), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
+See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars).
+
+## tabletop.roll
+
+```text
+tabletop.roll [slot=WHOLE] [track=WHOLE] [notes=LIST] [name=TEXT] [length=NUMBER] [again=TRUE] [pedal=TRUE] [t=WHOLE]
+```
+
+Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
+
+Table: Arguments of tabletop.roll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  |  |
+| `notes` | list | No |  |  |  |
+| `name` | string | No |  |  |  |
+| `length` | number | No |  |  |  |
+| `again` | true or false | No |  |  |  |
+| `pedal` | true or false | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall), [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.scars`](cmd-tabletop.md#tabletop-scars), [`tabletop.set`](cmd-tabletop.md#tabletop-set).
+
+## tabletop.scars
+
+```text
+tabletop.scars [slot=WHOLE] [list=LIST] [t=WHOLE]
+```
+
+The song begins with the piano as it is now.
+
+Table: Arguments of tabletop.scars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  |  |
+| `list` | list | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.read`](cmd-tabletop.md#tabletop-read), [`tabletop.roll`](cmd-tabletop.md#tabletop-roll), [`tabletop.set`](cmd-tabletop.md#tabletop-set), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
 
 ## tabletop.set
 
@@ -1072,6 +1176,49 @@ song.tracks[0].host.state.chosen: was 1, now -1
 
 See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add).
 
+## tabletop.tear
+
+```text
+tabletop.tear slot=WHOLE at=NUMBER [key=WHOLE] [size=NUMBER] [t=WHOLE]
+```
+
+Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
+
+Table: Arguments of tabletop.tear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `at` | number | Yes |  |  |  |
+| `key` | whole number | No |  |  |  |
+| `size` | number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.string`](cmd-tabletop.md#tabletop-string), [`tabletop.take`](cmd-tabletop.md#tabletop-take), [`tabletop.throw`](cmd-tabletop.md#tabletop-throw), [`tabletop.tie`](cmd-tabletop.md#tabletop-tie).
+
+## tabletop.throw
+
+```text
+tabletop.throw what=TEXT [slot=WHOLE|TEXT] [to=LIST] [from=LIST] [way=LIST] [one=WHOLE] [lies=LIST] [t=WHOLE]
+```
+
+Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+
+Table: Arguments of tabletop.throw
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `what` | string | Yes |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
+| `to` | list | No |  |  |  |
+| `from` | list | No |  |  |  |
+| `way` | list | No |  |  |  |
+| `one` | whole number | No |  |  |  |
+| `lies` | list | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.take`](cmd-tabletop.md#tabletop-take), [`tabletop.tear`](cmd-tabletop.md#tabletop-tear), [`tabletop.tie`](cmd-tabletop.md#tabletop-tie), [`tabletop.turn`](cmd-tabletop.md#tabletop-turn).
+
 ## tabletop.tie
 
 ```text
@@ -1163,6 +1310,23 @@ song.tracks[0].host.state.things[1].pins length: was 4, now 3
 
 See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin), [`tabletop.pins`](cmd-tabletop.md#tabletop-pins).
 
+## tabletop.unroll
+
+```text
+tabletop.unroll slot=WHOLE [t=WHOLE]
+```
+
+Take the paper out of the piano.
+
+Table: Arguments of tabletop.unroll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.turn`](cmd-tabletop.md#tabletop-turn), [`tabletop.unpin`](cmd-tabletop.md#tabletop-unpin), [`tabletop.untie`](cmd-tabletop.md#tabletop-untie), [`tabletop.use`](cmd-tabletop.md#tabletop-use).
+
 ## tabletop.untie
 
 ```text
@@ -1218,3 +1382,23 @@ song.tracks[0].host: added a map
 ```
 
 See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.off`](cmd-tabletop.md#tabletop-off).
+
+## tabletop.wear
+
+```text
+tabletop.wear slot=WHOLE what=TEXT [which=WHOLE] [how=NUMBER] [t=WHOLE]
+```
+
+Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+
+Table: Arguments of tabletop.wear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `what` | string | Yes |  |  |  |
+| `which` | whole number | No |  |  |  |
+| `how` | number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.untie`](cmd-tabletop.md#tabletop-untie), [`tabletop.use`](cmd-tabletop.md#tabletop-use).

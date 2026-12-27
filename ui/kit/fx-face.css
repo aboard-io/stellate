@@ -254,3 +254,23 @@
 .fn-grip[hidden], .fn-head[hidden], .fn-tabs [hidden], .ff-c[hidden] { display: none !important }
 @media (max-width: 720px) { .ff:has(.fn-tabs) .ff-main { padding-inline: 12px } .ff:has(.fn-tabs) .ff-pic { height: 380px } .fn-tabs { gap: 3px } .pl .fn-tabs button { font-size: 14px; padding: 0 3px } .pl .fn-head { padding: 0 6px } }
 @container face (max-height: 520px) and (min-width: 720px) { .ff:has(.fn-tabs) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .fn-tabs { margin: 6px 0 } .fn-always { margin-top: 0 } }
+
+/* ---- MORTAR (ui/kit/fx-mortar.js): what is held is blue, and nothing else on it is that blue */
+/* (Listen says that it sounds: one word is enough) */
+.ff:has(.mo-parts):has(.ff-listen[aria-pressed=true]) .ff-word { visibility: hidden }
+.fs-mortar .fs-grip i { border-color: var(--blue, #1d5bff) } .fs-mortar .fs-came { fill-opacity: .75 }
+.fs .mo-own { stroke: var(--f); stroke-width: 1.5; stroke-opacity: .5; stroke-dasharray: 1 4; stroke-linecap: round; fill: none } .fs .mo-takes { fill: #dfe3e4 } .fs .mo-took { fill: var(--f) }
+.ff:has(.mo-parts) .ff-main { flex: 1 1 100% } .ff:has(.mo-parts) .ff-pic { height: clamp(260px, 40dvh, 420px) }
+.mo-parts { flex: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 18px; margin-top: 12px }
+.mo-parts section { grid-column: span 4; min-width: 0 } .mo-parts h3 { margin: 0 0 3px; font-size: 14px; font-weight: 700 }
+.mo-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; align-items: start } .mo-set .ff-c { min-width: 0 }
+/* (Glue's switch stands in its heading, which is its name) */
+.mo-glue { position: relative } .mo-glue h3 { line-height: var(--tap) } .mo-glue .mo-set > :first-child { position: absolute; top: 0; right: 0 } .mo-glue .mo-set > :first-child .ff-name { display: none } .mo-glue .mo-set > :last-child { grid-column: 1 / -1 }
+/* (its three words say what Kind is; on a phone it has a row, and its name) */
+.mo-parts > :first-child .pick .ff-name span { display: none }
+@media (max-width: 720px) { .ff:has(.mo-parts) .ff-main { padding-inline: 12px } .ff:has(.mo-parts) .ff-pic { height: 264px } .mo-parts section { grid-column: 1 / -1 } .mo-set { column-gap: 3px } .mo-set .ff-c { font-size: 14px }
+  .mo-parts > :is(:nth-child(-n+2), :nth-child(5)) .ff-c { grid-column: 1 / -1 } .mo-parts > :first-child .pick .ff-name span { display: inline } }
+@container face (max-height: 520px) and (min-width: 720px) { .ff:has(.mo-parts) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .mo-parts { margin-top: 0; grid-template-columns: 1fr; gap: 4px }
+  /* (a part's name stands before its row, so that Out and Mix are in sight) */
+  .mo-parts section { grid-column: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 6px } .mo-parts h3 { margin: 0; line-height: 36px } .mo-set { gap: 4px 6px }
+  .mo-glue h3 { line-height: 36px } .mo-glue .mo-set > :first-child { position: static } .mo-glue .mo-set > :last-child { grid-column: auto } }
