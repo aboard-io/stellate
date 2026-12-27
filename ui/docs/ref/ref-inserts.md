@@ -1796,6 +1796,94 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.key`](cmd-insert.md#insert-key).
 
+## FURNACE
+
+Drag up anywhere on a curve to drive it harder, and sideways to make it lopsided. Joined says how the three stages meet: one, in a row, in parallel, by bands, middle and sides, a stage in the feedback, or an echo. Drag a stage's name to put it in another place. The line under the curves is the loop: drag up for more feedback and sideways for its time. Over 100 percent it howls, never louder than Held at. Choose a part by its number or name to see its settings. Even loudness keeps the level while the amount goes up.
+
+Table: Controls of FURNACE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **DRIVE** | 0 to 100 | 25 | How hard the sound goes in. |
+| **TONE** | 0 to 100 | 50 | Tilt it towards the top or the bottom before the curves. |
+| **PIVOT** | 0 to 100 | 59 | Where the tilt turns. |
+| **TILT BACK** | 0 to 100 | 0 | Undo the tilt after the curves. Off at 0, on at 100. |
+| **JOINED** | 0 to 100 | 0 | How the stages are joined. One, In a row, Parallel, Bands, Mid/side, Feedback or Echo at 0, 17, 33, 50, 67, 83 or 100. |
+| **ORDER** | 0 to 100 | 0 | Which stage stands first. 1 2 3, 1 3 2, 2 1 3, 2 3 1, 3 1 2 or 3 2 1 at 0, 20, 40, 60, 80 or 100. |
+| **BALANCE** | 0 to 100 | 50 | From the first stage to the last. |
+| **LOW ENDS** | 0 to 100 | 43 | The crossover from low to mid. |
+| **HIGH STARTS** | 0 to 100 | 43 | The crossover from mid to high. |
+| **STAGE 1** | 0 to 100 | 100 | Turn the stage on or off. Off at 0, on at 100. |
+| **CURVE 1** | 0 to 100 | 8 | What bends the sound. Soft, Tape, Valve, Diode, Hard, Fold, Half rec, Full rec, Poly, Bits, Noise, Glass or Fractal at 0, 8, 17, 25, 33, 42, 50, 58, 67, 75, 83, 92 or 100. |
+| **AMOUNT 1** | 0 to 100 | 17 | How hard the curve is driven. |
+| **LEAN 1** | 0 to 100 | 50 | Off the middle: even harmonics (bias). |
+| **LEVEL 1** | 0 to 100 | 50 | How loud the stage comes out. |
+| **FILTER 1** | 0 to 100 | 0 | The filter of the stage. None, Low, Band, High, Notch, Bell, Morph, Comb, Resample or Smear at 0, 11, 22, 33, 44, 56, 67, 78, 89 or 100. |
+| **PLACE 1** | 0 to 100 | 0 | The filter before the curve, or after it. Before or After at 0 or 100. |
+| **FREQUENCY 1** | 0 to 100 | 70 | Where the filter sits. |
+| **RESONANCE 1** | 0 to 100 | 20 | How sharp it is. How long a comb rings. |
+| **MORPH 1** | 0 to 100 | 50 | From low, through band, to high. A comb's damping. |
+| **BELL 1** | 0 to 100 | 50 | The bell's lift or cut. |
+| **STAGE 2** | 0 to 100 | 100 | Turn the stage on or off. Off at 0, on at 100. |
+| **CURVE 2** | 0 to 100 | 17 | What bends the sound. Soft, Tape, Valve, Diode, Hard, Fold, Half rec, Full rec, Poly, Bits, Noise, Glass or Fractal at 0, 8, 17, 25, 33, 42, 50, 58, 67, 75, 83, 92 or 100. |
+| **AMOUNT 2** | 0 to 100 | 20 | How hard the curve is driven. |
+| **LEAN 2** | 0 to 100 | 50 | Off the middle: even harmonics (bias). |
+| **LEVEL 2** | 0 to 100 | 50 | How loud the stage comes out. |
+| **FILTER 2** | 0 to 100 | 0 | The filter of the stage. None, Low, Band, High, Notch, Bell, Morph, Comb, Resample or Smear at 0, 11, 22, 33, 44, 56, 67, 78, 89 or 100. |
+| **PLACE 2** | 0 to 100 | 0 | The filter before the curve, or after it. Before or After at 0 or 100. |
+| **FREQUENCY 2** | 0 to 100 | 70 | Where the filter sits. |
+| **RESONANCE 2** | 0 to 100 | 20 | How sharp it is. How long a comb rings. |
+| **MORPH 2** | 0 to 100 | 50 | From low, through band, to high. A comb's damping. |
+| **BELL 2** | 0 to 100 | 50 | The bell's lift or cut. |
+| **STAGE 3** | 0 to 100 | 100 | Turn the stage on or off. Off at 0, on at 100. |
+| **CURVE 3** | 0 to 100 | 0 | What bends the sound. Soft, Tape, Valve, Diode, Hard, Fold, Half rec, Full rec, Poly, Bits, Noise, Glass or Fractal at 0, 8, 17, 25, 33, 42, 50, 58, 67, 75, 83, 92 or 100. |
+| **AMOUNT 3** | 0 to 100 | 20 | How hard the curve is driven. |
+| **LEAN 3** | 0 to 100 | 50 | Off the middle: even harmonics (bias). |
+| **LEVEL 3** | 0 to 100 | 50 | How loud the stage comes out. |
+| **FILTER 3** | 0 to 100 | 0 | The filter of the stage. None, Low, Band, High, Notch, Bell, Morph, Comb, Resample or Smear at 0, 11, 22, 33, 44, 56, 67, 78, 89 or 100. |
+| **PLACE 3** | 0 to 100 | 100 | The filter before the curve, or after it. Before or After at 0 or 100. |
+| **FREQUENCY 3** | 0 to 100 | 80 | Where the filter sits. |
+| **RESONANCE 3** | 0 to 100 | 20 | How sharp it is. How long a comb rings. |
+| **MORPH 3** | 0 to 100 | 50 | From low, through band, to high. A comb's damping. |
+| **BELL 3** | 0 to 100 | 50 | The bell's lift or cut. |
+| **FEEDBACK** | 0 to 100 | 0 | How much comes back round. It howls from 100. |
+| **LOOP TIME** | 0 to 100 | 0 | Free, in time with the song, on a note, or on the notes the track plays. Free, In time, A note or Played at 0, 33, 67 or 100. |
+| **TIME** | 0 to 100 | 70 | How long it takes to come round. |
+| **LENGTH** | 0 to 100 | 54 | How long it takes to come round, in notes. 1/32 T, 1/32, 1/32 dot, 1/16 T, 1/16, 1/16 dot, 1/8 T, 1/8, 1/8 dot, 1/4 T, 1/4, 1/4 dot, 1/2 T or 1/2 at 0, 8, 15, 23, 31, 38, 46, 54, 62, 69, 77, 85, 92 or 100. |
+| **NOTE** | 0 to 100 | 50 | The note it rings at. |
+| **LOOP FROM** | 0 to 100 | 35 | Takes the low end out of what comes back. |
+| **LOOP TO** | 0 to 100 | 70 | Takes the top off what comes back. |
+| **TURNED OVER** | 0 to 100 | 0 | What comes back is upside down. Off at 0, on at 100. |
+| **DIES AWAY** | 0 to 100 | 100 | The loop closes when the sound stops. Off at 0, on at 100. |
+| **CLOSES UNDER** | 0 to 100 | 40 | How quiet the sound must be for the loop to close. |
+| **DIES IN** | 0 to 100 | 50 | How long the loop takes to close. |
+| **HELD AT** | 0 to 100 | 70 | The loudest a howl can get. |
+| **FOLLOW AMOUNT** | 0 to 100 | 50 | How far a loud sound turns every amount up or down. |
+| **FOLLOW FILTER** | 0 to 100 | 50 | How far a loud sound moves every filter. |
+| **FOLLOW ATTACK** | 0 to 100 | 50 | How fast it follows a sound that grows. |
+| **FOLLOW RELEASE** | 0 to 100 | 50 | How fast it lets go. |
+| **LISTEN FROM** | 0 to 100 | 0 | It follows only what is above this. |
+| **LISTEN TO** | 0 to 100 | 100 | It follows only what is below this. |
+| **THRESHOLD** | 0 to 100 | 60 | Where the compressor starts. |
+| **RATIO** | 0 to 100 | 0 | How hard it holds. 1:1 is off. |
+| **ATTACK** | 0 to 100 | 60 | How fast it holds. |
+| **RELEASE** | 0 to 100 | 60 | How fast it lets go. |
+| **IGNORE BELOW** | 0 to 100 | 30 | The compressor does not hear below this. |
+| **OUTPUT** | 0 to 100 | 50 | How loud it comes out. |
+| **SAFE CLIP** | 0 to 100 | 100 | Never over 0 dB. Off at 0, on at 100. |
+| **EVEN LOUDNESS** | 0 to 100 | 100 | More amount is not simply louder. Off at 0, on at 100. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="FURNACE"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`insert.param`](cmd-insert.md#insert-param).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

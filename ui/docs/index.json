@@ -3199,6 +3199,10 @@
     "text": "The same again"
    },
    {
+    "id": "every-fourth-bar",
+    "text": "Every fourth bar"
+   },
+   {
     "id": "sections",
     "text": "Sections"
    },
@@ -3213,6 +3217,10 @@
    {
     "id": "sounds",
     "text": "Sounds"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
    }
   ]
  },
@@ -19406,7 +19414,7 @@
   "group": "Commands",
   "number": "7.131",
   "path": "ref/cmd-song",
-  "cells": 45,
+  "cells": 46,
   "heads": [
    {
     "id": "disk-delete",
@@ -19523,6 +19531,10 @@
    {
     "id": "song-key",
     "text": "song.key"
+   },
+   {
+    "id": "song-line",
+    "text": "song.line"
    },
    {
     "id": "song-load",
@@ -24042,7 +24054,7 @@
   "group": "Reference Tables",
   "number": "9.14",
   "path": "ref/ref-inserts",
-  "cells": 68,
+  "cells": 69,
   "heads": [
    {
     "id": "trance-gate",
@@ -24315,6 +24327,10 @@
    {
     "id": "surgical-eq",
     "text": "SURGICAL EQ"
+   },
+   {
+    "id": "furnace",
+    "text": "FURNACE"
    },
    {
     "id": "related-topics",

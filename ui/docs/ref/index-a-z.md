@@ -445,6 +445,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors while loading libraries](../spl-errors.md#errors-while-loading-libraries), Error messages
 - [EUCLID](ref-mangles.md#euclid), Mangles
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
+- [Every fourth bar](../one-line.md#every-fourth-bar), A song in one line
 - [EXCITER](ref-inserts.md#exciter), Insert effects
 - [Expectations](../spl-tests.md#expectations), Tests
 - [Experimental](ref-filters.md#experimental), Filters
@@ -536,6 +537,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
 - [Functions that call themselves](../spl-functions.md#functions-that-call-themselves), Functions
 - [Functions that run commands](../spl-functions.md#functions-that-run-commands), Functions
+- [FURNACE](ref-inserts.md#furnace), Insert effects
 - [FUZZ](ref-inserts.md#fuzz), Insert effects
 
 ## G

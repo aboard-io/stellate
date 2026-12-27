@@ -1,3 +1,3 @@
 # @title Only maths
 # @about Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.
-song.line name="Only maths" text="Dpen 120 AA;kalimba:t*5%12x(bits(t)%2);marimba:t%7*2x(prime(t));drums:k(3,8) h(fib(t%32))"
+song.line name="Only maths" text="Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))"

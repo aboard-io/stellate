@@ -4168,13 +4168,6 @@
    ]
   },
   {
-   "id": "1023ac3a32",
-   "text": "F 168 3/4 AABA <0514>;up:0;comp:.[2,4][2,4];violin:424|7_6 / 9_7|5[67]8",
-   "at": [
-    "lines/waltz:3 song.line text="
-   ]
-  },
-  {
    "id": "102523d967",
    "text": "Block dissolve",
    "at": [
@@ -7149,13 +7142,6 @@
    "text": "Now take the edge off. Bring the high part down to 4000 Hz or less.",
    "at": [
     "studios/sound-near:15 setting(ask)"
-   ]
-  },
-  {
-   "id": "1bf6491b31",
-   "text": "Dhij 60;drone:[0,4];tanpura:4770;flute:<0 1 2 1>",
-   "at": [
-    "lines/drone:3 song.line text="
    ]
   },
   {
@@ -20020,6 +20006,13 @@
    ]
   },
   {
+   "id": "4a3d6ff14b",
+   "text": "Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2",
+   "at": [
+    "lines/drone:3 song.line text="
+   ]
+  },
+  {
    "id": "4a4756763b",
    "text": "MATRIX 1003 ENVELOPES",
    "at": [
@@ -22093,13 +22086,6 @@
    ]
   },
   {
-   "id": "52270a5faf",
-   "text": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9;lofi:k90 s08 hA;vibes:t*4%7x(5,16)",
-   "at": [
-    "lines/lofi:3 song.line text="
-   ]
-  },
-  {
    "id": "5227b67773",
    "text": "Put a song's sections in order and hear why the chorus lands",
    "at": [
@@ -23516,13 +23502,6 @@
    "text": "Dm C#m F Dm F F E C",
    "at": [
     "scores/bach-contrapunctus-1:19 map:text"
-   ]
-  },
-  {
-   "id": "56f7075c38",
-   "text": "C 92 AAB;organ:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7",
-   "at": [
-    "lines/fugue:3 song.line text="
    ]
   },
   {
@@ -28771,13 +28750,6 @@
    ]
   },
   {
-   "id": "69caf62019",
-   "text": "Fm 132 AaAA;stab:[0,2,4]x(3,16) cut30..90;bass:0x2;drums:k8 c08 h2",
-   "at": [
-    "lines/techno:3 song.line text="
-   ]
-  },
-  {
    "id": "69d7d20910",
    "text": "How much the bridge gives: the strings pass their ring between them",
    "at": [
@@ -29744,6 +29716,13 @@
     "theory/carlos-gamma:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6d12d39de4",
+   "text": "Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_",
+   "at": [
+    "lines/lofi:3 song.line text="
+   ]
   },
   {
    "id": "6d19297cfd",
@@ -30799,13 +30778,6 @@
    ]
   },
   {
-   "id": "70a7f0218e",
-   "text": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16);flute:4.67|8_64",
-   "at": [
-    "lines/samba:3 song.line text="
-   ]
-  },
-  {
    "id": "70aa97d5c7",
    "text": "Wasla",
    "at": [
@@ -30847,6 +30819,13 @@
    "text": "Every note once",
    "at": [
     "studios/chance-row:11 counting(goal)"
+   ]
+  },
+  {
+   "id": "70d66d6577",
+   "text": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))",
+   "at": [
+    "lines/maths:3 song.line text="
    ]
   },
   {
@@ -31447,13 +31426,6 @@
    "text": "Whose turn is it?",
    "at": [
     "studios/form-montuno:16 tapping_starts(goal)"
-   ]
-  },
-  {
-   "id": "72d7e38430",
-   "text": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2);marimba:t%7*2x(prime(t));drums:k(3,8) h(fib(t%32))",
-   "at": [
-    "lines/maths:3 song.line text="
    ]
   },
   {
@@ -39008,6 +38980,13 @@
    ]
   },
   {
+   "id": "8e7b155b37",
+   "text": "Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)",
+   "at": [
+    "lines/blues:3 song.line text="
+   ]
+  },
+  {
    "id": "8e7bd2af5f",
    "text": "Organum that meets: two voices start on one note, open to a fourth and close again.",
    "at": [
@@ -42206,13 +42185,6 @@
    "text": "Wrap the X axis if you’d like a sound to keep changing in one direction. You can travel from the last wave back to the first without retracing all the sounds you’ve just heard.",
    "at": [
     "studios/cubes:24 because(why)"
-   ]
-  },
-  {
-   "id": "9975254fe1",
-   "text": "Cpel 100 AA;saron:1312|4310;kenong:4x08;vibes:t*3%5x8;gamelan:k(1,64) s08",
-   "at": [
-    "lines/gamelan:3 song.line text="
    ]
   },
   {
@@ -47627,6 +47599,13 @@
    "max": 180
   },
   {
+   "id": "adcc2371b8",
+   "text": "F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8",
+   "at": [
+    "lines/waltz:3 song.line text="
+   ]
+  },
+  {
    "id": "add1260875",
    "text": "Shorten the first part",
    "at": [
@@ -48302,13 +48281,6 @@
    "text": "Listen to one voice and move each note to the nearest one in the scale.",
    "at": [
     "effects/pitch-fix:6 about"
-   ]
-  },
-  {
-   "id": "b0013d9028",
-   "text": "Amix 96 <000033004304> swing66 AA;up:0245;comp:[2b,6]x2;sax:4[67]2b0|.;jazz:k8 b(3,8)",
-   "at": [
-    "lines/blues:3 song.line text="
    ]
   },
   {
@@ -50138,13 +50110,6 @@
     "racks/hundred-orbit:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "b6c57004ab",
-   "text": "Fm 168 aAAA <0053>;breaks:kA030 s0949 hA;reese:0;pad:[0,2,4]",
-   "at": [
-    "lines/jungle:3 song.line text="
-   ]
   },
   {
    "id": "b6c615f4e5",
@@ -54025,13 +53990,6 @@
    "max": 104
   },
   {
-   "id": "c4de973984",
-   "text": "Am 126 AAaA;acid:0702041 xDB !9 ^2 cut20..85;drums:k8 c08 h2",
-   "at": [
-    "lines/acid:3 song.line text="
-   ]
-  },
-  {
    "id": "c4dee34a1a",
    "text": "This is frequency modulation, or FM. INDEX sets how far the frequency varies during each cycle.",
    "at": [
@@ -55438,6 +55396,13 @@
    ]
   },
   {
+   "id": "c9f998dd7d",
+   "text": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)",
+   "at": [
+    "lines/gamelan:3 song.line text="
+   ]
+  },
+  {
    "id": "c9ff9c6f91",
    "text": "A waltz that nobody wrote alone.",
    "at": [
@@ -55470,6 +55435,13 @@
    "text": "How hard the lips close: smooth to brassy",
    "at": [
     "instruments/tromborgan:15 control(tip)"
+   ]
+  },
+  {
+   "id": "ca22298600",
+   "text": "Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/techno:3 song.line text="
    ]
   },
   {
@@ -63411,6 +63383,13 @@
    "max": 180
   },
   {
+   "id": "e69de6f1aa",
+   "text": "C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7",
+   "at": [
+    "lines/fugue:3 song.line text="
+   ]
+  },
+  {
    "id": "e69e55f912",
    "text": "Out of step",
    "at": [
@@ -68507,6 +68486,13 @@
    ]
   },
   {
+   "id": "f94b40a307",
+   "text": "G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]",
+   "at": [
+    "lines/samba:3 song.line text="
+   ]
+  },
+  {
    "id": "f9542cbd7b",
    "text": "Say ONE two three, ONE two three. Each group is a triplet.",
    "at": [
@@ -68809,13 +68795,6 @@
    "at": [
     "studios/chords-two-five:17 filling(goal)",
     "studios/rhythm-bell:14 turning(goal)"
-   ]
-  },
-  {
-   "id": "fa2ceb4963",
-   "text": "Am 144 AaAA <0030>;bass:04742xA38;skank:[0,2,4]x2 echo60;drums:k08 r02 hA;clarinet:.|.|4764x(2,16)",
-   "at": [
-    "lines/dub:3 song.line text="
    ]
   },
   {
@@ -69165,6 +69144,13 @@
    "text": "Choose the version with a rhyme on beat 3 as well.",
    "at": [
     "studios/words-flow:14 choosing(ask)"
+   ]
+  },
+  {
+   "id": "fb62347cbe",
+   "text": "Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)",
+   "at": [
+    "lines/dub:3 song.line text="
    ]
   },
   {
@@ -69711,6 +69697,13 @@
    ]
   },
   {
+   "id": "fd4d467c5d",
+   "text": "Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F",
+   "at": [
+    "lines/acid:3 song.line text="
+   ]
+  },
+  {
    "id": "fd50c6db42",
    "text": "save_path: ",
    "at": [
@@ -70160,6 +70153,13 @@
    "text": "Trigger each step",
    "at": [
     "studios/cabinet:90 step(goal)"
+   ]
+  },
+  {
+   "id": "ff0d8a7d8b",
+   "text": "Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]",
+   "at": [
+    "lines/jungle:3 song.line text="
    ]
   },
   {

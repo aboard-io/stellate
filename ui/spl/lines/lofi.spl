@@ -1,3 +1,3 @@
 # @title Lo-fi
 # @about Four seventh chords and drums that lean back.
-song.line name="Lo-fi" text="Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9;lofi:k90 s08 hA;vibes:t*4%7x(5,16)"
+song.line name="Lo-fi" text="Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_"

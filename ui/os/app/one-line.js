@@ -93,7 +93,7 @@ const build = (r, name) => {
   s.scenes = scenes; s.sections = sections; return s;
 };
 /** what a line made, for whoever shows it: each part, its notes over the whole song @param {any} r */
-const made = r => ({ bars: r.bars, bar: r.cx.bar, sections: r.sections.map((/** @type {any} */ x) => ({ name: x.name, at: x.at, bars: x.bars })), parts: r.tracks.map((/** @type {any} */ t) => ({ name: title(t.name), text: t.voice ? '' : t.name + ':' + t.text, sound: t.sound.rec.name, drum: !!t.sound.kit, notes: t.secs.flatMap((/** @type {any} */ x, /** @type {number} */ k) => x.notes.map((/** @type {any} */ n) => ({ s: n.s + r.sections[k].at * r.cx.bar, n: n.n, l: n.l, a: n.a || 0 }))) })) });
+const made = r => ({ bars: r.bars, bar: r.cx.bar, sections: r.sections.map((/** @type {any} */ x) => ({ name: x.name, at: x.at, bars: x.bars })), parts: r.tracks.map((/** @type {any} */ t) => ({ name: title(t.name), text: t.voice ? '' : t.all + ':' + t.text, sound: t.sound.rec.name, drum: !!t.sound.kit, notes: t.secs.flatMap((/** @type {any} */ x, /** @type {number} */ k) => x.notes.map((/** @type {any} */ n) => ({ s: n.s + r.sections[k].at * r.cx.bar, n: n.n, l: n.l, a: n.a || 0 }))) })) });
 /** a line put in the song, one Undo; playing, it takes over at the next bar. It throws what is wrong, or gives what it made @param {string} text @param {string} [name] */
 const put = async (text, name) => {
   await ready(); const r = read(text); if (!r.ok) throw fail(r.error, r.word);
