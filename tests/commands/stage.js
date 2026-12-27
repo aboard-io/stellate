@@ -77,5 +77,13 @@ module.exports = (H, assert) => {
       C.exec('stage.on'); assert(await C.exec('track.freeze', { t: k })); C.exec('stage.on'); assert(!tr(k).freeze); // (off, they do not; on again, they do)
     } finally { A.printTake = media; }
   };
+  T['stage: a preset sets the level of the stage by the places, once, and a drag leaves it'] = () => {
+    const level = () => M.song.stage.level, t = A.stage.strips()[0].t, heard = [];
+    C.exec('stage.preset', { id: 'quartet' }); const first = level(); assert(first > 50, 'who stands further off is lifted: ' + first);
+    C.exec('stage.place', { t, x: 0, depth: 100 }); eq(level(), first); C.act('track.level', { t }, 20); eq(level(), first);
+    Doc.undo(); Doc.undo();
+    for (const id of Object.keys(A.stage.PRESETS)) { C.exec('stage.preset', { id }); heard.push(level()); }
+    C.exec('stage.preset', { id: 'quartet' }); assert(Math.abs(level() - first) < 0.5, 'round them all and back again: ' + [first, ...heard, level()]);
+  };
   return T;
 };

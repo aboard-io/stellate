@@ -11254,6 +11254,8 @@ stage-ear = Listener
 stage-ear-tip = How far from the stage you listen
 stage-mix = Amount
 stage-mix-tip = How strongly the places are heard. At 0 each sound has its pan and nothing else
+stage-level = Level
+stage-level-tip = How loud the stage is. The places set it so that a song stays as loud as it was
 stage-place = Put at a place
 stage-place-tip = Put a sound at a place: x from -100 left to 100 right, depth from 0 front to 100 back
 stage-depth = Depth
@@ -11280,6 +11282,7 @@ stage-lane-size = Stage size
 stage-lane-walls = Stage walls
 stage-lane-ear = Stage listener
 stage-lane-mix = Stage amount
+stage-lane-level = Stage level
 `,
 `synthbook-legend-battery = Battery
 synthbook-legend-chain-ring = Chain ring
