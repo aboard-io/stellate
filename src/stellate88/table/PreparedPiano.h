@@ -54,7 +54,7 @@ public:
     }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
-        float hears[STEP], loud = w.dial(D::LOUD);
+        float hears[STEP] = {}, loud = w.dial(D::LOUD);
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
         s.play(out.l[0], out.r[0], n, hears);
         for (int i = 0; i < n; ++i) { out.l[0][i] *= loud; out.r[0][i] *= loud; }

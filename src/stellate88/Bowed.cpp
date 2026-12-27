@@ -193,6 +193,7 @@ struct String {
     float lastVel;
     float br;                         // the wave at an open bridge, read a sample early
     float leaves;                     // how fast a lifted bow goes, a sample
+    float eased;                      // half a millisecond, samples (AtBridge)
     float turn;                       // what is left of the string's motion as the bow turns
     float stays;                      // how much of its speed a bow let go loses before it is off, 0 none .. 1 all
     bool lifts;                       // it goes while it is still moving
@@ -378,6 +379,7 @@ void start(Mem m, const Ctl& c) {
     s.rosin.s = c.seed | 1u;
     s.lastNote = -1;
     s.smoothing = float(1 / (.004 * c.sr));
+    s.eased = float(.0005 * c.sr);
     s.bridgeRate = float(1 - s88m::exp(-6.28318530718 * 950 / c.sr));
     s.corner = float(1 - s88m::exp(-6.28318530718 * 1600 / c.sr));
     s.settling = float(1 / (.045 * c.sr));
@@ -410,6 +412,15 @@ double onString(const String& s, const float* neck, const float* bridge) {
     for (int i = 1; i <= int(s.bridge); ++i) { const double x = bridge[(s.w - i) & (HALF - 1)]; e += x * x; }
     return e;
 }
+// What is changed all along a sounding string in one sample must leave the bridge as it was, or the jump there is a tick. How much of
+// a change waits, by how many samples of the wave's way round there are to the bridge: all of it there, none half a millisecond off
+struct AtBridge {
+    double bridge, neck, far;
+    AtBridge(const String& s) : bridge(s.bridge), neck(s.neck - s.bridge), far(std::min(double(s.eased), .25 * s.neck)) {}
+    float near(double d) const { return d >= far ? 0.f : .5f + .5f * s88m::cos(3.1415927f * float(std::max(0., d) / far)); }
+    float toBridge(int i) const { return near(bridge - i); }                        // a sample of the bow's side of it
+    float toNut(int i) const { return near(std::min(double(i), bridge + neck - i)); } // one of the other: just gone from it, or next but one there
+};
 float tick(Mem m, float pm) {
     String& s = state<String>(m);
     float* neck = m.buf;
@@ -429,9 +440,9 @@ float tick(Mem m, float pm) {
     const double had = m.put ? onString(s, neck, bridge) : 0;
     // The bow turns: the old corner is let go as the hairs come to rest, and the body rings on.
     if (s.envT > 0 && s.caught && s.speed * s.direction < 0 && s.vel * s.direction <= .015f && s.force > 0) {
-        for (int i = 0; i <= int(s.bridge) + 1; i++) bridge[(s.w - 1 - i) & (HALF - 1)] *= s.turn;
-        for (int i = 0; i <= int(neckDelay) + 1; i++) neck[(s.w - 1 - i) & (HALF - 1)] *= s.turn;
-        s.lp *= s.turn;
+        const AtBridge wait(s);
+        for (int i = 0; i <= int(s.bridge) + 1; i++) bridge[(s.w - 1 - i) & (HALF - 1)] *= s.turn + (1 - s.turn) * wait.toBridge(i);
+        for (int i = 0; i <= int(neckDelay) + 1; i++) neck[(s.w - 1 - i) & (HALF - 1)] *= s.turn + (1 - s.turn) * wait.toNut(i);
         s.caught = false;
     }
     // The first grip: part of the travelling corner a settled bow keeps going, its edge as round as the string will leave it,
@@ -446,10 +457,12 @@ float tick(Mem m, float pm) {
         const float height = first * s.speed / s.contact;
         s.ear.begin(s.neck);
         const float edge = 1.f / float(1 + 2 / (1 - s.pole));
+        const AtBridge wait(s);
+        const float sounds = s.br != 0 ? 1.f : 0.f; // (a string at rest is taken as it always was)
         for (int i = 0; i <= int(s.bridge); ++i)
-            bridge[(s.w - 1 - i) & (HALF - 1)] += height * float(.5 - i / s.neck) * std::min(1.f, float(i + .5) * edge);
+            bridge[(s.w - 1 - i) & (HALF - 1)] += height * float(.5 - i / s.neck) * std::min(1.f, float(i + .5) * edge) * (1 - sounds * wait.toBridge(i));
         for (int i = 0; i <= int(neckDelay); ++i)
-            neck[(s.w - 1 - i) & (HALF - 1)] += height * float((i + s.bridge) / s.neck - .5) * std::min(1.f, float(neckDelay - i + .5) * edge);
+            neck[(s.w - 1 - i) & (HALF - 1)] += height * float((i + s.bridge) / s.neck - .5) * std::min(1.f, float(neckDelay - i + .5) * edge) * (1 - sounds * wait.toNut(i));
         s.vel = s.speed;
         s.envS = first;
     }

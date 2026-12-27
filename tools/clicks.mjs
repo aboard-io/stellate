@@ -75,11 +75,11 @@ export async function heard(song, { secs = rounds(song), seen = new Map(), track
         const place = Math.floor(at % round * 2);
         if (!edge.has(place)) {
           const alone = only(song, (i, n, p) => i === t && near(n, p));
-          edge.set(place, alone.tracks[t].patterns.some((/** @type {any} */ p) => p.notes.length) ? edges(await play(alone, Math.min(secs, c.at + 1))) : null);
+          edge.set(place, alone.tracks[t].patterns.some((/** @type {any} */ p) => p.notes.length) ? edges(await play(alone, secs)) : null);
         }
-        const e = edge.get(place), ms = Math.round(c.at * 1000);
-        let high = 0;
-        if (e) for (let q = ms; q > 0; q -= Math.round(round * step * 1000)) high = Math.max(high, ...e.p.slice(Math.max(0, q - 8), q + 9));
+        const e = edge.get(place), all = round * step;
+        let high = 0; // (in every round: a player's strokes are not alike)
+        if (e) for (let q = c.at % all; q < secs; q += all) high = Math.max(high, ...e.p.slice(Math.max(0, Math.round(q * 1000) - 8), Math.round(q * 1000) + 9));
         if (high * OWN >= c.high) ++was.own; else was.clicks.push(c);
       }
       seen.set(key, was);
