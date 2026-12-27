@@ -12,11 +12,15 @@
     },
     "mix": {
       "jobs": "A rough mix, the bass and the pad out of the way of the kick, a voice in a space, and the mix as it was before",
-      "play": ["tools/compose/mixing.cjs"]
+      "play": ["tools/compose/mixing.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Mix this song: a rough balance, the bass out of the way of the kick, the voice in a space, a little movement across the stereo field. Then change your mind about one thing, and compare with the mix as it was."
     },
     "sound": {
       "jobs": "Find a sound and make it fit, set it moving with an LFO, keep it and come back to it",
-      "play": ["tools/compose/sounding.cjs"]
+      "play": ["tools/compose/sounding.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Find a warm sound for the PAD in the library, change it to fit under the voice, make its filter move slowly with an LFO in time with the song, then less far, and keep it as your own."
     }
   },
   "wanted": {

@@ -249,7 +249,7 @@ A.kickOf = (s, but = -1) => {
   return null;
 };
 /** what a sound is to make room for: the track that was said, or else the kick @param {CommandCtx} c @param {CommandArgs} a @returns {CommandArgs & {key: number}} */
-const roomKey = (c, a) => ({ ...a, ...(a.key == null && A.kickOf(c.s, a.t ?? c.t)) });
+const roomKey = (c, a) => /** @type {any} */ ({ ...a, ...(a.key == null && A.kickOf(c.s, a.t ?? c.t)) });
 // ---- room for a voice that sings words (docs/SINGER.md, "With a band"). Two wide bells on each part that plays chords or a
 // tune, where a word's vowels and its consonants are told apart. They go down only while the voice sings, and only that much
 const VOICE_ROOM = [{ hz: 2500, q: 0.5, db: -4 }, { hz: 800, q: 0.7, db: -3 }];
