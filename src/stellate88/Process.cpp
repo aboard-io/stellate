@@ -110,6 +110,12 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_GRP_FBLOOP:
         if (b >= 0 && b < numGroups) S.groups[size_t(b)].fbLoop = std::clamp(int(std::lround(x)), 0, 100);
         break;
+    case MIX_GRP_VCA:
+        if (b >= 0 && b < numGroups) S.groups[size_t(b)].vca = clampf(x, 0.f, 200.f);
+        break;
+    case MIX_GRP_EQ:
+        if (b >= 0 && b < numGroups) applyEq(S.groups[size_t(b)].eq);
+        break;
     case MIX_GRP_MUTE:
         if (b >= 0 && b < numGroups) S.groups[size_t(b)].mute = x != 0.f ? 1 : 0;
         break;
@@ -302,7 +308,7 @@ void Engine::runCommand(const Command& c) {
         break;
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::SetMix:
-        if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
+        if (cur != nullptr && !turning.turn(cur->song, { c.a, c.b, c.c, c.d }, c.x, sampleClock, sr)) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x); // (Turning.h)
         if (cur != nullptr && c.a == MIX_SWING && playing) singAgain();
         break;
     case Command::InsertListen:
@@ -1731,7 +1737,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         continue; // The fixed bank has no sends. Their delay lines were never prepared.
 #endif
         FxSlotProc* const unit = fx[k].get(); // (none for a slot that is off)
-        if (unit != nullptr) { unit->set(slot, bpm); unit->setClock(clk.pos16, clk.inc16); unit->setCtx(&songCtx); }
+        KnobRamp& kr = fxRamp[k];
+        if (unit != nullptr) {
+            if (fxRampFor[k] != slot.type) { fxRampFor[k] = slot.type; kr.have = false; } // (another program: its knobs are its own)
+            float to[KnobRamp::KNOBS] = { slot.p[0], slot.p[1], slot.p[2], slot.p[3] };
+            unsigned steps = 0;
+            for (int q = 0; q < 4; ++q) steps |= unsigned(fxKnobSteps(slot.type, q)) << q;
+            kr.begin(to, steps);
+            if (!kr.moving || ran[k]) unit->set(slot, bpm);
+            unit->setClock(clk.pos16, clk.inc16); unit->setCtx(&songCtx);
+        } else kr.have = false;
         if (slot.type == FX_OFF || unit == nullptr || ran[k]) {
             if (slot.type == FX_OFF && tapBank.fxWatched(k))
                 tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], nullptr, nullptr, n, nullptr, nullptr);
@@ -1739,7 +1754,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         float* fr = fl + maxBlock;
-        unit->process(sl[k], sr2[k], fl, fr, n);
+        if (!kr.moving) unit->process(sl[k], sr2[k], fl, fr, n);
+        else for (int i0 = 0; i0 < n; i0 += KnobRamp::PIECE) { // (its knobs are on their way: a few samples at a time)
+            const int m = std::min(int(KnobRamp::PIECE), n - i0);
+            for (int q = 0; q < 4; ++q) slot.p[q] = kr.at(q, i0 + m, n);
+            FxCtx here = songCtx;
+            here.pos16 += clk.inc16 * i0;
+            unit->set(slot, bpm); unit->setClock(clk.pos16 + clk.inc16 * i0, clk.inc16); unit->setCtx(&here);
+            unit->process(sl[k] + i0, sr2[k] + i0, fl + i0, fr + i0, m);
+            unit->setCtx(&songCtx);
+        }
+        kr.end();
         if (caught(fl, fr, n)) { unit->reset(); ++st.healed; }
         if (tapBank.fxWatched(k))
             tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], fl, fr, n, nullptr, nullptr);
@@ -2053,6 +2078,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
+    turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays

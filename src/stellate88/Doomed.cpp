@@ -35,6 +35,7 @@ void Doomed::reset() {
     wMid.clear();
     wHp.reset();
     wHz = -1;
+    wKa = -1;
     dkG = 1;
     for (auto& l : crowd) { l.on = false; l.f1.reset(); l.f2.reset(); }
     lastBar = -1;
@@ -198,20 +199,27 @@ void Doomed::mail(const float* p, float* L, float* R, int n, const FxCtx& c, flo
 // much (its power into the side: the stereo level as it was). WIDTH 100: 95% of the mid moved, so the mono sum is 13 dB
 // down. MONO: the two sides summed, as a cable feed hears it.
 void Doomed::wider(const float* p, float* L, float* R, int n, float wt, float& wet) {
-    const float a = 0.95f * u01(p[0]), ka = std::sqrt(1 - a), kb = std::sqrt(a);
-    const double d = (1 + 29 * u01(p[1])) * sr / 1000;
+    const float a = 0.95f * u01(p[0]);
+    const float ka1 = std::sqrt(1 - a), kb1 = std::sqrt(a);
+    const double d1 = (1 + 29 * u01(p[1])) * sr / 1000;
+    // (a width or a time on its way goes there sample by sample: one that jumped, clicked)
+    if (wKa < 0) { wKa = ka1; wKb = kb1; wD = d1; }
+    const float da = (ka1 - wKa) / float(n), db = (kb1 - wKb) / float(n);
+    const double dd = (d1 - wD) / n;
     const bool mono = pick(p[2], 2) == 1;
     const float hz = 40 + 360 * u01(p[3]);
     if (hz != wHz) { wHp.highpass(hz, 0.7071, sr); wHz = hz; }
     for (int i = 0; i < n; ++i) {
         const float m = 0.5f * (L[i] + R[i]), s = 0.5f * (L[i] - R[i]);
         wMid.push(m);
-        const float m2 = m * ka, s2 = s + kb * wHp.run(wMid.tap(d), 0);
+        const float g = float(i + 1), ka = da != 0 ? wKa + da * g : ka1, kb = db != 0 ? wKb + db * g : kb1;
+        const float m2 = m * ka, s2 = s + kb * wHp.run(wMid.tap(dd != 0 ? wD + dd * (i + 1) : d1), 0);
         const float yl = mono ? m2 : m2 + s2, yr = mono ? m2 : m2 - s2;
         wet += (wt - wet) * wk;
         L[i] += (yl - L[i]) * wet;
         R[i] += (yr - R[i]) * wet;
     }
+    wKa = ka1; wKb = kb1; wD = d1;
 }
 
 // ============================================================================ SPONSOR DUCK
