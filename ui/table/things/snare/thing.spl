@@ -16,6 +16,11 @@ thing snare v1
   stands 84 46 88
   weighs 5000
   of springSteel
+  # a stick's end in a hand that rolls, and the skin that it meets: nothing else does
+  body stick
+    part sphere 0 0 -0.55 0.55 of beech
+  body head
+    part cylinder 0 0 70 18.9 2 of polyester
   solid cylinder 0 -1 0 21.3 60
   solid cylinder 0 0 57.4 19.6 17.8 of maplePly
   solid box -14 14 59 4.4 4.4 9

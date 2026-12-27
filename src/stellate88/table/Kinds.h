@@ -192,7 +192,7 @@ inline const Kind KIND[KINDS] = {
       slide_of, nullptr, 0, false, true },
     { "snare", dials::snare::LIST, 10, 84.f, 46.f, 88.f, 5000.f, 1, 1,
       snare_parts, 7, []() -> Thing* { return new Snare(); }, {}, {},
-      snare_of, nullptr, 0, false, false },
+      snare_of, forms::snare::LIST, 2, true, false },
     { "springdrum", dials::springdrum::LIST, 7, 46.f, 20.f, 20.f, 1700.f, 1, 1,
       springdrum_parts, 4, []() -> Thing* { return new Springdrum(); }, {}, {},
       springdrum_of, nullptr, 0, false, false },

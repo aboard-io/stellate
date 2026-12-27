@@ -815,6 +815,19 @@ namespace piano {
         { "hammer", hammer, 2, 0, nullptr, 0, 0x0ull, false },
     };
 }
+namespace snare {
+    enum { STICK, HEAD };
+    inline const Part stick[] = {
+        { { Solid::SPHERE, 0.f, 0.f, -0.55f, 0.55f }, Of::BEECH },
+    };
+    inline const Part head[] = {
+        { { Solid::CYLINDER, 0.f, 0.f, 70.f, 18.9f, 2.f }, Of::POLYESTER },
+    };
+    inline const Form LIST[] = {
+        { "stick", stick, 1 },
+        { "head", head, 1 },
+    };
+}
 namespace sticks {
     enum { BEAD };
     inline const Part bead[] = {
