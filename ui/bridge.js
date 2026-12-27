@@ -437,8 +437,9 @@ const alike = (x, y) => {
   if (x === y) return true;
   if (!x || !y || typeof x !== 'object' || typeof y !== 'object' || Array.isArray(x) !== Array.isArray(y)) return false;
   if (Array.isArray(x)) return x.length === y.length && x.every((v, i) => alike(v, y[i]));
-  const has = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k] !== undefined), ky = has(y);
-  return has(x).length === ky.length && ky.every(k => alike(x[k], y[k]));
+  for (const k in x) if (x[k] !== undefined && !alike(x[k], y[k])) return false;
+  for (const k in y) if (y[k] !== undefined && x[k] === undefined) return false;
+  return true;
 };
 /** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b) => {

@@ -498,11 +498,15 @@ function parts(ppb, began, small) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
+/** where the picture of a row is, and how large */
+const seat = (cv, from, long, rh, plain) => {
+  g.seat(cv, long, plain ? 0.5 : rh, plain ? rh - 1 : rh);
+  cv.style.left = from + 'px';
+};
 /** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on */
 function paper(cv, from, long, ppb, rh, plain) {
   // (nothing but the bars: one line of them, and the browser draws it as high as the row. It is the same all the way down)
-  const c = g.sized(cv, long, plain ? 0.5 : rh), end = from + long;
-  if (plain) cv.style.height = rh - 1 + 'px';
+  const c = g.sized(cv, long, plain ? 0.5 : rh, plain ? rh - 1 : rh), end = from + long;
   cv.style.left = from + 'px';
   c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
@@ -551,19 +555,20 @@ function draw(cv, t, from, long, ppb, rh) {
   c.globalAlpha = 1;
 }
 /** what is pressed on a track: its clips, and in a part where it has none, the place where one can be */
-function cells(t, ppb, began) {
+/** (their places are in bars, --bar px each: a zoom moves them all, and makes none) */
+function cells(t, began) {
   const tr = S().tracks[t], held = U.mark?.t === t && !U.bus ? U.mark : null, seen = new Map(), list = hand.clips(t);
   const own = list.map(c => {
     const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
     seen.set(c.k, i + 1);
     return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on || hand.among(c)), 'data-main': on ? '' : null,
       'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
-      style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
+      style: { left: `calc(var(--bar) * ${c.from})`, width: `max(4px, calc(var(--bar) * ${c.to - c.from} - 1px))` }, ...hand.hears(c, () => openClip(c), on) });
   });
   const none = S().sections.map((q, k) => k).filter(k => !list.some(c => c.to > began[k] + 1e-6 && c.from < began[k] + g.secBars(S().sections[k]) - 1e-6)).map(k => {
     const on = !!held && held.at === began[k];
     return h('button', { type: 'button', class: 'cell empty', 'data-k': `c${k}.${t}`, 'aria-pressed': String(on), 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: 'empty', pattern: '' }),
-      style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
+      style: { left: `calc(var(--bar) * ${began[k]})`, width: `calc(var(--bar) * ${g.secBars(S().sections[k])} - 1px)` },
       // (with a key held the place is only chosen, for a paste. A track of recordings has no notes to begin)
       onclick: e => { if (tr.mode === 4 || e.metaKey || e.ctrlKey || e.shiftKey) chooseCell(k, t); else if (g.patAt(k, t) < 0) fillCell(k, t); },
       ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); cellMenu(e.currentTarget, k, t); } }, on ? '+' : '');
@@ -612,7 +617,7 @@ const headFrom = (t, small, all) => {
 };
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
-  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 72 : 60, began = g.starts();
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), heading = small ? HEAD.small : HEAD.big, rh = small ? 72 : 60, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6, rest = restOf(s), dense = devicePixelRatio;
   if (!views.has(box)) views.set(box, newView());
   const view = views.get(box), { rows, surface } = view, heads = [], lanes = [];
@@ -638,14 +643,18 @@ function arrange(box) {
   };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const room = box.clientWidth - headWide(box), more = beside(room), at = U.from * ppb;
+  const room = box.clientWidth - heading, more = beside(room), at = U.from * ppb;
   /** the pictures: what each is made from, and what draws it from one place in the song on, so many px */
   const pictures = new Map(), hits = [];
   const covers = x => x >= view.from && (x + room <= view.to || view.to >= wide);
-  const windowAt = x => wide <= room + 2 * more ? [0, wide] : [Math.round(clamp(x - more, 0, wide - room)), Math.round(Math.min(wide, x + room + more))];
+  const windowAt = (x, more) => wide <= room + 2 * more ? [0, wide] : [Math.round(clamp(x - more, 0, wide - room)), Math.round(Math.min(wide, x + room + more))];
   const show = x => {
-    if (!(view.ppb === ppb && view.wide === wide && view.room === room && covers(x))) [view.from, view.to] = windowAt(x);
+    // (while a hand zooms, each picture is seen for one frame: less of it is drawn beside what is seen)
+    if (!(view.ppb === ppb && view.wide === wide && view.room === room)) [view.from, view.to] = windowAt(x, Math.min(more, 200));
+    else if (!covers(x)) [view.from, view.to] = windowAt(x, more);
     Object.assign(view, { ppb, wide, room });
+    // (all have their size before the first is drawn: a word on a picture has the browser lay the page out, if anything on it is another size)
+    for (const { cv, plain } of pictures.values()) seat(cv, view.from, view.to - view.from, rh, plain);
     for (const [id, { cv, of, draw }] of pictures) kept(rows, id, [cv, view.from, view.to, ppb, rh, dense, ...of], () => { draw(view.from, view.to - view.from); return cv; });
     hits.forEach(draw => draw(view.from, view.to - view.from));
   };
@@ -653,10 +662,10 @@ function arrange(box) {
     const marked = g.marks.has(t), own = kept(rows, 'row' + t, [marked], () => { const cv = h('canvas'); return { cv, row: h('div', { class: 'track', 'data-t': t }, cv) }; }), { row, cv } = own;
     const held = U.mark?.t === t && !U.bus ? U.mark : null;
     P.fill(row, [cv, ...marked ? kept(rows, 'marks' + t, [rest, tr, tr.mute, ppb, rh, held?.i, hand.withIt(t), g.marks.free(t), W.S88DawClips.picture.come], () => g.marks.clips(t, ppb, rh))
-      : kept(rows, 'cells' + t, [rest, tr, ppb, wide, held?.at, hand.withIt(t)], () => cells(t, ppb, began))]);
+      : kept(rows, 'cells' + t, [rest, tr, held?.at, hand.withIt(t)], () => cells(t, began))]);
     heads.push(kept(rows, 'head' + t, headFrom(t, small, rest), () => head(t, small)));
     lanes.push(row);
-    pictures.set('picture' + t, { cv, of: [rest, tr, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
+    pictures.set('picture' + t, { cv, plain: marked, of: [rest, tr, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
     if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, hits);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
@@ -668,11 +677,12 @@ function arrange(box) {
     const id = q.dataset.bus, { row, cv } = kept(rows, 'row' + id, [], () => { const cv = h('canvas', { 'aria-hidden': 'true' }); return { cv, row: h('div', { class: 'track bus', 'data-row': id }, cv) }; });
     heads.push(q);
     lanes.push(row);
-    pictures.set('picture' + id, { cv, of: [rest], draw: (from, long) => paper(cv, from, long, ppb, rh, true) });
+    pictures.set('picture' + id, { cv, plain: true, of: [rest], draw: (from, long) => paper(cv, from, long, ppb, rh, true) });
   }
   view.arr.className = 'arr' + (small ? ' small' : '');
   view.arr.style.setProperty('--rh', rh + 'px');
-  view.arr.style.setProperty('--heads', headWide(box) + 'px');
+  view.right.style.setProperty('--bar', ppb + 'px');
+  view.arr.style.setProperty('--heads', heading + 'px');
   view.right.style.width = wide + AFTER + 'px';
   P.fill(view.left, heads);
   P.fill(view.right, [...lanes, view.line]);
