@@ -75,6 +75,11 @@ module.exports = (H, assert) => {
     const undone = f => { f(); C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.automation), was); assert.strictEqual(window.S88Doc.history.length, n); };
     undone(() => { C.exec('section.move', { k: 1, to: 0 }); assert.deepStrictEqual(at(0, 4, 8, 12, 16, 20), [0.2, 0.5, 0.2, 0.2, 0.8, 0.8]); });
     undone(() => { C.exec('section.move', { k: 1, to: 3, copy: true }); assert.strictEqual(M.song.sections.length, 4); assert.deepStrictEqual(at(4, 12, 20, 24, 28, 32), [0.2, 0.5, 0.8, 0.2, 0.5, 0.8]); });
+    // (a jump into the next part stays between them: a copy at the end of the song has none of it)
+    undone(() => { C.exec('section.move', { k: 0, to: 2 }); assert.deepStrictEqual(at(4, 12, 16, 24), [0.5, 0.8, 0.2, 0.2]); });
+    C.exec('auto.points', { id: M.song.automation[0].id, points: [[0, 0.8], [7.75, 0.8], [8, 0.2], [24, 0.2]].map(([bar, val]) => ({ bar, val })) });
+    C.exec('section.move', { k: 0, to: 3, copy: true }); assert.deepStrictEqual(at(4, 12, 23, 24, 31.75, 32), [0.8, 0.2, 0.2, 0.8, 0.8, 0.8]);
+    C.exec('edit.undo'); C.exec('edit.undo');
     undone(() => { C.exec('section.bars', { k: 0, bars: 12 }); assert.deepStrictEqual(at(4, 12, 16, 20, 24), [0.2, 0.2, 0.5, 0.8, 0.8]); });
     undone(() => { C.exec('section.remove', { k: 1 }); assert.deepStrictEqual(at(4, 8, 12), [0.2, 0.8, 0.8]); });
     // (one that is level stays the two points it was)

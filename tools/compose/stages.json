@@ -12,11 +12,15 @@
     },
     "arrange": {
       "jobs": "Turn an eight-bar loop into a whole song; move the chorus; make a drop",
-      "play": ["tools/compose/arrange.cjs"]
+      "play": ["tools/compose/arrange.cjs", "tools/compose/club.cjs"],
+      "guest": "tools/compose/song-guest.cjs",
+      "ask": "You are a producer at a new music program. Turn its eight-bar loop into a whole song of 48 to 72 bars, with parts that have names, tracks that rest where it helps, and a change into each chorus. Then change your mind: move one part, and make another twice as long. Use the hand first, as at the screen, and commands where it can't."
     },
     "automation": {
       "jobs": "Open a filter over eight bars, then draw it again differently",
-      "play": ["tools/compose/automation.cjs"]
+      "play": ["tools/compose/automation.cjs"],
+      "guest": "tools/compose/song-guest.cjs",
+      "ask": "You are a producer at a new music program. Make its loop three parts of eight bars. Open the filter of the keys over the second one, and dip the drums in its last bar. Then change your mind: the filter stays shut for six bars and opens fast, and the same comes again before one more chorus at the end. Use the hand first, as at the screen, and commands where it can't."
     }
   },
   "wanted": {

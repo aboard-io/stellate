@@ -7,7 +7,7 @@ const fs = require('fs'), { onLoop, parts, seconds } = require('./song-jobs.cjs'
 const NAMES = ['Drums', 'Bass', 'Keys', 'Lead'];
 const HAND = {
   'hand.part': 'Drag a part along the ruler: { k, to, copy? }. copy: with Alt held, so that the first one stays',
-  'hand.partMenu': 'Open the menu of a part and choose a line of it: { k, choose }. Without choose it says what is in it',
+  'hand.partMenu': 'Open the menu of a part and choose a line of it: { k, choose, then?, text? }. Without choose it says what is in it. then: a line of the menu that opens next, such as a transition. text: what is typed, for Rename',
   'hand.partEnd': 'Drag the end of a part: { k, bars }',
   'hand.add': 'The plus after the last part: the last part again, to vary',
   'hand.clip': 'Press a clip or an empty place, or several clips with Shift: { t, bar } or { list: [[t, bar], ...] }',
@@ -37,17 +37,18 @@ const OF = /^(section\.(add|copy|ghost|move|remove|bars|transition|autoTx|unlink
   }
   const { steps } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const start = k => window.S88Edits.sectionStart(d.song(), k), menu = a => { if (a.choose) return d.pick(a.choose); const l = d.items(); d.shut(); return { ok: true, said: l.join(', ') }; };
-  const point = a => { const p = d.laneRows().find(q => q.id === a.id)?.el.at.points().find(q => Math.abs(q.bar - a.bar) < 0.13); if (!p) throw Error(`There is no point at bar ${a.bar} of ${a.id}`); return { lane: a.id, bar: p.bar, val: p.val }; };
+  const point = a => { const p = d.laneRows().find(q => q.id === line(a.id))?.el.at.points().find(q => Math.abs(q.bar - a.bar) < 0.13); if (!p) throw Error(`There is no point at bar ${a.bar} of ${a.id}`); return { lane: a.id, bar: p.bar, val: p.val }; };
+  const line = id => { const l = (d.song().automation || []).map(q => q.id); if (!l.includes(id)) throw Error(`There is no line ${id}: ${l.join(', ') || 'none yet'}`); return id; };
   const does = {
     'hand.part': a => d.rule({ part: a.k }, { bar: start(a.copy || a.to < a.k ? a.to : a.to + 1), parts: true }, a.copy ? { alt: true } : undefined),
-    'hand.partMenu': a => { if (a.choose) return inMenu(d, a.k, a.choose); d.hand.rest('ruler', { part: a.k }); d.pause(); return menu(a); },
+    'hand.partMenu': a => { if (!d.song().sections[a.k]) throw Error(`There is no part ${a.k}`); if (a.choose) { const r = inMenu(d, a.k, a.choose); return a.text && r.ok ? d.type(a.text) : a.then && r.ok ? d.pick(a.then) : r; } d.hand.rest('ruler', { part: a.k }); d.pause(); return menu(a); },
     'hand.partEnd': a => d.rule({ part: a.k, end: true }, { bar: start(a.k) + a.bars, parts: true }), 'hand.add': () => d.press('addsec'),
-    'hand.clip': a => (a.list || [[a.t, a.bar]]).map(([t, bar], i) => d.at({ t, bar, on: 30 }, i ? { shift: true } : undefined)).at(-1), 'hand.key': a => (d.key(a.key), { ok: true }),
+    'hand.clip': a => (a.list || [[a.t, a.bar]]).map(([t, bar], i) => d.at({ t, bar, on: 30 }, i ? { shift: true } : undefined)).map(r => (r.ok ? { ok: true, said: 'chosen' } : r)).at(-1), 'hand.key': a => (d.key(a.key), { ok: true }),
     'hand.drag': a => d.drag({ t: a.t, bar: a.bar, on: 30 }, { t: a.toT ?? a.t, bar: a.to, on: 30 }, a.copy ? { alt: true } : undefined),
     'hand.clipEnd': a => d.drag({ t: a.t, bar: a.bar, end: a.end }, { t: a.t, bar: a.to }), 'hand.clipMenu': a => { d.rest('song', { t: a.t, bar: a.bar, on: 30 }); return menu(a); },
-    'hand.lane': a => { d.press(`tr${a.t}.lanes`); if (!d.items().length) d.press(`tr${a.t}.addlane`); return menu(a); },
-    'hand.point': a => d.at({ lane: a.id, bar: a.bar, val: a.val }), 'hand.pointTo': a => d.drag(point(a), { lane: a.id, bar: a.to[0], val: a.to[1] }), 'hand.pointOut': a => d.twice(point(a)),
-    'hand.laneMenu': a => { d.press('lane.' + a.id); return menu(a); },
+    'hand.lane': a => { d.press(`tr${a.t}.lanes`); if (!d.items().length) d.press(`tr${a.t}.addlane`); const r = menu(a), l = d.song().automation?.at(-1); return a.choose && r.ok && l ? { ok: true, said: 'the line ' + l.id } : r; },
+    'hand.point': a => d.at({ lane: line(a.id), bar: a.bar, val: a.val }), 'hand.pointTo': a => d.drag(point(a), { lane: a.id, bar: a.to[0], val: a.to[1] }), 'hand.pointOut': a => d.twice(point(a)),
+    'hand.laneMenu': a => { d.press('lane.' + line(a.id)); return menu(a); },
   };
   let bad = 0, changed = 0, i = 0;
   for (const [id, args = {}] of steps) {

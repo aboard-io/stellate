@@ -120,8 +120,8 @@ function joined(list) {
   for (const p of list) { const l = out[out.length - 1]; if (l && !!l.blank === !!p.blank && (p.blank || l.a + l.len === p.a)) l.len += p.len; else out.push({ ...p }); }
   return out;
 }
-/** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean) => void} f */
-function each(list, f) { let at = 0; list.forEach((p, i) => { f(p, at, i === list.length - 1); at += p.len; }); return at; }
+/** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean, i: number) => void} f */
+function each(list, f) { let at = 0; list.forEach((p, i) => { f(p, at, i === list.length - 1, i); at += p.len; }); return at; }
 
 /** [beginning, highest place, ...] and the end: a cut begins a phrase, unless one begins within half a beat
  *  @param {number[]} flat @param {Piece[]} list */
@@ -200,17 +200,20 @@ function line(points, list, end) {
   };
   const at = (/** @type {number} */ bar) => ({ val: Math.round(value(bar) * 1000) / 1000, curve: 'linear' });
   let was = 0;
-  const all = each(list, (p, start, final) => {
-    const a = p.a / 16, b = a + p.len / 16, to = start / 16 - a, next = list[list.indexOf(p) + 1], ends = final || next?.blank;
+  const all = each(list, (p, start, final, i) => {
+    const a = p.a / 16, b = a + p.len / 16, to = start / 16 - a;
+    // (a line arrives where its part ends; where it jumps there, the jump is the next part's)
+    const jumps = b < end && old.some(q => q.bar === b) && old.some(q => q.bar < b && q.bar >= b - STEP);
+    const ends = (final || list[i + 1]?.blank) && !jumps;
     if (p.blank) { put(start / 16, at(was), true); return; }
-    was = b;
+    was = ends ? b : b - STEP;
     const inside = old.filter(q => q.bar >= a && (ends ? q.bar <= b : q.bar < b));
     if (inside[0]?.bar !== a) put(start / 16, at(a), true);
     for (const q of inside) put(q.bar + to, { ...q, ...((q.bar === 0 || q.bar === end) && { cut: true }) });
     if (!ends) put(b - STEP + to, at(b - STEP), true);
   }) / 16;
   // (a line that went to the end of the song still does)
-  if (last.bar >= end - STEP) put(all, at(list[list.length - 1].blank ? was : (p => (p.a + p.len) / 16)(list[list.length - 1])), true);
+  if (last.bar >= end - STEP) put(all, at(was), true);
   for (let i = out.length - 2; i > 0; --i) {
     const [x, y, z] = [out[i - 1], out[i], out[i + 1]];
     if (y.cut && Math.abs(x.val + (z.val - x.val) * (y.bar - x.bar) / (z.bar - x.bar) - y.val) < FLAT) out.splice(i, 1);

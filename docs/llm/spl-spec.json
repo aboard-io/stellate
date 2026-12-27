@@ -2796,6 +2796,7 @@
     "auto.preset": [
       "id",
       "kind",
+      "k",
       "value"
     ],
     "auto.rec": [
@@ -2804,6 +2805,11 @@
     ],
     "auto.remove": [
       "id",
+      "value"
+    ],
+    "auto.repeat": [
+      "id",
+      "k",
       "value"
     ],
     "auto.show": [

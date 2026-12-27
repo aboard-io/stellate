@@ -316,7 +316,7 @@ C.defs('arrange', [
   { id: 'section.transition', args: { k: 'int', mode: 'str', steps: 'list?', source: 'str?' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : 'NO TRANSITION', icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
     when: (c, a) => hasSec(c, a) && (a.steps !== undefined ? validScore(a) : !a.mode || M.REMIX_MODES.includes(String(a.mode))),
     whyNot: 'Use a short uppercase name and 1 to 16 steps. Each needs a chip operation and 1 to 16 parts. AUTO and SPLICER play alone.',
-    tip: (c, a) => a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
+    tip: (c, a) => a.k == null ? 'How this section leads into the next' : a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
     gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
     run: (c, a) => {
       const next = { length: '1 BAR', mix: 100, seed: 1 + (a.k | 0), ...c.s.sections[a.k].transition, mode: String(a.mode) };

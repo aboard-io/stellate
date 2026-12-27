@@ -1,7 +1,7 @@
 // ARRANGING, REHEARSED: an eight-bar loop is made a whole song, the chorus is moved, a drop is made, and each time the mind is changed.
 // The hand goes the shortest way that the page has. node tools/compose/arrange.cjs    VERBOSE=1 JOB=drop WIDE=390
 'use strict';
-const { missing, parts, rehearse } = require('./song-jobs.cjs');
+const { missing, rehearse } = require('./song-jobs.cjs');
 /** the menu of a part: a right click, or a finger that rests on it */
 function partMenu(d, k) { d.hand.reach('ruler', { part: k }); d.hand.rest('ruler', { part: k }); d.pause(); }
 const inMenu = (d, k, words) => { partMenu(d, k); return d.pick(words); };
@@ -63,7 +63,7 @@ const whole = d => [
 ];
 /** a song that is there already @param {[string, number, string][]} l */
 function given(d, l) {
-  const { E } = require('./song-jobs.cjs'), s = d.M.song, tracks = 'DBKL', ids = {};
+  const s = d.M.song, tracks = 'DBKL', ids = {};
   const next = window.S88Ops.clone(s);
   next.tracks.forEach(tr => { tr.patterns = tr.patterns.slice(0, 1); });
   next.scenes = []; next.sections = [];
@@ -74,7 +74,6 @@ function given(d, l) {
   d.C.exec('song.load', { song: next, fresh: true });
   Object.assign(d.U, { k: 0, mark: null, from: 0, zoom: 1 });
   d.pause(); d.redraw(); d.hand.clear();
-  void E;
 }
 const STOOD = [['INTRO', 4, 'DK'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['VERSE', 8, 'DBK'], ['BRIDGE', 8, 'K'], ['OUTRO', 4, 'K']];
 const chorus = d => {
@@ -113,4 +112,3 @@ const drop = d => {
 };
 module.exports = { again, given, long, inMenu, move, name, partMenu, without };
 if (require.main === module) rehearse([['a loop made a song', whole], ['the chorus moved', chorus], ['a drop', drop]], __filename).then(() => process.exit(0));
-void parts;

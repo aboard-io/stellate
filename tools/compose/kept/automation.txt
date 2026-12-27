@@ -1,8 +1,10 @@
 1440 by 900, a mouse
-  a filter opened           done     motions   6  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel  2255    8 s
+  a filter opened           done     motions   4  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel   711    5 s
     the mind changed        done     motions   4  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   130    3 s
-    the second verse too    done     motions   7  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   257    5 s
+    the second verse too    done     motions   3  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel   544    5 s
+    the verse goes first    done     motions   1  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   227    2 s
 390 by 844, a finger
-  a filter opened           done     motions   8  menus  2  typed 0  switches   3  scrolls  1  idle  2  refused 0  travel  1383   10 s
-    the mind changed        done     motions   7  menus  0  typed 0  switches   0  scrolls  2  idle  0  refused 0  travel   366    5 s
-    the second verse too    done     motions  13  menus  0  typed 0  switches   0  scrolls  6  idle  0  refused 0  travel   681    9 s
+  a filter opened           done     motions   5  menus  2  typed 0  switches   3  scrolls  0  idle  2  refused 0  travel   714    7 s
+    the mind changed        done     motions   5  menus  0  typed 0  switches   0  scrolls  0  idle  0  refused 0  travel   162    4 s
+    the second verse too    done     motions   3  menus  1  typed 0  switches   2  scrolls  0  idle  1  refused 0  travel   438    4 s
+    the verse goes first    done     motions   3  menus  0  typed 0  switches   1  scrolls  1  idle  0  refused 0  travel   147    4 s
