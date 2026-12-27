@@ -25,7 +25,7 @@ int main() {
     };
     is(loud(20) > 1.2 * loud(8), "more blows than places are not lost", loud(20), loud(8));
 
-    // a bar struck twice within one step. The first begins at sample 9 and no sooner, whichever is told first; and one that never began leaves no tail
+    // a bar struck twice within one step. The first begins at sample 9 and no sooner, whichever is told first; and the tail of one whose place was taken begins when it would have
     const auto first = [&](float a, float b_, int slots) {
         Played p; p.prepare(48000, slots);
         Played::Blow q; q.hard = 1; q.when = a; p.strike(s88::kind::STRUCK_MARIMBA, 5, 60, 1, q, 11);
@@ -36,7 +36,7 @@ int main() {
     };
     is(first(9, 12, 4) >= 9, "struck twice in one step, the first begins in its time", first(9, 12, 4));
     is(first(12, 9, 4) >= 9 && first(12, 9, 4) < 12, "and the sooner one is not cut off by the later", first(12, 9, 4));
-    is(first(9, 12, 1) >= 12, "a place taken before its sound began has no tail", first(9, 12, 1));
+    is(first(9, 12, 1) >= 9, "a place taken before its sound began: its tail begins no sooner", first(9, 12, 1));
 
     // a bar with no tube under it does not get one when the slide is moved
     const auto ring = [&](bool bare) {

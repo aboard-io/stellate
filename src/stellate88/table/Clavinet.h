@@ -103,9 +103,9 @@ private:
         for (Voice& v : voices) if (v.key == i && !v.goes) { if (v.wait > wait) after = v.wait; else { v.goes = true; v.last = wait; } } // (its string is taken by the later stroke)
         for (Voice& v : voices) if (v.key < 0) { to = &v; break; }
         if (!to) for (Voice& v : voices) if (!to || (v.goes && !to->goes) || (v.goes == to->goes && !down(v.key) && down(to->key)) || (v.goes == to->goes && down(v.key) == down(to->key) && v.born < to->born)) to = &v;
-        if (to->key >= 0 && to->wait <= 0 && to->fade > 1e-3f) { // (its place is taken: what it still had dies away beside the new one)
+        if (to->key >= 0 && to->fade > 1e-3f) { // (its place is taken: what it still had dies away beside the new one)
             Voice& v = *to; const kind::Ctl c = ctl(v, !v.open && down(v.key));
-            tails.take(0, [&](int n) { if (n % STEP == 0) model().block({ v.buf, v.st }, c); return model().tick({ v.buf, v.st }, 0) * v.fade * v.loud * v.even; });
+            tails.take(0, [&](int n) { if ((n -= v.wait) < 0) return 0.f; if (n % STEP == 0) model().block({ v.buf, v.st }, c); return model().tick({ v.buf, v.st }, 0) * v.fade * v.loud * v.even; });
         }
         std::memset(to->st, 0, sizeof to->st);
         std::memset(to->buf, 0, sizeof to->buf);

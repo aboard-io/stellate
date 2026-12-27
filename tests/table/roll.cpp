@@ -35,6 +35,15 @@ int main() {
         Player p({ { 1, 2, 0.3f, 60 }, { 1, 1, 0.9f, 60 }, { 1, 3, 0.5f, 60 }, { 2, 0.5f, 1, 60 }, { 6, 1, 0.4f, 60 } }); p.go(int(3.5 / step)); p.same();
         assert(p.played.size() == 1 && std::fabs(p.played[0].how - 0.9f) < 1e-6f); p.go(int(4 / step)); assert(p.played.size() == 2);
     }
+    { // the song is edited as it plays: the same holes in another copy of it cost nothing, others are taken up where the paper is, and what begins there is as hard as itself
+        const std::vector<Hole> l { { 1, 1, 1, 60 }, { 3, 1, 0.2f, 60 }, { 5, 1, 0.3f, 60 } };
+        Player p(l); p.go(int(2.5 / step)); const std::vector<Hole> copy = l; w.put[0].roll.holes = copy.data(); const int past = p.paper.past; assert(past == 1);
+        p.paper.take(w.put[0].roll, p.roll.at); assert(p.paper.past == past && p.paper.holes == copy.data());
+        while (p.roll.at + step < 3) p.go(1);
+        w.put[0].roll.cut = 2; p.go(1); p.same();
+        assert(p.played.size() == 2 && std::fabs(p.played[1].how - 0.2f) < 1e-6f);
+        w.put[0].roll.cut = 1;
+    }
     { // on and back and on again, it is what one would find by looking at every hole
         std::vector<Hole> l; uint32_t x = 7; const auto next = [&] { x = x * 1664525u + 1013904223u; return float(x >> 8) / 16777216.f; };
         for (int i = 0; i < 400; ++i) l.push_back({ float(i) * 0.25f, 0.1f + 6 * next() * next(), 0.5f, uint8_t(21 + int(next() * 88)) });
