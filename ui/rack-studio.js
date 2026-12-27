@@ -643,7 +643,7 @@ function tall() {
 /** how near a picture that is a control by itself (data-near) may be, to be seen whole at the side of the page */
 const seenWhole = (box, view) => { const q = box.querySelector('[data-near]'); return q ? (view.clientWidth - 4) / (2 * q.offsetLeft + q.offsetWidth) : Infinity; };
 /** a panel that has another form for a phone, on one (ui/kit/drum-bench.js) */
-const small = face => (face && face.spec && face.spec.small && state.narrow ? { ...face, spec: face.spec.small } : face);
+const small = face => (face && face.spec && face.spec.small && state.narrow ? { ...face, spec: face.spec.small, keys: face.spec.small.keys || (face.spec.small.line || {}).pegs } : face);
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
   tall();
@@ -658,7 +658,7 @@ function place() {
   }
   if (state.narrow && !state.byHand && state.classic && state.classic.spec && state.classic.spec.phone) { size(view.clientWidth / w); hang(); return; } // (one with a layout of its own for a phone)
   // (a track's own, on a phone: it was seen whole in its card, so here it is as tall as the page, and a finger goes along it)
-  if (state.only && state.el.clientWidth < 700 && !state.byHand) { const whole = (view.clientWidth - 4) / w; state.near = 0; size(clamp((view.clientHeight - 4) / h, Math.min(1, whole), Math.max(1.3, whole))); hang(); return; }
+  if (state.only && state.el.clientWidth < 700 && !state.byHand && !(state.classic && state.classic.spec && state.classic.spec.long)) { const whole = (view.clientWidth - 4) / w; state.near = 0; size(clamp((view.clientHeight - 4) / h, Math.min(1, whole), Math.max(1.3, whole))); hang(); return; }
   state.near = state.byHand ? state.near : 0; const unit = state.narrow && g3() && !state.byHand && el.querySelector('.wh-unit'); // (on a phone a whole instrument is as wide as the page, and what stands beside it is along the case)
   if (unit) { size(clamp((view.clientWidth - 4) / unit.offsetWidth, 0.2, 1.3)); hang(); return; }
   if (state.fit === 'wide' && g3() && state.wholes.length) { size(clamp((view.clientWidth - 4) / w, 0.5, 1.3)); hang(); return; } // (the instrument and what is beside it)

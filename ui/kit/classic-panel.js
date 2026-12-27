@@ -11,10 +11,13 @@
 const PT = () => root.S88Parts, HW = () => root.S88HwControls, LN = () => root.S88ClassicLine, T = () => root.S88Type, defs = {};
 const f = v => String(Math.round(v * 100) / 100), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 if (PT()) for (const k of ['pad', 'button', 'key', 'sharp', 'rocker', 'wheel', 'tile', 'bar', 'chip', 'paddle', 'press', 'peg', 'dome']) PT().add('cl-' + k, 'cl-' + k);
-const define = (unit, spec) => { defs[unit] = spec; };
+const define = (unit, spec) => { defs[unit] = spec; }, lazy = (unit, get) => Object.defineProperty(defs, unit, { get, enumerable: true, configurable: true });
+/** a flat key with its word on it: O is { x, y, w, h (from its corner), t, name, tip, on, attr, cap, lit, ink, onInk, type, d: a drawing in place of the word } */
+const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 < 125; };
+const key = o => { const on = !!o.on, cap = on && o.lit || o.cap || '#ece3cc', ink = on ? o.onInk || (dark(cap) ? '#f6f1e6' : '#1b1c20') : o.ink || (dark(cap) ? '#f6f1e6' : '#1b1c20'), type = o.type || 9.4; return `<button type="button" class="cl-word${on ? ' is-in' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attr} aria-label="${esc(o.name || o.t)}" title="${esc(o.tip || o.name || o.t)}"${o.on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(o.x)}px;top:${f(o.y)}px;width:${f(o.w)}px;height:${f(o.h)}px;--off:${o.cap || '#ece3cc'};--lit:${o.lit || o.cap || '#ffb245'};--ink-off:${o.ink || (dark(o.cap || '#ece3cc') ? '#f6f1e6' : '#1b1c20')};--ink-lit:${o.onInk || (dark(o.lit || o.cap || '#ffb245') ? '#f6f1e6' : '#1b1c20')}"><svg class="pt-ink" aria-hidden="true">${o.d ? `<path class="cl-draw" d="${o.d}"/>` : word(o.t, o.w / 2, o.h / 2 + type / 2, { size: type, track: 0.08 })}</svg></button>`; };
 const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 5.2, track: o.track == null ? 0.24 : o.track, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn, face: o.face, slant: o.slant, pen: o.pen });
 /** what a panel's file draws with */
-const kit = { word, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}"/>`, path: d => `<path d="${d}"/>`,
+const kit = { word, key, esc, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}"/>`, path: d => `<path d="${d}"/>`,
   plate: (x, y, w, h, colour, finish, at = 0, cls = '') => `<div class="cl-plate ${PT().metal(finish)}${cls ? ' ' + cls : ''}" style="left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px;${PT().plate(colour, at, finish)}"></div>`,
   glow: (x, y, more = '', colour = '#ff2a1c') => `<i class="pt-lamp cl-glow" aria-hidden="true"${more} style="left:${f(x - 5)}px;top:${f(y - 5)}px;--v:1;${PT().lamp(colour)}"></i>`,
   /** a stone in a brass ring, dark until it is lit */
@@ -23,12 +26,16 @@ const kit = { word, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x
 
 const BIG = { paddle: [52, 86], press: [38, 38] }, UNDER = { lamp: 17, paddle: 41, press: 25 }; // (a lever thrown up for on; a deep button that stays in)
 const glow = (x, y, on) => `<i class="pt-lamp cl-glow${on ? ' is-lit' : ''}" aria-hidden="true" style="left:${f(x - 5)}px;top:${f(y - 5)}px;--v:1;${PT().lamp('#ff2a1c')}"></i>`;
+/** what a control of C's calls V, where the panel has words for it (NAMES), and not the unit */
+const named = (c, v, d) => (c && Array.isArray(c.names) ? c.names[Math.round((v - d.min) / (d.max - d.min) * (c.names.length - 1))] : null);
 /** the part of the panel a control stands on, where its lettering is another colour */
 const bandOf = (spec, c) => (spec.bands || []).find(b => c.x > b[0] && c.x < b[0] + b[2] && c.y > b[1] && c.y < b[1] + b[3]);
 function control(face, c, o) {
   const key = c.k.toUpperCase(), k = face.module.knobs.find(x => c.voice ? x.node === c.voice && x.param === key : x.name === key || x.node.endsWith('.i_' + c.k)); if (!k) return '';
   const d = o.dial(k), v = k.value * d.scale, name = face.name + ' ' + k.name, r = c.r || 15, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
-  const q = { part: true, label: c.label == null ? k.name : c.label, name, min: d.min, max: d.max, step: d.step, value: v, def: c.def == null ? v : c.def * d.scale, unit: d.unit, curve: d.curve, stepped: !!d.names, bipolar: d.min < 0 && d.max > 0, valueText: o.reading(v, d), attrs, cap: c.cap || '#30343b', point: c.point, set: c.set };
+  const q = { part: true, label: c.label == null ? k.name : c.label, name, min: d.min, max: d.max, step: Array.isArray(c.names) ? (d.max - d.min) / (c.names.length - 1) : d.step, value: v, def: c.def == null ? v : c.def * d.scale, unit: d.unit, curve: d.curve, stepped: !!d.names || Array.isArray(c.names), bipolar: d.min < 0 && d.max > 0, valueText: named(c, v, d) || o.reading(v, d), attrs, cap: c.cap || '#30343b', point: c.point, set: c.set };
+  if (c.as === 'key') return kit.key({ ...c, x: c.x - c.w / 2, y: c.y - c.h / 2, t: c.label, name, on: k.value >= 0.5, tip: name + ': ' + (k.value >= 0.5 ? 'on' : 'off'), cls: 'rk-sw', attr: `${c.mono ? 'data-cl-mono="1" ' : ''}${Object.entries(attrs).map(([a, b]) => `${a}="${esc(b)}"`).join(' ')}` });
+  if (c.type) q.type = c.type;
   if (BIG[c.as]) { const on = k.value >= 0.5, [w, h] = BIG[c.as], cap = on && c.lit || q.cap; return `<button type="button" class="rk-sw cl-big is-${c.as}${on ? ' is-on' : ''}${c.lit ? ' has-light' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${c.mono ? ' data-cl-mono="1"' : ''}${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - w / 2)}px;top:${f(c.y - h / 2)}px;width:${w}px;height:${h}px;--w:${w}px;--cap:${cap};--pt-at:${PT().ink('cl-' + c.as, cap)}">${c.glyph ? `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${c.glyph}"/></svg>` : ''}</button>${c.lamp ? glow(c.x, c.y - h / 2 - 3, on) : ''}`; }
   if (c.as === 'chips') return c.chips.map((t, i) => { // (all in their sockets; the one that is heard glows, and a switch under each chooses it)
     const on = Math.round(k.value) === i, x = c.x + (i - (c.chips.length - 1) / 2) * (c.by || 84);
@@ -36,10 +43,10 @@ function control(face, c, o) {
   if (c.as === 'lamp') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw cl-small${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${c.mono ? ' data-cl-mono="1"' : ''}${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - 14.5)}px;top:${f(c.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${glow(c.x, c.y - 19, on)}`; }
   if (c.as === 'switch') return PT().toggle({ on: k.value >= 0.5, label: c.label, name, tip: name, cap: c.cap, w: 28, h: 30, bare: true, k: 0.8, at: [c.x - 14, c.y - 15], attrs });
   if (c.as === 'across') { const w = c.w || 100; return `<div class="cl-across" style="left:${f(c.x - w / 2)}px;top:${f(c.y - 12)}px;width:${f(w)}px;height:24px">${HW().renderSliderHtml({ ...q, bare: true, w: 24, h: w, at: [w / 2 - 12, 12 - w / 2], cls: 'hw-sl-h cl-turned' }).replace('aria-orientation="vertical"', 'aria-orientation="horizontal"')}</div>`; }
-  if (c.as === 'fader') { const w = c.w || 28, h = c.h || 92; return HW().renderSliderHtml({ ...q, bare: true, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
+  if (c.as === 'fader') { const w = c.w || 28, h = c.h || 92; return HW().renderSliderHtml({ ...q, bare: !c.type, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   if (c.as === 'slider') { const w = c.w || 30, h = c.h || 110; return HW().renderSliderHtml({ ...q, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   const band = bandOf(face.spec, c);
-  const w = c.w || 2 * r + 30, h = 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - PT().middle(r, h)], nums: c.nums, now: c.now });
+  const w = c.w || 2 * r + 30, h = c.type ? c.h : 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - (c.type ? c.h - c.type - 11 - r : PT().middle(r, h))], nums: c.nums, now: c.now });
   return band ? out.replace('style="', `style="--pt-ink:${band[4]};`) : out;
 }
 // ---- jacks. Those with something behind them say what it is, in a box tied to the jack; a cord put in cuts the tie. They are the
@@ -103,7 +110,16 @@ const ledOf = bpm => digits(String(Math.round(bpm * 10)).padStart(4, ' '), i => 
 // ---- the PROGRAMS: banks of eight of the instrument's own patches, on eight keys, with the bank and the number in red. They are the
 // same patches as the Preset list has, put on the track by the rack page
 const at8 = (q, id) => { const i = q.list.indexOf(id), per = q.per || 8; return { i, per, banks: Math.floor(q.list.length / per), bank: i < 0 ? 0 : Math.floor(i / per) }; }; // (PER: how many to a bank, where it is not eight)
+/** the programs of a panel that is laid out (ui/kit/classic-lay.js): at a desk as many keys as a bank has, and on a phone the one before, its name, and the next */
+function laid(q, o) {
+  const { i, bank, per, banks } = at8(q, o.rack), n = q.list.length, skin = { h: q.h, cap: q.cap, ink: q.ink, lit: q.lit, onInk: q.onInk }, now = i < 0 ? '' : String(bank + 1) + (i % per + 1);
+  if (q.form === 'phone') { const go = (by, x, d) => { const id = q.list[((i < 0 ? (by > 0 ? -1 : 0) : i) + by + n) % n]; return key({ ...skin, x, y: q.y, w: 52, name: (by < 0 ? 'The program before: ' : 'The next program: ') + o.title(id), attr: `data-cl-program="${id}"`, d }); }, t = String(o.title(o.rack) || '').toUpperCase(), wide = PT().wide(t, 10.2, 0.08); return go(-1, q.x, 'M29,14l-8,8l8,8') + kit.ink(word((now ? now + '  ' : '') + t, q.x + q.w / 2, q.y + 27, { size: 10.2 * Math.min(1, (q.w - 140) / (wide + 26)), track: 0.08 })) + go(1, q.x + q.w - 52, 'M23,14l8,8l-8,8'); }
+  return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + now}" style="left:${q.x}px;top:${q.y}px;width:52px;height:${q.h}px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : now)}</svg></div>`
+    + key({ ...skin, x: q.x + 62, y: q.y, w: 74, t: 'BANK ' + (bank + 1), type: 9.4, name: 'Bank ' + (bank + 1) + ' of ' + banks + ': the next', attr: 'data-cl-program="bank"' })
+    + Array.from({ length: per }, (_, k) => { const id = q.list[bank * per + k]; return key({ ...skin, x: q.x + 146 + 40 * k, y: q.y, w: 36, t: String(k + 1), type: 10.2, on: id === o.rack, name: 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), attr: `data-cl-program="${id}"` }); }).join('');
+}
 function programs(q, o) {
+  if (q.form) return laid(q, o);
   const { i, bank, per, banks } = at8(q, o.rack), sw = (what, x, name, on) => `<button type="button" class="cl-small${on ? ' is-on' : ''}" data-cl-program="${what}" aria-label="${esc(name)}" title="${esc(name)}"${on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(x - 14.5)}px;top:${f(q.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${on == null ? '' : glow(x, q.y - 19, on)}`;
   return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % per + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % per + 1))}</svg></div>`
     + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + banks + ': the next') + Array.from({ length: per }, (_, k) => { const id = q.list[bank * per + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
@@ -120,9 +136,9 @@ function transport(box) {
 }
 const html = (face, o) => root.S88Type.use(face.spec.face, () => drawn(face, o));
 function drawn(face, o) {
-  const read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; }; reads.set(face.name, read);
-  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, ...o.place }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => UNDER[c.as] && c.label && !c.leaf).map(c => { const t = kit.word(c.label, c.x, c.y + UNDER[c.as], c.as === 'lamp' ? { size: 4.6 } : {}), b = bandOf(s, c); return b ? `<g style="--pt-ink:${b[4]}">${t}</g>` : t; }).join('');
-  return `<section class="cl-face cl-${face.unit}" data-cl-now="${esc(o.rack || '')}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" data-face="${s.face || 'guide'}" style="width:${s.w}px;height:${s.h}px;--pt-pen:${s.pen || root.S88Type.pen(s.face)}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => (c.leaf ? `<div class="cl-leaf" data-cl-leaf="${c.leaf}" hidden>${control(face, c, o)}${c.word || UNDER[c.as] && c.label ? kit.ink(kit.word(c.word || c.label, c.x, c.y + (UNDER[c.as] || (c.h || 92) / 2 + 9), {}), (bandOf(s, c) || [])[4]) : ''}</div>` : control(face, c, o))).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.over ? s.over(kit, face, o) : ''}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
+  const read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? named(face.spec.controls.find(c => k.node.endsWith('.i_' + c.k)), v, o.dial(k)) || o.reading(v, o.dial(k)) : null; }; reads.set(face.name, read);
+  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, ...o.place }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => UNDER[c.as] && c.label && !c.leaf).map(c => { const t = kit.word(c.label, c.x, c.y + UNDER[c.as] + (c.type ? c.type - 2 : 0), c.type ? { size: c.type, track: 0.08 } : c.as === 'lamp' ? { size: 4.6 } : {}), b = bandOf(s, c); return b ? `<g style="--pt-ink:${b[4]}">${t}</g>` : t; }).join('');
+  return `<section class="cl-face cl-${face.unit}${s.lay ? (s.lay.phone ? ' is-laid is-phone' : ' is-laid') : ''}" data-cl-now="${esc(o.rack || '')}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" data-face="${s.face || 'guide'}" style="width:${s.w}px;height:${s.h}px;--pt-pen:${s.pen || root.S88Type.pen(s.face)}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => (c.leaf ? `<div class="cl-leaf" data-cl-leaf="${c.leaf}" hidden>${control(face, c, o)}${c.word || UNDER[c.as] && c.label ? kit.ink(kit.word(c.word || c.label, c.x, c.y + (UNDER[c.as] || (c.h || 92) / 2 + 9), {}), (bandOf(s, c) || [])[4]) : ''}</div>` : control(face, c, o))).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.over ? s.over(kit, face, o) : ''}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
 function followed(box, track, place) {
@@ -169,5 +185,5 @@ function one(box, face, track, hand) {
 }
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { for (const up of [...held]) up(); };
-root.S88Classics = { letGo, read, define, html, bind, defs, kit };
+root.S88Classics = { letGo, read, define, lazy, html, bind, defs, kit };
 })(typeof window !== 'undefined' ? window : globalThis);
