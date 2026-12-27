@@ -737,6 +737,8 @@ proof-p-root = Square root
 # A preset of the sequencer PROOF.
 proof-p-infinity = Infinity
 # A start of the lab THE YARD.
+yard-p-rings = Four rings
+# A start of the lab THE YARD.
 yard-p-balls = Three balls
 # A start of the lab THE YARD.
 yard-p-landing = Where they land
@@ -752,8 +754,6 @@ yard-p-dusk = Garden, dusk
 yard-p-bloom = Garden, bloom
 # A start of the lab THE YARD.
 yard-p-harp = Harp
-# A start of the lab THE YARD.
-yard-p-rings = Four rings
 # A start of the lab THE YARD.
 yard-p-moon = A moon drops balls
 # A start of the lab THE YARD.
