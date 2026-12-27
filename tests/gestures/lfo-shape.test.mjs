@@ -63,6 +63,14 @@ test('pressed twice the line gets a point and a point goes, each one step', () =
   assert.equal(n(), 4); assert.equal(r.p.el.querySelectorAll('i').filter(e => e.dataset.k.startsWith('lfoh.point')).length, 4); C.exec('edit.undo'); assert.equal(n(), 3); r.p.redraw();
   r.at('point1').focus(); r.g.key('Delete'); assert.equal(n(), 2); C.exec('edit.undo'); assert.equal(n(), 3);
 });
+test('a mouse takes a new point out of the line in one press, and a press alone adds none', () => {
+  const r = start(plain), was = text(), y = 260 - 160 * (M.lfoPoints(lfo().pts, 0.5) / 2 + 0.5), x = 100 + 300 * (0.5 + 0.05 * 0.98);
+  r.hand.down(r.way, x, y); r.hand.up(); assert.equal(text(), was);
+  r.hand.down(r.way, x, y); r.hand.move(x, y - 30); r.hand.move(x, y - 40); r.hand.up();
+  assert.equal(lfo().pts.length, 4); assert.ok(Math.abs(lfo().pts[2][1] - (M.lfoPoints(JSON.parse(was).pts, 0.5) * 100 + 50)) < 2, text());
+  C.exec('edit.undo'); assert.equal(text(), was);
+  r.p.redraw(); r.hand.down(r.way, x, y); r.hand.move(x, y - 30); r.hand.cancel(); assert.equal(text(), was);
+});
 test('a fast hand draws every step that it passes, in one step of undo', () => {
   const r = start(plain); C.exec('lfo.put', { k: 0, lfo: { shape: 11, pts: [], steps: Array(8).fill(0), skew: 0 } }, { at: { track: T } }); r.p.redraw(); const was = text();
   r.hand.down(r.way, 101, 259); r.hand.move(100 + W / 2 - 1, 101); r.hand.up();

@@ -1402,6 +1402,7 @@ This index lists every function, library function, command and block word of SPL
 - [keys218](lib-west200.md#keys218), The west200 library
 - [kick](lib-euro-voices.md#kick), The euro-voices library
 - [kick_words](lib-genre-room.md#kick-words), The genre-room library
+- [kind_tones](functions.md#kind-tones), Built-in functions
 - [kit](lib-instrument.md#kit), The instrument library
 - [kit](lib-presets.md#kit), The presets library
 - [kit](lib-songs.md#kit), The songs library
@@ -1485,18 +1486,26 @@ This index lists every function, library function, command and block word of SPL
 - [lfo.delay](cmd-modulation.md#lfo-delay), Envelope, LFO and modulation commands
 - [lfo.depth](cmd-modulation.md#lfo-depth), Envelope, LFO and modulation commands
 - [lfo.glide](cmd-modulation.md#lfo-glide), Envelope, LFO and modulation commands
+- [lfo.phase](cmd-modulation.md#lfo-phase), Envelope, LFO and modulation commands
+- [lfo.point](cmd-modulation.md#lfo-point), Envelope, LFO and modulation commands
+- [lfo.pointAdd](cmd-modulation.md#lfo-pointadd), Envelope, LFO and modulation commands
+- [lfo.pointRemove](cmd-modulation.md#lfo-pointremove), Envelope, LFO and modulation commands
 - [lfo.pos](cmd-modulation.md#lfo-pos), Envelope, LFO and modulation commands
 - [lfo.posY](cmd-modulation.md#lfo-posy), Envelope, LFO and modulation commands
+- [lfo.posZ](cmd-modulation.md#lfo-posz), Envelope, LFO and modulation commands
 - [lfo.put](cmd-modulation.md#lfo-put), Envelope, LFO and modulation commands
 - [lfo.rate](cmd-modulation.md#lfo-rate), Envelope, LFO and modulation commands
 - [lfo.record](cmd-modulation.md#lfo-record), Envelope, LFO and modulation commands
 - [lfo.retrig](cmd-modulation.md#lfo-retrig), Envelope, LFO and modulation commands
+- [lfo.runs](cmd-modulation.md#lfo-runs), Envelope, LFO and modulation commands
 - [lfo.shape](cmd-modulation.md#lfo-shape), Envelope, LFO and modulation commands
+- [lfo.skew](cmd-modulation.md#lfo-skew), Envelope, LFO and modulation commands
 - [lfo.step](cmd-modulation.md#lfo-step), Envelope, LFO and modulation commands
 - [lfo.steps](cmd-modulation.md#lfo-steps), Envelope, LFO and modulation commands
 - [lfo.sync](cmd-modulation.md#lfo-sync), Envelope, LFO and modulation commands
 - [lfo.table](cmd-modulation.md#lfo-table), Envelope, LFO and modulation commands
 - [lfo.uni](cmd-modulation.md#lfo-uni), Envelope, LFO and modulation commands
+- [lfo.wait](cmd-modulation.md#lfo-wait), Envelope, LFO and modulation commands
 - [lfo.wander](cmd-modulation.md#lfo-wander), Envelope, LFO and modulation commands
 - [lfo2](lib-east.md#lfo2), The east library
 - [lfo4](lib-euro-control.md#lfo4), The euro-control library
@@ -2433,6 +2442,7 @@ This index lists every function, library function, command and block word of SPL
 - [reaching](lib-rules.md#reaching), The rules library
 - [read](lib-cube.md#read), The cube library
 - [READ](words-pixel.md#read), Picture program nodes
+- [read_kind](functions.md#read-kind), Built-in functions
 - [read_stepped](lib-room.md#read-stepped), The room library
 - [Reads](words-mangle.md#reads), Words in a mangle block
 - [recap_for](lib-genre-room.md#recap-for), The genre-room library
@@ -2581,6 +2591,7 @@ This index lists every function, library function, command and block word of SPL
 - [scale_names](lib-theory.md#scale-names), The theory library
 - [scale_notes](lib-theory.md#scale-notes), The theory library
 - [scale_run](lib-theory.md#scale-run), The theory library
+- [scale_steps](functions.md#scale-steps), Built-in functions
 - [scale_table](lib-theory-tables.md#scale-table), The theory-tables library
 - [scene.delete](cmd-arrange.md#scene-delete), Arrangement commands
 - [scene.launch](cmd-arrange.md#scene-launch), Arrangement commands
@@ -2616,6 +2627,7 @@ This index lists every function, library function, command and block word of SPL
 - [sdk.shareUrl](cmd-mangle.md#sdk-shareurl), Mangle commands
 - [sdk.validate](cmd-mangle.md#sdk-validate), Mangle commands
 - [section](lib-genres.md#section), The genres library
+- [section_drums](lib-genre-room.md#section-drums), The genre-room library
 - [section_start_bar](lib-step-compose.md#section-start-bar), The step-compose library
 - [section_words](lib-genre-room.md#section-words), The genre-room library
 - [section.add](cmd-arrange.md#section-add), Arrangement commands
@@ -3159,6 +3171,7 @@ This index lists every function, library function, command and block word of SPL
 - [tempo](lib-room.md#tempo), The room library
 - [tempo_words](lib-genre-room.md#tempo-words), The genre-room library
 - [tempo.clear](cmd-song.md#tempo-clear), Song and file commands
+- [tempo.here](cmd-song.md#tempo-here), Song and file commands
 - [tempo.point](cmd-song.md#tempo-point), Song and file commands
 - [tempo.pointDel](cmd-song.md#tempo-pointdel), Song and file commands
 - [tempo.points](cmd-song.md#tempo-points), Song and file commands

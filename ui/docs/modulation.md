@@ -28,16 +28,46 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 ## The LFOs of a sound
 
-Every sound has four LFOs. They stand beside it in the tab **Devices**, in the box **LFOs**. Each line shows the shape of one LFO and what it moves. On a drum track, each pad has four of its own.
+Every sound has four LFOs. On a drum track, each pad has four of its own. Click one in the bar over the tab **Devices**, and it opens beside the sound: its shape at the left, and its settings at the right. On a phone the four stand over the shape.
 
 To make an LFO move a control:
 
 1. Click the name of the track.
 2. Click the tab **Devices**.
-3. Click an LFO in the box **LFOs**.
-4. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
-5. Click the button **moves…**, which has the number of the LFO, and choose a control.
-   The control appears under the LFO, with how far it moves. The cross beside it lets it go.
+3. Click an LFO in the bar.
+4. Choose a shape from the small pictures.
+5. Click **Add** under **What it moves**, and choose a control.
+   The control appears there, with how far it moves. The cross beside it lets it go.
+
+### Drawing the shape
+
+The picture shows two turns of the LFO. Whatever is blue can be dragged, and its name appears when you touch it.
+
+- **The points** make the shape. Every shape that repeats has them, so you can begin from a sine and change it. Drag the line itself to pull a new point out of it, or double-click it. Double-click a point to take it away.
+- **The rings** bend the line between two points. Double-click one to make its line straight.
+- **The steps**, when that shape is chosen, are drawn by dragging across them.
+- **Under the picture**: the triangle is where a note starts, the diamond moves the middle of the turn, and the bar is the end of the turn. A longer turn is a slower LFO. **In time** holds it to the lengths of notes.
+- **Over the picture** the triangle rounds the shape. At the right edge is the depth.
+
+The smaller line below is what a note gets from its beginning. Drag its lower dot for **Delay**, which holds the LFO back, and its upper dot for **Fade in**.
+
+**Trigger** says when a turn begins. **Note** starts one with each note. **One-shot** goes through the shape once and stays at its end. **Free** runs on, and each note joins where it is. **Shared** gives all the notes of the track one LFO, so that a chord moves as one. A drum pad has no **Shared**.
+
+### An LFO out of a wave cube
+
+The last picture is a [wave cube](cubes.md). It holds 27 shapes, and the LFO takes the shape that is at the point. Drag the point, and one shape turns into the next. **Cube** chooses which shapes:
+
+| Cube | X | Y | Z |
+|---|---|---|---|
+| **Swells** | where the peak is | how many in a turn | how sharp the peak is |
+| **Ramps** | how many in a turn | how the line bends | how the later ones grow |
+| **Steps** | their order | how many in a turn | how smoothly they join |
+| **Gates** | the rhythm | how long each lasts | whether it holds, falls or rises |
+| **Walks** | which walk | how many places it goes to | whether it glides or steps |
+
+**Shapes** has the plain waves, and your own cubes are in the list too.
+
+The point can be moved as any other control can. Drag a second, slower LFO onto the cube, or an envelope, and the shape changes while it runs. The thin dark line is the shape at that moment.
 
 You can also start at the control. Click it with the right button of the mouse, or hold your finger on it, and choose an LFO under **Moved by**.
 

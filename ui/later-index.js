@@ -384,7 +384,7 @@ files: [
 {"file":"kit/shape-box.js","lines":106,"names":{"S88ShapeBox":"o"}},
 {"file":"kit/filter-box.js","lines":108,"names":{"S88FilterBox":"o"}},
 {"file":"kit/envelope-box.js","lines":274,"names":{"S88EnvelopeBox":"o"}},
-{"file":"kit/lfo-shape.js","lines":199,"names":{"S88LfoShape":"o"}},
+{"file":"kit/lfo-shape.js","lines":232,"names":{"S88LfoShape":"o"}},
 {"file":"kit/fx-measure.js","lines":334,"names":{"S88FxMeasure":"o"}},
 {"file":"kit/fx-pictures.js","lines":364,"names":{"S88FxPictures":"o"}},
 {"file":"kit/fx-shapes.js","lines":1313,"names":{"S88FxShapes":"o"}},

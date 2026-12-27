@@ -58,14 +58,14 @@ W.S88DawLfo = (g, o) => {
     list(msg('lfo-runs'), 'runs', runs.map(q => msg('lfo-runs-' + q)), runs.indexOf(W.S88App.lfoRuns(l)), n => act('lfo.runs', { how: runs[n] })),
     list(msg('moves-in-time'), 'div', M.LFO_DIVS.map((d, n) => (n ? Shape.speed({ div: n }) : msg('mixer-off'))), l.div || 0, n => act('lfo.sync', { value: n })),
     !l.div && line('rate', msg('lfo-rate'), { min: Math.min(0, l.rate), max: 127, step: 0.1, format: v => Shape.hz(0.02 * 2 ** (v / 127 * 12)) }),
-    line('phase', msg('lfo-phase'), { max: 360, format: v => Units.degrees(v) }),
+    line('phase', msg('lfo-phase'), { icon: 'triangle', max: 360, format: v => Units.degrees(v) }),
     line('wait', msg('lfo-wait'), { max: LONGEST, step: 10, format: ms }), line('delay', msg('lfo-fade'), { max: LONGEST, step: 10, format: ms })];
   const ways = M.SLOW[l.table]?.[0], dims = rom?.dims || [1, 1, 1];
   const cubes = cubed && [...new Set([...Object.keys(M.SLOW), 'LFO SHAPES', ...(M.song.tables || []).map(q => q.name), l.table])];
   const wave = [
     ...(cubed ? [list(msg('moves-which-cube'), 'table', cubes.map(n => nameOfSet(g, n)), cubes.indexOf(l.table), n => put({ table: cubes[n], shape: CUBE })),
       ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n], name: msg('lfo-way-' + ways[n].toLowerCase()) }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),
-    line('skew', msg('lfo-skew'), { min: -100, mid: true }), line('glide', msg('lfo-smooth')),
+    line('skew', msg('lfo-skew'), { icon: 'diamond', min: -100, mid: true }), line('glide', msg('lfo-smooth'), { icon: 'triangleDown' }),
     h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!l.uni), 'aria-label': msg('moves-only-up'), 'data-k': [...path, 'uni'].join('.'), onclick: then(() => act('lfo.uni')) }, h('i')), h('b', null, msg('moves-only-up')))];
   /** what a hand on the picture or the cube sets is seen on its line */
   function follow() { const q = lfo(i); for (const e of [...time, ...wave, deep]) if (e?.sees) e.sees(q[e.dataset.k.split('.').pop()] ?? 0); }
@@ -81,7 +81,7 @@ W.S88DawLfo = (g, o) => {
     e.addEventListener('keydown', ev => { const by = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); X.lfo = (k + by + 4) % 4; paint(); document.querySelector(`[data-k=lfo${X.lfo}]`)?.focus(); });
     return e;
   }));
-  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard', sections: [{ body: picture, w: cubed ? [5, 6, 8] : [3, 4, 6], fits: true },
+  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard', sections: [{ body: picture, w: cubed && near ? [4, 5, 8] : [3, 4, 6], fits: true },
     { name: msg('moving-what-it-moves'), list: to }, { name: msg('lfo-time'), list: time.filter(Boolean) }, { name: msg('moves-shape'), list: wave.filter(Boolean) }] };
 };
 })();

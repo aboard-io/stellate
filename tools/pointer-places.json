@@ -39,6 +39,7 @@
  "ui/kit/fx-face.js": 2,
  "ui/kit/fx-shapes.js": 1,
  "ui/kit/labs.js": 1,
+ "ui/kit/lfo-shape.js": 2,
  "ui/kit/life.js": 1,
  "ui/kit/model-pictures.js": 1,
  "ui/kit/net.js": 1,

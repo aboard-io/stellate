@@ -5713,11 +5713,38 @@
       "k",
       "value"
     ],
+    "lfo.phase": [
+      "k",
+      "value"
+    ],
+    "lfo.point": [
+      "k",
+      "i",
+      "at",
+      "level",
+      "bend",
+      "value"
+    ],
+    "lfo.pointAdd": [
+      "k",
+      "at",
+      "level",
+      "value"
+    ],
+    "lfo.pointRemove": [
+      "k",
+      "i",
+      "value"
+    ],
     "lfo.pos": [
       "k",
       "value"
     ],
     "lfo.posY": [
+      "k",
+      "value"
+    ],
+    "lfo.posZ": [
       "k",
       "value"
     ],
@@ -5740,7 +5767,16 @@
       "k",
       "value"
     ],
+    "lfo.runs": [
+      "k",
+      "how",
+      "value"
+    ],
     "lfo.shape": [
+      "k",
+      "value"
+    ],
+    "lfo.skew": [
       "k",
       "value"
     ],
@@ -5763,6 +5799,10 @@
       "value"
     ],
     "lfo.uni": [
+      "k",
+      "value"
+    ],
+    "lfo.wait": [
       "k",
       "value"
     ],

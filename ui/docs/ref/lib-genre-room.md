@@ -38,6 +38,7 @@ Table: Functions of genre-room
 | [`pitch_words`](#pitch-words) | Returns the scale of the genre in words. |
 | [`tempo_words`](#tempo-words) | Returns the tempo as a word: "slow" below 90 beats a minute, "medium" below 120, "quick" below 150 and "fast" from there on. |
 | [`by_weight`](#by-weight) | Returns the sections of a song in the order in which the lesson writes them. |
+| [`section_drums`](#section-drums) |  |
 | [`drums_ask`](#drums-ask) | Returns what the lesson asks of the player for the drums of a section. |
 | [`bass_ask`](#bass-ask) | Returns what the lesson asks of the player for the bass of a section. |
 | [`keys_ask`](#keys-ask) | Returns what the lesson asks of the player for the keys of a section. |
@@ -567,6 +568,19 @@ INTRO
 
 See also: [`weight`](lib-genre-room.md#functions-the-library-uses-itself), [`genre_room`](lib-genre-room.md#genre-room).
 
+## section_drums
+
+```text
+section_drums(g, band)
+```
+
+Table: Parameters of section_drums
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `g` |  |  |
+| `band` |  |  |
+
 ## drums_ask
 
 ```text
@@ -757,7 +771,7 @@ See also: [`recap_for`](lib-genre-room.md#recap-for).
 ## recap_for
 
 ```text
-recap_for(g, sec, p, first)
+recap_for(g, sec, p, first, band)
 ```
 
 Returns the idea to keep after a part is written.
@@ -770,6 +784,7 @@ Table: Parameters of recap_for
 | `sec` | string | The name of the section, such as "CHORUS". |
 | `p` | whole number | The part: 0 drums, 1 bass, 2 keys, 3 lead. |
 | `first` | true or false | `true` for the first section written, which gives words about the genre. `false` gives words about the section. |
+| `band` |  |  |
 
 Returns: a string.
 

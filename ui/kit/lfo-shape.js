@@ -45,11 +45,11 @@ function tile(l) {
 }
 
 function plot(o) {
-  const [pic, area, whole, line, zero, turn, ghost] = svg('a', 'whole', 'l', 'zero', 'turn', 'ghost'), [below, fill, note] = svg('a', 'l');
-  const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = h('u', { class: 'run' }), end = h('b', { class: 'lf-end' }), say = h('output');
+  const [pic, area, whole, line, zero, veil, turn, ghost] = svg('a', 'whole', 'l', 'zero', 'veil', 'turn', 'ghost'), [below, fill, note] = svg('a', 'l');
+  const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = h('u', { class: 'run' }), hint = h('u', { class: 'hint' }), end = h('b', { class: 'lf-end' }), say = h('output');
   const under = h('div', { class: 'rg-shape lf-note' }, below), long = h('b', { class: 'lf-end' });
   const el = h('div', { class: 'lf-pic', role: 'group', 'aria-label': o.name }, way, under, say);
-  way.append(dot, end); under.append(long); dot.hidden = true;
+  way.append(hint, dot, end); under.append(long); dot.hidden = hint.hidden = true;
   const now = () => o.lfo(), bpm = () => o.bpm() || 120;
   // (while an end is held the picture keeps its scale, and the end goes with the hand)
   let kept = 0, noted = 0;
@@ -74,7 +74,7 @@ function plot(o) {
         const p = pts[(i + pts.length - 1) % pts.length], a = i ? p[0] : p[0] - 1000, mid = (a + q[0]) / 2 / 1000, x = inTurn(l, (mid + 1) % 1) * c, y = M.lfoPoints(pts, (mid + 1) % 1) / 2 + 0.5;
         // (a ring stands where there is room for it beside the points)
         const wide = (way.clientWidth || 600) * c, high = way.clientHeight || 160;
-        if (p[1] === q[1] || Math.hypot((q[0] - a) / 2000 * wide, (q[1] - p[1]) / 400 * high) < 24) return;
+        if (p[1] === q[1] || q[0] - a < 10 || Math.hypot((q[0] - a) / 2000 * wide, (q[1] - p[1]) / 400 * high) < 24) return;
         const up = q[1] > p[1] ? 1 : -1;
         one('bend' + i, 'bend', x, y, { bend: i, label: msg('lfo-bend', { index: i + 1 }), text: Units.number(q[2]), now: q[2], lo: -100, hi: 100, y1: true, from: q[2],
           move: (dx, dy, id, b) => o.run('lfo.point', { i, bend: Math.round(clamp(b + dy * 300 * up, -100, 100)) }, id), key: (dx, dy, id) => o.run('lfo.point', { i, bend: q[2] + (dx || dy) * 4 }, id), back: () => o.run('lfo.point', { i, bend: 0 }) });
@@ -101,23 +101,26 @@ function plot(o) {
     o.run('lfo.pointAdd', { at: Math.round(inShape(l, x / c % 1) * 1000), level: Math.round(clamp(y, 0, 1) * 200 - 100) }); after();
   }
   const after = () => { draw(); o.done?.(); };
-  let count = 0, frames = 0;
+  let last = null, count = 0, frames = 0, trail = /** @type {number[][]} */ ([]);
   const gesture = () => 'lfo' + performance.now() + '.' + ++count;
   function handle(q) {
     const e = h('i', { role: 'slider', tabindex: 0 }), me = { e, q };
+    const tell = () => { say.textContent = me.q.label + ' ' + me.q.text; };
     const begin = ev => {
       if (ev.button) return;
       ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true });
       const id = gesture(), start = me.q, box = start.box.getBoundingClientRect(), from = { x: ev.clientX, y: ev.clientY };
       if (start.id === 'rate') kept = seconds();
       if (start.box === under) noted = noteFor();
-      const move = to => { const k = to.shiftKey ? 0.2 : 1; start.move((to.clientX - from.x) / Math.max(40, box.width) * k, (from.y - to.clientY) / Math.max(40, box.height) * k, id, start.from, to.altKey); draw(); say.textContent = me.q.label + ' ' + me.q.text; };
+      const move = to => { const k = to.shiftKey ? 0.2 : 1; start.move((to.clientX - from.x) / Math.max(40, box.width) * k, (from.y - to.clientY) / Math.max(40, box.height) * k, id, start.from, to.altKey); draw(); tell(); };
       const end = () => { P.dragging = false; kept = noted = 0; el.classList.remove('turning'); say.textContent = ''; after(); };
       if (!H.start(ev, { move, end, cancel: end })) { kept = noted = 0; return; }
-      P.dragging = true; el.classList.add('turning'); say.textContent = me.q.label + ' ' + me.q.text;
+      P.dragging = true; el.classList.add('turning'); tell();
     };
     // (a finger that comes down on one of these means it: the page is scrolled beside them)
     e.addEventListener('pointerdown', begin);
+    // (what it is and where it stands is said as soon as a hand or the keys are on it)
+    for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { e.addEventListener(on, tell); e.addEventListener(off, () => { if (!el.classList.contains('turning')) say.textContent = ''; }); }
     if (/^(point|bend)/.test(q.id)) H.rests(e, () => menu(e, me.q));
     e.addEventListener('dblclick', ev => { ev.stopPropagation(); ev.preventDefault(); if (me.q.back) { me.q.back(); after(); } });
     e.addEventListener('keydown', ev => {
@@ -136,20 +139,22 @@ function plot(o) {
   // ================================================================== the picture
   /** what is given of a level of the shape, 0 to 1 up the picture */
   const given = (l, v) => { const deep = (l.depth ?? 100) / 100; return l.uni ? deep * (v + 1) / 2 : 0.5 + deep * v / 2; };
+  /** a line's height between two of its numbers. A jump stays one */
+  const between = (list, x) => { const i = Math.min(list.length - 1, Math.floor(x)), a = list[i], b = list[Math.min(list.length - 1, i + 1)]; return Math.abs(b - a) > 0.4 ? a : a + (b - a) * (x - i); };
   function draw() {
     const l = now(), c = Math.min(1, cycle()), turns = 1 / cycle(), N = 480, deep = (l.depth ?? 100) / 100, free = { ...l, phase: 0 }, chance = RANDOM.includes(l.shape);
     const goes = M.lfoPicture(free, Math.max(turns, 1), N).map(v => given(l, v));
     // (one turn, and it stays where it was when that was over)
-    if (l.once) { const at = Math.max(0, Math.round(c * ((l.phase || 0) / 360 || 1) * N) - 2); for (let i = Math.ceil(c * N); i <= N; ++i) goes[i] = goes[at]; }
+    if (l.once) { const at = Math.max(0, Math.round(c * ((l.phase || 0) / 360 || 1) * N) - 2); const v = chance || l.glide ? goes[at] : given(l, M.lfoShapeAt(l.shape, (l.phase || 360) % 360 / 360 || 0.9999, free)); for (let i = Math.ceil(c * N); i <= N; ++i) goes[i] = v; }
     line.setAttribute('d', lineOf(goes));
-    const foot = l.uni ? 100 : 50; area.setAttribute('d', lineOf(goes) + `L100 ${foot}L0 ${foot}Z`); zero.setAttribute('d', `M0 ${foot}H100`); turn.setAttribute('d', c < 1 ? `M${n2(c * 100)} 0V100` : '');
+    const foot = l.uni ? 100 : 50; area.setAttribute('d', lineOf(goes) + `L100 ${foot}L0 ${foot}Z`); zero.setAttribute('d', `M0 ${foot}H100`); veil.setAttribute('d', c < 1 ? `M${n2(c * 100)} -10H110V110H${n2(c * 100)}Z` : ''); turn.setAttribute('d', c < 1 ? `M${n2(c * 100)} 0V100` : '');
     // (the shape as it was drawn, wherever what is given is less)
     const other = deep < 1 || (l.glide > 0 && !steps() && l.shape !== 12);
     whole.setAttribute('d', !chance && other ? lineOf(Array.from({ length: 241 }, (_, i) => 0.5 + M.lfoShapeAt(l.shape, Math.min(0.99999, i / 240) || 0.00001, { ...free, glide: steps() ? l.glide : 0 }) / 2), 0, c) : '');
     end.textContent = speed(l, bpm()); end.style.left = c * 100 + '%';
     // ---- what a note gets: the wait, the way in, and then as it goes on
     const T = noteFor(), per = span(l, bpm()), first = (l.phase || 0) / 360, most = Math.min(400, Math.ceil(T / per + first) + 1), fine = Math.max(24, Math.min(96, Math.round(6000 / most))), all = M.lfoPicture(free, most, most * fine), n = Math.min(2400, Math.max(480, Math.round(T / per * 24)));
-    const heard = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * T - (l.wait || 0) / 1000; if (t < 0) return l.uni ? 0 : 0.5; const p = Math.min(l.once ? 0.999 : Infinity, t / per) + first, v = all[Math.min(all.length - 1, Math.floor((l.once ? p % 1 : p) * fine))], f = l.delay ? Math.min(1, t * 1000 / l.delay) : 1; return l.uni ? f * deep * (v + 1) / 2 : 0.5 + f * deep * v / 2; });
+    const heard = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * T - (l.wait || 0) / 1000; if (t < 0) return l.uni ? 0 : 0.5; const p = Math.min(l.once ? 0.999 : Infinity, t / per) + first, v = between(all, (l.once ? p % 1 : p) * fine), f = l.delay ? Math.min(1, t * 1000 / l.delay) : 1; return l.uni ? f * deep * (v + 1) / 2 : 0.5 + f * deep * v / 2; });
     note.setAttribute('d', lineOf(heard)); fill.setAttribute('d', lineOf(heard) + `L100 ${foot}L0 ${foot}Z`); long.textContent = Units.seconds(T, { places: 0 });
     // ---- the handles
     const list = wanted();
@@ -163,15 +168,35 @@ function plot(o) {
       if (e.className !== q.cls) e.className = q.cls;
       e.style.left = n2(q.x * 100) + '%'; e.style.bottom = n2(q.y * 100) + '%';
       e.dataset.k = 'lfoh.' + q.id; if (q.song) e.dataset.song = q.song; else delete e.dataset.song;
-      e.title = q.label;
       for (const [k, v] of [['aria-label', q.label], ['aria-valuetext', q.text], ['aria-valuemin', q.lo], ['aria-valuemax', q.hi], ['aria-valuenow', q.now]]) e.setAttribute(k, v);
     });
-    way.classList.toggle('steps', !!steps());
+    way.classList.toggle('steps', !!steps()); way.classList.toggle('chance', chance);
   }
   // ---- steps are drawn across, as with a pen. A line gets another point where it is pressed twice, or where a finger rests
   const at = ev => { const r = way.getBoundingClientRect(); return [clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1), clamp(1 - (ev.clientY - r.top) / Math.max(1, r.height), 0, 1)]; };
-  let last = null;
-  way.addEventListener('pointerdown', ev => { last = ev; }, true);
+  // (a mouse that is near the line sees the point that it would get there, and takes it along: one press)
+  /** where on the shape a hand is, if it is on the line of the first turn: [place, level] */
+  const onLine = ev => { const l = now(), c = cycle(); if (ev.pointerType === 'touch' || ev.target.closest?.('i') || !stands().length || stands().length >= M.LFO_POINTS_MAX) return null;
+    const [x, y] = at(ev); if (x >= c) return null; const s = inShape(l, x / c), v = M.lfoPoints(stands(), s) / 2 + 0.5; return Math.abs(v - y) * way.getBoundingClientRect().height < 12 ? [s, v, x] : null; };
+  way.addEventListener('pointermove', ev => { const p = P.dragging ? null : onLine(ev); hint.hidden = !p; if (p) { hint.style.left = n2(p[2] * 100) + '%'; hint.style.bottom = n2(p[1] * 100) + '%'; } });
+  way.addEventListener('pointerleave', () => { hint.hidden = true; });
+  way.addEventListener('pointerdown', ev => {
+    last = ev; const p = !ev.button && onLine(ev); if (!p) return;
+    ev.preventDefault();
+    const id = gesture(), from = [ev.clientX, ev.clientY]; let mine = null, first = null;
+    const done = () => { P.dragging = false; el.classList.remove('turning'); say.textContent = ''; if (mine != null) after(); };
+    if (!H.start(ev, { cancel: done, end: done, move: to => {
+      // (nothing until the hand goes: a press alone changes nothing)
+      if (mine == null) {
+        if (Math.hypot(to.clientX - from[0], to.clientY - from[1]) < 3) return;
+        const place = Math.round(p[0] * 1000); hint.hidden = true; el.classList.add('turning');
+        o.run('lfo.pointAdd', { at: place, level: Math.round(p[1] * 200 - 100) }, id); draw(); mine = stands().findIndex(q => q[0] === place); first = stands()[mine];
+      }
+      const r = way.getBoundingClientRect(), q = dots.find(d => d.q.id === 'point' + mine)?.q; if (!q || !first) return;
+      q.move((to.clientX - from[0]) / r.width, (from[1] - to.clientY) / r.height, id, first, to.altKey); draw(); say.textContent = q.label + ' ' + dots.find(d => d.q.id === 'point' + mine).q.text;
+    } })) return;
+    P.dragging = true;
+  });
   way.addEventListener('dblclick', ev => { if (ev.target.closest('i') || steps()) return; ev.preventDefault(); add(...at(ev)); });
   H.rests(way, () => { if (!last || last.target.closest('i') || steps() || !stands().length) return; const p = at(last), { clientX: x, clientY: y } = last;
     P.menu({ getBoundingClientRect: () => ({ left: x, right: x, top: y, bottom: y, width: 0, height: 0 }) }, [{ label: msg('lfo-add-point'), off: stands().length >= M.LFO_POINTS_MAX, go: () => add(...p) }], { label: msg('lfo-add-point') }); });
@@ -190,7 +215,13 @@ function plot(o) {
   if (W.ResizeObserver) new W.ResizeObserver(() => el.isConnected && draw()).observe(way);
   if (o.live) W.S88ModLive?.each(el, time => {
     const x = time == null ? null : o.live(time); dot.hidden = !x; if (!x) return;
-    const l = now(), q = ++frames % 2 ? null : o.morph?.() || {}; dot.style.left = n2(x.phase * Math.min(1, cycle()) * 100) + '%'; dot.style.bottom = n2(l.uni ? x.value * 100 : 50 + x.value * 50) + '%';
+    if (RANDOM.includes(now().shape)) {
+      // (no two turns of chance are alike: what it does is drawn as it does it, over what it is like)
+      if (trail.length && x.phase < trail[trail.length - 1][0]) trail = [];
+      trail.push([x.phase, x.value]); const l = now(), c = Math.min(1, cycle()), up = v => 100 - (l.uni ? v * 100 : 50 + v * 50);
+      ghost.setAttribute('d', trail.map(([p, v], i) => (i ? 'L' : 'M') + n2(p * c * 100) + ' ' + n2(up(v))).join(''));
+    }
+    const l = now(), q = ++frames % 2 || RANDOM.includes(l.shape) ? null : o.morph?.() || {}; dot.style.left = n2(x.phase * Math.min(1, cycle()) * 100) + '%'; dot.style.bottom = n2(l.uni ? x.value * 100 : 50 + x.value * 50) + '%';
     // (every other frame is enough for a line)
     if (q) ghost.setAttribute('d', Object.keys(q).length ? lineOf(M.lfoPicture({ ...l, ...q, phase: 0 }, 1, 96).map(v => given(l, v)), 0, Math.min(1, cycle())) : '');
   });

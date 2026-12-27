@@ -2324,6 +2324,16 @@
     "text": "The LFOs of a sound"
    },
    {
+    "id": "drawing-the-shape",
+    "text": "Drawing the shape",
+    "sub": 1
+   },
+   {
+    "id": "an-lfo-out-of-a-wave-cube",
+    "text": "An LFO out of a wave cube",
+    "sub": 1
+   },
+   {
     "id": "dragging-an-lfo-onto-a-control",
     "text": "Dragging an LFO onto a control",
     "sub": 1
@@ -6002,6 +6012,10 @@
     "text": "keys"
    },
    {
+    "id": "kind-tones",
+    "text": "kind_tones"
+   },
+   {
     "id": "knobvalue",
     "text": "knobvalue"
    },
@@ -6070,12 +6084,20 @@
     "text": "range"
    },
    {
+    "id": "read-kind",
+    "text": "read_kind"
+   },
+   {
     "id": "reverse",
     "text": "reverse"
    },
    {
     "id": "round",
     "text": "round"
+   },
+   {
+    "id": "scale-steps",
+    "text": "scale_steps"
    },
    {
     "id": "seed",
@@ -8311,6 +8333,10 @@
    {
     "id": "by-weight",
     "text": "by_weight"
+   },
+   {
+    "id": "section-drums",
+    "text": "section_drums"
    },
    {
     "id": "drums-ask",
@@ -17681,12 +17707,32 @@
     "text": "lfo.glide"
    },
    {
+    "id": "lfo-phase",
+    "text": "lfo.phase"
+   },
+   {
+    "id": "lfo-point",
+    "text": "lfo.point"
+   },
+   {
+    "id": "lfo-pointadd",
+    "text": "lfo.pointAdd"
+   },
+   {
+    "id": "lfo-pointremove",
+    "text": "lfo.pointRemove"
+   },
+   {
     "id": "lfo-pos",
     "text": "lfo.pos"
    },
    {
     "id": "lfo-posy",
     "text": "lfo.posY"
+   },
+   {
+    "id": "lfo-posz",
+    "text": "lfo.posZ"
    },
    {
     "id": "lfo-put",
@@ -17705,8 +17751,16 @@
     "text": "lfo.retrig"
    },
    {
+    "id": "lfo-runs",
+    "text": "lfo.runs"
+   },
+   {
     "id": "lfo-shape",
     "text": "lfo.shape"
+   },
+   {
+    "id": "lfo-skew",
+    "text": "lfo.skew"
    },
    {
     "id": "lfo-step",
@@ -17727,6 +17781,10 @@
    {
     "id": "lfo-uni",
     "text": "lfo.uni"
+   },
+   {
+    "id": "lfo-wait",
+    "text": "lfo.wait"
    },
    {
     "id": "lfo-wander",
@@ -19451,6 +19509,10 @@
    {
     "id": "tempo-clear",
     "text": "tempo.clear"
+   },
+   {
+    "id": "tempo-here",
+    "text": "tempo.here"
    },
    {
     "id": "tempo-point",
