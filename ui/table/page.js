@@ -321,7 +321,7 @@ function mount(el, host) {
   };
   const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more || (n?.things[slot] && !T.kind(T.at(table(), slot)?.kind)?.lays) ? { told: n.things[slot]?.slice(3) || [], more: more || [] } : T.asWorn(T.at(table(), slot)); };
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
-  const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
+  const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [root.S88RoomHand.make(hands_), piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
   const begin = ev => {
     { const p = partAt(at(ev)); if (p?.one != null) barAt = { slot: p.t.slot, one: p.one }; }

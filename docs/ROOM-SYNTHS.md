@@ -40,3 +40,29 @@ A material of its own, `PRINT` (100), is the picture on a solid thing: `room.pic
 `node tests/browser/run.mjs room-synths` goes through every rack of `ui/spl/racks.json` and every drum machine (490 in all, about 40 s), measures each, and says what cannot be shown and why. All 490 stand in the room.
 51 of them stand there **flat**, a picture with no solid knob, since their own page is a drawing: the sextant's 32, the pages of the Synth Book, the drone lab, the fourth hand, the west distributor and the STELLATE 85.
 The case is an estimate from the rack's data and agrees with its page to 15 %; what a cabinet does not fill is closed with a plain plate.
+
+## Alive
+
+![Taproot as it plays](room/synths-alive.webp)
+
+`ui/room/synth-live.js` keeps one synth alive, the nearest. Its own page runs where nobody sees it, with its own displays and lamps. A display that has drawn is copied onto its glass; a lamp in the
+room is as bright as the lamp there. So the room knows of no display by name, and a new one is alive as soon as its page is. The others show their pictures, their knobs and their keys.
+
+`ui/room/synth-hand.js` is the hand. A knob, a slider or a lever is `track.knob`, one step of undo to a gesture; two taps put it back to where it began. A key sounds while it is held, and is down whoever plays it.
+Everything else (a button, a step, a program, a drawing) is a press at the same place of the live page. `node tests/browser/run.mjs room-synth-hand` tries each of them.
+
+## What it costs to draw
+
+One frame in ms, at one pixel to a pixel. There is no graphics card in the machine this was measured on: the processor draws. So only the proportions say something.
+
+| | No synth | One | Six | Twenty | One of them near |
+| --- | --- | --- | --- | --- | --- |
+| 390 px | 140 | 128 | 109 | 114 | 274 to 340 |
+| 1440 px | 494 | 548 | 408 | 419 | 996 to 1384 |
+
+The page's own work is 0.8 to 1.8 ms of each frame, with any number. A near one costs twice to three times a far one, since it fills the picture; a piano as near took 2059. A large picture that nobody has looked at for eight seconds is dropped.
+
+## What is not there
+
+- A drawing that is not a canvas (an SVG on a page) stands still in the room.
+- The pins of a matrix and the cords of a cabinet are changed on the rack's own page, not in the room.

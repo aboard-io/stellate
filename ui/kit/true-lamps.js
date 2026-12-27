@@ -103,6 +103,7 @@ return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone };
 /** EL can be seen: the page is in front, and some of EL is in the window */
 function seen(/** @type {any} */ el) {
   const doc = root.document; if (!el || !doc || doc.visibilityState === 'hidden' || !el.isConnected) return false;
+  if (el.closest('.is-alive')) return true; // (a page whose displays are seen on a thing in the room: ui/room/synth-live.js)
   if (!root.IntersectionObserver) return !!el.getClientRects().length;
   let w = watched.get(el); if (!w) { eye = eye || new root.IntersectionObserver((/** @type {any[]} */ list) => { for (const e of list) { const q = watched.get(e.target); if (q) q.on = e.isIntersecting; } }); watched.set(el, w = { on: true }); eye.observe(el); }
   return w.on;

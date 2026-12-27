@@ -341,6 +341,9 @@ function make(room, T) {
     /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
     /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
     look: kind => LOOKS[kind],
+    /** the line of sight through a point of the picture, and the eye, as places on the thing: { from, dir } */
+    line(slot, x, y) { const t = state && thing(slot); if (!t) return null; const { from, dir } = room.ray(x, y), a = within(t, from), b = within(t, [from[0] + dir[0], from[1] + dir[1], from[2] + dir[2]]); return { from: a, dir: b.map((v, i) => v - a[i]) }; },
+    eye(slot) { const t = state && thing(slot); return t ? within(t, room.eye()) : null; },
     /** how far a wheel of pegs has turned, in its own steps */
     step(slot) { const o = this.holes(slot), t = thing(slot); if (!o) return 0; const w = (o.sign * (o.a - t.turn * Math.PI / 180) / TAU * o.n) % o.n; return (w + o.n) % o.n; },
     size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),

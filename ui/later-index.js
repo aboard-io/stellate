@@ -46,7 +46,7 @@ late: [
 ["kit/scene.js","1fwkoopvrur"],
 ["kit/shelf.js","19qwgaylvho"],
 ["kit/sketch-paper.js","x4jjzqui83"],
-["kit/true-lamps.js","1fn1unefxd6"],
+["kit/true-lamps.js","13yn6v57mcd"],
 ["kit/video-icons.js","5l5avtxe9u"],
 ["kit/video-pictures.js","259jqa4avp0"],
 ["kit/video.js","1nzd02iwbpe"],
