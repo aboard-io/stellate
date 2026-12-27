@@ -33,7 +33,10 @@ export function createCompositionEnv() {
   require(path.join(ROOT, 'ui/os/core/defs.js'));
   require(path.join(ROOT, 'ui/os/host/host.js'));
   require(path.join(ROOT, 'ui/os/music/theory.js'));
+  require(path.join(ROOT, 'ui/os/music/chord-kinds.js'));
+  require(path.join(ROOT, 'ui/os/music/chord-line.js'));
   require(path.join(ROOT, 'ui/os/music/abc.js'));
+  globalThis.window.S88Abc = globalThis.S88Abc;
   require(path.join(ROOT, 'ui/os/music/phrase.js'));
   require(path.join(ROOT, 'ui/os/music/counterpoint.js'));
   require(path.join(ROOT, 'ui/os/music/harmony.js'));
