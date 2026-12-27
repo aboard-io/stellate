@@ -85,7 +85,7 @@ struct Flue {
     // targets a block, followed a sample
     float uT = 0, u = 0, offT = 0, off = 0, nzT = 0, nz = 0, flT = 0, fl = 0, vibT = 0, vib = 0, kCtl = 0.01f, kLen = 0.01f;
     double dT = 64, jT = 16, j = 16;
-    float jgT = 1, kvT = .3f, mixT = .4f, gainT = 1, jkT = 1; // (the key's own swing, eddies, far end, loudness and what the jet follows: with the pipe's length, as the fingers move)
+    float jgT = 1, kvT = .3f, mixT = .4f, gainT = 1, jkT = 1, normT = 1; FarEnd end; // (the key's own swing, eddies, far end, loudness and what the jet follows: with the pipe's length, as the fingers move)
     AirJet pipe;
     float mixE = 0.4f, nj = 0, nd = 0, bore = 0, gust = 0, swell = 0, swellK = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
@@ -163,7 +163,12 @@ void control(Mem m, const Ctl& c, bool first) {
     const double cents = S.model < 8 ? FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, up)) : fitted::keyAt(FLUTE_TUNE, S.model - 8, up) + fitted::at(kin->steady, fx) * s88m::log2(double(share));
     const double child = S.model == 2 ? s88m::pow(2.0, -(c.note + 12 * s88m::log2(size) - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
     S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
-    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
+    { // (the pipe is tuned for the note, and goes on as it was until the fingers have moved: core)
+        FarEnd was; was.read(S.pipe.endLp, S.pipe.loss); const float norm = S.pipe.norm;
+        S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
+        S.end.read(S.pipe.endLp, S.pipe.loss); S.normT = S.pipe.norm;
+        if (!first) { was.write(S.pipe.endLp, S.pipe.loss); S.pipe.norm = norm; }
+    }
     if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, (double(H.bend * S.pulse) - cents) / 1200), 28, 1, sr);
     // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
     { const float was = S.pipe.jk; S.pipe.follow(fFJ * hz, sr); S.jkT = S.pipe.jk; if (!first) S.pipe.jk = was; }
@@ -222,7 +227,8 @@ float core(Flue& S, float* b, float pm) {
     S.tap = snap0(S.tap - S.tap * S.tapK);
     S.move += (S.kLen - S.move) * S.kLid;
     S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) * double(1 + S.tap) - S.pipe.d) * double(S.move); S.j += (S.jT - S.j) * double(S.move);
-    S.pipe.jg += (S.jgT - S.pipe.jg) * S.move; S.pipe.kv += (S.kvT - S.pipe.kv) * S.move; S.mixE += (S.mixT - S.mixE) * S.move; S.gain += (S.gainT - S.gain) * S.move; S.pipe.jk += (S.jkT - S.pipe.jk) * S.move;
+    S.pipe.jg += (S.jgT - S.pipe.jg) * S.move; S.pipe.kv += (S.kvT - S.pipe.kv) * S.move; S.mixE += (S.mixT - S.mixE) * S.move; S.gain += (S.gainT - S.gain) * S.move; S.pipe.jk += (S.jkT - S.pipe.jk) * S.move; S.pipe.norm += (S.normT - S.pipe.norm) * S.move;
+    S.end.lead(S.pipe.endLp, S.pipe.loss, S.move);
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     S.lid += (S.tau - S.lid) * S.kLid;
