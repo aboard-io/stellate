@@ -6,7 +6,7 @@ import { chromium } from './site.mjs';
 import { room as opened } from './room.mjs';
 
 // every lesson; a surface not drawn yet fails here
-const ALL = ['mix', 'acid-line', 'breaks-resample', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+const ALL = ['mix', 'acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 } }), thrown = []; let page = null;
 // (the decks and the tape play beside the engine, straight to the speakers: everything sent there is heard, the hidden page's too)
@@ -21,7 +21,6 @@ const cables = async () => {
   await page.waitForFunction(k => window.S88LessonRoom.kernel.S88State.U.room.step > k, asked.step, { timeout: 15000 });
 };
 const HANDS = {
-  'east-coast': () => cables(),
   async 'acid-line'() { for (const k of [0, 4, 8, 12]) await page.locator(`[data-hit="0:${k}"]`).click(); }, // (silent until something is written)
   async mix() { // (the fader, by the keyboard, to the middle of what the step asks)
     const to = await room(() => { const w = window.S88LessonRoom.kernel, q = w.S88App.roomScore(); return Math.round((q.lo + q.hi) * 50); });

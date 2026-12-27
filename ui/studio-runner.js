@@ -106,7 +106,7 @@ const DEFAULT_FORM = [
 ];
 
 const DEFAULT_RACKS_STYLES = {
-  'east-coast': 'east', 'acid-line': 'acid',
+  'acid-line': 'acid',
 };
 
 // ============================================================================

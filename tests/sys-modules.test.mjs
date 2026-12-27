@@ -68,7 +68,7 @@ test('buildCatalog supports full 516-genre genresCatalog when supplied', () => {
 test('S88SysPreviews parses real studio, picture, course, and genre assets ', () => {
   const { P } = loadSysModules();
 
-  const studioSrc = fs.readFileSync(path.join(ROOT, 'ui', 'spl', 'studios', 'east-coast.spl'), 'utf8');
+  const studioSrc = fs.readFileSync(path.join(ROOT, 'ui', 'spl', 'studios', 'horns.spl'), 'utf8');
   const sp = P.parseStudioSpl(studioSrc);
   assert.equal(sp.surface, 'rack');
   assert.equal(sp.tempo, 96);

@@ -20,7 +20,7 @@ module.exports = (H, assert) => {
           for (const x of s.show || []) { if (x.from) jack(x.from); if (x.to) jack(x.to); if (x.knob) knob(String(x.module), x.knob, x.value); } });
         C.exec('room.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'horns', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
   };
   T['rooms: a step that is done is heard before the next one, stays done after an undo, and waits for the hand and for STAY'] = () => inRoom('form', async () => {
     const real = Date.now; let at = real();
@@ -56,9 +56,9 @@ module.exports = (H, assert) => {
       C.exec('room.edit'); H.frames(1);
       assert.strictEqual(U.page, 'notes', 'a line made: on to its notes'); assert.strictEqual(U.room.id, '', 'out of the studio');
       assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'the line kept in the song');
-      await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
+      await C.exec('room.open', { name: 'horns' }); C.exec('room.leave'); H.frames(1);
       assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'horns', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
@@ -379,7 +379,7 @@ module.exports = (H, assert) => {
   // One rule: whatever a lesson does, your song, its undo history, your place in the step
   // and a music that was stopped are given back exactly.
   T['rooms: BEFORE lends the song: undo is kept, an edit is refused, and AFTER brings your work back'] = () =>
-    inRoom('east-coast', async () => {
+    inRoom('horns', async () => {
       const D = window.S88Doc;
       D.clearHistory();
       C.exec('song.bpm', { value: 93 });
@@ -415,14 +415,14 @@ module.exports = (H, assert) => {
     try {
       A.selectTrack(5);
       const patches = M.song.tracks.map(t => JSON.stringify(t.patch));
-      await C.exec('room.open', { name: 'east-coast' });
+      await C.exec('room.open', { name: 'horns' });
       assert.notStrictEqual(U.room.track, 5);
       C.exec('room.apply');
       const changed = M.song.tracks.map((t, i) => JSON.stringify(t.patch) === patches[i] ? -1 : i).filter(i => i >= 0);
       assert.deepStrictEqual(changed, [5]);
     } finally {
       if (U.room.id) C.exec('room.leave');
-      A.roomDropTakes('east-coast');
+      A.roomDropTakes('horns');
       A.setSong(JSON.stringify(start)); A.selectTrack(t0);
     }
   };
