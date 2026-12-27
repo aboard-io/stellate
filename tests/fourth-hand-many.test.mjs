@@ -120,12 +120,20 @@ test('put on a track it is the machine that was asked for, with its tune, or the
 test('a route to an effect of the track finds that effect, wherever it stands among empty places', () => {
   const kinds = ['FILTER', 'CHORUS', 'DELAY', 'PHASER'].filter(type => M.insert({ type }).type === type);
   for (let k = 0; k < 120; ++k) {
-    const r = dice(6000 + k), g = beside(F.start('fourth'), [{}]), tr = g.tracks[1], l = Array.from({ length: r.to(1, 4) }, (_, i) => M.insert(r() < 0.4 ? { type: 'OFF' } : { type: r.of(kinds), mix: 10 + i }));
-    tr.inserts = l; const at = r.to(1, 3), amt = 10 + k % 50; tr.patch = M.patch({ mod: [{ src: 30, dst: r.of([`INSERT ${at} P1`, `INSERT ${at} MIX`, 'CUTOFF', 'RACK 2']), amt }] }); const dst = tr.patch.mod[0].dst;
+    const r = dice(6000 + k), g = beside(F.start('fourth'), [{}]), tr = g.tracks[1], l = Array.from({ length: r.to(1, 9) }, (_, i) => M.insert(r() < 0.4 ? { type: 'OFF' } : { type: r.of(kinds), mix: 10 + i }));
+    tr.inserts = l; const at = r.to(1, l.length), amt = 10 + k % 50; tr.patch = M.patch({ mod: [{ src: 30, dst: r.of([`INSERT ${at} P1`, `INSERT ${at} MIX`, 'CUTOFF', 'RACK 2']), amt }] }); const dst = tr.patch.mod[0].dst;
     const x = H.expand(g).tracks[1], to = (x.patch.mod || []).filter(m => m.amt === amt), on = l.filter(q => q.type !== 'OFF'), want = l[at - 1]; assert.deepEqual(plain(x.inserts.slice(1).map(q => q.type)), plain(on.map(q => q.type)), 'all of its effects, in their order');
-    if (!/^INSERT/.test(dst) || !want || want.type === 'OFF' || on.indexOf(want) > 1) { assert.equal(to.length, 0, dst + ' goes nowhere'); continue; }
-    const m = /^INSERT (\d) (.*)/.exec(to[0].dst); assert.equal(x.inserts[m[1] - 1].mix, want.mix, dst); assert.equal(m[2], dst.slice(9));
+    if (!/^INSERT/.test(dst) || !want || want.type === 'OFF') { assert.equal(to.length, 0, dst + ' goes nowhere'); continue; }
+    const m = /^INSERT (\d+) (.*)/.exec(to[0].dst); assert.equal(x.inserts[m[1] - 1].mix, want.mix, dst); assert.equal(m[2], dst.slice(9));
   }
+});
+
+test('the rod is heard in the effect it is on, the first or the ninth', async () => {
+  const g = beside(F.start('breath'), [{}]), rows = async (at, amt) => {
+    const x = plain(g), tr = x.tracks[1]; tr.inserts = Array.from({ length: 9 }, (_, i) => M.insert({ type: 'FILTER', mix: i === at ? 50 : 0, p: [30, 50, 0, 0] })); tr.patch = M.patch({ mod: [{ src: 30, dst: `INSERT ${at + 1} MIX`, amt }] });
+    const e = await engine(H.expand(x)); e.call('play'); return e.render(6).L;
+  };
+  for (const at of [0, 1, 2, 3, 5, 8]) { const [off, on] = [await rows(at, 0), await rows(at, 100)]; let d = 0, all = 0; for (let i = 0; i < off.length; ++i) { d += (on[i] - off[i]) ** 2; all += off[i] ** 2; } assert(d > 1e-3 * all && all > 0, `effect ${at + 1}: ${10 * Math.log10(d / all)} dB`); }
 });
 
 test('the engine and the document hold the same, whatever loads in whatever order while whatever is changed', async () => {

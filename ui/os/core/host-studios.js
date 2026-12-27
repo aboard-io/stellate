@@ -40,7 +40,7 @@ if (F) {
       const m = /^INSERT (\d+)( .*)$/.exec(r.dst), on = (/** @type {any} */ x) => !!(x && x.type && x.type !== 'OFF'), l = (tr && tr.inserts) || [];
       if (!m || !on(l[+m[1] - 1])) return [];
       const k = l.slice(0, +m[1]).filter(on).length + 1;
-      return k > 3 ? [] : [{ ...r, dst: 'INSERT ' + k + m[2] }]; // (a route reaches three)
+      return [{ ...r, dst: 'INSERT ' + k + m[2] }];
     },
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
       const tr = F.track(F.from(F.read(state), o.song.tracks[o.t]), o.t, o.song); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF'));

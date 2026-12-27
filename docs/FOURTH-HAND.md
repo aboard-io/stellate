@@ -69,6 +69,7 @@ tempo. Lengths are millimetres. A force of 1 bends one tongue by 1 mm. Mass is i
 | Cross | the slot's own geometry, `atan(sin(pi/S) sin a / (1 - sin(pi/S) cos a))`, pushed back on the driver by its slope | |
 | Adder | `out = (a + b) / 2`, and each input carries half | |
 | Ovals, clutch | as the cross: the slope of its way pushes back on the driver | a clutch that lets go takes no force |
+| Clutch, taking hold | a spring shuts its faces over 0.06 of a turn; they pass on no more than the grip; a heart piece draws the wheel true, and holds till the load is past the grip | heavy trains are late to start, and it is heard to rub |
 | Bellows | the board's weight, on its cam's slope | 6; lifted and let down in 0.06 of a turn |
 | Rod | rubs in its guide | 0.06 |
 | Finger | a spring from the finger to the rim, up to 4 | stronger than the weight, and than the escapement |

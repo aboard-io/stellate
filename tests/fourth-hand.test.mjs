@@ -187,3 +187,17 @@ test('put on the track that a part plays, that part has its own sound again', ()
   assert.equal(F.from(F.read(g.tracks[0].host.state), g.tracks[0], g).parts[0].voice, undefined);
   const spec = JSON.stringify(H.expand(g).tracks[0].inserts[0]); assert.ok(!/"to":0/.test(spec), 'the engine is told so');
 });
+
+test('a clutch slips before it holds: for longer with a heavy load or a weak grip, and comes true each time', async () => {
+  const e = await engine(M.initSong(1)), made = (grip, heavy) => alone([F.part('clutch', 2, { teeth: 16, by: 1, at: 42, of: 4, hold: 2, from: 1, grip, out: heavy ? 40 : 16 }), ...(heavy ? [0, 120, 240] : [0]).map((at, i) => F.part('gear', 3 + i, { teeth: heavy ? 48 : 16, by: 2, at }))]);
+  const slips = s => { const l = e.call('fourthHits', F.spec(s), 0, 200), out = []; for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 9) out.push([l[i]]); else if (l[i + 6] === 10 && out.length) out.at(-1).push(l[i], l[i + 2]); return out.filter(q => q.length > 1); };
+  const of = (...a) => { const l = slips(made(...a)); return l.filter(q => Math.abs((q[0] - 16) % 64) < 1 || Math.abs((q[0] - 16) % 64) > 63).map(q => q[1] - q[0]); };
+  const light = of(50, false), heavy = of(50, true), weak = of(15, true); console.log('     sixteenths of slip:', light, heavy, weak);
+  assert(light.length >= 3 && heavy.length === light.length); assert(light.every(t => t > 0.05 && t < 1)); assert(heavy[0] > 1.15 * light[0]); assert(weak[0] > 1.3 * heavy[0]); assert(heavy.every(t => Math.abs(t - heavy[0]) < 0.05), 'the same each time');
+});
+
+test('and is heard as it does, on the board, with nothing else to hear', async () => {
+  const s = alone([F.part('clutch', 2, { teeth: 16, by: 1, at: 42, of: 4, hold: 1, from: 1, out: 16 }), F.part('gear', 3, { teeth: 64, by: 2, at: 0 })]), g = F.song(s, M.initSong(1)); g.bpm = 120;
+  const e = await engine(g); e.call('play'); const { L } = e.render(6), rms = (a, b) => { let q = 0; const i = Math.round(a * SR), n = Math.round((b - a) * SR); for (let k = 0; k < n; ++k) q += L[i + k] ** 2; return 10 * Math.log10(q / n + 1e-14); };
+  const slip = rms(2.0, 2.15), after = rms(2.6, 3.6); console.log(`     slipping ${slip.toFixed(1)} dB, holding ${after.toFixed(1)} dB`); assert(slip > -62 && slip < -30, 'heard, and no louder than a hat'); assert(after < slip - 30);
+});

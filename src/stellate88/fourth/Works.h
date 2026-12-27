@@ -25,7 +25,9 @@ struct Link {
     int8_t a = -1, b = -1, to = -1;
     uint8_t slots = 4, hold = 1;         // a cross's arms, or the turns a clutch counts, and how many of them it holds
     float ra = 8, rb = 8, when = 0, ka = 0.5f, kb = 0.5f, lean = 0; // lean: how far an oval's axle is from its middle, 0 to 0.5
+    float grip = 4;                      // a clutch: the most its faces pass on, force 8 mm out, when its spring has them shut
     double base = 0, stiff = 40, soft = 0.01; // base: what is driven, at the start, turns. stiff, soft: its teeth, force for a mm and for a mm/s
+    double heart = 0, face = 0;          // a clutch that slips: how its heart piece draws, and its faces rub
 };
 // what is driven by a way of its own, and not by a ratio
 inline bool ways(LinkKind k) { return k == CROSS || k == OVAL || k == CLUTCH; }
@@ -55,8 +57,9 @@ struct Works {
 };
 
 // LIFTED: the comb took the tongue off its pin. RATTLE: the hammer's bounce. BREATH, SHUT: a bellows is up, and down.
-// OVER: a pin's or a hammer's note has lasted as long as it is written, for an instrument that holds it
-enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE, BREATH, SHUT, OVER };
+// OVER: a pin's or a hammer's note has lasted as long as it is written, for an instrument that holds it. SLIP, GRIPS: a clutch's faces
+// rub, and hold (WHEEL: the arbor it drives. HOW: how much faster the one is than the other, turns for one of the first; how much was rubbed away)
+enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE, BREATH, SHUT, OVER, SLIP, GRIPS };
 struct Event {
     double at = 0;                       // releases from the start of the song
     double meant = 0;                    // where it stands on an even wheel
