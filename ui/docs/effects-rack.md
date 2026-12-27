@@ -92,7 +92,7 @@ Table: The menu of effects
 | **Rhythm** | Effects that cut a sound up in time, such as **Trance gate** and **Chopper**. |
 | **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
-| **Drive** | Distortions, such as **Drive**, **Amp** and **Fuzz**. |
+| **Drive** | Distortions, such as **Drive**, **Furnace** and **Amp**. |
 | **Wear** | The sound of old equipment, such as **Tape**, **Crusher** and **Vinyl**. |
 | **Dynamics** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
 

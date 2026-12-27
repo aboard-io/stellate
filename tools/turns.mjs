@@ -29,7 +29,7 @@ export function settings(M) {
   const bus = more => ({ ...M.newBus(0), ...more }), out = [], add = (name, s, path, lo, hi, o = {}) => out.push({ name, song: s, path, lo, hi, ...o });
   const smooth = q => !q.list;
   for (const T of M.INSERT_TYPES) {
-    if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'PITCH FIX'].includes(T.name)) continue;
+    if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'FURNACE', 'PITCH FIX'].includes(T.name)) continue;
     const x = () => ({ type: T.name, p: T.params.map(q => q.def), mix: T.mix ?? 100, mode: 0, on: 1, ...(T.name === 'VOCODER' ? { key: 1 } : {}) });
     const s = p => { const S = song({ inserts: [{ ...x(), p }] }); if (T.name === 'VOCODER') S.tracks.push({ ...structuredClone(S.tracks[0]), inserts: [], level: 0 }); if (S.tracks[1]) S.scenes[0].pats = [0, 0]; return S; };
     const def = T.params.map(q => q.def);

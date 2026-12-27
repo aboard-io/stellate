@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9508,
+ "count": 9511,
  "strings": [
   {
    "id": "001698d357",
@@ -4011,6 +4011,14 @@
    "at": [
     "studios/chords-two-five:11 arriving(recap)"
    ]
+  },
+  {
+   "id": "0fb2b6cd94",
+   "text": "Heat a sound through up to three curves, then feed it back into itself.",
+   "at": [
+    "effects/furnace:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0fb31a6e00",
@@ -9884,6 +9892,13 @@
     "theory/tresillo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "256d0bbdfe",
+   "text": "Up to three stages of saturation, joined seven ways, with a loop round them.",
+   "at": [
+    "effects/furnace:7 about"
+   ]
   },
   {
    "id": "256f73c211",
@@ -26991,6 +27006,14 @@
     "studios/voices-kotekan:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "63ec0e858d",
+   "text": "Furnace",
+   "at": [
+    "effects/furnace:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "63f2c1f5e2",
