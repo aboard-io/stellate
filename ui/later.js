@@ -147,15 +147,15 @@ const Later = root.S88Later = {
   waits: (/** @type {string} */ file) => parts.has(file), did: (/** @type {string} */ file) => { done = file; }, probe: (/** @type {string} */ _s) => {},
   /** files that something slow is about to use, run one at a time with room between them for a hand @param {string[]} files */
   gently: async files => { for (const f of files) if (!Later.ran(f)) { await new Promise(r => setTimeout(r)); need(f, 'gently'); } },
-  /** the song is on screen: the text of what waits is brought in when the page has nothing to do */
-  soon: () => {
+  /** the song is on screen: the text of what waits is brought in when the page has nothing to do. Resolves then, or when it did not come */
+  soon: () => new Promise(come => {
     const idle = (/** @type {() => void} */ go) => (root.requestIdleCallback || root.setTimeout)(go, root.requestIdleCallback ? { timeout: 6000 } : 250);
     idle(async () => {
-      try { await Later.fetch(); } catch (e) { root.S88Faults?.warn('the parts of the page that wait', e); return; }
+      try { await Later.fetch(); } catch (e) { root.S88Faults?.warn('the parts of the page that wait', e); return; } finally { come(null); }
       // then those that the first touch of a sound, a note or a fader is sure to use, one at a time
       for (const f of I?.next || []) if (!Later.ran(f)) { await new Promise(r => idle(() => r(null))); try { need(f, 'next'); } catch (e) { return; } }
     });
-  },
+  }),
   /** a page kept on this computer, or in an app, has them here: they are read before the song is opened, as a file asked for in
    *  the middle of something comes from the network alone. Elsewhere there is nothing to wait for */
   kept: async () => { if (I?.pack && (root.navigator?.serviceWorker?.controller || root.__JUCE__ || !/^http/.test(root.location.protocol))) await Later.fetch().catch(() => {}); },
