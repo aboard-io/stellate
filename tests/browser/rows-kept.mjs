@@ -1,4 +1,5 @@
-// The song's rows are kept from one edit to the next, and only those that an edit changed are made again (ui/daw-tracks.js). After
+// The song's rows and the mixer's strips are kept from one edit to the next, and only those that an edit changed are made again
+// (ui/daw-tracks.js, ui/daw-mixer.js). After
 // each of many edits, by hand and by command, what is on the page is held against the same made from nothing: every word, every
 // place and every picture.
 import assert from 'node:assert/strict';
@@ -6,32 +7,33 @@ import { chromium, home } from './site.mjs';
 import { silent } from './silent.mjs';
 
 const browser = await chromium.launch(), errors = [];
+const KEPT = () => {
+  const two = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  /** all of the song's view that is seen, but for the meters, the play line and what is held by the keyboard */
+  const look = () => {
+    const arr = document.querySelector(window.LOOKED), copy = arr.cloneNode(true);
+    for (const e of copy.querySelectorAll('.lvl')) e.replaceChildren();
+    for (const e of copy.querySelectorAll('.lvl, .head2')) e.removeAttribute('style');
+    return { words: copy.outerHTML.replace(/></g, '>\n<').split('\n'), pictures: [...arr.querySelectorAll('canvas')].map(c => c.width && c.height ? c.toDataURL() : 'none') };
+  };
+  window.kept = async act => {
+    await act();
+    await two(); await new Promise(done => setTimeout(done, 60)); await two();
+    const was = look(), rows = [...document.querySelectorAll(window.LOOKED + ' [data-t], ' + window.LOOKED + ' [data-strip]')], { g } = S88Surface.page;
+    g.TR.afresh(); g.paint(); await two();
+    const now = look(), i = was.words.findIndex((w, i) => w !== now.words[i]);
+    if (i >= 0 || was.words.length !== now.words.length) return `was ${was.words[i]} and is ${now.words[i]}`;
+    const k = was.pictures.findIndex((x, n) => x !== now.pictures[n]);
+    return k >= 0 ? 'another picture: ' + k : rows.length ? '' : 'no rows';
+  };
+};
 for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
   const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
   page.on('pageerror', e => errors.push(shape + ': ' + e.message));
   await silent(page);
   await page.goto(home('#song'));
   await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 25000 });
-  await page.evaluate(() => {
-    const two = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-    /** all of the song's view that is seen, but for the meters, the play line and what is held by the keyboard */
-    const look = () => {
-      const arr = document.querySelector('.surface .arr'), copy = arr.cloneNode(true);
-      for (const e of copy.querySelectorAll('.lvl')) e.replaceChildren();
-      for (const e of copy.querySelectorAll('.lvl, .head2')) e.removeAttribute('style');
-      return { words: copy.outerHTML.replace(/></g, '>\n<').split('\n'), pictures: [...arr.querySelectorAll('canvas')].map(c => c.width && c.height ? c.toDataURL() : 'none') };
-    };
-    window.kept = async act => {
-      await act();
-      await two(); await new Promise(done => setTimeout(done, 60)); await two();
-      const was = look(), rows = [...document.querySelectorAll('.surface .track')], { g } = S88Surface.page;
-      g.TR.afresh(); g.paint(); await two();
-      const now = look(), i = was.words.findIndex((w, i) => w !== now.words[i]);
-      if (i >= 0 || was.words.length !== now.words.length) return `was ${was.words[i]} and is ${now.words[i]}`;
-      const k = was.pictures.findIndex((x, n) => x !== now.pictures[n]);
-      return k >= 0 ? 'another picture: ' + k : rows.length ? '' : 'no rows';
-    };
-  });
+  await page.evaluate(KEPT);
   const cmd = (id, args) => [id, `S88C.exec(${JSON.stringify(id)}, ${JSON.stringify(args || {})})`];
   const EDITS = [
     ['open', ''], cmd('track.mute', { t: 1 }), cmd('track.solo', { t: 2 }), cmd('edit.undo'), cmd('edit.undo'), cmd('edit.redo'),
@@ -44,6 +46,7 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
     ['the parts in another order', "S88Doc.dispatch([S88Ops.move(['sections'], 0, 1, 2)], { label: 'ORDER' })"], ['the tracks in another order', "S88Doc.dispatch([S88Ops.move(['tracks'], 0, 1, 2)], { label: 'ORDER' })"], cmd('edit.undo'), cmd('edit.undo'),
     ['a song with fewer tracks', "{ const s = structuredClone(S88.song); s.tracks.length = 4; s.scenes.forEach(q => { q.pats.length = 4; }); s.automation = []; s.routes = []; S88Surface.page.g.openSong(s, 'FEWER'); }"],
   ];
+  await page.evaluate(() => { window.LOOKED = '.surface .arr'; });
   for (const [what, act] of EDITS) {
     const wrong = await page.evaluate(`kept(async () => { ${act} })`);
     assert.equal(wrong, '', `${shape}, ${what}: ${wrong}`);
@@ -56,6 +59,33 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
     return [all('.head[data-t]'), all('.track'), all('canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
   });
   assert.deepEqual(made, [1, 0, 0], shape + ': made again by a Mute: ' + made);
+  // ---- the mixer
+  await page.goto('about:blank');
+  await page.goto(home('#song'));
+  await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 25000 });
+  await page.evaluate(KEPT);
+  await page.evaluate(() => { window.LOOKED = '.mxwrap'; S88Surface.visit('mix'); });
+  await page.waitForSelector('.mxwrap');
+  const MIXES = [
+    ['open', ''], cmd('track.mute', { t: 1 }), cmd('track.solo', { t: 2 }), cmd('edit.undo'), ['choose a track', 'S88Surface.page.g.TR.choose(3)'],
+    ['a level', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'level'], 31)], { label: 'LEVEL' })"], ['a send', "S88Doc.dispatch([S88Ops.set(['tracks', 2, 'sends', 0], 44)], { label: 'SEND' })"],
+    ['the name of a shared effect', "S88Doc.dispatch([S88Ops.set(['fx', 0, 'ret'], 12)], { label: 'RETURN' })"], ['the master', "S88Doc.dispatch([S88Ops.set(['master'], 40)], { label: 'MASTER' })"],
+    ['an effect more', "S88Doc.dispatch([S88Ops.set(['tracks', 1, 'inserts'], [S88.insert({ type: 'COMPRESSOR' }), S88.insert({ type: 'CHORUS' })])], { label: 'EFFECT' })"], cmd('edit.undo'),
+    cmd('group.add'), ['a group chosen', "S88Surface.page.g.U.bus = 'group0'; S88Surface.page.g.paint()"], cmd('group.mute', { g: 0 }), cmd('edit.undo'), cmd('track.drums', { t: 0 }),
+    ['a drum chosen', 'S88Surface.page.g.TR.chooseDrum(0, 1)'], cmd('track.drums', { t: 0 }), cmd('track.playsInto', { t: 2, value: 2 }), ['the name of the track it plays', "S88Doc.dispatch([S88Ops.set(['tracks', 1, 'name'], 'OTHER')], { label: 'NAME' })"],
+    ['on its own again', "S88C.exec('track.playsInto', { t: 2, value: 0 })"], ['another language', "S88L10n.choose('de'); await S88L10n.ready()"],
+  ];
+  for (const [what, act] of MIXES) {
+    const wrong = await page.evaluate(`kept(async () => { ${act} })`);
+    assert.equal(wrong, '', `${shape}, the mixer, ${what}: ${wrong}`);
+  }
+  const strips = await page.evaluate(async () => {
+    const all = () => [...document.querySelectorAll('.mxwrap [data-strip]')], was = all();
+    S88C.exec('track.mute', { t: 4 });
+    await new Promise(done => setTimeout(done, 200));
+    return all().filter(e => !was.includes(e)).length;
+  });
+  assert.equal(strips, 1, shape + ': strips made again by a Mute');
   await page.context().close();
   console.log('ok   ' + shape);
 }

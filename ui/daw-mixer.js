@@ -139,9 +139,22 @@ function drum(t, pad) {
     at: M.padStripPass(tr.kit[pad].strip) ? null : 'pad' + t + '.' + pad,
     put: (level, drag) => act('pad.level', { ...at, value: Math.round(level) }, drag) };
 }
-/** every track, and after a kit that is open its drums */
-const channels = () => S().tracks.flatMap((_, t) => [track(t), ...(TR.isKit(t) && TR.kits.has(t) ? TR.drumsOf(t).map(pad => drum(t, pad)) : [])]);
+/** every track, and after a kit that is open its drums: { id, on, from: all that its strip is made from, make } */
+function channels() {
+  const rest = TR.restOf(S());
+  return S().tracks.flatMap((tr, t) => {
+    const from = [...TR.headFrom(t, false, rest), TR.midiInto(t) >= 0 && S().tracks];
+    const kit = TR.isKit(t) && TR.kits.has(t), chosen = U.t === t && !U.bus;
+    return [{ id: 't' + t, from, make: () => track(t) },
+      ...(kit ? TR.drumsOf(t).map(pad => ({ id: idOf({ t, pad }), on: chosen && U.pad === pad, from: [...from, chosen && U.pad === pad], make: () => drum(t, pad) })) : [])];
+  });
+}
 /** what the tracks go through */
+const lasts = () => {
+  const s = S(), rest = TR.restOf(s), ids = [...(s.groups || []).map((_, i) => 'group' + i), ...shared().map(q => 'bus' + q.i), 'master'];
+  let made = null;
+  return ids.map((id, i) => ({ id, from: [rest, TR.moved(), U.bus === id], make: () => (made ||= buses())[i] }));
+};
 function buses() {
   const s = S(), bus = (id, o) => ({ id, c: INK, on: U.bus === id, choose: () => { U.bus = id; paint(); }, open: () => TR.openBus(id), ...o });
   return [...(s.groups || []).map((q, i) => {
@@ -155,6 +168,8 @@ function buses() {
 
 /** a row of every strip, shown or put away */
 const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
+/** the mixer, by the box it is in: its parts, and its strips as they were made @type {WeakMap<Element, any>} */
+const views = new WeakMap();
 function draw(box) {
   A.mixBegins?.();
   const small = box.clientWidth < 640, high = box.clientHeight - 14, all = shared().length;
@@ -170,18 +185,27 @@ function draw(box) {
     box.replaceChildren(h('div', { class: 'mxwrap' + (small ? ' small' : '') }, small && back(msg('dock-mixer'), () => { U.console = false; paint(); }), body));
     return g.D.lay(body, g.consoleCards());
   }
-  const list = channels(), last = buses();
+  const list = channels(), last = lasts();
+  if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap' }), all: h('div', { class: 'mxall', 'data-scroll': 'mixer' }), last: h('div', { class: 'mxlast', 'data-scroll': 'buses' }), strips: new Map() });
+  const view = views.get(box), sizes = [small, show.ins, show.snd, deep, row, high, all];
+  /** what is made of each: the same as it was, where all it is made from is */
+  const each = (list, make) => list.map(q => TR.kept(view.strips, q.id, [...sizes, ...q.from], () => make(q.make())));
+  const there = new Set([...list, ...last].map(q => q.id));
+  for (const id of view.strips.keys()) if (!there.has(id)) view.strips.delete(id);
   if (small) {
-    const open = [...list, ...last].find(o => o.id === U.strip);
+    const every = U.strip ? [...list, ...last].map(q => q.make()) : [], open = every.find(o => o.id === U.strip);
     return box.replaceChildren(h('div', { class: 'mxwrap small' },
-      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others([...list, ...last], open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: all > 0 }))]
+      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others(every, open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: all > 0 }))]
         : h('div', { class: 'mxall lines', 'data-scroll': 'mixer' },
           h('div', { class: 'mxtop' }, compare(), more()),
-          list.map(o => [line(o), o.kit && eachDrum(o)]), h('hr'), last.map(line))));
+          each(list, o => [line(o), o.kit && eachDrum(o)]), h('hr'), each(last, line))));
   }
-  box.replaceChildren(h('div', { class: 'mxwrap' }, h('div', { class: 'mxall', 'data-scroll': 'mixer' }, list.map(o => strip(o, show))), h('div', { class: 'mxlast', 'data-scroll': 'buses' }, last.map(o => strip(o, show)))));
+  P.fill(view.all, each(list, o => strip(o, show)));
+  P.fill(view.last, each(last, o => strip(o, show)));
+  P.fill(view.wrap, [view.all, view.last]);
+  P.fill(box, [view.wrap]);
   // (the channel that is chosen is one that can be seen, when it is chosen: afterwards a hand may scroll away from it)
-  const id = U.bus || (list.find(o => o.cls && o.on) || { id: 't' + U.t }).id;
+  const id = U.bus || (list.find(q => q.on) || { id: 't' + U.t }).id;
   if (id !== at) requestAnimationFrame(() => box.querySelector(`[data-strip="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   at = id;
 }
