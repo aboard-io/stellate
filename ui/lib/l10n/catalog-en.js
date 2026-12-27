@@ -6630,8 +6630,6 @@ tuning-hear = { $last ->
        *[other] Hear step { $step }
     }
 tuning-heard-over = Heard over
-tuning-help-how-many-steps = A tuning has from 1 to 127 steps.
-tuning-help-not-a-step = “{ $typed }” is not a ratio such as 5/4, nor cents such as 386.3.
 tuning-help-steps-from = { $count ->
     [one] { $count } step from { $note }
    *[other] { $count } steps from { $note }
@@ -6647,7 +6645,6 @@ tuning-help-that-file-could-not-be-read = { $detail ->
 tuning-help-twelve-equal-steps-as-on-every-keyboard = Twelve equal steps, as on every keyboard.
 tuning-help-type-cents-such-as-386-3-or-a-ratio-such-as-5-4 = Type cents such as 386.3, or a ratio such
     as 5/4.
-tuning-help-type-the-steps-first = Type the steps first.
 tuning-interval = { $top ->
         [yes] { $from } to { $to } above
        *[other] { $from } to { $to }
@@ -6655,6 +6652,9 @@ tuning-interval = { $top ->
 tuning-its-own = Its own
 tuning-from = Tuned from
 tuning-from-about = Move the pitch that every note is tuned from, to play along with an old recording, an organ or a choir. Drums and recorded audio stay as they are.
+tuning-from-key = { $note } stands where it does in equal steps from A 440, and the other notes are tuned to it.
+tuning-starts-on = Starts on
+tuning-the-key = The key, { $note }
 tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, such as C 256.
 tuning-line = Type a tuning
 tuning-line-write = Tune
@@ -6675,9 +6675,13 @@ tuning-save-map = Save its key map
 tuning-its-steps = Its steps
 tuning-key = { $name } · { $degree }/{ $steps } · { $cents }¢ from root
 tuning-key-offset = { tuning-key } ({ $offset } vs { $note })
-tuning-keyboard = Keyboard
-tuning-maqam-and-dastgah = Maqam and dastgah
-tuning-more-steps = More steps
+tuning-keyboard = Keyboards and pure ratios
+tuning-maqam-and-dastgah = Maqam, makam and dastgah
+tuning-more-steps = Equal steps
+tuning-equal-steps = Steps to the octave
+tuning-equal-steps-about = How many even steps the octave is cut into, one a key. 19 and 31 have sweeter thirds than 12; 24 has the quarter tones.
+tuning-new-and-no-octave = New, and without an octave
+tuning-around-the-world = Around the world
 tuning-offset = { $sign ->
         [up] { $amount } cents above the equal step
        *[other] { $amount } cents below the equal step
@@ -6699,14 +6703,11 @@ tuning-steps = { $count ->
         [one] { $value }, one step
        *[other] { $value }, { $count } steps
     }
-tuning-steps-as-ratios-or-cents = Steps, as ratios or cents
 tuning-the-equal-step = The equal step
 tuning-the-steps-of-round-a-ring = The steps of { $value }, round a ring
 tuning-title = Tuning
 tuning-tunings = Tunings
 tuning-twelve-equal = Twelve equal
-tuning-type-all = Or type them all
-tuning-use-steps = Use these steps
 tuning-what-is-tuned = What is tuned
 tuning-whole-song = Whole song
 unit-bpm = { $value } { -bpm }

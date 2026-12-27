@@ -51,7 +51,7 @@ function from(o) {
     const typed = bar.typed; bar.typed = first => { typed(first); const i = bar.querySelector('input'); if (i) i.inputMode = 'text'; };
     const chips = A.PITCHES.map(([n, v, why]) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'ref' + n + '-' + v, 'data-n': n, 'data-hz': v, title: why, onclick: () => go({ n, hz: v }) }, letter(n) + ' ' + v));
     const mark = () => { const q = T.reference(song()); chips.forEach(b => { const on = +b.dataset.n === q.n && Math.abs(b.dataset.hz - q.hz) < 0.05; b.classList.toggle('pl-q', !on); b.setAttribute('aria-pressed', String(on)); }); }; mark();
-    box.replaceChildren(bar, h('div', { class: 'tu-chips' }, chips), h('p', { class: 'ch-says' }, msg('tuning-from-about')));
+    box.replaceChildren(bar, h('div', { class: 'tu-chips' }, chips), h('p', { class: 'ch-says' }, (!r.own && r.n !== 69 ? msg('tuning-from-key', { note: letter(r.n) }) + ' ' : '') + msg('tuning-from-about')));
   };
   draw(); return box;
 }
