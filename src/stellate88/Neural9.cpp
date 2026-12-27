@@ -77,7 +77,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if (!mic && engine.lent->mics.take(mic,v.on)) mic->ready=false;
         if (mic) mic->prepare(P,type,P.ops[k].wave,engine.reg(v.t,v.note),float(engine.sr));
     }
-    // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a GROUP: a bit each, and the voice's part of their buses
+    // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a bus: a bit each, and the voice's part of their buses
     const int auxGo = engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
     RackOuts::Voice* av = auxGo ? engine.auxVoice(v) : nullptr;
     RackOuts* auxBus = av ? engine.rackOuts[v.t].get() : nullptr;
@@ -99,8 +99,8 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             || (o.type == OP_WIND && o.wave >= 4) || o.type == OP_WILD || o.type == OP_HAND;
         sings[k] = isSingingOp(o);
         miked[k] = v.ops[k].mic && v.ops[k].mic->ready && Capture::supports(o.type);
-        // an operator that goes to a GROUP by itself (Engine::mixOps)
-        aside[k] = o.out > 0 && o.out <= engine.cur->song.nGroups && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1);
+        // an operator that goes to a bus by itself (Engine::mixOps)
+        aside[k] = o.out > 0 && o.out <= engine.cur->song.nBuses && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1);
     }
     const bool chain = filt || filt2 || P.drive > 0;
     const float gk = (filt || filt2) && hr <= 1 ? 1.4f / std::sqrt(drive) * hr : 1 / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
@@ -161,7 +161,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             const int sources = numOps + (input.track >= 0);
             float feed = 0.f;
             if (!PLAIN && input.track >= 0 && i + j < engine.tapFrames) {
-                const auto offset = (numGroups + input.track) * engine.maxBlock + i + j;
+                const auto offset = (numBuses + input.track) * engine.maxBlock + i + j;
                 const float x = engine.subTapBuf[size_t(offset)];
                 if (std::isfinite(x)) feed = clampf(x, -1.f, 1.f);
             }
@@ -251,7 +251,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     for (int p = 0; p < auxOuts; ++p) {
                         if (!(has & RackOuts::pair(p))) continue;
                         if (av && ((auxGo >> p) & 1) && A.out[k] && !ring) { ax[2 * p] = q[2 * p]; ax[2 * p + 1] = q[2 * p + 1]; auxed |= 1 << p; }
-                        else { if (std::isfinite(q[2 * p])) l += q[2 * p]; if (std::isfinite(q[2 * p + 1])) r += q[2 * p + 1]; } // (no GROUP: into the main output)
+                        else { if (std::isfinite(q[2 * p])) l += q[2 * p]; if (std::isfinite(q[2 * p + 1])) r += q[2 * p + 1]; } // (no bus: into the main output)
                     }
                 }
                 const float loud = engine.cur->song.waveGain[size_t(o.liveProg)];

@@ -131,6 +131,7 @@ song.init
 song.name value="STAY A WHILE"
 song.bpm value=84
 song.key value=0
+usual()
 preset.load for="fx" slot=2 name="Small hall"
 singer(6, "ALTO", 2, 90, 0, [10, 0, 30])
 pattern.len value=64
@@ -222,6 +223,7 @@ song.name value="PORCH LIGHT"
 song.bpm value=78
 song.key value=0
 sequence(0, [["I", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"], ["V", "MAJ"]])
+usual()
 preset.load for="fx" slot=2 name="Small hall"
 drums(0, "DRUMS", "Rhythm box kit", 46, [0, 0, 15])
 beat("SOFT", {K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 90, 56, 104, 0)

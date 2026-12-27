@@ -258,7 +258,7 @@ module.exports = (H, assert) => {
         const r = await A.splRun(text); assert(r.ok, r.error);
       }
       assert.deepStrictEqual(M.song.micro.map(p => p.name), [name,name.slice(0,22)+' 2','TREMOLO']);
-      C.exec('group.add');
+      C.exec('bus.add');
       const owners = [{t:1},{t:0,pad:0},{t:0,pad:1},{g:0},{g:0}];
       const addresses = [2,1,2,1,2];
       owners.forEach((a, k) => {

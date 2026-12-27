@@ -30,8 +30,6 @@ for part in [[2, 12, 75], [7, 12, 75], [3, 11, 18]]
   pattern.queue t=part[0] value=0
 end
 track.select t=0
-# Route tape echo into shimmer before the room.
-fx.order from=2 to=1
 # The words, by whoever SUNG is now (ui/model.js). For The Singer the song is a fourth lower, in B, and what is left over
 # her range an octave down. Less guitar, which plays her tune with her, and less shimmer, which made an organ of her.
 voice.sung t=3 as="FOLK" most=81

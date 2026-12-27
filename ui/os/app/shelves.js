@@ -49,9 +49,9 @@ const plain = {
     }
     const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(i.name + ' is made by the page'); return false; }
     const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
-    const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : i.kind === 'fx' ? free(M.song.fx) : -1, slot = n >= 0 ? n : tr.inserts.length;
-    if (i.kind === 'fx' && n < 0) { Host.say('All the shared effects are taken'); return false; }
-    return C.exec('preset.load', { for: to, name: i.name, t, ...(i.kind === 'inserts' || i.kind === 'fx' ? { slot } : {}) }) !== false; },
+    const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : -1, slot = n >= 0 ? n : tr.inserts.length;
+    if (i.kind === 'fx' && (M.song.buses || []).length >= M.MAX_BUSES) { Host.say('A song has ' + M.MAX_BUSES + ' buses at most'); return false; }
+    return C.exec('preset.load', { for: to, name: i.name, t, ...(i.kind === 'inserts' ? { slot } : {}) }) !== false; },
 };
 const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });
 const shelves = () => A.shelves || plain;
@@ -103,7 +103,7 @@ C.defs('files', [
   { id: 'library.point', args: { on: 'bool?' }, label: 'AUTO-PREVIEW', icon: 'speaker', screen: 'It is how the page behaves', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off', gen: () => ({}),
     run: (c, a) => { const s = shelves(); s.auto = a.on ?? !s.auto; Host.say(s.auto ? 'Auto-preview is on' : 'Auto-preview is off'); } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'scenes', 'fx', 'micro', 'tables', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'scenes', 'buses', 'micro', 'tables', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
       const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);

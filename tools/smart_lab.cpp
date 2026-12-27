@@ -122,8 +122,8 @@ Verdict judge(const Json& doc, double secsMost) {
         if (b % 8 == 0) st->idle();
         for (int t = 0; t < nt; ++t) {
             float *l = &sb[size_t(2 * t) * B], *r = &sb[size_t(2 * t + 1) * B];
-            double g = 1; // (a GROUP's fader, as SMART MIX counts it)
-            if (const int o = s.outOf(s.tracks[size_t(t)]); o > 0) g = s.groups[size_t(o - 1)].mute ? 0 : s.groups[size_t(o - 1)].level / 100.0;
+            double g = 1; // (a bus's fader, as SMART MIX counts it)
+            if (const int o = s.outOf(s.tracks[size_t(t)]); o > 0) g = s.buses[size_t(o - 1)].mute ? 0 : s.buses[size_t(o - 1)].level / 100.0;
             if (g != 1) for (int i = 0; i < B; ++i) { l[i] *= float(g); r[i] *= float(g); }
             m[size_t(t)].push(l, r, B); h.push(t, l, r, B);
         }

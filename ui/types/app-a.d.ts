@@ -39,7 +39,6 @@ interface RampLocal { set(v: number): unknown }
 
 // ======================================================================= song.js: the inits
 /** a send effect's slot (song.fx[k]) */
-interface FxSlot { type: string; p: number[]; ret: number; sync: number; div?: number; feed?: number; [k: string]: unknown }
 /** every part's INIT (A.INIT) */
 interface InitParts {
   song(): SongData;
@@ -48,7 +47,6 @@ interface InitParts {
   patch(): Patch;
   kit(): Patch[];
   op(): Operator;
-  fx(): FxSlot;
   insert(): { type: string; p: number[]; steps: number; mix: number; on?: number; mode?: number };
 }
 
@@ -430,19 +428,16 @@ interface DeskMixTrack {
   level: number | undefined; pan: number | undefined; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
   eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
 }
-/** a mix, as A/B keeps it: every strip, the GROUPs, the effects, the master section and level */
-interface DeskMix { fxOrder: number[]; fxPin: number; tracks: DeskMixTrack[]; groups: Group[]; fx: SongFx[] | undefined; mix: Record<string, unknown>; master: number | undefined }
+/** a mix, as A/B keeps it: every strip, the buses, the master section and level */
+interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; master: number | undefined }
 /** a command with a get of its own (C.get of one) */
 type GettableCommand = CommandSpec & { get(ctx: CommandCtx, args: CommandArgs): unknown };
 /** a get/run command bound for a bar (A.bindRun) */
 type RunBinding = Pick<CommandBinding, 'cmd' | 'args' | 'tip' | 'get' | 'set' | 'dest'>;
 /** the desk's parts the drawing reads (A.deskLo) */
 interface DeskParts {
-  SEND_COL: string[]; GROUP_COL: string[];
   EQ_DEF(): FullEq;
-  groupInputs(s:Song,g:number):{label:string;hint:string;icon:string;tip:string;cmd:string;args:{t:number;value:number}}[];
-  groupOf(s: Song, g: number): Group | undefined;
-  SENDK(k: number): string;
+  busInputs(s:Song,g:number):{label:string;hint:string;icon:string;tip:string;cmd:string;args:{t:number;value:number}}[];
   EQ_ORDER: EqBand[];
   eqFmt(b: string): (v: number) => string;
   bindRun: S88AppApi['bindRun'];
@@ -680,13 +675,22 @@ interface S88AppApi {
   tableParts: TableParts;
   // (desk.js)
   EQ_BANDS: EqBand[];
-  /** the GROUPs' colours */
-  GROUP_COL: string[];
   /** a value command's binding for a get/run command, as the bars take it */
   bindRun<X extends object = {}>(id: string, args: CommandArgs, extra?: X): RunBinding & X;
-  /** the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip */
+  /** the strip MIX's insert panel edits: the track selected, or a bus or a pad picked on its strip */
   deskSel(): InsWhere;
-  groups(): Group[];
+  buses(): Bus[];
+  /** whether what one bus plays or sends comes to another by any way */
+  busReaches(s: Song, from: number, to: number): boolean;
+  busName(s: Song, k: number): string;
+  /** the first bus with an effect of a kind on it ('space', 'echo'), or -1 */
+  busHolding(s: Song | null | undefined, kind: string): number;
+  /** a bus holding one effect: a kind of effect, or a saved one */
+  busWith(s: Song, o: { type?: string; preset?: any; name?: string }): Bus;
+  /** ops that send a track to an effect: to the bus with it, or on a bus of its own */
+  sentTo(s: Song, t: number, o: { type?: string; preset?: any; name?: string }, level: number): Op[];
+  /** ops for the buses in a new order, or fewer: what names one follows */
+  busesWent(s: Song, next: Bus[], map: (g: number) => number): Op[];
   trackListen(s: Song, tr: Track): {silent:boolean; label:string; reason:string};
   /** an insert the KEY is for: a COMPRESSOR or NOISE GATE's (keyed), or a VOCODER's */
   /** whether an SPL program can listen to one drum of a kit */
@@ -838,7 +842,6 @@ interface S88AppApi {
   // (song.js)
   INIT: InitParts;
   /** a send slot set: the slot, and the chain's order with the reverbs last unless it was set by hand */
-  fxSlotOps(s: Song, k: number, slot: FxSlot): Op[];
   /** the ops that make a track's inserts fn(list) */
   insertOps(t: number, fn: (list: Insert[]) => Insert[], s?: Song): Op[];
   /** the track of the one who sings the words, alone (-1: nobody) */

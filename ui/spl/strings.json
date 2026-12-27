@@ -1070,7 +1070,7 @@
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
-    "songs/euclid:158 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -6062,7 +6062,7 @@
    "id": "17cebf3398",
    "text": "EUCLID: ",
    "at": [
-    "songs/euclid:158 say"
+    "songs/euclid:156 say"
    ]
   },
   {
@@ -6425,7 +6425,7 @@
    "id": "19639d1981",
    "text": "TRANCE GATE: ",
    "at": [
-    "songs/trance-gate:100 say"
+    "songs/trance-gate:98 say"
    ]
   },
   {
@@ -6439,7 +6439,7 @@
    "id": "196fcbbb7d",
    "text": "ACID LINE: ",
    "at": [
-    "songs/acid-line:145 say"
+    "songs/acid-line:143 say"
    ]
   },
   {
@@ -6936,7 +6936,7 @@
    "id": "1b3732bde9",
    "text": "TAPE STUDY: ",
    "at": [
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -7439,7 +7439,7 @@
    "text": " TOOLS ON ",
    "at": [
     "studios/oscillator-study:42 say",
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -8185,7 +8185,7 @@
    "id": "1fc4ea1f3e",
    "text": "KARAOKE AT THE MALL: ",
    "at": [
-    "songs/karaoke-mall:301 say"
+    "songs/karaoke-mall:299 say"
    ]
   },
   {
@@ -12538,7 +12538,7 @@
    "id": "2f46f14695",
    "text": " TRACKS, THE CHOIR AND THE BELL FROM THE KEYS",
    "at": [
-    "studios/grain-keys:41 say"
+    "studios/grain-keys:43 say"
    ]
   },
   {
@@ -13383,7 +13383,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:289 say"
+    "songs/new-river:287 say"
    ]
   },
   {
@@ -14947,7 +14947,7 @@
    "id": "37d1b4884e",
    "text": "FIFTY HERTZ: ",
    "at": [
-    "songs/fifty-hertz:199 say"
+    "songs/fifty-hertz:197 say"
    ]
   },
   {
@@ -30342,7 +30342,7 @@
    "id": "6f9d51be20",
    "text": "  THEN  ",
    "at": [
-    "songs/necklaces:134 say"
+    "songs/necklaces:132 say"
    ]
   },
   {
@@ -33437,7 +33437,7 @@
    "id": "7b158c2796",
    "text": "FUGUE ON A SUBJECT: ",
    "at": [
-    "songs/fugue-stellate:64 say"
+    "songs/fugue-stellate:55 say"
    ]
   },
   {
@@ -34421,7 +34421,7 @@
    "id": "7e47c8c3b4",
    "text": "GRAIN STUDY: ",
    "at": [
-    "studios/grain-study:28 say"
+    "studios/grain-study:30 say"
    ]
   },
   {
@@ -34840,7 +34840,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:69 say"
+    "songs/band-river-road:67 say"
    ]
   },
   {
@@ -36097,7 +36097,7 @@
    "id": "84fb2c1003",
    "text": " PIECES OF ONE TAKE",
    "at": [
-    "studios/splice-study:44 say"
+    "studios/splice-study:46 say"
    ]
   },
   {
@@ -37146,7 +37146,7 @@
    "id": "88eac0ab46",
    "text": " CLOUDS ON ",
    "at": [
-    "studios/grain-study:28 say"
+    "studios/grain-study:30 say"
    ]
   },
   {
@@ -39537,7 +39537,7 @@
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
-    "songs/matrix-room:117 say"
+    "songs/matrix-room:116 say"
    ]
   },
   {
@@ -40111,7 +40111,7 @@
    "id": "932dd3551d",
    "text": "SPLICE STUDY: ",
    "at": [
-    "studios/splice-study:44 say"
+    "studios/splice-study:46 say"
    ]
   },
   {
@@ -42114,9 +42114,9 @@
    "id": "99ebf2d8b1",
    "text": " CUES",
    "at": [
-    "songs/channel-88:280 say",
-    "songs/karaoke-mall:301 say",
-    "songs/quarterly-results:207 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -42820,17 +42820,17 @@
    "id": "9d3794a5bd",
    "text": " SECTIONS",
    "at": [
-    "songs/acid-jam:133 say",
-    "songs/acid-line:145 say",
-    "songs/band-river-road:69 say",
-    "songs/fifty-hertz:199 say",
-    "songs/fugue-stellate:64 say",
+    "songs/acid-jam:131 say",
+    "songs/acid-line:143 say",
+    "songs/band-river-road:67 say",
+    "songs/fifty-hertz:197 say",
+    "songs/fugue-stellate:55 say",
     "songs/fugue:172 say",
-    "songs/matrix-motor:111 say",
-    "songs/matrix-room:117 say",
-    "songs/necklaces:214 say",
-    "songs/six-in-a-room:108 say",
-    "songs/trance-gate:100 say"
+    "songs/matrix-motor:110 say",
+    "songs/matrix-room:116 say",
+    "songs/necklaces:212 say",
+    "songs/six-in-a-room:107 say",
+    "songs/trance-gate:98 say"
    ]
   },
   {
@@ -46825,7 +46825,7 @@
    "id": "ac2f09857b",
    "text": " VOICES, ",
    "at": [
-    "songs/fugue-stellate:64 say"
+    "songs/fugue-stellate:55 say"
    ]
   },
   {
@@ -48111,7 +48111,7 @@
    "id": "b03d146f58",
    "text": "ACID JAM: ",
    "at": [
-    "songs/acid-jam:133 say"
+    "songs/acid-jam:131 say"
    ]
   },
   {
@@ -50428,7 +50428,7 @@
    "id": "b9053610e1",
    "text": "SIX IN A ROOM: ",
    "at": [
-    "songs/six-in-a-room:108 say"
+    "songs/six-in-a-room:107 say"
    ]
   },
   {
@@ -50546,7 +50546,7 @@
    "id": "b963847fe6",
    "text": "GRAIN KEYS: ",
    "at": [
-    "studios/grain-keys:41 say"
+    "studios/grain-keys:43 say"
    ]
   },
   {
@@ -51254,7 +51254,7 @@
    "id": "bbd95f83af",
    "text": "CHANNEL 88 SIGN-OFF: ",
    "at": [
-    "songs/channel-88:280 say"
+    "songs/channel-88:278 say"
    ]
   },
   {
@@ -54602,7 +54602,7 @@
    "id": "c8125f4646",
    "text": "QUARTERLY RESULTS: ",
    "at": [
-    "songs/quarterly-results:207 say"
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -54899,7 +54899,7 @@
    "id": "c92e26153b",
    "text": "MATRIX MOTOR: ",
    "at": [
-    "songs/matrix-motor:111 say"
+    "songs/matrix-motor:110 say"
    ]
   },
   {
@@ -58643,10 +58643,10 @@
    "id": "d682d0f305",
    "text": " SECTIONS, ",
    "at": [
-    "songs/channel-88:280 say",
-    "songs/karaoke-mall:301 say",
-    "songs/new-river:289 say",
-    "songs/quarterly-results:207 say"
+    "songs/channel-88:278 say",
+    "songs/karaoke-mall:299 say",
+    "songs/new-river:287 say",
+    "songs/quarterly-results:203 say"
    ]
   },
   {
@@ -62162,10 +62162,10 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:289 say",
-    "studios/grain-study:28 say",
+    "songs/new-river:287 say",
+    "studios/grain-study:30 say",
     "studios/oscillator-study:42 say",
-    "studios/tape-study:28 say"
+    "studios/tape-study:30 say"
    ]
   },
   {
@@ -67115,7 +67115,7 @@
    "id": "f50d30714e",
    "text": "NECKLACES, SEED ",
    "at": [
-    "songs/necklaces:214 say"
+    "songs/necklaces:212 say"
    ]
   },
   {

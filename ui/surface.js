@@ -137,8 +137,8 @@ addEventListener('keydown', e => {
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
-/** beside the song, a group, a shared effect and the master have their devices as a track has: each is an editor of its own */
-const busOf = id => !mapped() && /^(?:(?:bus|group)\d+|master)$/.test(id || '') ? id : '';
+/** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
+const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
 const wanted = () => !mapped() && g.U.bus && g.U.tab === 'sound' ? g.U.bus : Places.editor(g.U.tab, g.U.t);
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
@@ -292,8 +292,14 @@ function work(region, thing) {
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
+    // (a bus is a chain of devices, on the Map as in the song)
+    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
-    (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
+    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box);
+    // (which rows have room is known when the strips are drawn, and the head of the dock says it)
+    const was = g.MX.says();
+    g.MX.draw(box);
+    if (g.MX.says() !== was) dock?.paint();
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
@@ -1024,11 +1030,11 @@ addEventListener('drop', async e => {
 });
 
 // ======================================================================= the keys
-/** M or S of what is chosen: a track, a group or a return, by its own button, so that it says and does the same */
+/** M or S of what is chosen: a track or a bus, by its own button, so that it says and does the same */
 function pressHead(what) {
   const { U } = g, id = U.bus;
   if (!id) { const on = !g.track()[what]; g.act('track.' + what, { t: U.t }); KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.nice(g.track().name) })); return; }
-  if (what === 'mute' && id.startsWith('group')) g.act('group.mute', { g: +id.slice(5) });
+  if (id.startsWith('bus')) { const k = +id.slice(3), on = !S().buses[k]?.[what]; if (g.act('bus.' + what, { g: k })) KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.busName(id) })); }
 }
 /** the browser comes and goes beside the song, and the keyboard stays where it is: / is the key that searches */
 function browser() {
@@ -1223,7 +1229,7 @@ function newPlugin() {
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1254,7 +1260,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
@@ -1305,11 +1311,6 @@ async function start() {
   B = g.browse = W.S88Browse(g);
   const openSong = g.openSong;
   Object.assign(g, {
-    groupName(i) {
-      const n = String(S().groups[i]?.name || '');
-      return !n || /^(SUB|GROUP) \d$/.test(n) ? msg('mixing-group', { index: i + 1 }) : g.nice(n);
-    },
-    busName: id => id === 'master' ? msg('daw-master') : id.startsWith('group') ? g.groupName(+id.slice(5)) : g.nice(S().fx[id.slice(3)]?.type || ''),
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),

@@ -64,7 +64,7 @@ const INITS = () => {
     ['SOUND', 'pSound', 'This track\'s sound (or the selected pad)', () => tr.mode === 3 ? [O.set(T.concat('kit', U.pad), Object.assign(A.INIT.patch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.set(T.concat('patch'), A.INIT.patch())]],
     ['KIT', 'mDRUMS', 'Eight plain pads', () => [O.set(T.concat('kit'), A.INIT.kit())]],
     ['OPERATOR', 'oOSC', 'One operator of the sound', () => { const pt = A.patch(); const path = tr.mode === 3 ? T.concat('kit', U.pad) : T.concat('patch'); return pt && pt.ops[U.op] ? [O.set(path.concat('ops', U.op), D.initOp())] : []; }],
-    ['EFFECTS', 'pMix', 'Every send effect off', () => [O.set(['fx'], (s.fx || []).map(() => A.INIT.fx()))]],
+    ['BUSES', 'pMix', 'No buses: every track plays into the master', () => (s.buses || []).length ? A.busesWent(s, [], () => -1) : []],
     ['INSERT', 'link', 'This track\'s inserts off', () => A.insertOps(t, () => [])],
     ['MANGLES', 'pMangle', 'No mangles on this track', () => [O.set(T.concat('mangles'), [])]],
     ['ARRANGEMENT', 'pSong', 'The song one section: the first scene, eight bars', () => [O.set(['sections'], [{ scene: s.scenes[0].id, bars: 8 }])]],

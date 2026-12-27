@@ -368,7 +368,7 @@ Parts analyze(const Song& s, double maxSecs) {
         pt.inDb = REF_LUFS + lvl;
         lvl += 20 * s88m::log10(std::max(1e-3, double(tr.level) / 100)) + pt.laneDb + gainDb;
         if (const int o = s.outOf(tr); o > 0) {
-            const GroupBus& g = s.groups[size_t(o - 1)];
+            const MixBus& g = s.buses[size_t(o - 1)];
             lvl += g.mute ? -100 : 20 * s88m::log10(std::max(1e-3, double(g.level) / 100));
         }
         pt.ruleDb = REF_LUFS + lvl;
@@ -394,7 +394,7 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
         if (!x.sounds) continue;
         double got = heard.tracks[t];
         if (const int o = s.outOf(s.tracks[t]); o > 0) {
-            const GroupBus& g = s.groups[size_t(o - 1)];
+            const MixBus& g = s.buses[size_t(o - 1)];
             got += g.mute ? -100 : 20 * s88m::log10(std::max(1e-3, double(g.level) / 100));
         }
         x.inDb += got - x.ruleDb;

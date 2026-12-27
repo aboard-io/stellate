@@ -58,9 +58,7 @@ song.scale value="DORIAN"
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["I", "MIN"], ["VII", "MAJ"]])
 prog.new
 sequence(1, [["I", "MIN"], ["III", "MAJ"], ["VII", "MAJ"], ["IV", "MAJ"]])
-preset.load for="fx" slot=2 name="Small hall"
-preset.load for="fx" slot=0 name="Dotted-eighth echo"
-preset.load for="fx" slot=1 name="Deep ensemble"
+buses(["Dotted-eighth echo", "Deep ensemble", "Small hall"])
 
 # ---- 1 the drums: a room kit, the STELLATE 84's kick, snare and hat on its last three pads (TOM, RIM, BELL in the
 # lines below); the last half bar of the beat varies (a SUB); a snare roll climbs out of the drop

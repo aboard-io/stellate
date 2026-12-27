@@ -218,10 +218,10 @@
 //       (resolved, never AUTO), comp: [n] drive/resonance compensation dB, lufsM, lufsS, lufsI (momentary, short-term,
 //       integrated since play), truePeak (dBTP, held 3 s), limiter (dB), glue: [3] (dB per band), bus (the bus compressor's, dB), tape (saturation,
 //       dB under the signal), latency (samples: the PDC's delay and the limiter's lookahead, as the host is told),
-//       pdc: {on, total (the delay the PDC adds now), tracks: [n], groups: [2] (each one's latency), rate} (samples; section 69),
+//       pdc: {on, total (the delay the PDC adds now), tracks: [n], buses: [n] (each one's latency), rate} (samples; section 69),
 //       the MXA-88 desk (section 35): corr (the output's phase correlation, -1..+1), mid, side (dB), masterEq (the
 //       master EQ working), userLevels: [[track, slot, program, input peak, output peak]] for running USER inserts,
-//       dyn: [n] (each strip's dynamics now, dB of reduction), groups: [{peak, dyn}] (the two
+//       dyn: [n] (each strip's dynamics now, dB of reduction), buses: [{peak, dyn}] (the
 //       GROUPs' meters), pads: [n][8] (each split pad strip's meter, 0 when it is not split) },
 //     remix: (the TRANSITION) { state 'IDLE'|'ARMED'|'RUNNING'|'ENDING', mode (the one sounding; AUTO's pick) | null, target,
 //       progress 0..1, transition (it ends with the scene), startIn (armed: sixteenths until it starts), left (sixteenths until it ends) } }
@@ -419,16 +419,12 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on' || path[4] === 'drone' || path[4] === 'tabletop' || path[4] === 'fourth'); // (the Drone Lab's whole state, the Table's, the Fourth Hand's, as text)
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
   }
-  if (path[0] === 'groups' && typeof path[1] === 'number') {
+  if (path[0] === 'buses' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_GRP_SCALAR.has(k);
     if (n === 4) return k === 'sends' || k === 'eq';
     if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on');
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
-  }
-  if (path[0] === 'fx' && typeof path[1] === 'number') {
-    if (n === 3) return path[2] === 'ret' || path[2] === 'feed';
-    if (n === 4) return path[2] === 'p' && typeof path[3] === 'number';
   }
   return false;
 };
@@ -1303,13 +1299,12 @@ M.io = {
   let staleTimer = null;
 
   const parsePlace = (/** @type {any} */ pl) => {
-    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, group, send, or master.');
+    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, bus, or master.');
     if (pl.master) return [3, 0, -1];
-    if (pl.fx != null) return [2, pl.fx | 0, -1];
-    if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
-    if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.bus === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
+    if (pl.bus != null) return [1, pl.bus | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
-    throw new Error('Tap place must name t, group, fx, or master.');
+    throw new Error('Tap place must name t, bus, or master.');
   };
 
   const views = (/** @type {Float32Array} */ buf) =>
@@ -1575,7 +1570,7 @@ M.ready = (async () => {
   M.pluginSettings = settings;
   pdcOn = settings.pdc !== false;
   try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
-  if ((settings.songVersion | 0) < 4) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 4', 'update the plugin');
+  if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   // (the window was closed while something was looked at)
   if (juce) await call('backToOwn');

@@ -40,7 +40,7 @@
    "part": "Each one",
    "name": "Slots",
    "range": "Free, 1 to 4",
-   "about": "Limits how many shared effects the song has."
+   "about": "Limits how many operators each sound has."
   },
   {
    "part": "Each one",

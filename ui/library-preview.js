@@ -159,10 +159,10 @@ function put(e, sample, t, add) {
     return edit([O.set(['tracks', t, 'inserts'], have.concat(O.clone(tr.inserts[0])))]);
   }
   if (kind === 'fx') {
-    const unit = sample.fx[2];
-    const k = Math.max(0, s.fx.findIndex(x => x.type === 'OFF' || x.type === unit.type));
-    const ops = [O.set(['fx', k], O.clone(unit))];
-    if (!s.tracks[t].sends?.[k]) ops.push(O.set(['tracks', t, 'sends', k], 40));
+    const bus = sample.buses[0], ops = root.S88App.sentTo(s, t, { type: bus.inserts[0].type, name: bus.name }, 40), at = ops.find(o => o.path[0] === 'buses');
+    // (as it was turned in the sample, on a bus of its own or in the place of the same effect)
+    const k = at ? s.buses.length : s.buses.findIndex(b => b.inserts?.[0]?.type === bus.inserts[0].type);
+    if (k >= 0) ops.push(O.set(['buses', k, 'inserts', 0], O.clone(bus.inserts[0])));
     return edit(ops);
   }
   const kit = tr.mode === 3, card = kind === 'gm';
@@ -218,16 +218,16 @@ function editor(e, phrase, box, g, pictures, edit) {
   const G = root.S88DawSettings({ nice, edit, K, S, paint() {} });
 
   function effectControls() {
-    const path = send ? ['fx', 2] : first.concat('inserts', 0);
+    const path = send ? ['buses', 0, 'inserts', 0] : first.concat('inserts', 0);
     const unit = get(path), type = unit.type;
     const param = k => path.concat(k === 'div' ? k : ['p', k]);
     curve = root.S88FxPictures.view({
-      id: 'preview.' + e.id, song: S, get: () => get(path), send, nice, color,
+      id: 'preview.' + e.id, song: S, get: () => get(path), nice, color,
       knob: k => key(param(k)), put: (k, v) => set(param(k), v)
     });
     box.append(curve);
     function field(q, j) {
-      if (!q || (!send && !M.insertUses(unit, q.id))) return;
+      if (!q || !M.insertUses(unit, q.id)) return;
       const at = param(j), label = nice(q.label);
       const { min = 0, max = 100, def = 50, list } = q;
       if (!list) return K(label, at, { min, max, def, mid: min < 0 });
@@ -237,16 +237,10 @@ function editor(e, phrase, box, g, pictures, edit) {
       select.sees = v => { select.selectedIndex = v - min; };
       return pick;
     }
-    const fields = send
-      ? (M.FX_PARAMS[type] || []).map((label, j) => M.FX_PARAM_DEFS[type]?.[j] || { label })
-      : root.S88D.insertParams(unit, sample);
-    const sync = send && unit.sync && M.FX_SYNC[type];
-    const knobs = fields.map((q, i) => {
-      if (i || !sync) return field(q, i);
-      const list = sync === 'ECHO' ? M.ECHO_SYNC : M.RATE_SYNC;
-      return field({ label: msg('daw-in-time-hint'), list, def: 3 }, 'div');
-    });
-    knobs.push(send ? K(msg('daw-level'), path.concat('ret'), { def: 60 })
+    const fields = root.S88D.insertParams(unit, sample), turns = M.FX_SYNC[type] === 'RATE' && unit.sync === 1;
+    const knobs = fields.map((q, i) => i || !turns ? field(q, i)
+      : field({ label: msg('daw-in-time-hint'), list: M.RATE_SYNC, def: 2 }, 'div'));
+    knobs.push(send ? K(msg('daw-level'), ['buses', 0, 'level'], { def: 60 })
       : K(msg('daw-amount'), path.concat('mix'), { def: 100 }));
     return G.group(nice(type), knobs);
   }

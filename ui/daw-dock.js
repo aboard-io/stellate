@@ -23,7 +23,7 @@ function whose(tab) {
   const s = song(), t = U.t, tr = s.tracks[t];
   if (!tr || !tab) return null;
   const sound = { sign: g.TR.midiInto(t) >= 0 ? 'midi' : SI.of(tr).id, c: g.color(t) }, name = g.nice(tr.name);
-  if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: '#555a60', name: g.busName(U.bus) } : { ...sound, name };
+  if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: U.bus === 'master' ? '#555a60' : g.busColor(+U.bus.slice(3)), name: g.busName(U.bus) } : { ...sound, name };
   if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('dock-two', { of: msg('tabs-chords'), name: g.secName(U.k) }) };
   const p = tr.patterns?.[g.patAt(U.k, t)];
   return { ...sound, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };

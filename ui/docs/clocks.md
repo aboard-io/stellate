@@ -104,6 +104,7 @@ def shop(clocks, many)
   song.bpm value=120
   song.key value=0
   song.scale value="MAJOR"
+  usual()
   preset.load for="fx" slot=2 name="Long hall"
   setup(2, 0, "CLOCKS", 66, [0, 0, 22])
   preset.load for="patch" name="Marimba, model" t=2

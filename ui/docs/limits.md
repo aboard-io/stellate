@@ -51,7 +51,7 @@ A `value` of 0 removes a limit, and `limits.converter value="SONG"` removes the 
 
 ### A song without the field
 
-Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each group, and 2 MB for samples and tables. The first limit that you set on the song keeps these amounts as limits.
+Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each bus, and 2 MB for samples and tables. The first limit that you set on the song keeps these amounts as limits.
 
 ## Song
 
@@ -68,7 +68,7 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Repeats of a section | 1 to 64 |
 | Automation curves | 64, each of 256 points |
 | Name of the song, a track or a sound | 24 characters |
-| Name of a pattern, a scene or a group | 16 characters |
+| Name of a pattern or a scene | 16 characters |
 | Undo steps | 200 |
 
 ## Patterns and notes
@@ -156,15 +156,13 @@ These things change the number of places:
 
 | What | Limit |
 | --- | --- |
-| Send effects | 3 |
-| Inserts on a track or a group | 3 |
-| Inserts on a pad | 1 |
-| Groups | 4 |
+| Buses | 16 |
+| Effects on a track, a drum, a bus or the master | No fixed number |
 | Controls of an insert | 16 |
 | Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |
 
-A song can also have a limit on the processing of its effects. The program then pays for the send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
+A song can also have a limit on the processing of its effects. The program then pays for the effects of the buses first, then for those of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) has the cost of each.
 
 ## Recordings and memory
 

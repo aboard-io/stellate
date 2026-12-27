@@ -245,6 +245,7 @@ const OPN = 'ABCD';
 const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE', skew: 'SKEW', phase: 'PHASE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
+const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
 A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   if (!M.destOf || !M.song) return null;
@@ -254,10 +255,10 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'env.value' && a.where === 'menv') id = 'MOD ENV ' + String(a.key).toUpperCase();
   else if (cmd === 'patch.value' && PATCHKEY[a.key]) id = PATCHKEY[a.key];
   else if (cmd === 'track.level' || cmd === 'track.pan') id = cmd === 'track.level' ? 'LEVEL' : 'PAN';
-  else if (cmd === 'track.send') id = 'SEND ' + 'ABC'[a.k | 0];
-  else if (cmd === 'fx.feed') id = 'FEED ' + 'ABC'[a.k | 0]; // (song-wide: a track's route or lane moves it; the selected track's)
+  else if (cmd === 'track.send') id = 'SEND ' + LETTERS[a.k | 0];
   else if (cmd === 'track.width') id = 'TRACK WIDTH';
-  else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
+  else if (cmd === 'insert.param' && a.g >= 0 && !a.slot && a.k >= 0 && a.k < 4) id = 'FX ' + LETTERS[a.g | 0] + ' P' + (a.k + 1); // (a bus's first effect: any track's route or lane moves it)
+  else if ((cmd === 'insert.param' || cmd === 'insert.mix') && (a.g != null || a.pad != null)) return null;
   else if (cmd === 'insert.param' && a.k >= 0 && a.k < M.INSERT_CAPACITY) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
   else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
@@ -301,16 +302,16 @@ const routeName = (own, p, tr, t) => {
  *  null: no route can move it. pad: the drum whose routes they are, or -1. DRUM and TRACK: whose routes, where the place does not say
  *  @type {(at: string, drum?: number, track?: number) => {id: string, t: number, pad: number} | null} */
 A.destAt = (at, drum = U.pad, track = U.track) => {
-  const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^fx\.([0-2])\.p\.([0-3])$/.exec(place);
+  const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^buses\.(\d+)\.inserts\.0\.p\.([0-3])$/.exec(place);
   // (the envelope of all the layers at once, which the page has one knob for: a sound's, or a drum's length)
   const all = m && /^env:([adsr])$/.exec(m[2])?.[1] || (place === 'pad.len' ? 'd' : '');
   const t = m ? +m[1] : shared || all ? track : -1, tr = M.song?.tracks[t];
-  if (!tr || tr.mode === 4) return null;
+  if (!tr || tr.mode === 4 || (shared && !M.song.buses?.[+shared[1]]?.inserts?.[0])) return null;
   const kit = m && /^kit\.(\d+)\.(.+)$/.exec(m[2]), pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1, p = pad >= 0 ? tr.kit?.[pad] : tr.patch;
   if (!p) return null;
-  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.([0-2]))$/.exec(kit[2]) || [];
-  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${'ABC'[+shared[1]]} P${+shared[2] + 1}`
-    : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + 'ABC'[+send]}`
+  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.(\d+))$/.exec(kit[2]) || [];
+  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${LETTERS[+shared[1]]} P${+shared[2] + 1}`
+    : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + LETTERS[+send]}`
     : m && routeName(kit ? 'patch.' + kit[2] : m[2], p, tr, t);
   // (a knob of a rack that nothing has moved yet takes one of its twelve places as it is joined: key says which knob)
   const key = m && !kit && id && String(id).startsWith('RACK ') && m[2].startsWith('host:') && /** @type {any} */ (window).S88Hosts.knob(M.song, t, m[2].slice(5));
@@ -357,8 +358,10 @@ A.destLabel = (id, t, short) => {
   const ti = t != null ? t : U.track, tr = M.song && M.song.tracks[ti];
   const m = /^INSERT (\d+) (P(\d+)|MIX)$/.exec(id || '');
   if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? (D.insertParams(ins, M.song)[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
-  const fm = /^FX ([ABC]) P(\d)$/.exec(id || ''); // (a send slot's parameter: by its effect and the parameter's name)
-  if (fm && M.song && M.song.fx) { const k = 'ABC'.indexOf(fm[1]), fx = M.song.fx[k] || {}, nm = (D.FX_PARAMS[fx.type] || [])[+fm[2] - 1]; if (fx.type && fx.type !== 'OFF' && nm) return (short ? 'FX ' : 'EFFECT ') + fm[1] + ' · ' + fx.type + ' · ' + nm; }
+  const to = /^(SEND|PAD (\d+) SEND) ([A-P])$/.exec(id || ''), bus = to && M.song && (M.song.buses || [])[LETTERS.indexOf(to[3])];
+  if (bus) return to[2] ? id.replace(/SEND .$/, short ? '' : 'SEND · ') + bus.name : (short ? 'TO ' : 'SEND · ') + bus.name;
+  const fm = /^FX ([A-P]) P(\d)$/.exec(id || ''); // (a bus's first effect: by the bus and the setting's name)
+  if (fm && M.song) { const b = (M.song.buses || [])[LETTERS.indexOf(fm[1])], x = b && (b.inserts || [])[0], q = x && x.type !== 'OFF' && (D.insertParams(x, M.song) || [])[+fm[2] - 1]; if (q && b) return b.name + ' · ' + q.label; }
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)

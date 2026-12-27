@@ -29,9 +29,7 @@ mix.gain value=3.39
 mix.glue value=30
 mix.tape value=20
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=2 name="Drum room"
-preset.load for="fx" slot=0 name="Dotted-eighth echo"
-preset.load for="fx" slot=1 name="Jet flanger"
+buses(["Dotted-eighth echo", "Jet flanger", "Drum room"])
 tracks(5)
 
 # ---- the drums: the BOOM kit with the CLUB kit's hats and ride

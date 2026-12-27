@@ -407,71 +407,8 @@
  "form.go": {
   "src": "form.go i=0"
  },
- "fx.div": {
-  "src": "fx.div k=0 value=2"
- },
- "fx.feed": {
-  "src": "fx.feed k=1 value=69"
- },
- "fx.init": {
-  "src": "fx.init k=2"
- },
- "fx.order": {
-  "src": "fx.order from=2 to=1"
- },
- "fx.param": {
-  "src": "fx.param k=2 j=2 value=40"
- },
- "fx.ret": {
-  "src": "fx.ret k=2 value=69"
- },
- "fx.reverbLast": {
-  "src": "fx.reverbLast"
- },
- "fx.sync": {
-  "src": "fx.sync k=1"
- },
- "fx.type": {
-  "src": "fx.type k=2 value=13"
- },
  "groove.save": {
   "src": "groove.save value=\"G82\""
- },
- "group.add": {
-  "src": "group.add"
- },
- "group.eq": {
-  "src": "group.add\ngroup.eq g=0 band=\"high\" value=50"
- },
- "group.eqOn": {
-  "src": "group.add\ngroup.eqOn g=0"
- },
- "group.level": {
-  "src": "group.add\ngroup.level g=0 value=69"
- },
- "group.mute": {
-  "src": "group.add\ngroup.mute g=0"
- },
- "group.pan": {
-  "src": "group.add\ngroup.pan g=0 value=37"
- },
- "group.remove": {
-  "src": "group.add\ngroup.remove g=0"
- },
- "group.rename": {
-  "src": "group.add\ngroup.rename g=0 value=\"BUS 6\""
- },
- "group.select": {
-  "src": "group.add\ngroup.select g=0"
- },
- "group.send": {
-  "src": "group.add\ngroup.send g=0 k=2 value=40"
- },
- "group.sendPre": {
-  "src": "group.add\ngroup.sendPre g=0 k=2"
- },
- "group.solo": {
-  "src": "group.add\ngroup.solo g=0"
  },
  "insert.add": {
   "src": "insert.add t=6 type=\"SPONSOR DUCK\""

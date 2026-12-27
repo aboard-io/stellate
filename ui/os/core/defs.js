@@ -149,7 +149,9 @@ D.effectSheet = (x, s) => {
 /** an insert's settings as its card shows them: its type's, and a USER insert's knobs 5 to 16 past them where its design
  * has them (spec 72), each 0..100 with its name and initial value from the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
 D.insertParams = (x, s) => {
-  const ps = x ? (D.insertDef(String(x.type)).params || []) : [];
+  let ps = x ? (D.insertDef(String(x.type)).params || []) : [];
+  // (an echo that keeps no time: how long, as a number and not a length of the song)
+  if (x && /** @type {any} */ (x).sync === 0 && D.FX_SYNC[String(x.type)] === 'ECHO') ps = [{ id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, ...ps.slice(1)];
   if (!x || x.type !== 'USER') return ps;
   const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
   if (!kn.length) return ps;

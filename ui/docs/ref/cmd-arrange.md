@@ -997,7 +997,7 @@ See also: [`scene.launch`](cmd-arrange.md#scene-launch), [`arrange.locate`](cmd-
 ## section.move
 
 ```text
-section.move k=WHOLE to=WHOLE
+section.move k=WHOLE to=WHOLE [copy=TRUE]
 ```
 
 Moves a section to another place in the song.
@@ -1008,6 +1008,7 @@ Table: Arguments of section.move
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The section, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
+| `copy` | true or false | No |  |  |  |
 
 ```spl alone
 section.add

@@ -488,7 +488,7 @@ See also: [`rack.module`](cmd-sound.md#rack-module).
 ## rack.module
 
 ```text
-rack.module [def=MAP] [effect=TEXT] [row=WHOLE] [before=TEXT] [spot=MAP] [corner=WHOLE]
+rack.module [name=TEXT] [def=MAP] [effect=TEXT] [from=TEXT] [to=TEXT] [instead=TEXT] [row=WHOLE] [before=TEXT] [spot=MAP] [corner=WHOLE]
 ```
 
 Adds a module to the rack of the track. It waits there to be patched.
@@ -497,8 +497,12 @@ Table: Arguments of rack.module
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `name` | string | No |  |  |  |
 | `def` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
 | `effect` | string | No |  |  | The name of an effect to add as a module, such as "HALL". |
+| `from` | string | No |  |  |  |
+| `to` | string | No |  |  |  |
+| `instead` | string | No |  |  |  |
 | `row` | whole number | No |  |  | The row of the rack, counted from 0. |
 | `before` | string | No |  |  | The module to put it in front of, by its panel name. |
 | `spot` | map | No |  |  | The place in a case: a map with `row` and `x`. |

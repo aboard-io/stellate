@@ -35,11 +35,10 @@ module.exports = async function offline(rate) {
   const parsePlace = (/** @type {any} */ pl) => {
     if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object.');
     if (pl.master) return [3, 0, -1];
-    if (pl.fx != null) return [2, pl.fx | 0, -1];
-    if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0];
-    if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.bus === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.bus != null) return [1, pl.bus | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
-    throw new Error('Tap place must name t, group, fx, or master.');
+    throw new Error('Tap place must name t, bus, or master.');
   };
   const makeTapState = (/** @type {number} */ kd) => {
     if (kd === 0) { const buf = new Float32Array(3072); return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }

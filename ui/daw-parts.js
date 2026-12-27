@@ -68,10 +68,10 @@ const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S(
   const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
   if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
 const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
-/** how much of a sound goes to each of the shared effects */
+/** how much of a sound goes to each bus */
 const sentTo = t => {
-  const list = (S().fx || []).map((f, i) => f.type !== 'OFF' && K(nice(f.type), ['tracks', t, 'sends', i], { def: 0, shape: 'cap', hue: 'space' }));
-  return list.some(Boolean) && { name: msg('mixer-sent-to'), of: nice(S().tracks[t].name), list };
+  const R = window.S88DawMixing(g), list = R.sentTo({ t }).map(k => R.sendKnob({ t }, k));
+  return list.length > 0 && { name: msg('mixer-sent-to'), of: nice(S().tracks[t].name), list };
 };
 /** how much is being held down now, in five lights: 1, 3, 6, 10 and 15 dB (ui/daw.js lights them). at: a channel, or bus */
 const reduced = (at, title) => h('span', { class: 'gr', 'data-gr': at, title, role: 'img', 'aria-label': title }, [15, 10, 6, 3, 1].map(d => h('i', { 'data-db': d })));

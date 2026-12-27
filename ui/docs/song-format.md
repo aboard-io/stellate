@@ -53,7 +53,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A group is chosen by a track, with `out`.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -66,7 +66,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `v` | whole number, 1 to 4 | 4 | The version of the format |
+| `v` | whole number, 1 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |
 | `bpm` | number, 1 to 1000 | 120 | The tempo, in beats per minute |
@@ -87,9 +87,6 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `sections` | list, 0 to 512 objects | empty | The arrangement, in order: see [Section](#section) |
 | `markers` | list, 0 to 512 objects | empty | The markers on the song, each with a name and a time |
 | `curScene` | whole number, 0 to 63 | 0 | The scene in hand |
-| `fx` | list, 3 to 8 objects | 3 | The send effects, A to H, three in a new song: see [Send effect](#send-effect) |
-| `fxOrder` | list, 3 to 8 of 0 to 7 | 0, 0, 0 | The order in which the send effects run |
-| `fxPin` | 0 or 1 | 0 | Keeps the order of the send effects as set by hand |
 | `progs` | list, 1 to 64 objects | 1 | The chord sequences: see [Chord sequence](#chord-sequence) |
 | `perform` | object | none | See [Ramps and stutter](#ramps-and-stutter) |
 | `seed` | whole number, 0 to 1,000,000,000 | 1 | The number that chance draws from. The same seed gives the same result |
@@ -115,7 +112,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
 | `loops` | list, 0 to 4 objects | empty | The loops of the looper: see [Loop](#loop) |
 | `tapeTable` | object | none | The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md) |
-| `groups` | list, 0 to 4 objects | empty | The group buses: see [Group](#group) |
+| `buses` | list, 0 to 16 objects | empty | The buses, none in a new song: see [Bus](#bus) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
 | `io` | object, open | none | The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode |
@@ -167,7 +164,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 | `voices` | whole number, 0 to 1024 | 0 | How many notes sound at once in the whole song |
 | `operators` | whole number, 0 to 65535 | 0 | How many places for operators the sounding notes share |
 | `slots` | whole number, 0 to 4 | 0 | How many operators of each patch sound |
-| `effects` | whole number, 0 to 65535 | 0 | The cycles for the send effects and the inserts |
+| `effects` | whole number, 0 to 65535 | 0 | The cycles for the effects |
 | `rate` | whole number, 0 to 192000 | 0 | The sample rate of the mix, in hertz |
 | `bits` | whole number, 0 to 24 | 0 | The length of the words of the mix, in bits |
 | `memory` | whole number, 0 to 1,048,576 | 0 | The room for samples, tables, takes and cubes together, in KB |
@@ -268,7 +265,7 @@ The target of a curve is an open object with these fields.
 | `track` | whole number, 0 to 31 | 0 | The track |
 | `param` | text, up to 32 characters | `cutoff` | The parameter |
 | `label` | text, up to 24 characters | empty | The name on the screen |
-| `k` | whole number, 0 to 3 | 0 | Which one, when the parameter has several, such as the sends |
+| `k` | whole number, 0 to 15 | 0 | Which one, when the parameter has several, such as the sends. For a send, the bus, from 0 |
 | `lo` | number, -1000 to 10000 | 0 | The value at the bottom of the curve |
 | `hi` | number, -1000 to 10000 | 100 | The value at the top of the curve |
 | `module` | text, up to 32 characters | empty | The rack module, when the target is a module |
@@ -299,7 +296,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `level` | number, 0 to 100 | 80 | The level of the fader |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `width` | number, 0 to 200 | 100 | The stereo width, in percent |
-| `sends` | list, 3 to 8 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
+| `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `mute` | 0 or 1 | 0 | Silences the track |
 | `solo` | 0 or 1 | 0 | Plays only the soloed tracks |
 | `padMute` | whole number, 0 to 65535 | 0 | The muted pads, one bit for each pad |
@@ -335,10 +332,10 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `playsInto` | whole number, -1 to 31 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 | `lossSends` | list of 4 of 0 to 100 | 0, 0, 0, 0 | The amounts to the four Loss loops |
-| `auxOut` | list of 4 of 0 to 4 | 0, 0, 0, 0 | Where each of a rack's aux outputs goes: 0 its main output, 1 to 4 a group |
-| `out` | whole number, 0 to 4 | 0 | Where the strip goes: 0 the main mix, 1 to 4 a group |
-| `vca` | whole number, 0 to 4 | 0 | The group whose VCA fader turns this track up and down, counted from 1. 0 is none |
-| `sendPre` | list, 3 to 8 of 0 or 1 | 0, 0, 0 | Takes each send before the fader |
+| `auxOut` | list of 4 of 0 to 16 | 0, 0, 0, 0 | Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1 |
+| `out` | whole number, 0 to 16 | 0 | Where the strip goes: 0 the master, otherwise a bus, counted from 1 |
+| `vca` | whole number, 0 to 16 | 0 | The bus whose VCA fader turns this track up and down, counted from 1. 0 is none |
+| `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
 | `phase` | 0 or 1 | 0 | Turns the polarity over |
 | `free` | 0 or 1 | 0 | A free track: its clips stand anywhere along the song |
 | `freeKind` | MIDI, AUDIO | `MIDI` | What the clips of a free track hold |
@@ -426,7 +423,7 @@ The engine does not read these. The commands that set them write what they mean 
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `how` | TOGETHER, DOUBLE, ECHO, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
+| `how` | TOGETHER, DOUBLE, ECHO, THIRD, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
 | `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
 | `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
 | `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
@@ -628,11 +625,11 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `pos` | number, 0 to 127 | 0 | The place in the set, first axis |
 | `posY` | number, 0 to 127 | 0 | The place in the set, second axis |
 | `posZ` | number, 0 to 127 | 0 | The place in the set, third axis |
-| `pts` | list, 0 to 16 lists | empty | The points of the drawn wave. Each gives the place in the cycle from 0 to 1000, level and bend |
-| `skew` | number, -100 to 100 | 0 | Moves the middle of the cycle earlier or later |
-| `wait` | number, 0 to 10000 | 0 | How long the LFO waits before it starts, in milliseconds |
-| `once` | 0 or 1 | 0 | Plays one cycle per note |
-| `share` | 0 or 1 | 0 | All notes share the same LFO |
+| `pts` | list, 0 to 16 lists | empty | The points of a DRAWN shape, in place of its steps. Each is a place in the cycle from 0 to 1000, a level, and how the line into it bends |
+| `skew` | number, -100 to 100 | 0 | Where the middle of the cycle is. 0 is halfway |
+| `wait` | number, 0 to 10000 | 0 | The time before it begins, in milliseconds |
+| `once` | 0 or 1 | 0 | Goes round once for each note |
+| `share` | 0 or 1 | 0 | One for all the notes, and not one for each |
 
 ### Route
 
@@ -686,9 +683,9 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | --- | --- | --- | --- |
 | `level` | number, 0 to 127 | 100 | The level of the pad. 100 leaves it as it is |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
-| `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
-| `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the pad's level |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. see [Insert](#insert) |
+| `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
+| `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the pad's level |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 
 ### Music driver
@@ -856,7 +853,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `rs` | object, or `null` | none | The analysis of a sample that ADD plays: see [Analysis](#analysis) |
 | `inst` | object, open, or `null` | none | The description of the user's own instrument, for the type BUILT |
 | `net` | object, open, or `null` | none | The patch of a NET operator, with its slots, cables and joints: see [Models](models.md) |
-| `out` | whole number, 0 to 4 | 0 | Where the operator goes: 0 the track, 1 to 4 a group |
+| `out` | whole number, 0 to 16 | 0 | Where the operator goes: 0 the track, otherwise a bus, counted from 1 |
 
 ### Morph
 
@@ -1103,28 +1100,29 @@ The names are in [Transitions](ref/ref-transitions.md).
 | `edit` | RANDOM, SWAP 2+4, KICK PUSH, LAST BEAT, HALF REVERSE, ONE TWICE | `RANDOM` | How SPLICER rearranges the bar |
 | `amount` | number, 0 to 100 | 50 | How much the transition does |
 
-## Group
+## Bus
 
-A group is a strip of the mixer that takes other strips. A track goes to it with `out`.
+A bus is a strip of the mixer that takes other strips. A track plays into it with `out`, or gives it a part of its sound with `sends`. A bus can play into another bus and send to it, as long as the sound never comes round to where it was.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `name` | text, up to 16 characters | required | The name of the group |
+| `name` | text, up to 24 characters | required | The name of the bus |
+| `color` | text, up to 12 characters | `TEAL` | The colour of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK |
 | `level` | number, 0 to 100 | 80 | The level of the fader |
-| `vca` | number, 0 to 200 | 100 | The VCA fader of the group, in percent. 100 leaves the tracks that follow it as they are |
+| `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
-| `out` | whole number, 0 to 4 | 0 | Where the group goes: 0 the main mix, 1 to 4 another group |
-| `fbLoop` | whole number, 0 to 100 | 0 | How much of the group returns to its own input |
-| `sends` | list, 3 to 8 of 0 to 100 | 0, 0, 0 | The amounts to the send effects, A first |
-| `sendPre` | list, 3 to 8 of 0 or 1 | 0, 0, 0 | Takes each send before the fader |
-| `mute` | 0 or 1 | 0 | Silences the group |
+| `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the master, otherwise another bus, counted from 1 |
+| `fbLoop` | whole number, 0 to 100 | 0 | How much of the bus returns to its own input |
+| `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
+| `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
+| `mute` | 0 or 1 | 0 | Silences the bus |
 | `solo` | 0 or 1 | 0 | Plays only the soloed strips |
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects, in series: see [Insert](#insert) |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a group or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -1134,6 +1132,9 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |
 | `on` | 0 or 1 | 1 | Runs the effect |
+| `gain` | number, -40 to 40 | 0 | More or less of what the effect adds, in decibels |
+| `sync` | whole number, -1 to 1 | -1 | Sets the time or the speed by the tempo. -1 is as the effect does by itself |
+| `div` | whole number, 0 to 12 | 0 | The length, when `sync` is 1. The list depends on the effect |
 | `key` | whole number, -1 to 31 | -1 | The track that a compressor or a gate listens to. -1 is its own |
 | `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
@@ -1142,18 +1143,6 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
 | `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |
-
-### Send effect
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `type` | one of 20 names: see [Effects](ref/ref-effects.md) | `OFF` | Which effect it is |
-| `p` | list of 4 of 0 to 100 | 50, 50, 50, 50 | The four controls of the effect |
-| `ret` | number, 0 to 100 | 70 | How much of the effect comes back to the mix |
-| `sync` | 0 or 1 | 0 | Sets the time or the speed by the tempo |
-| `div` | whole number, 0 to 12 | 0 | The length, when `sync` is 1. The list depends on the effect |
-| `feed` | number, 0 to 100 | 0 | How much goes on into the next effect |
-| `boost` | number, 0 to 24 | 0 | More of it than `ret` gives, in decibels |
 
 ### Equalizer
 

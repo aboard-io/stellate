@@ -148,10 +148,10 @@
    ]
   },
   "EFFECTS": {
-   "about": "Moves the controls of the three effect slots that all tracks share. P1 to P4 are the controls in the order the effect shows them.",
+   "about": "Moves the first effect of a bus: FX A is on the first bus, FX B on the second, and so on. P1 to P4 are its controls, in the order the effect shows them.",
    "see": [
     "mod.wire",
-    "ref-effects",
+    "ref-inserts",
     "mixing"
    ]
   },

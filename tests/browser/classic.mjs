@@ -42,13 +42,13 @@ const loop = p => p.evaluate(() => ({ on: S88App.barLoop.on(), ...S88App.barLoop
 try {
   const p = await open({ viewport: { width: 1440, height: 900 } });
 
-  // ---- the frame: one bar, a head for every track with the same things on it, and the rows of what they go through
+  // ---- the frame: one bar, a head for every track with the same things on it, and none for what they go through, which the mixer has
   assert.equal(await p.locator('.head[data-t]').count(), await song(p, 's.tracks.length'));
   for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.rg.thin:not(.pan)', '.rg.pan', '.lanes', '.more']) {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
-  assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
-  // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
+  assert.equal(await p.locator('.head:not([data-t])').count(), 0);
+  // the faders stand in one column, and one says how loud it is while the hand is on it
   assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .rg.thin:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
   const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
   assert.equal((await loud())[0], '0');
@@ -111,6 +111,8 @@ try {
   await drag(p, await at(1, 33), await at(1, 37));
   await p.keyboard.up('Alt');
   assert.ok((await clips(1)).some(c => c[0] === 32) && (await clips(1)).some(c => c[0] === 36), 'copied');
+  // (the copy is what is chosen, once the page has drawn it)
+  { const [x] = await at(1, 36); await p.waitForFunction(x => { const r = document.querySelector('.cell.full[aria-pressed=true]')?.getBoundingClientRect(); return r && r.left <= x && x < r.right; }, x); }
   { const c = await p.locator('.cell.full[aria-pressed=true]').boundingBox(), wide = await U(p, 'ppb'); await drag(p, [c.x + c.width - 3, c.y + 30], [c.x + c.width - 3 - 2 * wide, c.y + 30]); }
   assert.ok((await clips(1)).some(c => c[0] === 36 && c[1] === 38), 'its end trimmed by two bars');
   await drag(p, await at(1, 36), await at(2, 0));
@@ -248,16 +250,16 @@ try {
   for (let i = 0; i < 80 && await k(p, 'undo').getAttribute('aria-disabled') === 'false'; ++i) await p.keyboard.press('Enter');
   assert.equal(await p.evaluate(() => document.activeElement?.dataset.k), 'undo', 'nothing left to undo, and the keyboard is still there');
 
-  // ---- a group that is chosen and then gone leaves no page behind that cannot be drawn
-  await p.evaluate(() => { S88C.exec('group.add', { name: 'Band' }); });
+  // ---- a bus that is chosen and then gone leaves no page behind that cannot be drawn
+  await p.evaluate(() => { S88C.exec('bus.add', { name: 'Band' }); S88Surface.page.g.U.tab = 'mix'; S88Surface.page.g.paint(); });
   await p.waitForTimeout(150);
-  await k(p, 'hdgroup0').click().catch(() => p.locator('.head[data-bus=group0]').click());
+  await p.locator('[data-k^=stbus]', { hasText: 'Band' }).click();
   await k(p, 'dock.devices').click();
   await p.waitForTimeout(100);
   await k(p, 'undo').click();
   await p.waitForTimeout(200);
   assert.equal(await U(p, 'bus'), null);
-  assert.deepEqual(errors, [], 'the song is drawn without the group');
+  assert.deepEqual(errors, [], 'the song is drawn without the bus');
 
   // ---- a long song close up: every picture is no wider than a browser draws, and is there wherever one scrolls
   await p.evaluate(() => { const s = structuredClone(S88.song); for (const x of s.sections) x.repeat = 8; S88Doc.load(s); S88App.nav.open('song'); });
@@ -475,7 +477,7 @@ try {
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
-  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.equal(cards.at(-1), 'channelt', cards.join());
+  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.equal(cards.filter(c => !['keys', 'record', 'loops'].includes(c)).at(-1), 'channelt', cards.join());
   const effects = t => song(q, `s.tracks[${t}].inserts.filter(x => x?.type && x.type !== 'OFF').map(x => x.type + (x.on === false || x.on === 0 || x.bypass ? ' off' : '')).join()`);
   await k(q, 'tr1').dblclick();
   await until(() => S88Surface.page.g.U.t === 1 && document.querySelector('[data-card^=device1]'));
@@ -574,7 +576,7 @@ try {
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
   await k(q, 'mx.menu').click();
-  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group', 'Add shared effect']);
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Compare from here', 'Add bus', 'New bus with an effect']);
   await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
@@ -590,10 +592,9 @@ try {
   await q.evaluate(() => { const { g } = S88Surface.page; g.U.shut = true; g.U.t = 1; g.paint(); document.activeElement?.blur(); });
   await q.keyboard.press('a');
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Level', exact: true }).click();
-  const lane = q.locator('.dotp').first();
-  await lane.waitFor();
+  await q.waitForFunction(() => { const l = S88.song.automation.at(-1); return l?.target.track === 1 && !l.points.length && document.querySelector(`.curve[data-lane="${l.id}"]`); });
   const lanes = () => song(q, 'JSON.stringify(s.automation)');
-  const drawn = await lanes(), line = await q.evaluate(() => { const r = document.querySelector('.dotp').parentElement.getBoundingClientRect(); return [r.left, r.top, r.height, S88Surface.page.g.U.ppb]; });
+  const drawn = await lanes(), line = await q.evaluate(() => { const r = document.querySelector(`.curve[data-lane="${S88.song.automation.at(-1).id}"]`).getBoundingClientRect(); return [r.left, r.top, r.height, S88Surface.page.g.U.ppb]; });
   for (const [b, v] of [[4, 0.1], [5, 0.9], [6, 0.1]]) await q.mouse.click(line[0] + b * line[3], line[1] + line[2] * v);
   await q.waitForTimeout(200);
   assert.notEqual(await lanes(), drawn, 'the points are in the song');
@@ -685,7 +686,7 @@ try {
     await send('touchEnd');
     await f.waitForTimeout(200);
   };
-  const whole = () => song(f, 'JSON.stringify([s.tracks, s.groups, s.fx, s.master])');
+  const whole = () => song(f, 'JSON.stringify([s.tracks, s.buses, s.master])');
   for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
     await f.evaluate(x => { S88Surface.visit(x); }, place);
     await f.waitForTimeout(700);

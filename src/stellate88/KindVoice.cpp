@@ -437,7 +437,7 @@ void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
     const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
     int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.n9Input[k].track; c.look = looksAt(v, int(k)); }
-    if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
+    if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numBuses) + size_t(from)) * size_t(maxBlock) + size_t(i)];
 }
 
 // ---- a rack's lamps (RackLook.h) follow one voice of its track: the newest whose key is down, else the newest there is

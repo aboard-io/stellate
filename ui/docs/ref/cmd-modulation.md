@@ -1542,7 +1542,7 @@ See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.amt`](cmd-modulation.md#
 ## mod.wire
 
 ```text
-mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP]
+mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP] [key=TEXT]
 ```
 
 Makes a route from a source to a destination. When a route joins the two already, it takes the new amount.
@@ -1556,6 +1556,7 @@ Table: Arguments of mod.wire
 | `amt` | number | Yes | -100 to 100 |  | The amount. Less than 0 turns the movement upside down. |
 | `one` | true or false | No |  |  | `true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes. |
 | `lfo` | map | No |  |  | Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO. |
+| `key` | string | No |  |  |  |
 
 Needs: a free route: a sound has 32.
 

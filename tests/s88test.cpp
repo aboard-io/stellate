@@ -400,14 +400,14 @@ int main(int argc, char** argv) {
             float v = std::round((p.min + (p.max - p.min) * 0.37f) * 100) / 100;
             if (i == P_REMIX_MODE || i == P_REMIX_LEN) v = std::round(v); // a choice from a list
             paramToJson(j, i, v);
-            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || (i >= P_MEQ && i < P_EXTRA_RETURN))) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
+            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_BUS || i >= P_MEQ)) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
             Song s = songFromJson(j);
             paramToSong(s, i, v);
             ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f;
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);
-        check(ok, "522 host parameters, a block for each of 16 tracks, the song's, then tracks 17 to 32, returns D to H and the VCAs, round-trip through the song and its JSON by id");
+        check(ok, "every host parameter, a block for each of 16 tracks, the song's with its buses', then tracks 17 to 32, round-trip through the song and its JSON by id");
     }
 
     // the chord track
@@ -603,8 +603,7 @@ int main(int argc, char** argv) {
             mem.erase(std::remove_if(mem.begin(), mem.end(), [](const auto& kv) { return kv.first == "inserts"; }), mem.end());
             tr.set("insert", ins);
             for (int t = 0; t < 8; ++t) if (t != 3) j.find("tracks")->at(size_t(t)).set("mute", 1);
-            Json fx = j["fx"];
-            for (auto& f : j.find("fx")->items()) f.set("ret", 0);
+            for (const char* list : { "fx", "buses" }) if (Json* l = j.find(list); l != nullptr && l->isArray()) for (auto& f : l->items()) f.set(list[0] == 'f' ? "ret" : "level", 0);
             studio.setSong(j.dump());
             studio.setTransport(0, 0, 0, -1);
             studio.command({ Command::Play });

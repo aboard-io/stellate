@@ -18,7 +18,9 @@ Table: Commands on this page
 | [`words.pron`](#words-pron) | Sets how a word is pronounced everywhere in the song. |
 | [`words.section`](#words-section) | Writes the words of one section, one syllable for each note, from its first note on. |
 | [`words.set`](#words-set) | Writes syllables onto notes, one for each note. |
+| [`words.shift`](#words-shift) | Sing it over the next note too. The words after it move on a note. |
 | [`words.track`](#words-track) | Makes a second track with the same singer, for other words at the same time. |
+| [`words.tune`](#words-tune) | Words for a section without notes, and a plain tune in the key to sing them on. Again gives another tune. |
 | [`words.unpron`](#words-unpron) | Removes a pronunciation that `words.pron` set. |
 | [`words.voices`](#words-voices) | Chooses what a singing track makes of more than one note at a time, or gives it a second voice. |
 
@@ -190,6 +192,23 @@ song.tracks[6].patterns[0].notes[1].w: added "lo"
 
 See also: [`words.open`](cmd-words.md#words-open), [`words.pron`](cmd-words.md#words-pron), [`note.word`](cmd-pattern.md#note-word), [`voice.say`](cmd-voice.md#voice-say).
 
+## words.shift
+
+```text
+words.shift [by=WHOLE] i=WHOLE
+```
+
+Sing it over the next note too. The words after it move on a note.
+
+Table: Arguments of words.shift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+
+See also: [`words.section`](cmd-words.md#words-section), [`words.set`](cmd-words.md#words-set), [`words.track`](cmd-words.md#words-track), [`words.tune`](cmd-words.md#words-tune).
+
 ## words.track
 
 ```text
@@ -213,6 +232,25 @@ VOICE 2
 ```
 
 See also: [`words.voices`](cmd-words.md#words-voices), [`track.dup`](cmd-track.md#track-dup).
+
+## words.tune
+
+```text
+words.tune k=WHOLE [seed=WHOLE] [syl=LIST] [text=TEXT]
+```
+
+Words for a section without notes, and a plain tune in the key to sing them on. Again gives another tune.
+
+Table: Arguments of words.tune
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  |  |
+| `seed` | whole number | No |  |  |  |
+| `syl` | list | No |  |  |  |
+| `text` | string | No |  |  |  |
+
+See also: [`words.shift`](cmd-words.md#words-shift), [`words.track`](cmd-words.md#words-track), [`words.unpron`](cmd-words.md#words-unpron), [`words.voices`](cmd-words.md#words-voices).
 
 ## words.unpron
 
@@ -244,7 +282,7 @@ See also: [`words.pron`](cmd-words.md#words-pron).
 ## words.voices
 
 ```text
-words.voices how=TEXT [beats=NUMBER] [apart=TEXT] [hum=TEXT]
+words.voices how=TEXT [beats=NUMBER] [apart=TEXT] [hum=TEXT] [third=TEXT]
 ```
 
 Chooses what a singing track makes of more than one note at a time, or gives it a second voice.
@@ -257,6 +295,7 @@ Table: Arguments of words.voices
 | `beats` | number | No | 0.25 to 32 |  | How much later the echo is, in beats. Notes that would start after the end of the pattern are left out. |
 | `apart` | string | No |  |  | Where the second singer of `DOUBLE` is: `"SAME"` or `"OCTAVE"`. |
 | `hum` | string | No |  |  | The vowel of `HUM`: `"OO"` or `"AH"`. |
+| `third` | string | No |  |  |  |
 
 Needs: a singer on the track. Changes: the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum.
 

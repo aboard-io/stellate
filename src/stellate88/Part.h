@@ -48,9 +48,11 @@ public:
     bool due() const { return next.load(std::memory_order_relaxed) != nullptr; }
     bool leaving() const { return next.load(std::memory_order_relaxed) == gone(); }
     T* coming() const { T* n = next.load(std::memory_order_acquire); return n == gone() ? nullptr : n; }
-    T* take() { // the new one in; the old one to be freed elsewhere
+    T* take() { return take([](T&, const T&) {}); } // the new one in; the old one to be freed elsewhere
+    template <class F> T* take(F follow) { // FOLLOW(new, old): what goes on from the old one. The new one is claimed first, so nobody frees it meanwhile
         T* n = next.exchange(nullptr, std::memory_order_acq_rel);
         if (n == nullptr) return nullptr;
+        if (n != gone()) if (const T* was = get()) follow(*n, *was);
         return now.exchange(n == gone() ? nullptr : n, std::memory_order_acq_rel);
     }
 

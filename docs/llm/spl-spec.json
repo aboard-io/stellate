@@ -2315,6 +2315,7 @@
         "arp",
         "bassline",
         "beat",
+        "buses",
         "changes",
         "changes_named",
         "comp",
@@ -2340,7 +2341,8 @@
         "singer",
         "slide",
         "sub",
-        "tracks"
+        "tracks",
+        "usual"
       ]
     },
     "step-compose": {
@@ -2750,6 +2752,7 @@
     ],
     "auto.add": [
       "track",
+      "g",
       "pad",
       "param",
       "module",
@@ -2940,6 +2943,87 @@
     ],
     "beat.use": [
       "id",
+      "value"
+    ],
+    "bus.add": [
+      "type",
+      "name",
+      "preset",
+      "value"
+    ],
+    "bus.color": [
+      "g",
+      "value"
+    ],
+    "bus.drums": [
+      "t",
+      "value"
+    ],
+    "bus.eq": [
+      "band",
+      "g",
+      "value"
+    ],
+    "bus.eqOn": [
+      "g",
+      "value"
+    ],
+    "bus.fbLoop": [
+      "g",
+      "value"
+    ],
+    "bus.level": [
+      "g",
+      "value"
+    ],
+    "bus.move": [
+      "from",
+      "to",
+      "value"
+    ],
+    "bus.mute": [
+      "g",
+      "value"
+    ],
+    "bus.out": [
+      "g",
+      "value"
+    ],
+    "bus.pan": [
+      "g",
+      "value"
+    ],
+    "bus.remove": [
+      "g",
+      "value"
+    ],
+    "bus.rename": [
+      "g",
+      "value"
+    ],
+    "bus.select": [
+      "g",
+      "value"
+    ],
+    "bus.send": [
+      "g",
+      "k",
+      "value"
+    ],
+    "bus.sendPre": [
+      "g",
+      "k",
+      "value"
+    ],
+    "bus.solo": [
+      "g",
+      "value"
+    ],
+    "bus.studio": [
+      "value"
+    ],
+    "bus.vca": [
+      "g",
       "value"
     ],
     "cell.clear": [
@@ -5249,50 +5333,6 @@
       "i",
       "value"
     ],
-    "fx.add": [
-      "value"
-    ],
-    "fx.boost": [
-      "k",
-      "value"
-    ],
-    "fx.div": [
-      "k",
-      "value"
-    ],
-    "fx.feed": [
-      "k",
-      "value"
-    ],
-    "fx.init": [
-      "k",
-      "value"
-    ],
-    "fx.order": [
-      "from",
-      "to",
-      "value"
-    ],
-    "fx.param": [
-      "j",
-      "k",
-      "value"
-    ],
-    "fx.ret": [
-      "k",
-      "value"
-    ],
-    "fx.reverbLast": [
-      "value"
-    ],
-    "fx.sync": [
-      "k",
-      "value"
-    ],
-    "fx.type": [
-      "k",
-      "value"
-    ],
     "game.make": [
       "text",
       "value"
@@ -5329,75 +5369,6 @@
       "value"
     ],
     "groove.save": [
-      "value"
-    ],
-    "group.add": [
-      "value"
-    ],
-    "group.drums": [
-      "t",
-      "value"
-    ],
-    "group.eq": [
-      "band",
-      "g",
-      "value"
-    ],
-    "group.eqOn": [
-      "g",
-      "value"
-    ],
-    "group.fbLoop": [
-      "g",
-      "value"
-    ],
-    "group.level": [
-      "g",
-      "value"
-    ],
-    "group.mute": [
-      "g",
-      "value"
-    ],
-    "group.out": [
-      "g",
-      "value"
-    ],
-    "group.pan": [
-      "g",
-      "value"
-    ],
-    "group.remove": [
-      "g",
-      "value"
-    ],
-    "group.rename": [
-      "g",
-      "value"
-    ],
-    "group.select": [
-      "g",
-      "value"
-    ],
-    "group.send": [
-      "g",
-      "k",
-      "value"
-    ],
-    "group.sendPre": [
-      "g",
-      "k",
-      "value"
-    ],
-    "group.solo": [
-      "g",
-      "value"
-    ],
-    "group.studio": [
-      "value"
-    ],
-    "group.vca": [
-      "g",
       "value"
     ],
     "hand.lane": [
@@ -5490,6 +5461,14 @@
       "pad",
       "g",
       "value"
+    ],
+    "insert.div": [
+      "value",
+      "slot",
+      "t",
+      "pad",
+      "g",
+      "loss"
     ],
     "insert.duration": [
       "t",
@@ -5595,6 +5574,14 @@
       "slot",
       "t",
       "keep",
+      "pad",
+      "g",
+      "loss",
+      "value"
+    ],
+    "insert.sync": [
+      "slot",
+      "t",
       "pad",
       "g",
       "loss",

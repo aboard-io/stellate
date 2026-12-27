@@ -342,7 +342,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
-    insHush[t] = false; groupHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
+    insHush[t] = false; busHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
@@ -1587,7 +1587,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 const float yz[2] = { clampf(axis[1] / 127, 0, 1), clampf(axis[2] / 127, 0, 1) };
                 // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
                 const int from = P.n9Input[size_t(k)].track;
-                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
+                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numBuses + from) * maxBlock + i)] : nullptr;
                 s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpmSong, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
                 s.live->setLook(looksAt(v, k));
             }

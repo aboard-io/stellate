@@ -15,8 +15,8 @@ const noteOff = (/** @type {number} */ t, /** @type {number} */ n) => { try { M.
 const step = () => /** @type {any} */ (A.roomStep());
 
 // ---- MIX
-/** the send that is a reverb (a plate, a hall, a room, a spring), else the last */
-const spaceSend = () => { const fx = /** @type {{ type: string }[]} */ (M.song.fx || []); const i = fx.findIndex(f => /PLATE|HALL|ROOM|SPRING|VERB/.test(String(f.type))); return i >= 0 ? i : Math.max(0, fx.length - 1); };
+/** the send that goes to a reverb, else the last */
+const spaceSend = () => { const i = A.busHolding(M.song, 'space'); return i >= 0 ? i : Math.max(0, (M.song.buses || []).length - 1); };
 const lv = (/** @type {number} */ t) => +((M.song.tracks[t] || {}).level || 0);
 const pan = (/** @type {number} */ t) => +((M.song.tracks[t] || {}).pan || 0);
 const send = (/** @type {number} */ t) => +(((M.song.tracks[t] || {}).sends || [])[spaceSend()] || 0);

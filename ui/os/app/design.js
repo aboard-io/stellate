@@ -866,7 +866,7 @@ A.effectTargets = () => {
       add({t,pad}, pd?.strip?.inserts || [], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
     });
   });
-  song.groups?.forEach((group,g) => add({g}, group.inserts || [], A.plainBus(group.name, g) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  song.buses?.forEach((bus,g) => add({g}, bus.inserts || [], bus.name));
   add({g:-1}, song.mix?.inserts || [], 'MASTER');
   const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
     q.where.g === sel.g && q.where.slot === U.mix.slot);

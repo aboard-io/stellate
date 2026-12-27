@@ -26,10 +26,10 @@ const tone = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 0, s: 1
 const kind = name => M.INSERT_TYPES.find(t => t.name === name), OWN = { ECHO: [3, 0], CLOUD: [3, 0], 'MAIL ECHO': [2, 0] }; // (their own wow and shuffle off)
 const effect = (name, more = {}) => { const p = kind(name).params.map(q => q.def); if (OWN[name]) p[OWN[name][0]] = OWN[name][1]; return { type: name, p, on: 1, mix: 100, ...more }; };
 /** Greensleeves, its lute unheard, and a track that holds the tone */
-function song(inserts, { breathes = true, tempo, lute = [], fx, sends } = {}) {
-  const s = JSON.parse(GREEN); s.fx = fx || []; s.mix = { limiter: 0, monoBass: 0 }; s.tracks[0].level = 0; s.tracks[0].inserts = lute; s.tracks[0].sends = [0, 0, 0];
+function song(inserts, { breathes = true, tempo, lute = [], bus, sends = [] } = {}) {
+  const s = JSON.parse(GREEN); s.buses = bus ? [{ name: 'ECHO', level: 80, inserts: [bus] }] : []; s.mix = { limiter: 0, monoBass: 0 }; s.tracks[0].level = 0; s.tracks[0].inserts = lute; s.tracks[0].sends = [];
   if (!breathes) delete s.play; if (tempo) s.tempo = tempo;
-  s.tracks.push({ name: 'TONE', mode: 0, level: 60, patch: tone, sends: sends || [0, 0, 0], patterns: [{ len: 16, notes: [] }], inserts }); for (const c of s.scenes) c.pats[1] = 0;
+  s.tracks.push({ name: 'TONE', mode: 0, level: 60, patch: tone, sends, patterns: [{ len: 16, notes: [] }], inserts }); for (const c of s.scenes) c.pats[1] = 0;
   return s;
 }
 async function start(s, warm = 3.5) {
@@ -57,9 +57,9 @@ for (const name of [...ECHOES, 'TAPE ECHO', 'AQUARIUM']) {
   if (name === 'PING-PONG II') assert.ok(most(cents(breathing)) < 1); if (name === 'PING-PONG') assert.ok(most(cents(breathing)) < 5, 'no more than its own breath of wow');
 }
 ok('Greensleeves breathes at 60 sixteenths; every echo is where it is in a steady song, to the sample');
-{ const send = type => async breathes => (await start(song([], { breathes, sends: [100, 0, 0], fx: [{ type, p: [50, 50, 60, 0], sync: 1, div: 3, ret: 80 }] }))).run(9);
-  for (const type of ['ECHO', 'PING-PONG', 'TAPE ECHO']) { const [a, b] = await Promise.all([send(type)(false), send(type)(true)]); assert.ok(most(a) > 0.02); assert.ok(apart(a, b) < 1e-4, 'the send ' + type); }
-  ok('the echoes on the sends too'); }
+{ const send = type => async breathes => (await start(song([], { breathes, sends: [100], bus: effect(type) }))).run(9);
+  for (const type of ['ECHO', 'PING-PONG', 'TAPE ECHO']) { const [a, b] = await Promise.all([send(type)(false), send(type)(true)]); assert.ok(most(a) > 0.02); assert.ok(apart(a, b) < 1e-4, type + ' on a bus'); }
+  ok('the echoes on a bus too'); }
 { // Stop as the player is at the end of a breath: what rings on does not glide home with the clock
   const l = []; for (const breathes of [false, true]) { const e = await start(song([effect('PING-PONG')], { breathes }), 0.2); e.run(7.45); e.call('stop'); e.run(0.1); e.call('noteOn', 1, KEY, 100); l.push(cents(e.run(3)).slice(120)); }
   assert.ok(most(l[1]) < 5, 'after Stop ' + most(l[1])); ok('Stop in the middle of a breath: the echo stands, ' + most(l[1]).toFixed(1) + ' cents at most (its wow)'); }
@@ -90,6 +90,6 @@ ok('a step, a ramp and a turn of the dial: the pitch holds but for the moment tw
   const alone = await add(null);
   for (const name of ['ECHO', 'TAPE ECHO', 'CLOUD', 'HALL', 'FLANGER', 'PHASER', 'CHOPPER', 'FILTER', 'COMPRESSOR']) if (kind(name)) {
     assert.equal(apart(alone, await add([PING], { lute: [effect(name)] })), 0, name + ' on the other track'); assert.equal(apart(alone, await add([PING, effect(name, { mix: 0 })])), 0, name + ' after it'); }
-  assert.equal(apart(alone, await add([PING], { fx: [{ type: 'PING-PONG', p: [50, 50, 50, 50], sync: 1, div: 5, ret: 100 }] })), 0, 'a send');
-  ok('an effect added in mid-play, on another track, after it or on a send: not one sample of the ping-pong differs'); }
+  assert.equal(apart(alone, await add([PING], { bus: effect('PING-PONG') })), 0, 'a bus');
+  ok('an effect added in mid-play, on another track, after it or on a bus: not one sample of the ping-pong differs'); }
 process.exit(0);

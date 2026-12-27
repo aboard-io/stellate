@@ -9,13 +9,13 @@ const ducks = (s, t) => inserts(s, t).find(x => x.type === 'USER' && s.micro[x.p
 const JOBS = [
   { id: 'rough', asks: 'A rough mix: the bass and the pad down, the lead forward, keys and texture apart, the drums as one; then the pad was too quiet', way: [
     ['the bass down', level(BASS, 78)], ['the pad down', level(PAD, 55)], ['the texture down', level(TEXTURE, 60)], ['the keys to the left', pan(KEYS, -35)], ['the texture to the right', pan(TEXTURE, 35)],
-    ['the drums into a group', async (p, phone) => { await strip(p, phone, DRUMS); await p.pick('mxt0.out', /new group/i); }],
-    ['the percussion into it too', async (p, phone) => { await strip(p, phone, PERC); await p.pick('mxt4.out', /group 1/i); }],
-    ['the group down a little', async (p, phone) => { if (phone) { if (p.find('mx.back')) await p.press('mx.back'); await p.turn('mxlgroup0', 80); } else await p.turn('group0', 80); }],
+    ['the drums onto a bus', async (p, phone) => { await strip(p, phone, DRUMS); await p.pick('mxt0.out', /new bus/i); }],
+    ['the percussion into it too', async (p, phone) => { await strip(p, phone, PERC); await p.pick('mxt4.out', /bus 4/i); }],
+    ['the bus down a little', async (p, phone) => { if (phone) { if (p.find('mx.back')) await p.press('mx.back'); await p.turn('mxlbus3', 80); } else await p.turn('bus3', 80); }],
     ['the pad was too quiet', level(PAD, 68)],
   ], lacks: (s, was, p) => { const up = t => p.W.S88DawTracks.toUp(s.tracks[t].level); return [
     !near(up(BASS), 78, 2) && 'the bass is not down', !near(up(PAD), 68, 2) && 'the pad is not where it was wanted', s.tracks[KEYS].pan > -30 && 'the keys are not at the left', s.tracks[TEXTURE].pan < 30 && 'the texture is not at the right',
-    !(s.tracks[DRUMS].out === 1 && s.tracks[PERC].out === 1) && 'the drums are not one group', !(s.groups?.[0] && near(p.W.S88DawTracks.toUp(s.groups[0].level), 80, 2)) && 'the group is not down']; } },
+    !(s.tracks[DRUMS].out === 4 && s.tracks[PERC].out === 4) && 'the drums are not on one bus', !(s.buses[3] && near(p.W.S88DawTracks.toUp(s.buses[3].level), 80, 2)) && 'the bus is not down']; } },
 
   { id: 'duck', asks: 'The bass makes room for the kick; too much, so less; then the pad does too', way: [
     ['the bass ducks under the kick', async (p, phone) => { await effect(p, phone, BASS, 'duck'); if (p.menu().length) await p.choose(/drums/i); }],

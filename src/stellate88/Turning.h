@@ -17,7 +17,6 @@
 namespace s88 {
 struct Song;
 struct InsertSlot;
-struct FxSlot;
 
 // which setting: a MixField, or TURN_SOUND + a place in the table of a sound's (Turning.cpp). b: the track; c, d as SetMix has
 // them, or for a sound: c the pad (-1: the track's own patch), d the operator (-1: none)
@@ -34,7 +33,6 @@ float* turnPlace(Song& s, const TurnKey& k);
 // an effect's knob Q (0 the first) goes in steps: a list, a switch, or its own lateness
 bool knobSteps(const InsertSlot& s, const Song& song, int q);
 bool knobSteps(int insertType, int q);
-bool fxKnobSteps(int fxType, int q);
 
 class Turning {
 public:

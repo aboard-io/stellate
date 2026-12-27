@@ -1,10 +1,10 @@
-// A RACK'S OTHER OUTPUTS (docs/RACKS.md, Other outputs): the AUX OUTs of a modular rack, four stereo pairs, each to a GROUP
+// A RACK'S OTHER OUTPUTS (docs/RACKS.md, Other outputs): the AUX OUTs of a modular rack, four stereo pairs, each to a bus
 // the track chooses (Track::auxOut), so that a kick, a snare and hats of one rack have a fader, an EQ, inserts and sends
 // each. What a voice leaves in them (Micro's BSEND, ports 8 to 15) goes through what its main output does on its way out
 // of the voice (its loudness, the JUICE, the 5 Hz high-pass, the operator's envelope, level and pan), a voice at a time;
 // the voices sum here, a bus an output. From there it has the track's high-pass, converter and preset gain, its mute and
-// solo, and goes into its GROUP (Process.cpp). It passes neither the track's inserts, EQ, fader nor sends. An output with
-// no GROUP is part of the main output, added in the voice (Neural9.cpp), as if its cords went there.
+// solo, and goes into its bus (Process.cpp). It passes neither the track's inserts, EQ, fader nor sends. An output with
+// no bus is part of the main output, added in the voice (Neural9.cpp), as if its cords went there.
 // One of these is made for a track off the audio thread (Engine::setSnapshot), the first time its song sends an output on.
 #pragma once
 #include "Converter.h"
