@@ -160,7 +160,7 @@ public:
 
     // ---- limbs: machines that push, pull or hold parts of a thing (Thing.h, Hold; Player.h). Their keys are the thing's as a track's are
     struct Limbs {
-        uint32_t keys[4] = {}, stops[4] = {}; // what sounds, and where fingers lie
+        uint32_t keys[4] = {}, twice[4] = {}, stops[4] = {}; // what sounds; what two machines hold, which comes up with the second; and where fingers lie
         Hold hold[LIMBS];
         long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
         bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
@@ -181,8 +181,9 @@ public:
             if (q.when > into_) { most = std::min(most, q.when - into_); presses[left++] = q; continue; }
             Limbs& l = limbs[q.slot];
             const uint32_t bit = 1u << (q.note & 31);
-            if (q.how <= 0) { l.keys[q.note >> 5] &= ~bit; continue; }
-            l.keys[q.note >> 5] |= bit;
+            uint32_t &key_ = l.keys[q.note >> 5], &two = l.twice[q.note >> 5];
+            if (q.how <= 0) { if (two & bit) two &= ~bit; else key_ &= ~bit; continue; }
+            two |= key_ & bit; key_ |= bit;
             const int was = self;
             turn(q.slot);
             if (thing[q.slot]) thing[q.slot]->key(*this, q.note, q.how);

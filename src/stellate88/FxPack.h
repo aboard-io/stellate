@@ -44,17 +44,32 @@ struct StruckNotes {
     int ups = 0;
     void settle() { if (n > 0) was = now[n - 1]; n = ups = 0; }
     // The keys that are down, a bit each: by the notes themselves and not by the track's voices, for a thing with strings of
-    // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that last put it down ends
+    // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that put it down ends
     uint32_t down[4] = {}, own[128] = {};
-    void open(int note, uint32_t by) { down[note >> 5 & 3] |= 1u << (note & 31); own[note & 127] = by; }
-    void close(int note, uint32_t by, bool any, int at = 0) {
-        uint32_t& bits = down[note >> 5 & 3];
-        const uint32_t bit = 1u << (note & 31);
-        if (!(any || own[note & 127] == by) || !(bits & bit)) return;
-        bits &= ~bit;
-        if (ups < MOST) up[ups++] = { at, int16_t(note & 127), int16_t(n) };
+    // (held by one, and struck again by another: it goes up when both have let go. Of three, the first is not waited for)
+    uint32_t twice[4] = {}, before[128] = {};
+    void open(int note, uint32_t by) {
+        const int k = note & 127;
+        const uint32_t bit = 1u << (k & 31);
+        if (!(down[k >> 5] & bit)) twice[k >> 5] &= ~bit;
+        else if (own[k] != by) { twice[k >> 5] |= bit; before[k] = own[k]; }
+        down[k >> 5] |= bit; own[k] = by;
     }
-    void none() { for (uint32_t& d : down) d = 0; }
+    void close(int note, uint32_t by, bool any, int at = 0) {
+        const int k = note & 127;
+        uint32_t &bits = down[k >> 5], &two = twice[k >> 5];
+        const uint32_t bit = 1u << (k & 31);
+        if (!(bits & bit)) return;
+        if (!any && two & bit) {
+            if (own[k] == by) own[k] = before[k]; else if (before[k] != by) return;
+            two &= ~bit;
+            return;
+        }
+        if (!any && own[k] != by) return;
+        bits &= ~bit; two &= ~bit;
+        if (ups < MOST) up[ups++] = { at, int16_t(k), int16_t(n) };
+    }
+    void none() { for (int k = 0; k < 4; ++k) down[k] = twice[k] = 0; }
     const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
 };
 
