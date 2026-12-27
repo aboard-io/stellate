@@ -2752,6 +2752,7 @@ panel-walkers = { $n ->
     [one] One walks beside it
    *[other] { $n } walk beside it
   }
+panel-oscillator = Oscillator { $n }: the key it sounds
 panel-gate = The gate: how wide it opens, and how it sings
 panel-gate-said = { $hz } Hz, emphasis { $n } of 10
 panel-share-all = All four on one key

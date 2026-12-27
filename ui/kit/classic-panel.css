@@ -193,6 +193,8 @@
 .cl-word { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 5px; cursor: pointer; touch-action: manipulation; background: var(--off); --pt-ink: var(--ink-off); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -2px 1px rgba(0, 0, 0, 0.24), 0 1.5px 2px rgba(0, 0, 0, 0.45); }
 .cl-word.is-in { background: var(--lit); --pt-ink: var(--ink-lit); }
 .cl-word:active, .cl-word.is-in { box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5); }
+.cl-word:disabled { opacity: 0.35; cursor: default; }
+.cl-lane.is-laid > .cl-over { z-index: 3; }
 .cl-word:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: 1px; }
 .cl-word .cl-draw { fill: none; stroke: var(--pt-ink); stroke-width: 2.6px; }
 .pt-ctl[data-type]:is(:hover, :focus-visible, .is-dragging) { z-index: 4; }
@@ -218,12 +220,14 @@
 /* A panel's own picture and its hands (kit/classic-hands.js): what can be taken hold of is blue, and nothing else is */
 .ch-stage { position: absolute; border-radius: 9px; overflow: hidden; box-shadow: inset 0 2px 9px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.14); }
 .ch-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ch-stage text { font: 600 11px/1 var(--sans); text-anchor: middle; }
+.is-laid.is-phone .ch-stage { border-radius: 0; }
+.ch-stage .sc-way { pointer-events: none; }
+.ch-stage text { font: 600 12.5px/1 var(--sans); text-anchor: middle; }
 .ch-grip { cursor: grab; touch-action: none; outline: none; }
 .ch-grip.is-held { cursor: grabbing; }
 .ch-reach { fill: transparent; }
-.ch-bead { fill: var(--blue, #1D5BFF); stroke: #fff; stroke-width: 1.4; }
-.ch-grip:hover .ch-bead { stroke-width: 2.4; }
+.ch-bead { fill: var(--blue, #1D5BFF); stroke: #fff; stroke-width: 2; }
+.ch-grip:hover .ch-bead { stroke-width: 2.8; }
 .ch-grip:focus-visible .ch-bead, .ch-grip.is-held .ch-bead { stroke-width: 3.4; }
 .cl-face button.ch-btn { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px; cursor: pointer; background: linear-gradient(#f4ead2, #dccfae); box-shadow: 0 2px 3px rgb(0 0 0 / 0.55), inset 0 1px 0 #fff; }
 .ch-btn .pt-ink { position: absolute; inset: 0; width: 100%; height: 100%; --pt-ink: #2a1a12; }
@@ -239,7 +243,7 @@
 .ch-chandelier .cd-heart { fill: #fff6d6; }
 .ch-chandelier .cd-glow { fill: url(#cd-halo); }
 .ch-chandelier text { fill: #e9cf98; }
-.ch-promenade { background: linear-gradient(#cfe3e6 0 34%, #7fb0b5 34% 43%, #d9b98b 43% 100%); }
+.ch-promenade .pr-reach { fill: none; stroke: #6f5332; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .ch-promenade .pr-rail { fill: none; stroke: #f7f4ea; stroke-width: 3; }
 .ch-promenade .pr-board { stroke: #b08f62; stroke-width: 1; }
 .ch-promenade .pr-path { stroke: #6f5332; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
@@ -257,7 +261,10 @@
 .ch-turnstile .tn-leaf { fill: #3a3733; }
 .ch-turnstile .tn-out { fill: #ffb245; }
 .ch-turnstile text { fill: #3a2a20; }
-.ch-turnstile .tn-name { fill: #fff; font-size: 12px; }
+.ch-turnstile .tn-name { fill: #fff; font-size: 14px; pointer-events: none; }
+.ch-turnstile .tn-ring { stroke: #fff; stroke-width: 1.5; }
+.ch-turnstile .tn-stem { fill: none; stroke-width: 2.5; }
+.ch-turnstile .is-faint .tn-ring { opacity: .45; }
 .ch-vespers { background: linear-gradient(#24222f, #15131d); }
 .ch-vespers .vs-stone { fill: #57536a; }
 .ch-vespers .vs-light { fill: #ffcf7a; }

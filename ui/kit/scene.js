@@ -31,10 +31,10 @@ function reader(face, track) {
   V.told = (name, v) => { if (!scale.size) V.fresh(); return v * (scale.get(name) || 1); };
   return V;
 }
-/** a note while something is pulled, when nothing sounds: { on(), off() } */
+/** a note while something is pulled, when nothing sounds: { on(note), off() }. It comes after a moment, so a flick of the hand makes none */
 function audition(hand) {
-  let mine = false; const E = () => root.S88.status && root.S88.status.transport && root.S88.status.transport.playing;
-  return { on: () => { if (mine || !hand || !hand.note || E() || root.S88RackStudio.state.key) return; mine = true; hand.note(48, 100); }, off: () => { if (!mine) return; mine = false; hand.off(); } };
+  let mine = false, soon = 0; const E = () => root.S88.status && root.S88.status.transport && root.S88.status.transport.playing;
+  return { on: (note = 48) => { root.clearTimeout(soon); soon = root.setTimeout(() => { if (mine || !hand || !hand.note || E() || root.S88RackStudio.state.key) return; mine = true; hand.note(note, 100); }, 140); }, off: () => { root.clearTimeout(soon); if (!mine) return; mine = false; hand.off(); } };
 }
 /** what is held, said over the finger: SAY(text, x, y) in px of the panel, and nothing to take it away */
 function sayer(box) {
@@ -91,7 +91,7 @@ const word = (t, x, y, colour, size = 6, more = {}) => `<g class="sc-ink" style=
 const WAYS = { v: 'M0,-7V7M-3.6,-3.6L0,-7.2L3.6,-3.6M-3.6,3.6L0,7.2L3.6,3.6', h: 'M-7,0H7M-3.6,-3.6L-7.2,0L-3.6,3.6M3.6,-3.6L7.2,0L3.6,3.6', x: 'M0,-7V7M-7,0H7M-2.4,-5L0,-7.4L2.4,-5M-2.4,5L0,7.4L2.4,5M-5,-2.4L-7.4,0L-5,2.4M5,-2.4L7.4,0L5,2.4' };
 const mark = way => (!way ? '' : WAYS[way] ? `<path class="sc-way" d="${WAYS[way]}"/>` : word(String(way), 0, 4.4, '#fff', 8.8, { track: 0.04, pen: 1.7 }));
 const bead = (way, r = 13) => `<circle class="sc-bead" r="${r}"/>${mark(way)}`, tab = (w, h, way) => `<rect class="sc-bead" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}"/>${mark(way)}`;
-const key = (w, h, inside = '') => `<rect class="sc-key" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5"/>${inside}`;
+const key = (w, h, inside = '', fill = '') => `<rect class="sc-key"${fill ? ` style="fill:${fill}"` : ''} x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5"/>${inside}`;
 
-root.S88Scene = { audition, sayer, bead, tab, key, make, knob, groups, titles, word, f, clamp };
+root.S88Scene = { audition, sayer, mark, bead, tab, key, make, knob, groups, titles, word, f, clamp };
 })(typeof window !== 'undefined' ? window : globalThis);
