@@ -37,8 +37,8 @@ export function step(a, b) {
   let tone = 0; for (let i = 0; i < p.length; ++i) { const x = (p[i] + u[i]) / all[0], y = (q[i] + v[i]) / all[1]; if (Math.max(x, y) > 0.01) tone = Math.max(tone, Math.abs(10 * Math.log10((y + 1e-9) / (x + 1e-9)))); } return { level, tone };
 }
 export async function check(m, start) {
-  const wrong = [], say = (rule, says) => wrong.push({ rule, says }); await begin(m, start); const s = m.table(), n = cords(s).length;
-  if (n) return { wrong }; // (tools/table-things.mjs asks each of these for its reason)
+  const wrong = [], say = (rule, says) => wrong.push({ rule, says }); await begin(m, start); const s = m.table(), n = cords(s).filter(i => m.T.at(s, s.strings[i][0]).kind !== 'in').length;
+  if (n) return { wrong }; // (the way in itself has no place in the air. tools/table-things.mjs asks each of these for its reason)
   const q = await hear(m), was = WAS[start.id]; if (was != null && Math.abs(q.lufs - was) > 1) say('loud', `${start.id} is at ${q.lufs.toFixed(1)} LUFS, and was at ${was} by its cord`); if (q.peak >= 1) say('clips', `${start.id} comes to ${db(q.peak).toFixed(1)} dB`);
   const here = await hear(m, 8), [x, y, z] = s.mics[0]; let moves = 0; for (const [dx, dy] of [[-100, 0], [0, 100]]) { await m.did('tabletop.mic', { k: 0, x: x + dx, y: y + dy, z }); const d = step(here, await hear(m, 8)); moves = Math.max(moves, d.level, d.tone); }
   if (moves < MOVES && !start.players) say('deaf', `${start.id}: a microphone moved by a metre changes ${moves.toFixed(1)} dB`); return { wrong, moves, lufs: q.lufs, was, peak: db(q.peak) };
