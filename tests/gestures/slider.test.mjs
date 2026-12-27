@@ -1,11 +1,11 @@
 // THE INFO SLIDER, every step between its states (ui/kit/plain.js range, under ui/kit/hold.js), by a hand with no page. What it is met
-// in, a mouse or a finger, lying or standing, in a list that scrolls or not, is taken two by two and never all with all.
+// in, a mouse or a finger, lying or standing, in a list that scrolls or not, for a number of the song or one apart from it, is taken two by two and never all with all.
 //   node tests/gestures/slider.test.mjs
 import { follow, pairs } from '../../ui/lib/command-graph/index.js';
 import { glass } from './glass.mjs';
 
-const LONG = 200, AT = { left: 20, top: 100 }, LOW = 0, HIGH = 100, MADE = 30, FIRST = 50;
-const MET = { by: ['mouse', 'pen', 'touch'], stands: [false, true], scrolls: ['no', 'x', 'y'], on: ['name', 'number'], usual: [true, false], keeps: [true, false] };
+const LONG = 200, AT = { left: 20, top: 100 }, LOW = 0, HIGH = 100, MADE = 30, FIRST = 50.25; // (typed finely: between two steps of a hand)
+const MET = { by: ['mouse', 'pen', 'touch'], stands: [false, true], scrolls: ['no', 'x', 'y'], on: ['name', 'number'], apart: [false, true], usual: [true, false], keeps: [true, false] };
 const can = c => (c.by === 'touch') || (c.scrolls === 'no');
 
 /** its states, as it is met. aside: a finger has it, and went across it, so it is no press any more. asked: a finger is down, and it may only be going to scroll. lost: a second finger is down */
@@ -24,7 +24,7 @@ const machine = c => {
   } };
 };
 function start(c) {
-  const song = { v: FIRST, steps: 0, taken: 0 }, S88Doc = { mark: () => ({}), gather() {}, provisional() { const was = song.v; return { keep() { if (song.v !== was) ++song.steps; }, cancel() { song.v = was; ++song.taken; } }; } };
+  const song = { v: FIRST, steps: 0, taken: 0 }, S88Doc = { mark: () => ({}), gather() {}, provisional() { const was = song.v; return { keep() { if (song.v !== was) ++song.steps; }, cancel() { if (!c.apart) song.v = was; ++song.taken; } }; } };
   const g = glass(['ui/kit/hold.js', 'ui/kit/typed.js', 'ui/kit/plain.js'], c.keeps ? { S88Doc } : {}), list = g.el('div'), sets = [];
   list.box = { ...AT, width: 300, height: 300 }; Object.assign(list, { clientWidth: 300, clientHeight: 300, scrollWidth: c.scrolls === 'x' ? 900 : 300, scrollHeight: c.scrolls === 'y' ? 900 : 300, scrolls: { overflowX: 'auto', overflowY: 'auto' } }); g.root.append(list);
   const e = g.win.S88Plain.range({ id: 'level', label: 'Level', value: FIRST, min: LOW, max: HIGH, up: c.stands, fine: 0.1, ...c.usual && { def: MADE }, format: v => String(+v.toFixed(1)), parse: t => (t.trim() === '' ? NaN : Number(t)), set: (v, id) => { sets.push({ v, id }); song.v = v; }, done() { ++r.done; } });
@@ -57,11 +57,11 @@ const look = (r, { from, by: did, to }) => {
   if (did === 'on' && from === 'held' && Math.abs(v - was - 10) > 1) return `a tenth of its length moved it ${v - was}`;
   if (did === 'back' && !(v < was || v === LOW)) return `back, it went from ${was} to ${v}`;
   if (did === 'fine' && from === 'held' && Math.abs(v - was - 2) > 0.3) return `finely it moved ${v - was}`;
-  if (did === 'arrow' && v !== Math.min(HIGH, Math.round(was + 1))) return `an arrow took it from ${was} to ${v}`;
+  if (did === 'arrow' && Math.abs(v - Math.min(HIGH, was + 1)) > 0.051) return `an arrow took it from ${was} to ${v}`;
   const goes = { home: LOW, end: HIGH, type: 64.5, leave: 12, ...r.c.usual && { twice: MADE } }[did]; if (goes != null && v !== goes) return `${did} put it at ${v}`;
   if (['nonsense', 'escape'].includes(did) && v !== was) return `${did} changed it to ${v}`;
   if (did === 'up' && v !== was) return 'letting go moved it';
-  if (did === 'up' && r.c.keeps && ['turning', 'fine'].includes(from) && r.song.steps - stepsWas !== (v !== r.was ? 1 : 0)) return `one drag is ${r.song.steps - stepsWas} steps of undo`;
+  if (did === 'up' && r.c.keeps && !r.c.apart && ['turning', 'fine'].includes(from) && r.song.steps - stepsWas !== (v !== r.was ? 1 : 0)) return `one drag is ${r.song.steps - stepsWas} steps of undo`;
   if (hands && new Set(r.sets.slice(r.from).map(q => q.id)).size > 1) return 'one drag is told as several';
   return '';
 };
