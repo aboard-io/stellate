@@ -30,8 +30,20 @@ function sheetOf(x, s) {
     const params = own.params.map((q, k) => { const d = defs[k]; return d && (d.list || (d.min ?? 0) !== 0 || (d.max ?? 100) !== 100)
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
     const lab = M().LABS?.[x.type];
-    const presets = lab ? own.presets.map((p, i) => ({ ...p, mix: lab.mixes[i] })) : own.presets;
-    return { ...own, lab, presets, params, declared: !!own.family };
+    if (lab) {
+      const presets=own.presets.map((p,i)=>({ ...p, mix:lab.mixes[i],
+        name:root.S88L10n ? msg('labs-sound-'+p.name.toLowerCase().replaceAll(' ','-')) : p.name }));
+      if (!root.S88L10n) return { ...own, lab, presets, params, declared:true };
+      for (const q of params) {
+        q.label=defs[q.k].label;
+        if (q.marks) {
+          const key=M().labMessage(lab.kind,q.id);
+          q.marks=Object.fromEntries(Object.keys(q.marks).map(v=>[v,msg(key+'-'+v)]));
+        }
+      }
+      return { ...own, name:msg(x.type.toLowerCase()+'-title'), about:msg(lab.key), lab, presets, params, declared:true };
+    }
+    return { ...own, lab, params, declared: !!own.family };
   }
   const params = defs.map((q, k) => plain(q, k, { out: k < 6, group: '' })), out = params.filter(q => q.out && used(q)).map(q => q.k), rest = params.filter(q => !q.out && used(q)).map(q => q.k);
   return { name: x.type, about: '', family: '', main: 0, out, groups: rest.length ? [{ label: '', knobs: rest }] : [], params, picture: null, beside: null, live: [], listen: null, input: null, presets: [], declared: false };
@@ -62,6 +74,18 @@ function valueOf(q, v, nice) {
 const noteOf = text => { const t = text.trim().toLowerCase().replace('♯', '#').replace('♭', 'b'); if (/^\d+$/.test(t)) return +t; const m = /^([a-g])([#b]?)(-?\d)$/.exec(t); if (!m) return null; const at = 'c d ef g a b'.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] ? -1 : 0); for (let n = 0; n < 128; ++n) if (M().noteName(n).toLowerCase() === 'c' + m[3]) return n + at; return null; };
 /** what a person typed, as a place for its knob. null: it cannot be read */
 function typed(q, text) {
+  if (q.returnTime) {
+    // The saved value remains a frequency. A grid entry uses the tempo
+    // at entry, so a later tempo edit cannot retune a ringing note.
+    const grid = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(text);
+    const time = /^\s*([\d.,]+)\s*ms\s*$/i.exec(text);
+    const tone = /^\s*[A-G]/i.test(text) ? noteOf(text) : null;
+    const hz = time ? 1000 / Number(time[1].replace(',', '.'))
+      : grid ? q.returnTime() * Number(grid[2]) / (240 * Number(grid[1]))
+      : tone != null ? 440 * 2 ** ((tone - 69) / 12)
+      : Number(text.trim().replace(/\s*k?Hz$/i,'').replace(',', '.')) * (/kHz\s*$/i.test(text) ? 1000 : 1);
+    return hz >= 1 && hz <= 1000 ? X().knobAt(q,hz) : null;
+  }
   if (q.unit === 'note') { const n = noteOf(text); return n == null ? null : X().knobAt(q, clamp(n, q.low, q.high)); }
   const m = /^\s*([+\-−]?[\d.,]+)\s*(k?)[a-z%:1]*\s*$/i.exec(text); if (!m) return null;
   const n = Number(m[1].replace('−', '-').replace(',', '.')) * (m[2] && q.unit === 'Hz' ? 1000 : 1); if (!Number.isFinite(n)) return null;
@@ -117,7 +141,7 @@ function control(ctx, k, big) {
   const by = h('div', { class: 'ff-by' }), el = h('div', { class: 'ff-c' + (big === true ? ' big' : '') + (pick ? ' pick' : ' line'), oncontextmenu: e => { e.preventDefault(); menu(label); } }, h('div', { class: 'ff-hold' }, ctl), label, by);
   /** the number, typed */
   function type() {
-    const box = h('input', { class: 'pl-in', inputmode: 'decimal', value: valueOf(q, read(), nice), 'aria-label': name, onkeydown: e => { if (e.key !== 'Enter') return; const v = typed(q, box.value); if (v == null) { box.setAttribute('aria-invalid', 'true'); return; } P().closeMenu(); ctx.put(k, v, once()); host.paint(); ctl.focus({ preventScroll: true }); } });
+    const box = h('input', { class: 'pl-in', inputmode: q.returnTime ? 'text' : 'decimal', value: valueOf(q, read(), nice), 'aria-label': name, onkeydown: e => { if (e.key !== 'Enter') return; const v = typed(q, box.value); if (v == null) { box.setAttribute('aria-invalid', 'true'); return; } P().closeMenu(); ctx.put(k, v, once()); host.paint(); ctl.focus({ preventScroll: true }); } });
     P().menu(ctl, [h('label', { class: 'ff-type' }, h('span', null, name), box, h('small', null, msg('fxface-from-to', { low: valueOf(q, q.min, nice), high: valueOf(q, q.max, nice) })))], { label: name }); box.select();
   }
   function menu(under) {
@@ -577,7 +601,7 @@ function face(host, o = {}) {
     if (side.textContent !== label) side.textContent = label;
     const note = alerts.join(' · ');
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
-    const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
+    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab ? (sheet.lab.kind === 'filter' ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,

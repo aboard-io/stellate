@@ -33,6 +33,19 @@ int main() {
                 const double x=i==0?6.:0.;
                 assert(std::abs(loop.run({x,0}).l-x)<=.25);
             }
+            // Sweep the fractional read under a sustained overload at
+            // maximum feedback, then let it die at the shortest period.
+            for (int i=0;i<sr;++i) {
+                if (!(i%16)) loop.tune(sr,scale(100.*i/sr,1,1000),100,reverse);
+                auto y=loop.run({4,-4});
+                assert(std::abs(y.l-4)<=.25 && std::abs(y.r+4)<=.25);
+            }
+            loop.tune(sr,1000,100,reverse);
+            for (int i=0;i<2*sr;++i) {
+                auto y=loop.run({});
+                if (i>sr/2) assert(std::abs(y.l)+std::abs(y.r)<1e-6);
+            }
+            assert(!loop.tail);
             loop.tune(sr,500,0,false);
             assert(loop.run({}).l==0 && !loop.tail);
         }

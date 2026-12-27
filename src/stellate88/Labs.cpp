@@ -114,8 +114,8 @@ template<class Layout> struct Host final : fxl::Fx {
     Return loop;
     Even match;
     int channel=0;
-    bool even=false;
-    double initial=1;
+    float calibration[sources]{};
+    float inputTrim=0;
     float shift=0, shifts[256]{};
     const float* mixOffset() const override { return shifts; }
     bool waiting() const override { return loop.tail>0; }
@@ -159,6 +159,48 @@ template<class Layout> struct Host final : fxl::Fx {
     }
     void missed() override { reset(); }
     const float* lateDry(int c) const override { return dry[c]; }
+    double estimate(const float* p) const {
+        const double input=db((p[sources+18]-50)*.48);
+        Even::Profile lanes[4];
+        if constexpr(filter) {
+            // Compensate only the push into the soft clipper. Closing a
+            // filter must always remove energy, even when Even is enabled.
+            const double push=input*db(p[2]*.24);
+            if (push<=1) return 1/push;
+            lanes[0].start(1,push);
+            for (auto& x:lanes[0].samples) x=s88m::tanh(x);
+            return std::sqrt(lanes[0].ref/lanes[0].power());
+        }
+        // Equal energy per octave. Split power follows the active cuts,
+        // with the same minimum spacing as the audio crossover.
+        double lo=20;
+        for (int i=0;i<std::max(1,mode);++i) {
+            double hi=20000;
+            if (i<mode-1) hi=i==0 ? scale(p[5],30,3000)
+                : std::max(lo*1.259921,i==1 ? scale(p[7],100,8100) : scale(p[8],300,16000));
+            lanes[i].start(s88m::log(hi/lo)/s88m::log(1000.),input);
+            lo=hi;
+        }
+        if (mode==1) lanes[1]=lanes[0];
+        const double bite=(p[2]-50)*.02;
+        for (int i=0;i<count;++i) {
+            const auto& s=stages[order[i]];
+            if (!s.converts()) continue;
+            const float* q=p+9+7*order[i];
+            const double weight=norm(q[4]);
+            const double amount=std::clamp(q[2]*.48+weight*(p[0]*.48-12),-12.,48.);
+            const double bias=std::clamp((q[3]-50)*.02+.45*bite*std::abs(bite)*weight,-1.,1.);
+            lanes[mode==1 ? i%2 : s.band].bend(s.kind,amount,bias,norm(q[5]));
+        }
+        if (mode==1) for (int i=0;i<32;++i)
+            lanes[0].samples[i]+=(lanes[1].samples[i]-lanes[0].samples[i])*norm(p[6]);
+        double ref=0, wet=0;
+        for (int i=0;i<std::max(1,mode);++i) {
+            ref+=lanes[i].ref;
+            wet+=lanes[i].power();
+        }
+        return wet>1e-12 ? std::sqrt(ref/wet) : 1;
+    }
     void control(const float* p,bool held) {
         float modulators[18];
         for (int i=0;i<18;++i) modulators[i]=fresh ? p[sources+i] : float(v[sources+i]);
@@ -177,10 +219,9 @@ template<class Layout> struct Host final : fxl::Fx {
         in=db((v[sources+18]-50)*.48);
         out=db((v[sources+19]-50)*.36);
         safe=v[sources+20]>=50;
-        even=v[sources+21]>=50;
+
         channel=choice(p[extra],4);
         if constexpr(!filter) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
-        initial=1;
         const double follow=movement.src[7]*(v[3]-50)/50;
         if (filter) in*=db(v[2]*.24);
         else tone=db((v[1]-50)*.18);
@@ -218,13 +259,17 @@ template<class Layout> struct Host final : fxl::Fx {
                 s.amount=std::clamp(q[2]*.48+weight*(v[0]*.48-12+follow*12),-12.,48.);
                 s.bias=std::clamp((q[3]-50)/50+.45*bite*std::abs(bite)*weight,-1.,1.);
                 s.gain=db(s.amount);
-                if (s.converts()) initial*=1+s.mix*(db(-s.amount*.94)-1);
                 if (s.kind>=22 && s.kind<=24)
                     s.filter.set(s.kind==23 ? isd::FILTER_HIGH : isd::FILTER_LP12,
                         std::min(.45*sr,scale(q[2],40,19200)),.3,sr,false,fresh?0:16);
             }
         }
-        initial=filter ? db(-v[2]*.18) : std::clamp(initial,.251188643,3.981071706);
+        if (fresh || inputTrim!=p[sources+18] || !std::equal(p,p+sources,calibration)) {
+            inputTrim=p[sources+18];
+            std::copy_n(p,sources,calibration);
+            match.target=p[sources+21]>=50 ? std::clamp(estimate(p),.251188643,3.981071706) : 1;
+            if (fresh) match.gain=match.target;
+        }
         fresh=false;
     }
     void input() {
@@ -268,11 +313,8 @@ template<class Layout> struct Host final : fxl::Fx {
             post=(post+(wet-post)*corner).flush();
             wet=post+(wet-post)*(.2+.8/tone);
         }
-        Stereo reference=matched;
-        if (channel==1 || channel==3) reference.r=0;
-        if (channel==2 || channel==4) reference.l=0;
-        if (even) wet=wet*match.run(reference,wet,sr,initial);
         if constexpr(!filter) wet=loop.run(wet);
+        wet=wet*match.run();
         wet=wet*out;
         auto limit=[&](double x) {
             x=clean(x);

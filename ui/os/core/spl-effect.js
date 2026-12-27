@@ -1184,7 +1184,7 @@
         const given = words == null ? { value: Number(number) } : markValue(c, words) ?? window.S88Spl.knobValue(c, words);
         if (preset.values[k] != null) throw bad(line, name + ' is there twice.');
         if (given.error || !(Number(given.value) >= 0 && Number(given.value) <= 100)) throw bad(line, name + ': ' + (given.error || 'Use a number from 0 to 100.'));
-        preset.values[k] = Math.round(Number(given.value));
+        preset.values[k] = /^(FUZZLAB|FILTERLAB)$/.test(face.native) ? Number(given.value) : Math.round(Number(given.value));
       }) });
       return true;
     }

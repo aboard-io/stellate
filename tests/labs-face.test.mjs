@@ -24,7 +24,8 @@ for (const type of Object.keys(M.LABS)) {
       assert.ok(!/NaN|undefined|Infinity/.test(html),recipe.name);
       assert.ok(M.labCost(type,x.p)<=1536);
       for (const h of shape.handles) {
-        assert.ok(Number.isFinite(h.drag(1,1,25)));
+        if (type==='FILTERLAB') assert.equal(typeof h.bind,'function');
+        else assert.ok(Number.isFinite(h.drag(1,1,25)));
         const xy=at[h.role+h.k];
         if (xy) assert.ok(xy.every((n,i)=>n>=0&&n<=size[i]),recipe.name);
       }

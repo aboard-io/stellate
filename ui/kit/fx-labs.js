@@ -38,6 +38,8 @@ function groups(kind, pick) {
 
 function field(ctx, k) {
   const { sheet } = ctx, q = sheet.params[k];
+  if (sheet.lab.kind === 'drive' && q.id === 'TUNE')
+    return { ...q, returnTime: () => ctx.host.song().bpm };
   if (sheet.lab.kind !== 'drive' || !q.id.startsWith('AMOUNT')) return q;
   const part = Math.round(ctx.full()[k-2]*.28);
   if (part >= 22 && part <= 24)
@@ -183,10 +185,14 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         for (const d of [-1, 1]) {
           const from = seq.indexOf(i), to = from + d;
           if (to < 0 || to >= count) continue;
-          group.append(btn(msg(d < 0 ? 'earlier' : 'later'), () => change(v => {
+          const title = msg(d < 0 ? 'earlier' : 'later');
+          const arrow = btn(d < 0 ? '←' : '→', () => change(v => {
             [seq[from], seq[to]] = [seq[to], seq[from]];
             v[matrix - 1] = Math.round(100 * sequence(last + 1).find(n => String(order(count, n)) === String(seq)) / last);
-          })));
+          }));
+          arrow.title = title;
+          arrow.setAttribute('aria-label', title);
+          group.append(arrow);
         }
         tabs.append(group);
       }
@@ -216,7 +222,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         const sourcesList = sequence(7).map(i => [i + 1, wave(i + 1)]);
         const dests = sheet.params.flatMap((q, i) => sheet.lab.fields[i][3] || (i>=matrix && i<matrix+96 && !p[i-2]) ? [] :
           [[local ? codeOf(i) : i, (i >= 9 && i < sources ? String.fromCharCode(65 + Math.floor((i - 9) / 7)) + ' · ' : '') + q.label]]);
-        if (local) dests.push([99,'Mix']);
+        if (local) dests.push([99,W.S88L10n.t('fxface-amount')]);
         if (!dests.some(([k]) => k === dst)) dst = 0;
         const MV = W.S88Movers, track = MV.ALL.map(n => [n, MV.name(n)]);
         if (!local && !track.some(([k]) => k === src)) src = track[0][0];
@@ -308,6 +314,7 @@ function library(ctx, status) {
 
 // Live spectra and pairs of peak readings come from the insert taps.
 // Stopped faces use an engine probe, with a settings sketch while it arrives.
+let gesture=0;
 function shape(face) {
   const filter = face.sheet.lab.kind === 'filter', small = face.small;
   let w = 1, h = 1, peaks=null, last=null, when=0, spectrum=null, marks=[];
@@ -331,10 +338,70 @@ function shape(face) {
     return row && performance.now()-when<250 && row.length===face.sheet.params.length+19 &&
       row.at(-1)===(filter?2:4) ? row.slice(-16) : null;
   }
-  const handles = (filter ? [0, 1, 18, 19] : [0, 2]).map(k => {
-    const across = k === 0 || k === 18;
-    return { k, part: filter ? +(k>=18) : null, role: across ? 'x' : 'y', drag: (dx, dy, v) => clamp(v + (across ? dx / w * (!filter ? -100/.39 : k === 18 ? 59.79 : 100) : -dy / h * (k === 19 ? 50 : 100))) };
-  });
+  // A and B edit their own offsets. The two reference sliders still
+  // move both. The same gesture ID covers both axes, including in a rack.
+  const span = 6 * Math.log2(1000);
+  const pitch = (p,k) => clamp(p[0] + (p[k]-50)*100/span);
+  const resonance = (p,k) => clamp(p[1] + 2*(p[k+1]-50));
+  const handles = filter ? [11,18].map((k,part) => ({
+    k, part, role: 'x',
+    bind(e, el, show) {
+      const label = msg('point', { name: part ? 'B' : 'A' });
+      e.tabIndex = 0;
+      e.setAttribute('role','slider');
+      e.setAttribute('aria-label',label);
+      e.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown');
+      e.sees = () => {
+        const p=face.p(), x=pitch(p,k), y=resonance(p,k);
+        e.setAttribute('aria-valuenow',String(+x.toFixed(2)));
+        e.setAttribute('aria-valuetext',face.value(0,x)+' · '+face.value(1,y));
+        e.style.zIndex=face.selected()===part ? '1' : '';
+      };
+      const edit = (x,y,id) => {
+        const p=face.p();
+        if (x!==p[k]) face.put(k,x,id);
+        if (y!==p[k+1]) face.put(k+1,y,id);
+        show(true);
+      };
+      const move = (p,dx,dy,id) => {
+        const x=dx ? clamp(50+(clamp(pitch(p,k)+dx)-p[0])*span/100) : p[k];
+        const y=dy ? clamp(50+(clamp(resonance(p,k)+dy)-p[1])/2) : p[k+1];
+        edit(x,y,id);
+      };
+      e.addEventListener('keydown', ev => {
+        const dx=Number(ev.key==='ArrowRight')-Number(ev.key==='ArrowLeft');
+        const dy=Number(ev.key==='ArrowUp')-Number(ev.key==='ArrowDown');
+        const edge=ev.key==='Home' ? -100 : ev.key==='End' ? 100 : 0;
+        if (!dx && !dy && !edge) return;
+        ev.preventDefault(); ev.stopPropagation();
+        const step=ev.shiftKey ? .1 : 1;
+        move(face.p(),edge || dx*step,dy*step,'point-key'+(++gesture));
+        face.done();
+      });
+      e.addEventListener('dblclick', () => {
+        edit(face.sheet.params[k].def,face.sheet.params[k+1].def,'point-reset'+(++gesture));
+        face.done();
+      });
+      e.addEventListener('pointerdown', ev => {
+        if (ev.button) return;
+        ev.preventDefault(); ev.stopPropagation();
+        e.focus({preventScroll:true});
+        const start=face.p().slice(), id='point'+(++gesture);
+        const zoom=el.getBoundingClientRect().width/el.offsetWidth || 1;
+        W.S88Hold.start(ev,{
+          move(q) {
+            const scale=(q.shiftKey ? 20 : 100)/zoom;
+            move(start,(q.clientX-ev.clientX)*scale/w,(ev.clientY-q.clientY)*scale/h,id);
+          },
+          end:face.done,
+          cancel() { edit(start[k],start[k+1],id); face.done(); }
+        });
+      });
+    }
+  })) : [
+    { k:0, role:'x', drag:(dx,dy,v)=>clamp(v-dx*100/(w*.39)) },
+    { k:2, role:'y', drag:(dx,dy,v)=>clamp(v-dy*100/h) }
+  ];
   function look(width, height, word, track) {
     const measured=meter(word), p=face.p().slice();
     const live=word && peaks && Math.max(...peaks)>-90;
@@ -347,29 +414,35 @@ function shape(face) {
       if (filter) p[0]+=measured[12]*(p[3]-50)/50*4*10.0343;
       else p[0]+=measured[12]*(p[3]-50)/50*25;
     }
-    const at = {}, a = small ? 2 : 36, b = small ? 2 : filter ? 18 : 48;
-    w = Math.max(1, width - a - (small?2:18)); h = Math.max(1, height - b - (small ? 2 : 30));
+    const at = {}, a = small ? 2 : 36, b = small ? 2 : filter ? 24 : 48;
+    w = Math.max(1, width - a - (small?2:filter?24:18)); h = Math.max(1, height - b - (small ? 2 : 30));
     const X = u => a + u * w, Y = v => b + (1 - v) * h;
     const line = (d, c = 'fs-in') => '<path class="' + c + '" d="' + d + '"/>';
     const graph = fn => line(sequence(181).map(i => (i ? 'L' : 'M') + X(i / 180).toFixed(2) + ' ' + Y(clamp(100 * fn(i / 180)) / 100).toFixed(2)).join(' '), 'fs-out');
     const label = (x, y, t) => small ? '' : '<text x="' + x + '" y="' + y + '" text-anchor="middle">' + t + '</text>';
     let html = '';
-    for (let i = 0; i <= 4; ++i) html += '<path stroke="#9da6ab" opacity=".25" d="M' + X(i/4) + ' ' + b + 'v' + h + 'M' + a + ' ' + Y(i/4) + 'h' + w + '"/>';
+    for (let i = 0; i <= 4; ++i) html += '<path stroke="#9da6ab" opacity=".25" d="M' + X(i/4) + ' ' + b + 'v' + h + (filter ? '' : 'M' + a + ' ' + Y(i/4) + 'h' + w) + '"/>';
     let text = '';
     const kind = k => Math.round(p[k] * (filter ? .57 : .28));
     if (filter) {
       const sections = [9, 16].map(k => ({
-        f: clamp(p[0] + (p[k+2] - 50) / .597947) / 100,
-        r: clamp(p[1] + 2 * (p[k+3] - 50)) / 100, kind: kind(k)
+        f: pitch(p,k+2) / 100,
+        r: resonance(p,k+2) / 100, kind: kind(k)
       }));
       const simple = !p[4] && sections.every(s => s.kind <= 4);
       const hz = t => Math.tan(Math.PI * 20 * 1000 ** t / 48000);
-      html += line('M' + a + ' ' + Y(.8) + 'h' + w);
+      const spectrumOn=live && spectrum;
+      const ordinate=db=>Y(clamp(spectrumOn ? 100+db*100/90 : 80+db*100/60)/100);
+      for (const db of spectrumOn ? [0,-30,-60,-90] : [12,0,-24,-48]) {
+        const y=ordinate(db);
+        html+=line('M'+a+' '+y+'h'+w,db===0?'fs-in':'fs-grid');
+        html+=label(17,y+4,(db>0?'+':'')+db+(db===0?' dB':''));
+      }
       if (live && spectrum) {
         for (const [j,bins] of spectrum.entries())
-          html+=line(Array.from(bins,(v,i)=>(i?'L':'M')+X((i+.5)/bins.length).toFixed(1)+' '+Y(clamp(100+v*100/90)/100).toFixed(1)).join(' '),j?'fs-out thin':'fs-in');
+          html+=line(Array.from(bins,(v,i)=>(i?'L':'M')+X((i+.5)/bins.length).toFixed(1)+' '+ordinate(v).toFixed(1)).join(' '),j?'fs-out thin':'fs-in');
       } else if (test?.curves?.length) {
-        html+=line(test.hz.map((f,i)=>(i?'L':'M')+X(clamp(100*Math.log(f/20)/Math.log(1000))/100)+' '+Y(clamp(80+test.curves[0][i]*100/60)/100)).join(' '),'fs-out');
+        html+=line(test.hz.map((f,i)=>(i?'L':'M')+X(clamp(100*Math.log(f/20)/Math.log(1000))/100)+' '+ordinate(test.curves[0][i])).join(' '),'fs-out');
       } else if (simple) html += graph(t => {
         let gain = 1;
         for (const s of sections) if (s.kind) {
@@ -385,11 +458,10 @@ function shape(face) {
           html+='<circle class="fs-out thin" fill="none" cx="'+x+'" cy="'+y+'" r="14"/>';
         }
         html += line('M' + x + ' ' + Y(0) + 'V' + y, 'fs-out thin');
-        const right=x+(s.f>.8?-46:46), name=i?'B':'A', top=y<26?y+24:y-14;
-        html+=label(x,top,name)+label(right,top,name+' Q');
-        at[i ? 'x18' : 'x0']=[x,y]; at[i ? 'y19' : 'y1']=[right,y];
+        html+=label(x,y<32?y+24:y-14,i?'B':'A');
+        at[i ? 'x18' : 'x11']=[x,y];
       }
-      html += label(16, b+6, '100%') + label(16, Y(0), '0%') + label(X(0), height-8, '20') +
+      html += label(X(0), height-8, '20') +
         label(X(.5), height-8, msg('frequency')) + label(X(.98), height-8, '20k');
     } else {
       const i = face.selected?.() || 0, k = 9 + 7*i;
@@ -405,7 +477,7 @@ function shape(face) {
         const point=db=>.5+.5*Math.min(1,10**(db/20));
         html+='<circle cx="'+X(point(input))+'" cy="'+Y(point(output))+'" r="3" fill="var(--f)" opacity="'+((j+1)/trail.length)+'"/>';
       }
-      if (!small && p[157]) text+=' · ↺ '+Math.round(1000**(p[158]/100))+' Hz';
+      if (!small && p[157]) text+=' · '+msg('loop',{ hz:+(1000**(p[158]/100)).toFixed(1) });
       const knee = .56 + .39*clamp(100-p[0])/100;
       at.x0 = [X(knee),Y(curve>=0 && curve<13 ? clamp(fn(knee)*100)/100 : .7)];
       at.y2 = [X(.5),Y(p[2]/100)];

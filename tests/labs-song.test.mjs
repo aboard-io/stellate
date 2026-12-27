@@ -42,7 +42,9 @@ for (const type of Object.keys(M.LABS)) {
   const tabs=board.children[1].children[0];
   const group=tabs.children.find(e=>e.class==='lab-order');
   assert.match(group.children[0].children[0],/^B ·/);
-  group.children.find(e=>e.children[0]==='Earlier').onclick();
+  const earlier=group.children.find(e=>e.title==='Earlier');
+  assert.equal(earlier.children[0],'←');
+  earlier.onclick();
   assert.ok(get().p[sheet.lab.matrix-1]>0);
   D.undo();
   const atRoute=sheet.lab.matrix;
@@ -100,6 +102,44 @@ for (const type of Object.keys(M.LABS)) {
     assert.equal(C.exec('insert.lab',{...at,type,p:heavy}),false);
     assert.deepEqual(get().p,before);
   }
+  if (type==='FILTERLAB') {
+    const face={sheet,p:ctx.full,selected:()=>ctx.selected,done(){},
+      put:(k,value,merge)=>C.exec('insert.param',{...at,k,value},{merge})};
+    const shape=B.shape(face);
+    shape.look(310,180);
+    const before=ctx.full();
+    for (const handle of shape.handles) {
+      const events={}, k=handle.k;
+      handle.bind({setAttribute(){},focus(){},addEventListener:(name,fn)=>events[name]=fn},
+        {getBoundingClientRect:()=>({width:310}),offsetWidth:310},()=>{});
+      const press={preventDefault(){},stopPropagation(){},clientX:80,clientY:120};
+      window.S88Hold={start:(e,g)=>{gesture=g;}};
+      events.pointerdown(press);
+      gesture.move({clientX:95,clientY:96});
+      gesture.move({clientX:110,clientY:91});
+      gesture.end();
+      assert.ok(get().p[k]>before[k] && get().p[k+1]>before[k+1]);
+      assert.deepEqual(ctx.full().filter((_,j)=>j!==k&&j!==k+1),before.filter((_,j)=>j!==k&&j!==k+1));
+      D.undo();
+      assert.deepEqual(ctx.full(),before);
+      events.pointerdown(press);
+      gesture.move({clientX:70,clientY:90}); gesture.cancel();
+      assert.deepEqual(ctx.full(),before);
+      for (const key of ['ArrowRight','ArrowUp']) {
+        events.keydown({...press,key});
+        assert.ok(get().p[k+Number(key==='ArrowUp')]>before[k+Number(key==='ArrowUp')]);
+        D.undo();
+        assert.deepEqual(ctx.full(),before);
+      }
+      window.S88Hold=hold;
+    }
+  } else {
+    ctx.host.song=()=>({bpm:120});
+    const q=B.field(ctx,158);
+    for (const [s,hz] of [['A2',110],['500 ms',2],['1/8',4],['220 Hz',220]])
+      assert.ok(Math.abs(1000**(defs.typed(q,s)/100)-hz)<1e-6,s);
+    assert.equal(defs.typed(q,'0.2 ms'),null);
+  }
   const storage=new Map();
   global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
   global.confirm=()=>true;
@@ -107,14 +147,31 @@ for (const type of Object.keys(M.LABS)) {
   global.prompt=()=>name;
   const menu=()=>B.library(ctx,s=>assert.equal(s,''));
   const choose=label=>menu().find(o=>o.label===label).go();
+  const mine=ctx.full();
   choose('Save as');
   name='My preset';
   choose('Rename · Mine');
   assert.notEqual(C.exec('insert.mix',{...at,value:10}),false);
+  assert.notEqual(C.exec('insert.param',{...at,k:1,value:8}),false);
   choose('My preset');
+  assert.deepEqual(get().p,mine);
   assert.equal(get().mix,x.mix);
+  D.undo();
+  assert.equal(get().mix,10);
+  assert.equal(get().p[1],8);
   choose('Delete · My preset');
   assert.ok(!menu().some(o=>o.label==='My preset'));
   console.log('ok  ',type,'matrix, local bank', 'presets, file, one undo, reopen');
 }
+// The menu is smaller, the stored type and all its settings survive.
+const rack=window.S88RackCase.shelves({case:{}},{all:[],song:M.song});
+for (const name of ['FUZZLAB','FILTERLAB','MULTIMODE','SURGICAL EQ','DRIVE']) {
+  assert.equal(M.offeredInserts().some(x=>x.name===name),name!=='MULTIMODE',name);
+  assert.equal(rack.some(x=>x.title==='EURO '+name),name!=='MULTIMODE',name);
+}
+const old=M.insert({type:'MULTIMODE',mode:29,p:[62,30,40,33]});
+assert.ok(D.load(song({inserts:[old]})));
+assert.deepEqual(M.song.tracks[0].inserts[0],old);
+assert.ok(window.S88RackFx.of(old.type));
+assert.deepEqual([...window.S88L10n.missing.keys()].filter(k=>k.includes('/labs-')),[]);
 assert.deepEqual(H.errors,[]);

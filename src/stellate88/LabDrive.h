@@ -2,7 +2,7 @@
 #include <array>
 #include "LabBlocks.h"
 #include "Shaper.h"
-#include "KFilter.h"
+#include "Furnace.h"
 #include <vector>
 
 namespace s88::lab {
@@ -120,31 +120,54 @@ struct Return {
     }
 };
 
-// One linked correction before Output. Measure the whole path over a long
-// window, holding through silence. Keep the attack of a new sound intact.
+// Estimate once from the base settings, never from the sound, Touch or a
+// moving local route. Each sign of each measured music quantile has equal
+// weight. Keep the intended losses of cuts and gates out of the correction.
 struct Even {
-    KFilter a,b,c,d;
-    double input=0, output=0, gain=1, target=1, glide=0;
-    int frames=0;
-    void prepare(double sr) {
-        a=b=c=d=KFilter(sr);
-        glide=1-s88m::exp(-1/(sr*.03));
-    }
-    void reset() {
-        for (auto* f:{&a,&b,&c,&d}) for (auto& z:f->z) z[0]=z[1]=0;
-        input=output=0; gain=target=1; frames=0;
-    }
-    double run(Stereo x,Stereo y,double sr,double initial) {
-        auto square=[](double v){ return v*v; };
-        if (!frames) gain=target=initial;
-        input+=square(a.run(x.l))+square(b.run(x.r));
-        output+=square(c.run(y.l))+square(d.run(y.r));
-        if (++frames%256==0 && frames>=.08*sr) {
-            if (input>1e-6*frames && output>1e-8*frames)
-                target=std::clamp(std::sqrt(input/output),.251188643,3.981071706);
-            if (frames>=sr*2) { frames/=2; input*=.5; output*=.5; }
+    double gain=1, target=1, glide=0;
+    void prepare(double sr) { glide=1-s88m::exp(-1/(sr*.03)); }
+    void reset() { gain=target=1; }
+    double run() { return gain+=(target-gain)*glide; }
+
+    struct Profile {
+        double samples[32], ref=0;
+        void start(double weight,double input) {
+            const double rms=furnace::USUAL*std::sqrt(weight);
+            int i=0;
+            for (double x:furnace::LOUD) {
+                const double a=rms*x;
+                ref+=2*a*a;
+                samples[i++]=a*input;
+                samples[i++]=-a*input;
+            }
         }
-        return gain+=(target-gain)*glide;
-    }
+        double power() const {
+            double sum=0;
+            for (double x:samples) sum+=x*x;
+            return sum;
+        }
+        void bend(int kind,double amount,double bias,double mix) {
+            const double g=db(amount);
+            double mean=0;
+            for (auto& x:samples) {
+                double y;
+                if (kind<=13) {
+                    // The noise multiplier is uniform over 1 +/- depth.
+                    const double d=std::max(0.,amount/48);
+                    const double v=kind==11 ? x*std::sqrt(1+d*d/3) : x;
+                    y=furnace::shape(kind-1,amount,bias,v);
+                } else {
+                    // Short fixed excitation of a private circuit. Start with
+                    // the gate open so silence never earns make-up gain.
+                    Drive probe;
+                    probe.gate=.1;
+                    for (int j=0;j<8;++j) y=probe.run(kind,x,g,bias,1./192000);
+                }
+                x+=mix*(y-x);
+                mean+=x;
+            }
+            for (auto& x:samples) x-=mean/32; // DC servo at rest
+        }
+    };
 };
 }

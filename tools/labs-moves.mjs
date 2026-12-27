@@ -14,7 +14,7 @@ const fuzz={
 };
 const filter={
   FILTER:'Sweep in time',WAH:'Pedal down',FORMANT:'Vowel centre',LOWPASS:'Single filter',
-  'OTA FILTER':'Current feedback','ZDF FILTER':'Single filter','ZDF LADDER':'Four poles',
+  'OTA FILTER':'Ducking chords','ZDF FILTER':'Single filter','ZDF LADDER':'Four poles',
   'AUTO-WAH':'Pedal down','STEEP BAND':'Steep window',ISOLATOR:'Flat','SURGICAL EQ':'Flat',
   'LINE ENHANCER':'Soft hands',MOTH:'Thin radio',RESONATOR:'Ringing teeth',SMOOTHER:'Soft hands'
 };
@@ -70,7 +70,14 @@ Each row compares the old start with a playable lab preset. For Single filter, s
 
 Run \`node tools/labs-moves.mjs\` after building in \`build/mine\`. The engine renders two seconds each of River's first drum, bass and keys patterns separately at 120 BPM and 48 kHz. Each stereo clip is scaled to −20 LUFS integrated before the insert. Both versions use their starting Mix. SPL programs run as USER at full slot Mix. Numbers are lab minus old in LU. The last column is the largest RMS difference relative to the old output in dB across those clips, without shifting time or matching gain. More negative means closer. A null means sample equality on all three clips. Phase and latency count. Equal loudness can hide a different sound.
 
-The single-filter choices map by solver number and translate cutoff through Hz. Other moves are listening candidates. In particular the moving media lack the original transport noise and dropouts, the cabinets lack their original impulse responses and the dynamics and detector timings differ. Flat only covers a neutral start. Keep adaptive filters, surgical EQ, isolator, spectral and pitched effects for their own jobs. No removal is justified by this test alone.
+## Add menus
+
+Only MULTIMODE leaves the add menus. Single filter calls the same 40 solvers, with the cutoff translated through Hz. The undriven starts agree to 0.01 LU on these clips. Fold 24 has the largest residual. The old driven path uses a different converter, so songs and scripts keep MULTIMODE itself.
+
+- FILTER keeps its beat clock. WAH, FORMANT and RESONATOR retain their own sweeps, vowel banks and tunings. MOTH remains an experiment.
+- SURGICAL EQ has independent bands and detectors. The null here tests only a flat start.
+- DRIVE, CRUSHER, FUZZ, EXCITER and DIODE CLIP differ in curve, timing, oversampling or tone. AMP has its own cabinet. FURNACE keeps its flexible loop and MORTAR its detector and low note.
+- TAPE, LO-FI, VINYL and VHS retain their transport, noise and wear. All editable SPL programs stay available. Even the close level matches leave different audio, including the adaptive filters, isolator and patch examples.
 
 | Old insert or program | Suggested starting point | Drums LU | Bass LU | Keys LU | Worst residual dB |
 |---|---|---:|---:|---:|---:|

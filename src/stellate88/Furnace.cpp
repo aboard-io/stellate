@@ -30,10 +30,6 @@ inline double lin(double p, double a, double b) { return a + (b - a) * u01(p); }
 inline double lg(double p, double a, double b) { return a * s88m::pow(b / a, u01(p)); }
 inline double gain(double db) { return s88m::pow(10.0, db / 20); }
 inline double fin(double x) { return x > -16 && x < 16 ? x : x >= 16 ? 16 : x <= -16 ? -16 : 0; } // (a NaN: 0)
-// how loud music is, in sixteen equal parts of its time, against its own RMS: tools/furnace_lab.cpp, dist
-constexpr double LOUD[16] = { 0.026, 0.069, 0.115, 0.163, 0.215, 0.273, 0.339, 0.413, 0.499, 0.597, 0.712, 0.856, 1.051, 1.308, 1.702, 2.830 };
-constexpr double USUAL = 0.1; // the RMS it is expected at, -20 dBFS
-
 // ---- the curves: f, and F its antiderivative. r is how far the ones that are not a gain have gone, 0..1
 struct Knee { // x / sqrt(1 + x^2)
     static d4 f(d4 x) { return x / simd::sqrt(1 + x * x); }

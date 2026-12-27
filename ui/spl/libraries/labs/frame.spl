@@ -29,6 +29,9 @@ export def make(front, parts, joins, recipes)
                      ["SAFE", "Safe clip", 100, ["Off", "On"]],
                      ["EVEN", "Even", 100, ["Off", "On"]],
                      ["ORDER", "Order", 0, "index"]]
+  if len(parts) == 2
+    fields[len(fields) - 2][2] = 0
+  end
   let matrix = len(fields)
   fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
   if len(parts) == 4

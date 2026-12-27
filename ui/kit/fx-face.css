@@ -339,6 +339,9 @@
 .lab .pl-b, .lab .pl-pick { min-width: 0; height: var(--unit) }
 .lab .pl-b[aria-pressed=true] { color: #fff; background: #0b75b8 }
 .lab-wire { grid-column: 1/-1; align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto }
+.ff:has(.lab) .fs-grip { --tap: 45px }
+.ff:has(.lab) .fs-grip[hidden] { display: none }
+.lab-order .pl-b[title] { min-width: 45px; min-height: 45px; font-size: 20px }
 .ff:has(.lab) .fs-grip i { border-color: #0b7fc4 }
 .ff:has(.lab) .ff-say { min-height: 0; margin: 0 }
 @container face (min-width: 900px) {

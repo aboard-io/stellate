@@ -19,7 +19,18 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(test.word,'test');
   assert.notEqual(test.html,stopped.html);
   assert.doesNotMatch(test.html,/NaN|Infinity/);
-  if (type==='FILTERLAB') assert.match(test.html,/A Q.*B Q/);
+  if (type==='FILTERLAB') {
+    assert.match(test.html,/\+12<.*0 dB<.*-24<.*-48</);
+    assert.doesNotMatch(test.html,/ Q<|%/);
+    assert.deepEqual(Object.keys(test.at),['x11','x18']);
+    const curve=p=>X.measure(engine,{...x,p,view:'response'}).curves[0];
+    const first=curve(x.p), changed=x.p.slice();
+    changed[42]=85; changed[44]=100; changed[142]=100;
+    changed.splice(46,6,1,99,0,2,42,100);
+    assert.deepEqual(curve(changed),first);
+    assert.ok(Math.abs(first[44])<.1 && first[81]<-22);
+    for(let i=1;i<22;i++) assert.ok(first[i]>first[i-1],'rising low end');
+  }
   x.p.splice(sheet.lab.matrix,3,1,0,62);
   assert.equal(engine.call('setSong',JSON.stringify(song({inserts:[x]}))),true);
   assert.deepEqual([...sheet.live].sort(),[...shape.kinds].sort());
@@ -37,7 +48,7 @@ for (const type of Object.keys(M.LABS)) {
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
       assert.match(d.html,type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
-      live.push(d.at.x0[0]);
+      live.push(d.at[type==='FILTERLAB'?'x11':'x0'][0]);
     }
   }
   off.forEach(stop=>stop());
