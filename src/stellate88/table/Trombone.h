@@ -81,16 +81,30 @@ private:
     static constexpr Shape SHAPE[MODES / 2] = { { 2, 214, 1.7f }, { 3, 463, 1.5f }, { 4, 748, 1.2f }, { 5, 1092, 0.85f }, { 1, 1310, 0.5f }, { 6, 1507, 0.65f },
         { 7, 1985, 0.5f }, { 2, 2270, 0.4f }, { 8, 2530, 0.4f }, { 3, 2905, 0.32f }, { 9, 3140, 0.3f }, { 10, 3820, 0.24f } }; // (what is high goes first, or it hangs over nothing)
 
-    void metal(float deep) {
-        if (std::fabs(deep - under) < 0.02f && parts == was) return;
-        under = deep; was = parts;
+    enum Made { BELL_ };
+    int bellOf = stuff::NONE;
+    float bellWeighs = 1; // (against the brass one)
+    void metal(float deep, int of = stuff::NONE) {
+        if (std::fabs(deep - under) < 0.02f && parts == was && of == bellOf) return;
+        under = deep; was = parts; bellOf = of; bellWeighs = 1;
+        // (another metal is drawn as thin, half a millimetre. Wood is turned, 4 mm thick, and bends along its grain and across it. How high a wall rings goes as its thickness
+        // and the speed of sound in it. The note that is blown hardly knows: that is the air's, and the wall moves it by less than is heard)
+        Deeds::Other other;
+        if (of >= 0) {
+            using namespace stuff;
+            const Material &a = OF[BRASS], &o = OF[of];
+            const float thick = o.across < 0.9f * o.along ? 8.f : 1.f;
+            other = { thick * std::sqrt(std::sqrt(o.along * o.across) / o.density * a.density / a.along), 1, a.loss, a.slope, o.loss, o.slope, 1, true };
+            bellWeighs = other.weighs = thick * o.density / a.density;
+        }
         // the water within a wave's length of the rim goes with it. By the rim's own weight that is far more than the brass
         for (int i = 0; i < MODES; ++i) {
             const Shape& s = SHAPE[i / 2];
             const float cover = std::clamp((parts == NO_BELL || parts == MOUTHPIECE ? 30.f : deep) / (3 + 24.f / float(s.waves + 1)), 0.f, 1.f), more = 7.5f * cover / float(s.waves);
             const bool free = parts == NO_BELL || parts == MOUTHPIECE; // (it lies on the floor, and nobody holds it)
             const double hz = double(s.hz) * (i & 1 ? 1.0045 : 1) / std::sqrt(1 + double(more)), secs = double(s.secs) * (free ? 0.35 : 1) / (1 + 5 * double(cover));
-            brass.mode(i, hz, 6.9 / secs);
+            if (other.is) { const double high = hz * double(other.pitch); if (high < 0.42 * horn.sr) brass.mode(i, high, 6.9 / other.rings(secs, hz)); else brass.mode(i, 0.42 * horn.sr, 1e4); }
+            else brass.mode(i, hz, 6.9 / secs);
         }
     }
     // what a blow gives to each shape, and to the horn as a whole
@@ -103,6 +117,7 @@ private:
             const float high = s88m::exp(-place * float(s.waves) * 1.1f); // (a wave with many turns is only at the rim)
             kick[i] = 2.2f * force * side * high * (0.75f + 0.5f * World::some(n * 31u + uint32_t(i))) / (1 + 0.10f * float(i / 2));
         }
+        if (bellWeighs != 1) for (int i = 0; i < MODES; ++i) kick[i] /= bellWeighs;
         rings = true;
     }
     static bool bell(int p) { return p == WHOLE || p == NO_SLIDE; }
@@ -304,7 +319,7 @@ public:
         done(w);
         if (!w.silent) horn.step(w, b.he, other);
         horn.bore.tune(deeds, 58.27 * s88m::exp2(-double(b.slide) / 12), 1, double(deeds.keep), 900, Blown::GIVES);
-        metal(std::max(0.f, b.level));
+        metal(std::max(0.f, b.level), w.me().of(BELL_));
         // the horn on its stand, thrown and coming back, ten times a second
         b.joltV += (-b.jolt * 3900 - b.joltV * 22) * w.dt;
         b.jolt += b.joltV * w.dt;
@@ -326,6 +341,7 @@ public:
         const int side = p.x > 0 ? 0 : 1; // the bell's, or the slide's
         if (p.z < 40 || (parts & (side ? NO_SLIDE : NO_BELL))) return;
         const float at = side ? std::clamp((142 - p.z) / 274, 0.02f, 0.55f) : std::clamp(1 - (p.z - RIM) / 274, 0.75f, 0.99f);
+        if (!side && bellOf == stuff::MAPLE) return; // (wood gives and comes back, or splits)
         const int k = dented(at);
         b.where[k] = at; b.dent[k] = std::min(78.f, std::max(8.f, b.dent[k]) + 5 * hard);
         tire(side, hard);

@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "Materials.h"
 #include "Solid.h"
 #include "../TapeWind.h"
 #include <array>
@@ -30,6 +31,15 @@ struct Put {
     float pin[MOST_PINS][2] = {};
     int laid = 0;                    // what lies on it (thing.spl's `lays`): which kind, over which key, how far along 0..1, and its place among its like
     struct Laid { int what = 0; float key = 0, at = 0; int nth = 0; } lies[MOST_LAID];
+    // what of it is not made of the usual (thing.spl's `made`): which part, which of those (-1 all of them), and of what (Materials.h)
+    static constexpr int MOST_MADE = 40;
+    struct Made { int part = 0, which = -1, of = stuff::NONE; } made[MOST_MADE];
+    int mades = 0;
+    int of(int part, int which = -1) const {
+        int all = stuff::NONE;
+        for (int i = 0; i < mades; ++i) if (made[i].part == part) { if (made[i].which == which) return made[i].of; if (made[i].which < 0) all = made[i].of; }
+        return all;
+    }
     Roll roll;                       // what it plays by itself
     struct Worn { int what = 0, which = 0; float how = 0; };
     const Worn* worn = nullptr;      // how worn it is when a round begins (thing.spl's `wears`). wearing: another number when that has changed, or it was mended
@@ -442,7 +452,7 @@ public:
         if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
         if (found) *found = b.met;
         const int was = self, deep_ = deep;
-        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, b.with >= BRASS ? 0.9f : b.with == WOOD ? 0.6f : 0.15f, b.n + uint32_t(now), int(b.when) };
+        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
         self = at;
         if (!thing[at]->struck(*this, b)) {

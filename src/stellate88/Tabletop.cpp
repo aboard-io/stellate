@@ -94,6 +94,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             for (int i = 0; i < p.laid; ++i) nth += p.lies[i].what == what;
             p.lies[p.laid++] = { what, std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f, std::clamp(q[3].integer(nth), 0, 99) };
         }
+        for (const Json& q : t["made"].items()) { // [which part, which of those, of what]
+            const int of = stuff::named(q[2].str("").c_str());
+            if (p.mades < Put::MOST_MADE && of >= 0) p.made[p.mades++] = { q[0].integer(-1), q[1].integer(-1), of };
+        }
         const Json& roll = t["roll"];
         if (roll["holes"].size()) { // [where, which key, how long, how hard], sorted
             auto& l = s.holes[i];
@@ -306,6 +310,7 @@ struct Unit::State {
                 Put& p = w.put[i];
                 p.kind = k;
                 p.laid = s.put[i].laid; std::copy_n(s.put[i].lies, MOST_LAID, p.lies);
+                p.mades = s.put[i].mades; std::copy_n(s.put[i].made, Put::MOST_MADE, p.made);
                 p.roll = s.put[i].roll; p.worn = s.put[i].worn; p.wears = s.put[i].wears; p.wearing = s.put[i].wearing;
                 p.rested = s.put[i].rested; std::copy_n(s.put[i].rests, MOST_THROWN, p.rests);
                 if (k && k->gear.step > 0) {

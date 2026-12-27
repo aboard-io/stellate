@@ -21,6 +21,7 @@ namespace tabletop {
 
 class Snare : public Thing {
     using D = dials::snare;
+    enum Made { STICKS };
     enum Takes { COIN, CLOTH, WATER, SLIT };
     static constexpr int DRUM = 10, SIDE = 15, COINS = MOST_LAID; // (StruckTables.h)
     static constexpr int LUGS = 8, CUTS = 4, MORE = LUGS + 1 + 4 * CUTS + COINS;
@@ -169,6 +170,14 @@ class Snare : public Thing {
         const float high = s88m::exp2((0.17f * d(1) - 0.10f * left) * wild), angle = d(2), at = d(3);
         b.grip = d(4) + 0.3f * left;
         const float vel = std::clamp(how * high, 0.03f, 1.f);
+        // (a stick of iron is as thick and eleven times as heavy. The same arm swings it slower, and it gives the skin more)
+        float push = 1, tip = 0, ring = 1;
+        if (const int m = w.me().of(STICKS); m >= 0) {
+            using namespace stuff;
+            const float much = OF[m].density / OF[BEECH].density, own = 45, now = own * much, arm = 300;
+            push = std::sqrt((arm + own) / (arm + now)) * (now / (now + SKIN)) / (own / (own + SKIN));
+            tip = std::clamp(0.2f * std::log10(OF[m].hard / OF[BEECH].hard), 0.f, 0.4f); ring = speed(m) / speed(BEECH);
+        }
         // (a flat stick lies on its shoulder, which is broader; a steep one is all tip)
         const float hard = std::clamp(w.dial(D::STICK) * 0.01f + (0.11f * angle - 0.05f * left + 0.05f * b.grip) * wild, 0.f, 1.f);
         const float place = std::clamp(std::fabs(w.dial(D::PLACE) * 0.01f + (0.15f * at - 0.04f * left) * wild + 0.02f * float(bounce)), 0.f, 1.f);
@@ -176,14 +185,14 @@ class Snare : public Thing {
             b.rung = 0.5f; b.place = 1;
             if (w.silent) return;
             struck::Play p = play(w, vel, hard, 0.5f + 0.25f * at);
-            p.loose = 2; p.tune *= s88m::exp2(double(0.05f * d(6))); // (it lies a little further over each time, and that is its pitch)
-            falls(1, p, 1, when); shell.hit(0.10f * vel, 0.4f + 0.2f * angle, 0.1f, when, n);
+            p.loose = 2; p.tune *= double(ring) * s88m::exp2(double(0.05f * d(6))); // (it lies a little further over each time, and that is its pitch)
+            falls(1, p, push, when); shell.hit(0.10f * vel * push, 0.4f + 0.2f * angle, 0.1f, when, n);
             return;
         }
-        blow(w, vel, hard, place, how > 0.9f ? 0.9f + 0.1f * high : 1.f, when, 0.5f + 0.10f * d(5), 1.4f + 1.4f * how);
+        blow(w, vel, tip > 0 ? std::min(1.f, hard + tip) : hard, place, push * (how > 0.9f ? 0.9f + 0.1f * high : 1.f), when, 0.5f + 0.10f * d(5), 1.4f + 1.4f * how);
         // (a low hand and a loud stroke: the shaft meets the hoop as well)
         const float hoop = std::max(0.f, how - 0.6f) * std::max(0.f, 0.55f - angle);
-        if (hoop > 0.02f && bounce == 0 && !w.silent) shell.hit(1.1f * hoop, 0.3f + 0.4f * World::some(n + 9), 0.12f, when, n + 3);
+        if (hoop > 0.02f && bounce == 0 && !w.silent) shell.hit(1.1f * hoop * push, 0.3f + 0.4f * World::some(n + 9), 0.12f, when, n + 3);
     }
     // whose turn it is
     int hand(int note, float how) const {

@@ -67,14 +67,14 @@ S88TableLook('marimba', {
     for (const i of [0, 1]) P.part('crank', 'springSteel', null, { x: SIDE + 0.9, y: lid(i)[1], z: lid(i)[2], roll: turned }); P.part('link', 'springSteel', null, { x: SIDE + 1.3, y: front[1] + CRANK * Math.cos(turned), z: front[2] + CRANK * Math.sin(turned) });
     for (let i = 0; i < BARS; ++i) {
       k.ring[i] *= Math.exp(-t.dt * 5); sum += k.ring[i]; if (off.has(i)) continue; const is = hangs(i), l = Math.max(0, Math.min(99, is) - 35) / 64, at = is === 255 ? falls(i, 1, t.dice) : is >= 100 ? falls(i, (is - 100) / 100, t.dice) : { x: barX(i), y: barY(i) + 0.14 * k.ring[i] * Math.sin(t.secs * 80) - 0.5 * l, z: barZ(i), roll: (t.dice(i) < 0.5 ? -1 : 1) * l * (0.045 + 0.03 * k.ring[i] * Math.sin(t.secs * 31)) };
-      P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), 'rosewood', WOOD, { ...at, size: [broad(i), 1.8, long(i)] });
+      P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), t.made('BAR', i), t.made('BAR', i) === 'rosewood' ? WOOD : null, { ...at, size: [broad(i), 1.8, long(i)] });
     }
     P.in({ y: RAIL[0], z: RAIL[1] }, () => P.part('rail', 'springSteel'));
     for (const h of [0, 1]) {
       const [a, b] = [k.m[h * 2], k.m[h * 2 + 1]], x = Math.max(-64, Math.min(64, (a.p[0] + b.p[0]) / 2)); P.part('carriage', 'enamel', 'black', { x, y: RAIL[0], z: RAIL[1] });
       for (const m of [a, b]) { const lift = told ? 5 * (1 - Math.exp(-m.since * 11)) : 5, at = [m.p[0], m.p[1] + 2.3 + lift, m.p[2]]; beam(P, 'rod', 'beech', null, at, [x, RAIL[0] + 2, RAIL[1]]); P.part('head', hard > 0.8 ? 'beech' : hard > 0.55 ? 'rubber' : 'yarn', hard > 0.55 ? null : 'red', { x: at[0], y: at[1], z: at[2] }); }
     }
-    P.part('knob', 'rubber', 'blue', { x: 64, y: RAIL[0], z: RAIL[1] }); P.part('arm', 'metal', 'steel', { x: SIDE + 1.6, y: rack[1], z: rack[2] - 0.6 }); P.part('slide', 'rubber', 'blue', { x: -END, y: rack[1], z: rack[2] - 0.6 });
+    P.part('knob', 'rubber', 'blue', { x: 64, y: RAIL[0], z: RAIL[1] }); P.part('arm', 'springSteel', null, { x: SIDE + 1.6, y: rack[1], z: rack[2] - 0.6 }); P.part('slide', 'rubber', 'blue', { x: -END, y: rack[1], z: rack[2] - 0.6 });
     for (const [what, much, where] of t.lies) {
       const p = over(where), i = barAt(where);
       if (what === 'clay') { const s = Math.cbrt(much / 12); P.part('clay', 'skin', [0.30, 0.17, 0.11], { x: p[0], y: p[1] - 0.7, z: p[2], size: [Math.min(1.3, 0.75 * s), 0.55 * s, s] }); P.part('tab', 'rubber', 'blue', { x: p[0], y: p[1] - 0.7 + 0.62 * s, z: p[2] }); }
@@ -103,6 +103,7 @@ S88TableLook('marimba', {
   },
   lid, rackAt, COG, broad, long, barX, barY, barZ, railZ: (row, end, x) => { const a = ROWS[row][0], b = ROWS[row].at(-1); return cord(a, end) + (cord(b, end) - cord(a, end)) / (barX(b) - barX(a)) * (x - barX(a)); }, // (what the engine has too: tests/table/marimba.test.mjs)
   /** what a hand can take hold of: the carriages' knob, the slide that shuts the tubes, the frame, which is hit, and what lies on the bars */
+  parts: () => [{ part: 'BAR', key: LOW }], // (which of them: the one under the finger, by its key)
   grips(t) {
     const list = [{ dial: 'PLACE', at: [64, RAIL[0] + 1.6, RAIL[1]], by: [0, 24, 0] }, { dial: 'TUBES', at: [-END, rackAt(t.v('TUBES') / 100)[1], rackAt(0)[2]], by: [0, 16, 0] }, { part: 1, along: 1, at: [END, 46, 15.6], r: 26 }];
     t.lies.forEach((q, i) => { const way = q[0] === 'water' ? f => { const p = over(f); return [p[0], 84, 18.6]; } : q[0] === 'lifted' ? f => { const p = over(f); return [p[0], p[1] - 3, p[2]]; } : over; list.push({ lies: i, at: way(q[2]), way }); }); return list;

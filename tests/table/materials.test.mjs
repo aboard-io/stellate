@@ -33,3 +33,10 @@ test('the piano is made of what a concert grand is made of', () => {
   const is = Object.fromEntries(drawn('piano').map(p => [p.name, p.material]));
   for (const [part, m] of Object.entries({ board: 'spruce', plate: 'castIron', bridges: 'maple', copper: 'copper', steel: 'springSteel', head: 'hammerFelt', shank: 'maple', pad: 'damperFelt', holds: 'brass', case: 'blackLacquer', u0: 'spruce' })) assert.equal(is[part], m, part);
 });
+
+test('a part made of something else is drawn of it, and no other part is', () => {
+  for (const [kind, made, part, is, others] of [['trombone', { BELL: 'maple' }, 'bell', 'maple', []], ['snare', { STICKS: 'iron' }, 'stick', 'iron', []], ['piano', { HAMMERS: 'leather' }, 'head', 'leather', []], ['guitar', { STRINGS: 'gut' }, 'tiesPlain', 'gut', []], ['marimba', { 'BAR.12': 'glass' }, 'bar1', 'glass', ['rosewood']]]) {
+    const of = drawn(kind, { made }).filter(p => p.name === part).map(p => p.material); assert(of.includes(is), kind); assert.deepEqual([...new Set(of)].filter(m => m !== is), others, kind);
+  }
+  for (const k of T.THINGS) for (const q of k.made || []) { assert(Stand.LOOKS[k.id].parts, k.id + ' says where it is'); for (const m of q.of) assert(m in Stand.MATERIAL, m); }
+});

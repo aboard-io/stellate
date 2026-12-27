@@ -208,6 +208,7 @@ S88TableLook('piano', {
       else if (what === 'coin') P.part('coin', 'enamel', B); else if (what === 'paper') P.part('paper', 'paper', [0.20, 0.32, 0.58]); else if (what === 'chain') P.part('chain', 'enamel', B); else P.part('ball', 'enamel', B);
     });
   },
+  parts: () => [36, 48, 60, 72, 84, 96].map(k => ({ part: 'HAMMERS', at: [STRIKE, high(k, struck(k)) - 4, place(k, struck(k))[2]], r: 46 })),
   draw(P, t) { window.S88PianoLife.stand(this, P, t); }, // (on the legs it has: ui/table/piano-life.js)
   body(P, t, life) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
@@ -222,6 +223,7 @@ S88TableLook('piano', {
 
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
+    const cover = t.made('HAMMERS');
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
       const dip = ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
@@ -229,7 +231,7 @@ S88TableLook('piano', {
       if (mid && !dark) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'spruce', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
       const met = q['h' + i] === 1; q['h' + i] = 0; const rise = met ? 1 : 0.67 * (act & 15) / 15; // (it meets the string for a few thousandths of a second: one picture. Then it is caught 1.5 cm under it while the key is down. Put down slowly, a key takes it no farther than that)
-      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'maple' : 'hammerFelt', bad.bare > 0.6 || !bad.bare ? null : [0.66 - 0.24 * bad.bare, 0.605 - 0.36 * bad.bare, 0.485 - 0.38 * bad.bare], { how: bad.bare > 0.6 ? null : [WORN, beside(k), strings(k)], x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'maple'); });
+      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'maple' : cover, bad.bare > 0.6 || !bad.bare || cover !== 'hammerFelt' ? null : [0.66 - 0.24 * bad.bare, 0.605 - 0.36 * bad.bare, 0.485 - 0.38 * bad.bare], { how: bad.bare > 0.6 || cover !== 'hammerFelt' ? null : [WORN, beside(k), strings(k)], x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'maple'); });
       if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, (act >> 4) / 15, 40); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'blackLacquer', null, { size: [l, 1, 1] }); if (near) { P.part('pad', 'damperFelt', null, { size: [l, 1, 1] }); P.part('wire', 'springSteel', null, { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
       if (wide_ < 0.012) continue; const w = Math.max(0.24 * Math.pow(wide_, 0.6), 1.7 / px * Math.min(1, wide_ * 6)), n = near ? strings(k) : 1, fine = thick(k);
       for (let j = 0; j < n; ++j) if (!(near && bad.went >> j & 1)) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });

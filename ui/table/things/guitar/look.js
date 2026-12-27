@@ -80,13 +80,13 @@ S88TableLook('guitar', {
     P.part('base', 'walnut'); P.part('back', 'rosewood'); P.part('ribs', 'rosewood', null, { how: [48, 9.5, 1] }); P.part('top', 'spruce', TOP); P.part('edge', 'rosewood'); P.part('rose', 'rosewood'); P.part('inlay', 'bone');
     P.part('inside', 'rosewood', INSIDE); P.part('label', 'card', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
     P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); P.part('neck', 'cedar'); P.part('board', 'ebony'); P.part('frets', 'nickelSilver'); P.part('nut', 'bone'); P.part('plates', 'brass');
-    P.part('tiesWound', 'silver'); P.part('tiesPlain', 'nylon'); P.part('runs', 'springSteel');
+    P.part('tiesWound', 'silver'); P.part('tiesPlain', t.made('STRINGS')); P.part('runs', 'springSteel');
     const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, gone = (raw >> 9 & 1) > 0, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
       if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
       if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
-      const wound = i < 3, material = wound ? 'metal' : 'enamel', colour = wound ? SILVER : 'cream', thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
+      const wound = i < 3, material = wound ? 'metal' : t.made('STRINGS'), colour = wound ? SILVER : null, thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
       // ---- the finger that plucks: from one side of its string to the other, the string along with it until it slips off its nose
       const stands = y0 + (i % 2 ? 0.6 : -0.6), aside = q.by ? q.way * REST : q.way * (q.go < SLIP ? -REST + (REST + 0.12) * q.go / SLIP : 0.12 + (REST - 0.12) * Math.min(1, (q.go - SLIP) / 0.3));
       const pulled = !q.by && q.go < SLIP && plucks === q.plucks ? Math.max(0, aside * q.way + 0.2 + thick / 2) * q.way : 0;
@@ -119,6 +119,7 @@ S88TableLook('guitar', {
     P.light(0, HOLE, 18, 30, 'sound', told ? Math.min(0.18, sum * 0.2) : 0);
   },
   /** what a hand can take hold of: the plucking rail, the capo, the pegs, the box, and what lies on it */
+  parts: () => [{ part: 'STRINGS', at: [0, BRIDGE + 22, over(BRIDGE + 22)], r: 60 }],
   grips(t) {
     const list = [{ dial: 'PLACE', at: [9.4, standsAt(t) - RAIL, FRONT + 5.4], by: [0, 24.7, 0] }, { dial: 'CAPO', tap: true, at: capo(t) ? [4.5, capoAt(t) - 1.1, FRONT + 1] : [OFF[0] - 4.5, OFF[1] + 1.1, OFF[2] + 1] }, { part: 0, along: 0.2, at: [-11, LOW + 11, FRONT], r: 30 }];
     PEGS.forEach((dial, i) => list.push({ dial, at: peg(i), by: [0, 14, 0], r: 18 }));

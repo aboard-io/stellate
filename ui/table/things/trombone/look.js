@@ -97,8 +97,8 @@ S88TableLook('trombone', {
     });
     P.in({ y: bell ? shake * 0.4 : sunk }, () => {
       P.part('tube', 'brass', null, { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] }); P.part('arch', 'brass', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'springSteel', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'brass', null, { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'brass', null, { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
-      P.part('bell', 'brass', null, { x: BELL, y: RIM, how: blur });
-      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'aluminium', null, { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'paper', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'copper', null, { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
+      { const of = t.made('BELL'); P.part('bell', of, null, { x: BELL, y: RIM, how: of === 'maple' ? null : blur }); }
+      const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'aluminium', null, { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'card', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'bronze', 'copper', { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
     });
     // ---- what hands have done to it, on the tube where it was done. Where something is inside there is a glass sleeve to see it
     const harm = hurt(t); for (const [what, much, where, blow] of harm.dent ? [...t.lies, ['dent', harm.dent, harm.at * 100, true]] : t.lies) {
@@ -135,6 +135,7 @@ S88TableLook('trombone', {
     P.part('face', 'water', [0.55, 0.86, 0.88], { x: CX, y: high, tip: told && !t.still ? Math.max(-0.03, Math.min(0.03, 0.006 * Math.min(4, t.eased(7) - 1) + 0.01 * tone * Math.sin(t.secs * 9))) : 0, how: [0, 0, 24] });
   },
   /** what a hand can take hold of: the slide, the hammer, the mute, the joint that takes it apart, the tap, and what was put in it */
+  parts: t => (parts(t) === 0 || parts(t) === 2 ? [{ part: 'BELL', at: [BELL, RIM + 8, 6], r: 70 }] : []),
   grips(t) {
     const whole = parts(t), far = pulled(t), slide = whole === 0 || whole === 1, bell = whole === 0 || whole === 2, list = [];
     if (slide) list.push({ dial: 'SLIDE', at: [(IN + OUT) / 2, BOW - far + 58, 1], by: [0, -out(6.02), 0] });

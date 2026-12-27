@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const HIGH = 88, WIDE = 20, TALL = 25, STRIPS = 3, TEETH = 23, COMB = 0.35;
-const OF = [['paper', [0.86, 0.84, 0.80]], ['paper', [0.80, 0.77, 0.69]], ['paper', [0.46, 0.33, 0.20]], ['metal', [0.80, 0.81, 0.84]]];
+const OF = [['tissue', [0.86, 0.84, 0.80]], ['paper', [0.80, 0.77, 0.69]], ['card', [0.46, 0.33, 0.20]], ['aluminium', null]];
 const gap = t => 0.25 + 1.1 * t.at('GAP') / 100;
 S88TableLook('paper', {
   ends: { in: [[-1.2, HIGH - TALL / 2 - 2.6, 0]], out: [[2.6, HIGH - TALL / 2 - 2.6, 0]] },
@@ -29,8 +29,8 @@ S88TableLook('paper', {
   },
   draw(P, t) {
     const [stuff, colour] = OF[Math.round(t.v('KIND'))] || OF[1], slap = t.still ? 0 : t.eased(0), torn = t.eased(1), moves = t.eased(2), leans = t.eased(3), wet = t.eased(4), slack = 1 - t.at('TAUT') / 100, far = gap(t);
-    P.part('base', 'enamel', 'teal'); P.part('foot', 'metal', 'steel'); P.part('post', 'metal', 'steel');
-    P.part('rail', 'metal', 'steel', { y: HIGH + TALL / 2 }); P.part('rail', 'metal', 'steel', { y: HIGH - TALL / 2 });
+    P.part('base', 'enamel', 'teal'); P.part('foot', 'springSteel'); P.part('post', 'springSteel');
+    P.part('rail', 'springSteel', null, { y: HIGH + TALL / 2 }); P.part('rail', 'springSteel', null, { y: HIGH - TALL / 2 });
     const swing = slap > 0.004 || moves > 0.01 ? Math.sin(t.secs * 61) * Math.min(1, slap * 3 + moves) : 0, belly = Math.min(far - 0.1, 0.25 + 0.7 * slack + 0.08 * wet + leans * 0.4 + far * 0.6 * swing), damp = colour.map(c => c * (1 - 0.05 * Math.min(6, wet)));
     for (let k = 0; k < STRIPS; ++k) {
       if (torn < (k + 0.6) / STRIPS) P.part('strip' + k, stuff, damp, { y: HIGH, size: [belly, 1, 1] });
@@ -38,8 +38,8 @@ S88TableLook('paper', {
     }
     P.part('spine', 'dark', 'black', { x: far, y: HIGH + 6.4 }); P.part('teeth', 'steel', 'steel', { x: far, y: HIGH + 6 });
     // what a hand turns: how near the comb is, and how tight the sheet
-    P.in({ x: far + 0.6, y: HIGH + 6.4, z: 15, tip: Math.PI / 2 }, () => { P.part('stem', 'metal', 'steel'); P.part('knob', 'enamel', 'blue', { y: 2.6, turn: far * 9 }); });
-    P.in({ y: HIGH + TALL / 2 + 0.6 }, () => { P.part('stem', 'metal', 'steel'); P.part('knob', 'enamel', 'blue', { y: 1.4 + 1.6 * (1 - slack), turn: slack * 9 }); });
+    P.in({ x: far + 0.6, y: HIGH + 6.4, z: 15, tip: Math.PI / 2 }, () => { P.part('stem', 'springSteel'); P.part('knob', 'enamel', 'blue', { y: 2.6, turn: far * 9 }); });
+    P.in({ y: HIGH + TALL / 2 + 0.6 }, () => { P.part('stem', 'springSteel'); P.part('knob', 'enamel', 'blue', { y: 1.4 + 1.6 * (1 - slack), turn: slack * 9 }); });
     if (slap > 0.02) P.light(far + 4, HIGH - 3, 0, 16, 'sound', Math.min(1, slap * 2) * 0.12);
   },
   grips(t) {

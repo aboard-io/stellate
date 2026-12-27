@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
+const MATERIALS = JSON.parse(fs.readFileSync(path.join(root, 'ui/table/materials.json'), 'utf8')).materials, FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 /** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
@@ -74,6 +74,10 @@ export function parse(text, name = '') {
     else if (w === 'takes') { // takes WHAT "Name" LO HI "unit" "hint": what can be put in, on or through it, and how much of it there can be. In the engine's order too
       (t.takes ||= []).push({ what: a[0], name: a[1], lo: num(2), hi: num(3), unit: a[4] || '', hint: a[5] || '' }); (t.lays ||= []).push(a[0]);
       if (!a[1] || !(num(3) > num(2)) || num(3) > 127) say('takes WHAT "Name" LO HI "unit" "hint", HI 127 at the most');
+    }
+    else if (w === 'made') { // made PART "Name" HOW-MANY USUAL OTHER ...: a part that can be of another material (ui/table/materials.json), and how many there are of it, each for itself. In the engine's order (Put::of)
+      (t.made ||= []).push({ part: a[0], name: a[1], many: num(2), of: a.slice(3) }); if (!a[1] || !(num(2) >= 1) || a.length < 5) say('made PART "Name" HOW-MANY USUAL OTHER ...');
+      for (const m of a.slice(3)) if (!MATERIALS[m]) say(`made ${a[0]}: there is no material ${m}`);
     }
     else if (w === 'roll') t.roll = true; // it plays a roll of paper by itself (Put::roll)
     else if (w === 'wears') t.wears = true; // it can be ruined and mended (Put::worn)
@@ -172,7 +176,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -199,6 +203,7 @@ function wordsForTable(things, starts, way) {
     for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0]);
     for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0]));
     for (const q of t.takes || []) for (const key of ['name', 'unit', 'hint']) q[key] = say('takes-' + q.what + '-' + key, q[key]);
+    for (const q of t.made || []) q.name = say('made-' + q.part.toLowerCase(), q.name);
     for (const d of t.dials) {
       const base = 'dial-' + d.id.toLowerCase() + '-';
       for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key]);

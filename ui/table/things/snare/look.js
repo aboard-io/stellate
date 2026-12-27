@@ -68,18 +68,18 @@ S88TableLook('snare', {
       for (const e of [0, 1]) P.in({ turn: e * PI }, () => P.part('strap', 'damperFelt', 'black', { z: SPAN + 1, y: -0.02 }));
       P.in({ y: slack + 4.6 }, () => { P.part('strainer', 'chrome', null, { z: 18.7 }); P.in({ turn: PI }, () => P.part('butt', 'chrome', null, { z: 18.7, y: -1 })); P.part('lever', 'rubber', 'blue', { y: 1.2, z: 19.9, roll: leans(held) }); P.part('screw', 'rubber', 'blue', { y: -3, z: 18.9, turn: t.v('WIRES') * 0.12 }); }); // (what throws them off, and what draws them tight)
     });
-    const a = PI / LUGS * 3; for (const [part, what, colour] of [['key', 'chrome', undefined], ['wing', 'rubber', 'blue']]) P.part(part, what, colour, { x: Math.cos(a) * 18.9, y: HIGH + 0.6 + 1.6 * t.v('LUG') / 100, z: Math.sin(a) * 18.9, turn: -t.v('LUG') * 0.12 }); // (the lug that can be let go)
+    const a = PI / LUGS * 3; for (const [part, what, colour] of [['key', 'chrome', null], ['wing', 'rubber', 'blue']]) P.part(part, what, colour, { x: Math.cos(a) * 18.9, y: HIGH + 0.6 + 1.6 * t.v('LUG') / 100, z: Math.sin(a) * 18.9, turn: -t.v('LUG') * 0.12 }); // (the lug that can be let go)
     for (const i of [0, 1]) {
       // (down on what it struck when that is told, and up from there: a soft stroke comes back a little way)
       const s = i ? 1 : -1, up = (2.4 + 6 * k.high[i]) * (1 - Math.exp(-k.since[i] * 20)), over = i === 0 && k.over, to = over ? laid(up * 0.45) : null;
       const h = over ? to.to(31) : hold(s, t.v('PLACE') / 100), q = over ? to.at : touching(lands(s, k.since[i] < 1.5 ? k.place[i] : t.v('PLACE') / 100), h), at = over ? q : [q[0], q[1] + up, q[2]];
       P.part('post', 'iron', 'black', { x: s * 34, z: 21 }); beam(P, 'arm', 'chrome', null, [s * 34, 82, 21], h);
-      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', 'beech', null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
+      const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', t.made('STICKS'), null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
       if (soft > 0.6) P.part('wool', 'damperFelt', { x: at[0], y: at[1] + 1.1, z: at[2] }); if (i) P.part('knob', 'rubber', 'blue', { x: h[0], y: h[1], z: h[2] });
     }
     let coin = 0; t.lies.forEach(([what, size, where], i) => {
       const p = lie(i, where);
-      if (what === 'coin') { const up = more(FLIGHT + coin) / 10, k = 0.75 + size / 40; ++coin; P.in({ x: p[0], y: p[1] + up, z: p[2], turn: i + up, roll: up > 0.2 ? up * 1.7 : 0 }, () => { P.part('coin', 'metal', 'brass', { size: k }); P.part('dab', 'enamel', 'blue', { y: 0.2 * k, size: [k, 1, k] }); }); }
+      if (what === 'coin') { const up = more(FLIGHT + coin) / 10, k = 0.75 + size / 40; ++coin; P.in({ x: p[0], y: p[1] + up, z: p[2], turn: i + up, roll: up > 0.2 ? up * 1.7 : 0 }, () => { P.part('coin', 'brass', null, { size: k }); P.part('dab', 'enamel', 'blue', { y: 0.2 * k, size: [k, 1, k] }); }); }
       else if (what === 'cloth') { const k = 0.7 + size / 60; P.in({ x: p[0], y: p[1], z: p[2], turn: i }, () => { P.part('cloth', 'felt', 'grey', { size: [k, 1, k] }); P.part('tab', 'rubber', 'blue', { x: 4.6 * k, y: 0.75, z: 0 }); }); }
       else if (what === 'water') { const f = Math.sqrt(size / 40); P.part('pool', 'glass', [0.55, 0.7, 0.78], { y: HIGH + 0.03, size: [0.3 + 0.7 * f, 1, 0.3 + 0.7 * f] }); P.part('jug', 'enamel', 'cream', { x: p[0], y: p[1], z: p[2] }); P.part('ear', 'rubber', 'blue', { x: p[0], y: p[1], z: p[2] }); }
       else { const l = Math.min(size, 2 * Math.sqrt(Math.max(4, WIDE * WIDE - p[0] * p[0] - p[2] * p[2])) - 2), turn = Math.atan2(-p[2], p[0]) + PI / 2; P.part('slit', 'flat', 'black', { x: p[0], y: HIGH + 0.05, z: p[2], turn, size: [l, 1, l] }); P.in({ x: p[0], y: HIGH + 0.4, z: p[2], turn }, () => P.part('clip', 'rubber', 'blue', { size: [1.4, 0.7, 2] })); }
@@ -89,6 +89,7 @@ S88TableLook('snare', {
   LINE, touching, lands, hold, laid, STICK,
   /** near enough to play it: the skin, whole */
   close: (what, at, wide = 44) => ({ pts: [[-wide / 2, HIGH + 3, 0], [wide / 2, HIGH + 3, 0], [0, LOW, 19], [0, HIGH, -18]], pitch: 0.62, turn: -PI / 2 }),
+  parts: t => [0, 1].map(i => ({ part: 'STICKS', at: hold(i, t.v('PLACE') / 100), r: 60 })),
   /** what a hand can take hold of: a stick's end, the wires' lever and their screw, a lug, the skin itself, and what lies on it */
   grips(t) {
     const a = PI / LUGS * 3, tilt = leans(thrownAt(t)), o = 19.9 + 4 * Math.sin(tilt);
