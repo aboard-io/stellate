@@ -614,8 +614,18 @@ function wake() {
   if (ctx && ctx.state === 'running') disarm();
   else if (ctx) ctx.resume().then(() => { if (/** @type {AudioContext} */ (ctx).state === 'running') disarm(); }, () => {});
 }
-function disarm() { if (!armed) return; armed = false; for (const t of WAKE) window.removeEventListener(t, wake, true); }
-function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const t of WAKE) window.addEventListener(t, wake, true); }
+function disarm() { if (!armed) return; armed = false; for (const w of pressed) for (const t of WAKE) w.removeEventListener(t, wake, true); }
+// (a room is a window of its own, and a press in it is not heard here. On an iPhone only the end of a touch may start the sound:
+// a room opened by its address was silent until something outside it was touched)
+/** @type {Set<Window>} */ const pressed = new Set(typeof window === 'undefined' ? [] : [window]);
+/** @param {Window} w a room's window: a press in it starts the sound, too, until it goes */
+function wakeFrom(w) {
+  if (pressed.has(w)) return;
+  pressed.add(w);
+  if (armed) for (const t of WAKE) w.addEventListener(t, wake, true);
+  w.addEventListener('pagehide', () => { pressed.delete(w); for (const t of WAKE) w.removeEventListener(t, wake, true); }, { once: true });
+}
+function armWake() { if (armed || typeof window === 'undefined') return; armed = true; for (const w of pressed) for (const t of WAKE) w.addEventListener(t, wake, true); }
 
 // ------------------------------------------------------------------ storage: IndexedDB
 /** @type {Promise<IDBDatabase> | null} */
@@ -1107,6 +1117,7 @@ window.S88Web = {
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
+  wakeFrom,
   context: () => ctx,
   soundBuffer: () => buffer, // (ui/sound-buffer.js)
   latency, // (seconds from the engine to the ear)
