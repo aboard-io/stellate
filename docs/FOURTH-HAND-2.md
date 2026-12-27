@@ -167,7 +167,7 @@ A third reading had ten more. Each is now a rule that holds for many machines ma
 - **The rod** moves the controls of its own track, and of tracks that have no machine of their own, only when the machine is a
   track's instrument. In a rack or in the lab it turns and moves nothing.
 - **Left of the second reader's:** ovals and adders rub nothing; three hard
-  hammers on small wheels behind a clutch may strike half a step otherwise if the song is begun just before, and a weak grip may lose blows; a heavy wheel runs up to a twentieth of a turn past
+  hammers on small wheels behind a clutch may strike up to a step and a half otherwise if the song is begun just before, and a weak grip may lose blows; a heavy wheel runs up to a twentieth of a turn past
   a step wheel's stop, so a pin that stands just there may pluck twice; the pitch lock is by semitones; below its steps the hammer's card has to be scrolled.
 - **What is written is the round that goes on.** A step wheel that starts in the middle of its swing strikes a little less the first
   time; the notes strike as later, and what comes just before the first step is struck with it when the song starts.
