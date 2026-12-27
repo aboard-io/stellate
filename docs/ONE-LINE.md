@@ -40,8 +40,8 @@ Each is a script in ui/spl/lines, checked by tests/one-line.test.mjs: it sounds,
 | Jungle | 84 | `Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]` |
 | Lofi | 97 | `Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_` |
 | Maths | 104 | `Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))` |
-| Minuet | 157 | `G 120 3/4 AABB;harpsi:479\|864\|752\|[32]1_\|[34]57\|427\|531\|21_ / 468\|[98]85\|53#1\|4_.\|864\|7[67]4\|[54][32]1\|0_.;cello:0\|&-1*6\|-3 / -3\|-4#\|-7-6_\|-3\|-4\|-5\|-4-6-3\|-7` |
-| Phases | 44 | `Edor 144 AA;marimba:0145610541652xF &.0625*2` |
+| Minuet | 156 | `G 120 3/4 AABB;harpsi:479\|864\|752\|[32]1_\|[34]57\|427\|531\|21_ / 468\|[98]85\|53#1\|4_.\|864\|7[67]4\|[54][32]1\|0_.;harp:0\|&-1*6\|-3 / -3\|-4#\|-7-6_\|-3\|-4\|-5\|-4-6-3\|-7` |
+| Phases | 55 | `Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0\|5\|3\|4` |
 | Round | 51 | `C 112;music:0120\|&\|234_\|&\|[45][43]20\|&\|0-30_\|& &2*3` |
 | Samba | 100 | `G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67\|8_64 %4[5_42]` |
 | Techno | 126 | `Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F` |
@@ -78,13 +78,33 @@ The third is kept, and `%4i` is the second. The songs that use it:
 - **Fugue**: oboe, flute and cello, by `oboe,flute,cello:`.
 - **Jungle**: the drums come in two bars early, by `in1.75`.
 - **Blues, drone, dub, lo-fi, maths, samba, waltz**: an ending, a fill or a rest in every second, fourth or eighth bar. The waltz now ends at home.
-- **Minuet, phases and round** stay. The minuet's strains are written out, and the other two are one idea on purpose.
+- **Minuet, phases and round** have none. The minuet's strains are written out, and the other two are one idea on purpose. Phases has a slow bass under it, so that it goes somewhere.
 
 `node tools/lines_wav.mjs` writes 20 seconds of each to build/listen/lines, to be listened to.
 
-## What was measured
+## Played with others
 
-The first 30 seconds of each, at 48 kHz: peaks from -10.1 to -1.0 dB, no sample over, loudness (RMS) from -17.1 to -24.5 dB. Single-sample jumps are at the starts of notes only: a drum's attack, and in the acid line the edges of its saw, 9 to 18 ms apart, which is its pitch. Nobody has listened to them since the songs were changed.
+Eight songs were heard again: "excessive uniformity of attack, poor separation between foreground and accompaniment, repetition without enough development". The answer is in the reader and not in the lines, so it costs no characters.
+
+- **Roles**: the highest single line with three notes or more is the tune (a round's or a fugue's voices are, where there are any). A single line ten semitones or more under it is the bass. The rest stands under. Their levels are 1.25, 0.7 and 0.5 of their own. Level does this and not velocity, since 24 steps of velocity are only 1 to 2 dB in most of these sounds.
+- **Accents**: a table for each metre, plus -4 to 4 worked out from the part's name and the place. It comes round every four bars, so a pattern is four bars long at least.
+- **Entries**: a lane over the song moves the level of each voice. A hand on that fader is overruled by the lane, as with any lane.
+- **The octave**: a track of its own, at 0.4 of the tune's level. It goes under the tune where over it would be too high.
+
+How far the tune is in front of everything pitched, over 16 seconds, with the bass counted:
+
+| Song | Before | Now |
+| --- | --- | --- |
+| Samba | -5.3 dB | 1.0 dB |
+| Waltz | -4.5 dB | 1.6 dB |
+| Drone | -1.6 dB | 5.3 dB |
+| Blues | -2.3 dB | 3.7 dB |
+| Lo-fi | -9.3 dB | -2.2 dB |
+| Gamelan | -0.3 dB | 8.0 dB |
+
+**Two faults that the listeners heard and nobody had seen.** When the fixed sends became buses, these songs lost their echo and their room, since a new song has no buses. Now a part that wants one makes it. And tools/lines_wav.mjs did not move what a lane moves, so the acid and the techno were heard with their filters standing still.
+
+`node tools/listen/lines.mjs REVISION` writes each song before and after, 40 seconds, as loud as each other, to build/listen/lines-ab.
 
 ## Left
 

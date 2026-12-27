@@ -114,6 +114,17 @@ Table: After `%4`
 
 ` / ` with a space on each side begins the music of the next letter: `bass:0 x8 / 3 xA` plays the first in every A, the second in every B. A third would be for C. Rhythm, accents and voices go on into the next section until others are written. A part with one music plays it in every section. ` / &+4` is the section before, four steps up, ` / &i` upside down. Settings are the part's, not a section's.
 
+## Played with others
+
+A new song is played as players would play it, with nothing written for that:
+
+- The highest single line is the tune. Chords and patterns stand behind it, and so does the bass.
+- The first beat is the strongest. In 3/4 the second and third are light. No two notes in a row are struck alike, and a line always sounds the same.
+- In a round, each new voice has an octave of its own. The voice that comes in stands out, and the others step back.
+- The second time a section comes, the tune has a soft line at the octave, on a track of its own.
+
+`vol` sets a part's level by hand, `&2+0` keeps a voice where the first one is, and `plain` in a part turns all of this off for it.
+
 ## Settings
 
 A name and a number set the sound of a part, for the whole song and wherever they stand in it. Two or more numbers move it slowly from the one to the next, over the whole song: `cut20..85`, `echo0..80..20`.
