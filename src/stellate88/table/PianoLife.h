@@ -17,7 +17,7 @@ class PianoLife {
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS;
 public:
     // all of it that moves, for the piano's body
-    struct Body { uint32_t seen, blows; RollOfPaper roll; Wear wear; };
+    struct Body { uint32_t seen, blows; int finger; float holds; RollOfPaper roll; Wear wear; }; // (finger: the key that whoever tunes it holds down, from 1, and for how long yet)
     // what a blow met, as the piano's own look says: which part, which key, and how far along. LEG: which, or -1
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
@@ -31,6 +31,7 @@ public:
     void step(World& w, Body& b, prepared::Strings& s) {
         const Put& p = w.me();
         if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); fresh = true; } // (mended, or written down otherwise)
+        if (b.finger && (b.holds -= w.dt) <= 0) b.finger = 0;
         const float much = often(w);
         if (const int k = b.wear.popped; k > 0) { // (its bridge gives a jerk, and the table under that feels it: not far, but a latch near by lets go)
             b.wear.popped = 0;
@@ -55,9 +56,10 @@ public:
         rested(w, p, b);
     }
     // the keys that are down: the player's, the paper's, and those that something lies on
-    void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; }
+    void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; if (b.finger) to[b.finger - 1 >> 5] |= 1u << (b.finger - 1 & 31); }
+    float pedal(const Body& b) const { return b.roll.holds(0) ? 1.f : 0.f; }
     // (a grand that hangs on two legs is out of square, and its dampers no longer all come down)
-    float pedal(const Body& b) const { return std::max(b.roll.holds(0) ? 1.f : 0.f, 0.10f * b.wear.lean); }
+    static float slack(const Body& b) { return 0.10f * b.wear.lean; }
     float soft(const Body& b) const { return b.roll.holds(1) ? 1.f : 0.f; }
 
     // what a blow does to it. from, to: the keys it covers. heard: nullptr when nobody listens, and it is done all the same
