@@ -1903,7 +1903,7 @@ Table: Controls of MORTAR
 | **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Off at 0, on at 100. |
 | **RING** | 0 to 100 | 50 | How long the note rings, from 50 ms to 4 s. Then it is silent. |
 | **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
-| **HOLD** | 0 to 100 | 60 |  |
+| **THRESHOLD** | 0 to 100 | 60 | The level where the glue takes hold, from −40 to 0 dB. |
 | **OUTPUT** | 0 to 100 | 50 | How loud it comes out. |
 
 ```spl alone

@@ -893,7 +893,7 @@ M.INS_COST.BBD = 88;
 }
 // MORTAR (docs/MORTAR.md, src/stellate88/Mortar.h): the same. What they are called is in ui/spl/effects/dynamics/mortar.spl
 {
-  const starts = { kind: 0, drive: 17, attack: 54, sustain: 50, crunch: 0, damp: 0, under: 0, note: 38, key: 0, ring: 50, glue: 100, hold: 60, output: 50 };
+  const starts = { kind: 0, drive: 17, attack: 54, sustain: 50, crunch: 0, damp: 0, under: 0, note: 38, key: 0, ring: 50, glue: 100, threshold: 60, output: 50 };
   M.INSERT_TYPES.push({
     name: 'MORTAR', kind: 'dynamics', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('mortar-about') || 'Drive, punch, a low note under the kick, and glue, for a whole kit.'; },
