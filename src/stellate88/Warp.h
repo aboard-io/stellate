@@ -24,7 +24,17 @@ extern const char* const WARP_MODES[WM_COUNT]; // "BEATS" .. "REPITCH"
 
 struct WarpRt; // (what a stretched clip remembers between blocks)
 // a track's clips' memories: as many as sound at once in a crossfade of two, and two to spare
-struct WarpPool { WarpPool(); ~WarpPool(); static constexpr int count = 4; std::unique_ptr<WarpRt> rt[count]; uint64_t clock = 0; };
+// (the FULL mode's spectra are most of it, half a megabyte in all at 48 kHz: only for a track that has such a clip)
+struct WarpPool {
+    WarpPool();
+    ~WarpPool();
+    void full(double rate);
+    static constexpr int count = 4;
+    std::unique_ptr<WarpRt> rt[count];
+    uint64_t clock = 0;
+    int N = 0;              // the size of the spectra (0: none)
+    std::vector<int> media; // the takes it was made for
+};
 
 struct ClipWarp {
     // ---- as the song says (warpFromJson)
@@ -52,6 +62,9 @@ double clipSteps(const Clip& c, double secPerStep); // the clip's length on the 
 // song's (null: a steady tempo, ds and secPerStep say it)
 void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr);
 bool warpNeedsPool(const Clip& c);
+// p made right for a track's clips, off the audio thread: kept while a take it was made for is still there, so an edit as it plays
+// goes on from where it was; another song's is let go, and none is kept for a track that needs none
+void warpPoolFor(std::shared_ptr<WarpPool>& p, const std::vector<Clip>& clips, double rate);
 // the frames of its take that it reads while the song goes from s0 to s1 (StudioStreams.cpp)
 struct TakeSpan { const Take* take; long a, b; };
 struct ClipPlan { std::vector<std::pair<int, Clip>> clips; int loop[2] = { 0, 0 }; }; // (a song's clips of the long takes, by track; the bars it goes round)

@@ -30,6 +30,7 @@ bool Studio::loadTables(const std::string& json, const uint8_t* wav, size_t size
 
 void Studio::prepare(double sampleRate, int maxBlock) {
     eng->prepare(sampleRate, maxBlock);
+    warpPools.rate = sampleRate;
     publish();
     // (61.5) the engine's loops emptied: the song's back, at the engine's rate now
     for (int& m : loopMedia) m = 0;
