@@ -23,8 +23,8 @@ const JOBS = [
       if (ducks(p.S(), BASS)) return; await p.press(phone ? 'mx.back' : 'undo'); if (inserts(p.S(), BASS).length) { await strip(p, phone, BASS); await off(p, BASS); }
       await strip(p, phone, BASS); await p.press('mxt1.add'); await p.choose(/make room/i); await p.choose(/drums/i); }],
     ['less of it', async p => { await deeper(p, BASS, 35); }],
-    ['the pad too', async (p, phone) => { await strip(p, phone, PAD); await p.press('mxt3.add'); await (p.words().some(w => /make room/i.test(w)) ? p.choose(/make room/i) : p.type('room for')); await p.choose(/drums/i); }],
-  ], lacks: s => [!ducks(s, BASS) && 'the bass does not duck under the drums', ducks(s, BASS) && !(ducks(s, BASS).keyPad === 0) && 'it hears the whole kit, not the kick', ducks(s, BASS)?.p[0] > 45 && 'it still ducks too far', !ducks(s, PAD) && 'the pad does not duck', inserts(s, BASS).length > 1 && 'something that was not wanted is left on the bass'] },
+    ['the pad too', async (p, phone) => { await strip(p, phone, PAD); await p.press('mxt3.add'); await p.choose(/make room/i); if (p.menu().length) await p.choose(/drums/i); }],
+  ], lacks: s => [!ducks(s, BASS) && 'the bass does not duck under the drums', ducks(s, BASS) && !(ducks(s, BASS).keyPad === 0) && 'it hears the whole kit, not the kick', ducks(s, BASS)?.p[0] * ducks(s, BASS)?.mix > 4500 && 'it still ducks too far', !ducks(s, PAD) && 'the pad does not duck', inserts(s, BASS).length > 1 && 'something that was not wanted is left on the bass'] },
 
   { id: 'space', asks: 'The voice in a hall; too wet, so less; then an echo on the voice alone, and no hall', way: [
     ['the voice into the hall', send(VOICE, 2, 45)], ['less of it', send(VOICE, 2, 25)],

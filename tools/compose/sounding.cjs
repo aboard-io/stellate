@@ -2,7 +2,7 @@
 //   node tools/compose/sounding.cjs            with --held, the job that is kept back for the end too
 'use strict';
 const { rehearse } = require('./jobs.cjs');
-const { PAD, LEAD, near, routes, cards, replace, keep, kept, closeFinder, cut, depth, wave, still } = require('./ways.cjs');
+const { PAD, LEAD, near, routes, cards, replace, keep, kept, closeFinder, cut, depth, slow, wave, still } = require('./ways.cjs');
 const JOBS = [
   { id: 'find', asks: 'A warm pad for the Pad; not the first one; darker; that was too much; keep it under a name', way: [
     ['look for a warm pad', async (p, phone) => { await cards(p, phone, PAD); await replace(p); await p.type('warm pad'); }],
@@ -16,9 +16,9 @@ const JOBS = [
   { id: 'move', asks: 'The filter of the pad opens and closes slowly; less far; its place moves too, twice as slowly; then the filter still again', way: [
     ['an LFO on the filter', async (p, phone) => { await cards(p, phone, PAD); await wave(p, 2, cut(PAD)); }],
     ['less far', async p => { await depth(p, 15); }],
-    ['one turn a bar', async p => { if (p.words().includes('Settings')) await p.choose('Settings'); await p.select(`tracks.${PAD}.patch.lfo.0.div`, /^1 bar$|^1\/1$|^Bar/i); }],
+    ['one turn a bar', async p => { await slow(p, PAD, 0, /^1 bar$|^1\/1$|^Bar/i); }],
     ['another on its place', async p => { await wave(p, 3, `tracks.${PAD}.pan`); }],
-    ['two bars a turn', async p => { await p.choose('Settings'); await p.select(`tracks.${PAD}.patch.lfo.1.div`, /^2 bars$/i); }],
+    ['two bars a turn', async p => { await slow(p, PAD, 1, /^2 bars$/i); }],
     ['the filter still again', async p => { await still(p, PAD); }],
   ], lacks: s => { const l = routes(s, PAD), f = s.tracks[PAD].patch.lfo; return [l.some(r => r.src === 2 && r.dst === 'CUTOFF') && 'the filter still moves', !l.some(r => r.dst === 'PAN' && r.src === 3) && 'its place does not move', !f[1].div && 'the second LFO is not in time']; } },
 

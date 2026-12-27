@@ -456,12 +456,21 @@ const Face = window.S88FxFace, onFace = x => !!x && x.type !== 'OFF' && Face.she
 const written = n => (window.S88Micro.OWN || {})[n];
 /** a factory effect at the end of the chain of a track {t} or a group {g} */
 const putEffect = (at, name, m) => (written(name) ? act('insert.program', { ...at, prog: JSON.parse(JSON.stringify(written(name))) }, m) : act('insert.add', { ...at, type: name }, m));
-/** one press: this sound dips when another hits. The drums first */
-const roomFor = (t, el) => { const s = S(), all = s.tracks.map((x, i) => [x, i]).filter(([, i]) => i !== t).sort((a, b) => (b[0].mode === 3) - (a[0].mode === 3)), n = window.S88App.insertFree(s.tracks[t].inserts), put = args => { if (act('insert.makeRoom', { t, ...args })) { paint(); if (Face.wants()) Face.open(fxHost({ t, slot: n }, color(t))); } };
+/** this sound dips when another hits: a Pump that hears it, and its face where faces are wanted */
+const makeRoom = (t, args) => {
+  const slot = window.S88App.insertFree(S().tracks[t].inserts);
+  if (!act('insert.makeRoom', { t, ...args })) return;
+  paint();
+  if (Face.wants()) Face.open(fxHost({ t, slot }, color(t)));
+};
+/** which sound it is that this one makes room for. The drums first */
+const roomFor = (t, el) => {
+  const all = S().tracks.map((x, i) => [x, i]).filter(([, i]) => i !== t).sort((a, b) => (b[0].mode === 3) - (a[0].mode === 3));
   menu(el, all.length ? all.map(([x, i]) => {
     const pad = x.mode === 3 ? padsOf(x).findIndex(name => /\b(kick|bass drum|bd)\b/i.test(name)) : -1;
-    return { label: nice(x.name), note: pad >= 0 ? msg('fxface-room-kick') : null, go: () => put({ key: i, keyPad: pad }) };
-  }) : [h('p', { class: 'ff-tip' }, msg('fxface-make-room-none'))], { label: msg('fxface-make-room') }); };
+    return { label: nice(x.name), note: pad >= 0 ? msg('fxface-room-kick') : null, go: () => makeRoom(t, { key: i, keyPad: pad }) };
+  }) : [h('p', { class: 'ff-tip' }, msg('fxface-make-room-none'))], { label: msg('fxface-make-room') });
+};
 /** a shared effect's own settings. One that can keep the song's time says how: free, by its first knob, or a length of the song */
 const sharedKnobs = (i, o) => { const f = S().fx[i], d = M.FX_PARAM_DEFS[f.type], kind = M.FX_SYNC[f.type], F = ['fx', i], divs = kind === 'ECHO' ? M.ECHO_SYNC : M.RATE_SYNC, first = (M.FX_PARAMS[f.type] || [])[0];
   const time = kind && window.S88Controls.tag(h('label', { class: 'fld' }, listed(h('select', { class: 'pl-pick', 'data-k': 'fx.' + i + '.div', 'aria-label': msg('daw-in-time', { name: nice(f.type) }), onchange: e => { const v = e.target.selectedIndex - 1; if (v < 0) act('fx.sync', { k: i }); else act('fx.div', { k: i, value: v }); } }, [msg('daw-not-in-time'), ...divs.map(x => Face.lengthOf(f, x, nice, S()))].map((x, j) => h('option', { selected: f.sync ? (f.div ?? 3) === j - 1 : !j }, x))), -1), h('b', null, msg('daw-in-time-hint'))), 'div', msg('daw-in-time-hint'));
@@ -485,9 +494,11 @@ function padEffect(a, x, name, moves) {
 /** the effects there are (ui/daw-effects.js): the one that is chosen goes to the end of the chain of a track {t} or a group {g} */
 function effectMenu(el, at, add = (name, kind) => { if (addEffect(at, name, kind)) paint(); }) {
   const track = at.t != null, label = track ? msg('mixer-add-effect-to', { name: nice(S().tracks[at.t].name) }) : msg('districts-add-effect');
-  const room = { kind: 'dynamics', icon: 'fx:PUMP', name: msg('fxface-make-room'), about: msg('fxface-make-room-tip'), go: () => roomFor(at.t, el) };
+  // (what ducks a sound is found by the words for it, and not a compressor that hears nothing but itself. The kick is one press)
+  const room = (id, name, go) => ({ id, kind: 'dynamics', icon: 'fx:PUMP', name: msg(name), about: msg('fxface-make-room-tip'), words: msg('effects-words-room'), go });
+  const kick = track && window.S88App.kickOf(S(), at.t);
   Fx.open(el, { g: LENT, label, names: ['PUMP', ...M.offeredInserts().map(y => y.name)], circuits: true, add, heard: (name, kind) => Fx.heardOn(LENT, at, name, kind),
-    more: track ? [room] : [], library: track && LENT.find ? () => { U.t = at.t; paint(); LENT.find('effects'); } : null });
+    more: track ? [kick && room('kick', 'fxface-make-room-kick', () => makeRoom(at.t, kick)), room('room', 'fxface-make-room', () => roomFor(at.t, el))].filter(Boolean) : [], library: track && LENT.find ? () => { U.t = at.t; paint(); LENT.find('effects'); } : null });
 }
 /** the effects that all can share. at: the place that changes, or null for another one */
 const sharing = (el, at, label, now, put) => Fx.open(el, { g: LENT, label, now, names: M.FX_TYPES.filter(n => n !== 'OFF'), add: name => put(M.FX_TYPES.indexOf(name)),

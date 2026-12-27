@@ -22,7 +22,7 @@ const DESK = [
   ['.dockhead', { h: 42, row: true }], ['.dktabs', { w: 210, h: 42, row: true }], ['.dkof', { w: 160 }], ['.mvbar', { row: true }], ['.pl-seg', { w: 78, row: true }], ['.dktools', { w: 260, row: true }],
   ['.draw', { h: 372 }], ['.mxwrap', { h: 372, row: true, pad: 6, gap: 6 }], ['.mxwrap > .body', { h: null, w: 0 }],
   ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 460, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
-  ['.mxi', { row: true }], ['.mxi .on', { w: 18 }], ['.mxr.out', { h: 24 }], ['.mxs, .panr', { h: 30 }], [':is(.panr, .mxs) .rg', { h: 24 }], ['.mxst .keys', { h: 30, row: true }], ['.mxf', { h: null, row: true }], ['.mxf *', { h: null }],
+  ['.mxi', { row: true }], ['.mxi .on', { w: 18 }], ['.mxr.out', { h: 24 }], ['.mxgo', { h: 48, row: true, scroll: 'x' }], ['.mxs, .panr', { h: 30 }], [':is(.panr, .mxs, .mxi) .rg', { h: 24 }], ['.mxst .keys', { h: 30, row: true }], ['.mxf', { h: null, row: true }], ['.mxf *', { h: null }],
   ['.body', { h: null, row: true, gap: 12, pad: 12, scroll: 'x' }], ['.card, .g-el', { h: null, w: 150 }], ['.dvplus', { w: 30 }],
   ['header, h3, .fst-top', { h: 30, row: true }], ['.g-secs, .g-in', { h: null, row: true }], ['.g-sec, .g-cells, .g-body, .g-body > *', { h: null }],
   ['.found, .space', { h: null, scroll: 'y' }], ['[role=option]', { h: 30 }],

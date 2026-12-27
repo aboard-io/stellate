@@ -10,6 +10,7 @@ const routes = (s, t) => (s.tracks[t].patch.mod || []).filter(r => r.src && r.ds
 const strip = async (p, phone, t) => {
   if (!p.view().startsWith('mixer')) await p.press('dock.mixer');
   if (!phone) return;
+  if (p.find('got' + t)) return p.find('got' + t).getAttribute('aria-pressed') === 'true' || p.press('got' + t); // (the others are over the one that is open)
   if (p.find('mx.back')) { if (p.find('mxt' + t + '.out')) return; await p.press('mx.back'); }
   await p.press('stt' + t);
 };
@@ -22,8 +23,10 @@ const card = async (p, t, i = 0) => { if (!p.find(`mxt${t}.fx${i}`)) await p.pre
 /** an effect put on a track by a word typed into the list */
 const effect = async (p, phone, t, word) => { await strip(p, phone, t); await p.press(`mxt${t}.add`); await p.type(word); };
 async function off(p, t) { await card(p, t); await p.press(`fx${t}.0.remove`); await p.press('dock.mixer'); }
-async function deeper(p, t, v) { await card(p, t); await p.turn(`tracks.${t}.inserts.0.p.0`, v); }
-async function wetness(p, t, v) { await card(p, t); await p.turn(`tracks.${t}.inserts.0.mix`, v); }
+/** how much of its first effect is heard: on its name in the strip, or else on its card */
+const some = async (p, t, v) => { const bar = p.find(`mxt${t}.fx0`); if (bar?.getAttribute('role') !== 'slider') return false; await p.turn(bar.dataset.k, v); return true; };
+async function deeper(p, t, v) { if (await some(p, t, v)) return; await card(p, t); await p.turn(`tracks.${t}.inserts.0.p.0`, v); }
+async function wetness(p, t, v) { if (await some(p, t, v)) return; await card(p, t); await p.turn(`tracks.${t}.inserts.0.mix`, v); }
 /** the mix as it was (0) or as it is being tried (1). Where nothing compares two mixes, Undo and Redo do, for as long as both are there */
 async function compare(p, v) {
   if (!p.view().startsWith('mixer')) await p.press('dock.mixer'); 
@@ -48,10 +51,12 @@ const keep = async (p, name) => { await p.pick('instrument.menu', /save/i); awai
 const closeFinder = async (p, phone) => { if (!p.finder.shut) await p.press(phone ? 'dock.devices' : 'side'); };
 const cut = t => `shape.tracks.${t}.patch.cut`;
 /** how far a wave goes: the bubble that comes with it */
+/** how long it takes to go round: in the same bubble, or else on its card */
+const slow = async (p, t, i, name) => { if (p.find('mvtime')) return p.select('mvtime', name); if (p.words().includes('Settings')) await p.choose('Settings'); await p.select(`tracks.${t}.patch.lfo.${i}.div`, name); };
 const depth = async (p, v) => p.turn('mvamount', v, { near: 2 });
 /** an LFO's chip carried to what it is to move: from the head of the dock, or on a phone from the sheet of them */
 const wave = async (p, src, to) => { if (!p.find('mover.' + src)) await p.press('movers.all'); await p.carry('mover.' + src, to); };
 const kept = name => (window.S88L.user.patches || []).some(x => x.name === name);
 /** what moves CONTROL is taken off it again */
 async function still(p, t) { const i = p.S().tracks[t].patch.mod.findIndex(r => r.src === 2 && r.dst === 'CUTOFF'); if (!p.find('lfobin' + i)) { if (!p.find('mover.2')) await p.press('movers.all'); await p.press('mover.2'); } await p.press('lfobin' + i); }
-module.exports = { DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE, TEXTURE, near, inserts, routes, strip, level, pan, send, effect, off, deeper, wetness, compare, cards, replace, keep, kept, closeFinder, cut, depth, wave, still };
+module.exports = { DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE, TEXTURE, near, inserts, routes, strip, level, pan, send, effect, off, deeper, wetness, compare, cards, replace, keep, kept, closeFinder, cut, depth, slow, wave, still };

@@ -239,6 +239,17 @@ const pumpFor = (s, a) => {
   const kit = s.tracks[a.key]?.mode === 3 && !(Number(a.keyPad) >= 0);
   return sheet.params.map(q => q.id === 'KEYTOP' && !kit ? q.def : set[q.k] ?? q.def);
 };
+/** the kick of a song: the first track of drums that has one, and which of its drums it is. It is what another sound makes room for
+ * when nothing else is said @param {Song} s @param {number} [but] a track that it is not looked for on */
+A.kickOf = (s, but = -1) => {
+  for (const [key, t] of s.tracks.entries()) {
+    const keyPad = key === but || t.mode !== 3 ? -1 : (t.kit || []).findIndex(p => /\b(kick|bass drum|bd)\b/i.test(p?.name || ''));
+    if (keyPad >= 0) return { key, keyPad };
+  }
+  return null;
+};
+/** what a sound is to make room for: the track that was said, or else the kick @param {CommandCtx} c @param {CommandArgs} a @returns {CommandArgs & {key: number}} */
+const roomKey = (c, a) => ({ ...a, ...(a.key == null && A.kickOf(c.s, a.t ?? c.t)) });
 // ---- room for a voice that sings words (docs/SINGER.md, "With a band"). Two wide bells on each part that plays chords or a
 // tune, where a word's vowels and its consonants are told apart. They go down only while the voice sings, and only that much
 const VOICE_ROOM = [{ hz: 2500, q: 0.5, db: -4 }, { hz: 800, q: 0.7, db: -3 }];
@@ -357,12 +368,12 @@ C.defs('mix', [
       const x = prog.tool === 'VOICE' ? HS().effectOf(isNew ? Object.assign({}, c.s, { micro: (c.s.micro || []).concat([prog]) }) : c.s, at) : A.userInsert(c.s, at, p);
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, a, n, x)); } },
   // the usual pump, in one press: the sound dips when another one hits (ui/spl/effects/dynamics/pump.spl)
-  { id: 'insert.makeRoom', args: { t: 'int?', key: 'int', keyPad: 'int?' }, writes: ['micro', 'tracks'], label: 'MAKE ROOM FOR A SOUND', short: 'MAKE ROOM', icon: 'fx:PUMP',
-    when: (c, a) => !!T(c, a) && a.key !== (a.t ?? c.t) && !!c.s.tracks[a.key] && !!pumpFor(c.s, a) && !(Number(a.keyPad) >= 0 && !A.programHearsPads) && bringProg(c.s, pumpProg()).at >= 0 && placeFor(c, a) >= 0,
-    whyNot: (c, a) => !T(c, a) ? 'Say which track: t=2' : !c.s.tracks[a.key] || a.key === (a.t ?? c.t) ? 'Choose another track to make room for' : Number(a.keyPad) >= 0 && !A.programHearsPads ? 'It hears a whole kit so far, not one drum' : placeFor(c, a) < 0 ? 'That place is too far after the last insert' : 'This song has 64 programs of its own already',
-    tip: 'Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad)',
+  { id: 'insert.makeRoom', args: { t: 'int?', key: 'int?', keyPad: 'int?' }, writes: ['micro', 'tracks'], label: 'MAKE ROOM FOR A SOUND', short: 'MAKE ROOM', icon: 'fx:PUMP',
+    when: (c, b) => { const a = roomKey(c, b); return !!T(c, a) && a.key !== (a.t ?? c.t) && !!c.s.tracks[a.key] && !!pumpFor(c.s, a) && !(Number(a.keyPad) >= 0 && !A.programHearsPads) && bringProg(c.s, pumpProg()).at >= 0 && placeFor(c, a) >= 0; },
+    whyNot: (c, b) => { const a = roomKey(c, b); return !T(c, a) ? 'Say which track: t=2' : a.key == null ? 'No drum track has a kick. Say which track to make room for: key=0' : !c.s.tracks[a.key] || a.key === (a.t ?? c.t) ? 'Choose another track to make room for' : Number(a.keyPad) >= 0 && !A.programHearsPads ? 'It hears a whole kit so far, not one drum' : placeFor(c, a) < 0 ? 'That place is too far after the last insert' : 'This song has 64 programs of its own already'; },
+    tip: 'Dip this track (t) whenever another one (key) hits: a Pump, set to listen to it. With no key it is the kick. A drum track is heard by its lowest sounds, or by one drum (keyPad)', words: ['duck', 'sidechain', 'pump', 'under the kick'], examples: [{ say: 'duck the bass under the kick', args: { t: 1 } }, { say: 'the pad makes room for the voice', args: { t: 3, key: 6 } }],
     gen: (c, r) => { const n = c.s.tracks.length, t = tg(c, r); return n < 2 ? null : { t, key: (t + 1 + rnd(r, n - 1)) % n }; },
-    run: (c, a) => { const { at, prog, isNew } = bringProg(c.s, pumpProg()), n = placeFor(c, a), t = a.t ?? c.t;
+    run: (c, b) => { const a = roomKey(c, b), { at, prog, isNew } = bringProg(c.s, pumpProg()), n = placeFor(c, a), t = a.t ?? c.t;
       A.selectTrack(t); U.mix.slot = n;
       const x = Object.assign(A.userInsert(c.s, at, pumpFor(c.s, a) || undefined), { key: a.key, keyPad: a.keyPad ?? -1 });
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, { ...a, t }, n, x)); } },

@@ -57,13 +57,13 @@ function valued(e, o, show) {
   });
   /** puts it back where it is made to stand; null when it has no such place */
   e.back = o.def == null || o.disabled ? null : () => { put(o.def, 'def' + (++drags)); o.done && o.done(); };
-  if (e.back) e.addEventListener('dblclick', e.back);
+  if (e.back && !o.open) e.addEventListener('dblclick', e.back);
   /** a drag: at(event, start) gives the value for where the pointer is */
   const begin = ev => {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
-    let moved = false; const move = q => { moved = moved || far(q); const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
+    let moved = false; const move = q => { moved = moved || far(q); if (o.open && !moved) return; const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from) || o.grab) o.done && o.done(); };
     // (a second finger takes it back, and so does the browser: ui/kit/hold.js. What it stands for is told its old value again: not all of
     // it is in the song, and to the song, which has it back already, that is no change and no step)
@@ -98,6 +98,7 @@ function valued(e, o, show) {
  *    marks               [value, ...] or [[value, name], ...]: places it catches on as it is dragged
  *    ofSong              its number as the song has it, as a value of this bar, where the two are not the same: a level, a time
  *    meter               it has a level to show behind it: set --m, 0 to 1
+ *    open()              what it stands for has a place of its own: a press that turns nothing, or Enter, goes there
  *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
  *    icon, color         a small picture (an element), and the colour of its kind
  *    set(v, gesture), done()
@@ -176,7 +177,7 @@ function range(o) {
   const along = (ev, from) => clamp(place(from.v) + (up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
-  const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
+  const pressed = ({ x, y }) => { if (o.open) { o.open(); return true; } const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** where a number of the song stands along it (ui/mod-live.js) */
   e.shareOf = v => place(clamp(o.ofSong ? o.ofSong(v) : v, lo, hi));
@@ -190,8 +191,8 @@ function range(o) {
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
-  if (!e.back && !o.disabled) e.addEventListener('dblclick', () => e.typed());
-  e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
+  if (!e.back && !o.disabled && !o.open) e.addEventListener('dblclick', () => e.typed());
+  e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); if (o.open && !digit) o.open(); else e.typed(digit ? ev.key : null); } });
   return e;
 }
 /** A SHAPE ONE LINE HIGH, made of the settings it stands for: an envelope, an EQ, a filter. It is drawn in the line, and its corners are
