@@ -71,25 +71,25 @@ const between = (P, name, material, colour, a, b, z, thick = 1) => P.part(name, 
 /** a chain about two sprockets, which have gone round so far */
 const chain = (P, a, b, z, gone) => {
   const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), tip = Math.atan2(d[1], d[0]), n = Math.max(2, Math.round(l / LINK / 4) * 4), off = [d[1] / l * SPROCKET, -d[0] / l * SPROCKET], stretch = l / (n * LINK);
-  for (const p of [a, b]) P.part('sprocket', 'steel', 'steel', { x: p[0], y: p[1], z, tip: gone });
+  for (const p of [a, b]) P.part('sprocket', 'springSteel', null, { x: p[0], y: p[1], z, tip: gone });
   for (const s of [1, -1]) { let by = (s * gone * SPROCKET) % (2 * LINK); by = by - (by > 0 ? 2 : 0) * LINK; // (it goes on by two links and is the same again; its ends are behind the sprockets)
     P.part('strand_' + n, 'metal', [0.30, 0.29, 0.28], { x: a[0] + off[0] * s + d[0] / l * (by + LINK), y: a[1] + off[1] * s + d[1] / l * (by + LINK), z, tip, size: [stretch * (1 - LINK / l), 1, 1] }); }
 };
 /** from the gear on the table up to `to`: the gear, what its pegs turn, and the chain. Gives how far that has gone round. turn: about the post; plane: how far beside it the chain goes up */
 const drive = (P, t, to, turn = 0, plane = -PEG + 1.7) => {
-  const { steps: n, sign, at, teeth } = t.rim, a = teeth + sign * at * TAU / n; P.part('gear_' + n, 'metal', 'brass', { turn: a });
+  const { steps: n, sign, at, teeth } = t.rim, a = teeth + sign * at * TAU / n; P.part('gear_' + n, 'brass', null, { turn: a });
   const gone = PEGS / 6 * a; P.in({ turn }, () => {
-    P.in({ y: 7.3, z: -PEG }, () => { P.part('lantern', 'metal', 'brass', { tip: gone }); const low = Math.min(-1.3, plane + PEG - 0.6); P.part('axle', 'steel', 'steel', { z: low, size: [1, 1, PEG - 0.7 - low] }); }); chain(P, [0, 7.3], to, plane, gone);
+    P.in({ y: 7.3, z: -PEG }, () => { P.part('lantern', 'brass', null, { tip: gone }); const low = Math.min(-1.3, plane + PEG - 0.6); P.part('axle', 'springSteel', null, { z: low, size: [1, 1, PEG - 0.7 - low] }); }); chain(P, [0, 7.3], to, plane, gone);
   }); return gone;
 };
 /** the cam and its follower about a joint: name: which; up: how far the arm is; c: where the cam is. The wheel it stands on, behind it, has r and so many steps of teeth */
 const cam = (P, name, up, c, z, wheel) => {
   const q = CAMS[name], [x, y] = rollerAt(q, up), s = z < 0 ? -1 : 1;
-  P.in({ x: q.at[0], y: q.at[1], z }, () => { P.part('snail_' + name, 'metal', 'steel', { tip: -c * TAU }); P.part(`upright_${wheel[0]}_${wheel[1]}`, 'metal', 'brass', { z: s * 0.85, tip: -c * TAU }); });
-  between(P, 'strap', 'metal', 'steel', [0, 0], [x, y], z + (s < 0 ? 0.75 : -0.75), 0.9); P.part('roller', 'metal', 'brass', { x, y, z, size: [q.roller, q.roller, 1.3] });
+  P.in({ x: q.at[0], y: q.at[1], z }, () => { P.part('snail_' + name, 'springSteel', null, { tip: -c * TAU }); P.part(`upright_${wheel[0]}_${wheel[1]}`, 'brass', null, { z: s * 0.85, tip: -c * TAU }); });
+  between(P, 'strap', 'metal', 'steel', [0, 0], [x, y], z + (s < 0 ? 0.75 : -0.75), 0.9); P.part('roller', 'brass', null, { x, y, z, size: [q.roller, q.roller, 1.3] });
 };
 /** the hook of one that waits. at: its joint; free: 0 it holds, 1 it is out */
-const latch = (P, at, z, free, secs) => { P.in({ x: at[0], y: at[1], z, tip: -0.45 * free }, () => { P.part('hook', 'steel', 'steel'); P.part('hooked', 'enamel', 'blue', { x: 1.8 }); }); const sway = free * 0.5 * Math.sin(secs * 21); P.in({ x: at[0] + 1.8 * Math.cos(0.45 * free), y: at[1] - 1.8 * Math.sin(0.45 * free), z, roll: sway }, () => { P.part('wire', 'metal', 'steel', { y: -4, size: [1, 4, 1] }); P.part('lead', 'metal', [0.25, 0.26, 0.28], { y: -4 }); }); };
+const latch = (P, at, z, free, secs) => { P.in({ x: at[0], y: at[1], z, tip: -0.45 * free }, () => { P.part('hook', 'springSteel'); P.part('hooked', 'enamel', 'blue', { x: 1.8 }); }); const sway = free * 0.5 * Math.sin(secs * 21); P.in({ x: at[0] + 1.8 * Math.cos(0.45 * free), y: at[1] - 1.8 * Math.sin(0.45 * free), z, roll: sway }, () => { P.part('wire', 'springSteel', null, { y: -4, size: [1, 4, 1] }); P.part('lead', 'metal', [0.25, 0.26, 0.28], { y: -4 }); }); };
 /** how far out its hook is: shaken out when the blow comes, and back in while it is wound */
 const freed = (t, falls) => { const l = t.told[2]; return l >= 0 && l < falls ? 1 : clamp((t.told[5] || 0) * 3, 0, 1); };
 root.S88Works = { CAMS, rollerAt, height, turned, out, more, shapes, between, chain, drive, cam, latch, freed };

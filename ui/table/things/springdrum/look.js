@@ -19,14 +19,14 @@ S88TableLook('springdrum', {
   },
   draw(P, t) {
     const pull = t.v('PULL') / 100, X = 16.4 + pull * 4, from = SKIN + 1.1, long = X - from, shake = t.still ? 0 : Math.min(1, t.loud * 1.4 + t.eased(0) * 0.6), wag = 0.028 * shake * Math.sin(t.secs * 41);
-    P.part('cradle', 'wood', 'walnut'); P.in({ x: SKIN - 12.6, y: HIGH }, () => { P.part('shell', 'enamel', 'red', { how: [t.loud] }); P.part('hoop', 'metal', 'brass'); });
-    P.part('skin', 'skin', 'paper', { x: SKIN, y: HIGH, how: [Math.min(1, t.loud), 8.6, 1] }); P.part('button', 'metal', 'brass', { x: SKIN, y: HIGH });
+    P.part('cradle', 'walnut'); P.in({ x: SKIN - 12.6, y: HIGH }, () => { P.part('shell', 'enamel', 'red', { how: [t.loud] }); P.part('hoop', 'brass'); });
+    P.part('skin', 'calfskin', null, { x: SKIN, y: HIGH, how: [Math.min(1, t.loud), 8.6, 1] }); P.part('button', 'brass', null, { x: SKIN, y: HIGH });
     // two halves, bellying one against the other as it shakes
-    P.in({ x: from, y: HIGH }, () => { P.part('coil', 'metal', 'steel', { tip: wag, size: [long / 2, 0.95, 0.95], how: [shake] }); });
-    P.in({ x: X, y: HIGH }, () => { P.part('coil', 'metal', 'steel', { tip: Math.PI - wag, size: [long / 2, 0.95, 0.95], how: [shake] }); P.part('grip', 'enamel', 'blue'); });
-    const grip = t.v('GRIP') / 100; P.part('hand', 'felt', 'blue', { x: from + long * 0.72, y: HIGH, size: [1, 1.5 - 0.45 * grip, 1.5 - 0.45 * grip] });
-    P.part('post', 'wood', 'beech', { x: X + 2.4 });
-    P.part('stand', 'metal', 'brass', { x: 5, z: 7.5 }); P.part('arm', 'metal', 'steel', { x: 5, z: 7.5, turn: -Math.PI / 2 + (t.told.length ? t.goes(2, 3) : 0) * Math.PI * 2 });
+    P.in({ x: from, y: HIGH }, () => { P.part('coil', 'springSteel', null, { tip: wag, size: [long / 2, 0.95, 0.95], how: [shake] }); });
+    P.in({ x: X, y: HIGH }, () => { P.part('coil', 'springSteel', null, { tip: Math.PI - wag, size: [long / 2, 0.95, 0.95], how: [shake] }); P.part('grip', 'enamel', 'blue'); });
+    const grip = t.v('GRIP') / 100; P.part('hand', 'damperFelt', 'blue', { x: from + long * 0.72, y: HIGH, size: [1, 1.5 - 0.45 * grip, 1.5 - 0.45 * grip] });
+    P.part('post', 'beech', null, { x: X + 2.4 });
+    P.part('stand', 'brass', null, { x: 5, z: 7.5 }); P.part('arm', 'springSteel', null, { x: 5, z: 7.5, turn: -Math.PI / 2 + (t.told.length ? t.goes(2, 3) : 0) * Math.PI * 2 });
     P.light(SKIN + 3, HIGH, 0, 14, 'sound', t.loud * 0.5);
   },
 });

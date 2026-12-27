@@ -17,7 +17,7 @@ S88TableLook('tape', {
     };
   },
   draw(P, t) {
-    P.part('feet', 'rubber', 'black'); P.part('box', 'enamel', 'teal'); P.part('plate', 'metal', 'steel'); P.part('caps', 'metal', 'brass'); P.part('sockets', 'metal', 'brass');
+    P.part('feet', 'rubber'); P.part('box', 'enamel', 'teal'); P.part('plate', 'springSteel'); P.part('caps', 'brass'); P.part('sockets', 'brass');
     P.part('valves', 'glass', 'white'); P.part('knob', 'dark', 'black', { x: 0, y: 5.35, z: 3.9 });
     for (const z of [-3, 0]) P.light(-1, 6.5, z, 2.4 + t.loud * 2, 'sound', 0.10 + t.loud * 0.6);
   },

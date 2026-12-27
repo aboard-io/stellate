@@ -21,13 +21,13 @@ S88TableLook('flywheel', {
   },
   draw(P, t) {
     const { sign, at, teeth } = t.rim, a = teeth + sign * at * Math.PI * 2 / STEPS, thick = 1.6 + 1.05 * Math.log2(t.v('WEIGHT') * 2), out = t.v('HAND') / 24, wound = Math.round((1 - out) * 7);
-    P.part('foot', 'wood', 'walnut'); P.part('great', 'metal', 'brass', { turn: a });
-    P.part('rim', 'enamel', 'red', { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('spokes', 'metal', 'steel', { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('axle', 'metal', 'steel', { turn: a });
+    P.part('foot', 'walnut'); P.part('great', 'brass', null, { turn: a });
+    P.part('rim', 'enamel', 'red', { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('spokes', 'springSteel', null, { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('axle', 'springSteel', null, { turn: a });
     for (let i = 0; i <= wound; ++i) P.part('cord', 'string', [0.55, 0.45, 0.3], { y: 13.2 + i * 0.32 });
-    P.part('frame', 'wood', 'walnut'); P.part('eye', 'metal', 'brass', { x: -9.3, y: 14.5, z: 1.45, tip: Math.PI / 2 });
+    P.part('frame', 'walnut'); P.part('eye', 'brass', null, { x: -9.3, y: 14.5, z: 1.45, tip: Math.PI / 2 });
     const long = 1.6 + out * 9; P.in({ x: -10, y: 14.5, z: 1.45 }, () => { P.part('line', 'string', [0.55, 0.45, 0.3], { tip: Math.PI / 2, size: [1, long, 1] }); P.part('toggle', 'enamel', 'blue', { x: -long }); });
     P.part('line', 'string', [0.55, 0.45, 0.3], { x: -0.2, y: 14.5, z: 1.45, tip: Math.PI / 2, size: [1, 9.8, 1] });
-    P.part('block', 'wood', 'beech', { x: (t.v('BRAKE') > 0 ? 8.85 : 9.7), y: 7.6 });
+    P.part('block', 'beech', null, { x: (t.v('BRAKE') > 0 ? 8.85 : 9.7), y: 7.6 });
   },
 });
 })();

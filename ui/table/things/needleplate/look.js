@@ -22,18 +22,18 @@ S88TableLook('needleplate', {
   more(K, name) { const n = +name.slice(4); return name.startsWith('gear') ? K.gear(n, n * 3.6 / K.TAU, 4.4, 5.4) : null; },
   draw(P, t) {
     const T = Math.PI * 2, { steps: n, r, sign, at, teeth } = t.rim, jump = t.still ? 0 : t.eased(2), wide = Math.min(1, (r - 0.1) / 3.4);
-    P.part('foot', 'wood', 'walnut', { size: [wide, 1, wide] }); P.part('gear' + n, 'metal', 'brass', { turn: teeth + sign * at * T / n });
-    P.part('drum', 'wood', 'walnut'); P.part('hoop', 'metal', 'brass'); P.part('glass', 'flat', [0.012, 0.012, 0.014], { glow: 0.02 });
+    P.part('foot', 'walnut', null, { size: [wide, 1, wide] }); P.part('gear' + n, 'brass', null, { turn: teeth + sign * at * T / n });
+    P.part('drum', 'walnut'); P.part('hoop', 'brass'); P.part('glass', 'flat', [0.012, 0.012, 0.014], { glow: 0.02 });
     // what is scratched: the older, the more smoke has settled on it again
     let old = place(t, at); const spot = q => [(q[0] + q[2]) * WIDE, (q[1] + q[3]) * WIDE];
     let a = spot(old); const tight = Math.max(0.02, EVERY * n / 16);
     for (let i = 1; i <= MARKS && at - i * tight > -tight; ++i) { const b = spot(place(t, Math.max(0, at - i * tight))), dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz), f = 1 - i / MARKS; if (l > 1e-3) P.part('mark', 'flat', [0.85, 0.74, 0.52], { x: (a[0] + b[0]) / 2, y: TOP - 0.03, z: (a[1] + b[1]) / 2, turn: Math.atan2(dz, dx), size: [l + 0.03, 1, 0.05 + 0.1 * f], glow: 0.12 + 0.75 * f * f }); a = b; }
     // the arms, the second a little above the first
     const [x1, z1, x2, z2] = old.map(v => v * WIDE), s = Math.hypot(x2, z2), l = Math.hypot(x1, z1), up = 14.4 + jump * 0.8;
-    P.part('column', 'metal', 'steel');
-    if (l > 0.05) P.part('arm', 'metal', 'brass', { x: x1 / 2, y: up, z: z1 / 2, turn: Math.atan2(z1, x1), size: [l + 0.5, 1, 1] });
-    P.part('joint', 'metal', 'steel', { x: x1, y: up + 0.2, z: z1 });
-    if (s > 0.05) P.part('arm', 'metal', 'steel', { x: x1 + x2 / 2, y: up + 0.35, z: z1 + z2 / 2, turn: Math.atan2(z2, x2), size: [s + 0.3, 1, 0.8] });
+    P.part('column', 'springSteel');
+    if (l > 0.05) P.part('arm', 'brass', null, { x: x1 / 2, y: up, z: z1 / 2, turn: Math.atan2(z1, x1), size: [l + 0.5, 1, 1] });
+    P.part('joint', 'springSteel', null, { x: x1, y: up + 0.2, z: z1 });
+    if (s > 0.05) P.part('arm', 'springSteel', null, { x: x1 + x2 / 2, y: up + 0.35, z: z1 + z2 / 2, turn: Math.atan2(z2, x2), size: [s + 0.3, 1, 0.8] });
     P.part('needle', 'metal', 'blue', { x: x1 + x2, y: TOP + jump * 0.8, z: z1 + z2 });
     P.light(x1 + x2, 12, z1 + z2, 7, 'sound', t.loud * 0.45);
   },
