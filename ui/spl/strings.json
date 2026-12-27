@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10013,
+ "count": 10009,
  "strings": [
   {
    "id": "001698d357",
@@ -362,7 +362,7 @@
    "id": "01840f79e1",
    "text": "Place, pressure and speed: a player balances all three in every note.",
    "at": [
-    "studios/acoustics-bowed:21 ac_keep(recap)"
+    "studios/acoustics-bowed:21 ac_explore(recap)"
    ]
   },
   {
@@ -902,6 +902,13 @@
    ]
   },
   {
+   "id": "0388d7e766",
+   "text": "Pull Keys Level down to between 48 and 62. The chords should carry the tune without covering it.",
+   "at": [
+    "studios/prod-gain:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "038d77e2ab",
    "text": "Chop a sustained sound into pulses. Each x opens the gate and each dot keeps it shut.",
    "at": [
@@ -1046,6 +1053,13 @@
    "text": "Your own distance",
    "at": [
     "studios/sound-near:17 shaping(goal)"
+   ]
+  },
+  {
+   "id": "041f6c60b3",
+   "text": "Pull Bass Level down to between 64 and 76. Listen for a firm low end that leaves the snare clear.",
+   "at": [
+    "studios/prod-gain:13 pr_set(ask)"
    ]
   },
   {
@@ -1340,6 +1354,13 @@
    ]
   },
   {
+   "id": "055ab8c5c9",
+   "text": "The mix is stretched too wide. Bring Stereo width down to between 90 and 130%.",
+   "at": [
+    "studios/prod-space:16 pr_set(ask)"
+   ]
+  },
+  {
    "id": "0565bb5872",
    "text": "Rest on Re",
    "at": [
@@ -1599,13 +1620,6 @@
    ]
   },
   {
-   "id": "066876c3ab",
-   "text": "A great master respects headroom, translates in mono, and stays musical at every playback level.",
-   "at": [
-    "studios/prod-master:17 pr_keep(recap)"
-   ]
-  },
-  {
    "id": "066cf15f8f",
    "text": "Sound-colour melody: one line, handed from player to player.",
    "at": [
@@ -1739,13 +1753,6 @@
    "text": "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
    "at": [
     "tutorials/return:71 map:ask"
-   ]
-  },
-  {
-   "id": "070e02f74f",
-   "text": "The bigger body has lower resonances, so it favours lower partials.",
-   "at": [
-    "studios/acoustics-bowed:20 ac_compare(recap)"
    ]
   },
   {
@@ -2191,13 +2198,6 @@
    ]
   },
   {
-   "id": "089f4f1f2d",
-   "text": "Toggle Bypass A/B twice to make sure your processing improves tone and cohesion rather than just adding volume.",
-   "at": [
-    "studios/prod-master:16 pr_ab(ask)"
-   ]
-  },
-  {
    "id": "08ad24df7f",
    "text": "A became A flat. Only one note is borrowed, and the whole room darkens.",
    "at": [
@@ -2268,10 +2268,14 @@
    ]
   },
   {
-   "id": "08feae9699",
-   "text": "A/B the compressor",
+   "id": "0904a52acc",
+   "text": "Press Keep as my song to go on with this mix, or leave it here.",
    "at": [
-    "studios/prod-dynamics:16 pr_ab(goal)"
+    "studios/prod-dynamics:17 pr_keep(ask)",
+    "studios/prod-eq:18 pr_keep(ask)",
+    "studios/prod-gain:17 pr_keep(ask)",
+    "studios/prod-master:17 pr_keep(ask)",
+    "studios/prod-space:18 pr_keep(ask)"
    ]
   },
   {
@@ -2637,13 +2641,6 @@
    ]
   },
   {
-   "id": "0a6cd21d9c",
-   "text": "Towards the middle the string moves freely, so the lowest partial gets most of the energy.",
-   "at": [
-    "studios/acoustics-strings:16 ac_range(recap)"
-   ]
-  },
-  {
    "id": "0a6d309df0",
    "text": "Listen for the lowest voice and the high voices that answer it, and then for the bass, which has a tune of its own",
    "at": [
@@ -2777,6 +2774,14 @@
    "at": [
     "studios/colour-range:13 placing_octave(ask)"
    ]
+  },
+  {
+   "id": "0aff02bc6e",
+   "text": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make",
+   "at": [
+    "studios/acoustics-struck:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0b000ef32e",
@@ -4558,6 +4563,13 @@
    ]
   },
   {
+   "id": "10cb5bbe97",
+   "text": "Pan places a part from left to right, reverb from near to far. Give each part a place of its own.",
+   "at": [
+    "studios/prod-space:18 pr_keep(recap)"
+   ]
+  },
+  {
    "id": "10d2104cdc",
    "text": "Short, long, long: this foot is said fa-u-lon. Three of them and a shorter one make motaqareb, the metre of the whole Shahnameh.",
    "at": [
@@ -4873,6 +4885,13 @@
    "text": "Not a scale of eight notes, but small pieces and the doors between them.",
    "at": [
     "studios/melody-jins:18 keeping(recap)"
+   ]
+  },
+  {
+   "id": "11ea3a42c2",
+   "text": "Set the threshold of the drums",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(goal)"
    ]
   },
   {
@@ -5801,6 +5820,13 @@
    ]
   },
   {
+   "id": "1576a1ab50",
+   "text": "Nothing on a flute vibrates but the air. Breath, lip and tongue change how the air starts moving.",
+   "at": [
+    "studios/acoustics-winds:20 ac_explore(recap)"
+   ]
+  },
+  {
    "id": "15782163a2",
    "text": "The hollow wave, a slow filter and few accents.",
    "at": [
@@ -5843,13 +5869,6 @@
    "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
    "at": [
     "libraries/euro-shapers:355 @module about"
-   ]
-  },
-  {
-   "id": "15c0c47050",
-   "text": "Toggle Bypass A/B twice to confirm the compression tightens the groove instead of stealing punch.",
-   "at": [
-    "studios/prod-dynamics:16 pr_ab(ask)"
    ]
   },
   {
@@ -6571,13 +6590,6 @@
    ]
   },
   {
-   "id": "1863c700ea",
-   "text": "Mono checks expose phase cancellation, muddy bass build-up, and disappearing panned instruments immediately.",
-   "at": [
-    "studios/prod-space:17 pr_mono(recap)"
-   ]
-  },
-  {
    "id": "186479a0cf",
    "text": "C G Am Fmaj7 G7 G7 C C",
    "at": [
@@ -6684,13 +6696,6 @@
     "pictures/marquee:74 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "18f87e5496",
-   "text": "Set Bass level between 64 and 76 so low end stays solid without swallowing the snare.",
-   "at": [
-    "studios/prod-gain:13 pr_set(ask)"
-   ]
   },
   {
    "id": "18ff9ef949",
@@ -6898,6 +6903,13 @@
    ]
   },
   {
+   "id": "19b9ee6677",
+   "text": "Press Solo to hear the bass by itself, then press it again to bring the band back.",
+   "at": [
+    "studios/prod-gain:16 pr_solo(ask)"
+   ]
+  },
+  {
    "id": "19baca6a84",
    "text": "MATRIX DUET: {song.micro[-1].cost} cycles",
    "at": [
@@ -7003,13 +7015,6 @@
    "text": "Choose Write. Change one pitch where the perfect intervals repeat. Listen again.",
    "at": [
     "courses/counterpoint:109 task(text)"
-   ]
-  },
-  {
-   "id": "1a020a0210",
-   "text": "A/B bypass your EQ",
-   "at": [
-    "studios/prod-eq:17 pr_ab(goal)"
    ]
   },
   {
@@ -7404,20 +7409,6 @@
    ]
   },
   {
-   "id": "1b78d95d13",
-   "text": "Keep your guitar.",
-   "at": [
-    "studios/acoustics-strings:21 ac_keep(ask)"
-   ]
-  },
-  {
-   "id": "1b7a2eea58",
-   "text": "Set Limiter ceiling between -1.5 dB and -0.5 dB so true peaks never clip after digital conversion.",
-   "at": [
-    "studios/prod-master:14 pr_set(ask)"
-   ]
-  },
-  {
    "id": "1b7ca5d139",
    "text": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine.",
    "at": [
@@ -7548,13 +7539,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "1be5eef39c",
-   "text": "Cutting unneeded bass energy from chords gives the kick and bass guitar clean room to breathe.",
-   "at": [
-    "studios/prod-eq:12 pr_set(recap)"
    ]
   },
   {
@@ -7729,13 +7713,6 @@
    "text": "Two dums at the front in place of dum and tak. It is a heavier walk, loved in Egypt.",
    "at": [
     "studios/rhythm-iqa:13 changing(recap)"
-   ]
-  },
-  {
-   "id": "1c820475dc",
-   "text": "The upper-mid region carries consonants, bow bite, and lead clarity—human ears are most sensitive here.",
-   "at": [
-    "studios/prod-eq:14 pr_set(recap)"
    ]
   },
   {
@@ -7952,6 +7929,13 @@
    ]
   },
   {
+   "id": "1d4354e7a9",
+   "text": "The ratio decides how firmly a loud hit is held. A gentle ratio leaves the drummer some loud and some soft.",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "1d5016c9d5",
    "text": "Your call",
    "at": [
@@ -8068,6 +8052,13 @@
    "text": "to STAGE 16.",
    "at": [
     "libraries/west200-generators:18 @module about"
+   ]
+  },
+  {
+   "id": "1d8990583f",
+   "text": "Move at least two controls, for a whisper or a bite.",
+   "at": [
+    "studios/acoustics-bowed:21 ac_explore(ask)"
    ]
   },
   {
@@ -8325,13 +8316,6 @@
    ]
   },
   {
-   "id": "1e4e9548b1",
-   "text": "Clear low-end mud from keys",
-   "at": [
-    "studios/prod-eq:12 pr_set(goal)"
-   ]
-  },
-  {
    "id": "1e54d471a1",
    "text": "Two players interlock, and the ear finds a third part in their lowest notes.",
    "at": [
@@ -8496,13 +8480,6 @@
    ]
   },
   {
-   "id": "1f07926dc2",
-   "text": "Evening out bass note levels keeps the low end solid under chords and vocals throughout the entire song.",
-   "at": [
-    "studios/prod-dynamics:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "1f08b11392",
    "text": "Jo-ha-kyū",
    "at": [
@@ -8662,6 +8639,13 @@
     "theory/slendro:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1f806d4b82",
+   "text": "Glue the band together",
+   "at": [
+    "studios/prod-master:13 pr_set(goal)"
+   ]
   },
   {
    "id": "1f83e5a2ea",
@@ -8853,6 +8837,13 @@
    ]
   },
   {
+   "id": "2044eaeffb",
+   "text": "Set the ceiling",
+   "at": [
+    "studios/prod-master:14 pr_set(goal)"
+   ]
+  },
+  {
    "id": "2048ab7ba3",
    "text": "Strings pinned to an anvil.",
    "at": [
@@ -8908,13 +8899,6 @@
     "pictures/marquee:73 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "2069598d86",
-   "text": "Open the top air",
-   "at": [
-    "studios/prod-eq:16 pr_set(goal)"
-   ]
   },
   {
    "id": "2074e82a96",
@@ -9357,6 +9341,13 @@
    "max": 180
   },
   {
+   "id": "21de545b70",
+   "text": "Press Add to my song to use this cello in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-bowed:22 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "21e258a13a",
    "text": "Now the way there is as much of the music as the note.",
    "at": [
@@ -9523,13 +9514,6 @@
    "text": "A recorded xylophone, dry and hard.",
    "at": [
     "presets/mallets:42 map:about"
-   ]
-  },
-  {
-   "id": "227e754936",
-   "text": "Pull Bass EQ mid down between 30 and 50 to reduce honk and make room for the snare and lead.",
-   "at": [
-    "studios/prod-eq:13 pr_set(ask)"
    ]
   },
   {
@@ -10336,10 +10320,24 @@
    "max": 40
   },
   {
+   "id": "24fa8ef0e4",
+   "text": "Now bring Lead EQ mid down to between +2 and +6 dB. The tune should stay in front without turning sharp.",
+   "at": [
+    "studios/prod-eq:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "2508ebacee",
    "text": "That return to the opening music gives you a simple form called ABA. The two A sections match.",
    "at": [
     "tutorials/return:66 map:recap"
+   ]
+  },
+  {
+   "id": "250aed6a16",
+   "text": "Towards the middle the string moves freely, so the lowest partials get most of the energy.",
+   "at": [
+    "studios/acoustics-strings:16 ac_range(recap)"
    ]
   },
   {
@@ -10437,13 +10435,6 @@
    "max": 40
   },
   {
-   "id": "253e4e2a2b",
-   "text": "Most great mixes are already 70 percent finished once gain staging and fader balances are right.",
-   "at": [
-    "studios/prod-gain:17 pr_keep(recap)"
-   ]
-  },
-  {
    "id": "253f2993fe",
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
@@ -10481,19 +10472,19 @@
    "max": 180
   },
   {
+   "id": "254c03af14",
+   "text": "Shape your own bowing",
+   "at": [
+    "studios/acoustics-bowed:21 ac_explore(goal)"
+   ]
+  },
+  {
    "id": "255508be3e",
    "text": "Tresillo",
    "at": [
     "theory/tresillo:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "25583337ea",
-   "text": "Raise Keys Reverb send between 25 and 50 to place chords behind the drier lead.",
-   "at": [
-    "studios/prod-space:14 pr_set(ask)"
-   ]
   },
   {
    "id": "256d0bbdfe",
@@ -10557,6 +10548,13 @@
    "text": "Japan: three speeds",
    "at": [
     "studios/form-alap:15 tapping_starts(goal)"
+   ]
+  },
+  {
+   "id": "2597efb604",
+   "text": "The bass has loud notes and soft ones. Pull Bass Threshold down to between −36 and −24 dB to bring them together.",
+   "at": [
+    "studios/prod-dynamics:15 pr_set(ask)"
    ]
   },
   {
@@ -10863,13 +10861,6 @@
     "studios/words-stress:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "26c8d4b54e",
-   "text": "Compression should make the groove feel steadier and more confident, never lifeless.",
-   "at": [
-    "studios/prod-dynamics:16 pr_ab(recap)"
-   ]
   },
   {
    "id": "26c952d69c",
@@ -11684,6 +11675,15 @@
    ]
   },
   {
+   "id": "29b4343ccf",
+   "text": "EQ and masking",
+   "at": [
+    "studios/prod-eq:1 @title",
+    "studios/prod-eq:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "29c979ad48",
    "text": "Choose the palette entry along the edge of each pool.",
    "at": [
@@ -12106,6 +12106,13 @@
    ]
   },
   {
+   "id": "2af748772b",
+   "text": "Press Add to my song to use this instrument in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-struck:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "2b020927d3",
    "text": "start",
    "at": [
@@ -12428,15 +12435,6 @@
    ]
   },
   {
-   "id": "2c3703593a",
-   "text": "Space, stereo, and depth",
-   "at": [
-    "studios/prod-space:1 @title",
-    "studios/prod-space:9 map:title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2c386750cf",
    "text": "Semachi",
    "at": [
@@ -12729,13 +12727,6 @@
    "text": "Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2.",
    "at": [
     "libraries/hundred:187 @module about"
-   ]
-  },
-  {
-   "id": "2d3e8043e3",
-   "text": "Move Lead EQ mid freq to between 1.8 and 5.5 kHz to target vocal/lead presence.",
-   "at": [
-    "studios/prod-eq:14 pr_set(ask)"
    ]
   },
   {
@@ -13397,13 +13388,6 @@
    "max": 180
   },
   {
-   "id": "2f564f7937",
-   "text": "Move Keys Pan left (between -75 and -35) to clear the center lane for kick, bass, and lead.",
-   "at": [
-    "studios/prod-space:12 pr_set(ask)"
-   ]
-  },
-  {
    "id": "2f5c4f93dc",
    "text": "A chain of sevenths: each root a fifth below the last, all the way round to home.",
    "at": [
@@ -13715,6 +13699,13 @@
    ]
   },
   {
+   "id": "300ca5abc4",
+   "text": "Set the width",
+   "at": [
+    "studios/prod-space:16 pr_set(goal)"
+   ]
+  },
+  {
    "id": "300ee4ad64",
    "text": "Crisp FM chiff transient over a bright hollow pulse lead for GM 84.",
    "at": [
@@ -13877,13 +13868,6 @@
    ]
   },
   {
-   "id": "30819c7f25",
-   "text": "Set drum threshold",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(goal)"
-   ]
-  },
-  {
    "id": "3091c8446f",
    "text": "Voice",
    "at": [
@@ -13896,14 +13880,6 @@
    "at": [
     "studios/colour-range:11 tapping_starts(goal)"
    ]
-  },
-  {
-   "id": "309885f2b6",
-   "text": "Panning width, mono low end, front-to-back reverb depth, and mono compatibility",
-   "at": [
-    "studios/prod-space:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "30a08ea414",
@@ -13931,13 +13907,6 @@
    "text": "Panning places a sound to the left or right in stereo. Moving the keys away from the centre can make them easier to hear beside the lead.",
    "at": [
     "studios/mix:35 because(why)"
-   ]
-  },
-  {
-   "id": "30b6d65db3",
-   "text": "Set Lead level between 70 and 82 so the melody reads easily at low listening volume.",
-   "at": [
-    "studios/prod-gain:15 pr_set(ask)"
    ]
   },
   {
@@ -14522,13 +14491,6 @@
    "text": "This waltz has eight bars, and six choices for each. Throw the dice.",
    "at": [
     "studios/chance-dice:11 doing(ask)"
-   ]
-  },
-  {
-   "id": "330878f26b",
-   "text": "Keeping low end and lead centered while spreading chords left or right gives every part its own acoustic seat.",
-   "at": [
-    "studios/prod-space:12 pr_set(recap)"
    ]
   },
   {
@@ -15152,6 +15114,13 @@
    ]
   },
   {
+   "id": "3509e67b0d",
+   "text": "Solo is for looking closely at one part. Judge how loud it should be with the whole band playing, since parts cover one another.",
+   "at": [
+    "studios/prod-gain:16 pr_solo(recap)"
+   ]
+  },
+  {
    "id": "350ceee7c1",
    "text": "Drops on a skylight.",
    "at": [
@@ -15556,13 +15525,6 @@
    "text": "steps_path: a list of places, one a step",
    "at": [
     "libraries/cube-paths:288 fail"
-   ]
-  },
-  {
-   "id": "366521112e",
-   "text": "A hard mallet bounces off quickly. A short blow wakes the high partials.",
-   "at": [
-    "studios/acoustics-struck:15 ac_range(recap)"
    ]
   },
   {
@@ -16666,13 +16628,6 @@
    ]
   },
   {
-   "id": "39bfa7ceb0",
-   "text": "Check in mono",
-   "at": [
-    "studios/prod-space:17 pr_mono(goal)"
-   ]
-  },
-  {
    "id": "39c10500f8",
    "text": "Turn DEPTH up to hear the beat. RATE doubles the pulse at 100.",
    "at": [
@@ -16718,13 +16673,6 @@
     "effects/duck:3 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "39d3778c24",
-   "text": "A light high shelf adds perceived openness and polish without inflating peak level.",
-   "at": [
-    "studios/prod-eq:16 pr_set(recap)"
-   ]
   },
   {
    "id": "39d9a73dae",
@@ -17914,6 +17862,13 @@
    ]
   },
   {
+   "id": "3d91f2233a",
+   "text": "Press Bypass A/B twice: once to hear the band without compression, once to bring it back.",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(ask)"
+   ]
+  },
+  {
    "id": "3d9208b084",
    "text": "Gyil: five wooden steps, for a pair of xylophones and a drum.",
    "at": [
@@ -18153,6 +18108,13 @@
    "text": "Only the long ones",
    "at": [
     "studios/words-aruz:12 beating(goal)"
+   ]
+  },
+  {
+   "id": "3ebb712ead",
+   "text": "Panning sets how much of a part each speaker plays. Parts that are apart cover each other less.",
+   "at": [
+    "studios/prod-space:12 pr_set(recap)"
    ]
   },
   {
@@ -18540,6 +18502,13 @@
    ]
   },
   {
+   "id": "4070c65a08",
+   "text": "The threshold decides which hits are caught. Set very low, it catches them all, and the drums go flat.",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(recap)"
+   ]
+  },
+  {
    "id": "4072d60128",
    "text": "Ethereal wide choir wave cube pad with slow breathy attack for GM 92.",
    "at": [
@@ -18657,6 +18626,13 @@
    "vars": [
     "len(order)",
     "len(song.sections)"
+   ]
+  },
+  {
+   "id": "40c402c627",
+   "text": "Find the place to lift",
+   "at": [
+    "studios/prod-eq:14 pr_set(goal)"
    ]
   },
   {
@@ -19068,26 +19044,10 @@
    "max": 40
   },
   {
-   "id": "421d394b3d",
-   "text": "Touch of space on lead",
-   "at": [
-    "studios/prod-space:15 pr_set(goal)"
-   ]
-  },
-  {
    "id": "4225ec2c9a",
    "text": "Sextant Cutlery Tray",
    "at": [
     "racks/sextant-cutlery-tray:4 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "422613c691",
-   "text": "Equalization and masking",
-   "at": [
-    "studios/prod-eq:1 @title",
-    "studios/prod-eq:9 map:title"
    ],
    "max": 40
   },
@@ -19310,6 +19270,13 @@
     "theory/bati-minor:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "42fbadb8d2",
+   "text": "Raise Drums EQ high to between +2 and +5 dB. The hi-hat and the wires of the snare come out.",
+   "at": [
+    "studios/prod-eq:16 pr_set(ask)"
+   ]
   },
   {
    "id": "42ffbbcec4",
@@ -19752,13 +19719,6 @@
    ]
   },
   {
-   "id": "449f3a95d1",
-   "text": "Keep your wind instrument.",
-   "at": [
-    "studios/acoustics-winds:21 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "449f75a776",
    "text": "Add 11 and 13, and take out 3 and 5.",
    "at": [
@@ -20020,6 +19980,14 @@
    "at": [
     "studios/breaks-resample:19 knobrange(label)"
    ]
+  },
+  {
+   "id": "4563a773a4",
+   "text": "Set the faders first: room at the top, and every part in its place",
+   "at": [
+    "studios/prod-gain:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4567e3abaf",
@@ -20524,13 +20492,6 @@
    ]
   },
   {
-   "id": "475635554a",
-   "text": "Set Drums Ratio between 25 and 45 (about 2:1 to 4:1) for punch without sounding crushed.",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(ask)"
-   ]
-  },
-  {
    "id": "47584dc4e9",
    "text": "A hollow square with a sine under it.",
    "at": [
@@ -20765,6 +20726,13 @@
     "pictures/wipe-cascade:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "481f011645",
+   "text": "The body of a cello is bigger, so it answers lower tones. The violin sounds brighter on the very same notes.",
+   "at": [
+    "studios/acoustics-bowed:20 ac_compare(recap)"
+   ]
   },
   {
    "id": "482372500e",
@@ -21081,6 +21049,13 @@
    ]
   },
   {
+   "id": "494d093731",
+   "text": "The mix is turned up here until its peaks touch the top. Pull Limiter ceiling down to between −1.5 and −0.5 dB.",
+   "at": [
+    "studios/prod-master:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "496611ca8e",
    "text": "one panel. Jacks and knobs as the 259's.",
    "at": [
@@ -21208,6 +21183,13 @@
    "text": "An octave up it stands clear of the chords and needs no help. That is an arranger's way to do it.",
    "at": [
     "studios/sound-masking:16 comparing(recap)"
+   ]
+  },
+  {
+   "id": "49ff0a88bd",
+   "text": "Drive rounds off the tops of the wave, so the quiet part of each hit comes up closer to the loud part. Too much turns a drum to fuzz.",
+   "at": [
+    "studios/prod-master:12 pr_set(recap)"
    ]
   },
   {
@@ -22008,13 +21990,6 @@
    ]
   },
   {
-   "id": "4cdfe5b0c2",
-   "text": "Threshold decides where compression begins. Set too low, it flattens everything; set thoughtfully, it catches peaks while keeping life.",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "4ce1a3b33b",
    "text": "The swing is andolan. In Darbari, ga is never just a point: it hangs and sways.",
    "at": [
@@ -22249,6 +22224,13 @@
    ]
   },
   {
+   "id": "4e2178af7a",
+   "text": "Press Check mono, then press it again to go back to stereo. Bass, snare and lead should all still be clear.",
+   "at": [
+    "studios/prod-master:15 pr_mono(ask)"
+   ]
+  },
+  {
    "id": "4e225a4ebe",
    "text": "Turns down sharp S sounds.",
    "at": [
@@ -22317,6 +22299,13 @@
    "text": "Slow it down",
    "at": [
     "studios/sound-beating:16 measuring(goal)"
+   ]
+  },
+  {
+   "id": "4e718adef3",
+   "text": "The lead now has one narrow lift, far too strong, so that you can hear it move. Bring Lead EQ mid freq to between 1800 and 5500 Hz.",
+   "at": [
+    "studios/prod-eq:14 pr_set(ask)"
    ]
   },
   {
@@ -22587,13 +22576,6 @@
    ]
   },
   {
-   "id": "4f845b985b",
-   "text": "Less reverb on the lead than the backing chords keeps the melody intelligible while still belonging to the same space.",
-   "at": [
-    "studios/prod-space:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "4f8a126c1a",
    "text": "Moving title",
    "at": [
@@ -22686,6 +22668,13 @@
     "panels/drift:6 slider(label)"
    ],
    "max": 20
+  },
+  {
+   "id": "4fbd922e8b",
+   "text": "The hair grips the string, drags it, and lets it slip, once for every vibration. A light bow hardly gets hold.",
+   "at": [
+    "studios/acoustics-bowed:17 ac_range(recap)"
+   ]
   },
   {
    "id": "4fc2c85b5f",
@@ -23497,6 +23486,13 @@
    ]
   },
   {
+   "id": "52510f810c",
+   "text": "Raise Drums Attack to between 10 and 35 ms. The snap of each stick gets past before the compressor closes.",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "5256063849",
    "text": "Change four hits of the drum.",
    "at": [
@@ -23610,6 +23606,13 @@
     "tutorials/bigger:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "52c20691c8",
+   "text": "Width turns up whatever differs between left and right. One speaker cannot play that, so a very wide mix loses more on it.",
+   "at": [
+    "studios/prod-space:16 pr_set(recap)"
+   ]
   },
   {
    "id": "52c27db7f9",
@@ -23798,15 +23801,6 @@
    "vars": [
     "spec"
    ]
-  },
-  {
-   "id": "5350ce913d",
-   "text": "Gain staging and balance",
-   "at": [
-    "studios/prod-gain:1 @title",
-    "studios/prod-gain:9 map:title"
-   ],
-   "max": 40
   },
   {
    "id": "5356d18758",
@@ -24415,13 +24409,6 @@
    ]
   },
   {
-   "id": "55282bca10",
-   "text": "Keep master Stereo width between 90 and 130% for an open stage that stays phase-safe.",
-   "at": [
-    "studios/prod-space:16 pr_set(ask)"
-   ]
-  },
-  {
    "id": "553899da4a",
    "text": "The amplifier is clean now. Move the second tone slowly, and listen for a soft low one that goes the other way.",
    "at": [
@@ -24613,6 +24600,20 @@
    ]
   },
   {
+   "id": "55d3c4c427",
+   "text": "Let the hits through",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(goal)"
+   ]
+  },
+  {
+   "id": "55d50a088d",
+   "text": "When two parts share the same range, the louder hides the other. This is called masking.",
+   "at": [
+    "studios/prod-eq:12 pr_set(recap)"
+   ]
+  },
+  {
    "id": "55dc4d57bb",
    "text": "A piano hammer strikes the string once. The sound fades even while you hold the key down. Lower the sustained level to imitate that fade.",
    "at": [
@@ -24654,13 +24655,6 @@
    "text": "Noise in front of every drum: brushes, nearly.",
    "at": [
     "presets/more-machines:53 machine(about)"
-   ]
-  },
-  {
-   "id": "561497e8d0",
-   "text": "Raise Bow above half. The note catches sooner.",
-   "at": [
-    "studios/acoustics-bowed:17 ac_range(ask)"
    ]
   },
   {
@@ -25008,10 +25002,24 @@
    "max": 180
   },
   {
+   "id": "573c2ee1f3",
+   "text": "A mute blocks most of the bell. The low harmonics suffer most, so what is left sounds thin.",
+   "at": [
+    "studios/acoustics-winds:18 ac_range(recap)"
+   ]
+  },
+  {
    "id": "573fc704c0",
    "text": "Brighter",
    "at": [
     "studios/sound-partials:19 setting(goal)"
+   ]
+  },
+  {
+   "id": "5741ce5729",
+   "text": "Clear the lows from the keys",
+   "at": [
+    "studios/prod-eq:12 pr_set(goal)"
    ]
   },
   {
@@ -25044,17 +25052,17 @@
    ]
   },
   {
+   "id": "577d975ebc",
+   "text": "Raise Bow above half. The tone gets firmer and louder.",
+   "at": [
+    "studios/acoustics-bowed:17 ac_range(ask)"
+   ]
+  },
+  {
    "id": "578e6dad8d",
    "text": "RANGE",
    "at": [
     "libraries/euro-control:133 att(label)"
-   ]
-  },
-  {
-   "id": "5796ddc53b",
-   "text": "Higher ratios clamp louder peaks harder. Mild ratios (2:1–4:1) control dynamics transparently; higher ratios add character.",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(recap)"
    ]
   },
   {
@@ -25337,6 +25345,13 @@
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 f1 f1 f2^ f1 ~ f1! ab1 f1 c2 f1 f2^ f1 ~ c2 f1! ab1 g1 g1 g2^ g1 ~ g1! b1 g1 d2 g1 g2^ g1 ~ d2 g1! bb1",
    "at": [
     "courses/bass:170 bassline(text)"
+   ]
+  },
+  {
+   "id": "5886b1b206",
+   "text": "The nearer the bow is to the bridge, the wider the string swings at the same bow speed. It needs a firmer bow there too, and right at the bridge it is called sul ponticello.",
+   "at": [
+    "studios/acoustics-bowed:15 ac_range(recap)"
    ]
   },
   {
@@ -25626,13 +25641,6 @@
     "racks/orrery-gossamer:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "59a5614455",
-   "text": "The pitch comes from the vocal folds, the vowel from the throat and mouth. They change separately.",
-   "at": [
-    "studios/acoustics-formants:18 ac_compare(recap)"
-   ]
   },
   {
    "id": "59a74a9412",
@@ -26517,6 +26525,13 @@
    ]
   },
   {
+   "id": "5c788415ed",
+   "text": "Hard blowing steepens the wave inside the tube, and a steep wave is full of high harmonics.",
+   "at": [
+    "studios/acoustics-winds:16 ac_range(recap)"
+   ]
+  },
+  {
    "id": "5c7e3aec1f",
    "text": "Swarm",
    "at": [
@@ -26581,13 +26596,6 @@
    "text": "The metres in use repeat a foot, or two feet in turn. Say yours aloud: is there something that comes back?",
    "at": [
     "studios/words-aruz:17 writing(recap)"
-   ]
-  },
-  {
-   "id": "5ccae5b263",
-   "text": "The player is part of the instrument: breath, lip and tongue all change the tube.",
-   "at": [
-    "studios/acoustics-winds:20 ac_explore(recap)"
    ]
   },
   {
@@ -27905,13 +27913,6 @@
    ]
   },
   {
-   "id": "6121e241c8",
-   "text": "Dip boxy mids on bass",
-   "at": [
-    "studios/prod-eq:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "61294f62dc",
    "text": "Three even hits in the time of two: the crossing at the root of much West and Central African music, and of the hemiola in Europe.",
    "at": [
@@ -28094,13 +28095,6 @@
    ]
   },
   {
-   "id": "61b3b5d591",
-   "text": "Away from the bridge the bow loses its hold. Over the fingerboard it is called sul tasto, and it sounds soft and distant.",
-   "at": [
-    "studios/acoustics-bowed:16 ac_range(recap)"
-   ]
-  },
-  {
    "id": "61b8adf499",
    "text": "Sextant Toy Clavier",
    "at": [
@@ -28178,13 +28172,6 @@
    "text": "Leave breathing space",
    "at": [
     "studios/melody:39 tunestep(goal)"
-   ]
-  },
-  {
-   "id": "61da62e162",
-   "text": "Deep bass centered in mono sums cleanly on club rigs, vinyl, and phone speakers with maximum headroom.",
-   "at": [
-    "studios/prod-space:13 pr_set(recap)"
    ]
   },
   {
@@ -28278,6 +28265,13 @@
    ]
   },
   {
+   "id": "6230b9c3e2",
+   "text": "This is one gentle compressor on the whole mix. Since all the parts move together, they sound more like one band.",
+   "at": [
+    "studios/prod-master:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "62340dc315",
    "text": "Make it louder on the right, by 6 dB or more.",
    "at": [
@@ -28363,7 +28357,7 @@
    "id": "6270a19908",
    "text": "Keep your mix",
    "at": [
-    "libraries/production:62 map:goal"
+    "libraries/production:52 map:goal"
    ]
   },
   {
@@ -28478,13 +28472,6 @@
    "text": "Tie Repeats",
    "at": [
     "libraries/transform-lanes:54 map:title"
-   ]
-  },
-  {
-   "id": "62c427700a",
-   "text": "Keys are crowding the bass. Pull Keys EQ low down to between 20 and 45 (-10 to -4 dB).",
-   "at": [
-    "studios/prod-eq:12 pr_set(ask)"
    ]
   },
   {
@@ -29029,6 +29016,14 @@
    ]
   },
   {
+   "id": "649ac2fdfc",
+   "text": "Hear it on one speaker",
+   "at": [
+    "studios/prod-master:15 pr_mono(goal)",
+    "studios/prod-space:17 pr_mono(goal)"
+   ]
+  },
+  {
    "id": "649fa04ec9",
    "text": "The same two notes",
    "at": [
@@ -29211,13 +29206,6 @@
    "text": "Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them.",
    "at": [
     "libraries/euro-tools:94 @module about"
-   ]
-  },
-  {
-   "id": "651ad3aed5",
-   "text": "Pan keys to one side",
-   "at": [
-    "studios/prod-space:12 pr_set(goal)"
    ]
   },
   {
@@ -29739,13 +29727,6 @@
    ]
   },
   {
-   "id": "669f80e480",
-   "text": "Keep your bowed string.",
-   "at": [
-    "studios/acoustics-bowed:21 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "66aa2c278c",
    "text": "Diamonds",
    "at": [
@@ -29910,6 +29891,14 @@
    ]
   },
   {
+   "id": "67320b7d0c",
+   "text": "Left and right, near and far, and what is left on one speaker",
+   "at": [
+    "studios/prod-space:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "673629aba5",
    "text": "The mute a third of the way in: short, round notes for fast figures.",
    "at": [
@@ -29968,13 +29957,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "675de63453",
-   "text": "Good EQ solves frequency masking by carving space first, then making gentle musical boosts.",
-   "at": [
-    "studios/prod-eq:18 pr_keep(recap)"
    ]
   },
   {
@@ -30381,6 +30363,13 @@
    "max": 40
   },
   {
+   "id": "68f9423cfd",
+   "text": "Every key is held down. Raise Decay above three quarters, and the chord builds up.",
+   "at": [
+    "studios/acoustics-struck:17 ac_range(ask)"
+   ]
+  },
+  {
    "id": "68fae7a163",
    "text": "One note ahead",
    "at": [
@@ -30542,6 +30531,13 @@
    ]
   },
   {
+   "id": "6976c89034",
+   "text": "The balance of the faders does most of the work in a mix. What comes after is finer.",
+   "at": [
+    "studios/prod-gain:17 pr_keep(recap)"
+   ]
+  },
+  {
    "id": "6979baa61d",
    "text": "Taproot Clock",
    "at": [
@@ -30593,6 +30589,15 @@
    "at": [
     "instruments/wind-harp:8 knob(tip)"
    ]
+  },
+  {
+   "id": "699fd1b32f",
+   "text": "Space, stereo and depth",
+   "at": [
+    "studios/prod-space:1 @title",
+    "studios/prod-space:9 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "69a501ef40",
@@ -31842,6 +31847,15 @@
    ]
   },
   {
+   "id": "6e268e3ac4",
+   "text": "Gain and balance",
+   "at": [
+    "studios/prod-gain:1 @title",
+    "studios/prod-gain:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6e28bf1a54",
    "text": "Compare the long C with the short B♭ just after it. If the attack takes too long, that B♭ ends before it gets bright.",
    "at": [
@@ -31962,13 +31976,6 @@
    "text": "Flip the voice",
    "at": [
     "studios/melody-ornaments:14 gracing(goal)"
-   ]
-  },
-  {
-   "id": "6e8f77ad2f",
-   "text": "Toggle Bypass A/B at least twice. Listen critically to whether the mix actually sounds clearer with EQ engaged.",
-   "at": [
-    "studios/prod-eq:17 pr_ab(ask)"
    ]
   },
   {
@@ -32126,13 +32133,6 @@
     "racks/chandelier:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "6ef89b38e8",
-   "text": "Soloing confirms what a track actually contributes, while judging level always happens in context with the whole mix.",
-   "at": [
-    "studios/prod-gain:16 pr_solo(recap)"
-   ]
   },
   {
    "id": "6f0a4f3424",
@@ -32948,6 +32948,13 @@
    ]
   },
   {
+   "id": "717d6f2019",
+   "text": "Raise Speed above 85 percent. In the middle, the bow stands still.",
+   "at": [
+    "studios/acoustics-bowed:18 ac_range(ask)"
+   ]
+  },
+  {
    "id": "717f0f340d",
    "text": "All three parts share their patterns. We’ll need separate ones for the break in Verse 2.",
    "at": [
@@ -33039,13 +33046,6 @@
     "racks/tandem-tunnel:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "71ce31fbb7",
-   "text": "Moderate stereo widening adds air, while extreme widening causes hollow phase cancellation when folded to mono.",
-   "at": [
-    "studios/prod-space:16 pr_set(recap)"
-   ]
   },
   {
    "id": "71d1df362a",
@@ -33210,13 +33210,6 @@
    "text": "Three in eight",
    "at": [
     "studios/chance-even:11 counting(goal)"
-   ]
-  },
-  {
-   "id": "7235471332",
-   "text": "Raise Open above three quarters. The other strings answer.",
-   "at": [
-    "studios/acoustics-bowed:19 ac_range(ask)"
    ]
   },
   {
@@ -33415,13 +33408,6 @@
    "max": 180
   },
   {
-   "id": "733e3ebe12",
-   "text": "Keep your finished master.",
-   "at": [
-    "studios/prod-master:17 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "7356f1fee0",
    "text": "Put the player where you want. Change two things.",
    "at": [
@@ -33450,13 +33436,6 @@
     "theory/kirnberger-3:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "7369c70413",
-   "text": "Keep this balanced starting mix.",
-   "at": [
-    "studios/prod-gain:17 pr_keep(ask)"
-   ]
   },
   {
    "id": "737188587f",
@@ -33536,13 +33515,6 @@
     "theory/darbari:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "73a8294089",
-   "text": "Leaving about 1 dB below zero protects against inter-sample clipping when audio is encoded to AAC, MP3, or streamed.",
-   "at": [
-    "studios/prod-master:14 pr_set(recap)"
-   ]
   },
   {
    "id": "73b2381edb",
@@ -33735,13 +33707,6 @@
     "studios/melody-phrase:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "7459808ea7",
-   "text": "Push keys back with reverb",
-   "at": [
-    "studios/prod-space:14 pr_set(goal)"
-   ]
   },
   {
    "id": "745e9fb944",
@@ -33953,6 +33918,13 @@
    "text": "In between",
    "at": [
     "studios/voices-kotekan:19 singing(goal)"
+   ]
+  },
+  {
+   "id": "7538a38c3d",
+   "text": "Pull Drums Threshold down to between −39 and −27 dB. Every hit that rises above that line is turned down.",
+   "at": [
+    "studios/prod-dynamics:12 pr_set(ask)"
    ]
   },
   {
@@ -34462,6 +34434,13 @@
    ]
   },
   {
+   "id": "76cc314ff7",
+   "text": "A hard mallet bounces off quickly. A short blow wakes the high partials, the many tones above the note.",
+   "at": [
+    "studios/acoustics-struck:15 ac_range(recap)"
+   ]
+  },
+  {
    "id": "76cdac9309",
    "text": "Lydian: a major scale with a high fourth.",
    "at": [
@@ -34678,13 +34657,6 @@
    ]
   },
   {
-   "id": "77919db077",
-   "text": "The hair grips the string, drags it, and lets it slip, once for every vibration. A light bow takes longer to get hold.",
-   "at": [
-    "studios/acoustics-bowed:17 ac_range(recap)"
-   ]
-  },
-  {
    "id": "7793ff047b",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight diamonds.",
    "at": [
@@ -34895,13 +34867,6 @@
    "text": "The page says 1 = C or 1 = E at the top, and the rest stays. Rousseau, in 1742, offered France a system of numbers for just this.",
    "at": [
     "studios/writing-numbers:16 moved(recap)"
-   ]
-  },
-  {
-   "id": "785533cb98",
-   "text": "Seat the bass under kick",
-   "at": [
-    "studios/prod-gain:13 pr_set(goal)"
    ]
   },
   {
@@ -35256,14 +35221,6 @@
    "max": 40
   },
   {
-   "id": "79764c7ae0",
-   "text": "Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check",
-   "at": [
-    "studios/prod-master:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "799a07f6e5",
    "text": "Bayati",
    "at": [
@@ -35278,6 +35235,13 @@
     "racks/roundelay-spindle:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "79a2d920e5",
+   "text": "Every note is many tones at once, its harmonics. A clarinet is shut at the reed, so its low notes favour the 1st, 3rd and 5th, and that sounds hollow.",
+   "at": [
+    "studios/acoustics-winds:15 ac_compare(recap)"
+   ]
   },
   {
    "id": "79a777334d",
@@ -35299,13 +35263,6 @@
    "text": "Four beats a turn out of the chimney.",
    "at": [
     "presets/wild:180 sound(about)"
-   ]
-  },
-  {
-   "id": "79b3e6439b",
-   "text": "Add gentle lead presence",
-   "at": [
-    "studios/prod-eq:15 pr_set(goal)"
    ]
   },
   {
@@ -35610,13 +35567,6 @@
     "lines/samba:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "7b098f9277",
-   "text": "Lower Drums Threshold between 35 and 55 so only the louder snare and kick peaks cross the knee.",
-   "at": [
-    "studios/prod-dynamics:12 pr_set(ask)"
-   ]
   },
   {
    "id": "7b0b7a6058",
@@ -36272,6 +36222,13 @@
    ]
   },
   {
+   "id": "7d13720237",
+   "text": "Press Add to my song to use this choir in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-formants:20 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "7d196b86e7",
    "text": "Now give the stranger a page with lines.",
    "at": [
@@ -36366,13 +36323,6 @@
    "text": "Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of",
    "at": [
     "libraries/euro-voices:104 @module about"
-   ]
-  },
-  {
-   "id": "7d839739ce",
-   "text": "A clarinet is shut at the reed, so its low notes favour odd harmonics. The others give the whole series.",
-   "at": [
-    "studios/acoustics-winds:15 ac_compare(recap)"
    ]
   },
   {
@@ -36797,6 +36747,13 @@
    ]
   },
   {
+   "id": "7ee356e28e",
+   "text": "The bow feeds the string without a break, so a bowed note can last, and grow.",
+   "at": [
+    "studios/acoustics-bowed:22 ac_keep(recap)"
+   ]
+  },
+  {
    "id": "7ee664155f",
    "text": "One long note, cut from above and tapped from below. Pipers cannot stop their sound, so this is how they part it.",
    "at": [
@@ -36978,6 +36935,13 @@
    "text": "Build a rondo",
    "at": [
     "studios/form-rondo:13 ordering(goal)"
+   ]
+  },
+  {
+   "id": "7fc1530542",
+   "text": "Warm the drums",
+   "at": [
+    "studios/prod-master:12 pr_set(goal)"
    ]
   },
   {
@@ -37712,6 +37676,13 @@
    "max": 40
   },
   {
+   "id": "827e9b520f",
+   "text": "Raise Keys Reverb send to between 40 and 65%. The chords move further into the room, and it answers from both sides.",
+   "at": [
+    "studios/prod-space:14 pr_set(ask)"
+   ]
+  },
+  {
    "id": "82810cb971",
    "text": "Square",
    "at": [
@@ -37784,14 +37755,6 @@
    "at": [
     "studios/voices-bulgaria:14 shifting(recap)"
    ]
-  },
-  {
-   "id": "82bf754bdf",
-   "text": "What the hammer does, how long things ring, and why a bell sounds out of tune",
-   "at": [
-    "studios/acoustics-struck:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "82c22165ee",
@@ -38214,13 +38177,6 @@
    ]
   },
   {
-   "id": "846bbbe1c8",
-   "text": "Raise Speed above 85 percent. Halfway, the bow stands still.",
-   "at": [
-    "studios/acoustics-bowed:18 ac_range(ask)"
-   ]
-  },
-  {
    "id": "846ff5b5dc",
    "text": "Johann Sebastian Bach wrote it around 1720, and one player holds a bass and a tune. Players in Uganda do it with two on one xylophone.",
    "at": [
@@ -38365,13 +38321,6 @@
     "wipes/116-polygon:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "850dc6ce9f",
-   "text": "Warm drive on drums",
-   "at": [
-    "studios/prod-master:12 pr_set(goal)"
-   ]
   },
   {
    "id": "851362d2d7",
@@ -39144,13 +39093,6 @@
    "text": "Your lead",
    "at": [
     "studios/voices-bulgaria:16 composing(goal)"
-   ]
-  },
-  {
-   "id": "87b05e924f",
-   "text": "Check the bass alone",
-   "at": [
-    "studios/prod-gain:16 pr_solo(goal)"
    ]
   },
   {
@@ -40228,14 +40170,6 @@
    ]
   },
   {
-   "id": "8b64f2fe80",
-   "text": "Headroom, foundation balance, and avoiding clipping before reaching for EQ or compression",
-   "at": [
-    "studios/prod-gain:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8b73de7eb0",
    "text": "SYNTH DROP LAB",
    "at": [
@@ -40930,13 +40864,6 @@
    "max": 14
   },
   {
-   "id": "8d9dca1b45",
-   "text": "A mix that reads cleanly while quiet usually translates far better across headphones, laptops, and clubs.",
-   "at": [
-    "studios/prod-gain:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "8d9ee41228",
    "text": "Bar 3 has a G chord. Keeping either the rhythm or the pitches gives you something to recognise when the other changes.",
    "at": [
@@ -41177,6 +41104,13 @@
    "text": "The low drawbars with a click at the front.",
    "at": [
     "presets/keys:359 map:about"
+   ]
+  },
+  {
+   "id": "8e79924638",
+   "text": "Bring Drums Ratio down to between 2:1 and 4:1. At 4:1, a hit 4 dB over the line comes out 1 dB over it.",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(ask)"
    ]
   },
   {
@@ -41451,13 +41385,6 @@
    "text": "Choose Kopanitsa. The slow step is in the middle: 2, 2, 3, 2, 2.",
    "at": [
     "studios/rhythm-aksak:15 changing(ask)"
-   ]
-  },
-  {
-   "id": "8f66ffdbab",
-   "text": "Raise Size above three quarters. The singers seem smaller, on the same notes.",
-   "at": [
-    "studios/acoustics-formants:16 ac_range(ask)"
    ]
   },
   {
@@ -41935,6 +41862,13 @@
    ]
   },
   {
+   "id": "90d5889b3e",
+   "text": "If the tune is easy to follow when it is quiet, the balance works. Turn your speakers down now and then to check.",
+   "at": [
+    "studios/prod-gain:15 pr_set(recap)"
+   ]
+  },
+  {
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
@@ -42015,13 +41949,6 @@
     "studios/voices-georgia:13 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "912448cd31",
-   "text": "Add subtle Drive on Drums (between 12 and 32%) to gently round peaks and add harmonic weight.",
-   "at": [
-    "studios/prod-master:12 pr_set(ask)"
-   ]
   },
   {
    "id": "913168c0dd",
@@ -42118,6 +42045,15 @@
    "max": 40
   },
   {
+   "id": "9178729a98",
+   "text": "Hear it with and without",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(goal)",
+    "studios/prod-eq:17 pr_ab(goal)",
+    "studios/prod-master:16 pr_ab(goal)"
+   ]
+  },
+  {
    "id": "917ae402e9",
    "text": "Strings on a deep bowl, no frets.",
    "at": [
@@ -42154,6 +42090,14 @@
    "at": [
     "presets/guitar:515 map:about"
    ]
+  },
+  {
+   "id": "9190a65c80",
+   "text": "Two parts in the same range hide each other: cut one, then lift the other",
+   "at": [
+    "studios/prod-eq:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "919dfd10e7",
@@ -42197,13 +42141,6 @@
    "text": "This noise is narrow, and you hear the beeps. Widen it until they are gone.",
    "at": [
     "studios/sound-masking:13 setting(ask)"
-   ]
-  },
-  {
-   "id": "91cac211b4",
-   "text": "Subtractive EQ cuts overlapping resonances before boosting anything else, preserving headroom and clarity.",
-   "at": [
-    "studios/prod-eq:13 pr_set(recap)"
    ]
   },
   {
@@ -42935,6 +42872,13 @@
    "text": "Go on, one note at a time, until you have heard all twelve places. Stay a little at each.",
    "at": [
     "studios/chance-phase:12 trying(ask)"
+   ]
+  },
+  {
+   "id": "942dadb9dd",
+   "text": "Press Bypass A/B twice: once to hear the mix without your EQ, once to bring it back.",
+   "at": [
+    "studios/prod-eq:17 pr_ab(ask)"
    ]
   },
   {
@@ -43917,6 +43861,13 @@
    "max": 40
   },
   {
+   "id": "978406ffa0",
+   "text": "Compression should steady a beat, not flatten it. If the drums sound dull with it, raise the threshold.",
+   "at": [
+    "studios/prod-dynamics:16 pr_ab(recap)"
+   ]
+  },
+  {
    "id": "978853789f",
    "text": "Go back to Tintal, and change four strokes.",
    "at": [
@@ -44092,13 +44043,6 @@
    "at": [
     "libraries/step-compose:9 map:title",
     "studios/acid-line:17 voicepart(label)"
-   ]
-  },
-  {
-   "id": "9825fdf891",
-   "text": "Hard blowing steepens the wave inside the tube, and a steep wave is full of high partials.",
-   "at": [
-    "studios/acoustics-winds:16 ac_range(recap)"
    ]
   },
   {
@@ -44306,6 +44250,13 @@
    ]
   },
   {
+   "id": "98b1482707",
+   "text": "The lead is lost in the hall. Pull Lead Reverb send down to between 14 and 32%.",
+   "at": [
+    "studios/prod-space:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "98b8f477c5",
    "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
    "at": [
@@ -44363,6 +44314,13 @@
     "wipes/136-clover:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "98df6826d4",
+   "text": "Push the keys back",
+   "at": [
+    "studios/prod-space:14 pr_set(goal)"
+   ]
   },
   {
    "id": "98e96c1070",
@@ -44513,6 +44471,13 @@
    ]
   },
   {
+   "id": "995832cd74",
+   "text": "Pull Bass EQ mid down to between −8 and −3 dB. The bass keeps its depth and gives up some room above it.",
+   "at": [
+    "studios/prod-eq:13 pr_set(ask)"
+   ]
+  },
+  {
    "id": "99591fdee4",
    "text": "You’ve set the starting position. The end is still in the middle, so the circle moves to the right.",
    "at": [
@@ -44602,13 +44567,6 @@
    ],
    "vars": [
     "n"
-   ]
-  },
-  {
-   "id": "999d97c9be",
-   "text": "Close to the bridge the high partials come out. Players call it sul ponticello.",
-   "at": [
-    "studios/acoustics-bowed:15 ac_range(recap)"
    ]
   },
   {
@@ -44733,6 +44691,13 @@
     "theory/ladrang:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9a365ea6e4",
+   "text": "Keep the bass in the middle",
+   "at": [
+    "studios/prod-space:13 pr_set(goal)"
+   ]
   },
   {
    "id": "9a40a4114a",
@@ -45060,6 +45025,13 @@
    "at": [
     "presets/models:48 map:about",
     "presets/keys:609 map:about"
+   ]
+  },
+  {
+   "id": "9b09e1ed98",
+   "text": "Raise Bus glue to between 18 and 42%. When a drum hits, everything else dips slightly with it.",
+   "at": [
+    "studios/prod-master:13 pr_set(ask)"
    ]
   },
   {
@@ -45557,6 +45529,13 @@
    ]
   },
   {
+   "id": "9d1a955ffc",
+   "text": "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.",
+   "at": [
+    "studios/prod-gain:12 pr_set(recap)"
+   ]
+  },
+  {
    "id": "9d2ba4a62f",
    "text": "One rule for the hand and one for the ear: move one place, repeat nothing.",
    "at": [
@@ -45757,13 +45736,6 @@
    ]
   },
   {
-   "id": "9db60f7272",
-   "text": "The partials of a string line up. The partials of a tube do not, and the ear has to guess its note.",
-   "at": [
-    "studios/acoustics-struck:19 ac_compare(recap)"
-   ]
-  },
-  {
    "id": "9dba637d01",
    "text": "Doubling: more players on one tune, and it becomes a new sound.",
    "at": [
@@ -45940,13 +45912,6 @@
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
     "presets/guitar:541 plucked(about)"
-   ]
-  },
-  {
-   "id": "9e8bf765ee",
-   "text": "Set Keys level between 48 and 62 so chords support the groove instead of masking the lead.",
-   "at": [
-    "studios/prod-gain:14 pr_set(ask)"
    ]
   },
   {
@@ -46485,6 +46450,15 @@
    ]
   },
   {
+   "id": "a075215865",
+   "text": "Finishing the mix",
+   "at": [
+    "studios/prod-master:1 @title",
+    "studios/prod-master:9 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a0758d3713",
    "text": "Hear the oud alone",
    "at": [
@@ -46802,14 +46776,6 @@
    ]
   },
   {
-   "id": "a13fa081ca",
-   "text": "Carve low-mid mud, separate bass and keys, add lead presence, and A/B every move",
-   "at": [
-    "studios/prod-eq:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "a1468cbb48",
    "text": "How much is twice as loud, and what makes a sound go away from you",
    "at": [
@@ -47022,6 +46988,13 @@
     "tutorials/drop:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a20f7a2320",
+   "text": "Finishing is small moves: a little drive, a little glue, and some room at the top.",
+   "at": [
+    "studios/prod-master:17 pr_keep(recap)"
+   ]
   },
   {
    "id": "a21ef7b2e0",
@@ -48196,13 +48169,6 @@
    ]
   },
   {
-   "id": "a5efd7318f",
-   "text": "Healthy gain staging leaves room for later EQ, compression, and bus glue without slamming the master limiter.",
-   "at": [
-    "studios/prod-gain:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "a5f0635dcf",
    "text": "Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR.",
    "at": [
@@ -48382,13 +48348,6 @@
     "theory/abhogi:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a6acc89b9a",
-   "text": "A track that holds together in mono will stay solid on club rigs, phones, and distant rooms.",
-   "at": [
-    "studios/prod-master:15 pr_mono(recap)"
-   ]
   },
   {
    "id": "a6bda86d1a",
@@ -48603,13 +48562,6 @@
    ]
   },
   {
-   "id": "a7813c6a77",
-   "text": "Keep your instrument.",
-   "at": [
-    "studios/acoustics-struck:21 ac_keep(ask)"
-   ]
-  },
-  {
    "id": "a786c72ed1",
    "text": "Upper Turn",
    "at": [
@@ -48621,6 +48573,13 @@
    "text": "Change three places or more, and end on I.",
    "at": [
     "studios/chords-three:17 making(ask)"
+   ]
+  },
+  {
+   "id": "a7919fd10b",
+   "text": "Place the lead",
+   "at": [
+    "studios/prod-gain:15 pr_set(goal)"
    ]
   },
   {
@@ -48661,13 +48620,6 @@
     "theory/parallel-organum:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a7b0bff612",
-   "text": "Set Lead Reverb send between 14 and 32 so it glows in the room without washing out clarity.",
-   "at": [
-    "studios/prod-space:15 pr_set(ask)"
-   ]
   },
   {
    "id": "a7b65f1d37",
@@ -49074,6 +49026,13 @@
    ]
   },
   {
+   "id": "a918a4e65d",
+   "text": "Raise Size above three quarters: up is smaller. The same notes seem to come from smaller singers.",
+   "at": [
+    "studios/acoustics-formants:16 ac_range(ask)"
+   ]
+  },
+  {
    "id": "a91f70df46",
    "text": "A rhythm, then a tune",
    "at": [
@@ -49281,6 +49240,13 @@
    "text": "Hear the rotation",
    "at": [
     "panels/orbit:33 button(label)"
+   ]
+  },
+  {
+   "id": "a9df0697ed",
+   "text": "Low notes take the most power, and two speakers have more than one. Bass on one side also makes a mix lean.",
+   "at": [
+    "studios/prod-space:13 pr_set(recap)"
    ]
   },
   {
@@ -49672,6 +49638,13 @@
    ]
   },
   {
+   "id": "ab6d57a8cb",
+   "text": "A compressor turns the loud notes down, and then the whole part can come up. The low end stays steady under the band.",
+   "at": [
+    "studios/prod-dynamics:15 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ab78234bd5",
    "text": "Walnut Zap",
    "at": [
@@ -49889,13 +49862,6 @@
    "text": "Now the lines overlap, and the sound never stops.",
    "at": [
     "studios/words-lining:15 sliding(recap)"
-   ]
-  },
-  {
-   "id": "ac4c5cb0c6",
-   "text": "Move Place down below a quarter. The cello gets louder, with more edge.",
-   "at": [
-    "studios/acoustics-bowed:15 ac_range(ask)"
    ]
   },
   {
@@ -50540,6 +50506,13 @@
    ]
   },
   {
+   "id": "ae68bd616b",
+   "text": "Kick and bass share the lowest notes. Balance their faders first, before you touch any tone control.",
+   "at": [
+    "studios/prod-gain:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ae746cc96e",
    "text": "Where the mallet meets the head, the middle or near the rim",
    "at": [
@@ -50887,13 +50860,6 @@
    "text": "Find the octave",
    "at": [
     "studios/voices-octaves:12 shifting(goal)"
-   ]
-  },
-  {
-   "id": "af670d4e9b",
-   "text": "Finishing touches should be subtle: clarity, balance, and translation matter far more than sheer loudness.",
-   "at": [
-    "studios/prod-master:16 pr_ab(recap)"
    ]
   },
   {
@@ -51608,6 +51574,13 @@
    ]
   },
   {
+   "id": "b1f1255697",
+   "text": "Ears are keenest between about 2000 and 5000 Hz. Sweeping a strong lift is a quick way to find the spot you want.",
+   "at": [
+    "studios/prod-eq:14 pr_set(recap)"
+   ]
+  },
+  {
    "id": "b1f1f88280",
    "text": "Beats follow tempo. Hertz runs at a constant rate",
    "at": [
@@ -51634,6 +51607,13 @@
    "text": "Start somewhere else",
    "at": [
     "studios/pitch-sevens:12 shifting(goal)"
+   ]
+  },
+  {
+   "id": "b20e06c1a2",
+   "text": "Ease the lift",
+   "at": [
+    "studios/prod-eq:15 pr_set(goal)"
    ]
   },
   {
@@ -53562,13 +53542,6 @@
    ]
   },
   {
-   "id": "b89f418b2e",
-   "text": "Small, broad presence boosts bring a lead forward naturally without making it harsh.",
-   "at": [
-    "studios/prod-eq:15 pr_set(recap)"
-   ]
-  },
-  {
    "id": "b8aac6b8eb",
    "text": "Five bars",
    "at": [
@@ -53623,6 +53596,20 @@
    "text": "Breath across the neck of a bottle: a hollow note and the air around it.",
    "at": [
     "presets/woodwind:185 map:about"
+   ]
+  },
+  {
+   "id": "b8cbfb31d3",
+   "text": "This lifts what lies around 8000 Hz and above: hiss and shimmer more than notes. A little is enough.",
+   "at": [
+    "studios/prod-eq:16 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "b8cfb79a5e",
+   "text": "Press Solo to hear the drums alone. Raise Drums Drive to between 12 and 32%: they get thicker, not louder.",
+   "at": [
+    "studios/prod-master:12 pr_set(ask)"
    ]
   },
   {
@@ -54499,6 +54486,13 @@
    ]
   },
   {
+   "id": "bbbe46305c",
+   "text": "The pitch comes from the vocal folds, which buzz in the throat. The vowel comes from the throat and mouth above them, so each can change alone.",
+   "at": [
+    "studios/acoustics-formants:18 ac_compare(recap)"
+   ]
+  },
+  {
    "id": "bbc0e3df02",
    "text": "A bass from two pipes",
    "at": [
@@ -54913,6 +54907,13 @@
     "loss/tape:16 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "bcee2490f7",
+   "text": "Bring the lead forward",
+   "at": [
+    "studios/prod-space:15 pr_set(goal)"
+   ]
   },
   {
    "id": "bcfb65d79f",
@@ -55945,14 +55946,6 @@
    ]
   },
   {
-   "id": "c0b0d74c9a",
-   "text": "Threshold, ratio, attack transient shaping, and gain-matched A/B listening",
-   "at": [
-    "studios/prod-dynamics:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c0b2f3b350",
    "text": "How strong the wind is",
    "at": [
@@ -55960,17 +55953,17 @@
    ]
   },
   {
-   "id": "c0c5950eae",
-   "text": "Raise Decay above three quarters. The chord builds up.",
-   "at": [
-    "studios/acoustics-struck:17 ac_range(ask)"
-   ]
-  },
-  {
    "id": "c0c852b7f3",
    "text": "sine until another is cabled), both sidebands at once. Jacks in: IN, SHIFT CV (500 Hz a unit), CARRIER.",
    "at": [
     "libraries/west200-shapers:103 @module about"
+   ]
+  },
+  {
+   "id": "c0ccd38418",
+   "text": "Many phones and small speakers play left and right as one. A mix that holds up there holds up almost anywhere.",
+   "at": [
+    "studios/prod-master:15 pr_mono(recap)"
    ]
   },
   {
@@ -56211,15 +56204,6 @@
    ]
   },
   {
-   "id": "c18ac248ae",
-   "text": "Finishing and bus glue",
-   "at": [
-    "studios/prod-master:1 @title",
-    "studios/prod-master:9 map:title"
-   ],
-   "max": 40
-  },
-  {
    "id": "c18efbe27c",
    "text": "Tap the notes of Frère Jacques with the first voice.",
    "at": [
@@ -56325,13 +56309,6 @@
    "text": "A rule spreads the hits now. Ask it for five.",
    "at": [
     "studios/chance-even:12 reaching(ask)"
-   ]
-  },
-  {
-   "id": "c231e6de9c",
-   "text": "Raise Lead EQ high between 72 and 92 to add sparkle and breath above the keys.",
-   "at": [
-    "studios/prod-eq:16 pr_set(ask)"
    ]
   },
   {
@@ -56536,6 +56513,13 @@
    "text": "Not every road is fifths",
    "at": [
     "studios/pitch-twelve:17 choosing(goal)"
+   ]
+  },
+  {
+   "id": "c2da22a004",
+   "text": "Bring Bass Pan to between 10 L and 10 R, so that both speakers share the low notes.",
+   "at": [
+    "studios/prod-space:13 pr_set(ask)"
    ]
   },
   {
@@ -56884,6 +56868,13 @@
     "effects/crusher:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c42c40d951",
+   "text": "Away from the bridge the same bow moves the string only gently. Over the fingerboard it is called sul tasto, and it sounds soft and distant.",
+   "at": [
+    "studios/acoustics-bowed:16 ac_range(recap)"
+   ]
   },
   {
    "id": "c42c53d47b",
@@ -57669,13 +57660,6 @@
    "max": 180
   },
   {
-   "id": "c6d5bbf936",
-   "text": "Always compare processed and unprocessed signals. If bypassing sounds better, pull the boost back.",
-   "at": [
-    "studios/prod-eq:17 pr_ab(recap)"
-   ]
-  },
-  {
    "id": "c6e40225b3",
    "text": "Find a walk you like. Then move two notes where you want them.",
    "at": [
@@ -58053,13 +58037,6 @@
    ]
   },
   {
-   "id": "c8063b5fbd",
-   "text": "Press Check Mono to hear how your panned mix folds down to a single speaker. Verify the lead and snare stay clear.",
-   "at": [
-    "studios/prod-space:17 pr_mono(ask)"
-   ]
-  },
-  {
    "id": "c808cdf2a6",
    "text": "HUNDRED 110 GATE",
    "at": [
@@ -58209,20 +58186,6 @@
    "at": [
     "studios/chance-walk:14 reaching(play)",
     "studios/chance-walk:17 counting(play)"
-   ]
-  },
-  {
-   "id": "c8786e516a",
-   "text": "Threshold chooses what is caught, ratio chooses how firmly, and attack shapes whether transients punch or recede.",
-   "at": [
-    "studios/prod-dynamics:17 pr_keep(recap)"
-   ]
-  },
-  {
-   "id": "c879d1a707",
-   "text": "The drums are pinned loud. Bring Drums level down between 70 and 82 to leave headroom.",
-   "at": [
-    "studios/prod-gain:12 pr_set(ask)"
    ]
   },
   {
@@ -58801,6 +58764,13 @@
    ]
   },
   {
+   "id": "ca3d3a97a4",
+   "text": "Turning a mix into an MP3 or a stream can push its peaks up a little. About 1 dB of room keeps them from clipping, which is a harsh crackle.",
+   "at": [
+    "studios/prod-master:14 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ca3d5778d0",
    "text": "A log, struck with a stick. High keys are shorter logs.",
    "at": [
@@ -59053,6 +59023,13 @@
    "text": "A wah that shuts as you play harder.",
    "at": [
     "presets/inserts:495 map:about"
+   ]
+  },
+  {
+   "id": "cb2feacfc1",
+   "text": "Set Mute between 25 and 45 percent. The trumpet goes quiet and thin.",
+   "at": [
+    "studios/acoustics-winds:18 ac_range(ask)"
    ]
   },
   {
@@ -59366,13 +59343,6 @@
    "max": 40
   },
   {
-   "id": "cc60670255",
-   "text": "Keep your spatial stage.",
-   "at": [
-    "studios/prod-space:18 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "cc6a7093f1",
    "text": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens.",
    "at": [
@@ -59424,6 +59394,13 @@
     "wipes/25-spiral:1 @title"
    ],
    "max": 16
+  },
+  {
+   "id": "cca958727a",
+   "text": "Ears soon get used to any change. If the mix is better without your EQ, take some of it off.",
+   "at": [
+    "studios/prod-eq:17 pr_ab(recap)"
+   ]
   },
   {
    "id": "ccacdd2c4f",
@@ -59523,13 +59500,6 @@
    "max": 40
   },
   {
-   "id": "ccf0707f2f",
-   "text": "Slow attack preserves sharp drum transients and punch; fast attack tames spikes and pushes sounds further back in the mix.",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "ccf2c61ae0",
    "text": "Knobs: LEVEL 1 to LEVEL 16.",
    "at": [
@@ -59623,13 +59593,6 @@
    "text": "Lay the opening, then the higher one.",
    "at": [
     "studios/melody-gusheh:13 laying(ask)"
-   ]
-  },
-  {
-   "id": "cd5dd05b5d",
-   "text": "A mute blocks most of the bell. The low partials suffer most, so what is left sounds thin.",
-   "at": [
-    "studios/acoustics-winds:18 ac_range(recap)"
    ]
   },
   {
@@ -59769,13 +59732,6 @@
    "text": "More rhymes",
    "at": [
     "studios/words-flow:14 choosing(goal)"
-   ]
-  },
-  {
-   "id": "cdd5513eaa",
-   "text": "Kick and bass share the bottom octaves; balancing their levels first often solves muddiness without needing heavy EQ.",
-   "at": [
-    "studios/prod-gain:13 pr_set(recap)"
    ]
   },
   {
@@ -60088,6 +60044,13 @@
    ]
   },
   {
+   "id": "cee6b877d3",
+   "text": "Choose a ratio",
+   "at": [
+    "studios/prod-dynamics:13 pr_set(goal)"
+   ]
+  },
+  {
    "id": "cef1749efa",
    "text": "Listen for the whistle bending its notes: the player tips it in his mouth and covers half the hole",
    "at": [
@@ -60116,6 +60079,13 @@
     "studios/melody-jins:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cefeb1a577",
+   "text": "Open the top",
+   "at": [
+    "studios/prod-eq:16 pr_set(goal)"
+   ]
   },
   {
    "id": "cf02256147",
@@ -60413,13 +60383,6 @@
    ]
   },
   {
-   "id": "cfe3dc0cea",
-   "text": "Gentle saturation adds upper harmonics that make drums feel bigger and denser without raising peak meter readings.",
-   "at": [
-    "studios/prod-master:12 pr_set(recap)"
-   ]
-  },
-  {
    "id": "cfe8eb7bb2",
    "text": "EURO BAR",
    "at": [
@@ -60438,6 +60401,13 @@
    "text": "Your ear may want to follow the three. Staying with the two is the skill.",
    "at": [
     "studios/rhythm-three-two:13 tapping(recap)"
+   ]
+  },
+  {
+   "id": "cfed1ff65a",
+   "text": "Threshold chooses what is caught, ratio how firmly, and attack how soon.",
+   "at": [
+    "studios/prod-dynamics:17 pr_keep(recap)"
    ]
   },
   {
@@ -60954,13 +60924,6 @@
    "text": "Add your eight bars to your song.",
    "at": [
     "studios/chords-one:17 keeping(ask)"
-   ]
-  },
-  {
-   "id": "d1c5c91747",
-   "text": "Let transients breathe",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(goal)"
    ]
   },
   {
@@ -61623,6 +61586,13 @@
    ]
   },
   {
+   "id": "d41d032785",
+   "text": "Bring Lead Level to between 70 and 82. You should still follow the tune with your speakers turned down.",
+   "at": [
+    "studios/prod-gain:15 pr_set(ask)"
+   ]
+  },
+  {
    "id": "d41f56cea1",
    "text": "Release",
    "at": [
@@ -62017,13 +61987,6 @@
    "text": "A dot above is an octave up, and a dot below an octave down.",
    "at": [
     "studios/writing-numbers:14 changed(recap)"
-   ]
-  },
-  {
-   "id": "d558e31b84",
-   "text": "Sweep the mid frequency",
-   "at": [
-    "studios/prod-eq:14 pr_set(goal)"
    ]
   },
   {
@@ -62425,6 +62388,20 @@
    ]
   },
   {
+   "id": "d68388ed4f",
+   "text": "Thin the middle of the bass",
+   "at": [
+    "studios/prod-eq:13 pr_set(goal)"
+   ]
+  },
+  {
+   "id": "d68bea24c1",
+   "text": "Move Place down below a quarter. The cello gets much louder.",
+   "at": [
+    "studios/acoustics-bowed:15 ac_range(ask)"
+   ]
+  },
+  {
    "id": "d6963eda6a",
    "text": "Each group starts one note higher. Students practise patterns like this for years.",
    "at": [
@@ -62641,13 +62618,6 @@
    "text": "Now choose Kotekan empat.",
    "at": [
     "studios/voices-kotekan:23 choosing(ask)"
-   ]
-  },
-  {
-   "id": "d777e02ef1",
-   "text": "Set Mute between a quarter and 45 percent. The trumpet goes quiet and thin.",
-   "at": [
-    "studios/acoustics-winds:18 ac_range(ask)"
    ]
   },
   {
@@ -63744,13 +63714,6 @@
    ]
   },
   {
-   "id": "db26219411",
-   "text": "Every mix needs foreground, midground, and background layers. Chords usually serve best in the midground.",
-   "at": [
-    "studios/prod-gain:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "db274bb6dc",
    "text": "Hammer, strings and soundboard.",
    "at": [
@@ -63812,13 +63775,6 @@
    "text": "A longer wait makes a bigger drop, up to a point. You heard where that point is.",
    "at": [
     "studios/form-drop:14 ordering(recap)"
-   ]
-  },
-  {
-   "id": "db6032127c",
-   "text": "Set a safe limiter ceiling",
-   "at": [
-    "studios/prod-master:14 pr_set(goal)"
    ]
   },
   {
@@ -64299,13 +64255,6 @@
    ]
   },
   {
-   "id": "dcc83e2908",
-   "text": "Choose a musical ratio",
-   "at": [
-    "studios/prod-dynamics:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "dcd52570a9",
    "text": "UNCERTAINTY",
    "at": [
@@ -64473,13 +64422,6 @@
    "text": "The order is the performer's, within what the teacher handed on.",
    "at": [
     "studios/melody-gusheh:17 making(recap)"
-   ]
-  },
-  {
-   "id": "dd6ba71be9",
-   "text": "Raise master Bus glue between 18 and 42% so all four tracks breathe slightly together.",
-   "at": [
-    "studios/prod-master:13 pr_set(ask)"
    ]
   },
   {
@@ -64757,6 +64699,13 @@
    "text": "Transform",
    "at": [
     "panels/transforms:8 choice(label)"
+   ]
+  },
+  {
+   "id": "dea63ee77e",
+   "text": "Find the place with a strong lift, then keep only a little of it. If it tires your ears, take off more.",
+   "at": [
+    "studios/prod-eq:15 pr_set(recap)"
    ]
   },
   {
@@ -65097,6 +65046,14 @@
    ]
   },
   {
+   "id": "dfe08f7d5d",
+   "text": "A little drive, a little glue, a limiter at the end, and two last checks",
+   "at": [
+    "studios/prod-master:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dfe21873b4",
    "text": "follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES.",
    "at": [
@@ -65303,6 +65260,20 @@
    ]
   },
   {
+   "id": "e07c6e0d99",
+   "text": "Hear the bass alone",
+   "at": [
+    "studios/prod-gain:16 pr_solo(goal)"
+   ]
+  },
+  {
+   "id": "e07d9820c0",
+   "text": "Press Add to my song to use this guitar in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-strings:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -65411,10 +65382,10 @@
    ]
   },
   {
-   "id": "e0cc03a616",
-   "text": "Bring Bass Pan near center (between -10 and 10) so both speakers share the low-end energy evenly.",
+   "id": "e0dc930dfe",
+   "text": "The left hand of the keys crowds the bass. Pull Keys EQ low down to between −10 and −4 dB.",
    "at": [
-    "studios/prod-space:13 pr_set(ask)"
+    "studios/prod-eq:12 pr_set(ask)"
    ]
   },
   {
@@ -65437,13 +65408,6 @@
    "text": "Write the last line",
    "at": [
     "studios/chords-twelve:14 filling(goal)"
-   ]
-  },
-  {
-   "id": "e0fdba949b",
-   "text": "Light mix-bus compression ties separate instruments into a single cohesive record.",
-   "at": [
-    "studios/prod-master:13 pr_set(recap)"
    ]
   },
   {
@@ -65539,6 +65503,13 @@
    "text": "One of them alone",
    "at": [
     "studios/colour-klang:13 leaving_only(goal)"
+   ]
+  },
+  {
+   "id": "e14a1bf425",
+   "text": "With less reverb than the chords, the lead stands in front of them. A little keeps it in the same room.",
+   "at": [
+    "studios/prod-space:15 pr_set(recap)"
    ]
   },
   {
@@ -65815,13 +65786,6 @@
    ]
   },
   {
-   "id": "e24b12b29f",
-   "text": "Lift Lead EQ mid between 74 and 92 (+2 to +6.5 dB) so the melody steps gently forward.",
-   "at": [
-    "studios/prod-eq:15 pr_set(ask)"
-   ]
-  },
-  {
    "id": "e24b4fb193",
    "text": "THE MOTIONS",
    "at": [
@@ -65894,13 +65858,6 @@
    ]
   },
   {
-   "id": "e26d21b410",
-   "text": "Place the lead clearly",
-   "at": [
-    "studios/prod-gain:15 pr_set(goal)"
-   ]
-  },
-  {
    "id": "e271715249",
    "text": "Crash cymbal morphing into modal bell.",
    "at": [
@@ -65920,6 +65877,14 @@
    "at": [
     "studios/chords-leading:13 landing(recap)"
    ]
+  },
+  {
+   "id": "e299c28612",
+   "text": "What a compressor does: which notes it catches, how firmly, and how soon",
+   "at": [
+    "studios/prod-dynamics:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e29a35cef3",
@@ -66009,6 +65974,13 @@
    "text": "All alike",
    "at": [
     "studios/writing-shape:16 choice(label)"
+   ]
+  },
+  {
+   "id": "e2da8abdcf",
+   "text": "Seat the bass under the kick",
+   "at": [
+    "studios/prod-gain:13 pr_set(goal)"
    ]
   },
   {
@@ -66149,13 +66121,6 @@
    "max": 40
   },
   {
-   "id": "e35508ba89",
-   "text": "Solo Bass briefly to hear its fundamental level cleanly, then unsolo to return to the full mix.",
-   "at": [
-    "studios/prod-gain:16 pr_solo(ask)"
-   ]
-  },
-  {
    "id": "e35a1a68b1",
    "text": "Sa'idi",
    "at": [
@@ -66257,6 +66222,13 @@
    ]
   },
   {
+   "id": "e3b7676dc5",
+   "text": "Press Add to my song to use this flute in your own music, or leave it here.",
+   "at": [
+    "studios/acoustics-winds:21 ac_keep(ask)"
+   ]
+  },
+  {
    "id": "e3b8c2fdf6",
    "text": "Near and far",
    "at": [
@@ -66290,6 +66262,13 @@
    "text": "The build promised something, and it did not come. The drop needs the bass.",
    "at": [
     "studios/form-drop:13 layering(recap)"
+   ]
+  },
+  {
+   "id": "e3cdf0502f",
+   "text": "Raise Open above three quarters. Listen in the gaps, where the other strings go on ringing.",
+   "at": [
+    "studios/acoustics-bowed:19 ac_range(ask)"
    ]
   },
   {
@@ -66651,6 +66630,13 @@
    "text": "Glottal Rd: pressed to breathy",
    "at": [
     "libraries/gm-bank:679 control(tip)"
+   ]
+  },
+  {
+   "id": "e53c18605e",
+   "text": "Press Check mono, then press it again to go back to stereo. Nothing should disappear.",
+   "at": [
+    "studios/prod-space:17 pr_mono(ask)"
    ]
   },
   {
@@ -67378,6 +67364,13 @@
    "max": 40
   },
   {
+   "id": "e752b96468",
+   "text": "Every note is many tones at once, called partials. Near the bridge the string is hard to push aside, so the low ones get little and the high ones stand out.",
+   "at": [
+    "studios/acoustics-strings:15 ac_range(recap)"
+   ]
+  },
+  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -67674,6 +67667,13 @@
    ]
   },
   {
+   "id": "e83c24f948",
+   "text": "The drums are far too loud. Pull Drums Level down to between 70 and 82.",
+   "at": [
+    "studios/prod-gain:12 pr_set(ask)"
+   ]
+  },
+  {
    "id": "e83fc5892d",
    "text": "Each beat takes up four steps. A kick at the start of every beat gives you a steady count when the bass starts playing between beats.",
    "at": [
@@ -67782,6 +67782,13 @@
    "text": "Numbers on strings",
    "at": [
     "studios/writing-fingers:12 tapped(goal)"
+   ]
+  },
+  {
+   "id": "e88a55e719",
+   "text": "A clear mix has a front, a middle and a back. Chords often sit well in the middle.",
+   "at": [
+    "studios/prod-gain:14 pr_set(recap)"
    ]
   },
   {
@@ -68528,13 +68535,6 @@
    "max": 40
   },
   {
-   "id": "eaa4d3164b",
-   "text": "Final A/B comparison",
-   "at": [
-    "studios/prod-master:16 pr_ab(goal)"
-   ]
-  },
-  {
    "id": "eaa4f6a53f",
    "text": "A wah that opens as you play harder.",
    "at": [
@@ -68911,6 +68911,13 @@
    "max": 180
   },
   {
+   "id": "ebce0cfc06",
+   "text": "Around 350 Hz a bass can sound boxy, as if it played inside a carton. Cutting there makes room without making anything louder.",
+   "at": [
+    "studios/prod-eq:13 pr_set(recap)"
+   ]
+  },
+  {
    "id": "ebd7789964",
    "text": "Kurd: a low second and a low third.",
    "at": [
@@ -69183,13 +69190,6 @@
    "max": 180
   },
   {
-   "id": "ecbe713d7b",
-   "text": "Keep bass centered",
-   "at": [
-    "studios/prod-space:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "eccebefba7",
    "text": "Set sides to 3 for a triangle or 8 for an octagon. The edge repeats around each sector.",
    "at": [
@@ -69283,13 +69283,6 @@
     "studios/chance-row:14 reaching(play)",
     "studios/chance-row:18 counting(play)",
     "studios/chance-walk:12 reaching(play)"
-   ]
-  },
-  {
-   "id": "ed37c80a68",
-   "text": "Set stereo width",
-   "at": [
-    "studios/prod-space:16 pr_set(goal)"
    ]
   },
   {
@@ -69504,6 +69497,13 @@
    "text": "FM droplet shimmer",
    "at": [
     "instruments/magnetic-rain-plate:16 control(tip)"
+   ]
+  },
+  {
+   "id": "edd3f2801d",
+   "text": "Near sounds reach you with little of the room in them, far sounds with a lot. Reverb puts a part at a distance.",
+   "at": [
+    "studios/prod-space:14 pr_set(recap)"
    ]
   },
   {
@@ -69792,13 +69792,6 @@
    "text": "A voice from a murmur to a yell: slide is effort, pressure breaks it up.",
    "at": [
     "presets/wild:85 sound(about)"
-   ]
-  },
-  {
-   "id": "eeed1425c5",
-   "text": "Keep your EQ curve.",
-   "at": [
-    "studios/prod-eq:18 pr_keep(ask)"
    ]
   },
   {
@@ -70116,6 +70109,13 @@
    ]
   },
   {
+   "id": "f04ca4fbe3",
+   "text": "Press Bypass A/B twice: once for the mix with no drive, glue or limiter, once to bring them back.",
+   "at": [
+    "studios/prod-master:16 pr_ab(ask)"
+   ]
+  },
+  {
    "id": "f04cf6d0b5",
    "text": "Ten slow beats",
    "at": [
@@ -70413,13 +70413,6 @@
    "max": 180
   },
   {
-   "id": "f13fffe81d",
-   "text": "Near the bridge the string is hard to push aside, so the low partials get little and the high ones stand out.",
-   "at": [
-    "studios/acoustics-strings:15 ac_range(recap)"
-   ]
-  },
-  {
    "id": "f147e854a0",
    "text": "A synthesised bowed string with a slow vibrato, thin and vocal.",
    "at": [
@@ -70596,6 +70589,13 @@
     "pictures/surf:55 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "f1e6e22199",
+   "text": "The louder of two mixes nearly always seems better. Listen for tone and togetherness, not for volume.",
+   "at": [
+    "studios/prod-master:16 pr_ab(recap)"
+   ]
   },
   {
    "id": "f1f388a6df",
@@ -70930,13 +70930,6 @@
    ]
   },
   {
-   "id": "f2eb8d1f60",
-   "text": "Keep your dynamics settings.",
-   "at": [
-    "studios/prod-dynamics:17 pr_keep(ask)"
-   ]
-  },
-  {
    "id": "f2ec94d1a5",
    "text": "A recorded upright, short and woody.",
    "at": [
@@ -70965,10 +70958,24 @@
    ]
   },
   {
+   "id": "f308c4dc69",
+   "text": "Move Keys Pan to between 75 L and 35 L. That leaves the middle to the kick, the bass and the lead.",
+   "at": [
+    "studios/prod-space:12 pr_set(ask)"
+   ]
+  },
+  {
    "id": "f30a3d73fc",
    "text": "A sine that falls to TUNE as fast as BEND lets it, with a click. TUNE is in Hz, whatever the key.",
    "at": [
     "libraries/euro-voices:260 @module about"
+   ]
+  },
+  {
+   "id": "f31457f535",
+   "text": "Cut first, where two parts cover each other. Then lift a little, where one of them should stand out.",
+   "at": [
+    "studios/prod-eq:18 pr_keep(recap)"
    ]
   },
   {
@@ -71246,6 +71253,13 @@
     "racks/eurorack-semis:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f3e0a8a4c8",
+   "text": "Attack is how long the compressor takes to close. Slow keeps the snap of a drum, fast rounds it off.",
+   "at": [
+    "studios/prod-dynamics:14 pr_set(recap)"
+   ]
   },
   {
    "id": "f3faa72d32",
@@ -71608,13 +71622,6 @@
    ]
   },
   {
-   "id": "f55aa32b84",
-   "text": "Great spatial mixes work in three dimensions: left-to-right pan, high-to-low EQ, and front-to-back reverb depth.",
-   "at": [
-    "studios/prod-space:18 pr_keep(recap)"
-   ]
-  },
-  {
    "id": "f56d4fa112",
    "text": "Khamaj",
    "at": [
@@ -71957,6 +71964,13 @@
    "max": 40
   },
   {
+   "id": "f685f0f762",
+   "text": "Many phones and small speakers play left and right as one. What differs between the sides gets quieter there.",
+   "at": [
+    "studios/prod-space:17 pr_mono(recap)"
+   ]
+  },
+  {
    "id": "f68c4fefba",
    "text": "Lining out: one gives the words, all sing them back, each in their own way",
    "at": [
@@ -72110,19 +72124,19 @@
    ]
   },
   {
-   "id": "f739ccb070",
-   "text": "Final mono check",
-   "at": [
-    "studios/prod-master:15 pr_mono(goal)"
-   ]
-  },
-  {
    "id": "f745284876",
    "text": "Spindrift Tuned Drum",
    "at": [
     "racks/spindrift-tuned-drum:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f752db11d2",
+   "text": "Move the keys to one side",
+   "at": [
+    "studios/prod-space:12 pr_set(goal)"
+   ]
   },
   {
    "id": "f7551522b8",
@@ -72543,13 +72557,6 @@
    ]
   },
   {
-   "id": "f8f1e0ea6c",
-   "text": "Raise Drums Attack between 55 and 80 so the initial stick hit punches through before gain drops.",
-   "at": [
-    "studios/prod-dynamics:14 pr_set(ask)"
-   ]
-  },
-  {
    "id": "f8fb60c23e",
    "text": "Both play. Tap where the two loud notes fall together.",
    "at": [
@@ -72607,24 +72614,10 @@
    "max": 180
   },
   {
-   "id": "f9192eebe4",
-   "text": "Dry sounds feel close to your face; wetter sounds step deeper into the room. Reverb builds front-to-back depth.",
-   "at": [
-    "studios/prod-space:14 pr_set(recap)"
-   ]
-  },
-  {
    "id": "f91b3f50bd",
    "text": "Tap both hands together, then right, left, right. Repeat slowly.",
    "at": [
     "lessons/three:36 say"
-   ]
-  },
-  {
-   "id": "f91e3d6947",
-   "text": "Check the finished mix in mono to confirm the bass, snare, and lead hold together cleanly.",
-   "at": [
-    "studios/prod-master:15 pr_mono(ask)"
    ]
   },
   {
@@ -73408,13 +73401,6 @@
    ]
   },
   {
-   "id": "fb8271dc24",
-   "text": "Apply gentle bus glue",
-   "at": [
-    "studios/prod-master:13 pr_set(goal)"
-   ]
-  },
-  {
    "id": "fb8508a4e9",
    "text": "Add your two tones to your song.",
    "at": [
@@ -74142,13 +74128,6 @@
    ]
   },
   {
-   "id": "fdef0aa8bb",
-   "text": "Lower Bass Threshold between 40 and 60 so quieter and louder notes lock into an even foundation.",
-   "at": [
-    "studios/prod-dynamics:15 pr_set(ask)"
-   ]
-  },
-  {
    "id": "fe004aadb4",
    "text": "Type route A to follow the signal.",
    "at": [
@@ -74201,13 +74180,6 @@
    "text": "Draw four things, and choose who plays them.",
    "at": [
     "studios/writing-picture:17 ownpage(ask)"
-   ]
-  },
-  {
-   "id": "fe4d7d8490",
-   "text": "Keep your choir.",
-   "at": [
-    "studios/acoustics-formants:20 ac_keep(ask)"
    ]
   },
   {
@@ -74289,6 +74261,13 @@
    "text": "HUNDRED 165 RANDOM",
    "at": [
     "libraries/hundred:76 @module"
+   ]
+  },
+  {
+   "id": "fea2698e10",
+   "text": "The partials of a string line up. The strongest in a tubular bell lie near 2, 3 and 4 times a note that is not there, and the ear fills it in.",
+   "at": [
+    "studios/acoustics-struck:19 ac_compare(recap)"
    ]
   },
   {

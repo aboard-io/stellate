@@ -1,7 +1,7 @@
 # @title Struck bars, bells and piano
 # @icon T_PIANO
 # @order 4
-# @about What the hammer does, how long things ring, and why a bell sounds out of tune
+# @about What the hammer does, how long things ring, and why a bell seems to have a note it does not make
 use "room"
 use "acoustics"
 
@@ -12,12 +12,12 @@ let room = {
   tempo: 100,
   models: ["Grand piano, model", "Marimba, model", "Tubular bells, model"],
   lesson: [
-    ac_at(ac_range("A hard mallet", "Raise Mallet above three quarters. The bells get brighter.", "Tubular bells, model", "pos", 96, 127, 118, "A hard mallet bounces off quickly. A short blow wakes the high partials.", "What strikes it"), {pos: 10}),
+    ac_at(ac_range("A hard mallet", "Raise Mallet above three quarters. The bells get brighter.", "Tubular bells, model", "pos", 96, 127, 118, "A hard mallet bounces off quickly. A short blow wakes the high partials, the many tones above the note.", "What strikes it"), {pos: 10}),
     ac_at(ac_range("A soft hammer", "Bring Hammer down below a quarter. The piano gets darker.", "Grand piano, model", "pos", 0, 31, 8, "Soft felt stays on the string longer and smothers the high partials. Pianos are voiced by pricking the felt.", "What strikes it"), {pos: 120}),
-    ac_at(ac_range("Let the strings ring", "Raise Decay above three quarters. The chord builds up.", "Grand piano, model", "damp", 75, 100, 90, "A piano string gives its energy to the soundboard slowly. The slower it gives, the longer it rings.", "How long it rings"), {damp: 20}),
-    ac_at(ac_range("Open the tubes", "Raise Tube above three quarters. The marimba gets much louder.", "Marimba, model", "posZ", 96, 127, 116, "Each bar has a tube of air under it, cut to the same note. The air sings along.", "Resonators"), {posZ: 8}),
-    ac_compare("String, bar and tube", "Play all three. Which has the clearest pitch?", "Grand piano, model", ["Grand piano, model", "Marimba, model", "Tubular bells, model"], "The partials of a string line up. The partials of a tube do not, and the ear has to guess its note.", "Where the partials lie"),
+    ac_tune(ac_at(ac_range("Let the strings ring", "Every key is held down. Raise Decay above three quarters, and the chord builds up.", "Grand piano, model", "damp", 75, 100, 90, "A piano string gives its energy to the soundboard slowly. The slower it gives, the longer it rings.", "How long it rings"), {damp: 10}), "chord"),
+    ac_at(ac_range("Open the tubes", "Raise Tube above three quarters. The marimba gets much louder.", "Marimba, model", "posZ", 96, 127, 116, "Each bar has a tube of air under it, cut to the same note. The air sings along.", "The tubes under the bars"), {posZ: 8}),
+    ac_compare("String, bar and tube", "Play all three. Which has the clearest pitch?", "Grand piano, model", ["Grand piano, model", "Marimba, model", "Tubular bells, model"], "The partials of a string line up. The strongest in a tubular bell lie near 2, 3 and 4 times a note that is not there, and the ear fills it in.", "Where the partials lie"),
     ac_explore("Shape your bells", "Move at least two controls.", "Tubular bells, model", ["pos", "posY", "damp"], 2, "Mallet, place and decay will take one tube from a soft chime to a clang.", "Your bells"),
-    ac_keep("Keep your instrument.", "Tubular bells, model", "A blow starts everything at once. What you hear next is each partial dying at its own speed.")
+    ac_keep("Press Add to my song to use this instrument in your own music, or leave it here.", "Tubular bells, model", "A blow starts everything at once. What you hear next is each partial dying at its own speed.")
   ]
 }

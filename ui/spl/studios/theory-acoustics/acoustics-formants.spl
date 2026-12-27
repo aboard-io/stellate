@@ -13,10 +13,10 @@ let room = {
   models: ["Choir aahs, model", "Choir oohs, model"],
   lesson: [
     ac_at(ac_range("From ah to oo", "Raise Vowel above 90 percent. It passes A, E, I and O on the way to U.", "Choir aahs, model", "pos", 115, 127, 124, "The tongue and lips move two strong peaks in the sound, called formants. Where they sit is the vowel.", "Vowel"), {pos: 0}),
-    ac_at(ac_range("A smaller throat", "Raise Size above three quarters. The singers seem smaller, on the same notes.", "Choir aahs, model", "posY", 96, 127, 116, "A short throat puts every formant higher. That is much of the difference between a child and an adult.", "Size of the throat"), {posY: 24}),
+    ac_at(ac_range("A smaller throat", "Raise Size above three quarters: up is smaller. The same notes seem to come from smaller singers.", "Choir aahs, model", "posY", 96, 127, 116, "A short throat puts every formant higher. That is much of the difference between a child and an adult.", "Size of the throat"), {posY: 24}),
     ac_at(ac_range("Spread the singers", "Raise Spread above three quarters. One voice becomes a crowd.", "Choir aahs, model", "posZ", 96, 127, 116, "No two people sing quite the same pitch at quite the same time. The ear hears that as many.", "A choir"), {posZ: 0}),
-    ac_compare("Aahs and oohs", "Play both on the same notes.", "Choir aahs, model", ["Choir aahs, model", "Choir oohs, model"], "The pitch comes from the vocal folds, the vowel from the throat and mouth. They change separately.", "Two separate things"),
+    ac_compare("Aahs and oohs", "Play both on the same notes.", "Choir aahs, model", ["Choir aahs, model", "Choir oohs, model"], "The pitch comes from the vocal folds, which buzz in the throat. The vowel comes from the throat and mouth above them, so each can change alone.", "Two separate things"),
     ac_explore("Shape your choir", "Move at least two controls.", "Choir aahs, model", ["pos", "posY", "posZ", "snap"], 2, "A buzz, and a throat to shape it: that is every sung vowel.", "Your choir"),
-    ac_keep("Keep your choir.", "Choir aahs, model", "You can change the vowel and keep the pitch, or change the pitch and keep the vowel.")
+    ac_keep("Press Add to my song to use this choir in your own music, or leave it here.", "Choir aahs, model", "You can change the vowel and keep the pitch, or change the pitch and keep the vowel.")
   ]
 }
