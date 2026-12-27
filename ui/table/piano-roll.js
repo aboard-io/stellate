@@ -26,7 +26,7 @@ function make(o) {
   /** what is gone, in words */
   const left = t => {
     const n = o.worn(t.slot), l = []; if (!n) return l; const at = i => n.more[root.S88PianoLife.WORN + i] || 0, many = T.KEYS[1] - T.KEYS[0] + 1, sum = f => Array.from({ length: many }, (_, i) => f(at(i))).reduce((a, b) => a + b, 0), say = (id, count) => { if (count) l.push(msg('tabletop-left-' + id, { count })); };
-    say('strings', sum(v => v & 3)); say('hammers', sum(v => v >> 3 & 1)); say('dampers', sum(v => v >> 2 & 1)); say('legs', [0, 1, 2].filter(i => n.told[2] >> i & 1).length); if (n.told[1] > 0.02) l.push(msg('tabletop-left-board', { much: root.S88Units.percent(n.told[1] * 100) })); return l;
+    say('strings', Array.from({ length: many }, (_, i) => root.S88PianoLife.gone(n.more, i)).reduce((a, b) => a + b, 0)); say('hammers', sum(v => v >> 3 & 1)); say('dampers', sum(v => v >> 2 & 1)); say('legs', [0, 1, 2].filter(i => n.told[2] >> i & 1).length); if (n.told[1] > 0.02) l.push(msg('tabletop-left-board', { much: root.S88Units.percent(n.told[1] * 100) })); return l;
   };
   return {
     begin(g, xy) { Object.assign(g, { when: g.t0, ran: 0, goes: 1, on: g.q, set: null }); g.pulls = setInterval(() => pull(g), 50); pull(g); o.says(xy, msg('tabletop-roll-held')); o.room.held(true); },

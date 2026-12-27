@@ -40,9 +40,9 @@ const more = (K, name, given) => {
   if (shapes[name]) return shapes[name](K); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
   const m = once(what, given); if (!m || m === 'wait') return m;
   if (a === 'body') return part(m, (...p) => isLeg(...p) < 0); if (a.startsWith('leg')) return part(m, (...p) => isLeg(...p) === +a[3]);
-  // eight keys' strings, as many of each as there still are: two bits a key for how many went
+  // eight keys' strings, those of each that there still are: three bits a key for which went
   const look = root.S88TableStand.LOOKS.piano, one = what.endsWith('One'), copper = what.startsWith('copper'), mine = look.STRINGS.filter(s => !copper || look.wound(s.k)), all = mine.flatMap(s => Array.from({ length: one ? 1 : look.strings(s.k) }, (_, j) => [s.k - LOW, j, look.strings(s.k)]));
-  return some(m, all.length, all.flatMap(([i, j, n], at) => { const gone = Math.floor(+b / 4 ** (i % 8)) % 4; return (i >> 3) === +a && (one ? gone < n : j < n - gone) ? [at] : []; }));
+  return some(m, all.length, all.flatMap(([i, j, n], at) => { const went = Math.floor(+b / 8 ** (i % 8)) % 8; return (i >> 3) === +a && (one ? went < 2 ** n - 1 : !(went >> j & 1)) ? [at] : []; }));
 };
 
 // ---------------------------------------------------------------- on what legs
@@ -52,14 +52,16 @@ const stands = (t, q) => {
 };
 const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { const a = up(h); return a && up(h + l[0] + l[1] * a[0] + l[2] * a[1]); }; };
 
-const whole_ = { hammer: true, damper: true, gone: 0, bare: 0 };
+/** which of a key's strings went, a bit each; and how many */
+const lost = (a, b) => (a & 3) | (b & 8) >> 1, many = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
+const whole_ = { hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
 function stand(look, P, t) {
-  const q = t.keep, l = stands(t, q), off = FEET.some((_, i) => q['leg' + i] > 0), worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i);
-  lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = (worn(i) & 3) > 0;
+  const q = t.keep, l = stands(t, q), off = FEET.some((_, i) => q['leg' + i] > 0), worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
+  lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = went(i) > 0;
   /** what is drawn whole while it is whole */
   const own = Object.create(P); own.part = (name, material, colour, o) => {
     if (off && (name === 'case' || name === 'brass')) { P.part(name + '-body', material, colour, o); FEET.forEach((_, i) => { if (!(q['leg' + i] > 0)) P.part(name + '-leg' + i, material, colour, o); }); return; }
-    if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += (worn(g * 8 + i) & 3) * 4 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
+    if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += went(g * 8 + i) * 8 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
     P.part(name, material, colour, o);
   };
   own.in = (o, f) => P.in(o, f); own.light = (...a) => P.light(...a);
@@ -67,7 +69,7 @@ function stand(look, P, t) {
   if (off) FEET.forEach(([x, z], i) => { const f = q['leg' + i]; if (!(f > 0)) return; const w = Math.min(1, f * 1.5), way = i === 2 ? [1, 0.2] : [-0.2, Math.sign(z)]; P.in({ x: x + way[0] * 12 * w, y: 6.4 * w, z: z + way[1] * 12 * w, tip: i === 2 ? -w * 1.5 : 0, roll: i === 2 ? 0 : Math.sign(z) * w * 1.5 }, () => P.in({ x: -x, z: -z }, () => { P.part('case-leg' + i, 'enamel', BLACK); P.part('brass-leg' + i, 'metal', 'brass'); })); });
   const life = {
     /** what is left of a key: its hammer, its damper, how many strings are gone, how bare its felt is */
-    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: w & 3, bare: b / 15 } : whole_; },
+    key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15; return w || b ? { hammer: !(w & 8), damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
     /** all that is there only when something is broken, and the paper */
     rest(px) {
       const crack = t.told[1] || 0;
@@ -111,5 +113,5 @@ const roofs = (look, lid) => {
   for (let x = lid ? -86 : -118; x < 134; x += 20) { const w = Math.min(20, 137 - x), deep = look.bend(x + w / 2) + 78.4; if (deep < 4) continue; out.push([x + w / 2, 100.6 + Math.sin(a) * deep / 2, -78.4 + Math.cos(a) * deep / 2, w, 1.8, deep, -a]); }
   return out;
 };
-root.S88PianoLife = { stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
+root.S88PianoLife = { gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
 })();

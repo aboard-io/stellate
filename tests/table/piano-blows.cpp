@@ -1,5 +1,6 @@
 // What a blow meets on the piano, and what is heard of it (src/stellate88/table/PreparedPiano.h). Run by tests/table/piano-blows.test.mjs
 #include "../../src/stellate88/table/PreparedPiano.h"
+#include "../../src/stellate88/table/Press.h"
 #include <cassert>
 #include <cstdio>
 using namespace s88::tabletop;
@@ -69,6 +70,20 @@ int main() {
         q.at = { -124, 0, 1 }; m = w.meet(q); assert(m.part == P::KEY && std::fabs(m.at.z - 75) < 6);
         Blow k; k.way = { 0, 1, 0 }; k.at = { 99, -60, 20 }; k.reach = 40; assert(!w.meet(k).on || w.meet(k).which != 2); // (there is no leg there)
         k.at = { -114, -95, 20 }; m = w.meet(k); assert(m.on && m.which == 0 && std::fabs(m.at.y + 74.2f) < 1 && m.normal.y < -0.9f);
+    }
+    // two that press at once are each as soft as they were: no more in a sample than both of them together, and all of it in the end
+    {
+        s88::unit::ModeBank bank; bank.prepare(1, 48000); Press<1> on; float was = 0, most = 0;
+        for (int i = 0; i < 400; ++i) { if (i % 30 == 0 && i < 180) *on.start(bank, 0, 1, 100.5 / 48000, 48000) = 1; on.tick(bank); if (i % 30 || i > 180) most = std::max(most, float(bank.q[0]) - was); was = float(bank.q[0]); }
+        assert(on.left == 0 && std::fabs(was - 6) < 0.02f && most < 4.1f * 2 / 100);
+    }
+    // each thing that comes to rest on the keys is waited for by itself
+    {
+        lid(3); w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; piano.begin(w);
+        const auto down = [&](int k) { piano.more(told, MOST_MORE); return bool(told[k - 21] & 64); }; const auto go = [&](float secs) { for (int i = 0; i < int(secs / w.dt); ++i) { loud(w.dt * 1.01f); w.flying = std::max(0.f, w.flying - w.dt); } };
+        w.flying = 0.5f; w.put[0].rests[0] = { -127, PIANO_SCALE[40 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 1; go(0.3f); assert(!down(40));
+        w.flying = 1; w.put[0].rests[1] = { -127, PIANO_SCALE[80 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 2; go(0.3f); assert(down(40) && !down(80)); go(0.8f); assert(down(40) && down(80));
+        w.put[0].rested = 0; go(0.1f); assert(!down(40) && !down(80));
     }
     std::puts("ok");
 }

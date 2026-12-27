@@ -22,7 +22,7 @@ public:
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
 
-    void reset() { fresh = true; }
+    void reset() { fresh = true; for (Came& c : came) c = {}; std::fill_n(pressed, 4, 0u); }
     void begin(World& w, Body& b) { b = {}; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); fresh = true; }
 
     // how fast it goes to ruin: once at the dial's middle, four times at its end, never at 0
@@ -44,9 +44,7 @@ public:
             },
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
         s.ruin.cracked(s, b.wear.crack);
-        uint32_t now[4] = {};
-        for (int i = 0; i < p.rested; ++i) lies(p.rests[i], now);
-        for (int i = 0; i < 4; ++i) pressed[i] = w.flying > 0 ? pressed[i] & now[i] : now[i]; // (what is on its way to the keys is not there yet)
+        rested(w, p);
     }
     // the keys that are down: the player's, the paper's, and those that something lies on
     void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; }
@@ -74,6 +72,8 @@ public:
         }
         if (what == LEG) b.wear.kicked(from, joules, much);
         else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
+        // (what comes down on it stands on its legs, and most on the nearest: a leg that gets that from above splits after a few)
+        if (what != LEG && q.way.z < -0.5f && joules > 25) { const Vec p = w.me().local(q.at); float far; const int i = nearest(b, p, far); if (i >= 0) b.wear.kicked(i, (joules - 25) * 0.06f * std::max(0.f, 1 - far / 110), much); }
         if (heard && joules > 4) shudder(*heard, joules);
     }
     // how it hangs on the legs it has: every place on it is so much higher or lower, `up + x * its x + y * its y` (piano-life.js draws the same plane)
@@ -88,6 +88,7 @@ public:
         const float c = (y[1] - y[0]) / (FEET[1][1] - FEET[0][1]), k = (y[2] - y[0] - c * (FEET[2][1] - FEET[0][1])) / (FEET[2][0] - FEET[0][0]);
         return { y[0] - k * FEET[0][0] - c * FEET[0][1], k, c };
     }
+    static int nearest(const Body& b, Vec p, float& far) { int best = -1; far = 1e9f; for (int i = 0; i < Wear::LEGS; ++i) if (b.wear.leg[i] != 255) if (const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); d < far) { far = d; best = i; } return best; }
     static int leg(Vec p) { int best = -1; float near = 17; for (int i = 0; i < Wear::LEGS; ++i) { const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); if (d < near) { near = d; best = i; } } return best; }
 
     bool quiet(const Body& b) const { return b.wear.down <= 0; }
@@ -107,7 +108,19 @@ private:
     bool fresh = true;                                // the strings have still to be told all of how worn they are
     int next = 0;
     uint32_t pressed[4] = {};
+    struct Came { Put::Rest what; float wait = 0; bool on = false; } came[MOST_THROWN]; // what lies there, and in how many seconds it does: each for itself
     Paper paper;                                      // the roll that is in it, as it was read
+    void rested(const World& w, const Put& p) {
+        std::fill_n(pressed, 4, 0u);
+        Came now[MOST_THROWN];
+        for (int i = 0; i < p.rested; ++i) {
+            const Put::Rest& q = p.rests[i];
+            now[i] = { q, w.flying, true }; // (one that is new is still on its way, for as long as that takes. Another thrown after it is not waited for)
+            for (const Came& c : came) if (c.on && c.what.x == q.x && c.what.y == q.y && c.what.z == q.z && c.what.turn == q.turn && c.what.grams == q.grams) { now[i].wait = std::max(0.f, c.wait - w.dt); break; }
+            if (now[i].wait <= 0) lies(q, pressed);
+        }
+        std::copy_n(now, MOST_THROWN, came);
+    }
     // the keys under what came to rest there. One goes down under about fifty grams
     static void lies(const Put::Rest& q, uint32_t* to) {
         if (q.z < 71 || q.z > 82) return;

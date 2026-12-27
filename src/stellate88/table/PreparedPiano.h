@@ -194,6 +194,7 @@ public:
     }
     void reset() override {
         s.reset(); life.reset(); blow.reset();
+        for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
         low[0] = low[1] = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
         std::fill(iY1, iY1 + IRON, 0.f); std::fill(iY2, iY2 + IRON, 0.f); rings = 0;
@@ -211,6 +212,7 @@ public:
         const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
         for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at };
         s.lay(list, p.laid);
+        for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         life.step(w, b.life, s);
         foot[0] = std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) });
         foot[1] = std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f);
@@ -292,6 +294,10 @@ public:
         }
         if (at_.part != KEY && at_.part < CASE && how > 0.25f) s.shake(how * 0.6f); // (what lies loose hears of it)
     }
+    // a blow that is still to sound: at its own sample, and not at the step's first
+    struct Due { int at = -1; float push = 0, hard = 0; Place on; float grams = 0, speed = 0, sharp = 0, wide = 1, y = 0; } due[12];
+    void lands(const Due& q) { blow.wood(q.push, q.hard); if (q.push > 0.05f) blow.room(0.5f); hit(q.on, q.grams, q.speed, q.sharp, q.wide, q.y, 0.86f); }
+    void land(const Due& q) { for (Due& d : due) if (d.at < 0) { d = q; return; } lands(q); }
     // what falls on it: on its strings, or on whatever part is there
     bool meets(World& w, Loose& q) override {
         const Vec p = w.me().local(q.at);
@@ -315,11 +321,11 @@ public:
         if (!at_.part) return false;
         harm(w, at_, q, p);
         if (q.with == WRENCH) return true;
-        if (w.unheard(int(q.when))) return true;
+        const int when = std::clamp(int(q.when), 0, STEP - 1);
+        if (w.unheard(when)) return true;
         // (what is heavy lies on what it hits, and its strings do not swing the more for it: PianoBlow.h has the rest of its weight)
         const float push = q.grams * q.speed * 1e-5f;
-        blow.wood(push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f); if (push > 0.05f) blow.room(0.5f);
-        hit(at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, 0.86f); // (hard by the bridge a string does not give, and would only bang)
+        land({ when, push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y }); // (hard by the bridge a string does not give, and would only bang)
         return true;
     }
     // what a blow does to it that lasts
@@ -360,7 +366,12 @@ public:
         float hears[STEP], loud = w.dial(D::LOUD);
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
         float *l = out.l[0], *r = out.r[0];
-        s.play(l, r, n, hears);
+        for (int from = 0; from < n;) {
+            int to = n;
+            for (Due& q : due) if (q.at >= 0) { if (q.at <= w.into + from) { const Due now_ = q; q.at = -1; lands(now_); } else to = std::min(to, q.at - w.into); }
+            s.play(l + from, r + from, to - from, hears + from);
+            from = to;
+        }
         if (s.ruin.loud()) blow.room(0.5f);
         blow.play(l, r, n, loud);
         if (rings > 0) { // the plate
@@ -395,7 +406,7 @@ public:
             at = (at + 1) & (BACK - 1);
         }
     }
-    bool quiet() const override { return life.quiet(b.life) && blow.quiet() && s.quiet() && rings <= 0; }
+    bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return life.quiet(b.life) && blow.quiet() && s.quiet() && rings <= 0; }
     int tell(float* to) const override { // how loud its strings are, all of them together
         float all = 0;
         for (int i = 0; i < KEYS; ++i) all += s.level(LOW + i);

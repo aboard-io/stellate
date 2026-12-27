@@ -42,6 +42,7 @@ public:
     bool none(int i) const { return left[i] == 0; }
     bool lifted(int i) const { return leap > 0 || !now[i].damper; }
     bool busy(int i) const { for (const Whip& a : whips) if (a.key == i) return true; return false; }
+    bool flies(int i, int one) const { for (const Whip& a : whips) if (a.key == i && a.s == one) return true; return false; } // it has just gone
     bool mute(Strings& s, int i, float how);            // a key with nothing to strike or to strike with: the knock alone, and true
     void meets(int i, double* hit, int many, double& K, double& mu, double& kg) const; // the hammer as it is by now, on what is left
     void control(Strings& s);                           // every 16 samples
