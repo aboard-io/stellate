@@ -1,7 +1,8 @@
 // THE MIXER: a strip for every track, and at the right, always in view, the groups, the shared effects and the master. Every
 // strip has the same things at the same heights: where it goes, its effects, its sends, pan, M, S and record, a tall fader
 // beside its meter, the level in dB, and its name at the foot (docs/DAW.md). A phone has a row for each instead, their faders one
-// under the other from one edge, and a row that is pressed opens its strip. The menu in the dock's head has the console, which
+// under the other from one edge, and a row that is pressed opens its strip. In the dock's head, on a phone over the rows, are A and B,
+// the mix as it was when the mixer was opened and as it is since, and a menu with the console, which
 // shows what the strips do not: the console and its room, where each track goes, and the groups' levels. Defines window.S88DawMixer: a function of the page's helpers (g).
 (function () {
 'use strict';
@@ -144,6 +145,7 @@ function buses() {
 /** a row of every strip, shown or put away */
 const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
 function draw(box) {
+  A.mixBegins?.();
   const small = box.clientWidth < 640, high = box.clientHeight - 14, all = shared().length;
   places = 1 + Math.max(...[...S().tracks, ...S().groups || [], S().mix || {}, ...S().tracks.flatMap((q, t) => TR.isKit(t) && TR.kits.has(t) ? q.kit.map(p => p?.strip || {}) : [])].map(q => (q.inserts || []).filter(busy).length));
   row = small ? TALL : ROW;
@@ -161,9 +163,9 @@ function draw(box) {
   if (small) {
     const open = [...list, ...last].find(o => o.id === U.strip);
     return box.replaceChildren(h('div', { class: 'mxwrap small' },
-      open ? [back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: all > 0 }))]
+      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: all > 0 }))]
         : h('div', { class: 'mxall lines', 'data-scroll': 'mixer' },
-          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.console', onclick: () => { U.console = true; paint(); } }, icon('mixer', 16), msg('daw-console')),
+          h('div', { class: 'mxtop' }, compare(), more()),
           list.map(o => [line(o), o.kit && eachDrum(o)]), h('hr'), last.map(line))));
   }
   box.replaceChildren(h('div', { class: 'mxwrap' }, h('div', { class: 'mxall', 'data-scroll': 'mixer' }, list.map(o => strip(o, show))), h('div', { class: 'mxlast', 'data-scroll': 'buses' }, last.map(o => strip(o, show)))));
@@ -173,16 +175,24 @@ function draw(box) {
   at = id;
 }
 const back = (name, go) => h('button', { type: 'button', class: 'pl-b pl-q mxback', 'data-k': 'mx.back', onclick: go }, icon('back1', 16), name);
+/** the mix as it was when the mixer was opened, A, and as it has been made since, B: a press changes from one to the other */
+function compare() {
+  const now = window.S88App.U.mix.ab?.cur ?? 1;
+  return h('div', { class: 'pl-seg mxab', role: 'group', 'aria-label': msg('mixer-compare') }, [msg('mixer-compare-a'), msg('mixer-compare-b')].map((label, v) =>
+    h('button', { type: 'button', 'data-k': 'mx.' + 'ab'[v], 'aria-pressed': String(now === v), 'aria-label': label, title: label, onclick: () => { act('mix.ab', { v }); paint(); } }, 'AB'[v])));
+}
+/** what is done to the whole mix */
+const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
+  { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
+  { label: msg('mixer-add-group'), go: () => act('group.add', {}) }, (S().fx || []).length < M.MAX_FX && { label: msg('mixer-add-shared'), go: () => g.sharedMenu(el) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 let seen = { ins: true, snd: true }, at = '';
 function tools() {
   const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, name);
   const all = shared().length;
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
-  return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), all > 0 && button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)),
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
-      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-add-group'), go: () => act('group.add', {}) }, (S().fx || []).length < M.MAX_FX && { label: msg('mixer-add-shared'), go: () => g.sharedMenu(el) }], { label: msg('mixer-more') }) }, icon('more', 18))];
+  return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), all > 0 && button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)), compare(), more()];
 }
-return { draw, tools, says: () => [seen.ins, seen.snd, !!U.console, shared().length].join() };
+return { draw, tools, says: () => [seen.ins, seen.snd, A.U.mix.ab?.cur, !!U.console, shared().length].join() };
 };
 })();

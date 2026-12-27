@@ -1,13 +1,13 @@
 rough: A rough mix: the bass and the pad down, the lead forward, keys and texture apart, the drums as one; then the pad was too quiet
   desk  done  motions 12, travel 6.3, scrolls 0, views 1, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 9 steps)
-  phone done  motions 21, travel 5.4, scrolls 1, views 5, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 9 steps)
+  phone done  motions 21, travel 5.3, scrolls 1, views 5, menus 2, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 9 steps)
 duck: The bass makes room for the kick; too much, so less; then the pad does too
   desk  done  motions 12, travel 4.7, scrolls 0, views 3, menus 5, letters 4, refused 0, nothing 0, no way 0, offered 0 (of 4 steps)
   phone done  motions 20, travel 5.4, scrolls 0, views 7, menus 5, letters 4, refused 0, nothing 0, no way 0, offered 0 (of 4 steps)
 space: The voice in a hall; too wet, so less; then an echo on the voice alone, and no hall
-  desk  done  motions 9, travel 2.7, scrolls 0, views 3, menus 1, letters 4, refused 0, nothing 0, no way 0, offered 0 (of 5 steps)
+  desk  done  motions 9, travel 2.6, scrolls 0, views 3, menus 1, letters 4, refused 0, nothing 0, no way 0, offered 0 (of 5 steps)
   phone done  motions 10, travel 3.3, scrolls 0, views 4, menus 1, letters 4, refused 0, nothing 0, no way 0, offered 0 (of 5 steps)
 before: Try the mix another way, hear it against what it was, twice, and keep what it was
-  desk  done  motions 13, travel 1.8, scrolls 0, views 1, menus 0, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 7 steps)
-  phone done  motions 24, travel 6.2, scrolls 0, views 2, menus 9, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 7 steps)
-all: motions 121, views 26, menus 25, no way 0, refused 0, done 8 of 8
+  desk  done  motions 7, travel 1.3, scrolls 0, views 1, menus 0, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 7 steps)
+  phone done  motions 8, travel 1.5, scrolls 0, views 2, menus 0, letters 0, refused 0, nothing 0, no way 0, offered 0 (of 7 steps)
+all: motions 99, views 26, menus 16, no way 0, refused 0, done 8 of 8

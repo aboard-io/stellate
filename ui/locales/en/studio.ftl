@@ -6773,6 +6773,11 @@ dock-whole = Fill the window
 mixer-add-group = Add group
 mixer-add-shared = Add a shared effect
 mixer-all-channels = All channels
+# Two mixes, A and B: the one there was when the mixer was opened, and the one that is made since
+mixer-compare = Compare mixes
+mixer-compare-a = Mix A, as it was
+mixer-compare-b = Mix B, as you change it
+mixer-compare-here = Compare from here
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel

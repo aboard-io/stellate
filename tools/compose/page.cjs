@@ -19,7 +19,7 @@ const DESK = [
   ['.rg', { h: 36, row: true }], ['.rg.up', { row: false }], ['.rg output', { w: 48 }], ['.rg-way', { w: 1, h: 6 }], [':is(.panr, .mxs) .rg output, .rg.up output', { w: 1, h: 0 }],
   ['.app', { row: true }], ['.finder', { w: 252, h: null }], ['.main', { h: null }],
   ['.song', { h: null }], ['.song > .surface', { h: null, scroll: 'y' }], ['.arr', { h: 540, row: true }], ['.song .left', { w: 230, h: null }], ['.rowtop', { h: 48, row: true }], ['.song .lane', { h: null }], ['.head', { h: 60, row: true }], ['.head > *', { h: null }],
-  ['.dockhead', { h: 42, row: true }], ['.dktabs', { w: 210, h: 42, row: true }], ['.dkof', { w: 160 }], ['.mvbar', { row: true }], ['.dktools', { w: 230, row: true }],
+  ['.dockhead', { h: 42, row: true }], ['.dktabs', { w: 210, h: 42, row: true }], ['.dkof', { w: 160 }], ['.mvbar', { row: true }], ['.pl-seg', { w: 78, row: true }], ['.dktools', { w: 260, row: true }],
   ['.draw', { h: 372 }], ['.mxwrap', { h: 372, row: true, pad: 6, gap: 6 }], ['.mxwrap > .body', { h: null, w: 0 }],
   ['.mxall', { h: null, row: true, gap: 3, scroll: 'x' }], ['.mxlast', { w: 460, h: null, row: true, gap: 3, scroll: 'x' }], ['.mxst', { w: 108, h: null }], ['.mxst.ofkit', { w: 84 }],
   ['.mxi', { row: true }], ['.mxi .on', { w: 18 }], ['.mxr.out', { h: 24 }], ['.mxs, .panr', { h: 30 }], [':is(.panr, .mxs) .rg', { h: 24 }], ['.mxst .keys', { h: 30, row: true }], ['.mxf', { h: null, row: true }], ['.mxf *', { h: null }],
@@ -30,7 +30,7 @@ const DESK = [
 ];
 // (a finger wants 48, and one thing is open at a time)
 const PHONE = [...DESK.map(([q, o]) => [q, o.h === 24 || o.h === 30 ? { ...o, h: 48 } : o]),
-  ['.song, .draw, .mxwrap', { h: null }], ['.finder', { h: null }], ['.dockhead', { h: 48 }], ['.mvbar', { w: 390 }], ['.mxwrap', { row: false, scroll: 'y' }], ['.mxall.lines', { row: false, scroll: 'y' }], ['.mxln', { h: 60, row: true }], ['.mxst', { w: 390, h: 462 }], ['.body', { row: false, scroll: 'y', pad: 6, gap: 6 }],
+  ['.song, .draw, .mxwrap', { h: null }], ['.finder', { h: null }], ['.dockhead', { h: 48 }], ['.mvbar', { w: 390 }], ['.mxwrap', { row: false, scroll: 'y' }], ['.mxall.lines', { row: false, scroll: 'y' }], ['.mxln', { h: 60, row: true }], ['.mxtop', { h: 48, row: true }], ['.mxst', { w: 390, h: 462 }], ['.body', { row: false, scroll: 'y', pad: 6, gap: 6 }],
   ['.card, .g-el', { w: 378, h: 330 }], ['.dvplus', { h: 48 }]];
 
 // (what the style sheets do not show)

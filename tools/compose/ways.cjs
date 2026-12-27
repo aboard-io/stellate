@@ -26,8 +26,9 @@ async function deeper(p, t, v) { await card(p, t); await p.turn(`tracks.${t}.ins
 async function wetness(p, t, v) { await card(p, t); await p.turn(`tracks.${t}.inserts.0.mix`, v); }
 /** the mix as it was (0) or as it is being tried (1). Where nothing compares two mixes, Undo and Redo do, for as long as both are there */
 async function compare(p, v) {
-  if (!p.view().startsWith('mixer')) await p.press('dock.mixer'); if (p.find('mx.back')) await p.press('mx.back');
-  if (p.find('mx.' + 'ab'[v])) return p.press('mx.' + 'ab'[v]);
+  if (!p.view().startsWith('mixer')) await p.press('dock.mixer'); 
+  if (p.find('mx.' + 'ab'[v])) { if (p.since == null) p.since = 0; else await p.press('mx.' + 'ab'[v]); return; } // (A is there from the first, so nothing is to be remembered)
+  if (p.find('mx.back')) await p.press('mx.back');
   // (the first time there is nothing to compare: what is done from here on is what is tried)
   const depth = window.S88Doc.history.length; if (p.since == null) { p.since = depth; return; }
   const far = p.far ??= depth - p.since, name = ['undo', 'redo'][v];

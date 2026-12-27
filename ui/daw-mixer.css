@@ -45,6 +45,7 @@
 .mxst.off .foot { filter: saturate(.35) opacity(.75) }
 /* ---- a phone: a row for each channel. The faders begin at one edge */
 .pl .mxback { display: flex; align-items: center; gap: 3px; min-height: var(--tap); padding: 0 12px 0 3px !important; font-weight: 600 }
+.mxtop { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); padding-inline-end: 6px }
 .mxwrap .lines { display: block; overflow: visible; margin: -6px -6px }
 .lines hr { height: 6px; margin: 0; border: 0; background: #d3d9d9 }
 .pl .lines > .pl-b { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px !important; border-radius: 0; border-bottom: 1px solid #d3d9d9; font-weight: 600 }

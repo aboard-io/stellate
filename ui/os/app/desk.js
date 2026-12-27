@@ -174,6 +174,9 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
 /** @typedef {{cur:number, other:DeskMix}} MixComparison */
 /** @type {WeakMap<Op, MixComparison>} */
 const switches = new WeakMap();
+/** What the mix is now is A, and what is done from here on is B, unless two are being compared already. The mixer says so as it
+ * opens, so that nobody has to think of it before they change something */
+A.mixBegins = () => { U.mix.ab ||= { cur: 1, other: mixOf(M.song) }; };
 /** @type {WeakMap<Op, {owner:MixComparison, before:MixComparison, after:MixComparison}>} */
 const replayMix = new WeakMap();
 /** @param {DeskMix} m @param {(x:{type?:string, prog?:number, key?:number, keyPad?:number}) => void} visit */
@@ -426,7 +429,7 @@ C.defs('mix', [
       Host.say('Mix ' + 'AB'[a.v]);
       return ops;
     } },
-  { id: 'mix.abForget', args: {}, label: 'KEEP CURRENT MIX', icon: 'check', when: () => !!U.mix.ab, tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; } },
+  { id: 'mix.abForget', args: {}, label: 'COMPARE FROM HERE', icon: 'check', when: () => !!U.mix.ab, whyNot: 'No other mix is kept', tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; } },
 ]);
 // (a value command's binding for a get/run command, as the bars take it)
 /** @type {S88AppApi['bindRun']} */
