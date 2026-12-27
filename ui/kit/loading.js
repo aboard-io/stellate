@@ -99,7 +99,8 @@ if (box) {
   } catch { /* (then as it is the first time) */ }
   for (const f of plan.start) if (!(root.__JUCE__ && /^s88engine/.test(f))) start.need(f, 7600);
   if (kept && plan.sizes['parts.js']) start.need('parts.js'); // (ui/later.js kept())
-  start.need('engine', 150); start.need('song', 200); start.need('page', 200);
+  if (!root.__JUCE__) start.need('engine', 150); // (an app has an engine of its own)
+  start.need('song', 200); start.need('page', 200);
   waits();
 }
 function open() {

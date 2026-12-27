@@ -1093,7 +1093,7 @@ window.S88Web = {
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 // A missing worklet reply must not leave the page loading forever. The time counts from when the engine has come: on a slow line that alone
 // takes longer, and the page shows how far it is.
-{ const boots = boot(); booted = Promise.race([boots, here.then(() => within(30000, boots))]); }
+{ const boots = boot(); booted = Promise.race([boots, here.then(() => within(30000, boots)), within(600000, boots)]); }
 booted.catch(e => {
   window.dispatchEvent(new Event('s88soundfailed'));
   log.error('the engine could not start', e);
