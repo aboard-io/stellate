@@ -57,7 +57,9 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     // an LFO's GLIDE: that LFO a GLIDE S&H (section 31)
     const int glideLfo = need.size() == 5 && need.rfind("LFO", 0) == 0 && need[4] == 'G' ? need[3] - '1' : -1;
     std::string lfos;
-    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : "{\"shape\":0,\"rate\":70}");
+    // an LFO's Y and Z: its place in a cube, so its shape is one
+    const bool cube = d.field == F_LFO_Y || d.field == F_LFO_Z;
+    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : cube ? "{\"shape\":13,\"table\":\"ANALOG CUBE\",\"pos\":40,\"posY\":40,\"posZ\":40,\"rate\":70}" : "{\"shape\":0,\"rate\":70}");
     routes += route.empty() ? "{\"src\":0,\"dst\":\"OFF\",\"amt\":0}" : route;
     routes += "]";
     const bool mono = need == "GLIDE";
@@ -101,6 +103,16 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (need == "RACK") {
         micro = ",\"micro\":[{\"mc\":4,\"name\":\"R\",\"tool\":\"VOICE\",\"lines\":[],\"init\":[],\"code\":[],\"gain\":1,\"wave\":{\"mc\":4,\"name\":\"R\",\"lines\":[],\"init\":[],\"code\":[" + sum + "]}}]";
         tables = ",\"tables\":[{\"name\":\"R\",\"frames\":[\"" + std::string(342, 'f') + "==\"],\"design\":0}]";
+    }
+    if (d.field == F_T_INS && d.sub >= 16) { // (P17 and up: the SURGICAL EQ's, eight bands of ten, all of them at work on the sound)
+        std::string p;
+        for (int k = 0; k < insertCapacity; ++k) {
+            const int b = k / 10, j = k % 10;
+            const int band[10] = { 25 + b * 7, 80, 30, d.sub >= surgical::slope ? 40 : 0, 0, 20, 20, 30, 30, 100 };
+            p += (k ? "," : "") + std::to_string(k < surgical::bypass ? band[j] : k == surgical::trim ? 50 : k == surgical::zoom ? 67 : 0);
+        }
+        const std::string eq = "{\"type\":\"SURGICAL EQ\",\"p\":[" + p + "],\"mix\":100}";
+        ins0 = ",\"inserts\":[" + eq + "," + eq + "," + eq + "]";
     }
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
     return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +

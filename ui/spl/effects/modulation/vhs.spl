@@ -10,7 +10,6 @@ effect VHS
   knob TONE = 40
   faceplate "VHS"
   meter level
-  automation step
   signal buzz
   scope wave 40 ms
   control TRACKING "Tracking" linear 0 100 "%" "Bend pitch with slow drift and quick flutter."

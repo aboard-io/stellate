@@ -88,6 +88,8 @@ void FxSlotProc::reset() {
     lp2.reset();
     for (auto& b : aps) b.reset();
     phFb[0] = phFb[1] = 0;
+    phNow = 0;
+    for (int i = 0; i < 4; ++i) was[i] = p[i];
     hold[0] = hold[1] = 0;
     holdN = 0;
 }
@@ -107,9 +109,10 @@ void FxSlotProc::set(const FxSlot& slot, double newBpm) {
     const bool changed = want != type || np[0] != p[0] || np[1] != p[1] || np[2] != p[2] || np[3] != p[3]
         || slot.sync != sync || slot.div != div || (slot.sync && newBpm != bpm);
     if (!changed && !dirty) return;
-    if (want != type) reset();
+    const bool other = want != type;
+    if (other) reset();
     type = want;
-    for (int i = 0; i < 4; ++i) p[i] = np[i];
+    for (int i = 0; i < 4; ++i) { p[i] = np[i]; if (other) was[i] = np[i]; }
     sync = slot.sync; div = slot.div; bpm = newBpm;
     dirty = false;
 
@@ -248,37 +251,56 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
         ensemble(inL, inR, outL, outR, n);
         return;
     case FX_FLANGER: {
-        const float g = p[2] * 0.9f;
+        const float each = 1.f / float(n), dg = (p[2] - was[2]) * each, dw = (p[1] - was[1]) * each, dm = (p[3] - was[3]) * each;
         for (int i = 0; i < n; ++i) {
+            const float k = float(i + 1), g = (was[2] + dg * k) * 0.9f, deep = was[1] + dw * k, manual = was[3] + dm * k;
             lfo[0] += lfoInc(0.05 + p[0] * 3, 0);
             if (lfo[0] >= 1) lfo[0] -= 1;
-            const double d = (0.001 + p[3] * 0.006 + s88m::sin(2 * PI * lfo[0]) * (0.0005 + p[1] * 0.003)) * sr;
+            const double d = (0.001 + manual * 0.006 + s88m::sin(2 * PI * lfo[0]) * (0.0005 + deep * 0.003)) * sr;
             const float yl = dl[0].tap(d), yr = dl[1].tap(d);
             dl[0].push(inL[i] + yl * g);
             dl[1].push(inR[i] + yr * g);
             outL[i] = yl + inL[i];
             outR[i] = yr + inR[i];
         }
+        for (int i = 0; i < 4; ++i) was[i] = p[i];
         return;
     }
     case FX_PHASER: {
-        const int stages = 2 + int(std::lround(p[3] * 4)) * 2;
-        const float fbk = p[2] * 0.7f; // engine.js leaves FEEDBACK unused
+        // Another number of stages comes in over 15 ms, both heard from the one chain; those that join it start empty.
+        const int want = 2 + int(std::lround(p[3] * 4)) * 2;
+        if (phNow == 0) { phNow = phOld = want; phIn = 1; }
+        const float dIn = float(1 / (0.015 * sr)), each = 1.f / float(n), df = (p[2] - was[2]) * each, dw = (p[1] - was[1]) * each;
         for (int i = 0; i < n; i += 16) {
             const int m = std::min(16, n - i);
             lfo[0] += lfoInc(0.05 + p[0] * 4, 0) * m;
             if (lfo[0] >= 1) lfo[0] -= 1;
-            const double hz = std::max(20.0, 700 + s88m::sin(2 * PI * lfo[0]) * (100 + p[1] * 1500));
+            if (phIn >= 1 && want != phNow) {
+                phOld = phNow; phNow = want; phIn = 0;
+                for (int k = phOld; k < phNow; ++k) aps[k].reset();
+            }
+            const int stages = phIn < 1 ? std::max(phOld, phNow) : phNow;
+            const double hz = std::max(20.0, 700 + s88m::sin(2 * PI * lfo[0]) * (100 + (was[1] + dw * float(i + m)) * 1500));
             aps[0].allpass(hz, 1.0, sr); // (every stage's coefficients are the same: worked out once, a sine and a cosine)
             for (int k = 1; k < stages; ++k) aps[k].coefs(aps[0]);
             for (int j = i; j < i + m; ++j) {
-                float l = inL[j] + phFb[0] * fbk, r = inR[j] + phFb[1] * fbk;
-                for (int k = 0; k < stages; ++k) { l = aps[k].run(l, 0); r = aps[k].run(r, 1); }
+                const float fbk = (was[2] + df * float(j + 1)) * 0.7f; // engine.js leaves FEEDBACK unused
+                float l = inL[j] + phFb[0] * fbk, r = inR[j] + phFb[1] * fbk, ends[2][2] = {};
+                for (int k = 0; k < stages; ++k) {
+                    l = aps[k].run(l, 0); r = aps[k].run(r, 1);
+                    if (phIn < 1) { if (k + 1 == phOld) { ends[0][0] = l; ends[0][1] = r; } if (k + 1 == phNow) { ends[1][0] = l; ends[1][1] = r; } }
+                }
+                if (phIn < 1) {
+                    phIn = std::min(1.f, phIn + dIn);
+                    const float x = phIn * phIn * (3 - 2 * phIn);
+                    l = ends[0][0] + (ends[1][0] - ends[0][0]) * x; r = ends[0][1] + (ends[1][1] - ends[0][1]) * x;
+                }
                 phFb[0] = l; phFb[1] = r;
                 outL[j] = l + inL[j];
                 outR[j] = r + inR[j];
             }
         }
+        for (int i = 0; i < 4; ++i) was[i] = p[i];
         return;
     }
     case FX_CRUSHER: case FX_DRIVE: {

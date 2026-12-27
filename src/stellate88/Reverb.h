@@ -86,7 +86,7 @@ private:
     TempoStand stand;
     DelayLine dl[2];
     Biquad lp, hp, bump;
-    double wowPh[2] = {}, flPh[2] = {}, wowD = 0, flD = 0, drift = 0, driftT = 0;
+    double wowPh[2] = {}, flPh[2] = {}, wowD = 0, flD = 0, wowAt = -1, flAt = 0, drift = 0, driftT = 0;
     uint32_t rs = 0x9E3779B9u;
     float fb = 0, satDrive = 1, bias = 0, bumpG = 0;
 };

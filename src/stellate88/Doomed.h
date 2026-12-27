@@ -75,7 +75,7 @@ private:
     float vTickEnv = 0, vDrop = 1, vSign = 1;
     double vDropLeft = 0;
     Biquad vLp;
-    float vHz = -1;
+    float vHz = -1, vTr = -1; // (vTr: TRACKING as the last block left it)
     uint32_t vRs = 0x2545F491u;
     // SHOEBOX: the track's level, fast and slow, the note's, the hall's, the swell's clock and gain
     float sFast = 0, sSlow = 0, sNote = 0, sWet = 0, swG = 1;

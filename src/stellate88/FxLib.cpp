@@ -242,7 +242,7 @@ public:
     }
     void reset() override {
         for (int c = 0; c < 2; ++c) { line[c].clear(); for (auto& l : ap[c]) l.clear(); zd[c] = zh[c] = fb[c] = 0; for (int k = 0; k < 4; ++k) osc[c][k].phase(0.13 * (4 * c + k)); }
-        mosc.phase(0); tNow = -1; stand.reset();
+        mosc.phase(0); tNow = modAt = -1; stand.reset();
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) override {
         const double beats = DIVS[pick(p[0], numEchoSync)];
@@ -254,13 +254,15 @@ public:
         if (stand.aim(c.bpm, n, sr) && tNow >= 0) { tOld = tNow; tNow *= samples(stand.now) / samples(stand.was); }
         const float target = samples(stand.now);
         if (tNow < 0) tNow = target;
-        const float apDepth = float(mod * 2e-3 * sr), lineDepth = float(mod * 4e-3 * sr);
+        if (modAt < 0) modAt = mod;
+        const float dMod = (mod - modAt) / float(n); // (MOD turned is led there over the block: how late a line is never jumps)
         static const float CS = 0.8660254f, SN = 0.5f;
         for (int ch = 0; ch < 2; ++ch) for (int k = 0; k < 4; ++k) osc[ch][k].norm();
         mosc.norm();
         for (int j = 0; j < n; ++j) {
             tNow += (target - tNow) * glide;
             mosc.step();
+            const float deep = modAt + dMod * float(j + 1), apDepth = float(deep * 2e-3 * sr), lineDepth = float(deep * 4e-3 * sr);
             float out[2];
             const float past = stand.two() ? stand.old() : 0.f;
             for (int ch = 0; ch < 2; ++ch) {
@@ -285,6 +287,7 @@ public:
             yl[j] = out[0];
             yr[j] = out[1];
         }
+        modAt = mod;
         for (int ch = 0; ch < 2; ++ch) { if (std::fabs(zd[ch]) < 1e-20f) zd[ch] = 0; if (std::fabs(zh[ch]) < 1e-20f) zh[ch] = 0; }
     }
 
@@ -293,7 +296,7 @@ private:
     double sr = 48000;
     DelayLine line[2], ap[2][4];
     Quad osc[2][4], mosc;
-    float zd[2] = {}, zh[2] = {}, fb[2] = {}, Gd = 0, Gh = 0, glide = 0, tNow = -1, tOld = 0;
+    float zd[2] = {}, zh[2] = {}, fb[2] = {}, Gd = 0, Gh = 0, glide = 0, tNow = -1, tOld = 0, modAt = -1;
     TempoStand stand;
 };
 constexpr double Cloud::AP_MS[2][4];

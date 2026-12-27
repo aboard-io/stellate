@@ -788,7 +788,7 @@ int main() {
 #endif
 
     // the default engine (2026-12-16, docs/VOICE.md 5.6): a new singer sings SUNG; a singer read without an ENGINE was
-    // saved when CUBE was the default and sings CUBE (a song's, a preset's); the factory's like-for-like singers SUNG,
+    // saved when CUBE was the default and sings CUBE (a song's, a preset's); the factory's singers THE SINGER,
     // the characters and the machines CUBE
     {
         check(Op().engine == SE_SUNG, "default engine: a new VOICE operator sings SUNG");
@@ -806,9 +806,9 @@ int main() {
         for (const Json& p : pj.items()) {
             const Patch q = patchFromJson(p["patch"]);
             for (const Op& o : q.ops) if (o.type == OP_VOICE) (o.engine == SE_SUNG ? moved : o.engine == SE_SINGER ? singers : kept) += 1;
-            for (const char* n : { "Cantor, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SUNG), std::string("default engine: the preset ") + n);
+            for (const char* n : { "Cantor, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SINGER), std::string("default engine: the preset ") + n);
         }
-        check(ok && moved == 15 && singers == 3 && kept == 6, "default engine: the factory's voices, 15 SUNG, 3 THE SINGER and 6 others ("
+        check(ok && moved == 0 && singers == 18 && kept == 6, "default engine: the factory's voices, 0 SUNG, 18 THE SINGER and 6 others ("
               + std::to_string(moved) + ", " + std::to_string(singers) + ", " + std::to_string(kept) + ")");
 #endif
     }

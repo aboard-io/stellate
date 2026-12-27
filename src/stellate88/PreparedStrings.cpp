@@ -273,7 +273,7 @@ template <int S> void Strings::leapFor(String& q) {
     for (int n = FAR; n < q.P; n += 4, ++l) {
         C4 p[GROUPS], a[S][S], one = { at4(q.er + n) * 0.f + 1.f, at4(q.er + n) * 0.f };
         for (int g = 0; g < GROUPS; ++g) p[g] = { at4(q.pr[g] + n), at4(q.pi[g] + n) };
-        const C4 e = { at4(q.er + n), at4(q.ei + n) }, shared = one - e * float(S);
+        const C4 e = { at4(q.er + n), at4(q.ei + n) };
         for (int r = 0; r < S; ++r) for (int c = 0; c < S; ++c) a[r][c] = (r == c ? one - e : C4 { -e.r, -e.i }) * p[c];
         C4 s3 = p[3], s4 = p[4], mid = p[0];
         for (int k = 0; k < 4; ++k) {

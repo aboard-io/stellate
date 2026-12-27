@@ -302,7 +302,7 @@ void Echo::prepare(double rate) {
 void Echo::reset() {
     for (auto& d : dl) d.clear();
     lp.reset(); hp.reset(); bump.reset();
-    now = -1;
+    now = -1; wowAt = -1;
     stand.reset();
     wowPh[0] = wowPh[1] = flPh[0] = flPh[1] = 0;
     drift = driftT = 0;
@@ -370,6 +370,8 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
     if (stand.aim(bpm, n, sr) && now >= 0 && type != FX_TAPE) { old = now; now *= timeAt(stand.now) / timeAt(stand.was); }
     target = timeAt(type == FX_TAPE ? bpm : stand.now);
     if (now < 0) now = target;
+    if (wowAt < 0) { wowAt = wowD; flAt = flD; } // (how far the speed wanders: turned, it is led there over the block)
+    const double dWow = (wowD - wowAt) / n, dFl = (flD - flAt) / n;
     const double glide = type == FX_TAPE ? 0.0002 : 0.0005;
     const double wowHz = type == FX_TAPE ? 0.55 : type == FX_PINGPONG ? 0.3 : 0.4;
     for (int i = 0; i < n; ++i) {
@@ -384,7 +386,7 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
         }
         const double wow = sin2pi(wowPh[0]) * (type == FX_TAPE ? 0.75 : 1.0) + (type == FX_TAPE ? 0.25 * sin2pi(wowPh[1]) + 0.3 * drift : 0.0);
         const double fl = sin2pi(flPh[0]) + 0.4 * sin2pi(flPh[1]);
-        const double off = wowD * (1 + wow) + flD * (1 + fl), d = now + off;
+        const double off = (wowAt + dWow * (i + 1)) * (1 + wow) + (flAt + dFl * (i + 1)) * (1 + fl), d = now + off;
         const float past = type != FX_TAPE && stand.two() ? stand.old() : 0.f;
         const auto head = [&](int c) { const float x = dl[c].tap(d); return past > 0 ? x + (dl[c].tap(old + off) - x) * past : x; };
         if (type == FX_PINGPONG) {
@@ -409,6 +411,7 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
             outR[i] = yr;
         }
     }
+    wowAt = wowD; flAt = flD;
 }
 
 } // namespace s88

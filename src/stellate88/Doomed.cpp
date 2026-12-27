@@ -44,7 +44,7 @@ void Doomed::reset() {
     vPh = vFl = vWander = vWanderTo = vTick = 0;
     vTickEnv = 0; vDrop = 1; vSign = 1; vDropLeft = 0;
     vLp.reset();
-    vHz = -1;
+    vHz = vTr = -1;
     vRs = 0x2545F491u;
     stand.reset();
     sFast = sSlow = sNote = sWet = 0;
@@ -339,6 +339,8 @@ void Doomed::vhs(const float* p, float* L, float* R, int n, const FxCtx& c, floa
     const float tr = u01(p[0]), tk = u01(p[1]), dr = u01(p[2]), tone = u01(p[3]);
     const float hz = 5000 + 9000 * tone;
     if (hz != vHz) { vLp.lowpass(hz, 0.6, sr); vHz = hz; }
+    if (vTr < 0) vTr = tr;
+    const float dTr = (tr - vTr) / float(n);
     const double tickEvery = sr / 29.97;
     const float tickK = float(s88m::exp(-1 / (0.0004 * sr))), dk = coefMs(3, sr), walk = float(1 / (0.2 * sr));
     for (int i = 0; i < n; ++i) {
@@ -348,7 +350,7 @@ void Doomed::vhs(const float* p, float* L, float* R, int n, const FxCtx& c, floa
         vFl += 6.5 / sr; if (vFl >= 1) vFl -= 1;
         if (t % uint64_t(sr * 0.25) == 0) vWanderTo = lcg(vRs);
         vWander += (vWanderTo - vWander) * walk;
-        const double ms = 7 + tr * (3 * s88m::sin(2 * PI * vPh) + 2 * vWander + 0.25 * s88m::sin(2 * PI * vFl));
+        const double ms = 7 + (vTr + dTr * float(i + 1)) * (3 * s88m::sin(2 * PI * vPh) + 2 * vWander + 0.25 * s88m::sin(2 * PI * vFl));
         if ((vTick += 1) >= tickEvery) { vTick -= tickEvery; vTickEnv = 1; vSign = -vSign; }
         const float tick = vSign * vTickEnv * 0.06f * tk;
         vTickEnv *= tickK;
@@ -367,6 +369,7 @@ void Doomed::vhs(const float* p, float* L, float* R, int n, const FxCtx& c, floa
         if (++rW == N) rW = 0;
         ++t;
     }
+    vTr = tr;
 }
 
 // ============================================================================ SHOEBOX

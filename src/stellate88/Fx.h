@@ -124,6 +124,8 @@ private:
     double ensSlow = 0, ensFast = 0; // ENSEMBLE: its two oscillators' phases (the voices are offsets of them)
     // phaser
     Biquad aps[10];
+    float was[4] = { 0.5f, 0.5f, 0.5f, 0.5f };   // p as the last block left it: a setting turned goes on from there, sample by sample
+    int phOld = 0, phNow = 0; float phIn = 1;    // the PHASER's stages before the knob moved, those now, and how far in they are
     float phFb[2] = { 0, 0 };
     // crusher
     float hold[2] = { 0, 0 };
