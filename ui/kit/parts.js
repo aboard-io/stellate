@@ -137,9 +137,10 @@ const phase = deg => Math.round((((deg % FLUTE) + FLUTE) % FLUTE) / FLUTE * PHAS
 /** a knob's middle, and where a name stands under it, from the top of its room */
 const middle = (r, h) => RING + r + Math.max(0, (h - 2 * r - RING - UNDER) / 2), under = (r, h) => middle(r, h) + r + 4 + LABEL + (r > 20 ? 0.6 : 0);
 const room = o => { const [x, y] = o.at || []; return `${o.at ? `position:absolute;left:${f(x)}px;top:${f(y)}px;` : ''}width:${f(o.w)}px;height:${f(o.h)}px;`; };
-const letters = o => o.set || [LABEL, 0.26, 1];
+/** (TYPE: a name to be read at arm's length is given its height in px. Its value is then on a tag over the control, and the name stays: ui/kit/classic-lay.js) */
+const letters = o => o.set || (o.type ? [o.type, 0.08, 1] : [LABEL, 0.26, 1]);
 /** a control's words: its name, and the value that takes its place while it is touched */
-const words = (o, y) => { const [size, track, w] = letters(o); return `<g class="pt-name"><path style="--w:${T.nib(size)}px" d="${o.label ? say(o.label, { x: o.w / 2, y, size, track, wide: w, anchor: 'middle' }) : ''}"/></g>${o.bare ? '<path class="pt-tag"/>' : ''}<path class="pt-says"/>`; };
+const words = (o, y) => { const [size, track, w] = letters(o); return `<g class="pt-name"><path style="--w:${T.nib(size)}px" d="${o.label ? say(o.label, { x: o.w / 2, y, size, track, wide: w, anchor: 'middle' }) : ''}"/></g>${o.bare || o.type ? '<path class="pt-tag"/>' : ''}<path class="pt-says"/>`; };
 
 /** which picture of a model an angle is, and the degrees left over that it is turned by */
 function frameOf(m, deg) {
@@ -155,24 +156,24 @@ function modelHtml(m, cap, deg, point) {
 }
 /** o: hw-controls' own, with cap, r, w, h, at, set, ends. s: {u, origin, notches, text}. OPEN(style, attrs) is its opening tag */
 function knob(o, s, open) {
-  const model = MODELS[o.model] ? o.model : '', bare = !!o.bare, r = o.r || SIZES[o.size] || SIZES.md, name = bare ? '' : o.label || '', cap = hexOf(o.cap) || '#30343b', h = o.h || 2 * r + RING + UNDER + 4, w = o.w || Math.ceil(Math.max(2 * r + 2 * RING + 6, name ? wide(name, letters(o)[0], letters(o)[1]) + 6 : 0)), q = Object.assign({}, o, { w, h, label: name }), mid = w / 2, cy = bare ? r + RING + Math.max(0, (h - 2 * r - 2 * RING - 7) / 2) : middle(r, h) + (o.now ? 3 : 0), y = bare ? Math.min(h - 0.6, cy + r + RING + 5) : under(r, h) + (o.now ? 3 : 0), steps = s.notches ? s.notches - 1 : 10; let marks = '', ends = '';
+  const model = MODELS[o.model] ? o.model : '', bare = !!o.bare, r = o.r || SIZES[o.size] || SIZES.md, name = bare ? '' : o.label || '', cap = hexOf(o.cap) || '#30343b', h = o.h || 2 * r + RING + UNDER + 4, w = o.w || Math.ceil(Math.max(2 * r + 2 * RING + 6, name ? wide(name, letters(o)[0], letters(o)[1]) + 6 : 0)), q = Object.assign({}, o, { w, h, label: name }), mid = w / 2, cy = o.type ? h - o.type - 11 - r : bare ? r + RING + Math.max(0, (h - 2 * r - 2 * RING - 7) / 2) : middle(r, h) + (o.now ? 3 : 0), y = o.type ? h - 3 : bare ? Math.min(h - 0.6, cy + r + RING + 5) : under(r, h) + (o.now ? 3 : 0), steps = s.notches ? s.notches - 1 : 10; let marks = '', ends = '';
   for (let i = 0; i <= steps; ++i) { const v = i / steps, long = i === 0 || i === steps || Math.abs(v - (s.origin || 0.5)) < 0.01; marks += spoke(r + 3.6, r + (long ? 6 : 4.9), angle(v)); }
   if (o.nums) for (const [u, t] of o.nums) { const [x, dy] = spot(r + 9.4, angle(u)), up = Math.abs(u - 0.5) <= 0.45 ? 2.2 : name && wide(name, ...letters(o).slice(0, 2)) / 2 > Math.abs(x) - 2 || r < 20 ? -2.4 : 2.2; ends += say(t, { x: mid + x, y: cy + dy + up, size: SMALL, track: 0.14, anchor: Math.abs(u - 0.5) < 0.05 ? 'middle' : u < 0.5 ? 'end' : 'start' }); }
   else if (o.ends && r > 20) { const [x, dy] = spot(r + 8, 135), tw = o.ends.map(t => wide(t, SMALL)); if (mid - x - Math.max(...tw) > 1 && wide(name) / 2 < x - 1) ends = say(o.ends[0], { x: mid - x, y: cy + dy + 4.4, size: SMALL, anchor: 'end' }) + say(o.ends[1], { x: mid + x, y: cy + dy + 4.4, size: SMALL }); }
   need('knob-shade'); if (!model) need('knob-body', 'knob-paint');
   const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`, over = o.now ? f(mid) + ',' + f(cy - r - 7.4) : '';
-  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, bare ? { 'data-bare': '' } : {}, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
-    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" style="--w:${T.nib(SMALL)}px" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
-    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${(r / 10 / FINE).toFixed(4)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
+  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, bare ? { 'data-bare': '' } : {}, o.type ? { 'data-type': o.type } : {}, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
+    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" style="--w:${T.nib(SMALL)}px" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w, o.type)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
+    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${(r / 10 / FINE).toFixed(4)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - letters(q)[0] - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
 }
 /** the value printed over a control, as large as fits */
-const nowPath = (at, text, w) => { const [x, y] = at.split(',').map(Number), t = T.draw(text, { size: LABEL, track: 0.2 }).w; return say(text, { x, y, size: t > w - 2 ? LABEL * (w - 2) / t : LABEL, track: 0.2, anchor: 'middle' }); };
+const nowPath = (at, text, w, type = 0) => { const [x, y] = at.split(',').map(Number), size = type ? Math.min(type, 9) : LABEL, track = type ? 0.08 : 0.2, t = T.draw(text, { size, track }).w; return say(text, { x, y, size: t > w - 2 && !type ? size * (w - 2) / t : size, track, anchor: 'middle' }); };
 const modOf = (at, r, m) => { const [x, y] = spot(r + 2.2, angle(m.now ?? m.hi)); return `<g class="pt-mod" ${at}><path d="${arc(r + 6.4, angle(m.lo), angle(m.hi))}"/><circle r="1.7" cx="${f(x)}" cy="${f(y)}"/></g>`; };
 /** (upright only) o as a knob's, and length; bare: no name of its own, for one of a row in a table */
 function slider(o, s, open) {
-  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = (need('slider-cap', 'slot-slider'), o.w) || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (bare ? 6.5 : 14), len = end - top, steps = o.marks || (s.notches ? s.notches - 1 : bare ? 4 : 10); let marks = '';
+  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = (need('slider-cap', 'slot-slider'), o.w) || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (o.type ? o.type + 11 : bare ? 6.5 : 14), len = end - top, steps = o.marks || (s.notches ? s.notches - 1 : bare ? 4 : 10); let marks = '';
   for (let i = 0; i <= steps; ++i) { const y = top + len * i / steps, long = i === 0 || i === steps || Math.abs(1 - i / steps - (s.origin || 0.5)) < 0.01, a = 4.4, b = bare || w < 24 ? (long ? 7.4 : 6) : long ? 9 : 6.6; marks += `M${f(mid - b)},${f(y)}H${f(mid - a)}M${f(mid + a)},${f(y)}H${f(mid + b)}`; }
-  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};--p:${s.u.toFixed(4)};--a:${Math.min(s.origin, s.u).toFixed(4)};--n:${Math.abs(s.u - s.origin).toFixed(4)};`, Object.assign({ 'data-says': f(mid) + ',' + f(h - 3) }, bare ? { 'data-bare': '' } : {}))
+  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};--p:${s.u.toFixed(4)};--a:${Math.min(s.origin, s.u).toFixed(4)};--n:${Math.abs(s.u - s.origin).toFixed(4)};`, Object.assign({ 'data-says': f(mid) + ',' + f(h - 3) }, bare ? { 'data-bare': '' } : {}, o.type ? { 'data-type': o.type } : {}))
     + `<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/>${words(q, h - 3)}</svg><span class="hw-sl-body pt-hit" style="top:${top}px;height:${f(len)}px"><span class="hw-sl-rail"><span class="pt-slot"></span><span class="hw-sl-fill"></span>${o.mod ? `<span class="hw-sl-mod" style="--a:${o.mod.lo};--n:${o.mod.hi - o.mod.lo}"></span>` : ''}<span class="hw-sl-cap" style="--cap:${cap};--pt-at:${ink('cap', cap)}"></span></span></span><span class="hw-val"${bare ? ' hidden' : ` style="top:${f(h - 11)}px"`}>${esc(s.text)}</span></div>`;
 }
 /** a slide switch: {on, label, name, tip, cap, w, h, at, set, y its middle, k its size, model 'bat', bare, attrs, cls, disabled} */
@@ -196,7 +197,7 @@ const plate = (colour, at = 0, finish = 'brushed') => { metal(finish); const c =
 /** a value put on a knob or a slider that is drawn already */
 function put(el, s, u, text) {
   const r = Number(el.dataset.r); s.text = text;
-  if (r && el.dataset.now) el.querySelector('.pt-now').setAttribute('d', T.at(el, () => nowPath(el.dataset.now, text, el.offsetWidth)));
+  if (r && el.dataset.now) el.querySelector('.pt-now').setAttribute('d', T.at(el, () => nowPath(el.dataset.now, text, el.offsetWidth, +el.dataset.type || 0)));
   if (r && el.dataset.model) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, [i, left] = frameOf(el.dataset.model, deg); seat[1].style.backgroundPositionX = -i * BODY + 'px'; seat[1].style.transform = `rotate(${f(left)}deg)`; seat[2].style.transform = `rotate(${f(deg)}deg)`; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
   else if (r) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, p = -phase(deg) * BODY + 'px', ptr = seat[2]; seat[1].style.backgroundPositionX = p; ptr.style.transform = `rotate(${f(deg)}deg)`; ptr.firstChild.style.transform = `rotate(${f(-deg)}deg)`; ptr.firstChild.style.backgroundPositionX = p; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
   if (el.classList.contains('is-dragging') || el.matches(':hover, :focus-visible')) write(el, text);
@@ -211,7 +212,7 @@ const write = (el, text) => T.at(el, () => says(el, text));
 const FIELD = '0.00';
 /** a value's drawing at X, Y in W: its number in a field of one width, against the end of it, and its unit where that ends, so
  *  neither moves as it turns. [path, its left, its right] */
-function readout(text, x, y, w) {
+function readout(text, x, y, w, LABEL = 5.2) {
   const m = /^([-\u2212]?)([\d.]+) ?([a-zA-Z%\u00b0]*)$/.exec(text), of = (t, size, o) => T.draw(t, { size, tab: true, ...o });
   if (!m || !m[3] && !m[2].includes('.')) { const t = of(text, LABEL).w, size = t > w ? LABEL * w / t : LABEL, k = Math.min(t, w); return [of(text, size, { x, y, anchor: 'middle' }).d, x - k / 2, x + k / 2]; }
   const gap = m[3] === '%' ? 1.6 : 2.8, field = Math.max(of(m[3] === '%' ? '000' : FIELD, LABEL).w, of(m[2], LABEL).w), unit = m[3] ? gap + Math.max(of(m[3], LABEL).w, /Hz$/.test(m[3]) ? of('kHz', LABEL).w : /s$/.test(m[3]) ? of('ms', LABEL).w : 0) : 0, k = Math.min(1, w / (field + unit)), size = LABEL * k, end = x + (field - unit) / 2 * k;
@@ -219,6 +220,10 @@ function readout(text, x, y, w) {
 }
 function says(el, text) {
   const p = el.querySelector('.pt-says'); if (!p || el.dataset.now) return; const [x, y] = el.dataset.says.split(',').map(Number);
+  const type = Math.min(9, +el.dataset.type || 0);
+  if (type) { // (over the finger)
+    const [d, a, b] = readout(text, x, -9, 90, type), tag = el.querySelector('.pt-tag'), l = Math.min(a, x - 9) - 6, r = Math.max(b, x + 9) + 6; p.setAttribute('d', d); tag.setAttribute('d', `M${f(l + 3)},-23H${f(r - 3)}q3,0 3,3v13q0,3 -3,3H${f(x + 4)}l-4,4l-4,-4H${f(l + 3)}q-3,0 -3,-3v-13q0,-3 3,-3z`); return;
+  }
   if (el.dataset.bare == null) { const [d] = readout(text, x, y, el.offsetWidth - 2); if (p.getAttribute('d') !== d) p.setAttribute('d', d); return; }
   // (a control of a table has nothing under it but the next: its value is on a tag over it)
   const [d, a, b] = readout(text, x, -5.5, 60), tag = el.querySelector('.pt-tag'); p.setAttribute('d', d); if (tag) { const l = Math.min(a, x - 9) - 4, r = Math.max(b, x + 9) + 4; tag.setAttribute('d', `M${f(l + 2)},-14.5H${f(r - 2)}q2,0 2,2v8q0,2 -2,2H${f(x + 3)}l-3,3l-3,-3H${f(l + 2)}q-2,0 -2,-2v-8q0,-2 2,-2z`); }
