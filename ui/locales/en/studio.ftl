@@ -3773,7 +3773,6 @@ studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
 studio-labs-add-ball = Add ball
 studio-labs-add-to-track = Add to track
-studio-labs-add-to-video = Add to video
 studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
@@ -3808,8 +3807,6 @@ studio-labs-chords = Chords
 studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
 # Takes everything out of the picture, the garden or the route.
 studio-labs-clear = Clear
-studio-labs-colour = Colour
-studio-labs-colours = Colours
 studio-labs-coral-film = Coral film
 studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
 studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
@@ -3824,13 +3821,9 @@ studio-labs-east-coast = East Coast
 studio-labs-every-ring-another-count = Every ring another count
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
-studio-labs-fill = Fill
 studio-labs-film = Film
-studio-labs-film-lab = Film Lab
-studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
-studio-labs-full-screen = Full screen
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
 studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
 studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
@@ -3838,7 +3831,6 @@ studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys
 studio-labs-garden-plant = { $kind } { $note }
 studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
-studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-gravity-pendulum = Gravity & pendulum
@@ -3855,13 +3847,10 @@ studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
 studio-labs-next-ball = Next ball
-studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
 studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
-studio-labs-open-its-script = Open its script
 studio-labs-open-rack = Open rack
-studio-labs-open-the-script-of = Open the script of { $name }
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
 # How long a pendulum takes, and the note it plays.
 studio-labs-pendulum = { $count ->
@@ -3874,20 +3863,15 @@ studio-labs-pendulum-off = { $count ->
     }
 # $list is a list of studio-labs-pendulum and studio-labs-pendulum-off.
 studio-labs-pendulums = Pendulums: { $list }
-studio-labs-picture = Picture
 # What a screen reader says of the moving picture. $name is its name, $palette its colours: heat, mono.
-studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
 studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
 studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
-studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
-studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
-studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
 # A ring of $steps steps, $hits of which sound.
 studio-labs-ring = { $name } { $hits ->
     [one] { $hits } note
@@ -3900,12 +3884,9 @@ studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes 
 studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
-studio-labs-save-png = Save PNG
-studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
 # Opens the text the rack is made of.
 studio-labs-script = Script
 # A heading over the knobs that bend a picture.
-studio-labs-shape = Shape
 studio-labs-shuffle = Shuffle
 studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
 studio-labs-solar-system = Solar system
@@ -3913,31 +3894,26 @@ studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: a
 studio-labs-start-over = Start over
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
-studio-labs-straighten = Straighten
 # A string of a harp, by its note.
 studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
 studio-labs-tape-table = Tape Table
-studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
-studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
+studio-labs-a-picture-and-what-is-done-to-it = A picture, and what is done to it: film, tears, bends. For the song’s video.
 studio-labs-the-bandstand = The Bandstand
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
 studio-labs-tool = Tool
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
-studio-labs-undo = Undo
 studio-labs-use-its-filter = Use its filter
 studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
 # Plays the picture called $name.
-studio-labs-watch = Watch { $name }
 studio-labs-weather = Weather
 studio-labs-west-200 = West 200
 studio-labs-west-vocoder = West vocoder
 studio-labs-which-swing = Which swing
-studio-labs-whole-picture = Whole picture
 studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
 
 ## Loop studio
@@ -4509,27 +4485,67 @@ sound-workshops-ready = { $name } · ready in this tab
 sound-workshops-reverse = Reverse
 sound-workshops-solo = Solo
 
-## Optical labs
+## The Visual Lab
 
-optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
-optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
-optical-labs-frame-of = { $index } / { $count }
-optical-labs-frames-over = { $count } frames over { $time }
-optical-labs-keep-clip = Keep clip
-# $name is a scene of the video.
-optical-labs-kept-in = Kept in { $name }
-optical-labs-one-print-per-loop-print-movie = One print per loop · Print movie includes the soundtrack
-optical-labs-open-video = Open video
-optical-labs-pause = Pause
-optical-labs-print-frame = Print frame
-optical-labs-print-movie = Print movie
-optical-labs-print-png-sheet = Print PNG sheet
-optical-labs-printing = Printing { $count } frames
-optical-labs-run = Run
-optical-labs-set-incoming-wipe = Set incoming wipe
-optical-labs-undo-stroke = Undo stroke
-# A wipe is a change from one picture to the next. $name is a scene of the video.
-optical-labs-wipe-into = Wipe into { $name }
+# One of a picture's steps is added.
+visual-add-step = Add a step
+visual-across = Across
+# A setting: where a moving picture is in its own time.
+visual-along = Along
+visual-amount = Amount
+visual-bar = The bar
+visual-beat = The beat
+visual-bend = Bend
+visual-clips = Clips
+visual-colours = Colours
+visual-down = Down
+# A tool of the hand on film.
+visual-tool-carmine = Carmine
+visual-tool-ink = Ink
+visual-tool-punch = Punch
+visual-tool-scratch = Scratch
+visual-lfos = LFOs
+# $track is a track, $number one of its four LFOs.
+visual-lfo-of = { $track }: LFO { $number }
+visual-level = The sound
+# $name is a line of automation.
+visual-line-of = Line: { $name }
+visual-lines = Automation
+visual-looks = Looks
+# $name is a setting. A list of what can move it.
+visual-moves = What moves { $name }
+visual-moving = Moving pictures
+visual-new = New
+# A list of scenes: a scene that is not there yet.
+visual-new-scene = New scene
+visual-nothing = Nothing
+visual-notes-of = { $track }: notes
+visual-open-video = Open the video
+# The same step, with other chances.
+visual-other = Another way
+visual-patterns = Patterns
+visual-pause = Pause
+visual-photo-own = Your own photo…
+visual-photos = Photos
+visual-pictures-drawn = Drawn loops
+visual-picture = Picture
+# The picture of the lab, for a screen reader. $steps is a list.
+visual-picture-now = { $name }. { $steps }
+visual-play = Play
+visual-put = Put in the video
+visual-scene = Scene
+visual-scenes = Scenes of the video
+visual-second = Second strip
+visual-second-same = The same picture
+visual-slant = Slant
+visual-speed = Speed
+visual-steps = Steps
+visual-tools = Tools
+visual-tracks = Tracks
+visual-unmark = Take the last mark off
+visual-update = Update the video
+# A button of the Video room, for the picture that is chosen.
+visual-open-here = Visual Lab
 
 ## Changes over the song
 

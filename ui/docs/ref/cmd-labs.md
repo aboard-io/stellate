@@ -12,8 +12,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
 - `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
 - `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
-- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.
-- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.
+- `visualLab`: [the Visual Lab](../video.md#film-and-tape), one picture and the steps that are done to it. Its controls are those of the picture, such as `slant`, and those of a step, by its number: `2.amount`.
 - `newSchool`: New School, cables from the notes of a track to a thing in the film.
 - `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.
 - `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.
@@ -176,6 +175,23 @@ Table: Commands on this page
 | [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
 | [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
 | [`videotape.set`](#videotape-set) | Puts one control of the Videotape Lab at a value. |
+| [`visualLab.add`](#visuallab-add) | Adds a step. |
+| [`visualLab.choose`](#visuallab-choose) | Gives one control of the Visual Lab one of its kinds. |
+| [`visualLab.clear`](#visuallab-clear) | Takes the Visual Lab out of the song. |
+| [`visualLab.keep`](#visuallab-keep) | Puts the picture and its steps in the song's video. |
+| [`visualLab.look`](#visuallab-look) | Puts a look in the place of the steps. |
+| [`visualLab.mark`](#visuallab-mark) | Draws on the film, in a step of the kind `SCRATCH`. |
+| [`visualLab.moves`](#visuallab-moves) | Says what moves a setting. |
+| [`visualLab.new`](#visuallab-new) | Lets go of the picture in the video. |
+| [`visualLab.on`](#visuallab-on) | Switches a step on or off. |
+| [`visualLab.open`](#visuallab-open) | Takes a picture of the video into the lab, with its steps. |
+| [`visualLab.put`](#visuallab-put) | Sets everything about the Visual Lab at once. |
+| [`visualLab.remove`](#visuallab-remove) | Takes a step out. |
+| [`visualLab.set`](#visuallab-set) | Puts one control of the Visual Lab at a value. |
+| [`visualLab.shift`](#visuallab-shift) | Puts a step in another place. |
+| [`visualLab.source`](#visuallab-source) | Chooses the picture. |
+| [`visualLab.strip`](#visuallab-strip) | Chooses what is on the second strip of the step Two strips. |
+| [`visualLab.unmark`](#visuallab-unmark) | Takes the last mark off. |
 | [`west.choose`](#west-choose) | Gives one control of the West Distributor one of its kinds. |
 | [`west.clear`](#west-clear) | Takes the West Distributor out of the song. |
 | [`west.keep`](#west-keep) | Puts the rack of the lab on a track, set as the lab is. |
@@ -3116,7 +3132,7 @@ See also: [`radiophonic.put`](cmd-labs.md#radiophonic-put).
 radiophonic.keep [name=TEXT]
 ```
 
-Keeps the mix as a take. A take can be the sound of a deck, or the soundtrack of the Film Lab or the Glitch Lab.
+Keeps the mix as a take. A take can be the sound of a deck.
 
 Table: Arguments of radiophonic.keep
 
@@ -3132,7 +3148,7 @@ radiophonic.keep name="Lift"
 
 The song does not change.
 
-See also: [`filmLab.choose`](cmd-labs.md#filmlab-choose), [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
+See also: [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
 
 ## radiophonic.play
 
@@ -3799,6 +3815,476 @@ song.labs: added {"videotape":{"scene":1,"a":1,"b":4,"mix":35}}
 ```
 
 See also: [`videotape.keep`](cmd-labs.md#videotape-keep), [`tapeTable.use`](cmd-loop.md#tapetable-use).
+
+## visualLab.add
+
+```text
+visualLab.add type=TEXT [at=WHOLE]
+```
+
+Adds a step.
+
+Table: Arguments of visualLab.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `type` | string | Yes |  |  | What is done, such as `"SCRATCH"`, `"STRIPS"`, `"TEAR"` or any other effect of the video. |
+| `at` | whole number | No |  |  | Its place, counted from 1. If you leave it out, it comes last. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="TEAR"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.remove`](cmd-labs.md#visuallab-remove), [`visualLab.shift`](cmd-labs.md#visuallab-shift).
+
+## visualLab.choose
+
+```text
+visualLab.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the Visual Lab one of its kinds.
+
+Table: Arguments of visualLab.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control: `"pic"` or `"palette"` of a moving picture, or a step and its setting, such as `"1.how"`. |
+| `value` | string | No |  |  | The kind, by its name. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.choose control="palette" value="HEAT"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.put`](cmd-labs.md#visuallab-put).
+
+## visualLab.clear
+
+```text
+visualLab.clear
+```
+
+Takes the Visual Lab out of the song. It starts new next time.
+
+Needs: the Visual Lab in the song. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="TEAR"
+visualLab.clear
+```
+
+```result
+song.labs: added {}
+```
+
+See also: [`visualLab.put`](cmd-labs.md#visuallab-put).
+
+## visualLab.keep
+
+```text
+visualLab.keep [to=WHOLE]
+```
+
+Puts the picture and its steps in the song's video. A picture that is there already is changed where it stands.
+
+Table: Arguments of visualLab.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  | A scene, counted from 1, whose picture it becomes. 0 makes a new scene, in a film that does not follow the music. |
+
+Changes: the song's film.
+
+```spl alone
+visualLab.look value="lamp"
+visualLab.keep
+```
+
+```result
+song.sections[0].picture: added a map
+song.labs: added a map
+song.film: added {"linked":true}
+```
+
+See also: [`visualLab.open`](cmd-labs.md#visuallab-open), [`visualLab.new`](cmd-labs.md#visuallab-new).
+
+## visualLab.look
+
+```text
+visualLab.look [value=TEXT]
+```
+
+Puts a look in the place of the steps. Some looks bring a moving picture too.
+
+Table: Arguments of visualLab.look
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The look: `"newsreel"`, `"exposure"`, `"slipping"`, `"burning"`, `"negative"`, `"torn"`, `"frozen"`, `"smeared"`, `"underwater"`, `"tape"`, `"lamp"`, `"flower"` or `"phosphor"`. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.look value="torn"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.add`](cmd-labs.md#visuallab-add).
+
+## visualLab.mark
+
+```text
+visualLab.mark step=WHOLE x=LIST y=LIST [tool=TEXT] [wide=NUMBER] [at=NUMBER]
+```
+
+Draws on the film, in a step of the kind `SCRATCH`.
+
+Table: Arguments of visualLab.mark
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+| `x` | list | Yes |  |  | The places across, 0 to 100. |
+| `y` | list | Yes |  |  | The places down, 0 to 100, as many as in `x`. |
+| `tool` | string | No |  |  | `"SCRATCH"`, `"INK"`, `"CARMINE"` or `"PUNCH"`. |
+| `wide` | number | No |  |  | How wide the line is. |
+| `at` | number | No |  |  | Where in the loop of the film it is, 0 to 1. |
+
+Needs: a step of the kind `SCRATCH`. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="SCRATCH"
+visualLab.mark step=1 x=[20, 60] y=[30, 40] tool="INK"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.unmark`](cmd-labs.md#visuallab-unmark).
+
+## visualLab.moves
+
+```text
+visualLab.moves control=TEXT [by=TEXT] [deep=NUMBER] [track=WHOLE] [pad=WHOLE] [lane=ANY] [lfo=WHOLE]
+```
+
+Says what moves a setting.
+
+Table: Arguments of visualLab.moves
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control, such as `"1.amount"`. |
+| `by` | string | No |  |  | `"LEVEL"`, `"BEAT"`, `"BAR"`, `"TRACK"`, `"LFO"` or `"LINE"`. If you leave it out, nothing moves it. |
+| `deep` | number | No |  |  | How far, from -100 to 100 percent of its range. |
+| `track` | whole number | No |  |  | The track, for `TRACK` and `LFO`, counted from 0. |
+| `pad` | whole number | No |  |  | One pad of a drum track. |
+| `lane` | any value | No |  |  | The id of a line of automation, for `LINE`. |
+| `lfo` | whole number | No |  |  | Which LFO of the track, counted from 0. |
+
+Needs: the control. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="TEAR"
+visualLab.moves control="1.amount" by="BEAT" deep=60
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.set`](cmd-labs.md#visuallab-set).
+
+## visualLab.new
+
+```text
+visualLab.new
+```
+
+Lets go of the picture in the video. The next one that you put there does not take its place.
+
+Needs: a picture that was put in the video. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.keep
+visualLab.new
+```
+
+```result
+song.sections[0].picture: added a map
+song.film: added {"linked":true}
+song.labs: added a map
+```
+
+See also: [`visualLab.keep`](cmd-labs.md#visuallab-keep).
+
+## visualLab.on
+
+```text
+visualLab.on step=WHOLE [on=TRUE]
+```
+
+Switches a step on or off. It stays where it is.
+
+Table: Arguments of visualLab.on
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+| `on` | true or false | No |  |  | True for on. If you leave it out, the switch is turned over. |
+
+Needs: a step. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="BEND"
+visualLab.on step=1 on=false
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.remove`](cmd-labs.md#visuallab-remove).
+
+## visualLab.open
+
+```text
+visualLab.open i=WHOLE id=ANY
+```
+
+Takes a picture of the video into the lab, with its steps.
+
+Table: Arguments of visualLab.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `id` | any value | Yes |  |  | The id of the picture in the scene. |
+
+Needs: a picture in that scene. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.keep to=1
+visualLab.open i=0 id="look1"
+```
+
+```result
+song.sections[0].picture: added a map
+song.film: added {"linked":true}
+song.labs: added a map
+```
+
+See also: [`visualLab.keep`](cmd-labs.md#visuallab-keep).
+
+## visualLab.put
+
+```text
+visualLab.put value=MAP
+```
+
+Sets everything about the Visual Lab at once.
+
+Table: Arguments of visualLab.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The whole state, or the part of it that you want to change. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.put value={"thing": {"kind": "MOVING", "pic": "orbit"}}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.clear`](cmd-labs.md#visuallab-clear).
+
+## visualLab.remove
+
+```text
+visualLab.remove step=WHOLE
+```
+
+Takes a step out.
+
+Table: Arguments of visualLab.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+
+Needs: a step. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="BEND"
+visualLab.remove step=1
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.on`](cmd-labs.md#visuallab-on).
+
+## visualLab.set
+
+```text
+visualLab.set control=TEXT value=NUMBER
+```
+
+Puts one control of the Visual Lab at a value.
+
+Table: Arguments of visualLab.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control: `"speed"`, `"slant"`, `"bend"`, `"along"`, `"px"` or `"py"` of a moving picture, or a step and its setting, such as `"1.amount"`. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.set control="slant" value=70
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.put`](cmd-labs.md#visuallab-put), [`visualLab.choose`](cmd-labs.md#visuallab-choose).
+
+## visualLab.shift
+
+```text
+visualLab.shift step=WHOLE to=WHOLE
+```
+
+Puts a step in another place. The steps are done one after the other.
+
+Table: Arguments of visualLab.shift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+| `to` | whole number | Yes |  |  | Its new place, counted from 1. |
+
+Needs: two steps. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.look value="newsreel"
+visualLab.shift step=1 to=2
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.add`](cmd-labs.md#visuallab-add).
+
+## visualLab.source
+
+```text
+visualLab.source [kind=TEXT] [of=TEXT] [thing=MAP]
+```
+
+Chooses the picture. The steps stay.
+
+Table: Arguments of visualLab.source
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | No |  |  | `"MOVING"`, `"CLIP"`, `"PHOTO"`, `"VSE"` for a pattern, or `"SCENE"` for a scene of the video. |
+| `of` | string | No |  |  | Which one: `"plasma"`, `"cat"`, `"the-moon.png"`, `"TUNNEL"`, or the id of a scene. |
+| `thing` | map | No |  |  | A whole picture as the video has it, in place of the other two. |
+
+Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.source kind="CLIP" of="cat"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.add`](cmd-labs.md#visuallab-add), [`visualLab.strip`](cmd-labs.md#visuallab-strip).
+
+## visualLab.strip
+
+```text
+visualLab.strip step=WHOLE [kind=TEXT] [of=TEXT] [thing=MAP]
+```
+
+Chooses what is on the second strip of the step Two strips. With only the step, both strips have the same picture.
+
+Table: Arguments of visualLab.strip
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+| `kind` | string | No |  |  | As in `visualLab.source`. |
+| `of` | string | No |  |  | As in `visualLab.source`. |
+| `thing` | map | No |  |  | As in `visualLab.source`. |
+
+Needs: a step of the kind `STRIPS`. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="STRIPS"
+visualLab.strip step=1 kind="CLIP" of="cat"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.source`](cmd-labs.md#visuallab-source).
+
+## visualLab.unmark
+
+```text
+visualLab.unmark step=WHOLE
+```
+
+Takes the last mark off.
+
+Table: Arguments of visualLab.unmark
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+
+Needs: a mark on that step. Changes: the song's Visual Lab.
+
+```spl alone
+visualLab.add type="SCRATCH"
+visualLab.mark step=1 x=[20, 60] y=[30, 40]
+visualLab.unmark step=1
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`visualLab.mark`](cmd-labs.md#visuallab-mark).
 
 ## west.choose
 

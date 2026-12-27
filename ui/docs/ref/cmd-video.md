@@ -14,6 +14,7 @@ Table: Commands on this page
 | [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
 | [`film.duplicate`](#film-duplicate) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
 | [`film.fx`](#film-fx) | Adds, changes or removes a picture effect on one thing. |
+| [`film.fxMove`](#film-fxmove) | Puts an effect of a thing in another place. |
 | [`film.grade`](#film-grade) | Adjusts the light and colour of one thing before its effects. |
 | [`film.key`](#film-key) | Sets a key to mark where a thing is or how it looks on a beat. |
 | [`film.layer`](#film-layer) | Shows or hides everything on one of the four layers of a scene. |
@@ -270,9 +271,9 @@ Table: Arguments of film.fx
 | --- | --- | --- | --- | --- | --- |
 | `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
-| `slot` | whole number | No | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
-| `type` | string | No |  |  | The built-in effects are `"JPEG"`, `"TABLES"`, `"DRIFT"`, `"ORDER"`, `"MELT"`, `"TAPE"`, `"SYNC"`, `"FIELDS"`, `"SPLIT"`, `"STUCK"`, `"SMEAR"`, `"TUNNEL"`, `"MIRROR"`, `"DITHER"` and `"KEY"`. Use `"OFF"` to remove an effect. Leave out `type` to adjust the effect there. |
-| `set` | map | No |  |  | `amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `"KEY"`. `off:true` bypasses the effect. Set `drive` to `"HELD"` for steady strength, `"BEAT"` or `"BAR"` for a pulse, or `"SOUND"` to follow the sound level. `"RISE"` and `"FALL"` increase or decrease the strength over the length of the thing. |
+| `slot` | whole number | No | 0 to 15 |  | The place in the list of effects, counted from 0. The effects act in order. |
+| `type` | string | No |  |  | The effects of film are `"SCRATCH"`, `"SLIP"`, `"BURN"`, `"GATE"` and `"STRIPS"`. Those that damage the signal are `"TEAR"`, `"FREEZE"` and `"BEND"`. The others are `"JPEG"`, `"TABLES"`, `"DRIFT"`, `"ORDER"`, `"MELT"`, `"TAPE"`, `"SYNC"`, `"FIELDS"`, `"SPLIT"`, `"STUCK"`, `"SMEAR"`, `"TUNNEL"`, `"MIRROR"`, `"DITHER"` and `"KEY"`. Use `"OFF"` to remove an effect. Leave out `type` to adjust the effect there. |
+| `set` | map | No |  |  | `amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `"KEY"`. `off:true` bypasses the effect. Set `drive` to `"HELD"` for steady strength, `"BEAT"` or `"BAR"` for a pulse, or `"SOUND"` to follow the sound level. `"RISE"` and `"FALL"` increase or decrease the strength over the length of the thing. An effect with settings of its own has them in `set`, by name. `moves` says what moves a setting, as in `visualLab.moves`. |
 
 > **Note:** The list has no gaps. A new effect goes in the first free slot if you give a higher number. Removing one moves the rest up.
 
@@ -286,7 +287,43 @@ film.fx scene=0 id=0 slot=0 set={drive:"BEAT"}
 song.sections[0].picture.mine.things.shot1.fx[0].drive: was "HELD", now "BEAT"
 ```
 
-See also: [`film.change`](cmd-video.md#film-change), [`film.duplicate`](cmd-video.md#film-duplicate), [`film.grade`](cmd-video.md#film-grade), [`film.key`](cmd-video.md#film-key).
+See also: [`film.change`](cmd-video.md#film-change), [`film.duplicate`](cmd-video.md#film-duplicate), [`film.fxMove`](cmd-video.md#film-fxmove), [`film.grade`](cmd-video.md#film-grade).
+
+## film.fxMove
+
+```text
+film.fxMove scene=WHOLE id=ANY slot=WHOLE to=WHOLE
+```
+
+Puts an effect of a thing in another place. The effects act in order.
+
+Table: Arguments of film.fxMove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `slot` | whole number | Yes |  |  | The effect, counted from 0. |
+| `to` | whole number | Yes |  |  | Its new place, counted from 0. |
+
+Needs: two effects on the thing.
+
+```spl alone
+film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
+film.fx scene=0 id=0 slot=0 type="BEND"
+film.fx scene=0 id=0 slot=1 type="TEAR"
+film.fxMove scene=0 id=0 slot=0 to=1
+```
+
+```result
+song.sections[0].picture.mine.things.shot1.fx[0].type: was "BEND", now "TEAR"
+song.sections[0].picture.mine.things.shot1.fx[0].amount: was 25, now 45
+song.sections[0].picture.mine.things.shot1.fx[0].set.way: removed
+song.sections[0].picture.mine.things.shot1.fx[0].set.waves: removed
+and 10 more changes
+```
+
+See also: [`film.fx`](cmd-video.md#film-fx).
 
 ## film.grade
 
@@ -315,7 +352,7 @@ film.grade scene=0 id=0 set={colour:-100,grain:20}
 song.sections[0].picture.mine.things: added a map
 ```
 
-See also: [`film.duplicate`](cmd-video.md#film-duplicate), [`film.fx`](cmd-video.md#film-fx), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
+See also: [`film.fx`](cmd-video.md#film-fx), [`film.fxMove`](cmd-video.md#film-fxmove), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
 
 ## film.key
 
@@ -348,7 +385,7 @@ film.key scene=0 id=0 at=2 pose={opacity:100}
 song.sections[0].picture.mine.things.shot1.keys length: was 2, now 3
 ```
 
-See also: [`film.fx`](cmd-video.md#film-fx), [`film.grade`](cmd-video.md#film-grade), [`film.layer`](cmd-video.md#film-layer), [`film.link`](cmd-video.md#film-link).
+See also: [`film.fxMove`](cmd-video.md#film-fxmove), [`film.grade`](cmd-video.md#film-grade), [`film.layer`](cmd-video.md#film-layer), [`film.link`](cmd-video.md#film-link).
 
 ## film.layer
 

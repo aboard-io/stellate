@@ -52,13 +52,6 @@ try {
       const loud = await at(async () => { let m = 0; for (let i = 0; i < 20; ++i) { await new Promise(r => setTimeout(r, 100)); const x = window.S88RackPlayer.of('synthbook').wave() || [0]; m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'the page is heard: ' + loud);
       await p.locator('[data-sb-act=power]').click(); assert.equal(await at(() => window.S88RackPlayer.of('synthbook').on), false); } }
 
-  // the Visual Lab
-  await open('visuals'); assert(await ink('.lab-stage') > 2);
-  assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');
-  await p.getByRole('radio', {name: 'Paint', exact: true}).click(); await p.locator('.lab-stage').focus();
-  const was = await runtime(r => r.vis.paintGrid.join()); await press('ArrowLeft', 'Space'); assert.notEqual(await runtime(r => r.vis.paintGrid.join()), was, 'Space paints');
-  await p.getByRole('button', {name: 'Undo the last stroke'}).click(); assert.equal(await runtime(r => r.vis.paintGrid.join()), was);
-
   // the play studios: still until PLAY
   const life = f => p.evaluate(`(${f})(window.S88LifeLab.runtime)`);
   await open('life'); await p.locator('.lf-board').focus(); await press('ArrowRight', 'ArrowUp', 'Space');

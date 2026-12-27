@@ -24,8 +24,8 @@ for (const [g, js] of Object.entries(code)) for (const n of new Set(js.match(/\b
 assert.deepEqual(lost, []);
 for (const l of Object.values(STYLES)) for (const f of l) read(f);
 for (const id of VIDEO) assert.ok(of('lab:' + id).length > 1, id);
-// (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js)
-for (const id of VIDEO) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
+// (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js; the Visual Lab puts a thing in it, and prints nothing)
+for (const id of VIDEO.filter(x => x !== 'visuals')) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
 const size = id => whole(of(id)).flatMap(g => GROUPS[g]).reduce((n, f) => n + read(f).length, 0);
 for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:solar': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
 console.log('room-parts: ok');

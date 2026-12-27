@@ -74,7 +74,7 @@ module.exports = (H, assert) => {
       const pics = () => S().sections.map((_, i) => of(i).objects.filter(o => o.layer === 3).map(o => o.clip || o.photo || o.gen).join()), was = pics(); C.exec('film.grade', { i: 1, id: 'shot1', set: { warm: 40 } });
       one('film.spread', { i: 1, id: 'shot1' }, () => { assert.deepStrictEqual(pics(), was); assert(S().sections.every((_, i) => of(i).objects.filter(o => o.layer === 3).every(o => o.grade.warm === 40))); });
       C.exec('film.look', { look: 'ROAD' }); assert(pics().filter((x, i) => x !== was[i]).length > 5, 'the pictures are the look\'s'); assert(at(drop, 'shot1').grade.warm === 40);
-      assert.match(C.whyNot('film.thingSet', { i: 0, id: 'title', set: { font: 'FAT' } }), /WIDE/); assert.match(C.whyNot('film.fx', { i: 1, id: 'shot1', slot: 9, type: 'TAPE' }), /free one on shot1 is 0/);
+      assert.match(C.whyNot('film.thingSet', { i: 0, id: 'title', set: { font: 'FAT' } }), /WIDE/); assert.match(C.whyNot('film.fx', { i: 1, id: 'shot1', slot: 16, type: 'TAPE' }), /free one on shot1 is 0/);
     } finally { Doc.load(start); }
   };
   T['film: the two examples write a song and its film: wide with two pictures chosen, and half a minute upright'] = async () => {

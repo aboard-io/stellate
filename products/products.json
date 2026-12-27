@@ -99,7 +99,7 @@
       "tests/browser/plane-*.mjs", "ui/kit/synth-icons.js", "ui/kit/drum-icons.js", "ui/song-automation.js", "tests/host-lanes.test.mjs", "tests/drum-lanes.test.mjs", "tests/browser/drums.mjs",
       "docs/DAW.md", "ui/picture-page.js", "ui/sound-kinds.js", "tests/sound-kinds.test.mjs", "tests/clavinet-parts.test.mjs", "docs/table/**",
       "ui/kit/fx-*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*",
-      "ui/new-school.js", "ui/optical-labs.js", "ui/workshop.*", "ui/sound-workshops.js",
+      "ui/new-school.js", "ui/visual-lab.*", "ui/moving-pictures.js", "tests/browser/visual-lab.mjs", "docs/visual-lab/**", "ui/workshop.*", "ui/sound-workshops.js",
       "tests/new-school.test.mjs", "tests/browser/new-school.mjs", "tests/browser/videotape.mjs", "ui/index.html", "ui/page.json", "ui/later.js", "ui/later-index.js", "ui/os/menus.json", "tools/later.mjs", "tools/targets/engine-now.mjs", "tests/later.test.mjs", "tests/web-packs.test.mjs", "tools/later.json",
       "ui/room.css", "ui/studio*", "ui/sys-*", "ui/clip*",
       "ui/export*", "ui/takes.js", "ui/video*", "ui/vse88*",

@@ -45,7 +45,7 @@ async function open(id, el, up) {
     installScript: async (src, n, play, settings) => { const r = await root.S88Songs.run(src), m = r.ok && (r.song.micro || []).filter(Boolean).pop(); if (!m) return { ok: false, error: r.ok ? msg('host-this-script-makes-no-effect') : r.line ? msg('host-error-at-line', { line: r.line, error: r.error }) : r.error }; try { write(B.circuitOps(m, now(), settings)(song()), { label: 'INSERT ' + m.name }); } catch (e) { return { ok: false, error: e.message }; } g.say(msg('host-is-on', { name: m.name, track: g.nice(song().tracks[now()].name) })); if (play && !g.playing()) g.play(); g.paint(); return { ok: true }; } };
   // (the page's own files watch for a press that is held, so that all it changes is one step of undo: ui/os/core/lab-store.js)
   for (const n of ['pointerdown', 'pointerup', 'pointercancel']) root.addEventListener(n, () => up.dispatchEvent(new up.Event(n)), true);
-  // (a studio sends you to another place by the old page's address, #/open/lab/film: it is the page that goes there)
+  // (a studio sends you to another place by the old page's address, #/open/lab/drone: it is the page that goes there)
   root.addEventListener('hashchange', () => {
     const [, a, b = '', c = ''] = decodeURIComponent(root.location.hash).split('/'); if (!root.location.hash.startsWith('#/')) return;
     const to = a === 'open' && ({ lab: 'lab:' + c, genre: 'room:compose?genre=' + c, course: 'course:' + c, tutorial: 'tutorial:' + c }[b] || ['studio:', 'rack:', 'sys:', 'lab:'].map(k => k + c).find(k => B.get(k)));

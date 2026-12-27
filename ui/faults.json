@@ -21,7 +21,7 @@
   ["^videotape|/lab-videotape", "Videotape"],
   ["^new-school|/lab-newschool", "New School"],
   ["^life-lab|/lab-life|kit/life|/automata", "the Life Lab"],
-  ["^optical-labs|/lab-optical", "the Optical Labs"],
+  ["^visual-lab|^moving-pictures|/lab-visuals", "the Visual Lab"],
   ["^(sound-)?workshop", "Workshops"],
   ["^loop-studio", "Acid, Pulse and Loss"],
   ["^picture-page|/(chip|raster|solid|motion|paint|art)", "Pictures"],

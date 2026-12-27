@@ -331,8 +331,7 @@ Table: The labs and their commands
 | --- | --- |
 | West Distributor | `west.` |
 | Videotape Lab | `videotape.` |
-| Film Lab | `filmLab.` |
-| Glitch Lab | `glitchLab.` |
+| Visual Lab | `visualLab.` |
 | New School | `newSchool.` |
 | Synthbook | `synthbook.` |
 | Radiophonic Bench | `radiophonic.` |

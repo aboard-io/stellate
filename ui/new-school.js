@@ -34,8 +34,46 @@ function clock(song, bar) {
     const key = pad == null ? track : track + '.' + pad;
     if (!tracks.has(key)) tracks.set(key, notes(song, track, bar, pad));
     return tracks.get(key);
-  }, /** where a line of the song is drawn now, 0 to 1 */ line(id) { const l = (song.automation || []).find(q => q.id === id); return l && l.on !== 0 ? root.S88Automation.eval(l, bar) || 0 : 0; } };
+  }, /** where a line of the song is drawn now, 0 to 1 */ line(id) { const l = (song.automation || []).find(q => q.id === id); return l && l.on !== 0 ? root.S88Automation.eval(l, bar) || 0 : 0; },
+  /** an LFO of a sound, 0 to 1, where it would be with the song played from its start */
+  lfo(t, pad, i) {
+    const M = root.S88, l = root.S88Movers?.sound({ t, pad: pad ?? -1 })?.lfo?.[i];
+    if (!l || !M?.lfoShapeAt) return 0;
+    const bpm = Number(song.bpm) || 120, div = M._internal.LFO_DIV_BEATS[l.div || 0], turns = div ? bar * 4 / div : bar * 240 / bpm * .02 * 2 ** ((l.rate || 0) / 127 * 12);
+    return clamp((M.lfoShapeAt(l.shape | 0, ((turns + (l.phase || 0) / 360) % 1 + 1) % 1 || .0001, l) + 1) / 2, 0, 1);
+  },
+  /** how loud the written notes are now, for a picture that moves while nothing sounds */
+  level() { return Math.min(1, (song.tracks || []).reduce((most, _, t) => { const n = this.read(t)[0]; return n ? Math.max(most, n.velocity * Math.exp(-n.age * .5)) : most; }, 0)); },
+  /** the same song at another bar */
+  at: b => clock(song, b) };
 }
+// WHAT MOVES A SETTING of a picture or of a step: { by, deep, track?, pad?, lane?, lfo? }. deep: how far, -100 to 100 of its range.
+// They are kept beside the settings, moves: { setting: one }, so what is moved about or taken out has its movers with it.
+const WAYS = ['LEVEL', 'BEAT', 'BAR', 'TRACK', 'LINE', 'LFO'];
+/** one as it is kept, or null when it is none */
+function mover(x) {
+  if (!x || !WAYS.includes(x.by) || !Number.isFinite(+(x.deep ?? 50))) return null;
+  const whole = (v, d) => (Number.isInteger(v) && v >= -1 ? v : d), m = { by: x.by, deep: clamp(Math.round(x.deep ?? 50), -100, 100) };
+  if (x.by === 'TRACK' || x.by === 'LFO') { m.track = Math.max(0, whole(x.track, 0)); if (whole(x.pad, -1) >= 0) m.pad = x.pad; }
+  if (x.by === 'LFO') m.lfo = clamp(whole(x.lfo, 0), 0, 3);
+  if (x.by === 'LINE') { if (typeof x.lane !== 'string' && typeof x.lane !== 'number') return null; m.lane = x.lane; }
+  return m;
+}
+const movers = o => { const out = {}; for (const k in o || {}) { const m = mover(o[k]); if (m) out[k] = m; } return out; };
+/** where a mover is, 0 to 1 */
+function sense(m, cv, level) {
+  if (m.by === 'LEVEL') return clamp(level, 0, 1);
+  if (!cv) return 0;
+  const beat = cv.bar * 4;
+  if (m.by === 'BEAT') return (1 - ((beat % 1) + 1) % 1) ** 2;
+  if (m.by === 'BAR') return (1 - ((cv.bar % 1) + 1) % 1) ** 2;
+  if (m.by === 'LINE') return clamp(cv.line(m.lane), 0, 1);
+  if (m.by === 'LFO') return cv.lfo(m.track, m.pad, m.lfo);
+  const n = cv.read(m.track, m.pad)[0];
+  return n ? n.velocity * Math.exp(-n.age * .5) : 0;
+}
+/** a setting's value with its mover on it, in its range */
+const moved = (v, m, lo, hi, cv, level) => clamp(v + sense(m, cv, level) * m.deep / 100 * (hi - lo), lo, hi);
 function patch(p, routes, cv) {
   if (!cv || !Array.isArray(routes)) return;
   for (const r of routes.slice(0, 6)) {
@@ -76,5 +114,5 @@ function raster(g, draw, p, color, W = 384, H = 216) {
   }
   g.restore();
 }
-root.S88NewSchool = { clock, notes, patch, ports, signals, raster };
+root.S88NewSchool = { clock, notes, patch, ports, signals, raster, WAYS, mover, movers, sense, moved };
 })(typeof window !== 'undefined' ? window : globalThis);

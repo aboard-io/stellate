@@ -1345,12 +1345,6 @@
    "about": "SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin."
   },
   {
-   "id": "film-lab",
-   "name": "FILM LAB",
-   "path": "spl/examples/film-lab.spl",
-   "about": "The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole."
-  },
-  {
    "id": "first",
    "name": "FIRST",
    "path": "spl/examples/first.spl",
@@ -1421,6 +1415,12 @@
    "name": "VIDEOTAPE",
    "path": "spl/examples/videotape.spl",
    "about": "The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed."
+  },
+  {
+   "id": "visual-lab",
+   "name": "VISUAL LAB",
+   "path": "spl/examples/visual-lab.spl",
+   "about": "The Visual Lab: a moving picture on two strips of film, torn on the beat, and put in the song's video."
   },
   {
    "id": "west",
