@@ -122,7 +122,13 @@ of a cord, or a vowel, puts SHUTTERS at 8 in the same Undo. Something pulled in 
 - B8, Chandelier: no look of a known machine was found in the drawing, but the rows of small lit switches had it. They are now keys with a word or a wave
   on them, under what they belong to, in the panel's cream and tallow yellow.
 
+- From the second reader (ROUND-2-SECOND.md, part 4 and 5): right about the phone, the borders, the colours and the small targets, all mended. Chandelier and
+  Turnstile did use one maker's words: EMPHASIS and CONTOUR are now PEAK and ENVELOPE, and the two key switches one group. Volume and the outside input
+  of Basement stand with the other controls again. Not so any more: that Turnstile's and Vespers' drawings do nothing.
+
 **Doubts**
+
+- The second reader finds Tandem's bicycle a joke that teaches little. It stays: both saddles, the chain and the sign are pulled and heard. The owner should say.
 
 - Carrying one oscillator of Turnstile when all four have a key of their own shifts it from the key it has: it does not hand it that key. The engine
   deals the keys out itself.

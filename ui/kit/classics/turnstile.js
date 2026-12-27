@@ -49,7 +49,7 @@ const SHARE = [['ALL ON ONE', 'panel-share-all'], ['SHARED OUT', 'panel-share-sh
 root.S88ClassicLay.define('turnstile', { name: 'TURNSTILE', face: 'din', ink: INK, knob: BOX, point: CREAM, wheel: CREAM, key: CREAM, lit: AMBER, list: PROGRAMS, per: 8, tick: alive,
   groups: {
     osc1: osc(1), osc2: osc(2), osc3: osc(3), osc4: osc(4),
-    gate: ['THE GATE', [['cutoff', 'CUTOFF', { r: 21, R: 24 }], ['emphasis', 'EMPHASIS'], ['contour', 'CONTOUR'], ['follow', 'KEYS'], ['noise', 'NOISE'], ['drive', 'DRIVE']]],
+    gate: ['THE GATE', [['cutoff', 'CUTOFF', { r: 21, R: 24 }], ['emphasis', 'PEAK'], ['contour', 'ENVELOPE'], ['follow', 'KEYS'], ['noise', 'NOISE'], ['drive', 'DRIVE']]],
     with: ['TOGETHER', [['sync2', 'SYNC 2', KEY], ['slow4', 'SLOW 4', KEY], '|', ['again', 'AGAIN', KEY]]],
     filter: ['FILTER', fades([['attack', 'A'], ['decay', 'D'], ['sustain', 'S'], ['let_go', 'R']])], loud: ['LOUDNESS', fades([['loud_attack', 'A'], ['loud_decay', 'D'], ['loud_sustain', 'S'], ['loud_let_go', 'R']], { cap: CREAM })],
     bend: ['WHEEL, FROM 4', [['mod_pitch', 'PITCH', KEY], ['mod_filter', 'FILTER', KEY]]],

@@ -471,7 +471,7 @@ panel-walkers = { $n ->
   }
 panel-oscillator = Oscillator { $n }: the key it sounds
 panel-gate = The gate: how wide it opens, and how it sings
-panel-gate-said = { $hz } Hz, emphasis { $n } of 10
+panel-gate-said = { $hz } Hz, peak { $n } of 10
 panel-share-all = All four on one key
 panel-share-shared = The four are shared out among the keys held
 panel-share-turn = Each new key gets the next of the four
