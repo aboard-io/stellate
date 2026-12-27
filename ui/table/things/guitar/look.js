@@ -89,8 +89,8 @@ S88TableLook('guitar', {
       for (const s of screws) if ((s.gap === i || s.gap === i - 1) && s.y < end) { const mid = (across(s.gap, s.y) + across(s.gap + 1, s.y)) / 2, w = s.gap === i ? -1 : 1; marks.push([s.y, mid + w * (0.2 * (0.7 + s.much / 9) + thick / 2) - across(i, s.y), 0]); }
       if (shakes > 0.004) for (const f of [0.25, 0.5, 0.75]) marks.push([BRIDGE + free * f, shakes * Math.sin(PI * f) * Math.sin(t.secs * 77 + i), 0]);
       marks.sort((a, b) => a[0] - b[0]); marks.push([end, 0, stop ? -0.3 : 0]); if (stop) marks.push([NUT, 0, 0]);
-      const pts = marks.map(([y, dx, dz]) => [across(i, y) + dx, y, over(y) + dz]); line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); for (let j = 1; j < pts.length; ++j) line(pts[j - 1], pts[j]);
-      const r = head(rollAt(i), up(i), -0.9), over_ = head(rollAt(i), up(i) - 0.12, -0.36); line(pts[pts.length - 1], over_);
+      const pts = marks.map(([y, dx, dz]) => [across(i, y) + dx, y, over(y) + dz]); if (gone) { line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); line(pts[0], [across(i, BRIDGE) + side(i) * 2.2, BRIDGE + 3.5, over(BRIDGE) + 2.4]); } /* (cut: what is left of it curls at its two ends) */ else { line([across(i, BRIDGE), BRIDGE - 1.1, FRONT + 0.62], pts[0]); for (let j = 1; j < pts.length; ++j) line(pts[j - 1], pts[j]); }
+      const r = head(rollAt(i), up(i), -0.9), over_ = head(rollAt(i), up(i) - 0.12, -0.36); line(gone ? [over_[0] + side(i) * 2, over_[1] - 5, over_[2] + 2.2] : pts[pts.length - 1], over_);
       P.in({ x: side(i) * 2.9, y: r[1], z: r[2] }, () => { P.part('roller', 'bone', null, { x: -side(i) * 0.95, roll: -t.v(PEGS[i]) * 0.9 }); P.part('gear', 'brass', null, { x: side(i) * 1.05, roll: -t.v(PEGS[i]) * 0.9 }); });
       const b = peg(i), taken = t.taken === PEGS[i]; P.in({ x: b[0], y: b[1], z: b[2], roll: -LEAN }, () => P.part('button', 'lacquer', taken ? [0.45, 0.68, 1] : 'blue', { tip: t.v(PEGS[i]) * 1.2 }));
       P.part('tip', 'rubber', 'red', { x: across(i, stands) + aside, y: stands, z: over(stands) + 0.1 + (q.by ? 0 : 0.5 * Math.sin(PI * Math.max(0, (q.go - 0.6) / 0.4))) });

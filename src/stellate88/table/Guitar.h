@@ -131,7 +131,7 @@ public:
     }
     void reset() override { for (Voice& v : voice) { v.on = v.held = false; v.heard = 0; } wood.rest(); tone = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override {}
+    void seam(World&) override { b.cut = 0; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);

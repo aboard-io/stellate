@@ -168,7 +168,7 @@ public:
     }
     void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = 0; } wood.rest(); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override {}
+    void seam(World&) override { b.cut = 0; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);

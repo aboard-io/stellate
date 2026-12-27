@@ -140,7 +140,7 @@ public:
     }
     void reset() override { horn.rest(); wood.rest(); fizz.rest(); std::fill_n(shake, STEP, 0.f); tone = loud = open = 0; heard = b.bubbles; }
     void begin(World& w) override { b = {}; b.level = w.dial(D::WATER); heard = 0; }
-    void seam(World&) override {}
+    void seam(World&) override { b.off = 0; b.leak = 0; b.sore = 0; b.crack[0] = b.crack[1] = 0; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override { if (note < 0 || note > 127) return; b.he.key(w, note, how); if (!w.silent) horn.begin(w, b.he); }
     void step(World& w) override {
         const int asked = std::clamp(int(w.dial(D::PARTS) + 0.5f), 0, 3);

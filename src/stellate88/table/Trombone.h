@@ -263,7 +263,7 @@ public:
         rattle = tone = loud = lips = 0; rings = false; heard = b.bubbles;
     }
     void begin(World& w) override { b = {}; b.level = w.dial(D::WATER); b.in = std::max(0.f, b.level); b.slide = position(b.he.note); heard = 0; }
-    void seam(World&) override {}
+    void seam(World&) override { b.off = 0; b.leak = 0; for (float& q : b.dent) q = 0; b.sore[0] = b.sore[1] = 0; } // (by the next time round somebody has mended it)
     void key(World& w, int note, float how) override { if (note < 0 || note > 127) return; b.he.key(w, note, how); if (!w.silent) horn.begin(w, b.he); }
 
     void step(World& w) override {
