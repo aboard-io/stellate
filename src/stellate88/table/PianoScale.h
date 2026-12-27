@@ -99,7 +99,7 @@ constexpr PianoLine PIANO_SCALE[88] = {
 constexpr float PIANO_BEND[29] = { 78.f, 78.f, 78.f, 78.f, 77.8f, 76.2f, 72.5f, 66.9f, 60.2f, 52.9f, 45.6f, 39.2f, 34.2f, 30.2f, 27.2f, 24.7f, 22.4f, 20.4f, 18.6f, 16.9f, 15.2f, 13.4f, 11.5f, 9.4f, 7.2f, 4.4f, 0.4f, -6.7f, -30.f };
 // the three bars of the plate that stand up between the strings
 constexpr PianoLine PIANO_BARS[3] = {
-    { -105.23f, -32.1f, 124.77f, -55.53f, 0.f },
+    { -105.23f, -30.25f, 124.77f, -53.68f, 0.f },
     { -86.95f, 11.85f, 24.05f, 13.18f, 0.f },
     { -84.34f, 37.27f, -28.34f, 37.94f, 0.f },
 };

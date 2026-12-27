@@ -62,4 +62,4 @@
 @media (prefers-contrast: more) { .fb-strip, .fb-panel, .fb-sheet { outline: 2px solid var(--pl-ink) } }
 @media (forced-colors: active) { .fb-ring { outline: 4px solid Highlight } .fb-strip, .fb-panel, .fb-sheet { border: 2px solid } }
 /* (the count takes its room from the time and the tempo) */
-#daw .bar.small:has(.fb .pl-b + .pl-b) .lcd > * { padding-inline: 6px !important }
+#daw .bar.small.noted .lcd > * { padding-inline: 6px !important }

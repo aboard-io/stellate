@@ -50,6 +50,8 @@ function plot(o) {
   const under = h('div', { class: 'rg-shape lf-note' }, below), long = h('b', { class: 'lf-end' });
   const el = h('div', { class: 'lf-pic', role: 'group', 'aria-label': o.name }, way, under, say);
   way.append(hint, dot, end); under.append(long); dot.hidden = hint.hidden = true;
+  /** where a press puts another point */
+  const adds = on => { hint.hidden = !on; way.classList.toggle('adds', on); };
   const now = () => o.lfo(), bpm = () => o.bpm() || 120;
   // (while an end is held the picture keeps its scale, and the end goes with the hand)
   let kept = 0, noted = 0;
@@ -178,8 +180,8 @@ function plot(o) {
   /** where on the shape a hand is, if it is on the line of the first turn: [place, level] */
   const onLine = ev => { const l = now(), c = cycle(); if (ev.pointerType === 'touch' || ev.target.closest?.('i') || !stands().length || stands().length >= M.LFO_POINTS_MAX) return null;
     const [x, y] = at(ev); if (x >= c) return null; const s = inShape(l, x / c), v = M.lfoPoints(stands(), s) / 2 + 0.5; return Math.abs(v - y) * way.getBoundingClientRect().height < 12 ? [s, v, x] : null; };
-  way.addEventListener('pointermove', ev => { const p = P.dragging ? null : onLine(ev); hint.hidden = !p; if (p) { hint.style.left = n2(p[2] * 100) + '%'; hint.style.bottom = n2(p[1] * 100) + '%'; } });
-  way.addEventListener('pointerleave', () => { hint.hidden = true; });
+  way.addEventListener('pointermove', ev => { const p = P.dragging ? null : onLine(ev); adds(!!p); if (p) { hint.style.left = n2(p[2] * 100) + '%'; hint.style.bottom = n2(p[1] * 100) + '%'; } });
+  way.addEventListener('pointerleave', () => adds(false));
   way.addEventListener('pointerdown', ev => {
     last = ev; const p = !ev.button && onLine(ev); if (!p) return;
     ev.preventDefault();
@@ -189,7 +191,7 @@ function plot(o) {
       // (nothing until the hand goes: a press alone changes nothing)
       if (mine == null) {
         if (Math.hypot(to.clientX - from[0], to.clientY - from[1]) < 3) return;
-        const place = Math.round(p[0] * 1000); hint.hidden = true; el.classList.add('turning');
+        const place = Math.round(p[0] * 1000); adds(false); el.classList.add('turning');
         o.run('lfo.pointAdd', { at: place, level: Math.round(p[1] * 200 - 100) }, id); draw(); mine = stands().findIndex(q => q[0] === place); first = stands()[mine];
       }
       const r = way.getBoundingClientRect(), q = dots.find(d => d.q.id === 'point' + mine)?.q; if (!q || !first) return;
