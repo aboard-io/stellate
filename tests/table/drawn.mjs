@@ -18,7 +18,7 @@ const { K } = Stand, meshes = {};
 export function drawn(kind, { set = {}, told = [], loud = 0, more = [], lies = [], px = 10, stroke = 1, keep = {}, made: of = {} } = {}) {
   const look = Stand.LOOKS[kind], k = T.kind(kind), made = meshes[kind] ||= look.shapes(K), out = [];
   const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
-  const P = { M: K.at(), light() {}, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
+  const P = { M: K.at(), light() {}, picture(name, _film, o = {}) { made[name] ||= look[name](K); P.part(name, 'glass', null, o); }, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
     part(name, material, colour, o = {}) {
       const m = made[name] === undefined ? (made[name] = look.more ? look.more(K, name) : null) : made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
       const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, colour, points, faces: m.i });

@@ -56,7 +56,7 @@ const GROUPS = {
 };
 /** @type {Record<string, string[]>} */
 const NEEDS = { loop: ['steps'], fourth: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
-  track: ['studio'], table: ['tape', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
+  track: ['studio'], table: ['tape', 'print', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
   steps: ['kit/step-row.css'],

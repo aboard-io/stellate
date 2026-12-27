@@ -7,6 +7,7 @@
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
 //                 material: one of ui/table/materials.json (docs/MATERIALS.md), which has its own colour if none is given, or an older name
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do), or how its grain lies
+//                 P.picture(name, film, { x, y, z, size }): a moving picture on a shape of its own, which the look has as name(K); film is { canvas, stamp }
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
 //   parts(t)      what of it can be of another material (thing.spl's `made`), and where: [{ part, at, r }]; t.made(part, which) is what it is of now
@@ -113,7 +114,7 @@ function make(room, T) {
   /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
   const lazy = (kind, name) => { const l = lookOf(kind), s = l.more && l.more(K, name); if (s === 'wait') { bring(kind, l); return null; } if (s) asked.set(kind + ' ' + name, { kind, name, at: seen }); return (made[kind][name] = s ? room.mesh(s) : null); };
   /** and given back when for a while nothing has asked for it: a dial that was drawn over its whole way leaves a wheel for each step */
-  const asked = new Map(), sweep = () => { for (const [k, q] of asked) if (seen - q.at > 240) { made[q.kind][q.name]?.drop(); delete made[q.kind][q.name]; asked.delete(k); } };
+  const asked = new Map(), films = /* the pictures that things show */ new Map(), sweep = () => { for (const [k, q] of asked) if (seen - q.at > 240) { made[q.kind][q.name]?.drop(); delete made[q.kind][q.name]; asked.delete(k); } for (const [k, f] of films) if (seen - f.at > 240) { f.mesh.drop(); f.picture.end(); films.delete(k); } };
   const own = made['.'] = {
     ball: room.mesh(round),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
@@ -188,6 +189,11 @@ function make(room, T) {
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
       P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || REAL.COLOUR[material] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
+    },
+    /** a picture on a part of its own (the look's shape of that name, made whole): film { canvas, stamp }, looked at again when the stamp is another */
+    picture(name, film, o = {}) {
+      const key = P.own.id + ' ' + name, f = films.get(key) || films.set(key, { mesh: room.mesh(LOOKS[P.own.kind][name](K)), picture: room.picture(), stamp: null }).get(key); f.at = seen; if (film && film.stamp !== f.stamp) { f.picture.put(film.canvas); f.stamp = film.stamp; }
+      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, f.picture.tex, null]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
     light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };

@@ -444,6 +444,11 @@ inline const Solid saxophone_parts[] = {
     { Solid::BOX, 22.f, -7.f, 81.5f, 4.6f, 4.6f, 2.4f },
     { Solid::BOX, -23.4f, 0.f, 90.f, 6.4f, 6.4f, 21.f },
 };
+inline const Solid screen_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 1.6f },
+    { Solid::CYLINDER, 0.f, 0.f, 1.6f, 1.6f, 18.f },
+    { Solid::BOX, 0.f, 0.f, 19.6f, 48.f, 22.f, 29.f },
+};
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 1.8f, 15.f },
@@ -557,7 +562,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 55;
+constexpr int KINDS = 56;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -645,6 +650,8 @@ inline const Kind KIND[KINDS] = {
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
     { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
       saxophone_parts, 15, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f } },
+    { "screen", dials::screen::LIST, 5, 48.f, 22.f, 49.f, 9000.f, 0, 0,
+      screen_parts, 3, nullptr },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
     { "slide", dials::slide::LIST, 7, 20.f, 24.f, 206.f, 9200.f, 0, 1,

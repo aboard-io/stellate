@@ -110,9 +110,12 @@ function mount(el, host) {
   const dial = (t, d) => {
     const now = T.value(t, d.id), to = (value, drag) => { run('tabletop.set', { slot: t.slot, key: d.id, value }, 'tb' + drag); keep(t.slot, d.id, value); };
     if (d.curve === 'switch') return btn(d.name, null, () => run('tabletop.set', { slot: t.slot, key: d.id, value: now > 0 ? 0 : 100 }), { on: now > 0, tip: d.hint, k: d.id });
+    if (d.id === 'SHOWS') { const l = filmsHere(t), at = Math.round(T.meant(d, now)), pick = value => run('tabletop.set', { slot: t.slot, key: d.id, value: T.asked(d, value) }); return l.length < 2 ? null : h('div', { class: 'tt-lab' }, h('span', null, d.name), btn((l.find(q => q.value === at) || l[0]).label, 'down', e => P.menu(e, l.map(q => ({ label: q.label, on: q.value === at, go: () => pick(q.value) })), { label: d.name }), { menu: true, k: 'shows' })); }
     if (d.marks) return h('div', { class: 'tt-lab', title: d.hint }, h('span', null, d.name), P.choice(d.name, d.marks, d.marks.reduce((a, b) => (Math.abs(b[0] - now) < Math.abs(a[0] - now) ? b : a))[0], value => run('tabletop.set', { slot: t.slot, key: d.id, value })));
     return root.S88Controls.control({ k: d.id, id: 'tb' + t.slot + d.id, label: d.name, value: now, min: 0, max: 100, def: d.rest, step: 0.5, about: d.hint, size: d.id === T.kind(t.kind).main ? 'L' : 'M', format: v => T.shown(d, v), set: to, done: () => { kept_moves(); soon(); } });
   };
+  /** what a television can show: the song's own picture, and each camera there is */
+  const filmsHere = () => [{ value: 0, label: msg('screen-the-song') }, ...(root.S88RoomFilm?.list() || []).map(q => ({ value: +q.ref.split(':')[1] + 1, label: q.name }))];
   /** the moves of a dial while the song plays, for the song to make again */
   let moves = null;
   const place16 = () => { const n = M.status?.tabletop; return n && A.playing() ? n.pos : null; };
@@ -218,7 +221,7 @@ function mount(el, host) {
     return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), lone ? null : acts), lone ? parts.sets('') : null,
     k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
-    (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
+    (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), t.kind === 'screen' && T.meant(T.dial(k, 'HEAD'), T.value(t, 'HEAD')) > 0 ? set(msg('screen-clip-set'), btn(msg('screen-clip'), 'save', () => run('tabletop.clip', { slot: t.slot }), { tip: msg('screen-clip-tip'), k: 'clip', off: !C.can('tabletop.clip', { slot: t.slot }) })) : null, k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     lone ? set('', acts) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,
     h('dl', { class: 'tb-five' }, ...['knocked', 'blown', 'wet', 'tied', 'alone'].map(w => [h('dt', null, msg('tabletop-when-' + w)), h('dd', null, k.when[w])]))].flat().filter(Boolean);

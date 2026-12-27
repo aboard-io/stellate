@@ -150,8 +150,11 @@ A.tapeMegabytes = (s = M.song) => Math.round(A.tapeSecs(s) * (M.sampleRate() || 
 // ======================================================================= the engine's tape in the song
 // A take kept (or its layers) has a media id: song.tapeTable.tape says which, as the engine does, outside undo's steps
 let off = false; // (the tape was taken off here, and the engine has yet to say so)
+let took = -1; // (the beat at which the tape in the machine began to be recorded: seen as it is recorded, and kept with it)
 A.tapeHeard = () => { // (each status: os/app/wakes.js)
   const t = table(M.song), now = A.tapeNow(); if (now && now.state !== 'PLAY') off = false; if (off) return; if (!t || !M.onEngineOps || !now) return;
+  const beat = (M.transport?.posSteps || 0) / 4; if (now.state === 'REC') { if (took < 0) { const since = (now.done || 0) * A.tapeSecs() * (M.song.bpm || 120) / 60; took = M.transport?.playing ? Math.max(0, t.lock === 'FREE' ? beat - since : Math.round((beat - since) / 4) * 4) : beat; } }
+  else if (now.state !== 'PLAY') took = -1; else if (took >= 0) { const v = Math.round(took * 1000) / 1000; took = -1; if ((t.took || 0) !== v) M.onEngineOps([{ op: 'set', path: ['tapeTable', 'took'], value: v }]); }
   const has = t.tape || null, is = now.state === 'PLAY' && now.tape && now.tape.media > 0 && !(t.arm >= 0) ? now.tape : null;
   if (!is || (has && has.media === is.media)) return;
   M.onEngineOps([{ op: 'set', path: ['tapeTable', 'tape'], value: clone(is) }]);

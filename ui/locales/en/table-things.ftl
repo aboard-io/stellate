@@ -2116,6 +2116,39 @@ tablething-saxophone-dial-loud-name = Loudness
 tablething-saxophone-dial-loud-unit = x
 tablething-saxophone-dial-loud-hint = How loud the saxophone is on the table.
 
+# Television
+tablething-screen-title = Television
+tablething-screen-about = It shows the song's picture, a camera, or what a head reads from the tape.
+tablething-screen-when-knocked = Nothing.
+tablething-screen-when-blown = Nothing.
+tablething-screen-when-wet = Nothing.
+tablething-screen-when-tied = Nothing: it has no sound.
+tablething-screen-when-alone = It shows its picture, 25 a second.
+tablething-screen-group-0 = Picture
+tablething-screen-group-1 = Stand
+tablething-screen-preset-0 = The song
+tablething-screen-preset-1 = Off the tape
+tablething-screen-preset-2 = Small
+tablething-screen-preset-3 = Wall
+tablething-screen-dial-shows-name = Shows
+tablething-screen-dial-shows-hint = 0: the song's picture. Else a camera, by its place in the room.
+tablething-screen-dial-head-name = From the tape
+tablething-screen-dial-head-hint = Which head it is read by. What is worn off the tape is gone from the picture too.
+tablething-screen-dial-head-mark-0 = Straight
+tablething-screen-dial-head-mark-1 = Head 1
+tablething-screen-dial-head-mark-2 = Head 2
+tablething-screen-dial-head-mark-3 = Head 3
+tablething-screen-dial-head-mark-4 = Head 4
+tablething-screen-dial-size-name = Wide
+tablething-screen-dial-size-unit = cm
+tablething-screen-dial-size-hint = How wide the picture is.
+tablething-screen-dial-rise-name = Height
+tablething-screen-dial-rise-unit = cm
+tablething-screen-dial-rise-hint = How high its middle is.
+tablething-screen-dial-lean-name = Lean
+tablething-screen-dial-lean-unit = °
+tablething-screen-dial-lean-hint = Back or forward.
+
 # Singing wheel
 tablething-singwheel-title = Singing wheel
 tablething-singwheel-about = Leather on the wheel's rim rubs two glasses, bars, strings or bowls, and they sing while it goes by.
@@ -2733,6 +2766,7 @@ tablething-start-picks-guitar = Six picks and ten fingers
 tablething-start-water-and-glass = Water and glass
 tablething-start-split-time = Pendulum in a prism
 tablething-start-saxophone-snare = Saxophone into a snare
+tablething-start-videotape = Videotape
 tablething-start-drone-clock = Drone clock
 tablething-start-slide-trombone = An arm for the trombone
 tablething-start-snare-coins = A drum and two sticks

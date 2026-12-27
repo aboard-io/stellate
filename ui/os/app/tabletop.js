@@ -49,6 +49,9 @@ const hosted = (t, state) => O.set(['tracks', t, 'host'], { id: ID, v: state.v, 
 /** the thing whose hits are to be written down: the one asked for, or the first that has any @param {any} s @param {any} a */
 const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === a.slot));
 const LONGEST = 16; // bars: as many as one pattern holds
+/** a television that a command names, and why what it reads from the tape cannot be kept @param {any} c @param {any} a */
+const tvOf = (c, a) => { const q = trackOf(c.s) < 0 ? null : read(c.s, trackOf(c.s)), t = q && a.slot != null ? T.at(q, typeof a.slot === 'string' ? T.slotFor(q, a.slot) : a.slot) : null; return t && t.kind === 'screen' ? t : null; };
+const clipNo = (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a); if (!t) return msg('screen-why-none'); if (!(T.value(t, 'HEAD') > 0)) return msg('screen-why-straight'); if (A.tapeNow()?.state !== 'PLAY') return msg('screen-why-no-tape'); if (!/** @type {any} */ (window).S88LabStore.screen('television')) return A.labFilm.SCREEN; const n = A.labFilm.count(); return (a.to || 1) > n ? A.labFilm.SCENE : ''; };
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return NONE();
   if (!printed(read(c.s, t), a)) return msg('tabletop-why-no-hits');
@@ -203,6 +206,10 @@ C.defs('tabletop', [
         Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
       });
     } },
+  // ---- what a television reads from the tape, for the film: one lap of it, 64 pictures (ui/videotape.js makes them)
+  { id: 'tabletop.clip', args: { slot: 'int|str', to: 'int?' }, writes: ['film', 'sections.*.picture', 'sections.*.entrance'], icon: 'save', label: () => msg('screen-clip'), tip: () => msg('screen-clip-tip'), gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => !clipNo(c, a), whyNot: clipNo,
+    run: async (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a), k = T.kind('screen'), v = (/** @type {string} */ id) => Math.round(T.meant(T.dial(k, id), T.value(t, id))); return A.labFilm.add((a.to || 1) - 1, await /** @type {any} */ (window).S88LabStore.screen('television')({ shows: v('SHOWS'), head: v('HEAD'), name: T.called(read(c.s, trackOf(c.s)), t) })); } },
   // ---- the clockwork: whole machines, wheels and their pegs
   act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'tapeTable'], opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) }),
   act('shift', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: Math.round(r() * 80 - 40), y: Math.round(r() * 80 - 40) })),

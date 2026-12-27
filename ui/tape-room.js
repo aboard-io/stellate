@@ -93,6 +93,7 @@ function log(r, kind, R) {
 }
 
 // ---------------------------------------------------------------- shaders
+const PICTURE = -1; // the number of a material that is a picture: its texture is what it shows
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
@@ -107,6 +108,8 @@ const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; 
 void main() {
   if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
+  if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
+    vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow; vec2 e = min(q, 1. - q); base = vec3(.008); rough = .07; gloss = 1.6; float f = clamp(-n.y * .5 + .5, 0., 1.); o = vec4(max(tone(light(at, n, v, base, rough, 0., sh) * fade), c * smoothstep(0., .012, min(e.x, e.y))), 1.); o.rgb *= .97 + .03 * f; return; }
   if (mat == 0) { // the table: dark, waxed, long grain
     vec2 W = at.xz + org; float fw = max(length(fwidth(at.xz)) * .7, 1e-4), g = .5 + (ns(vec2(W.x * .22, W.y * 2.6)) - .5) * .5 * clamp(1.4 - 2.6 * fw, 0., 1.) + (ns(vec2(W.x * .9, W.y * 11.)) - .5) * .3 * clamp(1.4 - 11. * fw, 0., 1.) + (ns(vec2(W.x * 4., W.y * 40.)) - .5) * .2 * clamp(1.4 - 40. * fw, 0., 1.);
     float L = log2(fw * 70.), k = exp2(-floor(L)), cloud = mix(ns(W * vec2(.5, 1.) * k), ns(W * vec2(.5, 1.) * k * .5), fract(L)); // (some pattern at every distance)
@@ -571,6 +574,8 @@ function make(canvas) {
       if (ask[3] < 0) S.close = [fract((ask[1] + ask[2]) / 2 + 1), (ask[2] - ask[1]) / 2, 0];
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
+    /** a picture for a part to show: { tex, put(canvas), end() } */
+    picture: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
@@ -588,5 +593,5 @@ function feed(room, w) {
   };
 }
 root.S88TapeRoom = {
-  feed, make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
+  feed, make, LIGHTS, PICTURE, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

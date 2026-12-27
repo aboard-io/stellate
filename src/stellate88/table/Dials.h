@@ -554,6 +554,16 @@ struct saxophone {
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
     };
 };
+struct screen {
+    enum { SHOWS, HEAD, SIZE, RISE, LEAN };
+    static constexpr Dial LIST[] = {
+        { "SHOWS", CHOICE, 0.f, 64.f, 0.f },
+        { "HEAD", CHOICE, 0.f, 4.f, 0.f },
+        { "SIZE", LINEAR, 20.f, 160.f, 17.f },
+        { "RISE", LINEAR, 14.f, 180.f, 12.f },
+        { "LEAN", LINEAR, -45.f, 45.f, 50.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {
