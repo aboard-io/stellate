@@ -193,7 +193,7 @@ function plot(q, o) {
     let last = null; way.addEventListener('pointerdown', ev => { last = ev; }, true);
     root.S88Hold.rests(way, () => { if (last && !last.target.closest('i')) o.menuAt(way, last); }); way.addEventListener('contextmenu', ev => ev.stopPropagation());
   }
-  e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v > 2); return e; };
+  e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v >= 2); return e; };
   draw();
   // (its words and rings go by its width, which it has once it stands on the page)
   if (o.big && root.ResizeObserver) new ResizeObserver(() => e.isConnected && draw()).observe(way);

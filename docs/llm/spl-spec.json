@@ -9207,6 +9207,10 @@
     "tempo.clear": [
       "value"
     ],
+    "tempo.here": [
+      "value",
+      "bar"
+    ],
     "tempo.point": [
       "bar",
       "bpm",

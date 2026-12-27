@@ -161,14 +161,38 @@ const tempoWay = {
   to: f => { const [a, b, even] = leg(p => p[0] >= f), x = (f - a[0]) / (b[0] - a[0]); return even ? a[1] + (b[1] - a[1]) * x : a[1] * (b[1] / a[1]) ** x; },
   from: v => { const [a, b, even] = leg(p => p[1] >= v); return a[0] + (b[0] - a[0]) * (even ? (v - a[1]) / (b[1] - a[1]) : Math.log(v / a[1]) / Math.log(b[1] / a[1])); }
 };
+const g0 = () => playing() ? barNow() : at;
+/** the tempo where the song is: its own, or its tempo line's */
+const tempoNow = () => M.tempoAt(S(), g0() * 16);
+/** as it is said: a point's to the hundredth, and on the way from one to the next a whole number */
+const tempoText = (v = tempoNow()) => String((S().tempo || []).some(p => Math.abs(p.bpm - v) < 1e-6) || !S().tempo?.length ? Math.round(v * 100) / 100 : Math.round(v));
+/** a hand on the tempo: all of a drag is reckoned from the song as it was when it began, so that nothing is rounded twice */
+let was = null;
+const putTempo = (x, id) => { if (was?.id !== id) was = { id, song: S(), cell: g0() * 16 }; edit(window.S88Edits.tempoTo(was.song, x, was.cell), 'TEMPO', id); seen(); };
+/** the number in the bar is dragged up and down, or pressed for its menu */
+const tempoGrab = ev => {
+  if (ev.button) return;
+  const el = ev.currentTarget, y = ev.clientY, x = ev.clientX, from = tempoNow(), id = 'tempo' + performance.now(); let on = false;
+  const over = () => { document.documentElement.classList.remove('tempo-drag'); was = null; paint(); };
+  window.S88Hold.start(ev, { waits: true,
+    move: to => {
+      const by = y - to.clientY + (to.clientX - x);
+      if (!on && Math.abs(by) < 4) return;
+      if (!on) { on = true; window.S88Plain.dragging = true; document.documentElement.classList.add('tempo-drag'); }
+      const v = M.bpmIn(from + by * (to.shiftKey ? 0.05 : 0.5));
+      putTempo(to.shiftKey ? Math.round(v * 10) / 10 : Math.round(v), id);
+    },
+    end: () => { if (!on) return; el.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); }, { capture: true, once: true }); setTimeout(over, 0); },
+    cancel: () => { if (on) over(); } });
+};
 const tempoMenu = el => {
-  const line = window.S88Plain.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: S().bpm, format: Units.bpm,
+  const line = window.S88Plain.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: tempoNow(), format: Units.bpm,
     parse: s => { const n = window.S88Typed.measure(s.replace(/(\d),(\d{3})(?!\d)/, '$1$2')).n; if (n == null || n < M.BPM_MIN || n > M.BPM_MAX) { say(msg('tap-range', { min: M.BPM_MIN, max: M.BPM_MAX })); return NaN; } return n; },
-    set: (x, id) => { set(['bpm'], 'TEMPO')(x, id); fits(); }, done: paint });
-  const by = (m, sign, label) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'tempo' + m, 'aria-label': label, title: label, onclick: () => { act('song.bpm', { value: S().bpm * m }); line.sees(S().bpm); fits(); } }, sign);
-  const half = by(0.5, '\u00f72', msg('tempo-half')), twice = by(2, '\u00d72', msg('tempo-twice')), fits = () => { half.disabled = S().bpm / 2 < M.BPM_MIN; twice.disabled = S().bpm * 2 > M.BPM_MAX; }; fits();
+    set: (x, id) => { putTempo(x, id); fits(); }, done: () => { was = null; paint(); } });
+  const by = (m, sign, label) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'tempo' + m, 'aria-label': label, title: label, onclick: () => { act('tempo.here', { value: tempoNow() * m, bar: g0() }); line.sees(tempoNow()); fits(); } }, sign);
+  const half = by(0.5, '\u00f72', msg('tempo-half')), twice = by(2, '\u00d72', msg('tempo-twice')), fits = () => { half.disabled = tempoNow() / 2 < M.BPM_MIN; twice.disabled = tempoNow() * 2 > M.BPM_MAX; }; fits();
   const swing = window.S88Plain.range({ id: 'swing', song: 'swing', label: msg('app-swing'), min: 50, max: 75, def: 50, value: S().swing || 50, format: x => Units.percent(x), set: set(['swing'], 'SWING'), done: paint });
-  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), ...window.S88Performance.tempoItems()], { label: msg('app-tempo') });
+  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems()], { label: msg('app-tempo') });
 };
 /** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
 const theoryDoor = (kind, label) => (LENT && LENT.enter ? ['-', { label, go: () => { window.S88Rooms.theoryAt = kind; LENT.enter('room:theory'); } }] : []);
@@ -645,6 +669,8 @@ function clock(b) {
   if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
   const n = Math.floor(b * 16 + 1e-4), text = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1].join('.'), e = $('.pos'), c = $('.clock');
+  const speed = $('.lcd [data-k="tempo-menu"] b');
+  if (speed) { const said = tempoText(M.tempoAt(S(), b * 16)); if (speed.textContent !== said) speed.textContent = said; }
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
@@ -724,7 +750,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoGrab, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffects, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

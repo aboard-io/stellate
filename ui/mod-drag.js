@@ -159,7 +159,7 @@ const watch = new MutationObserver(list => {
 function lift(chip, src, keys = false) {
   letGo();
   const { t } = g.U, pad = M.song.tracks[t].mode === 3 ? g.U.pad : -1, name = V.name(src);
-  const tag = h('div', { class: 'mvtag', role: 'status', 'aria-live': keys ? 'polite' : 'off' }, h('i', { 'aria-hidden': 'true' }, chip.querySelector('svg')?.cloneNode(true)), h('span', null, name), h('b'));
+  const tag = h('div', { class: 'mvtag', role: 'status', 'aria-live': keys ? 'polite' : 'off' }, h('i', { 'aria-hidden': 'true' }, chip.querySelector('svg')?.cloneNode(true)), h('span', null, P.lfos(name)), h('b'));
   held = { src, t, pad, chip, tag, keys, takers: new Map(), on: null, x: 0, y: 0 };
   tag.style.setProperty('--c', g.color(t));
   (document.querySelector('.pl') || document.body).append(tag);
@@ -211,12 +211,12 @@ function amount(to, src, at, from = Doc.mark(), name = g.nice(A.destLabel(to.id,
     // (nought would take the route off, and the bubble with it)
     set: v => { const k = now()?.k ?? has.k, amt = Math.round(u.unshow(v) * 1000) / 1000; V.amount(to, k, amt || 0.1); if (!P.dragging) Doc.gather(from); },
     done: () => { Doc.gather(from); g.paint(); } });
-  beside(at, h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, what), far, h('div', { class: 'mvacts' },
+  beside(at, h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, P.lfos(what)), far, h('div', { class: 'mvacts' },
     press(msg('mod-settings'), () => settingsOf(to.t, to.pad, src)),
     press(msg('fxface-take-it-off'), () => { const q = now(); if (q) V.off(to, q.k); g.paint(); }, 'bad'))), what);
   far.focus({ preventScroll: true });
 }
-const press = (label, go, cls = '') => h('button', { type: 'button', class: 'pl-b ' + cls, onclick: () => { P.closeMenu(); go(); } }, label);
+const press = (label, go, cls = '') => h('button', { type: 'button', class: 'pl-b ' + cls, onclick: () => { P.closeMenu(); go(); } }, P.lfos(label));
 /** a bubble beside a control where there is room, so that the control is seen while it is set, and under it where there is none */
 function beside(at, what, label) {
   P.menu(at, [what], { label });
@@ -236,7 +236,7 @@ function offer({ src, t, pad }, one, at) {
     g.paint();
     amount(to, src, at, from, one.name);
   });
-  beside(at, h('div', { class: 'mvbubble' }, h('p', null, msg('mod-belongs', { source, track: nameOfTrack(t), other: theirs })), own),
+  beside(at, h('div', { class: 'mvbubble' }, h('p', null, P.lfos(msg('mod-belongs', { source, track: nameOfTrack(t), other: theirs }))), own),
     msg('mod-of-another', { name: one.name, track: theirs }));
   own.focus({ preventScroll: true });
 }

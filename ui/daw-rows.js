@@ -33,6 +33,10 @@ function show(id, v = !isOn(id)) {
 }
 const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')]];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
+/** what puts a lane away, last in its head. A song's own lanes are hidden, and are in the menu Lanes; one of automation is taken out, and Undo
+ *  brings it back */
+const cross = (label, go, k) => h('button', { type: 'button', class: 'pl-b pl-q lane-x', 'data-k': k, 'aria-label': label, title: label, onclick: go }, icon('close', 13));
+const hide = id => cross(msg('rows-hide-lane', { name: ROWS.find(q => q[0] === id)[1]() }), () => show(id, false), 'hide.' + id);
 
 // ======================================================================= a line with points, along the bars
 /** o: {w, h, color, label, points: [{bar, val}], text(val), step, set(points, dragId), done(), min: the fewest points} */
@@ -145,7 +149,7 @@ function chordRow(W, ppb) {
   // (drawn again in place while a hand is on it: the page waits until it is let go)
   const draw = () => { row.replaceChildren(); if (one < 26) chordRuns(row, ppb); else for (const x of chordsAlong()) row.append(chordBlock(x, ppb, () => { const now = document.querySelector('.xrow.chords'); if (now === row) draw(); })); };
   draw();
-  return { id: 'chords', h: high, head: name(msg('rows-chords')), row };
+  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
   [msg('rows-tr-rises'), ['DROPIFY', 'BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']],
@@ -175,7 +179,7 @@ function transRow(W, ppb) {
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), more = Math.max(0, Math.min(high, full) - w + 2), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
     row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px', '--more': more + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
-  return { id: 'trans', h: high, head: name(msg('rows-transitions')), row };
+  return { id: 'trans', h: high, head: name(msg('rows-transitions'), hide('trans')), row };
 }
 function transMenu(el, k) {
   const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? secName(k + 1) : '';
@@ -195,7 +199,7 @@ function applyFeel(label) { const s = S(), f = feel; if (!f.base) f.base = O.clo
   if (edit([O.set(['tracks'], r.tracks), O.set(['scenes'], r.scenes), O.set(['swing'], r.swing)], label)) f.made = JSON.stringify([S().tracks, S().scenes, S().swing]); paint(); }
 function feelRow(W) {
   if (!GQ()) return null; const f = feelNow(), Q = GQ().QUALITIES, q = Q.find(x => x.id === (U.feel || 'energy')), half = v => { const d = Math.round((v - 0.5) * 200); return d ? Units.percent(d, { sign: true }) : msg('rows-as-written'); };
-  const head = name('', h('button', { type: 'button', class: 'pl-b pl-q pickq', 'data-k': 'feel', onclick: e => menu(e.currentTarget, [...Q.map(x => ({ label: x.name, on: x.id === q.id, go: () => { U.feel = x.id; paint(); } })), '-', { head: msg('rows-shape-them-all') }, ...[['build', msg('rows-slow-build')], ['drop', msg('rows-build-and-drop')], ['wave', msg('rows-waves')], ['climax', msg('rows-one-peak')], ['flat', msg('rows-as-written')]].map(([id, w]) => ({ label: w, go: () => { feel.curves = GQ().makePresetCurves(id, bars()); applyFeel('FEEL'); } }))], { label: msg('rows-feel') }) }, q.name, icon('down', 13)));
+  const head = name('', h('button', { type: 'button', class: 'pl-b pl-q pickq', 'data-k': 'feel', onclick: e => menu(e.currentTarget, [...Q.map(x => ({ label: x.name, on: x.id === q.id, go: () => { U.feel = x.id; paint(); } })), '-', { head: msg('rows-shape-them-all') }, ...[['build', msg('rows-slow-build')], ['drop', msg('rows-build-and-drop')], ['wave', msg('rows-waves')], ['climax', msg('rows-one-peak')], ['flat', msg('rows-as-written')]].map(([id, w]) => ({ label: w, go: () => { feel.curves = GQ().makePresetCurves(id, bars()); applyFeel('FEEL'); } }))], { label: msg('rows-feel') }) }, q.name, icon('down', 13)), hide('feel'));
   const dark = { groove: '#a87400', warmth: '#27855a', energy: '#cf3a1c', space: '#1b7d90' }[q.id] || q.col;
   return { id: 'feel', h: 58, head, row: curve({ w: W, h: 58, color: dark, label: q.name, points: f.curves[q.id], text: half, min: 2, set: p => { feel.curves = { ...feel.curves, [q.id]: GQ().cleanPoints(p, bars()) }; }, done: () => applyFeel(q.name.toUpperCase()) }) };
 }
@@ -216,7 +220,7 @@ function tempoRow(W) {
   const t = S().tempo || [], [lo, hi] = tempoSpan(), near = b => M.bpmIn(b < 10 ? Math.round(b * 10) / 10 : Math.round(b)), at = v => lo + v * (hi - lo);
   // (above the line's top and below its foot a point goes on: an octave of tempo every 40 px)
   const past = (v, h) => (M.bpmIn(v > 1 ? hi * 2 ** ((v - 1) * h / 40) : lo * 2 ** (v * h / 40)) - lo) / (hi - lo);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), past, points: t.map(p => { const val = (p.bpm - lo) / (hi - lo); return { ...p, val, was: val }; }), text: v => Units.bpm(t.find(p => Math.abs(p.bpm - at(v)) < 1e-6)?.bpm ?? near(at(v))), set: (p, id) => act('tempo.points', { points: p.map(({ val, was, ...q }) => ({ to: 'LINE', ...q, bpm: val === was ? q.bpm : near(at(val)) })) }, id), done: paint }) };
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15)), hide('tempo')), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), past, points: t.map(p => { const val = (p.bpm - lo) / (hi - lo); return { ...p, val, was: val }; }), text: v => Units.bpm(t.find(p => Math.abs(p.bpm - at(v)) < 1e-6)?.bpm ?? near(at(v))), set: (p, id) => act('tempo.points', { points: p.map(({ val, was, ...q }) => ({ to: 'LINE', ...q, bpm: val === was ? q.bpm : near(at(val)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -346,7 +350,8 @@ function laneRow(l, W, tall = 48, alone = false) {
   ]);
   const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off ? ' off' : '') }, h('b', null, what),
     h('button', { type: 'button', class: 'pl-b pl-q',
-      'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)));
+      'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
+    cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
   const label = whole(l) ? msg('rows-lane-song-level') :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });
   const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], text, min: 1,
@@ -483,7 +488,7 @@ function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async (
 const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
 const vBars = sc => Math.max(1, sc.bars || 4);
 function videoRow(W, ppb) {
-  const row = h('div', { class: 'xrow vid', style: { width: W + 'px', height: '58px' } }), head = name(msg('rows-video')); if (!needVideo()) { row.append(h('p', { class: 'wait' }, msg('rows-loading-the-video'))); return { id: 'video', h: 58, head, row }; }
+  const row = h('div', { class: 'xrow vid', style: { width: W + 'px', height: '58px' } }), head = name(msg('rows-video'), hide('video')); if (!needVideo()) { row.append(h('p', { class: 'wait' }, msg('rows-loading-the-video'))); return { id: 'video', h: 58, head, row }; }
   let b = 0; project().scenes.forEach((sc, i) => { const x = b * ppb, w = vBars(sc) * ppb; b += vBars(sc); if (x >= W) return; const wd = Math.min(w, W - x), pick = () => { VA({ do: 'video_pick', scene: i }); U.tab = 'video'; U.shut = false; paint(); };
     row.append(h('button', { type: 'button', class: 'vsc', 'data-k': 'vs' + i, 'aria-pressed': String(V.vid_sel_scene === i), 'aria-label': msg('rows-video-scene', { index: (i + 1), name: nice(sc.name) }), title: nice(sc.name), style: { left: x + 1 + 'px', width: wd - 2 + 'px' }, onclick: pick }, VP().img({ k: 'scene', i }), wd > 150 && h('span', null, nice(sc.name))), h('i', { class: 'grip', title: msg('rows-drag-to-change-its-length'), style: { left: x + wd - 7 + 'px' }, onpointerdown: ev => stretch(ev, vBars(sc), ppb, n => VA({ do: 'video_scene_bars', scene: i, bars: n }), 32) })); });
   return { id: 'video', h: 58, head, row };

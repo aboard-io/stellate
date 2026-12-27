@@ -2317,6 +2317,7 @@ rows-notes-from = Moves with the notes of
 rows-off = Off
 rows-on = On
 rows-one-peak = One peak
+rows-hide-lane = Hide { $name }
 rows-options-for-the-tempo = Options for the tempo
 rows-options-for-this-lane = Options for this lane
 rows-out-of = { $name }, out of { $part }
@@ -6676,6 +6677,7 @@ fourth-lifts = Note
 
 # The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
 bar-bpm = BPM
+tempo-line-too = This changes the tempo where you are. The tempo lane keeps its shape.
 bar-browser = Browser
 bar-hide-browser = Hide the browser
 bar-level = Level of the whole song
@@ -6960,7 +6962,7 @@ notes-arp-of = Arpeggio of { $chord }
 # What moves a sound, in the bar of Clip, Devices and Mixer: chips that are dragged onto controls (ui/mod-bar.js, ui/mod-drag.js)
 mod-lfo = LFO
 mod-lfos = LFOs
-mod-more = More
+mod-more = Envelopes, touch
 mod-chips = LFOs, envelopes and more to move a control
 mod-chip =
     { $source } of { $name }, { $count ->

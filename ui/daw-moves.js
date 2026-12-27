@@ -85,7 +85,7 @@ function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : msg('moves-nothing-moves-yet'), tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
-const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, list === M.MOD_SRCS && i ? source(x) : nice(x))));
+const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now, ...(list === M.MOD_SRCS && i && { 'aria-label': source(x) }) }, list === M.MOD_SRCS && i ? window.S88Movers.short(i) : nice(x))));
 /** what moves a setting, in the words of the Sound tab (ui/daw-moving.js) */
 const source = x => window.S88Moving.source(x);
 /** a wave's first controls: its shape, its time, how fast and how far */
@@ -102,7 +102,7 @@ function hands(t, i) {
 const shapes = (el, l) => menu(el, [{ head: msg('moves-all-through-the-song') }, ...[['RISE', msg('moves-rises')], ['FALL', msg('moves-falls')], ['SWELL', msg('moves-up-and-back')], ['DROP', msg('moves-builds-then-drops')], ['WAVE', msg('moves-two-waves')]].map(([kind, label]) => ({ label, go: () => g.act('auto.preset', { id: l.id, kind }) }))], { label: msg('moves-shape') });
 /** a wave as a row of the DAW page */
 function row(t, q, W) { const c = h('canvas', { 'aria-hidden': 'true', style: { display: 'block', width: W + 'px', height: '48px' } }), d = Math.min(2, devicePixelRatio || 1); c.width = Math.min(16000, W * d); c.height = 48 * d; const x = c.getContext('2d'); x.scale(c.width / W, d); trace(x, t, q, color(t), 0, W / g.bars(), W, 3, 42, g.bars(), 1.6);
-  return { id: 'wave' + q.i, h: 48, head: h('div', { class: 'rh sub' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, [{ head: msg('moves-the-wave-on', { name: q.name }) }, h('div', { class: 'mvpop' }, hands(t, q.i)), '-', ...options(t, q)]) }, icon('more', 15))), row: h('div', { class: 'xrow wv', style: { width: W + 'px', height: '48px' } }, c) }; }
+  return { id: 'wave' + q.i, h: 48, head: h('div', { class: 'rh sub' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, [{ head: msg('moves-the-wave-on', { name: q.name }) }, h('div', { class: 'mvpop' }, hands(t, q.i)), '-', ...options(t, q)]) }, icon('more', 15)), h('button', { type: 'button', class: 'pl-b pl-q lane-x', 'data-k': `wavex${t}.${q.i}`, 'aria-label': msg('fxface-remove', { name: q.name }), title: msg('fxface-remove', { name: q.name }), onclick: () => { dropWave(t, q.i); } }, icon('close', 13))), row: h('div', { class: 'xrow wv', style: { width: W + 'px', height: '48px' } }, c) }; }
 /** a wave's finer settings: where it starts, how late, how round its steps are, and how strongly it moves each thing */
 function finer(t, i) {
   const P = ['tracks', t, 'patch'], D = P.concat('lfo', i), p = S().tracks[t].patch, c = color(t), F = Sch.patch.fields.lfo.item.fields;
@@ -139,7 +139,7 @@ function others(t) {
   return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(q => mine(q.r)).map(({ r, k }) => {
     const name = msg('moves-source-moves', { source: source(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
     const show = e => menu(e.currentTarget, [{ head: name }, settings(k), '-', { label: msg('app-remove'), bad: true, go: () => remove(k) }]);
-    return h('button', { type: 'button', class: 'pl-b', 'data-k': 'mover' + k, 'aria-haspopup': 'menu', onclick: show }, name, h('b', null, String(r.amt)));
+    return h('button', { type: 'button', class: 'pl-b', 'data-k': 'mover' + k, 'aria-haspopup': 'menu', onclick: show }, P.lfos(name), h('b', null, String(r.amt)));
   });
 }
 const options = (t, q) => { return [finer(t, q.i), '-', { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };

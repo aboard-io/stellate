@@ -104,6 +104,13 @@ const remapKeys = (s, map) => {
   } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
   return ops;
 };
+/** what gives the song another tempo at a cell (a sixteenth). Its tempo line keeps its shape, and all of it is faster or slower by as much
+ * @param {Song} s @param {number} bpm @param {number} [cell] */
+E.tempoTo = (s, bpm, cell = 0) => {
+  const to = M().bpmIn(bpm), by = to / M().tempoAt(s, cell);
+  if (!s.tempo?.length) return [O.set(['bpm'], to)];
+  return [O.set(['bpm'], to), O.set(['tempo'], s.tempo.map((/** @type {any} */ p) => ({ ...p, bpm: Math.round(M().bpmIn(p.bpm * by) * 1000) / 1000 })))];
+};
 // ======================================================================= PLAYS INTO: several tracks on one track's instrument
 // (src/stellate88/Hands.cpp says what is shared.) One step only: the track named plays its own instrument, so there
 // are no loops and no chains; notes go to notes and drums to drums.

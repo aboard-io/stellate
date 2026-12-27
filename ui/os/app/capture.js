@@ -22,11 +22,9 @@ function tap() {
   if (taps.length > 9) taps.shift();
   const bpm = tempo((now - taps[0]) / (taps.length - 1));
   const points = s.tempo || [];
-  const here = M.tempoMap(s)?.bpm(M.heardSteps()) || s.bpm;
+  const at = M.heardSteps() || 0, here = M.tempoAt(s, at);
   if (bpm === s.bpm && (!points.length || Math.round(here) === bpm)) return;
-  const ops = [O.set(['bpm'],bpm)];
-  if (points.length) ops.push(O.set(['tempo'],points.map(p =>
-    ({ ...p, bpm:M.bpmIn(p.bpm * bpm / here) }))));
+  const ops = window.S88Edits.tempoTo(s, bpm, at);
   if (A.playing()) M.tappedBpm = bpm;
   D.dispatch(ops, { label:'Tap tempo', merge:'tap-' + run });
   M.flush();

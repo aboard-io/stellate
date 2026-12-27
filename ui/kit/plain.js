@@ -102,6 +102,28 @@ function valued(e, o, show) {
  *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, or a press
  *  on its number, to type one; a double click puts it back, or where it has no such
  *  place asks for a number. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+/** WORDS IN WHICH AN LFO IS NAMED, as the page shows them: a small wave and its number stand for "LFO 1". The name is still there for a
+ *  screen reader and a search. Text that names none comes back as it is */
+const LFO_WAVE = 'M1 6C3 1 5 1 7 6S11 11 13 6S17 1 19 6';
+let lfoName = null, lfoLang = '';
+function lfos(text) {
+  const L = root.S88L10n;
+  if (typeof text !== 'string' || !L || !/\d/.test(text)) return text;
+  if (!lfoName || lfoLang !== L.lang()) {
+    lfoLang = L.lang();
+    const [a, b = ''] = L.t('moving-wave', { index: 7 }).split('7'), safe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    lfoName = a.trim() || b.trim() ? new RegExp(`(^|[^\\p{L}\\d])(${safe(a)}(\\d+)${safe(b)})(?!\\d)`, 'gu') : /$^/g;
+  }
+  const out = []; let from = 0;
+  for (const m of text.matchAll(lfoName)) {
+    const at = m.index + m[1].length, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 20 12'); svg.setAttribute('aria-hidden', 'true'); line.setAttribute('d', LFO_WAVE); svg.append(line);
+    const [before, after] = m[2].split(m[3]);
+    out.push(text.slice(from, at), h('span', { class: 'lfo-n' }, svg, before && h('i', null, before), m[3], after && h('i', null, after)));
+    from = at + m[2].length;
+  }
+  return from ? [...out, text.slice(from)].filter(x => x !== '') : text;
+}
 function range(o) {
   const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1; let up = !!o.up;
   const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
@@ -110,7 +132,7 @@ function range(o) {
   const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
     h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'),
       marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def', title: root.S88L10n ? root.S88L10n.t('control-usual') : null })), h('u')),
-    o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
+    o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, lfos(o.label)), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
   e.style.setProperty('--mid', mid);
   /** stood up, or laid down again: what lays a set out may think better of it (ui/daw-grid.js) */
@@ -215,7 +237,7 @@ function strip(o) {
   };
   e.parts = o.parts;
   /** so many whole lines high */
-  e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
+  e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n >= 2); return e; };
   draw(); return e;
 }
 /** as it was asked for before there was one: a slider is a low bar whose words are beside it, a fader stands with its meter */
@@ -253,7 +275,7 @@ function menu(at, items, o = {}) {
     if (i === '-') {
       if (!slider || prev?.label) box.append(h('hr'));
     } else if (i instanceof Node) box.append(i);
-    else if (i.head) box.append(h('h4', null, i.head));
+    else if (i.head) box.append(h('h4', null, lfos(i.head)));
     else {
       if (slider && prev?.on != null && i.on == null) box.append(h('hr'));
       const role = slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
@@ -265,7 +287,7 @@ function menu(at, items, o = {}) {
           if (slider) at.focus({ preventScroll: true });
           i.go();
         }
-      }, h('span', null, i.label), i.note != null && h('small', null, i.note)));
+      }, h('span', null, lfos(i.label)), i.note != null && h('small', null, i.note)));
     }
   }
   (document.querySelector('.pl') || document.body).append(box);
@@ -306,5 +328,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, icon, lfos, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

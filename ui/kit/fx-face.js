@@ -113,7 +113,7 @@ function control(ctx, k, big) {
   function mover(under, i) {
     const mv = ctx.moves, r = (mv.routes(k).find(([, n]) => n === i) || [])[0]; if (!r) return;
     const out = h('output', null, r.amt + '%'), s = P().slider({ id: 'move.' + id, label: msg('fxface-reach'), value: r.amt, min: -100, max: 100, def: 25, color: '#1c1e21', format: v => Math.round(v) + '%', set: (v, m) => { out.textContent = Math.round(v) + '%'; mv.amount(i, Math.round(v), m); ctx.refresh(); }, done: host.paint });
-    P().menu(under, [h('div', { class: 'ff-mover' }, h('b', null, msg('fxface-moves', { source: sourceName(r.src), name })), h('label', null, h('span', null, msg('fxface-reach')), out), s), '-', host.sound && { label: msg('fxface-go-to', { source: sourceName(r.src) }), go: () => {
+    P().menu(under, [h('div', { class: 'ff-mover' }, h('b', null, P().lfos(msg('fxface-moves', { source: sourceName(r.src), name }))), h('label', null, h('span', null, msg('fxface-reach')), out), s), '-', host.sound && { label: msg('fxface-go-to', { source: sourceName(r.src) }), go: () => {
       const wave = MV().lfo(r.src), moves = root.S88Surface?.page.g.moves;
       if (wave >= 0 && moves?.hands && host.song().tracks[host.at.t]?.patch?.lfo?.[wave])
         return P().menu(under, [{ head: sourceName(r.src) }, h('div', { class: 'mvpop' }, moves.hands(host.at.t, wave))], { label: sourceName(r.src) });
@@ -124,7 +124,7 @@ function control(ctx, k, big) {
   function show() {
     const v = read(), reach = pick ? null : ctx.moves.reach(k, v), list = ctx.moves.routes(k), key = JSON.stringify([list.map(([r, i]) => [r.src, r.amt, i]), reach]);
     sees(v); if (key === drawn) return; drawn = key;
-    by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => { if (!ctx.drafts) mover(e.currentTarget, i); } }, sourceName(r.src))));
+    by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => { if (!ctx.drafts) mover(e.currentTarget, i); } }, P().lfos(sourceName(r.src)))));
     if (pick) return;
     // (how far it is taken, along the bar's top edge, as on every other bar)
     const way = ctl.querySelector('.rg-way'); way.querySelector('.ff-reach')?.remove();

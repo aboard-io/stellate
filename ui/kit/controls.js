@@ -150,6 +150,8 @@ function gather(list, id, opened, flip) {
       const shape = response(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
       if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
       if (Box?.ready) root.S88ShapeBox.headed(shape, Box.kind(from.map(n => /^\d+$/.test(n) ? +n : n), set[3]));
+      // (its name and type have the first line, and the curve the second)
+      shape.units = 2; shape.rise(2);
       out.push(shape); if (open) out.push(...Object.values(parts)); continue;
     }
     const env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }

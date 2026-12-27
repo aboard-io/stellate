@@ -432,6 +432,7 @@ interface S88Model {
   bpmIn(bpm: any): number;
   /** the breaths of a score's players: [[step, how many sixteenths late]] */
   breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
+  tempoAt(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[] | null }, cell?: number): number;
   tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
   lfoPicture(L: Partial<Lfo> & { shape: number }, cycles: number, pts: number): number[];
 
