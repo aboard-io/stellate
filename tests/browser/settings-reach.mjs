@@ -42,7 +42,9 @@ async function become(name) {
     if (name === 'mics') return put([O.set([...at, 'ops', 0, 'type'], 'PIANO'), O.set([...at, 'ops', 0, 'level'], 80), O.set([...at, 'micPair'], 1)]);
     if (name === 'second filter') return put([O.set([...at, 'filter'], 12), O.set([...at, 'filter2'], 12)]);   // (LADDER 24, which has a SHAPE)
     if (name === 'lfo') return put([O.set([...at, 'lfo', 0, 'shape'], 13)]);
-    put([O.set([...at, 'ops', 0, 'type'], name), O.set([...at, 'ops', 0, 'level'], 80)]);
+    // (a new VOICE is THE SINGER's, who has only what she uses: the cards had the voice before her, a choir of it)
+    const old = name === 'VOICE' ? [O.set([...at, 'ops', 0, 'engine'], 0), O.set([...at, 'ops', 0, 'choir'], 4)] : [];
+    put([O.set([...at, 'ops', 0, 'type'], name), O.set([...at, 'ops', 0, 'level'], 80), ...old]);
   }, name);
 }
 
@@ -96,6 +98,7 @@ async function controls(id) {
 
 /** what does nothing in most sounds, and is shown where it does something: in which songs it is looked for */
 const ONLY = [[/\.patch\.mic/, ['mics']], [/\.lfo\.N\.(pos|table)/, ['lfo']], [/\.patch\.fshape/, ['second filter']],
+  [/\.ops\.N\.(voiceType|harmony|vowel|glottis|len|rd|open|tongue|nasal|growl|fry|style|vibReg|scoop|overshoot|diction|legato|just|scatter|spread|blend|stage|inhale|whistle|wharm|shape|vsq)$/, ['VOICE']],   // (River is sung by THE SINGER)
   [/\.kit\.N\.fshape/, []]];   // (a drum's: tests/browser/filter-types.mjs)
 /** what is not in these places: the name is in the menu of the track, the words are over the notes that sing them */
 const ELSEWHERE = ['tracks.T.name', 'tracks.T.lyric'];
