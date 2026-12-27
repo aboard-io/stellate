@@ -6,7 +6,7 @@ import {chromium, root, serve} from './site.mjs';
 
 const sw=readFileSync(root+'dist/web/sw.js','utf8'), version=/VERSION = '(\w+)'/.exec(sw)[1];
 let newer=false; // (then the server has the next release's worker)
-const site=await serve(root+'dist/web',(path,data)=>newer&&/sw\.js$/.test(path)?Buffer.from(sw.replaceAll(version,'2222222222222222')):data);
+const site=await serve(root+'dist/web',(path,data)=>newer&&/sw\.js$|build\.txt$/.test(path)?Buffer.from(data.toString().replaceAll(version,'2222222222222222')):data);
 
 const browser=await chromium.launch();
 try {
@@ -32,7 +32,7 @@ try {
   await page.reload();
   await up();
   assert.equal(await page.evaluate(()=>S88.song.sections.length),scenes);
-  assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await (await S88.bank('tables')).blob.slice(-4).arrayBuffer()).byteLength===4;}),true);
+  assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await (await (await S88.bank('tables')).whole()).blob.slice(-4).arrayBuffer()).byteLength===4;}),true);
   assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
   for (const [id,sign] of [['studio:harmony-lab','.sr-sdk-panel'],['rack:cabinet-15','.rk-mod'],['lab:life','.lf-board']]) { await page.evaluate(i=>S88Surface.page.enter(i),id); await page.frameLocator('.room iframe').locator(sign).first().waitFor({timeout:40000}).catch(e=>{ throw new Error(id+' offline: '+e.message); }); await page.evaluate(()=>S88Surface.page.leave()); await page.waitForTimeout(500); }
   // the other pages have names of their own: the worker must not answer them with this one

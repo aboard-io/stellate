@@ -767,7 +767,7 @@ const cache = new Map();
 const fetchText = async path => { if (!cache.has(path)) { const r = await fetch(path); if (!r.ok) throw new Error('Could not read ' + path); cache.set(path, await r.text()); } return cache.get(path); };
 const lib = name => { const at = state.data.libs[name]; return at ? fetchText('spl/libraries/' + at) : null; };
 let loading = null;
-const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.body.appendChild(s); });
+const script = async src => { await root.S88Later?.sure(); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.body.appendChild(s); }); };
 const ready = () => loading = loading || (async () => {
   if (!state.data) state.data = await (await fetch('spl/racks.json')).json();
   if (!root.S88Micro) await script('os/core/micro.js');

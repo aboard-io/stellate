@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, webkit, root, serve } from './site.mjs';
 import { held } from './room.mjs';
+import { hash } from '../../tools/later.mjs';
 
 const { ONLY = '', BROWSER = '', SAY = '', PICTURES = '', S88_ENGINE_DIR: ENGINE = '' } = process.env;
 /** what is put into the program: [the file, the words it goes after, what goes there]. It adds no line, so a place is the file's own */
@@ -35,16 +36,16 @@ const endOf = (text, words, from) => {
   const re = new RegExp(words.match(/\w+|\S/g).map(w => /['"]/.test(w) ? '[\'"`]' : /\w/.test(w) ? w : '\\' + w).join('\\s*'), 'g'); re.lastIndex = from; return re.exec(text) ? re.lastIndex : -1; };
 
 const PACK = /pack: ?(\{"file".*?\}\}),/;
-/** the build's parts.js and the index's word of it, with the faults in them */
+/** the build's file of parts and the index's word of it, with the faults in them */
 let laid = null;
 const parts = () => {
   if (laid) return laid;
-  const dir = String(made), all = fs.readFileSync(path.join(dir, 'parts.js')), pack = JSON.parse(PACK.exec(fs.readFileSync(path.join(dir, 'later-index.js'), 'utf8'))[1]);
+  const dir = String(made), pack = JSON.parse(PACK.exec(fs.readFileSync(path.join(dir, 'later-index.js'), 'utf8'))[1]), all = fs.readFileSync(path.join(dir, pack.file));
   let text = '';
   for (const [f, [from, long]] of Object.entries(pack.at)) {
     let js = all.toString('latin1', from, from + long);
     for (const [g, after, more] of MADE) if (g === f) { const i = endOf(js, after, 0); assert(i >= 0, f + ' has no ' + after); js = js.slice(0, i) + more + js.slice(i); }
-    pack.at[f] = [text.length, js.length]; text += js + '\n;\n';
+    pack.at[f] = [text.length, js.length, hash(Buffer.from(js, 'latin1').toString('utf8'))]; text += js + '\n;\n';
   }
   pack.size = text.length; return laid = { text, pack };
 };
@@ -56,8 +57,10 @@ function broken(at, data) {
   if (!/\.js$/.test(file)) return data;
   let text = data.toString('utf8'), some = false;
   // (the scripts that wait are one text in the build, and the index says where in it each is: both as they are with the faults in them)
-  if (file === 'parts.js') return Buffer.from(parts().text, 'latin1');
-  if (/^(bundle-later-\d+|later-index)\.js$/.test(file)) return Buffer.from(text.replace(PACK, () => PACK.exec(text)[0].replace(/\{.*\}/, () => JSON.stringify(parts().pack))));
+  if (/^parts-\w+\.js$/.test(file)) return Buffer.from(parts().text, 'latin1');
+  if (/^(bundle-later-\d+|later-index)\.js$/.test(file)) return Buffer.from(text.replace(PACK, () => PACK.exec(text)[0].replace(/\{.*\}/, () => JSON.stringify(parts().pack)))
+    // (and what each is by itself, for one that is asked for before they have come)
+    .replace(/^(\{"file":["`]([^"`]+)["`].*?"hash":["`])\w+/gm, (all, to, f) => MADE.some(m => m[0] === f) ? to + hash(broken('/' + f, fs.readFileSync(path.join(String(made), f))).toString('utf8')) : all));
   for (const [f, after, more] of MADE) {
     const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : endOf(text, after, from);
     if (i < 0) continue;

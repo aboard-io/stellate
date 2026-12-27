@@ -2,10 +2,12 @@
 // there asks for each. In the build:
 //   - a page's scripts are joined in the order it loads them, without their comments (slim.mjs), its styles too (bundle-*.js, bundle-*.css, beside the
 //     pages, so an address inside them means what it meant);
-//   - the scripts that wait until they are used (ui/later.js) are in one file, parts.js, that the page keeps as text;
+//   - the scripts that wait until they are used (ui/later.js) are in one file, parts-*.js, that the page keeps as text;
 //   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from. A pack that is not for the
 //     start comes when a file of it is first asked for, and is let go soon after it is whole; those of the start go when the page
 //     says that it has started. A file asked for again is fetched by itself;
+//   - the packs and that file have what is in them in their names, so that a page that is open when the next release comes still finds
+//     its own (web.mjs and tools/deploy keep them for one release);
 //   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
 //   - everything is in a few larger packs (offline-*.bin) that the service worker unpacks into its cache.
 // The separate files are in the build as well: what is fetched later, a Worker's scripts, and a browser that cannot
@@ -13,9 +15,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { plain } from '../atlas/plain.mjs';
 import { slim } from './slim.mjs';
+import { hash } from '../later.mjs';
 
 const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json',
   wasm: 'application/wasm', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', gif: 'image/gif', wav: 'audio/wav', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm',
@@ -42,6 +46,11 @@ export function pack(files) {
   const list = Buffer.from(JSON.stringify(files.map(([f, d]) => [f, typeOf(f), d.length]))), n = Buffer.alloc(4); n.writeUInt32LE(list.length);
   return gzipSync(Buffer.concat([n, list, ...files.map(f => f[1])]));
 }
+
+/** a name with what is in the file in it */
+const named = (/** @type {string} */ name, /** @type {Buffer} */ data, /** @type {string} */ end) => name + createHash('sha256').update(data).digest('hex').slice(0, 10) + end;
+/** the files so named */
+export const NAMED = /^(parts|pack-\w+)-[0-9a-f]{10}\.(js|bin)$/;
 
 /** A module with all that it imports, as one script, or a script as it is. It is made from ui/ itself: the library's modules are not changed by a build
  * @param {string} f @param {(f: string) => Buffer} read */
@@ -127,16 +136,18 @@ export function bundle({ files, read, core, maps }) {
   // what waits, without comments, and where each begins and how long it is (in characters that are one byte each)
   createRequire(import.meta.url)(path.join(UI, 'later-index.js'));
   const later = /** @type {any} */ (globalThis).S88LaterIndex, waits = new Set(later.files.map((/** @type {{ file: string }} */ f) => f.file));
-  let size = 0; const text = /** @type {Buffer[]} */ ([]), at = /** @type {Record<string, [number, number]>} */ ({});
-  for (const f of waits) { const own = Buffer.from(slim(read(f).toString('utf8'), path.basename(f))), end = Buffer.from('\n;\n'); at[f] = [size, own.length]; text.push(own, end); size += own.length + end.length; }
-  out.set('parts.js', Buffer.concat(text));
-  const known = read('later-index.js').toString('utf8'), told = known.replace(/\nfiles: \[\n/, () => '\npack: ' + JSON.stringify({ file: 'parts.js', size, at }) + ',\nfiles: [\n');
+  let size = 0; const text = /** @type {Buffer[]} */ ([]), at = /** @type {Record<string, [number, number, string]>} */ ({});
+  for (const f of waits) { const js = slim(read(f).toString('utf8'), path.basename(f)), own = Buffer.from(js), end = Buffer.from('\n;\n'); at[f] = [size, own.length, hash(js)]; text.push(own, end); size += own.length + end.length; }
+  const whole = Buffer.concat(text), parts = named('parts-', whole, '.js'); out.set(parts, whole);
+  // (and what each is by itself in this build, whatever was edited since the index was written)
+  const known = read('later-index.js').toString('utf8').replace(/^(\{"file":"([^"]+)".*?"hash":")\w+/gm, (_, a, f) => a + hash(read(f).toString('utf8'))).replace(/\nlate: \[\n[^]*?\n\],/, ''), told = known.replace(/\nfiles: \[\n/, () => '\npack: ' + JSON.stringify({ file: parts, size, at }) + ',\nfiles: [\n');
   if (told === known) throw new Error('ui/later-index.js is not of the known shape');
   out.set('later-index.js', Buffer.from(told));
   const now = (/** @type {string} */ f) => out.get(f) ?? read(f);
   for (const b of joinScripts('later', ['later-index.js', 'later.js'], now)) { (scripts.later ||= {}); lines[b.file] = b.rows; out.set(b.file, b.data); for (const f of b.files) scripts.later[f] = b.file; }
   join('core', core.filter(f => !waits.has(f)));
-  for (const [name, wants] of Object.entries(PACKS)) out.set('pack-' + name + '.bin', pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])));
+  const packs = /** @type {Record<string, string>} */ ({});
+  for (const [name, wants] of Object.entries(PACKS)) { const all = pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])); out.set(packs[name] = named('pack-' + name + '-', all, '.bin'), all); }
   for (const [page, p] of Object.entries(PAGES)) {
     let html = read(page).toString('utf8');
     if (!LOAD.test(html)) throw new Error(page + ' has no script loader of the known shape');
@@ -155,11 +166,11 @@ export function bundle({ files, read, core, maps }) {
       out.set(file, Buffer.from(css.map(f => '/* ' + f + ' */\n' + read(f).toString('utf8').replace(/url\((['"]?)(?!data:|https?:|#|\/|['"])([^'")]+)\1\)/g, (_, q, u) => 'url(' + q + path.posix.join(path.posix.dirname(f), u) + q + ')')).join('\n')));
       html = html.replace('<!-- styles -->', '<link rel="stylesheet" href="' + file + '?v=@BUILD@">\n');
     }
-    const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs.concat(p.later || [])) for (const f of files) if (PACKS[k].test(f)) data[f] ||= 'pack-' + k + '.bin';
+    const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs.concat(p.later || [])) for (const f of files) if (PACKS[k].test(f)) data[f] ||= packs[k];
     html = html.replace(LOAD, 'const load = src => window.S88Bundle(src, src => new Promise(');
     // (the loader's own end: the first "});" that closes it)
     const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
-    html = html.replace('</head>', () => head(mine, data, p.packs.map(k => 'pack-' + k + '.bin')) + '</head>');
+    html = html.replace('</head>', () => head(mine, data, p.packs.map(k => packs[k])) + '</head>');
     // (the script of a page itself: its lines are what they were from the end of the head on)
     const top = (/** @type {string} */ s) => s.slice(0, s.indexOf('</head>')).split('\n').length;
     lines[page] = [[top(html), page, top(read(page).toString('utf8'))]];

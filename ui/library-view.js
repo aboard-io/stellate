@@ -111,6 +111,7 @@ function catalog(options, pictures, own = {}) {
     if (n.kind === 'genre') {
       const page = W.S88LibraryPreview.genre(n, data, msg, options.g.nice);
       try {
+        await W.S88Later?.sure();
         const [{ reading }, { script }, text] = await Promise.all([import('./library-kinds/stellate/genre.mjs'),
           import('./library-kinds/stellate/spl.mjs'), fetch(W.S88LibraryPreview.script(data)).then(r => r.ok ? r.text() : '')]);
         page.parts.unshift(...reading(script(text).lets.reading, k => msg(READING[k])));
@@ -120,6 +121,7 @@ function catalog(options, pictures, own = {}) {
     const path = n.disk ? 'songs/' + n.disk.file : n.entry?.src?.path;
     if (!path || !/\.(json|spl)$/.test(path)) return;
     try {
+      await W.S88Later?.sure();
       const reader = await import('./library-kinds/stellate/' + n.kind + '.mjs');
       if (!reader.read) return;
       const r = await fetch(path);

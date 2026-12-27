@@ -8,12 +8,15 @@
 // which calls may happen late.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseSync } from 'rolldown/utils';
 import { loadList } from './os_files.mjs';
 
 /** @typedef {any} Any */
+/** what a text is, in a few letters, as the page tells it @type {(s: string) => string} */
+export const hash = (() => { const w = vm.createContext({}); vm.runInContext(fs.readFileSync(new URL('../ui/later.js', import.meta.url), 'utf8'), w); return w.S88Later.hash; })();
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), UI = path.join(ROOT, 'ui/'), OUT = UI + 'later-index.js';
 const say = JSON.parse(fs.readFileSync(ROOT + 'tools/later.json', 'utf8'));
 /** the page's own scripts, after the song's commands: ui/page.json */
@@ -26,7 +29,7 @@ const READS = /\.(map|slice|find|filter|concat|flatMap|indexOf|includes|forEach|
 const GETTERS = new WeakSet(); // (what a property is read with: what it gives is known only when it is asked)
 const kindOf = (/** @type {Any} */ v) => GETTERS.has(v) ? 'p' : typeof v === 'function' ? /^class\b/.test(Function.prototype.toString.call(v)) ? 'p' : 'f' : Array.isArray(v) ? 'a' : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v)) ? 'o' : 'p';
 
-/** @param {string} file @returns {{ writes: [string, number, string][], calls: [string, number][], reads: Set<string>, lines: number, size: number }} */
+/** @param {string} file @returns {{ writes: [string, number, string][], calls: [string, number][], reads: Set<string>, text: string, lines: number, size: number }} */
 export function scan(file) {
   const text = fs.readFileSync(UI + file, 'utf8'), made = parseSync(file, text);
   if (made.errors.length) throw new Error(file + ': ' + made.errors[0].message);
@@ -102,7 +105,7 @@ export function scan(file) {
   };
   const top = /** @type {Scope} */ ({ m: new Map(), up: null }), body = /** @type {Any} */ (made.program).body;
   hoist(body, top); go(body, top);
-  return { writes, calls, reads, lines: text.split('\n').length, size: text.length };
+  return { writes, calls, reads, text, lines: text.split('\n').length, size: text.length };
 }
 
 // ======================================================================= what the song's files add, seen as they are run in node
@@ -209,11 +212,15 @@ export function write({ files, cards, owner, sets }) {
       const s = more.sort().join(' '); let i = shapes.indexOf(s); if (i < 0) i = shapes.push(s) - 1;
       return [id, c.scope, i, words];
     });
-    return JSON.stringify({ file: f.file, lines: f.scan.lines, names: by, ...(with_ ? { with: with_ } : {}), ...(f.seen?.needs.length ? { needs: f.seen.needs } : {}), ...(Object.keys(f.seen?.keeps || {}).length ? { keeps: f.seen?.keeps } : {}), ...(f.scan.calls.some(([c]) => c === 'S88C.about') ? { about: 1 } : {}), ...(commands.length ? { commands } : {}) });
+    return JSON.stringify({ file: f.file, lines: f.scan.lines, hash: hash(f.scan.text), names: by, ...(with_ ? { with: with_ } : {}), ...(f.seen?.needs.length ? { needs: f.seen.needs } : {}), ...(Object.keys(f.seen?.keeps || {}).length ? { keeps: f.seen?.keeps } : {}), ...(f.scan.calls.some(([c]) => c === 'S88C.about') ? { about: 1 } : {}), ...(commands.length ? { commands } : {}) });
   });
+  // the page's other scripts that come late: those its files name (a room's, a worker's). A page that is open tells by them that the site
+  // has changed (S88Later.same)
+  const all = new Set(files.map(f => f.file)), late = /** @type {Set<string>} */ (new Set());
+  for (const f of files) for (const [, n] of f.scan.text.matchAll(/'((?:[\w-]+\/)*[\w-]+\.m?js)'/g)) if (!all.has(n) && !/^(lib|vendor)\/|^(s88engine|later|later-index|sw)\.js$/.test(n) && fs.existsSync(UI + n)) late.add(n);
   // (every command's name in its order, the lists being in it: a file at the start by its own ids)
   const order = files.filter(f => f.seen?.commands.length).map(f => JSON.stringify(at.has(f.file) ? f.file : f.seen?.commands.join(' ')));
-  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\nnext: ${JSON.stringify(say.next)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
+  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\nlate: [\n${[...late].sort().map(f => JSON.stringify([f, hash(fs.readFileSync(UI + f, 'utf8'))])).join(',\n')}\n],\nnext: ${JSON.stringify(say.next)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

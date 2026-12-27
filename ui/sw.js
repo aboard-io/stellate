@@ -51,6 +51,8 @@ self.addEventListener('install', e => {
     const files=ASSETS.filter(file=>!kept.has(file) && !bank(file));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
+    // (a release that came while this was being kept has given it some of its files: it is kept from the start by its own worker)
+    if (!DEV) { const now=await fetch('build.txt',{cache:'no-store'}); if (now.ok && (await now.text()).split('\n')[0]!==VERSION) throw Error('A newer release came'); }
     await self.skipWaiting();
   })());
 });

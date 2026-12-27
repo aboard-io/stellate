@@ -97,6 +97,7 @@ async function listen(opts = {}, signal = undefined) {
 async function listenWorker(request, signal = undefined, progress = undefined) {
   const job = request.job || request.smart;
   const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms()]);
+  await root.S88Later?.sure();
   if (signal?.aborted) return null;
   const w = new Worker('export-worker.js');
   let meter;
@@ -171,6 +172,7 @@ async function printTake(source,t,from,to) {
   job.printTrack = t;
   if (source.tracks[t].host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
   await carry(job);
+  await root.S88Later?.sure();
   const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
   try {
     const data = await new Promise((ok,no) => {
@@ -242,6 +244,7 @@ async function run(o, io = {}) {
   busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
     let done;
+    await root.S88Later?.sure(); // (the notes' scripts, or the worker, are read from the site now)
     if (!sound) {
       for (const f of ['gm-table', 'note-score', 'midi-file', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
@@ -350,6 +353,7 @@ function open() {
 // ======================================================================= DAW project interchange (lazy-loaded)
 async function loadExportFiles(...files) {
   if (root.S88Rooms && typeof root.S88Rooms.need === 'function') return root.S88Rooms.need(...files);
+  await root.S88Later?.sure();
   for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(f + ' did not load')); document.head.append(s); });
 }
 const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };

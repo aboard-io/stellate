@@ -76,6 +76,8 @@ body.pl { background: var(--pl-ground) }
 /* (a page with no bar has it over the rest) */
 .say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35); pointer-events: none }
 .say.alone button { pointer-events: auto }
+.say.newer { display: flex; align-items: center; gap: 12px; pointer-events: auto; padding: 8px 8px 8px 18px }
+.say.newer .pl-b { background: #fff; color: #24292e }
 
 .xrow { position: relative }
 .pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) }

@@ -109,6 +109,7 @@ function doing(rec) {
 function tell(e, more = {}) {
   const m = marks(), thing = e && typeof e === 'object';
   if (thing) { if (m.told.has(e)) return true; m.told.add(e); }
+  if (thing && e.newer) return true; // (the site has another release, and the page says so itself: ui/later.js)
   const at = frames(isError(e) && e.stack || more.stack), cmd = thing && m.by.get(e) || undefined;
   if (!at.length && more.url) at.push({ name: '', url: more.url, line: more.line || 0, col: more.col || 0 });
   if (at.length && at.every(f => /-extension:/.test(f.url))) return false; // (a browser's extension: none of ours)
