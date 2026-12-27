@@ -1,0 +1,23 @@
+# @title Plucked strings
+# @icon T_GUITAR
+# @order 1
+# @about Where you pluck a string, how it loses highs, and why nylon differs from steel
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Plucked strings",
+  surface: "acoustics",
+  family: "plucked",
+  tempo: 92,
+  models: ["Nylon guitar, model", "Steel guitar, model"],
+  lesson: [
+    ac_at(ac_range("Pluck near the bridge", "Slide Contact / position toward the bridge (below 25%). Notice how the upper harmonics leap out.", "Nylon guitar, model", "pos", 0, 32, 18, "A pluck near the bridge creates a sharp corner on the string, boosting high harmonics for a bright, metallic timbre.", "String excitation: sul ponticello"), {pos: 64}),
+    ac_at(ac_range("Pluck toward the middle", "Move Contact / position toward the centre of the string (above 65%). Hear the even harmonics fade and the tone turn hollow.", "Nylon guitar, model", "pos", 82, 127, 108, "Plucking at a harmonic node suppresses every partial with a node there. At the midpoint, even harmonics vanish.", "Harmonic node cancellation"), {pos: 24}),
+    ac_at(ac_range("Damp the high partials", "Raise Damping above 70% so the upper partials die away fast while the fundamental lingers.", "Nylon guitar, model", "damp", 70, 100, 84, "Every vibrating string loses high frequencies faster than low ones because air drag and internal friction act more strongly on rapid bends.", "Frequency-dependent loss"), {damp: 30}),
+    ac_at(ac_range("Sharpen the plectrum", "Raise Attack / hardness above 75% to mimic a stiff pick releasing the string.", "Steel guitar, model", "snap", 75, 100, 88, "A harder plectrum releases the string more abruptly, injecting high-frequency energy into the first few milliseconds.", "Exciter hardness"), {snap: 30}),
+    ac_compare("Nylon versus steel", "Switch between Nylon guitar and Steel guitar. Listen to sustain and high-frequency shimmer.", "Nylon guitar, model", ["Nylon guitar, model", "Steel guitar, model"], "Steel strings vibrate under higher tension with less internal damping, so their upper partials ring longer and brighter.", "Material stiffness and loss"),
+    ac_explore("Shape your own guitar", "Move at least two controls to voice a warm fingerstyle or bright flat-pick sound.", "Steel guitar, model", ["pos", "damp", "snap", "posY"], 2, "Pluck position, pick hardness, and damping give a single string model an entire expressive palette.", "Performable string model"),
+    ac_keep("Save your plucked instrument into the lesson session.", "Steel guitar, model", "Every real plucked string balances where it is excited, how hard it is released, and how fast its upper partials fade.")
+  ]
+}

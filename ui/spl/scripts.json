@@ -1562,6 +1562,46 @@
    "icon": "studioReel"
   },
   {
+   "id": "acoustics-bowed",
+   "name": "BOWED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-bowed.spl",
+   "about": "Slip-stick bowing, bow pressure, speed, and sul ponticello versus sul tasto",
+   "folder": "theory-acoustics",
+   "icon": "T_PHYS"
+  },
+  {
+   "id": "acoustics-formants",
+   "name": "VOCAL TRACT AND FORMANTS",
+   "path": "spl/studios/theory-acoustics/acoustics-formants.spl",
+   "about": "Glottal source, F1/F2 vowel formants, bandwidth, and aspiration noise",
+   "folder": "theory-acoustics",
+   "icon": "singer"
+  },
+  {
+   "id": "acoustics-strings",
+   "name": "PLUCKED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-strings.spl",
+   "about": "Where you pluck a string, how it loses highs, and why nylon differs from steel",
+   "folder": "theory-acoustics",
+   "icon": "T_GUITAR"
+  },
+  {
+   "id": "acoustics-struck",
+   "name": "STRUCK BARS, BELLS, AND PIANO",
+   "path": "spl/studios/theory-acoustics/acoustics-struck.spl",
+   "about": "Hammer hardness, string stiffness, inharmonic partials, and damper decay",
+   "folder": "theory-acoustics",
+   "icon": "T_PIANO"
+  },
+  {
+   "id": "acoustics-winds",
+   "name": "WIND AND BRASS TUBES",
+   "path": "spl/studios/theory-acoustics/acoustics-winds.spl",
+   "about": "Open versus closed bores, reed excitation, lip buzz, breath noise, and brass brilliance",
+   "folder": "theory-acoustics",
+   "icon": "T_BRASS"
+  },
+  {
    "id": "chance-bells",
    "name": "RINGING THE CHANGES",
    "path": "spl/studios/theory-chance/chance-bells.spl",
@@ -2152,6 +2192,46 @@
    "about": "Meantone has sweet chords, and one that howls. Tame it, and hear where it goes",
    "folder": "theory-pitch",
    "icon": "noteDrawTriad"
+  },
+  {
+   "id": "prod-dynamics",
+   "name": "DYNAMICS AND COMPRESSION",
+   "path": "spl/studios/theory-production/prod-dynamics.spl",
+   "about": "Threshold, ratio, attack transient shaping, and gain-matched A/B listening",
+   "folder": "theory-production",
+   "icon": "fx:COMPRESSOR"
+  },
+  {
+   "id": "prod-eq",
+   "name": "EQUALIZATION AND MASKING",
+   "path": "spl/studios/theory-production/prod-eq.spl",
+   "about": "Carve low-mid mud, separate bass and keys, add lead presence, and A/B every move",
+   "folder": "theory-production",
+   "icon": "eqBands"
+  },
+  {
+   "id": "prod-gain",
+   "name": "GAIN STAGING AND BALANCE",
+   "path": "spl/studios/theory-production/prod-gain.spl",
+   "about": "Headroom, foundation balance, and avoiding clipping before reaching for EQ or compression",
+   "folder": "theory-production",
+   "icon": "pMix"
+  },
+  {
+   "id": "prod-master",
+   "name": "FINISHING AND BUS GLUE",
+   "path": "spl/studios/theory-production/prod-master.spl",
+   "about": "Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check",
+   "folder": "theory-production",
+   "icon": "smartmix"
+  },
+  {
+   "id": "prod-space",
+   "name": "SPACE, STEREO, AND DEPTH",
+   "path": "spl/studios/theory-production/prod-space.spl",
+   "about": "Panning width, mono low end, front-to-back reverb depth, and mono compatibility",
+   "folder": "theory-production",
+   "icon": "fx:HALL"
   },
   {
    "id": "rhythm-aksak",

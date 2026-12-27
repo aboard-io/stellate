@@ -1,0 +1,23 @@
+# @title Wind and brass tubes
+# @icon T_BRASS
+# @order 3
+# @about Open versus closed bores, reed excitation, lip buzz, breath noise, and brass brilliance
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Wind and brass tubes",
+  surface: "acoustics",
+  family: "winds",
+  tempo: 96,
+  models: ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"],
+  lesson: [
+    ac_compare("Cylindrical vs open tube", "Switch between Clarinet, Flute, Trumpet, and French horn to compare how their bores colour the same melody.", "Clarinet, model", ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"], "A closed cylindrical reed tube (clarinet) favors odd harmonics; open flutes and conical brass support both odd and even partials.", "Bore geometry"),
+    ac_at(ac_range("Breath turbulence", "On the flute, raise Noise / air above 55% to hear the jet of air across the embouchure hole.", "Flute, model", "breath", 55, 100, 72, "Air-jet instruments rely on turbulence to excite standing waves; that breathy hiss defines the flute's attack and intimacy.", "Air-jet excitation"), {breath: 18}),
+    ac_at(ac_range("Tongued articulation", "On the trumpet, raise Attack / hardness above 70% for a crisp brass entrance.", "Trumpet, model", "snap", 70, 100, 86, "Brass players shape attack with the tongue and lip tension, releasing a brief burst of high harmonics before settling into steady lip buzz.", "Lip-valve transient"), {snap: 25}),
+    ac_at(ac_range("Overblow brightness", "Push Contact / position above 78% on the horn to brighten its upper register.", "French horn, model", "pos", 99, 127, 114, "Stronger blowing pressure sharpens the lip/reed nonlinear wave, generating louder upper harmonics at fortissimo.", "Nonlinear brassiness"), {pos: 50}),
+    ac_at(ac_range("Bell damping", "Raise Damping above 72% on the trumpet to mellow it like a felt hat or hand mute.", "Trumpet, model", "damp", 72, 100, 84, "Damping the flared bell absorbs high frequencies before they radiate into the room, mimicking a warm horn mute.", "Radiation damping"), {damp: 30}),
+    ac_explore("Voice your wind instrument", "Move at least two controls on the flute or trumpet to find your preferred dynamic colour.", "Flute, model", ["pos", "breath", "damp", "snap"], 2, "Every wind note is a coupling between a vibrating air jet, reed, or lips and the standing waves inside the tube.", "Exciter-bore coupling"),
+    ac_keep("Keep your wind or brass sound.", "Trumpet, model", "Acoustic wind models respond organically to breath, articulation, and bore resonance.")
+  ]
+}

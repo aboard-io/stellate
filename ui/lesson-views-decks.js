@@ -18,7 +18,7 @@ const control = (/** @type {any} */ c, /** @type {any} */ o) => {
   const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ vertical: false }, o.opts) }; };
   // (a hold ends with its step: a fader still in the hand as the next step is set out must not undo it)
   let mine = -1; for (const k of ['pointerdown', 'keydown', 'wheel']) f.addEventListener(k, () => { mine = c.U.room.step; }, { capture: true, passive: true });
-  root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
+  root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
   // (told by what it shows, not by what it was last told: a hand may have moved it since, just before it was hidden)
   f.tell = () => { const s = spec(); if (!f.classList.contains('is-dragging') && (Number(f.getAttribute('aria-valuenow')) !== s.val || f.getAttribute('aria-valuetext') !== s.txt)) f.updateInfoSpec(s); };
   return f;

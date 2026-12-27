@@ -1,0 +1,23 @@
+# @title Struck bars, bells, and piano
+# @icon T_PIANO
+# @order 4
+# @about Hammer hardness, string stiffness, inharmonic partials, and damper decay
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Struck bars, bells, and piano",
+  surface: "acoustics",
+  family: "struck",
+  tempo: 100,
+  models: ["Grand piano, model", "Marimba, model", "Tubular bells, model"],
+  lesson: [
+    ac_at(ac_range("Soft felt hammer", "Lower Attack / hardness below 25% on the grand piano for a dark, singing nocturne tone.", "Grand piano, model", "snap", 0, 25, 14, "A soft felt hammer stays in contact with the string longer, smoothing out sharp bends and suppressing upper harmonics.", "Hammer contact time"), {snap: 70}),
+    ac_at(ac_range("Bright concert hammer", "Raise Attack / hardness above 78% for a punchy, percussive grand attack.", "Grand piano, model", "snap", 78, 100, 90, "A compact, hard hammer strikes and bounces quickly, lighting up high partials so the piano cuts through an orchestra.", "Velocity-dependent brightness"), {snap: 25}),
+    ac_at(ac_range("Damping and pedal", "Lower Damping below 25% to let the soundboard and partials sustain longer.", "Grand piano, model", "damp", 0, 25, 12, "When dampers lift off piano strings, energy transfers gradually into the wooden soundboard, extending decay and warmth.", "Decay and sustain"), {damp: 72}),
+    ac_at(ac_range("Strike position", "Move Contact / position toward 70% on the marimba to balance fundamental warmth and woody knock.", "Marimba, model", "pos", 75, 115, 96, "Striking a tuned bar at its centre emphasizes the fundamental; moving off-centre excites sharper inharmonic overtones.", "Bar modal excitation"), {pos: 30}),
+    ac_compare("String vs bar vs bell", "Switch between Grand piano, Marimba, and Tubular bells. Listen to how harmonic vs inharmonic partials sound.", "Grand piano, model", ["Grand piano, model", "Marimba, model", "Tubular bells, model"], "Piano strings are nearly harmonic (slightly stretched by stiffness); marimba bars and tubular bells have strongly inharmonic modal ratios.", "Harmonicity spectrum"),
+    ac_explore("Sculpt your struck tone", "Adjust at least two controls to craft either a muted jazz felt piano or a ringing bell.", "Tubular bells, model", ["pos", "damp", "snap", "posY"], 2, "Attack hardness, strike location, and modal damping explain nearly every struck instrument from felt keys to cathedral bells.", "Percussive modal family"),
+    ac_keep("Keep your struck instrument voicing.", "Grand piano, model", "Real struck instruments separate their sharp percussive strike from a long, decaying modal ring.")
+  ]
+}

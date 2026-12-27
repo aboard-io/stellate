@@ -217,7 +217,7 @@ views.band = c => {
   // tempo and swing: the lessons ask for them
   const dial = (/** @type {string} */ id, /** @type {string} */ lbl, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {(v: number) => string} */ txt, /** @type {() => number} */ get) => {
     const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo, hi, step: 1, val: v, def: v, txt: txt(v), opts: { vertical: false, length: 200 } }; };
-    root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v, /** @type {boolean} */ quiet) => C.exec(id, { value: v }, quiet ? { merge: 'lesson.' + id } : {}) });
+    root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ v, /** @type {boolean} */ quiet) => C.exec(id, { value: v }, quiet ? { merge: 'lesson.' + id } : {}) });
     return { f, paint: () => { const s = spec(); live(f, s.txt, () => f.updateInfoSpec(s)); } };
   };
   const bpm = dial('song.bpm', 'bpm', 40, 240, v => String(v), () => M.song.bpm || 120), swing = dial('song.swing', 'Swing', 50, 75, v => v + '%', () => M.song.swing || 50);
@@ -356,7 +356,7 @@ views.cube = c => {
   };
   const slider = (/** @type {string} */ lbl, /** @type {number} */ hi, /** @type {() => number} */ get, /** @type {(v: number, quiet: boolean) => void} */ setTo, /** @type {(v: number) => string} */ txt = String) => {
     const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo: 0, hi, step: 1, val: v, def: 0, txt: txt(v), opts: { vertical: false, length: 240 } }; };
-    root.S88HwControls.attachControl(f, spec(), { update: setTo }); f.paint = () => { const s = spec(); live(f, String(s.val) + s.txt, () => f.updateInfoSpec(s)); }; return f;
+    root.S88LessonRoom.plainSlider(f, spec(), { update: setTo }); f.paint = () => { const s = spec(); live(f, String(s.val) + s.txt, () => f.updateInfoSpec(s)); }; return f;
   };
   const named = (/** @type {string} */ t, /** @type {any} */ x, note = '') => h('figure.ln-fig', null, h('figcaption', null, h('b', null, t), note ? h('span', null, note) : null), x);
   const pathOf = () => { const o = A.roomCube().op, n = (o.drive | 0) - 1, ps = (M.song.tracks[KEYS].patch || {}).paths || []; return n >= 0 && ps[n] ? { n, places: ps[n].places || [] } : null; };

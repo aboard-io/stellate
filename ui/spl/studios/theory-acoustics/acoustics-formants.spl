@@ -1,0 +1,23 @@
+# @title Vocal tract and formants
+# @icon singer
+# @order 5
+# @about Glottal source, F1/F2 vowel formants, bandwidth, and aspiration noise
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Vocal tract and formants",
+  surface: "acoustics",
+  family: "formants",
+  tempo: 78,
+  models: ["Choir aahs, model", "Choir oohs, model"],
+  lesson: [
+    ac_at(ac_range("Front versus back vowel (F2)", "Slide Contact / position from below 30% (forward vowel) to above 75% (dark rounded vowel).", "Choir aahs, model", "pos", 95, 127, 114, "Moving the tongue forward or back shifts the second formant (F2). Lower F2 creates dark rounded vowels like 'oo' and 'oh'.", "Tongue position and F2"), {pos: 20}),
+    ac_at(ac_range("Open the jaw (F1)", "Move Pressure / depth above 75% to open the jaw and raise the first formant (F1).", "Choir aahs, model", "posY", 95, 127, 112, "Dropping the jaw raises F1, distinguishing open vowels ('ah') from closed vowels ('ee' and 'oo').", "Jaw openness and F1"), {posY: 32}),
+    ac_at(ac_range("Focus the resonance", "Raise Speed / resonance above 75% to narrow the formant peaks into a ringing choir tone.", "Choir aahs, model", "posZ", 95, 127, 110, "Strong, narrow formant peaks create the ringing singer's formant that lets a voice carry over an entire orchestra without raw volume.", "Formant Q and projection"), {posZ: 36}),
+    ac_at(ac_range("Add vocal breath", "Raise Noise / air above 60% to blend whispery aspiration into the sung tone.", "Choir oohs, model", "breath", 60, 100, 76, "Incomplete vocal-fold closure adds unpitched breath noise, moving the timbre from pure chest voice toward intimate whisper.", "Source-filter balance"), {breath: 22}),
+    ac_compare("Aah versus Ooh", "Switch between Choir aahs and Choir oohs on the same notes. Notice the pitch stays fixed while the vowel shifts.", "Choir aahs, model", ["Choir aahs, model", "Choir oohs, model"], "Pitch comes from the vibrating vocal folds (the source); vowel colour comes from the vocal tract (the filter).", "Source-filter model"),
+    ac_explore("Shape your choir vowel", "Adjust at least two controls to move the voice smoothly across vowel space.", "Choir aahs, model", ["pos", "posY", "posZ", "breath"], 2, "The source-filter model describes both human voices and many resonant acoustic instruments.", "Vocal acoustics"),
+    ac_keep("Keep your vocal formant voicing.", "Choir aahs, model", "You can reshape any vocal vowel independently of pitch by steering F1, F2, resonance, and breath.")
+  ]
+}

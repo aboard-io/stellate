@@ -1,0 +1,19 @@
+# @title Finishing and bus glue
+# @icon smartmix
+# @order 5
+# @about Gentle bus glue, harmonic drive, safe limiter ceiling, and final mono check
+use "room"
+use "production"
+
+let room = {
+  title: "Finishing and bus glue",
+  surface: "production",
+  lesson: [
+    pr_set("Warm drive on drums", "Add subtle Drive on Drums (between 12 and 32%) to gently round peaks and add harmonic weight.", 0, "drive", 12, 32, 22, "Gentle saturation adds upper harmonics that make drums feel bigger and denser without raising peak meter readings.", "master"),
+    pr_set("Apply gentle bus glue", "Raise master Bus glue between 18 and 42% so all four tracks breathe slightly together.", 0, "glue", 18, 42, 28, "Light mix-bus compression ties separate instruments into a single cohesive record.", "master"),
+    pr_set("Set a safe limiter ceiling", "Set Limiter ceiling between -1.5 dB and -0.5 dB so true peaks never clip after digital conversion.", 0, "ceiling", -1.5, -0.5, -1, "Leaving about 1 dB below zero protects against inter-sample clipping when audio is encoded to AAC, MP3, or streamed.", "master"),
+    pr_mono("Final mono check", "Check the finished mix in mono to confirm the bass, snare, and lead hold together cleanly.", "A track that holds together in mono will stay solid on club rigs, phones, and distant rooms.", "master"),
+    pr_ab("Final A/B comparison", "Toggle Bypass A/B twice to make sure your processing improves tone and cohesion rather than just adding volume.", 0, 2, "Finishing touches should be subtle: clarity, balance, and translation matter far more than sheer loudness.", "master"),
+    pr_keep("Keep your finished master.", "master", "A great master respects headroom, translates in mono, and stays musical at every playback level.")
+  ]
+}

@@ -1,0 +1,23 @@
+# @title Bowed strings
+# @icon T_PHYS
+# @order 2
+# @about Slip-stick bowing, bow pressure, speed, and sul ponticello versus sul tasto
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Bowed strings",
+  surface: "acoustics",
+  family: "bowed",
+  tempo: 72,
+  models: ["Violin, model", "Cello, model"],
+  lesson: [
+    ac_at(ac_range("Sul ponticello", "Move Contact / position toward the bridge (below 25%) for a glassy, edge-rich bowed tone.", "Violin, model", "pos", 0, 32, 16, "Bowing near the bridge excites strong upper partials and shortens the string's tolerance for pressure, yielding a brittle, shimmering sound.", "Bridge-side bowing"), {pos: 64}),
+    ac_at(ac_range("Sul tasto", "Move Contact / position over the fingerboard (above 72%). Hear the edge soften into a flute-like warmth.", "Violin, model", "pos", 90, 127, 108, "Bowing over the fingerboard rounds off the Helmholtz corner, reducing upper partials for a soft, veiled tone.", "Fingerboard bowing"), {pos: 24}),
+    ac_at(ac_range("Add bow pressure", "Increase Pressure / depth above 75% to hear the rosin grip tighten on the string.", "Cello, model", "posY", 95, 127, 112, "More bow force drives higher harmonic energy into the slip-stick cycle; too much breaks pitch into a gravelly crunch.", "Helmholtz slip-stick friction"), {posY: 40}),
+    ac_at(ac_range("Sweep bow speed", "Raise Speed / resonance above 75% for a broad, singing cello tone.", "Cello, model", "posZ", 95, 127, 112, "Bow velocity controls the amplitude of the Helmholtz kink, letting players swell dynamically without stopping the note.", "Energy input by velocity"), {posZ: 45}),
+    ac_at(ac_range("Rosin noise", "Raise Noise / air above 60% to hear the bow hair scrape beneath the pitch.", "Violin, model", "breath", 60, 100, 76, "Real bowed instruments blend pitched slip-stick oscillation with broadband rosin noise that cues intimacy and bow attack.", "Noise-pitch blend"), {breath: 20}),
+    ac_compare("Violin versus cello", "Switch between Violin and Cello to compare body size, register, and resonance.", "Violin, model", ["Violin, model", "Cello, model"], "Larger resonant chambers shift air and wood modes lower, giving the cello its deep vocal warmth compared to the violin's brilliance.", "Body scaling"),
+    ac_keep("Keep your bowed string voicing.", "Cello, model", "Sustained bowed timbre emerges from continuous feedback between bow hair, string, and wooden body.")
+  ]
+}
