@@ -72,7 +72,7 @@ function toBuses(s) {
     }
     return bus;
   });
-  groups.forEach((/** @type {any} */ g, /** @type {number} */ i) => { if (typeof g.color !== 'string') g.color = COLOURS[i % 8]; });
+  groups.forEach((/** @type {any} */ g, /** @type {number} */ i) => { if (typeof g.color !== 'string') g.color = COLOURS[i % 8]; if (typeof g.level !== 'number') g.level = 80; }); // (a group that said no level had 80, and a bus has 100)
   s.buses = [...groups, ...made];
   // what moves a send, or an effect's knob, by its letter: the route and lanes of every sound and pattern, a scene's, a move
   const letter = (/** @type {string} */ l) => LETTERS[to[LETTERS.indexOf(l)]], word = (/** @type {string} */ v) => {

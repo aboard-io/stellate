@@ -2118,7 +2118,7 @@ static void readBuses(Song& s, const Json& j) {
         MixBus& g = s.buses[size_t(s.nBuses)];
         g = MixBus {};
         g.name = gj["name"].str("BUS " + std::to_string(s.nBuses + 1));
-        g.level = clampf(num(gj, "level", 80), 0, 200);
+        g.level = clampf(num(gj, "level", 100), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
         g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
@@ -2583,7 +2583,7 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         const int b = (i - P_BUS) / BP_COUNT, k = (i - P_BUS) % BP_COUNT;
         std::snprintf(id, 32, "b%d_%s", b + 1, IDS[k]);
         std::snprintf(name, 32, "BUS %d %s", b + 1, NAMES[k]);
-        return { id, name, k == BP_PAN ? -100.f : 0.f, k == BP_PAN ? 100.f : 200.f, k == BP_LEVEL ? 80.f : k == BP_VCA ? 100.f : 0.f };
+        return { id, name, k == BP_PAN ? -100.f : 0.f, k == BP_VCA ? 200.f : 100.f, k == BP_PAN ? 0.f : 100.f };
     }
     if (i >= P_MEQ && i < numLegacyParams) {
         static const char* const IDS[EP_COUNT] = { "masterEqLow", "masterEqMid", "masterEqMidF", "masterEqHigh" };
@@ -2731,7 +2731,7 @@ float paramFromJson(const Json& song, int i) {
     if (i >= P_BUS && i < P_MEQ) {
         const Json& b = song["buses"][size_t((i - P_BUS) / BP_COUNT)];
         const int k = (i - P_BUS) % BP_COUNT;
-        return k == BP_LEVEL ? float(b["level"].num(80)) : k == BP_PAN ? float(b["pan"].num(0)) : float(b["vca"].num(100));
+        return k == BP_LEVEL ? float(b["level"].num(100)) : k == BP_PAN ? float(b["pan"].num(0)) : float(b["vca"].num(100));
     }
     if (i >= P_MEQ && i < numLegacyParams) return eqParamIn(song["mix"], i - P_MEQ);
     return float(song["tracks"][size_t(std::clamp(i - P_MUTE, 0, numTracks - 1))]["mute"].num(0));

@@ -126,7 +126,7 @@ Json sendsToBuses(Json s) {
         made.push_back(b);
     }
     Json buses = Json::array();
-    for (size_t i = 0; i < groups.size(); ++i) { if (!groups[i]["color"].isString()) groups[i].set("color", COLOURS[i % 8]); buses.push(groups[i]); }
+    for (size_t i = 0; i < groups.size(); ++i) { if (!groups[i]["color"].isString()) groups[i].set("color", COLOURS[i % 8]); if (!groups[i]["level"].isNumber()) groups[i].set("level", 80.0); buses.push(groups[i]); }
     for (const Json& b : made) buses.push(b);
     s.set("buses", buses);
     for (const char* k : { "tracks", "scenes", "perform" }) if (Json* o = s.find(k)) m.walk(*o);

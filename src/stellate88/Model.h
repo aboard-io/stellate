@@ -1159,7 +1159,7 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // a circle is no way: what would close one is not played (busOrder). song.buses: those the song has, in their order.
 struct MixBus {
     std::string name;
-    float level = 80, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
+    float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numBuses] = {};
