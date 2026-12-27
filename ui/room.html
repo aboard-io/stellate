@@ -176,6 +176,7 @@
   await Promise.all(DRAWN.concat('room-host.js').map(load));
   if (gone) return;
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
+  setTimeout(() => window.S88FinishPacks?.(), 20000);
 })().catch(e => { window.S88Faults.error('the room did not open', e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>
 </body>

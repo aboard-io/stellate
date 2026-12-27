@@ -105,7 +105,7 @@ export function scan(file) {
 
 // ======================================================================= what the song's files add, seen as they are run in node
 /** @typedef {{ globals: Record<string, string>, members: [string, string, string][], changes: string[], commands: string[], needs: string[], keeps: Record<string, string[]> }} Seen */
-/** @returns {Promise<{ seen: Record<string, Seen>, cards: Map<string, Any>, ends: Map<string, string> }>} */
+/** @returns {Promise<{ seen: Record<string, Seen>, cards: Map<string, Any>, sets: Map<string, string> }>} */
 async function watch() {
   const g = /** @type {Any} */ (globalThis), seen = /** @type {Record<string, Seen>} */ ({}), { boot } = createRequire(import.meta.url)('../tests/headless.js');
   /** every object the page's globals lead to, three steps deep, and what it holds */
@@ -132,21 +132,37 @@ async function watch() {
   } });
   await H.ready;
   if (H.errors.length) throw new Error('the commands did not start: ' + H.errors[0]);
-  // where the commands that hold a value put it, with each kind of track and layer in front
-  const ends = /** @type {Map<string, string>} */ (new Map()), M = g.S88, U = g.S88State.U, had = /** @type {Map<string, Set<string>>} */ (new Map());
+  // where the commands that hold a value put it, with each kind of track and layer in front: # a number, * any name (an argument
+  // of its own). One whose place depends on what it is given is asked with what it makes up for itself, and told by the
+  // beginning of each place: up to the second name after the last number
+  const sets = /** @type {Map<string, string>} */ (new Map()), M = g.S88, U = g.S88State.U, had = /** @type {Map<string, Set<string>>} */ (new Map());
+  let seed = 1; const r = () => { seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; return (seed >>> 0) / 4294967296; };
+  const word = (/** @type {Any} */ k, /** @type {Any} */ c) => typeof k === 'number' ? '#' : k[0] === '$' ? /^(int|num)/.test(c.args?.[k.slice(1)] || '') ? '#' : '*' : k;
   for (const song of ['river', ...fs.readdirSync(UI + 'songs').filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).slice(0, 12)]) {
     try { g.S88Doc.load(JSON.parse(fs.readFileSync(UI + 'songs/' + song + '.json', 'utf8'))); } catch { continue; }
-    for (let t = 0; t < M.song.tracks.length; ++t) for (let op = 0; op < 4; ++op) { U.track = t; U.op = op; for (const c of all()) if (c.value) { const p = g.S88C.markedPath(c.id), s = had.get(c.id) || had.set(c.id, new Set()).get(c.id); if (p) s?.add(/^\$|^\d+$/.test(String(p.at(-1))) ? '*' : String(p.at(-1))); } }
+    for (let t = 0; t < M.song.tracks.length; ++t) for (let op = 0; op < 4; ++op) {
+      U.track = t; U.op = op;
+      for (const c of all()) if (c.value) {
+        const s = /** @type {Set<string>} */ (had.get(c.id) || had.set(c.id, new Set()).get(c.id)), p = g.S88C.markedPath(c.id);
+        if (p) s.add(p.map((/** @type {Any} */ k) => word(k, c)).join('.') + (p.length < 2 ? '.**' : ''));
+        if (c.gen) for (let i = 0; i < 4; ++i) try {
+          const ctx = g.S88C.ctx(), a = c.gen(ctx, r), q = a && c.value.path(ctx, a); if (!Array.isArray(q) || !q.length || q.some(k => k == null)) continue;
+          const k = q.map(x => word(x, c)), end = k.lastIndexOf('#'); if (!s.has(k.join('.')) && ![...s].some(w => w.endsWith('*') && !w.endsWith('**') && w.slice(0, w.lastIndexOf('.')) === k.slice(0, -1).join('.'))) s.add(end + 3 > k.length - 1 ? k.join('.') : [...k.slice(0, end + 3), '**'].join('.'));
+        } catch { /* (not with this song) */ }
+      }
+    }
   }
-  for (const [id, s] of had) ends.set(id, !s.size || s.has('*') ? '*' : [...s].sort().join(' '));
-  return { seen, cards: new Map(all().map(c => [c.id, c])), ends };
+  // (a few places each: where there are more, by less of each)
+  const few = (/** @type {string[]} */ l) => { while (l.length > 6 && l.some(w => w.split('.').length > 3)) { const most = Math.max(...l.map(w => w.split('.').length)); l = [...new Set(l.map(w => { const k = w.split('.'); return k.length < most ? w : [...k.slice(0, k.at(-1) === '**' ? -2 : -1), '**'].join('.'); }))]; } return l; };
+  for (const [id, s] of had) sets.set(id, s.size ? few([...s]).sort().join(' ') : '**');
+  return { seen, cards: new Map(all().map(c => [c.id, c])), sets };
 }
 
 // ======================================================================= who waits
 /** @typedef {{ file: string, os: boolean, scan: ReturnType<typeof scan>, seen?: Seen, why: string }} File */
-/** @returns {Promise<{ files: File[], cards: Map<string, Any>, owner: Map<string, string>, ends: Map<string, string> }>} */
+/** @returns {Promise<{ files: File[], cards: Map<string, Any>, owner: Map<string, string>, sets: Map<string, string> }>} */
 export async function plan() {
-  const { seen, cards, ends } = await watch(), os = loadList, page = pageList.filter(f => f.endsWith('.js') && !os.includes(f));
+  const { seen, cards, sets } = await watch(), os = loadList, page = pageList.filter(f => f.endsWith('.js') && !os.includes(f));
   const files = /** @type {File[]} */ ([...os, ...page].map(file => ({ file, os: os.includes(file), scan: scan(file), seen: seen[file], why: say.start[file] || (say.used.includes(file) ? 'every song uses it' : '') })));
   // (whose each name is: the first file that writes it)
   const owner = /** @type {Map<string, string>} */ (new Map());
@@ -159,7 +175,7 @@ export async function plan() {
   }
   for (const group of say.together) { const l = files.filter(f => group.includes(f.file)), held = l.find(f => f.why); if (l.length !== group.length) throw new Error('tools/later.json: no file ' + group.find((/** @type {string} */ g) => !l.some(f => f.file === g))); if (held) for (const f of l) f.why ||= 'belongs with ' + held.file; }
   for (const f of [...Object.keys(say.start), ...say.used]) if (!files.some(x => x.file === f)) throw new Error('tools/later.json: ' + f + ' is not a script of the page');
-  return { files, cards, owner, ends };
+  return { files, cards, owner, sets };
 }
 
 // what a command says of itself that is only words: the rest of it is a function, or has one in it, and is read by running its file
@@ -167,7 +183,7 @@ const WORDS = ['label', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'pla
 const plain = (/** @type {Any} */ v) => { let ok = v !== undefined; const see = (/** @type {Any} */ x) => { if (typeof x === 'function') ok = false; else if (x && typeof x === 'object') Object.values(x).forEach(see); }; see(v); return ok; };
 
 /** the text of ui/later-index.js, one line for each file that waits, so branches join @param {Awaited<ReturnType<typeof plan>>} p */
-export function write({ files, cards, owner, ends }) {
+export function write({ files, cards, owner, sets }) {
   const waits = files.filter(f => !f.why), at = new Map(waits.map((f, i) => [f.file, i])), shapes = /** @type {string[]} */ ([]);
   const rows = waits.map(f => {
     const names = f.seen ? [...Object.entries(f.seen.globals).map(([k, v]) => [k, v]), ...f.seen.members.map(([a, k, v]) => [a + '.' + k, v])] : f.scan.writes.filter(([w]) => /^S88/.test(w)).map(([w, , k]) => [w, k]);
@@ -178,8 +194,8 @@ export function write({ files, cards, owner, ends }) {
     const commands = (f.seen?.commands || []).map(id => {
       const c = cards.get(id), words = /** @type {Any} */ ({}), more = [];
       for (const k in c) if (k === 'id' || k === 'scope' || c[k] === undefined) continue; else if (WORDS.includes(k) && plain(c[k])) words[k] = c[k]; else more.push((typeof c[k] === 'function' ? ':' : '') + k);
-      // (the last name of each place it has set, in the songs looked at: C.settersOf asks only those that may set what it is asked for)
-      if (c.value) words.ends = ends.get(id);
+      // (C.settersOf asks only those that may set the place it is asked for)
+      if (c.value) words.sets = sets.get(id);
       const s = more.sort().join(' '); let i = shapes.indexOf(s); if (i < 0) i = shapes.push(s) - 1;
       return [id, c.scope, i, words];
     });

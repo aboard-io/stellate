@@ -422,8 +422,12 @@ const placesOf = c => Array.isArray(c.place) ? c.place : c.place ? [c.place] : [
 /** the places a command sets, as things are now in front @param {CommandSpec} c @param {CommandCtx} ctx @returns {(string | number)[][]} */
 const placesNow = (c, ctx) => { if (!c.place) { const p = c.value ? markedPath(c, ctx) : null; return p ? [p] : []; } return placesOf(c).map(w => w.split('.').map(k => k === '@track' ? ctx.t : k === '@pattern' ? ctx.p : k === '@pad' ? U.pad : k === '@op' ? U.op : k === '@section' ? U.arrange.at | 0 : /^\d+$/.test(k) ? +k : k)); };
 C.markedPath = id => markedPath(cmd(id), C.ctx());
-/** may C set a place whose last name is END? A file that waits is run only for one that may @param {any} c @param {string | number | undefined} end */
-const may = (c, end) => !later?.waits(c.id) || c.ends === '*' || !c.ends && !!c.place || !!c.ends && c.ends.split(' ').includes(String(end));
+/** may C set PATH? A file that waits is run only for a command that may: its places are known from its words, or from what it has set
+ * (sets, by tools/later.mjs: # a number, * any one name, ** whatever comes after) @param {any} c @param {Path} path */
+const may = (c, path) => !later?.waits(c.id) || (c.sets ? c.sets.split(' ') : placesOf(c)).some((/** @type {string} */ w) => {
+  const k = w.split('.'), open = k[k.length - 1] === '**'; if (open) k.pop();
+  return (open ? path.length >= k.length : path.length === k.length) && k.every((x, i) => x === '*' || x[0] === '$' || (typeof path[i] === 'number' ? x === '#' || x[0] === '@' || x === String(path[i]) : x === path[i]));
+});
 C.placeOf = id => { const c = cmd(id); if (c.place) return placesOf(c); const p = placesNow(c, C.ctx())[0]; if (!p) return []; const at = C.front(); return [p.map((k, i) => { const f = typeof k === 'number' ? FRONT[String(p[i - 1])] : null; return f && at[f] === k ? '@' + f : k; }).join('.')]; };
 /** @type {Map<string, string[]>} the commands worth asking for a shape of place */
 const byShape = new Map();
@@ -438,7 +442,7 @@ C.settersOf = (path, value) => withFront(frontOf(path), () => {
     return null;
   };
   let ids = byShape.get(shape);
-  if (!ids) { ids = C.all().filter(c => (c.place || c.ends || c.value) && c.scope !== 'ui' && may(c, path[path.length - 1]) && fit(c)).map(c => c.id); if (ids.length) byShape.set(shape, ids); }
+  if (!ids) { ids = C.all().filter(c => (c.place || c.sets || c.value) && c.scope !== 'ui' && may(c, path) && fit(c)).map(c => c.id); if (ids.length) byShape.set(shape, ids); }
   /** @type {[string, CommandArgs, FrontPlace][]} */ const out = [];
   for (const id of ids) {
     const c = cmd(id), args = fit(c); if (!args) continue;

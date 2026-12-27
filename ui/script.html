@@ -16,7 +16,7 @@
   await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('sound-carry.js'); await load('web-backend.js'); await load('bridge.js');
   await Promise.all(files.filter(f => !window.S88Later.waits(f)).map(load));
   await window.S88App.ready();
-  window.S88ScriptReady = true;
+  window.S88ScriptReady = true; window.S88FinishPacks?.();
 })().catch(e => { window.S88ScriptError = String(e && e.message || e); window.S88Faults.error('the hidden page for scripts did not start', e); });
 </script>
 </body>

@@ -34,12 +34,30 @@ const line = (file, words) => { const i = source(file).split('\n').findIndex(s =
 const endOf = (text, words, from) => {
   const re = new RegExp(words.match(/\w+|\S/g).map(w => /['"]/.test(w) ? '[\'"`]' : /\w/.test(w) ? w : '\\' + w).join('\\s*'), 'g'); re.lastIndex = from; return re.exec(text) ? re.lastIndex : -1; };
 
+const PACK = /pack: ?(\{"file".*?\}\}),/;
+/** the build's parts.js and the index's word of it, with the faults in them */
+let laid = null;
+const parts = () => {
+  if (laid) return laid;
+  const dir = String(made), all = fs.readFileSync(path.join(dir, 'parts.js')), pack = JSON.parse(PACK.exec(fs.readFileSync(path.join(dir, 'later-index.js'), 'utf8'))[1]);
+  let text = '';
+  for (const [f, [from, long]] of Object.entries(pack.at)) {
+    let js = all.toString('latin1', from, from + long);
+    for (const [g, after, more] of MADE) if (g === f) { const i = endOf(js, after, 0); assert(i >= 0, f + ' has no ' + after); js = js.slice(0, i) + more + js.slice(i); }
+    pack.at[f] = [text.length, js.length]; text += js + '\n;\n';
+  }
+  return laid = { text, pack };
+};
+
 /** a file on its way out, with the faults in it: the file itself, or a joined one that has it in it */
 function broken(at, data) {
   const file = at.replace(/^[\\/]/, '');
   if (ENGINE && /^s88engine\.(js|wasm)$/.test(file)) return fs.readFileSync(path.join(root, ENGINE, file));
   if (!/\.js$/.test(file)) return data;
   let text = data.toString('utf8'), some = false;
+  // (the scripts that wait are one text in the build, and the index says where in it each is: both as they are with the faults in them)
+  if (file === 'parts.js') return Buffer.from(parts().text, 'latin1');
+  if (/^(bundle-later-\d+|later-index)\.js$/.test(file)) return Buffer.from(text.replace(PACK, () => PACK.exec(text)[0].replace(/\{.*\}/, () => JSON.stringify(parts().pack))));
   for (const [f, after, more] of MADE) {
     const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : endOf(text, after, from);
     if (i < 0) continue;
@@ -98,6 +116,8 @@ async function run(kind, name, site, built) {
     // ---- commands: a slip of the program, one that is late, and a refusal in words
     const secret = 'My private title', cmd = line('os/app/feedback.js', "C.defs('ui', [");
     await page.evaluate(s => { S88C.exec('song.name', { value: s }); }, secret).catch(() => {});
+    // (the page runs this file when it is first used: ui/later.js. The commands made for this test are in no index, so it is asked for by its name)
+    await page.evaluate(() => { S88Later.need('os/app/feedback.js'); });
     const block = await from('a command', [reading, 'in the command test.breaks, given secret', `ui/os/app/feedback.js:${cmd}:`, 'while: '], () => page.evaluate(s => { try { S88C.exec('test.breaks', { secret: s }); } catch { /* as a button would */ } }, secret));
     assert(!block.includes(secret), 'nothing that it was given is told');
     await page.getByText('A fault stopped Break. Your song is unchanged.').first().waitFor({ timeout: 3000 });

@@ -180,6 +180,9 @@ const book = () => asked ||= root.fetch(base + 'faults.json' + (doc?.documentEle
 /** a place in what is running, as the place in ui/ that it was made from */
 function place(f, b) {
   let file = fileOf(f.url), line = f.line;
+  // (a script that waited until it was used is told of by the page's name in some browsers, by lines of its own: ui/later.js)
+  const late = /^[\w-]+\.html$/.test(file) && safe(() => ((file === 'index.html' && root.parent.S88Later) || root.S88Later).place(line));
+  if (late) return { name: f.name, file: late.file, line: late.line, col: f.col };
   const rows = b.lines?.[file];
   if (rows && line) { const row = rows.filter(r => r[0] <= line).at(-1); if (row) { file = row[1]; line += row[2] - row[0]; } }
   return { name: f.name, file, line, col: f.col };

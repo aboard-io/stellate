@@ -109,7 +109,8 @@
  },
  "hooks": {
   "S88.onStatus": "each status of the engine, for a lesson that listens",
-  "S88.monitorSong": "the genre slider's two songs, once it compares"
+  "S88.monitorSong": "the genre slider's two songs, once it compares",
+  "S88Doc.refuseEdit": "a lesson's room refuses what is written while it shows something"
  },
  "used": [
   "os/doc/store.js",
