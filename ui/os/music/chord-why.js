@@ -279,6 +279,22 @@ const smooth = (list, s) => {
 const KINDS = ['home', 'away', 'tension', 'surprise', 'colour'];
 /** how far roots move that sound close: a fourth up most of all */
 const ROOTS = [1, 1.6, 2, 1.6, 2, 3, 0.6, 2.2, 1.6, 2, 1.6, 1.2];
+/** how many of the offers are the likeliest: the others are each of another effect */ const LIKELY = 5;
+/** how much what the chord's family does counts, where the chord itself is seldom met */ const KIN = 4;
+/** what has followed a chord in the genres' own progressions (chord-habits.js), and how likely each is, from 0 to 1
+ *  @param {Read | null} p @param {boolean} minor @returns {Map<string, number>} by root and kind, as '7 MIN' */
+const follows = (p, minor) => {
+  const after = /** @type {Map<string, number>} */ (new Map()), all = /** @type {Record<string, string>} */ (/** @type {any} */ (root).S88ChordHabits?.[minor ? 'minor' : 'major'] || {});
+  if (!p) return after;
+  const tally = (/** @type {string[]} */ rows) => {
+    const n = /** @type {Record<string, number>} */ ({}); let sum = 0;
+    for (const row of rows) for (const x of row.split(', ')) { const at = x.lastIndexOf(' '), to = x.slice(0, at), k = +x.slice(at + 1); n[to] = (n[to] || 0) + k; sum += k; }
+    return { n, sum };
+  };
+  const own = tally([all[p.r + ' ' + p.q]].filter(Boolean)), kin = tally(Object.keys(all).filter(k => { const [r, q] = k.split(' '); return +r === p.r && family(q) === p.family; }).map(k => all[k]));
+  for (const to of Object.keys(kin.n)) after.set(to, ((own.n[to] || 0) + KIN * kin.n[to] / kin.sum) / (own.sum + KIN));
+  return after;
+};
 /** what may stand beside a chord: the scale's own, the same chord coloured, the chords that pull on others, the borrowed ones
  *  @param {any} s @param {Read | null} p @param {Read | null} y @returns {[any, number][]} */
 const candidates = (s, p, y) => {
@@ -302,7 +318,7 @@ const candidates = (s, p, y) => {
   }
   return out;
 };
-/** the chords to offer: the best of each kind of effect first, then the best of the rest, no kind more than three times
+/** the chords to offer: those that most often come here, then the best of each kind of effect that is not among them, then the best of the rest
  *  @param {any[]} list @param {any} s @param {number} i @param {{ turns?: boolean, set?: boolean, most?: number }} [o] */
 const offers = (list, s, i, o = {}) => {
   const where = o.set ? i : i + 1, rest = o.set ? list.filter((_, j) => j !== i) : list, now = o.set ? list[i] : list[i], beats = (now && now.beats) || 4;
@@ -310,14 +326,16 @@ const offers = (list, s, i, o = {}) => {
   const p = b < 0 ? null : read(shape[b], s), y = n < 0 ? null : read(shape[n], s), was = o.set && now ? read(now, s) : null, key = s.key || 0;
   const sevens = rest.filter(c => rich(read(c, s)?.q)).length * 2 > rest.length;
   const seen = new Set(), sound = (/** @type {Read} */ x) => x.pc + ':' + x.q; for (const c of [p, was, o.set ? null : y]) if (c) seen.add(sound(c));
-  const found = [];
-  for (const [c, worth] of candidates(s, p, y)) {
+  const found = [], minor = minorHome(s, rest), next = follows(p, minor);
+  const often = [...next.keys()].map(k => { const [r, q] = k.split(' '); return /** @type {[any, number]} */ ([chord(s, +r, q), 1]); });
+  for (const [c, worth] of [...candidates(s, p, y), ...often]) {
     const x = read(c, s); if (!x || seen.has(sound(x))) continue; seen.add(sound(x));
     const l = put({ ...c, beats }), why = at(l, s, where, o); if (!why) continue;
     let score = worth + (p ? ROOTS[mod(x.pc - p.pc)] : x.r === 0 ? 3 : 0) + (y ? ROOTS[mod(y.pc - x.pc)] * 0.7 : 0) + (inScale(x, s) ? 0.6 : 0);
     if (rest.length) score -= rich(x.q) === sevens ? 0 : OTHER; // (plain chords go on plain, and sevenths as sevenths)
     if (why.facts) score += why.facts.shared.length * 0.3; // (a chord that keeps something is easier to follow)
-    found.push({ chord: l[where], why, score, turn: null, name: '' });
+    let likely = next.get(x.r + ' ' + x.q) || 0; if (likely && y) likely *= 0.05 + (follows(x, minor).get(y.r + ' ' + y.q) || 0); // (and it has to lead on)
+    found.push({ chord: l[where], why, score, likely, turn: null, name: '' });
   }
   // (as good as each other: the one nearer home by fifths, so that the order never changes by chance)
   const near = (/** @type {any} */ f) => mod((M.chordPcs(f.chord, key, s.scale || 'MAJOR')?.root ?? 0) - key) * 7 % 12;
@@ -325,7 +343,8 @@ const offers = (list, s, i, o = {}) => {
   const most = o.most || MOST, chosen = /** @type {any[]} */ ([]), roots = /** @type {Record<string, number>} */ ({}), of = (/** @type {string} */ k) => chosen.filter(f => f.why.kind === k).length;
   const rootOf = (/** @type {any} */ f) => String(M.chordPcs(f.chord, key, s.scale || 'MAJOR')?.root), take = (/** @type {any} */ f) => { if (f) { chosen.push(f); const r = rootOf(f); roots[r] = (roots[r] || 0) + 1; } };
   const free = (/** @type {any} */ f, /** @type {number} */ alike) => !chosen.includes(f) && !chosen.some(c => c.why.id === f.why.id) && (roots[rootOf(f)] || 0) < alike;
-  for (const k of KINDS) take(found.find(f => f.why.kind === k && free(f, 2)));
+  for (const f of [...found].sort((a, b2) => b2.likely - a.likely)) if (chosen.length < LIKELY && f.likely && !chosen.includes(f)) take(f);
+  for (const k of KINDS) if (chosen.length < most && !of(k)) take(found.find(f => f.why.kind === k && free(f, 2)));
   for (const f of found) if (chosen.length < most && free(f, 1) && of(f.why.kind) < ALIKE) take(f);
   for (const f of found) if (chosen.length < 6 && !chosen.includes(f)) take(f);
   // the lowest note that leads best, where the chord after is known and it does more than the root would

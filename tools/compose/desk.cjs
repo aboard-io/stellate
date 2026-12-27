@@ -54,8 +54,19 @@ async function desk(H) {
   const button = (name, x, y, does) => { hand.put(name, { box: () => ({ x, y, w: 42, h: 36 }), down: () => does?.() }); return name; };
   TOOLS.forEach((id, i) => button(id, 70 + i * 42, 476, () => run(id)));
   const press = (name, x, y, does) => hand.press(button(name, x, y, does));
+  /** the grid under a bare pointer, for what a hand of motions cannot say: a press that is not let go, and one that is taken away
+   *  (ui/daw-notes.js does the same: S88Hold's cancel) */
+  let chosen = [];
+  const onPage = e => ({ pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, preventDefault() {}, stopPropagation() {}, ...e, clientX: ROLL.x + e.x, clientY: ROLL.y + e.y });
+  const grid = {
+    down(e) { open(); chosen = sel().slice(); space.hold({}); const w = space.place(e.x + left, e.y + top); hands.down(onPage(e), w, space.hit(w), false); },
+    move: e => space.off?.move?.(onPage(e)), up: e => space.letGo()?.(onPage(e)), cancel() { space.forget(); hands.quit(); run('sel.set', { idxs: chosen }); },
+    /** the pixel of a step and a pitch. AIM: where in the step */ at(s, n, aim = 0.5) { open(); const q = space.point(s, n); return q && { x: q.x - left + aim * sw(), y: q.y - top }; },
+    see(n) { open(); top = Math.max(0, Math.min(rows().length * RH() - ROLL.h, rows().indexOf(n) * RH() - ROLL.h / 2)); }, anew() { made = ''; hands?.quit(); },
+    /** what is drawn: the notes, those that stand out, those that go */ now: () => hands.now(), get held() { return !!space.off; }, get box() { return space.box; }, get step() { return sw(); }, get row() { return RH(); },
+  };
   const d = {
-    ...b, hand, U, sel, pat, run,
+    ...b, hand, grid, U, sel, pat, run,
     /** one of a menu: the menu, and the choice @param {string} menu @param {string} choice @param {[string, any?][]} calls */
     menu(menu, choice, calls, x = 600, y = 8) { hand.press(button(menu, x, y)); return press(menu + ' > ' + choice, x, y + 60 + (choice.length % 6) * 36, () => { for (const [id, args] of calls) run(id, args); }); },
     press, tool: id => R().tool === { 'roll.select': 1, 'roll.draw': 0, 'roll.eraser': 4 }[id] ? null : hand.press(id),

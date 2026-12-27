@@ -35,6 +35,7 @@ const g = explore([cart]);                      // every state: { whole: true, s
 | `createEngine`, `replay` | runs commands, all or nothing, one at a time; what waits is an *effect* whose answer is a command |
 | `explore` | every state, by every command, each answer in any order. `whole` is true only when nothing was left out; `some` names the inputs that were only sampled, and `words` says what to try for them |
 | `fuzz` | far by chance, then the fewest steps that still break it |
+| `tour`, `follow`, `pairs` | a control as a few states: the fewest gestures over every step between them, walked on the real thing, and conditions so chosen that every two meet |
 | `stroll`, `acts` | the same walk over the *real* thing: a page in Playwright, a server, anything that takes its time, looked at by your rules after each step |
 | `clashes`, `keyOf`, `keyName` | one press that means two things, less the pairs that you give a reason for; a reason no longer needed is told too |
 | `createHelp` | what a person asks: `find` a command by any words, `about` one, the `way` to one that cannot be done yet, what to do `next` and why, and the `friction` of a session |

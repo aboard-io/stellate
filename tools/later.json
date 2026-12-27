@@ -158,7 +158,6 @@
   "kit/model-pictures.js",
   "daw-notes.js",
   "daw-note-record.js",
-  "daw-note-menu.js",
   "daw-note-hands.js",
   "daw-rows.js",
   "chord-flow.js",

@@ -7,5 +7,6 @@ import { asItems, explore, fuzz } from './graph.js';
 import { createHand } from './hand.js';
 import { createHelp, vouch } from './help.js';
 import { clashes, keyName, keyOf } from './keys.js';
+import { follow, pairs, tour } from './tour.js';
 import { acts, stroll } from './walk.js';
-export { FaultError, acts, asItems, clashes, createEngine, createHand, createHelp, explore, fuzz, keyName, keyOf, replay, stroll, vouch };
+export { FaultError, acts, asItems, clashes, createEngine, createHand, createHelp, explore, follow, fuzz, keyName, keyOf, pairs, replay, stroll, tour, vouch };

@@ -7,7 +7,7 @@
    "name": "Composer",
    "does": "Pick a genre, turn the dials, get a song",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/sung-words*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/ensemble.test.mjs", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl", "tests/played.test.mjs", "tests/returns.test.mjs"]
+   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/chord_habits.mjs", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/sung-words*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/ensemble.test.mjs", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl", "tests/played.test.mjs", "tests/returns.test.mjs"]
   },
   "voice": {
    "kind": "product",
@@ -119,7 +119,7 @@
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs"]
+      "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs"]
   },
   "design": {
    "kind": "shared",

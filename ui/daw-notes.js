@@ -74,7 +74,7 @@ const leaving = new Set();
 /** how each pattern was first seen, before a hand moved it */ const homes = {};
 /** the view of the notes in front, and what an address asks of the next one to be made */ let front1 = null, wish = null;
 const baseOf = window.S88DawNoteBase?.(g), writeOf = window.S88DawNoteWrite?.(g); // (ui/daw-note-write.js)
-const recordOf = window.S88DawNoteRecord?.(g), menuOf = window.S88DawNoteMenu?.(g); // (ui/daw-note-record.js, ui/daw-note-menu.js)
+const recordOf = window.S88DawNoteRecord?.(g), menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.js, ui/daw-note-menu.js)
 const handsOf = window.S88DawNoteHands(g); // (ui/daw-note-hands.js: what a press does)
 let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)

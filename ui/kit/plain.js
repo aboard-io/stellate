@@ -43,9 +43,9 @@ function valued(e, o, show) {
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
-  // (a value between two steps stays as it is until it is turned)
-  const put = (n, id, live, by) => { if (n !== v) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
-  e.put = put;
+  // (a value between two steps stays as it is until it is turned. BY 0: the very number, as when a hand is back where it began)
+  const put = (n, id, live, by) => { if (n !== v && by !== 0) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  e.put = put; e.stands = () => v;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
   e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
@@ -62,13 +62,15 @@ function valued(e, o, show) {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
-    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true, o.fine && q.shiftKey ? o.fine : step); };
+    let moved = false; const move = q => { moved = moved || far(q); const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
-    // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
-    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; moved = true; up(); } })) return; }
+    // (a second finger takes it back, and so does the browser: ui/kit/hold.js. What it stands for is told its old value again: not all of
+    // it is in the song, and to the song, which has it back already, that is no change and no step)
+    const cancel = () => { moved = true; put(from.v, id, true, 0); up(); };
+    if (root.S88Hold) { if (!root.S88Hold.start(ev, { move, end: up, cancel })) return; }
     else {
-      const off = () => { for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.removeEventListener(k, f); up(); };
-      for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.addEventListener(k, f);
+      const off = q => { for (const [k, f] of heard) e.removeEventListener(k, f); if (q.type === 'pointercancel') cancel(); else up(); };
+      const heard = [['pointermove', move], ['pointerup', off], ['pointercancel', off]]; for (const [k, f] of heard) e.addEventListener(k, f);
     }
     root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
@@ -121,8 +123,8 @@ function range(o) {
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** where a number of the song stands along it (ui/mod-live.js) */
   e.shareOf = v => place(clamp(o.ofSong ? o.ofSong(v) : v, lo, hi));
-  /** a share of its length, as a hand on a picture of it gives it (strip, below) */
-  e.turn = (f, id, live = true) => e.put(value(clamp(f, 0, 1)), id, live); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
+  /** a share of its length, as a hand on a picture of it gives it (strip, below). from: the number it had when the hand began, which it has again there */
+  e.turn = (f, id, live = true, from = null) => { f = clamp(f, 0, 1); if (from != null && f === place(from)) e.put(from, id, live, 0); else e.put(value(f), id, live); }; e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
@@ -164,15 +166,14 @@ function strip(o) {
     const tell = () => { say.textContent = d.told(); };
     const begin = ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); d.focus({ preventScroll: true });
-      const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), at = { x: ev.clientX, y: ev.clientY };
+      const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), v0 = Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.stands()])), at = { x: ev.clientX, y: ev.clientY };
       const move = to => { const k = to.shiftKey ? 0.2 : 1;
-        if (q.x) o.parts[q.x[0]].turn(f0[q.x[0]] + (to.clientX - at.x) / (w * q.x[1]) * k, id);
+        if (q.x) o.parts[q.x[0]].turn(f0[q.x[0]] + (to.clientX - at.x) / (w * q.x[1]) * k, id, true, v0[q.x[0]]);
         // (a line is too low to set a height in: the hand goes further than the corner does)
-        if (q.y) o.parts[q.y].turn(f0[q.y] + (at.y - to.clientY) / 110 * k, id);
+        if (q.y) o.parts[q.y].turn(f0[q.y] + (at.y - to.clientY) / 110 * k, id, true, v0[q.y]);
         draw(); tell(); };
       const end = () => { root.S88Plain.dragging = false; e.classList.remove('turning'); draw(); mine.forEach(p => p.settle()); };
-      if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end, cancel() { for (const [k, f] of Object.entries(f0)) o.parts[k].turn(f, id); end(); } })) return; }
-      else { const off = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', off); end(); }; addEventListener('pointermove', move); addEventListener('pointerup', off); }
+      if (!root.S88Hold.start(ev, { move, end, cancel() { for (const [k, v] of Object.entries(v0)) o.parts[k].put(v, id, true, 0); end(); } })) return;
       root.S88Plain.dragging = true; e.classList.add('turning'); tell();
     };
     d.addEventListener('pointerdown', begin);
