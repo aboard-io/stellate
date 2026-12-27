@@ -164,10 +164,10 @@ rack-studio-take-out = Take out
 rack-studio-done = Done
 # Label for the rack's auxiliary output routing controls.
 rack-studio-aux-outputs = Aux outputs
-rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own
+rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a bus of its own
 # Route an aux output to the rack's main output.
 rack-studio-main = Main
-rack-studio-new-group = New group
+rack-studio-new-group = New bus
 # Summary of a rack's module, cable or line, and engine cycle counts shown in More.
 rack-studio-counts = { $modules } modules, { $links }, { $cycles } cycles
 rack-studio-cables-count = { $count ->

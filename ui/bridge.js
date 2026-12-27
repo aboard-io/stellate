@@ -216,10 +216,10 @@
 //       (resolved, never AUTO), comp: [n] drive/resonance compensation dB, lufsM, lufsS, lufsI (momentary, short-term,
 //       integrated since play), truePeak (dBTP, held 3 s), limiter (dB), glue: [3] (dB per band), bus (the bus compressor's, dB), tape (saturation,
 //       dB under the signal), latency (samples: the PDC's delay and the limiter's lookahead, as the host is told),
-//       pdc: {on, total (the delay the PDC adds now), tracks: [n], groups: [2] (each one's latency), rate} (samples; section 69),
+//       pdc: {on, total (the delay the PDC adds now), tracks: [n], buses: [n] (each one's latency), rate} (samples; section 69),
 //       the MXA-88 desk (section 35): corr (the output's phase correlation, -1..+1), mid, side (dB), masterEq (the
 //       master EQ working), userLevels: [[track, slot, program, input peak, output peak]] for running USER inserts,
-//       dyn: [n] (each strip's dynamics now, dB of reduction), groups: [{peak, dyn}] (the two
+//       dyn: [n] (each strip's dynamics now, dB of reduction), buses: [{peak, dyn}] (the
 //       GROUPs' meters), pads: [n][8] (each split pad strip's meter, 0 when it is not split) },
 //     remix: (the TRANSITION) { state 'IDLE'|'ARMED'|'RUNNING'|'ENDING', mode (the one sounding; AUTO's pick) | null, target,
 //       progress 0..1, transition (it ends with the scene), startIn (armed: sixteenths until it starts), left (sixteenths until it ends) } }

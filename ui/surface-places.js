@@ -15,16 +15,15 @@ const OF_TRACK = {
 };
 /** in the order that a track's row has them: what moves it is under its notes */
 const ROW = ['notes', 'lines', 'sound', 'effects'];
-/** One channel, one shared effect and the master are parts of the mixer. Each is a place too, where its sound goes through it.
+/** One channel, one bus and the master are parts of the mixer. Each is a place too, where its sound goes through it.
  * card: which card of the mixer it is */
 const OF_MIX = {
   strip: { name: () => msg('surface-channel'), color: '#e9eded', sign: OF_SIGN(), card: id => id.split('.')[0], t: id => Number(id.slice(1).split('.')[0]) },
-  bus: { name: () => msg('moving-kinds-shared-effects'), color: '#e9eded', sign: OF_SIGN(), card: id => 'ret' + id.slice(3) },
-  group: { name: () => msg('surface-group'), color: '#e9eded', sign: OF_SIGN(), card: id => id },
+  bus: { name: () => msg('mixer-bus'), color: '#e9eded', sign: OF_SIGN(), card: id => id },
   master: { name: () => msg('daw-master'), color: '#e9eded', sign: OF_SIGN(), card: () => 'song' },
 };
 function OF_SIGN() { return 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4'; }
-const mixPart = id => /^t\d+\.strip$/.test(id) ? 'strip' : /^(?:(bus|group)\d+|(master))$/.exec(id)?.slice(1).find(Boolean) || null;
+const mixPart = id => /^t\d+\.strip$/.test(id) ? 'strip' : /^(?:(bus)\d+|(master))$/.exec(id)?.slice(1).find(Boolean) || null;
 const OF_SONG = {
   chords: { name: () => msg('tabs-chords'), color: '#f6e7ae', sign: 'M6 18V8M12 18V5M18 18v-7M4 18h16' },
   mix: { name: () => msg('tabs-mix'), color: '#d9dfe3', sign: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4' },
@@ -60,10 +59,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
     children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
   }));
-  const shared = [
-    ...s.fx.flatMap((f, i) => f.type === 'OFF' ? [] : [leaf('bus' + i, OF_MIX.bus, 'bus', g.nice(f.type))]),
-    ...(s.groups || []).map((q, i) => leaf('group' + i, OF_MIX.group, 'group', g.groupName(i))),
-  ];
+  const buses = s.buses.map((_, i) => leaf('bus' + i, OF_MIX.bus, 'bus', g.busName('bus' + i)));
   const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => ({ ...leaf(id, q, id), data: { door: true } })),
     ...['video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab))];
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
@@ -73,7 +69,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
-      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...buses,
       leaf('master', OF_MIX.master, 'master'),
     ] },
     folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), [leaf('moves', OF_SONG.moves, 'moves'), ...rooms.map(r => ({ ...r, kind: 'room' }))], 'studios', { data: { first: rooms.map(r => r.id) } }),
@@ -103,9 +99,7 @@ function address(id) {
   m = /^master(?:\.(\w+))?/.exec(id);
   if (m) return { tab: 'mix', card: 'song', more: true, control: OF_MASTER[m[1]], place: 'master' };
   m = /^bus(\d+)/.exec(id);
-  if (m) return { tab: 'mix', card: 'ret' + m[1], place: 'bus' + m[1] };
-  m = /^group(\d+)$/.exec(id);
-  if (m) return { tab: 'mix', card: id, place: id };
+  if (m) return { tab: 'mix', card: 'bus' + m[1], place: 'bus' + m[1] };
   if (/^(chords|video)/.test(id)) return { tab: id.match(/^[a-z]+/)[0] };
   m = /^t(\d+)(?:\.([a-z]+)(\d*))?$/.exec(id);
   if (!m || !song().tracks[m[1]]) return null;

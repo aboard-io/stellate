@@ -231,15 +231,17 @@ const WHAT = window.S88L10n.table(() => ({
   res: [msg('rows-what-edge'), 0, 127],
   drive: [msg('rows-what-drive'), 0, 100],
   decay: [msg('rows-what-length'), 0, 100],
-  sendA: [null, 0, 100],
-  sendB: [null, 0, 100],
-  sendC: [null, 0, 100],
   eqLow: [msg('rows-what-low'), 0, 127],
   eqMid: [msg('rows-what-middle'), 0, 127],
   eqHigh: [msg('rows-what-high'), 0, 127]
 }));
-/** what can be moved on one drum of a kit, in the order they are offered */
-const OF_DRUM = ['level', 'pan', 'sendA', 'sendB', 'sendC', 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
+/** the send that a setting is, by the number of its bus, or -1 */
+const sendOf = id => { const m = /^(?:bus_)?send([A-P])$/.exec(id); return m ? m[1].charCodeAt(0) - 65 : -1; };
+const sendIds = () => (S().buses || []).map((_, k) => 'send' + 'ABCDEFGHIJKLMNOP'[k]);
+/** what can be moved on a track, in the order it is offered */
+const ofTrack = () => { const [level, pan, ...rest] = Object.keys(WHAT); return [level, pan, ...sendIds(), ...rest]; };
+/** and on one drum of a kit */
+const ofDrum = () => ['level', 'pan', ...sendIds(), 'pitch', 'cutoff', 'decay', 'drive', 'grit'];
 const drumName = (t, pad) => g.padsOf(S().tracks[t])[pad] || msg('daw-pad-number', { index: pad + 1 });
 /** what a lane moves. Under its own drum the drum's name is not said again */
 const sayLane = (l, alone) => {
@@ -248,14 +250,19 @@ const sayLane = (l, alone) => {
 };
 const sayWhat = (id, t) => {
   if (id.startsWith('host:')) return HO().knob(S(), t, id.slice(5))?.name || id.slice(5);
-  const i = ['sendA', 'sendB', 'sendC', 'sendD', 'sendE', 'sendF', 'sendG', 'sendH'].indexOf(id);
-  if (i >= 0) return msg('rows-send-to', {
-    effect: (S().fx || [])[i]?.type ? nice(S().fx[i].type).toLowerCase() :
-      msg('rows-effect-number', { index: i + 1 })
-  });
+  const to = sendOf(id);
+  if (to >= 0) return msg('rows-send-to', { effect: g.busName('bus' + to) });
   return WHAT[id]?.[0] || nice(AU.params.find(p => p.id === id)?.label || id);
 };
-const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
+const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module;
+/** the bus or the master that a line moves (U.bus), or null: it is a track's */
+const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus' + (l.target.k | 0) : 'master';
+/** what can be moved on a bus: as the song says it, its name, and its ends */
+const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(S().buses || []).flatMap((_, to) =>
+  to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
+/** what a line of a bus or of the master moves there */
+const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
+  : l.target.param === 'master' ? msg('rows-what-level') : nice(l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
   (U.lanes ||= new Set()).add(laneKey(t, pad));
@@ -278,36 +285,49 @@ function addDrumLane(t, pad, param) {
   }
 }
 function drumMenu(el, t, pad) {
-  const free = OF_DRUM.filter(id => {
-    const fx = id.startsWith('send') && S().fx?.['ABC'.indexOf(id[4])];
-    return !(id.startsWith('send') && (!fx?.type || fx.type === 'OFF')) && !api.own(t, pad).some(l => l.target.param === id);
-  });
+  const free = ofDrum().filter(id => !api.own(t, pad).some(l => l.target.param === id));
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: drumName(t, pad) }) },
     ...free.map(id => ({ label: id === 'pitch' ? msg('daw-tune') : sayWhat(id, t), go: () => addDrumLane(t, pad, id) }))], { label: msg('rows-automation') });
 }
 function addLane(t, param) {
-  const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
-  const s = S(), n = bars(), title = msg('rows-song-level');
-  const w = host ? [host.name, 0, 100] : t < 0 ? [title, 0, 100] : WHAT[param] || [param, 0, 127];
-  const q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param));
-  const v = host ? host.value : clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1);
-  if (act('auto.add', { track: Math.max(0, t), param, ...(t < 0 ? { module: 'master' } : {}),
-    label: t < 0 ? title : host ? '' : sayWhat(param, t).slice(0, 24),
-    name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
+  const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param), to = sendOf(param);
+  const s = S(), n = bars();
+  const w = host ? [host.name, 0, 100] : to >= 0 ? ['', 0, 100] : WHAT[param] || [param, 0, 127];
+  const q = M.PARAMS.findIndex(p => p.id === rampId(t, param));
+  const v = host ? host.value : clamp(((to >= 0 ? s.tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1);
+  if (act('auto.add', { track: t, param, label: host ? '' : sayWhat(param, t).slice(0, 24), name: (s.tracks[t].name + ' ' + param).toUpperCase(),
     lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
-    if (t >= 0) opened(t); else U.songLanesOff = false;
-    say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
-      name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
+    opened(t);
+    say(msg('rows-automation-hint', { scope: 'track', name: nice(s.tracks[t].name), setting: sayWhat(param, t).toLowerCase() }));
   }
 }
+/** a line over the song for a bus or the master (ID as U.bus has it) */
+function addOver(id, param) {
+  const k = id === 'master' ? -1 : Number(id.slice(3)), at = k < 0 ? null : AU.goes(S(), { target: { module: 'bus', k, param } })?.path;
+  const [, what, lo, hi] = k < 0 ? ['', msg('rows-what-level'), 0, 100] : ofBus(k).find(q => q[0] === param), name = g.busName(id);
+  const val = clamp(((k < 0 ? S().master : O.get(S(), at) ?? 0) - lo) / (hi - lo), 0, 1);
+  if (act('auto.add', { param, module: k < 0 ? 'master' : 'bus', ...(k < 0 ? {} : { g: k }), label: what.slice(0, 24), name: (name + ' ' + what).toUpperCase(), lo, hi, points: [{ bar: 0, val }, { bar: bars(), val }] })) {
+    U.songLanesOff = false;
+    paint();
+    say(msg('rows-automation-hint', { scope: 'track', name, setting: what.toLowerCase() }));
+  }
+}
+/** what can still have a line on a bus or the master: [its id in the song, its name] */
+const freeOver = id => (id === 'master' ? [['master', msg('rows-what-level')]] : ofBus(Number(id.slice(3)))).filter(([p]) => !lanes().some(l => overOf(l) === id && l.target.param === p));
+const overMenu = (el, id) => menu(el, [{ head: msg('rows-change-over-the-song', { name: g.busName(id) }) }, ...freeOver(id).map(([p, label]) => ({ label, go: () => addOver(id, p) }))], { label: msg('rows-automation') });
 /** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
 function laneFor(at) {
+  const over = /^(?:(master)|buses\.(\d+)\.(?:(level|pan)|sends\.(\d+)))$/.exec(at || '');
+  if (over) {
+    const id = over[1] || 'bus' + over[2], param = over[1] || 'bus_' + (over[3] || 'send' + 'ABCDEFGHIJKLMNOP'[over[4]]), on = lanes().some(l => overOf(l) === id && l.target.param === param);
+    return { on, go: () => { if (on) { U.songLanesOff = false; paint(); } else addOver(id, param); } };
+  }
   const m = /^tracks\.(\d+)\.(?:kit\.(\d+)\.)?(.+)$/.exec(at || '');
   if (!m) return null;
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
   if (g.TR.midiInto(t) >= 0) return null;
-  const id = pad >= 0 ? OF_DRUM.find(k => AU.pads[k].at.join('.') === m[3])
-    : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
+  const id = pad >= 0 ? ofDrum().find(k => AU.pads[k].at.join('.') === m[3])
+    : /^sends\.\d+$/.test(m[3]) ? sendIds()[m[3].slice(6)] : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
   if (!id) return null;
   const on = api.own(t, pad).some(l => l.target.param === id);
   return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };
@@ -316,12 +336,8 @@ function laneMenu(el, t, pad) {
   // (what moves the sound of a track that plays another's instrument is on that one)
   if (g.TR.midiInto(t) >= 0) return laneMenu(el, g.TR.midiInto(t));
   if (pad >= 0) return drumMenu(el, t, pad);
-  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...Object.keys(WHAT)];
-  const rows = entries.filter(id => {
-    const fx = id.startsWith('send') && S().fx?.['ABCDEFGH'.indexOf(id[4])];
-    if (id.startsWith('send') && (!fx?.type || fx.type === 'OFF')) return false;
-    return !api.own(t, -1).some(l => l.target.param === id);
-  }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
+  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack()];
+  const rows = entries.filter(id => !api.own(t, -1).some(l => l.target.param === id)).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode === 3) rows.push('-', { head: msg('rows-one-drum') }, ...g.padsOf(S().tracks[t]).map((name, k) => ({ label: name, sign: window.S88DrumIcons.of(S().tracks[t].kit[k]), go: () => drumMenu(el, t, k) })));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
@@ -332,12 +348,12 @@ function laneMenu(el, t, pad) {
     ...rows], { label: msg('rows-automation') });
 }
 function laneRow(l, W, tall = 48, alone = false) {
-  const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
+  const over = overOf(l), t = l.target.track | 0, c = !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
   // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
-  const into = whole(l) ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
-  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return l.target.param === 'level' ? window.S88DawTracks.dbText(x) :
-    drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
-  const what = whole(l) ? msg('rows-song-level') : sayLane(l, alone);
+  const into = over ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
+  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
+    drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : /^(bus_)?pan$/.test(l.target.param) ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
+  const what = over ? sayOver(l) : sayLane(l, alone), said = over ? msg('rows-lane-of', { name: g.busName(over), what }) : what;
   const shapes = [['RISE', msg('rows-a-rise')], ['FALL', msg('rows-a-fall')],
     ['SWELL', msg('rows-up-and-back')], ['DROP', msg('rows-builds-then-drops')],
     ['WAVE', msg('rows-two-waves')]];
@@ -353,11 +369,11 @@ function laneRow(l, W, tall = 48, alone = false) {
     ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
-  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, what), idle && h('small', null, msg('rows-off')),
+  const head = h('div', { class: 'rh' + (over ? '' : ' sub') + (off || idle ? ' off' : ''), title: idle || null }, h('b', null, said), idle && h('small', null, msg('rows-off')),
     h('button', { type: 'button', class: 'pl-b pl-q',
       'aria-haspopup': 'menu', 'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)),
-    cross(msg('fxface-remove', { name: what }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
-  const label = whole(l) ? msg('rows-lane-song-level') :
+    cross(msg('fxface-remove', { name: said }), () => act('auto.remove', { id: l.id }), 'lanex.' + l.id));
+  const label = over ? said :
     msg('rows-lane-of', { name: alone ? drumName(t, l.target.pad) : nice(S().tracks[t].name), what });
   const row = curve({ w: W, h: tall, color: c, label, points: l.points || [], text, min: 1,
     at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5,
@@ -547,12 +563,12 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
   run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
   /** the rows over the sounds, at this width */
-  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(l => whole(l) && !U.songLanesOff).map(l => laneRow(l, W))].filter(Boolean),
+  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));
   },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') },
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { head: msg('rows-automation') }, ...[...(S().buses || []).map((_, k) => 'bus' + k), 'master'].map(id => ({ label: g.busName(id), off: !freeOver(id).length, go: () => overMenu(el, id) })), '-',
     { label: msg('rows-all-automation'), note: A.lanesSeen.any() ? '\u2713' : '', on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };

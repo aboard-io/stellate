@@ -132,8 +132,8 @@ function outsHtml(s) {
   if (!outs.length) return '';
   const to = s.tracks[state.track].auxOut || [];
   const places = [msg('rack-studio-main')].concat(
-    (s.groups || []).map(g => g.name),
-    (s.groups || []).length < M().MAX_GROUPS ? [msg('rack-studio-new-group')] : []
+    (s.buses || []).map(g => g.name),
+    (s.buses || []).length < M().MAX_BUSES ? [msg('rack-studio-new-group')] : []
   );
   const rows = outs.map(o =>
     `<label><b>Out ${o.n}</b><select class="pl-pick" data-rk-sel="aux${o.n}" aria-label="Aux output ${o.n}">${

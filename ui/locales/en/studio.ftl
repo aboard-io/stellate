@@ -497,7 +497,6 @@ daw-bass = Bass
 daw-before-the-effects = Before the effects
 daw-bright = Cutoff
 daw-can-be-changed-alone = can be changed alone
-daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
 daw-change-the-kit = Change the kit
 daw-change-the-sound = Replace instrument
@@ -697,11 +696,6 @@ daw-saved = Saved { $name }
 daw-second-filter = Second filter
 # How the sound is played: glide, legato, how many notes at once. Not "playing now".
 daw-section-playing = Playing
-# How much of the sound goes to the shared echo.
-daw-send-echo = Echo
-# How much of the sound goes to the shared reverb.
-daw-send-hall = Hall
-daw-sent-to = Sent to
 daw-sets-every-level-and-tone-from = Sets every level and tone from what each sound plays
 daw-shape = Shape
 daw-slides-from-note-to-note = Slides from note to note
@@ -1199,19 +1193,15 @@ folder-woodwind = Woodwind
 
 ## Freeform
 
-freeform-add-a-group-in-where-it = Make a group in Where it goes. The levels of tracks can then follow it.
 freeform-add-marker-at = Add marker at { $time }
-freeform-add-send-bus = Add send bus
 freeform-audio = Audio
 freeform-beats = Beats
-freeform-buses = { $fxCount } / { $maxFx } buses
 freeform-clear = Clear
 freeform-click-to-add-warp-marker-src = Click to add warp marker [src -> dst]
 freeform-clip = Clip
 freeform-clip-at = { $name } · { $time }
 # Musical notes that are not tied to the beat.
 freeform-continuous-notes = Continuous Notes
-freeform-default-group = Group { $index }
 # A point of the time warp. Both numbers are on the clip's own clock.
 freeform-double-click-to-remove = { $time } plays { $plays }. Double-click to remove
 freeform-duration = { $base ->
@@ -1227,7 +1217,6 @@ freeform-free-form-clips-lane = Free-form clips lane
 freeform-free-form-midi-note-editor = Free-form MIDI note editor
 freeform-gain = Gain
 freeform-grid = Grid
-freeform-group-vca = { $name }, all levels
 # $base is the clock the clips keep: BEATS, SEC or SMPTE.
 freeform-heading = { $kind ->
     [audio] Free-Form Audio · { $base }
@@ -1245,7 +1234,6 @@ freeform-notes-click-lane-to-add-double = { $count ->
     }
 freeform-offset = Offset { $value }
 freeform-pitch = Pitch
-freeform-pre = Bus { $value } before the level
 freeform-rate = Rate
 # How many times as fast the clip plays.
 freeform-rate-times = { $rate }x
@@ -1259,12 +1247,10 @@ freeform-start = Start { $time }
 freeform-timebase = Timebase
 freeform-timeline-markers = Timeline markers ({ $tb })
 freeform-timeline-ruler = Timeline ruler
-freeform-toggle-pre-post-fader-send-for = Send to bus { $value } before the track’s own level, or after it
 # A track of the song: one instrument and its notes.
 freeform-track-vca = Level follows
-freeform-track-vca-group = The group that this track’s level follows
+freeform-track-vca-bus = The bus whose VCA this track’s level follows
 freeform-trim-start-non-destructive-offset = Trim start (non-destructive offset)
-freeform-vca-buses = Groups and buses
 freeform-warp-points = { $count ->
         [one] One warp point
        *[other] { $count } warp points
@@ -1598,7 +1584,6 @@ meter-tresillo = 8/8 Tresillo (3+3+2)
 
 ## Mixer
 
-mixer-a-new-group = A new group
 mixer-amount = Amount
 mixer-drag-it-earlier-or-later-or = Drag it earlier or later, or use the arrows
 mixer-drag-it-to-where-it-should = Drag it to where it should go
@@ -1609,14 +1594,11 @@ mixer-each-drum = Each drum
 mixer-drum-of = { $name } of { $kit }
 mixer-effect-switch-on-track = { $effect } on { $track }
 mixer-effects = Effects
-mixer-empty-drag-sounds-onto-it-in = Empty. Drag sounds onto it in Where it goes.
 mixer-eq = EQ
 mixer-eq-of = EQ, { $name }
 mixer-goes-to = { $name } goes to
-mixer-how-much-of-it-goes-on = How much of it goes on into the next one
 mixer-ignores-bass = { $name } ignores bass
 mixer-in = In { $name }
-mixer-into = { $from } into { $to }
 mixer-it-plays = It plays
 mixer-it-takes-no-notice-of-what = It takes no notice of what is under this
 mixer-its-own-instrument = Its own instrument
@@ -1625,8 +1607,6 @@ mixer-level = { $name } level
 mixer-listens-to = Listens to
 mixer-m = M
 mixer-mute-button = Mute { $name }
-mixer-name-of-the-group = Name of the group
-mixer-new-group = New group
 mixer-nothing = Nothing
 mixer-off = Off
 mixer-on = On
@@ -1635,7 +1615,6 @@ mixer-order-hint = { $count ->
         [one] { $name }, { $index } of { $count }
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
-mixer-order-of-the-shared-effects = Order of the shared effects
 mixer-place = Pan
 mixer-rename = Rename…
 mixer-rename-or-remove-it = Rename or remove it
@@ -1657,13 +1636,24 @@ mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
-mixer-whole-song = Master
 
 ## Mixing
 
 # This effect goes down while another sound plays. What follows is a menu of sounds.
 mixing-ducked-by = Sidechain
-mixing-group = Group { $index }
+mixing-before-fader = Before the fader
+# A bus without a name of its own
+mixing-bus = Bus { $index }
+mixing-bus-name = Name of the bus
+mixing-colour = Colour
+mixing-colour-green = Green
+mixing-colour-orange = Orange
+mixing-colour-pink = Pink
+mixing-colour-purple = Purple
+mixing-colour-red = Red
+mixing-colour-sky = Blue
+mixing-colour-teal = Teal
+mixing-colour-yellow = Yellow
 mixing-high = High
 mixing-its-sounds-go-to-the-song = its sounds go to the song
 # The last stop of a track's chain of effects: its level in the mixer.
@@ -1672,11 +1662,20 @@ mixing-low = Low
 mixing-low-cut = Low cut
 mixing-middle = Middle
 mixing-middle-at = Middle at
+mixing-move-left = Move left
+mixing-move-right = Move right
+mixing-new-bus = New bus
+mixing-new-effect-bus = New bus with an effect
 mixing-opened-by = Opened by
+mixing-remove-send = Remove send
 mixing-second-input = Second input
 # The effects all tracks share.
+# The heading of a list of buses
+mixing-send-to = Send to
 mixing-sends = Sends
 mixing-speaks-with = Speaks with
+# One control over the levels of all the tracks that follow it, as producers call it
+mixing-vca = VCA
 
 ## Moves
 
@@ -1797,7 +1796,7 @@ moving-kinds-grit = Grit
 moving-kinds-its-effects = Its effects
 moving-kinds-level-and-place = Level and place
 moving-kinds-loudness = Loudness
-moving-kinds-shared-effects = Shared effects
+moving-kinds-shared-effects = Effects of the buses
 moving-kinds-speech = Speech
 moving-kinds-the-choir = The choir
 moving-kinds-the-picture = The picture
@@ -2364,7 +2363,6 @@ rows-drag-to-move-press-twice-to = { $value }. Drag to move, press twice to remo
 rows-draw-it-as = Draw it as
 # A bar of music, a measure.
 rows-each-bar = Each bar
-rows-effect-number = effect { $index }
 rows-feel = Feel
 rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
@@ -2372,7 +2370,6 @@ rows-how-it-comes-in = How it comes in
 rows-in = { $name } in { $part }
 rows-in-this-scene = In this scene
 rows-lane-of = { $name } { $what }
-rows-lane-song-level = Song level
 rows-loading-the-video = Loading the video…
 rows-make-it-flat = Make it flat
 rows-moves-with-the-sound = Moves with the sound
@@ -2396,7 +2393,7 @@ rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-scene-length = Scene length
 rows-script = Script
-# How much of a track goes to a shared effect, such as an echo.
+# How much of a track goes to a bus, such as Hall.
 rows-one-drum = One drum
 rows-send-to = To { $effect }
 rows-shape-them-all = Shape them all
@@ -2405,7 +2402,6 @@ rows-show-along-the-song = Show along the song
 rows-slow-build = Slow build
 # Solid shapes, such as a cube.
 rows-solids = Solids
-rows-song-level = Song level
 rows-speed = Speed
 rows-spin = Spin
 rows-starts-faster = Starts faster
@@ -2418,7 +2414,6 @@ rows-tempo_to-moves-evenly = Moves evenly
 rows-tempo_to-moves-late = Moves late
 rows-the-video = The video
 rows-the-video-did-not-load = The video did not load
-rows-the-whole-song-s-level = The whole song’s level
 rows-the-words = The words
 rows-this-time-only = This time only
 rows-tr-cuts-up = Cuts up
@@ -2682,10 +2677,9 @@ studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
 surface-stage-clips = Clips
-surface-stage-returns = Returns
+surface-stage-returns = Buses
 surface-parts = Parts
 surface-channel = Channel
-surface-group = Group
 surface-first = First step
 surface-first-sound = Add a sound
 surface-first-genre = Choose a genre
@@ -6784,8 +6778,13 @@ dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
-mixer-add-group = Add group
-mixer-add-shared = Add a shared effect
+mixer-add-bus = Add bus
+# The button that adds a strip after the last bus
+mixer-bus = Bus
+# More of a sound goes to a bus: the button, and what a screen reader says of it
+mixer-add-send = Add send
+mixer-send = Send
+mixer-add-send-to = Add a send to { $name }
 mixer-all-channels = All channels
 mixer-more = More for the mixer
 mixer-output = Output
@@ -6813,11 +6812,10 @@ hands-split = Split at the playhead
 mixer-centre = C
 mixer-left = { $value }L
 mixer-right = { $value }R
-mixer-console-about = The console and its room, where each track goes, and the groups
+mixer-console-about = The console and its room, and where each track goes
 mixer-goes-to-short = Goes to { $to }
 mixer-low-cut-of-key = Sidechain low cut
 mixer-out-of = Output of { $name }: { $to }
-mixer-return-of = Return of { $name }
 mixer-send-of = Send of { $name } to { $to }
 mixer-show-effects = Show the effects of every strip
 mixer-show-sends = Show the sends of every strip
@@ -6868,7 +6866,6 @@ track-pan-of = Pan of { $name }
 track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
 track-where-it-plays = Where the song is
-track-return = Return
 track-silent = Silent
 track-volume = Volume
 track-volume-of = Volume of { $name }
