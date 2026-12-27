@@ -28828,7 +28828,7 @@
   },
   {
    "id": "6a80b831eb",
-   "text": "Press Show me to open the devices of Bass. While the song plays, hold the Cutoff point on the Filter and move it a long way left and back.",
+   "text": "Press Show me to open the devices of Bass. While the song plays, drag the Cutoff point on the Filter a long way left and back.",
    "at": [
     "tutorials/acid:97 map:ask"
    ]

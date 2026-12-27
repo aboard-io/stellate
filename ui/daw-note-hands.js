@@ -267,7 +267,7 @@ return x => {
     /** what a menu's choice would make of it (ui/daw-note-menu.js), or null */
     preview(l) { shown = l && { on: new Set(), ...l }; },
     now: () => shown || { notes: notes(), on: new Set(x.sel()), out: new Set(ghost?.out == null ? [] : [ghost.out]) },
-    get ghost() { return shown ? null : ghost; }, get busy() { return !!shown; },
+    get ghost() { return shown ? null : ghost; }, get busy() { return !!shown; }, /** whether that note was the last thing written, and nothing pressed since */ born: (s, n) => tap?.kind === 'born' && tap.key === x.key && Math.abs(tap.s - s) < 0.5 && tap.n === n,
     away() { const had = !!ghost; ghost = null; return had; }, quit() { shown = null; ghost = null; tap = null; },
   };
 };

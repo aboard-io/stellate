@@ -115,6 +115,8 @@
   "S88Doc.refuseEdit": "a lesson's room refuses what is written while it shows something"
  },
  "used": [
+  "scripts-kept.js",
+  "browse-hear.js",
   "os/doc/store.js",
   "os/host/host.js",
   "os/doc/ops.js",

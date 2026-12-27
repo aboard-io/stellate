@@ -126,7 +126,7 @@ try {
     const g = S88Surface.page.g; g.U.tab = 'effects';
     S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
   });
-  await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Make room/ }).click();
+  await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Make room for…', exact: true }).click();
   await p.getByText(/ · Kick/i).first().click(); await rest();
   const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
   await d.shot('kick');

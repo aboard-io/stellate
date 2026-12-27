@@ -94,7 +94,7 @@ let tutorial = {
     {
       goal: "Sweep the filter",
       why: "To build up the sound over several repeats, start with a low cutoff to soften the high buzz. Bring it back up gradually and you’ll hear the same bass line getting brighter without moving a single note.",
-      ask: "Press Show me to open the devices of Bass. While the song plays, hold the Cutoff point on the Filter and move it a long way left and back.",
+      ask: "Press Show me to open the devices of Bass. While the song plays, drag the Cutoff point on the Filter a long way left and back.",
       at: "sound 2", focus: ["tab:devices", "cut"],
       check: {track: 2, sweep: 40},
       recap: "Try opening the filter over eight bars. Notice when you can hear the accents clearly again.",

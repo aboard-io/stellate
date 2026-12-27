@@ -165,6 +165,8 @@ try {
   const plain = (await roll()).height > 0 && await count();
   await w.evaluate(() => { document.documentElement.style.fontSize = '32px'; dispatchEvent(new Event('resize')); });
   await w.waitForTimeout(900);
+  await w.locator('.draw .roll.ne').scrollIntoViewIfNeeded(); // (its tools fill the window at this size: the notes are under them)
+  await w.waitForTimeout(300);
   const r = await roll();
   await w.mouse.click(r.x + 300, r.y + 120); // (a row with nothing in it)
   await w.waitForTimeout(400);

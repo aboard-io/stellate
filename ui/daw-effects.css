@@ -33,3 +33,4 @@
 .fxm.sheet > header > b { flex: 1; font-size: 18px; padding-inline-start: 6px }
 .fxm.sheet > header > .pl-in { flex: 1 0 100%; height: 45px; font-size: 16px }
 .fxm.sheet:not(.found) .fxm-cols, .fxm.sheet .fxm-late > div, .fxm.sheet.found .fxm-g > div { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) }
+.pl .fxm.sheet .fxm-r > button:first-child { white-space: normal; line-height: 1.15; gap: 9px }

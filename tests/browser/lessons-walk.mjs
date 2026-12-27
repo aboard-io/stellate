@@ -244,7 +244,7 @@ function beginner() {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Cutoff/);
         await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y]); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 130, n.y + n.height / 2]);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
       ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],

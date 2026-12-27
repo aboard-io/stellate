@@ -324,7 +324,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   function pinned() {
     if (!pin) return;
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
-    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy;
+    // (not at a note that was only just written: it would lie on the squares where the next ones go. A press on the note brings it)
+    pin.hidden = !l.length || !!space.off || !!step?.on || !!hands?.busy || l.length === 1 && !!hands?.born(at(l[0]), l[0].n);
     if (pin.hidden) return;
     const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)
