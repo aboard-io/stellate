@@ -14,11 +14,10 @@ let g = null, visit = 0;
 const lend = helpers => { g = helpers; };
 
 // ================================================================== the words
-const key = n => n.toLowerCase().replace('+', 'plus').replace(/-$/, 'minus').replace(/[^a-z0-9]+/g, '-');
+const { filterKey: key, shapeName } = root.S88Settings;
 const typeOf = v => { const n = M.FILTERS.indexOf(v); return n >= 0 ? n : v | 0; };
 const name = type => msg('filter-type-' + key(M.FILTERS[type]));
 const about = type => msg('filter-about-' + key(M.FILTERS[type]));
-const shapeName = type => { const n = (M.FILTER_LIB[type] || [])[3]; return n ? msg('filter-shape-' + key(n)) : ''; };
 const MIXES = ['low', 'band', 'high'], CHIP = ['low', 'low-band', 'band', 'band-high', 'high', 'low-high', 'all'];
 /** what SHAPE stands at, 0 to 127, in the type's own terms */
 const SAYS = {

@@ -9,7 +9,8 @@ const session = new Set();
 const steps = /** @type {MacroStep[]} */ ([]);
 const undone = new WeakSet();
 let name = '', running = false, overflow = false;
-/** @type {Required<FrontPlace> | undefined} */
+/** @typedef {Required<FrontPlace> & { id: number }} Start */
+/** @type {Start | undefined} */
 let start;
 /** @type {(() => void) | undefined} */
 let off;
@@ -40,10 +41,10 @@ const picture = /^(vid\.(fader|blend|speed|seed|knob|x|y|zoom|rotX|rotY|rotZ|man
 const fields = /^(value|v|amount|bars|hits|every|bpm|by|dn|dl|ds)$/;
 /** @param {CommandAsked} q */
 function record(q) {
-  const { command: id, front, step } = q;
-  if (!start || !front || running || !q.ok || skip.test(id)) return;
+  const { command: id, front, tracks, step } = q;
+  if (!start || !front || !tracks || running || !q.ok || skip.test(id)) return;
   const spec = C.get(id), legacy = picture.test(id);
-  if (!spec || spec.goes || spec.prompt || spec.confirm || /^song\.(name|edit|load|put|init)$/.test(id)) return;
+  if (!spec || spec.goes || (spec.prompt && id !== 'track.rename') || spec.confirm || /^song\.(name|edit|load|put|init)$/.test(id)) return;
   if (!legacy && (!q.changed || !step)) return;
   const args = { ...q.args };
   if (id === 'vid.mangle') {
@@ -52,7 +53,8 @@ function record(q) {
     delete args.value;
     delete args.k;
   }
-  if (id === 'insert.add' && args.slot == null) args.slot = A.U.mix.slot;
+  if ((id === 'track.dup' || id === 'track.remove') && args.t == null) args.t = front.track;
+  if (id === 'insert.add' || id === 'insert.program') args.slot = A.U.mix.slot;
   if (id === 'drum.hit' && args.on == null) {
     const p = M.song.tracks[front.track]?.patterns[front.pattern ?? 0];
     args.on = p?.notes.some(n => n.s === args.s && n.n === args.pad);
@@ -66,14 +68,42 @@ function record(q) {
   const types = C.argsOf(id, args);
   const control = types.find(x => fields.test(x.name) &&
     !x.of && typeof args[x.name] === 'number');
+  // Sidechain choices include every pad of every kit and change order with
+  // the tracks. SPL accepts the same names as the choice on the desk.
+  if (id === 'insert.key' && args.value > 0) {
+    const choice = A.keyChoices(M.song, args)[args.value];
+    if (choice) args.value = choice.label;
+  }
   // Only absolute settings replace one another. Two nudges add up.
-  const turn = control && !/^(by|dn|ds|dl)$/.test(control.name) ||
+  const turn = control && !/^(by|dn|ds|dl)$/.test(control.name) &&
+    !/^(note\.(chord|arp)|sel\.humanize|section\.add)$/.test(id) ||
     legacy && id !== 'vid.mangle' || id === 'note.edit';
   const fixed = Object.entries(args).filter(([k]) => k !== control?.name &&
     !(legacy && /^(value|x|y)$/.test(k)) && !(id === 'note.edit' && k !== 'i'));
-  const target = turn ? JSON.stringify([id, front.track, front.pattern,
+  const target = turn ? JSON.stringify([id, front.track, front.pattern, front.pad, front.op,
     id.startsWith('sel.') ? front.notes : null, at, fixed.sort()]) : '';
-  steps.push({ id, args: A.clone(args), op: step, front, at, target, types, control, count: 1 });
+  // A removed or replaced effect cannot tell us what this knob was at Stop.
+  let label;
+  if (control && !control.choices && !legacy) {
+    const tr = M.song.tracks[front.track], d = C.describe(id, args);
+    label = typeof spec.short === 'function' ? d.short || d.label : d.label;
+    if (id === 'patch.value') label = window.S88Settings.patchLabel(args.key,
+      tr.mode === 3 ? tr.kit?.[front.pad] : tr.patch);
+    if (id.startsWith('insert.')) {
+      const x = A.insList(M.song, args)[args.slot];
+      const param = x && id === 'insert.param' ? window.S88D.insertParams(x, M.song)[args.k] : undefined;
+      label = [...new Set([x?.type, param?.label || label])].filter(Boolean).join(' ');
+      if (param) {
+        control.min = param.min ?? control.min;
+        control.max = param.max ?? control.max;
+      }
+    }
+  }
+  const added = M.song.tracks.length > tracks.length ?
+    D.whos().find(t => !tracks.some(w => w.id === t.id))?.id : undefined;
+  const now = id.startsWith('sel.') ? C.front() : undefined;
+  const after = now?.track === front.track && now.pattern === front.pattern ? now.notes : undefined;
+  steps.push({ id, args: A.clone(args), op: step, front, tracks, added, after, at, target, types, control, label, count: 1 });
 }
 
 function compact() {
@@ -81,7 +111,8 @@ function compact() {
   for (const s of kept()) {
     const last = out.at(-1);
     if (s.target && last?.target === s.target) {
-      out[out.length - 1] = { ...s, count: last.count + 1 };
+      const args = s.id === 'note.edit' ? { ...last.args, ...s.args } : s.args;
+      out[out.length - 1] = { ...s, args, count: last.count + 1 };
     } else out.push(s);
   }
   return out;
@@ -95,7 +126,7 @@ A.macroQuestions = src => {
   const out = /** @type {MacroQuestion[]} */ ([]);
   for (const line of script.prog || []) {
     if (line.k !== 'let' || line.e.f !== 'slider') continue;
-    const [key, label, low, high, value] = line.e.args.map((/** @type {any} */ x) => x.v);
+    const [key, label, low, high, value] = line.e.args.map((/** @type {any} */ x) => x.k === 'neg' && x.a.k === 'lit' ? -x.a.v : x.v);
     if (typeof key === 'string' && typeof label === 'string' && [low, high, value].every(Number.isFinite))
       out.push({ kind: 'slider', key, label, low, high, value });
   }
@@ -111,88 +142,116 @@ function questions(edits) {
   for (const s of best) {
     const c = /** @type {CommandArg} */ (s.control), v = s.args[c.name];
     const key = s.id.split('.').pop() + (answers.size + 1);
-    let low = c.min ?? 0, high = c.max ?? 100;
-    // (what the control is called where it was turned)
-    const short = C.get(s.id)?.short;
-    let label = typeof short === 'function' ? short(C.ctx(), s.args) : C.labelOf(s.id, s.args);
-    if (s.id.startsWith('insert.')) {
-      const x = A.insList(M.song, s.args)[s.args.slot];
-      const param = x && window.S88D.insertParams(x, M.song)[s.args.k];
-      label = [...new Set([x?.type, param?.label || label])].filter(Boolean).join(' ');
-      low = param?.min ?? low;
-      high = param?.max ?? high;
-    }
-    const args = [key, window.S88Settings.nice(label), Math.min(low, v), Math.max(high, v), v];
+    const args = [key, window.S88Settings.nice(s.label), Math.min(c.min ?? 0, v), Math.max(c.max ?? 100, v), v];
     lines.push('let ' + key + ' = slider(' + args.map(x => JSON.stringify(x)).join(', ') + ')');
     answers.set(s, key + '.value');
   }
   return { lines, answers };
 }
 
-/** the tracks that a step changed @param {MacroStep} s */
-const changed = s => {
-  const named = s.types.filter(x => x.of === 'tracks' && s.args[x.name] >= 0).map(x => s.args[x.name]);
-  if (named.length) return named;
-  return s.op?.path[0] === 'tracks' ? [s.op.path[1]] : [];
-};
-/** The chosen track is the one chosen at Record. A person may also press Record first and choose then:
- * when all that was done is on one other track, that is the one. @param {Required<FrontPlace>} at @param {MacroStep[]} edits */
-function chosenFirst(at, edits) {
-  const on = new Set(edits.flatMap(changed));
-  return on.size !== 1 || on.has(at.track) ? at : { ...at, track: [...on][0], notes: [] };
+/** A command either names the track or acts on the one in front. A whole
+ * list operation (move, remove) has no track subscript. @param {MacroStep} s */
+function implicit(s) {
+  return !s.types.some(x => x.of === 'tracks' && s.args[x.name] != null) &&
+    s.op?.path[0] === 'tracks' && s.op.path[1] === s.front.track;
 }
 
-/** A chain of effects recorded on one track goes after those that another has. The place of the first that was added
- * (null: none was) @param {Required<FrontPlace>} first @param {MacroStep[]} edits */
-function chainFrom(first, edits) {
-  const add = edits.find(s => s.id === 'insert.add' && onTrack(s) && changed(s)[0] === first.track);
-  return add && add.args.slot >= 0 ? add.args.slot : null;
+/** Record may be pressed before picking a single existing track. A track
+ * created by the script can never be the caller's choice.
+ * @param {Start} from @param {MacroStep[]} edits */
+function chosenFirst(from, edits) {
+  /** @type {Set<number>} */ const on = new Set();
+  for (const s of edits) {
+    if (s.added != null || /^track\.(move|remove)$/.test(s.id)) return from;
+    if (implicit(s)) on.add(s.tracks[s.front.track].id);
+    for (const x of s.types) if (x.of === 'tracks' && s.tracks[s.args[x.name]])
+      on.add(s.tracks[s.args[x.name]].id);
+  }
+  return on.size === 1 && !on.has(from.id) ? { ...from, id: [...on][0], notes: [] } : from;
 }
-/** an effect of a track, not of a drum, a group or the mix @param {MacroStep} s */
-const onTrack = s => s.id.startsWith('insert.') && s.args.pad == null && s.args.g == null && s.args.loss == null;
 
-/** @param {Required<FrontPlace>} from */
+/** @param {Start} from */
 function source(from) {
   const edits = compact(), { lines, answers } = questions(edits), first = chosenFirst(from, edits);
   const body = /** @type {string[]} */ ([]);
-  const track = (/** @type {number} */ i) => i === first.track ? 'chosen' :
-    'here.tracks[' + JSON.stringify(M.song.tracks[i]?.name) + ']';
-  let aim = '', selected = '';
-  const chain = chainFrom(first, edits);
+  // Only scripts that reorder tracks need to follow identities at run time.
+  // The numbers themselves belong to the open document and never go in SPL.
+  const shifts = edits.some(s => /^track\.(move|remove|dup)$/.test(s.id));
+  const refs = new Map([[first.id, 'chosen']]);
+  /** @type {Map<number, number>} */ const chains = new Map();
+  let aim = '', selected = '', needsNotes = false, needsTrack = false;
   for (const s of edits) {
-    const { id, args, front, types } = s;
-    const implicit = !types.some(x => x.of === 'tracks' && args[x.name] != null) &&
-      s.op?.path[0] === 'tracks' && s.op.path[1] === front.track;
-    if (implicit && aim !== track(front.track)) {
-      aim = track(front.track);
-      body.push('track.select t=' + aim);
+    const { id, args, front, types, tracks } = s;
+    const track = (/** @type {number} */ i) => {
+      const ref = refs.get(tracks[i].id);
+      if (!ref) return 'here.tracks[' + JSON.stringify(tracks[i].name) + ']';
+      if (ref === 'chosen') needsTrack = true;
+      return shifts ? 'index(here.trackIds, ' + ref + ')' : ref;
+    };
+    const picked = tracks[front.track].id === first.id && front.pattern === first.pattern && first.notes.length;
+    const note = (/** @type {number} */ i) => {
+      const n = picked ? first.notes.indexOf(i) : -1;
+      if (n < 0) return String(i);
+      needsNotes = true;
+      return 'chosen_notes[' + n + ']';
+    };
+    const indices = (/** @type {number[]} */ a) => {
+      if (picked && a.length === first.notes.length && a.every((v, i) => first.notes[i] === v)) {
+        needsNotes = true;
+        return 'chosen_notes';
+      }
+      return '[' + a.map(note).join(', ') + ']';
+    };
+    const to = implicit(s) ? track(front.track) : '';
+    if (to !== aim) {
+      aim = to;
+      if (to) body.push('track.select t=' + to);
       selected = '';
     }
-    if (!implicit) aim = '';
+    if (to && s.op?.path[2] === 'kit' && args.pad == null)
+      body.push('pad.select t=' + to + ' pad=' + s.op.path[3]);
     if (id.startsWith('sel.') && id !== 'sel.paste') {
-      const idxs = P.literalText(front.notes);
-      const target = front.track === first.track && idxs === P.literalText(first.notes) ? 'chosen_notes' : idxs;
-      if (target !== selected) body.push('sel.set idxs=' + target);
-      selected = target;
+      // Duplication selects the copies. Leave that selection in place when
+      // the next command used it, even if the caller has more notes.
+      if (JSON.stringify(front.notes) !== selected) body.push('sel.set idxs=' + indices(front.notes));
+      selected = JSON.stringify(s.after ?? front.notes);
     } else selected = '';
     if (s.at != null) body.push('motion.at value=' + s.at);
+
+    // An appended chain follows existing effects. A hole filled in the
+    // middle, or a slot edited before the first append, keeps its address.
+    const owner = id.startsWith('insert.') && args.pad == null && args.g == null && args.loss == null ?
+      tracks[args.t] : undefined;
+    if (owner && (id === 'insert.add' || id === 'insert.program') && args.slot === owner.slots &&
+        !chains.has(owner.id)) chains.set(owner.id, owner.slots);
+    const base = owner && chains.get(owner.id);
     const words = [id];
     for (const [k, v] of Object.entries(args)) {
       const of = types.find(x => x.name === k)?.of;
-      const note = of === 'notes' && front.track === first.track ? first.notes.indexOf(v) : -1;
-      const later = chain != null && k === 'slot' && onTrack(s) && changed(s)[0] === first.track ? v - chain : -1;
-      const expr = later >= 0 ? 'next_effect' + (later ? '+' + later : '') :
-        note >= 0 ? 'chosen_notes[' + note + ']' :
-        of === 'tracks' && v >= 0 ? track(v) :
+      const slot = k === 'slot' || k === 'to' && id === 'insert.move' &&
+        (args.toT == null || args.toT === args.t);
+      const expr = slot && owner && base != null && v >= base ?
+        'len(song.tracks[' + track(args.t) + '].inserts)' + (v < owner.slots ? '-' + (owner.slots - v) : '') :
+        of === 'notes' ? note(v) :
+        id === 'notes.set' && k === 'to' ? '[' + v.map((/** @type {any[]} */ [i, x]) =>
+          '[' + note(i) + ', ' + P.literalText(x) + ']').join(', ') + ']' :
+        id.startsWith('notes.') && k === 'idxs' ? indices(v) :
+        of === 'tracks' && tracks[v] ? track(v) :
         of === 'sections' && v === first.section ? 'here.section' :
         answers.has(s) && k === s.control?.name ? answers.get(s) : P.literalText(v);
       words.push(k + '=' + expr);
     }
     body.push(words.join(' '));
+    if (s.added != null) {
+      const ref = 'added' + refs.size;
+      refs.set(s.added, ref);
+      body.push('let ' + ref + ' = ' + (shifts ? 'here.trackIds[here.track]' : 'here.track'));
+    }
+    if (owner && base != null && id === 'insert.remove' && !args.keep && args.slot < base)
+      chains.set(owner.id, base - 1);
   }
-  if (body.some(l => l.includes('=chosen_notes'))) lines.push('let chosen_notes = here.notes');
-  if (body.some(l => /=chosen\b/.test(l))) lines.push('let chosen = here.track');
-  if (chain != null) lines.push('let next_effect = len(song.tracks[chosen].inserts)');
+  if (needsNotes) lines.push('let chosen_notes = here.notes');
+  if (needsTrack) lines.push('let chosen = ' + (shifts ? 'here.trackIds[here.track]' : 'here.track'));
   return lines.concat(body).join('\n') + '\n';
 }
 
@@ -232,7 +291,8 @@ C.defs('global', [
     when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
     run(c, a) {
       D.seal();
-      start = C.front();
+      const front = C.front();
+      start = { ...front, id: D.whos()[front.track].id };
       name = a.name || '';
       D.listeners.push(history);
       off = C.heard(record, true);
@@ -250,14 +310,20 @@ C.defs('global', [
     whyNot: () => msg(running ? 'macro-running' : 'macro-missing'),
     async run(c, a) {
       running = true;
-      const front = C.front(), pat = A.U.roll.pat;
+      const front = C.front(), { roll, mix } = A.U;
+      const { pat, editCell } = roll, { sel, slot } = mix;
+      const who = D.whos()[front.track].id;
       try {
         const r = await A.runHere(own.get(a.name) || '', a.values || {}, a.name);
         return r.ok ? r : fail(r.error || msg('macro-failed'));
       } finally {
         running = false;
-        A.U.roll.pat = pat;
-        C.front({ ...front, pattern: undefined });
+        const track = D.whos().findIndex(t => t.id === who);
+        mix.sel = sel;
+        mix.slot = slot;
+        roll.pat = pat && pat.t === front.track && track >= 0 ? { ...pat, t: track } : pat;
+        if (editCell && track === front.track) roll.editCell = editCell;
+        C.front({ ...front, ...(track < 0 ? { notes: [] } : { track }), pattern: undefined });
       }
     } },
   { id: 'macro.edit', label: msg('macro-edit'), tip: msg('macro-edit-tip'),

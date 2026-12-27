@@ -30,5 +30,27 @@
 .r-script .ask { display: flex; gap: 12px; align-items: center } .r-script .ask label { color: var(--pl-soft); max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .r-script .ask input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace }
 @media (max-width: 820px) {
   .r-script { overflow: auto } .r-script .desk { display: flex; flex-direction: column; flex: none } .r-script .desk > * { flex: none }
-  .r-script .sheet { height: 46vh; min-height: 258px } .r-script .beside { overflow: visible } .r-script .con { height: 258px } .r-script .ed { font-size: var(--said); line-height: 24px } .r-script .page pre > div { min-height: 24px } .r-script .ask label { display: none } .r-script .ask input { font-size: var(--said) } .r-script .sug { overflow-x: auto } .r-script .rbar .sp { display: none } .r-script .rbar h2 { flex: 1 0 100% }
+  .r-script .sheet { height: 46vh; min-height: 258px } .r-script .beside { overflow: visible } .r-script .con { height: 258px } .r-script .ask label { display: none } .r-script .ask input { font-size: var(--said) } .r-script .sug { overflow-x: auto } .r-script .rbar .sp { display: none } .r-script .rbar h2 { flex: 1 0 100% }
+  /* The coloured lines own their numbers. Each line is as tall as its text, including
+     any number of continuations, even while the window is being resized. */
+  .r-script .ed { font-size: var(--said); overflow-x: hidden; --row: 24px; --margin: 5ch; line-height: var(--row); font-variant-ligatures: none; -webkit-text-size-adjust: none }
+  .r-script .gut { display: none }
+  .r-script .page { flex: 1 1 0; min-width: 0; margin-left: var(--margin); box-shadow: calc(-1 * var(--margin)) 0 #f5f6f6 }
+  .r-script .page > pre, .r-script .page > textarea {
+    box-sizing: border-box; width: 100%; padding-inline: 10px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 2;
+  }
+  .r-script .page > pre { counter-reset: line }
+  .r-script .page pre > div { position: relative; counter-increment: line; min-height: var(--row) }
+  .r-script .page pre span { font: inherit }
+  .r-script .page pre > div::before, .r-script .page pre > div::after {
+    position: absolute; right: calc(100% + 14px); color: #656c72; pointer-events: none; user-select: none;
+  }
+  .r-script .page pre > div::before { content: counter(line); top: 0; padding: 0 3px }
+  .r-script .page pre > div.is-err::before { color: #fff; background: var(--pl-hot); border-radius: 3px }
+  .r-script .page pre > div::after {
+    content: ""; top: var(--row); bottom: 0; width: 1.7ch; background: currentColor;
+    --arrow: var(--wrap-sign, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' d='M3 3v5q0 2 2 2h8M10 7l3 3-3 3'/%3E%3C/svg%3E"));
+    -webkit-mask: var(--arrow) 0 0 / 100% var(--row) repeat-y; mask: var(--arrow) 0 0 / 100% var(--row) repeat-y;
+  }
+  .r-script .comp { max-width: 100%; overflow-x: hidden }
 }

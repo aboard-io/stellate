@@ -59,6 +59,8 @@ const host = {
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
     get notes() { return C.front().notes; },
+    // Document identities follow a track through a move, unlike its subscript.
+    get trackIds() { return Doc.whos().map(t => t.id); },
     get tracks() {
       // Only unambiguous names can stand for a track in a script.
       const names = M.song.tracks.map(t => t.name);
@@ -1020,6 +1022,7 @@ A.runHere = async (src, values, label) => {
     song: () => { A.designFlush(); return M.song; },
     here: () => Object.assign(host.here?.() || {}, { values }),
     has: id => host.has(id) && !/^(macro|edit|files?|disk|init)\./.test(id),
+    suggest: id => host.has(id) ? '' : host.suggest?.(id) || '',
     check: (id, a) => host.check(id, args(id, a)),
     exec(id, a) {
       if (from < 0) {

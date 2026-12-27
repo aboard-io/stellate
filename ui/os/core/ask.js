@@ -85,6 +85,10 @@ C.exec = (id, args = {}, o = {}) => {
   // (a motion is not what is asked for: what comes of it is, and that is heard)
   if (/^pointer\./.test(id) || deep || o.played || o.trial || !ears.size && !o.answer) return exec(id, args, o);
   const was = M.song, before = watching.size && latest();
+  // Keep the names and positions as they were before a rename, move or removal.
+  const tracks = watching.size ? Doc.whos().map(({ id }, i) => ({
+    id, name: was.tracks[i].name, slots: was.tracks[i].inserts?.length || 0,
+  })) : undefined;
   const front = watching.size ? { ...C.front(), ...o.at } : null;
   /** @type {string[]} */ const said = [];
   let r;
@@ -96,7 +100,7 @@ C.exec = (id, args = {}, o = {}) => {
     if (x !== 'asked') {
       const step = front && latest();
       last = tell(id, args, x, M.song !== was, said,
-        front ? { front, step: step !== before ? step : undefined } : {});
+        front ? { front, tracks, step: step !== before ? step : undefined } : {});
     }
     return x;
   };

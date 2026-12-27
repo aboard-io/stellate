@@ -144,5 +144,176 @@ press('macro.delete', { name: 'Level' });
 assert.equal(shelf.bound('L'), undefined);
 assert.equal(shelf.get('Level'), undefined);
 assert.ok(C.whyNot('macro.run', { name: 'Level' }));
+
+// Record, rewind to the very same song, then compare the entire result.
+async function roundTrip(name, edit) {
+  const front = C.front(), n = D.history.length;
+  press('macro.start');
+  edit();
+  const src = stop(name), expected = JSON.parse(song());
+  while (D.history.length > n) press('edit.undo');
+  C.front(front);
+  await replay(name, () => assert.deepEqual(M.song, expected, src));
+  return src;
+}
+
+C.front({ track: other });
+const voice = await roundTrip('Voice', () => {
+  for (const [key, value] of [['cut', 63], ['res', 51], ['width', 79]])
+    press('patch.value', { key, value });
+});
+assert.deepEqual(A.macroQuestions(voice).map(q => q.label), ['Cutoff', 'Resonance', 'Width']);
+
+C.front({ track: kit });
+const pads = await roundTrip('Two pads', () => {
+  for (const [pad, value] of [[2, 76], [3, 24]])
+    press('patch.value', { key: 'cut', value }, { at: { track: kit, pad } });
+  press('drum.hit', { pad: 5, s: 1 }, { at: { track: kit } });
+  press('patch.value', { key: 'res', value: 73 }, { at: { track: kit, pad: 2 } });
+});
+assert.equal(A.macroQuestions(pads).length, 3);
+C.front({ track: next, pad: 1 });
+const mixBefore = structuredClone(A.U.mix);
+await replay('Two pads', () => {
+  assert.equal(C.ctx().tr.kit[2].cut, 76);
+  assert.equal(C.ctx().tr.kit[3].cut, 24);
+  assert.equal(C.ctx().tr.kit[2].res, 73);
+  assert.equal(C.front().pad, 1);
+  assert.deepEqual(A.U.mix, mixBefore);
+});
+
+C.front({ track: t });
+const removed = await roundTrip('Replace', () => {
+  press('insert.param', { t, slot: 0, k: 0, value: 25 });
+  press('insert.remove', { t, slot: 0 });
+  press('insert.add', { t, type: 'FUZZ' });
+  press('insert.mix', { t, slot: 2, value: 48 });
+});
+assert.match(A.macroQuestions(removed)[0].label, /filter/i);
+await roundTrip('Slot left open', () => {
+  press('insert.remove', { t, slot: 1, keep: true });
+  press('insert.add', { t, type: 'FUZZ' });
+  press('insert.param', { t, slot: 1, k: 0, value: 36 });
+});
+
+C.front({ track: other, notes: [0] });
+const changeNote = await roundTrip('Two fields', () => {
+  press('note.edit', { i: 0, n: 77 });
+  press('note.edit', { i: 0, l: 3 });
+  press('notes.set', { to: [[0, { v: 27 }]] });
+});
+assert.match(changeNote, /chosen_notes/);
+C.front({ notes: [1] });
+await replay('Two fields', () => {
+  const n = C.ctx().pat.notes[1];
+  assert.deepEqual([n.n, n.l, n.v], [77, 3, 27]);
+});
+await roundTrip('Selections', () => {
+  press('sel.velocity', { v: 25 });
+  press('sel.velocity', { v: 62 }, { at: { track: kit, notes: [1] } });
+  press('sel.velocity', { v: 37 });
+});
+
+// The next edit follows the copies, even on a destination with more notes.
+C.front({ track: other, notes: [0] });
+await roundTrip('Copies', () => {
+  press('sel.dup');
+  press('sel.velocity', { v: 46 });
+});
+C.front({ track: t });
+press('note.add', { notes: [0, 3, 6].map(s => ({ s, n: 61 })) });
+C.front({ notes: [1] });
+await replay('Copies', () => assert.deepEqual(C.ctx().pat.notes.map(n => n.v), [100, 100, 100, 46]));
+press('edit.undo');
+
+C.front({ track: other });
+await roundTrip('Send B', () => press('track.send', { t: other, k: 1, value: 31 }));
+assert.doesNotMatch(shelf.get('Send B'), /k=here.tracks/);
+await roundTrip('Sidechain', () => {
+  press('insert.add', { t: other, type: 'COMPRESSOR' });
+  const at = { t: other, slot: 1 };
+  const value = A.keyChoices(M.song, at).findIndex(q => q.key === kit && q.keyPad === 2);
+  press('insert.key', { ...at, value });
+});
+press('track.move', { from: kit, to: next });
+C.front({ track: other });
+await replay('Sidechain', () => {
+  const fx = C.ctx().tr.inserts.at(-1);
+  assert.deepEqual([fx.key, fx.keyPad], [next, 2]);
+});
+press('edit.undo');
+
+const quoted = 'Bell "L" \\ R';
+press('track.rename', { t, value: quoted });
+C.front({ track: other });
+const places = await roundTrip('Places', () => {
+  for (const track of [t, other])
+    press('place.value', { key: 'az', value: track === t ? -40 : 30 }, { at: { track } });
+  press('track.rename', { t, value: 'New "L"' });
+  press('track.level', { t, value: 24 });
+});
+assert.ok(places.includes(JSON.stringify(quoted)), places);
+assert.equal(A.macroQuestions(places)[0].value, -40);
+
+await roundTrip('New tracks', () => {
+  const fresh = add(0);
+  press('track.level', { t: fresh, value: 23 });
+  press('patch.value', { key: 'res', value: 28 });
+  press('track.dup');
+  press('track.pan', { t: fresh + 1, value: 49 });
+  press('edit.undo');
+  press('edit.undo');
+  press('edit.redo');
+  press('edit.redo');
+});
+await roundTrip('Reorder', () => {
+  press('track.move', { from: other, to: kit });
+  press('track.level', { t: kit, value: 39 });
+  press('track.pan', { t: kit + 1, value: -39 });
+  press('track.remove', { t: kit + 1 });
+  press('track.level', { t, value: 59 });
+});
+await roundTrip('Remove the selection', () => {
+  press('track.select', { t });
+  press('track.remove');
+  press('track.level', { t, value: 62 });
+});
+await roundTrip('Branch', () => {
+  const fresh = add(3);
+  press('drum.hit', { pad: 1, s: 1 });
+  press('edit.undo');
+  press('edit.undo');
+  assert.equal(add(0), fresh);
+  press('track.level', { t: fresh, value: 35 });
+});
+
+C.front({ track: other });
+const pump = await roundTrip('Make room', () => {
+  press('insert.makeRoom', { t: other, key: kit });
+});
+assert.ok(pump.includes('here.tracks[' + JSON.stringify(M.song.tracks[kit].name) + ']'), pump);
+press('track.move', { from: kit, to: next });
+C.front({ track: other });
+await replay('Make room', () => assert.equal(M.song.tracks[other].inserts.at(-1).key, next));
+press('edit.undo');
+
+// A nested run is refused, including recursion. The outer edits roll back.
+for (const child of ['Voice', 'Again']) {
+  press('macro.edit', { name: 'Again', text: 'track.level t=here.track value=12\nmacro.run name=' + JSON.stringify(child) });
+  const prior = song(), undo = D.history.slice(), future = D.future.slice();
+  const result = await C.run('macro.run', { name: 'Again' });
+  assert.equal(result.ok, false);
+  assert.match(result.why, /macro.run/i);
+  assert.doesNotMatch(result.why, /did you mean macro.run/i);
+  assert.equal(song(), prior);
+  assert.deepEqual(D.history, undo);
+  assert.deepEqual(D.future, future);
+}
+// Playing a saved script during recording never records its commands.
+press('macro.start');
+assert.ok((await C.run('macro.run', { name: 'Voice' })).ok);
+assert.equal(A.macroRecording(), 'REC 0');
+press('macro.cancel');
+press('edit.undo');
 assert.deepEqual(C.argErrors, []);
 console.log('ok   macros');
