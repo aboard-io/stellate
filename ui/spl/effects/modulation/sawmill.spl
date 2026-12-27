@@ -13,7 +13,7 @@ effect "SAWMILL"
   mark PLAYS 0 "Repeats"
   mark PLAYS 100 "Slices"
   knob HOLD = 0
-  control HOLD "Repeat now" choice 0 1 "" "Hold it, and what began on the last line repeats until you let go."
+  control HOLD "Repeat now" choice 0 1 "" "Hold it: what began on the last line repeats."
   mark HOLD 0 "Off"
   mark HOLD 100 "On"
 
@@ -46,7 +46,7 @@ effect "SAWMILL"
   mark CHANGE 75 "Faster"
   mark CHANGE 100 "Slower"
   knob AFTER = 0
-  control AFTER "After" steps 1 8 "" "How many repeats before the length changes."
+  control AFTER "After" steps 1 8 "times" "How long before the length changes."
   knob UNTIL = 39
   control UNTIL "Until" choice 0 18 "" "The length it stops changing at."
   mark UNTIL 0 "1/64 T"
@@ -68,7 +68,7 @@ effect "SAWMILL"
   mark UNTIL 89 "1/2"
   mark UNTIL 94 "1/2 dot"
   mark UNTIL 100 "1 bar"
-  knob EVERY = 44
+  knob EVERY = 67
   control EVERY "Every" choice 0 9 "" "How often it repeats by itself."
   mark EVERY 0 "Never"
   mark EVERY 11 "1 beat"
@@ -80,8 +80,8 @@ effect "SAWMILL"
   mark EVERY 78 "4 bars"
   mark EVERY 89 "8 bars"
   mark EVERY 100 "16 bars"
-  knob OFFSET = 5
-  control OFFSET "Beats in" steps 0 63 "" "How many beats after that it begins."
+  knob OFFSET = 11
+  control OFFSET "Beats in" steps 0 63 "beats" "How long after that it begins."
   knob LENGTH = 14
   control LENGTH "Lasts" choice 0 7 "" "How long the repeating goes on."
   mark LENGTH 0 "1/8"
@@ -144,12 +144,12 @@ effect "SAWMILL"
   mark START 100 "1 bar"
 
   knob CUT = 50
-  control CUT "Slices" choice 0 2 "" "How many pieces the bar is cut into."
-  mark CUT 0 "8"
-  mark CUT 50 "16"
-  mark CUT 100 "32"
+  control CUT "Slices" choice 0 2 "" "What the bar is cut into."
+  mark CUT 0 "1/8"
+  mark CUT 50 "1/16"
+  mark CUT 100 "1/32"
   knob DICE = 0
-  control DICE "Shuffle" linear 0 100 "%" "How often the dice play another slice. The first step stays."
+  control DICE "Other slices" linear 0 100 "%" "How often the dice play another slice. The first step stays."
 
   knob SLICE1 = 52
   control SLICE1 "Slice 1" steps -32 32 "" "Below 0 backwards, 0 nothing."
@@ -412,14 +412,14 @@ effect "SAWMILL"
   group "Length" CHANGE AFTER UNTIL
   group "Each repeat" PITCH FILTER FALL STOP PAN GATE TURN
   group "Slices" CUT DICE SLICE1 HIGH1 LOUD1 OPEN1 SLICE2 HIGH2 LOUD2 OPEN2 SLICE3 HIGH3 LOUD3 OPEN3 SLICE4 HIGH4 LOUD4 OPEN4 SLICE5 HIGH5 LOUD5 OPEN5 SLICE6 HIGH6 LOUD6 OPEN6 SLICE7 HIGH7 LOUD7 OPEN7 SLICE8 HIGH8 LOUD8 OPEN8 SLICE9 HIGH9 LOUD9 OPEN9 SLICE10 HIGH10 LOUD10 OPEN10 SLICE11 HIGH11 LOUD11 OPEN11 SLICE12 HIGH12 LOUD12 OPEN12 SLICE13 HIGH13 LOUD13 OPEN13 SLICE14 HIGH14 LOUD14 OPEN14 SLICE15 HIGH15 LOUD15 OPEN15 SLICE16 HIGH16 LOUD16 OPEN16 SLICE17 HIGH17 LOUD17 OPEN17 SLICE18 HIGH18 LOUD18 OPEN18 SLICE19 HIGH19 LOUD19 OPEN19 SLICE20 HIGH20 LOUD20 OPEN20 SLICE21 HIGH21 LOUD21 OPEN21 SLICE22 HIGH22 LOUD22 OPEN22 SLICE23 HIGH23 LOUD23 OPEN23 SLICE24 HIGH24 LOUD24 OPEN24 SLICE25 HIGH25 LOUD25 OPEN25 SLICE26 HIGH26 LOUD26 OPEN26 SLICE27 HIGH27 LOUD27 OPEN27 SLICE28 HIGH28 LOUD28 OPEN28 SLICE29 HIGH29 LOUD29 OPEN29 SLICE30 HIGH30 LOUD30 OPEN30 SLICE31 HIGH31 LOUD31 OPEN31 SLICE32 HIGH32 LOUD32 OPEN32
-  group "End" HEARD LEVEL EDGE FIND LETGO START
+  group "Out" HEARD LEVEL EDGE FIND LETGO START
   native "SAWMILL"
   main SIZE
   picture sawmill
   handle SIZE across
   live level
 
-  preset "Pickup into the bar" { EVERY: "1 bar", OFFSET: 5, LENGTH: "1/4", SIZE: "1/8", CHANGE: "Halves", UNTIL: "1/16" }
+  preset "Pickup into the bar" { EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/8", CHANGE: "Halves", UNTIL: "1/16" }
   preset "Fill every four bars" { EVERY: "4 bars", OFFSET: 22, LENGTH: "1/2", SIZE: "1/8", CHANGE: "Halves", AFTER: 14, UNTIL: "1/16" }
   preset "Triplet turnaround" { EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/8 T", CHANGE: "Same", FALL: "1dB" }
   preset "Roll at the end of eight" { EVERY: "8 bars", OFFSET: 48, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Halves", AFTER: 43, UNTIL: "1/32", FALL: "0.5dB" }
@@ -429,17 +429,17 @@ effect "SAWMILL"
   preset "Hold an eighth" { EVERY: "Never", SIZE: "1/8", CHANGE: "Same", LETGO: "At end" }
   preset "Hold and run up" { EVERY: "Never", SIZE: "1/4", CHANGE: "Halves", AFTER: 14, UNTIL: "1/64", START: "1/4" }
   preset "Hold a bar" { EVERY: "Never", SIZE: "1 bar", CHANGE: "Same", START: "1 bar", LETGO: "At end" }
-  preset "Stutter a voice" { EVERY: "2 beats", OFFSET: 2, LENGTH: "1/8", SIZE: "1/32", CHANGE: "Same", CHANCE: "55%", GATE: "80%" }
+  preset "Stutter a voice" { EVERY: "1 bar", OFFSET: 5, LENGTH: "1/4", SIZE: "1/16", CHANGE: "Same", CHANCE: "60%", EDGE: "12ms" }
   preset "Here and there" { EVERY: "1 beat", OFFSET: 0, LENGTH: "1/8", SIZE: "1/16", CHANGE: "Same", CHANCE: "30%", VARY: "50%", FALL: "1dB", SEED: 6 }
   preset "Hum" { EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/64", CHANGE: "Same", FILTER: "-3%", LEVEL: "-3dB" }
   preset "Side to side" { EVERY: "2 bars", OFFSET: 10, LENGTH: "1/2", SIZE: "1/16", CHANGE: "Same", PAN: "80%", FALL: "1.5dB" }
-  preset "Half time" { PLAYS: "Slices", CUT: "16", SLICE5: 55, SLICE6: 56, SLICE7: 55, SLICE8: 56, SLICE9: 58, SLICE10: 59, SLICE11: 61, SLICE12: 63, SLICE13: 61, SLICE14: 63 }
+  preset "Half time" { PLAYS: "Slices", SLICE5: 55, SLICE6: 56, SLICE7: 55, SLICE8: 56, SLICE9: 58, SLICE10: 59, SLICE11: 61, SLICE12: 63, SLICE13: 61, SLICE14: 63 }
   preset "Tape stops every four" { EVERY: "4 bars", OFFSET: 24, LENGTH: "1/4", SIZE: "1/4", CHANGE: "Same", STOP: "100%" }
-  preset "Backwards into the bar" { PLAYS: "Slices", CUT: "16", SLICE13: 25, SLICE14: 27, SLICE15: 28, SLICE16: 30 }
-  preset "Pulled into each snare" { PLAYS: "Slices", CUT: "16", SLICE4: 42, SLICE12: 30 }
-  preset "There and back" { EVERY: "2 bars", OFFSET: 6, LENGTH: "1 bar", SIZE: "1/4", CHANGE: "Same", TURN: "By turns" }
-  preset "Turned break" { PLAYS: "Slices", CUT: "16", SLICE7: 52, SLICE8: 53, SLICE9: 67, SLICE10: 56, SLICE11: 58, SLICE12: 59, SLICE15: 58 }
-  preset "Loose bar" { PLAYS: "Slices", CUT: "16", DICE: "35%", SEED: 11 }
+  preset "Backwards into the bar" { PLAYS: "Slices", SLICE13: 25, SLICE14: 27, SLICE15: 28, SLICE16: 30 }
+  preset "Pulled into each snare" { PLAYS: "Slices", SLICE4: 42, SLICE12: 30 }
+  preset "There and back" { EVERY: "4 bars", OFFSET: 19, LENGTH: "1 bar", SIZE: "1/2", CHANGE: "Same", TURN: "By turns", EDGE: "20ms" }
+  preset "Turned break" { PLAYS: "Slices", SLICE7: 52, SLICE8: 53, SLICE9: 67, SLICE10: 56, SLICE11: 58, SLICE12: 59, SLICE15: 58 }
+  preset "Loose bar" { PLAYS: "Slices", DICE: "35%", SEED: 11 }
   preset "One ghost more" { EVERY: "2 bars", OFFSET: 11, LENGTH: "1/4", SIZE: "1/16", CHANGE: "Same", HEARD: "Over", FALL: "4dB", LEVEL: "-6dB", FILTER: "-20%", CHANCE: "70%" }
   preset "A hit behind the hit" { EVERY: "1 bar", OFFSET: 3, LENGTH: "1/2", SIZE: "1/8 dot", CHANGE: "Same", HEARD: "Over", FALL: "5dB", LEVEL: "-8dB", FILTER: "25%" }
 end

@@ -41,7 +41,7 @@ double least(double sr) { double n = 1 << 18; while (n < sr * (HOLDS + 0.11)) n 
 } // namespace
 
 float unset(int q) {
-    constexpr float HEAD[STEPS] = { 0, 0, 56, 25, 0, 39, 44, 5, 14, 100, 0, 0, // (whole numbers, as the .spl has them)
+    constexpr float HEAD[STEPS] = { 0, 0, 56, 25, 0, 39, 67, 11, 14, 100, 0, 0, // (whole numbers, as the .spl has them)
                                     50, 50, 0, 0, 0, 100, 0,
                                     0, 50, 32, 100, 0, 0, 50, 0 };
     if (q < 0 || q >= COUNT) return 50;

@@ -509,7 +509,7 @@ const fxPic = (at, c) => { const path = fxAt(at); return window.S88FxPictures.vi
   put: (k, value, merge, label) => C.exec(k === 'div' ? 'insert.div' : 'insert.param', { slot: 0, ...at, ...(k !== 'div' && { k }), value }, { merge, label }) }); };
 /** what the face and the strip of an effect ask of this page (ui/kit/fx-face.js) */
 const fxHost = (at, c) => { const path = fxAt(at); return { id: path.join('.'), at, color: c, song: S, nice, paint, get: () => deep(S(), path),
-  run: (cmd, args, merge, label) => C.exec(cmd, { slot: 0, ...at, ...args }, { ...(merge && { merge }), label }), remove: () => act('insert.remove', { slot: 0, ...at }),
+  run: (cmd, args, merge, label, how) => C.exec(cmd, { slot: 0, ...at, ...args }, { ...(merge && { merge }), label, ...how }), remove: () => act('insert.remove', { slot: 0, ...at }),
   picture: () => fxPic(at, c), sound: () => { U.t = at.t; U.tab = 'sound'; paint(); } }; };
 /** what an effect is called: one written in SPL by its own name */
 const fxName = x => (x.type === 'USER' ? nice(String((S().micro || [])[x.prog]?.name || x.type)) : nice(x.type));

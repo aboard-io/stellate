@@ -1306,6 +1306,7 @@ sawmill-step = Step { $n }
 sawmill-steps = Steps
 sawmill-nothing = Nothing
 sawmill-by-hand = While you hold it
+sawmill-let-go = Let go
 sawmill-bar = Bar { $n } of { $of }
 sawmill-bars = Bars { $from } to { $to } of { $of }
 sawmill-ready = Pattern

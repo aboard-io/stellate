@@ -27,7 +27,7 @@ void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, size_t) noexcept { std::free(p); }
 static int bad = 0;
 static void check(bool ok, const char* what, double got = 0) { if (!ok) { ++bad; std::printf("FAILED %s: %g\n", what, got); } }
-struct P { float p[insertCapacity]; P() { for (int q = 0; q < insertCapacity; ++q) p[q] = unset(q); } float& operator[](int q) { return p[q]; } float& step(int k, int q) { return p[STEPS + k * EACH + q]; } };
+struct P { float p[insertCapacity]; P() { for (int q = 0; q < insertCapacity; ++q) p[q] = unset(q); p[EVERY] = 44; p[OFFSET] = 5; /* (a run in every bar: there is more to measure) */ } float& operator[](int q) { return p[q]; } float& step(int k, int q) { return p[STEPS + k * EACH + q]; } };
 static float list(int k, int many) { return 100.f * float(k) / float(many - 1); }
 constexpr double AT[SIZES] = { 1 / 6., .25, 1 / 3., .375, .5, 2 / 3., .75, 1, 4 / 3., 1.5, 2, 8 / 3., 3, 4, 16 / 3., 6, 8, 12, 16 };
 struct Dice { uint32_t r = 77; double operator()() { r = r * 1664525u + 1013904223u; return double(r >> 8) / double(1 << 24); } };
