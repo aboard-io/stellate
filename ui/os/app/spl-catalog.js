@@ -426,11 +426,9 @@ window.S88App.splFiles = {
     "drums-jacquard",
     "drums-mayfly",
     "drums-sideboard",
-    "film-lab",
     "first",
     "fourth",
     "fugue",
-    "glitch-lab",
     "graphical",
     "half-minute",
     "life",
@@ -440,6 +438,7 @@ window.S88App.splFiles = {
     "synthbook",
     "tape-table",
     "videotape",
+    "visual-lab",
     "west"
   ],
   "panels": [

@@ -119,7 +119,7 @@ module.exports = (H, assert) => {
     await run('life.play', { t: 1 }); assert(P.on); await run('life.grow'); assert.strictEqual(P.gen(), 2, 'it goes on from there'); await run('life.stop'); assert(!P.on); assert(!C.can('life.stop')); await run('life.set', { control: 'seed', value: 9 }); assert.strictEqual(st().life.cells, null); assert.strictEqual(st().gen, 0); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
   };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
-    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: visualLab is visual-lab.spl)
     for (const id of S.all()) {
       const file = path.join(dir, (EXAMPLES[id] || id.replace(/[A-Z]/g, q => '-' + q.toLowerCase())) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
       assert(r.ok, path.basename(file) + ' ' + r.line + ': ' + r.error); assert.deepStrictEqual(W.S88Schema.validate(M.song), [], id); assert(!S.same(before, S.state(id)), id + ' is as it was');

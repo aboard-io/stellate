@@ -1037,6 +1037,7 @@ This index lists every function, library function, command and block word of SPL
 - [film.change](cmd-video.md#film-change), Video commands
 - [film.duplicate](cmd-video.md#film-duplicate), Video commands
 - [film.fx](cmd-video.md#film-fx), Video commands
+- [film.fxMove](cmd-video.md#film-fxmove), Video commands
 - [film.grade](cmd-video.md#film-grade), Video commands
 - [film.key](cmd-video.md#film-key), Video commands
 - [film.layer](cmd-video.md#film-layer), Video commands
@@ -1063,17 +1064,6 @@ This index lists every function, library function, command and block word of SPL
 - [film.thingSwap](cmd-video.md#film-thingswap), Video commands
 - [film.trim](cmd-video.md#film-trim), Video commands
 - [film.words](cmd-video.md#film-words), Video commands
-- [filmLab.choose](cmd-labs.md#filmlab-choose), Lab commands
-- [filmLab.clear](cmd-labs.md#filmlab-clear), Lab commands
-- [filmLab.keep](cmd-labs.md#filmlab-keep), Lab commands
-- [filmLab.mark](cmd-labs.md#filmlab-mark), Lab commands
-- [filmLab.movie](cmd-labs.md#filmlab-movie), Lab commands
-- [filmLab.open](cmd-labs.md#filmlab-open), Lab commands
-- [filmLab.put](cmd-labs.md#filmlab-put), Lab commands
-- [filmLab.set](cmd-labs.md#filmlab-set), Lab commands
-- [filmLab.sheet](cmd-labs.md#filmlab-sheet), Lab commands
-- [filmLab.source](cmd-labs.md#filmlab-source), Lab commands
-- [filmLab.unmark](cmd-labs.md#filmlab-unmark), Lab commands
 - [filtamp1006](lib-matrix-sound.md#filtamp1006), The matrix-sound library
 - [filter](functions.md#filter), Built-in functions
 - [Filter](lib-euro-effects.md#filter), The euro-effects library
@@ -1226,16 +1216,6 @@ This index lists every function, library function, command and block word of SPL
 - [glide](lib-euro-control.md#glide), The euro-control library
 - [glide](lib-neon.md#glide), The neon library
 - [glide](lib-studios.md#glide), The studios library
-- [glitchLab.choose](cmd-labs.md#glitchlab-choose), Lab commands
-- [glitchLab.clear](cmd-labs.md#glitchlab-clear), Lab commands
-- [glitchLab.keep](cmd-labs.md#glitchlab-keep), Lab commands
-- [glitchLab.movie](cmd-labs.md#glitchlab-movie), Lab commands
-- [glitchLab.open](cmd-labs.md#glitchlab-open), Lab commands
-- [glitchLab.put](cmd-labs.md#glitchlab-put), Lab commands
-- [glitchLab.set](cmd-labs.md#glitchlab-set), Lab commands
-- [glitchLab.setWipe](cmd-labs.md#glitchlab-setwipe), Lab commands
-- [glitchLab.sheet](cmd-labs.md#glitchlab-sheet), Lab commands
-- [glitchLab.source](cmd-labs.md#glitchlab-source), Lab commands
 - [gm_entry](lib-gm-table.md#gm-entry), The gm-table library
 - [gm_families_table](lib-gm-table.md#gm-families-table), The gm-table library
 - [gm_names](lib-gm-bank.md#gm-names), The gm-bank library
@@ -3585,6 +3565,23 @@ This index lists every function, library function, command and block word of SPL
 - [videotape.keep](cmd-labs.md#videotape-keep), Lab commands
 - [videotape.put](cmd-labs.md#videotape-put), Lab commands
 - [videotape.set](cmd-labs.md#videotape-set), Lab commands
+- [visualLab.add](cmd-labs.md#visuallab-add), Lab commands
+- [visualLab.choose](cmd-labs.md#visuallab-choose), Lab commands
+- [visualLab.clear](cmd-labs.md#visuallab-clear), Lab commands
+- [visualLab.keep](cmd-labs.md#visuallab-keep), Lab commands
+- [visualLab.look](cmd-labs.md#visuallab-look), Lab commands
+- [visualLab.mark](cmd-labs.md#visuallab-mark), Lab commands
+- [visualLab.moves](cmd-labs.md#visuallab-moves), Lab commands
+- [visualLab.new](cmd-labs.md#visuallab-new), Lab commands
+- [visualLab.on](cmd-labs.md#visuallab-on), Lab commands
+- [visualLab.open](cmd-labs.md#visuallab-open), Lab commands
+- [visualLab.put](cmd-labs.md#visuallab-put), Lab commands
+- [visualLab.remove](cmd-labs.md#visuallab-remove), Lab commands
+- [visualLab.set](cmd-labs.md#visuallab-set), Lab commands
+- [visualLab.shift](cmd-labs.md#visuallab-shift), Lab commands
+- [visualLab.source](cmd-labs.md#visuallab-source), Lab commands
+- [visualLab.strip](cmd-labs.md#visuallab-strip), Lab commands
+- [visualLab.unmark](cmd-labs.md#visuallab-unmark), Lab commands
 - [VOCODE](words-dsp.md#vocode), Sound program nodes
 - [voice](lib-course.md#voice), The course library
 - [voice](lib-presets.md#voice), The presets library

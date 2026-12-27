@@ -3769,7 +3769,6 @@ studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
 studio-labs-add-ball = Add ball
 studio-labs-add-to-track = Add to track
-studio-labs-add-to-video = Add to video
 studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
@@ -3795,7 +3794,6 @@ studio-labs-beats-there-and-back = { $count ->
    *[other] { $count } beats there and back
     }
 studio-labs-blue-jazz = Blue jazz
-studio-labs-brush = Brush
 studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
@@ -3805,8 +3803,6 @@ studio-labs-chords = Chords
 studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
 # Takes everything out of the picture, the garden or the route.
 studio-labs-clear = Clear
-studio-labs-colour = Colour
-studio-labs-colours = Colours
 studio-labs-coral-film = Coral film
 studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
 studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
@@ -3822,12 +3818,9 @@ studio-labs-east-coast = East Coast
 studio-labs-every-ring-another-count = Every ring another count
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
-studio-labs-fill = Fill
 studio-labs-film = Film
-studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
-studio-labs-full-screen = Full screen
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
 studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
 studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
@@ -3855,13 +3848,10 @@ studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
 studio-labs-model-d-sketch = 3 oscillator mono
 studio-labs-next-ball = Next ball
-studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
 studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
-studio-labs-open-its-script = Open its script
 studio-labs-open-rack = Open rack
-studio-labs-open-the-script-of = Open the script of { $name }
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
 # How long a pendulum takes, and the note it plays.
 studio-labs-pendulum = { $count ->
@@ -3874,9 +3864,7 @@ studio-labs-pendulum-off = { $count ->
     }
 # $list is a list of studio-labs-pendulum and studio-labs-pendulum-off.
 studio-labs-pendulums = Pendulums: { $list }
-studio-labs-picture = Picture
 # What a screen reader says of the moving picture. $name is its name, $palette its colours: heat, mono.
-studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
 studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
@@ -3884,11 +3872,8 @@ studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patc
 studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
-studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
-studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
-studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
 # A ring of $steps steps, $hits of which sound.
 studio-labs-ring = { $name } { $hits ->
     [one] { $hits } note
@@ -3901,11 +3886,9 @@ studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes 
 studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
-studio-labs-save-png = Save PNG
 # Opens the text the rack is made of.
 studio-labs-script = Script
 # A heading over the knobs that bend a picture.
-studio-labs-shape = Shape
 studio-labs-shuffle = Shuffle
 studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
 studio-labs-solar-system = Solar system
@@ -3913,7 +3896,6 @@ studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: a
 studio-labs-start-over = Start over
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
-studio-labs-straighten = Straighten
 # A string of a harp, by its note.
 studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
@@ -3926,18 +3908,15 @@ studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pin
 # What is planted with a press.
 studio-labs-tool = Tool
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
-studio-labs-undo = Undo
 studio-labs-use-its-filter = Use its filter
 studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
 # Plays the picture called $name.
-studio-labs-watch = Watch { $name }
 studio-labs-weather = Weather
 studio-labs-west-200 = West 200
 studio-labs-west-distributor = West Distributor
 studio-labs-west-vocoder = West vocoder
 studio-labs-which-swing = Which swing
-studio-labs-whole-picture = Whole picture
 studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
 
 ## Loop studio
@@ -4656,8 +4635,6 @@ visual-beat = The beat
 visual-bend = Bend
 visual-clips = Clips
 visual-colours = Colours
-# How far what moves a setting takes it.
-visual-deep = How far
 visual-down = Down
 # A tool of the hand on film.
 visual-tool-carmine = Carmine

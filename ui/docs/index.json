@@ -15436,7 +15436,7 @@
   "group": "Commands",
   "number": "7.117",
   "path": "ref/cmd-labs",
-  "cells": 143,
+  "cells": 148,
   "heads": [
    {
     "id": "ants-keep",
@@ -15739,50 +15739,6 @@
     "text": "drone.wire"
    },
    {
-    "id": "filmlab-choose",
-    "text": "filmLab.choose"
-   },
-   {
-    "id": "filmlab-clear",
-    "text": "filmLab.clear"
-   },
-   {
-    "id": "filmlab-keep",
-    "text": "filmLab.keep"
-   },
-   {
-    "id": "filmlab-mark",
-    "text": "filmLab.mark"
-   },
-   {
-    "id": "filmlab-movie",
-    "text": "filmLab.movie"
-   },
-   {
-    "id": "filmlab-open",
-    "text": "filmLab.open"
-   },
-   {
-    "id": "filmlab-put",
-    "text": "filmLab.put"
-   },
-   {
-    "id": "filmlab-set",
-    "text": "filmLab.set"
-   },
-   {
-    "id": "filmlab-sheet",
-    "text": "filmLab.sheet"
-   },
-   {
-    "id": "filmlab-source",
-    "text": "filmLab.source"
-   },
-   {
-    "id": "filmlab-unmark",
-    "text": "filmLab.unmark"
-   },
-   {
     "id": "fork-chord",
     "text": "fork.chord"
    },
@@ -15801,46 +15757,6 @@
    {
     "id": "game-make",
     "text": "game.make"
-   },
-   {
-    "id": "glitchlab-choose",
-    "text": "glitchLab.choose"
-   },
-   {
-    "id": "glitchlab-clear",
-    "text": "glitchLab.clear"
-   },
-   {
-    "id": "glitchlab-keep",
-    "text": "glitchLab.keep"
-   },
-   {
-    "id": "glitchlab-movie",
-    "text": "glitchLab.movie"
-   },
-   {
-    "id": "glitchlab-open",
-    "text": "glitchLab.open"
-   },
-   {
-    "id": "glitchlab-put",
-    "text": "glitchLab.put"
-   },
-   {
-    "id": "glitchlab-set",
-    "text": "glitchLab.set"
-   },
-   {
-    "id": "glitchlab-setwipe",
-    "text": "glitchLab.setWipe"
-   },
-   {
-    "id": "glitchlab-sheet",
-    "text": "glitchLab.sheet"
-   },
-   {
-    "id": "glitchlab-source",
-    "text": "glitchLab.source"
    },
    {
     "id": "graphical-cell",
@@ -16117,6 +16033,74 @@
    {
     "id": "videotape-set",
     "text": "videotape.set"
+   },
+   {
+    "id": "visuallab-add",
+    "text": "visualLab.add"
+   },
+   {
+    "id": "visuallab-choose",
+    "text": "visualLab.choose"
+   },
+   {
+    "id": "visuallab-clear",
+    "text": "visualLab.clear"
+   },
+   {
+    "id": "visuallab-keep",
+    "text": "visualLab.keep"
+   },
+   {
+    "id": "visuallab-look",
+    "text": "visualLab.look"
+   },
+   {
+    "id": "visuallab-mark",
+    "text": "visualLab.mark"
+   },
+   {
+    "id": "visuallab-moves",
+    "text": "visualLab.moves"
+   },
+   {
+    "id": "visuallab-new",
+    "text": "visualLab.new"
+   },
+   {
+    "id": "visuallab-on",
+    "text": "visualLab.on"
+   },
+   {
+    "id": "visuallab-open",
+    "text": "visualLab.open"
+   },
+   {
+    "id": "visuallab-put",
+    "text": "visualLab.put"
+   },
+   {
+    "id": "visuallab-remove",
+    "text": "visualLab.remove"
+   },
+   {
+    "id": "visuallab-set",
+    "text": "visualLab.set"
+   },
+   {
+    "id": "visuallab-shift",
+    "text": "visualLab.shift"
+   },
+   {
+    "id": "visuallab-source",
+    "text": "visualLab.source"
+   },
+   {
+    "id": "visuallab-strip",
+    "text": "visualLab.strip"
+   },
+   {
+    "id": "visuallab-unmark",
+    "text": "visualLab.unmark"
    },
    {
     "id": "west-choose",
@@ -20720,7 +20704,7 @@
   "group": "Commands",
   "number": "7.142",
   "path": "ref/cmd-video",
-  "cells": 145,
+  "cells": 146,
   "heads": [
    {
     "id": "film-add",
@@ -20737,6 +20721,10 @@
    {
     "id": "film-fx",
     "text": "film.fx"
+   },
+   {
+    "id": "film-fxmove",
+    "text": "film.fxMove"
    },
    {
     "id": "film-grade",

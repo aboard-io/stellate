@@ -1,5 +1,5 @@
 // The Radiophonic Bench, the Chord Harp and the Graphical Sound bench: each hand on them is the song's, one gesture one step; a mix is
-// kept and is the Film Lab's soundtrack; notes and discs go where they are sent. Heard by commands where the page has them.
+// kept, for any deck; notes and discs go where they are sent. Heard by commands where the page has them.
 import assert from 'node:assert/strict';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
@@ -12,7 +12,6 @@ try {
   await p.getByLabel('Deck 1 source').selectOption('NOISE PULSES'); assert.equal((await st('radiophonic')).decks[0].source, 'NOISE PULSES');
   await p.getByRole('button', {name: 'Play mix'}).click(); assert.equal(await at(() => window.S88LabBenches.player.playing()), true); await p.getByRole('button', {name: 'Stop', exact: true}).click(); assert.equal(await at(() => window.S88LabBenches.player.playing()), false);
   await p.getByLabel('Mix name').fill('Lift'); await p.getByRole('button', {name: 'Keep mix'}).click(); assert.equal(await at(() => window.S88LabTakes.list.length), 1); assert.match(await p.getByLabel('Deck 2 source').innerText(), /lift/i, 'any deck can have it');
-  await open('film'); await p.getByLabel('Soundtrack').selectOption({index: 1}); assert.match((await st('filmLab')).soundtrack, /Lift/); await p.getByText('Pause', {exact: true}).click();
   await open('chord-harp'); await p.getByRole('button', {name: 'Am', exact: true}).click(); await drag(p.locator('.ws-strings'), [0.03, 0.5], [0.47, 0.5]); const take = (await st('chordHarp')).take; assert.equal(take.length, 8); assert.equal(take[0], 57);
   await p.getByRole('button', {name: 'Clear take'}).click(); assert.equal((await st('chordHarp')).take.length, 0); await undo(); assert.equal((await st('chordHarp')).take.length, 8); assert.match(await p.locator('.ws output').first().innerText(), /8 notes/);
   await open('graphical'); await p.getByRole('button', {name: 'Clear', exact: true}).click(); await drag(p.locator('.ws-view'), [0.01, 0.97], [0.19, 0.97]); const drawn = (await st('graphical')).columns; assert.deepEqual(drawn.slice(0, 9), [1, 1, 1, 1, 1, 1, 1, 1, 0]); await undo(); assert(!(await st('graphical')).columns.some(Boolean), 'one stroke, one step');

@@ -10,7 +10,7 @@ const ROWS = [
   ['lab:handwriting', '.hw-bar', '.hs-halves, .pl-b'],
   ['lab:handwriting', '.lock-row', '.rg, .pl-b, .pl-pick'],
   ['lab:life', '.lf-tabs', '.k-seg'],
-  ['lab:film', '.ws-monitor', '.p-btn:not(.ws-frames *), .rg, .ws-frames'],
+  ['lab:visuals', '.vis-flow', '.vis-card, [data-k=add]'],
   ['room:compose', '.w-from', '.pl-seg'],
 ];
 const browser = await chromium.launch(), errors = [];
