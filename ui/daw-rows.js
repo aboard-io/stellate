@@ -505,7 +505,7 @@ function run(bar) { const ops = [], live = new Set(); for (const l of lanes()) {
   live.add(l.id);
   if (String(l.target.param).startsWith('host:')) { knobRun(l, v); continue; } const q = AU.goes(S(), l, handSet); if (!q) continue;
   if (q.writes) { drumRun(l, q, v, ops); continue; }
-  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path) ?? (path.at(-2) === 'sends' ? 0 : undefined); /* (a send that nobody has turned up is not in the list yet) */ if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x); holds.set(l.id, { id, paths: [path], index: q.path || studioOn(q) ? null : q.index });
+  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path) ?? (path.at(-2) === 'sends' ? 0 : undefined); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x); holds.set(l.id, { id, paths: [path], index: q.path || studioOn(q) ? null : q.index });
   if (q.path || studioOn(q)) { if (was !== x) ops.push(O.set(path, x)); } else M.ramp(q.index, x, 'JUMP'); }
   for (const [lane, held] of [...holds]) if (!live.has(lane)) { holds.delete(lane); letGo(held, ops); }
   if (ops.length) A.editBy(ops, 'LANES', null, { played: true }); }

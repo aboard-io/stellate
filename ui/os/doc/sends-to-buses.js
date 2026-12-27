@@ -12,7 +12,7 @@ const NAMES = { HALL: 'Hall', PLATE: 'Plate', ROOM: 'Room', GATED: 'Gated', SHIM
   FLANGER: 'Flanger', PHASER: 'Phaser', CRUSHER: 'Crusher', DRIVE: 'Drive', SPRING: 'Spring', HARMONIZER: 'Harmonizer', ROTARY: 'Rotary', SPACE: 'Space', RESONATOR: 'Resonator' };
 const ECHOES = ['ECHO', 'PING-PONG', 'TAPE ECHO'], WET = 1.4; // (a send came back at 1.4 of its return)
 const isObj = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
-const num = (/** @type {any} */ x, /** @type {number} */ d) => typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'boolean' ? +x : d; // (as src/stellate88/Json.h reads one)
+const num = (/** @type {any} */ x, /** @type {number} */ d) => typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'boolean' ? +x : d; // (as Json.h)
 const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => x < a ? a : x > b ? b : x;
 const round = (/** @type {number} */ x) => Math.floor(x * 1000 + 0.5) / 1000;
 const dB = (/** @type {number} */ x) => 20 * Math.log10(x);
