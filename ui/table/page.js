@@ -195,7 +195,7 @@ function mount(el, host) {
   /** all there is to one thing */
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
-    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null, crew.at(t), crew.turns(t), crew.hears(t),
+    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null, crew.at(t), crew.panel(t), crew.turns(t), crew.hears(t),
       k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
         k.presets.map(([name, , label]) => ({
           label, go: () => run('tabletop.preset', { slot: t.slot, name }),
@@ -208,6 +208,7 @@ function mount(el, host) {
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     t.kind === 'tape' ? tapeSet() : null, (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,
+    plain ? crew.speaker(t) : null,
     h('dl', { class: 'tb-five' }, ...['knocked', 'blown', 'wet', 'tied', 'alone'].map(w => [h('dt', null, msg('tabletop-when-' + w)), h('dd', null, k.when[w])]))].flat().filter(Boolean);
   };
   /** the tape itself: recorded here, and set out on its own page */
@@ -254,7 +255,7 @@ function mount(el, host) {
   /** begin with a whole table, and look at it */
   const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
-  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
+  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   /** while something is held only the picture follows; the controls are made again after */
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
@@ -483,7 +484,7 @@ function mount(el, host) {
   const breaks = ms => { if (!piano || ms - looked < 400 || P.dragging) return; looked = ms; const t = chosen(), now = t && T.kind(t.kind).wears ? piano.ruin(t) : ''; if (now !== ruin) { ruin = now; if (t && !plain) piano.retell(t, panel); } };
   const frame = ms => {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
-    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
+    if (M.song !== was) { was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
     // A start may name the thing to look through. Otherwise come close only to a lone instrument.
     if (opens && s) {

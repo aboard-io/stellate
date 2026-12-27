@@ -43,6 +43,8 @@ room is as bright as the lamp there. So the room knows of no display by name, an
 `ui/room/synth-hand.js` is the hand. A knob, a slider or a lever is `track.knob`, one step of undo to a gesture; two taps put it back to where it began. A key sounds while it is held, and is down whoever plays it.
 Everything else (a button, a step, a program, a drawing) is a press at the same place of the live page. `node tests/browser/run.mjs room-synth-hand` tries each of them.
 
+Its page stops 1.5 seconds after the synth is no longer in front, or the picture is hidden. Who has no hand in the picture opens the instrument's own page with "Open its panel", and moves the loudspeaker by numbers in the list.
+
 ## A rod turns a knob
 
 ![A cam's rod turns the cutoff](room/synths-rod.webp)
@@ -51,7 +53,7 @@ Where the rod of a cam (`table/cam`) ends at a synth it turns one of its knobs: 
 A belt, a crank or a spring drives the cam, as it does any wheel; a synth has no wheel of its own for a belt.
 
 `ui/os/core/hosts.js` writes the rack's patch at 25 places along the knob's way and tells the engine only what differs (`turn`). The engine goes between them before each block (`Engine::turnKnobs`, `graph::Use::turn`), so it is any knob of any rack.
-The song is not changed. The rod is heard one block later than it moves. A knob that makes another patch of the rack, and not only other numbers, is not turned, and a drum machine has no knob for a rod: there it moves the loudness.
+The song is not changed. When the song stops the cam lies where it is, so the rod stays out and the knob with it; from the start again both begin as in a fresh engine. The rod is heard one block later than it moves. A knob that makes another patch of the rack, and not only other numbers, is not turned, and a drum machine has no knob for a rod: there it moves the loudness.
 The first time takes 40 ms for a synth in one piece and 0.5 to 0.7 s for a full cabinet; after that 10 to 100 ms at each change of the rack. `tests/table/synth-rod.test.mjs`.
 
 ## It hears the room
@@ -77,5 +79,6 @@ The page's own work is 2 to 4 ms of a frame with six, and 7 to 8 with twenty. (A
 ## What is not there
 
 - On a phone the whole synth is in the picture, and its legends can be read only after coming closer.
+- Orrery's envelopes, LFOs and ramps lie on leaves that are turned on its page. Its body has the first leaf of them; the others are on its own page.
 - A drawing that is not a canvas (an SVG on a page) stands still in the room.
 - The pins of a matrix and the cords of a cabinet are changed on the rack's own page, not in the room.

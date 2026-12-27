@@ -34,3 +34,8 @@ test('taproot: with the rod at rest the knob is where the song has it, and any o
   await C.exec('tabletop.set', { slot: cam().slot, key: 'THROW', value: 0 }); const l = await heard(6); if (process.env.SAY) console.log('volume', l.map(q => q.loud.toFixed(4)).join(' ')); assert(moved(l, 'loud') < 0.7, 'its volume goes down with the rod: ' + moved(l, 'loud'));
   await C.exec('edit.undo', {}); await C.exec('edit.undo', {}); assert.notEqual(synth().knob, p.key, 'and undone'); assert.equal(C.when('stand.knob', { slot: synth().slot, key: 'NO SUCH' }), false);
 });
+test('played from the start again, the rod is as far out as in a fresh engine: nothing is left of where it was', async () => {
+  await stage('taproot', { THROW: 75 }); const song = Hosts.expand(M.song), out = e => e.status().tabletop.things[synth().slot][5], e = await engine(song), fresh = await engine(song); let far = 0;
+  e.call('play'); for (let i = 0; i < 60 && far < .2; ++i) { e.play(.05); far = Math.abs(out(e)); } assert(far >= .2, 'the rod is out: ' + far); e.call('stop'); e.play(.05); assert(Math.abs(out(e)) > .1, 'stopped, it stays where it lies, and so does the knob');
+  for (const q of [e, fresh]) { q.call('play'); q.play(.05); } assert(Math.abs(out(e) - out(fresh)) < .02, `${out(e)} and ${out(fresh)}`);
+});

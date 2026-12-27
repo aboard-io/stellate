@@ -89,7 +89,7 @@ const DOES = {
     const kind = a.kind || likeOf(s.tracks[t]), here = read(s), idle = a.x == null && here?.things.find((/** @type {any} */ x) => x.kind === kind && !at(s, x.slot).length);
     if (idle) return DOES.by(c, { slot: idle.slot, track: t }); // (one stands there that nobody plays)
     const q = stood(here, kind, a); if (q.why) return q;
-    return { ops: [...kept(s, q.next), O.set(['tracks', t, 'host'], stands(q.slot, T.called(q.next, T.at(q.next, q.slot))))] };
+    return { ops: [...kept(s, q.next), ...(s.tracks[t].stands == null ? [] : [away(s, t)]), O.set(['tracks', t, 'host'], stands(q.slot, T.called(q.next, T.at(q.next, q.slot))))] };
   },
   /** track t's own rack or drum machine into the room, as itself */
   synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {

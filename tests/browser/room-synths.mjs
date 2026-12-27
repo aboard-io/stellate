@@ -26,6 +26,8 @@ const one = async shard => {
         o.size = look.size; o.fill = Math.min(...box.map((b,i)=>b/look.size[i])); o.slope = [m.x[0],m.y[0]]; o.more = more.length; o.n = {}; o.lost = 0; o.off = 0;
         for (const e of parts) { o.n[e.is] = (o.n[e.is]||0)+1; if (e.is!=='knob'||e.node==null) continue; const p = v.of.get(e.node+'|'+e.param), q = p&&has.get(p); if (!q) { if (!more.some(x=>x.page===e)) o.lost++; continue; } if (q.flat) continue;
           const x = ((q.x+l.wide/2)/l.scale)*m.x[0]+m.x[1], y = ((q.z+l.margin)/l.scale+l.end)*m.y[0]+m.y[1]; o.off = Math.max(o.off,Math.hypot(x-e.x,y-e.y)); }
+        // (and each switch of the page: a body, or what is made of the page itself where it is near)
+        o.bare = [...page.querySelectorAll('.rk-sw[data-rk-node],.pt-sw[data-rk-node]')].filter(e=>{ if (e.closest('[hidden]')) return false; const p = v.of.get(e.dataset.rkNode+'|'+e.dataset.rkParam); return !(p&&has.get(p))&&!more.some(x=>x.el===e); }).map(e=>e.getAttribute('aria-label')).slice(0,4); if (!o.bare.length) delete o.bare;
         const own = r.machine||S88Wholes.list(g)[0]?.whole; o.kind = own?own.id:String(g.nodes.find(n=>n.face)?.face||'').split(':')[0]+(g.matrix?' matrix':g.case?' case':''); o.controls = look.lies.controls.filter(q=>q.node||q.field||/\./.test(q.param)).length;
       } catch(e) { o.why = String(e.message||e).slice(0,200); }
     }
@@ -38,7 +40,7 @@ if (process.env.LIST) for (const o of list) console.log(JSON.stringify(o));
 const cannot = list.filter(o=>o.why), kinds = f => { const m = new Map(); for (const o of list) if (!o.why&&f(o)) m.set(o.kind,(m.get(o.kind)||0)+1); return [...m].map(q=>q.join(' ')).join(', '); };
 console.log(`${list.length} racks and machines, ${list.length-cannot.length} stand in the room`);
 for (const o of cannot) console.log('cannot be shown: '+o.id+': '+o.why);
-console.log('a knob of the page has no body: '+(kinds(o=>o.lost)||'none')); console.log('a knob stands more than 6 px from where the page has it: '+(kinds(o=>o.off>6)||'none')); console.log('its page has no knob, only a drawing: '+(kinds(o=>!o.n.knob&&!o.n.fader)||'none'));
+console.log('a knob of the page has no body: '+(kinds(o=>o.lost)||'none')); console.log('a switch of the page has no body: '+(kinds(o=>o.bare)||'none')); console.log('a knob stands more than 6 px from where the page has it: '+(kinds(o=>o.off>6)||'none')); console.log('its page has no knob, only a drawing: '+(kinds(o=>!o.n.knob&&!o.n.fader)||'none'));
 const wrong = (say,test) => assert.deepEqual(list.filter(o=>!o.why&&test(o)).map(o=>o.id+' '+JSON.stringify(o)),[],say);
 assert.ok(list.length>480); assert.deepEqual(cannot,[],'every one can stand there');
 wrong('its case in the song is as large as its body',o=>o.fill<0.8); wrong('every one has something to turn or press',o=>!o.controls);

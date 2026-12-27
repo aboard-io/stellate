@@ -82,11 +82,11 @@ function draw(P, t) {
   wake = P.woke; const S = root.S88Tabletop.stands, song = root.S88.song, who = S.at(song, t.slot)[0], box = t.box; if (!box) return; speaker(P, t);
   const v = who == null ? null : valuesOf(song, who), q = v && v.key ? setOf(v.key, song, who, t.secs) : null; if (!q) { P.part('block', 'walnut', WALNUT, { y: box[2] / 2, size: [box[0], box[2], box[1]] }); return; }
   const { look } = q, fit = Math.min(...look.size.map((s, i) => box[i] / s)), f = fit > 0.97 && fit < 1.03 ? 1 : fit, was = P.M; let l = laid.get(t.slot); if (!l || l.look !== look) laid.set(t.slot, l = { look, fit: f, down: new Map(), map: null, glass: [] }); l.fit = f;
-  const big = P.room.state.unit / Math.max(20, Math.hypot(t.eye[0], t.eye[1] - box[2] / 2, t.eye[2] - box[1] / 2)) * box[0], lead = foremost(t.slot, big, t.secs), first = big > LEAST && lead, px = big / box[0] * f * (lead ? 1 : 0.5), /* (each by how far it is itself, and all of it only for the one in front) */ alive = first ? Live().tend(t.slot, song, who, q, P.room, wake) : null;
-  if (alive && l.parts !== alive.parts) { l.parts = alive.parts; l.map = fitted(v, look, alive.parts); l.glass = alive.parts.flatMap((e, i) => (e.is === 'glass' ? [{ i, window: e.window, ...onDeck(look, l.map, e) }] : [])); l.lamps = lampsOf(look, l.map, alive.parts); l.more = moreOf(look, l.map, alive.parts); }
+  const big = P.room.state.unit / Math.max(20, Math.hypot(t.eye[0], t.eye[1] - box[2] / 2, t.eye[2] - box[1] / 2)) * box[0], lead = foremost(t.slot, big, t.secs), first = big > LEAST && lead, px = big / box[0] * f * (lead ? 1 : 0.5), /* (each by how far it is itself, and all of it only for the one in front) */ alive = first ? Live().tend(t.slot, song, who, q, P.room, wake) : (Live().behind(t.slot), null);
+  if (alive && l.parts !== alive.parts) { l.parts = alive.parts; l.map = fitted(v, look, alive.parts); l.glass = alive.parts.flatMap((e, i) => (e.is === 'glass' ? [{ i, window: e.window, ...onDeck(look, l.map, e) }] : [])); l.lamps = lampsOf(look, l.map, alive.parts); l.more = moreOf(look, l.map, alive.parts); l.pressed = pressedOf(look, alive.box); }
   const glass = big > LEAST / 3 ? l.glass.map(e => [e, Live().glass(t.slot, e.i, P.room)]).filter(e => e[1]) : [], lamps = new Map([['level', t.loud]]), extra = [];
   if (alive) for (const e of l.lamps) { const on = Live().lamp(e.i); if (e.id) lamps.set(e.id, on); else extra.push([e, on]); }
-  P.M = K.mul(was, K.size(f)); look.draw(P, { px, params: rodded(t, v, look), keys: down(l, t, who), lamps, notes: v.notes, live: glass.length > 0 });
+  P.M = K.mul(was, K.size(f)); look.draw(P, { px, params: shownAs(alive && l.pressed, rodded(t, v, look)), keys: down(l, t, who), lamps, notes: v.notes, live: glass.length > 0 });
   P.in(look.lies, () => {
     for (const [e, tex] of glass) P.list.push([P.meshes.glass, K.mul(P.M, K.mul(K.at(e.x, e.window ? 0.5 : 0.19, e.z), K.size(e.w, 1, e.h))), PRINT, e.window ? WHITE : DIM, e.window ? 1 : 0, tex, { kind: 'glass ' + t.slot + ' ' + e.i, one: t.slot, id: t.slot }]);
     if (px > 2) for (const e of l.more || []) also(P, e, v, alive);
@@ -99,6 +99,13 @@ const lampsOf = (look, m, parts) => parts.flatMap((e, i) => {
   if (e.is !== 'lamp') return []; const at = onDeck(look, m, e), q = look.lies.controls.find(c => c.kind === 'lamp' && c.param !== 'level' && Math.hypot(c.x - at.x, c.z - at.z) < 0.45), c = /^#(..)(..)(..)/.exec(e.colour);
   return [{ i, id: q ? q.id : '', x: at.x, z: at.z, r: Math.max(0.16, at.w / 2), colour: c ? c.slice(1, 4).map(h => 0.8 * (parseInt(h, 16) / 255) ** 2.2) : [0.8, 0.1, 0.05] }];
 });
+/** the buttons of its page that the song has no knob for, each with its name on the body: the steps of the voice that is chosen, the programs */
+const pressedOf = (look, box) => {
+  const all = [...box.querySelectorAll('[data-cl-program]')].filter(e => e.dataset.clProgram !== 'bank');
+  return look.lies.controls.flatMap(q => { const m = /^(step|program)\.(\d+)$/.exec(q.param), el = m && (m[1] === 'step' ? box.querySelector(`[data-cl-step="${m[2]}"]`) : all[+m[2]]); return el ? [[q.param, el]] : []; });
+};
+const isOn = el => el.getAttribute('aria-pressed') === 'true' || /\bis-(on|in|lit)\b/.test(el.getAttribute('class') || '');
+const shownAs = (l, params) => { if (!l || !l.length) return params; const out = new Map(params); for (const [k, el] of l) out.set(k, +isOn(el)); return out; };
 /** what its page has and the panel's data has not: the caps and buttons that a drawing puts on the panel. Each is a small body where it is */
 const moreOf = (look, m, parts) => parts.flatMap(e => {
   if (!['fader', 'knob', 'button', 'grip'].includes(e.is) || e.matrix || e.program) return []; const way = e.is === 'fader', c = way ? { ...e, x: (e.from[0] + e.to[0]) / 2, y: (e.from[1] + e.to[1]) / 2, w: Math.abs(e.to[0] - e.from[0]), h: Math.abs(e.from[1] - e.to[1]) } : e, at = onDeck(look, m, c), r = Math.min(at.w, at.h) / 2;
@@ -108,7 +115,7 @@ const moreOf = (look, m, parts) => parts.flatMap(e => {
   const across = way && e.lies; return [{ ...at, rail, kind: way ? 'slider' : e.is === 'knob' ? 'knob' : 'switch', page: e, el: e.el, across, travel: way ? (across ? at.w : at.h) : 0, r: way ? 0.75 : Math.max(0.3, r), id: e.node != null ? e.node + '|' + e.param : '', colour: root.S88SynthLook.paint(e.cap) }];
 });
 function also(P, e, v, alive) {
-  const p = e.id && v.of.get(e.id); if (alive && e.el.isConnected) { const c = e.el.style.fill; if (c && c !== e.fill) { e.fill = c; e.colour = root.S88SynthLook.paint(Panel().hex(c)); } e.on = e.el.getAttribute('aria-pressed') === 'true' || /\bis-(on|in|lit)\b/.test(e.el.getAttribute('class') || ''); }
+  const p = e.id && v.of.get(e.id); if (alive && e.el.isConnected) { const c = e.el.style.fill; if (c && c !== e.fill) { e.fill = c; e.colour = root.S88SynthLook.paint(Panel().hex(c)); } e.on = isOn(e.el); }
   if (e.page.is === 'grip') { // (it is where the drawing has it now)
     if (alive && e.el.isConnected) { const l = laid.get(alive.slot), o = alive.box.getBoundingClientRect(), r = e.el.querySelector('.sc-hit')?.getBoundingClientRect() || e.el.getBoundingClientRect(), at = onDeck(l.look, l.map, { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, w: 0, h: 0 }); e.x = at.x; e.z = at.z; }
     if (e.rail) P.part('slot', 'rubber', BLACK, { x: e.rail.x, y: 0.12, z: e.rail.z, size: [0.3, 0.14, e.rail.h] });
@@ -148,7 +155,7 @@ const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
  *  is on the picture. Null where it is too small to be meant */
 function under(slot, line_, touch, unit) {
   const l = laid.get(slot); if (!l || !line_) return null; const { keys, controls, wide, length } = l.look.lies;
-  if (keys.length) { const at = meets(l, line_, 1.9, true); if (at && at[1] > 0.3) { const on = keys.filter(k => Math.abs(at[0] - k.x) <= k.w / 2 + 0.05 && Math.abs(at[1] - k.z) <= k.d / 2 + 0.2), k = on.find(e => e.black) || on[0]; if (k && unit / at[2] * k.w > 4) return { key: { note: k.n, name: named(k.n) }, deep: clamp((at[1] - k.z) / k.d + 0.5, 0, 1), far: at[2], px: unit / at[2] }; } }
+  if (keys.length) { const at = meets(l, line_, 1.9, true); if (at && at[1] > 0.3) { const on = keys.filter(k => Math.abs(at[0] - k.x) <= k.w / 2 + 0.05 && Math.abs(at[1] - k.z) <= k.d / 2 + 0.2), k = on.find(e => e.black) || on[0]; if (k && unit / at[2] * k.w > (touch ? 9 : 4)) return { key: { note: k.n, name: named(k.n) }, deep: clamp((at[1] - k.z) / k.d + 0.5, 0, 1), far: at[2], px: unit / at[2] }; } }
   const at = meets(l, line_, 0.5), low = meets(l, line_, 0.5, true); if (!at) return null; const px = unit / at[2]; if (px < (touch ? 3.2 : 2.6)) return null; const pad = (touch ? 22 : 4) / px, v = valuesOf(root.S88.song, root.S88Tabletop.stands.at(root.S88.song, slot)[0]); let part = null, least = 1e9;
   for (const q of [...controls, ...(l.more || [])]) {
     if (q.kind === 'jack' || q.kind === 'lamp') continue; const a = q.flat ? low : at; if (!a) continue; const long = q.travel / 2, w = q.r + (q.across ? long : 0), h = (q.pad && q.height ? q.height * l.look.lies.scale / 2 : q.r) + (q.across ? 0 : long);
@@ -156,7 +163,7 @@ function under(slot, line_, touch, unit) {
   }
   if (!part && (Math.abs(at[0]) > wide / 2 || at[1] > 0 || at[1] < -length)) return null;
   // (what lies by the keys is on the page where the panel's data has it)
-  const page = l.map && (part && part.flat ? [pagePx(l.look, part)[0] * l.map.x[0] + l.map.x[1], part.y * l.map.y[0] + l.map.y[1]] : toPage(l.look, l.map, at[0], at[1])); return { part, p: part && (part.page ? v.of.get(part.id) || null : paramOf(v, part)), at: page, far: at[2], px };
+  const page = l.map && (part && part.flat ? [pagePx(l.look, part)[0] * l.map.x[0] + l.map.x[1], part.y * l.map.y[0] + l.map.y[1]] : toPage(l.look, l.map, at[0], at[1])); return { part, p: part && (part.page ? v.of.get(part.id) || null : paramOf(v, part)), at: page, far: at[2], px, scale: px * l.look.lies.scale / (l.map ? l.map.x[0] : 1) };
 }
 root.S88RoomSynth = { finger(slot, n, on) { const s = fingers.get(slot) || new Set(); if (on) s.add(n); else s.delete(n); fingers.set(slot, s); wake(); }, place, under, values: t => (t == null ? null : valuesOf(root.S88.song, t)), shapes, more: (k, name) => root.S88SynthLook.more(k, name), draw, view, laid, sets, fitted, moreOf, valuesOf, paramOf };
 })(window);

@@ -70,5 +70,11 @@ module.exports = (H, assert) => {
       run('stand.by', { slot }); assert.deepEqual(A.standBy(slot), []); run('stand.by', { slot, track: t }); assert.deepEqual(A.standBy(slot), [t]); valid();
       C.exec('track.duplicate', { t }); assert(!(M.song.tracks[t + 1].stands >= 0), 'a copy does not stand in the same place'); doc.undo(); run('tabletop.take', { slot }); assert.equal(sent().tracks[t].stands ?? -1, -1); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack); valid();
     },
+    async 'stand: who goes from a synth to another instrument stands at one thing, and with the room everybody has gone from it'() {
+      const r = await A.splRun(require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/racks/taproot.spl'), 'utf8')); assert(r.ok, r.error); const t = M.song.tracks.findIndex((_, k) => Hosts.at(M.song, k)?.kind === 'rack'); run('stand.put', { t, kind: 'synth' });
+      const both = song(); run('stand.put', { t, kind: 'trombone' }); assert.equal(M.song.tracks[t].host.id, 'stand'); assert(M.song.tracks[t].stands == null, 'and not at the synth as well'); valid(); run('stand.leave', { t }); assert(!A.standOf(t), 'it has left'); doc.undo(); doc.undo(); assert.equal(song(), both);
+      run('stand.add', { kind: 'piano' }); const n = M.song.tracks.findIndex(x => x.host?.id === T.ID); run('track.remove', { t: n }); assert(M.song.tracks.every(x => x.stands == null && x.host?.id !== 'stand'), 'nobody stands in a room that is not there'); valid();
+      run('stand.add', { kind: 'trombone' }); assert.equal(A.standBy(now().things[0].slot).length, 1, 'and nobody comes back into another'); valid();
+    },
   };
 };

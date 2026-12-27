@@ -35,7 +35,15 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const turns = t => (t.kind !== S.SYNTH || !t.knob && !knobs(t.slot).length ? null : btn(t.knob ? msg('stand-turns', { knob: knob(t.slot, t.knob) }) : msg('stand-turns-loud'), 'down', e => P.menu(e, [{ label: msg('stand-turns-loud'), on: !t.knob, go: () => run('stand.knob', { slot: t.slot }) }, '-', ...knobs(t.slot).map(p => ({ label: p.name, on: p.key === t.knob, go: () => run('stand.knob', { slot: t.slot, key: p.key }) }))], { label: msg('stand-knob') }), { menu: true, k: 'knob', tip: msg('stand-knob-tip') }));
   /** whether a synth hears the room in its own input. Null: it has none */
   const hears = t => (t.kind !== S.SYNTH || !t.hears && !C.when('stand.hear', { slot: t.slot }) ? null : btn(msg('stand-hear'), null, () => run('stand.hear', { slot: t.slot, on: !t.hears }), { on: !!t.hears, k: 'hears', tip: msg('stand-hear-tip') }));
-  return { at, about, menu, hand, knob, turns, hears };
+  /** the rack's own page, where every knob can be reached without a hand in the picture. Null: it is no synth, or nobody's */
+  const panel = t => { const k = t.kind === S.SYNTH ? A.standBy(t.slot)[0] : null; return k == null ? null : btn(msg('stand-panel'), null, () => { const { page } = (root.parent.S88Surface || root.S88Surface); page.g.U.t = k; page.enter('room:face'); }, { tip: msg('stand-panel-tip'), k: 'panel' }); };
+  /** where its loudspeaker is, in numbers */
+  const speaker = t => {
+    if (!t.horn) return null; const [x, y, turn] = t.horn, w = t.turn * Math.PI / 180, go = (k, v, g) => run('stand.speaker', { slot: t.slot, [k]: v }, g), cm = v => msg('tabletop-cm', { value: Math.round(v) });
+    return set(msg('stand-its-speaker'), byDrag(msg('tabletop-across'), t.x + x * Math.cos(w) - y * Math.sin(w), -400, 400, cm, (v, g) => go('x', v, g)), byDrag(msg('tabletop-toward'), t.y + x * Math.sin(w) + y * Math.cos(w), -400, 400, cm, (v, g) => go('y', v, g)),
+      byDrag(msg('tabletop-faces'), ((t.turn + turn) % 360 + 360) % 360, 0, 359, v => Math.round(v) + '°', (v, g) => go('turn', v, g)));
+  };
+  return { at, about, menu, hand, knob, turns, hears, panel, speaker };
 };
 root.S88TablePlayers = { make };
 })(typeof window !== 'undefined' ? window : globalThis);
