@@ -349,7 +349,6 @@ thing:fingers
 thing:flywheel
 thing:foot
 thing:geneva
-thing:gong
 thing:guitar
 thing:harp
 thing:kick
