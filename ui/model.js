@@ -603,9 +603,9 @@ M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) ret
 M.furnaceCost = p => {
   const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1)))), join = at(4, 7);
   const n = [1, 3, 3, 3, 2, 2, 2][join], order = ['012', '021', '102', '120', '201', '210'][at(5, 6)];
-  let c = 180;
-  for (let i = 0; i < n; ++i) { const s = 9 + 11 * +order[i]; if (p[s] >= 50) c += [120, 300, 120, 120, 120, 120, 120, 120, 120, 120, 180, 170, 180][at(s + 1, 13)] + [0, 45, 45, 45, 45, 45, 45, 60, 110, 135][at(s + 5, 10)] + (join === 2 ? 70 : 0); }
-  return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 135 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
+  let c = 200;
+  for (let i = 0; i < n; ++i) { const s = 9 + 11 * +order[i]; if (p[s] >= 50) c += [120, 280, 120, 120, 120, 120, 120, 120, 120, 120, 170, 160, 180][at(s + 1, 13)] + [0, 45, 45, 45, 45, 45, 45, 105, 130, 130][at(s + 5, 10)] + (join === 2 ? 50 : 0); }
+  return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 165 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
 };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
 M.insertCost = (song, x) => { if (x && x.type === 'FURNACE') { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === 'FURNACE')), p = /** @type {any} */ (x).p || []; return M.furnaceCost(T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };

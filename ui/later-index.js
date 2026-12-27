@@ -509,7 +509,7 @@ files: [
 {"file":"kit/fx-measure.js","lines":333,"hash":"1f05dtdv3jc","names":{"S88FxMeasure":"o"}},
 {"file":"kit/fx-pictures.js","lines":367,"hash":"27m94rttem1","names":{"S88FxPictures":"o"}},
 {"file":"kit/fx-shapes.js","lines":1313,"hash":"1vp774dp5e9","names":{"S88FxShapes":"o"}},
-{"file":"kit/fx-furnace.js","lines":352,"hash":"o92qv13r6t","names":{"S88Furnace":"o"}},
+{"file":"kit/fx-furnace.js","lines":317,"hash":"1faevonwtw2","names":{"S88Furnace":"o"}},
 {"file":"export-core.js","lines":445,"hash":"2341rakn06q","names":{"S88Export":"o"}},
 {"file":"export-page.js","lines":393,"hash":"cte65y4nc0","names":{"S88App.printTake":"f","S88App.measureMix":"f","S88.smartListen":"f","S88App.exporter":"o","S88ExportPage":"o"}},
 {"file":"genre-qualities.js","lines":509,"hash":"1lzqm1p3sbm","names":{"S88GenreQual":"o"}},
